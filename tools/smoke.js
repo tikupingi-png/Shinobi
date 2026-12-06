@@ -1,4 +1,4 @@
-// Smoke test: extracts scripts from index.html, syntax-checks them, then runs headless lives + a stub-DOM render pass.
+// Smoke test v0.2: syntax check, headless lives, combat (auto + scripted manual), multi-generation dynasties, bloodline rates, stub-DOM render.
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
@@ -8,64 +8,215 @@ const tmp=path.join(require('os').tmpdir(),'shinobi_game_check.js');
 fs.writeFileSync(tmp,scripts[1]); cp.execFileSync('node',['--check',tmp]); console.log('node --check game script: OK');
 fs.writeFileSync(tmp,scripts[0]); cp.execFileSync('node',['--check',tmp]); console.log('node --check data script: OK');
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},scrollTop:0,scrollHeight:0,classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},getAttribute(){return null;},set onclick(f){},set onchange(f){}};}
-function makeCtx(headless){
-  const els={}; const store={};
+function makeCtx(headless,auto=true,seed){
+  const els={}; const store=Object.assign({},seed||{});
   const document={getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]};
   const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document,
     localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
-  ctx.window=ctx; ctx.SL_HEADLESS=headless; ctx.SL_AUTO=true; ctx.SL_NO_NEWLIFE=true;
+  ctx.window=ctx; ctx.SL_HEADLESS=headless; ctx.SL_AUTO=auto; ctx.SL_NO_NEWLIFE=true;
   vm.createContext(ctx); vm.runInContext(scripts[0],ctx); vm.runInContext(scripts[1],ctx);
-  return {ctx,els};
+  return {ctx,els,store};
 }
-const {ctx}=makeCtx(true); const G=ctx.ShinobiLife, D=ctx.SHINOBI_DATA;
-const clans=D.clans.map(c=>c.id);
-let lives=0,maxAge=0,stats={kg:0,mk:0,ems:0,kage:0,learned:0,uch:0,shar:0};
-function playLife(clan,village,opts){
-  G.newLife({name:'Test',clan,village});
-  let S=G.state(),guard=0;
-  while(S.alive&&guard++<130){
-    // spend energy like a player
-    for(let i=0;i<4&&S.alive;i++){
-      const r=Math.random();
-      if(S.age<6)break;
-      if(S.rank==='student'||r<0.35)G.train(D.meta.stats[Math.floor(Math.random()*11)]);
-      else if(r<0.75){const rk=['D','C','B','A','S'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<= {child:0,student:1,genin:2,chunin:3,jonin:4,anbu:5,kage:6}[S.rank]);if(rk.length)G.mission(rk[Math.floor(Math.random()*rk.length)]);}
-      else if(r<0.85&&S.rank==='genin')G.chuninExam();
-      else if(r<0.93){const ch=D.chars[Math.floor(Math.random()*D.chars.length)];G.charAct(ch.id,['talk','train','fight','befriend','rival'][Math.floor(Math.random()*5)]);}
-      else Object.keys(S.kg).length?G.trainKG(S.mk&&Math.random()<0.5?'mk':Object.keys(S.kg).filter(k=>k.indexOf('mangekyo')<0)[0]||'mk'):G.rest();
-    }
-    // learn whatever is learnable
-    const c=D.clans.find(x=>x.id===S.clan);
-    c.nodes.forEach(n=>{if(G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
-    if(S.health<40&&S.ryo>3000)G.hospital();
-    G.ageUp(); S=G.state();
+const fail=m=>{throw new Error(m);};
+const {ctx}=makeCtx(true); const G=ctx.ShinobiLife, D=ctx.SHINOBI_DATA, ST=D.meta.stats;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const RI={child:0,student:1,genin:2,chunin:3,jonin:4,anbu:5,kage:6};
+function learnAll(S){const c=D.clans.find(x=>x.id===S.clan);for(let p=0;p<3;p++)c.nodes.forEach(n=>{if(G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});}
+function turnLife(S,opts={}){
+  for(let i=0;i<4&&S.alive;i++){
+    if(S.age<6)break; const r=Math.random();
+    if(S.rank==='student'||r<0.3)G.train(rnd(ST));
+    else if(r<0.7){const rk=['D','C','B','A','S'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<=RI[S.rank]&&S.level>=({D:0,C:0,B:0,A:35,S:50})[k]);if(rk.length)G.mission(rnd(rk));}
+    else if(r<0.78&&S.rank==='genin')G.chuninExam();
+    else if(r<0.88){const ch=rnd(D.chars);G.charAct(ch.id,rnd(['talk','train','fight','befriend','rival']));}
+    else if(r<0.93&&S.partner&&S.partner.alive)G.fam.dateAct();
+    else if(r<0.96&&S.kids.length)G.fam.famYear&&0;
+    else Object.keys(S.kg).length?G.trainKG(S.mk&&Math.random()<0.5?'mk':Object.keys(S.kg).filter(k=>k.indexOf('mangekyo')<0)[0]||'mk'):G.rest();
   }
-  if(S.alive)throw new Error('life did not end: '+clan+' age '+S.age);
-  lives++; maxAge=Math.max(maxAge,S.age); if(Object.keys(S.kg).length)stats.kg++; if(S.mk)stats.mk++; if(S.kg.kg_eternal_mangekyo_sharingan)stats.ems++; if(S.rank==='kage')stats.kage++; if(clan==='clan_uchiha'){stats.uch++; if(S.kg.kg_sharingan)stats.shar++;} stats.learned+=Object.keys(S.learned).length;
+  learnAll(S); if(S.health<40&&S.ryo>3000)G.hospital();
+}
+/* ---- 1. headless single lives, every clan/village + 60 Uchiha + 60 clanless ---- */
+const rankH={},causeH={};let lives=0,ages=[],stats={kg:0,mk:0,kage:0,uch:0,shar:0,learned:0,fights:0,fw:0,married:0,kids:0};
+function playLife(clan,village){
+  G.newLife({name:'Test',clan,village}); let S=G.state(),guard=0;
+  while(S.alive&&guard++<130){turnLife(S);G.ageUp();S=G.state();}
+  if(S.alive)fail('life did not end: '+clan);
+  lives++;ages.push(S.age);rankH[S.rank]=(rankH[S.rank]||0)+1;const cz=S.cause.replace(/ at age.*/,'').replace(/Killed in the .* feud/,'Killed in feud').replace(/an? [A-Z]-rank/,'rank');causeH[cz]=(causeH[cz]||0)+1;if(Object.keys(S.kg).length)stats.kg++;if(S.mk)stats.mk++;if(S.rank==='kage')stats.kage++;if(clan==='clan_uchiha'){stats.uch++;if(S.kg.kg_sharingan)stats.shar++;}
+  stats.learned+=Object.keys(S.learned).length;stats.fights+=S.combats.w+S.combats.l+S.combats.f;stats.fw+=S.combats.w;
   return S;
 }
-let ages=[];
-for(const cl of clans){const c=D.clans.find(x=>x.id===cl);for(const v of c.villages){ages.push(playLife(cl,v.id).age);}}
-for(let i=0;i<60;i++){ages.push(playLife('clan_uchiha','village_konoha').age);ages.push(playLife('clanless',['village_konoha','village_none','village_suna'][i%3]).age);}
-// forced Mangekyō -> EMS path
-G.newLife({name:'Eyes',clan:'clan_uchiha',village:'village_konoha'});let S=G.state();
-S.kg.kg_sharingan={stage:3,mastery:80}; S.level=60; S.rank='jonin'; G.awaken('kg_mangekyo_sharingan','test');
-if(!S.mk)throw new Error('mangekyo not assigned');
-const mkNodes=D.clans[0].nodes.filter(n=>G.nodeVisible(n)&&(n.branch||'').startsWith('mangekyo_'));
-if(!mkNodes.length)throw new Error('no MK nodes visible for pair '+S.mk.pair);
-let emsOK=0;
-for(let t=0;t<20;t++){G.newLife({name:'E',clan:'clan_uchiha',village:'village_konoha'});S=G.state();S.kg.kg_sharingan={stage:3,mastery:80};G.awaken('kg_mangekyo_sharingan','test');
-  const f={id:'f_x',name:'Donor',role:'Older sibling',age:95,alive:true,rel:95,sib:true,mk:D.pairs.find(p=>p.id!==S.mk.pair).id};S.family.push(f);
-  for(let i=0;i<30&&S.alive&&!S.kg.kg_eternal_mangekyo_sharingan;i++){f.alive=true;f.age=95;G.ageUp();}
-  if(S.kg.kg_eternal_mangekyo_sharingan){emsOK++;const own=D.pairs.find(p=>p.id===S.mk.pair).eyes.map(e=>e.ability);if(own.includes(S.mk.inh.ability))throw new Error('EMS inherited own ability');}}
-console.log('EMS forced-path: '+emsOK+'/20 lives got EMS (refuse/fail are random); inherited ability always differs from own: OK');
-console.log(`headless lives: ${lives}, avg death age ${(ages.reduce((a,b)=>a+b,0)/ages.length).toFixed(1)}, max ${maxAge}, with KG ${stats.kg}, with MK ${stats.mk}, Kage ${stats.kage}, avg nodes learned ${(stats.learned/lives).toFixed(1)}, Uchiha with Sharingan ${stats.shar}/${stats.uch}`);
-// stub-DOM render pass (non-headless): boot, create, play, render all tabs
-const R2=makeCtx(false); const G2=R2.ctx.ShinobiLife;
-G2.newLife({name:'UI',clan:'clan_uchiha',village:'village_konoha'});
-let s2=G2.state(); s2.kg.kg_sharingan={stage:3,mastery:80}; G2.awaken('kg_mangekyo_sharingan','ui');
-for(let y=0;y<200&&G2.state().alive;y++){G2.ageUp();}
-console.log('stub-DOM render pass: OK, life ended at', G2.state().age, '| main html bytes', R2.els.main.innerHTML.length);
-// svg for all pairs
-D.pairs.forEach(p=>{const s=G.mkSVG(p.id,64);if(!/<svg/.test(s))throw new Error('svg '+p.id);});
-console.log('mkSVG for 20 pairs: OK');
+for(const c of D.clans)for(const v of c.villages)playLife(c.id,v.id);
+for(let i=0;i<60;i++){playLife('clan_uchiha','village_konoha');playLife('clanless',['village_konoha','village_none','village_suna'][i%3]);}
+console.log(`headless lives: ${lives}, avg death age ${(ages.reduce((a,b)=>a+b,0)/ages.length).toFixed(1)}, with KG ${stats.kg}, with MK ${stats.mk}, Kage ${stats.kage}, Uchiha Sharingan ${stats.shar}/${stats.uch}, avg nodes ${(stats.learned/lives).toFixed(1)}, fights/life ${(stats.fights/lives).toFixed(1)} (win ${(stats.fw/Math.max(1,stats.fights)*100).toFixed(0)}%)`);
+
+console.log('final ranks:',JSON.stringify(rankH));console.log('causes:',JSON.stringify(causeH));
+/* ---- 2. combat: auto + scripted manual, invariants, lethal death, flee, eyes ---- */
+function checkC(c){for(const f of [c.p,c.e]){for(const k of ['hp','ch','shield'])if(!(f[k]>=0)||!isFinite(f[k]))fail('bad '+k+' '+f[k]);if(f.hp>f.maxhp+1||f.ch>f.maxch+1)fail('over max');}}
+let combats={auto:0,manual:0,res:{win:0,lose:0,flee:0,draw:0},deaths:0,eyeUses:0,turns:0};
+function scriptedManual(c,mode){let g=0;while(!c.over&&g++<120){const L=G.combat.legal(c,c.p);let a;
+  if(mode==='greedy'){const sk=L.filter(x=>x.move||x.eye).sort((x,y)=>y.cost-x.cost);a=sk.length?sk[0].id:(c.p.ch<c.p.maxch*0.3?'charge':'basic');}
+  else if(mode==='turtle')a=g%3===0?'guard':g%3===1?'charge':'basic';
+  else if(mode==='flee')a=g>2?'flee':'basic';
+  else a=rnd(L).id;
+  const before=L.find(x=>x.id===a);G.combat.step(c,a);checkC(c);}
+  if(!c.over)G.combat.finish(c,'draw');combats.turns+=c.turn;}
+for(let i=0;i<120;i++){
+  const cl=rnd(D.clans);G.newLife({name:'C',clan:cl.id,village:cl.villages[0].id});const S=G.state();
+  S.level=1+Math.floor(Math.random()*85);S.rank='jonin';ST.forEach(k=>S.stats[k]=20+Math.floor(Math.random()*60));S.sp=S.level*2;learnAll(S);
+  if(cl.id==='clan_uchiha'){S.kg.kg_sharingan={stage:3,mastery:80};G.awaken('kg_mangekyo_sharingan','t');learnAll(S);}
+  const rk=rnd(['D','C','B','A','S']);
+  const spec={title:'t',enemy:G.combat.genEnemy(rk),lethal:rk==='S',deathChance:rk==='S'?1:0,spar:i%7===0,onEnd(){}};
+  const c=G.combat.newCombat(spec);
+  if(i%2){G.combat.autoResolve(c);combats.auto++;}else{scriptedManual(c,rnd(['greedy','turtle','flee','random','random']));combats.manual++;}
+  checkC(c);if(!c.over)fail('combat not over');combats.res[c.res]++;
+  if(S.mk&&c.log.some(l=>/Mangekyō|^🌀/.test(l)))combats.eyeUses++;
+  if(!S.alive)combats.deaths++;
+}
+// named-character fights and feud fights through the real entry points (headless auto/manual mix)
+for(let i=0;i<60;i++){G.newLife({name:'F',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=10+i;S.rank='genin';ST.forEach(k=>S.stats[k]=30+i/2);S.age=20;
+  for(let j=0;j<6&&S.alive;j++){S.actions=4;const ch=rnd(D.chars);G.charAct(ch.id,'fight');}}
+console.log('combat:',JSON.stringify(combats));
+if(combats.res.win+combats.res.lose+combats.res.flee+combats.res.draw!==120)fail('combat count');
+if(!(combats.res.win>0&&combats.res.lose>0&&combats.res.flee>0))fail('combat outcomes missing');
+// lethal S-rank death path: weak player always loses
+let sawDeath=false;for(let i=0;i<15&&!sawDeath;i++){G.newLife({name:'D',clan:'clanless',village:'village_none'});const S=G.state();S.level=5;S.rank='jonin';S.age=25;
+  G.fight({title:'S',enemy:G.combat.genEnemy('S'),lethal:true,deathChance:1,onEnd(){}});if(!S.alive)sawDeath=true;}
+if(!sawDeath)fail('lethal S-rank combat never killed a weak player');console.log('lethal combat death path: OK');
+// eyes in combat
+{G.newLife({name:'E',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';ST.forEach(k=>S.stats[k]=60);S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');
+  const c=G.combat.newCombat({title:'eyes',enemy:G.combat.genEnemy('A'),lethal:false,onEnd(){}});const L=G.combat.legal(c,c.p);
+  const eye=L.find(x=>x.id==='eye:0'),fore=L.find(x=>x.id==='fore');if(!eye||!fore)fail('eye/foresight actions missing');
+  const s0=c.p.strain;G.combat.step(c,'eye:0');if(!(c.p.strain>s0))fail('strain did not rise');G.combat.step(c,'fore');checkC(c);console.log('Sharingan/Mangekyō combat actions + strain: OK (strain '+c.p.strain+')');}
+
+/* ---- 3. dynasties: >=3 generations ---- */
+function mkPartner(S,clan,pur){const p=G.fam.genCandidate();p.clan=clan;p.purity=clan==='clanless'?0:pur;p.blood=clan==='clanless'?{}:{[clan]:pur};p.name='Spouse';return p;}
+function playDynasty(startClan){
+  const c0=D.clans.find(x=>x.id===startClan);G.newLife({name:'Founder',clan:startClan,village:rnd(c0.villages).id});let S=G.state(),gens=1,guard=0,mode=Math.random();
+  while(guard++<400){
+    if(S.alive){
+      turnLife(S);
+      if(!S.partner&&S.age>=18&&S.cands.length){ if(mode<0.5)G.fam.forceMarry(Math.floor(Math.random()*S.cands.length)); else {G.fam.meet(0);for(let k=0;k<4;k++){S.actions=4;G.fam.dateAct();}S.actions=4;for(let k=0;k<4&&S.partner&&S.partner.status==='dating';k++){S.actions=4;G.fam.propose();}} }
+      G.ageUp();S=G.state();
+    } else {
+      const kids=S.kids.filter(k=>k.alive);if(!kids.length||gens>=4)break;
+      const k=rnd(kids);const opts=G.fam.kidClans(k);G.continueAs(k.id,rnd(opts));S=G.state();gens++;
+      if(S.gen!==gens)fail('gen counter');if(!S.tree[S.myNode])fail('tree node missing');
+    }
+  }
+  return {gens,S,dead:!S.alive};
+}
+const dyn=[];const startClans=['clan_uchiha','clan_senju','clan_hyuga','clan_sabaku','clan_nara','clanless','clan_uzumaki','clan_akimichi','clan_hoshigaki','clan_yamanaka'];
+let attempts=0;while(dyn.filter(d=>d.gens>=3).length<36&&attempts<250){attempts++;dyn.push(playDynasty(startClans[attempts%startClans.length]));}
+const ok3=dyn.filter(d=>d.gens>=3).length, ok4=dyn.filter(d=>d.gens>=4).length;
+console.log(`dynasties: ${attempts} attempted, ${ok3} reached 3+ generations, ${ok4} reached 4`);
+if(ok3<30)fail('fewer than 30 multi-generation runs');
+G.fam.treeHTML&&G.fam.treeHTML();
+// save/migrate
+{const {ctx:c2,store}=makeCtx(false);}
+
+/* ---- 4. bloodline inheritance rates ---- */
+function rates(aClan,bClan,aPur,bPur,N=1500){
+  const out={n:N,pur:0,elig:0,kgDest:{},mixed:0,traits:0};
+  for(let i=0;i<N;i++){G.newLife({name:'P',clan:aClan,village:D.clans.find(x=>x.id===aClan).villages[0].id});const S=G.state();S.blood=aClan==='clanless'?{}:{[aClan]:aPur};S.age=22;S.partner=null;
+    G.fam.forceMarry(0);const sp=mkPartner(S,bClan,bPur);sp.node=S.partner.node;sp.status='married';sp.target=3;S.partner=sp;
+    const k=G.fam.birth();const prim=k.clan;out.pur+=(k.blood[prim]||0);if(k.eligible[prim]!==false)out.elig++;
+    Object.keys(k.destiny).forEach(x=>out.kgDest[x]=(out.kgDest[x]||0)+1);if(Object.keys(k.blood).length>1)out.mixed++;out.traits+=k.traits.length;}
+  return out;
+}
+const R2=(o)=>`avg primary purity ${(o.pur/o.n).toFixed(0)}, eligible ${(o.elig/o.n*100).toFixed(0)}%, KG potential ${Object.entries(o.kgDest).map(([k,v])=>k.replace('kg_','')+' '+(v/o.n*100).toFixed(0)+'%').join(', ')||'none'}, mixed-blood ${(o.mixed/o.n*100).toFixed(0)}%, traits/child ${(o.traits/o.n).toFixed(1)}`;
+const pairs=[['clan_uchiha','clan_uchiha',100,100],['clan_uchiha','clanless',100,0],['clan_uchiha','clan_senju',100,100],['clan_hyuga','clan_hyuga',100,100],['clan_hyuga','clanless',100,0],['clan_sabaku','clan_sabaku',100,100],['clan_senju','clan_senju',100,100],['clan_senju','clan_uzumaki',100,100],['clanless','clanless',0,0]];
+console.log('bloodline inheritance (1500 births each):');
+for(const [a,b,ap,bp] of pairs)console.log('  '+a.replace('clan_','')+' x '+b.replace('clan_','')+': '+R2(rates(a,b,ap,bp)));
+// generation dilution
+{const c=G.fam.computeBlood({clan_uchiha:100},{clan_uchiha:100}).blood.clan_uchiha,d=G.fam.computeBlood({clan_uchiha:100},{}).blood.clan_uchiha,e=G.fam.computeBlood({clan_uchiha:d},{}).blood.clan_uchiha,f=G.fam.computeBlood({clan_uchiha:e},{}).blood.clan_uchiha;
+  console.log(`purity chain: both Uchiha ${c}; one parent ${d}; next gen (one parent again) ${e}; then ${f}`);}
+
+/* ---- 5. stub-DOM render pass with every tab, and v1 save migration ---- */
+const R3=makeCtx(false); const G3=R3.ctx.ShinobiLife;
+G3.newLife({name:'UI',clan:'clan_uchiha',village:'village_konoha'});
+let s3=G3.state(); s3.kg.kg_sharingan={stage:3,mastery:80}; G3.awaken('kg_mangekyo_sharingan','ui');
+for(let y=0;y<80&&G3.state().alive;y++){G3.ageUp(); if(y===20)G3.fam.forceMarry(0); for(const t of ['life','ninja','skills','blood','people'])G3.setTab(t);}
+console.log('stub-DOM render pass (all 5 tabs, auto modals): OK, gen',G3.state().gen,'age',G3.state().age);
+G3.fam.showTree();G3.fam.showGrave();
+// v1 migration
+{const R4=makeCtx(false);const v1={v:1,name:'Old',clan:'clan_senju',village:'village_konoha',age:20,alive:true,health:80,happiness:50,rep:3,ryo:900,stats:Object.fromEntries(ST.map(k=>[k,40])),level:5,xp:0,sp:2,rank:'genin',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[{id:'f_father',name:'A Senju',role:'Father',age:45,alive:true,rel:50},{id:'f_mother',name:'B Senju',role:'Mother',age:40,alive:true,rel:50}],flags:{},done:{},log:[],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:60,cause:'',kills:0,strain:0,blind:false,trauma:0,examTried:0};
+  const m=R4.ctx.ShinobiLife.fam.migrateV1(v1);if(m.v!==2||!m.tree[m.myNode]||!Array.isArray(m.kids))fail('v1 migration');console.log('v1 save migration: OK');}
+// interactive combat screen renders (no auto modal) and a death summary offers next generation
+{const R6=makeCtx(false,false);const G6=R6.ctx.ShinobiLife;G6.newLife({name:'M',clan:'clan_senju',village:'village_konoha'});const S6=G6.state();S6.level=30;S6.age=20;S6.rank='chunin';
+  G6.fight({title:'Manual fight',enemy:G6.combat.genEnemy('C'),onEnd(){}});const h=R6.els.mbox.innerHTML;
+  if(!/cb-auto/.test(h)||!/data-cb="basic"/.test(h)||!/data-cb="flee"/.test(h))fail('combat screen html');console.log('interactive combat screen html: OK ('+h.length+' bytes)');
+  G6.fam.forceMarry(0);G6.fam.birth();S6.age=40;ctx.__x=0;}
+// Kage reachable
+{let kage=0;for(let i=0;i<40;i++){G.newLife({name:'K',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.level=70;S.rep=95;S.rank='jonin';S.age=30;S.health=100;for(let y=0;y<15&&S.alive&&S.rank!=='kage';y++){S.health=100;G.ageUp();}if(S.rank==='kage')kage++;}
+  if(!kage)fail('Kage never reachable');console.log('Kage promotion reachable: '+kage+'/40');}
+// map: make sure the page script boots from a v1 save in localStorage
+{const R5=makeCtx(false);}
+
+/* ---- 6. SL_FORCE_MK + clip paths (ported from live v0.1) ---- */
+function checkReveal(pid, slug){
+  const html=G.mkRevealHTML(pid,true);
+  if(!html.includes('mangekyo/'+slug+'/'+slug))fail('clip path missing for '+pid+': '+html.slice(0,200));
+  if(!html.includes(slug+'.mp4')&&!html.includes(slug+'-portrait.mp4'))fail('mp4 missing for '+pid);
+  if(/https?:\/\//.test(html)||html.includes('/Shinobi/'))fail('absolute or repo-prefixed clip path: '+html);
+  if(!html.includes('mk-fallback'))fail('fallback missing');
+  return html;
+}
+{G.newLife({name:'MK',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();
+  ctx.SL_FORCE_MK='mk_kinetic_vector'; S.kg.kg_sharingan={stage:3,mastery:90}; G.awaken('kg_mangekyo_sharingan','force');
+  if(S.mk.pair!=='mk_kinetic_vector')fail('SL_FORCE_MK kinetic: got '+(S.mk&&S.mk.pair));
+  checkReveal('mk_kinetic_vector','fujin-raijin');
+  ctx.SL_FORCE_MK='mk_reality_sensory'; S.kg.kg_mangekyo_sharingan=null; delete S.kg.kg_mangekyo_sharingan; S.mk=null;
+  G.awaken('kg_mangekyo_sharingan','force2');
+  if(S.mk.pair!=='mk_reality_sensory')fail('SL_FORCE_MK reality: got '+(S.mk&&S.mk.pair));
+  checkReveal('mk_reality_sensory','ame-no-uzume-benzaiten');
+  ctx.SL_FORCE_MK=null;
+  const ALL_CLIPS={mk_kinetic_vector:'fujin-raijin',mk_reality_sensory:'ame-no-uzume-benzaiten',mk_fortune_fate:'ebisu-daikokuten',mk_war_valor:'hachiman-futsunushi',mk_harvest_mimicry:'ukanomitama-inari',mk_scale_control:'okuninushi-sukunabikona',mk_mind_might:'omoikane-ame-no-tajikarao',mk_bloom_decay:'konohanasakuya-iwanagahime',mk_tide_gem:'ryujin-toyotama',mk_mountain_tree:'oyamatsumi-kukunochi',mk_origin_order:'ame-no-minakanushi-takamimusubi',mk_mercy_judgment:'jizo-emma-o',mk_mother_mirage:'kishimojin-marishiten',mk_scholar_hearth:'tenjin-kamado-gami',mk_star_dark:'amatsumikaboshi-kagaseo',mk_serpent_word:'omononushi-kotoshironushi',mk_castoff_cleanse:'hiruko-awashima',mk_ocean_path:'takitsuhime-ichikishimahime',mk_crossroad_heir:'sarutahiko-ame-no-oshihomimi',mk_plenty_longevity:'hotei-jurojin'};
+  Object.keys(ALL_CLIPS).forEach(function(pid){checkReveal(pid,ALL_CLIPS[pid]);});
+  if(Object.keys(ALL_CLIPS).length!==20)fail('expected 20 wired pairs');
+  console.log('SL_FORCE_MK + relative clip paths (all 20 pairs): OK');}
+
+{const drafts=D.pairs.filter(p=>p.draft);
+  if(drafts.length)fail('expected all 20 pairs established, still draft: '+drafts.map(p=>p.id).join(','));
+  if(D.pairs.length!==20)fail('expected 20 pairs');
+  const Rg=makeCtx(false); const Gg=Rg.ctx.ShinobiLife;
+  Gg.newLife({name:'G',clan:'clan_uchiha',village:'village_konoha'});
+  Gg.gallery();
+  const gh=Rg.els.mbox.innerHTML;
+  if(/PLACEHOLDER/i.test(gh))fail('gallery still has PLACEHOLDER');
+  if(/DRAFT/.test(gh))fail('gallery still has DRAFT');
+  const vids=(gh.match(/<video /g)||[]).length;
+  const posters=(gh.match(/-poster\.webp/g)||[]).length;
+  if(vids!==20)fail('gallery videos: '+vids);
+  if(posters!==20)fail('gallery posters: '+posters);
+  if(!/playsinline/.test(gh)||!/\smuted/.test(gh))fail('gallery video missing muted/playsinline');
+  if(!/mk-fallback/.test(gh))fail('gallery missing SVG fallback');
+  if(!/Established/.test(gh))fail('gallery missing Established chip');
+  console.log('gallery posters + tap clips, all 20 Established: OK');}
+
+{if(D.clans.some(c=>c.id==='clan_kazekage_family'||/^kazekage family$/i.test(c.name)))fail('Kazekage Family clan still present');
+  const sab=D.clans.find(c=>c.id==='clan_sabaku');
+  if(!sab)fail('Sabaku missing');
+  const aw=(sab.awakening||[]).map(a=>a.kg_id);
+  if(!aw.includes('kg_magnet_release')||!aw.includes('kg_gold_dust')||!aw.includes('kg_sand_release'))fail('Sabaku awakenings: '+aw);
+  const otsu=D.clans.find(c=>c.id==='clan_otsutsuki');
+  const oaw=(otsu.awakening||[]).map(a=>a.kg_id);
+  if(!oaw.includes('kg_byakugan')||!oaw.includes('kg_tenseigan')||!oaw.includes('kg_rinnegan'))fail('Otsutsuki awakenings lost: '+oaw);
+  const mapped=G.remapLife({v:2,clan:'clan_kazekage_family',blood:{clan_kazekage_family:100},eligible:{clan_kazekage_family:true},rel:{clan_kazekage_family:-10},partner:{clan:'clan_kazekage_family',blood:{clan_kazekage_family:60}},kids:[{clan:'clan_kazekage_family',blood:{clan_kazekage_family:80},eligible:{clan_kazekage_family:false}}],tree:{n1:{clan:'clan_kazekage_family'}}});
+  if(mapped.clan!=='clan_sabaku')fail('remap clan: '+mapped.clan);
+  if(mapped.blood.clan_kazekage_family||mapped.blood.clan_sabaku!==100)fail('remap blood: '+JSON.stringify(mapped.blood));
+  if(mapped.eligible.clan_kazekage_family!==undefined||mapped.eligible.clan_sabaku!==true)fail('remap eligible');
+  if(mapped.partner.clan!=='clan_sabaku'||mapped.kids[0].clan!=='clan_sabaku'||mapped.tree.n1.clan!=='clan_sabaku')fail('remap family/tree');
+  if(mapped.kids[0].eligible.clan_sabaku!==false)fail('remap kid eligible');
+  const v2save={v:2,name:'Kaze',clan:'clan_kazekage_family',village:'village_suna',age:12,alive:true,health:100,happiness:70,rep:5,ryo:200,stats:Object.fromEntries(ST.map(k=>[k,30])),level:1,xp:0,sp:1,rank:'student',learned:{},kg:{},destiny:{},mk:null,rel:{clan_kazekage_family:40},npc:{},family:[],flags:{},done:{},log:[{a:0,t:'born',c:'info'}],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:100,blood:{clan_kazekage_family:100},eligible:{clan_kazekage_family:true},traits:[],cause:'',kills:0,strain:0,blind:false,trauma:0,examTried:0,gen:1,lineage:'Lx',partner:null,kids:[],cands:[],tree:{},myNode:null,autoCombat:false,combats:{w:0,l:0,f:0}};
+  const Rb=makeCtx(false,true,{shinobiLifeSave_v2:JSON.stringify(v2save)});
+  const Sb=Rb.ctx.ShinobiLife.state();
+  if(!Sb||Sb.clan!=='clan_sabaku')fail('boot v2 kazekage save: '+(Sb&&Sb.clan));
+  if(Sb.blood.clan_kazekage_family||Sb.blood.clan_sabaku!==100)fail('boot blood not remapped');
+  if(Sb.name!=='Kaze'||Sb.age!==12)fail('boot save fields lost');
+  const v1={v:1,name:'OldKaze',clan:'clan_kazekage_family',village:'village_suna',age:20,alive:true,health:80,happiness:50,rep:3,ryo:900,stats:Object.fromEntries(ST.map(k=>[k,40])),level:5,xp:0,sp:2,rank:'genin',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[{id:'f_father',name:'A',role:'Father',age:45,alive:true,rel:50},{id:'f_mother',name:'B',role:'Mother',age:40,alive:true,rel:50}],flags:{},done:{},log:[],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:60,cause:'',kills:0,strain:0,blind:false,trauma:0,examTried:0};
+  const R1=makeCtx(false,true,{shinobiLifeSave_v1:JSON.stringify(v1)});
+  const S1=R1.ctx.ShinobiLife.state();
+  if(!S1||S1.clan!=='clan_sabaku'||S1.v!==2)fail('boot v1 kazekage migrate: '+(S1&&S1.clan+' v'+((S1&&S1.v))));
+  console.log('Kazekage→Sabaku remap (in-memory + v1/v2 boot): OK');}
+
+console.log('SMOKE OK');

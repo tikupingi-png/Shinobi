@@ -1,27 +1,55 @@
 # Shinobi Life — CHANGELOG
 
-## v0.1 (2026-12-06) — first playable MVP
-Single-file, mobile-first, BitLife-style web app. `index.html` is self-contained (data + game inlined), uses relative paths only, and saves in localStorage (`shinobiLifeSave_v1`, past lives in `shinobiLifeGrave_v1`). Rebuild with `python3 tools/bundle.py`; smoke test with `node tools/smoke.js`.
+## v0.2 (2026-12-06) — combat, marriage, next generation
+Built in `app-v02/` from v0.1 (`app/` untouched). Rebuild: `python3 tools/bundle.py` (reads `../db` read-only; `src/{app.html,style.css,game.js,combat.js,family.js}` → `data.js` + single-file `index.html`). Smoke: `node tools/smoke.js`.
+Saves: `shinobiLifeSave_v2` (v1 saves are migrated automatically on first load: family tree + bloodline are built from the old state). Graveyard key unchanged.
 
-**In v0.1**
-- Character creation: first name, clan or clanless (30 entries from clans.json), village from the clan's `allowed_villages` (main village marked, lore note shown). Clan summary, KG list and rival clan shown on pick.
-- Yearly life loop (AGE +1): childhood → Academy at 6 → graduation exam at 12 → Genin → Chūnin Exam → Jōnin (level 35 + 3 B-ranks) → ANBU invite → Kage offer (level 65, rep 80). 4 energy per year for missions (D–S, gated by rank), training (all 11 db stats), rest, hospital, people.
-- Stats: health, happiness, reputation, ryō, plus the 11 db ninja stats; level 1–100, XP, skill points.
-- Clan skill tree from the db nodes (technique + passive), gated by level, ninja rank (D student, C genin, B chūnin, A/S jōnin), min stats, KG, prerequisite nodes and clan events. Mangekyō branches only show your own pair (plus the inherited eye's nodes under EMS).
-- Kekkei Genkai: lifetime odds from the db (`chance_lifetime` × purity modifiers) rolled at birth; birth-roll bloodlines manifest in childhood; rare ones (Senju trio, Gold Dust, Tenseigan, Rinnegan…) awaken when stat conditions are met. Senju multi-KG rule applied. Sharingan awakens age 8–16 (×0.5 later), stages One→Two→Three Tomoe by mastery. Mangekyō rolls on trauma (db per-trigger odds) at 3 tomoe and assigns one of the 20 pairs, showing the pair's single pattern and both eye abilities. EMS: a family donor with a Mangekyō dies → transplant offer (50% per db) → keep both own abilities, inherit ONE donor ability (must differ), strain/blindness removed, own pattern kept.
-- Mangekyō eye mastery per eye, eye strain and blindness; Mangekyō gallery of all 20 pair patterns.
-- Clan events from the db (age/condition triggers, choices with stat/relation/flag/XP/kg_roll effects), rival-clan feud encounters, clan/village relation bars.
-- 58 characters from characters.json (your village, clan and rival clan): talk (dialogue hooks), train, fight, befriend, rival, with relationship bars.
-- Health, injuries, illness, ageing and death; end-of-life summary, past-lives list, New Life.
+**Ported from the live v0.1 site** (Bum, commit dcec3e4): home-screen icons + `manifest.webmanifest` (relative paths), `.nojekyll`, and Lum's Mangekyō reveal clips for the two established pairs — Fūjin & Raijin (`mangekyo/fujin-raijin/`) and Ame-no-Uzume & Benzaiten (`mangekyo/ame-no-uzume-benzaiten/`). Other pairs keep the CSS/SVG spin. Clips fall back to the SVG if the video fails. `window.SL_FORCE_MK` still forces a pair on awakening (test hook). `bundle.py` still rebuilds `data.js` when a db folder is found, otherwise reuses the existing `data.js`.
 
-**Placeholders**
-- Mangekyō reveal clips ship for two established pairs: Fūjin & Raijin (Kinetic & Vector Control) and Ame-no-Uzume & Benzaiten (Reality & Sensory Distortion). The other 18 pairs keep a CSS/SVG spin from each pair's pattern geometry.
-- 18 Mangekyō pairs are shown as DRAFT (needs Tiku approval). All open approvals (invented rivalries, odds, Gold Dust, EMS donor rule, etc.) use current db defaults.
+**Combat (new)**
+- Turn-based screen with HP + chakra bars for both sides, log, per-turn actions: Basic Attack, Guard, Chakra Charge, Flee, every *learned* technique, Sharingan Foresight (if awakened), and Mangekyō eye abilities (each eye + the inherited EMS ability) — eye use adds eye strain (none under EMS); ≥100 strain blinds you after the fight. ⏩ Auto-resolve button on every fight, plus a menu toggle "Auto-resolve all fights".
+- Techniques use db `chakra_cost`, `cooldown_turns`, and effects (damage `power`, heal, shield, buff/debuff, status). Defaults when missing: cost/cooldown from rank (D 10/0, C 28/1, B 65/2, A 135/3, S 290/5). Damage scales with the technique's `scales_with` stat; stamina mitigates; speed/perception/Sharingan tomoe give dodge; KG passives add damage/crit/dodge/regen/starting sand shield; stat passives and "+N% max HP" passives apply.
+- HP/chakra pools scale with level, stamina and chakra reserve (HP ≈ 55+0.9·L² so db power numbers, which grow D 11 → S 1200+, stay meaningful). Simple enemy AI (best affordable technique, heals/guards when low, charges when dry).
+- Used for: combat missions (D 20%, C 45%, B 65%, A 85%, S 100% of missions turn into a fight; the rest stay stat rolls), character "fight" (spar: enemy pulls punches, no death), rival-clan feud fights (deadly from age 16; childhood scuffles are spars), named characters use their listed techniques/KGs.
+- Outcomes feed health (lost-HP share → health), injuries, XP, reputation, clan/character relations, fight record; death possible in S-rank (30% on defeat), A-rank (5%) and feud fights (8%, age 16+). Fleeing is allowed everywhere (harder in deadly fights).
+- Balance defaults (smoke-checked, not tuned deeply): an on-level player with a normal tree wins D ~90%, C ~90%, B ~65%, A/S ~25% (rest flee/stalemate). A-rank missions now need level 35, S-rank level 50 (new, besides jōnin).
+
+**Marriage, children, next generation (new)**
+- People tab: yearly pool of 3 generated candidates (your clan 30% / other clan 50% / clanless 20%), courtship (date = 1 energy, bond rises, decays if neglected), Propose (18+, bond ≥ 50), marriage, spouse ageing/death. Peer/older-sibling characters from characters.json can be courted after befriending (bond ≥ 30).
+- Children are born to married couples, appear in People with blood %, dormant/eligible chips, traits, hidden KG potential; "spend time" action. Marrying your rival clan: rival +15, your clan −12.
+- On death: Continue as any living child (mixed-clan children: one button per bloodline = which clan tree you play), New Life (fresh family), Family tree. Keeps family history (tree), half the ryō, ¼ reputation, half of relations. Parents/siblings become your family list. Menu: 🌳 Family tree, 🪦 Graveyard (all past lives, with generation).
+- Mangekyō odds, Sharingan odds, and the EMS rule are unchanged.
+
+**Family rules used**
+From the spec/db (followed exactly): per-clan `parents` both-clan/one-clan chances (set a new life's purity 100/60); `typical_children` range = family size target; `stat_inheritance` = 30 + 0.2·(avg parent stat − 30) + clan modifier + random(−8..8); `bloodline_purity` = 100 both parents / 60 one parent, −10 per non-clan grandparent, modifies KG odds (existing ≥90 purity modifiers); per-clan eligibility roll (`sharingan_eligibility` 1.0/0.6, `sand_release_chance`, `byakugan` 1.0/0.9, smoke/vision/bone/water/ice/eye/heat genes) — "eligibility, not awakening"; per-clan heritable gifts (`fire_affinity_chance`, `aquatic_traits`, `vitality_trait`…) both/one-parent chances; `birth_traits`; Hyūga main/branch house (35/65); Gold Dust families (both 0.08 / one 0.03, needs Sand/Magnet Release); Rinnegan with Rinnegan parents 0.05; Senju multi-KG ×0.02/×0.002; patrilineal surname default (child takes its primary clan's name).
+Defaults (no rule in the db; simple, changeable): marriage age 18+, courting/proposal formulas above; births 40%/yr first child, 30%/yr after, until target, parent age ≤ 48; mixed-clan child carries BOTH bloodlines (purity per clan), primary = highest purity (tie → your clan), you pick which tree to play at takeover (needs ≥30 purity); purity below 15 is lost, bloodlines under 50 count as diluted (halved); non-clan grandparent count derived from parent purity as ceil((100−p)/40); inherited traits give +2 to one stat (hash of trait name); one Rinnegan parent 0.02, Tenseigan parent 0.02 each; heir's level = 1 + 1.5·(age−5), genin from age 12; child mortality 0.2%/yr; spouse origin odds. Eligibility applies to children only (new lives keep v0.1 odds).
+
+**Fixes from the first play-test** (applied on top of this v0.2 build; the blank-screen bug on reload was already fixed here)
+- Reloading or reopening a saved life no longer leaves you on a black screen. After you die, **Read my story** opens your life log (it used to just close the screen).
+- Rare bloodlines now use the clan's real odds instead of a flat 5% (the Rinnegan is no longer oddly common), and Gold Dust can no longer awaken without Sand or Magnet Release.
+- An Eternal Mangekyō transplant is only offered from a family member who has actually died. Clanless wanderers are no longer offered a village Kage hat.
+- Kazekage family events can fire again. Ōtsutsuki can now awaken Byakugan and Tenseigan, and the Kazekage family can awaken Gold Dust — these were listed on the clan but could never appear.
+- Create-screen menus stay readable on iPhone, and the name field no longer zooms the page. Menu and People buttons are easier to tap.
+- Names with characters like `<` no longer break the life log. Health and happiness stay in the 0–100 range, and a deadly choice in an event can end the life immediately instead of leaving you at 0% until next year.
+- Skill branches with something you can learn start open, so Learn is visible. Hospital visits now use a turn of energy, like Rest.
+- You can tap a Mangekyō clip on the Bloodline tab to play or replay it. The "Accept your eyes" button stays on screen at iPhone SE size. The header respects the iPhone notch.
+
+**All 20 Mangekyō reveals** (Lum's final red-and-black set, approved by Tiku; the colourful pilot clips for Fūjin & Raijin and Ame-no-Uzume & Benzaiten were replaced)
+- Every pair now has a 2-second reveal clip (landscape and portrait) instead of the spinning SVG placeholder. Outlines, fills and the flash are shades of red and black only. The Star & Dark pair keeps its star motif.
+- Clips still fall back to the SVG pattern if the video fails. `window.SL_FORCE_MK` can still force a pair when testing.
+- The gallery shows each pair's poster; tap it to play the clip (muted). All 20 are marked Established (Tiku approved them on 2026-12-06). The SVG is only used if a file fails to load.
+
+**Kazekage Family merged into Sabaku** (Tiku: "remove kazekage family, it's the same as sabaku")
+- The Kazekage Family is no longer a separate starting clan. Sabaku is the playable entry for that line, and now also carries Magnet Release (alongside Sand Release and Gold Dust). Old saves of the retired clan continue as Sabaku.
+- Lum's approved red-and-black Mangekyō geometry is in the data for all 20 pairs.
+
 
 **Known gaps**
-- Mangekyō is very rare at db odds (~1–2% of Uchiha lives in sims); use the gallery to preview patterns.
-- No combat screen: fights/missions are stat rolls. Technique chakra costs/cooldowns are not used yet.
-- Characters are not era-filtered (founders and next-gen can appear together) and do not age or die; no marriage/children/next-generation play.
-- Narrative event conditions (envoys, "rival child present", era) default to true.
-- Passive "rule" effects are descriptive only; only stat passives change numbers.
-- Home-screen icons and a web manifest ship; no service worker, no settings, one save slot. Only smoke-tested (no deep balance pass).
+- Spouses/characters don't have their own life simulation (spouse bloodline is rolled at generation; no spouse Mangekyō); no divorce, no adoption, no same-clan-cousin checks; no lover events.
+- Combat is a simple duel: no teams, positions, element matchups, or hand-seal/range model; enemy techniques are drawn from the db pool by rank.
+- Passive "rule" effects (beyond +% max HP) still descriptive. Children don't have events until you play them. (All 20 Mangekyō pairs now use Lum's red-and-black reveal clips.)
+- v1 migration gives you a family tree from your old parents/siblings only (no spouse/kids existed in v1).
+- Smoke-tested only (headless + stub DOM); no browser click-through, no deep balance pass.
+
+## v0.1
+First playable MVP, live at https://tikupingi-png.github.io/Shinobi/ (repo tikupingi-png/Shinobi, commit dcec3e4). See `app/CHANGELOG.md` and the live site for Bum's icon, manifest and reveal-clip additions.

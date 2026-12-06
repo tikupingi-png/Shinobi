@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Build Shinobi Life.
+"""Build Shinobi Life v0.2.
 
-Writes index.html (src/app.html with src/style.css, data.js and src/game.js inlined).
+Writes index.html (src/app.html with src/style.css, data.js, and src/{game,combat,family}.js inlined).
 If a db folder is found (sibling of this site root, or SHINOBI_DB), also rebuilds
 data.js from the JSON sources. Otherwise the existing data.js is reused.
+
+Relative asset paths (icons/, mangekyo/, manifest.webmanifest) are left as-is so
+the site works opened locally and on GitHub Pages (e.g. /Shinobi/).
 
 Run: python3 tools/bundle.py
 """
@@ -28,7 +31,6 @@ def cut(s, n=220):
 def pick(d, keys):
     return {k: d[k] for k in keys if k in d and d[k] not in (None, [], {})}
 
-
 def rebuild_data():
     clans_db = load('clans.json'); tech_db = load('techniques.json'); kg_db = load('kekkei-genkai.json')
     mk_db = load('mangekyo.json'); ch_db = load('characters.json')
@@ -50,7 +52,28 @@ def rebuild_data():
                            'choices': [{'id': ch.get('id'), 'text': ch.get('text'), 'fx': ch.get('effects', {}), 'out': ch.get('outcome', '')} for ch in e.get('choices', [])]})
         rc = c.get('rival_clan') or {}
         na = c.get('natural_attributes', {})
+        fg = c.get('family_generation') or {}
+        par = fg.get('parents') or {}
+        pv = [v for v in par.values() if isinstance(v, (int, float))]
+        inh = fg.get('inheritance') or {}
+        ELIG = {'sharingan_eligibility', 'sand_release_chance', 'byakugan', 'smoke_gene', 'vision_gene', 'bone_gene', 'water_gene', 'ice_gene', 'eye_gene', 'heat_gene'}
+        def bo(d):
+            b = next((v for k, v in d.items() if 'both' in k and isinstance(v, (int, float))), None)
+            o = next((v for k, v in d.items() if k.startswith('one') and isinstance(v, (int, float))), None)
+            return (b, o) if b is not None and o is not None else None
+        elig = None; gifts = []
+        for k, v in inh.items():
+            if not isinstance(v, dict): continue
+            r = bo(v)
+            if not r: continue
+            if k in ELIG and elig is None: elig = {'key': k, 'both': r[0], 'one': r[1]}
+            elif k not in ('gold_dust_potential', 'rinnegan_potential'): gifts.append({'key': k, 'both': r[0], 'one': r[1]})
+        fam = {'kids': (fg.get('household') or {}).get('typical_children', [1, 3]), 'p_both': pv[0] if pv else 0.6, 'p_one': pv[1] if len(pv) > 1 else 0.4,
+               'elig': elig, 'gifts': gifts, 'traits': [pick(t, ['trait', 'chance']) for t in fg.get('birth_traits', [])],
+               'house': inh.get('house'), 'gold': inh.get('gold_dust_potential'), 'rinn': inh.get('rinnegan_potential'),
+               'surname': fg.get('surname', '')}
         clans.append({
+            'fam': fam,
             'id': c['id'], 'name': c['name'], 'jp': c.get('name_jp', ''), 'cls': c.get('classification'),
             'summary': cut((c.get('origin') or {}).get('summary', ''), 260),
             'history': cut((c.get('history_traditions') or {}).get('summary', ''), 260),
@@ -71,7 +94,18 @@ def rebuild_data():
         pw = 0
         for e in t.get('effects', []):
             if isinstance(e.get('power'), (int, float)): pw = max(pw, e['power'])
+        ef = []
+        for e in t.get('effects', []):
+            k = e.get('kind')
+            if k == 'damage': ef.append({'k': 'd', 'p': e.get('power', 0), 's': e.get('scales_with') or 'ninjutsu'})
+            elif k == 'heal': ef.append({'k': 'h', 'v': e.get('pct_max_hp', 0)})
+            elif k == 'shield': ef.append({'k': 's', 'v': e.get('absorb', 0), 't': e.get('duration_turns', 2)})
+            elif k == 'buff': ef.append({'k': 'b', 'st': e.get('stat'), 'v': e.get('pct', 0), 't': e.get('duration_turns', 2)})
+            elif k == 'debuff': ef.append({'k': 'x', 'st': e.get('stat'), 'v': e.get('pct', 0), 't': e.get('duration_turns', 2)})
+            elif k == 'status': ef.append({'k': 't', 's': e.get('status'), 'c': e.get('base_chance', 0.3), 't': e.get('duration_turns', 2)})
+            elif k == 'vision_strain': ef.append({'k': 'v', 'v': e.get('value', 0)})
         techs[t['id']] = {'n': t['name'], 'r': t['rank'], 't': t.get('type'), 'na': t.get('nature'), 'c': t.get('chakra_cost'),
+                          'cd': t.get('cooldown_turns'), 'e': ef,
                           'p': pw, 'd': cut(t.get('description', ''), 170), 'cl': t.get('classification')}
 
     kgs = {}
@@ -86,7 +120,7 @@ def rebuild_data():
                       'summary': cut(p.get('summary', ''), 240), 'pattern': p['pattern'],
                       'eyes': [{'side': e['side'], 'ability': e['ability'], 'concept': e.get('concept', ''), 'desc': cut(e.get('description', ''), 220),
                                 'tq': e.get('technique_ids_reserved', []),
-                                'stages': [{'name': s.get('name'), 'fx': cut(s.get('effect', ''), 140)} for s in e.get('progression', [])]} for e in p['eyes']]})
+                                'stages': [{'name': s.get('name'), 'fx': cut(s.get('effect', ''), 140), 'cc': s.get('chakra_cost_per_use', 40), 'vs': s.get('vision_strain_per_use', 3)} for s in e.get('progression', [])]} for e in p['eyes']]})
 
     chars = []
     for x in ch_db['characters']:
@@ -95,7 +129,7 @@ def rebuild_data():
                       'traits': x.get('personality_traits', []), 'kg': (x.get('abilities') or {}).get('kekkei_genkai', []),
                       'hooks': {k: v for k, v in (x.get('dialogue_hooks') or {}).items() if k != 'classification'},
                       'rels': [{'t': r['target'], 'type': r['type']} for r in x.get('relationships', [])],
-                      'bio': cut(x.get('backstory', ''), 240)})
+                      'bio': cut(x.get('backstory', ''), 240), 'techs': (x.get('abilities') or {}).get('techniques', [])})
 
     meta = {'stats': clans_db['meta']['stats'], 'rank_scale': clans_db['meta']['rank_scale'],
             'built': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
@@ -121,6 +155,7 @@ def write_index(js, meta):
     html = open(os.path.join(src, 'app.html'), encoding='utf-8').read()
     css = open(os.path.join(src, 'style.css'), encoding='utf-8').read()
     game = open(os.path.join(src, 'game.js'), encoding='utf-8').read()
+    game = game.replace('/*__COMBAT__*/', open(os.path.join(src, 'combat.js'), encoding='utf-8').read()).replace('/*__FAMILY__*/', open(os.path.join(src, 'family.js'), encoding='utf-8').read())
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('<!--__DATA__-->', '<script>' + js + '</script>')
     html = html.replace('<!--__GAME__-->', '<script>\n' + game + '\n</script>')
