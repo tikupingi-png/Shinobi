@@ -15,7 +15,7 @@ Single-file, mobile-first, BitLife-style web app. `index.html` is self-contained
 - Health, injuries, illness, ageing and death; end-of-life summary, past-lives list, New Life.
 
 **Placeholders**
-- Mangekyō reveal is a CSS/SVG spin generated from each pair's pattern geometry and colours — Lum's clips go in after Tiku approves.
+- Mangekyō reveal clips ship for two established pairs: Fūjin & Raijin (Kinetic & Vector Control) and Ame-no-Uzume & Benzaiten (Reality & Sensory Distortion). The other 18 pairs keep a CSS/SVG spin from each pair's pattern geometry.
 - 18 Mangekyō pairs are shown as DRAFT (needs Tiku approval). All open approvals (invented rivalries, odds, Gold Dust, EMS donor rule, etc.) use current db defaults.
 
 **Known gaps**
@@ -24,4 +24,4 @@ Single-file, mobile-first, BitLife-style web app. `index.html` is self-contained
 - Characters are not era-filtered (founders and next-gen can appear together) and do not age or die; no marriage/children/next-generation play.
 - Narrative event conditions (envoys, "rival child present", era) default to true.
 - Passive "rule" effects are descriptive only; only stat passives change numbers.
-- No icons/manifest/PWA, no settings, one save slot. Only smoke-tested (no deep balance pass).
+- Home-screen icons and a web manifest ship; no service worker, no settings, one save slot. Only smoke-tested (no deep balance pass).

@@ -1,4 +1,4 @@
-/* Shinobi Life v0.1 — single-file BitLife-style shinobi simulator. Data: window.SHINOBI_DATA (built from /workspace/shinobi/db). */
+/* Shinobi Life v0.1 — single-file BitLife-style shinobi simulator. Data: window.SHINOBI_DATA (from data.js / tools/bundle.py). */
 (function(){
 'use strict';
 var D = window.SHINOBI_DATA;
@@ -131,7 +131,7 @@ function yearlyAwakening(){
   S.trauma=Math.max(0,S.trauma-30);
 }
 function assignMangekyo(){
-  var p=pickA(D.pairs);
+  var p=(typeof window!=='undefined'&&window.SL_FORCE_MK&&PAIR[window.SL_FORCE_MK])||pickA(D.pairs);
   S.mk={pair:p.id,m:[0,0],inh:null};
   S.kg.kg_mangekyo_sharingan.pair=p.id;
   log('🌀 Your Mangekyō pattern: '+p.name+(p.draft?' (DRAFT)':'')+'. Left eye: '+p.eyes[0].ability+'. Right eye: '+p.eyes[1].ability+'.','kg');
@@ -408,11 +408,12 @@ function nextModal(){
   if(m.mk)h+=mkRevealHTML(m.mk,true);
   h+='<div class="mt">'+esc(m.text)+'</div>';
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
-  $('mbox').innerHTML=h; $('modal').classList.add('on');
+  $('mbox').innerHTML=h; $('modal').classList.add('on'); bindMkVideos($('mbox'));
   Array.prototype.forEach.call($('mbox').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var c=m.choices[+b.getAttribute('data-i')];if(c.fn)c.fn();save();nextModal();};});
 }
 
-/* ---------- Mangekyō pattern (placeholder renderer) ---------- */
+/* ---------- Mangekyō pattern (placeholder renderer + pilot clips) ---------- */
+var MK_CLIP={mk_kinetic_vector:'fujin-raijin',mk_reality_sensory:'ame-no-uzume-benzaiten'};
 function mkSVG(pid,size){
   var p=PAIR[pid].pattern, col=p.colours||{}, n=p.count||3, ir=(p.inner_radius_frac||0.25)*45, or=(p.outer_radius_frac||0.9)*45;
   var bw=(p.blade_width_frac||0.2)*45, tp=p.taper==null?0.2:p.taper, curved=p.edge==='curved', dir=(p.rotation||{}).direction==='ccw';
@@ -427,9 +428,38 @@ function mkSVG(pid,size){
   return '<svg width="'+size+'" height="'+size+'" viewBox="-50 -50 100 100" class="'+(dir?'ccw':'')+'"><defs><radialGradient id="g'+pid+size+'"><stop offset="0" stop-color="'+(col.glow||'#f80')+'" stop-opacity=".9"/><stop offset=".6" stop-color="'+(col.iris_base||'#b00')+'"/><stop offset="1" stop-color="#200"/></radialGradient></defs>'+
     '<circle r="48" fill="url(#g'+pid+size+')" stroke="'+(col.outline||'#000')+'" stroke-width="1.5"/><g class="mk-spin" style="--dur:'+(60/rpm).toFixed(2)+'s">'+els+ctr+'</g></svg>';
 }
+function mkClipPortrait(){
+  try{return window.matchMedia('(orientation: portrait), (max-width: 700px)').matches;}catch(e){return true;}
+}
 function mkRevealHTML(pid,reveal){
-  var p=PAIR[pid];
-  return '<div class="mk-wrap'+(reveal?' mk-reveal':'')+'"><div class="eyes">'+mkSVG(pid,120)+mkSVG(pid,120)+'</div></div><div class="ph">PLACEHOLDER reveal — final animation pending Tiku’s approval'+(p.draft?' · DRAFT pair, needs Tiku approval':'')+'</div>';
+  var p=PAIR[pid], slug=MK_CLIP[pid];
+  var eyes='<div class="eyes">'+mkSVG(pid,120)+mkSVG(pid,120)+'</div>';
+  var draft=p.draft?' · DRAFT pair, needs Tiku approval':'';
+  if(!slug) return '<div class="mk-wrap'+(reveal?' mk-reveal':'')+'">'+eyes+'</div><div class="ph">PLACEHOLDER reveal — final animation pending Tiku’s approval'+draft+'</div>';
+  var port=mkClipPortrait();
+  var base='mangekyo/'+slug+'/'+slug;
+  var poster=base+(port?'-portrait-poster.webp':'-poster.webp');
+  var src=base+(port?'-portrait.mp4':'.mp4');
+  var vid='<video class="mk-video" playsinline muted'+(reveal?' autoplay':'')+' preload="'+(reveal?'auto':'metadata')+'" poster="'+poster+'" src="'+src+'"></video>';
+  return '<div class="mk-wrap mk-has-clip">'+vid+'<div class="mk-fallback" hidden>'+eyes+'</div></div>';
+}
+function bindMkVideos(root){
+  if(HEADLESS||!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll('video.mk-video'),function(v){
+    if(v.getAttribute('data-bound'))return;
+    v.setAttribute('data-bound','1');
+    v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    var wrap=v.parentNode;
+    function fallback(){
+      v.style.display='none';
+      var fb=wrap&&wrap.querySelector('.mk-fallback');
+      if(fb){fb.hidden=false;fb.removeAttribute('hidden');}
+    }
+    v.addEventListener('error',fallback);
+    if(v.getAttribute('autoplay')!==null){
+      var p=v.play(); if(p&&p.catch)p.catch(function(){});
+    }
+  });
 }
 
 /* ---------- rendering ---------- */
@@ -447,7 +477,7 @@ function render(){
   var h=''; var mn=$('main');
   if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+e.t+'</p></div>';});mn.innerHTML=h;mn.scrollTop=mn.scrollHeight;return;}
   if(tab==='ninja')h=ninjaTab(); if(tab==='skills')h=skillsTab(); if(tab==='blood')h=bloodTab(); if(tab==='people')h=peopleTab();
-  mn.innerHTML=h; bindMain();
+  mn.innerHTML=h; bindMain(); bindMkVideos(mn);
 }
 function act(a,arg,label,sub,dis){return '<button class="btn" data-a="'+a+'" data-g="'+esc(arg||'')+'"'+(dis?' disabled':'')+'><div class="grow">'+label+(sub?'<small>'+sub+'</small>':'')+'</div></button>';}
 function ninjaTab(){

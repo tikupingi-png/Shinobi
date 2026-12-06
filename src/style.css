@@ -53,3 +53,5 @@ input,select{width:100%;background:var(--card);border:1px solid var(--border);co
 .ccw .mk-spin{animation-direction:reverse}
 .eyes{display:flex;gap:10px;justify-content:center}
 .ph{font-size:11px;color:var(--gold);text-align:center;margin-top:4px}
+.mk-video{display:block;width:100%;max-height:min(52dvh,420px);margin:0 auto 6px;border-radius:12px;background:#000;object-fit:contain}
+.mk-fallback[hidden]{display:none}
