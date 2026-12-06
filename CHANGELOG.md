@@ -1,5 +1,29 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.2 (2026-12-06) — tree skill screen, training in the tree, simpler levelling
+Built in `app-tree2/` on top of live v0.2 (`/workspace/deploy-shinobi-v02/`, commit 7eaa75b, index sha 120f92e6 — already includes the Kazekage→Sabaku merge, Bum's fix list, and the `eligible` remap for old saves). New file `src/tree.js` (inlined by `tools/bundle.py` at `/*__TREE__*/`). All src+tools changes: `PATCH-tree.diff` (apply with `patch -p1` from the app root). `data.js` is the live file, not regenerated from the db.
+
+**Skill tree screen (Tiku: "make the skill tree layout like a tree")**
+- A real tree: root ("Training Ground", clan crest) at the bottom, one hub per branch, nodes in layers above (D at the bottom to S at the top, deeper when prerequisites chain), branches side by side as columns, SVG curves for every prerequisite link, barycentre ordering to keep crossings low. Pan/scroll in both directions (touch, or mouse-drag); branch tabs ("All" + one per branch) for big trees; the start view is the clan's first branch with something to learn when the whole tree is wider than ~1300 px.
+- Three clear states: locked (dark, padlock), available (red glow, pulsing, "+"), unlocked (filled red, ✓, lit lines). Rank letter D–S on every node; passives are rounded squares; tags KG / EV / MK / EMS for Kekkei-Genkai, clan-event, Mangekyō-branch and inherited-EMS nodes; ★ for practised nodes.
+- Tap a node → detail sheet: technique (type, chakra cost, cooldown, power, description) or passive effect, a ✓/✗ requirement checklist (SP, level, rank, prerequisite nodes — tappable, KG, stats, clan events), and Learn / Train buttons.
+- Red-and-black palette only (#0b0b0b, #1a0000, #8b0000, #c1121f, #ff2a2a), fits 360–430 px.
+- The data lists each passive twice (no branch + "passive"); the tree shows each once.
+
+**Training only in the skill tree**
+- The standalone Train buttons are gone from the Ninja tab and the Bloodline tab. Training happens in the tree: tap the root (Training Ground) to train any of the 11 stats or a Kekkei Genkai / Mangekyō, or tap an unlocked technique and press **Train** to practise it (+1–2 to its stat, a little XP, ★ mastery that adds power).
+- Training spends its own **training points (3 per year, refreshed on Age)**, separate from the 4 yearly energy, so training can never block missions. Training with a person (People tab → train) also uses training points.
+
+**Levelling made simpler**
+- One XP bar + level + skill points, always visible under the header on every tab, with the next rank's requirement in plain words and live progress (e.g. "Chūnin: reach level 20 and pass the Chūnin Exam · Lv 16/20").
+- Curve: `xpToNext = 40 + 15·level + floor(level^1.6)` (L1 56, L10 229, L20 460, L35 860, L50 1314). Skill points: **+2 per level, +3 on every 5th level**, +2 at birth, +3 on every promotion. "Level up! Level N · +X skill points" banner + log (handles several level-ups at once).
+- `gainXP(amount, reason)` is the one XP entry point (missions, fights, exams, events, training; story missions and canon events should call it). XP sources kept; mission XP ×1.5; yearly XP now `40 + 20·rank + 20·level` for a working ninja and `28 + int/4 + level/2` in the Academy; Chūnin exam now also gives XP.
+- Rank gates in one config object `RANK_RULES` (hook point for canon exams): Genin at Academy graduation (age 12; forced at 14), Chūnin at level 20 + exam (exam locked below 20, pass score 30), Jōnin at level 35 + 15 missions (automatic), ANBU invitation at level 40 + 50 reputation (Jōnin), Kage as before (level 65, reputation 80, age 28+, council offers once).
+- Saves migrate (`pv`): level kept, XP bar rescaled to the new curve, skill points back-paid to the +2/level rule, training points added.
+- Sim (`tools/progress-sim.js`, a "normal" player): level ≈ 11.5 at age 13, 18 at 16, 26 at 20, 34 at 25, 42 at 30, 49 at 35, 55 at 40; Genin 12, Chūnin ≈ 18, Jōnin ≈ 26, ANBU ≈ 30.
+
+**Tests** `node tools/smoke.js` now also checks: curve and SP/level, multi level-up, training points vs missions, Train removed from the Ninja/Bloodline tabs, XP bar/next-rank text, rank gates, save migration, SP income vs tree costs, and the tree layout (every node positioned, no overlaps, no dangling edges) for Uchiha, Uzumaki, Senju, Sabaku, Hyūga and clanless in every branch view. `node tools/shots.js` renders phone screenshots to `shots/`.
+
 ## v0.2 (2026-12-06) — combat, marriage, next generation
 Built in `app-v02/` from v0.1 (`app/` untouched). Rebuild: `python3 tools/bundle.py` (reads `../db` read-only; `src/{app.html,style.css,game.js,combat.js,family.js}` → `data.js` + single-file `index.html`). Smoke: `node tools/smoke.js`.
 Saves: `shinobiLifeSave_v2` (v1 saves are migrated automatically on first load: family tree + bloodline are built from the old state). Graveyard key unchanged.
@@ -38,10 +62,6 @@ Defaults (no rule in the db; simple, changeable): marriage age 18+, courting/pro
 - Every pair now has a 2-second reveal clip (landscape and portrait) instead of the spinning SVG placeholder. Outlines, fills and the flash are shades of red and black only. The Star & Dark pair keeps its star motif.
 - Clips still fall back to the SVG pattern if the video fails. `window.SL_FORCE_MK` can still force a pair when testing.
 - The gallery shows each pair's poster; tap it to play the clip (muted). All 20 are marked Established (Tiku approved them on 2026-12-06). The SVG is only used if a file fails to load.
-
-**Kazekage Family merged into Sabaku** (Tiku: "remove kazekage family, it's the same as sabaku")
-- The Kazekage Family is no longer a separate starting clan. Sabaku is the playable entry for that line, and now also carries Magnet Release (alongside Sand Release and Gold Dust). Old saves of the retired clan continue as Sabaku.
-- Lum's approved red-and-black Mangekyō geometry is in the data for all 20 pairs.
 
 
 **Known gaps**

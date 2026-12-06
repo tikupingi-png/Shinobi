@@ -219,4 +219,73 @@ function checkReveal(pid, slug){
   if(!S1||S1.clan!=='clan_sabaku'||S1.v!==2)fail('boot v1 kazekage migrate: '+(S1&&S1.clan+' v'+((S1&&S1.v))));
   console.log('Kazekage→Sabaku remap (in-memory + v1/v2 boot): OK');}
 
+
+/* ---------- v0.2.2: progression, training moved to the skill tree, tree layout ---------- */
+{
+  // 1. curve + fixed SP per level
+  const P=G.PROG; const xs=[1,10,20,35,50].map(l=>P.xpToNext(l));
+  if(xs[0]!==56||xs[1]!==229||xs[2]!==460)fail('xp curve changed: '+xs); if(!(xs[4]>xs[3]&&xs[3]>xs[2]))fail('xp curve not increasing');
+  if(G.spEarnedTo(5)!==2*4+1)fail('SP per level wrong at 5: '+G.spEarnedTo(5)); if(G.spEarnedTo(10)!==2*9+2)fail('SP per level wrong at 10');
+  // 2. several level-ups at once give the exact SP, one banner/log line
+  G.newLife({name:'Lv',clan:'clan_hatake',village:'village_konoha'}); let S=G.state(); S.age=14; const sp0=S.sp,lv0=S.level;
+  const r=G.gainXP(5000,'smoke'); S=G.state(); if(r.ups<3)fail('expected multi level up, got '+r.ups);
+  if(S.level!==lv0+r.ups)fail('level mismatch'); if(S.sp-sp0!==G.spEarnedTo(S.level)-G.spEarnedTo(lv0))fail('SP gained '+(S.sp-sp0)+' != '+(G.spEarnedTo(S.level)-G.spEarnedTo(lv0)));
+  if(!S.log.some(e=>/Level up!.*skill point/.test(e.t)))fail('no Level up log line');
+  console.log('progression curve, +2/+3 SP per level, multi level-up (+'+r.ups+' levels, +'+r.sp+' SP): OK');
+  // 3. training pool never blocks missions
+  G.newLife({name:'Tr',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); S.age=14; S.rank='genin'; S.level=12; S.sp=10;
+  for(let i=0;i<5;i++)G.train('speed'); if(S.tp!==0)fail('training pool not spent: '+S.tp); if(S.actions!==4)fail('training used mission energy: '+S.actions);
+  const a0=S.actions; G.mission('D'); if(S.actions!==a0-1)fail('mission blocked after training');
+  const nid=ctx.SHINOBI_DATA.clans.find(c=>c.id==='clan_hatake').nodes.find(n=>!(n.requires||[]).length&&n.rank==='D'&&!n.requirements.events).id; S.sp=5; S.tp=2; if(!G.learn(nid))fail('learn failed'); const st0=Object.assign({},S.stats); S.actions=4; G.ageUp(); S=G.state();
+  if(S.tp!==G.PROG.trainPts)fail('training points not refreshed on age up'); console.log('training uses its own points (3/yr), missions stay available: OK');
+  // 4. no standalone Train action on the Ninja tab or Bloodline tab
+  const Rn=makeCtx(false),Gn=Rn.ctx.ShinobiLife; Gn.newLife({name:'N',clan:'clan_uchiha',village:'village_konoha'}); const Sn=Gn.state(); Sn.age=14;Sn.rank='genin';Sn.kg.kg_sharingan={stage:1,mastery:10};
+  Gn.setTab('ninja'); let nh=Rn.els.main.innerHTML; if(/data-a="train"|data-a="trainkg"/.test(nh))fail('Train action still on Ninja tab'); if(!/data-a="mission"/.test(nh))fail('missions missing from Ninja tab'); if(!/data-a="gotree"/.test(nh))fail('no skill tree link on Ninja tab');
+  Gn.setTab('blood'); if(/data-a="trainkg"/.test(Rn.els.main.innerHTML))fail('trainkg still on Bloodline tab');
+  console.log('Train action removed from Ninja + Bloodline tabs: OK');
+  // 5. XP bar + next-rank text on the main screen (header bars, always visible)
+  Gn.setTab('life'); const bars=Rn.els.bars.innerHTML; if(!/xpbox/.test(bars)||!/XP/.test(bars)||!/LV \d+/.test(bars)||!/Next rank/.test(bars))fail('XP bar / next rank missing from main screen');
+  const txt={student:/Genin/,genin:/Chūnin: reach level 20 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 35 and complete 15 missions/,jonin:/ANBU/,anbu:/Kage/};
+  Object.keys(txt).forEach(k=>{Sn.rank=k;const i=Gn.nextRankInfo();if(!i||!txt[k].test(i.text))fail('next rank text for '+k+': '+(i&&i.text));});
+  console.log('XP bar + plain-words next rank on main screen: OK');
+  // 6. rank gates: exam needs level 20, Jonin auto at level 35 + 15 missions
+  G.newLife({name:'G',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); S.age=15;S.rank='genin';S.level=10;S.stats=Object.fromEntries(ST.map(k=>[k,90]));
+  G.chuninExam(); if(S.rank!=='genin'||S.actions!==4)fail('exam should be locked below level 20');
+  S.level=20; let passed=false; for(let i=0;i<8&&!passed;i++){S.examTried=0;S.actions=4;G.chuninExam();passed=S.rank==='chunin';} if(!passed)fail('could not pass exam at level 20 with high stats');
+  S.level=35;S.missions={D:5,C:5,B:5,A:0,S:0}; G.checkPromotions(); if(S.rank!=='jonin')fail('Jonin not granted at level 35 + 15 missions');
+  S.rank='chunin';S.missions={D:5,C:5,B:4,A:0,S:0}; G.checkPromotions(); if(S.rank!=='chunin')fail('Jonin granted with 14 missions');
+  console.log('rank gates (Chunin level 20 + exam, Jonin level 35 + 15 missions): OK');
+  // 7. old save migration keeps level, rescales XP, back-pays SP
+  const old={v:2,level:20,xp:300,sp:4,kg:{}}; const m=G.migrateProg(old); if(m.level!==20)fail('migration lost level'); if(m.pv!==2||m.tp==null)fail('migration flags');
+  if(m.sp!==4+(G.spEarnedTo(20)-19))fail('migration SP '+m.sp); if(!(m.xp>=0&&m.xp<G.PROG.xpToNext(20)))fail('migration xp '+m.xp);
+  const mm=G.migrateProg(Object.assign({},m)); if(mm.sp!==m.sp)fail('migration not idempotent');
+  console.log('save migration (level kept, XP rescaled, SP back-paid, idempotent): OK');
+  // 8. SP income fits tree costs: by level 30 income covers all D+C nodes, by level 75 at least half of the whole tree
+  const income=L=>G.PROG.startSP+G.spEarnedTo(L)+3*Math.min(4,Math.floor(L/12));
+  ctx.SHINOBI_DATA.clans.forEach(c=>{const cost=r=>c.nodes.filter(n=>!/^mangekyo_/.test(n.branch||'')&&n.rank===r).reduce((a,n)=>a+(n.sp_cost||1),0);
+    const dc=cost('D')+cost('C'),all=['D','C','B','A','S'].reduce((a,r)=>a+cost(r),0);
+    if(income(30)<dc)fail(c.id+': level 30 income '+income(30)+' < D+C cost '+dc); if(income(75)<all*0.5)fail(c.id+': level 75 income '+income(75)+' < half of tree '+all);});
+  console.log('skill tree costs fit SP income: OK (lvl30 '+income(30)+' SP, lvl50 '+income(50)+', lvl75 '+income(75)+', lvl100 '+income(100)+')');
+  // 9. tree layout for big and small clans, every branch view
+  const T_NW=88,boxW=84,boxH=84;
+  ['clan_uchiha','clan_uzumaki','clan_senju','clan_sabaku','clan_hyuga','clanless'].forEach(cid=>{
+    const cl=ctx.SHINOBI_DATA.clans.find(c=>c.id===cid); G.newLife({name:'T',clan:cid,village:cl.villages[0].id}); let St=G.state(); St.rank='jonin'; St.level=60; St.age=30;
+    if(cid==='clan_uchiha'){St.kg.kg_sharingan={stage:3,mastery:50};const ps=ctx.SHINOBI_DATA.pairs;St.mk={pair:ps[0].id,m:[10,10],inh:{pair:ps[1].id,ability:ps[1].eyes[0].ability,m:5}};}
+    const vis=[...new Map(cl.nodes.filter(n=>G.nodeVisible(n)).map(n=>[n.id,n])).values()]; const views=['all'].concat(G.treeLayout('all').branches);
+    views.forEach(v=>{const lay=G.treeLayout(v); const ids=new Set(lay.nodes.map(n=>n.id)); const want=v==='all'?vis:vis.filter(n=>((n.branch||(n.type==='passive'?'passive':'other')))===v);
+      want.forEach(n=>{if(!ids.has(n.id))fail(cid+'/'+v+': node without position '+n.id);});
+      if(lay.nodes.length!==want.length)fail(cid+'/'+v+': node count');
+      for(let i=0;i<lay.nodes.length;i++)for(let j=i+1;j<lay.nodes.length;j++){const a=lay.nodes[i],b=lay.nodes[j];if(Math.abs(a.x-b.x)<boxW&&Math.abs(a.y-b.y)<boxH)fail(cid+'/'+v+': overlap '+a.id+' '+b.id);}
+      lay.nodes.forEach(n=>{if(n.x<0||n.x>lay.W||n.y<0||n.y>lay.H)fail(cid+'/'+v+': node outside canvas');});
+      const ends=new Set(['root'].concat(lay.hubs.map(h=>h.id),lay.nodes.map(n=>n.id)));
+      lay.edges.forEach(e=>{if(!ends.has(e.a)||!ends.has(e.b))fail(cid+'/'+v+': dangling edge '+e.a+'->'+e.b);});
+      const hasParent=new Set(lay.edges.map(e=>e.b)); lay.nodes.forEach(n=>{if(!hasParent.has(n.id))fail(cid+'/'+v+': orphan node '+n.id);});
+      lay.hubs.forEach(h=>{if(!hasParent.has(h.id))fail('hub without root edge');});
+    });
+    const all=G.treeLayout('all'); G.TR.branch='all'; const html=G.treeTab(); if(!/st-svg/.test(html)||!/data-root/.test(html))fail(cid+': tree html');
+    console.log('  tree '+cid+': '+vis.length+' nodes, '+all.branches.length+' branches, all view '+all.W+'x'+all.H+', '+all.edges.length+' edges, '+views.length+' views OK');
+  });
+  console.log('skill tree layout (positions, overlaps, edges): OK');
+}
+
 console.log('SMOKE OK');
