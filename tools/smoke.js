@@ -288,4 +288,64 @@ function checkReveal(pid, slug){
   console.log('skill tree layout (positions, overlaps, edges): OK');
 }
 
+
+/* ---------- v0.2.3: jutsu gallery ---------- */
+{
+  const J=G.jgAPI; if(!J||typeof J.filter!=='function')fail('jgAPI missing');
+  const all=J.index(), cts=J.counts();
+  if(all.length!==D.meta.counts.techniques&&all.length!==Object.keys(D.techs).length)fail('gallery index size '+all.length+' != '+D.meta.counts.techniques);
+  if(cts.total!==all.length)fail('counts.total');
+  const byR=r=>J.filter({rank:r,q:'',nature:'all',clan:'all',kg:'all',type:'all',knownOnly:false}).length;
+  const byT=t=>J.filter({type:t,q:'',nature:'all',clan:'all',kg:'all',rank:'all',knownOnly:false}).length;
+  const byN=n=>J.filter({nature:n,q:'',clan:'all',kg:'all',type:'all',rank:'all',knownOnly:false}).length;
+  const byC=c=>J.filter({clan:c,q:'',nature:'all',kg:'all',type:'all',rank:'all',knownOnly:false}).length;
+  const real={}; Object.values(D.techs).forEach(t=>{real[t.r]=(real[t.r]||0)+1;});
+  ['D','C','B','A','S'].forEach(r=>{if(byR(r)!==real[r])fail('rank '+r+' count '+byR(r)+' != '+real[r]);});
+  const typC={}; Object.values(D.techs).forEach(t=>{typC[t.t]=(typC[t.t]||0)+1;});
+  Object.keys(typC).forEach(t=>{if(byT(t)!==typC[t])fail('type '+t+' count '+byT(t)+' != '+typC[t]);});
+  const fire=Object.values(D.techs).filter(t=>t.na==='fire').length;
+  if(byN('fire')!==fire)fail('nature fire '+byN('fire')+' != '+fire);
+  const none=Object.values(D.techs).filter(t=>!t.na).length;
+  if(byN('none')!==none)fail('nature none '+byN('none')+' != '+none);
+  if(byC('clan_uchiha')<1)fail('uchiha clan filter empty');
+  if(byC('clanless')<1)fail('clanless filter empty');
+  const shar=J.filter({kg:'kg_sharingan',q:'',nature:'all',clan:'all',type:'all',rank:'all',knownOnly:false});
+  if(!shar.length)fail('sharingan kg filter empty');
+  const q=J.filter({q:'shuriken',nature:'all',clan:'all',kg:'all',type:'all',rank:'all',knownOnly:false});
+  if(!q.some(x=>/shuriken/i.test(x.n)))fail('search shuriken missed');
+  const med=J.filter({type:'medical',q:'',nature:'all',clan:'all',kg:'all',rank:'all',knownOnly:false});
+  if(!med.some(x=>/mystical palm/i.test(x.n)))fail('medical type missed Mystical Palm');
+  // known marking: learn a visible D-rank node, those techs become known
+  G.newLife({name:'Gal',clan:'clan_uchiha',village:'village_konoha'});
+  let S=G.state(); S.age=16; S.rank='genin'; S.level=20; S.sp=20;
+  const node=D.clans.find(c=>c.id==='clan_uchiha').nodes.find(n=>n.rank==='D'&&(n.technique_ids||[]).length&&!(n.requirements||{}).kekkei_genkai&&!(n.requires||[]).length);
+  if(!node)fail('no simple uchiha D node');
+  if(!G.learn(node.id))fail('learn for gallery known-check failed');
+  const ids=node.technique_ids; ids.forEach(id=>{if(!J.known(id))fail('known mark missed '+id);});
+  const after=J.counts(); if(after.known<ids.length)fail('known count '+after.known);
+  const only=J.filter({knownOnly:true,q:'',nature:'all',clan:'all',kg:'all',type:'all',rank:'all'});
+  if(only.length!==after.known)fail('known-only filter '+only.length+' != '+after.known);
+  if(only.some(x=>!J.known(x.id)))fail('known-only leaked unknown');
+  // render
+  const Rg=makeCtx(false); const Gg=Rg.ctx.ShinobiLife;
+  Gg.newLife({name:'G',clan:'clan_hatake',village:'village_konoha'});
+  const Sg=Gg.state(); Sg.age=14; Sg.rank='genin'; Sg.level=12; Sg.sp=10;
+  const easy=D.clans.find(c=>c.id==='clan_hatake').nodes.filter(n=>n.rank==='D'&&(n.technique_ids||[]).length&&!(n.requires||[]).length).slice(0,3);
+  easy.forEach(n=>{Sg.sp=10;Gg.learn(n.id);});
+  Gg.jutsuGallery();
+  const gh=Rg.els.jgal.innerHTML;
+  if(!/jg-card/.test(gh))fail('gallery render missing cards');
+  if(!/Jutsu gallery/.test(gh))fail('gallery title missing');
+  if(!/jg-q/.test(gh)||!/jg-ko/.test(gh))fail('gallery search/known toggle missing');
+  if(!/\/ \d+ known/.test(gh))fail('gallery count missing');
+  if((gh.match(/jg-card/g)||[]).length>45)fail('gallery did not paginate, got '+(gh.match(/jg-card/g)||[]).length);
+  if(!/jg-card known/.test(gh))fail('known cards not marked in render');
+  if(!/jg-card lock/.test(gh))fail('locked cards missing in render');
+  // menu entry
+  Gg.fam&&0; // keep
+  // open via exported API is enough; also confirm menu html when we call menu if not headless-blocked
+  console.log('jutsu gallery filters, known marks, lazy render: OK ('+after.known+' known, '+cts.total+' total, fire='+fire+', uchiha='+byC('clan_uchiha')+')');
+}
+
+
 console.log('SMOKE OK');

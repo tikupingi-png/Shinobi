@@ -626,6 +626,7 @@ function bindMkVideos(root){
 /*__COMBAT__*/
 /*__FAMILY__*/
 /*__TREE__*/
+/*__GALLERY__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -750,11 +751,12 @@ function setTab(){Array.prototype.forEach.call(document.querySelectorAll('.tab')
 function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
-  h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+  h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.3 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
+  $('m-jgal').onclick=function(){$('menu').classList.remove('on');jutsuGallery();};
   $('m-gal').onclick=function(){$('menu').classList.remove('on');gallery();};
   $('m-tree').onclick=function(){$('menu').classList.remove('on');if(S)showTree();};
   $('m-grave').onclick=function(){$('menu').classList.remove('on');showGrave();};
@@ -770,6 +772,6 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=migrateProg(remapLife(migrateV1(old)));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 boot();
 })();

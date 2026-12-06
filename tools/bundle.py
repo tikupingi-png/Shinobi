@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Shinobi Life v0.2.
 
-Writes index.html (src/app.html with src/style.css, data.js, and src/{game,combat,family,tree}.js inlined).
+Writes index.html (src/app.html with src/style.css, data.js, and src/{game,combat,family,tree,gallery}.js inlined).
 If a db folder is found (sibling of this site root, or SHINOBI_DB), also rebuilds
 data.js from the JSON sources. Otherwise the existing data.js is reused.
 
@@ -155,7 +155,7 @@ def write_index(js, meta):
     html = open(os.path.join(src, 'app.html'), encoding='utf-8').read()
     css = open(os.path.join(src, 'style.css'), encoding='utf-8').read()
     game = open(os.path.join(src, 'game.js'), encoding='utf-8').read()
-    game = game.replace('/*__COMBAT__*/', open(os.path.join(src, 'combat.js'), encoding='utf-8').read()).replace('/*__FAMILY__*/', open(os.path.join(src, 'family.js'), encoding='utf-8').read()).replace('/*__TREE__*/', open(os.path.join(src, 'tree.js'), encoding='utf-8').read())
+    game = game.replace('/*__COMBAT__*/', open(os.path.join(src, 'combat.js'), encoding='utf-8').read()).replace('/*__FAMILY__*/', open(os.path.join(src, 'family.js'), encoding='utf-8').read()).replace('/*__TREE__*/', open(os.path.join(src, 'tree.js'), encoding='utf-8').read()).replace('/*__GALLERY__*/', open(os.path.join(src, 'gallery.js'), encoding='utf-8').read())
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('<!--__DATA__-->', '<script>' + js + '</script>')
     html = html.replace('<!--__GAME__-->', '<script>\n' + game + '\n</script>')

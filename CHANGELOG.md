@@ -1,5 +1,14 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.3 (2026-12-06) — jutsu gallery
+Built in `app-gallery/` on top of `app-tree2/` (v0.2.2 tree + levelling, itself on live v0.2). New file `src/gallery.js` (inlined by `tools/bundle.py` at `/*__GALLERY__*/`). Patch: `PATCH-gallery.diff` (apply on top of v0.2.2 with `patch -p1` from the app root). `data.js` is the live file, not regenerated from the db.
+
+**Jutsu gallery (Tiku: "Add a jutsu gallery")**
+- Menu entry next to the Mangekyō gallery opens a full-screen browser of every technique in the data (753).
+- Filters: nature/element (Fire, Water, Wind, Lightning, Earth, Wood, Sand, Gold Dust, Vitality, no nature, other), clan (including clanless and shared), Kekkei Genkai, rank D–S, and type (ninjutsu, taijutsu, genjutsu, fūinjutsu, dōjutsu, Mangekyō, Kekkei Genkai, sensory, tool, utility, plus Kenjutsu and Medical derived from names/effects). Search box matches name, description, type, nature and clan.
+- Cards: name, Unicode element glyph, D–S rank, chakra cost, clan, and a two-line description (tap to expand). Known jutsu are marked and outlined in red; unknown ones are greyed with a lock but stay readable. "Known only" toggle and a live count (`42 / 753 known`).
+- Phone-fast: first 40 cards, then 40 more as you scroll. Red-and-black theme, no new image assets.
+
 ## v0.2.2 (2026-12-06) — tree skill screen, training in the tree, simpler levelling
 Built in `app-tree2/` on top of live v0.2 (`/workspace/deploy-shinobi-v02/`, commit 7eaa75b, index sha 120f92e6 — already includes the Kazekage→Sabaku merge, Bum's fix list, and the `eligible` remap for old saves). New file `src/tree.js` (inlined by `tools/bundle.py` at `/*__TREE__*/`). All src+tools changes: `PATCH-tree.diff` (apply with `patch -p1` from the app root). `data.js` is the live file, not regenerated from the db.
 
