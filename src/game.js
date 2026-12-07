@@ -110,7 +110,8 @@ function makeFamily(){
 function mult(a,pur){var m=1;(a.modifiers||[]).forEach(function(md){var f=String(md.factor||''),x=/purity\s*>=\s*(\d+)/.exec(f);if(x&&pur>=+x[1])m*=md.multiplier||1;});return m;}
 /* v0.2.4: higher lifetime odds for clan members (before purity/parent modifiers). Old values are the data.js chance_lifetime. Rarest (Rinnegan, Tenseigan, Mokuton, Eternal MK) stay very rare. */
 var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.12,kg_byakugan:0.99,kg_tenseigan:0.0006,kg_rinnegan:0.0006,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006};
-var MK_TRIGGER_MULT=3; // Mangekyō per-trauma-trigger odds x3 (base 0.3% -> 0.9%)
+var MK_TRIGGER_BASE=0.50; // Tiku: "like 50per" — ~50% per qualifying trauma (close death) for 3-tomoe Uchiha
+var MK_TRIGGER_MILD=0.12; // lesser trauma (mission injury, trauma < 50)
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -168,10 +169,9 @@ function yearlyAwakening(){
     if(birth){ if(S.age>=ri(4,7))awaken(id,'Your bloodline stirs:'); return; }
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
-  // Mangekyō: per-trigger odds on trauma, needs 3 tomoe
+  // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
   if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&S.trauma>0){
-    var a=(CLAN.clan_uchiha.awakening||[]).filter(function(x){return x.kg_id==='kg_mangekyo_sharingan';})[0]||{chance_per_trigger:0.003};
-    var p=MK_TRIGGER_MULT*(a.chance_per_trigger||0.003)*(S.purity>=90?1.25:1)*(S.trauma>=90?2:1)*S.trauma/40;
+    var p=S.trauma>=50?MK_TRIGGER_BASE:MK_TRIGGER_MILD;
     if(R()<p)awaken('kg_mangekyo_sharingan','Grief tears something open behind your eyes.');
   }
   S.trauma=Math.max(0,S.trauma-30);

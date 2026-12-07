@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.7 (2026-12-07) — piece 4: more Mangekyō awakenings and more open jutsu
+- **Mangekyō**: a 3-tomoe Uchiha now has a 50% chance to awaken the Mangekyō on a big trauma (12% on a milder one). In simulation about 63% of Uchiha lives awaken it (was 7%). The Eternal Mangekyō stays rare (about 2.5%).
+- **32 more generic jutsu open to everyone** (108 total), including Water Prison, Water Clone, Lightning Edge, the Rasengan line, the Suna puppet line and sealing basics. Level gates still apply.
+- Old saves load unchanged.
+
 ## v0.2.6 (2026-12-07) — piece 3: category combat and win rewards
 - **Category combat**: every jutsu is tagged (Offensive 275, Buff 250, Defensive 97, Debuff 88, Heal 43). Each turn you pick a category tab, then a jutsu. Buffs and debuffs show on the fighter bars; Defensive blocks 50-85% of the next hit.
 - **Win rewards**: learn a jutsu the rival used (if your level allows it, with a "You learned X!" banner), plus scrolls, gear, buff items, ryō, reputation and skill points, scaled by rank and enemy toughness. Scrolls and the new Satchel are in the Ninja tab.
