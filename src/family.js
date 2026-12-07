@@ -70,7 +70,7 @@ function propose(){
   if(R()<clamp(0.35+p.rel/150,0.3,0.95))marry(false);else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
   save();render();
 }
-function courtable(x){return (x.gen==='peer generation'||x.gen==='older sibling generation')&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki';}
+function courtable(x){return (x.gen==='peer generation'||x.gen==='older sibling generation')&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&charAgeIn(x)>=16&&Math.abs(charAgeIn(x)-S.age)<=10;}
 function courtChar(id){
   var x=CHAR[id],n=npc(id); if(!courtable(x)){toast('Not available');return;} if(n.rel<30){toast('Befriend '+x.name+' first (bond 30+)');return;} if(!useAction())return;
   var st={};STATS.forEach(function(k){st[k]=clamp(TIER_STAT[x.tier||'C']+ri(-6,6),5,100);});
@@ -150,7 +150,7 @@ function continueAs(kidId,clanId){
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
   var N=baseState(k.name,clanId,vil);
-  N.age=k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
+  N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=JSON.parse(JSON.stringify(k.blood));N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
   N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=2;N.tp=PROG.trainPts;

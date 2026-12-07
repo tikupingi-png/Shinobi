@@ -35,6 +35,39 @@ var OPEN_BY_ID = {}; OPEN_NODES.forEach(function(n){OPEN_BY_ID[n.id]=n;});
 function clanNodes(cid){var c=CLAN[cid],own={};c.nodes.forEach(function(n){own[n.id]=1;});return c.nodes.concat(OPEN_NODES.filter(function(n){return !own[n.id]&&n.src!==cid;}));}
 function nodeLv(n){var r=n.requirements||{},old=r.min_level||1,g=JUTSU_GATE[n.rank],o=JUTSU_GATE_OLD[n.rank];if(!g||!o||g===o)return old;return Math.max(1,Math.ceil(old*g/o));}
 var CHAR = {}; D.chars.forEach(function(c){CHAR[c.id]=c;});
+/* ---------- canon timeline (v0.2.8): one calendar, year 0 = founding of Konoha ("KY") ---------- */
+var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
+var ERAS=[[-9999,'Warring States era'],[0,'Founding era'],[24,'Second Shinobi War era'],[52,'Third Shinobi War era'],[70,'Uchiha Massacre era'],[74,'Naruto era'],[99,'Boruto era']];
+var ERA_PICK=[{id:'ws',n:'Warring States',by:-25},{id:'found',n:'Founding of Konoha',by:0},{id:'war3',n:'Third Shinobi War',by:50},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62},{id:'boruto',n:'Boruto era',by:95}];
+/* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
+var TL={char_madara_uchiha:[-20,1],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+ char_sabaku_elder:[10,85],char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
+ char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
+ char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_danzo_shimura:[8,78],
+ char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
+ char_kisame_hoshigaki:[48,77],char_neji_hyuga:[59,78],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[38,999],
+ char_a_yotsuki:[28,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,78],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
+ char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,78],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[35,999],char_hana_inuzuka:[55,999],
+ char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[55,74],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[59,74],
+ char_chinoike_matriarch:[40,95],char_kamizuru_hivemother:[20,90],char_fuma_elder:[15,85],char_funato_captain:[40,95],char_mei_terumi:[40,999],char_kurenai_yuhi:[53,999],
+ char_araumi_funato:[62,999],char_kiyoi_yotsuki:[62,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999]};
+var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals the beast at the cost of his life.',v:'village_konoha',tr:30},
+ {y:70,t:'The Uchiha Massacre: the Uchiha clan is struck down in a single night. Konoha is shaken.',v:'village_konoha',cl:'clan_uchiha',tr:90},
+ {y:74,t:'The Chūnin Exams end in Orochimaru’s invasion; the Third Hokage falls defending Konoha.',v:'village_konoha',tr:20},
+ {y:77,t:'Pain’s assault levels Konoha.',v:'village_konoha',tr:40},{y:78,t:'The Fourth Great Ninja War begins. Every nation sends its shinobi to the front.',tr:25},
+ {y:24,t:'The Second Shinobi War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi War begins. Soldiers are young and the villages are desperate.',tr:15}];
+function curYear(s){s=s||S;return (s.by!=null?s.by:BIRTH_DEFAULT)+s.age;}
+function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
+function charAliveIn(c,y){var t=TL[c.id||c];if(!t)return true;return y>=t[0]&&y<=t[1];}
+function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
+/* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */
+function charMeetable(c,y){y=y==null?curYear():y;var t=TL[c.id||c];if(!t)return true;return y>=t[0]+7&&y<=t[1];}
+function yearEvents(){
+  if(!S)return;var y=curYear();
+  CANON_EV.forEach(function(e){if(e.y!==y)return;if(e.v&&S.village!==e.v&&!(e.cl&&S.clan===e.cl))return;
+    log('📅 Year '+y+': '+e.t,'bad');S.trauma=Math.max(S.trauma,(e.cl&&S.clan===e.cl)?e.tr:Math.min(e.tr,45));});
+}
+
 var PAIR = {}; D.pairs.forEach(function(p){PAIR[p.id]=p;});
 var S = null, modalQ = [], modalOn = false, tab = 'life';
 var HEADLESS = (typeof window.SL_HEADLESS !== 'undefined') && window.SL_HEADLESS;
@@ -72,12 +105,12 @@ function baseState(name,clan,village){
   return {v:2,name:name,clan:clan,village:village,age:0,alive:true,health:100,happiness:70,rep:5,ryo:200,
     stats:{},level:1,xp:0,sp:PROG.startSP,pv:2,tp:PROG.trainPts,rank:'child',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[],flags:{},done:{},
     log:[],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:0,blood:{},eligible:{},traits:[],cause:'',
-    kills:0,strain:0,blind:false,trauma:0,examTried:0,born:Date.now(),
+    by:BIRTH_DEFAULT,kills:0,strain:0,blind:false,trauma:0,examTried:0,born:Date.now(),
     gen:1,lineage:'L'+Math.floor(R()*1e9).toString(36),partner:null,kids:[],cands:[],tree:{},myNode:null,autoCombat:false,combats:{w:0,l:0,f:0}};
 }
 function newLife(o){
   var c = CLAN[o.clan], fam=c.fam||{};
-  S = baseState(o.name,o.clan,o.village);
+  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=o.by;
   var both = o.clan!=='clanless' && R()<(fam.p_both!=null?fam.p_both:0.6);
   S.purity = o.clan==='clanless'?0:(both?100:60);
   if(o.clan!=='clanless')S.blood[o.clan]=S.purity;
@@ -91,6 +124,7 @@ function newLife(o){
   var natTop=Object.keys(c.natures||{}).sort(function(a,b){return c.natures[b]-c.natures[a];})[0];
   S.nature = natTop && R()<(c.natures[natTop]||0)?natTop:pickA(['fire','water','wind','earth','lightning']);
   famInit();
+  log('📅 You were born in year '+S.by+' ('+eraName(S.by)+').','info');
   log('You were born '+(o.clan==='clanless'?'without a clan':'into the '+c.name+' clan')+' in '+vname(o.village)+'. Your name is '+o.name+'.','info');
   if(S.talents.length)log('Natural talents: '+S.talents.map(function(t){return t.name;}).join(', ')+'.','good');
   if(S.traits.length)log('Birth traits: '+S.traits.map(traitName).join(', ')+'.','info');
@@ -328,7 +362,7 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 /* ---------- yearly loop ---------- */
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
-  S.age++; S.actions=4; S.tp=PROG.trainPts;
+  S.age++; S.actions=4; S.tp=PROG.trainPts; yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
@@ -532,6 +566,7 @@ function rest(){if(!useAction())return;S.health=clamp(S.health+ri(4,9),0,100);S.
 function npc(id){if(!S.npc[id])S.npc[id]={rel:0,st:'',met:0};return S.npc[id];}
 function charAct(id,act){
   var c=CHAR[id], n=npc(id), h=c.hooks||{}, line='';
+  if(!charMeetable(c)){toast(c.name+' is not around in this year.');return;}
   if(!(act==='train'?useTrain():useAction()))return;
   n.met=1;
   if(act==='talk'){n.rel=clamp(n.rel+ri(3,8),-100,100);line=n.rel<-20?(h.warning||h.conflict):n.rel>40?(h.praise||h.greeting):(h.greeting||'…');log('You talked with '+c.name+'.');}
@@ -653,7 +688,8 @@ function render(){
   $('crest').textContent=c.jp?c.jp.charAt(0):(V.e||'忍');
   $('hname').textContent=S.name+(surname()?' '+surname():'');
   $('hsub').textContent=rankTitle()+' · Lv '+S.level+' · '+(V.e||'')+' '+(V.n||'');
-  $('hage').textContent=(S.alive?'Age ':'† ')+S.age; $('hryo').textContent=fmt(S.ryo)+' ryō · ⚡'+S.actions+' · 🏋'+trainLeft();
+  $('hage').textContent=(S.alive?'Age ':'† ')+S.age; if($('yearbar'))$('yearbar').textContent='📅 Year '+curYear()+' · '+eraName(curYear());
+   $('hryo').textContent=fmt(S.ryo)+' ryō · ⚡'+S.actions+' · 🏋'+trainLeft();
   $('bars').innerHTML=bar('❤️ Health',S.health,'var(--good)')+bar('😊 Happiness',S.happiness,'var(--gold)')+bar('🔵 Chakra',S.stats.chakra_reserve,'var(--accent2)')+bar('⭐ Reputation',clamp(S.rep,0,100),'var(--accent)');
   $('bars').innerHTML+=xpBarHTML(); var _sp=$('xp-sp'); if(_sp)_sp.onclick=function(){tab='skills';setTab();render();};
   $('age-btn').innerHTML=S.alive?'AGE<br>+1':(S.kids.some(function(k){return k.alive;})?'NEXT<br>GEN':'NEW<br>LIFE');
@@ -707,10 +743,11 @@ function peopleTab(){
   var keys=[S.clan,S.village]; if(c.rival&&c.rival.clan)keys.push(c.rival.clan); Object.keys(S.rel).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});
   keys.forEach(function(k){if(k==='clanless')return;h+='<div style="margin-bottom:6px"><span class="muted">'+(k.indexOf('village_')===0?vname(k):cname(k))+(c.rival&&k===c.rival.clan?' <span class="chip no">rival clan</span>':'')+' · '+(S.rel[k]||0)+'</span>'+relBar(S.rel[k])+'</div>';});
   h+='</div><h3>Shinobi you can meet</h3><div class="muted" style="margin-bottom:6px">Characters from your village, your clan and your rival clan. Each action uses 1 energy.</div>';
-  var list=D.chars.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
-  if(list.length<6)list=list.concat(D.chars.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
+  var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);});
+  var list=alive.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
+  if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
   list.forEach(function(x){var n=S.npc[x.id]||{rel:0,st:''};
-    h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+'</div>'+relBar(n.rel)+
+    h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+relBar(n.rel)+
       (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','train','fight','befriend','rival'].concat(courtable(x)?['court']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
   return h;
 }
@@ -753,6 +790,7 @@ function openCreate(){
   var h='<h1>忍 Shinobi Life</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
     '<div class="lbl">First name</div><input id="c-name" maxlength="16" value="'+pickA(FIRST)+'">'+
     '<div class="lbl">Clan</div><select id="c-clan">'+opts.map(function(c){return '<option value="'+c.id+'">'+(c.id==='clanless'?'— No clan (clanless) —':esc(c.name)+(c.jp?' '+c.jp:''))+(c.cls&&c.cls!=='canon'&&c.id!=='clanless'?' ['+c.cls+']':'')+'</option>';}).join('')+'</select>'+
+    '<div class="lbl">Era you are born in</div><select id="c-era">'+ERA_PICK.map(function(e){return '<option value="'+e.id+'"'+(e.id==='naruto'?' selected':'')+'>'+e.n+' (year '+e.by+')</option>';}).join('')+'<option value="rand">🎲 Random</option></select>'+
     '<div id="c-info" class="card muted" style="margin-top:8px"></div><div class="lbl">Village</div><select id="c-vil"></select><div id="c-vnote" class="muted" style="margin-top:5px"></div>'+
     '<button class="btn pri" id="c-go" style="margin-top:18px">Begin Life</button>';
   try{var g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');if(g.length)h+='<h3>Past lives</h3>'+g.slice(0,8).map(function(s){return '<div class="card muted"><b style="color:var(--text)">'+esc(s.name)+'</b> · '+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+(s.mk?' · '+esc(s.mk):'')+'</div>';}).join('');}catch(e){}
@@ -764,7 +802,7 @@ function openCreate(){
     vupd();}
   function vupd(){var c=CLAN[sel.value],v=c.villages.filter(function(x){return x.id===$('c-vil').value;})[0];$('c-vnote').textContent=v?v.note:'';}
   sel.onchange=upd; $('c-vil').onchange=vupd; upd();
-  $('c-go').onclick=function(){var nm=($('c-name').value||'').trim()||'Nameless';cr.style.display='none';tab='life';setTab();newLife({name:nm,clan:sel.value,village:$('c-vil').value});};
+  $('c-go').onclick=function(){var nm=($('c-name').value||'').trim()||'Nameless';cr.style.display='none';tab='life';setTab();var ev=$('c-era').value,ep=ev==='rand'?pickA(ERA_PICK):ERA_PICK.filter(function(e){return e.id===ev;})[0];newLife({name:nm,clan:sel.value,village:$('c-vil').value,by:ep?ep.by:BIRTH_DEFAULT});};
 }
 function setTab(){Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.getAttribute('data-t')===tab);});}
 function menu(){
@@ -787,10 +825,10 @@ function boot(){
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.onclick=function(){tab=t.getAttribute('data-t');setTab();render();};});
   $('menu-btn').onclick=menu; $('menu').onclick=function(e){if(e.target.id==='menu')$('menu').classList.remove('on');};
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){S=null;}
-  if(S){S=migrateProg(remapLife(S));inv();}
+  if(S){S=migrateProg(remapLife(S));if(S.by==null)S.by=BIRTH_DEFAULT;inv();}
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=migrateProg(remapLife(migrateV1(old)));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 boot();
 })();

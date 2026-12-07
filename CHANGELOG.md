@@ -1,5 +1,12 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.8 (2026-12-07) — piece 5: canon timeline
+- **One calendar**: year 0 is Konoha's founding, and the header shows the current year and era.
+- **Era picker at creation**: Warring States, Founding, Third War, Massacre, Naruto (the default), Boruto or Random.
+- **Canon characters live in their own years**: all 58 have birth and death years. You can only meet them while they're alive and aged 7+, and dating also needs them to be 16+ and within 10 years of your age.
+- **Canon events** happen in their year: the wars, the Nine-Tails attack (62), the Uchiha Massacre (70), the Konoha Crush, Pain's assault and the Fourth War.
+- Heirs carry on the calendar. Old saves start at year 62.
+
 ## v0.2.7 (2026-12-07) — piece 4: more Mangekyō awakenings and more open jutsu
 - **Mangekyō**: a 3-tomoe Uchiha now has a 50% chance to awaken the Mangekyō on a big trauma (12% on a milder one). In simulation about 63% of Uchiha lives awaken it (was 7%). The Eternal Mangekyō stays rare (about 2.5%).
 - **32 more generic jutsu open to everyone** (108 total), including Water Prison, Water Clone, Lightning Edge, the Rasengan line, the Suna puppet line and sealing basics. Level gates still apply.

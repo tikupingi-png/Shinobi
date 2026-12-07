@@ -382,4 +382,37 @@ function checkReveal(pid, slug){
 }
 
 
+// piece 5: canon timeline
+{
+  const TL=G.TL, ids=D.chars.map(c=>c.id);
+  const miss=ids.filter(i=>!TL[i]); if(miss.length)fail('no timeline years for '+miss.join(','));
+  ids.forEach(i=>{if(!(TL[i][0]<TL[i][1]))fail('bad years '+i);});
+  // Warring-States life never meets Shisui (or Itachi/Naruto-era cast); Naruto-era life never meets Madara alive
+  for(let a=0;a<=80;a++){
+    if(G.charMeetable(D.chars.find(c=>c.id==='char_shisui_uchiha'),-25+a))fail('Shisui meetable in Warring States, age '+a);
+    if(a<=60&&G.charMeetable(D.chars.find(c=>c.id==='char_madara_uchiha'),62+a))fail('Madara meetable in Naruto era, age '+a);
+  }
+  let seenM=false; for(let y=-25;y<10;y++)if(G.charMeetable(D.chars.find(c=>c.id==='char_madara_uchiha'),y))seenM=true; if(!seenM)fail('Madara never meetable in his own era');
+  // infants / the dead are not meetable
+  const ito=D.chars.find(c=>c.id==='char_itachi_uchiha'); if(G.charMeetable(ito,57+3))fail('infant Itachi meetable'); if(!G.charMeetable(ito,57+10))fail('Itachi not meetable at 10');
+  if(G.charMeetable(D.chars.find(c=>c.id==='char_minato_namikaze'),63))fail('dead Minato meetable');
+  // life starts in the picked year; talking to someone not around does nothing
+  G.newLife({name:'WS',clan:'clan_senju',village:'village_konoha',by:-25}); let S=G.state();
+  if(G.curYear()!==-25||G.eraName(-25)!=='Warring States era')fail('start year/era');
+  S.age=12; G.charAct('char_shisui_uchiha','talk'); if(S.npc.char_shisui_uchiha&&S.npc.char_shisui_uchiha.met)fail('met Shisui in Warring States');
+  G.newLife({name:'DEF',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); if(G.curYear()!==62||G.eraName(62+12)!=='Naruto era')fail('default Naruto era');
+  const y0=G.curYear(); G.ageUp(); G.ageUp(); S=G.state(); if(G.curYear()!==y0+2)fail('year does not advance with age');
+  // old save without a year defaults sensibly
+  if(G.curYear({age:10})!==72)fail('old save default year');
+  // canon event fires in its year for a Konoha life (Nine-Tails, year 62): born year 60 → age 2
+  G.newLife({name:'NT',clan:'clan_hatake',village:'village_konoha',by:60}); S=G.state(); G.ageUp(); G.ageUp(); S=G.state();
+  if(!S.log.some(e=>/Nine-Tails attacks/.test(e.t)))fail('Nine-Tails event did not fire in year 62');
+  G.newLife({name:'NT2',clan:'clan_hatake',village:'village_konoha',by:65}); G.ageUp(); G.ageUp(); S=G.state(); if(S.log.some(e=>/Nine-Tails attacks/.test(e.t)))fail('Nine-Tails fired outside the life span');
+  // heir's year is continuous
+  G.newLife({name:'P',clan:'clan_hatake',village:'village_konoha',by:30}); S=G.state(); S.age=30; G.fam.forceMarry(0); for(let i=0;i<40&&!S.kids.length;i++)G.fam.birth(); S=G.state();
+  if(S.kids.length){const k=S.kids[0],yr=G.curYear(); S.kids[0].age=Math.max(k.age,6); const kyr=yr; G.continueAs(k.id); const N=G.state(); if(G.curYear()!==kyr)fail('heir year not continuous '+G.curYear()+' vs '+kyr);}
+  else fail('no kid for heir check');
+  console.log('piece 5 canon timeline: OK (58 chars dated, WS never meets Shisui, Naruto never meets Madara, defaults, events, heir continuity)');
+}
+
 console.log('SMOKE OK');
