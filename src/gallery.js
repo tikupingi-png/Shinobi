@@ -10,10 +10,10 @@ function jgIsKen(T){return /\bkenjutsu\b|iaido|chakra blade|great blade style|qu
 function jgIndex(){
   if(JG.idx)return JG.idx;
   var rec={},list=[];
-  Object.keys(D.techs).forEach(function(id){var T=D.techs[id];rec[id]={id:id,n:T.n,r:T.r,t:T.t,na:T.na||null,c:T.c,cd:T.cd,p:T.p,d:T.d||'',cl:T.cl,clans:[],kgs:[],nodeIds:[],medical:jgIsMedical(T),kenjutsu:jgIsKen(T)};});
+  Object.keys(D.techs).forEach(function(id){var T=D.techs[id];rec[id]={id:id,n:T.n,r:T.r,t:T.t,na:T.na||null,c:T.c,cd:T.cd,p:T.p,d:T.d||'',cl:T.cl,o:T.o?1:0,lv:1,clans:[],kgs:[],nodeIds:[],medical:jgIsMedical(T),kenjutsu:jgIsKen(T)};});
   D.clans.forEach(function(c){(c.nodes||[]).forEach(function(n){
     var kgs=((n.requirements||{}).kekkei_genkai||[]).concat((n.requirements||{}).kg?[(n.requirements||{}).kg]:[]);
-    (n.technique_ids||[]).forEach(function(id){var r=rec[id];if(!r)return;if(r.clans.indexOf(c.id)<0)r.clans.push(c.id);if(r.nodeIds.indexOf(n.id)<0)r.nodeIds.push(n.id);kgs.forEach(function(k){if(k&&r.kgs.indexOf(k)<0)r.kgs.push(k);});});
+    (n.technique_ids||[]).forEach(function(id){var r=rec[id];if(!r)return;if(r.clans.indexOf(c.id)<0)r.clans.push(c.id);if(r.nodeIds.indexOf(n.id)<0){r.nodeIds.push(n.id);r.lv=Math.max(r.lv,nodeLv(n));}kgs.forEach(function(k){if(k&&r.kgs.indexOf(k)<0)r.kgs.push(k);});});
   });});
   Object.keys(rec).forEach(function(id){list.push(rec[id]);});
   list.sort(function(a,b){return 'DCBAS'.indexOf(a.r)-'DCBAS'.indexOf(b.r)||a.n.localeCompare(b.n);});
@@ -35,7 +35,7 @@ function jgFilter(opts){
     if(rank!=='all'&&r.r!==rank)continue;
     if(typ!=='all'){if(typ==='medical'){if(!r.medical)continue;}else if(typ==='kenjutsu'){if(!r.kenjutsu)continue;}else if(typ==='passive'){continue;}else if(r.t!==typ)continue;}
     if(nature!=='all'){if(nature==='none'){if(r.na)continue;}else if(nature==='other'){if(!r.na||JG_EL_SET[r.na])continue;}else if(r.na!==nature)continue;}
-    if(clan==='shared'){if(r.clans.length<2)continue;}else if(clan!=='all'&&r.clans.indexOf(clan)<0)continue;
+    if(clan==='open'){if(!r.o)continue;}else if(clan==='shared'){if(r.clans.length<2)continue;}else if(clan!=='all'&&r.clans.indexOf(clan)<0)continue;
     if(kg==='none'){if(r.kgs.length)continue;}else if(kg!=='all'&&r.kgs.indexOf(kg)<0)continue;
     if(q){hit=r.n.toLowerCase().indexOf(q)>=0||(r.d&&r.d.toLowerCase().indexOf(q)>=0)||(r.t&&r.t.indexOf(q)>=0)||(r.na&&String(r.na).toLowerCase().indexOf(q)>=0);
       if(!hit)for(j=0;j<r.clans.length;j++){cn=cname(r.clans[j]);if(cn.toLowerCase().indexOf(q)>=0||r.clans[j].indexOf(q)>=0){hit=true;break;}}
@@ -56,13 +56,13 @@ function jgCard(r,known){
   var open=!!JG.exp[r.id], el=jgEl(r.na), clans=r.clans.map(cname).join(', ');
   var typ=JG_TYPE[r.t]||r.t, cost=(r.c!=null&&r.c!=='')?'⚡ '+r.c:'';
   return '<button type="button" class="jg-card '+(known?'known':'lock')+(open?' open':'')+'" data-jid="'+esc(r.id)+'">'+
-    '<div class="jg-top"><span class="rk '+r.r+'">'+r.r+'</span><b>'+esc(r.n)+'</b>'+(el?'<span class="jg-el" title="'+esc(r.na||'')+'">'+el+'</span>':'')+(known?'<span class="jg-k">Known</span>':'<span class="jg-k lock">🔒</span>')+'</div>'+
+    '<div class="jg-top"><span class="rk '+r.r+'">'+r.r+'</span><b>'+esc(r.n)+'</b>'+(el?'<span class="jg-el" title="'+esc(r.na||'')+'">'+el+'</span>':'')+(r.o?'<span class="jg-op">Open</span>':'')+(!known&&r.lv>1&&S&&S.level<r.lv?'<span class="jg-lv">Lv '+r.lv+'</span>':'')+(known?'<span class="jg-k">Known</span>':'<span class="jg-k lock">🔒</span>')+'</div>'+
     '<div class="jg-meta">'+esc(typ)+(cost?' · '+cost:'')+(clans?' · '+esc(clans):'')+(r.na?' · '+esc(r.na):'')+'</div>'+
     '<div class="jg-d">'+esc(r.d||'No description.')+'</div></button>';
 }
 function jgFilterBar(){
   var natures=[{v:'all',l:'All natures'},{v:'none',l:'No nature'},{v:'fire',l:'🔥 Fire'},{v:'water',l:'💧 Water'},{v:'wind',l:'🌪️ Wind'},{v:'lightning',l:'⚡ Lightning'},{v:'earth',l:'🪨 Earth'},{v:'wood',l:'🌳 Wood'},{v:'sand',l:'🏜️ Sand'},{v:'gold_dust',l:'✨ Gold Dust'},{v:'vitality',l:'✚ Vitality'},{v:'other',l:'🌀 Other'}];
-  var clans=[{v:'all',l:'All clans'},{v:'clanless',l:'Clanless'},{v:'shared',l:'Shared'}];
+  var clans=[{v:'all',l:'All clans'},{v:'clanless',l:'Clanless'},{v:'open',l:'Open to everyone'},{v:'shared',l:'Shared'}];
   D.clans.slice().filter(function(c){return c.id!=='clanless';}).sort(function(a,b){return a.name.localeCompare(b.name);}).forEach(function(c){clans.push({v:c.id,l:c.name});});
   var kgs=[{v:'all',l:'All bloodlines'},{v:'none',l:'No Kekkei Genkai'}];
   Object.keys(D.kgs).forEach(function(id){kgs.push({v:id,l:D.kgs[id].name});});

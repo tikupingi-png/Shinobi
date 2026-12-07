@@ -169,3 +169,13 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .jg-card.open .jg-d{-webkit-line-clamp:unset;white-space:pre-line}
 .jg-empty{text-align:center;color:#b88a8a;padding:28px 10px}
 .jg-more{text-align:center;padding:8px 0 4px;font-size:11px}
+
+.tn-lv{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#ffb36a;background:#000;border:1px solid #8b4a00;border-radius:7px;padding:0 4px;white-space:nowrap}
+.jg-lv{flex:none;font-size:10px;font-weight:800;color:#ffb36a;border:1px solid #8b4a00;border-radius:7px;padding:1px 6px;background:#1a0f00}
+.jg-op{flex:none;font-size:10px;font-weight:800;color:#7bd88f;border:1px solid #2a6a3a;border-radius:7px;padding:1px 6px}
+.cb-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:2px}
+.cb-tab{flex:none;border:1px solid #4a0a0a;background:#140000;color:#e8caca;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700}
+.cb-tab.on{background:#8b0000;border-color:#ff2a2a;color:#fff}.cb-tab i{font-style:normal;font-size:10px;opacity:.7;margin-left:5px}
+.cb-fx{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.cb-fx .chip{font-size:10px;padding:1px 6px}
+.rw-banner{margin:10px 0 6px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#8b0000,#ff2a2a);color:#fff;font-weight:900;font-size:16px;text-align:center;box-shadow:0 0 18px #ff2a2a88}
+.card.rw div{margin-top:4px}

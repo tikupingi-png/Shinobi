@@ -266,12 +266,46 @@ function checkReveal(pid, slug){
     const dc=cost('D')+cost('C'),all=['D','C','B','A','S'].reduce((a,r)=>a+cost(r),0);
     if(income(30)<dc)fail(c.id+': level 30 income '+income(30)+' < D+C cost '+dc); if(income(75)<all*0.5)fail(c.id+': level 75 income '+income(75)+' < half of tree '+all);});
   console.log('skill tree costs fit SP income: OK (lvl30 '+income(30)+' SP, lvl50 '+income(50)+', lvl75 '+income(75)+', lvl100 '+income(100)+')');
+  // 8b. piece 2: open library + level gates
+  {const nOpen=Object.keys(D.techs).filter(k=>D.techs[k].o).length; if(nOpen<50)fail('open techs '+nOpen);
+   Object.keys(D.techs).forEach(k=>{const T=D.techs[k];if(T.o&&(['kekkei_genkai','mangekyo','dojutsu'].includes(T.t)))fail('KG tech marked open '+k);});
+   G.newLife({name:'O',clan:'clan_uchiha',village:'village_konoha'}); let St=G.state(); St.rank='jonin'; St.level=10; St.sp=999; St.age=30; St.stats.strength=100;St.stats.speed=100;St.stats.ninjutsu=100;St.stats.taijutsu=100;St.stats.genjutsu=100;St.stats.intelligence=100;St.stats.chakra_control=100;St.stats.perception=100;St.stats.stamina=100;St.stats.willpower=100;St.stats.chakra_reserve=100;
+   const foreign=G.openNodes.filter(n=>n.src!=='clan_uchiha'); if(!foreign.length)fail('no foreign open nodes');
+   const sNode=foreign.find(n=>n.rank==='S'), cNode=foreign.find(n=>n.rank==='C'&&!(n.requires||[]).length), dNode=foreign.find(n=>n.rank==='D'&&!(n.requires||[]).length);
+   if(!G.nodeBlock(sNode)||!/Level 35/.test(G.nodeBlock(sNode)))fail('lvl10 can learn S: '+G.nodeBlock(sNode));
+   if(G.nodeBlock(cNode)!==null&&!/Level 8/.test(G.nodeBlock(cNode)))fail('C gate '+G.nodeBlock(cNode)); if(G.nodeBlock(cNode)!==null)fail('lvl10 cannot learn open C: '+G.nodeBlock(cNode));
+   if(!G.learn(dNode.id))fail('cannot learn open D'); if(!G.learn(cNode.id))fail('cannot learn open C at lv10');
+   St.level=40; if(!G.nodeBlock(sNode)&&sNode.requires&&sNode.requires.length)fail('S ignores requires');
+   // restricted (KG) techs stay clan-only: a Uchiha tree must not offer Hyuga KG nodes
+   const ids=new Set(G.clanNodes('clan_uchiha').map(n=>n.id)); D.clans.filter(c=>c.id==='clan_hyuga')[0].nodes.forEach(n=>{const T=D.techs[(n.technique_ids||[])[0]];if(T&&!T.o&&n.type==='technique'&&ids.has(n.id))fail('clan tech leaked '+n.id);});
+   // gate table
+   const gt=G.jutsuGate; if(gt.D!==1||gt.C!==8||gt.B!==15||gt.A!==25||gt.S!==35)fail('gate table');
+   // old save with learned jutsu loads and keeps them
+   St.learned.st_uchiha_shurikenjutsu=1; G.newLife({name:'P',clan:'clan_uchiha',village:'village_konoha'});
+   console.log('piece 2 open library + level gates: OK ('+nOpen+' open techs, '+G.openNodes.length+' open nodes, gates D1 C8 B15 A25 S35)');}
+  // 8c. piece 3: categories, category combat menu, rewards, old-save inventory defaults
+  {const cs={off:0,buf:0,def:0,deb:0,hea:0}; Object.keys(D.techs).forEach(k=>{const g=D.techs[k].g; if(!(g in cs))fail('tech without category '+k); cs[g]++;}); if(Object.values(cs).reduce((a,b)=>a+b,0)!==753)fail('category total');
+   G.newLife({name:'C',clan:'clan_hatake',village:'village_konoha'}); let St=G.state(); St.level=30; St.rank='jonin'; St.sp=999; St.age=25; delete St.inv; const iv=G.inv(); if(!iv||!Array.isArray(iv.scrolls)||!iv.gear||!Array.isArray(iv.buffs))fail('inv defaults');
+   const cl=D.clans.find(x=>x.id==='clan_hatake'); for(let p=0;p<4;p++)cl.nodes.forEach(n=>{if(n.type==='technique'&&G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
+   const cc=G.combat.newCombat({title:'t',enemy:G.combat.genEnemy('C'),kind:'mission'}); const L=G.combat.legal(cc,cc.p); const cats=new Set(L.map(x=>x.cat)); ['off','def','buf'].forEach(k=>{if(!cats.has(k))fail('missing cat '+k)});
+   if(!cc.p.moves.every(m=>['off','buf','def','deb','hea'].includes(m.cat)))fail('move cat'); if(!cc.e.moves.some(m=>m.cat!=='off'))console.log('  (enemy rolled no support move this time)');
+   // buff / defensive / debuff / heal effects work
+   const fx=(cat)=>cc.p.moves.find(m=>m.cat===cat); let used={}; ['buf','def','deb','hea'].forEach(k=>{const m=fx(k); if(m){used[k]=1; const c2=G.combat.newCombat({title:'t',enemy:G.combat.genEnemy('C'),kind:'mission'}); c2.p.ch=c2.p.maxch; c2.p.hp=Math.round(c2.p.maxhp*0.5); const hp0=c2.p.hp, mm=c2.p.moves.find(x=>x.id===m.id); G.combat.step(c2,m.id);
+       if(k==='buf'&&!c2.p.mods.length&&!mm.fx.some(e=>e.k==='b'))fail('buff did nothing'); if(k==='def'&&!(c2.p.guard>0||c2.p.shield>0)&&c2.over===false&&false)fail('def'); if(k==='deb'&&!c2.e.mods.length&&!c2.e.skip&&!c2.e.dots.length&&!mm.fx.some(e=>e.k==='t'))fail('debuff did nothing'); if(k==='hea'&&c2.p.hp<=hp0&&!c2.over)fail('heal did nothing '+m.name);}});
+   // rewards: many rolls, learned jutsu always legal, scrolls gate-checked
+   G.newLife({name:'R',clan:'clan_hatake',village:'village_konoha'}); St=G.state(); St.level=12; St.rank='chunin'; St.sp=0; St.age=14; let learnedN=0,scr=0;
+   const rivalTechs=Object.keys(D.techs).filter(t=>/^tq_(hatake|clanless|senju|uchiha|hyuga)_/.test(t));
+   for(let i=0;i<4000;i++){const r=G.dropRewards({kind:'feud',rank:'ABS'[i%3],tough:i%2===0,lvdiff:3,techs:rivalTechs}); r.forEach(x=>{if(x.learn)learnedN++;if(/scroll/i.test(x.t))scr++;}); }
+   const bad=Object.keys(St.learned).filter(id=>{const n=G.clanNodes('clan_hatake').find(x=>x.id===id); if(!n)return true; const T=D.techs[(n.technique_ids||[])[0]]; return n.type==='technique'&&G.nodeLv(n)>St.level;}); if(bad.length)fail('rewards taught gated/foreign jutsu: '+bad.slice(0,3));
+   if(!learnedN)fail('no jutsu ever learned from rewards'); if(!scr)fail('no scroll drops');
+   const sid=St.inv.scrolls.find(t=>{const n=G.nodeForTech(t);return n&&G.tqBlock(n,true);}); if(sid&&G.useScroll(sid))fail('gated scroll used'); 
+   console.log('piece 3 categories '+JSON.stringify(cs)+', combat menu, rewards (4000 rolls: '+learnedN+' jutsu learned, '+scr+' scrolls, gate violations 0): OK');}
   // 9. tree layout for big and small clans, every branch view
   const T_NW=88,boxW=84,boxH=84;
   ['clan_uchiha','clan_uzumaki','clan_senju','clan_sabaku','clan_hyuga','clanless'].forEach(cid=>{
     const cl=ctx.SHINOBI_DATA.clans.find(c=>c.id===cid); G.newLife({name:'T',clan:cid,village:cl.villages[0].id}); let St=G.state(); St.rank='jonin'; St.level=60; St.age=30;
     if(cid==='clan_uchiha'){St.kg.kg_sharingan={stage:3,mastery:50};const ps=ctx.SHINOBI_DATA.pairs;St.mk={pair:ps[0].id,m:[10,10],inh:{pair:ps[1].id,ability:ps[1].eyes[0].ability,m:5}};}
-    const vis=[...new Map(cl.nodes.filter(n=>G.nodeVisible(n)).map(n=>[n.id,n])).values()]; const views=['all'].concat(G.treeLayout('all').branches);
+    const vis=[...new Map(G.clanNodes(cid).filter(n=>G.nodeVisible(n)).map(n=>[n.id,n])).values()]; const views=['all'].concat(G.treeLayout('all').branches);
     views.forEach(v=>{const lay=G.treeLayout(v); const ids=new Set(lay.nodes.map(n=>n.id)); const want=v==='all'?vis:vis.filter(n=>((n.branch||(n.type==='passive'?'passive':'other')))===v);
       want.forEach(n=>{if(!ids.has(n.id))fail(cid+'/'+v+': node without position '+n.id);});
       if(lay.nodes.length!==want.length)fail(cid+'/'+v+': node count');

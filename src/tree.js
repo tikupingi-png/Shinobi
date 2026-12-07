@@ -5,7 +5,7 @@ var T_RL={D:2,C:3,B:4,A:5,S:6};
 function trShort(l){return String(l||'').replace(/^Mangekyō:\s*/,'MK · ').replace(/\s*\(DRAFT\)$/,'');}
 function trAvg(a){var t=0;a.forEach(function(x){t+=x;});return a.length?t/a.length:0;}
 function trNodes(){ // data.js lists each passive twice (no branch + 'passive'); show it once, in the Passives branch
-  var seen={},out=[];CLAN[S.clan].nodes.forEach(function(n){if(!nodeVisible(n))return;var i=seen[n.id];if(i==null){seen[n.id]=out.length;out.push(n);}else if(n.branch==='passive')out[i]=n;});return out;}
+  var seen={},out=[];clanNodes(S.clan).forEach(function(n){if(!nodeVisible(n))return;var i=seen[n.id];if(i==null){seen[n.id]=out.length;out.push(n);}else if(n.branch==='passive')out[i]=n;});return out;}
 function trBranches(nodes){
   var c=CLAN[S.clan],present={};nodes.forEach(function(n){present[n.branch||'other']=1;});
   var order=Object.keys(c.branches).filter(function(b){return present[b]&&b!=='passive'&&b!=='other';});
@@ -13,7 +13,7 @@ function trBranches(nodes){
   if(present.other)order.push('other'); if(present.passive)order.push('passive');
   return order;
 }
-function trLabel(b){var c=CLAN[S.clan];return b==='other'?'Other':(c.branches[b]||b);}
+function trLabel(b){var c=CLAN[S.clan];return b==='other'?'Other':(c.branches[b]||OPEN_BR[b]||b);}
 // Layered layout. Rows = rank layers (deeper when prerequisites chain), columns = branches. Root row 0 at the bottom, branch hubs on row 1.
 function treeLayout(filter){
   var all=trNodes(),brs=trBranches(all),byId={},layer={},stack={};
@@ -73,22 +73,22 @@ function trTag(n){
 }
 var T_LOCK='<svg viewBox="0 0 12 14" width="11" height="12"><rect x="1.5" y="6" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function trNodeHTML(p){
-  var n=p.n,st=trState(n),tag=trTag(n),badge=st==='have'?'✓':st==='open'?'+':T_LOCK;
+  var n=p.n,st=trState(n),tag=trTag(n),badge=st==='have'?'✓':st==='open'?'+':T_LOCK,lvq=nodeLv(n),lvs=(st==='lock'&&lvq>1&&S.level<lvq)?'<em class="tn-lv">Lv '+lvq+'</em>':'';
   return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-T_R)+'px" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
-    '<span class="tn-c"><span class="tn-r">'+n.rank+'</span><i class="tn-b">'+badge+'</i>'+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
+    '<span class="tn-c"><span class="tn-r">'+n.rank+'</span><i class="tn-b">'+badge+'</i>'+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
 }
 function trBuild(){
   var key=S.clan+'|'+S.born+'|'+S.gen;
   if(TR.forKey!==key){TR.forKey=key;TR.branch=null;TR.sel=null;TR.key='';}
   if(!TR.branch){var a=treeLayout('all');
     if(a.W<=1300)TR.branch='all';
-    else{var bs=a.branches,best=null;bs.forEach(function(b){if(best)return;if(CLAN[S.clan].nodes.some(function(n){return (n.branch||'other')===b&&nodeVisible(n)&&!nodeBlock(n)&&n.type!=='passive';}))best=b;});TR.branch=best||bs[0]||'all';}}
+    else{var bs=a.branches,best=null;bs.forEach(function(b){if(best)return;if(clanNodes(S.clan).some(function(n){return (n.branch||'other')===b&&nodeVisible(n)&&!nodeBlock(n)&&n.type!=='passive';}))best=b;});TR.branch=best||bs[0]||'all';}}
   return treeLayout(TR.branch);
 }
 function reqRows(n){
   var r=n.requirements||{},rows=[],c=CLAN[S.clan],cost=n.sp_cost||1;
   rows.push({ok:S.sp>=cost,t:cost+' skill point'+(cost===1?'':'s')+' (you have '+S.sp+')'});
-  if(r.min_level)rows.push({ok:S.level>=r.min_level,t:'Level '+r.min_level});
+  var lq=nodeLv(n);if(lq>1)rows.push({ok:S.level>=lq,t:'Level '+lq+' (now '+S.level+')'});
   var ri_=TECH_RANK_MIN[n.rank]||1;rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});
   (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Learn '+(p?p.name:id)+' first',nid:(p&&nodeVisible(p))?id:null});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
@@ -133,7 +133,7 @@ function trSheet(){
   }
   var n=findNode(TR.sel);if(!n)return '';
   var st=trState(n),bl=nodeBlock(n),rows=reqRows(n),tag=trTag(n),prac=(S.prac&&S.prac[n.id])||0;
-  h+='<div class="sh-h"><span class="sh-rk st-'+st+'">'+n.rank+'</span><div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
+  h+='<div class="sh-h"><span class="sh-rk st-'+st+'">'+n.rank+'</span><div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
   h+=trDesc(n);
   h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(S.alive){

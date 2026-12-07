@@ -1,5 +1,15 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.6 (2026-12-07) — piece 3: category combat and win rewards
+- **Category combat**: every jutsu is tagged (Offensive 275, Buff 250, Defensive 97, Debuff 88, Heal 43). Each turn you pick a category tab, then a jutsu. Buffs and debuffs show on the fighter bars; Defensive blocks 50-85% of the next hit.
+- **Win rewards**: learn a jutsu the rival used (if your level allows it, with a "You learned X!" banner), plus scrolls, gear, buff items, ryō, reputation and skill points, scaled by rank and enemy toughness. Scrolls and the new Satchel are in the Ninja tab.
+- Mission win rates: C 93% · B 91% · A 81% · S 46%. Old saves get the new inventory fields with defaults.
+
+## v0.2.5 (2026-12-07) — piece 2: open jutsu and level gates
+- 76 non-clan jutsu are open to everyone; the other 677 stay clan- or bloodline-only.
+- Every jutsu is level-gated: D at Lv1, C at Lv8, B at Lv15, A at Lv25, S at Lv35. "Lv N" shows on locked tree nodes and in the gallery, which also gets an "Open to everyone" filter.
+- Jutsu already learned on old saves are never taken away.
+
 ## v0.2.4 (2026-12-07) — piece 1: faster levelling, younger ranks, higher Kekkei Genkai odds, fairer fights
 - **Levelling**: XP to next level is about 40% lower (L1 38 · L10 143 · L20 274 · L35 488 · L50 717; was 56 · 229 · 460 · 860 · 1314). More XP from missions, fights, training, the yearly service/Academy XP and the Chūnin Exam. A normal player now reaches level 9 by 8, 17 by 10, 28 by 13, 36 by 16, 45 by 20 (was 5 / 7 / 11 / 18 / 26).
 - **Ranks much younger**: Genin at the Academy at age 8 (was 12); Chūnin = level 10 + exam (age 9+; typically about 10-11, was 18); Jōnin = level 20 + 6 missions (typically about 13, was 26); ANBU level 30; Kage level 50, age 22+. A/S missions unlock at level 22 / 35 (were 35 / 50).
