@@ -153,8 +153,8 @@ function continueAs(kidId,clanId){
   N.age=k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=JSON.parse(JSON.stringify(k.blood));N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
-  N.level=N.age<6?1:1+Math.floor((N.age-5)*1.5);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=2;N.tp=PROG.trainPts;
-  if(N.age>=12){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
+  N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=2;N.tp=PROG.trainPts;
+  if(N.age>=RANK_RULES.genin.age){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
   Object.keys(old.rel).forEach(function(r){N.rel[r]=Math.round(old.rel[r]/2);});N.rel[clanId]=Math.max(30,N.rel[clanId]||0);N.rel[vil]=Math.max(20,N.rel[vil]||0);
   Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met};});
   N.ryo=Math.floor(old.ryo/2);N.rep=Math.floor(old.rep/4);N.flags={legacy:1};N.trauma=N.age>=8?60:0;

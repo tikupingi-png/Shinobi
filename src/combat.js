@@ -45,14 +45,17 @@ function playerFighter(){
   if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
   return f;
 }
+function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
 function genEnemy(rk){
-  var lv=Math.max(1,Math.round(TIER_LV[rk]*0.7+S.level*0.3)), base=TIER_STAT[rk];
-  return {name:pickA(ENEMY_NAMES[rk]),lv:lv,tier:rk,stats:null,base:base-6,techs:null,dmgBonus:{D:-0.15,C:-0.15,B:-0.2,A:-0.3,S:-0.35}[rk]};
+  // v0.2.4: enemies scale mostly from YOU (not from a fixed tier level), so normal missions are winnable; a rare tougher rival is a survivable risk
+  var off={D:-3,C:-2,B:-2,A:-3,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
+  var tough=R()<0.1; if(tough){lv+=ri(3,6);base+=4;}
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:{D:-0.3,C:-0.3,B:-0.35,A:-0.5,S:-0.55}[rk]};
 }
 function enemyFighter(en){
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});
-  var rk=rankOfLevel(en.lv), ids=(en.techs||[]).filter(function(t){return D.techs[t];});
+  var rk=rankOfLevel(en.lv); if(en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier; var ids=(en.techs||[]).filter(function(t){return D.techs[t];});
   if(!ids.length){var lo=techPool('DCBAS'.charAt(Math.max(0,'DCBAS'.indexOf(rk)-1))),hi=techPool(rk);if(hi.length)ids.push(pickA(hi));for(var i=0;i<2&&lo.length;i++)ids.push(pickA(lo));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
@@ -181,7 +184,7 @@ function finish(c,res){
   if(res==='win'){S.combats.w++;var xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar){S.kills++;}}
   else if(res==='flee'){S.combats.f++;S.rep=Math.max(0,S.rep-1);out.push('You escaped.');}
   else if(res==='draw'){out.push('The fight ends in a stalemate.');}
-  else{S.combats.l++;out.push('You were defeated.');hl=Math.max(hl,15);}
+  else{S.combats.l++;out.push('You were defeated.');hl=Math.max(hl,10);}
   S.health=clamp(S.health-hl,res==='lose'?1:1,100);
   if(hl>=22||res==='lose'){injure(pickA(['deep cut','bruised ribs','broken arm','chakra burns','concussion']),ri(1,2),0);out.push('You were injured.');}
   if(hl>0)out.push('Health -'+hl+'.');
@@ -233,8 +236,8 @@ function feudFight(rid,rv){
   var techs=[];for(var i=0;i<3&&ids.length;i++)techs.push(pickA(ids));
   var avg=0;STATS.forEach(function(k){avg+=S.stats[k];});avg/=STATS.length;
   var kid=S.age<16;
-  var en={name:'Young '+rv+' fighter',lv:Math.max(1,S.level+ri(-2,3)),base:avg+ri(-4,6),techs:techs,kg:[],dmgBonus:-0.1};
-  fight({kind:'feud',title:'Clan feud: '+en.name,enemy:en,lethal:!kid,spar:kid,deathChance:0.08,deathCause:'Killed in the '+rv+' feud',
+  var en={name:'Young '+rv+' fighter',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
+  fight({kind:'feud',title:'Clan feud: '+en.name,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
     onEnd:function(res){
       S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(res==='win'?10:res==='flee'?-6:4),-100,100);
       S.rel[rid]=clamp((S.rel[rid]||0)+(res==='win'?-12:res==='flee'?3:-6),-100,100);

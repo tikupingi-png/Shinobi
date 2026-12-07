@@ -26,7 +26,7 @@ function turnLife(S,opts={}){
   for(let i=0;i<4&&S.alive;i++){
     if(S.age<6)break; const r=Math.random();
     if(S.rank==='student'||r<0.3)G.train(rnd(ST));
-    else if(r<0.7){const rk=['D','C','B','A','S'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<=RI[S.rank]&&S.level>=({D:0,C:0,B:0,A:35,S:50})[k]);if(rk.length)G.mission(rnd(rk));}
+    else if(r<0.7){const rk=['D','C','B','A','S'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<=RI[S.rank]&&S.level>=({D:0,C:0,B:0,A:22,S:35})[k]);if(rk.length)G.mission(rnd(rk));}
     else if(r<0.78&&S.rank==='genin')G.chuninExam();
     else if(r<0.88){const ch=rnd(D.chars);G.charAct(ch.id,rnd(['talk','train','fight','befriend','rival']));}
     else if(r<0.93&&S.partner&&S.partner.alive)G.fam.dateAct();
@@ -80,7 +80,7 @@ if(combats.res.win+combats.res.lose+combats.res.flee+combats.res.draw!==120)fail
 if(!(combats.res.win>0&&combats.res.lose>0&&combats.res.flee>0))fail('combat outcomes missing');
 // lethal S-rank death path: weak player always loses
 let sawDeath=false;for(let i=0;i<15&&!sawDeath;i++){G.newLife({name:'D',clan:'clanless',village:'village_none'});const S=G.state();S.level=5;S.rank='jonin';S.age=25;
-  G.fight({title:'S',enemy:G.combat.genEnemy('S'),lethal:true,deathChance:1,onEnd(){}});if(!S.alive)sawDeath=true;}
+  G.fight({title:'S',enemy:Object.assign(G.combat.genEnemy('S'),{lv:60,base:95,dmgBonus:0}),lethal:true,deathChance:1,onEnd(){}});if(!S.alive)sawDeath=true;}
 if(!sawDeath)fail('lethal S-rank combat never killed a weak player');console.log('lethal combat death path: OK');
 // eyes in combat
 {G.newLife({name:'E',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';ST.forEach(k=>S.stats[k]=60);S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');
@@ -224,7 +224,7 @@ function checkReveal(pid, slug){
 {
   // 1. curve + fixed SP per level
   const P=G.PROG; const xs=[1,10,20,35,50].map(l=>P.xpToNext(l));
-  if(xs[0]!==56||xs[1]!==229||xs[2]!==460)fail('xp curve changed: '+xs); if(!(xs[4]>xs[3]&&xs[3]>xs[2]))fail('xp curve not increasing');
+  if(xs[0]!==38||xs[1]!==143||xs[2]!==274)fail('xp curve changed: '+xs); if(!(xs[4]>xs[3]&&xs[3]>xs[2]))fail('xp curve not increasing');
   if(G.spEarnedTo(5)!==2*4+1)fail('SP per level wrong at 5: '+G.spEarnedTo(5)); if(G.spEarnedTo(10)!==2*9+2)fail('SP per level wrong at 10');
   // 2. several level-ups at once give the exact SP, one banner/log line
   G.newLife({name:'Lv',clan:'clan_hatake',village:'village_konoha'}); let S=G.state(); S.age=14; const sp0=S.sp,lv0=S.level;
@@ -245,16 +245,16 @@ function checkReveal(pid, slug){
   console.log('Train action removed from Ninja + Bloodline tabs: OK');
   // 5. XP bar + next-rank text on the main screen (header bars, always visible)
   Gn.setTab('life'); const bars=Rn.els.bars.innerHTML; if(!/xpbox/.test(bars)||!/XP/.test(bars)||!/LV \d+/.test(bars)||!/Next rank/.test(bars))fail('XP bar / next rank missing from main screen');
-  const txt={student:/Genin/,genin:/Chūnin: reach level 20 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 35 and complete 15 missions/,jonin:/ANBU/,anbu:/Kage/};
+  const txt={student:/Genin/,genin:/Chūnin: reach level 10 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 20 and complete 6 missions/,jonin:/ANBU/,anbu:/Kage/};
   Object.keys(txt).forEach(k=>{Sn.rank=k;const i=Gn.nextRankInfo();if(!i||!txt[k].test(i.text))fail('next rank text for '+k+': '+(i&&i.text));});
   console.log('XP bar + plain-words next rank on main screen: OK');
-  // 6. rank gates: exam needs level 20, Jonin auto at level 35 + 15 missions
-  G.newLife({name:'G',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); S.age=15;S.rank='genin';S.level=10;S.stats=Object.fromEntries(ST.map(k=>[k,90]));
-  G.chuninExam(); if(S.rank!=='genin'||S.actions!==4)fail('exam should be locked below level 20');
-  S.level=20; let passed=false; for(let i=0;i<8&&!passed;i++){S.examTried=0;S.actions=4;G.chuninExam();passed=S.rank==='chunin';} if(!passed)fail('could not pass exam at level 20 with high stats');
-  S.level=35;S.missions={D:5,C:5,B:5,A:0,S:0}; G.checkPromotions(); if(S.rank!=='jonin')fail('Jonin not granted at level 35 + 15 missions');
-  S.rank='chunin';S.missions={D:5,C:5,B:4,A:0,S:0}; G.checkPromotions(); if(S.rank!=='chunin')fail('Jonin granted with 14 missions');
-  console.log('rank gates (Chunin level 20 + exam, Jonin level 35 + 15 missions): OK');
+  // 6. rank gates: exam needs level 10, Jonin auto at level 20 + 6 missions
+  G.newLife({name:'G',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); S.age=15;S.rank='genin';S.level=9;S.stats=Object.fromEntries(ST.map(k=>[k,90]));
+  G.chuninExam(); if(S.rank!=='genin'||S.actions!==4)fail('exam should be locked below level 10');
+  S.level=10; S.age=Math.max(S.age,10); let passed=false; for(let i=0;i<8&&!passed;i++){S.examTried=0;S.actions=4;G.chuninExam();passed=S.rank==='chunin';} if(!passed)fail('could not pass exam at level 10 with high stats');
+  S.level=20;S.missions={D:2,C:2,B:2,A:0,S:0}; G.checkPromotions(); if(S.rank!=='jonin')fail('Jonin not granted at level 20 + 6 missions');
+  S.rank='chunin';S.missions={D:2,C:2,B:1,A:0,S:0}; G.checkPromotions(); if(S.rank!=='chunin')fail('Jonin granted with 5 missions');
+  console.log('rank gates (Chunin level 10 + exam, Jonin level 20 + 6 missions): OK');
   // 7. old save migration keeps level, rescales XP, back-pays SP
   const old={v:2,level:20,xp:300,sp:4,kg:{}}; const m=G.migrateProg(old); if(m.level!==20)fail('migration lost level'); if(m.pv!==2||m.tp==null)fail('migration flags');
   if(m.sp!==4+(G.spEarnedTo(20)-19))fail('migration SP '+m.sp); if(!(m.xp>=0&&m.xp<G.PROG.xpToNext(20)))fail('migration xp '+m.xp);

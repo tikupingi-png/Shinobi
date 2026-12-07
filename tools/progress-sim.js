@@ -14,10 +14,10 @@ function learnBest(S){const c=D.clans.find(x=>x.id===S.clan);for(let p=0;p<6;p++
 function year(S,mode){
   for(let i=0;i<3&&S.age>=4;i++)G.train(rnd(ST));
   for(let i=0;i<4&&S.alive;i++){
-    if(S.rank==='genin'&&S.level>=20&&S.examTried!==S.age&&Math.random()<0.8){G.chuninExam();continue;}
-    const rk=['S','A','B','C','D'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<=RI[S.rank]&&S.level>=({D:0,C:0,B:0,A:35,S:50})[k]);
+    if(S.rank==='genin'&&S.level>=G.RANK_RULES.chunin.minLevel&&S.age>=G.RANK_RULES.chunin.minAge&&S.examTried!==S.age&&Math.random()<0.8){G.chuninExam();continue;}
+    const rk=['S','A','B','C','D'].filter(k=>({D:2,C:2,B:3,A:4,S:4})[k]<=RI[S.rank]&&S.level>=({D:0,C:0,B:0,A:22,S:35})[k]);
     // normal player: pick a rank near their level, not always the deadliest
-    const pref=S.level<15?'D':S.level<30?'C':S.level<45?'B':'A';
+    const pref=S.level<8?'D':S.level<15?'C':S.level<24?'B':'A';
     const pick=rk.includes(pref)?pref:rk[rk.length-1];
     if(pick&&S.health>35)G.mission(pick); else if(S.health<=35)G.rest();
   }

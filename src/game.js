@@ -16,8 +16,8 @@ var VILLAGES = {
 var RANKS = ['Child','Academy Student','Genin','Chūnin','Jōnin','ANBU','Kage'];
 var RANK_IDX = {child:0,student:1,genin:2,chunin:3,jonin:4,anbu:5,kage:6};
 var TECH_RANK_MIN = {D:1,C:2,B:3,A:4,S:4}; // min ninja rank index to learn
-var MISSIONS = {D:{minR:2,diff:15,ryo:[300,800],xp:60,rep:1,risk:0.02},C:{minR:2,diff:30,ryo:[1000,3000],xp:130,rep:2,risk:0.06},
-  B:{minR:3,diff:48,ryo:[4000,12000],xp:300,rep:4,risk:0.12},A:{minR:4,minLv:35,diff:66,ryo:[15000,40000],xp:620,rep:7,risk:0.2},S:{minR:4,minLv:50,diff:82,ryo:[50000,150000],xp:1100,rep:12,risk:0.3}};
+var MISSIONS = {D:{minR:2,diff:15,ryo:[300,800],xp:80,rep:1,risk:0.02},C:{minR:2,diff:30,ryo:[1000,3000],xp:170,rep:2,risk:0.06},
+  B:{minR:3,diff:48,ryo:[4000,12000],xp:390,rep:4,risk:0.12},A:{minR:4,minLv:22,diff:66,ryo:[15000,40000],xp:800,rep:7,risk:0.2},S:{minR:4,minLv:35,diff:82,ryo:[50000,150000],xp:1400,rep:12,risk:0.3}};
 var TIER_POW = {D:20,C:35,B:52,A:72,S:92};
 var FIRST = ['Haru','Ren','Sora','Kaito','Aoi','Hina','Yuki','Kenji','Rin','Daichi','Mei','Takeshi','Akane','Shin','Nao','Riku','Emi','Jiro','Kaede','Tora'];
 var CLAN = {}; D.clans.forEach(function(c){CLAN[c.id]=c;});
@@ -95,6 +95,9 @@ function makeFamily(){
   S.family.forEach(function(f){if(f.born){f.age=-f.born;}});
 }
 function mult(a,pur){var m=1;(a.modifiers||[]).forEach(function(md){var f=String(md.factor||''),x=/purity\s*>=\s*(\d+)/.exec(f);if(x&&pur>=+x[1])m*=md.multiplier||1;});return m;}
+/* v0.2.4: higher lifetime odds for clan members (before purity/parent modifiers). Old values are the data.js chance_lifetime. Rarest (Rinnegan, Tenseigan, Mokuton, Eternal MK) stay very rare. */
+var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.12,kg_byakugan:0.99,kg_tenseigan:0.0006,kg_rinnegan:0.0006,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006};
+var MK_TRIGGER_MULT=3; // Mangekyō per-trauma-trigger odds x3 (base 0.3% -> 0.9%)
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -104,7 +107,7 @@ function rollDestinyFor(blood,eligible){
     var aw=(CLAN[cid].awakening||[]).filter(function(a){return a.kg_id&&D.kgs[a.kg_id];}), senjuCount=0;
     aw.forEach(function(a){
       if(a.kg_id==='kg_mangekyo_sharingan'||a.kg_id==='kg_eternal_mangekyo_sharingan')return; // rolled later from triggers
-      var p=(a.chance_lifetime||0)*mult(a,pur);
+      var p=Math.min(0.99,(KG_LIFE[a.kg_id]!=null?KG_LIFE[a.kg_id]:(a.chance_lifetime||0))*mult(a,pur));
       if(R()<p){
         if(cid==='clan_senju'){senjuCount++; if(senjuCount>1&&R()>0.02)return;}
         out[a.kg_id]={per:a.chance_per_trigger||0.3,cond:a.conditions||[]};
@@ -155,7 +158,7 @@ function yearlyAwakening(){
   // Mangekyō: per-trigger odds on trauma, needs 3 tomoe
   if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&S.trauma>0){
     var a=(CLAN.clan_uchiha.awakening||[]).filter(function(x){return x.kg_id==='kg_mangekyo_sharingan';})[0]||{chance_per_trigger:0.003};
-    var p=(a.chance_per_trigger||0.003)*(S.purity>=90?1.25:1)*(S.trauma>=90?2:1)*S.trauma/40;
+    var p=MK_TRIGGER_MULT*(a.chance_per_trigger||0.003)*(S.purity>=90?1.25:1)*(S.trauma>=90?2:1)*S.trauma/40;
     if(R()<p)awaken('kg_mangekyo_sharingan','Grief tears something open behind your eyes.');
   }
   S.trauma=Math.max(0,S.trauma-30);
@@ -240,20 +243,20 @@ var PROG={
   spPerLevel:2,              // fixed: +2 skill points every level
   spBonusEvery:5, spBonus:1, // ...and +1 extra (so +3) on every 5th level
   maxLevel:100,
-  xpToNext:function(lv){return 40+15*lv+Math.floor(Math.pow(lv,1.6));}, // gentle curve: L1 56, L10 229, L20 460, L35 860, L50 1314 XP
-  academyXP:function(){return 28+Math.round(S.stats.intelligence/4)+Math.round(S.level/2);}, // yearly Academy lessons
-  yearXP:function(){return 40+RANK_IDX[S.rank]*20+S.level*20;}                    // yearly experience of a working ninja
+  xpToNext:function(lv){return 28+9*lv+Math.floor(Math.pow(lv,1.4));}, // v0.2.4 flatter curve (~62% of before): L1 38, L10 143, L20 274, L35 488, L50 717 XP
+  academyXP:function(){return 40+Math.round(S.stats.intelligence/4)+Math.round(S.level);}, // yearly Academy lessons
+  yearXP:function(){return 60+RANK_IDX[S.rank]*20+S.level*12;}                    // yearly experience of a working ninja
 };
 function spForLevel(lv){return PROG.spPerLevel+((lv%PROG.spBonusEvery===0)?PROG.spBonus:0);}
 function spEarnedTo(lv){var t=0;for(var i=2;i<=lv;i++)t+=spForLevel(i);return t;} // total SP earned going from level 1 to lv
 function needXP(){return PROG.xpToNext(S.level);}
 // Rank gates, easy to read. The canon-events work can hook exams here (e.g. replace RANK_RULES.chunin.run) and call promote().
 var RANK_RULES={
-  genin:{from:'student',age:12,failAge:14,text:'Genin: graduate from the Academy (around age 12)'},
-  chunin:{from:'genin',minLevel:20,exam:true,passScore:30,text:'Chūnin: reach level 20 and pass the Chūnin Exam'},
-  jonin:{from:'chunin',minLevel:35,missions:15,text:'Jōnin: reach level 35 and complete 15 missions'},
-  anbu:{from:'jonin',minLevel:40,rep:50,text:'ANBU: reach level 40 with 50+ reputation, then accept the invitation'},
-  kage:{from:['jonin','anbu'],minLevel:65,rep:80,age:28,chance:0.15,text:'Kage: reach level 65 with 80+ reputation (age 28+) and be chosen by the council'}
+  genin:{from:'student',age:8,failAge:10,text:'Genin: graduate from the Academy (around age 8)'},
+  chunin:{from:'genin',minLevel:10,minAge:9,exam:true,passScore:30,text:'Chūnin: reach level 10 and pass the Chūnin Exam (age 9+)'},
+  jonin:{from:'chunin',minLevel:20,missions:6,text:'Jōnin: reach level 20 and complete 6 missions'},
+  anbu:{from:'jonin',minLevel:30,rep:50,text:'ANBU: reach level 40 with 50+ reputation, then accept the invitation'},
+  kage:{from:['jonin','anbu'],minLevel:50,rep:80,age:22,chance:0.15,text:'Kage: reach level 50 with 80+ reputation (age 22+) and be chosen by the council'}
 };
 function missionTotal(){var m=S.missions||{};return (m.D||0)+(m.C||0)+(m.B||0)+(m.A||0)+(m.S||0);}
 function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
@@ -463,7 +466,7 @@ function trainLeft(){return S.tp==null?PROG.trainPts:S.tp;}
 function useTrain(){if(!S.alive)return false;if(S.age<4){toast('Too young to train.');return false;}if(trainLeft()<=0){toast('No training points left this year. Age up!');return false;}S.tp=trainLeft()-1;return true;}
 function train(stat){
   if(!useTrain())return; var g=S.stats[stat]<50?ri(2,4):S.stats[stat]<80?ri(1,3):ri(0,2);
-  S.stats[stat]=clamp(S.stats[stat]+g,0,100); gainXP(20+S.level*2,'training');
+  S.stats[stat]=clamp(S.stats[stat]+g,0,100); gainXP(30+S.level*2,'training');
   if(R()<0.05){injure('pulled muscle',1,5);log('You trained too hard and pulled a muscle.','bad');}
   log('Trained '+STAT_LABEL[stat]+' (+'+g+').'); save(); render();
 }
@@ -471,7 +474,7 @@ function trainKG(id){
   if(!useTrain())return;
   if(id==='mk'){var side=ri(0,1);S.mk.m[side]=clamp(S.mk.m[side]+ri(6,12),0,100);if(S.mk.inh)S.mk.inh.m=clamp(S.mk.inh.m+ri(3,8),0,100);if(!hasKG('kg_eternal_mangekyo_sharingan')){S.strain=clamp(S.strain+ri(8,16),0,100);}addMastery('kg_mangekyo_sharingan',ri(4,9));log('Trained '+PAIR[S.mk.pair].eyes[side].ability+' (strain '+S.strain+').','kg');}
   else{addMastery(id,ri(6,12));log('Trained your '+D.kgs[id].name+'.','kg');}
-  gainXP(25+S.level*2,'bloodline training'); save(); render();
+  gainXP(35+S.level*2,'bloodline training'); save(); render();
 }
 function missionSuccess(rk){var M=MISSIONS[rk];var ry=ri(M.ryo[0],M.ryo[1]);S.ryo+=ry;S.rep+=M.rep;S.missions[rk]++;gainXP(M.xp,rk+'-rank mission');checkPromotions();log('✅ '+rk+'-rank mission complete. +'+fmt(ry)+' ryō.','good');
   if(rk==='D'&&S.rank==='genin'&&S.missions.D+S.missions.C>=12&&!S.flags.chuEligible){S.flags.chuEligible=1;log('Your sensei says you are ready for the Chūnin Exam.','info');}
@@ -481,7 +484,7 @@ function mission(rk){
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(R()<cc){ // combat mission
     var en=genEnemy(rk);
-    fight({kind:'mission',title:rk+'-rank mission — '+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.3:rk==='A'?0.05:0,
+    fight({kind:'mission',title:rk+'-rank mission — '+en.name,enemy:en,lethal:rk==='S'||rk==='A',deathChance:rk==='S'?0.12:rk==='A'?0.03:0,
       onEnd:function(res){
         if(res==='win'){missionSuccess(rk);}
         else if(res==='flee'||res==='draw'){S.rep=Math.max(0,S.rep-1);log('❌ '+rk+'-rank mission abandoned.','bad');}
@@ -502,11 +505,11 @@ function mission(rk){
   save(); render();
 }
 function chuninExam(){
-  if(S.rank!=='genin'||S.age<12){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
+  if(S.rank!=='genin'||S.age<RANK_RULES.chunin.minAge){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
   S.examTried=S.age;
   var sc=power()+ri(-12,12)+(S.flags.chuEligible?6:0);
-  if(sc>=RANK_RULES.chunin.passScore){gainXP(150+S.level*5,'Chūnin Exam');promote('chunin','You survived the Chūnin Exam finals.');}
-  else{gainXP(40+S.level*2,'Chūnin Exam attempt');if(R()<0.3)injure('exam injuries',1,12);log('You did not pass the Chūnin Exam this year.','bad');}
+  if(sc>=RANK_RULES.chunin.passScore){gainXP(250+S.level*8,'Chūnin Exam');promote('chunin','You survived the Chūnin Exam finals.');}
+  else{gainXP(80+S.level*3,'Chūnin Exam attempt');if(R()<0.3)injure('exam injuries',1,12);log('You did not pass the Chūnin Exam this year.','bad');}
   save(); render();
 }
 function hospital(){var cost=500+S.injuries.length*800;if(S.ryo<cost){toast('Need '+fmt(cost)+' ryō');return;}if(!useAction())return;S.ryo-=cost;S.health=clamp(S.health+ri(15,30),0,100);S.injuries=S.injuries.filter(function(){return R()<0.4;});if(S.blind&&!hasKG('kg_eternal_mangekyo_sharingan'))log('Medical ninja cannot restore Mangekyō blindness.','bad');log('🏥 Treated at the hospital ('+fmt(cost)+' ryō).','good');save();render();}
@@ -752,7 +755,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.3 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.4 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

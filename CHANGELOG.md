@@ -1,5 +1,12 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.4 (2026-12-07) — piece 1: faster levelling, younger ranks, higher Kekkei Genkai odds, fairer fights
+- **Levelling**: XP to next level is about 40% lower (L1 38 · L10 143 · L20 274 · L35 488 · L50 717; was 56 · 229 · 460 · 860 · 1314). More XP from missions, fights, training, the yearly service/Academy XP and the Chūnin Exam. A normal player now reaches level 9 by 8, 17 by 10, 28 by 13, 36 by 16, 45 by 20 (was 5 / 7 / 11 / 18 / 26).
+- **Ranks much younger**: Genin at the Academy at age 8 (was 12); Chūnin = level 10 + exam (age 9+; typically about 10-11, was 18); Jōnin = level 20 + 6 missions (typically about 13, was 26); ANBU level 30; Kage level 50, age 22+. A/S missions unlock at level 22 / 35 (were 35 / 50).
+- **Fairer fights**: rival and mission enemies now scale from YOUR level instead of a fixed tier level (fixes the C-rank death trap: genin lost nearly every C-rank fight and died around 16). Mission win rates now D 100% · C 85% · B 90% · A 79% · S 50%. Roughly 1 in 10 rivals is a tougher one (+3-6 levels). Clan-feud rivals are not level-matched. Losing a fight costs less health, feud death chance 8% → 3%, A/S mission death chance 5% → 3% and 30% → 12%.
+- **Kekkei Genkai odds** (clan members' lifetime chance, before purity/parent bonuses): Sharingan 65 → 90%, Byakugan 95 → 99%, Sand Release 80 → 95%, Magnet 4 → 12%, Gold Dust 0.4 → 1.2%, Smoke 80 → 95%, Kurama's Vision 60 → 85%, Shikotsumyaku 80 → 95%, Hydrification 85 → 95%, Ice 85 → 95%, Ketsuryūgan 20 → 45%, Lava 24 → 45%, Boil 24 → 45%, Vitality 0.15 → 0.6%, Tsunami 0.12 → 0.5%, Mokuton 0.04 → 0.2%, Rinnegan and Tenseigan 0.02 → 0.06%; Mangekyō trauma-trigger odds ×3. The Eternal Mangekyō is unchanged.
+- Old saves load unchanged (level, XP and rank are kept).
+
 ## v0.2.3 (2026-12-06) — jutsu gallery
 Built in `app-gallery/` on top of `app-tree2/` (v0.2.2 tree + levelling, itself on live v0.2). New file `src/gallery.js` (inlined by `tools/bundle.py` at `/*__GALLERY__*/`). Patch: `PATCH-gallery.diff` (apply on top of v0.2.2 with `patch -p1` from the app root). `data.js` is the live file, not regenerated from the db.
 
