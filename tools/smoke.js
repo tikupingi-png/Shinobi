@@ -277,7 +277,8 @@ function checkReveal(pid, slug){
    Object.keys(D.techs).forEach(k=>{const T=D.techs[k];if(T.o&&(['kekkei_genkai','mangekyo','dojutsu'].includes(T.t)))fail('KG tech marked open '+k);});
    G.newLife({name:'O',clan:'clan_uchiha',village:'village_konoha'}); let St=G.state(); St.rank='jonin'; St.level=10; St.sp=999; St.age=30; St.stats.strength=100;St.stats.speed=100;St.stats.ninjutsu=100;St.stats.taijutsu=100;St.stats.genjutsu=100;St.stats.intelligence=100;St.stats.chakra_control=100;St.stats.perception=100;St.stats.stamina=100;St.stats.willpower=100;St.stats.chakra_reserve=100;
    const foreign=G.openNodes.filter(n=>n.src!=='clan_uchiha'); if(!foreign.length)fail('no foreign open nodes');
-   const sNode=foreign.find(n=>n.rank==='S'), cNode=foreign.find(n=>n.rank==='C'&&!(n.requires||[]).length), dNode=foreign.find(n=>n.rank==='D'&&!(n.requires||[]).length);
+   const natOk=n=>{const T=D.techs[(n.technique_ids||[])[0]];return !T||['fire','water','wind','earth','lightning'].indexOf(T.na)<0||T.na===St.nature;}; // p2g: elemental jutsu of another nature are gated
+   const sNode=foreign.find(n=>n.rank==='S'), cNode=foreign.find(n=>n.rank==='C'&&!(n.requires||[]).length&&natOk(n)), dNode=foreign.find(n=>n.rank==='D'&&!(n.requires||[]).length&&natOk(n));
    St.lib={};[sNode,cNode,dNode].forEach(n=>St.lib[n.id]=1); // p2b: open jutsu now need their Village Library scroll first; level gates still apply
    if(!G.nodeBlock(sNode)||!/Level 35/.test(G.nodeBlock(sNode)))fail('lvl10 can learn S: '+G.nodeBlock(sNode));
    if(G.nodeBlock(cNode)!==null&&!/Level 8/.test(G.nodeBlock(cNode)))fail('C gate '+G.nodeBlock(cNode)); if(G.nodeBlock(cNode)!==null)fail('lvl10 cannot learn open C: '+G.nodeBlock(cNode));
@@ -728,7 +729,8 @@ function checkReveal(pid, slug){
   S.rank='anbu';const anbuS=L.tier('S').ok;S.rank='jonin';if(!L.tier('S').ok)F('S shelf closed to Jonin L40 merit 80');
   // 4. element adaptation: an elemental scroll you can't use must be adapted; adapted node keeps element, joins the tree and obeys base-first
   S.age+=1;const nat=L.natures()[0]||'fire';
-  const foreign=L.list().filter(n=>{const T=D.techs[n.technique_ids[0]];return T&&EL.includes(T.na)&&T.na!==nat;});
+  const myN=L.natures(); // p2g: compare against all of your natures
+  const foreign=L.list().filter(n=>{const T=D.techs[n.technique_ids[0]];return T&&EL.includes(T.na)&&myN.indexOf(T.na)<0;});
   if(!foreign.length)F('no foreign-element scrolls');
   const f0=foreign.find(n=>(n.requires||[]).length)||foreign[0];
   if(!/adapt/.test(String(L.block(f0))))F('foreign element scroll takeable without adapting: '+L.block(f0));

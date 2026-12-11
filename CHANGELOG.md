@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.21 (2026-12-11) — limited chakra natures
+- You start with 1 chakra nature and can reach up to 3: the second unlocks at Chūnin and the third at Jōnin.
+- Elemental jutsu outside your natures show as "Adapt".
+- Old saves keep every jutsu they already have.
+
 ## v0.2.20 (2026-12-11) — unique Mangekyō abilities, easier unlocks, Tenseigan attacks and stronger buffs
 - **Unique Mangekyō abilities**: each Mangekyō owner now has their own eye power. Canon owners keep their canon powers: Itachi has Tsukuyomi, Amaterasu and Susanoo; Shisui has Kotoamatsukami; Kakashi has Kamui; Sasuke has Amaterasu, Enton: Kagutsuchi and Susanoo; Madara has Susanoo.
 - **Your own power**: a player Uchiha rolls one unique, permanent power when the Mangekyō awakens, out of 12 (for example Lunar Reverie, Ashen Pyre, Void Slip, Silent Command, Mirror Break, Blood Tether, Stilled Hours, Hollow Echo, Rending Gaze, Omen Sight, Twin Moons). The power is shown in the eye view and has its own branch in the skill tree.

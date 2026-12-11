@@ -2364,6 +2364,83 @@ function libAction(a,g){
   if(a==='libtake'){var m=/^(.*?)(?:@(fire|water|wind|earth|lightning))?$/.exec(g);var t=libTake(m[1],m[2]);if(t)toast('📜 '+t.name+' added to your skill tree');render();return true;}
   return false;}
 
+/* ---------- p2g: limited chakra natures ----------
+   S.nat = {v:1, list:[...], slots:1.., old:0/1, hy:0/1}. S.nature stays the birth nature (other code reads it).
+   Birth: 1 nature (already rolled with clan bias in newLife). Hyūga lean taijutsu: 50% are born with no nature.
+   +1 nature at Chūnin or level 20, a 3rd at Jōnin or level 40 (logged as training). Cap 3; 5 for the Rinnegan or Ōtsutsuki.
+   Kekkei genkai that combine natures grant their components (they count toward the cap).
+   Elemental ninjutsu of a nature you lack cannot be learned in the tree or from scrolls; the Library already offers "Adapt" for those.
+   Old saves: natures = S.nature + elements of learned jutsu (+ KG components), capped; every learned jutsu stays learned (grandfathered). */
+var NAT_EL=['fire','water','wind','earth','lightning'],NAT_NAME={fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'};
+var NAT_KG={kg_mokuton:['earth','water'],kg_ice_release:['water','wind'],kg_lava_release:['fire','earth'],kg_boil_release:['fire','water'],
+  kg_sand_release:['wind','earth'],kg_magnet_release:['wind','earth'],kg_gold_dust:['wind','earth'],kg_storm_release:['lightning','water'],kg_scorch_release:['fire','wind']};
+function natCap(s){return (s.kg&&s.kg.kg_rinnegan)||s.clan==='clan_otsutsuki'?5:3;}
+function natTechEl(tid){var T=D.techs[tid];return T&&NAT_EL.indexOf(T.na)>=0?T.na:null;}
+function natNodeEl(n){if(!n||n.type!=='technique')return null;var ids=n.technique_ids||[];for(var i=0;i<ids.length;i++){var e=natTechEl(ids[i]);if(e)return e;}return null;}
+function natList(s){return s&&s.nat&&Array.isArray(s.nat.list)?s.nat.list.slice():[];}
+function natKGAdd(s){Object.keys(NAT_KG).forEach(function(k){if(s.kg&&s.kg[k])NAT_KG[k].forEach(function(e){if(s.nat.list.indexOf(e)<0&&s.nat.list.length<natCap(s))s.nat.list.push(e);});});}
+function natPick(s){ // weighted by clan bias, not already owned
+  var c=CLAN[s.clan]||{},w=NAT_EL.filter(function(e){return s.nat.list.indexOf(e)<0;});if(!w.length)return null;
+  var tot=0,ws=w.map(function(e){var x=Math.max(0.05,(c.natures&&c.natures[e])||0.1);tot+=x;return x;}),r=R()*tot;
+  for(var i=0;i<w.length;i++){r-=ws[i];if(r<=0)return w[i];}return w[w.length-1];}
+function natNodeById(s,id){var c=CLAN[s.clan];if(!c)return null;for(var i=0;i<c.nodes.length;i++)if(c.nodes[i].id===id)return c.nodes[i];var o=OPEN_BY_ID[id];if(o)return o;
+  var m=/^(.*)@(fire|water|wind|earth|lightning)$/.exec(id);return m?{technique_ids:[],adaptEl:m[2]}:null;}
+function natEnsure(s){
+  if(!s||!CLAN[s.clan])return;
+  if(!s.nat||!Array.isArray(s.nat.list)){ // first time: new life (nothing learned) or old save (derive)
+    var learned=Object.keys(s.learned||{}).filter(function(id){return s.learned[id];});
+    var old=learned.length>0||s.age>0&&s.natOldHint;
+    s.nat={v:1,list:[],slots:1,old:0};
+    if(s.nature&&NAT_EL.indexOf(s.nature)>=0)s.nat.list.push(s.nature);
+    if(learned.length){s.nat.old=1;
+      learned.forEach(function(id){var n=natNodeById(s,id),e=n&&(n.adaptEl||natNodeEl(n));if(e&&s.nat.list.indexOf(e)<0&&s.nat.list.length<natCap(s))s.nat.list.push(e);});}
+    else if(s.clan==='clan_hyuga'&&R()<0.5){s.nat.hy=1;s.nat.list=[];}
+    natKGAdd(s);
+  }
+  if(!Array.isArray(s.natures))s.natures=[];
+  natSync(s);
+}
+function natSync(s){ // S.natures = extra natures beyond S.nature, read by the Library (libNatures)
+  var L=s.nat.list;s.natures=L.filter(function(e){return e!==s.nature||s.nat.hy;});
+  if(s.nat.hy&&s.nature&&L.indexOf(s.nature)<0)s.natOff=1; else delete s.natOff;}
+var _p2gLibNatures=libNatures;
+libNatures=function(){if(S&&S.natOff){var s={};(S.natures||[]).forEach(function(n){s[n]=1;});return LIB_EL.filter(function(e){return s[e];});}return _p2gLibNatures();};
+function natSlotsDue(s){var ri=RANK_IDX[s.rank]||0,sl=1;
+  if(ri>=RANK_IDX.chunin||s.level>=20)sl=2;
+  if(ri>=RANK_IDX.jonin||s.level>=40)sl=3;
+  if(natCap(s)>3&&(ri>=RANK_IDX.kage||s.level>=60))sl=5;
+  return sl;}
+function natProgress(s,quiet){ // unlock due natures
+  if(!s||!s.nat)return;
+  var due=natSlotsDue(s);
+  while(s.nat.slots<due){s.nat.slots++;
+    if(s.nat.list.length<Math.min(s.nat.slots,natCap(s))||(s.nat.hy&&s.nat.list.length<s.nat.slots)){var e=natPick(s);
+      if(e){s.nat.list.push(e);if(!quiet)log('🌀 Through training you unlocked a new chakra nature: '+NAT_NAME[e]+' Release. Your natures: '+natText(s)+'.','good');}}}
+  natKGAdd(s);natSync(s);}
+function natText(s){var L=natList(s);return L.length?L.map(function(e){return NAT_NAME[e];}).join(', '):'none yet';}
+function natGate(n){ // reason string if the node's element is not one of yours
+  if(!S||!S.nat||!n||S.learned[n.id])return null;var e=n.adapt||natNodeEl(n);if(!e)return null;
+  return natList(S).indexOf(e)<0?'Needs '+NAT_NAME[e]+' nature'+(n.open?' (adapt it in the Library)':''):null;}
+var _p2gNodeBlock=nodeBlock;
+nodeBlock=function(n){var b=_p2gNodeBlock(n);if(b)return b;return natGate(n);};
+var _p2gTqBlock=tqBlock;
+tqBlock=function(n,strict){var b=_p2gTqBlock(n,strict);if(b)return b;return natGate(n);};
+var _p2gAgeUp=ageUp;
+ageUp=function(){var a=S&&S.age,alive=S&&S.alive;var r=_p2gAgeUp.apply(this,arguments);if(S&&S.alive&&alive&&S.age!==a){natEnsure(S);natProgress(S);}return r;};
+var _p2gRender=render;
+render=function(){if(S){natEnsure(S);natProgress(S,true);}
+  if(window.ShinobiLife&&!window.ShinobiLife.nat)window.ShinobiLife.nat=window.P2G_NAT;
+  var r=_p2gRender.apply(this,arguments);
+  try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">🌀 Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</div>';
+    var st=document.querySelector&&document.querySelector('.st-top');if(st&&st.insertAdjacentHTML&&!(st.innerHTML||'').match('nat-chip'))st.insertAdjacentHTML('afterend',chip);
+    var m=document.getElementById('main');if(m&&/^<h2>🥷/.test(m.innerHTML||'')&&!(m.innerHTML||'').match('nat-chip'))m.innerHTML=m.innerHTML.replace(/(<h2>🥷[\s\S]*?<\/h2>)/,'$1'+chip);}}catch(e){}
+  return r;};
+window.P2G_NAT={ensure:natEnsure,progress:natProgress,list:natList,cap:natCap,gate:natGate,text:natText,slots:natSlotsDue,kg:NAT_KG};
+var _p2gLibBlock=libScrollBlock;
+libScrollBlock=function(n,el){var b=_p2gLibBlock(n,el);if(b)return b;
+  if(!el&&S&&S.nat&&!libNatures().length){var na=libNa(n);if(na)return 'You have no chakra nature yet (adapt it once you unlock one)';}
+  return null;};
+
 /* ---------- P4: ranks & politics (Special Jōnin, ANBU, leadership posts, Kage succession, clan head, council, standing) ----------
    Inlined into game.js by the bundler (POLITICS placeholder), so it shares S, log, queueModal, promote, power, etc.
    State it owns (all optional; ensure() fills defaults and migrates old saves):
@@ -3165,7 +3242,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.20 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.21 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
