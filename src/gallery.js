@@ -300,7 +300,7 @@ render=function(){if(S){natEnsure(S);natProgress(S,true);}
   var r=_p2gRender.apply(this,arguments);
   try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">🌀 Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</div>';
     var st=document.querySelector&&document.querySelector('.st-top');if(st&&st.insertAdjacentHTML&&!(st.innerHTML||'').match('nat-chip'))st.insertAdjacentHTML('afterend',chip);
-    var m=document.getElementById('main');if(m&&/^<h2>🥷/.test(m.innerHTML||'')&&!(m.innerHTML||'').match('nat-chip'))m.innerHTML=m.innerHTML.replace(/(<h2>🥷[\s\S]*?<\/h2>)/,'$1'+chip);}}catch(e){}
+    var m=document.getElementById('main');if(m&&/^<h2>🥷/.test(m.innerHTML||'')&&!(m.innerHTML||'').match('nat-chip')){var h2=m.querySelector&&m.querySelector('h2');if(h2&&h2.insertAdjacentHTML)h2.insertAdjacentHTML('afterend',chip);} /* v0.2.23: insert the chip in place; rewriting m.innerHTML dropped every Ninja-tab button handler */}}catch(e){}
   return r;};
 window.P2G_NAT={ensure:natEnsure,progress:natProgress,list:natList,cap:natCap,gate:natGate,text:natText,slots:natSlotsDue,kg:NAT_KG};
 var _p2gLibBlock=libScrollBlock;

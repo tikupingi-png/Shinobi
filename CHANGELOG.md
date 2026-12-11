@@ -1,5 +1,8 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.23 (2026-12-11) — mission fix
+- **Fixed:** since v0.2.21 the Ninja tab buttons (missions, Chūnin Exam, training, Rest, Hospital) did nothing when tapped. The chakra-natures label redrew the whole tab after its buttons were wired up, which removed their tap handlers. The label is now inserted without redrawing the tab.
+
 ## v0.2.22 (2026-12-11) — early life: birth and siblings, Academy classmates, Genin team and bell test
 - **Birth:** a new life now logs where you were born (village, clan, year, era), your parents' names and any older siblings. While you are a child or teen (age 1-16, first generation) your living parents may have another baby: "Your mother gave birth to a baby brother/sister, X". At most 3 siblings in total, none if a parent is dead, the mother is under 19 or over 40, or the father is over 62, and at least 2 years between births. Siblings use the same format as the family list and are added to the family tree.
 - **Academy:** at age 6 a modal and log name 2-4 real characters from your village born within 2 years of you and alive that year, and they count as met ("Academy classmate"). If nobody fits the era, you get "a quiet class".
