@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.11 (2026-12-11) — phase 1B: meeting people, dialogue and separate caps
+- **Met flags**: you can only talk to canon shinobi you've met. Your village's Kage counts as known, and you meet others through clan, village, feud and mission events. Unmet shinobi are collapsed into one locked line in the People tab.
+- **Dialogue** varies with your standing and doesn't repeat back to back.
+- **Separate yearly caps**: missions 4 (📜), training unchanged (🏋), relationships 6 (💬). Old saves get the relationship cap by default.
+
 ## v0.2.10 (2026-12-11) — phase 1A: gender and a yearly summary
 - **Male or female** is picked at creation. Family, children, heirs and dating candidates are gendered too.
 - **Yearly age-up summary** pop-up: levels, rank, missions, relationships, births and deaths, ryō, health and happiness.

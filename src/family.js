@@ -50,7 +50,7 @@ function meetCand(i){
   p.status='dating';p.rel=25;S.partner=p;S.cands=[];log('💞 You started seeing '+p.name+'.','good');save();render();
 }
 function dateAct(){
-  if(!hasPartner())return; if(!useAction())return; var p=S.partner;
+  if(!hasPartner())return; if(!useRel())return; var p=S.partner;
   p.rel=clamp(p.rel+ri(6,14),0,100);S.happiness=clamp(S.happiness+4,0,100);log('💞 You spent time with '+p.name+'.','good');save();render();
 }
 function breakUp(){if(!S.partner||S.partner.status!=='dating')return;log('💔 You ended things with '+S.partner.name+'.','bad');S.happiness=clamp(S.happiness-6,0,100);S.partner=null;save();render();}
@@ -67,13 +67,13 @@ function marry(free){
 function propose(){
   if(!hasPartner())return; var p=S.partner; if(p.status!=='dating')return;
   if(S.age<18||p.age<18){toast('Both must be 18+');return;}
-  if(p.rel<50){toast('Get closer first (bond 50+)');return;} if(!useAction())return;
+  if(p.rel<50){toast('Get closer first (bond 50+)');return;} if(!useRel())return;
   if(R()<clamp(0.35+p.rel/150,0.3,0.95))marry(false);else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
   save();render();
 }
 function courtable(x){return (x.gen==='peer generation'||x.gen==='older sibling generation')&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&charAgeIn(x)>=16&&Math.abs(charAgeIn(x)-S.age)<=10;}
 function courtChar(id){
-  var x=CHAR[id],n=npc(id); if(!courtable(x)){toast('Not available');return;} if(n.rel<30){toast('Befriend '+x.name+' first (bond 30+)');return;} if(!useAction())return;
+  var x=CHAR[id],n=npc(id); if(!courtable(x)){toast('Not available');return;} if(!isMet(x)){toast('You haven’t met '+x.name+' yet.');return;} if(n.rel<30){toast('Befriend '+x.name+' first (bond 30+)');return;} if(!useRel())return;
   var st={};STATS.forEach(function(k){st[k]=clamp(TIER_STAT[x.tier||'C']+ri(-6,6),5,100);});
   var cl=x.clan&&CLAN[x.clan]?x.clan:'clanless';
   S.partner={id:'c_'+id,charId:id,name:x.name,clan:cl,village:x.village||S.village,age:clamp(S.age+ri(-2,5),16,70),alive:true,blood:cl==='clanless'?{}:(function(o){o[cl]=100;return o;})({}),purity:cl==='clanless'?0:100,stats:st,traits:[],kg:x.kg||[],pers:(x.traits||['proud'])[0],rel:n.rel,status:'dating'};
@@ -127,7 +127,7 @@ function birth(){
 function kidClans(k){var ks=Object.keys(k.blood).filter(function(x){return CLAN[x]&&k.blood[x]>=30;}).sort(function(a,b){return k.blood[b]-k.blood[a];});
   if(!ks.length){var any=Object.keys(k.blood).filter(function(x){return CLAN[x];}).sort(function(a,b){return k.blood[b]-k.blood[a];});return any.length?[any[0]]:['clanless'];}
   return ks;}
-function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!useAction())return;
+function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k||!k.alive||!useRel())return;
   k.rel=clamp(k.rel+ri(4,9),0,100);S.happiness=clamp(S.happiness+3,0,100);if(k.age>=4){var s=pickA(STATS);k.stats[s]=clamp(k.stats[s]+ri(1,2),0,70);}
   log('👨‍👧 You spent time with '+k.name+'.','good');save();render();}
 /* ----- yearly ----- */

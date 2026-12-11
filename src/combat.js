@@ -306,7 +306,7 @@ function charFight(c,n){
       if(res==='win'){n.rel=clamp(n.rel+(n.st==='rival'?5:-4),-100,100);S.rep+=2;}
       else if(res==='lose'){n.rel=clamp(n.rel+(n.st==='rival'?2:-2),-100,100);}
       else n.rel=clamp(n.rel-1,-100,100);
-      queueModal({title:c.name,text:'“'+(res==='win'?(h.warning||h.conflict||'Hm.'):(h.praise||h.greeting||'…'))+'”',choices:[{text:'OK'}]});
+      queueModal({title:c.name,text:'“'+(res==='win'?dlgLine(n,'warn',h.warning):dlgLine(n,'praise',h.praise))+'”',choices:[{text:'OK'}]});
     }});
 }
 var combatAPI={newCombat:newCombat,step:step,legal:legal,aiPick:aiPick,autoResolve:autoResolve,genEnemy:genEnemy,playerFighter:playerFighter,enemyFighter:enemyFighter,finish:finish,fightSpec:function(s){return newCombat(s);}};

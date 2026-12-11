@@ -429,4 +429,27 @@ function checkReveal(pid, slug){
   console.log('ph1a: OK (no Warring States, gender kept for you/family, age-up summary, old-save defaults)');
 }
 
+/* ---- ph1b: met flags, standing dialogue, separate caps ---- */
+{
+  const F=m=>{throw new Error(m);};
+  G.newLife({name:'M',sex:'m',clan:'clan_hatake',village:'village_konoha',by:62}); let S=G.state(); S.age=12; S.rank='genin'; S.actions=4; S.rp=6; S.tp=5;
+  const unmet=D.chars.filter(c=>G.charMeetable(c)&&!G.isMet(c))[0]; if(!unmet)F('no unmet char');
+  const lc=S.log.length, rp0=G.relLeft(); G.charAct(unmet.id,'talk'); S=G.state();
+  if(S.npc[unmet.id]&&S.npc[unmet.id].met)F('talking marked unmet char as met'); if(G.relLeft()!==rp0)F('blocked talk used a relationship action'); if(S.npc[unmet.id]&&S.npc[unmet.id].rel)F('unmet talk changed bond');
+  if(!G.isMet(D.chars.find(c=>c.id==='char_hiruzen_sarutobi')))F('Hokage of your village should be known');
+  G.meetChar(unmet.id,'in a test'); S=G.state(); if(!G.isMet(unmet))F('meetChar did not set met');
+  // caps separate
+  const a0=S.actions, t0=G.trainLeft?undefined:0, rl0=G.relLeft();
+  G.charAct(unmet.id,'talk'); S=G.state(); if(S.actions!==a0)F('talk used mission actions'); if(G.relLeft()!==rl0-1)F('talk did not use relationship action');
+  const rl1=G.relLeft(); G.mission('D'); S=G.state(); if(S.actions!==a0-1)F('mission did not use mission actions'); if(G.relLeft()!==rl1)F('mission used relationship actions');
+  S.actions=0; const rl2=G.relLeft(); G.charAct(unmet.id,'talk'); S=G.state(); if(G.relLeft()!==rl2-1)F('talk blocked when mission actions are 0');
+  S.rp=0; const before=JSON.stringify(S.npc[unmet.id]); G.charAct(unmet.id,'talk'); S=G.state(); if(JSON.stringify(S.npc[unmet.id])!==before)F('talk worked with 0 relationship actions');
+  // dialogue: no repeat back to back, standing matters
+  const n={rel:0,st:''}; let prev='',rep=0; for(let i=0;i<60;i++){const l=G.dlgLine(n,'talk');if(l===prev)rep++;prev=l;} if(rep)F('dialogue repeated back to back '+rep);
+  if(G.standing({rel:-50})!=='bad'||G.standing({rel:0})!=='neutral'||G.standing({rel:60})!=='good')F('standing');
+  // old save default
+  const old=JSON.parse(JSON.stringify(S)); delete old.rp; if(G.fixSex(old).rp==null)F('old save rp default');
+  console.log('ph1b: OK (unmet locked, Hokage known, caps separate, dialogue varies, old-save defaults)');
+}
+
 console.log('SMOKE OK');
