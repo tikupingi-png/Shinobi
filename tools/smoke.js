@@ -20,7 +20,13 @@ function makeCtx(headless,auto=true,seed){
 const fail=m=>{throw new Error(m);};
 const {ctx}=makeCtx(true); const G=ctx.ShinobiLife, D=ctx.SHINOBI_DATA, ST=D.meta.stats;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const RI={child:0,student:1,genin:2,chunin:3,jonin:4,anbu:5,kage:6};
+// P4 rank model: spjonin between chunin and jonin; ANBU is no longer a rank (game RANK_IDX keeps anbu:5 for display of old saves only).
+const RI={child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:6};
+function checkRankIdx(){const src=scripts[scripts.length-1];const g=JSON.parse(/var RANK_IDX = (\{[^}]*\})/.exec(src)[1].replace(/(\w+):/g,'"$1":'));
+  if(/var RANK_RULES=\{[^}]*\n  anbu:/.test(src))fail('RANK_RULES still has anbu');if(/ANBU/.test(/var RANKS = (\[[^\]]*\])/.exec(src)[1]))fail('RANKS still lists ANBU');
+  for(const k of ['child','student','genin','chunin','spjonin','jonin','kage'])if(g[k]==null)fail('RANK_IDX missing '+k);if(!(g.spjonin>g.chunin&&g.jonin>g.spjonin&&g.kage>g.jonin))fail('RANK_IDX order '+JSON.stringify(g));if(g.anbu!=null&&g.anbu!==g.jonin)fail('ANBU must not be a rank above Jōnin: '+JSON.stringify(g));
+  console.log('P4 rank tables (spjonin, no ANBU rank): OK '+JSON.stringify(g));}
+checkRankIdx();
 function learnAll(S){const c=D.clans.find(x=>x.id===S.clan);for(let p=0;p<3;p++)c.nodes.forEach(n=>{if(G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});}
 function turnLife(S,opts={}){
   for(let i=0;i<4&&S.alive;i++){
@@ -147,8 +153,8 @@ G3.fam.showTree();G3.fam.showGrave();
   if(!/cb-auto/.test(h)||!/data-cb="basic"/.test(h)||!/data-cb="flee"/.test(h))fail('combat screen html');console.log('interactive combat screen html: OK ('+h.length+' bytes)');
   G6.fam.forceMarry(0);G6.fam.birth();S6.age=40;ctx.__x=0;}
 // Kage reachable
-{let kage=0;for(let i=0;i<40;i++){G.newLife({name:'K',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.level=70;S.rep=95;S.rank='jonin';S.age=30;S.health=100;for(let y=0;y<15&&S.alive&&S.rank!=='kage';y++){S.health=100;G.ageUp();}if(S.rank==='kage')kage++;}
-  if(!kage)fail('Kage never reachable');console.log('Kage promotion reachable: '+kage+'/40');}
+{let kage=0;for(let i=0;i<40;i++){G.newLife({name:'K',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.level=70;S.rep=95;S.rank='jonin';S.age=30;S.health=100;for(let y=0;y<30&&S.alive&&S.rank!=='kage';y++){S.health=100;S.villageStanding=Math.max(S.villageStanding||0,75);G.ageUp();}if(S.rank==='kage')kage++;}
+  if(!kage)fail('Kage never reachable');console.log('Kage reachable via the election: '+kage+'/40');}
 // map: make sure the page script boots from a v1 save in localStorage
 {const R5=makeCtx(false);}
 
@@ -245,7 +251,7 @@ function checkReveal(pid, slug){
   console.log('Train action removed from Ninja + Bloodline tabs: OK');
   // 5. XP bar + next-rank text on the main screen (header bars, always visible)
   Gn.setTab('life'); const bars=Rn.els.bars.innerHTML; if(!/xpbox/.test(bars)||!/XP/.test(bars)||!/LV \d+/.test(bars)||!/Next rank/.test(bars))fail('XP bar / next rank missing from main screen');
-  const txt={student:/Genin/,genin:/Chūnin: reach level 10 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 20 and complete 6 missions/,jonin:/ANBU/,anbu:/Kage/};
+  const txt={student:/Genin/,genin:/Chūnin: reach level 10 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 20 and complete 6 missions/,spjonin:/Jōnin: reach level 20 and complete 6 missions/,jonin:/Kage:.*election/};
   Object.keys(txt).forEach(k=>{Sn.rank=k;const i=Gn.nextRankInfo();if(!i||!txt[k].test(i.text))fail('next rank text for '+k+': '+(i&&i.text));});
   console.log('XP bar + plain-words next rank on main screen: OK');
   // 6. rank gates: exam needs level 10, Jonin auto at level 20 + 6 missions
@@ -482,5 +488,54 @@ function checkReveal(pid, slug){
   if(!/#main\.tree>\.st-wrap\{[^}]*flex:1 1 auto/.test(html))F('tree wrap does not flex to fill');
   console.log('v0.2.13ui: OK (one branch select listing every branch, old chips gone, Training chip on the same line)');
 }
+
+/* ---- P4 ranks & politics ---- */
+{
+  if(!ctx.P4||typeof ctx.politicsYear!=='function'||typeof ctx.politicsCard!=='function')fail('P4: window.P4 / politicsYear / politicsCard missing');
+  const R=makeCtx(false),Gp=R.ctx.ShinobiLife,Pp=R.ctx.P4,Pp2=R.ctx;const P=ctx.P4, num=(v,k)=>{if(typeof v!=='number'||!isFinite(v)||v<0||v>100)fail('P4: '+k+' not a 0-100 number: '+v);};
+  // ensure() on an old save with rank 'anbu'
+  Gp.newLife({name:'OldANBU',clan:'clan_uchiha',village:'village_konoha'});
+  let So=JSON.parse(JSON.stringify(Gp.state()));
+  So.age=35;So.level=40;So.rank='anbu';So.rep=60;
+  delete So.villageStanding;delete So.clanStanding;delete So.posts;delete So.anbu;delete So.pol;
+  Pp.ensure(So);
+  if(So.rank!=='jonin')fail('P4: old rank anbu not migrated to jonin, got '+So.rank);
+  if(!So.anbu||typeof So.anbu!=='object'||!(So.anbu.rank>=0&&So.anbu.rank<=3)||!So.anbu.codename||!So.anbu.mask)fail('P4: migrated S.anbu invalid '+JSON.stringify(So.anbu));
+  num(So.villageStanding,'villageStanding');num(So.clanStanding,'clanStanding');
+  if(!Array.isArray(So.posts))fail('P4: S.posts not an array on migrated save');
+  // corrupt values get repaired
+  const Sc=JSON.parse(JSON.stringify(So));Sc.villageStanding='x';Sc.clanStanding=NaN;Sc.posts=null;Sc.anbu={rank:9};Sc.pol=5;
+  Pp.ensure(Sc);num(Sc.villageStanding,'corrupt villageStanding');num(Sc.clanStanding,'corrupt clanStanding');
+  if(!Array.isArray(Sc.posts))fail('P4: S.posts not repaired');if(!(Sc.anbu.rank>=0&&Sc.anbu.rank<=3))fail('P4: anbu rank not repaired');
+  // v1 save through the game's own migration
+  const v1={v:1,name:'Old',clan:'clan_senju',village:'village_konoha',age:20,alive:true,health:80,happiness:50,rep:3,ryo:900,stats:Object.fromEntries(ST.map(k=>[k,40])),level:5,xp:0,sp:2,rank:'genin',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[{id:'f_father',name:'A Senju',role:'Father',age:45,alive:true,rel:50},{id:'f_mother',name:'B Senju',role:'Mother',age:40,alive:true,rel:50}],flags:{},done:{},log:[],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:60,cause:'',kills:0,strain:0,blind:false,trauma:0,examTried:0};
+  const m1=Gp.migrateProg(Gp.remapLife(Gp.fam.migrateV1(JSON.parse(JSON.stringify(v1)))));Pp.ensure(m1);num(m1.villageStanding,'v1 villageStanding');num(m1.clanStanding,'v1 clanStanding');if(!Array.isArray(m1.posts))fail('P4: v1 S.posts');
+  // screen html has no undefined / NaN
+  Gp.newLife({name:'Ui',clan:'clan_hyuga',village:'village_konoha'});Pp.ensure(Gp.state());
+  const h=Pp.screenHTML()+' '+Pp.card();if(/undefined|NaN/.test(h))fail('P4: undefined/NaN in politics screen');
+  if(!/Village standing/.test(Pp.card()))fail('P4: politics card missing standing bars');
+  // politicsYear() for 30 years on fresh saves (several clans) and on the migrated save
+  const clans=['clan_uchiha','clan_hyuga','clan_senju','clan_nara','clan_uzumaki','clanless'];
+  for(let i=0;i<clans.length;i++){
+    G.newLife({name:'F'+i,clan:clans[i],village:'village_konoha'});let S=G.state();S.age=14;S.rank='chunin';S.level=18;S.rep=60;S.villageStanding=75;S.clanStanding=70;
+    for(let y=0;y<30&&S.alive;y++){
+      S.health=100;if(S.anbu&&y%3===0)try{P.anbuMission();}catch(e){fail('P4: anbuMission threw: '+e.message);}
+      ctx.politicsYear();S=G.state();
+      num(S.villageStanding,'fresh villageStanding');num(S.clanStanding,'fresh clanStanding');
+      if(!Array.isArray(S.posts))fail('P4: S.posts not an array (fresh)');
+      if(!['child','student','genin','chunin','spjonin','jonin','kage'].includes(S.rank))fail('P4: bad rank '+S.rank);
+      if(S.anbu&&!(S.anbu.rank>=0&&S.anbu.rank<=3))fail('P4: bad anbu rank');
+      if(S.rank==='kage'&&S.anbu)fail('P4: Kage still in ANBU');
+      if(!Number.isFinite(S.ryo)||!Number.isFinite(S.level))fail('P4: NaN ryo/level');
+      G.ageUp();
+    }
+  }
+  {const S=Gp.state();Object.keys(So).forEach(k=>{S[k]=So[k];});}
+  for(let y=0;y<30;y++){let S=Gp.state();if(!S.alive)break;S.health=100;Pp2.politicsYear();S=Gp.state();
+    num(S.villageStanding,'migrated villageStanding');num(S.clanStanding,'migrated clanStanding');if(!Array.isArray(S.posts))fail('P4: S.posts not an array (migrated)');
+    if(S.rank==='anbu')fail('P4: rank became anbu again');Gp.ageUp();}
+  console.log('P4 politics: ensure/migration, standing 0-100, posts array, 30-year ticks on fresh + migrated saves: OK');
+}
+
 
 console.log('SMOKE OK');

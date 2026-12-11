@@ -1,5 +1,11 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.14 (2026-12-11) — ranks & politics
+- **New rank ladder**: Child, Academy Student, Genin, Chūnin, Special Jōnin, Jōnin, Kage. Special Jōnin is offered to Chūnin at level 12 with one stat at 50+. ANBU is no longer a rank: it is a side role with a mask, a codename and its own ranks (New ANBU, ANBU, ANBU Team Leader, ANBU Commander).
+- **Kage elections every 8-14 years**: the old council invitation is gone. A Jōnin with level 50, 80+ reputation, age 22+ and village standing 70+ can stand, while Jōnin and clan heads can vote. Winning the vote is the only way to become Kage.
+- **Ranks & politics screen**: the Ninja tab gets village and clan standing bars and a "🏛️ Ranks & politics" button. It leads to ANBU squad missions, leadership posts (Jōnin Commander, Medical Head, Intel Head, ANBU Commander), the clan headship with overthrow attempts, and council meetings.
+- **Save migration**: old saves with rank ANBU load as Jōnin in the ANBU. Missing or corrupt politics fields (standing, posts, ANBU, timers) are filled or repaired on load.
+
 ## v0.2.13 (2026-12-11) — compact branch picker
 - In the Skills tab, the branch filter chips that wrapped into about 5 rows are replaced by one compact header line: the clan tree title, a single "Branch: All ▾" dropdown listing every branch with its counts, and the 🏋 Training chip on the right.
 - The skill tree now fills the rest of the screen down to the legend. It still scrolls only up and down and stays centred, and the picker is at least 44px tall.

@@ -13,8 +13,8 @@ var VILLAGES = {
   village_kusa:{n:'Kusagakure',s:'Grass',kage:'Village Leader',e:'🌿'}, village_yuki_country:{n:'Land of Snow',s:'Snow',kage:'Village Leader',e:'❄️'},
   village_uzushio:{n:'Uzushiogakure',s:'Eddies',kage:'Village Leader',e:'🌀'}, village_none:{n:'No village (wanderer)',s:'Wanderer',kage:'Legendary Wanderer',e:'🧭'}
 };
-var RANKS = ['Child','Academy Student','Genin','Chūnin','Jōnin','ANBU','Kage'];
-var RANK_IDX = {child:0,student:1,genin:2,chunin:3,jonin:4,anbu:5,kage:6};
+var RANKS = ['Child','Academy Student','Genin','Chūnin','Special Jōnin','Jōnin','Kage'];
+var RANK_IDX = {child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:6};
 /* v0.2.4 piece 2: level gates per jutsu rank (every jutsu) + open library (non-clan, non-KG jutsu learnable by anyone) */
 var JUTSU_GATE = {D:1,C:8,B:15,A:25,S:35};          // player level needed per jutsu rank
 var JUTSU_GATE_OLD = {D:1,C:15,B:30,A:50,S:80};     // the old per-rank defaults in data.js; special nodes (e.g. min_level 85) are scaled by the same ratio
@@ -333,9 +333,9 @@ function needXP(){return PROG.xpToNext(S.level);}
 var RANK_RULES={
   genin:{from:'student',age:8,failAge:10,text:'Genin: graduate from the Academy (around age 8)'},
   chunin:{from:'genin',minLevel:10,minAge:9,exam:true,passScore:30,text:'Chūnin: reach level 10 and pass the Chūnin Exam (age 9+)'},
-  jonin:{from:'chunin',minLevel:20,missions:6,text:'Jōnin: reach level 20 and complete 6 missions'},
-  anbu:{from:'jonin',minLevel:30,rep:50,text:'ANBU: reach level 30 with 50+ reputation, then accept the invitation'},
-  kage:{from:['jonin','anbu'],minLevel:50,rep:80,age:22,chance:0.15,text:'Kage: reach level 50 with 80+ reputation (age 22+) and be chosen by the council'}
+  spjonin:{from:'chunin',minLevel:12,stat:50,text:'Special Jōnin: level 12 and one stat at 50+, chosen by the Jōnin Commander'},
+  jonin:{from:['chunin','spjonin'],minLevel:20,missions:6,text:'Jōnin: reach level 20 and complete 6 missions'},
+  kage:{from:'jonin',minLevel:50,rep:80,age:22,text:'Kage: Jōnin, level 50, 80+ reputation, age 22+ and village standing 70+, then win the election'}
 };
 function missionTotal(){var m=S.missions||{};return (m.D||0)+(m.C||0)+(m.B||0)+(m.A||0)+(m.S||0);}
 function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
@@ -345,10 +345,8 @@ function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
   if(r==='child')return {text:'The Academy opens at age 6.',parts:[]};
   if(r==='student'){rr=RANK_RULES.genin;pts.push({t:'Age '+Math.min(S.age,rr.age)+'/'+rr.age,ok:S.age>=rr.age});return {text:rr.text,parts:pts};}
   if(r==='genin'){rr=RANK_RULES.chunin;lv(rr.minLevel);pts.push({t:'exam',ok:false});return {text:rr.text,parts:pts};}
-  if(r==='chunin'){rr=RANK_RULES.jonin;lv(rr.minLevel);pts.push({t:'Missions '+Math.min(missionTotal(),rr.missions)+'/'+rr.missions,ok:missionTotal()>=rr.missions});return {text:rr.text,parts:pts};}
-  if(r==='jonin'){rr=RANK_RULES.anbu;lv(rr.minLevel);pts.push({t:'Rep '+Math.min(Math.round(S.rep),rr.rep)+'/'+rr.rep,ok:S.rep>=rr.rep});
-    return {text:rr.text+' Later: '+RANK_RULES.kage.text,parts:pts};}
-  if(r==='anbu'){rr=RANK_RULES.kage;lv(rr.minLevel);pts.push({t:'Rep '+Math.min(Math.round(S.rep),rr.rep)+'/'+rr.rep,ok:S.rep>=rr.rep});return {text:rr.text,parts:pts};}
+  if(r==='chunin'||r==='spjonin'){rr=RANK_RULES.jonin;lv(rr.minLevel);pts.push({t:'Missions '+Math.min(missionTotal(),rr.missions)+'/'+rr.missions,ok:missionTotal()>=rr.missions});return {text:rr.text,parts:pts};}
+  if(r==='jonin'){rr=RANK_RULES.kage;lv(rr.minLevel);pts.push({t:'Rep '+Math.min(Math.round(S.rep),rr.rep)+'/'+rr.rep,ok:S.rep>=rr.rep});return {text:rr.text,parts:pts};}
   return {text:'You lead '+vname(S.village)+'. Keep your people safe.',parts:[]};
 }
 var lastXpMsg='';
@@ -372,12 +370,8 @@ function promote(r,why){S.rank=r;S.sp+=3;S.rep+=5;log('🎖️ '+(why||'')+' You
 // Rank checks that fire on their own (Jōnin when the gate is met; ANBU invitation; Kage council). Chūnin is by exam, Genin by graduation.
 function checkPromotions(){
   if(!S||!S.alive)return;
-  var J=RANK_RULES.jonin,A=RANK_RULES.anbu,K=RANK_RULES.kage;
-  if(S.rank==='chunin'&&S.level>=J.minLevel&&missionTotal()>=J.missions)promote('jonin','The Jōnin council approves your promotion.');
-  if(S.rank==='jonin'&&!S.flags.anbuOffered&&S.level>=A.minLevel&&S.rep>=A.rep&&S.village!=='village_none'){S.flags.anbuOffered=1;queueModal({title:'ANBU invitation',text:'A masked operative leaves a white mask on your table. The ANBU want you.',choices:[{text:'Join the ANBU',fn:function(){promote('anbu','You put on the mask.');}},{text:'Decline',fn:function(){S.rep+=1;}}]});}
-  if((S.rank==='jonin'||S.rank==='anbu')&&S.level>=K.minLevel&&S.rep>=K.rep&&S.age>=K.age&&S.village!=='village_none'&&!S.flags.kageAsked&&R()<K.chance){
-    S.flags.kageAsked=1;queueModal({title:'The village calls',text:'The '+VILLAGES[S.village].kage+' is stepping down. The council asks you to take the hat of '+vname(S.village)+'.',choices:[{text:'Accept',fn:function(){promote('kage','The whole village gathers for your inauguration.');}},{text:'Not yet',fn:function(){S.rep-=3;S.flags.kageAsked=0;}}]});
-  }
+  var J=RANK_RULES.jonin;
+  if((S.rank==='chunin'||S.rank==='spjonin')&&S.level>=J.minLevel&&missionTotal()>=J.missions)promote('jonin','The Jōnin council approves your promotion.');
 }
 // pv missing/1: v0.1 curve (60+14*lv) → current, and back-pay skill points (+1/level → +2/level).
 // pv 2: v0.2.2 curve (40+15*lv+floor(lv^1.6)) → current. Level and skill points stay; the bar is scaled so it does not hand out a free level.
@@ -405,8 +399,6 @@ function bumpRank(o){
   function raise(name){if(RANK_IDX[name]>best)best=RANK_IDX[name];}
   if(lv>=RANK_RULES.chunin.minLevel)raise('chunin');
   if(lv>=RANK_RULES.jonin.minLevel)raise('jonin');
-  if(lv>=RANK_RULES.anbu.minLevel&&(o.rep||0)>=RANK_RULES.anbu.rep)raise('anbu');
-  if(lv>=RANK_RULES.kage.minLevel&&(o.rep||0)>=RANK_RULES.kage.rep&&(o.age||0)>=RANK_RULES.kage.age)raise('kage');
   if(best>cur){var names=Object.keys(RANK_IDX);for(var i=0;i<names.length;i++)if(RANK_IDX[names[i]]===best){o.rank=names[i];break;}}
 }
 function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return RANKS[RANK_IDX[S.rank]];}
@@ -443,6 +435,7 @@ function ageUp(){
   Object.keys(S.kg).forEach(function(id){if(id!=='kg_sharingan'&&id.indexOf('mangekyo')<0)addMastery(id,ri(3,8));});
   // happiness drift
   S.happiness=clamp(S.happiness+ri(-4,3)+(S.ryo>50000?1:0),0,100);
+  if(window.politicsYear)politicsYear();
   // death check
   deathCheck();
   if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
@@ -788,6 +781,7 @@ function bindMkVideos(root){
 /*__FAMILY__*/
 /*__TREE__*/
 /*__GALLERY__*/
+/*__POLITICS__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -818,6 +812,7 @@ function act(a,arg,label,sub,dis){return '<button class="btn" data-a="'+a+'" dat
 function ninjaTab(){
   var h='<h2>🥷 '+rankTitle()+' · Level '+S.level+'</h2><div class="card"><div class="muted">Skill points: <b>'+S.sp+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
+  if(window.politicsCard)h+=politicsCard();
   h+='<h3>Missions</h3>';
   if(RANK_IDX[S.rank]<2)h+='<div class="muted">Graduate from the Academy (age 12) to take missions.</div>';
   else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+RANKS[M.minR]:'Needs level '+M.minLv),!ok);});
@@ -922,7 +917,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.13 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.14 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
@@ -938,7 +933,7 @@ function boot(){
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.onclick=function(){tab=t.getAttribute('data-t');setTab();render();};});
   $('menu-btn').onclick=menu; $('menu').onclick=function(e){if(e.target.id==='menu')$('menu').classList.remove('on');};
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){S=null;}
-  if(S){S=migrateProg(remapLife(S));if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);inv();}
+  if(S){S=migrateProg(remapLife(S));if(window.P4)P4.ensure(S);if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);inv();}
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixSex(migrateProg(remapLife(migrateV1(old))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
