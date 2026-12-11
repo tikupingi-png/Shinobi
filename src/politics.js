@@ -170,7 +170,8 @@ var P4_W={spjonin:1,jonin:2,post:3,clan_head:3,elder:4,endorse:4};
 var P4_COUNCIL_SEATS=[['Special Jōnin',1,3],['Jōnin',2,6],['post holder',3,2],['clan head',3,2],['elder',4,2]];
 function p4playerWeight(s){s=p4in(s);var w=s.rank==='spjonin'?P4_W.spjonin:['jonin','kage'].indexOf(s.rank)>=0?P4_W.jonin:0;
   if(w&&p4lead(s))w=Math.max(w,P4_W.post);if(w&&p4has(s,'clan_head'))w=Math.max(w,P4_W.clan_head);return w;}
-function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(a,b){return b.v-a.v;}).map(function(c){return (c.me?'You':c.n)+' '+c.v;}).join(', ');}
+function p4rerender(){if(HEADLESS)return;try{render();p4refresh();}catch(e){}} // header bars + Next rank update at once (no stale 'Kage: when the seat opens')
+function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(a,b){return b.v-a.v;}).map(function(c){return (c.me?'You':c.n.replace(' ('+c.t+')',''))+' '+c.v;}).join(', ');}
 function p4succeed(y,cur,old,forced){
   var p=S.pol,v=S.village,K=VILLAGES[v].kage,tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
   var verb=forced||(old.c?(tl&&tl[1]<y?'died':'stepped down'):(R()<0.5?'died':'stepped down'));
@@ -178,7 +179,8 @@ function p4succeed(y,cur,old,forced){
   var pre=null;if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t,pre:1};} // v0.2.14: internal designated successor
   var cands=[];
   if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:target.pre?pre:null,v:0});
-  var n=target?1:ri(1,2),names={};            // the designated successor always faces at least one rivalnames[old.n]=1;if(target)names[target.c.name]=1;
+  var n=target?1:ri(1,2),names={};            // the designated successor always faces at least one rival
+  names[old.n]=1;if(target)names[target.c.name]=1;
   for(var k=0;k<n;k++){var nm=p4npc(S),g=0;while(names[nm]&&g++<8)nm=p4npc(S);names[nm]=1;cands.push({id:null,n:nm,t:K,v:0});}
   if(!cands.length)cands.push({id:null,n:p4npc(S),t:K,v:0});
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
@@ -221,6 +223,7 @@ function p4resolve(T,myPick){
     promote('kage','The Jōnin council votes you in as '+K+'.');S.villageStanding=clamp(S.villageStanding+5,0,100);
     p.seat={id:'player',n:S.name,t:K,until:null,c:0,player:1};p.kage=S.name;p.kageFrom=T.y;p.override=1;if(!p4has(S,'kage'))S.posts.push('kage');p4mark();
     log(head+'You are voted in as '+K+'. '+tally+'.','good');
+    p4rerender();
   }else{
     var ns;
     if(best.pre){ns=best.pre;ns.d=1;}
@@ -228,7 +231,7 @@ function p4resolve(T,myPick){
     else {ns=p4mkSeat(S,T.y,null);ns.n=best.n;}
     ns.w=1;if(ns.since==null||!ns.c)ns.since=T.y;
     p.seat=ns;p.kage=ns.n;
-    log(head+best.n+' is voted in as '+best.t+'. '+tally+'.','info');
+    log(head+best.n.replace(' ('+best.t+')','')+' is voted in as '+best.t+'. '+tally+'.','info');
   }
   if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+K+'.':best.n+' is the new '+best.t+'.')+'\n'+tally,choices:[{text:'Continue'}]});
   p.lastTally=tally;
@@ -312,15 +315,16 @@ function p4kageNow(v,y){ // {t,n,since} or null (vacant)
   if(p4tl2()&&typeof KAGE_TERMS!=='undefined'&&KAGE_TERMS[v]){var k=p4canon(v,y);return k?{t:k.title,n:k.c.name,since:k.start}:null;}
   var L=P4_STATIC_KAGE[v]||[],hit=null;L.forEach(function(r){if(y>=r[1]&&y<=r[2]&&p4aliveAt(r[4],y))hit=r;});
   return hit?{t:hit[0],n:hit[3],since:hit[1]}:null;}
+function p4tn(t,n){t=String(t||'');n=String(n||'');var x=n.replace(' ('+t+')','');return x.indexOf(t)>=0?x:(t+' '+x).trim();} // 'Fourth Raikage A', not 'Fourth Raikage A (Fourth Raikage)'
 function p4currentKageHTML(){
   if(!S)return '';var y=curYear(),rows=P4_FIVE.map(function(f){
     var v=f[0],title=(VILLAGES[v]&&VILLAGES[v].kage)||f[1],line,mine=v===S.village;
     if(mine&&S.alive&&S.rank==='kage')line='<b>'+esc(title)+' '+esc(S.name)+'</b> <span class="chip ok">You</span><div class="muted">since year '+esc(S.pol&&S.pol.kageFrom!=null?S.pol.kageFrom:y)+'</div>';
     else if(mine&&S.pol&&S.pol.seat&&!S.pol.seat.player&&(p4tl2()||S.pol.seat.d||S.pol.seat.w)){var st=S.pol.seat;
-      line='<b>'+esc(st.t||title)+' '+esc(st.n)+'</b><div class="muted">since year '+esc(st.since!=null?st.since:y)+'</div>';}
+      line='<b>'+esc(p4tn(st.t||title,st.n))+'</b><div class="muted">since year '+esc(st.since!=null?st.since:y)+'</div>';}
     else{var k=p4kageNow(v,y);
       if(!k&&mine&&S.pol&&S.pol.seat&&!S.pol.seat.player){var gs=S.pol.seat;k={t:gs.t||title,n:gs.n,since:gs.since!=null?gs.since:y};}   // gap year: whoever the council voted in
-      line=k?'<b>'+esc(k.t)+' '+esc(k.n)+'</b><div class="muted">since year '+esc(k.since)+'</div>':'<b>'+esc(title)+'</b><div class="muted">Seat vacant — council convening</div>';}
+      line=k?'<b>'+esc(p4tn(k.t,k.n))+'</b><div class="muted">since year '+esc(k.since)+'</div>':'<b>'+esc(title)+'</b><div class="muted">Seat vacant — council convening</div>';}
     return '<div class="p4-kv" data-p4v="'+v+'"><span class="p4-kve">'+esc((VILLAGES[v]&&VILLAGES[v].e)||'🏯')+'</span><div><div class="muted p4-kvn">'+esc(vname(v))+'</div>'+line+'</div></div>';}).join('');
   return '<h3>Current Kage</h3><div class="card p4-kages" id="p4-kages"><div class="muted">Year '+esc(y)+'</div>'+rows+'</div>';}
 function p4screenHTML(){

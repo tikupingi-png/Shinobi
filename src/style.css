@@ -221,3 +221,6 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .lib-sec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #5a1010;background:#1a0303;color:#f0cfcf;font-weight:800;font-size:14px;text-align:left}
 .lib-sec.on{border-color:#c1121f;background:#2a0505;color:#fff}.lib-sec b{font-size:12px;background:#000;border-radius:9px;padding:1px 8px;color:#ffb3b3}
 .lib-secbody{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px 8px}
+/* p2b3: the Library scrolls like the skill tree view (#main.tree is overflow:hidden and its children are flex:none) */
+#main.tree>.lib{flex:1 1 auto!important;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+.lib-empty{font-size:12px;padding:6px 10px}

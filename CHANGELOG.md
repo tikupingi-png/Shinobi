@@ -1,5 +1,16 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.19 (2026-12-11) — Shinobi World Wars, switch to child while alive, Library hotfix, P4 QA fixes
+- Shinobi World Wars: the First Shinobi World War (years 16–21) and the Second Shinobi War (24–32, from the canon timeline) now shape your life. The year bar shows the war. Every war year brings war pop-ups naming the canon shinobi at the front (e.g. Hashirama, Tobirama, Hiruzen), with real war missions or a safer post. Academy students aged 6–7 can graduate early. Relatives, squadmates and friends can fall in the war, which raises trauma (now capped at 100).
+- War casualties tuned down: each of your two squadmates now has a 5% chance a year to be killed in wartime instead of 10%.
+- **Switch to child while alive**: a new "Next generation" card on the Ninja tab lets you play on as one of your living children (age 6+) without waiting for your death. A confirm pop-up explains what carries over. You stay in the family as a living relative: you keep ageing and can still die later, and you are not added to the graveyard.
+- **Memory carried over**: half your ryō, a quarter of your reputation, half your bonds, the bloodline and traits, plus a memory note and highlights of your life in "Read my story". No bereavement trauma, since nobody died.
+- **Politics**: a Kage who switches steps down first (the council votes a successor); the child starts with no posts and inherits half of your village and clan standing.
+- Fix: the family tree "you" marker now follows you when you continue as a child (it used to stay on your first character), and a child's other parent is now their real other parent after a remarriage.
+- **Library scrolls on iPhone**: the Village Jutsu Library panel now scrolls on iOS Safari, so the last scroll is reachable above the bottom nav.
+- **All 5 natures on every shelf**: every Library shelf (D to S) now shows Fire, Water, Wind, Earth and Lightning for every clan. 26 new library-only scrolls were added, including Wind and Earth jutsu.
+- P4 QA fixes: rival candidates in the Kage council vote are de-duplicated again against the outgoing Kage and the successor. Current Kage rows and council logs no longer repeat the title, so the Kumo row reads "Fourth Raikage A". After you win the council vote, the header Next rank shows the Kage text at once instead of "Kage: when the seat opens".
+
 ## v0.2.18 (2026-12-11) — Village Jutsu Library
 - **Village Jutsu Library**: the four free "Open" branches are gone. Generic jutsu now come from your village's Jutsu Library, opened with the 📚 button at the top of the Skills tab.
 - **Shelves by rank, level and merit**: D after graduating the Academy; C needs Genin, level 8 and merit 5; B needs Chūnin, level 15 and merit 15; A needs Special Jōnin, level 25 and merit 30; S needs Jōnin, level 40 and merit 50.

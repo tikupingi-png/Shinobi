@@ -235,6 +235,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .lib-sec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #5a1010;background:#1a0303;color:#f0cfcf;font-weight:800;font-size:14px;text-align:left}
 .lib-sec.on{border-color:#c1121f;background:#2a0505;color:#fff}.lib-sec b{font-size:12px;background:#000;border-radius:9px;padding:1px 8px;color:#ffb3b3}
 .lib-secbody{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px 8px}
+/* p2b3: the Library scrolls like the skill tree view (#main.tree is overflow:hidden and its children are flex:none) */
+#main.tree>.lib{flex:1 1 auto!important;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+.lib-empty{font-size:12px;padding:6px 10px}
 
 </style>
 </head>
@@ -713,6 +716,7 @@ function ageUp(){
   // happiness drift
   S.happiness=clamp(S.happiness+ri(-4,3)+(S.ryo>50000?1:0),0,100);
   if(window.politicsYear)politicsYear();
+  if(window.warsYear)warsYear();
   // death check
   deathCheck();
   if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
@@ -2082,6 +2086,43 @@ function libTake(id,el){var n=OPEN_BY_ID[id];if(!n||n.adapt)return false;if(libS
   var t=el?libAdapt(id,el):n;lib()[t.id]=1;var y=S.libY||{};if(y.a!==S.age)y={a:S.age,n:0};y.n++;S.libY=y;
   log('📚 Took the scroll '+t.name+' from the Village Library. Learn it in your skill tree.','good');save();return t;}
 var LIBV={tier:'D',open:{}};
+/* p2b3: village library scrolls for thin nature shelves, so every rank shelf D-S lists all 5 natures (Wind/Earth had none on D, Earth none at all).
+   Library-only open nodes (src 'village_library'), registered in OPEN_NODES/D.techs at load; data.js is unchanged so the build stays reproducible.
+   Values follow the existing scrolls of the same rank (chakra c, power p, cooldown cd, SP, old min_level that nodeLv scales). No requires: each is a standalone scroll. */
+var LIB_EXTRA=[
+  // [key, name, rank, nature, chakra, power, desc, effect(optional)]
+  ['wind_gale_palm','Wind Release: Gale Palm (Kaze no Shō)','D','wind',8,13,'A sharp gust pushed from the palm that knocks a foe off balance; the first Wind Release taught to academy graduates.'],
+  ['wind_air_bullet','Wind Release: Air Bullet','D','wind',7,12,'A small ball of compressed air spat at the target. Cheap and quick, good for harassing at range.'],
+  ['earth_mud_wall','Earth Release: Mud Wall','D','earth',9,0,'Raises a wall of mud and packed earth to block attacks.',[{k:'s',v:24,t:2}]],
+  ['earth_stone_bullet','Earth Release: Stone Bullet','D','earth',8,14,'Hurls a hardened stone from the ground at the opponent.'],
+  ['fire_flame_bullet','Fire Release: Flame Bullet','D','fire',8,14,'Spits a small fireball; a basic Fire Release drill.',[{k:'d',p:14,s:'ninjutsu'},{k:'t',s:'burning',c:0.2,t:2}]],
+  ['lightning_thunder_needle','Lightning Release: Thunder Needle','D','lightning',7,13,'A thin needle of lightning thrown from the fingertips.',[{k:'d',p:13,s:'ninjutsu'},{k:'t',s:'shocked',c:0.2,t:1}]],
+  ['fire_great_flame_flower','Fire Release: Great Flame Flower','D','fire',8,13,'Small bursts of flame scattered from the mouth; a simple Fire Release exercise.',[{k:'d',p:13,s:'ninjutsu'},{k:'t',s:'burning',c:0.2,t:2}]],
+  ['earth_earth_spear','Earth Release: Earth Spear','C','earth',26,58,'Hardens the body like rock, then strikes with a stone-tipped fist.',[{k:'d',p:58,s:'ninjutsu'},{k:'s',v:40,t:2}]],
+  ['earth_rock_pillar','Earth Release: Rock Pillar','C','earth',28,64,'A pillar of rock bursts from the ground under the foe.'],
+  ['lightning_spark_stream','Lightning Release: Spark Stream','C','lightning',24,54,'A crackling stream of lightning that runs along the ground.',[{k:'d',p:54,s:'ninjutsu'},{k:'t',s:'shocked',c:0.4,t:2}]],
+  ['fire_flame_whirlwind','Fire Release: Flame Whirlwind','B','fire',60,170,'A spinning whirlwind of fire that surrounds the target.',[{k:'d',p:170,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:3}]],
+  ['fire_running_fire','Fire Release: Running Fire','B','fire',58,180,'Streams of fire run along the ground or a guide wire toward the foe.',[{k:'d',p:180,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:3}]],
+  ['fire_great_dragon_fire','Fire Release: Great Dragon Fire Technique','A','fire',135,480,'A huge dragon-shaped flame rushes at the target.',[{k:'d',p:480,s:'ninjutsu'},{k:'t',s:'burning',c:0.65,t:4}]],
+  ['earth_headhunter','Earth Release: Headhunter Jutsu','B','earth',60,170,'The user hides underground and drags the target down into the earth.',[{k:'d',p:170,s:'ninjutsu'},{k:'t',s:'bound',c:0.45,t:2}]],
+  ['earth_earth_flow_river','Earth Release: Earth Flow River','B','earth',62,190,'Turns the ground into a river of mud that sweeps foes off their feet.',[{k:'d',p:190,s:'ninjutsu'},{k:'t',s:'swept',c:0.45,t:2}]],
+  ['earth_earth_dragon_bullet','Earth Release: Earth Dragon Bullet','A','earth',135,500,'A dragon head of rock rises and spits mud balls at the target.'],
+  ['earth_mud_dragon','Earth Release: Mud Dragon Bullet','A','earth',140,530,'Shapes mud into a dragon that slams into the foe and drags them down.'],
+  ['fire_great_fire_destruction','Fire Release: Great Fire Destruction','A','fire',140,510,'A huge stream of fire breathed out in a wide arc.',[{k:'d',p:510,s:'ninjutsu'},{k:'t',s:'burning',c:0.7,t:4}]],
+  ['fire_burning_ash','Fire Release: Burning Ash','S','fire',270,980,'A cloud of burning ash that ignites around the foe.',[{k:'d',p:980,s:'ninjutsu'},{k:'t',s:'burning',c:0.85,t:5}]],
+  ['wind_vacuum_sphere','Wind Release: Vacuum Sphere','S','wind',270,1050,'Spits a rapid volley of compressed air spheres that tear through anything.'],
+  ['wind_pressure_damage','Wind Release: Pressure Damage','S','wind',280,1100,'A huge blast of high-pressure wind that flattens everything in front of the user.',[{k:'d',p:1100,s:'ninjutsu'},{k:'t',s:'knocked_back',c:0.7,t:2}]],
+  ['earth_earth_dome','Earth Release: Earth Dome','S','earth',260,600,'Raises a massive dome of rock that shields allies and crushes attackers.',[{k:'s',v:1100,t:4},{k:'d',p:600,s:'ninjutsu'}]],
+  ['earth_moving_earth_core','Earth Release: Moving Earth Core','S','earth',290,1150,'Lifts and moves a huge mass of earth, hurling it or reshaping the battlefield.'],
+  ['fire_majestic_destroyer_flame','Fire Release: Majestic Destroyer Flame','S','fire',280,1000,'A towering wall of flame that engulfs a wide area.',[{k:'d',p:1000,s:'ninjutsu'},{k:'t',s:'burning',c:0.85,t:5}]],
+  ['water_great_waterfall','Water Release: Great Waterfall Technique','S','water',300,1200,'Summons a huge waterfall that crashes down on the enemy.',[{k:'d',p:1200,s:'ninjutsu'},{k:'t',s:'swept',c:0.7,t:3}]],
+  ['lightning_kirin','Lightning Release: Kirin','S','lightning',300,1250,'Guides a bolt of natural lightning shaped like a beast down onto the foe.',[{k:'d',p:1250,s:'ninjutsu'},{k:'t',s:'paralysed',c:0.5,t:2}]]
+];
+var LIB_EXTRA_RANK={D:{cd:0,sp:1,ml:1,ms:{}},C:{cd:1,sp:2,ml:15,ms:{ninjutsu:28}},B:{cd:2,sp:4,ml:30,ms:{ninjutsu:48}},A:{cd:3,sp:7,ml:50,ms:{ninjutsu:70}},S:{cd:5,sp:12,ml:80,ms:{ninjutsu:86}}};
+(function(){LIB_EXTRA.forEach(function(x){var id='st_lib_'+x[0],tid='tq_lib_'+x[0];if(OPEN_BY_ID[id])return;var R=LIB_EXTRA_RANK[x[2]];
+  if(!D.techs[tid])D.techs[tid]={n:x[1],r:x[2],t:'ninjutsu',na:x[3],c:x[4],cd:R.cd,e:x[7]||(x[5]?[{k:'d',p:x[5],s:'ninjutsu'}]:[]),p:x[5],d:x[6],cl:'canon',o:1,g:x[5]?'off':'def'};
+  var n={id:id,type:'technique',name:x[1],rank:x[2],branch:'open_ninjutsu',technique_ids:[tid],requires:[],requirements:{min_level:R.ml,min_stats:R.ms},sp_cost:R.sp,open:1,src:'village_library',libx:1};
+  OPEN_NODES.push(n);OPEN_BY_ID[id]=n;});})();
 /* p2b2: sub-sections by chakra nature inside each rank shelf */
 var LIB_SEC=[['fire','🔥 Fire'],['water','💧 Water'],['wind','🌪️ Wind'],['earth','⛰️ Earth'],['lightning','⚡ Lightning'],['taijutsu','🥋 Taijutsu'],['genjutsu','👁️ Genjutsu'],['support','📜 Fūinjutsu & Support'],['other','🌀 Other Ninjutsu']];
 function libSection(n){
@@ -2091,7 +2132,7 @@ function libSection(n){
   if(T.t==='fuinjutsu'||T.t==='sensory'||T.t==='tool'||T.t==='utility')return 'support';
   return 'other';}
 function libSections(rows){var g={},out=[];rows.forEach(function(n){var k=libSection(n);(g[k]=g[k]||[]).push(n);});
-  LIB_SEC.forEach(function(s){if(g[s[0]])out.push({k:s[0],label:s[1],rows:g[s[0]]});});return out;}
+  LIB_SEC.forEach(function(s){if(g[s[0]]||LIB_EL.indexOf(s[0])>=0)out.push({k:s[0],label:s[1],rows:g[s[0]]||[]});});return out;} // p2b3: the 5 natures always show
 function libSecOpen(k,secs){var key=LIBV.tier+'|'+k;if(LIBV.open[key]!=null)return !!LIBV.open[key];var me=libNatures();if(me.indexOf(k)>=0)return true;if(secs&&secs.length&&secs[0].k===k&&!secs.some(function(x){return me.indexOf(x.k)>=0;}))return true;return !me.length&&['taijutsu','genjutsu','support','other'].indexOf(k)>=0;}
 function libraryTab(){
   var vn=(typeof vname==='function'?vname(S.village):'Village'),me=libNatures(),list=libList();
@@ -2111,7 +2152,7 @@ function libraryTab(){
   h+='<div class="lib-list">';
   libSections(rows).forEach(function(sec){var op=libSecOpen(sec.k,libSections(rows));
     h+='<button class="lib-sec'+(op?' on':'')+'" data-a="libsec" data-g="'+esc(sec.k)+'" aria-expanded="'+(op?'true':'false')+'"><span>'+(op?'▾':'▸')+' '+sec.label+'</span><b>'+sec.rows.length+'</b></button>';
-    if(op)h+='<div class="lib-secbody" data-sec="'+esc(sec.k)+'">'+sec.rows.map(rowHTML).join('')+'</div>';});
+    if(op)h+='<div class="lib-secbody" data-sec="'+esc(sec.k)+'">'+(sec.rows.length?sec.rows.map(rowHTML).join(''):'<div class="muted lib-empty">No scrolls on this shelf yet</div>')+'</div>';});
   if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
   return h+'</div></div>';
 }
@@ -2296,7 +2337,8 @@ var P4_W={spjonin:1,jonin:2,post:3,clan_head:3,elder:4,endorse:4};
 var P4_COUNCIL_SEATS=[['Special Jōnin',1,3],['Jōnin',2,6],['post holder',3,2],['clan head',3,2],['elder',4,2]];
 function p4playerWeight(s){s=p4in(s);var w=s.rank==='spjonin'?P4_W.spjonin:['jonin','kage'].indexOf(s.rank)>=0?P4_W.jonin:0;
   if(w&&p4lead(s))w=Math.max(w,P4_W.post);if(w&&p4has(s,'clan_head'))w=Math.max(w,P4_W.clan_head);return w;}
-function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(a,b){return b.v-a.v;}).map(function(c){return (c.me?'You':c.n)+' '+c.v;}).join(', ');}
+function p4rerender(){if(HEADLESS)return;try{render();p4refresh();}catch(e){}} // header bars + Next rank update at once (no stale 'Kage: when the seat opens')
+function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(a,b){return b.v-a.v;}).map(function(c){return (c.me?'You':c.n.replace(' ('+c.t+')',''))+' '+c.v;}).join(', ');}
 function p4succeed(y,cur,old,forced){
   var p=S.pol,v=S.village,K=VILLAGES[v].kage,tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
   var verb=forced||(old.c?(tl&&tl[1]<y?'died':'stepped down'):(R()<0.5?'died':'stepped down'));
@@ -2304,7 +2346,8 @@ function p4succeed(y,cur,old,forced){
   var pre=null;if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t,pre:1};} // v0.2.14: internal designated successor
   var cands=[];
   if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:target.pre?pre:null,v:0});
-  var n=target?1:ri(1,2),names={};            // the designated successor always faces at least one rivalnames[old.n]=1;if(target)names[target.c.name]=1;
+  var n=target?1:ri(1,2),names={};            // the designated successor always faces at least one rival
+  names[old.n]=1;if(target)names[target.c.name]=1;
   for(var k=0;k<n;k++){var nm=p4npc(S),g=0;while(names[nm]&&g++<8)nm=p4npc(S);names[nm]=1;cands.push({id:null,n:nm,t:K,v:0});}
   if(!cands.length)cands.push({id:null,n:p4npc(S),t:K,v:0});
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
@@ -2347,6 +2390,7 @@ function p4resolve(T,myPick){
     promote('kage','The Jōnin council votes you in as '+K+'.');S.villageStanding=clamp(S.villageStanding+5,0,100);
     p.seat={id:'player',n:S.name,t:K,until:null,c:0,player:1};p.kage=S.name;p.kageFrom=T.y;p.override=1;if(!p4has(S,'kage'))S.posts.push('kage');p4mark();
     log(head+'You are voted in as '+K+'. '+tally+'.','good');
+    p4rerender();
   }else{
     var ns;
     if(best.pre){ns=best.pre;ns.d=1;}
@@ -2354,7 +2398,7 @@ function p4resolve(T,myPick){
     else {ns=p4mkSeat(S,T.y,null);ns.n=best.n;}
     ns.w=1;if(ns.since==null||!ns.c)ns.since=T.y;
     p.seat=ns;p.kage=ns.n;
-    log(head+best.n+' is voted in as '+best.t+'. '+tally+'.','info');
+    log(head+best.n.replace(' ('+best.t+')','')+' is voted in as '+best.t+'. '+tally+'.','info');
   }
   if(!(HEADLESS||window.SL_AUTO))queueModal({title:'Council vote result',tag:'Succession',text:(best.me?'You are the new '+K+'.':best.n+' is the new '+best.t+'.')+'\n'+tally,choices:[{text:'Continue'}]});
   p.lastTally=tally;
@@ -2438,15 +2482,16 @@ function p4kageNow(v,y){ // {t,n,since} or null (vacant)
   if(p4tl2()&&typeof KAGE_TERMS!=='undefined'&&KAGE_TERMS[v]){var k=p4canon(v,y);return k?{t:k.title,n:k.c.name,since:k.start}:null;}
   var L=P4_STATIC_KAGE[v]||[],hit=null;L.forEach(function(r){if(y>=r[1]&&y<=r[2]&&p4aliveAt(r[4],y))hit=r;});
   return hit?{t:hit[0],n:hit[3],since:hit[1]}:null;}
+function p4tn(t,n){t=String(t||'');n=String(n||'');var x=n.replace(' ('+t+')','');return x.indexOf(t)>=0?x:(t+' '+x).trim();} // 'Fourth Raikage A', not 'Fourth Raikage A (Fourth Raikage)'
 function p4currentKageHTML(){
   if(!S)return '';var y=curYear(),rows=P4_FIVE.map(function(f){
     var v=f[0],title=(VILLAGES[v]&&VILLAGES[v].kage)||f[1],line,mine=v===S.village;
     if(mine&&S.alive&&S.rank==='kage')line='<b>'+esc(title)+' '+esc(S.name)+'</b> <span class="chip ok">You</span><div class="muted">since year '+esc(S.pol&&S.pol.kageFrom!=null?S.pol.kageFrom:y)+'</div>';
     else if(mine&&S.pol&&S.pol.seat&&!S.pol.seat.player&&(p4tl2()||S.pol.seat.d||S.pol.seat.w)){var st=S.pol.seat;
-      line='<b>'+esc(st.t||title)+' '+esc(st.n)+'</b><div class="muted">since year '+esc(st.since!=null?st.since:y)+'</div>';}
+      line='<b>'+esc(p4tn(st.t||title,st.n))+'</b><div class="muted">since year '+esc(st.since!=null?st.since:y)+'</div>';}
     else{var k=p4kageNow(v,y);
       if(!k&&mine&&S.pol&&S.pol.seat&&!S.pol.seat.player){var gs=S.pol.seat;k={t:gs.t||title,n:gs.n,since:gs.since!=null?gs.since:y};}   // gap year: whoever the council voted in
-      line=k?'<b>'+esc(k.t)+' '+esc(k.n)+'</b><div class="muted">since year '+esc(k.since)+'</div>':'<b>'+esc(title)+'</b><div class="muted">Seat vacant — council convening</div>';}
+      line=k?'<b>'+esc(p4tn(k.t,k.n))+'</b><div class="muted">since year '+esc(k.since)+'</div>':'<b>'+esc(title)+'</b><div class="muted">Seat vacant — council convening</div>';}
     return '<div class="p4-kv" data-p4v="'+v+'"><span class="p4-kve">'+esc((VILLAGES[v]&&VILLAGES[v].e)||'🏯')+'</span><div><div class="muted p4-kvn">'+esc(vname(v))+'</div>'+line+'</div></div>';}).join('');
   return '<h3>Current Kage</h3><div class="card p4-kages" id="p4-kages"><div class="muted">Year '+esc(y)+'</div>'+rows+'</div>';}
 function p4screenHTML(){
@@ -2508,6 +2553,156 @@ window.politicsYear=politicsYear; window.politicsCard=politicsCard;
 window.P4={ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
   currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
 
+/* ---------- Batch D: "Switch to child" while alive (child.js) ----------
+   Inlined into game.js by the bundler (CHILD placeholder), so it shares S, log, queueModal, continueAs, kidClans, syncTree, ...
+   Plays on as one of your living children while YOU stay alive as an NPC relative (still ageing, can die via the normal NPC logic).
+   Reuses continueAs() for the inheritance (half ryo, quarter rep, half bonds, bloodline, traits, siblings, tree, generation+1).
+   State it owns (optional; ensure() migrates old saves): S.past = [{name,gen,clan,village,age,year,rank,level,kg,mk,missions,rep,kids,node,living}], S.switches = count.
+   Eligibility (CH_MIN_AGE): you are alive; the child is in S.kids (so you are the parent), is alive, and is age 6+ (Academy age). */
+var CH_MIN_AGE=6;
+function chEnsure(s){s=s||S;if(!s)return s;if(!Array.isArray(s.past))s.past=[];s.switches=+s.switches||0;if(!Array.isArray(s.kids))s.kids=[];return s;}
+function chKid(id){return (S&&S.kids||[]).filter(function(k){return k.id===id;})[0]||null;}
+function chCan(id){
+  chEnsure();if(!S||!S.alive)return {ok:false,why:'You are no longer alive.'};var k=chKid(id);
+  if(!k)return {ok:false,why:'Not your child.'};if(!k.alive)return {ok:false,why:k.name+' has died.'};
+  if(k.age<CH_MIN_AGE)return {ok:false,why:'Too young (age '+k.age+'; needs '+CH_MIN_AGE+'+, Academy age).'};
+  return {ok:true,why:''};
+}
+function chClans(k){return kidClans(k);}
+function chSpec(id,only){ // the confirm modal spec: {title,text,choices}
+  var c=chCan(id);if(!c.ok)return null;var k=chKid(id),cl=chClans(k),kage=S.rank==='kage';
+  var txt='You will play on as '+k.name+' (age '+k.age+'). You, '+S.name+' (age '+S.age+', '+rankTitle()+'), stay in the family as a living relative: you keep ageing and can still die later.\n\n'+
+    'Carried over: half your ryō ('+fmt(Math.floor(S.ryo/2))+'), a quarter of your reputation, half your bonds, the bloodline and traits, and the memory of your life.\n'+
+    'Left behind: your rank, level, jutsu and posts.'+(kage?'\nYou step down as '+VILLAGES[S.village].kage+' first; the council votes the next one.':'')+'\n\nThis cannot be undone.';
+  var ch=cl.map(function(cid){return {text:'Switch to '+k.name+(cl.length>1?' ('+cname(cid)+')':''),fn:function(){chSwitch(id,cid);}};});
+  ch.push({text:'Stay as '+S.name});
+  return {title:'Play on as '+k.name+'?',tag:'Next generation',text:txt,choices:only?[ch[0]]:ch};
+}
+function chAsk(id){var m=chSpec(id);if(!m){var c=chCan(id);toast(c.why);return false;}queueModal(m);return true;}
+function chPast(){var p={name:S.name,gen:S.gen,clan:cname(S.clan),village:vname(S.village),age:S.age,year:curYear(),rank:rankTitle(),level:S.level,
+  kg:Object.keys(S.kg).map(function(x){return D.kgs[x]?D.kgs[x].name:x;}),mk:S.mk&&PAIR[S.mk.pair]?PAIR[S.mk.pair].name:null,missions:S.missions?S.missions.D+S.missions.C+S.missions.B+S.missions.A+S.missions.S:0,rep:Math.round(S.rep||0),kids:S.kids.length,node:S.myNode,living:true};return p;}
+var chLiving=0; // set while switchTo runs, so the continueAs wrapper keeps the parent alive
+function chSwitch(id,clanId){
+  var c=chCan(id);if(!c.ok){return false;}
+  var old=S,k=chKid(id);clanId=clanId||chClans(k)[0];
+  chEnsure(old);syncTree();
+  var past=chPast(),oldPast=old.past.slice(),sw=old.switches+1,oldLog=old.log.slice(),oldName=old.name,oldNode=old.myNode,oldStand=[old.villageStanding,old.clanStanding];
+  var hadKage=old.rank==='kage',oldRole=sexOf(old)==='f'?'mother':'father';
+  if(window.P4){ // posts/politics: mark clan-head lineage for the heir, and vacate the Kage seat through the normal step-down path
+    try{P4.ensure(S);if(typeof p4mark==='function')p4mark();}catch(e){}
+    if(hadKage&&P4.stepDown){var sa=window.SL_AUTO;window.SL_AUTO=true;try{P4.stepDown();}catch(e){window.__childErr=e;}if(sa===undefined)delete window.SL_AUTO;else window.SL_AUTO=sa;
+      try{if(S.pol&&S.pol.seat&&!S.pol.seat.player)p4heir={v:S.village,y:curYear(),seat:S.pol.seat};}catch(e){}}
+  }
+  chLiving=1;var ok;try{ok=continueAs(id,clanId);}finally{chLiving=0;}
+  if(!ok)return false;
+  chEnsure();S.past=oldPast.concat([past]);S.switches=sw;
+  var par=S.family.filter(function(f){return f.id==='f_p1';})[0];if(par){par.alive=true;par.switched=1;par.past=1;}
+  S.trauma=0;S.flags.legacy=1;if(S.tree[oldNode]){S.tree[oldNode].alive=true;S.tree[oldNode].retired=true;}   // nobody died: no bereavement trauma (continueAs assumes the parent died)
+  if(window.P4){P4.ensure(S);S.villageStanding=clamp(Math.round((S.villageStanding+(+oldStand[0]||S.villageStanding))/2),0,100);if(S.clan!=='clanless')S.clanStanding=clamp(Math.round((S.clanStanding+(+oldStand[1]||S.clanStanding))/2),0,100);}
+  // memory: one summary line plus up to three milestones from the parent's own story
+  log('🧠 Memory: your '+oldRole+' '+oldName+' is still alive ('+past.rank+', level '+past.level+', age '+past.age+', '+past.clan+'). '+past.missions+' missions, '+past.kids+' children'+(past.kg.length?', '+past.kg.join(' + '):'')+(past.mk?', Mangekyō '+past.mk:'')+'. You grew up in the shadow of that life.','info');
+  var ms=oldLog.filter(function(e){return e&&(e.c==='kg'||/promot|became|married|voted|Kage|ANBU|awaken/i.test(String(e.t)));}).slice(-3);
+  ms.forEach(function(e){log('📖 '+oldName+' (age '+e.a+'): '+String(e.t).replace(/^[^\w“"']+/,''),'info');});
+  syncTree();save();if(!HEADLESS)render();
+  return true;
+}
+/* continueAs wrapper: (1) the parent stays alive when switching while alive, (2) the tree "you" marker follows the new player, (3) the other parent shown is the child's real other parent */
+(function(){
+  var ca=continueAs;
+  continueAs=function(kidId,clanId){
+    var old=S,oldNode=old&&old.myNode,k=old&&old.kids?old.kids.filter(function(x){return x.id===kidId;})[0]:null,oldPartner=old&&old.partner;
+    var r=ca(kidId,clanId);if(!r||!S||S===old)return r;
+    try{var t=S.tree;if(t){Object.keys(t).forEach(function(id){if(t[id].self)delete t[id].self;});if(t[S.myNode])t[S.myNode].self=true;}
+      if(chLiving){var f=S.family.filter(function(x){return x.id==='f_p1';})[0];if(f)f.alive=true;}
+      var f2=S.family.filter(function(x){return x.id==='f_p2';})[0];
+      if(f2&&k&&k.from&&oldPartner&&oldPartner.name!==k.from[1]){ // the current partner is not this child's parent: use the other parent recorded in the tree
+        var kn=S.tree[S.myNode],pn=kn&&kn.parents.map(function(id){return S.tree[id];}).filter(function(n){return n&&n.id!==oldNode&&n.name===k.from[1];})[0];
+        S.family=S.family.filter(function(x){return x.id!=='f_p2';});
+        if(pn){var sx=sexOf(old)==='f'?'m':'f';S.family.push({id:'f_p2',name:pn.name,sex:sx,role:sx==='f'?'Mother':'Father',age:pn.age,alive:pn.alive!==false,rel:ri(40,80),node:pn.id});}}
+      syncTree();}catch(e){}
+    return r;
+  };
+})();
+/* ---------- UI: a small card in the Ninja tab (one-line hook) ---------- */
+function childCard(){
+  if(!S||!S.alive)return '';chEnsure();var h='',kids=S.kids.filter(function(k){return k.alive;});
+  if(!kids.length&&!S.past.length)return '';
+  h+='<h3>👨‍👧 Next generation</h3><div class="card">';
+  if(kids.length)h+='<div class="muted" style="margin-bottom:6px">Play on as one of your children (age '+CH_MIN_AGE+'+). You stay in the family as a living relative.</div>';
+  kids.forEach(function(k){var c=chCan(k.id);
+    h+=c.ok?'<button class="btn" style="min-height:44px" data-child="ask" data-g="'+esc(k.id)+'"><span>👶 Switch to '+esc(k.name)+'<small>'+PN(k).sym+' age '+k.age+' · '+esc(chClans(k).map(cname).join(' / '))+'</small></span></button>'
+      :'<div class="muted" style="margin:4px 0">'+esc(k.name)+' · age '+k.age+' — '+esc(c.why)+'</div>';});
+  S.past.slice(-3).forEach(function(p){var n=S.tree&&S.tree[p.node],al=!n||n.alive!==false;h+='<div class="muted" style="margin-top:6px">🧠 '+esc(p.name)+' (gen '+p.gen+', '+esc(p.rank)+', Lv '+p.level+') · '+(al?'still living':'† passed away')+'</div>';});
+  return h+'</div>';
+}
+window.childCard=childCard;
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-child]'):null;if(!t||!S)return;if(t.getAttribute('data-child')==='ask')chAsk(t.getAttribute('data-g'));});
+}
+window.ChildSwitch={can:chCan,spec:chSpec,ask:chAsk,switchTo:chSwitch,card:childCard,ensure:chEnsure,MIN_AGE:CH_MIN_AGE};
+
+/* ---------- Shinobi World Wars: First (16–21) and Second (tl2: 24–32) ----------
+   Inlined into game.js by the bundler (WARS placeholder), like politics.js. Shares S, log, queueModal, promote, fight, genEnemy,
+   missionSuccess, injure, die, curYear, eraName, WARS/TL/canonAlive (tl2). Does not touch combat.js, tree.js, People rows, the library or merit.
+   Year scale (tl2 KAGE_TERMS, Konoha): First Hokage 0–26, Second 27–32, Third 33–59. tl2's WARS already puts the Second Shinobi War at 24–32,
+   so the First Shinobi World War sits before it at 16–21 (late First Hokage era; a short peace 22–23).
+   State: S.war {on, squad:[{n,alive}], ev, offer, early, cas}; S.trauma (existing stat, 0–100, now clamped). */
+var WW_LIST=(function(){
+  var w2=null;if(typeof WARS!=='undefined')WARS.forEach(function(w){if(/^Second Shinobi/.test(w.n))w2=w;});
+  var a={id:'ww1',n:'First Shinobi World War',s:16,e:21},b={id:'ww2',n:w2?w2.n:'Second Shinobi World War',s:w2?w2.s:24,e:w2?w2.e:32};
+  if(typeof WARS!=='undefined'&&!WARS.some(function(w){return /^First Shinobi/.test(w.n);}))WARS.unshift({n:a.n,s:a.s,e:a.e}); // world lines show it too
+  return [a,b];})();
+function wWarAt(y){var r=null;WW_LIST.forEach(function(w){if(y>=w.s&&y<=w.e)r=w;});return r;}
+if(typeof eraName==='function'&&!eraName.ww){var wEra0=eraName;eraName=function(y){var w=wWarAt(y);return w?w.n:wEra0(y);};eraName.ww=1;} // year header label
+function wClamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
+function wEnsure(s){s=s||S;if(!s)return s;
+  if(!s.war||typeof s.war!=='object')s.war={on:null,squad:[],ev:-1,early:0,cas:0};
+  var w=s.war;if(!Array.isArray(w.squad))w.squad=[];if(typeof w.cas!=='number'||!isFinite(w.cas))w.cas=0;if(w.on&&!WW_LIST.some(function(x){return x.n===w.on;}))w.on=null;
+  s.trauma=wClamp(s.trauma);return s;}
+function wHurt(n){S.trauma=wClamp(S.trauma+n);S.happiness=clamp(S.happiness-Math.round(n/3),0,100);S.war.cas++;}
+function wCanonAlive(id,y){var f=window.ShinobiLife&&window.ShinobiLife.canonAlive||(typeof canonAlive==='function'?canonAlive:null);return f?f(id,y):false;}
+/* canon shinobi of fighting age (12+) alive this year; own village first */
+function wParticipants(y,v){if(typeof TL==='undefined')return [];
+  var L=D.chars.filter(function(c){var t=TL[c.id];return t&&y-t[0]>=12&&wCanonAlive(c.id,y);});
+  var mine=L.filter(function(c){return c.village===v;}),rest=L.filter(function(c){return c.village!==v&&c.tier==='S';});return mine.concat(rest).slice(0,4);}
+function wName(){var c=CLAN[S.clan];return pickA(FIRST)+(c&&S.clan!=='clanless'&&R()<0.5?' '+c.name:'');}
+var W_EV=[
+  {t:'Border skirmish',x:'Enemy shinobi probe the border at night.',a:'Hold the line',b:'Guard the supply line'},
+  {t:'Evacuate the outskirts',x:'A raid is coming. Civilians on the outskirts must be moved behind the walls.',a:'Cover the evacuation',b:'Carry the wounded'},
+  {t:'Ambush in the forest',x:'Scouts report an enemy squad moving through the forest toward the village.',a:'Spring the ambush',b:'Report back and wait'},
+  {t:'Messenger run',x:'Orders must reach the front before dawn. The roads are watched.',a:'Fight your way through',b:'Take the long way round'}];
+function wMission(w){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';var en=genEnemy(rk);
+  fight({kind:'mission',title:'⚔️ War mission — '+en.name,enemy:en,lethal:true,deathChance:0.03,onEnd:function(res){
+    if(!S.alive)return;
+    if(res==='win'){missionSuccess(rk);S.rep+=2;log('⚔️ War mission won for your village ('+w.n+').','good');}
+    else{injure(pickA(['deep cut','broken arm','cracked ribs','chakra exhaustion']),1,ri(8,20));wHurt(15);log('⚔️ The war mission went badly. You barely made it back.','bad');}}});}
+function wEvent(w,y,ps){var e=pickA(W_EV),who=ps.length?' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.':'';
+  queueModal({title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
+    {text:e.a+' (war mission)',fn:function(){wMission(w);}},
+    {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}
+function wCasualties(w,y){
+  S.family.forEach(function(f){if(!f.alive||f.age<16||f.age>60||R()>=0.05)return;f.alive=false;wHurt(Math.max(35,Math.round((f.rel||50)*0.6)));
+    log('🕯️ Your '+String(f.role||'relative').toLowerCase()+' '+f.name+' fell in the '+w.n+'.','bad');if(f.mk&&S.mk&&typeof emsOffer==='function')emsOffer(f);});
+  if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});while(S.war.squad.length<2)S.war.squad.push({n:wName(),alive:1});
+    S.war.squad.forEach(function(m){if(R()<0.05){m.alive=0;wHurt(30);log('🕯️ Your squadmate '+m.n+' was killed in the '+w.n+'.','bad');}});}
+  Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
+    if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
+}
+function wGraduate(w){if(S.rank!=='student')return false;S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
+function wEarlyOffer(w,y){S.war.offer=y;queueModal({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
+  choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
+function warsYear(){
+  if(!S||!S.alive)return;wEnsure(S);var y=curYear(),w=wWarAt(y),st=S.war;
+  if(!w){if(st.on){log('🕊️ The '+st.on+' is over.','good');st.on=null;}return;}
+  if(st.on!==w.n){st.on=w.n;log('⚔️ Year '+y+': the '+w.n+' breaks out.','bad');}
+  else log('⚔️ Year '+y+': the '+w.n+' goes on (year '+(y-w.s+1)+' of '+(w.e-w.s+1)+').','bad');
+  if(S.rank==='student'&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
+  wCasualties(w,y);
+  if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
+}
+window.warsYear=warsYear;
+window.SLWars={list:WW_LIST,at:wWarAt,ensure:wEnsure,year:warsYear,participants:wParticipants,casualties:wCasualties,graduate:wGraduate,earlyOffer:wEarlyOffer,event:wEvent,mission:wMission};
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -2539,6 +2734,7 @@ function ninjaTab(){
   var h='<h2>🥷 '+rankTitle()+' · Level '+S.level+'</h2><div class="card"><div class="muted">Skill points: <b>'+S.sp+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
   if(window.politicsCard)h+=politicsCard();
+  if(window.childCard)h+=childCard();
   h+='<h3>Missions</h3>';
   if(RANK_IDX[S.rank]<2)h+='<div class="muted">Graduate from the Academy (age 12) to take missions.</div>';
   else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+RANKS[M.minR]:'Needs level '+M.minLv),!ok);});
@@ -2647,7 +2843,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.18 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.19 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

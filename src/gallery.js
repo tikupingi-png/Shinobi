@@ -150,6 +150,43 @@ function libTake(id,el){var n=OPEN_BY_ID[id];if(!n||n.adapt)return false;if(libS
   var t=el?libAdapt(id,el):n;lib()[t.id]=1;var y=S.libY||{};if(y.a!==S.age)y={a:S.age,n:0};y.n++;S.libY=y;
   log('📚 Took the scroll '+t.name+' from the Village Library. Learn it in your skill tree.','good');save();return t;}
 var LIBV={tier:'D',open:{}};
+/* p2b3: village library scrolls for thin nature shelves, so every rank shelf D-S lists all 5 natures (Wind/Earth had none on D, Earth none at all).
+   Library-only open nodes (src 'village_library'), registered in OPEN_NODES/D.techs at load; data.js is unchanged so the build stays reproducible.
+   Values follow the existing scrolls of the same rank (chakra c, power p, cooldown cd, SP, old min_level that nodeLv scales). No requires: each is a standalone scroll. */
+var LIB_EXTRA=[
+  // [key, name, rank, nature, chakra, power, desc, effect(optional)]
+  ['wind_gale_palm','Wind Release: Gale Palm (Kaze no Shō)','D','wind',8,13,'A sharp gust pushed from the palm that knocks a foe off balance; the first Wind Release taught to academy graduates.'],
+  ['wind_air_bullet','Wind Release: Air Bullet','D','wind',7,12,'A small ball of compressed air spat at the target. Cheap and quick, good for harassing at range.'],
+  ['earth_mud_wall','Earth Release: Mud Wall','D','earth',9,0,'Raises a wall of mud and packed earth to block attacks.',[{k:'s',v:24,t:2}]],
+  ['earth_stone_bullet','Earth Release: Stone Bullet','D','earth',8,14,'Hurls a hardened stone from the ground at the opponent.'],
+  ['fire_flame_bullet','Fire Release: Flame Bullet','D','fire',8,14,'Spits a small fireball; a basic Fire Release drill.',[{k:'d',p:14,s:'ninjutsu'},{k:'t',s:'burning',c:0.2,t:2}]],
+  ['lightning_thunder_needle','Lightning Release: Thunder Needle','D','lightning',7,13,'A thin needle of lightning thrown from the fingertips.',[{k:'d',p:13,s:'ninjutsu'},{k:'t',s:'shocked',c:0.2,t:1}]],
+  ['fire_great_flame_flower','Fire Release: Great Flame Flower','D','fire',8,13,'Small bursts of flame scattered from the mouth; a simple Fire Release exercise.',[{k:'d',p:13,s:'ninjutsu'},{k:'t',s:'burning',c:0.2,t:2}]],
+  ['earth_earth_spear','Earth Release: Earth Spear','C','earth',26,58,'Hardens the body like rock, then strikes with a stone-tipped fist.',[{k:'d',p:58,s:'ninjutsu'},{k:'s',v:40,t:2}]],
+  ['earth_rock_pillar','Earth Release: Rock Pillar','C','earth',28,64,'A pillar of rock bursts from the ground under the foe.'],
+  ['lightning_spark_stream','Lightning Release: Spark Stream','C','lightning',24,54,'A crackling stream of lightning that runs along the ground.',[{k:'d',p:54,s:'ninjutsu'},{k:'t',s:'shocked',c:0.4,t:2}]],
+  ['fire_flame_whirlwind','Fire Release: Flame Whirlwind','B','fire',60,170,'A spinning whirlwind of fire that surrounds the target.',[{k:'d',p:170,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:3}]],
+  ['fire_running_fire','Fire Release: Running Fire','B','fire',58,180,'Streams of fire run along the ground or a guide wire toward the foe.',[{k:'d',p:180,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:3}]],
+  ['fire_great_dragon_fire','Fire Release: Great Dragon Fire Technique','A','fire',135,480,'A huge dragon-shaped flame rushes at the target.',[{k:'d',p:480,s:'ninjutsu'},{k:'t',s:'burning',c:0.65,t:4}]],
+  ['earth_headhunter','Earth Release: Headhunter Jutsu','B','earth',60,170,'The user hides underground and drags the target down into the earth.',[{k:'d',p:170,s:'ninjutsu'},{k:'t',s:'bound',c:0.45,t:2}]],
+  ['earth_earth_flow_river','Earth Release: Earth Flow River','B','earth',62,190,'Turns the ground into a river of mud that sweeps foes off their feet.',[{k:'d',p:190,s:'ninjutsu'},{k:'t',s:'swept',c:0.45,t:2}]],
+  ['earth_earth_dragon_bullet','Earth Release: Earth Dragon Bullet','A','earth',135,500,'A dragon head of rock rises and spits mud balls at the target.'],
+  ['earth_mud_dragon','Earth Release: Mud Dragon Bullet','A','earth',140,530,'Shapes mud into a dragon that slams into the foe and drags them down.'],
+  ['fire_great_fire_destruction','Fire Release: Great Fire Destruction','A','fire',140,510,'A huge stream of fire breathed out in a wide arc.',[{k:'d',p:510,s:'ninjutsu'},{k:'t',s:'burning',c:0.7,t:4}]],
+  ['fire_burning_ash','Fire Release: Burning Ash','S','fire',270,980,'A cloud of burning ash that ignites around the foe.',[{k:'d',p:980,s:'ninjutsu'},{k:'t',s:'burning',c:0.85,t:5}]],
+  ['wind_vacuum_sphere','Wind Release: Vacuum Sphere','S','wind',270,1050,'Spits a rapid volley of compressed air spheres that tear through anything.'],
+  ['wind_pressure_damage','Wind Release: Pressure Damage','S','wind',280,1100,'A huge blast of high-pressure wind that flattens everything in front of the user.',[{k:'d',p:1100,s:'ninjutsu'},{k:'t',s:'knocked_back',c:0.7,t:2}]],
+  ['earth_earth_dome','Earth Release: Earth Dome','S','earth',260,600,'Raises a massive dome of rock that shields allies and crushes attackers.',[{k:'s',v:1100,t:4},{k:'d',p:600,s:'ninjutsu'}]],
+  ['earth_moving_earth_core','Earth Release: Moving Earth Core','S','earth',290,1150,'Lifts and moves a huge mass of earth, hurling it or reshaping the battlefield.'],
+  ['fire_majestic_destroyer_flame','Fire Release: Majestic Destroyer Flame','S','fire',280,1000,'A towering wall of flame that engulfs a wide area.',[{k:'d',p:1000,s:'ninjutsu'},{k:'t',s:'burning',c:0.85,t:5}]],
+  ['water_great_waterfall','Water Release: Great Waterfall Technique','S','water',300,1200,'Summons a huge waterfall that crashes down on the enemy.',[{k:'d',p:1200,s:'ninjutsu'},{k:'t',s:'swept',c:0.7,t:3}]],
+  ['lightning_kirin','Lightning Release: Kirin','S','lightning',300,1250,'Guides a bolt of natural lightning shaped like a beast down onto the foe.',[{k:'d',p:1250,s:'ninjutsu'},{k:'t',s:'paralysed',c:0.5,t:2}]]
+];
+var LIB_EXTRA_RANK={D:{cd:0,sp:1,ml:1,ms:{}},C:{cd:1,sp:2,ml:15,ms:{ninjutsu:28}},B:{cd:2,sp:4,ml:30,ms:{ninjutsu:48}},A:{cd:3,sp:7,ml:50,ms:{ninjutsu:70}},S:{cd:5,sp:12,ml:80,ms:{ninjutsu:86}}};
+(function(){LIB_EXTRA.forEach(function(x){var id='st_lib_'+x[0],tid='tq_lib_'+x[0];if(OPEN_BY_ID[id])return;var R=LIB_EXTRA_RANK[x[2]];
+  if(!D.techs[tid])D.techs[tid]={n:x[1],r:x[2],t:'ninjutsu',na:x[3],c:x[4],cd:R.cd,e:x[7]||(x[5]?[{k:'d',p:x[5],s:'ninjutsu'}]:[]),p:x[5],d:x[6],cl:'canon',o:1,g:x[5]?'off':'def'};
+  var n={id:id,type:'technique',name:x[1],rank:x[2],branch:'open_ninjutsu',technique_ids:[tid],requires:[],requirements:{min_level:R.ml,min_stats:R.ms},sp_cost:R.sp,open:1,src:'village_library',libx:1};
+  OPEN_NODES.push(n);OPEN_BY_ID[id]=n;});})();
 /* p2b2: sub-sections by chakra nature inside each rank shelf */
 var LIB_SEC=[['fire','🔥 Fire'],['water','💧 Water'],['wind','🌪️ Wind'],['earth','⛰️ Earth'],['lightning','⚡ Lightning'],['taijutsu','🥋 Taijutsu'],['genjutsu','👁️ Genjutsu'],['support','📜 Fūinjutsu & Support'],['other','🌀 Other Ninjutsu']];
 function libSection(n){
@@ -159,7 +196,7 @@ function libSection(n){
   if(T.t==='fuinjutsu'||T.t==='sensory'||T.t==='tool'||T.t==='utility')return 'support';
   return 'other';}
 function libSections(rows){var g={},out=[];rows.forEach(function(n){var k=libSection(n);(g[k]=g[k]||[]).push(n);});
-  LIB_SEC.forEach(function(s){if(g[s[0]])out.push({k:s[0],label:s[1],rows:g[s[0]]});});return out;}
+  LIB_SEC.forEach(function(s){if(g[s[0]]||LIB_EL.indexOf(s[0])>=0)out.push({k:s[0],label:s[1],rows:g[s[0]]||[]});});return out;} // p2b3: the 5 natures always show
 function libSecOpen(k,secs){var key=LIBV.tier+'|'+k;if(LIBV.open[key]!=null)return !!LIBV.open[key];var me=libNatures();if(me.indexOf(k)>=0)return true;if(secs&&secs.length&&secs[0].k===k&&!secs.some(function(x){return me.indexOf(x.k)>=0;}))return true;return !me.length&&['taijutsu','genjutsu','support','other'].indexOf(k)>=0;}
 function libraryTab(){
   var vn=(typeof vname==='function'?vname(S.village):'Village'),me=libNatures(),list=libList();
@@ -179,7 +216,7 @@ function libraryTab(){
   h+='<div class="lib-list">';
   libSections(rows).forEach(function(sec){var op=libSecOpen(sec.k,libSections(rows));
     h+='<button class="lib-sec'+(op?' on':'')+'" data-a="libsec" data-g="'+esc(sec.k)+'" aria-expanded="'+(op?'true':'false')+'"><span>'+(op?'▾':'▸')+' '+sec.label+'</span><b>'+sec.rows.length+'</b></button>';
-    if(op)h+='<div class="lib-secbody" data-sec="'+esc(sec.k)+'">'+sec.rows.map(rowHTML).join('')+'</div>';});
+    if(op)h+='<div class="lib-secbody" data-sec="'+esc(sec.k)+'">'+(sec.rows.length?sec.rows.map(rowHTML).join(''):'<div class="muted lib-empty">No scrolls on this shelf yet</div>')+'</div>';});
   if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
   return h+'</div></div>';
 }
