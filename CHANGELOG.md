@@ -1,5 +1,9 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.13 (2026-12-11) — compact branch picker
+- In the Skills tab, the branch filter chips that wrapped into about 5 rows are replaced by one compact header line: the clan tree title, a single "Branch: All ▾" dropdown listing every branch with its counts, and the 🏋 Training chip on the right.
+- The skill tree now fills the rest of the screen down to the legend. It still scrolls only up and down and stays centred, and the picker is at least 44px tall.
+
 ## v0.2.12 (2026-12-11) — phase 1C: vertical skill tree
 - The skill tree is centred and scrolls only up and down, with no sideways panning.
 - The root and branch hubs sit on the centre line, branches are stacked, and each rank row holds up to 4 nodes.

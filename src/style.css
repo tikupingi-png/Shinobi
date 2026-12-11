@@ -186,3 +186,16 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .st-canvas{margin:0 auto}
 .st-view{overflow-x:hidden}
 .st-tabs{flex-wrap:wrap;overflow-x:hidden}
+
+/* ---- v0.2.13: compact branch picker (one header line instead of wrapped chips) ---- */
+.st-top{flex-wrap:wrap;gap:4px 8px;padding:0 10px 6px}
+.st-title{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st-pick{display:flex;align-items:center;gap:8px;flex:1 1 230px;min-width:0}
+.st-sel{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;min-height:44px;max-width:100%;background:#0b0b0b url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23ff6a6a' stroke-width='2'/></svg>") no-repeat right 12px center;border:1px solid #c1121f;color:#fff;border-radius:12px;padding:6px 32px 6px 11px;font:inherit;font-size:13px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.st-sel:focus{outline:2px solid #ff2a2a;outline-offset:1px}
+.st-sel option{background:#0b0b0b;color:#fff}
+.st-top .st-pts{flex:none;margin-left:auto;align-items:center}.st-top .st-pts span{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+#main.tree>.st-wrap{flex:1 1 auto!important;min-height:0}
+#main.tree{padding-top:2px}
+.st-top{padding-bottom:4px;gap:2px 8px}
+#main.tree .st-legend{flex-wrap:nowrap;gap:8px;padding:5px 10px;white-space:nowrap;font-size:10px}

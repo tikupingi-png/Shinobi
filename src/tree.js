@@ -141,10 +141,13 @@ function trSheet(){
 }
 function treeTab(){
   var c=CLAN[S.clan],lay=trBuild();TR.lay=lay;
-  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div><div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div>';
   var all=trNodes();
-  h+='<div class="st-tabs"><button class="stbr'+(TR.branch==='all'?' on':'')+'" data-br="all">All</button>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
-    return '<button class="stbr'+(TR.branch===b?' on':'')+(can?' can':'')+'" data-br="'+esc(b)+'">'+esc(trShort(trLabel(b)))+' <i>'+have+'/'+ns.length+'</i></button>';}).join('')+'</div>';
+  /* v0.2.13: one compact header line. Title, branch <select> (replaces the wrapped filter chips), Training chip right-aligned. */
+  var opts='<option value="all"'+(TR.branch==='all'?' selected':'')+'>Branch: All</option>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
+    return '<option value="'+esc(b)+'"'+(TR.branch===b?' selected':'')+(can?' class="can"':'')+'>Branch: '+esc(trShort(trLabel(b)))+' '+have+'/'+ns.length+'</option>';}).join('');
+  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div>'+
+    '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select>'+
+    '<div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div></div>';
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
   var order={dim:0,near:1,open:2,lit:3},eh=[[],[],[],[]];
   lay.edges.forEach(function(e){var st=trEdgeState(e,lay),my=(e.ay+e.by)/2;eh[order[st]].push('<path class="e-'+st+(e.kind==='hub'?' e-hub':'')+'" d="M'+Math.round(e.ax)+' '+Math.round(e.ay)+' C'+Math.round(e.ax)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(e.by)+'"/>');});
@@ -177,7 +180,7 @@ function treeBind(){
     if(t.getAttribute('data-hub')){var b=t.getAttribute('data-hub');if(TR.branch==='all'){TR.branch=b;TR.sel=null;TR.sx=TR.sy=0;render();}return;}
     treeSelect(t.getAttribute('data-nid'));
   };
-  Array.prototype.forEach.call($('main').querySelectorAll('.stbr'),function(b){b.onclick=function(){TR.branch=b.getAttribute('data-br');TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};});
+  var sel=$('st-branch');if(sel)sel.onchange=function(){TR.branch=sel.value;TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};
   Array.prototype.forEach.call($('main').querySelectorAll('.st-x'),function(b){b.onclick=function(){TR.sel=null;render();};});
   Array.prototype.forEach.call($('main').querySelectorAll('.sh-req a'),function(a){a.onclick=function(){TR.sel=a.getAttribute('data-nid');TR.focus=true;render();};});
 }

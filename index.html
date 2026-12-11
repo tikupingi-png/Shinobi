@@ -201,6 +201,19 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .st-view{overflow-x:hidden}
 .st-tabs{flex-wrap:wrap;overflow-x:hidden}
 
+/* ---- v0.2.13: compact branch picker (one header line instead of wrapped chips) ---- */
+.st-top{flex-wrap:wrap;gap:4px 8px;padding:0 10px 6px}
+.st-title{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st-pick{display:flex;align-items:center;gap:8px;flex:1 1 230px;min-width:0}
+.st-sel{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;min-height:44px;max-width:100%;background:#0b0b0b url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23ff6a6a' stroke-width='2'/></svg>") no-repeat right 12px center;border:1px solid #c1121f;color:#fff;border-radius:12px;padding:6px 32px 6px 11px;font:inherit;font-size:13px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.st-sel:focus{outline:2px solid #ff2a2a;outline-offset:1px}
+.st-sel option{background:#0b0b0b;color:#fff}
+.st-top .st-pts{flex:none;margin-left:auto;align-items:center}.st-top .st-pts span{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+#main.tree>.st-wrap{flex:1 1 auto!important;min-height:0}
+#main.tree{padding-top:2px}
+.st-top{padding-bottom:4px;gap:2px 8px}
+#main.tree .st-legend{flex-wrap:nowrap;gap:8px;padding:5px 10px;white-space:nowrap;font-size:10px}
+
 </style>
 </head>
 <body>
@@ -1777,10 +1790,13 @@ function trSheet(){
 }
 function treeTab(){
   var c=CLAN[S.clan],lay=trBuild();TR.lay=lay;
-  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div><div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div>';
   var all=trNodes();
-  h+='<div class="st-tabs"><button class="stbr'+(TR.branch==='all'?' on':'')+'" data-br="all">All</button>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
-    return '<button class="stbr'+(TR.branch===b?' on':'')+(can?' can':'')+'" data-br="'+esc(b)+'">'+esc(trShort(trLabel(b)))+' <i>'+have+'/'+ns.length+'</i></button>';}).join('')+'</div>';
+  /* v0.2.13: one compact header line. Title, branch <select> (replaces the wrapped filter chips), Training chip right-aligned. */
+  var opts='<option value="all"'+(TR.branch==='all'?' selected':'')+'>Branch: All</option>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
+    return '<option value="'+esc(b)+'"'+(TR.branch===b?' selected':'')+(can?' class="can"':'')+'>Branch: '+esc(trShort(trLabel(b)))+' '+have+'/'+ns.length+'</option>';}).join('');
+  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div>'+
+    '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select>'+
+    '<div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div></div>';
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
   var order={dim:0,near:1,open:2,lit:3},eh=[[],[],[],[]];
   lay.edges.forEach(function(e){var st=trEdgeState(e,lay),my=(e.ay+e.by)/2;eh[order[st]].push('<path class="e-'+st+(e.kind==='hub'?' e-hub':'')+'" d="M'+Math.round(e.ax)+' '+Math.round(e.ay)+' C'+Math.round(e.ax)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(e.by)+'"/>');});
@@ -1813,7 +1829,7 @@ function treeBind(){
     if(t.getAttribute('data-hub')){var b=t.getAttribute('data-hub');if(TR.branch==='all'){TR.branch=b;TR.sel=null;TR.sx=TR.sy=0;render();}return;}
     treeSelect(t.getAttribute('data-nid'));
   };
-  Array.prototype.forEach.call($('main').querySelectorAll('.stbr'),function(b){b.onclick=function(){TR.branch=b.getAttribute('data-br');TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};});
+  var sel=$('st-branch');if(sel)sel.onchange=function(){TR.branch=sel.value;TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};
   Array.prototype.forEach.call($('main').querySelectorAll('.st-x'),function(b){b.onclick=function(){TR.sel=null;render();};});
   Array.prototype.forEach.call($('main').querySelectorAll('.sh-req a'),function(a){a.onclick=function(){TR.sel=a.getAttribute('data-nid');TR.focus=true;render();};});
 }
@@ -2061,7 +2077,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.12 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.13 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

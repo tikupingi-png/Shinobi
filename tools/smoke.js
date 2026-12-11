@@ -466,4 +466,21 @@ function checkReveal(pid, slug){
   console.log('ph1c: OK (tree fits 390 wide, root and hubs centred, vertical scroll only)');
 }
 
+/* ---- v0.2.13ui: compact branch picker (one <select> instead of wrapped chips) ---- */
+{
+  const F=m=>{throw new Error(m);};
+  for(const cid of ['clan_hyuga','clan_uchiha','clanless']){const cl=D.clans.find(c=>c.id===cid);G.newLife({name:'P',clan:cid,village:cl.villages[0].id});const S=G.state();
+    G.TR.branch='all';const h=G.treeTab();
+    if((h.match(/<select/g)||[]).length!==1)F(cid+': expected exactly one branch select');
+    if(/class="stbr|st-tabs/.test(h))F(cid+': old branch chips still rendered');
+    const brs=G.treeLayout('all').branches; const opts=[...h.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]);
+    if(opts.length!==brs.length+1||opts[0]!=='all'||brs.some(b=>!opts.includes(b)))F(cid+': select options do not list every branch: '+opts.join(','));
+    if(!/Branch: All/.test(h))F(cid+': select label');
+    if(!/st-pick[\s\S]*st-sel[\s\S]*st-pts[\s\S]*Training/.test(h))F(cid+': Training chip not on the picker line');
+    G.TR.branch=brs[0];const hb=G.treeTab(); if(!new RegExp('<option value="'+brs[0]+'" selected').test(hb))F(cid+': selected branch not reflected');}
+  if(!/\.st-sel\{[^}]*min-height:44px/.test(html))F('select tap target under 44px');
+  if(!/#main\.tree>\.st-wrap\{[^}]*flex:1 1 auto/.test(html))F('tree wrap does not flex to fill');
+  console.log('v0.2.13ui: OK (one branch select listing every branch, old chips gone, Training chip on the same line)');
+}
+
 console.log('SMOKE OK');
