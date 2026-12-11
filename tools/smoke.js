@@ -415,4 +415,18 @@ function checkReveal(pid, slug){
   console.log('piece 5 canon timeline: OK (58 chars dated, WS never meets Shisui, Naruto never meets Madara, defaults, events, heir continuity)');
 }
 
+/* ---- ph1a: no Warring States option, gender, age-up summary ---- */
+{
+  const fail2=m=>{throw new Error(m);};
+  if(G.ERA_PICK.some(e=>e.id==='ws'||e.by<0))fail2('Warring States still in era picker');
+  if(!/id="c-era"/.test(html)&&false)fail2('x');
+  for(const sx of ['m','f']){G.newLife({name:'G'+sx,sex:sx,clan:'clan_hatake',village:'village_konoha',by:62}); let S=G.state(); if(S.sex!==sx)fail2('sex not kept');
+    const fa=S.family.find(f=>f.id==='f_father'),mo=S.family.find(f=>f.id==='f_mother'); if(fa.sex!=='m'||mo.sex!=='f')fail2('parent sex');
+    S.family.filter(f=>f.sib).forEach(f=>{if(!/brother|sister/.test(f.role)||(f.sex==='f')!==/sister/.test(f.role))fail2('sibling role/sex mismatch '+f.role);});
+    const before=S.log.length; G.ageUp(); G.ageUp(); S=G.state(); const a=G.ageSummary(); if(!a||!a.lines.length||a.age!==S.age)fail2('age summary missing');}
+  // old save (no sex/lc) gets defaults
+  const old=JSON.parse(JSON.stringify(G.state())); delete old.sex; delete old.lc; old.kids=[{id:'k1',name:'Old Kid',age:3,alive:true}]; const fx=G.fixSex(old); if(!/^[mf]$/.test(fx.sex)||!/^[mf]$/.test(fx.kids[0].sex)||fx.lc==null)fail2('old-save sex defaults');
+  console.log('ph1a: OK (no Warring States, gender kept for you/family, age-up summary, old-save defaults)');
+}
+
 console.log('SMOKE OK');

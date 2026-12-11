@@ -1,5 +1,11 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.10 (2026-12-11) — phase 1A: gender and a yearly summary
+- **Male or female** is picked at creation. Family, children, heirs and dating candidates are gendered too.
+- **Yearly age-up summary** pop-up: levels, rank, missions, relationships, births and deaths, ryō, health and happiness.
+- Warring States is no longer offered as a start era.
+- Old saves load with defaults.
+
 ## v0.2.9 (2026-12-11): fixes and harder A/S fights
 - **Harder A/S fights.** 400 auto-resolve fights (Hatake, legal nodes learned): C at Lv8 100% (was 99%), B at Lv15 97% (was 97%), A at Lv22 72% (was 97%), A at Lv25 69% (was 96%), S at Lv35 40% (was 56%). C and B stay above 90%.
 - **XP migration.** Saves on the v0.2.2 curve (`pv` 2) rescale onto the current bar (`pv` 3). Level and skill points stay, so a nearly full old bar is not a free level.

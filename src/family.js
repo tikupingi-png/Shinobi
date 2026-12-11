@@ -39,7 +39,8 @@ function genCandidate(){
   var traits=[];if(clan!=='clanless')rollBirthTraits(clan,traits,pur>=100?2:1,st);
   var kg=[];if(clan!=='clanless')(c.awakening||[]).forEach(function(a){if(!a.kg_id||/mangekyo/.test(a.kg_id)||!D.kgs[a.kg_id])return;if(R()<(a.chance_lifetime||0)*mult(a,pur)*(clan==='clan_senju'?1:1))kg.push(a.kg_id);});
   var sn=clan==='clanless'?'':' '+c.name, vs=c.villages;
-  return {id:uid('c'),name:pickA(FIRST)+sn,clan:clan,village:clan==='clanless'?S.village:vs[0].id,age:age,alive:true,blood:clan==='clanless'?{}:(function(o){o[clan]=pur;return o;})({}),purity:pur,
+  var sx=S.sex==='f'?'m':'f';
+  return {id:uid('c'),sex:sx,name:nameFor(sx)+sn,clan:clan,village:clan==='clanless'?S.village:vs[0].id,age:age,alive:true,blood:clan==='clanless'?{}:(function(o){o[clan]=pur;return o;})({}),purity:pur,
     stats:st,traits:traits,kg:kg,pers:pickA(['kind','fierce','cheerful','serious','witty','shy','loyal','proud']),rel:0,status:'none'};
 }
 function refreshCands(){S.cands=[];for(var i=0;i<3;i++)S.cands.push(genCandidate());}
@@ -113,13 +114,14 @@ function birth(){
   var tn=par('kg_tenseigan');if(tn&&(blood.clan_hyuga||blood.clan_otsutsuki)&&R()<0.02*tn)dest.kg_tenseigan={per:0.01,cond:['inherited']};
   var sn=primary==='clanless'?'':' '+CLAN[primary].name;
   var kid={id:uid('k'),name:pickA(FIRST)+sn,clan:primary,blood:blood,eligible:eligible,age:0,alive:true,stats:st,traits:traits,talents:talents,destiny:dest,
-    nature:R()<0.6?S.nature:pickA(['fire','water','wind','earth','lightning']),rel:ri(40,80),born:S.age,from:[S.name,P.name]};
+    nature:R()<0.6?S.nature:pickA(['fire','water','wind','earth','lightning']),rel:ri(40,80),born:S.age,from:[S.name,P.name],sex:R()<0.5?'f':'m'};
+  kid.name=nameFor(kid.sex)+sn;
   var node='n_'+uid();kid.node=node;S.tree[node]={id:node,name:kid.name,clan:primary,gen:S.gen+1,parents:[S.myNode,P.node],spouse:null,kids:[],alive:true,age:0};
   S.tree[S.myNode].kids.push(node);if(P.node&&S.tree[P.node])S.tree[P.node].kids.push(node);
   S.kids.push(kid);
   S.happiness=clamp(S.happiness+10,0,100);
   var bl=keys.map(function(X){return cname(X)+' '+blood[X]+'%'+(eligible[X]===false?' (dormant)':'');}).join(' + ')||'no bloodline';
-  log('👶 '+kid.name+' was born to you and '+P.name+'. Blood: '+bl+'.'+(traits.length?' Traits: '+traits.map(traitName).join(', ')+'.':''),'good');
+  log('👶 Your '+PN(kid).son+' '+kid.name+' was born to you and '+P.name+'. Blood: '+bl+'.'+(traits.length?' Traits: '+traits.map(traitName).join(', ')+'.':''),'good');
   return kid;
 }
 function kidClans(k){var ks=Object.keys(k.blood).filter(function(x){return CLAN[x]&&k.blood[x]>=30;}).sort(function(a,b){return k.blood[b]-k.blood[a];});
@@ -150,7 +152,7 @@ function continueAs(kidId,clanId){
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
   var N=baseState(k.name,clanId,vil);
-  N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
+  N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=JSON.parse(JSON.stringify(k.blood));N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
   N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=3;N.tp=PROG.trainPts;
@@ -160,9 +162,9 @@ function continueAs(kidId,clanId){
   N.ryo=Math.floor(old.ryo/2);N.rep=Math.floor(old.rep/4);N.flags={legacy:1};N.trauma=N.age>=8?60:0;
   N.autoCombat=old.autoCombat;
   var psn=old.clan==='clanless'?'':' '+CLAN[old.clan].name;
-  N.family.push({id:'f_p1',name:old.name,role:'Parent',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?old.mk.pair:undefined,node:old.myNode});
-  if(old.partner)N.family.push({id:'f_p2',name:old.partner.name,role:'Parent',age:old.partner.age,alive:!!old.partner.alive,rel:ri(60,95),node:old.partner.node});
-  old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,role:s.age>=k.age?'Older sibling':'Younger sibling',age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
+  N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?old.mk.pair:undefined,node:old.myNode});
+  if(old.partner)N.family.push({id:'f_p2',name:old.partner.name,sex:sexOf(old.partner),role:sexOf(old.partner)==='f'?'Mother':'Father',age:old.partner.age,alive:!!old.partner.alive,rel:ri(60,95),node:old.partner.node});
+  old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=N;
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(old.partner?' and '+old.partner.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');
@@ -194,7 +196,7 @@ function showTree(){queueModal({title:'🌳 Family tree · generation '+S.gen,ht
 function showGrave(){
   var g=[];try{g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');}catch(e){}
   var h=g.length?g.map(function(s){return '<div class="card"><b>'+esc(s.name)+'</b> <span class="chip">gen '+(s.gen||1)+'</span><div class="muted">'+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+' · '+esc(s.cause||'')+(s.mk?' · '+esc(s.mk):'')+(s.kg&&s.kg.length?' · '+esc(s.kg.join(', ')):'')+'</div></div>';}).join(''):'<div class="muted">No one has died yet.</div>';
-  var fam='';if(S){fam='<h3>Your family</h3>'+S.family.filter(function(f){return !f.alive;}).map(function(f){return '<div class="muted">† '+esc(f.name)+' ('+esc(f.role)+', '+f.age+')</div>';}).join('')+S.kids.filter(function(k){return !k.alive;}).map(function(k){return '<div class="muted">† '+esc(k.name)+' (child, '+k.age+')</div>';}).join('');}
+  var fam='';if(S){fam='<h3>Your family</h3>'+S.family.filter(function(f){return !f.alive;}).map(function(f){return '<div class="muted">† '+esc(f.name)+' ('+esc(f.role)+', '+f.age+')</div>';}).join('')+S.kids.filter(function(k){return !k.alive;}).map(function(k){return '<div class="muted">† '+esc(k.name)+' ('+PN(k).son+', '+k.age+')</div>';}).join('');}
   queueModal({title:'🪦 Graveyard',html:'<h3>Past lives</h3>'+h+fam,choices:[{text:'Close'}]});
 }
 function bloodChips(bl,el){return Object.keys(bl).map(function(X){return '<span class="chip '+(el&&el[X]===false?'no':'ok')+'">'+esc(cname(X))+' '+bl[X]+'%'+(el&&el[X]===false?' dormant':'')+'</span>';}).join('')||'<span class="chip">no bloodline</span>';}
@@ -211,7 +213,7 @@ function famPeopleHTML(){
   }
   h+='<h3>👶 Children</h3>';
   if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
-  S.kids.forEach(function(k){h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
+  S.kids.forEach(function(k){h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
     (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+'</div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';
   return h;
