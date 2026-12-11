@@ -23,7 +23,7 @@ var OPEN_BR = {open_ninjutsu:'Open Ninjutsu',open_taijutsu:'Open Taijutsu',open_
 var TECH_RANK_MIN = {D:1,C:2,B:3,A:4,S:4}; // min ninja rank index to learn
 function techRankMin(r){var m={D:'student',C:'genin',B:'chunin',A:(RANK_IDX.spjonin!=null?'spjonin':'jonin'),S:'jonin'};return RANK_IDX[m[r]||'student']||1;} // by rank NAME so it survives P4's spjonin: A-rank from Special Jōnin, S-rank Jōnin+ (never ANBU)
 var MISSIONS = {D:{minR:2,diff:15,ryo:[300,800],xp:80,rep:1,risk:0.02},C:{minR:2,diff:30,ryo:[1000,3000],xp:170,rep:2,risk:0.06},
-  B:{minR:3,diff:48,ryo:[4000,12000],xp:390,rep:4,risk:0.12},A:{minR:4,minLv:22,diff:66,ryo:[15000,40000],xp:800,rep:7,risk:0.2},S:{minR:4,minLv:35,diff:82,ryo:[50000,150000],xp:1400,rep:12,risk:0.3}};
+  B:{minR:3,diff:48,ryo:[4000,12000],xp:390,rep:4,risk:0.12},A:{minR:4,minLv:22,diff:66,ryo:[15000,40000],xp:800,rep:7,risk:0.2},S:{minR:5,minLv:35,diff:82,ryo:[50000,150000],xp:1400,rep:12,risk:0.3}};
 var TIER_POW = {D:20,C:35,B:52,A:72,S:92};
 var FIRST = ['Haru','Ren','Sora','Kaito','Aoi','Hina','Yuki','Kenji','Rin','Daichi','Mei','Takeshi','Akane','Shin','Nao','Riku','Emi','Jiro','Kaede','Tora'];
 var FIRST_M=['Haru','Ren','Kaito','Kenji','Daichi','Takeshi','Shin','Riku','Jiro','Tora','Nao'];
@@ -338,7 +338,7 @@ var RANK_RULES={
   chunin:{from:'genin',minLevel:10,minAge:9,exam:true,passScore:30,text:'Chūnin: reach level 10 and pass the Chūnin Exam (age 9+)'},
   spjonin:{from:'chunin',minLevel:12,stat:50,text:'Special Jōnin: level 12 and one stat at 50+, chosen by the Jōnin Commander'},
   jonin:{from:['chunin','spjonin'],minLevel:20,missions:6,text:'Jōnin: reach level 20 and complete 6 missions'},
-  kage:{from:'jonin',minLevel:50,rep:80,age:22,text:'Kage: Jōnin, level 50, 80+ reputation, age 22+ and village standing 70+, then win the election'}
+  kage:{from:'jonin',minLevel:50,rep:80,age:22,text:'Kage: when the seat opens'}
 };
 function missionTotal(){var m=S.missions||{};return (m.D||0)+(m.C||0)+(m.B||0)+(m.A||0)+(m.S||0);}
 function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
@@ -646,7 +646,7 @@ function canonAlive(id,y){y=y==null?curYear():y;var t=TL[id&&id.id?id.id:id];ret
 var KAGE_TERMS={village_konoha:[['First Hokage',0,26],['Second Hokage',27,32],['Third Hokage',33,59],['Fourth Hokage',60,61],['Third Hokage',62,74],['Fifth Hokage',76,98],['Sixth Hokage',99,999]],
   village_suna:[['Third Kazekage',25,61],['Fourth Kazekage',62,74],['Fifth Kazekage',78,999]],village_kiri:[['Fifth Mizukage',77,999]],village_kumo:[['Fourth Raikage',60,999]]};
 var WARS=[{n:'Second Shinobi War',s:24,e:32},{n:'Third Shinobi War',s:52,e:61},{n:'Fourth Great Ninja War',s:78,e:79}];
-function kageOf(v,y){var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+function kageOf(v,y){if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
 function isVillageKage(x){var k=kageOf(S.village,curYear());return !!(k&&k.c.id===(x.id||x));}
 /* what happened in the world this year: Kage changes, notable deaths, wars, canon events (only people alive that year or dying in it) */
 function worldLines(y){
@@ -959,7 +959,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.16 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.17 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

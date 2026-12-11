@@ -1,5 +1,9 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.17 (2026-12-11) — Kage succession by council vote
+- P4 Kage succession: the seat opens only when the Kage dies or steps down (no timer, no public contest). The Jōnin council then votes the next Kage in, weighted by rank (Special Jōnin 1, Jōnin 2, post holders and clan heads 3, elders and advisors 4, outgoing Kage's endorsement 4). Candidates are the canon successor plus a rival Jōnin, or generic Jōnin when there is no canon successor, and the player if qualified. A qualified player is asked "Stand as candidate?"; council members (Special Jōnin+) cast their weighted vote. The tally is shown in the pop-up and the log. A player who wins overrides canon from then on. Built on v0.2.16 (tl2 canon terms). The Skills-header next-rank text is shortened to "Kage: when the seat opens" and fits one line at 375 and 390. Adds a "Current Kage" view of the five great villages on the politics page.
+- S-rank missions now need Jōnin (Special Jōnin: up to A-rank)
+
 ## v0.2.16 (2026-12-11) — jutsu base gate
 - A variant stays locked with "Requires <base>" until its base is learned (Rasengan, Chidori, Fireball, Clone lines and more).
 - Rewards that would give a variant give the base instead.

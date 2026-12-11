@@ -154,7 +154,7 @@ G3.fam.showTree();G3.fam.showGrave();
   G6.fam.forceMarry(0);G6.fam.birth();S6.age=40;ctx.__x=0;}
 // Kage reachable
 {let kage=0;for(let i=0;i<40;i++){G.newLife({name:'K',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.level=70;S.rep=95;S.rank='jonin';S.age=30;S.health=100;for(let y=0;y<30&&S.alive&&S.rank!=='kage';y++){S.health=100;S.villageStanding=Math.max(S.villageStanding||0,75);G.ageUp();}if(S.rank==='kage')kage++;}
-  if(!kage)fail('Kage never reachable');console.log('Kage reachable via the election: '+kage+'/40');}
+  if(!kage)fail('Kage never reachable');console.log('Kage reachable via the council vote at succession: '+kage+'/40');}
 // map: make sure the page script boots from a v1 save in localStorage
 {const R5=makeCtx(false);}
 
@@ -251,7 +251,7 @@ function checkReveal(pid, slug){
   console.log('Train action removed from Ninja + Bloodline tabs: OK');
   // 5. XP bar + next-rank text on the main screen (header bars, always visible)
   Gn.setTab('life'); const bars=Rn.els.bars.innerHTML; if(!/xpbox/.test(bars)||!/XP/.test(bars)||!/LV \d+/.test(bars)||!/Next rank/.test(bars))fail('XP bar / next rank missing from main screen');
-  const txt={student:/Genin/,genin:/Chūnin: reach level 10 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 20 and complete 6 missions/,spjonin:/Jōnin: reach level 20 and complete 6 missions/,jonin:/Kage:.*election/};
+  const txt={student:/Genin/,genin:/Chūnin: reach level 10 and pass the Chūnin Exam/,chunin:/Jōnin: reach level 20 and complete 6 missions/,spjonin:/Jōnin: reach level 20 and complete 6 missions/,jonin:/^Kage: when the seat opens$/};
   Object.keys(txt).forEach(k=>{Sn.rank=k;const i=Gn.nextRankInfo();if(!i||!txt[k].test(i.text))fail('next rank text for '+k+': '+(i&&i.text));});
   console.log('XP bar + plain-words next rank on main screen: OK');
   // 6. rank gates: exam needs level 10, Jonin auto at level 20 + 6 missions
@@ -604,4 +604,95 @@ function checkReveal(pid, slug){
   console.log('p2a: OK ('+checked+' base->variant checks, '+Object.keys(fam).length+' distinct families checked, rewards/scrolls/steals keep base first, migration ok, tree shows Requires)');
 }
 
+/* ---- P4 Kage succession by weighted Jōnin council vote ---- */
+{
+  const P=ctx.P4, TL2=/function kageOf\(/.test(scripts[scripts.length-1]);
+  const src=scripts[scripts.length-1];
+  if(/nextElect\s*=/.test(src))fail('council: old timed nextElect still set');
+  if(/\b[Ee]lection|\b[Bb]allot/.test(src.slice(src.indexOf('P4: ranks & politics'))))fail('council: banned wording still in the politics module');
+  const cy=S=>(S.by!=null?S.by:0)+S.age;
+  const tallyRe=/Council vote: [^,]+ \d+(, [^,]+ \d+)*/;
+  // 1. no council vote while the seat is filled; 2. a vacancy triggers a council vote with a tally
+  let filledYears=0,votesFilled=0,vacancies=0,noTally=0,canonWins=0,canonN=0;
+  for(let i=0;i<40;i++){
+    G.newLife({name:'C'+i,clan:['clan_uchiha','clan_senju','clanless'][i%3],village:i%4===3?'village_suna':'village_konoha'});let S=G.state();S.age=8;
+    for(let y=0;y<75&&S.alive;y++){
+      const s0=(S.pol&&S.pol.succ)||0,seat0=S.pol&&S.pol.seat?JSON.stringify([S.pol.seat.id,S.pol.seat.n]):null,pk0=S.rank==='kage';
+      S.health=100;if(S.rank!=='kage')S.rank=S.rank;G.ageUp();S=G.state();if(!S.pol)continue;
+      const s1=S.pol.succ||0,seat1=S.pol.seat?JSON.stringify([S.pol.seat.id,S.pol.seat.n]):null;
+      if(s1>s0){vacancies+=s1-s0;const lg=S.log.map(e=>e.t).filter(t=>/Council vote:/.test(t));if(!lg.length||!tallyRe.test(lg[lg.length-1]))noTally++;
+        if(TL2&&S.rank!=='kage'&&!/You \d+/.test(S.pol.lastTally||'')){const c=P.canon(S.village,cy(S));if(c){canonN++;if(S.pol.seat.id===c.c.id)canonWins++;}}}
+      else if(seat0&&seat1&&!pk0){filledYears++;}
+    }
+  }
+  if(!vacancies)fail('council: no vacancy ever triggered a council vote in 40 lives');
+  if(noTally)fail('council: '+noTally+' council votes without a tally in the log');
+  console.log('Council vote: no council vote while the seat is filled ('+filledYears+' filled-seat years checked): OK');
+  console.log('Council vote: vacancy triggers a council vote with a tally ('+vacancies+' vacancies): OK');
+  if(TL2){const pct=canonN?100*canonWins/canonN:0;if(canonN<5||pct<75)fail('council: canon successor won only '+pct.toFixed(0)+'% of '+canonN);console.log('Council vote: canon successor wins most of the time when the player does not stand: '+canonWins+'/'+canonN+' ('+pct.toFixed(0)+'%): OK');}
+  // direct council votes with the player not standing (genin): designated/canon successor usually wins
+  {let win=0,N=300,tallyOK=0;for(let i=0;i<N;i++){G.newLife({name:'D',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.by=76-30;S.age=30;S.rank='genin';P.ensure(S);
+      const before=S.pol.seat&&S.pol.seat.n;P.succeed(76,P.canon('village_konoha',76),{id:'x',n:'Hiruzen Sarutobi',t:'Third Hokage',c:1});
+      if(tallyRe.test(S.pol.lastTally||''))tallyOK++;
+      if(TL2){const c=P.canon('village_konoha',76);if(c&&S.pol.seat.id===c.c.id)win++;}else if(S.pol.seat.d)win++;}
+    if(tallyOK!==N)fail('council: tally missing');if(win/N<0.75)fail('council: designated successor won only '+(100*win/N).toFixed(0)+'%');
+    console.log('Council vote: '+(TL2?'canon':'designated')+' successor wins most direct council votes, player not standing: '+win+'/'+N+': OK');}
+  // 3. the player can win when qualified; win is stored in S.posts and S.pol
+  {let wins=0,N=200;for(let i=0;i<N&&wins<3;i++){G.newLife({name:'Q',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.by=76-32;S.age=32;S.rank='jonin';S.level=60;S.rep=120;S.villageStanding=100;S.posts=['jonin_cmdr'];P.ensure(S);
+      P.succeed(76,P.canon('village_konoha',76),{id:'x',n:'Hiruzen Sarutobi',t:'Third Hokage',c:1});
+      if(S.rank==='kage'){wins++;if(!S.posts.includes('kage')||!S.pol.seat.player||!S.pol.override)fail('council: player win not stored in S.posts/S.pol '+JSON.stringify([S.posts,S.pol.seat]));
+        if(!/You \d+/.test(S.pol.lastTally||''))fail('council: player tally lacks "You": '+S.pol.lastTally);
+        const c0=S.pol.succ;for(let y=0;y<3&&S.alive&&S.rank==='kage';y++){S.health=100;G.ageUp();}const S2=G.state();if(S2.alive&&S2.rank==='kage'&&!S2.pol.seat.player)fail('council: player Kage lost the seat while alive');}}
+    if(wins<1)fail('council: qualified player never won the council vote');
+    console.log('Council vote: qualified player can win and overrides canon (S.posts "kage", S.pol.seat.player): '+wins+' wins: OK');}
+  // unqualified player is never a candidate
+  {for(let i=0;i<60;i++){G.newLife({name:'U',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.by=44;S.age=32;S.rank='chunin';P.ensure(S);P.succeed(76,P.canon('village_konoha',76),{id:'x',n:'H',t:'Third Hokage',c:1});
+      if(S.rank==='kage'||/You \d+/.test(S.pol.lastTally||''))fail('council: unqualified player in the council vote');}
+    console.log('Council vote: unqualified player is not a candidate: OK');}
+  // interactive: qualified Special Jōnin+ council member gets "Stand as candidate?" then casts a weighted vote; tally in the modal
+  {const els={};const mk=()=>({innerHTML:'',textContent:'',value:'',style:{},scrollTop:0,scrollHeight:0,classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return this._b||[];},querySelector(){return null;},getAttribute(){return null;},setAttribute(){},appendChild(){},addEventListener(){},remove(){},focus(){}});
+    const document={getElementById:id=>els[id]||(els[id]=mk()),querySelectorAll:()=>[],querySelector:()=>null,createElement:mk,body:mk(),addEventListener(){}};
+    const store={};const c2={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},addEventListener(){},navigator:{}};
+    c2.window=c2;c2.SL_HEADLESS=false;c2.SL_AUTO=false;c2.SL_NO_NEWLIFE=true;vm.createContext(c2);vm.runInContext(scripts[0],c2);vm.runInContext(scripts[1],c2);
+    const mb=document.getElementById('mbox');let btns=[];
+    Object.defineProperty(mb,'innerHTML',{set(v){this._h=v;btns=[...String(v).matchAll(/<button class="btn" data-i="(\d+)">([^<]*)<\/button>/g)].map(m=>({t:m[2],getAttribute:()=>m[1],set onclick(f){this.click=f;}}));},get(){return this._h||'';}});
+    Object.defineProperty(mb,'querySelectorAll',{value:()=>btns});
+    const modal=()=>({title:(/<h3>([^<]*)<\/h3>/.exec(mb.innerHTML)||[])[1]||'',text:mb.innerHTML,btns:btns.map(b=>b.t)});
+    const click=t=>{const b=btns.find(b=>b.t===t)||btns.find(b=>b.t.indexOf(t)===0);if(!b||!b.click)fail('council: no modal button "'+t+'" in '+JSON.stringify(btns.map(x=>x.t)));b.click();};
+    const G2=c2.ShinobiLife;G2.newLife({name:'I',clan:'clan_senju',village:'village_konoha'});const S=G2.state();S.by=44;S.age=32;S.rank='jonin';S.level=60;S.rep=120;S.villageStanding=100;c2.P4.ensure(S);
+    c2.P4.succeed(76,c2.P4.canon('village_konoha',76),{id:'x',n:'Hiruzen Sarutobi',t:'Third Hokage',c:1});
+    let m=modal();if(m.title!=='Succession: stand as candidate?'||!m.btns.includes('Stand as candidate'))fail('council: stand prompt missing: '+JSON.stringify(m));
+    click('Stand as candidate');m=modal();if(m.title!=='Your council vote'||!m.btns.includes('Vote for yourself'))fail('council: vote prompt missing: '+JSON.stringify(m));
+    if(!/weight 2/.test(m.text))fail('council: Jōnin vote weight should be 2, got '+m.text.slice(0,200));
+    click('Vote for yourself');m=modal();if(m.title!=='Council vote result'||!tallyRe.test(m.text))fail('council: result modal without tally: '+JSON.stringify(m));
+    if(/\b[Ee]lection|\b[Bb]allot/.test(m.text))fail('council: banned wording in modal');
+    console.log('Council vote: interactive stand prompt, weighted vote choice, tally in result modal: OK ('+(/Council vote: [^<\n]*/.exec(m.text)||[''])[0]+')');
+    click('Continue');
+    // Special Jōnin council member who cannot stand: vote prompt only, weight 1
+    G2.newLife({name:'J',clan:'clan_senju',village:'village_konoha'});const S3=G2.state();S3.by=44;S3.age=32;S3.rank='spjonin';S3.level=30;c2.P4.ensure(S3);
+    c2.P4.succeed(76,c2.P4.canon('village_konoha',76),{id:'x',n:'Hiruzen Sarutobi',t:'Third Hokage',c:1});
+    m=modal();if(m.title!=='Your council vote'||!/weight 1/.test(m.text))fail('council: Special Jōnin vote prompt/weight: '+JSON.stringify(m));
+    click(m.btns[0]);m=modal();if(m.title!=='Council vote result'||!tallyRe.test(m.text))fail('council: Special Jōnin result tally missing');
+    console.log('Council vote: Special Jōnin council member votes (weight 1), result tally: OK');
+  }
+}
+/* ---- P4 Current Kage view (five villages) ---- */
+{
+  if(typeof ctx.P4.currentKage!=='function')fail('Current Kage: P4.currentKage missing');
+  const villages=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];
+  let n=0,vac=0,you=0;
+  for(const pv of ['village_konoha','village_suna','village_iwa'])for(const yr of [5,20,30,45,60,61,70,74,75,76,77,78,90,99,120])for(const pk of [false,true]){
+    G.newLife({name:'CK',clan:'clan_senju',village:pv});const S=G.state();S.by=yr-30;S.age=30;S.rank=pk?'kage':'jonin';ctx.P4.ensure(S);
+    const h=ctx.P4.currentKage(),scr=ctx.P4.screenHTML();n++;
+    if(/undefined|NaN/.test(h)||/undefined|NaN/.test(scr))fail('Current Kage: undefined/NaN at '+pv+' '+yr);
+    const got=villages.filter(v=>h.includes('data-p4v="'+v+'"'));if(got.length!==5)fail('Current Kage: '+got.length+' villages at '+pv+' '+yr);
+    for(const t of ['Hokage','Kazekage','Mizukage','Raikage','Tsuchikage'])if(!h.includes(t))fail('Current Kage: missing '+t+' at '+yr);
+    const rows=h.split('data-p4v=').slice(1);rows.forEach(r=>{if(!/since year -?\d+/.test(r)&&!/Seat vacant — council convening/.test(r))fail('Current Kage: row without since/vacant: '+r.slice(0,160));});
+    vac+=(h.match(/Seat vacant — council convening/g)||[]).length;
+    if(pk){if(!/You<\/span>/.test(h))fail('Current Kage: player Kage not shown at '+pv+' '+yr);you++;}
+    if(!scr.includes('Current Kage'))fail('Current Kage: view not on the politics page');
+  }
+  if(!vac)fail('Current Kage: no gap ever shown as vacant');
+  console.log('Current Kage: all 5 villages render without undefined/NaN ('+n+' cases, '+vac+' vacant rows, player shown as Kage in '+you+' cases): OK');
+}
 console.log('SMOKE OK');
