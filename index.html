@@ -194,7 +194,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .rw-banner{margin:10px 0 6px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#8b0000,#ff2a2a);color:#fff;font-weight:900;font-size:16px;text-align:center;box-shadow:0 0 18px #ff2a2a88}
 .card.rw div{margin-top:4px}
 
-#yearbar{background:var(--surface);color:var(--muted);font-size:12px;text-align:center;padding:3px 0 4px;border-bottom:1px solid var(--border)}
+#yearbar{background:var(--surface);color:#fff;font-size:14px;font-weight:800;letter-spacing:.3px;text-align:center;padding:4px 0 5px;border-bottom:1px solid var(--border)}
 
 /* ph1c: vertical-only skill tree */
 .st-canvas{margin:0 auto}
@@ -317,10 +317,10 @@ var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals th
  {y:24,t:'The Second Shinobi War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi War begins. Soldiers are young and the villages are desperate.',tr:15}];
 function curYear(s){s=s||S;return (s.by!=null?s.by:BIRTH_DEFAULT)+s.age;}
 function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
-function charAliveIn(c,y){var t=TL[c.id||c];if(!t)return true;return y>=t[0]&&y<=t[1];}
+function charAliveIn(c,y){return canonAlive(c,y);}
 function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
 /* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */
-function charMeetable(c,y){y=y==null?curYear():y;var t=TL[c.id||c];if(!t)return true;return y>=t[0]+7&&y<=t[1];}
+function charMeetable(c,y){y=y==null?curYear():y;var t=TL[c.id||c];if(!t)return false;return y>=t[0]+7&&y<=t[1];}
 function yearEvents(){
   if(!S)return;var y=curYear();
   CANON_EV.forEach(function(e){if(e.y!==y)return;if(e.v&&S.village!==e.v&&!(e.cl&&S.clan===e.cl))return;
@@ -655,7 +655,7 @@ function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return R
 /* ---------- yearly loop ---------- */
 function ageUp(){
   if(!S||!S.alive||modalOn)return;
-  YS=ysSnap(); S.age++; S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; metYear(); yearEvents();
+  YS=ysSnap(); S.age++; S.actions=4; S.rp=REL_PTS; S.tp=PROG.trainPts; fixTimeline(S); metYear(); yearEvents();
   // family ageing
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
@@ -702,11 +702,12 @@ function ageSummary(){
   var rc=0;Object.keys(S.npc||{}).forEach(function(k){if(YS.npc[k]!=null&&S.npc[k].rel!==YS.npc[k])rc++;else if(YS.npc[k]==null)rc++;}); if(rc)lines.push('🤝 Relationships changed: '+rc);
   if(S.kids.length>YS.kids)lines.push('👶 New child'+(S.kids.length-YS.kids>1?'ren':''));
   lines.push('💰 '+(S.ryo>=YS.ryo?'+':'')+fmt(S.ryo-YS.ryo)+' ryō · ❤️ '+(S.health-YS.hp>=0?'+':'')+(S.health-YS.hp)+' · 😊 '+(S.happiness-YS.hap>=0?'+':'')+(S.happiness-YS.hap)+(S.rep!==YS.rep?' · ⭐ '+(S.rep>YS.rep?'+':'')+(S.rep-YS.rep):''));
-  return {year:curYear(),age:S.age,lines:lines,events:ev.map(function(e){return {t:e.t,c:e.c};})};
+  return {year:curYear(),age:S.age,lines:lines,world:worldLines(curYear()).filter(function(w){return !ev.some(function(e){return e.t.indexOf(w.replace(/^\S+ /,''))>=0;});}),events:ev.map(function(e){return {t:e.t,c:e.c};})};
 }
 function buildAgeSummary(){
   var a=ageSummary(); if(!a)return null;
   var h='<div class="muted" style="margin-bottom:6px">Year '+a.year+' · '+esc(eraName(a.year))+'</div>'+a.lines.map(function(x){return '<div class="card" style="margin:4px 0;padding:7px 10px">'+esc(x)+'</div>';}).join('')+
+    '<h3 style="margin-top:10px">🌍 World this year</h3>'+a.world.map(function(x){return '<div class="muted" style="margin:3px 0">'+esc(x)+'</div>';}).join('')+
     '<h3 style="margin-top:10px">What happened</h3>'+(a.events.length?a.events.slice(-8).map(function(e){return '<div class="ev '+e.c+'" style="margin:4px 0"><p style="margin:0">'+logHTML(e.t)+'</p></div>';}).join(''):'<div class="muted">A quiet year.</div>');
   return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
@@ -720,9 +721,10 @@ function famDeath(f){
   log('🕯️ Your '+f.role.toLowerCase()+' '+f.name+' died'+(f.age>65?' of old age.':' on a mission.'),'bad');
   if(f.mk&&S.mk)emsOffer(f);
 }
+var EV_MIN_YEAR={ev_senju_05_founder_memorial:27}; // memorial for the founders only after Hashirama has died
 function pickClanEvent(){
   var c=CLAN[S.clan], ok=c.events.filter(function(e){
-    if(e.once&&S.done[e.id])return false; var t=e.trigger||{};
+    if(e.once&&S.done[e.id])return false; var t=e.trigger||{}; if(EV_MIN_YEAR[e.id]&&curYear()<EV_MIN_YEAR[e.id])return false;
     if(t.age_min!=null&&S.age<t.age_min)return false; if(t.age_max!=null&&S.age>t.age_max)return false;
     return (t.conditions||[]).every(evCond);
   });
@@ -872,6 +874,7 @@ function mission(rk){
 function chuninExam(){
   if(S.rank!=='genin'||S.age<RANK_RULES.chunin.minAge){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
   S.examTried=S.age;
+  for(var mi=0;mi<2;mi++){var mp=meetPool(function(x){return x.village===S.village||x.tier==='A'||x.tier==='B';});if(mp.length)meetChar(pickA(mp).id,'Chūnin Exam');}
   var sc=power()+ri(-12,12)+(S.flags.chuEligible?6:0);
   if(sc>=RANK_RULES.chunin.passScore){gainXP(250+S.level*8,'Chūnin Exam');promote('chunin','You survived the Chūnin Exam finals.');}
   else{gainXP(80+S.level*3,'Chūnin Exam attempt');if(R()<0.3)injure('exam injuries',1,12);log('You did not pass the Chūnin Exam this year.','bad');}
@@ -884,20 +887,52 @@ function rest(){if(!useAction())return;S.health=clamp(S.health+ri(4,9),0,100);S.
 var REL_PTS=6;
 function relLeft(){return S.rp==null?REL_PTS:S.rp;}
 function useRel(){if(!S.alive)return false;if(relLeft()<=0){toast('No relationship actions left this year. Age up!');return false;}S.rp=relLeft()-1;return true;}
-var KAGE_TERMS={village_konoha:[['First Hokage',0,26],['Second Hokage',26,32],['Third Hokage',32,62],['Fourth Hokage',62,62],['Third Hokage',62,74],['Fifth Hokage',74,999],['Sixth Hokage',99,999]],
-  village_suna:[['Third Kazekage',0,62],['Fourth Kazekage',62,74],['Fifth Kazekage',74,999]],village_kiri:[['Fifth Mizukage',0,999]],village_kumo:[['Fourth Raikage',0,999]]};
-function isVillageKage(x){var t=KAGE_TERMS[S.village];if(!t||x.village!==S.village)return false;var y=curYear(),hit=false;t.forEach(function(k){if(y>=k[1]&&y<=k[2]&&String(x.role).indexOf(k[0])===0)hit=true;});return hit;}
-function isMet(x){var id=x.id||x,n=S.npc[id];if(n&&(n.met||n.rel||n.st))return true;var c=CHAR[id];return !!(c&&isVillageKage(c));}
-function meetChar(id,why){var c=CHAR[id];if(!c||!charMeetable(c))return false;var n=npc(id);if(isMet(c))return false;n.met=1;log('👋 You met '+c.name+(why?' '+why:'')+'.','info');return true;}
+/* ---- tl2: hard canon timeline. ONE helper decides whether a canon character exists in a year; every picker goes through it. ---- */
+function canonAlive(id,y){y=y==null?curYear():y;var t=TL[id&&id.id?id.id:id];return !!t&&y>=t[0]&&y<=t[1];}
+var KAGE_TERMS={village_konoha:[['First Hokage',0,26],['Second Hokage',27,32],['Third Hokage',33,59],['Fourth Hokage',60,61],['Third Hokage',62,74],['Fifth Hokage',76,98],['Sixth Hokage',99,999]],
+  village_suna:[['Third Kazekage',25,61],['Fourth Kazekage',62,74],['Fifth Kazekage',78,999]],village_kiri:[['Fifth Mizukage',77,999]],village_kumo:[['Fourth Raikage',60,999]]};
+var WARS=[{n:'Second Shinobi War',s:24,e:32},{n:'Third Shinobi War',s:52,e:61},{n:'Fourth Great Ninja War',s:78,e:79}];
+function kageOf(v,y){var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+function isVillageKage(x){var k=kageOf(S.village,curYear());return !!(k&&k.c.id===(x.id||x));}
+/* what happened in the world this year: Kage changes, notable deaths, wars, canon events (only people alive that year or dying in it) */
+function worldLines(y){
+  var L=[];
+  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0)L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
+  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
+  var war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.e)war=w;});
+  WARS.forEach(function(w){if(y===w.s)L.push('⚔️ '+w.n+' breaks out.');else if(y===w.e)L.push('🕊️ '+w.n+' ends.');});
+  if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.'); if(!war)L.push('☮️ No great war is being fought.');
+  CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t))L.push('📰 '+e.t);});
+  return L;
+}
+/* known = a meeting record {how,y}, or your family, or your village's Kage (alive this year) */
+function isMet(x){var id=x.id||x;if(!canonAlive(id))return false;var n=S.npc[id];if(n&&n.mt)return true;return isVillageKage(CHAR[id]||{id:id});}
+function meetChar(id,how){var c=CHAR[id];if(!c||!charMeetable(c))return false;if(isMet(c))return false;var n=npc(id);n.met=1;n.mt={how:how||'a chance meeting',y:curYear()};log('👋 You met '+c.name+' ('+n.mt.how+').','info');return true;}
 function meetPool(pred){var y=curYear();return D.chars.filter(function(x){return charMeetable(x,y)&&!isMet(x)&&pred(x);});}
+/* load migration + yearly upkeep: purge anyone not alive this year, wipe 'known' flags that have no meeting record; people who died become memories */
+function fixTimeline(s){
+  if(!s)return s; var keep=S; S=s; try{
+    var y=curYear(); s.npc=s.npc||{}; s.passed=s.passed||{};
+    var pre=s.tlv!==1; // save from before the hard timeline (ph1b 'met' flags, no meeting records)
+    Object.keys(s.npc).forEach(function(id){var n=s.npc[id],c=CHAR[id];
+      if(!c){delete s.npc[id];return;}
+      var oldMet=pre&&!!n.met&&!n.mt; // people you had already met before tl2 count as met
+      if(oldMet&&canonAlive(id,y))n.mt={how:'before the timeline update',y:y};
+      if(!canonAlive(id,y)){if((n.mt||oldMet)&&TL[id]&&y>TL[id][1])s.passed[id]={name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:n.mt?n.mt.y:y,rel:n.rel};delete s.npc[id];return;}
+      if(!n.mt){delete s.npc[id];}});
+    var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
+    if(s.tlv!==1)s.tlv=1;
+  }finally{S=keep;}
+  return s;
+}
 /* yearly meeting chances: clan gatherings, village life; missions can introduce a shinobi of your village */
 function metYear(){
   if(S.age<6)return; var c=CLAN[S.clan];
-  if(R()<0.35){var p=meetPool(function(x){return x.clan===S.clan;});if(p.length)meetChar(pickA(p).id,'at a clan gathering');}
-  if(R()<0.2){var q=meetPool(function(x){return x.village===S.village&&x.clan!==S.clan;});if(q.length)meetChar(pickA(q).id,'in '+vname(S.village));}
-  if(c.rival&&c.rival.clan&&R()<0.15){var r=meetPool(function(x){return x.clan===c.rival.clan;});if(r.length)meetChar(pickA(r).id,'during a clash with the '+cname(c.rival.clan));}
+  if(R()<0.35){var p=meetPool(function(x){return x.clan===S.clan;});if(p.length)meetChar(pickA(p).id,'Clan gathering');}
+  if(R()<0.2){var q=meetPool(function(x){return x.village===S.village&&x.clan!==S.clan;});if(q.length)meetChar(pickA(q).id,'Village life in '+vname(S.village));}
+  if(c.rival&&c.rival.clan&&R()<0.15){var r=meetPool(function(x){return x.clan===c.rival.clan;});if(r.length)meetChar(pickA(r).id,'Clash with the '+cname(c.rival.clan));}
 }
-function meetOnMission(rk){if(rk==='D'?R()>0.25:R()>0.5)return;var p=meetPool(function(x){return x.village===S.village;});if(p.length)meetChar(pickA(p).id,'on a mission');}
+function meetOnMission(rk){if(rk==='D'?R()>0.25:R()>0.5)return;var p=meetPool(function(x){return x.village===S.village;});if(p.length)meetChar(pickA(p).id,rk+'-rank mission');}
 var DLG={
  talk:{bad:['What do you want? Make it quick.','I have nothing to say to you.','Stay out of my way.','You again. Speak, then leave.'],
        neutral:['Hey. How is training going?','What brings you here?','Nice weather for a walk, isn’t it?','I heard you’ve been busy lately.'],
@@ -1573,14 +1608,14 @@ function continueAs(kidId,clanId){
   N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=3;N.tp=PROG.trainPts;
   if(N.age>=RANK_RULES.genin.age){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
   Object.keys(old.rel).forEach(function(r){N.rel[r]=Math.round(old.rel[r]/2);});N.rel[clanId]=Math.max(30,N.rel[clanId]||0);N.rel[vil]=Math.max(20,N.rel[vil]||0);
-  Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met};});
+  Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met,mt:old.npc[r].mt};});
   N.ryo=Math.floor(old.ryo/2);N.rep=Math.floor(old.rep/4);N.flags={legacy:1};N.trauma=N.age>=8?60:0;
   N.autoCombat=old.autoCombat;
   var psn=old.clan==='clanless'?'':' '+CLAN[old.clan].name;
   N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?old.mk.pair:undefined,node:old.myNode});
   if(old.partner)N.family.push({id:'f_p2',name:old.partner.name,sex:sexOf(old.partner),role:sexOf(old.partner)==='f'?'Mother':'Father',age:old.partner.age,alive:!!old.partner.alive,rel:ri(60,95),node:old.partner.node});
   old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
-  S=N;
+  S=fixTimeline(N);
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(old.partner?' and '+old.partner.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');
   log('Bloodline: '+(bl||'none')+'. You play the '+cname(clanId)+' tree.','info');
@@ -2239,6 +2274,11 @@ function bloodTab(){
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}
+function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);}),c=CLAN[S.clan];
+  var list=alive.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
+  if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
+  return {alive:alive,list:list,known:alive.filter(function(x){return isMet(x);}),unknown:alive.filter(function(x){return !isMet(x);})};}
+function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
   var c=CLAN[S.clan], h='<h2>👥 People</h2><h3>Family</h3>';
   S.family.forEach(function(f){if(f.age<0)return;h+='<div class="card"><div class="row"><div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō':'')+'</span>'+relBar(f.rel)+'</div></div></div>';});
@@ -2247,14 +2287,13 @@ function peopleTab(){
   var keys=[S.clan,S.village]; if(c.rival&&c.rival.clan)keys.push(c.rival.clan); Object.keys(S.rel).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});
   keys.forEach(function(k){if(k==='clanless')return;h+='<div style="margin-bottom:6px"><span class="muted">'+(k.indexOf('village_')===0?vname(k):cname(k))+(c.rival&&k===c.rival.clan?' <span class="chip no">rival clan</span>':'')+' · '+(S.rel[k]||0)+'</span>'+relBar(S.rel[k])+'</div>';});
   h+='</div><h3>Shinobi you can meet</h3><div class="muted" style="margin-bottom:6px">Characters from your village, your clan and your rival clan. Talking uses 1 relationship action (💬 '+relLeft()+' left this year); training uses training points. You can only talk to people you have met.</div>';
-  var yr=curYear(),alive=D.chars.filter(function(x){return charMeetable(x,yr);});
-  var list=alive.filter(function(x){return x.village===S.village||x.clan===S.clan||(c.rival&&x.clan===c.rival.clan);});
-  if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
-  var known=list.filter(function(x){return isMet(x);}),unknown=list.filter(function(x){return !isMet(x);});
+  var yr=curYear(),PL=peopleLists();
+  var known=PL.known,unknown=PL.list.filter(function(x){return !isMet(x);});
   if(!known.length)h+='<div class="muted">You haven’t met anyone yet. Missions, clan gatherings and events introduce you to shinobi.</div>';
   known.forEach(function(x){var n=S.npc[x.id]||{rel:0,st:''};
-    h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+relBar(n.rel)+
+    h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+relBar(n.rel)+
       (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','fight','befriend','rival'].concat(courtable(x)?['court']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
+  var pa=Object.keys(S.passed||{});if(pa.length)h+='<div class="card muted">🕯️ Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' (met: '+esc(q.how)+', Year '+q.y+')';}).join(' · ')+'</div>';
   if(unknown.length)h+='<div class="card muted">🔒 '+unknown.length+' shinobi you haven’t met yet. Meet them through missions, events or your clan.</div>';
   return h;
 }
@@ -2317,7 +2356,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.14 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.15 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
@@ -2333,11 +2372,11 @@ function boot(){
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.onclick=function(){tab=t.getAttribute('data-t');setTab();render();};});
   $('menu-btn').onclick=menu; $('menu').onclick=function(e){if(e.target.id==='menu')$('menu').classList.remove('on');};
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){S=null;}
-  if(S){S=migrateProg(remapLife(S));if(window.P4)P4.ensure(S);if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);inv();}
-  if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixSex(migrateProg(remapLife(migrateV1(old))));save();}}}catch(e){S=null;}}
+  if(S){S=migrateProg(remapLife(S));if(window.P4)P4.ensure(S);if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);fixTimeline(S);inv();}
+  if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 boot();
 })();
 

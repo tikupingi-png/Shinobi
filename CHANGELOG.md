@@ -1,5 +1,14 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.15 (2026-12-11) — hard timeline
+- **Canon lifespans**: every canon character has a birth year and a death year, and nobody appears outside them. Sasuke can't exist in the founding era, and Madara can't be met in the Naruto era.
+- **Old saves purged on load**: on load, every year and when you continue as a child, people who aren't alive in the current year are removed from People and bonds, known flags with no meeting record are wiped, and a canon partner who is no longer alive is retired as widowed.
+- **Only family and your living Kage are known by default**: everyone else must be met through an event, such as a clan gathering, village life, a clan feud clash, a mission or the Chūnin Exam.
+- **Met record**: people you know show "🤝 Met: <event>, Year N". Known people who die move to a "🕯️ Remembered" line and leave the lists.
+- **Bigger year bar**: the year and era bar at the top is larger and bold.
+- **"🌍 World this year" in the yearly recap**: new Kage, notable deaths, war status and canon events.
+- Older saves keep the people you had already met.
+
 ## v0.2.14 (2026-12-11) — ranks & politics
 - **New rank ladder**: Child, Academy Student, Genin, Chūnin, Special Jōnin, Jōnin, Kage. Special Jōnin is offered to Chūnin at level 12 with one stat at 50+. ANBU is no longer a rank: it is a side role with a mask, a codename and its own ranks (New ANBU, ANBU, ANBU Team Leader, ANBU Commander).
 - **Kage elections every 8-14 years**: the old council invitation is gone. A Jōnin with level 50, 80+ reputation, age 22+ and village standing 70+ can stand, while Jōnin and clan heads can vote. Winning the vote is the only way to become Kage.

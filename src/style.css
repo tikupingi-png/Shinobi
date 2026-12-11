@@ -180,7 +180,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .rw-banner{margin:10px 0 6px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#8b0000,#ff2a2a);color:#fff;font-weight:900;font-size:16px;text-align:center;box-shadow:0 0 18px #ff2a2a88}
 .card.rw div{margin-top:4px}
 
-#yearbar{background:var(--surface);color:var(--muted);font-size:12px;text-align:center;padding:3px 0 4px;border-bottom:1px solid var(--border)}
+#yearbar{background:var(--surface);color:#fff;font-size:14px;font-weight:800;letter-spacing:.3px;text-align:center;padding:4px 0 5px;border-bottom:1px solid var(--border)}
 
 /* ph1c: vertical-only skill tree */
 .st-canvas{margin:0 auto}
