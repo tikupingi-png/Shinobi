@@ -338,8 +338,8 @@ var JF_RX=[
   {fam:'Chidori',bases:['Chidori','Lightning Edge'],rx:/chidori|raikiri/i}
 ];
 var JF_IDX={};
-function jfIndex(clan){if(JF_IDX[clan])return JF_IDX[clan];var ix={};clanNodes(clan).forEach(function(n){if(n.type!=='technique'||(n.branch||'').indexOf('mangekyo')===0)return;(ix[n.name]=ix[n.name]||[]).push(n);});return JF_IDX[clan]=ix;}
-function jfGroups(n){var g=[];JF_PAIRS.forEach(function(p){if(p[0]===n.name)g.push(p[1]);});JF_RX.forEach(function(f){if(f.bases.indexOf(n.name)<0&&f.rx.test(n.name))g.push(f.bases);});return g;}
+function jfIndex(clan){if(JF_IDX[clan])return JF_IDX[clan];var ix={};clanNodes(clan).forEach(function(n){if(n.type!=='technique'||(n.branch||'').indexOf('mangekyo')===0)return;var nm=n.aname||n.name;(ix[nm]=ix[nm]||[]).push(n);});return JF_IDX[clan]=ix;}
+function jfGroups(n){var g=[],nm=n.aname||n.name;JF_PAIRS.forEach(function(p){if(p[0]===nm)g.push(p[1]);});JF_RX.forEach(function(f){if(f.bases.indexOf(nm)<0&&f.rx.test(nm))g.push(f.bases);});return g;}
 function jfMissing(n,learned,clan){ // unmet base groups for this clan: [{name,node}]. A base nobody in this tree can learn is not required.
   var out=[],ix=jfIndex(clan);if(!n||n.type!=='technique')return out;
   jfGroups(n).forEach(function(names){var cands=[];names.forEach(function(nm){(ix[nm]||[]).forEach(function(c){if(c.id!==n.id)cands.push(c);});});

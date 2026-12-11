@@ -199,3 +199,25 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 #main.tree{padding-top:2px}
 .st-top{padding-bottom:4px;gap:2px 8px}
 #main.tree .st-legend{flex-wrap:nowrap;gap:8px;padding:5px 10px;white-space:nowrap;font-size:10px}
+/* p2b: Village Jutsu Library */
+.lib-open{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:0 0 6px;padding:8px 12px;border:1px solid #8b1a1a;border-radius:12px;background:#1d0505;color:#ffd9d9;font-weight:800;font-size:14px;text-align:left}
+.lib-open small{font-weight:600;color:#c99;font-size:11px}
+.lib{display:flex;flex-direction:column;gap:8px}
+.lib-top{display:flex;align-items:center;gap:8px}
+.lib-back{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid #5a1010;background:#140000;color:#ffb3b3;font-weight:700}
+.lib-title{font-weight:900;font-size:16px;color:#fff}
+.lib-info{font-size:12px}
+.lib-tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lib-tier{min-height:44px;border-radius:10px;border:1px solid #5a1010;background:#140000;color:#e8caca;font-weight:900;font-size:15px}
+.lib-tier.on{background:#c1121f;color:#fff;border-color:#ff4d4d}.lib-tier.lk{opacity:.7}
+.lib-req{font-size:12px;color:#d9b3b3;display:flex;flex-wrap:wrap;gap:4px 10px}.lib-req .ok{color:#ff6b6b}.lib-req .no{color:#9a7b7b}
+.lib-list{display:flex;flex-direction:column;gap:6px}
+.lib-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#140000;border:1px solid #3a0a0a}
+.lib-n{flex:1;min-width:0}.lib-n b{display:block;font-size:14px;color:#fff}.lib-n small{display:block;color:#b88a8a;font-size:11px}
+.lib-btn{min-height:44px;min-width:88px;padding:0 10px;border-radius:10px;border:1px solid #c1121f;background:#2a0000;color:#fff;font-weight:800;font-size:13px}
+.lib-btn:disabled{opacity:.45;border-color:#5a1010}
+.lib-own{font-size:12px;color:#ff6b6b;font-weight:800;white-space:nowrap}
+/* p2b2: nature sub-sections in the Village Library */
+.lib-sec{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #5a1010;background:#1a0303;color:#f0cfcf;font-weight:800;font-size:14px;text-align:left}
+.lib-sec.on{border-color:#c1121f;background:#2a0505;color:#fff}.lib-sec b{font-size:12px;background:#000;border-radius:9px;padding:1px 8px;color:#ffb3b3}
+.lib-secbody{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px 8px}

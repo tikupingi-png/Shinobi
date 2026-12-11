@@ -160,7 +160,7 @@ function treeTab(){
     '<div class="st-legend"><span><i class="lg lock"></i>Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · scroll up and down</span></div>'+trSheet()+'</div>';
   return h;
 }
-function skillsTab(){return treeTab();}
+function skillsTab(){return TR.lib?libraryTab():libBarHTML()+treeTab();} // p2b: Library button above the tree header (clear of the Branch ▾ picker)
 function treeSelect(id){TR.sel=(TR.sel===id)?null:id;TR.focus=!!TR.sel;render();}
 function treeBind(){
   var v=$('st-view');if(!v||!TR.lay)return;var lay=TR.lay,key=S.clan+'|'+TR.branch;
@@ -186,5 +186,6 @@ function treeBind(){
   Array.prototype.forEach.call($('main').querySelectorAll('.sh-req a'),function(a){a.onclick=function(){TR.sel=a.getAttribute('data-nid');TR.focus=true;render();};});
 }
 function treeAction(a,g){
+  if(libAction(a,g))return;
   if(a==='prac')practise(g); if(a==='tstat')train(g); if(a==='tkg')trainKG(g);
 }

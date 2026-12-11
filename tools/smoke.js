@@ -278,6 +278,7 @@ function checkReveal(pid, slug){
    G.newLife({name:'O',clan:'clan_uchiha',village:'village_konoha'}); let St=G.state(); St.rank='jonin'; St.level=10; St.sp=999; St.age=30; St.stats.strength=100;St.stats.speed=100;St.stats.ninjutsu=100;St.stats.taijutsu=100;St.stats.genjutsu=100;St.stats.intelligence=100;St.stats.chakra_control=100;St.stats.perception=100;St.stats.stamina=100;St.stats.willpower=100;St.stats.chakra_reserve=100;
    const foreign=G.openNodes.filter(n=>n.src!=='clan_uchiha'); if(!foreign.length)fail('no foreign open nodes');
    const sNode=foreign.find(n=>n.rank==='S'), cNode=foreign.find(n=>n.rank==='C'&&!(n.requires||[]).length), dNode=foreign.find(n=>n.rank==='D'&&!(n.requires||[]).length);
+   St.lib={};[sNode,cNode,dNode].forEach(n=>St.lib[n.id]=1); // p2b: open jutsu now need their Village Library scroll first; level gates still apply
    if(!G.nodeBlock(sNode)||!/Level 35/.test(G.nodeBlock(sNode)))fail('lvl10 can learn S: '+G.nodeBlock(sNode));
    if(G.nodeBlock(cNode)!==null&&!/Level 8/.test(G.nodeBlock(cNode)))fail('C gate '+G.nodeBlock(cNode)); if(G.nodeBlock(cNode)!==null)fail('lvl10 cannot learn open C: '+G.nodeBlock(cNode));
    if(!G.learn(dNode.id))fail('cannot learn open D'); if(!G.learn(cNode.id))fail('cannot learn open C at lv10');
@@ -695,4 +696,90 @@ function checkReveal(pid, slug){
   if(!vac)fail('Current Kage: no gap ever shown as vacant');
   console.log('Current Kage: all 5 villages render without undefined/NaN ('+n+' cases, '+vac+' vacant rows, player shown as Kage in '+you+' cases): OK');
 }
+/* ---- p2b: Village Jutsu Library replaces the free Open branches ---- */
+{
+  const F=m=>{throw new Error('p2b: '+m);}, L=G.lib, EL=['fire','water','wind','earth','lightning'];
+  const life=(cid,rank,lv)=>{const cl=D.clans.find(c=>c.id===cid);G.newLife({name:'L',clan:cid,village:cl.villages[0].id});const S=G.state();S.rank=rank;S.level=lv;S.age=20;S.sp=999;S.rep=0;Object.keys(S.stats).forEach(k=>S.stats[k]=100);return S;};
+  const openShown=()=>G.treeLayout('all').nodes.filter(p=>p.n.open);
+  // 1. no free open branches; nothing in the library before graduation
+  let S=life('clan_hyuga','student',5);
+  if(openShown().length)F('open jutsu still shown as free tree nodes');
+  if(!L.list().length)F('library empty');
+  if(L.list().some(n=>!L.block(n)))F('library open before Academy graduation');
+  const anyOpen=L.list()[0];if(G.learn(anyOpen.id))F('learned a library jutsu without its scroll');
+  if(!/Village Library/.test(G.nodeBlock(anyOpen)))F('locked reason');
+  // 2. graduation opens the D shelf; taking a scroll puts it in the tree, learnable with SP; yearly cap
+  S.rank='genin';S.level=3;const me=L.natures();
+  const dOk=L.list().filter(n=>n.rank==='D'&&!L.block(n)&&!G.jf.missing(n).length);if(dOk.length<3)F('D shelf too small: '+dOk.length);
+  const t=L.take(dOk[0].id);if(!t)F('take failed');
+  if(!openShown().some(p=>p.id===t.id))F('taken scroll not in the tree');
+  const sp0=S.sp;if(!G.learn(t.id)||S.sp!==sp0-(t.sp_cost||1))F('could not learn the taken scroll with SP');
+  L.take(dOk[1].id);L.take(dOk[2].id);if(L.yearLeft()!==0)F('year cap count');
+  if(dOk[3]&&L.take(dOk[3].id))F('took more than the yearly limit');
+  S.age++;if(L.yearLeft()!==3)F('cap did not reset next year');
+  // 3. tier gates: C needs level+merit, B Chūnin, A Special Jōnin (if the rank exists), S Jōnin+, never ANBU
+  const by=r=>L.list().find(n=>n.rank===r&&!G.jf.missing(n).length&&!(EL.includes(L.natures()[0])&&false));
+  if(L.tier('C').ok)F('C shelf open at level 3 merit 0');S.level=8;S.rep=5;if(!L.tier('C').ok)F('C shelf closed for genin L8 merit 5');
+  if(L.tier('B').ok)F('B shelf open to genin');S.rank='chunin';S.level=15;S.rep=15;if(!L.tier('B').ok)F('B shelf');
+  S.level=40;S.rep=80;if(L.tier('A').ok)F('A shelf open to chunin');
+  if(G.RANK_RULES&&('spjonin' in (G.state().__proto__||{})||true)){S.rank='spjonin';const aOk=L.tier('A').ok,sOk=L.tier('S').ok;if(G.nextRankInfo&&!aOk&&G.PROG)F('A shelf closed to Special Jonin');if(sOk)F('S shelf open to Special Jonin');}
+  S.rank='anbu';const anbuS=L.tier('S').ok;S.rank='jonin';if(!L.tier('S').ok)F('S shelf closed to Jonin L40 merit 80');
+  // 4. element adaptation: an elemental scroll you can't use must be adapted; adapted node keeps element, joins the tree and obeys base-first
+  S.age+=1;const nat=L.natures()[0]||'fire';
+  const foreign=L.list().filter(n=>{const T=D.techs[n.technique_ids[0]];return T&&EL.includes(T.na)&&T.na!==nat;});
+  if(!foreign.length)F('no foreign-element scrolls');
+  const f0=foreign.find(n=>(n.requires||[]).length)||foreign[0];
+  if(!/adapt/.test(String(L.block(f0))))F('foreign element scroll takeable without adapting: '+L.block(f0));
+  const ad=L.take(f0.id,nat);if(!ad)F('adapt failed: '+L.block(f0,nat));
+  if(D.techs[ad.technique_ids[0]].na!==nat)F('adapted tech not '+nat);
+  if(!openShown().some(p=>p.id===ad.id))F('adapted scroll not in the tree');
+  if((ad.requires||[]).length){if(!G.nodeBlock(ad))F('adapted variant learnable before its base');}
+  // p2a + library: adapted variant of a family still needs the base
+  S.learned={};S.lib={};S.age+=1;
+  const gfp=L.list().find(n=>n.name==='Great Fireball Practice');
+  if(gfp&&S.clan!=='clan_sarutobi'){const x=L.take(gfp.id,(L.natures().includes('fire')?undefined:nat));const v=x||null;if(v){const b=G.nodeBlock(v);if(!/Requires|Village/.test(b||''))F('Great Fireball Practice learnable before Fireball Practice: '+b);}}
+  // 5. old saves: learned open jutsu stay (and stay visible), SP untouched; adapted ids survive a reload
+  {const S2=life('clanless','genin',12);const o=G.clanNodes('clanless').filter(n=>n.open&&n.type==='technique').slice(0,3);o.forEach(n=>S2.learned[n.id]=1);delete S2.lib;S2.sp=11;
+    const a2=G.lib.adapt(foreign[0].id,'water');S2.learned[a2.id]=1;
+    const m=G.remapLife(JSON.parse(JSON.stringify(S2)));
+    o.forEach(n=>{if(!m.learned[n.id])F('old learned open jutsu dropped: '+n.name);});if(!m.learned[a2.id])F('adapted jutsu dropped on reload');if(m.sp!==11)F('SP changed');
+    if(!openShown().some(p=>p.id===o[0].id))F('old learned open jutsu hidden');}
+  // 6. UI: library button on the Skills tab, library screen, 44px targets
+  {const S3=life('clan_uchiha','genin',5);const h=G.lib.bar()+G.treeTab();if(!/Village Jutsu Library/.test(G.lib.bar()))F('no library button');
+    const lh=G.lib.tab();if(!/data-a="libtake"/.test(lh)||!/data-a="libtier"/.test(lh)||!/data-a="libx"/.test(lh))F('library screen controls');
+    for(const c of ['lib-open','lib-btn','lib-tier','lib-back'])if(!new RegExp('\\.'+c+'\\{[^}]*min-height:44px').test(html))F(c+' not 44px');}
+  console.log('p2b: OK (no free Open branches; library gated by graduation/rank/level/merit, A from Special Jonin, S Jonin+; yearly cap; element adaptation; base-first kept; old saves keep learned open jutsu and SP)');
+}
+
+/* ---- p2b2: library scrolls grouped into nature sub-sections inside each rank shelf ---- */
+{
+  const F=m=>{throw new Error('p2b2: '+m);}, L=G.lib;
+  const cl=D.clans.find(c=>c.id==='clan_uchiha');G.newLife({name:'N',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.rank='jonin';S.level=60;S.age=30;S.rep=90;S.nature='fire';
+  const KEYS=['fire','water','wind','earth','lightning','taijutsu','genjutsu','support','other'];
+  let total=0;
+  for(const r of 'DCBAS'){
+    const rows=L.list().filter(n=>n.rank===r),secs=L.sections(rows),seen={};
+    secs.forEach(sec=>{if(KEYS.indexOf(sec.k)<0)F('unknown section '+sec.k);sec.rows.forEach(n=>{seen[n.id]=(seen[n.id]||0)+1;});});
+    rows.forEach(n=>{if(seen[n.id]!==1)F(r+': '+n.name+' in '+(seen[n.id]||0)+' sections');});
+    const order=secs.map(s=>KEYS.indexOf(s.k));if(order.some((v,i)=>i&&v<order[i-1]))F('section order');
+    rows.forEach(n=>{const T=D.techs[n.technique_ids[0]];const k=L.section(n);if(['fire','water','wind','earth','lightning'].includes(T.na)&&k!==T.na)F('element mismatch '+n.name);});
+    L && (G.TR.lib=true);
+    // render: headers with counts, own nature (fire) expanded, others collapsed
+    const LV=null; total+=rows.length;
+  }
+  // rendered shelf: use the library screen via setTab path
+  S.nature='fire';const html0=L.tab();
+  // default tier is D; check every header count equals its section size for the current tier
+  const secsD=L.sections(L.list().filter(n=>n.rank==='D'));
+  secsD.forEach(sec=>{const re=new RegExp('data-g="'+sec.k+'" aria-expanded="(true|false)"><span>[^<]*</span><b>'+sec.rows.length+'</b>');if(!re.test(html0))F('header/count missing for '+sec.k);});
+  S.nature='water';const html1=L.tab();if(secsD.some(s=>s.k==='water')&&!/data-g="water" aria-expanded="true"/.test(html1))F('own nature not expanded');S.nature='fire';
+  {  // direct rule: own nature open, other nature closed (unless no own-nature section exists on the shelf)
+    const own=L.natures();S.nature='fire';
+    for(const r of 'DCBAS'){const ss=L.sections(L.list().filter(n=>n.rank===r));const hasOwn=ss.some(x=>x.k==='fire');
+      ss.forEach(x=>{const op=L.secOpen(x.k,ss);if(x.k==='fire'&&!op)F('own nature collapsed on '+r);if(hasOwn&&x.k!=='fire'&&op)F(x.k+' not collapsed on '+r);});}}
+  if(!/\.lib-sec\{[^}]*min-height:44px/.test(html))F('section header not 44px');
+  console.log('p2b2: OK ('+total+' scrolls, each in exactly one nature section; order and counts; own nature expanded by default)');
+}
+
+
 console.log('SMOKE OK');

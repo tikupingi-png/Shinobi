@@ -19,7 +19,7 @@ var RANK_IDX = {child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage
 var JUTSU_GATE = {D:1,C:8,B:15,A:25,S:35};          // player level needed per jutsu rank
 var JUTSU_GATE_OLD = {D:1,C:15,B:30,A:50,S:80};     // the old per-rank defaults in data.js; special nodes (e.g. min_level 85) are scaled by the same ratio
 var MPAY=0;
-var OPEN_BR = {open_ninjutsu:'Open Ninjutsu',open_taijutsu:'Open Taijutsu',open_genjutsu:'Open Genjutsu',open_support:'Open Support & Seals'};
+var OPEN_BR = {open_ninjutsu:'Library · Ninjutsu',open_taijutsu:'Library · Taijutsu',open_genjutsu:'Library · Genjutsu',open_support:'Library · Support & Seals'}; // p2b: only scrolls taken from the Village Library show here
 var TECH_RANK_MIN = {D:1,C:2,B:3,A:4,S:4}; // min ninja rank index to learn
 function techRankMin(r){var m={D:'student',C:'genin',B:'chunin',A:(RANK_IDX.spjonin!=null?'spjonin':'jonin'),S:'jonin'};return RANK_IDX[m[r]||'student']||1;} // by rank NAME so it survives P4's spjonin: A-rank from Special Jōnin, S-rank Jōnin+ (never ANBU)
 var MISSIONS = {D:{minR:2,diff:15,ryo:[300,800],xp:80,rep:1,risk:0.02},C:{minR:2,diff:30,ryo:[1000,3000],xp:170,rep:2,risk:0.06},
@@ -97,6 +97,7 @@ function short(id){return String(id||'').replace(/^clan_/,'').replace(/^village_
 function aliasClan(id){return id==='clan_kazekage_family'?'clan_sabaku':id;}
 function remapLife(s){
   if(!s)return s;
+  libRegister(s); // p2b: recreate adapted library nodes before unknown ids are dropped
   function blood(b){if(!b||!b.clan_kazekage_family)return b;b.clan_sabaku=(b.clan_sabaku||0)+b.clan_kazekage_family;delete b.clan_kazekage_family;return b;}
   function elig(e){if(!e||e.clan_kazekage_family===undefined)return e;if(e.clan_sabaku===undefined)e.clan_sabaku=e.clan_kazekage_family;delete e.clan_kazekage_family;return e;}
   if(s.clan==='clan_kazekage_family')s.clan='clan_sabaku';
@@ -282,6 +283,7 @@ function myBranches(){
   return br;
 }
 function nodeVisible(n){
+  if(n.open&&!libOwned(n))return false; // p2b: generic jutsu come from the Village Library
   var b=n.branch||'other';
   if(b.indexOf('mangekyo_')===0){
     if(!S.mk)return false; var pid='mk_'+b.slice(9);
@@ -293,6 +295,7 @@ function nodeVisible(n){
 }
 function nodeBlock(n){ // returns null if learnable, else reason
   if(S.learned[n.id])return 'learned';
+  if(n.open&&!libOwned(n))return 'Get the scroll from the Village Library';
   var r=n.requirements||{};
   var lq=nodeLv(n); if(lq>1&&S.level<lq)return 'Level '+lq;
   var ri_=techRankMin(n.rank); if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';
@@ -959,7 +962,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.17 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.18 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
@@ -980,6 +983,7 @@ function boot(){
   if(S&&S.v===2&&CLAN[S.clan]){render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
 window.ShinobiLife={canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();
 })();

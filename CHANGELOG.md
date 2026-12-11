@@ -1,5 +1,14 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.18 (2026-12-11) — Village Jutsu Library
+- **Village Jutsu Library**: the four free "Open" branches are gone. Generic jutsu now come from your village's Jutsu Library, opened with the 📚 button at the top of the Skills tab.
+- **Shelves by rank, level and merit**: D after graduating the Academy; C needs Genin, level 8 and merit 5; B needs Chūnin, level 15 and merit 15; A needs Special Jōnin, level 25 and merit 30; S needs Jōnin, level 40 and merit 50.
+- **3 scrolls a year**: you can take up to 3 scrolls a year.
+- **Scrolls sectioned by chakra nature**: inside each shelf, scrolls are grouped into collapsible sections (Fire, Water, Wind, Earth, Lightning, Taijutsu, Genjutsu, Fūinjutsu & Support, Other Ninjutsu). Your own natures start open.
+- **Adapt to your nature**: an elemental scroll outside your natures can be adapted to one of your natures.
+- **Learned with SP**: a scroll you take shows up in the skill tree under "Library · …" branches and is learned there with SP. A variant still needs its base first.
+- **Old saves**: every open jutsu you had already learned is kept, and no SP is lost.
+
 ## v0.2.17 (2026-12-11) — Kage succession by council vote
 - P4 Kage succession: the seat opens only when the Kage dies or steps down (no timer, no public contest). The Jōnin council then votes the next Kage in, weighted by rank (Special Jōnin 1, Jōnin 2, post holders and clan heads 3, elders and advisors 4, outgoing Kage's endorsement 4). Candidates are the canon successor plus a rival Jōnin, or generic Jōnin when there is no canon successor, and the player if qualified. A qualified player is asked "Stand as candidate?"; council members (Special Jōnin+) cast their weighted vote. The tally is shown in the pop-up and the log. A player who wins overrides canon from then on. Built on v0.2.16 (tl2 canon terms). The Skills-header next-rank text is shortened to "Kage: when the seat opens" and fits one line at 375 and 390. Adds a "Current Kage" view of the five great villages on the politics page.
 - S-rank missions now need Jōnin (Special Jōnin: up to A-rank)

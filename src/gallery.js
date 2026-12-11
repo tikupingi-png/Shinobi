@@ -103,3 +103,91 @@ function jgBind(){
 }
 function jgClose(){var el=$('jgal');if(el){el.classList.remove('on');el.innerHTML='';}JG.q='';JG.nature=JG.clan=JG.kg=JG.type=JG.rank='all';JG.knownOnly=false;JG.shown=JG.page;}
 var jgAPI={index:jgIndex,filter:jgFilter,known:jgKnown,counts:jgCounts,open:jutsuGallery,close:jgClose,state:function(){return JG;}};
+
+/* ---------- p2b: VILLAGE JUTSU LIBRARY (replaces the free 'Open' branches) ----------
+   Generic (open) jutsu are no longer free tree branches. You take a scroll from your village's library, gated by rank, level and merit;
+   the scroll then shows in your skill tree (Library branches) and is learned there with SP (p2a base-before-variant still applies).
+   Elemental scrolls you can't use can be ADAPTED to one of your natures (a new node + technique, e.g. "Water Release: ..."). Old saves keep every learned open jutsu. */
+var LIB_EL=['fire','water','wind','earth','lightning'],LIB_ELN={fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'};
+var LIB_PER_YEAR=3;
+var LIB_TIER={ // rank by NAME (spjonin-safe), never 'anbu'
+  D:{rank:'genin',lv:1,merit:0,t:'Academy graduates (Genin)'},
+  C:{rank:'genin',lv:8,merit:5,t:'Genin, level 8, merit 5'},
+  B:{rank:'chunin',lv:15,merit:15,t:'Chūnin, level 15, merit 15'},
+  A:{rank:'spjonin',lv:25,merit:30,t:'Special Jōnin, level 25, merit 30'},
+  S:{rank:'jonin',lv:40,merit:50,t:'Jōnin, level 40, merit 50'}};
+function lib(){if(!S.lib||typeof S.lib!=='object')S.lib={};return S.lib;}
+function libOwned(n){return !!(S&&(S.learned[n.id]||(S.lib&&S.lib[n.id])));}
+function libMerit(){var m=(S.rep||0);if(typeof S.villageStanding==='number')m+=Math.round((S.villageStanding-50)/2);return Math.max(0,Math.round(m));}
+function libRankIdx(name){if(name==='spjonin'&&RANK_IDX.spjonin==null)name='jonin';return RANK_IDX[name];}
+function libTierBlock(r){var T=LIB_TIER[r]||LIB_TIER.S,rows=[];
+  rows.push({ok:RANK_IDX[S.rank]>=libRankIdx(T.rank),t:(T.rank==='genin'?'Graduate the Academy':RANKS[libRankIdx(T.rank)]+' rank or higher')});
+  if(T.lv>1)rows.push({ok:S.level>=T.lv,t:'Level '+T.lv+' (now '+S.level+')'});
+  if(T.merit)rows.push({ok:libMerit()>=T.merit,t:'Merit '+T.merit+' (now '+libMerit()+')'});
+  var bad=rows.filter(function(x){return !x.ok;})[0];return {ok:!bad,why:bad?bad.t:null,rows:rows};}
+function libNatures(){var s={};if(S.nature)s[S.nature]=1;(S.natures||[]).forEach(function(n){s[n]=1;});return LIB_EL.filter(function(e){return s[e];});}
+function libNa(n){var T=D.techs[(n.technique_ids||[])[0]];return T&&LIB_EL.indexOf(T.na)>=0?T.na:null;}
+function libYearLeft(){var y=S.libY||{};return y.a===S.age?Math.max(0,LIB_PER_YEAR-(y.n||0)):LIB_PER_YEAR;}
+function libAdaptName(name,el){var E=LIB_ELN[el];return /^(Fire|Water|Wind|Earth|Lightning) Release:/.test(name)?name.replace(/^(Fire|Water|Wind|Earth|Lightning) Release:/,E+' Release:'):name+' ('+E+' style)';}
+function libAdapt(id,el){ // register (idempotent) the adapted copy of open node id for element el; returns the node
+  var aid=id+'@'+el;if(OPEN_BY_ID[aid])return OPEN_BY_ID[aid];var o=OPEN_BY_ID[id];if(!o||LIB_EL.indexOf(el)<0)return null;
+  var cp={};for(var k in o)cp[k]=o[k];cp.id=aid;cp.adapt=el;cp.aof=id;cp.aname=o.aname||o.name;cp.name=libAdaptName(o.name,el);
+  var tid=(o.technique_ids||[])[0],T=D.techs[tid];if(T){var nt=tid+'@'+el,TT={};for(var q in T)TT[q]=T[q];TT.n=libAdaptName(T.n,el);TT.na=el;TT.d=(T.d||'')+' Adapted to '+LIB_ELN[el]+' Release from a village library scroll.';D.techs[nt]=TT;cp.technique_ids=[nt].concat((o.technique_ids||[]).slice(1));}
+  OPEN_BY_ID[aid]=cp;OPEN_NODES.push(cp);
+  cp.requires=(o.requires||[]).map(function(r){var p=OPEN_BY_ID[r];var pn=p&&libNa(p);return (pn&&pn!==el)?(libAdapt(r,el)||{}).id||r:r;});
+  JF_IDX={};if(typeof JG!=='undefined'){JG.idx=null;JG.map=null;}return cp;}
+function libRegister(s){ // old saves / reloads: recreate adapted nodes named in lib or learned
+  if(!s)return s;Object.keys(s.lib||{}).concat(Object.keys(s.learned||{})).forEach(function(id){var m=/^(.*)@(fire|water|wind|earth|lightning)$/.exec(id);if(m)libAdapt(m[1],m[2]);});return s;}
+function libList(){return OPEN_NODES.filter(function(n){return !n.adapt&&n.src!==S.clan&&n.type==='technique';});}
+function libScrollBlock(n,el){ // null = you may take it (n = original; el = adapt target or undefined)
+  if(!S.alive)return 'You are dead';var tb=libTierBlock(n.rank);if(!tb.ok)return tb.why;
+  var na=libNa(n),me=libNatures();
+  if(el){if(!na)return 'Not an elemental scroll';if(me.indexOf(el)<0)return 'You cannot use '+LIB_ELN[el];var a=libAdapt(n.id,el);if(libOwned(a))return 'Already taken';}
+  else{if(libOwned(n))return 'Already taken';if(na&&me.length&&me.indexOf(na)<0)return 'Needs '+LIB_ELN[na]+' nature (adapt it)';}
+  if(libYearLeft()<=0)return 'Library limit: '+LIB_PER_YEAR+' scrolls a year';
+  return null;}
+function libTake(id,el){var n=OPEN_BY_ID[id];if(!n||n.adapt)return false;if(libScrollBlock(n,el))return false;
+  var t=el?libAdapt(id,el):n;lib()[t.id]=1;var y=S.libY||{};if(y.a!==S.age)y={a:S.age,n:0};y.n++;S.libY=y;
+  log('📚 Took the scroll '+t.name+' from the Village Library. Learn it in your skill tree.','good');save();return t;}
+var LIBV={tier:'D',open:{}};
+/* p2b2: sub-sections by chakra nature inside each rank shelf */
+var LIB_SEC=[['fire','🔥 Fire'],['water','💧 Water'],['wind','🌪️ Wind'],['earth','⛰️ Earth'],['lightning','⚡ Lightning'],['taijutsu','🥋 Taijutsu'],['genjutsu','👁️ Genjutsu'],['support','📜 Fūinjutsu & Support'],['other','🌀 Other Ninjutsu']];
+function libSection(n){
+  var T=D.techs[(n.technique_ids||[])[0]]||{},na=libNa(n);
+  if(na)return na;
+  if(T.t==='taijutsu')return 'taijutsu'; if(T.t==='genjutsu')return 'genjutsu';
+  if(T.t==='fuinjutsu'||T.t==='sensory'||T.t==='tool'||T.t==='utility')return 'support';
+  return 'other';}
+function libSections(rows){var g={},out=[];rows.forEach(function(n){var k=libSection(n);(g[k]=g[k]||[]).push(n);});
+  LIB_SEC.forEach(function(s){if(g[s[0]])out.push({k:s[0],label:s[1],rows:g[s[0]]});});return out;}
+function libSecOpen(k,secs){var key=LIBV.tier+'|'+k;if(LIBV.open[key]!=null)return !!LIBV.open[key];var me=libNatures();if(me.indexOf(k)>=0)return true;if(secs&&secs.length&&secs[0].k===k&&!secs.some(function(x){return me.indexOf(x.k)>=0;}))return true;return !me.length&&['taijutsu','genjutsu','support','other'].indexOf(k)>=0;}
+function libraryTab(){
+  var vn=(typeof vname==='function'?vname(S.village):'Village'),me=libNatures(),list=libList();
+  var h='<div class="lib"><div class="lib-top"><button class="lib-back" data-a="libx">‹ Skill tree</button><div class="lib-title">📚 '+esc(vn)+' Jutsu Library</div></div>';
+  h+='<div class="lib-info muted">Merit <b>'+libMerit()+'</b> · Scrolls left this year <b>'+libYearLeft()+'</b>/'+LIB_PER_YEAR+' · Your natures: <b>'+(me.length?me.map(function(e){return LIB_ELN[e];}).join(', '):'none')+'</b></div>';
+  h+='<div class="lib-tiers">'+'DCBAS'.split('').map(function(r){var ok=libTierBlock(r).ok;return '<button class="lib-tier'+(LIBV.tier===r?' on':'')+(ok?'':' lk')+'" data-a="libtier" data-g="'+r+'">'+(ok?'':'🔒 ')+r+'</button>';}).join('')+'</div>';
+  var tb=libTierBlock(LIBV.tier);
+  h+='<div class="lib-req">'+esc(LIBV.tier)+'-rank shelf: '+tb.rows.map(function(x){return '<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.t)+'</span>';}).join(' ')+'</div>';
+  var rows=list.filter(function(n){return n.rank===LIBV.tier;}).sort(function(a,b){return nodeLv(a)-nodeLv(b)||a.name.localeCompare(b.name);});
+  function rowHTML(n){var h='';var T=D.techs[(n.technique_ids||[])[0]]||{},na=libNa(n),own=libOwned(n),b=libScrollBlock(n),fm=famMissing(n);
+    var ad=na&&me.length&&me.indexOf(na)<0?me.map(function(e){var a=OPEN_BY_ID[n.id+'@'+e];return {e:e,own:a&&libOwned(a),b:libScrollBlock(n,e)};}):[];
+    h+='<div class="lib-row"><div class="lib-n"><b>'+esc(n.name)+'</b><small>'+esc(T.t||'')+(na?' · '+jgEl(na)+' '+LIB_ELN[na]:'')+' · Lv '+nodeLv(n)+(fm.length?' · Requires '+esc(fm[0].name)+' first':'')+'</small></div>';
+    if(own)h+='<span class="lib-own">✓ In your tree</span>';
+    else if(ad.length)h+=ad.map(function(x){return x.own?'<span class="lib-own">✓ '+LIB_ELN[x.e]+'</span>':'<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id+'@'+x.e)+'"'+(x.b?' disabled title="'+esc(x.b)+'"':'')+'>Adapt → '+LIB_ELN[x.e]+'</button>';}).join('');
+    else h+='<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id)+'"'+(b?' disabled title="'+esc(b)+'"':'')+'>'+(b&&!tb.ok?'🔒':'Take scroll')+'</button>';
+    h+='</div>';return h;}
+  h+='<div class="lib-list">';
+  libSections(rows).forEach(function(sec){var op=libSecOpen(sec.k,libSections(rows));
+    h+='<button class="lib-sec'+(op?' on':'')+'" data-a="libsec" data-g="'+esc(sec.k)+'" aria-expanded="'+(op?'true':'false')+'"><span>'+(op?'▾':'▸')+' '+sec.label+'</span><b>'+sec.rows.length+'</b></button>';
+    if(op)h+='<div class="lib-secbody" data-sec="'+esc(sec.k)+'">'+sec.rows.map(rowHTML).join('')+'</div>';});
+  if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
+  return h+'</div></div>';
+}
+function libBarHTML(){var n=libList().filter(function(x){return libOwned(x);}).length;
+  return '<button class="lib-open" data-a="lib">📚 Village Jutsu Library <small>'+(RANK_IDX[S.rank]>=RANK_IDX.genin?libYearLeft()+' scroll'+(libYearLeft()===1?'':'s')+' left this year':'opens when you graduate')+'</small></button>';}
+function libAction(a,g){
+  if(a==='lib'){TR.lib=true;render();return true;} if(a==='libx'){TR.lib=false;render();return true;}
+  if(a==='libtier'){LIBV.tier=g;render();return true;}
+  if(a==='libsec'){var sk=LIBV.tier+'|'+g;var ss=libSections(libList().filter(function(n){return n.rank===LIBV.tier;}));LIBV.open[sk]=!libSecOpen(g,ss);render();return true;}
+  if(a==='libtake'){var m=/^(.*?)(?:@(fire|water|wind|earth|lightning))?$/.exec(g);var t=libTake(m[1],m[2]);if(t)toast('📜 '+t.name+' added to your skill tree');render();return true;}
+  return false;}
