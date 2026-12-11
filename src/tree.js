@@ -70,7 +70,7 @@ function trTag(n){
 var T_LOCK='<svg viewBox="0 0 12 14" width="11" height="12"><rect x="1.5" y="6" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function trNodeHTML(p){
   var n=p.n,st=trState(n),tag=trTag(n),badge=st==='have'?'✓':st==='open'?'+':T_LOCK,lvq=nodeLv(n),lvs=(st==='lock'&&lvq>1&&S.level<lvq)?'<em class="tn-lv">Lv '+lvq+'</em>':'';
-  return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-T_R)+'px" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
+  return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-T_R)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
     '<span class="tn-c"><span class="tn-r">'+n.rank+'</span><i class="tn-b">'+badge+'</i>'+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
 }
 function trBuild(){
@@ -85,8 +85,9 @@ function reqRows(n){
   var r=n.requirements||{},rows=[],c=CLAN[S.clan],cost=n.sp_cost||1;
   rows.push({ok:S.sp>=cost,t:cost+' skill point'+(cost===1?'':'s')+' (you have '+S.sp+')'});
   var lq=nodeLv(n);if(lq>1)rows.push({ok:S.level>=lq,t:'Level '+lq+' (now '+S.level+')'});
-  var ri_=TECH_RANK_MIN[n.rank]||1;rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});
-  (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Learn '+(p?p.name:id)+' first',nid:(p&&nodeVisible(p))?id:null});});
+  var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});
+  (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
+  famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
   Object.keys(r.min_stats||{}).forEach(function(s){rows.push({ok:S.stats[s]>=r.min_stats[s],t:STAT_LABEL[s]+' '+r.min_stats[s]+' (now '+S.stats[s]+')'});});
   (r.events||[]).forEach(function(id){var ev=(c.events||[]).filter(function(e){return e.id===id;})[0];rows.push({ok:!!S.done[id],t:'Clan event: '+(ev?ev.name:id)});});

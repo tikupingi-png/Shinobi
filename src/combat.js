@@ -321,21 +321,56 @@ var GEAR_NAMES={weapon:{D:['Worn kunai set'],C:['Steel kunai set','Weighted shur
 var BUFF_ITEMS=[{n:'Soldier pill',k:'atk',lab:'attack'},{n:'Iron tea',k:'def',lab:'defence'}];
 function inv(){if(!S.inv)S.inv={scrolls:[],gear:{weapon:null,armor:null,charm:null},buffs:[]};var i=S.inv;if(!i.scrolls)i.scrolls=[];if(!i.gear)i.gear={weapon:null,armor:null,charm:null};if(!i.buffs)i.buffs=[];return i;}
 function tickBuffs(){var iv=inv();iv.buffs.forEach(function(b){b.f--;});iv.buffs=iv.buffs.filter(function(b){return b.f>0;});}
+/* ---------- jutsu families (p2a): a BASE jutsu must be learned before ANY of its variants ----------
+   Most chains already sit in node.requires; this adds the missing ones (open copies lose clan-only prerequisites, and a few variants had none).
+   JF_PAIRS = hand-checked [variant name, [base names, any one is enough]]; JF_RX = whole families by name, so future library jutsu (Hiraishin Giri, Rasenshuriken, Raikiri...) are covered. */
+var JF_PAIRS=[
+  ['Great Fireball Practice',['Fireball Practice']],['Fire Release: Great Fireball Technique',['Great Fireball Practice']],
+  ['Clone Ambush',['Clone Technique']],['Shadow Clone Technique',['Clone Technique']],['Shadow Clone Drill',['Clone Technique']],['Water Clone',['Clone Technique']],
+  ['Multi Shadow Clone Technique',['Shadow Clone Technique','Shadow Clone Drill']],
+  ['Water Release: Water Dragon Bullet',['Water Release: Water Bullet']],
+  ['Great Spiralling Sphere',['Spiralling Sphere']],['Flying Thunder Flash',['Flying Thunder Step']],['Yellow Flash',['Flying Thunder Step']],
+  ['Lightning Tempest',['Lightning Edge']],['Mystical Palm: Deep Mending',['Mystical Palm']]
+];
+var JF_RX=[
+  {fam:'Hiraishin',bases:['Flying Thunder God Technique','Hiraishin','Flying Thunder Step'],rx:/hiraishin|flying thunder/i},
+  {fam:'Rasengan',bases:['Rasengan','Spiralling Sphere'],rx:/rasen|spiralling sphere/i},
+  {fam:'Chidori',bases:['Chidori','Lightning Edge'],rx:/chidori|raikiri/i}
+];
+var JF_IDX={};
+function jfIndex(clan){if(JF_IDX[clan])return JF_IDX[clan];var ix={};clanNodes(clan).forEach(function(n){if(n.type!=='technique'||(n.branch||'').indexOf('mangekyo')===0)return;(ix[n.name]=ix[n.name]||[]).push(n);});return JF_IDX[clan]=ix;}
+function jfGroups(n){var g=[];JF_PAIRS.forEach(function(p){if(p[0]===n.name)g.push(p[1]);});JF_RX.forEach(function(f){if(f.bases.indexOf(n.name)<0&&f.rx.test(n.name))g.push(f.bases);});return g;}
+function jfMissing(n,learned,clan){ // unmet base groups for this clan: [{name,node}]. A base nobody in this tree can learn is not required.
+  var out=[],ix=jfIndex(clan);if(!n||n.type!=='technique')return out;
+  jfGroups(n).forEach(function(names){var cands=[];names.forEach(function(nm){(ix[nm]||[]).forEach(function(c){if(c.id!==n.id)cands.push(c);});});
+    if(!cands.length)return; if(cands.some(function(c){return learned[c.id];}))return; out.push({name:cands[0].name,node:cands[0]});});
+  return out;
+}
+function famMissing(n){return jfMissing(n,S.learned,S.clan);}
+function famBlock(n){var m=famMissing(n);return m.length?'Requires '+m[0].name:null;}
+function jfReward(n,d){ // a reward variant whose base is unknown turns into that base (or null if the base can't be given either)
+  d=d||0;var m=n?famMissing(n):[];if(!m.length||d>6)return n;return jfReward(m[0].node,d+1);}
+function jfMigrate(s){ // old saves: a learned variant without its base gets the base added quietly (nothing is removed, no SP, no log)
+  if(!s||!s.learned||!CLAN[s.clan])return s;var guard=0,ch=true;
+  while(ch&&guard++<12){ch=false;Object.keys(s.learned).forEach(function(id){if(!s.learned[id])return;var n=nodeForClan(s.clan,id);if(!n)return;
+    jfMissing(n,s.learned,s.clan).forEach(function(m){if(!s.learned[m.node.id]){s.learned[m.node.id]=1;ch=true;}});});}
+  return s;}
 function nodeForTech(tid){var ns=clanNodes(S.clan);for(var i=0;i<ns.length;i++){var n=ns[i];if(n.type==='technique'&&(n.technique_ids||[]).indexOf(tid)>=0)return n;}return null;}
 function tqBlock(n,strict){ // null = learnable. Steals from enemies only respect the level gate; scrolls also respect the ninja-rank gate.
   if(S.learned[n.id])return 'known'; var lq=nodeLv(n); if(lq>1&&S.level<lq)return 'Level '+lq;
-  if(strict){var ri_=TECH_RANK_MIN[n.rank]||1;if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';}
+  if(strict){var ri_=techRankMin(n.rank);if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';}
   for(var i=0;i<(n.requires||[]).length;i++)if(!S.learned[n.requires[i]])return 'Learn a prerequisite first';
+  var fb=famBlock(n);if(fb)return fb;
   var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'Needs '+(D.kgs[kgs[j]]?D.kgs[kgs[j]].name:kgs[j]);
   return null;
 }
-function grantNode(n){S.learned[n.id]=1;(n.effects||[]).forEach(function(e){if(e.kind==='stat'&&S.stats[e.stat]!=null)S.stats[e.stat]=clamp(S.stats[e.stat]+(+e.value||0),0,100);});log('🌀 Learned '+n.name+' ('+n.rank+'-rank).','good');if(hasKG('kg_sharingan')&&n.branch==='sharingan')addMastery('kg_sharingan',4);}
+function grantNode(n){famMissing(n).forEach(function(m){S.learned[m.node.id]=1;}); S.learned[n.id]=1;(n.effects||[]).forEach(function(e){if(e.kind==='stat'&&S.stats[e.stat]!=null)S.stats[e.stat]=clamp(S.stats[e.stat]+(+e.value||0),0,100);});log('🌀 Learned '+n.name+' ('+n.rank+'-rank).','good');if(hasKG('kg_sharingan')&&n.branch==='sharingan')addMastery('kg_sharingan',4);}
 function scrollName(tid){var T=D.techs[tid];return T?T.n:tid;}
 function rwPickScroll(rk){
   var have={};inv().scrolls.forEach(function(x){have[x]=1;});var ord='DCBAS',ix=ord.indexOf(rk),want=[rk];if(ix>0)want.push(ord.charAt(ix-1));if(ix<4&&R()<0.25)want=[ord.charAt(ix+1)];
   var pool=clanNodes(S.clan).filter(function(n){if(n.type!=='technique'||S.learned[n.id]||!nodeVisible(n)||(n.branch||'').indexOf('mangekyo')===0)return false;var t=n.technique_ids&&n.technique_ids[0];if(!t||have[t]||!D.techs[t])return false;if(want.indexOf(n.rank)<0)return false;
     var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);return kgs.every(function(k){return hasKG(k);});});
-  return pool.length?pickA(pool).technique_ids[0]:null;
+  if(!pool.length)return null;var pk=jfReward(pickA(pool)),pt=pk&&pk.technique_ids&&pk.technique_ids[0];return (pt&&!have[pt]&&!S.learned[pk.id]&&D.techs[pt])?pt:null;
 }
 function dropRewards(o){ // o: {kind:'mission'|'feud'|'duel', rank, tough, lvdiff, spar, techs:[ids]} -> array of {i,t,learn?}
   var rk=RW.ryo[o.rank]?o.rank:'C',out=[],iv=inv();
@@ -346,7 +381,7 @@ function dropRewards(o){ // o: {kind:'mission'|'feud'|'duel', rank, tough, lvdif
   // jutsu from the rival
   var jc=(o.kind==='mission'?RW.jutsu.mission[rk]:RW.jutsu[o.kind]||0.2)*m*cm;
   if((o.techs||[]).length&&R()<Math.min(0.85,jc)){
-    var cand=[],seen={};(o.techs||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var n=nodeForTech(t);if(n&&!tqBlock(n,false))cand.push(n);});
+    var cand=[],seen={};(o.techs||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var n=nodeForTech(t);n=n&&jfReward(n);if(n&&!tqBlock(n,false)&&cand.indexOf(n)<0)cand.push(n);});
     if(cand.length){var pn=pickA(cand);grantNode(pn);out.push({i:'📜',t:'You learned '+pn.name+'! ('+pn.rank+'-rank, taken from your opponent)',learn:pn.name});}
   }
   if(R()<RW.scroll[rk]*m*cm){var st=rwPickScroll(rk);if(st){iv.scrolls.push(st);out.push({i:'📜',t:'Rare scroll: '+scrollName(st)+' (use it in the Ninja tab)'});}}
@@ -380,7 +415,7 @@ function satchelHTML(){
   if(iv.buffs.length)h+='<div class="stat"><span>💊 Active</span><b style="font-size:12px;text-align:right">'+iv.buffs.map(function(b){return esc(b.n)+' ('+b.f+' fights)';}).join(', ')+'</b></div>';
   h+='</div>';
   if(iv.scrolls.length){h+='<div class="muted" style="margin:4px 0">Rare scrolls — use one to learn that jutsu (level and rank gates apply):</div>';
-    iv.scrolls.forEach(function(t){var T=D.techs[t],n=nodeForTech(t),b=n?tqBlock(n,true):'Not for your clan';h+=act('scroll',t,'📜 '+esc(scrollName(t)),(T?T.r+'-rank · ':'')+(b&&b!=='known'?'Needs: '+esc(b):'Ready to use'),!!(b&&b!=='known'));});}
+    iv.scrolls.forEach(function(t){var T=D.techs[t],n=nodeForTech(t),b=n?tqBlock(n,true):'Not for your clan';h+=act('scroll',t,'📜 '+esc(scrollName(t)),(T?T.r+'-rank · ':'')+(b&&b!=='known'?(/^Requires /.test(b)?'':'Needs: ')+esc(b):'Ready to use'),!!(b&&b!=='known'));});}
   else h+='<div class="muted">No scrolls yet. Win fights and missions — rivals can teach you their jutsu, and tougher foes drop better loot.</div>';
   return h;
 }

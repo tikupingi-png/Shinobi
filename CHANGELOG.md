@@ -1,5 +1,11 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.16 (2026-12-11) — jutsu base gate
+- A variant stays locked with "Requires <base>" until its base is learned (Rasengan, Chidori, Fireball, Clone lines and more).
+- Rewards that would give a variant give the base instead.
+- Old saves get missing bases added.
+- S-rank jutsu need Jōnin and A-rank needs Special Jōnin.
+
 ## v0.2.15 (2026-12-11) — hard timeline
 - **Canon lifespans**: every canon character has a birth year and a death year, and nobody appears outside them. Sasuke can't exist in the founding era, and Madara can't be met in the Naruto era.
 - **Old saves purged on load**: on load, every year and when you continue as a child, people who aren't alive in the current year are removed from People and bonds, known flags with no meeting record are wiped, and a canon partner who is no longer alive is retired as widowed.

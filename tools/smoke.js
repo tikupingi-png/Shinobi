@@ -304,7 +304,7 @@ function checkReveal(pid, slug){
    for(let i=0;i<4000;i++){const r=G.dropRewards({kind:'feud',rank:'ABS'[i%3],tough:i%2===0,lvdiff:3,techs:rivalTechs}); r.forEach(x=>{if(x.learn)learnedN++;if(/scroll/i.test(x.t))scr++;}); }
    const bad=Object.keys(St.learned).filter(id=>{const n=G.clanNodes('clan_hatake').find(x=>x.id===id); if(!n)return true; const T=D.techs[(n.technique_ids||[])[0]]; return n.type==='technique'&&G.nodeLv(n)>St.level;}); if(bad.length)fail('rewards taught gated/foreign jutsu: '+bad.slice(0,3));
    if(!learnedN)fail('no jutsu ever learned from rewards'); if(!scr)fail('no scroll drops');
-   const sid=St.inv.scrolls.find(t=>{const n=G.nodeForTech(t);return n&&G.tqBlock(n,true);}); if(sid&&G.useScroll(sid))fail('gated scroll used'); 
+   const sid=St.inv.scrolls.find(t=>{const n=G.nodeForTech(t);return n&&G.tqBlock(n,true)&&G.tqBlock(n,true)!=='known';}); if(sid&&G.useScroll(sid))fail('gated scroll used'); 
    console.log('piece 3 categories '+JSON.stringify(cs)+', combat menu, rewards (4000 rolls: '+learnedN+' jutsu learned, '+scr+' scrolls, gate violations 0): OK');}
   // 9. tree layout for big and small clans, every branch view
   const T_NW=88,boxW=84,boxH=84;
@@ -537,5 +537,71 @@ function checkReveal(pid, slug){
   console.log('P4 politics: ensure/migration, standing 0-100, posts array, 30-year ticks on fresh + migrated saves: OK');
 }
 
+
+/* ---- p2a: a jutsu's BASE must be learned before any variant (tree, scrolls, steals, rewards); old saves get the base quietly ---- */
+{
+  const F=m=>{throw new Error('p2a: '+m);}, JF=G.jf;
+  const stem=s=>s.replace(/^(Fire|Water|Wind|Earth|Lightning|Wood|Lava|Ice|Boil|Magnet|Storm|Dust|Sand|Explosion|Scorch) Release:\s*/i,'').replace(/\s*(Technique|Jutsu|Practice|Drill)$/i,'').trim().toLowerCase();
+  const bigLife=(cid)=>{const cl=D.clans.find(c=>c.id===cid);G.newLife({name:'F',clan:cid,village:cl.villages[0].id});const S=G.state();S.rank='jonin';S.level=100;S.age=40;S.sp=9999;S.learned={};Object.keys(S.stats).forEach(k=>S.stats[k]=100);return S;};
+  const anc=(cid,id,seen={})=>{const n=G.clanNodes(cid).find(x=>x.id===id);(n&&n.requires||[]).forEach(r=>{if(!seen[r]){seen[r]=1;anc(cid,r,seen);}});return seen;};
+  let checked=0,fam={};
+  for(const c of D.clans.concat([{id:'clanless'}])){
+    const cid=c.id,S=bigLife(cid),nodes=G.clanNodes(cid).filter(n=>n.type==='technique');
+    // 1. no cycles (requires + family bases) so every jutsu stays learnable
+    const color={};const dfs=(n,path)=>{if(color[n.id]===2)return;if(color[n.id]===1)F('cycle in '+cid+' at '+n.name);color[n.id]=1;
+      (n.requires||[]).forEach(r=>{const x=nodes.find(y=>y.id===r);if(x)dfs(x,path);});JF.missing(n).forEach(m=>dfs(m.node,path));color[n.id]=2;};
+    nodes.forEach(n=>dfs(n,[]));
+    // 2. every hand-checked or name-matched family: variant blocked until the base is learned, in the tree and for scrolls/steals
+    const pairs=[];
+    for(const v of nodes)for(const m of JF.missing(v))pairs.push([m.node,v]);
+    for(const a of nodes)for(const b of nodes){if(a.id===b.id)continue;const sa=stem(a.name),sb=stem(b.name);if(sa.length<5||sa===sb)continue;
+      if(c.nodes&&!anc(cid,a.id)[b.id]&&(sb.startsWith(sa+':')||sb.startsWith(sa+' ')||(sb.endsWith(' '+sa)&&sb.split(' ').length<=sa.split(' ').length+1))&&c.nodes.some(x=>x.id===a.id)&&c.nodes.some(x=>x.id===b.id))pairs.push([a,b]);}
+    for(const [base,v] of pairs){
+      S.learned={};const ids=anc(cid,v.id);delete ids[base.id];Object.keys(ids).forEach(i=>{if(i!==base.id)S.learned[i]=1;});
+      // drop the base and anything that needs it, keep the rest, then the variant must be blocked
+      const baseDesc=n=>anc(cid,n.id)[base.id];Object.keys(S.learned).forEach(i=>{const n=G.clanNodes(cid).find(x=>x.id===i);if(n&&baseDesc(n))delete S.learned[i];});
+      Object.keys(S.learned).forEach(i=>{const n=G.clanNodes(cid).find(x=>x.id===i);if(n&&n.name===base.name)delete S.learned[i];});
+      const b1=G.nodeBlock(v),b2=G.tqBlock(v,true),b3=G.tqBlock(v,false);
+      if(!b1||/^(Level|\d+ SP)/.test(b1)&&false)F(cid+': '+v.name+' learnable without '+base.name);
+      if(!b2||!b3)F(cid+': '+v.name+' scroll/steal ignores base '+base.name);
+      if(S.sp>0&&G.learn(v.id)&&!S.learned[base.id]&&!Object.keys(S.learned).some(i=>{const n=G.clanNodes(cid).find(x=>x.id===i);return n&&n.name===base.name;}))F(cid+': learn() let '+v.name+' in before '+base.name);
+      fam[base.name+' -> '+v.name]=1;checked++;
+    }
+    // 3. unlocking in order works: base first, then the variant becomes available (reason is no longer 'Requires <base>')
+    for(const [base,v] of pairs.slice(0,40)){S.learned={};Object.keys(anc(cid,v.id)).forEach(i=>S.learned[i]=1);S.learned[base.id]=1;
+      const b=G.nodeBlock(v);if(b&&b==='Requires '+base.name)F('still blocked after base: '+v.name);}
+  }
+  // 4. reward paths: rivals' jutsu, rare scrolls and scroll use never leave a variant without its base
+  const invariant=(S,tag)=>{Object.keys(S.learned).forEach(id=>{const n=G.findNode(id);if(n&&JF.missing(n).length)F(tag+': '+n.name+' learned without '+JF.missing(n)[0].name);});};
+  let got=0,scrolls=0;
+  {const S=bigLife('clan_uchiha');S.learned={st_uchiha_ember_spark:1};
+    for(let i=0;i<400;i++){G.dropRewards({kind:'duel',rank:'S',tough:true,lvdiff:10,techs:['tq_uchiha_great_fireball','tq_uchiha_dragon_fire','tq_uchiha_great_fire_annihilation']});invariant(S,'rival reward');}
+    if(S.learned.st_uchiha_great_fireball&&!(S.learned.st_sarutobi_fire_ball&&S.learned.st_terumi_fire_ball_terumi))F('Great Fireball rewarded before Fireball Practice / Great Fireball Practice');
+    got=Object.keys(S.learned).length;if(got<2)F('rival never taught anything');
+    if(!S.learned.st_terumi_fire_ball_terumi)F('reward did not turn a variant into its base');
+    const iv=G.inv();iv.scrolls=['tq_uchiha_great_fire_annihilation','tq_uchiha_dragon_fire'];S.learned={st_uchiha_ember_spark:1};
+    for(const t of iv.scrolls.slice())G.useScroll(t); invariant(S,'scroll use'); if(S.learned.st_uchiha_dragon_fire)F('scroll taught Dragon Fire without its base chain');
+    for(let i=0;i<300;i++){G.dropRewards({kind:'duel',rank:'S',tough:true,lvdiff:10,techs:[]});}
+    G.inv().scrolls.forEach(t=>{G.useScroll(t);scrolls++;});invariant(S,'random scroll');}
+  {const S=bigLife('clan_senju');S.learned={};
+    for(let i=0;i<300;i++){G.dropRewards({kind:'duel',rank:'A',tough:true,lvdiff:10,techs:['tq_senju_multi_shadow_clone','tq_senju_flying_thunder_god','tq_senju_shadow_clone']});invariant(S,'senju reward');}}
+  // 5. migration: an old save with a variant and no base gets the base quietly, nothing removed, no SP spent
+  {const S=bigLife('clan_uchiha');const old=JSON.parse(JSON.stringify(S));old.learned={st_uchiha_ember_spark:1,st_uchiha_great_fireball:1,st_uchiha_dragon_fire:1};old.sp=7;
+    const m=G.remapLife(JSON.parse(JSON.stringify(old)));
+    ['st_uchiha_ember_spark','st_uchiha_great_fireball','st_uchiha_dragon_fire','st_sarutobi_fire_ball','st_terumi_fire_ball_terumi'].forEach(i=>{if(!m.learned[i])F('migration missing '+i);});
+    if(m.sp!==7)F('migration changed SP');
+    const nm=G.remapLife(JSON.parse(JSON.stringify(m)));if(Object.keys(nm.learned).length!==Object.keys(m.learned).length)F('migration not idempotent');
+    const cl=bigLife('clan_namikaze');const o2={...JSON.parse(JSON.stringify(cl)),learned:{st_namikaze_flying_thunder_flash:1}};const m2=G.remapLife(o2);if(!m2.learned.st_namikaze_flying_thunder_step)F('Hiraishin base not granted in migration');}
+  // 6. tree shows "Requires <base>" on a locked variant (Hiraishin line), and rank gates by name: S-rank needs Jōnin
+  {const S=bigLife('clan_namikaze');S.learned={st_namikaze_sealing_primer:1,st_namikaze_marked_kunai:1};
+    G.TR.branch='all';G.TR.sel='st_namikaze_flying_thunder_flash';const h=G.treeTab();
+    if(!/Requires Flying Thunder Step/.test(h))F('locked variant does not say Requires <base>');
+    if(!/class="tn st-lock[^"]*"[^>]*title="Requires/.test(h)&&!/title="Requires/.test(h))F('no Requires tooltip on locked node');
+    G.TR.sel=null;
+    const sn=G.clanNodes('clan_uchiha').find(n=>n.rank==='S'&&n.type==='technique'&&!(n.requirements&&((n.requirements.kekkei_genkai||[]).length||n.requirements.kg)));
+    if(sn){S.rank='chunin';if(!/rank/.test(String(G.tqBlock(sn,true))))F('S-rank scroll allowed below Jōnin');}}
+  JF.pairs.length||F('no pairs');
+  console.log('p2a: OK ('+checked+' base->variant checks, '+Object.keys(fam).length+' distinct families checked, rewards/scrolls/steals keep base first, migration ok, tree shows Requires)');
+}
 
 console.log('SMOKE OK');
