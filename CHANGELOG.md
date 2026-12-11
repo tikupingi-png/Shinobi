@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.12 (2026-12-11) — phase 1C: vertical skill tree
+- The skill tree is centred and scrolls only up and down, with no sideways panning.
+- The root and branch hubs sit on the centre line, branches are stacked, and each rank row holds up to 4 nodes.
+- Branch tabs wrap instead of scrolling sideways, and the legend says "scroll up and down".
+
 ## v0.2.11 (2026-12-11) — phase 1B: meeting people, dialogue and separate caps
 - **Met flags**: you can only talk to canon shinobi you've met. Your village's Kage counts as known, and you meet others through clan, village, feud and mission events. Unmet shinobi are collapsed into one locked line in the People tab.
 - **Dialogue** varies with your standing and doesn't repeat back to back.

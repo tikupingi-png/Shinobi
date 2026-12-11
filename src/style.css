@@ -94,7 +94,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .stbr{flex:none;background:#0b0b0b;border:1px solid #4a0a0a;color:#cfa0a0;border-radius:14px;padding:6px 11px;font-size:12px;white-space:nowrap;min-height:44px}
 .stbr i{font-style:normal;opacity:.7;margin-left:3px}.stbr.can{border-color:#c1121f;color:#fff}.stbr.on{background:#8b0000;border-color:#ff2a2a;color:#fff}
 .st-wrap{position:relative;flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;background:#0b0b0b;border-top:1px solid #3a0a0a}
-.st-view{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:radial-gradient(ellipse at 50% 100%,#2a0000 0,#0b0b0b 70%)}
+.st-view{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:radial-gradient(ellipse at 50% 100%,#2a0000 0,#0b0b0b 70%)}
 .st-canvas{position:relative}
 .st-svg{position:absolute;left:0;top:0;pointer-events:none}
 .st-svg path{fill:none;stroke-linecap:round}
@@ -181,3 +181,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .card.rw div{margin-top:4px}
 
 #yearbar{background:var(--surface);color:var(--muted);font-size:12px;text-align:center;padding:3px 0 4px;border-bottom:1px solid var(--border)}
+
+/* ph1c: vertical-only skill tree */
+.st-canvas{margin:0 auto}
+.st-view{overflow-x:hidden}
+.st-tabs{flex-wrap:wrap;overflow-x:hidden}

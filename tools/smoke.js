@@ -452,4 +452,18 @@ function checkReveal(pid, slug){
   console.log('ph1b: OK (unmet locked, Hokage known, caps separate, dialogue varies, old-save defaults)');
 }
 
+/* ---- ph1c: vertical-only skill tree, centred, no horizontal overflow ---- */
+{
+  const F=m=>{throw new Error(m);};
+  for(const cid of ['clan_uchiha','clan_sabaku','clanless']){const cl=D.clans.find(c=>c.id===cid);G.newLife({name:'V',clan:cid,village:cl.villages[0].id});const S=G.state();S.rank='jonin';S.level=60;S.age=30;
+    for(const v of ['all'].concat(G.treeLayout('all').branches)){const lay=G.treeLayout(v);
+      if(lay.W>390)F(cid+'/'+v+' canvas wider than 390: '+lay.W);
+      if(Math.abs(lay.root.x-lay.W/2)>lay.W*0.05)F(cid+'/'+v+' root not centred');
+      lay.nodes.forEach(n=>{if(n.x-44<0||n.x+44>lay.W)F(cid+'/'+v+' node sticks out: '+n.id);});
+      lay.hubs.forEach(h=>{if(Math.abs(h.x-lay.W/2)>lay.W*0.05)F('hub not centred');});}}
+  G.TR.branch='all';const h=G.treeTab(); if(/drag to pan/.test(h))F('legend still says drag to pan'); if(!/scroll up and down/.test(h))F('legend');
+  if(!/\.st-view\{[^}]*overflow-x:hidden/.test(html))F('st-view can still scroll sideways');
+  console.log('ph1c: OK (tree fits 390 wide, root and hubs centred, vertical scroll only)');
+}
+
 console.log('SMOKE OK');

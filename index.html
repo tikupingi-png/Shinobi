@@ -108,7 +108,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .stbr{flex:none;background:#0b0b0b;border:1px solid #4a0a0a;color:#cfa0a0;border-radius:14px;padding:6px 11px;font-size:12px;white-space:nowrap;min-height:44px}
 .stbr i{font-style:normal;opacity:.7;margin-left:3px}.stbr.can{border-color:#c1121f;color:#fff}.stbr.on{background:#8b0000;border-color:#ff2a2a;color:#fff}
 .st-wrap{position:relative;flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;background:#0b0b0b;border-top:1px solid #3a0a0a}
-.st-view{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:radial-gradient(ellipse at 50% 100%,#2a0000 0,#0b0b0b 70%)}
+.st-view{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:radial-gradient(ellipse at 50% 100%,#2a0000 0,#0b0b0b 70%)}
 .st-canvas{position:relative}
 .st-svg{position:absolute;left:0;top:0;pointer-events:none}
 .st-svg path{fill:none;stroke-linecap:round}
@@ -195,6 +195,11 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .card.rw div{margin-top:4px}
 
 #yearbar{background:var(--surface);color:var(--muted);font-size:12px;text-align:center;padding:3px 0 4px;border-bottom:1px solid var(--border)}
+
+/* ph1c: vertical-only skill tree */
+.st-canvas{margin:0 auto}
+.st-view{overflow-x:hidden}
+.st-tabs{flex-wrap:wrap;overflow-x:hidden}
 
 </style>
 </head>
@@ -1632,6 +1637,8 @@ var famAPI={genCandidate:genCandidate,refreshCands:refreshCands,meet:meetCand,da
 /* ---------- skill tree screen (v0.2.2): a real tree, root at the bottom, SVG links, detail sheet, all training lives here ---------- */
 var TR={sel:null,branch:null,forKey:'',key:'',sx:0,sy:0,fresh:true,focus:false,lay:null};
 var T_NW=88,T_ROW=116,T_PADX=40,T_PADTOP=34,T_R=27,T_HUBW=82,T_HUBH=44,T_ROOTR=31,T_SHEETPAD=250;
+var TV_NW=90,TV_ROW=112,TV_COLS=4;
+function treeViewW(){var w=0;try{var el=typeof document!=='undefined'&&document.getElementById?document.getElementById('main'):null;if(el&&el.clientWidth)w=el.clientWidth;}catch(e){}if(!w&&typeof window!=='undefined'&&window.innerWidth)w=Math.min(window.innerWidth,560);return Math.max(300,Math.round(w||390));}
 var T_RL={D:2,C:3,B:4,A:5,S:6};
 function trShort(l){return String(l||'').replace(/^Mangekyō:\s*/,'MK · ').replace(/\s*\(DRAFT\)$/,'');}
 function trAvg(a){var t=0;a.forEach(function(x){t+=x;});return a.length?t/a.length:0;}
@@ -1654,33 +1661,27 @@ function treeLayout(filter){
     var l=T_RL[n.rank]||2;(n.requires||[]).forEach(function(r){var p=byId[r];if(p)l=Math.max(l,L(p)+1);});stack[n.id]=0;return layer[n.id]=l;}
   all.forEach(L);
   var shown={};all.forEach(function(n){if(use.indexOf(n.branch||'other')>=0)shown[n.id]=1;});
-  var used={};Object.keys(shown).forEach(function(id){used[layer[id]]=1;});
-  var ul=Object.keys(used).map(Number).sort(function(a,b){return a-b;}),rowOf={};ul.forEach(function(l,i){rowOf[l]=i+2;});
-  var R_=ul.length+2,pos={},hubs=[],cursor=T_PADX,maxX=0,items=[];
+  /* ph1c: vertical-only, centred layout. Canvas is exactly the viewport width; root in the middle; branches stacked bottom-up, each node row wrapping to at most TV_COLS columns, centred. */
+  var VW=treeViewW(),cols=Math.max(2,Math.min(4,Math.floor((VW-8)/TV_NW))),pos={},hubs=[],row=1,maxRow=1;
+  function cx(k,cnt){return VW/2+(k-(cnt-1)/2)*TV_NW;}
   use.forEach(function(b){
-    var ns=all.filter(function(n){return (n.branch||'other')===b;}),byL={};
-    ns.forEach(function(n){(byL[layer[n.id]]=byL[layer[n.id]]||[]).push(n);});
-    var xs={},ls=Object.keys(byL).map(Number).sort(function(a,c){return a-c;});
-    ls.forEach(function(l){
-      var it=byL[l].map(function(n,i){var ps=(n.requires||[]).filter(function(r){return byId[r]&&(byId[r].branch||'other')===b&&xs[r]!=null;}).map(function(r){return xs[r];});return {n:n,d:ps.length?trAvg(ps):0,i:i};});
-      it.sort(function(p,q){return p.d-q.d||p.i-q.i;});
-      var x=[];it.forEach(function(e,k){x[k]=Math.max(e.d,k?x[k-1]+T_NW:-1e9);});
-      var sh=trAvg(it.map(function(e){return e.d;}))-trAvg(x);
-      it.forEach(function(e,k){xs[e.n.id]=x[k]+sh;});
+    var ns=all.filter(function(n){return (n.branch||'other')===b;});
+    row++; hubs.push({id:'hub:'+b,b:b,x:VW/2,row:row,count:ns.length,have:ns.filter(function(n){return S.learned[n.id];}).length});
+    var byL={};ns.forEach(function(n){(byL[layer[n.id]]=byL[layer[n.id]]||[]).push(n);});
+    Object.keys(byL).map(Number).sort(function(p,q){return p-q;}).forEach(function(l){
+      var arr=byL[l].slice().sort(function(p,q){ // keep children near their parents' order
+        function px(n){var ps=(n.requires||[]).filter(function(r){return pos[r];}).map(function(r){return pos[r].x;});return ps.length?trAvg(ps):VW/2;}
+        return px(p)-px(q);});
+      for(var i=0;i<arr.length;i+=cols){row++;var chunk=arr.slice(i,i+cols);
+        chunk.forEach(function(n,k){pos[n.id]={x:cx(k,chunk.length),row:row,n:n};});}
     });
-    var mn=1e9,mx=-1e9;ns.forEach(function(n){mn=Math.min(mn,xs[n.id]);mx=Math.max(mx,xs[n.id]);});
-    var off=cursor-(mn-T_NW/2),top=[];
-    ns.forEach(function(n){pos[n.id]={x:xs[n.id]+off,row:rowOf[layer[n.id]],n:n};
-      if(!(n.requires||[]).some(function(r){return byId[r]&&(byId[r].branch||'other')===b;}))top.push(xs[n.id]+off);});
-    var hx=top.length?trAvg(top):trAvg([mn+off,mx+off]);
-    hubs.push({id:'hub:'+b,b:b,x:hx,row:1,count:ns.length,have:ns.filter(function(n){return S.learned[n.id];}).length});
-    cursor=mx+off+T_NW/2+14;maxX=Math.max(maxX,mx+off+T_NW/2);
+    row++; // gap between branches
   });
-  var rootX=hubs.length?trAvg(hubs.map(function(h){return h.x;})):T_PADX+T_NW/2;
-  var W=Math.max(maxX+T_PADX,rootX+T_NW),H=T_PADTOP+(R_-1)*T_ROW+T_R*2+46+(TR.sel?T_SHEETPAD:24);
-  function Y(row){return T_PADTOP+(R_-1-row)*T_ROW+T_ROOTR;}
-  var root={id:'root',x:rootX,y:Y(0)};
-  hubs.forEach(function(h){h.y=Y(1);});
+  maxRow=row;
+  var R_=maxRow+1,W=VW,H=T_PADTOP+(R_-1)*TV_ROW+T_R*2+46+(TR.sel?T_SHEETPAD:24);
+  function Y(r){return T_PADTOP+(R_-1-r)*TV_ROW+T_ROOTR;}
+  var root={id:'root',x:VW/2,y:Y(0)};
+  hubs.forEach(function(h){h.y=Y(h.row);});
   var nodes=[];Object.keys(pos).forEach(function(id){var p=pos[id];p.y=Y(p.row);p.id=id;nodes.push(p);});
   var edges=[];
   hubs.forEach(function(h){edges.push({a:'root',b:h.id,ax:root.x,ay:root.y-T_ROOTR,bx:h.x,by:h.y+T_HUBH/2,kind:'hub'});});
@@ -1788,7 +1789,7 @@ function treeTab(){
   lay.hubs.forEach(function(hb){nodesH+='<button class="th'+(hb.have?' have':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+esc(trShort(trLabel(hb.b)))+'</button>';});
   lay.nodes.forEach(function(p){nodesH+=trNodeHTML(p);});
   h+='<div class="st-wrap"><div class="st-view" id="st-view"><div class="st-canvas" style="width:'+lay.W+'px;height:'+lay.H+'px">'+svg+nodesH+'</div></div>'+
-    '<div class="st-legend"><span><i class="lg lock"></i>Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · drag to pan</span></div>'+trSheet()+'</div>';
+    '<div class="st-legend"><span><i class="lg lock"></i>Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · scroll up and down</span></div>'+trSheet()+'</div>';
   return h;
 }
 function skillsTab(){return treeTab();}
@@ -1797,14 +1798,14 @@ function treeBind(){
   var v=$('st-view');if(!v||!TR.lay)return;var lay=TR.lay,key=S.clan+'|'+TR.branch;
   if(TR.key!==key){TR.key=key;TR.fresh=true;}
   var vw=v.clientWidth||360,vh=v.clientHeight||360;
-  if(TR.fresh){v.scrollTop=Math.max(0,lay.H-vh-(TR.sel?0:0));v.scrollLeft=Math.max(0,Math.round(lay.root.x-vw/2));TR.fresh=false;}
-  else{v.scrollLeft=TR.sx;v.scrollTop=TR.sy;}
-  if(TR.focus&&TR.sel){var p=TR.sel==='root'?lay.root:lay.pos[TR.sel];if(p){v.scrollLeft=Math.max(0,Math.round(p.x-vw/2));v.scrollTop=Math.max(0,Math.round(p.y-vh*0.28));}TR.focus=false;}
+  if(TR.fresh){v.scrollTop=Math.max(0,lay.H-vh-(TR.sel?0:0));TR.fresh=false;}
+  else{v.scrollTop=TR.sy;}
+  if(TR.focus&&TR.sel){var p=TR.sel==='root'?lay.root:lay.pos[TR.sel];if(p){v.scrollTop=Math.max(0,Math.round(p.y-vh*0.28));}TR.focus=false;}
   TR.sx=v.scrollLeft;TR.sy=v.scrollTop;
-  v.onscroll=function(){TR.sx=v.scrollLeft;TR.sy=v.scrollTop;};
+  v.scrollLeft=0;v.onscroll=function(){TR.sy=v.scrollTop;};
   var drag=null;
   v.onpointerdown=function(e){if(e.pointerType!=='mouse')return;drag={x:e.clientX,y:e.clientY,sx:v.scrollLeft,sy:v.scrollTop,m:false};};
-  v.onpointermove=function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.m=true;if(drag.m){v.scrollLeft=drag.sx-dx;v.scrollTop=drag.sy-dy;}};
+  v.onpointermove=function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.m=true;if(drag.m){v.scrollTop=drag.sy-dy;}};
   v.onpointerup=v.onpointerleave=function(){setTimeout(function(){drag=null;},0);};
   v.onclick=function(e){
     if(drag&&drag.m)return; var t=e.target&&e.target.closest?e.target.closest('[data-nid],[data-hub],[data-root]'):null;if(!t)return;
@@ -2060,7 +2061,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.11 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.12 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
