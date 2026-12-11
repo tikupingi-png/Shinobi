@@ -166,6 +166,7 @@ function newLife(o){
   if(S.traits.length)log('Birth traits: '+S.traits.map(traitName).join(', ')+'.','info');
   log('Chakra nature leaning: '+S.nature+'.','info');
   if(c.rival&&c.rival.clan)log('Your clan has a bitter feud with the '+cname(c.rival.clan)+'. '+c.rival.origin,'bad');
+  if(window.earlyBirth)earlyBirth();
   save(); render();
 }
 function surname(){return S.clan==='clanless'?'':CLAN[S.clan].name;}
@@ -383,7 +384,8 @@ function levelBanner(t){
   if(HEADLESS)return; var el=$('lvlup'); if(!el)return;
   el.textContent='⬆️ '+t; el.className='on'; clearTimeout(levelBanner._t); levelBanner._t=setTimeout(function(){el.className='';},3600);
 }
-function promote(r,why){S.rank=r;S.sp+=3;S.rep+=5;log('🎖️ '+(why||'')+' You are now '+(r==='kage'?(VILLAGES[S.village].kage):RANKS[RANK_IDX[r]])+'! +3 skill points.','good');levelBanner('Promoted: '+(r==='kage'?VILLAGES[S.village].kage:RANKS[RANK_IDX[r]])+' · +3 skill points');}
+function promote(r,why){S.rank=r;S.sp+=3;S.rep+=5;log('🎖️ '+(why||'')+' You are now '+(r==='kage'?(VILLAGES[S.village].kage):RANKS[RANK_IDX[r]])+'! +3 skill points.','good');levelBanner('Promoted: '+(r==='kage'?VILLAGES[S.village].kage:RANKS[RANK_IDX[r]])+' · +3 skill points');
+  if(r==='genin'&&window.earlyGenin)earlyGenin();}
 // Rank checks that fire on their own (Jōnin when the gate is met; ANBU invitation; Kage council). Chūnin is by exam, Genin by graduation.
 function checkPromotions(){
   if(!S||!S.alive)return;
@@ -436,8 +438,10 @@ function ageUp(){
   S.injuries=S.injuries.filter(function(j){j.y--;if(j.y<=0){log('🩹 Your '+j.n+' healed.','good');return false;}return true;});
   if(!hasKG('kg_eternal_mangekyo_sharingan')){S.strain=Math.max(0,S.strain-8);}
   famYear();
+  if(window.earlyFamily)earlyFamily();
   // phases
   if(S.age===6){S.rank='student';log('🏫 You entered the Ninja Academy.','info');}
+  if(window.earlyAcademy)earlyAcademy();
   if(S.rank==='student')gainXP(PROG.academyXP(),'Academy lessons');
   else if(RANK_IDX[S.rank]>=2)gainXP(PROG.yearXP(),'a year of service');
   if(S.age>=RANK_RULES.genin.age&&S.rank==='student')graduation();
@@ -839,6 +843,7 @@ function bindMkVideos(root){
 /*__CHILD__*/
 /*__WARS__*/
 /*__MKU__*/
+/*__EARLY__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -871,6 +876,7 @@ function ninjaTab(){
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
+  if(window.earlyCard)h+=earlyCard();
   h+='<h3>Missions</h3>';
   if(RANK_IDX[S.rank]<2)h+='<div class="muted">Graduate from the Academy (age 12) to take missions.</div>';
   else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+RANKS[M.minR]:'Needs level '+M.minLv),!ok);});
@@ -980,7 +986,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.21 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.22 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

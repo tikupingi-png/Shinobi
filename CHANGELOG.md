@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.22 (2026-12-11) — early life: birth and siblings, Academy classmates, Genin team and bell test
+- **Birth:** a new life now logs where you were born (village, clan, year, era), your parents' names and any older siblings. While you are a child or teen (age 1-16, first generation) your living parents may have another baby: "Your mother gave birth to a baby brother/sister, X". At most 3 siblings in total, none if a parent is dead, the mother is under 19 or over 40, or the father is over 62, and at least 2 years between births. Siblings use the same format as the family list and are added to the family tree.
+- **Academy:** at age 6 a modal and log name 2-4 real characters from your village born within 2 years of you and alive that year, and they count as met ("Academy classmate"). If nobody fits the era, you get "a quiet class".
+- **Genin team:** when you graduate (also the early wartime graduation) you are put in a three-person cell: two canon peers (your classmates first) or made-up teammates, and a sensei who is a canon Jōnin or other adult of your village alive that year, otherwise a made-up Jōnin. A bell test follows with three choices: teamwork (pass, +relationship), going solo (usually fails) or a decoy trick (intelligence-based). Each gives a bit of XP and a log line. Saved as S.team; shown as a "Your team" card on the Ninja tab.
+
 ## v0.2.21 (2026-12-11) — limited chakra natures
 - You start with 1 chakra nature and can reach up to 3: the second unlocks at Chūnin and the third at Jōnin.
 - Elemental jutsu outside your natures show as "Adapt".
