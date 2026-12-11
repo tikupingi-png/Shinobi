@@ -224,3 +224,15 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 /* p2b3: the Library scrolls like the skill tree view (#main.tree is overflow:hidden and its children are flex:none) */
 #main.tree>.lib{flex:1 1 auto!important;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px 14px calc(20px + env(safe-area-inset-bottom,0px))}
 .lib-empty{font-size:12px;padding:6px 10px}
+
+/* p2e: modal buttons at least 44px tall (touch target) */
+#modal .btn{min-height:44px}
+
+/* p2d: compact Skills header. Next-rank line stays on one line; Library button inline on the tree title line. */
+.xpnext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.st-top .lib-open{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;flex:none;min-height:32px;margin:0;padding:4px 10px;border-radius:10px;font-size:12px;white-space:nowrap}
+/* p2d: 44px tap area that reaches down over the Training chip (which does nothing when tapped), because #main clips anything above the button. The button stays visually 32px. */
+.st-top .lib-open::after{content:'';position:absolute;left:-4px;right:-4px;top:-2px;height:46px}
+.st-top .st-pts,.st-top .st-pts span{pointer-events:none}
+.st-top .lib-open small{font-size:10px}
+.st-top .st-title{flex:1 1 auto}

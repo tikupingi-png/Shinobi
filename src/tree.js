@@ -64,6 +64,7 @@ function trEdgeState(e,lay){
 }
 function trTag(n){
   var r=n.requirements||{},b=n.branch||'';
+  if(b.indexOf('mangekyo_u_')===0)return 'MK'; // p2e
   if(b.indexOf('mangekyo_')===0){return (S.mk&&('mk_'+b.slice(9))!==S.mk.pair)?'EMS':'MK';}
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }
@@ -85,7 +86,8 @@ function reqRows(n){
   var r=n.requirements||{},rows=[],c=CLAN[S.clan],cost=n.sp_cost||1;
   rows.push({ok:S.sp>=cost,t:cost+' skill point'+(cost===1?'':'s')+' (you have '+S.sp+')'});
   var lq=nodeLv(n);if(lq>1)rows.push({ok:S.level>=lq,t:'Level '+lq+' (now '+S.level+')'});
-  var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});
+  if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});} // p2d: clan jutsu show no rank requirement
+  if(!n.open&&n.rank==='S'&&typeof S.clanStanding==='number')rows.push({ok:S.clanStanding>=CLAN_S_STANDING,t:'Clan standing '+CLAN_S_STANDING+'+ (now '+Math.round(S.clanStanding)+')'});
   (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
   famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
@@ -146,7 +148,7 @@ function treeTab(){
   /* v0.2.13: one compact header line. Title, branch <select> (replaces the wrapped filter chips), Training chip right-aligned. */
   var opts='<option value="all"'+(TR.branch==='all'?' selected':'')+'>Branch: All</option>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
     return '<option value="'+esc(b)+'"'+(TR.branch===b?' selected':'')+(can?' class="can"':'')+'>Branch: '+esc(trShort(trLabel(b)))+' '+have+'/'+ns.length+'</option>';}).join('');
-  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div>'+
+  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div>'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+ /* p2d: compact Library button inline on the title line */
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select>'+
     '<div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div></div>';
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
@@ -160,7 +162,7 @@ function treeTab(){
     '<div class="st-legend"><span><i class="lg lock"></i>Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · scroll up and down</span></div>'+trSheet()+'</div>';
   return h;
 }
-function skillsTab(){return TR.lib?libraryTab():libBarHTML()+treeTab();} // p2b: Library button above the tree header (clear of the Branch ▾ picker)
+function skillsTab(){return TR.lib?libraryTab():treeTab();} // p2d: Library button sits inline on the tree title line (was a full row above it)
 function treeSelect(id){TR.sel=(TR.sel===id)?null:id;TR.focus=!!TR.sel;render();}
 function treeBind(){
   var v=$('st-view');if(!v||!TR.lay)return;var lay=TR.lay,key=S.clan+'|'+TR.branch;

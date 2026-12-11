@@ -105,25 +105,27 @@ function jgClose(){var el=$('jgal');if(el){el.classList.remove('on');el.innerHTM
 var jgAPI={index:jgIndex,filter:jgFilter,known:jgKnown,counts:jgCounts,open:jutsuGallery,close:jgClose,state:function(){return JG;}};
 
 /* ---------- p2b: VILLAGE JUTSU LIBRARY (replaces the free 'Open' branches) ----------
-   Generic (open) jutsu are no longer free tree branches. You take a scroll from your village's library, gated by rank, level and merit;
+   Generic (open) jutsu are no longer free tree branches. You take a scroll from your village's library, gated by rank and level (p2d: merit is only a small bonus);
    the scroll then shows in your skill tree (Library branches) and is learned there with SP (p2a base-before-variant still applies).
    Elemental scrolls you can't use can be ADAPTED to one of your natures (a new node + technique, e.g. "Water Release: ..."). Old saves keep every learned open jutsu. */
 var LIB_EL=['fire','water','wind','earth','lightning'],LIB_ELN={fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'};
 var LIB_PER_YEAR=3;
 var LIB_TIER={ // rank by NAME (spjonin-safe), never 'anbu'
-  D:{rank:'genin',lv:1,merit:0,t:'Academy graduates (Genin)'},
-  C:{rank:'genin',lv:8,merit:5,t:'Genin, level 8, merit 5'},
-  B:{rank:'chunin',lv:15,merit:15,t:'Chūnin, level 15, merit 15'},
-  A:{rank:'spjonin',lv:25,merit:30,t:'Special Jōnin, level 25, merit 30'},
-  S:{rank:'jonin',lv:40,merit:50,t:'Jōnin, level 40, merit 50'}};
+  D:{rank:'genin',lv:1,t:'Academy graduates (Genin)'},
+  C:{rank:'genin',lv:6,t:'Genin, level 6'},
+  B:{rank:'chunin',lv:12,t:'Chūnin, level 12'},
+  A:{rank:'spjonin',lv:20,t:'Special Jōnin, level 20'},
+  S:{rank:'jonin',lv:30,t:'Jōnin, level 30'}};
 function lib(){if(!S.lib||typeof S.lib!=='object')S.lib={};return S.lib;}
 function libOwned(n){return !!(S&&(S.learned[n.id]||(S.lib&&S.lib[n.id])));}
-function libMerit(){var m=(S.rep||0);if(typeof S.villageStanding==='number')m+=Math.round((S.villageStanding-50)/2);return Math.max(0,Math.round(m));}
+function libMerit(){return Math.max(0,Math.round(typeof S.merit==='number'?S.merit:0));} // p2d: earned automatically (age-ups, missions, events)
+var LIB_MERIT_STEP=25; // p2d: every 25 merit lowers a shelf's level requirement by 1, up to 3 levels
+function libMeritBonus(){return Math.min(3,Math.floor(libMerit()/LIB_MERIT_STEP));}
+function libTierLv(r){var T=LIB_TIER[r]||LIB_TIER.S;return T.lv>1?Math.max(2,T.lv-libMeritBonus()):T.lv;}
 function libRankIdx(name){if(name==='spjonin'&&RANK_IDX.spjonin==null)name='jonin';return RANK_IDX[name];}
 function libTierBlock(r){var T=LIB_TIER[r]||LIB_TIER.S,rows=[];
   rows.push({ok:RANK_IDX[S.rank]>=libRankIdx(T.rank),t:(T.rank==='genin'?'Graduate the Academy':RANKS[libRankIdx(T.rank)]+' rank or higher')});
-  if(T.lv>1)rows.push({ok:S.level>=T.lv,t:'Level '+T.lv+' (now '+S.level+')'});
-  if(T.merit)rows.push({ok:libMerit()>=T.merit,t:'Merit '+T.merit+' (now '+libMerit()+')'});
+  if(T.lv>1){var need=libTierLv(r),bn=T.lv-need;rows.push({ok:S.level>=need,t:'Level '+need+' (now '+S.level+')'+(bn?' · merit bonus −'+bn:'')});}
   var bad=rows.filter(function(x){return !x.ok;})[0];return {ok:!bad,why:bad?bad.t:null,rows:rows};}
 function libNatures(){var s={};if(S.nature)s[S.nature]=1;(S.natures||[]).forEach(function(n){s[n]=1;});return LIB_EL.filter(function(e){return s[e];});}
 function libNa(n){var T=D.techs[(n.technique_ids||[])[0]];return T&&LIB_EL.indexOf(T.na)>=0?T.na:null;}
@@ -201,7 +203,7 @@ function libSecOpen(k,secs){var key=LIBV.tier+'|'+k;if(LIBV.open[key]!=null)retu
 function libraryTab(){
   var vn=(typeof vname==='function'?vname(S.village):'Village'),me=libNatures(),list=libList();
   var h='<div class="lib"><div class="lib-top"><button class="lib-back" data-a="libx">‹ Skill tree</button><div class="lib-title">📚 '+esc(vn)+' Jutsu Library</div></div>';
-  h+='<div class="lib-info muted">Merit <b>'+libMerit()+'</b> · Scrolls left this year <b>'+libYearLeft()+'</b>/'+LIB_PER_YEAR+' · Your natures: <b>'+(me.length?me.map(function(e){return LIB_ELN[e];}).join(', '):'none')+'</b></div>';
+  h+='<div class="lib-info muted">Merit <b>'+libMerit()+'</b>'+(libMeritBonus()?' (shelves open '+libMeritBonus()+' level'+(libMeritBonus()>1?'s':'')+' earlier)':' (every '+LIB_MERIT_STEP+' merit opens shelves 1 level earlier)')+' · Scrolls left this year <b>'+libYearLeft()+'</b>/'+LIB_PER_YEAR+' · Your natures: <b>'+(me.length?me.map(function(e){return LIB_ELN[e];}).join(', '):'none')+'</b></div>';
   h+='<div class="lib-tiers">'+'DCBAS'.split('').map(function(r){var ok=libTierBlock(r).ok;return '<button class="lib-tier'+(LIBV.tier===r?' on':'')+(ok?'':' lk')+'" data-a="libtier" data-g="'+r+'">'+(ok?'':'🔒 ')+r+'</button>';}).join('')+'</div>';
   var tb=libTierBlock(LIBV.tier);
   h+='<div class="lib-req">'+esc(LIBV.tier)+'-rank shelf: '+tb.rows.map(function(x){return '<span class="'+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+' '+esc(x.t)+'</span>';}).join(' ')+'</div>';
@@ -220,8 +222,8 @@ function libraryTab(){
   if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
   return h+'</div></div>';
 }
-function libBarHTML(){var n=libList().filter(function(x){return libOwned(x);}).length;
-  return '<button class="lib-open" data-a="lib">📚 Village Jutsu Library <small>'+(RANK_IDX[S.rank]>=RANK_IDX.genin?libYearLeft()+' scroll'+(libYearLeft()===1?'':'s')+' left this year':'opens when you graduate')+'</small></button>';}
+function libBarHTML(){var n=libList().filter(function(x){return libOwned(x);}).length,left=libYearLeft();
+  return '<button class="lib-open" data-a="lib" aria-label="Village Jutsu Library, '+(RANK_IDX[S.rank]>=RANK_IDX.genin?left+' scrolls left this year':'opens when you graduate')+'">📚 Library'+(RANK_IDX[S.rank]>=RANK_IDX.genin?' <small>'+left+'/3</small>':' <small>🔒</small>')+'</button>';}
 function libAction(a,g){
   if(a==='lib'){TR.lib=true;render();return true;} if(a==='libx'){TR.lib=false;render();return true;}
   if(a==='libtier'){LIBV.tier=g;render();return true;}

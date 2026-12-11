@@ -28,12 +28,14 @@ var W_EV=[
   {t:'Evacuate the outskirts',x:'A raid is coming. Civilians on the outskirts must be moved behind the walls.',a:'Cover the evacuation',b:'Carry the wounded'},
   {t:'Ambush in the forest',x:'Scouts report an enemy squad moving through the forest toward the village.',a:'Spring the ambush',b:'Report back and wait'},
   {t:'Messenger run',x:'Orders must reach the front before dawn. The roads are watched.',a:'Fight your way through',b:'Take the long way round'}];
-function wMission(w){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';var en=genEnemy(rk);
+function wMission(w){if(typeof addMerit==='function')addMerit(1); // p2d: war missions give merit
+  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';var en=genEnemy(rk);
   fight({kind:'mission',title:'⚔️ War mission — '+en.name,enemy:en,lethal:true,deathChance:0.03,onEnd:function(res){
     if(!S.alive)return;
     if(res==='win'){missionSuccess(rk);S.rep+=2;log('⚔️ War mission won for your village ('+w.n+').','good');}
     else{injure(pickA(['deep cut','broken arm','cracked ribs','chakra exhaustion']),1,ri(8,20));wHurt(15);log('⚔️ The war mission went badly. You barely made it back.','bad');}}});}
-function wEvent(w,y,ps){var e=pickA(W_EV),who=ps.length?' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.':'';
+function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war events give merit
+  var e=pickA(W_EV),who=ps.length?' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.':'';
   queueModal({title:'⚔️ '+e.t,tag:w.n,text:e.x+who,choices:[
     {text:e.a+' (war mission)',fn:function(){wMission(w);}},
     {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}

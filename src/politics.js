@@ -259,7 +259,7 @@ function p4vacate(){ // the player dies in office: the seat opens and the Jōnin
   log('🏯 The '+K+' '+S.name+' dies in office. '+best.n+' is voted in as '+best.t+'. '+p4tallyText(cands)+'.','info');}
 if(typeof die==='function'&&!die.p4){var p4die=die;die=function(){try{if(S&&S.alive&&S.rank==='kage'&&S.pol)p4vacate();}catch(e){}return p4die.apply(this,arguments);};die.p4=1;}
 function p4meeting(){
-  var p=S.pol,pool=P4_COUNCIL.filter(function(c){return !p.seen[c.id];});if(!pool.length){p.seen={};pool=P4_COUNCIL.slice();}
+  addMerit(1);var p=S.pol,pool=P4_COUNCIL.filter(function(c){return !p.seen[c.id];});if(!pool.length){p.seen={};pool=P4_COUNCIL.slice();}
   var c=pickA(pool);p.seen[c.id]=1;var role=S.rank==='kage'?'As '+VILLAGES[S.village].kage+', the final word is yours.':'You have a seat at the table.';
   queueModal({title:'Council: '+c.t,tag:'Council meeting',text:c.x+' '+role,choices:c.c.map(function(o){return {text:o[0],fn:function(){var fx=o[1];if(S.rank!=='kage'&&R()<0.35){log('🏛️ Council — '+c.t+': you argued to “'+o[0].toLowerCase()+'”, but the council overrules you.','info');return;}p4fx(fx);log('🏛️ Council — '+c.t+': '+(S.rank==='kage'?'you rule: ':'the elders side with you: ')+o[0].toLowerCase()+'.'+p4fxText(fx),'info');}};})});
 }
@@ -267,7 +267,7 @@ function p4meeting(){
 function p4anbuMission(){
   p4ensure(S);var a=S.anbu,p=S.pol,y=curYear();if(!a||!S.alive)return false;
   if(p.amYear!==y){p.amYear=y;p.am=0;} if(p.am>=2){toast('ANBU missions this year: 2/2. Age up!');return false;}
-  p.am++;var st=P4_ANBU_STORY[a.story%P4_ANBU_STORY.length],loop=a.story>=P4_ANBU_STORY.length,diff=st.d+a.rank*6+(loop?10:0);
+  p.am++;addMerit(1);var st=P4_ANBU_STORY[a.story%P4_ANBU_STORY.length],loop=a.story>=P4_ANBU_STORY.length,diff=st.d+a.rank*6+(loop?10:0);
   queueModal({title:(loop?'Operation: ':'')+st.t,tag:'ANBU squad mission · '+P4_ANBU_RANKS[a.rank],text:st.x+' Your squad waits for your call.',choices:st.a.map(function(txt,i){return {text:txt,fn:function(){
     var ch=clamp(0.55+(power()-diff)/50+(i===0?0.03:-0.03)*(R()<0.5?1:-1),0.1,0.95);
     if(R()<ch){a.missions++;a.story++;gainXP(120+a.rank*60,'ANBU mission');S.ryo+=ri(2000,5000)*(a.rank+1);S.villageStanding=clamp(S.villageStanding+2,0,100);log('🎭 ANBU mission “'+st.t+'” succeeded. The squad returns unseen.','good');p4anbuRank();}

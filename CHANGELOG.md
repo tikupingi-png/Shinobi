@@ -1,5 +1,18 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.20 (2026-12-11) — unique Mangekyō abilities, easier unlocks, Tenseigan attacks and stronger buffs
+- **Unique Mangekyō abilities**: each Mangekyō owner now has their own eye power. Canon owners keep their canon powers: Itachi has Tsukuyomi, Amaterasu and Susanoo; Shisui has Kotoamatsukami; Kakashi has Kamui; Sasuke has Amaterasu, Enton: Kagutsuchi and Susanoo; Madara has Susanoo.
+- **Your own power**: a player Uchiha rolls one unique, permanent power when the Mangekyō awakens, out of 12 (for example Lunar Reverie, Ashen Pyre, Void Slip, Silent Command, Mirror Break, Blood Tether, Stilled Hours, Hollow Echo, Rending Gaze, Omen Sight, Twin Moons). The power is shown in the eye view and has its own branch in the skill tree.
+- **In combat**: Kamui and Void Slip let an attack pass straight through you, together with its burn, bleed, poison or stun. Mirror Break reflects 40% of the damage it takes for 2 turns. Canon Mangekyō owners fight with their canon powers.
+- **Old saves**: a save that already has the Mangekyō rolls one power once, and it stays the same after a reload. A child you switch to does not inherit your power.
+- **Clan jutsu gated by level only**: clan jutsu and clan archives no longer need a rank, only level (plus their existing prerequisites). S-rank clan jutsu also need clan standing 40+. Library jutsu keep their rank gates.
+- **Automatic merit**: +1 merit for every age-up, mission, clan event, random life event, feud, council meeting, ANBU mission, war event and war mission.
+- **Easier Library shelves**: rank + level only. C needs Genin L6, B needs Chūnin L12, A needs Special Jōnin L20, S needs Jōnin L30. Every 25 merit lowers the level requirement by 1, up to 3.
+- **Iwa Tsuchikage line**: First Ishikawa, Second Mū, Third Ōnoki, Fourth Kurotsuchi, shown in the Current Kage view.
+- **Compact Skills header**: the next-rank line stays on one line, and the 📚 Library button is small and inline, with a 47px tap area.
+- **Tenseigan attacks**: the Tenseigan branch gets 3 new attacks: Gravity Pull (A), Truth-Seeking Orbs (S) and Golden Wheel Rebirth Explosion (S, the end ability, two blasts). Tenseigan Chakra Mode becomes a transformation with a strike, buffs and a shield. The existing Tenseigan buffs are stronger and last longer.
+- **Stronger buffs**: all combat self-buffs are ×1.5 and last 2 turns longer, and shields are ×1.5 (Susano'o included). Passive tree stat bonuses, the Soldier pill and Iron tea are ×1.5 too. The buff caps are raised. Old saves get the extra passive stats once.
+
 ## v0.2.19 (2026-12-11) — Shinobi World Wars, switch to child while alive, Library hotfix, P4 QA fixes
 - Shinobi World Wars: the First Shinobi World War (years 16–21) and the Second Shinobi War (24–32, from the canon timeline) now shape your life. The year bar shows the war. Every war year brings war pop-ups naming the canon shinobi at the front (e.g. Hashirama, Tobirama, Hiruzen), with real war missions or a safer post. Academy students aged 6–7 can graduate early. Relatives, squadmates and friends can fall in the war, which raises trauma (now capped at 100).
 - War casualties tuned down: each of your two squadmates now has a 5% chance a year to be killed in wartime instead of 10%.

@@ -291,7 +291,7 @@ function checkReveal(pid, slug){
    St.learned.st_uchiha_shurikenjutsu=1; G.newLife({name:'P',clan:'clan_uchiha',village:'village_konoha'});
    console.log('piece 2 open library + level gates: OK ('+nOpen+' open techs, '+G.openNodes.length+' open nodes, gates D1 C8 B15 A25 S35)');}
   // 8c. piece 3: categories, category combat menu, rewards, old-save inventory defaults
-  {const cs={off:0,buf:0,def:0,deb:0,hea:0}; Object.keys(D.techs).forEach(k=>{const g=D.techs[k].g; if(!(g in cs))fail('tech without category '+k); cs[g]++;}); if(Object.values(cs).reduce((a,b)=>a+b,0)!==753+Object.keys(D.techs).filter(k=>k.indexOf('tq_lib_')===0).length)fail('category total'); // p2b3: + library-only scrolls registered at load
+  {const cs={off:0,buf:0,def:0,deb:0,hea:0}; Object.keys(D.techs).forEach(k=>{const g=D.techs[k].g; if(!(g in cs))fail('tech without category '+k); cs[g]++;}); if(Object.values(cs).reduce((a,b)=>a+b,0)!==753+Object.keys(D.techs).filter(k=>k.indexOf('tq_lib_')===0).length+((G.combat.tens&&G.combat.tens.newNodes.length)||0))fail('category total'); // p2b3: + library-only scrolls registered at load
    G.newLife({name:'C',clan:'clan_hatake',village:'village_konoha'}); let St=G.state(); St.level=30; St.rank='jonin'; St.sp=999; St.age=25; delete St.inv; const iv=G.inv(); if(!iv||!Array.isArray(iv.scrolls)||!iv.gear||!Array.isArray(iv.buffs))fail('inv defaults');
    const cl=D.clans.find(x=>x.id==='clan_hatake'); for(let p=0;p<4;p++)cl.nodes.forEach(n=>{if(n.type==='technique'&&G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
    const cc=G.combat.newCombat({title:'t',enemy:G.combat.genEnemy('C'),kind:'mission'}); const L=G.combat.legal(cc,cc.p); const cats=new Set(L.map(x=>x.cat)); ['off','def','buf'].forEach(k=>{if(!cats.has(k))fail('missing cat '+k)});
@@ -593,14 +593,16 @@ function checkReveal(pid, slug){
     if(m.sp!==7)F('migration changed SP');
     const nm=G.remapLife(JSON.parse(JSON.stringify(m)));if(Object.keys(nm.learned).length!==Object.keys(m.learned).length)F('migration not idempotent');
     const cl=bigLife('clan_namikaze');const o2={...JSON.parse(JSON.stringify(cl)),learned:{st_namikaze_flying_thunder_flash:1}};const m2=G.remapLife(o2);if(!m2.learned.st_namikaze_flying_thunder_step)F('Hiraishin base not granted in migration');}
-  // 6. tree shows "Requires <base>" on a locked variant (Hiraishin line), and rank gates by name: S-rank needs Jōnin
+  // 6. tree shows "Requires <base>" on a locked variant (Hiraishin line), and rank gates by name: S-rank Library scrolls need Jōnin (p2d: clan jutsu need no rank)
   {const S=bigLife('clan_namikaze');S.learned={st_namikaze_sealing_primer:1,st_namikaze_marked_kunai:1};
     G.TR.branch='all';G.TR.sel='st_namikaze_flying_thunder_flash';const h=G.treeTab();
     if(!/Requires Flying Thunder Step/.test(h))F('locked variant does not say Requires <base>');
     if(!/class="tn st-lock[^"]*"[^>]*title="Requires/.test(h)&&!/title="Requires/.test(h))F('no Requires tooltip on locked node');
     G.TR.sel=null;
     const sn=G.clanNodes('clan_uchiha').find(n=>n.rank==='S'&&n.type==='technique'&&!(n.requirements&&((n.requirements.kekkei_genkai||[]).length||n.requirements.kg)));
-    if(sn){S.rank='chunin';if(!/rank/.test(String(G.tqBlock(sn,true))))F('S-rank scroll allowed below Jōnin');}}
+    if(sn){S.rank='chunin';S.clanStanding=50;if(/rank/.test(String(G.tqBlock(sn,true))))F('p2d: clan S-rank scroll still rank-gated below Jōnin');}
+    const lo=G.clanNodes('clan_uchiha').find(n=>n.open&&n.rank==='S'&&n.type==='technique');
+    if(lo){S.rank='chunin';if(!/rank/.test(String(G.tqBlock(lo,true))))F('S-rank Library scroll allowed below Jōnin');}}
   JF.pairs.length||F('no pairs');
   console.log('p2a: OK ('+checked+' base->variant checks, '+Object.keys(fam).length+' distinct families checked, rewards/scrolls/steals keep base first, migration ok, tree shows Requires)');
 }
@@ -745,9 +747,9 @@ function checkReveal(pid, slug){
     o.forEach(n=>{if(!m.learned[n.id])F('old learned open jutsu dropped: '+n.name);});if(!m.learned[a2.id])F('adapted jutsu dropped on reload');if(m.sp!==11)F('SP changed');
     if(!openShown().some(p=>p.id===o[0].id))F('old learned open jutsu hidden');}
   // 6. UI: library button on the Skills tab, library screen, 44px targets
-  {const S3=life('clan_uchiha','genin',5);const h=G.lib.bar()+G.treeTab();if(!/Village Jutsu Library/.test(G.lib.bar()))F('no library button');
+  {const S3=life('clan_uchiha','genin',5);const h=G.lib.bar()+G.treeTab();if(!/Village Jutsu Library/.test(G.lib.bar())||!/data-a="lib"/.test(G.treeTab()))F('no library button'); // p2d: compact button, full name kept in aria-label
     const lh=G.lib.tab();if(!/data-a="libtake"/.test(lh)||!/data-a="libtier"/.test(lh)||!/data-a="libx"/.test(lh))F('library screen controls');
-    for(const c of ['lib-open','lib-btn','lib-tier','lib-back'])if(!new RegExp('\\.'+c+'\\{[^}]*min-height:44px').test(html))F(c+' not 44px');}
+    for(const c of ['lib-btn','lib-tier','lib-back'])if(!new RegExp('\\.'+c+'\\{[^}]*min-height:44px').test(html))F(c+' not 44px');if(!/\.lib-open\{[^}]*min-height:44px/.test(html)&&!/\.st-top \.lib-open\{[^}]*min-height:3[2-9]px/.test(html))F('lib-open too small');} // p2d: compact inline Library button (>=32px)
   console.log('p2b: OK (no free Open branches; library gated by graduation/rank/level/merit, A from Special Jonin, S Jonin+; yearly cap; element adaptation; base-first kept; old saves keep learned open jutsu and SP)');
 }
 
@@ -975,4 +977,79 @@ function checkReveal(pid, slug){
   console.log('p2b3: OK ('+clans+' clans x 5 shelves: Fire/Water/Wind/Earth/Lightning all present with 1+ scrolls; new Wind/Earth/Fire/Water/Lightning library scrolls take, adapt, learn and survive reload)');
 }
 
+/* ---- p2d: clan jutsu by level only, automatic merit, easier Library shelves, Iwa Tsuchikage, compact Skills header ---- */
+{
+  const F=m=>{throw new Error('p2d: '+m);}, L=G.lib;
+  const life=(cid,rank,lv,vil)=>{const cl=D.clans.find(c=>c.id===cid);G.newLife({name:'P',clan:cid,village:vil||cl.villages[0].id});const S=G.state();S.rank=rank;S.level=lv;S.age=20;S.sp=999;Object.keys(S.stats).forEach(k=>S.stats[k]=100);ctx.P4&&ctx.P4.ensure(S);return S;};
+  // 1. clan jutsu / clan archives: no rank gate, level only; S-rank clan jutsu also need clan standing 40+
+  let clansChecked=0;
+  for(const cid of ['clan_uchiha','clan_hyuga','clan_nara','clan_uzumaki','clanless']){
+    const S=life(cid,'student',100);S.clanStanding=50;
+    const ns=CLAN_NODES(cid);let n=0;
+    ns.forEach(nd=>{S.learned={};(nd.requires||[]).forEach(r=>S.learned[r]=1);G.jf&&G.jf.missing&&G.jf.missing(nd).forEach(m=>S.learned[m.node.id]=1);
+      const b=String(G.nodeBlock(nd)||'');if(/rank/.test(b))F(cid+': clan node '+nd.name+' still rank-gated for Academy student: '+b);
+      const rows=G.reqRows?G.reqRows(nd):[];if(rows.some(r=>/rank or higher/.test(r.t)))F(cid+': rank requirement shown for clan node '+nd.name);n++;});
+    if(!n)F(cid+': no clan nodes');clansChecked++;
+  }
+  function CLAN_NODES(cid){return D.clans.find(c=>c.id===cid).nodes;}
+  {const S=life('clan_hyuga','student',100);S.clanStanding=50;
+    const a=D.clans.find(c=>c.id==='clan_hyuga').nodes.find(n=>n.rank==='A'&&n.type==='technique');
+    S.learned={};(a.requires||[]).forEach(r=>S.learned[r]=1);const b=G.nodeBlock(a);if(b&&/rank/.test(b))F('Hyuga A clan jutsu rank-gated: '+b);
+    const low=G.nodeBlock(Object.assign({},a,{requirements:Object.assign({},a.requirements,{min_level:100})}));
+    S.level=1;const lb=String(G.nodeBlock(a)||'');if(lb&&!/Level/.test(lb)&&G.nodeLv(a)>1)F('clan jutsu level gate lost: '+lb);S.level=100;
+    const sN=D.clans.find(c=>c.id==='clan_hyuga').nodes.find(n=>n.rank==='S');
+    S.learned={};(sN.requires||[]).forEach(r=>S.learned[r]=1);
+    S.clanStanding=30;if(!/Clan standing/.test(String(G.nodeBlock(sN)||'')))F('S clan jutsu not gated by low clan standing');
+    S.clanStanding=40;if(/Clan standing|rank/.test(String(G.nodeBlock(sN)||'')))F('S clan jutsu blocked at clan standing 40: '+G.nodeBlock(sN));
+    const sc=G.tqBlock(sN,true);if(/rank/.test(String(sc||'')))F('S clan scroll rank-gated');
+    S.clanStanding=50;}
+  // Library jutsu keep their rank gate
+  {const S=life('clan_hyuga','genin',60);const lo=G.clanNodes('clan_hyuga').find(n=>n.open&&n.rank==='A');
+    if(lo){S.lib={[lo.id]:1};if(!/rank/.test(String(G.nodeBlock(lo)||'')))F('Library A jutsu lost its rank gate');}}
+  // 2. merit grows automatically: age-up, mission, event
+  {const S=life('clan_nara','genin',10);S.merit=0;G.ageUp();let S2=G.state();if(!(S2.merit>=1))F('age-up gave no merit');
+    const m0=S2.merit;S2.actions=4;G.mission('D');if(!(G.state().merit>=m0+1))F('mission gave no merit');
+    const e0=G.state().merit;let grew=false;for(let i=0;i<30&&!grew;i++){const b=G.state().merit||0;G.ageUp();if((G.state().merit||0)>=b+2)grew=true;}
+    if(!grew)F('events never added merit (no year with age-up + event)');
+    const old=G.remapLife({...JSON.parse(JSON.stringify(G.state()))});delete old.merit;if(G.remapLife(old).merit!==0)F('old save merit not defaulted');}
+  // 3. Library shelves: rank + level only, lower levels, merit only a small bonus
+  {const S=life('clan_hyuga','genin',5);S.merit=0;S.rep=0;
+    if(L.tier('C').ok)F('C shelf open at level 5');S.level=6;if(!L.tier('C').ok)F('C shelf closed for Genin L6 merit 0');
+    S.rank='chunin';S.level=11;if(L.tier('B').ok)F('B shelf open at level 11');S.level=12;if(!L.tier('B').ok)F('B shelf closed for Chunin L12 merit 0');
+    S.rank='spjonin';S.level=20;if(!L.tier('A').ok)F('A shelf closed for Special Jonin L20 merit 0');if(L.tier('S').ok)F('S shelf open to Special Jonin');
+    S.rank='jonin';S.level=29;if(L.tier('S').ok)F('S shelf open at level 29');S.level=30;if(!L.tier('S').ok)F('S shelf closed for Jonin L30 merit 0');
+    if(L.tier('S').rows.some(r=>/Merit \d/.test(r.t)&&!/bonus/.test(r.t)))F('merit requirement still shown');
+    S.level=28;S.merit=50;if(!L.tier('S').ok)F('merit bonus (50 merit = -2 levels) not applied');S.merit=0;if(L.tier('S').ok)F('S shelf open at 28 without merit');
+    S.merit=500;if(L.tierLv('S')!==27)F('merit bonus not capped at 3');
+    const t=L.tab();if(/Merit \d+ \(now/.test(t))F('library UI still shows a merit requirement');}
+  // 4. S missions stay Jonin+ (v0.2.17), untouched by p2d
+  {const mm=/S:\{minR:(\d)/.exec(html.replace(/\s/g,''));if(!mm||mm[1]!=='5')F('S mission minR is not 5');}
+  // 5. Iwa Tsuchikage terms via kageOf, characters with lifespans
+  {life('clan_hyuga','genin',10);
+    const want=[[5,'First Tsuchikage','Ishikawa'],[20,'Second Tsuchikage','Mū'],[40,'Third Tsuchikage','Ōnoki'],[80,'Third Tsuchikage','Ōnoki'],[98,'Third Tsuchikage','Ōnoki'],[99,'Fourth Tsuchikage','Kurotsuchi'],[120,'Fourth Tsuchikage','Kurotsuchi']];
+    want.forEach(([y,t,n])=>{const k=G.kageOf('village_iwa',y);if(!k)F('no Iwa Kage at year '+y);if(k.title!==t||k.c.name!==n)F('Iwa year '+y+': '+k.title+' '+k.c.name+' (want '+t+' '+n+')');});
+    ['char_ishikawa_tsuchikage','char_mu_tsuchikage','char_onoki_tsuchikage','char_kurotsuchi'].forEach(id=>{if(!D.chars.find(c=>c.id===id))F('missing '+id);if(!G.TL[id])F('no lifespan '+id);});
+    if(ctx.P4&&ctx.P4.currentKage){const S=G.state();S.by=10;S.age=30;const h=ctx.P4.currentKage();const row=h.split('data-p4v=').find(r=>/^"village_iwa"/.test(r))||'';
+      if(!/Third Tsuchikage Ōnoki/.test(row)||!/since year 33/.test(row))F('Current Kage Iwa row not from kageOf: '+row.slice(0,200));
+      S.by=70;S.age=30;const h2=ctx.P4.currentKage().split('data-p4v=').find(r=>/^"village_iwa"/.test(r))||'';if(!/Fourth Tsuchikage Kurotsuchi/.test(h2))F('Current Kage Iwa year 100: '+h2.slice(0,200));}}
+  // 6. compact Skills header CSS
+  if(!/\.xpnext\{[^}]*white-space:nowrap/.test(html))F('next-rank line not forced to one line');
+  // 7. v0219 rebase: war events and war missions give merit; trauma stays clamped; wars handle the new Iwa characters
+  {const W=ctx.SLWars;if(!W)F('SLWars missing');
+    const S=life('clan_hyuga','chunin',20,'village_iwa');S.merit=0;W.ensure(S);
+    const w=W.list[0];W.event(w,18,W.participants(18,'village_iwa'));if(!(S.merit>=1))F('war event gave no merit: '+S.merit); // headless may auto-pick the war mission (+1 more)
+    const wm=S.merit;W.mission(w);if(S.merit!==wm+1)F('war mission gave no merit: '+S.merit);
+    S.trauma=95;W.ensure(S);if(S.trauma>100||S.trauma<0)F('trauma clamp');
+    const ids=['char_ishikawa_tsuchikage','char_mu_tsuchikage','char_onoki_tsuchikage','char_kurotsuchi'];let seen={};
+    for(const y of [16,17,18,19,20,21,24,25,26,27,28,29,30,31,32])for(const v of ['village_iwa','village_konoha','village_suna']){
+      const ps=W.participants(y,v);if(!Array.isArray(ps))F('participants not array');
+      ps.forEach(c=>{if(!c||!c.name||!G.TL[c.id])F('bad participant at '+y);if(ids.includes(c.id)){seen[c.id]=1;const t=G.TL[c.id];if(y-t[0]<12||!G.canonAlive(c.id,y))F('Iwa Kage listed outside fighting age/life: '+c.id+' '+y);}});
+      if(ps.length>4)F('participants over 4');}
+    // direct: Onoki (born 13) is of fighting age from year 25; Ishikawa/Mu alive in the wars
+    if(!(25-G.TL.char_onoki_tsuchikage[0]>=12))F('Onoki age');
+    console.log('p2d wars: OK (war events/missions +1 merit; participants valid with new Iwa characters: '+(Object.keys(seen).join(', ')||'none picked in top 4')+')');}
+  // 8. compact Library button keeps a >=44px tap area (downward hit area) while staying visually small
+  if(!/\.st-top \.lib-open::after\{[^}]*height:4[4-9]px/.test(html))F('Library button tap area < 44px');
+  console.log('p2d: OK ('+clansChecked+' clan trees without rank gates, level + clan standing 40 for S; merit from age-ups/missions/events; shelves C L6 B L12 A L20 S L30, merit bonus only; Iwa Tsuchikage via kageOf; compact header CSS)');
+}
 console.log('SMOKE OK');

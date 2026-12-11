@@ -58,7 +58,7 @@ function playerFighter(){
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
-  var eyes=[]; if(S.mk&&!S.blind){var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
+  var eyes=[]; if(S.mk&&!S.blind){var uq=MKU.eyes();if(uq)eyes.push(uq);var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
     if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S.mk.inh.m;},side:0,inh:true});}}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
@@ -83,6 +83,7 @@ function enemyFighter(en){
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
+  if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }
 function newCombat(spec){
@@ -92,6 +93,8 @@ function newCombat(spec){
 }
 function modSum(f,kind){var v=0;f.mods.forEach(function(m){if(m.k===kind)v+=m.v;});return v;}
 function dealDamage(c,att,def,power,scale,noDodge){
+  if(def.refl&&def!==att&&!def.reflBusy){def.reflBusy=1;var rb=dealDamage(c,att,def,power,scale,noDodge);def.reflBusy=0;if(!rb.dodged){var back=Math.round(rb.dmg*def.refl);if(back>0){att.hp=Math.max(0,att.hp-back);c.log.push('🪞 '+def.name+'\'s Mirror Break throws '+back+' damage back at '+att.name+'.');}}return rb;}
+  if(def.phase>0){def.phase=0;def.phasedHit=true;return {dmg:0,dodged:true,phased:true};} // p2e: Kamui / Void Slip: the hit passes through
   var stat=att.st[scale]!=null?att.st[scale]:att.st.ninjutsu;
   var dmg=power*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
   var dp=def.dodge+modSum(def,'dodge')+(def.speed-att.speed)*0.4+5; if(def.fore){dp=85;} dp=clamp(dp,2,def.fore?85:50);
@@ -108,6 +111,7 @@ function dealDamage(c,att,def,power,scale,noDodge){
 }
 function addMod(f,k,v,t,n){f.mods.push({k:k,v:v,t:t,n:n||''});}
 function applyStatus(c,att,def,fx){
+  if(def.phasedHit||def.phaseHold){def.heldStatus=true;return;} // p2e: a phased hit (Void Slip / Kamui) passes through with its status too
   var p=(fx.c||0.3)*(0.8+att.st.genjutsu/250); if(R()>=p)return;
   var nm=String(fx.s||'weakened'), t=fx.t||2;
   if(/stun|paraly|hypno|bound|bind|frozen|sleep|restrain|petrif|trap|sealed|confus|blind/i.test(nm)){def.skip=Math.max(def.skip,1);c.log.push('🌀 '+def.name+' is '+nm+' and loses a turn!');}
@@ -127,13 +131,21 @@ function legal(c,f){
 }
 function eyeStage(ey){return Math.min(ey.eye.stages.length-1,Math.floor(ey.m()/25));}
 function doAction(c,f,o,act){
+  o.phaseHold=o.phase>0&&act!=='flee'; // p2e: this action is aimed at a phased target; damage or a status-only hit uses the phase up
+  doActionBody(c,f,o,act);
+  if(o.phaseHold){if(o.phase>0&&o.heldStatus){o.phase=0;c.log.push('🌀 The attack passes straight through '+(o.isP?'you':o.name)+'.');}o.phaseHold=false;o.heldStatus=false;}
+  o.phasedHit=false;
+}
+function doActionBody(c,f,o,act){
   var A=f.isP?'You':f.name, tgt=f.isP?o.name:'you';
   if(act==='basic'){var sc=f.st.taijutsu>=f.st.ninjutsu?'taijutsu':'ninjutsu',r=dealDamage(c,f,o,basePow(f.lv),sc);
-    c.log.push(r.dodged?(A+' strike'+(f.isP?'':'s')+' but '+(f.isP?o.name:'you')+' dodge'+(f.isP?'s':'')+'.'):'👊 '+A+' hit'+(f.isP?'':'s')+' '+tgt+' for '+r.dmg+(r.crit?' (crit!)':'')+'.');
+    c.log.push(r.phased?(A+' strike'+(f.isP?'':'s')+' but it passes straight through '+(f.isP?o.name:'you')+'.'):r.dodged?(A+' strike'+(f.isP?'':'s')+' but '+(f.isP?o.name:'you')+' dodge'+(f.isP?'s':'')+'.'):'👊 '+A+' hit'+(f.isP?'':'s')+' '+tgt+' for '+r.dmg+(r.crit?' (crit!)':'')+'.');
     f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.03));return;}
   if(act==='guard'){f.guard=0.6;f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.06));c.log.push('🛡️ '+A+' guard'+(f.isP?'':'s')+'.');return;}
   if(act==='charge'){var g=Math.round(f.maxch*0.3);f.ch=Math.min(f.maxch,f.ch+g);c.log.push('🔵 '+A+' gather'+(f.isP?'':'s')+' chakra (+'+g+').');return;}
   if(act==='fore'){f.ch-=Math.round(f.maxch*0.04);f.fore=true;f.strain=Math.min(120,f.strain+2);c.log.push('👁️ '+A+' read'+(f.isP?'':'s')+' the next strike with the Sharingan.');return;}
+  if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
+  if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
   if(act.indexOf('eye:')===0){var ey=f.eyes.filter(function(x){return x.id===act;})[0],stg=eyeStage(ey),sg=ey.eye.stages[stg];
     f.ch-=sg.cc; f.cds[ey.id]=1+Math.floor(stg/2); if(!hasKG('kg_eternal_mangekyo_sharingan'))f.strain=Math.min(120,f.strain+sg.vs);
     var pw=basePow(f.lv)*(2.5+1.5*stg), r2=dealDamage(c,f,o,pw,'genjutsu',true);
@@ -145,7 +157,7 @@ function doAction(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
     var txt=[]; 
     m.fx.forEach(function(e){
-      if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
+      if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?(r.phased?'phased through':'dodged'):r.dmg+(r.crit?' crit':''));}
       else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}
       else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
       else if(e.k==='b'){var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);if(kind==='dodge'){f.dodge+=Math.min(15,e.v/3);f.mods.push({k:'dodgeTmp',v:Math.min(15,e.v/3),t:bt,n:m.name});}else addMod(f,kind,Math.min(50,e.v),bt,m.name);txt.push('buff '+e.st+' ('+bt+'t)');}
@@ -168,6 +180,7 @@ function hasBuff(f){return f.mods.some(function(m){return m.v>0&&(m.k==='atk'||m
 function hasDebuff(f){return f.mods.some(function(m){return m.v<0;})||f.skip>0;}
 function aiPick(c,f,o,allowFlee){
   var L=legal(c,f), hpf=f.hp/f.maxhp;
+  if(!f.isP&&f.mku&&f.mku.length){var mu=MKU.aiPick(f);if(mu)return mu;}
   var skills=L.filter(function(x){return x.move||x.eye;});
   var by=function(cat){return skills.filter(function(x){return x.move&&x.move.cat===cat;});};
   var heal=by('hea')[0];
@@ -184,6 +197,8 @@ function aiPick(c,f,o,allowFlee){
   return 'basic';
 }
 function endTurn(c,f,o){
+  if(f.phase>0)f.phase--;
+  if(f.reflT>0){f.reflT--;if(f.reflT<=0)f.refl=0;}
   f.dots=f.dots.filter(function(d){var dm=Math.max(1,Math.round(f.maxhp*d.pct));f.hp=Math.max(0,f.hp-dm);c.log.push('🔥 '+f.name+' takes '+dm+' damage over time.');d.t--;return d.t>0;});
   if(f.regen&&f.hp>0){f.hp=Math.min(f.maxhp,f.hp+Math.round(f.maxhp*f.regen));}
   f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.04));
@@ -299,7 +314,7 @@ function feudFight(rid,rv){
 }
 function charFight(c,n){
   var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C']*0.8+S.level*0.2)), tech=(c.techs||[]).filter(function(t){return D.techs[t];});
-  var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:c.kg||[]};
+  var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:tech,kg:c.kg||[],mku:MKU.canon(c.id)};
   var h=c.hooks||{};
   fight({kind:'duel',rank:c.tier||'C',title:'Spar with '+c.name,enemy:en,spar:true,
     onEnd:function(res){
@@ -358,7 +373,8 @@ function jfMigrate(s){ // old saves: a learned variant without its base gets the
 function nodeForTech(tid){var ns=clanNodes(S.clan);for(var i=0;i<ns.length;i++){var n=ns[i];if(n.type==='technique'&&(n.technique_ids||[]).indexOf(tid)>=0)return n;}return null;}
 function tqBlock(n,strict){ // null = learnable. Steals from enemies only respect the level gate; scrolls also respect the ninja-rank gate.
   if(S.learned[n.id])return 'known'; var lq=nodeLv(n); if(lq>1&&S.level<lq)return 'Level '+lq;
-  if(strict){var ri_=techRankMin(n.rank);if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';}
+  if(strict&&n.open){var ri_=techRankMin(n.rank);if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';} // p2d: clan jutsu scrolls need no rank
+  if(strict){var csb=clanStandBlock(n);if(csb)return csb;}
   for(var i=0;i<(n.requires||[]).length;i++)if(!S.learned[n.requires[i]])return 'Learn a prerequisite first';
   var fb=famBlock(n);if(fb)return fb;
   var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'Needs '+(D.kgs[kgs[j]]?D.kgs[kgs[j]].name:kgs[j]);
@@ -414,8 +430,163 @@ function satchelHTML(){
   slots.forEach(function(sl){var x=g[sl[0]];h+='<div class="stat"><span>'+sl[1]+'</span><b style="font-size:12px">'+(x?esc(x.n)+' · '+sl[2](x):'—')+'</b></div>';});
   if(iv.buffs.length)h+='<div class="stat"><span>💊 Active</span><b style="font-size:12px;text-align:right">'+iv.buffs.map(function(b){return esc(b.n)+' ('+b.f+' fights)';}).join(', ')+'</b></div>';
   h+='</div>';
-  if(iv.scrolls.length){h+='<div class="muted" style="margin:4px 0">Rare scrolls — use one to learn that jutsu (level and rank gates apply):</div>';
+  if(iv.scrolls.length){h+='<div class="muted" style="margin:4px 0">Rare scrolls — use one to learn that jutsu (level gates apply; Library jutsu also need the rank):</div>';
     iv.scrolls.forEach(function(t){var T=D.techs[t],n=nodeForTech(t),b=n?tqBlock(n,true):'Not for your clan';h+=act('scroll',t,'📜 '+esc(scrollName(t)),(T?T.r+'-rank · ':'')+(b&&b!=='known'?(/^Requires /.test(b)?'':'Needs: ')+esc(b):'Ready to use'),!!(b&&b!=='known'));});}
   else h+='<div class="muted">No scrolls yet. Win fights and missions — rivals can teach you their jutsu, and tougher foes drop better loot.</div>';
   return h;
 }
+
+/* ---------- p2f: Tenseigan offensive abilities and stronger buffs (Tiku: "Tenseigan needs offensive abilities and make buffs more powerful") ----------
+   Registered at load time into the Hyūga Tenseigan branch and D.techs, so data.js is untouched and other patches stack.
+   Existing nodes keep their ids, so old saves that learned them keep them; the new nodes are learned normally. */
+var TENS_OLD={ // existing buffs: about 1.75x the value, +2 turns
+  tq_hyuga_tenseigan_stirring:{e:[{k:'b',st:'perception',v:40,t:9}],d:'The first sign of the Tenseigan: the Byakugan\'s sight deepens and the user feels a second, stranger chakra beneath their own. Combat: +13.3% dodge for 9 turns (was +6.7% for 6).'},
+  tq_hyuga_hamura_echo:{e:[{k:'b',st:'ninjutsu',v:60,t:9},{k:'b',st:'taijutsu',v:60,t:9}],d:'The Ōtsutsuki line\'s memory in Hyūga blood: the user fights with a stranger\'s calm and a stranger\'s strength. Combat: +60% attack twice for 9 turns (was +25% twice for 6); Tenseigan buffs can raise attack up to 2.3x (others stop at 1.8x).'},
+  tq_hyuga_moonlit_gaze:{e:[{k:'b',st:'chakra_reserve',v:70,t:11},{k:'tn',r:0.25}],d:'The Tenseigan at its quietest: the user sees the ebb of chakra like tides and borrows from it. Combat: +70% attack for 11 turns (was +30% for 8) and restores 25% of max chakra.'}
+};
+var TENS_MODE={c:330,cd:5,g:'buf',e:[{k:'d',p:800,s:'ninjutsu'},{k:'b',st:'ninjutsu',v:60,t:9},{k:'b',st:'taijutsu',v:60,t:9},{k:'b',st:'speed',v:45,t:9},{k:'s',v:1600,t:4}],
+  d:'Transformation: a glowing teal chakra cloak, nine Truth-Seeking Orbs and flight. Strikes for 800 power, then +60% attack twice and +15% dodge for 9 turns, plus a 1600 shield for 4 turns (was +40% attack twice for 6). While active, Tenseigan attacks hit 20% harder.'};
+var TENS_NEW=[
+  {node:{id:'st_hyuga_tenseigan_gravity_pull',type:'technique',name:'Tenseigan: Gravity Pull',rank:'A',branch:'tenseigan',technique_ids:['tq_hyuga_tenseigan_gravity_pull'],requires:['st_hyuga_hamura_echo'],requirements:{min_level:65,min_stats:{perception:80,chakra_control:70},kekkei_genkai:['kg_tenseigan']},sp_cost:8},
+   tech:{n:'Tenseigan: Gravity Pull',r:'A',t:'dojutsu',na:null,c:170,cd:3,p:0,g:'off',cl:'canon-style',e:[{k:'d',p:900,s:'ninjutsu'},{k:'tn',pull:0.7}],
+     d:'An attractive force like the Rinnegan\'s Banshō Ten\'in: the foe is dragged in and slammed down for 900 power, with a 70% chance to be stunned and lose a turn.'}},
+  {node:{id:'st_hyuga_tenseigan_orbs',type:'technique',name:'Truth-Seeking Orbs',rank:'S',branch:'tenseigan',technique_ids:['tq_hyuga_tenseigan_orbs'],requires:['st_hyuga_tenseigan_mode'],requirements:{min_level:88,min_stats:{perception:92,chakra_reserve:90},kekkei_genkai:['kg_tenseigan']},sp_cost:12},
+   tech:{n:'Truth-Seeking Orbs',r:'S',t:'dojutsu',na:null,c:340,cd:4,p:0,g:'off',cl:'canon-style',e:[{k:'d',p:1500,s:'ninjutsu'},{k:'s',v:1500,t:3}],
+     d:'Gudōdama: black orbs of all natures that strike for 1500 power, then circle back as a 1500 shield for 3 turns.'}},
+  {node:{id:'st_hyuga_golden_wheel',type:'technique',name:'Golden Wheel Rebirth Explosion',rank:'S',branch:'tenseigan',technique_ids:['tq_hyuga_golden_wheel'],requires:['st_hyuga_tenseigan_orbs','st_hyuga_moonlit_gaze'],requirements:{min_level:92,min_stats:{perception:95,chakra_reserve:92},kekkei_genkai:['kg_tenseigan']},sp_cost:15},
+   tech:{n:'Golden Wheel Rebirth Explosion',r:'S',t:'dojutsu',na:null,c:420,cd:6,p:0,g:'off',cl:'canon (film)',e:[{k:'d',p:2600,s:'ninjutsu'},{k:'d',p:2400,s:'ninjutsu'},{k:'tn',pull:0.6}],
+     d:'The Tenseigan\'s ultimate art: a colossal golden chakra sphere bursts over the battlefield. Two blasts of 2600 and 2400 power (5000 total), and a 60% chance the blast stuns. End ability of the Tenseigan.'}}
+];
+var TENS_IDS={tq_hyuga_tenseigan_stirring:1,tq_hyuga_hamura_echo:1,tq_hyuga_moonlit_gaze:1,tq_hyuga_tenseigan_mode:1,tq_hyuga_tenseigan_gravity_pull:1,tq_hyuga_tenseigan_orbs:1,tq_hyuga_golden_wheel:1};
+(function(){
+  Object.keys(TENS_OLD).forEach(function(id){var t=D.techs[id];if(!t)return;t.e=TENS_OLD[id].e;t.d=TENS_OLD[id].d;});
+  var md=D.techs.tq_hyuga_tenseigan_mode; if(md){for(var k in TENS_MODE)md[k]=TENS_MODE[k];}
+  var hy=CLAN.clan_hyuga;
+  TENS_NEW.forEach(function(x){D.techs[x.tech&&x.node.technique_ids[0]]=x.tech;if(hy&&!hy.nodes.some(function(n){return n.id===x.node.id;}))hy.nodes.push(x.node);});
+})();
+function tensModeOn(f){return f.mods.some(function(m){return m.tn&&m.v>0&&m.n==='Tenseigan Chakra Mode';});}
+function tensBuffOn(f){return f.mods.some(function(m){return m.tn&&m.v>0;});}
+function tensFx(c,f,o,m,e,txt){ // p2f custom effects: chakra restore and the attraction stun
+  if(e.r){var g=Math.round(f.maxch*e.r);f.ch=Math.min(f.maxch,f.ch+g);txt.push('+'+g+' chakra');}
+  if(e.pull&&o.hp>0){if(R()<e.pull){o.skip=Math.max(o.skip,1);txt.push(o.name+' is pulled in and stunned');}else txt.push('pull resisted');}
+}
+function tensBuff(f,m,e,txt){ // p2f: Tenseigan buffs use higher caps (atk 1.8 -> 2.3, dodge +15 -> +25, per-buff 50 -> 70)
+  var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);
+  if(kind==='dodge'){var dv=Math.min(25,e.v/3);f.dodge+=dv;f.mods.push({k:'dodgeTmp',v:dv,t:bt,n:m.name});}
+  else f.mods.push({k:kind,v:Math.min(TENS_CAP,e.v),t:bt,n:m.name,tn:1});
+  txt.push('buff '+e.st+' ('+bt+'t)');
+}
+/* p2f wrappers: each adds one branch and leaves every other move exactly as before */
+var _p2fDeal=dealDamage;
+dealDamage=function(c,att,def,power,scale,noDodge){
+  if(!tensBuffOn(att))return _p2fDeal(c,att,def,power,scale,noDodge);
+  var mb=tensModeOn(att)?1.2:1; // the +20% is for Chakra Mode only
+  var s0=modSum(att,'atk'),base=clamp(1+s0/100,0.4,1.8),want=clamp(1+s0/100,0.4,2.3); // Tenseigan buffs: atk ceiling 1.8 -> 2.3
+  return _p2fDeal(c,att,def,power*mb*want/base,scale,noDodge); // +20% while Chakra Mode is on; goes through the current dealDamage (stacks with p2e phase)
+};
+
+var _p2fDo=doAction;
+doAction=function(c,f,o,act){
+  if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
+    if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd; var txt=[];
+      m.fx.forEach(function(e){
+        if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
+        else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
+        else if(e.k==='b')tensBuff(f,m,e,txt);
+        else if(e.k==='tn')tensFx(c,f,o,m,e,txt);
+      });
+      c.log.push((CAT_ICON[m.cat]||'💥')+' '+A+' use'+(f.isP?'':'s')+' '+m.name+(txt.length?' — '+txt.join(', '):'')+'.');
+      return;}
+  }
+  return _p2fDo(c,f,o,act);
+};
+var _p2fAI=aiPick;
+aiPick=function(c,f,o,allowFlee){ // p2f: a Tenseigan user opens with Chakra Mode when it is ready
+  var L=legal(c,f),mode=L.filter(function(x){return x.move&&x.move.tid==='tq_hyuga_tenseigan_mode';})[0];
+  if(mode&&!tensModeOn(f)&&f.hp>0&&R()<0.8)return mode.id;
+  return _p2fAI(c,f,o,allowFlee);
+};
+combatAPI.aiPick=aiPick;combatAPI.playerFighter=playerFighter;combatAPI.tens={ids:TENS_IDS,modeOn:tensModeOn,newNodes:TENS_NEW.map(function(x){return x.node.id;})};
+
+/* ---------- p2f: overall stronger buffs (Tiku: "Overall stronger buffs") ----------
+   One central scaling, BUFF_MULT, applied once at load to the in-memory data (data.js itself is untouched):
+   - every combat self-buff effect (k:'b') on every technique: value x1.5, duration +2 turns (covers Sage Mode, eye buffs, chakra modes, Susano'o-type buffs);
+   - every shield effect (k:'s'): value x1.5 (Susano'o and other defensive buffs);
+   - every passive tree stat effect: value x1.5 (rounded); old saves get the difference once (S.p2fBuff);
+   - reward buff items (Soldier pill, Iron tea): x1.5.
+   Caps: a single atk/def buff counts up to 75 (was 50), dodge buffs up to +22% (was +15%), total attack multiplier up to 2.1x (was 1.8x), shields up to 90% of max HP (was 80%).
+   Tenseigan keeps its own bigger boost on top (higher caps, 2.3x ceiling in Chakra Mode). Debuffs on foes are not changed. */
+var BUFF_MULT=1.5, BUFF_TURNS=2;
+var TENS_BASE={tq_hyuga_tenseigan_stirring:'The first sign of the Tenseigan: the Byakugan\'s sight deepens and the user feels a second, stranger chakra beneath their own. (Was perception +20 for 6 turns.)',
+  tq_hyuga_hamura_echo:'The Ōtsutsuki line\'s memory in Hyūga blood: the user fights with a stranger\'s calm and a stranger\'s strength. (Was ninjutsu and taijutsu +25 for 6 turns.)',
+  tq_hyuga_moonlit_gaze:'The Tenseigan at its quietest: the user sees the ebb of chakra like tides and borrows from it. (Was chakra reserve +30 for 8 turns.)',
+  tq_hyuga_tenseigan_mode:'Transformation: a glowing teal chakra cloak, nine Truth-Seeking Orbs and flight. Strikes for 800 power, and while it lasts Tenseigan attacks hit 20% harder and attack can rise to 2.3x (others stop at 2.1x). (Was ninjutsu and taijutsu +40 for 6 turns.)'};
+function tensEff(e){if(/speed|perception/.test(e.st))return '+'+Math.round(Math.min(25,e.v/3)*10)/10+'% dodge';return '+'+Math.min(TENS_CAP,e.v)+'% attack';}
+function tensText(t){var p=[];if(t.e.some(function(e){return e.k==='d';}))p.push('damage '+t.e.filter(function(e){return e.k==='d';}).map(function(e){return e.p;}).join('+'));
+  (t.e||[]).forEach(function(e){if(e.k==='b')p.push((BUFF_STAT[e.st]||e.st)+' +'+e.v+' ('+tensEff(e)+' for '+Math.max(e.t||3,3)+' turns)');else if(e.k==='s')p.push('shield '+e.v);else if(e.k==='tn'&&e.r)p.push('restores '+Math.round(e.r*100)+'% chakra');});return p.join(', ');}
+var TENS_CAP=100;
+function buffScaleV(v){return Math.round(v*BUFF_MULT*10)/10;}
+var BUFF_STAT={ninjutsu:'ninjutsu',taijutsu:'taijutsu',genjutsu:'genjutsu',strength:'strength',speed:'speed',perception:'perception',stamina:'stamina',intelligence:'intelligence',willpower:'willpower',chakra_control:'chakra control',chakra_reserve:'chakra reserve',all_stats:'all stats'};
+function buffEff(e){ // what one buff effect does in combat, in plain numbers
+  if(/speed|perception/.test(e.st))return '+'+Math.round(Math.min(22,e.v/3)*10)/10+'% dodge';
+  if(/stamina|willpower/.test(e.st))return '+'+Math.min(75,e.v)+'% defence';
+  return '+'+Math.min(75,e.v)+'% attack';}
+function buffText(t){var p=[];(t.e||[]).forEach(function(e){
+  if(e.k==='b')p.push((BUFF_STAT[e.st]||String(e.st).replace('_',' '))+' +'+e.v+' ('+buffEff(e)+' for '+(t.g==='buf'?Math.max(e.t||3,3):(e.t||2))+' turns)');
+  else if(e.k==='s')p.push('shield '+e.v);});return p.join(', ');}
+(function(){
+  Object.keys(D.techs).forEach(function(id){var t=D.techs[id],ch=false;
+    (t.e||[]).forEach(function(e){
+      if(e.k==='b'&&typeof e.v==='number'){e.v0=e.v;e.t0=e.t;e.v=buffScaleV(e.v);e.t=(e.t||3)+BUFF_TURNS;ch=true;}
+      else if(e.k==='s'&&typeof e.v==='number'){e.v0=e.v;e.v=Math.round(e.v*BUFF_MULT);ch=true;}
+    });
+    if(ch)t.d=TENS_BASE[id]!=null?TENS_BASE[id]+' Combat: '+tensText(t)+'.':(t.d||'')+' Combat: '+buffText(t)+'.';
+  });
+  D.clans.forEach(function(c){(c.nodes||[]).forEach(function(n){(n.effects||[]).forEach(function(e){
+    if(e.kind==='stat'&&typeof e.value==='number'){e.v0=e.value;e.value=Math.max(e.value,Math.round(e.value*BUFF_MULT));}});});});
+  ['D','C','B','A','S'].forEach(function(r){if(RW.buffV[r]!=null)RW.buffV[r]=Math.round(RW.buffV[r]*BUFF_MULT);});
+})();
+function buffPassiveNode(id){var n=null;D.clans.some(function(c){return (c.nodes||[]).some(function(x){if(x.id===id){n=x;return true;}return false;});});return n;}
+function buffTopUp(s){ // old saves: passive stat nodes already learned gave the old value; add the difference once
+  if(!s||s.p2fBuff||!s.learned)return false; var add=0;
+  Object.keys(s.learned).forEach(function(id){if(!s.learned[id])return;var n=buffPassiveNode(id);if(!n)return;
+    (n.effects||[]).forEach(function(e){if(e.kind==='stat'&&e.v0!=null&&s.stats&&s.stats[e.stat]!=null){var d=e.value-e.v0;s.stats[e.stat]=clamp(s.stats[e.stat]+d,0,100);add+=d;}});});
+  s.p2fBuff=1; return add>0;
+}
+var _p2fRender=render;
+render=function(){if(S)buffTopUp(S);return _p2fRender.apply(this,arguments);};
+var _p2fPF=playerFighter;
+playerFighter=function(){if(S)buffTopUp(S);return _p2fPF.apply(this,arguments);};
+/* generic combat buffs/shields: higher caps (Tenseigan moves use their own handler above) */
+var _p2fDo2=doAction;
+doAction=function(c,f,o,act){
+  if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
+    if(m&&!TENS_IDS[m.tid]&&(m.fx||[]).some(function(e){return e.k==='b'||e.k==='s';})){
+      f.ch-=m.cost; f.cds[m.id]=m.cd; var A=f.isP?'You':f.name, txt=[];
+      m.fx.forEach(function(e){
+        if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
+        else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}
+        else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.9));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
+        else if(e.k==='b'){var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);
+          if(kind==='dodge'){var dv=Math.min(22,e.v/3);f.dodge+=dv;f.mods.push({k:'dodgeTmp',v:dv,t:bt,n:m.name});}else addMod(f,kind,Math.min(75,e.v),bt,m.name);txt.push('buff '+e.st+' ('+bt+'t)');}
+        else if(e.k==='x'){var xt=m.cat==='deb'?Math.max(e.t||3,3):(e.t||2);addMod(o,/stamina|willpower/.test(e.st)?'def':/speed|perception/.test(e.st)?'dodge':'atk',-Math.min(40,e.v),xt,m.name);txt.push('debuff '+e.st+' ('+xt+'t)');}
+        else if(e.k==='t'){applyStatus(c,f,o,e);}
+        else if(e.k==='v'&&!hasKG('kg_eternal_mangekyo_sharingan')){f.strain=Math.min(120,f.strain+e.v);}
+      });
+      if(m.cat==='def'){f.guard=Math.max(f.guard>1?0.6:f.guard,GUARD_BY_RANK[m.rank]||0.5);txt.push('blocks '+Math.round(f.guard*100)+'% of the next hit');}
+      if(m.cat==='hea'){var cg=Math.round(f.maxch*0.08);f.ch=Math.min(f.maxch,f.ch+cg);txt.push('+'+cg+' chakra');}
+      c.log.push((CAT_ICON[m.cat]||'💥')+' '+A+' use'+(f.isP?'':'s')+' '+m.name+(txt.length?' — '+txt.join(', '):'')+'.');
+      if(f.isP&&hasKG('kg_sharingan'))addMastery('kg_sharingan',1);
+      return;}
+  }
+  return _p2fDo2(c,f,o,act);
+};
+/* total attack ceiling 1.8x -> 2.1x for scaled buffs (Tenseigan buffs: 2.3x, handled above) */
+var _p2fDeal2=dealDamage;
+dealDamage=function(c,att,def,power,scale,noDodge){
+  if(tensBuffOn(att))return _p2fDeal2(c,att,def,power,scale,noDodge);
+  var s0=modSum(att,'atk'); if(s0<=80)return _p2fDeal2(c,att,def,power,scale,noDodge);
+  var base=clamp(1+s0/100,0.4,1.8),want=clamp(1+s0/100,0.4,2.1);
+  return _p2fDeal2(c,att,def,power*want/base,scale,noDodge);
+};
+combatAPI.buffs={mult:BUFF_MULT,turns:BUFF_TURNS,topUp:buffTopUp};
