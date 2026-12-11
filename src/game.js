@@ -94,7 +94,28 @@ function remapLife(s){
   function one(f){if(!f)return;if(f.clan==='clan_kazekage_family')f.clan='clan_sabaku';blood(f.blood);elig(f.eligible);}
   (s.family||[]).forEach(one);(s.kids||[]).forEach(one);one(s.partner);
   if(s.tree)Object.keys(s.tree).forEach(function(id){if(s.tree[id].clan==='clan_kazekage_family')s.tree[id].clan='clan_sabaku';});
+  // Learned ids this clan cannot resolve (old Kazekage Family nodes): refund the cost, then drop them.
+  if(s.learned){
+    Object.keys(s.learned).forEach(function(id){
+      if(!s.learned[id]){delete s.learned[id];return;}
+      if(nodeForClan(s.clan,id))return;
+      s.sp=(s.sp||0)+orphanCost(id);
+      delete s.learned[id];
+      if(s.prac)delete s.prac[id];
+    });
+  }
   return s;
+}
+function nodeForClan(clan,id){
+  var c=CLAN[clan];
+  if(c){for(var i=0;i<c.nodes.length;i++)if(c.nodes[i].id===id)return c.nodes[i];}
+  var o=OPEN_BY_ID[id];
+  return o&&o.src!==clan?o:null;
+}
+function orphanCost(id){
+  for(var i=0;i<D.clans.length;i++){var ns=D.clans[i].nodes||[];for(var j=0;j<ns.length;j++)if(ns[j].id===id)return ns[j].sp_cost||1;}
+  if(OPEN_BY_ID[id])return OPEN_BY_ID[id].sp_cost||1;
+  return 1;
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
@@ -103,7 +124,7 @@ function log(text,cls){S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>40
 /* ---------- character creation ---------- */
 function baseState(name,clan,village){
   return {v:2,name:name,clan:clan,village:village,age:0,alive:true,health:100,happiness:70,rep:5,ryo:200,
-    stats:{},level:1,xp:0,sp:PROG.startSP,pv:2,tp:PROG.trainPts,rank:'child',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[],flags:{},done:{},
+    stats:{},level:1,xp:0,sp:PROG.startSP,pv:3,tp:PROG.trainPts,rank:'child',learned:{},kg:{},destiny:{},mk:null,rel:{},npc:{},family:[],flags:{},done:{},
     log:[],injuries:[],missions:{D:0,C:0,B:0,A:0,S:0},actions:4,talents:[],purity:0,blood:{},eligible:{},traits:[],cause:'',
     by:BIRTH_DEFAULT,kills:0,strain:0,blind:false,trauma:0,examTried:0,born:Date.now(),
     gen:1,lineage:'L'+Math.floor(R()*1e9).toString(36),partner:null,kids:[],cands:[],tree:{},myNode:null,autoCombat:false,combats:{w:0,l:0,f:0}};
@@ -303,7 +324,7 @@ var RANK_RULES={
   genin:{from:'student',age:8,failAge:10,text:'Genin: graduate from the Academy (around age 8)'},
   chunin:{from:'genin',minLevel:10,minAge:9,exam:true,passScore:30,text:'Chūnin: reach level 10 and pass the Chūnin Exam (age 9+)'},
   jonin:{from:'chunin',minLevel:20,missions:6,text:'Jōnin: reach level 20 and complete 6 missions'},
-  anbu:{from:'jonin',minLevel:30,rep:50,text:'ANBU: reach level 40 with 50+ reputation, then accept the invitation'},
+  anbu:{from:'jonin',minLevel:30,rep:50,text:'ANBU: reach level 30 with 50+ reputation, then accept the invitation'},
   kage:{from:['jonin','anbu'],minLevel:50,rep:80,age:22,chance:0.15,text:'Kage: reach level 50 with 80+ reputation (age 22+) and be chosen by the council'}
 };
 function missionTotal(){var m=S.missions||{};return (m.D||0)+(m.C||0)+(m.B||0)+(m.A||0)+(m.S||0);}
@@ -348,14 +369,35 @@ function checkPromotions(){
     S.flags.kageAsked=1;queueModal({title:'The village calls',text:'The '+VILLAGES[S.village].kage+' is stepping down. The council asks you to take the hat of '+vname(S.village)+'.',choices:[{text:'Accept',fn:function(){promote('kage','The whole village gathers for your inauguration.');}},{text:'Not yet',fn:function(){S.rep-=3;S.flags.kageAsked=0;}}]});
   }
 }
-// Old saves (pv<2): keep the level, rescale the XP bar to the new curve, and back-pay skill points to the new +2/level rule.
+// pv missing/1: v0.1 curve (60+14*lv) → current, and back-pay skill points (+1/level → +2/level).
+// pv 2: v0.2.2 curve (40+15*lv+floor(lv^1.6)) → current. Level and skill points stay; the bar is scaled so it does not hand out a free level.
+// pv 3: already on PROG.xpToNext.
+function xpCurve022(lv){return 40+15*lv+Math.floor(Math.pow(lv,1.6));}
 function migrateProg(o){
-  if(!o||o.pv>=2)return o;
-  var L=Math.max(1,o.level||1), oldNeed=60+L*14, frac=Math.max(0,Math.min(0.99,(o.xp||0)/oldNeed));
+  if(!o)return o;
+  var pv=o.pv||0;
+  if(pv>=3)return o;
+  var L=Math.max(1,o.level||1), oldNeed=pv<2?(60+L*14):xpCurve022(L);
+  var frac=Math.max(0,Math.min(0.99,(o.xp||0)/Math.max(1,oldNeed)));
   o.xp=Math.round(frac*PROG.xpToNext(L));
-  o.sp=(o.sp||0)+Math.max(0,spEarnedTo(L)-(L-1)); // old rule gave +1 per level
-  if(o.tp==null)o.tp=PROG.trainPts;
-  o.pv=2; return o;
+  if(pv<2){
+    o.sp=(o.sp||0)+Math.max(0,spEarnedTo(L)-(L-1)); // old rule gave +1 per level
+    if(o.tp==null)o.tp=PROG.trainPts;
+  }
+  o.pv=3;
+  bumpRank(o);
+  return o;
+}
+// Raise a stale rank to what this level qualifies for. Never demote. Kage still needs the council gates.
+function bumpRank(o){
+  if(!o.rank||RANK_IDX[o.rank]==null)return;
+  var lv=o.level||1, cur=RANK_IDX[o.rank], best=cur;
+  function raise(name){if(RANK_IDX[name]>best)best=RANK_IDX[name];}
+  if(lv>=RANK_RULES.chunin.minLevel)raise('chunin');
+  if(lv>=RANK_RULES.jonin.minLevel)raise('jonin');
+  if(lv>=RANK_RULES.anbu.minLevel&&(o.rep||0)>=RANK_RULES.anbu.rep)raise('anbu');
+  if(lv>=RANK_RULES.kage.minLevel&&(o.rep||0)>=RANK_RULES.kage.rep&&(o.age||0)>=RANK_RULES.kage.age)raise('kage');
+  if(best>cur){var names=Object.keys(RANK_IDX);for(var i=0;i<names.length;i++)if(RANK_IDX[names[i]]===best){o.rank=names[i];break;}}
 }
 function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return RANKS[RANK_IDX[S.rank]];}
 
@@ -447,10 +489,12 @@ function applyFx(fx,label){
 }
 function kgTriggerChance(id){
   if(S.destiny[id]&&S.destiny[id].per!=null)return S.destiny[id].per;
+  // No destiny: lifetime odds, not chance_per_trigger (that path put Rinnegan in about 1.5% of Ōtsutsuki lives).
+  if(KG_LIFE[id]!=null)return KG_LIFE[id];
   var found=null;
   function scan(cid){
     ((CLAN[cid]&&CLAN[cid].awakening)||[]).forEach(function(a){
-      if(a.kg_id===id)found=a.chance_per_trigger!=null?a.chance_per_trigger:(a.chance_lifetime||0);
+      if(a.kg_id===id)found=a.chance_lifetime||0;
     });
   }
   if(S.clan)scan(S.clan);
@@ -748,7 +792,7 @@ function peopleTab(){
   if(list.length<6)list=list.concat(alive.filter(function(x){return list.indexOf(x)<0;}).slice(0,8-list.length));
   list.forEach(function(x){var n=S.npc[x.id]||{rel:0,st:''};
     h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+relBar(n.rel)+
-      (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','train','fight','befriend','rival'].concat(courtable(x)?['court']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
+      (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','fight','befriend','rival'].concat(courtable(x)?['court']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
   return h;
 }
 function gallery(){
@@ -809,7 +853,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.4 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.9 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

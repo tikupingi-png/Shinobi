@@ -1,6 +1,6 @@
 /* ---------- skill tree screen (v0.2.2): a real tree, root at the bottom, SVG links, detail sheet, all training lives here ---------- */
 var TR={sel:null,branch:null,forKey:'',key:'',sx:0,sy:0,fresh:true,focus:false,lay:null};
-var T_NW=88,T_ROW=116,T_PADX=40,T_PADTOP=34,T_R=27,T_HUBW=82,T_HUBH=24,T_ROOTR=31,T_SHEETPAD=250;
+var T_NW=88,T_ROW=116,T_PADX=40,T_PADTOP=34,T_R=27,T_HUBW=82,T_HUBH=44,T_ROOTR=31,T_SHEETPAD=250;
 var T_RL={D:2,C:3,B:4,A:5,S:6};
 function trShort(l){return String(l||'').replace(/^Mangekyō:\s*/,'MK · ').replace(/\s*\(DRAFT\)$/,'');}
 function trAvg(a){var t=0;a.forEach(function(x){t+=x;});return a.length?t/a.length:0;}

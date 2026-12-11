@@ -256,7 +256,7 @@ function checkReveal(pid, slug){
   S.rank='chunin';S.missions={D:2,C:2,B:1,A:0,S:0}; G.checkPromotions(); if(S.rank!=='chunin')fail('Jonin granted with 5 missions');
   console.log('rank gates (Chunin level 10 + exam, Jonin level 20 + 6 missions): OK');
   // 7. old save migration keeps level, rescales XP, back-pays SP
-  const old={v:2,level:20,xp:300,sp:4,kg:{}}; const m=G.migrateProg(old); if(m.level!==20)fail('migration lost level'); if(m.pv!==2||m.tp==null)fail('migration flags');
+  const old={v:2,level:20,xp:300,sp:4,kg:{}}; const m=G.migrateProg(old); if(m.level!==20)fail('migration lost level'); if(m.pv!==3||m.tp==null)fail('migration flags');
   if(m.sp!==4+(G.spEarnedTo(20)-19))fail('migration SP '+m.sp); if(!(m.xp>=0&&m.xp<G.PROG.xpToNext(20)))fail('migration xp '+m.xp);
   const mm=G.migrateProg(Object.assign({},m)); if(mm.sp!==m.sp)fail('migration not idempotent');
   console.log('save migration (level kept, XP rescaled, SP back-paid, idempotent): OK');

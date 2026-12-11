@@ -1,5 +1,12 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.9 (2026-12-11): fixes and harder A/S fights
+- **Harder A/S fights.** 400 auto-resolve fights (Hatake, legal nodes learned): C at Lv8 100% (was 99%), B at Lv15 97% (was 97%), A at Lv22 72% (was 97%), A at Lv25 69% (was 96%), S at Lv35 40% (was 56%). C and B stay above 90%.
+- **XP migration.** Saves on the v0.2.2 curve (`pv` 2) rescale onto the current bar (`pv` 3). Level and skill points stay, so a nearly full old bar is not a free level.
+- **Kazekage Family.** Learned nodes the Sabaku tree cannot resolve are dropped and their skill-point cost is refunded.
+- **Kekkei Genkai events** with no destiny use the lifetime odds, not the old per-trigger chance.
+- ANBU text says level 30. A finished fight cannot grant rewards twice. Combat chips, Flee, Auto-resolve, tree tabs and hubs are at least 44px. The viewport no longer pinch-zooms. Migration raises a stale rank to what the level qualifies for and never demotes. The People tab no longer has a train chip.
+
 ## v0.2.8 (2026-12-07) — piece 5: canon timeline
 - **One calendar**: year 0 is Konoha's founding, and the header shows the current year and era.
 - **Era picker at creation**: Warring States, Founding, Third War, Massacre, Naruto (the default), Boruto or Random.

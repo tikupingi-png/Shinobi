@@ -70,10 +70,10 @@ function playerFighter(){
 }
 function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
 function genEnemy(rk){
-  // v0.2.4: enemies scale mostly from YOU (not from a fixed tier level), so normal missions are winnable; a rare tougher rival is a survivable risk
-  var off={D:-3,C:-2,B:-2,A:-3,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
+  // v0.2.4: enemies scale from YOU so C/B stay winnable. v0.2.9: A/S are closer in level and hit harder.
+  var off={D:-3,C:-2,B:-2,A:0,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
   var tough=R()<0.1; if(tough){lv+=ri(3,6);base+=4;}
-  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:{D:-0.3,C:-0.3,B:-0.35,A:-0.5,S:-0.55}[rk]};
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:{D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk]};
 }
 function enemyFighter(en){
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
@@ -209,6 +209,7 @@ function step(c,act){
 }
 function autoResolve(c){var g=0;while(!c.over&&g++<80)step(c,aiPick(c,c.p,c.e,true));if(!c.over)finish(c,'draw');return c;}
 function finish(c,res){
+  if(c.over)return c;
   c.over=true;c.res=res; var p=c.p,e=c.e,sp=c.spec;
   S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
   var lost=Math.max(0,p.start-p.hp)/p.maxhp, hl=Math.round(lost*40);
