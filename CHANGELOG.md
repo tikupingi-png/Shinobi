@@ -1,5 +1,10 @@
 # Shindi — CHANGELOG
 
+## v0.2.26 (2026-12-13) — History carries over to your heir
+- When you continue as your child (after death or Switch to child), the world's Kage history now comes from your save: your Kage term, who holds the seat and the Kage numbers.
+- If you die as Kage, the council votes a successor who is numbered one above you (you as Third Hokage → the Fourth). Canon Kage news such as "Hiruzen Sarutobi stepped down" no longer fires for a seat your history changed.
+- The Ranks & politics screen shows a Kage history list once your family changed it. Old saves load unchanged; lives where nobody changed history keep normal canon news.
+
 ## v0.2.25 (2026-12-13) — Renamed to Shindi
 - The game is now called **Shindi**: page title, new-life splash screen, menu version line and app manifest name. The link, repo name and save keys are unchanged, so old saves still load.
 

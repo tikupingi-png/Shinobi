@@ -1,0 +1,95 @@
+// v0.2.26 heir history: world history (Kage term, seat holder, Kage numbering, Met records) must carry over to the heir.
+// A Hyūga born in the Founding era becomes the Third Hokage at year 40, dies in office, and the child continues.
+// Checks: the successor is voted in as Fourth; the heir's Kage history lists the player as Third; no canon "Sarutobi/Hiruzen stepped down"
+// or canon Hokage succession news fires for the overwritten seat through year 65; reload keeps it; Switch to child while alive as Kage too;
+// a player who never became Kage still gets normal canon news.
+const path=require('path');let pw=null;for(const p of ['/workspace/shinobi/p4/pw/node_modules/playwright','playwright']){try{pw=require(p);break;}catch(e){}}
+const APP=process.env.APPDIR||path.join(__dirname,'..'),fails=[];const fail=m=>{fails.push(m);console.error('  FAIL: '+m);};
+if(!pw){console.error('SMOKE-HEIR-HISTORY FAIL: playwright not found');process.exit(1);}
+const CANON_BAD=/(Sarutobi|Hiruzen) stepped down|(Sarutobi|Hiruzen)[^.]*is voted in as Third Hokage|becomes the (Third|Fourth|Fifth|Sixth) Hokage of Konoha|Minato Namikaze (becomes|is voted in as)( the)? Fourth Hokage|Nine-Tails attacks Konoha\. The Fourth Hokage|Third Hokage falls/;
+async function open(b){const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept().catch(()=>{}));
+  await pg.goto('file://'+path.join(APP,'index.html'));return {pg,errs};}
+async function dismiss(pg){const seen=[];for(let i=0;i<30;i++){if(!(await pg.$('#modal.on')))break;seen.push((await pg.$eval('#mbox',e=>e.innerText)).replace(/\n/g,' | '));
+  let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}
+  if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(80);}return seen;}
+async function newLife(pg,name){await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(200);
+  await pg.fill('#c-name',name);await pg.selectOption('#c-clan','clan_hyuga');await pg.selectOption('#c-era','found');await pg.click('#c-go');await pg.waitForTimeout(250);await dismiss(pg);}
+const snap=pg=>pg.evaluate(()=>{const S=ShinobiLife.state(),w=S.wh&&S.wh.vil&&S.wh.vil[S.village];return {y:ShinobiLife.curYear(),alive:S.alive,gen:S.gen,rank:S.rank,seat:S.pol&&S.pol.seat||null,
+  line:w?w.line.map(e=>({t:e.t,n:e.n,num:e.num,from:e.from,to:e.to,player:!!e.player})):null,log:S.log.map(e=>e.t),world:ShinobiLife.worldLines(ShinobiLife.curYear()),met:Object.keys(S.npc||{}).filter(k=>S.npc[k].mt),kids:S.kids.filter(k=>k.alive).map(k=>({id:k.id,age:k.age}))};});
+async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(60);const m=await dismiss(pg);const s=await snap(pg);s.modal=m;return s;}
+async function growToKage(pg){ // Jōnin with children, then Third Hokage at year 40
+  await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=30;S.rank='jonin';S.level=40;S.rep=200;S.villageStanding=90;P4.ensure(S);ShinobiLife.fam.forceMarry(0);ShinobiLife.fam.birth();ShinobiLife.fam.birth();});
+  for(let i=0;i<20;i++){await year(pg);const y=await pg.evaluate(()=>ShinobiLife.curYear());
+    if(y===40){await pg.evaluate(()=>{const S=ShinobiLife.state();S.rank='kage';S.pol.seat={id:'player',n:S.name,t:'Hokage',until:null,c:0,player:1};S.pol.kage=S.name;S.pol.kageFrom=ShinobiLife.curYear();S.pol.override=1;if(S.posts.indexOf('kage')<0)S.posts.push('kage');P4.ensure(S);});return snap(pg);}
+    if(y>40)break;}
+  return snap(pg);}
+function checkHeir(tag,s,news,playerName){
+  const pl=s.line&&s.line.filter(e=>e.player)[0];
+  if(!pl)fail(tag+': heir history has no player Kage term: '+JSON.stringify(s.line));
+  else if(pl.num!==3||!/^Third Hokage/.test(pl.t)||pl.n!==playerName)fail(tag+': player is not recorded as Third Hokage: '+JSON.stringify(pl));
+  const nx=s.line&&pl?s.line[s.line.indexOf(pl)+1]:null;
+  if(!nx)fail(tag+': no successor recorded after the player');else if(nx.num!==4||!/^Fourth Hokage/.test(nx.t))fail(tag+': successor not numbered Fourth: '+JSON.stringify(nx));
+  if(!s.seat||s.seat.player)fail(tag+': heir seat missing or still the player: '+JSON.stringify(s.seat));
+  else if(!(s.seat.num>=4))fail(tag+': sitting Kage number is below Fourth: '+JSON.stringify(s.seat));
+  const bad=news.filter(t=>CANON_BAD.test(t));
+  if(bad.length)fail(tag+': canon Kage news fired for the overwritten seat: '+JSON.stringify(bad.slice(0,4)));
+  console.log(tag+': history = '+(s.line||[]).map(e=>e.t+' '+e.n+' ('+e.from+'–'+(e.to==null?'now':e.to)+')').join('; ')+' | seat now: '+(s.seat?s.seat.t+' '+s.seat.n:'none')+' | canon-news hits: '+bad.length);
+}
+(async()=>{
+  const b=await pw.webkit.launch();
+  // ---- 1) die as Third Hokage, continue as child ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
+   let s=await growToKage(pg);const playerName=await pg.evaluate(()=>ShinobiLife.state().name);
+   if(!s.seat||s.seat.t!=='Third Hokage')fail('parent seat is not titled Third Hokage: '+JSON.stringify(s.seat));
+   await pg.evaluate(()=>{const S=ShinobiLife.state();Object.keys(S.npc).length;});
+   for(let i=0;i<6;i++){s=await year(pg);if(s.kids.some(k=>k.age>=6)){} }
+   const metBefore=await pg.evaluate(()=>{const S=ShinobiLife.state();return Object.keys(S.npc).filter(k=>S.npc[k].mt);});
+   for(let i=0;i<8&&(await pg.evaluate(()=>ShinobiLife.state().alive));i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=0;});await year(pg);}
+   s=await snap(pg);if(s.alive)fail('parent did not die');
+   const deathLog=s.log.filter(t=>/dies in office/.test(t)).slice(-1)[0]||'';
+   console.log('death in office: '+deathLog);
+   if(!/dies in office/.test(deathLog))fail('no death-in-office succession logged');
+   if(!/voted in as Fourth Hokage/.test(deathLog))fail('successor after the player is not numbered Fourth: '+deathLog);
+   if(/Third Hokage\./.test(deathLog.replace(/dies in office.*/,''))){}
+   const kid=await pg.evaluate(()=>{const S=ShinobiLife.state();const k=S.kids.filter(k=>k.alive)[0];if(!k)return null;ShinobiLife.continueAs(k.id);return k.id;});
+   if(!kid)fail('no living child to continue as');await pg.waitForTimeout(100);await dismiss(pg);
+   let h=await snap(pg);if(h.gen!==2)fail('continueAs did not start generation 2');
+   const tlEnd=await pg.evaluate(ids=>ids.map(id=>(ShinobiLife.TL[id]||[0,999])[1]),metBefore);const lost=metBefore.filter((id,i)=>h.met.indexOf(id)<0&&h.y<=tlEnd[i]);
+   if(lost.length)fail('Met records lost on continue: '+lost.join(','));else console.log('Met records carried to heir: '+metBefore.length+' ('+metBefore.join(',')+')');
+   const news=h.log.slice();let allWorld=[];
+   for(let i=0;i<20;i++){h=await year(pg);h.log.forEach(t=>{if(news.indexOf(t)<0)news.push(t);});h.modal.forEach(t=>news.push(t));h.world.forEach(t=>news.push(t));if(h.y>=65)break;}
+   checkHeir('death → heir',h,news,playerName);
+   // reload: history persists
+   await pg.reload();await pg.waitForTimeout(300);await dismiss(pg);const r=await snap(pg);
+   if(!r.line||!r.line.some(e=>e.player&&e.num===3))fail('history lost after reload');else console.log('reload: Kage history kept ('+r.line.length+' entries), seat '+(r.seat?r.seat.t+' '+r.seat.n:'none'));
+   if(errs.length)fail('page errors: '+errs.join('; '));
+   await pg.close();}
+  // ---- 2) Switch to child while alive as Third Hokage ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
+   let s=await growToKage(pg);const playerName=await pg.evaluate(()=>ShinobiLife.state().name);
+   for(let i=0;i<4;i++)s=await year(pg);
+   const ok=await pg.evaluate(()=>{const S=ShinobiLife.state();const k=S.kids.filter(k=>k.alive&&k.age>=6)[0];return k?ChildSwitch.switchTo(k.id):false;});
+   if(!ok)fail('Switch to child failed');await pg.waitForTimeout(100);await dismiss(pg);
+   let h=await snap(pg);const news=h.log.slice();
+   for(let i=0;i<22;i++){h=await year(pg);h.log.forEach(t=>{if(news.indexOf(t)<0)news.push(t);});h.modal.forEach(t=>news.push(t));h.world.forEach(t=>news.push(t));if(h.y>=65)break;}
+   checkHeir('switch while alive → child',h,news,playerName);
+   if(errs.length)fail('page errors (switch): '+errs.join('; '));
+   await pg.close();}
+  // ---- 3) non-Kage player: normal canon news ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hinata');
+   await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=30;S.rank='jonin';S.level=30;S.health=100;});
+   const news=[];let sawHiruzen=false,diverged=false;
+   for(let i=0;i<40;i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=100;});const s=await year(pg);s.log.forEach(t=>news.push(t));s.world.forEach(t=>news.push(t));s.modal.forEach(t=>news.push(t));
+     if(s.line)diverged=true;if(s.y>=63)break;}
+   sawHiruzen=news.some(t=>/Hiruzen Sarutobi is voted in as Third Hokage|Hiruzen Sarutobi becomes the Third Hokage/.test(t=>t)) || news.some(t=>/Hiruzen Sarutobi (is voted in as|becomes the) Third Hokage/.test(t));
+   const y60=news.some(t=>/Third Hokage Hiruzen Sarutobi stepped down|Minato Namikaze becomes the Fourth Hokage/.test(t));
+   if(diverged)fail('non-Kage life got a diverged history record');
+   if(!sawHiruzen)fail('non-Kage life: canon news "Hiruzen Sarutobi ... Third Hokage" missing');
+   if(!y60)fail('non-Kage life: canon handover at year 60 (Hiruzen stepped down / Minato Fourth) missing');
+   console.log('non-Kage life: canon news present — Hiruzen Third: '+sawHiruzen+', year-60 handover: '+y60+'; diverged: '+diverged);
+   if(errs.length)fail('page errors (non-Kage): '+errs.join('; '));
+   await pg.close();}
+  await b.close();
+  if(fails.length){console.error('SMOKE-HEIR-HISTORY FAIL ('+fails.length+')');process.exit(1);}
+  console.log('SMOKE-HEIR-HISTORY OK');
+})().catch(e=>{console.error(e);console.error('SMOKE-HEIR-HISTORY FAIL: '+e.message);process.exit(1);});

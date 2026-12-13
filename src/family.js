@@ -161,11 +161,13 @@ function continueAs(kidId,clanId){
   Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met,mt:old.npc[r].mt};});
   N.ryo=Math.floor(old.ryo/2);N.rep=Math.floor(old.rep/4);N.flags={legacy:1};N.trauma=N.age>=8?60:0;
   N.autoCombat=old.autoCombat;
+  var whOld=old.wh?JSON.parse(JSON.stringify(old.wh)):null;
   var psn=old.clan==='clanless'?'':' '+CLAN[old.clan].name;
   N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?old.mk.pair:undefined,node:old.myNode});
   if(old.partner)N.family.push({id:'f_p2',name:old.partner.name,sex:sexOf(old.partner),role:sexOf(old.partner)==='f'?'Mother':'Father',age:old.partner.age,alive:!!old.partner.alive,rel:ri(60,95),node:old.partner.node});
   old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=fixTimeline(N);
+  try{if(whOld&&!S.wh)S.wh=whOld;if(window.P4&&P4.wh)P4.wh.carry(old,S);}catch(e){window.__whErr=e;}   // v0.2.26: world history carries over to the heir
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(old.partner?' and '+old.partner.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');
   log('Bloodline: '+(bl||'none')+'. You play the '+cname(clanId)+' tree.','info');
