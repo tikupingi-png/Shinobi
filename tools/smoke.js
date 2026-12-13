@@ -406,7 +406,7 @@ function checkReveal(pid, slug){
   if(G.charMeetable(D.chars.find(c=>c.id==='char_minato_namikaze'),63))fail('dead Minato meetable');
   // life starts in the picked year; talking to someone not around does nothing
   G.newLife({name:'WS',clan:'clan_senju',village:'village_konoha',by:-25}); let S=G.state();
-  if(G.curYear()!==-25||G.eraName(-25)!=='Warring States era')fail('start year/era');
+  if(G.curYear()!==0||G.eraName(0)!=='Founding era'||G.eraName(-25)!=='Founding era')fail('start year/era (tl3: nothing before the Founding era)');
   S.age=12; G.charAct('char_shisui_uchiha','talk'); if(S.npc.char_shisui_uchiha&&S.npc.char_shisui_uchiha.met)fail('met Shisui in Warring States');
   G.newLife({name:'DEF',clan:'clan_hatake',village:'village_konoha'}); S=G.state(); if(G.curYear()!==62||G.eraName(62+12)!=='Naruto era')fail('default Naruto era');
   const y0=G.curYear(); G.ageUp(); G.ageUp(); S=G.state(); if(G.curYear()!==y0+2)fail('year does not advance with age');
@@ -828,20 +828,20 @@ function checkReveal(pid, slug){
 /* ---- Shinobi World Wars (First + Second): years, era label, early graduation, trauma, 300 lives ---- */
 {
   const W=ctx.SLWars;if(!W||typeof ctx.warsYear!=='function')fail('wars: window.SLWars / warsYear missing');
-  const [w1,w2]=W.list;
+  const [w1,w2,w3]=W.list;
   if(w1.n!=='First Shinobi World War'||w1.s!==16||w1.e!==21)fail('wars: First war years '+JSON.stringify(w1));
-  const t2=G.WARS.find(w=>/^Second Shinobi/.test(w.n));if(t2&&(w2.s!==t2.s||w2.e!==t2.e))fail('wars: Second war does not use tl2 years');
+  const t2=G.WARS.find(w=>/^Second Shinobi/.test(w.n));if(t2&&(w2.s!==t2.s||w2.e!==t2.e))fail('wars: Second war does not use WARS years');
   if(!G.WARS.some(w=>w.n===w1.n))fail('wars: First war not in WARS (world lines)');
   G.WARS.forEach(a=>G.WARS.forEach(b=>{if(a!==b&&a.s<=b.e&&b.s<=a.e)fail('wars: overlapping wars '+a.n+' / '+b.n);}));
-  for(let y=-30;y<=140;y++){const w=W.at(y),inW=(y>=w1.s&&y<=w1.e)||(y>=w2.s&&y<=w2.e);if(!!w!==inW)fail('wars: war state wrong in year '+y);}
-  if(G.eraName(18)!=='First Shinobi World War'||G.eraName(28)!==w2.n||G.eraName(23)!=='Founding era'||G.eraName(-25)!=='Warring States era'||G.eraName(74)!=='Naruto era')fail('wars: era labels');
+  for(let y=-30;y<=140;y++){const w=W.at(y),inW=(y>=w1.s&&y<=w1.e)||(y>=w2.s&&y<=w2.e)||(y>=w3.s&&y<=w3.e);if(!!w!==inW)fail('wars: war state wrong in year '+y);}
+  if(G.eraName(18)!=='First Shinobi World War'||G.eraName(40)!==w2.n||G.eraName(23)!=='Interwar peace'||G.eraName(5)!=='Founding era'||G.eraName(-25)!=='Founding era'||G.eraName(74)!=='Naruto era')fail('wars: era labels');
   console.log('wars: First Shinobi World War '+w1.s+'-'+w1.e+', '+w2.n+' '+w2.s+'-'+w2.e+' (tl2), no overlap, era labels: OK');
   // early graduation in wartime only
   G.newLife({name:'E',clan:'clan_senju',village:'village_konoha'});let S=G.state();S.by=11;S.age=7;S.rank='student';W.ensure(S);
   if(!W.graduate(W.at(18))||S.rank!=='genin'||!S.war.early)fail('wars: early graduation at age 7 in year 18 failed');
   let offered=0;for(let i=0;i<20;i++){G.newLife({name:'E',clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=12;S.age=6;S.rank='student';ctx.warsYear();if(S.war.offer===18)offered++;}
   if(offered!==20)fail('wars: no early-graduation offer to a 6-year-old student in wartime');
-  G.newLife({name:'E',clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=33;S.age=7;S.rank='student';ctx.warsYear();
+  G.newLife({name:'E',clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=24;S.age=7;S.rank='student';ctx.warsYear();
   if(S.rank!=='student'||S.war.offer!=null||S.war.on)fail('wars: war effects outside a war year');
   console.log('wars: early graduation offered and works in wartime (age 6-7), never in peace: OK');
   // casualties raise trauma, clamped 0-100; old-save migration

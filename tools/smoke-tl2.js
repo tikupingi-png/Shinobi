@@ -56,7 +56,7 @@ G.peopleLists().alive.forEach(x=>{if(G.TL[x.id][0]>G.curYear())fail('unborn char
 // D. world lines: Year 69/70, Kage, wars
 G.newLife({name:'W',clan:'clan_uchiha',village:'village_konoha',by:62}); S=G.state();
 S.age=7; const w69=G.worldLines(69).join(' | '), w70=G.worldLines(70).join(' | '), w53=G.worldLines(53).join(' | '), w60=G.worldLines(60).join(' | ');
-if(!/Shisui/.test(w69))fail('Year 69 world lines should show Shisui dying: '+w69); if(!/Massacre/.test(w70))fail('Year 70 massacre line'); if(!/Third Shinobi War: ongoing/.test(w53))fail('war ongoing line: '+w53);
+if(!/Shisui/.test(w69))fail('Year 69 world lines should show Shisui dying: '+w69); if(!/Massacre/.test(w70))fail('Year 70 massacre line'); if(!/Third Shinobi World War: ongoing/.test(w53))fail('war ongoing line: '+w53);
 if(!/Minato Namikaze becomes the Fourth Hokage/.test(w60))fail('new Hokage line: '+w60); if(/Sasuke/.test(G.worldLines(30).join(' ')))fail('Sasuke in year 30 world');
 for(let y=-30;y<=120;y++){G.worldLines(y).forEach(w=>mentions(w).forEach(id=>{if(!alive(id,y))fail('world line y'+y+' mentions dead/unborn '+id+': '+w);}));}
 G.state().age=7; for(let i=0;i<7;i++)G.ageUp(); const ag=G.ageSummary(); if(!ag||!ag.world.length)fail('age-up summary has no world lines'); 
