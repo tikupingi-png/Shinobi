@@ -251,3 +251,8 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .anbu-panel .btn{background:#1c0e10;border-color:#7a1626;color:#fff;min-height:50px}
 .anbu-panel .btn small{color:#c89aa0}
 .anbu-badge{display:inline-block;background:#b3122a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;padding:1px 7px;border-radius:999px;margin-left:3px;vertical-align:1px;box-shadow:0 0 6px rgba(179,18,42,.7)}
+/* dbv: vulnerabilities + debuff UI */
+.cb-log .hl{color:var(--gold);font-weight:700}
+.cb-warn{background:#3a1220;color:var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:0 0 8px}
+.cb-side.flash{animation:cbflash .9s ease-out}
+@keyframes cbflash{0%{box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}

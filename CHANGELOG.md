@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.2.30 (2026-12-13) — Debuffs that work + enemy weaknesses
+- Debuffs actually work (23 statuses tick and expire, no stacking or stun-lock, enemies can debuff you) + enemy vulnerabilities: nature cycle weak ×1.4 / resist ×0.7, bloodline weaknesses, big bonus damage on stunned or trapped foes (capped ×2.2), revealed on first hit or by dōjutsu or sensors.
+
 ## v0.2.29 (2026-12-13) — Kill or Spare + ANBU entrance mission
 - Kill or Spare after won fights (canon kills stick, mercy can bring foes back, trauma/standing by context; ANBU kills are expected, with kill-order missions) + ANBU entrance mission.
 

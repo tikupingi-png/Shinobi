@@ -265,6 +265,11 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .anbu-panel .btn{background:#1c0e10;border-color:#7a1626;color:#fff;min-height:50px}
 .anbu-panel .btn small{color:#c89aa0}
 .anbu-badge{display:inline-block;background:#b3122a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;padding:1px 7px;border-radius:999px;margin-left:3px;vertical-align:1px;box-shadow:0 0 6px rgba(179,18,42,.7)}
+/* dbv: vulnerabilities + debuff UI */
+.cb-log .hl{color:var(--gold);font-weight:700}
+.cb-warn{background:#3a1220;color:var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:0 0 8px}
+.cb-side.flash{animation:cbflash .9s ease-out}
+@keyframes cbflash{0%{box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 
 </style>
 </head>
@@ -1208,7 +1213,7 @@ function mkMove(id){
   var t=D.techs[id]; if(!t)return null;
   var fx=funcFx(t.e)?t.e:(t.e||[]).filter(function(e){return e.k!=='v';}).concat(fallbackFx(t)); if(!(t.e||[]).length&&!fx.length)return null;
   if(!funcFx(t.e)&&(t.e||[]).some(function(e){return e.k==='v';}))fx=fx.concat((t.e||[]).filter(function(e){return e.k==='v';}));
-  return {id:'t:'+id,tid:id,name:t.n,rank:t.r,cat:t.g||'off',cost:t.c!=null?t.c:CC_DEF[t.r],cd:t.cd!=null?t.cd:CD_DEF[t.r],fx:fx,desc:t.d};
+  return {id:'t:'+id,tid:id,name:t.n,rank:t.r,cat:t.g||'off',cost:t.c!=null?t.c:CC_DEF[t.r],cd:t.cd!=null?t.cd:CD_DEF[t.r],fx:fx,desc:t.d,el:techEl(t)};
 }
 function supPool(rk){ // non-offensive jutsu enemies may use (buffs, guards, debuffs, heals), non-bloodline
   var key='sup'+rk; if(POOL[key])return POOL[key]; var out=[],ord='DCBAS';
@@ -1221,7 +1226,7 @@ function kgBonus(ids,into){
   return into;
 }
 function newFighter(o){
-  var f={name:o.name,lv:o.lv,st:o.st,isP:!!o.isP,moves:o.moves||[],cds:{},shield:0,shT:0,mods:[],dots:[],skip:0,guard:0,fore:false,
+  var f={name:o.name,lv:o.lv,st:o.st,isP:!!o.isP,moves:o.moves||[],cds:{},shield:0,shT:0,mods:[],dots:[],sts:[],ctlImm:0,nat:[],arch:null,rev:false,skip:0,guard:0,fore:false,
     kgAtk:(o.b.atk||0)+(o.dmgBonus||0),dodge:(o.b.dodge||0)+(o.sh||0),crit:o.b.crit||0,regen:o.b.regen||0,sand:o.b.sand||0,strain:o.strain||0,eyes:o.eyes||[],sharingan:o.sharingan||0,kgs:o.kgs||[]};
   var hpm=(1+(o.b.hp||0))*(o.hpMult||1);
   f.maxhp=Math.round(hpFor(o.lv,o.st.stamina)*hpm); f.hp=Math.round(f.maxhp*(o.hpFrac==null?1:o.hpFrac));
@@ -1242,6 +1247,7 @@ function playerFighter(){
   var iv=inv(),gw=iv.gear||{};
   if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.armor){var ah=Math.round(f.maxhp*gw.armor.v/100);f.maxhp+=ah;f.hp+=ah;} if(gw.charm)f.dodge+=gw.charm.v;
   (iv.buffs||[]).forEach(function(b){if(b.f>0)f.mods.push({k:b.k,v:b.v,t:99,n:b.n,fight:1});});
+  f.nat=playerNat();
   return f;
 }
 function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
@@ -1259,46 +1265,50 @@ function enemyFighter(en){
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
+  dbvEnemy(f,en,rk);
   if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }
 function newCombat(spec){
   var p=playerFighter(), e=enemyFighter(spec.enemy);
   var c={p:p,e:e,turn:0,over:false,res:null,log:['⚔️ '+spec.title],spec:spec,lethal:!!spec.lethal,spar:!!spec.spar,maxTurns:60,notes:[]};
+  dbvStart(c);
   return c;
 }
-function modSum(f,kind){var v=0;f.mods.forEach(function(m){if(m.k===kind)v+=m.v;});return v;}
+/* v0.2.x dbv: debuffs stack by source (same source refreshes) and the total of all debuffs of one kind is floored */
+var MOD_FLOOR={atk:-50,def:-40,dodge:-40};
+function modSum(f,kind){var p=0,n=0;f.mods.forEach(function(m){if(m.k!==kind)return;if(m.v<0)n+=m.v;else p+=m.v;});var fl=MOD_FLOOR[kind];return p+(fl!=null?Math.max(n,fl):n);}
 function dealDamage(c,att,def,power,scale,noDodge){
   if(def.refl&&def!==att&&!def.reflBusy){def.reflBusy=1;var rb=dealDamage(c,att,def,power,scale,noDodge);def.reflBusy=0;if(!rb.dodged){var back=Math.round(rb.dmg*def.refl);if(back>0){att.hp=Math.max(0,att.hp-back);c.log.push('🪞 '+def.name+'\'s Mirror Break throws '+back+' damage back at '+att.name+'.');}}return rb;}
   if(def.phase>0){def.phase=0;def.phasedHit=true;return {dmg:0,dodged:true,phased:true};} // p2e: Kamui / Void Slip: the hit passes through
+  if(!noDodge&&hasSts(att,'blind')&&R()<0.35){(c.dbvN||c.log).push('🕶️ '+(att.isP?'You swing':att.name+' swings')+' blindly and miss'+(att.isP?'':'es')+'.');return {dmg:0,dodged:true,blind:true};}
   var stat=att.st[scale]!=null?att.st[scale]:att.st.ninjutsu;
   var dmg=power*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
+  var ex=expoOf(def); // dbv: a stunned / paralysed / trapped target cannot dodge and takes bonus damage
   var dp=def.dodge+modSum(def,'dodge')+(def.speed-att.speed)*0.4+5; if(def.fore){dp=85;} dp=clamp(dp,2,def.fore?85:50);
+  if(ex>1&&!def.fore)dp=def.isP?dp*0.5:2;
   if(!noDodge&&R()*100<dp){def.fore=false;return {dmg:0,dodged:true};}
   def.fore=false;
   var crit=R()<att.crit; if(crit)dmg*=1.5;
-  var mit=1-Math.min(0.45,def.st.stamina/250)-Math.min(0.3,modSum(def,'def')/100); dmg*=clamp(mit,0.3,1);
+  var el=att.curEl||null, nm=natMult(el,def), am=archMult(scale,def), tm=nm.m*am*ex; // dbv: nature / archetype / state vulnerabilities, capped
+  tm=def.isP?clamp(tm,0.7,1.6):clamp(tm,0.6,2.2); dmg*=tm;
+  var mit=1-Math.min(0.45,def.st.stamina/250)-clamp(modSum(def,'def')/100,-0.4,0.3); dmg*=clamp(mit,0.3,1.3);
   if(def.guard)dmg*=(1-(def.guard>1?0.6:def.guard));
   if(c.spar&&!att.isP)dmg*=0.5;
   dmg=Math.max(1,Math.round(dmg));
   var abs=0; if(def.shield>0){abs=Math.min(def.shield,dmg);def.shield-=abs;dmg-=abs;}
   def.hp=Math.max(0,def.hp-dmg);
-  return {dmg:dmg,abs:abs,crit:crit};
+  var res={dmg:dmg,abs:abs,crit:crit};
+  dbvNotes(c,att,def,res,el,nm,ex,tm);
+  return res;
 }
 function addMod(f,k,v,t,n){f.mods.push({k:k,v:v,t:t,n:n||''});}
-function applyStatus(c,att,def,fx){
-  if(def.phasedHit||def.phaseHold){def.heldStatus=true;return;} // p2e: a phased hit (Void Slip / Kamui) passes through with its status too
-  var p=(fx.c||0.3)*(0.8+att.st.genjutsu/250); if(R()>=p)return;
-  var nm=String(fx.s||'weakened'), t=fx.t||2;
-  if(/stun|paraly|hypno|bound|bind|frozen|sleep|restrain|petrif|trap|sealed|confus|blind/i.test(nm)){def.skip=Math.max(def.skip,1);c.log.push('🌀 '+def.name+' is '+nm+' and loses a turn!');}
-  else if(/burn|bleed|poison|corrod|scald|melt|decay|drown|shock|bruis/i.test(nm)){def.dots.push({pct:0.04,t:t});c.log.push('🔥 '+def.name+' is '+nm+'.');}
-  else{addMod(def,'atk',-15,t);c.log.push('💫 '+def.name+' is weakened ('+nm+').');}
-}
+function applyStatus(c,att,def,fx){return dbvStatus(c,att,def,fx);}
 function estPower(f,m){var s=0;(m.fx||[]).forEach(function(e){if(e.k==='d')s+=e.p*(0.6+(f.st[e.s]||f.st.ninjutsu)/100*0.8);else if(e.k==='h')s+=f.maxhp*e.v/100*0.7;else if(e.k==='s')s+=Math.min(e.v,f.maxhp)*0.4;else s+=basePow(f.lv)*0.3;});return s;}
 function moveReady(f,m){return f.ch>=m.cost&&!(f.cds[m.id]>0);}
 function legal(c,f){
   var o=[{id:'basic',label:'Basic Attack',cost:0,cat:'off'},{id:'guard',label:'Guard',cost:0,cat:'def'},{id:'charge',label:'Chakra Charge',cost:0,cat:'buf'},{id:'flee',label:'Flee',cost:0,cat:'flee'}];
-  f.moves.forEach(function(m){if(moveReady(f,m))o.push({id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat});});
+  if(!hasSts(f,'seal'))f.moves.forEach(function(m){if(moveReady(f,m))o.push({id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat});}); // dbv: a sealed fighter has no jutsu
   if(f.isP){
     if(f.sharingan&&!f.fore&&f.ch>=Math.round(f.maxch*0.04)&&!S.blind)o.push({id:'fore',label:'Sharingan Foresight',cost:Math.round(f.maxch*0.04),cat:'buf'});
     f.eyes.forEach(function(ey){var st=eyeStage(ey),sg=ey.eye.stages[st];if(!sg||S.blind||(f.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan')))return;if(f.ch>=sg.cc&&!(f.cds[ey.id]>0))o.push({id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'});});
@@ -1315,10 +1325,10 @@ function doAction(c,f,o,act){
 function doActionBody(c,f,o,act){
   var A=f.isP?'You':f.name, tgt=f.isP?o.name:'you';
   if(act==='basic'){var sc=f.st.taijutsu>=f.st.ninjutsu?'taijutsu':'ninjutsu',r=dealDamage(c,f,o,basePow(f.lv),sc);
-    c.log.push(r.phased?(A+' strike'+(f.isP?'':'s')+' but it passes straight through '+(f.isP?o.name:'you')+'.'):r.dodged?(A+' strike'+(f.isP?'':'s')+' but '+(f.isP?o.name:'you')+' dodge'+(f.isP?'s':'')+'.'):'👊 '+A+' hit'+(f.isP?'':'s')+' '+tgt+' for '+r.dmg+(r.crit?' (crit!)':'')+'.');
+    if(!r.blind)c.log.push(r.phased?(A+' strike'+(f.isP?'':'s')+' but it passes straight through '+(f.isP?o.name:'you')+'.'):r.dodged?(A+' strike'+(f.isP?'':'s')+' but '+(f.isP?o.name:'you')+' dodge'+(f.isP?'s':'')+'.'):'👊 '+A+' hit'+(f.isP?'':'s')+' '+tgt+' for '+r.dmg+(r.crit?' (crit!)':'')+'.');
     f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.03));return;}
   if(act==='guard'){f.guard=0.6;f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.06));c.log.push('🛡️ '+A+' guard'+(f.isP?'':'s')+'.');return;}
-  if(act==='charge'){var g=Math.round(f.maxch*0.3);f.ch=Math.min(f.maxch,f.ch+g);c.log.push('🔵 '+A+' gather'+(f.isP?'':'s')+' chakra (+'+g+').');return;}
+  if(act==='charge'){var g=Math.round(f.maxch*0.3*(hasSts(f,'drain')?0.5:1));f.ch=Math.min(f.maxch,f.ch+g);c.log.push('🔵 '+A+' gather'+(f.isP?'':'s')+' chakra (+'+g+').');return;}
   if(act==='fore'){f.ch-=Math.round(f.maxch*0.04);f.fore=true;f.strain=Math.min(120,f.strain+2);c.log.push('👁️ '+A+' read'+(f.isP?'':'s')+' the next strike with the Sharingan.');return;}
   if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
@@ -1337,7 +1347,7 @@ function doActionBody(c,f,o,act){
       else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}
       else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
       else if(e.k==='b'){var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);if(kind==='dodge'){f.dodge+=Math.min(15,e.v/3);f.mods.push({k:'dodgeTmp',v:Math.min(15,e.v/3),t:bt,n:m.name});}else addMod(f,kind,Math.min(50,e.v),bt,m.name);txt.push('buff '+e.st+' ('+bt+'t)');}
-      else if(e.k==='x'){var xt=m.cat==='deb'?Math.max(e.t||3,3):(e.t||2);addMod(o,/stamina|willpower/.test(e.st)?'def':/speed|perception/.test(e.st)?'dodge':'atk',-Math.min(40,e.v),xt,m.name);txt.push('debuff '+e.st+' ('+xt+'t)');}
+      else if(e.k==='x'){dbvDebuff(c,f,o,m,e,txt);}
       else if(e.k==='t'){applyStatus(c,f,o,e);}
       else if(e.k==='v'&&!hasKG('kg_eternal_mangekyo_sharingan')){f.strain=Math.min(120,f.strain+e.v);}
     });
@@ -1353,7 +1363,8 @@ function fleeTry(c,f,o){
   c.log.push('🏃 '+(f.isP?'You fail to escape!':f.name+' fails to flee.'));return false;
 }
 function hasBuff(f){return f.mods.some(function(m){return m.v>0&&(m.k==='atk'||m.k==='def');});}
-function hasDebuff(f){return f.mods.some(function(m){return m.v<0;})||f.skip>0;}
+function hasDebuff(f){return f.mods.some(function(m){return m.v<0;})||f.skip>0||f.dots.length>0||(f.sts||[]).length>0;}
+function offCands(f,skills){return skills.filter(function(x){return x.eye||x.move.cat==='off';}).map(function(x){return {id:x.id,v:x.move?estPower(f,x.move):basePow(f.lv)*(2.5+1.5*eyeStage(x.eye))*1.2,cost:x.cost};}).sort(function(a,b){return b.v-a.v;});}
 function aiPick(c,f,o,allowFlee){
   var L=legal(c,f), hpf=f.hp/f.maxhp;
   if(!f.isP&&f.mku&&f.mku.length){var mu=MKU.aiPick(f);if(mu)return mu;}
@@ -1364,10 +1375,11 @@ function aiPick(c,f,o,allowFlee){
   if(allowFlee&&f.isP&&hpf<(c.lethal?0.2:0.12)&&o.hp/o.maxhp>0.25)return 'flee';
   if(f.isP&&f.sharingan&&!f.fore&&hpf<0.7&&R()<0.25&&L.some(function(x){return x.id==='fore';}))return 'fore';
   if(hpf<0.3&&R()<0.2){var dg=by('def')[0];return dg?dg.id:'guard';}
+  if(expoOf(o)>1){var xc=offCands(f,skills);if(xc.length&&R()<0.9)return xc[0].id;} // dbv: a stunned / trapped foe is the moment to hit hard
   var bf=by('buf')[0]; if(bf&&!hasBuff(f)&&R()<0.25)return bf.id;
-  var db=by('deb')[0]; if(db&&!hasDebuff(o)&&R()<0.2)return db.id;
+  var db=dbvPickDeb(by('deb'),o); if(db&&!hasDebuff(o)&&R()<0.3)return db.id;
   var df=by('def')[0]; if(df&&hpf<0.55&&!f.guard&&R()<0.3)return df.id;
-  var cand=skills.filter(function(x){return x.eye||x.move.cat==='off';}).map(function(x){return {id:x.id,v:x.move?estPower(f,x.move):basePow(f.lv)*(2.5+1.5*eyeStage(x.eye))*1.2,cost:x.cost};}).sort(function(a,b){return b.v-a.v;});
+  var cand=offCands(f,skills);
   if(cand.length&&R()<0.75){return (R()<0.7?cand[0]:pickA(cand)).id;}
   if(f.ch<f.maxch*0.3&&R()<0.6)return 'charge';
   return 'basic';
@@ -1375,9 +1387,10 @@ function aiPick(c,f,o,allowFlee){
 function endTurn(c,f,o){
   if(f.phase>0)f.phase--;
   if(f.reflT>0){f.reflT--;if(f.reflT<=0)f.refl=0;}
-  f.dots=f.dots.filter(function(d){var dm=Math.max(1,Math.round(f.maxhp*d.pct));f.hp=Math.max(0,f.hp-dm);c.log.push('🔥 '+f.name+' takes '+dm+' damage over time.');d.t--;return d.t>0;});
+  f.dots=f.dots.filter(function(d){var dm=Math.max(1,Math.round(f.maxhp*d.pct));f.hp=Math.max(0,f.hp-dm);c.log.push((d.ic||'🔥')+' '+(f.isP?'You take ':f.name+' takes ')+dm+' damage from '+(d.lab||'burning')+'.');d.t--;if(d.t<=0&&d.lab)c.log.push('✨ '+(f.isP?'You are':f.name+' is')+' no longer '+d.lab+'.');return d.t>0;});
+  dbvTick(c,f);
   if(f.regen&&f.hp>0){f.hp=Math.min(f.maxhp,f.hp+Math.round(f.maxhp*f.regen));}
-  f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.04));
+  if(!hasSts(f,'drain'))f.ch=Math.min(f.maxch,f.ch+Math.round(f.maxch*0.04));
   Object.keys(f.cds).forEach(function(k){if(f.cds[k]>0)f.cds[k]--;});
   f.mods=f.mods.filter(function(m){m.t--;if(m.t<=0){if(m.k==='dodgeTmp')f.dodge-=m.v;return false;}return true;});
   if(f.shT>0){f.shT--;if(f.shT<=0)f.shield=0;}
@@ -1385,10 +1398,12 @@ function endTurn(c,f,o){
 function step(c,act){
   if(c.over)return c;
   var p=c.p,e=c.e; c.turn++; p.guard=0; var fled=false;
-  if(act==='flee'){fled=fleeTry(c,p,e);if(fled){return finish(c,'flee');}}
+  e.flash=0;
+  if(cannotAct(c,p)){}
+  else if(act==='flee'){fled=fleeTry(c,p,e);if(fled){return finish(c,'flee');}}
   else doAction(c,p,e,act);
   if(e.hp<=0)return finish(c,'win');
-  if(e.skip>0){e.skip--;c.log.push('💤 '+e.name+' cannot act.');}
+  if(cannotAct(c,e)){}
   else{e.guard=0;var ea=aiPick(c,e,p,false);doAction(c,e,p,ea);}
   p.fore=false;
   if(p.hp<=0)return finish(c,'lose');
@@ -1435,19 +1450,20 @@ function runCombat(spec){
 function bar2(label,v,m,col){return '<div class="cb-b"><span>'+label+' '+Math.max(0,Math.round(v))+'/'+m+'</span><div class="tr"><div class="fi" style="width:'+clamp(v/m*100,0,100)+'%;background:'+col+'"></div></div></div>';}
 function effChips(f){
   var h='',g={};
-  f.mods.forEach(function(m){if(m.k==='dodge'&&m.v>0)return;var key=m.k+(m.v<0?'-':'+');var lab=({atk:'ATK',def:'DEF',dodge:'EVADE',dodgeTmp:'EVADE'})[m.k]||m.k;var v=m.k==='dodgeTmp'?'+'+Math.round(m.v):(m.v>0?'+':'')+Math.round(m.v)+'%';
+  f.mods.forEach(function(m){if(m.k==='dodge'&&m.v>0)return;var key=m.k+(m.v<0?'-':'+');if(m.lab){h+='<span class="chip no" title="'+esc(m.n||'')+'">'+m.lab+' · '+Math.min(m.t,9)+'t</span>';return;}var lab=({atk:'ATK',def:'DEF',dodge:'EVADE',dodgeTmp:'EVADE'})[m.k]||m.k;var v=m.k==='dodgeTmp'?'+'+Math.round(m.v):(m.v>0?'+':'')+Math.round(m.v)+'%';
     h+='<span class="chip '+(m.v<0?'no':'ok')+'" title="'+esc(m.n||'')+'">'+lab+' '+v+' · '+Math.min(m.t,9)+'t'+(m.fight?' ⏳':'')+'</span>';});
   if(f.guard)h+='<span class="chip ok">🛡 blocks '+Math.round((f.guard>1?0.6:f.guard)*100)+'%</span>';
-  f.dots.forEach(function(d){h+='<span class="chip no">🔥 burn '+d.t+'t</span>';});
+  f.dots.forEach(function(d){h+='<span class="chip no">'+(d.ic||'🔥')+' '+(d.lab?d.lab.replace(/ing$/,'').replace(/^poisoned$/,'poison').replace(/^bleed$/,'bleed'):'burn')+' '+d.t+'t</span>';});
+  (f.sts||[]).forEach(function(s){h+='<span class="chip no">'+s.ic+' '+s.lab+(s.expo>1&&!f.isP?' ×'+s.expo:'')+' · '+s.t+'t</span>';});
   return h?'<div class="cb-fx">'+h+'</div>':'';
 }
-function sideHTML(f){return '<div class="cb-side"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
-  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+'</div>';}
+function sideHTML(f){return '<div class="cb-side'+(f.flash?' flash':'')+'"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
+  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.isP?'':foeChips(f))+'</div>';}
 function catItems(c){ // everything the player has, grouped by category (empty categories are hidden)
   var L=legal(c,c.p),ready={};L.forEach(function(x){ready[x.id]=x;});
   var g={off:[],buf:[],def:[],deb:[],hea:[],eye:[]};
   [{id:'basic',cat:'off'},{id:'guard',cat:'def'},{id:'charge',cat:'buf'}].forEach(function(b){var x=ready[b.id];if(x)g[b.cat].push({x:x,ok:true,base:true});});
-  c.p.moves.forEach(function(m){var x=ready[m.id];g[m.cat||'off'].push({x:x||{id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat},ok:!!x,why:c.p.cds[m.id]>0?'cooldown '+c.p.cds[m.id]:'no chakra'});});
+  c.p.moves.forEach(function(m){var x=ready[m.id];g[m.cat||'off'].push({x:x||{id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat},ok:!!x,why:hasSts(c.p,'seal')?'sealed':c.p.cds[m.id]>0?'cooldown '+c.p.cds[m.id]:'no chakra'});});
   if(ready.fore)g.buf.push({x:ready.fore,ok:true});
   c.p.eyes.forEach(function(ey){var x=ready[ey.id];if(x)g.eye.push({x:x,ok:true});});
   return g;
@@ -1456,7 +1472,7 @@ function catDesc(m){var d=[];(m.fx||[]).forEach(function(e){if(e.k==='d')d.push(
   if(m.cat==='def')d.push('block '+Math.round((GUARD_BY_RANK[m.rank]||0.5)*100)+'%');return d.slice(0,3).join(' · ');}
 function showCombat(c){
   var h='<h3>⚔️ '+esc(c.spec.title)+'</h3>'+(c.spar?'<span class="chip">Spar — enemy pulls punches</span>':c.lethal?'<span class="chip no">Deadly</span>':'')+
-    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(-7).map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>';
+    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(-8).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
   if(c.over){h+='<div class="card"><b>'+(c.res==='win'?'🏆 Victory':c.res==='lose'?'💀 Defeat':c.res==='flee'?'🏃 Escaped':'🤝 Stalemate')+'</b><div class="muted">'+esc(c.summary||'')+'</div></div>'+rewardsHTML(c)+'<button class="btn pri" id="cb-done">Continue</button>';}
   else{
     var g=catItems(c),tabs=['off','buf','def','deb','hea','eye'].filter(function(k){return g[k].length;});
@@ -1746,7 +1762,7 @@ doAction=function(c,f,o,act){
         else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.9));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
         else if(e.k==='b'){var kind=/speed|perception/.test(e.st)?'dodge':/stamina|willpower/.test(e.st)?'def':'atk',bt=m.cat==='buf'?Math.max(e.t||3,3):(e.t||2);
           if(kind==='dodge'){var dv=Math.min(22,e.v/3);f.dodge+=dv;f.mods.push({k:'dodgeTmp',v:dv,t:bt,n:m.name});}else addMod(f,kind,Math.min(75,e.v),bt,m.name);txt.push('buff '+e.st+' ('+bt+'t)');}
-        else if(e.k==='x'){var xt=m.cat==='deb'?Math.max(e.t||3,3):(e.t||2);addMod(o,/stamina|willpower/.test(e.st)?'def':/speed|perception/.test(e.st)?'dodge':'atk',-Math.min(40,e.v),xt,m.name);txt.push('debuff '+e.st+' ('+xt+'t)');}
+        else if(e.k==='x'){dbvDebuff(c,f,o,m,e,txt);}
         else if(e.k==='t'){applyStatus(c,f,o,e);}
         else if(e.k==='v'&&!hasKG('kg_eternal_mangekyo_sharingan')){f.strain=Math.min(120,f.strain+e.v);}
       });
@@ -1811,6 +1827,175 @@ var _v227PF2=playerFighter;
 playerFighter=function(){if(S)clanPassiveTopUp(S);return _v227PF2.apply(this,arguments);};
 combatAPI.clanBuff={dmg:CLAN_DMG,buff:CLAN_BUFF,status:CLAN_STATUS,kg:CLAN_KG,passive:CLAN_PASSIVE,techs:CLAN_TECH,topUp:clanPassiveTopUp};
 combatAPI.playerFighter=playerFighter; // v0.2.27: expose the wrapped player fighter
+
+/* ---------- dbv: working debuffs + enemy vulnerabilities ----------
+   Debuffs (t effects, x effects): every status now has a real effect that ticks, shows as a chip, expires and cannot stack:
+   burn/poison/bleed = damage over time (one of each, refresh); stun/paralysis/freeze/bind/trance = lose 1-2 turns (also on YOU);
+   confused = 40% to fumble the turn; blind = 35% of attacks miss; sealed = no jutsu; chakra-blocked = drains chakra and stops regen;
+   slow / off-balance = less evasion; chakra_reserve/chakra_control debuffs drain chakra. A control effect is followed by a short immunity.
+   Vulnerabilities: nature cycle Fire>Wind>Lightning>Earth>Water>Fire (x1.4 weak, x0.7 resisted, x0.85 same), some kekkei genkai,
+   a small archetype triangle (ninjutsu>taijutsu>genjutsu>ninjutsu), and x1.25-1.9 on a stunned / paralysed / trapped target (cannot dodge).
+   The product is capped at x2.2 (x1.6 against you). Natures are discovered after the first hit or at once with Byakugan / Sharingan / Rinnegan / sensory jutsu. */
+var EL_LIST=['fire','water','wind','earth','lightning'],EL_BEATS={fire:'wind',wind:'lightning',lightning:'earth',earth:'water',water:'fire'};
+var EL_NAME={fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'},EL_ICON={fire:'🔥',water:'💧',wind:'🌪️',earth:'🪨',lightning:'⚡'};
+var EL_RE=[['fire',/\b(fire|flame|blaze|ember|inferno|phoenix|scorch)/i],['water',/\b(water|wave|torrent|tide|drown)/i],['wind',/\b(wind|gale|vacuum|cyclone|tornado|tempest)/i],['earth',/\b(earth|mud|boulder|quake|stone|rock)/i],['lightning',/\b(lightning|chidori|raikiri|thunder|raiton|electric|bolt)/i]];
+var KG_VULN={kg_mokuton:{w:['fire'],why:'Wood style'},kg_ice_release:{w:['fire'],r:['water'],why:'Ice Release'},kg_sand_release:{w:['water'],why:'Sand Release'},kg_hydrification:{w:['lightning'],r:['water'],why:'Hydrification'},kg_lava_release:{r:['fire'],why:'Lava Release'},kg_boil_release:{w:['wind'],why:'Boil Release'}};
+var ARCH_BEATS={ninjutsu:'taijutsu',taijutsu:'genjutsu',genjutsu:'ninjutsu'};
+function beatenBy(el){var r=null;Object.keys(EL_BEATS).forEach(function(k){if(EL_BEATS[k]===el)r=k;});return r;}
+function techEl(T){
+  if(!T||T.t==='mangekyo'||T.t==='dojutsu')return null;
+  if(EL_LIST.indexOf(T.na)>=0)return T.na;
+  var n=T.n||'',m=/(fire|water|wind|earth|lightning) release/i.exec(n); if(m)return m[1].toLowerCase();
+  for(var i=0;i<EL_RE.length;i++)if(EL_RE[i][1].test(n))return EL_RE[i][0];
+  return null;
+}
+function playerNat(){
+  var L=[]; try{if(window.P2G_NAT&&S&&S.nat)L=window.P2G_NAT.list(S);}catch(err){}
+  L=(L||[]).filter(function(e){return EL_LIST.indexOf(e)>=0;});
+  if(S&&EL_LIST.indexOf(S.nature)>=0){L=L.filter(function(e){return e!==S.nature;});L.unshift(S.nature);}
+  return L;
+}
+function archOf(st){var b='ninjutsu';['taijutsu','genjutsu'].forEach(function(k){if((st[k]||0)>(st[b]||0))b=k;});return b;}
+function dbvEnemy(f,en,rk){
+  var nat=[];
+  if(Array.isArray(en.nat))nat=en.nat.filter(function(e){return EL_LIST.indexOf(e)>=0;}).slice(0,2);
+  else{
+    f.moves.forEach(function(m){if(m.el&&nat.indexOf(m.el)<0)nat.push(m.el);}); nat=nat.slice(0,2);
+    if(!nat.length){if(R()<0.5)nat=[pickA(EL_LIST)];}
+    else if(nat.length===1&&(rk==='A'||rk==='S')&&R()<0.3){nat.push(pickA(EL_LIST.filter(function(x){return x!==nat[0];})));}
+  }
+  f.nat=nat; f.arch=archOf(f.st);
+}
+function kgVuln(def){var w=[],r=[],why='';if(def.isP)return null;(def.kgs||[]).forEach(function(k){var v=KG_VULN[k];if(!v)return;(v.w||[]).forEach(function(e){w.push(e);});(v.r||[]).forEach(function(e){r.push(e);});why=why||v.why;});return w.length||r.length?{w:w,r:r,why:why}:null;}
+function natMult(el,def){
+  var r={m:1}; if(!el)return r;
+  var nat=def.nat||[];
+  if(nat.length){
+    var pn=nat[0];
+    if(EL_BEATS[el]===pn)r={m:def.isP?1.25:1.4,weak:1,why:EL_NAME[pn]+' nature'};
+    else for(var i=0;i<nat.length;i++){var n=nat[i];if(n===el){r={m:0.85,res:1,why:EL_NAME[n]+' nature'};break;}if(EL_BEATS[n]===el){r={m:0.7,res:1,why:EL_NAME[n]+' nature'};break;}}
+  }
+  var kv=kgVuln(def);
+  if(kv){if(kv.w.indexOf(el)>=0&&!r.weak)r={m:1.3,weak:1,why:kv.why};else if(kv.r.indexOf(el)>=0&&!r.weak&&!r.res)r={m:0.75,res:1,why:kv.why};}
+  return r;
+}
+function archMult(scale,def){if(def.isP||!def.arch)return 1;if(ARCH_BEATS[scale]===def.arch)return 1.12;if(ARCH_BEATS[def.arch]===scale)return 0.92;return 1;}
+function weakList(f){var w=[];if(f.nat&&f.nat.length){var b=beatenBy(f.nat[0]);if(b)w.push(b);}var kv=kgVuln(f);if(kv)kv.w.forEach(function(e){if(w.indexOf(e)<0)w.push(e);});return w;}
+function natLine(f){
+  var p=[]; if(f.nat&&f.nat.length)p.push(f.nat.map(function(e){return EL_NAME[e];}).join('/')+' nature');else p.push('no clear nature');
+  var w=weakList(f); p.push(w.length?'weak to '+w.map(function(e){return EL_NAME[e];}).join(', '):'no elemental weakness');
+  if(f.arch){var wk=null;Object.keys(ARCH_BEATS).forEach(function(k){if(ARCH_BEATS[k]===f.arch)wk=k;});p.push(f.arch+' fighter (weak to '+wk+')');}
+  return p.join(' · ');
+}
+function eyeSight(p){
+  var k=p.kgs||[];
+  if(k.indexOf('kg_byakugan')>=0||k.indexOf('kg_tenseigan')>=0)return 'Your Byakugan';
+  if(k.indexOf('kg_rinnegan')>=0)return 'Your Rinnegan';
+  if(p.sharingan)return 'Your Sharingan';
+  if((p.moves||[]).some(function(m){var T=D.techs[m.tid];return T&&T.t==='sensory';}))return 'Your sensory jutsu';
+  return null;
+}
+function dbvStart(c){var w=eyeSight(c.p); if(w&&!c.e.rev){c.e.rev=true;c.log.push('👁️ '+w+' reads '+c.e.name+': '+natLine(c.e)+'.');}}
+function foeChips(f){
+  if(!f.rev)return '<span class="chip">❔ nature unknown</span>';
+  var w=weakList(f),h='<span class="chip d">'+(f.nat&&f.nat.length?f.nat.map(function(e){return EL_ICON[e]+' '+EL_NAME[e];}).join(' / '):'no nature')+'</span>';
+  if(w.length)h+='<span class="chip ok">🎯 Weak to '+w.map(function(e){return EL_NAME[e];}).join(', ')+'</span>';
+  return h;
+}
+function dbvNotes(c,att,def,res,el,nm,ex,tm){
+  res.mult=Math.round(tm*100)/100; if(nm.weak)res.weak=nm.why; if(nm.res)res.res=nm.why; if(ex>1)res.expo=Math.round(ex*100)/100;
+  if(!def.isP&&(nm.weak||nm.res||ex>1))def.flash=1;
+  var out=c.dbvN||c.log,add=function(m){if(out.indexOf(m)<0)out.push(m);};
+  if(nm.weak)add(def.isP?'🎯 You are weak to '+EL_NAME[el]+'! (×'+nm.m+')':'🎯 Weak to '+EL_NAME[el]+'! '+def.name+' ('+nm.why+') takes ×'+nm.m+' damage.');
+  else if(nm.res)add('🛡 '+(def.isP?'You resist':def.name+' resists')+' '+EL_NAME[el]+' (×'+nm.m+').');
+  if(ex>1)add('💥 Exploit! '+(def.isP?'You are':def.name+' is')+' '+(stsLabel(def)||'helpless')+' — ×'+Math.round(ex*100)/100+' damage.');
+  if(att.isP&&!def.isP&&!def.rev){def.rev=true;if(!nm.weak)add('👁️ You read '+def.name+': '+natLine(def)+'.');}
+}
+/* statuses */
+var STS={
+  burn:{ic:'🔥',lab:'burning',k:'dot',dot:0.04},poison:{ic:'☠️',lab:'poisoned',k:'dot',dot:0.035,atk:-10},bleed:{ic:'🩸',lab:'bleeding',k:'dot',dot:0.04},
+  stun:{ic:'💫',lab:'stunned',k:'ctl',expo:1.7},para:{ic:'⚡',lab:'paralysed',k:'ctl',expo:1.9},frozen:{ic:'🧊',lab:'frozen',k:'ctl',expo:1.7},bound:{ic:'⛓️',lab:'bound',k:'ctl',expo:1.5},
+  trance:{ic:'🌀',lab:'in a genjutsu trance',k:'ctl',expo:1.6,gen:1},confuse:{ic:'😵',lab:'confused',k:'fum',expo:1.25,gen:1},blind:{ic:'🕶️',lab:'blinded',k:'blind',expo:1.15},
+  seal:{ic:'🔒',lab:'jutsu-sealed',k:'seal'},drain:{ic:'🔋',lab:'chakra-blocked',k:'drain'},slow:{ic:'🐌',lab:'slowed',k:'slow'},stagger:{ic:'💢',lab:'off-balance',k:'stag'}};
+var STS_ALIAS={burning:'burn',poisoned:'poison',bleeding:'bleed',stunned:'stun',paralysed:'para',frozen:'frozen',bound:'bound',sunk:'bound',buried:'bound',
+  hypnotised:'trance',charmed:'trance',possessed:'trance',confused:'confuse',blinded:'blind',sealed:'seal',chakra_blocked:'drain',slowed:'slow',
+  staggered:'stagger',knocked_back:'stagger',swept:'stagger',surprised:'stagger',shocked:'stagger',crushed:'stagger'};
+function stsId(name){
+  var n=String(name||'weakened').toLowerCase(); if(STS_ALIAS[n])return STS_ALIAS[n];
+  if(/stun|paraly|frozen|sleep|restrain|petrif|trap|bind|bound/.test(n))return 'stun';
+  if(/hypno|charm|possess|genjutsu/.test(n))return 'trance'; if(/confus/.test(n))return 'confuse'; if(/blind/.test(n))return 'blind'; if(/seal/.test(n))return 'seal';
+  if(/burn|scald|melt|decay|corrod/.test(n))return 'burn'; if(/poison/.test(n))return 'poison'; if(/bleed|bruis|drown/.test(n))return 'bleed'; if(/slow/.test(n))return 'slow';
+  return 'stagger';
+}
+function hasSts(f,k){return (f.sts||[]).some(function(s){return s.k===k;});}
+function stsLabel(f){var l='';(f.sts||[]).forEach(function(s){if(!l&&s.expo>1)l=s.lab;});return l||(f.skip>0?'stunned':'');}
+function expoOf(f){var m=1;(f.sts||[]).forEach(function(s){if(s.expo>m)m=s.expo;});if(m===1&&f.skip>0)m=1.5;if(m>1&&f.isP)m=1+(m-1)*0.5;return m;}
+function addSts(f,s){f.sts=f.sts||[];for(var i=0;i<f.sts.length;i++)if(f.sts[i].id===s.id){f.sts[i].t=Math.max(f.sts[i].t,s.t);return;}f.sts.push(s);if(f.sts.length>4)f.sts.shift();}
+function setMod(f,k,v,t,n,lab){ // one debuff per source and kind: recasting refreshes instead of stacking
+  for(var i=0;i<f.mods.length;i++){var m=f.mods[i];if(m.k===k&&m.n===n&&((m.v<0)===(v<0))){if(Math.abs(v)>Math.abs(m.v))m.v=v;m.t=Math.max(m.t,t);return m;}}
+  var nm={k:k,v:v,t:t,n:n||''};if(lab)nm.lab=lab;f.mods.push(nm);return nm;
+}
+function who(f){return f.isP?'You':f.name;} function isAre(f){return f.isP?'are':'is';}
+function dbvStatus(c,att,def,fx){
+  if(def.phasedHit||def.phaseHold){def.heldStatus=true;return;} // p2e: a phased hit (Void Slip / Kamui) passes through with its status too
+  var id=stsId(fx.s),info=STS[id],dur=clamp(fx.t||2,1,5),isCtl=info.k==='ctl'||info.k==='fum';
+  var p=(fx.c||0.3)*(0.8+att.st.genjutsu/250)*(1-clamp(def.st.willpower,0,100)/320);
+  if(info.gen&&(def.sharingan||(def.kgs||[]).indexOf('kg_sharingan')>=0))p*=0.5; // Sharingan users see through genjutsu
+  if(def.isP&&!att.isP)p*=0.85; // enemies are a little less likely to land control on you than the reverse
+  p=Math.min(p,0.85);
+  if(R()>=p){if(isCtl||def.isP)c.log.push('🛡 '+(def.isP?'You resist':def.name+' resists')+' being '+info.lab+'.');return;}
+  if(isCtl&&(def.skip>0||(def.ctlImm||0)>0||(info.k==='ctl'&&hasSts(def,'ctl')))){c.log.push('🛡 '+(def.isP?'You shake':def.name+' shakes')+' off the '+info.lab.replace(/^in a /,'')+' effect.');return;}
+  var A=who(def),V=isAre(def);
+  if(info.k==='dot'){
+    var pct=clamp(info.dot*(1+0.15*(dur-2)),0.03,0.07),d=null;
+    def.dots.forEach(function(x){if(x.id===id)d=x;});
+    if(d){d.t=Math.max(d.t,dur);d.pct=Math.max(d.pct,pct);}
+    else{if(def.dots.length>=3)def.dots.shift();def.dots.push({id:id,pct:pct,t:dur,ic:info.ic,lab:info.lab});}
+    if(info.atk)setMod(def,'atk',info.atk,dur+1,'Poison','☠️ weakened');
+    c.log.push(info.ic+' '+A+' '+V+' '+info.lab+' ('+dur+' turns).');
+  }
+  else if(info.k==='ctl'){
+    var sk=dur>=4?2:1; def.skip=Math.max(def.skip,sk);
+    addSts(def,{id:id,k:'ctl',ic:info.ic,lab:info.lab,t:sk+1,expo:info.expo}); def.ctlImm=sk+3;
+    c.log.push(info.ic+' '+A+' '+V+' '+info.lab+' and lose'+(def.isP?'':'s')+' '+(sk>1?sk+' turns':'a turn')+'!'+(def.isP?'':' Exposed: ×'+info.expo+' damage.'));
+  }
+  else if(info.k==='fum'){addSts(def,{id:id,k:'fum',ic:info.ic,lab:info.lab,t:dur+1,expo:info.expo});def.ctlImm=dur+2;c.log.push(info.ic+' '+A+' '+V+' '+info.lab+' ('+dur+' turns): 40% to lose each turn.');}
+  else if(info.k==='blind'){addSts(def,{id:id,k:'blind',ic:info.ic,lab:info.lab,t:dur+1,expo:info.expo});c.log.push(info.ic+' '+A+' '+V+' '+info.lab+': attacks miss 35% of the time.');}
+  else if(info.k==='seal'){addSts(def,{id:id,k:'seal',ic:info.ic,lab:info.lab,t:dur+1});c.log.push(info.ic+' '+(def.isP?'Your jutsu are':def.name+'\'s jutsu are')+' sealed for '+dur+' turns.');}
+  else if(info.k==='drain'){var dr=Math.round(def.maxch*0.25);def.ch=Math.max(0,def.ch-dr);addSts(def,{id:id,k:'drain',ic:info.ic,lab:info.lab,t:dur+1});c.log.push(info.ic+' '+A+' lose'+(def.isP?'':'s')+' '+dr+' chakra and cannot recover it for '+dur+' turns.');}
+  else if(info.k==='slow'){setMod(def,'dodge',-25,dur+1,'Slowed','🐌 slowed −25% evade');c.log.push(info.ic+' '+A+' '+V+' slowed (−25% evade, '+dur+' turns).');}
+  else{setMod(def,'dodge',-25,dur+1,'Off-balance','💢 off-balance −25% evade');setMod(def,'atk',-10,dur+1,'Off-balance','💢 −10% attack');c.log.push(info.ic+' '+A+' '+V+' knocked off balance ('+dur+' turns).');}
+}
+function dbvDebuff(c,f,o,m,e,txt){ // x effects: stat debuffs, one per source, floored in total
+  var xt=m.cat==='deb'?Math.max(e.t||3,3):(e.t||2),v=Math.min(40,e.v);
+  if(/chakra_reserve|chakra_control/.test(e.st)){var dr=Math.round(o.maxch*Math.min(35,e.v)/100);o.ch=Math.max(0,o.ch-dr);txt.push('drains '+dr+' chakra');return;}
+  var kind=/stamina|willpower/.test(e.st)?'def':/speed|perception/.test(e.st)?'dodge':'atk';
+  setMod(o,kind,-v,xt,m.name);txt.push('debuff '+e.st+' ('+xt+'t)');
+}
+function dbvPickDeb(list,o){
+  if(!list.length)return null; var ctl=list.filter(function(x){return x.move.fx.some(function(e){return e.k==='t'&&/ctl|fum/.test(STS[stsId(e.s)].k);});});
+  if(ctl.length&&!hasSts(o,'ctl')&&!(o.ctlImm>0)&&o.skip<=0)return ctl[0]; return list[0];
+}
+function cannotAct(c,f){
+  if(f.skip>0){f.skip--;c.log.push('💤 '+who(f)+' '+isAre(f)+' '+(stsLabel(f)||'stunned')+' and cannot act.');return true;}
+  if(hasSts(f,'fum')&&R()<0.4){c.log.push('😵 '+who(f)+' stumble'+(f.isP?'':'s')+' through the illusion and lose'+(f.isP?'':'s')+' the turn.');return true;}
+  return false;
+}
+function dbvTick(c,f){
+  f.sts=(f.sts||[]).filter(function(s){s.t--;if(s.t<=0){c.log.push('✨ '+who(f)+' '+isAre(f)+' no longer '+s.lab+'.');return false;}return true;});
+  if(f.ctlImm>0)f.ctlImm--;
+}
+/* outermost action wrapper: element of the jutsu, vulnerability notes after the action line, sealed fighters fall back to a basic attack */
+var _dbvDo=doAction;
+doAction=function(c,f,o,act){
+  if(hasSts(f,'seal')&&act.indexOf('t:')===0)act='basic';
+  var mv=act.indexOf('t:')===0?f.moves.filter(function(x){return x.id===act;})[0]:null;
+  f.curEl=mv?mv.el||null:null; c.dbvN=[];
+  var r=_dbvDo(c,f,o,act);
+  f.curEl=null; (c.dbvN||[]).forEach(function(l){c.log.push(l);}); c.dbvN=null;
+  return r;
+};
+combatAPI.dbv={techEl:techEl,natMult:natMult,expoOf:expoOf,beatenBy:beatenBy,STS:STS,stsId:stsId,applyStatus:applyStatus,endTurn:endTurn,dealDamage:function(){return dealDamage.apply(null,arguments);},weakList:weakList,natLine:natLine,sideHTML:sideHTML,cannotAct:cannotAct,setMod:setMod,modSum:modSum};
 
 /* ---------- marriage, children, next generation (v0.2) ---------- */
 function uid(p){return (p||'n')+Math.floor(R()*1e9).toString(36)+Math.floor(R()*1e6).toString(36);}
@@ -3616,9 +3801,10 @@ function ksDuel(c,n){ksEnsure();var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C'
   fight({kind:'duel',rank:c.tier||'C',title:'Duel to the death: '+c.name,enemy:en,lethal:true,deathChance:0.1,deathCause:'Killed in a duel with '+c.name,
     onEnd:function(res){n.rel=clamp(n.rel+(res==='win'?-10:-5),-100,100);}});}
 function ksCanDuel(x){return !!(S&&S.alive&&S.age>=12&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}
+function ksNameId(n){n=String(n||'');var h=D.chars.filter(function(c){return n===c.name||n.indexOf(c.name+' (')===0;})[0];return h?h.id:'';} // war missions name canon foes without an id
 function ksYear(){
   if(!S||!S.alive)return;ksEnsure();var y=curYear(),k=S.ks,e=k.ent;
-  k.sp.forEach(function(s){if(!s.f||s.ret||y<s.y+1||R()>=0.2)return;s.ret=y;var n=s.id&&CHAR[s.id]&&S.killed[s.id]==null?npc(s.id):null;
+  k.sp.forEach(function(s){if(!s.f||s.ret||y<s.y+1||R()>=0.2)return;var sid=s.id||ksNameId(s.n);if(sid&&TL[sid]&&!canonAlive(sid,y)){s.ret=y;s.dead=1;return;} /* v0.2.30: a spared canon foe who has died by now does not return */ s.ret=y;var n=s.id&&CHAR[s.id]&&S.killed[s.id]==null?npc(s.id):null;
     if(s.f==='rival'){if(n){n.st='rival';}log('🔥 '+s.n+', whom you spared, returns as your rival.','info');S.stats.willpower=clamp(S.stats.willpower+1,0,100);}
     else if(s.f==='ally'){if(n){n.st='friend';n.rel=clamp(n.rel+15,-100,100);}log('🤝 '+s.n+' repays your mercy and stands with you.','good');ksRep(1);gainXP(25,'Mercy repaid');}
     else{log('😠 '+s.n+' still holds a grudge against you.','bad');S.happiness=clamp(S.happiness-3,0,100);}});
@@ -3876,7 +4062,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shindai v0.2.29 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shindai v0.2.30 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
