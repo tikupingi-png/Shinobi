@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.2.32 (2026-12-13) — Spy on people + story flags
+- Spy on people (ANBU+, Kage/Commander via agents): reveal secrets like betrayal, hidden jutsu, affairs or debts, and risk getting caught; Expose/Blackmail/Confront/Keep quiet; story flags drive 13 follow-up events (revenge, clan blocks, spy rumours, spared foes' second act).
+
 ## v0.2.31 (2026-12-13) — ANBU missions overhaul
 - ANBU missions overhaul: 45 missions D–S across 11 types, handed out in conversation by the ANBU Commander or Kage with briefings and accept/decline; Team Leaders can request B/A/S missions by type; assassinations and hunts end in Kill or Spare; yearly summons.
 
