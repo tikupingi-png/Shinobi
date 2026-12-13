@@ -33,6 +33,10 @@ function checkHeir(tag,s,news,playerName){
   else if(!(s.seat.num>=4))fail(tag+': sitting Kage number is below Fourth: '+JSON.stringify(s.seat));
   const bad=news.filter(t=>CANON_BAD.test(t));
   if(bad.length)fail(tag+': canon Kage news fired for the overwritten seat: '+JSON.stringify(bad.slice(0,4)));
+  const cnt={};(s.line||[]).forEach(e=>{if(e.num)cnt[e.num]=(cnt[e.num]||0)+1;});
+  const dups=Object.keys(cnt).filter(n=>cnt[n]>1);
+  if(dups.length)fail(tag+': Kage number appears more than once ('+dups.join(',')+'): '+(s.line||[]).map(e=>e.t+' '+e.n).join('; '));
+  else console.log(tag+': each Kage number appears once: '+(s.line||[]).map(e=>e.num).join(','));
   console.log(tag+': history = '+(s.line||[]).map(e=>e.t+' '+e.n+' ('+e.from+'–'+(e.to==null?'now':e.to)+')').join('; ')+' | seat now: '+(s.seat?s.seat.t+' '+s.seat.n:'none')+' | canon-news hits: '+bad.length);
 }
 (async()=>{
@@ -88,6 +92,22 @@ function checkHeir(tag,s,news,playerName){
    if(!y60)fail('non-Kage life: canon handover at year 60 (Hiruzen stepped down / Minato Fourth) missing');
    console.log('non-Kage life: canon news present — Hiruzen Third: '+sawHiruzen+', year-60 handover: '+y60+'; diverged: '+diverged);
    if(errs.length)fail('page errors (non-Kage): '+errs.join('; '));
+   await pg.close();}
+  // ---- 4) v0.2.27: an existing v0.2.26 save/heir that already has the duplicate Third Hokage is cleaned on load ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
+   await growToKage(pg);for(let i=0;i<4;i++)await year(pg);
+   const dup=await pg.evaluate(()=>{const S=JSON.parse(JSON.stringify(ShinobiLife.state()));const w=S.wh.vil[S.village];
+     if(!w.line.some(e=>e.canon&&e.num===3))w.line.splice(2,0,{id:'char_hiruzen_sarutobi',n:'Hiruzen Sarutobi',t:'Third Hokage',num:3,from:33,to:40,canon:1});
+     return JSON.stringify(S);});
+   const before=JSON.parse(dup).wh;console.log('v0.2.26-style save before load: '+Object.values(before.vil)[0].line.map(e=>e.t+' '+e.n).join('; '));
+   await pg.evaluate(s=>{localStorage.setItem('shinobiLifeSave_v2',s);},dup);await pg.reload();await pg.waitForTimeout(300);await dismiss(pg);
+   await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=S.age;});
+   const L=await pg.evaluate(()=>{const S=ShinobiLife.state();const w=S.wh&&S.wh.vil[S.village];return w?w.line:null;});
+   const c={};(L||[]).forEach(e=>{if(e.num)c[e.num]=(c[e.num]||0)+1;});
+   if(!L)fail('migrated save lost its Kage history');else if(Object.values(c).some(x=>x>1))fail('duplicate Kage number still in loaded save: '+L.map(e=>e.t+' '+e.n).join('; '));
+   if(L&&!L.some(e=>e.player&&e.num===3))fail('player Third Hokage missing after migration');
+   console.log('loaded v0.2.26-style save: '+(L||[]).map(e=>e.t+' '+e.n).join('; '));
+   if(errs.length)fail('page errors (migration): '+errs.join('; '));
    await pg.close();}
   await b.close();
   if(fails.length){console.error('SMOKE-HEIR-HISTORY FAIL ('+fails.length+')');process.exit(1);}

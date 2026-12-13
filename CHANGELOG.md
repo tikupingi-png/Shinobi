@@ -1,4 +1,10 @@
-# Shindi — CHANGELOG
+# Shindai — CHANGELOG
+
+## v0.2.27 (2026-12-13) — Stronger clans, easier awakenings
+- **Stronger clan abilities:** your clan-only jutsu deal 40% more damage and heal or shield 40% more, their self-buffs are 25% stronger and their status effects (bind, burn, chakra block and so on) are 25% more likely. Bloodline combat bonuses and clan passive stat bonuses are 40% stronger too (old saves get the extra passive stats once). Enemies are not buffed, and the existing buff caps stay.
+- **Easier awakenings:** a dedicated Uchiha who trains the Sharingan now awakens the Mangekyō in about half of lives by age 30 (was about 43%): the chance per trauma went from 50% to 60% for a heavy loss and from 12% to 20% for a lighter one. Rare Kekkei Genkai that almost never showed up now awaken in about 40% of eligible lives by age 30: Senju Mokuton, Tsunami and Vitality, Sabaku Magnet Release, the Rinnegan and the Tenseigan (for example Hyūga Tenseigan 0% → about 40%). Canon gates stay: the Mangekyō still needs a 3-tomoe Sharingan, the Tenseigan a matured Byakugan, Gold Dust Sand or Magnet Release.
+- **Kage history fix:** if you hold a Kage number, the canon holder of that same number is removed from the Kage history list, so "Third Hokage" no longer shows twice. A canon Kage who later gets a different number (Hiruzen as Fourth) stays. Existing saves and heirs with the duplicate are cleaned when loaded.
+- **Renamed to Shindai:** the game's name is now spelled **Shindai** everywhere players see it: page title, new-life heading, version line, app manifest and this changelog. The link, repo name and save keys are unchanged.
 
 ## v0.2.26 (2026-12-13) — History carries over to your heir
 - When you continue as your child (after death or Switch to child), the world's Kage history now comes from your save: your Kage term, who holds the seat and the Kage numbers.

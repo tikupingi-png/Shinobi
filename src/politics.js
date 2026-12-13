@@ -142,6 +142,12 @@ function whStart(s,v,y,prevSeat){ // history diverges: the player takes the seat
   line.forEach(function(e){if(e.to>=y)e.to=y;});
   w={div:1,seat:null,line:line,since:y};s.wh.vil[v]=w;
   w.playerNum=num;return w;}
+function whDropCanonDup(w){ // v0.2.27: if the player holds (or held) a Kage number, the canon holder of that same number leaves the history
+  if(!w||!w.line)return;var held={};
+  w.line.forEach(function(e){if(e.player&&e.num)held[e.num]=1;});
+  if(w.seat&&w.seat.player&&w.seat.num)held[w.seat.num]=1;
+  var keep=w.line.filter(function(e){return !(!e.player&&e.canon&&e.num&&held[e.num]);});
+  if(keep.length!==w.line.length)w.line=keep;}
 function whSame(a,b){return a&&b&&((a.player&&b.player)||(!a.player&&!b.player&&a.id&&a.id===b.id)||(!a.id&&!b.id&&!a.player&&!b.player&&a.n===b.n));}
 function whSync(s){ // keep S.wh in step with the player's village seat
   s=s||S;if(!s||!s.pol||!s.village||s.village==='village_none')return;
@@ -168,6 +174,7 @@ function whSync(s){ // keep S.wh in step with the player's village seat
     w.line.push({id:st.player?'player':(st.id||null),n:st.n,t:st.num?whTitle(v,st.num):st.t,num:st.num||0,from:from2,to:null,player:st.player?1:0,npc:st.c?0:1});
   }else if(cur&&st.num&&cur.num!==st.num){cur.num=st.num;cur.t=whTitle(v,st.num);}
   w.seat=JSON.parse(JSON.stringify(st));
+  whDropCanonDup(w); // v0.2.27: also cleans saves/heirs that already have the duplicate
 }
 function whNextNum(v,old){ // number of the Kage after 'old'
   var w=whGet(S,v),n=old&&old.num;

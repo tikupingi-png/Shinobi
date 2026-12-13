@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Shindi</title>
+<title>Shindai</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -487,9 +487,16 @@ function makeFamily(){
 }
 function mult(a,pur){var m=1;(a.modifiers||[]).forEach(function(md){var f=String(md.factor||''),x=/purity\s*>=\s*(\d+)/.exec(f);if(x&&pur>=+x[1])m*=md.multiplier||1;});return m;}
 /* v0.2.4: higher lifetime odds for clan members (before purity/parent modifiers). Old values are the data.js chance_lifetime. Rarest (Rinnegan, Tenseigan, Mokuton, Eternal MK) stay very rare. */
-var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.12,kg_byakugan:0.99,kg_tenseigan:0.0006,kg_rinnegan:0.0006,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006};
-var MK_TRIGGER_BASE=0.50; // Tiku: "like 50per" — ~50% per qualifying trauma (close death) for 3-tomoe Uchiha
-var MK_TRIGGER_MILD=0.12; // lesser trauma (mission injury, trauma < 50)
+var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.40,kg_byakugan:0.99,kg_tenseigan:0.40,kg_rinnegan:0.40,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.17,kg_tsunami_release:0.17,kg_vitality_release:0.17};
+/* v0.2.27: rare Kekkei Genkai less rare (Tiku: "make Mangekyō and Kekkei Genkai less rare"). Old KG_LIFE: magnet 0.12, rinnegan 0.0006, mokuton 0.002, tsunami 0.005, vitality 0.006.
+   Rare awakened-later bloodlines used to need their stat conditions and then rolled max(per*8, 0.15) a year, so Senju bloodlines almost never showed.
+   Now a destined carrier awakens one from age 10 at KG_RARE_YEAR a year, without the stat conditions. Canon gates stay: Tenseigan still needs a matured
+   Byakugan, Gold Dust still needs Sand or Magnet Release, Mangekyō still needs a 3-tomoe Sharingan. Old saves keep the destiny they rolled at birth. */
+var KG_RARE_YEAR=0.35;
+var KG_EVENT={kg_magnet_release:0.12,kg_rinnegan:0.0006,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006,kg_tenseigan:0.0006}; // v0.2.27: pre-v0.2.27 KG_LIFE values
+var KG_RARE={kg_mokuton:1,kg_tsunami_release:1,kg_vitality_release:1,kg_magnet_release:1,kg_gold_dust:1,kg_rinnegan:1,kg_tenseigan:1};
+var MK_TRIGGER_BASE=0.60; // v0.2.27 (was 0.50): per qualifying trauma (close death) for 3-tomoe Uchiha — Mangekyō less rare
+var MK_TRIGGER_MILD=0.20; // v0.2.27 (was 0.12): lesser trauma (mission injury, trauma < 50)
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -500,6 +507,7 @@ function rollDestinyFor(blood,eligible){
     aw.forEach(function(a){
       if(a.kg_id==='kg_mangekyo_sharingan'||a.kg_id==='kg_eternal_mangekyo_sharingan')return; // rolled later from triggers
       var p=Math.min(0.99,(KG_LIFE[a.kg_id]!=null?KG_LIFE[a.kg_id]:(a.chance_lifetime||0))*mult(a,pur));
+      if(cid==='clan_otsutsuki'&&(a.kg_id==='kg_rinnegan'||a.kg_id==='kg_tenseigan'))p*=0.6; // v0.2.27: Ōtsutsuki can get either, so each is lower and 'one of them' lands near the others
       if(R()<p){
         if(cid==='clan_senju'){senjuCount++; if(senjuCount>1&&R()>0.02)return;}
         out[a.kg_id]={per:a.chance_per_trigger||0.3,cond:a.conditions||[]};
@@ -545,6 +553,7 @@ function yearlyAwakening(){
     }
     var birth=d.per>=0.2; // birth-roll bloodlines manifest in childhood
     if(birth){ if(S.age>=ri(4,7))awaken(id,'Your bloodline stirs:'); return; }
+    if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
   // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
@@ -845,6 +854,7 @@ function applyFx(fx,label){
 function kgTriggerChance(id){
   if(S.destiny[id]&&S.destiny[id].per!=null)return S.destiny[id].per;
   // No destiny: lifetime odds, not chance_per_trigger (that path put Rinnegan in about 1.5% of Ōtsutsuki lives).
+  if(KG_EVENT[id]!=null)return KG_EVENT[id]; // v0.2.27: clan events keep the old odds, so the rarer bloodlines are not awakened twice over
   if(KG_LIFE[id]!=null)return KG_LIFE[id];
   var found=null;
   function scan(cid){
@@ -1741,6 +1751,50 @@ dealDamage=function(c,att,def,power,scale,noDodge){
 };
 combatAPI.buffs={mult:BUFF_MULT,turns:BUFF_TURNS,topUp:buffTopUp};
 
+/* ---------- v0.2.27: stronger clan abilities (Tiku: "Buff clan abilities more") ----------
+   Applied after the p2f buff scaling. Technique data is not changed: enemies pick clan jutsu from the shared technique pool, so the boost
+   goes only on the player's own copies of clan jutsu in combat (playerFighter), and the combat buttons show the boosted numbers.
+   - every clan-exclusive technique (not open to the Library, not clanless, not a Mangekyō technique): damage x1.4, healing x1.4,
+     shields x1.4, self-buffs x1.25 (the p2f caps still apply: buff 75, dodge +22%, attack ceiling 2.1x, shield 90% of max HP),
+     status effects (bind, burn, poison, chakra block...) chance x1.25, capped at 95%;
+   - bloodline combat bonuses (KGB: Byakugan crit, Shikotsumyaku attack, Ice, Lava, Sand shield, dodge bloodlines...) x1.4, and the Mangekyō /
+     Eternal Mangekyō attack bonuses 0.08 / 0.07 -> 0.11 / 0.10;
+   - clan passive stat nodes x1.4 (clanless passives unchanged); old saves get the difference once (S.v227Clan).
+   Clan birth stat bonuses are unchanged. */
+var CLAN_DMG=1.4, CLAN_BUFF=1.25, CLAN_STATUS=1.25, CLAN_KG=1.4, CLAN_PASSIVE=1.4;
+var CLAN_TECH={};
+(function(){
+  D.clans.forEach(function(c){if(c.id==='clanless')return;(c.nodes||[]).forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;
+    (n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&!T.o&&T.t!=='mangekyo')CLAN_TECH[t]=c.id;});});});
+  var r1=function(v){return Math.round(v*10)/10;};
+  Object.keys(KGB).forEach(function(k){var b=KGB[k];['atk','dodge','crit','regen','hp','sand'].forEach(function(x){if(b[x])b[x]=r1(b[x]*CLAN_KG*1000)/1000;});});
+  D.clans.forEach(function(c){if(c.id==='clanless')return;(c.nodes||[]).forEach(function(n){if(n.type!=='passive')return;
+    (n.effects||[]).forEach(function(e){if(e.kind==='stat'&&typeof e.value==='number'){e.cv0=e.value;e.value=Math.max(e.value,Math.round(e.value*CLAN_PASSIVE));}});});});
+})();
+var _v227PF=playerFighter;
+function clanScaleFx(fx){var r1=function(v){return Math.round(v*10)/10;};return (fx||[]).map(function(e){var c={},k;for(k in e)c[k]=e[k];
+  if(c.k==='d'&&typeof c.p==='number')c.p=Math.round(c.p*CLAN_DMG);
+  else if((c.k==='h'||c.k==='s')&&typeof c.v==='number')c.v=Math.round(c.v*CLAN_DMG);
+  else if(c.k==='b'&&typeof c.v==='number')c.v=r1(c.v*CLAN_BUFF);
+  else if(c.k==='t'&&typeof c.c==='number')c.c=Math.min(0.95,r1(c.c*CLAN_STATUS*100)/100);
+  return c;});}
+playerFighter=function(){var f=_v227PF.apply(this,arguments);
+  (f.moves||[]).forEach(function(m){if(m&&m.tid&&CLAN_TECH[m.tid]&&!m.clanBuff){m.fx=clanScaleFx(m.fx);m.clanBuff=1;}});
+  if(S&&hasKG('kg_mangekyo_sharingan'))f.kgAtk+=0.03; if(S&&hasKG('kg_eternal_mangekyo_sharingan'))f.kgAtk+=0.03; // 0.08 -> 0.11, 0.07 -> 0.10
+  return f;};
+function clanPassiveTopUp(s){ // old saves: clan passive stat nodes already learned gave the v0.2.26 value; add the difference once
+  if(!s||s.v227Clan||!s.learned)return false; var add=0;
+  Object.keys(s.learned).forEach(function(id){if(!s.learned[id])return;var n=buffPassiveNode(id);if(!n||n.type!=='passive')return;
+    (n.effects||[]).forEach(function(e){if(e.kind==='stat'&&e.cv0!=null&&s.stats&&s.stats[e.stat]!=null){var d=e.value-e.cv0;s.stats[e.stat]=clamp(s.stats[e.stat]+d,0,100);add+=d;}});});
+  s.v227Clan=1; return add>0;
+}
+var _v227Render=render;
+render=function(){if(S)clanPassiveTopUp(S);return _v227Render.apply(this,arguments);};
+var _v227PF2=playerFighter;
+playerFighter=function(){if(S)clanPassiveTopUp(S);return _v227PF2.apply(this,arguments);};
+combatAPI.clanBuff={dmg:CLAN_DMG,buff:CLAN_BUFF,status:CLAN_STATUS,kg:CLAN_KG,passive:CLAN_PASSIVE,techs:CLAN_TECH,topUp:clanPassiveTopUp};
+combatAPI.playerFighter=playerFighter; // v0.2.27: expose the wrapped player fighter
+
 /* ---------- marriage, children, next generation (v0.2) ---------- */
 function uid(p){return (p||'n')+Math.floor(R()*1e9).toString(36)+Math.floor(R()*1e6).toString(36);}
 function traitName(t){return String(t).replace(/_/g,' ');}
@@ -2618,6 +2672,12 @@ function whStart(s,v,y,prevSeat){ // history diverges: the player takes the seat
   line.forEach(function(e){if(e.to>=y)e.to=y;});
   w={div:1,seat:null,line:line,since:y};s.wh.vil[v]=w;
   w.playerNum=num;return w;}
+function whDropCanonDup(w){ // v0.2.27: if the player holds (or held) a Kage number, the canon holder of that same number leaves the history
+  if(!w||!w.line)return;var held={};
+  w.line.forEach(function(e){if(e.player&&e.num)held[e.num]=1;});
+  if(w.seat&&w.seat.player&&w.seat.num)held[w.seat.num]=1;
+  var keep=w.line.filter(function(e){return !(!e.player&&e.canon&&e.num&&held[e.num]);});
+  if(keep.length!==w.line.length)w.line=keep;}
 function whSame(a,b){return a&&b&&((a.player&&b.player)||(!a.player&&!b.player&&a.id&&a.id===b.id)||(!a.id&&!b.id&&!a.player&&!b.player&&a.n===b.n));}
 function whSync(s){ // keep S.wh in step with the player's village seat
   s=s||S;if(!s||!s.pol||!s.village||s.village==='village_none')return;
@@ -2644,6 +2704,7 @@ function whSync(s){ // keep S.wh in step with the player's village seat
     w.line.push({id:st.player?'player':(st.id||null),n:st.n,t:st.num?whTitle(v,st.num):st.t,num:st.num||0,from:from2,to:null,player:st.player?1:0,npc:st.c?0:1});
   }else if(cur&&st.num&&cur.num!==st.num){cur.num=st.num;cur.t=whTitle(v,st.num);}
   w.seat=JSON.parse(JSON.stringify(st));
+  whDropCanonDup(w); // v0.2.27: also cleans saves/heirs that already have the duplicate
 }
 function whNextNum(v,old){ // number of the Kage after 'old'
   var w=whGet(S,v),n=old&&old.num;
@@ -3580,7 +3641,7 @@ function openCreate(){
   modalQ=[];modalOn=false; if(HEADLESS)return;
   $('modal').classList.remove('on');
   var opts=D.clans.slice().sort(function(a,b){return a.id==='clanless'?-1:b.id==='clanless'?1:a.name.localeCompare(b.name);});
-  var h='<h1>忍 Shindi</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
+  var h='<h1>忍 Shindai</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
     '<div class="lbl">First name</div><input id="c-name" maxlength="16" value="'+pickA(FIRST)+'">'+
     '<div class="lbl">Gender</div><select id="c-sex"><option value="m">Male</option><option value="f">Female</option></select>'+
     '<div class="lbl">Clan</div><select id="c-clan">'+opts.map(function(c){return '<option value="'+c.id+'">'+(c.id==='clanless'?'— No clan (clanless) —':esc(c.name)+(c.jp?' '+c.jp:''))+(c.cls&&c.cls!=='canon'&&c.id!=='clanless'?' ['+c.cls+']':'')+'</option>';}).join('')+'</select>'+
@@ -3603,7 +3664,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shindi v0.2.26 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shindai v0.2.27 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

@@ -186,9 +186,16 @@ function makeFamily(){
 }
 function mult(a,pur){var m=1;(a.modifiers||[]).forEach(function(md){var f=String(md.factor||''),x=/purity\s*>=\s*(\d+)/.exec(f);if(x&&pur>=+x[1])m*=md.multiplier||1;});return m;}
 /* v0.2.4: higher lifetime odds for clan members (before purity/parent modifiers). Old values are the data.js chance_lifetime. Rarest (Rinnegan, Tenseigan, Mokuton, Eternal MK) stay very rare. */
-var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.12,kg_byakugan:0.99,kg_tenseigan:0.0006,kg_rinnegan:0.0006,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006};
-var MK_TRIGGER_BASE=0.50; // Tiku: "like 50per" — ~50% per qualifying trauma (close death) for 3-tomoe Uchiha
-var MK_TRIGGER_MILD=0.12; // lesser trauma (mission injury, trauma < 50)
+var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_release:0.40,kg_byakugan:0.99,kg_tenseigan:0.40,kg_rinnegan:0.40,kg_smoke:0.95,kg_kurama_vision:0.85,kg_shikotsumyaku:0.95,kg_hydrification:0.95,kg_ice_release:0.95,kg_ketsuryugan:0.45,kg_lava_release:0.45,kg_boil_release:0.45,kg_mokuton:0.17,kg_tsunami_release:0.17,kg_vitality_release:0.17};
+/* v0.2.27: rare Kekkei Genkai less rare (Tiku: "make Mangekyō and Kekkei Genkai less rare"). Old KG_LIFE: magnet 0.12, rinnegan 0.0006, mokuton 0.002, tsunami 0.005, vitality 0.006.
+   Rare awakened-later bloodlines used to need their stat conditions and then rolled max(per*8, 0.15) a year, so Senju bloodlines almost never showed.
+   Now a destined carrier awakens one from age 10 at KG_RARE_YEAR a year, without the stat conditions. Canon gates stay: Tenseigan still needs a matured
+   Byakugan, Gold Dust still needs Sand or Magnet Release, Mangekyō still needs a 3-tomoe Sharingan. Old saves keep the destiny they rolled at birth. */
+var KG_RARE_YEAR=0.35;
+var KG_EVENT={kg_magnet_release:0.12,kg_rinnegan:0.0006,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006,kg_tenseigan:0.0006}; // v0.2.27: pre-v0.2.27 KG_LIFE values
+var KG_RARE={kg_mokuton:1,kg_tsunami_release:1,kg_vitality_release:1,kg_magnet_release:1,kg_gold_dust:1,kg_rinnegan:1,kg_tenseigan:1};
+var MK_TRIGGER_BASE=0.60; // v0.2.27 (was 0.50): per qualifying trauma (close death) for 3-tomoe Uchiha — Mangekyō less rare
+var MK_TRIGGER_MILD=0.20; // v0.2.27 (was 0.12): lesser trauma (mission injury, trauma < 50)
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -199,6 +206,7 @@ function rollDestinyFor(blood,eligible){
     aw.forEach(function(a){
       if(a.kg_id==='kg_mangekyo_sharingan'||a.kg_id==='kg_eternal_mangekyo_sharingan')return; // rolled later from triggers
       var p=Math.min(0.99,(KG_LIFE[a.kg_id]!=null?KG_LIFE[a.kg_id]:(a.chance_lifetime||0))*mult(a,pur));
+      if(cid==='clan_otsutsuki'&&(a.kg_id==='kg_rinnegan'||a.kg_id==='kg_tenseigan'))p*=0.6; // v0.2.27: Ōtsutsuki can get either, so each is lower and 'one of them' lands near the others
       if(R()<p){
         if(cid==='clan_senju'){senjuCount++; if(senjuCount>1&&R()>0.02)return;}
         out[a.kg_id]={per:a.chance_per_trigger||0.3,cond:a.conditions||[]};
@@ -244,6 +252,7 @@ function yearlyAwakening(){
     }
     var birth=d.per>=0.2; // birth-roll bloodlines manifest in childhood
     if(birth){ if(S.age>=ri(4,7))awaken(id,'Your bloodline stirs:'); return; }
+    if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
   // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
@@ -544,6 +553,7 @@ function applyFx(fx,label){
 function kgTriggerChance(id){
   if(S.destiny[id]&&S.destiny[id].per!=null)return S.destiny[id].per;
   // No destiny: lifetime odds, not chance_per_trigger (that path put Rinnegan in about 1.5% of Ōtsutsuki lives).
+  if(KG_EVENT[id]!=null)return KG_EVENT[id]; // v0.2.27: clan events keep the old odds, so the rarer bloodlines are not awakened twice over
   if(KG_LIFE[id]!=null)return KG_LIFE[id];
   var found=null;
   function scan(cid){
@@ -975,7 +985,7 @@ function openCreate(){
   modalQ=[];modalOn=false; if(HEADLESS)return;
   $('modal').classList.remove('on');
   var opts=D.clans.slice().sort(function(a,b){return a.id==='clanless'?-1:b.id==='clanless'?1:a.name.localeCompare(b.name);});
-  var h='<h1>忍 Shindi</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
+  var h='<h1>忍 Shindai</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
     '<div class="lbl">First name</div><input id="c-name" maxlength="16" value="'+pickA(FIRST)+'">'+
     '<div class="lbl">Gender</div><select id="c-sex"><option value="m">Male</option><option value="f">Female</option></select>'+
     '<div class="lbl">Clan</div><select id="c-clan">'+opts.map(function(c){return '<option value="'+c.id+'">'+(c.id==='clanless'?'— No clan (clanless) —':esc(c.name)+(c.jp?' '+c.jp:''))+(c.cls&&c.cls!=='canon'&&c.id!=='clanless'?' ['+c.cls+']':'')+'</option>';}).join('')+'</select>'+
@@ -998,7 +1008,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shindi v0.2.26 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shindai v0.2.27 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

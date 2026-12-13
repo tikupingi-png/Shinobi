@@ -590,3 +590,47 @@ dealDamage=function(c,att,def,power,scale,noDodge){
   return _p2fDeal2(c,att,def,power*want/base,scale,noDodge);
 };
 combatAPI.buffs={mult:BUFF_MULT,turns:BUFF_TURNS,topUp:buffTopUp};
+
+/* ---------- v0.2.27: stronger clan abilities (Tiku: "Buff clan abilities more") ----------
+   Applied after the p2f buff scaling. Technique data is not changed: enemies pick clan jutsu from the shared technique pool, so the boost
+   goes only on the player's own copies of clan jutsu in combat (playerFighter), and the combat buttons show the boosted numbers.
+   - every clan-exclusive technique (not open to the Library, not clanless, not a Mangekyō technique): damage x1.4, healing x1.4,
+     shields x1.4, self-buffs x1.25 (the p2f caps still apply: buff 75, dodge +22%, attack ceiling 2.1x, shield 90% of max HP),
+     status effects (bind, burn, poison, chakra block...) chance x1.25, capped at 95%;
+   - bloodline combat bonuses (KGB: Byakugan crit, Shikotsumyaku attack, Ice, Lava, Sand shield, dodge bloodlines...) x1.4, and the Mangekyō /
+     Eternal Mangekyō attack bonuses 0.08 / 0.07 -> 0.11 / 0.10;
+   - clan passive stat nodes x1.4 (clanless passives unchanged); old saves get the difference once (S.v227Clan).
+   Clan birth stat bonuses are unchanged. */
+var CLAN_DMG=1.4, CLAN_BUFF=1.25, CLAN_STATUS=1.25, CLAN_KG=1.4, CLAN_PASSIVE=1.4;
+var CLAN_TECH={};
+(function(){
+  D.clans.forEach(function(c){if(c.id==='clanless')return;(c.nodes||[]).forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;
+    (n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&!T.o&&T.t!=='mangekyo')CLAN_TECH[t]=c.id;});});});
+  var r1=function(v){return Math.round(v*10)/10;};
+  Object.keys(KGB).forEach(function(k){var b=KGB[k];['atk','dodge','crit','regen','hp','sand'].forEach(function(x){if(b[x])b[x]=r1(b[x]*CLAN_KG*1000)/1000;});});
+  D.clans.forEach(function(c){if(c.id==='clanless')return;(c.nodes||[]).forEach(function(n){if(n.type!=='passive')return;
+    (n.effects||[]).forEach(function(e){if(e.kind==='stat'&&typeof e.value==='number'){e.cv0=e.value;e.value=Math.max(e.value,Math.round(e.value*CLAN_PASSIVE));}});});});
+})();
+var _v227PF=playerFighter;
+function clanScaleFx(fx){var r1=function(v){return Math.round(v*10)/10;};return (fx||[]).map(function(e){var c={},k;for(k in e)c[k]=e[k];
+  if(c.k==='d'&&typeof c.p==='number')c.p=Math.round(c.p*CLAN_DMG);
+  else if((c.k==='h'||c.k==='s')&&typeof c.v==='number')c.v=Math.round(c.v*CLAN_DMG);
+  else if(c.k==='b'&&typeof c.v==='number')c.v=r1(c.v*CLAN_BUFF);
+  else if(c.k==='t'&&typeof c.c==='number')c.c=Math.min(0.95,r1(c.c*CLAN_STATUS*100)/100);
+  return c;});}
+playerFighter=function(){var f=_v227PF.apply(this,arguments);
+  (f.moves||[]).forEach(function(m){if(m&&m.tid&&CLAN_TECH[m.tid]&&!m.clanBuff){m.fx=clanScaleFx(m.fx);m.clanBuff=1;}});
+  if(S&&hasKG('kg_mangekyo_sharingan'))f.kgAtk+=0.03; if(S&&hasKG('kg_eternal_mangekyo_sharingan'))f.kgAtk+=0.03; // 0.08 -> 0.11, 0.07 -> 0.10
+  return f;};
+function clanPassiveTopUp(s){ // old saves: clan passive stat nodes already learned gave the v0.2.26 value; add the difference once
+  if(!s||s.v227Clan||!s.learned)return false; var add=0;
+  Object.keys(s.learned).forEach(function(id){if(!s.learned[id])return;var n=buffPassiveNode(id);if(!n||n.type!=='passive')return;
+    (n.effects||[]).forEach(function(e){if(e.kind==='stat'&&e.cv0!=null&&s.stats&&s.stats[e.stat]!=null){var d=e.value-e.cv0;s.stats[e.stat]=clamp(s.stats[e.stat]+d,0,100);add+=d;}});});
+  s.v227Clan=1; return add>0;
+}
+var _v227Render=render;
+render=function(){if(S)clanPassiveTopUp(S);return _v227Render.apply(this,arguments);};
+var _v227PF2=playerFighter;
+playerFighter=function(){if(S)clanPassiveTopUp(S);return _v227PF2.apply(this,arguments);};
+combatAPI.clanBuff={dmg:CLAN_DMG,buff:CLAN_BUFF,status:CLAN_STATUS,kg:CLAN_KG,passive:CLAN_PASSIVE,techs:CLAN_TECH,topUp:clanPassiveTopUp};
+combatAPI.playerFighter=playerFighter; // v0.2.27: expose the wrapped player fighter
