@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.2.31 (2026-12-13) — ANBU missions overhaul
+- ANBU missions overhaul: 45 missions D–S across 11 types, handed out in conversation by the ANBU Commander or Kage with briefings and accept/decline; Team Leaders can request B/A/S missions by type; assassinations and hunts end in Kill or Spare; yearly summons.
+
 ## v0.2.30 (2026-12-13) — Debuffs that work + enemy weaknesses
 - Debuffs actually work (23 statuses tick and expire, no stacking or stun-lock, enemies can debuff you) + enemy vulnerabilities: nature cycle weak ×1.4 / resist ×0.7, bloodline weaknesses, big bonus damage on stunned or trapped foes (capped ×2.2), revealed on first hit or by dōjutsu or sensors.
 
