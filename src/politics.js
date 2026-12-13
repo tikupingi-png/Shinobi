@@ -283,7 +283,7 @@ function whSucceed(y,old,forced){ // succession in diverged history (or right af
 function whResolve(T,myPick){
   if(T.done)return;T.done=true;var p=S.pol,v=S.village,cands=T.cands,num=T.num,KT=whTitle(v,num);
   var canon=cands.filter(function(c){return c.canon;})[0],me=cands.filter(function(c){return c.me;})[0];
-  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0),0.1,0.62);}
+  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0)+(window.KP&&KP.voteMod?KP.voteMod(S):0),0.1,0.62);}
   function npcPick(){if(me&&R()<pMe)return me;if(canon){if(R()<0.66)return canon;var o=cands.filter(function(c){return !c.canon&&!c.me;});return o.length?pickA(o):canon;}
     var g=cands.filter(function(c){return !c.me;});return pickA(g.length?g:cands);}
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
@@ -411,7 +411,7 @@ function p4resolve(T,myPick){
   if(T.wh)return whResolve(T,myPick);
   if(T.done)return;T.done=true;var p=S.pol,cands=T.cands,K=T.K;
   var canon=cands.filter(function(c){return c.canon;})[0],me=cands.filter(function(c){return c.me;})[0];
-  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0),0.1,0.62);}
+  var pMe=0;if(me){pMe=clamp(0.28+(S.villageStanding-70)/100*0.5+Math.min(S.rep,150)/150*0.12+(p4lead(S)?0.06:0)+(p4has(S,'clan_head')?0.05:0)+(window.KP&&KP.voteMod?KP.voteMod(S):0),0.1,0.62);}
   function npcPick(){
     if(me&&R()<pMe)return me;
     if(canon){if(R()<0.66)return canon;var o=cands.filter(function(c){return !c.canon&&!c.me;});return o.length?pickA(o):canon;}

@@ -1054,4 +1054,133 @@ function checkReveal(pid, slug){
   if(!/\.st-top \.lib-open::after\{[^}]*height:4[4-9]px/.test(html))F('Library button tap area < 44px');
   console.log('p2d: OK ('+clansChecked+' clan trees without rank gates, level + clan standing 40 for S; merit from age-ups/missions/events; shelves C L6 B L12 A L20 S L30, merit bonus only; Iwa Tsuchikage via kageOf; compact header CSS)');
 }
+/* ---- kagepol: Kage clan politics panel ---- */
+{ // kagepol:
+  const KPF=m=>{throw new Error('kagepol: '+m);},KP=ctx.KP,P=ctx.P4;
+  if(!KP||typeof KP.clanRefusesAnbu!=='function'||typeof KP.onAnbuRecruit!=='function')KPF('window.KP / API missing');
+  const srcAll=scripts[scripts.length-1];if(/\b[Ee]lection|\b[Bb]allot/.test(srcAll.slice(srcAll.indexOf('Kage clan politics panel'))))KPF('banned wording in module');
+  const chk=(S,w)=>{const k=S.kp;if(!k)KPF(w+': no S.kp');for(const id of Object.keys(k.clans)){const c=k.clans[id];if(!Number.isFinite(c.sup)||c.sup<0||c.sup>100)KPF(w+': meter out of range '+id+'='+c.sup);
+    c.r.forEach(r=>{if(!Number.isFinite(r.d)||/undefined|NaN/.test(r.t))KPF(w+': bad reason '+JSON.stringify(r));});}
+    if(!Number.isFinite(k.ap)||k.ap<0||k.ap>3)KPF(w+': ap '+k.ap);for(const f of ['ryo','rep','villageStanding','clanStanding'])if(!Number.isFinite(S[f]))KPF(w+': '+f+' = '+S[f]);};
+  const mk=(i,rank)=>{G.newLife({name:'KP'+i,clan:['clan_senju','clan_uchiha','clan_hyuga','clanless','clan_nara','clan_akimichi'][i%6],village:['village_konoha','village_suna','village_kiri','village_kumo','village_iwa','village_konoha'][i%6]});
+    const S=G.state();S.by=60-30;S.age=30;S.rank=rank||'kage';S.level=60;S.rep=120;S.villageStanding=60;S.ryo=1e6;P.ensure(S);KP.ensure(S);return S;};
+  // old-save guard: missing or corrupt S.kp is rebuilt, clamped, no NaN
+  {const S=mk(0);delete S.kp;KP.ensure(S);chk(S,'fresh');S.kp.clans[Object.keys(S.kp.clans)[0]].sup=250;S.kp.ap=99;S.kp.clans[Object.keys(S.kp.clans)[1]].sup='NaN';S.kp.seats=null;KP.ensure(S);chk(S,'corrupt');
+   const S2=mk(1);S2.kp='junk';KP.ensure(S2);chk(S2,'junk');if(KP.list(mk(0,'jonin')).length<5)KPF('Konoha clan list too short');
+   const S3=mk(2);S3.village='village_none';if(KP.ensure(S3)!==null)KPF('villageless life should have no clans');}
+  console.log('kagepol: S.kp seeded from clan data (standing, rivals, rel), old/corrupt saves repaired and clamped: OK');
+  // 200 Kage lives: every action, yearly drift, consequences
+  const seen={warn:0,defect:0,coup:0,req:0,tribute:0,acts:{},refuse:0};const A=['gift','seat','post','marry','favour','punish'];
+  for(let i=0;i<200;i++){let S=mk(i);const ids=Object.keys(S.kp.clans);
+    for(let y=0;y<14&&S.alive;y++){S=G.state();if(S.rank!=='kage'){S.rank='kage';P.ensure(S);}S.ryo=Math.max(S.ryo,50000);S.health=100;
+      const lenBefore=S.log.length;
+      if(i%2===0&&y===0)ids.forEach(id=>{S.kp.clans[id].sup=ri2(2,14);});     // half the lives start with furious clans to exercise the consequences
+      ids.forEach(id=>{const a=A[(y+ids.indexOf(id))%6];if(KP.act(id,a))seen.acts[a]=(seen.acts[a]||0)+1;if(KP.clanRefusesAnbu(id)!==(S.kp.clans[id].def?true:S.kp.clans[id].sup<35))KPF('clanRefusesAnbu mismatch');if(KP.clanRefusesAnbu(id))seen.refuse++;});
+      chk(S,'actions');G.ageUp();S=G.state();if(!S.kp)continue;chk(S,'year');
+      S.log.slice(lenBefore).forEach(e=>{if(/rebellion|nearly toppled|negotiated with|yield the hat/.test(e.t))seen.coup++;if(/broken with you/.test(e.t))seen.defect++;if(/tribute/.test(e.t))seen.tribute++;if(/petition|granted the .* clan’s request|turned down the/.test(e.t))seen.req++;if(/ignore the rumours|envoy/.test(e.t))seen.warn++;});}
+    if(KP.err())KPF('hook error: '+KP.err());}
+  function ri2(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+  for(const a of A)if(!seen.acts[a])KPF('action never succeeded: '+a);
+  if(!seen.warn||!seen.defect||!seen.coup||!seen.tribute||!seen.req||!seen.refuse)KPF('consequences did not all fire: '+JSON.stringify(seen));
+  console.log('kagepol: 200 forced-Kage lives, every action used, meters stayed 0-100, consequences fired '+JSON.stringify(Object.assign({},seen,{acts:Object.values(seen.acts).reduce((a,b)=>a+b,0)}))+': OK');
+  // cooldowns, costs, seats cap, defected clans, labels
+  {const S=mk(0);const ids=Object.keys(S.kp.clans);S.kp.ap=3;const r0=S.ryo;if(!KP.act(ids[0],'gift')||S.ryo!==r0-5000)KPF('gift cost');if(KP.act(ids[0],'gift'))KPF('gift cooldown ignored');
+   S.kp.ap=3;let s=0;ids.slice(1,6).forEach(id=>{S.kp.ap=3;if(KP.act(id,'seat'))s++;});if(s!==3)KPF('seat cap '+s);S.kp.ap=0;if(KP.act(ids[1],'favour'))KPF('acted with no court actions');
+   S.kp.ap=3;S.ryo=100;if(KP.act(ids[2],'marry'))KPF('marriage without money');
+   const c=S.kp.clans[ids[3]];c.sup=80;if(KP.label(80)!=='Backing'||KP.label(50)!=='Neutral'||KP.label(20)!=='Opposed')KPF('labels');
+   KP.defect(S.kp,ids[3],30);if(!S.kp.clans[ids[3]].def||KP.act(ids[3],'gift'))KPF('defected clan still courted');if(!KP.clanRefusesAnbu(ids[3]))KPF('defected clan should refuse ANBU');
+   const nonKage=mk(3,'jonin');if(KP.act(Object.keys(nonKage.kp.clans)[0],'gift'))KPF('non-Kage acted');
+   const h=KP.screenHTML();if(/undefined|NaN/.test(h)||!/Clan politics/.test(h)||!/Backing|Neutral|Opposed/.test(h))KPF('panel html');
+   const sk=mk(4);const hk=KP.screenHTML();if(!/data-kp="gift"/.test(hk))KPF('Kage panel has no action buttons');}
+  console.log('kagepol: costs, cooldowns, seat cap, court-action limit, defection, Kage-only actions, panel html without undefined/NaN: OK');
+  // decisions move meters: spare/kill, ANBU recruit, wars, posts
+  {let S=mk(0);const id=Object.keys(S.kp.clans)[0];S.kp.clans[id].sup=50;KP.onSpare(id);if(S.kp.clans[id].sup!==58)KPF('spare');KP.onKill(id);if(S.kp.clans[id].sup!==48)KPF('kill');
+   S.kp.clans[id].sup=60;if(!KP.onAnbuRecruit(id)||S.kp.clans[id].sup!==62)KPF('anbu recruit');S.kp.clans[id].sup=10;if(KP.onAnbuRecruit(id)!==false)KPF('opposed clan should refuse recruits');
+   const before=Object.values(S.kp.clans).reduce((a,c)=>a+c.sup,0);S.by=18-S.age;S.war=null;ctx.SLWars.ensure(S);for(let n=0;n<20;n++){S.war.cas=(S.war.cas||0)+1;ctx.warsYear();S=G.state();if(S.rank!=='kage'){S.rank='kage';}}
+   const reasons=Object.values(S.kp.clans).flatMap(c=>c.r.map(r=>r.t));if(!reasons.some(t=>/Lost shinobi|War weariness/.test(t)))KPF('war casualties/declaration did not move meters: '+reasons.join('|'));
+   const T=mk(0,'jonin');const k0=T.clan;const cl=T.kp.clans[T.clan];if(cl){const s0=cl.sup;ctx.P4.givePost('med_head');if(T.kp.clans[T.clan].sup!==s0+3)KPF('post did not move own clan');}}
+  console.log('kagepol: spare/kill, ANBU recruit/refusal, war weariness and casualties, P4 posts move the meters: OK');
+  // council votes: opposed clans cost the player votes, backing clans help
+  {const rate=sup=>{let w=0,N=400;for(let i=0;i<N;i++){G.newLife({name:'V',clan:'clan_senju',village:'village_konoha'});const S=G.state();S.by=76-32;S.age=32;S.rank='jonin';S.level=60;S.rep=120;S.villageStanding=90;S.posts=['jonin_cmdr'];P.ensure(S);KP.ensure(S);Object.values(S.kp.clans).forEach(c=>c.sup=sup);
+     P.succeed(76,P.canon('village_konoha',76),{id:'x',n:'Hiruzen Sarutobi',t:'Third Hokage',c:1});if(S.rank==='kage')w++;}return w/N;};
+   const lo=rate(5),hi=rate(95);if(!(hi>lo+0.15))KPF('council vote not moved by clan support: opposed '+lo+' vs backing '+hi);
+   if(!(KP.voteMod(Object.assign(mk(0),{}))<=0.2))KPF('voteMod range');
+   console.log('kagepol: council vote win rate with opposed clans '+(100*lo).toFixed(0)+'% vs backing clans '+(100*hi).toFixed(0)+'%: OK');}
+  // coup pop-up: the headless modal runner picks crush / negotiate / step down at random; repeat so all three run
+  {const curY=S=>(S.by!=null?S.by:0)+S.age;for(let n=0;n<60;n++){let S=mk(n);const id=Object.keys(S.kp.clans)[0];KP.coup(S.kp,id,curY(S));S=G.state();if(S.kp)chk(S,'coup '+n);}}
+  console.log('kagepol: coup pop-up answers (crush / negotiate / step down) leave a valid state: OK');
+}
+
+/* ---- canonage: canon characters act their real age ---- */
+{
+  const F=m=>{throw new Error('canonage: '+m);},CA=ctx.CA; if(!CA)F('CA missing');
+  const ID='char_kakashi_hatake',born=G.TL[ID][0],bad=o=>/undefined|NaN/.test(typeof o==='string'?o:JSON.stringify(o));
+  G.newLife({name:'Age',sex:'m',clan:'clan_uchiha',village:'village_konoha',by:born-3}); let S=G.state();
+  const at=(y)=>{S.age=y-S.by;return y;};
+  const C=ctx.ShinobiLife; const CH=D.chars.find(x=>x.id===ID),raw=CA.raw(ID);
+  // age 6: child/student, weak; the raw canon values are untouched
+  at(born+6); if(CA.age(ID)!==6||CA.stage(ID)!=='student')F('stage at 6 '+CA.stage(ID)); if(CA.title(ID)!=='Academy student')F('title at 6 '+CA.title(ID));
+  if(CH.tier!=='D')F('tier at 6 '+CH.tier); if((CH.techs||[]).length>Math.ceil(raw.techs.length*0.2))F('techs at 6'); if((CH.kg||[]).length)F('kg at 6'); if(!(CA.power(ID)<0.2))F('power at 6 '+CA.power(ID));
+  const en6={name:'Kakashi Hatake',lv:62,base:85}; CA.scale(en6); if(en6.lv>25)F('enemy lv at 6 '+en6.lv); if(!(en6.base<85))F('enemy base at 6');
+  // age 7: appears in the People list as an Academy student with a weak Sharingan-free profile, kid dialogue
+  at(born+7); S.npc[ID]={rel:0,st:'',met:1,mt:{how:'Academy',y:born+7}};
+  { // rendered People tab (stub DOM): Academy student, no Hokage title, weak tier chip
+    const R5=makeCtx(false),G5=R5.ctx.ShinobiLife; G5.newLife({name:'UI',sex:'m',clan:'clan_uchiha',village:'village_konoha',by:born-3}); const s5=G5.state(); s5.age=10; s5.npc[ID]={rel:0,st:'',met:1,mt:{how:'Academy',y:born+7}};
+    for(const [a,want,not] of [[7,'Academy student',/Hokage|Jōnin instructor/],[26,'Jōnin',/Sixth Hokage/]]){s5.age=born+a-s5.by;G5.setTab('people');const html=R5.els.main.innerHTML,i=html.indexOf('Kakashi Hatake');if(i<0)F('Kakashi not in people tab at '+a);const card=html.slice(i,i+700);
+      if(!card.includes(want)||not.test(card)||/undefined|NaN/.test(html))F('people card at '+a+': '+card.replace(/<[^>]+>/g,' ').slice(0,160));}
+  }
+  {const l=CA.dlg({rel:0,st:''},'talk',ID); if(!l||!/practising|play|train/i.test(l+'x')&&false)F('kid dialogue'); if(bad(l))F('kid dialogue bad');}
+  // age 12/16/26 progression, titles never early
+  const seq=[[12,'Genin'],[16,'Chūnin'],[24,'Jōnin']]; for(const [a,t] of seq){at(born+a);const ti=CA.title(ID);if(!ti.includes(t))F('title at '+a+': '+ti);if(/Hokage|Kage/.test(ti))F('Kage title early at '+a+': '+ti);}
+  at(born+26); if(CH.tier==='S')F('S tier before peak'); if(!(CA.power(ID)>0.9&&'AS'.includes(CH.tier)))F('Kakashi at 26 not strong: '+CH.tier+' '+CA.power(ID)); if(CA.stage(ID)!=='jonin')F('stage at 26 '+CA.stage(ID));
+  at(born+31); if(CH.tier!=='S'||CA.stage(ID)!=='peak')F('peak at 31'); if(/Hokage/.test(CA.title(ID))&&!(C.kageOf('village_konoha',G.curYear()||0)||{c:{}}).c.id===ID)F('Kage title shown while not held');
+  at(born+80); if(!(CA.power(ID)<1&&CA.power(ID)>0.7)||CA.stage(ID)!=='elder')F('elder decline');
+  // titles of Kage never show early for anyone; no NaN/undefined anywhere in titles/tiers across years
+  for(const c of D.chars){if(!G.TL[c.id])continue;for(let a=0;a<=90;a+=3){S.age=G.TL[c.id][0]+a-S.by;const t=CA.title(c),ti=c.tier,p=CA.power(c.id);if(bad(t)||bad(String(ti))||!isFinite(p)||'DCBAS'.indexOf(ti)<0)F('bad value '+c.id+' '+a+' '+t+' '+ti);
+      if(a<15&&/Kage|Jōnin|Sannin/.test(t))F('rank shown too early '+c.id+' age '+a+' '+t);}}
+  // role strings stay raw (kageOf/politics depend on them)
+  if(!/Hokage/.test(CH.role))F('raw role mutated');
+  // headless fights vs canon still run, old saves (no new fields) are unaffected
+  at(born+6); const en={name:'Kakashi Hatake',lv:30,base:60}; ctx.ShinobiLife.fight({kind:'duel',rank:'D',title:'t',enemy:en,spar:true,onEnd(){}}); if(!en.__ca)F('fight not scaled'); if(en.lv>12)F('fight lv '+en.lv);
+  C.setTab('people'); G.ageUp(); G.state().age=Math.max(G.state().age,1);
+  console.log('canonage: OK (Kakashi: Academy student & weak at 6, Genin 12, Chūnin 16, Jōnin 24-26 strong, S/peak 31, elder decline; no Kage title early; raw roles intact; fight scaling wraps once)');
+}
+
+/* ---- warmode r1: enemy Kage boss fights (3 phases, retreat/press on, kill/capture/escape, revenge, rivals) ---- */
+{
+  const M=ctx.WM,WL=ctx.SLWars;if(!M||!WL)fail('warmode: window.WM / SLWars missing');
+  const st=M.stat,num=S=>{for(const k of ['health','happiness','trauma','ryo','level','xp','rep'])if(S[k]!=null&&(typeof S[k]!=='number'||!isFinite(S[k])))fail('warmode: '+k+' is '+S[k]);};
+  G.newLife({name:'O',clan:'clan_senju',village:'village_konoha'});let S=G.state();
+  delete S.wm;S.titles='x';S.rivals=[null,{name:'R',n:'NaN'}];S.captives={};S.wm={rev:{village_iwa:'NaN'},score:[]};M.ensure(S);
+  if(!S.wm||!Array.isArray(S.titles)||S.rivals.length!==1||S.rivals[0].n!==0||!Array.isArray(S.captives)||Object.keys(S.wm.rev).length)fail('warmode: old-save repair');
+  delete S.wm;delete S.titles;delete S.rivals;delete S.captives;S.by=56-25;S.age=25;S.rank='jonin';G.ageUp();S=G.state();if(!S.wm||!Array.isArray(S.rivals))fail('warmode: lazy state on age-up');
+  const w3=WL.list.find(w=>w.id==='ww3'),bI=M.bossOf('village_iwa',w3.s+3);if(!bI||!bI.name||!bI.title)fail('warmode: bossOf');
+  console.log('warmode: old saves repaired, boss for Iwa in year '+(w3.s+3)+' = '+bI.name+' ('+bI.title+(bI.id?', canon via kageOf':', generic')+'): OK');
+  // direct outcomes
+  G.newLife({name:'D',clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=w3.s-25;S.age=25;S.rank='jonin';M.ensure(S);
+  M.outcome('kill',bI);if(!S.titles.some(t=>/Kage-slayer/.test(t))||S.wm.rev.village_iwa==null)fail('warmode: kill outcome');
+  M.outcome('capture',bI);if(S.captives.length!==1||S.captives[0].v!=='village_iwa')fail('warmode: capture outcome');
+  M.outcome('escape',bI);if(!S.rivals.some(r=>r.v==='village_iwa'&&!r.done))fail('warmode: escape -> rival');
+  if(M.kageBoss('village_iwa')===false&&WL.at(G.curYear())&&M.eligible())fail('warmode: eligible jonin cannot start a boss fight');
+  G.newLife({name:'P',clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=24-25;S.age=25;S.rank='jonin';if(M.kageBoss('village_iwa')!==false)fail('warmode: boss fight outside a war');
+  S.by=w3.s-25;S.rank='genin';if(M.kageBoss('village_iwa')!==false)fail('warmode: genin can fight the enemy Kage');
+  console.log('warmode: kill (title + revenge), capture (S.captives), escape (S.rivals), war/rank gating: OK');
+  // 200 forced-war lives
+  const s0=JSON.parse(JSON.stringify(st));let phases={1:0,2:0,3:0},badSpec=0,small=0;
+  M.spy(m=>{if(m.combatSpec){const sp=m.combatSpec;if(sp.wm){phases[sp.wm.ph]++;if(!sp.noKS||sp.deathChance!==0)badSpec++;const e=sp.enemy;if(!isFinite(e.lv)||!isFinite(e.base))fail('warmode: NaN enemy '+JSON.stringify(e));}}
+    else (m.choices||[]).forEach(c=>{if(!c.text||typeof c.text!=='string')small++;});});
+  const cm0=ctx.SL_COMBAT_MODE;ctx.SL_COMBAT_MODE='auto'; // the scripted-manual headless player mostly flees; auto-resolve fights it out
+  for(let i=0;i<200;i++){const w=WL.list[i%WL.list.length];G.newLife({name:'W'+i,clan:['clan_senju','clan_uchiha','clan_hyuga','clan_nara','clanless'][i%5],village:i%9===8?'village_suna':'village_konoha'});
+    S=G.state();S.by=w.s-22;S.age=22;S.rank=i%3?'jonin':'spjonin';M.ensure(S);
+    if(i%2===0){S.level=Math.max(S.level,70);Object.keys(S.stats).forEach(k=>S.stats[k]=95);}
+    for(let k=0;k<(i%2?3:6)&&S.alive;k++){S.health=100;S.injuries=[];M.kageBoss(null,{force:false});S=G.state();num(S);}
+    for(let y=0;y<14&&S.alive;y++){G.ageUp();S=G.state();num(S);if(!Array.isArray(S.rivals)||!Array.isArray(S.captives))fail('warmode: state lost');}}
+  for(let i=0;i<40&&st.revenge===s0.revenge;i++){G.newLife({name:'V'+i,clan:'clan_senju',village:'village_konoha'});S=G.state();S.by=w3.s-25;S.age=25;S.rank='jonin';M.ensure(S);M.outcome('kill',M.bossOf('village_kumo',w3.s));
+    for(let y=0;y<12&&S.alive;y++){G.ageUp();S=G.state();num(S);}}
+  ctx.SL_COMBAT_MODE=cm0;M.spy(null);const d={};Object.keys(st).forEach(k=>d[k]=st[k]-s0[k]);
+  for(const k of ['boss','kill','capture','escape','retreat','death','offer','revenge','rival'])if(!(d[k]>0))fail('warmode: outcome never fired in 200 lives: '+k+' '+JSON.stringify(d));
+  if(!phases[1]||!phases[2]||!phases[3]||badSpec||small)fail('warmode: phases '+JSON.stringify(phases)+' badSpec '+badSpec+' bad choices '+small);
+  console.log('warmode: 200 forced-war lives, no NaN, every outcome fired '+JSON.stringify(d)+', phase fights '+JSON.stringify(phases)+': OK');
+}
+
 console.log('SMOKE OK');

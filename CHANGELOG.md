@@ -1,5 +1,15 @@
 # Shindai — CHANGELOG
 
+## v0.2.33 (2026-12-13) — War update, clan politics, team bonds, ANBU Commander tools and corps, canon ages
+- **Clan politics (Kage):** a Clan politics panel with a 0–100 support meter for every clan in your village, court actions (gifts, council seats, posts, marriage, favours, punishment), tribute from backing clans, and warnings, breaks or coups from opposed ones.
+- **Team bonds:** Genin and Chūnin can talk, spar, train, hang out and bond with teammates, and ask their sensei for training, advice or a mission; bonds rise to milestones and keepsakes.
+- **ANBU Commander tools and corps:** the village ANBU starts with about 30 named members (codename, rank, age, clan) who age, retire and die; the Commander or Kage gets a roster, can recruit with no cap (clans can refuse, so negotiate with a favour, ryō, duty or a threat), assign agents missions that report back next year (success, failure, injury, missing, death), and deal with loyalty, defections, grieving families and returned favours. New Remove from ANBU: Eliminate, Memory seal or Release.
+- **Canon ages:** canon characters act their real age in the current year: children are weak Academy students and grow to their peak; titles, techniques, dialogue and fight strength scale with age, and Kage titles only show while the seat is held.
+- **War:** named canon enemies per front (era-correct ages, ranks and Kage), choose your front, seek out and hunt foes, and foes remember you.
+- **War map:** front strength bars (Winning, Holding, Losing, Collapsing) shift yearly with your fights, kills and spares, and the war result comes from the fronts.
+- **Kage takes the field:** when a front collapses the Kage can fight it personally; while they are away the village is vulnerable (sneak attack, council power grab, clan defection, scroll theft, or death on the field with an emergency Kage vote). A collapsing front can also bring the enemy Kage boss fight.
+- **War mode: enemy Kage boss fight:** during a Shinobi World War the real enemy Kage for that year can take the field; Special Jōnin and above can challenge them in a three-phase fight (press on or retreat between phases). Kill them for the Kage-slayer title and revenge raids, capture them, or let them escape and they become your rival.
+
 ## v0.2.32 (2026-12-13) — Spy on people + story flags
 - Spy on people (ANBU+, Kage/Commander via agents): reveal secrets like betrayal, hidden jutsu, affairs or debts, and risk getting caught; Expose/Blackmail/Confront/Keep quiet; story flags drive 13 follow-up events (revenge, clan blocks, spy rumours, spared foes' second act).
 

@@ -201,3 +201,357 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.head&&document.createEleme
   '.a2-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.a2-brief{background:var(--card);border:1px solid var(--border);border-left:4px solid #b3122a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:10px}.a2-rw{font-size:12px;color:var(--muted);margin-bottom:12px}';
   document.head.appendChild(a2st);}
 window.ANBU2={missions:A2_LIST,types:A2_TYPES,order:A2_ORDER,ensure:a2Ensure,open:a2Open,offer:a2Offer,accept:a2Accept,decline:a2Decline,request:a2Request,leader:a2Leader,allowed:a2Allowed,year:a2Year,legacy:a2OrigMission,speaker:a2Spk,modal:a2OfferModal,chance:a2Chance};
+
+/* ---------- anbu3: ANBU Commander tools (roster, recruiting, agents' missions, story flags) ----------
+   Appended to anbumiss.js (already wired by /*__ANBU2__*). Uses the anbu2 mission pool (A2_LIST), P4, KP (clan politics, optional) and the existing panel.
+   Who: the ANBU Commander (S.anbu.rank>=3 / post anbu_cmdr) or the Kage (S.rank==='kage').
+   State (lazy, old saves load as-is): S.anbuCmd {v, seeded, gen, seq, roster:[agents], flags:{...}, evY, dor}.
+   Agents on the roster only work for a Commander or Kage; after an heir takes over they stay dormant until the heir is Commander or Kage again. */
+var A3_SPEC={assassin:['assassin','hunt'],infil:['infil','interro','root'],escort:['escort','guard'],scout:['patrol','sabotage','retrieve','rescue']};
+var A3_SPEC_N={assassin:'Assassination',infil:'Infiltration',escort:'Protection',scout:'Scouting'};
+var A3_STATUS={active:'Active',injured:'Injured',missing:'Missing',dead:'Dead'};
+var A3_GEN_N=['Hoshi','Ren','Kai','Sora','Aki','Tsubasa','Nao','Yoru','Shiro','Kuro','Iori','Mio','Daichi','Riku','Hana','Saya','Gin','Aoi','Takeru','Yui'];
+var A3_GEN_F=['Mori','Takeda','Ishida','Kuroda','Saito','Araki','Hayashi','Fujita','Nakamura','Okada'];
+var A3_VCLANS={village_konoha:['clan_uchiha','clan_senju','clan_hyuga','clan_nara','clan_akimichi','clan_yamanaka','clan_aburame','clan_inuzuka','clan_sarutobi','clan_hatake','clanless'],village_suna:['clan_sabaku','clanless'],village_kiri:['clan_hoshigaki','clan_hozuki','clan_yuki','clanless'],village_iwa:['clan_kamizuru','clanless'],village_kumo:['clan_yotsuki','clanless'],village_ame:['clanless']};
+var A3_DIFF={D:12,C:22,B:32,A:45,S:58};
+var A3_RANK_COST={D:1200,C:2000,B:4000,A:8000,S:15000};
+function a3N(v,d){v=Number(v);return isFinite(v)?v:d;}
+function a3IsBoss(s){s=s||S;if(!s||!s.alive)return false;return !!(s.rank==='kage'||(s.anbu&&(s.anbu.rank>=3||(s.posts&&s.posts.indexOf('anbu_cmdr')>=0))));}
+function a3Ensure(s){s=s||S;if(!s)return null;var a=s.anbuCmd;if(!a||typeof a!=='object'||Array.isArray(a))a=s.anbuCmd={};
+  a.seeded=a.seeded?1:0;a.gen=a3N(a.gen,a3N(s.gen,1));a.seq=Math.max(0,a3N(a.seq,0));a.evY=a3N(a.evY,-99);a.dor=a.dor?1:0;
+  if(!Array.isArray(a.roster))a.roster=[];if(!a.flags||typeof a.flags!=='object'||Array.isArray(a.flags))a.flags={};
+  a.roster.forEach(function(g){g.lv=Math.max(1,a3N(g.lv,15));g.loyalty=clamp(a3N(g.loyalty,55),0,100);if(!A3_STATUS[g.status])g.status='active';if(!A3_SPEC[g.spec])g.spec='scout';g.wins=Math.max(0,a3N(g.wins,0));g.fails=Math.max(0,a3N(g.fails,0));g.injY=a3N(g.injY,0);g.name=String(g.name||'Agent');g.code=String(g.code||'Kitsune');});
+  if(a.neg&&typeof a.neg!=='object')a.neg=null;return a;}
+/* seeds the roster the first time the player is Commander/Kage in this life (or takes over an inherited dormant roster) */
+function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
+  if(A.gen!==gen){A.gen=gen;if(a3IsBoss()){A.dor=0;if(!A.roster.length)A.seeded=0;}else if(A.roster.length){A.dor=1;}}
+  if(a3IsBoss()){A.dor=0;if(!A.seeded){A.seeded=1;if(!A.roster.length){var n=ri(4,5);for(var i=0;i<n;i++)A.roster.push(a3GenAgent());}log('🎭 You now command the ANBU. The whole corps answers to you.','info');}}
+  return A;}
+function a3Masks(){return (window.P4&&P4.MASKS)||[{id:'fox',e:'🦊',n:'Kitsune'}];}
+function a3MaskOf(id){var M=a3Masks();return M.filter(function(x){return x.id===id;})[0]||M[0];}
+function a3GenAgent(){var A=a3Ensure(),m=pickA(a3Masks()),cl=pickA(A3_VCLANS[S.village]||['clanless']),lv=ri(16,34);
+  A.seq++;return {id:'ag'+A.seq,name:pickA(A3_GEN_N)+' '+pickA(A3_GEN_F),code:m.n,mask:m.id,clan:cl,cid:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
+function a3ClanName(c){try{return cname(c);}catch(e){return c||'No clan';}}
+function a3Agent(id){var A=a3Ensure();return A.roster.filter(function(g){return g.id===id;})[0]||null;}
+function a3Ready(g){return !!(g&&(g.status==='active'||g.status==='injured')&&!g.task);}
+/* ---- roster panel ---- */
+function a3LoyWord(l){return l>=75?'devoted':l>=50?'loyal':l>=30?'restless':'disloyal';}
+function a3Card(g){var m=a3MaskOf(g.mask),st=g.status,busy=!!g.task;
+  var h='<div class="a3-ag'+(st==='dead'?' dead':'')+'"><span class="a3-mk">'+m.e+'</span><div class="a3-in"><b>'+esc(g.name)+'</b> <span class="muted">“'+esc(g.code)+'”</span>'+
+    '<div class="muted a3-sm">'+esc(a3ClanName(g.clan))+' · Lv '+Math.round(g.lv)+' · '+A3_SPEC_N[g.spec]+'</div>'+
+    '<div class="muted a3-sm">Loyalty '+Math.round(g.loyalty)+' ('+a3LoyWord(g.loyalty)+') · <span class="a3-st a3-'+st+'">'+A3_STATUS[st]+'</span>'+(busy?' · 📨 on “'+esc(g.task.t)+'”':'')+'</div></div></div>';
+  if(!busy&&st==='active')h+='<button class="btn a3-btn" data-a3="assign" data-g="'+g.id+'"><span>📋 Assign a mission</span></button>';
+  return '<div class="a3-wrap">'+h+'</div>';}
+function a3RosterModal(){a3Sync();var A=a3Ensure(),ro=A.roster,h='<div class="muted a3-sm">'+(a3IsBoss()?(S.rank==='kage'?'You are the Kage. The ANBU answer to you.':'You command the ANBU.')+(A.flags.owe?' · 🤝 You owe '+(A.flags.owe===1?'a favour':A.flags.owe+' favours')+'.':''):'Dormant: you are not Commander or Kage.')+'</div>';
+  if(!ro.length)h+='<div class="muted">The roster is empty.</div>';
+  ro.forEach(function(g){h+=a3Card(g);});
+  var ch=[];if(a3IsBoss())ch.push({text:'➕ Recruit to ANBU',k:'recruit',fn:function(){queueModal(a3RecruitModal());}});
+  ch.push({text:'Close',k:'close',fn:function(){}});
+  return {title:'🎭 ANBU roster',tag:'ANBU',html:h,choices:ch};}
+function a3OpenRoster(){if(!a3IsBoss()){toast('Only the ANBU Commander or the Kage can see the roster.');return false;}queueModal(a3RosterModal());return true;}
+/* ---- recruiting ---- */
+function a3TierLv(t){return ({D:6,C:20,B:35,A:55,S:78})[t]||10;}
+function a3Candidates(){var out=[],yr=curYear(),A=a3Ensure();
+  try{D.chars.forEach(function(x){if(x.village!==S.village||!charMeetable(x,yr)||!canonAlive(x.id,yr))return;if(S.killed&&S.killed[x.id]!=null)return;try{if(isVillageKage(x))return;}catch(e){}
+    if('DCBAS'.indexOf(x.tier)<2||a3TierLv(x.tier)<14)return;var age=charAgeIn(x,yr);if(age!=null&&(age<14||age>60))return;
+    if(A.roster.some(function(g){return g.cid===x.id&&g.status!=='dead';})||(A.gone&&A.gone.indexOf(x.id)>=0))return;
+    out.push(x);});}catch(e){}
+  return out;}
+function a3RecruitModal(){a3Sync();var L=a3Candidates(),h='<div class="muted a3-sm">Eligible ninja of your village: Chūnin level or better, alive, not already ANBU.</div>';
+  if(!L.length)h+='<div class="muted">No one is eligible right now.</div>';
+  L.slice(0,14).forEach(function(x){var n=S.npc[x.id]||{rel:0};h+='<div class="a3-wrap"><div class="a3-ag"><span class="a3-mk">🥷</span><div class="a3-in"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span><div class="muted a3-sm">'+esc(a3ClanName(x.clan))+' · relationship '+Math.round(n.rel||0)+(a3ClanRefuses(x.clan)?' · ⚠️ clan refuses ANBU':'')+'</div></div></div>'+
+    '<button class="btn a3-btn" data-a3="recruit" data-g="'+x.id+'"><span>🎭 Recruit to ANBU</span></button></div>';});
+  return {title:'➕ Recruit to ANBU',tag:'ANBU',html:h,choices:[{text:'← Back to the roster',fn:function(){queueModal(a3RosterModal());}},{text:'Close',fn:function(){}}]};}
+function a3ClanRefuses(clan){try{if(window.KP&&KP.clanRefusesAnbu&&clan)return !!KP.clanRefusesAnbu(clan);}catch(e){}return false;}
+function a3Rel(cid){var n=S.npc[cid];return n?a3N(n.rel,0):0;}
+function a3ClanRel(clan){return clan&&S.rel&&S.rel[clan]!=null?a3N(S.rel[clan],0):0;}
+/* chance to refuse: relationship, clan relations, clan standing, KP clan refusal */
+function a3RefuseP(x){var p=0.3-a3Rel(x.id)/250-a3ClanRel(x.clan)/400-(a3N(S.clanStanding,50)-50)/500;if(a3ClanRefuses(x.clan))p=Math.max(p,0.9);return clamp(p,0.03,0.95);}
+function a3Join(x){var A=a3Ensure(),m=pickA(a3Masks());A.seq++;
+  var g={id:'ag'+A.seq,name:x.name,code:m.n,mask:m.id,clan:x.clan||'clanless',cid:x.id,lv:a3TierLv(x.tier)+ri(-2,4),spec:pickA(Object.keys(A3_SPEC)),loyalty:clamp(50+Math.round(a3Rel(x.id)/4),20,95),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:a3Rel(x.id)};
+  A.roster.push(g);try{if(window.KP&&KP.onAnbuRecruit&&x.clan)KP.onAnbuRecruit(x.clan);}catch(e){}
+  log('🎭 '+x.name+' joined the ANBU as “'+g.code+'”.','good');return g;}
+/* returns {ok:true,agent} | {ok:false,refused:true} | {ok:false,why} */
+function a3Recruit(cid,force){if(!a3IsBoss())return {ok:false,why:'notboss'};a3Sync();var x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x)return {ok:false,why:'unknown'};
+  if(!a3Candidates().some(function(c){return c.id===cid;}))return {ok:false,why:'ineligible'};
+  var refuse=force==='refuse'?true:force==='accept'?false:R()<a3RefuseP(x);
+  if(!refuse){var g=a3Join(x);return {ok:true,agent:g};}
+  a3Ensure().neg={cid:cid,y:curYear(),why:a3ClanRefuses(x.clan)?'clan':'person'};log('🎭 '+x.name+(a3ClanRefuses(x.clan)?'’s clan refuses':' refuses')+' to join the ANBU. You can negotiate.','bad');
+  return {ok:false,refused:true,cid:cid};}
+function a3NegModal(cid){var x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x)return {title:'Recruit',choices:[{text:'OK'}]};var cost=A3_RANK_COST[x.tier]||4000,A=a3Ensure();
+  var who=a3ClanRefuses(x.clan)?a3ClanName(x.clan)+' clan refuses to send '+x.name:'';
+  var ch=[{text:'🤝 Offer a favour',k:'favour',fn:function(){a3Negotiate(cid,'favour');}},
+    {text:'💰 Pay '+fmt(cost)+' ryō',k:'money',fn:function(){a3Negotiate(cid,'money');}},
+    {text:'🎌 Appeal to duty',k:'duty',fn:function(){a3Negotiate(cid,'duty');}},
+    {text:'😠 Threaten',k:'threat',fn:function(){a3Negotiate(cid,'threat');}},
+    {text:'Leave it',k:'leave',fn:function(){A.neg=null;queueModal(a3RecruitModal());}}];
+  return {title:'Negotiate: '+x.name,tag:'ANBU recruiting',html:'<div class="a3-brief">'+(who?esc(who)+'.':'')+' '+esc(x.name)+' is not convinced. Choose how to persuade '+(x.name.indexOf(' ')>0?x.name.split(' ')[0]:x.name)+'.</div>'+
+    '<div class="muted a3-sm">Favour: you owe one later. Money: costs ryō. Duty: works better with high village standing. Threat: works more often, but hurts the relationship and angers the clan.</div>',choices:a2Filt(ch,window.SL_A3N)};}
+/* opt: favour|money|duty|threat. Returns {ok, joined, why} */
+function a3Negotiate(cid,opt,force){var A=a3Ensure(),x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x||!a3IsBoss())return {ok:false,why:'invalid'};
+  var cost=A3_RANK_COST[x.tier]||4000,p,clan=x.clan,n=npc(cid);
+  if(opt==='money'&&a3N(S.ryo,0)<cost){toast('Need '+fmt(cost)+' ryō');return {ok:false,why:'money'};}
+  if(opt==='favour'){p=0.7;A.flags.owe=a3N(A.flags.owe,0)+1;}
+  else if(opt==='money'){p=0.68;S.ryo-=cost;}
+  if(opt==='duty'){p=clamp(0.3+(a3N(S.villageStanding,50)-40)/80,0.1,0.85);}
+  if(opt==='threat'){p=0.82;}
+  if(p==null)return {ok:false,why:'option'};
+  var ok=force===true?true:force===false?false:R()<p;
+  if(opt==='threat'){n.rel=clamp(a3N(n.rel,0)-15,-100,100);if(clan){S.rel[clan]=clamp(a3ClanRel(clan)-8,-100,100);A.flags.angry=A.flags.angry||{};A.flags.angry[clan]=curYear();}
+    try{if(window.KP&&KP.onDecision&&clan)KP.onDecision(clan,-6,'ANBU threat');}catch(e){}
+    log('😠 You threatened '+x.name+(clan?' and the '+a3ClanName(clan)+' clan':'')+'. The relationship suffers.','bad');}
+  if(ok){var g=a3Join(x);if(opt==='threat')g.loyalty=clamp(g.loyalty-20,5,100);if(opt==='money')g.loyalty=clamp(g.loyalty+5,0,100);
+    A.neg=null;queueModal({title:'🎭 Recruited',tag:'ANBU',text:x.name+' joined the ANBU as “'+g.code+'”.'+(opt==='favour'?' You owe a favour.':''),choices:[{text:'Back to the roster',fn:function(){queueModal(a3RosterModal());}}]});
+    return {ok:true,joined:true,agent:g,opt:opt};}
+  A.neg=null;log('🎭 '+(opt==='threat'?'Even a threat did not move ':'The negotiation failed: ')+x.name+' still refuses.','bad');
+  queueModal({title:'Refused',tag:'ANBU recruiting',text:x.name+' still refuses to join the ANBU.'+(opt==='favour'?' Your offered favour was not taken.':'')+(opt==='money'?' The ryō is spent.':''),choices:[{text:'Back to the roster',fn:function(){queueModal(a3RecruitModal());}}]});
+  return {ok:true,joined:false,opt:opt};}
+/* ---- assigning missions to agents ---- */
+function a3PickMission(rk,ty){var pool=A2_LIST.filter(function(m){return (!rk||m.rk===rk)&&(!ty||m.ty===ty);});if(!pool.length)pool=A2_LIST.filter(function(m){return !rk||m.rk===rk;});return pickA(pool);}
+function a3MissionModal(gid,rk,ty){var g=a3Agent(gid);if(!g)return {title:'Roster',choices:[{text:'OK'}]};
+  var ch=[];if(!rk){['C','B','A','S'].forEach(function(r){ch.push({text:'Rank '+r,k:'r_'+r,fn:function(){queueModal(a3MissionModal(gid,r,null));}});});ch.push({text:'🎲 Any rank',k:'r_any',fn:function(){queueModal(a3BriefModal(gid,a3PickMission(null,null)));}});}
+  else{ch.push({text:'Any kind (Commander\'s choice)',k:'t_any',fn:function(){queueModal(a3BriefModal(gid,a3PickMission(rk,null)));}});
+    A2_ORDER.forEach(function(t){ch.push({text:A2_TYPES[t].e+' '+A2_TYPES[t].n,k:'t_'+t,fn:function(){queueModal(a3BriefModal(gid,a3PickMission(rk,t)));}});});
+    ch.push({text:'← Back',k:'back',fn:function(){queueModal(a3MissionModal(gid));}});}
+  return {title:'Assign '+(rk?rk+'-rank ':'')+'mission: '+g.name,tag:'ANBU Commander',html:'<div class="muted a3-sm">'+(rk?'Pick the kind of mission.':'Pick a mission rank, then a kind. The agent works in the field and reports back next year.')+'</div>',choices:a2Filt(ch,window.SL_A3A)};}
+function a3MissionText(m){var t=A2_TYPES[m.ty];return '<div class="a2-chips"><span class="rk '+m.rk+'">'+m.rk+'</span><span class="chip">'+t.e+' '+esc(t.n)+'</span>'+(m.ko?'<span class="chip no">Kill order</span>':'')+'</div><div class="a2-brief"><b>'+esc(m.t)+'</b><br>'+esc(m.b)+'</div>';}
+function a3ResolveFor(m){return a2Resolve(m,a2Spk('cmdr'));}
+function a3BriefModal(gid,m){var g=a3Agent(gid);if(!g)return {title:'Roster',choices:[{text:'OK'}]};var off=a3ResolveFor(m),pct=Math.round(a3WinP(g,off.rk)*100);
+  return {title:'Briefing for '+g.name,tag:'ANBU Commander',html:a3MissionText(off)+'<div class="muted a3-sm">Agent: '+esc(g.name)+' · Lv '+Math.round(g.lv)+' · '+A3_SPEC_N[g.spec]+' · chance about '+pct+'%. The result arrives next year.</div>',
+    choices:a2Filt([{text:'✅ Send '+g.name,k:'send',fn:function(){a3Assign(gid,m.id);}},{text:'🥷 Go personally instead',k:'self',fn:function(){a2Accept(off);}},{text:'← Other mission',k:'other',fn:function(){queueModal(a3MissionModal(gid));}},{text:'Cancel',k:'cancel',fn:function(){queueModal(a3RosterModal());}}],window.SL_A3B)};}
+/* chance the agent succeeds */
+function a3WinP(g,rk){var sp=(A3_SPEC[g.spec]||[]);var p=0.55+(g.lv-A3_DIFF[rk])*0.014+(g.loyalty-50)*0.002;if(g.status==='injured')p-=0.12;if(sp.length&&g._ty&&sp.indexOf(g._ty)>=0)p+=0.08;return clamp(p,0.08,0.95);}
+function a3Assign(gid,mid){var g=a3Agent(gid);if(!g||!a3IsBoss())return {ok:false,why:'invalid'};if(!a3Ready(g))return {ok:false,why:'busy'};
+  var m=A2_LIST.filter(function(x){return x.id===mid;})[0];if(!m)return {ok:false,why:'mission'};var off=a3ResolveFor(m);
+  g.task={id:m.id,t:off.t,rk:off.rk,ty:off.ty,y:curYear(),b:off.b,ok:off.ok,bad:off.bad,ko:off.ko,shady:off.shady};
+  log('📋 You sent '+g.name+' on the '+off.rk+'-rank ANBU mission “'+off.t+'”.','info');return {ok:true,task:g.task};}
+/* resolves finished tasks; force = 'success'|'fail'|'injury'|'death'|'missing' for tests */
+function a3Report(g,force){var A=a3Ensure(),t=g.task,rk=t.rk,rw=A2_REW[rk],out,g2=Object.create(g);g2._ty=t.ty;var p=a3WinP(g2,rk);
+  if(force)out=force;else if(R()<p)out='success';else{var r=R(),dr={D:0.02,C:0.03,B:0.06,A:0.12,S:0.22}[rk];if(r<dr)out='death';else if(r<dr+0.08)out='missing';else if(r<dr+0.08+0.4)out='injury';else out='fail';}
+  g.task=null;var res={agent:g.id,name:g.name,outcome:out,t:t.t,rk:rk,lines:[]};
+  if(out==='success'){g.wins++;g.lv+=ri(1,2);g.loyalty=clamp(g.loyalty+ri(2,5),0,100);a2StSub(Math.max(1,Math.round(rw.st/2)));if(rw.mer)addMerit(rw.mer);S.rep+=Math.max(1,Math.round(rw.rep/2));S.ryo+=Math.round(rw.ry[0]*(0.3));gainXP(Math.round(rw.xp/3),'ANBU command');
+    res.lines.push('Standing up, merit and XP for a clean job.');log('✅ '+g.name+' reports: “'+t.t+'” succeeded. '+t.ok,'good');if(g.wins>=3&&!g.promoted&&R()<0.5){A.flags.promo={id:g.id,n:g.name};}}
+  else if(out==='fail'){g.fails++;g.loyalty=clamp(g.loyalty-ri(3,7),0,100);a2StSub(-1);log('❌ '+g.name+' reports: “'+t.t+'” failed. '+t.bad,'bad');A.flags.fail=(a3N(A.flags.fail,0))+1;}
+  else if(out==='injury'){g.fails++;g.status='injured';g.injY=curYear();g.loyalty=clamp(g.loyalty-ri(2,6),0,100);a2StSub(-1);log('🩹 '+g.name+' came back hurt from “'+t.t+'”. The mission failed.','bad');}
+  else if(out==='missing'){g.status='missing';g.missY=curYear();g.loyalty=clamp(g.loyalty-5,0,100);a2StSub(-1);log('❓ '+g.name+' went missing on “'+t.t+'”. No word yet.','bad');A.flags.missing=a3N(A.flags.missing,0)+1;}
+  else if(out==='death'){g.status='dead';g.deadY=curYear();a2StSub(-2);A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:curYear(),cid:g.cid});
+    log('🕯️ '+g.name+' (“'+g.code+'”) was killed on “'+t.t+'”. The mask is placed on the memorial wall.','bad');
+    if(g.clan&&g.clan!=='clanless'&&(g.lv>=35||rk==='S'||rk==='A')){try{if(window.KP&&KP.onDecision)KP.onDecision(g.clan,-8,'ANBU agent died');}catch(e){}S.rel[g.clan]=clamp(a3ClanRel(g.clan)-6,-100,100);}}
+  res.text=(out==='success'?'✅ Success: ':out==='death'?'🕯️ Killed: ':out==='missing'?'❓ Missing: ':out==='injury'?'🩹 Injured: ':'❌ Failed: ')+g.name+' — '+t.t;
+  return res;}
+function a3Year(){if(!S||!S.alive)return;var A=a3Sync();if(!A)return;var y=curYear(),reps=[];
+  // canon recruits who died of natural causes leave the roster
+  A.roster.forEach(function(g){if(g.cid&&g.status!=='dead'&&!g.task&&(!canonAlive(g.cid,y)||(S.killed&&S.killed[g.cid]!=null))){g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);log('🕯️ '+g.name+', one of your ANBU, has died.','bad');}});
+  if(a3IsBoss()){
+    A.roster.forEach(function(g){if(g.task&&y>g.task.y)reps.push(a3Report(g,window.SL_A3O||null));});
+    A.roster.forEach(function(g){if(g.status==='injured'&&y>=g.injY+1&&R()<0.7){g.status='active';log('🩹 '+g.name+' recovered from injuries.','info');}
+      if(g.status==='missing'&&y>=g.missY+1){if(R()<0.5){g.status='active';g.loyalty=clamp(g.loyalty-5,0,100);log('🔎 '+g.name+', missing, has returned to the village.','good');}else{g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:y,cid:g.cid});log('🕯️ '+g.name+' is confirmed dead. The mask joins the memorial wall.','bad');}}});
+    if(reps.length)queueModal({build:function(){return {title:'📨 ANBU mission reports',tag:'ANBU Commander',text:reps.map(function(r){return r.text;}).join('\n'),choices:[{text:'Understood'}]};}});
+    a3Events(A,y);}
+  // remove the dead from the roster (after the memorial line)
+  A.roster=A.roster.filter(function(g){return g.status!=='dead';});}
+/* ---- story events driven by flags ---- */
+function a3Events(A,y){if(A.evY===y)return;var F=A.flags,done=false;
+  // 1. defection after low loyalty
+  var low=A.roster.filter(function(g){return g.loyalty<30&&!g.task&&g.status!=='dead';});
+  if(low.length&&R()<0.3){var g=low[0];A.roster=A.roster.filter(function(x){return x!==g;});if(g.cid){A.gone=A.gone||[];A.gone.push(g.cid);}F.defected=(a3N(F.defected,0))+1;a2StSub(-3);A.evY=y;
+    log('🏃 '+g.name+' (“'+g.code+'”) defected from the ANBU and vanished with village secrets. Standing −3.','bad');
+    queueModal({title:'🏃 An agent defected',tag:'ANBU Commander',text:g.name+' lost faith in you and left the village. Secrets went with them. You may hunt the defector.',choices:[{text:'Noted'}]});return;}
+  // 2. dead agent's family grieves or blames you
+  if(F.dead&&F.dead.length&&R()<0.6){var d=F.dead.shift();A.evY=y;var blame=R()<0.55;
+    if(blame){a2StSub(-2);log('🕯️ The family of '+d.n+' blames you for the death. Standing −2.','bad');S.happiness=clamp(S.happiness-3,0,100);if(d.clan&&d.clan!=='clanless')S.rel[d.clan]=clamp(a3ClanRel(d.clan)-5,-100,100);
+      queueModal({title:'🕯️ A family blames you',tag:'ANBU Commander',text:'The family of '+d.n+' says you sent their '+(d.clan&&d.clan!=='clanless'?'kin':'child')+' to die. Standing −2.',choices:[{text:'I will remember',fn:function(){}},{text:'Offer compensation (3,000 ryō)',fn:function(){if(S.ryo>=3000){S.ryo-=3000;a2StSub(2);log('You paid compensation to the family of '+d.n+'.','info');}else toast('Not enough ryō');}}]});}
+    else{log('🕯️ The family of '+d.n+' mourns in silence.','info');queueModal({title:'🕯️ A family grieves',tag:'ANBU Commander',text:'The family of '+d.n+' mourns in silence. They ask only that the name is remembered.',choices:[{text:'Remember them',fn:function(){S.happiness=clamp(S.happiness-1,0,100);}}]});}
+    return;}
+  // 3. successful agent is promoted
+  if(F.promo&&R()<0.6){var pg=a3Agent(F.promo.id);F.promo=null;if(pg){pg.promoted=1;pg.loyalty=clamp(pg.loyalty+8,0,100);pg.lv+=2;A.evY=y;addMerit(1);
+    log('🎖️ '+pg.name+' is promoted to squad leader for a string of successes.','good');queueModal({title:'🎖️ Promotion',tag:'ANBU Commander',text:pg.name+' has earned a squad of their own. Loyalty +8.',choices:[{text:'Well done'}]});return;}}
+  // 4. a loyal agent returns a favour
+  var loy=A.roster.filter(function(g){return g.loyalty>=80&&g.wins>=2;});
+  if(loy.length&&R()<0.25){var lg=loy[0];A.evY=y;var ry=ri(2000,6000);S.ryo+=ry;a2StSub(1);
+    log('🎁 '+lg.name+' returns a favour: '+fmt(ry)+' ryō and a good word with the council.','good');queueModal({title:'🎁 A favour returned',tag:'ANBU Commander',text:lg.name+' remembers how you treated them. +'+fmt(ry)+' ryō, standing +1.',choices:[{text:'Thank them'}]});return;}
+  // 5. owed favour is called in
+  if(a3N(F.owe,0)>0&&R()<0.25){F.owe--;A.evY=y;var c=ri(1500,4000);if(S.ryo>=c){S.ryo-=c;log('🤝 A clan calls in the favour you promised when recruiting: '+fmt(c)+' ryō.','info');}else{a2StSub(-2);log('🤝 A clan calls in a favour you promised and you cannot pay. Standing −2.','bad');}
+    queueModal({title:'🤝 A favour is called in',tag:'ANBU Commander',text:'The favour you promised during recruiting is due.',choices:[{text:'Understood'}]});return;}
+  // 6. angry clan after a threat
+  if(F.angry&&Object.keys(F.angry).length&&R()<0.3){var ck=Object.keys(F.angry)[0];delete F.angry[ck];A.evY=y;a2StSub(-1);
+    queueModal({title:'😠 An angry clan',tag:'ANBU Commander',text:'The '+a3ClanName(ck)+' clan has not forgotten your threat. They complain to the council. Standing −1.',choices:[{text:'Noted'}]});return;}}
+/* ---- People tab: Recruit button ---- */
+function a3PeopleChip(cid){return '<button class="chip actchip a3-rec" data-a3="recruit" data-g="'+cid+'">recruit to ANBU</button>';}
+function a3DecoratePeople(){if(HEADLESS||typeof document==='undefined'||!document.querySelectorAll||!a3IsBoss())return;
+  try{Array.prototype.forEach.call(document.querySelectorAll('#main [data-a="char"]'),function(b){var p=String(b.getAttribute('data-g')||'').split('|');if(p[1]!=='talk'||!p[0])return;var row=b.parentNode;if(!row||row.querySelector('[data-a3="recruit"]'))return;
+    if(!a3Candidates().some(function(c){return c.id===p[0];}))return;var nb=document.createElement('button');nb.className='chip actchip a3-rec';nb.setAttribute('data-a3','recruit');nb.setAttribute('data-g',p[0]);nb.textContent='recruit to ANBU';row.appendChild(nb);});}catch(e){}}
+function a3PanelBlock(){if(!S||!S.alive)return '';a3Sync();if(!a3IsBoss())return '';var A=a3Ensure(),n=A.roster.length,busy=A.roster.filter(function(g){return !!g.task;}).length;
+  return '<div class="anbu-a3"><button class="btn" data-a3="roster"><span>🎭 ANBU roster<small>'+n+' agent'+(n===1?'':'s')+(busy?' · '+busy+' on mission':'')+' · recruit and assign missions</small></span></button></div>';}
+/* ---- wiring ---- */
+if(typeof anbuPanel==='function'&&!anbuPanel.a3){var a3AP=anbuPanel;anbuPanel=function(){var h=a3AP.apply(this,arguments),b='';try{b=a3PanelBlock();}catch(e){}if(b){var i=h.lastIndexOf('</section>');h=i>=0?h.slice(0,i)+b+h.slice(i):h+b;}return h;};anbuPanel.a3=1;window.anbuPanel=anbuPanel;}
+if(typeof render==='function'&&!render.a3){var a3R=render;render=function(){var r=a3R.apply(this,arguments);try{a3DecoratePeople();}catch(e){}return r;};render.a3=1;window.render=render;}
+if(typeof politicsYear==='function'&&!politicsYear.a3){var a3PY=politicsYear;politicsYear=function(){var r=a3PY.apply(this,arguments);try{a3Year();}catch(e){}return r;};politicsYear.a3=1;window.politicsYear=politicsYear;}
+if(typeof continueAs==='function'&&!continueAs.a3){var a3CO=continueAs;continueAs=function(){var old=S&&S.anbuCmd?JSON.parse(JSON.stringify(S.anbuCmd)):null,prev=S,r=a3CO.apply(this,arguments);
+  if(old&&S&&S!==prev&&r!==false){try{old.gen=a3N(S.gen,1);old.roster.forEach(function(g){g.task=null;});S.anbuCmd=old;a3Sync();}catch(e){}}return r;};continueAs.a3=1;}
+/* buttons inside an open modal: the current modal is still 'on', so swap it for the new one */
+function a3Show(m){if(typeof modalOn!=='undefined'&&modalOn&&typeof modalQ!=='undefined'){modalQ.unshift(m);nextModal();save();return;}queueModal(m);}
+function a3RecruitClick(cid){var r=a3Recruit(cid);if(!r.ok&&r.refused)a3Show(a3NegModal(cid));else if(r.ok)a3Show({title:'🎭 Recruited',tag:'ANBU',text:r.agent.name+' joined the ANBU as “'+r.agent.code+'”.',choices:[{text:'Open the roster',fn:function(){queueModal(a3RosterModal());}},{text:'Close',fn:function(){}}]});else if(r.why==='ineligible')toast('Not eligible for ANBU.');}
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-a3]'):null;if(!t||!S)return;var a=t.getAttribute('data-a3'),g=t.getAttribute('data-g');
+    try{if(a==='roster')a3OpenRoster();else if(a==='recruit')a3RecruitClick(g);else if(a==='assign')a3Show(a3MissionModal(g));}catch(err){}
+    save();render();});
+  if(document.head&&document.createElement&&!document.getElementById('a3css')){var a3st=document.createElement('style');a3st.id='a3css';a3st.textContent=
+    '.a3-wrap{border-top:1px solid var(--border);padding:8px 0}.a3-ag{display:flex;gap:10px;align-items:flex-start}.a3-mk{width:44px;height:44px;border-radius:50%;background:#f3eff7;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;border:2px solid #b3122a}.a3-in{flex:1;min-width:0}.a3-sm{font-size:12px;line-height:1.4}'+
+    '.a3-btn{min-height:44px;margin:6px 0 0}.a3-st{font-weight:700}.a3-active{color:#8fe0ae}.a3-injured{color:#f2c14e}.a3-missing{color:#c9a0ff}.a3-dead{color:#ff6b7a}.anbu-a3 .btn,.anbu-panel .a3-btn{min-height:50px}';
+    document.head.appendChild(a3st);}}
+window.ANBU3={ensure:a3Ensure,sync:function(){return a3Sync();},boss:a3IsBoss,roster:function(){return a3Ensure().roster;},candidates:a3Candidates,recruit:a3Recruit,negotiate:a3Negotiate,refuseP:a3RefuseP,assign:a3Assign,pick:a3PickMission,year:function(){return a3Year();},report:a3Report,winP:a3WinP,events:a3Events,open:a3OpenRoster,panel:a3PanelBlock,gen:a3GenAgent};
+
+/* ---------- anbu4: the village ANBU corps (about 30 members) ----------
+   Appended to anbumiss.js. The corps lives in S.anbuCmd.corps (save-safe, built lazily) and exists even before the player is Commander.
+   While the player is Commander/Kage, A.roster IS the corps (same array), so every anbu3 feature (assign, reports, deaths, defection, recruiting) works on all members.
+   Members gain: rank (Agent, Squad member, Team Leader, Captain), age. The player, once in the ANBU, is one of them (me:1).
+   Natural churn each year keeps the corps near 30 unless the player's choices change it. */
+var A4_RANKS=['Agent','Squad member','Team Leader','Captain'];
+var A4_TARGET=30;
+function a4HasVillage(){return !!(S&&S.village&&S.village!=='village_none');}
+function a4RankOf(lv,wins){return lv>=35?'Captain':lv>=28?'Team Leader':lv>=21?'Squad member':'Agent';}
+function a4Age(g){return g.age;}
+function a4Codes(A){var used={};A.corps.forEach(function(g){used[g.code]=1;});return used;}
+function a4Uniq(A){var seen={};A.corps.forEach(function(g){var b=String(g.code||'Kitsune').replace(/ \d+$/,'');if(!seen[g.code]){seen[g.code]=1;return;}for(var i=2;i<80;i++){var c=b+' '+i;if(!seen[c]){g.code=c;seen[c]=1;return;}}});}
+function a4UniqCode(A,base){var used=a4Codes(A);if(!used[base])return base;for(var i=2;i<60;i++)if(!used[base+' '+i])return base+' '+i;return base+' '+ri(60,99);}
+/* a new generated member (keeps existing anbu3 fields) */
+function a4New(A){var g=a3GenAgent();g.age=ri(16,36);g.lv=clamp(g.lv+Math.round((g.age-22)*0.6),12,45);g.rank=a4RankOf(g.lv);g.code=a4UniqCode(A,g.code);g.v=A.cv;return g;}
+function a4Fix(A,g){if(g.age==null||!isFinite(+g.age))g.age=clamp(Math.round(16+g.lv*0.45)+ri(-2,3),15,55);g.age=Math.round(+g.age);
+  if(A4_RANKS.indexOf(g.rank)<0&&g.rank!=='Commander')g.rank=a4RankOf(g.lv);if(!g.v)g.v=A.cv;return g;}
+function a4PlayerRank(){var a=S.anbu;if(!a)return null;return a.rank>=3?'Commander':a.rank===2?'Team Leader':a.rank===1?'Squad member':'Agent';}
+function a4SyncPlayer(A){var me=A.corps.filter(function(g){return g.me;})[0];
+  if(S.anbu&&!a3IsBoss()){ if(!me){me={id:'me',me:1,name:S.name,code:S.anbu.codename||'Kitsune',mask:S.anbu.mask||'fox',clan:S.clan||'clanless',lv:S.level,age:S.age,spec:'scout',loyalty:70,status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:0,v:A.cv};A.corps.push(me);}
+    me.name=S.name;me.code=S.anbu.codename||me.code;me.mask=S.anbu.mask||me.mask;me.lv=S.level;me.age=S.age;me.rank=a4PlayerRank();}
+  else if(me){A.corps.splice(A.corps.indexOf(me),1);}}
+function a4Count(A){return A.corps.length;}
+/* builds / migrates the corps once per village and life */
+function a4Ensure(){if(!S||!S.alive)return null;var A=a3Ensure();if(!a4HasVillage())return A;
+  if(!Array.isArray(A.corps))A.corps=[];
+  if(!A.cv)A.cv=S.village;
+  if(A.cv!==S.village){A.corps=[];A.cv=S.village;A.corpsMade=0;}
+  // migration: anbu3 roster agents join the corps (keep them)
+  if(A.roster&&A.roster!==A.corps&&A.roster.length&&(a3IsBoss()||A.dor)){A.roster.forEach(function(g){if(A.corps.indexOf(g)<0&&!A.corps.some(function(c){return c.id===g.id;}))A.corps.push(g);});}
+  if(!A.corpsMade){A.corpsMade=1;var t=ri(28,32);A.target=t;while(A.corps.filter(function(g){return !g.me;}).length<t-(S.anbu&&!a3IsBoss()?1:0))A.corps.push(a4New(A));}
+  if(!A.target)A.target=A4_TARGET;
+  A.corps.forEach(function(g){a4Fix(A,g);});
+  a4SyncPlayer(A);a4Uniq(A);
+  if(a3IsBoss())A.roster=A.corps;
+  return A;}
+/* yearly churn: ageing, retirement, deaths on missions, intake */
+function a4Churn(){if(!S||!S.alive)return;var A=a4Ensure();if(!A||!Array.isArray(A.corps)||!A.corpsMade)return;var y=curYear();if(A.churnY===y)return;A.churnY=y;
+  var boss=a3IsBoss(),gone=[];
+  A.corps.forEach(function(g){if(g.me)return;g.age++;g.lv=Math.min(60,g.lv+(g.age<40&&R()<0.5?1:0));if(A4_RANKS.indexOf(g.rank)>=0)g.rank=a4RankOf(g.lv,g.wins);});
+  // retirement (older members) and quiet deaths on missions, only for members not away on an assigned task
+  A.corps=A.corps.filter(function(g){if(g.me||g.task)return true;
+    if(g.age>=46&&R()<0.12+(g.age-46)*0.06){gone.push(['retired',g]);return false;}
+    if(g.age>=60){gone.push(['retired',g]);return false;}
+    if(R()<0.012){gone.push(['died',g]);return false;}
+    return true;});
+  // intake
+  // small natural intake, 0-2 a year, never pulled back toward the starting size (no cap on recruiting)
+  var add=R()<0.3?0:R()<0.75?1:2;
+  for(var i=0;i<add;i++)A.corps.push(a4New(A));
+  if(boss){A.roster=A.corps;gone.forEach(function(x){log(x[0]==='retired'?'🎖️ '+x[1].name+' (“'+x[1].code+'”) retired from the ANBU.':'🕯️ '+x[1].name+' (“'+x[1].code+'”) died on an ANBU mission.','info');});
+    if(add)log('🎭 '+add+' new recruit'+(add>1?'s':'')+' joined the ANBU.','info');}
+  else if(A.dor){}
+}
+/* ---- roster view: grouped by rank or status, scrollable ---- */
+function a4SortKey(){var A=a3Ensure();return A.sort==='status'?'status':'rank';}
+function a4Sorted(ro,key){var stO={active:0,injured:1,missing:2,dead:3},rkO={'Commander':0,'Captain':1,'Team Leader':2,'Squad member':3,'Agent':4};
+  return ro.slice().sort(function(a,b){if(key==='status'){var d=(stO[a.status]||0)-(stO[b.status]||0);if(d)return d;}var r=(rkO[a.rank]==null?5:rkO[a.rank])-(rkO[b.rank]==null?5:rkO[b.rank]);if(r)return r;return b.lv-a.lv;});}
+function a4Card(g){var h=a3Card(g);
+  var extra='<div class="muted a3-sm a4-meta">'+esc(g.rank||'Agent')+' · age '+Math.round(g.age)+(g.me?' · <b>you</b>':'')+'</div>';
+  h=h.replace('<div class="muted a3-sm">'+esc(a3ClanName(g.clan)),extra+'<div class="muted a3-sm">'+esc(a3ClanName(g.clan)));
+  if(g.me)h=h.replace(/<button class="btn a3-btn" data-a3="assign"[\s\S]*?<\/button>/,'');
+  return h;}
+function a4RosterModal(){a3Sync();var A=a4Ensure(),ro=A.corps,key=a4SortKey(),boss=a3IsBoss();
+  var h='<div class="muted a3-sm">'+(boss?(S.rank==='kage'?'You are the Kage. The ANBU answer to you.':'You command the ANBU.'):'Dormant: you are not Commander or Kage.')+(A.flags.owe?' · 🤝 You owe '+(A.flags.owe===1?'a favour':A.flags.owe+' favours')+'.':'')+'</div>';
+  var cnt={};ro.forEach(function(g){cnt[g.status]=(cnt[g.status]||0)+1;});
+  h+='<div class="a4-sum">'+ro.length+' members · '+(cnt.active||0)+' active'+(cnt.injured?' · '+cnt.injured+' injured':'')+(cnt.missing?' · '+cnt.missing+' missing':'')+'</div>';
+  h+='<div class="a4-sort"><button class="chip actchip a4-sb'+(key==='rank'?' on':'')+'" data-a3="sort" data-g="rank">Sort by rank</button><button class="chip actchip a4-sb'+(key==='status'?' on':'')+'" data-a3="sort" data-g="status">Sort by status</button></div>';
+  h+='<div class="a4-list">';
+  if(!ro.length)h+='<div class="muted">The roster is empty.</div>';
+  var last=null;a4Sorted(ro,key).forEach(function(g){var grp=key==='status'?A3_STATUS[g.status]:(g.rank||'Agent');if(grp!==last){h+='<div class="a4-grp">'+esc(grp)+'</div>';last=grp;}h+=a4Card(g);});
+  h+='</div>';
+  var ch=[];if(boss)ch.push({text:'➕ Recruit to ANBU',k:'recruit',fn:function(){queueModal(a3RecruitModal());}});
+  ch.push({text:'Close',k:'close',fn:function(){}});
+  return {title:'🎭 ANBU roster',tag:'ANBU',html:h,choices:ch};}
+/* squadmates named in the missions the Commander gives the player */
+function a4SquadLine(){try{if(!S||!S.anbu||a3IsBoss())return '';var A=a4Ensure();if(!A||!A.corps)return '';
+  var pool=A.corps.filter(function(g){return !g.me&&g.status==='active';});if(!pool.length)return '';
+  var n=Math.min(pool.length,ri(1,3)),pick=[],c=pool.slice();while(pick.length<n&&c.length){pick.push(c.splice(Math.floor(R()*c.length),1)[0]);}
+  return '<div class="muted a3-sm a4-squad">🎭 Your squad: '+pick.map(function(g){return '“'+esc(g.code)+'” ('+esc(g.rank||'Agent')+')';}).join(', ')+'</div>';}catch(e){return '';}}
+/* ---- wrappers ---- */
+var a4OldSync=a3Sync;
+a3Sync=function(){var A=a4OldSync.apply(this,arguments);try{a4Ensure();}catch(e){}return a3Ensure();};
+var a4OldYear=a3Year;
+a3Year=function(){var before=null;try{var A0=a3Ensure();before=A0.roster;}catch(e){}
+  var r=a4OldYear.apply(this,arguments);
+  try{var A=a3Ensure();
+    // deaths / defections removed members from A.roster (a new array); mirror that into the corps
+    if(Array.isArray(A.corps)&&before&&A.roster!==before&&A.corps===before){var keep=A.roster;A.corps=A.corps.filter(function(g){return keep.indexOf(g)>=0||keep.some(function(k){return k.id===g.id;});});A.roster=A.corps;}
+    else if(Array.isArray(A.corps)&&A.roster!==A.corps&&a3IsBoss()){A.roster=A.corps;}
+    a4Churn();}catch(e){}
+  return r;};
+a3RosterModal=function(){try{return a4RosterModal();}catch(e){return {title:'🎭 ANBU roster',text:'',choices:[{text:'Close'}]}};};
+var a4OldChips=a2Chips;
+a2Chips=function(off){var h=a4OldChips.apply(this,arguments);try{h+=a4SquadLine();}catch(e){}return h;};
+var a4OldJoin=a3Join;
+a3Join=function(x){var g=a4OldJoin.apply(this,arguments);try{var A=a4Ensure();a4Fix(A,g);g.rank=a4RankOf(g.lv);if(x&&x.id){var age=charAgeIn(x,curYear());if(age!=null)g.age=age;}g.code=a4UniqCode(A,g.code);}catch(e){}return g;};
+if(typeof continueAs==='function'&&!continueAs.a4){var a4CO=continueAs;continueAs=function(){var r=a4CO.apply(this,arguments);try{if(S&&S.anbuCmd){a4Ensure();}}catch(e){}return r;};continueAs.a4=1;}
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-a3]'):null;if(!t||!S||t.getAttribute('data-a3')!=='sort')return;var A=a3Ensure();A.sort=t.getAttribute('data-g')==='status'?'status':'rank';a3Show(a3RosterModal());save();});
+  if(document.head&&document.createElement&&!document.getElementById('a4css')){var a4st=document.createElement('style');a4st.id='a4css';a4st.textContent=
+    '.a4-list{max-height:52dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:10px;padding:0 8px;margin:6px 0}.a4-grp{position:sticky;top:0;background:var(--surface);color:#ffb3bd;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 0 2px}'+
+    '.a4-sort{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.a4-sb{min-height:44px}.a4-sb.on{border-color:#b3122a;color:#fff;background:#3a0f17}.a4-sum{font-size:13px;font-weight:700;margin-top:4px}.a4-squad{margin:-4px 0 10px}';
+    document.head.appendChild(a4st);}}
+window.ANBU4={newMember:function(){var A=a4Ensure();var g=a4New(A);A.corps.push(g);return g;},ensure:a4Ensure,churn:a4Churn,corps:function(){var A=a4Ensure();return A?A.corps:[];},ranks:A4_RANKS,modal:a4RosterModal,squad:a4SquadLine,sync:a3Sync};
+
+/* ---------- anbu4b: "Remove from ANBU" (Commander or Kage). ANBU is secret, so removal normally means silencing the member. ----------
+   Each roster member (not the player) gets a "Remove from ANBU" button that opens three choices:
+   1. Eliminate (silence): default and expected, no standing penalty. The member dies ("Codename X was silenced."). Small trauma only if the player is not ANBU.
+      KP.onKill(clanId) if KP exists. Small chance the family or clan grows suspicious later (yearly event).
+   2. Seal their memories and release: costs standing (and tires you). Small chance the seal fails later and they leak ANBU secrets.
+   3. Release without precautions: breaks protocol, big standing loss, high chance of a leak or defection later.
+   Removed members are remembered in S.anbuCmd.removed [{id,n,code,cid,clan,y,how,ev,leak}] and can never be assigned again. */
+function a4RemoveModal(gid){var g=a3Agent(gid);if(!g||g.me)return {title:'Remove from ANBU',text:'This member cannot be removed.',choices:[{text:'Back',fn:function(){a3Show(a3RosterModal());}}]};
+  return {title:'Remove '+g.name+' from ANBU?',tag:'ANBU',html:'<div class="a3-brief"><b>'+esc(g.name)+'</b> “'+esc(g.code)+'” · '+esc(g.rank||'Agent')+' · Lv '+Math.round(g.lv)+' · loyalty '+Math.round(g.loyalty)+'<br>Nobody outside may know about the ANBU. Choose how they leave.</div>'+
+    '<div class="muted a3-sm">Eliminate is normal protocol: no penalty. Sealing memories is costly. Releasing without precautions breaks protocol.</div>',
+    choices:[{text:'🗡️ Eliminate (silence)',k:'eliminate',fn:function(){a4Remove(gid,'eliminate');}},
+      {text:'🔏 Seal their memories and release',k:'seal',fn:function(){a4Remove(gid,'seal');}},
+      {text:'🚪 Release without precautions',k:'release',fn:function(){a4Remove(gid,'release');}},
+      {text:'Cancel',k:'cancel',fn:function(){a3Show(a3RosterModal());}}]};}
+/* how: eliminate|seal|release. Returns {ok,how,standing,trauma} */
+function a4Remove(gid,how){var A=a4Ensure();if(!a3IsBoss())return {ok:false,why:'notboss'};var g=a3Agent(gid);if(!g||g.me)return {ok:false,why:'invalid'};
+  if(['eliminate','seal','release'].indexOf(how)<0)return {ok:false,why:'how'};
+  var res={ok:true,how:how,name:g.name,standing:0,trauma:0};
+  A.corps=A.corps.filter(function(x){return x!==g&&x.id!==g.id;});A.roster=A.corps;
+  if(!Array.isArray(A.removed))A.removed=[];
+  var rec={id:g.id,n:g.name,code:g.code,cid:g.cid||null,clan:g.clan,y:curYear(),how:how,ev:0,leak:0};A.removed.push(rec);
+  if(how==='eliminate'){
+    g.status='dead';if(g.cid){S.killed=S.killed||{};S.killed[g.cid]=curYear();try{npc(g.cid).dead=curYear();}catch(e){}}
+    if(!S.anbu){S.trauma=clamp((S.trauma||0)+3,0,100);res.trauma=3;}
+    if(g.clan){try{if(window.KP&&KP.onKill)KP.onKill(g.clan);}catch(e){}}
+    log('🗡️ Codename '+g.code+' was silenced.','info');res.text='Codename '+g.code+' was silenced.';}
+  else if(how==='seal'){a2StSub(-1);res.standing=-1;S.health=clamp(S.health-8,1,100);rec.leak=R()<0.15?1:0;
+    log('🔏 '+g.name+' (“'+g.code+'”) had their memories sealed and was released from the ANBU. Standing −1.','info');res.text=g.name+' was released with sealed memories. Standing −1.';}
+  else{a2StSub(-8);res.standing=-8;rec.leak=R()<0.7?1:0;
+    log('🚪 '+g.name+' (“'+g.code+'”) was released from the ANBU without precautions. Protocol broken: standing −8.','bad');res.text=g.name+' was released without precautions. Standing −8.';}
+  a3Show({title:how==='eliminate'?'🗡️ Silenced':'Removed from ANBU',tag:'ANBU',text:res.text,choices:[{text:'Back to the roster',fn:function(){a3Show(a3RosterModal());}},{text:'Close',fn:function(){}}]});
+  return res;}
+/* yearly follow-ups for removed members */
+function a4RemoveYear(){if(!S||!S.alive||!a3IsBoss())return;var A=a3Ensure();if(!Array.isArray(A.removed))return;var y=curYear();if(A.removedEvY===y)return;
+  for(var i=0;i<A.removed.length;i++){var d=A.removed[i];if(d.ev||y<d.y+1)continue;
+    if(d.how==='eliminate'){if(R()<0.08){d.ev=1;A.removedEvY=y;if(d.clan&&d.clan!=='clanless')S.rel[d.clan]=clamp(a3ClanRel(d.clan)-3,-100,100);
+      log('🕵️ The family of codename '+d.code+' has grown suspicious about the disappearance.','bad');queueModal({title:'🕵️ Suspicion',tag:'ANBU',text:'The family of codename '+d.code+' asks questions about the disappearance. Nothing is proven.',choices:[{text:'Noted'}]});return;}}
+    else if(d.leak&&R()<0.5){d.ev=1;A.removedEvY=y;var big=d.how==='release';a2StSub(big?-4:-3);
+      log('🗣️ '+d.n+(d.how==='seal'?', whose memory seal failed,':'')+' leaked ANBU secrets'+(big?' and may defect':'')+'. Standing '+(big?'−4':'−3')+'.','bad');
+      queueModal({title:'🗣️ ANBU secrets leaked',tag:'ANBU',text:d.n+(d.how==='seal'?' broke the memory seal and':'')+' talked about the ANBU. Standing '+(big?'−4':'−3')+'.',choices:[{text:'Noted'}]});return;}}}
+var a4bOldCard=a4Card;
+a4Card=function(g){var h=a4bOldCard(g);if(!g.me&&a3IsBoss()&&g.status!=='dead'){h=h.replace(/<\/div>$/,'<button class="btn a3-btn a4-dis" data-a3="remove" data-g="'+g.id+'"><span>🚪 Remove from ANBU</span></button></div>');}return h;};
+var a4bOldYear=a3Year;
+a3Year=function(){var r=a4bOldYear.apply(this,arguments);try{a4RemoveYear();}catch(e){}return r;};
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-a3]'):null;if(!t||!S||t.getAttribute('data-a3')!=='remove')return;try{a3Show(a4RemoveModal(t.getAttribute('data-g')));}catch(err){}save();});}
+window.ANBU4.remove=a4Remove;window.ANBU4.removeModal=a4RemoveModal;window.ANBU4.removeYear=a4RemoveYear;

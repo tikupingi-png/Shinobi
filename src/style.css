@@ -256,3 +256,15 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .cb-warn{background:#3a1220;color:var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:0 0 8px}
 .cb-side.flash{animation:cbflash .9s ease-out}
 @keyframes cbflash{0%{box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* war map (wmap) */
+#mbox .wmap{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;margin:0 0 12px}#mbox .wm-t{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a99fba;margin-bottom:6px}
+#mbox .wm-row{display:flex;align-items:center;gap:8px;min-height:28px}#mbox .wm-v{flex:0 0 58px;font-size:13px;font-weight:600}
+#mbox .wm-bar{flex:1 1 auto;min-width:0;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}#mbox .wm-bar i{display:block;height:100%;border-radius:6px}
+#mbox .wm-lb{flex:0 0 104px;font-size:12px;text-align:right;white-space:nowrap}
+#mbox i.wm-w{background:#4caf7a}#mbox i.wm-h{background:#e0b34a}#mbox i.wm-l{background:#e07a3a}#mbox i.wm-c{background:#d9534f}
+#mbox .wm-lb.wm-w{color:#6fd39b}#mbox .wm-lb.wm-h{color:#e8c566}#mbox .wm-lb.wm-l{color:#f0935a}#mbox .wm-lb.wm-c{color:#ef7571}
+#mbox .wm-sh{font-size:12px;line-height:1.4;color:#c9c1d6;margin-top:6px;overflow-wrap:anywhere}
+
+/* take the field (ttf) */
+#mbox .wm-tf{background:rgba(217,83,79,.14);border:1px solid #d9534f;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.45;color:#ffd9d7;overflow-wrap:anywhere}
