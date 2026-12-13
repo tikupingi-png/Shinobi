@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Shinobi Life</title>
+<title>Shindi</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -3360,7 +3360,7 @@ function openCreate(){
   modalQ=[];modalOn=false; if(HEADLESS)return;
   $('modal').classList.remove('on');
   var opts=D.clans.slice().sort(function(a,b){return a.id==='clanless'?-1:b.id==='clanless'?1:a.name.localeCompare(b.name);});
-  var h='<h1>忍 Shinobi Life</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
+  var h='<h1>忍 Shindi</h1><p class="muted">Choose your name and clan — or no clan. Your clan decides which villages you can start in.</p>'+
     '<div class="lbl">First name</div><input id="c-name" maxlength="16" value="'+pickA(FIRST)+'">'+
     '<div class="lbl">Gender</div><select id="c-sex"><option value="m">Male</option><option value="f">Female</option></select>'+
     '<div class="lbl">Clan</div><select id="c-clan">'+opts.map(function(c){return '<option value="'+c.id+'">'+(c.id==='clanless'?'— No clan (clanless) —':esc(c.name)+(c.jp?' '+c.jp:''))+(c.cls&&c.cls!=='canon'&&c.id!=='clanless'?' ['+c.cls+']':'')+'</option>';}).join('')+'</select>'+
@@ -3383,7 +3383,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.24 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shindi v0.2.25 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

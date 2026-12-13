@@ -1,4 +1,7 @@
-# Shinobi Life — CHANGELOG
+# Shindi — CHANGELOG
+
+## v0.2.25 (2026-12-13) — Renamed to Shindi
+- The game is now called **Shindi**: page title, new-life splash screen, menu version line and app manifest name. The link, repo name and save keys are unchanged, so old saves still load.
 
 ## v0.2.24 (2026-12-13) — ANBU panel
 - **ANBU panel** near the top of the Ninja tab, right under the chakra-natures label: dark background with a red border and glow and a clear ANBU header, above the mission buttons.
