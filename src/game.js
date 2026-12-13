@@ -477,6 +477,7 @@ function ageUp(){
   S.happiness=clamp(S.happiness+ri(-4,3)+(S.ryo>50000?1:0),0,100);
   if(window.politicsYear)politicsYear();
   if(window.warsYear)warsYear();
+  if(window.ksYear){try{ksYear();}catch(e){}}
   // death check
   deathCheck();
   if(S.alive&&!HEADLESS)queueModal({build:buildAgeSummary});
@@ -768,6 +769,7 @@ function charAct(id,act){
   if(act==='talk'){n.rel=clamp(n.rel+ri(3,8),-100,100);var st0=standing(n);line=dlgLine(n,st0==='bad'?'warn':st0==='good'?'praise':'talk',st0==='neutral'?h.greeting:st0==='good'?h.praise:h.warning);log('You talked with '+c.name+'.');}
   if(act==='train'){if(n.rel<10&&n.st!=='friend'){n.rel=clamp(n.rel-2,-100,100);line=dlgLine(n,'train_no',h.ask_favour);log(c.name+' would not train you yet.','bad');}else{var k=pickA(['ninjutsu','taijutsu','genjutsu','chakra_control','speed']);var g=ri(2,4)+(TIER_POW[c.tier]>70?1:0);S.stats[k]=clamp(S.stats[k]+g,0,100);gainXP(40+S.level*2);n.rel=clamp(n.rel+4,-100,100);line=dlgLine(n,'praise',h.praise);log('Trained with '+c.name+': '+STAT_LABEL[k]+' +'+g+'.','good');}}
   if(act==='fight'){charFight(c,n);save();render();return;}
+  if(act==='kill'){KS.duel(c,n);save();render();return;}
   if(act==='befriend'){if(n.rel>=30||R()<0.15+n.rel/150){n.st='friend';n.rel=clamp(n.rel+12,-100,100);line=dlgLine(n,'friend_ok',h.praise);log('🤝 You and '+c.name+' are now friends.','good');}else{n.rel=clamp(n.rel-3,-100,100);line=dlgLine(n,'friend_no',h.warning);log(c.name+' is not ready to call you a friend.','bad');}}
   if(act==='rival'){n.st='rival';n.rel=clamp(n.rel-15,-100,100);line=dlgLine(n,'rival',h.conflict);S.stats.willpower=clamp(S.stats.willpower+2,0,100);log('🔥 You declared '+c.name+' your rival.','info');}
   save(); render();
@@ -879,6 +881,7 @@ function bindMkVideos(root){
 /*__CHILD__*/
 /*__WARS__*/
 /*__MKU__*/
+/*__KS__*/
 /*__EARLY__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
@@ -958,7 +961,7 @@ function peopleTab(){
   if(!known.length)h+='<div class="muted">You haven’t met anyone yet. Missions, clan gatherings and events introduce you to shinobi.</div>';
   known.forEach(function(x){var n=S.npc[x.id]||{rel:0,st:''};
     h+='<div class="card"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+MKU.charLine(x.id)+relBar(n.rel)+
-      (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','fight','befriend','rival'].concat(courtable(x)?['court']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
+      (S.alive&&S.age>=5?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+['talk','fight','befriend','rival'].concat(courtable(x)?['court']:[]).concat(window.KS&&KS.canDuel(x)?['kill']:[]).map(function(a){return '<button class="chip actchip" data-a="char" data-g="'+x.id+'|'+a+'">'+a+'</button>';}).join('')+'</div>':'')+'</div>';});
   var pa=Object.keys(S.passed||{});if(pa.length)h+='<div class="card muted">🕯️ Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' (met: '+esc(q.how)+', Year '+q.y+')';}).join(' · ')+'</div>';
   if(unknown.length)h+='<div class="card muted">🔒 '+unknown.length+' shinobi you haven’t met yet. Meet them through missions, events or your clan.</div>';
   return h;
@@ -1022,7 +1025,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shindai v0.2.28 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shindai v0.2.29 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

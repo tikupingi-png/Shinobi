@@ -1040,7 +1040,7 @@ function checkReveal(pid, slug){
   {const W=ctx.SLWars;if(!W)F('SLWars missing');
     const S=life('clan_hyuga','chunin',20,'village_iwa');S.merit=0;W.ensure(S);
     const w=W.list[0];W.event(w,18,W.participants(18,'village_iwa'));if(!(S.merit>=1))F('war event gave no merit: '+S.merit); // headless may auto-pick the war mission (+1 more)
-    const wm=S.merit;W.mission(w);if(S.merit!==wm+1)F('war mission gave no merit: '+S.merit);
+    const wm=S.merit;W.mission(w);if(S.merit<wm+1)F('war mission gave no merit: '+S.merit); // v0.2.29: a won war mission now also asks Kill or Spare; a kill adds +1 merit, so >= instead of ==
     S.trauma=95;W.ensure(S);if(S.trauma>100||S.trauma<0)F('trauma clamp');
     const ids=['char_ishikawa_tsuchikage','char_mu_tsuchikage','char_onoki_tsuchikage','char_kurotsuchi'];let seen={};
     for(const y of [16,17,18,19,20,21,24,25,26,27,28,29,30,31,32])for(const v of ['village_iwa','village_konoha','village_suna']){

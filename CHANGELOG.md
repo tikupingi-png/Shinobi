@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.2.29 (2026-12-13) — Kill or Spare + ANBU entrance mission
+- Kill or Spare after won fights (canon kills stick, mercy can bring foes back, trauma/standing by context; ANBU kills are expected, with kill-order missions) + ANBU entrance mission.
+
 ## v0.2.28 (2026-12-13) — Shinobi World Wars timeline
 - Timeline: Founding era → First (16–21), Second (36–44) and Third (52–60) Shinobi World War with Interwar/Post-war labels (Warring States removed); WW1 generic enemies, WW2/WW3 canon fighters only while alive; the player Hokage can change a war's end and losses; old pre-founding saves map to year 0.
 - New app icon (Itachi under the moon).

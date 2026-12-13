@@ -240,6 +240,7 @@ function finish(c,res){
   c.summary=out.join(' ');
   log('⚔️ '+sp.title+': '+out.join(' '),res==='win'?'good':res==='lose'?'bad':'info');
   MPAY=0;try{if(sp.onEnd)sp.onEnd(res,c);}catch(err){}
+  if(res==='win'&&window.KS){try{KS.after(c);}catch(err){}}
   if(res==='win'&&MPAY>0)c.rewards.splice(1,0,{i:'💰',t:'Mission pay +'+fmt(MPAY)+' ryō'});
   if(res==='lose'&&c.lethal&&!c.spar&&R()<(sp.deathChance||0)){c.died=true;die(sp.deathCause||('Killed in battle: '+sp.title));}
   else if(S.health<=0&&S.alive)die('Died of wounds after '+sp.title);
