@@ -385,3 +385,30 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
 window.politicsYear=politicsYear; window.politicsCard=politicsCard;
 window.P4={ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
   currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
+
+/* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
+function anbuPanel(){
+  if(!S||!S.alive)return ''; p4ensure(S); var y=curYear();
+  var vn=vname(S.village);if(/No village|Rogue/i.test(vn))vn='';
+  var h='<section class="anbu-panel" id="anbu-panel" aria-label="ANBU"><div class="anbu-hd"><b class="anbu-title">ANBU</b><span class="anbu-tag">'+esc(vn)+' Black Ops</span></div>';
+  if(S.anbu){var a=S.anbu,pp=S.pol,left=2-(pp.amYear===y?pp.am:0);
+    h+='<div class="anbu-rank">'+esc(P4_ANBU_RANKS[a.rank]||'ANBU')+'</div><div class="anbu-code">Codename <b>“'+esc(a.codename||'—')+'”</b> · '+a.missions+' ANBU mission'+(a.missions===1?'':'s')+'</div>';
+    var nx=a.rank===0?'Full ANBU at 3 missions ('+Math.min(a.missions,3)+'/3)':a.rank===1?'Team Leader at 8 missions ('+Math.min(a.missions,8)+'/8) and level 25':a.rank===2?'Commander: named by the retiring Commander (12+ missions, level 30+)':'You command the ANBU';
+    h+='<div class="anbu-next">'+esc(nx)+'</div>';
+    h+=p4btn('anbu','🎭 ANBU squad mission','Team-only story mission · '+left+'/2 left this year',left<=0)+p4btn('open','🏛️ Ranks &amp; politics','ANBU record, posts, Kage succession')+p4btn('leave','Leave the ANBU','Hang up the mask',false);
+  }else{
+    var c=p4canAnbu(S),old=S.age>40,done=c.parts.filter(function(x){return x.ok;}).length-1,tot=c.parts.length-1;
+    var st=old?'Too old for ANBU selection (after age 40)':(c.ok?'Eligible — the ANBU may leave you a mask':'Not selected yet · '+done+'/'+tot+' requirements met');
+    h+='<div class="anbu-rank small">'+esc(st)+'</div>';
+    h+='<div class="anbu-teaser">How to be picked: be Chūnin or higher, level 14+, village standing 60+, with a village, aged 40 or younger. You cannot apply — if chosen, a mask is left on your table each year.</div>';
+    h+='<div class="anbu-prog">'+c.parts.filter(function(x){return x.t!=='Not already ANBU';}).map(function(x){return '<span class="anbu-req'+(x.ok?' ok':'')+'">'+(x.ok?'✓ ':'✗ ')+esc(x.t.replace(/ (\d+)\/\1$/,''))+'</span>';}).join('')+'</div>';
+  }
+  return h+'</section>';
+}
+window.anbuPanel=anbuPanel;
+var _anbuRender=render;
+render=function(){var r=_anbuRender.apply(this,arguments);
+  try{if(S&&typeof document!=='undefined'&&document.getElementById){var hs=document.getElementById('hsub'),old=document.getElementById('anbu-badge');
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    if(hs&&S.anbu&&S.alive){var b=document.createElement('span');b.id='anbu-badge';b.className='anbu-badge';b.textContent='ANBU';hs.appendChild(document.createTextNode(' '));hs.appendChild(b);}}}catch(e){}
+  return r;};

@@ -250,6 +250,21 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .st-top .st-pts,.st-top .st-pts span{pointer-events:none}
 .st-top .lib-open small{font-size:10px}
 .st-top .st-title{flex:1 1 auto}
+/* v0.2.24 ANBU panel + badge */
+.anbu-panel{background:#120a0a;border:1px solid #b3122a;border-left:5px solid #b3122a;border-radius:12px;padding:12px;margin:4px 0 10px;box-shadow:0 0 16px rgba(179,18,42,.35),inset 0 0 24px rgba(179,18,42,.08);color:#f3e3e5}
+.anbu-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;border-bottom:1px solid rgba(179,18,42,.45);padding-bottom:6px}
+.anbu-title{color:#ff3b52;font-size:20px;font-weight:900;letter-spacing:.18em}
+.anbu-tag{color:#c89aa0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anbu-rank{color:#fff;font-weight:800;font-size:18px;line-height:1.2}.anbu-rank.small{font-size:15px;color:#ffb3bd}
+.anbu-code{color:#e7c9cd;font-size:13px;margin:2px 0 2px}.anbu-code b{color:#fff}
+.anbu-next{color:#c89aa0;font-size:12px;margin-bottom:8px}
+.anbu-teaser{color:#d9b3b8;font-size:12px;line-height:1.4;margin:4px 0 8px}
+.anbu-prog{display:flex;flex-wrap:wrap;gap:5px}
+.anbu-req{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #5a1a24;background:#1c0e10;color:#e0a8af}
+.anbu-req.ok{border-color:#2e7d4f;color:#8fe0ae}
+.anbu-panel .btn{background:#1c0e10;border-color:#7a1626;color:#fff;min-height:50px}
+.anbu-panel .btn small{color:#c89aa0}
+.anbu-badge{display:inline-block;background:#b3122a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;padding:1px 7px;border-radius:999px;margin-left:3px;vertical-align:1px;box-shadow:0 0 6px rgba(179,18,42,.7)}
 
 </style>
 </head>
@@ -2833,6 +2848,33 @@ window.politicsYear=politicsYear; window.politicsCard=politicsCard;
 window.P4={ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
   currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
 
+/* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
+function anbuPanel(){
+  if(!S||!S.alive)return ''; p4ensure(S); var y=curYear();
+  var vn=vname(S.village);if(/No village|Rogue/i.test(vn))vn='';
+  var h='<section class="anbu-panel" id="anbu-panel" aria-label="ANBU"><div class="anbu-hd"><b class="anbu-title">ANBU</b><span class="anbu-tag">'+esc(vn)+' Black Ops</span></div>';
+  if(S.anbu){var a=S.anbu,pp=S.pol,left=2-(pp.amYear===y?pp.am:0);
+    h+='<div class="anbu-rank">'+esc(P4_ANBU_RANKS[a.rank]||'ANBU')+'</div><div class="anbu-code">Codename <b>“'+esc(a.codename||'—')+'”</b> · '+a.missions+' ANBU mission'+(a.missions===1?'':'s')+'</div>';
+    var nx=a.rank===0?'Full ANBU at 3 missions ('+Math.min(a.missions,3)+'/3)':a.rank===1?'Team Leader at 8 missions ('+Math.min(a.missions,8)+'/8) and level 25':a.rank===2?'Commander: named by the retiring Commander (12+ missions, level 30+)':'You command the ANBU';
+    h+='<div class="anbu-next">'+esc(nx)+'</div>';
+    h+=p4btn('anbu','🎭 ANBU squad mission','Team-only story mission · '+left+'/2 left this year',left<=0)+p4btn('open','🏛️ Ranks &amp; politics','ANBU record, posts, Kage succession')+p4btn('leave','Leave the ANBU','Hang up the mask',false);
+  }else{
+    var c=p4canAnbu(S),old=S.age>40,done=c.parts.filter(function(x){return x.ok;}).length-1,tot=c.parts.length-1;
+    var st=old?'Too old for ANBU selection (after age 40)':(c.ok?'Eligible — the ANBU may leave you a mask':'Not selected yet · '+done+'/'+tot+' requirements met');
+    h+='<div class="anbu-rank small">'+esc(st)+'</div>';
+    h+='<div class="anbu-teaser">How to be picked: be Chūnin or higher, level 14+, village standing 60+, with a village, aged 40 or younger. You cannot apply — if chosen, a mask is left on your table each year.</div>';
+    h+='<div class="anbu-prog">'+c.parts.filter(function(x){return x.t!=='Not already ANBU';}).map(function(x){return '<span class="anbu-req'+(x.ok?' ok':'')+'">'+(x.ok?'✓ ':'✗ ')+esc(x.t.replace(/ (\d+)\/\1$/,''))+'</span>';}).join('')+'</div>';
+  }
+  return h+'</section>';
+}
+window.anbuPanel=anbuPanel;
+var _anbuRender=render;
+render=function(){var r=_anbuRender.apply(this,arguments);
+  try{if(S&&typeof document!=='undefined'&&document.getElementById){var hs=document.getElementById('hsub'),old=document.getElementById('anbu-badge');
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    if(hs&&S.anbu&&S.alive){var b=document.createElement('span');b.id='anbu-badge';b.className='anbu-badge';b.textContent='ANBU';hs.appendChild(document.createTextNode(' '));hs.appendChild(b);}}}catch(e){}
+  return r;};
+
 /* ---------- Batch D: "Switch to child" while alive (child.js) ----------
    Inlined into game.js by the bundler (CHILD placeholder), so it shares S, log, queueModal, continueAs, kidClans, syncTree, ...
    Plays on as one of your living children while YOU stay alive as an NPC relative (still ageing, can die via the normal NPC logic).
@@ -3227,7 +3269,7 @@ function xpBarHTML(){
 function rankCard(){var nr=nextRankInfo();if(!nr)return '';return '<div class="card"><div class="muted"><b>Next rank:</b> '+esc(nr.text)+'</div></div>';}
 function act(a,arg,label,sub,dis){return '<button class="btn" data-a="'+a+'" data-g="'+esc(arg||'')+'"'+(dis?' disabled':'')+'><div class="grow">'+label+(sub?'<small>'+sub+'</small>':'')+'</div></button>';}
 function ninjaTab(){
-  var h='<h2>🥷 '+rankTitle()+' · Level '+S.level+'</h2><div class="card"><div class="muted">Skill points: <b>'+S.sp+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
+  var h='<h2>🥷 '+rankTitle()+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Skill points: <b>'+S.sp+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
@@ -3341,7 +3383,7 @@ function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
   h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.23 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+    '<div class="muted" style="margin-top:14px">Shinobi Life v0.2.24 · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};

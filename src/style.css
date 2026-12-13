@@ -236,3 +236,18 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .st-top .st-pts,.st-top .st-pts span{pointer-events:none}
 .st-top .lib-open small{font-size:10px}
 .st-top .st-title{flex:1 1 auto}
+/* v0.2.24 ANBU panel + badge */
+.anbu-panel{background:#120a0a;border:1px solid #b3122a;border-left:5px solid #b3122a;border-radius:12px;padding:12px;margin:4px 0 10px;box-shadow:0 0 16px rgba(179,18,42,.35),inset 0 0 24px rgba(179,18,42,.08);color:#f3e3e5}
+.anbu-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;border-bottom:1px solid rgba(179,18,42,.45);padding-bottom:6px}
+.anbu-title{color:#ff3b52;font-size:20px;font-weight:900;letter-spacing:.18em}
+.anbu-tag{color:#c89aa0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anbu-rank{color:#fff;font-weight:800;font-size:18px;line-height:1.2}.anbu-rank.small{font-size:15px;color:#ffb3bd}
+.anbu-code{color:#e7c9cd;font-size:13px;margin:2px 0 2px}.anbu-code b{color:#fff}
+.anbu-next{color:#c89aa0;font-size:12px;margin-bottom:8px}
+.anbu-teaser{color:#d9b3b8;font-size:12px;line-height:1.4;margin:4px 0 8px}
+.anbu-prog{display:flex;flex-wrap:wrap;gap:5px}
+.anbu-req{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #5a1a24;background:#1c0e10;color:#e0a8af}
+.anbu-req.ok{border-color:#2e7d4f;color:#8fe0ae}
+.anbu-panel .btn{background:#1c0e10;border-color:#7a1626;color:#fff;min-height:50px}
+.anbu-panel .btn small{color:#c89aa0}
+.anbu-badge{display:inline-block;background:#b3122a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;padding:1px 7px;border-radius:999px;margin-left:3px;vertical-align:1px;box-shadow:0 0 6px rgba(179,18,42,.7)}

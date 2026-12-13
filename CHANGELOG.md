@@ -1,5 +1,10 @@
 # Shinobi Life — CHANGELOG
 
+## v0.2.24 (2026-12-13) — ANBU panel
+- **ANBU panel** near the top of the Ninja tab, right under the chakra-natures label: dark background with a red border and glow and a clear ANBU header, above the mission buttons.
+- **In ANBU**: your ANBU rank, codename, mission count and next promotion, plus big tappable rows for the ANBU squad mission, Ranks & politics and leaving the ANBU. A red ANBU badge appears in the header.
+- **Not in ANBU**: your selection status, a line on how to be picked (Chūnin or higher, level 14+, village standing 60+, with a village, aged 40 or younger) and your progress on each requirement. Old saves load unchanged.
+
 ## v0.2.23 (2026-12-11) — mission fix
 - **Fixed:** since v0.2.21 the Ninja tab buttons (missions, Chūnin Exam, training, Rest, Hospital) did nothing when tapped. The chakra-natures label redrew the whole tab after its buttons were wired up, which removed their tap handlers. The label is now inserted without redrawing the tab.
 
