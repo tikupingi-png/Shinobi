@@ -386,8 +386,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 'use strict';
 var D = window.SHINOBI_DATA;
 var SAVE_KEY = 'shinobiLifeSave_v2', OLD_SAVE_KEY = 'shinobiLifeSave_v1', GRAVE_KEY = 'shinobiLifeGrave_v1';
-var STATS = D.meta.stats; // 11 ninja stats
-var STAT_LABEL = {chakra_reserve:'Chakra',chakra_control:'Chakra control',strength:'Strength',speed:'Speed',stamina:'Stamina',intelligence:'Intelligence',perception:'Perception',willpower:'Willpower',ninjutsu:'Ninjutsu',genjutsu:'Genjutsu',taijutsu:'Taijutsu'};
+var STATS = D.meta.stats; // 11 ninja stats (v0.3.4: hidden, grow by themselves each level)
+var SHOWN_STATS=['stamina','chakra_reserve']; // the only trainable, visible ones: Health and Chakra
+var STAT_LABEL = {chakra_reserve:'Chakra',chakra_control:'Chakra control',strength:'Strength',speed:'Speed',stamina:'Health',intelligence:'Intelligence',perception:'Perception',willpower:'Willpower',ninjutsu:'Ninjutsu',genjutsu:'Genjutsu',taijutsu:'Taijutsu'};
 var VILLAGES = {
   village_konoha:{n:'Konohagakure',s:'Leaf',kage:'Hokage',e:'🍃'}, village_suna:{n:'Sunagakure',s:'Sand',kage:'Kazekage',e:'🏜️'},
   village_kiri:{n:'Kirigakure',s:'Mist',kage:'Mizukage',e:'🌫️'}, village_iwa:{n:'Iwagakure',s:'Stone',kage:'Tsuchikage',e:'🪨'},
@@ -773,11 +774,11 @@ function gainXP(n,reason){
   if(!S)return {ups:0,sp:0};
   n=Math.round(n*(S.talents.some(function(t){return /XP/.test(t.effect||'');})?1.1:1)); if(!(n>0))return {ups:0,sp:0};
   S.xp+=n; var ups=0,sp=0,stats=[],from=S.level;
-  while(S.xp>=needXP()&&S.level<PROG.maxLevel){S.xp-=needXP();S.level++;ups++;var k=pickA(STATS);S.stats[k]=clamp(S.stats[k]+1,0,100);if(stats.indexOf(k)<0)stats.push(k);}
+  while(S.xp>=needXP()&&S.level<PROG.maxLevel){S.xp-=needXP();S.level++;ups++;STATS.forEach(function(k){S.stats[k]=clamp(S.stats[k]+1,0,100);});}
   if(S.level>=PROG.maxLevel)S.xp=Math.min(S.xp,needXP()-1);
   lastXpMsg='+'+n+' XP'+(reason?' · '+reason:'');
   if(ups){var msg='Level up! Level '+S.level+(ups>1?' (+'+ups+' levels)':'');
-    log('⬆️ '+msg+'.','good'); levelBanner(msg+' · +1 '+stats.map(function(k){return STAT_LABEL[k];}).join(', +1 '));}
+    log('⬆️ '+msg+'.','good'); levelBanner(msg+' · all skills +'+ups);}
   return {ups:ups,sp:sp,xp:n};
 }
 function levelBanner(t){
@@ -2416,7 +2417,7 @@ function trSheet(){
   var h='<div id="st-sheet" class="st-sheet"><button class="st-x" data-x="1" aria-label="Close">✕</button>';
   if(TR.sel==='root'){
     h+='<div class="sh-h"><span class="sh-crest">'+esc((CLAN[S.clan].jp||'忍').charAt(0))+'</span><div><b>Training Ground</b><div class="muted">Training happens only here. 🏋 '+trainLeft()+'/'+PROG.trainPts+' points left this year · never uses mission energy</div></div></div>';
-    h+='<div class="sh-stats">'+STATS.map(function(k){var v=S.stats[k];return '<div class="sh-s"><span>'+STAT_LABEL[k]+'</span><div class="tbar"><i style="width:'+clamp(v,0,100)+'%"></i></div><b>'+v+'</b><button class="stbtn sm" data-a="tstat" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive?' disabled':'')+'>Train</button></div>';}).join('')+'</div>';
+    h+='<div class="sh-stats">'+SHOWN_STATS.map(function(k){var v=S.stats[k];return '<div class="sh-s"><span>'+STAT_LABEL[k]+'</span><div class="tbar"><i style="width:'+clamp(v,0,100)+'%"></i></div><b>'+v+'</b><button class="stbtn sm" data-a="tstat" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive?' disabled':'')+'>Train</button></div>';}).join('')+'</div>';
     var kgs=Object.keys(S.kg).filter(function(k){return k.indexOf('mangekyo')<0;});
     if(kgs.length||S.mk){h+='<div class="sh-sub">Bloodline training</div>';
       kgs.forEach(function(k){h+='<div class="sh-s"><span>'+esc(D.kgs[k].name)+'</span><div class="tbar"><i style="width:'+clamp(S.kg[k].mastery,0,100)+'%"></i></div><b>'+S.kg[k].mastery+'</b><button class="stbtn sm" data-a="tkg" data-g="'+k+'"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';});
@@ -5392,7 +5393,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.3';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.4';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6119,7 +6120,7 @@ function ninjaTab(){
   h+=satchelHTML();
   h+='<h3>Health</h3>'+act('rest','','😌 Rest','+health, +happiness')+act('hospital','','🏥 Hospital','Costs ryō; treats injuries');
   if(S.injuries.length)h+='<div class="muted">Injuries: '+S.injuries.map(function(j){return j.n;}).join(', ')+'</div>';
-  h+='<h3>Stats</h3><div class="card">'+STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
+  h+='<h3>Stats</h3><div class="card">'+SHOWN_STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
   return h;
 }
 function bloodTab(){

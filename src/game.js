@@ -3,8 +3,9 @@
 'use strict';
 var D = window.SHINOBI_DATA;
 var SAVE_KEY = 'shinobiLifeSave_v2', OLD_SAVE_KEY = 'shinobiLifeSave_v1', GRAVE_KEY = 'shinobiLifeGrave_v1';
-var STATS = D.meta.stats; // 11 ninja stats
-var STAT_LABEL = {chakra_reserve:'Chakra',chakra_control:'Chakra control',strength:'Strength',speed:'Speed',stamina:'Stamina',intelligence:'Intelligence',perception:'Perception',willpower:'Willpower',ninjutsu:'Ninjutsu',genjutsu:'Genjutsu',taijutsu:'Taijutsu'};
+var STATS = D.meta.stats; // 11 ninja stats (v0.3.4: hidden, grow by themselves each level)
+var SHOWN_STATS=['stamina','chakra_reserve']; // the only trainable, visible ones: Health and Chakra
+var STAT_LABEL = {chakra_reserve:'Chakra',chakra_control:'Chakra control',strength:'Strength',speed:'Speed',stamina:'Health',intelligence:'Intelligence',perception:'Perception',willpower:'Willpower',ninjutsu:'Ninjutsu',genjutsu:'Genjutsu',taijutsu:'Taijutsu'};
 var VILLAGES = {
   village_konoha:{n:'Konohagakure',s:'Leaf',kage:'Hokage',e:'🍃'}, village_suna:{n:'Sunagakure',s:'Sand',kage:'Kazekage',e:'🏜️'},
   village_kiri:{n:'Kirigakure',s:'Mist',kage:'Mizukage',e:'🌫️'}, village_iwa:{n:'Iwagakure',s:'Stone',kage:'Tsuchikage',e:'🪨'},
@@ -390,11 +391,11 @@ function gainXP(n,reason){
   if(!S)return {ups:0,sp:0};
   n=Math.round(n*(S.talents.some(function(t){return /XP/.test(t.effect||'');})?1.1:1)); if(!(n>0))return {ups:0,sp:0};
   S.xp+=n; var ups=0,sp=0,stats=[],from=S.level;
-  while(S.xp>=needXP()&&S.level<PROG.maxLevel){S.xp-=needXP();S.level++;ups++;var k=pickA(STATS);S.stats[k]=clamp(S.stats[k]+1,0,100);if(stats.indexOf(k)<0)stats.push(k);}
+  while(S.xp>=needXP()&&S.level<PROG.maxLevel){S.xp-=needXP();S.level++;ups++;STATS.forEach(function(k){S.stats[k]=clamp(S.stats[k]+1,0,100);});}
   if(S.level>=PROG.maxLevel)S.xp=Math.min(S.xp,needXP()-1);
   lastXpMsg='+'+n+' XP'+(reason?' · '+reason:'');
   if(ups){var msg='Level up! Level '+S.level+(ups>1?' (+'+ups+' levels)':'');
-    log('⬆️ '+msg+'.','good'); levelBanner(msg+' · +1 '+stats.map(function(k){return STAT_LABEL[k];}).join(', +1 '));}
+    log('⬆️ '+msg+'.','good'); levelBanner(msg+' · all skills +'+ups);}
   return {ups:ups,sp:sp,xp:n};
 }
 function levelBanner(t){
@@ -937,7 +938,7 @@ function ninjaTab(){
   h+=satchelHTML();
   h+='<h3>Health</h3>'+act('rest','','😌 Rest','+health, +happiness')+act('hospital','','🏥 Hospital','Costs ryō; treats injuries');
   if(S.injuries.length)h+='<div class="muted">Injuries: '+S.injuries.map(function(j){return j.n;}).join(', ')+'</div>';
-  h+='<h3>Stats</h3><div class="card">'+STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
+  h+='<h3>Stats</h3><div class="card">'+SHOWN_STATS.map(function(k){return '<div class="stat"><span>'+STAT_LABEL[k]+'</span><b>'+S.stats[k]+'</b></div>';}).join('')+'<div class="stat"><span>Fights W/L/fled</span><b>'+[S.combats.w,S.combats.l,S.combats.f].join('/')+'</b></div>'+(S.traits.length?'<div class="stat"><span>Traits</span><b style="font-size:11px;text-align:right">'+esc(S.traits.map(traitName).join(', '))+'</b></div>':'')+'<div class="stat"><span>Missions D/C/B/A/S</span><b>'+[S.missions.D,S.missions.C,S.missions.B,S.missions.A,S.missions.S].join('/')+'</b></div></div>';
   return h;
 }
 function bloodTab(){

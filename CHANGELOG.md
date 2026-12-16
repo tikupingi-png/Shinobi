@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.3.4 (2026-12-16) — Only Health and Chakra to train
+- **Stats are hidden** except Health and Chakra. Strength, Speed, Chakra control, Intelligence, Perception, Willpower, Ninjutsu, Genjutsu and Taijutsu now grow by themselves: every level up raises all of them by 1. The Training Ground trains only Health (stamina) and Chakra.
+
 ## v0.3.3 (2026-12-16) — Enemies differ much more
 - **Enemy HP varies by mission rank and fighter type.** A mission above your rank brings much tougher foes, one below it weaker ones. Generic foes now come as Brutes (lots of HP, slow hits), Veterans (tough and steady), Regulars, Specialists (fragile but dangerous) and Rookies (frail). The fight log names the type and their HP. Enemies range from about a third to over twice your HP instead of matching you.
 - Happiness and Reputation bars are back at the top (v0.3.2 removed them by mistake).
