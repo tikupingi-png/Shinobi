@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.4.4 (2026-12-16) — Jutsu damage ranking
+- The top 30 jutsu follow Tiku's approved power order. Golden Wheel Rebirth Explosion 4000, Rinnegan: Planetary Devastation 3600, Truth-Seeking Orbs 2400 (shield 2400), Dual Fusion 2400, Yellow Flash 2200, Reaper Death Seal 2000, Kirin 2000, Magnet Sovereign 2000, Volcano Form and Bone Forest 1900, Ice Age and Reaper's Pact 1800, Flood Dominion 1700, Tsunami Dominion and Dance of the Willow 1600, then 1500 down to 1200 (genjutsu like Reality Bloom and Endless Twilight do less damage but stun 2 turns longer).
+- **Reaper Death Seal** now always ends the fight by sealing the target's soul, unless the target is far too powerful, and it kills the user. Automatic fighting only uses it as a last resort below 15% HP.
+
 ## v0.4.3 (2026-12-16) — Canon family and romance with canon characters
 - Fixed: canon characters had no sex in the data, so all of them counted as male. Canon mothers never appeared, and male players could not court any canon character. Fixed: every character now has a sex, and the opposite-sex romance rule works.
 - Fixed: courting canon characters never worked, because of an age bug. You can now ask out canon characters of any generation, such as Tsunade, Kushina, Mikoto or Jiraiya, if they are within 12 years of your age, you have met them and your bond is 30+. You can't court your own family.

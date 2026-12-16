@@ -5414,7 +5414,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.4.3';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.4.4';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6783,6 +6783,40 @@ socCanonFamily=function(){
 try{famAPI.courtable=courtable;famAPI.courtChar=courtChar;}catch(e){}
 function rmWhy(x){var a=charAgeIn(x,curYear());return {sex:sexOf(x)!==S.sex,age:S.age>=16,free:!hasPartner(),meet:charMeetable(x),adult:a>=16,gap:Math.abs(a-S.age)<=12,fam:!rmIsFamily(x.id)};}
 
+/* ---------- Jutsu damage ranking (dmgrank.js, v0.4.4): Tiku's approved power order ----------
+   Inlined last (DMGRANK placeholder), after every module has added its techniques. Each entry sets a jutsu's total
+   damage; jutsu with several hits keep their split. Reaper Death Seal now always ends the fight (unless the target is
+   far too powerful) and kills the user. */
+var DR_RANK=[ // name (exact), total damage
+ ['Golden Wheel Rebirth Explosion',4000],['Rinnegan: Planetary Devastation',3600],['Truth-Seeking Orbs',2400],['Dual Fusion',2400],['Yellow Flash',2200],
+ ['Reaper Death Seal',2000],['Lightning Release: Kirin',2000],['Magnet Sovereign',2000],['Reaper’s Pact',1800],["Reaper's Pact",1800],['Volcano Form',1900],['Bone Forest',1900],
+ ['Ice Age',1800],['Flood Dominion',1700],['Tsunami Release: Dominion',1600],['Fathomless Dominion',1500],['Dance of the Willow',1600],
+ ['Gold Dust Sovereign',1500],['Storm Sovereign',1500],['Gentle Fist: Thousand Palm Cascade',1500],['White Fang Unbound',1500],['Storm of a Thousand Blades',1500],
+ ['Three-Headed Wolf',1400],['Titan Akimichi',1400],['Torrent Body',1400],['Hornet Sovereign',1300],['The Secret Hand',1300],['Chakra Master',1200],['Grand Professor',1200],
+ ['Reality Bloom',1200],['Endless Twilight',1200]];
+var DR_STUN={'Reality Bloom':1,'Endless Twilight':1}; // genjutsu: less damage, longer stun
+function drSet(T,tot){var ds=(T.e||[]).filter(function(x){return x.k==='d';}),sum=ds.reduce(function(a,x){return a+(x.p||0);},0);if(!ds.length)return false;
+  ds.forEach(function(x){x.p=Math.round(sum>0?x.p*tot/sum:tot/ds.length);});if(T.p>0)T.p=ds[0].p;
+  if(T.d)T.d=String(T.d).replace(/\b\d{3,4} power\b/,tot+' power').replace(/\(\d{4} total\)/,'('+tot+' total)');return true;}
+function drApply(){var by={};Object.keys(D.techs).forEach(function(id){var n=D.techs[id].n;(by[n]=by[n]||[]).push(id);});var done=[];
+  DR_RANK.forEach(function(r){(by[r[0]]||[]).forEach(function(id){if(id.indexOf('@')>=0)return;var T=D.techs[id];if(drSet(T,r[1]))done.push(id);
+    if(DR_STUN[r[0]])(T.e||[]).forEach(function(x){if(x.k==='t')x.t=(x.t||3)+2;});});});
+  if(D.techs.tq_hyuga_tenseigan_orbs)(D.techs.tq_hyuga_tenseigan_orbs.e||[]).forEach(function(x){if(x.k==='s')x.v=2400;});
+  return done;}
+var DR_DONE=drApply();
+/* Reaper Death Seal: the target's soul is sealed (fight over) and the user dies */
+var DR_REAPER='tq_uzumaki_reaper_death_seal';
+var _drDo=doAction;doAction=function(c,f,o,act){var used=act==='t:'+DR_REAPER,cd0=used?(f.cds[act]||0):0,ch0=f.ch,ohp=o.hp;var r=_drDo.apply(this,arguments);
+  if(used&&!c.over&&((f.cds[act]||0)>cd0||f.ch<ch0)&&!c.reaper){var huge=o.maxhp>=f.maxhp*2.2||(o===c.e&&typeof cbIsKage==='function'&&cbIsKage(c.spec.enemy)&&c.ratio>=1.5);
+    if(!huge){o.hp=0;c.sealed=o.isP?'p':'e';c.reaper=f.isP?'p':'e';f.hp=Math.max(1,f.hp);c.log.push('💀 The Shinigami tears out '+(o.isP?'your':o.name+'’s')+' soul and seals it in its belly. The price is '+(f.isP?'your':'the user’s')+' own soul.');}}
+  return r;};
+var _drFin=finish;finish=function(c,res){var was=c.over;var r=_drFin.apply(this,arguments);
+  if(!was&&c.reaper&&S&&S.alive){if(c.reaper==='p')die('Gave their soul to the Reaper Death Seal');else if(c.lethal&&!c.spar)die('Soul sealed by the Reaper Death Seal');}return r;};
+try{combatAPI.finish=finish;combatAPI.mkMove=mkMove;}catch(e){}
+/* automatic fighting never throws your life away: the AI only uses a soul-costing seal as a last resort (under 15% HP) */
+var _drAI=aiPick;aiPick=function(c,f,o,allowFlee){var a=_drAI.apply(this,arguments);if(a==='t:'+DR_REAPER&&f.hp>f.maxhp*0.15){var alt=(f.moves||[]).filter(function(m){return m.id!==a&&(f.cds[m.id]||0)<=0&&f.ch>=(m.cost||0)&&(D.techs[m.id.slice(2)]||{}).g==='off';})[0];return alt?alt.id:'basic';}return a;};
+try{combatAPI.aiPick=aiPick;}catch(e){}
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -6948,7 +6982,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,seq:sealSeq,learn:sealLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,seq:sealSeq,learn:sealLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();
