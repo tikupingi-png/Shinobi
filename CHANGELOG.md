@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.3.8 (2026-12-16) — Uzushiogakure can be saved
+- Uzushiogakure now stands until the Second Shinobi World War and falls 3 years into it (year 39 by default), not after the First War.
+- If you live in Uzushio, spies warn you 4 years before the attack. Its leaders (Village Leader, Jōnin and up) choose how to prepare each year: barrier seals, an alliance with Konoha, envoys to Kiri, Kumo and Iwa, evacuating the scrolls and children, or striking the enemy fleet first. Lower ranks can help reinforce the seals. With enough defence the attack is called off or beaten back in a last battle, and Uzushio survives on the map for the rest of your life. If it falls, you flee to Konoha with the survivors.
+
 ## v0.3.7 (2026-12-16) — Map button
 - A big gold **🗺️ Map** button now floats above the bottom bar on every screen, instead of the small icon in the year bar.
 

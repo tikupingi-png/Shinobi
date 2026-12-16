@@ -1,4 +1,4 @@
-// v0.2.28: Uzumaki events must not talk about Uzushio's fall before it happens (fall = end of the First Shinobi World War).
+// v0.2.28: Uzumaki events must not talk about Uzushio's fall before it happens (v0.3.8: fall = 3 years into the Second Shinobi World War).
 // Usage: node tools/smoke-uzushio.js   (reads ../index.html)
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const APP=path.join(__dirname,'..');const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
@@ -8,14 +8,14 @@ const els={},store={},ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confir
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(scripts[0],ctx);vm.runInContext(scripts[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA;const fail=m=>{console.error('SMOKE-UZUSHIO FAIL: '+m);process.exit(1);};
 const FALL=/fall|survivor|fallen|burn Uzushio|homeland|memorial/i;
-const fy=G.uzFallYear();const ww1=ctx.SLWars&&ctx.SLWars.list?ctx.SLWars.list[0]:null;
-if(!(fy===21&&(!ww1||ww1.e===fy)))fail('fall year '+fy+' vs WW1 end '+(ww1&&ww1.e));
+const fy=G.uzFallYear();const ww2=ctx.SLWars&&ctx.SLWars.list?ctx.SLWars.list[1]:null;
+if(!(fy===39&&(!ww2||ww2.s+3===fy)))fail('fall year '+fy+' vs WW2 start+3 '+(ww2&&ww2.s)); // v0.3.8: Uzushio falls during the Second War
 const uz=D.clans.find(c=>c.id==='clan_uzumaki');const orig=uz.events.find(e=>e.id==='ev_uzumaki_02_whirlpool_oath');
 if(!/Uzushio's fall/.test(orig.desc))fail('data.js oath text changed?');
 // 1. founding-era Uzushio Uzumaki child: every year before the fall, no post-fall text in any picked event
 let seenPre=0,picks=0;
 for(let life=0;life<40;life++){G.newLife({name:'U'+life,clan:'clan_uzumaki',village:'village_uzushio',by:life%6,sex:life%2?'m':'f'});const S=G.state();
-  for(let age=S.age;age<=21;age++){S.age=age;const y=G.curYear();S.done={};
+  for(let age=S.age;age<=fy;age++){S.age=age;const y=G.curYear();S.done={};
     for(let k=0;k<30;k++){const e=G.pickClanEvent();if(!e)continue;picks++;const txt=e.name+' '+e.desc;
       if(y<=fy&&FALL.test(txt))fail('year '+y+' (before/at the fall '+fy+') shows post-fall text: '+e.id+': '+e.desc);
       if(e.id==='ev_uzumaki_02_whirlpool_oath'&&y<=fy){seenPre++;if(!/protect Uzushio/.test(e.desc)||e.name!=='The Whirlpool Oath'||e.choices.length!==orig.choices.length)fail('pre-fall oath variant wrong: '+JSON.stringify(e));}}}

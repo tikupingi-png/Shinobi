@@ -919,8 +919,9 @@ function famDeath(f){
 var EV_MIN_YEAR={ev_senju_05_founder_memorial:27}; // memorial for the founders only after Hashirama has died
 /* v0.2.28: Uzushio falls at the end of the First Shinobi World War (tl3 WW1 end, or the Hokage-changed end saved in S.wars.ww1).
    Uzumaki events that assume the fall only fire after that year; before it, a pre-fall variant is shown instead (same id, choices and effects). */
-function uzFallYear(){var w=WARS[0]||{e:21},e=w.e;try{if(S&&S.wars&&S.wars.ww1&&isFinite(+S.wars.ww1.e))e=+S.wars.ww1.e;}catch(x){}return e;}
-function uzFallen(y){return (y==null?curYear():y)>uzFallYear();}
+// v0.3.8 (Tiku): Uzushiogakure stands until the Second Shinobi World War and falls 3 years into it, unless its leaders save it (uzu.js).
+function uzFallYear(){var w=WARS[1]||{s:36},st=w.s;try{if(S&&S.wars&&S.wars.ww2&&isFinite(+S.wars.ww2.s))st=+S.wars.ww2.s;}catch(x){}return st+3;}
+function uzFallen(y){if(S&&S.uz&&S.uz.saved)return false;return (y==null?curYear():y)>uzFallYear();}
 var EV_POSTFALL={ev_uzumaki_02_whirlpool_oath:1,ev_uzumaki_03_fallen_homeland_envoy:1,ev_uzumaki_04_terumi_overture:1,ev_uzumaki_08_survivors_quarter:1};
 var EV_PREFALL={ev_uzumaki_02_whirlpool_oath:{name:'The Whirlpool Oath',desc:'Once a year the clan gathers at the great whirlpool off Uzushio’s shore.\nThe elders speak of the village’s seals and of the allies who stand with it, and the youngest step forward one by one.\nYou are asked whether you will swear to protect Uzushio.'}};
 function evVariant(e){if(!e||!EV_POSTFALL[e.id]||uzFallen())return e;var v=EV_PREFALL[e.id];if(!v)return null;var o={},k;for(k in e)o[k]=e[k];o.name=v.name;o.desc=v.desc;o.prefall=1;return o;}
@@ -5413,7 +5414,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.7';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.8';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6212,6 +6213,46 @@ var _srkAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_srkAge.apply(this,argu
 var _srkMenu=menu; menu=function(){_srkMenu();var cl=$('m-close');if(!cl||!S)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-srk">📜 S-rank storylines & prisoners</button>');$('m-srk').onclick=function(){$('menu').classList.remove('on');srkList();};};
 combatAPI.newCombat=newCombat;combatAPI.finish=finish;
 
+/* ---------- v0.3.8 Uzushiogakure can be saved (Tiku: "Uzu still exists till the second war, and if you play as Uzukage or a high-ranking
+   member you can prevent the destruction"). Uzushio stands until 3 years into the Second Shinobi World War (uzFallYear in game.js).
+   In the 4 years before, Kiri, Kumo and Iwa plot against it. Leaders of Uzushio (Village Leader, Jōnin and up, or the Uzumaki clan head)
+   choose how to prepare: barrier seals, a Konoha alliance, diplomacy, evacuation, a pre-emptive strike. Lower ranks can still help.
+   Enough defence and the attack is called off, or beaten back in a last battle: Uzushio survives for the rest of that life (S.uz.saved).
+   Otherwise it falls and its people flee to Konoha. State: S.uz={def,warned,saved,fell,evac,y}. ---------- */
+function uzEnsure(){if(!S.uz||typeof S.uz!=='object')S.uz={def:0};return S.uz;}
+function uzLeader(){return S.village==='village_uzushio'&&((RANK_IDX[S.rank]||0)>=5||S.rank==='kage'||(S.pol&&/head/i.test(S.pol.post||'')));}
+function uzPrepChoices(lead){var u=uzEnsure(),fy=uzFallYear(),ch=[];
+  function add(t,fn){ch.push({text:t,fn:fn});}
+  if(lead){
+    add('🔰 Strengthen the barrier seals (10,000 ryō)',function(){if(S.ryo<10000){u.def+=8;log('🔰 Without money the seal masters do what they can (defence +8).','info');return;}S.ryo-=10000;u.def+=25;log('🔰 New barrier seals ring the island (defence +25).','good');});
+    add('🍃 Ask Konoha for an alliance',function(){var ok=R()<(S.rep>=40?0.75:0.5);u.def+=ok?22:5;if(ok)u.konoha=1;log(ok?'🍃 Konoha swears to defend its Uzumaki cousins (defence +22).':'🍃 Konoha is busy with its own war and only sends a few teams (defence +5).',ok?'good':'info');});
+    add('🕊️ Send envoys to Kiri, Kumo and Iwa',function(){var ok=R()<0.45;u.def+=ok?18:0;log(ok?'🕊️ Your envoys sow doubt among the three villages (defence +18).':'🕊️ Your envoys are turned away at every border.',ok?'good':'bad');});
+    add('📦 Evacuate the sealing scrolls and the children',function(){u.evac=1;u.def+=5;log('📦 The scrolls and the children are moved to safety, whatever happens now.','info');});
+    add('⚔️ Strike first at the gathering fleet',function(){fight({kind:'mission',rank:'A',title:'⚔️ Pre-emptive strike on the enemy fleet',enemy:genEnemy('A'),lethal:true,deathChance:0.08,deathCause:'Killed striking the fleet that threatened Uzushio',
+      onEnd:function(r){if(r==='win'){u.def+=30;log('⚔️ The enemy fleet burns before it can sail (defence +30).','good');}else{u.def+=5;log('⚔️ The strike failed, but it bought a little time (defence +5).','bad');}}});});
+  } else {
+    add('🔰 Help the seal masters reinforce the barrier',function(){u.def+=8;gainXP(60,'reinforcing Uzushio');log('🔰 You spend the year carving seals with the masters (defence +8).','good');});
+    add('🗣️ Warn your superiors about what you have heard',function(){u.def+=4;S.rep+=2;log('🗣️ Your warning reaches the leaders (defence +4).','info');});
+    add('🎒 Train for the coming fight',function(){gainXP(90,'training for war');log('🎒 You train hard for the war you know is coming.','info');});
+  }
+  return ch;}
+function uzYear(){if(!S||!S.alive||S.village!=='village_uzushio')return;var u=uzEnsure(),y=curYear(),fy=uzFallYear();if(u.saved||u.fell||u.y===y)return;u.y=y;
+  if(y>=fy-4&&y<fy){var lead=uzLeader(),left=fy-y;
+    queueModal({title:'🌀 Shadows over Uzushio',text:(u.warned?'':'Spies report that Kiri, Kumo and Iwa fear the Uzumaki sealing arts and are preparing to destroy Uzushiogakure together. ')+'The attack could come in '+left+' year'+(left===1?'':'s')+'. Defence so far: '+Math.round(u.def)+(lead?'. As one of Uzushio’s leaders, how do you prepare?':'. What do you do?'),choices:uzPrepChoices(lead)});
+    u.warned=1;return;}
+  if(y===fy){var lead2=uzLeader();
+    if(u.def>=90){u.saved=y;S.rep+=15;log('🌀 Seeing Uzushio’s seals, allies and readiness, the three villages call off their attack. Uzushiogakure survives!','good');return;}
+    if(u.def>=55||(lead2&&u.def>=40)){queueModal({title:'🌀 The siege of Uzushio',text:'The fleets of Kiri, Kumo and Iwa surround the island. Your preparations hold the outer seals. Everything rests on the last battle.',choices:[
+      {text:'⚔️ Lead the defence',fn:function(){fight({kind:'mission',rank:'S',title:'🌀 Last stand at Uzushio',enemy:genEnemy('S'),lethal:true,deathChance:0.15,deathCause:'Fell defending Uzushiogakure',
+        onEnd:function(r){if(r==='win'||(r!=='lose'&&u.def>=70)){u.saved=y;S.rep+=20;gainXP(400,'saving Uzushio');log('🌀 The attackers break against the seals and your defence. Uzushiogakure survives the war!','good');}else uzFall(u);}});}},
+      {text:'🚢 Evacuate everyone instead',fn:function(){u.evac=1;uzFall(u);}}]});return;}
+    uzFall(u);}}
+function uzFall(u){u.fell=curYear();var y=curYear();
+  log('🔥 Uzushiogakure falls to Kiri, Kumo and Iwa.'+(u.evac?' The scrolls and the children were saved.':''),'bad');
+  if(S.village==='village_uzushio'&&S.alive){S.village='village_konoha';S.rep=Math.max(0,S.rep-5);if(!u.evac)(S.family||[]).forEach(function(f){if(f.alive&&!f.charId&&R()<0.25){famDeath(f);log('🔥 '+f.name+' was lost when Uzushio fell.','bad');}});
+    log('🍃 You flee with the survivors to Konohagakure, which takes in the Uzumaki.','info');}}
+var _uzAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_uzAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{uzYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -6377,7 +6418,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,seq:sealSeq,learn:sealLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,seq:sealSeq,learn:sealLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();
