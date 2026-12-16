@@ -47,7 +47,7 @@ socCanonFamily=function(){
       (S.tree[S.myNode].parents||[]).forEach(function(p){if(S.tree[p])S.tree[p].kids.push(nid);});put(nf,s);}}
   S.flags.canonFam=used;
   if(used){ // the birth entry already named the generated parents: rewrite it with the real ones
-    S.family.forEach(function(f){var o=old[f.id];if(!o||o===f.name)return;(S.log||[]).forEach(function(l){if(l&&typeof l.t==='string'&&l.t.indexOf(o)>=0)l.t=l.t.split(o).join(f.name);else if(typeof l==='string'&&l.indexOf(o)>=0){var i=S.log.indexOf(l);S.log[i]=l.split(o).join(f.name);}});});
+    S.family.forEach(function(f){var o=old[f.id];if(!o||o===f.name||(f.id!=='f_father'&&f.id!=='f_mother'))return;(S.log||[]).forEach(function(l){if(l&&typeof l.t==='string'&&l.t.indexOf(o)>=0)l.t=l.t.split(o).join(f.name);else if(typeof l==='string'&&l.indexOf(o)>=0){var i=S.log.indexOf(l);S.log[i]=l.split(o).join(f.name);}});});
     log('👪 Your family: '+S.family.filter(function(f){return f.canon;}).map(function(f){return f.role+' '+f.name;}).join(', ')+'.','info');}
 };
 try{famAPI.courtable=courtable;famAPI.courtChar=courtChar;}catch(e){}

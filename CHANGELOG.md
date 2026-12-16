@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.4.8 (2026-12-16) — Old dating removed, doubled buttons removed
+- The old dating system is gone: no more list of people who might be right for you, starting to date, dates, proposing or breaking up. You marry by proposing to a canon character you're close to (People → Interact → 💍 Propose, bond 60+), by accepting an arranged match your family offers (ages 20 to 40), or through a clan alliance. In old saves, a partner you were dating becomes your spouse.
+- Doubled menu entries removed. Family tree and Graveyard stay in the People tab; Life timeline, Battle log replay and World map stay in the year bar; Clan head powers stay on the Ninja tab card.
+
 ## v0.4.7 (2026-12-16) — Modes: Tailed Beast, Sage, Lightning Chakra
 - New ⚡ Modes branch, unlocked by story. Each mode can be used once per fight.
 - **Lightning Chakra Mode:** you get it at Lightning mastery 4. Costs a quarter of your chakra and lasts 4 turns: +40% Taijutsu damage, 15% less damage taken, more speed.

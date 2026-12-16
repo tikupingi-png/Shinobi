@@ -15,7 +15,7 @@ for(let i=0;i<n;i++){G.newLife({name:'F'+i,clan:'clan_uchiha',village:'village_k
 console.log('Uchiha born 58: canon father '+fa+'/'+n+', canon mother '+mo+'/'+n+', birth log names real parents '+birthOk+'/'+n);
 if(fa<25||mo<20)fail('canon family not very likely');if(birthOk<n)fail('birth log names wrong parents');
 // 2. a man can court Tsunade, Kushina and Mikoto (bond 30+, met); a woman cannot (opposite sex only); nobody courts their own canon parent
-const tryCourt=(sex,id,by,age)=>{G.newLife({name:'C',clan:'clan_nara',village:'village_konoha',sex:sex,by:by});const S=G.state();S.age=age;S.flags.canonFam=1;const nn=G.npc?G.npc(id):(S.npc[id]=S.npc[id]||{rel:0});S.npc[id]=Object.assign(S.npc[id]||{},{rel:60,met:1,mt:{how:'test',y:by}});S.rp=99;S.partner=null;G.fam.courtChar(id);return S.partner&&S.partner.charId===id;};
+const tryCourt=(sex,id,by,age)=>{G.newLife({name:'C',clan:'clan_nara',village:'village_konoha',sex:sex,by:by});const S=G.state();S.age=age;S.flags.canonFam=1;const nn=G.npc?G.npc(id):(S.npc[id]=S.npc[id]||{rel:0});S.npc[id]=Object.assign(S.npc[id]||{},{rel:60,met:1,mt:{how:'test',y:by}});S.rp=99;S.partner=null;for(let k=0;k<8&&!S.partner;k++){S.npc[id].rel=90;G.fam.courtChar(id);}return S.partner&&S.partner.charId===id&&S.partner.status==='married';};
 if(typeof G.fam.courtChar!=='function')fail('no courtChar api');
 if(!tryCourt('m','char_tsunade_senju',22,26))fail('man cannot court Tsunade');
 if(!tryCourt('m','char_kushina_uzumaki',36,22))fail('man cannot court Kushina');
