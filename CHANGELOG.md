@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.3.1 (2026-12-16) — Quality of life update, part 2: world map and Kage powers
+- **World map** (🗺️ on the year bar and in the menu): 18 territories with terrain, the villages that hold them, and dashed lines showing who fights whom (your wars, wars between other villages and the Shinobi World War). Tap a territory for its land, owner and relations. Territory changes hands through peace deals and lost fronts.
+- **Villages tab:** your village's relations with every other village. As Kage you get 3 Kage actions a year: send envoys (calm a village that is preparing for war and prevent it), form alliances, declare non-canon wars, betray an ally with a surprise attack, help an ally in its own war, and negotiate peace (white peace, demand reparations or territory when your front is strong, or pay reparations).
+- **Hostile villages warn first:** spies report a village preparing for war; unless relations recover by next year, it declares war. Other villages also fight each other.
+- **Forces tab (Kage):** your village's Genin, Chūnin, Jōnin and ANBU, how many are free, and who you send to each front (−10 to +10 steps, e.g. 50 Jōnin, 10 Chūnin, 1 ANBU), which clans fight where, and the village powerhouses (its A- and S-rank canon shinobi) you send. Promote Genin to Chūnin, Chūnin to Jōnin and Jōnin to ANBU. The Kage can take the field at a front.
+- **Fronts move every year:** each front's strength shifts with the forces on it. A beaten village sues for peace and its front closes while the war goes on at the other fronts, so you can move those units elsewhere. A collapsed front loses territory and reparations.
+- **Serve at a front:** Genin and above choose a front when their village is at war and stay there for the year, fighting a battle that moves the front.
+- A 👑 Kage powers card on the Ninja tab links to villages, forces and the map. Old saves get a world the first time it is needed.
+
 ## v0.3.0 (2026-12-16) — Quality of life update, part 1
 - **Jutsu mastery replaces skill points:** 8 mastery tracks (Fire, Water, Wind, Earth, Lightning, Taijutsu, Genjutsu, Clan & Bloodline), level 1–5. D/C-rank jutsu need level 1, B needs 2, A needs 3, S needs 5. Using a track's jutsu in fights, practising them, training the track in the Training Ground and yearly study raise it. Skill points, level gates and stat minimums for jutsu are gone; nature limits, prerequisites, Kekkei Genkai and clan standing still apply. Old saves keep every jutsu they know, their tracks start at the level of their best jutsu, and unspent skill points become mastery.
 - **Learning is a mini-game:** form the hand seals in order against the clock (3 seals for D-rank up to 10 for S-rank; mistakes cost a life). Taijutsu is a timing combo instead. A sensei guiding you keeps the seals visible and slows the combo. Jutsu sources are unchanged (tree, Library scrolls, drops, sensei).

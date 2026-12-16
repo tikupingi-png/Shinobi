@@ -318,3 +318,18 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .pcard .actchip{margin-top:6px;padding:5px 10px;font-size:12px;background:#ffffff14;color:var(--text)}
 .mb-card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}.mb-r{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:8px}
 .mb-l{display:grid;grid-template-columns:92px 1fr;gap:6px;padding:5px 0;border-top:1px solid var(--border);font-size:13px}.mb-l span{color:var(--muted)}.mb-l b{font-weight:600}
+/* v0.3.1 world map + Kage powers */
+.wd-map{width:100%;height:auto;border-radius:10px;display:block;margin:6px 0;touch-action:manipulation}
+.wd-map polygon{cursor:pointer;transition:fill-opacity .15s}
+.wd-map polygon:hover{fill-opacity:.95}
+.wd-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;margin:4px 0 8px}
+.wd-leg span{display:inline-flex;align-items:center;gap:4px}
+.wd-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.wd-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wd-f{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+.wd-f small{opacity:.65}
+.wd-dep{display:flex;align-items:center;gap:6px;margin:4px 0}
+.wd-dep span{width:56px;font-size:12px}
+.wd-dep b{min-width:34px;text-align:center}
+.actchip.on{background:var(--gold,#e3b341);color:#16131a}
+.wd-map text,.wd-map line,.wd-map circle,.wd-map path{pointer-events:none}
