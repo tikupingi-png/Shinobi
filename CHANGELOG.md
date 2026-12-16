@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.0 (2026-12-16) — Bigger skill trees
+- Small kekkei genkai trees now have 10+ jutsu. Eternal Mangekyō went from 1 to 10 (Yata Mirror, Totsuka Blade, Indra's Arrow 2400...), and Magnet, Boil, Gold Dust and Hydrification also have 10 or more.
+- Every clan tree has 8 more jutsu (208 in all), mostly canon techniques. Some examples: Uchiha Majestic Destroyer Flame, Senju Nativity of a World of Trees, Hyūga Twin Lion Fists and Mountain Crusher, Nara Shadow Sewing and Shadow Gathering, Akimichi Butterfly Bullet Bombing, Inuzuka Fang Passing Fang, Kaguya Dance of the Larch and Clematis, Yuki Crystal Ice Mirrors, Shimura Vacuum Great Sphere and Reverse Four Symbols Sealing, Terumi Lava Globs, and more for every clan and the clanless tree.
+- A jutsu named after another one (like Shadow Imitation: Hold) now needs its base jutsu first.
+
 ## v0.4.9 (2026-12-16) — 7 new kekkei genkai
 - New bloodlines, each with 10 jutsu from D to S rank in its own branch. The branch shows up in your tree once you awaken the bloodline, and its stages unlock the ranks:
   - 💥 **Explosion Release** (Iwa, 6%): clay spiders, birds, C2 Dragon, C3, C4 Karura, C0.
