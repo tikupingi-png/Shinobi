@@ -15,7 +15,7 @@ if(fell<n*0.5)fail('Genin-only Uzushio rarely falls: '+fell+'/'+n);if(moved!==fe
 console.log('Genin lives: Uzushio fell '+fell+'/'+n+' (saved '+saved+'), survivors moved to Konoha: OK');
 // 2. leaders who prepare (always pick the strongest options) save it more often
 let sv=0,m=0;
-for(let i=0;i<40;i++){G.newLife({name:'L'+i,clan:'clan_uzumaki',village:'village_uzushio',sex:'m',by:14});const S=G.state();S.rank='jonin';S.level=50;S.ryo=999999;S.rep=60;
+for(let i=0;i<40;i++){G.newLife({name:'L'+i,clan:'clan_uzumaki',village:'village_uzushio',sex:'m',by:14});const S=G.state();S.age=20;S.rank='jonin';S.level=50;S.ryo=999999;S.rep=60;
   while(S.alive&&G.curYear()<fy+1){G.ageUp();S.rank='jonin';}if(!S.alive)continue;m++;if(S.uz.saved)sv++;}
 if(!(sv/m>saved/Math.max(1,n)))fail('leaders do not save Uzushio more often: '+sv+'/'+m+' vs '+saved+'/'+n);if(!U.leader&&true)fail('no leader api');
 console.log('Jōnin leaders saved Uzushio in '+sv+'/'+m+' lives: OK');

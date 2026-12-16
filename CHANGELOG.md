@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.4.0 (2026-12-16) — Canon story events
+- 26 story events from the canon timeline, each with strict prerequisites, and many let you change history:
+  - **Uchiha massacre**: an Uchiha clan head with good standing and a good name in the village averts the coup, so the massacre never happens (Fugaku and Shisui live). Others can mediate (needs a close bond with Itachi or Shisui, or great renown) or protect Shisui from Danzō. If it still happens and you are Uchiha, you face Itachi that night.
+  - **Nine-Tails attack** (strong players can drive off the masked man and save Kushina), **Akatsuki recruitment**, **Orochimaru’s experiments**, **Root**, **Chūnin Exam invasion** (strong Jōnin can save the Third Hokage), **Pain’s assault** (strong players can stop it), **Fourth War Edo Tensei** (your dead family can come back), **Kiri bloodline purge**, **missing-nin bounty hunters**, **your own Genin team as sensei**, **your child’s Chūnin Exam**.
+  - **Hyūga branch house seal**, **Hyūga Affair** (save Hizashi), **Kannabi Bridge** and **Rin and the Three-Tails** (only for Team Minato and Rin’s teammates, very likely there; Obito and Rin can be saved), **the Sannin vs Hanzō** (Konoha players strong enough fight beside them), **Land of Waves** (very likely for Team Kakashi; spare Haku), **Sasuke retrieval**, **Five Kage Summit**, **Akatsuki’s tailed-beast hunt**, **Rain civil war** (save Yahiko), **Suna’s false Kazekage** (free the real one), and an **Academy rival** who turns into a nemesis.
+- Canon characters you save stay alive in your world, and disasters you prevent are removed from the year news.
+
 ## v0.3.9 (2026-12-16) — Become clan head by force
 - Anyone strong enough (age 16+, level 15+) can challenge their clan head to a real duel, no standing needed. Canon heads (Hiashi, Fugaku, Shikaku...) fight hard. Win and you take the headship; how the clan reacts depends on your standing. Failing means a 3-year wait.
 - Clan heads get a **👑 Clan head powers** card on the Ninja tab (also in the menu) with 3 clan actions a year: teach or lock clan secrets, arrange marriages, back or oppose the Kage in council, send the clan army on missions or to the front, exile or pardon members, build training grounds and a library, name your heir, make peace or start feuds with other clans, absorb a weakened clan, plan a coup, seal the branch members, and transplant clan eyes.
