@@ -43,13 +43,13 @@ if(!pw){console.log('SMOKE-SOCIAL OK (no browser)');process.exit(0);}
   await dismiss();for(let i=0;i<14;i++){await pg.click('#age-btn');await pg.waitForTimeout(40);await dismiss();}
   await pg.evaluate(()=>{const G=window.ShinobiLife,D=window.SHINOBI_DATA;D.chars.filter(c=>G.charMeetable(c,G.curYear())).slice(0,4).forEach(c=>G.meetChar(c.id,'test'));});
   await pg.click('.tab[data-t="people"]');await pg.waitForTimeout(200);
-  const faces=await pg.$$eval('#main .pcard svg.face',x=>x.length);if(faces<4)fail('People cards with faces: '+faces);
+  const faces=await pg.$$eval('#main .pcard',x=>x.length);if(faces<4)fail('People cards: '+faces);if(await pg.$('svg.face'))fail('drawn faces should be gone');
   const emo=await pg.$$eval('#main .chip.emo',x=>x.length);if(!emo)fail('no emotion chips');
   const ib=await pg.$('#main [data-a="soc"][data-g^="c|"]');if(!ib)fail('no Interact button for a canon character');await ib.click();await pg.waitForTimeout(150);
   const opts=await pg.$$eval('#mbox [data-soc]',x=>x.map(b=>b.textContent));if(opts.length<10)fail('Interact menu has '+opts.length+' options');
   await pg.click('#mbox [data-soc="compliment"]');await pg.waitForTimeout(150);const t=await pg.$eval('#mbox',e=>e.innerText);if(!t.trim())fail('no interaction result');
   await pg.screenshot({path:'/tmp/social.png'});await dismiss();
   await pg.click('#main [data-a="soc"][data-g^="f|"]');await pg.waitForTimeout(150);const fo=await pg.$$eval('#mbox [data-soc]',x=>x.length);if(fo<9)fail('family Interact options '+fo);await dismiss();
-  console.log('browser: '+faces+' faces, '+emo+' emotion chips, Interact menu '+opts.length+' options (family '+fo+'): OK');
+  console.log('browser: '+faces+' cards (no faces), '+emo+' emotion chips, Interact menu '+opts.length+' options (family '+fo+'): OK');
   if(errs.length)fail('page errors: '+errs.slice(0,3).join(' | '));await b.close();console.log('SMOKE-SOCIAL OK');
 })().catch(e=>fail(e.stack||e.message));

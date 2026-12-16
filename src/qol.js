@@ -1,5 +1,5 @@
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.1';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.2';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -90,7 +90,7 @@ function replay(B){
 }
 /* ----- family tree view: a drawn tree (generations, couples, children) with faces ----- */
 function ftPerson(n){var me=n.self,cls='ft-p'+(me?' me':'')+(n.alive===false?' dead':'');
-  return '<div class="'+cls+'">'+personFace({id:n.id,name:n.name,clan:n.clan,age:n.age,sex:n.sex||(me?S.sex:null),alive:n.alive},{size:34,rel:me?null:50,emo:n.alive===false?'dead':me?null:'neutral'})+'<b>'+esc(String(n.name).split(' ')[0])+(me?' (you)':'')+'</b><small>'+(n.clan&&n.clan!=='clanless'?esc(cname(n.clan).replace(/ clan$/,''))+' · ':'')+(n.alive===false?'† ':'')+(n.age!=null?n.age:'')+(n.rank&&!me?' · '+esc(n.rank):'')+'</small></div>';}
+  return '<div class="'+cls+'">'+''+'<b>'+esc(String(n.name).split(' ')[0])+(me?' (you)':'')+'</b><small>'+(n.clan&&n.clan!=='clanless'?esc(cname(n.clan).replace(/ clan$/,''))+' · ':'')+(n.alive===false?'† ':'')+(n.age!=null?n.age:'')+(n.rank&&!me?' · '+esc(n.rank):'')+'</small></div>';}
 function treeHTML(){
   syncTree();var T=S.tree,seen={};
   function unit(id){var n=T[id];if(!n||seen[id])return '';seen[id]=1;var sp=n.spouse&&T[n.spouse];if(sp)seen[sp.id]=1;
@@ -112,7 +112,6 @@ function peopleFilter(){var q=QOL.pq.trim().toLowerCase(),mn=$('main');if(!mn||!
 /* ----- render hooks: header face, year bar tools, People search ----- */
 var _qolRender=render; render=function(){
   _qolRender();if(HEADLESS||!S)return;
-  var cr=$('crest');if(cr&&cr.querySelector)cr.innerHTML=playerFace(36);
   var yb=$('yearbar');if(yb&&yb.querySelector&&!yb.querySelector('.yb-t')){var t=yb.textContent;yb.innerHTML='<span class="yb-y">'+esc(t)+'</span><span class="yb-t"><button data-yb="tl" title="Life timeline">🕰️</button>'+(S.alive?'<button data-yb="next" title="Age up to the next event">⏩</button>':'')+'<button data-yb="bl" title="Battle log">📼</button></span>';
     Array.prototype.forEach.call(yb.querySelectorAll('[data-yb]'),function(b){b.onclick=function(){var k=b.getAttribute('data-yb');if(modalOn)return;if(k==='tl')timelineModal();if(k==='next')ageToNext();if(k==='bl')battlesModal();};});}
   if(tab==='people'){var mn=$('main');if(!mn.querySelector)return;var h2=mn.querySelector('h2');if(h2&&!$('pp-q')){h2.insertAdjacentHTML('afterend',peopleSearchBar());}

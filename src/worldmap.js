@@ -2,27 +2,32 @@
    wars you start, peace with reparations or territory, betrayal, helping allies); forces you send to each front (Genin/Chūnin/Jōnin/ANBU,
    clans, named powerhouses); promotions. Shinobi at a front stay there for the year. Canon World Wars stay in wars.js / warfoes.js;
    these are the non-canon wars and the map that shows both. State: S.world (created lazily; old saves are fine). ---------- */
-var WR=[ // regions on a 400x300 map (north up): id, name, land, default owner, terrain, polygon, label xy
- ['snow','Land of Snow','Snow','village_yuki_country','snow','150,6 250,6 240,34 160,36',[200,22]],
- ['iwa','Iwagakure','Earth','village_iwa','mountain','8,8 140,8 150,70 96,92 8,96',[62,50]],
- ['earth_e','Eastern Earth','Earth','village_iwa','mountain','140,8 150,6 160,36 182,70 150,70',[156,46]],
- ['kumo','Kumogakure','Lightning','village_kumo','mountain','262,8 392,8 392,80 318,86 270,52',[334,44]],
- ['light_s','Southern Lightning','Lightning','village_kumo','forest','250,6 262,8 270,52 318,86 300,104 252,92 240,34',[270,68]],
- ['kusa','Kusagakure','Grass','village_kusa','plains','150,70 182,70 204,94 196,124 156,128 132,104',[168,100]],
- ['taki','Takigakure','Waterfall','village_taki','forest','182,70 240,34 252,92 236,112 204,94',[220,80]],
- ['oto','Rice Fields (Oto)','Rice','village_oto','plains','252,92 300,104 306,140 266,146 236,112',[272,122]],
- ['ame','Amegakure','Rain','village_ame','rain','96,92 150,70 132,104 156,128 150,170 106,176 74,134',[118,136]],
- ['suna','Sunagakure','Wind','village_suna','desert','8,96 96,92 74,134 106,176 96,292 8,292',[46,200]],
- ['wind_e','Eastern Wind','Wind','village_suna','desert','106,176 150,170 172,206 166,292 96,292',[132,240]],
- ['fire_w','Western Fire','Fire','village_konoha','forest','150,170 156,128 196,124 210,170 196,218 172,206',[180,176]],
- ['fire_n','Northern Fire','Fire','village_konoha','forest','196,124 236,112 266,146 262,172 210,170',[232,148]],
- ['konoha','Konohagakure','Fire','village_konoha','forest','210,170 262,172 306,140 322,206 296,262 222,286 172,206 196,218',[250,214]],
- ['fire_s','Southern Fire','Fire','village_konoha','plains','172,206 222,286 196,296 166,292',[190,262]],
- ['uzu','Uzushiogakure','Whirlpool','village_uzushio','sea','326,208 356,204 362,238 332,244',[344,226]],
- ['kiri','Kirigakure','Water','village_kiri','sea','336,124 396,118 396,188 346,196',[368,156]],
- ['water_s','Southern Water Isles','Water','village_kiri','sea','328,256 396,248 396,296 330,296',[362,274]]];
-var WR_CAP={village_konoha:[250,212],village_suna:[46,206],village_kiri:[368,154],village_iwa:[60,52],village_kumo:[336,40],village_ame:[118,140],village_oto:[274,124],village_taki:[220,82],village_kusa:[168,102],village_uzushio:[344,224],village_yuki_country:[200,20]};
-var WR_COL={village_konoha:'#3f8f4f',village_suna:'#c89a4a',village_kiri:'#3a7fb8',village_iwa:'#8a6a4a',village_kumo:'#d2c24a',village_ame:'#6a6f8f',village_oto:'#8a4a9a',village_taki:'#4aa8a0',village_kusa:'#7ab05a',village_uzushio:'#c0504a',village_yuki_country:'#b8c8d8',none:'#4a4450'};
+var WR=[ // regions on a 400x250 painted map (north up), laid out like the shinobi world: id, name, land, default owner, terrain, polygon, label xy
+ ['earth_e','Western Earth','Earth','village_iwa','mountain','0,0 55,0 60,50 50,100 0,106',[28,50]],
+ ['iwa','Iwagakure','Earth','village_iwa','mountain','55,0 125,0 128,46 120,54 112,86 86,96 50,100 60,50',[92,30]],
+ ['kusa','Kusagakure','Grass','village_kusa','plains','86,96 112,86 124,88 122,102 100,104',[106,95]],
+ ['ame','Amegakure','Rain','village_ame','rain','86,96 100,104 122,102 120,128 104,140 95,130 82,112',[103,118]],
+ ['taki','Takigakure','Waterfall','village_taki','forest','120,54 128,46 147,50 148,90 124,88 112,86',[133,70]],
+ ['wind_e','Rōran Desert','Wind','village_suna','desert','0,106 50,100 60,160 40,250 0,250',[25,180]],
+ ['suna','Sunagakure','Wind','village_suna','desert','50,100 86,96 82,112 95,130 104,140 108,250 40,250 60,160',[80,200]],
+ ['rivers','Land of Rivers','Rivers','none','forest','104,140 120,128 145,140 148,172 150,200 155,214 140,232 122,250 108,250',[128,180]],
+ ['oto','Rice Fields (Oto)','Rice','village_oto','plains','147,50 150,30 180,20 195,40 196,70 186,92 162,92 148,90',[170,50]],
+ ['fire_n','Northern Fire','Fire','village_konoha','forest','124,88 148,90 162,92 186,92 196,100 210,104 200,122 165,118 158,118 140,112 122,102',[166,104]],
+ ['fire_w','Western Fire','Fire','village_konoha','forest','122,102 140,112 158,118 160,160 148,172 145,140 120,128',[146,136]],
+ ['konoha','Konohagakure','Fire','village_konoha','forest','158,118 165,118 200,122 210,104 232,118 240,132 228,160 220,190 175,190 160,160',[196,150]],
+ ['fire_s','Southern Fire','Fire','village_konoha','plains','160,160 175,190 220,190 212,215 205,250 178,250 172,222 155,214 150,200 148,172',[186,212]],
+ ['frost','Land of Frost','Frost','none','snow','195,40 215,50 228,62 222,80 205,86 196,70',[210,64]],
+ ['hotspr','Land of Hot Springs','Hot Springs','none','plains','186,92 196,70 205,86 222,80 235,90 248,104 245,118 232,118 210,104 196,100',[225,100]],
+ ['light_s','Southern Lightning','Lightning','village_kumo','forest','195,40 200,15 240,8 260,30 255,70 228,62 215,50',[228,36]],
+ ['kumo','Kumogakure','Lightning','village_kumo','mountain','240,8 250,0 335,0 330,30 305,60 280,72 255,70 260,30',[294,28]],
+ ['snow','Land of Snow','Snow','village_yuki_country','snow','352,10 392,6 396,40 372,50 350,34',[373,28]],
+ ['uzu','Uzushiogakure','Whirlpool','village_uzushio','sea','250,140 262,135 269,147 257,157 246,150',[258,146]],
+ ['kiri','Kirigakure','Water','village_kiri','sea','305,130 330,121 350,133 353,160 336,176 312,169 301,150',[328,140]],
+ ['water_s','Southern Water Isles','Water','village_kiri','sea','322,192 344,186 360,190 366,206 346,216 326,208',[344,202]]];
+var WR_ISLES=['268,112 282,106 290,116 280,124 268,122','286,178 300,172 306,186 294,194 284,188','360,110 372,104 378,118 366,124','368,150 380,146 384,160 372,166','276,206 290,204 292,218 278,220','372,224 388,220 392,236 378,240','340,82 356,76 364,90 348,96','392,60 400,56 400,96 392,100 386,80'];
+var WR_CAP={village_konoha:[176,136],village_suna:[92,160],village_kiri:[312,152],village_iwa:[96,52],village_kumo:[278,52],village_ame:[103,122],village_oto:[170,78],village_taki:[134,62],village_kusa:[106,98],village_uzushio:[257,147],village_yuki_country:[372,30]};
+var WR_COL={village_konoha:'#c4675a',village_suna:'#8f9b6c',village_kiri:'#5d6fae',village_iwa:'#8e6d52',village_kumo:'#d9b84e',village_ame:'#c48ea6',village_oto:'#b7aa9c',village_taki:'#9d9bd4',village_kusa:'#cbbf7e',village_uzushio:'#c9785e',village_yuki_country:'#d6dde4',none:'#c2b294'};
+var WR_LAND=[['Land of Earth',62,18,9],['Land of Wind',46,226,9],['Land of Fire',196,172,10],['Land of Lightning',294,14,9],['Land of Water',330,112,8],['Rivers',127,200,6],['Frost',210,56,5.5],['Hot Springs',226,110,5.5],['Whirlpools',258,165,5.5]];
 var WR_TER={forest:'🌲',mountain:'⛰️',desert:'🏜️',sea:'🌊',plains:'🌾',snow:'❄️',rain:'🌧️'};
 var VSTR={village_konoha:100,village_suna:80,village_kiri:85,village_iwa:95,village_kumo:95,village_ame:45,village_oto:30,village_taki:25,village_kusa:25,village_yuki_country:20,village_uzushio:40};
 var WD_W={genin:1,chunin:2.5,jonin:6,anbu:8};
@@ -31,6 +36,7 @@ function wdVillages(){return Object.keys(VSTR).filter(function(v){return v!==S.v
 function wdEnsure(){if(!S)return null;var w=S.world;
   if(!w||w.v!==1){w=S.world={v:1,own:{},rel:{},ally:{},wars:[],warn:{},ap:3,apY:curYear(),log:[]};WR.forEach(function(r){w.own[r[0]]=r[3];});
     Object.keys(VSTR).forEach(function(v){w.rel[v]=v===S.village?100:ri(-25,25);});var str=VSTR[S.village]||30;w.forces={genin:Math.round(str*2),chunin:Math.round(str*1.2),jonin:Math.round(str*0.5),anbu:Math.round(str*0.15)};}
+  WR.forEach(function(r){if(!(r[0] in w.own))w.own[r[0]]=r[3];});
   if(w.apY!==curYear()){w.apY=curYear();w.ap=3;}
   if(uzFallen()&&w.own.uzu==='village_uzushio')w.own.uzu='none';
   return w;}
@@ -49,27 +55,38 @@ function wdLog(t,c){var w=wdEnsure();w.log.push({y:curYear(),t:t});if(w.log.leng
 function wdCanonWar(){try{var x=window.SLWars&&SLWars.at?SLWars.at(curYear()):null;if(!x)return null;var foes=(typeof WF_WARS!=='undefined'&&WF_WARS[x.id])||[];return {n:x.n,a:S.village==='village_konoha'?'village_konoha':S.village,foes:foes.filter(function(v){return v!==S.village;})};}catch(e){return null;}}
 /* ----- the map ----- */
 function wdMapSVG(sel){
-  var w=wdEnsure(),h='<svg class="wd-map" viewBox="0 0 400 300" role="img" aria-label="World map"><rect width="400" height="300" fill="#16324a"/>';
-  for(var i=0;i<26;i++)h+='<path d="M'+((i*53)%400)+' '+((i*97)%300)+' q6 -4 12 0 t12 0" stroke="#2a5578" stroke-width="1.2" fill="none"/>';
-  WR.forEach(function(r){var o=w.own[r[0]]||'none',col=WR_COL[o]||WR_COL.none,war=o!==S.village&&o!=='none'&&wdAtWar(o)&&wdRegionsOf(S.village).length;
-    h+='<polygon data-wr="'+r[0]+'" points="'+r[5]+'" fill="'+col+'" fill-opacity="'+(o===S.village?0.85:0.6)+'" stroke="'+(sel===r[0]?'#fff':'#0f0d12')+'" stroke-width="'+(sel===r[0]?2.5:1.2)+'"/>';
-    h+='<text x="'+r[6][0]+'" y="'+(r[6][1]+14)+'" font-size="9" text-anchor="middle" opacity=".8">'+(WR_TER[r[4]]||'')+'</text>';});
-  // who fights whom: custom wars (red) + the canon World War (orange)
-  var lines=[];w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)lines.push([x.side||S.village,v,'#ff4d6a']);});});
-  (w.ai||[]).forEach(function(x){lines.push([x.a,x.b,'#ffb347']);});
-  var cw=wdCanonWar();if(cw)cw.foes.forEach(function(v){lines.push([cw.a,v,'#ff8a3a']);});
-  lines.forEach(function(L){var a=WR_CAP[L[0]],b=WR_CAP[L[1]];if(!a||!b)return;h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+L[2]+'" stroke-width="2" stroke-dasharray="5 4"/><text x="'+((a[0]+b[0])/2)+'" y="'+((a[1]+b[1])/2+4)+'" font-size="12" text-anchor="middle">⚔️</text>';});
-  Object.keys(WR_CAP).forEach(function(v){if(v==='village_uzushio'&&uzFallen())return;var c=WR_CAP[v],V=VILLAGES[v]||{};
-    h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(v===S.village?7:5)+'" fill="#0f0d12" stroke="'+(v===S.village?'#ffc84a':'#fff')+'" stroke-width="1.5"/><text x="'+c[0]+'" y="'+(c[1]-9)+'" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" stroke="#0f0d12" stroke-width="2.5" paint-order="stroke">'+esc(V.s||'')+'</text>';});
+  var w=wdEnsure(),h='<svg class="wd-map" viewBox="0 0 400 250" role="img" aria-label="World map"><defs>'+
+    '<pattern id="wdwv" width="26" height="18" patternUnits="userSpaceOnUse"><path d="M3 12 l5 -5 l5 5" stroke="#3d5872" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/><path d="M16 4 l4 -3 l4 3" stroke="#3d5872" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".45"/></pattern>'+
+    '<filter id="wdpp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .22 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="t"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge></filter>'+
+    '<filter id="wdrg"><feTurbulence type="turbulence" baseFrequency=".06" numOctaves="2" seed="3" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="2.2"/></filter></defs>'+
+    '<rect width="400" height="250" fill="#5a7690"/><rect width="400" height="250" fill="url(#wdwv)"/>';
+  h+='<g filter="url(#wdrg)"><g filter="url(#wdpp)">';
+  WR_ISLES.forEach(function(p){h+='<polygon points="'+p+'" fill="'+WR_COL.none+'" stroke="#5a3a2a" stroke-width="2" stroke-linejoin="round"/>';});
+  WR.forEach(function(r){var o=w.own[r[0]]||'none',col=WR_COL[o]||WR_COL.none;if(r[0]==='uzu'&&o==='none')col='#8a8078';
+    h+='<polygon data-wr="'+r[0]+'" points="'+r[5]+'" fill="'+col+'" stroke="#5a3a2a" stroke-width="2.2" stroke-linejoin="round"/>';});
+  h+='</g></g>';
+  // your territory and the selected region, drawn crisp on top
+  WR.forEach(function(r){var o=w.own[r[0]];if(sel===r[0])h+='<polygon points="'+r[5]+'" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>';
+    else if(o===S.village)h+='<polygon points="'+r[5]+'" fill="none" stroke="#ffd25a" stroke-width=".9" stroke-dasharray="2 2" stroke-linejoin="round" pointer-events="none"/>';});
+  WR_LAND.forEach(function(L){h+='<text x="'+L[1]+'" y="'+L[2]+'" font-size="'+L[3]+'" font-weight="800" fill="#1d1510" fill-opacity=".8" text-anchor="middle" stroke="#efe3c8" stroke-width="'+(L[3]/4)+'" stroke-opacity=".55" paint-order="stroke" font-family="Georgia,serif">'+esc(L[0])+'</text>';});
+  // who fights whom: your wars (red), wars between other villages (amber), the Shinobi World War (orange)
+  var lines=[];w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)lines.push([x.side||S.village,v,'#e0203a']);});});
+  (w.ai||[]).forEach(function(x){lines.push([x.a,x.b,'#f0a020']);});
+  var cw=wdCanonWar();if(cw)cw.foes.forEach(function(v){lines.push([cw.a,v,'#ff6a1a']);});
+  lines.forEach(function(L){var a=WR_CAP[L[0]],b=WR_CAP[L[1]];if(!a||!b)return;var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-12;
+    h+='<path d="M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]+'" stroke="#1d1510" stroke-width="3.6" fill="none" opacity=".45"/><path d="M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]+'" stroke="'+L[2]+'" stroke-width="2" stroke-dasharray="5 3" fill="none"/><text x="'+mx+'" y="'+(my+10)+'" font-size="11" text-anchor="middle">⚔️</text>';});
+  Object.keys(WR_CAP).forEach(function(v){var c=WR_CAP[v],V=VILLAGES[v]||{},me=v===S.village;if(v==='village_uzushio'&&uzFallen()){h+='<text x="'+c[0]+'" y="'+(c[1]+4)+'" font-size="10" text-anchor="middle" fill="#6a625c" stroke="#efe3c8" stroke-width="1.2" paint-order="stroke">★</text><text x="'+c[0]+'" y="'+(c[1]-6)+'" font-size="7" font-weight="700" fill="#ddd" text-anchor="middle" stroke="#1d1510" stroke-width="2.4" paint-order="stroke">Uzushio (ruins)</text>';return;}
+    h+='<text x="'+c[0]+'" y="'+(c[1]+4)+'" font-size="'+(me?13:10)+'" text-anchor="middle" fill="'+(me?'#ffd25a':'#1d1510')+'" stroke="'+(me?'#1d1510':'#efe3c8')+'" stroke-width="1.2" paint-order="stroke">★</text>'+
+      '<text x="'+c[0]+'" y="'+(c[1]-6)+'" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle" stroke="#1d1510" stroke-width="2.4" paint-order="stroke">'+esc(V.s||'')+'</text>';});
   return h+'</svg>';}
 function wdRegionInfo(id){var w=wdEnsure(),r=WR.filter(function(x){return x[0]===id;})[0];if(!r)return '';var o=w.own[r[0]]||'none',st=o!=='none'&&o!==S.village?wdStatus(o):null;
-  return '<div class="card"><b>'+esc(r[1])+'</b> <span class="chip">'+(WR_TER[r[4]]||'')+' '+r[4]+'</span><div class="muted">Land of '+esc(r[2])+' · held by '+(o==='none'?'nobody (ruins)':esc(vname(o)))+(o===S.village?' (your village)':'')+(r[3]!==o?' · originally '+esc(vname(r[3])):'')+'</div>'+(st?'<div class="muted">Relations: <span class="chip '+st[1]+'">'+st[0]+'</span> '+Math.round(wdRel(o))+'</div>':'')+'</div>';}
+  return '<div class="card"><b>'+esc(r[1])+'</b> <span class="chip">'+(WR_TER[r[4]]||'')+' '+r[4]+'</span><div class="muted">Land of '+esc(r[2])+' · held by '+(o==='none'?(r[0]==='uzu'?'nobody (ruins)':'no hidden village (independent land)'):esc(vname(o)))+(o===S.village?' (your village)':'')+(r[3]!==o?' · originally '+esc(vname(r[3])):'')+'</div>'+(st?'<div class="muted">Relations: <span class="chip '+st[1]+'">'+st[0]+'</span> '+Math.round(wdRel(o))+'</div>':'')+'</div>';}
 function wdTabsHTML(t){var tabs=[['map','🗺️ Map'],['rel','🤝 Villages'],['war','⚔️ Wars']];if(wdIsKage())tabs.push(['forces','🛡️ Forces']);return '<div class="cb-tabs">'+tabs.map(function(x){return '<button class="cb-tab'+(t===x[0]?' on':'')+'" data-wdt="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 var WDV={t:'map',sel:null};
 function worldModal(t){wdEnsure();WDV.t=t||WDV.t||'map';modalOn=true;wdDraw();}
 function wdDraw(){
   var w=wdEnsure(),t=WDV.t,h='<h3>🗺️ The shinobi world · Year '+curYear()+'</h3>'+wdTabsHTML(t);
-  if(t==='map'){h+=wdMapSVG(WDV.sel)+'<div class="wd-leg">'+Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;}).map(function(v){return '<span><i style="background:'+WR_COL[v]+'"></i>'+esc((VILLAGES[v]||{}).s||v)+' '+wdRegionsOf(v).length+'</span>';}).join('')+'<span><i style="background:#ff4d6a"></i>your wars</span><span><i style="background:#ff8a3a"></i>World War</span></div>'+(WDV.sel?wdRegionInfo(WDV.sel):'<div class="muted">Tap a region for details.</div>');}
+  if(t==='map'){h+=wdMapSVG(WDV.sel)+'<div class="wd-leg">'+Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;}).map(function(v){return '<span><i style="background:'+WR_COL[v]+'"></i>'+esc((VILLAGES[v]||{}).s||v)+' '+wdRegionsOf(v).length+'</span>';}).join('')+'<span>★ hidden village</span><span><i style="background:#e0203a"></i>your wars</span><span><i style="background:#f0a020"></i>other wars</span><span><i style="background:#ff6a1a"></i>World War</span></div>'+(WDV.sel?wdRegionInfo(WDV.sel):'<div class="muted">Tap a region for details.</div>');}
   if(t==='rel')h+=wdRelHTML();
   if(t==='war')h+=wdWarHTML();
   if(t==='forces')h+=wdForcesHTML();

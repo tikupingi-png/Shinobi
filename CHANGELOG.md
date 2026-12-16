@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.3.2 (2026-12-16) — New world map, avatars removed, simpler top bar
+- **World map redrawn** as a painted map of the shinobi world: Land of Earth in the north-west, Wind in the south-west, Fire in the middle with the Land of Rivers, Grass, Rain and Waterfall between them, Sound, Frost and Hot Springs to the north-east of Fire, Lightning in the north-east, the Water islands and the Whirlpool island in the eastern sea. Hidden villages are stars, wars are dashed arrows between them, your territory has a gold outline. Everything on the map still works (tap a land, wars, territory changes). New independent lands: Land of Rivers, Land of Frost, Land of Hot Springs.
+- **Uzushiogakure** always shows on the map: as a village before its fall, as a grey "Uzushio (ruins)" star after it.
+- **Only Health and Chakra bars** at the top of the screen. Happiness and Reputation still count in the background.
+- **Drawn avatars removed** from People, family, the family tree and the top bar. Moods still show as labels (happy, calm, sad, angry).
+
 ## v0.3.1 (2026-12-16) — Quality of life update, part 2: world map and Kage powers
 - **World map** (🗺️ on the year bar and in the menu): 18 territories with terrain, the villages that hold them, and dashed lines showing who fights whom (your wars, wars between other villages and the Shinobi World War). Tap a territory for its land, owner and relations. Territory changes hands through peace deals and lost fronts.
 - **Villages tab:** your village's relations with every other village. As Kage you get 3 Kage actions a year: send envoys (calm a village that is preparing for war and prevent it), form alliances, declare non-canon wars, betray an ally with a surprise attack, help an ally in its own war, and negotiate peace (white peace, demand reparations or territory when your front is strong, or pay reparations).

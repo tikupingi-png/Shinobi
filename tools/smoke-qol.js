@@ -13,7 +13,7 @@ if(!pw)fail('playwright not found');
     let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button[data-i]');btn=bs[bs.length-1];}
     if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(80);}};
   await dismiss();
-  if(!(await pg.$('#crest svg.face')))fail('no player face in the header');
+  if(await pg.$('svg.face'))fail('drawn faces should be gone (v0.3.2)');
   // age to next event
   const a0=await pg.evaluate(()=>window.ShinobiLife.state().age);
   await pg.click('#yearbar [data-yb="next"]');await pg.waitForTimeout(300);
