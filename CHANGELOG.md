@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.4.7 (2026-12-16) — Modes: Tailed Beast, Sage, Lightning Chakra
+- New ⚡ Modes branch, unlocked by story. Each mode can be used once per fight.
+- **Lightning Chakra Mode:** you get it at Lightning mastery 4. Costs a quarter of your chakra and lasts 4 turns: +40% Taijutsu damage, 15% less damage taken, more speed.
+- **Sage Mode:** Jōnin of Lv 40+ can train for 3 years with the toads, snakes or slugs, with a small risk of turning to stone. In a fight it takes one turn to gather nature energy, then gives +50% to all damage and better dodging for 5 turns. It also unlocks Sage Art: Rasenshuriken, and the normal Rasenshuriken no longer hurts your arm while you're in Sage Mode.
+- **Tailed Beast Mode:** jinchūriki only. You can have a beast sealed into you as a baby (3% in villages with a beast) or be chosen by the Kage as a respected Chūnin+. Talk with your beast once a year from the menu to raise your bond. Bond under 40 gives Version 1 (+30%, can burn out of control), 40 to 79 gives Version 2 (+45%), and 80+ gives full mode (+60%, a chakra shield and the Tailed Beast Bomb at 3000).
+
 ## v0.4.6 (2026-12-16) — The Rasengan family
 - New 🌀 Rasengan branch in the skill tree: Rasengan (A, 750, no nature needed), Big Ball Rasengan (A, 950, knocks back), Wind Release: Rasenshuriken (S, 2300, Wind; outside Sage Mode it also cuts your own arm for 10% of your HP) and Sage Art: Rasenshuriken (S, 2800, needs Sage Mode, which comes in a later update).
 - It is not in the Village Library. Jiraiya, Minato or Kakashi teach it when they are your Genin sensei or you are close to them (bond 60+), or you can work it out yourself once a nature mastery reaches 3. Your rank does not gate it (Naruto learned it as a Genin), but mastery still does.
