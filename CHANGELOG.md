@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.3.5 (2026-12-16) — S-rank enemies: storylines and prisoners
+- **10 storylines for every S-rank enemy** (S-rank shinobi of other villages and rogues such as Kisame, Nagato, Orochimaru, the Raikage, Mei or Ōnoki): first sighting, the bounty, an ambush, a common enemy, their past, their partner or rival, their signature technique, a trip into their village, a duel and a final reckoning. Each is told with the character's own words, jutsu, partners and story, and your choices change your relationship with them. They find you during the year (Chūnin and up), or pursue them from the menu (📜 S-rank storylines). What you learn about them makes them weaker in later fights.
+- **Take them prisoner:** beat an S-rank enemy and you can take them prisoner (or let them go). In the ⛓️ Prisoners screen you get 3 actions a year per prisoner: talk, share a meal, ask about their life, interrogate (ryō, but they hate you), train together, bring gifts, ask them out, ask them to join your village, set them free or trade them back. Trust and relationship grow slowly; hostile prisoners may break out.
+
 ## v0.3.4 (2026-12-16) — Only Health and Chakra to train
 - **Stats are hidden** except Health and Chakra. Strength, Speed, Chakra control, Intelligence, Perception, Willpower, Ninjutsu, Genjutsu and Taijutsu now grow by themselves: every level up raises all of them by 1. The Training Ground trains only Health (stamina) and Chakra.
 
