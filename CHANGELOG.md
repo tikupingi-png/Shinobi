@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.4.1 (2026-12-16) — 5 story events for every village
+- Every village now has 5 of its own story events (60 in all), each tied to that village's lore, age, rank and era: Konoha (Will of Fire, raiders after the fertile Fire Country harvest, the Hokage Rock prank, the Forest of Death, police and clan tension), Suna (water rations, Chiyo's puppet test, the Daimyō cutting funds, a buried caravan, the lonely boy Gaara), Kiri (the Bloody Mist graduation, hunter-nin, pirates, Yagura's strange eyes, Mei's rebellion), Iwa (stone training, Ōnoki's lesson, the Explosion Corps, the fertile border with Fire, landslides), Kumo (arm-wrestling the Raikage, Killer B, stolen bloodlines, the storm festival, Land of Iron talks), Ame, Oto, Taki, Kusa, Yuki, Uzushio and wanderers.
+- Some choices need a minimum level, and many lead to fights.
+
 ## v0.4.0 (2026-12-16) — Canon story events
 - 26 story events from the canon timeline, each with strict prerequisites, and many let you change history:
   - **Uchiha massacre**: an Uchiha clan head with good standing and a good name in the village averts the coup, so the massacre never happens (Fugaku and Shisui live). Others can mediate (needs a close bond with Itachi or Shisui, or great renown) or protect Shisui from Danzō. If it still happens and you are Uchiha, you face Itachi that night.

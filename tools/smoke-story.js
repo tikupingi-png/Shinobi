@@ -8,8 +8,9 @@ const G=ctx.ShinobiLife,ST=G.story,P4=ctx.P4;const fail=m=>{console.error('SMOKE
 const ids=ST.ev.map(e=>e.id);
 // 1. every event's scene runs (random choices, fights auto-resolved) without throwing
 ctx.SL_DEBUG=true;
-const vil={kiri_purge:'village_kiri',missing_nin:'village_none',ame_war:'village_ame',suna_betrayal:'village_suna'};
-for(const e of ST.ev){for(let i=0;i<8;i++){G.newLife({name:'E',clan:e.id==='kiri_purge'?'clan_yuki':(e.id==='hyuga_branch'||e.id==='kumo_kidnap'?'clan_hyuga':'clan_uchiha'),village:vil[e.id]||'village_konoha',sex:i%2?'m':'f',by:30});
+const vil={kiri_purge:'village_kiri',missing_nin:'village_none',ame_war:'village_ame',suna_betrayal:'village_suna'};ST.ev.forEach(e=>{if(e.village)vil[e.id]=e.village;});
+const byV={};ST.ev.forEach(e=>{if(e.village)byV[e.village]=(byV[e.village]||0)+1;});if(Object.keys(byV).length<12||Object.values(byV).some(n=>n<5))fail('village events missing: '+JSON.stringify(byV));console.log('village events: '+JSON.stringify(byV)+': OK');
+for(const e of ST.ev){for(let i=0;i<8;i++){G.newLife({name:'E',clan:e.id==='kiri_purge'?'clan_yuki':(e.id==='hyuga_branch'||e.id==='kumo_kidnap'?'clan_hyuga':'clan_uchiha'),village:vil[e.id]||'village_konoha',sex:i%2?'m':'f',by:30});if(vil[e.id]==='village_none'){}
   const S=G.state();S.age=30;S.rank='jonin';S.level=70;S.kids.push({id:'k1',name:'Kid',age:13,alive:true,sex:'m'});S.family[0].alive=false;P4.ensure(S);ST.ensure();try{e.run();}catch(x){fail(e.id+' threw: '+x.stack);}}}
 console.log(ids.length+' story events ran: OK');
 ctx.SL_DEBUG=false;
