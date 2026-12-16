@@ -34,7 +34,7 @@ if(!pw)fail('playwright not found');
   await pg.click('#yearbar [data-yb="tl"]');await pg.waitForTimeout(200);const tl=await modalText();
   if(!/Life timeline/.test(tl)||!/Age \d+/.test(tl))fail('timeline: '+tl.slice(0,100));await dismiss();console.log('timeline: OK');
   // family tree
-  await pg.evaluate(()=>window.ShinobiLife.fam&&0);await pg.click('#menu-btn');await pg.click('#m-tree');await pg.waitForTimeout(200);
+  await pg.evaluate(()=>window.ShinobiLife.fam.showTree());await pg.waitForTimeout(200);
   const ft=await pg.$$eval('#mbox .ft-p',x=>x.length);if(ft<3)fail('family tree shows '+ft+' people');
   if(!(await pg.$('#mbox .ft-p.me')))fail('family tree has no "you" card');await dismiss();console.log('family tree: OK ('+ft+' people)');
   // people search

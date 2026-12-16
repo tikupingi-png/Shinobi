@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.3 — A story for every era
+- Each start era (Founding, First War, Second War, Third War, years before the Massacre, Naruto era) opens with its own intro: the world you are born into.
+- 📰 World news every year: what is happening around you (villages founded, Kage changes, wars, purges, defections...). Prevented wars show peace news instead; saving the Second Hokage changes the year-32 news.
+- 29 era chapters you play through, with prerequisites (year, age, village, rank, war not prevented): clans joining the villages, guarding the tailed-beast transfer, the first Academy, the First War front, the Kumo peace talks (save Tobirama from the Kinkaku Force, or stop/join the coup as Kumo), Second War fronts, training beside the Sannin, Chiyo's puppet brigade, Uzumaki refugees, Danzō's Root offer, Orochimaru's lab, Third War fronts, the White Fang's choice (save Sakumo), facing the Yellow Flash as Iwa, Sasori's defection, the Bloody Mist, the Fourth Hokage, the Uchiha district, Yagura's purge, Rasa's gold, sparring Killer B, Akatsuki in Iwa, the Konoha Chūnin Exams for foreign teams, Tsunade and Gaara taking office, the Allied Shinobi Forces, and the new peace.
+- Tests: smoke-qol opens the family tree from the People tab API (the menu entry was removed in v0.4.8).
+
 ## v0.5.2 — Seven Swordsmen of the Mist
 - Kirigakure Chūnin and above can win one of the seven swords (Kubikiribōchō, Samehada, Kiba, Nuibari, Shibuki, Kabutowari, Hiramekarei). Each sword has one holder, with canon holders by era (Zabuza, Kisame, Fuguki, Ameyuri, Raiga, Kushimaru, Jinpachi, Jinin, Mangetsu, Chōjūrō, Suigetsu).
 - Ways in: the Mizukage's trial for an empty sword, a duel with the holder (spare them or kill them), inheriting a sword when its holder dies, or as a reward for war merit. Anyone strong enough can kill a holder on the road and take the sword.
