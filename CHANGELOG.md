@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.3.3 (2026-12-16) — Enemies differ much more
+- **Enemy HP varies by mission rank and fighter type.** A mission above your rank brings much tougher foes, one below it weaker ones. Generic foes now come as Brutes (lots of HP, slow hits), Veterans (tough and steady), Regulars, Specialists (fragile but dangerous) and Rookies (frail). The fight log names the type and their HP. Enemies range from about a third to over twice your HP instead of matching you.
+- Happiness and Reputation bars are back at the top (v0.3.2 removed them by mistake).
+
 ## v0.3.2 (2026-12-16) — New world map, avatars removed, simpler top bar
 - **World map redrawn** as a painted map of the shinobi world: Land of Earth in the north-west, Wind in the south-west, Fire in the middle with the Land of Rivers, Grass, Rain and Waterfall between them, Sound, Frost and Hot Springs to the north-east of Fire, Lightning in the north-east, the Water islands and the Whirlpool island in the eastern sea. Hidden villages are stars, wars are dashed arrows between them, your territory has a gold outline. Everything on the map still works (tap a land, wars, territory changes). New independent lands: Land of Rivers, Land of Frost, Land of Hot Springs.
 - **Uzushiogakure** always shows on the map: as a village before its fall, as a grey "Uzushio (ruins)" star after it.

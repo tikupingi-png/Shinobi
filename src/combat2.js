@@ -12,16 +12,25 @@ function cbEnemyHP(en,e){ // only named / canon / boss enemies keep their own ra
   if(en.cid&&window.CA){try{f=CA.fine?CA.fine(en.cid,curYear()):CA.power(en.cid,curYear());}catch(x){f=1;}f=clamp(+f||1,0.25,1);}
   if(en.boss)base*=0.45; // war boss fights come in three phases: each phase is part of the Kage's strength
   return base*f*clamp(0.85+(e.st.stamina||50)/333,0.85,1.15);}
+/* v0.3.3: generic foes are no longer mirror images of you. Their HP depends on the mission rank compared with your rank
+   and on what kind of fighter they are (brutes soak hits, specialists are fragile but hit hard). */
+var CB_RANK_TIER={child:'D',student:'D',genin:'C',chunin:'B',spjonin:'B',jonin:'A',anbu:'A',kage:'S'};
+var CB_KINDS=[['brute',0.22,1.55,0.72,'🪨 Brute: huge stamina, slow hits'],['veteran',0.2,1.22,0.95,'🎖️ Veteran: tough and steady'],['regular',0.3,1,1,''],['specialist',0.18,0.72,1.12,'🎯 Specialist: fragile but dangerous'],['rookie',0.1,0.6,0.8,'🐣 Rookie: green and frail']];
+function cbGenericVar(spec,en,e){if(spec&&(spec.spar||spec.kind==='feud'))return {hp:1,dmg:1,tag:''};
+  var rk=(spec&&spec.rank)||en.tier||'C',my=CB_RANK_TIER[S.rank]||'C',rf=clamp((CB_HP_TIER[rk]||1400)/(CB_HP_TIER[my]||1400),0.45,2.2);
+  var x=R(),k=CB_KINDS[2];for(var i=0;i<CB_KINDS.length;i++){x-=CB_KINDS[i][1];if(x<=0){k=CB_KINDS[i];break;}}
+  var j=0.85+R()*0.3;return {hp:clamp(Math.pow(rf,0.7)*k[2]*j,0.3,3),dmg:Math.pow(rf,0.3)*k[3],tag:k[4]?(en.name||'Enemy')+' — '+k[4]:''};}
 var _cbNC=newCombat; newCombat=function(spec){
   var c=_cbNC(spec),p=c.p,e=c.e,en=spec.enemy||{};
   try{var hp=Math.round(cbPlayerHP()),s=hp/Math.max(1,p.maxhp);
     p.maxhp=hp;p.hp=Math.round(p.hp*s);p.start=p.hp;p.shield=Math.round(p.shield*s);p.dmgK=s;
     var he=cbEnemyHP(en,e),r=1;
     if(he){r=he/hp;e.maxhp=Math.round(he);e.hp=e.maxhp;e.start=e.hp;e.shield=Math.round(e.shield*s*r);e.dmgK=s*Math.sqrt(Math.max(r,0.3))*clamp(basePow(p.lv)/basePow(e.lv),0.25,4)*(window.CB_NAMED_K||0.6);} // named foes hit by rank class, not by level
-    else{e.maxhp=Math.round(e.maxhp*s);e.hp=Math.round(e.hp*s);e.start=e.hp;e.shield=Math.round(e.shield*s);e.dmgK=s;}
-    c.ratio=r;c.outmatched=r>=CB_OUTMATCH&&!spec.spar;c.hold=0;
+    else{var gv=cbGenericVar(spec,en,e);e.maxhp=Math.round(e.maxhp*s*gv.hp);e.hp=e.maxhp;e.start=e.hp;e.shield=Math.round(e.shield*s*gv.hp);e.dmgK=s*gv.dmg;r=e.maxhp/hp;
+      if(gv.tag&&c.log)c.log.push(gv.tag+' · '+fmt(e.maxhp)+' HP');}
+    c.ratio=he?r:1;c.outmatched=!!he&&r>=CB_OUTMATCH&&!spec.spar;c.hold=0;
     if(c.outmatched)c.log.push('⚠️ '+e.name+' is far beyond you ('+fmt(e.maxhp)+' HP vs your '+fmt(p.maxhp)+'). You can only flee or hold them off.');
-    else if(r>=1.8&&!spec.spar)c.log.push('⚠️ '+e.name+' outclasses you. Holding them off is an option.');
+    else if(he&&r>=1.8&&!spec.spar)c.log.push('⚠️ '+e.name+' outclasses you. Holding them off is an option.');
   }catch(x){}
   return c;};
 // damage and shields follow each fighter's scale
