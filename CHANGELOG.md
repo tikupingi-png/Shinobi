@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.1 (2026-12-16) — Bigger nature, Taijutsu and Genjutsu trees
+- 70 new Village Library scrolls, D to S rank: 10 each for Fire, Water, Wind, Earth and Lightning (for example Inferno Sea, Five Water Dragons, Tornado Spear, Moving Mountain, Thunder Dragon), 10 Taijutsu (Dynamic Entry, Leaf Great Whirlwind, Front and Reverse Lotus, the Gates of Opening and Life, Morning Peacock, Daytime Tiger) and 10 Genjutsu (Temple of Nirvana, Sea of Sorrow, Infinite Corridor and more).
+
 ## v0.5.0 (2026-12-16) — Bigger skill trees
 - Small kekkei genkai trees now have 10+ jutsu. Eternal Mangekyō went from 1 to 10 (Yata Mirror, Totsuka Blade, Indra's Arrow 2400...), and Magnet, Boil, Gold Dust and Hydrification also have 10 or more.
 - Every clan tree has 8 more jutsu (208 in all), mostly canon techniques. Some examples: Uchiha Majestic Destroyer Flame, Senju Nativity of a World of Trees, Hyūga Twin Lion Fists and Mountain Crusher, Nara Shadow Sewing and Shadow Gathering, Akimichi Butterfly Bullet Bombing, Inuzuka Fang Passing Fang, Kaguya Dance of the Larch and Clematis, Yuki Crystal Ice Mirrors, Shimura Vacuum Great Sphere and Reverse Four Symbols Sealing, Terumi Lava Globs, and more for every clan and the clanless tree.
