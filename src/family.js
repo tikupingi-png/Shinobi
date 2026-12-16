@@ -155,7 +155,7 @@ function continueAs(kidId,clanId){
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=JSON.parse(JSON.stringify(k.blood));N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
-  N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=PROG.startSP+spEarnedTo(N.level);N.pv=3;N.tp=PROG.trainPts;
+  N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=0;N.pv=3;N.tp=PROG.trainPts;
   if(N.age>=RANK_RULES.genin.age){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
   Object.keys(old.rel).forEach(function(r){N.rel[r]=Math.round(old.rel[r]/2);});N.rel[clanId]=Math.max(30,N.rel[clanId]||0);N.rel[vil]=Math.max(20,N.rel[vil]||0);
   Object.keys(old.npc).forEach(function(r){N.npc[r]={rel:Math.round(old.npc[r].rel/2),st:'',met:old.npc[r].met,mt:old.npc[r].mt};});
@@ -185,16 +185,7 @@ function migrateV1(o){
 }
 /* ----- views ----- */
 function personLine(n){return '<b>'+esc(n.name)+'</b> <span class="muted">'+(n.clan?esc(cname(n.clan)):'')+' · '+(n.alive===false?'† '+n.age:'age '+n.age)+(n.rank?' · '+esc(n.rank):'')+(n.mk?' · Mangekyō':'')+'</span>';}
-function treeHTML(){
-  syncTree();var seen={},h='';
-  function node(id,d){var n=S.tree[id];if(!n||seen[id])return '';seen[id]=1;var out='<div class="tr-n" style="margin-left:'+(d*14)+'px">'+(d?'└ ':'')+personLine(n)+(n.self?' <span class="chip ok">you</span>':'');
-    var sp=n.spouse&&S.tree[n.spouse];if(sp){seen[sp.id]=1;out+='<div class="muted" style="margin-left:'+((d*14)+14)+'px">⚭ '+personLine(sp)+'</div>';}out+='</div>';
-    var kids=[];(n.kids||[]).concat(sp?sp.kids||[]:[]).forEach(function(k){if(kids.indexOf(k)<0)kids.push(k);});
-    kids.forEach(function(k){out+=node(k,d+1);});return out;}
-  Object.keys(S.tree).forEach(function(id){var n=S.tree[id];if(!n.parents.length&&!seen[id]){h+=node(id,0);}});
-  return '<div class="card">'+(h||'<span class="muted">No family recorded.</span>')+'</div>';
-}
-function showTree(){queueModal({title:'🌳 Family tree · generation '+S.gen,html:treeHTML(),choices:[{text:'Close'}]});}
+/* treeHTML / showTree moved to qol.js (drawn family tree) */
 function showGrave(){
   var g=[];try{g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');}catch(e){}
   var h=g.length?g.map(function(s){return '<div class="card"><b>'+esc(s.name)+'</b> <span class="chip">gen '+(s.gen||1)+'</span><div class="muted">'+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+' · '+esc(s.cause||'')+(s.mk?' · '+esc(s.mk):'')+(s.kg&&s.kg.length?' · '+esc(s.kg.join(', ')):'')+'</div></div>';}).join(''):'<div class="muted">No one has died yet.</div>';
@@ -205,8 +196,8 @@ function bloodChips(bl,el){return Object.keys(bl).map(function(X){return '<span 
 function famPeopleHTML(){
   var h='',p=S.partner;
   h+='<h3>💍 Partner</h3>';
-  if(p){h+='<div class="card"><b>'+esc(p.name)+'</b> <span class="chip '+(p.status==='married'?'ok':p.status==='widowed'?'no':'')+'">'+p.status+'</span><div class="muted">'+esc(cname(p.clan))+' · age '+p.age+' · '+esc(p.pers||'')+(p.alive?'':' · deceased')+'</div>'+bloodChips(p.blood)+(p.kg&&p.kg.length?p.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''):'')+(p.traits&&p.traits.length?'<div class="muted">'+esc(p.traits.map(traitName).join(', '))+'</div>':'')+relBar(p.rel)+
-    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':'<span class="muted">Target family size: '+(p.target||0)+'</span>')+'</div>':'')+'</div>';}
+  if(p){h+='<div class="card pcard">'+personFace({id:p.id,name:p.name,clan:p.clan,age:p.age,sex:p.sex,alive:p.alive},{size:44,emo:p.alive?socEmo(p.rel,p):'dead'})+'<div class="grow"><b>'+esc(p.name)+'</b> <span class="chip '+(p.status==='married'?'ok':p.status==='widowed'?'no':'')+'">'+p.status+'</span><div class="muted">'+esc(cname(p.clan))+' · age '+p.age+' · '+esc(p.pers||'')+(p.alive?'':' · deceased')+'</div>'+bloodChips(p.blood)+(p.kg&&p.kg.length?p.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''):'')+(p.traits&&p.traits.length?'<div class="muted">'+esc(p.traits.map(traitName).join(', '))+'</div>':'')+relBar(p.rel)+
+    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':'<span class="muted">Target family size: '+(p.target||0)+'</span>')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
   if(!hasPartner()){
     if(S.age<16)h+='<div class="muted">Too young to date (16+).</div>';
     else{if(!p||p.status==='widowed'){}
@@ -215,8 +206,8 @@ function famPeopleHTML(){
   }
   h+='<h3>👶 Children</h3>';
   if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
-  S.kids.forEach(function(k){h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
-    (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+'</div>';});
+  S.kids.forEach(function(k){h+='<div class="card pcard">'+personFace({id:k.id,name:k.name,clan:k.clan,age:k.age,sex:k.sex,alive:k.alive},{size:44,emo:k.alive?socEmo(k.rel,k):'dead'})+'<div class="grow"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
+    (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';
   return h;
 }

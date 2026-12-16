@@ -1,5 +1,24 @@
 # Shindai — CHANGELOG
 
+## v0.3.0 (2026-12-16) — Quality of life update, part 1
+- **Jutsu mastery replaces skill points:** 8 mastery tracks (Fire, Water, Wind, Earth, Lightning, Taijutsu, Genjutsu, Clan & Bloodline), level 1–5. D/C-rank jutsu need level 1, B needs 2, A needs 3, S needs 5. Using a track's jutsu in fights, practising them, training the track in the Training Ground and yearly study raise it. Skill points, level gates and stat minimums for jutsu are gone; nature limits, prerequisites, Kekkei Genkai and clan standing still apply. Old saves keep every jutsu they know, their tracks start at the level of their best jutsu, and unspent skill points become mastery.
+- **Learning is a mini-game:** form the hand seals in order against the clock (3 seals for D-rank up to 10 for S-rank; mistakes cost a life). Taijutsu is a timing combo instead. A sensei guiding you keeps the seals visible and slows the combo. Jutsu sources are unchanged (tree, Library scrolls, drops, sensei).
+- **Your Jōnin sensei teaches real jutsu:** a canon sensei teaches one of their own techniques when you can use it, otherwise a fitting jutsu of your clan or the Library.
+- **Pictures for A- and S-rank jutsu** in the skill tree, the jutsu gallery and the learning screen.
+- **HP by rank:** a Genin has about 1,000 HP, a Chūnin 1,500, a Jōnin 3,000 and a Kage about 8,000. Named and canon enemies fight at their real rank; generic mission enemies stay tuned to you. Against someone three times stronger you are **outmatched**: you cannot attack, only flee or **hold them off** (survive 3 turns guarding to get away, which earns respect).
+- **Fight-ending jutsu:** sealing jutsu such as the Four Symbols Seal, Eight Trigrams Seal and Reaper Death Seal end the fight if they land, unless the target is extremely powerful. Reaper seals cost the user most of their life. A sanity pass fixes jutsu whose power was far outside their rank.
+- **Kill only if strong enough:** the duel to the death is offered only when the target is not far stronger than you.
+- **Take their eyes:** kill someone with a Sharingan, Byakugan, Rinnegan, Tenseigan or Ketsuryūgan and you can take the eyes. You gain that eye, its own mastery track (starting at 1) and its skill tree in the Skills tab.
+- **Faces and emotions:** every character has a drawn face (clan hair and eyes, headband, age) that shows their mood: happy, calm, sad or angry, from your relationship and what just happened.
+- **Relationships:** one 💬 Interact menu per person with 16 options (talk, share a meal, give a gift, train, spar, ask for advice, compliment, ask a favour, prank, apologise, insult, befriend, declare rival, flirt, ask out, duel to the death). Romance is only with the opposite sex; everything platonic works with anyone. Family members have their own Interact menu.
+- **Canon family:** in clans with canon characters you are often born as the child or younger sibling of a canon character (right sex and age). Canon family follow the canon timeline.
+- **Clan marriage alliances create a real spouse:** marrying into a clan as Kage now marries you to a named member of that clan (or a sibling or child of yours if you are already married), shown under People and in the family tree.
+- **Jōnin needs merit:** besides level 20 and 6 missions you need 2 A/S-rank missions or 3 war victories. Chūnin can now take A-rank missions.
+- **Mission briefings:** every mission shows its name, client, objective, location, reward, expected opposition and danger before you accept.
+- **Save slots:** 5 save slots, plus export to a file (or copyable text) and import. Slot 1 is your existing save.
+- **Life timeline** of your big moments, **age up to the next event** (skips quiet years, stops at any choice, fight or rank change), **battle log replay** of your last 8 fights, a drawn **family tree** with faces, and **People search** with quick filters. Timeline, skip and battle log sit on the year bar.
+- Removed: skill points and their bar button (now the mastery button), the old text family tree, the per-person talk/fight/befriend/rival/court chips (now one Interact menu).
+
 ## v0.2.33 (2026-12-13) — War update, clan politics, team bonds, ANBU Commander tools and corps, canon ages
 - **Clan politics (Kage):** a Clan politics panel with a 0–100 support meter for every clan in your village, court actions (gifts, council seats, posts, marriage, favours, punishment), tribute from backing clans, and warnings, breaks or coups from opposed ones.
 - **Team bonds:** Genin and Chūnin can talk, spar, train, hang out and bond with teammates, and ask their sensei for training, advice or a mission; bonds rise to milestones and keepsakes.

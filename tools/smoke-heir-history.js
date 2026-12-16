@@ -40,7 +40,7 @@ function checkHeir(tag,s,news,playerName){
   console.log(tag+': history = '+(s.line||[]).map(e=>e.t+' '+e.n+' ('+e.from+'–'+(e.to==null?'now':e.to)+')').join('; ')+' | seat now: '+(s.seat?s.seat.t+' '+s.seat.n:'none')+' | canon-news hits: '+bad.length);
 }
 (async()=>{
-  const b=await pw.webkit.launch();
+  const b=await pw.chromium.launch();
   // ---- 1) die as Third Hokage, continue as child ----
   {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
    let s=await growToKage(pg);const playerName=await pg.evaluate(()=>ShinobiLife.state().name);

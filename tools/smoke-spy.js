@@ -1,6 +1,6 @@
 // Spy on + story flags smoke. Usage: NODE_PATH=/workspace/shinobi/p4/pw/node_modules node smoke-spy.js [appDir]   (appDir holds a built index.html; default: ./app-spy next to this file)
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const APP=process.argv[2]||process.env.SPY_APP||path.join(__dirname,'app-spy');
+const APP=process.argv[2]||process.env.SPY_APP||path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(scripts.length!==2)throw new Error('expected 2 inline scripts');

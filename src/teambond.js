@@ -43,9 +43,9 @@ function tbAct(kind,id){
   }
   save();render();
 }
-function tbTeach(){ // sensei teaches an available clan/visible jutsu via the existing learn()
-  try{var c=CLAN[S.clan];var ok=(c.nodes||[]).filter(function(n){return nodeVisible(n)&&!nodeBlock(n)&&(n.sp_cost||1)<=S.sp;});
-    if(!ok.length)return false;var n=pickA(ok);log('📜 '+S.team.sensei.name+' teaches you a technique.','good');return learn(n.id)!==false;}catch(e){return false;}
+function tbTeach(){ // v0.3.0: the sensei teaches one of THEIR OWN jutsu when you can use it (else a fitting jutsu), through the hand-seal game with their guidance
+  try{var se=S.team.sensei,n=mtSenseiPick(se);if(!n)return false;
+    log('📜 '+se.name+' teaches you '+n.name+' ('+n.rank+'-rank).','good');return sealLearn(n.id,{hint:se.name,free:true})!==false;}catch(e){return false;}
 }
 function tbBtn(kind,id,label,left){return '<button class="btn" style="min-height:44px;min-width:44px;padding:6px 10px;margin:3px 3px 0 0;font-size:13px'+(left?'':';opacity:.45')+'" data-tb="'+kind+'" data-id="'+esc(id)+'"'+(left?'':' disabled')+'>'+label+'</button>';}
 function tbCard(){

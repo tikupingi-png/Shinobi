@@ -13,7 +13,7 @@ function makeCtx(seed){
 }
 const fail=m=>{throw new Error(m);};
 const {ctx,store}=makeCtx(); const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=G.mku;
-function uchiha(){G.newLife({name:'Eye',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';S.sp=99;S.stats.chakra_reserve=90;S.kg.kg_sharingan={stage:3,mastery:90};return S;}
+function uchiha(){G.newLife({name:'Eye',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';S.sp=99;G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k].lv=5);S.stats.chakra_reserve=90;S.kg.kg_sharingan={stage:3,mastery:90};return S;}
 // 1. canon owners
 const want={char_itachi_uchiha:['tsukuyomi','amaterasu','susanoo'],char_shisui_uchiha:['kotoamatsukami'],char_obito_uchiha:['kamui'],char_kakashi_hatake:['kamui'],char_sasuke_uchiha:['amaterasu','enton','susanoo'],char_madara_uchiha:['susanoo'],char_izuna_uchiha:['susanoo']};
 Object.keys(want).forEach(k=>{const g=M.canon(k).join();if(g!==want[k].join())fail('canon '+k+': '+g);});
@@ -88,7 +88,7 @@ if(M.pool.length<10||M.pool.filter(i=>M.ab[i].from==='original').length<5)fail('
   const sp=S.sp;if(G.learn('st_mku_rending_gaze')!==false||S.learned.st_mku_rending_gaze)fail('learn() accepted another power\'s node');
   if(G.learn('st_mku_rending_gaze_m')!==false)fail('learn() accepted another power\'s mastery');if(S.sp!==sp)fail('SP spent on a rejected node');
   if(G.learn('st_mku_lunar_reverie')!==false)fail('learn foreign');
-  S.level=60;S.stats.chakra_reserve=90;S.sp=99;G.learn('st_mku_twin_moons_m');if(!S.learned.st_mku_twin_moons_m)fail('own mastery not learnable: '+G.nodeBlock(G.findNode('st_mku_twin_moons_m')));
+  S.level=60;S.stats.chakra_reserve=90;S.sp=99;G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k].lv=5);G.learn('st_mku_twin_moons_m');if(!S.learned.st_mku_twin_moons_m)fail('own mastery not learnable: '+G.nodeBlock(G.findNode('st_mku_twin_moons_m')));
   ['char_shisui_uchiha','char_madara_uchiha','char_izuna_uchiha'].forEach(id=>{if(M.canon(id).some(p=>/mgen|Genjutsu/.test(p)))fail('invented label '+id);});
   if(M.canon('char_shisui_uchiha').indexOf('susanoo')>=0)fail('Shisui Susanoo');
   // corrupt saved id is repaired once

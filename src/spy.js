@@ -206,9 +206,9 @@ function spBlockHTML(key){var T=spTarget(key);if(!T||!T.rec.sec||!T.rec.sec.rev)
   if(s.k!=='none'&&(s.st==='new'||s.st==='kept')){var L={expose:'📢 Expose',blackmail:'💰 Blackmail',confront:'🗣️ Confront',keep:'🤐 Keep quiet'};
     h+='<div style="display:flex;gap:5px;flex-wrap:wrap">'+d.acts.filter(function(a){return !(T.own&&(a==='expose'||a==='blackmail'))&&!(a==='keep'&&s.st==='kept');}).map(function(a){return '<button class="chip actchip" data-spy="'+esc(key)+'|'+a+'">'+L[a]+'</button>';}).join('')+'</div>';}
   return h+'</div>';}
-function spInject(h){var re=/data-a="char" data-g="([^"|]+)\|talk">talk<\/button>/g,m,out='',pos=0;
+function spInject(h){var re=/data-a="soc" data-g="c\|([^"]+)">💬 Interact<\/button>/g,m,out='',pos=0; // v0.3.0: anchors on the Interact button of each People card
   while((m=re.exec(h))){var key='c:'+m[1],chipEnd=m.index+m[0].length,endCard=h.indexOf('</div></div>',chipEnd);if(endCard<0)continue;
-    out+=h.slice(pos,chipEnd)+spChip(key)+h.slice(chipEnd,endCard+6)+spBlockHTML(key);pos=endCard+6;re.lastIndex=pos;}
+    out+=h.slice(pos,chipEnd)+spChip(key)+h.slice(chipEnd,endCard)+spBlockHTML(key);pos=endCard;re.lastIndex=pos;}
   return out+h.slice(pos);}
 function spFamilyHTML(){if(!S||!S.alive)return '';var rows=[];if(S.partner&&S.partner.alive)rows.push(['p',S.partner.name,'partner']);
   (S.family||[]).forEach(function(f){if(f.alive&&f.age>=12)rows.push(['f:'+f.id,f.name,f.role]);});

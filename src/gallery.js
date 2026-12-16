@@ -56,8 +56,8 @@ function jgCard(r,known){
   var open=!!JG.exp[r.id], el=jgEl(r.na), clans=r.clans.map(cname).join(', ');
   var typ=JG_TYPE[r.t]||r.t, cost=(r.c!=null&&r.c!=='')?'⚡ '+r.c:'';
   return '<button type="button" class="jg-card '+(known?'known':'lock')+(open?' open':'')+'" data-jid="'+esc(r.id)+'">'+
-    '<div class="jg-top"><span class="rk '+r.r+'">'+r.r+'</span><b>'+esc(r.n)+'</b>'+(el?'<span class="jg-el" title="'+esc(r.na||'')+'">'+el+'</span>':'')+(r.o?'<span class="jg-op">Open</span>':'')+(!known&&r.lv>1&&S&&S.level<r.lv?'<span class="jg-lv">Lv '+r.lv+'</span>':'')+(known?'<span class="jg-k">Known</span>':'<span class="jg-k lock">🔒</span>')+'</div>'+
-    '<div class="jg-meta">'+esc(typ)+(cost?' · '+cost:'')+(clans?' · '+esc(clans):'')+(r.na?' · '+esc(r.na):'')+'</div>'+
+    '<div class="jg-top"><span class="rk '+r.r+'">'+r.r+'</span><b>'+esc(r.n)+'</b>'+(el?'<span class="jg-el" title="'+esc(r.na||'')+'">'+el+'</span>':'')+(r.o?'<span class="jg-op">Open</span>':'')+(!known&&MT_NEED[r.r]>1?'<span class="jg-lv">M'+MT_NEED[r.r]+'</span>':'')+(known?'<span class="jg-k">Known</span>':'<span class="jg-k lock">🔒</span>')+'</div>'+
+    '<div class="jg-meta">'+esc(typ)+(cost?' · '+cost:'')+(clans?' · '+esc(clans):'')+(r.na?' · '+esc(r.na):'')+'</div>'+(open&&(r.r==='A'||r.r==='S')?'<div class="jg-art">'+jutsuArt(r.id,{w:'100%'})+'</div>':'')+
     '<div class="jg-d">'+esc(r.d||'No description.')+'</div></button>';
 }
 function jgFilterBar(){
@@ -210,7 +210,7 @@ function libraryTab(){
   var rows=list.filter(function(n){return n.rank===LIBV.tier;}).sort(function(a,b){return nodeLv(a)-nodeLv(b)||a.name.localeCompare(b.name);});
   function rowHTML(n){var h='';var T=D.techs[(n.technique_ids||[])[0]]||{},na=libNa(n),own=libOwned(n),b=libScrollBlock(n),fm=famMissing(n);
     var ad=na&&me.length&&me.indexOf(na)<0?me.map(function(e){var a=OPEN_BY_ID[n.id+'@'+e];return {e:e,own:a&&libOwned(a),b:libScrollBlock(n,e)};}):[];
-    h+='<div class="lib-row"><div class="lib-n"><b>'+esc(n.name)+'</b><small>'+esc(T.t||'')+(na?' · '+jgEl(na)+' '+LIB_ELN[na]:'')+' · Lv '+nodeLv(n)+(fm.length?' · Requires '+esc(fm[0].name)+' first':'')+'</small></div>';
+    h+='<div class="lib-row"><div class="lib-n"><b>'+esc(n.name)+'</b><small>'+esc(T.t||'')+(na?' · '+jgEl(na)+' '+LIB_ELN[na]:'')+' · Mastery '+mtNeed(n)+(fm.length?' · Requires '+esc(fm[0].name)+' first':'')+'</small></div>';
     if(own)h+='<span class="lib-own">✓ In your tree</span>';
     else if(ad.length)h+=ad.map(function(x){return x.own?'<span class="lib-own">✓ '+LIB_ELN[x.e]+'</span>':'<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id+'@'+x.e)+'"'+(x.b?' disabled title="'+esc(x.b)+'"':'')+'>Adapt → '+LIB_ELN[x.e]+'</button>';}).join('');
     else h+='<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id)+'"'+(b?' disabled title="'+esc(b)+'"':'')+'>'+(b&&!tb.ok?'🔒':'Take scroll')+'</button>';

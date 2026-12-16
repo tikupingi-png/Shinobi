@@ -4,7 +4,7 @@ const path=require('path');let pw=null;for(const p of ['/workspace/shinobi/p4/pw
 const APP=process.env.APPDIR||path.join(__dirname,'..'),fail=m=>{console.error('SMOKE-MISSIONS FAIL: '+m);process.exit(1);};
 if(!pw)fail('playwright not found');
 (async()=>{
-  const b=await pw.webkit.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_hyuga');await pg.click('#c-go');await pg.waitForTimeout(300);
@@ -23,7 +23,8 @@ if(!pw)fail('playwright not found');
   const chip=await pg.$('#main .nat-chip');if(!chip)fail('natures chip missing on Ninja tab');
   // fresh Genin: tap D-rank mission, finish it
   const tap=async r=>{const el=await pg.$(`#main button[data-a="mission"][data-g="${r}"]`);if(!el)fail('no '+r+' mission button');if(await el.isDisabled())fail(r+' mission button disabled');
-    await el.scrollIntoViewIfNeeded();await el.tap();await pg.waitForTimeout(300);};
+    await el.scrollIntoViewIfNeeded();await el.tap();await pg.waitForTimeout(200);
+    /* v0.3.0: a briefing opens first; accept it */const br=await modalText();if(!/mission briefing/.test(br))fail(r+' mission: no briefing ('+br.slice(0,60)+')');const ac=await pg.$('#mbox button[data-i="0"]');await ac.tap();await pg.waitForTimeout(300);};
   // elementFromPoint at each mission button's centre must be the button itself (nothing covering it)
   const tops=await pg.evaluate(()=>['D','C','B','A','S'].map(r=>{const el=document.querySelector(`#main button[data-a="mission"][data-g="${r}"]`);if(!el)return r+':missing';el.scrollIntoView({block:'center'});
     const q=el.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return r+':'+(e&&(e===el||el.contains(e))?'top':(e?e.tagName+'#'+e.id+'.'+e.className:'none'))+(el.disabled?'(disabled)':'');}));
@@ -53,7 +54,7 @@ if(!pw)fail('playwright not found');
 
 // v0.2.24: ANBU panel checks (appended by the v0.2.24 build)
 (async()=>{
-  const b=await pw.webkit.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const b=await pw.chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.dismiss().catch(()=>{}));
   await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_hyuga');await pg.click('#c-go');await pg.waitForTimeout(300);
@@ -103,7 +104,7 @@ if(!pw)fail('playwright not found');
   await openNinja();u=await unbound();if(u.length)fail('ANBU Ninja tab buttons without a handler: '+u.join(', '));
   const a0=await pg.evaluate(()=>window.ShinobiLife.state().actions);
   let el=null;for(const r of ['B','C','D']){const e=await pg.$('#main button[data-a="mission"][data-g="'+r+'"]');if(e&&!(await e.isDisabled())){el=e;break;}}
-  if(!el)fail('ANBU member has no enabled mission');await el.scrollIntoViewIfNeeded();await el.tap();await pg.waitForTimeout(300);
+  if(!el)fail('ANBU member has no enabled mission');await el.scrollIntoViewIfNeeded();await el.tap();await pg.waitForTimeout(200);{const ac=await pg.$("#mbox button[data-i=\"0\"]");if(ac){await ac.tap();await pg.waitForTimeout(300);}}
   const a1=await pg.evaluate(()=>window.ShinobiLife.state().actions);if(a1!==a0-1)fail('ANBU member: tapping a mission did not start it');await dismiss();
   console.log('ANBU member mission tap: started (energy '+a0+'->'+a1+')');
   // leave ANBU from the panel (confirm accepted)
