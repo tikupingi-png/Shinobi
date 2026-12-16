@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.4.6 (2026-12-16) — The Rasengan family
+- New 🌀 Rasengan branch in the skill tree: Rasengan (A, 750, no nature needed), Big Ball Rasengan (A, 950, knocks back), Wind Release: Rasenshuriken (S, 2300, Wind; outside Sage Mode it also cuts your own arm for 10% of your HP) and Sage Art: Rasenshuriken (S, 2800, needs Sage Mode, which comes in a later update).
+- It is not in the Village Library. Jiraiya, Minato or Kakashi teach it when they are your Genin sensei or you are close to them (bond 60+), or you can work it out yourself once a nature mastery reaches 3. Your rank does not gate it (Naruto learned it as a Genin), but mastery still does.
+- Minato and Jiraiya use the Rasengan in fights.
+
 ## v0.4.5 (2026-12-16) — Stronger Mangekyō and Senju bloodlines
 - Mangekyō powers now hit as hard as top jutsu: Tsukuyomi 2600 with a 2-turn stun, Amaterasu 2400 plus black flames that burn 300 a turn for 4 turns, Kagutsuchi 2200 plus a flame shield, Kamui 2000 and the next hit passes through you, Kotoamatsukami ends the fight once per fight (unless the target is far too powerful). Your rolled personal power matches its canon twin, and the original powers are just as strong. Susanoo: Ribcage shield 1500, Skeletal 1400, Armoured 2200, Perfect 3400. Pair-pattern Mangekyō jutsu are 50% stronger.
 - Senju bloodlines: Wood Release (Several Thousand Hands 3400, Wood Dragon 1600, Deep Forest Emergence 1500, Binding Roots stuns 2 turns), Tsunami Release (Dominion 2200, Great Tsunami 1800, Breaker Wave 1000, Riptide Bind 400, Ripple 150), Vitality Release (Life Burst 1000, all heals doubled, Overflow heals fully, Heartwood Body blocks about 40% for 5 turns). Senju clan members have 25% more max HP.
