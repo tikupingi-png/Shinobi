@@ -1025,12 +1025,12 @@ function checkReveal(pid, slug){
   {const mm=/S:\{minR:(\d)/.exec(html.replace(/\s/g,''));if(!mm||mm[1]!=='5')F('S mission minR is not 5');}
   // 5. Iwa Tsuchikage terms via kageOf, characters with lifespans
   {life('clan_hyuga','genin',10);
-    const want=[[5,'First Tsuchikage','Ishikawa'],[20,'Second Tsuchikage','Mū'],[40,'Third Tsuchikage','Ōnoki'],[80,'Third Tsuchikage','Ōnoki'],[98,'Third Tsuchikage','Ōnoki'],[99,'Fourth Tsuchikage','Kurotsuchi'],[120,'Fourth Tsuchikage','Kurotsuchi']];
+    const want=[[5,'First Tsuchikage','Ishikawa'],[20,'Second Tsuchikage','Mū'],[40,'Third Tsuchikage','Ōnoki'],[80,'Third Tsuchikage','Ōnoki'],[98,'Third Tsuchikage','Ōnoki'],[99,'Third Tsuchikage','Ōnoki']];
     want.forEach(([y,t,n])=>{const k=G.kageOf('village_iwa',y);if(!k)F('no Iwa Kage at year '+y);if(k.title!==t||k.c.name!==n)F('Iwa year '+y+': '+k.title+' '+k.c.name+' (want '+t+' '+n+')');});
     ['char_ishikawa_tsuchikage','char_mu_tsuchikage','char_onoki_tsuchikage','char_kurotsuchi'].forEach(id=>{if(!D.chars.find(c=>c.id===id))F('missing '+id);if(!G.TL[id])F('no lifespan '+id);});
     if(ctx.P4&&ctx.P4.currentKage){const S=G.state();S.by=10;S.age=30;const h=ctx.P4.currentKage();const row=h.split('data-p4v=').find(r=>/^"village_iwa"/.test(r))||'';
       if(!/Third Tsuchikage Ōnoki/.test(row)||!/since year 33/.test(row))F('Current Kage Iwa row not from kageOf: '+row.slice(0,200));
-      S.by=70;S.age=30;const h2=ctx.P4.currentKage().split('data-p4v=').find(r=>/^"village_iwa"/.test(r))||'';if(!/Fourth Tsuchikage Kurotsuchi/.test(h2))F('Current Kage Iwa year 100: '+h2.slice(0,200));}}
+      S.by=70;S.age=30;const h2=ctx.P4.currentKage().split('data-p4v=').find(r=>/^"village_iwa"/.test(r))||'';if(!/Third Tsuchikage Ōnoki/.test(h2))F('Current Kage Iwa year 100: '+h2.slice(0,200));}}
   // 6. compact Skills header CSS
   if(!/\.xpnext\{[^}]*white-space:nowrap/.test(html))F('next-rank line not forced to one line');
   // 7. v0219 rebase: war events and war missions give merit; trauma stays clamped; wars handle the new Iwa characters

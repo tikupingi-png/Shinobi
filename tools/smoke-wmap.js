@@ -78,7 +78,7 @@ function strong(S){Object.keys(S.stats).forEach(k=>S.stats[k]=100);S.level=70;S.
 {const S=life('village_konoha','chunin',40);strong(S);const calls=[];ctx.WM={kageBoss:(v,k,o)=>calls.push([v,k&&k.f&&k.f.id,o])};
   spied(()=>WF.go(w2,40,'village_iwa',null,1));if(calls.length!==1||calls[0][0]!=='village_iwa'||calls[0][1]!=='char_onoki_tsuchikage')fail('kageBoss on Iwa '+JSON.stringify(calls));
   calls.length=0;spied(()=>WF.go(w2,40,'village_ame',null,1));if(WF.kageFoe(w2,'village_ame',40)&&!calls.length)fail('ame kage missing');if(!WF.kageFoe(w2,'village_ame',40)&&calls.length)fail('boss call without a Kage');
-  S.killed.char_onoki_tsuchikage=39;calls.length=0;spied(()=>WF.go(w2,40,'village_iwa',null,1));if(calls.length)fail('kageBoss for a dead Kage');
+  (S.killed=S.killed||{}).char_onoki_tsuchikage=39;calls.length=0;spied(()=>WF.go(w2,40,'village_iwa',null,1));if(calls.length)fail('kageBoss for a dead Kage');
   ctx.WM=undefined;spied(()=>WF.go(w2,40,'village_iwa',null,1));ctx.WM={};spied(()=>WF.go(w2,40,'village_iwa',null,1));ctx.WM=undefined;
   console.log('wmap 8: WM.kageBoss only when the front Kage is alive; absent/empty WM is safe: OK');}
 // 9. random lives across wars: no errors, map stays valid, results logged, modal HTML valid

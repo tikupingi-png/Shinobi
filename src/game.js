@@ -2,6 +2,17 @@
 (function(){
 'use strict';
 var D = window.SHINOBI_DATA;
+/* v0.3.6: Boruto is not canon for Shindai. Remove the Boruto-only clans (Chinoike, Funato, Iburi), their kekkei genkai (Ketsuryūgan,
+   Smoke Transformation), their characters and every event that mentions them, before anything else reads the data. */
+var NOBORUTO_CLANS=['clan_chinoike','clan_funato','clan_iburi'],NOBORUTO_KG=['kg_ketsuryugan','kg_smoke'],NOBORUTO_RX=/clan_(chinoike|funato|iburi)\b|kg_(ketsuryugan|smoke)\b|char_[a-z_]*(chinoike|funato|iburi)\b/;
+(function(){if(!D||D._noBoruto)return;D._noBoruto=1;
+  function bad(x){try{return NOBORUTO_RX.test(typeof x==='string'?x:JSON.stringify(x));}catch(e){return false;}}
+  function clean(o,depth){if(!o||typeof o!=='object'||depth>10)return false;if(Array.isArray(o)){for(var i=o.length-1;i>=0;i--){if(bad(o[i]))o.splice(i,1);else clean(o[i],depth+1);}return false;}
+    var gone=false;Object.keys(o).forEach(function(k){var v=o[k];if(NOBORUTO_RX.test(k)){delete o[k];return;}if(typeof v==='string'&&NOBORUTO_RX.test(v)){gone=true;return;}if(v&&typeof v==='object'&&clean(v,depth+1))delete o[k];});return gone&&depth>0;}
+  D.clans=D.clans.filter(function(c){return NOBORUTO_CLANS.indexOf(c.id)<0;});
+  D.chars=D.chars.filter(function(c){return NOBORUTO_CLANS.indexOf(c.clan)<0&&!NOBORUTO_RX.test(c.id);});
+  NOBORUTO_KG.forEach(function(k){if(D.kgs)delete D.kgs[k];});
+  D.clans.forEach(function(c){clean(c,0);});D.chars.forEach(function(c){clean(c,0);});Object.keys(D.kgs||{}).forEach(function(k){clean(D.kgs[k],0);});if(D.meta)Object.keys(D.meta).forEach(function(k){if(D.meta[k]&&typeof D.meta[k]==='object'&&!Array.isArray(D.meta[k]))clean(D.meta[k],0);});})();
 var SAVE_KEY = 'shinobiLifeSave_v2', OLD_SAVE_KEY = 'shinobiLifeSave_v1', GRAVE_KEY = 'shinobiLifeGrave_v1';
 var STATS = D.meta.stats; // 11 ninja stats (v0.3.4: hidden, grow by themselves each level)
 var SHOWN_STATS=['stamina','chakra_reserve']; // the only trainable, visible ones: Health and Chakra
@@ -52,8 +63,8 @@ TL_EXTRA_CHARS.forEach(function(c){if(!D.chars.some(function(x){return x.id===c.
 var CHAR = {}; D.chars.forEach(function(c){CHAR[c.id]=c;});
 /* ---------- canon timeline (v0.2.8): one calendar, year 0 = founding of Konoha ("KY") ---------- */
 var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
-var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[36,'Second Shinobi World War'],[45,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era'],[99,'Boruto era']];
-var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:36},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62},{id:'boruto',n:'Boruto era',by:95}];
+var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[36,'Second Shinobi World War'],[45,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
+var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:36},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
 var TL={char_madara_uchiha:[-20,1],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_sabaku_elder:[10,85],char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
@@ -114,6 +125,11 @@ function remapLife(s){
   function blood(b){if(!b||!b.clan_kazekage_family)return b;b.clan_sabaku=(b.clan_sabaku||0)+b.clan_kazekage_family;delete b.clan_kazekage_family;return b;}
   function elig(e){if(!e||e.clan_kazekage_family===undefined)return e;if(e.clan_sabaku===undefined)e.clan_sabaku=e.clan_kazekage_family;delete e.clan_kazekage_family;return e;}
   if(s.clan==='clan_kazekage_family')s.clan='clan_sabaku';
+  if(NOBORUTO_CLANS.indexOf(s.clan)>=0)s.clan='clanless'; // v0.3.6: Boruto-only clans removed
+  if(s.kg)NOBORUTO_KG.forEach(function(k){delete s.kg[k];if(s.eyeTaken)delete s.eyeTaken[k];if(s.mast)delete s.mast['eye:'+k];});
+  ['family','kids'].forEach(function(f){(s[f]||[]).forEach(function(x){if(x&&NOBORUTO_CLANS.indexOf(x.clan)>=0)x.clan='clanless';});});if(s.partner&&NOBORUTO_CLANS.indexOf(s.partner.clan)>=0)s.partner.clan='clanless';
+  if(s.tree)Object.keys(s.tree).forEach(function(id){if(NOBORUTO_CLANS.indexOf(s.tree[id].clan)>=0)s.tree[id].clan='clanless';});
+  if(s.rel)NOBORUTO_CLANS.forEach(function(c){delete s.rel[c];});if(s.npc)Object.keys(s.npc).forEach(function(id){if(NOBORUTO_RX.test(id))delete s.npc[id];});
   blood(s.blood); elig(s.eligible);
   if(s.rel&&s.rel.clan_kazekage_family){s.rel.clan_sabaku=(s.rel.clan_sabaku||0)+s.rel.clan_kazekage_family;delete s.rel.clan_kazekage_family;}
   function one(f){if(!f)return;if(f.clan==='clan_kazekage_family')f.clan='clan_sabaku';blood(f.blood);elig(f.eligible);}
@@ -694,7 +710,7 @@ function useRel(){if(!S.alive)return false;if(relLeft()<=0){toast('No relationsh
 function canonAlive(id,y){y=y==null?curYear():y;var t=TL[id&&id.id?id.id:id];return !!t&&y>=t[0]&&y<=t[1];}
 var KAGE_TERMS={village_konoha:[['First Hokage',0,26],['Second Hokage',27,32],['Third Hokage',33,59],['Fourth Hokage',60,61],['Third Hokage',62,74],['Fifth Hokage',76,98],['Sixth Hokage',99,999]],
   village_suna:[['Third Kazekage',25,61],['Fourth Kazekage',62,74],['Fifth Kazekage',78,999]],village_kiri:[['Fifth Mizukage',77,999]],village_kumo:[['Fourth Raikage',60,999]],
-  village_iwa:[['First Tsuchikage',0,16],['Second Tsuchikage',17,32],['Third Tsuchikage',33,98],['Fourth Tsuchikage',99,999]]}; // p2d: Iwa terms
+  village_iwa:[['First Tsuchikage',0,16],['Second Tsuchikage',17,32],['Third Tsuchikage',33,999]]}; // p2d: Iwa terms
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:36,e:44},{n:'Third Shinobi World War',s:52,e:60},{n:'Fourth Great Ninja War',s:78,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged

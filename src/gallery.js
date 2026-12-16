@@ -181,6 +181,7 @@ var LIB_EXTRA=[
   ['earth_earth_dome','Earth Release: Earth Dome','S','earth',260,600,'Raises a massive dome of rock that shields allies and crushes attackers.',[{k:'s',v:1100,t:4},{k:'d',p:600,s:'ninjutsu'}]],
   ['earth_moving_earth_core','Earth Release: Moving Earth Core','S','earth',290,1150,'Lifts and moves a huge mass of earth, hurling it or reshaping the battlefield.'],
   ['fire_majestic_destroyer_flame','Fire Release: Majestic Destroyer Flame','S','fire',280,1000,'A towering wall of flame that engulfs a wide area.',[{k:'d',p:1000,s:'ninjutsu'},{k:'t',s:'burning',c:0.85,t:5}]],
+  ['water_shark_bullet','Water Release: Great Shark Bullet','A','water',135,470,'A torrent shaped into a charging shark that bites through guards (v0.3.6: keeps the A-rank Water shelf full after the Funato clan was removed).'],
   ['water_great_waterfall','Water Release: Great Waterfall Technique','S','water',300,1200,'Summons a huge waterfall that crashes down on the enemy.',[{k:'d',p:1200,s:'ninjutsu'},{k:'t',s:'swept',c:0.7,t:3}]],
   ['lightning_kirin','Lightning Release: Kirin','S','lightning',300,1250,'Guides a bolt of natural lightning shaped like a beast down onto the foe.',[{k:'d',p:1250,s:'ninjutsu'},{k:'t',s:'paralysed',c:0.5,t:2}]]
 ];
