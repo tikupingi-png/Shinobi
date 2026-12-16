@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.3.7 (2026-12-16) — Map button
+- A big gold **🗺️ Map** button now floats above the bottom bar on every screen, instead of the small icon in the year bar.
+
 ## v0.3.6 (2026-12-16) — Boruto content removed
 - Boruto is not canon for Shindai: the Chinoike clan and Ketsuryūgan, the Iburi clan and Smoke Transformation, the Funato clan, their characters and every event that mentions them are gone. The "Boruto era" start and label are removed (the Naruto era continues), and Ōnoki stays Tsuchikage. Saves in a removed clan become clanless and lose the removed bloodline.
 

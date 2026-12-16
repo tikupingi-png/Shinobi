@@ -347,6 +347,9 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .wd-dep b{min-width:34px;text-align:center}
 .actchip.on{background:var(--gold,#e3b341);color:#16131a}
 .wd-map text,.wd-map line,.wd-map circle,.wd-map path{pointer-events:none}
+/* v0.3.7: easy-to-spot world map button */
+#map-fab{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;border:2px solid #ffd25a;background:linear-gradient(#3a2a12,#1d150c);color:#ffe7a0;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);min-height:44px}
+#map-fab:active{transform:scale(.96)}
 
 </style>
 </head>
@@ -5410,7 +5413,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.6';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.3.7';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6092,7 +6095,7 @@ function wdYear(){
 var _wdAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_wdAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wdYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* entry points: menu, year bar, Kage card on the Ninja tab */
 var _wdMenu=menu; menu=function(){_wdMenu();var cl=$('m-close');if(!cl||!S)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-world">🗺️ World map'+(wdIsKage()?' & Kage powers':'')+'</button>');$('m-world').onclick=function(){$('menu').classList.remove('on');worldModal('map');};};
-var _wdRender=render; render=function(){_wdRender();if(HEADLESS||!S)return;var t=$('yearbar')&&$('yearbar').querySelector?$('yearbar').querySelector('.yb-t'):null;if(t&&!t.querySelector('[data-yb="map"]')){t.insertAdjacentHTML('afterbegin','<button data-yb="map" title="World map">🗺️</button>');t.querySelector('[data-yb="map"]').onclick=function(){if(!modalOn)worldModal('map');};}
+var _wdRender=render; render=function(){_wdRender();if(HEADLESS||!S)return;if(!$('map-fab')||!$('map-fab').onclick){var ft=document.querySelector&&document.querySelector('footer');if(ft&&!document.getElementById('map-fab')){ft.insertAdjacentHTML('beforebegin','<button id="map-fab" data-yb="map" aria-label="World map">🗺️ Map</button>');}var fb=document.getElementById('map-fab');if(fb)fb.onclick=function(){if(!modalOn)worldModal('map');};}
   if(tab==='ninja'&&wdIsKage()){var m=$('main'),h2=m&&m.querySelector?m.querySelector('h2'):null;if(h2&&!$('wd-kage')){var w=wdEnsure();h2.insertAdjacentHTML('afterend','<div class="card" id="wd-kage"><b>👑 Kage powers</b><div class="muted">'+w.wars.length+' war'+(w.wars.length===1?'':'s')+' · '+Object.keys(w.ally).length+' allies · '+Object.keys(w.warn).length+' threats · '+w.ap+'/3 Kage actions left</div><div class="wd-b"><button class="chip actchip" id="wd-k1">🤝 Villages</button><button class="chip actchip" id="wd-k2">🛡️ Forces</button><button class="chip actchip" id="wd-k3">🗺️ Map</button></div></div>');
     $('wd-k1').onclick=function(){worldModal('rel');};$('wd-k2').onclick=function(){worldModal('forces');};$('wd-k3').onclick=function(){worldModal('map');};}}};
 
