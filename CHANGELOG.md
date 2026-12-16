@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.4.5 (2026-12-16) — Stronger Mangekyō and Senju bloodlines
+- Mangekyō powers now hit as hard as top jutsu: Tsukuyomi 2600 with a 2-turn stun, Amaterasu 2400 plus black flames that burn 300 a turn for 4 turns, Kagutsuchi 2200 plus a flame shield, Kamui 2000 and the next hit passes through you, Kotoamatsukami ends the fight once per fight (unless the target is far too powerful). Your rolled personal power matches its canon twin, and the original powers are just as strong. Susanoo: Ribcage shield 1500, Skeletal 1400, Armoured 2200, Perfect 3400. Pair-pattern Mangekyō jutsu are 50% stronger.
+- Senju bloodlines: Wood Release (Several Thousand Hands 3400, Wood Dragon 1600, Deep Forest Emergence 1500, Binding Roots stuns 2 turns), Tsunami Release (Dominion 2200, Great Tsunami 1800, Breaker Wave 1000, Riptide Bind 400, Ripple 150), Vitality Release (Life Burst 1000, all heals doubled, Overflow heals fully, Heartwood Body blocks about 40% for 5 turns). Senju clan members have 25% more max HP.
+
 ## v0.4.4 (2026-12-16) — Jutsu damage ranking
 - The top 30 jutsu follow Tiku's approved power order. Golden Wheel Rebirth Explosion 4000, Rinnegan: Planetary Devastation 3600, Truth-Seeking Orbs 2400 (shield 2400), Dual Fusion 2400, Yellow Flash 2200, Reaper Death Seal 2000, Kirin 2000, Magnet Sovereign 2000, Volcano Form and Bone Forest 1900, Ice Age and Reaper's Pact 1800, Flood Dominion 1700, Tsunami Dominion and Dance of the Willow 1600, then 1500 down to 1200 (genjutsu like Reality Bloom and Endless Twilight do less damage but stun 2 turns longer).
 - **Reaper Death Seal** now always ends the fight by sealing the target's soul, unless the target is far too powerful, and it kills the user. Automatic fighting only uses it as a last resort below 15% HP.
