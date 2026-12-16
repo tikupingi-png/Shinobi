@@ -1,5 +1,16 @@
 # Shindai — CHANGELOG
 
+## v0.4.9 (2026-12-16) — 7 new kekkei genkai
+- New bloodlines, each with 10 jutsu from D to S rank in its own branch. The branch shows up in your tree once you awaken the bloodline, and its stages unlock the ranks:
+  - 💥 **Explosion Release** (Iwa, 6%): clay spiders, birds, C2 Dragon, C3, C4 Karura, C0.
+  - 🔳 **Dust Release** (Iwa, 1.5%, the Tsuchikage's line): Detachment of the Primitive World and more.
+  - ⛈️ **Storm Release** (Kumo, 6%): Laser Circus, Dark Cloud Storm, Typhoon Beam.
+  - 💨 **Swift Release** (Kumo, 4%; Yotsuki 8%): pure speed Taijutsu.
+  - ☀️ **Scorch Release** (Suna, 5%): heat orbs, Extremely Steaming Murder.
+  - 💎 **Crystal Release** (anyone, 2%; Yuki clan 5%): Crystal Prison, Six Red Crystal Formation.
+  - 🔴 **Rinne Sharingan**: only for someone who already has both the Rinnegan and the Sharingan (5% a year). Shinra Tensei, Chibaku Tensei, Amenominaka, All-Killing Ash Bones, Infinite Tsukuyomi.
+- These jutsu are not in the Village Library.
+
 ## v0.4.8 (2026-12-16) — Old dating removed, doubled buttons removed
 - The old dating system is gone: no more list of people who might be right for you, starting to date, dates, proposing or breaking up. You marry by proposing to a canon character you're close to (People → Interact → 💍 Propose, bond 60+), by accepting an arranged match your family offers (ages 20 to 40), or through a clan alliance. In old saves, a partner you were dating becomes your spouse.
 - Doubled menu entries removed. Family tree and Graveyard stay in the People tab; Life timeline, Battle log replay and World map stay in the year bar; Clan head powers stay on the Ninja tab card.
