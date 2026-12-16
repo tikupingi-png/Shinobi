@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.2 — Seven Swordsmen of the Mist
+- Kirigakure Chūnin and above can win one of the seven swords (Kubikiribōchō, Samehada, Kiba, Nuibari, Shibuki, Kabutowari, Hiramekarei). Each sword has one holder, with canon holders by era (Zabuza, Kisame, Fuguki, Ameyuri, Raiga, Kushimaru, Jinpachi, Jinin, Mangetsu, Chōjūrō, Suigetsu).
+- Ways in: the Mizukage's trial for an empty sword, a duel with the holder (spare them or kill them), inheriting a sword when its holder dies, or as a reward for war merit. Anyone strong enough can kill a holder on the road and take the sword.
+- Title "Swordsman of the Mist", +15% Taijutsu damage, a ⚔️ Seven Swordsmen skill branch: 3 shared jutsu plus 3 per sword (Samehada eats chakra, Kubikiribōchō heals from blood, Kiba lightning, Nuibari binds...).
+- The other six are rivals and comrades (spars). Challengers can take your sword; defectors keep theirs but Kiri hunters come for it. Menu: ⚔️ Seven Swordsmen roster.
+
 ## v0.5.1 (2026-12-16) — Bigger nature, Taijutsu and Genjutsu trees
 - 70 new Village Library scrolls, D to S rank: 10 each for Fire, Water, Wind, Earth and Lightning (for example Inferno Sea, Five Water Dragons, Tornado Spear, Moving Mountain, Thunder Dragon), 10 Taijutsu (Dynamic Entry, Leaf Great Whirlwind, Front and Reverse Lotus, the Gates of Opening and Life, Morning Peacock, Daytime Tiger) and 10 Genjutsu (Temple of Nirvana, Sea of Sorrow, Infinite Corridor and more).
 
