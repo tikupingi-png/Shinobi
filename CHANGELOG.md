@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.4.3 (2026-12-16) — Canon family and romance with canon characters
+- Fixed: canon characters had no sex in the data, so all of them counted as male. Canon mothers never appeared, and male players could not court any canon character. Fixed: every character now has a sex, and the opposite-sex romance rule works.
+- Fixed: courting canon characters never worked, because of an age bug. You can now ask out canon characters of any generation, such as Tsunade, Kushina, Mikoto or Jiraiya, if they are within 12 years of your age, you have met them and your bond is 30+. You can't court your own family.
+- New canon characters: Mikoto Uchiha (Konoha, saved too if you prevent the massacre) and Konan (Amegakure).
+- Canon family is now very likely when your clan has fitting canon characters: father 85%, mother 80% (preferring the father's canon wife) and sibling 70%. The birth entry now names your real parents.
+
 ## v0.4.2 (2026-12-16) — Why wars happen, and how to stop them
 - Every war now says why it is fought. The Land of Fire is the most fertile land in the world, so Konoha is the most common target. Other reasons include border land, Suna's water, Kiri's sea routes, Kumo's hunger for bloodlines, Iwa's ore, revenge for the last war, border incidents, insults at a summit, and famine. You see the reason on the War tab, in spy warnings and for wars between other villages.
 - The Second and Third Shinobi World Wars can be prevented. In the 3 years before each war, Kage, Jōnin, ANBU and clan heads get a "War clouds" choice every year. A Kage can send envoys, sign a pact, share Fire Country grain (Konoha) or prepare for war. Others can escort peace envoys, expose the warmongers or petition the Kage. With enough peace the war never happens (and Uzushio is not attacked). With some peace it ends years early. War-only story events (Hanzō and the Sannin, Kannabi Bridge, Rin) do not happen if their war was prevented.
