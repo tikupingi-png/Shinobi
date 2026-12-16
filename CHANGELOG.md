@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.4.2 (2026-12-16) — Why wars happen, and how to stop them
+- Every war now says why it is fought. The Land of Fire is the most fertile land in the world, so Konoha is the most common target. Other reasons include border land, Suna's water, Kiri's sea routes, Kumo's hunger for bloodlines, Iwa's ore, revenge for the last war, border incidents, insults at a summit, and famine. You see the reason on the War tab, in spy warnings and for wars between other villages.
+- The Second and Third Shinobi World Wars can be prevented. In the 3 years before each war, Kage, Jōnin, ANBU and clan heads get a "War clouds" choice every year. A Kage can send envoys, sign a pact, share Fire Country grain (Konoha) or prepare for war. Others can escort peace envoys, expose the warmongers or petition the Kage. With enough peace the war never happens (and Uzushio is not attacked). With some peace it ends years early. War-only story events (Hanzō and the Sannin, Kannabi Bridge, Rin) do not happen if their war was prevented.
+
 ## v0.4.1 (2026-12-16) — 5 story events for every village
 - Every village now has 5 of its own story events (60 in all), each tied to that village's lore, age, rank and era: Konoha (Will of Fire, raiders after the fertile Fire Country harvest, the Hokage Rock prank, the Forest of Death, police and clan tension), Suna (water rations, Chiyo's puppet test, the Daimyō cutting funds, a buried caravan, the lonely boy Gaara), Kiri (the Bloody Mist graduation, hunter-nin, pirates, Yagura's strange eyes, Mei's rebellion), Iwa (stone training, Ōnoki's lesson, the Explosion Corps, the fertile border with Fire, landslides), Kumo (arm-wrestling the Raikage, Killer B, stolen bloodlines, the storm festival, Land of Iron talks), Ame, Oto, Taki, Kusa, Yuki, Uzushio and wanderers.
 - Some choices need a minimum level, and many lead to fights.
