@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.3.9 (2026-12-16) — Become clan head by force
+- Anyone strong enough (age 16+, level 15+) can challenge their clan head to a real duel, no standing needed. Canon heads (Hiashi, Fugaku, Shikaku...) fight hard. Win and you take the headship; how the clan reacts depends on your standing. Failing means a 3-year wait.
+- Clan heads get a **👑 Clan head powers** card on the Ninja tab (also in the menu) with 3 clan actions a year: teach or lock clan secrets, arrange marriages, back or oppose the Kage in council, send the clan army on missions or to the front, exile or pardon members, build training grounds and a library, name your heir, make peace or start feuds with other clans, absorb a weakened clan, plan a coup, seal the branch members, and transplant clan eyes.
+- Clan treasury earns income yearly; challengers may demand a duel when your standing is low. Your heir inherits the headship when you continue as them.
+
 ## v0.3.8 (2026-12-16) — Uzushiogakure can be saved
 - Uzushiogakure now stands until the Second Shinobi World War and falls 3 years into it (year 39 by default), not after the First War.
 - If you live in Uzushio, spies warn you 4 years before the attack. Its leaders (Village Leader, Jōnin and up) choose how to prepare each year: barrier seals, an alliance with Konoha, envoys to Kiri, Kumo and Iwa, evacuating the scrolls and children, or striking the enemy fleet first. Lower ranks can help reinforce the seals. With enough defence the attack is called off or beaten back in a last battle, and Uzushio survives on the map for the rest of your life. If it falls, you flee to Konoha with the survivors.
