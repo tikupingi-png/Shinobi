@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.42 — Every war is a story (part 2: the cast)
+- Every war has three people with their own story, introduced when it starts:
+  - 🎯 Your nemesis: the most feared of the enemy's key shinobi on your front. They raid your camp at night (chase them or protect the wounded), they can kill your comrade, and late in the war they walk out between the armies and call your name for a final duel. Win it and that front breaks (+10); kill them or let them walk away. Lose, and your side breaks.
+  - 🎖️ Your commander: a Jōnin of your village (a canon one when the timeline allows, and a canon commander falls in the year history says). Heroic stands that push a front, wounds, capture, a last stand.
+  - 👤 Your comrade (the Kage's aide; for a child, an older neighbour at the front): they save your life or you save theirs, they can be captured (rescue them in a deadly fight, trade one of your prisoners, or leave them), lose their nerve (talk them round, let them go, or report them), or fall.
+- One cast moment every war year, the big ones as pop-ups with choices. Everything goes into the war's chronicle.
+- The ending tells each person's fate: killed by you, spared, still out there remembering your name; the commander who came home a hero or fell; the comrade who became a friend for life, deserted, or is on the memorial stone.
+
 ## v0.5.41 — Every war is a story (part 1: opening, chronicle, ending)
 - Every war your village fights now has its own story. World-map wars get a name from why they started: the Rice War, the War of Wells, the Bloodline War, the Border Incident War against Kusagakure…
 - When a war starts you get an opening: who declared it, why, and how your village hears the news. The Kage calls everyone to the square (if you are the Kage, you give the speech: rally the village, promise a short war, or swear no mercy). Genin and up make a vow: the front line, bring your comrades home, revenge, or pray for peace. Children watch the army march out from the Academy window.

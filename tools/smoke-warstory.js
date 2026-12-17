@@ -13,8 +13,8 @@ let t=S.wy;if(!t)fail('no S.wy');const ww2=t.past.find(a=>a.k==='c:ww2');if(!ww2
 const op=pops.find(m=>/War begins/.test(m.tag||''));if(!op||!/Why:/.test(op.text))fail('no opening pop-up with a reason');if(op.choices.length<3)fail('no vow choices for a Chūnin');
 const en=pops.find(m=>/War ends/.test(m.tag||''));if(!en)fail('no ending pop-up');
 if(ww2.ch.length<4)fail('chronicle too short: '+ww2.ch.length);if(!ww2.out)fail('no outcome');
-console.log(ww2.ch.map(c=>c.y+' '+c.t).join('\n'));console.log(op.text);console.log('WW2: '+ww2.n+' '+ww2.s+'-'+ww2.e+' → '+ww2.out+', '+ww2.ch.length+' chapters, vow '+ww2.vow+(ww2.medal?', medal '+ww2.medal:''));console.log('  ending: '+en.text.split('\n').join(' | ').slice(0,400));
-S.alive=true;let h=WY.html();if(!/Past wars/.test(h))fail('no Past wars in War tab');
+if(process.env.V){console.log(ww2.ch.map(c=>c.y+' '+c.t).join('\n'));console.log(op.text);}console.log('WW2: '+ww2.n+' '+ww2.s+'-'+ww2.e+' → '+ww2.out+', '+ww2.ch.length+' chapters, vow '+ww2.vow+(ww2.medal?', medal '+ww2.medal:''));console.log('  ending: '+en.text.split('\n').join(' | ').slice(0,400));
+console.log('  pop-ups: '+pops.map(m=>m.title).join(' | '));S.alive=true;let h=WY.html();if(!/Past wars/.test(h))fail('no Past wars in War tab');
 // 2. a world-map war declared by the Kage: opens at once, 8 kills end it in victory with a title
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=30;S.rank='kage';S.ryo=1e6;S.level=60;S.alive=true;G.world.ensure().ap=3;pops.length=0;
 ctx.CV.direct(()=>G.world.act('war','village_kusa'));let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');
@@ -23,10 +23,13 @@ h=WY.html();if(!/War story/.test(h))fail('no War story card');
 for(let g=0;g<5;g++){const w2=WT.war(ww.k);if(!w2)break;WT.keys(w2).forEach(q=>{if(!q.dead)WT.keyDown(ww.k+'|'+q.id);});}
 const p2=S.wy.past.find(x=>x.k===ww.k);if(!p2)fail('world war story did not end');if(p2.out!=='victory')fail('world war outcome '+p2.out);if(!p2.medal||!S.titles.includes(p2.medal))fail('Kage got no title');
 console.log('world war → '+p2.out+', '+p2.me.kill+' kills, title: '+p2.medal);
+// 2b. v0.5.42 cast: nemesis, commander, comrade; cast moments every war year; fates in the ending
+if(!ww2.cast||!ww2.cast.foe||!ww2.cast.cmd||!ww2.cast.cm)fail('no cast');if(!/👥/.test(op.text)||!/🎯/.test(op.text))fail('opening does not introduce the cast');if(!/🎖️ Commander/.test(en.text))fail('ending has no fates');
+console.log('cast: nemesis '+ww2.cast.foe.n+' ('+ww2.cast.foe.st+'), commander '+ww2.cast.cmd.n+' ('+ww2.cast.cmd.st+'), comrade '+ww2.cast.cm.n+' ('+ww2.cast.cm.st+')');
 // 3. 40 random lives: stories open and close without errors
-let opened=0,ended=0,outs={},kids=0;
+let opened=0,ended=0,outs={},kids=0,fates={};
 for(let i=0;i<40;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[10,25,40,45][i%4]});S=G.state();
   for(let y=0;y<30&&S.alive;y++){G.ageUp();if(S.alive&&S.wy&&y%5===0)WY.html();}
-  if(S.wy){opened+=S.wy.past.length+Object.keys(S.wy.a).length;ended+=S.wy.past.length;S.wy.past.forEach(x=>{outs[x.out]=(outs[x.out]||0)+1;if(x.sa<10)kids++;});}}
-console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.stringify(outs)+', '+kids+' lived through as children');if(!opened||!ended)fail('no war stories in 40 lives');
+  if(S.wy){opened+=S.wy.past.length+Object.keys(S.wy.a).length;ended+=S.wy.past.length;S.wy.past.forEach(x=>{outs[x.out]=(outs[x.out]||0)+1;if(x.sa<10)kids++;if(x.cast)['foe','cmd','cm'].forEach(r=>{const k=r+':'+x.cast[r].st;fates[k]=(fates[k]||0)+1;});});}}
+console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.stringify(outs)+', '+kids+' lived through as children');console.log('fates '+JSON.stringify(fates));if(!opened||!ended)fail('no war stories in 40 lives');
 console.log('SMOKE-WARSTORY OK');
