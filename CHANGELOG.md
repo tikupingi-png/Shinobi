@@ -1,5 +1,18 @@
 # Shindai — CHANGELOG
 
+## v0.5.23 — Laws and clan policy
+- The council now votes on village laws (shown on the Politics screen under Council):
+  - 📕 Ban forbidden jutsu: forbidden scrolls taken in war go to the village vault instead of to you.
+  - 👁️ Ban eye transplants: taking someone's eyes becomes a crime (village standing −6, rep −4).
+  - 🎓 Wartime early graduation (only during a war): Academy students graduate from age 6, and more Genin join the forces.
+  - 📯 Wartime conscription (only during a war): bigger Chūnin and Jōnin forces, the clans grumble.
+- Clan policy votes:
+  - The Uchiha question (Konoha, before the coup years): watch them, move them to the edge of the village, or give them a real voice in the council. A real voice for 3+ years before year 68, with the Uchiha still behind the village, stops the coup and the massacre.
+  - The caged bird seal: ban it (the Hyūga head can no longer brand the branch) or leave it a clan matter.
+  - The Bloody Mist (Kiri, years 55-70): end the bloodline purge (the purge event stops) or let it continue.
+  - Clan law or village law: clans judge their own (clans happier) or village law above all.
+- The old "forbidden scroll" council topic is replaced by the forbidden jutsu law.
+
 ## v0.5.22 — The siege of Uzushio (play it, change it)
 - The fall of Uzushiogakure (year 39, the Second War) is now a playable siege instead of a dice roll. The fleets arrive: raise the great barrier, light the beacons for Konoha, or start evacuating at once. Then the first wave hits three fronts (Kiri at the harbour, Kumo on the north cliffs, Iwa tunnelling under the walls): you fight on one, and leaders can command all three from the seal tower instead. At night an elite squad goes for the seal tower: hold it in an S-rank fight, pour your own chakra into the great seal (Uzumaki do this best), or guard the evacuation docks. At dawn Konoha's ships come if you are allied or the beacons were seen.
 - Three endings: Uzushio is saved; it falls but the evacuation worked, so the survivors scatter and you choose where to go (Konoha, Kusagakure, Amegakure or wandering); or it falls with no evacuation, and more of your family die. If the defence is wavering at dawn, you can challenge the coalition commander to decide it.

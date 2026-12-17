@@ -52,4 +52,20 @@ S=G.state();delete S.cv;CV.ensure();if(!S.cv||!S.cv.m.length)fail('old save not 
  // Kage envoy uses treasury
  const W=G.world,w=W.ensure();w.ap=3;const wr=S.ryo,tg=t.g;W.act('envoy','village_suna');if(S.ryo!==wr)fail('envoy paid from wallet');if(t.g!==tg-2000)fail('envoy not from treasury');console.log('Kage envoy paid by the treasury: OK');
  for(let y=0;y<15&&S.alive;y++)G.ageUp();console.log('15 Kage years: treasury '+t.g+', budget '+JSON.stringify(t.bud)+', tax '+t.tax+': OK');}
+// 9. v0.5.22 laws and clan policy
+{G.newLife({name:'L',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:30});let S=G.state();S.age=30;S.rank='jonin';S.level=40;P4.ensure(S);CV.ensure();
+ const L=CV.laws();if(L.forbidden||L.eyes)fail('laws on by default');
+ const lp=CV.pool.find(p=>p.id==='l_eyes');const q=CV.real(lp);q.o[0][3]();if(!CV.law('eyes'))fail('eye law not set');
+ const st=S.villageStanding;ctx.ShinobiLife.combat&&0;
+ // Uchiha voice for 3+ years averts the massacre
+ const up=CV.pool.find(p=>p.id==='cp_uchiha');if(!up.ok())fail('Uchiha question not available in year '+G.curYear());CV.real(up).o[2][3]();
+ for(let y=0;y<5&&S.alive;y++)G.ageUp();if(!(S.arc&&S.arc.prev&&S.arc.prev[70]))fail('Uchiha voice did not avert the massacre (year '+G.curYear()+')');console.log('Uchiha voice averts the massacre: OK');
+ // early graduation at war
+ G.newLife({name:'E',clan:'clanless',village:'village_iwa',sex:'f',by:40});S=G.state();S.age=6;S.rank='student';P4.ensure(S);CV.ensure();const w=G.world.ensure();w.wars=[{id:'wq',start:G.curYear(),by:'ai',side:S.village,fronts:{village_kumo:{s:50,dep:{genin:0,chunin:0,jonin:0,anbu:0},clans:[],ph:[]}}}];
+ CV.laws().early=1;CV.lawYear();if(S.rank!=='genin')fail('no early graduation at war');console.log('wartime early graduation: OK');
+ // Bloody Mist ended
+ G.newLife({name:'M',clan:'clanless',village:'village_kiri',sex:'m',by:30});S=G.state();S.age=30;S.rank='jonin';P4.ensure(S);CV.ensure();const mp=CV.pool.find(p=>p.id==='cp_mist');if(!mp.ok())fail('mist question not available');CV.real(mp).o[0][3]();if(CV.cp().mist!=='end')fail('mist not ended');
+ // every law/policy proposal builds and runs
+ for(const id of ['l_forbidden','l_conscript','cp_hyuga','cp_auto']){const p=CV.pool.find(x=>x.id===id);const r=CV.real(p);r.o.forEach(o=>o[3]&&o[3]());}
+ console.log('laws and policies run: OK');}
 console.log('SMOKE-COUNCIL OK');

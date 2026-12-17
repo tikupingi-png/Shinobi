@@ -191,7 +191,7 @@ WT.other=wtOther;WT.otherStep=wtOtherStep;
 function wtSpoils(win,los,why){var r=null;try{r=wdNb(win,los);}catch(e){}var wd=wdEnsure(),mine=wtInBloc(win),lost=wtInBloc(los),t='';
   if(r){wd.own[r[0]]=win;t=vname(win)+' takes '+r[1]+' from '+vname(los)+'.';}
   else{var g=ri(20000,60000);t=vname(los)+' pays '+vname(win)+' '+fmt(g)+' ryō in reparations.';if(mine){var sh=Math.round(g*(S.rank==='kage'?1:0.1));S.ryo+=sh;t+=' Your share: '+fmt(sh)+' ryō.';}}
-  if(mine&&win===S.village||mine&&R()<0.4){try{var sc=rwPickScroll('S')||rwPickScroll('A');if(sc){inv().scrolls.push(sc);t+=' A forbidden scroll of '+vname(los)+' falls into your hands: '+scrollName(sc)+'.';}}catch(e){}}
+  if(mine&&win===S.village||mine&&R()<0.4){try{var sc=rwPickScroll('S')||rwPickScroll('A');if(sc){if(window.CV&&CV.law&&CV.law('forbidden')){t+=' A forbidden scroll of '+vname(los)+' ('+scrollName(sc)+') is sealed in the village vault: forbidden jutsu are banned.';}else{inv().scrolls.push(sc);t+=' A forbidden scroll of '+vname(los)+' falls into your hands: '+scrollName(sc)+'.';}}}catch(e){}}
   if(lost&&los===S.village&&!r){var pay=Math.min(S.ryo,S.rank==='kage'?ri(10000,30000):ri(500,2000));S.ryo-=pay;t+=' You lose '+fmt(pay)+' ryō.';}
   log('🏳️ '+why+' '+t,mine?'good':lost?'bad':'info');return t;}
 function wtDecideMine(w){var m=wmEnsure(w);if(!m)return;m.fd=m.fd||{};Object.keys(m.s).forEach(function(v){if(m.fd[v])return;var s=m.s[v];if(s<100&&s>0)return;m.fd[v]=curYear();m.fw=m.fw||{};m.fw[v]=s>=100?1:0;

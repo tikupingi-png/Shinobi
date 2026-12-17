@@ -272,4 +272,62 @@ function cvTrHTML(){var t=cvTr();if(!t)return '';var inc=cvIncome(),sp=cvSpend()
     Object.keys(CV_BUD).map(function(k){return '<div class="stat"><span>'+CV_BUD[k][0]+' '+CV_BUD[k][1]+' <small class="muted">'+CV_BUD[k][2]+'</small></span><b>'+'●'.repeat(t.bud[k])+'○'.repeat(3-t.bud[k])+'</b></div>';}).join('')+
     '<div class="muted">The council sets the budget and taxes. Council decisions'+(S.rank==='kage'?' and your world-map moves':'')+' are paid from the treasury.</div></div>';}
 var _cvPanel1=cvPanel;cvPanel=function(){var h=_cvPanel1.apply(this,arguments);if(!h)return h;try{if(S&&S.cv)h=h.replace('<h3>Council</h3>','<h3>Council</h3>'+cvTrHTML());}catch(e){}return h;};
-window.CV={tr:function(){return cvEnsure()&&cvTr();},income:function(){return cvIncome();},spend:function(){return cvSpend();},trYear:function(){return cvTrYear();},direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
+/* ---------- Part 4 (v0.5.22): laws and clan policy (C6, C7) ----------
+   Laws (S.cv.law): forbidden jutsu ban (war-spoil forbidden scrolls go to the village vault), eye transplants (banned: taking
+   eyes is a crime), wartime early graduation (Academy students 6+ graduate during a war, more Genin), conscription (bigger
+   forces at war, clans grumble). Clan policy (S.cv.cp): the Uchiha (Konoha, before the massacre: watch / move to the edge /
+   give them a real voice, which can stop the massacre), the Hyūga caged-bird seal, the Bloody Mist purge (Kiri), clan autonomy. */
+var CV_LAW={forbidden:['📕','Forbidden jutsu banned','forbidden scrolls taken in war go to the village vault'],eyes:['👁️','Eye transplants banned','taking eyes is a crime'],early:['🎓','Wartime early graduation','in war, Academy students graduate from age 6'],conscript:['📯','Wartime conscription','bigger forces at war, the clans grumble']};
+function cvLaws(){var c=S&&S.cv;if(!c)return {};if(!c.law||typeof c.law!=='object')c.law={forbidden:0,eyes:0,early:0,conscript:0};return c.law;}
+function cvCP(){var c=S&&S.cv;if(!c)return {};if(!c.cp||typeof c.cp!=='object')c.cp={};return c.cp;}
+function cvLaw(k){return !!(S&&S.cv&&cvLaws()[k]);}
+function cvAtWar(){return cvFronts()>0;}
+function cvSetLaw(k,on){var L=cvLaws();L[k]=on?1:0;}
+function cvLawP(id,k,t,x,on,off,leanOn,leanOff,ok){cvAdd({id:id,ok:function(){return !!cvW()&&(!ok||ok());},build:function(){var L=cvLaws(),cur=!!L[k];
+  return {t:t,x:x+' Right now: '+(cur?'in force':'not in force')+'.',o:[[on,leanOn,null,function(){cvSetLaw(k,1);}],[off,leanOff,null,function(){cvSetLaw(k,0);}]]};}});}
+cvLawP('l_forbidden','forbidden','The forbidden jutsu law','Some want every forbidden technique sealed in the village vault, even scrolls taken from enemies in war.','Ban forbidden jutsu','Let strong shinobi keep them',{trad:3,dove:2,hawk:-2},{hawk:3,trad:-2});
+cvLawP('l_eyes','eyes','Eye transplants','Eyes taken from the dead are being traded and transplanted. Should the village forbid it?','Ban eye transplants','Allow them',{trad:2,dove:2,clan:2,hawk:-2},{hawk:3,clan:-2,trad:-1});
+cvLawP('l_early','early','Wartime graduation','The front needs bodies. The Hawks want the Academy to graduate children early while the war lasts.','Graduate them early','Let children be children',{hawk:3,dove:-3,trad:-1},{dove:3,trad:1,hawk:-2},cvAtWar);
+cvLawP('l_conscript','conscript','Conscription','Should every able shinobi be ordered to the front while the war lasts?','Order conscription','Keep service voluntary',{hawk:3,trad:1,clan:-2,dove:-1},{dove:2,clan:2,hawk:-2},cvAtWar);
+/* the old forbidden-scroll topic sets the law now */
+CV_POOL.forEach(function(p){if(p.id==='forbidden')p.ok=function(){return !cvW();};});
+/* clan policy */
+function cvHasClan(id){return kpList(S).indexOf(id)>=0;}
+function cvClanSup(id,d,why){if(typeof kpAdd==='function')kpAdd(id,d,why,1);if(S.clan===id)S.clanStanding=clamp(S.clanStanding+Math.round(d/2),0,100);}
+cvAdd({id:'cp_uchiha',urgent:1,ok:function(){var y=curYear(),cp=cvCP();return S.village==='village_konoha'&&cvHasClan('clan_uchiha')&&y>=48&&y<68&&!(S.arc&&S.arc.prev&&S.arc.prev[70])&&(cp.uY||-99)<y-4;},
+ build:function(){var cp=cvCP();return {t:'The Uchiha question',x:'Since the Nine-Tails attack, many blame the Uchiha. The council must decide how the village treats them.'+(cp.uchiha?' Current policy: '+({watch:'watched closely',move:'moved to the edge of the village',voice:'a real voice in the council'})[cp.uchiha]+'.':''),o:[
+  ['Watch them closely',{hawk:3,trad:1,clan:-1,dove:-1},null,function(){cp.uchiha='watch';cp.uY=curYear();cvClanSup('clan_uchiha',-8,'Watched by the village');}],
+  ['Move them to the edge of the village',{trad:2,hawk:1,clan:-2},null,function(){cp.uchiha='move';cp.uY=curYear();cvClanSup('clan_uchiha',-12,'Moved to the edge of the village');}],
+  ['Give them a real voice in the council',{dove:3,clan:2,hawk:-3},null,function(){cp.uchiha='voice';cp.uY=curYear();cp.uSince=cp.uSince||curYear();cvClanSup('clan_uchiha',12,'Given a voice in the council');}]]};}});
+cvAdd({id:'cp_hyuga',ok:function(){return S.village==='village_konoha'&&cvHasClan('clan_hyuga');},build:function(){var cp=cvCP();return {t:'The caged bird seal',x:'The Hyūga main family brands the branch family with a seal that can kill them. Some say a village law should forbid it.'+(cp.hyuga==='ban'?' It is banned now.':''),o:[
+  ['Ban the seal',{dove:3,trad:-1,clan:-2},null,function(){cp.hyuga='ban';if(S.clan==='clan_hyuga'){if(S.pol&&S.pol.mf)S.clanStanding=clamp(S.clanStanding-5,0,100);else S.happiness=clamp(S.happiness+10,0,100);}cvClanSup('clan_hyuga',-6,'The village banned the caged bird seal');}],
+  ['It is a clan matter',{clan:3,trad:2,dove:-2},null,function(){cp.hyuga='keep';cvClanSup('clan_hyuga',5,'The village respects Hyūga law');}]]};}});
+cvAdd({id:'cp_mist',urgent:1,ok:function(){var y=curYear(),cp=cvCP();return S.village==='village_kiri'&&y>=55&&y<70&&!cp.mist;},build:function(){var cp=cvCP();return {t:'The Bloody Mist',x:'The Mizukage’s men hunt bloodline users. Families with kekkei genkai are dying or fleeing. The council can end the purge, or bless it.',o:[
+  ['End the purge',{dove:3,clan:3,hawk:-2},null,function(){cp.mist='end';S.villageStanding=clamp(S.villageStanding+3,0,100);log('🌫️ The council ends the bloodline purge. Families come out of hiding.','good');}],
+  ['Let it continue',{hawk:3,trad:1,clan:-3},null,function(){cp.mist='go';}]]};}});
+cvAdd({id:'cp_auto',ok:function(){return kpList(S).length>=2;},build:function(){var cp=cvCP();return {t:'Clan law or village law?',x:'The clans want to judge their own members by clan law. The Old guard says village law must stand above every clan.'+(cp.auto?' Right now: '+(cp.auto==='clan'?'clan law':'village law')+'.':''),o:[
+  ['Clans judge their own',{clan:3,trad:-2},null,function(){cp.auto='clan';kpList(S).forEach(function(id){cvClanSup(id,6,'The council let the clans judge their own');});cvTr().tax=cvTr().tax==='high'?'normal':cvTr().tax;}],
+  ['Village law above all',{trad:3,hawk:1,clan:-3},null,function(){cp.auto='village';kpList(S).forEach(function(id){cvClanSup(id,-4,'Village law over clan law');});S.villageStanding=clamp(S.villageStanding+2,0,100);}]]};}});
+/* law effects */
+function cvLawYear(){if(!S||!S.cv)return;var L=cvLaws(),cp=cvCP(),w=cvW(),war=cvAtWar(),y=curYear();
+  if(war&&L.early&&w&&w.forces)w.forces.genin+=10;
+  if(war&&L.early&&S.rank==='student'&&S.age>=6&&typeof promote==='function'){promote('genin','Wartime law: the Academy graduates you early and sends you to the war.');}
+  if(war&&L.conscript&&w&&w.forces){w.forces.chunin+=Math.round(w.forces.chunin*0.05);w.forces.jonin+=Math.round(w.forces.jonin*0.05);kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-1,'Conscription');});}
+  // the Uchiha get a real voice for 3+ years before the coup: the coup never takes shape
+  if(cp.uchiha==='voice'&&y<68&&y>=(cp.uSince||y)+3&&S.arc&&S.arc.prev&&!S.arc.prev[70]&&S.village==='village_konoha'){var k=S.kp&&S.kp.clans&&S.kp.clans.clan_uchiha;
+    if(!k||k.sup>=45){S.arc.prev[70]=1;S.arc.f=S.arc.f||{};S.arc.f.uchihaSafe=1;try{['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);}catch(e){}log('🏮 With a real voice in the council, the Uchiha stop talking of a coup. The night of the Uchiha will never come.','good');}}
+  if(cp.uchiha&&cp.uchiha!=='voice')cp.uSince=0;}
+var _cvYr3=cvYear;cvYear=function(){_cvYr3.apply(this,arguments);try{cvLawYear();}catch(e){}};
+/* eye transplants banned: taking eyes is a crime */
+if(typeof takeEyes==='function'){var _cvTE=takeEyes;takeEyes=function(kg,from){var r=_cvTE.apply(this,arguments);try{if(r&&cvLaw('eyes')&&S&&S.alive){S.villageStanding=clamp(S.villageStanding-6,0,100);S.rep=Math.max(0,S.rep-4);cvFac('trad',-4);log('⚖️ Eye transplants are banned in '+vname(S.village)+'. Word of what you did spreads (village standing −6).','bad');}}catch(e){}return r;};}
+/* Bloody Mist ended by the council: the purge event no longer happens */
+try{ST_EV.forEach(function(e){if(e.id!=='kiri_purge')return;var p0=e.pre;e.pre=function(){if(S&&S.cv&&S.cv.cp&&S.cv.cp.mist==='end')return false;return p0.apply(this,arguments);};});}catch(e){}
+/* Hyūga clan head cannot brand the branch while the village bans it */
+if(typeof khOk==='function'){var _cvKO=khOk;khOk=function(a){if(a==='sealbranch'&&S&&S.cv&&S.cv.cp&&S.cv.cp.hyuga==='ban')return false;return _cvKO.apply(this,arguments);};}
+function cvLawHTML(){if(!S||!S.cv)return '';var L=cvLaws(),cp=cvCP(),on=Object.keys(CV_LAW).filter(function(k){return L[k];}),pol=[];
+  if(cp.uchiha)pol.push('Uchiha: '+({watch:'watched closely',move:'moved to the edge',voice:'a voice in the council'})[cp.uchiha]);if(cp.hyuga)pol.push('Caged bird seal: '+(cp.hyuga==='ban'?'banned':'clan matter'));
+  if(cp.mist)pol.push('Bloodline purge: '+(cp.mist==='end'?'ended':'goes on'));if(cp.auto)pol.push(cp.auto==='clan'?'Clans judge their own':'Village law above clan law');
+  return '<div class="card"><b>⚖️ Laws</b>'+(on.length?on.map(function(k){return '<div class="stat"><span>'+CV_LAW[k][0]+' '+CV_LAW[k][1]+'</span><small class="muted">'+CV_LAW[k][2]+'</small></div>';}).join(''):'<div class="muted">No special laws.</div>')+
+    (pol.length?'<div class="sh-sub" style="margin-top:6px">Clan policy</div>'+pol.map(function(t){return '<div class="muted">'+esc(t)+'</div>';}).join(''):'')+'</div>';}
+var _cvPanel2=cvPanel;cvPanel=function(){var h=_cvPanel2.apply(this,arguments);if(!h)return h;try{var i=h.indexOf('<div class="card">',h.indexOf('Village treasury'));if(i>0){var j=h.indexOf('<div class="card">',i+5);if(j>0)h=h.slice(0,j)+cvLawHTML()+h.slice(j);}}catch(e){}return h;};
+window.CV={law:cvLaw,laws:function(){return cvEnsure()&&cvLaws();},cp:function(){return cvEnsure()&&cvCP();},lawYear:function(){return cvLawYear();},tr:function(){return cvEnsure()&&cvTr();},income:function(){return cvIncome();},spend:function(){return cvSpend();},trYear:function(){return cvTrYear();},direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
