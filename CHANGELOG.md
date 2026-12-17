@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.20 — The siege of Uzushio (play it, change it)
+- The fall of Uzushiogakure (year 39, the Second War) is now a playable siege instead of a dice roll. The fleets arrive: raise the great barrier, light the beacons for Konoha, or start evacuating at once. Then the first wave hits three fronts (Kiri at the harbour, Kumo on the north cliffs, Iwa tunnelling under the walls): you fight on one, and leaders can command all three from the seal tower instead. At night an elite squad goes for the seal tower: hold it in an S-rank fight, pour your own chakra into the great seal (Uzumaki do this best), or guard the evacuation docks. At dawn Konoha's ships come if you are allied or the beacons were seen.
+- Three endings: Uzushio is saved; it falls but the evacuation worked, so the survivors scatter and you choose where to go (Konoha, Kusagakure, Amegakure or wandering); or it falls with no evacuation, and more of your family die. If the defence is wavering at dawn, you can challenge the coalition commander to decide it.
+- Your years of preparation (seals, Konoha alliance, envoys, evacuation, first strike) set how strong the defence starts. With enough, the fleets still turn back without a fight.
+- Konoha Jōnin and the Hokage get "Uzushio calls for help" in the fall year and can sail with the relief force to play the siege and save it. Kiri, Kumo and Iwa Chūnin and up can join the assault (spoils), secretly warn the Uzumaki (or, as Kage, withdraw their village) to save Uzushio, or stay behind.
+
 ## v0.5.19 — War, peace and treaties go to the council
 - As Kage, declaring war, betraying an ally, seeking an alliance or joining an ally's war now needs a council vote. If the council says no, you can drop the plan or overrule them by decree (standing cost, angry factions). After an approved war the map reopens on Forces.
 - The council also raises world matters by itself, and they change the world even when you are not the Kage:
