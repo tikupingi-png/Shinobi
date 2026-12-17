@@ -1,5 +1,17 @@
 # Shindai — CHANGELOG
 
+## v0.5.44 — Every war is a story (part 4: turning points)
+- Every war reaches turning points, once in Act II and once in Act III: a choice that changes how the war goes.
+  - 🗺️ A defector with maps of every enemy camp: trust him (+14, or a trap), test him first (+6), or turn him away.
+  - 🔥 The enemy's supply line: lead the raid that burns it (a deadly fight, +15), poison the wells (+20, a war crime), or leave it to the scouts.
+  - 🏚️ The order to burn a farming village: obey (+10, a war crime), warn the villagers first (+5), or refuse.
+  - 🤒 Fever in the camps: send the medical-nin (+5), quarantine (−4), or drive the sick toward the enemy (+14, a war crime).
+  - 🕵️ A spy in your unit: hunt them down (a fight, +7), or feed them false plans (+12, or they see through it).
+  - 🏳️ A truce offer (Jōnin and the Kage): accept it and the war ends this year (a world-map war: that front closes), or fight on (+5).
+  - 🤝 An ally wavers (Kage in a world-map war): pay them to stay, threaten them, or let them go.
+- War crimes are remembered: trauma, reputation, and every village trusts yours less. Two in one war earn the title "Remembered for the cruelty of…".
+- The war's ending lists every turning point and what you chose.
+
 ## v0.5.43 — Every war is a story (part 3: chapters in three acts)
 - Every war year after the first opens with a chapter: 📖 Chapter 3: Hunger in the camps. It tells what last year brought (your attacks, kills, battles, the cast), how the fronts stand (strongest and weakest), where your nemesis, commander and comrade are now, and life back home (rationing, full hospitals, double Academy classes, families packing when the war goes badly).
 - Wars run in three acts: Act I, the storm breaks; Act II, the long war; Act III, the reckoning, when a front nears victory or collapse, a front is decided, the war reaches its last canon year, or its sixth year. Act III chapters say so: this is the year that decides the war. Chapter titles don't repeat within a war.

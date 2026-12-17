@@ -18,6 +18,10 @@ console.log('  pop-ups: '+pops.map(m=>m.title).join(' | '));S.alive=true;let h=W
 // 2c. v0.5.43 chapters in three acts
 {const chs=pops.filter(m=>/^📖 Chapter/.test(m.title||''));if(chs.length<5)fail('too few chapters: '+chs.length);if(!chs.some(m=>/Act III/.test(m.tag)))fail('no Act III');if(!/Act I\b/.test(chs[0].tag))fail('first chapter not Act I: '+chs[0].tag);
  console.log('chapters: '+chs.map(m=>m.title.replace('📖 ','')+' ['+m.tag.split('· ')[1]+']').join(' | '));if(process.env.V)console.log(chs[chs.length-1].text);}
+// 2d. v0.5.44 turning points: at least one per war for a Chūnin; every turning point builds and its choices run
+{const tps=pops.filter(m=>/turning point/.test(m.tag||''));console.log('turning points: '+tps.map(m=>m.title).join(' | ')+' → '+(ww2.tp||[]).map(x=>x.t).join(' / '));if(!tps.length||!(ww2.tp||[]).length)fail('no turning point in the Second War');if(!/Turning points/.test(en.text))fail('ending has no turning points');}
+{G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s2=G.state();s2.age=17;s2.rank='jonin';s2.level=45;G.ageUp();G.ageUp();const war=WT.wars()[0],a2=WY.arc(war.k);if(!a2)fail('no arc for turning-point test');
+ WY.turns.forEach(tp=>{if(!tp.ok(war,a2))return;const m=tp.go(war,a2);if(!m||m.choices.length<2)fail('turning point '+tp.id+' has no choices');m.choices.forEach(c=>{if(s2.alive)c.fn();});});console.log('all turning points ran: '+(a2.tp||[]).length+' choices recorded, crimes '+(a2.crime||0));}
 // 2. a world-map war declared by the Kage: opens at once, 8 kills end it in victory with a title
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=30;S.rank='kage';S.ryo=1e6;S.level=60;S.alive=true;G.world.ensure().ap=3;pops.length=0;
 ctx.CV.direct(()=>G.world.act('war','village_kusa'));let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');

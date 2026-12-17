@@ -5483,7 +5483,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.43';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.44';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9537,6 +9537,63 @@ var _wyCY=wyCastYear;wyCastYear=function(war,a){try{wyChapter(war,a);}catch(e){i
 /* the War tab shows the act */
 var _wyChH=wyChHTML;wyChHTML=function(a,open){var h=_wyChH.apply(this,arguments);if(a.act)h=h.replace('</b> <span class="muted">since','</b> <span class="chip">Act '+WY_ROM[a.act]+'</span> <span class="muted">since');return h;};
 WY.chapter=wyChapter;WY.act=wyAct;WY.castYear=wyCastYear;
+
+/* v0.5.44 (Tiku: wars need a whole story) — turning points. Once in Act II and once in Act III a war reaches a turning point:
+   a choice that changes how it goes. A defector with maps, the enemy's supply line, an order to burn a village, plague in the camps,
+   a spy in your unit, a truce offer, an ally who wants out. Choices move the fronts (a lot), can end a war early (truce), cost
+   ryō, reputation and sleep, and the cruel ones are remembered (other villages trust you less). The ending lists the turning
+   points and what you chose. Genin and up; the Kage gets the Kage's version. State: arc.tp=[{y,id,t}], arc.crime. */
+function wyTP(a,id,t,crime){a.tp=a.tp||[];a.tp.push({y:curYear(),id:id,t:t});wyAdd(a,'⚖️ '+t);if(crime){a.crime=(a.crime||0)+1;S.trauma=clamp((S.trauma||0)+8,0,100);
+  try{if(S.world&&S.world.rel)Object.keys(S.world.rel).forEach(function(v){S.world.rel[v]=clamp((S.world.rel[v]||0)-6,-100,100);});}catch(e){}}}
+function wyFrontV(war,a){var p=wtPost();if(p&&p.war.k===war.k)return p.v;var f=a.cast&&a.cast.foe;return f&&war.fronts.indexOf(f.v)>=0?f.v:pickA(war.fronts);}
+function wyTerr(war,v){return war.kind==='c'&&WF_FR[v]?WF_FR[v][1]:'the borderlands of '+vname(v);}
+function wyTruce(war,a,v){if(war.kind==='w'){var fr=war.x.fronts[v];if(fr&&!fr.done)wdPeace(war.x,v,'white');return;}
+  try{var rec=wRec(war.w);rec.e=curYear();rec.out='peace';}catch(e){}log('🕊️ The truce holds. '+wyThe(a)+' ends this year.','good');}
+var WY_TP=[
+ {id:'defector',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a),fn=wtFrontName(war,v);
+   return {title:'🗺️ A defector',text:'A Jōnin of '+vname(v)+' crosses the line at night with his hands up. He says he has maps of every camp on the '+fn.replace(/^the /,'')+' and wants a new life in '+vname(S.village)+'.',choices:[
+    {text:'🤝 Trust him and strike where the maps say',fn:function(){if(R()<0.6){wtNudge(war,v,14,'the defector’s maps');wyTP(a,'defector','You trusted a defector from '+vname(v)+'. His maps were real: the '+fn.replace(/^the /,'')+' moved 14.');}
+      else{wtNudge(war,v,-10,'a trap');if(a.cast&&a.cast.cm.st==='ok')a.cast.cm.st='hurt';wyTP(a,'defector','You trusted a defector from '+vname(v)+'. It was a trap: the '+fn.replace(/^the /,'')+' lost 10.');}}},
+    {text:'🔍 Test him first, then use what checks out',fn:function(){wtNudge(war,v,6,'checked intelligence');wyTP(a,'defector','You tested the defector before using his maps. Slow, but safe: the '+fn.replace(/^the /,'')+' moved 6.');}},
+    {text:'⛔ Turn him away',fn:function(){wyTP(a,'defector','You sent the defector back across the line.');}}]};}},
+ {id:'supply',ok:function(){return wyRk()>=2&&wtCanAct();},go:function(war,a){var v=wyFrontV(war,a),fn=wtFrontName(war,v);
+   return {title:'🔥 The supply line',text:'Scouts found the road that feeds the whole '+vname(v)+' army, through '+wyTerr(war,v)+'. Cut it, and their front starves.',choices:[
+    {text:'🔥 Lead the raid that burns it (a deadly fight)',fn:function(){wyFight(war,a,'🔥 Burn the supply line',null,wtRank(),function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,15,'their supply line burned');S.rep=(S.rep||0)+2;wyTP(a,'supply','You burned the '+vname(v)+' supply line. Their front starved: +15.');}
+      else{if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,-4,'a failed raid');wyTP(a,'supply','Your raid on the '+vname(v)+' supply line failed.');}});}},
+    {text:'☠️ Poison the wells along the road (+20, a war crime)',fn:function(){wtNudge(war,v,20,'poisoned wells');S.rep=Math.max(0,(S.rep||0)-6);wyTP(a,'supply','You poisoned the wells along the '+vname(v)+' supply road. Their army sickened, and so did the villages there.',true);}},
+    {text:'👁️ Leave it to the scouts and watch it',fn:function(){wtNudge(war,v,4,'watched supply line');wyTP(a,'supply','You left the '+vname(v)+' supply line to the scouts.');}}]};}},
+ {id:'burn',ok:function(){return wyRk()>=2&&S.rank!=='kage';},go:function(war,a){var v=wyFrontV(war,a),cmd=a.cast&&a.cast.cmd&&a.cast.cmd.st!=='dead'?'Commander '+a.cast.cmd.n:'Your commander';
+   return {title:'🏚️ The order',text:cmd+' gives the order: burn the farming village on the '+vname(v)+' side of the river, so their army finds nothing to eat. The villagers are not shinobi.',choices:[
+    {text:'🔥 Obey the order (+10)',fn:function(){wtNudge(war,v,10,'scorched earth');S.rep=Math.max(0,(S.rep||0)-3);wyTP(a,'burn','You obeyed and burned a farming village on the '+vname(v)+' side. You still smell the smoke.',true);}},
+    {text:'📢 Warn the villagers first, then burn it (+5)',fn:function(){wtNudge(war,v,5,'scorched earth');S.rep=(S.rep||0)+1;wyTP(a,'burn','You warned the villagers before you burned their homes. Nobody died.');}},
+    {text:'✋ Refuse the order',fn:function(){S.rep=(S.rep||0)+2;if(typeof addMerit==='function'&&R()<0.5)S.merit=Math.max(0,(S.merit||0)-1);wyTP(a,'burn','You refused the order to burn a village. Some call you a coward; the villagers call you something else.');}}]};}},
+ {id:'plague',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a);
+   return {title:'🤒 Fever in the camps',text:'A fever is spreading through the camps on the '+wtFrontName(war,v).replace(/^the /,'')+'. Half the army is sick. The enemy has it too.',choices:[
+    {text:'🏥 Send every medical-nin to the front (+5)',fn:function(){wtNudge(war,v,5,'the fever was beaten');wyTP(a,'plague','The medical-nin beat the fever in the camps.');}},
+    {text:'🚧 Quarantine the sick camps (−4, your people are safe)',fn:function(){wtNudge(war,v,-4,'quarantine');if(a.cast&&a.cast.cm.st==='hurt')a.cast.cm.st='ok';wyTP(a,'plague','You quarantined the sick camps. The front gave ground, but the fever burned out.');}},
+    {text:'☠️ Drive the sick toward the enemy lines (+14, a war crime)',fn:function(){wtNudge(war,v,14,'the fever spread to them');S.rep=Math.max(0,(S.rep||0)-6);wyTP(a,'plague','You drove the sick toward the enemy lines. The fever did what your army could not.',true);}}]};}},
+ {id:'spy',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a);
+   return {title:'🕵️ A spy among you',text:'Every attack on the '+wtFrontName(war,v).replace(/^the /,'')+' fails: the enemy knows your plans before you move. Someone in your unit is talking to '+vname(v)+'.',choices:[
+    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=genEnemy(wtRank());en.name='The spy in your unit';
+      wtFight({kind:'mission',rank:wtRank(),title:'🔦 Catch the spy',enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed by a spy in '+wyThe(a,1),onEnd:function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,7,'the spy was caught');S.rep=(S.rep||0)+2;wyTP(a,'spy','You caught the spy in your unit yourself.');}else wyTP(a,'spy','The spy in your unit got away.');save();}});}},
+    {text:'🎭 Leave the spy in place and feed them false plans',fn:function(){if(R()<0.6){wtNudge(war,v,12,'false plans');wyTP(a,'spy','You fed the spy false plans. The enemy walked into your trap: +12.');}else{wtNudge(war,v,-6,'the spy saw through it');wyTP(a,'spy','You tried to feed the spy false plans. They saw through it.');}}}]};}},
+ {id:'truce',ok:function(war){return wyRk()>=5||S.rank==='kage';},go:function(war,a){var v=wyFrontV(war,a),K=S.rank==='kage',n=war.kind==='c'?wyThe(a,1):'the war';
+   return {title:'🏳️ A truce offer',text:'An envoy of '+vname(v)+' comes under a white flag'+(K?' to your tent':', and the '+((VILLAGES[S.village]||{}).kage||'Kage')+' asks for your advice')+'. They offer a truce'+(war.kind==='c'?' to end '+n:' on their front')+'. Your side’s front there stands at '+Math.round(wtStr(war,v))+'.',choices:[
+    {text:'🕊️ '+(K?'Accept the truce':'Advise peace'),fn:function(){if(K||R()<0.6){wyTP(a,'truce','You '+(K?'accepted':'argued for')+' the truce with '+vname(v)+'.');S.rep=(S.rep||0)+2;wyTruce(war,a,v);}else wyTP(a,'truce','You argued for the truce with '+vname(v)+', but the council voted to fight on.');}},
+    {text:'⚔️ '+(K?'Send the envoy home: we fight on (+5)':'Advise fighting on (+5)'),fn:function(){wtNudge(war,v,5,'the truce was refused');wyTP(a,'truce','You '+(K?'refused':'argued against')+' the truce with '+vname(v)+'. The war goes on.');}}]};}},
+ {id:'ally',ok:function(war){return S.rank==='kage'&&war.kind==='w'&&S.world&&S.world.ally&&Object.keys(S.world.ally).some(function(v){return S.world.ally[v];});},go:function(war,a){var al=Object.keys(S.world.ally).filter(function(v){return S.world.ally[v];}),v=pickA(al);
+   return {title:'🤝 An ally wavers',text:vname(v)+' wants out. Their Kage writes that the war costs too much, and asks for help, or a reason to stay.',choices:[
+    {text:'💰 Send 15,000 ryō to keep them in',fn:function(){var pay=Math.min(S.ryo,15000);S.ryo-=pay;S.world.rel[v]=clamp((S.world.rel[v]||0)+10,-100,100);war.fronts.forEach(function(f){wtNudge(war,f,3,'your ally holds');});wyTP(a,'ally','You paid '+vname(v)+' to stay in the war.');}},
+    {text:'😠 Threaten them',fn:function(){S.world.rel[v]=clamp((S.world.rel[v]||0)-20,-100,100);if(R()<0.5){wyTP(a,'ally','You threatened '+vname(v)+' into staying.');}else{delete S.world.ally[v];war.fronts.forEach(function(f){wtNudge(war,f,-5,'your ally left');});wyTP(a,'ally','You threatened '+vname(v)+'. They left the alliance.');}}},
+    {text:'🚪 Let them go',fn:function(){war.fronts.forEach(function(f){wtNudge(war,f,-4,'your ally left the war');});wyTP(a,'ally','You let '+vname(v)+' leave the war.');}}]};}}];
+function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;if(a.act===2)return n<1&&R()<0.55;return n<2&&R()<(n<1?0.8:0.5);}
+function wyTurn(war,a){var used=(a.tp||[]).map(function(x){return x.id;}),L=WY_TP.filter(function(t){return used.indexOf(t.id)<0&&t.ok(war,a);});if(!L.length)return false;var t=pickA(L),m=t.go(war,a);if(!m)return false;a.tpy=curYear();
+  m.tag=a.n+' · turning point';wyQ(m);return true;}
+var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a))return;}catch(e){if(window.SL_DEBUG)throw e;}return _wyBeat.apply(this,arguments);};
+/* the ending lists the turning points; cruelty is remembered */
+var _wyFates=wyFates;wyFates=function(a){var s=_wyFates.apply(this,arguments);try{if(a.tp&&a.tp.length)s+='\n\n⚖️ Turning points:\n'+a.tp.map(function(x){return '· '+x.y+': '+x.t;}).join('\n');
+  if(a.crime){s+='\n\nWhat you did in this war is whispered about in other villages. They trust '+vname(a.vil)+' less.';var tt='Remembered for the cruelty of '+wyThe(a,1);if(a.crime>=2){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(tt)<0)S.titles.push(tt);s+='\n🩸 '+tt+'.';}}}catch(e){if(window.SL_DEBUG)throw e;}return s;};
+WY.turn=wyTurn;WY.turns=WY_TP;WY.beat=wyBeat;WY.fates=wyFates;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
