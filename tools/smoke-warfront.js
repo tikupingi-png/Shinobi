@@ -30,7 +30,7 @@ WT.keys(cw).forEach(q=>{if(!q.dead)WT.keyDown(cw.k+'|'+q.id);});if(WT.killed(cw)
 if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==40)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
 console.log('8 keys killed -> '+cw.n+' ends in '+S.wars.ww2.e+' ('+S.wars.ww2.out+')');
 // 5. world-map war: Kage declares war on Kusa, kills 8 keys, war is over
-G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=40;S.rank='kage';S.ryo=1e6;S.alive=true;G.world.ensure().ap=3;G.world.act('war','village_kusa');
+G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=40;S.rank='kage';S.ryo=1e6;S.alive=true;G.world.ensure().ap=3;ctx.CV.direct(()=>G.world.act('war','village_kusa'));
 let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');const wk=WT.keys(ww);if(wk.length!==8)fail('world keys');
 wk.forEach(q=>WT.keyDown(ww.k+'|'+q.id));if(WT.wars().some(w=>w.k===ww.k))fail('world war not over after 8 kills');console.log('world war on Kusa won by 8 kills OK');
 // 6. 50 random lives through war years

@@ -15,8 +15,8 @@ if(!(w.forces.genin>0&&w.forces.jonin>0&&w.forces.anbu>0))fail('no forces');cons
 W.act('war','village_kusa');if(W.atWar('village_kusa'))fail('non-Kage declared war');
 // 3. Kage: envoy raises relations, alliance at high relations, war + deploy + peace
 S.age=40;S.rank='kage';S.ryo=200000;S.alive=true;w=W.ensure();w.ap=3;const r0=w.rel.village_suna;W.act('envoy','village_suna');if(!(w.rel.village_suna>r0))fail('envoy did nothing');
-w.rel.village_suna=95;let ok=false;for(let i=0;i<10&&!ok;i++){w.ap=3;W.act('ally','village_suna');ok=!!w.ally.village_suna;}if(!ok)fail('alliance never signed at relations 95');
-w.ap=3;W.act('war','village_kusa');const x=W.atWar('village_kusa');if(!x)fail('war not declared');if(x.by!=='player')fail('war by');
+w.rel.village_suna=95;let ok=false;for(let i=0;i<10&&!ok;i++){w.ap=3;ctx.CV.direct(()=>W.act('ally','village_suna'));ok=!!w.ally.village_suna;}if(!ok)fail('alliance never signed at relations 95');
+w.ap=3;ctx.CV.direct(()=>W.act('war','village_kusa'));const x=W.atWar('village_kusa');if(!x)fail('war not declared');if(x.by!=='player')fail('war by');
 const fr=x.fronts.village_kusa,f0=fr.dep.jonin;W.act('dep','village_kusa',x.id+':jonin:10');if(fr.dep.jonin!==f0+Math.min(10,W.free('jonin')+10))fail('deploy jonin '+f0+'→'+fr.dep.jonin);
 W.act('dep','village_kusa',x.id+':anbu:-1');W.act('clan','village_kusa',x.id+':clan_hyuga');if(fr.clans.indexOf('clan_hyuga')<0&&S.kp&&S.kp.clans&&S.kp.clans.clan_hyuga)fail('clan not sent');
 console.log('Kage: envoy, alliance with Suna, war on Kusa with '+fr.dep.genin+'/'+fr.dep.chunin+'/'+fr.dep.jonin+'/'+fr.dep.anbu+' + clans '+fr.clans.join(',')+': OK');
@@ -53,6 +53,9 @@ if(!pw){console.log('SMOKE-WORLDMAP OK (no browser)');process.exit(0);}
   await pg.click('#wd-x');await pg.waitForTimeout(80);await dismiss();await pg.click('[data-yb="map"]');await pg.waitForTimeout(100);
   await pg.click('#mbox [data-wdt="rel"]');await pg.waitForTimeout(100);const nb=await pg.$$eval('#mbox [data-wd]',x=>x.length);if(nb<8)fail('Kage village buttons '+nb);
   await pg.click('#mbox [data-wd="war|village_kusa"]');await pg.waitForTimeout(150);
+  // v0.5.17: the council votes first; back the war and overrule by decree if needed, then the map reopens on Forces
+  await pg.click('#modal.on .btn[data-i="0"]');await pg.waitForTimeout(100);{const bs=await pg.$$('#modal.on .btn');await bs[bs.length-1].click();}await pg.waitForTimeout(100);
+  await pg.click('#modal.on .btn[data-i="0"]');await pg.waitForTimeout(200);
   const tabOn=await pg.$eval('#mbox .cb-tab.on',e=>e.getAttribute('data-wdt'));if(tabOn!=='forces')fail('not moved to Forces tab');
   const before=await pg.$$eval('#mbox .wd-dep b',x=>x.map(e=>+e.textContent));await pg.click('#mbox [data-wd$=":jonin:10"]');await pg.waitForTimeout(100);
   const after=await pg.$$eval('#mbox .wd-dep b',x=>x.map(e=>+e.textContent));if(!(after[2]>before[2]))fail('deploy button did not add Jōnin '+before+' → '+after);

@@ -5411,7 +5411,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.18';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.19';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7999,7 +7999,7 @@ function cvVote(p,petition){var c=cvEnsure();if(!c)return;var role=cvMyRole(S);
   V.m.forEach(function(m,i){if(m.role==='kage'&&p.kage!=null){V.noise[i][p.kage]+=25;}});
   queueModal({title:'🏛️ Council: '+p.t,tag:petition?'Your petition':'Council vote',html:cvHTML(V),text:'Which side do you take?',
     choices:p.o.map(function(o,j){return {text:o[0]+(o[2]?cvFxTag(o[2]):''),fn:function(){V.back=j;cvLobby(V);}};})});}
-function cvFxTag(fx){var t=cvFxText(fx);return t?' ('+t+')':'';}
+function cvFxTag(fx){return cvFxText(fx);}
 function cvLobby(V){var ch=[],c=S.cv;
   if(V.used.n<3){
     if(!V.used.speech)ch.push({text:'🗣️ Give a speech',fn:function(){cvMove(V,'speech');}});
@@ -8044,8 +8044,8 @@ function cvResolve(V,decree){var c=S.cv,T=cvTally(V),win=0;T.t.forEach(function(
   var line=(decree&&lost?'You overrule the council by decree: ':lost?'The council outvotes you: ':'The council agrees: ')+o[0].toLowerCase()+'.';
   c.log.unshift({y:curYear(),t:V.p.t,r:o[0],me:!lost||decree?1:0,d:decree&&lost?1:0});c.log=c.log.slice(0,12);
   if(typeof addMerit==="function")addMerit(1);
-  log('🏛️ Council — '+V.p.t+': '+line+' ('+tally+')'+(o[2]?' '+cvFxText(o[2]):''),lost&&!decree?'info':'good');
-  queueModal({title:'🏛️ '+V.p.t,tag:'Council decision',text:line+'\n\n'+tally+(o[2]&&cvFxText(o[2])?'\n'+cvFxText(o[2]):''),choices:[{text:'OK'}]});
+  log('🏛️ Council — '+V.p.t+': '+line+' ('+tally+')'+(o[2]?cvFxText(o[2]):''),lost&&!decree?'info':'good');
+  queueModal({title:'🏛️ '+V.p.t,tag:'Council decision',text:line+'\n\n'+tally+(o[2]&&cvFxText(o[2])?'\n'+cvFxText(o[2]):''),choices:[{text:'OK',fn:function(){if(V.p.after)try{V.p.after(win);}catch(e){}}}]});
   cvHostile();try{p4refresh();}catch(e){}}
 /* C14: hostile factions act */
 function cvHostile(){var c=S.cv,y=curYear();Object.keys(CV_FAC).forEach(function(f){if(c.fac[f]>=20||(c.act[f]||-99)>y-3)return;c.act[f]=y;
@@ -8058,12 +8058,15 @@ function cvYear(){var c=cvEnsure();if(!c)return;var y=curYear();
   c.m.forEach(function(m,i){if(m.role!=='kage'&&R()<0.06){var nm=cvMkMember(m.role,S.village,m.role==='clan_head'?m.cl:null);c.m[i]=nm;}});
   Object.keys(c.fac).forEach(function(f){c.fac[f]+=c.fac[f]<50?2:c.fac[f]>50?-1:0;});}
 function cvPool(){return CV_POOL.filter(function(p){try{return !p.ok||p.ok();}catch(e){return false;}});}
-function cvMeeting(){var c=cvEnsure();if(!c)return;var seen=c.seen||(c.seen={}),pool=cvPool().filter(function(p){return !seen[p.id];});
-  if(!pool.length){c.seen={};seen=c.seen;pool=cvPool();}if(!pool.length)return;var p=pickA(pool);seen[p.id]=1;cvVote(p,false);}
+function cvReal(p){return p.build?p.build():p;}
+function cvMeeting(){var c=cvEnsure();if(!c)return;var all=cvPool(),urg=all.filter(function(p){return p.urgent;});
+  if(urg.length&&R()<0.6){var u=pickA(urg);cvVote(cvReal(u),false);return;}
+  var seen=c.seen||(c.seen={}),pool=all.filter(function(p){return !p.urgent&&!seen[p.id];});
+  if(!pool.length){c.seen={};seen=c.seen;pool=all.filter(function(p){return !p.urgent;});}if(!pool.length)return;var p=pickA(pool);seen[p.id]=1;cvVote(cvReal(p),false);}
 function cvCanPetition(){var r=cvMyRole(S);return !!r&&S.alive&&cvEnsure()&&S.cv.peY!==curYear();}
 function cvPetition(){if(!cvCanPetition())return;var c=S.cv;var opts=cvPool().slice().sort(function(){return R()-0.5;}).slice(0,3);if(!opts.length)return;
   if(typeof useAction==='function'&&!useAction())return;c.peY=curYear();
-  queueModal({title:'🏛️ Petition the council',tag:'Council',text:'Which matter do you bring before the council?',choices:opts.map(function(p){return {text:p.t,fn:function(){cvVote(p,true);}};}).concat([{text:'Never mind'}])});}
+  queueModal({title:'🏛️ Petition the council',tag:'Council',text:'Which matter do you bring before the council?',choices:opts.map(function(p){var q=cvReal(p);return {text:q.t,fn:function(){cvVote(q,true);}};}).concat([{text:'Never mind'}])});}
 /* the old pop-up meeting becomes a real vote */
 p4meeting=function(){if(!S||!S.alive||!cvSeat(S))return;cvMeeting();};
 if(window.P4)P4.meeting=p4meeting;
@@ -8083,7 +8086,57 @@ if(typeof p4screenHTML==='function'){var _cvSH=p4screenHTML;p4screenHTML=functio
 if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-cv]'):null;if(!t||!S)return;if(t.getAttribute('data-cv')==='petition'){cvPetition();try{p4refresh();}catch(x){}}});
   var _cvst=document.createElement('style');_cvst.textContent='.cv-box{font-size:.9em}.cv-you{margin:6px 0}.cv-tally{margin:6px 0}.cv-row{position:relative;display:flex;justify-content:space-between;padding:4px 6px;border-radius:6px;overflow:hidden;margin:2px 0;background:rgba(127,127,127,.12)}.cv-row i{position:absolute;left:0;top:0;bottom:0;background:rgba(127,127,127,.25);z-index:0}.cv-row span,.cv-row b{position:relative;z-index:1}.cv-row.me i{background:rgba(80,160,90,.35)}.cv-mem{max-height:30vh;overflow-y:auto;margin-top:6px}.cv-m{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid rgba(127,127,127,.15)}.cv-m small{opacity:.7}.cv-y{color:#4a9d5b}.cv-n{color:#c0504d}.cv-fac{margin:6px 0}';document.head.appendChild(_cvst);}
-window.CV={ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
+/* ---------- Part 2 (v0.5.17): war, peace and treaties go through the council (C2, C3) ----------
+   - The Kage's world-map moves (declare war, betray an ally, seek an alliance, join an ally's war) need a council vote.
+     If the council says no, the Kage can back down or overrule by decree (standing cost).
+   - The council also raises world matters on its own: hawks pushing for war (with the reason), alliance offers, threatened
+     villages (non-aggression pact or strike first), weak alliances, peace offers during a war, allies asking for help.
+     These change the world even when you are not the Kage. */
+var CV_BYPASS=0;
+function cvW(){return (typeof wdEnsure==='function'&&S&&S.village&&S.village!=='village_none')?wdEnsure():null;}
+function cvVs(){try{return wdVillages();}catch(e){return [];}}
+function cvWhy(v){try{return wpWhy(S.village,v);}catch(e){return '';}}
+function cvDo(a,v,arg){CV_BYPASS=1;try{_cvWdAct(a,v,arg);}catch(e){}CV_BYPASS=0;}
+var CV_WACT={
+ war:function(v){var r=wdRel(v);return {t:'War with '+vname(v)+'?',x:'The '+((VILLAGES[S.village]||{}).kage||'Kage')+' asks the council to declare war on '+vname(v)+' (relations '+Math.round(r)+'). '+cvWhy(v),o:[['Declare war',{hawk:3,dove:-3,trad:r<=-50?1:-1,clan:r<=-50?1:0}],['No war',{dove:3,hawk:-2,trad:r<=-50?-1:1}]]};},
+ betray:function(v){return {t:'Betray '+vname(v)+'?',x:'The '+((VILLAGES[S.village]||{}).kage||'Kage')+' wants a surprise attack on our ally '+vname(v)+'. Every village will trust us less.',o:[['Attack our ally',{hawk:2,trad:-3,dove:-3,clan:-1}],['Keep our word',{trad:3,dove:3,hawk:-1}]]};},
+ ally:function(v){return {t:'Alliance with '+vname(v)+'?',x:'The '+((VILLAGES[S.village]||{}).kage||'Kage')+' wants to seek an alliance with '+vname(v)+' (relations '+Math.round(wdRel(v))+').',o:[['Seek the alliance',{dove:3,trad:1,hawk:-1,clan:0}],['Stay free of it',{hawk:2,clan:1,dove:-2}]]};},
+ help:function(v){return {t:'Join '+vname(v)+'’s war?',x:'Our ally '+vname(v)+' is at war. The '+((VILLAGES[S.village]||{}).kage||'Kage')+' wants to join them.',o:[['Join our ally',{hawk:2,trad:2,dove:-2}],['Stay out',{dove:3,hawk:-2,trad:-2}]]};}};
+var _cvWdAct=typeof wdAct==='function'?wdAct:null;
+if(_cvWdAct){wdAct=function(a,v,arg){if(CV_BYPASS||!CV_WACT[a]||!wdIsKage()||!cvEnsure())return _cvWdAct.apply(this,arguments);
+  var w=wdEnsure();if(w.ap<=0){toast('No Kage actions left this year');return;}
+  var p=CV_WACT[a](v);p.id='k_'+a;p.o[0][3]=function(){cvDo(a,v,arg);};p.after=function(j){if(j===0&&!HEADLESS&&typeof worldModal==='function')setTimeout(function(){worldModal(WDV.t);},0);};p.o[1][3]=function(){log('🏛️ The '+((VILLAGES[S.village]||{}).kage||'Kage')+'’s plan ('+p.t.replace('?','')+') is dropped.','info');};
+  if(!HEADLESS){modalOn=false;$('modal').classList.remove('on');}cvVote(p,false,0);};}
+/* the generic alliance topic is replaced by real world proposals */
+CV_POOL.forEach(function(p){if(p.id==='alliance')p.ok=function(){return !cvW();};});
+function cvPickV(f){var L=cvVs().filter(function(v){try{return f(v);}catch(e){return false;}});return L.length?pickA(L):null;}
+function cvWP(id,find,mk){cvAdd({id:id,urgent:1,ok:function(){var w=cvW();if(!w)return false;this._v=cvPickV(function(v){return find(w,v);});return !!this._v;},
+  build:function(){var w=cvW(),v=this._v;return mk(w,v);}});}
+cvWP('w_hawks',function(w,v){return !wdAtWar(v)&&!w.ally[v]&&(w.rel[v]||0)<=-50;},function(w,v){return {t:'The Hawks want war with '+vname(v),x:'Relations with '+vname(v)+' are at '+Math.round(w.rel[v])+'. '+cvWhy(v)+' The Hawks say: strike before they do.',o:[
+  ['Declare war',{hawk:3,dove:-3,clan:1},null,function(){var x=wdStartWar(v,'council');wdLog('⚔️ The council declared war on '+vname(v)+'.','bad');}],
+  ['Send an envoy instead',{dove:3,trad:1,hawk:-2},{ryo:-2000},function(){w.rel[v]=clamp((w.rel[v]||0)+ri(10,18),-100,100);if(w.warn[v]&&w.rel[v]>-40)delete w.warn[v];}],
+  ['Do nothing',{trad:1}]]};});
+cvWP('w_ally',function(w,v){return !wdAtWar(v)&&!w.ally[v]&&(w.rel[v]||0)>=35;},function(w,v){return {t:vname(v)+' offers an alliance',x:'Envoys from '+vname(v)+' propose a defence alliance: their wars become ours, and ours theirs.',o:[
+  ['Sign the alliance',{dove:3,trad:1,hawk:-1},{v:2},function(){w.ally[v]=1;w.rel[v]=clamp((w.rel[v]||0)+10,-100,100);wdLog('🤝 The council signed an alliance with '+vname(v)+'.','good');}],
+  ['Only a trade deal',{trad:2,clan:1,dove:1},{ryo:3000},function(){w.rel[v]=clamp((w.rel[v]||0)+5,-100,100);wdLog('📦 A trade deal with '+vname(v)+' brings in 3,000 ryō.','good');}],
+  ['Refuse',{hawk:2,clan:1,dove:-2},null,function(){w.rel[v]=clamp((w.rel[v]||0)-6,-100,100);}]]};});
+cvWP('w_threat',function(w,v){return !!w.warn[v]&&!wdAtWar(v);},function(w,v){return {t:vname(v)+' is preparing for war',x:'Spies report that '+vname(v)+' is gathering forces on our border. '+cvWhy(v).replace(vname(S.village),'us'),o:[
+  ['Offer a non-aggression pact',{dove:3,trad:1,hawk:-2},{ryo:-10000},function(){w.rel[v]=clamp((w.rel[v]||0)+25,-100,100);delete w.warn[v];wdLog('📜 A non-aggression pact with '+vname(v)+' ends the war scare.','good');}],
+  ['Strike first',{hawk:3,dove:-3,trad:-1},null,function(){wdStartWar(v,'council',true);wdLog('⚔️ The council ordered a first strike on '+vname(v)+'.','bad');}],
+  ['Strengthen the border and wait',{trad:2,clan:1},{v:1},function(){var f=w.forces;f.chunin+=5;}]]};});
+cvWP('w_break',function(w,v){return !!w.ally[v]&&(w.rel[v]||0)<10;},function(w,v){return {t:'Is '+vname(v)+' still our ally?',x:'Relations with our ally '+vname(v)+' have fallen to '+Math.round(w.rel[v])+'. Some say the alliance only drags us into their quarrels.',o:[
+  ['Break the alliance',{hawk:2,clan:1,trad:-2},null,function(){delete w.ally[v];w.rel[v]=clamp((w.rel[v]||0)-15,-100,100);wdLog('💔 The council ended the alliance with '+vname(v)+'.','bad');}],
+  ['Renew it with gifts',{dove:3,trad:2},{ryo:-5000},function(){w.rel[v]=clamp((w.rel[v]||0)+20,-100,100);}],
+  ['Leave it as it is',{trad:1}]]};});
+cvWP('w_peace',function(w,v){var x=wdAtWar(v);return !!x&&curYear()>x.start&&x.fronts[v].s>=25&&x.fronts[v].s<=80;},function(w,v){var x=wdAtWar(v),s=x.fronts[v].s;return {t:vname(v)+' sues for peace',x:'An envoy from '+vname(v)+' asks for an end to the war. Our front stands at '+Math.round(s)+'/100.',o:[
+  ['White peace',{dove:3,trad:1,hawk:-2},null,function(){wdPeace(x,v,'white');}],
+  ['Demand reparations',{hawk:1,trad:1,clan:1,dove:-1},null,function(){if(R()<clamp((s-25)/60,0.15,0.9))wdPeace(x,v,'rep');else{w.rel[v]=clamp((w.rel[v]||0)-3,-100,100);wdLog('🏳️ '+vname(v)+' refused to pay. The war goes on.','bad');}}],
+  ['Fight on',{hawk:3,dove:-3},null,function(){wdLog('⚔️ The council chose to fight on against '+vname(v)+'.','info');}]]};});
+cvWP('w_help',function(w,v){return !!w.ally[v]&&(w.ai||[]).some(function(x){return x.a===v||x.b===v;});},function(w,v){var aw=w.ai.filter(function(x){return x.a===v||x.b===v;})[0],foe=aw.a===v?aw.b:aw.a;return {t:vname(v)+' asks for help',x:'Our ally '+vname(v)+' is at war with '+vname(foe)+' and asks us to join.',o:[
+  ['Join the war',{hawk:2,trad:2,dove:-2},null,function(){w.ai=w.ai.filter(function(x){return x!==aw;});wdStartWar(foe,'ally');w.rel[v]=clamp((w.rel[v]||0)+15,-100,100);wdLog('🛡️ The council sent us to war beside '+vname(v)+' against '+vname(foe)+'.','info');}],
+  ['Send supplies',{dove:2,trad:1},{ryo:-3000},function(){w.rel[v]=clamp((w.rel[v]||0)+6,-100,100);}],
+  ['Stay out',{dove:2,hawk:-1,trad:-2},null,function(){w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);}]]};});
+window.CV={direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

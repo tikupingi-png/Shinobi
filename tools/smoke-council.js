@@ -26,4 +26,15 @@ for(const [rk,head] of [['kage',0],['jonin',1]]){G.newLife({name:'Y',clan:'clan_
   for(let y=0;y<25&&S.alive;y++)G.ageUp();console.log(rk+(head?'+head':'')+': '+(S.cv?S.cv.log.length:0)+' decisions in 25 years: OK');}
 // 6. old save without S.cv
 S=G.state();delete S.cv;CV.ensure();if(!S.cv||!S.cv.m.length)fail('old save not migrated');
+// 7. v0.5.17 world: Kage map moves need a vote; world proposals change the world
+{G.newLife({name:'W',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});let S=G.state();S.age=40;S.rank='kage';S.level=60;S.ryo=500000;P4.ensure(S);CV.ensure();const W=G.world;let w=W.ensure();
+ const n0=S.cv.log.length;let warred=0;for(let i=0;i<12;i++){w.ap=3;w.rel.village_iwa=-60;w.wars=[];W.act('war','village_iwa');if(w.wars.length)warred++;}
+ if(S.cv.log.length===n0)fail('map war move held no vote');if(!warred)fail('war never declared after votes');console.log('Kage war move: '+warred+'/12 declared after a vote: OK');
+ // world proposals
+ const ids=['w_hawks','w_ally','w_threat','w_break','w_peace','w_help'],seen={};
+ for(let i=0;i<60;i++){w.wars=[];w.ally={};w.warn={};w.rel.village_kumo=-60;w.rel.village_suna=50;w.rel.village_kiri=-30;w.warn.village_kiri=1;w.ally.village_ame=1;w.rel.village_ame=0;
+   if(i%2){W.act&&0;const x={id:'wx',start:ctx.ShinobiLife.curYear()-2,by:'ai',side:S.village,fronts:{village_iwa:{s:50,dep:{genin:0,chunin:0,jonin:0,anbu:0},clans:[],ph:[]}}};w.wars.push(x);}
+   w.ai=[{a:'village_ame',b:'village_taki',y:1}];
+   const pool=CV.pool.filter(p=>p.urgent&&p.ok());pool.forEach(p=>{seen[p.id]=1;CV.vote(CV.real(p),false);});}
+ const miss=ids.filter(k=>!seen[k]);if(miss.length)fail('world proposals never available: '+miss);console.log('world proposals all ran: OK');}
 console.log('SMOKE-COUNCIL OK');

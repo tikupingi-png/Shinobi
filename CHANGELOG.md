@@ -1,5 +1,16 @@
 # Shindai — CHANGELOG
 
+## v0.5.19 — War, peace and treaties go to the council
+- As Kage, declaring war, betraying an ally, seeking an alliance or joining an ally's war now needs a council vote. If the council says no, you can drop the plan or overrule them by decree (standing cost, angry factions). After an approved war the map reopens on Forces.
+- The council also raises world matters by itself, and they change the world even when you are not the Kage:
+  - The Hawks want war with a hostile village (the reason is shown: fertile land, revenge, bloodlines…). Declare war, send an envoy or do nothing.
+  - A friendly village offers an alliance: sign it, take only a trade deal, or refuse.
+  - A village is preparing for war against you: offer a non-aggression pact, strike first, or strengthen the border.
+  - A weak alliance: break it, renew it with gifts, or leave it.
+  - An enemy sues for peace: white peace, demand reparations, or fight on.
+  - An ally asks for help in its war: join, send supplies, or stay out.
+- The old generic "alliance offer" council topic is replaced by these real ones.
+
 ## v0.5.18 — Titled enemies are as strong as their rank
 - Named war enemies (clan heads, canon war foes, key enemy shinobi, garrison commanders and battle captains) now have the HP and level of their rank instead of being scaled down to you, and are never "Rookie: green and frail".
 - Clan heads are at least A-rank (a strong Jōnin) and have a real name, e.g. "Kenji Akasuna, head of the Akasuna clan (Suna, clan head)".
