@@ -165,10 +165,10 @@ var WY_BEATS=[
  {id:'stand',w:function(a){return a.cast.cmd.st==='ok'||a.cast.cmd.st==='hero'?2:0;},go:function(war,a){var c=a.cast.cmd,v=pickA(war.fronts);wtNudge(war,v,5,'Commander '+c.n+'’s stand');
    if(R()<0.2){wyCmdDie(a,'Holding the '+wtFrontName(war,v)+' alone so the others could fall back.');wyQ({title:'🕯️ The commander’s last stand',tag:a.n,text:'Commander '+c.n+' held the '+wtFrontName(war,v)+' alone long enough for everyone else to get out. '+(wyRk()<2?'The village holds a funeral without a body.':'You were one of the ones who got out.'),choices:[{text:'Continue'}]});}
    else{c.st='hero';wyAdd(a,'🦅 Commander '+c.n+' broke the enemy at the '+wtFrontName(war,v)+'. The whole army knows the name now.');log('🦅 Commander '+c.n+' broke the enemy at the '+wtFrontName(war,v)+'.','good');}}},
- {id:'save',w:function(a){return a.cast.cm.st==='ok'&&wyRk()>=2?2:0;},go:function(war,a){var c=a.cast.cm;c.bond=clamp((c.bond||40)+15,0,100);
+ {id:'save',w:function(a){return a.cast.cm.st==='ok'&&wyRk()>=2&&!a.cast.cm.sv?2:0;},go:function(war,a){var c=a.cast.cm;c.sv=1;c.bond=clamp((c.bond||40)+15,0,100);
    if(R()<0.5){wyAdd(a,'🤝 '+c.n+' pulled you out of a collapsing trench. You owe '+wyHim(c)+' your life.');wyQ({title:'🤝 '+c.n,tag:a.n,text:'A wall of earth came down on your position. '+c.n+' dug you out with bare hands while kunai flew overhead.\n\n“You’d have done the same,” '+wyHe(c)+' says.',choices:[{text:'Continue'}]});}
    else{S.rep=(S.rep||0)+1;wyAdd(a,'🤝 You carried '+c.n+' back across the line under fire.');wyQ({title:'🤝 '+c.n,tag:a.n,text:c.n+' was hit and went down in the open. You went back for '+wyHim(c)+' and carried '+wyHim(c)+' across the line under fire.',choices:[{text:'Continue'}]});}}},
- {id:'capt',w:function(a){return a.cast.cm.st==='ok'||a.cast.cm.st==='hurt'?1:0;},go:function(war,a){var c=a.cast.cm,f=a.cast.foe;c.st='captured';c.y=curYear();wyAdd(a,'⛓️ '+c.n+' was captured by '+vname(f.v)+'.');
+ {id:'capt',w:function(a){return !a.cast.cm.cp&&(a.cast.cm.st==='ok'||a.cast.cm.st==='hurt')?1:0;},go:function(war,a){var c=a.cast.cm,f=a.cast.foe;c.st='captured';c.cp=1;c.y=curYear();wyAdd(a,'⛓️ '+c.n+' was captured by '+vname(f.v)+'.');
    var ch=[];if(wtCanAct()&&wyRk()>=2)ch.push({text:'🗡️ Go in and rescue '+wyHim(c)+' (a deadly fight)',fn:function(){wyFight(war,a,'⛓️ Rescue '+c.n,null,wtRank(),function(res){if(res==='win'){c.st='ok';c.bond=clamp((c.bond||40)+20,0,100);S.rep=(S.rep||0)+3;wyAdd(a,'🗡️ You broke '+c.n+' out of the enemy camp.');log('🗡️ You rescued '+c.n+'.','good');}
        else if(R()<0.5)wyCmDie(a,'Killed in the enemy camp when the rescue failed.');else wyAdd(a,'⛓️ The rescue failed. '+c.n+' is still a prisoner.');});}});
    if(Array.isArray(S.captives)&&S.captives.length)ch.push({text:'🔁 Trade one of your prisoners for '+wyHim(c),fn:function(){var p=S.captives.shift();c.st='ok';wyAdd(a,'🔁 You traded '+p.name+' for '+c.n+'.');log('🔁 '+c.n+' is back: you traded your prisoner '+p.name+'.','good');}});
@@ -186,7 +186,7 @@ var WY_BEATS=[
 function wyBeat(war,a){if(!a.cast)wyCast(war,a);var L=WY_BEATS.filter(function(b){return b.w(a,war)>0;});if(!L.length)return;var tot=0;L.forEach(function(b){tot+=b.w(a,war);});var x=R()*tot,b=L[L.length-1];
   for(var i=0;i<L.length;i++){x-=L[i].w(a,war);if(x<0){b=L[i];break;}}b.go(war,a);}
 /* the final duel: once a front is close to being decided, or from the war's third year */
-function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||curYear()-a.s>=3&&R()<0.5;}
+function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6;}
 function wyDuel(war,a){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();var pers=c.st==='dead'&&/Killed by/.test(JSON.stringify(a.ch.slice(-12)))?' This is for '+c.n+'.':'';
   wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.'+pers+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
     {text:'⚔️ Answer the challenge',fn:function(){wyFight(war,a,'⚔️ Final duel — '+f.n,f,f.t,function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,10,'you beat '+f.n+' in the duel');S.rep=(S.rep||0)+5;
@@ -207,3 +207,41 @@ function wyFates(a){var c=a.cast;if(!c)return '';wyFoeDead(a);var f=c.foe,cm=c.c
     (cm.bond||40)>=70?'came home. You are friends for life':'came home'));
     return '\n\n'+L.join('\n');}
 WY.cast=wyCast;WY.castYear=wyCastYear;WY.beat=wyBeat;WY.duel=wyDuel;WY.fates=wyFates;WY.open=wyOpen;WY.end=wyEnd;WY.check=wyCheck;
+
+/* v0.5.43 (Tiku: wars need a whole story) — chapters in three acts. Every war year after the first opens with a chapter pop-up
+   (📖 Chapter N: title) before the year's cast moment: what the last year brought, how the fronts stand, where your people are,
+   and life back home. Act I is the first years (the storm breaks), Act II the long middle, Act III the reckoning: a front near
+   victory or collapse, a decided front, the war's last canon year, or its fifth year. Children read it from home.
+   State: arc.cn (chapter count), arc.act. */
+var WY_ROM=['','I','II','III'];
+var WY_T={1:['The storm breaks','First blood','The march to the border','No one comes home for the harvest'],2:['The long war','Mud and ash','The war of attrition','Hunger in the camps','Ghosts in the fog','The year of funerals'],
+  3:{up:['The last push','The tide turns','At the gates of {cap}','The enemy breaks'],dn:['The line breaks','Backs to the wall','The darkest year','The enemy at the gates'],ev:['The reckoning','Everything on one battle','The year that decides it']}};
+var WY_HOME={1:['Back home the Academy runs double classes, and the youngest students practise with real kunai now.','Shops close early. Everyone listens for the messenger hawks.','Mothers walk their children to the gate to wave at the columns going out.'],
+  2:['Rice is rationed in the village. Every week there are new names on the memorial stone.','The hospital is full; medical-nin sleep in the corridors.','Children play “war” in the streets, and somebody always has to be the dead.','Taxes went up again. Nobody complains out loud.'],
+  up:['The village can smell victory: flags are being sewn, and the old men bet on the date of the surrender.','Prisoners from the front march through the main street. People throw stones, then stop.'],
+  dn:['Families are packing. The elders talk about evacuating the children to the hills.','Genin barely out of the Academy are sent to the front. Their parents stand at the gate until dark.']};
+function wyMood(war){var L=war.fronts.map(function(v){return wtStr(war,v);}),av=L.reduce(function(x,y){return x+y;},0)/Math.max(1,L.length);return av>=58?'up':av<=42?'dn':'ev';}
+function wyAct(war,a){var y=curYear(),n=y-a.s,L=war.fronts.map(function(v){return wtStr(war,v);}),mx=Math.max.apply(null,L.concat([0])),mn=Math.min.apply(null,L.concat([100]));
+  var last=false;try{last=war.kind==='c'&&war.w&&isFinite(war.w.e)&&y>=war.w.e;}catch(e){}
+  if(n<=1&&!last)return 1;if(a.act===3||mx>=85||mn<=15||n>=6||last||Object.keys(a.fw||{}).length)return 3;return 2;}
+function wyCastLine(a){var c=a.cast;if(!c)return '';var L=[],f=c.foe,cd=c.cmd,cm=c.cm;
+  if(f.st!=='dead'&&f.st!=='spared')L.push(f.n+' still '+pickA(['hunts your people','leads the enemy on the '+(wtWar(a.k)?wtFrontName(wtWar(a.k),f.v).replace(/^the /,''):wyFoeS(f.v)+' front'),'is the name the enemy cheers']));
+  if(cd.st==='hurt')L.push('Commander '+cd.n+' is recovering in the field hospital');else if(cd.st==='captured')L.push('Commander '+cd.n+' is a prisoner of the enemy');else if(cd.st==='hero')L.push('Commander '+cd.n+' is the hero of the army');
+  if(cm.st==='captured')L.push(cm.n+' is still a prisoner behind the enemy line');else if(cm.st==='hurt')L.push(cm.n+' is wounded but alive');else if(cm.st==='ok'&&(cm.bond||40)>=70)L.push(cm.n+' never leaves your side');
+  return L.length?L.join('. ')+'.':'';}
+function wyChapter(war,a){var y=curYear(),act=wyAct(war,a),mood=wyMood(war);a.cn=(a.cn||0)+1;a.act=act;var cap=vname(war.fronts[0]||'');
+  var tp=act===3?WY_T[3][mood]:WY_T[act];a.tu=a.tu||[];var fresh=tp.filter(function(x){return a.tu.indexOf(x)<0;});if(!fresh.length)fresh=WY_T[2].concat(WY_T[3].ev).filter(function(x){return a.tu.indexOf(x)<0;});var t0=pickA(fresh.length?fresh:tp);a.tu.push(t0);var title=t0.replace('{cap}',cap);
+  var fr=war.fronts.slice().sort(function(p,q){return wtStr(war,q)-wtStr(war,p);}),best=fr[0],worst=fr[fr.length-1],kid=wyRk()<2;
+  var fl=(kid?'The adults say ':'')+(fr.length===1?'the '+wtFrontName(war,best).replace(/^the /,'')+' is '+(wtStr(war,best)>=65?'going your way':wtStr(war,best)>=40?'holding':'giving way')+' ('+Math.round(wtStr(war,best))+').':
+    'your side is strongest on the '+wtFrontName(war,best).replace(/^the /,'')+' ('+Math.round(wtStr(war,best))+') and weakest on the '+wtFrontName(war,worst).replace(/^the /,'')+' ('+Math.round(wtStr(war,worst))+').');
+  fl=fl.charAt(0).toUpperCase()+fl.slice(1);
+  var past=a.ch.filter(function(c){return c.y===y-1&&!/^📅|^📖/.test(c.t);}).slice(-4).map(function(c){return '· '+c.t;});
+  var home=pickA(act===3&&mood!=='ev'?WY_HOME[mood]:WY_HOME[act===3?2:act]);
+  var txt='Year '+y+'. Act '+WY_ROM[act]+'.\n\n'+fl+(past.length?'\n\nLast year:\n'+past.join('\n'):'');var cl=wyCastLine(a);if(cl)txt+='\n\n'+cl;txt+='\n\n'+home;
+  if(act===3&&!a.a3){a.a3=y;txt+='\n\nEveryone can feel it: this is the year that decides the war.';}
+  wyAdd(a,'📖 Chapter '+a.cn+': '+title+' (Act '+WY_ROM[act]+')');
+  wyQ({title:'📖 Chapter '+a.cn+': '+title,tag:a.n+' · Act '+WY_ROM[act],text:txt,choices:[{text:'Continue'}]});}
+var _wyCY=wyCastYear;wyCastYear=function(war,a){try{wyChapter(war,a);}catch(e){if(window.SL_DEBUG)throw e;}return _wyCY.apply(this,arguments);};
+/* the War tab shows the act */
+var _wyChH=wyChHTML;wyChHTML=function(a,open){var h=_wyChH.apply(this,arguments);if(a.act)h=h.replace('</b> <span class="muted">since','</b> <span class="chip">Act '+WY_ROM[a.act]+'</span> <span class="muted">since');return h;};
+WY.chapter=wyChapter;WY.act=wyAct;WY.castYear=wyCastYear;

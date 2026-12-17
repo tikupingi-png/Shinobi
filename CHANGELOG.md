@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.43 — Every war is a story (part 3: chapters in three acts)
+- Every war year after the first opens with a chapter: 📖 Chapter 3: Hunger in the camps. It tells what last year brought (your attacks, kills, battles, the cast), how the fronts stand (strongest and weakest), where your nemesis, commander and comrade are now, and life back home (rationing, full hospitals, double Academy classes, families packing when the war goes badly).
+- Wars run in three acts: Act I, the storm breaks; Act II, the long war; Act III, the reckoning, when a front nears victory or collapse, a front is decided, the war reaches its last canon year, or its sixth year. Act III chapters say so: this is the year that decides the war. Chapter titles don't repeat within a war.
+- The nemesis' final duel now comes in Act III (or when their front is close to breaking).
+- Children read the chapters from home ("the adults say…").
+- The War story card shows which act each war is in.
+- Your comrade saves your life (or you theirs) and gets captured at most once per war.
+
 ## v0.5.42 — Every war is a story (part 2: the cast)
 - Every war has three people with their own story, introduced when it starts:
   - 🎯 Your nemesis: the most feared of the enemy's key shinobi on your front. They raid your camp at night (chase them or protect the wounded), they can kill your comrade, and late in the war they walk out between the armies and call your name for a final duel. Win it and that front breaks (+10); kill them or let them walk away. Lose, and your side breaks.

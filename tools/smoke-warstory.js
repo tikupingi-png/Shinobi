@@ -15,6 +15,9 @@ const en=pops.find(m=>/War ends/.test(m.tag||''));if(!en)fail('no ending pop-up'
 if(ww2.ch.length<4)fail('chronicle too short: '+ww2.ch.length);if(!ww2.out)fail('no outcome');
 if(process.env.V){console.log(ww2.ch.map(c=>c.y+' '+c.t).join('\n'));console.log(op.text);}console.log('WW2: '+ww2.n+' '+ww2.s+'-'+ww2.e+' → '+ww2.out+', '+ww2.ch.length+' chapters, vow '+ww2.vow+(ww2.medal?', medal '+ww2.medal:''));console.log('  ending: '+en.text.split('\n').join(' | ').slice(0,400));
 console.log('  pop-ups: '+pops.map(m=>m.title).join(' | '));S.alive=true;let h=WY.html();if(!/Past wars/.test(h))fail('no Past wars in War tab');
+// 2c. v0.5.43 chapters in three acts
+{const chs=pops.filter(m=>/^📖 Chapter/.test(m.title||''));if(chs.length<5)fail('too few chapters: '+chs.length);if(!chs.some(m=>/Act III/.test(m.tag)))fail('no Act III');if(!/Act I\b/.test(chs[0].tag))fail('first chapter not Act I: '+chs[0].tag);
+ console.log('chapters: '+chs.map(m=>m.title.replace('📖 ','')+' ['+m.tag.split('· ')[1]+']').join(' | '));if(process.env.V)console.log(chs[chs.length-1].text);}
 // 2. a world-map war declared by the Kage: opens at once, 8 kills end it in victory with a title
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=30;S.rank='kage';S.ryo=1e6;S.level=60;S.alive=true;G.world.ensure().ap=3;pops.length=0;
 ctx.CV.direct(()=>G.world.act('war','village_kusa'));let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');
