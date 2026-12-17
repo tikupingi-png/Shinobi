@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.5.21 — Village treasury, budget and taxes
+- Your village now has its own treasury, shown on the Politics screen under Council. Each year it gets the daimyō's grant (bigger for bigger, richer lands; the Land of Fire is the most fertile, so Konoha gets the most; halved when the treasury is already over 100,000) and clan taxes.
+- It pays four budget lines (Academy, Hospital, ANBU, Defence, levels 0-3, 3,000 ryō a level a year) and 4,000 ryō a year for each open war front.
+  - Academy: more Genin each year. Hospital: health each year and money back on hospital visits. ANBU: more ANBU agents. Defence: your war fronts hold better.
+- The council votes on the yearly budget (fund a line or cut spending) and on taxes (raise, keep, lower). High taxes anger the clans and the Clan bloc; low taxes please them.
+- Council decisions that cost or bring ryō now use the treasury instead of your own wallet. As Kage, world-map moves (envoys, pacts, peace terms, reparations, lost fronts) also use the treasury, so the Kage no longer pays wars from their own pocket.
+- In debt, every budget line is cut and village standing drops.
+- The old "daimyō cut funding" topic now really cuts the ANBU or hospital budget, or raises taxes.
+
 ## v0.5.20 — Conquest: every land can be annexed
 - A village that loses all its land is conquered: it leaves every war, its fronts end, war lines to it disappear, and the map marks it (annexed / vassal / occupied). The news tells you who conquered whom.
 - If your village conquers it and you are Kage, you choose: annex it (its shinobi join your forces; low rebellion risk), make it a vassal (yearly tribute), or occupy and plunder it (ryō now, high rebellion risk). Otherwise the conqueror decides.

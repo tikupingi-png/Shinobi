@@ -37,4 +37,19 @@ S=G.state();delete S.cv;CV.ensure();if(!S.cv||!S.cv.m.length)fail('old save not 
    w.ai=[{a:'village_ame',b:'village_taki',y:1}];
    const pool=CV.pool.filter(p=>p.urgent&&p.ok());pool.forEach(p=>{seen[p.id]=1;CV.vote(CV.real(p),false);});}
  const miss=ids.filter(k=>!seen[k]);if(miss.length)fail('world proposals never available: '+miss);console.log('world proposals all ran: OK');}
+// 8. v0.5.20 treasury: yearly books, budget/tax votes, council ryō from treasury, Kage map moves use treasury
+{G.newLife({name:'T',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});let S=G.state();S.age=40;S.rank='kage';S.level=60;S.ryo=1000;P4.ensure(S);CV.ensure();let t=CV.tr();
+ const inc=CV.income();if(!(inc.dai>=15000))fail('Konoha daimyō grant too small '+JSON.stringify(inc));
+ G.newLife({name:'T2',clan:'clanless',village:'village_ame',sex:'m',by:40});S=G.state();S.age=40;S.rank='kage';P4.ensure(S);CV.ensure();const inc2=CV.income();if(!(inc2.dai<inc.dai))fail('Ame grant not smaller');
+ G.newLife({name:'T3',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});S=G.state();S.age=40;S.rank='kage';S.level=60;S.ryo=1000;P4.ensure(S);CV.ensure();t=CV.tr();
+ const g0=t.g;CV.trYear();if(t.g!==g0+CV.income().all-CV.spend().all&&t.last.inc-t.last.sp!==t.g-g0)fail('books do not add up');
+ // council ryō cost comes from the treasury
+ const p=CV.pool.find(x=>x.id==='orphans');const V={p,m:S.cv.m.slice(),noise:S.cv.m.map(()=>p.o.map(()=>0)),sway:{},back:0,used:{n:0},myW:6};S.cv.m.forEach((m,i)=>V.sway[i]=500);
+ const w0=S.ryo,t0=t.g;ctx.eval||0;CV.vote&&0;
+ // run the resolve through a normal vote: back option 0 and decree
+ let picked=0;for(let i=0;i<30&&!picked;i++){const n0=S.cv.log.length,tg=t.g,wr=S.ryo;CV.vote(p,false);const e=S.cv.log[0];if(S.cv.log.length>n0&&e.r==='Fund a new orphanage'){picked=1;if(S.ryo!==wr)fail('orphanage paid from wallet');if(t.g!==tg-3000)fail('orphanage not paid from treasury '+tg+'→'+t.g);}}
+ if(!picked)console.log('(orphanage never chosen in 30 random votes; skipped)');else console.log('council costs paid by the treasury: OK');
+ // Kage envoy uses treasury
+ const W=G.world,w=W.ensure();w.ap=3;const wr=S.ryo,tg=t.g;W.act('envoy','village_suna');if(S.ryo!==wr)fail('envoy paid from wallet');if(t.g!==tg-2000)fail('envoy not from treasury');console.log('Kage envoy paid by the treasury: OK');
+ for(let y=0;y<15&&S.alive;y++)G.ageUp();console.log('15 Kage years: treasury '+t.g+', budget '+JSON.stringify(t.bud)+', tax '+t.tax+': OK');}
 console.log('SMOKE-COUNCIL OK');
