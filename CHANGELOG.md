@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.7 — Power levels and team battles
+- Every shinobi has a power level (⚡): canon characters by tier and age, family and teammates by rank, enemy soldiers by rank, and you by rank, level and bloodline. Shown on People cards, in the War tab and on the key enemy shinobi.
+- Team battles: you fight your own duel while the rest of both teams pair off and are decided by power level. A strong team can win the battle even if you lose your duel, and a weak team can lose even if you win yours. Comrades who lose can fall.
+- War tab attacks are now team battles: your squad (canon allies of the war, powerhouses the Kage sent to that front, your Genin team, village comrades) against the garrison. A battle report shows every duel.
+
 ## v0.5.6 — ⚔️ War tab
 - New War tab (next to Ninja, Genin and up). It shows every war your village fights: the Shinobi World Wars and wars on the world map, with the reason and each front's strength.
 - Your front: where you serve this year. If you aren't posted yet, report to a front from the tab.

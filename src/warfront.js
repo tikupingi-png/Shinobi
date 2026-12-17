@@ -114,7 +114,7 @@ function wtHTML(){var t=wtS(),wars=wtWars(),p=wtPost(),h='<h2>⚔️ War</h2>';
     var ks=wtKeys(war),n=wtKilled(war);
     h+='<h3>🎯 Key enemy shinobi ('+n+'/8 killed)</h3><div class="muted" style="margin-bottom:6px">'+(t.won[war.k]?'All 8 are dead. The enemy surrendered.':'Kill all 8 and the enemy surrenders: the war is won at once. Win the hunt, then choose to kill them.')+'</div>';
     ks.forEach(function(q){if(q.dead){h+='<div class="card muted">☠️ <s>'+esc(wtKeyName(q))+'</s> · '+esc(vname(q.v))+' · killed in '+q.dead+'</div>';return;}
-      var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>',esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});});
+      var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>'+(typeof tmPL==='function'?' '+tmChip(q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})):''),esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});});
   return h+wtOtherHTML();}
 function wtOtherHTML(){if(typeof wdEnsure!=='function')return '';var w=wdEnsure(),h='';
   (w.ai||[]).forEach(function(x){h+='<div class="card muted">⚔️ '+esc(vname(x.a))+' and '+esc(vname(x.b))+' are at war (since '+x.y+').'+(x.why?' '+esc(x.why):'')+'</div>';});

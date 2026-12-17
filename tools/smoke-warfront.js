@@ -40,4 +40,13 @@ for(let i=0;i<50;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.ne
       const q=WT.keys(w0).find(q=>!q.dead);if(q&&t.ap>0&&S.level>15)WT.hunt(w0.k,q.id);}}
   if(S.wt)Object.values(S.wt.keys).forEach(L=>L.forEach(q=>{if(q.dead)kills++;}));}
 console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+kills+' key shinobi killed',JSON.stringify(byR));if(!seen)fail('no war years in 50 lives');
+// 7. v0.5.7 team battles: a strong team wins even when you lose your duel; a weak one loses even when you win
+{const TM=ctx.TM;if(!TM)fail('no TM');G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;
+ const strong=[{n:'a',pl:300},{n:'b',pl:300},{n:'c',pl:300}],weak=[{n:'x',pl:30},{n:'y',pl:30},{n:'z',pl:30},{n:'w',pl:30}];let w1=0,w2=0;
+ for(let i=0;i<100;i++){if(TM.resolve(strong.map(o=>({...o})),weak.map(o=>({...o})),'lose',weak[0]).win)w1++;if(TM.resolve(weak.map(o=>({...o})),strong.map(o=>({...o})),'win',strong[0]).win)w2++;}
+ console.log('strong team, lost duel: won '+w1+'/100; weak team, won duel: won '+w2+'/100');if(w1<80||w2>20)fail('team battle balance');
+ const pl=TM.pl({cid:'char_hiruzen_sarutobi'}),g=TM.pl({rank:'genin'});console.log('PL Hiruzen '+pl+', genin '+g+', you '+TM.my());if(!(pl>g))fail('PL order');
+ let war=WT.wars().find(w=>w.kind==='c');WT.setPost(war.k,'village_iwa');WT.ensure().ap=3;let hit=0;const ae=ctx.WT.attackEnd;
+ const r=WT.regions('village_iwa').find(q=>!WT.isCap('village_iwa',q));WT.attack(war.k,'village_iwa',r[0]);if(WT.ensure().ap!==2)fail('team attack did not run');
+ const h=WT.html();if(!/⚡/.test(h))fail('no PL in War tab');}
 console.log('SMOKE-WARFRONT OK');
