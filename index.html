@@ -342,6 +342,10 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 /* v0.3.7: easy-to-spot world map button */
 #map-fab{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;border:2px solid #ffd25a;background:linear-gradient(#3a2a12,#1d150c);color:#ffe7a0;font-weight:800;font-size:15px;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.55);min-height:44px}
 #map-fab:active{transform:scale(.96)}
+/* v0.5.5 War tab: front bars outside the modal */
+#main .wm-row{display:flex;align-items:center;gap:8px;min-height:24px}#main .wm-bar{flex:1 1 auto;min-width:0;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}#main .wm-bar i{display:block;height:100%;border-radius:6px}
+#main .wm-lb{flex:0 0 104px;font-size:12px;text-align:right;white-space:nowrap}#main i.wm-w{background:#4caf7a}#main i.wm-h{background:#e0b34a}#main i.wm-l{background:#e07a3a}#main i.wm-c{background:#d9534f}
+#main .wm-lb.wm-w{color:#6fd39b}#main .wm-lb.wm-h{color:#e8c566}#main .wm-lb.wm-l{color:#f0935a}#main .wm-lb.wm-c{color:#ef7571}
 
 </style>
 </head>
@@ -360,6 +364,7 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
   <div id="tabs" class="tabsL">
     <button class="tab on" data-t="life"><span class="ic">📜</span>Life</button>
     <button class="tab" data-t="ninja"><span class="ic">🥷</span>Ninja</button>
+    <button class="tab" data-t="war" id="tab-war" style="display:none"><span class="ic">⚔️</span>War</button>
   </div>
   <button id="age-btn">AGE<br>+1</button>
   <div id="tabs2" style="display:flex;flex:1;justify-content:space-around">
@@ -5406,7 +5411,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.5';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.6';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7558,6 +7563,140 @@ var _slDesc=catDesc; catDesc=function(m){var d=_slDesc(m),cp=SL_CRIP[m.tid];retu
 })();
 combatAPI.step=step;combatAPI.legal=legal;combatAPI.aiPick=aiPick;combatAPI.finish=finish;
 combatAPI.seals={FE:SL_FE,CRIP:SL_CRIP,cripple:slCripple,uncripple:slUncripple,blocked:slBlocked};
+
+/* ---------- warfront.js (v0.5.5): the ⚔️ War tab ----------
+   Inlined after eras.js (WARFRONT placeholder). One place for every war your village fights: the canon Shinobi World Wars (front strength in
+   S.wmap, warfoes.js) and the world-map wars (S.world.wars, worldmap.js). Nothing is duplicated: front strength, posting and peace stay in
+   those modules; this tab reads and moves them.
+   - Your front: where you serve this year (the yearly front choice, or report here). Its strength bar and terrain.
+   - Where to attack: the enemy regions on your front. Win the attack to push the front; with the front at 50+ you take the region (it changes
+     owner on the world map). The enemy capital can be attacked once the front is at 85+, and taking it wins that front.
+   - Key enemy shinobi: 8 named enemies per war (canon characters when the timeline allows it, otherwise named elites). Hunt them; kill all 8
+     and the enemy surrenders, the war is won at once.
+   - 3 war actions per year (attacks and hunts).
+   The map's old "Wars" tab now opens this tab.
+   State (lazy, old saves fine): S.wt={v:1,y,ap,post:{y,k,v},keys:{warKey:[{id,n,ep,v,t,cid,dead}]},won:{warKey:year}} */
+var WT_AP=3,WT_CAPR={village_konoha:'konoha',village_suna:'suna',village_kiri:'kiri',village_iwa:'iwa',village_kumo:'kumo',village_ame:'ame',village_oto:'oto',village_taki:'taki',village_kusa:'kusa',village_uzushio:'uzu',village_yuki_country:'snow'};
+var WT_EP=['the Iron Wall','of the Twin Blades','the Butcher','the Silent Needle','the Storm Hand','the Bone Breaker','of the Hundred Traps','the Ash Fox','the Red Hawk','the Stone Fist','the Hidden Fang','the Night Crane','the Mist Viper','the Thunder Ox','the Sand Wolf','the Black Lotus'];
+var wtSpy=null;function wtQ(m){if(wtSpy)wtSpy(m);queueModal(m);}
+function wtFight(sp){if(wtSpy)wtSpy({combatSpec:sp});fight(sp);}
+function wtS(){if(!S)return null;var t=S.wt;if(!t||typeof t!=='object'||Array.isArray(t))t=S.wt={};t.v=1;
+  if(!t.keys||typeof t.keys!=='object'||Array.isArray(t.keys))t.keys={};if(!t.won||typeof t.won!=='object'||Array.isArray(t.won))t.won={};
+  if(t.y!==curYear()){t.y=curYear();t.ap=WT_AP;}t.ap=clamp(Number(t.ap)||0,0,WT_AP);
+  if(t.post&&(typeof t.post!=='object'||t.post.y!==curYear()))t.post=null;return t;}
+function wtCanon(){try{if(!S||S.village==='village_none'||typeof wmCur!=='function')return null;var w=wmCur();if(!w||!w.id)return null;if(typeof wpPrevented==='function'&&wpPrevented(w.id))return null;return w;}catch(e){return null;}}
+/* every war your village fights now: {k, kind:'c'|'w', n, why, fronts:[v], w (canon) | x (world)} */
+function wtWars(){var L=[];if(!S||!S.alive)return L;var cw=wtCanon();
+  if(cw){var m=wmEnsure(cw);if(m)L.push({k:'c:'+cw.id,kind:'c',n:cw.n,why:(typeof WP_CANON!=='undefined'&&WP_CANON[cw.id])||'',w:cw,fronts:wfFronts(cw).filter(function(v){return m.s[v]!=null;})});}
+  if(typeof wdEnsure==='function'){var wd=wdEnsure();(wd.wars||[]).forEach(function(x){var fr=Object.keys(x.fronts).filter(function(v){return !x.fronts[v].done;});if(!fr.length)return;
+    L.push({k:x.id,kind:'w',n:'War with '+fr.map(vname).join(' and '),why:x.why||'',x:x,fronts:fr,since:x.start});});}
+  return L;}
+function wtWar(k){return wtWars().filter(function(q){return q.k===k;})[0]||null;}
+function wtStr(war,v){if(war.kind==='c'){var m=wmEnsure(war.w);return m&&m.s[v]!=null?m.s[v]:50;}var fr=war.x.fronts[v];return fr?fr.s:50;}
+function wtNudge(war,v,d,why){if(war.kind==='c'){wmNudge(v,d,why);return;}var fr=war.x.fronts[v];if(!fr||fr.done)return;fr.s=clamp(fr.s+d,0,100);}
+function wtPost(){var t=wtS();if(!t)return null;if(t.post){var war=wtWar(t.post.k);if(war&&war.fronts.indexOf(t.post.v)>=0)return {war:war,v:t.post.v};}
+  if(typeof wdMyFront==='function'){var mf=wdMyFront();if(mf){var w2=wtWar(mf[0].id);if(w2&&w2.fronts.indexOf(mf[1])>=0)return {war:w2,v:mf[1]};}}return null;}
+function wtSetPost(k,v){var t=wtS();if(t)t.post={y:curYear(),k:k,v:v};}
+function wtCanAct(){return !!(S&&S.alive&&((RANK_IDX[S.rank]||0)>=2||S.rank==='kage'));}
+function wtRank(){return RANK_IDX[S.rank]>=5||S.rank==='kage'?'A':RANK_IDX[S.rank]>=3?'B':'C';}
+/* report to a front for the year (same posting the yearly front choice gives) */
+function wtReport(k,v){var war=wtWar(k);if(!war||wtPost()||!wtCanAct())return;
+  if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;fr.me=1;fr.meY=curYear();wtSetPost(k,v);wdLog((S.rank==='kage'?'👑 You take the field':'🎒 You are posted')+' at the '+vname(v)+' front for the year.','info');wdFrontFight(war.x,v);}
+  else{wtSetPost(k,v);log('🎒 You report to the '+(WF_FR[v]?WF_FR[v][0]:vname(v))+' for the year.','info');wfGo(war.w,curYear(),v,null,wfRisk(war.w,v));}
+  save();}
+/* ----- territory ----- */
+function wtRegions(v){if(typeof wdRegionsOf!=='function')return [];return wdRegionsOf(v).slice().sort(function(a,b){return (a[0]===WT_CAPR[v]?1:0)-(b[0]===WT_CAPR[v]?1:0);});}
+function wtIsCap(v,r){return r[0]===WT_CAPR[v];}
+function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
+  if(wtIsCap(v,r)&&wtStr(war,v)<85)return 'Push the front to 85 first';return null;}
+function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;wdPeace(war.x,v,'land');wdLog('🏆 '+why,'good');}
+  else{var m=wmEnsure(war.w);if(!m)return;m.s[v]=100;if(m.why[v]&&m.why[v].length<3)m.why[v].push('their capital fell');log('🏆 '+why,'good');}}
+function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if(typeof addMerit==='function')addMerit(1);
+  log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
+function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
+  var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),en=genEnemy(rk),V=VILLAGES[v]||{};en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
+  wtFight({kind:'mission',rank:rk,title:'⚔️ War mission — attack on '+r[1]+' '+(WR_TER[r[4]]||''),enemy:en,lethal:true,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
+    onEnd:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res);save();}});
+  save();}
+function wtAttackEnd(war,v,r,res){var cap=wtIsCap(v,r),s=wtStr(war,v);
+  if(res==='win'){if(cap){wtCapture(war,v,r);wtWinFront(war,v,'You stormed '+r[1]+'. '+vname(v)+' can no longer hold its front.');return 'capital';}
+    if(s>=50){wtCapture(war,v,r);wtNudge(war,v,5,'you took '+r[1]);return 'taken';}
+    wtNudge(war,v,8,'you pushed into '+r[1]);log('⚔️ Your attack on '+r[1]+' pushes the '+vname(v)+' line back. Get the front to 50 to take the region.','good');return 'pushed';}
+  if(res==='lose'){wtNudge(war,v,-5,'a failed attack on '+r[1]);log('⚔️ The attack on '+r[1]+' was thrown back.','bad');return 'lost';}
+  return 'none';}
+/* ----- 8 key enemy shinobi ----- */
+function wtSurname(v){var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(x){return x.id===v;});});return cl.length?cname(pickA(cl).id).replace(/ clan$/,''):'';}
+function wtKeys(war){var t=wtS();if(t.keys[war.k])return t.keys[war.k];var y=curYear(),used={},L=[],vs=war.fronts.slice().sort(function(a,b){return (VSTR[b]||20)-(VSTR[a]||20);});if(!vs.length)return L;
+  for(var i=0;i<8;i++){var v=vs[i%vs.length],c=null;
+    var cand=D.chars.filter(function(x){if(x.village!==v||used[x.id]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
+      if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var k=kageOf(v,y);return !(k&&k.c&&k.c.id===x.id);});
+    if(cand.length&&R()<0.7)c=pickA(cand);
+    if(c){used[c.id]=1;L.push({id:c.id,cid:c.id,n:c.name,ep:'',v:v,t:c.tier,dead:0});}
+    else{var sx=R()<0.5?'f':'m',sn=wtSurname(v);L.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_'+i,n:nameFor(sx)+(sn?' '+sn:''),ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(i),dead:0});}}
+  t.keys[war.k]=L;return L;}
+function wtKeyName(q){return q.n+(q.ep?' '+q.ep:'');}
+function wtKilled(war){return wtKeys(war).filter(function(q){return q.dead;}).length;}
+function wtHunt(k,id){var war=wtWar(k),t=wtS();if(!war||!wtCanAct()||t.ap<=0)return;var q=wtKeys(war).filter(function(x){return x.id===id;})[0];if(!q||q.dead)return;t.ap--;
+  var en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;en.wtKey=k+'|'+q.id;en.tough=false;en.lv=Math.max(1,S.level+(q.t==='S'?4:1));
+  wtFight({kind:'mission',rank:q.t,title:'⚔️ War mission — hunt '+wtKeyName(q)+' ('+vname(q.v)+')',enemy:en,lethal:true,deathChance:0.06,deathCause:'Killed hunting '+wtKeyName(q),
+    onEnd:function(res){if(res!=='win'){var w2=wtWar(k);if(w2&&w2.fronts.indexOf(q.v)>=0)wtNudge(w2,q.v,-2,wtKeyName(q)+' got away');log('🎯 '+wtKeyName(q)+' got away.','bad');}save();}});
+  save();}
+function wtKeyDown(key){var p=String(key).split('|'),war=wtWar(p[0]);if(!war)return false;var q=wtKeys(war).filter(function(x){return x.id===p[1];})[0];if(!q||q.dead)return false;q.dead=curYear();
+  if(war.fronts.indexOf(q.v)>=0)wtNudge(war,q.v,6,'you killed '+q.n);var n=wtKilled(war);
+  log('🎯 '+wtKeyName(q)+', one of the 8 key shinobi of the enemy, is dead ('+n+'/8).','good');
+  if(n>=8)wtForceWin(war);return true;}
+function wtForceWin(war){var t=wtS();if(t.won[war.k])return;t.won[war.k]=curYear();S.rep+=15;if(typeof addMerit==='function')addMerit(3);
+  if(war.kind==='w'){war.fronts.slice().forEach(function(v){var fr=war.x.fronts[v];if(fr&&!fr.done)wdPeace(war.x,v,'land');});wdLog('🏆 All 8 key enemy shinobi are dead. The enemy surrenders: the war is won.','good');}
+  else{var m=wmEnsure(war.w);if(m)Object.keys(m.s).forEach(function(v){m.s[v]=100;});try{var rec=wRec(war.w);rec.e=curYear();rec.out='victory';}catch(e){}
+    log('🏆 All 8 key enemy shinobi are dead. The enemy villages sue for peace: the '+war.n+' ends this year in victory for '+vname(S.village)+'.','good');}
+  wtQ({title:'🏆 The war is won',text:'You killed all 8 key shinobi of the enemy. Without them the enemy cannot fight on, and they surrender. '+vname(S.village)+' will remember your name.',choices:[{text:'Continue'}]});}
+if(typeof ksKill==='function'&&!ksKill.wt){var wtK0=ksKill;ksKill=function(c,o){var r=wtK0.apply(this,arguments);try{var k=o&&o.en&&o.en.wtKey;if(k)wtKeyDown(k);}catch(e){if(window.SL_DEBUG)throw e;}return r;};ksKill.wt=1;}
+/* record the posting from the yearly front choices */
+if(typeof wfGo==='function'&&!wfGo.wt){var wtGo0=wfGo;wfGo=function(w,y,fv){try{if(w&&w.id)wtSetPost('c:'+w.id,fv);}catch(e){}return wtGo0.apply(this,arguments);};wfGo.wt=1;}
+if(typeof wdFrontFight==='function'&&!wdFrontFight.wt){var wtFF0=wdFrontFight;wdFrontFight=function(x,v){try{if(x&&x.id)wtSetPost(x.id,v);}catch(e){}return wtFF0.apply(this,arguments);};wdFrontFight.wt=1;}
+/* ----- the tab ----- */
+function wtBar(s){return typeof wdFrontBar==='function'?wdFrontBar(s):'<div class="muted">'+Math.round(s)+'/100</div>';}
+function wtFrontName(war,v){return war.kind==='c'&&WF_FR[v]?WF_FR[v][0]:vname(v)+' front';}
+function wtHTML(){var t=wtS(),wars=wtWars(),p=wtPost(),h='<h2>⚔️ War</h2>';
+  if(!wars.length){h+='<div class="card muted">Peace, for now. When your village goes to war, your front, the places you can attack and the enemy’s key shinobi show up here.</div>';return h+wtOtherHTML();}
+  h+='<div class="card"><div class="muted">War actions left this year: <b>'+t.ap+'</b>/'+WT_AP+' (attacks and hunts). Front strength: 100 = your side has won that front, 0 = it collapsed.</div></div>';
+  wars.forEach(function(war){var mine=p&&p.war.k===war.k;
+    h+='<div class="card"><b>'+(war.kind==='c'?'🔥 ':'⚔️ ')+esc(war.n)+'</b>'+(war.since?' <span class="muted">since '+war.since+'</span>':'')+(war.why?'<div class="muted">Why: '+esc(war.why)+'</div>':'');
+    war.fronts.forEach(function(v){h+='<div style="margin-top:6px"><b>'+((VILLAGES[v]||{}).e||'')+' '+esc(wtFrontName(war,v))+'</b>'+(mine&&p.v===v?' <span class="chip ok">your front</span>':'')+wtBar(wtStr(war,v))+'</div>';});
+    if(war.kind==='c'&&S.wmap&&S.wmap.y)h+='<div class="muted" style="font-size:12px">'+esc(wmSummary(wmEnsure(war.w)))+'</div>';
+    if(war.kind==='w'&&S.rank==='kage')h+='<button class="chip actchip" data-wt="forces">🛡️ Send forces to the fronts</button>';
+    h+='</div>';
+    // your front
+    h+='<h3>🎒 Your front</h3>';
+    if(mine){var v=p.v,V=VILLAGES[v]||{},desc=war.kind==='c'&&WF_FR[v]?WF_FR[v][1]:'';h+='<div class="card"><b>'+(V.e||'')+' '+esc(wtFrontName(war,v))+'</b>'+(desc?'<div class="muted">'+esc(desc)+'</div>':'')+wtBar(wtStr(war,v))+'<div class="muted">You serve here for the rest of the year.</div></div>';
+      h+='<h3>🗺️ Where to attack</h3><div class="muted" style="margin-bottom:6px">Win an attack to push the front. With the front at 50 or more you take the region. The capital can be stormed at 85, and taking it wins this front.</div>';
+      var rs=wtRegions(v);if(!rs.length)h+='<div class="card muted">'+esc(vname(v))+' holds no land you can reach.</div>';
+      rs.forEach(function(r){var b=wtAttackBlock(war,v,r),cap=wtIsCap(v,r);h+=act('wt','atk|'+war.k+'|'+v+'|'+r[0],(WR_TER[r[4]]||'🗺️')+' Attack '+esc(r[1])+(cap?' <span class="chip no">capital</span>':''),b?esc(b):(cap?'Storm the capital: win and the front is won':wtStr(war,v)>=50?'Win and the region is yours':'Win to push the front (+8)')+' · 1 war action',!!b);});}
+    else if(wtCanAct()&&!p){h+='<div class="card muted">You are not posted at a front this year. Report to one: you serve there for the year and fight right away.</div>';
+      war.fronts.forEach(function(v){h+=act('wt','rep|'+war.k+'|'+v,'🎒 Report to the '+esc(wtFrontName(war,v)),'Strength '+Math.round(wtStr(war,v))+'/100');});}
+    else if(p)h+='<div class="card muted">You serve at the '+esc(wtFrontName(p.war,p.v))+' this year.</div>';
+    else h+='<div class="card muted">Graduate from the Academy to serve at a front.</div>';
+    // key shinobi
+    var ks=wtKeys(war),n=wtKilled(war);
+    h+='<h3>🎯 Key enemy shinobi ('+n+'/8 killed)</h3><div class="muted" style="margin-bottom:6px">'+(t.won[war.k]?'All 8 are dead. The enemy surrendered.':'Kill all 8 and the enemy surrenders: the war is won at once. Win the hunt, then choose to kill them.')+'</div>';
+    ks.forEach(function(q){if(q.dead){h+='<div class="card muted">☠️ <s>'+esc(wtKeyName(q))+'</s> · '+esc(vname(q.v))+' · killed in '+q.dead+'</div>';return;}
+      var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>',esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});});
+  return h+wtOtherHTML();}
+function wtOtherHTML(){if(typeof wdEnsure!=='function')return '';var w=wdEnsure(),h='';
+  (w.ai||[]).forEach(function(x){h+='<div class="card muted">⚔️ '+esc(vname(x.a))+' and '+esc(vname(x.b))+' are at war (since '+x.y+').'+(x.why?' '+esc(x.why):'')+'</div>';});
+  if(h)h='<h3>Wars elsewhere</h3>'+h;var L=(w.log||[]).slice(-6).reverse();if(L.length)h+='<h3>Recent</h3>'+L.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');
+  return h+'<button class="btn" data-wt="map">🗺️ Open the world map</button>';}
+function wtAct(g){var p=String(g).split('|');if(p[0]==='atk')wtAttack(p[1],p[2],p[3]);else if(p[0]==='hunt')wtHunt(p[1],p[2]);else if(p[0]==='rep')wtReport(p[1],p[2]);
+  else if(p[0]==='forces'){worldModal('forces');return;}else if(p[0]==='map'){worldModal('map');return;}
+  if(!modalOn&&typeof nextModal==='function')nextModal();render();}
+function wtShowTab(){return !!(S&&S.alive&&wtCanAct()&&S.village!=='village_none');}
+var _wtRender=render;render=function(){var r=_wtRender.apply(this,arguments);if(HEADLESS||!S)return r;try{var b=$('tab-war');if(b)b.style.display=wtShowTab()||tab==='war'?'':'none';
+  if(tab==='war'){var mn=$('main');mn.className='';mn.innerHTML=wtHTML();Array.prototype.forEach.call(mn.querySelectorAll('[data-a="wt"]'),function(el){el.onclick=function(){wtAct(el.getAttribute('data-g'));};});
+    Array.prototype.forEach.call(mn.querySelectorAll('[data-wt]'),function(el){el.onclick=function(){wtAct(el.getAttribute('data-wt'));};});}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+/* the map's old Wars tab now opens this tab (no second copy of the wars list) */
+if(typeof wdDraw==='function'){var _wtDraw=wdDraw;wdDraw=function(){if(WDV.t==='war'){WDV.t='map';modalOn=false;$('modal').classList.remove('on');tab='war';setTab();render();if(typeof nextModal==='function')nextModal();return;}return _wtDraw.apply(this,arguments);};}
+window.WT={ensure:wtS,wars:wtWars,war:wtWar,str:wtStr,nudge:wtNudge,post:wtPost,setPost:wtSetPost,report:wtReport,regions:wtRegions,isCap:wtIsCap,attack:wtAttack,attackEnd:wtAttackEnd,attackBlock:wtAttackBlock,
+  keys:wtKeys,killed:wtKilled,hunt:wtHunt,keyDown:wtKeyDown,forceWin:wtForceWin,html:wtHTML,act:wtAct,spy:function(f){wtSpy=f;}};
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

@@ -57,8 +57,8 @@ if(!pw){console.log('SMOKE-WORLDMAP OK (no browser)');process.exit(0);}
   const before=await pg.$$eval('#mbox .wd-dep b',x=>x.map(e=>+e.textContent));await pg.click('#mbox [data-wd$=":jonin:10"]');await pg.waitForTimeout(100);
   const after=await pg.$$eval('#mbox .wd-dep b',x=>x.map(e=>+e.textContent));if(!(after[2]>before[2]))fail('deploy button did not add Jōnin '+before+' → '+after);
   await pg.screenshot({path:'/tmp/worldmap-forces.png'});
-  await pg.click('#mbox [data-wdt="war"]');await pg.waitForTimeout(100);const wt=await pg.$eval('#mbox',e=>e.innerText);if(!/Kusagakure/.test(wt))fail('war tab missing Kusa');
-  await pg.click('#mbox [data-wdt="map"]');await pg.waitForTimeout(100);const lines=await pg.$$eval('#mbox svg.wd-map path[stroke-dasharray]',x=>x.length);if(!lines)fail('no war line on the map');
+  await pg.click('#mbox [data-wdt="war"]');await pg.waitForTimeout(150);const wt=await pg.$eval('#main',e=>e.innerText);if(!/Kusagakure/.test(wt))fail('War tab (v0.5.5) missing Kusa');
+  await pg.click('#main [data-wt="map"]');await pg.waitForTimeout(150);const lines=await pg.$$eval('#mbox svg.wd-map path[stroke-dasharray]',x=>x.length);if(!lines)fail('no war line on the map');
   await pg.click('#wd-x');await pg.waitForTimeout(80);await dismiss();
   await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(150);if(!(await pg.$('#wd-kage')))fail('no Kage powers card on the Ninja tab');
   for(let i=0;i<3;i++){await pg.click('#age-btn');await pg.waitForTimeout(60);await dismiss();}

@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.6 — ⚔️ War tab
+- New War tab (next to Ninja, Genin and up). It shows every war your village fights: the Shinobi World Wars and wars on the world map, with the reason and each front's strength.
+- Your front: where you serve this year. If you aren't posted yet, report to a front from the tab.
+- Where to attack: the enemy regions on your front. Win to push the front; with the front at 50+ you take the region (it changes owner on the world map). The enemy capital can be stormed at 85+, and taking it wins that front.
+- 8 key enemy shinobi per war (named elites, canon characters when the timeline allows). Hunt them; kill all 8 and the enemy surrenders, the war is won at once.
+- 3 war actions per year for attacks and hunts.
+- The world map's Wars tab now opens the War tab (no second copy of the wars list).
+
 ## v0.5.5 — Fight-ending jutsu, cripples and seals
 - 20 more jutsu end the fight if they land (extremely powerful targets still resist): Adamantine Sealing Chains, Reverse/Back Four Symbols, The Secret Hand, Five Elements Seal, Totsuka Blade, Chibaku Tensei, Soul Removal, Infinite/Eternal Tsukuyomi, Endless Dream, Word of Heaven, Infinite Corridor, Instant Kill, Death Sting, Heart Strike, Crystal Prison, Shadow Sovereign, Planetary Devastation.
 - Reaper Death Seal and Reaper's Pact now kill the user too. Reverse Four Symbols costs the user 40% HP.
