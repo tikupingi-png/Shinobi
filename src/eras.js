@@ -16,7 +16,7 @@ function erFightC(label,name,tier,win,lose){return {text:label,fn:function(){stF
 
 /* intro card per start era */
 var ER_INTRO={
- found:['🌳 The Founding era','The Warring States period has just ended. Hashirama Senju and Madara Uchiha shook hands, and clans that killed each other for generations now live behind one wall. Other lands copy the idea: villages are rising everywhere, and nobody yet knows if peace between clans can last.'],
+ found:['🌳 The Founding era','The age of endless clan wars has just ended. Hashirama Senju and Madara Uchiha shook hands, and clans that killed each other for generations now live behind one wall. Other lands copy the idea: villages are rising everywhere, and nobody yet knows if peace between clans can last.'],
  ww1:['⚔️ The First Shinobi World War','The new villages are young and hungry. Borders are unclear, the tailed beasts were handed out to keep the balance, and now the balance has broken. The First Shinobi World War has begun: the village needs every child it can train.'],
  ww2:['🔥 The Second Shinobi World War','The great villages are fighting again, this time over land, the weak lands between them and the fertile Land of Fire. The Third Hokage sends three young students to the front: Jiraiya, Tsunade and Orochimaru.'],
  war3:['🩸 The Third Shinobi World War','The great nations are worn out, and the smaller countries pay for it. Children graduate early and die young. Konoha’s White Fang and Yellow Flash are names that make enemies run.'],
@@ -42,15 +42,15 @@ var ER_NEWS={
  40:['Konoha’s three students become famous: Jiraiya, Tsunade and Orochimaru.','The three students of the Third Hokage make their names on missions, not battlefields.','ww2'],
  42:['Suna’s puppet master Chiyo holds the Konoha front with her puppet brigade.','Chiyo of Suna perfects her puppets in peace.','ww2'],
  43:'At Amegakure, Hanzō of the Salamander faces the three Konoha shinobi. After that day they are called the Sannin.',
- 44:'Uzushiogakure is attacked by several villages at once. The Uzumaki seals are feared.',45:'The Second War ends. Every village counts its dead, and none of them won.',
+ 45:'The Second War ends. Every village counts its dead, and none of them won.',
  47:'Kumo and Iwa build new armies. The peace is thin.',49:'Danzō Shimura builds Root, a hidden branch of ANBU that answers only to him.',
  50:'Orochimaru is rumoured to be running experiments under the village.',
- 54:['Sakumo Hatake, Konoha’s White Fang, abandons a mission to save his team. The village turns on him.','Without a war, Sakumo Hatake trains Konoha’s next generation.','ww3'],
+ 53:['Sakumo Hatake, Konoha’s White Fang, abandons a mission to save his team. The village turns on him.','Without a war, Sakumo Hatake trains Konoha’s next generation.','ww3'],
  56:['Kiri’s Bloody Mist graduation makes students kill each other to graduate.','In Kirigakure, the graduation exam is still a fight to the death.','ww3'],
  57:['Suna’s Sasori vanishes. Some say he killed the Third Kazekage.','Rumours say a Suna puppeteer is collecting human puppets.','ww3'],
  59:['At Kannabi Bridge, Team Minato destroys Iwa’s supply line. Minato’s Flying Thunder God wipes out an Iwa army.','Konoha’s Minato Namikaze becomes famous for a technique no one can follow.','ww3'],
  60:['Rin Nohara dies in the Land of Water. Kakashi Hatake’s hand did it.','Kakashi, Obito and Rin come home from another mission.','ww3'],
- 61:'The Third War ends. Minato Namikaze is named the Fourth Hokage.',
+ 61:'Konoha rebuilds after the Third War. The Fourth Hokage’s students become Jōnin and ANBU.',
  63:'The Uchiha are moved to the edge of Konoha. Many blame them for the Nine-Tails.',64:'In Kiri, Yagura’s rule turns bloody. Kekkei genkai users are hunted.',
  65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha joins the ANBU at thirteen.',
  67:'Shisui Uchiha dies at the Naka River. The Uchiha say the village did it.',68:'The Fire daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
@@ -127,7 +127,7 @@ var ER_CH=[
   {text:'🗡️ Fight to graduate',fn:function(){erGood('You graduate. You do not sleep for a week.',0,250);S.trauma=Math.min(100,(S.trauma||0)+20);}},
   {text:'🤝 Refuse to kill your friend',fn:function(){if(R()<0.5)erGood('Your friend refuses too. The instructors let you both pass, to save face.',5,150);else erBad('The instructors punish you both.',25);}}];}]),
  // ---- post-war and the years before the Massacre ----
- erCh(['m_fourth',61,61,8,80,KON,0,1,'⚡ The Fourth Hokage','Minato Namikaze is named the Fourth Hokage. The whole village cheers, and so do you.',function(){return [
+ erCh(['m_fourth',60,60,8,80,KON,0,1,'⚡ The Fourth Hokage','Minato Namikaze is named the Fourth Hokage. The whole village cheers, and so do you.',function(){return [
   {text:'🎉 Join the celebration',fn:function(){stAddRel('char_minato_namikaze',10);erGood('Minato shakes your hand in the crowd and remembers your name.',3,60);}},
   {text:'📜 Ask to serve on his guard',fn:function(){if(erRank()>=3){stAddRel('char_minato_namikaze',15);erGood('Minato accepts you into his guard.',8,200);}else erInfo('"Come back when you are a Chūnin," says the guard captain.');}}];}]),
  erCh(['m_uchiha',63,69,14,80,KON,2,0.3,'👁️ The Uchiha district','Since the Nine-Tails, the Uchiha live at the edge of the village. People whisper about them.',function(){return S.clan==='clan_uchiha'?[

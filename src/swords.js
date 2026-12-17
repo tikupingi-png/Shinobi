@@ -77,7 +77,7 @@ function swYear(){if(!S||!S.alive)return;var s=swS(),y=curYear(),pending=false;
   // you hold a sword: learn its next technique, face rivals and challengers
   if(s.have){var k=s.have;if(R()<0.5){var nw=swLearn(k,1);if(nw.length)log(SW_LIST[k].e+' Years with '+SW_LIST[k].n+' teach you '+nw.join(', ')+'.','good');}
     var others=swHeld().filter(function(x){return x!==k;});
-    if(others.length&&R()<0.15){var ok=pickA(others),oh=swHolder(ok);pending=true;
+    if(others.length&&swKiri()&&R()<0.15){var ok=pickA(others),oh=swHolder(ok);pending=true;
       queueModal({title:'⚔️ A fellow swordsman',text:oh.n+', who carries '+swName(ok)+', finds you at the training grounds. "Seven swords, and only one can be the best. Shall we find out?"',choices:[
         {text:'⚔️ Spar with '+oh.n,fn:function(){stFight('⚔️ Spar: '+oh.n,swEnemy(ok,oh),null,function(){gainXP(300,'swordsman spar');S.rep+=5;stOk('⚔️ You beat '+oh.n+' in a spar. The other swordsmen talk about it for weeks.');},function(){stOk('⚔️ '+oh.n+' wins the spar and grins. "Again next year."','info');});}},
         {text:'🍶 Share a drink instead',fn:function(){stOk('🍶 You and '+oh.n+' trade stories of old swordsmen. Comrades, for now.','info');}}]});}

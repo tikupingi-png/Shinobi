@@ -37,7 +37,7 @@ if(!pw){console.log('SMOKE-SRANK OK (no browser)');process.exit(0);}
   await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
   await pg.fill('#c-name','Ren');await pg.click('#c-go');await pg.waitForTimeout(200);
   for(let i=0;i<10;i++){if(!(await pg.$('#modal.on')))break;const bs=await pg.$$('#modal.on button');await bs[bs.length-1].click().catch(()=>{});await pg.waitForTimeout(50);}
-  await pg.evaluate(()=>{const G=window.ShinobiLife,S=G.state();S.age=30;S.rank='jonin';S.actions=5;const q=G.srank.pool()[0];G.srank.capture(q.id);});
+  await pg.evaluate(()=>{const G=window.ShinobiLife;G.newLife({name:'Ren',clan:'clan_hatake',village:'village_konoha',sex:'m',by:42});const S=G.state();S.age=30;S.rank='jonin';S.actions=5;const q=G.srank.pool()[0];G.srank.capture(q.id);});
   await pg.evaluate(()=>window.ShinobiLife.srank.list());await pg.waitForTimeout(150);
   const n=await pg.$$eval('#mbox [data-sk]',x=>x.length);if(n<5)fail('storyline list '+n);
   await pg.click('#mbox [data-sk]:not([disabled])');await pg.waitForTimeout(150);const t=await pg.$eval('#mbox',e=>e.innerText);if(!/1\/10/.test(t))fail('arc modal missing: '+t.slice(0,120));

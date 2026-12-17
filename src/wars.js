@@ -131,7 +131,7 @@ function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y=
   if(rec.e===b.ce&&rec.out!=='peace')rec.out='canon';
   return rec;}
 function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w);rec.dy=y;
-  wQ({title:'🏛️ Hokage decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As Hokage you set Konoha’s course. The war could last '+left+' more year(s). Your choice may change how, and when, it ends.',choices:[
+  wQ({title:'🏛️ Hokage decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As Hokage you set Konoha’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
     {text:'Negotiate peace',fn:function(){wDecide(w.id,'peace',y);}},
     {text:'Push an offensive',fn:function(){wDecide(w.id,'offensive',y);}},
     {text:'Send a strike team',fn:function(){wDecide(w.id,'strike',y);}},

@@ -1,5 +1,18 @@
 # Shindai — CHANGELOG
 
+## v0.5.29 — The game remembers what happened
+- New world record: every year the game notes who is Kage of each village (including you), who has died in your world, and what you hold. Canon news, era chapters and story pop-ups now check it before they fire:
+  - If you are (or were) the Hokage, canon lines like "Tsunade is the new Hokage" or "Minato is named the Fourth Hokage" no longer appear. The same goes for every village whose Kage line changed.
+  - While you are Kage, canon scenes that treat "the Hokage" as someone else (the Chūnin Exam invasion roof fight, "tell the Hokage", Root recruiting you) are skipped.
+  - News and story pop-ups that name a canon character who is dead in your world are skipped (Edo Tensei, graves and memorials still work).
+- Rank and age: the Jōnin sensei event, the Hokage Rock prank, Academy and Genin events, Root, Akatsuki and Orochimaru offers, and "sent to the front" chapters no longer reach the Kage or adults they don't fit.
+- Clans belong to villages: a clan from another village (e.g. the Sabaku for a Konoha shinobi) can no longer block your promotion, and arranged matches come from your own village's clans.
+- Swordsman of the Mist is a Kiri title. Anyone else who takes a sword is shown as its bearer (e.g. "Hiramekarei bearer"), and only Kiri swordsmen get "fellow swordsman" visits.
+- S-rank storylines no longer target your allies, or the sitting Kage of the five villages during the alliance after the Fourth War. Canon titles in bounty texts match the year ("Fifth Mizukage" only once she is).
+- Lore: Fifth Hokage Tsunade 75-80, Sixth Hokage Kakashi 81-95 (then the seat opens), Fifth Kazekage Gaara from 76, Third Raikage until 59. The Fourth Hokage chapter is in year 60 (when he takes office). Sakumo's news moved to year 53 (he dies that year). The wrong "Uzushio is attacked" news in year 44 is gone (it falls in the Second War, as a playable siege). Kurotsuchi is no longer called Tsuchikage (Boruto era).
+- The Kage war decision says "This is the war's last year" instead of "0 more year(s)".
+- The ANBU selection panel no longer shows for the Kage.
+
 ## v0.5.28 — A better clan decision screen
 - The clan-head screen is rebuilt. At the top: clan state (clan power, your standing, village trust, members, treasury with its yearly income and tax, your purse, heir, buildings and clan laws). You can move ryō between your purse and the clan treasury.
 - 🎭 Four clan factions with moods: Elders, Main family, Branch family and Young shinobi. Every decision pleases some and angers others. A faction below 25 causes trouble each year (challengers, branch deserters, young shinobi leaving, whispers against you); all four above 70 make the clan stronger.

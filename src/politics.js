@@ -517,10 +517,10 @@ var P4_FIVE=[['village_konoha','Hokage'],['village_suna','Kazekage'],['village_k
 /* static canon list for v0.2.14 (no tl2) and for villages tl2 has no terms for (Iwa): [title, from, to, name, char id or null] */
 var P4_STATIC_KAGE={
   village_konoha:[['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju'],['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju'],['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],
-    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',76,98,'Tsunade','char_tsunade_senju'],['Sixth Hokage',99,999,'Kakashi Hatake','char_kakashi_hatake']],
-  village_suna:[['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage'],['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage'],['Fifth Kazekage',78,999,'Gaara','char_gaara_kazekage']],
+    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju'],['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake']],
+  village_suna:[['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage'],['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage'],['Fifth Kazekage',76,999,'Gaara','char_gaara_kazekage']],
   village_kiri:[['Fifth Mizukage',77,999,'Mei Terumī','char_mei_terumi']],
-  village_kumo:[['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki']],
+  village_kumo:[['Third Raikage',30,59,'The Third Raikage','char_third_raikage'],['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki']],
   village_iwa:[['Third Tsuchikage',0,999,'Ōnoki',null]]};
 function p4aliveAt(id,y){if(!id)return true;if(p4tl2())return canonAlive(id,y);var t=typeof TL!=='undefined'&&TL[id];return t?y>=t[0]&&y<=t[1]:true;}
 function p4kageNow(v,y){ // {t,n,since} or null (vacant)
@@ -601,7 +601,7 @@ window.P4={wh:{get:whGet,diverged:whDiverged,line:whLine,carry:whCarry,sync:whSy
 
 /* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
 function anbuPanel(){
-  if(!S||!S.alive)return ''; p4ensure(S); var y=curYear();
+  if(!S||!S.alive||(S.rank==='kage'&&!S.anbu))return ''; p4ensure(S); var y=curYear();
   var vn=vname(S.village);if(/No village|Rogue/i.test(vn))vn='';
   var h='<section class="anbu-panel" id="anbu-panel" aria-label="ANBU"><div class="anbu-hd"><b class="anbu-title">ANBU</b><span class="anbu-tag">'+esc(vn)+' Black Ops</span></div>';
   if(S.anbu){var a=S.anbu,pp=S.pol,left=2-(pp.amYear===y?pp.am:0);

@@ -1,0 +1,104 @@
+/* ---------- history.js (v0.5.27): the game remembers what happened ----------
+   Tiku: "make it so the game remembers what happened so mistakes like this don't happen anymore".
+   One record of the world (S.hx) plus one set of checks that every canon/story/era/news event goes through:
+   - Kage seats: if you are (or were) the Kage of a village, or its history changed (whDiv), canon lines like
+     "Tsunade is the new Hokage" or "Minato is named the Fourth Hokage" no longer fire for that village.
+   - The dead stay dead: news and story pop-ups that name a canon character who is dead in THIS world are skipped.
+   - Rank and age: child/Genin events don't reach adults or the Kage; "you are sent to the front" chapters don't reach the Kage.
+   - Clans belong to villages: a clan from another village can't block your promotion.
+   - Enemies come from the enemy village, with varied family names; no Uzumaki enemies while Uzushio stands
+     if you are Uzumaki or your village is Uzushio's ally.
+   - Swordsman of the Mist is a Kiri title; others who take a sword just carry it.
+   - Kage money (war spoils, tribute, annex taxes, plunder, claiming land, pacts) goes through the village treasury.
+   State: S.hx={v:1,kage:{village:firstYear},titles:[...],dead:{charId:year}} (lazy; old saves fine). */
+function hxS(){if(!S)return null;var h=S.hx;if(!h||typeof h!=='object'||Array.isArray(h))h=S.hx={};h.v=1;
+  if(!h.kage||typeof h.kage!=='object')h.kage={};if(!h.dead||typeof h.dead!=='object')h.dead={};return h;}
+function hxNote(){if(!S||!S.alive)return;var h=hxS(),y=curYear();try{Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id];if(n&&!n.mt&&canonAlive(id,y)&&isMet(id))n.mt={how:'your village',y:y};});}catch(e){}if(S.rank==='kage'&&S.village&&h.kage[S.village]==null)h.kage[S.village]=y;
+  try{if(S.killed)Object.keys(S.killed).forEach(function(id){if(h.dead[id]==null)h.dead[id]=S.killed[id]||y;});}catch(e){}}
+/* has this village's Kage line left canon? (you hold or held the seat, or the saved history diverged) */
+function hxDiv(v){if(!S||!v)return false;if(S.rank==='kage'&&S.village===v)return true;var h=hxS();if(h&&h.kage[v]!=null)return true;try{return !!whDiv(v);}catch(e){return false;}}
+var HX_KT={};(function(){Object.keys(VILLAGES).forEach(function(v){var k=VILLAGES[v]&&VILLAGES[v].kage;if(k)HX_KT[k]=v;});})();
+var HX_KRX=/\b(?:(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)|new (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)|becomes (?:the )?(Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)|named (?:the )?(?:\w+ )?(Hokage|Kazekage|Mizukage|Raikage|Tsuchikage))/g;
+function hxKageOK(txt){txt=String(txt||'');var m,ok=true;HX_KRX.lastIndex=0;
+  while((m=HX_KRX.exec(txt))){var t=m[2]||m[3]||m[4]||m[5],v=HX_KT[t];if(v&&hxDiv(v)){ok=false;break;}}return ok;}
+/* canon names that appear in a text, and whether they are alive in this world this year */
+var HX_NAMES=null;function hxNames(){if(HX_NAMES)return HX_NAMES;HX_NAMES=[];var seen={};
+  D.chars.forEach(function(c){var n=String(c.name||'');if(n.length<7||n.indexOf(' ')<0||seen[n]||/\(/.test(n))return;seen[n]=1;HX_NAMES.push([n,c.id]);});return HX_NAMES;}
+var HX_DEADOK=/reanimat|Edo Tensei|grave|memorial|funeral|\bdies\b|\bdied\b|death|\bdead\b|killed|ghost|tomb|ashes|mourn|spirit|in memory|legend of/i;
+function hxDeadIn(txt,y){txt=String(txt||'');if(HX_DEADOK.test(txt))return null;y=y==null?curYear():y;var L=hxNames();for(var i=0;i<L.length;i++){if(txt.indexOf(L[i][0])<0)continue;var id=L[i][1];
+    if(!canonAlive(id,y)&&!canonAlive(id,y-1))return L[i][0];var h=hxS();if(h&&h.dead[id]!=null&&h.dead[id]<y)return L[i][0];}return null;}
+/* while you are the Kage, canon text that talks about "the Hokage" as someone else does not fit your world */
+function hxMeKageOK(all){if(!S||S.rank!=='kage')return true;var K=(VILLAGES[S.village]||{}).kage;if(!K)return true;return !new RegExp('\\b[Tt]he '+K+'\\b|\\b'+K+' Hiruzen|Third '+K+'|Fourth '+K+'|Fifth '+K).test(all);}
+function hxTextOK(title,txt,ch){var all=String(title||'')+' '+String(txt||'');try{(ch||[]).forEach(function(c){if(c&&c.text)all+=' '+c.text;});}catch(e){}return hxKageOK(all)&&hxMeKageOK(all)&&!hxDeadIn(all);}
+/* ----- news and story pop-ups check the record ----- */
+if(typeof erNewsYear==='function'){var _hxNews=erNewsYear;erNewsYear=function(y){var n=_hxNews.apply(this,arguments);if(n&&!hxTextOK('',n))return null;return n;};}
+if(typeof stModal==='function'){var _hxStM=stModal;stModal=function(title,text,ch){if(S&&!hxTextOK(title,text,ch)){if(window.SL_DEBUG)console.log('history: skipped '+title);return;}return _hxStM.apply(this,arguments);};}
+/* era chapters: rank caps (no Genin/front chapters for the Kage) */
+var HX_ER_MAX={f_ww1:5,w2_front:5,w3_front:5,w3_sakumo:5,w2_sannin:3,p_root:5,p_oro_lab:5,n_alliance:5,f_academy:1};
+if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.apply(this,arguments))return false;var mx=HX_ER_MAX[c.id];if(mx!=null&&erRank()>mx)return false;return hxTextOK(c.t,c.x);};}
+/* story events: village events with child/Genin themes get an age and rank cap; the Jōnin sensei event is for Jōnin, not the Kage */
+var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
+  u_blood:[99,5],u_iron:[99,5],m_hunter:[99,5],o_curse:[30,5],o_four:[30,3],o_kabuto:[40,5],o_vessel:[99,5],t_gate:[99,5],sensei:[55,5],s_gaara:[20,5],root:[99,5],akatsuki:[99,5],orochimaru:[99,5]};
+(function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){var cap=HX_ST_MAX[e.id];if(!cap)return;var p=e.pre;e.pre=function(){return S.age<=cap[0]&&(RANK_IDX[S.rank]||0)<=cap[1]&&p.apply(this,arguments);};});})();
+/* ----- clans belong to villages ----- */
+function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
+(function(){if(typeof SPY_COND==='undefined')return;SPY_COND.forEach(function(e){if(e.id!=='clanblock')return;var ok=e.ok;e.ok=function(y){var a=S.story&&S.story.angry;if(a)Object.keys(a).forEach(function(c){if(!hxClanIn(c,S.village)&&!(S.partner&&S.partner.alive&&S.partner.clan===c))delete a[c];});
+  if(S.rank==='kage'&&!(S.partner&&S.partner.alive&&a&&a[S.partner.clan]!=null))return false;return ok.apply(this,arguments);};});})();
+/* ----- enemies: the enemy village's own people, varied names, the Uzumaki rule ----- */
+var HX_SUR={village_konoha:['Shiranui','Mitarashi','Umino','Gekkō','Namiashi','Morino','Tenma','Kagari','Hagane','Kamizuki'],
+  village_suna:['Kazama','Sunagawa','Tsuchiya','Ishikawa','Midori','Arai','Kawabe','Hoheto','Sabaku','Sakuya'],
+  village_kiri:['Momochi','Hōzuki','Hoshigaki','Kurosuki','Terumī','Yuki','Kamikaze','Mizuno','Kirino','Shiokaze'],
+  village_kumo:['Yotsuki','Kumoi','Raiden','Ikazuchi','Kaminari','Shiraki','Takane','Inazuma','Arashiro','Kumode'],
+  village_iwa:['Kamizuru','Ishida','Iwabe','Iwasaki','Tsuchida','Ōkawa','Kakō','Iwamura','Ganseki','Tsuchiyama'],
+  village_ame:['Ameyuri','Kawaguchi','Shigure','Amano','Kirisame','Murasame','Kumori','Mizutani','Hanzaki','Amagasa'],
+  village_kusa:['Kusanagi','Midorikawa','Hanabusa','Kusaka','Hayashi','Nogusa'],village_taki:['Takimura','Mizuo','Kōzu','Sawada','Ōtaki','Fuchi'],
+  village_oto:['Otomura','Kinuta','Shizuka','Narukami','Hibiki','Kotodama'],village_uzushio:['Uzumaki','Uzuki','Shiose','Kaigan','Uzuhara','Namito'],
+  village_yuki_country:['Yukimura','Fubuki','Shimo','Kōri','Yukishiro','Hyōga']};
+function hxUzuFoeOK(){try{if(typeof uzFallen==='function'&&uzFallen())return true;}catch(e){return true;}
+  if(S&&S.clan==='clan_uzumaki')return false;if(S&&S.village==='village_uzushio')return false;try{if(typeof wtAllied==='function'&&wtAllied('village_uzushio'))return false;}catch(e){}return true;}
+if(typeof wtSurname==='function'){wtSurname=function(v){var L=(HX_SUR[v]||[]).filter(function(s){return hxUzuFoeOK()||!/uzumaki/i.test(s);});
+  var cl=D.clans.filter(function(c){return c.id!=='clanless'&&c.villages&&c.villages[0]&&c.villages[0].id===v&&c.id!=='clan_uzumaki';}).map(function(c){return cname(c.id).replace(/ clan$/,'');});
+  if(v==='village_uzushio'||(v!=='village_konoha'&&hxUzuFoeOK()&&R()<0.1&&(v==='village_ame'||v==='village_kusa')))cl.push('Uzumaki');
+  if(!hxUzuFoeOK())cl=cl.filter(function(s){return !/uzumaki/i.test(s);});
+  var pool=R()<0.3&&cl.length?cl:L.length?L:cl;return pool.length?pickA(pool):'';};}
+if(typeof wtUzuOK==='function'){wtUzuOK=hxUzuFoeOK;}
+/* ----- Swordsman of the Mist is a Kiri title ----- */
+if(typeof rankTitle==='function'&&typeof SW_LIST!=='undefined'){var _hxRT=rankTitle;rankTitle=function(){var t=_hxRT.apply(this,arguments);if(S&&S.sw&&S.sw.have&&S.village!=='village_kiri'&&/ · Swordsman of the Mist$/.test(t)){
+    var sw=SW_LIST[S.sw.have];t=t.replace(/ · Swordsman of the Mist$/,'')+(sw?' · '+sw.n.replace(/^The /,'')+' bearer':'');}return t;};}
+/* ----- S-rank storylines: not against allies, and not against the five villages during the alliance after the Fourth War ----- */
+if(typeof srkIsEnemy==='function'){var _hxSE=srkIsEnemy;srkIsEnemy=function(c){if(!_hxSE.apply(this,arguments))return false;if(!c||c.village===S.village||c.village==='village_none')return true;
+  try{var w=S.world;if(w&&w.ally&&w.ally[c.village])return false;if(typeof wtAllied==='function'&&wtAllied(c.village))return false;}catch(e){}
+  var five=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];if(curYear()>=78&&five.indexOf(c.village)>=0&&five.indexOf(S.village)>=0&&!(typeof wdAtWar==='function'&&wdAtWar(c.village))){var k=null;try{k=kageOf(c.village,curYear());}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;}
+  if(c.clan==='clan_uzumaki'&&!hxUzuFoeOK())return false;return true;};}
+/* canon roles name titles people only get later (e.g. "Fifth Mizukage" while they are 17): describe them as they are this year */
+function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
+  var k=null;try{k=kageOf(c.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return r;var T=KAGE_TERMS[c.village]||[],past=T.some(function(t){return t[0]===m[1]+' '+m[2]&&y>t[2];});
+  return r.replace(m[0],past?'former '+m[0]:'shinobi'+(m[3]||''));}
+if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxSV.apply(this,arguments);try{V.bio=hxRole(c);}catch(e){}return V;};}
+/* arranged matches come from your own village's clans */
+if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=function(){var p=null;for(var i=0;i<12;i++){p=_hxGC.apply(this,arguments);if(!p||!p.clan||p.clan==='clanless'||!S||hxClanIn(p.clan,S.village))return p;}if(p&&S){p.clan=S.clan!=='clanless'&&R()<0.3?S.clan:'clanless';}return p;};}
+/* ----- powerhouses: alive in this world, in the village this year, not away ----- */
+var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
+function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;return !!a&&y>=a[0]&&y<=a[1];}
+if(typeof wdPowerhouses==='function'){wdPowerhouses=function(){var y=curYear(),h=hxS();return D.chars.filter(function(c){return c.village===S.village&&(c.tier==='S'||c.tier==='A')&&charMeetable(c,y)&&canonAlive(c.id,y)&&charAgeIn(c,y)>=16&&!(S.killed&&S.killed[c.id]!=null)&&!(h&&h.dead[c.id]!=null)&&!hxAway(c.id,y);}).slice(0,10);};}
+/* ----- the map: no war lines to beaten or conquered fronts; the Villages tab knows about the World War ----- */
+if(typeof wdStatus==='function'){var _hxSt=wdStatus;wdStatus=function(v){var r=_hxSt.apply(this,arguments);if(r[0]!=='At war'){try{var cw=wtCanon();if(cw){var m=wmEnsure(cw);if(m&&m.s&&m.s[v]!=null&&!(m.fd&&m.fd[v]))return ['At war ('+(cw.n||'World War')+')','no'];}}catch(e){}}return r;};}
+if(typeof wdMapSVG==='function'){var _hxSVG=wdMapSVG;wdMapSVG=function(){var w=wdEnsure(),keep=[];try{w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){var f=x.fronts[v];if(!f.done&&typeof wtIsConq==='function'&&wtIsConq(v)){keep.push(f);f.done='conquered';}});});}catch(e){}
+  var h;try{h=_hxSVG.apply(this,arguments);}finally{keep.forEach(function(f){if(f.done==='conquered')f.done='conquered';});}return h;};}
+if(typeof wdCanonWar==='function'){var _hxCW=wdCanonWar;wdCanonWar=function(){var x=_hxCW.apply(this,arguments);if(!x)return x;try{var cw=wtCanon(),m=cw?wmEnsure(cw):null;
+  x.foes=x.foes.filter(function(v){if(typeof wtIsConq==='function'&&wtIsConq(v))return false;if(m&&m.fd&&m.fd[v])return false;if(m&&m.s&&m.s[v]==null)return false;return true;});}catch(e){}return x;};}
+/* a canon front that is decided (won or lost) is over: no more hunts there */
+if(typeof wtKeysHTML==='function'){var _hxKH=wtKeysHTML;wtKeysHTML=function(war){try{if(war&&war.kind==='c'){var t=wtS(),m=wmEnsure(war.w);if(m&&m.fd)Object.keys(m.fd).forEach(function(v){var k=war.k+'#'+v;if(!t.won[k])t.won[k]=m.fd[v];});}}catch(e){}return _hxKH.apply(this,arguments);};}
+/* ----- Kage money goes through the village treasury ----- */
+function hxK(fn){return function(){var a=arguments,me=this;if(S&&S.rank==='kage'&&typeof cvTS==='function'&&S.cv)return cvTS(fn,me,a);return fn.apply(me,a);};}
+if(typeof wtSpoils==='function')wtSpoils=hxK(wtSpoils);
+if(typeof wtConqFate==='function'){wtConqFate=hxK(wtConqFate);try{WT.conqFate=wtConqFate;}catch(e){}}
+if(typeof wtConqYear==='function'){wtConqYear=hxK(wtConqYear);try{WT.conqYear=wtConqYear;}catch(e){}}
+if(typeof wtClaim==='function')wtClaim=hxK(wtClaim);
+if(typeof wtHTML==='function')wtHTML=hxK(wtHTML);
+if(typeof wpModal==='function')wpModal=(function(f){return function(){var a=arguments;var r;var _q=queueModal;try{queueModal=function(m){if(m&&m.choices&&S&&S.rank==='kage')m.choices.forEach(function(c){if(c&&c.fn){var g=c.fn;c.fn=hxK(g);}});return _q.apply(this,arguments);};r=f.apply(this,a);}finally{queueModal=_q;}return r;};})(wpModal);
+/* ----- the record is kept every year ----- */
+var _hxAge=ageUp;ageUp=function(){try{hxNote();}catch(e){}var r=_hxAge.apply(this,arguments);try{hxNote();}catch(e){}return r;};
+window.ShinobiLife=window.ShinobiLife||{};window.ShinobiLife.hx={ensure:hxS,div:hxDiv,kageOK:hxKageOK,deadIn:hxDeadIn,textOK:hxTextOK,clanIn:hxClanIn,uzuFoeOK:hxUzuFoeOK,away:hxAway,surname:function(v){return wtSurname(v);}};
+/* lore: Kurotsuchi only becomes Tsuchikage in the Boruto era, which is not canon here */
+(function(){(D.chars||[]).forEach(function(c){if(c.id==='char_kurotsuchi'&&/Fourth Tsuchikage/.test(c.role||''))c.role='Iwa kunoichi, Ōnoki’s granddaughter (Lava Release)';});})();
