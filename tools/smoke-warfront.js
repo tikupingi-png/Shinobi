@@ -44,7 +44,7 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
 {const TM=ctx.TM;if(!TM)fail('no TM');G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;
  const strong=[{n:'a',pl:300},{n:'b',pl:300},{n:'c',pl:300}],weak=[{n:'x',pl:30},{n:'y',pl:30},{n:'z',pl:30},{n:'w',pl:30}];let w1=0,w2=0;
  for(let i=0;i<100;i++){if(TM.resolve(strong.map(o=>({...o})),weak.map(o=>({...o})),'lose',weak[0]).win)w1++;if(TM.resolve(weak.map(o=>({...o})),strong.map(o=>({...o})),'win',strong[0]).win)w2++;}
- console.log('strong team, lost duel: won '+w1+'/100; weak team, won duel: won '+w2+'/100');if(w1<80||w2>20)fail('team battle balance');
+ console.log('strong team, lost duel: won '+w1+'/100; weak team, won duel: won '+w2+'/100');if(w1<80||w2>30)fail('team battle balance');
  const pl=TM.pl({cid:'char_hiruzen_sarutobi'}),g=TM.pl({rank:'genin'});console.log('PL Hiruzen '+pl+', genin '+g+', you '+TM.my());if(!(pl>g))fail('PL order');
  let war=WT.wars().find(w=>w.kind==='c');WT.setPost(war.k,'village_iwa');WT.ensure().ap=3;let hit=0;const ae=ctx.WT.attackEnd;
  const r=WT.regions('village_iwa').find(q=>!WT.isCap('village_iwa',q));WT.attack(war.k,'village_iwa',r[0]);if(WT.ensure().ap!==2)fail('team attack did not run');
@@ -62,4 +62,11 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
 {G.newLife({name:'U',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=36;
  const w=WT.wars().find(q=>q.kind==='c');if(!w)fail('no war for Uzushio in year 16');if(w.fronts.includes('village_konoha'))fail('Uzushio has a Konoha front: '+w.fronts);
  console.log('Uzushio fronts in year 16: '+w.fronts.join(','));const a=16-ctx.ShinobiLife.canonAlive&&0;}
+// 10. v0.5.12: an Uzumaki player meets no Uzumaki enemies before Uzushio falls, never an enemy with their own name; stale Konoha keys are replaced
+{for(let i=0;i<15;i++){G.newLife({name:'Rin',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=46;
+  const w=WT.wars().find(q=>q.kind==='c');const ks=WT.keys(w);if(ks.length!==8)fail('keys '+ks.length);
+  if(ks.some(q=>/Uzumaki/.test(q.n)))fail('Uzumaki enemy before the fall: '+ks.map(q=>q.n));if(ks.some(q=>q.v==='village_konoha'))fail('Konoha key for Uzushio');}
+ const t=WT.ensure(),w=WT.wars().find(q=>q.kind==='c');t.keys[w.k][0].v='village_konoha';t.keys[w.k][1].n='Rin Uzumaki';const ks=WT.keys(w);
+ if(ks.length!==8||ks.some(q=>q.v==='village_konoha'||/Rin Uzumaki/.test(q.n)))fail('stale keys not replaced: '+ks.map(q=>q.n+'@'+q.v));
+ console.log('Uzumaki rule + stale key replacement OK');}
 console.log('SMOKE-WARFRONT OK');

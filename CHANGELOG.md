@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.12 — No Uzumaki enemies while Uzushio stands
+- If you are an Uzumaki, other Uzumaki can only be your enemies (key shinobi, hunts, war foes, all-out battles) after Uzushio has been destroyed. Before that, no enemy carries the Uzumaki name.
+- Enemy names never match your own name.
+- Key enemy shinobi from villages that are no longer enemy fronts (e.g. Konoha for an Uzushio player, from saves made before v0.5.11) are replaced with new ones. Ones you already killed stay counted.
+
 ## v0.5.11 — War front fixes
 - Allies are never enemy fronts. Uzushio shinobi no longer get a "Konoha front" (Konoha and Uzushio are allies until Uzushio falls), and villages you are allied with on the world map are left out too. Enemy Kage boss fights follow the same rule.
 - Ōnoki's age fixed: he is born in year 0, so he fights in the First War as a young shinobi (he was 3 before) and is about 90 in the Naruto era.

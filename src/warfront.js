@@ -138,3 +138,21 @@ function wtAllied(v){if(!S||!v||v===S.village)return v===S.village;var a=WT_CANO
 if(typeof wfFronts==='function'){var _wtFr=wfFronts;wfFronts=function(w){return _wtFr.apply(this,arguments).filter(function(v){return !wtAllied(v);});};}
 if(typeof wmFoes==='function'){var _wtFo=wmFoes;wmFoes=function(w){return _wtFo.apply(this,arguments).filter(function(v){return !wtAllied(v);});};}
 WT.allied=wtAllied;
+/* v0.5.12 (Tiku): no Uzumaki enemies while Uzushio stands (only scattered Uzumaki after its fall); enemy names never match yours;
+   key shinobi from villages that are no longer enemy fronts (allies) are replaced. */
+function wtUzuOK(){if(!S||S.clan!=='clan_uzumaki')return true;return typeof uzFallen==='function'?uzFallen():true;}
+function wtBadName(n){if(!S||!n)return false;var me=(S.name+(surname()?' '+surname():'')).toLowerCase(),x=String(n).toLowerCase();return x===me||x.indexOf(me+' ')===0;}
+function wtUzuName(n){return /uzumaki/i.test(String(n||''));}
+var _wtSur=wtSurname;wtSurname=function(v){for(var i=0;i<8;i++){var s=_wtSur(v);if(wtUzuOK()||!/uzumaki/i.test(s))return s;}return '';};
+function wtKeyBad(q,war){if(!q||q.dead)return false;if(war.fronts.length&&war.fronts.indexOf(q.v)<0)return true;if(wtBadName(q.n))return true;
+  if(!wtUzuOK()&&(wtUzuName(q.n)||(q.cid&&CHAR[q.cid]&&CHAR[q.cid].clan==='clan_uzumaki')))return true;return false;}
+var _wtKeys=wtKeys;wtKeys=function(war){var L=_wtKeys.apply(this,arguments),t=wtS();
+  if(L.some(function(q){return wtKeyBad(q,war);})){var keep=L.filter(function(q){return !wtKeyBad(q,war);});delete t.keys[war.k];var g=0,fresh;
+    do{fresh=_wtKeys(war);delete t.keys[war.k];g++;}while(g<6&&fresh.some(function(q){return wtKeyBad(q,war);}));
+    var out=keep.slice();fresh.forEach(function(q){if(out.length<8&&!wtKeyBad(q,war)&&!out.some(function(o){return o.n===q.n;}))out.push(q);});
+    var i=0;while(out.length<8&&war.fronts.length&&i++<40){var v=war.fronts[out.length%war.fronts.length],sx=R()<0.5?'f':'m',sn=wtSurname(v),n=nameFor(sx)+(sn?' '+sn:'');if(wtBadName(n))continue;out.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_r'+out.length+'_'+i,n:n,ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(out.length),dead:0});}
+    t.keys[war.k]=out;L=out;}
+  return L;};
+WT.keys=wtKeys;
+/* canon war foes: no Uzumaki before Uzushio falls */
+if(typeof wfFoeList==='function'){var _wtFL=wfFoeList;wfFoeList=function(){var L=_wtFL.apply(this,arguments);if(wtUzuOK())return L;return L.filter(function(x){var f=x.f||{};return !(wtUzuName(f.n)||(f.cid&&CHAR[f.cid]&&CHAR[f.cid].clan==='clan_uzumaki'));});};}
