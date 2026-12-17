@@ -44,7 +44,7 @@ function mtPct(k){var m=mtGet(k);return m.lv>=5?100:Math.round(m.xp/MT_XP[m.lv]*
 function mtHTML(){
   mtEnsure();var nat=natList(S),keys=MT_KEYS.concat(Object.keys(S.mast).filter(function(k){return k.indexOf('eye:')===0;}));
   return '<div class="mt-grid">'+keys.map(function(k){var m=S.mast[k],own=k.length>5||k==='tai'||k==='gen'||k==='clan'||nat.indexOf(k)>=0;
-    return '<div class="mt-row'+(own?'':' off')+'"><span class="mt-n">'+esc(mtName(k))+'</span><span class="mt-lv">'+'★'.repeat(m.lv)+'<i>'+'☆'.repeat(5-m.lv)+'</i></span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div>'+(own?'':'<small>not your nature</small>')+'</div>';}).join('')+'</div>'+
+    return '<div class="mt-row'+(own?'':' off')+'"><span class="mt-n">'+mtLabel(k)+'</span><span class="mt-lv">'+'★'.repeat(m.lv)+'<i>'+'☆'.repeat(5-m.lv)+'</i></span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div>'+(own?'':'<small>not your nature</small>')+'</div>';}).join('')+'</div>'+
     '<div class="muted" style="margin-top:6px">Rank needs: D/C level 1 · B level 2 · A level 3 · S level 5. Using a track’s jutsu in fights, practising them and training the track raise it.</div>';}
 function mtModal(){queueModal({title:'🌀 Jutsu mastery',html:mtHTML(),choices:[{text:'Close'}]});}
 var ART_GLYPH=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']; // seal glyphs drawn round clan jutsu pictures

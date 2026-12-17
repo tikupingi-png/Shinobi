@@ -44,13 +44,13 @@ if(!pw){console.log('SMOKE-WORLDMAP OK (no browser)');process.exit(0);}
   await pg.fill('#c-name','Kenta');await pg.click('#c-go');await pg.waitForTimeout(200);
   const dismiss=async()=>{for(let i=0;i<40;i++){if(!(await pg.$('#modal.on')))break;let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn)btn=await pg.$('#modal.on #wd-x');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(50);}};
   await dismiss();
-  const mb=await pg.$('[data-yb="map"]');if(!mb)fail('no map button on the year bar');await mb.click();await pg.waitForTimeout(150);
+  const mb=(await pg.$('#hd-map'))||(await pg.$('[data-yb="map"]'));if(!mb)fail('no map button on the year bar');await mb.click();await pg.waitForTimeout(150);
   const polys=await pg.$$eval('#mbox svg.wd-map polygon',x=>x.length);if(polys<15)fail('map polygons '+polys);
   await pg.click('#mbox polygon[data-wr="suna"]');await pg.waitForTimeout(100);const info=await pg.$eval('#mbox',e=>e.innerText);if(!/Sunagakure/.test(info))fail('region info missing');
   await pg.screenshot({path:'/tmp/worldmap.png'});
   // become Kage, declare war from the Villages tab, deploy from Forces
   await pg.evaluate(()=>{const S=window.ShinobiLife.state();S.age=40;S.rank='kage';S.ryo=99999;window.ShinobiLife.world.ensure().ap=3;});
-  await pg.click('#wd-x');await pg.waitForTimeout(80);await dismiss();await pg.click('[data-yb="map"]');await pg.waitForTimeout(100);
+  await pg.click('#wd-x');await pg.waitForTimeout(80);await dismiss();await pg.click('#hd-map');await pg.waitForTimeout(100);
   await pg.click('#mbox [data-wdt="rel"]');await pg.waitForTimeout(100);const nb=await pg.$$eval('#mbox [data-wd]',x=>x.length);if(nb<8)fail('Kage village buttons '+nb);
   await pg.click('#mbox [data-wd="war|village_kusa"]');await pg.waitForTimeout(150);
   // v0.5.17: the council votes first; back the war and overrule by decree if needed, then the map reopens on Forces

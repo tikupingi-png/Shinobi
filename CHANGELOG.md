@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.40 — New map look + nature emblems
+- World map redrawn flat and bold: bright colours per village (Fire red, Wind sand, Earth brown, Lightning grey, Water blue, Sound purple, Grass green…), deep blue sea, thin black borders.
+- Every land has a big kanji name (土 風 火 雷 水 川 霜 湯 渦 音 雨 草 滝 雪); free lands keep their own colour (Rivers light blue, Frost white, Hot Springs peach).
+- Hidden villages are orange dots (yours is gold).
+- The five natures get octagon emblems (雷 yellow, 風 green, 火 red, 水 blue, 土 brown) in the mastery lists.
+
 ## v0.5.39 — New Mangekyō system
 - Your Mangekyō = your god-pair pattern (its two eye abilities stay) + one real canon power: Tsukuyomi, Amaterasu, Kamui or Kotoamatsukami. The 12 invented "unique powers" are gone; old saves turn theirs into the canon twin (mastery kept) with a pop-up.
 - Amaterasu users also shape the black flames (Enton: Kagutsuchi) from Adept eye mastery (25).
