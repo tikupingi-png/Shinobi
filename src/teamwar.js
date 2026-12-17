@@ -19,7 +19,7 @@ function tmChip(n){return '<span class="chip pl">⚡ '+n+'</span>';}
 var TM_GR=[['Genin',25],['Chūnin',45],['Jōnin',90],['ANBU',100]];
 function tmGeneric(v,lvl){var V=VILLAGES[v]||{},r=TM_GR[clamp(lvl,0,3)];return {n:(V.s||vname(v))+' '+r[0],pl:Math.round(r[1]*(0.8+R()*0.4)),gen:1};}
 /* your side: teammates/sensei if alive, canon war allies, village powerhouses at that front, then generic comrades */
-function tmOurTeam(v,size){var L=[],y=curYear(),seen={};function add(o){if(!o||seen[o.n]||L.length>=size)return;seen[o.n]=1;L.push(o);}
+function tmOurTeam(v,size){var L=[],y=curYear(),seen={};function add(o){if(!o||L.length>=size)return;if(seen[o.n]){if(!o.gen)return;var i=2;while(seen[o.n+' '+i])i++;o.n=o.n+' '+i;}seen[o.n]=1;L.push(o);}
   try{var w=window.WT&&WT.wars().filter(function(q){return q.kind==='c';})[0];if(w)wfAllies(w.w,y).forEach(function(a){add({n:a.f.n,cid:a.f.cid,pl:a.f.cid?0:tmPL({tier:a.p.tier}),canon:1});});}catch(e){}
   try{var wd=S.world&&S.world.wars||[];wd.forEach(function(x){var fr=x.fronts[v];if(fr&&!fr.done)(fr.ph||[]).forEach(function(id){if(CHAR[id])add({n:CHAR[id].name,cid:id,canon:1});});});}catch(e){}
   try{if(S.team&&Array.isArray(S.team.mates))S.team.mates.forEach(function(m){if(m.dead||(m.canon&&!canonAlive(m.id)))return;add(m.canon?{n:m.name,cid:m.id,canon:1}:{n:m.name,pl:tmPL({rank:S.rank==='kage'?'jonin':S.rank}),mate:1});});}catch(e){}
@@ -45,7 +45,7 @@ function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEn
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,
     onEnd:function(res){if(!S||!S.alive){return;}var r=tmResolve(o.us,o.them,res,foe);r.duel=res;
       log('⚔️ '+o.title+': '+(r.win?'your side wins':'your side loses')+(res==='win'&&!r.win?' even though you won your duel':res!=='win'&&r.win?' even though you lost your duel':'')+'.',r.win?'good':'bad');
-      if(!HEADLESS)wtQ({title:(r.win?'🏆 ':'💀 ')+o.title,html:tmReportHTML(o.us,o.them,r),choices:[{text:'Continue'}]});
+      if(!HEADLESS&&!o.noReport)wtQ({title:(r.win?'🏆 ':'💀 ')+o.title,html:tmReportHTML(o.us,o.them,r),choices:[{text:'Continue'}]});
       try{if(o.onDone)o.onDone(r);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 /* War tab attacks become team battles */
 wtAttack=function(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;

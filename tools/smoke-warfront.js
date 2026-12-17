@@ -49,4 +49,13 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  let war=WT.wars().find(w=>w.kind==='c');WT.setPost(war.k,'village_iwa');WT.ensure().ap=3;let hit=0;const ae=ctx.WT.attackEnd;
  const r=WT.regions('village_iwa').find(q=>!WT.isCap('village_iwa',q));WT.attack(war.k,'village_iwa',r[0]);if(WT.ensure().ap!==2)fail('team attack did not run');
  const h=WT.html();if(!/⚡/.test(h))fail('no PL in War tab');}
+// 8. v0.5.8 all-out battle: one per war, offered by the second war year at the latest; awakenings and rewards
+{const AO=ctx.AO;if(!AO)fail('no AO');let n=0,aw=0,wp=0,ry=0,lives=0;
+ for(let i=0;i<30;i++){G.newLife({name:'A'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=19;S.rank='chunin';S.level=35;
+   const r0=S.ryo,w0=JSON.stringify(S.inv&&S.inv.gear&&S.inv.gear.weapon);G.ageUp();if(!S.alive)continue;G.ageUp();if(!S.alive)continue;lives++;
+   const t=S.wt;if(t&&t.ao&&Object.keys(t.ao).length)n++;if(S.ryo>r0)ry++;if(JSON.stringify(S.inv.gear.weapon)!==w0)wp++;if(S.log.some(l=>/all-out battle/.test(l.t)&&/✨/.test(l.t)))aw++;}
+ console.log('all-out battles: '+n+'/'+lives+' lives fought one in 2 war years, '+aw+' awakenings, '+wp+' new weapons, '+ry+' got ryō');
+ if(n<lives*0.7)fail('too few all-out battles');if(!aw)fail('no awakenings');
+ G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};
+ const a=AO.awaken({fallen:[]});if(!/tomoe/.test(a||''))fail('sharingan awakening: '+a);}
 console.log('SMOKE-WARFRONT OK');

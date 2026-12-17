@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.8 — All-out battles
+- Every war has at least one all-out battle (50% chance each war year, certain by the second year). It comes when you age up, and waits in the War tab if you skip it.
+- You choose who to fight: the enemy's key shinobi still alive on that front and their battle captains, with power levels. Or hold the line at the rear.
+- It's a team battle of both whole armies, matched by power. A win swings that front +15, a loss −10. Killing a key shinobi here counts toward the 8.
+- 50% chance of an awakening: a sleeping bloodline wakes, a Sharingan gains a tomoe, a full Sharingan can become a Mangekyō if a comrade falls beside you, other bloodlines jump a stage, and without a bloodline you break through in a mastery track.
+- If you survive: +15 dōjutsu mastery, a chance at a chakra-metal weapon and a war artifact, and ryō (more if your side wins).
+- Fix: a war-tab attack could freeze the game while filling your squad with village comrades (v0.5.7).
+
 ## v0.5.7 — Power levels and team battles
 - Every shinobi has a power level (⚡): canon characters by tier and age, family and teammates by rank, enemy soldiers by rank, and you by rank, level and bloodline. Shown on People cards, in the War tab and on the key enemy shinobi.
 - Team battles: you fight your own duel while the rest of both teams pair off and are decided by power level. A strong team can win the battle even if you lose your duel, and a weak team can lose even if you win yours. Comrades who lose can fall.
