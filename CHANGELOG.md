@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.45 — War story polish
+- War story and Past wars chapters use smaller text, so a long war's chronicle is easier to scroll.
+- Chapter text fix: "X is still the name the enemy cheers".
+
 ## v0.5.44 — Every war is a story (part 4: turning points)
 - Every war reaches turning points, once in Act II and once in Act III: a choice that changes how the war goes.
   - 🗺️ A defector with maps of every enemy camp: trust him (+14, or a trap), test him first (+6), or turn him away.

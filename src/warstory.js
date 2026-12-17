@@ -107,10 +107,10 @@ if(typeof aoAfter==='function'){var _wyAO=aoAfter;aoAfter=function(war,v,r,duel)
 /* ----- the War tab: 📖 War story and 📚 Past wars ----- */
 function wyChHTML(a,open){var L=a.ch.slice(),h='<details'+(open?' open':'')+' class="card"><summary><b>📖 '+esc(a.n)+'</b> <span class="muted">since '+a.s+(a.vow?' · your vow: '+esc({front:'the front line',guard:'bring them home',revenge:'revenge',peace:'peace',rally:'rally the village',mercy:'no mercy'}[a.vow]||a.vow):'')+'</span>'+
   (L.length?'<div class="muted" style="font-size:12px">Latest: '+esc(L[L.length-1].t)+'</div>':'')+'</summary>';
-  h+=L.map(function(c){return '<div style="margin-top:4px"><span class="muted">'+c.y+'</span> '+esc(c.t)+'</div>';}).join('')+'</details>';return h;}
+  h+=L.map(function(c){return '<div style="margin-top:4px;font-size:13px"><span class="muted">'+c.y+'</span> '+esc(c.t)+'</div>';}).join('')+'</details>';return h;}
 function wyPastHTML(){var t=wyS();if(!t||!t.past.length)return '';return '<h3>📚 Past wars</h3>'+t.past.slice().reverse().map(function(a){var o=WY_OUT[a.out]||['📜',''];
   return '<details class="card"><summary><b>'+o[0]+' '+esc(a.n)+'</b> <span class="muted">'+a.s+'–'+a.e+' · '+esc(o[1])+(a.medal?' · 🎖️':'')+'</span></summary><div class="mt" style="white-space:pre-wrap;margin:6px 0">'+esc(a.sum||'')+'</div>'+
-    a.ch.map(function(c){return '<div style="margin-top:4px"><span class="muted">'+c.y+'</span> '+esc(c.t)+'</div>';}).join('')+'</details>';}).join('');}
+    a.ch.map(function(c){return '<div style="margin-top:4px;font-size:13px"><span class="muted">'+c.y+'</span> '+esc(c.t)+'</div>';}).join('')+'</details>';}).join('');}
 var _wyHTML=wtHTML;wtHTML=function(){var h=_wyHTML.apply(this,arguments);try{var t=wyS(),ks=Object.keys(t.a);if(ks.length){var s='<h3>📖 War story</h3>'+ks.map(function(k,i){return wyChHTML(t.a[k],false);}).join('');
     var i=h.indexOf('</h2>');h=i>=0?h.slice(0,i+5)+s+h.slice(i+5):s+h;}
   var p=wyPastHTML();if(p){var j=h.lastIndexOf('<button class="btn" data-wt="map">');h=j>=0?h.slice(0,j)+p+h.slice(j):h+p;}}catch(e){if(window.SL_DEBUG)throw e;}return h;};
@@ -225,7 +225,7 @@ function wyAct(war,a){var y=curYear(),n=y-a.s,L=war.fronts.map(function(v){retur
   var last=false;try{last=war.kind==='c'&&war.w&&isFinite(war.w.e)&&y>=war.w.e;}catch(e){}
   if(n<=1&&!last)return 1;if(a.act===3||mx>=85||mn<=15||n>=6||last||Object.keys(a.fw||{}).length)return 3;return 2;}
 function wyCastLine(a){var c=a.cast;if(!c)return '';var L=[],f=c.foe,cd=c.cmd,cm=c.cm;
-  if(f.st!=='dead'&&f.st!=='spared')L.push(f.n+' still '+pickA(['hunts your people','leads the enemy on the '+(wtWar(a.k)?wtFrontName(wtWar(a.k),f.v).replace(/^the /,''):wyFoeS(f.v)+' front'),'is the name the enemy cheers']));
+  if(f.st!=='dead'&&f.st!=='spared')L.push(f.n+' '+pickA(['still hunts your people','still leads the enemy on the '+(wtWar(a.k)?wtFrontName(wtWar(a.k),f.v).replace(/^the /,''):wyFoeS(f.v)+' front'),'is still the name the enemy cheers']));
   if(cd.st==='hurt')L.push('Commander '+cd.n+' is recovering in the field hospital');else if(cd.st==='captured')L.push('Commander '+cd.n+' is a prisoner of the enemy');else if(cd.st==='hero')L.push('Commander '+cd.n+' is the hero of the army');
   if(cm.st==='captured')L.push(cm.n+' is still a prisoner behind the enemy line');else if(cm.st==='hurt')L.push(cm.n+' is wounded but alive');else if(cm.st==='ok'&&(cm.bond||40)>=70)L.push(cm.n+' never leaves your side');
   return L.length?L.join('. ')+'.':'';}
