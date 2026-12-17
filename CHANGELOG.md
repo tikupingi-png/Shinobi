@@ -1,11 +1,27 @@
 # Shindai — CHANGELOG
 
-## v0.5.20 — The siege of Uzushio (play it, change it)
+## v0.5.22 — The siege of Uzushio (play it, change it)
 - The fall of Uzushiogakure (year 39, the Second War) is now a playable siege instead of a dice roll. The fleets arrive: raise the great barrier, light the beacons for Konoha, or start evacuating at once. Then the first wave hits three fronts (Kiri at the harbour, Kumo on the north cliffs, Iwa tunnelling under the walls): you fight on one, and leaders can command all three from the seal tower instead. At night an elite squad goes for the seal tower: hold it in an S-rank fight, pour your own chakra into the great seal (Uzumaki do this best), or guard the evacuation docks. At dawn Konoha's ships come if you are allied or the beacons were seen.
 - Three endings: Uzushio is saved; it falls but the evacuation worked, so the survivors scatter and you choose where to go (Konoha, Kusagakure, Amegakure or wandering); or it falls with no evacuation, and more of your family die. If the defence is wavering at dawn, you can challenge the coalition commander to decide it.
 - Your years of preparation (seals, Konoha alliance, envoys, evacuation, first strike) set how strong the defence starts. With enough, the fleets still turn back without a fight.
 - Konoha Jōnin and the Hokage get "Uzushio calls for help" in the fall year and can sail with the relief force to play the siege and save it. Kiri, Kumo and Iwa Chūnin and up can join the assault (spoils), secretly warn the Uzumaki (or, as Kage, withdraw their village) to save Uzushio, or stay behind.
 
+## v0.5.21 — Village treasury, budget and taxes
+- Your village now has its own treasury, shown on the Politics screen under Council. Each year it gets the daimyō's grant (bigger for bigger, richer lands; the Land of Fire is the most fertile, so Konoha gets the most; halved when the treasury is already over 100,000) and clan taxes.
+- It pays four budget lines (Academy, Hospital, ANBU, Defence, levels 0-3, 3,000 ryō a level a year) and 4,000 ryō a year for each open war front.
+  - Academy: more Genin each year. Hospital: health each year and money back on hospital visits. ANBU: more ANBU agents. Defence: your war fronts hold better.
+- The council votes on the yearly budget (fund a line or cut spending) and on taxes (raise, keep, lower). High taxes anger the clans and the Clan bloc; low taxes please them.
+- Council decisions that cost or bring ryō now use the treasury instead of your own wallet. As Kage, world-map moves (envoys, pacts, peace terms, reparations, lost fronts) also use the treasury, so the Kage no longer pays wars from their own pocket.
+- In debt, every budget line is cut and village standing drops.
+- The old "daimyō cut funding" topic now really cuts the ANBU or hospital budget, or raises taxes.
+
+## v0.5.20 — Conquest: every land can be annexed
+- A village that loses all its land is conquered: it leaves every war, its fronts end, war lines to it disappear, and the map marks it (annexed / vassal / occupied). The news tells you who conquered whom.
+- If your village conquers it and you are Kage, you choose: annex it (its shinobi join your forces; low rebellion risk), make it a vassal (yearly tribute), or occupy and plunder it (ryō now, high rebellion risk). Otherwise the conqueror decides.
+- Conquered villages can rebel and take back their capital; then they are free again.
+- Every land can be taken: once a village only holds its capital, winning a front against it takes the capital too. This works for your wars and for wars between other villages.
+- Unclaimed lands (Rivers, Frost, Hot Springs, the Uzushio ruins...) can be claimed by a Kage in the War tab (10,000 ryō, 1 Kage action). Other villages sometimes claim them too.
+- The War tab lists conquered villages.
 ## v0.5.19 — War, peace and treaties go to the council
 - As Kage, declaring war, betraying an ally, seeking an alliance or joining an ally's war now needs a council vote. If the council says no, you can drop the plan or overrule them by decree (standing cost, angry factions). After an approved war the map reopens on Forces.
 - The council also raises world matters by itself, and they change the world even when you are not the Kage:

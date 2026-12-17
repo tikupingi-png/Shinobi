@@ -28,7 +28,7 @@ function uzYear(){if(!S||!S.alive||S.village!=='village_uzushio')return;var u=uz
   if(y===fy){if(u.def>=90){u.saved=y;S.rep+=15;gainXP(300,'Uzushio stands');log('🌀 Seeing Uzushio’s seals, allies and readiness, the three villages call off their attack. Uzushiogakure survives!','good');
       queueModal({title:'🌀 The fleets turn back',text:'The fleets of Kiri, Kumo and Iwa reach the whirlpools, see the barrier seals blazing and Konoha’s banners on the walls, and turn back without a fight. Your years of preparation saved Uzushiogakure.',choices:[{text:'🌀 Uzushio stands'}]});return;}
     uzSiege(u,y,'home');}}
-/* ---------- v0.5.20 The siege of Uzushio: a playable event in the fall year (Tiku: "a real Uzu destruction event where you can change the outcome").
+/* ---------- v0.5.22 The siege of Uzushio: a playable event in the fall year (Tiku: "a real Uzu destruction event where you can change the outcome").
    Stages: the fleets arrive (barrier / beacons for Konoha / evacuate) → wave 1 on three fronts (Kiri harbour, Kumo cliffs, Iwa tunnels; you fight on one,
    the others resolve by Uzushio's strength) → the seal tower (hold it, pour your chakra into the seal, or guard the evacuation docks) → Konoha's relief
    (if allied or the beacons were answered) → the result. Hold ≥70: saved. 45-69: a last duel with the enemy commander or a retreat. Below: it falls.

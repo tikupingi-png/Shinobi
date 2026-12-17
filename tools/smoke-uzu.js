@@ -24,7 +24,7 @@ G.newLife({name:'S',clan:'clan_uzumaki',village:'village_uzushio',sex:'m',by:5})
 if(S.alive&&G.curYear()>fy){if(!S.uz.saved)fail('def 100 not saved');if(U.fallen())fail('saved Uzushio reports fallen');}
 // 4. other villages: Uzushio is fallen after the fall year
 G.newLife({name:'K',clan:'clan_hatake',village:'village_konoha',sex:'m',by:30});const K=G.state();K.age=20;if(!U.fallen())fail('Uzushio not fallen for a Konoha life in year '+G.curYear());
-// 5. v0.5.20 siege: played every fall year, both outcomes reachable, Konoha can help, attackers can betray
+// 5. v0.5.22 siege: played every fall year, both outcomes reachable, Konoha can help, attackers can betray
 let sgN=0,sv5=0,fl5=0,sc5=0;const outs=new Set();
 for(let i=0;i<50;i++){G.newLife({name:'G'+i,clan:'clan_uzumaki',village:'village_uzushio',sex:'m',by:fy-22});const S=G.state();S.rank='jonin';S.level=40;S.age=fy-1-S.by;S.uz={def:30+(i%5)*10,y:fy-1,warned:1};
   G.ageUp();if(!S.alive)continue;if(!S.uz.sg)fail('no siege in fall year (def '+S.uz.def+')');sgN++;if(S.uz.saved){sv5++;if(S.village!=='village_uzushio')fail('saved but moved');}

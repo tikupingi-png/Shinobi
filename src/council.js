@@ -50,7 +50,7 @@ function cvEnsure(){if(!S||!S.village||S.village==='village_none')return null;va
   if(S.rank==='kage'&&hasK)c.m=c.m.filter(function(m){return m.role!=='kage';});
   if(S.rank!=='kage'&&!hasK)c.m.push(cvMkMember('kage',S.village));
   if(p4has(S,'clan_head'))c.m=c.m.filter(function(m){return !(m.role==='clan_head'&&m.cl===S.clan);});
-  return c;}
+  cvTr();return c;}
 function cvName(m){if(m.role==='kage')return (S.pol&&S.pol.kage)||((VILLAGES[S.village]||{}).kage||'Kage');return m.n;}
 function cvRoleName(m){return m.role==='kage'?((VILLAGES[S.village]||{}).kage||'Kage'):m.role==='clan_head'?'Head of the '+cname(m.cl):CV_ROLE[m.role][0];}
 /* how much a member leans toward you: opinion, faction standing, clan support, marriage */
@@ -63,7 +63,7 @@ function cvPick(V,i){var best=0,bs=-1e9;V.p.o.forEach(function(o,j){var s=cvScor
 function cvTally(V){var t=V.p.o.map(function(){return 0;}),who=V.m.map(function(m,i){var j=cvPick(V,i);t[j]+=m.w;return j;});
   var mw=V.myW||0;if(mw&&V.back!=null)t[V.back]+=mw;return {t:t,who:who};}
 function cvMargin(V,i){var j=cvPick(V,i);if(j===V.back)return 999;return cvScore(V,i,j)-cvScore(V,i,V.back);}
-function cvFxText(fx){try{return p4fxText(fx||{});}catch(e){return '';}}
+function cvFxText(fx){try{fx=fx||{};var r=fx.ryo;if(r&&S&&S.cv&&S.cv.tr){var f=Object.assign({},fx);f.ryo=0;var t=p4fxText(f),add='treasury '+(r>0?'+':'−')+fmt(Math.abs(r))+' ryō';return t?t.replace(/\)$/,', '+add+')'):' ('+add+')';}return p4fxText(fx);}catch(e){return '';}}
 function cvHTML(V){var T=cvTally(V),h='<div class="cv-box"><div class="muted">'+esc(V.p.x)+'</div>';
   if(V.back!=null)h+='<div class="cv-you">You back: <b>'+esc(V.p.o[V.back][0])+'</b>'+(V.myW?' · your vote '+V.myW:'')+' · moves left '+(3-V.used.n)+'</div>';
   h+='<div class="cv-tally">'+V.p.o.map(function(o,j){var tot=T.t.reduce(function(a,b){return a+b;},0)||1;return '<div class="cv-row'+(j===V.back?' me':'')+'"><span>'+esc(o[0])+'</span><b>'+T.t[j]+'</b><i style="width:'+Math.round(T.t[j]/tot*100)+'%"></i></div>';}).join('')+'</div>';
@@ -111,8 +111,8 @@ function cvResolve(V,decree){var c=S.cv,T=cvTally(V),win=0;T.t.forEach(function(
   var lost=win!==V.back,tally=V.p.o.map(function(o,j){return o[0]+' '+T.t[j];}).join(' · ');
   if(decree&&lost){win=V.back;S.villageStanding=clamp(S.villageStanding-6,0,100);Object.keys(CV_FAC).forEach(function(f){var pf=cvPref(V.p,f);if(pf!=null&&pf!==win)cvFac(f,-8);});}
   var o=V.p.o[win];
-  if(o[2])p4fx(o[2]);
-  if(o[3])try{o[3](V);}catch(e){}
+  if(o[2]){var fx=Object.assign({},o[2]),tr=typeof cvTr==='function'?cvTr():null;if(tr&&fx.ryo){tr.g+=fx.ryo;fx.ryo=0;}p4fx(fx);}
+  if(o[3])try{if(typeof cvTS==='function')cvTS(o[3],null,[V]);else o[3](V);}catch(e){}
   /* factions and members remember */
   Object.keys(CV_FAC).forEach(function(f){var pf=cvPref(V.p,f);if(pf==null)return;cvFac(f,pf===V.back?4:-2);
     if(c.owe===f){if(pf===V.back){c.owe=null;}else if(!V.used.deal){cvFac(f,-15);c.owe=null;log('🤝 You broke your word to the '+CV_FAC[f][1]+'. They will not forget.','bad');}}});
@@ -137,6 +137,7 @@ function cvPool(){return CV_POOL.filter(function(p){try{return !p.ok||p.ok();}ca
 function cvReal(p){return p.build?p.build():p;}
 function cvMeeting(){var c=cvEnsure();if(!c)return;var all=cvPool(),urg=all.filter(function(p){return p.urgent;});
   if(urg.length&&R()<0.6){var u=pickA(urg);cvVote(cvReal(u),false);return;}
+  var bt=all.filter(function(p){return p.id==='t_budget'||p.id==='t_tax';});if(bt.length&&R()<0.3){cvVote(cvReal(pickA(bt)),false);return;}
   var seen=c.seen||(c.seen={}),pool=all.filter(function(p){return !p.urgent&&!seen[p.id];});
   if(!pool.length){c.seen={};seen=c.seen;pool=all.filter(function(p){return !p.urgent;});}if(!pool.length)return;var p=pickA(pool);seen[p.id]=1;cvVote(cvReal(p),false);}
 function cvCanPetition(){var r=cvMyRole(S);return !!r&&S.alive&&cvEnsure()&&S.cv.peY!==curYear();}
@@ -212,4 +213,63 @@ cvWP('w_help',function(w,v){return !!w.ally[v]&&(w.ai||[]).some(function(x){retu
   ['Join the war',{hawk:2,trad:2,dove:-2},null,function(){w.ai=w.ai.filter(function(x){return x!==aw;});wdStartWar(foe,'ally');w.rel[v]=clamp((w.rel[v]||0)+15,-100,100);wdLog('🛡️ The council sent us to war beside '+vname(v)+' against '+vname(foe)+'.','info');}],
   ['Send supplies',{dove:2,trad:1},{ryo:-3000},function(){w.rel[v]=clamp((w.rel[v]||0)+6,-100,100);}],
   ['Stay out',{dove:2,hawk:-1,trad:-2},null,function(){w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);}]]};});
-window.CV={direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
+/* ---------- Part 3 (v0.5.20): village treasury, budget and taxes (C4, C5) ----------
+   - The village has its own treasury (S.cv.tr). Income each year: the daimyō's grant (bigger for big, rich lands; the Land of Fire
+     is the most fertile, so Konoha gets the most) and clan taxes. Spending: four budget lines (Academy, Hospital, ANBU, Defence,
+     level 0-3, 3,000 ryō a level a year) and 4,000 ryō a year for each open war front.
+   - Council decisions that cost or bring ryō now use the treasury, not your wallet. As Kage, the world map (envoys, pacts,
+     peace terms, reparations, lost fronts) also uses the treasury.
+   - Budget effects: Academy → more Genin each year; Hospital → your health each year and cheaper hospital visits; ANBU → more ANBU;
+     Defence → your war fronts hold better. Tax: low/normal/high moves income and how the clans feel.
+   - An empty treasury means debt: budgets are cut and village standing drops. */
+var CV_BUD={academy:['🏫','Academy','more Genin graduate each year'],hospital:['🏥','Hospital','health each year, cheaper hospital'],anbu:['🎭','ANBU','more ANBU agents each year'],defence:['🛡️','Defence','your war fronts hold better']};
+var CV_TAX={low:['Low',3000],normal:['Normal',6000],high:['High',11000]};
+function cvTr(){var c=S&&S.cv;if(!c)return null;var t=c.tr;if(!t||typeof t!=='object'){var vs=(typeof VSTR!=='undefined'&&VSTR[S.village])||40;t=c.tr={g:15000+vs*250,tax:'normal',bud:{academy:1,hospital:1,anbu:1,defence:1},last:null};}
+  t.g=Math.round(cvNum(t.g,0));if(!CV_TAX[t.tax])t.tax='normal';if(!t.bud||typeof t.bud!=='object')t.bud={};Object.keys(CV_BUD).forEach(function(k){t.bud[k]=clamp(Math.round(cvNum(t.bud[k],1)),0,3);});return t;}
+function cvFronts(){var w=cvW();if(!w)return 0;var n=0;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)n++;});});return n;}
+function cvIncome(){var t=cvTr(),vs=(typeof VSTR!=='undefined'&&VSTR[S.village])||40,reg=4;try{reg=wdRegionsOf(S.village).length;}catch(e){}
+  var dai=Math.round(vs*150*clamp(reg/4,0.5,2)*(S.village==='village_konoha'?1.25:1)*(t.g>100000?0.5:1)/100)*100,nc=Math.max(1,kpList(S).length),tax=Math.round(CV_TAX[t.tax][1]*clamp(nc/4,0.5,1.5)/100)*100;return {dai:dai,tax:tax,all:dai+tax};}
+function cvSpend(){var t=cvTr(),b=0;Object.keys(CV_BUD).forEach(function(k){b+=t.bud[k]*3000;});var f=cvFronts()*4000;return {bud:b,war:f,all:b+f};}
+/* run fn with the treasury standing in for S.ryo (Kage world-map moves, council decisions) */
+var CV_SW=0;function cvTS(fn,self,args){var t=S&&S.alive&&cvEnsure()&&cvTr();if(CV_SW||!t)return fn.apply(self,args||[]);var mine=S.ryo;S.ryo=t.g;CV_SW=1;
+  try{return fn.apply(self,args||[]);}finally{t.g=S.ryo;S.ryo=mine;CV_SW=0;}}
+if(typeof wdAct==='function'){var _cvTA=wdAct;wdAct=function(){var a=arguments,me=this;return wdIsKage()?cvTS(_cvTA,me,a):_cvTA.apply(me,a);};}
+if(typeof wdPeace==='function'){var _cvTP=wdPeace;wdPeace=function(){var a=arguments,me=this;return wdIsKage()?cvTS(_cvTP,me,a):_cvTP.apply(me,a);};}
+if(typeof wdDraw==='function'){var _cvTD=wdDraw;wdDraw=function(){var a=arguments,me=this;return wdIsKage()?cvTS(_cvTD,me,a):_cvTD.apply(me,a);};}
+if(typeof wdPeaceModal==='function'){var _cvTM=wdPeaceModal;wdPeaceModal=function(){var a=arguments,me=this;return wdIsKage()?cvTS(_cvTM,me,a):_cvTM.apply(me,a);};}
+if(typeof wdYear==='function'){var _cvTY=wdYear;wdYear=function(){var a=arguments,me=this;return wdIsKage()?cvTS(_cvTY,me,a):_cvTY.apply(me,a);};}
+/* yearly books */
+function cvTrYear(){var t=cvTr();if(!t)return;var inc=cvIncome(),sp=cvSpend(),w=cvW();t.g+=inc.all-sp.all;t.last={y:curYear(),inc:inc.all,sp:sp.all};
+  var b=t.bud;
+  if(w&&w.forces){w.forces.genin+=b.academy*3;w.forces.anbu+=b.anbu>=2?b.anbu-1:0;if(b.anbu===1&&R()<0.5)w.forces.anbu++;
+    if(b.defence)w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){var fr=x.fronts[v];if(!fr.done)fr.s=clamp(fr.s+b.defence*2,0,99);});});}
+  if(b.hospital&&S.health<100)S.health=clamp(S.health+b.hospital*2,0,100);
+  if(t.tax==='high'){kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-2,'High village taxes');});cvFac('clan',-2);}
+  else if(t.tax==='low'){kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,1,'Low village taxes');});cvFac('clan',1);}
+  if(t.g<0){Object.keys(b).forEach(function(k){if(b[k]>0)b[k]--;});S.villageStanding=clamp(S.villageStanding-3,0,100);
+    log('💸 The village treasury is in debt ('+fmt(t.g)+' ryō). Every budget is cut.','bad');}}
+if(typeof hospital==='function'){var _cvHo=hospital;hospital=function(){var b=S&&S.cv&&S.cv.tr?S.cv.tr.bud.hospital:0,r0=S?S.ryo:0;var r=_cvHo.apply(this,arguments);
+  try{var spent=r0-S.ryo;if(spent>0&&b>0){var back=Math.round(spent*0.15*b);S.ryo+=back;log('🏥 The village hospital is well funded: '+fmt(back)+' ryō back.','good');}}catch(e){}return r;};}
+var _cvYr2=cvYear;cvYear=function(){_cvYr2.apply(this,arguments);try{cvTrYear();}catch(e){}};
+function cvBudUp(k){var t=cvTr();t.bud[k]=Math.min(3,t.bud[k]+1);}
+function cvBudDown(k){var t=cvTr();t.bud[k]=Math.max(0,t.bud[k]-1);}
+function cvTop(){var t=cvTr();return Object.keys(CV_BUD).sort(function(a,b){return t.bud[b]-t.bud[a];})[0];}
+cvAdd({id:'t_budget',ok:function(){return !!cvW()&&!!cvTr();},build:function(){var t=cvTr(),inc=cvIncome(),sp=cvSpend();
+  var L=Object.keys(CV_BUD).filter(function(k){return t.bud[k]<3;}).slice(0,3),lean={academy:{dove:2,trad:2,hawk:1},hospital:{dove:3,clan:1},anbu:{hawk:3,trad:1,dove:-1},defence:{hawk:2,clan:1,trad:1}};
+  var o=L.map(function(k){return ['Fund the '+CV_BUD[k][1]+' (level '+(t.bud[k]+1)+')',lean[k],null,function(){cvBudUp(k);}];});
+  o.push(['Cut spending',{trad:2,clan:1,dove:-1},null,function(){cvBudDown(cvTop());}]);
+  return {t:'The yearly budget',x:'Treasury '+fmt(t.g)+' ryō. Income about '+fmt(inc.all)+' a year (daimyō '+fmt(inc.dai)+', taxes '+fmt(inc.tax)+'), spending '+fmt(sp.all)+' ('+cvFronts()+' war fronts). Where should the money go?',o:o};}});
+cvAdd({id:'t_tax',ok:function(){return !!cvTr();},build:function(){var t=cvTr(),low=t.g<10000;
+  return {t:'Village taxes',x:'Taxes on the clans are '+CV_TAX[t.tax][0].toLowerCase()+'. The treasury holds '+fmt(t.g)+' ryō.'+(low?' Money is running short.':''),o:[
+   ['Raise taxes',{hawk:1,trad:low?2:0,clan:-3,dove:-1},null,function(){t.tax=t.tax==='low'?'normal':'high';}],
+   ['Keep them as they are',{trad:2}],
+   ['Lower taxes',{clan:3,dove:1,trad:low?-2:0,hawk:-1},null,function(){t.tax=t.tax==='high'?'normal':'low';}]]};}});
+/* the old daimyō budget-cut topic now really cuts a budget line or raises taxes */
+CV_POOL.forEach(function(p){if(p.id!=='budget')return;p.o[0][3]=function(){if(cvTr())cvBudDown('anbu');};p.o[1][3]=function(){if(cvTr())cvBudDown('hospital');};p.o[2][3]=function(){var t=cvTr();if(t)t.tax=t.tax==='low'?'normal':'high';};
+  p.o.forEach(function(o){if(o[2])o[2].ryo=0;});p.ok=function(){var t=cvTr();return !t||t.g<20000;};});
+function cvTrHTML(){var t=cvTr();if(!t)return '';var inc=cvIncome(),sp=cvSpend();
+  return '<div class="card"><b>💰 Village treasury: '+fmt(t.g)+' ryō</b><div class="muted">Income about '+fmt(inc.all)+'/year (daimyō '+fmt(inc.dai)+(t.g>100000?', halved: the daimyō sees a full treasury':'')+', taxes '+fmt(inc.tax)+', '+CV_TAX[t.tax][0].toLowerCase()+' tax) · spending '+fmt(sp.all)+'/year'+(sp.war?' ('+fmt(sp.war)+' on war fronts)':'')+'</div>'+
+    Object.keys(CV_BUD).map(function(k){return '<div class="stat"><span>'+CV_BUD[k][0]+' '+CV_BUD[k][1]+' <small class="muted">'+CV_BUD[k][2]+'</small></span><b>'+'●'.repeat(t.bud[k])+'○'.repeat(3-t.bud[k])+'</b></div>';}).join('')+
+    '<div class="muted">The council sets the budget and taxes. Council decisions'+(S.rank==='kage'?' and your world-map moves':'')+' are paid from the treasury.</div></div>';}
+var _cvPanel1=cvPanel;cvPanel=function(){var h=_cvPanel1.apply(this,arguments);if(!h)return h;try{if(S&&S.cv)h=h.replace('<h3>Council</h3>','<h3>Council</h3>'+cvTrHTML());}catch(e){}return h;};
+window.CV={tr:function(){return cvEnsure()&&cvTr();},income:function(){return cvIncome();},spend:function(){return cvSpend();},trYear:function(){return cvTrYear();},direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
