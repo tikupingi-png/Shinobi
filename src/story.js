@@ -5,6 +5,8 @@
    S.saved={charId:year}  canon characters you saved; canonAlive treats them as alive past their canon death. */
 function stS(){if(!S)return null;if(!S.arc||typeof S.arc!=='object')S.arc={};var s=S.arc;['done','prev','f'].forEach(function(k){if(!s[k]||typeof s[k]!=='object')s[k]={};});if(!S.saved||typeof S.saved!=='object')S.saved={};return s;}
 function stRk(){return RANK_IDX[S.rank]||0;}
+// v0.5.16: no village events in the year you arrive in a new village (e.g. Uzushio refugees reaching Konoha)
+function stVilFresh(){if(!S)return false;if(S.vilLast!==S.village){if(S.vilLast)S.movedY=curYear();S.vilLast=S.village;}return S.movedY===curYear();}
 function stHas(id){return !!(D.chars||[]).some(function(c){return c.id===id;});}
 function stAlive(id){return !!(TL[id]&&canonAlive(id,curYear()));}
 function stRel(id){return S.npc&&S.npc[id]&&typeof S.npc[id].rel==='number'?S.npc[id].rel:0;}
@@ -288,4 +290,4 @@ function stVeRun(v){var title=v[2],text=v[8],ch=v[9].filter(function(c){return !
   if(c.f){var cid=null;D.chars.some(function(x){if(x.name===c.f[0]){cid=x.id;return true;}return false;});stFight('📜 '+title,stEnemy(c.f[0],cid,c.f[1]),c.f[1],function(){stVeApply(c,'📜 '+c.f[2]);},function(){S.health=clamp(S.health-10,1,100);stOk('📜 '+c.f[3],'bad');});}
   else stVeApply(c,'📜 '+(c.m||title));}};});
   stModal('📜 '+title,text,ch);}
-ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&S.age>=v[5]&&stRk()>=v[6];},run:function(){stVeRun(v);}});});
+ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&!stVilFresh()&&S.age>=v[5]&&stRk()>=v[6]&&!(/Academy class/.test(v[8])&&stRk()>1);},run:function(){stVeRun(v);}});});

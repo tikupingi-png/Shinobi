@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.16 — Uzushio refugees and village events
+- When Uzushio falls in the Second War (year 39 unless its leaders prevent it), a clear pop-up now tells you it fell and that you moved to Konoha. Before, it was only a log line, so Konoha events looked like bugs.
+- No village or era events in the year you arrive in a new village.
+- "The Will of Fire" (Hokage visits your Academy class) only happens while you are in the Academy.
+
 ## v0.5.15 — One fight-ender per fight
 - Each side can use only one fight-ending jutsu per fight. After it is used (hit or miss), the other fight-enders are greyed out ("fight-ender used") until the fight ends.
 

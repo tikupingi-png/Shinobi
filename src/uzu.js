@@ -35,5 +35,6 @@ function uzYear(){if(!S||!S.alive||S.village!=='village_uzushio')return;var u=uz
 function uzFall(u){u.fell=curYear();var y=curYear();
   log('🔥 Uzushiogakure falls to Kiri, Kumo and Iwa.'+(u.evac?' The scrolls and the children were saved.':''),'bad');
   if(S.village==='village_uzushio'&&S.alive){S.village='village_konoha';S.rep=Math.max(0,S.rep-5);if(!u.evac)(S.family||[]).forEach(function(f){if(f.alive&&!f.charId&&R()<0.25){famDeath(f);log('🔥 '+f.name+' was lost when Uzushio fell.','bad');}});
-    log('🍃 You flee with the survivors to Konohagakure, which takes in the Uzumaki.','info');}}
+    log('🍃 You flee with the survivors to Konohagakure, which takes in the Uzumaki.','info');
+    queueModal({title:'🔥 Uzushiogakure has fallen',text:'Kiri, Kumo and Iwa destroyed Uzushio in the Second Shinobi World War.'+(u.evac?' The scrolls and the children were saved.':'')+' You flee with the survivors to Konohagakure, which takes in the Uzumaki. From now on you are a shinobi of the Leaf.',choices:[{text:'🍃 Start over in Konoha'}]});}}
 var _uzAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_uzAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{uzYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

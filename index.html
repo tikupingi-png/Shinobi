@@ -5411,7 +5411,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.15';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.16';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6220,7 +6220,8 @@ function uzYear(){if(!S||!S.alive||S.village!=='village_uzushio')return;var u=uz
 function uzFall(u){u.fell=curYear();var y=curYear();
   log('🔥 Uzushiogakure falls to Kiri, Kumo and Iwa.'+(u.evac?' The scrolls and the children were saved.':''),'bad');
   if(S.village==='village_uzushio'&&S.alive){S.village='village_konoha';S.rep=Math.max(0,S.rep-5);if(!u.evac)(S.family||[]).forEach(function(f){if(f.alive&&!f.charId&&R()<0.25){famDeath(f);log('🔥 '+f.name+' was lost when Uzushio fell.','bad');}});
-    log('🍃 You flee with the survivors to Konohagakure, which takes in the Uzumaki.','info');}}
+    log('🍃 You flee with the survivors to Konohagakure, which takes in the Uzumaki.','info');
+    queueModal({title:'🔥 Uzushiogakure has fallen',text:'Kiri, Kumo and Iwa destroyed Uzushio in the Second Shinobi World War.'+(u.evac?' The scrolls and the children were saved.':'')+' You flee with the survivors to Konohagakure, which takes in the Uzumaki. From now on you are a shinobi of the Leaf.',choices:[{text:'🍃 Start over in Konoha'}]});}}
 var _uzAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_uzAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{uzYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 
 /* ---------- v0.3.9 Clan head (Tiku: "anyone strong enough can become clan head if they overthrow him", plus every clan-head power).
@@ -6344,6 +6345,8 @@ try{if(window.P4){P4.overthrow=p4overthrow;if('canOverthrow' in P4)P4.canOverthr
    S.saved={charId:year}  canon characters you saved; canonAlive treats them as alive past their canon death. */
 function stS(){if(!S)return null;if(!S.arc||typeof S.arc!=='object')S.arc={};var s=S.arc;['done','prev','f'].forEach(function(k){if(!s[k]||typeof s[k]!=='object')s[k]={};});if(!S.saved||typeof S.saved!=='object')S.saved={};return s;}
 function stRk(){return RANK_IDX[S.rank]||0;}
+// v0.5.16: no village events in the year you arrive in a new village (e.g. Uzushio refugees reaching Konoha)
+function stVilFresh(){if(!S)return false;if(S.vilLast!==S.village){if(S.vilLast)S.movedY=curYear();S.vilLast=S.village;}return S.movedY===curYear();}
 function stHas(id){return !!(D.chars||[]).some(function(c){return c.id===id;});}
 function stAlive(id){return !!(TL[id]&&canonAlive(id,curYear()));}
 function stRel(id){return S.npc&&S.npc[id]&&typeof S.npc[id].rel==='number'?S.npc[id].rel:0;}
@@ -6627,7 +6630,7 @@ function stVeRun(v){var title=v[2],text=v[8],ch=v[9].filter(function(c){return !
   if(c.f){var cid=null;D.chars.some(function(x){if(x.name===c.f[0]){cid=x.id;return true;}return false;});stFight('📜 '+title,stEnemy(c.f[0],cid,c.f[1]),c.f[1],function(){stVeApply(c,'📜 '+c.f[2]);},function(){S.health=clamp(S.health-10,1,100);stOk('📜 '+c.f[3],'bad');});}
   else stVeApply(c,'📜 '+(c.m||title));}};});
   stModal('📜 '+title,text,ch);}
-ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&S.age>=v[5]&&stRk()>=v[6];},run:function(){stVeRun(v);}});});
+ST_VE.forEach(function(v){ST_EV.push({id:v[1],t:v[2],y:[v[3],v[4]],p:v[7],village:v[0],pre:function(){return S.village===v[0]&&!stVilFresh()&&S.age>=v[5]&&stRk()>=v[6]&&!(/Academy class/.test(v[8])&&stRk()>1);},run:function(){stVeRun(v);}});});
 
 /* ---------- War reasons + preventable canon wars (warplay.js, v0.4.2) ----------
    Inlined after story.js (WARPLAY placeholder).
@@ -7430,7 +7433,7 @@ var ER_CH=[
   {text:'🤝 Join a joint mission',fn:function(){erGood('You make friends from four other villages.',8,250);}},
   {text:'🏡 Rest at home',fn:function(){erInfo('You finally have time to rest.');S.health=clamp(S.health+10,1,100);}}];}])];
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
-function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&c.v.indexOf(S.village)<0)return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
+function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c.x,ch);}
 function erYear(){if(!S||!S.alive)return;var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
