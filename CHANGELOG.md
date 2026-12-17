@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.27 — Relationships fix: marrying canon characters (Tsunade)
+- Why you couldn't marry Tsunade: the age gap limit was 12 years (she is ~16 years older than most players), the Interact menu hid the romance buttons without saying why, and canon characters could only be met by chance.
+- Age gap limit is now 20 years. Romance stays opposite sex only; friendship is open to anyone.
+- 💞 Romance section in every opposite-sex canon character's Interact menu: the path (meet → bond 30 → dates → bond 60 → propose → married) and a ✅/❌ checklist of what is missing.
+  - 💘 Flirt (1 talk), 💞 Go on a date (1 talk, 300 ryō, bond +6-12), 💍 Propose (bond 60+, both 18+; shows the chance of a yes, more dates = likelier).
+- 🔍 Seek someone out (People tab): spend 1 talk to find a shinobi you haven't met (75% chance).
+- The spouse is real: People → Partner shows "🏠 Lives with you" and a 💬 Interact button (talk, meals, gifts, 💑 date night...). They are in your family tree. A canon spouse keeps their canon age, shares one bond with their People card (marked 💍 Your wife/husband), and dies when their canon life ends.
+
 ## v0.5.26 — Village interests (the Kage spends the daimyō's money)
 - The village budget is now 8 village interests, each funded at level 0-5 (2,000 ryō a level a year). As Kage you set them with − / + on the Politics screen (Council). The council can still vote on the budget and taxes.
   - ⚔️ Military: more Chūnin and Jōnin each year, higher village power.
