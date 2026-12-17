@@ -68,6 +68,7 @@ var _slDo=doAction; doAction=function(c,f,o,act){
   var r=_slDo.apply(this,arguments);
   if(!tid)return r;
   var used=f.ch<ch0||(f.cds[act]||0)>cd0;if(!used)return r;
+  if(FIGHT_END[tid]&&!f.feUsed){f.feUsed=1;if(f.isP)c.log.push('🔒 That was your one fight-ending jutsu for this fight.');} // v0.5.x: one fight-ender per fight per side
   var T=D.techs[tid]||{},onlyV=(T.e||[]).every(function(e){return e.k==='v';});
   var landed=onlyV||o.hp<s0.hp||o.skip>s0.skip||(o.sts||[]).length!==s0.sts||o.mods.length!==s0.mods||o.ch<s0.ch||o.dots.length!==s0.dots;
   // wording for fight-enders that are not seals
@@ -91,7 +92,7 @@ var _slDD=dealDamage; dealDamage=function(c,att,def,power,scale,noDodge){
   if(att&&att.crip&&att.crip.length){power*=slMul(att,'dmg');if(scale==='genjutsu')power*=slMul(att,'genDmg');if(slHas(att,'arm'))power*=scale==='taijutsu'?0.5:0.75;}
   return _slDD.call(this,c,att,def,power,scale,noDodge);};
 /* what a crippled fighter can still do */
-function slBlocked(f,x){if(!f.crip||!f.crip.length)return false;var m=x.move,t=m?slTech(m).t:null;
+function slBlocked(f,x){var m=x.move;if(f.feUsed&&m&&FIGHT_END[m.tid])return true;if(!f.crip||!f.crip.length)return false;var t=m?slTech(m).t:null;
   if(x.id==='flee')return slHas(f,'noFlee');
   if(x.eye||x.cat==='eye'||(typeof x.id==='string'&&x.id.indexOf('mku:')===0)){return slHas(f,'taiOnly')||slHas(f,'noKG');}
   if(!m)return false;
@@ -101,8 +102,8 @@ function slBlocked(f,x){if(!f.crip||!f.crip.length)return false;var m=x.move,t=m
   if(slHas(f,'noSeals')&&/ninjutsu|genjutsu|fuinjutsu|kekkei_genkai/.test(t||''))return true;
   if(slHas(f,'noMode')&&((typeof MD_ACT!=='undefined'&&MD_ACT[x.id])||/^t:tq_mode_|summon/i.test(x.id+' '+(m.name||''))))return true;
   return false;}
-var _slLegal=legal; legal=function(c,f){var L=_slLegal.apply(this,arguments);if(!f.crip||!f.crip.length)return L;return L.filter(function(x){return !slBlocked(f,x);});};
-var _slCat=catItems; catItems=function(c){var g=_slCat(c);Object.keys(g).forEach(function(k){g[k].forEach(function(it){if(!it.ok&&it.x&&slBlocked(c.p,it.x))it.why='crippled';});});return g;};
+var _slLegal=legal; legal=function(c,f){var L=_slLegal.apply(this,arguments);if(!f.feUsed&&(!f.crip||!f.crip.length))return L;return L.filter(function(x){return !slBlocked(f,x);});};
+var _slCat=catItems; catItems=function(c){var g=_slCat(c);Object.keys(g).forEach(function(k){g[k].forEach(function(it){if(!it.ok&&it.x&&slBlocked(c.p,it.x))it.why=c.p.feUsed&&it.x.move&&FIGHT_END[it.x.move.tid]?'fight-ender used':'crippled';});});return g;};
 var _slAI=aiPick; aiPick=function(c,f,o,allowFlee){var a=_slAI.apply(this,arguments);
   if(typeof a==='string'&&a.indexOf('t:')===0&&SL_REAPER[a.slice(2)]&&(f.isP||f.hp/f.maxhp>0.25))a='basic'; // nobody pays the Reaper lightly; auto-resolve never does it for you
   if(a==='flee'&&slHas(f,'noFlee'))a='guard';return a;};

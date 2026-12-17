@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.15 — One fight-ender per fight
+- Each side can use only one fight-ending jutsu per fight. After it is used (hit or miss), the other fight-enders are greyed out ("fight-ender used") until the fight ends.
+
 ## v0.5.14 — Winning a front pays
 - Every decided front gives the winner something, shown in the news: the winner takes a border region from the loser on the world map. If there is none to take, the loser pays reparations (you get a share if your side won; as Kage you get all of it).
 - When your side wins, there is also a chance of a forbidden scroll from the beaten village.

@@ -31,3 +31,8 @@ let crip=0,ends=0;for(let i=0;i<40;i++){c=fight();const ids=Object.keys(SE.CRIP)
   CA.autoResolve(c);if(!c.over)fail('fight did not end');if(c.p.crip||c.e.crip)crip++;if(c.sealed)ends++;if(!S.alive){G.newLife({name:'F',clan:'clan_uzumaki',village:'village_konoha',sex:'m',by:60});S=G.state();for(let y=0;y<20;y++)G.ageUp();}}
 console.log('40 random fights: '+crip+' with cripples, '+ends+' ended by a fight-ender: OK');if(!crip)fail('no cripples ever landed');
 console.log('SMOKE-SEALS OK');
+// one fight-ender per fight
+{G.newLife({name:'O',clan:'clan_uzumaki',village:'village_konoha',sex:'m',by:60});S=G.state();for(let y=0;y<20;y++)G.ageUp();
+ const c2=CA.newCombat({kind:'test',rank:'C',title:'T',enemy:CA.genEnemy('C')});c2.e.maxhp=c2.e.hp=999999;
+ const a=mk('tq_uzumaki_four_symbols_seal'),b=mk('tq_uzumaki_eight_trigrams_seal');[a,b].forEach(m=>{m.cost=1;m.cd=0;c2.p.moves.push(m);});c2.p.ch=Math.max(c2.p.ch,50);
+ CA.step(c2,a.id);if(!c2.over&&CA.legal(c2,c2.p).some(x=>x.move&&(x.move.tid==='tq_uzumaki_eight_trigrams_seal'||x.move.tid==='tq_uzumaki_four_symbols_seal')))fail('second fight-ender still usable');console.log('one fight-ender per fight: OK');}
