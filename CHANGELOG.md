@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.41 — Every war is a story (part 1: opening, chronicle, ending)
+- Every war your village fights now has its own story. World-map wars get a name from why they started: the Rice War, the War of Wells, the Bloodline War, the Border Incident War against Kusagakure…
+- When a war starts you get an opening: who declared it, why, and how your village hears the news. The Kage calls everyone to the square (if you are the Kage, you give the speech: rally the village, promise a short war, or swear no mercy). Genin and up make a vow: the front line, bring your comrades home, revenge, or pray for peace. Children watch the army march out from the Academy window.
+- The war keeps a chronicle, year by year: how every front stands, the regions you took, the key shinobi you killed, the all-out battles, fronts won and lost.
+- When the war ends you get an ending: victory, defeat, peace or armistice (from how the fronts ended), how long it lasted, what you did, the names of your people on the memorial stone, whether you kept your vow, and a medal or title if you earned one (Medal of Valour, Hero of the war, Last to leave the field; the Kage gets "Victorious Hokage of…"). It goes into your life timeline.
+- War tab: 📖 War story (each running war, open it to read every chapter) and 📚 Past wars (every war you lived through, with its ending).
+
 ## v0.5.40 — New map look + nature emblems
 - World map redrawn flat and bold: bright colours per village (Fire red, Wind sand, Earth brown, Lightning grey, Water blue, Sound purple, Grass green…), deep blue sea, thin black borders.
 - Every land has a big kanji name (土 風 火 雷 水 川 霜 湯 渦 音 雨 草 滝 雪); free lands keep their own colour (Rivers light blue, Frost white, Hot Springs peach).
