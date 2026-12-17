@@ -131,3 +131,10 @@ var _wtRender=render;render=function(){var r=_wtRender.apply(this,arguments);if(
 if(typeof wdDraw==='function'){var _wtDraw=wdDraw;wdDraw=function(){if(WDV.t==='war'){WDV.t='map';modalOn=false;$('modal').classList.remove('on');tab='war';setTab();render();if(typeof nextModal==='function')nextModal();return;}return _wtDraw.apply(this,arguments);};}
 window.WT={ensure:wtS,wars:wtWars,war:wtWar,str:wtStr,nudge:wtNudge,post:wtPost,setPost:wtSetPost,report:wtReport,regions:wtRegions,isCap:wtIsCap,attack:wtAttack,attackEnd:wtAttackEnd,attackBlock:wtAttackBlock,
   keys:wtKeys,killed:wtKilled,hunt:wtHunt,keyDown:wtKeyDown,forceWin:wtForceWin,html:wtHTML,act:wtAct,spy:function(f){wtSpy=f;}};
+/* v0.5.9: allies are never enemy fronts. Konoha and Uzushio are canon allies (while Uzushio stands); world-map alliances count too. */
+var WT_CANON_ALLY={village_konoha:['village_uzushio'],village_uzushio:['village_konoha']};
+function wtAllied(v){if(!S||!v||v===S.village)return v===S.village;var a=WT_CANON_ALLY[S.village]||[];if(a.indexOf(v)>=0&&!(typeof uzFallen==='function'&&uzFallen()))return true;
+  try{return !!(S.world&&S.world.ally&&S.world.ally[v]);}catch(e){return false;}}
+if(typeof wfFronts==='function'){var _wtFr=wfFronts;wfFronts=function(w){return _wtFr.apply(this,arguments).filter(function(v){return !wtAllied(v);});};}
+if(typeof wmFoes==='function'){var _wtFo=wmFoes;wmFoes=function(w){return _wtFo.apply(this,arguments).filter(function(v){return !wtAllied(v);});};}
+WT.allied=wtAllied;
