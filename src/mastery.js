@@ -12,7 +12,7 @@ function mtEnsure(s){s=s||S;if(!s)return null;
   }
   if(s.sp>0){var best=mtBest(s);best.xp+=s.sp*8;s.sp=0;mtLevel(s,null,true);} // old unspent skill points become mastery
   MT_KEYS.forEach(function(k){if(!s.mast[k])s.mast[k]={lv:1,xp:0};});
-  if(!s.mtCapFix&&(s.rank==='child'||s.rank==='student')){s.mtCapFix=1;Object.keys(s.mast).forEach(function(k){if(s.mast[k].lv>1){s.mast[k].lv=1;s.mast[k].xp=0;}});} // v0.5.6: undo the learn snowball on Academy saves (jutsu stay learned)
+  if(!s.mtCapFix2){s.mtCapFix2=1;var cp=mtCap(s);Object.keys(s.mast).forEach(function(k){if(s.mast[k].lv>cp){s.mast[k].lv=cp;s.mast[k].xp=0;}});} // v0.5.10: undo the learn snowball (mastery above your level's cap) (jutsu stay learned)
   return s.mast;}
 function mtBest(s){var b=null,bk='clan';MT_KEYS.slice(0,5).forEach(function(k){var m=s.mast[k];if(natList(s).indexOf(k)>=0&&(!b||m.lv>b.lv))b=m;});return b||s.mast.clan;}
 function mtTech(n){var ids=n&&n.technique_ids||[];for(var i=0;i<ids.length;i++)if(D.techs[ids[i]])return D.techs[ids[i]];return null;}
@@ -27,10 +27,9 @@ function mtTrack(n,s){ // which mastery track a node trains / is gated by
   return 'clan';}
 function mtName(k){if(k.indexOf('eye:')===0){var kg=D.kgs[k.slice(4)];return '👁️ '+(kg?kg.name:'Eye')+' (taken)';}return MT_NAME[k]||k;}
 function mtGet(k){mtEnsure();var m=S.mast[k];if(!m){m=S.mast[k]={lv:1,xp:0};}return m;}
-/* v0.5.6: mastery is capped by rank, so a child cannot unlock everything: Academy 1, Genin 2, Chūnin 3, Special Jōnin 4, Jōnin/ANBU/Kage 5 */
-var MT_CAP={child:1,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:5};
-var MT_CAP_NAME={1:'Genin',2:'Chūnin',3:'Special Jōnin',4:'Jōnin'};
-function mtCap(s){s=s||S;return (s&&MT_CAP[s.rank])||5;}
+/* v0.5.10: mastery is capped by your level (Tiku: levels, not rank): LV 1-9 → 1, LV 10 → 2, LV 20 → 3, LV 30 → 4, LV 40 → 5 */
+var MT_CAP_LV=[0,10,20,30,40]; // level needed for mastery 1..5
+function mtCap(s){s=s||S;var lv=(s&&s.level)||1,c=1;for(var i=1;i<5;i++)if(lv>=MT_CAP_LV[i])c=i+1;return c;}
 function mtLevel(s,k,quiet){var any=false,cap=mtCap(s);Object.keys(s.mast).forEach(function(key){if(k&&key!==k)return;var m=s.mast[key];
   if(m.lv<5&&m.lv>=cap)m.xp=Math.min(m.xp,MT_XP[m.lv]); // xp waits at the cap until you are promoted
   while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
@@ -39,7 +38,7 @@ function mtAdd(k,x,why){if(!S||!k||!(x>0))return;mtEnsure();var m=mtGet(k);if(m.
 function mtNeed(n){return MT_NEED[n.rank]||1;}
 function mtBlock(n){ // reason string when your mastery is too low for this node, else null
   if(!S||!n||n.type==='passive')return null;mtEnsure();var k=mtTrack(n),need=mtNeed(n),m=mtGet(k);
-  if(m.lv<need&&need>mtCap())return mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (needs rank '+(MT_CAP_NAME[mtCap()]||'Jōnin')+' or higher)';
+  if(m.lv<need&&need>mtCap())return mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (unlocks at LV '+MT_CAP_LV[need-1]+')';
   return m.lv<need?mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (now '+m.lv+')':null;}
 function mtPct(k){var m=mtGet(k);return m.lv>=5?100:Math.round(m.xp/MT_XP[m.lv]*100);}
 function mtHTML(){
@@ -48,6 +47,7 @@ function mtHTML(){
     return '<div class="mt-row'+(own?'':' off')+'"><span class="mt-n">'+esc(mtName(k))+'</span><span class="mt-lv">'+'★'.repeat(m.lv)+'<i>'+'☆'.repeat(5-m.lv)+'</i></span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div>'+(own?'':'<small>not your nature</small>')+'</div>';}).join('')+'</div>'+
     '<div class="muted" style="margin-top:6px">Rank needs: D/C level 1 · B level 2 · A level 3 · S level 5. Using a track’s jutsu in fights, practising them and training the track raise it.</div>';}
 function mtModal(){queueModal({title:'🌀 Jutsu mastery',html:mtHTML(),choices:[{text:'Close'}]});}
+var ART_GLYPH=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']; // seal glyphs drawn round clan jutsu pictures
 /* ----- jutsu pictures for A/S rank (and any jutsu on request) ----- */
 var ART_COL={fire:['#ff7a1a','#ffd23f','#c2261b'],water:['#2b8cff','#8fd3ff','#1a4e9e'],wind:['#57e0b5','#d6fff3','#1f8a6a'],lightning:['#ffe14a','#ffffff','#8a7dff'],earth:['#a87443','#e0b98a','#5e3d22'],
   gen:['#b45cff','#ffb3f0','#4a1a7a'],tai:['#ff4d6a','#ffd0a8','#7a1a2a'],clan:['#ff5a36','#ffc84a','#3a1020'],eye:['#ff2a3a','#111111','#ffd0d0']};
@@ -64,7 +64,7 @@ function jutsuArt(tid,o){
   else if(k==='gen'){s+='<ellipse cx="120" cy="55" rx="70" ry="30" fill="none" stroke="'+C[1]+'" stroke-width="3"/><circle cx="120" cy="55" r="20" fill="'+C[0]+'"/><circle cx="120" cy="55" r="8" fill="#0f0d12"/>';for(i=0;i<8;i++)s+='<circle cx="'+(20+i*28)+'" cy="'+(15+(h>>>i&3)*25)+'" r="3" fill="'+C[1]+'" opacity=".6"/>';}
   else if(k==='tai'){for(i=0;i<9;i++){y=12+i*11;s+='<path d="M'+(10+(h>>>i&31))+' '+y+' h'+(60+(h>>>(i+1)&63))+'" stroke="'+C[1]+'" stroke-width="2" opacity=".6"/>';}s+='<path d="M150 35 h32 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-32 a8 8 0 0 1 -8 -8 v-26 a8 8 0 0 1 8 -8z" fill="'+C[0]+'" stroke="'+C[1]+'" stroke-width="2"/>';}
   else if(k==='eye'){s+='<ellipse cx="120" cy="55" rx="80" ry="34" fill="#f4eaea"/><circle cx="120" cy="55" r="30" fill="'+C[0]+'"/><circle cx="120" cy="55" r="9" fill="#111"/>';for(i=0;i<3;i++){var a=i*2.094+(h&7)*.3;s+='<circle cx="'+(120+18*Math.cos(a)).toFixed(1)+'" cy="'+(55+18*Math.sin(a)).toFixed(1)+'" r="4.5" fill="#111"/>';}}
-  else {s+='<circle cx="120" cy="55" r="38" fill="none" stroke="'+C[1]+'" stroke-width="3"/><circle cx="120" cy="55" r="26" fill="none" stroke="'+C[0]+'" stroke-width="2"/>';for(i=0;i<8;i++){var b=i*0.785;s+='<text x="'+(120+46*Math.cos(b)).toFixed(0)+'" y="'+(60+46*Math.sin(b)).toFixed(0)+'" font-size="12" fill="'+C[1]+'" text-anchor="middle">'+SEALS[(h>>>i)%12][0]+'</text>';}}
+  else {s+='<circle cx="120" cy="55" r="38" fill="none" stroke="'+C[1]+'" stroke-width="3"/><circle cx="120" cy="55" r="26" fill="none" stroke="'+C[0]+'" stroke-width="2"/>';for(i=0;i<8;i++){var b=i*0.785;s+='<text x="'+(120+46*Math.cos(b)).toFixed(0)+'" y="'+(60+46*Math.sin(b)).toFixed(0)+'" font-size="12" fill="'+C[1]+'" text-anchor="middle">'+ART_GLYPH[(h>>>i)%12]+'</text>';}}
   s+='<rect x="1.5" y="1.5" width="237" height="107" rx="11" fill="none" stroke="'+(r==='S'?'#ffc84a':r==='A'?'#d8dde8':'#6a6078')+'" stroke-width="'+(r==='S'?3:2)+'"/>';
   s+='<text x="12" y="22" font-size="13" font-weight="800" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">'+r+'</text></svg>';
   return s;}
@@ -96,3 +96,5 @@ function mtSenseiPick(se){ // a jutsu the sensei really knows (canon techs), els
   if(!cand.length)OPEN_NODES.forEach(function(n){if(ok(n)&&'DCB'.indexOf(n.rank)>=0)cand.push(n);});
   cand.sort(function(a,b){return 'DCBAS'.indexOf(a.rank)-'DCBAS'.indexOf(b.rank);});
   return cand.length?pickA(cand.slice(0,6)):null;}
+// v0.5.10: when your level rises past a cap, saved mastery xp levels up right away
+var _mtGX=gainXP; gainXP=function(){var lv=S&&S.level,r=_mtGX.apply(this,arguments);try{if(S&&S.mast&&S.level!==lv)mtLevel(S,null);}catch(e){}return r;};

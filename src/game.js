@@ -23,7 +23,7 @@ var VILLAGES = {
   village_kumo:{n:'Kumogakure',s:'Cloud',kage:'Raikage',e:'⚡'}, village_ame:{n:'Amegakure',s:'Rain',kage:'Village Leader',e:'🌧️'},
   village_oto:{n:'Otogakure',s:'Sound',kage:'Village Leader',e:'🎵'}, village_taki:{n:'Takigakure',s:'Waterfall',kage:'Village Leader',e:'💧'},
   village_kusa:{n:'Kusagakure',s:'Grass',kage:'Village Leader',e:'🌿'}, village_yuki_country:{n:'Land of Snow',s:'Snow',kage:'Village Leader',e:'❄️'},
-  village_uzushio:{n:'Uzushiogakure',s:'Eddies',kage:'Village Leader',e:'🌀'}, village_none:{n:'No village (wanderer)',s:'Wanderer',kage:'Legendary Wanderer',e:'🧭'}
+  village_uzushio:{n:'Uzushiogakure',s:'Uzushio',kage:'Village Leader',e:'🌀'}, village_none:{n:'No village (wanderer)',s:'Wanderer',kage:'Legendary Wanderer',e:'🧭'}
 };
 var RANKS = ['Child','Academy Student','Genin','Chūnin','Special Jōnin','Jōnin','Kage'];
 var RANK_IDX = {child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:6};

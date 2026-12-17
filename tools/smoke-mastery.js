@@ -18,7 +18,7 @@ S.mast[k].lv=2;bl=G.nodeBlock(B);if(bl&&/mastery|Level|SP|Chakra/.test(bl))fail(
 S.level=1;S.stats.chakra_reserve=5;bl=G.nodeBlock(B);if(bl&&/Level|SP|Chakra /.test(bl))fail('level/stat gate still applies: '+bl);
 console.log('rank gate: B needs mastery 2 ('+k+'), no level/SP/stat gates: OK');
 // mastery levels up with xp
-S.mast.tai={lv:1,xp:0};M.add('tai',M.XP[1]+1);if(S.mast.tai.lv!==2)fail('mastery did not level: '+JSON.stringify(S.mast.tai));
+S.level=99;S.mast.tai={lv:1,xp:0};M.add('tai',M.XP[1]+1);if(S.mast.tai.lv!==2)fail('mastery did not level: '+JSON.stringify(S.mast.tai));
 // training a track uses a training point
 const tp=S.tp;M.train('gen');if(S.mast.gen.xp<=0&&S.mast.gen.lv===1)fail('train track gave nothing');console.log('mastery xp/level + training: OK');
 // old save: learned jutsu kept, tracks start at the level of their best jutsu, SP converted

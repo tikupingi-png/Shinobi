@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.10 — Mastery capped by level + tree tap fix
+- Mastery is capped by your level instead of your rank (Tiku): LV 1-9 → mastery 1 (D/C), LV 10 → 2 (B), LV 20 → 3 (A), LV 30 → 4, LV 40 → 5 (S). Saved xp levels up as soon as you reach the level. Mastery above your cap is lowered once on load (jutsu stay learned).
+- The map and village labels call Uzushiogakure "Uzushio" (was "Eddies"); the region is "Land of Whirlpools".
+- Fixed: tapping some clan jutsu (e.g. Seal Horizon) did nothing. Their picture used seal glyphs removed with the mini-games, which crashed the info sheet.
+
 ## v0.5.9 — Mastery fix
 - Learning a jutsu no longer gives mastery (it snowballed: learn → level up → learn more, so 4-year-olds had everything).
 - Mastery now grows only from using jutsu in fights, practising and training, and it is capped by rank: Academy 1 (D/C), Genin 2 (B), Chūnin 3 (A), Special Jōnin 4, Jōnin/ANBU/Kage 5 (S). Extra mastery waits and levels up when you are promoted.
