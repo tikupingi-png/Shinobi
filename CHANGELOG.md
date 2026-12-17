@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.25 — Appointments, no confidence, trials and crises
+- Appointments: the council votes on who becomes Jōnin Commander, Head of Medicine or Head of Intelligence (a Hawk, a Dove or Old guard candidate, or you if you qualify). The winner's faction takes that seat, so the council's make-up changes.
+- No confidence: as a council member (not Kage) with village standing 50+, you can move no confidence in the Kage from the Politics screen (once every 5 years). If it passes, the Kage steps down and the council votes for a successor. If it fails, the Kage's faction turns on you.
+- If two or more factions turn cold or hostile to you as Kage, the council moves against you. You can't overrule your own removal by decree.
+- Trials: prisoners go before the council (execute, imprison for life, or trade back for ryō into the treasury). Traitors caught selling maps: execute, imprison, pardon, or turn them into a double agent.
+- Crises: Konoha can send 20 Jōnin or money to save Uzushio in the years before its fall (adds to its defence); famine (Konoha sells or gives its rice as the most fertile land, other villages buy, raid the Fire border or ration); fever in the village (a funded hospital makes it cheaper and safer).
+- Fixed: new Kage candidates could be named "… Clanless".
+
 ## v0.5.24 — Every front has its own people, more all-out battles
 - Each enemy front now has its own 8 key shinobi from that village, with names and epithets that never repeat in the war. The War tab shows your front's 8 and how many are dead on every front.
 - Kill all 8 of a front and that village surrenders on its front (you take land or reparations). Win every front and the war is won.

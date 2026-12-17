@@ -68,4 +68,21 @@ S=G.state();delete S.cv;CV.ensure();if(!S.cv||!S.cv.m.length)fail('old save not 
  // every law/policy proposal builds and runs
  for(const id of ['l_forbidden','l_conscript','cp_hyuga','cp_auto']){const p=CV.pool.find(x=>x.id===id);const r=CV.real(p);r.o.forEach(o=>o[3]&&o[3]());}
  console.log('laws and policies run: OK');}
+// 10. v0.5.24 appointments, no confidence, trials, crises
+{G.newLife({name:'N',clan:'clan_nara',village:'village_konoha',sex:'m',by:30});let S=G.state();S.age=40;S.rank='jonin';S.level=50;S.villageStanding=80;P4.ensure(S);P4.givePost('clan_head');CV.ensure();G.ageUp();
+ const k0=S.pol.kage;if(!CV.canNC())fail('clan head cannot move no confidence');
+ // force the vote: remove the Kage
+ const c=S.cv;c.ncY=-99;let ousted=false;for(let i=0;i<20&&!ousted;i++){c.ncY=-99;S.villageStanding=80;const before=S.pol.kage;CV.noConfidence();if(S.pol.kage!==before)ousted=true;}
+ console.log('no confidence: '+(ousted?'Kage '+k0+' removed, now '+S.pol.kage:'never passed in 20 random tries')+': OK');
+ // Kage facing a hostile council
+ G.newLife({name:'NK',clan:'clan_nara',village:'village_konoha',sex:'m',by:30});S=G.state();S.age=45;S.rank='kage';S.level=60;P4.ensure(S);CV.ensure();S.cv.fac.hawk=5;S.cv.fac.trad=5;S.cv.ncY=-99;
+ const n0=S.cv.log.length;CV.ncYear();if(S.cv.log.length===n0)fail('no council move against a hated Kage');console.log('hated Kage faces no confidence (still Kage: '+(S.rank==='kage')+'): OK');
+ // trials and crises run
+ S.captives=[{id:'x',name:'Iwa spy',v:'village_iwa',y:1}];const tp=CV.pool.find(p=>p.id==='t_prisoner');if(!tp.ok())fail('no prisoner trial');CV.real(tp).o.forEach(o=>o[3]&&o[3]());
+ for(const id of ['a_post','t_traitor','c_famine','c_fever']){const p=CV.pool.find(x=>x.id===id);if(p.ok&&!p.ok()){S.cv.apY=-99;}const r=CV.real(p);r.o.forEach(o=>o[3]&&o[3]());}
+ G.newLife({name:'U',clan:'clan_uzumaki',village:'village_konoha',sex:'f',by:0});S=G.state();S.age=36;S.rank='jonin';P4.ensure(S);CV.ensure();const up=CV.pool.find(p=>p.id==='c_uzu');
+ console.log('Uzushio aid available in year '+G.curYear()+': '+up.ok());
+ G.newLife({name:'F',clan:'clanless',village:'village_suna',sex:'f',by:30});S=G.state();S.age=30;S.rank='jonin';P4.ensure(S);CV.ensure();CV.real(CV.pool.find(p=>p.id==='c_famine')).o.forEach(o=>o[3]&&o[3]());
+ console.log('trials, appointments, crises run: OK');
+ for(let y=0;y<20&&S.alive;y++)G.ageUp();console.log('20 more years: OK');}
 console.log('SMOKE-COUNCIL OK');

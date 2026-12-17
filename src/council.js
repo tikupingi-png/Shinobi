@@ -86,7 +86,7 @@ function cvLobby(V){var ch=[],c=S.cv;
       if(!V.used.threat)ch.push({text:'😠 Threaten '+cvName(V.m[bt]),fn:function(){cvMove(V,'threat');}});}
     if(!V.used.favour&&cvFavourTargets(V).length)ch.push({text:'🎁 Call in a favour',fn:function(){cvMove(V,'favour');}});}
   ch.push({text:'🗳️ Call the vote',fn:function(){cvResolve(V,false);}});
-  if(S.rank==='kage')ch.push({text:'📜 Overrule the council by decree',fn:function(){cvResolve(V,true);}});
+  if(S.rank==='kage'&&!V.p.noDecree)ch.push({text:'📜 Overrule the council by decree',fn:function(){cvResolve(V,true);}});
   queueModal({title:'🏛️ Council: '+V.p.t,tag:'Council vote',html:cvHTML(V),text:V.msg||'Sway the council before the vote, or call it now.',choices:ch});V.msg='';}
 function cvAgainst(V){var r=[];V.m.forEach(function(m,i){var mg=cvMargin(V,i);if(mg<999)r.push([i,mg]);});return r.sort(function(a,b){return a[1]-b[1];});}
 function cvTarget(V){var a=cvAgainst(V);if(!a.length)return null;var best=a.filter(function(x){return x[1]<40;});best=(best.length?best:a).sort(function(x,y){return V.m[y[0]].w-V.m[x[0]].w||x[1]-y[1];});return best[0][0];}
@@ -330,4 +330,71 @@ function cvLawHTML(){if(!S||!S.cv)return '';var L=cvLaws(),cp=cvCP(),on=Object.k
   return '<div class="card"><b>⚖️ Laws</b>'+(on.length?on.map(function(k){return '<div class="stat"><span>'+CV_LAW[k][0]+' '+CV_LAW[k][1]+'</span><small class="muted">'+CV_LAW[k][2]+'</small></div>';}).join(''):'<div class="muted">No special laws.</div>')+
     (pol.length?'<div class="sh-sub" style="margin-top:6px">Clan policy</div>'+pol.map(function(t){return '<div class="muted">'+esc(t)+'</div>';}).join(''):'')+'</div>';}
 var _cvPanel2=cvPanel;cvPanel=function(){var h=_cvPanel2.apply(this,arguments);if(!h)return h;try{var i=h.indexOf('<div class="card">',h.indexOf('Village treasury'));if(i>0){var j=h.indexOf('<div class="card">',i+5);if(j>0)h=h.slice(0,j)+cvLawHTML()+h.slice(j);}}catch(e){}return h;};
-window.CV={law:cvLaw,laws:function(){return cvEnsure()&&cvLaws();},cp:function(){return cvEnsure()&&cvCP();},lawYear:function(){return cvLawYear();},tr:function(){return cvEnsure()&&cvTr();},income:function(){return cvIncome();},spend:function(){return cvSpend();},trYear:function(){return cvTrYear();},direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
+/* ---------- Part 5 (v0.5.24): appointments, no-confidence, trials, crises (C9, C10, C11) ----------
+   - Appointments: the council votes on who fills a leadership post (a Hawk, a Dove, or you if you qualify). The winner's faction
+     takes the post seat, so the council's make-up changes.
+   - No confidence: a council member can move to remove the NPC Kage (once every 5 years); a removed Kage opens a succession vote.
+     If two or more factions are cold or hostile to you as Kage, the council moves against you (no decree on your own removal).
+   - Trials: prisoners (execute, imprison, trade back for ryō) and traitors (execute, imprison, pardon, turn into a double agent).
+   - Crises: Konoha can send help to Uzushio before its fall; famine (the Land of Fire is the most fertile land: Konoha sells
+     or gives rice, others must buy, raid or ration); fever in the village (the hospital budget helps). */
+function cvKageFac(){var k=(S.cv.m||[]).filter(function(m){return m.role==='kage';})[0];return k?k.f:(CV_KFAC[S.village]||'trad');}
+cvAdd({id:'a_post',ok:function(){var c=S.cv;return !!c&&(c.apY||-99)<curYear()-3;},build:function(){var c=S.cv,ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return !p4has(S,id);}),id=pickA(ids),P=P4_POSTS[id];
+  var a=cvMkMember('post',S.village),b=cvMkMember('post',S.village);a.f='hawk';b.f='dove';if(R()<0.4)b.f=pickA(['trad','clan']);
+  var me=S.rank==='jonin'&&!p4lead(S)&&P.req(S);
+  var fin=function(m){c.apY=curYear();var i=-1;c.m.forEach(function(x,j){if(x.role==='post'&&i<0)i=j;});if(i>=0)c.m[i]=m;else c.m.push(m);log('🎖️ '+m.n+' ('+CV_FAC[m.f][1]+') becomes '+P.n+'.','info');};
+  var o=[['Name '+a.n+' ('+CV_FAC[a.f][1]+')',(function(){var l={};l[a.f]=3;l.dove=(l.dove||0)-1;return l;})(),null,function(){fin(a);}],
+         ['Name '+b.n+' ('+CV_FAC[b.f][1]+')',(function(){var l={};l[b.f]=3;l.hawk=(l.hawk||0)-1;return l;})(),null,function(){fin(b);}]];
+  if(me)o.push(['Name yourself',{},null,function(){c.apY=curYear();p4givePost(id);c.m=c.m.filter(function(x,j){return !(x.role==='post'&&j===c.m.findIndex(function(z){return z.role==='post';}));});log('🎖️ The council names you '+P.n+'.','good');}]);
+  return {t:'Who will be '+P.n+'?',x:'The post of '+P.n+' is open. The council must choose who fills it.'+(me?' You qualify yourself.':''),o:o};}});
+/* no confidence in the NPC Kage */
+function cvOust(){var y=curYear(),old=S.pol&&S.pol.seat;if(!old||old.player)return false;try{whSucceed(y,old,'was voted out by the council');whSync(S);}catch(e){return false;}return true;}
+function cvCanNC(){var c=S&&S.cv;return !!c&&S.alive&&cvSeat(S)&&S.rank!=='kage'&&(S.villageStanding||0)>=50&&(c.ncY||-99)<curYear()-5;}
+function cvNoConfidence(){if(!cvCanNC())return;var c=S.cv,kf=cvKageFac(),K=(VILLAGES[S.village]||{}).kage||'Kage',l1={},l2={};c.ncY=curYear();
+  Object.keys(CV_FAC).forEach(function(f){l1[f]=f===kf?-3:1;l2[f]=f===kf?3:0;});l2.trad=(l2.trad||0)+1;
+  cvVote({id:'nc',t:'No confidence in the '+K,x:'You stand up and move that the council has lost confidence in '+((S.pol&&S.pol.kage)||'the '+K)+'. If the motion passes, the '+K+' must step down and the council votes for a successor.',kage:1,
+    o:[['Remove the '+K,l1,null,function(){if(cvOust())log('🗳️ The council removes the '+K+'.','good');}],['Keep the '+K,l2,null,function(){S.villageStanding=clamp(S.villageStanding-5,0,100);cvFac(kf,-10);log('🗳️ Your motion fails. The '+K+' will remember it.','bad');}]]},true);}
+/* the council moves against you as Kage */
+function cvNCYear(){var c=S.cv,y=curYear();if(S.rank!=='kage'||(c.ncY||-99)>=y-4)return;var cold=Object.keys(CV_FAC).filter(function(f){return c.fac[f]<25;});if(cold.length<2)return;c.ncY=y;
+  var l1={},l2={};Object.keys(CV_FAC).forEach(function(f){l1[f]=c.fac[f]<35?3:c.fac[f]>=60?-2:0;l2[f]=c.fac[f]>=60?3:c.fac[f]<35?-2:0;});var K=(VILLAGES[S.village]||{}).kage||'Kage';
+  cvVote({id:'nc_me',noDecree:1,t:'No confidence in you',x:'The '+cold.map(function(f){return CV_FAC[f][1];}).join(' and the ')+' move that the council has lost confidence in its '+K+'. If it passes, you must step down.',
+    o:[['Remove the '+K,l1,null,function(){log('🗳️ The council votes you out. You step down as '+K+'.','bad');if(window.P4&&P4.stepDown)P4.stepDown();}],['Keep the '+K,l2,null,function(){S.villageStanding=clamp(S.villageStanding+2,0,100);}]]},false);}
+/* trials */
+function cvPrisoner(){if(!Array.isArray(S.captives))return null;return S.captives.filter(function(p){return p&&!p.gone&&!p.tried;})[0]||null;}
+cvAdd({id:'t_prisoner',urgent:1,ok:function(){return !!cvPrisoner();},build:function(){var p=cvPrisoner(),w=cvW(),v=p.v||p.village,vn=v&&VILLAGES[v]?vname(v):'their village',g=ri(15000,30000);
+  return {t:'The trial of '+p.name,x:p.name+(p.title?' ('+p.title+')':'')+' of '+vn+' sits in our prison. The council must decide their fate.',o:[
+   ['Execute them',{hawk:3,dove:-2,trad:-1},null,function(){p.gone='executed';if(p.cid){S.killed=S.killed||{};S.killed[p.cid]=curYear();}if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]-12,-100,100);S.rep+=2;}],
+   ['Imprison them for life',{trad:3,dove:1},null,function(){p.tried=1;}],
+   ['Trade them back to '+vn,{dove:3,clan:1,hawk:-2},{ryo:g},function(){p.gone='traded';if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]+10,-100,100);}]]};}});
+cvAdd({id:'t_traitor',ok:function(){return !!cvW();},build:function(){var vs=cvVs(),v=pickA(vs),w=cvW(),n=nameFor(R()<0.5?'m':'f');
+  return {t:'A traitor in the village',x:'The Chūnin '+n+' was caught selling patrol maps to '+vname(v)+'.',o:[
+   ['Execute the traitor',{hawk:2,trad:2,dove:-2},{v:1},function(){w.rel[v]=clamp((w.rel[v]||0)-4,-100,100);}],
+   ['Imprison them',{trad:3,dove:1}],
+   ['Pardon them',{dove:3,trad:-3,hawk:-2},{v:-3}],
+   ['Turn them into a double agent',{hawk:3,trad:-1},null,function(){if(R()<0.55){if(w.warn[v])delete w.warn[v];w.rel[v]=clamp((w.rel[v]||0)+5,-100,100);log('🕵️ The double agent feeds '+vname(v)+' false maps. Their plans fall apart.','good');}else{w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);log('🕵️ The double agent runs back to '+vname(v)+'.','bad');}}]]};}});
+/* crises */
+cvAdd({id:'c_uzu',urgent:1,ok:function(){var y=curYear(),fy=uzFallYear(),u=S.uz||{};return S.village==='village_konoha'&&!u.saved&&!u.fell&&y>=fy-4&&y<=fy&&!(S.cv.cp&&S.cv.cp.uzAid===fy);},build:function(){var fy=uzFallYear(),w=cvW();
+  return {t:'Uzushio asks for help',x:'Kiri, Kumo and Iwa are gathering against Uzushiogakure, home of our Uzumaki cousins. Their envoy begs the council for help.',o:[
+   ['Send 20 Jōnin to the island',{dove:2,trad:2,clan:2,hawk:-1},null,function(){var u=uzEnsure();u.def=(u.def||0)+20;u.konoha=1;if(w&&w.forces)w.forces.jonin=Math.max(0,w.forces.jonin-20);cvCP().uzAid=fy;log('🌀 Twenty Konoha Jōnin sail to Uzushio (its defence +20).','good');}],
+   ['Send money for seals',{dove:2,trad:1},{ryo:-10000},function(){var u=uzEnsure();u.def=(u.def||0)+12;cvCP().uzAid=fy;log('🌀 Konoha pays for new barrier seals on Uzushio (defence +12).','info');}],
+   ['Stay out of it',{hawk:2,dove:-2,clan:-2},null,function(){cvCP().uzAid=fy;if(cvHasClan('clan_uzumaki'))cvClanSup('clan_uzumaki',-10,'The council abandoned Uzushio');}]]};}});
+cvAdd({id:'c_famine',ok:function(){return !!cvW()&&cvVs().length>0;},build:function(){var w=cvW();
+  if(S.village==='village_konoha'){var v=pickA(cvVs().filter(function(x){return x!=='village_uzushio';}).concat([]))||cvVs()[0];
+    return {t:'Famine in '+vname(v),x:'The harvest failed in '+vname(v)+'. The Land of Fire is the most fertile land in the world, and they beg to buy our rice.',o:[
+     ['Sell at a high price',{hawk:1,trad:2,dove:-1},{ryo:12000},function(){w.rel[v]=clamp((w.rel[v]||0)-3,-100,100);}],
+     ['Give it as aid',{dove:3,hawk:-2},{v:2},function(){w.rel[v]=clamp((w.rel[v]||0)+15,-100,100);}],
+     ['Let them starve',{hawk:3,dove:-3},{rep:-2},function(){w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);}]]};}
+  var kon='village_konoha',hk=kon in w.rel;
+  return {t:'Our harvest failed',x:'The fields of '+vname(S.village)+' gave almost nothing this year. The Land of Fire has rice to spare, at a price.',o:[
+   ['Buy rice from the Land of Fire',{dove:2,trad:2},{ryo:-10000},function(){if(hk)w.rel[kon]=clamp(w.rel[kon]+5,-100,100);}],
+   ['Raid the Fire border for food',{hawk:3,dove:-3,trad:-1},null,function(){if(hk){w.rel[kon]=clamp(w.rel[kon]-20,-100,100);if(w.rel[kon]<=-55&&!w.warn[kon])w.warn[kon]=curYear();}S.villageStanding=clamp(S.villageStanding+1,0,100);}],
+   ['Ration what we have',{trad:2,clan:-1},{v:-3},function(){S.happiness=clamp(S.happiness-5,0,100);}]]};}});
+cvAdd({id:'c_fever',ok:function(){return !!cvTr();},build:function(){var hb=cvTr().bud.hospital,cost=Math.max(2000,8000-hb*2000);
+  return {t:'Fever in the village',x:'A fever spreads through the lower districts.'+(hb>=2?' The well-funded hospital is ready.':' The hospital is short of hands.'),o:[
+   ['Fund the healers',{dove:3,trad:1},{ryo:-cost,v:2}],
+   ['Quarantine the districts',{trad:2,hawk:1,clan:-2},{v:-1},function(){kpList(S).slice(0,2).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-2,'Quarantine');});}],
+   ['Do nothing',{hawk:1,dove:-3},{v:hb>=2?-1:-5},function(){if(hb<2)S.health=clamp(S.health-10,0,100);}]]};}});
+var _cvYr4=cvYear;cvYear=function(){_cvYr4.apply(this,arguments);try{cvNCYear();}catch(e){}};
+var _cvPanel3=cvPanel;cvPanel=function(){var h=_cvPanel3.apply(this,arguments);if(!h)return h;try{if(cvSeat(S)&&S.rank!=='kage'){var b='<button class="btn" data-cv="nc"'+(cvCanNC()?'':' disabled')+'><span>🗳️ Move no confidence in the Kage<small>Needs village standing 50 · once every 5 years · if it passes, the Kage steps down</small></span></button>';var i=h.lastIndexOf('</div>');h=h.slice(0,i)+b+h.slice(i);}}catch(e){}return h;};
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('[data-cv="nc"]'):null;if(!t||!S)return;cvNoConfidence();try{p4refresh();}catch(x){}});}
+window.CV={noConfidence:cvNoConfidence,canNC:cvCanNC,oust:cvOust,ncYear:function(){return cvNCYear();},law:cvLaw,laws:function(){return cvEnsure()&&cvLaws();},cp:function(){return cvEnsure()&&cvCP();},lawYear:function(){return cvLawYear();},tr:function(){return cvEnsure()&&cvTr();},income:function(){return cvIncome();},spend:function(){return cvSpend();},trYear:function(){return cvTrYear();},direct:function(fn){CV_BYPASS=1;try{fn();}finally{CV_BYPASS=0;}},WACT:CV_WACT,real:cvReal,ensure:cvEnsure,vote:cvVote,meeting:cvMeeting,petition:cvPetition,canPetition:cvCanPetition,role:cvMyRole,seat:cvSeat,add:cvAdd,pool:CV_POOL,FAC:CV_FAC,tally:cvTally,panel:cvPanel,year:cvYear};
