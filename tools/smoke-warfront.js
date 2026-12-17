@@ -69,4 +69,11 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  const t=WT.ensure(),w=WT.wars().find(q=>q.kind==='c');t.keys[w.k][0].v='village_konoha';t.keys[w.k][1].n='Rin Uzumaki';const ks=WT.keys(w);
  if(ks.length!==8||ks.some(q=>q.v==='village_konoha'||/Rin Uzumaki/.test(q.n)))fail('stale keys not replaced: '+ks.map(q=>q.n+'@'+q.v));
  console.log('Uzumaki rule + stale key replacement OK');}
+// 11. v0.5.13: other villages fight each other in the World War; fronts move yearly and show on the map
+{G.newLife({name:'O',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=15;S.rank='jonin';S.level=40;G.ageUp();
+ const w=WT.wars().find(q=>q.kind==='c');const L=WT.other(w.w);if(L.length<3)fail('too few other fronts: '+JSON.stringify(L));
+ if(L.some(x=>x.a==='village_uzushio'||x.b==='village_uzushio'))fail('own village in other fronts');if(!L.some(x=>x.a==='village_konoha'))fail('ally Konoha has no front');
+ const s0=JSON.stringify(L.map(x=>x.s));G.ageUp();if(!S.alive)console.log('(died)');else{const s1=JSON.stringify(WT.other(w.w).map(x=>x.s));if(s0===s1)fail('other fronts did not move');}
+ console.log('other fronts: '+L.map(x=>x.a.slice(8)+'-'+x.b.slice(8)).join(', '));
+ G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=16;S.rank='jonin';const L2=WT.other(WT.wars().find(q=>q.kind==='c').w);if(L2.some(x=>x.a==='village_konoha'||x.b==='village_konoha'))fail('Konoha player sees own fronts as other');}
 console.log('SMOKE-WARFRONT OK');

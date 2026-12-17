@@ -156,3 +156,32 @@ var _wtKeys=wtKeys;wtKeys=function(war){var L=_wtKeys.apply(this,arguments),t=wt
 WT.keys=wtKeys;
 /* canon war foes: no Uzumaki before Uzushio falls */
 if(typeof wfFoeList==='function'){var _wtFL=wfFoeList;wfFoeList=function(){var L=_wtFL.apply(this,arguments);if(wtUzuOK())return L;return L.filter(function(x){var f=x.f||{};return !(wtUzuName(f.n)||(f.cid&&CHAR[f.cid]&&CHAR[f.cid].clan==='clan_uzumaki'));});};}
+/* v0.5.13 (Tiku): in a Shinobi World War the other villages fight each other too. Each war has fronts between other villages
+   (and between your allies and the enemy) in S.wmap.o {"a|b": strength of a, 0-100}. They move every war year, show on the map
+   (orange lines) and in the War tab; a front that reaches 0 or 100 is decided. */
+var WT_OTHER={ww1:[['village_iwa','village_kumo'],['village_kumo','village_kiri'],['village_suna','village_iwa'],['village_konoha','village_kumo'],['village_konoha','village_iwa'],['village_kiri','village_suna'],['village_ame','village_iwa'],['village_uzushio','village_kiri']],
+  ww2:[['village_iwa','village_suna'],['village_kumo','village_kiri'],['village_konoha','village_iwa'],['village_konoha','village_suna'],['village_konoha','village_kiri'],['village_konoha','village_ame'],['village_iwa','village_kumo'],['village_uzushio','village_kiri']],
+  ww3:[['village_iwa','village_suna'],['village_kumo','village_kiri'],['village_iwa','village_kumo'],['village_konoha','village_iwa'],['village_konoha','village_kumo'],['village_konoha','village_suna'],['village_kiri','village_suna']]};
+function wtInBloc(v){return v===S.village||wtAllied(v);}
+function wtOtherPairs(w){if(!w||!w.id||!S)return [];var fr=wfFronts(w);return (WT_OTHER[w.id]||[]).filter(function(p){
+  if(p.indexOf('village_uzushio')>=0&&typeof uzFallen==='function'&&uzFallen())return false;var a=wtInBloc(p[0]),b=wtInBloc(p[1]);
+  if(a&&b)return false;if(p[0]===S.village||p[1]===S.village)return false; // your own fronts are the normal ones
+  if(!a&&!b)return true;return fr.indexOf(a?p[1]:p[0])>=0;}).map(function(p){return wtInBloc(p[1])?[p[1],p[0]]:p;});} // an ally is always side a
+function wtOther(w){var m=w&&wmEnsure(w);if(!m)return [];if(!m.o||typeof m.o!=='object'||Array.isArray(m.o))m.o={};var L=wtOtherPairs(w),keep={};
+  L.forEach(function(p){var k=p[0]+'|'+p[1];keep[k]=1;if(!isFinite(Number(m.o[k])))m.o[k]=clamp(50+ri(-10,10),0,100);});Object.keys(m.o).forEach(function(k){if(!keep[k])delete m.o[k];});
+  return L.map(function(p){return {a:p[0],b:p[1],s:m.o[p[0]+'|'+p[1]]};});}
+function wtOtherStep(w){var m=wmEnsure(w);if(!m)return;var L=wtOther(w);m.od=m.od||{};
+  L.forEach(function(x){var k=x.a+'|'+x.b;if(m.od[k])return;var d=Math.round(((VSTR[x.a]||30)-(VSTR[x.b]||30))/12+ri(-9,9));m.o[k]=clamp(m.o[k]+d,0,100);
+    if(m.o[k]>=100||m.o[k]<=0){m.od[k]=curYear();var win=m.o[k]>=100?x.a:x.b,los=win===x.a?x.b:x.a;log('🗺️ '+w.n+': '+vname(win)+' beat '+vname(los)+' on their front.',wtInBloc(win)?'good':'info');}});}
+if(typeof wmStep==='function'){var _wtStep=wmStep;wmStep=function(w,y){var fresh=!(S.wmap&&S.wmap.war===w.id&&S.wmap.y===y);var r=_wtStep.apply(this,arguments);try{if(fresh&&S.wmap&&S.wmap.y===y&&S.wmap.oy!==y){S.wmap.oy=y;wtOtherStep(w);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+if(typeof wdMapSVG==='function'){var _wtSVG=wdMapSVG;wdMapSVG=function(){var h=_wtSVG.apply(this,arguments);try{var w=wtCanon();if(!w)return h;var m=wmEnsure(w),ex='';
+  wtOther(w).forEach(function(x){if(m.od&&m.od[x.a+'|'+x.b])return;var a=WR_CAP[x.a],b=WR_CAP[x.b];if(!a||!b)return;var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+12;
+    ex+='<path d="M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]+'" stroke="#1d1510" stroke-width="3.2" fill="none" opacity=".4"/><path d="M'+a[0]+' '+a[1]+' Q'+mx+' '+my+' '+b[0]+' '+b[1]+'" stroke="#ff6a1a" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><text x="'+mx+'" y="'+(my-2)+'" font-size="9" text-anchor="middle">⚔️</text>';});
+  var i=h.lastIndexOf('</svg>');return i>=0?h.slice(0,i)+ex+h.slice(i):h;}catch(e){return h;}};}
+var _wtOHTML=wtHTML;wtHTML=function(){var h=_wtOHTML.apply(this,arguments);try{var w=wtCanon();if(!w)return h;var m=wmEnsure(w),L=wtOther(w);if(!L.length)return h;
+  var s='<h3>🗺️ Fronts between other villages</h3><div class="card">';L.forEach(function(x){var done=m.od&&m.od[x.a+'|'+x.b];
+    s+='<div style="margin-top:4px"><b>'+((VILLAGES[x.a]||{}).e||'')+' '+esc((VILLAGES[x.a]||{}).s||vname(x.a))+' vs '+((VILLAGES[x.b]||{}).e||'')+' '+esc((VILLAGES[x.b]||{}).s||vname(x.b))+'</b>'+(wtAllied(x.a)?' <span class="chip ok">your ally</span>':'')+
+      (done?' <span class="chip">decided: '+esc(vname(x.s>=100?x.a:x.b))+' won</span>':wtBar(x.s))+'</div>';});
+  s+='<div class="muted" style="font-size:12px">Bars show the first village’s side. These fronts move every war year.</div></div>';
+  var i=h.indexOf('<h3>🎒 Your front</h3>');return i>=0?h.slice(0,i)+s+h.slice(i):h+s;}catch(e){if(window.SL_DEBUG)throw e;return h;}};
+WT.other=wtOther;WT.otherStep=wtOtherStep;

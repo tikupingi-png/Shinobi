@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.13 — Villages fight each other in the World Wars
+- In each Shinobi World War the other villages now fight each other too (e.g. Iwa vs Kumo, Kumo vs Kiri, Suna vs Iwa), and your allies fight the enemy on their own fronts (e.g. Konoha vs Kumo for an Uzushio player).
+- These fronts show on the world map as orange lines, and in the War tab as "Fronts between other villages" with strength bars. They move every war year; when one reaches the end it is decided and the news tells you who won.
+
 ## v0.5.12 — No Uzumaki enemies while Uzushio stands
 - If you are an Uzumaki, other Uzumaki can only be your enemies (key shinobi, hunts, war foes, all-out battles) after Uzushio has been destroyed. Before that, no enemy carries the Uzumaki name.
 - Enemy names never match your own name.
