@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.32 — Smarter NPC dialogue
+- Every character now has a personality: warm, stern, cold, cocky, shy, fiery, lazy or gruff. Canon characters get theirs by who they are (Naruto fiery, Kakashi and Shikamaru lazy, Hinata shy, Jiraiya cocky, Tsunade gruff, Hiruzen warm, Sasuke and Itachi cold...); everyone else gets a fixed one.
+- What they say depends on their personality, how they feel about you, their mood today, and what is happening in your life: the war and your front, a recent death in your family, your rank and level, reputation, injuries, your partner, your kills, a Mangekyō, how long since you last talked, your clan and village, and (for family) being your parent or sibling.
+- Talking to canon characters uses these lines. Every Interact action (meal, gift, advice, compliment, favour, prank, apology, insult, flirt, family talk and training) now ends with a spoken reply in character.
+- No AI and no cost: it all runs in the game.
+
 ## v0.5.31 — Stronger children
 - Children now grow into real shinobi instead of only gaining a stat point now and then (and no longer get stuck at 70 in a stat).
 - Potential: each child has a potential (modest / normal / strong / 🌟 exceptional) from their parents' strength (your level, your partner's tier), their bloodline, talents and hidden destiny.

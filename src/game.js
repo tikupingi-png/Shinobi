@@ -934,6 +934,7 @@ function bindMkVideos(root){
 /*__WARFRONT__*/
 /*__TEAMWAR__*/
 /*__ALLOUT__*/
+/*__DIALOG__*/
 /*__COUNCIL__*/
 /*__ROMANCE2__*/
 /*__HISTORY__*/
