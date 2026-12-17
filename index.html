@@ -5464,7 +5464,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.36';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.37';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7636,7 +7636,7 @@ var ER_CH=[
   {text:'🛑 Warn the Tsuchikage',fn:function(){erGood('Ōnoki grumbles but listens. Iwa ends the contract early.',10,150);}}];}]),
  // ---- Naruto era ----
  erCh(['n_exam',73,74,12,18,['village_suna','village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){return [
-  erFightC('⚔️ Enter the exams','Exam rival','B',function(){erGood('You make it to the finals. Then the stadium explodes into chaos.',10,350);}),
+  erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood('You make it to the finals. Then the stadium explodes into chaos.',10,350);}),
   {text:'🚪 Stay home this time',fn:function(){erInfo('You hear later that the exams ended in an invasion.');}}];}]),
  erCh(['n_tsunade',75,75,10,80,KON,0,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
   {text:'💊 Ask Tsunade to teach medical ninjutsu',fn:function(){stAddRel('char_tsunade_senju',12);erGood('Tsunade says yes, if you can survive her training.',5,250);}},
@@ -8628,7 +8628,8 @@ function cvNeglect(k,w){var f=w&&w.forces,t=cvTr(),line=CV_NEG[k];
   if(k==='defence'){S.villageStanding=clamp(S.villageStanding-2,0,100);if(f)f.genin=Math.max(0,f.genin-3);}
   if(k==='research')cvFac('trad',-1);
   if(k==='clans'){kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-4,'The village neglects the clans');});cvFac('clan',-4);}
-  log('⚠️ Neglected '+CV_BUD[k][1]+': '+line,'bad');}
+  if(S.rank==='kage'||(typeof cvSeat==='function'&&cvSeat(S)))log('⚠️ Neglected '+CV_BUD[k][1]+': '+line,'bad');
+  else if(S.age>=16&&R()<0.35)log('📰 Village news: the '+CV_BUD[k][1]+' is underfunded. '+line,'info');}
 /* the Kage's hand in the treasury */
 function cvEmbezzle(n){var t=cvTr();if(!t||S.rank!=='kage')return false;n=Math.min(n,Math.max(0,t.g));if(n<=0)return false;t.g-=n;S.ryo+=n;t.emb+=n;log('🤫 You quietly move '+fmt(n)+' ryō from the village treasury into your own pocket.','info');return true;}
 function cvExposed(){var t=cvTr(),n=t.emb;t.emb=0;S.villageStanding=clamp(S.villageStanding-15,0,100);S.rep=Math.max(0,S.rep-10);Object.keys(CV_FAC).forEach(function(f){cvFac(f,-10);});
@@ -8948,6 +8949,11 @@ var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_wat
 /* one bloodline purge story per life: the story event and the era chapter are the same purge; an ended purge (council) stops both */
 (function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){if(e.id!=='kiri_purge')return;var p0=e.pre;e.pre=function(){try{if(erS().done.m_yagura!=null)return false;}catch(x){}return p0.apply(this,arguments);};});})();
 if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='m_yagura'){try{if(stS().done.kiri_purge!=null)return false;if(S.cv&&S.cv.cp&&S.cv.cp.mist==='end')return false;}catch(x){}}return _hxErOK2.apply(this,arguments);};}
+/* story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets a dangerous
+   Zabuza at about level +12, not level 46); canon characters keep their own strength */
+var HX_RT={child:'D',student:'D',genin:'C',chunin:'B',spjonin:'A',jonin:'A',anbu:'A',kage:'S'};
+if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
+    var cap=S.level+(d>0?Math.min(10,Math.max(4,d*4)):2)+(lvAdj||0);if(e.lv>cap)e.lv=Math.max(1,cap);}}catch(x){}return e;};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
 (function(){if(typeof SPY_COND==='undefined')return;SPY_COND.forEach(function(e){if(e.id!=='clanblock')return;var ok=e.ok;e.ok=function(y){var a=S.story&&S.story.angry;if(a)Object.keys(a).forEach(function(c){if(!hxClanIn(c,S.village)&&!(S.partner&&S.partner.alive&&S.partner.clan===c))delete a[c];});

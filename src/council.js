@@ -299,7 +299,8 @@ function cvNeglect(k,w){var f=w&&w.forces,t=cvTr(),line=CV_NEG[k];
   if(k==='defence'){S.villageStanding=clamp(S.villageStanding-2,0,100);if(f)f.genin=Math.max(0,f.genin-3);}
   if(k==='research')cvFac('trad',-1);
   if(k==='clans'){kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-4,'The village neglects the clans');});cvFac('clan',-4);}
-  log('⚠️ Neglected '+CV_BUD[k][1]+': '+line,'bad');}
+  if(S.rank==='kage'||(typeof cvSeat==='function'&&cvSeat(S)))log('⚠️ Neglected '+CV_BUD[k][1]+': '+line,'bad');
+  else if(S.age>=16&&R()<0.35)log('📰 Village news: the '+CV_BUD[k][1]+' is underfunded. '+line,'info');}
 /* the Kage's hand in the treasury */
 function cvEmbezzle(n){var t=cvTr();if(!t||S.rank!=='kage')return false;n=Math.min(n,Math.max(0,t.g));if(n<=0)return false;t.g-=n;S.ryo+=n;t.emb+=n;log('🤫 You quietly move '+fmt(n)+' ryō from the village treasury into your own pocket.','info');return true;}
 function cvExposed(){var t=cvTr(),n=t.emb;t.emb=0;S.villageStanding=clamp(S.villageStanding-15,0,100);S.rep=Math.max(0,S.rep-10);Object.keys(CV_FAC).forEach(function(f){cvFac(f,-10);});

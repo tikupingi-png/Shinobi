@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.37 — Village news and fair story fights
+- Village-interest neglect ("⚠️ Neglected Academy…") is only reported to the Kage and council members. Other adults sometimes hear it as village news; children no longer see it.
+- Story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets Zabuza at about +8 levels, a hard fight you can hold off, not a level-46 wall). The Chūnin Exam rival is now your own rank. Canon characters keep their real strength.
+
 ## v0.5.36 — Fixes found by playing other villages
 - Kiri: the Mizukage seat no longer loops ("Mei Terumī stepped down. Mei Terumī is voted in as Fifth Mizukage" every year). A canon Kage whose term is years away no longer takes the seat early; the gap years get their own Mizukage.
 - In your own village, the war screens now name whoever actually holds the Kage seat in your save (no more "Third Mizukage" fighting beside you while someone else is Mizukage).

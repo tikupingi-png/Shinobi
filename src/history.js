@@ -43,6 +43,11 @@ var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_wat
 /* one bloodline purge story per life: the story event and the era chapter are the same purge; an ended purge (council) stops both */
 (function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){if(e.id!=='kiri_purge')return;var p0=e.pre;e.pre=function(){try{if(erS().done.m_yagura!=null)return false;}catch(x){}return p0.apply(this,arguments);};});})();
 if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='m_yagura'){try{if(stS().done.kiri_purge!=null)return false;if(S.cv&&S.cv.cp&&S.cv.cp.mist==='end')return false;}catch(x){}}return _hxErOK2.apply(this,arguments);};}
+/* story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets a dangerous
+   Zabuza at about level +12, not level 46); canon characters keep their own strength */
+var HX_RT={child:'D',student:'D',genin:'C',chunin:'B',spjonin:'A',jonin:'A',anbu:'A',kage:'S'};
+if(typeof stEnemy==='function'){var _hxSE2=stEnemy;stEnemy=function(name,cid,tier,lvAdj){var e=_hxSE2.apply(this,arguments);try{if(!cid&&e&&S){var me='DCBAS'.indexOf(HX_RT[S.rank]||'C'),it='DCBAS'.indexOf(tier||e.tier||'A'),d=it-me;
+    var cap=S.level+(d>0?Math.min(10,Math.max(4,d*4)):2)+(lvAdj||0);if(e.lv>cap)e.lv=Math.max(1,cap);}}catch(x){}return e;};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
 (function(){if(typeof SPY_COND==='undefined')return;SPY_COND.forEach(function(e){if(e.id!=='clanblock')return;var ok=e.ok;e.ok=function(y){var a=S.story&&S.story.angry;if(a)Object.keys(a).forEach(function(c){if(!hxClanIn(c,S.village)&&!(S.partner&&S.partner.alive&&S.partner.clan===c))delete a[c];});

@@ -149,7 +149,7 @@ var ER_CH=[
   {text:'🛑 Warn the Tsuchikage',fn:function(){erGood('Ōnoki grumbles but listens. Iwa ends the contract early.',10,150);}}];}]),
  // ---- Naruto era ----
  erCh(['n_exam',73,74,12,18,['village_suna','village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){return [
-  erFightC('⚔️ Enter the exams','Exam rival','B',function(){erGood('You make it to the finals. Then the stadium explodes into chaos.',10,350);}),
+  erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood('You make it to the finals. Then the stadium explodes into chaos.',10,350);}),
   {text:'🚪 Stay home this time',fn:function(){erInfo('You hear later that the exams ended in an invasion.');}}];}]),
  erCh(['n_tsunade',75,75,10,80,KON,0,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
   {text:'💊 Ask Tsunade to teach medical ninjutsu',fn:function(){stAddRel('char_tsunade_senju',12);erGood('Tsunade says yes, if you can survive her training.',5,250);}},
