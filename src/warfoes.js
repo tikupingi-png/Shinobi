@@ -61,7 +61,9 @@ function wfPeak(t){return {S:30,A:27,B:25}[t]||22;}
 function wfStageOf(a,t){return a<6?'child':a<12?'student':a<15?'genin':a<20?'chunin':a<wfPeak(t)?'jonin':a<=60?'peak':'elder';}
 function wfKageAt(v,y){var hit=null;try{if(v===S.village&&window.P4&&P4.playerKage&&P4.playerKage(v))return null;}catch(e){}
   (WF_KAGE[v]||[]).forEach(function(k){if(y>=k[1]&&y<=k[2]&&WF_BY[k[3]])hit={title:k[0],from:k[1],to:k[2],id:k[3]};});
-  if(hit&&typeof whDiv==='function'&&whDiv(v)){var g=kageOf(v,y);if(!g||!g.c||g.c.id!==hit.id)return null;}return hit;}
+  if(hit&&typeof whDiv==='function'&&whDiv(v)){var g=kageOf(v,y);if(!g||!g.c||g.c.id!==hit.id)return null;}
+  /* v0.5.31: in your own village the Kage is whoever holds the seat in your save */
+  try{if(hit&&v===S.village&&y===curYear()&&S.pol&&S.pol.seat&&!S.pol.seat.player&&S.pol.seat.id!==hit.id)return null;}catch(e){}return hit;}
 function wfKilled(f,y){var d=S&&S.killed?S.killed[f.id]:null;return d!=null&&(y==null?curYear():y)>=d;}
 function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wfKilled(f,y))return false;if(f.cid)return canonAlive(f.cid,y);return true;}
 /* profile of foe f in year y: age, stage, rank title, tier, power 0-1, strength multiplier, whether they can fight */

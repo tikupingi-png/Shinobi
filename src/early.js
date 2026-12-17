@@ -54,7 +54,7 @@ function earlyAcademy(){
 }
 /* 3. Genin cell: sensei + two mates + team test (promote hook) */
 function eaSensei(y,vil){
-  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/Kage|Leader|Founder/.test(r)&&!/J[ōo]nin/.test(r))return;pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
+  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
   return best.length?pickA(best).c:null;
 }

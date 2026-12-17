@@ -40,6 +40,9 @@ if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.app
 var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
   u_blood:[99,5],u_iron:[99,5],m_hunter:[99,5],o_curse:[30,5],o_four:[30,3],o_kabuto:[40,5],o_vessel:[99,5],t_gate:[99,5],sensei:[55,5],s_gaara:[20,5],root:[99,5],akatsuki:[99,5],orochimaru:[99,5]};
 (function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){var cap=HX_ST_MAX[e.id];if(!cap)return;var p=e.pre;e.pre=function(){return S.age<=cap[0]&&(RANK_IDX[S.rank]||0)<=cap[1]&&p.apply(this,arguments);};});})();
+/* one bloodline purge story per life: the story event and the era chapter are the same purge; an ended purge (council) stops both */
+(function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){if(e.id!=='kiri_purge')return;var p0=e.pre;e.pre=function(){try{if(erS().done.m_yagura!=null)return false;}catch(x){}return p0.apply(this,arguments);};});})();
+if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='m_yagura'){try{if(stS().done.kiri_purge!=null)return false;if(S.cv&&S.cv.cp&&S.cv.cp.mist==='end')return false;}catch(x){}}return _hxErOK2.apply(this,arguments);};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
 (function(){if(typeof SPY_COND==='undefined')return;SPY_COND.forEach(function(e){if(e.id!=='clanblock')return;var ok=e.ok;e.ok=function(y){var a=S.story&&S.story.angry;if(a)Object.keys(a).forEach(function(c){if(!hxClanIn(c,S.village)&&!(S.partner&&S.partner.alive&&S.partner.clan===c))delete a[c];});

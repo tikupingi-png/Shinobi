@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.36 — Fixes found by playing other villages
+- Kiri: the Mizukage seat no longer loops ("Mei Terumī stepped down. Mei Terumī is voted in as Fifth Mizukage" every year). A canon Kage whose term is years away no longer takes the seat early; the gap years get their own Mizukage.
+- In your own village, the war screens now name whoever actually holds the Kage seat in your save (no more "Third Mizukage" fighting beside you while someone else is Mizukage).
+- Genin team sensei is never the sitting Kage (a Kumo Genin was trained by the Third Raikage).
+- A rival clan from another village (Hyūga for a Kumo Yotsuki, Kurama for a Kiri Yuki) no longer blocks your path at home every few years; you meet them rarely, on missions abroad.
+- Kiri's bloodline purge comes once per life (the story event and the era chapter were the same purge), and not at all if the council ended it.
+
 ## v0.5.35 — Cleaner pop-ups
 - The buttons of a pop-up (Continue, your choices) stay pinned at the bottom of the sheet. Long pop-ups like "📅 Age 8 — your year" no longer hide Continue below the fold.
 - Fights say who you are fighting: "⚔️ Enter the exams vs Exam rival", "⚔️ Sound ninja vs Sound Jōnin". The fight log no longer repeats the title as its first line.

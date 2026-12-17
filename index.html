@@ -1032,8 +1032,10 @@ function runClanEvent(e){
   queueModal({title:e.name,text:e.desc,tag:CLAN[S.clan].name+' · '+(e.type||'event').replace('_',' '),choices:e.choices.map(function(ch){return {text:ch.text,fn:function(){applyFx(ch.fx);log('<b>'+esc(e.name)+'.</b> '+esc(ch.out||ch.text),'info');}};})});
 }
 function feudEncounter(){
-  var c=CLAN[S.clan]; if(!c.rival||!c.rival.clan)return; addMerit(1); var rv=cname(c.rival.clan);
-  queueModal({title:'Feud: '+rv,text:'A young '+rv+' shinobi blocks your path and insults the '+c.name+'. People are watching.',tag:'Rival clan',choices:[
+  var c=CLAN[S.clan]; if(!c.rival||!c.rival.clan)return;
+  var near=typeof hxClanIn!=='function'||hxClanIn(c.rival.clan,S.village); // v0.5.31: a rival clan from another village is met abroad, rarely
+  if(!near&&(R()<0.85||RANK_IDX[S.rank]<2))return; addMerit(1); var rv=cname(c.rival.clan);
+  queueModal({title:'Feud: '+rv,text:(near?'A young '+rv+' shinobi blocks your path and insults the '+c.name+'. People are watching.':'On a mission abroad you run into a young '+rv+' shinobi who knows your clan name. Insults fly; people are watching.'),tag:'Rival clan',choices:[
     {text:'Fight for your clan',fn:function(){feudFight(c.rival.clan,rv);}},
     {text:'Walk away',fn:function(){S.rel[S.clan]=clamp((S.rel[S.clan]||0)-4,-100,100);S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+4,-100,100);log('You walked away from the '+rv+' provocation.','info');}},
     {text:'Offer a truce',fn:function(){if(R()<0.4){S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+15,-100,100);S.rel[S.clan]=clamp((S.rel[S.clan]||0)-8,-100,100);S.flags.reconciler=1;log('Against all odds, the '+rv+' youth accepts your hand.','good');}else{log('They laugh at your offer.','bad');S.happiness=clamp(S.happiness-3,0,100);}}}
@@ -2938,6 +2940,7 @@ var p4heir=null; // successor voted in when the player dies in office; the heir'
 function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successor not yet in office), or null
   if(!p4tl2()||!KAGE_TERMS[v])return null;var best=null;
   KAGE_TERMS[v].forEach(function(k){if(k[1]>y&&(!best||k[1]<best[1]))best=k;});if(!best)return null;
+  if(best[1]>y+2)return null; // v0.5.31: a canon Kage years away (Mei in year 60) does not take the seat early; the gap gets an NPC Kage
   for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(best[0])>=0&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
   return null;}
 function p4mkSeat(s,y,cur){
@@ -4799,7 +4802,7 @@ function earlyAcademy(){
 }
 /* 3. Genin cell: sensei + two mates + team test (promote hook) */
 function eaSensei(y,vil){
-  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/Kage|Leader|Founder/.test(r)&&!/J[ōo]nin/.test(r))return;pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
+  var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
   return best.length?pickA(best).c:null;
 }
@@ -5176,7 +5179,9 @@ function wfPeak(t){return {S:30,A:27,B:25}[t]||22;}
 function wfStageOf(a,t){return a<6?'child':a<12?'student':a<15?'genin':a<20?'chunin':a<wfPeak(t)?'jonin':a<=60?'peak':'elder';}
 function wfKageAt(v,y){var hit=null;try{if(v===S.village&&window.P4&&P4.playerKage&&P4.playerKage(v))return null;}catch(e){}
   (WF_KAGE[v]||[]).forEach(function(k){if(y>=k[1]&&y<=k[2]&&WF_BY[k[3]])hit={title:k[0],from:k[1],to:k[2],id:k[3]};});
-  if(hit&&typeof whDiv==='function'&&whDiv(v)){var g=kageOf(v,y);if(!g||!g.c||g.c.id!==hit.id)return null;}return hit;}
+  if(hit&&typeof whDiv==='function'&&whDiv(v)){var g=kageOf(v,y);if(!g||!g.c||g.c.id!==hit.id)return null;}
+  /* v0.5.31: in your own village the Kage is whoever holds the seat in your save */
+  try{if(hit&&v===S.village&&y===curYear()&&S.pol&&S.pol.seat&&!S.pol.seat.player&&S.pol.seat.id!==hit.id)return null;}catch(e){}return hit;}
 function wfKilled(f,y){var d=S&&S.killed?S.killed[f.id]:null;return d!=null&&(y==null?curYear():y)>=d;}
 function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wfKilled(f,y))return false;if(f.cid)return canonAlive(f.cid,y);return true;}
 /* profile of foe f in year y: age, stage, rank title, tier, power 0-1, strength multiplier, whether they can fight */
@@ -5459,7 +5464,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.35';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.36';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8940,6 +8945,9 @@ if(typeof erOK==='function'){var _hxErOK=erOK;erOK=function(c,y){if(!_hxErOK.app
 var HX_ST_MAX={k_rock:[17,3],k_forest:[40,5],k_fire:[13,1],s_puppet:[20,2],s_water:[99,5],m_grad:[15,1],i_stone:[15,2],i_onoki:[25,3],u_storm:[99,99],a_orphans:[99,99],
   u_blood:[99,5],u_iron:[99,5],m_hunter:[99,5],o_curse:[30,5],o_four:[30,3],o_kabuto:[40,5],o_vessel:[99,5],t_gate:[99,5],sensei:[55,5],s_gaara:[20,5],root:[99,5],akatsuki:[99,5],orochimaru:[99,5]};
 (function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){var cap=HX_ST_MAX[e.id];if(!cap)return;var p=e.pre;e.pre=function(){return S.age<=cap[0]&&(RANK_IDX[S.rank]||0)<=cap[1]&&p.apply(this,arguments);};});})();
+/* one bloodline purge story per life: the story event and the era chapter are the same purge; an ended purge (council) stops both */
+(function(){if(typeof ST_EV==='undefined')return;ST_EV.forEach(function(e){if(e.id!=='kiri_purge')return;var p0=e.pre;e.pre=function(){try{if(erS().done.m_yagura!=null)return false;}catch(x){}return p0.apply(this,arguments);};});})();
+if(typeof erOK==='function'){var _hxErOK2=erOK;erOK=function(c,y){if(c&&c.id==='m_yagura'){try{if(stS().done.kiri_purge!=null)return false;if(S.cv&&S.cv.cp&&S.cv.cp.mist==='end')return false;}catch(x){}}return _hxErOK2.apply(this,arguments);};}
 /* ----- clans belong to villages ----- */
 function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;})[0];return !!c&&(c.villages||[]).some(function(x){return x.id===v;});}
 (function(){if(typeof SPY_COND==='undefined')return;SPY_COND.forEach(function(e){if(e.id!=='clanblock')return;var ok=e.ok;e.ok=function(y){var a=S.story&&S.story.angry;if(a)Object.keys(a).forEach(function(c){if(!hxClanIn(c,S.village)&&!(S.partner&&S.partner.alive&&S.partner.clan===c))delete a[c];});

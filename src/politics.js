@@ -72,6 +72,7 @@ var p4heir=null; // successor voted in when the player dies in office; the heir'
 function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successor not yet in office), or null
   if(!p4tl2()||!KAGE_TERMS[v])return null;var best=null;
   KAGE_TERMS[v].forEach(function(k){if(k[1]>y&&(!best||k[1]<best[1]))best=k;});if(!best)return null;
+  if(best[1]>y+2)return null; // v0.5.31: a canon Kage years away (Mei in year 60) does not take the seat early; the gap gets an NPC Kage
   for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(best[0])>=0&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
   return null;}
 function p4mkSeat(s,y,cur){
