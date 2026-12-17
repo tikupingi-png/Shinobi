@@ -5411,7 +5411,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.8';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.9';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -5553,6 +5553,7 @@ function mtEnsure(s){s=s||S;if(!s)return null;
   }
   if(s.sp>0){var best=mtBest(s);best.xp+=s.sp*8;s.sp=0;mtLevel(s,null,true);} // old unspent skill points become mastery
   MT_KEYS.forEach(function(k){if(!s.mast[k])s.mast[k]={lv:1,xp:0};});
+  if(!s.mtCapFix&&(s.rank==='child'||s.rank==='student')){s.mtCapFix=1;Object.keys(s.mast).forEach(function(k){if(s.mast[k].lv>1){s.mast[k].lv=1;s.mast[k].xp=0;}});} // v0.5.6: undo the learn snowball on Academy saves (jutsu stay learned)
   return s.mast;}
 function mtBest(s){var b=null,bk='clan';MT_KEYS.slice(0,5).forEach(function(k){var m=s.mast[k];if(natList(s).indexOf(k)>=0&&(!b||m.lv>b.lv))b=m;});return b||s.mast.clan;}
 function mtTech(n){var ids=n&&n.technique_ids||[];for(var i=0;i<ids.length;i++)if(D.techs[ids[i]])return D.techs[ids[i]];return null;}
@@ -5567,13 +5568,19 @@ function mtTrack(n,s){ // which mastery track a node trains / is gated by
   return 'clan';}
 function mtName(k){if(k.indexOf('eye:')===0){var kg=D.kgs[k.slice(4)];return '👁️ '+(kg?kg.name:'Eye')+' (taken)';}return MT_NAME[k]||k;}
 function mtGet(k){mtEnsure();var m=S.mast[k];if(!m){m=S.mast[k]={lv:1,xp:0};}return m;}
-function mtLevel(s,k,quiet){var any=false;Object.keys(s.mast).forEach(function(key){if(k&&key!==k)return;var m=s.mast[key];
-  while(m.lv<5&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
+/* v0.5.6: mastery is capped by rank, so a child cannot unlock everything: Academy 1, Genin 2, Chūnin 3, Special Jōnin 4, Jōnin/ANBU/Kage 5 */
+var MT_CAP={child:1,student:1,genin:2,chunin:3,spjonin:4,jonin:5,anbu:5,kage:5};
+var MT_CAP_NAME={1:'Genin',2:'Chūnin',3:'Special Jōnin',4:'Jōnin'};
+function mtCap(s){s=s||S;return (s&&MT_CAP[s.rank])||5;}
+function mtLevel(s,k,quiet){var any=false,cap=mtCap(s);Object.keys(s.mast).forEach(function(key){if(k&&key!==k)return;var m=s.mast[key];
+  if(m.lv<5&&m.lv>=cap)m.xp=Math.min(m.xp,MT_XP[m.lv]); // xp waits at the cap until you are promoted
+  while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
   if(m.lv>=5)m.xp=Math.min(m.xp,0);});return any;}
 function mtAdd(k,x,why){if(!S||!k||!(x>0))return;mtEnsure();var m=mtGet(k);if(m.lv>=5)return;m.xp+=Math.round(x);mtLevel(S,k);}
 function mtNeed(n){return MT_NEED[n.rank]||1;}
 function mtBlock(n){ // reason string when your mastery is too low for this node, else null
   if(!S||!n||n.type==='passive')return null;mtEnsure();var k=mtTrack(n),need=mtNeed(n),m=mtGet(k);
+  if(m.lv<need&&need>mtCap())return mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (needs rank '+(MT_CAP_NAME[mtCap()]||'Jōnin')+' or higher)';
   return m.lv<need?mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (now '+m.lv+')':null;}
 function mtPct(k){var m=mtGet(k);return m.lv>=5?100:Math.round(m.xp/MT_XP[m.lv]*100);}
 function mtHTML(){
@@ -5605,7 +5612,7 @@ function jutsuArt(tid,o){
 /* ----- learning: no mini-game, it just works when the mastery gate is met ----- */
 function mtLearn(id,o){ // o: {hint:'Sensei name', free:true, onDone:fn(ok)}
   o=o||{};var n=findNode(id);if(!n)return false;var bl=o.free?null:nodeBlock(n);if(bl){toast('Locked: '+bl);return false;}
-  if(o.free)grantNode(n);else learn(id);mtAdd(mtTrack(n),{D:10,C:15,B:25,A:35,S:50}[n.rank]||10);
+  if(o.free)grantNode(n);else learn(id); // v0.5.6: learning gives no mastery (it snowballed); mastery comes from using, practising and training
   var tid=(n.technique_ids||[])[0];
   if(!HEADLESS&&tid&&(n.rank==='A'||n.rank==='S'))queueModal({title:'✨ '+n.name+' learned',html:jutsuArt(tid,{w:'100%'})+'<div class="muted">'+esc(mtName(mtTrack(n)))+' · '+n.rank+'-rank'+(o.hint?' · taught by '+esc(o.hint):'')+'</div>',choices:[{text:'Continue'}]});
   save();render();if(o.onDone)o.onDone(true);return true;}
@@ -5618,7 +5625,7 @@ var _mtTreeAct=treeAction; treeAction=function(a,g){if(a==='tmt'){mtTrainTrack(g
 // yearly: Academy and active shinobi study a little in the tracks they use
 var _mtAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_mtAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){mtEnsure();
   var used={};Object.keys(S.learned).forEach(function(id){var n=findNode(id);if(n&&n.type!=='passive')used[mtTrack(n)]=1;});
-  var yr=S.rank==='student'?6:[0,0,8,11,13,15,18][RANK_IDX[S.rank]]||8;Object.keys(used).forEach(function(k){mtAdd(k,yr);});}return r;};
+  mtLevel(S,null);var yr=S.rank==='student'?6:[0,0,8,11,13,15,18][RANK_IDX[S.rank]]||8;Object.keys(used).forEach(function(k){mtAdd(k,yr);});}return r;};
 function mtSum(){mtEnsure();var ks=Object.keys(S.mast).sort(function(a,b){return S.mast[b].lv-S.mast[a].lv||S.mast[b].xp-S.mast[a].xp;}).slice(0,2);
   return ks.map(function(k){return (mtName(k).split(' ')[0])+S.mast[k].lv;}).join(' ');}
 function mtSenseiPick(se){ // a jutsu the sensei really knows (canon techs), else one from your clan or Library that fits your natures
