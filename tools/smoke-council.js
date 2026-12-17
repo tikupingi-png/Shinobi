@@ -85,4 +85,12 @@ S=G.state();delete S.cv;CV.ensure();if(!S.cv||!S.cv.m.length)fail('old save not 
  G.newLife({name:'F',clan:'clanless',village:'village_suna',sex:'f',by:30});S=G.state();S.age=30;S.rank='jonin';P4.ensure(S);CV.ensure();CV.real(CV.pool.find(p=>p.id==='c_famine')).o.forEach(o=>o[3]&&o[3]());
  console.log('trials, appointments, crises run: OK');
  for(let y=0;y<20&&S.alive;y++)G.ageUp();console.log('20 more years: OK');}
+// 11. v0.5.26 village interests, power, neglect, daimyō trust, embezzling
+{G.newLife({name:'VI',clan:'clan_nara',village:'village_konoha',sex:'m',by:30});let S=G.state();S.age=40;S.rank='kage';S.level=60;S.ryo=0;P4.ensure(S);CV.ensure();const t=CV.tr();
+ if(Object.keys(t.bud).length!==8)fail('not 8 interests');const p0=CV.power();t.bud.military=5;t.bud.defence=5;const p1=CV.power();if(!(p1>p0))fail('military funding does not raise power '+p0+'→'+p1);
+ const d0=CV.income().dai;CV.dm(0.3);if(!(CV.income().dai>d0))fail('daimyō trust does not raise the grant');
+ t.bud.hospital=0;t.neg.hospital=5;const h0=S.health;let hit=0;for(let i=0;i<10;i++){S.health=90;CV.trYear();if(S.health<90+0)hit++;}if(!hit)fail('neglected hospital never hurt');
+ t.g=100000;CV.embezzle(50000);if(S.ryo!==50000||t.g!==50000||t.emb!==50000)fail('embezzle '+S.ryo+' '+t.g+' '+t.emb);
+ CV.exposed();if(t.emb!==0||S.ryo>=50000)fail('exposure did not punish');console.log('interests, power '+p0+'→'+p1+', neglect, trust, embezzling: OK');
+ G.newLife({name:'VA',clan:'clanless',village:'village_ame',sex:'m',by:30});S=G.state();S.age=30;S.rank='jonin';P4.ensure(S);CV.ensure();for(let y=0;y<10&&S.alive;y++)G.ageUp();console.log('Ame under an NPC Kage 10 years: treasury '+CV.tr().g+' '+JSON.stringify(CV.tr().bud)+': OK');}
 console.log('SMOKE-COUNCIL OK');

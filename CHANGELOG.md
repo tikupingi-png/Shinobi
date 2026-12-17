@@ -1,5 +1,21 @@
 # Shindai — CHANGELOG
 
+## v0.5.26 — Village interests (the Kage spends the daimyō's money)
+- The village budget is now 8 village interests, each funded at level 0-5 (2,000 ryō a level a year). As Kage you set them with − / + on the Politics screen (Council). The council can still vote on the budget and taxes.
+  - ⚔️ Military: more Chūnin and Jōnin each year, higher village power.
+  - 🏫 Academy: more Genin each year.
+  - 🏥 Hospital: your health each year, money back on hospital visits.
+  - 🎭 ANBU & intel: more ANBU; agents can sabotage a village that is preparing war against you.
+  - 📦 Economy & trade: more clients, so a bigger grant.
+  - 🛡️ Defence: your war fronts hold better every year.
+  - 📚 Research: new jutsu scrolls for you, sometimes forbidden ones (sealed away if forbidden jutsu are banned).
+  - 🏮 Clans: the clans grow happier (lower coup risk).
+- Neglect: an interest at level 0 brings trouble, worse the longer it lasts: deserters, fewer Genin, sickness, enemy spies stealing from the treasury, a smaller grant, border raids, falling behind, clan riots.
+- Village power: every village has a power level (yours from your funding and forces). A much stronger hostile village may start preparing war against a weak one. See "Village power" on the Politics screen.
+- Daimyō trust: won fronts and completed missions raise the daimyō's grant, collapsed fronts and paying for peace cut it. It drifts back toward normal over time.
+- Embezzling: as Kage you can secretly take 5,000 / 20,000 / 50,000 ryō from the treasury. The more you have taken, the likelier it comes out (a well-funded ANBU finds it faster). If caught: you pay half back, village standing −15, every faction turns colder, and the council calls a vote of no confidence.
+- When someone else is Kage, they keep the books roughly balanced.
+
 ## v0.5.25 — Appointments, no confidence, trials and crises
 - Appointments: the council votes on who becomes Jōnin Commander, Head of Medicine or Head of Intelligence (a Hawk, a Dove or Old guard candidate, or you if you qualify). The winner's faction takes that seat, so the council's make-up changes.
 - No confidence: as a council member (not Kage) with village standing 50+, you can move no confidence in the Kage from the Politics screen (once every 5 years). If it passes, the Kage steps down and the council votes for a successor. If it fails, the Kage's faction turns on you.
