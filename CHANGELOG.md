@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.5.16 — The council votes for real
+- Council meetings are now real votes. The council has members (elders, post holders, clan heads, Jōnin, Special Jōnin, and the Kage when it is not you), each in a faction: 🦅 Hawks, 🕊️ Doves, 🏮 Clan bloc, 📜 Old guard. Votes are weighted by seat.
+- You pick a side and see the expected tally and how each member will vote. Before the vote you can make up to 3 moves: give a speech, make a deal with a faction (you then owe them a vote), bribe, blackmail (ANBU / Intelligence), call in a favour, or threaten.
+- Clans that back you, your own clan and the clan you married into lean your way.
+- Power by rank: Kage (vote 6, can overrule by decree at a cost in standing), elders (4), clan heads and post holders (3) sit on the council. Jōnin (2) and Special Jōnin (1) can petition the council once a year from the Politics screen.
+- Factions remember how you vote. A hostile faction votes you down; a hostile clan bloc turns the clans against you (which can lead to a coup).
+- The Politics screen shows your standing with each faction, the members, your debts and recent decisions.
+- Removed duplicates: the old one-off council pop-ups and the clan head's "Back / Oppose the Kage" buttons (now real votes).
+
 ## v0.5.15 — One fight-ender per fight
 - Each side can use only one fight-ending jutsu per fight. After it is used (hit or miss), the other fight-enders are greyed out ("fight-ender used") until the fight ends.
 
