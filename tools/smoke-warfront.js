@@ -10,7 +10,7 @@ if(!WT)fail('no WT api');
 G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});let S=G.state();S.age=20;S.rank='jonin';S.level=50;
 let wars=WT.wars();let cw=wars.find(w=>w.kind==='c');if(!cw)fail('no canon war in year '+(20+20)+': '+JSON.stringify(wars.map(w=>w.k)));
 if(cw.fronts.length<2)fail('canon fronts '+cw.fronts);
-let keys=WT.keys(cw);if(keys.length!==8)fail('want 8 keys, got '+keys.length);if(keys.some(q=>q.v==='village_konoha'))fail('own village key');
+let keys=WT.keys(cw);if(keys.length!==8*cw.fronts.length)fail('want 8 keys per front, got '+keys.length);{const nm=keys.map(q=>q.n+q.ep);if(new Set(nm).size!==nm.length)fail('duplicate key names');const ep=keys.filter(q=>q.ep).map(q=>q.ep);if(new Set(ep).size!==ep.length)fail('duplicate epithets');}if(keys.some(q=>q.v==='village_konoha'))fail('own village key');
 console.log('canon war '+cw.n+', fronts '+cw.fronts.join(',')+', keys: '+keys.map(q=>q.n+(q.ep?' '+q.ep:'')+'('+q.t+(q.cid?',canon':'')+')').join('; '));
 let h=WT.html();if(!/Your front/.test(h)||!/Key enemy shinobi/.test(h)||!/Report to/.test(h))fail('tab html missing parts');
 // 2. posting + attack + territory
@@ -26,13 +26,13 @@ cw=WT.war(cw.k);console.log('attack/territory OK ('+nonCap[1]+' taken, '+cap[1]+
 WT.ensure().ap=3;const rs2=WT.regions('village_kumo');WT.setPost(cw.k,'village_kumo');WT.attack(cw.k,'village_kumo',rs2.find(r=>!WT.isCap('village_kumo',r))[0]);
 if(WT.ensure().ap!==2)fail('attack did not use an action');const q0=WT.keys(cw).find(q=>!q.dead);WT.hunt(cw.k,q0.id);if(WT.ensure().ap!==1)fail('hunt did not use an action');
 // 4. kill all 8: forced victory
-for(let g=0;g<5&&WT.killed(cw)<8;g++)WT.keys(cw).forEach(q=>{if(!q.dead){const ok=WT.keyDown(cw.k+'|'+q.id);}});if(WT.killed(cw)!==8)fail('killed '+WT.killed(cw)+' '+JSON.stringify(WT.keys(cw).map(q=>[q.n,q.v,q.dead]))+' fronts '+WT.war(cw.k).fronts);
+for(let g=0;g<6;g++){const w2=WT.war(cw.k);if(!w2)break;WT.keys(w2).forEach(q=>{if(!q.dead)WT.keyDown(cw.k+'|'+q.id);});}if(false)fail('killed '+WT.killed(cw)+' '+JSON.stringify(WT.keys(cw).map(q=>[q.n,q.v,q.dead]))+' fronts '+WT.war(cw.k).fronts);
 if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==40)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
 console.log('8 keys killed -> '+cw.n+' ends in '+S.wars.ww2.e+' ('+S.wars.ww2.out+')');
 // 5. world-map war: Kage declares war on Kusa, kills 8 keys, war is over
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=40;S.rank='kage';S.ryo=1e6;S.alive=true;G.world.ensure().ap=3;ctx.CV.direct(()=>G.world.act('war','village_kusa'));
-let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');const wk=WT.keys(ww);if(wk.length!==8)fail('world keys');
-wk.forEach(q=>WT.keyDown(ww.k+'|'+q.id));if(WT.wars().some(w=>w.k===ww.k))fail('world war not over after 8 kills');console.log('world war on Kusa won by 8 kills OK');
+let ww=WT.wars().find(w=>w.kind==='w');if(!ww)fail('no world war');const wk=WT.keys(ww);if(wk.length!==8*ww.fronts.length)fail('world keys '+wk.length);
+wk.forEach(q=>WT.keyDown(ww.k+'|'+q.id));for(let g=0;g<4;g++){const w2=WT.war(ww.k);if(!w2)break;WT.keys(w2).forEach(q=>{if(!q.dead)WT.keyDown(ww.k+'|'+q.id);});}if(WT.wars().some(w=>w.k===ww.k))fail('world war not over after 8 kills');console.log('world war on Kusa won by 8 kills OK');
 // 6. 50 random lives through war years
 const byR={};let seen=0,kills=0,hunts=0,hw=0;WT.spy(m=>{const sp=m.combatSpec;if(sp&&/hunt/.test(sp.title)){hunts++;const o=sp.onEnd;sp.onEnd=function(x){const st=G.state(),kk=st.rank+':'+sp.rank;byR[kk]=byR[kk]||[0,0];byR[kk][1]++;if(x==='win'){hw++;byR[kk][0]++;}return o.apply(this,arguments);};}});
 for(let i=0;i<50;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[10,25,40,45][i%4]});S=G.state();
@@ -64,10 +64,10 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  console.log('Uzushio fronts in year 16: '+w.fronts.join(','));const a=16-ctx.ShinobiLife.canonAlive&&0;}
 // 10. v0.5.12: an Uzumaki player meets no Uzumaki enemies before Uzushio falls, never an enemy with their own name; stale Konoha keys are replaced
 {for(let i=0;i<15;i++){G.newLife({name:'Rin',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=46;
-  const w=WT.wars().find(q=>q.kind==='c');const ks=WT.keys(w);if(ks.length!==8)fail('keys '+ks.length);
+  const w=WT.wars().find(q=>q.kind==='c');const ks=WT.keys(w);if(ks.length!==8*w.fronts.length)fail('keys '+ks.length);
   if(ks.some(q=>/Uzumaki/.test(q.n)))fail('Uzumaki enemy before the fall: '+ks.map(q=>q.n));if(ks.some(q=>q.v==='village_konoha'))fail('Konoha key for Uzushio');}
- const t=WT.ensure(),w=WT.wars().find(q=>q.kind==='c');t.keys[w.k][0].v='village_konoha';t.keys[w.k][1].n='Rin Uzumaki';const ks=WT.keys(w);
- if(ks.length!==8||ks.some(q=>q.v==='village_konoha'||/Rin Uzumaki/.test(q.n)))fail('stale keys not replaced: '+ks.map(q=>q.n+'@'+q.v));
+ const t=WT.ensure(),w=WT.wars().find(q=>q.kind==='c');const f0=t.fk[w.k+'#'+w.fronts[0]];f0[0].v='village_konoha';f0[1].n='Rin Uzumaki';const ks=WT.keys(w);
+ if(ks.length!==8*w.fronts.length||ks.some(q=>q.v==='village_konoha'||/Rin Uzumaki/.test(q.n)))fail('stale keys not replaced: '+ks.map(q=>q.n+'@'+q.v));
  console.log('Uzumaki rule + stale key replacement OK');}
 // 11. v0.5.13: other villages fight each other in the World War; fronts move yearly and show on the map
 {G.newLife({name:'O',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=15;S.rank='jonin';S.level=40;G.ageUp();

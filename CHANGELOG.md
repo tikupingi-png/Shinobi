@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.24 — Every front has its own people, more all-out battles
+- Each enemy front now has its own 8 key shinobi from that village, with names and epithets that never repeat in the war. The War tab shows your front's 8 and how many are dead on every front.
+- Kill all 8 of a front and that village surrenders on its front (you take land or reparations). Win every front and the war is won.
+- Conquered villages' key shinobi disappear with their front (no more Suna targets after Suna falls).
+- More all-out war: every war year brings an all-out battle, on a front that hasn't had one yet (your own front first). Once every front has had one, your front can have another.
+- Annexing a village no longer adds its shinobi to your forces. You get its land and yearly taxes instead; its shinobi resent you, some go missing-nin, and annexed villages rebel a bit more often.
 ## v0.5.23 — Laws and clan policy
 - The council now votes on village laws (shown on the Politics screen under Council):
   - 📕 Ban forbidden jutsu: forbidden scrolls taken in war go to the village vault instead of to you.

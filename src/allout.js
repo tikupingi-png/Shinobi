@@ -13,9 +13,12 @@ var AO_ART={A:['Battle-standard of the fallen captain','Cracked forehead protect
 function aoS(){var t=wtS();if(!t)return null;if(!t.ao||typeof t.ao!=='object'||Array.isArray(t.ao))t.ao={};if(t.aoP&&(typeof t.aoP!=='object'||!wtWar(t.aoP.k)))t.aoP=null;return t;}
 function aoPending(){var t=aoS();return t&&t.aoP&&t.aoP.y===curYear()?t.aoP:null;}
 /* yearly roll: one battle per war, 50% each year, certain by the second year */
-function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.aoP.y!==curYear())t.aoP=null;
-  wtWars().forEach(function(war){if(t.ao[war.k]||t.aoP)return;var yrs=t.aoY=t.aoY||{};yrs[war.k]=(yrs[war.k]||0)+1;
-    if(yrs[war.k]>=2||R()<0.5){var v=(wtPost()&&wtPost().war.k===war.k)?wtPost().v:pickA(war.fronts);t.aoP={k:war.k,v:v,y:curYear()};aoOffer();}});}
+function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.aoP.y!==curYear())t.aoP=null;if(t.aoP)return;
+  /* v0.5.24 (Tiku: more all-out war): every war year brings one all-out battle, on a front that has not had one yet (your own front first);
+     once every front has had one, your front can have another (50%). */
+  wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;
+    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5?(mine||pickA(war.fronts)):null);
+    if(!v)return;t.aoP={k:war.k,v:v,y:curYear()};aoOffer();});}
 function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});
   var V=VILLAGES[v]||{};[['battle captain','A'],['ANBU commander','A'],['vanguard Jōnin','B']].forEach(function(c){if(L.length<4)L.push({n:(V.s||vname(v))+' '+c[0],tier:c[1],pl:Math.round(TM_TIER[c[1]]*(0.85+R()*0.3))});});
   return L.slice(0,4);}
@@ -24,7 +27,7 @@ function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)ret
   ch.push({text:'🛡️ Hold the line at the rear (no duel)',fn:function(){aoFight(war,v,foes,null);}});
   ch.push({text:'⏳ Not yet (it waits in the War tab this year)',fn:function(){}});
   wtQ({title:'🔥 The all-out battle',tag:war.n,text:'Both armies meet at the '+wtFrontName(war,v)+'. Everyone fights. Choose your opponent: the battle is decided by both whole armies, matched by power, and your own duel counts the most. Your power: ⚡'+tmMyPL()+'.\nAwakenings happen in battles like this one.',choices:ch});}
-function aoFight(war,v,foes,f){var t=aoS();if(t.ao[war.k])return;t.ao[war.k]=curYear();t.aoP=null;
+function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)return;t.aoD=curYear()+'#'+war.k+'#'+v;t.ao[war.k+'#'+v]=curYear();t.ao[war.k]=curYear();t.aoP=null;
   var us=tmOurTeam(v,7),them=foes.slice();while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
   if(!f){var r=tmResolve(us,them,'none',them[0]);r.lines[0]='🛡️ You held the line at the rear';aoAfter(war,v,r,false);return;}
   var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
