@@ -316,14 +316,6 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .mt-row .tbar{grid-column:1/3}.mt-row.off{opacity:.45}.mt-row small{grid-column:1/3;color:var(--muted);font-size:11px}.mt-n{font-weight:700;font-size:13.5px}.mt-lv{color:var(--gold);letter-spacing:1px}.mt-lv i{font-style:normal;color:#5a4f69}
 .tbar{height:6px;border-radius:4px;background:#ffffff14;overflow:hidden}.tbar i{display:block;height:100%;background:var(--gold)}
 .jart{display:block;border-radius:12px;margin:6px 0;max-width:100%;height:auto}.sh-art{margin-bottom:4px}
-.sg-seq{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0}
-.sg-s{width:44px;height:52px;border-radius:9px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:800;border:1px solid var(--border)}
-.sg-s small,.sg-b small{font-size:9px;font-weight:600;color:var(--muted)}.sg-s.ok{background:#123a24;border-color:var(--good)}.sg-s.cur{border-color:var(--gold)}.sg-s.hint{opacity:.45}
-.sg-msg{text-align:center;font-weight:700;margin:8px 0}.sg-time{height:8px;border-radius:5px;background:#ffffff14;overflow:hidden}.sg-time i{display:block;height:100%;background:var(--accent2);transition:width .1s linear}
-.sg-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.sg-b{height:58px;border-radius:11px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center}.sg-b:active{background:#3a2a50}.sg-b.bad{background:#3a1220}
-.cg-bar{position:relative;height:38px;border-radius:10px;background:#ffffff10;margin:12px 0;overflow:hidden}.cg-z{position:absolute;top:0;bottom:0;background:#2fd47a55;border-left:2px solid var(--good);border-right:2px solid var(--good)}
-.cg-m{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .jg-art{margin-top:6px}
 .card.pcard{display:flex;gap:10px;align-items:flex-start}.card.pcard>.face{margin-top:2px}.card.pcard .grow{flex:1;min-width:0}
 .chip.emo-happy{background:#123a24;color:var(--good)}.chip.emo-sad{background:#12243a;color:#7ec8ff}.chip.emo-angry{background:#3a1220;color:var(--bad)}.chip.emo-dead{opacity:.6}
@@ -2453,7 +2445,7 @@ function trSheet(){
   h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(S.alive){
     if(st==='have')h+='<div class="sh-act"><button class="stbtn pri" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Train · 1 🏋 ('+trainLeft()+' left)</button><span class="muted">Practised '+prac+'× · +'+STAT_LABEL[pracStat(n)]+'</span></div>';
-    else if(!bl)h+='<div class="sh-act"><button class="stbtn pri" data-a="learn" data-g="'+n.id+'">'+(n.type==='passive'?'Learn':(mtTech(n)&&mtTech(n).t==='taijutsu'?'👊 Learn · timing combo':'✋ Learn · hand seals'))+'</button></div>';
+    else if(!bl)h+='<div class="sh-act"><button class="stbtn pri" data-a="learn" data-g="'+n.id+'">'+(n.type==='passive'?'Learn':'✋ Learn')+'</button></div>';
     else h+='<div class="sh-act"><button class="stbtn" disabled>Locked · '+esc(bl)+'</button></div>';
   }
   return h+'</div>';
@@ -4837,9 +4829,9 @@ function tbAct(kind,id){
   }
   save();render();
 }
-function tbTeach(){ // v0.3.0: the sensei teaches one of THEIR OWN jutsu when you can use it (else a fitting jutsu), through the hand-seal game with their guidance
+function tbTeach(){ // v0.3.0: the sensei teaches one of THEIR OWN jutsu when you can use it (else a fitting jutsu)
   try{var se=S.team.sensei,n=mtSenseiPick(se);if(!n)return false;
-    log('📜 '+se.name+' teaches you '+n.name+' ('+n.rank+'-rank).','good');return sealLearn(n.id,{hint:se.name,free:true})!==false;}catch(e){return false;}
+    log('📜 '+se.name+' teaches you '+n.name+' ('+n.rank+'-rank).','good');return mtLearn(n.id,{hint:se.name,free:true})!==false;}catch(e){return false;}
 }
 function tbBtn(kind,id,label,left){return '<button class="btn" style="min-height:44px;min-width:44px;padding:6px 10px;margin:3px 3px 0 0;font-size:13px'+(left?'':';opacity:.45')+'" data-tb="'+kind+'" data-id="'+esc(id)+'"'+(left?'':' disabled')+'>'+label+'</button>';}
 function tbCard(){
@@ -5414,7 +5406,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.3';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.4';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -5544,13 +5536,11 @@ combatAPI.newCombat=newCombat;combatAPI.finish=finish;combatAPI.fightSpec=functi
 
 /* ---------- v0.3.0 jutsu mastery: 8 tracks (5 natures, Taijutsu, Genjutsu, Clan/Bloodline) + taken-eye tracks, level 1-5.
    Mastery replaces skill points, level gates and stat minimums for learning jutsu. Rank needs: D/C lv1, B lv2, A lv3, S lv5.
-   Learning is a hand-seal mini-game (Taijutsu: a timing combo). Sources stay the same (tree, Library scrolls, drops, sensei). ---------- */
+   Learning a jutsu you meet the mastery level for always succeeds (v0.5.4: mini-games removed). Sources stay the same (tree, Library scrolls, drops, sensei). ---------- */
 var MT_KEYS=['fire','water','wind','earth','lightning','tai','gen','clan'];
 var MT_NAME={fire:'🔥 Fire',water:'💧 Water',wind:'🌪️ Wind',earth:'🪨 Earth',lightning:'⚡ Lightning',tai:'👊 Taijutsu',gen:'🌀 Genjutsu',clan:'🩸 Clan & Bloodline'};
 var MT_NEED={D:1,C:1,B:2,A:3,S:5};
 var MT_XP=[0,80,180,320,500]; // xp to go from level i to i+1 (index = current level)
-var SEALS=[['子','Rat'],['丑','Ox'],['寅','Tiger'],['卯','Hare'],['辰','Dragon'],['巳','Snake'],['午','Horse'],['未','Ram'],['申','Monkey'],['酉','Bird'],['戌','Dog'],['亥','Boar']];
-var SEAL_N={D:3,C:4,B:6,A:8,S:10};
 function mtEnsure(s){s=s||S;if(!s)return null;
   if(!s.mast){s.mast={};MT_KEYS.forEach(function(k){s.mast[k]={lv:1,xp:0};});
     // old saves keep every jutsu they know; tracks start at the level their best known jutsu needs
@@ -5607,47 +5597,13 @@ function jutsuArt(tid,o){
   s+='<rect x="1.5" y="1.5" width="237" height="107" rx="11" fill="none" stroke="'+(r==='S'?'#ffc84a':r==='A'?'#d8dde8':'#6a6078')+'" stroke-width="'+(r==='S'?3:2)+'"/>';
   s+='<text x="12" y="22" font-size="13" font-weight="800" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">'+r+'</text></svg>';
   return s;}
-/* ----- hand-seal mini-game ----- */
-function sealSeq(tid,rk){var h=faceHash(tid+'seal'),n=SEAL_N[rk]||3,out=[];for(var i=0;i<n;i++){h=Math.imul(h^(h>>>13),1103515245)+12345>>>0;out.push(h%12);}return out;}
-function sealChance(n){var m=mtGet(mtTrack(n)),d=m.lv-mtNeed(n);return clamp(0.6+0.12*d+(S.stats.chakra_control||40)/500,0.35,0.95);}
-function sealLearn(id,o){ // o: {hint:'Sensei name', free:true, onDone:fn(ok)}
+/* ----- learning: no mini-game, it just works when the mastery gate is met ----- */
+function mtLearn(id,o){ // o: {hint:'Sensei name', free:true, onDone:fn(ok)}
   o=o||{};var n=findNode(id);if(!n)return false;var bl=o.free?null:nodeBlock(n);if(bl){toast('Locked: '+bl);return false;}
-  var T=mtTech(n),tid=(n.technique_ids||[])[0]||n.id,k=mtTrack(n),tai=T&&T.t==='taijutsu';
-  function done(ok){if(ok){if(o.free){grantNode(n);}else learn(id);mtAdd(k,{D:10,C:15,B:25,A:35,S:50}[n.rank]||10);}else{mtAdd(k,6);log('✋ You failed to learn '+n.name+'. Keep practising the '+(tai?'form':'seals')+'.','bad');}
-    save();render();if(o.onDone)o.onDone(ok);}
-  if(n.type==='passive'||HEADLESS||window.SL_AUTO){done(n.type==='passive'||R()<sealChance(n));return true;}
-  if(tai)return comboGame(n,tid,o,done);
-  var seq=sealSeq(tid,n.rank),m=mtGet(k),lives=clamp(1+m.lv-mtNeed(n),1,3),secs=Math.round((2.5+seq.length*(o.hint?1.3:0.95))*(1+0.08*(m.lv-mtNeed(n)))*10)/10,pos=0,t0=0,tm=null,phase='show',showMs=900+seq.length*(o.hint?650:420);
-  modalOn=true;
-  function head(){return '<h3>✋ Learn '+esc(n.name)+'</h3><div class="muted">'+esc(mtName(k))+' · '+n.rank+'-rank · '+seq.length+' seals'+(o.hint?' · 👨‍🏫 '+esc(o.hint)+' guides your hands':'')+'</div>'+(n.rank==='A'||n.rank==='S'?jutsuArt(tid,{w:'100%'}):'');}
-  function seqHTML(showAll){return '<div class="sg-seq">'+seq.map(function(x,i){var vis=showAll||i<pos||(o.hint&&phase==='play');return '<span class="sg-s'+(i<pos?' ok':'')+(i===pos&&phase==='play'?' cur':'')+(o.hint&&phase==='play'&&i>=pos?' hint':'')+'">'+(vis?SEALS[x][0]+'<small>'+SEALS[x][1]+'</small>':'?')+'</span>';}).join('')+'</div>';}
-  function draw(msg){var left=phase==='play'?Math.max(0,secs-(Date.now()-t0)/1000):secs;
-    var h=head()+seqHTML(phase==='show')+(phase==='show'?'<div class="sg-msg">Memorise the seals…</div>':phase==='play'?'<div class="sg-time"><i style="width:'+(left/secs*100)+'%"></i></div><div class="sg-msg">'+(msg||'Form the seals in order')+' · ❤️ '+lives+'</div>':'<div class="sg-msg">'+msg+'</div>');
-    if(phase==='play')h+='<div class="sg-pad">'+SEALS.map(function(x,i){return '<button class="sg-b" data-sg="'+i+'">'+x[0]+'<small>'+x[1]+'</small></button>';}).join('')+'</div>';
-    if(phase==='end')h+='<button class="btn pri" id="sg-ok">Continue</button>';
-    else if(phase==='show')h+='<button class="btn" id="sg-go">I’m ready</button>';
-    $('mbox').innerHTML=h;$('modal').classList.add('on');
-    var go=$('sg-go');if(go)go.onclick=start;var ok=$('sg-ok');if(ok)ok.onclick=function(){modalOn=false;nextModal();};
-    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-sg]'),function(b){b.onclick=function(){tap(+b.getAttribute('data-sg'),b);};});}
-  function start(){if(phase!=='show')return;clearTimeout(tm);phase='play';t0=Date.now();draw();loop();}
-  function loop(){clearTimeout(tm);if(phase!=='play')return;var left=secs-(Date.now()-t0)/1000;if(left<=0)return end(false,'⏱️ Too slow — the chakra scattered.');var bar=$('mbox').querySelector('.sg-time i');if(bar)bar.style.width=(left/secs*100)+'%';tm=setTimeout(loop,100);}
-  function tap(i,b){if(phase!=='play')return;if(i===seq[pos]){pos++;if(pos>=seq.length)return end(true,'✨ '+n.name+' — learned!');draw();}
-    else{lives--;if(b)b.classList.add('bad');if(lives<=0)return end(false,'💥 Wrong seal — the jutsu fizzled.');draw('Wrong seal!');}}
-  function end(ok,msg){phase='end';clearTimeout(tm);done(ok);modalOn=true;draw(msg);}
-  draw();tm=setTimeout(start,showMs);return true;
-}
-function comboGame(n,tid,o,done){ // Taijutsu: stop the moving marker inside the zone, N times
-  var k=mtTrack(n),m=mtGet(k),need={D:3,C:4,B:5,A:6,S:7}[n.rank]||3,zone=clamp({D:26,C:22,B:18,A:15,S:12}[n.rank]+(m.lv-mtNeed(n))*3+(o.hint?6:0),8,34),lives=clamp(1+m.lv-mtNeed(n),1,3),hits=0,x=0,dir=1,spd={D:1.3,C:1.6,B:1.9,A:2.2,S:2.6}[n.rank]||1.5,zs=0,tm=null,over=false;
-  function newZone(){zs=5+Math.floor(R()*(90-zone));}newZone();modalOn=true;
-  function draw(msg){var h='<h3>👊 Learn '+esc(n.name)+'</h3><div class="muted">Taijutsu · '+n.rank+'-rank · strike '+need+' times in the zone'+(o.hint?' · 👨‍🏫 '+esc(o.hint)+' slows it down for you':'')+'</div>'+(n.rank==='A'||n.rank==='S'?jutsuArt(tid,{w:'100%'}):'')+
-    '<div class="cg-bar"><i class="cg-z" style="left:'+zs+'%;width:'+zone+'%"></i><i class="cg-m" style="left:'+x+'%"></i></div><div class="sg-msg">'+(msg||'Hits '+hits+'/'+need+' · ❤️ '+lives)+'</div>'+
-    (over?'<button class="btn pri" id="sg-ok">Continue</button>':'<button class="btn pri" id="cg-hit">👊 Strike!</button>');
-    $('mbox').innerHTML=h;$('modal').classList.add('on');var hb=$('cg-hit');if(hb)hb.onclick=hit;var ok=$('sg-ok');if(ok)ok.onclick=function(){modalOn=false;nextModal();};}
-  function loop(){if(over)return;x+=dir*spd*(o.hint?0.7:1);if(x>=99){x=99;dir=-1;}if(x<=0){x=0;dir=1;}var mk=$('mbox').querySelector('.cg-m');if(mk)mk.style.left=x+'%';tm=setTimeout(loop,16);}
-  function hit(){if(over)return;if(x>=zs&&x<=zs+zone){hits++;spd*=1.08;if(hits>=need)return end(true,'✨ '+n.name+' — learned!');newZone();draw();}else{lives--;if(lives<=0)return end(false,'💥 Off-beat — the form collapsed.');draw('Missed!');}}
-  function end(ok,msg){over=true;clearTimeout(tm);done(ok);modalOn=true;draw(msg);}
-  draw();loop();return true;
-}
+  if(o.free)grantNode(n);else learn(id);mtAdd(mtTrack(n),{D:10,C:15,B:25,A:35,S:50}[n.rank]||10);
+  var tid=(n.technique_ids||[])[0];
+  if(!HEADLESS&&tid&&(n.rank==='A'||n.rank==='S'))queueModal({title:'✨ '+n.name+' learned',html:jutsuArt(tid,{w:'100%'})+'<div class="muted">'+esc(mtName(mtTrack(n)))+' · '+n.rank+'-rank'+(o.hint?' · taught by '+esc(o.hint):'')+'</div>',choices:[{text:'Continue'}]});
+  save();render();if(o.onDone)o.onDone(true);return true;}
 /* ----- hooks ----- */
 // practice in the tree and fights raise the jutsu's track
 var _mtPrac=practise; practise=function(id){var n=findNode(id),tl=trainLeft();_mtPrac(id);if(n&&trainLeft()<tl)mtAdd(mtTrack(n),18);};
@@ -7574,7 +7530,7 @@ function bindMain(){
   Array.prototype.forEach.call($('main').querySelectorAll('[data-a]'),function(b){b.onclick=function(){
     var a=b.getAttribute('data-a'),g=b.getAttribute('data-g');
     if(a==='mission')missionBrief(g);if(a==='gotree'){tab='skills';setTab();render();}if(a==='exam')chuninExam();if(a==='rest')rest();if(a==='hospital')hospital();
-    if(a==='learn'){sealLearn(g);}
+    if(a==='learn'){mtLearn(g);}
     if(a==='scroll'){if(useScroll(g))render();}
     treeAction(a,g);if(a==='gallery')gallery();
     if(a==='char'){var p=g.split('|');socAct('c',p[0],p[1]);}
@@ -7634,7 +7590,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,seq:sealSeq,learn:sealLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();

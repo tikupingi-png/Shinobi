@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.4 — Mini-games removed
+- Learning a jutsu no longer opens the hand-seal mini-game or the Taijutsu timing combo. If your mastery level is high enough, pressing Learn just learns it (sensei lessons too).
+- Mastery level gating is unchanged (D/C lv1, B lv2, A lv3, S lv5). A/S-rank jutsu still show their picture when learned.
+- Removed the leftover mini-game code and styles.
+
 ## v0.5.3 — A story for every era
 - Each start era (Founding, First War, Second War, Third War, years before the Massacre, Naruto era) opens with its own intro: the world you are born into.
 - 📰 World news every year: what is happening around you (villages founded, Kage changes, wars, purges, defections...). Prevented wars show peace news instead; saving the Second Hokage changes the year-32 news.

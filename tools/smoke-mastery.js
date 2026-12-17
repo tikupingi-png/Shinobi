@@ -1,5 +1,5 @@
 // v0.3.0 jutsu mastery smoke: headless rules (no SP / level / stat gates; mastery gates by rank; old saves keep jutsu and convert SP)
-// + real Chromium: hand-seal mini-game learns a jutsu when the seals are tapped in order, fails on wrong seals; Taijutsu combo opens.
+// + real Chromium: the Learn button learns a jutsu straight away (v0.5.4: no mini-games).
 const fs=require('fs'),path=require('path'),vm=require('vm');let pw=null;try{pw=require('playwright');}catch(e){}
 const APP=process.env.APPDIR||path.join(__dirname,'..'),fail=m=>{console.error('SMOKE-MASTERY FAIL: '+m);process.exit(1);};
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
@@ -29,8 +29,6 @@ console.log('old save: jutsu kept, '+ka+' track starts at '+old.mast[ka].lv+', 3
 const kak=ctx.SHINOBI_DATA.chars.find(c=>c.id==='char_kakashi_hatake')||ctx.SHINOBI_DATA.chars.find(c=>(c.techs||[]).length);
 Object.keys(S.mast).forEach(k=>S.mast[k].lv=5);const pk=M.senseiPick({id:kak.id,name:kak.name});
 console.log('sensei '+kak.name+' picks: '+(pk?pk.name+' ('+pk.rank+')':'nothing'));
-// sequences: D 3 seals, S 10 seals
-if(M.seq('x','D').length!==3||M.seq('x','S').length!==10)fail('seal counts');
 // random lives with mastery run clean
 for(let L=0;L<8;L++){const cl=ctx.SHINOBI_DATA.clans[(L*7)%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'R',clan:cl.id,village:cl.villages[0].id,sex:L%2?'f':'m',by:40});S=G.state();
   for(let y=0;y<45&&S.alive;y++){G.ageUp();if(S.rank!=='child'&&S.rank!=='student')G.mission('C');G.clanNodes(S.clan).forEach(n=>{if(G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});}
@@ -53,24 +51,13 @@ if(!pw){console.log('SMOKE-MASTERY OK (no browser)');process.exit(0);}
   await pg.evaluate(()=>{window.ShinobiLife.setTab('skills');});
   // use the real bindMain handler: render the tree with the node selected
   await pg.evaluate(id=>{window.ShinobiLife.TR.sel=id;window.ShinobiLife.setTab('skills');},pick.n);await pg.waitForTimeout(100);
-  const lb=await pg.$('#main button[data-a="learn"]');if(!lb)fail('no Learn button in the tree sheet');if(!/hand seals/.test(await lb.innerText()))fail('Learn button text: '+await lb.innerText());
+  const lb=await pg.$('#main button[data-a="learn"]');if(!lb)fail('no Learn button in the tree sheet');if(/seal|timing/i.test(await lb.innerText()))fail('Learn button still mentions a mini-game: '+await lb.innerText());
   await lb.click();await pg.waitForTimeout(150);
-  if(!/Memorise the seals/.test(await pg.$eval('#mbox',e=>e.innerText)))fail('seal game did not open');
-  const seq=await pg.evaluate(p=>window.ShinobiLife.mt.seq(p.tid,p.rank),pick);
-  await pg.click('#sg-go');await pg.waitForTimeout(80);
-  for(const x of seq){await pg.click('#mbox [data-sg="'+x+'"]');await pg.waitForTimeout(40);}
-  const t=await pg.$eval('#mbox',e=>e.innerText);if(!/learned!/.test(t))fail('seal game did not succeed: '+t.slice(0,200));
-  const known=await pg.evaluate(id=>!!window.ShinobiLife.state().learned[id],pick.n);if(!known)fail('jutsu not learned after the seal game');
-  await pg.click('#sg-ok');await pg.waitForTimeout(80);console.log('hand-seal game learns '+pick.n+' ('+seq.length+' seals): OK');
-  // wrong seals fail
-  const pick2=await pg.evaluate(()=>{const G=window.ShinobiLife,S=G.state(),D=window.SHINOBI_DATA;const n=G.clanNodes(S.clan).find(n=>n.type==='technique'&&G.nodeVisible(n)&&!G.nodeBlock(n)&&D.techs[(n.technique_ids||[])[0]]&&D.techs[n.technique_ids[0]].t!=='taijutsu');return n?{n:n.id,rank:n.rank,tid:n.technique_ids[0]}:null;});
-  if(pick2){await pg.evaluate(id=>{window.ShinobiLife.mt.learn(id);},pick2.n);await pg.waitForTimeout(50);await pg.click('#sg-go');
-    const seq2=await pg.evaluate(p=>window.ShinobiLife.mt.seq(p.tid,p.rank),pick2);const wrong=(seq2[0]+1)%12;
-    for(let i=0;i<4;i++){const el=await pg.$('#mbox [data-sg="'+wrong+'"]');if(!el)break;await el.click();await pg.waitForTimeout(30);}
-    const t2=await pg.$eval('#mbox',e=>e.innerText);if(!/fizzled/.test(t2))fail('wrong seals did not fail: '+t2.slice(0,120));
-    if(await pg.evaluate(id=>!!window.ShinobiLife.state().learned[id],pick2.n))fail('learned despite failing');await pg.click('#sg-ok');console.log('wrong seals fail: OK');}
-  if(pick.tai){await pg.evaluate(id=>{window.ShinobiLife.mt.learn(id);},pick.tai);await pg.waitForTimeout(100);if(!(await pg.$('#cg-hit')))fail('taijutsu combo did not open');console.log('taijutsu timing combo opens: OK');
-    for(let i=0;i<5;i++){const h=await pg.$('#cg-hit');if(!h)break;await h.click();await pg.waitForTimeout(30);}const ok=await pg.$('#sg-ok');if(ok)await ok.click();}
+  if(await pg.$('#mbox .sg-pad, #mbox .cg-bar, #sg-go, #cg-hit'))fail('a mini-game opened');
+  if(!(await pg.evaluate(id=>!!window.ShinobiLife.state().learned[id],pick.n)))fail('jutsu not learned by the Learn button');console.log('Learn button learns '+pick.n+' at once: OK');
+  await dismiss();
+  if(pick.tai){await pg.evaluate(id=>{window.ShinobiLife.mt.learn(id);},pick.tai);await pg.waitForTimeout(100);if(await pg.$('#cg-hit'))fail('taijutsu combo still opens');
+    if(!(await pg.evaluate(id=>!!window.ShinobiLife.state().learned[id],pick.tai)))fail('taijutsu not learned');console.log('taijutsu learns at once: OK');await dismiss();}
   await pg.evaluate(()=>{document.getElementById('xp-sp').click();});await pg.waitForTimeout(100);if(!/Jutsu mastery/.test(await pg.$eval('#mbox',e=>e.innerText)))fail('mastery modal from XP bar');
   if(errs.length)fail('page errors: '+errs.slice(0,3).join(' | '));
   await b.close();console.log('SMOKE-MASTERY OK');
