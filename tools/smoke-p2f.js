@@ -44,7 +44,7 @@ console.log('p2f Tenseigan attacks deal damage: OK (avg dmg pull '+dPull+', mode
 const ends=['tq_terumi_dual_fusion','tq_kaguya_bone_forest','tq_terumi_volcano_form','tq_sabaku_magnet_sovereign','tq_senju_tsu_dominion','tq_otsutsuki_planetary_devastation','tq_hyuga_thousand_palm','tq_senju_true_thousand_hands','tq_uchiha_susanoo_perfect','tq_otsutsuki_soul_removal'];
 const wp=pw('tq_hyuga_golden_wheel');ends.forEach(t=>{if(wp<pw(t))fail('golden wheel power '+wp+' < '+t+' '+pw(t));});
 const clans={tq_terumi_dual_fusion:['clan_terumi',['kg_lava_release','kg_boil_release']],tq_kaguya_bone_forest:['clan_kaguya',['kg_shikotsumyaku']],tq_sabaku_magnet_sovereign:['clan_sabaku',['kg_magnet_release','kg_sand_release']],
-  tq_senju_tsu_dominion:['clan_senju',['kg_tsunami_release']],tq_otsutsuki_planetary_devastation:['clan_otsutsuki',['kg_rinnegan','kg_byakugan']],tq_uchiha_susanoo_perfect:['clan_uchiha',['kg_sharingan','kg_mangekyo_sharingan','kg_eternal_mangekyo_sharingan']]};
+  tq_senju_tsu_dominion:['clan_senju',['kg_tsunami_release']],/* planetary devastation is a fight-ender (v0.5.5 seals.js), not compared by damage */tq_uchiha_susanoo_perfect:['clan_uchiha',['kg_sharingan','kg_mangekyo_sharingan','kg_eternal_mangekyo_sharingan']]};
 let best=['',0];for(const [t,[cl,k]] of Object.entries(clans)){setup(cl,k);if(!C.playerFighter().moves.some(m=>m.tid===t))continue;const d=dmg(t);if(d>best[1])best=[t,d];}
 if(!(dWheel>=best[1]))fail('golden wheel dmg '+dWheel+' < '+best.join(' '));
 console.log('p2f Golden Wheel is the strongest KG end: OK (power '+wp+' vs max other '+Math.max(...ends.map(pw))+'; avg dmg '+dWheel+' vs best other '+best[0]+' '+best[1]+')');
@@ -66,9 +66,9 @@ console.log('p2f auto-fight AI uses Chakra Mode and new attacks: OK');
 
 // 6. overall buff scaling
 const B=C.buffs;if(!B||B.mult!==1.5)fail('BUFF_MULT');
-let nb=0;Object.keys(D.techs).forEach(k=>{const t=D.techs[k];if(k.indexOf('tq_hyuga_tenseigan')===0||k==='tq_hyuga_hamura_echo'||k==='tq_hyuga_moonlit_gaze')return;
-  (t.e||[]).forEach(e=>{if(e.k==='b'){nb++;if(e.v0==null||Math.abs(e.v-Math.round(e.v0*1.5*10)/10)>0.01||e.t!==(e.t0||3)+2)fail('buff not scaled '+k);}
-    if(e.k==='s'&&e.v0!=null&&e.v!==Math.round(e.v0*1.5))fail('shield not scaled '+k);});});
+let nb=0;Object.keys(D.techs).forEach(k=>{const t=D.techs[k];if(k.indexOf('tq_hyuga_tenseigan')===0||k.indexOf('tq_mode_')===0||k.indexOf('tq_rg_')===0||k==='tq_hyuga_hamura_echo'||k==='tq_hyuga_moonlit_gaze')return;
+  (t.e||[]).forEach(e=>{if(e.k==='b'&&e.v0!=null){/* techs added after p2f (newkg, modes...) carry their own approved numbers */nb++;if(Math.abs(e.v-Math.round(e.v0*1.5*10)/10)>0.01||e.t!==(e.t0||3)+2)fail('buff not scaled '+k);}
+    if(e.k==='s'&&e.v0!=null&&e.v<1000&&e.v!==Math.round(e.v0*1.5))/* v0.4.5 approved fixed shields (Susanoo 1500-3400) are exempt */fail('shield not scaled '+k);});});
 if(nb<150)fail('few buffs '+nb);
 let np=0;D.clans.forEach(cl=>cl.nodes.forEach(n=>(n.effects||[]).forEach(e=>{if(e.kind==='stat'){np++;const x1=e.v0==null?null:Math.max(e.v0,Math.round(e.v0*1.5)),want=cl.id==='clanless'?x1:Math.max(x1,Math.round(x1*1.4)); /* v0.2.28: v0.2.27 clan passives x1.4 on top of p2f x1.5 */ if(e.v0==null||(cl.id!=='clanless'&&e.cv0!==x1)||e.value!==want)fail('passive not scaled '+n.id);}})));
 setup('clan_senju',['kg_mokuton']);c=buffOf('tq_senju_sage_mode');if(!c.p.mods.some(m=>m.k==='atk'&&m.v===75)||Math.abs(c.p.dodge-22)>0.01)fail('sage mode '+JSON.stringify(c.p.mods)+' dodge '+c.p.dodge);

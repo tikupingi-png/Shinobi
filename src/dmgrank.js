@@ -5,7 +5,7 @@
 var DR_RANK=[ // name (exact), total damage
  ['Golden Wheel Rebirth Explosion',4000],['Rinnegan: Planetary Devastation',3600],['Truth-Seeking Orbs',2400],['Dual Fusion',2400],['Yellow Flash',2200],
  ['Reaper Death Seal',2000],['Lightning Release: Kirin',2000],['Magnet Sovereign',2000],['Reaper’s Pact',1800],["Reaper's Pact",1800],['Volcano Form',1900],['Bone Forest',1900],
- ['Ice Age',1800],['Flood Dominion',1700],['Tsunami Release: Dominion',1600],['Fathomless Dominion',1500],['Dance of the Willow',1600],
+ ['Ice Age',1800],['Flood Dominion',1700],['Tsunami Release: Dominion',2200],['Fathomless Dominion',1500],['Dance of the Willow',1600],
  ['Gold Dust Sovereign',1500],['Storm Sovereign',1500],['Gentle Fist: Thousand Palm Cascade',1500],['White Fang Unbound',1500],['Storm of a Thousand Blades',1500],
  ['Three-Headed Wolf',1400],['Titan Akimichi',1400],['Torrent Body',1400],['Hornet Sovereign',1300],['The Secret Hand',1300],['Chakra Master',1200],['Grand Professor',1200],
  ['Reality Bloom',1200],['Endless Twilight',1200]];

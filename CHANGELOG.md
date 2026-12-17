@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.5.30 — Map, enemies, council and treasury fixes
+(Most of this code went out with v0.5.29; this entry lists it, plus a few test fixes.)
+- Map: a canon front that is decided (won or lost) or a conquered village no longer draws a war line, and you can no longer hunt key shinobi on a front that is already over ("this front is over"). The Villages tab now shows the World War enemies as "At war" instead of "Neutral".
+- Enemies come from the enemy village with varied family names (Iwa is no longer all Kamizuru, Suna no longer all Sabaku, Ame no longer all Uzumaki). While Uzushio stands, no Uzumaki enemies if you are Uzumaki or your village is Uzushio's ally.
+- Forces screen powerhouses: only people alive in your world and in the village that year (Tsunade, Jiraiya, Orochimaru, Itachi are away in their canon years).
+- Council: the caged bird seal vote no longer says "it is banned now" before you vote (it says what was decided before, if anything). Vote choices on the member list are no longer cut to "It is a"; long ones end with "…". Fixed a possible crash in the appointment vote.
+- Kage money: war reparations, losses, vassal tribute, annex taxes, plunder, claiming land and peace pacts now go through the village treasury, not the Kage's own wallet.
+- Tests brought up to date with approved numbers (Tsunami Dominion 2200, Susanoo shields, modes, fight-ending Planetary Devastation).
+
 ## v0.5.29 — The game remembers what happened
 - New world record: every year the game notes who is Kage of each village (including you), who has died in your world, and what you hold. Canon news, era chapters and story pop-ups now check it before they fire:
   - If you are (or were) the Hokage, canon lines like "Tsunade is the new Hokage" or "Minato is named the Fourth Hokage" no longer appear. The same goes for every village whose Kage line changed.

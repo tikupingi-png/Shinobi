@@ -5424,7 +5424,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.29';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.30';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6942,7 +6942,7 @@ function rmWhy(x){var a=charAgeIn(x,curYear());return {sex:sexOf(x)!==S.sex,age:
 var DR_RANK=[ // name (exact), total damage
  ['Golden Wheel Rebirth Explosion',4000],['Rinnegan: Planetary Devastation',3600],['Truth-Seeking Orbs',2400],['Dual Fusion',2400],['Yellow Flash',2200],
  ['Reaper Death Seal',2000],['Lightning Release: Kirin',2000],['Magnet Sovereign',2000],['Reaper’s Pact',1800],["Reaper's Pact",1800],['Volcano Form',1900],['Bone Forest',1900],
- ['Ice Age',1800],['Flood Dominion',1700],['Tsunami Release: Dominion',1600],['Fathomless Dominion',1500],['Dance of the Willow',1600],
+ ['Ice Age',1800],['Flood Dominion',1700],['Tsunami Release: Dominion',2200],['Fathomless Dominion',1500],['Dance of the Willow',1600],
  ['Gold Dust Sovereign',1500],['Storm Sovereign',1500],['Gentle Fist: Thousand Palm Cascade',1500],['White Fang Unbound',1500],['Storm of a Thousand Blades',1500],
  ['Three-Headed Wolf',1400],['Titan Akimichi',1400],['Torrent Body',1400],['Hornet Sovereign',1300],['The Secret Hand',1300],['Chakra Master',1200],['Grand Professor',1200],
  ['Reality Bloom',1200],['Endless Twilight',1200]];
@@ -8823,7 +8823,7 @@ function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;
   if(S.rank==='kage'&&!(S.partner&&S.partner.alive&&a&&a[S.partner.clan]!=null))return false;return ok.apply(this,arguments);};});})();
 /* ----- enemies: the enemy village's own people, varied names, the Uzumaki rule ----- */
 var HX_SUR={village_konoha:['Shiranui','Mitarashi','Umino','Gekkō','Namiashi','Morino','Tenma','Kagari','Hagane','Kamizuki'],
-  village_suna:['Kazama','Sunagawa','Tsuchiya','Ishikawa','Midori','Arai','Kawabe','Hoheto','Sabaku','Sakuya'],
+  village_suna:['Kazama','Sunagawa','Tsuchiya','Ishikawa','Midori','Arai','Kawabe','Hoheto','Sakuya','Kazeno'],
   village_kiri:['Momochi','Hōzuki','Hoshigaki','Kurosuki','Terumī','Yuki','Kamikaze','Mizuno','Kirino','Shiokaze'],
   village_kumo:['Yotsuki','Kumoi','Raiden','Ikazuchi','Kaminari','Shiraki','Takane','Inazuma','Arashiro','Kumode'],
   village_iwa:['Kamizuru','Ishida','Iwabe','Iwasaki','Tsuchida','Ōkawa','Kakō','Iwamura','Ganseki','Tsuchiyama'],
@@ -8837,7 +8837,7 @@ if(typeof wtSurname==='function'){wtSurname=function(v){var L=(HX_SUR[v]||[]).fi
   var cl=D.clans.filter(function(c){return c.id!=='clanless'&&c.villages&&c.villages[0]&&c.villages[0].id===v&&c.id!=='clan_uzumaki';}).map(function(c){return cname(c.id).replace(/ clan$/,'');});
   if(v==='village_uzushio'||(v!=='village_konoha'&&hxUzuFoeOK()&&R()<0.1&&(v==='village_ame'||v==='village_kusa')))cl.push('Uzumaki');
   if(!hxUzuFoeOK())cl=cl.filter(function(s){return !/uzumaki/i.test(s);});
-  var pool=R()<0.3&&cl.length?cl:L.length?L:cl;return pool.length?pickA(pool):'';};}
+  var pool=R()<0.2&&cl.length?cl:L.length?L:cl;return pool.length?pickA(pool):'';};}
 if(typeof wtUzuOK==='function'){wtUzuOK=hxUzuFoeOK;}
 /* ----- Swordsman of the Mist is a Kiri title ----- */
 if(typeof rankTitle==='function'&&typeof SW_LIST!=='undefined'){var _hxRT=rankTitle;rankTitle=function(){var t=_hxRT.apply(this,arguments);if(S&&S.sw&&S.sw.have&&S.village!=='village_kiri'&&/ · Swordsman of the Mist$/.test(t)){

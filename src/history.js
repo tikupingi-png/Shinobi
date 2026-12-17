@@ -46,7 +46,7 @@ function hxClanIn(cl,v){var c=(D.clans||[]).filter(function(x){return x.id===cl;
   if(S.rank==='kage'&&!(S.partner&&S.partner.alive&&a&&a[S.partner.clan]!=null))return false;return ok.apply(this,arguments);};});})();
 /* ----- enemies: the enemy village's own people, varied names, the Uzumaki rule ----- */
 var HX_SUR={village_konoha:['Shiranui','Mitarashi','Umino','Gekkō','Namiashi','Morino','Tenma','Kagari','Hagane','Kamizuki'],
-  village_suna:['Kazama','Sunagawa','Tsuchiya','Ishikawa','Midori','Arai','Kawabe','Hoheto','Sabaku','Sakuya'],
+  village_suna:['Kazama','Sunagawa','Tsuchiya','Ishikawa','Midori','Arai','Kawabe','Hoheto','Sakuya','Kazeno'],
   village_kiri:['Momochi','Hōzuki','Hoshigaki','Kurosuki','Terumī','Yuki','Kamikaze','Mizuno','Kirino','Shiokaze'],
   village_kumo:['Yotsuki','Kumoi','Raiden','Ikazuchi','Kaminari','Shiraki','Takane','Inazuma','Arashiro','Kumode'],
   village_iwa:['Kamizuru','Ishida','Iwabe','Iwasaki','Tsuchida','Ōkawa','Kakō','Iwamura','Ganseki','Tsuchiyama'],
@@ -60,7 +60,7 @@ if(typeof wtSurname==='function'){wtSurname=function(v){var L=(HX_SUR[v]||[]).fi
   var cl=D.clans.filter(function(c){return c.id!=='clanless'&&c.villages&&c.villages[0]&&c.villages[0].id===v&&c.id!=='clan_uzumaki';}).map(function(c){return cname(c.id).replace(/ clan$/,'');});
   if(v==='village_uzushio'||(v!=='village_konoha'&&hxUzuFoeOK()&&R()<0.1&&(v==='village_ame'||v==='village_kusa')))cl.push('Uzumaki');
   if(!hxUzuFoeOK())cl=cl.filter(function(s){return !/uzumaki/i.test(s);});
-  var pool=R()<0.3&&cl.length?cl:L.length?L:cl;return pool.length?pickA(pool):'';};}
+  var pool=R()<0.2&&cl.length?cl:L.length?L:cl;return pool.length?pickA(pool):'';};}
 if(typeof wtUzuOK==='function'){wtUzuOK=hxUzuFoeOK;}
 /* ----- Swordsman of the Mist is a Kiri title ----- */
 if(typeof rankTitle==='function'&&typeof SW_LIST!=='undefined'){var _hxRT=rankTitle;rankTitle=function(){var t=_hxRT.apply(this,arguments);if(S&&S.sw&&S.sw.have&&S.village!=='village_kiri'&&/ · Swordsman of the Mist$/.test(t)){
