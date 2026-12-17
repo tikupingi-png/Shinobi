@@ -110,3 +110,24 @@ var _hxAge=ageUp;ageUp=function(){try{hxNote();}catch(e){}var r=_hxAge.apply(thi
 window.ShinobiLife=window.ShinobiLife||{};window.ShinobiLife.hx={ensure:hxS,div:hxDiv,kageOK:hxKageOK,deadIn:hxDeadIn,textOK:hxTextOK,clanIn:hxClanIn,uzuFoeOK:hxUzuFoeOK,away:hxAway,surname:function(v){return wtSurname(v);}};
 /* lore: Kurotsuchi only becomes Tsuchikage in the Boruto era, which is not canon here */
 (function(){(D.chars||[]).forEach(function(c){if(c.id==='char_kurotsuchi'&&/Fourth Tsuchikage/.test(c.role||''))c.role='Iwa kunoichi, Ōnoki’s granddaughter (Lava Release)';});})();
+/* ----- v0.5.38 (Tiku): the game remembers every kill. Anyone you killed (canon or not, rivals included) never comes back:
+   no rematches, no "returns", no rival meetings, no pop-ups that bring them back. S.hx.kn {base name: year}. ----- */
+function hxBase(n){return String(n||'').replace(/^[^A-Za-zÀ-ž]+/,'').replace(/\s*\((?:your rival|[^)]*)\)\s*$/,'').replace(/\s+(?:again|returns)$/,'').trim();}
+function hxKilledName(n){var h=hxS(),b=hxBase(n);return !!(h&&h.kn&&b&&h.kn[b]!=null);}
+var HX_ROLE=/\b(genin|ch[uū]nin|j[oō]nin|anbu|ninja|shinobi|nin|rival|captain|guards?|hunters?|raiders?|agents?|squad|bandit|mercenary|assassin|criminal|veteran|renegade|commander|soldiers?|samurai|pirates?|thug|subject|fighter|four|corps|patrol|scouts?|spy|envoy|traitor|defector|informant|beast|centipede|rogue|cult|test|enforcer|apprentice|runt|handler|tough|clone|puppet|bodyguard|vanguard|battle|army|reanimated|of|from)\b/i;
+function hxPerson(b){var w=b.split(/\s+/);return w.length>=2&&/^[A-ZÀ-Ž]/.test(w[0])&&/^[A-ZÀ-Ž]/.test(w[1])&&!HX_ROLE.test(b);}
+function hxForget(n,y){var h=hxS(),b=hxBase(n);if(!b)return;if(!h.kn||typeof h.kn!=='object')h.kn={};if(hxPerson(b))h.kn[b]=y;
+  try{(S.ks&&S.ks.sp||[]).forEach(function(s){if(hxBase(s.n)===b){s.dead=1;s.ret=s.ret||y;s.sv=1;}});}catch(e){}
+  try{var r=S.arc&&S.arc.f&&S.arc.f.rival;if(r&&hxBase(r.n)===b){r.dead=y;r.end=1;}}catch(e){}
+  try{(S.rivals||[]).forEach(function(r){if(hxBase(r.name)===b&&!r.done)r.done='killed';});}catch(e){}
+  try{if(S.sw&&S.sw.own)Object.keys(S.sw.own).forEach(function(k){var o=S.sw.own[k];if(o&&hxBase(o.n)===b)delete S.sw.own[k];});}catch(e){}}
+if(typeof ksKill==='function'){var _hxKK=ksKill;ksKill=function(c,o){var r=_hxKK.apply(this,arguments);try{var en=o&&o.en;if(en&&en.name)hxForget(en.name,curYear());if(o&&o.cid){var h=hxS();h.dead[o.cid]=curYear();}}catch(e){}return r;};}
+/* any pop-up that would bring back someone you killed is dropped (graves, revenge by their kin and memorials still show) */
+var HX_KEEP=/avenge|revenge|vendetta|grave|memorial|funeral|ghost|reanimat|Edo Tensei|Kill or Spare|killed|kin|family of|brother of|sister of/i;
+function hxBringsBack(m){var h=hxS();if(!h||!h.kn||!m)return false;var t=String(m.title||'')+' '+String(m.text||'');if(HX_KEEP.test(t))return false;
+  var L=Object.keys(h.kn);for(var i=0;i<L.length;i++){var n=L[i];if(n.length<3)continue;var rx=new RegExp('(^|[^A-Za-zÀ-ž])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^A-Za-zÀ-ž])');if(rx.test(t))return true;}
+  try{var en=m.combatSpec&&m.combatSpec.enemy;if(en&&hxKilledName(en.name))return true;}catch(e){}return false;}
+if(typeof queueModal==='function'){var _hxQM=queueModal;queueModal=function(m){try{if(S&&S.alive&&hxBringsBack(m)){if(window.SL_DEBUG)console.log('history: dropped (killed) '+(m.title||''));return;}}catch(e){}return _hxQM.apply(this,arguments);};}
+/* fights against someone you killed are not started either */
+if(typeof fight==='function'){var _hxF=fight;fight=function(spec){try{var en=spec&&spec.enemy;if(S&&en&&en.name&&hxKilledName(en.name)&&!(spec.kind==='edo'||/reanimat/i.test(en.name+' '+(spec.title||'')))){if(spec.onEnd)try{spec.onEnd('flee');}catch(x){}return;}}catch(e){}return _hxF.apply(this,arguments);};}
+try{window.ShinobiLife.hx.killed=hxKilledName;window.ShinobiLife.hx.forget=hxForget;}catch(e){}
