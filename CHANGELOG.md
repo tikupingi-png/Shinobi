@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.5 — Fight-ending jutsu, cripples and seals
+- 20 more jutsu end the fight if they land (extremely powerful targets still resist): Adamantine Sealing Chains, Reverse/Back Four Symbols, The Secret Hand, Five Elements Seal, Totsuka Blade, Chibaku Tensei, Soul Removal, Infinite/Eternal Tsukuyomi, Endless Dream, Word of Heaven, Infinite Corridor, Instant Kill, Death Sting, Heart Strike, Crystal Prison, Shadow Sovereign, Planetary Devastation.
+- Reaper Death Seal and Reaper's Pact now kill the user too. Reverse Four Symbols costs the user 40% HP.
+- Cripples: about 25 jutsu leave a lasting effect until the fight ends (Gentle Fist chakra closing, suppression seals, chakra drain, venom, black flames, melted armour, Mind Rend, eye-power judgments, silence seals, Contract Seal, Caged Bird Seal on Hyūga). S-rank wind and Swordsmen strikes can sever an arm. Shown as 🩸 chips in the fight.
+- Seal Breaking removes one cripple from you. Using a Flying Thunder jutsu marks the foe: fleeing from them always works.
+
 ## v0.5.4 — Mini-games removed
 - Learning a jutsu no longer opens the hand-seal mini-game or the Taijutsu timing combo. If your mastery level is high enough, pressing Learn just learns it (sensei lessons too).
 - Mastery level gating is unchanged (D/C lv1, B lv2, A lv3, S lv5). A/S-rank jutsu still show their picture when learned.
