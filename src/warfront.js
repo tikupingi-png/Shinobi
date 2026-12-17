@@ -149,8 +149,8 @@ function wtKeyBad(q,war){if(!q||q.dead)return false;if(war.fronts.length&&war.fr
 var _wtKeys=wtKeys;wtKeys=function(war){var L=_wtKeys.apply(this,arguments),t=wtS();
   if(L.some(function(q){return wtKeyBad(q,war);})){var keep=L.filter(function(q){return !wtKeyBad(q,war);});delete t.keys[war.k];var g=0,fresh;
     do{fresh=_wtKeys(war);delete t.keys[war.k];g++;}while(g<6&&fresh.some(function(q){return wtKeyBad(q,war);}));
-    var out=keep.slice();fresh.forEach(function(q){if(out.length<8&&!wtKeyBad(q,war)&&!out.some(function(o){return o.n===q.n;}))out.push(q);});
-    var i=0;while(out.length<8&&war.fronts.length&&i++<40){var v=war.fronts[out.length%war.fronts.length],sx=R()<0.5?'f':'m',sn=wtSurname(v),n=nameFor(sx)+(sn?' '+sn:'');if(wtBadName(n))continue;out.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_r'+out.length+'_'+i,n:n,ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(out.length),dead:0});}
+    var out=keep.slice();t.kgen=(t.kgen||0)+1;fresh.forEach(function(q){if(out.length<8&&!wtKeyBad(q,war)&&!out.some(function(o){return o.n===q.n||(q.cid&&o.cid===q.cid);})){if(!q.cid)q.id=q.id+'_g'+t.kgen;out.push(q);}});
+    var i=0;while(out.length<8&&war.fronts.length&&i++<40){var v=war.fronts[out.length%war.fronts.length],sx=R()<0.5?'f':'m',sn=wtSurname(v),n=nameFor(sx)+(sn?' '+sn:'');if(wtBadName(n))continue;out.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_r'+out.length+'_'+i+'_g'+t.kgen,n:n,ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(out.length),dead:0});}
     t.keys[war.k]=out;L=out;}
   return L;};
 WT.keys=wtKeys;
@@ -215,3 +215,58 @@ if(typeof wfEnemy==='function'){var _wtEn=wfEnemy;wfEnemy=function(F,w,fv,y,risk
 /* key shinobi and battle leaders */
 var _wtHunt=wtHunt;wtHunt=function(k,id){var sp0=wtSpy;wtSpy=function(m){try{if(m&&m.combatSpec&&m.combatSpec.enemy&&m.combatSpec.enemy.wtKey){var e=m.combatSpec.enemy;if(!e.cid)wtTitled(e,e.tier);}}catch(x){}if(sp0)sp0(m);};try{return _wtHunt.apply(this,arguments);}finally{wtSpy=sp0;}};
 WT.hunt=wtHunt;if(window.WF){WF.clanHead=wfClanHead;WF.enemy=wfEnemy;}
+/* v0.5.20 (Tiku): a village that loses all its land is conquered. It leaves every war (its fronts end, no war lines), the map marks
+   it occupied, and the conqueror decides its fate: annex (its shinobi join you), vassal (yearly tribute) or occupation (plunder now,
+   high rebellion risk). Every year a conquered village may rise up and take back its capital. State: S.world.conq {v:{by,y,how}}. */
+function wtConq(){var w=wdEnsure();if(!w.conq||typeof w.conq!=='object'||Array.isArray(w.conq))w.conq={};return w.conq;}
+function wtIsConq(v){try{return !!wtConq()[v];}catch(e){return false;}}
+function wtConqCheck(){if(!S||!S.alive||typeof wdEnsure!=='function')return;var w=wdEnsure(),c=wtConq();
+  Object.keys(VSTR).forEach(function(v){if(c[v]){if(wdRegionsOf(v).length){delete c[v];log('🏯 '+vname(v)+' is free again.','info');}return;}
+    if(v===S.village||(v==='village_uzushio'&&typeof uzFallen==='function'&&uzFallen()))return;if(wdRegionsOf(v).length)return;
+    var cap=WT_CAPR[v],by=cap&&w.own[cap]&&w.own[cap]!=='none'?w.own[cap]:null;if(!by){var cnt={};WR.forEach(function(r){if(r[3]===v&&w.own[r[0]]&&w.own[r[0]]!=='none')cnt[w.own[r[0]]]=(cnt[w.own[r[0]]]||0)+1;});by=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||null;}
+    if(!by)return;c[v]={by:by,y:curYear(),how:''};
+    (w.wars||[]).forEach(function(x){if(x.fronts[v]&&!x.fronts[v].done){x.fronts[v].done='conquered';}});(w.wars||[]).slice().forEach(function(x){wdEndCheck(x);});
+    w.ai=(w.ai||[]).filter(function(x){return x.a!==v&&x.b!==v;});delete w.warn[v];
+    var mine=by===S.village||wtAllied(by);
+    if(by===S.village&&S.rank==='kage'&&!HEADLESS){wtQ({title:'🏯 '+vname(v)+' has fallen',text:vname(v)+' has lost all of its land. Its Kage surrenders to you. What becomes of it?',choices:[
+        {text:'🤝 Annex it: its shinobi join your village (some resist; rebellion risk low)',fn:function(){wtConqFate(v,'annex');}},
+        {text:'📜 Make it a vassal: it keeps its Kage and pays you tribute every year',fn:function(){wtConqFate(v,'vassal');}},
+        {text:'⛓️ Occupy and plunder it: ryō now, but a high risk of rebellion',fn:function(){wtConqFate(v,'occupy');}}]});}
+    else wtConqFate(v,pickA(['annex','vassal','occupy']),true);
+    log('🏯 '+vname(v)+' has lost all of its land and is conquered by '+vname(by)+'. It leaves the war.',mine?'good':'info');});}
+function wtConqFate(v,how,quiet){var c=wtConq()[v];if(!c)return;c.how=how;var w=wdEnsure(),mine=c.by===S.village,K=mine&&S.rank==='kage';
+  if(how==='annex'){if(mine&&w.forces){var f=w.forces,str=VSTR[v]||30;f.genin+=Math.round(str*0.8);f.chunin+=Math.round(str*0.4);f.jonin+=Math.round(str*0.15);}
+    log('🤝 '+vname(v)+' is annexed by '+vname(c.by)+'.'+(mine?' Many of its shinobi join your village; some refuse and go into hiding.':''),mine?'good':'info');}
+  else if(how==='vassal')log('📜 '+vname(v)+' becomes a vassal of '+vname(c.by)+' and must pay tribute every year.',mine?'good':'info');
+  else{var g=ri(30000,80000);if(K)S.ryo+=g;log('⛓️ '+vname(c.by)+' occupies '+vname(v)+(K?' and plunders '+fmt(g)+' ryō for your treasury.':'.')+' Its people seethe.',mine?'good':'info');}
+  if(!quiet)save();}
+function wtConqYear(){if(!S||!S.alive||typeof wdEnsure!=='function')return;var c=wtConq(),w=wdEnsure();Object.keys(c).forEach(function(v){var q=c[v];if(q.y===curYear())return;
+    if(q.how==='vassal'&&q.by===S.village&&S.rank==='kage'){var t=ri(4000,9000);S.ryo+=t;log('📜 '+vname(v)+' pays you '+fmt(t)+' ryō in tribute.','good');}
+    var risk=q.how==='annex'?0.06:q.how==='vassal'?0.05:0.2;if(R()<risk){var cap=WT_CAPR[v];if(cap&&w.own[cap]!==undefined){w.own[cap]=v;delete c[v];log('🔥 Rebellion! '+vname(v)+' rises up and takes back its capital from '+vname(q.by)+'.',q.by===S.village?'bad':'info');if(q.by===S.village)w.rel[v]=-80;}}});}
+/* conquered villages are out of every war */
+if(typeof wfFronts==='function'){var _wtFrC=wfFronts;wfFronts=function(){return _wtFrC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
+if(typeof wmFoes==='function'){var _wtFoC=wmFoes;wmFoes=function(){return _wtFoC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
+var _wtOPC=wtOtherPairs;wtOtherPairs=function(){return _wtOPC.apply(this,arguments).filter(function(p){return !wtIsConq(p[0])&&!wtIsConq(p[1]);});};
+if(typeof wdVillages==='function'){var _wtVil=wdVillages;wdVillages=function(){var L=_wtVil.apply(this,arguments);try{var c=S&&S.world&&S.world.conq;if(c)L=L.filter(function(v){return !c[v];});}catch(e){}return L;};}
+/* checks: after spoils and captures, and every year */
+var _wtSpC=wtSpoils;wtSpoils=function(){var r=_wtSpC.apply(this,arguments);try{wtConqCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _wtCapC=wtCapture;wtCapture=function(){var r=_wtCapC.apply(this,arguments);try{wtConqCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+if(typeof wdPeace==='function'){var _wtPC=wdPeace;wdPeace=function(){var r=_wtPC.apply(this,arguments);try{wtConqCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+var _wtAgeC=ageUp;ageUp=function(){var a=S&&S.age;var r=_wtAgeC.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wtConqYear();wtConqCheck();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+/* the map: conquered villages are marked; the region panel says who holds them */
+if(typeof wdMapSVG==='function'){var _wtSVGc=wdMapSVG;wdMapSVG=function(){var h=_wtSVGc.apply(this,arguments);try{var c=S&&S.world&&S.world.conq;if(c)Object.keys(c).forEach(function(v){var V=VILLAGES[v]||{};if(!V.s)return;
+  var tag=c[v].how==='vassal'?' (vassal)':c[v].how==='annex'?' (annexed)':' (occupied)';h=h.split('>'+esc(V.s)+'</text>').join('>'+esc(V.s)+tag+'</text>');});}catch(e){}return h;};}
+var _wtCHTML=wtHTML;wtHTML=function(){var h=_wtCHTML.apply(this,arguments);try{var c=S&&S.world&&S.world.conq;if(c&&Object.keys(c).length){var s='<h3>🏯 Conquered villages</h3>'+Object.keys(c).map(function(v){var q=c[v];return '<div class="card muted">'+((VILLAGES[v]||{}).e||'')+' <b>'+esc(vname(v))+'</b>: '+({annex:'annexed by',vassal:'vassal of',occupy:'occupied by'}[q.how]||'conquered by')+' '+esc(vname(q.by))+' since '+q.y+'. It can rebel.</div>';}).join('');
+  var i=h.indexOf('<h3>Wars elsewhere</h3>');if(i<0)i=h.indexOf('<h3>Recent</h3>');if(i<0)i=h.lastIndexOf('<button class="btn" data-wt="map">');h=i>=0?h.slice(0,i)+s+h.slice(i):h+s;}}catch(e){}return h;};
+WT.conq=wtConq;WT.conqCheck=wtConqCheck;WT.conqYear=wtConqYear;WT.conqFate=wtConqFate;
+/* every land can be taken: once a village holds only its capital, winning a front against it takes the capital too (then it is
+   conquered). Unclaimed lands (Rivers, Frost, Hot Springs, the Uzushio ruins...) can be claimed by a Kage; AI villages claim them too. */
+if(typeof wdNb==='function'){var _wtNb=wdNb;wdNb=function(a,b){var r=_wtNb.apply(this,arguments);if(r||!S||b===S.village)return r;var L=wdRegionsOf(b);return L.length?L[0]:null;};}
+function wtUnclaimed(){var w=wdEnsure();return WR.filter(function(r){return w.own[r[0]]==='none';});}
+function wtClaim(rid){var w=wdEnsure();if(S.rank!=='kage'||w.ap<=0||S.ryo<10000)return;var r=WR.filter(function(q){return q[0]===rid;})[0];if(!r||w.own[rid]!=='none')return;
+  w.ap--;S.ryo-=10000;w.own[rid]=S.village;wdLog('🚩 You claim '+r[1]+' for '+vname(S.village)+' (10,000 ryō, 1 Kage action).','good');save();}
+var _wtYC=wtConqYear;wtConqYear=function(){_wtYC.apply(this,arguments);try{var w=wdEnsure(),un=wtUnclaimed();if(un.length&&R()<0.08){var r=pickA(un),vs=wdVillages().filter(function(v){return v!==S.village&&wdRegionsOf(v).length;});
+  if(vs.length){var v=pickA(vs);w.own[r[0]]=v;log('🚩 '+vname(v)+' claims the unclaimed land of '+r[1]+'.','info');}}}catch(e){if(window.SL_DEBUG)throw e;}};
+var _wtUHTML=wtHTML;wtHTML=function(){var h=_wtUHTML.apply(this,arguments);try{if(S&&S.rank==='kage'){var w=wdEnsure(),un=wtUnclaimed();if(un.length){var s='<h3>🚩 Unclaimed lands</h3><div class="muted" style="margin-bottom:6px">As Kage you can claim land nobody holds: 10,000 ryō and 1 Kage action ('+w.ap+'/3 left).</div>'+
+  un.map(function(r){return act('wt','claim|'+r[0],(WR_TER[r[4]]||'🗺️')+' Claim '+esc(r[1]),esc(r[2])+' · held by nobody',w.ap<=0||S.ryo<10000);}).join('');var i=h.lastIndexOf('<button class="btn" data-wt="map">');h=i>=0?h.slice(0,i)+s+h.slice(i):h+s;}}}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+var _wtActU=wtAct;wtAct=function(g){var p=String(g).split('|');if(p[0]==='claim'){wtClaim(p[1]);render();return;}return _wtActU.apply(this,arguments);};WT.act=wtAct;WT.claim=wtClaim;WT.unclaimed=wtUnclaimed;

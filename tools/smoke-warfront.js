@@ -8,7 +8,7 @@ ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT;const fail=m=>{console.error
 if(!WT)fail('no WT api');
 // 1. canon war: Konoha in the Second War (year 40)
 G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});let S=G.state();S.age=20;S.rank='jonin';S.level=50;
-let wars=WT.wars();const cw=wars.find(w=>w.kind==='c');if(!cw)fail('no canon war in year '+(20+20)+': '+JSON.stringify(wars.map(w=>w.k)));
+let wars=WT.wars();let cw=wars.find(w=>w.kind==='c');if(!cw)fail('no canon war in year '+(20+20)+': '+JSON.stringify(wars.map(w=>w.k)));
 if(cw.fronts.length<2)fail('canon fronts '+cw.fronts);
 let keys=WT.keys(cw);if(keys.length!==8)fail('want 8 keys, got '+keys.length);if(keys.some(q=>q.v==='village_konoha'))fail('own village key');
 console.log('canon war '+cw.n+', fronts '+cw.fronts.join(',')+', keys: '+keys.map(q=>q.n+(q.ep?' '+q.ep:'')+'('+q.t+(q.cid?',canon':'')+')').join('; '));
@@ -21,12 +21,12 @@ m.s.village_iwa=60;WT.attackEnd(cw,'village_iwa',nonCap,'win');if(S.world.own[no
 m.s.village_iwa=60;if(!WT.attackBlock(cw,'village_iwa',cap))fail('capital should be blocked below 85');
 m.s.village_iwa=90;if(WT.attackBlock(cw,'village_iwa',cap))fail('capital blocked at 90: '+WT.attackBlock(cw,'village_iwa',cap));
 WT.attackEnd(cw,'village_iwa',cap,'win');if(m.s.village_iwa!==100)fail('capital did not win the front');
-console.log('attack/territory OK ('+nonCap[1]+' taken, '+cap[1]+' stormed)');
+cw=WT.war(cw.k);console.log('attack/territory OK ('+nonCap[1]+' taken, '+cap[1]+' stormed)');
 // 3. a real attack and a real hunt resolve (fights auto-resolve headless), war actions spent
 WT.ensure().ap=3;const rs2=WT.regions('village_kumo');WT.setPost(cw.k,'village_kumo');WT.attack(cw.k,'village_kumo',rs2.find(r=>!WT.isCap('village_kumo',r))[0]);
 if(WT.ensure().ap!==2)fail('attack did not use an action');const q0=WT.keys(cw).find(q=>!q.dead);WT.hunt(cw.k,q0.id);if(WT.ensure().ap!==1)fail('hunt did not use an action');
 // 4. kill all 8: forced victory
-WT.keys(cw).forEach(q=>{if(!q.dead)WT.keyDown(cw.k+'|'+q.id);});if(WT.killed(cw)!==8)fail('killed '+WT.killed(cw));
+for(let g=0;g<5&&WT.killed(cw)<8;g++)WT.keys(cw).forEach(q=>{if(!q.dead){const ok=WT.keyDown(cw.k+'|'+q.id);}});if(WT.killed(cw)!==8)fail('killed '+WT.killed(cw)+' '+JSON.stringify(WT.keys(cw).map(q=>[q.n,q.v,q.dead]))+' fronts '+WT.war(cw.k).fronts);
 if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==40)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
 console.log('8 keys killed -> '+cw.n+' ends in '+S.wars.ww2.e+' ('+S.wars.ww2.out+')');
 // 5. world-map war: Kage declares war on Kusa, kills 8 keys, war is over
@@ -82,4 +82,13 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  if(!m.fd.village_iwa)fail('front not decided');if(!(G.world.regions('village_konoha').length>k0||S.log.slice(-2).some(l=>/reparations/.test(l.t))))fail('no spoils: '+S.log.slice(-2).map(l=>l.t));
  const L=WT.other(w.w);const x=L[0];m.o[x.a+'|'+x.b]=99;let tries=0;const n0=G.world.regions(x.a).length+G.world.regions(x.b).length;while(!(m.od&&m.od[x.a+'|'+x.b])&&tries++<30){m.o[x.a+'|'+x.b]=100;m.oy=0;WT.otherStep(w.w);}
  if(!(m.ods&&m.ods[x.a+'|'+x.b]))fail('other front spoils not given '+tries+' '+JSON.stringify(m.od)+' '+JSON.stringify(m.ods));console.log('spoils: '+S.log.slice(-3).map(l=>l.t).join(' / '));}
+// 13. v0.5.19: a village that loses all its land is conquered and leaves the war; capital falls last; unclaimed land can be claimed
+{G.newLife({name:'C',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='kage';S.level=60;S.ryo=1e6;
+ const wd=G.world.ensure();let w=WT.wars().find(q=>q.kind==='c');if(!w.fronts.includes('village_suna'))fail('no Suna front');
+ G.world.regions('village_suna').forEach(r=>{if(r[0]!=='suna')wd.own[r[0]]='village_konoha';});S.wmap.s.village_suna=100;WT.decideMine(w.w);
+ if(wd.own.suna!=='village_konoha')fail('capital not taken when it was the last land: '+wd.own.suna);if(!WT.conq().village_suna)fail('Suna not conquered');
+ w=WT.wars().find(q=>q.kind==='c');if(w.fronts.includes('village_suna'))fail('conquered Suna still a front');if(WT.other(w.w).some(x=>x.a==='village_suna'||x.b==='village_suna'))fail('conquered Suna in other fronts');
+ WT.conqFate('village_suna','vassal');const r0=S.ryo;WT.conqYear;const un=WT.unclaimed();if(!un.length)fail('no unclaimed land');wd.ap=3;WT.claim(un[0][0]);if(wd.own[un[0][0]]!=='village_konoha')fail('claim failed');
+ console.log('conquest: Suna conquered ('+WT.conq().village_suna.how+'), out of the war; claimed '+un[0][1]);
+ for(let i=0;i<5&&S.alive;i++)G.ageUp();}
 console.log('SMOKE-WARFRONT OK');

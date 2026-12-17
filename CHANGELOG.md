@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.20 — Conquest: every land can be annexed
+- A village that loses all its land is conquered: it leaves every war, its fronts end, war lines to it disappear, and the map marks it (annexed / vassal / occupied). The news tells you who conquered whom.
+- If your village conquers it and you are Kage, you choose: annex it (its shinobi join your forces; low rebellion risk), make it a vassal (yearly tribute), or occupy and plunder it (ryō now, high rebellion risk). Otherwise the conqueror decides.
+- Conquered villages can rebel and take back their capital; then they are free again.
+- Every land can be taken: once a village only holds its capital, winning a front against it takes the capital too. This works for your wars and for wars between other villages.
+- Unclaimed lands (Rivers, Frost, Hot Springs, the Uzushio ruins...) can be claimed by a Kage in the War tab (10,000 ryō, 1 Kage action). Other villages sometimes claim them too.
+- The War tab lists conquered villages.
 ## v0.5.19 — War, peace and treaties go to the council
 - As Kage, declaring war, betraying an ally, seeking an alliance or joining an ally's war now needs a council vote. If the council says no, you can drop the plan or overrule them by decree (standing cost, angry factions). After an approved war the map reopens on Forces.
 - The council also raises world matters by itself, and they change the world even when you are not the Kage:
