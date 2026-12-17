@@ -58,7 +58,7 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  if(n<lives*0.7)fail('too few all-out battles');if(!aw)fail('no awakenings');
  G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};
  const a=AO.awaken({fallen:[]});if(!/tomoe/.test(a||''))fail('sharingan awakening: '+a);}
-// 9. v0.5.9: Uzushio in the First War has no Konoha front; Ōnoki is not a child in year 16
+// 9. v0.5.11: Uzushio in the First War has no Konoha front; Ōnoki is not a child in year 16
 {G.newLife({name:'U',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=36;
  const w=WT.wars().find(q=>q.kind==='c');if(!w)fail('no war for Uzushio in year 16');if(w.fronts.includes('village_konoha'))fail('Uzushio has a Konoha front: '+w.fronts);
  console.log('Uzushio fronts in year 16: '+w.fronts.join(','));const a=16-ctx.ShinobiLife.canonAlive&&0;}

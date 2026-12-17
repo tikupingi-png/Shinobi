@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.11 — War front fixes
+- Allies are never enemy fronts. Uzushio shinobi no longer get a "Konoha front" (Konoha and Uzushio are allies until Uzushio falls), and villages you are allied with on the world map are left out too. Enemy Kage boss fights follow the same rule.
+- Ōnoki's age fixed: he is born in year 0, so he fights in the First War as a young shinobi (he was 3 before) and is about 90 in the Naruto era.
+
 ## v0.5.10 — Mastery capped by level + tree tap fix
 - Mastery is capped by your level instead of your rank (Tiku): LV 1-9 → mastery 1 (D/C), LV 10 → 2 (B), LV 20 → 3 (A), LV 30 → 4, LV 40 → 5 (S). Saved xp levels up as soon as you reach the level. Mastery above your cap is lowered once on load (jutsu stay learned).
 - The map and village labels call Uzushiogakure "Uzushio" (was "Eddies"); the region is "Land of Whirlpools".
@@ -9,10 +13,6 @@
 - Learning a jutsu no longer gives mastery (it snowballed: learn → level up → learn more, so 4-year-olds had everything).
 - Mastery now grows only from using jutsu in fights, practising and training, and it is capped by rank: Academy 1 (D/C), Genin 2 (B), Chūnin 3 (A), Special Jōnin 4, Jōnin/ANBU/Kage 5 (S). Extra mastery waits and levels up when you are promoted.
 - Saves still in the Academy have their mastery reset to 1 (jutsu already learned are kept).
-
-## v0.5.9 — War front fixes
-- Allies are never enemy fronts. Uzushio shinobi no longer get a "Konoha front" (Konoha and Uzushio are allies until Uzushio falls), and villages you are allied with on the world map are left out too. Enemy Kage boss fights follow the same rule.
-- Ōnoki's age fixed: he is born in year 0, so he fights in the First War as a young shinobi (he was 3 before) and is about 90 in the Naruto era.
 
 ## v0.5.8 — All-out battles
 - Every war has at least one all-out battle (50% chance each war year, certain by the second year). It comes when you age up, and waits in the War tab if you skip it.

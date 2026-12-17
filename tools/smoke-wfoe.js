@@ -45,7 +45,7 @@ console.log('wfoe 2: nobody dead, unborn, under 12 or killed (S.killed) is liste
   if(!(hw2.m>hw1.m+0.25&&hw3.m>=hw2.m-0.001))fail('Hiruzen WW1 strength '+hw1.m+' not below WW2 '+hw2.m+' / WW3 '+hw3.m);
   if(WF.prof(H,16).fight)fail('Hiruzen fights at 11');if(!WF.prof(H,17).fight)fail('Hiruzen cannot fight at 12');
   const zw1=WF.prof(Hz,19),zw2=WF.prof(Hz,40);if(!(zw1.age>=12&&zw1.age<=16&&/^(Genin|Chūnin)$/.test(zw1.title)&&zw2.m>zw1.m+0.2))fail('young Hanzō '+JSON.stringify(zw1)+' vs '+JSON.stringify(zw2));
-  const ow1=WF.prof(O,21),ow2=WF.prof(O,40),ow3=WF.prof(O,56);if(!ow1.fight||ow1.age<16)fail('Ōnoki fights in WW1 as a young shinobi (v0.5.9, Tiku): '+JSON.stringify(ow1));
+  const ow1=WF.prof(O,21),ow2=WF.prof(O,40),ow3=WF.prof(O,56);if(!ow1.fight||ow1.age<16)fail('Ōnoki fights in WW1 as a young shinobi (v0.5.11, Tiku): '+JSON.stringify(ow1));
   if(!(ow2.m>ow1.m&&ow3.m>=ow2.m))fail('Ōnoki strength not rising '+ow1.m+' '+ow2.m+' '+ow3.m);if(!WF.foes(w1,'village_iwa',21,true).some(F=>F.f.id===O.id))fail('young Ōnoki should be a WW1 foe');
   if(WF.rumours(w1,16,'village_iwa').some(t=>/Ōnoki, age [0-9],/.test(t)))fail('Ōnoki still a child rumour in WW1');
   // WW1 Hiruzen / Hanzō can be real opponents (Iwa/Ame players see Hiruzen on the Konoha front) and are on our side for Konoha
