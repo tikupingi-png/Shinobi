@@ -14,6 +14,12 @@ for(let i=0;i<12;i++){G.newLife({name:'P'+i,clan:['clan_uchiha','clan_hyuga','cl
 if(!n)fail('no kid reached 20');lvs.sort((a,b)=>a-b);
 console.log(n+' kids at 20: ranks '+JSON.stringify(ranks)+', LV '+lvs[0]+'-'+lvs[lvs.length-1]+' (median '+lvs[lvs.length>>1]+'), avg jutsu '+(js/n).toFixed(1)+', PL '+Math.min(...pls)+'-'+Math.max(...pls));
 if(lvs[lvs.length>>1]<20)fail('kids too weak');if(js/n<2)fail('kids learn too few jutsu');if(!ranks.chunin&&!ranks.jonin)fail('no kid above Genin');
+// 1b. prodigies (potential 1.5+) can match Kakashi: Genin 5, Chūnin 6, Jōnin ~12-13; normal kids stay slower
+{const ag={g:[],c:[],j:[]};let nj=0,N=20;for(let i=0;i<N;i++){G.newLife({name:'Q'+i,clan:'clan_hatake',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=24;S.level=40;G.fam.forceMarry();const k=G.fam.birth();k.pot=1.8;const seen={};
+  for(let y=0;y<16&&S.alive&&k.alive;y++){S.tp=5;G.ageUp();if(k.age>=4)HR.train(k.id);if(!seen[k.rank]){seen[k.rank]=k.age;}}
+  if(seen.genin!=null)ag.g.push(seen.genin);if(seen.chunin!=null)ag.c.push(seen.chunin);if(seen.jonin!=null){ag.j.push(seen.jonin);if(seen.jonin<=13)nj++;}}
+ const mn=a=>a.length?Math.min(...a):'-';console.log('prodigies: youngest Genin '+mn(ag.g)+', Chūnin '+mn(ag.c)+', Jōnin '+mn(ag.j)+'; Jōnin by 13: '+nj+'/'+N);
+ if(mn(ag.j)>13||nj<N/3)fail('prodigies do not reach Jōnin like Kakashi');if(mn(ag.g)<5||mn(ag.j)<12)fail('too young');}
 // 2. card shows rank/level/power + train button
 {G.newLife({name:'C',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=30;G.fam.forceMarry();const k=G.fam.birth();k.age=10;}const h=HR.famHTML();if(!/LV \d+/.test(h)||!/kidtrain/.test(h)||!/⚡/.test(h))fail('kid card missing info');console.log('kid card: OK');
 // 3. continue as the kid keeps level, rank, jutsu

@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.34 — Prodigy children (Kakashi pace)
+- Promotion ages now depend on a child's potential:
+  - 🌟 Exceptional: Academy at 4, Genin from 5, Chūnin from 6, Jōnin from 12, like Kakashi.
+  - Strong: Genin from 7, Chūnin from 10, Jōnin from 15.
+  - Normal and modest: unchanged (Genin 8, Chūnin 12, Jōnin 17).
+- Children can be trained from age 4.
+
 ## v0.5.33 — Cleaner menus
 - 🥷 Ninja tab: a sub-menu at the top (🎯 Missions · 🌀 Training · 🎒 Kit & health · 🏯 Village & clan) shows one group at a time instead of one very long page. Clan head, Kage powers, ANBU, Ranks & politics and Clan politics are all under 🏯 Village & clan.
 - 🗺️ The world map button now sits in the header next to ☰ and no longer covers the page. The doubled Map chip on the Kage card is gone.
