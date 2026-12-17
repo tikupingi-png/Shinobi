@@ -371,3 +371,12 @@ header{gap:8px}
 .wd-b .actchip{justify-content:center;text-align:center;min-height:40px;font-size:12px;padding:6px 6px}
 .p4-body>.mn-sub{margin:4px -14px 10px;top:-12px}
 .xpnext{cursor:pointer}.xpnext.mn-open{white-space:normal;overflow:visible}
+/* pop-ups: action buttons pinned to the bottom of the sheet */
+#mbox{scroll-padding-bottom:120px}
+#mbox .m-ft{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));margin:10px -16px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(25,21,31,0),var(--surface) 14px);z-index:3}
+#mbox .m-ft .btn{margin:0 0 7px;box-shadow:0 2px 10px #0006}#mbox .m-ft .btn:last-child{margin-bottom:0}
+#mbox>.chip:first-child{background:#3a0d16;border:1px solid #7a1a26;color:#ffb3bd;font-weight:700;letter-spacing:.3px;text-transform:uppercase;font-size:10px;padding:3px 8px}
+#mbox h3 .mn-vs{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+#mbox .mt{font-size:15px}
+#mbox .cb-grid[style*="margin-top"]{grid-template-columns:repeat(3,1fr)}
+#mbox .cb-grid[style*="margin-top"] .cbtn{justify-content:center;text-align:center;font-size:13px;min-height:44px;padding:8px 4px}

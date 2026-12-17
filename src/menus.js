@@ -78,10 +78,20 @@ function mnPol(){var el=$('p4scr');if(!el||!el.querySelector)return;var t=el.que
     Array.prototype.forEach.call(bd.querySelectorAll('.mn-grp'),function(w){w.style.display=w.getAttribute('data-pg')===MN.pg?'':'none';});bd.scrollTop=0;};});}
 function mnWatch(){if(typeof MutationObserver==='undefined'||MN.obs)return;var hook=function(){var el=$('p4scr');if(el&&!el._mnObs){el._mnObs=new MutationObserver(function(){try{mnPol();}catch(e){}});el._mnObs.observe(el,{childList:true});try{mnPol();}catch(e){}}};
   MN.obs=new MutationObserver(hook);MN.obs.observe(document.body,{childList:true});hook();}
+/* Pop-ups: action buttons stay in view (sticky footer), fight titles name the enemy, no doubled title line in the fight log */
+function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector||bx.querySelector('.m-ft,.mn-done'))return;
+  var ks=Array.prototype.slice.call(bx.children),tr=[];for(var i=ks.length-1;i>=0;i--){if(ks[i].tagName==='BUTTON'&&ks[i].classList.contains('btn'))tr.unshift(ks[i]);else break;}
+  var h3=bx.querySelector('h3'),sides=bx.querySelectorAll('.cb-side');
+  if(h3&&sides.length>1){var en=(sides[1].querySelector('b')||{}).textContent||'',tt=(h3.textContent||'').replace(/^⚔️\s*/,'').trim();
+    if(en&&tt.toLowerCase().indexOf(en.toLowerCase())<0&&en.toLowerCase().indexOf(tt.toLowerCase().replace(/^\S+\s/,''))<0)h3.insertAdjacentHTML('beforeend',' <small class="mn-vs">vs '+esc(en)+'</small>');
+    var lg=bx.querySelector('.cb-log');if(lg&&lg.firstChild&&(lg.firstChild.textContent||'').trim()===(h3.firstChild&&h3.firstChild.textContent||'').trim())lg.firstChild.style.display='none';}
+  var mk=document.createElement('i');mk.className='mn-done';mk.style.display='none';bx.appendChild(mk);
+  if(!tr.length||tr.length>5)return;var ft=document.createElement('div');ft.className='m-ft';tr.forEach(function(b){ft.appendChild(b);});bx.insertBefore(ft,mk);}
+function mnModalWatch(){var bx=$('mbox');if(!bx||typeof MutationObserver==='undefined'||bx._mnObs)return;bx._mnObs=new MutationObserver(function(){try{mnModal();}catch(e){}});bx._mnObs.observe(bx,{childList:true});}
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnHeader();mnNinja();}catch(e){if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};
   var _mnMenu=menu;menu=function(){var r=_mnMenu.apply(this,arguments);try{mnMenu();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
   try{if($('menu-btn'))$('menu-btn').onclick=menu;}catch(e){}
-  try{mnWatch();}catch(e){}
+  try{mnWatch();mnModalWatch();mnModal();}catch(e){}
   mnApply();},0);

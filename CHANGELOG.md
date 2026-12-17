@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.35 — Cleaner pop-ups
+- The buttons of a pop-up (Continue, your choices) stay pinned at the bottom of the sheet. Long pop-ups like "📅 Age 8 — your year" no longer hide Continue below the fold.
+- Fights say who you are fighting: "⚔️ Enter the exams vs Exam rival", "⚔️ Sound ninja vs Sound Jōnin". The fight log no longer repeats the title as its first line.
+- Fight buttons: 🛡️ Hold off, 🏃 Flee and ⏩ Auto-resolve sit in one row.
+- Event tags (clan story, Succession, Rival clan…) are small red labels above the title; story text is a little bigger.
+
 ## v0.5.34 — Prodigy children (Kakashi pace)
 - Promotion ages now depend on a child's potential:
   - 🌟 Exceptional: Academy at 4, Genin from 5, Chūnin from 6, Jōnin from 12, like Kakashi.
