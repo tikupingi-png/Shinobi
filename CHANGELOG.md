@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.5.39 — New Mangekyō system
+- Your Mangekyō = your god-pair pattern (its two eye abilities stay) + one real canon power: Tsukuyomi, Amaterasu, Kamui or Kotoamatsukami. The 12 invented "unique powers" are gone; old saves turn theirs into the canon twin (mastery kept) with a pop-up.
+- Amaterasu users also shape the black flames (Enton: Kagutsuchi) from Adept eye mastery (25).
+- Kotoamatsukami ends a fight once (your one fight-ender for that fight), then needs 10 years to recharge.
+- Susanoo grows by itself: Ribcage when you awaken, Skeletal at eye mastery 25, Armoured at 50, Perfect with the Eternal Mangekyō (and mastery 50).
+- One strain rule: each eye use adds strain, strain fades every year, and above 70 strain each eye use can blind you. The separate per-power blindness roll is gone.
+- Eternal Mangekyō: from a relative's eyes (as before) or by taking the eyes of a Mangekyō user you killed (50% transplant). You inherit one of their canon powers (Itachi's eyes give Tsukuyomi).
+- Every awakening (any bloodline) now says how it happened in its pop-up and in your life timeline, e.g. "Grief over this tore something open behind your eyes: Your brother Kenji died on a mission." All-out battles name the comrade who fell.
+
 ## v0.5.37 — Village news and fair story fights
 - Village-interest neglect ("⚠️ Neglected Academy…") is only reported to the Kage and council members. Other adults sometimes hear it as village news; children no longer see it.
 - Story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets Zabuza at about +8 levels, a hard fight you can hold off, not a level-46 wall). The Chūnin Exam rival is now your own rank. Canon characters keep their real strength.

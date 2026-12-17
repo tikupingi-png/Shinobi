@@ -14,7 +14,7 @@ G.newLife({name:'A',clan:'clan_senju',village:'village_konoha',sex:'m',by:40});l
 G.newLife({name:'B',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});S=G.state();S.age=25;S.level=40;S.stats=JSON.parse(JSON.stringify(S.stats));const hn=CB.playerFighter().maxhp;
 console.log('Senju max HP '+hs+' vs Nara '+hn);if(!(hs>hn*1.1))fail('Senju HP not boosted');
 // every Mangekyō power fires in auto fights without errors (player rolled powers + NPC canon)
-ctx.SL_DEBUG=true;const pool=['lunar_reverie','ashen_pyre','cinder_shaping','void_slip','silent_command','mirror_break','blood_tether','stilled_hours','hollow_echo','rending_gaze','omen_sight','twin_moons'];
+ctx.SL_DEBUG=true;const pool=G.mku.pool;
 let wins=0,fights=0;for(const id of pool){ctx.SL_FORCE_MKU=id;G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});S=G.state();S.age=30;S.level=60;S.rank='jonin';
   try{G.mk&&G.mk.awaken?G.mk.awaken():null;}catch(e){}
   for(let i=0;i<3;i++){const c=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});CB.autoResolve(c);fights++;if(c.res==='win')wins++;}}

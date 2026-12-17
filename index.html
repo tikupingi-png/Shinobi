@@ -677,7 +677,8 @@ function awaken(id,why){
   var k=D.kgs[id];
   log('✨ '+(why?why+' ':'')+'You awakened the '+k.name+(k.jp?' ('+k.jp+')':'')+'!','kg');
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
-  queueModal({title:'✨ '+k.name+' awakened',text:k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
+  if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.38: every awakening says how it happened
+  queueModal({title:'✨ '+k.name+' awakened',text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
   if(id==='kg_mangekyo_sharingan')assignMangekyo();
   return true;
 }
@@ -710,7 +711,7 @@ function yearlyAwakening(){
   // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
   if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&S.trauma>0){
     var p=S.trauma>=50?MK_TRIGGER_BASE:MK_TRIGGER_MILD;
-    if(R()<p)awaken('kg_mangekyo_sharingan','Grief tears something open behind your eyes.');
+    if(R()<p){var mw=typeof msWhyText==='function'?msWhyText():null;awaken('kg_mangekyo_sharingan',mw?'Grief over this tore something open behind your eyes: "'+mw+'"':'Grief tears something open behind your eyes.');} // v0.5.38: names the cause
   }
   S.trauma=Math.max(0,S.trauma-30);
 }
@@ -1005,7 +1006,7 @@ function applyFx(fx,label){
     var mode=fx.kg_roll[id];
     if(mode==='hint'){log('A strange warmth in your chakra… ('+(D.kgs[id]?D.kgs[id].name:id)+')','kg');return;}
     if(id==='kg_eternal_mangekyo_sharingan'){var d=S.family.filter(function(f){return f.mk&&!f.alive;})[0];if(d)emsOffer(d);return;}
-    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);}return;}
+    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);S.mkWhy={t:label||'what just happened',age:S.age};S._trS=S.trauma;}return;}
     if(KG_REQ[id]&&!KG_REQ[id]())return;
     if(id==='kg_sharingan'&&S.age<8)return;
     if(S.destiny[id]||R()<kgTriggerChance(id))awaken(id);
@@ -1029,7 +1030,7 @@ function kgTriggerChance(id){
 function runClanEvent(e){
   e=evVariant(e);if(!e)return; // v0.2.28: Uzushio fall gate
   S.done[e.id]=1; addMerit(1);
-  queueModal({title:e.name,text:e.desc,tag:CLAN[S.clan].name+' · '+(e.type||'event').replace('_',' '),choices:e.choices.map(function(ch){return {text:ch.text,fn:function(){applyFx(ch.fx);log('<b>'+esc(e.name)+'.</b> '+esc(ch.out||ch.text),'info');}};})});
+  queueModal({title:e.name,text:e.desc,tag:CLAN[S.clan].name+' · '+(e.type||'event').replace('_',' '),choices:e.choices.map(function(ch){return {text:ch.text,fn:function(){applyFx(ch.fx,e.name+': '+(ch.out||ch.text));log('<b>'+esc(e.name)+'.</b> '+esc(ch.out||ch.text),'info');}};})});
 }
 function feudEncounter(){
   var c=CLAN[S.clan]; if(!c.rival||!c.rival.clan)return;
@@ -1383,7 +1384,7 @@ function playerFighter(){
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
-  var eyes=[]; if(S.mk&&!S.blind){var uq=MKU.eyes();if(uq)eyes.push(uq);var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
+  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
     if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S.mk.inh.m;},side:0,inh:true});}}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
@@ -3764,14 +3765,17 @@ var MKU_AB={ // kind = combat behaviour; pw = power multiplier on basePow; cp = 
   omen_sight:{n:'Omen Sight',from:'original',kind:'curse',pw:0.7,cp:11,vs:8,cd:4,d:'Marks the foe with an omen: their defence and attack fall, your crits sharpen.'},
   twin_moons:{n:'Twin Moons',from:'original',kind:'twin',pw:0.95,cp:13,vs:10,cd:3,d:'Two crescent cuts of light from both eyes in one breath.'},
   // canon signatures (NPCs only; the player pool uses the distinct names above)
-  tsukuyomi:{n:'Tsukuyomi',from:'canon',kind:'trance',pw:1.7,cp:14,vs:0,cd:4,d:'A world of the user\u2019s making.'},
-  amaterasu:{n:'Amaterasu',from:'canon',kind:'pyre',pw:1.5,cp:14,vs:0,cd:4,d:'Black flames that burn until nothing is left.'},
-  enton:{n:'Enton: Kagutsuchi',from:'canon',kind:'shaper',pw:1.4,cp:12,vs:0,cd:3,d:'Shapes the black flames into blades and shields.'},
-  kamui:{n:'Kamui',from:'canon',kind:'phase',pw:1.2,cp:11,vs:0,cd:3,d:'Warps through space; attacks pass through.'},
-  kotoamatsukami:{n:'Kotoamatsukami',from:'canon',kind:'command',pw:0.6,cp:18,vs:0,cd:6,d:'The ultimate genjutsu: the target thinks they chose it.'},
+  tsukuyomi:{n:'Tsukuyomi',from:'canon',kind:'trance',pw:1.7,cp:14,vs:12,cd:4,d:'A world of the user\u2019s making.'},
+  amaterasu:{n:'Amaterasu',from:'canon',kind:'pyre',pw:1.5,cp:14,vs:12,cd:4,d:'Black flames that burn until nothing is left.'},
+  enton:{n:'Enton: Kagutsuchi',from:'canon',kind:'shaper',pw:1.4,cp:12,vs:9,cd:3,d:'Shapes the black flames into blades and shields.'},
+  kamui:{n:'Kamui',from:'canon',kind:'phase',pw:1.2,cp:11,vs:10,cd:3,d:'Warps through space; attacks pass through.'},
+  kotoamatsukami:{n:'Kotoamatsukami',from:'canon',kind:'command',pw:0.6,cp:18,vs:16,cd:6,d:'The ultimate genjutsu: the target thinks they chose it.'},
   susanoo:{n:'Susanoo',from:'canon',kind:'bulwark',pw:1.3,cp:14,vs:0,cd:4,d:'A giant spectral warrior.'},
 };
-var MKU_POOL=['lunar_reverie','ashen_pyre','cinder_shaping','void_slip','silent_command','mirror_break','blood_tether','stilled_hours','hollow_echo','rending_gaze','omen_sight','twin_moons'];
+/* v0.5.38 new Mangekyō system (Tiku: "use the ones already in the game"): the player's eye power is one of the canon powers. The 12 invented
+   powers above stay only so old saves can be converted (MKU_OLD); nobody new gets them. Amaterasu holders also gain Enton: Kagutsuchi at Adept. */
+var MKU_POOL=['tsukuyomi','amaterasu','kamui','kotoamatsukami'];
+var MKU_OLD={lunar_reverie:'tsukuyomi',stilled_hours:'tsukuyomi',hollow_echo:'tsukuyomi',omen_sight:'tsukuyomi',ashen_pyre:'amaterasu',cinder_shaping:'amaterasu',blood_tether:'amaterasu',rending_gaze:'amaterasu',twin_moons:'amaterasu',void_slip:'kamui',mirror_break:'kamui',silent_command:'kotoamatsukami'};
 var MKU_OWNERS={char_itachi_uchiha:['tsukuyomi','amaterasu','susanoo'],char_shisui_uchiha:['kotoamatsukami'],char_obito_uchiha:['kamui'],char_kakashi_hatake:['kamui'],
   char_sasuke_uchiha:['amaterasu','enton','susanoo'],char_madara_uchiha:['susanoo'],char_izuna_uchiha:['susanoo']};
 var MKU_STAGES=['Awakened','Adept','Master','Grandmaster'];
@@ -3794,8 +3798,7 @@ function mkuStage(m){return Math.min(3,Math.floor((m||0)/25));}
 function mkuEMS(){return hasKG('kg_eternal_mangekyo_sharingan');}
 function mkuCost(a,f,mast){return Math.max(1,Math.round(f.maxch*a.cp/100*(mast?0.85:1)));}
 function mkuRisk(){ // chance per use that the eyes give out; grows with lifetime uses and with strain; Mastery slows the growth
-  if(!mkuHas()||mkuEMS())return 0; var u=S.mk.u,g=mkuMastered()?0.5:1;
-  return clamp(0.01+0.0025*g*(u.uses||0)+0.0006*Math.max(0,(S.strain||0)-40),0,0.35);}
+  if(!mkuHas()||mkuEMS())return 0; return clamp(((S.strain||0)-70)/200,0,0.25);} // v0.5.38: one strain rule (risk only above 70 strain, see msys.js)
 function mkuRoll(why){
   if(!S||!S.mk||S.mk.u)return null;
   var f=typeof window!=='undefined'&&window.SL_FORCE_MKU,id=(f&&MKU_AB[f]&&MKU_POOL.indexOf(f)>=0)?f:pickA(MKU_POOL),a=MKU_AB[id];
@@ -3803,14 +3806,22 @@ function mkuRoll(why){
   var n=findNode('st_mku_'+id); if(n&&!S.learned[n.id])S.learned[n.id]=1; // the power itself is free; Mastery is learned with SP
   if(why==='migrate')log('👁️ Your Mangekyō has settled into one personal power: '+a.n+' ('+a.d+')','kg');
   else log('🩸 Your Mangekyō carries one power no one else has: '+a.n+'.','kg');
-  queueModal({title:'🩸 Unique Mangekyō: '+a.n,text:a.d+'\n\n'+(a.from==='original'?'An original eye power.':'A canon-style eye power.')+' It is yours for life and cannot be swapped.\n\nDrawbacks: it costs '+a.cp+'% of your chakra, each use strains your eyes (+'+a.vs+'), and every use raises the chance that your eyes give out for good. An Eternal Mangekyō ends the strain and the blindness.\n\nFind it in the Skills tab: Mangekyō · '+a.n+'.',choices:[{text:'Accept this power'}]});
+  queueModal({title:'🩸 Mangekyō power: '+a.n,text:a.d+'\n\nAlongside your two pattern abilities, your eyes hold '+a.n+'. It is yours for life.'+(id==='amaterasu'?' At Adept eye mastery (25) you can also shape the black flames: Enton: Kagutsuchi.':'')+(id==='kotoamatsukami'?' It ends a fight outright (your one fight-ender), then needs 10 years to recharge.':'')+'\n\nSusanoo grows with your eye mastery: Ribcage now, Skeletal at 25, Armoured at 50, Perfect with the Eternal Mangekyō.\n\nEach use costs '+a.cp+'% chakra and +'+a.vs+' eye strain. Strain fades each year; above 70 strain every use risks blindness. An Eternal Mangekyō ends strain and blindness.',choices:[{text:'Accept your eyes'}]});
   return a;
 }
 function mkuChildClean(s){ // a new generation (heir / Switch to child) never carries the parent's power or unique-power nodes
   if(!s)return s; if(s.mk&&s.mk.u&&s.mk.u.gen!=null&&s.mk.u.gen!==s.gen)delete s.mk.u;
   if(s.learned&&!(s.mk&&s.mk.u))Object.keys(s.learned).forEach(function(k){if(k.indexOf('st_mku_')===0)delete s.learned[k];});
   return s;}
-function mkuEnsure(s){var keep=S;S=s;try{if(S&&S.mk&&S.mk.u&&!(MKU_AB[S.mk.u.id]&&MKU_POOL.indexOf(S.mk.u.id)>=0)){delete S.mk.u;} // saved power with an unknown id: repaired by one fresh roll
+function mkuMigrate(){ // v0.5.38: an invented power from an older save becomes its canon twin, keeping mastery and uses
+  var u=S.mk.u,nw=MKU_OLD[u.id];if(!nw)return;var old=MKU_AB[u.id];
+  ['','_m'].forEach(function(x){if(S.learned&&S.learned['st_mku_'+u.id+x]){delete S.learned['st_mku_'+u.id+x];S.learned['st_mku_'+nw+x]=1;}});
+  u.id=nw;if(S.learned)S.learned['st_mku_'+nw]=1;
+  log('🩸 New Mangekyō system: your '+old.n+' is now '+MKU_AB[nw].n+' (mastery '+(u.m||0)+' kept).','kg');
+  queueModal({title:'🩸 Mangekyō updated',text:'The Mangekyō now uses the real canon powers. Your '+old.n+' became '+MKU_AB[nw].n+'. Your mastery ('+(u.m||0)+') and your two pattern abilities stay.\n\n'+MKU_AB[nw].d,choices:[{text:'Continue'}]});}
+function mkuEnsure(s){var keep=S;S=s;try{if(S&&S.mk&&S.mk.u&&MKU_OLD[S.mk.u.id])mkuMigrate();
+    if(S&&S.mk&&S.mk.u2&&!MKU_AB[S.mk.u2])delete S.mk.u2;
+    if(S&&S.mk&&S.mk.u&&!(MKU_AB[S.mk.u.id]&&MKU_POOL.indexOf(S.mk.u.id)>=0)){delete S.mk.u;} // saved power with an unknown id: repaired by one fresh roll
     if(S&&S.mk&&!S.mk.u)mkuRoll('migrate');}finally{S=keep;}return s;} // old saves with a Mangekyō and no power: one roll, once
 /* ---- combat ---- */
 function mkuFire(c,f,o,a,stg,mast,pl){
@@ -3834,14 +3845,18 @@ function mkuFire(c,f,o,a,stg,mast,pl){
 function mkuEyes(){ // the player's unique power as a combat action (same shape as the pair eyes, so the existing menus and auto-fight pick it up)
   if(!mkuHas()||S.blind)return null; var a=MKU_AB[S.mk.u.id],mast=mkuMastered(),mx=chFor(S.level,S.stats.chakra_reserve);
   var stages=MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*a.cp/100*(mast?0.85:1))),vs:a.vs};});
-  return {id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S.mk.u.m;},side:0,uq:true};
+  var out=[{id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S.mk.u.m;},side:0,uq:true}];
+  function extra(key,id){var b=MKU_AB[id];if(!b)return;out.push({id:key,name:b.n,eye:{stages:MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*b.cp/100)),vs:b.vs};})},m:function(){return S.mk.u.m;},side:0,uq:true});}
+  if(S.mk.u.id==='amaterasu'&&mkuStage(S.mk.u.m)>=1)extra('eye:k','enton');
+  if(S.mk.u2&&S.mk.u2!==S.mk.u.id)extra('eye:i',S.mk.u2);
+  return out;
 }
 function mkuUsePlayer(c,f,o){
   var a=MKU_AB[S.mk.u.id],mast=mkuMastered(),stg=mkuStage(S.mk.u.m),cc=mkuCost(a,f,mast);
   f.ch-=cc; f.cds['eye:u']=Math.max(1,a.cd-(mast?1:0)); if(!mkuEMS())f.strain=Math.min(120,f.strain+a.vs);
   mkuFire(c,f,o,a,stg,mast,true);
   S.mk.u.uses=(S.mk.u.uses||0)+1; S.mk.u.m=clamp(S.mk.u.m+2,0,100);
-  if(!mkuEMS()&&!S.blind&&R()<mkuRisk()){S.blind=true;c.log.push('🌑 Your eyes bleed and go dark. The Mangekyō has blinded you.');log('🌑 Using '+a.n+' cost you your sight. You are blind.','bad');}
+  // v0.5.38: blindness is rolled once per eye use from fight strain in msys.js
 }
 function mkuNpcReady(f,id){var a=MKU_AB[id];return a&&f.ch>=Math.round(f.maxch*a.cp/100)&&!(f.cds['mku:'+id]>0);}
 function mkuAiPick(f){var ready=(f.mku||[]).filter(function(id){return mkuNpcReady(f,id);});if(ready.length&&R()<0.4)return 'mku:'+pickA(ready);return null;}
@@ -3859,7 +3874,11 @@ function mkuEyeHTML(){
   var u=S.mk.u,a=MKU_AB[u.id],stg=mkuStage(u.m),mast=mkuMastered(),risk=mkuRisk();
   return '<div class="mku-card" style="margin-top:10px;padding:9px 10px;border:1px solid var(--bad);border-radius:10px;background:rgba(150,16,22,.12)"><b>🩸 Unique power — '+esc(a.n)+'</b> <span class="chip d">'+(a.from==='original'?'Original':'Canon-style')+'</span><span class="chip">permanent</span>'+(mast?'<span class="chip ok">Mastered</span>':'')+
     '<div class="muted">'+esc(a.d)+'</div><div class="muted">Stage: '+MKU_STAGES[stg]+' · Mastery '+u.m+'/100</div>'+relBarPos(u.m)+
-    '<div class="muted" style="margin-top:5px">Costs '+Math.round(a.cp*(mast?0.85:1))+'% chakra · strain +'+a.vs+' per use · '+(mkuEMS()?'no blindness risk (Eternal Mangekyō)':'blindness risk <b>'+Math.round(risk*100)+'%</b> per use, growing ('+(u.uses||0)+' uses so far)')+'</div></div>';
+    '<div class="muted" style="margin-top:5px">Costs '+Math.round(a.cp*(mast?0.85:1))+'% chakra · strain +'+a.vs+' per use · '+(mkuEMS()?'no strain or blindness (Eternal Mangekyō)':'strain '+Math.round(S.strain||0)+'/100'+(risk>0?' · blindness risk <b>'+Math.round(risk*100)+'%</b> per use (strain over 70)':' · safe below 70 strain'))+'</div>'+
+    (u.id==='amaterasu'?'<div class="muted">🔥 Enton: Kagutsuchi '+(stg>=1?'unlocked':'unlocks at Adept (mastery 25)')+'</div>':'')+
+    (u.id==='kotoamatsukami'?'<div class="muted">🌀 '+(u.koto!=null&&S.age-u.koto<10?'Recharging: ready at age '+(u.koto+10):'Ready to rewrite a mind (ends a fight)')+'</div>':'')+
+    (S.mk.u2&&MKU_AB[S.mk.u2]?'<div class="muted">♾️ Inherited power: '+esc(MKU_AB[S.mk.u2].n)+'</div>':'')+
+    (typeof msSusLine==='function'?msSusLine():'')+'</div>';
 }
 var MKU={childClean:mkuChildClean,ab:MKU_AB,pool:MKU_POOL,owners:MKU_OWNERS,roll:mkuRoll,ensure:mkuEnsure,canon:mkuCanon,risk:mkuRisk,has:mkuHas,eyes:mkuEyes,usePlayer:mkuUsePlayer,useNpc:mkuUseNpc,aiPick:mkuAiPick,train:mkuTrain,charLine:mkuCharLine,famTag:mkuFamTag,eyeHTML:mkuEyeHTML,fire:mkuFire,inject:mkuInject};
 
@@ -5464,7 +5483,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.37';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.38';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7024,8 +7043,9 @@ mkuFire=function(c,f,o,a,stg,mast,pl){
   else if(k==='shaper'){hit(1);var sv=Math.round(f.maxhp*(0.15+0.03*stg)*(mast?1.25:1));f.shield+=sv;f.shT=Math.max(f.shT,3);txt.push('+'+sv+' flame shield');}
   else if(k==='phase'){hit(1);f.phase=2;txt.push('the next hit passes through');}
   else if(k==='command'){
-    if(f.kotoUsed){hit(1);o.skip=Math.max(o.skip,1);txt.push('the order lands: no action');}
-    else{f.kotoUsed=1;var huge=o.maxhp>=f.maxhp*2.2;if(huge){hit(1);o.skip=Math.max(o.skip,1);txt.push('their will is too strong to rewrite');}else{o.hp=0;c.sealed=o.isP?'p':'e';txt.push(T+(pl?' turns':' turn')+' to '+(pl?'your':'their')+' side. The fight is over');}}}
+    var kRest=pl&&S&&S.mk&&S.mk.u&&S.mk.u.koto!=null&&S.age-S.mk.u.koto<10; // v0.5.38: Kotoamatsukami needs 10 years to recharge, and counts as the one fight-ender
+    if(f.kotoUsed||f.feUsed||kRest){hit(1);o.skip=Math.max(o.skip,1);txt.push(kRest?'Kotoamatsukami is still recharging (ready at age '+(S.mk.u.koto+10)+'): the order only stalls them':f.feUsed&&!f.kotoUsed?'you already used your fight-ender: the order only stalls them':'the order lands: no action');}
+    else{f.kotoUsed=1;f.feUsed=1;if(pl&&S&&S.mk&&S.mk.u)S.mk.u.koto=S.age;var huge=o.maxhp>=f.maxhp*2.2;if(huge){hit(1);o.skip=Math.max(o.skip,1);txt.push('their will is too strong to rewrite');}else{o.hp=0;c.sealed=o.isP?'p':'e';txt.push(T+(pl?' turns':' turn')+' to '+(pl?'your':'their')+' side. The fight is over');}}}
   else if(k==='reflect'){hit(1);f.refl=0.5;f.reflT=2;f.guard=Math.max(f.guard>1?0.6:f.guard,0.6);txt.push('guarding 60% of the next hit');}
   else if(k==='drain'){r=hit(1);if(r&&r.dmg>0){var hl=Math.round(r.dmg*0.5);f.hp=Math.min(f.maxhp,f.hp+hl);txt.push('heals '+hl);}}
   else if(k==='slow'){hit(1);addMod(o,'dodge',-20,3);addMod(o,'atk',-15,3);Object.keys(f.cds).forEach(function(q){if(f.cds[q]>0)f.cds[q]--;});txt.push('time thickens around them');}
@@ -8227,7 +8247,7 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   var ds=Object.keys(S.destiny||{}).filter(function(id){return !hasKG(id)&&D.kgs[id]&&id.indexOf('mangekyo')<0&&id.indexOf('eternal')<0&&!(KG_REQ[id]&&!KG_REQ[id]());});
   if(ds.length){var id=pickA(ds);if(awaken(id,why))return 'Awakening: '+D.kgs[id].name;}
   if(hasKG('kg_sharingan')&&kgStage('kg_sharingan')<3){var st=D.kgs.kg_sharingan.stages,nx=st[kgStage('kg_sharingan')+1];addMastery('kg_sharingan',Math.max(5,(nx?nx.th:0)-S.kg.kg_sharingan.mastery));return 'Your Sharingan gains a tomoe';}
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Watching '+r.fallen[0].n+' fall beside you,'))return 'Mangekyō Sharingan';}
+  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+r.fallen[0].n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
   try{var mk=pickA(Object.keys(mtEnsure()).filter(function(x){return x.indexOf('eye:')<0;}));if(mk){mtAdd(mk,60,'all-out battle');return 'Breakthrough: '+mtName(mk).replace(/^\S+ /,'')+' mastery +60';}}catch(e){}
@@ -9177,6 +9197,71 @@ setTimeout(function(){if(HEADLESS)return;
   try{mnWatch();mnModalWatch();mnModal();}catch(e){}
   mnApply();},0);
 
+/* ---------- v0.5.38 new Mangekyō system (msys.js, last module) — Tiku: "make a new MS system, use the ones already in the game, if something awakens tell me how".
+   Your Mangekyō = your god-pair pattern (its 2 eye abilities, kept as Tiku chose) + ONE canon power (Tsukuyomi, Amaterasu, Kamui or Kotoamatsukami, mkuniq.js).
+   - Amaterasu holders also shape the flames (Enton: Kagutsuchi) from Adept eye mastery (25).
+   - Kotoamatsukami ends a fight once (it is your one fight-ender) and then recharges for 10 years (mkboost.js).
+   - Susanoo grows by itself with eye mastery: Ribcage at awakening, Skeletal at 25, Armoured at 50, Perfect with the Eternal Mangekyō.
+   - One strain rule: every eye use adds strain, strain fades each year, and above 70 strain each eye use risks blindness ((strain-70)/200).
+   - Eternal Mangekyō: a relative's eyes (as before) or the eyes of a Mangekyō user you killed; 50% transplant success; you inherit one of their canon powers.
+   - Every awakening says how it happened: the trauma that caused it is remembered (S.mkWhy) from the log line that raised trauma. ---------- */
+var MS_EMS='kg_eternal_mangekyo_sharingan';
+var MS_SUS=[['st_uchiha_susanoo_ribcage',0,'Ribcage'],['st_uchiha_susanoo_skeletal',25,'Skeletal'],['st_uchiha_susanoo_armoured',50,'Armoured'],['st_uchiha_susanoo_perfect',50,'Perfect',1]];
+function msWhyText(){var w=S&&S.mkWhy;if(w&&w.t&&(w.age==null||S.age-w.age<=1))return String(w.t).replace(/<[^>]+>/g,'');return null;}
+/* remember what raised trauma (deaths, killings, horrors), so an awakening can name it */
+var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
+  try{if(S&&typeof t==='string'){var tr=+S.trauma||0;if(tr>(+S._trS||0)+0.5&&!/awaken|Mangeky/i.test(t))S.mkWhy={t:t.replace(/^[^A-Za-z<]+/,''),age:S.age};S._trS=tr;}}catch(e){}
+  return r;};
+function msEyeM(){if(!S||!S.mk)return 0;var m=(S.mk.m||[0,0]).slice();if(S.mk.u)m.push(S.mk.u.m||0);if(S.mk.inh)m.push(S.mk.inh.m||0);return Math.max.apply(null,m.concat([0]));}
+function msSusSync(quiet){
+  if(!S||!S.mk||!S.learned||!hasKG('kg_mangekyo_sharingan'))return [];var m=msEyeM(),ems=hasKG(MS_EMS),got=[];
+  MS_SUS.forEach(function(x){if(S.learned[x[0]]||!findNode(x[0]))return;if(m>=x[1]&&(!x[3]||ems)){S.learned[x[0]]=1;got.push('Susanoo: '+x[2]);}});
+  if(got.length&&!quiet){log('🩸 '+got.join(', ')+' unlocked (eye mastery '+m+(ems?', Eternal Mangekyō':'')+').','kg');if(typeof tlAdd==='function')tlAdd('🩸 '+got.join(', ')+' unlocked.','kg');}
+  return got;}
+function msSusLine(){var m=msEyeM(),ems=hasKG(MS_EMS);
+  return '<div class="muted">🛡️ Susanoo: '+MS_SUS.map(function(x){var has=S.learned&&S.learned[x[0]];return (has?'✅ ':'🔒 ')+x[2]+(has?'':x[3]?' (Eternal Mangekyō'+(m<x[1]?' + mastery '+x[1]:'')+')':' (mastery '+x[1]+')');}).join(' · ')+'</div>';}
+/* awakening: Ribcage Susanoo at once, and the pop-up already says how (game.js awaken) */
+var _msAssign=assignMangekyo;assignMangekyo=function(){var r=_msAssign.apply(this,arguments);try{msSusSync(true);}catch(e){}return r;};
+var _msAge=ageUp;ageUp=function(){var r=_msAge.apply(this,arguments);try{if(S&&S.alive)msSusSync(false);}catch(e){}return r;};
+if(typeof trainKG==='function'){var _msTK=trainKG;trainKG=function(id){var r=_msTK.apply(this,arguments);try{if(id==='mk')msSusSync(false);}catch(e){}return r;};}
+/* combat: Kagutsuchi / inherited power actions, and the one blindness roll per eye use */
+function msUse(c,f,o,act){
+  var id=act==='eye:k'?'enton':S.mk.u2,a=MKU_AB[id];if(!a)return;var stg=mkuStage(S.mk.u.m),cc=Math.max(1,Math.round(f.maxch*a.cp/100));
+  f.ch-=cc;f.cds[act]=a.cd;if(!hasKG(MS_EMS))f.strain=Math.min(120,f.strain+a.vs);
+  mkuFire(c,f,o,a,stg,false,true);S.mk.u.m=clamp((S.mk.u.m||0)+1,0,100);}
+var _msDo=doAction;doAction=function(c,f,o,act){
+  if(f&&f.isP&&S&&S.mk&&S.mk.u&&(act==='eye:k'||act==='eye:i'))msUse(c,f,o,act);
+  else var r=_msDo.apply(this,arguments);
+  try{if(f&&f.isP&&S&&typeof act==='string'&&act.indexOf('eye:')===0&&!hasKG(MS_EMS)&&!S.blind&&f.strain>70&&R()<(f.strain-70)/200){
+    S.blind=true;c.log.push('🌑 Your eyes bleed and go dark. Eye strain '+Math.round(f.strain)+' was too much: the Mangekyō has blinded you.');
+    log('🌑 You went blind in a fight: eye strain '+Math.round(f.strain)+' (over 70 every eye use risks your sight).','bad');}}catch(e){}
+  return r;};
+try{combatAPI.doAction=doAction;}catch(e){}
+/* Eternal Mangekyō from the eyes of a Mangekyō user you killed */
+if(typeof ksKill==='function'){var _msKK=ksKill;ksKill=function(c,o){
+  try{var en=(o&&o.en)||{},kg=(en.kg||[]).slice(),ch=o&&o.cid?CHAR[o.cid]:null;if(ch)kg=kg.concat(ch.kg||[]);
+    S._msKill=kg.some(function(k){return /mangekyo/.test(k);})?{n:en.name||(ch&&ch.name)||'your foe',cid:o&&o.cid||null}:null;}catch(e){}
+  return _msKK.apply(this,arguments);};}
+function msEmsTransplant(d){
+  var why='you transplanted the Mangekyō eyes of '+d.n+', whom you killed';
+  if(R()<0.5){
+    S.kg[MS_EMS]={stage:0,mastery:0};S.strain=0;S.blind=false;
+    var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return i!=='susanoo'&&MKU_AB[i]&&!(S.mk.u&&S.mk.u.id===i);});
+    if(pw.length)S.mk.u2=pw[0];
+    var got=msSusSync(true);
+    log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(S.mk.u2?' You inherit '+MKU_AB[S.mk.u2].n+'.':''),'kg');
+    if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');
+    queueModal({mk:S.mk.pair,ems:true,title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own pattern and powers stay. '+(S.mk.u2?'You inherit '+MKU_AB[S.mk.u2].n+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
+  }else{S.health=clamp(S.health-15,0,100);log('The transplant of '+d.n+'’s eyes failed. Your body rejected them.','bad');
+    queueModal({title:'👁️ Transplant failed',text:'You tried to take '+d.n+'’s Mangekyō for an Eternal Mangekyō. Your body rejected the eyes (50% chance). Health −15.',choices:[{text:'Continue'}]});}
+  return true;}
+if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
+  var d=S&&S._msKill;if(S)S._msKill=null;
+  if(d&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG(MS_EMS)&&/sharingan/.test(kg||''))return msEmsTransplant(d);
+  return _msTE.apply(this,arguments);};}
+var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
+var MSYS={log:function(t,c){log(t,c);},why:msWhyText,sus:msSusSync,eyeM:msEyeM,ems:msEmsTransplant,use:msUse};
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -9342,7 +9427,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.msys=MSYS;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();

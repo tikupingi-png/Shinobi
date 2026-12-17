@@ -35,8 +35,8 @@ if(!W)fail('wars missing');
 // B. child switch / heir
 function parent(){G.newLife({name:'Par',clan:'clan_uchiha',village:'village_konoha',by:40});const S=G.state();S.age=30;G.fam.forceMarry(0);
   for(let i=0;i<80&&!S.kids.length;i++)G.fam.birth();if(!S.kids.length)fail('no kid');S.kids[0].age=Math.max(S.kids[0].age,10);
-  S.kg.kg_sharingan={stage:3,mastery:90};S.mk=null;delete S.kg.kg_mangekyo_sharingan;ctx.SL_FORCE_MKU='twin_moons';G.awaken('kg_mangekyo_sharingan','t');ctx.SL_FORCE_MKU=null;
-  S.learned.st_mku_twin_moons_m=1;if(!S.mk.u||S.mk.u.id!=='twin_moons')fail('parent power');return S;}
+  S.kg.kg_sharingan={stage:3,mastery:90};S.mk=null;delete S.kg.kg_mangekyo_sharingan;ctx.SL_FORCE_MKU='amaterasu';G.awaken('kg_mangekyo_sharingan','t');ctx.SL_FORCE_MKU=null;
+  S.learned.st_mku_amaterasu_m=1;if(!S.mk.u||S.mk.u.id!=='amaterasu')fail('parent power');return S;}
 function checkKid(N,label){if(N.mk)fail(label+': child has mk');if(Object.keys(N.learned).some(k=>/^st_mku_/.test(k)))fail(label+': child has unique-power nodes');
   // later awakening rolls its own
   if(N.clan!=='clan_uchiha')return false;N.level=60;N.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');

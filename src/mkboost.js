@@ -13,8 +13,9 @@ mkuFire=function(c,f,o,a,stg,mast,pl){
   else if(k==='shaper'){hit(1);var sv=Math.round(f.maxhp*(0.15+0.03*stg)*(mast?1.25:1));f.shield+=sv;f.shT=Math.max(f.shT,3);txt.push('+'+sv+' flame shield');}
   else if(k==='phase'){hit(1);f.phase=2;txt.push('the next hit passes through');}
   else if(k==='command'){
-    if(f.kotoUsed){hit(1);o.skip=Math.max(o.skip,1);txt.push('the order lands: no action');}
-    else{f.kotoUsed=1;var huge=o.maxhp>=f.maxhp*2.2;if(huge){hit(1);o.skip=Math.max(o.skip,1);txt.push('their will is too strong to rewrite');}else{o.hp=0;c.sealed=o.isP?'p':'e';txt.push(T+(pl?' turns':' turn')+' to '+(pl?'your':'their')+' side. The fight is over');}}}
+    var kRest=pl&&S&&S.mk&&S.mk.u&&S.mk.u.koto!=null&&S.age-S.mk.u.koto<10; // v0.5.39: Kotoamatsukami needs 10 years to recharge, and counts as the one fight-ender
+    if(f.kotoUsed||f.feUsed||kRest){hit(1);o.skip=Math.max(o.skip,1);txt.push(kRest?'Kotoamatsukami is still recharging (ready at age '+(S.mk.u.koto+10)+'): the order only stalls them':f.feUsed&&!f.kotoUsed?'you already used your fight-ender: the order only stalls them':'the order lands: no action');}
+    else{f.kotoUsed=1;f.feUsed=1;if(pl&&S&&S.mk&&S.mk.u)S.mk.u.koto=S.age;var huge=o.maxhp>=f.maxhp*2.2;if(huge){hit(1);o.skip=Math.max(o.skip,1);txt.push('their will is too strong to rewrite');}else{o.hp=0;c.sealed=o.isP?'p':'e';txt.push(T+(pl?' turns':' turn')+' to '+(pl?'your':'their')+' side. The fight is over');}}}
   else if(k==='reflect'){hit(1);f.refl=0.5;f.reflT=2;f.guard=Math.max(f.guard>1?0.6:f.guard,0.6);txt.push('guarding 60% of the next hit');}
   else if(k==='drain'){r=hit(1);if(r&&r.dmg>0){var hl=Math.round(r.dmg*0.5);f.hp=Math.min(f.maxhp,f.hp+hl);txt.push('heals '+hl);}}
   else if(k==='slow'){hit(1);addMod(o,'dodge',-20,3);addMod(o,'atk',-15,3);Object.keys(f.cds).forEach(function(q){if(f.cds[q]>0)f.cds[q]--;});txt.push('time thickens around them');}
