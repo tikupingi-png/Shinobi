@@ -1,5 +1,15 @@
 # Shindai — CHANGELOG
 
+## v0.5.31 — Stronger children
+- Children now grow into real shinobi instead of only gaining a stat point now and then (and no longer get stuck at 70 in a stat).
+- Potential: each child has a potential (modest / normal / strong / 🌟 exceptional) from their parents' strength (your level, your partner's tier), their bloodline, talents and hidden destiny.
+- From age 6 they gain levels every year, and their stats grow with each level.
+- Ranks: Academy at 6, Genin from 8, Chūnin from 12 (exam, level 10+), Jōnin from 17 (level 25+). Graduations and promotions show in your log.
+- Jutsu: they learn techniques from their clan and the open trees up to their rank (Genin C, Chūnin B, Jōnin A, level 40+ S).
+- 🥋 Train (1 training point, age 5+) on their card: +1 level (2 if exceptional), better stats, and you may teach them one of your own jutsu.
+- Each child's card shows rank, level, ⚡ power level, potential and their jutsu.
+- When you play on as a child, they keep their level, rank and jutsu.
+
 ## v0.5.30 — Map, enemies, council and treasury fixes
 (Most of this code went out with v0.5.29; this entry lists it, plus a few test fixes.)
 - Map: a canon front that is decided (won or lost) or a conquered village no longer draws a war line, and you can no longer hunt key shinobi on a front that is already over ("this front is over"). The Villages tab now shows the World War enemies as "At war" instead of "Neutral".
