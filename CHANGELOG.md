@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.18 — Titled enemies are as strong as their rank
+- Named war enemies (clan heads, canon war foes, key enemy shinobi, garrison commanders and battle captains) now have the HP and level of their rank instead of being scaled down to you, and are never "Rookie: green and frail".
+- Clan heads are at least A-rank (a strong Jōnin) and have a real name, e.g. "Kenji Akasuna, head of the Akasuna clan (Suna, clan head)".
+- A young Genin facing a clan head will usually be outmatched: flee or hold them off.
+
 ## v0.5.17 — Uzushio refugees and village events
 - When Uzushio falls in the Second War (year 39 unless its leaders prevent it), a clear pop-up now tells you it fell and that you moved to Konoha. Before, it was only a log line, so Konoha events looked like bugs.
 - No village or era events in the year you arrive in a new village.

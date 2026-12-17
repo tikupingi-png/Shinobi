@@ -204,3 +204,14 @@ if(typeof wmNudge==='function'){var _wtMN=wmNudge;wmNudge=function(){var r=_wtMN
 /* a decided front stays decided (no drift back); the War tab shows it */
 var _wtDHTML=wtHTML;wtHTML=function(){var h=_wtDHTML.apply(this,arguments);try{var w=wtCanon(),m=w&&wmEnsure(w);if(m&&m.fd)Object.keys(m.fd).forEach(function(v){var nm=esc(WF_FR[v]?WF_FR[v][0]:vname(v)+' front');h=h.replace('<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b>','<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b> <span class="chip '+(m.fw&&m.fw[v]?'ok':'no')+'">'+(m.fw&&m.fw[v]?'won':'lost')+' in '+m.fd[v]+'</span>');});}catch(e){}return h;};
 WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;
+/* v0.5.18 (Tiku): titled enemies are as strong as their rank. Named war foes (clan heads, canon foes, key shinobi, commanders) use
+   their rank's HP and level instead of being tuned down to you, and can never roll "Rookie". Clan heads get a real name and are at
+   least A-rank (a strong Jōnin). */
+function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,Math.round(TIER_LV[en.tier]*0.8+S.level*0.2));en.lv=Math.max(en.lv||1,lv);return en;}
+if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch&&!r.f.o.named){var c=r.f.n.replace(/^Clan head of the /,'').replace(/ clan$/,''),sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
+    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}catch(e){}return r;};}
+if(typeof wfEnemy==='function'){var _wtEn=wfEnemy;wfEnemy=function(F,w,fv,y,risk){var en=_wtEn.apply(this,arguments);try{if(F&&!F.generic&&F.f){var t=en.tier||'B';if(F.f.o&&F.f.o.ch&&'DCBAS'.indexOf(t)<3)t='A';wtTitled(en,t);
+    if(F.f.o&&F.f.o.ch)en.name=en.name.replace(/, (Genin|Chūnin|Jōnin)\)$/,', clan head)');}}catch(e){if(window.SL_DEBUG)throw e;}return en;};}
+/* key shinobi and battle leaders */
+var _wtHunt=wtHunt;wtHunt=function(k,id){var sp0=wtSpy;wtSpy=function(m){try{if(m&&m.combatSpec&&m.combatSpec.enemy&&m.combatSpec.enemy.wtKey){var e=m.combatSpec.enemy;if(!e.cid)wtTitled(e,e.tier);}}catch(x){}if(sp0)sp0(m);};try{return _wtHunt.apply(this,arguments);}finally{wtSpy=sp0;}};
+WT.hunt=wtHunt;if(window.WF){WF.clanHead=wfClanHead;WF.enemy=wfEnemy;}

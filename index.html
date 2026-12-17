@@ -5411,7 +5411,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.17';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.18';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7783,6 +7783,17 @@ if(typeof wmNudge==='function'){var _wtMN=wmNudge;wmNudge=function(){var r=_wtMN
 /* a decided front stays decided (no drift back); the War tab shows it */
 var _wtDHTML=wtHTML;wtHTML=function(){var h=_wtDHTML.apply(this,arguments);try{var w=wtCanon(),m=w&&wmEnsure(w);if(m&&m.fd)Object.keys(m.fd).forEach(function(v){var nm=esc(WF_FR[v]?WF_FR[v][0]:vname(v)+' front');h=h.replace('<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b>','<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b> <span class="chip '+(m.fw&&m.fw[v]?'ok':'no')+'">'+(m.fw&&m.fw[v]?'won':'lost')+' in '+m.fd[v]+'</span>');});}catch(e){}return h;};
 WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;
+/* v0.5.18 (Tiku): titled enemies are as strong as their rank. Named war foes (clan heads, canon foes, key shinobi, commanders) use
+   their rank's HP and level instead of being tuned down to you, and can never roll "Rookie". Clan heads get a real name and are at
+   least A-rank (a strong Jōnin). */
+function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,Math.round(TIER_LV[en.tier]*0.8+S.level*0.2));en.lv=Math.max(en.lv||1,lv);return en;}
+if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch&&!r.f.o.named){var c=r.f.n.replace(/^Clan head of the /,'').replace(/ clan$/,''),sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
+    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}catch(e){}return r;};}
+if(typeof wfEnemy==='function'){var _wtEn=wfEnemy;wfEnemy=function(F,w,fv,y,risk){var en=_wtEn.apply(this,arguments);try{if(F&&!F.generic&&F.f){var t=en.tier||'B';if(F.f.o&&F.f.o.ch&&'DCBAS'.indexOf(t)<3)t='A';wtTitled(en,t);
+    if(F.f.o&&F.f.o.ch)en.name=en.name.replace(/, (Genin|Chūnin|Jōnin)\)$/,', clan head)');}}catch(e){if(window.SL_DEBUG)throw e;}return en;};}
+/* key shinobi and battle leaders */
+var _wtHunt=wtHunt;wtHunt=function(k,id){var sp0=wtSpy;wtSpy=function(m){try{if(m&&m.combatSpec&&m.combatSpec.enemy&&m.combatSpec.enemy.wtKey){var e=m.combatSpec.enemy;if(!e.cid)wtTitled(e,e.tier);}}catch(x){}if(sp0)sp0(m);};try{return _wtHunt.apply(this,arguments);}finally{wtSpy=sp0;}};
+WT.hunt=wtHunt;if(window.WF){WF.clanHead=wfClanHead;WF.enemy=wfEnemy;}
 
 /* ---------- teamwar.js (v0.5.7): power levels + team battles ----------
    Inlined after warfront.js (TEAMWAR placeholder).
@@ -7827,7 +7838,7 @@ function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
     (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
 /* a team battle: o={title, v (enemy village), us:[...], them:[...], foe (the one you duel, from them), rank, lethal, deathChance, deathCause, onDone(result)} */
-function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;}
+function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;if(!foe.gen&&typeof wtTitled==='function')wtTitled(en,o.rank||foe.tier||'B');}
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,
     onEnd:function(res){if(!S||!S.alive){return;}var r=tmResolve(o.us,o.them,res,foe);r.duel=res;
       log('⚔️ '+o.title+': '+(r.win?'your side wins':'your side loses')+(res==='win'&&!r.win?' even though you won your duel':res!=='win'&&r.win?' even though you lost your duel':'')+'.',r.win?'good':'bad');
@@ -7881,7 +7892,7 @@ function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)ret
 function aoFight(war,v,foes,f){var t=aoS();if(t.ao[war.k])return;t.ao[war.k]=curYear();t.aoP=null;
   var us=tmOurTeam(v,7),them=foes.slice();while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
   if(!f){var r=tmResolve(us,them,'none',them[0]);r.lines[0]='🛡️ You held the line at the rear';aoAfter(war,v,r,false);return;}
-  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));}
+  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
   tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');

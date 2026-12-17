@@ -27,7 +27,7 @@ function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)ret
 function aoFight(war,v,foes,f){var t=aoS();if(t.ao[war.k])return;t.ao[war.k]=curYear();t.aoP=null;
   var us=tmOurTeam(v,7),them=foes.slice();while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
   if(!f){var r=tmResolve(us,them,'none',them[0]);r.lines[0]='🛡️ You held the line at the rear';aoAfter(war,v,r,false);return;}
-  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));}
+  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
   tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');

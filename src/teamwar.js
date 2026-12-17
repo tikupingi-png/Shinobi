@@ -41,7 +41,7 @@ function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
     (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
 /* a team battle: o={title, v (enemy village), us:[...], them:[...], foe (the one you duel, from them), rank, lethal, deathChance, deathCause, onDone(result)} */
-function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;}
+function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;if(!foe.gen&&typeof wtTitled==='function')wtTitled(en,o.rank||foe.tier||'B');}
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,
     onEnd:function(res){if(!S||!S.alive){return;}var r=tmResolve(o.us,o.them,res,foe);r.duel=res;
       log('⚔️ '+o.title+': '+(r.win?'your side wins':'your side loses')+(res==='win'&&!r.win?' even though you won your duel':res!=='win'&&r.win?' even though you lost your duel':'')+'.',r.win?'good':'bad');

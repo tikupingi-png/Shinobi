@@ -77,12 +77,12 @@ console.log('wfoe 2: nobody dead, unborn, under 12 or killed (S.killed) is liste
   MODALS.length=0;withR(0,()=>{const P=WF.pick(w2,'village_iwa',44);if(!P.kage)fail('forced commander missing');WF.mission(w2,P,'village_iwa',44,2);});const ks=MODALS.map(m=>m.combatSpec).filter(Boolean)[0];if(!ks||!ks.spareOnly)fail('Kage fight is not spare-only');
   console.log('wfoe 4: each war shows its era-correct Kage per village (Hokage/Tsuchikage/Raikage/Kazekage/Mizukage, Ame leader), none out of term; Kage = rare spare-only commander ('+kc+'/'+tot+'): OK');}
 // 5. "Clan head of the X clan" fallback
-{const S=life('village_konoha','chunin',40);S.killed=S.killed||{};const ch=WF.clanHead(w2,'village_kiri',40);if(!ch||!/^Clan head of the [^ ]+ clan$/.test(ch.f.n))fail('clan head name '+(ch&&ch.f.n));
-  for(const v of VS){const c=WF.clanHead(w2,v,40);if(!c||!/^Clan head of the .+ clan$/.test(c.f.n))fail('no clan head for '+v);}
+{const S=life('village_konoha','chunin',40);S.killed=S.killed||{};const ch=WF.clanHead(w2,'village_kiri',40);if(!ch||!/^\S+ \S+, head of the [^ ]+ clan$/.test(ch.f.n))fail('clan head name '+(ch&&ch.f.n));
+  for(const v of VS){const c=WF.clanHead(w2,v,40);if(!c||!/, head of the .+ clan$/.test(c.f.n))fail('no clan head for '+v);}
   // all named foes of the Kiri front killed: the picks fall back to a clan head or a generic
   WF.foes(w2,'village_kiri',40,true).forEach(F=>{S.killed[F.f.id]=39;});const got={};for(let i=0;i<200;i++){const P=WF.pick(w2,'village_kiri',40);got[P.f.n]=1;if(S.killed[P.f.id]!=null)fail('killed foe picked');}
-  if(!Object.keys(got).some(n=>/^Clan head of the .+ clan$/.test(n)))fail('no clan head fallback in picks: '+Object.keys(got));if(!Object.keys(got).some(n=>/ of Kirigakure$/.test(n)))fail('no generic "<rank> of <village>" fallback: '+Object.keys(got));
-  const en=WF.enemy(ch,w2,'village_kiri',40,1);if(!/Clan head of the/.test(en.name)||!en.wf)fail('clan head enemy '+en.name);
+  if(!Object.keys(got).some(n=>/, head of the .+ clan$/.test(n)))fail('no clan head fallback in picks: '+Object.keys(got));if(!Object.keys(got).some(n=>/ of Kirigakure$/.test(n)))fail('no generic "<rank> of <village>" fallback: '+Object.keys(got));
+  const en=WF.enemy(ch,w2,'village_kiri',40,1);if(!/head of the .+ clan/.test(en.name)||!en.wf)fail('clan head enemy '+en.name);
   console.log('wfoe 5: "Clan head of the X clan" ('+ch.f.n+') and "<rank> of <village>" fallbacks work when every named foe on a front is dead: OK');}
 // 6. the front modal changes the front; seek-out; Met records; memory
 function spied(fn){MODALS.length=0;fn();return MODALS.map(m=>m.combatSpec).filter(Boolean);}
