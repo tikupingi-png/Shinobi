@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.33 — Cleaner menus
+- 🥷 Ninja tab: a sub-menu at the top (🎯 Missions · 🌀 Training · 🎒 Kit & health · 🏯 Village & clan) shows one group at a time instead of one very long page. Clan head, Kage powers, ANBU, Ranks & politics and Clan politics are all under 🏯 Village & clan.
+- 🗺️ The world map button now sits in the header next to ☰ and no longer covers the page. The doubled Map chip on the Kage card is gone.
+- Header: name and rank stay on one line; ryō and your yearly counters (📜 energy, 🏋 training, 💬 talks) sit under your age. Tap the "Next rank" line to read it in full (the doubled Next rank card on the Ninja tab is gone).
+- ☰ Menu is grouped: ⚙️ Game (New life, Save slots, Auto-resolve), 📖 Story (S-rank storylines & prisoners, Swordsmen, Tailed Beast), 🖼️ Collections (Jutsu and Mangekyō galleries).
+- 🏛️ Ranks & politics has tabs: 🎖️ My rank · 📜 Kages · 💰 Treasury · 🏛️ Council.
+- World map village cards: Envoy / Alliance / War buttons fit in one row.
+
 ## v0.5.32 — Smarter NPC dialogue
 - Every character now has a personality: warm, stern, cold, cocky, shy, fiery, lazy or gruff. Canon characters get theirs by who they are (Naruto fiery, Kakashi and Shikamaru lazy, Hinata shy, Jiraiya cocky, Tsunade gruff, Hiruzen warm, Sasuke and Itachi cold...); everyone else gets a fixed one.
 - What they say depends on their personality, how they feel about you, their mood today, and what is happening in your life: the war and your front, a recent death in your family, your rank and level, reputation, injuries, your partner, your kills, a Mangekyō, how long since you last talked, your clan and village, and (for family) being your parent or sibling.

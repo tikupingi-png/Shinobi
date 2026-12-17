@@ -359,6 +359,32 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .kh-mini{min-height:32px!important;padding:4px 10px!important;font-size:12px!important}
 .kh-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}.kh-r .wd-b{margin-top:0;gap:4px}.kh-r .actchip{min-height:32px;padding:4px 8px;font-size:11.5px}
 .kh-r .actchip:disabled,.kh-mini:disabled{opacity:.35;cursor:default}
+/* v0.5.33 menus.js: menu redesign (header map button, Ninja sub-menu, grouped ☰ menu) */
+header{gap:8px}
+.hsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hright{flex:none;line-height:1.25}.hright .hr-r{display:block;color:var(--gold);font-weight:700}.hright .hr-c{display:block;font-size:11px;letter-spacing:.2px}
+#hd-map,#menu-btn{background:#ffffff0d;border:1px solid var(--border);border-radius:12px;font-size:19px;min-width:42px;min-height:42px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+#hd-map{margin-left:2px}#hd-map:active,#menu-btn:active{transform:scale(.94)}
+#map-fab{display:none!important}
+.mn-sub{position:sticky;top:-12px;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:4px -14px 10px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--border)}
+.mn-sub button{background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;padding:6px 2px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.mn-sub button span{font-size:18px}
+.mn-sub button.on{background:linear-gradient(#5a1420,#3a0d16);border-color:#c8323e;color:#fff;box-shadow:0 0 0 1px #c8323e55 inset}
+.mn-grp>h3.mn-h3x{display:none}
+.mn-grp>h3:first-child{margin-top:4px}
+#menu .pn.mn-pn{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));border-left:2px solid #7a1a26}
+.mn-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mn-top b{font-size:18px}
+.mn-top .p4-x{background:none;border:0;color:var(--muted);font-size:20px;min-width:44px;min-height:44px}
+.mn-who{background:linear-gradient(135deg,#3a0d16,#221d2b);border:1px solid #7a1a26;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.mn-who b{display:block;font-size:15px}.mn-who span{font-size:12px;color:var(--muted)}
+.mn-sec{margin-bottom:12px}.mn-st{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#e0566a;margin:0 2px 6px}
+.mn-sec .btn.mn-it{margin:0 0 6px;min-height:46px;font-size:14px}
+.mn-sec .btn.mn-it small{display:block;font-size:11px;color:var(--muted);margin-left:auto;padding-left:8px}
+.mn-ver{font-size:11px;line-height:1.4;margin-top:16px;opacity:.75}
+.wd-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.wd-b .actchip{justify-content:center;text-align:center;min-height:40px;font-size:12px;padding:6px 6px}
+.p4-body>.mn-sub{margin:4px -14px 10px;top:-12px}
+.xpnext{cursor:pointer}.xpnext.mn-open{white-space:normal;overflow:visible}
 
 </style>
 </head>
@@ -5424,7 +5450,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.32';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.33';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9026,6 +9052,94 @@ var _hrCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).f
     if(n||kk.lv>1)log('You carry your training: '+hrRankName(S.rank)+', LV '+S.level+(n?', '+n+' jutsu':'')+'.','info');save();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 try{famAPI.continueAs=continueAs;}catch(e){}
 var HR={ensure:hrEnsure,year:hrYear,train:hrTrain,pl:hrPL,pot:hrPot,learn:hrLearn,famHTML:function(){return famPeopleHTML();}};window.HR=HR;
+
+/* ---------- Menus (menus.js, v0.5.33): Tiku: "Redesign the menus" ----------
+   Layout only. No game logic changes. Installed after every other module has wrapped render()/menu(),
+   so it sees the final screens:
+   - Ninja tab: a sticky sub-menu (🎯 Missions · 🌀 Training · 🎒 Kit & health · 🏯 Village & clan) shows one group at a time
+     instead of one very long page. The "Next rank" card is hidden: it is already under the XP bar, which now opens in full on a tap.
+   - Header: 🗺️ map button next to ☰ (replaces the floating Map button that covered the page); name/rank lines no longer wrap.
+   - ☰ menu: grouped into Game, Story and Collections sections. */
+var MN={ng:'mis',GROUPS:[['mis','🎯','Missions'],['train','🌀','Training'],['kit','🎒','Kit & health'],['vil','🏯','Village & clan']]};
+function mnSecOf(t){t=(t||'').toLowerCase();
+  if(/mission|chūnin exam|chunin exam/.test(t))return 'mis';
+  if(/training|mastery/.test(t))return 'train';
+  if(/satchel|health|stats|injur/.test(t))return 'kit';
+  if(/village|clan|anbu|politic|kage/.test(t))return 'vil';
+  return null;}
+function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)return;if(m.querySelector('.mn-sub'))return;
+  var kids=Array.prototype.slice.call(m.children);if(!kids.length||kids[0].tagName!=='H2')return;
+  var G={},top=[],cur='mis';MN.GROUPS.forEach(function(g){G[g[0]]=[];});
+  kids.forEach(function(e,i){var id=e.id||'',tx=(e.textContent||'').replace(/\s+/g,' ').trim(),k=null;
+    if(i===0){top.push(e);return;}
+    if(e.tagName==='H3'){k=mnSecOf(tx)||cur;cur=k;G[k].push(e);return;}
+    if(/^Next rank:/.test(tx)&&e.classList.contains('card')){e.style.display='none';top.push(e);return;}
+    if(/^Jutsu mastery:/.test(tx)){top.push(e);return;}
+    if(id==='ch-card'||id==='wd-kage'||id==='anbu-panel'||e.classList.contains('anbu-panel'))k='vil';
+    else if(e.classList.contains('nat-chip'))k='train';
+    else if(/Ranks & politics|Clan politics|ANBU roster/.test(tx))k='vil';
+    G[k||cur].push(e);});
+  var has=MN.GROUPS.filter(function(g){return G[g[0]].some(function(e){return e.style.display!=='none';});});
+  if(!has.length)return;if(!G[MN.ng]||!G[MN.ng].length)MN.ng=has[0][0];
+  var nav=document.createElement('div');nav.className='mn-sub';
+  nav.innerHTML=has.map(function(g){return '<button data-ng="'+g[0]+'" class="'+(g[0]===MN.ng?'on':'')+'"><span>'+g[1]+'</span>'+g[2]+'</button>';}).join('');
+  var frag=document.createDocumentFragment();top.forEach(function(e){frag.appendChild(e);});frag.appendChild(nav);
+  MN.GROUPS.forEach(function(g){var w=document.createElement('div');w.className='mn-grp';w.setAttribute('data-ng',g[0]);if(g[0]!==MN.ng)w.style.display='none';
+    G[g[0]].forEach(function(e){w.appendChild(e);});
+    var h=w.querySelector('h3');if(h&&w.firstChild===h&&mnSecOf(h.textContent)===g[0]&&g[0]!=='kit')h.classList.add('mn-h3x');
+    frag.appendChild(w);});
+  m.innerHTML='';m.appendChild(frag);
+  Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.onclick=function(){MN.ng=b.getAttribute('data-ng');
+    Array.prototype.forEach.call(nav.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+    Array.prototype.forEach.call(m.querySelectorAll('.mn-grp'),function(w){w.style.display=w.getAttribute('data-ng')===MN.ng?'':'none';});
+    m.scrollTop=0;};});}
+function mnHeader(){var wk=$('wd-kage');if(wk&&wk.querySelectorAll)Array.prototype.forEach.call(wk.querySelectorAll('button'),function(b){if(/Map\s*$/.test(b.textContent||''))b.style.display='none';});
+var mb=$('menu-btn');if(!mb||!mb.insertAdjacentHTML||!S)return;
+  if(!$('hd-map')){mb.insertAdjacentHTML('beforebegin','<button id="hd-map" aria-label="World map" title="World map">🗺️</button>');}
+  var hr=$('hryo');if(hr&&!hr.querySelector('.hr-r')){var t=(hr.textContent||'').split(' · ');if(t.length>1)hr.innerHTML='<span class="hr-r">'+esc(t[0])+'</span><span class="hr-c">'+esc(t.slice(1).join(' '))+'</span>';}
+  var xn=document.querySelector('#bars .xpnext');if(xn){xn.classList.toggle('mn-open',!!MN.xo);xn.onclick=function(){MN.xo=!MN.xo;xn.classList.toggle('mn-open',MN.xo);};}
+  var b=$('hd-map');if(b)b.onclick=function(){if(!modalOn&&typeof worldModal==='function')worldModal('map');};}
+function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$('m-close');if(!cl)return;
+  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-srk','m-sw','m-jin']],['coll','🖼️ Collections',['m-jgal','m-gal']]];
+  var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
+  hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
+  if(S){var pc=document.createElement('div');pc.className='mn-who';pc.innerHTML='<b>'+esc(S.name)+'</b><span>'+esc(rankTitle())+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+' · Age '+S.age+'</span>';out.appendChild(pc);}
+  function sec(t,btns){if(!btns.length)return;var s=document.createElement('div');s.className='mn-sec';s.innerHTML='<div class="mn-st">'+t+'</div>';
+    btns.forEach(function(b){b.classList.add('mn-it');s.appendChild(b);});out.appendChild(s);}
+  SEC.forEach(function(x){var bs=[];x[2].forEach(function(id){var b=$(id);if(b){bs.push(b);used[id]=1;}});sec(x[1],bs);});
+  var more=Array.prototype.filter.call(pn.querySelectorAll('button'),function(b){return !used[b.id]&&b.id!=='m-close';});sec('➕ More',more);
+  var ver=Array.prototype.filter.call(pn.children,function(e){return e.classList&&e.classList.contains('muted')&&/Shindai v/.test(e.textContent||'');})[0];
+  cl.style.display='none';out.appendChild(cl);if(ver){ver.classList.add('mn-ver');out.appendChild(ver);}
+  pn.innerHTML='';pn.appendChild(out);pn.classList.add('mn-pn');
+  $('mn-x').onclick=function(){$('menu').classList.remove('on');};}
+/* Ranks & politics screen: 🎖️ Rank · 📜 Kage · 💰 Treasury · 🏛️ Council */
+MN.pg='rank';MN.PG=[['rank','🎖️','My rank'],['kage','📜','Kages'],['tr','💰','Treasury'],['cv','🏛️','Council']];
+function mnPol(){var el=$('p4scr');if(!el||!el.querySelector)return;var t=el.querySelector('.p4-top b'),bd=el.querySelector('.p4-body');
+  if(!t||!bd||!/Ranks & politics/.test(t.textContent||'')||bd.querySelector('.mn-sub'))return;
+  var G={rank:[],kage:[],tr:[],cv:[]},top=[],cur='rank';
+  Array.prototype.slice.call(bd.children).forEach(function(e,i){var tx=(e.textContent||'').replace(/\s+/g,' ').trim();
+    if(i===0&&e.classList.contains('card')&&/standing/.test(tx)){top.push(e);return;}
+    if(e.tagName==='H3'){cur=/current kage|kage history/i.test(tx)?'kage':/council/i.test(tx)?'cv':'rank';if(cur==='cv')return;G[cur].push(e);return;}
+    if(cur==='cv'){G[/^💰 Village treasury/.test(tx)?'tr':'cv'].push(e);return;}
+    G[cur].push(e);});
+  var has=MN.PG.filter(function(g){return G[g[0]].length;});if(has.length<2)return;if(!G[MN.pg].length)MN.pg=has[0][0];
+  var nav=document.createElement('div');nav.className='mn-sub mn-sub-p';nav.style.gridTemplateColumns='repeat('+has.length+',1fr)';
+  nav.innerHTML=has.map(function(g){return '<button data-pg="'+g[0]+'" class="'+(g[0]===MN.pg?'on':'')+'"><span>'+g[1]+'</span>'+g[2]+'</button>';}).join('');
+  var frag=document.createDocumentFragment();top.forEach(function(e){frag.appendChild(e);});frag.appendChild(nav);
+  has.forEach(function(g){var w=document.createElement('div');w.className='mn-grp';w.setAttribute('data-pg',g[0]);if(g[0]!==MN.pg)w.style.display='none';G[g[0]].forEach(function(e){w.appendChild(e);});frag.appendChild(w);});
+  bd.innerHTML='';bd.appendChild(frag);
+  Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.onclick=function(ev){ev.stopPropagation();MN.pg=b.getAttribute('data-pg');
+    Array.prototype.forEach.call(nav.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+    Array.prototype.forEach.call(bd.querySelectorAll('.mn-grp'),function(w){w.style.display=w.getAttribute('data-pg')===MN.pg?'':'none';});bd.scrollTop=0;};});}
+function mnWatch(){if(typeof MutationObserver==='undefined'||MN.obs)return;var hook=function(){var el=$('p4scr');if(el&&!el._mnObs){el._mnObs=new MutationObserver(function(){try{mnPol();}catch(e){}});el._mnObs.observe(el,{childList:true});try{mnPol();}catch(e){}}};
+  MN.obs=new MutationObserver(hook);MN.obs.observe(document.body,{childList:true});hook();}
+function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnHeader();mnNinja();}catch(e){if(window.SL_DEBUG)throw e;}}
+setTimeout(function(){if(HEADLESS)return;
+  var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};
+  var _mnMenu=menu;menu=function(){var r=_mnMenu.apply(this,arguments);try{mnMenu();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+  try{if($('menu-btn'))$('menu-btn').onclick=menu;}catch(e){}
+  try{mnWatch();}catch(e){}
+  mnApply();},0);
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
