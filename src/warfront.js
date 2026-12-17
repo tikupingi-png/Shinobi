@@ -185,3 +185,22 @@ var _wtOHTML=wtHTML;wtHTML=function(){var h=_wtOHTML.apply(this,arguments);try{v
   s+='<div class="muted" style="font-size:12px">Bars show the first village’s side. These fronts move every war year.</div></div>';
   var i=h.indexOf('<h3>🎒 Your front</h3>');return i>=0?h.slice(0,i)+s+h.slice(i):h+s;}catch(e){if(window.SL_DEBUG)throw e;return h;}};
 WT.other=wtOther;WT.otherStep=wtOtherStep;
+/* v0.5.14 (Tiku): a decided front gives the winner something. The winner takes a border region from the loser on the world map;
+   if there is none to take, the winner gets reparations (and your side may get a forbidden scroll). Your own World War fronts are
+   decided at 100 (won) or 0 (lost) too. All of it shows in the news. State: S.wmap.fd {village: year} for your fronts. */
+function wtSpoils(win,los,why){var r=null;try{r=wdNb(win,los);}catch(e){}var wd=wdEnsure(),mine=wtInBloc(win),lost=wtInBloc(los),t='';
+  if(r){wd.own[r[0]]=win;t=vname(win)+' takes '+r[1]+' from '+vname(los)+'.';}
+  else{var g=ri(20000,60000);t=vname(los)+' pays '+vname(win)+' '+fmt(g)+' ryō in reparations.';if(mine){var sh=Math.round(g*(S.rank==='kage'?1:0.1));S.ryo+=sh;t+=' Your share: '+fmt(sh)+' ryō.';}}
+  if(mine&&win===S.village||mine&&R()<0.4){try{var sc=rwPickScroll('S')||rwPickScroll('A');if(sc){inv().scrolls.push(sc);t+=' A forbidden scroll of '+vname(los)+' falls into your hands: '+scrollName(sc)+'.';}}catch(e){}}
+  if(lost&&los===S.village&&!r){var pay=Math.min(S.ryo,S.rank==='kage'?ri(10000,30000):ri(500,2000));S.ryo-=pay;t+=' You lose '+fmt(pay)+' ryō.';}
+  log('🏳️ '+why+' '+t,mine?'good':lost?'bad':'info');return t;}
+function wtDecideMine(w){var m=wmEnsure(w);if(!m)return;m.fd=m.fd||{};Object.keys(m.s).forEach(function(v){if(m.fd[v])return;var s=m.s[v];if(s<100&&s>0)return;m.fd[v]=curYear();m.fw=m.fw||{};m.fw[v]=s>=100?1:0;
+  if(s>=100)wtSpoils(S.village,v,w.n+': '+vname(v)+' is beaten on its front.');else wtSpoils(v,S.village,w.n+': the '+(WF_FR[v]?WF_FR[v][0]:vname(v)+' front')+' collapsed.');});}
+/* other villages' fronts: spoils when decided */
+var _wtOS=wtOtherStep;wtOtherStep=function(w){var m=wmEnsure(w),before=m&&m.od?Object.keys(m.od).length:0;var r=_wtOS.apply(this,arguments);try{m=wmEnsure(w);
+  Object.keys(m.od||{}).forEach(function(k){if(m.od[k]!==curYear()||(m.ods&&m.ods[k]))return;m.ods=m.ods||{};m.ods[k]=1;var p=k.split('|'),win=m.o[k]>=100?p[0]:p[1],los=win===p[0]?p[1]:p[0];wtSpoils(win,los,w.n+':');});
+  if(m.fd&&m.fw)Object.keys(m.fd).forEach(function(v){if(m.s[v]!=null)m.s[v]=m.fw[v]?100:0;});wtDecideMine(w);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+if(typeof wmNudge==='function'){var _wtMN=wmNudge;wmNudge=function(){var r=_wtMN.apply(this,arguments);try{var w=wtCanon();if(w)wtDecideMine(w);}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+/* a decided front stays decided (no drift back); the War tab shows it */
+var _wtDHTML=wtHTML;wtHTML=function(){var h=_wtDHTML.apply(this,arguments);try{var w=wtCanon(),m=w&&wmEnsure(w);if(m&&m.fd)Object.keys(m.fd).forEach(function(v){var nm=esc(WF_FR[v]?WF_FR[v][0]:vname(v)+' front');h=h.replace('<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b>','<b>'+((VILLAGES[v]||{}).e||'')+' '+nm+'</b> <span class="chip '+(m.fw&&m.fw[v]?'ok':'no')+'">'+(m.fw&&m.fw[v]?'won':'lost')+' in '+m.fd[v]+'</span>');});}catch(e){}return h;};
+WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;

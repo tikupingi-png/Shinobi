@@ -76,4 +76,10 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  const s0=JSON.stringify(L.map(x=>x.s));G.ageUp();if(!S.alive)console.log('(died)');else{const s1=JSON.stringify(WT.other(w.w).map(x=>x.s));if(s0===s1)fail('other fronts did not move');}
  console.log('other fronts: '+L.map(x=>x.a.slice(8)+'-'+x.b.slice(8)).join(', '));
  G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=16;S.rank='jonin';const L2=WT.other(WT.wars().find(q=>q.kind==='c').w);if(L2.some(x=>x.a==='village_konoha'||x.b==='village_konoha'))fail('Konoha player sees own fronts as other');}
+// 12. v0.5.14: decided fronts give the winner a region or reparations
+{G.newLife({name:'P',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=40;
+ const w=WT.wars().find(q=>q.kind==='c');const m=S.wmap;const iw0=G.world.regions('village_iwa').length,k0=G.world.regions('village_konoha').length;m.s.village_iwa=100;WT.decideMine(w.w);
+ if(!m.fd.village_iwa)fail('front not decided');if(!(G.world.regions('village_konoha').length>k0||S.log.slice(-2).some(l=>/reparations/.test(l.t))))fail('no spoils: '+S.log.slice(-2).map(l=>l.t));
+ const L=WT.other(w.w);const x=L[0];m.o[x.a+'|'+x.b]=99;let tries=0;const n0=G.world.regions(x.a).length+G.world.regions(x.b).length;while(!(m.od&&m.od[x.a+'|'+x.b])&&tries++<30){m.o[x.a+'|'+x.b]=100;m.oy=0;WT.otherStep(w.w);}
+ if(!(m.ods&&m.ods[x.a+'|'+x.b]))fail('other front spoils not given '+tries+' '+JSON.stringify(m.od)+' '+JSON.stringify(m.ods));console.log('spoils: '+S.log.slice(-3).map(l=>l.t).join(' / '));}
 console.log('SMOKE-WARFRONT OK');

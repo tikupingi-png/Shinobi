@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.14 — Winning a front pays
+- Every decided front gives the winner something, shown in the news: the winner takes a border region from the loser on the world map. If there is none to take, the loser pays reparations (you get a share if your side won; as Kage you get all of it).
+- When your side wins, there is also a chance of a forbidden scroll from the beaten village.
+- Your own World War fronts are now decided at 100 (won) or 0 (lost), and the War tab marks them. Lost fronts cost you a region or ryō.
+- Fronts between other villages work the same way, so the map changes as the war goes on.
+- (World-map wars already gave territory or reparations when a front was won.)
+
 ## v0.5.13 — Villages fight each other in the World Wars
 - In each Shinobi World War the other villages now fight each other too (e.g. Iwa vs Kumo, Kumo vs Kiri, Suna vs Iwa), and your allies fight the enemy on their own fronts (e.g. Konoha vs Kumo for an Uzushio player).
 - These fronts show on the world map as orange lines, and in the War tab as "Fronts between other villages" with strength bars. They move every war year; when one reaches the end it is decided and the news tells you who won.
