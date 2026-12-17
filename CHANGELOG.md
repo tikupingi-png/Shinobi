@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.38 — Fewer rivals, and the dead stay dead
+- Rivals are much rarer: your Academy rival shows up at most every 5 years (15% chance) and at most 4 times in a life; spared enemies come back far less often (7% a year instead of 20%) and only once; clan feud run-ins and war rivals are about half as frequent.
+- The game remembers every kill. Anyone you killed (canon or not, your rival included) never comes back: no rematches, no "returns", no rival meetings, no fights or pop-ups with them. Revenge by their family, graves and memorials still happen.
+
 ## v0.5.37 — Village news and fair story fights
 - Village-interest neglect ("⚠️ Neglected Academy…") is only reported to the Kage and council members. Other adults sometimes hear it as village news; children no longer see it.
 - Story and era fights fit the scene: a generic foe far above your rank is capped near your level (a Genin meets Zabuza at about +8 levels, a hard fight you can hold off, not a level-46 wall). The Chūnin Exam rival is now your own rank. Canon characters keep their real strength.

@@ -484,7 +484,7 @@ function ageUp(){
   yearlyAwakening();
   // events
   var ev=pickClanEvent(); if(ev&&R()<0.7)runClanEvent(ev); else randomLife();
-  if(S.age>=8&&R()<0.15)feudEncounter();
+  if(S.age>=8&&R()<0.06)feudEncounter(); // v0.5.38: rarer (Tiku)
   if(S.age===1)log('You took your first steps.');
   if(hasKG('kg_sharingan')&&S.strain>=100&&!S.blind&&!hasKG('kg_eternal_mangekyo_sharingan')){S.blind=true;log('🌑 Your vision has gone dark. Overuse of the Mangekyō has blinded you.','bad');}
   if(hasKG('kg_sharingan'))addMastery('kg_sharingan',ri(2,6));

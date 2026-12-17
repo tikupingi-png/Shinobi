@@ -196,7 +196,7 @@ var ST_EV=[
   {text:'🤝 Offer friendship',fn:function(){S.arc.f.rival.friend=1;stOk('🥊 '+n+' laughs, but shakes your hand.');}}]);}}
 ];
 /* rival rematches every few years until one of you is clearly ahead */
-function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||S.age<13||S.age-r.y<3||R()>0.4)return;r.y=S.age;
+function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age-r.y<5||R()>0.15)return;if((r.w||0)+(r.l||0)>=4){r.end=1;return;} /* v0.5.38 (Tiku): rivals much rarer, at most 4 meetings */r.y=S.age;
   var en=stEnemy(r.n+' (your rival)',null,S.level>=50?'A':S.level>=25?'B':'C',ri(0,4));
   stModal('🥊 '+r.n+' again',r.n+' blocks your road. “'+(r.friend?'Friendly spar?':'This time I win.')+'”',[
    {text:'⚔️ Fight',fn:function(){stFight('🥊 '+r.n,en,en.tier,function(){r.w++;S.rep+=3;if(r.w>=3&&!r.friend){r.end=1;stOk('🥊 After a third loss '+r.n+' becomes your sworn nemesis and leaves the village.','info');}else stOk('🥊 You beat '+r.n+' ('+r.w+'-'+r.l+').');},function(){r.l++;stOk('🥊 '+r.n+' wins this one ('+r.w+'-'+r.l+').','info');});}},
