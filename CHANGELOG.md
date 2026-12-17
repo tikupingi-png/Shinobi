@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.28 — A better clan decision screen
+- The clan-head screen is rebuilt. At the top: clan state (clan power, your standing, village trust, members, treasury with its yearly income and tax, your purse, heir, buildings and clan laws). You can move ryō between your purse and the clan treasury.
+- 🎭 Four clan factions with moods: Elders, Main family, Branch family and Young shinobi. Every decision pleases some and angers others. A faction below 25 causes trouble each year (challengers, branch deserters, young shinobi leaving, whispers against you); all four above 70 make the clan stronger.
+- Powers are grouped into sections (Clan affairs, Family & succession, Clan forces, Justice, Buildings, Bloodline law, Seize power). Every card shows its cost, its effects and, when locked, exactly what it still needs.
+- Many decisions now have a second step with options: whom to teach a clan secret (a young member, the branch, your heir), which clan to marry into, which child or sibling becomes heir, how big a force to send on missions or to the front, and how to judge this year's troublemaker (exile, pardon, hard labour, make an example).
+- New powers: hold a clan festival, consult the elders (they warn you about unhappy factions), take in clanless shinobi, set the clan tax (light/normal/heavy), open the clan secrets again, lift the branch seal, ban eye transplants. The training ground and library now have levels 1-3.
+- Other clans of your village each get their own row with relation and Peace / Feud / Absorb (with the chance shown) / Marry buttons.
 ## v0.5.27 — Relationships fix: marrying canon characters (Tsunade)
 - Why you couldn't marry Tsunade: the age gap limit was 12 years (she is ~16 years older than most players), the Interact menu hid the romance buttons without saying why, and canon characters could only be met by chance.
 - Age gap limit is now 20 years. Romance stays opposite sex only; friendship is open to anyone.
