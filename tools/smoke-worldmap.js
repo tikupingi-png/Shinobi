@@ -46,7 +46,7 @@ if(!pw){console.log('SMOKE-WORLDMAP OK (no browser)');process.exit(0);}
   await dismiss();
   const mb=(await pg.$('#hd-map'))||(await pg.$('[data-yb="map"]'));if(!mb)fail('no map button on the year bar');await mb.click();await pg.waitForTimeout(150);
   const polys=await pg.$$eval('#mbox svg.wd-map polygon',x=>x.length);if(polys<15)fail('map polygons '+polys);
-  await pg.click('#mbox polygon[data-wr="suna"]');await pg.waitForTimeout(100);const info=await pg.$eval('#mbox',e=>e.innerText);if(!/Sunagakure/.test(info))fail('region info missing');
+  await pg.click('#mbox polygon[data-wr="suna"][data-pv]');await pg.waitForTimeout(100);const info=await pg.$eval('#mbox',e=>e.innerText);if(!/Sunagakure/.test(info))fail('region info missing');
   await pg.screenshot({path:'/tmp/worldmap.png'});
   // become Kage, declare war from the Villages tab, deploy from Forces
   await pg.evaluate(()=>{const S=window.ShinobiLife.state();S.age=40;S.rank='kage';S.ryo=99999;window.ShinobiLife.world.ensure().ap=3;});

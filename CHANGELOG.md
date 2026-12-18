@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.49 — Provinces on the world map
+- Every land is split into named provinces (60 in all, e.g. Tanzaku, Otafuku and Kikyō Pass in the Land of Fire; Rōran and Tenbin Oasis in Wind), drawn with their own borders and shading.
+- Tap a province: its name shows on the map, the info card says which region it belongs to and lists all provinces there.
+- Territory, wars and captures still work by region (each region holds its provinces).
+
 ## v0.5.48 — Clearer tab icon
 - The small browser-tab icon now shows only the face from the Shindai logo, so it stays readable at tiny sizes. The home-screen icon keeps the full logo.
 
