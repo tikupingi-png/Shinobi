@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.82 — Eye stage-ups say how (eye idea 9)
+- Every eye stage-up now gets its own pop-up that says how it happened, plus a timeline line. For example: "Sharingan: Two Tomoe. How it happened: a near-death moment in your fight against Iwa Jōnin." Causes it names: a fight (or a near-death moment in one), hard training, a year of use, learning or practising an eye jutsu, the all-out battle. This covers Sharingan, Byakugan, Rinnegan, Tenseigan, Ketsuryūgan, Rinne Sharingan and your Mangekyō power's stages (Adept, Master, Grandmaster).
+
 ## v0.5.81 — Tenseigan from Hamura's trial (eye idea 8)
 - 🌕 Tenseigan story path, instead of a random roll: a Byakugan at stage 4+ may hear Hamura's call (4% a year, 8% for Hyūga and Ōtsutsuki, at most once every 3 years). Answer it and fight the moon guardian (a hard fight above your level). Win, and your Byakugan becomes the Tenseigan, with a pop-up saying how. Lose or flee, and the light calls again later.
 

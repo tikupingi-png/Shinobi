@@ -148,5 +148,20 @@ function eyMoon(){var e=eyS();if(hasKG('kg_tenseigan')||kgStage('kg_byakugan')<3
     {text:'Look away',fn:function(){log('You looked away from the moon.','info');}}]});}
 function eyMoonWin(){var e=eyS();e.moon=1;if(awaken('kg_tenseigan','You passed Hamura’s trial on the moon, and his chakra turned your Byakugan into the Tenseigan.')){var sk=eySock();if(sk.L==='kg_byakugan')sk.L='kg_tenseigan';if(sk.R==='kg_byakugan')sk.R='kg_tenseigan';}}
 var _eyY2=eyYear;eyYear=function(){_eyY2();if(S.alive)eyMoon();};
+/* 9. every eye stage-up gets its own "how it happened" pop-up (2nd tomoe in a near-death fight, Byakugan Far-Seeing from training, Mangekyō Master...) */
+var EY_STG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan','kg_rinne_sharingan'];
+function eySnap(){var o={};if(!S||!S.kg)return o;EY_STG.forEach(function(k){if(S.kg[k])o[k]=S.kg[k].stage;});if(S.mk&&S.mk.u&&typeof mkuStage==='function')o.mku=mkuStage(S.mk.u.m);return o;}
+function eyStageCheck(b,how){if(!S||!S.alive)return;var a=eySnap();var e=eyS();e.rep=e.rep||{};Object.keys(a).forEach(function(k){if(b[k]==null||a[k]<=b[k]||(e.rep[k]!=null&&e.rep[k]>=a[k]))return;e.rep[k]=a[k];var nm,st;
+    if(k==='mku'){nm='Mangekyō: '+MKU_AB[S.mk.u.id].n;st=MKU_STAGES[a[k]];}else{nm=D.kgs[k].name;st=(D.kgs[k].stages[a[k]]||{}).name;}
+    var txt='Your '+nm+' grew: '+st+'.';if(typeof tlAdd==='function')tlAdd('👁️ '+nm+' → '+st+' ('+how+').','kg');
+    queueModal({title:'👁️ '+nm+': '+st,text:'How it happened: '+how+'.\n\n'+txt+(k==='kg_sharingan'&&a[k]===3?' Three tomoe: the Mangekyō can now awaken from grief.':'')+(k==='mku'&&a[k]===1&&S.mk.u.id==='amaterasu'?' You can now shape the black flames: Enton: Kagutsuchi.':''),choices:[{text:'Continue'}]});});}
+function eyWatch(fn,how){return function(){var b=eySnap(),r=fn.apply(this,arguments);try{eyStageCheck(b,typeof how==='function'?how.apply(this,arguments):how);}catch(e){}return r;};}
+doAction=eyWatch(doAction,function(c,f,o){return f&&f.isP?(f.hp/f.maxhp<0.3?'a near-death moment in your fight against '+o.name:'your fight against '+o.name):'a fight';});
+try{combatAPI.doAction=doAction;}catch(e){}
+trainKG=eyWatch(trainKG,'hard training with your eyes');
+ageUp=eyWatch(ageUp,'a year of using your eyes on missions and in training');
+learn=eyWatch(learn,'learning a new eye jutsu');
+practise=eyWatch(practise,'practising an eye jutsu');
+if(typeof aoFight==='function')aoFight=eyWatch(aoFight,'the all-out battle of the war');
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin,snap:eySnap,check:eyStageCheck};

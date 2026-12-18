@@ -46,4 +46,7 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
   for(let y=0;y<200&&!S.kg.kg_tenseigan;y++){X.moon();if(S.ey.moonY){calls++;S.ey.moonY=0;}}if(S.kg.kg_tenseigan)got++;}
  const T=life('clan_hyuga');T.kg.kg_byakugan={stage:4,mastery:90};if(E('KG_REQ.kg_tenseigan()'))fail('Tenseigan open without the moon');
  if(!calls)fail('Hamura never called');{const W=life('clan_hyuga');W.kg.kg_byakugan={stage:3,mastery:70};X.sock();X.moonWin();if(!W.kg.kg_tenseigan||X.sock().L!=='kg_tenseigan')fail('moon win');}console.log('8 Tenseigan path: '+got+'/20 awakened: OK');}
+// 9. stage-up pop-ups
+{const S=life('clan_uchiha');S.kg.kg_sharingan={stage:1,mastery:44};S.mk=null;E("trainKG('kg_sharingan')");if(S.kg.kg_sharingan.stage<2)E("trainKG('kg_sharingan')");
+ if(!(S.tl||[]).some(t=>/Sharingan → .*training/.test(t.t)))fail('no stage-up timeline line '+JSON.stringify((S.tl||[]).slice(-3)));console.log('9 stage-up pop-ups: OK');}
 console.log('SMOKE-EYES OK');
