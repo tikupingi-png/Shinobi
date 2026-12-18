@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.71 — Learn jutsu from people (part 5: your own students)
+- Once you are strong (Jōnin, ANBU, Kage, or level 30+), young shinobi sometimes ask to become your student. Now and then it's a canon kid of your village. You decide. Up to 3 students at a time.
+- New 🎓 **Your students** card at the top of the People tab:
+  - 🥋 **Train** (1 training): they level up, more if they are talented, and your bond grows.
+  - 📜 **Teach a jutsu** (1 training): pick one of your jutsu. Their level caps the rank (C, then B at 15, A at 25, S at 35). Bloodline and forbidden jutsu can't be taught. Explaining it raises your own mastery in that track a little.
+  - 🚪 **Let go**.
+- Students grow every year and graduate at level 40 or age 24 (+5 reputation). They can die in a war. After 3 graduates you earn the title **Great Sensei**.
+
 ## v0.5.70 — Weapons, part 7: weapons with a story
 - Loot that matters: beating a named enemy can win you their own weapon, and it keeps their name (for example "Kakuzu's war scythe").
 - Weapon history: the weapon in your hand counts its battles and kills and remembers big moments: who it was taken from, famous foes it cut down, duels it survived. See 📜 Weapon stories in Weapons & tools.

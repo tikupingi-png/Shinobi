@@ -74,6 +74,13 @@ S.npc[TOB]={rel:80,st:'',met:1,mt:{how:'t',y:30}};S.tc.y={};
 S.learned.st_uchiha_great_fireball=1;if(!TC.tradeOffer(TOB,'tq_senju_shadow_clone'))fail('should have something to trade for a C-rank');
 S.tc.al={};TC.deaths();S.killed=S.killed||{};S.killed[TOB]=31;const nk=Object.keys(S.learned).length;TC.deaths();if(Object.keys(S.learned).length<=nk&&!(S.tc.inh||[]).length)fail('no deathbed gift from Tobirama');
 console.log('part 4: copy OK, spy OK, trade OK, deathbed OK');
+
+// part 5: students
+G.newLife({name:'J',clan:'clan_hatake',village:'village_konoha',sex:'f',by:40});S=G.state();S.age=30;S.level=40;S.rank='jonin';S.learned.st_hatake_lightning_edge=1;
+{let tries=0;while(!TC.st.list().length&&tries++<60){S.tc.sty=null;TC.st.offer();}if(!TC.st.list().length)fail('no student ever asked');
+ S.tp=9;TC.st.train(0);TC.st.list()[0].lv=20;const tl=TC.st.teachable(0);if(!tl.length)fail('nothing teachable to student lv '+TC.st.list()[0].lv);TC.st.teach(0,tl[0].id);if(!TC.st.list()[0].js.length)fail('teach failed');
+ if(!/Your students/.test(TC.st.html()))fail('students card');for(let y=0;y<15;y++)G.ageUp();if(!(S.tc.grad||[]).length&&S.alive)fail('student never graduated');}
+console.log('part 5: students OK ('+(S.tc.grad||[]).length+' graduated)');
 // 50 random lives: asks happen without crashing
 let learned=0;const ids=D.chars.map(c=>c.id);
 for(let i=0;i<50;i++){const cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-10,20,45,62][i%4]});S=G.state();
