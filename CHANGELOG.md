@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.74 — Taken eyes keep their strength (eye idea 1)
+- Taken eyes keep the donor's strength. A strong owner's eyes start further along: a level-25 donor's eyes start at stage 3, level 40 at stage 4, level 60 at stage 5. A Sharingan from a 3-tomoe or Mangekyō user starts at 3 tomoe. The eye's mastery track starts higher too (still capped by your level).
+
 ## v0.5.73 — Taken eyes fixes
 - A non-Uchiha with a taken Sharingan (Kakashi-style) who awakens a Mangekyō now gets the whole Mangekyō tree: pattern jutsu, canon power, Susanoo (Ribcage at once) and the Eternal Mangekyō branch. Before, the tree stayed empty and Susanoo never unlocked.
 - A blind shinobi who takes eyes gets their sight back. Before, a blind Uchiha who took a Sharingan only sold the eyes for 5,000 ryō and stayed blind.
@@ -101,8 +104,6 @@
 - A Seven Swords blade you hold now appears in your arsenal as a Mythical weapon.
 - Legendary and Mythical weapons can never be sold, and each Mythical weapon exists only once.
 - Clan smiths: your clan's smith always stocks one clan-style weapon. A clan head can build a 🏯 clan forge (20,000 ryō) for free repairs and 20% stronger custom orders.
-
-
 
 ## v0.5.62 — Your name, part 3: gossip, Academy kids, family, enemies who know you
 - 🗣️ Village gossip: most years the village talks about you, based on your titles and your life ("Did you hear? Kenta made Jōnin at eleven. My son is eleven and he can’t tie his own sandals.", "Don’t look her in the eye. I’m serious.").
@@ -894,7 +895,6 @@ Defaults (no rule in the db; simple, changeable): marriage age 18+, courting/pro
 - Every pair now has a 2-second reveal clip (landscape and portrait) instead of the spinning SVG placeholder. Outlines, fills and the flash are shades of red and black only. The Star & Dark pair keeps its star motif.
 - Clips still fall back to the SVG pattern if the video fails. `window.SL_FORCE_MK` can still force a pair when testing.
 - The gallery shows each pair's poster; tap it to play the clip (muted). All 20 are marked Established (Tiku approved them on 2026-12-06). The SVG is only used if a file fails to load.
-
 
 **Known gaps**
 - Spouses/characters don't have their own life simulation (spouse bloodline is rolled at generation; no spouse Mangekyō); no divorce, no adoption, no same-clan-cousin checks; no lover events.
