@@ -42,6 +42,10 @@ ctx.SL_DEBUG=false;console.log('power fights '+wins+'/'+n+': OK');
 {const S=uchiha();G.awaken('kg_mangekyo_sharingan','t');S.mk.u={id:'void_slip',m:40,uses:9,gen:S.gen};S.learned={st_mku_void_slip:1,st_mku_void_slip_m:1};
   M.ensure(S);if(S.mk.u.id!=='kamui'||S.mk.u.m!==40)fail('migrate '+JSON.stringify(S.mk.u));if(!S.learned.st_mku_kamui_m||S.learned.st_mku_void_slip)fail('nodes not migrated');
   if(!S.learned.st_uchiha_susanoo_skeletal)fail('ensure did not sync susanoo');console.log('old save migration: OK');}
+// 9. eye-taking fixes: a Hatake with a taken Sharingan + Mangekyō gets the Mangekyō tree and Susanoo; a blind Uchiha gets sight back from a transplant
+{G.newLife({name:'H',clan:'clan_hatake',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=25;S.level=60;CB.takeEyes('kg_sharingan','Obito');S.kg.kg_sharingan.stage=3;G.awaken('kg_mangekyo_sharingan','t');
+  if(!S.learned.st_uchiha_susanoo_ribcage)fail('Hatake MS: no Susanoo');if(!G.findNode('st_mku_'+S.mk.u.id))fail('Hatake MS: power node missing');
+  const U=uchiha();U.blind=true;const r0=U.ryo;CB.takeEyes('kg_sharingan','Foe');if(U.blind||U.ryo!==r0)fail('blind transplant did not restore sight');console.log('taken-eye fixes: OK');}
 // 8. 20 random Uchiha lives age up with no errors
 for(let i=0;i<20;i++){G.newLife({name:'L'+i,clan:'clan_uchiha',village:'village_konoha',sex:i%2?'m':'f',by:40});const S=G.state();for(let y=0;y<60&&S.alive;y++)G.ageUp();}
 console.log('20 lives: OK');console.log('SMOKE-MSYS OK');

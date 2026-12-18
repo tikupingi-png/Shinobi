@@ -61,4 +61,23 @@ if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
   if(d&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG(MS_EMS)&&/sharingan/.test(kg||''))return msEmsTransplant(d);
   return _msTE.apply(this,arguments);};}
 var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
+/* v0.5.72 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
+// 1. a non-Uchiha with a taken Sharingan who awakens a Mangekyō sees the Mangekyō tree too (pattern jutsu, canon power, Susanoo, Eternal Mangekyō)
+var _msETN=eyeTreeNodes,MS_TK={};eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
+  try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,key=S.mk.pair+'|'+(S.mk.u&&S.mk.u.id);
+    if(!MS_TK[key])MS_TK[key]=u.nodes.filter(function(n){var b=n.branch||'';return b==='susanoo'||b==='ems'||b.indexOf('mangekyo_')===0;});
+    MS_TK[key].forEach(function(n){var b=n.branch;if(!OPEN_BR[b])OPEN_BR[b]='👁️ '+(u.branches[b]||b);});
+    var have={};out.forEach(function(n){have[n.id]=1;});out=out.concat(MS_TK[key].filter(function(n){return !have[n.id];}));}}catch(e){}
+  return out;};
+// 2. a transplant gives a blind shinobi their sight back (instead of selling the eyes)
+var _msTE2=takeEyes;takeEyes=function(kg,from){
+  if(S&&S.blind&&kg){var nm=(D.kgs[kg]||{}).name||kg;if(hasKG(kg)){S.blind=false;S.strain=0;
+      log('👁️ You had '+from+'’s '+nm+' transplanted in place of your ruined eyes. You can see again.','kg');if(typeof tlAdd==='function')tlAdd('👁️ Sight restored with '+from+'’s eyes.','kg');
+      queueModal({title:'👁️ Sight restored',text:'How it happened: you took '+from+'’s '+nm+' and had them transplanted in place of your blind eyes. Your sight is back and eye strain starts again from 0.',choices:[{text:'Continue'}]});return true;}
+    var r=_msTE2.apply(this,arguments);if(r){S.blind=false;S.strain=0;log('👁️ The new eyes also gave you your sight back.','kg');}return r;}
+  return _msTE2.apply(this,arguments);};
+try{combatAPI.takeEyes=takeEyes;}catch(e){}
+// 3. old saves that learned a duplicate jutsu (trees.js TR_DUP) keep the original instead
+function msDupFix(s){if(!s||!s.learned||typeof TR_DUP==='undefined')return;Object.keys(TR_DUP).forEach(function(id){if(s.learned[id]){delete s.learned[id];s.learned[TR_DUP[id]]=1;}});}
+var _msLoad2=MKU.ensure;MKU.ensure=function(s){msDupFix(s);return _msLoad2.apply(this,arguments);};
 var MSYS={log:function(t,c){log(t,c);},why:msWhyText,sus:msSusSync,eyeM:msEyeM,ems:msEmsTransplant,use:msUse};

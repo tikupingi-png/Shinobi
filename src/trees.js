@@ -49,8 +49,11 @@ function trTech(row,kg){var r=row[2],k=row[3],x=row[4],P=(typeof x==='number')?x
   var dmg=e.filter(function(z){return z.k==='d';}).reduce(function(a,z){return a+z.p;},0);
   return {n:row[1],r:r,t:t,na:null,c:TR_COST[r][0],cd:TR_COST[r][1],e:e,p:dmg,g:g,cl:'canon-style',o:0,x:1,d:row[1]+(dmg?' ('+dmg+' power)':g==='buf'?' (buff)':g==='def'?' (shield)':' (heal)')+'.'};}
 function trStem(x){return String(x).replace(/^(Fire|Water|Wind|Earth|Lightning|Wood|Lava|Ice|Boil|Magnet|Storm|Dust|Sand|Explosion|Scorch) Release:\s*/i,'').replace(/\s*(Technique|Jutsu|Practice|Drill)$/i,'').trim().toLowerCase();}
+var TR_DUP={}; // skipped duplicate node id -> the clan's existing node (old saves are moved over in msys.js)
 function trAdd(cid,row,kg){var c=CLAN[cid];if(!c)return;var br=row[0],slug=row[1].toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),tid='tq_tr_'+cid.replace('clan_','')+'_'+slug,nid='st_tr_'+cid.replace('clan_','')+'_'+slug;
-  if(c.nodes.some(function(n){return n.id===nid;}))return;if(!D.techs[tid])D.techs[tid]=trTech(row,kg);
+  if(c.nodes.some(function(n){return n.id===nid;}))return;
+  var nk=String(row[1]).toLowerCase().replace(/[^a-z]/g,''),dup=c.nodes.filter(function(n){return n.type!=='passive'&&String(n.name).toLowerCase().replace(/[^a-z]/g,'')===nk;})[0];if(dup){TR_DUP[nid]=dup.id;return;} // v0.5.72: the clan already has this jutsu (e.g. Hyūga Sixty-Four Palms twice)
+  if(!D.techs[tid])D.techs[tid]=trTech(row,kg);
   if(!c.branches[br])c.branches[br]=br==='ems'?'Eternal Mangekyō':br.replace(/_/g,' ').replace(/\b\w/g,function(m){return m.toUpperCase();});
   var order='DCBAS',ri_=order.indexOf(row[2]),req=[];for(var j=ri_-1;j>=0&&!req.length;j--){var p=c.nodes.filter(function(n){return n.branch===br&&n.type==='technique'&&n.rank===order.charAt(j)&&(!kg||((n.requirements||{}).kekkei_genkai||[]).indexOf(kg)>=0);})[0];if(p)req=[p.id];}
   var sb=trStem(row[1]);c.nodes.forEach(function(a){if(a.type!=='technique')return;var sa=trStem(a.name);if(sa.length<5||sa===sb)return;
