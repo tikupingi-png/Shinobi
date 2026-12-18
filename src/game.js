@@ -69,7 +69,7 @@ var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinob
 var TL={char_madara_uchiha:[-20,1],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_sabaku_elder:[10,85],char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
- char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_danzo_shimura:[8,78],
+ char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-18,48],char_danzo_shimura:[8,78],
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
  char_jiraiya:[25,76],char_orochimaru:[25,999],char_hanzo_ame:[5,63],char_kitsuchi:[29,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
  char_ishikawa_tsuchikage:[-30,20],char_mu_tsuchikage:[-8,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[68,999], // p2d: Iwa Tsuchikage
@@ -222,13 +222,21 @@ function rollDestinyFor(blood,eligible){
   Object.keys(blood).forEach(function(cid){
     var pur=blood[cid]; if(pur<20||!CLAN[cid])return;
     if(eligible&&eligible[cid]===false)return;
-    var aw=(CLAN[cid].awakening||[]).filter(function(a){return a.kg_id&&D.kgs[a.kg_id];}), senjuCount=0;
+    if(cid==='clan_senju'){
+      var sjPool=['kg_mokuton','kg_tsunami_release','kg_vitality_release'].filter(function(k){return !!D.kgs[k];});
+      if(sjPool.length){
+        var sjPick=sjPool[Math.floor(R()*sjPool.length)];
+        var sjAw=(CLAN[cid].awakening||[]).filter(function(a){return a.kg_id===sjPick;})[0]||{};
+        out[sjPick]={per:Math.max(sjAw.chance_per_trigger||0.25,0.25),cond:sjAw.conditions||[],guaranteed:1};
+      }
+      return;
+    }
+    var aw=(CLAN[cid].awakening||[]).filter(function(a){return a.kg_id&&D.kgs[a.kg_id];});
     aw.forEach(function(a){
       if(a.kg_id==='kg_mangekyo_sharingan'||a.kg_id==='kg_eternal_mangekyo_sharingan')return; // rolled later from triggers
       var p=Math.min(0.99,(KG_LIFE[a.kg_id]!=null?KG_LIFE[a.kg_id]:(a.chance_lifetime||0))*mult(a,pur));
       if(cid==='clan_otsutsuki'&&(a.kg_id==='kg_rinnegan'||a.kg_id==='kg_tenseigan'))p*=0.6; // v0.2.27: Ōtsutsuki can get either, so each is lower and 'one of them' lands near the others
       if(R()<p){
-        if(cid==='clan_senju'){senjuCount++; if(senjuCount>1&&R()>0.02)return;}
         out[a.kg_id]={per:a.chance_per_trigger||0.3,cond:a.conditions||[]};
       }
     });
@@ -271,6 +279,7 @@ function yearlyAwakening(){
       if(S.trauma>0||R()<0.5){ if(R()<p)awaken(id,S.trauma>0?'In a moment of grief and fear,':'In a life-or-death moment,'); }
       return;
     }
+    if(d.guaranteed){if(S.age>=6&&(S.age>=12||R()<0.45))awaken(id,'The Senju bloodline awakens within you:');return;}
     var birth=d.per>=0.2; // birth-roll bloodlines manifest in childhood
     if(birth){ if(S.age>=ri(4,7))awaken(id,'Your bloodline stirs:'); return; }
     if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
@@ -864,6 +873,7 @@ function afterModalChoice(){
 /*__CLANLIFE__*/
 /*__EYES__*/
 /*__DEDUP__*/
+/*__SENJU__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -1007,7 +1017,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();

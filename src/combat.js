@@ -649,7 +649,7 @@ combatAPI.playerFighter=playerFighter; // v0.2.27: expose the wrapped player fig
 var EL_LIST=['fire','water','wind','earth','lightning'],EL_BEATS={fire:'wind',wind:'lightning',lightning:'earth',earth:'water',water:'fire'};
 var EL_NAME={fire:'Fire',water:'Water',wind:'Wind',earth:'Earth',lightning:'Lightning'},EL_ICON={fire:'🔥',water:'💧',wind:'🌪️',earth:'🪨',lightning:'⚡'};
 var EL_RE=[['fire',/\b(fire|flame|blaze|ember|inferno|phoenix|scorch)/i],['water',/\b(water|wave|torrent|tide|drown)/i],['wind',/\b(wind|gale|vacuum|cyclone|tornado|tempest)/i],['earth',/\b(earth|mud|boulder|quake|stone|rock)/i],['lightning',/\b(lightning|chidori|raikiri|thunder|raiton|electric|bolt)/i]];
-var KG_VULN={kg_mokuton:{w:['fire'],why:'Wood style'},kg_ice_release:{w:['fire'],r:['water'],why:'Ice Release'},kg_sand_release:{w:['water'],why:'Sand Release'},kg_hydrification:{w:['lightning'],r:['water'],why:'Hydrification'},kg_lava_release:{r:['fire'],why:'Lava Release'},kg_boil_release:{w:['wind'],why:'Boil Release'}};
+var KG_VULN={kg_ice_release:{w:['fire'],r:['water'],why:'Ice Release'},kg_sand_release:{w:['water'],why:'Sand Release'},kg_hydrification:{w:['lightning'],r:['water'],why:'Hydrification'},kg_lava_release:{r:['fire'],why:'Lava Release'},kg_boil_release:{w:['wind'],why:'Boil Release'}};
 var ARCH_BEATS={ninjutsu:'taijutsu',taijutsu:'genjutsu',genjutsu:'ninjutsu'};
 function beatenBy(el){var r=null;Object.keys(EL_BEATS).forEach(function(k){if(EL_BEATS[k]===el)r=k;});return r;}
 function techEl(T){
