@@ -41,4 +41,9 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 {const X=G.eyes;let got=0;for(let i=0;i<20;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};X.s().cells=1;
   for(let y=0;y<60&&!S.kg.kg_rinnegan;y++)X.rinne();if(S.kg.kg_rinnegan){got++;if(X.sock().R!=='kg_rinnegan'||!S.kg.kg_sharingan)fail('one-eye Rinnegan sockets '+JSON.stringify(X.sock()));}}
  if(got<15)fail('Rinnegan path too rare '+got+'/20');const T=life('clan_uchiha');T.kg.kg_sharingan={stage:3,mastery:90};for(let y=0;y<200;y++)X.rinne();if(T.kg.kg_rinnegan)fail('Rinnegan without EMS');console.log('7 Rinnegan path '+got+'/20: OK');}
+// 8. Tenseigan story path
+{const X=G.eyes;let calls=0,got=0;for(let i=0;i<20;i++){const S=life('clan_hyuga');S.kg.kg_byakugan={stage:3,mastery:70};S.level=90;
+  for(let y=0;y<200&&!S.kg.kg_tenseigan;y++){X.moon();if(S.ey.moonY){calls++;S.ey.moonY=0;}}if(S.kg.kg_tenseigan)got++;}
+ const T=life('clan_hyuga');T.kg.kg_byakugan={stage:4,mastery:90};if(E('KG_REQ.kg_tenseigan()'))fail('Tenseigan open without the moon');
+ if(!calls)fail('Hamura never called');{const W=life('clan_hyuga');W.kg.kg_byakugan={stage:3,mastery:70};X.sock();X.moonWin();if(!W.kg.kg_tenseigan||X.sock().L!=='kg_tenseigan')fail('moon win');}console.log('8 Tenseigan path: '+got+'/20 awakened: OK');}
 console.log('SMOKE-EYES OK');

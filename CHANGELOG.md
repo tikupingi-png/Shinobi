@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.81 — Tenseigan from Hamura's trial (eye idea 8)
+- 🌕 Tenseigan story path, instead of a random roll: a Byakugan at stage 4+ may hear Hamura's call (4% a year, 8% for Hyūga and Ōtsutsuki, at most once every 3 years). Answer it and fight the moon guardian (a hard fight above your level). Win, and your Byakugan becomes the Tenseigan, with a pop-up saying how. Lose or flee, and the light calls again later.
+
 ## v0.5.80 — Rinnegan path (eye idea 7)
 - 🌳 Hashirama cells: when you kill a Wood Release or Senju foe, you can graft their cells into your body. Cells (or a Senju body) make transplants and arm Sharingan safer.
 - Rinnegan path, like Madara and Sasuke: an Eternal Mangekyō plus Hashirama cells awakens the Rinnegan (6% a year) in one eye. The other eye stays Sharingan, so the Rinne Sharingan can come later. An old EMS user (age 50+, eye mastery 90) can also awaken it from Indra's and Asura's chakra (2% a year). The pop-up says how it happened.

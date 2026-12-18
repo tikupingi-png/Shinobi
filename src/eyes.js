@@ -135,5 +135,18 @@ function eyRinnePath(){if(hasKG('kg_rinnegan')||!hasKG('kg_eternal_mangekyo_shar
   else if(S.age>=50&&msEyeM()>=90&&R()<0.02)why='Near the end of your road, Indra’s and Asura’s chakra met inside you: one eye turned into the Rinnegan.';
   if(why&&awaken('kg_rinnegan',why)){var sk=eySock();sk.R='kg_rinnegan';if(!sk.L)sk.L='kg_sharingan';}}
 var _eyY1=eyYear;eyYear=function(){_eyY1();if(S.alive)eyRinnePath();};
+/* 8. Tenseigan story path: no random roll any more. A Byakugan at stage 4+ may hear Hamura's call (4% a year, 8% for Hyūga / Ōtsutsuki);
+   win the trial on the moon and the Byakugan becomes the Tenseigan. */
+KG_REQ.kg_tenseigan=function(){return !!(S.ey&&S.ey.moon)&&kgStage('kg_byakugan')>=3;};
+function eyMoon(){var e=eyS();if(hasKG('kg_tenseigan')||kgStage('kg_byakugan')<3||e.moon||(e.moonY&&curYear()-e.moonY<3))return;
+  var p=(S.clan==='clan_hyuga'||S.clan==='clan_otsutsuki')?0.08:0.04;if(R()>=p)return;e.moonY=curYear();
+  queueModal({title:'🌕 Hamura’s call',text:'Your Byakugan sees a light no one else sees, high above the moon. A voice, old as the Sage, asks if you are worthy of what Hamura left behind.',choices:[
+    {text:'🌕 Answer the call (a trial on the moon)',fn:function(){var mr=rankOfLevel(Math.min(99,S.level+5)),en=genEnemy(mr);en.name='Moon guardian';
+      fight({kind:'moon',rank:mr,title:'🌕 The trial on the moon',enemy:en,lethal:false,onEnd:function(res){if(!S.alive)return;
+        if(res==='win')eyMoonWin();
+        else log('🌕 The moon guardian sent you back. The light will call again in a few years.','info');}});}},
+    {text:'Look away',fn:function(){log('You looked away from the moon.','info');}}]});}
+function eyMoonWin(){var e=eyS();e.moon=1;if(awaken('kg_tenseigan','You passed Hamura’s trial on the moon, and his chakra turned your Byakugan into the Tenseigan.')){var sk=eySock();if(sk.L==='kg_byakugan')sk.L='kg_tenseigan';if(sk.R==='kg_byakugan')sk.R='kg_tenseigan';}}
+var _eyY2=eyYear;eyYear=function(){_eyY2();if(S.alive)eyMoon();};
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin};
