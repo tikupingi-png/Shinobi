@@ -61,7 +61,7 @@ if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
   if(d&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG(MS_EMS)&&/sharingan/.test(kg||''))return msEmsTransplant(d);
   return _msTE.apply(this,arguments);};}
 var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
-/* v0.5.72 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
+/* v0.5.73 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
 // 1. a non-Uchiha with a taken Sharingan who awakens a Mangekyō sees the Mangekyō tree too (pattern jutsu, canon power, Susanoo, Eternal Mangekyō)
 var _msETN=eyeTreeNodes,MS_TK={};eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
   try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,key=S.mk.pair+'|'+(S.mk.u&&S.mk.u.id);
