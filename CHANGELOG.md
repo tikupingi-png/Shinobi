@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.98 — Skill tree in ink and gold
+- The skill tree grows on an ink-painted tree in the background, on a dark red glow.
+- Paths you have learned glow gold, the next ones glow red, locked ones are dim brown.
+- Round nodes with gold rings: locked (dark, dim gold), available (red with a gold ring and glow), learned (red filled with a bright gold ring).
+- The root is your clan emblem in a double gold ring. The title is in gold brush script; 📚 Library is a red framed button and 🏋 Training a gold framed one; the legend at the bottom is gold.
+
 ## v0.5.97 — The world map, redrawn in ink
 - The map itself now matches the mockup: ink-wash land colours (red Leaf, sandy Sand, brown Stone, grey Cloud, blue-grey Mist islands, purple Sound…), a dark sea with wave lines, gold coastlines and borders, and gold village symbols on each land (Leaf spiral, Sand hourglass, Stone gold bars, Cloud, Mist waves, Rain drops, Sound note, Waterfall, Grass, Snowflake, Uzushio spiral).
 - Village names use a larger serif font; land names are gold italic, and the big kanji are faint ink watermarks.

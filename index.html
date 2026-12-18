@@ -509,6 +509,30 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
 .wn-ag{display:flex;flex-direction:column;gap:6px}.wn-b.big{text-align:left;min-height:42px;font-size:13px;padding:8px 12px}
 .wn-note{font-size:11.5px;margin:12px 0 4px}
 
+/* v0.5.98 skill tree (Tiku's Skills mockup): ink tree backdrop, glowing red-gold paths, gold-ringed round nodes, clan emblem root */
+.st-view{background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Cdefs%3E%3Cfilter id='i' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04' numOctaves='3' seed='5' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='9'/%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3C/filter%3E%3CradialGradient id='f' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0' stop-color='%234a3034' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%230b0909' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Cellipse cx='200' cy='250' rx='190' ry='150' fill='url(%23f)'/%3E %3Cg filter='url(%23i)' fill='%23050404' stroke='%23050404' stroke-linecap='round' opacity='.92'%3E %3Cpath d='M170 600 C185 520 175 470 195 420 C210 380 190 340 205 300 L215 300 C222 345 240 380 228 420 C215 470 240 530 250 600 Z'/%3E %3Cpath d='M200 330 C170 300 130 290 90 240' stroke-width='14' fill='none'/%3E%3Cpath d='M210 320 C250 290 290 285 320 230' stroke-width='13' fill='none'/%3E %3Cpath d='M205 300 C200 250 210 200 200 150' stroke-width='12' fill='none'/%3E%3Cpath d='M140 290 C110 285 80 300 50 290' stroke-width='7' fill='none'/%3E %3Cpath d='M270 295 C300 300 330 320 360 310' stroke-width='7' fill='none'/%3E%3Cpath d='M120 270 C110 230 120 200 100 170' stroke-width='6' fill='none'/%3E %3Cpath d='M290 270 C300 230 290 200 310 170' stroke-width='6' fill='none'/%3E%3Cpath d='M200 200 C170 180 150 150 140 120' stroke-width='6' fill='none'/%3E %3Cpath d='M202 190 C230 170 250 140 255 110' stroke-width='6' fill='none'/%3E%3Cpath d='M195 470 C150 500 110 520 60 560' stroke-width='10' fill='none'/%3E%3Cpath d='M230 480 C270 505 310 530 350 565' stroke-width='9' fill='none'/%3E %3Cellipse cx='95' cy='220' rx='60' ry='32' opacity='.75'/%3E%3Cellipse cx='315' cy='210' rx='62' ry='34' opacity='.75'/%3E%3Cellipse cx='200' cy='125' rx='75' ry='40' opacity='.8'/%3E %3Cellipse cx='140' cy='150' rx='45' ry='26' opacity='.7'/%3E%3Cellipse cx='265' cy='140' rx='48' ry='26' opacity='.7'/%3E%3Cellipse cx='55' cy='285' rx='40' ry='20' opacity='.6'/%3E%3Cellipse cx='355' cy='300' rx='42' ry='20' opacity='.6'/%3E %3C/g%3E%3C/svg%3E") center 46% / 118% auto no-repeat,radial-gradient(ellipse at 50% 100%,#3a0d12 0,#121013 62%) !important}
+.st-wrap{background:#121013;border-top:1px solid #4a3a26}
+.st-title{font-family:var(--brush);font-weight:400;font-size:24px;color:var(--gold);text-shadow:0 2px 0 #000;padding:2px 10px 2px 2px;background:linear-gradient(90deg,#8c0f1866,transparent 85%)}
+.st-sel{border:1px solid var(--gold2)!important;border-radius:9px!important;color:var(--text)!important}
+.lib-open,.st-pts span{border:1.5px solid var(--gold)!important;border-radius:9px!important;box-shadow:inset 0 0 0 2px #00000055,0 2px 8px #000a}
+.lib-open{background:linear-gradient(#b31b26,#6d0b13)!important;color:#fff!important}
+.st-pts span{background:linear-gradient(#5a4520,#2e2312)!important;color:#ffe3a6!important}.st-pts b{color:#fff!important}
+.e-dim{stroke:#3a2a1c;stroke-width:2}.e-near{stroke:#6a4a26;stroke-width:2;stroke-dasharray:4 5}
+.e-open{stroke:#e0533a;stroke-width:3;stroke-dasharray:none;opacity:.85;filter:url(#glow)}
+.e-lit{stroke:#ffc46a;stroke-width:4;filter:url(#glow)}
+.tn-c{border:2px solid #6a5230;background:radial-gradient(circle at 40% 35%,#2a2224,#0c0a0b 75%);box-shadow:0 0 0 3px #00000088,inset 0 0 8px #000}
+.tn.st-lock .tn-c{border-color:#5a4630;color:#a08a6a}.tn.st-lock .tn-r{color:#8a765a}.tn.st-lock .tn-l{color:#b8a888}
+.tn.st-open .tn-c{background:radial-gradient(circle at 40% 35%,#4a1216,#16090b 75%);border-color:#e8b860;color:#ffd38a;box-shadow:0 0 0 3px #000a,0 0 16px #e0533aaa}
+.tn.st-have .tn-c{background:radial-gradient(circle at 35% 30%,#e0333d,#7a0d16 70%);border-color:#f0c860;box-shadow:0 0 0 3px #000a,0 0 18px #ff6a3acc}
+.tn-l{color:#f3e6c8;text-shadow:0 1px 2px #000,0 0 6px #000}
+.tn-b{border-color:#d4a94e;color:#f0c860}
+.tn-c.root{width:70px;height:70px;background:radial-gradient(circle at 40% 35%,#c8202c,#5a0a10 70%);border:3px double #f0c860;box-shadow:0 0 0 6px #1a0e0a,0 0 0 8px #8a6a2c,0 0 26px #ff4a2acc}
+.tr-root .tn-l{color:var(--gold);font-weight:800}
+.th{background:#1a1416;border:1px solid #8a6a2c;color:#f3e6c8;border-radius:22px}.th.have{border-color:#f0c860;background:#4a1216}
+.st-legend{background:#121013;color:#d8c8a8;border-top:1px solid #4a3a26}
+.lg{border-color:#6a5230;background:#0c0a0b}.lg.open{border-color:#e8b860;background:#4a1216;box-shadow:0 0 6px #e0533a}.lg.have{border-color:#f0c860;background:#c8202c}
+.st-sheet{background:linear-gradient(#1d171b,#140f12);border-top:2px solid var(--gold2)}
+
 </style>
 </head>
 <body>
@@ -5597,7 +5621,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.97';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.98';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
