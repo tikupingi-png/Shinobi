@@ -178,5 +178,11 @@ var _eyDA2=doAction;doAction=function(c,f,o,act){var on=f&&f.isP&&typeof act==='
 try{combatAPI.doAction=doAction;}catch(e){}
 var _eyDD=dealDamage;dealDamage=function(c,att,def,power){if(EY_GFON&&att&&att.isP){var a=Array.prototype.slice.call(arguments);a[3]=power*(1+0.05*EY_GFON);return _eyDD.apply(this,a);}return _eyDD.apply(this,arguments);};
 try{combatAPI.dealDamage=dealDamage;}catch(e){}
+/* 11. cleaner taken-eye trees: only the jutsu that need the eye (no Hyūga footwork with a taken Byakugan). Jutsu an old save already learned there stay. */
+var _eyEN=eyeNodes;eyeNodes=function(kg){var all=_eyEN.apply(this,arguments);
+  var keep=all.filter(function(n){var r=n.requirements||{},k=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);return k.indexOf(kg)>=0||(S&&S.learned&&S.learned[n.id]);}),ids={};
+  keep.forEach(function(n){ids[n.id]=1;});keep.forEach(function(n){if(n.requires)n.requires=n.requires.filter(function(q){return ids[q]||(S&&S.learned&&S.learned[q]);});});
+  return keep;};
+EYE_CACHE={};
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
 var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin,snap:eySnap,check:eyStageCheck,byaSt:eyByaSt};

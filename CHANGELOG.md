@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.84 — Cleaner taken-eye trees (eye idea 11)
+- Cleaner taken-eye trees: a taken eye's branch now holds only the jutsu that need that eye. A taken Byakugan brings 11 Byakugan jutsu, not Hyūga footwork and the whole Gentle Fist branch. Prerequisites that aren't eye jutsu are dropped. Jutsu an old save already learned there stay learned.
+
 ## v0.5.83 — Byakugan stages matter in war (eye idea 10)
 - Clearer Byakugan stages. Each Byakugan or Tenseigan stage adds +4% to your team's power in war battles (+16% at Perfect).
 - The War tab now has a 👁️ scouting card. From stage 4 (Piercing) it names the enemy's surviving key shinobi.

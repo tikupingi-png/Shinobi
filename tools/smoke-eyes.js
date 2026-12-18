@@ -52,4 +52,8 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 // 10. Byakugan stages
 {const S=life('clan_hyuga');S.kg.kg_byakugan={stage:0,mastery:0};const p0=E('tmMyPL()');S.kg.kg_byakugan={stage:4,mastery:90};const p4=E('tmMyPL()');if(!(p4>p0))fail('Byakugan war power '+p0+' '+p4);
  let h='';try{h=E('wtHTML()');}catch(e){h='';}console.log('10 Byakugan stages: power '+p0+' -> '+p4+(/scouting/.test(h)?' (War tab line shown)':'')+': OK');}
+// 11. cleaner taken-eye trees
+{const S=life('clan_nara');take(S,'kg_byakugan',10);const ns=E('eyeTreeNodes()');if(!ns.length)fail('empty taken tree');
+ const off=ns.filter(n=>((n.requirements||{}).kekkei_genkai||[]).indexOf('kg_byakugan')<0);if(off.length)fail('non-eye nodes: '+off.map(n=>n.name).join(', '));
+ const bad=ns.filter(n=>(n.requires||[]).some(r=>!E("findNode('"+r+"')")));if(bad.length)fail('broken requires');console.log('11 clean taken tree ('+ns.length+' Byakugan jutsu): OK');}
 console.log('SMOKE-EYES OK');
