@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.64 — Weapons, part 5: chakra metal, nature weapons and forging
+- 🔷 Chakra metal: a rare metal that carries chakra. You find it in B, A and S-rank missions and fights, salvage 2-4 after every all-out battle, and the smith sells up to 3 a year to Special Jōnin and above.
+- Nature weapons: tune your weapon to one of your natures (2 metal + 2,000 ryō) for +15% attack. Its moves take that nature: 🔥 Fire burns, ⚡ Lightning can paralyse, 🌪️ Wind cuts further (+25% power), 🪨 Earth staggers and gives a stone guard, 💧 Water heals you a little. Your jutsu of the same nature hit 10% harder with it in hand.
+- 🔥 Forge your own weapon (Chūnin and up) at the smith's forge (500 ryō, free with a clan forge). The more metal you use and the higher your forging skill, the better the grade. With 4 metal and skill 60+ you can forge a Legendary weapon. Forged weapons carry your name and are tuned to your nature.
+
 ## v0.5.63 — Weapons, part 4: Legendary clan weapons and Mythical weapons
 - Every clan now has a treasured weapon with its own technique, for example the Sword of the Thunder God (Senju), the White Light Chakra Sabre (Hatake), the Flying Thunder God Kunai (Namikaze), the Hyūga Palm Guards and the Shadow-Bound Kunai (Nara).
 - One clan per land holds a 🟡 Mythical weapon instead: Madara's Gunbai (Uchiha, Fire), the Seven-Star Sword (Yotsuki, Lightning), Bashōsen the Banana Fan (Sabaku, Wind), Ishigami the Stone God Hammer (Kamizuru, Earth) and the Whirlpool Seal-Blade (Uzumaki). Water's Mythical weapons are the Seven Swords of the Mist.

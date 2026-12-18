@@ -62,3 +62,12 @@ console.log('SMOKE-WEAPONS MASTERY OK');
  // swordsman sync
  s2.sw={have:'kubi',ever:1};WN.swSync();if(!s2.wn.own.some(x=>x.sw==='kubi'&&x.g===4))fail('sword not in arsenal');s2.sw.have=null;WN.swSync();if(s2.wn.own.some(x=>x.sw))fail('lost sword still in arsenal');}
 console.log('SMOKE-WEAPONS UNIQUE OK');
+// chakra metal, tuning, forging
+{G.newLife({name:'Fg',clan:'clan_senju',village:'village_konoha',sex:'m',by:40});const s=G.state();s.age=25;s.rank='jonin';s.level=45;s.ryo=1e6;const w=WN.ensure();
+ const k=WN.make('katana',2);WN.gain(k,true);w.eq=k.id;WN.sync();WN.cmAdd(10);const a0=k.atk;if(!WN.tune(k,'lightning')||k.nat!=='lightning'||!(k.atk>a0))fail('tune');if(w.cm!==8)fail('tune metal cost');
+ const f=WN._t.pf();const mv=f.moves.find(m=>/Iaid/.test(m.name));if(!mv||mv.el!=='lightning'||!mv.fx.some(x=>x.s==='paralysed'))fail('nature move');
+ const gs=[0,0,0,0];w.fs=0;for(let i=0;i<8;i++){w.cm=4;const it=WN.forge('nodachi',4,'fire');if(!it)fail('forge failed');gs[it.g]++;w.own=w.own.filter(x=>x!==it);WN.sync();}
+ w.fs=100;let leg=0;for(let i=0;i<30;i++){w.cm=4;const it=WN.forge('katana',4,'wind');if(it.g===3)leg++;w.own=w.own.filter(x=>x!==it);}
+ console.log('forge grades (skill rising from 0): '+gs.join('/')+' · legendary at skill 100: '+leg+'/30');if(!leg)fail('never forged legendary at skill 100');
+ s.rank='genin';w.cm=4;if(WN.forge('katana',1,'fire'))fail('genin can forge');}
+console.log('SMOKE-WEAPONS FORGE OK');

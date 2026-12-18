@@ -273,3 +273,41 @@ var _wnInfo4=wnInfo;wnInfo=function(it){var s=_wnInfo4(it);if(it.u&&WN_U[it.u])s
 var _wnAge4=ageUp;ageUp=function(){var r=_wnAge4.apply(this,arguments);try{if(S&&S.alive){wnSwSync();wnClanYear();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var _wnS4=wnS;wnS=function(){var w=_wnS4.apply(this,arguments);if(w&&!w._sws){w._sws=1;try{wnSwSync();}catch(e){}delete w._sws;}return w;};
 WNAPI.U=WN_U;WNAPI.giveU=wnGiveU;WNAPI.clanYear=wnClanYear;WNAPI.clanTr=wnClanTr;WNAPI.swSync=wnSwSync;WNAPI.hasU=wnHasU;
+
+/* ---- Part 5: chakra metal, nature-tuned weapons and forging your own ----
+   S.wn.cm = chakra metal you own; S.wn.fs = forging skill 0-100. Items: .nat (fire/water/wind/earth/lightning) once tuned with chakra metal. */
+var WN_NAT={fire:{fx:{k:'t',s:'burning',c:0.4,t:2},t:'burns'},lightning:{fx:{k:'t',s:'paralysed',c:0.3,t:1},t:'can paralyse'},wind:{pw:1.25,t:'cuts further: +25% power'},
+ earth:{fx:{k:'t',s:'staggered',c:0.4,t:1},sh:0.08,t:'can stagger, and you get a small stone guard'},water:{fx:{k:'h',v:6},t:'heals you 6% per hit'}};
+function wnNatOK(){var L=[];try{L=playerNat();}catch(e){}return L.length?L:EL_LIST.slice();}
+function wnCmAdd(n,why){var w=wnS();w.cm=(w.cm||0)+n;if(why)log('🔷 +'+n+' chakra metal ('+why+'). You have '+w.cm+'.','good');return w.cm;}
+function wnTune(it,nat){var w=wnS();if(!it||it.g>=4||it.nat||(w.cm||0)<2||S.ryo<2000)return false;w.cm-=2;S.ryo-=2000;it.nat=nat;it.atk=Math.round(it.atk*1.15*10)/10;wnSync();log('🔷 '+it.n+' is now tuned to '+EL_NAME[nat]+' chakra (+15% attack, its move '+WN_NAT[nat].t+').','good');return true;}
+var _wnPF5=playerFighter;playerFighter=function(){var f=_wnPF5.apply(this,arguments),e=S&&S.wn&&wnEq();if(!e||!e.nat||f.wnBroken)return f;var N=WN_NAT[e.nat];f.wnNat=e.nat;
+  f.moves.forEach(function(m){if(!(m.tid&&(m.tid.indexOf('tq_wn_'+e.t+'_')===0||m.tid==='tq_wnu_'+e.u)))return;m.el=e.nat;m.name=m.name+' '+EL_ICON[e.nat];
+    m.fx=m.fx.map(function(x){if(x.k!=='d'||!N.pw)return x;var y={};for(var k in x)y[k]=x[k];y.p=Math.round(x.p*N.pw);return y;});if(N.fx)m.fx=m.fx.concat([N.fx]);});
+  if(N.sh){f.shield+=Math.round(f.maxhp*N.sh);f.shT=Math.max(f.shT||0,3);}return f;};
+var _wnDD5=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var p=power;if(att&&att.isP&&att.wnNat&&att.curEl===att.wnNat)p*=1.1;return _wnDD5.call(this,c,att,def,p,scale,noDodge);}; // the blade carries your jutsu of its nature: +10%
+try{combatAPI.playerFighter=playerFighter;}catch(e){}
+/* where chakra metal comes from: B+ missions and fights, all-out battles, the smith (Jōnin and up, 3 a year) */
+var _wnDrop5=dropRewards;dropRewards=function(o){var out=_wnDrop5.apply(this,arguments);try{var p={B:0.08,A:0.15,S:0.25}[o&&o.rank]||0;if(o&&o.spar)p=0;if(p&&R()<p){var n=o.rank==='S'?ri(1,2):1;wnCmAdd(n);out.push({i:'🔷',t:'+'+n+' chakra metal (you have '+S.wn.cm+')'});}}catch(x){if(window.SL_DEBUG)throw x;}return out;};
+if(typeof aoAfter==='function'){var _wnAo5=aoAfter;aoAfter=function(){var r=_wnAo5.apply(this,arguments);try{if(S&&S.alive)wnCmAdd(ri(2,4),'salvaged from the all-out battle');}catch(x){}return r;};}
+function wnCmPrice(){return Math.round(2500*wnSmith().pf/10)*10;}
+/* forging: Chūnin and up. Metal used + your forging skill + intelligence decide the grade; the blade is tuned to your nature */
+function wnForgeOdds(m){var w=wnS(),fs=w.fs||0,q=(fs+((S.stats&&S.stats.intelligence)||40)/4)/40+m*0.7;
+  var g=[Math.max(0,2-q),1.2,m>=2?Math.max(0.05,q*0.35-0.3):0.05,(m>=4&&fs>=60)?(fs-50)/100*0.8:0],t=g[0]+g[1]+g[2]+g[3];return g.map(function(x){return x/t;});}
+function wnForge(t,m,nat){var w=wnS();if((RANK_IDX[S.rank]||0)<3)return null;if((w.cm||0)<m||m<1)return null;var fee=w.forge?0:500;if(S.ryo<fee)return null;
+  if(w.own.length>=WN_MAX){toast('Your arsenal is full: sell a weapon first');return null;}
+  w.cm-=m;S.ryo-=fee;var od=wnForgeOdds(m),r=R(),g=0;for(var i=0;i<4;i++){if(r<od[i]){g=i;break;}r-=od[i];g=i;}
+  var it=wnMake(t,g,{n:(S.name||'Your')+'’s forged '+WN_T[t].n.toLowerCase(),from:'forged by your own hand'});it.nat=nat;it.atk=Math.round(it.atk*1.15*10)/10;it.forged=1;
+  w.fs=Math.min(100,(w.fs||0)+5+m);log('🔥 You forged a '+WN_G[g].n+' '+WN_T[t].n.toLowerCase()+' tuned to '+EL_NAME[nat]+' chakra. Forging skill '+w.fs+'.','good');wnGain(it,true);return it;}
+function wnForgeModal(){var w=wnS(),nats=wnNatOK(),ch=[];
+  var h='<div class="card">🔷 Chakra metal: <b>'+(w.cm||0)+'</b> · 🔥 Forging skill <b>'+(w.fs||0)+'</b>/100 · '+(w.forge?'clan forge (free)':'smith’s forge fee 500 ryō')+'</div><div class="card"><b>Odds by metal used</b>'+[1,2,3,4].map(function(m){var o=wnForgeOdds(m);return '<div>'+m+' metal: '+['Common','Fine','Masterwork','Legendary'].map(function(n,i){return o[i]>0.005?n+' '+Math.round(o[i]*100)+'%':'';}).filter(Boolean).join(' · ')+'</div>';}).join('')+'<div class="muted">Legendary needs 4 metal and forging skill 60+. Every forge raises your skill.</div></div>';
+  if((w.cm||0)>=1)[1,2,3,4].forEach(function(m){if((w.cm||0)<m)return;ch.push({text:'Forge with '+m+' chakra metal',fn:function(){var tc=[];WN_TK.forEach(function(t){nats.slice(0,2).forEach(function(n){tc.push({text:WN_T[t].e+' '+WN_T[t].n+' · '+EL_ICON[n]+' '+EL_NAME[n],fn:function(){var it=wnForge(t,m,n);if(it&&!HEADLESS)toast('Forged: '+WN_G[it.g].n+' '+it.n);wnShopRe();}});});});tc.push({text:'Back',fn:function(){wnForgeModal();}});queueModal({title:'🔥 What will you forge?',choices:tc});}});});
+  ch.push({text:'Back',fn:function(){wnShopRe();}});queueModal({title:'🔥 Forge',html:h,choices:ch});}
+var _wnShopM5=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,sh=wnShop(),jn=(RANK_IDX[S.rank]||0)>=4,e=wnEq();sh.cmb=sh.cmb||0;
+  m.html+='<div class="card">🔷 Chakra metal: you have <b>'+(w.cm||0)+'</b>'+(jn?' · the smith sells '+(3-sh.cmb)+' more this year at '+fmt(wnCmPrice())+' ryō':' · the smith only sells it to Special Jōnin and above')+'<div class="muted">Metal that carries chakra. Tune a weapon to your nature (2 metal + 2,000 ryō) or forge your own blade (Chūnin and up).</div></div>';
+  var add=[];if(jn&&sh.cmb<3)add.push({text:'🔷 Buy 1 chakra metal ('+fmt(wnCmPrice())+' ryō)',fn:function(){if(S.ryo<wnCmPrice()){toast('Not enough ryō');return;}S.ryo-=wnCmPrice();sh.cmb++;wnCmAdd(1);wnShopRe();}});
+  if(e&&e.g<4&&!e.nat&&(w.cm||0)>=2)wnNatOK().forEach(function(n){add.push({text:'🔷 Tune '+e.n+' to '+EL_ICON[n]+' '+EL_NAME[n]+' (2 metal, 2,000 ryō)',fn:function(){if(!wnTune(e,n))toast('Not enough ryō or metal');wnShopRe();}});});
+  if((RANK_IDX[S.rank]||0)>=3)add.push({text:'🔥 Forge your own weapon',fn:function(){wnForgeModal();}});
+  Array.prototype.splice.apply(m.choices,[m.choices.length-1,0].concat(add));return _q.apply(this,arguments);};return _wnShopM5.apply(this,arguments);}finally{queueModal=_q;}};
+var _wnInfo5=wnInfo;wnInfo=function(it){var s=_wnInfo5(it);if(it.nat)s+=' · '+EL_ICON[it.nat]+' '+EL_NAME[it.nat]+' chakra metal: '+WN_NAT[it.nat].t+', +10% to your '+EL_NAME[it.nat]+' jutsu';return s;};
+WNAPI.cmAdd=wnCmAdd;WNAPI.tune=wnTune;WNAPI.forge=wnForge;WNAPI.forgeOdds=wnForgeOdds;WNAPI.NAT=WN_NAT;
