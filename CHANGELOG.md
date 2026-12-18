@@ -1,5 +1,20 @@
 # Shindai — CHANGELOG
 
+## v0.5.72 — Clan life for members (not just the head)
+- New 🏯 **Your clan** card on the Ninja tab (under Village & clan) for every clan member who isn't the head. Open it for the clan screen. You get 3 clan actions a year.
+- **Ranks**: 🏠 Member → 🤝 Trusted (standing 50 and 2 clan missions) → 🧓 Elder (standing 75, and age 35 or level 40) → 👑 Heir (the head names an Elder with standing 85 and level 30). An heir may be asked to take over when the head steps down. Low standing drops you a rank.
+- 📚 **Clan library**: shelves open by rank. Members get D/C, Trusted get B/A, Elders get S.
+  - Study a clan jutsu straight off the shelf. You don't need its earlier nodes, but your mastery still has to be high enough.
+  - 📖 Read for clan mastery.
+  - 📕 Forbidden shelf: the elders vote whether to let you in. Uzumaki have Reaper Death Seal, Sarutobi Reaper's Pact, Senju Multi Shadow Clone, Shimura Seal of Binding and Chinoike Blood Oath.
+- 📋 **Missions from the head**: a fight whose rank follows your clan rank. Win for standing and ryō.
+- 🧓 **Train with an elder** (1 training): clan mastery, and sometimes the elder shows you a clan jutsu.
+- 🗳️ **Clan meetings** (once a year): vote on a real issue, like alliance marriages, the Kage's request, branch families or old traditions. The clan factions decide whether your side wins.
+- ⚔️ **Rival-clan duel** (once a year): fight a member of your clan's sworn rival in front of both clans.
+- 🎎 **Festivals and ceremonies** (once a year): happiness and standing, and you spend the evening with a canon clan member.
+- 🧒 **Mentor clan kids** (once a year, 18+).
+- 🗡️ **Plot against the head** (once a year, risky): build support. If you're caught, you lose 20 standing. At 60+ support the head is weaker when you challenge them, and the clan accepts you.
+
 ## v0.5.71 — Learn jutsu from people (part 5: your own students)
 - Once you are strong (Jōnin, ANBU, Kage, or level 30+), young shinobi sometimes ask to become your student. Now and then it's a canon kid of your village. You decide. Up to 3 students at a time.
 - New 🎓 **Your students** card at the top of the People tab:
