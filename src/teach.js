@@ -172,7 +172,7 @@ function tcListHTML(cid){
   if(why)return h+'<div class="card muted">'+esc(c.name)+' '+esc(why)+'.</div>';
   if(!ts.length)return h+'<div class="card muted">'+esc(c.name)+' knows no jutsu they could teach you yet.</div>';
   ts.sort(function(a,b){return 'DCBAS'.indexOf(tcRank(a))-'DCBAS'.indexOf(tcRank(b));}).forEach(function(t){var T=D.techs[t],k=tcKey(cid,t),pr=tc.p[k],bl=tcBlockOf(cid,t),rk=tcRank(t);
-    var tags=(tcForbidden(t)?' 📕 forbidden':'')+(tcSecret(t,cid)?' 🔒 '+cname(tcSecret(t,cid))+' secret':'')+(tcPriceOf(cid,t)&&!tc.paid[k]?' 💰 has a price':'');
+    var sgn=typeof SG_BY_TECH!=='undefined'&&SG_BY_TECH[t],tags=(sgn?' · '+SG_BY_NODE[sgn.id].l+' tree':'')+(tcForbidden(t)?' 📕 forbidden':'')+(tcSecret(t,cid)?' 🔒 '+cname(tcSecret(t,cid))+' secret':'')+(tcPriceOf(cid,t)&&!tc.paid[k]?' 💰 has a price':'');
     var st,btn='';
     if(bl==='known')st='✅ known';
     else if(pr){st='📜 lesson '+pr.n+'/'+pr.need;btn='<button class="chip actchip" data-tc="'+esc(t)+'"'+(asked||trainLeft()<=0?' disabled':'')+'>Next lesson</button>';}
@@ -201,4 +201,62 @@ function tcYear(){if(!S||!S.alive)return;var tc=tcS(),y=curYear();
       {text:'⚔️ Keep your word (fight)',fn:function(){fight({kind:'duel',rank:'A',title:'🤝 '+c.name.split(' ')[0]+'’s favour',enemy:genEnemy('A'),lethal:false,onEnd:function(r){o.done=1;tcAddBond(cid,r==='win'?10:4);log(r==='win'?'🤝 You kept your promise to '+c.name+'.':'🤝 You tried to keep your promise to '+c.name+'. They saw you try.','good');save();}});}},
       {text:'💔 Break your promise',fn:function(){o.broke=1;tcAddBond(cid,-30);S.rep=(S.rep||0)-5;log('💔 You broke your promise to '+c.name+' (bond −30). Teachers will hear of it.','bad');save();render();}}]});});}
 var _tcAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
-var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW};
+/* ---------- part 2: signature jutsu get their own skill tree (v0.5.59) ----------
+   Tiku: "give things like Flying Thunder God a skill tree, but still the same unlock rules". Each tree is taught only by people who
+   know its signature jutsu, one node per lesson, with the same bond gates and yearly limit. The first lesson of a tree needs the
+   teacher's trial (a duel with the teacher holding back, or a test of chakra control). Learning any node shows the whole tree. */
+var SG_T={
+ tq_sg_ftg_mark:{n:'Flying Thunder God Mark',r:'B',t:'fuinjutsu',na:null,c:60,cd:2,e:[{k:'b',st:'speed',v:30,t:3}],p:0,d:'A space-time formula written on a kunai, a wall or a foe. Everything else in the Flying Thunder God starts from a mark.',cl:'canon',g:'buf'},
+ tq_sg_ftg_slash:{n:'Flying Thunder God Slash',r:'S',t:'ninjutsu',na:null,c:280,cd:5,e:[{k:'d',p:1600,s:'ninjutsu'},{k:'t',s:'bleeding',c:0.7,t:3}],p:1600,d:'Teleport to the mark and cut before the target can turn. 1600 power.',cl:'canon',g:'off'},
+ tq_sg_ftg_barrier:{n:'Flying Thunder God: Space-Time Barrier',r:'S',t:'fuinjutsu',na:null,c:260,cd:5,e:[{k:'s',v:1500,t:2},{k:'b',st:'speed',v:45,t:3}],p:0,d:'The incoming jutsu is sent to a distant mark. Shield 1500 and a burst of speed.',cl:'canon',g:'def'},
+ tq_sg_clone_explosion:{n:'Shadow Clone Explosion',r:'A',t:'ninjutsu',na:null,c:150,cd:4,e:[{k:'d',p:900,s:'ninjutsu'},{k:'t',s:'stagger',c:0.7,t:1}],p:900,d:'A clone walks up to the enemy and detonates. 900 power.',cl:'canon',g:'off'},
+ tq_sg_shuriken_clone:{n:'Shuriken Shadow Clone',r:'B',t:'ninjutsu',na:null,c:70,cd:2,e:[{k:'d',p:330,s:'ninjutsu'}],p:330,d:'One thrown shuriken becomes a hundred. 330 power.',cl:'canon',g:'off'},
+ tq_sg_clone_training:{n:'Shadow Clone Training',r:'A',t:'ninjutsu',na:null,c:120,cd:5,e:[{k:'b',st:'ninjutsu',v:35,t:4},{k:'b',st:'speed',v:20,t:4}],p:0,d:'Clones read your foe from every side and share what they learn. Attack and speed up for 4 turns.',cl:'canon',g:'buf'},
+ tq_sg_edo:{n:'Summoning: Impure World Reincarnation',r:'S',t:'ninjutsu',na:null,c:350,cd:6,e:[{k:'d',p:1800,s:'ninjutsu'},{k:'s',v:800,t:3}],p:1800,d:'Forbidden. The dead rise in coffins and fight for you. 1800 power, shield 800 while they stand.',cl:'canon',g:'off'},
+ tq_sg_edo_coffins:{n:'Coffin Barrage',r:'A',t:'ninjutsu',na:null,c:160,cd:4,e:[{k:'d',p:800,s:'ninjutsu'},{k:'t',s:'bound',c:0.5,t:1}],p:800,d:'Forbidden. Coffins rise from the ground and crash shut. 800 power.',cl:'canon',g:'off'},
+ tq_sg_edo_talisman:{n:'Control Talisman',r:'A',t:'fuinjutsu',na:null,c:140,cd:4,e:[{k:'t',s:'stunned',c:0.8,t:2}],p:0,d:'Forbidden. A talisman that drives a reincarnated body. Stuns for 2 turns.',cl:'canon',g:'deb'},
+ tq_sg_lightning_clone:{n:'Lightning Clone',r:'B',t:'ninjutsu',na:'lightning',c:80,cd:3,e:[{k:'d',p:300,s:'ninjutsu'},{k:'t',s:'paralysed',c:0.5,t:1}],p:300,d:'A clone of lightning that shocks whoever strikes it. 300 power.',cl:'canon',g:'off'},
+ tq_sg_lightning_hound:{n:'Lightning Beast Running',r:'S',t:'ninjutsu',na:'lightning',c:280,cd:5,e:[{k:'d',p:1500,s:'ninjutsu'},{k:'t',s:'paralysed',c:0.6,t:1}],p:1500,d:'The Lightning Blade shaped into a hound that runs the target down. 1500 power.',cl:'canon',g:'off'},
+ tq_sg_strength:{n:'Chakra-Enhanced Strength',r:'B',t:'taijutsu',na:null,c:70,cd:2,e:[{k:'d',p:360,s:'taijutsu'},{k:'t',s:'stagger',c:0.6,t:1}],p:360,d:'Chakra released at the moment of impact: one finger cracks the ground. 360 power.',cl:'canon',g:'off'}};
+var SG=[ // key, label, teachers (who know it), nodes [id, tech, requires]
+ {k:'ftg',l:'⚡ Flying Thunder God',who:['char_tobirama_senju','char_minato_namikaze'],n:[['sg_ftg_mark','tq_sg_ftg_mark',[]],['sg_ftg_step','tq_namikaze_flying_thunder_step',['sg_ftg_mark']],['sg_ftg_core','tq_senju_flying_thunder_god',['sg_ftg_mark']],
+   ['sg_ftg_flash','tq_namikaze_flying_thunder_flash',['sg_ftg_step']],['sg_ftg_guide','tq_tr_namikaze_guiding_thunder',['sg_ftg_flash']],['sg_ftg_slash','tq_sg_ftg_slash',['sg_ftg_core']],
+   ['sg_ftg_barrier','tq_sg_ftg_barrier',['sg_ftg_core']],['sg_ftg_yellow','tq_namikaze_yellow_flash',['sg_ftg_flash','sg_ftg_core']]]},
+ {k:'clone',l:'👥 Shadow Clone',who:['char_tobirama_senju','char_hiruzen_sarutobi','char_jiraiya','char_kakashi_hatake','char_minato_namikaze','char_itachi_uchiha'],n:[['sg_clone_basic','tq_senju_shadow_clone',[]],['sg_clone_shuriken','tq_sg_shuriken_clone',['sg_clone_basic']],
+   ['sg_clone_multi','tq_senju_multi_shadow_clone',['sg_clone_basic']],['sg_clone_boom','tq_sg_clone_explosion',['sg_clone_basic']],['sg_clone_train','tq_sg_clone_training',['sg_clone_multi']]]},
+ {k:'edo',l:'⚰️ Impure World Reincarnation',who:['char_tobirama_senju','char_orochimaru'],n:[['sg_edo_tal','tq_sg_edo_talisman',[]],['sg_edo_cof','tq_sg_edo_coffins',['sg_edo_tal']],['sg_edo_main','tq_sg_edo',['sg_edo_cof']]]},
+ {k:'raikiri',l:'⚡ Lightning Blade',who:['char_kakashi_hatake'],n:[['sg_lb_blade','tq_tr_hatake_lightning_blade',[]],['sg_lb_clone','tq_sg_lightning_clone',['sg_lb_blade']],['sg_lb_hound','tq_sg_lightning_hound',['sg_lb_blade']]]},
+ {k:'heal',l:'💚 Hundred Healings',who:['char_tsunade_senju'],n:[['sg_heal_palm','tq_senju_mystical_palm',[]],['sg_heal_str','tq_sg_strength',['sg_heal_palm']],['sg_heal_reb','tq_senju_creation_rebirth',['sg_heal_palm']],['sg_heal_100','tq_senju_strength_of_hundred',['sg_heal_reb','sg_heal_str']]]}];
+var SG_BY_TECH={},SG_BY_NODE={},SG_ROOT={};
+(function(){Object.keys(SG_T).forEach(function(k){SG_T[k].x=1;if(!D.techs[k])D.techs[k]=SG_T[k];});
+  ['tq_sg_edo','tq_sg_edo_coffins','tq_sg_edo_talisman'].forEach(function(t){TC_FORBID[t]=1;});
+  SG.forEach(function(g){OPEN_BR['sig_'+g.k]=g.l;SG_ROOT[g.k]=g.n[0][0];g.n.forEach(function(x){var T=D.techs[x[1]];if(!T)return;var o=TC_TECH[x[1]],rk=(o&&o.n.rank)||T.r;
+    var n={id:x[0],type:'technique',name:T.n,rank:rk,branch:'sig_'+g.k,technique_ids:[x[1]],requires:x[2],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'taught',tc:1,sg:g.k};
+    if(!OPEN_BY_ID[n.id]){OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;}SG_BY_NODE[n.id]=g;if(!SG_BY_TECH[x[1]])SG_BY_TECH[x[1]]=n;});
+    g.who.forEach(function(cid){var L=TC_KNOW[cid]=TC_KNOW[cid]||[];g.n.forEach(function(x){if(L.indexOf(x[1])<0)L.push(x[1]);});});});})();
+var _tcTarget2=tcTarget;tcTarget=function(t){return SG_BY_TECH[t]||_tcTarget2.apply(this,arguments);};
+var _tcKnown2=tcKnown;tcKnown=function(t){var n=SG_BY_TECH[t];if(n&&S.learned[n.id])return true;return _tcKnown2.apply(this,arguments);};
+var _tcSecret2=tcSecret;tcSecret=function(t,cid){if(SG_BY_TECH[t])return null;return _tcSecret2.apply(this,arguments);};
+/* a tree node needs its earlier nodes first (known by any route counts) */
+function sgReqBlock(n){for(var i=0;i<(n.requires||[]).length;i++){var r=OPEN_BY_ID[n.requires[i]];if(r&&!S.learned[r.id]&&!tcKnown(r.technique_ids[0]))return 'learn '+r.name+' first';}return null;}
+var _tcBlock2=tcBlockOf;tcBlockOf=function(cid,t){var r=_tcBlock2.apply(this,arguments);if(r)return r;var n=SG_BY_TECH[t];if(n){var q=sgReqBlock(n);if(q)return q;}return null;};
+/* the whole tree shows once you know any of it; a jutsu you already know from your clan counts as learned in the tree */
+function sgSync(){if(!S||!S.learned)return;S.lib=S.lib||{};SG.forEach(function(g){var any=false;g.n.forEach(function(x){var n=OPEN_BY_ID[x[0]];if(!n)return;if(!S.learned[n.id]&&_tcKnown2(x[1]))S.learned[n.id]=1;if(S.learned[n.id])any=true;});
+  if(any)g.n.forEach(function(x){S.lib[x[0]]=1;});});}
+var _tcS2=tcS;tcS=function(){var t=_tcS2.apply(this,arguments);if(t&&!t.tr)t.tr={};return t;};
+/* the trial: the first lesson of a tree */
+function sgTrialDone(cid,g){var tc=tcS();return !!tc.tr[cid+'|'+g.k]||g.n.some(function(x){return S.learned[x[0]];});}
+function sgTrial(cid,g,then){var c=CHAR[cid],nm=c.name.split(' ')[0],tc=tcS();
+  var ctl=Math.max((S.stats&&S.stats.chakra_control)||0,0),bestM=0;try{Object.keys(S.mast).forEach(function(k){if(S.mast[k].lv>bestM)bestM=S.mast[k].lv;});}catch(e){}
+  var tier='DCBAS'.charAt(Math.max(0,'DCBAS'.indexOf(CHAR[cid].tier||'A')-1));
+  queueModal({title:'🎯 '+c.name+'’s trial',text:'“Before I teach you '+g.l.replace(/^\S+ /,'')+', show me you can carry it.” '+nm+' sets you a trial. Pass it and the lessons begin. Fail and you may try again next year.',choices:[
+    {text:'⚔️ Duel '+nm+' (holding back, '+tier+'-rank)',fn:function(){tc.y[cid]=curYear();fight({kind:'duel',rank:tier,title:'🎯 '+nm+'’s trial',enemy:stEnemy(c.name,cid,tier),lethal:false,onEnd:function(r){try{if(r==='win'){tc.tr[cid+'|'+g.k]=1;tc.y[cid]=null;log('🎯 You passed '+c.name+'’s trial for '+g.l+'.','good');if(then)then();}else{log('🎯 You failed '+c.name+'’s trial. Try again next year.','bad');}save();render();}catch(e){if(window.SL_DEBUG)throw e;}}});}},
+    {text:'🌀 Show your chakra control (needs control 60 or a mastery 5)',fn:function(){tc.y[cid]=curYear();if(ctl>=60||bestM>=5){tc.tr[cid+'|'+g.k]=1;tc.y[cid]=null;log('🎯 '+c.name+' watches your chakra and nods. Trial passed.','good');if(then)then();}else{log('🎯 '+c.name+' shakes their head: your control is not there yet. Try again next year.','bad');}save();render();}},
+    {text:'Not now',fn:function(){}}]});}
+var _tcAsk2=tcAsk;tcAsk=function(cid,t){var n=SG_BY_TECH[t],g=n&&SG_BY_NODE[n.id];
+  if(g&&S&&!sgTrialDone(cid,g)&&!tcAskedThisYear(cid)&&!tcCanTeach(cid)&&!tcBlockOf(cid,t)&&!(tcS().p[tcKey(cid,t)])){sgTrial(cid,g,function(){tcAsk(cid,t);});return false;}
+  var r=_tcAsk2.apply(this,arguments);try{sgSync();}catch(e){}return r;};
+var _tcList2=tcListHTML;tcListHTML=function(cid){var h=_tcList2.apply(this,arguments);var gs=SG.filter(function(g){return g.who.indexOf(cid)>=0;});
+  if(gs.length)h=h.replace('</div>','</div><div class="muted" style="margin-bottom:6px">⭐ Signature tree'+(gs.length>1?'s':'')+': '+gs.map(function(g){return esc(g.l)+(sgTrialDone(cid,g)?'':' (first lesson needs a trial)');}).join(' · ')+'</div>');return h;};
+var _tcAge2=ageUp;ageUp=function(){var r=_tcAge2.apply(this,arguments);try{sgSync();}catch(e){}return r;};
+var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};

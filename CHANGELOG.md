@@ -1,5 +1,16 @@
 # Shindai — CHANGELOG
 
+## v0.5.61 — Learn jutsu from people (part 2: signature skill trees)
+- Signature jutsu get their own skill trees. They are taught only by people who know them, with the same rules as 📜 Ask to learn: bond gates, one lesson a year, the teacher decides, a price, and forbidden approval.
+  - ⚡ **Flying Thunder God** (Tobirama, Minato): Mark → Flying Thunder Step → Flash → Guiding Thunder, Mark → Flying Thunder God → FTG Slash (1600) / Space-Time Barrier (shield 1500) → Yellow Flash.
+  - 👥 **Shadow Clone** (Tobirama, Hiruzen, Jiraiya, Kakashi, Minato, Itachi): Shadow Clone → Shuriken Shadow Clone, Shadow Clone Explosion (900), 📕 Multi Shadow Clone → Shadow Clone Training.
+  - ⚰️ **Impure World Reincarnation** (Tobirama, Orochimaru), all 📕 forbidden: Control Talisman → Coffin Barrage → Summoning: Impure World Reincarnation (1800 + shield).
+  - ⚡ **Lightning Blade** (Kakashi): Lightning Blade → Lightning Clone, Lightning Beast Running (1500).
+  - 💚 **Hundred Healings** (Tsunade): Mystical Palm → Chakra-Enhanced Strength, Creation Rebirth → Strength of a Hundred Seal.
+- 🎯 The first lesson of a tree needs the teacher's trial: duel them while they hold back, or show your chakra control (control 60 or a mastery at 5). If you fail, try again next year.
+- Each node needs the ones before it. Once you know one node, the whole tree shows in your skill tree. Jutsu you already know from your clan count as learned there.
+- Flying Thunder God is no longer an Uchiha-style "Senju secret": anyone can learn it through the trial and the bond.
+
 ## v0.5.60 — 📕 Bingo book, part 2: bounty hunts and hunters
 - 🎯 Hunt anyone in the book for their bounty (1 energy, Genin and up): war key shinobi, front commanders, enemy Kage, S-rank shinobi, rogues and rivals. Win the fight, then choose: 🗡️ kill and collect the bounty, ⛓️ take them alive for +25% and keep a prisoner, or 🕊️ let them go.
 - Taking a key shinobi alive counts toward the 8 of their front, like a kill. Shinobi who must survive for now can only be taken alive or let go.

@@ -12,10 +12,14 @@ const FTG='tq_senju_flying_thunder_god',TOB='char_tobirama_senju';
 G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k]={lv:5,xp:0});
 if(!TC.knows(TOB).includes(FTG))fail('Tobirama should know FTG: '+TC.knows(TOB).join());
 if(TC.knows('char_sasuke_uchiha').length)fail('Sasuke is not born / too young in year 30');
-const n=TC.target(FTG);if(!n||!n.tc||n.branch!=='taught')fail('FTG for an Uchiha should be a Taught copy node');
+const n=TC.target(FTG);if(!n||!n.tc||n.branch!=='sig_ftg')fail('FTG should be in the Flying Thunder God tree: '+(n&&n.branch));
 S.npc[TOB]={rel:20,st:'',met:1,mt:{how:'t',y:30}};
 if(!/bond 70/.test(TC.block(TOB,FTG)||''))fail('bond gate 70 expected: '+TC.block(TOB,FTG));
 S.npc[TOB].rel=100;S.tc={paid:{[TOB+'|'+FTG]:1}};
+if(!/Mark first/.test(TC.block(TOB,FTG)||''))fail('FTG needs the mark first: '+TC.block(TOB,FTG));
+const MARK='tq_sg_ftg_mark';S.tc.tr={};lucky(()=>TC.ask(TOB,MARK));if(S.learned.sg_ftg_mark)fail('trial should come first');
+S.tc.tr[TOB+'|ftg']=1;S.tc.y[TOB]=0;lucky(()=>TC.ask(TOB,MARK));if(!S.learned.sg_ftg_mark)fail('mark not learned');
+if(!S.lib.sg_ftg_yellow)fail('whole tree should show after the first node');S.tc.y[TOB]=0;
 if(TC.block(TOB,FTG))fail('should be askable: '+TC.block(TOB,FTG));
 if(TC.lessons(FTG)!==2)fail('S-rank = 2 lessons');
 lucky(()=>TC.ask(TOB,FTG));if(!S.tc.p[TOB+'|'+FTG]||S.tc.p[TOB+'|'+FTG].n!==1)fail('lesson 1 not recorded '+JSON.stringify(S.tc));
@@ -23,7 +27,7 @@ if(TC.ask(TOB,FTG))fail('second ask in the same year must fail');
 S.tc.y[TOB]=29;S.tp=5;lucky(()=>TC.ask(TOB,FTG));if(!S.learned[n.id])fail('FTG not learned after 2 lessons');
 const CB=G.combat;const c=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});if(!CB.legal(c,c.p).some(x=>x.id==='t:'+FTG))fail('FTG not usable in combat');
 // refusal costs bond
-S.tc.y[TOB]=0;const MSC='tq_senju_multi_shadow_clone';if(!TC.forbidden(MSC))fail('multi shadow clone is forbidden');
+S.tc.y[TOB]=0;const MSC='tq_senju_multi_shadow_clone';S.tc.tr[TOB+'|clone']=1;S.learned.sg_clone_basic=1;if(!TC.forbidden(MSC))fail('multi shadow clone is forbidden');
 // leadership: forced refusal then secret
 const unl=f=>{const r=ctx.Math.random;ctx.Math.random=()=>0.99;try{return f();}finally{ctx.Math.random=r;}};
 unl(()=>TC.ask(TOB,MSC));if(S.tc.ap[TOB+'|'+MSC]!=='no'&&S.tc.ap[TOB+'|'+MSC]!=='secret')fail('leadership should refuse at 0.99: '+JSON.stringify(S.tc.ap));
