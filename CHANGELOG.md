@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.47 — New app icon
+- New Shindai app icon (home screen, browser tab, install icon). Remove and re-add the home-screen shortcut if your phone still shows the old one.
+
 ## v0.5.46 — War events boosted
 - While your village is at war, war events happen more often, up to +50% as the war goes on: Act I +20%, Act II +35%, Act III +50%.
 - Boosted: the yearly canon war event, era chapters, all-out battles (the extra one, awakenings, chakra-metal weapons and artifacts), turning points, the nemesis' final duel, and a chance of a second cast moment (nemesis, commander, comrade) in a war year.
