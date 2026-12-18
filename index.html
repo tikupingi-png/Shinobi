@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.71';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.72';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7353,7 +7353,7 @@ function trStem(x){return String(x).replace(/^(Fire|Water|Wind|Earth|Lightning|W
 var TR_DUP={}; // skipped duplicate node id -> the clan's existing node (old saves are moved over in msys.js)
 function trAdd(cid,row,kg){var c=CLAN[cid];if(!c)return;var br=row[0],slug=row[1].toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),tid='tq_tr_'+cid.replace('clan_','')+'_'+slug,nid='st_tr_'+cid.replace('clan_','')+'_'+slug;
   if(c.nodes.some(function(n){return n.id===nid;}))return;
-  var nk=String(row[1]).toLowerCase().replace(/[^a-z]/g,''),dup=c.nodes.filter(function(n){return n.type!=='passive'&&String(n.name).toLowerCase().replace(/[^a-z]/g,'')===nk;})[0];if(dup){TR_DUP[nid]=dup.id;return;} // v0.5.69: the clan already has this jutsu (e.g. Hyūga Sixty-Four Palms twice)
+  var nk=String(row[1]).toLowerCase().replace(/[^a-z]/g,''),dup=c.nodes.filter(function(n){return n.type!=='passive'&&String(n.name).toLowerCase().replace(/[^a-z]/g,'')===nk;})[0];if(dup){TR_DUP[nid]=dup.id;return;} // v0.5.72: the clan already has this jutsu (e.g. Hyūga Sixty-Four Palms twice)
   if(!D.techs[tid])D.techs[tid]=trTech(row,kg);
   if(!c.branches[br])c.branches[br]=br==='ems'?'Eternal Mangekyō':br.replace(/_/g,' ').replace(/\b\w/g,function(m){return m.toUpperCase();});
   var order='DCBAS',ri_=order.indexOf(row[2]),req=[];for(var j=ri_-1;j>=0&&!req.length;j--){var p=c.nodes.filter(function(n){return n.branch===br&&n.type==='technique'&&n.rank===order.charAt(j)&&(!kg||((n.requirements||{}).kekkei_genkai||[]).indexOf(kg)>=0);})[0];if(p)req=[p.id];}
@@ -9313,7 +9313,7 @@ if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
   if(d&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG(MS_EMS)&&/sharingan/.test(kg||''))return msEmsTransplant(d);
   return _msTE.apply(this,arguments);};}
 var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
-/* v0.5.69 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
+/* v0.5.72 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
 // 1. a non-Uchiha with a taken Sharingan who awakens a Mangekyō sees the Mangekyō tree too (pattern jutsu, canon power, Susanoo, Eternal Mangekyō)
 var _msETN=eyeTreeNodes,MS_TK={};eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
   try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,key=S.mk.pair+'|'+(S.mk.u&&S.mk.u.id);

@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.72 — Taken eyes fixes
+- A non-Uchiha with a taken Sharingan (Kakashi-style) who awakens a Mangekyō now gets the whole Mangekyō tree: pattern jutsu, canon power, Susanoo (Ribcage at once) and the Eternal Mangekyō branch. Before, the tree stayed empty and Susanoo never unlocked.
+- A blind shinobi who takes eyes gets their sight back. Before, a blind Uchiha who took a Sharingan only sold the eyes for 5,000 ryō and stayed blind.
+- Duplicate jutsu removed from 11 clan trees (e.g. Hyūga "Eight Trigrams Sixty-Four Palms" twice, Nara Shadow Sewing twice). These also showed up twice in a taken Byakugan's tree. Saves that learned the copy keep the original.
+
 ## v0.5.71 — Learn jutsu from people (part 5: your own students)
 - Once you are strong (Jōnin, ANBU, Kage, or level 30+), young shinobi sometimes ask to become your student. Now and then it's a canon kid of your village. You decide. Up to 3 students at a time.
 - New 🎓 **Your students** card at the top of the People tab:
