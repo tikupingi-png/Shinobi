@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.70 — Weapons, part 7: weapons with a story
+- Loot that matters: beating a named enemy can win you their own weapon, and it keeps their name (for example "Kakuzu's war scythe").
+- Weapon history: the weapon in your hand counts its battles and kills and remembers big moments: who it was taken from, famous foes it cut down, duels it survived. See 📜 Weapon stories in Weapons & tools.
+- Lost and stolen: a heavy defeat can cost you the weapon in your hand. Later you may hear where it went and can hunt the thief down to take it back, or let it go. A Mythical weapon you lose can come back to you.
+- Rivals (rare): someone may challenge you for a Legendary or Mythical weapon. Win and your name grows, lose and they take it.
+- Gifts: give a weapon to a parent, sibling, spouse or child (🎁 in Weapons & tools). It raises your bond, and a child gets stronger with it.
+- Heirlooms: when you play on as your child, they keep the weapon you gave them plus your best Legendary or Mythical weapon. A Seven Swords blade goes back to Kiri.
+
 ## v0.5.69 — Learn jutsu from people (part 4: other ways to learn)
 - 👁️ **Sharingan copy**, like Kakashi with Water Dragon. When an enemy uses a jutsu on you, your Sharingan may copy it: 20% a fight, 35% if you know Sharingan Copy, at most one per fight. You don't need the earlier nodes of its tree.
   - Tomoe gate: 1 tomoe copies D/C, 2 tomoe up to A, 3 tomoe S.
