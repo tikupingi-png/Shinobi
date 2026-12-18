@@ -1,4 +1,4 @@
-// v0.4.0 story events smoke: every event runs, strict prerequisites hold, prevented canon events stay prevented, 50 random lives.
+// v0.5.62: Guiding Thunder moved to the Flying Thunder God tree (teach.js). v0.4.0 story events smoke: every event runs, strict prerequisites hold, prevented canon events stay prevented, 50 random lives.
 const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
@@ -9,6 +9,6 @@ Object.keys(TR.clan).forEach(cid=>{const n=TR.nodes.filter(x=>x.id.indexOf('st_t
 for(const kg of ['kg_eternal_mangekyo_sharingan','kg_magnet_release','kg_boil_release','kg_gold_dust','kg_hydrification']){let n=0;D.clans.forEach(c=>c.nodes.forEach(x=>{if((x.requirements.kekkei_genkai||[]).indexOf(kg)>=0)n++;}));if(n<10)fail(kg+' only '+n);}
 console.log('every clan +8, small KG trees 10+: OK');
 let total=0;for(const cid of Object.keys(TR.clan)){const cl=D.clans.find(c=>c.id===cid);if(!cl)continue;G.newLife({name:'T',clan:cid,village:cl.villages[0].id,sex:'m',by:40});const S=G.state();S.age=30;S.level=90;S.rank='jonin';S.clanStanding=90;S.nat={list:['fire','water','wind','earth','lightning']};(cl.kg||[]).forEach(k=>{S.kg[k]={stage:4,mastery:100};});S.lib={};G.clanNodes(cid).forEach(n=>{if(n.open)S.lib[n.id]=1;});G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k].lv=5);
-  const mine=G.clanNodes(cid).filter(n=>n.tr&&!(n.requirements.kekkei_genkai||[]).length);for(let p=0;p<6;p++)G.clanNodes(cid).forEach(n=>{if(!S.learned[n.id]&&G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
+  const mine=G.clanNodes(cid).filter(n=>n.tr&&n.id!=='st_tr_namikaze_guiding_thunder'&&!(n.requirements.kekkei_genkai||[]).length);for(let p=0;p<6;p++)G.clanNodes(cid).forEach(n=>{if(!S.learned[n.id]&&G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
   const got=mine.filter(n=>S.learned[n.id]).length;total+=got;if(got<mine.length){const m=mine.find(n=>!S.learned[n.id]);const chain=[];let x=m;for(let k=0;k<6&&x;k++){const b=G.nodeBlock(x);chain.push(x.name+': '+b);const r=(x.requires||[]).find(i=>!S.learned[i]);x=r?G.clanNodes(cid).find(n=>n.id===r):null;}fail(cid+' learned '+got+'/'+mine.length+': '+chain.join(' <- '));}}
 console.log('a maxed member of each clan learns all new clan jutsu ('+total+'): OK');console.log('SMOKE-TREES OK');

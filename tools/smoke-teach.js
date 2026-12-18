@@ -42,6 +42,25 @@ let got='';const qm=ctx.__ev?null:null;
 if(!/Flying Thunder God/.test(TC.listHTML(TOB)))fail('list html');
 // save/load keeps the copy node learned
 G.save&&G.save();
+
+// part 3: Namikaze (speed clan, space-time affinity, ancestral arts)
+G.newLife({name:'N',clan:'clan_namikaze',village:'village_konoha',sex:'m',by:40});S=G.state();S.age=25;S.level=50;S.rank='jonin';G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k]={lv:5,xp:0});S.clanStanding=80;
+const NZ=TC.nz;S.nz.aff=0;const E=ctx.__ev;
+if(!E)console.log('(no __ev)');
+const node=id=>D.clans.find(c=>c.id==='clan_namikaze').nodes.find(n=>n.id===id);
+if(!node('st_nz_ancestor_gate'))fail('gate node missing');
+const nb=G.nodeBlock||null;
+ctx.Math.random=Math.random;
+// learn everything free and fight
+['st_nz_ancestor_gate','st_nz_severing_rift','st_nz_hundred_gates','st_nz_frozen_instant','st_nz_thousand_step'].forEach(id=>S.learned[id]=1);
+let cc=CB.newCombat({kind:'duel',rank:'S',title:'t',enemy:CB.genEnemy('S'),lethal:false});
+if(!CB.legal(cc,cc.p).some(x=>x.id==='t:tq_nz_ancestor_gate'))fail('gate should be usable: '+CB.legal(cc,cc.p).map(x=>x.id).join());
+cc.p.ch=cc.p.maxch;CB.step(cc,'t:tq_nz_ancestor_gate');if(cc.e.hp>0&&!cc.over)fail('gate should end the fight: '+cc.log.slice(-3).join(' | '));
+for(let i=1;i<=4;i++){const c2=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});if(CB.legal(c2,c2.p).some(x=>x.id==='t:tq_nz_ancestor_gate'))fail('gate came back after '+i+' fights');}
+const c3=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});if(!CB.legal(c3,c3.p).some(x=>x.id==='t:tq_nz_ancestor_gate'))fail('gate should be back after 5 fights');
+// severing rift ignores shields
+const c4=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});c4.p.ch=c4.p.maxch;c4.e.shield=99999;c4.e.shT=5;const hp0=c4.e.hp;c4.e.dodge=-999;CB.step(c4,'t:tq_nz_severing_rift');if(c4.e.hp>=hp0&&!/dodged/.test(c4.log.join()))fail('rift should hit through the shield: '+c4.log.slice(-3).join(' | '));
+console.log('namikaze: gate once every 5 fights OK, rift OK');
 // 50 random lives: asks happen without crashing
 let learned=0;const ids=D.chars.map(c=>c.id);
 for(let i=0;i<50;i++){const cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-10,20,45,62][i%4]});S=G.state();

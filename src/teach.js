@@ -259,4 +259,72 @@ var _tcAsk2=tcAsk;tcAsk=function(cid,t){var n=SG_BY_TECH[t],g=n&&SG_BY_NODE[n.id
 var _tcList2=tcListHTML;tcListHTML=function(cid){var h=_tcList2.apply(this,arguments);var gs=SG.filter(function(g){return g.who.indexOf(cid)>=0;});
   if(gs.length)h=h.replace('</div>','</div><div class="muted" style="margin-bottom:6px">⭐ Signature tree'+(gs.length>1?'s':'')+': '+gs.map(function(g){return esc(g.l)+(sgTrialDone(cid,g)?'':' (first lesson needs a trial)');}).join(' · ')+'</div>');return h;};
 var _tcAge2=ageUp;ageUp=function(){var r=_tcAge2.apply(this,arguments);try{sgSync();}catch(e){}return r;};
-var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};
+/* ---------- part 3: the Namikaze clan (v0.5.62, Tiku Dec 18) ----------
+   Flying Thunder God is Tobirama's jutsu, not a clan jutsu: the Namikaze marking nodes (Flying Thunder Step/Flash, Guiding Thunder,
+   Yellow Flash) leave the clan tree (old saves keep them; they live in the ⚡ Flying Thunder God tree now). The clan is about speed,
+   plus 🌌 space-time affinity: like a nature you are born with (most Namikaze, few others). Affinity makes space-time jutsu easier
+   to learn (one lesson fewer, teachers more willing) and opens the clan's Space-Time and Ancestral Arts branches.
+   12 jutsu Tiku approved: speed Gale Step C, Afterimage Dance B, Yellow Wind Strike A, Thousand-Step Assault S; space-time Space Pocket C,
+   Short Blink B, Space Swap A, Return Mark A; ancestral S Severing Rift (ignores shields), Gate of the Ancestors (always hits and ends
+   the fight, once every 5 fights), Hundred Gates Barrier (reflects jutsu), Frozen Instant (two actions in one turn). nz* prefix, S.nz {aff, fc, gate}. */
+var NZ_T={
+ tq_nz_gale_step:{n:'Gale Step',r:'C',t:'taijutsu',na:null,c:30,cd:1,e:[{k:'d',p:120,s:'taijutsu'},{k:'b',st:'speed',v:20,t:2}],p:120,d:'A burst of footwork faster than the eye. 120 power and a little speed.',cl:'simulator-original',g:'off'},
+ tq_nz_afterimage:{n:'Afterimage Dance',r:'B',t:'taijutsu',na:null,c:70,cd:2,e:[{k:'d',p:340,s:'taijutsu'},{k:'b',st:'speed',v:30,t:2}],p:340,d:'You strike from inside your own afterimages. 340 power, harder to hit for 2 turns.',cl:'simulator-original',g:'off'},
+ tq_nz_yellow_wind:{n:'Yellow Wind Strike',r:'A',t:'taijutsu',na:null,c:140,cd:3,e:[{k:'d',p:850,s:'taijutsu'},{k:'t',s:'stagger',c:0.6,t:1}],p:850,d:'A straight line of yellow wind and a strike at the end of it. 850 power.',cl:'simulator-original',g:'off'},
+ tq_nz_thousand_step:{n:'Thousand-Step Assault',r:'S',t:'taijutsu',na:null,c:260,cd:5,e:[{k:'d',p:1700,s:'taijutsu'},{k:'t',s:'bleeding',c:0.6,t:3}],p:1700,d:'A thousand steps and a strike on every one. 1700 power.',cl:'simulator-original',g:'off'},
+ tq_nz_space_pocket:{n:'Space Pocket',r:'C',t:'fuinjutsu',na:null,c:40,cd:2,e:[{k:'s',v:250,t:2}],p:0,d:'Space-time. A fold in space swallows the next blow. Shield 250.',cl:'simulator-original',g:'def'},
+ tq_nz_short_blink:{n:'Short Blink',r:'B',t:'fuinjutsu',na:null,c:70,cd:2,e:[{k:'b',st:'speed',v:40,t:2},{k:'d',p:260,s:'ninjutsu'}],p:260,d:'Space-time. You vanish and reappear a step behind them. 260 power, much harder to hit.',cl:'simulator-original',g:'off'},
+ tq_nz_space_swap:{n:'Space Swap',r:'A',t:'fuinjutsu',na:null,c:130,cd:3,e:[{k:'d',p:700,s:'ninjutsu'},{k:'t',s:'confused',c:0.7,t:2}],p:700,d:'Space-time. You and your foe trade places mid-attack, and their own jutsu hits them. 700 power, confuses.',cl:'simulator-original',g:'off'},
+ tq_nz_return_mark:{n:'Return Mark',r:'A',t:'fuinjutsu',na:null,c:130,cd:4,e:[{k:'h',v:25}],p:0,d:'Space-time. You return to a mark you left before the wounds: heal 25% HP.',cl:'simulator-original',g:'hea'},
+ tq_nz_severing_rift:{n:'Severing Rift',r:'S',t:'fuinjutsu',na:null,c:280,cd:5,e:[{k:'d',p:1700,s:'ninjutsu'}],p:1700,d:'Ancestral space-time art. Space itself is cut: 1700 power that ignores shields and Susanoo.',cl:'simulator-original',g:'off'},
+ tq_nz_ancestor_gate:{n:'Gate of the Ancestors',r:'S',t:'fuinjutsu',na:null,c:350,cd:9,e:[],p:0,d:'Ancestral space-time art. The gate opens and takes the foe somewhere else forever. Always hits and ends the fight. Once every 5 fights.',cl:'simulator-original',g:'deb'},
+ tq_nz_hundred_gates:{n:'Hundred Gates Barrier',r:'S',t:'fuinjutsu',na:null,c:260,cd:5,e:[{k:'s',v:600,t:2}],p:0,d:'Ancestral space-time art. A hundred small gates send the next 2 jutsu back at whoever threw them. Shield 600.',cl:'simulator-original',g:'def'},
+ tq_nz_frozen_instant:{n:'Frozen Instant',r:'S',t:'fuinjutsu',na:null,c:240,cd:6,e:[{k:'b',st:'speed',v:40,t:2}],p:0,d:'Ancestral space-time art. One instant stretches: you act twice before your foe can move.',cl:'simulator-original',g:'buf'}};
+var NZ_N=[['st_nz_gale_step','tq_nz_gale_step','C','speed',['st_namikaze_flash_step'],0],['st_nz_afterimage','tq_nz_afterimage','B','speed',['st_nz_gale_step'],0],
+ ['st_nz_yellow_wind','tq_nz_yellow_wind','A','speed',['st_nz_afterimage'],0],['st_nz_thousand_step','tq_nz_thousand_step','S','speed',['st_nz_yellow_wind'],0],
+ ['st_nz_space_pocket','tq_nz_space_pocket','C','spacetime',[],1],['st_nz_short_blink','tq_nz_short_blink','B','spacetime',['st_nz_space_pocket'],1],
+ ['st_nz_space_swap','tq_nz_space_swap','A','spacetime',['st_nz_short_blink'],1],['st_nz_return_mark','tq_nz_return_mark','A','spacetime',['st_nz_short_blink'],1],
+ ['st_nz_severing_rift','tq_nz_severing_rift','S','ancestral',['st_nz_space_swap'],1],['st_nz_ancestor_gate','tq_nz_ancestor_gate','S','ancestral',['st_nz_severing_rift','st_nz_return_mark'],1],
+ ['st_nz_hundred_gates','tq_nz_hundred_gates','S','ancestral',['st_nz_return_mark'],1],['st_nz_frozen_instant','tq_nz_frozen_instant','S','ancestral',['st_nz_space_swap'],1]];
+var NZ_FTG_NODES={st_namikaze_flying_thunder_step:1,st_namikaze_flying_thunder_flash:1,st_namikaze_yellow_flash:1,st_tr_namikaze_guiding_thunder:1};
+var NZ_SPACE={tq_nz_space_pocket:1,tq_nz_short_blink:1,tq_nz_space_swap:1,tq_nz_return_mark:1,tq_nz_severing_rift:1,tq_nz_ancestor_gate:1,tq_nz_hundred_gates:1,tq_nz_frozen_instant:1};
+var NZ_GATE_EVERY=5;
+(function(){Object.keys(NZ_T).forEach(function(k){NZ_T[k].x=1;if(!D.techs[k])D.techs[k]=NZ_T[k];});
+  SG.filter(function(g){return g.k==='ftg';})[0].n.forEach(function(x){NZ_SPACE[x[1]]=1;});
+  var c=CLAN.clan_namikaze;if(!c)return;c.branches=c.branches||{};c.branches.spacetime='🌌 Space-Time';c.branches.ancestral='🏯 Ancestral Arts';c.branches.speed='Speed Craft';
+  NZ_N.forEach(function(x){if(c.nodes.some(function(n){return n.id===x[0];}))return;c.nodes.push({id:x[0],type:'technique',name:NZ_T[x[1]].n,rank:x[2],branch:x[3],technique_ids:[x[1]],requires:x[4],requirements:{min_level:1,min_stats:{}},sp_cost:0,nzAff:x[5]});});
+  c.nodes.forEach(function(n){if(n.id==='st_tr_namikaze_yellow_flash_feint')n.requires=['st_namikaze_flash_step'];});
+  try{SL_FTG.push('tq_sg_ftg_mark','tq_sg_ftg_slash','tq_sg_ftg_barrier','tq_tr_namikaze_guiding_thunder','tq_nz_short_blink','tq_nz_space_swap','tq_nz_return_mark');}catch(e){}
+  try{FIGHT_END.tq_nz_ancestor_gate=1;}catch(e){}})();
+function nzS(){if(!S)return null;if(!S.nz||typeof S.nz!=='object'){S.nz={fc:0,gate:null};S.nz.aff=nzRoll(S.clan,S);}return S.nz;}
+function nzRoll(clan){return R()<(clan==='clan_namikaze'?0.75:clan==='clan_uzumaki'?0.08:0.03)?1:0;}
+function nzAff(){var z=nzS();return !!(z&&z.aff);}
+var _nzNL=newLife;newLife=function(o){var r=_nzNL.apply(this,arguments);try{if(S){S.nz=null;nzS();if(S.nz.aff)log('🌌 You were born with a space-time affinity'+(S.clan==='clan_namikaze'?', like most Namikaze':', a rare gift outside the Namikaze')+'.','good');}}catch(e){}return r;};
+/* the clan tree: Flying Thunder God nodes leave it (unless already learned); space-time nodes need the affinity */
+var _nzVis=nodeVisible;nodeVisible=function(n){if(n&&NZ_FTG_NODES[n.id]&&S&&!S.learned[n.id])return false;return _nzVis.apply(this,arguments);};
+var _nzBlock=nodeBlock;nodeBlock=function(n){if(n&&NZ_FTG_NODES[n.id]&&S&&!S.learned[n.id])return 'Flying Thunder God is taught by Tobirama or Minato (⚡ Flying Thunder God tree)';
+  var r=_nzBlock.apply(this,arguments);if(!r&&n&&n.nzAff&&!nzAff())return 'Needs space-time affinity';return r;};
+/* affinity: space-time jutsu take one lesson fewer and teachers are more willing */
+var _nzLessons=tcLessons;tcLessons=function(t){var n=_nzLessons.apply(this,arguments);return NZ_SPACE[t]&&nzAff()?Math.max(1,n-1):n;};
+var _nzChance=tcChance;tcChance=function(cid,t){var p=_nzChance.apply(this,arguments);return NZ_SPACE[t]&&nzAff()?Math.min(0.95,p+0.15):p;};
+/* combat: fight count (Gate of the Ancestors), Severing Rift, Hundred Gates, Frozen Instant */
+var _nzNew=newCombat;newCombat=function(spec){var c=_nzNew.apply(this,arguments);try{if(S&&!(spec&&spec.spar)){var z=nzS();z.fc=(z.fc||0)+1;}}catch(e){}return c;};
+function nzGateReady(){var z=nzS();return !z||z.gate==null||(z.fc||0)-z.gate>=NZ_GATE_EVERY;}
+var _nzLegal=legal;legal=function(c,f){var L=_nzLegal.apply(this,arguments);if(f&&f.isP&&!nzGateReady())L=L.filter(function(x){return x.id!=='t:tq_nz_ancestor_gate';});return L;};
+var _nzDo=doAction;doAction=function(c,f,o,act){var tid=typeof act==='string'&&act.indexOf('t:')===0?act.slice(2):null;
+  if(tid==='tq_nz_ancestor_gate'){var fe=FIGHT_END.tq_nz_ancestor_gate;delete FIGHT_END.tq_nz_ancestor_gate;var ch0=f.ch,cd0=f.cds[act]||0,r0;
+    try{r0=_nzDo.apply(this,arguments);}finally{FIGHT_END.tq_nz_ancestor_gate=fe;}
+    if((f.ch<ch0||(f.cds[act]||0)>cd0)&&o.hp>0){o.hp=0;c.sealed=o.isP?'p':'e';c.log.push('🏯 The Gate of the Ancestors opens. '+(o.isP?'You are':o.name+' is')+' taken somewhere no one returns from. The fight is over.');if(f.isP){var z=nzS();z.gate=z.fc||0;}}
+    return r0;}
+  if(tid==='tq_nz_severing_rift'){var sh=o.shield||0;o.shield=0;var r1;try{r1=_nzDo.apply(this,arguments);}finally{o.shield=sh;}if(sh>0)c.log.push('🌌 The rift cuts straight through '+(o.isP?'your':o.name+'’s')+' shield.');return r1;}
+  var cd1=f.cds[act]||0,r=_nzDo.apply(this,arguments);
+  if(tid==='tq_nz_hundred_gates'&&(f.cds[act]||0)>cd1){f.nzRef=2;c.log.push('🏯 A hundred small gates hang in the air around '+(f.isP?'you':f.name)+'.');}
+  if(tid==='tq_nz_frozen_instant'&&(f.cds[act]||0)>cd1&&o.hp>0){o.skip=Math.max(o.skip||0,1);c.log.push('🌌 The instant freezes. '+(o.isP?'You cannot':o.name+' cannot')+' move while '+(f.isP?'you act':f.name+' acts')+' again.');}
+  return r;};
+var _nzDmg=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){
+  if(def&&att&&def!==att&&def.nzRef>0&&!c.nzRefNow){def.nzRef--;c.nzRefNow=1;try{c.log.push('🏯 The gates send it back at '+(att.isP?'you':att.name)+'!');return _nzDmg.call(this,c,def,att,power,scale,true);}finally{c.nzRefNow=0;}}
+  return _nzDmg.apply(this,arguments);};
+try{combatAPI.newCombat=newCombat;combatAPI.legal=legal;combatAPI.fightSpec=function(s){return newCombat(s);};}catch(e){}
+/* the Bloodline tab shows the affinity */
+var _nzBlood=bloodTab;bloodTab=function(){var h=_nzBlood.apply(this,arguments);try{if(S&&nzAff())h='<div class="card"><b>🌌 Space-time affinity</b><div class="muted">Born with a feel for space-time'+(S.clan==='clan_namikaze'?' (the Namikaze gift)':'')+'. Space-time jutsu take one lesson fewer from teachers, teachers are more willing, and the Namikaze Space-Time and Ancestral Arts branches are open to you.</div></div>'+h;}catch(e){}return h;};
+var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,nz:{ensure:function(){return nzS();},aff:function(){return nzAff();},gateReady:function(){return nzGateReady();},T:NZ_T,N:NZ_N},SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};
