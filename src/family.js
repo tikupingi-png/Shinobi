@@ -22,7 +22,7 @@ function famInit(){
   par.forEach(function(p){S.tree[p.node].kids=kidIds.slice();});
 }
 function syncTree(){
-  var t=S.tree[S.myNode];if(t){t.age=S.age;t.alive=S.alive;t.rank=rankTitle();t.name=S.name;t.mk=S.mk?PAIR[S.mk.pair].name:null;t.kg=Object.keys(S.kg).map(function(k){return D.kgs[k].name;});}
+  var t=S.tree[S.myNode];if(t){t.age=S.age;t.alive=S.alive;t.rank=rankTitle();t.name=S.name;t.mk=S.mk&&S.mk.u&&MKU.ab[S.mk.u.id]?MKU.ab[S.mk.u.id].n:null;t.kg=Object.keys(S.kg).map(function(k){return D.kgs[k].name;});}
   S.kids.forEach(function(k){var n=S.tree[k.node];if(n){n.age=k.age;n.alive=k.alive;}});
   if(S.partner&&S.partner.node&&S.tree[S.partner.node]){S.tree[S.partner.node].age=S.partner.age;S.tree[S.partner.node].alive=S.partner.alive;}
   S.family.forEach(function(f){if(f.node&&S.tree[f.node]){S.tree[f.node].age=f.age;S.tree[f.node].alive=f.alive;}});
@@ -163,7 +163,7 @@ function continueAs(kidId,clanId){
   N.autoCombat=old.autoCombat;
   var whOld=old.wh?JSON.parse(JSON.stringify(old.wh)):null;
   var psn=old.clan==='clanless'?'':' '+CLAN[old.clan].name;
-  N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?old.mk.pair:undefined,node:old.myNode});
+  N.family.push({id:'f_p1',name:old.name,sex:sexOf(old),role:sexOf(old)==='f'?'Mother':'Father',age:old.age,alive:false,rel:ri(60,95),mk:old.mk?true:undefined,mku:old.mk&&old.mk.u?old.mk.u.id:undefined,node:old.myNode});
   if(old.partner)N.family.push({id:'f_p2',name:old.partner.name,sex:sexOf(old.partner),role:sexOf(old.partner)==='f'?'Mother':'Father',age:old.partner.age,alive:!!old.partner.alive,rel:ri(60,95),node:old.partner.node});
   old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=fixTimeline(N);
@@ -173,7 +173,7 @@ function continueAs(kidId,clanId){
   log('Bloodline: '+(bl||'none')+'. You play the '+cname(clanId)+' tree.','info');
   if(N.traits.length)log('Inherited traits: '+N.traits.map(traitName).join(', ')+'.','good');
   if(Object.keys(N.destiny).length)log('You feel a power waiting in your blood…','kg');
-  if(old.mk)log('Your parent carried a Mangekyō ('+PAIR[old.mk.pair].name+').','info');
+  if(old.mk)log('Your parent carried a Mangekyō'+(old.mk.u&&MKU.ab[old.mk.u.id]?' ('+MKU.ab[old.mk.u.id].n+')':'')+'.','info');
   syncTree();save();
   if(!HEADLESS){modalQ=[];modalOn=false;$('modal').classList.remove('on');render();}
   return true;

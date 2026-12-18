@@ -100,7 +100,6 @@ function trEdgeState(e,lay){
 function trTag(n){
   var r=n.requirements||{},b=n.branch||'';
   if(b.indexOf('mangekyo_u_')===0)return 'MK'; // p2e
-  if(b.indexOf('mangekyo_')===0){return (S.mk&&('mk_'+b.slice(9))!==S.mk.pair)?'EMS':'MK';}
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }
 var T_LOCK='<svg class="tn-lock" viewBox="0 0 14 16" width="13" height="15" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="10.4" r="1.1" fill="currentColor"/></svg>';
@@ -280,7 +279,7 @@ function trSheet(){
     var kgs=Object.keys(S.kg).filter(function(k){return k.indexOf('mangekyo')<0;});
     if(kgs.length||S.mk){h+='<div class="sh-sub">Bloodline training</div>';
       kgs.forEach(function(k){h+='<div class="sh-s"><span>'+esc(D.kgs[k].name)+'</span><div class="tbar"><i style="width:'+clamp(S.kg[k].mastery,0,100)+'%"></i></div><b>'+S.kg[k].mastery+'</b><button class="stbtn sm" data-a="tkg" data-g="'+k+'"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';});
-      if(S.mk)h+='<div class="sh-s"><span>Mangekyō</span><div class="tbar"><i style="width:'+clamp(S.mk.m[0]/2+S.mk.m[1]/2,0,100)+'%"></i></div><b>'+Math.round(S.strain)+'/100 strain</b><button class="stbtn sm" data-a="tkg" data-g="mk"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';}
+      if(S.mk)h+='<div class="sh-s"><span>Mangekyō</span><div class="tbar"><i style="width:'+clamp(S.mk.u?S.mk.u.m||0:0,0,100)+'%"></i></div><b>'+Math.round(S.strain)+'/100 strain</b><button class="stbtn sm" data-a="tkg" data-g="mk"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';}
     mtEnsure();var mtk=MT_KEYS.filter(function(k){return k.length>5||k==='tai'||k==='gen'||k==='clan'||natList(S).indexOf(k)>=0;}).concat(Object.keys(S.mast).filter(function(k){return k.indexOf('eye:')===0;}));
     h+='<div class="sh-sub">Jutsu mastery <a data-a="mtall" class="muted" style="float:right">all tracks ›</a></div>'+mtk.map(function(k){var m=S.mast[k];return '<div class="sh-s"><span>'+mtLabel(k)+'</span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div><b>Lv '+m.lv+'</b><button class="stbtn sm" data-a="tmt" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive||m.lv>=5?' disabled':'')+'>Train</button></div>';}).join('');
     return h+'</div>';

@@ -1,3 +1,7 @@
+## v0.5.102 — Canon-only Mangekyō Sharingan
+- Removed all 20 non-canon Shinto god-pair Mangekyō Sharingan patterns, 160 `tq_mk_*` techs, 20 `mangekyo_*` branches, 160 `st_mk_*` nodes, 12 invented unique MS powers, 7 non-canon `mkboost.js` handlers, 5 `seals.js` `tq_mk_*` entries, the 20-pair MS gallery UI, and 80 unused `mangekyo/` media assets (~3.3 MB).
+- Strictly canon Mangekyō Sharingan abilities remain: Tsukuyomi, Amaterasu, Kagutsuchi/Enton, Kamui, Kotoamatsukami, and Susanoo, with automatic old-save cleanup and reassignment in `mkuEnsure`.
+
 ## v0.5.101 — Skill Tree sumi-e restyle
 - Skill Tree screen sumi-e ink-tree restyle (crisp gnarled ink tree SVG, denser circular gold-ringed medallions, ornate glowing seal root emblem, glowing organic chakra paths, compact header with gold SVG icons & fixed Training 3/3 spacing).
 

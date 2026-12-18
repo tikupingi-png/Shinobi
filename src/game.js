@@ -102,7 +102,6 @@ function yearEvents(){
     log('📅 Year '+y+': '+e.t,'bad');S.trauma=Math.max(S.trauma,(e.cl&&S.clan===e.cl)?e.tr:Math.min(e.tr,45));});
 }
 
-var PAIR = {}; D.pairs.forEach(function(p){PAIR[p.id]=p;});
 var S = null, modalQ = [], modalOn = false, tab = 'life';
 var HEADLESS = (typeof window.SL_HEADLESS !== 'undefined') && window.SL_HEADLESS;
 
@@ -285,28 +284,24 @@ function yearlyAwakening(){
   S.trauma=Math.max(0,S.trauma-30);
 }
 function assignMangekyo(){
-  var p=(typeof window!=='undefined'&&window.SL_FORCE_MK&&PAIR[window.SL_FORCE_MK])||pickA(D.pairs);
-  S.mk={pair:p.id,m:[0,0],inh:null};
-  S.kg.kg_mangekyo_sharingan.pair=p.id;
-  log('🌀 Your Mangekyō pattern: '+p.name+(p.draft?' (DRAFT)':'')+'. Left eye: '+p.eyes[0].ability+'. Right eye: '+p.eyes[1].ability+'.','kg');
-  queueModal({mk:p.id,title:'Mangekyō Sharingan: '+p.name,text:'Left eye — '+p.eyes[0].ability+': '+p.eyes[0].desc+'\n\nRight eye — '+p.eyes[1].ability+': '+p.eyes[1].desc,choices:[{text:'Accept your eyes'}]});
-  MKU.roll('awaken'); // p2e: one unique, permanent eye power
+  S.mk={};
+  MKU.roll('awaken'); // canon Mangekyō ability (Tsukuyomi, Amaterasu, Kamui, or Kotoamatsukami)
 }
 function emsOffer(donor){
-  // donor: family member with a Mangekyō pair
+  // donor: family member with a Mangekyō Sharingan
   if(!S.mk||hasKG('kg_eternal_mangekyo_sharingan'))return;
-  var dp=PAIR[donor.mk];
-  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō ('+dp.name+') and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
+  MKU.famTag(donor);
+  var dp=donor.mku&&MKU.ab[donor.mku]?MKU.ab[donor.mku]:null;
+  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.n+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
     {text:'Accept the transplant',fn:function(){
       if(R()<0.5){
-        var opts=dp.eyes.filter(function(e){var own=PAIR[S.mk.pair].eyes;return own[0].ability!==e.ability&&own[1].ability!==e.ability;});
-        if(!opts.length){log('The transplant took, but their eyes held nothing new for you.','bad');return;}
-        queueModal({title:'Inherit ONE ability',text:'Eternal Mangekyō: you keep both of your own abilities and inherit exactly one from '+donor.name+'.',choices:opts.map(function(e){return {text:e.ability+' — '+e.concept,fn:function(){
-          S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0}; S.mk.inh={pair:dp.id,side:e.side,ability:e.ability,m:0};
-          S.strain=0; S.blind=false;
-          log('♾️ Eternal Mangekyō Sharingan! You keep '+PAIR[S.mk.pair].eyes[0].ability+' and '+PAIR[S.mk.pair].eyes[1].ability+', and inherit '+e.ability+'.','kg');
-          queueModal({mk:S.mk.pair,ems:true,title:'Eternal Mangekyō Sharingan',text:'Your own pattern ('+PAIR[S.mk.pair].name+') remains — EMS keeps one pattern per user.\nInherited: '+e.ability+'. Eye strain is gone for good.',choices:[{text:'Continue'}]});
-        }};})});
+        S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
+        S.strain=0; S.blind=false;
+        var inh=(dp&&(!S.mk.u||S.mk.u.id!==dp.id))?dp.id:null;
+        if(inh)S.mk.u2=inh;
+        if(typeof msSusSync==='function')msSusSync(true);
+        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+MKU.ab[inh].n+'.':'')+' Eye strain and blindness are gone for good.','kg');
+        queueModal({ems:true,title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
       } else {S.health=clamp(S.health-15,0,100);log('The transplant failed. Your body rejected the eyes.','bad');}
     }},
     {text:'Refuse — let them rest',fn:function(){S.happiness=clamp(S.happiness+4,0,100);log('You refused '+esc(donor.name)+"'s eyes.",'info');}}
@@ -318,7 +313,6 @@ function myBranches(){
   var c=CLAN[S.clan], br={};
   Object.keys(c.branches).forEach(function(b){
     if(b.indexOf('mangekyo_u_')===0){if(S.mk&&S.mk.u&&b==='mangekyo_u_'+S.mk.u.id)br[b]=c.branches[b];return;} // p2e: unique power branch, owner only
-    if(b.indexOf('mangekyo_')===0){var pid='mk_'+b.slice(9);if(!S.mk)return;if(pid!==S.mk.pair&&!(S.mk.inh&&S.mk.inh.pair===pid))return;}
     br[b]=c.branches[b];
   });
   OPEN_NODES.length&&Object.keys(OPEN_BR).forEach(function(b){br[b]=OPEN_BR[b];});
@@ -328,12 +322,6 @@ function nodeVisible(n){
   if(n.open&&!libOwned(n))return false; // p2b: generic jutsu come from the Village Library
   var b=n.branch||'other';
   if(b.indexOf('mangekyo_u_')===0)return !!(S.mk&&S.mk.u&&b==='mangekyo_u_'+S.mk.u.id); // p2e
-  if(b.indexOf('mangekyo_')===0){
-    if(!S.mk)return false; var pid='mk_'+b.slice(9);
-    if(pid===S.mk.pair)return true;
-    if(S.mk.inh&&S.mk.inh.pair===pid){var eye=PAIR[pid].eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];return (n.technique_ids||[]).some(function(t){return eye.tq.indexOf(t)>=0;});}
-    return false;
-  }
   return true;
 }
 var CLAN_S_STANDING=40; // p2d: low bar; S-rank clan jutsu (top tier) also need clan standing 40+ (start is ~45-50)
@@ -466,7 +454,7 @@ function ageUp(){
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
       if(f.charId&&TL[f.charId])p=canonAlive(f.charId,curYear()+1)?0:1; // v0.3.0: canon family follow the canon timeline
       if(R()<p)famDeath(f);}
-    if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=pickA(D.pairs.filter(function(p){return p.id!==S.mk.pair;})).id;log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
+    if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
   });
   // health & ageing
   var hd=0; if(S.age>45)hd+=ri(0,2); if(S.age>60)hd+=ri(1,4); if(S.age>75)hd+=ri(2,6);
@@ -634,7 +622,7 @@ function die(cause){
   try{var g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');g.unshift(summary());localStorage.setItem(GRAVE_KEY,JSON.stringify(g.slice(0,40)));}catch(e){}
   save(); showSummary();
 }
-function summary(){return {name:S.name,clan:cname(S.clan),village:vname(S.village),age:S.age,rank:rankTitle(),level:S.level,gen:S.gen,lineage:S.lineage,kg:Object.keys(S.kg).map(function(k){return D.kgs[k].name;}),mk:S.mk?PAIR[S.mk.pair].name:null,ems:hasKG('kg_eternal_mangekyo_sharingan'),inh:S.mk&&S.mk.inh?S.mk.inh.ability:null,tech:Object.keys(S.learned).length,missions:S.missions,rep:S.rep,ryo:S.ryo,cause:S.cause,kids:S.kids.length};}
+function summary(){return {name:S.name,clan:cname(S.clan),village:vname(S.village),age:S.age,rank:rankTitle(),level:S.level,gen:S.gen,lineage:S.lineage,kg:Object.keys(S.kg).map(function(k){return D.kgs[k].name;}),mk:S.mk&&S.mk.u&&MKU.ab[S.mk.u.id]?MKU.ab[S.mk.u.id].n:null,ems:hasKG('kg_eternal_mangekyo_sharingan'),inh:S.mk&&S.mk.u2&&MKU.ab[S.mk.u2]?MKU.ab[S.mk.u2].n:null,tech:Object.keys(S.learned).length,missions:S.missions,rep:S.rep,ryo:S.ryo,cause:S.cause,kids:S.kids.length};}
 function showSummary(){
   var s=summary(), m=s.missions;
   if(HEADLESS)return;
@@ -643,7 +631,7 @@ function showSummary(){
   ch.push({text:'📜 Read my story',fn:function(){queueModal({title:'The story of '+S.name,html:storyHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🌳 Family tree',fn:function(){queueModal({title:'Family tree',html:treeHTML(),choices:[{text:'Back',fn:function(){showSummary();}}]});}});
   ch.push({text:'🔁 New Life (fresh family)',fn:function(){openCreate();}});
-  queueModal({title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal, inherited '+s.inh+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
+  queueModal({title:'⚰️ '+s.name+' ('+s.age+')',text:s.cause+'.\n\nGeneration '+s.gen+' · '+s.clan+' · '+s.village+'\nFinal rank: '+s.rank+' · Level '+s.level+'\nKekkei Genkai: '+(s.kg.length?s.kg.join(', '):'none')+(s.mk?'\nMangekyō: '+s.mk+(s.ems?' (Eternal'+(s.inh?', inherited '+s.inh:'')+')':''):'')+'\nTechniques learned: '+s.tech+'\nMissions: D'+m.D+' C'+m.C+' B'+m.B+' A'+m.A+' S'+m.S+'\nReputation: '+s.rep+' · Ryō: '+fmt(s.ryo)+'\nChildren: '+s.kids+(ch.length>3?'\n\nYour line can go on. Choose who carries the family forward.':''),choices:ch});
 }
 function storyHTML(){
   if(!S||!S.log.length)return '<div class="muted">Nothing was written down.</div>';
@@ -662,7 +650,7 @@ function train(stat){
 }
 function trainKG(id){
   if(!useTrain())return;
-  if(id==='mk'){var side=ri(0,1);S.mk.m[side]=clamp(S.mk.m[side]+ri(6,12),0,100);if(S.mk.inh)S.mk.inh.m=clamp(S.mk.inh.m+ri(3,8),0,100);if(!hasKG('kg_eternal_mangekyo_sharingan')){S.strain=clamp(S.strain+ri(8,16),0,100);}addMastery('kg_mangekyo_sharingan',ri(4,9));log('Trained '+PAIR[S.mk.pair].eyes[side].ability+' (strain '+S.strain+').','kg');MKU.train();}
+  if(id==='mk'){if(!hasKG('kg_eternal_mangekyo_sharingan')){S.strain=clamp(S.strain+ri(8,16),0,100);}addMastery('kg_mangekyo_sharingan',ri(4,9));MKU.train();}
   else{addMastery(id,ri(6,12));log('Trained your '+D.kgs[id].name+'.','kg');}
   gainXP(35+S.level*2,'bloodline training'); save(); render();
 }
@@ -806,92 +794,16 @@ function nextModal(){
   var h='';
   if(m.tag)h+='<div class="chip">'+esc(m.tag)+'</div>';
   h+='<h3>'+esc(m.title)+'</h3>';
-  if(m.mk)h+=mkRevealHTML(m.mk,true);
   if(m.html)h+=m.html;
   if(m.text)h+='<div class="mt">'+esc(m.text)+'</div>';
   (m.choices||[]).forEach(function(c,i){h+='<button class="btn" data-i="'+i+'">'+esc(c.text)+'</button>';});
-  $('mbox').innerHTML=h; $('modal').classList.add('on'); bindMkVideos($('mbox'));
+  $('mbox').innerHTML=h; $('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('button[data-i]'),function(b){b.onclick=function(){var c=m.choices[+b.getAttribute('data-i')];if(c.fn)c.fn();afterModalChoice();save();nextModal();};});
 }
 function afterModalChoice(){
   if(S&&S.alive&&S.health<=0)die(S.injuries.length?'Died from injuries':'Died of wounds');
 }
 
-/* ---------- Mangekyō pattern (placeholder renderer + pilot clips) ---------- */
-var MK_CLIP={
-  mk_kinetic_vector:'fujin-raijin',
-  mk_reality_sensory:'ame-no-uzume-benzaiten',
-  mk_fortune_fate:'ebisu-daikokuten',
-  mk_war_valor:'hachiman-futsunushi',
-  mk_harvest_mimicry:'ukanomitama-inari',
-  mk_scale_control:'okuninushi-sukunabikona',
-  mk_mind_might:'omoikane-ame-no-tajikarao',
-  mk_bloom_decay:'konohanasakuya-iwanagahime',
-  mk_tide_gem:'ryujin-toyotama',
-  mk_mountain_tree:'oyamatsumi-kukunochi',
-  mk_origin_order:'ame-no-minakanushi-takamimusubi',
-  mk_mercy_judgment:'jizo-emma-o',
-  mk_mother_mirage:'kishimojin-marishiten',
-  mk_scholar_hearth:'tenjin-kamado-gami',
-  mk_star_dark:'amatsumikaboshi-kagaseo',
-  mk_serpent_word:'omononushi-kotoshironushi',
-  mk_castoff_cleanse:'hiruko-awashima',
-  mk_ocean_path:'takitsuhime-ichikishimahime',
-  mk_crossroad_heir:'sarutahiko-ame-no-oshihomimi',
-  mk_plenty_longevity:'hotei-jurojin'
-};
-function mkSVG(pid,size){
-  var p=PAIR[pid].pattern, col=p.colours||{}, n=p.count||3, ir=(p.inner_radius_frac||0.25)*45, or=(p.outer_radius_frac||0.9)*45;
-  var bw=(p.blade_width_frac||0.2)*45, tp=p.taper==null?0.2:p.taper, curved=p.edge==='curved', dir=(p.rotation||{}).direction==='ccw';
-  var rpm=(p.rotation||{}).rpm_idle||10, els='';
-  for(var i=0;i<n;i++){
-    var a=i*360/n, w0=bw/2, w1=w0*tp, sweep=curved?bw*0.9:0;
-    var d='M'+(-w0)+','+(-ir)+' Q'+(-w0+sweep)+','+(-(ir+or)/2)+' '+(-w1)+','+(-or)+' L'+w1+','+(-or)+' Q'+(w0+sweep)+','+(-(ir+or)/2)+' '+w0+','+(-ir)+' Z';
-    els+='<path d="'+d+'" transform="rotate('+a+')" fill="'+(col.pattern||'#000')+'" stroke="'+(col.outline||'#fff')+'" stroke-width="1"/>';
-  }
-  var pr=(p.centre&&p.centre.pupil_radius_frac||0.15)*45, hollow=p.centre&&p.centre.type==='hollow';
-  var ctr=hollow?'<circle r="'+pr+'" fill="none" stroke="'+(col.pattern||'#000')+'" stroke-width="3"/><circle r="'+(pr*0.45)+'" fill="'+(col.pattern||'#000')+'"/>':'<circle r="'+pr+'" fill="'+(col.pattern||'#000')+'"/>';
-  return '<svg width="'+size+'" height="'+size+'" viewBox="-50 -50 100 100" class="'+(dir?'ccw':'')+'"><defs><radialGradient id="g'+pid+size+'"><stop offset="0" stop-color="'+(col.glow||'#f80')+'" stop-opacity=".9"/><stop offset=".6" stop-color="'+(col.iris_base||'#b00')+'"/><stop offset="1" stop-color="#200"/></radialGradient></defs>'+
-    '<circle r="48" fill="url(#g'+pid+size+')" stroke="'+(col.outline||'#000')+'" stroke-width="1.5"/><g class="mk-spin" style="--dur:'+(60/rpm).toFixed(2)+'s">'+els+ctr+'</g></svg>';
-}
-function mkClipPortrait(){
-  try{return window.matchMedia('(orientation: portrait), (max-width: 700px)').matches;}catch(e){return true;}
-}
-function mkRevealHTML(pid,reveal){
-  var p=PAIR[pid], slug=MK_CLIP[pid];
-  var eyes='<div class="eyes">'+mkSVG(pid,120)+mkSVG(pid,120)+'</div>';
-  var draft=p.draft?' · DRAFT pair, needs Tiku approval':'';
-  if(!slug) return '<div class="mk-wrap'+(reveal?' mk-reveal':'')+'">'+eyes+'</div><div class="ph">PLACEHOLDER reveal — final animation pending Tiku’s approval'+draft+'</div>';
-  var port=mkClipPortrait();
-  var base='mangekyo/'+slug+'/'+slug;
-  var poster=base+(port?'-portrait-poster.webp':'-poster.webp');
-  var src=base+(port?'-portrait.mp4':'.mp4');
-  var vid='<video class="mk-video" playsinline muted'+(reveal?' autoplay':' loop')+' preload="'+(reveal?'auto':'metadata')+'" poster="'+poster+'" src="'+src+'"></video>';
-  return '<div class="mk-wrap mk-has-clip">'+vid+'<div class="mk-fallback" hidden>'+eyes+'</div></div>';
-}
-function bindMkVideos(root){
-  if(HEADLESS||!root)return;
-  Array.prototype.forEach.call(root.querySelectorAll('video.mk-video'),function(v){
-    if(v.getAttribute('data-bound'))return;
-    v.setAttribute('data-bound','1');
-    v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
-    var wrap=v.parentNode;
-    function fallback(){
-      v.style.display='none';
-      var fb=wrap&&wrap.querySelector('.mk-fallback');
-      if(fb){fb.hidden=false;fb.removeAttribute('hidden');}
-    }
-    v.addEventListener('error',fallback);
-    v.style.cursor='pointer';
-    v.addEventListener('click',function(){
-      if(v.paused){var pl=v.play();if(pl&&pl.catch)pl.catch(function(){});}
-      else{v.currentTime=0;var rp=v.play();if(rp&&rp.catch)rp.catch(function(){});}
-    });
-    if(v.getAttribute('autoplay')!==null){
-      var p=v.play(); if(p&&p.catch)p.catch(function(){});
-    }
-  });
-}
 
 /*__COMBAT__*/
 /*__FAMILY__*/
@@ -969,7 +881,7 @@ function render(){
   var h=''; var mn=$('main'); mn.className=(tab==='skills')?'tree':'';
   if(tab==='life'){S.log.slice(-120).forEach(function(e){h+='<div class="ev '+e.c+'"><div class="ag">AGE '+e.a+'</div><p>'+logHTML(e.t)+'</p></div>';});mn.innerHTML=h;mn.scrollTop=mn.scrollHeight;return;}
   if(tab==='ninja')h=ninjaTab(); if(tab==='skills')h=skillsTab(); if(tab==='blood')h=bloodTab(); if(tab==='people')h=peopleTab();
-  mn.innerHTML=h; bindMain(); bindMkVideos(mn);
+  mn.innerHTML=h; bindMain();
 }
 function xpBarHTML(){
   var need=needXP(), pct=clamp(S.xp/need*100,0,100), nr=nextRankInfo();
@@ -1002,13 +914,10 @@ function bloodTab(){
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
     var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
-  if(S.mk){var p=PAIR[S.mk.pair];h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+mkRevealHTML(p.id,false)+'<b>'+esc(p.name)+'</b> '+(p.draft?'<span class="chip d">DRAFT · needs Tiku approval</span>':'<span class="chip ok">Established</span>')+'<div class="muted">'+esc(p.summary)+'</div>';
-    p.eyes.forEach(function(e,i){var m=S.mk.m[i],sg=e.stages[Math.min(e.stages.length-1,Math.floor(m/25))]||{};h+='<div style="margin-top:8px"><b>'+(i?'Right':'Left')+' eye — '+esc(e.ability)+'</b> <span class="muted">'+esc(e.concept)+'</span><div class="muted">Stage: '+esc(sg.name||'')+' — '+esc(sg.fx||'')+'</div>'+relBarPos(m)+'</div>';});
-    if(S.mk.inh)h+='<div style="margin-top:8px"><b>Inherited — '+esc(S.mk.inh.ability)+'</b> <span class="muted">from '+esc(PAIR[S.mk.inh.pair].name)+'</span>'+relBarPos(S.mk.inh.m)+'</div>';
-    h+=MKU.eyeHTML();
-    h+='<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
+  if(S.mk){
+    h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+
+      '<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
   }
-  // v0.5.96: the Mangekyō gallery opens from ☰ Menu only (was here too)
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}
@@ -1035,31 +944,13 @@ function peopleTab(){
   if(unknown.length)h+='<div class="card muted">🔒 '+unknown.length+' shinobi you haven’t met yet. Meet them through missions, events or your clan.</div>';
   return h;
 }
-function gallery(){
-  var h='<h3>Mangekyō pairs (20)</h3><div class="muted">Tap a poster to play its reveal. All 20 are approved, in red and black.</div>';
-  D.pairs.forEach(function(p){
-    var slug=MK_CLIP[p.id], media;
-    if(slug){
-      var port=mkClipPortrait();
-      var base='mangekyo/'+slug+'/'+slug;
-      var poster=base+(port?'-portrait-poster.webp':'-poster.webp');
-      var src=base+(port?'-portrait.mp4':'.mp4');
-      media='<div class="mk-wrap mk-has-clip"><video class="mk-video mk-gal-video" playsinline muted preload="metadata" poster="'+poster+'" src="'+src+'"></video><div class="mk-fallback" hidden><div class="eyes">'+mkSVG(p.id,80)+mkSVG(p.id,80)+'</div></div></div>';
-    } else {
-      media='<div class="mk-wrap">'+mkSVG(p.id,80)+'</div>';
-    }
-    h+='<div class="card">'+media+'<b>'+esc(p.name)+'</b> <span class="chip ok">Established</span><div class="muted">'+esc(p.eyes[0].ability)+' / '+esc(p.eyes[1].ability)+'</div></div>';
-  });
-  h+='<button class="btn pri" id="gclose">Close</button>';
-  $('mbox').innerHTML=h;$('modal').classList.add('on');modalOn=true; bindMkVideos($('mbox'));$('gclose').onclick=function(){nextModal();};
-}
 function bindMain(){
   Array.prototype.forEach.call($('main').querySelectorAll('[data-a]'),function(b){b.onclick=function(){
     var a=b.getAttribute('data-a'),g=b.getAttribute('data-g');
     if(a==='mission')missionBrief(g);if(a==='gotree'){tab='skills';setTab();render();}if(a==='exam')chuninExam();if(a==='rest')rest();if(a==='hospital')hospital();
     if(a==='learn'){mtLearn(g);}
     if(a==='scroll'){if(useScroll(g))render();}
-    treeAction(a,g);if(a==='gallery')gallery();
+    treeAction(a,g);
     if(a==='char'){var p=g.split('|');socAct('c',p[0],p[1]);}
     if(a==='soc'){var q=g.split('|');socMenu(q[0],q[1]);}
     famBind(a,g);
@@ -1094,13 +985,12 @@ function setTab(){Array.prototype.forEach.call(document.querySelectorAll('.tab')
 function menu(){
   var h='<h2>☰ Menu</h2>';
   if(S)h+='<div class="card muted">'+esc(S.name)+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+'</div>';
-  h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-gal">🌀 Mangekyō gallery</button><button class="btn" id="m-close">Close</button>'+
-    '<div class="muted" style="margin-top:14px">Shindai v'+QOL_VER+' · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.pairs+' Mangekyō pairs · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
+  h+='<button class="btn" id="m-new">🔁 New Life</button><button class="btn" id="m-tree">🌳 Family tree</button><button class="btn" id="m-grave">🪦 Graveyard</button><button class="btn" id="m-auto">'+(S&&S.autoCombat?'✅':'⬜')+' Auto-resolve all fights</button><button class="btn" id="m-jgal">📜 Jutsu gallery</button><button class="btn" id="m-close">Close</button>'+
+    '<div class="muted" style="margin-top:14px">Shindai v'+QOL_VER+' · data '+D.meta.built+'<br>'+D.meta.counts.clans+' clans · '+D.meta.counts.techniques+' techniques · '+D.meta.counts.kg+' Kekkei Genkai · '+D.meta.counts.characters+' characters.<br>Fan-made simulator. Labels: canon / anime-only / simulator-original.</div>';
   $('menu-pn').innerHTML=h;$('menu').classList.add('on');
   $('m-close').onclick=function(){$('menu').classList.remove('on');};
   $('m-new').onclick=function(){$('menu').classList.remove('on');if(!S||!S.alive||confirm('Abandon this life and start a new one?'))openCreate();};
   $('m-jgal').onclick=function(){$('menu').classList.remove('on');jutsuGallery();};
-  $('m-gal').onclick=function(){$('menu').classList.remove('on');gallery();};
   $('m-tree').onclick=function(){$('menu').classList.remove('on');if(S)showTree();};
   $('m-grave').onclick=function(){$('menu').classList.remove('on');showGrave();};
   $('m-auto').onclick=function(){if(S){S.autoCombat=!S.autoCombat;save();}menu();};
@@ -1115,7 +1005,7 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

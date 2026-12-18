@@ -25,7 +25,7 @@ function chSpec(id,only){ // the confirm modal spec: {title,text,choices}
 }
 function chAsk(id){var m=chSpec(id);if(!m){var c=chCan(id);toast(c.why);return false;}queueModal(m);return true;}
 function chPast(){var p={name:S.name,gen:S.gen,clan:cname(S.clan),village:vname(S.village),age:S.age,year:curYear(),rank:rankTitle(),level:S.level,
-  kg:Object.keys(S.kg).map(function(x){return D.kgs[x]?D.kgs[x].name:x;}),mk:S.mk&&PAIR[S.mk.pair]?PAIR[S.mk.pair].name:null,missions:S.missions?S.missions.D+S.missions.C+S.missions.B+S.missions.A+S.missions.S:0,rep:Math.round(S.rep||0),kids:S.kids.length,node:S.myNode,living:true};return p;}
+  kg:Object.keys(S.kg).map(function(x){return D.kgs[x]?D.kgs[x].name:x;}),mk:S.mk&&S.mk.u&&MKU.ab[S.mk.u.id]?MKU.ab[S.mk.u.id].n:null,missions:S.missions?S.missions.D+S.missions.C+S.missions.B+S.missions.A+S.missions.S:0,rep:Math.round(S.rep||0),kids:S.kids.length,node:S.myNode,living:true};return p;}
 var chLiving=0; // set while switchTo runs, so the continueAs wrapper keeps the parent alive
 function chSwitch(id,clanId){
   var c=chCan(id);if(!c.ok){return false;}

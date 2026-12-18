@@ -75,7 +75,7 @@ for(let i=0;i<120;i++){
   const c=G.combat.newCombat(spec);
   if(i%2){G.combat.autoResolve(c);combats.auto++;}else{scriptedManual(c,rnd(['greedy','turtle','flee','random','random']));combats.manual++;}
   checkC(c);if(!c.over)fail('combat not over');combats.res[c.res]++;
-  if(S.mk&&c.log.some(l=>/Mangekyō|^🌀/.test(l)))combats.eyeUses++;
+  if(S.mk&&c.log.some(l=>/Mangekyō|^🌀|^🩸/.test(l)))combats.eyeUses++;
   if(!S.alive)combats.deaths++;
 }
 // named-character fights and feud fights through the real entry points (headless auto/manual mix)
@@ -91,8 +91,8 @@ if(!sawDeath)fail('lethal S-rank combat never killed a weak player');console.log
 // eyes in combat
 {G.newLife({name:'E',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';ST.forEach(k=>S.stats[k]=60);S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');
   const c=G.combat.newCombat({title:'eyes',enemy:G.combat.genEnemy('A'),lethal:false,onEnd(){}});const L=G.combat.legal(c,c.p);
-  const eye=L.find(x=>x.id==='eye:0'),fore=L.find(x=>x.id==='fore');if(!eye||!fore)fail('eye/foresight actions missing');
-  const s0=c.p.strain;G.combat.step(c,'eye:0');if(!(c.p.strain>s0))fail('strain did not rise');G.combat.step(c,'fore');checkC(c);console.log('Sharingan/Mangekyō combat actions + strain: OK (strain '+c.p.strain+')');}
+  const eye=L.find(x=>x.id==='eye:u'),fore=L.find(x=>x.id==='fore');if(!eye||!fore)fail('eye/foresight actions missing');
+  const s0=c.p.strain;G.combat.step(c,'eye:u');if(!(c.p.strain>s0))fail('strain did not rise');G.combat.step(c,'fore');checkC(c);console.log('Sharingan/Mangekyō combat actions + strain: OK (strain '+c.p.strain+')');}
 
 /* ---- 3. dynasties: >=3 generations ---- */
 function mkPartner(S,clan,pur){const p=G.fam.genCandidate();p.clan=clan;p.purity=clan==='clanless'?0:pur;p.blood=clan==='clanless'?{}:{[clan]:pur};p.name='Spouse';return p;}
@@ -158,46 +158,20 @@ G3.fam.showTree();G3.fam.showGrave();
 // map: make sure the page script boots from a v1 save in localStorage
 {const R5=makeCtx(false);}
 
-/* ---- 6. SL_FORCE_MK + clip paths (ported from live v0.1) ---- */
-function checkReveal(pid, slug){
-  const html=G.mkRevealHTML(pid,true);
-  if(!html.includes('mangekyo/'+slug+'/'+slug))fail('clip path missing for '+pid+': '+html.slice(0,200));
-  if(!html.includes(slug+'.mp4')&&!html.includes(slug+'-portrait.mp4'))fail('mp4 missing for '+pid);
-  if(/https?:\/\//.test(html)||html.includes('/Shinobi/'))fail('absolute or repo-prefixed clip path: '+html);
-  if(!html.includes('mk-fallback'))fail('fallback missing');
-  return html;
-}
-{G.newLife({name:'MK',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();
-  ctx.SL_FORCE_MK='mk_kinetic_vector'; S.kg.kg_sharingan={stage:3,mastery:90}; G.awaken('kg_mangekyo_sharingan','force');
-  if(S.mk.pair!=='mk_kinetic_vector')fail('SL_FORCE_MK kinetic: got '+(S.mk&&S.mk.pair));
-  checkReveal('mk_kinetic_vector','fujin-raijin');
-  ctx.SL_FORCE_MK='mk_reality_sensory'; S.kg.kg_mangekyo_sharingan=null; delete S.kg.kg_mangekyo_sharingan; S.mk=null;
-  G.awaken('kg_mangekyo_sharingan','force2');
-  if(S.mk.pair!=='mk_reality_sensory')fail('SL_FORCE_MK reality: got '+(S.mk&&S.mk.pair));
-  checkReveal('mk_reality_sensory','ame-no-uzume-benzaiten');
-  ctx.SL_FORCE_MK=null;
-  const ALL_CLIPS={mk_kinetic_vector:'fujin-raijin',mk_reality_sensory:'ame-no-uzume-benzaiten',mk_fortune_fate:'ebisu-daikokuten',mk_war_valor:'hachiman-futsunushi',mk_harvest_mimicry:'ukanomitama-inari',mk_scale_control:'okuninushi-sukunabikona',mk_mind_might:'omoikane-ame-no-tajikarao',mk_bloom_decay:'konohanasakuya-iwanagahime',mk_tide_gem:'ryujin-toyotama',mk_mountain_tree:'oyamatsumi-kukunochi',mk_origin_order:'ame-no-minakanushi-takamimusubi',mk_mercy_judgment:'jizo-emma-o',mk_mother_mirage:'kishimojin-marishiten',mk_scholar_hearth:'tenjin-kamado-gami',mk_star_dark:'amatsumikaboshi-kagaseo',mk_serpent_word:'omononushi-kotoshironushi',mk_castoff_cleanse:'hiruko-awashima',mk_ocean_path:'takitsuhime-ichikishimahime',mk_crossroad_heir:'sarutahiko-ame-no-oshihomimi',mk_plenty_longevity:'hotei-jurojin'};
-  Object.keys(ALL_CLIPS).forEach(function(pid){checkReveal(pid,ALL_CLIPS[pid]);});
-  if(Object.keys(ALL_CLIPS).length!==20)fail('expected 20 wired pairs');
-  console.log('SL_FORCE_MK + relative clip paths (all 20 pairs): OK');}
-
-{const drafts=D.pairs.filter(p=>p.draft);
-  if(drafts.length)fail('expected all 20 pairs established, still draft: '+drafts.map(p=>p.id).join(','));
-  if(D.pairs.length!==20)fail('expected 20 pairs');
-  const Rg=makeCtx(false); const Gg=Rg.ctx.ShinobiLife;
-  Gg.newLife({name:'G',clan:'clan_uchiha',village:'village_konoha'});
-  Gg.gallery();
-  const gh=Rg.els.mbox.innerHTML;
-  if(/PLACEHOLDER/i.test(gh))fail('gallery still has PLACEHOLDER');
-  if(/DRAFT/.test(gh))fail('gallery still has DRAFT');
-  const vids=(gh.match(/<video /g)||[]).length;
-  const posters=(gh.match(/-poster\.webp/g)||[]).length;
-  if(vids!==20)fail('gallery videos: '+vids);
-  if(posters!==20)fail('gallery posters: '+posters);
-  if(!/playsinline/.test(gh)||!/\smuted/.test(gh))fail('gallery video missing muted/playsinline');
-  if(!/mk-fallback/.test(gh))fail('gallery missing SVG fallback');
-  if(!/Established/.test(gh))fail('gallery missing Established chip');
-  console.log('gallery posters + tap clips, all 20 Established: OK');}
+/* ---- 6. Canon-only Mangekyō Sharingan verification ---- */
+{if(D.pairs.length!==0)fail('expected 0 non-canon pairs, got '+D.pairs.length);
+  if(Object.keys(D.techs).some(k=>k.startsWith('tq_mk_')))fail('non-canon tq_mk_* tech still in D.techs');
+  const uch=D.clans.find(c=>c.id==='clan_uchiha');
+  if(uch.nodes.some(n=>n.id.startsWith('st_mk_')))fail('non-canon st_mk_* node still in clan_uchiha');
+  const canonPool=['tsukuyomi','amaterasu','kamui','kotoamatsukami'];
+  if(G.mku.pool.join()!==canonPool.join())fail('unexpected MS pool: '+G.mku.pool);
+  for(const pid of canonPool){
+    G.newLife({name:'MK',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();
+    ctx.SL_FORCE_MKU=pid; S.kg.kg_sharingan={stage:3,mastery:90}; G.awaken('kg_mangekyo_sharingan','force');
+    ctx.SL_FORCE_MKU=null;
+    if(!S.mk||!S.mk.u||S.mk.u.id!==pid)fail('SL_FORCE_MKU '+pid+': got '+(S.mk&&S.mk.u&&S.mk.u.id));
+  }
+  console.log('canon-only Mangekyō Sharingan (0 non-canon pairs/techs/nodes): OK');}
 
 {if(D.clans.some(c=>c.id==='clan_kazekage_family'||/^kazekage family$/i.test(c.name)))fail('Kazekage Family clan still present');
   const sab=D.clans.find(c=>c.id==='clan_sabaku');
@@ -288,7 +262,7 @@ function checkReveal(pid, slug){
    St.learned.st_uchiha_shurikenjutsu=1; G.newLife({name:'P',clan:'clan_uchiha',village:'village_konoha'});
    console.log('piece 2 open library + mastery gates: OK ('+nOpen+' open techs, '+G.openNodes.length+' open nodes, mastery D1 C1 B2 A3 S5)');}
   // 8c. piece 3: categories, category combat menu, rewards, old-save inventory defaults
-  {const cs={off:0,buf:0,def:0,deb:0,hea:0}; Object.keys(D.techs).forEach(k=>{const g=D.techs[k].g; if(!(g in cs))fail('tech without category '+k); cs[g]++;}); if(Object.values(cs).reduce((a,b)=>a+b,0)!==753+Object.keys(D.techs).filter(k=>k.indexOf('tq_lib_')===0).length+((G.combat.tens&&G.combat.tens.newNodes.length)||0)+Object.keys(D.techs).filter(k=>D.techs[k].x).length)fail('category total'); // p2b3: + library-only scrolls registered at load
+  {const cs={off:0,buf:0,def:0,deb:0,hea:0}; Object.keys(D.techs).forEach(k=>{const g=D.techs[k].g; if(!(g in cs))fail('tech without category '+k); cs[g]++;}); if(Object.values(cs).reduce((a,b)=>a+b,0)!==D.meta.counts.techniques+Object.keys(D.techs).filter(k=>k.indexOf('tq_lib_')===0).length+((G.combat.tens&&G.combat.tens.newNodes.length)||0)+Object.keys(D.techs).filter(k=>D.techs[k].x).length)fail('category total'); // p2b3: + library-only scrolls registered at load
    G.newLife({name:'C',clan:'clan_hatake',village:'village_konoha'}); let St=G.state(); St.level=30; St.rank='jonin'; St.sp=999; St.age=25; delete St.inv; const iv=G.inv(); if(!iv||!Array.isArray(iv.scrolls)||!iv.gear||!Array.isArray(iv.buffs))fail('inv defaults');
    const cl=D.clans.find(x=>x.id==='clan_hatake'); for(let p=0;p<4;p++)cl.nodes.forEach(n=>{if(n.type==='technique'&&G.nodeVisible(n)&&!G.nodeBlock(n))G.learn(n.id);});
    const cc=G.combat.newCombat({title:'t',enemy:G.combat.genEnemy('C'),kind:'mission'}); const L=G.combat.legal(cc,cc.p); const cats=new Set(L.map(x=>x.cat)); ['off','def','buf'].forEach(k=>{if(!cats.has(k))fail('missing cat '+k)});
@@ -308,7 +282,7 @@ function checkReveal(pid, slug){
   const T_NW=88,boxW=84,boxH=84;
   ['clan_uchiha','clan_uzumaki','clan_senju','clan_sabaku','clan_hyuga','clanless'].forEach(cid=>{
     const cl=ctx.SHINOBI_DATA.clans.find(c=>c.id===cid); G.newLife({name:'T',clan:cid,village:cl.villages[0].id}); let St=G.state(); St.rank='jonin'; St.level=60; St.age=30;
-    if(cid==='clan_uchiha'){St.kg.kg_sharingan={stage:3,mastery:50};const ps=ctx.SHINOBI_DATA.pairs;St.mk={pair:ps[0].id,m:[10,10],inh:{pair:ps[1].id,ability:ps[1].eyes[0].ability,m:5}};}
+    if(cid==='clan_uchiha'){St.kg.kg_sharingan={stage:3,mastery:50};G.awaken('kg_mangekyo_sharingan','t');}
     const vis=[...new Map(G.clanNodes(cid).filter(n=>G.nodeVisible(n)).map(n=>[n.id,n])).values()]; const views=['all'].concat(G.treeLayout('all').branches);
     views.forEach(v=>{const lay=G.treeLayout(v); const ids=new Set(lay.nodes.map(n=>n.id)); const want=v==='all'?vis:vis.filter(n=>((n.branch||(n.type==='passive'?'passive':'other')))===v);
       want.forEach(n=>{if(!ids.has(n.id))fail(cid+'/'+v+': node without position '+n.id);});

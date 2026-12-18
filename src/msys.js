@@ -1,5 +1,5 @@
 /* ---------- v0.5.39 new Mangekyō system (msys.js, last module) — Tiku: "make a new MS system, use the ones already in the game, if something awakens tell me how".
-   Your Mangekyō = your god-pair pattern (its 2 eye abilities, kept as Tiku chose) + ONE canon power (Tsukuyomi, Amaterasu, Kamui or Kotoamatsukami, mkuniq.js).
+   Your Mangekyō = ONE canon power (Tsukuyomi, Amaterasu, Kamui or Kotoamatsukami, mkuniq.js) + Susanoo.
    - Amaterasu holders also shape the flames (Enton: Kagutsuchi) from Adept eye mastery (25).
    - Kotoamatsukami ends a fight once (it is your one fight-ender) and then recharges for 10 years (mkboost.js).
    - Susanoo grows by itself with eye mastery: Ribcage at awakening, Skeletal at 25, Armoured at 50, Perfect with the Eternal Mangekyō.
@@ -13,7 +13,7 @@ function msWhyText(){var w=S&&S.mkWhy;if(w&&w.t&&(w.age==null||S.age-w.age<=1))r
 var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
   try{if(S&&typeof t==='string'){var tr=+S.trauma||0;if(tr>(+S._trS||0)+0.5&&!/awaken|Mangeky/i.test(t))S.mkWhy={t:t.replace(/^[^A-Za-z<]+/,''),age:S.age};S._trS=tr;}}catch(e){}
   return r;};
-function msEyeM(){if(!S||!S.mk)return 0;var m=(S.mk.m||[0,0]).slice();if(S.mk.u)m.push(S.mk.u.m||0);if(S.mk.inh)m.push(S.mk.inh.m||0);return Math.max.apply(null,m.concat([0]));}
+function msEyeM(){return S&&S.mk&&S.mk.u?(S.mk.u.m||0):0;}
 function msSusSync(quiet){
   if(!S||!S.mk||!S.learned||!hasKG('kg_mangekyo_sharingan'))return [];var m=msEyeM(),ems=hasKG(MS_EMS),got=[];
   MS_SUS.forEach(function(x){if(S.learned[x[0]]||!findNode(x[0]))return;if(m>=x[1]&&(!x[3]||ems)){S.learned[x[0]]=1;got.push('Susanoo: '+x[2]);}});
@@ -52,7 +52,7 @@ function msEmsTransplant(d){
     var got=msSusSync(true);
     log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(S.mk.u2?' You inherit '+MKU_AB[S.mk.u2].n+'.':''),'kg');
     if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');
-    queueModal({mk:S.mk.pair,ems:true,title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own pattern and powers stay. '+(S.mk.u2?'You inherit '+MKU_AB[S.mk.u2].n+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
+    queueModal({ems:true,title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own Mangekyō power stays. '+(S.mk.u2?'You inherit '+MKU_AB[S.mk.u2].n+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
   }else{S.health=clamp(S.health-15,0,100);log('The transplant of '+d.n+'’s eyes failed. Your body rejected them.','bad');
     queueModal({title:'👁️ Transplant failed',text:'You tried to take '+d.n+'’s Mangekyō for an Eternal Mangekyō. Your body rejected the eyes (50% chance). Health −15.',choices:[{text:'Continue'}]});}
   return true;}
@@ -62,10 +62,10 @@ if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
   return _msTE.apply(this,arguments);};}
 var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
 /* v0.5.73 eye-taking fixes (Tiku: "stealing eyes, the skill tree was a bit bugged") */
-// 1. a non-Uchiha with a taken Sharingan who awakens a Mangekyō sees the Mangekyō tree too (pattern jutsu, canon power, Susanoo, Eternal Mangekyō)
+// 1. a non-Uchiha with a taken Sharingan who awakens a Mangekyō sees the Mangekyō tree too (canon power, Susanoo, Eternal Mangekyō)
 var _msETN=eyeTreeNodes,MS_TK={};eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
-  try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,key=S.mk.pair+'|'+(S.mk.u&&S.mk.u.id);
-    if(!MS_TK[key])MS_TK[key]=u.nodes.filter(function(n){var b=n.branch||'';return b==='susanoo'||b==='ems'||b.indexOf('mangekyo_')===0;});
+  try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,uid=S.mk.u&&S.mk.u.id,key=uid||'ms';
+    if(!MS_TK[key])MS_TK[key]=u.nodes.filter(function(n){var b=n.branch||'';return b==='susanoo'||b==='ems'||(uid&&b==='mangekyo_u_'+uid);});
     MS_TK[key].forEach(function(n){var b=n.branch;if(!OPEN_BR[b])OPEN_BR[b]='👁️ '+(u.branches[b]||b);});
     var have={};out.forEach(function(n){have[n.id]=1;});out=out.concat(MS_TK[key].filter(function(n){return !have[n.id];}));}}catch(e){}
   return out;};

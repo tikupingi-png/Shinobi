@@ -58,8 +58,7 @@ function playerFighter(){
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
-  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S&&S.mk&&S.mk.m?S.mk.m[i]||0:0;},side:i});});
-    if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S&&S.mk&&S.mk.inh?S.mk.inh.m||0:0;},side:0,inh:true});}}
+  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
   if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
@@ -151,14 +150,6 @@ function doActionBody(c,f,o,act){
   if(act==='fore'){f.ch-=Math.round(f.maxch*0.04);f.fore=true;f.strain=Math.min(120,f.strain+2);c.log.push('👁️ '+A+' read'+(f.isP?'':'s')+' the next strike with the Sharingan.');return;}
   if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
-  if(act.indexOf('eye:')===0){var ey=f.eyes.filter(function(x){return x.id===act;})[0],stg=eyeStage(ey),sg=ey.eye.stages[stg];
-    f.ch-=sg.cc; f.cds[ey.id]=1+Math.floor(stg/2); if(!hasKG('kg_eternal_mangekyo_sharingan'))f.strain=Math.min(120,f.strain+sg.vs);
-    var pw=basePow(f.lv)*(2.5+1.5*stg), r2=dealDamage(c,f,o,pw,'genjutsu',true);
-    c.log.push('🌀 '+ey.name+': '+sg.name+' — '+r2.dmg+' damage.');
-    if(ey.inh||ey.side===1){f.shield+=Math.round(r2.dmg*0.5);f.shT=Math.max(f.shT,2);c.log.push('✨ A ward of '+ey.name+' forms (+'+Math.round(r2.dmg*0.5)+' shield).');}
-    else{addMod(o,'atk',-20,2);c.log.push('✨ '+o.name+' is thrown off balance (-20% attack, 2 turns).');}
-    if(f.isP){if(ey.inh)S.mk.inh.m=clamp(S.mk.inh.m+2,0,100);else S.mk.m[ey.side]=clamp(S.mk.m[ey.side]+2,0,100);}
-    return;}
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
     var txt=[]; 
     m.fx.forEach(function(e){

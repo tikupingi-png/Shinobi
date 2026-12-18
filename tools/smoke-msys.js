@@ -12,11 +12,11 @@ if(M.pool.join()!=='tsukuyomi,amaterasu,kamui,kotoamatsukami')fail('pool '+M.poo
 {const S=uchiha();S.trauma=0;S._trS=0;S.trauma=80;X.log('🕯️ Your brother Kenji died on a mission.','bad');
   if(!/Kenji/.test(X.why()||''))fail('cause not remembered: '+X.why());
   const w=X.why();G.awaken('kg_mangekyo_sharingan','Grief over this: "'+w+'"');
-  if(!S.mk||!S.mk.u||M.pool.indexOf(S.mk.u.id)<0)fail('no canon power');if(!S.mk.pair)fail('pair lost');
+  if(!S.mk||!S.mk.u||M.pool.indexOf(S.mk.u.id)<0)fail('no canon power');
   if(!S.learned.st_uchiha_susanoo_ribcage)fail('no ribcage at awakening');
   if(!(S.tl||[]).some(t=>/Kenji/.test(t.t)))fail('timeline lacks cause');console.log('awakening names cause + canon power '+S.mk.u.id+': OK');
-  S.mk.m[0]=30;X.sus(true);if(!S.learned.st_uchiha_susanoo_skeletal||S.learned.st_uchiha_susanoo_armoured)fail('skeletal at 25 only');
-  S.mk.m[0]=55;X.sus(true);if(!S.learned.st_uchiha_susanoo_armoured||S.learned.st_uchiha_susanoo_perfect)fail('armoured, no perfect without EMS');console.log('Susanoo stages: OK');}
+  S.mk.u.m=30;X.sus(true);if(!S.learned.st_uchiha_susanoo_skeletal||S.learned.st_uchiha_susanoo_armoured)fail('skeletal at 25 only');
+  S.mk.u.m=55;X.sus(true);if(!S.learned.st_uchiha_susanoo_armoured||S.learned.st_uchiha_susanoo_perfect)fail('armoured, no perfect without EMS');console.log('Susanoo stages: OK');}
 // 3. each power fights without errors; Amaterasu gets Kagutsuchi at Adept
 ctx.SL_DEBUG=true;let wins=0,n=0;
 for(const id of M.pool){ctx.SL_FORCE_MKU=id;const S=uchiha();delete S.kg.kg_mangekyo_sharingan;S.mk=null;G.awaken('kg_mangekyo_sharingan','test');ctx.SL_FORCE_MKU=null;S.mk.u.m=30;
@@ -35,7 +35,7 @@ ctx.SL_DEBUG=false;console.log('power fights '+wins+'/'+n+': OK');
   if(blind<20||blind>120)fail('high-strain blindness rate odd '+blind);S.blind=false;console.log('strain blindness ('+blind+'/200 at 115+): OK');}
 // 6. EMS from a kill
 {let ok=0;for(let i=0;i<40;i++){ctx.SL_FORCE_MKU='kamui';const S=uchiha();delete S.kg.kg_mangekyo_sharingan;S.mk=null;G.awaken('kg_mangekyo_sharingan','t');ctx.SL_FORCE_MKU=null;
-  X.ems({n:'Itachi Uchiha',cid:'char_itachi_uchiha'});if(S.kg.kg_eternal_mangekyo_sharingan){ok++;if(S.mk.u2!=='tsukuyomi')fail('inherit '+S.mk.u2);S.mk.m[0]=60;X.sus(true);if(!S.learned.st_uchiha_susanoo_perfect)fail('no perfect with EMS');
+  X.ems({n:'Itachi Uchiha',cid:'char_itachi_uchiha'});if(S.kg.kg_eternal_mangekyo_sharingan){ok++;if(S.mk.u2!=='tsukuyomi')fail('inherit '+S.mk.u2);S.mk.u.m=60;X.sus(true);if(!S.learned.st_uchiha_susanoo_perfect)fail('no perfect with EMS');
     if(CB.playerFighter().eyes.map(e=>e.id).indexOf('eye:i')<0)fail('no inherited action');}}
   if(ok<8||ok>32)fail('EMS rate '+ok+'/40');console.log('EMS from kill '+ok+'/40: OK');}
 // 7. old save migration
