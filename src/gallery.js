@@ -223,8 +223,18 @@ function libraryTab(){
   if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
   return h+'</div></div>';
 }
+var LIB_BOOK_ICO='<svg class="st-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.2 3.2c1.8-.6 3.8-.5 5.4.5 1.6-1 3.6-1.1 5.4-.5v9.4c-1.8-.6-3.8-.5-5.4.5-1.6-1-3.6-1.1-5.4-.5V3.2z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M7.6 3.7v9.4" stroke="currentColor" stroke-width="1.2"/></svg>';
+var LIB_LOCK_ICO='<svg class="st-ico sm" viewBox="0 0 14 16" width="11" height="12" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function natIconSVG(el){
+  if(el==='lightning')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.5 1.5L3.8 8.8h4L6.5 14.5l5.7-7.3h-4l1.3-5.7z" fill="currentColor"/></svg>';
+  if(el==='fire')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8.4 1.6c.4 2.4-1.2 3.6-1.2 5.4 0 1 .7 1.7 1.5 1.7.9 0 1.6-.8 1.6-2 1.7 1.2 2.5 2.8 2.5 4.4A4.8 4.8 0 0 1 8 15a4.8 4.8 0 0 1-4.8-4.7c0-2.7 1.9-5.1 5.2-8.7z" fill="currentColor"/></svg>';
+  if(el==='water')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8C5.4 5.5 3.4 8 3.4 10.4a4.6 4.6 0 0 0 9.2 0C12.6 8 10.6 5.5 8 1.8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 10.8c.4 1.1 1.3 1.8 2.4 1.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  if(el==='wind')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 6.2h8.2a1.8 1.8 0 1 0-1.6-2.6M2 9.4h10.2a1.8 1.8 0 1 1-1.6 2.6M2 12.2h5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  if(el==='earth')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.8 13L6.2 4.6l2.6 4.5 1.8-2.6L14.2 13H1.8z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>';
+  return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6 2.2 2.2 0 0 1 0-4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+}
 function libBarHTML(){var n=libList().filter(function(x){return libOwned(x);}).length,left=libYearLeft();
-  return '<button class="lib-open" data-a="lib" aria-label="Village Jutsu Library, '+(RANK_IDX[S.rank]>=RANK_IDX.genin?left+' scrolls left this year':'opens when you graduate')+'">📚 Library'+(RANK_IDX[S.rank]>=RANK_IDX.genin?' <small>'+left+'/3</small>':' <small>🔒</small>')+'</button>';}
+  return '<button class="lib-open" data-a="lib" aria-label="Village Jutsu Library, '+(RANK_IDX[S.rank]>=RANK_IDX.genin?left+' scrolls left this year':'opens when you graduate')+'">'+LIB_BOOK_ICO+'<span>Library</span>'+(RANK_IDX[S.rank]>=RANK_IDX.genin?' <small>'+left+'/3</small>':' <small>'+LIB_LOCK_ICO+'</small>')+'</button>';}
 function libAction(a,g){
   if(a==='lib'){TR.lib=true;render();return true;} if(a==='libx'){TR.lib=false;render();return true;}
   if(a==='libtier'){LIBV.tier=g;render();return true;}
@@ -299,7 +309,7 @@ var _p2gRender=render;
 render=function(){if(S){natEnsure(S);natProgress(S,true);}
   if(window.ShinobiLife&&!window.ShinobiLife.nat)window.ShinobiLife.nat=window.P2G_NAT;
   var r=_p2gRender.apply(this,arguments);
-  try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">🌀 Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</div>';
+  try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">'+natIconSVG(natList(S)[0])+'<span>Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</span></div>';
     var st=document.querySelector&&document.querySelector('.st-top');if(st&&st.insertAdjacentHTML&&!(st.innerHTML||'').match('nat-chip'))st.insertAdjacentHTML('afterend',chip);
     var m=document.getElementById('main');if(m&&/^<h2>🥷/.test(m.innerHTML||'')&&!(m.innerHTML||'').match('nat-chip')){var h2=m.querySelector&&m.querySelector('h2');if(h2&&h2.insertAdjacentHTML)h2.insertAdjacentHTML('afterend',chip);} /* v0.2.23: insert the chip in place; rewriting m.innerHTML dropped every Ninja-tab button handler */}}catch(e){}
   return r;};

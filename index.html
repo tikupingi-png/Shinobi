@@ -552,27 +552,74 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
 .wn-note{font-size:11.5px;margin:12px 0 4px}
 
 /* v0.5.98 skill tree (Tiku's Skills mockup): ink tree backdrop, glowing red-gold paths, gold-ringed round nodes, clan emblem root */
-.st-view{background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600'%3E%3Cdefs%3E%3Cfilter id='i' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04' numOctaves='3' seed='5' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='9'/%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3C/filter%3E%3CradialGradient id='f' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0' stop-color='%234a3034' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%230b0909' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Cellipse cx='200' cy='250' rx='190' ry='150' fill='url(%23f)'/%3E %3Cg filter='url(%23i)' fill='%23050404' stroke='%23050404' stroke-linecap='round' opacity='.92'%3E %3Cpath d='M170 600 C185 520 175 470 195 420 C210 380 190 340 205 300 L215 300 C222 345 240 380 228 420 C215 470 240 530 250 600 Z'/%3E %3Cpath d='M200 330 C170 300 130 290 90 240' stroke-width='14' fill='none'/%3E%3Cpath d='M210 320 C250 290 290 285 320 230' stroke-width='13' fill='none'/%3E %3Cpath d='M205 300 C200 250 210 200 200 150' stroke-width='12' fill='none'/%3E%3Cpath d='M140 290 C110 285 80 300 50 290' stroke-width='7' fill='none'/%3E %3Cpath d='M270 295 C300 300 330 320 360 310' stroke-width='7' fill='none'/%3E%3Cpath d='M120 270 C110 230 120 200 100 170' stroke-width='6' fill='none'/%3E %3Cpath d='M290 270 C300 230 290 200 310 170' stroke-width='6' fill='none'/%3E%3Cpath d='M200 200 C170 180 150 150 140 120' stroke-width='6' fill='none'/%3E %3Cpath d='M202 190 C230 170 250 140 255 110' stroke-width='6' fill='none'/%3E%3Cpath d='M195 470 C150 500 110 520 60 560' stroke-width='10' fill='none'/%3E%3Cpath d='M230 480 C270 505 310 530 350 565' stroke-width='9' fill='none'/%3E %3Cellipse cx='95' cy='220' rx='60' ry='32' opacity='.75'/%3E%3Cellipse cx='315' cy='210' rx='62' ry='34' opacity='.75'/%3E%3Cellipse cx='200' cy='125' rx='75' ry='40' opacity='.8'/%3E %3Cellipse cx='140' cy='150' rx='45' ry='26' opacity='.7'/%3E%3Cellipse cx='265' cy='140' rx='48' ry='26' opacity='.7'/%3E%3Cellipse cx='55' cy='285' rx='40' ry='20' opacity='.6'/%3E%3Cellipse cx='355' cy='300' rx='42' ry='20' opacity='.6'/%3E %3C/g%3E%3C/svg%3E") center 46% / 118% auto no-repeat,radial-gradient(ellipse at 50% 100%,#3a0d12 0,#121013 62%) !important}
-.st-wrap{background:#121013;border-top:1px solid #4a3a26}
-.st-title{font-family:var(--brush);font-weight:400;font-size:24px;color:var(--gold);text-shadow:0 2px 0 #000;padding:2px 10px 2px 2px;background:linear-gradient(90deg,#8c0f1866,transparent 85%)}
-.st-sel{border:1px solid var(--gold2)!important;border-radius:9px!important;color:var(--text)!important}
-.lib-open,.st-pts span{border:1.5px solid var(--gold)!important;border-radius:9px!important;box-shadow:inset 0 0 0 2px #00000055,0 2px 8px #000a}
-.lib-open{background:linear-gradient(#b31b26,#6d0b13)!important;color:#fff!important}
-.st-pts span{background:linear-gradient(#5a4520,#2e2312)!important;color:#ffe3a6!important}.st-pts b{color:#fff!important}
-.e-dim{stroke:#3a2a1c;stroke-width:2}.e-near{stroke:#6a4a26;stroke-width:2;stroke-dasharray:4 5}
-.e-open{stroke:#e0533a;stroke-width:3;stroke-dasharray:none;opacity:.85;filter:url(#glow)}
-.e-lit{stroke:#ffc46a;stroke-width:4;filter:url(#glow)}
-.tn-c{border:2px solid #6a5230;background:radial-gradient(circle at 40% 35%,#2a2224,#0c0a0b 75%);box-shadow:0 0 0 3px #00000088,inset 0 0 8px #000}
-.tn.st-lock .tn-c{border-color:#5a4630;color:#a08a6a}.tn.st-lock .tn-r{color:#8a765a}.tn.st-lock .tn-l{color:#b8a888}
-.tn.st-open .tn-c{background:radial-gradient(circle at 40% 35%,#4a1216,#16090b 75%);border-color:#e8b860;color:#ffd38a;box-shadow:0 0 0 3px #000a,0 0 16px #e0533aaa}
-.tn.st-have .tn-c{background:radial-gradient(circle at 35% 30%,#e0333d,#7a0d16 70%);border-color:#f0c860;box-shadow:0 0 0 3px #000a,0 0 18px #ff6a3acc}
-.tn-l{color:#f3e6c8;text-shadow:0 1px 2px #000,0 0 6px #000}
-.tn-b{border-color:#d4a94e;color:#f0c860}
-.tn-c.root{width:70px;height:70px;background:radial-gradient(circle at 40% 35%,#c8202c,#5a0a10 70%);border:3px double #f0c860;box-shadow:0 0 0 6px #1a0e0a,0 0 0 8px #8a6a2c,0 0 26px #ff4a2acc}
-.tr-root .tn-l{color:var(--gold);font-weight:800}
-.th{background:#1a1416;border:1px solid #8a6a2c;color:#f3e6c8;border-radius:22px}.th.have{border-color:#f0c860;background:#4a1216}
-.st-legend{background:#121013;color:#d8c8a8;border-top:1px solid #4a3a26}
-.lg{border-color:#6a5230;background:#0c0a0b}.lg.open{border-color:#e8b860;background:#4a1216;box-shadow:0 0 6px #e0533a}.lg.have{border-color:#f0c860;background:#c8202c}
+/* ===== v0.5.101 skill tree restyle (Tiku's sumi-e ink-tree mockup) ===== */
+.st-top{display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;padding:4px 10px 6px!important;background:linear-gradient(180deg,#161311,#12100e)}
+.st-top-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.st-top-r{flex:0 0 auto;width:128px;display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.st-title{position:relative;font-family:var(--brush);font-weight:400;font-style:italic;font-size:22px;line-height:1.15;color:#f0cf82;text-shadow:0 2px 3px #000;padding:0 10px 4px 1px;background:none;max-width:100%}
+.st-title::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.5px;background:linear-gradient(90deg,#b81b26,#d42c36 38%,#8c121a55 72%,transparent);border-radius:2px}
+.st-top-l .st-pick{flex:0 0 auto!important;width:auto!important;display:flex;align-items:center}
+.st-sel{width:auto!important;min-width:118px;max-width:184px;height:30px;min-height:30px!important;padding:3px 24px 3px 9px!important;border:1px solid #8a6a32!important;border-radius:8px!important;background:#1b1815 url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%23d4a94e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center/9px 6px!important;-webkit-appearance:none;appearance:none;color:#f3e6c8!important;font-size:12px!important;font-weight:600;box-shadow:inset 0 1px 0 #ffffff0d,0 1px 4px #0008}
+.st-sel option{background:#181512;color:#f3e6c8}
+.nat-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.25;color:#cbbba0;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nat-chip b{color:#f5dfb0;font-weight:700}
+.nat-ico{flex:none;color:#e5bb63;filter:drop-shadow(0 0 4px #d4a94e66)}
+.st-ico{flex:none;color:#f0ca72}
+.st-ico.sm{color:#f0ca72;vertical-align:-1px}
+.st-top-r .lib-open{width:100%!important;min-height:34px!important;padding:4px 8px!important;border:1.5px solid #d4a94e!important;border-radius:8px!important;background:linear-gradient(180deg,#a81a24,#650b12)!important;color:#fff5e0!important;font-size:12px!important;font-weight:700;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 1px 0 #ff8a7a33,0 2px 8px #000a}
+.st-top-r .lib-open small{color:#ffd999;font-size:11px;font-weight:700}
+.st-top-r .st-pts{width:100%;margin:0!important;display:flex}
+.st-top-r .st-pts span{width:100%;min-height:32px!important;padding:4px 8px!important;border:1.5px solid #b58d3e!important;border-radius:8px!important;background:linear-gradient(180deg,#3d2f18,#1f170c)!important;color:#f4dca4!important;font-size:11.5px;font-weight:600;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 1px 0 #ffd98a22,0 2px 6px #0009}
+.st-pts-t{font-style:normal;white-space:nowrap}
+.st-pts b{color:#fff!important;font-weight:800}
+/* Tree viewport: warm dark ink-parchment vignette behind crisp sumi-e ink tree SVG */
+.st-wrap{background:#100e0c;border-top:1px solid #4a3a26}
+.st-view{background:radial-gradient(ellipse 86% 72% at 50% 46%,#27211a 0%,#1a1612 52%,#0e0c0a 100%)!important}
+.st-svg{z-index:1}
+/* Glowing organic chakra branch paths */
+.e-dim{stroke:#3e2f1f;stroke-width:1.4;opacity:.72}
+.e-near{stroke:#6c4e29;stroke-width:1.7;stroke-dasharray:4 4;opacity:.82}
+.e-glow-open{stroke:#cf3524;stroke-width:5.5;opacity:.38;filter:url(#glow)}
+.e-open{stroke:#eba04d;stroke-width:2.1;stroke-dasharray:none;opacity:.92;filter:url(#glow)}
+.e-glow-lit{stroke:#e03c26;stroke-width:7.5;opacity:.46;filter:url(#glow)}
+.e-lit{stroke:#ffd67e;stroke-width:2.6;filter:url(#glow)}
+.e-hub.e-dim{stroke:#3e2f1f;opacity:.65}
+/* Compact circular gold-ringed medallions */
+.tn{width:76px!important;gap:2px!important;z-index:2}
+.tn-c{border-radius:50%!important;border:2px solid #755b36;background:radial-gradient(circle at 40% 34%,#26201c,#0e0c0b 78%);box-shadow:0 0 0 2px #090706cc,inset 0 0 7px #000}
+.tn.pv .tn-c{border-radius:50%!important;box-shadow:0 0 0 2px #090706cc,inset 0 0 0 2px #d4a94e44,inset 0 0 8px #000}
+.tn.st-lock .tn-c{width:36px;height:36px;border-width:1.5px;border-color:#725835;color:#a99068}
+.tn.st-lock .tn-l{color:#b7a588;font-size:9.5px;max-width:74px;font-weight:500}
+.tn.st-open .tn-c{width:46px;height:46px;background:radial-gradient(circle at 38% 32%,#5e161b,#1d090b 75%);border-color:#ecc165;color:#ffe09c;box-shadow:0 0 0 2px #090706dd,0 0 15px #e65836aa;animation:tnpulse 2.2s ease-in-out infinite}
+.tn.st-open .tn-l{color:#f8e8c8;font-size:10px;font-weight:700;max-width:76px}
+.tn.st-have .tn-c{width:50px;height:50px;background:radial-gradient(circle at 36% 30%,#f04b3d,#99111a 64%,#4d060b 100%);border:2px solid #f4cc6c;color:#fff4d8;box-shadow:0 0 0 2px #0a0807,0 0 0 3.5px #9a712e,0 0 18px #ff6e36cc}
+.tn.st-have .tn-l{color:#fff3d6;font-size:10.5px;font-weight:700;max-width:76px}
+.tn-k{font-family:serif;font-weight:900;font-size:21px;line-height:1;text-shadow:0 1px 3px #000}
+.tn.st-open .tn-k{font-size:19px}
+.tn-r{font-weight:900;font-size:18px;line-height:1}
+.tn-l{color:#f3e6c8;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 10px #000}
+.tn-b{width:17px!important;height:17px!important;right:-4px!important;bottom:-3px!important;font-size:10px!important;background:#140e0a!important;border:1.5px solid #e0b558!important;color:#f5d078!important}
+.tn-g{left:-6px!important;top:-5px!important;font-size:8.5px!important;background:#160c0c!important;color:#f5c770!important;border:1px solid #9c6b2e!important}
+.tn-lv{position:absolute;left:-6px;bottom:-5px;font-style:normal;font-size:8px;font-weight:800;background:#14100d;color:#d6b984;border:1px solid #6b5230;border-radius:6px;padding:0 3px}
+.tn-s{top:-11px!important;font-size:7.5px!important;color:#f2c25e!important;text-shadow:0 1px 2px #000}
+/* Ornate glowing clan root emblem */
+.tr-root{width:104px!important;gap:1px!important;z-index:3}
+.root-wrap{position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center}
+.root-seal{position:absolute;inset:0;width:96px;height:96px;pointer-events:none}
+.tn-c.root{position:relative;z-index:1;width:62px!important;height:62px!important;background:radial-gradient(circle at 38% 32%,#d82632,#6e0c13 68%,#380408 100%)!important;border:2.5px solid #f2ca68!important;box-shadow:inset 0 0 10px #0009,0 0 18px #ff542acc!important}
+.tr-root .tn-r{font-family:serif;font-size:28px;color:#fff2d2;text-shadow:0 2px 4px #000}
+.tr-root .tn-l{color:#f2cf7e!important;font-weight:800;font-size:11px;max-width:104px;margin-top:-2px}
+/* Compact sleek branch hub tags */
+.th{height:24px!important;min-height:24px!important;z-index:2;background:linear-gradient(180deg,#251d17,#14100d)!important;border:1px solid #8a6a32!important;color:#e6d4b2!important;border-radius:12px!important;font-size:10px!important;font-weight:700;letter-spacing:.02em;padding:0 8px!important;box-shadow:0 2px 8px #000a}
+.th.open{border-color:#d99a48!important;color:#ffe6b3!important;background:linear-gradient(180deg,#3d1816,#1b0d0d)!important}
+.th.have{border-color:#f0c860!important;color:#fff4d8!important;background:linear-gradient(180deg,#6e161d,#31090d)!important;box-shadow:0 0 10px #e0462866}
+/* Sleek compact single-line bottom legend */
+.st-legend{background:#110f0d!important;color:#d6c6a8!important;border-top:1px solid #4a3a26!important;gap:7px!important;padding:5px 8px!important;font-size:9.5px!important;justify-content:center}
+.st-legend>span{display:inline-flex;align-items:center;gap:3px}
+.lg-lock{color:#b89c68;flex:none}
+.lg{width:9px!important;height:9px!important;margin-right:0!important;border-width:1.5px!important;border-color:#725835;background:#12100e}
+.lg.open{border-color:#ecc165!important;background:#8f1e22!important;box-shadow:0 0 6px #e65836}
+.lg.have{border-color:#f4cc6c!important;background:#f0b844!important;box-shadow:0 0 6px #f4cc6c}
 .st-sheet{background:linear-gradient(#1d171b,#140f12);border-top:2px solid var(--gold2)}
 
 </style>
@@ -2542,10 +2589,10 @@ function famBind(a,g){
 var famAPI={genCandidate:genCandidate,refreshCands:refreshCands,meet:meetCand,dateAct:dateAct,propose:propose,breakUp:breakUp,birth:birth,computeBlood:computeBlood,kidClans:kidClans,treeHTML:treeHTML,marry:marry,courtChar:courtChar,courtable:courtable,migrateV1:migrateV1,
   forceMarry:function(i){if(hasPartner())return;var p=S.cands[i||0]||genCandidate();p.status='dating';p.rel=80;p.age=Math.max(p.age,18);S.partner=p;S.cands=[];marry(true);},famYear:famYear,showTree:showTree,showGrave:showGrave};
 
-/* ---------- skill tree screen (v0.2.2): a real tree, root at the bottom, SVG links, detail sheet, all training lives here ---------- */
+/* ---------- skill tree screen (v0.2.2 + sumi-e ink-tree restyle): a real tree, root at the bottom, SVG links, detail sheet, all training lives here ---------- */
 var TR={sel:null,branch:null,forKey:'',key:'',sx:0,sy:0,fresh:true,focus:false,lay:null};
-var T_NW=88,T_ROW=116,T_PADX=40,T_PADTOP=34,T_R=27,T_HUBW=82,T_HUBH=44,T_ROOTR=31,T_SHEETPAD=250;
-var TV_NW=90,TV_ROW=112,TV_COLS=4;
+var T_NW=76,T_ROW=82,T_PADX=24,T_PADTOP=36,T_R=25,T_HUBW=104,T_HUBH=24,T_ROOTR=36,T_SHEETPAD=250;
+var TV_NW=76,TV_ROW=82,TV_COLS=4;
 function treeViewW(){var w=0;try{var el=typeof document!=='undefined'&&document.getElementById?document.getElementById('main'):null;if(el&&el.clientWidth)w=el.clientWidth;}catch(e){}if(!w&&typeof window!=='undefined'&&window.innerWidth)w=Math.min(window.innerWidth,560);return Math.max(300,Math.round(w||390));}
 var T_RL={D:2,C:3,B:4,A:5,S:6};
 function trShort(l){return String(l||'').replace(/^Mangekyō:\s*/,'MK · ').replace(/\s*\(DRAFT\)$/,'');}
@@ -2560,7 +2607,7 @@ function trBranches(nodes){
   return order;
 }
 function trLabel(b){var c=CLAN[S.clan];return b==='other'?'Other':(c.branches[b]||OPEN_BR[b]||b);}
-// Layered layout. Rows = rank layers (deeper when prerequisites chain), columns = branches. Root row 0 at the bottom, branch hubs on row 1.
+// Layered organic tree layout. Root row 0 at the bottom; in All mode branches pair left & right along boughs for dense mobile viewing.
 function treeLayout(filter){
   var all=trNodes(),brs=trBranches(all),byId={},layer={},stack={};
   all.forEach(function(n){byId[n.id]=n;});
@@ -2568,42 +2615,77 @@ function treeLayout(filter){
   function L(n){if(layer[n.id]!=null)return layer[n.id];if(stack[n.id])return T_RL[n.rank]||2;stack[n.id]=1;
     var l=T_RL[n.rank]||2;(n.requires||[]).forEach(function(r){var p=byId[r];if(p)l=Math.max(l,L(p)+1);});stack[n.id]=0;return layer[n.id]=l;}
   all.forEach(L);
-  var shown={};all.forEach(function(n){if(use.indexOf(n.branch||'other')>=0)shown[n.id]=1;});
-  /* ph1c: vertical-only, centred layout. Canvas is exactly the viewport width; root in the middle; branches stacked bottom-up, each node row wrapping to at most TV_COLS columns, centred. */
-  var VW=treeViewW(),cols=Math.max(2,Math.min(4,Math.floor((VW-8)/TV_NW))),pos={},hubs=[],row=1,maxRow=1;
-  function cx(k,cnt){return VW/2+(k-(cnt-1)/2)*TV_NW;}
-  use.forEach(function(b){
+  var VW=treeViewW(),pos={},hubs=[],curRow=1.08;
+  var fullCols=Math.max(2,Math.min(4,Math.floor((VW-12)/TV_NW)));
+  function placeBranch(b,centerX,spanW,maxCols,startRow,side){
     var ns=all.filter(function(n){return (n.branch||'other')===b;});
-    row++; hubs.push({id:'hub:'+b,b:b,x:VW/2,row:row,count:ns.length,have:ns.filter(function(n){return S.learned[n.id];}).length});
+    var have=ns.filter(function(n){return S.learned[n.id];}).length;
+    var open=ns.some(function(n){return !nodeBlock(n);});
+    hubs.push({id:'hub:'+b,b:b,x:centerX,row:startRow,count:ns.length,have:have,open:open,side:side||0});
     var byL={};ns.forEach(function(n){(byL[layer[n.id]]=byL[layer[n.id]]||[]).push(n);});
+    var r=startRow-0.12,step=0;
     Object.keys(byL).map(Number).sort(function(p,q){return p-q;}).forEach(function(l){
-      var arr=byL[l].slice().sort(function(p,q){ // keep children near their parents' order
-        function px(n){var ps=(n.requires||[]).filter(function(r){return pos[r];}).map(function(r){return pos[r].x;});return ps.length?trAvg(ps):VW/2;}
-        return px(p)-px(q);});
-      for(var i=0;i<arr.length;i+=cols){row++;var chunk=arr.slice(i,i+cols);
-        chunk.forEach(function(n,k){pos[n.id]={x:cx(k,chunk.length),row:row,n:n};});}
+      var arr=byL[l].slice().sort(function(p,q){
+        var pa=(p.requires||[]).filter(function(id){return pos[id];}).map(function(id){return pos[id].x;});
+        var qa=(q.requires||[]).filter(function(id){return pos[id];}).map(function(id){return pos[id].x;});
+        return (pa.length?trAvg(pa):centerX)-(qa.length?trAvg(qa):centerX);
+      });
+      for(var i=0;i<arr.length;i+=maxCols){
+        r+=1; step++;
+        var chunk=arr.slice(i,i+maxCols);
+        var spacing=chunk.length>1?Math.min(Math.max(76,spanW/chunk.length),94):0;
+        var sway=(chunk.length===1&&side)?((step%2?1:-1)*10*side):0;
+        chunk.forEach(function(n,k){
+          var x=centerX+(k-(chunk.length-1)/2)*spacing+sway;
+          x=Math.max(T_NW/2+4,Math.min(VW-T_NW/2-4,x));
+          pos[n.id]={x:Math.round(x),row:r,n:n};
+        });
+      }
     });
-    row++; // gap between branches
-  });
-  maxRow=row;
-  var R_=maxRow+1,W=VW,H=T_PADTOP+(R_-1)*TV_ROW+T_R*2+46+(TR.sel?T_SHEETPAD:24);
-  function Y(r){return T_PADTOP+(R_-1-r)*TV_ROW+T_ROOTR;}
-  var root={id:'root',x:VW/2,y:Y(0)};
+    return Math.max(startRow+0.6,r);
+  }
+  if(use.length>1&&VW>=340){
+    var halfW=(VW-16)/2,cxL=8+halfW/2,cxR=VW-8-halfW/2;
+    for(var bi=0;bi<use.length;bi+=2){
+      if(bi+1<use.length){
+        var endL=placeBranch(use[bi],Math.round(cxL),halfW,2,curRow,-1);
+        var endR=placeBranch(use[bi+1],Math.round(cxR),halfW,2,curRow+0.12,1);
+        curRow=Math.max(endL,endR)+0.95;
+      }else{
+        var endC=placeBranch(use[bi],Math.round(VW/2),VW-16,fullCols,curRow,0);
+        curRow=endC+0.95;
+      }
+    }
+  }else{
+    use.forEach(function(b){
+      var endC=placeBranch(b,Math.round(VW/2),VW-16,fullCols,curRow,0);
+      curRow=endC+0.95;
+    });
+  }
+  var maxRow=Math.max(2.5,curRow-0.55);
+  var W=VW,H=Math.round(T_PADTOP+maxRow*TV_ROW+T_ROOTR*2+46+(TR.sel?T_SHEETPAD:16));
+  function Y(r){return Math.round(T_PADTOP+(maxRow-r)*TV_ROW+T_R+8);}
+  var root={id:'root',x:Math.round(VW/2),y:Y(0)};
   hubs.forEach(function(h){h.y=Y(h.row);});
   var nodes=[];Object.keys(pos).forEach(function(id){var p=pos[id];p.y=Y(p.row);p.id=id;nodes.push(p);});
   var edges=[];
-  hubs.forEach(function(h){edges.push({a:'root',b:h.id,ax:root.x,ay:root.y-T_ROOTR,bx:h.x,by:h.y+T_HUBH/2,kind:'hub'});});
+  hubs.forEach(function(h,idx){
+    var isBase=(use.length>1&&VW>=340)?idx<2:idx===0;
+    var ax=root.x,ay=isBase?(root.y-T_ROOTR-6):(h.y+T_HUBH/2+44);
+    edges.push({a:isBase?'root':'trunk',b:h.id,ax:ax,ay:ay,bx:h.x,by:h.y+T_HUBH/2,kind:'hub',hub:h});
+  });
   var hubOf={};hubs.forEach(function(h){hubOf[h.b]=h;});
   nodes.forEach(function(p){var n=p.n,b=n.branch||'other',par=(n.requires||[]).filter(function(r){return pos[r];}),inb=par.filter(function(r){return (byId[r].branch||'other')===b;});
-    par.forEach(function(r){var q=pos[r];edges.push({a:r,b:n.id,ax:q.x,ay:q.y-T_R,bx:p.x,by:p.y+T_R,kind:'req'});});
-    if(!inb.length){var h=hubOf[b];edges.push({a:h.id,b:n.id,ax:h.x,ay:h.y-T_HUBH/2,bx:p.x,by:p.y+T_R,kind:'hub'});}
+    par.forEach(function(r){var q=pos[r];edges.push({a:r,b:n.id,ax:q.x,ay:q.y-T_R+2,bx:p.x,by:p.y+T_R-2,kind:'req'});});
+    if(!inb.length){var h=hubOf[b];if(h)edges.push({a:h.id,b:n.id,ax:h.x,ay:h.y-T_HUBH/2,bx:p.x,by:p.y+T_R-2,kind:'hub',hub:h});}
   });
-  return {W:Math.round(W),H:Math.round(H),root:root,hubs:hubs,nodes:nodes,edges:edges,branches:brs,rows:R_,pos:pos};
+  return {W:Math.round(W),H:Math.round(H),root:root,hubs:hubs,nodes:nodes,edges:edges,branches:brs,rows:Math.ceil(maxRow)+1,pos:pos};
 }
 function trState(n){var bl=nodeBlock(n);return bl==='learned'?'have':!bl?'open':'lock';}
 function trEdgeState(e,lay){
+  if((e.a==='root'||e.a==='trunk')&&e.hub){return e.hub.have?'lit':e.hub.open?'open':'dim';}
   var pl=(e.a==='root'||String(e.a).indexOf('hub:')===0)?true:!!S.learned[e.a],ch=lay.pos[e.b]?lay.pos[e.b].n:null;
-  if(!ch){return 'dim';} // hub edge
+  if(!ch){return 'dim';}
   if(pl&&S.learned[e.b])return 'lit'; if(pl&&!nodeBlock(ch))return 'open'; if(pl)return 'near'; return 'dim';
 }
 function trTag(n){
@@ -2612,11 +2694,131 @@ function trTag(n){
   if(b.indexOf('mangekyo_')===0){return (S.mk&&('mk_'+b.slice(9))!==S.mk.pair)?'EMS':'MK';}
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }
-var T_LOCK='<svg viewBox="0 0 12 14" width="11" height="12"><rect x="1.5" y="6" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+var T_LOCK='<svg class="tn-lock" viewBox="0 0 14 16" width="13" height="15" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="10.4" r="1.1" fill="currentColor"/></svg>';
+var T_SWORDS='<svg class="st-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 13.5l3-3M13.5 13.5l-3-3M4 2.5l8 8-1.4 1.4-8-8V2.5H4zM12 2.5l-8 8 1.4 1.4 8-8V2.5H12z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var T_EL_KANJI={fire:'火',water:'水',lightning:'雷',wind:'風',earth:'土'};
+function trNodeGlyph(n,st){
+  if(st==='lock')return T_LOCK;
+  var el=typeof natNodeEl==='function'?natNodeEl(n):null;
+  if(el&&T_EL_KANJI[el])return '<span class="tn-k">'+T_EL_KANJI[el]+'</span>';
+  var b=String(n.branch||'').toLowerCase(),nm=String(n.name||'').toLowerCase();
+  if(b.indexOf('mangekyo')>=0||b.indexOf('sharingan')>=0)return '<span class="tn-k">写</span>';
+  if(b.indexOf('byakugan')>=0||b.indexOf('gentle')>=0)return '<span class="tn-k">白</span>';
+  if(b.indexOf('rinnegan')>=0)return '<span class="tn-k">輪</span>';
+  if(b.indexOf('tai')>=0||nm.indexOf('fist')>=0||nm.indexOf('kick')>=0)return '<span class="tn-k">体</span>';
+  if(b.indexOf('gen')>=0||nm.indexOf('illusion')>=0)return '<span class="tn-k">幻</span>';
+  if(b.indexOf('med')>=0||nm.indexOf('heal')>=0)return '<span class="tn-k">医</span>';
+  if(b.indexOf('seal')>=0||b.indexOf('fuin')>=0||nm.indexOf('seal')>=0)return '<span class="tn-k">封</span>';
+  if(b.indexOf('sens')>=0)return '<span class="tn-k">感</span>';
+  if(b.indexOf('insect')>=0||b.indexOf('bug')>=0)return '<span class="tn-k">蟲</span>';
+  if(b.indexOf('shadow')>=0)return '<span class="tn-k">影</span>';
+  if(b.indexOf('puppet')>=0)return '<span class="tn-k">傀</span>';
+  if(b.indexOf('mind')>=0)return '<span class="tn-k">心</span>';
+  if(b.indexOf('wood')>=0||b.indexOf('mokuton')>=0)return '<span class="tn-k">木</span>';
+  if(b.indexOf('ice')>=0)return '<span class="tn-k">氷</span>';
+  if(b.indexOf('sand')>=0||b.indexOf('magnet')>=0)return '<span class="tn-k">砂</span>';
+  if(b.indexOf('dog')>=0||b.indexOf('fang')>=0)return '<span class="tn-k">牙</span>';
+  if(b.indexOf('expan')>=0)return '<span class="tn-k">倍</span>';
+  if(n.type==='passive')return '<span class="tn-k">極</span>';
+  return '<span class="tn-r">'+n.rank+'</span>';
+}
 function trNodeHTML(p){
-  var n=p.n,st=trState(n),tag=trTag(n),badge=st==='have'?'✓':st==='open'?'+':T_LOCK,mb=st==='lock'?mtBlock(n):null,lvs=mb?'<em class="tn-lv">M'+mtNeed(n)+'</em>':'';
-  return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-T_R)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
-    '<span class="tn-c"><span class="tn-r">'+n.rank+'</span><i class="tn-b">'+badge+'</i>'+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
+  var n=p.n,st=trState(n),tag=trTag(n),glyph=trNodeGlyph(n,st),mb=st==='lock'?mtBlock(n):null,lvs=mb?'<em class="tn-lv">M'+mtNeed(n)+'</em>':'';
+  var badge=st==='have'?'<i class="tn-b">'+n.rank+'</i>':st==='open'?'<i class="tn-b">+</i>':'';
+  var rOff=st==='lock'?18:st==='open'?23:25;
+  return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-rOff)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
+    '<span class="tn-c">'+glyph+badge+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
+}
+function trInkTreeSVG(lay){
+  var W=lay.W,H=lay.H,rx=lay.root.x,ry=lay.root.y;
+  var out='<g class="st-ink-tree" aria-hidden="true">';
+  // Warm parchment-ink glow pools behind the lower & upper canopy so dark sumi-e ink silhouettes pop sharply
+  for(var hy=ry-190;hy>40;hy-=380){
+    out+='<ellipse cx="'+rx+'" cy="'+Math.round(hy)+'" rx="'+Math.round(W*0.54)+'" ry="220" fill="url(#inkHalo)"/>';
+  }
+  // Twisted gnarled roots anchoring around the root emblem
+  out+='<path d="M'+(rx-26)+' '+(ry-24)+' C'+(rx-40)+' '+(ry+8)+' '+(rx-82)+' '+(ry+18)+' '+(rx-136)+' '+(ry+36)+' C'+(rx-92)+' '+(ry+32)+' '+(rx-56)+' '+(ry+26)+' '+(rx-30)+' '+(ry+14)+' C'+(rx-44)+' '+(ry+28)+' '+(rx-68)+' '+(ry+42)+' '+(rx-98)+' '+(ry+52)+' C'+(rx-52)+' '+(ry+44)+' '+(rx-22)+' '+(ry+30)+' '+(rx-6)+' '+(ry+22)+' L'+(rx+8)+' '+(ry+22)+' C'+(rx+26)+' '+(ry+32)+' '+(rx+56)+' '+(ry+46)+' '+(rx+106)+' '+(ry+54)+' C'+(rx+74)+' '+(ry+40)+' '+(rx+48)+' '+(ry+26)+' '+(rx+32)+' '+(ry+14)+' C'+(rx+58)+' '+(ry+26)+' '+(rx+96)+' '+(ry+32)+' '+(rx+142)+' '+(ry+38)+' C'+(rx+88)+' '+(ry+16)+' '+(rx+44)+' '+(ry+6)+' '+(rx+26)+' '+(ry-24)+' Z" fill="#090706" opacity=".95"/>';
+  // Gnarled crooked sumi-e trunk rising up through the canopy
+  var topY=Math.max(48,Math.round(T_PADTOP+24));
+  var segs=Math.max(3,Math.round((ry-topY)/145));
+  var tx=rx,ty=ry+4;
+  var trunkL=['M'+(rx-22)+' '+(ry+8)],trunkR=[];
+  for(var s=1;s<=segs;s++){
+    var f=s/segs,ny=Math.round(ry-(ry-topY)*f);
+    var lean=(s%2===1?-1:1)*Math.round(12*(1-f*0.35));
+    var nx=rx+lean,hw=Math.max(4,Math.round(21*(1-f*0.76)));
+    var cy1=Math.round((ty+ny)/2+14),cy2=Math.round((ty+ny)/2-14);
+    trunkL.push('C'+(tx-hw-5)+' '+cy1+' '+(nx-hw-3)+' '+cy2+' '+(nx-hw)+' '+ny);
+    trunkR.unshift('C'+(nx+hw+3)+' '+cy2+' '+(tx+hw+5)+' '+cy1+' '+(tx+hw)+' '+ty);
+    // Primary crooked boughs reaching left and right at each tier
+    var reachL=Math.round(W*(0.36+0.12*(s%2))),reachR=Math.round(W*(0.36+0.12*((s+1)%2)));
+    var byL=Math.max(26,ny-28-(s%2)*18),byR=Math.max(26,ny-22-((s+1)%2)*20);
+    var bw=Math.max(3.5,Math.round(11*(1-f*0.52)));
+    // Left gnarled bough + secondary twig
+    out+='<path d="M'+(nx-hw+2)+' '+(ny+10)+' C'+(nx-reachL*0.36)+' '+(ny+2)+' '+(nx-reachL*0.66)+' '+(byL+22)+' '+(nx-reachL)+' '+byL+'" fill="none" stroke="#090706" stroke-width="'+bw+'" stroke-linecap="round" opacity=".92"/>';
+    out+='<path d="M'+Math.round(nx-reachL*0.52)+' '+Math.round((ny+byL)/2+8)+' C'+Math.round(nx-reachL*0.68)+' '+Math.round(byL-12)+' '+Math.round(nx-reachL*0.82)+' '+Math.round(byL-22)+' '+Math.round(nx-reachL*0.92)+' '+Math.round(byL-34)+'" fill="none" stroke="#0b0908" stroke-width="'+Math.max(2,bw*0.48).toFixed(1)+'" stroke-linecap="round" opacity=".86"/>';
+    // Right gnarled bough + secondary twig
+    out+='<path d="M'+(nx+hw-2)+' '+(ny+12)+' C'+(nx+reachR*0.36)+' '+(ny+4)+' '+(nx+reachR*0.68)+' '+(byR+24)+' '+(nx+reachR)+' '+byR+'" fill="none" stroke="#090706" stroke-width="'+bw+'" stroke-linecap="round" opacity=".92"/>';
+    out+='<path d="M'+Math.round(nx+reachR*0.48)+' '+Math.round((ny+byR)/2+10)+' C'+Math.round(nx+reachR*0.66)+' '+Math.round(byR-10)+' '+Math.round(nx+reachR*0.80)+' '+Math.round(byR-22)+' '+Math.round(nx+reachR*0.90)+' '+Math.round(byR-32)+'" fill="none" stroke="#0b0908" stroke-width="'+Math.max(2,bw*0.48).toFixed(1)+'" stroke-linecap="round" opacity=".86"/>';
+    // Crisp jagged painterly sumi-e ink-wash foliage clusters (no blurry ovals)
+    out+=trFoliageCluster(Math.round(nx-reachL*0.76),Math.round(byL-6),58+((s*13)%18),0.84,s*3+1);
+    out+=trFoliageCluster(Math.round(nx+reachR*0.74),Math.round(byR-4),56+((s*17)%18),0.82,s*3+2);
+    out+=trFoliageCluster(Math.round(nx+(s%2?-26:28)),Math.round(ny-26),48+((s*11)%16),0.56,s*3+3);
+    tx=nx;ty=ny;
+  }
+  out+='<path d="'+trunkL.join(' ')+' L'+(tx+4)+' '+ty+' '+trunkR.join(' ')+' Z" fill="#080606" opacity=".96"/>';
+  // Subtle dry-brush bark texture lines on lower trunk
+  out+='<path d="M'+(rx-6)+' '+(ry-12)+' C'+(rx-10)+' '+(ry-62)+' '+(rx-4)+' '+(ry-110)+' '+(rx-9)+' '+(ry-162)+'" fill="none" stroke="#241c15" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>';
+  out+='<path d="M'+(rx+7)+' '+(ry-18)+' C'+(rx+11)+' '+(ry-68)+' '+(rx+5)+' '+(ry-122)+' '+(rx+8)+' '+(ry-174)+'" fill="none" stroke="#211913" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>';
+  // Crown foliage at the very top
+  out+=trFoliageCluster(rx,topY+4,72,0.88,91);
+  out+=trFoliageCluster(rx-66,topY+24,52,0.70,92);
+  out+=trFoliageCluster(rx+68,topY+20,54,0.72,93);
+  out+='</g>';
+  return out;
+}
+function trFoliageCluster(cx,cy,r,op,seed){
+  // Multi-layered jagged sumi-e ink brush strokes + ink flecks
+  var pts=[],N=14;
+  for(var i=0;i<N;i++){
+    var a=(i/N)*Math.PI*2;
+    var j=0.66+0.44*((Math.sin(i*2.7+seed*1.9)+1)/2);
+    var rx=r*j*(i%3===0?1.18:0.94),ry=r*0.58*j*(i%2===0?1.12:0.86);
+    pts.push(Math.round(cx+Math.cos(a)*rx)+','+Math.round(cy+Math.sin(a)*ry));
+  }
+  var d='M'+pts[0];
+  for(var k=1;k<pts.length;k++)d+=' L'+pts[k];
+  d+=' Z';
+  // Inner darker brush core + subtle outer ink-wash layer + crisp flecks
+  var pts2=[];
+  for(var m=0;m<10;m++){
+    var a2=(m/10)*Math.PI*2+0.35;
+    var j2=0.52+0.35*((Math.cos(m*3.1+seed*2.3)+1)/2);
+    pts2.push(Math.round(cx+Math.cos(a2)*r*0.72*j2)+','+Math.round(cy+Math.sin(a2)*r*0.42*j2));
+  }
+  var flecks='';
+  for(var f=0;f<5;f++){
+    var fa=(f*1.31+seed*0.7),fd=r*(0.82+0.26*(f%3));
+    flecks+='<circle cx="'+Math.round(cx+Math.cos(fa)*fd)+'" cy="'+Math.round(cy+Math.sin(fa)*fd*0.58)+'" r="'+(1.1+(f%2)*0.9).toFixed(1)+'" fill="#0b0908" opacity="'+(op*0.75).toFixed(2)+'"/>';
+  }
+  return '<path d="'+d+'" fill="#110e0c" opacity="'+(op*0.78).toFixed(2)+'"/><path d="M'+pts2.join(' L')+' Z" fill="#070505" opacity="'+op.toFixed(2)+'"/>'+flecks;
+}
+function trRootSealSVG(){
+  var glyphs=['忍','印','火','水','雷','風','土','道'],txt='',ticks='';
+  for(var i=0;i<24;i++){
+    var a=(i/24)*Math.PI*2,r1=46.5,r2=(i%3===0)?50:48.5;
+    ticks+='<line x1="'+(52+Math.cos(a)*r1).toFixed(1)+'" y1="'+(52+Math.sin(a)*r1).toFixed(1)+'" x2="'+(52+Math.cos(a)*r2).toFixed(1)+'" y2="'+(52+Math.sin(a)*r2).toFixed(1)+'" stroke="#d9b05a" stroke-width="'+(i%3===0?'1.1':'0.7')+'" opacity=".75"/>';
+  }
+  for(var g=0;g<glyphs.length;g++){
+    var ga=(g/glyphs.length)*Math.PI*2-Math.PI/2,gx=52+Math.cos(ga)*41.8,gy=52+Math.sin(ga)*41.8;
+    txt+='<text x="'+gx.toFixed(1)+'" y="'+gy.toFixed(1)+'" text-anchor="middle" dominant-baseline="central" fill="#f0cb74" font-size="6.8" font-family="serif" opacity=".92">'+glyphs[g]+'</text>';
+  }
+  return '<svg class="root-seal" viewBox="0 0 104 104" width="96" height="96" aria-hidden="true">'+
+    '<defs><radialGradient id="rsGlow" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#e04426" stop-opacity=".42"/><stop offset="85%" stop-color="#d4a94e" stop-opacity=".18"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'+
+    '<circle cx="52" cy="52" r="51" fill="url(#rsGlow)"/>'+
+    '<circle cx="52" cy="52" r="46.5" fill="none" stroke="#c99b44" stroke-width="1.1" opacity=".88"/>'+
+    '<circle cx="52" cy="52" r="37" fill="none" stroke="#e8c36c" stroke-width="1.2" stroke-dasharray="3 2.5" opacity=".82"/>'+
+    ticks+txt+'</svg>';
 }
 function trBuild(){
   var key=S.clan+'|'+S.born+'|'+S.gen;
@@ -2689,21 +2891,38 @@ function trSheet(){
 function treeTab(){
   var c=CLAN[S.clan],lay=trBuild();TR.lay=lay;
   var all=trNodes();
-  /* v0.2.13: one compact header line. Title, branch <select> (replaces the wrapped filter chips), Training chip right-aligned. */
   var opts='<option value="all"'+(TR.branch==='all'?' selected':'')+'>Branch: All</option>'+lay.branches.map(function(b){var ns=all.filter(function(n){return (n.branch||'other')===b;}),have=ns.filter(function(n){return S.learned[n.id];}).length,can=ns.some(function(n){return !nodeBlock(n);});
     return '<option value="'+esc(b)+'"'+(TR.branch===b?' selected':'')+(can?' class="can"':'')+'>Branch: '+esc(trShort(trLabel(b)))+' '+have+'/'+ns.length+'</option>';}).join('');
-  var h='<div class="st-top"><div class="st-title">🌀 '+esc(c.name)+' skill tree</div>'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+ /* p2d: compact Library button inline on the title line */
-    '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select>'+
-    '<div class="st-pts"><span>🏋 Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</span></div></div></div>';
-  var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  var natChip='';
+  if(typeof natList==='function'&&typeof natCap==='function'&&typeof natText==='function'&&S&&S.nat){
+    var nl=natList(S),ico=typeof natIconSVG==='function'?natIconSVG(nl[0]):'';
+    natChip='<div class="muted nat-chip">'+ico+'<span>Chakra natures: <b>'+natText(S)+'</b> ('+nl.length+'/'+natCap(S)+')</span></div>';
+  }
+  var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+esc(c.name)+' skill tree</div>'+
+    '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
+    '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+
+    '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
+  var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs>'+
+    '<filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="'+(lay.W+80)+'" height="'+(lay.H+80)+'"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    '<radialGradient id="inkHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4e4132" stop-opacity=".72"/><stop offset="52%" stop-color="#2c241c" stop-opacity=".42"/><stop offset="100%" stop-color="#0e0c0a" stop-opacity="0"/></radialGradient>'+
+    '</defs>'+trInkTreeSVG(lay);
   var order={dim:0,near:1,open:2,lit:3},eh=[[],[],[],[]];
-  lay.edges.forEach(function(e){var st=trEdgeState(e,lay),my=(e.ay+e.by)/2;eh[order[st]].push('<path class="e-'+st+(e.kind==='hub'?' e-hub':'')+'" d="M'+Math.round(e.ax)+' '+Math.round(e.ay)+' C'+Math.round(e.ax)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(my)+' '+Math.round(e.bx)+' '+Math.round(e.by)+'"/>');});
+  lay.edges.forEach(function(e){
+    var st=trEdgeState(e,lay),dx=e.bx-e.ax,dy=e.by-e.ay;
+    var bow=Math.abs(dx)<6?((e.ay%2===0?1:-1)*8):0;
+    var c1x=Math.round(e.ax+dx*0.18+bow),c1y=Math.round(e.ay+dy*0.48);
+    var c2x=Math.round(e.bx-dx*0.18-bow*0.5),c2y=Math.round(e.by-dy*0.42);
+    var d='M'+Math.round(e.ax)+' '+Math.round(e.ay)+' C'+c1x+' '+c1y+' '+c2x+' '+c2y+' '+Math.round(e.bx)+' '+Math.round(e.by);
+    if(st==='lit'||st==='open')eh[order[st]].push('<path class="e-glow-'+st+'" d="'+d+'"/>');
+    eh[order[st]].push('<path class="e-'+st+(e.kind==='hub'?' e-hub':'')+'" d="'+d+'"/>');
+  });
   svg+=eh[0].concat(eh[1],eh[2],eh[3]).join('')+'</svg>';
-  var nodesH='<button class="tn tr-root'+(TR.sel==='root'?' sel':'')+'" data-root="1" style="left:'+Math.round(lay.root.x-T_NW/2)+'px;top:'+Math.round(lay.root.y-T_ROOTR)+'px" aria-label="Training Ground"><span class="tn-c root"><span class="tn-r">'+esc((c.jp||'忍').charAt(0))+'</span></span><span class="tn-l">Training Ground</span></button>';
-  lay.hubs.forEach(function(hb){nodesH+='<button class="th'+(hb.have?' have':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+esc(trShort(trLabel(hb.b)))+'</button>';});
+  var nodesH='<button class="tn tr-root'+(TR.sel==='root'?' sel':'')+'" data-root="1" style="left:'+Math.round(lay.root.x-52)+'px;top:'+Math.round(lay.root.y-48)+'px" aria-label="Training Ground"><span class="root-wrap">'+trRootSealSVG()+'<span class="tn-c root"><span class="tn-r">'+esc((c.jp||'忍').charAt(0))+'</span></span></span><span class="tn-l">Training Ground</span></button>';
+  lay.hubs.forEach(function(hb){nodesH+='<button class="th'+(hb.have?' have':hb.open?' open':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+esc(trShort(trLabel(hb.b)))+'</button>';});
   lay.nodes.forEach(function(p){nodesH+=trNodeHTML(p);});
+  var lockLg='<svg class="lg-lock" viewBox="0 0 14 16" width="10" height="11" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
   h+='<div class="st-wrap"><div class="st-view" id="st-view"><div class="st-canvas" style="width:'+lay.W+'px;height:'+lay.H+'px">'+svg+nodesH+'</div></div>'+
-    '<div class="st-legend"><span><i class="lg lock"></i>Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · scroll up and down</span></div>'+trSheet()+'</div>';
+    '<div class="st-legend"><span>'+lockLg+'Locked</span><span><i class="lg open"></i>Available</span><span><i class="lg have"></i>Unlocked</span><span class="muted">Tap a node · scroll up and down</span></div>'+trSheet()+'</div>';
   return h;
 }
 function skillsTab(){return TR.lib?libraryTab():treeTab();} // p2d: Library button sits inline on the tree title line (was a full row above it)
@@ -2961,8 +3180,18 @@ function libraryTab(){
   if(!rows.length)h+='<div class="muted">No scrolls on this shelf.</div>';
   return h+'</div></div>';
 }
+var LIB_BOOK_ICO='<svg class="st-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.2 3.2c1.8-.6 3.8-.5 5.4.5 1.6-1 3.6-1.1 5.4-.5v9.4c-1.8-.6-3.8-.5-5.4.5-1.6-1-3.6-1.1-5.4-.5V3.2z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M7.6 3.7v9.4" stroke="currentColor" stroke-width="1.2"/></svg>';
+var LIB_LOCK_ICO='<svg class="st-ico sm" viewBox="0 0 14 16" width="11" height="12" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function natIconSVG(el){
+  if(el==='lightning')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.5 1.5L3.8 8.8h4L6.5 14.5l5.7-7.3h-4l1.3-5.7z" fill="currentColor"/></svg>';
+  if(el==='fire')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8.4 1.6c.4 2.4-1.2 3.6-1.2 5.4 0 1 .7 1.7 1.5 1.7.9 0 1.6-.8 1.6-2 1.7 1.2 2.5 2.8 2.5 4.4A4.8 4.8 0 0 1 8 15a4.8 4.8 0 0 1-4.8-4.7c0-2.7 1.9-5.1 5.2-8.7z" fill="currentColor"/></svg>';
+  if(el==='water')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8C5.4 5.5 3.4 8 3.4 10.4a4.6 4.6 0 0 0 9.2 0C12.6 8 10.6 5.5 8 1.8z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 10.8c.4 1.1 1.3 1.8 2.4 1.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  if(el==='wind')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 6.2h8.2a1.8 1.8 0 1 0-1.6-2.6M2 9.4h10.2a1.8 1.8 0 1 1-1.6 2.6M2 12.2h5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  if(el==='earth')return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.8 13L6.2 4.6l2.6 4.5 1.8-2.6L14.2 13H1.8z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>';
+  return '<svg class="nat-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.2a3.8 3.8 0 0 1 0 7.6 2.2 2.2 0 0 1 0-4.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+}
 function libBarHTML(){var n=libList().filter(function(x){return libOwned(x);}).length,left=libYearLeft();
-  return '<button class="lib-open" data-a="lib" aria-label="Village Jutsu Library, '+(RANK_IDX[S.rank]>=RANK_IDX.genin?left+' scrolls left this year':'opens when you graduate')+'">📚 Library'+(RANK_IDX[S.rank]>=RANK_IDX.genin?' <small>'+left+'/3</small>':' <small>🔒</small>')+'</button>';}
+  return '<button class="lib-open" data-a="lib" aria-label="Village Jutsu Library, '+(RANK_IDX[S.rank]>=RANK_IDX.genin?left+' scrolls left this year':'opens when you graduate')+'">'+LIB_BOOK_ICO+'<span>Library</span>'+(RANK_IDX[S.rank]>=RANK_IDX.genin?' <small>'+left+'/3</small>':' <small>'+LIB_LOCK_ICO+'</small>')+'</button>';}
 function libAction(a,g){
   if(a==='lib'){TR.lib=true;render();return true;} if(a==='libx'){TR.lib=false;render();return true;}
   if(a==='libtier'){LIBV.tier=g;render();return true;}
@@ -3037,7 +3266,7 @@ var _p2gRender=render;
 render=function(){if(S){natEnsure(S);natProgress(S,true);}
   if(window.ShinobiLife&&!window.ShinobiLife.nat)window.ShinobiLife.nat=window.P2G_NAT;
   var r=_p2gRender.apply(this,arguments);
-  try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">🌀 Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</div>';
+  try{if(S&&S.nat&&typeof document!=='undefined'&&document.getElementById){var chip='<div class="muted nat-chip" style="margin:2px 0 6px">'+natIconSVG(natList(S)[0])+'<span>Chakra natures: <b>'+natText(S)+'</b> ('+natList(S).length+'/'+natCap(S)+')</span></div>';
     var st=document.querySelector&&document.querySelector('.st-top');if(st&&st.insertAdjacentHTML&&!(st.innerHTML||'').match('nat-chip'))st.insertAdjacentHTML('afterend',chip);
     var m=document.getElementById('main');if(m&&/^<h2>🥷/.test(m.innerHTML||'')&&!(m.innerHTML||'').match('nat-chip')){var h2=m.querySelector&&m.querySelector('h2');if(h2&&h2.insertAdjacentHTML)h2.insertAdjacentHTML('afterend',chip);} /* v0.2.23: insert the chip in place; rewriting m.innerHTML dropped every Ninja-tab button handler */}}catch(e){}
   return r;};
@@ -5663,7 +5892,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.100';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.101';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}

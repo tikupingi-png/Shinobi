@@ -1,3 +1,6 @@
+## v0.5.101 — Skill Tree sumi-e restyle
+- Skill Tree screen sumi-e ink-tree restyle (crisp gnarled ink tree SVG, denser circular gold-ringed medallions, ornate glowing seal root emblem, glowing organic chakra paths, compact header with gold SVG icons & fixed Training 3/3 spacing).
+
 ## v0.5.100 — Eye-system QA fixes & world map restyle
 - Fixed 6 eye-system bugs (Zum QA): Izanagi eyS() init, Izanami combatAPI.doAction wrapper + spar log, jarred eye cancel no longer deletes the eye / wipes fields, jarred eye transplant cures blindness, 1-eyed Sharingan empty socket refill, Rinnegan right-socket swap.
 - dedup.js now auto-remaps stale seal technique IDs to their canonical counterparts.
