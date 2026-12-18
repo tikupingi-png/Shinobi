@@ -8,7 +8,7 @@ ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,TC=G.teach;const fa
 const lucky=f=>{const r=ctx.Math.random;ctx.Math.random=()=>0.01;try{return f();}finally{ctx.Math.random=r;}};
 // an Uchiha in Konoha, year 30: Tobirama is alive
 G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:10});let S=G.state();S.age=20;S.rank='jonin';S.level=45;S.tp=9;
-const FTG='tq_senju_flying_thunder_god',TOB='char_tobirama_senju';
+S.nz={aff:0,fc:0,gate:null};const FTG='tq_senju_flying_thunder_god',TOB='char_tobirama_senju';
 G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k]={lv:5,xp:0});
 if(!TC.knows(TOB).includes(FTG))fail('Tobirama should know FTG: '+TC.knows(TOB).join());
 if(TC.knows('char_sasuke_uchiha').length)fail('Sasuke is not born / too young in year 30');
