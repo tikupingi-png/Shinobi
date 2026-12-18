@@ -1389,8 +1389,8 @@ function playerFighter(){
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
-  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
-    if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S.mk.inh.m;},side:0,inh:true});}}
+  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S&&S.mk&&S.mk.m?S.mk.m[i]||0:0;},side:i});});
+    if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S&&S.mk&&S.mk.inh?S.mk.inh.m||0:0;},side:0,inh:true});}}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
   if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
@@ -1461,7 +1461,7 @@ function legal(c,f){
   if(!hasSts(f,'seal'))f.moves.forEach(function(m){if(moveReady(f,m))o.push({id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat});}); // dbv: a sealed fighter has no jutsu
   if(f.isP){
     if(f.sharingan&&!f.fore&&f.ch>=Math.round(f.maxch*0.04)&&!S.blind)o.push({id:'fore',label:'Sharingan Foresight',cost:Math.round(f.maxch*0.04),cat:'buf'});
-    f.eyes.forEach(function(ey){var st=eyeStage(ey),sg=ey.eye.stages[st];if(!sg||S.blind||(f.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan')))return;if(f.ch>=sg.cc&&!(f.cds[ey.id]>0))o.push({id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'});});
+    if(S.mk)f.eyes.forEach(function(ey){var st=eyeStage(ey),sg=ey.eye.stages[st];if(!sg||S.blind||(f.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan')))return;if(f.ch>=sg.cc&&!(f.cds[ey.id]>0))o.push({id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'});});
   }
   return o;
 }
@@ -3850,8 +3850,8 @@ function mkuFire(c,f,o,a,stg,mast,pl){
 function mkuEyes(){ // the player's unique power as a combat action (same shape as the pair eyes, so the existing menus and auto-fight pick it up)
   if(!mkuHas()||S.blind)return null; var a=MKU_AB[S.mk.u.id],mast=mkuMastered(),mx=chFor(S.level,S.stats.chakra_reserve);
   var stages=MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*a.cp/100*(mast?0.85:1))),vs:a.vs};});
-  var out=[{id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S.mk.u.m;},side:0,uq:true}];
-  function extra(key,id){var b=MKU_AB[id];if(!b)return;out.push({id:key,name:b.n,eye:{stages:MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*b.cp/100)),vs:b.vs};})},m:function(){return S.mk.u.m;},side:0,uq:true});}
+  var out=[{id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S&&S.mk&&S.mk.u?S.mk.u.m||0:0;},side:0,uq:true}];
+  function extra(key,id){var b=MKU_AB[id];if(!b)return;out.push({id:key,name:b.n,eye:{stages:MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*b.cp/100)),vs:b.vs};})},m:function(){return S&&S.mk&&S.mk.u?S.mk.u.m||0:0;},side:0,uq:true});}
   if(S.mk.u.id==='amaterasu'&&mkuStage(S.mk.u.m)>=1)extra('eye:k','enton');
   if(S.mk.u2&&S.mk.u2!==S.mk.u.id)extra('eye:i',S.mk.u2);
   return out;
@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.89';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.90';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}

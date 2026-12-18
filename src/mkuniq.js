@@ -99,8 +99,8 @@ function mkuFire(c,f,o,a,stg,mast,pl){
 function mkuEyes(){ // the player's unique power as a combat action (same shape as the pair eyes, so the existing menus and auto-fight pick it up)
   if(!mkuHas()||S.blind)return null; var a=MKU_AB[S.mk.u.id],mast=mkuMastered(),mx=chFor(S.level,S.stats.chakra_reserve);
   var stages=MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*a.cp/100*(mast?0.85:1))),vs:a.vs};});
-  var out=[{id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S.mk.u.m;},side:0,uq:true}];
-  function extra(key,id){var b=MKU_AB[id];if(!b)return;out.push({id:key,name:b.n,eye:{stages:MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*b.cp/100)),vs:b.vs};})},m:function(){return S.mk.u.m;},side:0,uq:true});}
+  var out=[{id:'eye:u',name:a.n,eye:{stages:stages},m:function(){return S&&S.mk&&S.mk.u?S.mk.u.m||0:0;},side:0,uq:true}];
+  function extra(key,id){var b=MKU_AB[id];if(!b)return;out.push({id:key,name:b.n,eye:{stages:MKU_STAGES.map(function(n){return {name:n,cc:Math.max(1,Math.round(mx*b.cp/100)),vs:b.vs};})},m:function(){return S&&S.mk&&S.mk.u?S.mk.u.m||0:0;},side:0,uq:true});}
   if(S.mk.u.id==='amaterasu'&&mkuStage(S.mk.u.m)>=1)extra('eye:k','enton');
   if(S.mk.u2&&S.mk.u2!==S.mk.u.id)extra('eye:i',S.mk.u2);
   return out;

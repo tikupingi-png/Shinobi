@@ -58,8 +58,8 @@ function playerFighter(){
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
-  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S.mk.m[i];},side:i});});
-    if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S.mk.inh.m;},side:0,inh:true});}}
+  var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});var pr=PAIR[S.mk.pair];pr.eyes.forEach(function(e,i){eyes.push({id:'eye:'+i,name:e.ability,eye:e,m:function(){return S&&S.mk&&S.mk.m?S.mk.m[i]||0:0;},side:i});});
+    if(S.mk.inh){var ip=PAIR[S.mk.inh.pair],ie=ip.eyes.filter(function(e){return e.ability===S.mk.inh.ability;})[0];if(ie)eyes.push({id:'eye:inh',name:ie.ability,eye:ie,m:function(){return S&&S.mk&&S.mk.inh?S.mk.inh.m||0:0;},side:0,inh:true});}}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
   if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
@@ -130,7 +130,7 @@ function legal(c,f){
   if(!hasSts(f,'seal'))f.moves.forEach(function(m){if(moveReady(f,m))o.push({id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat});}); // dbv: a sealed fighter has no jutsu
   if(f.isP){
     if(f.sharingan&&!f.fore&&f.ch>=Math.round(f.maxch*0.04)&&!S.blind)o.push({id:'fore',label:'Sharingan Foresight',cost:Math.round(f.maxch*0.04),cat:'buf'});
-    f.eyes.forEach(function(ey){var st=eyeStage(ey),sg=ey.eye.stages[st];if(!sg||S.blind||(f.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan')))return;if(f.ch>=sg.cc&&!(f.cds[ey.id]>0))o.push({id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'});});
+    if(S.mk)f.eyes.forEach(function(ey){var st=eyeStage(ey),sg=ey.eye.stages[st];if(!sg||S.blind||(f.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan')))return;if(f.ch>=sg.cc&&!(f.cds[ey.id]>0))o.push({id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'});});
   }
   return o;
 }

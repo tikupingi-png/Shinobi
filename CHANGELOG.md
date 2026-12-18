@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.90 — Fix eye crash in fights
+- Fix: a rare crash in fights ("Cannot read properties of null") when your Mangekyō was gone mid-fight (eyes stolen, sent to a jar, or a heir switch). Eye actions now just disappear from the menu instead.
+
 ## v0.5.89 — Missions work again
 - Bug fix: since v0.5.72 tapping any D/C/B/A/S-rank mission did nothing (the clan-life module reused the name of the mission briefings list). Missions open their briefing again.
 
