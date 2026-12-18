@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.64';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.65';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9952,6 +9952,7 @@ WNAPI.cmAdd=wnCmAdd;WNAPI.tune=wnTune;WNAPI.forge=wnForge;WNAPI.forgeOdds=wnForg
 /* ---------- fame.js (v0.5.54): your name, what people call you, and how they react ----------
    Tiku: "more of a story vibe with other character reactions. If I'm a real genius and Jōnin at 12, people think it's crazy;
    oh, he's a war hero..." Ideas 17-26 from the Dec 18 list, all approved.
+   - Part 4 (v0.5.65): canon characters notice when you surpass them, 📰 headlines about you.
    - Part 3 (v0.5.62): village gossip, Academy kids, family/clan through the year, enemies who know your name.
    - Part 2 (v0.5.59): milestone reactions, family/clan pride or shame, inner thoughts (see below).
    - Part 1 (v0.5.54): reputation titles (Prodigy, War Hero, Monster, Merciful, Clan Pride...) worked out from what you did, a
@@ -9980,7 +9981,7 @@ function fmParents(){return (S.family||[]).filter(function(x){return /Mother|Fat
 /* ----- respect and fear (0-100) ----- */
 function fmFear(){var k=S.ks||{},v=(k.kills||0)*2+(k.crimes||0)*12-(k.mercy||0)+(S.mk?10:0)+(S.jin?10:0);
   if(fmHas(/^Kage-slayer/))v+=20;if(fmHas(/cruelty/))v+=20;if(S.rank==='anbu'||S.anbu)v+=5;return clamp(Math.round(v),0,100);}
-function fmRespect(){var v=(S.rep||0)*0.55+(RANK_IDX[S.rank]||0)*6+(S.level||1)/3;fmPast().forEach(function(a){if(a.medal)v+=8;});if(fmProdigy())v+=8;if(fmHas(/^Kage-slayer/))v+=10;
+function fmRespect(){var v=(S.rep||0)*0.5+(RANK_IDX[S.rank]||0)*4+(S.level||1)/5;fmPast().forEach(function(a){if(a.medal)v+=8;});if(fmProdigy())v+=8;if(fmHas(/^Kage-slayer/))v+=10;
   if((S.ks&&S.ks.crimes)>=2)v-=15;return clamp(Math.round(v),0,100);}
 function fmFame(){return Math.max(fmRespect(),fmFear());}
 var FM_FEAR_LAB=[[80,'People cross the street when they see you. Children are told your name to make them behave.'],[60,'Children run when you walk by. Conversations stop when you enter a room.'],
@@ -10238,6 +10239,55 @@ var _fmFin=finish;finish=function(c,res){var was=c&&c.over,r=_fmFin.apply(this,a
 function fmYear(){if(!S||!S.alive||S.age<8)return;if(R()<0.75)fmGossip();fmKids();fmFamYear();}
 var _fmAge3=ageUp;ageUp=function(){var a=S&&S.age;var r=_fmAge3.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{fmYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 FM.gossip=fmGossip;FM.kids=fmKids;FM.famYear=fmFamYear;FM.recog=fmRecog;FM.year=fmYear;
+
+/* ===== Part 4 (v0.5.65): canon characters notice when you surpass them (24) and 📰 headlines about you (26) =====
+   Every year, if you have become stronger than a canon S/A-rank shinobi you know (or one of your village), they may say so in their
+   own words (once per character, at most one a year). The yearly 📰 news now adds a headline about you when you made the news. */
+var FM_CANON={char_kakashi_hatake:'Hm. You’ve passed me. I always thought the next one would be one of my students… Maybe you are, in a way.',
+ char_itachi_uchiha:'You are stronger than me now. Then protect what I could not. That is all I ask.',char_minato_namikaze:'You’re faster than me now? Ha! Kushina is going to love this.',
+ char_hiruzen_sarutobi:'The Will of Fire burns brighter in you than in this old man. Good. That is how it should be.',char_tsunade_senju:'Stronger than me? Don’t push it, brat. …But yes. You are.',
+ char_jiraiya:'Ha! The young surpass the old! I’m putting you in my next book.',char_orochimaru:'Such power. You’ve surpassed me… for now. How fascinating. How very fascinating.',
+ char_madara_uchiha:'You have reached a height I thought only Hashirama could. Interesting.',char_hashirama_senju:'Ha ha! You’re stronger than me! Wonderful! Let’s spar, I insist!',
+ char_tobirama_senju:'You have surpassed me. Then the village’s future is in your hands. Do not waste it.',char_shisui_uchiha:'You’ve passed me. Then I can worry about the village a little less.',
+ char_sasuke_uchiha:'…You’re stronger than me. For now.',char_neji_hyuga:'Fate is not fixed after all. You proved it.',char_gaara_kazekage:'You are strong because you protect someone. I understand that now.',
+ char_danzo_shimura:'Power like yours belongs to the village. Remember who you serve.',char_sakumo_hatake:'You have surpassed the White Fang. Choose your missions with care: the village will judge every one.',
+ char_obito_uchiha:'You passed me. Huh. Just… don’t become like me.',char_onoki_tsuchikage:'Hmph. In my day, nobody your age could stand in my presence. Times change.',
+ char_a_yotsuki:'STRONGER THAN ME?! Prove it! Arm wrestle! NOW!',char_third_raikage:'Stronger than me? Then hit me. Go on. Hit me as hard as you can.',
+ char_mei_terumi:'Stronger than me? How flattering. Most people who try that end up dissolved.',char_nagato_uzumaki:'Your pain made you strong. Mine did too.',
+ char_hanzo_ame:'You have surpassed Hanzō of the Salamander. Few live long after that.',char_kisame_hoshigaki:'Ha! A shark knows a bigger fish when it sees one.',
+ char_kushina_uzumaki:'You’re stronger than me?! …Fine, but I’m still scarier, dattebane!',char_shikaku_nara:'Stronger than me in a fight. Let’s see about shōgi.',
+ char_hiashi_hyuga:'Your strength honours your family. Even the Hyūga acknowledge it.',char_mu_tsuchikage:'I cannot see you coming. I don’t like that.',
+ char_rasa_kazekage:'Strong. Suna will remember the name.',char_fugaku_uchiha:'You have surpassed me. The Uchiha could use someone like you.',char_kimimaro_kaguya:'Strong. Stronger than me. You have a purpose. I envy that.'};
+var FM_CANON_P={warm:'You’ve grown so strong. Stronger than me now, I think. I couldn’t be happier.',stern:'You have surpassed me. Do not stop here.',cold:'…You’ve become strong. Stronger than me. Hn.',
+ cocky:'Okay, okay, maybe you’re a little stronger than me. A little!',shy:'Y-you’re so strong now… I always knew you would be.',fiery:'You’re stronger than me now?! Then I’ll train twice as hard!',
+ lazy:'You passed me. Good. Now you can do the troublesome missions.',gruff:'Hmph. The brat finally passed me. Don’t get cocky.'};
+var FM_CANON_T=['💭 {canon} said that. To me.','💭 I used to watch {canon} from the training ground fence.','💭 Stronger than {canon}. I don’t feel stronger.'];
+function fmMyLv(){return (S.level||1)+(S.mk?8:0)+Object.keys(S.kg||{}).length*3+(S.rank==='kage'?10:0);}
+function fmCanonLv(id){var c=CHAR[id],f=1;try{if(window.CA&&CA.power)f=clamp(+CA.power(id,curYear())||1,0.3,1);}catch(e){}return Math.round(({S:75,A:55,B:40}[c.tier]||40)*f);}
+function fmCanonCands(){var f=fmS(),y=curYear(),me=fmMyLv();if((RANK_IDX[S.rank]||0)<3)return [];
+  return Object.keys(CHAR).filter(function(id){var c=CHAR[id];if(f.sp[id]!=null||!fmAlive(id)||!/S|A/.test(c.tier||''))return false;var a=charAgeIn(c,y);if(a==null||a<16)return false;
+    var n=S.npc&&S.npc[id];if(!((n&&(n.mt||n.met))||c.village===S.village))return false;return me>fmCanonLv(id);})
+    .sort(function(a,b){return (FM_CANON[b]?100:0)+fmCanonLv(b)-((FM_CANON[a]?100:0)+fmCanonLv(a));});}
+function fmCanonSay(id){var f=fmS(),c=CHAR[id],line=FM_CANON[id]||FM_CANON_P[typeof dgPers==='function'?dgPers(id):'warm'],y=curYear();f.sp[id]=y;
+  var n=npc(id);n.rel=clamp((n.rel||0)+(c.village===S.village?5:0),-100,100);S.rep=(S.rep||0)+2;
+  var th=fmFill(pickA(FM_CANON_T),{canon:c.name.split(' ')[0]});f.rx.push({y:y,k:'canon',t:c.name+': “'+line+'”'});f.yn=f.yn||[];f.yn.push({y:y,t:'canon',canon:c.name});
+  log('🗣️ '+c.name+' notices how strong you have become: “'+line+'” '+th,'good');
+  queueModal({title:'🗣️ '+c.name+' notices you',tag:'You have surpassed '+c.name,html:'<div class="card"><b>'+esc(c.name)+'</b> <span class="muted">· '+esc(String(c.role||'').split(',')[0])+'</span><div>“'+esc(line)+'”</div></div><div style="margin-top:8px;font-style:italic">'+esc(th)+'</div><div class="muted" style="margin-top:6px">⭐ +2 reputation'+(c.village===S.village?' · 🤝 +5 relationship':'')+'</div>',choices:[{text:'OK'}]});}
+function fmCanonYear(){if(S.age<12||R()>0.55)return;var L=fmCanonCands();if(L.length)fmCanonSay(L[0]);}
+/* headlines */
+var FM_HL={prodigy:'CHILD {RANK}: {full}, {age}, is {v}’s youngest {rank} in years',rank:'{full} promoted to {rank}',kage:'NEW {KT}: {full} takes the hat',
+ war_win:'{War} is won! {full} among the heroes',war_loss:'Defeat in {war}. {full} among those who came home',war_peace:'Peace at last: {war} is over',
+ slayer:'KAGE KILLED: {full} of {v} strikes down the enemy’s leader',crime:'Questions over {full}’s conduct in the war',kills:'"The Shadow of {v}": {full}’s count passes {k}',
+ legend:'{full} named among the strongest shinobi alive',head:'{full} becomes head of the {clan} clan',sword:'{full} joins the Seven Swordsmen of the Mist',canon:'{canon} praises {full}: "stronger than me"'};
+var FM_HL_FAME=['Interview: {full} on training, the war and ramen','Where does {full} eat? We followed {him} for a day','Ten things you didn’t know about {full}','Sightings of {full} at the border have merchants nervous'];
+function fmHeadline(){var f=fmS(),y=curYear(),d=fmD2();d.full=S.name+(surname()?' '+surname():'');d.kt=d.kt;var L=(f.yn||[]).filter(function(x){return x.y===y&&FM_HL[x.t]&&(x.t!=='rank'||/Jōnin|ANBU/.test(x.rank||''))&&(x.t!=='kills'||x.k>=30);}),t=null;
+  if(L.length){var m=L[0];Object.keys(m).forEach(function(k){if(k!=='t'&&k!=='y'&&m[k]!=null)d[k]=k==='age'?fmAgeW(m[k]):m[k];});t=fmFill(FM_HL[m.t].replace('{RANK}',String(d.rank||'').toUpperCase()).replace('{KT}',String(d.kt||'').toUpperCase()),d);}
+  else if(fmFame()>=70&&R()<0.3)t=fmFill(pickA(FM_HL_FAME),d);
+  f.yn=(f.yn||[]).filter(function(x){return x.y>=y-1;});if(!t)return;t=t.replace(/\{RANK\}/g,String(d.rank||'').toUpperCase());
+  f.hl.push({y:y,t:t});if(f.hl.length>60)f.hl.splice(0,f.hl.length-60);log('📰 Headline: '+t,'good');}
+var _fmReact4=fmReact;fmReact=function(m){var f=fmS();f.yn=f.yn||[];f.yn.push(Object.assign({y:curYear()},m));return _fmReact4.apply(this,arguments);};
+var _fmYear4=fmYear;fmYear=function(){_fmYear4.apply(this,arguments);if(!S||!S.alive)return;fmCanonYear();fmHeadline();};
+FM.canon=fmCanonCands;FM.canonSay=fmCanonSay;FM.headline=fmHeadline;FM.react=fmReact;FM.year=fmYear;
 
 /* ---------- bingo.js (v0.5.56): the 📕 Bingo book ----------
    Tiku: "everything you do can correlate with your bingo book. There you can see everything. The people in it should be the people

@@ -48,6 +48,15 @@ console.log('30 lives, tags seen: '+JSON.stringify(seen));if(Object.keys(seen).l
  console.log('300 fights as a feared Kage-slayer: '+fled+' fled, '+chal+' challenged');if(!fled||!chal)fail('no flee/challenge');if(fled+chal>120)fail('too many recognitions');
  const dc=ev('newCombat')({kind:'duel',title:'Duel',enemy:ev("genEnemy('C')"),lethal:false});if(dc.fmFled||dc.fmCh)fail('duel recognised');
  const pops0=pops.length;S.age=30;G.ageUp();}
+// 8. part 4: canon characters notice you; headlines
+{G.newLife({name:'Can',clan:'clan_hatake',village:'village_konoha',sex:'m',by:60});S=G.state();S.age=22;S.rank='jonin';S.level=99;pops.length=0;
+ const L=FM.canon();console.log('canon you surpass at lv99 (year '+(S.by+S.age)+'): '+L.map(id=>ev('CHAR')[id].name).join(', '));if(!L.length)fail('no canon candidates');
+ FM.canonSay(L[0]);const m=pops.find(x=>/notices you/.test(x.title||''));if(!m||/\{|undefined/.test(m.html))fail('bad canon modal');console.log('  '+m.title+': '+m.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,220));
+ if(FM.canon().includes(L[0]))fail('same canon twice');
+ S.age=11;S.level=40;S.rank='chunin';S.fm.sn.rank='chunin';ev("promote('jonin','t')");FM.headline();const hl=S.fm.hl.slice(-1)[0];if(!hl||!/CHILD JŌNIN/.test(hl.t))fail('no prodigy headline: '+JSON.stringify(hl));console.log('headline: '+hl.t);
+ ['kage','slayer','war_win','legend','canon'].forEach(t=>{S.fm.yn=[{y:S.by+S.age,t,war:'the Rice War',canon:'Kakashi Hatake',rank:'Kage'}];FM.headline();const h=S.fm.hl.slice(-1)[0].t;if(/\{|undefined/.test(h))fail('bad headline '+h);console.log('  '+h);});
+ let can=0,hls=0;for(let i=0;i<20;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'C'+i,clan:cl.id,village:cl.villages[0].id,sex:'f',by:[40,45,55,60][i%4]});S=G.state();
+  for(let y=0;y<40&&S.alive;y++){G.ageUp();if(y===14){S.level=Math.max(S.level,70);S.rank='jonin';}}can+=Object.keys(S.fm.sp).length;hls+=S.fm.hl.length;}console.log('20 lives: '+can+' canon comments, '+hls+' headlines');}
 // 6. reactions per life are not spammy
 {let tot=0,n=0;for(let i=0;i<20;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'R'+i,clan:cl.id,village:cl.villages[0].id,sex:'m',by:[10,25,40,45][i%4]});S=G.state();pops.length=0;
   for(let y=0;y<40&&S.alive;y++)G.ageUp();tot+=pops.filter(m=>/Word spreads/.test(m.title||'')).length;n++;}console.log('reactions per 40-year life: '+(tot/n).toFixed(1));if(tot/n>12)fail('too many reactions');}

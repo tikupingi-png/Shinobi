@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.65 — Your name, part 4: canon characters notice you, headlines about you
+- 🗣️ When you become stronger than a canon S- or A-rank shinobi you know (or one from your village), they may tell you so, once each, at most one a year: Kakashi ("I always thought the next one would be one of my students… maybe you are, in a way."), Itachi, Minato, Hiruzen, Tsunade, Jiraiya, Orochimaru, Madara, Hashirama, Tobirama and about 20 more, each in their own words; others speak in their personality. +2 reputation, +5 relationship with people from your village, and a 💭 thought.
+- 📰 Headlines about you: the yearly news adds a headline when you made the news ("CHILD JŌNIN: Kenta Hyūga, eleven, is Konohagakure’s youngest Jōnin in years", "KAGE KILLED: …", "NEW HOKAGE: …", wars won or lost, legend, clan head, Swordsman, a canon character praising you). Famous shinobi sometimes get a fun one ("Ten things you didn’t know about…").
+- Everything is saved under 📖 "What people say about you" on the People tab: reactions, headlines and gossip.
+
 ## v0.5.64 — Weapons, part 5: chakra metal, nature weapons and forging
 - 🔷 Chakra metal: a rare metal that carries chakra. You find it in B, A and S-rank missions and fights, salvage 2-4 after every all-out battle, and the smith sells up to 3 a year to Special Jōnin and above.
 - Nature weapons: tune your weapon to one of your natures (2 metal + 2,000 ryō) for +15% attack. Its moves take that nature: 🔥 Fire burns, ⚡ Lightning can paralyse, 🌪️ Wind cuts further (+25% power), 🪨 Earth staggers and gives a stone guard, 💧 Water heals you a little. Your jutsu of the same nature hit 10% harder with it in hand.
