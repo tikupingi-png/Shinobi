@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.54 — Your name, part 1: titles, respect and fear
+- New 🏷️ **Your name** card at the top of the People tab: the titles people use for you, a 🙇 Respect meter and a 😨 Fear meter, and what that means ("Children run when you walk by…").
+- Titles come from what you actually did: 🌟 Prodigy (Jōnin at 13 or younger, Chūnin at 10, ANBU at 13, Kage at 25, Genin at 6), 🎖️ War Hero, 👑 Kage-slayer, 🐉 Legend, 🏯 Clan Head / Clan Pride, 🥀 Clan Disgrace, 🗡️ Swordsman of the Mist, 🦊 Jinchūriki, 👁️ Cursed Eyes, 👹 Monster, 🕊️ Merciful, ⚔️ Veteran, 💖 Beloved, 🕯️ Orphan, 👤 Nobody.
+- Fear grows with kills, crimes, war crimes, a Mangekyō, a tailed beast, killing a Kage. Mercy lowers it. Respect grows with reputation, rank, level, war medals and being a prodigy.
+- People mention your titles when they talk to you ("Jōnin at twelve. People still don’t believe it.", "Is it true what they say? About the bodies?").
+- 📖 "What people say about you" opens your titles and, from the next parts, reactions, headlines and gossip.
+
 ## v0.5.53 — Weapons, part 1: real weapons and tools
 - New 🗡️ Weapons & tools in the Ninja tab (Kit & health): an arsenal of up to 12 weapons, one in your hand, and a tool pouch with 2 carried tools.
 - 11 weapon types, each with its own perk and fight move: Tantō, Katana, Nōdachi, Kunai set, Chakra blades, Bō staff, War scythe, Kusarigama, War fan, Gauntlets, Senbon.
