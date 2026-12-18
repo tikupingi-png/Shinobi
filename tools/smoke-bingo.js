@@ -35,3 +35,19 @@ let deeds=0,ents=0;for(let i=0;i<30;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D
   for(let y=0;y<30&&S.alive;y++){G.ageUp();if(S.alive&&y%6===0)allTabs();}deeds+=(S.bb?S.bb.d.length:0);ents+=BB.entries().length;}
 console.log('30 lives: '+deeds+' deeds, '+ents+' entries');
 console.log('SMOKE-BINGO OK');
+// v0.5.60 part 2: hunts pay the bounty dead or alive; bounty hunters come
+{G.newLife({name:'H',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=15;S.rank='jonin';S.level=70;
+ for(let i=0;i<4;i++){G.ageUp();S.alive=true;S.health=100;}const pops=[];BB.spy(m=>pops.push(m));
+ const E=BB.entries().filter(e=>BB.huntable(e)&&e.kind==='key'&&e.g==='B');if(E.length<2)fail('no huntable keys');
+ // kill path straight from the win pop-up
+ ctx.SL_BB='kill';let e=E[0],r0=S.ryo;BB.win(e,BB.enemy(e)).choices[0].fn();ctx.SL_BB=null;
+ let e2=BB.find(e.id);if(!e2.dead)fail('hunted key not dead');if(S.ryo-r0<e.b)fail('bounty not paid: '+(S.ryo-r0)+' < '+e.b);console.log('killed '+e.n+' for '+(S.ryo-r0)+' ryō');
+ // capture path
+ e=E[1];r0=S.ryo;BB.win(e,BB.enemy(e)).choices.find(c=>/alive/.test(c.text)).fn();e2=BB.find(e.id);if(!e2.cap)fail('captured key not marked captured');if(S.ryo-r0<Math.round(e.b*1.25))fail('alive bounty not paid');
+ if(!S.captives.some(p=>p.id===e.id))fail('no prisoner');console.log('captured '+e.n+' for '+(S.ryo-r0)+' ryō');if(!/Your prisoner since/.test(BB.html('dead')))fail('prisoner not in Fallen tab');
+ // real hunts run without errors
+ let wins=0;for(let i=0;i<8;i++){const L=BB.entries().filter(x=>BB.huntable(x)&&x.g!=='K');if(!L.length)break;S.health=100;S.alive=true;const c0=S.bb.paid;BB.hunt(L[i%L.length]);if(S.bb.paid>c0)wins++;}
+ console.log('8 real hunts: '+wins+' paid out, total collected '+S.bb.paid);
+ // bounty hunters
+ S.bb.b.village_iwa=900000;S.bb.hy=-99;let m=null;for(let i=0;i<60&&!m;i++){S.bb.hy=-99;m=BB.hunters();}if(!m)fail('no bounty hunters with a 900k bounty');console.log('hunters: '+m.title+' · '+m.tag);m.choices.forEach(c=>{S.alive=true;S.health=100;S.bb.hy=-99;c.fn();});}
+console.log('SMOKE-BINGO PART 2 OK');

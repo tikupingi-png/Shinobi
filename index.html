@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.59';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.60';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10070,7 +10070,7 @@ FM.check=fmCheck;FM.react=fmReact;FM.voices=fmVoices;FM.lines=FM_LINES;FM.think=
    - ☠️ Fallen & captured: the dead crossed out, with who killed them and when; prisoners.
    Grades D-S, Kage-level entries marked "flee on sight". No black market or bounty office yet (later, Tiku).
    State (lazy, old saves fine): S.bb={v:1,b:{village:ryō},d:[{y,t,v,r}],e:{entryId:{k:'kill'|'cap',y,paid}},paid,home,cr} */
-var BB_G=['D','C','B','A','S','K'],BB_BASE={D:3000,C:10000,B:30000,A:90000,S:300000,K:1200000};
+var BB_G=['D','C','B','A','S','K'],BB_BASE={D:2000,C:6000,B:18000,A:50000,S:150000,K:600000},BB_DIE={D:0.02,C:0.03,B:0.05,A:0.07,S:0.1,K:0.15};
 var BB_NAT={village_konoha:'Fire',village_iwa:'Earth',village_kumo:'Lightning',village_kiri:'Water',village_suna:'Wind',village_ame:'Water',village_oto:'Sound',village_taki:'Water',village_kusa:'Earth',village_uzushio:'Sealing',village_yuki_country:'Ice'};
 var BB_SPEC=['ninjutsu','taijutsu','genjutsu','kenjutsu (sword)','sealing jutsu','poison','sensing and tracking','medical ninjutsu','traps and explosive tags','chakra threads','summoning','assassination'];
 var bbSpy=null;function bbQ(m){if(bbSpy)bbSpy(m);queueModal(m);}
@@ -10129,7 +10129,7 @@ function bbKeyEntry(q,war,v,i,k,past){var b=bbS(),e={id:'k:'+q.id,n:q.n,ep:q.ep|
 function bbKageOf(v,y){var kv=null;try{kv=kageOf(v,y);}catch(e){}if(kv&&kv.c)return {id:'c:'+kv.c.id,cid:kv.c.id,n:kv.c.name,t:kv.title||(VILLAGES[v]||{}).kage};
   if(typeof WF_KAGE!=='undefined'&&WF_KAGE[v]){var r=WF_KAGE[v].filter(function(k){return y>=k[1]&&y<=k[2];})[0];if(r){var id=r[3],c=CHAR[id],f=typeof WF_BY!=='undefined'&&WF_BY[id];
     if(S.killed&&S.killed[id]!=null)return null;if(c&&!canonAlive(id,y))return null;return {id:c?'c:'+id:'w:'+id,cid:c?id:'',n:c?c.name:f?f.n:r[0],t:r[0]};}}return null;}
-function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function add(e){if(!e)return;if(seen[e.id]||e.cid&&seen['c:'+e.cid]&&e.kind!=='key'){if(e.kind==='canon'||e.kind==='rogue'){var o=byC[e.cid]||L.filter(function(x){return x.id===e.id;})[0];if(o)o.alsoS=1;}return;}if(e.cid)byC[e.cid]=e;seen[e.id]=1;if(e.cid&&e.kind==='key')seen['c:'+e.cid]=1;
+function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function add(e){if(!e)return;if(seen[e.id]||e.cid&&seen['c:'+e.cid]&&e.kind!=='key'){if(e.kind==='canon'||e.kind==='rogue'){var o=byC[e.cid]||L.filter(function(x){return x.id===e.id;})[0];if(o)o.alsoS=1;}return;}if(e.cid)byC[e.cid]=e;var rec=b.e[e.id];if(rec&&!e.cid&&e.kind!=='key'&&!e.dead&&!e.cap){if(rec.k==='kill')e.dead={y:rec.y,by:'you'};else if(rec.k==='cap')e.cap=rec.y;}seen[e.id]=1;if(e.cid&&e.kind==='key')seen['c:'+e.cid]=1;
     if(!e.b)e.b=bbBounty(e);L.push(e);}
   var live={};
   try{wtWars().forEach(function(war){war.fronts.forEach(function(v){var ks=wtFrontKeys(war,v);ks.forEach(function(q,i){var e=bbKeyEntry(q,war,v,i,war.k);live[war.k+'#'+v]=1;add(e);});
@@ -10145,7 +10145,7 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   /* rivals (warmode) and S-rank enemies of past fights */
   (Array.isArray(S.rivals)?S.rivals:[]).forEach(function(r){if(!r||!r.name)return;add({id:'r:'+(r.id||r.name),n:r.name,ep:r.title||'',v:r.v||'',g:'A',kind:'rival',tags:['Your rival'],dead:r.dead?{y:r.dead,by:r.by||'you'}:null});});
   /* war prisoners without a canon id */
-  (Array.isArray(S.captives)?S.captives:[]).forEach(function(p){if(!p||p.cid||!p.name)return;add({id:'p:'+(p.id||p.name),n:p.name,ep:p.title||'',v:p.v||'',g:'B',kind:'captive',tags:['Prisoner of war'],cap:p.gone?null:(p.y||y),gone:p.gone});});
+  (Array.isArray(S.captives)?S.captives:[]).forEach(function(p){if(!p||p.cid||!p.name||p.bb)return;add({id:'p:'+(p.id||p.name),n:p.name,ep:p.title||'',v:p.v||'',g:'B',kind:'captive',tags:['Prisoner of war'],cap:p.gone?null:(p.y||y),gone:p.gone});});
   return L;}
 /* your side, as the enemy's book lists them */
 function bbSide(){var L=[];try{var arcs=S.wy?Object.keys(S.wy.a).map(function(k){return S.wy.a[k];}).concat(S.wy.past):[];arcs.forEach(function(a){var c=a.cast;if(!c)return;
@@ -10212,13 +10212,66 @@ function bbOpen(tab){if(!S)return;bbS();if(tab)BB.tab=tab;if(HEADLESS)return;mod
   Array.prototype.forEach.call(mb.querySelectorAll('[data-bbt]'),function(b){b.onclick=function(){bbOpen(b.getAttribute('data-bbt'));};});
   Array.prototype.forEach.call(mb.querySelectorAll('[data-bbh]'),function(b){b.onclick=function(){bbAct(b.getAttribute('data-bbh'));};});
   $('bb-x').onclick=function(){modalOn=false;nextModal();render();};}
-function bbActBtn(e){return '';}
-function bbAct(g){}
+/* ----- part 2 (v0.5.60): hunt anyone in the book, collect the bounty dead or alive ----- */
+function bbHuntable(e){if(!S||!S.alive||e.dead||e.cap||e.gone||e.capE||e.kind==='side'||e.kind==='captive')return false;if(e.v===S.village&&e.kind!=='rogue')return false;return true;}
+function bbHuntBlock(e){if((RANK_IDX[S.rank]||0)<2)return 'Genin and up only';if(S.actions<=0)return 'No energy left this year';return '';}
+function bbActBtn(e){if(!bbHuntable(e))return '';var bl=bbHuntBlock(e);return '<div class="wd-b"><button class="chip actchip" data-bbh="hunt|'+esc(e.id)+'"'+(bl?' disabled':'')+'>🎯 Hunt for the bounty · 1 energy'+(bl?' ('+bl+')':'')+'</button></div>';}
+function bbAct(g){var p=String(g).split('|'),id=p.slice(1).join('|');if(p[0]!=='hunt')return;var e=bbFind(id);if(!e||!bbHuntable(e)||bbHuntBlock(e))return;if(!useAction())return;modalOn=false;$('modal').classList.remove('on');bbHunt(e);save();}
+function bbKey(e){var id=e.id.slice(2),fk=S.wt&&S.wt.fk||{},hit=null;Object.keys(fk).forEach(function(k){(fk[k]||[]).forEach(function(q){if(q.id===id)hit={q:q,k:k.split('#')[0]};});});return hit;}
+function bbEnemy(e){var en,g=e.g==='K'?'S':e.g,kq=e.kind==='key'?bbKey(e):null;
+  if(kq){var q=kq.q;en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;if(!q.cid&&typeof wtTitled==='function')wtTitled(en,q.t);if(wtWar(kq.k))en.wtKey=kq.k+'|'+q.id;en.lv=Math.max(en.lv||1,S.level+(q.t==='S'?4:1));}
+  else if(e.cid&&CHAR[e.cid])en=stEnemy(e.n,e.cid,g,e.g==='K'?6:0);
+  else{en=stEnemy(e.n,null,g,e.g==='K'?6:0);if(typeof wtTitled==='function')wtTitled(en,g);en.name=e.n+(e.ep?' '+e.ep:'');}
+  en.tough=false;en.bbId=e.id;en.v=e.v;return en;}
+function bbHunt(e){var en=bbEnemy(e),nm=e.n+(e.ep?' '+e.ep:'');
+  fight({kind:'mission',rank:e.g==='K'?'S':e.g,title:'📕 Bounty hunt — '+nm+' ('+fmt(e.b)+' ryō)',enemy:en,lethal:true,deathChance:BB_DIE[e.g]||0.05,deathCause:'Killed hunting '+nm+' for the bounty',noKS:true,bb:e.id,
+    onEnd:function(res){if(res==='win'){bbQ(bbWinModal(e,en));return;}log('📕 '+nm+(res==='hold'?' could not be beaten. You held them off and got away.':res==='flee'?' saw you coming. You ran.':' beat you. The bounty stays unclaimed.'),'bad');save();}});}
+function bbPay(e,mult,how){var b=bbS(),r=b.e[e.id]||(b.e[e.id]={k:how,y:curYear()});if(r.paid)return 0;var amt=Math.round(e.b*(mult||1));r.paid=amt;S.ryo+=amt;b.paid+=amt;
+  var by=S.village!=='village_none'?vname(S.village):'the villages that posted it';log('💰 Bounty collected on '+e.n+': '+fmt(amt)+' ryō, paid by '+by+(how==='cap'?' (alive: +25%)':'')+'.','good');return amt;}
+function bbProt(e){try{return !!(e.cid&&typeof ksProt==='function'&&ksProt(e.cid));}catch(x){return false;}}
+function bbWinModal(e,en){var nm=e.n+(e.ep?' '+e.ep:''),prot=bbProt(e),ch=[];
+  if(!prot)ch.push({text:'🗡️ Kill: collect '+fmt(e.b)+' ryō',k:'kill',fn:function(){bbKill(e,en);}});
+  ch.push({text:'⛓️ Take them alive: collect '+fmt(Math.round(e.b*1.25))+' ryō and keep a prisoner',k:'cap',fn:function(){bbCapture(e,en);}});
+  ch.push({text:'🕊️ Let them go (no bounty)',k:'go',fn:function(){S.rep=(S.rep||0)+1;if(e.cid){var n=npc(e.cid);n.rel=clamp((n.rel||0)+10,-100,100);}log('🕊️ You let '+nm+' go. The bounty stays on their head.','info');}});
+  if((HEADLESS||window.SL_AUTO)&&window.SL_BB){var f=ch.filter(function(x){return x.k===window.SL_BB;});if(f.length)ch=f;}
+  return {title:'📕 '+nm+' is beaten',tag:'Bingo book · '+bbGN(e.g),text:nm+' lies at your feet. The bounty is '+fmt(e.b)+' ryō, dead or alive.'+(prot?'\n🔒 '+nm+' must survive for now. You can only take them alive or let them go.':''),choices:ch};}
+function bbKill(e,en){ksEnsure();var c={spec:{enemy:en,title:'📕 Bounty hunt'},lethal:true,res:'win'},o={en:en,cid:en.cid||null,ko:null,ctx:en.wtKey?'war':'mission',vic:'foe',rk:e.g==='K'?'S':e.g,only:false};
+  ksKill(c,o);var b=bbS(),kq=e.kind==='key'&&!en.wtKey?bbKey(e):null;if(kq&&!kq.q.dead)kq.q.dead=curYear();if(!b.e[e.id])b.e[e.id]={k:'kill',y:curYear()};if(e.kind==='rival'||!en.cid&&!en.wtKey){b.e[e.id].k='kill';b.e[e.id].y=curYear();try{(S.rivals||[]).forEach(function(r){if('r:'+(r.id||r.name)===e.id){r.dead=curYear();r.by='you';r.done=1;}});}catch(x){}}
+  bbPay(e,1,'kill');save();}
+function bbCapture(e,en){var b=bbS(),y=curYear(),kq=e.kind==='key'?bbKey(e):null;
+  if(e.cid&&CHAR[e.cid]&&typeof srkCapture==='function'&&!kq){srkCapture(e.cid);}
+  else{if(!Array.isArray(S.captives))S.captives=[];S.captives.push({id:e.id,name:e.n+(e.ep?' '+e.ep:''),title:e.ep||'',v:e.v,y:y,bb:1});S.rep=(S.rep||0)+4;
+    if(kq){var q=kq.q;q.dead=y;q.cap=y;var war=wtWar(kq.k);if(war&&war.fronts.indexOf(q.v)>=0){var n=wtKilled(war,q.v);log('⛓️ '+wtKeyName(q)+', one of the 8 key shinobi of the '+wtFrontName(war,q.v)+', is your prisoner ('+n+'/8 down).','good');if(n>=8)wtFrontFall(war,q.v);else wtNudge(war,q.v,6,'you captured '+q.n);}}
+    else{b.e[e.id]={k:'cap',y:y};if(e.kind==='rival')try{(S.rivals||[]).forEach(function(r){if('r:'+(r.id||r.name)===e.id)r.done=1;});}catch(x){}}
+    bbDeed('⛓️ Took '+e.n+' alive for the bounty',e.v!==S.village?e.v:'',bbVal(e.g==='K'?'K':e.g));log('⛓️ You took '+e.n+' alive.','good');}
+  if(!b.e[e.id]||b.e[e.id].k!=='cap')b.e[e.id]={k:'cap',y:y};bbPay(e,1.25,'cap');save();}
+/* kills and captures anywhere in the game also pay the bounty of a book entry (the War tab, S-rank storylines, duels) */
+function bbCollect(id,how){try{var b=bbS(),r=b.e[id];if(r&&r.paid)return;var e=bbFind(id);if(!e||e.kind==='side'||(e.v===S.village&&e.kind!=='rogue'))return;bbPay(e,how==='cap'?1.25:1,how);}catch(x){if(window.SL_DEBUG)throw x;}}
+var _bbKD2=wtKeyDown;wtKeyDown=function(key){var p=String(key).split('|'),war=wtWar(p[0]),q=war&&wtKeys(war).filter(function(x){return x.id===p[1];})[0],was=q&&q.dead;var r=_bbKD2.apply(this,arguments);
+  if(r&&q&&!was&&q.dead&&!q.cap)bbCollect('k:'+q.id,'kill');return r;};WT.keyDown=wtKeyDown;
+var _bbKS2=ksKill;ksKill=function(c,o){var r=_bbKS2.apply(this,arguments);try{var en=o&&o.en||{};if(o.cid&&!en.wtKey&&o.vic==='foe')bbCollect('c:'+o.cid,'kill');}catch(x){if(window.SL_DEBUG)throw x;}return r;};
+if(typeof srkCapture==='function'){var _bbSC2=srkCapture;srkCapture=function(cid){var x=_bbSC2.apply(this,arguments);bbCollect('c:'+cid,'cap');return x;};}
+/* a bounty hunt has its own dead-or-alive choice: keep the S-rank prisoner pop-up out of it */
+var bbNoSrk=0;if(typeof srkIsEnemy==='function'){var _bbSIE=srkIsEnemy;srkIsEnemy=function(c){if(bbNoSrk)return false;return _bbSIE.apply(this,arguments);};}
+var _bbFin=finish;finish=function(c,res){bbNoSrk=c&&c.spec&&c.spec.bb?1:0;try{return _bbFin.apply(this,arguments);}finally{bbNoSrk=0;}};combatAPI.finish=finish;
+/* ----- bounty hunters come for you when your bounty is high ----- */
+function bbHunters(){var b=bbS(),y=curYear();if(!S.alive||S.age<14||(RANK_IDX[S.rank]||0)<2)return null;if(y-(b.hy==null?-99:b.hy)<2)return null;
+  var v=null,m=0;Object.keys(b.b).forEach(function(x){if(b.b[x]>m){m=b.b[x];v=x;}});if(m<40000)return null;if(R()>clamp(m/1500000,0.06,0.3))return null;b.hy=y;
+  var g=m>=400000?'S':m>=100000?'A':'B',home=v===S.village,K=S.rank==='kage',n=home?'Hunter-nin of '+vname(v):(VILLAGES[v]||{}).s+' bounty hunters',pay=Math.round(m*0.1);
+  var txt=(K?'Your guards find the window open. ':'')+(home?'Your own village’s hunter-nin have come for you.':'Your face is in the '+vname(v)+' bingo book with a price of '+fmt(m)+' ryō, and someone wants it.')+'\n\n'+(K?'An assassin squad waits in the dark of the residence.':'A squad of '+n.toLowerCase()+' blocks the road ahead.');
+  var ch=[{text:'⚔️ Fight them',k:'fight',fn:function(){var en=stEnemy(n,null,g,1);if(typeof wtTitled==='function')wtTitled(en,g);en.name=n;en.tough=false;
+      fight({kind:'mission',rank:g,title:'🧭 '+n,enemy:en,lethal:true,deathChance:BB_DIE[g],deathCause:'Killed by bounty hunters from '+vname(v),noKS:true,
+        onEnd:function(res){if(res==='win'){var p=ri(2000,8000)*(g==='S'?4:g==='A'?2:1);S.ryo+=p;S.rep=(S.rep||0)+2;bbDeed('🧭 Beat the '+n.toLowerCase()+' who came for your bounty',v,Math.round(m*0.05));log('🧭 You beat the hunters and take their purse: '+fmt(p)+' ryō. Your legend, and your bounty, grow.','good');}
+          else log('🧭 The hunters did not get your head, but they got close.','bad');save();}});}},
+    {text:'💰 Pay them to forget you ('+fmt(pay)+' ryō)',k:'pay',fn:function(){if(S.ryo<pay){toast('Not enough ryō');log('🧭 You could not pay. You run for it.','bad');return;}S.ryo-=pay;log('🧭 You pay '+fmt(pay)+' ryō. They leave. For now.','info');}},
+    {text:'🏃 Run',k:'run',fn:function(){if(R()<0.6)log('🧭 You lose the hunters in the forest.','info');else{S.health=clamp(S.health-ri(8,18),1,100);log('🧭 They caught you on the run. You escaped wounded.','bad');}}}];
+  return {title:'🧭 '+(K?'Assassins in the residence':'Bounty hunters'),tag:'Bingo book · bounty '+fmt(m)+' ryō in '+(VILLAGES[v]||{}).s,text:txt,choices:ch};}
+var _bbYr=bbYear;bbYear=function(){_bbYr.apply(this,arguments);try{var m=bbHunters();if(m)bbQ(m);}catch(e){if(window.SL_DEBUG)throw e;}};
 /* entry points: ☰ menu (📖 Story group) and the War tab */
 var _bbMenu=menu;menu=function(){_bbMenu();var cl=$('m-close');if(!cl||!S)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-bb">📕 Bingo book</button>');$('m-bb').onclick=function(){$('menu').classList.remove('on');bbOpen();};};
 var _bbWH=wtHTML;wtHTML=function(){var h=_bbWH.apply(this,arguments);try{if(S){var n=bbTotal();h=h.replace('<h2>⚔️ War</h2>','<h2>⚔️ War</h2>'+act('wt','bb','📕 Bingo book','Every enemy on every front, their bounties, and yours'+(n?': '+fmt(n)+' ryō':'')));}}catch(e){if(window.SL_DEBUG)throw e;}return h;};WT.html=wtHTML;
 var _bbWA=wtAct;wtAct=function(g){if(g==='bb'){bbOpen('war');return;}return _bbWA.apply(this,arguments);};WT.act=wtAct;
-window.BB=BB;BB.s=bbS;BB.entries=bbEntries;BB.side=bbSide;BB.html=bbHTML;BB.total=bbTotal;BB.grade=bbMyGrade;BB.deed=bbDeed;BB.find=bbFind;BB.year=bbYear;BB.flee=bbFlee;BB.spy=function(f){bbSpy=f;};BB.open=bbOpen;
+window.BB=BB;BB.s=bbS;BB.entries=bbEntries;BB.side=bbSide;BB.html=bbHTML;BB.total=bbTotal;BB.grade=bbMyGrade;BB.deed=bbDeed;BB.find=bbFind;BB.year=bbYear;BB.flee=bbFlee;BB.hunt=bbHunt;BB.huntable=bbHuntable;BB.hunters=bbHunters;BB.win=bbWinModal;BB.enemy=bbEnemy;BB.spy=function(f){bbSpy=f;};BB.open=bbOpen;
 
 /* ---------- Learn jutsu from people (teach.js, v0.5.52+) ----------
    Tiku (Dec 18): you can learn real jutsu, even S-rank and even from outside your clan (an Uchiha can learn Flying Thunder God

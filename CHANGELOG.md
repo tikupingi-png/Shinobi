@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.60 — 📕 Bingo book, part 2: bounty hunts and hunters
+- 🎯 Hunt anyone in the book for their bounty (1 energy, Genin and up): war key shinobi, front commanders, enemy Kage, S-rank shinobi, rogues and rivals. Win the fight, then choose: 🗡️ kill and collect the bounty, ⛓️ take them alive for +25% and keep a prisoner, or 🕊️ let them go.
+- Taking a key shinobi alive counts toward the 8 of their front, like a kill. Shinobi who must survive for now can only be taken alive or let go.
+- Kills anywhere else also pay the bounty: key shinobi killed on the War tab, canon shinobi killed in a duel or a storyline, S-rank prisoners.
+- Bounties are now D 2,000 · C 6,000 · B 18,000 · A 50,000 · S 150,000 · Kage-level 600,000 ryō (more for front commanders and your nemesis).
+- 🧭 Bounty hunters: once your bounty in a village passes 40,000 ryō, its hunters may come for you (at most every 2 years, more often the higher the bounty). Fight them, pay them off (10% of the bounty) or run. Kage get assassins in the residence; deserters get their own village's hunter-nin.
+
 ## v0.5.59 — Your name, part 2: people react to what you do
 - Big moments now get reactions: 3 to 5 people say what they think, each in their own voice. A friend (your closest canon friend, a teammate or an Academy friend), your mother, father or a sibling, your rival, a clan elder or the Kage, an enemy who heard the news, and an Academy kid.
 - What they react to: a promotion, a 🌟 prodigy rank ("Jōnin at eleven?! You’re insane."), becoming Kage, a war won, lost or ended in peace, killing a Kage, a war crime, a Mangekyō, 10 / 30 / 60 kills, reaching level 80, becoming clan head, and a Swordsman's blade.
