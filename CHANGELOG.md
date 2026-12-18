@@ -1,5 +1,16 @@
 # Shindai — CHANGELOG
 
+## v0.5.63 — Weapons, part 4: Legendary clan weapons and Mythical weapons
+- Every clan now has a treasured weapon with its own technique, for example the Sword of the Thunder God (Senju), the White Light Chakra Sabre (Hatake), the Flying Thunder God Kunai (Namikaze), the Hyūga Palm Guards and the Shadow-Bound Kunai (Nara).
+- One clan per land holds a 🟡 Mythical weapon instead: Madara's Gunbai (Uchiha, Fire), the Seven-Star Sword (Yotsuki, Lightning), Bashōsen the Banana Fan (Sabaku, Wind), Ishigami the Stone God Hammer (Kamizuru, Earth) and the Whirlpool Seal-Blade (Uzumaki). Water's Mythical weapons are the Seven Swords of the Mist.
+- The Kusanagi swords (Orochimaru's, and later Sasuke's Chokutō) belong to no clan. Kill the holder to take one.
+- How to get a clan weapon: become clan head, or as a Jōnin with great deeds the clan head may entrust it to you. Killing a famous holder (Tobirama, Sakumo, Asuma, Minato...) also gives you their weapon.
+- A Seven Swords blade you hold now appears in your arsenal as a Mythical weapon.
+- Legendary and Mythical weapons can never be sold, and each Mythical weapon exists only once.
+- Clan smiths: your clan's smith always stocks one clan-style weapon. A clan head can build a 🏯 clan forge (20,000 ryō) for free repairs and 20% stronger custom orders.
+
+
+
 ## v0.5.62 — Your name, part 3: gossip, Academy kids, family, enemies who know you
 - 🗣️ Village gossip: most years the village talks about you, based on your titles and your life ("Did you hear? Kenta made Jōnin at eleven. My son is eleven and he can’t tie his own sandals.", "Don’t look her in the eye. I’m serious.").
 - 🧒 Academy kids: once you are respected, a kid may run up to you. Sign their headband, show them a trick (your first one becomes your "little shadow") or brush them off. Kids you inspire count as fans (🧒 Academy Idol title at 3). If you are feared, the kids scatter instead.

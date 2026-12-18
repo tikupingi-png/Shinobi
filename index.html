@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.62';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.63';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9676,7 +9676,7 @@ function wnTlTid(k){return 'tq_wntl_'+k;}
     D.techs[wnTid(t,g)]={n:T.mv,r:G.r,t:'taijutsu',na:null,c:Math.round(G.cost*(T.cm||1)),cd:G.cd,e:e,p:p,g:'off',cl:'canon',o:1,x:1,wn:t,d:T.n+' technique ('+G.n+'): '+p+' power. '+T.d};});});
   Object.keys(WN_TL).forEach(function(k){var M=WN_TL[k].mv;D.techs[wnTlTid(k)]={n:M.n,r:M.r,t:'taijutsu',na:null,c:M.c,cd:M.cd,e:M.e,p:(M.e[0].k==='d'?M.e[0].p:0),g:M.g,cl:'canon',o:1,x:1,wntl:k,d:WN_TL[k].d+' Uses one from your pouch.'};});
 })();
-function wnIsWT(id){return /^tq_wn(tl)?_/.test(id||'');}
+function wnIsWT(id){return /^tq_wn(tl|u)?_/.test(id||'');}
 var _wnTP=techPool;techPool=function(){return _wnTP.apply(this,arguments).filter(function(id){return !wnIsWT(id);});};
 var _wnSP=supPool;supPool=function(){return _wnSP.apply(this,arguments).filter(function(id){return !wnIsWT(id);});};
 
@@ -9833,6 +9833,83 @@ var _wnMod3=wnModal;wnModal=function(){var _q=queueModal;try{queueModal=function
   if(ks.length)m.html+='<div class="card"><b>Weapon mastery</b>'+ks.map(function(t){var l=wnMsLv(t);return '<div>'+WN_T[t].e+' '+WN_T[t].n+': level '+l+'/5'+(l<5?' ('+ms[t]+'/'+WN_MS_XP[l]+' xp)':'')+(l>=3?' · '+WN_ART[t][0]:'')+(l>=5?', '+WN_ART[t][1]:'')+'</div>';}).join('')+'<div class="muted">Use a weapon’s move in fights to raise its mastery. Level 3 and 5 unlock new techniques; each level adds 5% damage.</div></div>';
   return _q.apply(this,arguments);};return _wnMod3.apply(this,arguments);}finally{queueModal=_q;}};
 WNAPI.msLv=wnMsLv;WNAPI.msAdd=wnMsAdd;WNAPI.dur=wnDur;WNAPI.repair=wnRepair;WNAPI.repCost=wnRepCost;WNAPI.artTid=wnArtTid;
+
+/* ---- Part 4 (v0.5.62): Legendary clan weapons, Mythical weapons, named weapons and clan smiths ----
+   Tiku: Mythical weapons can't be bought (Seven Swords of the Mist, the Kusanagi swords, Madara's gunbai...). Every clan has a weapon, most Legendary;
+   only one clan per region holds a Mythical one. Choices made here: Fire = Uchiha (gunbai), Water = the Seven Swords (swords.js), Lightning = Yotsuki
+   (Seven-Star Sword), Wind = Sabaku (Bashōsen), Earth = Kamizuru (Stone God Hammer), Whirlpool = Uzumaki (Seal-Blade). The Kusanagi swords belong to no clan.
+   S.wn.tr={key:1} treasures you got; S.wn.my={key:1} Mythical weapons that have come to you (each exists once). */
+var WN_U={ // unique weapons: g 3 Legendary / 4 Mythical; cl = clan treasure; h = canon holder you can take it from; mv = its own move
+ gunbai:{n:'Madara’s Gunbai',t:'fan',g:4,cl:'clan_uchiha',h:['char_madara_uchiha'],mv:['Uchiwa Reflection',[{k:'s',v:1800,t:2},{k:'d',p:1200,s:'ninjutsu'}]],d:'The war fan of Madara Uchiha. It catches jutsu and throws them back.'},
+ kusanagi:{n:'Kusanagi Sword of Orochimaru',t:'katana',g:4,h:['char_orochimaru'],mv:['Kusanagi Extension Thrust',[{k:'d',p:1600,s:'taijutsu'},{k:'t',s:'poisoned',c:0.5,t:3}]],d:'The Sword of Kusanagi that Orochimaru keeps in his throat. It stretches and cuts almost anything.'},
+ chokuto:{n:'Chokutō Kusanagi',t:'katana',g:4,h:['char_sasuke_uchiha'],from:75,mv:['Chidori Blade Current',[{k:'d',p:1500,s:'taijutsu'},{k:'t',s:'paralysed',c:0.45,t:1}]],d:'A straight Kusanagi blade that carries lightning chakra.'},
+ shichi:{n:'Shichiseiken, the Seven-Star Sword',t:'katana',g:4,cl:'clan_yotsuki',mv:['Kotodama Severance',[{k:'d',p:1800,s:'taijutsu'},{k:'t',s:'sealed',c:0.4,t:2}]],d:'One of the Sage of Six Paths’ treasured tools. Its blade is made of the wielder’s chakra and seals words and will.'},
+ basho:{n:'Bashōsen, the Banana Fan',t:'fan',g:4,cl:'clan_sabaku',mv:['Five-Nature Gale',[{k:'d',p:1700,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:3}]],d:'The Sage’s fan. One swing makes fire, wind, water, earth or lightning.'},
+ ishigami:{n:'Ishigami, the Stone God Hammer',t:'nodachi',g:4,cl:'clan_kamizuru',mv:['Mountain God’s Fall',[{k:'d',p:2000,s:'taijutsu'},{k:'t',s:'stunned',c:0.4,t:1}]],d:'An ancient Iwa war hammer said to have split the first mountain pass. (Original to Shindai.)'},
+ fujin:{n:'Fūjin-tō, the Whirlpool Seal-Blade',t:'katana',g:4,cl:'clan_uzumaki',mv:['Sealing Cut',[{k:'d',p:1400,s:'taijutsu'},{k:'t',s:'sealed',c:0.6,t:2}]],d:'An Uzumaki blade covered in sealing script. It cuts the chakra as well as the body. (Original to Shindai.)'},
+ raijin:{n:'Sword of the Thunder God',t:'katana',g:3,cl:'clan_senju',h:['char_tobirama_senju'],mv:['Thunder God Slash',[{k:'d',p:1100,s:'taijutsu'},{k:'t',s:'shocked',c:0.5,t:1}]],d:'Tobirama Senju’s lightning sword.'},
+ hakko:{n:'White Light Chakra Sabre',t:'tanto',g:3,cl:'clan_hatake',h:['char_sakumo_hatake'],mv:['White Fang Flash',[{k:'d',p:1100,s:'taijutsu'},{k:'t',s:'bleeding',c:0.4,t:2}]],d:'The White Fang’s short sword, glowing with white chakra.'},
+ asuma:{n:'Sarutobi Flying Swallow Knives',t:'chakra',g:3,cl:'clan_sarutobi',h:['char_asuma_sarutobi'],mv:['Flying Swallow',[{k:'d',p:1050,s:'ninjutsu'}]],d:'Trench knives that lengthen with wind chakra.'},
+ minato:{n:'Flying Thunder God Kunai',t:'kunai',g:3,cl:'clan_namikaze',h:['char_minato_namikaze'],mv:['Flash Kunai Strike',[{k:'d',p:950,s:'taijutsu'},{k:'b',st:'speed',v:40,t:2}]],d:'The three-pronged kunai of the Yellow Flash.'},
+ hyuga:{n:'Hyūga Palm Guards',t:'gaunt',g:3,cl:'clan_hyuga',mv:['Sixty-Four Palm Guard Strike',[{k:'d',p:1000,s:'taijutsu'},{k:'t',s:'chakra_blocked',c:0.4,t:2}]],d:'Light guards worn by Hyūga elders.'},
+ nara:{n:'Shadow-Bound Kunai',t:'kunai',g:3,cl:'clan_nara',mv:['Shadow Pin',[{k:'d',p:900,s:'taijutsu'},{k:'t',s:'bound',c:0.5,t:1}]],d:'Kunai that carry the Nara shadow along their blade.'},
+ akimichi:{n:'Akimichi Iron Fists',t:'gaunt',g:3,cl:'clan_akimichi',mv:['Iron Boulder Punch',[{k:'d',p:1150,s:'taijutsu'}]],d:'Huge iron fists for the Expansion Technique.'},
+ yamanaka:{n:'Yamanaka Flower Senbon',t:'senbon',g:3,cl:'clan_yamanaka',mv:['Petal Needle Rain',[{k:'d',p:850,s:'taijutsu'},{k:'t',s:'confused',c:0.4,t:2}]],d:'Needles soaked in the scent of the clan flowers.'},
+ aburame:{n:'Hive Needle Case',t:'senbon',g:3,cl:'clan_aburame',mv:['Insect Needle Swarm',[{k:'d',p:850,s:'taijutsu'},{k:'t',s:'poisoned',c:0.55,t:3}]],d:'Hollow needles that carry kikaichū.'},
+ inuzuka:{n:'Fang-Tooth Claws',t:'gaunt',g:3,cl:'clan_inuzuka',mv:['Twin Fang Claw',[{k:'d',p:1050,s:'taijutsu'},{k:'t',s:'bleeding',c:0.4,t:2}]],d:'Steel claws made from the fangs of the clan’s first ninken.'},
+ shimura:{n:'Root Blade',t:'tanto',g:3,cl:'clan_shimura',mv:['Root Silent Kill',[{k:'d',p:1050,s:'taijutsu'},{k:'t',s:'bleeding',c:0.35,t:2}]],d:'A black tantō handed down in the Shimura family.'},
+ kurama:{n:'Kurama Dream Staff',t:'staff',g:3,cl:'clan_kurama',mv:['Dreaming Strike',[{k:'d',p:950,s:'genjutsu'},{k:'t',s:'hypnotised',c:0.35,t:1}]],d:'A staff that carries the clan’s genjutsu.'},
+ fuma:{n:'Fūma Windmill Shuriken',t:'kunai',g:3,cl:'clan_fuma',mv:['Windmill Shadow Shuriken',[{k:'d',p:1050,s:'taijutsu'}]],d:'The great folding shuriken of the Fūma.'},
+ yuhi:{n:'Twilight Tantō',t:'tanto',g:3,cl:'clan_yuhi',mv:['Sunset Illusion Cut',[{k:'d',p:950,s:'genjutsu'},{k:'t',s:'hypnotised',c:0.3,t:1}]],d:'A tantō whose blade looks like evening light.'},
+ hoshigaki:{n:'Shark-Tooth Cleaver',t:'nodachi',g:3,cl:'clan_hoshigaki',mv:['Shark Bite Cleave',[{k:'d',p:1150,s:'taijutsu'},{k:'t',s:'bleeding',c:0.4,t:2}]],d:'A jagged heavy blade.'},
+ hozuki:{n:'Water-Moon Gauntlet',t:'gaunt',g:3,cl:'clan_hozuki',mv:['Water Gun Burst',[{k:'d',p:1000,s:'ninjutsu'}]],d:'A gauntlet that fires pressurised water.'},
+ yuki:{n:'Frost Needle Case',t:'senbon',g:3,cl:'clan_yuki',mv:['Ice Needle Storm',[{k:'d',p:900,s:'taijutsu'},{k:'t',s:'frozen',c:0.3,t:1}]],d:'Ice-cold senbon of the Yuki clan.'},
+ terumi:{n:'Coral Mist Fan',t:'fan',g:3,cl:'clan_terumi',mv:['Coral Steam Gust',[{k:'d',p:1000,s:'ninjutsu'},{k:'t',s:'burning',c:0.35,t:2}]],d:'A fan that throws boiling mist.'},
+ otsutsuki:{n:'Truth-Seeking Staff',t:'staff',g:3,cl:'clan_otsutsuki',mv:['Seeking Rod',[{k:'d',p:1150,s:'ninjutsu'}]],d:'A staff formed from a Truth-Seeking Orb.'},
+ iburi:{n:'Smoke Reaper Scythe',t:'scythe',g:3,cl:'clan_iburi',mv:['Smoke Reaping',[{k:'d',p:1000,s:'taijutsu'},{k:'t',s:'blinded',c:0.35,t:2}]],d:'A scythe that turns to smoke when struck.'},
+ kaguya:{n:'Camellia Bone Blade',t:'tanto',g:3,cl:'clan_kaguya',mv:['Dance of the Camellia Strike',[{k:'d',p:1100,s:'taijutsu'},{k:'t',s:'bleeding',c:0.4,t:2}]],d:'A blade grown from the strongest Kaguya bone.'},
+ chinoike:{n:'Blood-Iron Sickle',t:'kusa',g:3,cl:'clan_chinoike',mv:['Blood Chain Reap',[{k:'d',p:1000,s:'taijutsu'},{k:'t',s:'bleeding',c:0.5,t:2}]],d:'A chain-sickle forged from iron in the clan’s blood.'},
+ funato:{n:'Sky Pirate Scythe',t:'scythe',g:3,cl:'clan_funato',mv:['Sky Harvest',[{k:'d',p:1000,s:'taijutsu'}]],d:'A scythe of the flying Funato.'}};
+var WN_UK=Object.keys(WN_U);
+(function(){WN_UK.forEach(function(k){var U=WN_U[k];D.techs['tq_wnu_'+k]={n:U.mv[0],r:U.g>=4?'S':'A',t:'taijutsu',na:null,c:U.g>=4?120:70,cd:U.g>=4?4:3,e:U.mv[1],p:(U.mv[1].filter(function(e){return e.k==='d';})[0]||{p:0}).p,g:'off',cl:'canon',o:1,x:1,wnu:k,d:U.n+': '+U.d};});})();
+function wnCharName(cid){var c=(D.chars||[]).filter(function(x){return x.id===cid;})[0];return c?c.name:'its holder';}
+function wnClanTr(cl){for(var i=0;i<WN_UK.length;i++)if(WN_U[WN_UK[i]].cl===cl)return WN_UK[i];return null;}
+function wnHasU(k){return !!(S.wn&&S.wn.own.some(function(x){return x.u===k;}));}
+function wnGiveU(k,how,quiet){var w=wnS(),U=WN_U[k];if(wnHasU(k))return null;if(U.g>=4&&w.my&&w.my[k]&&!how.again)return null;
+  var it=wnMake(U.t,U.g,{n:U.n,from:how.why||how});it.u=k;(w.tr=w.tr||{})[k]=curYear();if(U.g>=4)(w.my=w.my||{})[k]=1;
+  if(w.own.length>=WN_MAX){var c=w.own.filter(function(x){return x.id!==w.eq&&x.g<3;}).sort(function(a,b){return a.atk-b.atk;})[0];if(c){w.own.splice(w.own.indexOf(c),1);S.ryo+=wnSellVal(c);}}
+  w.own.push(it);var e=wnEq();if(!e||it.atk>=e.atk)w.eq=it.id;wnSync();
+  var t=(U.g>=4?'🟡 Mythical weapon: ':'🟣 Legendary weapon: ')+U.n+' ('+(how.why||how)+')';log(t,'good');
+  if(!quiet&&!HEADLESS)queueModal({title:(U.g>=4?'🟡 ':'🟣 ')+U.n,tag:U.g>=4?'Mythical weapon':'Legendary weapon',text:U.d+'\n\n'+(how.why||how)+'.\n\nIn fights: +'+it.atk+'% attack and its own technique, '+U.mv[0]+'. It can never be sold.',choices:[{text:'Take it up'}]});
+  return it;}
+/* the unique weapon's own move */
+var _wnPF4=playerFighter;playerFighter=function(){var f=_wnPF4.apply(this,arguments),e=S&&S.wn&&wnEq();if(e&&e.u&&WN_U[e.u]&&!f.wnBroken){var mv=mkMove('tq_wnu_'+e.u);if(mv){mv.name=(WN_U[e.u].g>=4?'🟡 ':'🟣 ')+mv.name;f.moves.push(mv);}}return f;};
+try{combatAPI.playerFighter=playerFighter;}catch(e){}
+/* clan treasures: the clan head carries the clan's weapon; the head may entrust it to a proven Jōnin of the clan */
+function wnClanYear(){if(!S||!S.alive||!S.clan||S.clan==='clanless')return;var w=wnS(),k=wnClanTr(S.clan);if(!k||wnHasU(k)||(w.tr&&w.tr[k]))return;var U=WN_U[k],head=false;try{head=khIsHead();}catch(e){}
+  if(head){wnGiveU(k,{why:'as head of the '+cname(S.clan)+' clan you take up the clan treasure'});return;}
+  if((RANK_IDX[S.rank]||0)<5)return;var deeds=(S.titles||[]).length+Math.floor((S.rep||0)/50);var p=(U.g>=4?0.015:0.04)+Math.min(0.06,deeds*0.01);
+  if(R()<p){var hc=null;try{hc=khHeadChar();}catch(e){}wnGiveU(k,{why:(hc?hc.name:'The clan head')+' entrusts you with the clan treasure for your deeds'});}}
+/* named holders: kill them and the weapon is yours */
+if(typeof ksKill==='function'){var _wnKs=ksKill;ksKill=function(c,o){var r=_wnKs.apply(this,arguments);try{var cid=o&&o.cid;if(cid&&S&&S.alive)WN_UK.forEach(function(k){var U=WN_U[k];if((U.h||[]).indexOf(cid)>=0&&(!U.from||curYear()>=U.from))wnGiveU(k,{why:'taken from '+wnCharName(cid)+', whom you killed',again:1});});}catch(x){if(window.SL_DEBUG)throw x;}return r;};}
+/* the Seven Swords: your sword from swords.js is a Mythical weapon in your arsenal while you hold it */
+function wnSwSync(){if(!S||!S.wn||typeof SW_LIST==='undefined')return;var w=S.wn,have=S.sw&&S.sw.have;
+  w.own=w.own.filter(function(x){if(x.sw&&x.sw!==have){if(w.eq===x.id)w.eq=null;return false;}return true;});
+  if(have&&SW_LIST[have]&&!w.own.some(function(x){return x.sw===have;})){var it=wnMake(have==='kabu'?'nodachi':have==='nui'?'senbon':'katana',4,{n:SW_LIST[have].n,from:'one of the Seven Swords of the Mist'});it.sw=have;w.own.push(it);w.eq=it.id;(w.my=w.my||{})['sw_'+have]=1;}
+  wnSync();}
+/* clan smith: your clan's smith always keeps one clan-style weapon; a clan head can build a clan forge (free repairs, better custom orders) */
+var _wnShop4=wnShop;wnShop=function(){var w=wnS(),fresh=!(w.shop&&w.shop.y===curYear()&&w.shop.v===S.village);var sh=_wnShop4.apply(this,arguments);
+  if(fresh&&wnMaxG()>=0){var k=wnClanTr(S.clan);if(k&&CLAN[S.clan]){var x=wnMake(WN_U[k].t,Math.max(1,wnMaxG()),{n:cname(S.clan)+'-style '+WN_T[WN_U[k].t].n.toLowerCase(),from:'the '+cname(S.clan)+' clan smith'});w.nx--;x.id=-99;x.clan=1;x.atk=Math.round(x.atk*1.1*10)/10;sh.it.push(x);}}return sh;};
+var _wnRep4=wnRepCost;wnRepCost=function(it){return S.wn&&S.wn.forge?0:_wnRep4(it);};
+var _wnOrd4=wnOrdYear;wnOrdYear=function(){var w=S.wn;if(w&&w.forge&&w.ord)w.ord.forEach(function(o){o.fg=1;});var n0=w&&w.own.length;_wnOrd4();if(w&&w.forge&&w.own.length>n0){var it=w.own[w.own.length-1];if(/made to order/.test(it.from)&&!it.fgb){it.fgb=1;it.atk=Math.round(it.atk/1.1*1.2*10)/10;wnSync();}}};
+var _wnShopM4=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,head=false;try{head=khIsHead();}catch(e){}
+  if(w.forge)m.html+='<div class="card">🏯 Your clan forge: repairs are free and custom orders are 20% stronger.</div>';
+  else if(head)m.choices.splice(m.choices.length-1,0,{text:'🏯 Build a clan forge (20,000 ryō: free repairs, better custom orders)',fn:function(){if(S.ryo<20000){toast('Not enough ryō');return;}S.ryo-=20000;w.forge=curYear();log('🏯 You built a forge for the '+cname(S.clan)+' clan.','good');wnShopRe();}});
+  return _q.apply(this,arguments);};return _wnShopM4.apply(this,arguments);}finally{queueModal=_q;}};
+var _wnInfo4=wnInfo;wnInfo=function(it){var s=_wnInfo4(it);if(it.u&&WN_U[it.u])s+=' · own technique: '+WN_U[it.u].mv[0]+(WN_U[it.u].cl?' · '+cname(WN_U[it.u].cl)+' clan treasure':'');if(it.sw)s+=' · Seven Swords of the Mist';return s;};
+var _wnAge4=ageUp;ageUp=function(){var r=_wnAge4.apply(this,arguments);try{if(S&&S.alive){wnSwSync();wnClanYear();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _wnS4=wnS;wnS=function(){var w=_wnS4.apply(this,arguments);if(w&&!w._sws){w._sws=1;try{wnSwSync();}catch(e){}delete w._sws;}return w;};
+WNAPI.U=WN_U;WNAPI.giveU=wnGiveU;WNAPI.clanYear=wnClanYear;WNAPI.clanTr=wnClanTr;WNAPI.swSync=wnSwSync;WNAPI.hasU=wnHasU;
 
 /* ---------- fame.js (v0.5.54): your name, what people call you, and how they react ----------
    Tiku: "more of a story vibe with other character reactions. If I'm a real genius and Jōnin at 12, people think it's crazy;

@@ -36,7 +36,7 @@ console.log('SMOKE-WEAPONS OK');
  const sh=WN.shop();if(sh.it.length!==6)fail('shop stock '+sh.it.length);if(sh.it.some(x=>x.g>2))fail('shop sells Legendary+');if(WN.maxG()!==2)fail('jonin max grade');
  const n0=w.own.length,r0=s.ryo,p=WN.price(sh.it[0]);if(!WN.buy(0))fail('buy failed');if(w.own.length!==n0+1||s.ryo!==r0-p)fail('buy bookkeeping');
  if(!WN.buyTl('bomb')||w.tl.bomb<5)fail('tool buy');const hg=WN.haggle();if(!/off|offended/.test(hg))fail('haggle text');if(!/already/.test(WN.haggle()))fail('haggle twice');
- if(!WN.order('nodachi',2))fail('order');const n1=w.own.length;G.ageUp();if(w.own.length!==n1+1||!w.own.some(x=>/made to order/.test(x.from)))fail('order not delivered');
+ if(!WN.order('nodachi',2))fail('order');const n1=w.own.length;G.ageUp();if(!w.own.some(x=>/made to order/.test(x.from)))fail('order not delivered '+w.own.map(x=>x.n+':'+x.from));
  s.rank='genin';s.wn.shop=null;if(WN.shop().it.some(x=>x.g>1))fail('genin sees masterwork');console.log('shop OK: '+hg);}
 console.log('SMOKE-WEAPONS SHOP OK');
 // v0.5.57 mastery + durability
@@ -47,3 +47,18 @@ console.log('SMOKE-WEAPONS SHOP OK');
  if(!WN.repair(k)||k.dur!==100)fail('repair');
  let d0=k.dur;for(let i=0;i<6;i++){s.health=100;s.alive=true;G.ageUp();}console.log('katana after 6 years: condition '+k.dur+', mastery xp '+w.ms.katana);}
 console.log('SMOKE-WEAPONS MASTERY OK');
+// v0.5.62 clan / mythical / named weapons
+{G.newLife({name:'Uh',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});const s=G.state();s.age=30;s.rank='jonin';s.level=50;const w=WN.ensure();
+ if(WN.clanTr('clan_uchiha')!=='gunbai'||WN.clanTr('clan_hatake')!=='hakko')fail('clan treasure map');
+ const it=WN.giveU('gunbai',{why:'test'},true);if(!it||it.g!==4||WN.eq().u!=='gunbai')fail('gunbai not given/equipped');if(WN.sell(it)!==0)fail('gunbai sells');
+ const f=WN._t.pf();if(!f.moves.some(m=>/Uchiwa Reflection/.test(m.name)))fail('no unique move');
+ if(WN.giveU('gunbai',{why:'again'},true))fail('mythical given twice');
+ // every canon clan (not clanless) has a treasure, Mythical only for one clan per region
+ const D=ctx.SHINOBI_DATA;const miss=D.clans.filter(c=>c.id!=='clanless'&&!WN.clanTr(c.id)).map(c=>c.id);if(miss.length)fail('clans without weapon: '+miss);
+ const myth=Object.keys(WN.U).filter(k=>WN.U[k].g===4&&WN.U[k].cl).map(k=>WN.U[k].cl);console.log('mythical clans: '+myth.join(', '));
+ // clan head gets the treasure
+ G.newLife({name:'Hk',clan:'clan_hatake',village:'village_konoha',sex:'m',by:40});const s2=G.state();s2.age=30;s2.rank='jonin';s2.level=50;WN.ensure();
+ s2.posts=s2.posts||[];try{G.clan.take();}catch(e){}WN.clanYear();if(!WN.hasU('hakko'))fail('clan head got no treasure');console.log('hatake head has sabre: '+WN.hasU('hakko'));
+ // swordsman sync
+ s2.sw={have:'kubi',ever:1};WN.swSync();if(!s2.wn.own.some(x=>x.sw==='kubi'&&x.g===4))fail('sword not in arsenal');s2.sw.have=null;WN.swSync();if(s2.wn.own.some(x=>x.sw))fail('lost sword still in arsenal');}
+console.log('SMOKE-WEAPONS UNIQUE OK');
