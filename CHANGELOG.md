@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.50 — Enemies hate you
+- Villages you are at war with now really hate you: a Shinobi World War sends relations to -85 or worse, any other war to -70 or worse, and they sink 4-9 more every war year (down to -100).
+- After a war, relations heal slowly: capped at -30 + 4 per year of peace for 15 years.
+- Old rivals start colder (Iwa, Kumo, Kiri, a bit for Suna).
+
 ## v0.5.50 — The war boost reaches everyday life
 - While your village is at war, everyday life is busier too, with the same boost (+20% in Act I, +35% in Act II, +50% in Act III): a chance of an extra everyday event each year (a clan event or a life event), an extra awakening roll, and story events come sooner.
 

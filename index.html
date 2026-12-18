@@ -6154,6 +6154,17 @@ var _wdMenu=menu; menu=function(){_wdMenu();var cl=$('m-close');if(!cl||!S)retur
 var _wdRender=render; render=function(){_wdRender();if(HEADLESS||!S)return;if(!$('map-fab')||!$('map-fab').onclick){var ft=document.querySelector&&document.querySelector('footer');if(ft&&!document.getElementById('map-fab')){ft.insertAdjacentHTML('beforebegin','<button id="map-fab" data-yb="map" aria-label="World map">🗺️ Map</button>');}var fb=document.getElementById('map-fab');if(fb)fb.onclick=function(){if(!modalOn)worldModal('map');};}
   if(tab==='ninja'&&wdIsKage()){var m=$('main'),h2=m&&m.querySelector?m.querySelector('h2'):null;if(h2&&!$('wd-kage')){var w=wdEnsure();h2.insertAdjacentHTML('afterend','<div class="card" id="wd-kage"><b>👑 Kage powers</b><div class="muted">'+w.wars.length+' war'+(w.wars.length===1?'':'s')+' · '+Object.keys(w.ally).length+' allies · '+Object.keys(w.warn).length+' threats · '+w.ap+'/3 Kage actions left</div><div class="wd-b"><button class="chip actchip" id="wd-k1">🤝 Villages</button><button class="chip actchip" id="wd-k2">🛡️ Forces</button><button class="chip actchip" id="wd-k3">🗺️ Map</button></div></div>');
     $('wd-k1').onclick=function(){worldModal('rel');};$('wd-k2').onclick=function(){worldModal('forces');};$('wd-k3').onclick=function(){worldModal('map');};}}};
+/* v0.5.50 (Tiku: relations "need to be way worse"): villages you fight hate you. While at war (canon or not) relations sink to -70 or lower and fall 4-9 a year towards -100;
+   after a war they recover slowly (capped at -30 + 4 per year of peace for 15 years). Old rival nations start colder. */
+var WD_RIVAL={village_iwa:-25,village_kumo:-20,village_kiri:-20,village_suna:-10};
+function wdHot(v){try{return /^At war/.test(wdStatus(v)[0]);}catch(e){return !!wdAtWar(v);}}
+function wdHate(yearly){var w=wdEnsure(),y=curYear();w.hw=w.hw||{};
+  wdVillages().forEach(function(v){if(v===S.village)return;var r=w.rel[v]||0;
+    if(wdHot(v)){w.hw[v]=y;var cw=null;try{cw=wdCanonWar();}catch(e){}var cap=cw&&cw.foes&&cw.foes.indexOf(v)>=0?-85:-70;r=Math.min(r,cap-(yearly?0:ri(0,15)));if(yearly)r-=ri(4,9);w.rel[v]=clamp(r,-100,100);return;}
+    if(w.hw[v]!=null){var yrs=y-w.hw[v];if(yrs>15)delete w.hw[v];else w.rel[v]=Math.min(r,-30+4*yrs);}});}
+var _wdHY=wdYear;wdYear=function(){var r=_wdHY.apply(this,arguments);try{if(S&&S.alive)wdHate(true);}catch(e){}return r;};
+var _wdHR=wdRelHTML;wdRelHTML=function(){try{wdHate(false);}catch(e){}return _wdHR.apply(this,arguments);};
+var _wdHE=wdEnsure;wdEnsure=function(){var w=_wdHE.apply(this,arguments);if(w&&!w.hv){w.hv=1;Object.keys(WD_RIVAL).forEach(function(v){if(v!==S.village&&w.rel[v]!=null&&!w.ally[v])w.rel[v]=clamp(w.rel[v]+WD_RIVAL[v],-100,100);});}return w;};
 
 /* ---------- v0.3.5 S-rank enemies: every S-rank shinobi of another village (or a rogue) has 10 storylines of their own, told with
    their own words, jutsu, partners and rivals; beat them and you can take them prisoner, then build a relationship in the cell
