@@ -56,4 +56,7 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 {const S=life('clan_nara');take(S,'kg_byakugan',10);const ns=E('eyeTreeNodes()');if(!ns.length)fail('empty taken tree');
  const off=ns.filter(n=>((n.requirements||{}).kekkei_genkai||[]).indexOf('kg_byakugan')<0);if(off.length)fail('non-eye nodes: '+off.map(n=>n.name).join(', '));
  const bad=ns.filter(n=>(n.requires||[]).some(r=>!E("findNode('"+r+"')")));if(bad.length)fail('broken requires');console.log('11 clean taken tree ('+ns.length+' Byakugan jutsu): OK');}
+// random lives (Uchiha / Hyūga) age up with every eye system on, no errors
+for(let i=0;i<16;i++){G.newLife({name:'L'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:i%2?'m':'f',by:40});const S=G.state();for(let y=0;y<60&&S.alive;y++)G.ageUp();}
+console.log('16 random lives: OK');
 console.log('SMOKE-EYES OK');
