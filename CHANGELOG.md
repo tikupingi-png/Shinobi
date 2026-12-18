@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.59 — Your name, part 2: people react to what you do
+- Big moments now get reactions: 3 to 5 people say what they think, each in their own voice. A friend (your closest canon friend, a teammate or an Academy friend), your mother, father or a sibling, your rival, a clan elder or the Kage, an enemy who heard the news, and an Academy kid.
+- What they react to: a promotion, a 🌟 prodigy rank ("Jōnin at eleven?! You’re insane."), becoming Kage, a war won, lost or ended in peace, killing a Kage, a war crime, a Mangekyō, 10 / 30 / 60 kills, reaching level 80, becoming clan head, and a Swordsman's blade.
+- 💭 Inner thoughts: your character adds a short thought at each of these moments, and also after the first kill, a death in the family and when a war starts.
+- Family and clan pride or shame: good news makes your clan proud (+3 clan relation, +3 happiness, family closer). Crimes and a high kill count shame them (−3, or −8 for a crime).
+- Canon friends sometimes add a line in their own personality. Reactions are saved under 📖 "What people say about you" on the People tab.
+
 ## v0.5.58 — Learn jutsu from people (part 1: 📜 Ask to learn)
 - New 📜 **Ask to learn** button in a canon character's 💬 Interact menu (also on canon family). It lists only the jutsu that person really knows at their age, even from other clans: an Uchiha can learn from Tobirama.
 - Bond needed: D–B 30, A 50, S 70, forbidden 85. Another clan's secret A/S jutsu need you to marry into that clan or bond 85.

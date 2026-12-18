@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.58';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.59';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9837,6 +9837,7 @@ WNAPI.msLv=wnMsLv;WNAPI.msAdd=wnMsAdd;WNAPI.dur=wnDur;WNAPI.repair=wnRepair;WNAP
 /* ---------- fame.js (v0.5.54): your name, what people call you, and how they react ----------
    Tiku: "more of a story vibe with other character reactions. If I'm a real genius and Jōnin at 12, people think it's crazy;
    oh, he's a war hero..." Ideas 17-26 from the Dec 18 list, all approved.
+   - Part 2 (v0.5.59): milestone reactions, family/clan pride or shame, inner thoughts (see below).
    - Part 1 (v0.5.54): reputation titles (Prodigy, War Hero, Monster, Merciful, Clan Pride...) worked out from what you did, a
      respect and a fear meter, a 🏷️ "Your name" card on the People tab, and NPC dialogue that mentions your titles.
    State (lazy, old saves fine): S.fm={v,who,ra:{rank:age},sn:{snapshot},ms:{key:year},sp:{canonId:year},gos:[{y,t}],hl:[{y,t}],rx:[{y,t,k}],fans}
@@ -9927,6 +9928,134 @@ if(typeof dgContext==='function'){var _fmDG=dgContext;dgContext=function(who,n,k
 var _fmNew=newLife;newLife=function(){var r=_fmNew.apply(this,arguments);try{if(S){S.fm=null;fmS();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var _fmProm=promote;promote=function(r){var a=S&&S.age;var x=_fmProm.apply(this,arguments);try{if(S&&S.rank===r){var f=fmS();if(f.ra[r]==null)f.ra[r]=a;}}catch(e){if(window.SL_DEBUG)throw e;}return x;};
 window.FM={ensure:fmS,tags:fmTags,fear:fmFear,respect:fmRespect,card:fmCard,modal:fmModal,prodigy:fmProdigy};
+
+/* ===== Part 2 (v0.5.59): milestone reactions (18), family and clan pride or shame (23), inner thoughts (25) =====
+   When something big happens (a promotion, a prodigy rank, becoming Kage, a war ending, killing a Kage, a war crime, a Mangekyō,
+   10/30/60 kills, level 80, clan head, a Swordsman's blade) 3 to 5 people react in their own voice: a friend, family, a rival, an elder,
+   an enemy who heard the news, an Academy kid. Your character adds a 💭 thought. Family and clan pride or shame moves clan relations
+   and happiness. Checked after each year and right after a promotion. */
+var FM_GREAT=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];
+var FM_LINES={
+ prodigy:{friend:['{Rank} at {age}?! You’re insane. I’m so proud of you.','We started the Academy together and now you’re a {rank}. I can’t keep up, and I don’t even care. Congratulations!'],
+  rival:['{Rank} at {age}… Tch. Don’t think this means you’ve won.','Everyone keeps saying "genius". I’ll catch up. Watch me.','It should have been me.'],
+  elder:['A {rank} at {age}. I have seen this before. Some of them burned brightest and shortest.','Too young. Talent like that draws enemies. Someone should watch over this one.'],
+  parent:['My child. A {rank} at {age}. I… I need to sit down.','I told everyone at the market. Twice.'],sib:['Great. Now I’ll be "the other one" forever.','A {rank} at {age}. Mum won’t stop crying. Happy tears. Mostly.'],
+  enemy:['A {vs} {rank} at {age}? Write the name down. This one will be trouble.','Our spies report a child {rank} in {v}. Find out everything about {me}.'],
+  kid:['Is it true you became a {rank} at {age}?! I’m going to do it even younger!','Can you sign my headband? Please?']},
+ rank:{friend:['A {rank}! We’re celebrating tonight, no excuses.','Finally! It suits you.'],rival:['Hmph. I’ll be a {rank} next year.','Congratulations. I mean it. Mostly.'],
+  elder:['Responsibility comes with that rank. Remember it.','Good. Now the real work starts.'],parent:['We always knew you could do it.','Your grandparents would have cried.'],sib:['Show-off. …Congratulations.'],
+  enemy:['Another {vs} {rank}: {me}. Note it.'],kid:['Wow, a real {rank}!']},
+ kage:{friend:['Lord {kt}… I’m never calling you that. Okay, maybe once.','You did it. You really did it.'],rival:['{Kt}. Fine. Then I’ll be the one who keeps you honest.'],
+  elder:['The hat is heavy. It will crush you if you let it.','The council will test you in your first year. Be ready.'],parent:['My child is the {kt}. Somebody pinch me.'],sib:['My sibling is the {kt}. I’m never paying for a drink again.'],
+  enemy:['{v} has a new {kt}. Test their borders before they settle in.','The new {kt} of {v}… Dangerous or foolish? We will find out.'],kid:['The {kt} waved at me! THE {kt}!']},
+ war_win:{friend:['We won. And you’re alive. That’s all I care about.','They’re calling you a hero in the bars, you know.'],rival:['You did well out there. I won’t say it twice.'],
+  elder:['Victory. Now comes the hard part: keeping the peace you bled for.'],parent:['You came home. You came home.','I prayed every night of {war}.'],sib:['You’re back! I kept your room exactly how you left it. Messy.'],
+  enemy:['{v} won {war}. We will remember the names of those who beat us. {Me} first.'],kid:['Did you really fight in {war}? What was it like?']},
+ war_loss:{friend:['We lost. But you came back. That has to count for something.'],rival:['Don’t you dare blame yourself. Blame me if it helps.'],
+  elder:['Defeat teaches what victory never could. Learn it.'],parent:['Come inside. You don’t have to talk about it.'],sib:['Everyone says it wasn’t your fault. I say it too.'],
+  enemy:['{v} is beaten. Their fighters will want revenge. Watch {me}.'],kid:['Are they going to come here? The enemy?']},
+ war_peace:{friend:['It’s over. It’s really over.'],elder:['Peace. Fragile as rice paper. Guard it.'],parent:['No more lists of the dead. Thank the gods.'],sib:['Can we go to the festival now? It’s finally allowed again.'],
+  enemy:['A peace with {v}. For now.'],kid:['Does peace mean my dad comes home?']},
+ slayer:{friend:['You killed a KAGE. I don’t even… are you okay?'],rival:['A Kage… I can’t catch you anymore, can I.'],
+  elder:['You have killed a Kage. Every village in the world now knows your face. Never sleep in the same place twice.'],parent:['They say you killed a Kage. Are you hurt? Tell me you’re not hurt.'],sib:['My sibling killed a Kage. Nobody at the Academy believes me.'],
+  enemy:['Whoever killed our Kage, {me} of {v}, is now worth more than a castle. Find them.','Our Kage is dead. {Me} of {v}. Say the name and spit.'],kid:['You beat a KAGE?! Like… a real one?']},
+ crime:{friend:['I heard what happened. Tell me it’s not true.','I don’t know who you are anymore.'],rival:['Even I wouldn’t have done that.'],
+  elder:['There are lines a shinobi does not cross. You crossed them.','The clan will carry this shame for a generation.'],parent:['I don’t care what they say. You’re still my child. …Aren’t you?'],sib:['People spit at our door now. Did you know that?'],
+  enemy:['{Me} of {v}. A butcher. If we capture them, there will be no trial.'],kid:['My mum says I’m not allowed to talk to you anymore.']},
+ mk:{friend:['Your eyes… what happened to you? Who did you lose?'],rival:['Those eyes. So that’s what it costs.'],
+  elder:['The Mangekyō is born of grief. Do not let it become your whole self.'],parent:['Your eyes have changed. Come here. Let me hold you.'],sib:['Your eyes scare me a little. Sorry. They do.'],
+  enemy:['Another Mangekyō in {v}. The world is getting darker.'],kid:['Whoa, your eyes look like a pinwheel!']},
+ kills:{friend:['You’ve changed. You’re quieter. Do you want to talk?'],rival:['They say you’ve killed {k}. I stopped counting mine.'],
+  elder:['{K} lives. Do you remember their faces? You should.'],parent:['You don’t sleep anymore, do you? I hear you at night.'],sib:['The kids at the Academy ask me how many you’ve killed. I tell them I don’t know.'],
+  enemy:['{Me} of {v}: {k} of ours dead. Approach only in groups.'],kid:['R-run! It’s {me}!']},
+ legend:{friend:['People say you’re one of the strongest alive. I still remember you falling off the training post.'],rival:['I’ve accepted it. You’re stronger than me. …For now.'],
+  elder:['I have lived long enough to see a legend made. Don’t waste it.'],parent:['Strongest in the land, and you still forget to visit your parents.'],sib:['Everyone wants to meet you. Everyone. I’m charging a fee now.'],
+  enemy:['Do not fight {me} of {v} alone. That is an order.'],kid:['When I grow up I’m going to be as strong as {me}!']},
+ head:{friend:['The head of the {clan} clan! Will you still eat ramen with me?'],rival:['Clan head. Let’s see how long you last.'],
+  elder:['The clan is yours now. So are its debts and its enemies.'],parent:['Our ancestors are watching. Make them proud.'],sib:['I’ll be your adviser. Unpaid. For now.'],
+  enemy:['The {clan} have a new head. Test them.'],kid:['Are you the boss of the whole clan?']},
+ sword:{friend:['A Swordsman of the Mist! Show me the sword! …From a distance.'],rival:['Don’t let that sword decide who you are.'],
+  elder:['The blade has outlived every owner. Remember that.'],parent:['A sword like that… Promise me you’ll put it down sometimes.'],sib:['Can I hold it? No? Fine.'],
+  enemy:['One of the Seven Swords has a new owner: {me}. Update the bingo book.'],kid:['Can I hold it? Please? Just once?']}};
+var FM_THINK={prodigy:['Everyone is staring. I wish they’d stop. …No, I don’t.','{Rank} at {age}. Why does it feel so lonely up here?','Faster. I have to keep going faster.'],
+ rank:['One step closer.','It’s heavier than I thought.'],kage:['Every life in this village is mine to protect now. Every single one.','I wanted this hat my whole life. Now I’m scared of it.'],
+ war_win:['We won. Why does it feel like this?','I keep counting the names on the stone.'],war_loss:['I could have done more. I should have done more.'],war_peace:['Peace. I almost forgot what quiet sounds like.'],
+ slayer:['Their Kage looked at me before the end. I won’t forget that face.'],crime:['It was an order. It was war. …It was me.','I washed my hands three times. It didn’t help.'],
+ mk:['The world looks so clear now. And so empty.'],kills:['I don’t remember all their faces anymore. That scares me more than anything.'],
+ legend:['Who is left who could stop me, if I ever went wrong?'],head:['The whole clan is watching me. So are my ancestors.'],sword:['The sword is quiet. It’s waiting for me to prove myself.'],
+ firstkill:['My hands won’t stop shaking.','They probably had a family. I didn’t ask.','It was so fast. Why was it so fast?'],
+ grief:['I keep setting one plate too many at dinner.','I never said what I should have said.','Everyone says it gets easier. When?'],
+ warstart:['War. Everyone I love is in danger now.','Will I come home from this one?','I’m scared. I can’t let anyone see it.']};
+var FM_TITLE={prodigy:'🌟 {Rank} at {age}',rank:'🎖️ {Rank}',kage:'🏛️ The new {kt}',war_win:'🏆 {War} is won',war_loss:'💀 {War} is lost',war_peace:'🕊️ {War} is over',
+ slayer:'👑 Kage-slayer',crime:'🩸 What you did',mk:'👁️ Your eyes changed',kills:'🗡️ {K} kills',legend:'🐉 A legend',head:'🏯 Head of the {clan} clan',sword:'🗡️ Swordsman of the Mist'};
+var FM_GOOD={prodigy:1,rank:1,kage:1,war_win:1,slayer:1,legend:1,head:1,sword:1},FM_BAD={crime:1,kills:1};
+function fmFirst(){return String(S.name||'').split(' ')[0];}
+function fmCap(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
+function fmFill(t,d){return String(t).replace(/\{(\w+)\}/g,function(_,k){var lk=k.toLowerCase(),v=d[lk];if(v==null)return '';v=String(v);return k!==lk?fmCap(v):v;});}
+function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f');f[key]={n:nameFor(sx),s:sx};}return f[key].n;}
+function fmFoeV(){try{if(window.WT&&WT.wars().length){var w=WT.wars()[0];if(w.fronts&&w.fronts.length)return pickA(w.fronts);}}catch(e){}var L=FM_GREAT.filter(function(v){return v!==S.village;});return pickA(L);}
+function fmAlive(id){return CHAR[id]&&(typeof canonAlive!=='function'||canonAlive(id))&&!(S.killed&&S.killed[id]!=null);}
+function fmSpeakers(){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
+  var fr=Object.keys(S.npc||{}).filter(function(id){var n=S.npc[id];return fmAlive(id)&&standing(n)==='good'&&!n.dead;}).sort(function(a,b){return S.npc[b].rel-S.npc[a].rel;})[0];
+  if(fr)L.friend={n:CHAR[fr].name,w:'friend',cid:fr};
+  else{var m=S.team&&(S.team.mates||[]).filter(function(x){return !x.dead&&(!x.canon||fmAlive(x.id));})[0];L.friend=m?{n:m.name,w:'teammate',cid:m.canon?m.id:null}:{n:fmGen(f,'fr'),w:'friend from the Academy'};}
+  var rv=(S.rivals||[]).filter(function(x){return !x.done&&!(S.killed&&x.id&&S.killed[x.id]!=null);})[0];
+  if(rv)L.rival={n:rv.name,w:'your rival'+(rv.v&&rv.v!==S.village?' from '+vname(rv.v):'')};
+  else{var en=Object.keys(S.npc||{}).filter(function(id){return fmAlive(id)&&standing(S.npc[id])==='bad';})[0];L.rival=en?{n:CHAR[en].name,w:'rival',cid:en}:{n:fmGen(f,'rv'),w:'your old Academy rival'};}
+  var k=null;try{k=wyKage();}catch(e){}
+  if(S.clan!=='clanless'&&!fmHead())L.elder={n:'Elder '+fmGen(f,'el'),w:'elder of the '+cl.name+' clan'};else if(k&&!k.me&&k.n)L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder'};
+  var par=(S.family||[]).filter(function(x){return x.alive&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&x.sib&&x.age>=5;});
+  if(par.length){var p=pickA(par);L.family={n:p.name,w:'your '+p.role.toLowerCase(),r:'parent',fam:p};}else if(sib.length){var s2=pickA(sib);L.family={n:s2.name,w:'your '+s2.role.toLowerCase(),r:'sib',fam:s2};}
+  var fv=fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);L.enemy={n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
+  L.kid={n:fmGen(f,'kd'),w:'Academy student, age '+ri(7,10)};return L;}
+function fmData(m){var kt=(VILLAGES[S.village]||{}).kage||'Kage';return {age:fmAgeW(m.age!=null?m.age:S.age),rank:m.rank||'',kt:kt,v:vname(S.village),vs:(VILLAGES[S.village]||{}).s||vname(S.village),me:fmFirst(),war:m.war||'the war',k:m.k||0,clan:(CLAN[S.clan]||{}).name||''};}
+function fmVoices(m){var sp=fmSpeakers(),T=FM_LINES[m.t]||{},d=fmData(m),out=[],order=['friend','family','rival','elder','enemy','kid'],want=ri(3,5);
+  var opt=order.slice(2).filter(function(r){return sp[r]&&T[r];});for(var i=opt.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),x=opt[i];opt[i]=opt[j];opt[j]=x;}
+  var roles=['friend','family'].filter(function(r){return sp[r]&&(r!=='family'||T[sp.family.r]);}).concat(opt).slice(0,want);
+  if(m.t==='kills'&&fmFear()>=60&&roles.indexOf('kid')<0&&sp.kid)roles[roles.length-1]='kid';
+  roles.forEach(function(r){var s=sp[r],pool=r==='family'?T[s.r]:T[r];if(!pool)return;var line=pickA(pool);
+    if(s.cid&&typeof dgPers==='function'&&R()<0.4&&r!=='enemy'){var st=FM_GOOD[m.t]?'good':FM_BAD[m.t]?'bad':'neutral';try{line=line+' '+pickA(DG_CORE[dgPers(s.cid)][st]);}catch(e){}}
+    out.push({n:s.n,w:s.w,r:r,l:fmFill(line,d),fam:s.fam,cid:s.cid});});return out;}
+function fmThought(t,d){var p=FM_THINK[t];return p?'💭 '+fmFill(pickA(p),d||fmData({})):'';}
+function fmReact(m){var f=fmS(),d=fmData(m),vs=fmVoices(m),th=fmThought(m.t,d),title=fmFill(FM_TITLE[m.t]||'💬 Word spreads',d);
+  var h=(m.x?'<div class="muted" style="margin-bottom:6px">'+esc(m.x)+'</div>':'')+vs.map(function(v){return '<div class="card" style="margin:4px 0"><b>'+esc(v.n)+'</b> <span class="muted">· '+esc(v.w)+'</span><div>“'+esc(v.l)+'”</div></div>';}).join('')+(th?'<div style="margin-top:8px;font-style:italic">'+esc(th)+'</div>':'');
+  var fx=fmFamily(m,vs);if(fx)h+='<div class="muted" style="margin-top:6px">'+esc(fx)+'</div>';
+  f.rx.push({y:curYear(),k:m.t,t:title.replace(/^\S+\s/,'')+': '+(vs[0]?vs[0].n+': “'+vs[0].l+'”':'')});if(f.rx.length>60)f.rx.splice(0,f.rx.length-60);
+  log('💬 '+title.replace(/^\S+\s/,'')+'. Word spreads, and people talk about you.'+(th?' '+th:''),FM_BAD[m.t]?'bad':'info');
+  queueModal({title:'💬 Word spreads',tag:title,html:h,choices:[{text:'OK'}]});}
+/* family and clan pride or shame */
+function fmFamily(m,vs){var cl=S.clan!=='clanless',out='';if(!S.rel)S.rel={};
+  if(FM_GOOD[m.t]){if(cl)S.rel[S.clan]=clamp((S.rel[S.clan]||0)+3,-100,100);S.happiness=clamp(S.happiness+3,0,100);vs.forEach(function(v){if(v.fam)v.fam.rel=clamp((v.fam.rel||0)+4,-100,100);});out=(cl?'🏯 Your clan is proud of you (+3). ':'')+'😊 +3 happiness.';}
+  else if(FM_BAD[m.t]){if(cl)S.rel[S.clan]=clamp((S.rel[S.clan]||0)-(m.t==='crime'?8:3),-100,100);S.happiness=clamp(S.happiness-3,0,100);vs.forEach(function(v){if(v.fam)v.fam.rel=clamp((v.fam.rel||0)-4,-100,100);});out=(cl?'🥀 Your clan is ashamed ('+(m.t==='crime'?-8:-3)+'). ':'')+'😔 −3 happiness.';}
+  return out;}
+function fmCheck(){if(!S||!S.alive||S.age<6)return;var f=fmS(),o=f.sn||{},n=fmSnap(),M=[],T=[],y=curYear();
+  function once(k){if(f.ms[k]!=null)return false;f.ms[k]=y;return true;}
+  if(n.rank!==o.rank&&(RANK_IDX[n.rank]||0)>(RANK_IDX[o.rank]||0)){var r=n.rank;
+    if(r==='kage'){if(once('kage'))M.push({t:'kage',rank:'Kage'});}
+    else if(FM_RLAB[r]&&r!=='spjonin'){var a=f.ra[r]!=null?f.ra[r]:S.age;if(f.ra[r]==null)f.ra[r]=a;
+      if(a<=FM_RAGE[r]){if(once('p:'+r))M.push({t:'prodigy',rank:FM_RLAB[r],age:a,x:'Most shinobi become '+FM_RLAB[r]+' at '+FM_NORM[r]+' or later.'});}
+      else if(r!=='genin'&&once('r:'+r))M.push({t:'rank',rank:FM_RLAB[r],age:a});}}
+  if(n.anbu&&!o.anbu){if(f.ra.anbu==null)f.ra.anbu=S.age;if(once('r:anbu'))M.push(S.age<=FM_RAGE.anbu?{t:'prodigy',rank:'ANBU',age:S.age,x:'Most ANBU are '+FM_NORM.anbu+' or older.'}:{t:'rank',rank:'ANBU'});}
+  var nt=n.titles.filter(function(t){return (o.titles||[]).indexOf(t)<0;});
+  nt.forEach(function(t){if(/^Kage-slayer/.test(t))M.push({t:'slayer',x:t});else if(/cruelty/.test(t))M.push({t:'crime',x:t});});
+  if(n.crimes>(o.crimes||0)&&!M.some(function(x){return x.t==='crime';}))M.push({t:'crime'});
+  if(n.past>(o.past||0)&&S.age>=12&&RANK_IDX[S.rank]>=2){var a2=fmPast()[fmPast().length-1]||{},tt={victory:'war_win',defeat:'war_loss',peace:'war_peace',armistice:'war_peace'}[a2.out];
+    if(tt)M.push({t:tt,war:(typeof wyThe==='function'?wyThe(a2,1):a2.n)||'the war',x:a2.medal?'🎖️ '+a2.medal:''});}
+  if(n.mk&&!o.mk&&once('mk'))M.push({t:'mk'});
+  if(n.head&&!o.head&&once('head:'+y))M.push({t:'head'});
+  if(n.sw&&!o.sw&&once('sword'))M.push({t:'sword'});
+  if(n.lv>=80&&(o.lv||0)<80&&once('legend'))M.push({t:'legend'});
+  [10,30,60].forEach(function(k){if(n.kills>=k&&(o.kills||0)<k&&once('k'+k))M.push({t:'kills',k:k});});
+  if(n.kills>=1&&!(o.kills>=1)&&once('fk'))T.push('firstkill');
+  if(n.grief&&n.grief!==o.grief)T.push('grief');
+  if(n.wars>(o.wars||0)&&S.age>=10)T.push('warstart');
+  f.sn=n;
+  M.slice(0,2).forEach(fmReact);M.slice(2).forEach(function(m){var d=fmData(m);log('💬 '+fmFill(FM_TITLE[m.t]||'',d).replace(/^\S+\s/,'')+': people talk about you.','info');fmFamily(m,[]);});
+  T.slice(0,1).forEach(function(t){log(fmThought(t),'info');});}
+var _fmAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_fmAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{fmCheck();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+var _fmProm2=promote;promote=function(){var r=_fmProm2.apply(this,arguments);try{if(S&&S.alive&&!fmIn)fmCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var fmIn=0;var _fmAge0=ageUp;ageUp=function(){fmIn=1;try{return _fmAge0.apply(this,arguments);}finally{fmIn=0;}};
+FM.check=fmCheck;FM.react=fmReact;FM.voices=fmVoices;FM.lines=FM_LINES;FM.think=FM_THINK;
 
 /* ---------- bingo.js (v0.5.56): the 📕 Bingo book ----------
    Tiku: "everything you do can correlate with your bingo book. There you can see everything. The people in it should be the people

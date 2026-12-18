@@ -21,5 +21,22 @@ FM.modal();const md=pops.find(m=>/Your name/.test(m.title||''));if(!md)fail('mod
 const seen={};for(let i=0;i<30;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[10,25,40,45,60][i%5]});S=G.state();
   for(let y=0;y<35&&S.alive;y++){G.ageUp();if(y%7===0){FM.card();ev('peopleTab()');}}FM.tags().forEach(t=>seen[t.id]=(seen[t.id]||0)+1);}
 console.log('30 lives, tags seen: '+JSON.stringify(seen));if(Object.keys(seen).length<4)fail('too few tags in 30 lives');
-if(process.env.PART>=2){require('./smoke-fame2.js')(ctx,G,FM,ev,pops,fail);}
+// 5. part 2: milestone reactions with 3-5 voices and a thought
+{G.newLife({name:'Kenta Test',clan:'clan_hyuga',village:'village_konoha',sex:'m',by:40});S=G.state();S.age=11;S.rank='chunin';S.level=40;pops.length=0;
+ ev("promote('jonin','test')");const r=pops.find(m=>/Word spreads/.test(m.title||''));if(!r)fail('no reaction to Jōnin at 11');if(!/Jōnin at eleven/.test(r.tag))fail('bad tag '+r.tag);
+ const nv=(r.html.match(/class="card"/g)||[]).length;if(nv<3||nv>5)fail('voices '+nv);if(!/💭/.test(r.html))fail('no inner thought');
+ console.log('reaction: '+r.tag+' · '+nv+' voices\n  '+r.html.replace(/<div class="card"[^>]*><b>/g,'\n  ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,700));
+ const rel0=S.rel.clan_hyuga||0;pops.length=0;S.ks=S.ks||{kills:0,mercy:0,crimes:0};S.ks.crimes=1;G.ageUp();if(!pops.some(m=>/What you did/.test(m.tag||'')))fail('no reaction to a crime');
+ if((S.rel.clan_hyuga||0)>=rel0)fail('clan not ashamed: '+rel0+' → '+S.rel.clan_hyuga);
+ pops.length=0;S.ks.kills=12;G.ageUp();if(!pops.some(m=>/12 kills|10 kills/.test(m.tag||'')))fail('no kills reaction: '+pops.map(m=>m.tag));
+ if(!S.log.some(e=>/💭/.test(e.t)))fail('no thought in log');
+ // all types build without errors
+ Object.keys(FM.lines).forEach(t=>{pops.length=0;FM.react({t,rank:'Jōnin',age:12,war:'the Rice War',k:30});const m=pops[pops.length-1];if(!m||/\{|undefined/.test(m.html+m.tag))fail('bad reaction '+t+': '+(m&&m.html));});
+ // a war ending gives a reaction
+ G.newLife({name:'War',clan:'clan_senju',village:'village_konoha',sex:'f',by:20});S=G.state();S.age=15;S.rank='chunin';S.level=40;pops.length=0;
+ for(let i=0;i<12&&S.alive;i++){G.ageUp();S.alive=true;S.health=100;}const wr=pops.filter(m=>/Word spreads/.test(m.title||'')).map(m=>m.tag);console.log('war life reactions: '+wr.join(' | '));
+ if(!wr.some(t=>/war|War/.test(t)))fail('no war reaction');}
+// 6. reactions per life are not spammy
+{let tot=0,n=0;for(let i=0;i<20;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'R'+i,clan:cl.id,village:cl.villages[0].id,sex:'m',by:[10,25,40,45][i%4]});S=G.state();pops.length=0;
+  for(let y=0;y<40&&S.alive;y++)G.ageUp();tot+=pops.filter(m=>/Word spreads/.test(m.title||'')).length;n++;}console.log('reactions per 40-year life: '+(tot/n).toFixed(1));if(tot/n>12)fail('too many reactions');}
 console.log('SMOKE-FAME OK');
