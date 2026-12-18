@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.57 — Weapons, part 3: weapon mastery and wear
+- Every weapon type has its own mastery, level 1 to 5. Using the weapon's move in fights raises it. Each level adds 5% damage to that weapon's moves.
+- Mastery 3 unlocks a new technique and mastery 5 a secret technique for each type (for example Katana: Crescent Moon Slash and Thousand Cuts Iaidō; Senbon: Needle Rain and Thousand Needle Death).
+- Weapons wear down in fights (Legendary at half speed, Mythical never). A broken weapon gives no attack and no moves until the smith repairs it (🔧 Repair at the smith).
+- All-out battles wear weapons hard, and a worn Common or Fine weapon can snap.
+
 ## v0.5.56 — 📕 Bingo book, part 1
 - New 📕 Bingo book (☰ menu → 📖 Story, and a button at the top of the ⚔️ War tab). Every entry shows its full info from the start: grade, bounty, village, war and front, age, clan, role, signature jutsu, kekkei genkai, traits, power level and story.
 - 👤 You: your own entry. Your grade (D to S, or Kage-level), what people call you, respect and fear, the total bounty on your head, your bounty and standing in every village (Unknown, Watched, Wanted, Most wanted, Kill on sight), and a list of everything you did that raised it.

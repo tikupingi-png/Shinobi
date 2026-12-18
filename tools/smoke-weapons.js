@@ -39,3 +39,11 @@ console.log('SMOKE-WEAPONS OK');
  if(!WN.order('nodachi',2))fail('order');const n1=w.own.length;G.ageUp();if(w.own.length!==n1+1||!w.own.some(x=>/made to order/.test(x.from)))fail('order not delivered');
  s.rank='genin';s.wn.shop=null;if(WN.shop().it.some(x=>x.g>1))fail('genin sees masterwork');console.log('shop OK: '+hg);}
 console.log('SMOKE-WEAPONS SHOP OK');
+// v0.5.57 mastery + durability
+{G.newLife({name:'Ms',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});const s=G.state();s.age=20;s.rank='jonin';s.level=40;s.ryo=1e6;const w=WN.ensure();
+ const k=WN.make('katana',2);WN.gain(k,true);w.eq=k.id;WN.sync();WN.msAdd('katana',300);if(WN.msLv('katana')!==5)fail('mastery level');
+ const f=WN._t.pf();const nm=f.moves.map(m=>m.name);if(!nm.some(n=>/Crescent Moon/.test(n))||!nm.some(n=>/Thousand Cuts/.test(n)))fail('no mastery techniques: '+nm.slice(-5));
+ k.dur=0;WN.sync();const f2=WN._t.pf();if(f2.moves.some(m=>/Iaid|Crescent/.test(m.name)))fail('broken weapon still has moves');if(s.inv.gear.weapon.v!==0)fail('broken weapon still gives attack');
+ if(!WN.repair(k)||k.dur!==100)fail('repair');
+ let d0=k.dur;for(let i=0;i<6;i++){s.health=100;s.alive=true;G.ageUp();}console.log('katana after 6 years: condition '+k.dur+', mastery xp '+w.ms.katana);}
+console.log('SMOKE-WEAPONS MASTERY OK');

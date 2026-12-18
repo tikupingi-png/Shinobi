@@ -105,7 +105,7 @@ var WNAPI={ensure:wnS,eq:wnEq,make:wnMake,gain:wnGain,sync:wnSync,G:WN_G,T:WN_T,
   _t:{pf:function(){return playerFighter();},legal:function(c,f){return legal(c,f);},act:function(c,f,o,a){return doAction(c,f,o,a);},pool:function(r){return techPool(r);},enemy:function(r){return enemyFighter(genEnemy(r));}}};
 window.WN=WNAPI;
 
-/* ---- Part 2 (v0.5.54): ⚒️ the village smith. Stock by village and rank, new stock every year, haggling, custom orders, selling ----
+/* ---- Part 2 (v0.5.55): ⚒️ the village smith. Stock by village and rank, new stock every year, haggling, custom orders, selling ----
    S.wn.shop={y,v,it:[weapons],hg:haggle result this year (-0.2 .. +0.1),lk:locked by haggle},S.wn.smb=bond with the smith,S.wn.ord=[{t,g,y,n}] */
 var WN_SMITH={
  village_konoha:{n:'Konoha Armoury',s:'old smith Tetsuo',b:['kunai','tanto','katana','senbon','chakra'],pf:1},
@@ -158,3 +158,41 @@ var _wnSat2=satchelHTML;satchelHTML=function(){var h=_wnSat2.apply(this,argument
 var _wnBind2=famBind;famBind=function(a,g){if(a==='wnshop')return wnShopModal();return _wnBind2.apply(this,arguments);};
 var _wnAge2=ageUp;ageUp=function(){var r=_wnAge2.apply(this,arguments);try{if(S&&S.alive)wnOrdYear();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 WNAPI.shop=wnShop;WNAPI.buy=wnBuy;WNAPI.buyTl=wnBuyTl;WNAPI.haggle=wnHaggle;WNAPI.order=wnOrder;WNAPI.price=wnPrice;WNAPI.shopModal=wnShopModal;WNAPI.maxG=wnMaxG;
+
+/* ---- Part 3 (v0.5.57): weapon mastery per type (lvl 1-5, new techniques at 3 and 5) and durability (wear, repair, broken, snapping) ----
+   S.wn.ms={type:xp}; items get .dur 0-100 (Mythical never wears). */
+var WN_MS_XP=[0,25,70,150,280]; // xp needed for level 1..5
+var WN_ART={tanto:['Shadow Cut Flurry','Silent Heart Pierce'],katana:['Crescent Moon Slash','Thousand Cuts Iaidō'],nodachi:['Mountain Splitter','Heaven and Earth Cleave'],kunai:['Kunai Rain','Hundred Kunai Storm'],
+ chakra:['Chakra Edge Extension','Flowing Chakra Severance'],staff:['Whirlwind Staff','Pillar-Breaking Strike'],scythe:['Harvest Moon','Reaper’s Waltz'],kusa:['Serpent Chain','Chain Prison Sickle'],
+ fan:['Cutting Gale','Great Typhoon Fan'],gaunt:['Iron Hammer Combo','Earthshaker Fist'],senbon:['Needle Rain','Thousand Needle Death']};
+function wnArtTid(t,a,g){return 'tq_wn_'+t+'_a'+a+'_'+g;}
+(function(){WN_TK.forEach(function(t){var T=WN_T[t];WN_G.forEach(function(G,g){[0,1].forEach(function(a){var p=Math.round(G.p*(T.pm||1)*(a?2.1:1.45)),e=[{k:'d',p:p,s:T.s||'taijutsu'}].concat((T.fx||[]).map(function(x){var y={};for(var k in x)y[k]=x[k];if(y.c)y.c=Math.min(0.9,y.c+(a?0.25:0.1));return y;}));
+  D.techs[wnArtTid(t,a,g)]={n:WN_ART[t][a],r:a?(g>=2?'S':'A'):(g>=3?'S':g>=2?'A':'B'),t:'taijutsu',na:null,c:Math.round(G.cost*(T.cm||1)*(a?2.2:1.5)),cd:G.cd+(a?3:1),e:e,p:p,g:'off',cl:'canon',o:1,x:1,wn:t,
+   d:T.n+' mastery '+(a?5:3)+' technique ('+G.n+'): '+p+' power.'};});});});})();
+function wnMsLv(t){var x=((S.wn&&S.wn.ms)||{})[t]||0,l=1;for(var i=1;i<WN_MS_XP.length;i++)if(x>=WN_MS_XP[i])l=i+1;return l;}
+function wnMsAdd(t,v){var w=wnS();w.ms=w.ms||{};var l0=wnMsLv(t);w.ms[t]=(w.ms[t]||0)+v;var l1=wnMsLv(t);
+  if(l1>l0){var msg='🗡️ '+WN_T[t].n+' mastery level '+l1+'!'+(l1===3?' New technique: '+WN_ART[t][0]+'.':l1===5?' Secret technique: '+WN_ART[t][1]+'.':' Your '+WN_T[t].n.toLowerCase()+' moves hit 5% harder.');log(msg,'good');toast(msg);}}
+function wnDur(it){return it.g>=4?100:(it.dur==null?100:it.dur);}
+var _wnSync3=wnSync;wnSync=function(){_wnSync3();var e=wnEq(),iv=inv();if(e&&wnDur(e)<=0&&iv.gear.weapon)iv.gear.weapon.v=0;};
+var _wnPF3=playerFighter;playerFighter=function(){var f=_wnPF3.apply(this,arguments),e=S&&S.wn&&wnEq();if(!e)return f;f.wnId=e.id;f.wnT=e.t;
+  if(wnDur(e)<=0){f.moves=f.moves.filter(function(m){return !(m.tid&&m.tid.indexOf('tq_wn_'+e.t+'_')===0);});var pk=WN_T[e.t].pk||{};if(pk.dodge)f.dodge-=pk.dodge;if(pk.crit)f.crit-=pk.crit;f.wnTai=0;f.wnNin=0;f.wnBroken=1;return f;}
+  var l=wnMsLv(e.t),bonus=(l-1)*0.05;f.moves.forEach(function(m){if(m.tid&&m.tid.indexOf('tq_wn_'+e.t+'_')===0&&bonus)m.fx=m.fx.map(function(x){if(x.k!=='d')return x;var y={};for(var k in x)y[k]=x[k];y.p=Math.round(x.p*(1+bonus));return y;});});
+  [[3,0],[5,1]].forEach(function(q){if(l>=q[0]){var mv=mkMove(wnArtTid(e.t,q[1],e.g));if(mv){mv.name=WN_T[e.t].e+' '+mv.name;f.moves.push(mv);}}});
+  return f;};
+var _wnDo3=doAction;doAction=function(c,f,o,act){if(f&&f.isP&&act&&act.indexOf('t:tq_wn_')===0&&f.wnT&&act.indexOf('t:tq_wn_'+f.wnT+'_')===0)c.wnUse=(c.wnUse||0)+1;return _wnDo3.apply(this,arguments);};
+var _wnFin=finish;finish=function(c,res){var was=c&&c.over,r=_wnFin.apply(this,arguments);try{if(!was&&S&&S.wn&&c.p&&c.p.wnId!=null){var e=wnEq();if(e&&e.id===c.p.wnId){
+    if(!c.spar||c.wnUse)wnMsAdd(e.t,Math.min(10,(c.wnUse||0)*2)+(res==='win'?2:1));
+    if(e.g<4&&!c.p.wnBroken){var loss=ri(1,3)+(c.wnUse>3?1:0);if(e.g===3)loss=Math.ceil(loss/2);e.dur=Math.max(0,wnDur(e)-loss);if(e.dur<=0){log('💔 Your '+e.n+' is broken. Repair it at the smith.','bad');wnSync();}}}}}catch(x){if(window.SL_DEBUG)throw x;}return r;};
+try{combatAPI.finish=finish;combatAPI.legal=legal;combatAPI.playerFighter=playerFighter;}catch(e){}
+/* big battles wear weapons hard; worn Common/Fine weapons may snap */
+if(typeof aoAfter==='function'){var _wnAo3=aoAfter;aoAfter=function(){var e=S&&S.wn&&wnEq();var r=_wnAo3.apply(this,arguments);try{if(e&&S&&S.alive&&e.g<4){var d0=wnDur(e);e.dur=Math.max(0,d0-(e.g===3?5:10));
+  if(e.g<=1&&d0<30&&R()<0.3){S.wn.own.splice(S.wn.own.indexOf(e),1);S.wn.eq=null;wnSync();log('💥 Your '+e.n+' snapped in the all-out battle.','bad');}else if(e.dur<=0){log('💔 Your '+e.n+' broke in the all-out battle.','bad');wnSync();}
+  if(S.wn.ms)wnMsAdd(e.t,6);}}catch(x){if(window.SL_DEBUG)throw x;}return r;};}
+function wnRepCost(it){return it.g>=4?0:Math.max(20,Math.round((100-wnDur(it))/100*WN_G[it.g].val*WN_T[it.t].m*0.15*wnSmith().pf/10)*10);}
+function wnRepair(it){var c=wnRepCost(it);if(wnDur(it)>=100)return false;if(S.ryo<c){toast('Not enough ryō');return false;}S.ryo-=c;it.dur=100;S.wn.smb=Math.min(100,(S.wn.smb||0)+1);wnSync();log('⚒️ Repaired '+it.n+' for '+fmt(c)+' ryō.');return true;}
+var _wnInfo3=wnInfo;wnInfo=function(it){var d=wnDur(it);return _wnInfo3(it)+' · '+(it.g>=4?'never wears':d<=0?'BROKEN':'condition '+d+'%')+' · '+WN_T[it.t].n+' mastery '+wnMsLv(it.t)+'/5';};
+var _wnShopM3=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn;w.own.forEach(function(it){if(it.g<4&&wnDur(it)<100)m.choices.splice(m.choices.length-1,0,{text:'🔧 Repair '+it.n+' ('+wnDur(it)+'% → 100%, '+fmt(wnRepCost(it))+' ryō)',fn:function(){wnRepair(it);wnShopRe();}});});return _q.apply(this,arguments);};return _wnShopM3.apply(this,arguments);}finally{queueModal=_q;}};
+var _wnMod3=wnModal;wnModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,ms=w.ms||{},ks=Object.keys(ms).filter(function(t){return ms[t]>0;});
+  if(ks.length)m.html+='<div class="card"><b>Weapon mastery</b>'+ks.map(function(t){var l=wnMsLv(t);return '<div>'+WN_T[t].e+' '+WN_T[t].n+': level '+l+'/5'+(l<5?' ('+ms[t]+'/'+WN_MS_XP[l]+' xp)':'')+(l>=3?' · '+WN_ART[t][0]:'')+(l>=5?', '+WN_ART[t][1]:'')+'</div>';}).join('')+'<div class="muted">Use a weapon’s move in fights to raise its mastery. Level 3 and 5 unlock new techniques; each level adds 5% damage.</div></div>';
+  return _q.apply(this,arguments);};return _wnMod3.apply(this,arguments);}finally{queueModal=_q;}};
+WNAPI.msLv=wnMsLv;WNAPI.msAdd=wnMsAdd;WNAPI.dur=wnDur;WNAPI.repair=wnRepair;WNAPI.repCost=wnRepCost;WNAPI.artTid=wnArtTid;
