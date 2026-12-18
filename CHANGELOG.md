@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.89 — Missions work again
+- Bug fix: since v0.5.72 tapping any D/C/B/A/S-rank mission did nothing (the clan-life module reused the name of the mission briefings list). Missions open their briefing again.
+
 ## v0.5.88 — 🏯 Clan tab
 - The Bloodline tab is now the 🏯 Clan tab. It has two parts: 🏯 Clan and 👁️ Bloodline (the old Bloodline screen, unchanged).
 - 🏯 Clan holds everything about your clan in one place: 👑 Open clan powers (clan head) or 🏯 Open clan life (members: clan library, clan missions, elders, meetings, duels, festivals), your rival clan and Kekkei Genkai, the clan treasure weapon, 👑 Clan politics (Kage and council) and Clan relations.

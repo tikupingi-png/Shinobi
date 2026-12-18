@@ -94,4 +94,4 @@ function mbModal(){if(!mbOn())return;mbS();queueModal({title:'🏯 The '+cname(S
 function mbDo(a){if(!mbOn())return;({read:mbRead,forb:mbForb,mission:mbMission,elder:mbElder,meet:mbMeet,duel:mbDuel,fest:mbFest,kids:mbKids,plot:mbPlot}[a]||function(){})();}
 var _mbRender=render;render=function(){_mbRender.apply(this,arguments);if(HEADLESS||!S||tab!=='ninja'||!mbOn())return;var mm=$('main'),h2=mm&&mm.querySelector?mm.querySelector('h2'):null;
   if(h2&&!$('mb-card')){var m=mbS();h2.insertAdjacentHTML('afterend','<div class="card" id="mb-card"><b>🏯 Your clan: '+esc(cname(S.clan))+'</b><div class="muted">'+MB_RK_I[m.rk]+' '+MB_RK[m.rk]+' · standing '+Math.round(mbStand())+' · '+m.ap+'/3 clan actions</div><button class="btn" id="mb-open">Open clan life</button></div>');$('mb-open').onclick=function(){mbModal();};}};
-var MB={ensure:mbS,on:mbOn,html:mbHTML,act:mbDo,study:mbStudy,lib:mbLibList,year:mbYear,rankUp:mbRankUp,MEET:MB_MEET};
+var MBL={ensure:mbS,on:mbOn,html:mbHTML,act:mbDo,study:mbStudy,lib:mbLibList,year:mbYear,rankUp:mbRankUp,MEET:MB_MEET};
