@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.87 — Take the Rinne Sharingan (eye idea 13)
+- 🔴 The Rinne Sharingan can now be taken. It's a third eye on your brow, so it doesn't use one of your two eye sockets. Its transplant is harder (+15% rejection risk, unless you are Ōtsutsuki or carry Hashirama cells).
+- A strong foe (level 60+) with both a Rinnegan and a Sharingan has opened the Rinne Sharingan, like Madara. No living canon character carries one in the game's timeline, since Kaguya is long sealed.
+- When you kill someone with more than one dōjutsu, you get one button per eye plus "Take them all", instead of only the first eye. Each eye keeps the donor's strength.
+- The Ketsuryūgan stays out of the game: it's Boruto-only and was removed in v0.3.6.
+
 ## v0.5.86 — Izanagi and Izanami (eye idea 12)
 - 🌀 Izanagi: when you would die in a fight or on a mission, a Sharingan turns it into a dream and you live (health 40). It is paid with a Sharingan planted in your arm first, otherwise one of your own 3-tomoe Sharingan eyes, which goes dark for good. If both eyes go dark, you are blind. Old age, illness and the Reaper's price can't be undone. It's on by default; the Eyes card on the Bloodline tab shows how many uses you have and can switch it off.
 - 🌑 Izanami: with a 3-tomoe Sharingan you can see with, Izanami is in your fight moves. It traps the foe in an endless loop and ends the fight (extremely powerful foes still resist), and costs one Sharingan eye. Auto-resolve never uses it for you.

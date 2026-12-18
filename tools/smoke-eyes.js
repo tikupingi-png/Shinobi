@@ -77,4 +77,13 @@ console.log('16 random lives: OK');
    CB.step(c,'t:tq_izanami');if(c.e.hp<=0)ends++;if(X.sock().R!==null)fail('Izanami did not cost an eye '+JSON.stringify(X.sock()));}
  if(ends<12)fail('Izanami ended only '+ends+'/20');
  const N=life('clan_nara');if(CB.playerFighter().moves.some(m=>m.tid==='tq_izanami'))fail('Izanami without Sharingan');console.log('12 Izanagi/Izanami (Izanami ended '+ends+'/20): OK');}
+// 13. take the Rinne Sharingan
+{const S=life('clan_nara');const L=CB.eyesOf(['kg_rinnegan','kg_sharingan','kg_rinne_sharingan']);if(L.length!==3||L.indexOf('kg_rinne_sharingan')<0)fail('eyesOf '+L);
+ take(S,'kg_rinne_sharingan',70);if(!S.kg.kg_rinne_sharingan)fail('Rinne Sharingan not taken');if(!S.kg.kg_rinne_sharingan.stage)fail('strong donor stage 0');
+ const sk=G.eyes.sock();if(sk.L==='kg_rinne_sharingan'||sk.R==='kg_rinne_sharingan')fail('Rinne Sharingan put in a socket');
+ if(!(G.eyes.risk('kg_rinne_sharingan',false)>G.eyes.risk('kg_rinnegan',false)))fail('Rinne Sharingan risk not higher');
+ const en={name:'Rogue',lv:70,kg:['kg_rinnegan','kg_sharingan']};let modal=null;const q=E('queueModal');ctx.__q=m=>{modal=m;};E('queueModal=function(m){__q(m);}');
+ const T=life('clan_nara');T.ks=T.ks||{mercy:0,kills:0,crimes:0,sp:[],ent:{}};try{E('ksKill')({lethal:true},{en:en});}finally{ctx.__q2=q;E('queueModal=__q2');}
+ const txt=JSON.stringify(modal&&modal.choices&&modal.choices.map(c=>c.text));if(!/Rinne Sharingan/.test(txt)||!/all/.test(txt))fail('kill modal choices '+txt);
+ if(E("D.kgs.kg_ketsuryugan"))fail('Ketsuryugan came back');console.log('13 take Rinne Sharingan: OK');}
 console.log('SMOKE-EYES OK');

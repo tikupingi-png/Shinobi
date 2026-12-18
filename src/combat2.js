@@ -80,8 +80,9 @@ if(window.KS&&KS.canDuel){var _cbCD=KS.canDuel;KS.canDuel=function(x){return _cb
   var et=D.techs.tq_uzumaki_eight_trigrams_seal;if(et){et.g='deb';et.e=(et.e||[]).filter(function(e){return e.k!=='s';});}
   Object.keys(FIGHT_END).forEach(function(k){var t=D.techs[k];if(t&&t.d&&t.d.indexOf('Ends the fight')<0)t.d='Ends the fight if it lands, unless the target is extremely powerful. '+t.d;});})();
 /* ----- take the eyes of those you kill ----- */
-var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan'];
+var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_rinne_sharingan'];
 var EYE_FROM={kg_mangekyo_sharingan:'kg_sharingan',kg_eternal_mangekyo_sharingan:'kg_sharingan'};
+function eyesOf(kgs){var out=[];(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(EYE_KG.indexOf(k)>=0&&out.indexOf(k)<0)out.push(k);});return out;}
 function eyeOf(kgs){var out=null;(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(!out&&EYE_KG.indexOf(k)>=0)out=k;});return out;}
 function eyeNodes(kg){ // the eye's skill tree: every node (and its branch-mates) that needs this eye, outside Mangekyō branches
   var out=[],seen={};D.clans.forEach(function(c){var brs={};(c.nodes||[]).forEach(function(n){var r=n.requirements||{},k=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);if(k.indexOf(kg)>=0&&(n.branch||'').indexOf('mangekyo')<0)brs[n.branch||'other']=1;});
@@ -100,6 +101,9 @@ function takeEyes(kg,from){
   if(typeof tlAdd==='function')tlAdd('👁️ Took '+from+'’s '+nm+'.','kg');
   return true;}
 if(typeof ksKill==='function'){var _cbKK=ksKill;ksKill=function(c,o){var r=_cbKK.apply(this,arguments);try{var en=(o&&o.en)||{},kgs=(en.kg||[]).slice();
-  if(o&&o.cid){var ch=CHAR[o.cid];if(ch)kgs=kgs.concat(ch.kg||[]);}var kg=eyeOf(kgs);
-  if(kg&&S.alive)queueModal({title:'👁️ Their eyes',text:en.name+' carried the '+((D.kgs[kg]||{}).name||kg)+'. You could take the eyes before anyone arrives.',choices:[{text:'👁️ Take their eyes',fn:function(){takeEyes(kg,en.name);}},{text:'Leave them'}]});}catch(x){}return r;};}
-combatAPI.newCombat=newCombat;combatAPI.finish=finish;combatAPI.step=step;combatAPI.legal=legal;combatAPI.aiPick=aiPick;combatAPI.fightSpec=function(s){return newCombat(s);};combatAPI.takeEyes=takeEyes;combatAPI.eyeOf=eyeOf;combatAPI.canKill=cbCanKill;
+  if(o&&o.cid){var ch=CHAR[o.cid];if(ch)kgs=kgs.concat(ch.kg||[]);}var L=eyesOf(kgs),nmK=function(k){return (D.kgs[k]||{}).name||k;},d0=S._eyD,tk=function(k){if(d0)S._eyD={n:d0.n,lv:d0.lv,kgs:d0.kgs,cid:d0.cid};takeEyes(k,en.name);}; // v0.5.87: one choice per eye (the Rinne Sharingan is a third eye on the brow)
+  if(L.length&&S.alive){var chs=L.map(function(k){return {text:'👁️ Take their '+nmK(k),fn:function(){tk(k);}};});
+    if(L.length>1)chs.push({text:'👁️ Take them all',fn:function(){L.forEach(tk);}});
+    chs.push({text:'Leave them'});
+    queueModal({title:'👁️ Their eyes',text:en.name+' carried the '+L.map(nmK).join(' and the ')+'. You could take '+(L.length>1?'them':'the eyes')+' before anyone arrives.',choices:chs});}}catch(x){}return r;};}
+combatAPI.newCombat=newCombat;combatAPI.finish=finish;combatAPI.step=step;combatAPI.legal=legal;combatAPI.aiPick=aiPick;combatAPI.fightSpec=function(s){return newCombat(s);};combatAPI.takeEyes=takeEyes;combatAPI.eyeOf=eyeOf;combatAPI.eyesOf=eyesOf;combatAPI.canKill=cbCanKill;

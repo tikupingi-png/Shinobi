@@ -260,3 +260,14 @@ var _izHTML=eyHTML;eyHTML=function(){var h=_izHTML(),e=eyS(),n=izUses();if(!n&&!
   return h?h.replace(/<\/div>$/,t+'</div>'):'<h3>👁️ Eyes</h3><div class="card">'+t+'</div>';};
 if(typeof treeAction==='function'){var _izTA=treeAction;treeAction=function(a,g){if(a==='eyiz'){var e=eyS();e.izOff=!e.izOff;save();render();return;}return _izTA.apply(this,arguments);};}
 EY.izUses=izUses;EY.izEyes=izEyes;EY.izPay=izPay;
+/* 13. the Rinne Sharingan can be taken too (a third eye on the brow, no socket). Kill someone who carries it and you get the choice, one button per eye.
+   A strong foe (level 60+) with both a Rinnegan and a Sharingan has opened it, like Madara. Its transplant is harder (+15% rejection, not for Ōtsutsuki or with Hashirama cells).
+   The Ketsuryūgan stays out: it is Boruto-only and was removed in v0.3.6 (Tiku: no Boruto content). */
+var _rsKK=ksKill;ksKill=function(c,o){
+  try{var en=o&&o.en,ch=o&&o.cid?CHAR[o.cid]:null,kg=((en&&en.kg)||[]).concat(ch?(ch.kg||[]):[]);
+    if(en&&(en.lv||0)>=60&&kg.indexOf('kg_rinnegan')>=0&&kg.some(function(k){return /sharingan/.test(k);})&&kg.indexOf('kg_rinne_sharingan')<0)en.kg=(en.kg||[]).concat(['kg_rinne_sharingan']);}catch(x){}
+  return _rsKK.apply(this,arguments);};
+var _rsRisk=eyRisk;eyRisk=function(kg,hosp){var r=_rsRisk.apply(this,arguments);if(kg==='kg_rinne_sharingan'&&S.clan!=='clan_otsutsuki'&&!eyCells())r=clamp(r+0.15,0.03,0.5);return r;};
+var _rsTE=takeEyes;takeEyes=function(kg,from){var had=S&&hasKG('kg_rinne_sharingan'),r=_rsTE.apply(this,arguments);
+  try{if(kg==='kg_rinne_sharingan'&&!had&&hasKG('kg_rinne_sharingan')){log('🔴 '+from+'’s Rinne Sharingan now opens on your brow, a third eye above your own two.','kg');if(typeof tlAdd==='function')tlAdd('🔴 Took '+from+'’s Rinne Sharingan.','kg');}}catch(x){}return r;};
+try{combatAPI.takeEyes=takeEyes;}catch(x){}EY.risk=eyRisk;

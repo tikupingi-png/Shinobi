@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.86';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.87';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -5799,8 +5799,9 @@ if(window.KS&&KS.canDuel){var _cbCD=KS.canDuel;KS.canDuel=function(x){return _cb
   var et=D.techs.tq_uzumaki_eight_trigrams_seal;if(et){et.g='deb';et.e=(et.e||[]).filter(function(e){return e.k!=='s';});}
   Object.keys(FIGHT_END).forEach(function(k){var t=D.techs[k];if(t&&t.d&&t.d.indexOf('Ends the fight')<0)t.d='Ends the fight if it lands, unless the target is extremely powerful. '+t.d;});})();
 /* ----- take the eyes of those you kill ----- */
-var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan'];
+var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_rinne_sharingan'];
 var EYE_FROM={kg_mangekyo_sharingan:'kg_sharingan',kg_eternal_mangekyo_sharingan:'kg_sharingan'};
+function eyesOf(kgs){var out=[];(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(EYE_KG.indexOf(k)>=0&&out.indexOf(k)<0)out.push(k);});return out;}
 function eyeOf(kgs){var out=null;(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(!out&&EYE_KG.indexOf(k)>=0)out=k;});return out;}
 function eyeNodes(kg){ // the eye's skill tree: every node (and its branch-mates) that needs this eye, outside Mangekyō branches
   var out=[],seen={};D.clans.forEach(function(c){var brs={};(c.nodes||[]).forEach(function(n){var r=n.requirements||{},k=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);if(k.indexOf(kg)>=0&&(n.branch||'').indexOf('mangekyo')<0)brs[n.branch||'other']=1;});
@@ -5819,9 +5820,12 @@ function takeEyes(kg,from){
   if(typeof tlAdd==='function')tlAdd('👁️ Took '+from+'’s '+nm+'.','kg');
   return true;}
 if(typeof ksKill==='function'){var _cbKK=ksKill;ksKill=function(c,o){var r=_cbKK.apply(this,arguments);try{var en=(o&&o.en)||{},kgs=(en.kg||[]).slice();
-  if(o&&o.cid){var ch=CHAR[o.cid];if(ch)kgs=kgs.concat(ch.kg||[]);}var kg=eyeOf(kgs);
-  if(kg&&S.alive)queueModal({title:'👁️ Their eyes',text:en.name+' carried the '+((D.kgs[kg]||{}).name||kg)+'. You could take the eyes before anyone arrives.',choices:[{text:'👁️ Take their eyes',fn:function(){takeEyes(kg,en.name);}},{text:'Leave them'}]});}catch(x){}return r;};}
-combatAPI.newCombat=newCombat;combatAPI.finish=finish;combatAPI.step=step;combatAPI.legal=legal;combatAPI.aiPick=aiPick;combatAPI.fightSpec=function(s){return newCombat(s);};combatAPI.takeEyes=takeEyes;combatAPI.eyeOf=eyeOf;combatAPI.canKill=cbCanKill;
+  if(o&&o.cid){var ch=CHAR[o.cid];if(ch)kgs=kgs.concat(ch.kg||[]);}var L=eyesOf(kgs),nmK=function(k){return (D.kgs[k]||{}).name||k;},d0=S._eyD,tk=function(k){if(d0)S._eyD={n:d0.n,lv:d0.lv,kgs:d0.kgs,cid:d0.cid};takeEyes(k,en.name);}; // v0.5.87: one choice per eye (the Rinne Sharingan is a third eye on the brow)
+  if(L.length&&S.alive){var chs=L.map(function(k){return {text:'👁️ Take their '+nmK(k),fn:function(){tk(k);}};});
+    if(L.length>1)chs.push({text:'👁️ Take them all',fn:function(){L.forEach(tk);}});
+    chs.push({text:'Leave them'});
+    queueModal({title:'👁️ Their eyes',text:en.name+' carried the '+L.map(nmK).join(' and the ')+'. You could take '+(L.length>1?'them':'the eyes')+' before anyone arrives.',choices:chs});}}catch(x){}return r;};}
+combatAPI.newCombat=newCombat;combatAPI.finish=finish;combatAPI.step=step;combatAPI.legal=legal;combatAPI.aiPick=aiPick;combatAPI.fightSpec=function(s){return newCombat(s);};combatAPI.takeEyes=takeEyes;combatAPI.eyeOf=eyeOf;combatAPI.eyesOf=eyesOf;combatAPI.canKill=cbCanKill;
 
 /* ---------- v0.3.0 characters & relationships: faces + emotions on every card, 16 interactions (romance only with the opposite sex,
    platonic with anyone), canon characters often born as your parents or siblings, clan marriage alliances create a real spouse. ---------- */
@@ -11470,6 +11474,17 @@ var _izHTML=eyHTML;eyHTML=function(){var h=_izHTML(),e=eyS(),n=izUses();if(!n&&!
   return h?h.replace(/<\/div>$/,t+'</div>'):'<h3>👁️ Eyes</h3><div class="card">'+t+'</div>';};
 if(typeof treeAction==='function'){var _izTA=treeAction;treeAction=function(a,g){if(a==='eyiz'){var e=eyS();e.izOff=!e.izOff;save();render();return;}return _izTA.apply(this,arguments);};}
 EY.izUses=izUses;EY.izEyes=izEyes;EY.izPay=izPay;
+/* 13. the Rinne Sharingan can be taken too (a third eye on the brow, no socket). Kill someone who carries it and you get the choice, one button per eye.
+   A strong foe (level 60+) with both a Rinnegan and a Sharingan has opened it, like Madara. Its transplant is harder (+15% rejection, not for Ōtsutsuki or with Hashirama cells).
+   The Ketsuryūgan stays out: it is Boruto-only and was removed in v0.3.6 (Tiku: no Boruto content). */
+var _rsKK=ksKill;ksKill=function(c,o){
+  try{var en=o&&o.en,ch=o&&o.cid?CHAR[o.cid]:null,kg=((en&&en.kg)||[]).concat(ch?(ch.kg||[]):[]);
+    if(en&&(en.lv||0)>=60&&kg.indexOf('kg_rinnegan')>=0&&kg.some(function(k){return /sharingan/.test(k);})&&kg.indexOf('kg_rinne_sharingan')<0)en.kg=(en.kg||[]).concat(['kg_rinne_sharingan']);}catch(x){}
+  return _rsKK.apply(this,arguments);};
+var _rsRisk=eyRisk;eyRisk=function(kg,hosp){var r=_rsRisk.apply(this,arguments);if(kg==='kg_rinne_sharingan'&&S.clan!=='clan_otsutsuki'&&!eyCells())r=clamp(r+0.15,0.03,0.5);return r;};
+var _rsTE=takeEyes;takeEyes=function(kg,from){var had=S&&hasKG('kg_rinne_sharingan'),r=_rsTE.apply(this,arguments);
+  try{if(kg==='kg_rinne_sharingan'&&!had&&hasKG('kg_rinne_sharingan')){log('🔴 '+from+'’s Rinne Sharingan now opens on your brow, a third eye above your own two.','kg');if(typeof tlAdd==='function')tlAdd('🔴 Took '+from+'’s Rinne Sharingan.','kg');}}catch(x){}return r;};
+try{combatAPI.takeEyes=takeEyes;}catch(x){}EY.risk=eyRisk;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
