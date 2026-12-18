@@ -1,5 +1,15 @@
 # Shindai — CHANGELOG
 
+## v0.5.94 — No more doubled jutsu
+- Tiku asked to check for doubled jutsu. 17 jutsu that existed twice were merged into one (the canon version stays):
+  - Clan tree copies of Library jutsu removed: Mud Wall + Burning Ash (Sarutobi), Great Waterfall (Hōzuki), Pressure Damage (Shimura), Great Dragon Fire + Majestic Destroyer Flame (Uchiha), Headhunter (Clanless).
+  - Same jutsu twice in one clan: Chakra Blades → Chakra Blade (Sarutobi), Wind Release: Vacuum Bullet → Vacuum Bullet (Shimura), Lava Release: Melting Apparition + Boil Release: Skilled Mist (Terumi), Twin-Headed Wolf → Two-Headed Wolf (Inuzuka), Hōzuki Water Shark Bomb → the Hoshigaki one, Yotsuki Laser Circus → the Storm Release one.
+  - Library: second Great Flame Flower, second Earth Flow River and Lightning Beast Running (now only in the Lightning Blade signature tree) removed.
+- The Library no longer shows a scroll that is already in your own clan tree, and stops listing look-alike twins for everyone (second Clone / Substitution, Yotsuki Static Spark, Sarutobi Great Fireball Practice / Shadow Clone Drill, Great Breakthrough Sweep). They stay in their own clan's tree.
+- Sage Mode: the Senju tree's Sage Mode is now the real Sage Mode (gather, then +50% damage); learning either counts as both, so you never get two.
+- Fights never list two moves with the same name (e.g. Asuma's trench knives + the Sarutobi Flying Swallow): the stronger one stays.
+- Old saves: anything you learned or owned that was removed is moved to the kept jutsu. New module src/dedup.js, test tools/smoke-dedup.js.
+
 ## v0.5.93 — One Rasengan, and all its canon forms
 - "Spiralling Sphere" and "Great Spiralling Sphere" (Namikaze tree) were just Rasengan and Big Ball Rasengan under another name: they are gone from the clan tree. Old saves that learned them now know Rasengan / Big Ball Rasengan and have the 🌀 Rasengan branch. Chakra Master now needs Chakra Sphere + Lightning Instinct.
 - Namikaze who learned Chakra Sphere can work out the Rasengan themselves (25% a year from age 12), since it is Minato's jutsu.
