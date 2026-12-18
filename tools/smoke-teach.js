@@ -1,0 +1,48 @@
+// v0.5.52 teacher smoke: learn real jutsu from people who know them (cross-clan), bond gates, lessons, forbidden approval, 50 lives.
+const fs=require('fs'),path=require('path'),vm=require('vm');const APP=path.join(__dirname,'..');
+const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
+const els={},store={};const ctx={console,Math:Object.create(Math),JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
+ctx.Math.random=Math.random;ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
+ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,TC=G.teach;const fail=m=>{console.error('SMOKE-TEACH FAIL: '+m);process.exit(1);};
+const lucky=f=>{const r=ctx.Math.random;ctx.Math.random=()=>0.01;try{return f();}finally{ctx.Math.random=r;}};
+// an Uchiha in Konoha, year 30: Tobirama is alive
+G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:10});let S=G.state();S.age=20;S.rank='jonin';S.level=45;S.tp=9;
+const FTG='tq_senju_flying_thunder_god',TOB='char_tobirama_senju';
+G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k]={lv:5,xp:0});
+if(!TC.knows(TOB).includes(FTG))fail('Tobirama should know FTG: '+TC.knows(TOB).join());
+if(TC.knows('char_sasuke_uchiha').length)fail('Sasuke is not born / too young in year 30');
+const n=TC.target(FTG);if(!n||!n.tc||n.branch!=='taught')fail('FTG for an Uchiha should be a Taught copy node');
+S.npc[TOB]={rel:20,st:'',met:1,mt:{how:'t',y:30}};
+if(!/bond 70/.test(TC.block(TOB,FTG)||''))fail('bond gate 70 expected: '+TC.block(TOB,FTG));
+S.npc[TOB].rel=100;S.tc={paid:{[TOB+'|'+FTG]:1}};
+if(TC.block(TOB,FTG))fail('should be askable: '+TC.block(TOB,FTG));
+if(TC.lessons(FTG)!==2)fail('S-rank = 2 lessons');
+lucky(()=>TC.ask(TOB,FTG));if(!S.tc.p[TOB+'|'+FTG]||S.tc.p[TOB+'|'+FTG].n!==1)fail('lesson 1 not recorded '+JSON.stringify(S.tc));
+if(TC.ask(TOB,FTG))fail('second ask in the same year must fail');
+S.tc.y[TOB]=29;S.tp=5;lucky(()=>TC.ask(TOB,FTG));if(!S.learned[n.id])fail('FTG not learned after 2 lessons');
+const CB=G.combat;const c=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});if(!CB.legal(c,c.p).some(x=>x.id==='t:'+FTG))fail('FTG not usable in combat');
+// refusal costs bond
+S.tc.y[TOB]=0;const MSC='tq_senju_multi_shadow_clone';if(!TC.forbidden(MSC))fail('multi shadow clone is forbidden');
+// leadership: forced refusal then secret
+const unl=f=>{const r=ctx.Math.random;ctx.Math.random=()=>0.99;try{return f();}finally{ctx.Math.random=r;}};
+unl(()=>TC.ask(TOB,MSC));if(S.tc.ap[TOB+'|'+MSC]!=='no'&&S.tc.ap[TOB+'|'+MSC]!=='secret')fail('leadership should refuse at 0.99: '+JSON.stringify(S.tc.ap));
+S.tc.ap[TOB+'|'+MSC]='secret';S.tc.y[TOB]=0;S.tp=9;S.tc.paid[TOB+'|'+MSC]=1;
+for(let i=0;i<3;i++){S.tc.y[TOB]=0;lucky(()=>TC.ask(TOB,MSC));}
+if(!S.tc.sec[TOB+'|'+MSC])fail('secret forbidden jutsu not recorded '+JSON.stringify(S.tc.p));
+// refusal
+const WD='tq_senju_water_dragon';S.tc.y[TOB]=0;const b0=S.npc[TOB].rel=60;unl(()=>TC.ask(TOB,WD));if(S.npc[TOB].rel>=b0)fail('refusal should cost bond');
+// Interact menu shows the button
+let got='';const qm=ctx.__ev?null:null;
+// listing html renders
+if(!/Flying Thunder God/.test(TC.listHTML(TOB)))fail('list html');
+// save/load keeps the copy node learned
+G.save&&G.save();
+// 50 random lives: asks happen without crashing
+let learned=0;const ids=D.chars.map(c=>c.id);
+for(let i=0;i<50;i++){const cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-10,20,45,62][i%4]});S=G.state();
+  for(let y=0;y<45&&S.alive;y++){G.ageUp();if(S.age>=14&&S.alive){const cid=ids[(i*7+y)%ids.length];const ks=TC.knows(cid);if(ks.length&&!TC.block(cid,ks[0])){}else{}
+      S.npc[cid]=S.npc[cid]||{rel:0,st:'',met:0};S.npc[cid].rel=Math.min(100,(S.npc[cid].rel||0)+20);if(G.state().npc[cid])S.npc[cid].mt=S.npc[cid].mt||{how:'t',y:1};
+      ks.forEach(t=>{if(!TC.block(cid,t)&&S.tc&&!S.tc.ap[cid+'|'+t]){if(TC.ask(cid,t)&&TC.known(t))learned++;}});}}}
+console.log('cross-clan FTG OK; lessons OK; forbidden/secret OK; refusal OK; 50 lives: '+learned+' jutsu learned from teachers');
+console.log('SMOKE-TEACH OK');

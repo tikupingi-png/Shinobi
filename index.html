@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.57';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.58';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10091,6 +10091,211 @@ var _bbWH=wtHTML;wtHTML=function(){var h=_bbWH.apply(this,arguments);try{if(S){v
 var _bbWA=wtAct;wtAct=function(g){if(g==='bb'){bbOpen('war');return;}return _bbWA.apply(this,arguments);};WT.act=wtAct;
 window.BB=BB;BB.s=bbS;BB.entries=bbEntries;BB.side=bbSide;BB.html=bbHTML;BB.total=bbTotal;BB.grade=bbMyGrade;BB.deed=bbDeed;BB.find=bbFind;BB.year=bbYear;BB.flee=bbFlee;BB.spy=function(f){bbSpy=f;};BB.open=bbOpen;
 
+/* ---------- Learn jutsu from people (teach.js, v0.5.52+) ----------
+   Tiku (Dec 18): you can learn real jutsu, even S-rank and even from outside your clan (an Uchiha can learn Flying Thunder God
+   from Tobirama), but only from someone who actually knows it, who likes you enough, and who agrees to teach you.
+   tc* prefix, state S.tc = {y:{cid:year asked}, p:{key:{c,n,need,ok}}, ap:{key:'ok'|'secret'|'no'}, sec:{key:{y,c}}, owe:{cid:{y,k}}, paid:{key:1}}
+   - 📜 Ask to learn in a canon character's 💬 Interact menu lists only the jutsu that person really knows at their current age.
+   - Bond gates: D-B 30, A 50, S 70, forbidden 85. Clan secrets of another clan: marry into that clan or bond 85.
+   - The teacher decides (personality, village, clan, reputation, rivalry); one ask or lesson a year per teacher; a refusal costs bond.
+   - Forbidden jutsu also need the Kage or council (a Kage approves their own); learning one anyway is a secret that can come out.
+   - Lessons: D-B 1, A 1, S 2, forbidden S 3. Partial progress is kept. Mastery still gates the jutsu (your level and nature mastery).
+   - Some teachers ask a price first: ryō, a mission for them, or a promise they call in later.
+   A jutsu from another clan's tree arrives as a copy node in the "📜 Taught jutsu" branch (open node, src 'taught', hidden from the Library). */
+var TC_GATE={D:30,C:30,B:30,A:50,S:70},TC_FORB_GATE=85,TC_SECRET_GATE=85,TC_LESSONS={D:1,C:1,B:1,A:1,S:2},TC_FORB_LESSONS=3;
+var TC_FORBID={tq_uzumaki_reaper_death_seal:1,tq_sarutobi_reaper_pact:1,tq_senju_multi_shadow_clone:1,tq_shimura_cursed_seal_of_sealing:1,tq_chinoike_blood_oath:1};
+/* canon jutsu people know that the data did not list (existing tech ids, or new ones below) */
+var TC_T={
+ tq_tc_toad_summon:{n:'Summoning: Gamabunta',r:'A',t:'ninjutsu',na:null,c:150,cd:4,e:[{k:'d',p:820,s:'ninjutsu'},{k:'t',s:'stagger',c:0.6,t:1}],p:820,d:'The chief toad lands on the battlefield with a blade the size of a tree. 820 power.',cl:'canon',g:'off'},
+ tq_tc_toad_oil_flame:{n:'Toad Oil Flame Bullet',r:'B',t:'ninjutsu',na:'fire',c:80,cd:2,e:[{k:'d',p:330,s:'ninjutsu'},{k:'t',s:'burning',c:0.7,t:3}],p:330,d:'Toad oil set alight by Fire Release: a burning flood. 330 power.',cl:'canon',g:'off'},
+ tq_tc_needle_jizo:{n:'Wild Lion’s Mane',r:'B',t:'ninjutsu',na:null,c:60,cd:2,e:[{k:'s',v:300,t:2},{k:'d',p:220,s:'ninjutsu'}],p:220,d:'Chakra-stiffened hair wraps you like a mane of needles: shield 300 and a counter-lash.',cl:'canon',g:'def'},
+ tq_tc_snake_hands:{n:'Hidden Shadow Snake Hands',r:'B',t:'ninjutsu',na:null,c:70,cd:2,e:[{k:'d',p:300,s:'ninjutsu'},{k:'t',s:'poisoned',c:0.6,t:3}],p:300,d:'Snakes burst from your sleeves and bite. 300 power, may poison.',cl:'canon',g:'off'},
+ tq_tc_manda:{n:'Summoning: Manda',r:'A',t:'ninjutsu',na:null,c:160,cd:4,e:[{k:'d',p:860,s:'ninjutsu'},{k:'t',s:'bound',c:0.5,t:1}],p:860,d:'The great serpent Manda, who demands a hundred sacrifices for each summoning. 860 power, may bind.',cl:'canon',g:'off'},
+ tq_tc_paper_shuriken:{n:'Paper Shuriken',r:'B',t:'ninjutsu',na:null,c:60,cd:2,e:[{k:'d',p:300,s:'ninjutsu'},{k:'t',s:'bleeding',c:0.6,t:3}],p:300,d:'Sheets of chakra paper folded into razor shuriken. 300 power.',cl:'canon',g:'off'},
+ tq_tc_shikigami_dance:{n:'Dance of the Shikigami',r:'A',t:'ninjutsu',na:null,c:150,cd:4,e:[{k:'d',p:780,s:'ninjutsu'},{k:'s',v:300,t:2}],p:780,d:'A storm of paper wings that cuts, binds and shields its maker. 780 power, shield 300.',cl:'canon',g:'off'},
+ tq_tc_ibuse:{n:'Summoning: Ibuse',r:'A',t:'ninjutsu',na:null,c:150,cd:4,e:[{k:'d',p:640,s:'ninjutsu'},{k:'t',s:'poisoned',c:0.9,t:4}],p:640,d:'The poison salamander Ibuse breathes a toxic fog. 640 power, strong poison.',cl:'canon',g:'off'},
+ tq_tc_hell_stab:{n:'Hell Stab: Four Fingers',r:'A',t:'ninjutsu',na:'lightning',c:140,cd:3,e:[{k:'d',p:880,s:'ninjutsu'},{k:'t',s:'bleeding',c:0.6,t:3}],p:880,d:'Four fingers wrapped in black-tipped lightning pierce like a spear. 880 power.',cl:'canon',g:'off'},
+ tq_tc_weighted_boulder:{n:'Earth Release: Weighted Boulder',r:'A',t:'ninjutsu',na:'earth',c:130,cd:3,e:[{k:'d',p:520,s:'ninjutsu'},{k:'t',s:'slowed',c:0.9,t:3}],p:520,d:'One touch makes the target many times heavier. 520 power, slows hard.',cl:'canon',g:'deb'},
+ tq_tc_rock_fist:{n:'Earth Release: Iron Rock Fist',r:'B',t:'taijutsu',na:'earth',c:60,cd:2,e:[{k:'d',p:310,s:'taijutsu'}],p:310,d:'A fist hardened into stone. 310 power.',cl:'canon',g:'off'}};
+var TC_KNOW={
+ char_tobirama_senju:['tq_senju_shadow_clone','tq_tr_senju_water_release_water_formation_wall'],
+ char_minato_namikaze:['tq_namikaze_flying_thunder_step','tq_tr_namikaze_guiding_thunder','tq_uzumaki_reaper_death_seal','tq_uzumaki_eight_trigrams_seal','tq_senju_shadow_clone'],
+ char_kushina_uzumaki:['tq_uzumaki_uzumaki_sealing_method','tq_tr_uzumaki_barrier_canopy_method_formation'],
+ char_hiruzen_sarutobi:['tq_tr_sarutobi_summoning_monkey_king_enma','tq_sarutobi_shadow_clone','tq_tr_sarutobi_professor_s_five_element_combo','tq_tr_sarutobi_fire_release_flame_dragon'],
+ char_kakashi_hatake:['tq_tr_hatake_lightning_blade','tq_tr_hatake_summoning_ninken_pack','tq_senju_shadow_clone','tq_uchiha_great_fireball'],
+ char_jiraiya:['tq_tc_toad_summon','tq_tc_toad_oil_flame','tq_tc_needle_jizo','tq_senju_shadow_clone','tq_uzumaki_four_symbols_seal'],
+ char_orochimaru:['tq_tc_snake_hands','tq_tc_manda'],
+ char_konan:['tq_tc_paper_shuriken','tq_tc_shikigami_dance'],
+ char_hanzo_ame:['tq_tc_ibuse'],
+ char_third_raikage:['tq_tc_hell_stab','tq_yotsuki_lightning_armor'],
+ char_onoki_tsuchikage:['tq_tc_weighted_boulder','tq_dust_ray','tq_dust_primitive'],
+ char_mu_tsuchikage:['tq_dust_cone','tq_dust_twin'],
+ char_kitsuchi:['tq_tc_rock_fist'],
+ char_kurotsuchi:['tq_terumi_lava_spit'],
+ char_obito_uchiha:['tq_uchiha_great_fireball'],
+ char_mikoto_uchiha:['tq_uchiha_great_fireball'],
+ char_rin_nohara:['tq_senju_mystical_palm','tq_senju_adv_mystical_palm'],
+ char_tsunade_senju:['tq_senju_mystical_palm'],
+ char_shisui_uchiha:['tq_uchiha_great_fireball'],
+ char_itachi_uchiha:['tq_uchiha_great_fireball','tq_senju_shadow_clone']};
+var TC_KIND=/\b(gentle|kind|warm|warm-hearted|generous|caring|cheerful|wise|patient|selfless|fair|honest|optimistic|earnest|playful|relaxed|devoted|merciful|teasing)\b/;
+var TC_HARD=/\b(proud|stern|cold|suspicious|secretive|severe|uncompromising|aloof|bitter|resentful|traditional|ruthless|tight-lipped|remote|demanding|calculating|cunning)\b/;
+var TC_PRICE=/\b(cold|curious|ruthless|calculating|cunning|brilliant|proud|demanding|lecherous|hungry|thirsty)\b/;
+var TC_NODE={},TC_TECH={}; // copy node id -> node; tech id -> origin {n (node), cl (clan id or null)}
+(function(){
+  Object.keys(TC_T).forEach(function(k){TC_T[k].x=1;if(!D.techs[k])D.techs[k]=TC_T[k];});
+  OPEN_BR.taught='📜 Taught jutsu';
+  D.clans.forEach(function(c){(c.nodes||[]).forEach(function(n){if(n.type!=='technique')return;(n.technique_ids||[]).forEach(function(t){if(!TC_TECH[t])TC_TECH[t]={n:n,cl:c.id};});});});
+  var all={};D.chars.forEach(function(c){var r=(typeof CA_RAW!=='undefined'&&CA_RAW[c.id])||c;((r.techs)||[]).forEach(function(t){all[t]=1;});});
+  Object.keys(TC_KNOW).forEach(function(k){TC_KNOW[k].forEach(function(t){all[t]=1;});});
+  Object.keys(all).forEach(function(t){tcMakeCopy(t);});
+})();
+function tcCopyId(t){var o=TC_TECH[t];return o?'tc_'+o.n.id:'tc_x_'+t;}
+function tcMakeCopy(t){
+  var T=D.techs[t];if(!T||T.t==='mangekyo')return null;var id=tcCopyId(t);if(OPEN_BY_ID[id])return OPEN_BY_ID[id];
+  var o=TC_TECH[t],r=(o&&o.n.requirements)||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
+  if(o&&(o.n.branch||'').indexOf('mangekyo')===0)return null;
+  var n={id:id,type:'technique',name:T.n,rank:(o&&o.n.rank)||T.r,branch:'taught',technique_ids:[t],requires:[],requirements:{min_level:1,min_stats:{},kekkei_genkai:kgs},sp_cost:0,open:1,src:'taught',tc:1,tcFrom:o?o.cl:null,effects:o?o.n.effects:null};
+  OPEN_NODES.push(n);OPEN_BY_ID[id]=n;TC_NODE[id]=n;return n;}
+/* not in the Library; Taught nodes keep their own order (no name-matched jutsu families) */
+var _tcLib=libList;libList=function(){return _tcLib.apply(this,arguments).filter(function(n){return !n.tc;});};
+try{var _tcJI=jfIndex;jfIndex=function(clan){if(JF_IDX[clan])return JF_IDX[clan];var ix=_tcJI.apply(this,arguments);Object.keys(ix).forEach(function(k){ix[k]=ix[k].filter(function(n){return !n.tc;});if(!ix[k].length)delete ix[k];});return ix;};
+  var _tcJG=jfGroups;jfGroups=function(n){return n&&n.tc?[]:_tcJG.apply(this,arguments);};}catch(e){}
+var _tcBlock=nodeBlock;nodeBlock=function(n){if(n&&n.tc){if(S.learned[n.id])return 'learned';return 'Learn it from someone who knows it (📜 Ask to learn)';}return _tcBlock.apply(this,arguments);};
+function tcS(){if(!S)return null;var t=S.tc;if(!t||typeof t!=='object')t=S.tc={};['y','p','ap','sec','owe','paid'].forEach(function(k){if(!t[k]||typeof t[k]!=='object')t[k]={};});return t;}
+/* the node you would actually learn: your own clan's node or a Library node if you can reach it, else the Taught copy */
+function tcTarget(t){var own=null;try{own=nodeForTech(t);}catch(e){}if(own&&!own.tc&&(!own.open||own.src!==S.clan))return own;return OPEN_BY_ID[tcCopyId(t)]||tcMakeCopy(t);}
+function tcKnown(t){var n=tcTarget(t);if(n&&S.learned[n.id])return true;var c=OPEN_BY_ID[tcCopyId(t)];if(c&&S.learned[c.id])return true;var o=TC_TECH[t];return !!(o&&S.learned[o.n.id]);}
+function tcStageMax(cid){var st=typeof caStage==='function'?caStage(cid):'peak';return {child:-1,student:-1,genin:1,chunin:2,jonin:3,peak:4,elder:4}[st];}
+function tcKnows(cid){ // the jutsu this person really knows right now (age-aware)
+  var c=CHAR[cid];if(!c)return [];var out=[],seen={},mx=tcStageMax(cid);if(mx==null)mx=4;
+  function add(t){if(seen[t]||!D.techs[t]||D.techs[t].t==='mangekyo')return;var T=D.techs[t];if('DCBAS'.indexOf(T.r)>mx)return;seen[t]=1;out.push(t);}
+  (c.techs||[]).forEach(add);(TC_KNOW[cid]||[]).forEach(add);
+  return out.filter(function(t){return !!tcTarget(t);});}
+function tcRank(t){var n=tcTarget(t);return (n&&n.rank)||D.techs[t].r;}
+function tcForbidden(t){return !!TC_FORBID[t];}
+function tcSecret(t,cid){var o=TC_TECH[t];if(!o||!o.cl||o.cl===S.clan||o.cl==='clanless')return null;var T=D.techs[t];if(T.o||T.na||'AS'.indexOf(tcRank(t))<0)return null;return o.cl;}
+function tcSecretOK(cl,cid){if(!cl)return true;if(S.partner&&S.partner.alive&&S.partner.clan===cl)return true;return tcBond(cid)>=TC_SECRET_GATE;}
+function tcGate(t){return tcForbidden(t)?TC_FORB_GATE:TC_GATE[tcRank(t)]||30;}
+function tcLessons(t){var n=tcForbidden(t)&&tcRank(t)==='S'?TC_FORB_LESSONS:TC_LESSONS[tcRank(t)]||1;return n;}
+function tcBond(cid){var n=S.npc&&S.npc[cid],b=n?n.rel||0:0;(S.family||[]).forEach(function(f){if(f.charId===cid&&f.alive!==false)b=Math.max(b,f.rel||0);});if(S.partner&&S.partner.alive&&S.partner.charId===cid)b=Math.max(b,S.partner.rel||0);return b;}
+function tcAddBond(cid,d){var n=npc(cid);n.rel=clamp((n.rel||0)+d,-100,100);(S.family||[]).forEach(function(f){if(f.charId===cid)f.rel=clamp((f.rel||0)+d,0,100);});}
+function tcDead(cid){return !canonAlive(cid)||(S.killed&&S.killed[cid]!=null)||!!(S.npc&&S.npc[cid]&&S.npc[cid].dead);}
+function tcCanTeach(cid){if(tcDead(cid))return 'has died';if(!isMet(CHAR[cid]))return 'you have not met them';var st=typeof caStage==='function'?caStage(cid):'peak';if(st==='child'||st==='student')return 'is too young to teach';return null;}
+function tcHostile(cid){var v=CHAR[cid].village;if(!v||v===S.village||v==='village_none')return false;try{if(wdAtWar(v))return true;if(wdRel(v)<=-40)return true;}catch(e){}return false;}
+function tcIsSensei(cid){return !!(S.team&&S.team.sensei&&S.team.sensei.id===cid);}
+function tcFamily(cid){return (S.family||[]).some(function(f){return f.charId===cid&&f.alive!==false;})||!!(S.partner&&S.partner.alive&&S.partner.charId===cid);}
+function tcChance(cid,t){ // 0.05-0.95: will they agree to teach this?
+  var c=CHAR[cid],tr=(c.traits||[]).join(' '),p=0.5+(tcBond(cid)-tcGate(t))/60,why=[];
+  if(TC_KIND.test(tr)){p+=0.1;}if(TC_HARD.test(tr)){p-=0.1;}
+  if(c.village===S.village)p+=0.1;else if(c.village&&c.village!=='village_none')p-=0.1;
+  if(c.clan&&c.clan===S.clan)p+=0.1;
+  var mc=CLAN[S.clan];if(c.clan&&mc&&mc.rival&&mc.rival.clan===c.clan)p-=0.15; // old clan rivalries (Tobirama and an Uchiha)
+  if(tcSecret(t,cid))p-=0.1;if(tcForbidden(t))p-=0.1;
+  p+=Math.max(-0.15,Math.min(0.15,(S.rep||0)/400));
+  if(tcIsSensei(cid))p+=0.15;if(tcFamily(cid))p+=0.2;
+  if(S.tc&&S.tc.owe&&S.tc.owe[cid]&&S.tc.owe[cid].broke)p-=0.3;
+  return Math.max(0.05,Math.min(0.95,p));}
+function tcOdds(p){return p>=0.75?'likely':p>=0.5?'maybe':p>=0.25?'unlikely':'very unlikely';}
+function tcPriceOf(cid,t){ // some teachers want something first (fixed per teacher and jutsu)
+  var r=tcRank(t);if('AS'.indexOf(r)<0||tcFamily(cid))return null;var c=CHAR[cid],h=0,k=cid+t;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+  if(!TC_PRICE.test((c.traits||[]).join(' '))&&h%10>=3)return null;
+  return ['ryo','mission','promise'][h%3];}
+function tcPriceRyo(t){return tcRank(t)==='S'?25000:8000;}
+/* the leadership must approve forbidden jutsu (a Kage approves their own) */
+function tcLeaderOK(t,k){var tc=tcS();if(!tcForbidden(t))return true;if(S.rank==='kage')return true;return tc.ap[k]==='ok'||tc.ap[k]==='secret';}
+function tcAskLeaders(t,k,cid,then){var tc=tcS(),law=false;try{law=!!(window.CV&&CV.law&&CV.law('forbidden'));}catch(e){}
+  var kg=null;try{kg=kageOf(S.village,curYear());}catch(e){}var kb=kg&&kg.c?tcBond(kg.c.id):0;
+  var p=0.25+(RANK_IDX[S.rank]>=5?0.2:0)+Math.max(0,Math.min(0.25,(S.rep||0)/300))+kb/250-(law?0.3:0);p=Math.max(0.05,Math.min(0.9,p));
+  var who=kg&&kg.c?kg.c.name:'The council';
+  if(R()<p){tc.ap[k]='ok';log('📕 '+who+' allows you to study '+D.techs[t].n+' (a forbidden jutsu).','good');save();if(then)then();return;}
+  tc.ap[k]='no';log('📕 '+who+' refuses: '+D.techs[t].n+' stays forbidden to you'+(law?' (the forbidden-jutsu law).':'.'),'bad');save();render();
+  queueModal({title:'📕 Refused',text:who+' will not allow you to learn '+D.techs[t].n+'. You could still learn it in secret, if '+CHAR[cid].name+' agrees. If it comes out, it will cost you.',choices:[
+    {text:'🤫 Learn it in secret',fn:function(){tc.ap[k]='secret';save();if(then)then();}},{text:'Give up',fn:function(){}}]});}
+/* blockers shown in the list (null = you may ask) */
+function tcBlockOf(cid,t){var n=tcTarget(t);if(!n)return 'cannot be taught';if(tcKnown(t))return 'known';
+  var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'needs '+(D.kgs[kgs[j]]?D.kgs[kgs[j]].name:kgs[j]);
+  var mb=mtBlock(n);if(mb)return mb;
+  var g=tcGate(t),b=tcBond(cid);if(b<g)return 'bond '+g+' (now '+b+')';
+  var sc=tcSecret(t,cid);if(sc&&!tcSecretOK(sc,cid))return cname(sc)+' clan secret: marry into the clan or bond '+TC_SECRET_GATE;
+  if(tcForbidden(t)&&tcS().ap[cid+'|'+t]==='no')return 'forbidden: leadership refused';
+  return null;}
+function tcKey(cid,t){return cid+'|'+t;}
+function tcAskedThisYear(cid){var tc=tcS();return tc.y[cid]===curYear();}
+function tcAsk(cid,t){
+  if(!S||!S.alive)return false;var tc=tcS(),k=tcKey(cid,t),c=CHAR[cid],T=D.techs[t];if(!c||!T)return false;
+  var why=tcCanTeach(cid);if(why){toast(c.name+' '+why+'.');return false;}
+  if(tcAskedThisYear(cid)){toast(c.name+' already gave you their time this year.');return false;}
+  var bl=tcBlockOf(cid,t);if(bl){toast('Locked: '+bl);return false;}
+  if(!tcLeaderOK(t,k)){tcAskLeaders(t,k,cid,function(){tcAsk(cid,t);});return false;}
+  var pr=tc.p[k];
+  if(!pr){ // first time: the teacher decides
+    if(tcHostile(cid)){tc.y[cid]=curYear();tcAddBond(cid,-3);log('📜 '+c.name+' will not teach a shinobi of a village at odds with '+vname(c.village)+'.','bad');save();render();tcSay(c,'“Teach my enemy? No.”');return false;}
+    if(trainLeft()<=0){toast('No training left this year. Age up!');return false;}
+    var p=tcChance(cid,t);tc.y[cid]=curYear();
+    if(R()>=p){var d=ri(3,6);tcAddBond(cid,-d);S.tp=trainLeft()-1;log('📜 '+c.name+' refused to teach you '+T.n+' (bond −'+d+').','bad');save();render();tcSay(c,tcLine(c,'no')+' ('+T.n+': refused. Bond −'+d+'. Ask again next year.)');return false;}
+    var price=tcPriceOf(cid,t);
+    if(price&&!tc.paid[k]){tc.y[cid]=null;tcPrice(cid,t,price,function(){tc.paid[k]=1;tc.y[cid]=null;tcStart(cid,t);});return true;}
+    return tcStart(cid,t);}
+  return tcLesson(cid,t);}
+function tcStart(cid,t){var tc=tcS(),k=tcKey(cid,t);tc.p[k]=tc.p[k]||{c:cid,t:t,n:0,need:tcLessons(t),y0:curYear()};
+  if(tcForbidden(t)&&tc.ap[k]==='secret')tc.p[k].sec=1;return tcLesson(cid,t);}
+function tcLesson(cid,t){var tc=tcS(),k=tcKey(cid,t),pr=tc.p[k],c=CHAR[cid],T=D.techs[t];if(!pr)return false;
+  if(!useTrain())return false;tc.y[cid]=curYear();pr.n++;gainXP(20+S.level*2,'lesson');
+  if(pr.n<pr.need){log('📜 Lesson '+pr.n+'/'+pr.need+' of '+T.n+' with '+c.name+'.','info');save();render();tcSay(c,tcLine(c,'yes')+' (Lesson '+pr.n+' of '+pr.need+'. Come back next year.)');return true;}
+  var n=tcTarget(t);delete tc.p[k];S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;
+  if(pr.sec){tc.sec[k]={y:curYear(),c:cid,t:t};}
+  tcAddBond(cid,ri(3,6));
+  log('📜 '+c.name+' taught you '+T.n+' ('+n.rank+'-rank)'+(pr.sec?', in secret':'')+'.','good');
+  mtLearn(n.id,{hint:c.name,free:true});return true;}
+function tcPrice(cid,t,kind,done){var c=CHAR[cid],T=D.techs[t],cost=tcPriceRyo(t),rk=tcRank(t),nm=c.name.split(' ')[0];
+  var ch=[];
+  if(kind==='ryo')ch.push({text:'💰 Pay '+fmt(cost)+' ryō',fn:function(){if(S.ryo<cost){toast('Not enough ryō');return;}S.ryo-=cost;log('💰 You paid '+c.name+' '+fmt(cost)+' ryō for lessons.','info');done();}});
+  if(kind==='mission')ch.push({text:'⚔️ Do the job ('+rk+'-rank fight)',fn:function(){fight({kind:'duel',rank:rk,title:'📜 '+nm+'’s errand',enemy:genEnemy(rk),lethal:false,onEnd:function(r){try{if(r==='win'){log('📜 You did '+c.name+'’s job.','good');done();}else{log('📜 You failed '+c.name+'’s job. Ask again next year.','bad');tcS().y[cid]=curYear();save();render();}}catch(e){if(window.SL_DEBUG)throw e;}}});}});
+  if(kind==='promise')ch.push({text:'🤝 Promise a favour',fn:function(){tcS().owe[cid]={y:curYear(),t:t};log('🤝 You promised '+c.name+' a favour in return for '+T.n+'.','info');done();}});
+  ch.push({text:'Not now',fn:function(){}});
+  var txt={ryo:nm+' will teach you '+T.n+' for '+fmt(cost)+' ryō.',mission:nm+' wants a job done first: a '+rk+'-rank fight. Win it and the lessons start.',promise:nm+' will teach you '+T.n+' if you promise a favour, to be called in some day.'}[kind];
+  queueModal({title:'📜 '+c.name+'’s price',text:'“'+(c.hooks&&c.hooks.ask_favour||'Nothing is free.')+'” '+txt,choices:ch});}
+function tcLine(c,kind){var h=c.hooks||{};if(kind==='no')return '“'+(h.conflict||'No. Not you, not this.')+'”';return '“'+(h.ask_favour||'Watch closely.')+'”';}
+function tcSay(c,t){queueModal({title:'📜 '+c.name,text:t,choices:[{text:'OK'}]});}
+/* the list of jutsu a person can teach */
+function tcListHTML(cid){
+  var c=CHAR[cid],tc=tcS(),ts=tcKnows(cid),why=tcCanTeach(cid),asked=tcAskedThisYear(cid);
+  var h='<div class="muted" style="margin-bottom:6px">'+esc(c.name)+' can teach what they really know. Bond '+tcBond(cid)+' · one ask or lesson a year'+(asked?' (used this year)':'')+' · 🏋 '+trainLeft()+' training left.'+(tcHostile(cid)?' ⚠️ Their village is at odds with yours.':'')+'</div>';
+  if(why)return h+'<div class="card muted">'+esc(c.name)+' '+esc(why)+'.</div>';
+  if(!ts.length)return h+'<div class="card muted">'+esc(c.name)+' knows no jutsu they could teach you yet.</div>';
+  ts.sort(function(a,b){return 'DCBAS'.indexOf(tcRank(a))-'DCBAS'.indexOf(tcRank(b));}).forEach(function(t){var T=D.techs[t],k=tcKey(cid,t),pr=tc.p[k],bl=tcBlockOf(cid,t),rk=tcRank(t);
+    var tags=(tcForbidden(t)?' 📕 forbidden':'')+(tcSecret(t,cid)?' 🔒 '+cname(tcSecret(t,cid))+' secret':'')+(tcPriceOf(cid,t)&&!tc.paid[k]?' 💰 has a price':'');
+    var st,btn='';
+    if(bl==='known')st='✅ known';
+    else if(pr){st='📜 lesson '+pr.n+'/'+pr.need;btn='<button class="chip actchip" data-tc="'+esc(t)+'"'+(asked||trainLeft()<=0?' disabled':'')+'>Next lesson</button>';}
+    else if(bl)st='🔒 '+bl;
+    else{var p=tcChance(cid,t);st=tcLessons(t)+' lesson'+(tcLessons(t)>1?'s (one a year)':'')+' · '+tcOdds(p);btn='<button class="chip actchip" data-tc="'+esc(t)+'"'+(asked||trainLeft()<=0?' disabled':'')+'>📜 Ask</button>';}
+    h+='<div class="card" style="display:flex;align-items:center;gap:8px"><div class="grow"><b>'+esc(T.n)+'</b> <span class="muted">'+rk+'-rank'+tags+'</span><div class="muted">'+esc(st)+'</div></div>'+btn+'</div>';});
+  return h;}
+function tcMenu(cid){var c=CHAR[cid];if(!c)return;
+  queueModal({title:'📜 Learn from '+c.name,html:tcListHTML(cid),choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-tc]'),function(el){el.onclick=function(){var t=el.getAttribute('data-tc');modalOn=false;$('modal').classList.remove('on');modalQ=[];tcAsk(cid,t);};});}});}
+/* 📜 Ask to learn in the Interact menu (canon characters, and canon family by their character) */
+function tcCidOf(kind,id){if(kind==='c')return CHAR[id]?id:null;var f=null;try{f=socFam(id);}catch(e){}return f&&f.charId&&CHAR[f.charId]?f.charId:null;}
+var _tcMenu=socMenu;socMenu=function(kind,id){var cid=tcCidOf(kind,id);if(!cid)return _tcMenu.apply(this,arguments);
+  var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){var n=tcKnows(cid).length;
+      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-tcm="1">📜 Ask to learn<small>'+(n?n+' jutsu':'nothing to teach')+'</small></button></div>';
+      var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var el=$('mbox').querySelector('[data-tcm]');if(el)el.onclick=function(){modalOn=false;$('modal').classList.remove('on');modalQ=[];tcMenu(cid);};};}
+    return q.apply(this,arguments);};
+  try{return _tcMenu.apply(this,arguments);}finally{queueModal=q;}};
+/* yearly: secrets can come out, promised favours get called in, teachers who died leave lessons unfinished */
+function tcYear(){if(!S||!S.alive)return;var tc=tcS(),y=curYear();
+  Object.keys(tc.p).forEach(function(k){var p=tc.p[k];if(p&&tcDead(p.c)){log('🕯️ '+(CHAR[p.c]||{name:'Your teacher'}).name+' died before finishing your lessons in '+(D.techs[p.t]||{n:'a jutsu'}).n+'.','bad');delete tc.p[k];}});
+  Object.keys(tc.sec).forEach(function(k){var s=tc.sec[k];if(!s||s.out||y-s.y<1||R()>=0.06)return;s.out=y;S.rep=(S.rep||0)-15;if(typeof S.clanStanding==='number')S.clanStanding=Math.max(0,S.clanStanding-10);
+    var kg=null;try{kg=kageOf(S.village,y);}catch(e){}if(kg&&kg.c)tcAddBond(kg.c.id,-20);tcAddBond(s.c,-10);var fine=Math.min(S.ryo,10000);S.ryo-=fine;
+    log('📕 It came out that you secretly learned '+(D.techs[s.t]||{n:'a forbidden jutsu'}).n+' from '+(CHAR[s.c]||{name:'someone'}).name+'. Reputation −15, fined '+fmt(fine)+' ryō.','bad');});
+  Object.keys(tc.owe).forEach(function(cid){var o=tc.owe[cid];if(!o||o.done||o.broke||y-o.y<1||R()>=0.3)return;if(tcDead(cid)){o.done=1;return;}var c=CHAR[cid];
+    queueModal({title:'🤝 '+c.name+' calls in your promise',text:c.name+' taught you '+(D.techs[o.t]||{n:'a jutsu'}).n+'. Now they need a favour: a dangerous job.',choices:[
+      {text:'⚔️ Keep your word (fight)',fn:function(){fight({kind:'duel',rank:'A',title:'🤝 '+c.name.split(' ')[0]+'’s favour',enemy:genEnemy('A'),lethal:false,onEnd:function(r){o.done=1;tcAddBond(cid,r==='win'?10:4);log(r==='win'?'🤝 You kept your promise to '+c.name+'.':'🤝 You tried to keep your promise to '+c.name+'. They saw you try.','good');save();}});}},
+      {text:'💔 Break your promise',fn:function(){o.broke=1;tcAddBond(cid,-30);S.rep=(S.rep||0)-5;log('💔 You broke your promise to '+c.name+' (bond −30). Teachers will hear of it.','bad');save();render();}}]});});}
+var _tcAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW};
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -10256,7 +10461,7 @@ function boot(){
 }
 window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,mkSVG:mkSVG,mkRevealHTML:mkRevealHTML,gallery:gallery,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
-window.ShinobiLife.mku=MKU;window.ShinobiLife.msys=MSYS;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
+window.ShinobiLife.mku=MKU;window.ShinobiLife.teach=TC;window.ShinobiLife.msys=MSYS;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 boot();

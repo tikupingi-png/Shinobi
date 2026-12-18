@@ -1,5 +1,16 @@
 # Shindai — CHANGELOG
 
+## v0.5.58 — Learn jutsu from people (part 1: 📜 Ask to learn)
+- New 📜 **Ask to learn** button in a canon character's 💬 Interact menu (also on canon family). It lists only the jutsu that person really knows at their age, even from other clans: an Uchiha can learn from Tobirama.
+- Bond needed: D–B 30, A 50, S 70, forbidden 85. Another clan's secret A/S jutsu need you to marry into that clan or bond 85.
+- The teacher decides. Their personality, village, clan, old clan rivalries, your reputation, being your sensei or family all count, and the list shows how likely a yes is. Teachers from a village at war with yours refuse.
+- One ask or lesson a year per teacher, using one training. A refusal lowers your bond a little.
+- Lessons: D–A take 1, S takes 2 (one a year), forbidden S takes 3. Progress is kept. Your level and nature mastery still have to be high enough.
+- Some teachers ask a price first: ryō, a job (a fight), or a promise they call in later. Breaking a promise costs bond 30.
+- 📕 Forbidden jutsu (Multi Shadow Clone, Reaper Death Seal, Reaper's Pact, ...) also need the Kage or council's approval. A Kage approves their own. If refused you can learn in secret. It may come out later (reputation −15 and a fine).
+- Jutsu from another clan's tree go into a new "📜 Taught jutsu" branch of your skill tree.
+- New canon jutsu for teachers the data lacked: Jiraiya (Gamabunta, Toad Oil Flame Bullet, Wild Lion's Mane), Orochimaru (Snake Hands, Manda), Konan (Paper Shuriken, Dance of the Shikigami), Hanzō (Ibuse), Third Raikage (Hell Stab), Ōnoki (Weighted Boulder), Kitsuchi (Iron Rock Fist). Tobirama, Minato, Kushina, Hiruzen, Kakashi and others also know a few more canon jutsu.
+
 ## v0.5.57 — Weapons, part 3: weapon mastery and wear
 - Every weapon type has its own mastery, level 1 to 5. Using the weapon's move in fights raises it. Each level adds 5% damage to that weapon's moves.
 - Mastery 3 unlocks a new technique and mastery 5 a secret technique for each type (for example Katana: Crescent Moon Slash and Thousand Cuts Iaidō; Senbon: Needle Rain and Thousand Needle Death).
