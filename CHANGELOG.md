@@ -1,3 +1,6 @@
+## v0.5.106 — New app icon
+- Updated Shindai app icon across favicons, Apple touch icon, and PWA manifest icons with cache-busting.
+
 ## v0.5.105 — Senju Clan Rework (Zum)
 - Every Senju is born with exactly one guaranteed, equally likely bloodline: Wood Release, Tsunami Release, or Vitality Release (replaces the old capped multi-roll).
 - Wood Release now suppresses enemy chakra and Tailed-Beast power in combat; Senju + Wood Release activating Sage Mode awakens Wood Sage Mode (+60% Wood power, HP regen). Wood Release lost its fire weakness.
