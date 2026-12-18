@@ -1,8 +1,8 @@
 /* ---------- New kekkei genkai (newkg.js, v0.4.9): Explosion, Dust, Storm, Scorch, Swift, Crystal Release + Rinne Sharingan ----------
    Inlined after cleanup.js (NEWKG placeholder). Each has 10 jutsu (D to S) in its own branch, shown in any clan's tree once you
    have awakened it. Who can awaken it (rolled at birth as a hidden destiny, awakened later like other bloodlines):
-   Explosion (Iwa 6%), Dust (Iwa 1.5%, the Tsuchikage's line), Storm (Kumo 6%), Swift (Kumo 4%, Yotsuki 8%), Scorch (Suna 5%),
-   Crystal (anyone 2%, Yuki 5%). Rinne Sharingan: only someone who already has both the Rinnegan and the Sharingan (5% a year). */
+   Explosion (Iwa 20%), Dust (Iwa 20%, the Tsuchikage's line), Storm (Kumo 20%), Swift (Kumo 20%, Yotsuki included), Scorch (Suna 20%),
+   Crystal (anyone 20%, Yuki included). Rinne Sharingan: only someone who already has both the Rinnegan and the Sharingan (5% a year). */
 var NK_STG=function(a){return a.map(function(n,i){return {name:n,th:[0,20,40,65,85][i],fx:['Unlocks all '+'DCBAS'.charAt(i)+'-rank techniques of this kekkei genkai.']};});};
 var NK_KG={
  kg_explosion_release:{name:'Explosion Release (Bakuton)',jp:'爆遁',desc:'Chakra kneaded into clay or the body itself and detonated. Iwa’s Explosion Corps live by it. Art is an explosion.',st:['Spark','Fuse','Blast','Detonation','Ultimate Art'],br:'explosion',lab:'💥 Explosion Release'},
@@ -43,10 +43,10 @@ var _nkLib=libList;libList=function(){return _nkLib.apply(this,arguments).filter
 var _nkBlock=nodeBlock;nodeBlock=function(n){var b=_nkBlock.apply(this,arguments);if(b||!n||!n.nk)return b;var need='DCBAS'.indexOf(n.rank);return kgStage(n.nk)<need?D.kgs[n.nk].name.replace(/ \(.*/,'')+' stage '+D.kgs[n.nk].stages[need].name:null;};
 /* who can awaken them */
 function nkRoll(){if(!S)return;var v=S.village,c=S.clan,d=S.destiny=S.destiny||{};function add(kg,p,per){if(!d[kg]&&R()<p)d[kg]={per:per||0.1,cond:[]};}
-  if(v==='village_iwa'){add('kg_explosion_release',0.06);add('kg_dust_release',0.015,0.05);}
-  if(v==='village_kumo'){add('kg_storm_release',0.06);add('kg_swift_release',c==='clan_yotsuki'?0.08:0.04);}
-  if(v==='village_suna')add('kg_scorch_release',0.05);
-  add('kg_crystal_release',c==='clan_yuki'?0.05:0.02);}
+  if(v==='village_iwa'){add('kg_explosion_release',0.20);add('kg_dust_release',0.20,0.05);}
+  if(v==='village_kumo'){add('kg_storm_release',0.20);add('kg_swift_release',0.20);}
+  if(v==='village_suna')add('kg_scorch_release',0.20);
+  add('kg_crystal_release',0.20);}
 var _nkNL=newLife;newLife=function(o){var r=_nkNL.apply(this,arguments);try{nkRoll();}catch(e){}return r;};
 function nkYear(){if(!S||!S.alive)return;
   if(!hasKG('kg_rinne_sharingan')&&hasKG('kg_rinnegan')&&hasKG('kg_sharingan')&&R()<0.05)awaken('kg_rinne_sharingan','A third eye opens on your brow:');
