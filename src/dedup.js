@@ -45,7 +45,7 @@ function ddAllNodes(){var out=[];D.clans.forEach(function(c){(c.nodes||[]).forEa
   [typeof TR_N!=='undefined'?TR_N:null,typeof LP_N!=='undefined'?LP_N:null].forEach(function(arr){if(!arr)return;for(var j=arr.length-1;j>=0;j--)if(DD_NODE[arr[j].id])arr.splice(j,1);});
   // the removed techniques: gone from the game, canon characters use the kept one
   var used={};ddAllNodes().forEach(function(n){(n.technique_ids||[]).forEach(function(t){used[t]=1;});});
-  Object.keys(DD_TECH).forEach(function(t){if(!used[t]){delete D.techs[t];if(typeof TC_TECH!=='undefined')delete TC_TECH[t];if(typeof CLAN_TECH!=='undefined')delete CLAN_TECH[t];}});
+  Object.keys(DD_TECH).forEach(function(t){if(!used[t]){delete D.techs[t];if(typeof TC_TECH!=='undefined')delete TC_TECH[t];if(typeof CLAN_TECH!=='undefined')delete CLAN_TECH[t];[typeof FIGHT_END!=='undefined'?FIGHT_END:null,typeof SL_FE!=='undefined'?SL_FE:null,typeof SL_CRIP!=='undefined'?SL_CRIP:null,typeof SL_KIND!=='undefined'?SL_KIND:null].forEach(function(m){if(m&&t in m){if(!(DD_TECH[t] in m))m[DD_TECH[t]]=m[t];delete m[t];}});}});
   function mapList(a){if(!a)return a;var o=[];a.forEach(function(t){t=DD_TECH[t]||t;if(o.indexOf(t)<0)o.push(t);});return o;}
   D.chars.forEach(function(c){try{var ds=Object.getOwnPropertyDescriptor(c,'techs');if(ds&&!ds.get&&c.techs)c.techs=mapList(c.techs);}catch(e){}});
   if(typeof CA_RAW!=='undefined')Object.keys(CA_RAW).forEach(function(k){if(CA_RAW[k]&&CA_RAW[k].techs)CA_RAW[k].techs=mapList(CA_RAW[k].techs);});

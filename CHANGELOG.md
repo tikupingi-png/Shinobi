@@ -1,3 +1,8 @@
+## v0.5.100 — Eye-system QA fixes & world map restyle
+- Fixed 6 eye-system bugs (Zum QA): Izanagi eyS() init, Izanami combatAPI.doAction wrapper + spar log, jarred eye cancel no longer deletes the eye / wipes fields, jarred eye transplant cures blindness, 1-eyed Sharingan empty socket refill, Rinnegan right-socket swap.
+- dedup.js now auto-remaps stale seal technique IDs to their canonical counterparts.
+- World map modal restyled to a dark ink-and-gold Japanese scroll theme matching Tiku's mockup (Tum).
+
 ## v0.5.99 — Smoke regression & meet-record fixes
 - Removed two stale deduplicated technique IDs from seals.js (tq_tr_uzumaki_adamantine_sealing_chains and tq_tr_terumi_boil_release_skilled_mist; their canonical counterparts tq_uzumaki_chakra_chains and tq_terumi_skilled_mist remain active).
 - Fixed rasengan.js copying the runtime .x flag onto the two legacy data.js Spiralling Sphere aliases.

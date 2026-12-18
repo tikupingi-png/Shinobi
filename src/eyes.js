@@ -44,27 +44,31 @@ function eyTransplant(kg,from,d,hosp,ms){ // ms = msys's EMS context, restored f
   var risk=window.EY_DIRECT?0:eyRisk(kg,hosp),nm=(D.kgs[kg]||{}).name||kg;
   if(R()<risk){S.health=clamp(S.health-15,0,100);log('👁️ Your body rejected '+from+'’s '+nm+' ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.','bad');
     queueModal({title:'👁️ Transplant rejected',text:'How it happened: you had '+from+'’s '+nm+' transplanted'+(hosp?' in a hospital':'')+', and your body rejected them ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.',choices:[{text:'Continue'}]});return false;}
-  if(d&&d.ent){eyRestore(kg,d);eySockPlace(kg,from);return true;}
-  var had=hasKG(kg);S._eyD=d;S._msKill=ms;var r=_eyTE3(kg,from);if(r&&!had&&hasKG(kg))eySockPlace(kg,from);return r;}
-function eyTakeMenu(kg,from,d,ms){if(window.EY_DIRECT)return eyTransplant(kg,from,d,false,ms);var nm=(D.kgs[kg]||{}).name||kg,ch=[];
-  ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){eyTransplant(kg,from,d,false,ms);}});
-  if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){eyTransplant(kg,from,d,true,ms);}});
-  ch.push({text:'🫙 Keep them in a jar',fn:function(){eyJarAdd(kg,from,d);}});
-  ch.push({text:'Leave them',fn:function(){log('You left '+from+'’s eyes where they lay.','info');}});
+  if(d&&d.ent){eyRestore(kg,d);S.blind=false;eySockPlace(kg,from);return true;}
+  var had=hasKG(kg),emptySock=EY_SOCK.indexOf(kg)>=0&&(!eySock().L||!eySock().R);if(had&&emptySock&&!S.blind){eySockPlace(kg,from);log('👁️ You had '+from+'’s '+nm+' transplanted into your empty socket.','kg');return true;}
+  S._eyD=d;S._msKill=ms;var r=_eyTE3(kg,from);if(r&&(!had||emptySock)&&hasKG(kg))eySockPlace(kg,from);return r;}
+function eyTakeMenu(kg,from,d,ms,jarObj){if(window.EY_DIRECT)return eyTransplant(kg,from,d,false,ms);var nm=(D.kgs[kg]||{}).name||kg,ch=[];
+  function popJar(){if(!jarObj)return;var e=eyS(),ix=e.jar.indexOf(jarObj);if(ix>=0)e.jar.splice(ix,1);}
+  ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){popJar();eyTransplant(kg,from,d,false,ms);}});
+  if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){if(S.ryo<EY_HOSP){toast('Need '+fmt(EY_HOSP)+' ryō');return;}popJar();eyTransplant(kg,from,d,true,ms);}});
+  if(jarObj){ch.push({text:'🫙 Put back in the jar',fn:function(){}});}else{ch.push({text:'🫙 Keep them in a jar',fn:function(){eyJarAdd(kg,from,d);}});
+  ch.push({text:'Leave them',fn:function(){log('You left '+from+'’s eyes where they lay.','info');}});}
   queueModal({title:'👁️ '+from+'’s '+nm,text:'A transplant can fail: your body may reject the eyes. Medical ninjutsu, a hospital, or a Senju or Uzumaki body lower the risk.',choices:ch});}
 var _eyTE3=takeEyes;takeEyes=function(kg,from){
   var d=S&&S._eyD,ms=S&&S._msKill;
   var emsCase=ms&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&/sharingan/.test(kg||'');
-  var sell=hasKG(kg)&&!S.blind&&!(d&&(d.kgs||[]).some(function(k){return /mangekyo/.test(k);})&&!hasKG('kg_mangekyo_sharingan'));
+  var emptySock=EY_SOCK.indexOf(kg)>=0&&(!eySock().L||!eySock().R);
+  var sell=hasKG(kg)&&!S.blind&&!emptySock&&!(d&&(d.kgs||[]).some(function(k){return /mangekyo/.test(k);})&&!hasKG('kg_mangekyo_sharingan'));
   if(window.EY_DIRECT||emsCase||sell||!S||!S.alive){var had=S&&hasKG(kg),r=_eyTE3.apply(this,arguments);try{if(r&&!had&&hasKG(kg))eySockPlace(kg,from);}catch(e){}return r;}
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 /* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
 var EY_ARM_MAX=10;
-function eyJarAdd(kg,from,d){var e=eyS();e.jar.push({kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)||[kg],cid:(d&&d.cid)||null,y:curYear()});
-  log('🫙 You sealed '+from+'’s '+((D.kgs[kg]||{}).name||kg)+' in a jar (Bloodline tab).','kg');}
+function eyJarAdd(kg,from,d){var e=eyS(),j={kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)||[kg],cid:(d&&d.cid)||null,y:curYear()};
+  if(d&&d.ent){j.ent=d.ent;j.taken=d.taken;j.mast=d.mast;if(d.ms)j.ms=d.ms;if(d.ems)j.ems=d.ems;if(d.mk)j.mk=d.mk;}
+  e.jar.push(j);log('🫙 You sealed '+from+'’s '+((D.kgs[kg]||{}).name||kg)+' in a jar (Clan → Bloodline tab).','kg');}
 function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
 function eyJarAct(i,a){var e=eyS(),j=e.jar[i];if(!j||!S.alive)return;var nm=(D.kgs[j.kg]||{}).name||j.kg,d={n:j.from,lv:j.lv,kgs:j.kgs,cid:j.cid,ent:j.ent,taken:j.taken,mast:j.mast,ms:j.ms,ems:j.ems,mk:j.mk};
-  if(a==='t'){e.jar.splice(i,1);eyTakeMenu(j.kg,j.from,d,null);}
+  if(a==='t'){if(window.EY_DIRECT){e.jar.splice(i,1);eyTransplant(j.kg,j.from,d,false,null);}else eyTakeMenu(j.kg,j.from,d,null,j);}
   else if(a==='g'){e.jar.splice(i,1);S.clanStanding=clamp((S.clanStanding||0)+8,0,100);S.rep+=3;log('🫙 You gave '+j.from+'’s '+nm+' to your clan. Clan standing +8, reputation +3.','good');}
   else if(a==='a'){if(j.kg!=='kg_sharingan'||(e.arm||0)>=EY_ARM_MAX)return;e.jar.splice(i,1);var rk=eyArmRisk();
     if(R()<rk){S.health=clamp(S.health-10,0,100);log('🦾 The Sharingan in your arm rotted away ('+Math.round(rk*100)+'% risk without Hashirama cells). Health −10.','bad');}
@@ -85,7 +89,8 @@ if(typeof treeAction==='function'){var _eyTA=treeAction;treeAction=function(a,g)
 var EY_SOCK=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan'];
 function eySock(){var e=eyS();if(!e.sock){var o=EY_SOCK.filter(function(k){return hasKG(k);});e.sock={L:o[0]||null,R:o[1]||o[0]||null};}return e.sock;}
 function eyNm(kg){return kg?((D.kgs[kg]||{}).name||kg):'empty';}
-function eySockPlace(kg,from){if(EY_SOCK.indexOf(kg)<0)return;var sk=eySock();if(sk.L===kg||sk.R===kg)return;
+function eySockPlace(kg,from){if(EY_SOCK.indexOf(kg)<0)return;var sk=eySock();if(sk.L===kg&&sk.R===kg)return;
+  if(sk.L===kg){if(!sk.R)sk.R=kg;return;}if(sk.R===kg){if(!sk.L)sk.L=kg;return;}
   if(!sk.L&&!sk.R){sk.L=sk.R=kg;return;}if(!sk.L){sk.L=kg;return;}if(!sk.R){sk.R=kg;return;}
   if(sk.L===sk.R){sk.R=kg;log('👁️ '+from+'’s '+eyNm(kg)+' now sits in your right eye; your left eye keeps the '+eyNm(sk.L)+'.','kg');return;}
   queueModal({title:'👁️ Which eye?',text:'You have two eyes: left '+eyNm(sk.L)+', right '+eyNm(sk.R)+'. Where does '+from+'’s '+eyNm(kg)+' go? The eye it replaces goes into a jar.',choices:[
@@ -133,7 +138,7 @@ function eyCells(){return !!((S.ey&&S.ey.cells)||S.clan==='clan_senju');}
 function eyRinnePath(){if(hasKG('kg_rinnegan')||!hasKG('kg_eternal_mangekyo_sharingan'))return;var why=null;
   if(eyCells()&&R()<0.06)why='Your Eternal Mangekyō and '+(S.clan==='clan_senju'?'your Senju body':'the Hashirama cells in your body')+' fused: one eye turned into the Rinnegan.';
   else if(S.age>=50&&msEyeM()>=90&&R()<0.02)why='Near the end of your road, Indra’s and Asura’s chakra met inside you: one eye turned into the Rinnegan.';
-  if(why&&awaken('kg_rinnegan',why)){var sk=eySock();sk.R='kg_rinnegan';if(!sk.L)sk.L='kg_sharingan';}}
+  if(why&&awaken('kg_rinnegan',why)){var sk=eySock();if(sk.R&&sk.R!=='kg_sharingan'&&sk.R!=='kg_rinnegan'&&sk.R!==sk.L)eySwap('R','kg_rinnegan');else sk.R='kg_rinnegan';if(!sk.L)sk.L='kg_sharingan';}}
 var _eyY1=eyYear;eyYear=function(){_eyY1();if(S.alive)eyRinnePath();};
 /* 8. Tenseigan story path: no random roll any more. A Byakugan at stage 4+ may hear Hamura's call (4% a year, 8% for Hyūga / Ōtsutsuki);
    win the trial on the moon and the Byakugan becomes the Tenseigan. */
@@ -236,7 +241,7 @@ function izSpendOwn(why){var e=eyS(),sk=eySock(),both=sk.L==='kg_sharingan'&&sk.
 function izPay(why){var e=eyS();if(e.arm>0){e.arm--;e.dark=(e.dark||0)+1;log('🦾 One Sharingan in your arm closed for good ('+why+'). '+e.arm+' left.','kg');return 'arm';}
   if(izEyes()){izSpendOwn(why);return 'eye';}return null;}
 var _izDie=die;die=function(cause){
-  try{var e=S&&S.alive&&S.ey;if(e&&!e.izOff&&IZ_CAUSE.test(String(cause||''))&&izUses()){var how=izPay('Izanagi');
+  try{var e=S&&S.alive&&eyS();if(e&&!e.izOff&&IZ_CAUSE.test(String(cause||''))&&izUses()){var how=izPay('Izanagi');
     if(how){S.health=40;S.ey.iz=(S.ey.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
       log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
       queueModal({title:'🌀 Izanagi',text:'How it happened: '+cause+'. As you fell, '+(how==='arm'?'a Sharingan in your arm':'your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});
@@ -248,8 +253,9 @@ FIGHT_END.tq_izanami=0.9;try{if(typeof SL_KIND!=='undefined')SL_KIND.tq_izanami=
 var _izPF=playerFighter;playerFighter=function(){var f=_izPF.apply(this,arguments);try{if(f&&izEyes()&&!f.moves.some(function(m){return m.tid==='tq_izanami';})){var m=mkMove('tq_izanami');if(m)f.moves.push(m);}}catch(x){}return f;};
 try{combatAPI.playerFighter=playerFighter;}catch(x){}
 var _izDo=doAction;doAction=function(c,f,o,act){var r=_izDo.apply(this,arguments);
-  try{if(f&&f.isP&&act==='t:tq_izanami'&&!c.izPaid){c.izPaid=1;f.moves=f.moves.filter(function(m){return m.tid!=='tq_izanami';});if(!c.spar){izSpendOwn('Izanami');S.ey.izm=(S.ey.izm||0)+1;}c.log.push('🌑 Izanami took the price: one Sharingan eye.');}}catch(x){}
+  try{if(f&&f.isP&&act==='t:tq_izanami'&&!c.izPaid){c.izPaid=1;f.moves=f.moves.filter(function(m){return m.tid!=='tq_izanami';});if(!c.spar){izSpendOwn('Izanami');eyS().izm=(eyS().izm||0)+1;c.log.push('🌑 Izanami took the price: one Sharingan eye.');}}}catch(x){}
   return r;};
+try{combatAPI.doAction=doAction;}catch(x){}
 var _izAI=aiPick;aiPick=function(c,f){var a=_izAI.apply(this,arguments);if(a==='t:tq_izanami'&&f&&f.isP)a='basic';return a;}; // auto-resolve never spends your eye
 try{combatAPI.aiPick=aiPick;}catch(x){}
 var _izNT=techPool;techPool=function(){return _izNT.apply(this,arguments).filter(function(id){return id!=='tq_izanami';});};
