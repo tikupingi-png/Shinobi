@@ -1,5 +1,14 @@
 # Shindai — CHANGELOG
 
+## v0.5.91 — New look (ink-brush dark mode)
+- The whole game is restyled after Tiku's mockup: charcoal background with red ink washes, deep red and gold, gold-bordered cards and buttons, gold brush-script headings, the year shown on a red brush stroke.
+- Bottom bar: icon tabs (the active one glows gold) and a round red AGE +1 button with a gold ring, raised in the centre.
+- Missions: gold rank badges, a › on missions you can take and a 🔒 on locked ones.
+- Pop-ups: brush titles, and Close / Back buttons are big red buttons.
+- 📕 Bingo book looks like a wanted book: big red BINGO BOOK title, gold frame, red-edged wanted cards.
+- 🗺️ World map: red scroll banner title, framed Map / Villages / Wars / Forces tabs, gold-framed parchment map, and a new "📜 Your name in every village" grid: your home village shows how well known you are (from your fame), other villages show "Wanted · X ryō" when they have a bounty on you, "Ally", or Known / Rumoured / Unknown from your fame.
+- The skill tree sits on an ink background. Headings use the free Kaushan Script brush font (falls back to a plain script font offline).
+
 ## v0.5.90 — Fix eye crash in fights
 - Fix: a rare crash in fights ("Cannot read properties of null") when your Mangekyō was gone mid-fight (eyes stolen, sent to a jar, or a heir switch). Eye actions now just disappear from the menu instead.
 

@@ -81,7 +81,11 @@ function mnPol(){var el=$('p4scr');if(!el||!el.querySelector)return;var t=el.que
 function mnWatch(){if(typeof MutationObserver==='undefined'||MN.obs)return;var hook=function(){var el=$('p4scr');if(el&&!el._mnObs){el._mnObs=new MutationObserver(function(){try{mnPol();}catch(e){}});el._mnObs.observe(el,{childList:true});try{mnPol();}catch(e){}}};
   MN.obs=new MutationObserver(hook);MN.obs.observe(document.body,{childList:true});hook();}
 /* Pop-ups: action buttons stay in view (sticky footer), fight titles name the enemy, no doubled title line in the fight log */
-function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector||bx.querySelector('.m-ft,.mn-done'))return;
+function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector)return;bx.classList.toggle('mn-bingo',!!bx.querySelector('#bb-x'));
+  Array.prototype.forEach.call(bx.querySelectorAll('button.btn'),function(b){if(/^\s*(✕\s*)?(Close|Back|Done)\s*$/i.test(b.textContent||''))b.classList.add('mn-close');});
+  bx.classList.toggle('mn-world',!!bx.querySelector('[data-wdt]'));
+  if(bx.querySelector('.wd-map')&&!bx.querySelector('.mn-names'))try{mnNames(bx);}catch(e){}
+  if(bx.querySelector('.m-ft,.mn-done'))return;
   var ks=Array.prototype.slice.call(bx.children),tr=[];for(var i=ks.length-1;i>=0;i--){if(ks[i].tagName==='BUTTON'&&ks[i].classList.contains('btn'))tr.unshift(ks[i]);else break;}
   var h3=bx.querySelector('h3'),sides=bx.querySelectorAll('.cb-side');
   if(h3&&sides.length>1){var en=(sides[1].querySelector('b')||{}).textContent||'',tt=(h3.textContent||'').replace(/^⚔️\s*/,'').trim();
@@ -89,6 +93,17 @@ function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector||bx.querySelector(
     var lg=bx.querySelector('.cb-log');if(lg&&lg.firstChild&&(lg.firstChild.textContent||'').trim()===(h3.firstChild&&h3.firstChild.textContent||'').trim())lg.firstChild.style.display='none';}
   var mk=document.createElement('i');mk.className='mn-done';mk.style.display='none';bx.appendChild(mk);
   if(!tr.length||tr.length>5)return;var ft=document.createElement('div');ft.className='m-ft';tr.forEach(function(b){ft.appendChild(b);});bx.insertBefore(ft,mk);}
+/* World map: "Your name in every village" (from your fame and the bounties each village has on you) */
+function mnNames(bx){if(!S)return;var fame=typeof fmFame==='function'?fmFame():0,bb=null;try{bb=typeof bbS==='function'?bbS():null;}catch(e){}
+  var w=typeof wdEnsure==='function'?wdEnsure():{ally:{}},vs=[S.village].concat(typeof wdVillages==='function'?wdVillages():[]);
+  var h='<div class="mn-names"><div class="mn-nt">📜 Your name in every village</div><div class="mn-ng">'+vs.map(function(v){var V=VILLAGES[v]||{},home=v===S.village,bo=bb&&bb.b&&bb.b[v]||0,lab,cls='';
+    if(home){lab=fame>=65?'Legend':fame>=45?'Known':fame>=25?'Known a little':'Unknown';cls='home';}
+    else if(bo>0){lab='Wanted · '+fmt(bo)+' ryō';cls='want';}
+    else if(w.ally&&w.ally[v]){lab='Ally';cls='ally';}
+    else lab=fame>=65?'Known':fame>=45?'Rumoured':'Unknown';
+    return '<div class="mn-nc '+cls+'"><b>'+(V.e||'')+' '+esc(V.s||V.n||v)+(home?' (home)':'')+'</b><span>'+esc(lab)+'</span></div>';}).join('')+'</div></div>';
+  var ft=bx.querySelector('.m-ft');var tr=Array.prototype.slice.call(bx.children).filter(function(e){return e.tagName==='BUTTON';});var at=ft||tr[0];
+  if(at)at.insertAdjacentHTML('beforebegin',h);else bx.insertAdjacentHTML('beforeend',h);}
 function mnModalWatch(){var bx=$('mbox');if(!bx||typeof MutationObserver==='undefined'||bx._mnObs)return;bx._mnObs=new MutationObserver(function(){try{mnModal();}catch(e){}});bx._mnObs.observe(bx,{childList:true});}
 /* v0.5.88 (Tiku): the Bloodline tab becomes the 🏯 Clan tab (internal tab key stays 'blood'). Everything about your clan lives here:
    clan head powers or clan life (library, clan missions…), clan standing, clan treasure weapon, clan relations, Clan politics (Kage),
