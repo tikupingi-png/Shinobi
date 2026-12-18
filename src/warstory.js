@@ -47,7 +47,7 @@ function wyOpen(war){var t=wyS(),why=wyWhy(war),by=wyBy(war),y=curYear(),V=VILLA
   if(typeof tlAdd==='function')tlAdd('📜 '+wyThe(a)+' begins.','bad');log('📜 '+wyThe(a)+' begins. '+(why?'Why: '+why:''),'bad');
   var intro='';try{if(typeof wyCast==='function'){wyCast(war,a);intro=wyCastIntro(a);if(intro)a.ch[0].t+=' '+intro.replace(/\n+/g,' ').trim();}}catch(e){if(window.SL_DEBUG)throw e;}
   wyQ({title:'📜 '+a.n,tag:'War begins · '+y,text:open+(why?'\n\nWhy: '+why:'')+intro+'\n\n'+txt,choices:ch},true);return a;}
-var wySpy=null;function wyQ(m,first){if(wySpy)wySpy(m);if(first&&modalOn&&!HEADLESS){modalQ.unshift(m);return;}queueModal(m);}
+var wySpy=null,wyDefer=false,wyLater=[];function wyQ(m,first){if(wySpy)wySpy(m);if(wyDefer&&!HEADLESS){wyLater.push(m);return;}if(first&&modalOn&&!HEADLESS){modalQ.unshift(m);return;}queueModal(m);}
 /* ----- what the fronts look like now ----- */
 function wySnap(war,a){a=a||wyArc(war.k);if(!a)return;war.fronts.forEach(function(v){if(a.fr.indexOf(v)<0)a.fr.push(v);a.snap[v]=Math.round(wtStr(war,v));});
   if(war.kind==='c'){var m=wmEnsure(war.w);if(m&&m.fd)Object.keys(m.fd).forEach(function(v){if(a.fw[v]!=null)return;a.fw[v]=m.fw&&m.fw[v]?1:0;wyAdd(a,(a.fw[v]?'🏆 The '+wtFrontName(war,v)+' is won.':'💀 The '+wtFrontName(war,v)+' collapsed.'));});}
@@ -91,8 +91,8 @@ function wyCheck(yearly){if(!S||!S.alive||S.village==='village_none')return;var 
     if(yearly&&a.s<curYear()&&a.ly!==curYear()){a.ly=curYear();wyAdd(a,'📅 '+wyFrontsLine(war)+'.');}});
   Object.keys(t.a).forEach(function(k){if(!on[k]){t.done=t.done||{};t.done[k]=1;wyEnd(t.a[k]);}});}
 var _wyAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_wyAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wyCheck(true);}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
-/* wars declared during the year open at once; a world war whose last front closes ends at once */
-if(typeof wdStartWar==='function'){var _wyStart=wdStartWar;wdStartWar=function(){var x=_wyStart.apply(this,arguments);try{wyCheck(false);}catch(e){if(window.SL_DEBUG)throw e;}return x;};}
+/* wars declared during the year open at once (the opening pop-up waits in the queue, so the world map stays on its Forces tab); a world war whose last front closes ends at once */
+if(typeof wdStartWar==='function'){var _wyStart=wdStartWar;wdStartWar=function(){var x=_wyStart.apply(this,arguments);wyDefer=true;try{wyCheck(false);}catch(e){if(window.SL_DEBUG)throw e;}finally{wyDefer=false;}return x;};}
 if(typeof wdEndCheck==='function'){var _wyEC=wdEndCheck;wdEndCheck=function(x){try{var a=x&&wyArc(x.id);if(a)Object.keys(x.fronts).forEach(function(v){if(a.fr.indexOf(v)<0)a.fr.push(v);if(x.fronts[v].done)wyDone(a,v,x.fronts[v].done);else a.snap[v]=Math.round(x.fronts[v].s);});}catch(e){if(window.SL_DEBUG)throw e;}
   var r=_wyEC.apply(this,arguments);try{if(x&&wyArc(x.id)&&!(S.world.wars||[]).some(function(q){return q===x;})){var t=wyS();t.done=t.done||{};t.done[x.id]=1;wyEnd(t.a[x.id]);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
 /* ----- the chronicle: what you did ----- */
@@ -317,3 +317,6 @@ function wyLifeBoost(){var B=wyBoost();if(B<=1||!S||!S.alive||modalOn&&HEADLESS)
   if(S.alive&&R()<B-1){try{yearlyAwakening();}catch(e){if(window.SL_DEBUG)throw e;}}}
 var _wyAgeB=ageUp;ageUp=function(){var a=S&&S.age;var r=_wyAgeB.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wyLifeBoost();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 WY.lifeBoost=wyLifeBoost;
+/* an opening held back while a Kage decision (council vote, world map) is on screen shows once that screen closes */
+var _wyNM=nextModal;nextModal=function(){try{if(wyLater.length&&!modalOn&&!modalQ.length){Array.prototype.push.apply(modalQ,wyLater);wyLater=[];}}catch(e){}return _wyNM.apply(this,arguments);};
+var _wyAgeL=ageUp;ageUp=function(){try{if(wyLater.length){Array.prototype.push.apply(modalQ,wyLater);wyLater=[];}}catch(e){}return _wyAgeL.apply(this,arguments);};

@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.52 — Fix: declaring war from the map
+- When the Kage declares war (or betrays or helps an ally) from the world map, the map goes back to its Forces tab again after the council vote. The war's opening pop-up now waits until you close the map.
+
 ## v0.5.51 — Enemies hate you
 - Villages you are at war with now really hate you: a Shinobi World War sends relations to -85 or worse, any other war to -70 or worse, and they sink 4-9 more every war year (down to -100).
 - After a war, relations heal slowly: capped at -30 + 4 per year of peace for 15 years.
