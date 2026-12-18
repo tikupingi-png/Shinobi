@@ -1,5 +1,17 @@
 # Shindai — CHANGELOG
 
+## v0.5.69 — Learn jutsu from people (part 4: other ways to learn)
+- 👁️ **Sharingan copy**, like Kakashi with Water Dragon. When an enemy uses a jutsu on you, your Sharingan may copy it: 20% a fight, 35% if you know Sharingan Copy, at most one per fight. You don't need the earlier nodes of its tree.
+  - Tomoe gate: 1 tomoe copies D/C, 2 tomoe up to A, 3 tomoe S.
+  - Bloodline jutsu, other clans' secret jutsu, Flying Thunder God and space-time jutsu can't be copied.
+  - If your nature or mastery is too low, the jutsu is kept as "seen" and learned once you can use it.
+  - The Bloodline tab lists every copied jutsu and who it came from. 5 copies earn the title **Copy Ninja**, which shows in your bingo book entry.
+- 🕵️ **Spy on their training** (in 📜 Ask to learn, 1 talk): progress toward one of their jutsu without asking. If you're caught, they turn on you (bond −30).
+- 🔁 **Trade**: teach them one of your jutsu of the same rank or higher. They skip the yes/no and the price, but the bond gate stays.
+- 🕯️ **Deathbed gift**: a teacher with bond 70+ who dies passes their best jutsu on to you.
+- 📜 **Scroll inheritance**: a teacher who taught you (bond 50+) leaves you up to 3 scrolls. You learn each one once your mastery allows.
+- ⚔️ **Duel of honour**: someone from a village at odds with yours won't teach you. Beat them in a duel of honour and they will.
+
 ## v0.5.68 — Weapons: the Seven Swords join the weapon system, Mythical abilities
 - The Seven Swords of the Mist and the weapon system are now one system. Your sword is a Mythical weapon in your arsenal the moment you win it, and it leaves the moment you lose it.
 - Sword techniques and the swordsman's +15% Taijutsu only work while the sword is in your hand. The swords have no generic weapon move: their own techniques are their moves.
