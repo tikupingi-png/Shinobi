@@ -3730,7 +3730,7 @@ function warsYear(){
   if(wIsHokage()){var o=wOv(w.id);if(!o||o.dy!==y)wOfferDecision(w,y);w=wWarAt(y)||w;} // a headless pick may already have changed the end year
   if(S.rank==='student'&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
   wCasualties(w,y);
-  if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
+  if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75*(typeof wyBoost==='function'?wyBoost():1)){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
 }
 /* "World this year": war start/end (with the Hokage's changed outcome), ongoing, the player Hokage's decision, canon-cast flavour */
 warLines=function(y){var L=[],ws=WARS.map(function(w){var b=null;WW_LIST.forEach(function(x){if(x.n===w.n)b=x;});return b?wEff(b):w;}),war=null;
@@ -5483,7 +5483,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.45';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.46';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7684,7 +7684,7 @@ function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c
 function erYear(){if(!S||!S.alive)return;var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
   var list=ER_CH.filter(function(c){return !e.done[c.id]&&erOK(c,y);});if(!list.length)return;
-  for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p){erPlay(c);return;}}}
+  for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p*(typeof wyBoost==='function'?wyBoost():1)){erPlay(c);return;}}}
 var _erAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_erAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{erYear();}catch(err){if(window.SL_DEBUG)throw err;}}return r;};
 var _erNew=newLife;newLife=function(o){var r=_erNew.apply(this,arguments);try{var e=erS();e.news={};var id=erEraId(S.by),I=ER_INTRO[id];if(I&&!e.intro){e.intro=id;log(I[0]+' (year '+curYear()+'): '+I[1],'good');}}catch(err){if(window.SL_DEBUG)throw err;}return r;};
 
@@ -8223,7 +8223,7 @@ function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.ao
   /* v0.5.24 (Tiku: more all-out war): every war year brings one all-out battle, on a front that has not had one yet (your own front first);
      once every front has had one, your front can have another (50%). */
   wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;
-    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5?(mine||pickA(war.fronts)):null);
+    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)?(mine||pickA(war.fronts)):null);
     if(!v)return;t.aoP={k:war.k,v:v,y:curYear()};aoOffer();});}
 function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});
   var V=VILLAGES[v]||{};[['battle captain','A'],['ANBU commander','A'],['vanguard Jōnin','B']].forEach(function(c){if(L.length<4)L.push({n:(V.s||vname(v))+' '+c[0],tier:c[1],pl:Math.round(TM_TIER[c[1]]*(0.85+R()*0.3))});});
@@ -8240,12 +8240,12 @@ function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)
   tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');
-  var out=[];if(R()<0.5){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
+  var out=[];if(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
   var eye=Object.keys(S.kg||{}).filter(function(id){return /sharingan$|byakugan|rinnegan$|tenseigan|ketsuryugan/.test(id)&&D.kgs[id]&&id!=='kg_mangekyo_sharingan';})[0];
   if(eye){addMastery(eye,15);out.push('👁️ '+D.kgs[eye].name+' +15 mastery');}
   var rk=r.win?'S':'A',iv=inv();
-  if(R()<(r.win?0.5:0.25)){var wv=Math.round(RW.gearV.weapon[rk]*(1.1+R()*0.3)*10)/10,wn=pickA(AO_WEAP[rk]),ow=iv.gear.weapon;if(!ow||wv>ow.v){iv.gear.weapon={n:wn,v:wv,r:rk};out.push('🗡️ Weapon: '+wn+' (+'+wv+'% attack)');}else{S.ryo+=Math.round(wv*60);out.push('🗡️ '+wn+' (weaker than yours, sold)');}}
-  if(R()<(r.win?0.35:0.15)){var av=Math.round(RW.gearV.charm[rk]*(1.1+R()*0.3)*10)/10,an=pickA(AO_ART[rk]),oc=iv.gear.charm;if(!oc||av>oc.v){iv.gear.charm={n:an,v:av,r:rk};out.push('🏺 Artifact: '+an+' (+'+av+' evasion)');}else{S.ryo+=Math.round(av*200);out.push('🏺 '+an+' (sold)');}}
+  if(R()<(r.win?0.5:0.25)*(typeof wyBoost==='function'?wyBoost():1)){var wv=Math.round(RW.gearV.weapon[rk]*(1.1+R()*0.3)*10)/10,wn=pickA(AO_WEAP[rk]),ow=iv.gear.weapon;if(!ow||wv>ow.v){iv.gear.weapon={n:wn,v:wv,r:rk};out.push('🗡️ Weapon: '+wn+' (+'+wv+'% attack)');}else{S.ryo+=Math.round(wv*60);out.push('🗡️ '+wn+' (weaker than yours, sold)');}}
+  if(R()<(r.win?0.35:0.15)*(typeof wyBoost==='function'?wyBoost():1)){var av=Math.round(RW.gearV.charm[rk]*(1.1+R()*0.3)*10)/10,an=pickA(AO_ART[rk]),oc=iv.gear.charm;if(!oc||av>oc.v){iv.gear.charm={n:an,v:av,r:rk};out.push('🏺 Artifact: '+an+' (+'+av+' evasion)');}else{S.ryo+=Math.round(av*200);out.push('🏺 '+an+' (sold)');}}
   var ry=r.win?ri(8000,20000):ri(2000,5000);S.ryo+=ry;out.push('💰 +'+fmt(ry)+' ryō');if(r.win){S.rep+=4;if(typeof addMerit==='function')addMerit(2);}
   log('🔥 You survived the all-out battle of the '+war.n+'. '+out.join(' · '),r.win?'good':'info');
   if(!HEADLESS)wtQ({title:(r.win?'🏆':'💀')+' All-out battle',html:tmReportHTML(r.us||[],r.them||[],r)+'<div class="card rw" style="margin-top:8px"><b>🎁 You survived</b>'+out.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div>',choices:[{text:'Continue'}]});
@@ -9478,7 +9478,7 @@ var WY_BEATS=[
 function wyBeat(war,a){if(!a.cast)wyCast(war,a);var L=WY_BEATS.filter(function(b){return b.w(a,war)>0;});if(!L.length)return;var tot=0;L.forEach(function(b){tot+=b.w(a,war);});var x=R()*tot,b=L[L.length-1];
   for(var i=0;i<L.length;i++){x-=L[i].w(a,war);if(x<0){b=L[i];break;}}b.go(war,a);}
 /* the final duel: once a front is close to being decided, or from the war's third year */
-function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6;}
+function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6*wyBoost();}
 function wyDuel(war,a){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();var pers=c.st==='dead'&&/Killed by/.test(JSON.stringify(a.ch.slice(-12)))?' This is for '+c.n+'.':'';
   wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.'+pers+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
     {text:'⚔️ Answer the challenge',fn:function(){wyFight(war,a,'⚔️ Final duel — '+f.n,f,f.t,function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,10,'you beat '+f.n+' in the duel');S.rep=(S.rep||0)+5;
@@ -9586,7 +9586,7 @@ var WY_TP=[
     {text:'💰 Send 15,000 ryō to keep them in',fn:function(){var pay=Math.min(S.ryo,15000);S.ryo-=pay;S.world.rel[v]=clamp((S.world.rel[v]||0)+10,-100,100);war.fronts.forEach(function(f){wtNudge(war,f,3,'your ally holds');});wyTP(a,'ally','You paid '+vname(v)+' to stay in the war.');}},
     {text:'😠 Threaten them',fn:function(){S.world.rel[v]=clamp((S.world.rel[v]||0)-20,-100,100);if(R()<0.5){wyTP(a,'ally','You threatened '+vname(v)+' into staying.');}else{delete S.world.ally[v];war.fronts.forEach(function(f){wtNudge(war,f,-5,'your ally left');});wyTP(a,'ally','You threatened '+vname(v)+'. They left the alliance.');}}},
     {text:'🚪 Let them go',fn:function(){war.fronts.forEach(function(f){wtNudge(war,f,-4,'your ally left the war');});wyTP(a,'ally','You let '+vname(v)+' leave the war.');}}]};}}];
-function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;if(a.act===2)return n<1&&R()<0.55;return n<2&&R()<(n<1?0.8:0.5);}
+function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;var B=wyBoost();if(a.act===2)return n<1&&R()<0.55*B;return n<2&&R()<(n<1?0.8:0.5)*B;}
 function wyTurn(war,a){var used=(a.tp||[]).map(function(x){return x.id;}),L=WY_TP.filter(function(t){return used.indexOf(t.id)<0&&t.ok(war,a);});if(!L.length)return false;var t=pickA(L),m=t.go(war,a);if(!m)return false;a.tpy=curYear();
   m.tag=a.n+' · turning point';wyQ(m);return true;}
 var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a))return;}catch(e){if(window.SL_DEBUG)throw e;}return _wyBeat.apply(this,arguments);};
@@ -9594,6 +9594,14 @@ var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a)
 var _wyFates=wyFates;wyFates=function(a){var s=_wyFates.apply(this,arguments);try{if(a.tp&&a.tp.length)s+='\n\n⚖️ Turning points:\n'+a.tp.map(function(x){return '· '+x.y+': '+x.t;}).join('\n');
   if(a.crime){s+='\n\nWhat you did in this war is whispered about in other villages. They trust '+vname(a.vil)+' less.';var tt='Remembered for the cruelty of '+wyThe(a,1);if(a.crime>=2){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(tt)<0)S.titles.push(tt);s+='\n🩸 '+tt+'.';}}}catch(e){if(window.SL_DEBUG)throw e;}return s;};
 WY.turn=wyTurn;WY.turns=WY_TP;WY.beat=wyBeat;WY.fates=wyFates;
+
+/* v0.5.46 (Tiku: "in war events are boosted up to 50 percent"): while your village is at war, war events are more likely, by up to 50%
+   as the war goes on: Act I +20%, Act II +35%, Act III +50%. Boosted: the yearly canon war event, era chapters, all-out battles (the extra
+   one, awakenings, weapons and artifacts), turning points, the final duel, and a second cast moment in a war year. */
+var WY_BOOST={1:1.2,2:1.35,3:1.5};
+function wyBoost(){try{if(!S||!S.alive||S.village==='village_none'||!S.wy||!wtWars().length)return 1;var t=wyS(),b=1.2;Object.keys(t.a).forEach(function(k){var a=t.a[k];b=Math.max(b,WY_BOOST[a.act||1]||1.2);});return b;}catch(e){return 1;}}
+var _wyBeatB=wyBeat;wyBeat=function(war,a){var r=_wyBeatB.apply(this,arguments);try{if(a.bb!==curYear()&&R()<wyBoost()-1){a.bb=curYear();_wyBeatB.apply(this,arguments);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+WY.boost=wyBoost;WY.beat=wyBeat;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

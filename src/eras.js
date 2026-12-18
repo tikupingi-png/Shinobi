@@ -170,6 +170,6 @@ function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c
 function erYear(){if(!S||!S.alive)return;var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
   var list=ER_CH.filter(function(c){return !e.done[c.id]&&erOK(c,y);});if(!list.length)return;
-  for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p){erPlay(c);return;}}}
+  for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p*(typeof wyBoost==='function'?wyBoost():1)){erPlay(c);return;}}}
 var _erAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_erAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{erYear();}catch(err){if(window.SL_DEBUG)throw err;}}return r;};
 var _erNew=newLife;newLife=function(o){var r=_erNew.apply(this,arguments);try{var e=erS();e.news={};var id=erEraId(S.by),I=ER_INTRO[id];if(I&&!e.intro){e.intro=id;log(I[0]+' (year '+curYear()+'): '+I[1],'good');}}catch(err){if(window.SL_DEBUG)throw err;}return r;};

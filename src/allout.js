@@ -17,7 +17,7 @@ function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.ao
   /* v0.5.24 (Tiku: more all-out war): every war year brings one all-out battle, on a front that has not had one yet (your own front first);
      once every front has had one, your front can have another (50%). */
   wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;
-    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5?(mine||pickA(war.fronts)):null);
+    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)?(mine||pickA(war.fronts)):null);
     if(!v)return;t.aoP={k:war.k,v:v,y:curYear()};aoOffer();});}
 function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});
   var V=VILLAGES[v]||{};[['battle captain','A'],['ANBU commander','A'],['vanguard Jōnin','B']].forEach(function(c){if(L.length<4)L.push({n:(V.s||vname(v))+' '+c[0],tier:c[1],pl:Math.round(TM_TIER[c[1]]*(0.85+R()*0.3))});});
@@ -34,12 +34,12 @@ function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)
   tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');
-  var out=[];if(R()<0.5){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
+  var out=[];if(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)){var a=aoAwaken(r);if(a)out.push('✨ '+a);}
   var eye=Object.keys(S.kg||{}).filter(function(id){return /sharingan$|byakugan|rinnegan$|tenseigan|ketsuryugan/.test(id)&&D.kgs[id]&&id!=='kg_mangekyo_sharingan';})[0];
   if(eye){addMastery(eye,15);out.push('👁️ '+D.kgs[eye].name+' +15 mastery');}
   var rk=r.win?'S':'A',iv=inv();
-  if(R()<(r.win?0.5:0.25)){var wv=Math.round(RW.gearV.weapon[rk]*(1.1+R()*0.3)*10)/10,wn=pickA(AO_WEAP[rk]),ow=iv.gear.weapon;if(!ow||wv>ow.v){iv.gear.weapon={n:wn,v:wv,r:rk};out.push('🗡️ Weapon: '+wn+' (+'+wv+'% attack)');}else{S.ryo+=Math.round(wv*60);out.push('🗡️ '+wn+' (weaker than yours, sold)');}}
-  if(R()<(r.win?0.35:0.15)){var av=Math.round(RW.gearV.charm[rk]*(1.1+R()*0.3)*10)/10,an=pickA(AO_ART[rk]),oc=iv.gear.charm;if(!oc||av>oc.v){iv.gear.charm={n:an,v:av,r:rk};out.push('🏺 Artifact: '+an+' (+'+av+' evasion)');}else{S.ryo+=Math.round(av*200);out.push('🏺 '+an+' (sold)');}}
+  if(R()<(r.win?0.5:0.25)*(typeof wyBoost==='function'?wyBoost():1)){var wv=Math.round(RW.gearV.weapon[rk]*(1.1+R()*0.3)*10)/10,wn=pickA(AO_WEAP[rk]),ow=iv.gear.weapon;if(!ow||wv>ow.v){iv.gear.weapon={n:wn,v:wv,r:rk};out.push('🗡️ Weapon: '+wn+' (+'+wv+'% attack)');}else{S.ryo+=Math.round(wv*60);out.push('🗡️ '+wn+' (weaker than yours, sold)');}}
+  if(R()<(r.win?0.35:0.15)*(typeof wyBoost==='function'?wyBoost():1)){var av=Math.round(RW.gearV.charm[rk]*(1.1+R()*0.3)*10)/10,an=pickA(AO_ART[rk]),oc=iv.gear.charm;if(!oc||av>oc.v){iv.gear.charm={n:an,v:av,r:rk};out.push('🏺 Artifact: '+an+' (+'+av+' evasion)');}else{S.ryo+=Math.round(av*200);out.push('🏺 '+an+' (sold)');}}
   var ry=r.win?ri(8000,20000):ri(2000,5000);S.ryo+=ry;out.push('💰 +'+fmt(ry)+' ryō');if(r.win){S.rep+=4;if(typeof addMerit==='function')addMerit(2);}
   log('🔥 You survived the all-out battle of the '+war.n+'. '+out.join(' · '),r.win?'good':'info');
   if(!HEADLESS)wtQ({title:(r.win?'🏆':'💀')+' All-out battle',html:tmReportHTML(r.us||[],r.them||[],r)+'<div class="card rw" style="margin-top:8px"><b>🎁 You survived</b>'+out.map(function(x){return '<div>'+esc(x)+'</div>';}).join('')+'</div>',choices:[{text:'Continue'}]});

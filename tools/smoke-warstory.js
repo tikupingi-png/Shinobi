@@ -39,4 +39,8 @@ for(let i=0;i<40;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.ne
   for(let y=0;y<30&&S.alive;y++){G.ageUp();if(S.alive&&S.wy&&y%5===0)WY.html();}
   if(S.wy){opened+=S.wy.past.length+Object.keys(S.wy.a).length;ended+=S.wy.past.length;S.wy.past.forEach(x=>{outs[x.out]=(outs[x.out]||0)+1;if(x.sa<10)kids++;if(x.cast)['foe','cmd','cm'].forEach(r=>{const k=r+':'+x.cast[r].st;fates[k]=(fates[k]||0)+1;});});}}
 console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.stringify(outs)+', '+kids+' lived through as children');console.log('fates '+JSON.stringify(fates));if(!opened||!ended)fail('no war stories in 40 lives');
+// v0.5.46 war boost: 1 in peace, up to 1.5 in Act III
+{G.newLife({name:'P',clan:'clan_senju',village:'village_konoha',sex:'m',by:60});const s3=G.state();s3.age=5;if(WY.boost()!==1)fail('boost in peace '+WY.boost());
+ G.newLife({name:'B',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s4=G.state();s4.age=15;s4.rank='chunin';s4.level=90;const bs=[];for(let i=0;i<8&&s4.alive;i++){s4.health=100;G.ageUp();bs.push(WY.boost());}
+ console.log('boost by war year: '+bs.join(', '));if(Math.max(...bs)>1.5||Math.min(...bs.slice(1))<1.2)fail('boost range');}
 console.log('SMOKE-WARSTORY OK');

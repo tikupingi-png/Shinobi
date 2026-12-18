@@ -144,7 +144,7 @@ function warsYear(){
   if(wIsHokage()){var o=wOv(w.id);if(!o||o.dy!==y)wOfferDecision(w,y);w=wWarAt(y)||w;} // a headless pick may already have changed the end year
   if(S.rank==='student'&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
   wCasualties(w,y);
-  if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
+  if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75*(typeof wyBoost==='function'?wyBoost():1)){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
 }
 /* "World this year": war start/end (with the Hokage's changed outcome), ongoing, the player Hokage's decision, canon-cast flavour */
 warLines=function(y){var L=[],ws=WARS.map(function(w){var b=null;WW_LIST.forEach(function(x){if(x.n===w.n)b=x;});return b?wEff(b):w;}),war=null;

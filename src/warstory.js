@@ -186,7 +186,7 @@ var WY_BEATS=[
 function wyBeat(war,a){if(!a.cast)wyCast(war,a);var L=WY_BEATS.filter(function(b){return b.w(a,war)>0;});if(!L.length)return;var tot=0;L.forEach(function(b){tot+=b.w(a,war);});var x=R()*tot,b=L[L.length-1];
   for(var i=0;i<L.length;i++){x-=L[i].w(a,war);if(x<0){b=L[i];break;}}b.go(war,a);}
 /* the final duel: once a front is close to being decided, or from the war's third year */
-function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6;}
+function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6*wyBoost();}
 function wyDuel(war,a){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();var pers=c.st==='dead'&&/Killed by/.test(JSON.stringify(a.ch.slice(-12)))?' This is for '+c.n+'.':'';
   wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.'+pers+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
     {text:'⚔️ Answer the challenge',fn:function(){wyFight(war,a,'⚔️ Final duel — '+f.n,f,f.t,function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,10,'you beat '+f.n+' in the duel');S.rep=(S.rep||0)+5;
@@ -294,7 +294,7 @@ var WY_TP=[
     {text:'💰 Send 15,000 ryō to keep them in',fn:function(){var pay=Math.min(S.ryo,15000);S.ryo-=pay;S.world.rel[v]=clamp((S.world.rel[v]||0)+10,-100,100);war.fronts.forEach(function(f){wtNudge(war,f,3,'your ally holds');});wyTP(a,'ally','You paid '+vname(v)+' to stay in the war.');}},
     {text:'😠 Threaten them',fn:function(){S.world.rel[v]=clamp((S.world.rel[v]||0)-20,-100,100);if(R()<0.5){wyTP(a,'ally','You threatened '+vname(v)+' into staying.');}else{delete S.world.ally[v];war.fronts.forEach(function(f){wtNudge(war,f,-5,'your ally left');});wyTP(a,'ally','You threatened '+vname(v)+'. They left the alliance.');}}},
     {text:'🚪 Let them go',fn:function(){war.fronts.forEach(function(f){wtNudge(war,f,-4,'your ally left the war');});wyTP(a,'ally','You let '+vname(v)+' leave the war.');}}]};}}];
-function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;if(a.act===2)return n<1&&R()<0.55;return n<2&&R()<(n<1?0.8:0.5);}
+function wyTurnDue(war,a){if(wyRk()<2||!a.act||a.act<2)return false;var n=(a.tp||[]).length;if(a.tpy===curYear())return false;var B=wyBoost();if(a.act===2)return n<1&&R()<0.55*B;return n<2&&R()<(n<1?0.8:0.5)*B;}
 function wyTurn(war,a){var used=(a.tp||[]).map(function(x){return x.id;}),L=WY_TP.filter(function(t){return used.indexOf(t.id)<0&&t.ok(war,a);});if(!L.length)return false;var t=pickA(L),m=t.go(war,a);if(!m)return false;a.tpy=curYear();
   m.tag=a.n+' · turning point';wyQ(m);return true;}
 var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a))return;}catch(e){if(window.SL_DEBUG)throw e;}return _wyBeat.apply(this,arguments);};
@@ -302,3 +302,11 @@ var _wyBeat=wyBeat;wyBeat=function(war,a){try{if(wyTurnDue(war,a)&&wyTurn(war,a)
 var _wyFates=wyFates;wyFates=function(a){var s=_wyFates.apply(this,arguments);try{if(a.tp&&a.tp.length)s+='\n\n⚖️ Turning points:\n'+a.tp.map(function(x){return '· '+x.y+': '+x.t;}).join('\n');
   if(a.crime){s+='\n\nWhat you did in this war is whispered about in other villages. They trust '+vname(a.vil)+' less.';var tt='Remembered for the cruelty of '+wyThe(a,1);if(a.crime>=2){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(tt)<0)S.titles.push(tt);s+='\n🩸 '+tt+'.';}}}catch(e){if(window.SL_DEBUG)throw e;}return s;};
 WY.turn=wyTurn;WY.turns=WY_TP;WY.beat=wyBeat;WY.fates=wyFates;
+
+/* v0.5.46 (Tiku: "in war events are boosted up to 50 percent"): while your village is at war, war events are more likely, by up to 50%
+   as the war goes on: Act I +20%, Act II +35%, Act III +50%. Boosted: the yearly canon war event, era chapters, all-out battles (the extra
+   one, awakenings, weapons and artifacts), turning points, the final duel, and a second cast moment in a war year. */
+var WY_BOOST={1:1.2,2:1.35,3:1.5};
+function wyBoost(){try{if(!S||!S.alive||S.village==='village_none'||!S.wy||!wtWars().length)return 1;var t=wyS(),b=1.2;Object.keys(t.a).forEach(function(k){var a=t.a[k];b=Math.max(b,WY_BOOST[a.act||1]||1.2);});return b;}catch(e){return 1;}}
+var _wyBeatB=wyBeat;wyBeat=function(war,a){var r=_wyBeatB.apply(this,arguments);try{if(a.bb!==curYear()&&R()<wyBoost()-1){a.bb=curYear();_wyBeatB.apply(this,arguments);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+WY.boost=wyBoost;WY.beat=wyBeat;
