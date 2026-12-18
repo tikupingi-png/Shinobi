@@ -703,7 +703,7 @@ function chuninExam(){
   else{gainXP(80+S.level*3,'Chūnin Exam attempt');if(R()<0.3)injure('exam injuries',1,12);log('You did not pass the Chūnin Exam this year.','bad');}
   save(); render();
 }
-function hospital(){var cost=500+S.injuries.length*800;if(S.ryo<cost){toast('Need '+fmt(cost)+' ryō');return;}if(!useAction())return;S.ryo-=cost;S.health=clamp(S.health+ri(15,30),0,100);S.injuries=S.injuries.filter(function(){return R()<0.4;});if(S.blind&&!hasKG('kg_eternal_mangekyo_sharingan'))log('Medical ninja cannot restore Mangekyō blindness.','bad');log('🏥 Treated at the hospital ('+fmt(cost)+' ryō).','good');save();render();}
+function hospital(){var cost=500+S.injuries.length*800;if(S.ryo<cost){toast('Need '+fmt(cost)+' ryō');return;}if(!useAction())return;S.ryo-=cost;S.health=clamp(S.health+ri(15,30),0,100);S.injuries=S.injuries.filter(function(){return R()<0.4;});if(S.blind)log('🕶️ For your blindness, see Blindness on the Bloodline tab (eye treatment or a hospital stay).','info');log('🏥 Treated at the hospital ('+fmt(cost)+' ryō).','good');save();render();}
 function rest(){if(!useAction())return;S.health=clamp(S.health+ri(4,9),0,100);S.happiness=clamp(S.happiness+ri(3,7),0,100);S.strain=Math.max(0,S.strain-10);log('You took time off to rest.');save();render();}
 /* characters */
 /* ---- ph1b: met flags, standing dialogue, relationship cap ---- */

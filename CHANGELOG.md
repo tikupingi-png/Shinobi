@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.85 — Blindness cures (eye idea 14)
+- 🕶️ Being blind is no longer only fixed by an Eternal Mangekyō or new eyes. A new Blindness card on the Bloodline tab offers:
+  - 🩺 Medical-ninja treatment (1 action a session): village medics (1,500 ryō, +20 healing, more with Hospital funding), Tsunade if you live in Konoha while she is alive (4,000 ryō, +35), or yourself for free if you know medical ninjutsu (+15). At 100 healing you can see again.
+  - 🏥 A hospital stay (6,000 ryō, cheaper with Hospital funding; takes the rest of the year, health +20): 50% cure, up to 80% with Hospital funding. If it fails you still get +40 healing.
+- If your eyes were stolen, there is nothing left to heal: the hospital stay gives you ordinary donor eyes instead (you can see, but no dōjutsu).
+- The hospital no longer says Mangekyō blindness can't be treated; it points you to the Blindness card. After a cure, eye strain drops to 50 at most.
+
 ## v0.5.84 — Cleaner taken-eye trees (eye idea 11)
 - Cleaner taken-eye trees: a taken eye's branch now holds only the jutsu that need that eye. A taken Byakugan brings 11 Byakugan jutsu, not Hyūga footwork and the whole Gentle Fist branch. Prerequisites that aren't eye jutsu are dropped. Jutsu an old save already learned there stay learned.
 

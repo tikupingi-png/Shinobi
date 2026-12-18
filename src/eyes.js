@@ -186,3 +186,38 @@ var _eyEN=eyeNodes;eyeNodes=function(kg){var all=_eyEN.apply(this,arguments);
 EYE_CACHE={};
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
 var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin,snap:eySnap,check:eyStageCheck,byaSt:eyByaSt};
+/* 14. other blindness cures (Tiku approved): besides an Eternal Mangekyō, a transplant, or taking your stolen eyes back.
+   🩺 Medical-ninja treatment (1 action): each session adds healing progress (you with medical ninjutsu +15, village medics +20 plus Hospital funding,
+   Tsunade in Konoha +35); at 100 your sight returns. 🏥 Hospital stay (takes the rest of the year): 50% cure (+5% per Hospital funding level, max 80%),
+   otherwise big progress. Empty sockets (eyes stolen) cannot be healed: the hospital gives you ordinary donor eyes instead (sight back, no dōjutsu). */
+var EY_MED=1500,EY_TSU=4000,EY_STAY=6000;
+function eyEmpty(){return !EY_SOCK.some(function(k){return hasKG(k);});}
+function eyHosLv(){try{var t=cvTr();return Math.max(0,Math.min(5,(t&&t.bud&&t.bud.hospital)||0));}catch(e){return 0;}}
+function eyTsunade(){return S.village==='village_konoha'&&canonAlive('char_tsunade_senju')&&!(S.killed&&S.killed.char_tsunade_senju)&&!(S.hx&&S.hx.kn&&S.hx.kn['Tsunade']);}
+function eyHealers(){var o=[];if(eyMedic())o.push({k:'self',n:'Treat yourself (you know medical ninjutsu)',c:0,p:15});
+  o.push({k:'vil',n:'Village medical ninja',c:EY_MED,p:20+3*eyHosLv()});if(eyTsunade())o.push({k:'tsu',n:'Ask Tsunade',c:EY_TSU,p:35});return o;}
+function eyCured(how){var e=eyS();S.blind=false;e.cure=0;S.strain=Math.min(S.strain||0,50);
+  log('👁️ You can see again: '+how+'.','good');if(typeof tlAdd==='function')tlAdd('👁️ Sight restored: '+how+'.','good');
+  queueModal({title:'👁️ Sight restored',text:'How it happened: '+how+'.'+(hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')?' Eye strain is down to '+S.strain+'/100, but overusing your eyes again can blind you again.':''),choices:[{text:'Continue'}]});}
+function eyTreat(k){var e=eyS();if(!S.blind||!S.alive)return false;if(eyEmpty()){toast('Your eyes are gone. Only donor eyes can help (hospital stay).');return false;}
+  var h=eyHealers().filter(function(x){return x.k===k;})[0];if(!h)return false;if(S.ryo<h.c){toast('Need '+fmt(h.c)+' ryō');return false;}if(!useAction())return false;
+  S.ryo-=h.c;e.cure=Math.min(100,(e.cure||0)+h.p+ri(0,10));
+  if(e.cure>=100)eyCured(k==='self'?'you healed your own eyes with medical ninjutsu, session by session':k==='tsu'?'Tsunade worked on your eyes until the damage was gone':'the village medical ninja healed your eyes over many sessions');
+  else log('🩺 Eye treatment ('+(k==='self'?'yourself':k==='tsu'?'Tsunade':'village medics')+'): healing '+e.cure+'/100.','info');
+  save();render();return true;}
+function eyStayCost(){return Math.max(2000,EY_STAY-500*eyHosLv());}
+function eyStay(){var e=eyS();if(!S.blind||!S.alive)return false;var c=eyStayCost();if(S.ryo<c){toast('Need '+fmt(c)+' ryō');return false;}if(!useAction())return false;
+  S.ryo-=c;S.actions=0;S.health=clamp(S.health+20,0,100);
+  if(eyEmpty()){eyCured('a long hospital stay; the medics gave you ordinary donor eyes (no dōjutsu)');}
+  else{var p=Math.min(0.8,0.5+0.05*eyHosLv());if(R()<p)eyCured('a long hospital stay healed the damage behind your eyes');
+    else{e.cure=Math.min(95,(e.cure||0)+40);log('🏥 A long hospital stay did not bring your sight back yet. Healing '+e.cure+'/100.','info');}}
+  save();render();return true;}
+function eyCureHTML(){if(!S||!S.blind)return '';var e=eyS(),h='',em=eyEmpty();
+  h+='<div class="muted">You are blind'+(em?': your eyes are gone. Only new eyes can help: a hospital stay (ordinary donor eyes), a transplant, or taking your own eyes back.':'. Medical ninja can heal it over several sessions, or try a long hospital stay.')+(e.cure&&!em?' Healing: <b>'+e.cure+'/100</b>':'')+'</div>';
+  if(S.alive){if(!em)eyHealers().forEach(function(x){h+=act('eyc',x.k,'🩺 '+x.n,(x.c?fmt(x.c)+' ryō · ':'free · ')+'1 action · +'+x.p+' healing');});
+    h+=act('eyc','stay','🏥 Hospital stay, '+fmt(eyStayCost())+' ryō',(em?'ordinary donor eyes: sight back, no dōjutsu':Math.round(Math.min(0.8,0.5+0.05*eyHosLv())*100)+'% cure')+' · takes the rest of the year');}
+  return '<h3>🕶️ Blindness</h3><div class="card">'+h+'</div>';}
+var _eyBT2=bloodTab;bloodTab=function(){var h=_eyBT2.apply(this,arguments);try{h+=eyCureHTML();}catch(e){}return h;};
+if(typeof treeAction==='function'){var _eyTA2=treeAction;treeAction=function(a,g){if(a==='eyc'){if(g==='stay')eyStay();else eyTreat(g);return;}return _eyTA2.apply(this,arguments);};}
+var _eyY3=eyYear;eyYear=function(){_eyY3();var e=eyS();if(S.alive&&S.blind&&!e.hint){e.hint=1;log('🕶️ You are blind. Medical ninja or a hospital stay can help (Bloodline tab → Blindness).','info');}};
+EY.treat=eyTreat;EY.stay=eyStay;EY.healers=eyHealers;EY.cureHTML=eyCureHTML;

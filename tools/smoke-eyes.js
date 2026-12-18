@@ -59,4 +59,11 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 // random lives (Uchiha / Hyūga) age up with every eye system on, no errors
 for(let i=0;i<16;i++){G.newLife({name:'L'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:i%2?'m':'f',by:40});const S=G.state();for(let y=0;y<60&&S.alive;y++)G.ageUp();}
 console.log('16 random lives: OK');
+// 14. blindness cures
+{const X=G.eyes;let cured=0;for(let i=0;i<20;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};S.blind=true;S.actions=20;
+  if(!/Blindness/.test(E('bloodTab()')))fail('no blindness card');for(let k=0;k<8&&S.blind;k++)X.treat('vil');if(!S.blind)cured++;}
+ if(cured<20)fail('medical treatment did not cure '+cured+'/20');
+ {const S=life('clan_hyuga');S.kg.kg_byakugan={stage:2,mastery:40};X.captured('kg_byakugan','Hunter');S.actions=5;if(X.treat('vil'))fail('healed empty sockets');
+  X.stay();if(S.blind||S.actions!==0)fail('hospital stay did not give donor eyes');}
+ {let ok=0;for(let i=0;i<40;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};S.blind=true;S.actions=3;X.stay();if(!S.blind)ok++;}if(ok<10||ok>34)fail('stay cure rate '+ok+'/40');console.log('14 blindness cures: stay '+ok+'/40: OK');}}
 console.log('SMOKE-EYES OK');
