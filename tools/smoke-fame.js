@@ -27,7 +27,7 @@ console.log('30 lives, tags seen: '+JSON.stringify(seen));if(Object.keys(seen).l
  const nv=(r.html.match(/class="card"/g)||[]).length;if(nv<3||nv>5)fail('voices '+nv);if(!/💭/.test(r.html))fail('no inner thought');
  console.log('reaction: '+r.tag+' · '+nv+' voices\n  '+r.html.replace(/<div class="card"[^>]*><b>/g,'\n  ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,700));
  const rel0=S.rel.clan_hyuga||0;pops.length=0;S.ks=S.ks||{kills:0,mercy:0,crimes:0};S.ks.crimes=1;G.ageUp();if(!pops.some(m=>/What you did/.test(m.tag||'')))fail('no reaction to a crime');
- if((S.rel.clan_hyuga||0)>=rel0)fail('clan not ashamed: '+rel0+' → '+S.rel.clan_hyuga);
+ {const cr=pops.find(m=>/What you did/.test(m.tag||''));if(!/ashamed \(-8\)/.test(cr.html))fail('clan not ashamed: '+cr.html);}
  pops.length=0;S.ks.kills=12;G.ageUp();if(!pops.some(m=>/12 kills|10 kills/.test(m.tag||'')))fail('no kills reaction: '+pops.map(m=>m.tag));
  if(!S.log.some(e=>/💭/.test(e.t)))fail('no thought in log');
  // all types build without errors

@@ -16,7 +16,7 @@ function fmAgeW(a){return FM_NUM[a]||String(a);}
 function fmS(){if(!S)return null;var f=S.fm;if(!f||typeof f!=='object'||Array.isArray(f))f=S.fm={};f.v=1;
   ['ra','ms','sp'].forEach(function(k){if(!f[k]||typeof f[k]!=='object'||Array.isArray(f[k]))f[k]={};});
   ['gos','hl','rx'].forEach(function(k){if(!Array.isArray(f[k]))f[k]=[];});f.fans=f.fans||0;
-  var who=String(S.name)+'|'+S.by;if(f.who!==who||!f.sn){f.who=who;fmRaFromLog(f);f.sn=fmSnap();}return f;}
+  var who=String(S.name)+'|'+S.by;if(f.who!==who||!f.sn){f.who=who;fmRaFromLog(f);f.sn=fmSnap();f.cy=f.sn.crimes;}return f;}
 /* old saves: rebuild the age you reached each rank from the life log */
 function fmRaFromLog(f){try{(S.log||[]).forEach(function(e){var m=/You are now (Genin|Chūnin|Special Jōnin|Jōnin)!/.exec(e.t||'');if(!m)return;var r={'Genin':'genin','Chūnin':'chunin','Special Jōnin':'spjonin','Jōnin':'jonin'}[m[1]];if(f.ra[r]==null)f.ra[r]=e.a;});
   if(S.rank==='kage'&&f.ra.kage==null&&(S.log||[]).some(function(e){return /You are now/.test(e.t||'')&&e.a===S.age;}))f.ra.kage=S.age;}catch(e){}}
