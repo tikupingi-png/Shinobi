@@ -37,3 +37,45 @@ try{[['char_minato_namikaze',['tq_rasengan']],['char_jiraiya',['tq_rasengan','tq
 /* the Rasengan branch has its own order (requires), so it stays out of the name-matched jutsu families (Spiralling Sphere etc.) */
 try{var _rgJI=jfIndex;jfIndex=function(clan){if(JF_IDX[clan])return JF_IDX[clan];var ix=_rgJI.apply(this,arguments);Object.keys(ix).forEach(function(k){ix[k]=ix[k].filter(function(n){return !n.rg;});if(!ix[k].length)delete ix[k];});return ix;};
   var _rgJG=jfGroups;jfGroups=function(n){return n&&n.rg?[]:_rgJG.apply(this,arguments);};}catch(e){}
+/* ---------- v0.5.93 (Tiku): "Great Spiralling Sphere is just Rasengan" + the other canon Rasengan ----------
+   The Namikaze clan tree had Spiralling Sphere (B) and Great Spiralling Sphere (A): the same jutsu as Rasengan / Big Ball Rasengan under another
+   name. They leave the clan tree; old saves that learned them get Rasengan / Big Ball Rasengan instead (and the Rasengan branch).
+   Namikaze who learned Chakra Sphere can work the Rasengan out themselves (it is Minato's jutsu). Chakra Master now needs Chakra Sphere.
+   New canon variants (no Boruto-era ones): Rasengan Barrage, Ultra-Big Ball Rasengan, Mini Rasenshuriken, Tailed Beast Rasengan,
+   Planetary Rasengan, Ultra-Big Ball Spiralling Serial Spheres, Sage Art: Lava Release Rasenshuriken.
+   sg = needs Sage Mode (learned; in a fight only while Sage Mode is on), jn = jinchūriki (in a fight only in Tailed Beast Mode). */
+var RG_T2={
+ tq_rasengan_barrage:{n:'Rasengan Barrage',r:'A',t:'ninjutsu',na:null,c:170,cd:3,e:[{k:'d',p:1000,s:'ninjutsu'},{k:'t',s:'staggered',c:0.6,t:1}],p:1000,d:'Shadow clones rush in one after another, each driving a Rasengan into the target. 1000 power.',cl:'canon',o:1,g:'off'},
+ tq_ultra_big_ball_rasengan:{n:'Ultra-Big Ball Rasengan',r:'S',t:'ninjutsu',na:null,c:240,cd:4,e:[{k:'d',p:1500,s:'ninjutsu'},{k:'t',s:'knocked_back',c:0.8,t:1}],p:1500,d:'A Rasengan bigger than a house, slammed down with both hands. 1500 power, knocks the target back.',cl:'canon',o:1,g:'off'},
+ tq_mini_rasenshuriken:{n:'Mini Rasenshuriken',r:'S',t:'ninjutsu',na:'wind',c:200,cd:4,e:[{k:'d',p:2000,s:'ninjutsu'},{k:'t',s:'bleeding',c:0.8,t:3}],p:2000,d:'A small Rasenshuriken made with the tailed beast’s chakra and thrown like a dart; it swells on impact. 2000 power, no harm to you. Jinchūriki only, in Tailed Beast Mode.',cl:'canon',o:1,g:'off'},
+ tq_bijuu_rasengan:{n:'Tailed Beast Rasengan',r:'S',t:'ninjutsu',na:null,c:280,cd:5,e:[{k:'d',p:2400,s:'ninjutsu'}],p:2400,d:'A Rasengan wrapped around a compressed Tailed Beast Bomb. 2400 power. Jinchūriki only, in Tailed Beast Mode.',cl:'canon',o:1,g:'off'},
+ tq_planetary_rasengan:{n:'Planetary Rasengan',r:'S',t:'ninjutsu',na:null,c:300,cd:5,e:[{k:'d',p:2600,s:'ninjutsu'},{k:'t',s:'staggered',c:0.8,t:2}],p:2600,d:'A great Rasengan with three smaller ones orbiting it like moons. 2600 power. Sage Mode only.',cl:'canon',o:1,g:'off'},
+ tq_rasen_tarengan:{n:'Ultra-Big Ball Spiralling Serial Spheres',r:'S',t:'ninjutsu',na:null,c:320,cd:6,e:[{k:'d',p:3000,s:'ninjutsu'},{k:'t',s:'knocked_back',c:0.9,t:1}],p:3000,d:'Every clone holds an Ultra-Big Ball Rasengan, and they all land at once. 3000 power. Sage Mode only.',cl:'canon',o:1,g:'off'},
+ tq_lava_rasenshuriken:{n:'Sage Art: Lava Release Rasenshuriken',r:'S',t:'ninjutsu',na:null,c:340,cd:6,e:[{k:'d',p:3200,s:'ninjutsu'},{k:'t',s:'burning',c:0.9,t:4}],p:3200,d:'A Rasenshuriken of molten lava, made with a tailed beast’s chakra and nature energy. 3200 power. Jinchūriki in Sage Mode only.',cl:'canon',o:1,g:'off'}};
+var RG_N2=[['st_rasengan_barrage','tq_rasengan_barrage','A',['st_rasengan'],''],['st_ultra_big_ball_rasengan','tq_ultra_big_ball_rasengan','S',['st_big_ball_rasengan'],''],
+ ['st_mini_rasenshuriken','tq_mini_rasenshuriken','S',['st_wind_rasenshuriken'],'jn'],['st_bijuu_rasengan','tq_bijuu_rasengan','S',['st_rasengan'],'jn'],
+ ['st_planetary_rasengan','tq_planetary_rasengan','S',['st_ultra_big_ball_rasengan'],'sg'],['st_rasen_tarengan','tq_rasen_tarengan','S',['st_ultra_big_ball_rasengan'],'sg'],
+ ['st_lava_rasenshuriken','tq_lava_rasenshuriken','S',['st_sage_rasenshuriken'],'sgjn']];
+var RG_GATE={st_sage_rasenshuriken:'sg'},RG_TGATE={tq_sage_rasenshuriken:'sg'};
+var RG_OLD={st_namikaze_spiralling_sphere:'st_rasengan',st_namikaze_great_spiralling_sphere:'st_big_ball_rasengan'};
+(function(){Object.keys(RG_T2).forEach(function(k){RG_T2[k].x=1;if(!D.techs[k])D.techs[k]=RG_T2[k];});
+  RG_N2.forEach(function(x){RG_N.push([x[0],x[1],x[2],x[3]]);if(x[4]){RG_GATE[x[0]]=x[4];RG_TGATE[x[1]]=x[4];}if(OPEN_BY_ID[x[0]])return;
+    var n={id:x[0],type:'technique',name:RG_T2[x[1]].n,rank:x[2],branch:'rasengan',technique_ids:[x[1]],requires:x[3],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'rasengan',rg:1};OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;});
+  /* the old Namikaze copies fight as the real thing if anything still uses them (enemies, old logs) */
+  [['tq_namikaze_spiralling_sphere','tq_rasengan'],['tq_namikaze_great_spiralling_sphere','tq_big_ball_rasengan']].forEach(function(p){if(D.techs[p[0]])D.techs[p[0]]=Object.assign({},D.techs[p[1]]);});
+  var c=CLAN.clan_namikaze;if(c){c.nodes=c.nodes.filter(function(n){return !RG_OLD[n.id];});c.nodes.forEach(function(n){if(n.id==='st_namikaze_chakra_master')n.requires=['st_namikaze_chakra_sphere','st_namikaze_lightning_instinct'];
+    n.requires=(n.requires||[]).map(function(r){return r==='st_namikaze_great_spiralling_sphere'||r==='st_namikaze_spiralling_sphere'?'st_namikaze_chakra_sphere':r;}).filter(function(r,i,L){return L.indexOf(r)===i;});});}})();
+function rgJin(){return !!(S&&S.jin);}
+function rgGateMsg(g){if(g.indexOf('sg')>=0&&!rgHasSage())return 'Needs Sage Mode';if(g.indexOf('jn')>=0&&!rgJin())return 'Jinchūriki only';return null;}
+var _rgBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.rg&&RG_GATE[n.id]&&!S.learned[n.id]&&libOwned(n)){var m=rgGateMsg(RG_GATE[n.id]);if(m)return m;}return _rgBlock2.apply(this,arguments);};
+/* in a fight: Sage variants only while Sage Mode is on, jinchūriki variants only in Tailed Beast Mode (the player; enemies keep theirs) */
+var _rgLegal=legal;legal=function(c,f){var L=_rgLegal.apply(this,arguments);if(!f||!f.isP)return L;return L.filter(function(x){var g=typeof x.id==='string'&&x.id.indexOf('t:')===0?RG_TGATE[x.id.slice(2)]:null;if(!g)return true;
+  if(g.indexOf('sg')>=0&&!rgSageOn(f))return false;if(g.indexOf('jn')>=0&&!(f.mode&&f.mode.k==='bijuu')&&!(g.indexOf('sg')>=0&&rgSageOn(f)&&rgJin()))return false;return true;});};
+try{combatAPI.legal=legal;}catch(e){}
+/* old saves: the Namikaze spheres become Rasengan / Big Ball Rasengan */
+function rgMigrate(s){if(!s||!s.learned)return;var any=0;Object.keys(RG_OLD).forEach(function(o){if(s.learned[o]){delete s.learned[o];s.learned[RG_OLD[o]]=1;any=1;if(s.prac&&s.prac[o]){s.prac[RG_OLD[o]]=(s.prac[RG_OLD[o]]||0)+s.prac[o];delete s.prac[o];}}});
+  if(any){s.lib=s.lib||{};s.lib.st_rasengan=1;if(s.learned.st_big_ball_rasengan)s.learned.st_rasengan=1;}
+  if(s.lib&&s.lib.st_rasengan)RG_N.forEach(function(x){s.lib[x[0]]=1;});} // the scroll holds the new variants too
+try{var _rgEns=MKU.ensure;MKU.ensure=function(s){try{rgMigrate(s);}catch(e){}return _rgEns.apply(this,arguments);};}catch(e){}
+/* Namikaze: Minato's own jutsu. After Chakra Sphere you can work it out (25% a year from 12) */
+var _rgYear0=rgYear;rgYear=function(){rgMigrate(S);if(S&&S.alive&&!(S.lib&&S.lib.st_rasengan)&&S.clan==='clan_namikaze'&&S.learned&&S.learned.st_namikaze_chakra_sphere&&S.age>=12&&R()<0.25){rgGive('Your clan’s Chakra Sphere keeps spinning faster in your palm until it holds its shape: you have made a Rasengan, like Minato.');return;}return _rgYear0.apply(this,arguments);};

@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.93 — One Rasengan, and all its canon forms
+- "Spiralling Sphere" and "Great Spiralling Sphere" (Namikaze tree) were just Rasengan and Big Ball Rasengan under another name: they are gone from the clan tree. Old saves that learned them now know Rasengan / Big Ball Rasengan and have the 🌀 Rasengan branch. Chakra Master now needs Chakra Sphere + Lightning Instinct.
+- Namikaze who learned Chakra Sphere can work out the Rasengan themselves (25% a year from age 12), since it is Minato's jutsu.
+- 7 new canon Rasengan in the 🌀 Rasengan branch (no Boruto ones): Rasengan Barrage (A, 1000), Ultra-Big Ball Rasengan (S, 1500), Mini Rasenshuriken (S, 2000, jinchūriki in Tailed Beast Mode, no arm damage), Tailed Beast Rasengan (S, 2400, jinchūriki in Tailed Beast Mode), Planetary Rasengan (S, 2600, Sage Mode), Ultra-Big Ball Spiralling Serial Spheres (S, 3000, Sage Mode), Sage Art: Lava Release Rasenshuriken (S, 3200, jinchūriki in Sage Mode).
+- Sage-only Rasengan (incl. Sage Art: Rasenshuriken) can only be used in a fight while Sage Mode is on. Anyone who already has the Rasengan scroll gets the new forms in it.
+
 ## v0.5.92 — War awakens your bloodline
 - All-out battle awakenings now go to your clan's bloodline first (Tiku: a Senju got +60 Genjutsu twice and could not use it).
 - Order: a destined bloodline wakes, Sharingan tomoe / Mangekyō, your bloodline jumps a stage, then (new) a clan bloodline you were not destined for can still wake (30%, e.g. Senju Wood, Tsunami or Vitality Release), otherwise your clan tree grows: 🩸 Clan & Bloodline mastery +60 and the next clan jutsu it opens is learned in the battle.
