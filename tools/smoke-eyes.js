@@ -66,4 +66,15 @@ console.log('16 random lives: OK');
  {const S=life('clan_hyuga');S.kg.kg_byakugan={stage:2,mastery:40};X.captured('kg_byakugan','Hunter');S.actions=5;if(X.treat('vil'))fail('healed empty sockets');
   X.stay();if(S.blind||S.actions!==0)fail('hospital stay did not give donor eyes');}
  {let ok=0;for(let i=0;i<40;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};S.blind=true;S.actions=3;X.stay();if(!S.blind)ok++;}if(ok<10||ok>34)fail('stay cure rate '+ok+'/40');console.log('14 blindness cures: stay '+ok+'/40: OK');}}
+// 12. Izanagi / Izanami
+{const X=G.eyes,S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};X.sock();S.ey.arm=1;
+ if(X.izUses()!==3)fail('izanagi uses '+X.izUses());E("die('Killed by a test foe')");if(!S.alive||S.ey.arm!==0||S.health!==40)fail('Izanagi did not use the arm eye');
+ E("die('Killed by a test foe')");if(!S.alive||X.sock().R!==null||!S.kg.kg_sharingan)fail('Izanagi own eye '+JSON.stringify(X.sock()));
+ E("die('Died peacefully of old age')");if(S.alive)fail('Izanagi undid old age');
+ const T=life('clan_uchiha');T.kg.kg_sharingan={stage:3,mastery:80};X.sock();T.ey.izOff=1;E("die('Killed by a test foe')");if(T.alive)fail('Izanagi ran while off');
+ const U=life('clan_uchiha');U.kg.kg_sharingan={stage:3,mastery:80};X.sock();const f=CB.playerFighter();if(!f.moves.some(m=>m.tid==='tq_izanami'))fail('no Izanami move');
+ let ends=0;for(let i=0;i<20;i++){const V=life('clan_uchiha');V.kg.kg_sharingan={stage:3,mastery:80};X.sock();const c=CB.newCombat({kind:'test',rank:'B',title:'t',enemy:E("genEnemy('B')"),lethal:false});
+   CB.step(c,'t:tq_izanami');if(c.e.hp<=0)ends++;if(X.sock().R!==null)fail('Izanami did not cost an eye '+JSON.stringify(X.sock()));}
+ if(ends<12)fail('Izanami ended only '+ends+'/20');
+ const N=life('clan_nara');if(CB.playerFighter().moves.some(m=>m.tid==='tq_izanami'))fail('Izanami without Sharingan');console.log('12 Izanagi/Izanami (Izanami ended '+ends+'/20): OK');}
 console.log('SMOKE-EYES OK');

@@ -221,3 +221,42 @@ var _eyBT2=bloodTab;bloodTab=function(){var h=_eyBT2.apply(this,arguments);try{h
 if(typeof treeAction==='function'){var _eyTA2=treeAction;treeAction=function(a,g){if(a==='eyc'){if(g==='stay')eyStay();else eyTreat(g);return;}return _eyTA2.apply(this,arguments);};}
 var _eyY3=eyYear;eyYear=function(){_eyY3();var e=eyS();if(S.alive&&S.blind&&!e.hint){e.hint=1;log('🕶️ You are blind. Medical ninja or a hospital stay can help (Bloodline tab → Blindness).','info');}};
 EY.treat=eyTreat;EY.stay=eyStay;EY.healers=eyHealers;EY.cureHTML=eyCureHTML;
+
+/* 12. Izanagi and Izanami: forbidden Uchiha genjutsu paid for with a Sharingan eye. The eye goes dark for good.
+   Izanagi: when you would die in a fight or on a mission, a ready Sharingan rewrites reality and you live (health 40). It is paid with an arm Sharingan first,
+   otherwise one of your own 3-tomoe Sharingan eyes. On by default; the Bloodline tab can switch it off. Not for old age, illness or the Reaper's price.
+   Izanami: a combat move with a 3-tomoe Sharingan you can see with. Traps the foe in a loop and ends the fight (90%, extremely powerful foes resist), and costs the eye. */
+var IZ_CAUSE=/^(Killed|Died of wounds after|Fell on the field)/;
+function izEyes(){if(S.blind||kgStage('kg_sharingan')<3)return 0;var sk=eySock();return (sk.L==='kg_sharingan'?1:0)+(sk.R==='kg_sharingan'?1:0)||(hasKG('kg_sharingan')?1:0);}
+function izUses(){return ((S.ey&&S.ey.arm)||0)+izEyes();}
+function izSpendOwn(why){var e=eyS(),sk=eySock(),both=sk.L==='kg_sharingan'&&sk.R==='kg_sharingan';e.dark=(e.dark||0)+1;
+  if(both){sk.R=null;log('🌑 Your right Sharingan went dark for good ('+why+'). Your left eye still has it.','kg');return;}
+  var side=sk.L==='kg_sharingan'?'L':sk.R==='kg_sharingan'?'R':null;eyRemove('kg_sharingan');e.jar.pop();if(side)sk[side]=null;
+  if(!sk.L&&!sk.R)S.blind=true;log('🌑 Your Sharingan went dark for good ('+why+')'+(S.blind?'. You cannot see.':'. Your other eye remains.'),'kg');}
+function izPay(why){var e=eyS();if(e.arm>0){e.arm--;e.dark=(e.dark||0)+1;log('🦾 One Sharingan in your arm closed for good ('+why+'). '+e.arm+' left.','kg');return 'arm';}
+  if(izEyes()){izSpendOwn(why);return 'eye';}return null;}
+var _izDie=die;die=function(cause){
+  try{var e=S&&S.alive&&S.ey;if(e&&!e.izOff&&IZ_CAUSE.test(String(cause||''))&&izUses()){var how=izPay('Izanagi');
+    if(how){S.health=40;S.ey.iz=(S.ey.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
+      log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
+      queueModal({title:'🌀 Izanagi',text:'How it happened: '+cause+'. As you fell, '+(how==='arm'?'a Sharingan in your arm':'your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});
+      return;}}}catch(x){}
+  return _izDie.apply(this,arguments);};
+if(!D.techs.tq_izanami)D.techs.tq_izanami={n:'Izanami',r:'S',t:'genjutsu',na:null,c:0,cd:99,e:[{k:'t',s:'genjutsu',c:1,t:2}],p:0,g:'deb',cl:'canon',o:0,x:1,
+  d:'Forbidden Uchiha genjutsu: traps the foe in an endless loop. Costs one of your Sharingan eyes for good.'};
+FIGHT_END.tq_izanami=0.9;try{if(typeof SL_KIND!=='undefined')SL_KIND.tq_izanami='mind';}catch(x){}
+var _izPF=playerFighter;playerFighter=function(){var f=_izPF.apply(this,arguments);try{if(f&&izEyes()&&!f.moves.some(function(m){return m.tid==='tq_izanami';})){var m=mkMove('tq_izanami');if(m)f.moves.push(m);}}catch(x){}return f;};
+try{combatAPI.playerFighter=playerFighter;}catch(x){}
+var _izDo=doAction;doAction=function(c,f,o,act){var r=_izDo.apply(this,arguments);
+  try{if(f&&f.isP&&act==='t:tq_izanami'&&!c.izPaid){c.izPaid=1;f.moves=f.moves.filter(function(m){return m.tid!=='tq_izanami';});if(!c.spar){izSpendOwn('Izanami');S.ey.izm=(S.ey.izm||0)+1;}c.log.push('🌑 Izanami took the price: one Sharingan eye.');}}catch(x){}
+  return r;};
+var _izAI=aiPick;aiPick=function(c,f){var a=_izAI.apply(this,arguments);if(a==='t:tq_izanami'&&f&&f.isP)a='basic';return a;}; // auto-resolve never spends your eye
+try{combatAPI.aiPick=aiPick;}catch(x){}
+var _izNT=techPool;techPool=function(){return _izNT.apply(this,arguments).filter(function(id){return id!=='tq_izanami';});};
+var _izHTML=eyHTML;eyHTML=function(){var h=_izHTML(),e=eyS(),n=izUses();if(!n&&!e.iz&&!e.izm)return h;
+  var t='<div class="muted">🌀 <b>Izanagi</b>: '+(n?n+' use'+(n>1?'s':'')+' left ('+(e.arm||0)+' arm eye'+((e.arm||0)===1?'':'s')+', '+izEyes()+' of your own). Undoes a death in a fight or on a mission.':'no Sharingan left to pay with.')+(e.iz?' Used '+e.iz+'×.':'')+'</div>'+
+    (n?act('eyiz','x',e.izOff?'🌀 Izanagi is OFF: turn it on':'🌀 Izanagi is ON: turn it off',e.izOff?'You will die like anyone else':'Spends an eye when you would die'):'')+
+    (izEyes()?'<div class="muted">🌑 <b>Izanami</b> is in your fight moves: ends the fight, costs one Sharingan eye.</div>':'');
+  return h?h.replace(/<\/div>$/,t+'</div>'):'<h3>👁️ Eyes</h3><div class="card">'+t+'</div>';};
+if(typeof treeAction==='function'){var _izTA=treeAction;treeAction=function(a,g){if(a==='eyiz'){var e=eyS();e.izOff=!e.izOff;save();render();return;}return _izTA.apply(this,arguments);};}
+EY.izUses=izUses;EY.izEyes=izEyes;EY.izPay=izPay;

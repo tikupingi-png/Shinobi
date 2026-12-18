@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.86 — Izanagi and Izanami (eye idea 12)
+- 🌀 Izanagi: when you would die in a fight or on a mission, a Sharingan turns it into a dream and you live (health 40). It is paid with a Sharingan planted in your arm first, otherwise one of your own 3-tomoe Sharingan eyes, which goes dark for good. If both eyes go dark, you are blind. Old age, illness and the Reaper's price can't be undone. It's on by default; the Eyes card on the Bloodline tab shows how many uses you have and can switch it off.
+- 🌑 Izanami: with a 3-tomoe Sharingan you can see with, Izanami is in your fight moves. It traps the foe in an endless loop and ends the fight (extremely powerful foes still resist), and costs one Sharingan eye. Auto-resolve never uses it for you.
 ## v0.5.85 — Blindness cures (eye idea 14)
 - 🕶️ Being blind is no longer only fixed by an Eternal Mangekyō or new eyes. A new Blindness card on the Bloodline tab offers:
   - 🩺 Medical-ninja treatment (1 action a session): village medics (1,500 ryō, +20 healing, more with Hospital funding), Tsunade if you live in Konoha while she is alive (4,000 ryō, +35), or yourself for free if you know medical ninjutsu (+15). At 100 healing you can see again.
