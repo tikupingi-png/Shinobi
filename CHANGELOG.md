@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.53 — Weapons, part 1: real weapons and tools
+- New 🗡️ Weapons & tools in the Ninja tab (Kit & health): an arsenal of up to 12 weapons, one in your hand, and a tool pouch with 2 carried tools.
+- 11 weapon types, each with its own perk and fight move: Tantō, Katana, Nōdachi, Kunai set, Chakra blades, Bō staff, War scythe, Kusarigama, War fan, Gauntlets, Senbon.
+- 5 grades: Common, Fine, Masterwork, Legendary, Mythical. Higher grades give more attack and a stronger move. Mythical weapons can never be bought or sold.
+- Tools: Shuriken, Paper bombs, Smoke bombs, Ninja wire, Caltrops. Each gives a fight move and uses one from your pouch.
+- Graduating gives an Academy kunai set, 10 shuriken and 2 smoke bombs. Weapons you loot are kept in your arsenal; a better one goes straight into your hand.
+- Old saves: your old weapon becomes your first weapon.
+
 ## v0.5.52 — Fix: declaring war from the map
 - When the Kage declares war (or betrays or helps an ally) from the world map, the map goes back to its Forces tab again after the council vote. The war's opening pop-up now waits until you close the map.
 
