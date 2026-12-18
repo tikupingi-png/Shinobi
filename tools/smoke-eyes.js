@@ -11,4 +11,9 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 // 1. donor strength
 {const S=life();take(S,'kg_sharingan',55,['kg_sharingan']);if(!S.kg.kg_sharingan||S.kg.kg_sharingan.stage!==3)fail('3-tomoe donor gave stage '+(S.kg.kg_sharingan||{}).stage);
  const T=life();take(T,'kg_byakugan',5);if(T.kg.kg_byakugan&&T.kg.kg_byakugan.stage!==0)fail('weak donor stage');console.log('1 donor strength: OK');}
+// 2. Kakashi-style Mangekyō
+{const S=life('clan_hatake');S._eyD={n:'Obito Uchiha',lv:50,kgs:['kg_sharingan','kg_mangekyo_sharingan'],cid:'char_obito_uchiha'};CB.takeEyes('kg_sharingan','Obito Uchiha');
+ if(!S.kg.kg_mangekyo_sharingan||!S.mk||S.mk.u.id!=='kamui')fail('no borrowed MS with Kamui '+JSON.stringify(S.mk&&S.mk.u));if(!S.mk.borrowed)fail('not marked borrowed');
+ const s0=S.strain;S.strain=0;G.ageUp();if(!(S.strain>=4))fail('borrowed strain does not grow '+S.strain);
+ const f=CB.playerFighter();if(!(f.ch<f.maxch))fail('no chakra drain');console.log('2 Kakashi-style Mangekyō: OK');}
 console.log('SMOKE-EYES OK');

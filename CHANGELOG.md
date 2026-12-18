@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.75 — Kakashi-style Mangekyō (eye idea 2)
+- Kakashi-style Mangekyō: if you take a Mangekyō user's eyes and have no Mangekyō yourself, you get their Mangekyō (3-tomoe Sharingan included). It comes with their canon power if they had one, so Obito's eyes give Kamui. The pop-up says whose eyes they were.
+- A non-Uchiha body can't switch it off: +12 eye strain every year, and 10% of your chakra drains at the start of every fight. An Eternal Mangekyō ends this.
+
 ## v0.5.74 — Taken eyes keep their strength (eye idea 1)
 - Taken eyes keep the donor's strength. A strong owner's eyes start further along: a level-25 donor's eyes start at stage 3, level 40 at stage 4, level 60 at stage 5. A Sharingan from a 3-tomoe or Mangekyō user starts at 3 tomoe. The eye's mastery track starts higher too (still capped by your level).
 
