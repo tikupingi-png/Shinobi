@@ -44,7 +44,8 @@ function eyTransplant(kg,from,d,hosp,ms){ // ms = msys's EMS context, restored f
   var risk=window.EY_DIRECT?0:eyRisk(kg,hosp),nm=(D.kgs[kg]||{}).name||kg;
   if(R()<risk){S.health=clamp(S.health-15,0,100);log('👁️ Your body rejected '+from+'’s '+nm+' ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.','bad');
     queueModal({title:'👁️ Transplant rejected',text:'How it happened: you had '+from+'’s '+nm+' transplanted'+(hosp?' in a hospital':'')+', and your body rejected them ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.',choices:[{text:'Continue'}]});return false;}
-  S._eyD=d;S._msKill=ms;return _eyTE3(kg,from);}
+  if(d&&d.ent){eyRestore(kg,d);eySockPlace(kg,from);return true;}
+  var had=hasKG(kg);S._eyD=d;S._msKill=ms;var r=_eyTE3(kg,from);if(r&&!had&&hasKG(kg))eySockPlace(kg,from);return r;}
 function eyTakeMenu(kg,from,d,ms){var nm=(D.kgs[kg]||{}).name||kg,ch=[];
   ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){eyTransplant(kg,from,d,false,ms);}});
   if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){eyTransplant(kg,from,d,true,ms);}});
@@ -55,14 +56,14 @@ var _eyTE3=takeEyes;takeEyes=function(kg,from){
   var d=S&&S._eyD,ms=S&&S._msKill;
   var emsCase=ms&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&/sharingan/.test(kg||'');
   var sell=hasKG(kg)&&!S.blind&&!(d&&(d.kgs||[]).some(function(k){return /mangekyo/.test(k);})&&!hasKG('kg_mangekyo_sharingan'));
-  if(window.EY_DIRECT||emsCase||sell||!S||!S.alive)return _eyTE3.apply(this,arguments);
+  if(window.EY_DIRECT||emsCase||sell||!S||!S.alive){var had=S&&hasKG(kg),r=_eyTE3.apply(this,arguments);try{if(r&&!had&&hasKG(kg))eySockPlace(kg,from);}catch(e){}return r;}
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 /* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
 var EY_ARM_MAX=10;
 function eyJarAdd(kg,from,d){var e=eyS();e.jar.push({kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)||[kg],cid:(d&&d.cid)||null,y:curYear()});
   log('🫙 You sealed '+from+'’s '+((D.kgs[kg]||{}).name||kg)+' in a jar (Bloodline tab).','kg');}
 function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
-function eyJarAct(i,a){var e=eyS(),j=e.jar[i];if(!j||!S.alive)return;var nm=(D.kgs[j.kg]||{}).name||j.kg,d={n:j.from,lv:j.lv,kgs:j.kgs,cid:j.cid};
+function eyJarAct(i,a){var e=eyS(),j=e.jar[i];if(!j||!S.alive)return;var nm=(D.kgs[j.kg]||{}).name||j.kg,d={n:j.from,lv:j.lv,kgs:j.kgs,cid:j.cid,ent:j.ent,taken:j.taken,mast:j.mast,ms:j.ms,ems:j.ems,mk:j.mk};
   if(a==='t'){e.jar.splice(i,1);eyTakeMenu(j.kg,j.from,d,null);}
   else if(a==='g'){e.jar.splice(i,1);S.clanStanding=clamp((S.clanStanding||0)+8,0,100);S.rep+=3;log('🫙 You gave '+j.from+'’s '+nm+' to your clan. Clan standing +8, reputation +3.','good');}
   else if(a==='a'){if(j.kg!=='kg_sharingan'||(e.arm||0)>=EY_ARM_MAX)return;e.jar.splice(i,1);var rk=eyArmRisk();
@@ -71,13 +72,31 @@ function eyJarAct(i,a){var e=eyS(),j=e.jar[i];if(!j||!S.alive)return;var nm=(D.k
   save();render();}
 var _eyPF2=playerFighter;playerFighter=function(){var f=_eyPF2.apply(this,arguments);try{var a=S&&S.ey&&S.ey.arm;if(f&&a&&!f.eyArm){f.eyArm=1;f.kgAtk=(f.kgAtk||0)+0.02*a;}}catch(e){}return f;};
 try{combatAPI.playerFighter=playerFighter;}catch(e){}
-function eyHTML(){var e=eyS(),h='';
+function eyHTML(){var e=eyS(),h=eySockHTML();
   if(e.jar.length){h+='<div class="muted" style="margin-top:6px"><b>🫙 Eye jars</b></div>';e.jar.forEach(function(j,i){var nm=(D.kgs[j.kg]||{}).name||j.kg;
     h+='<div class="muted">'+esc(j.from)+'’s '+esc(nm)+' (taken '+j.y+')</div>'+act('eyj',i+':t','🩺 Transplant','risk '+Math.round(eyRisk(j.kg,false)*100)+'%')+act('eyj',i+':g','🏯 Give to your clan','+8 clan standing')+
-      (j.kg==='kg_sharingan'&&(e.arm||0)<EY_ARM_MAX?act('eyj',i+':a','🦾 Plant in your arm','+2% attack · '+Math.round(eyArmRisk()*100)+'% it rots'):'');});}
+      (j.kg==='kg_sharingan'&&!j.ent&&(e.arm||0)<EY_ARM_MAX?act('eyj',i+':a','🦾 Plant in your arm','+2% attack · '+Math.round(eyArmRisk()*100)+'% it rots'):'');});}
   if(e.arm)h+='<div class="muted">🦾 Sharingan in your arm: '+e.arm+'/'+EY_ARM_MAX+' (+'+(2*e.arm)+'% attack)</div>';
   return h?'<h3>👁️ Eyes</h3><div class="card">'+h+'</div>':'';}
 var _eyBT=bloodTab;bloodTab=function(){var h=_eyBT.apply(this,arguments);try{h+=eyHTML();}catch(e){}return h;};
 if(typeof treeAction==='function'){var _eyTA=treeAction;treeAction=function(a,g){if(a==='eyj'){var p=String(g).split(':');eyJarAct(+p[0],p[1]);return;}return _eyTA.apply(this,arguments);};}
+/* 4. two eye sockets: you choose which eye goes left and which right (e.g. one Sharingan + one Byakugan). An eye pushed out of both sockets goes to a jar;
+   putting it back is surgery (jar → Transplant). Old saves fill the sockets from the eyes they have; extra old eyes stay. */
+var EY_SOCK=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan'];
+function eySock(){var e=eyS();if(!e.sock){var o=EY_SOCK.filter(function(k){return hasKG(k);});e.sock={L:o[0]||null,R:o[1]||o[0]||null};}return e.sock;}
+function eyNm(kg){return kg?((D.kgs[kg]||{}).name||kg):'empty';}
+function eySockPlace(kg,from){if(EY_SOCK.indexOf(kg)<0)return;var sk=eySock();if(sk.L===kg||sk.R===kg)return;
+  if(!sk.L&&!sk.R){sk.L=sk.R=kg;return;}if(!sk.L){sk.L=kg;return;}if(!sk.R){sk.R=kg;return;}
+  if(sk.L===sk.R){sk.R=kg;log('👁️ '+from+'’s '+eyNm(kg)+' now sits in your right eye; your left eye keeps the '+eyNm(sk.L)+'.','kg');return;}
+  queueModal({title:'👁️ Which eye?',text:'You have two eyes: left '+eyNm(sk.L)+', right '+eyNm(sk.R)+'. Where does '+from+'’s '+eyNm(kg)+' go? The eye it replaces goes into a jar.',choices:[
+    {text:'Left (replaces '+eyNm(sk.L)+')',fn:function(){eySwap('L',kg);}},{text:'Right (replaces '+eyNm(sk.R)+')',fn:function(){eySwap('R',kg);}}]});}
+function eySwap(side,kg){var sk=eySock(),old=sk[side],other=sk[side==='L'?'R':'L'];sk[side]=kg;if(old&&old!==other&&old!==kg)eyRemove(old);}
+function eyRemove(kg){if(!hasKG(kg))return;var e=eyS(),j={kg:kg,from:S.eyeTaken&&S.eyeTaken[kg]?'Transplanted':'Your own',lv:S.level,kgs:[kg],cid:null,y:curYear(),ent:S.kg[kg],taken:!!(S.eyeTaken&&S.eyeTaken[kg]),mast:S.mast&&S.mast['eye:'+kg]};
+  if(kg==='kg_sharingan'){j.ms=S.kg.kg_mangekyo_sharingan||null;j.ems=S.kg.kg_eternal_mangekyo_sharingan||null;j.mk=S.mk||null;delete S.kg.kg_mangekyo_sharingan;delete S.kg.kg_eternal_mangekyo_sharingan;S.mk=null;}
+  delete S.kg[kg];if(S.eyeTaken)delete S.eyeTaken[kg];EYE_CACHE={};e.jar.push(j);log('🫙 Your '+eyNm(kg)+' went into a jar. You can put it back with surgery (Bloodline tab).','kg');}
+function eyRestore(kg,j){S.kg[kg]=j.ent;if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
+  if(kg==='kg_sharingan'){if(j.ms)S.kg.kg_mangekyo_sharingan=j.ms;if(j.ems)S.kg.kg_eternal_mangekyo_sharingan=j.ems;if(j.mk)S.mk=j.mk;}
+  EYE_CACHE={};log('👁️ Surgery done: your '+eyNm(kg)+' is back.','kg');}
+function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div class="muted">👁️ Left eye: <b>'+esc(eyNm(sk.L))+'</b> · Right eye: <b>'+esc(eyNm(sk.R))+'</b></div>';}
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,html:eyHTML};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML};

@@ -25,4 +25,10 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
  if(S.ey.jar.length!==2)fail('jar');if(!/Eye jars/.test(E('bloodTab()')))fail('jar not shown');const a0=CB.playerFighter().kgAtk;
  const cs=S.clanStanding;X.jarAct(1,'g');if(S.clanStanding!==Math.min(100,(cs||0)+8))fail('clan gift');let arm=0;for(let i=0;i<20;i++){X.jarAdd('kg_sharingan','F',{n:'F',lv:30,kgs:['kg_sharingan']});X.jarAct(S.ey.jar.length-1,'a');}
  if(!(S.ey.arm>=8&&S.ey.arm<=10))fail('arm '+S.ey.arm);if(!(CB.playerFighter().kgAtk>a0))fail('arm bonus');console.log('5 jars/clan/arm: OK');}
+// 4. two sockets
+{const X=G.eyes,S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:80};X.sock();take(S,'kg_byakugan',30);const sk=X.sock();
+ if(sk.L!=='kg_sharingan'||sk.R!=='kg_byakugan')fail('sockets '+JSON.stringify(sk));
+ X.swap('L','kg_rinnegan');S.kg.kg_rinnegan={stage:0,mastery:0};if(S.kg.kg_sharingan||!S.ey.jar.some(j=>j.kg==='kg_sharingan'&&j.ent))fail('replaced eye not jarred');
+ const i=S.ey.jar.findIndex(j=>j.kg==='kg_sharingan');ctx.EY_DIRECT=true;X.jarAct(i,'t');if(!S.kg.kg_sharingan||S.kg.kg_sharingan.stage!==3)fail('surgery did not restore '+JSON.stringify(S.kg.kg_sharingan));
+ console.log('4 sockets: OK');}
 console.log('SMOKE-EYES OK');

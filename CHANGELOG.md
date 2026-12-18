@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.78 — Two eye sockets (eye idea 4)
+- Two eye sockets: your left and right eye are shown on the Bloodline tab's 👁️ Eyes card. A transplanted eye fills a free or matching socket. If both are taken by other eyes, you choose which one it replaces, so you can end up with one Sharingan and one Byakugan.
+- An eye pushed out of both sockets goes into a jar, with its stage, mastery and Mangekyō kept. Putting it back is surgery (jar → Transplant, with the usual rejection risk).
+
 ## v0.5.77 — Eye jars, clan gifts, Danzō arm (eye idea 5)
 - 🫙 Eye jars: when you take eyes you can keep them in a jar instead. The new 👁️ Eyes card on the Bloodline tab lists your jars, and each jar can be:
   - 🩺 transplanted later (with the usual rejection risk)
