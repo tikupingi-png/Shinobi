@@ -5,7 +5,7 @@ sc[1]=sc[1].replace(/boot\(\);\n\}\)\(\);\s*$/,'window.__ev=function(x){return e
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){}};}
 const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
-const G=ctx.ShinobiLife,CB=G.combat,E=ctx.__ev;const fail=m=>{console.error('SMOKE-EYES FAIL: '+m);process.exit(1);};
+ctx.EY_DIRECT=true;const G=ctx.ShinobiLife,CB=G.combat,E=ctx.__ev;const fail=m=>{console.error('SMOKE-EYES FAIL: '+m);process.exit(1);};
 function life(clan){G.newLife({name:'E',clan:clan||'clan_nara',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=25;S.level=50;S.rank='jonin';S.ryo=99999;return S;}
 function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:null};return CB.takeEyes(kg,name||'Foe');}
 // 1. donor strength
@@ -16,4 +16,8 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
  if(!S.kg.kg_mangekyo_sharingan||!S.mk||S.mk.u.id!=='kamui')fail('no borrowed MS with Kamui '+JSON.stringify(S.mk&&S.mk.u));if(!S.mk.borrowed)fail('not marked borrowed');
  const s0=S.strain;S.strain=0;G.ageUp();if(!(S.strain>=4))fail('borrowed strain does not grow '+S.strain);
  const f=CB.playerFighter();if(!(f.ch<f.maxch))fail('no chakra drain');console.log('2 Kakashi-style Mangekyō: OK');}
+// 3. rejection risk
+{ctx.EY_DIRECT=false;const X=G.eyes;let rej=0;for(let i=0;i<200;i++){const S=life('clan_nara');X.transplant('kg_byakugan','Foe',{n:'Foe',lv:5,kgs:['kg_byakugan']},false,null);if(!S.kg.kg_byakugan)rej++;}
+ if(rej<25||rej>80)fail('rejection rate '+rej+'/200 (want ~25%)');const H=life('clan_hyuga');if(X.risk('kg_byakugan',true)>0.05)fail('own clan eye risk');
+ const S=life('clan_nara');const r0=S.ryo;X.transplant('kg_byakugan','Foe',{n:'Foe',lv:5,kgs:['kg_byakugan']},true,null);if(S.ryo!==r0-3000)fail('hospital not paid');ctx.EY_DIRECT=true;console.log('3 rejection '+rej+'/200: OK');}
 console.log('SMOKE-EYES OK');

@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.76 — Transplants can be rejected (eye idea 3)
+- Every eye transplant can now be rejected, not only the Eternal Mangekyō. When you take eyes you choose: transplant now, a hospital transplant (3,000 ryō, safer), or leave them.
+- Risk: 25% normally, 5% for an eye your own clan carries, −10% for a Senju or Uzumaki body, −10% if you know medical ninjutsu, −10% in a hospital. Rejected eyes are lost (health −15), and a pop-up tells you how it happened. The Eternal Mangekyō keeps its own 50%.
+
 ## v0.5.75 — Kakashi-style Mangekyō (eye idea 2)
 - Kakashi-style Mangekyō: if you take a Mangekyō user's eyes and have no Mangekyō yourself, you get their Mangekyō (3-tomoe Sharingan included). It comes with their canon power if they had one, so Obito's eyes give Kamui. The pop-up says whose eyes they were.
 - A non-Uchiha body can't switch it off: +12 eye strain every year, and 10% of your chakra drains at the start of every fight. An Eternal Mangekyō ends this.

@@ -34,5 +34,27 @@ var _eyAge=ageUp;ageUp=function(){var a=S&&S.age,r=_eyAge.apply(this,arguments);
 function eyYear(){if(eyBorrowed()){S.strain=Math.min(100,(S.strain||0)+12);if(S.strain>=90&&!S.blind)log('👁️ '+S.mk.borrowed.n+'’s Mangekyō burns in your skull. Eye strain '+S.strain+'/100.','bad');}}
 var _eyPF=playerFighter;playerFighter=function(){var f=_eyPF.apply(this,arguments);try{if(f&&eyBorrowed()&&!f.eyDrain){f.eyDrain=1;f.ch=Math.max(0,f.ch-Math.round(f.maxch*0.1));}}catch(e){}return f;};
 try{combatAPI.playerFighter=playerFighter;}catch(e){}
+/* 3. every transplant can be rejected (the Eternal Mangekyō keeps its own 50%). Risk: 25% base, 5% for an eye your clan carries,
+   −10% Senju / Uzumaki body, −10% if you know medical ninjutsu, −10% in a hospital (3,000 ryō). Rejected eyes are lost (health −15). */
+var EY_HOSP=3000;
+function eyMedic(){return Object.keys(S.learned||{}).some(function(id){var n=findNode(id),t=n&&(n.technique_ids||[])[0];return t&&D.techs[t]&&D.techs[t].t==='medical';});}
+function eyRisk(kg,hosp){var r=0.25;if((CLAN[S.clan].kg||[]).indexOf(kg)>=0)r=0.05;if(S.clan==='clan_senju'||S.clan==='clan_uzumaki')r-=0.10;if(eyMedic())r-=0.10;if(hosp)r-=0.10;if(S.ey&&S.ey.cells)r-=0.05;return clamp(r,0.03,0.5);}
+function eyTransplant(kg,from,d,hosp,ms){ // ms = msys's EMS context, restored for the inner chain
+  if(hosp){if(S.ryo<EY_HOSP){toast('Need '+fmt(EY_HOSP)+' ryō');return false;}S.ryo-=EY_HOSP;}
+  var risk=window.EY_DIRECT?0:eyRisk(kg,hosp),nm=(D.kgs[kg]||{}).name||kg;
+  if(R()<risk){S.health=clamp(S.health-15,0,100);log('👁️ Your body rejected '+from+'’s '+nm+' ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.','bad');
+    queueModal({title:'👁️ Transplant rejected',text:'How it happened: you had '+from+'’s '+nm+' transplanted'+(hosp?' in a hospital':'')+', and your body rejected them ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.',choices:[{text:'Continue'}]});return false;}
+  S._eyD=d;S._msKill=ms;return _eyTE3(kg,from);}
+function eyTakeMenu(kg,from,d,ms){var nm=(D.kgs[kg]||{}).name||kg,ch=[];
+  ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){eyTransplant(kg,from,d,false,ms);}});
+  if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){eyTransplant(kg,from,d,true,ms);}});
+  ch.push({text:'Leave them',fn:function(){log('You left '+from+'’s eyes where they lay.','info');}});
+  queueModal({title:'👁️ '+from+'’s '+nm,text:'A transplant can fail: your body may reject the eyes. Medical ninjutsu, a hospital, or a Senju or Uzumaki body lower the risk.',choices:ch});}
+var _eyTE3=takeEyes;takeEyes=function(kg,from){
+  var d=S&&S._eyD,ms=S&&S._msKill;
+  var emsCase=ms&&S.mk&&hasKG('kg_mangekyo_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&/sharingan/.test(kg||'');
+  var sell=hasKG(kg)&&!S.blind&&!(d&&(d.kgs||[]).some(function(k){return /mangekyo/.test(k);})&&!hasKG('kg_mangekyo_sharingan'));
+  if(window.EY_DIRECT||emsCase||sell||!S||!S.alive)return _eyTE3.apply(this,arguments);
+  S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant};
