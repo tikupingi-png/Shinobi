@@ -5,7 +5,7 @@
    - You choose who to fight: the enemy's key shinobi still alive and their battle captains, all with power levels. Or hold the line at the rear.
    - It is a team battle (teamwar.js): the whole army on both sides, matched by power. Winning swings that front by +15 (losing: -10).
    - 50% chance of an awakening in the battle: an unawakened bloodline wakes up, a Sharingan gains a tomoe, a full Sharingan can become a
-     Mangekyō if a comrade falls, other bloodlines jump a stage; without a bloodline you break through in a mastery track.
+     Mangekyō if a comrade falls, other bloodlines jump a stage; v0.5.92: a clan bloodline can wake (30%) or your clan tree grows; clanless: the track you use most.
    - Survivors: dōjutsu level (+15 eye mastery), chance of a chakra-metal weapon and a war artifact, and ryō.
    State: S.wt.ao={warKey:year fought}, S.wt.aoP={k,v,y} (pending battle). */
 var AO_WEAP={A:['Chakra-metal tantō','Chakra-metal war fan','Chakra-blade kunai set'],S:['Chakra-metal greatsword','Thunder-forged chakra blade','Chakra-metal twin swords']};
@@ -51,8 +51,18 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+r.fallen[0].n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
-  try{var mk=pickA(Object.keys(mtEnsure()).filter(function(x){return x.indexOf('eye:')<0;}));if(mk){mtAdd(mk,60,'all-out battle');return 'Breakthrough: '+mtName(mk).replace(/^\S+ /,'')+' mastery +60';}}catch(e){}
+  /* v0.5.92 (Tiku): war awakens your clan's bloodline. A clan bloodline you were not destined for can still wake (30%), otherwise
+     the battle pushes your clan tree (Clan & Bloodline mastery, and the next clan jutsu it opens). No clan: the track you use most. */
+  var cb=aoClanKG();if(cb.length&&R()<0.3){var c2=pickA(cb);if(awaken(c2,why+' the blood of your clan answers.'))return 'Bloodline awakening: '+D.kgs[c2].name;}
+  if(S.clan&&S.clan!=='clanless'&&CLAN[S.clan]){var ct=aoClanPush();if(ct)return ct;}
+  try{var mk=mtUsed();if(mk){mtAdd(mk,60,'all-out battle');return 'Breakthrough: '+mtName(mk).replace(/^\S+ /,'')+' mastery +60 (your strongest track)';}}catch(e){}
   return null;}
+/* clan bloodlines this life could still wake (no Mangekyō/Eternal/Rinnegan, canon gates kept) */
+var AO_NOKG=/mangekyo|eternal|rinnegan|tenseigan|ketsuryugan|rinne/;
+function aoClanKG(){var c=CLAN[S.clan];if(!c||S.clan==='clanless')return [];return (c.awakening||[]).map(function(a){return a.kg_id;}).filter(function(id,i,L){return id&&L.indexOf(id)===i&&D.kgs[id]&&!hasKG(id)&&!AO_NOKG.test(id)&&!(KG_REQ[id]&&!KG_REQ[id]())&&!(id==='kg_sharingan'&&S.age<8);});}
+function aoClanPush(){var full=mtGet('clan').lv>=5;if(!full)mtAdd('clan',60,'all-out battle');var got=null;
+  try{var c=CLAN[S.clan];(c.nodes||[]).some(function(n){if(n.type==='passive'||S.learned[n.id]||mtTrack(n)!=='clan')return false;if(!nodeVisible(n)||nodeBlock(n))return false;if(learn(n.id)){got=n;return true;}return false;});}catch(e){if(window.SL_DEBUG)throw e;}
+  if(full&&!got)return null;return 'Your clan blood stirs: '+(full?'':'🩸 Clan & Bloodline mastery +60')+(got?(full?'':' · ')+'learned '+got.name+' in the battle':'');}
 /* tmResolve does not keep the teams; keep them for the report */
 var _aoRes=tmResolve;tmResolve=function(us,them){var r=_aoRes.apply(this,arguments);r.us=us;r.them=them;return r;};
 var _aoAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_aoAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{aoYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

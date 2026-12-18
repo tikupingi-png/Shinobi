@@ -35,6 +35,12 @@ function mtLevel(s,k,quiet){var any=false,cap=mtCap(s);Object.keys(s.mast).forEa
   while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
   if(m.lv>=5)m.xp=Math.min(m.xp,0);});return any;}
 function mtAdd(k,x,why){if(!S||!k||!(x>0))return;mtEnsure();var m=mtGet(k);if(m.lv>=5)return;m.xp+=Math.round(x);mtLevel(S,k);}
+/* v0.5.92 (Tiku): free mastery (war awakenings, fight insight, training grounds) goes to the track you actually use most, not a random one.
+   "Use" = level then xp in that track (using a jutsu trains its track). Clan members with nothing trained lean to Clan & Bloodline. */
+function mtUsed(s){s=s||S;if(!s)return 'clan';mtEnsure(s);var best=null,bv=-1;Object.keys(s.mast).forEach(function(k){if(k.indexOf('eye:')===0)return;var m=s.mast[k];if(!m)return;
+  var v=(m.lv||1)*1000+(m.xp||0)+(k==='clan'&&s.clan!=='clanless'?1:0);if(v>bv){bv=v;best=k;}});
+  if(best&&s.mast[best].lv>=5){var nx=Object.keys(s.mast).filter(function(k){return k.indexOf('eye:')<0&&s.mast[k].lv<5;}).sort(function(a,b){return ((s.mast[b].lv*1000)+s.mast[b].xp)-((s.mast[a].lv*1000)+s.mast[a].xp);})[0];if(nx)best=nx;}
+  return best||'clan';}
 function mtNeed(n){return MT_NEED[n.rank]||1;}
 function mtBlock(n){ // reason string when your mastery is too low for this node, else null
   if(!S||!n||n.type==='passive')return null;mtEnsure();var k=mtTrack(n),need=mtNeed(n),m=mtGet(k);

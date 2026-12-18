@@ -194,7 +194,7 @@ function khModal(msg){if(HEADLESS||!khIsHead())return;modalOn=true;var c=khEnsur
 /* yearly: treasury, grounds/library, challengers, resentment, heir */
 function khYear(){if(!S||!S.alive||!khIsHead())return;var c=khEnsure();
   c.treasury+=khIncome();var f=khFac();
-  if(c.grounds&&typeof mtAdd==='function'){try{mtAdd(pickA(Object.keys(S.mast||{clan:1})),25*khBlv(c.grounds));}catch(e){}}
+  if(c.grounds&&typeof mtAdd==='function'){try{mtAdd(mtUsed(),25*khBlv(c.grounds));}catch(e){}}
   if(c.library){gainXP(80*khBlv(c.library),'the clan library');}
   if(c.tax===0){khF('main',2);khF('br',2);}if(c.tax===2){khF('main',-3);khF('br',-4);}
   if(c.sealed)khF('br',-2);

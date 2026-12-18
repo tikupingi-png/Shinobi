@@ -1817,7 +1817,7 @@ function dropRewards(o){ // o: {kind:'mission'|'feud'|'duel', rank, tough, lvdif
   var m=(o.tough?1.5:1)*(1+Math.min(0.5,Math.max(0,o.lvdiff||0)*0.06)), cm=o.spar?0.6:1;
   var rr=RW.ryo[rk];if(o.kind!=='mission'||o.combat){var ry=Math.round(ri(rr[0],rr[1])*m*(o.spar?0.3:1));if(ry>0){S.ryo+=ry;out.push({i:'💰',t:'+'+fmt(ry)+' ryō'});}}
   var rp=Math.round(RW.rep[rk]*m);if(rp>0&&!o.spar){S.rep+=rp;out.push({i:'⭐',t:'+'+rp+' reputation'});}
-  if(R()<RW.sp[rk]*m*cm){var mk=pickA(Object.keys(mtEnsure()).filter(function(k){return k.indexOf('eye:')<0;})),mx=rk==='S'?40:20;mtAdd(mk,mx);out.push({i:'🌀',t:'+'+mx+' '+mtName(mk).replace(/^\S+ /,'')+' mastery (insight from the fight)'});}
+  if(R()<RW.sp[rk]*m*cm){var mk=mtUsed(),mx=rk==='S'?40:20;mtAdd(mk,mx);out.push({i:'🌀',t:'+'+mx+' '+mtName(mk).replace(/^\S+ /,'')+' mastery (insight from the fight)'});}
   // jutsu from the rival
   var jc=(o.kind==='mission'?RW.jutsu.mission[rk]:RW.jutsu[o.kind]||0.2)*m*cm;
   if((o.techs||[]).length&&R()<Math.min(0.85,jc)){
@@ -5569,7 +5569,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.91';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.92';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -5734,6 +5734,12 @@ function mtLevel(s,k,quiet){var any=false,cap=mtCap(s);Object.keys(s.mast).forEa
   while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
   if(m.lv>=5)m.xp=Math.min(m.xp,0);});return any;}
 function mtAdd(k,x,why){if(!S||!k||!(x>0))return;mtEnsure();var m=mtGet(k);if(m.lv>=5)return;m.xp+=Math.round(x);mtLevel(S,k);}
+/* v0.5.92 (Tiku): free mastery (war awakenings, fight insight, training grounds) goes to the track you actually use most, not a random one.
+   "Use" = level then xp in that track (using a jutsu trains its track). Clan members with nothing trained lean to Clan & Bloodline. */
+function mtUsed(s){s=s||S;if(!s)return 'clan';mtEnsure(s);var best=null,bv=-1;Object.keys(s.mast).forEach(function(k){if(k.indexOf('eye:')===0)return;var m=s.mast[k];if(!m)return;
+  var v=(m.lv||1)*1000+(m.xp||0)+(k==='clan'&&s.clan!=='clanless'?1:0);if(v>bv){bv=v;best=k;}});
+  if(best&&s.mast[best].lv>=5){var nx=Object.keys(s.mast).filter(function(k){return k.indexOf('eye:')<0&&s.mast[k].lv<5;}).sort(function(a,b){return ((s.mast[b].lv*1000)+s.mast[b].xp)-((s.mast[a].lv*1000)+s.mast[a].xp);})[0];if(nx)best=nx;}
+  return best||'clan';}
 function mtNeed(n){return MT_NEED[n.rank]||1;}
 function mtBlock(n){ // reason string when your mastery is too low for this node, else null
   if(!S||!n||n.type==='passive')return null;mtEnsure();var k=mtTrack(n),need=mtNeed(n),m=mtGet(k);
@@ -6665,7 +6671,7 @@ function khModal(msg){if(HEADLESS||!khIsHead())return;modalOn=true;var c=khEnsur
 /* yearly: treasury, grounds/library, challengers, resentment, heir */
 function khYear(){if(!S||!S.alive||!khIsHead())return;var c=khEnsure();
   c.treasury+=khIncome();var f=khFac();
-  if(c.grounds&&typeof mtAdd==='function'){try{mtAdd(pickA(Object.keys(S.mast||{clan:1})),25*khBlv(c.grounds));}catch(e){}}
+  if(c.grounds&&typeof mtAdd==='function'){try{mtAdd(mtUsed(),25*khBlv(c.grounds));}catch(e){}}
   if(c.library){gainXP(80*khBlv(c.library),'the clan library');}
   if(c.tax===0){khF('main',2);khF('br',2);}if(c.tax===2){khF('main',-3);khF('br',-4);}
   if(c.sealed)khF('br',-2);
@@ -8321,7 +8327,7 @@ window.TM={pl:tmPL,my:tmMyPL,our:tmOurTeam,their:tmTheirTeam,generic:tmGeneric,r
    - You choose who to fight: the enemy's key shinobi still alive and their battle captains, all with power levels. Or hold the line at the rear.
    - It is a team battle (teamwar.js): the whole army on both sides, matched by power. Winning swings that front by +15 (losing: -10).
    - 50% chance of an awakening in the battle: an unawakened bloodline wakes up, a Sharingan gains a tomoe, a full Sharingan can become a
-     Mangekyō if a comrade falls, other bloodlines jump a stage; without a bloodline you break through in a mastery track.
+     Mangekyō if a comrade falls, other bloodlines jump a stage; v0.5.92: a clan bloodline can wake (30%) or your clan tree grows; clanless: the track you use most.
    - Survivors: dōjutsu level (+15 eye mastery), chance of a chakra-metal weapon and a war artifact, and ryō.
    State: S.wt.ao={warKey:year fought}, S.wt.aoP={k,v,y} (pending battle). */
 var AO_WEAP={A:['Chakra-metal tantō','Chakra-metal war fan','Chakra-blade kunai set'],S:['Chakra-metal greatsword','Thunder-forged chakra blade','Chakra-metal twin swords']};
@@ -8367,8 +8373,18 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+r.fallen[0].n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
-  try{var mk=pickA(Object.keys(mtEnsure()).filter(function(x){return x.indexOf('eye:')<0;}));if(mk){mtAdd(mk,60,'all-out battle');return 'Breakthrough: '+mtName(mk).replace(/^\S+ /,'')+' mastery +60';}}catch(e){}
+  /* v0.5.92 (Tiku): war awakens your clan's bloodline. A clan bloodline you were not destined for can still wake (30%), otherwise
+     the battle pushes your clan tree (Clan & Bloodline mastery, and the next clan jutsu it opens). No clan: the track you use most. */
+  var cb=aoClanKG();if(cb.length&&R()<0.3){var c2=pickA(cb);if(awaken(c2,why+' the blood of your clan answers.'))return 'Bloodline awakening: '+D.kgs[c2].name;}
+  if(S.clan&&S.clan!=='clanless'&&CLAN[S.clan]){var ct=aoClanPush();if(ct)return ct;}
+  try{var mk=mtUsed();if(mk){mtAdd(mk,60,'all-out battle');return 'Breakthrough: '+mtName(mk).replace(/^\S+ /,'')+' mastery +60 (your strongest track)';}}catch(e){}
   return null;}
+/* clan bloodlines this life could still wake (no Mangekyō/Eternal/Rinnegan, canon gates kept) */
+var AO_NOKG=/mangekyo|eternal|rinnegan|tenseigan|ketsuryugan|rinne/;
+function aoClanKG(){var c=CLAN[S.clan];if(!c||S.clan==='clanless')return [];return (c.awakening||[]).map(function(a){return a.kg_id;}).filter(function(id,i,L){return id&&L.indexOf(id)===i&&D.kgs[id]&&!hasKG(id)&&!AO_NOKG.test(id)&&!(KG_REQ[id]&&!KG_REQ[id]())&&!(id==='kg_sharingan'&&S.age<8);});}
+function aoClanPush(){var full=mtGet('clan').lv>=5;if(!full)mtAdd('clan',60,'all-out battle');var got=null;
+  try{var c=CLAN[S.clan];(c.nodes||[]).some(function(n){if(n.type==='passive'||S.learned[n.id]||mtTrack(n)!=='clan')return false;if(!nodeVisible(n)||nodeBlock(n))return false;if(learn(n.id)){got=n;return true;}return false;});}catch(e){if(window.SL_DEBUG)throw e;}
+  if(full&&!got)return null;return 'Your clan blood stirs: '+(full?'':'🩸 Clan & Bloodline mastery +60')+(got?(full?'':' · ')+'learned '+got.name+' in the battle':'');}
 /* tmResolve does not keep the teams; keep them for the report */
 var _aoRes=tmResolve;tmResolve=function(us,them){var r=_aoRes.apply(this,arguments);r.us=us;r.them=them;return r;};
 var _aoAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_aoAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{aoYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

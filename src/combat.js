@@ -405,7 +405,7 @@ function dropRewards(o){ // o: {kind:'mission'|'feud'|'duel', rank, tough, lvdif
   var m=(o.tough?1.5:1)*(1+Math.min(0.5,Math.max(0,o.lvdiff||0)*0.06)), cm=o.spar?0.6:1;
   var rr=RW.ryo[rk];if(o.kind!=='mission'||o.combat){var ry=Math.round(ri(rr[0],rr[1])*m*(o.spar?0.3:1));if(ry>0){S.ryo+=ry;out.push({i:'💰',t:'+'+fmt(ry)+' ryō'});}}
   var rp=Math.round(RW.rep[rk]*m);if(rp>0&&!o.spar){S.rep+=rp;out.push({i:'⭐',t:'+'+rp+' reputation'});}
-  if(R()<RW.sp[rk]*m*cm){var mk=pickA(Object.keys(mtEnsure()).filter(function(k){return k.indexOf('eye:')<0;})),mx=rk==='S'?40:20;mtAdd(mk,mx);out.push({i:'🌀',t:'+'+mx+' '+mtName(mk).replace(/^\S+ /,'')+' mastery (insight from the fight)'});}
+  if(R()<RW.sp[rk]*m*cm){var mk=mtUsed(),mx=rk==='S'?40:20;mtAdd(mk,mx);out.push({i:'🌀',t:'+'+mx+' '+mtName(mk).replace(/^\S+ /,'')+' mastery (insight from the fight)'});}
   // jutsu from the rival
   var jc=(o.kind==='mission'?RW.jutsu.mission[rk]:RW.jutsu[o.kind]||0.2)*m*cm;
   if((o.techs||[]).length&&R()<Math.min(0.85,jc)){

@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.92 — War awakens your bloodline
+- All-out battle awakenings now go to your clan's bloodline first (Tiku: a Senju got +60 Genjutsu twice and could not use it).
+- Order: a destined bloodline wakes, Sharingan tomoe / Mangekyō, your bloodline jumps a stage, then (new) a clan bloodline you were not destined for can still wake (30%, e.g. Senju Wood, Tsunami or Vitality Release), otherwise your clan tree grows: 🩸 Clan & Bloodline mastery +60 and the next clan jutsu it opens is learned in the battle.
+- Clanless shinobi (or a maxed clan track) get +60 in the track they use most, never a random one.
+- Fight insight and clan training grounds also give mastery to the track you use most.
+
 ## v0.5.91 — New look (ink-brush dark mode)
 - The whole game is restyled after Tiku's mockup: charcoal background with red ink washes, deep red and gold, gold-bordered cards and buttons, gold brush-script headings, the year shown on a red brush stroke.
 - Bottom bar: icon tabs (the active one glows gold) and a round red AGE +1 button with a gold ring, raised in the centre.
