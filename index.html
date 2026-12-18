@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.82';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.83';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -11373,8 +11373,23 @@ ageUp=eyWatch(ageUp,'a year of using your eyes on missions and in training');
 learn=eyWatch(learn,'learning a new eye jutsu');
 practise=eyWatch(practise,'practising an eye jutsu');
 if(typeof aoFight==='function')aoFight=eyWatch(aoFight,'the all-out battle of the war');
+/* 10. clearer Byakugan stages: each stage (Byakugan or Tenseigan) adds +4% team power in war battles; the War tab shows what your eyes see
+   (stage 3+: the enemy's surviving key shinobi); Gentle Fist hits +5% per stage. */
+function eyByaSt(){var a=hasKG('kg_byakugan')?S.kg.kg_byakugan.stage:-1,b=hasKG('kg_tenseigan')?S.kg.kg_tenseigan.stage:-1;return Math.max(a,b);}
+if(typeof tmMyPL==='function'){var _eyPL=tmMyPL;tmMyPL=function(){var r=_eyPL.apply(this,arguments);try{var st=eyByaSt();if(st>0)r=Math.round(r*(1+0.04*st));}catch(e){}return r;};}
+if(typeof wtHTML==='function'){var _eyWH=wtHTML;wtHTML=function(){var h=_eyWH.apply(this,arguments);try{var st=eyByaSt(),p=wtPost();if(st>0&&p){var k=hasKG('kg_tenseigan')?'kg_tenseigan':'kg_byakugan',nm=D.kgs[k].name+' ('+D.kgs[k].stages[S.kg[k].stage].name+')';
+      var x='<div class="card"><b>👁️ '+esc(nm)+' scouting</b><div class="muted">You see the whole battlefield: your team fights +'+(4*st)+'% stronger.</div>';
+      if(st>=3){var ks=wtKeys(p.war).filter(function(q){return !q.dead;});x+='<div class="muted">You can see their key shinobi: '+(ks.length?esc(ks.map(wtKeyName).join(', ')):'none left')+'.</div>';}
+      else x+='<div class="muted">At stage 4 your eyes will pick out their key shinobi.</div>';
+      h=h.replace('<h2>⚔️ War</h2>','<h2>⚔️ War</h2>'+x+'</div>');}}catch(e){}return h;};}
+var EY_GF={};try{(CLAN.clan_hyuga.nodes||[]).forEach(function(n){if(n.branch==='gentle_fist')(n.technique_ids||[]).forEach(function(t){EY_GF[t]=1;});});}catch(e){}
+var EY_GFON=0;
+var _eyDA2=doAction;doAction=function(c,f,o,act){var on=f&&f.isP&&typeof act==='string'&&act.indexOf('t:')===0&&EY_GF[act.slice(2)]&&eyByaSt()>0;if(on)EY_GFON=eyByaSt();try{return _eyDA2.apply(this,arguments);}finally{if(on)EY_GFON=0;}};
+try{combatAPI.doAction=doAction;}catch(e){}
+var _eyDD=dealDamage;dealDamage=function(c,att,def,power){if(EY_GFON&&att&&att.isP){var a=Array.prototype.slice.call(arguments);a[3]=power*(1+0.05*EY_GFON);return _eyDD.apply(this,a);}return _eyDD.apply(this,arguments);};
+try{combatAPI.dealDamage=dealDamage;}catch(e){}
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin,snap:eySnap,check:eyStageCheck};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath,moon:eyMoon,moonWin:eyMoonWin,snap:eySnap,check:eyStageCheck,byaSt:eyByaSt};
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

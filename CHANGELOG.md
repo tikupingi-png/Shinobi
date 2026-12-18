@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.83 — Byakugan stages matter in war (eye idea 10)
+- Clearer Byakugan stages. Each Byakugan or Tenseigan stage adds +4% to your team's power in war battles (+16% at Perfect).
+- The War tab now has a 👁️ scouting card. From stage 4 (Piercing) it names the enemy's surviving key shinobi.
+- Gentle Fist jutsu hit +5% harder per stage.
+
 ## v0.5.82 — Eye stage-ups say how (eye idea 9)
 - Every eye stage-up now gets its own pop-up that says how it happened, plus a timeline line. For example: "Sharingan: Two Tomoe. How it happened: a near-death moment in your fight against Iwa Jōnin." Causes it names: a fight (or a near-death moment in one), hard training, a year of use, learning or practising an eye jutsu, the all-out battle. This covers Sharingan, Byakugan, Rinnegan, Tenseigan, Ketsuryūgan, Rinne Sharingan and your Mangekyō power's stages (Adept, Master, Grandmaster).
 

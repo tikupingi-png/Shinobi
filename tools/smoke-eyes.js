@@ -49,4 +49,7 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 // 9. stage-up pop-ups
 {const S=life('clan_uchiha');S.kg.kg_sharingan={stage:1,mastery:44};S.mk=null;E("trainKG('kg_sharingan')");if(S.kg.kg_sharingan.stage<2)E("trainKG('kg_sharingan')");
  if(!(S.tl||[]).some(t=>/Sharingan → .*training/.test(t.t)))fail('no stage-up timeline line '+JSON.stringify((S.tl||[]).slice(-3)));console.log('9 stage-up pop-ups: OK');}
+// 10. Byakugan stages
+{const S=life('clan_hyuga');S.kg.kg_byakugan={stage:0,mastery:0};const p0=E('tmMyPL()');S.kg.kg_byakugan={stage:4,mastery:90};const p4=E('tmMyPL()');if(!(p4>p0))fail('Byakugan war power '+p0+' '+p4);
+ let h='';try{h=E('wtHTML()');}catch(e){h='';}console.log('10 Byakugan stages: power '+p0+' -> '+p4+(/scouting/.test(h)?' (War tab line shown)':'')+': OK');}
 console.log('SMOKE-EYES OK');
