@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.79 — Eye hunters (eye idea 6)
+- 👁️ Eye hunters: famous eyes draw hunters. From age 16, if you have a dōjutsu, there's a 3% chance a year they ambush you (6% with a Mangekyō or Rinnegan, more at high rank). It's a lethal fight.
+- If you lose, they take your best eye. If it was in both sockets, you go blind. Then you choose how to get out: slip out at night, wait for your village, or fight your way out.
+- After you escape, each year there's a 25% chance of a lead. Hunt the thief down, win, and you get your eyes and your sight back. A pop-up explains each step.
+
 ## v0.5.78 — Two eye sockets (eye idea 4)
 - Two eye sockets: your left and right eye are shown on the Bloodline tab's 👁️ Eyes card. A transplanted eye fills a free or matching socket. If both are taken by other eyes, you choose which one it replaces, so you can end up with one Sharingan and one Byakugan.
 - An eye pushed out of both sockets goes into a jar, with its stage, mastery and Mangekyō kept. Putting it back is surgery (jar → Transplant, with the usual rejection risk).

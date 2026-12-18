@@ -31,4 +31,10 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
  X.swap('L','kg_rinnegan');S.kg.kg_rinnegan={stage:0,mastery:0};if(S.kg.kg_sharingan||!S.ey.jar.some(j=>j.kg==='kg_sharingan'&&j.ent))fail('replaced eye not jarred');
  const i=S.ey.jar.findIndex(j=>j.kg==='kg_sharingan');ctx.EY_DIRECT=true;X.jarAct(i,'t');if(!S.kg.kg_sharingan||S.kg.kg_sharingan.stage!==3)fail('surgery did not restore '+JSON.stringify(S.kg.kg_sharingan));
  console.log('4 sockets: OK');}
+// 6. eye hunters
+{const X=G.eyes;let fights=0,caps=0,back=0;for(let i=0;i<30;i++){const S=life('clan_hyuga');S.kg.kg_byakugan={stage:2,mastery:40};X.captured('kg_byakugan','Hunter');
+  if(S.kg.kg_byakugan||!S.ey.stolen)fail('eyes not stolen');if(!S.blind)fail('not blind after both eyes taken');caps++;
+  S.ey.lead=1;for(let k=0;k<5&&S.ey.stolen&&S.alive;k++)X.lead();if(S.kg.kg_byakugan){back++;if(S.blind)fail('still blind after recovery');}}
+ for(let i=0;i<10;i++){const S=life('clan_hyuga');S.kg.kg_byakugan={stage:2,mastery:40};X.hunt();fights++;}
+ if(!back)fail('never got eyes back');console.log('6 eye hunters: captured '+caps+', recovered '+back+': OK');}
 console.log('SMOKE-EYES OK');
