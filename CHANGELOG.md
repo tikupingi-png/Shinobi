@@ -1,5 +1,15 @@
 # Shindai — CHANGELOG
 
+## v0.5.56 — 📕 Bingo book, part 1
+- New 📕 Bingo book (☰ menu → 📖 Story, and a button at the top of the ⚔️ War tab). Every entry shows its full info from the start: grade, bounty, village, war and front, age, clan, role, signature jutsu, kekkei genkai, traits, power level and story.
+- 👤 You: your own entry. Your grade (D to S, or Kage-level), what people call you, respect and fear, the total bounty on your head, your bounty and standing in every village (Unknown, Watched, Wanted, Most wanted, Kill on sight), and a list of everything you did that raised it.
+- Your bounty follows your deeds, in the village you hurt: killing its shinobi, its key shinobi or its Kage, taking its regions, breaking its front, taking its people prisoner. War crimes raise it in every enemy village; murdering a civilian or an ally, or deserting, puts a bounty on you at home. Old bounties fade a little each year in peace.
+- ⚔️ Wars: every enemy front of every war you fight, with all 8 key shinobi of each front (the strongest one is the Front commander), the Kage or leader who leads that army, and your war-story nemesis. Past wars stay in the book.
+- 💀 S-rank & rogues: every A and S-rank shinobi of the other villages, every rogue and missing-nin, and your rivals.
+- 🤝 Your side: your war commander and comrade, as the enemy's book lists them.
+- ☠️ Fallen: the dead crossed out, with who killed them and when (you, the war, or fate), and your prisoners.
+- Kage-level entries are marked 🏃 Flee on sight (and S-rank ones when you are far weaker).
+
 ## v0.5.55 — Weapons, part 2: the village smith
 - New ⚒️ smith in every village (Ninja tab → Kit & health), each with its own name, owner, price level and favourite weapon types: Kiri sells more swords, Kumo chakra blades, Iwa heavy weapons, Suna fans and scythes, and so on. Wanderers meet a travelling smith with higher prices.
 - New stock every year. What you can buy depends on your rank: Genin see Common (sometimes Fine), Chūnin Fine, Special Jōnin and above Masterwork. Legendary and Mythical weapons are never for sale.

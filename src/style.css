@@ -380,3 +380,8 @@ header{gap:8px}
 #mbox .mt{font-size:15px}
 #mbox .cb-grid[style*="margin-top"]{grid-template-columns:repeat(3,1fr)}
 #mbox .cb-grid[style*="margin-top"] .cbtn{justify-content:center;text-align:center;font-size:13px;min-height:44px;padding:8px 4px}
+/* v0.5.49 bingo book */
+.rk.K{color:#ff5a5a;background:#2a0000}
+.bb-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.bb-e .bb-tags{margin:3px 0}.bb-gone{opacity:.62}.bb-bio{font-size:12px;margin-top:3px}.bb-st{margin-top:4px;font-weight:700}.bb-st.bad{color:var(--bad)}
+.bb-deeds{max-height:300px;overflow:auto;font-size:13px}.bb-deeds>div{padding:2px 0;border-bottom:1px solid #ffffff10}
