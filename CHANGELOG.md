@@ -1,6 +1,6 @@
 # Shindai — CHANGELOG
 
-## v0.5.66 — Learn jutsu from people (part 3: the Namikaze clan)
+## v0.5.67 — Learn jutsu from people (part 3: the Namikaze clan)
 - Flying Thunder God is Tobirama's jutsu, not a clan jutsu. Flying Thunder Step, Flying Thunder Flash, Guiding Thunder and Yellow Flash leave the Namikaze tree and live in the ⚡ Flying Thunder God tree, taught by Tobirama or Minato. Saves that already learned them keep them.
 - 🌌 **Space-time affinity**: like a nature you are born with. About 3 in 4 Namikaze have it, a few Uzumaki and very few others do. It shows on the Bloodline tab. With it:
   - Space-time jutsu (the whole Flying Thunder God tree and the Namikaze space-time arts) take one lesson fewer and teachers are more willing.
@@ -10,6 +10,11 @@
   - 🌌 Space-Time (needs affinity): Space Pocket (C, shield), Short Blink (B), Space Swap (A, 700, confuses), Return Mark (A, heal 25%).
   - 🏯 Ancestral Arts (S, needs affinity): **Severing Rift** (1700, ignores shields and Susanoo), **Gate of the Ancestors** (always hits and ends the fight, once every 5 fights), **Hundred Gates Barrier** (sends the next 2 jutsu back at the attacker, shield 600), **Frozen Instant** (you act twice before your foe moves).
 - Space-time moves (Short Blink, Space Swap, Return Mark, the FTG Mark and more) also leave a Flying Thunder mark, so you can always flee that foe.
+## v0.5.66 — Weapons, part 6: Kage mines and arming the village
+- New on the Kage's treasury screen (Politics → Council): ⛏️ chakra-metal mines and the 🛡️ village armoury.
+- Open up to 3 mines (40,000 / 60,000 / 80,000 ryō from the treasury). Each mine digs about 2 chakra metal a year, more with a higher Economy & trade level. Sell metal to merchants for the treasury, or quietly take some for yourself (it counts as taking from the treasury).
+- Rich mines make other villages jealous: they may covet them (relations drop), and "They want our chakra-metal mines" becomes a new reason for wars against you.
+- Arm the village in three steps: Iron (30,000 ryō), Steel (60,000) and Chakra metal (60,000 + 10 village metal). Each step raises village power (+5%, +10%, +16%) and helps your war fronts hold, but costs upkeep every year. If the treasury can't pay, the armoury drops a level.
 
 ## v0.5.65 — Your name, part 4: canon characters notice you, headlines about you
 - 🗣️ When you become stronger than a canon S- or A-rank shinobi you know (or one from your village), they may tell you so, once each, at most one a year: Kakashi ("I always thought the next one would be one of my students… maybe you are, in a way."), Itachi, Minato, Hiruzen, Tsunade, Jiraiya, Orochimaru, Madara, Hashirama, Tobirama and about 20 more, each in their own words; others speak in their personality. +2 reputation, +5 relationship with people from your village, and a 💭 thought.
