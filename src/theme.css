@@ -68,7 +68,7 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
 #mbox.mn-world .cb-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
 #mbox.mn-world .cb-tab{border:1.5px solid var(--gold2);background:linear-gradient(#262025,#17131a);color:var(--text);border-radius:8px;min-height:42px;font-weight:700}
 #mbox.mn-world .cb-tab.on{background:linear-gradient(#c8202c,#6d0b13);border-color:var(--gold);color:#fff;box-shadow:0 0 10px #c8202c66}
-#mbox.mn-world .wd-map{border:2px solid var(--gold2);border-radius:6px;filter:sepia(.35) saturate(.85) contrast(1.05);box-shadow:0 4px 16px #000c}
+#mbox.mn-world .wd-map{border:2px solid var(--gold2);border-radius:6px;box-shadow:0 4px 16px #000c}
 .mn-names{margin:14px 0 6px}.mn-nt{font-family:var(--brush);font-size:21px;color:var(--gold);padding:4px 10px;margin-bottom:8px;background:linear-gradient(90deg,#3a0d16,transparent)}
 .mn-ng{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mn-nc{border:1px solid var(--gold2);border-radius:6px;padding:7px 9px;background:linear-gradient(160deg,#221c20,#17131a);font-size:12.5px;line-height:1.3}

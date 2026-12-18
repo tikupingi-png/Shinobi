@@ -471,7 +471,7 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
 #mbox.mn-world .cb-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
 #mbox.mn-world .cb-tab{border:1.5px solid var(--gold2);background:linear-gradient(#262025,#17131a);color:var(--text);border-radius:8px;min-height:42px;font-weight:700}
 #mbox.mn-world .cb-tab.on{background:linear-gradient(#c8202c,#6d0b13);border-color:var(--gold);color:#fff;box-shadow:0 0 10px #c8202c66}
-#mbox.mn-world .wd-map{border:2px solid var(--gold2);border-radius:6px;filter:sepia(.35) saturate(.85) contrast(1.05);box-shadow:0 4px 16px #000c}
+#mbox.mn-world .wd-map{border:2px solid var(--gold2);border-radius:6px;box-shadow:0 4px 16px #000c}
 .mn-names{margin:14px 0 6px}.mn-nt{font-family:var(--brush);font-size:21px;color:var(--gold);padding:4px 10px;margin-bottom:8px;background:linear-gradient(90deg,#3a0d16,transparent)}
 .mn-ng{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mn-nc{border:1px solid var(--gold2);border-radius:6px;padding:7px 9px;background:linear-gradient(160deg,#221c20,#17131a);font-size:12.5px;line-height:1.3}
@@ -5597,7 +5597,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.96';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.97';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9410,6 +9410,7 @@ function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector)return;bx.classLis
   Array.prototype.forEach.call(bx.querySelectorAll('button.btn'),function(b){if(/^\s*(✕\s*)?(Close|Back|Done)\s*$/i.test(b.textContent||''))b.classList.add('mn-close');});
   bx.classList.toggle('mn-world',!!bx.querySelector('[data-wdt]'));
   if(bx.querySelector('.wd-map')&&!bx.querySelector('.mn-names'))try{mnNames(bx);}catch(e){}
+  try{mnInkMap(bx.querySelector('svg.wd-map'));}catch(e){if(window.SL_DEBUG)throw e;}
   if(bx.querySelector('.m-ft,.mn-done'))return;
   var ks=Array.prototype.slice.call(bx.children),tr=[];for(var i=ks.length-1;i>=0;i--){if(ks[i].tagName==='BUTTON'&&ks[i].classList.contains('btn'))tr.unshift(ks[i]);else break;}
   var h3=bx.querySelector('h3'),sides=bx.querySelectorAll('.cb-side');
@@ -9429,6 +9430,41 @@ function mnNames(bx){if(!S)return;var fame=typeof fmFame==='function'?fmFame():0
     return '<div class="mn-nc '+cls+'"><b>'+(V.e||'')+' '+esc(V.s||V.n||v)+(home?' (home)':'')+'</b><span>'+esc(lab)+'</span></div>';}).join('')+'</div></div>';
   var ft=bx.querySelector('.m-ft');var tr=Array.prototype.slice.call(bx.children).filter(function(e){return e.tagName==='BUTTON';});var at=ft||tr[0];
   if(at)at.insertAdjacentHTML('beforebegin',h);else bx.insertAdjacentHTML('beforeend',h);}
+/* v0.5.96 (Tiku's map mockup): the world map redrawn in ink: ink-wash land colours, dark sea with waves, gold coasts and borders,
+   gold village symbols, serif labels. Same SVG (provinces, wars, taps) recoloured in place. */
+var MN_INK={village_konoha:'#a8232a',village_suna:'#c4a266',village_kiri:'#34495c',village_iwa:'#7a5434',village_kumo:'#8c9095',village_ame:'#3f5b78',village_oto:'#5e3f86',
+  village_taki:'#3e7a6c',village_kusa:'#47803f',village_uzushio:'#a85a32',village_yuki_country:'#d3d8de',none:'#8f8470',
+  Rivers:'#4f7584',Frost:'#bfc4c9','Hot Springs':'#a8805e',Whirlpool:'#5e5650'};
+var MN_SYMV={village_konoha:'leaf',village_suna:'sand',village_kiri:'mist',village_iwa:'stone',village_kumo:'cloud',village_ame:'rain',village_oto:'sound',village_taki:'fall',village_kusa:'grass',village_uzushio:'spiral',village_yuki_country:'snow'};
+function mnSym(k,x,y,s){s=s||1;var g='',P=function(d){g+='<path d="'+d+'"/>';},f=function(n){return Math.round(n*100)/100;};
+  if(k==='leaf'||k==='spiral'){var d='',n=k==='leaf'?2.2:2.8;for(var t=0;t<=n*6.283;t+=0.35){var r=0.55*t*s;d+=(d?' L':'M')+f(x+r*Math.cos(t))+' '+f(y+r*Math.sin(t));}P(d);if(k==='leaf')P('M'+f(x+3.6*s)+' '+f(y+3*s)+' l'+f(3*s)+' '+f(3*s));}
+  else if(k==='sand')P('M'+f(x-4*s)+' '+f(y-5*s)+' h'+f(8*s)+' L'+x+' '+y+' Z M'+f(x-4*s)+' '+f(y+5*s)+' h'+f(8*s)+' L'+x+' '+y+' Z');
+  else if(k==='stone')g+='<rect x="'+f(x-5*s)+'" y="'+f(y)+'" width="'+f(5*s)+'" height="'+f(3*s)+'"/><rect x="'+f(x+0.5*s)+'" y="'+f(y)+'" width="'+f(5*s)+'" height="'+f(3*s)+'"/><rect x="'+f(x-2.3*s)+'" y="'+f(y-3.4*s)+'" width="'+f(5*s)+'" height="'+f(3*s)+'"/>';
+  else if(k==='cloud')P('M'+f(x-6*s)+' '+f(y+2*s)+' a'+f(2.6*s)+' '+f(2.6*s)+' 0 0 1 '+f(2.4*s)+' '+f(-4*s)+' a'+f(3.4*s)+' '+f(3.4*s)+' 0 0 1 '+f(6*s)+' '+f(-0.6*s)+' a'+f(2.6*s)+' '+f(2.6*s)+' 0 0 1 '+f(1.6*s)+' '+f(4.6*s)+' Z');
+  else if(k==='mist'){for(var i=-1;i<=1;i++)P('M'+f(x-6*s)+' '+f(y+i*3*s)+' q'+f(1.5*s)+' '+f(-2*s)+' '+f(3*s)+' 0 t'+f(3*s)+' 0 t'+f(3*s)+' 0 t'+f(3*s)+' 0');}
+  else if(k==='rain'){[[-4,-2],[0,1],[4,-2]].forEach(function(q){var a=x+q[0]*s,b=y+q[1]*s;P('M'+f(a)+' '+f(b-3*s)+' q'+f(1.8*s)+' '+f(2.6*s)+' 0 '+f(4*s)+' q'+f(-1.8*s)+' '+f(-1.4*s)+' 0 '+f(-4*s));});}
+  else if(k==='sound'){g+='<ellipse cx="'+f(x-2*s)+'" cy="'+f(y+3.5*s)+'" rx="'+f(2*s)+'" ry="'+f(1.5*s)+'" fill="currentColor"/>';P('M'+f(x)+' '+f(y+3.5*s)+' V'+f(y-5*s)+' q'+f(3*s)+' '+f(1.5*s)+' '+f(3.5*s)+' '+f(4*s));}
+  else if(k==='fall'){for(var j=-1;j<=1;j++)P('M'+f(x+j*3*s)+' '+f(y-5*s)+' q'+f(1.4*s)+' '+f(2.5*s)+' 0 '+f(5*s)+' t0 '+f(5*s));}
+  else if(k==='grass'){P('M'+x+' '+f(y+5*s)+' q'+f(-1*s)+' '+f(-6*s)+' '+f(-4*s)+' '+f(-9*s));P('M'+x+' '+f(y+5*s)+' q'+f(0.5*s)+' '+f(-6*s)+' 0 '+f(-10*s));P('M'+x+' '+f(y+5*s)+' q'+f(1*s)+' '+f(-6*s)+' '+f(4*s)+' '+f(-9*s));}
+  else if(k==='snow'){for(var a2=0;a2<3;a2++){var an=a2*Math.PI/3;P('M'+f(x-5*s*Math.cos(an))+' '+f(y-5*s*Math.sin(an))+' L'+f(x+5*s*Math.cos(an))+' '+f(y+5*s*Math.sin(an)));}}
+  return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+g.replace(/<(path|rect|ellipse)/g,'<$1 stroke="#000" stroke-opacity=".7" stroke-width="3"')+'</g><g fill="none" color="#f0c860" stroke="#f0c860" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">'+g.replace(/<rect/g,'<rect fill="#d9aa45"')+'</g>';}
+function mnInkMap(svg){if(!svg||svg.getAttribute('data-mn'))return;svg.setAttribute('data-mn','1');
+  var rev={};Object.keys(WR_COL).forEach(function(k){rev[WR_COL[k].toLowerCase()]=MN_INK[k];});Object.keys(WR_FREE).forEach(function(k){rev[WR_FREE[k].toLowerCase()]=MN_INK[k];});
+  var df=svg.querySelector('defs');if(df)df.insertAdjacentHTML('beforeend','<filter id="mnInk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".022 .04" numOctaves="4" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.8" result="sh"/><feComposite in="sh" in2="SourceGraphic" operator="in" result="shc"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="4" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .8  0 0 0 .7 -.36" result="hi"/><feComposite in="hi" in2="SourceGraphic" operator="in" result="hic"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shc"/><feMergeNode in="hic"/></feMerge></filter>'+
+    '<pattern id="mnWave" width="14" height="9" patternUnits="userSpaceOnUse"><path d="M0 6 q3.5 -3 7 0 t7 0" fill="none" stroke="#5d7385" stroke-width=".55" stroke-opacity=".55"/></pattern>');
+  var rc=svg.querySelector('rect');if(rc){rc.setAttribute('fill','#12181d');rc.insertAdjacentHTML('afterend','<rect width="400" height="250" fill="url(#mnWave)"/>');}
+  Array.prototype.forEach.call(svg.querySelectorAll('polygon'),function(p){var fl=(p.getAttribute('fill')||'').toLowerCase(),pv=p.hasAttribute('data-pv');
+    if(pv){p.setAttribute('stroke','#2a1a10');return;}
+    if(fl==='none'){if(p.getAttribute('stroke')==='#111'){p.setAttribute('stroke','#d4a94e');p.setAttribute('stroke-width','1.1');}return;}
+    if(fl==='#9fd0f0'){p.setAttribute('fill','#2c3a46');p.setAttribute('stroke','#b8903e');p.setAttribute('stroke-width','.7');p.setAttribute('filter','url(#mnInk)');return;}
+    if(rev[fl]){p.setAttribute('fill',rev[fl]);p.setAttribute('stroke','#c9a24a');p.setAttribute('stroke-width','.9');p.setAttribute('filter','url(#mnInk)');}});
+  Array.prototype.forEach.call(svg.querySelectorAll('text'),function(t){var fz=+t.getAttribute('font-size')||0,fl=t.getAttribute('fill');
+    if(fl==='#111'){t.setAttribute('fill',fz>14?'#f3e2bd':'#f3e6c8');t.setAttribute('fill-opacity',fz>14?'.16':'.75');if(fz<=14){t.setAttribute('font-family','Georgia,serif');t.setAttribute('font-style','italic');}}
+    else if(fl==='#fff'&&t.getAttribute('stroke')==='#1d1510'){t.setAttribute('font-family','Georgia,"Times New Roman",serif');t.setAttribute('font-size','8.6');t.setAttribute('fill','#fbf0d8');t.setAttribute('stroke','#0b0809');}});
+  var add='';Object.keys(WR_CAP).forEach(function(v){var c=WR_CAP[v],k=MN_SYMV[v];if(!k)return;if(v==='village_uzushio'&&typeof uzFallen==='function'&&uzFallen())return;add+=(v===S.village?'<circle cx="'+c[0]+'" cy="'+(c[1]+5)+'" r="9.5" fill="#000" fill-opacity=".35" stroke="#f0c860" stroke-width=".8"/>':'')+mnSym(k,c[0],c[1]+6,1.05);});
+  Array.prototype.forEach.call(svg.querySelectorAll('circle'),function(ci){var fl=ci.getAttribute('fill');if(fl==='#ffd25a'||fl==='#ff8a1a')ci.setAttribute('display','none');});
+  svg.insertAdjacentHTML('beforeend','<g pointer-events="none">'+add+'</g>');
+  var bx=svg.closest&&svg.closest('#mbox');if(bx)Array.prototype.forEach.call(bx.querySelectorAll('.wd-leg i'),function(i){var c=(i.style.background||'');var m=/rgb\((\d+), (\d+), (\d+)\)/.exec(c);if(!m)return;var hx='#'+[m[1],m[2],m[3]].map(function(n){return ('0'+(+n).toString(16)).slice(-2);}).join('');if(rev[hx])i.style.background=rev[hx];});}
 function mnModalWatch(){var bx=$('mbox');if(!bx||typeof MutationObserver==='undefined'||bx._mnObs)return;bx._mnObs=new MutationObserver(function(){try{mnModal();}catch(e){}});bx._mnObs.observe(bx,{childList:true});}
 /* v0.5.88 (Tiku): the Bloodline tab becomes the 🏯 Clan tab (internal tab key stays 'blood'). Everything about your clan lives here:
    clan head powers or clan life (library, clan missions…), clan standing, clan treasure weapon, clan relations, Clan politics (Kage),

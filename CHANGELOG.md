@@ -1,5 +1,10 @@
 # Shindai — CHANGELOG
 
+## v0.5.97 — The world map, redrawn in ink
+- The map itself now matches the mockup: ink-wash land colours (red Leaf, sandy Sand, brown Stone, grey Cloud, blue-grey Mist islands, purple Sound…), a dark sea with wave lines, gold coastlines and borders, and gold village symbols on each land (Leaf spiral, Sand hourglass, Stone gold bars, Cloud, Mist waves, Rain drops, Sound note, Waterfall, Grass, Snowflake, Uzushio spiral).
+- Village names use a larger serif font; land names are gold italic, and the big kanji are faint ink watermarks.
+- Provinces, wars, territory and tapping a region work exactly as before. The legend colours match the new map.
+
 ## v0.5.96 — No more doubled buttons
 - Checked every tab, the ☰ menu, the world map and Interact for features reachable twice:
   - 📕 Bingo book: only in ☰ Menu now (the War tab had a second button).
