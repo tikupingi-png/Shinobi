@@ -48,6 +48,7 @@ function eyTransplant(kg,from,d,hosp,ms){ // ms = msys's EMS context, restored f
 function eyTakeMenu(kg,from,d,ms){var nm=(D.kgs[kg]||{}).name||kg,ch=[];
   ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){eyTransplant(kg,from,d,false,ms);}});
   if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){eyTransplant(kg,from,d,true,ms);}});
+  ch.push({text:'🫙 Keep them in a jar',fn:function(){eyJarAdd(kg,from,d);}});
   ch.push({text:'Leave them',fn:function(){log('You left '+from+'’s eyes where they lay.','info');}});
   queueModal({title:'👁️ '+from+'’s '+nm,text:'A transplant can fail: your body may reject the eyes. Medical ninjutsu, a hospital, or a Senju or Uzumaki body lower the risk.',choices:ch});}
 var _eyTE3=takeEyes;takeEyes=function(kg,from){
@@ -56,5 +57,27 @@ var _eyTE3=takeEyes;takeEyes=function(kg,from){
   var sell=hasKG(kg)&&!S.blind&&!(d&&(d.kgs||[]).some(function(k){return /mangekyo/.test(k);})&&!hasKG('kg_mangekyo_sharingan'));
   if(window.EY_DIRECT||emsCase||sell||!S||!S.alive)return _eyTE3.apply(this,arguments);
   S._eyD=null;S._msKill=null;eyTakeMenu(kg,from,d,ms);return true;};
+/* 5. eye jars: keep taken eyes, transplant later, give them to your clan, or plant Sharingan in your arm like Danzō (no black market yet: Tiku, later) */
+var EY_ARM_MAX=10;
+function eyJarAdd(kg,from,d){var e=eyS();e.jar.push({kg:kg,from:from,lv:(d&&d.lv)||1,kgs:(d&&d.kgs)||[kg],cid:(d&&d.cid)||null,y:curYear()});
+  log('🫙 You sealed '+from+'’s '+((D.kgs[kg]||{}).name||kg)+' in a jar (Bloodline tab).','kg');}
+function eyArmRisk(){return (S.ey&&S.ey.cells)||S.clan==='clan_senju'?0.05:0.30;}
+function eyJarAct(i,a){var e=eyS(),j=e.jar[i];if(!j||!S.alive)return;var nm=(D.kgs[j.kg]||{}).name||j.kg,d={n:j.from,lv:j.lv,kgs:j.kgs,cid:j.cid};
+  if(a==='t'){e.jar.splice(i,1);eyTakeMenu(j.kg,j.from,d,null);}
+  else if(a==='g'){e.jar.splice(i,1);S.clanStanding=clamp((S.clanStanding||0)+8,0,100);S.rep+=3;log('🫙 You gave '+j.from+'’s '+nm+' to your clan. Clan standing +8, reputation +3.','good');}
+  else if(a==='a'){if(j.kg!=='kg_sharingan'||(e.arm||0)>=EY_ARM_MAX)return;e.jar.splice(i,1);var rk=eyArmRisk();
+    if(R()<rk){S.health=clamp(S.health-10,0,100);log('🦾 The Sharingan in your arm rotted away ('+Math.round(rk*100)+'% risk without Hashirama cells). Health −10.','bad');}
+    else{e.arm=(e.arm||0)+1;log('🦾 You planted '+j.from+'’s Sharingan in your arm ('+e.arm+'/'+EY_ARM_MAX+'). +2% attack each in fights'+(e.arm===1?'; each one can also pay for Izanagi':'')+'.','kg');if(typeof tlAdd==='function')tlAdd('🦾 Sharingan planted in your arm ('+e.arm+').','kg');}}
+  save();render();}
+var _eyPF2=playerFighter;playerFighter=function(){var f=_eyPF2.apply(this,arguments);try{var a=S&&S.ey&&S.ey.arm;if(f&&a&&!f.eyArm){f.eyArm=1;f.kgAtk=(f.kgAtk||0)+0.02*a;}}catch(e){}return f;};
+try{combatAPI.playerFighter=playerFighter;}catch(e){}
+function eyHTML(){var e=eyS(),h='';
+  if(e.jar.length){h+='<div class="muted" style="margin-top:6px"><b>🫙 Eye jars</b></div>';e.jar.forEach(function(j,i){var nm=(D.kgs[j.kg]||{}).name||j.kg;
+    h+='<div class="muted">'+esc(j.from)+'’s '+esc(nm)+' (taken '+j.y+')</div>'+act('eyj',i+':t','🩺 Transplant','risk '+Math.round(eyRisk(j.kg,false)*100)+'%')+act('eyj',i+':g','🏯 Give to your clan','+8 clan standing')+
+      (j.kg==='kg_sharingan'&&(e.arm||0)<EY_ARM_MAX?act('eyj',i+':a','🦾 Plant in your arm','+2% attack · '+Math.round(eyArmRisk()*100)+'% it rots'):'');});}
+  if(e.arm)h+='<div class="muted">🦾 Sharingan in your arm: '+e.arm+'/'+EY_ARM_MAX+' (+'+(2*e.arm)+'% attack)</div>';
+  return h?'<h3>👁️ Eyes</h3><div class="card">'+h+'</div>':'';}
+var _eyBT=bloodTab;bloodTab=function(){var h=_eyBT.apply(this,arguments);try{h+=eyHTML();}catch(e){}return h;};
+if(typeof treeAction==='function'){var _eyTA=treeAction;treeAction=function(a,g){if(a==='eyj'){var p=String(g).split(':');eyJarAct(+p[0],p[1]);return;}return _eyTA.apply(this,arguments);};}
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,html:eyHTML};

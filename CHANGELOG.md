@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.77 — Eye jars, clan gifts, Danzō arm (eye idea 5)
+- 🫙 Eye jars: when you take eyes you can keep them in a jar instead. The new 👁️ Eyes card on the Bloodline tab lists your jars, and each jar can be:
+  - 🩺 transplanted later (with the usual rejection risk)
+  - 🏯 given to your clan (+8 clan standing, +3 reputation)
+  - 🦾 planted in your arm like Danzō (Sharingan only, up to 10, +2% attack each in fights). Without Hashirama cells or a Senju body, 30% of these rot away.
+- Selling eyes on the black market is left for later, as Tiku asked.
+
 ## v0.5.76 — Transplants can be rejected (eye idea 3)
 - Every eye transplant can now be rejected, not only the Eternal Mangekyō. When you take eyes you choose: transplant now, a hospital transplant (3,000 ryō, safer), or leave them.
 - Risk: 25% normally, 5% for an eye your own clan carries, −10% for a Senju or Uzumaki body, −10% if you know medical ninjutsu, −10% in a hospital. Rejected eyes are lost (health −15), and a pop-up tells you how it happened. The Eternal Mangekyō keeps its own 50%.

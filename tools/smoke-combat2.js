@@ -4,7 +4,7 @@ const APP=process.env.APPDIR||path.join(__dirname,'..'),fail=m=>{console.error('
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;}};}
 const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
-ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
+ctx.window=ctx;ctx.EY_DIRECT=true;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,C=G.combat;
 function life(clan,rank,lv,stat){const cl=D.clans.find(c=>c.id===clan);G.newLife({name:'T',clan,village:cl.villages[0].id,sex:'m',by:30});const S=G.state();S.age=30;S.rank=rank;S.level=lv;Object.keys(S.stats).forEach(k=>S.stats[k]=stat);S.health=100;return S;}
 const kage=D.chars.find(x=>x.id==='char_hiruzen_sarutobi');const kageEn=S=>({name:kage.name,lv:70,base:85,techs:kage.techs.filter(t=>D.techs[t]),kg:kage.kg||[],cid:kage.id,tier:'S',kage:1});

@@ -20,4 +20,9 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
 {ctx.EY_DIRECT=false;const X=G.eyes;let rej=0;for(let i=0;i<200;i++){const S=life('clan_nara');X.transplant('kg_byakugan','Foe',{n:'Foe',lv:5,kgs:['kg_byakugan']},false,null);if(!S.kg.kg_byakugan)rej++;}
  if(rej<25||rej>80)fail('rejection rate '+rej+'/200 (want ~25%)');const H=life('clan_hyuga');if(X.risk('kg_byakugan',true)>0.05)fail('own clan eye risk');
  const S=life('clan_nara');const r0=S.ryo;X.transplant('kg_byakugan','Foe',{n:'Foe',lv:5,kgs:['kg_byakugan']},true,null);if(S.ryo!==r0-3000)fail('hospital not paid');ctx.EY_DIRECT=true;console.log('3 rejection '+rej+'/200: OK');}
+// 5. jars, clan gift, Danzō arm
+{const X=G.eyes,S=life('clan_senju');X.jarAdd('kg_sharingan','Foe',{n:'Foe',lv:30,kgs:['kg_sharingan']});X.jarAdd('kg_byakugan','Foe2',{n:'Foe2',lv:30,kgs:['kg_byakugan']});
+ if(S.ey.jar.length!==2)fail('jar');if(!/Eye jars/.test(E('bloodTab()')))fail('jar not shown');const a0=CB.playerFighter().kgAtk;
+ const cs=S.clanStanding;X.jarAct(1,'g');if(S.clanStanding!==Math.min(100,(cs||0)+8))fail('clan gift');let arm=0;for(let i=0;i<20;i++){X.jarAdd('kg_sharingan','F',{n:'F',lv:30,kgs:['kg_sharingan']});X.jarAct(S.ey.jar.length-1,'a');}
+ if(!(S.ey.arm>=8&&S.ey.arm<=10))fail('arm '+S.ey.arm);if(!(CB.playerFighter().kgAtk>a0))fail('arm bonus');console.log('5 jars/clan/arm: OK');}
 console.log('SMOKE-EYES OK');
