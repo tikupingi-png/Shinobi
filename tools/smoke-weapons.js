@@ -81,3 +81,14 @@ console.log('SMOKE-WEAPONS FORGE OK');
  const why=ctx.ShinobiLife.warplay.why('village_iwa','village_konoha');console.log('mines '+v.m+', metal '+v.cm+', armoury '+v.arm+', power '+p0+' → '+CV.power()+', sample war reason: '+why);
  const h=ctx.WN._t.trh?ctx.WN._t.trh():'';}
 console.log('SMOKE-WEAPONS KAGE OK');
+// one system with the Seven Swords + Mythical abilities
+{G.newLife({name:'Sw',clan:'clan_hozuki',village:'village_kiri',sex:'m',by:40});const s=G.state();s.age=25;s.rank='jonin';s.level=50;const w=WN.ensure();
+ const SW=ctx.ShinobiLife.swords;SW.gain('same','trial','test');if(!w.own.some(x=>x.sw==='same'))fail('swGain not synced');const it=w.own.find(x=>x.sw==='same');if(WN.eq().id!==it.id)fail('sword not in hand');
+ let f=WN._t.pf();if(f.wnAb!=='sw_same')fail('no Samehada ability');if(f.moves.some(m=>/^tq_wn_/.test(m.tid||'')))fail('sword has a generic move');
+ const e=WN._t.enemy('B');e.ch=e.maxch;const ch0=e.ch;const c={log:[],spec:{}};let hit=0;for(let i=0;i<10;i++){const r=ctx.WN._t.dd(c,f,e,300,'taijutsu');if(!r.dodged)hit++;}
+ if(hit&&!(e.ch<ch0))fail('Samehada did not eat chakra');
+ const k=WN.make('katana',1);w.own.push(k);w.eq=k.id;WN.sync();f=WN._t.pf();
+ const swMoves=WN._t.legal({log:[]},f).filter(x=>/tq_sw_/.test(x.id||''));if(swMoves.length)fail('sword techniques usable without the sword in hand');
+ SW.lose('Rival','test');if(w.own.some(x=>x.sw))fail('swLose not synced');
+ const nAb=Object.keys(WN.U).filter(k=>WN.U[k].g===4&&!WN.AB[k]);if(nAb.length)fail('mythical without ability: '+nAb);console.log('Samehada drained '+(ch0-e.ch)+' chakra in '+hit+' hits');}
+console.log('SMOKE-WEAPONS SWORDS OK');

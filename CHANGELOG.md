@@ -1,5 +1,24 @@
 # Shindai — CHANGELOG
 
+## v0.5.68 — Weapons: the Seven Swords join the weapon system, Mythical abilities
+- The Seven Swords of the Mist and the weapon system are now one system. Your sword is a Mythical weapon in your arsenal the moment you win it, and it leaves the moment you lose it.
+- Sword techniques and the swordsman's +15% Taijutsu only work while the sword is in your hand. The swords have no generic weapon move: their own techniques are their moves.
+- Every Mythical weapon has its canon special ability, working on every hit while in hand:
+  - Kubikiribōchō, Blood Reforging: heals you for 10% of the damage; never breaks.
+  - Samehada, Chakra Devourer: eats 6% of the enemy's chakra per hit; enemy ninjutsu does 20% less to you.
+  - Kiba, Twin Lightning Fangs: +15% damage, may paralyse.
+  - Nuibari, Stitching Wire: may sew the enemy in place.
+  - Shibuki, Blasting Blade: +20% damage, may burn.
+  - Kabutowari, Helmet Splitter: breaks shields, may stagger.
+  - Hiramekarei, Chakra Storage: +20% max chakra, hits give chakra back.
+  - Madara's Gunbai, Uchiwa Reflection: 25% of damage you take is thrown back.
+  - Kusanagi of Orochimaru, Sword that Cuts Anything: +20% damage, cuts through shields.
+  - Chokutō Kusanagi, Lightning Blade Current: may paralyse.
+  - Seven-Star Sword, Kotodama Seal: may seal the enemy's jutsu.
+  - Bashōsen, Five Natures: strikes the nature the enemy is weak to.
+  - Stone God Hammer: may stun. Whirlpool Seal-Blade: may seal jutsu and drains chakra.
+- Enemies are armed too (a small attack bonus by rank), so equal fights stay as balanced as before weapons.
+
 ## v0.5.67 — Learn jutsu from people (part 3: the Namikaze clan)
 - Flying Thunder God is Tobirama's jutsu, not a clan jutsu. Flying Thunder Step, Flying Thunder Flash, Guiding Thunder and Yellow Flash leave the Namikaze tree and live in the ⚡ Flying Thunder God tree, taught by Tobirama or Minato. Saves that already learned them keep them.
 - 🌌 **Space-time affinity**: like a nature you are born with. About 3 in 4 Namikaze have it, a few Uzumaki and very few others do. It shows on the Bloodline tab. With it:

@@ -102,7 +102,7 @@ function wnModal(){var w=wnS(),e=wnEq();
 function wnRe(){save();if(!HEADLESS&&!window.SL_AUTO)wnModal();}
 var _wnAge=ageUp;ageUp=function(){var r=_wnAge.apply(this,arguments);try{if(S&&S.alive)wnS();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var WNAPI={ensure:wnS,eq:wnEq,make:wnMake,gain:wnGain,sync:wnSync,G:WN_G,T:WN_T,TL:WN_TL,tid:wnTid,tlTid:wnTlTid,sell:wnSellVal,modal:wnModal,drop:wnRandDrop,
-  _t:{pf:function(){return playerFighter();},legal:function(c,f){return legal(c,f);},act:function(c,f,o,a){return doAction(c,f,o,a);},pool:function(r){return techPool(r);},enemy:function(r){return enemyFighter(genEnemy(r));}}};
+  _t:{pf:function(){return playerFighter();},legal:function(c,f){return legal(c,f);},act:function(c,f,o,a){return doAction(c,f,o,a);},pool:function(r){return techPool(r);},enemy:function(r){return enemyFighter(genEnemy(r));},dd:function(c,a,d,p,sc){return dealDamage(c,a,d,p,sc);}}};
 window.WN=WNAPI;
 
 /* ---- Part 2 (v0.5.55): ⚒️ the village smith. Stock by village and rank, new stock every year, haggling, custom orders, selling ----
@@ -344,3 +344,53 @@ function wnVkAct(a){var v=wnVk(),t=cvTr();if(!wnKage())return false;if(a==='mine
   if(a==='sell'&&v.cm>=1){var n2=Math.min(5,v.cm);v.cm-=n2;t.g+=n2*3000;log('💰 Sold '+n2+' chakra metal: +'+fmt(n2*3000)+' ryō for the treasury.');return true;}return false;}
 if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var el=e.target&&e.target.closest?e.target.closest('[data-wn]'):null;if(!el||!S)return;wnVkAct(el.getAttribute('data-wn'));save();try{p4refresh();}catch(x){}});}
 WNAPI.vk=wnVk;WNAPI.vkAct=wnVkAct;WNAPI.mineYield=wnMineYield;WNAPI.ARM=WN_ARM;
+
+/* ---- Tiku, Dec 18: the Seven Swords and the weapon system are ONE system, and every Mythical weapon has its canon special ability ----
+   - A Seven Swords blade is a Mythical weapon in your arsenal. Its sword techniques (swords.js) and the swordsman's +15% Taijutsu only work while it is IN HAND.
+   - Swords get no generic weapon move: their own techniques are their moves. swGain/swLose keep the arsenal in step at once.
+   - WN_AB: a passive canon ability per Mythical weapon, applied on every hit you land while it is in hand. */
+var WN_AB={
+ sw_kubi:{n:'Blood Reforging',d:'Kubikiribōchō rebuilds itself from the iron in the blood it spills: every hit heals you for 10% of the damage, and it can never break.',heal:0.10},
+ sw_same:{n:'Chakra Devourer',d:'Samehada shaves and eats chakra: every hit steals 6% of the enemy’s max chakra for you, and enemy ninjutsu does 20% less to you.',drain:0.06,ninRes:0.2},
+ sw_kiba:{n:'Twin Lightning Fangs',d:'Kiba, the sharpest swords ever made, carry lightning: hits cut 15% deeper and may paralyse.',pw:0.15,st:{s:'paralysed',c:0.25,t:1}},
+ sw_nui:{n:'Stitching Wire',d:'Nuibari threads wire through everything it pierces: hits may sew the enemy in place.',st:{s:'bound',c:0.3,t:1}},
+ sw_shibuki:{n:'Blasting Blade',d:'Shibuki is lined with explosive tags: hits explode for 20% more damage and may burn.',pw:0.2,st:{s:'burning',c:0.35,t:2}},
+ sw_kabu:{n:'Helmet Splitter',d:'Kabutowari smashes any guard: hits break shields first (double damage to shields) and may stagger.',shBreak:1,st:{s:'staggered',c:0.35,t:1}},
+ sw_hira:{n:'Chakra Storage',d:'Hiramekarei stores your chakra and releases it in any shape: +20% max chakra, and each hit returns 3% of your chakra.',chMax:0.2,chBack:0.03},
+ gunbai:{n:'Uchiwa Reflection',d:'Madara’s gunbai catches attacks and throws them back: 25% of the damage you take is reflected.',refl:0.25},
+ kusanagi:{n:'Sword that Cuts Anything',d:'The Kusanagi of Orochimaru stretches and cuts almost anything: hits do 20% more damage and pass through 30% of the enemy’s shield.',pw:0.2,pierce:0.3},
+ chokuto:{n:'Lightning Blade Current',d:'The Chokutō carries Chidori through its edge: hits may paralyse.',st:{s:'paralysed',c:0.3,t:1}},
+ shichi:{n:'Kotodama Seal',d:'The Seven-Star Sword cuts the spirit of a word: hits may seal the enemy’s jutsu.',st:{s:'sealed',c:0.18,t:2}},
+ basho:{n:'Five Natures',d:'Bashōsen makes fire, wind, water, earth or lightning: your hits strike the nature the enemy is weak to.',weak:1},
+ ishigami:{n:'Mountain’s Weight',d:'The Stone God Hammer lands like a mountain: hits may stun.',st:{s:'stunned',c:0.18,t:1}},
+ fujin:{n:'Sealing Script',d:'The Whirlpool Seal-Blade cuts chakra itself: hits may seal jutsu and drain 4% of the enemy’s chakra.',st:{s:'sealed',c:0.22,t:2},drain:0.04}};
+function wnAbKey(it){return it?(it.sw?'sw_'+it.sw:it.u&&WN_AB[it.u]?it.u:null):null;}
+/* sync: gain and lose a sword the moment it happens */
+if(typeof swGain==='function'){var _wnSwG=swGain;swGain=function(){var r=_wnSwG.apply(this,arguments);try{if(S&&S.wn)wnSwSync();}catch(e){}return r;};}
+if(typeof swLose==='function'){var _wnSwL=swLose;swLose=function(){var r=_wnSwL.apply(this,arguments);try{if(S&&S.wn)wnSwSync();}catch(e){}return r;};}
+function wnSwInHand(){var e=S&&S.wn&&wnEq();return !!(e&&e.sw&&S.sw&&S.sw.have===e.sw);}
+var _wnLegal7=legal;legal=function(c,f){var L=_wnLegal7.apply(this,arguments);if(!f||!f.isP||!S||!S.sw||!S.sw.have||typeof SW_T==='undefined')return L;if(!S.wn)wnS();var inH=wnSwInHand();
+  return L.filter(function(x){var tid=x.id&&x.id.indexOf('t:')===0?x.id.slice(2):null,T=tid&&SW_T[tid];if(!T)return true;return inH;});};
+var _wnPF7=playerFighter;playerFighter=function(){var f=_wnPF7.apply(this,arguments),e=S&&S.wn&&wnEq();if(!e)return f;
+  if(e.sw)f.moves=f.moves.filter(function(m){return !(m.tid&&/^tq_wn_/.test(m.tid));}); // the sword's own techniques are its moves
+  var k=wnAbKey(e),A=k&&WN_AB[k];if(A){f.wnAb=k;if(A.refl)f.refl=Math.max(f.refl||0,A.refl);if(A.chMax){var add=Math.round(f.maxch*A.chMax);f.maxch+=add;f.ch+=add;}}return f;};
+var _wnDD7=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var A=att&&att.isP&&att.wnAb?WN_AB[att.wnAb]:null,p=power,sh0=def?def.shield:0,pr=0;
+  if(att&&att.isP&&scale==='taijutsu'&&S&&S.sw&&S.sw.have&&!wnSwInHand())p/=1.15; // the swordsman's +15% needs the sword in hand
+  if(def&&def.isP&&def.wnAb&&WN_AB[def.wnAb].ninRes&&scale==='ninjutsu')p*=1-WN_AB[def.wnAb].ninRes;
+  if(A){if(A.pw)p*=1+A.pw;if(A.weak&&def&&def.nat&&def.nat[0]&&!att.curEl){var wk=beatenBy(def.nat[0]);if(wk){att.curEl=wk;att._wnWk=1;}}
+    if((A.shBreak||A.pierce)&&def.shield>0){pr=A.shBreak?Math.min(def.shield,Math.round(def.shield*0.5)):Math.round(def.shield*A.pierce);def.shield-=pr;}}
+  var r=_wnDD7.call(this,c,att,def,p,scale,noDodge);if(att&&att._wnWk){att.curEl=null;att._wnWk=0;}
+  if(pr&&r&&r.dodged)def.shield+=pr;
+  if(A&&r&&!r.dodged&&r.dmg>0&&!c.over&&!att._wnIn){att._wnIn=1;try{
+    if(A.heal){var h=Math.round(r.dmg*A.heal);att.hp=Math.min(att.maxhp,att.hp+h);}
+    if(A.drain&&def.ch>0){var d=Math.min(def.ch,Math.round((def.maxch||0)*A.drain));def.ch-=d;att.ch=Math.min(att.maxch,att.ch+d);}
+    if(A.chBack)att.ch=Math.min(att.maxch,att.ch+Math.round(att.maxch*A.chBack));
+    if(A.st&&def.hp>0)applyStatus(c,att,def,{k:'t',s:A.st.s,c:A.st.c,t:A.st.t});}finally{att._wnIn=0;}}
+  return r;};
+try{combatAPI.legal=legal;combatAPI.playerFighter=playerFighter;}catch(e){}
+var _wnInfo7=wnInfo;wnInfo=function(it){var s=_wnInfo7(it),k=wnAbKey(it);if(it.sw&&typeof SW_T!=='undefined')s=s.replace(/ · move: [^·]*\([0-9]+ power\)/,' · moves: its Swordsman techniques');if(k)s+=' · ✨ '+WN_AB[k].n+': '+WN_AB[k].d;return s;};
+WNAPI.AB=WN_AB;WNAPI.abKey=wnAbKey;
+/* enemies are armed too: a small attack bonus by rank, so the player's weapons don't tip equal fights (keeps Kage-vs-Kage near the old balance) */
+var WN_EN_ATK={D:0.02,C:0.03,B:0.05,A:0.07,S:0.09};
+var _wnEF=enemyFighter;enemyFighter=function(en){var f=_wnEF.apply(this,arguments);try{var rk=rankOfLevel(en&&en.lv||1);if(en&&en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier;f.kgAtk+=WN_EN_ATK[rk]||0;}catch(e){}return f;};
+try{combatAPI.enemyFighter=enemyFighter;}catch(e){}
