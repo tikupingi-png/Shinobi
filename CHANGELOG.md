@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.88 — 🏯 Clan tab
+- The Bloodline tab is now the 🏯 Clan tab. It has two parts: 🏯 Clan and 👁️ Bloodline (the old Bloodline screen, unchanged).
+- 🏯 Clan holds everything about your clan in one place: 👑 Open clan powers (clan head) or 🏯 Open clan life (members: clan library, clan missions, elders, meetings, duels, festivals), your rival clan and Kekkei Genkai, the clan treasure weapon, 👑 Clan politics (Kage and council) and Clan relations.
+- These were removed from their old places so nothing is doubled: the clan cards on Ninja → Village, Clan politics on Ninja → Village, and Clan relations on People.
+- 📜 S-rank storylines & prisoners moved from the ☰ menu to the top of the People tab.
+
 ## v0.5.87 — Take the Rinne Sharingan (eye idea 13)
 - 🔴 The Rinne Sharingan can now be taken. It's a third eye on your brow, so it doesn't use one of your two eye sockets. Its transplant is harder (+15% rejection risk, unless you are Ōtsutsuki or carry Hashirama cells).
 - A strong foe (level 60+) with both a Rinnegan and a Sharingan has opened the Rinne Sharingan, like Madara. No living canon character carries one in the game's timeline, since Kaguya is long sealed.
