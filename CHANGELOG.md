@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.62 — Your name, part 3: gossip, Academy kids, family, enemies who know you
+- 🗣️ Village gossip: most years the village talks about you, based on your titles and your life ("Did you hear? Kenta made Jōnin at eleven. My son is eleven and he can’t tie his own sandals.", "Don’t look her in the eye. I’m serious.").
+- 🧒 Academy kids: once you are respected, a kid may run up to you. Sign their headband, show them a trick (your first one becomes your "little shadow") or brush them off. Kids you inspire count as fans (🧒 Academy Idol title at 3). If you are feared, the kids scatter instead.
+- 👪 Family and clan through the year: when a year makes them proud (big news, reputation up) or ashamed (crimes, reputation down, too much fear), a parent or sibling tells you so, or the clan gathering cheers or leaves your seat empty. Small relationship and happiness changes.
+- ⚔️ Enemies who know your name: in ordinary fights a famous or feared shinobi gets recognised. Weak enemies on missions may freeze and flee (a win without a fight). Others challenge you and fight harder (+15% attack), and beating them gives +2 reputation. Duels, key shinobi, nemeses and Kage fights are never affected.
+
 ## v0.5.61 — Learn jutsu from people (part 2: signature skill trees)
 - Signature jutsu get their own skill trees. They are taught only by people who know them, with the same rules as 📜 Ask to learn: bond gates, one lesson a year, the teacher decides, a price, and forbidden approval.
   - ⚡ **Flying Thunder God** (Tobirama, Minato): Mark → Flying Thunder Step → Flash → Guiding Thunder, Mark → Flying Thunder God → FTG Slash (1600) / Space-Time Barrier (shield 1500) → Yellow Flash.

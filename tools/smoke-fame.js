@@ -36,6 +36,18 @@ console.log('30 lives, tags seen: '+JSON.stringify(seen));if(Object.keys(seen).l
  G.newLife({name:'War',clan:'clan_senju',village:'village_konoha',sex:'f',by:20});S=G.state();S.age=15;S.rank='chunin';S.level=40;pops.length=0;
  for(let i=0;i<12&&S.alive;i++){G.ageUp();S.alive=true;S.health=100;}const wr=pops.filter(m=>/Word spreads/.test(m.title||'')).map(m=>m.tag);console.log('war life reactions: '+wr.join(' | '));
  if(!wr.some(t=>/war|War/.test(t)))fail('no war reaction');}
+// 7. part 3: gossip, kids, family, enemies who know your name
+{G.newLife({name:'Gos',clan:'clan_uchiha',village:'village_konoha',sex:'f',by:40});S=G.state();S.age=16;S.rank='jonin';S.level=50;S.rep=70;pops.length=0;
+ for(let i=0;i<10;i++)FM.gossip();const g=S.fm.gos;if(!g.length||g.some(x=>/\{|undefined/.test(x.t)))fail('bad gossip '+JSON.stringify(g));console.log('gossip: '+g.slice(-3).map(x=>x.t).join(' / '));
+ let kid=null;for(let i=0;i<60&&!kid;i++){FM.kids();kid=pops.find(m=>/A kid from the Academy/.test(m.title||''));}if(!kid)fail('no Academy kid in 60 tries');console.log('kid: '+kid.text);
+ if(S.fm.fans<1&&!S.log.some(e=>/brush/.test(e.t)))fail('kid choice did nothing');
+ S.fm.ms.test=G.state().by+S.age;S.rep=90;let fam=0;for(let i=0;i<40;i++){const n=S.log.length;FM.famYear();if(S.log.length>n)fam++;}console.log('family lines in 40 tries: '+fam+' · '+S.log.filter(e=>/👪|💔|🏯 The clan|🥀 At/.test(e.t)).slice(-1).map(e=>e.t));if(!fam)fail('no family line');
+ // enemies: famous + feared → some flee, some challenge
+ S.ks={kills:45,mercy:0,crimes:0};S.titles=['Kage-slayer — Bane of Kirigakure'];S.level=60;let fled=0,chal=0,n=0;
+ for(let i=0;i<300;i++){const en=ev("genEnemy('C')");en.lv=20;const c=ev('newCombat')({kind:'mission',title:'C-rank mission — test',enemy:en,lethal:false});n++;if(c.fmFled){fled++;if(!c.over||c.res!=='win')fail('fled but not won');}if(c.fmCh)chal++;}
+ console.log('300 fights as a feared Kage-slayer: '+fled+' fled, '+chal+' challenged');if(!fled||!chal)fail('no flee/challenge');if(fled+chal>120)fail('too many recognitions');
+ const dc=ev('newCombat')({kind:'duel',title:'Duel',enemy:ev("genEnemy('C')"),lethal:false});if(dc.fmFled||dc.fmCh)fail('duel recognised');
+ const pops0=pops.length;S.age=30;G.ageUp();}
 // 6. reactions per life are not spammy
 {let tot=0,n=0;for(let i=0;i<20;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.newLife({name:'R'+i,clan:cl.id,village:cl.villages[0].id,sex:'m',by:[10,25,40,45][i%4]});S=G.state();pops.length=0;
   for(let y=0;y<40&&S.alive;y++)G.ageUp();tot+=pops.filter(m=>/Word spreads/.test(m.title||'')).length;n++;}console.log('reactions per 40-year life: '+(tot/n).toFixed(1));if(tot/n>12)fail('too many reactions');}

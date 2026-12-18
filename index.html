@@ -5488,7 +5488,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.61';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.62';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9837,6 +9837,7 @@ WNAPI.msLv=wnMsLv;WNAPI.msAdd=wnMsAdd;WNAPI.dur=wnDur;WNAPI.repair=wnRepair;WNAP
 /* ---------- fame.js (v0.5.54): your name, what people call you, and how they react ----------
    Tiku: "more of a story vibe with other character reactions. If I'm a real genius and Jōnin at 12, people think it's crazy;
    oh, he's a war hero..." Ideas 17-26 from the Dec 18 list, all approved.
+   - Part 3 (v0.5.62): village gossip, Academy kids, family/clan through the year, enemies who know your name.
    - Part 2 (v0.5.59): milestone reactions, family/clan pride or shame, inner thoughts (see below).
    - Part 1 (v0.5.54): reputation titles (Prodigy, War Hero, Monster, Merciful, Clan Pride...) worked out from what you did, a
      respect and a fear meter, a 🏷️ "Your name" card on the People tab, and NPC dialogue that mentions your titles.
@@ -9992,7 +9993,8 @@ var FM_GOOD={prodigy:1,rank:1,kage:1,war_win:1,slayer:1,legend:1,head:1,sword:1}
 function fmFirst(){return String(S.name||'').split(' ')[0];}
 function fmCap(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
 function fmFill(t,d){return String(t).replace(/\{(\w+)\}/g,function(_,k){var lk=k.toLowerCase(),v=d[lk];if(v==null)return '';v=String(v);return k!==lk?fmCap(v):v;});}
-function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f');f[key]={n:nameFor(sx),s:sx};}return f[key].n;}
+function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
+  for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};}return f[key].n;}
 function fmFoeV(){try{if(window.WT&&WT.wars().length){var w=WT.wars()[0];if(w.fronts&&w.fronts.length)return pickA(w.fronts);}}catch(e){}var L=FM_GREAT.filter(function(v){return v!==S.village;});return pickA(L);}
 function fmAlive(id){return CHAR[id]&&(typeof canonAlive!=='function'||canonAlive(id))&&!(S.killed&&S.killed[id]!=null);}
 function fmSpeakers(){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
@@ -10056,6 +10058,71 @@ var _fmAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_fmAge.apply(this,argumen
 var _fmProm2=promote;promote=function(){var r=_fmProm2.apply(this,arguments);try{if(S&&S.alive&&!fmIn)fmCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var fmIn=0;var _fmAge0=ageUp;ageUp=function(){fmIn=1;try{return _fmAge0.apply(this,arguments);}finally{fmIn=0;}};
 FM.check=fmCheck;FM.react=fmReact;FM.voices=fmVoices;FM.lines=FM_LINES;FM.think=FM_THINK;
+
+/* ===== Part 3 (v0.5.62): village gossip (19), Academy kids (20), family and clan through the year (23), enemies who know your name (22) =====
+   Every year: a 🗣️ line of what the village says about you (from your titles, this year's news and your life), a chance an Academy kid
+   looks you up (or runs away if you are feared), and a word from your family when the year made them proud or ashamed.
+   In fights: an ordinary enemy may recognise you. Feared shinobi make weak enemies flee (a win without a fight); famous ones draw
+   challengers who fight harder (+2 reputation if you win). */
+function fmPro(){var m=S.sex==='f';return {he:m?'she':'he',him:m?'her':'him',his:m?'her':'his'};}
+var FM_GOS={
+ prodigy:['"Did you hear? {Me} made {rank} at {age}. My son is {age} and he can’t tie his own sandals."','"{Me} again. Some kids are just born different."'],
+ hero:['"{Me} carried three wounded men back across the river. That’s what my cousin says, and he was there."','"Free drinks for {me} at the Red Lantern, forever. The owner’s son came home because of {him}."'],
+ slayer:['"They say {me} killed a Kage. The tea house says with one hand. The tea house exaggerates."','"Every bounty hunter in the world knows {me}’s face now. I wouldn’t want to be {him}."'],
+ monster:['"Don’t look {me} in the eye. I’m serious."','"Another body at the border. People say it was {me}. Nobody says it loudly."'],
+ merciful:['"{Me} let an enemy go home to his kids. Soft, or wise? The tea house can’t agree."','"Even the enemy trusts {me}’s word. That’s rarer than a Kage-level jutsu."'],
+ legend:['"My grandmother says there were giants in her day. Now there’s {me}."'],kage:['"The {kt} was seen buying vegetables at the market! Like a normal person!"','"Say what you want about the {kt}, the streets are safer."'],
+ beloved:['"If {me} ran for daimyō tomorrow, {he}’d win."','"My daughter named her cat after {me}."'],shame:['"The {clan} don’t say {me}’s name anymore. Not at dinner, not anywhere."'],
+ pride:['"The {clan} elders can’t stop bragging about {me}."'],orphan:['"Poor {me}. Both parents gone, and still {he} trains every morning."'],
+ eyes:['"Have you seen {me}’s eyes lately? They’re different. Wrong, somehow."'],jin:['"Keep the kids away from {me}. You know what’s inside {him}."'],
+ veteran:['"{Me} doesn’t talk about the wars. The ones who were really there never do."'],fans:['"Half the Academy wants to be {me} when they grow up."'],
+ nobody:['"{Me}? Never heard of {him}."','"Who? Oh, that one. Nice enough, I suppose."'],head:['"The new {clan} head is changing things. Some like it. Some don’t."'],
+ sword:['"{Me} sleeps with that sword. Literally. My neighbour saw."']};
+var FM_GOS_GEN=[[function(){return S.partner&&S.partner.alive;},'"{Me} and {partner} were seen at the festival together. Cute."'],[function(){return S.ryo>200000;},'"{Me} paid for the whole bar last night. Must be nice."'],
+ [function(){return S.happiness<30;},'"{Me} looks so tired lately. Somebody should check on {him}."'],[function(){return S.age<14;},'"That {me} kid is always at the training ground before sunrise."'],
+ [function(){return S.injuries&&S.injuries.length;},'"{Me} limped through the market today. Tough one, that."'],[function(){return (S.kids||[]).some(function(k){return k.alive;});},'"{Me}’s kid has {his} eyes. Poor thing. Or lucky thing."'],
+ [function(){return true;},'"{Me} helped old Mrs. Hoshino carry her rice home. Nobody asked {him} to."'],[function(){return true;},'"I saw {me} at the ramen stand. Three bowls. Three!"']];
+function fmD2(){var d=fmData({}),p=fmPro();d.he=p.he;d.him=p.him;d.his=p.his;try{d.partner=S.partner?String(S.partner.name||'').split(' ')[0]:'';}catch(e){}var pr=fmProdigy();if(pr){d.rank=FM_RLAB[pr.r];d.age=fmAgeW(pr.a);}return d;}
+function fmGossip(){var f=fmS(),y=curYear(),d=fmD2(),pool=[];fmTags().forEach(function(t){(FM_GOS[t.id]||[]).forEach(function(l){pool.push(l);pool.push(l);});});
+  FM_GOS_GEN.forEach(function(g){try{if(g[0]())pool.push(g[1]);}catch(e){}});if(!pool.length)return;var l=fmFill(pickA(pool),d);
+  var last=f.gos[f.gos.length-1];if(last&&last.t===l)return;f.gos.push({y:y,t:l});if(f.gos.length>60)f.gos.splice(0,f.gos.length-60);log('🗣️ Village talk: '+l,'info');}
+/* Academy kids */
+var FM_KID_Q=['wants you to sign their forehead protector','asks if you can teach them one jutsu, just one','asks if it is true you can walk on water','wants to know how you got so strong','shows you their kunai throw, which misses the target by a mile'];
+function fmKids(){var f=fmS(),fe=fmFear(),re=fmRespect(),d=fmD2();if(S.age<14)return;
+  if(fe>=60){if(R()<0.3){log('🧒 Academy kids scatter when they see you coming. One of them drops a kunai and doesn’t come back for it.','bad');S.happiness=clamp(S.happiness-2,0,100);}return;}
+  if(f.fans>=5&&R()<0.15){log(pickA(['🧒 Kids at the Academy copy your fighting stance. Badly, but with feeling.','🧒 Three Academy kids argue over who gets to "be you" in their pretend fight.','🧒 The Academy teacher complains that every essay this year is about you.']),'good');return;}
+  if(re<45||R()>0.22)return;var nm=fmGen(f,'kd2'),age=ri(7,10),fid=f.fan1;f.kd2=null;
+  queueModal({title:'🧒 A kid from the Academy',tag:nm+', age '+age,text:nm+' runs up to you, out of breath. The kid '+pickA(FM_KID_Q)+'. "You’re '+d.me+'! You’re '+(fmTags()[0]?'the '+fmTags()[0].n:'the best shinobi in the village')+'!"',choices:[
+   {text:'✍️ Sign their headband',fn:function(){f.fans++;S.happiness=clamp(S.happiness+2,0,100);log('🧒 You sign '+nm+'’s headband. They will never wash it again.','good');}},
+   {text:'🥋 Show them a trick',fn:function(){f.fans++;S.rep=(S.rep||0)+1;S.happiness=clamp(S.happiness+3,0,100);if(!f.fan1)f.fan1=nm;log('🧒 You show '+nm+' a simple trick. '+(f.fan1===nm?nm+' follows you around for weeks now: your little shadow.':'The kid practises it until dark.'),'good');}},
+   {text:'🙄 Brush them off',fn:function(){S.rep=Math.max(0,(S.rep||0)-1);log('🧒 You brush '+nm+' off. The kid walks away very slowly.','info');}}]});}
+/* family and clan through the year */
+var FM_FAM_Y={pride:{parent:['"The neighbours stopped me again today to talk about you. I pretended to be annoyed."','"I keep your mission reports. Don’t laugh."','"Your father/mother would never say it, so I will: we are proud of you."'],
+   sib:['"Everyone at the Academy knows I’m your sibling now. It’s kind of great."','"Okay. You’re cool. Don’t make it weird."'],clan:['🏯 The clan elders mention your name at the New Year gathering. The young ones cheer.']},
+ shame:{parent:['"People whisper when I walk past. Is this what you wanted?"','"I don’t recognise you anymore. Come home for dinner. Please."'],
+   sib:['"Kids at the Academy say things about you. I got in three fights this year."','"Why do you do this to us?"'],clan:['🥀 At the clan gathering, your seat is left empty. Nobody says why.']}};
+function fmFamYear(){if(S.age<10||R()>0.3)return;var y=curYear(),f=fmS(),good=0,bad=0;
+  try{if(YS&&YS.rep!=null){if(S.rep-YS.rep>=5)good++;if(YS.rep-S.rep>=5)bad++;}}catch(e){}
+  Object.keys(f.ms).forEach(function(k){if(f.ms[k]===y&&!/^k\d|fk/.test(k))good++;});if(f.cy==null)f.cy=f.sn?f.sn.crimes:0;if(f.sn&&f.sn.crimes>f.cy){bad+=2;}f.cy=f.sn?f.sn.crimes:0;if(fmFear()>=70)bad++;
+  if(!good&&!bad)return;var k=bad>good?'shame':'pride',P=FM_FAM_Y[k],par=(S.family||[]).filter(function(x){return x.alive&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&x.sib&&x.age>=6;});
+  var who=par.length?{f:pickA(par),r:'parent'}:sib.length?{f:pickA(sib),r:'sib'}:null,d=fmD2();
+  if(who){var l=pickA(P[who.r]).replace('Your father/mother',/Mother/.test(who.f.role)?'Your father':'Your mother');who.f.rel=clamp((who.f.rel||0)+(k==='pride'?2:-2),-100,100);
+    S.happiness=clamp(S.happiness+(k==='pride'?2:-2),0,100);log((k==='pride'?'👪 ':'💔 ')+who.f.name+' ('+who.f.role.toLowerCase()+'): '+fmFill(l,d),k==='pride'?'good':'bad');}
+  else if(S.clan!=='clanless'&&R()<0.5){log(pickA(P.clan),k==='pride'?'good':'bad');S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(k==='pride'?1:-1),-100,100);}}
+/* enemies who know your name */
+function fmRecog(c){var sp=c&&c.spec;if(!sp||!S||c.over||sp.spar||!sp.enemy||sp.enemy.cid||sp.srk||sp.kind==='duel'||sp.fmNo||S.age<14)return;
+  if(/hunt|nemesis|duel|👑|Kage|spy|feud|exam|spar|clan/i.test(sp.title||''))return;
+  var fe=fmFear(),re=fmRespect(),fame=Math.max(fe,re),bb=0;try{if(window.BB)bb=BB.total()>=300000?10:BB.total()>=60000?5:0;}catch(e){}
+  var ch=clamp((fame+bb-45)/110,0,0.3);if(R()>=ch)return;var tags=fmTags().filter(function(t){return /slayer|monster|hero|legend|prodigy|kage|eyes|sword|jin/.test(t.id);}),tg=tags[0]?tags[0].n:'';
+  var who=fmFirst()+' of '+((VILLAGES[S.village]||{}).s||vname(S.village))+(tg?', the '+tg:''),weak=(c.e.lv||1)<=(S.level||1)-2;
+  if(sp.kind==='mission'&&weak&&fe>=re*0.8&&fe>=40&&R()<0.6){c.log.push('😱 '+c.e.name+' sees your face and freezes. "That’s '+who+'!"','💨 '+c.e.name+' drops everything and runs. Nobody follows orders to fight you today.');c.lethal=false;c.fmFled=1;finish(c,'win');return;}
+  var bt=R()<0.5;c.fmCh=1;c.log.push(bt?'🗣️ "'+who+'! Your head is worth a fortune. Today I collect!"':'🗣️ "So you’re '+who+'. I’ve waited a long time for this."','🔥 '+c.e.name+' fights like their life depends on it (+15% attack).');
+  try{addMod(c.e,'atk',15,99,'Bounty hunter');}catch(e){}}
+var _fmNC=newCombat;newCombat=function(spec){var c=_fmNC.apply(this,arguments);try{fmRecog(c);}catch(e){if(window.SL_DEBUG)throw e;}return c;};
+var _fmFin=finish;finish=function(c,res){var was=c&&c.over,r=_fmFin.apply(this,arguments);try{if(!was&&c.fmCh&&res==='win'){S.rep=(S.rep||0)+2;log('🗣️ You beat a challenger who knew your name. Word spreads (+2 reputation).','good');}if(!was&&c.fmFled){var f=fmS();f.fled=(f.fled||0)+1;}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+function fmYear(){if(!S||!S.alive||S.age<8)return;if(R()<0.75)fmGossip();fmKids();fmFamYear();}
+var _fmAge3=ageUp;ageUp=function(){var a=S&&S.age;var r=_fmAge3.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{fmYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+FM.gossip=fmGossip;FM.kids=fmKids;FM.famYear=fmFamYear;FM.recog=fmRecog;FM.year=fmYear;
 
 /* ---------- bingo.js (v0.5.56): the 📕 Bingo book ----------
    Tiku: "everything you do can correlate with your bingo book. There you can see everything. The people in it should be the people
