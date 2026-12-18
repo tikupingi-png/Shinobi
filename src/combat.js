@@ -275,7 +275,7 @@ function catItems(c){ // everything the player has, grouped by category (empty c
   [{id:'basic',cat:'off'},{id:'guard',cat:'def'},{id:'charge',cat:'buf'}].forEach(function(b){var x=ready[b.id];if(x)g[b.cat].push({x:x,ok:true,base:true});});
   c.p.moves.forEach(function(m){var x=ready[m.id];g[m.cat||'off'].push({x:x||{id:m.id,label:m.name,cost:m.cost,move:m,cat:m.cat},ok:!!x,why:hasSts(c.p,'seal')?'sealed':c.p.cds[m.id]>0?'cooldown '+c.p.cds[m.id]:'no chakra'});});
   if(ready.fore)g.buf.push({x:ready.fore,ok:true});
-  c.p.eyes.forEach(function(ey){var x=ready[ey.id];if(x)g.eye.push({x:x,ok:true});});
+  c.p.eyes.forEach(function(ey){var x=ready[ey.id];if(x)g.eye.push({x:x,ok:true});else{var st=eyeStage(ey),sg=ey.eye&&ey.eye.stages[st];if(sg)g.eye.push({x:{id:ey.id,label:ey.name+' ('+sg.name+')',cost:sg.cc,eye:ey,sg:sg,cat:'eye'},ok:false,why:S.blind?'blind':c.p.cds[ey.id]>0?'cooldown '+c.p.cds[ey.id]:(c.p.strain>=100&&!hasKG('kg_eternal_mangekyo_sharingan'))?'max strain':'no chakra'});}});
   return g;
 }
 function catDesc(m){var d=[];(m.fx||[]).forEach(function(e){if(e.k==='d')d.push('dmg '+Math.round(e.p));else if(e.k==='h')d.push('heal '+e.v+'%');else if(e.k==='s')d.push('shield '+Math.round(e.v));else if(e.k==='b')d.push('+'+e.st.replace('_',' '));else if(e.k==='x')d.push('-'+e.st.replace('_',' '));else if(e.k==='t')d.push(e.s);});
@@ -288,8 +288,8 @@ function showCombat(c){
     var g=catItems(c),tabs=['off','buf','def','deb','hea','eye'].filter(function(k){return g[k].length;});
     c.ui=c.ui||{cat:'off'}; if(tabs.indexOf(c.ui.cat)<0)c.ui.cat=tabs[0];
     h+='<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
-    h+='<div class="cb-tech">'+g[c.ui.cat].map(function(it){var x=it.x,m=x.move,base=it.base;
-      return '<button class="btn cbtn" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'><div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye?' · strain '+x.sg.vs:'')+(m?' · '+esc(catDesc(m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
+    h+='<div class="cb-tech">'+g[c.ui.cat].map(function(it){var x=it.x,m=x.move,base=it.base,eImg=x.eye&&x.eye.img?'<img class="ms-eye-ico ms-eye-btn" src="'+x.eye.img+'" alt="'+esc(x.eye.name)+'">':'';
+      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(catDesc(m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
     h+='<div class="cb-grid" style="margin-top:8px"><button class="btn cbtn" data-cb="flee">🏃 Flee</button><button class="btn cbtn" id="cb-auto">⏩ Auto-resolve</button></div>';
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');

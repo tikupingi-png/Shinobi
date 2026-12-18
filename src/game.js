@@ -66,7 +66,7 @@ var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
 var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[36,'Second Shinobi World War'],[45,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:36},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
-var TL={char_madara_uchiha:[-20,1],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+var TL={char_madara_uchiha:[-20,1],char_izuna_uchiha:[-18,2],char_naori_uchiha:[-10,35],char_naka_uchiha:[-11,30],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
  char_sabaku_elder:[10,85],char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-18,48],char_danzo_shimura:[8,78],
@@ -254,8 +254,8 @@ function awaken(id,why){
   log('✨ '+(why?why+' ':'')+'You awakened the '+k.name+(k.jp?' ('+k.jp+')':'')+'!','kg');
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
-  queueModal({title:'✨ '+k.name+' awakened',text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
-  if(id==='kg_mangekyo_sharingan')assignMangekyo();
+  if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){
@@ -292,9 +292,9 @@ function yearlyAwakening(){
   }
   S.trauma=Math.max(0,S.trauma-30);
 }
-function assignMangekyo(){
+function assignMangekyo(why){
   S.mk={};
-  MKU.roll('awaken'); // canon Mangekyō ability (Tsukuyomi, Amaterasu, Kamui, or Kotoamatsukami)
+  MKU.roll('awaken',why); // 8-set Mangekyō Sharingan (Left + Right abilities + Susanoo)
 }
 function emsOffer(donor){
   // donor: family member with a Mangekyō Sharingan
@@ -310,7 +310,7 @@ function emsOffer(donor){
         if(inh)S.mk.u2=inh;
         if(typeof msSusSync==='function')msSusSync(true);
         log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+MKU.ab[inh].n+'.':'')+' Eye strain and blindness are gone for good.','kg');
-        queueModal({ems:true,title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
+        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
       } else {S.health=clamp(S.health-15,0,100);log('The transplant failed. Your body rejected the eyes.','bad');}
     }},
     {text:'Refuse — let them rest',fn:function(){S.happiness=clamp(S.happiness+4,0,100);log('You refused '+esc(donor.name)+"'s eyes.",'info');}}

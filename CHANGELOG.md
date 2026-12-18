@@ -1,3 +1,9 @@
+## v0.5.107 — 8-Set Mangekyō Sharingan Rework & Spinning Eye Art (Cum)
+- Reworked Mangekyō Sharingan into 8 distinct canon-aligned sets (Itachi, Sasuke, Obito/Kakashi, Shisui, Madara/Jikan, Naori, Naka, Izuna) with 2 distinct Left/Right abilities per pair plus shared Dual-MS Susanoo and full single/mismatched socket support.
+- Wired all 16 MS abilities + Susanoo across combat (`src/mkboost.js`, `src/mkuniq.js`), `[👁️ Use ...]` story-event choices (`src/msys.js`), and real consequences (eye strain/blindness until EMS, recoil drain, 10-year / 1-year Hashirama-cell Kotoamatsukami cooldown, and story fallout).
+- Added 9 spinning Mangekyō eye PNGs in `mangekyo/` with smooth CSS rotation animations (`src/style.css`) on awakening modals, eye-socket/bloodline cards, technique cards, and MS combat buttons.
+- Added Founding-era Uchiha canon NPCs Izuna Uchiha, Naori Uchiha, and Naka Uchiha (`data.js`, `src/game.js`, `src/mkuniq.js`) plus automatic legacy-save migration into the 8-set socket structure.
+
 ## v0.5.106 — New app icon
 - Updated Shindai app icon across favicons, Apple touch icon, and PWA manifest icons with cache-busting.
 

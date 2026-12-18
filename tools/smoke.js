@@ -91,8 +91,8 @@ if(!sawDeath)fail('lethal S-rank combat never killed a weak player');console.log
 // eyes in combat
 {G.newLife({name:'E',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();S.level=60;S.rank='jonin';ST.forEach(k=>S.stats[k]=60);S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');
   const c=G.combat.newCombat({title:'eyes',enemy:G.combat.genEnemy('A'),lethal:false,onEnd(){}});const L=G.combat.legal(c,c.p);
-  const eye=L.find(x=>x.id==='eye:u'),fore=L.find(x=>x.id==='fore');if(!eye||!fore)fail('eye/foresight actions missing');
-  const s0=c.p.strain;G.combat.step(c,'eye:u');if(!(c.p.strain>s0))fail('strain did not rise');G.combat.step(c,'fore');checkC(c);console.log('Sharingan/Mangekyō combat actions + strain: OK (strain '+c.p.strain+')');}
+  const eye=L.find(x=>x.id==='eye:L'||x.id==='eye:u'),fore=L.find(x=>x.id==='fore');if(!eye||!fore)fail('eye/foresight actions missing');
+  const s0=c.p.strain;G.combat.step(c,eye.id);if(!(c.p.strain>s0))fail('strain did not rise');G.combat.step(c,'fore');checkC(c);console.log('Sharingan/Mangekyō combat actions + strain: OK (strain '+c.p.strain+')');}
 
 /* ---- 3. dynasties: >=3 generations ---- */
 function mkPartner(S,clan,pur){const p=G.fam.genCandidate();p.clan=clan;p.purity=clan==='clanless'?0:pur;p.blood=clan==='clanless'?{}:{[clan]:pur};p.name='Spouse';return p;}
@@ -163,13 +163,13 @@ G3.fam.showTree();G3.fam.showGrave();
   if(Object.keys(D.techs).some(k=>k.startsWith('tq_mk_')))fail('non-canon tq_mk_* tech still in D.techs');
   const uch=D.clans.find(c=>c.id==='clan_uchiha');
   if(uch.nodes.some(n=>n.id.startsWith('st_mk_')))fail('non-canon st_mk_* node still in clan_uchiha');
-  const canonPool=['tsukuyomi','amaterasu','kamui','kotoamatsukami'];
+  const canonPool=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna'];
   if(G.mku.pool.join()!==canonPool.join())fail('unexpected MS pool: '+G.mku.pool);
   for(const pid of canonPool){
     G.newLife({name:'MK',clan:'clan_uchiha',village:'village_konoha'});const S=G.state();
     ctx.SL_FORCE_MKU=pid; S.kg.kg_sharingan={stage:3,mastery:90}; G.awaken('kg_mangekyo_sharingan','force');
     ctx.SL_FORCE_MKU=null;
-    if(!S.mk||!S.mk.u||S.mk.u.id!==pid)fail('SL_FORCE_MKU '+pid+': got '+(S.mk&&S.mk.u&&S.mk.u.id));
+    if(!S.mk||S.mk.set!==pid||!S.mk.L||!S.mk.R)fail('SL_FORCE_MKU '+pid+': got '+JSON.stringify(S.mk));
   }
   console.log('canon-only Mangekyō Sharingan (0 non-canon pairs/techs/nodes): OK');}
 

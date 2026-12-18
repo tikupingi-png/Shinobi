@@ -22,7 +22,7 @@ var _eyTE2=takeEyes;takeEyes=function(kg,from){
     if(S)S._eyD=null;if(S)S._msKill=null;
     if(!hasKG('kg_sharingan')){S.kg.kg_sharingan={stage:0,mastery:5};S.eyeTaken=S.eyeTaken||{};S.eyeTaken.kg_sharingan=1;try{mtEnsure();S.mast['eye:kg_sharingan']=S.mast['eye:kg_sharingan']||{lv:1,xp:0};}catch(e){}EYE_CACHE={};}
     var k=S.kg.kg_sharingan;k.stage=3;k.mastery=Math.max(k.mastery,75);S.blind=false;
-    var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return MKU_POOL.indexOf(i)>=0;})[0];window.SL_FORCE_MKU=pw||null;
+    var pw=(typeof MKU_OWNER_SET!=='undefined'&&MKU_OWNER_SET[d.cid])||(MKU_OWNERS[d.cid]||[])[0]||null;window.SL_FORCE_MKU=pw;
     try{awaken('kg_mangekyo_sharingan','You took '+d.n+'’s Mangekyō Sharingan and had it transplanted.');}finally{window.SL_FORCE_MKU=null;}
     if(S.mk){S.mk.borrowed={n:d.n,own:S.clan==='clan_uchiha'};
       if(!S.mk.borrowed.own)queueModal({title:'👁️ A Mangekyō that is not yours',text:'Your body was not born for '+d.n+'’s eyes. You cannot switch the Mangekyō off: it strains you every year (+12 eye strain) and drains 10% of your chakra at the start of every fight. An Eternal Mangekyō ends the strain.',choices:[{text:'Continue'}]});}
@@ -102,7 +102,8 @@ function eyRemove(kg){if(!hasKG(kg))return;var e=eyS(),j={kg:kg,from:S.eyeTaken&
 function eyRestore(kg,j){S.kg[kg]=j.ent;if(j.taken){S.eyeTaken=S.eyeTaken||{};S.eyeTaken[kg]=1;if(j.mast){try{mtEnsure();S.mast['eye:'+kg]=j.mast;}catch(e){}}}
   if(kg==='kg_sharingan'){if(j.ms)S.kg.kg_mangekyo_sharingan=j.ms;if(j.ems)S.kg.kg_eternal_mangekyo_sharingan=j.ems;if(j.mk)S.mk=j.mk;}
   EYE_CACHE={};log('👁️ Surgery done: your '+eyNm(kg)+' is back.','kg');}
-function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div class="muted">👁️ Left eye: <b>'+esc(eyNm(sk.L))+'</b> · Right eye: <b>'+esc(eyNm(sk.R))+'</b></div>';}
+function eySockSideHTML(side,kg){var ms=typeof mkuHasSocket==='function'&&mkuHasSocket(side)&&S.mk&&S.mk[side],ems=typeof mkuEMS==='function'&&mkuEMS();if(ms){var ab=MKU_AB[ms.ab],ico=mkuEyeIconHTML(ms.set,'ms-eye-sock',ems,ab?ab.n:'Mangekyō');return '<span class="ms-sock-chip">'+ico+'<span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(ab?ab.n:eyNm(kg))+'</span></span>';}return '<span class="ms-sock-chip"><span><b>'+esc(side==='L'?'Left':'Right')+':</b> '+esc(eyNm(kg))+'</span></span>';}
+function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div class="ms-sock-row">'+eySockSideHTML('L',sk.L)+eySockSideHTML('R',sk.R)+'</div>';}
 /* 6. eye hunters: famous eyes draw hunters. Lose a lethal fight to them and they take your eyes (you go blind if those were both your eyes),
    then you escape, wait for rescue, or fight your way out; later a lead lets you hunt them down and take your eyes back. */
 function eyBest(){var o=['kg_rinnegan','kg_sharingan','kg_tenseigan','kg_byakugan','kg_ketsuryugan'];for(var i=0;i<o.length;i++)if(hasKG(o[i]))return o[i];return null;}
