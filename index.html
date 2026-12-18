@@ -5483,7 +5483,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.49';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.50';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -6794,7 +6794,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
-  ST_EV.forEach(function(e){if(n>=2||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p)return;
+  ST_EV.forEach(function(e){if(n>=2||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}
 var _stAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_stAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{stYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
@@ -9608,6 +9608,13 @@ var WY_BOOST={1:1.2,2:1.35,3:1.5};
 function wyBoost(){try{if(!S||!S.alive||S.village==='village_none'||!S.wy||!wtWars().length)return 1;var t=wyS(),b=1.2;Object.keys(t.a).forEach(function(k){var a=t.a[k];b=Math.max(b,WY_BOOST[a.act||1]||1.2);});return b;}catch(e){return 1;}}
 var _wyBeatB=wyBeat;wyBeat=function(war,a){var r=_wyBeatB.apply(this,arguments);try{if(a.bb!==curYear()&&R()<wyBoost()-1){a.bb=curYear();_wyBeatB.apply(this,arguments);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 WY.boost=wyBoost;WY.beat=wyBeat;
+/* v0.5.47 (Tiku: "Everything"): the war boost reaches everyday life too. While at war, the same chance (+20/35/50% by act) brings
+   an extra everyday event in the year (a clan event or a life event), an extra awakening roll, and story events come sooner. */
+function wyLifeBoost(){var B=wyBoost();if(B<=1||!S||!S.alive||modalOn&&HEADLESS)return;
+  if(R()<B-1){try{var ev=typeof pickClanEvent==='function'?pickClanEvent():null;if(ev&&R()<0.5)runClanEvent(ev);else randomLife();}catch(e){if(window.SL_DEBUG)throw e;}}
+  if(S.alive&&R()<B-1){try{yearlyAwakening();}catch(e){if(window.SL_DEBUG)throw e;}}}
+var _wyAgeB=ageUp;ageUp=function(){var a=S&&S.age;var r=_wyAgeB.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wyLifeBoost();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+WY.lifeBoost=wyLifeBoost;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

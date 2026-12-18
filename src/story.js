@@ -203,7 +203,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
-  ST_EV.forEach(function(e){if(n>=2||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p)return;
+  ST_EV.forEach(function(e){if(n>=2||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}
 var _stAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_stAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{stYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

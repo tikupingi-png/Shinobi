@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.50 — The war boost reaches everyday life
+- While your village is at war, everyday life is busier too, with the same boost (+20% in Act I, +35% in Act II, +50% in Act III): a chance of an extra everyday event each year (a clan event or a life event), an extra awakening roll, and story events come sooner.
+
 ## v0.5.49 — Provinces on the world map
 - Every land is split into named provinces (60 in all, e.g. Tanzaku, Otafuku and Kikyō Pass in the Land of Fire; Rōran and Tenbin Oasis in Wind), drawn with their own borders and shading.
 - Tap a province: its name shows on the map, the info card says which region it belongs to and lists all provinces there.

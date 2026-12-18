@@ -310,3 +310,10 @@ var WY_BOOST={1:1.2,2:1.35,3:1.5};
 function wyBoost(){try{if(!S||!S.alive||S.village==='village_none'||!S.wy||!wtWars().length)return 1;var t=wyS(),b=1.2;Object.keys(t.a).forEach(function(k){var a=t.a[k];b=Math.max(b,WY_BOOST[a.act||1]||1.2);});return b;}catch(e){return 1;}}
 var _wyBeatB=wyBeat;wyBeat=function(war,a){var r=_wyBeatB.apply(this,arguments);try{if(a.bb!==curYear()&&R()<wyBoost()-1){a.bb=curYear();_wyBeatB.apply(this,arguments);}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 WY.boost=wyBoost;WY.beat=wyBeat;
+/* v0.5.47 (Tiku: "Everything"): the war boost reaches everyday life too. While at war, the same chance (+20/35/50% by act) brings
+   an extra everyday event in the year (a clan event or a life event), an extra awakening roll, and story events come sooner. */
+function wyLifeBoost(){var B=wyBoost();if(B<=1||!S||!S.alive||modalOn&&HEADLESS)return;
+  if(R()<B-1){try{var ev=typeof pickClanEvent==='function'?pickClanEvent():null;if(ev&&R()<0.5)runClanEvent(ev);else randomLife();}catch(e){if(window.SL_DEBUG)throw e;}}
+  if(S.alive&&R()<B-1){try{yearlyAwakening();}catch(e){if(window.SL_DEBUG)throw e;}}}
+var _wyAgeB=ageUp;ageUp=function(){var a=S&&S.age;var r=_wyAgeB.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wyLifeBoost();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+WY.lifeBoost=wyLifeBoost;
