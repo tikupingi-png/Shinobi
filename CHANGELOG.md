@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.66 — Weapons, part 6: Kage mines and arming the village
+- New on the Kage's treasury screen (Politics → Council): ⛏️ chakra-metal mines and the 🛡️ village armoury.
+- Open up to 3 mines (40,000 / 60,000 / 80,000 ryō from the treasury). Each mine digs about 2 chakra metal a year, more with a higher Economy & trade level. Sell metal to merchants for the treasury, or quietly take some for yourself (it counts as taking from the treasury).
+- Rich mines make other villages jealous: they may covet them (relations drop), and "They want our chakra-metal mines" becomes a new reason for wars against you.
+- Arm the village in three steps: Iron (30,000 ryō), Steel (60,000) and Chakra metal (60,000 + 10 village metal). Each step raises village power (+5%, +10%, +16%) and helps your war fronts hold, but costs upkeep every year. If the treasury can't pay, the armoury drops a level.
+
 ## v0.5.65 — Your name, part 4: canon characters notice you, headlines about you
 - 🗣️ When you become stronger than a canon S- or A-rank shinobi you know (or one from your village), they may tell you so, once each, at most one a year: Kakashi ("I always thought the next one would be one of my students… maybe you are, in a way."), Itachi, Minato, Hiruzen, Tsunade, Jiraiya, Orochimaru, Madara, Hashirama, Tobirama and about 20 more, each in their own words; others speak in their personality. +2 reputation, +5 relationship with people from your village, and a 💭 thought.
 - 📰 Headlines about you: the yearly news adds a headline when you made the news ("CHILD JŌNIN: Kenta Hyūga, eleven, is Konohagakure’s youngest Jōnin in years", "KAGE KILLED: …", "NEW HOKAGE: …", wars won or lost, legend, clan head, Swordsman, a canon character praising you). Famous shinobi sometimes get a fun one ("Ten things you didn’t know about…").

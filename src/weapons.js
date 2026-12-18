@@ -311,3 +311,36 @@ var _wnShopM5=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModa
   Array.prototype.splice.apply(m.choices,[m.choices.length-1,0].concat(add));return _q.apply(this,arguments);};return _wnShopM5.apply(this,arguments);}finally{queueModal=_q;}};
 var _wnInfo5=wnInfo;wnInfo=function(it){var s=_wnInfo5(it);if(it.nat)s+=' · '+EL_ICON[it.nat]+' '+EL_NAME[it.nat]+' chakra metal: '+WN_NAT[it.nat].t+', +10% to your '+EL_NAME[it.nat]+' jutsu';return s;};
 WNAPI.cmAdd=wnCmAdd;WNAPI.tune=wnTune;WNAPI.forge=wnForge;WNAPI.forgeOdds=wnForgeOdds;WNAPI.NAT=WN_NAT;
+
+/* ---- Part 6: ⛏️ the Kage's chakra-metal mines and 🛡️ arming the village (war supply) ----
+   S.wn.vk={m:mines,cm:village metal,arm:armoury level 0-3,cov:{village:year}} lives with the treasury (S.cv.tr) and is run by the Kage. */
+var WN_MINE_COST=[40000,60000,80000],WN_ARM=[null,{n:'Iron',c:30000,up:3000,m:0,p:0.05},{n:'Steel',c:60000,up:6000,m:0,p:0.1},{n:'Chakra metal',c:60000,up:9000,m:10,p:0.16}];
+function wnVk(){var w=wnS();if(!w)return null;var v=w.vk;if(!v||v.v!==S.village)v=w.vk={v:S.village,m:0,cm:0,arm:0,cov:{}};return v;}
+function wnKage(){return !!(S&&S.alive&&S.rank==='kage'&&S.village!=='village_none'&&typeof cvTr==='function'&&S.cv&&cvTr());}
+function wnMineOpen(){var v=wnVk(),t=cvTr();if(!wnKage()||v.m>=3)return false;var c=WN_MINE_COST[v.m];if(t.g<c){toast('The treasury is short');return false;}t.g-=c;v.m++;log('⛏️ You opened chakra-metal mine #'+v.m+' in the hills of '+vname(S.village)+' ('+fmt(c)+' ryō from the treasury).','good');return true;}
+function wnArmUp(){var v=wnVk(),t=cvTr(),n=WN_ARM[v.arm+1];if(!wnKage()||!n)return false;if(t.g<n.c||v.cm<n.m){toast('The treasury or the metal store is short');return false;}t.g-=n.c;v.cm-=n.m;v.arm++;
+  log('🛡️ The village armoury now issues '+n.n.toLowerCase()+' weapons to every shinobi (village power +'+Math.round(n.p*100)+'%).','good');try{if(S.cv&&S.cv.fac){}}catch(e){}return true;}
+function wnMineYield(){var v=wnVk(),t=cvTr();if(!v||!v.m||!t)return 0;var eco=(t.bud&&t.bud.economy)||0;return v.m*2+Math.floor(v.m*eco/2);}
+/* yearly: mines produce, the armoury costs upkeep, rivals covet the mines */
+var _wnTrY=cvTrYear;cvTrYear=function(){var r=_wnTrY.apply(this,arguments);try{var v=S.wn&&S.wn.vk,t=cvTr();if(!v||v.v!==S.village||!t)return r;
+  if(v.m){var y=wnMineYield();v.cm+=y;
+    if(R()<v.m*0.05){var vs=cvVs().filter(function(x){return x!==S.village&&!(cvW()&&cvW().ally&&cvW().ally[x]);});if(vs.length){var foe=pickA(vs),w=cvW();v.cov[foe]=curYear();if(w&&w.rel)w.rel[foe]=clamp((w.rel[foe]||0)-12,-100,100);log('🔷 Spies report that '+vname(foe)+' covets our chakra-metal mines.','bad');}}}
+  if(v.arm){var up=WN_ARM[v.arm].up;if(t.g>=up)t.g-=up;else{v.arm--;log('🛡️ The treasury could not pay the armoury: the village’s weapons fall back to '+(v.arm?WN_ARM[v.arm].n.toLowerCase():'whatever each shinobi owns')+'.','bad');}
+    var w2=cvW();if(w2&&v.arm)w2.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(fv){var fr=x.fronts[fv];if(!fr.done)fr.s=clamp(fr.s+v.arm*1.5,0,99);});});}
+}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _wnPow=cvPower;cvPower=function(v){var p=_wnPow.apply(this,arguments);try{var k=S.wn&&S.wn.vk;if(v===S.village&&k&&k.v===S.village&&k.arm)p=Math.round(p*(1+WN_ARM[k.arm].p));}catch(e){}return p;};
+/* a new war reason: the mines */
+if(typeof wpWhy==='function'){var _wnWhy=wpWhy;wpWhy=function(a,b){try{var k=S&&S.wn&&S.wn.vk;if(k&&k.m&&k.v===b&&b===S.village&&(k.cov[a]||R()<0.3))return 'They want '+vname(b)+'’s chakra-metal mines.';}catch(e){}return _wnWhy.apply(this,arguments);};}
+/* the treasury screen gets a mines and armoury card */
+var _wnTrH=cvTrHTML;cvTrHTML=function(){var h=_wnTrH.apply(this,arguments);try{if(!h||!S.cv)return h;var v=wnVk(),K=wnKage(),nx=WN_ARM[v.arm+1];
+  var c='<div class="card"><b>⛏️ Chakra-metal mines: '+v.m+'/3</b><div class="muted">'+(v.m?'They dig about '+wnMineYield()+' chakra metal a year (more with a higher Economy & trade level). Rich mines make other villages jealous.':'No mines yet. Mines dig chakra metal for the village, but other villages will covet them.')+' Village metal store: <b>'+v.cm+'</b>.</div>'+
+   '<div class="muted" style="margin-top:4px"><b>🛡️ Armoury:</b> '+(v.arm?WN_ARM[v.arm].n+' weapons for every shinobi: village power +'+Math.round(WN_ARM[v.arm].p*100)+'%, war fronts hold better, upkeep '+fmt(WN_ARM[v.arm].up)+' ryō a year':'shinobi carry whatever they own')+'.</div>';
+  if(K){if(v.m<3)c+='<button class="btn" data-wn="mine"><span>⛏️ Open a mine<small>'+fmt(WN_MINE_COST[v.m])+' ryō from the treasury</small></span></button>';
+    if(nx)c+='<button class="btn" data-wn="arm"><span>🛡️ Arm the village: '+nx.n+'<small>'+fmt(nx.c)+' ryō'+(nx.m?' + '+nx.m+' village metal':'')+', then '+fmt(nx.up)+' ryō a year</small></span></button>';
+    if(v.cm>0)c+='<button class="btn" data-wn="take"><span>🔷 Take 2 chakra metal for yourself<small>From the village store. The council won’t love it.</small></span></button><button class="btn" data-wn="sell"><span>💰 Sell 5 metal to merchants<small>+'+fmt(15000)+' ryō for the treasury</small></span></button>';}
+  return h.replace(/<\/div>$/,'')+c+'</div>'+'</div>';}catch(e){return h;}};
+function wnVkAct(a){var v=wnVk(),t=cvTr();if(!wnKage())return false;if(a==='mine')return wnMineOpen();if(a==='arm')return wnArmUp();
+  if(a==='take'&&v.cm>=1){var n=Math.min(2,v.cm);v.cm-=n;wnCmAdd(n,'taken from the village store');try{if(typeof cvEmbezzle==='function'&&t.emb!=null)t.emb+=n*2500;}catch(e){}return true;}
+  if(a==='sell'&&v.cm>=1){var n2=Math.min(5,v.cm);v.cm-=n2;t.g+=n2*3000;log('💰 Sold '+n2+' chakra metal: +'+fmt(n2*3000)+' ryō for the treasury.');return true;}return false;}
+if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var el=e.target&&e.target.closest?e.target.closest('[data-wn]'):null;if(!el||!S)return;wnVkAct(el.getAttribute('data-wn'));save();try{p4refresh();}catch(x){}});}
+WNAPI.vk=wnVk;WNAPI.vkAct=wnVkAct;WNAPI.mineYield=wnMineYield;WNAPI.ARM=WN_ARM;

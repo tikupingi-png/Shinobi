@@ -71,3 +71,13 @@ console.log('SMOKE-WEAPONS UNIQUE OK');
  console.log('forge grades (skill rising from 0): '+gs.join('/')+' · legendary at skill 100: '+leg+'/30');if(!leg)fail('never forged legendary at skill 100');
  s.rank='genin';w.cm=4;if(WN.forge('katana',1,'fire'))fail('genin can forge');}
 console.log('SMOKE-WEAPONS FORGE OK');
+// Kage mines + armoury
+{G.newLife({name:'Kg',clan:'clan_senju',village:'village_konoha',sex:'m',by:30});const s=G.state();s.age=40;s.rank='kage';s.level=70;s.alive=true;const CV=ctx.CV;CV.power();
+ const t=s.cv&&s.cv.tr;if(!t)fail('no treasury');t.g=500000;const p0=CV.power();
+ if(!WN.vkAct('mine')||!WN.vkAct('mine'))fail('mine open');const v=WN.vk();if(v.m!==2)fail('mines '+v.m);
+ for(let i=0;i<3;i++){s.health=100;s.alive=true;G.ageUp();}if(!(v.cm>=8))fail('mines produced only '+v.cm);
+ if(!WN.vkAct('arm'))fail('arm 1');if(!(CV.power()>p0))fail('armoury did not raise power '+p0+' -> '+CV.power());
+ const c0=s.wn.cm||0;WN.vkAct('take');if((s.wn.cm||0)!==c0+2)fail('take metal');
+ const why=ctx.ShinobiLife.warplay.why('village_iwa','village_konoha');console.log('mines '+v.m+', metal '+v.cm+', armoury '+v.arm+', power '+p0+' → '+CV.power()+', sample war reason: '+why);
+ const h=ctx.WN._t.trh?ctx.WN._t.trh():'';}
+console.log('SMOKE-WEAPONS KAGE OK');
