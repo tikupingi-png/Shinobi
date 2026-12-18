@@ -3,7 +3,7 @@
    - Reaper Death Seal / Reaper's Pact kill the user too. Reverse Four Symbols costs the user heavy HP.
    - Cripples: lasting effects until the fight ends (f.crip), checked once when the jutsu lands.
    - Seal Breaking removes one cripple from yourself. Flying Thunder marks let you always flee from that foe. ---------- */
-var SL_FE={tq_uzumaki_chakra_chains:0.75,tq_tr_uzumaki_adamantine_sealing_chains:0.75,tq_tr_shimura_reverse_four_symbols_sealing:0.85,tq_tr_shimura_back_four_symbol_seal:0.75,
+var SL_FE={tq_uzumaki_chakra_chains:0.75,tq_tr_shimura_reverse_four_symbols_sealing:0.85,tq_tr_shimura_back_four_symbol_seal:0.75,
   tq_shimura_secret_hand:0.8,tq_tr_uzumaki_five_elements_seal:0.5,tq_tr_uchiha_susanoo_totsuka_blade:0.9,tq_rinne_sharingan_chibaku:0.85,tq_otsutsuki_soul_removal:0.85,
   tq_rinne_sharingan_infinite:0.95,tq_tr_uchiha_eternal_tsukuyomi:0.7,tq_kurama_endless_dream:0.7,tq_mk_kotoshironushi_4_word_of_heaven:0.6,tq_lib_gen_infinite_corridor:0.5,
   tq_swift_instant:0.6,tq_kamizuru_death_sting:0.5,tq_chinoike_heart_strike:0.5,tq_crystal_prison:0.75,tq_nara_shadow_sovereign:0.6,tq_otsutsuki_planetary_devastation:0.8};
@@ -24,7 +24,7 @@ var SL_CRIP={
   tq_kamizuru_paralysing_venom:{p:0.6,lab:'venom',slow:40},
   tq_yuki_thousand_needles:{p:0.5,lab:'needle wounds',slow:20},tq_tr_yuki_thousand_needles_of_death:{p:0.5,lab:'needle wounds',slow:20},
   tq_tr_uchiha_unfading_amaterasu:{p:0.8,lab:'black flames',burn:0.05},
-  tq_terumi_skilled_mist:{p:0.6,lab:'armour melted',def:-30},tq_tr_terumi_boil_release_skilled_mist:{p:0.6,lab:'armour melted',def:-30},
+  tq_terumi_skilled_mist:{p:0.6,lab:'armour melted',def:-30},
   tq_uchiha_mind_rend:{p:0.5,lab:'mind rent',genDmg:0.75,lose:0.25},
   tq_mk_emma_o_4_king_of_hell:{p:0.6,lab:'judged',noKG:1,noFlee:1},
   tq_mk_amatsumikaboshi_4_evil_star:{p:0.6,lab:'evil star',all:-25},tq_mk_iwanagahime_4_long_winter:{p:0.6,lab:'aged',all:-25},

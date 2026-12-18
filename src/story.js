@@ -10,12 +10,12 @@ function stVilFresh(){if(!S)return false;if(S.vilLast!==S.village){if(S.vilLast)
 function stHas(id){return !!(D.chars||[]).some(function(c){return c.id===id;});}
 function stAlive(id){return !!(TL[id]&&canonAlive(id,curYear()));}
 function stRel(id){return S.npc&&S.npc[id]&&typeof S.npc[id].rel==='number'?S.npc[id].rel:0;}
-function stAddRel(id,d){if(!TL[id])return;var n=npc(id);n.rel=clamp((n.rel||0)+d,0,100);n.met=n.met||curYear();}
+function stAddRel(id,d){if(!TL[id])return;var n=npc(id);n.rel=clamp((n.rel||0)+d,0,100);n.met=n.met||curYear();if(!n.mt)n.mt={how:'story event',y:curYear()};}
 function stTeam(id){var t=S.team;if(!t)return false;if(t.sensei&&t.sensei.id===id)return true;return (t.mates||[]).some(function(m){return m.id===id;});}
 function stSensei(id){return !!(S.team&&S.team.sensei&&S.team.sensei.id===id);}
 function stKonoha(){return S.village==='village_konoha';}
 function stHead(){return (S.posts||[]).indexOf('clan_head')>=0;}
-function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)delete S.killed[id];var n=npc(id);delete n.dead;}
+function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)delete S.killed[id];if(S.npc&&S.npc[id])delete S.npc[id].dead;}
 function stEnemy(name,cid,tier,lvAdj){tier=tier||'A';var c=cid&&CHAR[cid];
   var lv=Math.max(1,Math.round(TIER_LV[tier]*0.8+S.level*0.2)+(lvAdj||0));
   if(c)return {name:c.name,lv:lv,base:TIER_STAT[tier],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:tier};
@@ -93,7 +93,7 @@ var ST_EV=[
  run:function(){var dead=(S.family||[]).filter(function(f){return f.alive===false;}),f=dead.length?pickA(dead):null;
   var nm=f?f.name:pickA(['Hanzō of the Salamander','Kimimaro Kaguya','Mangetsu Hōzuki','Sakumo Hatake']);
   stModal('⚰️ Edo Tensei',(f?'Through the dust of the battlefield walks your '+f.role.toLowerCase()+', '+nm+', reanimated, with cracked skin and black eyes.':nm+' rises from a coffin on the battlefield, reanimated by Kabuto.'),[
-  {text:'⚔️ Fight and seal them',fn:function(){stFight('⚰️ '+nm+' (reanimated)',stEnemy(nm,null,'A',4),'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
+  {text:'⚔️ Fight and seal them',fn:function(){stFight('⚰️ '+nm+' (reanimated)',stEnemy(nm+' (reanimated)',null,'A',4),'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal the reanimated '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
   f?{text:'🗣️ Talk to them',fn:function(){S.trauma=Math.max(0,S.trauma-25);S.happiness=clamp(S.happiness+10,0,100);stOk('⚰️ '+nm+' tells you they are proud of you before the sealing team arrives.');}}:null]);}},
 {id:'kiri_purge',t:'The Bloody Mist',y:[55,70],p:0.35,
  pre:function(){return S.village==='village_kiri'&&S.age>=8&&(Object.keys(S.kg||{}).length>0||(CLAN[S.clan]&&(CLAN[S.clan].kg||[]).length));},

@@ -25,7 +25,7 @@ p4overthrow=function(){p4ensure(S);if(!p4canOverthrow(S).ok||!useAction())return
 function khTakeHead(hc){p4givePost('clan_head');var c=khEnsure();c.power=Math.max(c.power,40);
   var acc=S.clanStanding>=60?'The elders bow at once.':S.clanStanding>=30?'The elders accept you, some of them grudgingly.':'Many in the clan refuse to accept you.';
   if(S.clanStanding<30){c.power=Math.max(10,c.power-15);S.clanStanding=clamp(S.clanStanding+10,0,100);}else S.clanStanding=clamp(S.clanStanding+8,0,100);
-  if(hc){var n=npc(hc.id);n.rel=clamp((n.rel||0)-25,-100,100);if(!isMet(hc))meetChar(hc.id,'the duel for the clan');}
+  if(hc){var n=npc(hc.id);if(!n.mt){n.met=1;n.mt={how:'the duel for the clan',y:curYear()};}n.rel=clamp((n.rel||0)-25,-100,100);}
   log('👑 You defeated '+(hc?hc.name:'the clan head')+' and now lead the '+cname(S.clan)+'. '+acc,'good');}
 /* ---------- v0.5.28 clan decision screen (Tiku: "make the clan decision layout better and more detailed").
    The clan-head screen now shows the clan's state (power, standing, treasury and yearly income, members, village trust, buildings,

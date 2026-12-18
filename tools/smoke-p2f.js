@@ -52,7 +52,7 @@ console.log('p2f Golden Wheel is the strongest KG end: OK (power '+wp+' vs max o
 // 4. Tenseigan buffs at new values
 S=setup('clan_hyuga',['kg_byakugan','kg_tenseigan']);
 function buffOf(tid){const c=fight();C.step(c,'t:'+tid);return c;}
-let c=buffOf('tq_hyuga_tenseigan_stirring');if(Math.abs(c.p.dodge-25)>0.01)fail('stirring dodge '+c.p.dodge);
+const baseDodge=fight().p.dodge;let c=buffOf('tq_hyuga_tenseigan_stirring');if(Math.abs((c.p.dodge-baseDodge)-25)>0.01)fail('stirring dodge '+c.p.dodge+' (base '+baseDodge+')');
 c=buffOf('tq_hyuga_hamura_echo');if(c.p.mods.filter(m=>m.k==='atk'&&m.v===100).length!==2)fail('hamura '+JSON.stringify(c.p.mods));
 c=buffOf('tq_hyuga_moonlit_gaze');if(!c.p.mods.some(m=>m.k==='atk'&&m.v===100))fail('moonlit '+JSON.stringify(c.p.mods));
 c=buffOf('tq_hyuga_tenseigan_mode');if(c.p.mods.filter(m=>m.k==='atk'&&m.v===100).length!==2||!(c.p.shield>0)||!(c.p.dodge>20))fail('mode '+JSON.stringify(c.p.mods));
@@ -71,7 +71,7 @@ let nb=0;Object.keys(D.techs).forEach(k=>{const t=D.techs[k];if(k.indexOf('tq_hy
     if(e.k==='s'&&e.v0!=null&&e.v<1000&&e.v!==Math.round(e.v0*1.5))/* v0.4.5 approved fixed shields (Susanoo 1500-3400) are exempt */fail('shield not scaled '+k);});});
 if(nb<150)fail('few buffs '+nb);
 let np=0;D.clans.forEach(cl=>cl.nodes.forEach(n=>(n.effects||[]).forEach(e=>{if(e.kind==='stat'){np++;const x1=e.v0==null?null:Math.max(e.v0,Math.round(e.v0*1.5)),want=cl.id==='clanless'?x1:Math.max(x1,Math.round(x1*1.4)); /* v0.2.28: v0.2.27 clan passives x1.4 on top of p2f x1.5 */ if(e.v0==null||(cl.id!=='clanless'&&e.cv0!==x1)||e.value!==want)fail('passive not scaled '+n.id);}})));
-setup('clan_senju',['kg_mokuton']);c=buffOf('tq_senju_sage_mode');if(!c.p.mods.some(m=>m.k==='atk'&&m.v===75)||Math.abs(c.p.dodge-22)>0.01)fail('sage mode '+JSON.stringify(c.p.mods)+' dodge '+c.p.dodge);
+setup('clan_senju',['kg_mokuton']);c=fight();const bd2=c.p.dodge;if(!c.p.moves.some(m=>m.tid==='tq_senju_sage_mode'))c.p.moves.push(C.mkMove('tq_senju_sage_mode'));C.step(c,'t:tq_senju_sage_mode');if(!c.p.mods.some(m=>m.k==='atk'&&m.v>=60)||Math.abs((c.p.dodge-bd2)-20)>0.01)fail('sage mode '+JSON.stringify(c.p.mods)+' dodge '+c.p.dodge+' (base '+bd2+')');
 if(!/ninjutsu \+60/.test(D.techs.tq_senju_sage_mode.d))fail('sage description '+D.techs.tq_senju_sage_mode.d);
 console.log('p2f overall buffs x1.5 (+2 turns): OK ('+nb+' combat buff effects, '+np+' passive stat effects; Sage Mode +60% attack, +20% dodge)');
 

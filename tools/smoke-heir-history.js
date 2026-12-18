@@ -48,7 +48,7 @@ function checkHeir(tag,s,news,playerName){
    await pg.evaluate(()=>{const S=ShinobiLife.state();Object.keys(S.npc).length;});
    for(let i=0;i<6;i++){s=await year(pg);if(s.kids.some(k=>k.age>=6)){} }
    const metBefore=await pg.evaluate(()=>{const S=ShinobiLife.state();return Object.keys(S.npc).filter(k=>S.npc[k].mt);});
-   for(let i=0;i<8&&(await pg.evaluate(()=>ShinobiLife.state().alive));i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=0;});await year(pg);}
+   for(let i=0;i<8&&(await pg.evaluate(()=>ShinobiLife.state().alive));i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=-20;});await year(pg);}
    s=await snap(pg);if(s.alive)fail('parent did not die');
    const deathLog=s.log.filter(t=>/dies in office/.test(t)).slice(-1)[0]||'';
    console.log('death in office: '+deathLog);

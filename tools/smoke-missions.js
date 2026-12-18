@@ -66,12 +66,13 @@ if(!pw)fail('playwright not found');
   const openNinja=async()=>{await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(250);};
   const unbound=()=>pg.evaluate(()=>[...document.querySelectorAll('#main [data-a]')].filter(x=>typeof x.onclick!=='function').map(x=>x.dataset.a+':'+x.dataset.g));
   const topAt=sel=>pg.evaluate(sel=>{const el=document.querySelector(sel);if(!el)return 'missing';el.scrollIntoView({block:'center'});const q=el.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return e&&(e===el||el.contains(e))?'top':(e?e.tagName+'.'+e.className:'none');},sel);
+  const subTab=async ng=>{const b=await pg.$('#main .mn-sub button[data-ng="'+ng+'"]');if(b){await b.click();await pg.waitForTimeout(150);}};
   const order=()=>pg.evaluate(()=>{const m=document.getElementById('main'),p=m.querySelector('#anbu-panel');if(!p)return 'no panel';
-    const h2=m.querySelector('h2'),chip=m.querySelector('.nat-chip'),mis=[...m.querySelectorAll('h3')].find(x=>x.textContent==='Missions');
-    const after=(a,b)=>!!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));return {afterH2:after(h2,p),afterChip:after(chip,p),beforeMissions:after(p,mis),chip:!!chip};});
+    const h2=m.querySelector('h2'),chip=m.querySelector('.nat-chip'),sub=!!m.querySelector('.mn-sub'),mis=[...m.querySelectorAll('h3')].find(x=>x.textContent==='Missions');
+    const after=(a,b)=>!!(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));return {afterH2:after(h2,p),afterChip:after(chip,p),beforeMissions:sub||after(p,mis),chip:!!chip,sub};});
   const rerender=()=>pg.evaluate(()=>{window.ShinobiLife.setTab('ninja');});
   // non-ANBU Genin
-  await openNinja();let o=await order();console.log('ANBU panel order (Genin):',JSON.stringify(o));
+  await openNinja();await subTab('vil');let o=await order();console.log('ANBU panel order (Genin):',JSON.stringify(o));
   if(o==='no panel'||!o.afterH2||!o.beforeMissions||(o.chip&&!o.afterChip))fail('ANBU panel not placed after the heading/natures label and above Missions: '+JSON.stringify(o));
   const txt=await pg.$eval('#anbu-panel',e=>e.innerText);if(!/How to be picked/.test(txt)||!/Not selected/.test(txt))fail('non-ANBU panel missing status/teaser: '+txt);
   if(await pg.$('#anbu-badge'))fail('ANBU badge shown for a non-ANBU Genin');
@@ -81,14 +82,16 @@ if(!pw)fail('playwright not found');
   if(!(await pg.$('#anbu-panel')))fail('panel missing after reload');let u=await unbound();if(u.length)fail('after reload, unbound: '+u.join(', '));
   // ANBU member
   await pg.evaluate(()=>{const S=window.ShinobiLife.state();S.rank='jonin';S.level=26;S.age=24;S.actions=4;S.anbu={rank:1,codename:'Kitsune',mask:'fox',missions:5,story:1};});
-  await rerender();await pg.waitForTimeout(250);
+  await rerender();await pg.waitForTimeout(250);await subTab('vil');
   const t2=await pg.$eval('#anbu-panel',e=>e.innerText);console.log('ANBU panel: '+JSON.stringify(t2.replace(/\n+/g,' | ')));
   if(!/ANBU/.test(t2)||!/Kitsune/.test(t2))fail('ANBU panel missing rank/codename');
   const badge=await pg.$('#anbu-badge');if(!badge||!(await badge.isVisible()))fail('ANBU badge missing in header');
   u=await unbound();if(u.length)fail('ANBU Ninja tab buttons without a handler: '+u.join(', '));
   for(const a of ['anbu','open','leave']){const t=await topAt('#anbu-panel [data-p4="'+a+'"]');if(t!=='top')fail('ANBU panel button '+a+' covered or missing: '+t);}
+  await subTab('mis');
   for(const r of ['D','C','B']){const t=await topAt('#main button[data-a="mission"][data-g="'+r+'"]');if(t!=='top')fail('mission '+r+' covered: '+t);}
   // tap squad mission
+  await subTab('vil');
   const mb=await pg.$('#anbu-panel [data-p4="anbu"]');await mb.scrollIntoViewIfNeeded();
   const m0=await pg.evaluate(()=>window.ShinobiLife.state().anbu.missions+':'+((window.ShinobiLife.state().pol||{}).am||0));
   await mb.tap();await pg.waitForTimeout(400);
@@ -96,12 +99,12 @@ if(!pw)fail('playwright not found');
   const mt=await pg.$eval('#mbox',e=>e.innerText);console.log('squad mission modal: '+JSON.stringify(mt.slice(0,80).replace(/\n/g,' | ')));
   await dismiss();
   // tap Ranks & politics
-  await openNinja();const ob=await pg.$('#anbu-panel [data-p4="open"]');await ob.scrollIntoViewIfNeeded();await ob.tap();await pg.waitForTimeout(400);
+  await openNinja();await subTab('vil');const ob=await pg.$('#anbu-panel [data-p4="open"]');await ob.scrollIntoViewIfNeeded();await ob.tap();await pg.waitForTimeout(400);
   const p4open=await pg.evaluate(()=>!!document.querySelector('#p4scr.on'));if(!p4open)fail('tapping Ranks & politics in the panel did not open it');
   await pg.evaluate(()=>{const c=document.querySelector('#p4scr [data-p4="close"]');if(c)c.click();});await pg.waitForTimeout(300);
   console.log('ANBU panel: squad mission opened, Ranks & politics opened, buttons on top, header badge visible');
   // mission buttons still work for the ANBU member
-  await openNinja();u=await unbound();if(u.length)fail('ANBU Ninja tab buttons without a handler: '+u.join(', '));
+  await openNinja();await subTab('mis');u=await unbound();if(u.length)fail('ANBU Ninja tab buttons without a handler: '+u.join(', '));
   const a0=await pg.evaluate(()=>window.ShinobiLife.state().actions);
   let el=null;for(const r of ['B','C','D']){const e=await pg.$('#main button[data-a="mission"][data-g="'+r+'"]');if(e&&!(await e.isDisabled())){el=e;break;}}
   if(!el)fail('ANBU member has no enabled mission');await el.scrollIntoViewIfNeeded();await el.tap();await pg.waitForTimeout(200);{const ac=await pg.$("#mbox button[data-i=\"0\"]");if(ac){await ac.tap();await pg.waitForTimeout(300);}}
@@ -109,7 +112,7 @@ if(!pw)fail('playwright not found');
   console.log('ANBU member mission tap: started (energy '+a0+'->'+a1+')');
   // leave ANBU from the panel (confirm accepted)
   pg.removeAllListeners('dialog');pg.on('dialog',d=>d.accept().catch(()=>{}));
-  await openNinja();const lb=await pg.$('#anbu-panel [data-p4="leave"]');await lb.scrollIntoViewIfNeeded();await lb.tap();await pg.waitForTimeout(400);await dismiss();
+  await openNinja();await subTab('vil');const lb=await pg.$('#anbu-panel [data-p4="leave"]');await lb.scrollIntoViewIfNeeded();await lb.tap();await pg.waitForTimeout(400);await dismiss();
   const left=await pg.evaluate(()=>!window.ShinobiLife.state().anbu);if(!left)fail('Leave the ANBU in the panel did not work');
   await openNinja();if(await pg.$('#anbu-badge'))fail('badge still shown after leaving ANBU');
   u=await unbound();if(u.length)fail('after leaving ANBU, unbound: '+u.join(', '));

@@ -36,7 +36,7 @@ function ksModal(c,o){
   return {title:'⚔️ Kill or Spare?',tag:'Kill or Spare',text:txt,choices:ch};}
 function ksKill(c,o){
   var en=o.en,lv=en.lv||1,y=curYear(),k=S.ks,a=S.anbu,out='';k.kills++;if(!c.lethal)S.kills++;
-  if(o.cid){S.killed[o.cid]=y;var n=npc(o.cid);n.dead=y;if(S.partner&&S.partner.charId===o.cid)S.partner.alive=false;}
+  if(o.cid){S.killed[o.cid]=y;var n=npc(o.cid);if(!n.mt){n.met=1;n.mt={how:'slain in battle',y:y};}n.dead=y;if(S.partner&&S.partner.charId===o.cid)S.partner.alive=false;}
   if(o.vic!=='foe'){k.crimes++;ksSt(-15);ksRep(-12);ksTr(12);S.happiness=clamp(S.happiness-15,0,100);S.flags.ksCrime=y;out='A crime: standing -15, reputation -12, trauma +12.';}
   else if(o.ko||a){
     if(o.ko){var ent=o.ko.type==='entrance';gainXP(ent?80:60+lv*3,'Kill order');addMerit(2);ksSt(ent?5:3);if(!ent){S.ryo+=800+lv*40;}out='Kill order completed: bonus XP, merit and standing'+(ent?'.':', +'+fmt(800+lv*40)+' ryō.');}
@@ -49,7 +49,7 @@ function ksKill(c,o){
 function ksSpare(c,o){
   var en=o.en,y=curYear(),k=S.ks,r=R(),f=r<0.4?'rival':r<0.7?'ally':r<0.9?'grudge':'';k.mercy++;if(c.lethal)S.kills=Math.max(0,S.kills-1);
   S.happiness=clamp(S.happiness+2,0,100);
-  if(o.cid){npc(o.cid).rel=clamp(npc(o.cid).rel+8,-100,100);}
+  if(o.cid){var kn=npc(o.cid);if(!kn.mt){kn.met=1;kn.mt={how:'spared in battle',y:y};}kn.rel=clamp(kn.rel+8,-100,100);}
   k.sp.push({n:en.name,id:o.cid||'',y:y,f:f,ret:0});if(k.sp.length>20)k.sp.shift();
   if(o.ko){ksRep(-2);ksSt(-4);if(o.ko.type==='entrance')ksReject('You spared the target');
     else{if(S.anbu)S.anbu.missions=Math.max(0,S.anbu.missions-1);log('🎭 You spared '+en.name+' on a kill order. Mission failed: standing -4.','bad');}}

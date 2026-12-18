@@ -70,7 +70,7 @@ function swGain(k,how,txt){var s=swS();if(s.have)return;s.have=k;s.ever=1;s.how=
   try{if(typeof addMastery==='function')addMastery('taijutsu',30);}catch(e){}save();}
 function swLose(byName,why){var s=swS(),k=s.have;if(!k)return;s.own[k]={n:byName,y:curYear()};s.have=null;
   log(SW_LIST[k].e+' '+why+' '+byName+' now carries '+SW_LIST[k].n+'. Its techniques are useless to you without it.','bad');save();}
-function swBeat(h,kill){var s=swS();s.gone[h.n]=curYear();if(kill&&h.cid){S.killed=S.killed||{};S.killed[h.cid]=curYear();try{npc(h.cid).dead=1;}catch(e){}}}
+function swBeat(h,kill){var s=swS();s.gone[h.n]=curYear();if(kill&&h.cid){S.killed=S.killed||{};S.killed[h.cid]=curYear();try{var sn=npc(h.cid);if(!sn.mt){sn.met=1;sn.mt={how:'slain in battle',y:curYear()};}sn.dead=1;}catch(e){}}}
 
 /* ---- yearly events ---- */
 function swYear(){if(!S||!S.alive)return;var s=swS(),y=curYear(),pending=false;

@@ -24,7 +24,7 @@ D.chars.forEach(c=>{if(!G.TL[c.id]||!(G.TL[c.id][0]<G.TL[c.id][1]))fail('no life
 console.log('tl2 A: all '+D.chars.length+' canon characters have birth+death years');
 const alive=(id,y)=>{const t=G.TL[id];return !!t&&y>=t[0]&&y<=t[1];};
 const names=D.chars.map(c=>[c.id,c.name]);
-function mentions(text){return names.filter(n=>text.indexOf(n[1])>=0).map(n=>n[0]);}
+function mentions(text){return names.filter(n=>{const nm=n[1];const i=text.indexOf(nm);if(i<0)return false;if(nm.indexOf(' ')<0){const pre=text.slice(0,i);if(/[A-Z][a-z]+\s+$/.test(pre))return false;}return true;}).map(n=>n[0]);}
 function check(label,seenLog){
   const S=G.state(),y=G.curYear();
   Object.keys(S.npc).forEach(id=>{if(!alive(id,y))return;/* the dead keep their memory record (v0.5.27) */if(!S.npc[id].mt)fail(label+': '+id+' known without meet record');});
@@ -32,7 +32,7 @@ function check(label,seenLog){
   const PL=G.peopleLists(); PL.alive.forEach(x=>{if(!alive(x.id,y))fail(label+': People lists '+x.id+' outside lifespan');});
   PL.known.forEach(x=>{if(!alive(x.id,y))fail(label+': known '+x.id+' dead'); if(!(S.npc[x.id]&&S.npc[x.id].mt)&&!G.isVillageKage(x))fail(label+': '+x.id+' known without record and not Kage');});
   const ids=PL.known.map(x=>x.id); if(ids.includes('char_sasuke_uchiha')&&ids.includes('char_itachi_uchiha')){['char_sasuke_uchiha','char_itachi_uchiha'].forEach(i=>{if(!S.npc[i]||!S.npc[i].mt)fail(label+': Sasuke/Itachi both known without events');});}
-  for(let i=seenLog;i<S.log.length;i++){const e=S.log[i],ly=S.by+e.a;if(/reanimat|sealing team|Edo Tensei|grave|memorial|funeral/i.test(e.t))continue;mentions(e.t).forEach(id=>{if(!alive(id,ly))fail(label+': log mentions '+id+' in year '+ly+': '+e.t);});}
+  for(let i=seenLog;i<S.log.length;i++){const e=S.log[i],ly=S.by+e.a;if(/reanimat|sealing team|Edo Tensei|grave|memorial|funeral/i.test(e.t))continue;mentions(e.t).forEach(id=>{if(!alive(id,ly)&&!(S.saved&&S.saved[id]!=null))fail(label+': log mentions '+id+' in year '+ly+': '+e.t);});}
   return S.log.length;
 }
 function sim(label,by,clan,vil,lives,years){

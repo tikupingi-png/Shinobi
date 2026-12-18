@@ -62,7 +62,7 @@ var RG_OLD={st_namikaze_spiralling_sphere:'st_rasengan',st_namikaze_great_spiral
   RG_N2.forEach(function(x){RG_N.push([x[0],x[1],x[2],x[3]]);if(x[4]){RG_GATE[x[0]]=x[4];RG_TGATE[x[1]]=x[4];}if(OPEN_BY_ID[x[0]])return;
     var n={id:x[0],type:'technique',name:RG_T2[x[1]].n,rank:x[2],branch:'rasengan',technique_ids:[x[1]],requires:x[3],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'rasengan',rg:1};OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;});
   /* the old Namikaze copies fight as the real thing if anything still uses them (enemies, old logs) */
-  [['tq_namikaze_spiralling_sphere','tq_rasengan'],['tq_namikaze_great_spiralling_sphere','tq_big_ball_rasengan']].forEach(function(p){if(D.techs[p[0]])D.techs[p[0]]=Object.assign({},D.techs[p[1]]);});
+  [['tq_namikaze_spiralling_sphere','tq_rasengan'],['tq_namikaze_great_spiralling_sphere','tq_big_ball_rasengan']].forEach(function(p){if(D.techs[p[0]]){D.techs[p[0]]=Object.assign({},D.techs[p[1]]);delete D.techs[p[0]].x;}});
   var c=CLAN.clan_namikaze;if(c){c.nodes=c.nodes.filter(function(n){return !RG_OLD[n.id];});c.nodes.forEach(function(n){if(n.id==='st_namikaze_chakra_master')n.requires=['st_namikaze_chakra_sphere','st_namikaze_lightning_instinct'];
     n.requires=(n.requires||[]).map(function(r){return r==='st_namikaze_great_spiralling_sphere'||r==='st_namikaze_spiralling_sphere'?'st_namikaze_chakra_sphere':r;}).filter(function(r,i,L){return L.indexOf(r)===i;});});}})();
 function rgJin(){return !!(S&&S.jin);}

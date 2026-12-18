@@ -530,7 +530,7 @@ function a4Remove(gid,how){var A=a4Ensure();if(!a3IsBoss())return {ok:false,why:
   if(!Array.isArray(A.removed))A.removed=[];
   var rec={id:g.id,n:g.name,code:g.code,cid:g.cid||null,clan:g.clan,y:curYear(),how:how,ev:0,leak:0};A.removed.push(rec);
   if(how==='eliminate'){
-    g.status='dead';if(g.cid){S.killed=S.killed||{};S.killed[g.cid]=curYear();try{npc(g.cid).dead=curYear();}catch(e){}}
+    g.status='dead';if(g.cid){S.killed=S.killed||{};S.killed[g.cid]=curYear();try{if(S.npc&&S.npc[g.cid])S.npc[g.cid].dead=curYear();}catch(e){}}
     if(!S.anbu){S.trauma=clamp((S.trauma||0)+3,0,100);res.trauma=3;}
     if(g.clan){try{if(window.KP&&KP.onKill)KP.onKill(g.clan);}catch(e){}}
     log('🗡️ Codename '+g.code+' was silenced.','info');res.text='Codename '+g.code+' was silenced.';}

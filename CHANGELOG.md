@@ -1,3 +1,10 @@
+## v0.5.99 — Smoke regression & meet-record fixes
+- Removed two stale deduplicated technique IDs from seals.js (tq_tr_uzumaki_adamantine_sealing_chains and tq_tr_terumi_boil_release_skilled_mist; their canonical counterparts tq_uzumaki_chakra_chains and tq_terumi_skilled_mist remain active).
+- Fixed rasengan.js copying the runtime .x flag onto the two legacy data.js Spiralling Sphere aliases.
+- Fixed combat.js running onEnd callbacks before lethal deathChance checks (preventing "You survived the all-out battle" logs and survival loot on a lethal loss).
+- Fixed canon NPC meet-record leaks (story.js, fame.js, killspare.js, bingo.js, srank.js, clanhead.js) so canon characters touched by story, fame, or spare events always carry a meet record (and stSave no longer creates an unmet entry).
+- Updated outdated smoke tests (smoke-p2f.js, smoke-missions.js, smoke-uzu.js, smoke-heir-history.js, smoke-tl2.js) for starter weapon evasion, Ninja sub-tabs, all-out war health drain, Kage death-in-office flake, and single-word canon surname matching.
+
 # Shindai — CHANGELOG
 
 ## v0.5.98 — Skill tree in ink and gold

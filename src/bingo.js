@@ -173,7 +173,7 @@ function bbProt(e){try{return !!(e.cid&&typeof ksProt==='function'&&ksProt(e.cid
 function bbWinModal(e,en){var nm=e.n+(e.ep?' '+e.ep:''),prot=bbProt(e),ch=[];
   if(!prot)ch.push({text:'🗡️ Kill: collect '+fmt(e.b)+' ryō',k:'kill',fn:function(){bbKill(e,en);}});
   ch.push({text:'⛓️ Take them alive: collect '+fmt(Math.round(e.b*1.25))+' ryō and keep a prisoner',k:'cap',fn:function(){bbCapture(e,en);}});
-  ch.push({text:'🕊️ Let them go (no bounty)',k:'go',fn:function(){S.rep=(S.rep||0)+1;if(e.cid){var n=npc(e.cid);n.rel=clamp((n.rel||0)+10,-100,100);}log('🕊️ You let '+nm+' go. The bounty stays on their head.','info');}});
+  ch.push({text:'🕊️ Let them go (no bounty)',k:'go',fn:function(){S.rep=(S.rep||0)+1;if(e.cid){var n=npc(e.cid);if(!n.mt){n.met=1;n.mt={how:'encountered on a bounty hunt',y:curYear()};}n.rel=clamp((n.rel||0)+10,-100,100);}log('🕊️ You let '+nm+' go. The bounty stays on their head.','info');}});
   if((HEADLESS||window.SL_AUTO)&&window.SL_BB){var f=ch.filter(function(x){return x.k===window.SL_BB;});if(f.length)ch=f;}
   return {title:'📕 '+nm+' is beaten',tag:'Bingo book · '+bbGN(e.g),text:nm+' lies at your feet. The bounty is '+fmt(e.b)+' ryō, dead or alive.'+(prot?'\n🔒 '+nm+' must survive for now. You can only take them alive or let them go.':''),choices:ch};}
 function bbKill(e,en){ksEnsure();var c={spec:{enemy:en,title:'📕 Bounty hunt'},lethal:true,res:'win'},o={en:en,cid:en.cid||null,ko:null,ctx:en.wtKey?'war':'mission',vic:'foe',rk:e.g==='K'?'S':e.g,only:false};

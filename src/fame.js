@@ -318,7 +318,7 @@ function fmCanonCands(){var f=fmS(),y=curYear(),me=fmMyLv();if((RANK_IDX[S.rank]
     var n=S.npc&&S.npc[id];if(!((n&&(n.mt||n.met))||c.village===S.village))return false;return me>fmCanonLv(id);})
     .sort(function(a,b){return (FM_CANON[b]?100:0)+fmCanonLv(b)-((FM_CANON[a]?100:0)+fmCanonLv(a));});}
 function fmCanonSay(id){var f=fmS(),c=CHAR[id],line=FM_CANON[id]||FM_CANON_P[typeof dgPers==='function'?dgPers(id):'warm'],y=curYear();f.sp[id]=y;
-  var n=npc(id);n.rel=clamp((n.rel||0)+(c.village===S.village?5:0),-100,100);S.rep=(S.rep||0)+2;
+  var n=npc(id);if(!n.mt){n.met=1;n.mt={how:'noticed your strength',y:y};}n.rel=clamp((n.rel||0)+(c.village===S.village?5:0),-100,100);S.rep=(S.rep||0)+2;
   var th=fmFill(pickA(FM_CANON_T),{canon:c.name.split(' ')[0]});f.rx.push({y:y,k:'canon',t:c.name+': “'+line+'”'});f.yn=f.yn||[];f.yn.push({y:y,t:'canon',canon:c.name});
   log('🗣️ '+c.name+' notices how strong you have become: “'+line+'” '+th,'good');
   queueModal({title:'🗣️ '+c.name+' notices you',tag:'You have surpassed '+c.name,html:'<div class="card"><b>'+esc(c.name)+'</b> <span class="muted">· '+esc(String(c.role||'').split(',')[0])+'</span><div>“'+esc(line)+'”</div></div><div style="margin-top:8px;font-style:italic">'+esc(th)+'</div><div class="muted" style="margin-top:6px">⭐ +2 reputation'+(c.village===S.village?' · 🤝 +5 relationship':'')+'</div>',choices:[{text:'OK'}]});}
