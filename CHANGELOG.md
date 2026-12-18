@@ -1,5 +1,33 @@
 # Shindai — CHANGELOG
 
+## v0.5.71 — Learn jutsu from people (part 5: your own students)
+- Once you are strong (Jōnin, ANBU, Kage, or level 30+), young shinobi sometimes ask to become your student. Now and then it's a canon kid of your village. You decide. Up to 3 students at a time.
+- New 🎓 **Your students** card at the top of the People tab:
+  - 🥋 **Train** (1 training): they level up, more if they are talented, and your bond grows.
+  - 📜 **Teach a jutsu** (1 training): pick one of your jutsu. Their level caps the rank (C, then B at 15, A at 25, S at 35). Bloodline and forbidden jutsu can't be taught. Explaining it raises your own mastery in that track a little.
+  - 🚪 **Let go**.
+- Students grow every year and graduate at level 40 or age 24 (+5 reputation). They can die in a war. After 3 graduates you earn the title **Great Sensei**.
+
+## v0.5.70 — Weapons, part 7: weapons with a story
+- Loot that matters: beating a named enemy can win you their own weapon, and it keeps their name (for example "Kakuzu's war scythe").
+- Weapon history: the weapon in your hand counts its battles and kills and remembers big moments: who it was taken from, famous foes it cut down, duels it survived. See 📜 Weapon stories in Weapons & tools.
+- Lost and stolen: a heavy defeat can cost you the weapon in your hand. Later you may hear where it went and can hunt the thief down to take it back, or let it go. A Mythical weapon you lose can come back to you.
+- Rivals (rare): someone may challenge you for a Legendary or Mythical weapon. Win and your name grows, lose and they take it.
+- Gifts: give a weapon to a parent, sibling, spouse or child (🎁 in Weapons & tools). It raises your bond, and a child gets stronger with it.
+- Heirlooms: when you play on as your child, they keep the weapon you gave them plus your best Legendary or Mythical weapon. A Seven Swords blade goes back to Kiri.
+
+## v0.5.69 — Learn jutsu from people (part 4: other ways to learn)
+- 👁️ **Sharingan copy**, like Kakashi with Water Dragon. When an enemy uses a jutsu on you, your Sharingan may copy it: 20% a fight, 35% if you know Sharingan Copy, at most one per fight. You don't need the earlier nodes of its tree.
+  - Tomoe gate: 1 tomoe copies D/C, 2 tomoe up to A, 3 tomoe S.
+  - Bloodline jutsu, other clans' secret jutsu, Flying Thunder God and space-time jutsu can't be copied.
+  - If your nature or mastery is too low, the jutsu is kept as "seen" and learned once you can use it.
+  - The Bloodline tab lists every copied jutsu and who it came from. 5 copies earn the title **Copy Ninja**, which shows in your bingo book entry.
+- 🕵️ **Spy on their training** (in 📜 Ask to learn, 1 talk): progress toward one of their jutsu without asking. If you're caught, they turn on you (bond −30).
+- 🔁 **Trade**: teach them one of your jutsu of the same rank or higher. They skip the yes/no and the price, but the bond gate stays.
+- 🕯️ **Deathbed gift**: a teacher with bond 70+ who dies passes their best jutsu on to you.
+- 📜 **Scroll inheritance**: a teacher who taught you (bond 50+) leaves you up to 3 scrolls. You learn each one once your mastery allows.
+- ⚔️ **Duel of honour**: someone from a village at odds with yours won't teach you. Beat them in a duel of honour and they will.
+
 ## v0.5.68 — Weapons: the Seven Swords join the weapon system, Mythical abilities
 - The Seven Swords of the Mist and the weapon system are now one system. Your sword is a Mythical weapon in your arsenal the moment you win it, and it leaves the moment you lose it.
 - Sword techniques and the swordsman's +15% Taijutsu only work while the sword is in your hand. The swords have no generic weapon move: their own techniques are their moves.

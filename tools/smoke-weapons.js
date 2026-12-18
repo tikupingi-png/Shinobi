@@ -92,3 +92,14 @@ console.log('SMOKE-WEAPONS KAGE OK');
  SW.lose('Rival','test');if(w.own.some(x=>x.sw))fail('swLose not synced');
  const nAb=Object.keys(WN.U).filter(k=>WN.U[k].g===4&&!WN.AB[k]);if(nAb.length)fail('mythical without ability: '+nAb);console.log('Samehada drained '+(ch0-e.ch)+' chakra in '+hit+' hits');}
 console.log('SMOKE-WEAPONS SWORDS OK');
+// part 7: history, loss and recovery, gifts, heirlooms
+{G.newLife({name:'Hs',clan:'clan_senju',village:'village_konoha',sex:'m',by:30});const s=G.state();s.age=30;s.rank='jonin';s.level=50;const w=WN.ensure();
+ if(WN.namedFoe('Rogue genin')||WN.namedFoe('Tough Assassin')||!WN.namedFoe('Kakuzu'))fail('named foe check');
+ const it=WN.make('katana',3);WN.gain(it,true);w.eq=it.id;WN.sync();for(let i=0;i<5;i++){s.health=100;s.alive=true;G.ageUp();}console.log('katana after 5 years: '+(it.b||0)+' battles, '+(it.k||0)+' kills');
+ WN.lose(it,'Kisame-ish thief','A','stolen');if(w.own.includes(it)||!w.lost.length)fail('lose');
+ const p=WN.giftTargets();const g=WN.make('tanto',1);w.own.push(g);if(p.length){if(!WN.gift(g,p[0])||w.own.includes(g))fail('gift');console.log('gave tantō to '+p[0].n+' ('+p[0].role+')');}
+ // heirloom: kid inherits
+ G.fam.forceMarry();const k=G.fam.birth();k.age=14;const kg=WN.make('fan',2);w.own.push(kg);WN.gift(kg,{n:k.name,role:'child',o:k,kind:'k'});
+ const leg=WN.make('nodachi',3);w.own.push(leg);G.continueAs(k.id);const N=G.state();const own=(N.wn&&N.wn.own)||[];
+ if(!own.some(x=>x.t==='fan'&&x.g===2)||!own.some(x=>x.t==='nodachi'&&x.g===3))fail('heirlooms not carried: '+own.map(x=>x.n));console.log('heirlooms: '+own.filter(x=>(x.h||[]).some(h=>/Heirloom/.test(h.t))).map(x=>x.n).join(', '));}
+console.log('SMOKE-WEAPONS STORY OK');

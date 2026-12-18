@@ -201,7 +201,7 @@ function tcYear(){if(!S||!S.alive)return;var tc=tcS(),y=curYear();
       {text:'⚔️ Keep your word (fight)',fn:function(){fight({kind:'duel',rank:'A',title:'🤝 '+c.name.split(' ')[0]+'’s favour',enemy:genEnemy('A'),lethal:false,onEnd:function(r){o.done=1;tcAddBond(cid,r==='win'?10:4);log(r==='win'?'🤝 You kept your promise to '+c.name+'.':'🤝 You tried to keep your promise to '+c.name+'. They saw you try.','good');save();}});}},
       {text:'💔 Break your promise',fn:function(){o.broke=1;tcAddBond(cid,-30);S.rep=(S.rep||0)-5;log('💔 You broke your promise to '+c.name+' (bond −30). Teachers will hear of it.','bad');save();render();}}]});});}
 var _tcAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
-/* ---------- part 2: signature jutsu get their own skill tree (v0.5.59) ----------
+/* ---------- part 2: signature jutsu get their own skill tree (v0.5.61) ----------
    Tiku: "give things like Flying Thunder God a skill tree, but still the same unlock rules". Each tree is taught only by people who
    know its signature jutsu, one node per lesson, with the same bond gates and yearly limit. The first lesson of a tree needs the
    teacher's trial (a duel with the teacher holding back, or a test of chakra control). Learning any node shows the whole tree. */
@@ -259,7 +259,7 @@ var _tcAsk2=tcAsk;tcAsk=function(cid,t){var n=SG_BY_TECH[t],g=n&&SG_BY_NODE[n.id
 var _tcList2=tcListHTML;tcListHTML=function(cid){var h=_tcList2.apply(this,arguments);var gs=SG.filter(function(g){return g.who.indexOf(cid)>=0;});
   if(gs.length)h=h.replace('</div>','</div><div class="muted" style="margin-bottom:6px">⭐ Signature tree'+(gs.length>1?'s':'')+': '+gs.map(function(g){return esc(g.l)+(sgTrialDone(cid,g)?'':' (first lesson needs a trial)');}).join(' · ')+'</div>');return h;};
 var _tcAge2=ageUp;ageUp=function(){var r=_tcAge2.apply(this,arguments);try{sgSync();}catch(e){}return r;};
-/* ---------- part 3: the Namikaze clan (v0.5.62, Tiku Dec 18) ----------
+/* ---------- part 3: the Namikaze clan (v0.5.67, Tiku Dec 18) ----------
    Flying Thunder God is Tobirama's jutsu, not a clan jutsu: the Namikaze marking nodes (Flying Thunder Step/Flash, Guiding Thunder,
    Yellow Flash) leave the clan tree (old saves keep them; they live in the ⚡ Flying Thunder God tree now). The clan is about speed,
    plus 🌌 space-time affinity: like a nature you are born with (most Namikaze, few others). Affinity makes space-time jutsu easier
@@ -327,4 +327,120 @@ var _nzDmg=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){
 try{combatAPI.newCombat=newCombat;combatAPI.legal=legal;combatAPI.fightSpec=function(s){return newCombat(s);};}catch(e){}
 /* the Bloodline tab shows the affinity */
 var _nzBlood=bloodTab;bloodTab=function(){var h=_nzBlood.apply(this,arguments);try{if(S&&nzAff())h='<div class="card"><b>🌌 Space-time affinity</b><div class="muted">Born with a feel for space-time'+(S.clan==='clan_namikaze'?' (the Namikaze gift)':'')+'. Space-time jutsu take one lesson fewer from teachers, teachers are more willing, and the Namikaze Space-Time and Ancestral Arts branches are open to you.</div></div>'+h;}catch(e){}return h;};
-var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,nz:{ensure:function(){return nzS();},aff:function(){return nzAff();},gateReady:function(){return nzGateReady();},T:NZ_T,N:NZ_N},SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};
+/* ---------- part 4: other ways to learn (v0.5.69) ----------
+   10 Steal: a Sharingan can copy a jutsu an enemy uses on you (one per fight; mastery and bloodline still apply), or spy on a
+      teacher's training (1 talk): progress toward one of their jutsu; caught = they turn hostile (bond −30).
+   11 Trade: teach them a jutsu of yours of the same rank or higher; they skip the yes/no and the price (bond gate stays).
+   12 Deathbed gift: a teacher with bond 70+ who dies passes on their best jutsu.
+   13 Scroll inheritance: a teacher who taught you (bond 50+) leaves you their scrolls; each is learned once your mastery allows.
+   14 Rivals teach too: win a duel of honour against someone from a hostile village and they will teach you anyway. */
+function tcCopyBlock(t){var n=tcTarget(t);if(!n||tcKnown(t))return 'known';var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
+  for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'kg';var sg=SG_BY_TECH[t];if(sg&&sgReqBlock(sg))return 'req';return mtBlock(n);}
+function tcGrant(t,why,from){var n=tcTarget(t);if(!n)return false;S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;log('📜 '+why,'good');mtLearn(n.id,{hint:from,free:true});try{sgSync();}catch(e){}return true;}
+/* 10a: Sharingan copy (Tiku: like Kakashi with Water Dragon, no earlier tree nodes needed). Tomoe gate: 1 tomoe D/C, 2 tomoe up to A,
+   3 tomoe S. Bloodline jutsu, other clans' secrets and the Flying Thunder God tree can't be copied. If your nature/mastery is too low it
+   is kept as "seen" and learned once you can use it. S.tc.cp = [{t, from, y}] is the 👁 copy list; 5 copies earn the title "Copy Ninja". */
+function tcTomoeMax(){var st=kgStage('kg_sharingan');if(st<0)return -1;return st>=3?4:st>=2?3:1;}
+function tcCopyable(t,fromCid){var T=D.techs[t];if(!T||T.t==='mangekyo'||T.t==='dojutsu'||T.t==='kekkei_genkai')return false;var n=tcTarget(t);if(!n)return false;
+  var r=n.requirements||{};if((r.kekkei_genkai||[]).length||r.kg)return false;if(SG_BY_TECH[t]&&SG_BY_NODE[SG_BY_TECH[t].id].k==='ftg')return false;if(NZ_SPACE[t])return false;
+  if(tcSecret(t))return false;return 'DCBAS'.indexOf(tcRank(t))<=tcTomoeMax();}
+function tcCopyRecord(t,from){var tc=tcS();tc.cp=tc.cp||[];if(!tc.cp.some(function(x){return x.t===t;}))tc.cp.push({t:t,from:from,y:curYear()});
+  if(tc.cp.length>=5){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf('Copy Ninja')<0){S.titles.push('Copy Ninja');log('👁️ '+tc.cp.length+' jutsu copied. People start calling you the Copy Ninja.','good');}}}
+var _tcCDo=doAction;doAction=function(c,f,o,act){var tid=typeof act==='string'&&act.indexOf('t:')===0?act.slice(2):null,cd0=tid?(f.cds[act]||0):0;var r=_tcCDo.apply(this,arguments);
+  try{if(tid&&!f.isP&&o&&o.isP&&!c.spar&&!c.tcCopied&&S&&hasKG('kg_sharingan')&&!S.blind&&(f.cds[act]||0)>cd0&&!tcKnown(tid)&&tcCopyable(tid)){
+    var ch=(S.learned.st_uchiha_sharingan_copy?0.35:0.2);if(R()<ch){c.tcCopied=tid;c.log.push('👁️ Your Sharingan records '+D.techs[tid].n+'.');}}}catch(e){}return r;};
+var _tcFin=finish;finish=function(c,res){var was=c&&c.over,r=_tcFin.apply(this,arguments);try{if(!was&&c&&c.tcCopied&&S&&S.alive&&!tcKnown(c.tcCopied)){var t=c.tcCopied,from=(c.e&&c.e.name)||'an opponent';tcCopyRecord(t,from);
+    if(!mtBlock(tcTarget(t)))tcGrant(t,'Your Sharingan copied '+D.techs[t].n+' from '+from+'.','Sharingan copy');
+    else{var tc=tcS();tc.inh=tc.inh||[];tc.inh.push({t:t,c:null,cp:from});log('👁️ Your Sharingan saw '+D.techs[t].n+' ('+from+'), but you cannot use it yet ('+mtBlock(tcTarget(t))+'). You will once your mastery allows.','info');save();}}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+try{combatAPI.finish=finish;}catch(e){}
+var _tcBlood4=bloodTab;bloodTab=function(){var h=_tcBlood4.apply(this,arguments);try{var cp=S&&S.tc&&S.tc.cp;if(cp&&cp.length)h+='<div class="card"><b>👁️ Copied jutsu ('+cp.length+')</b><div class="muted">'+cp.map(function(x){return esc((D.techs[x.t]||{n:x.t}).n)+' · from '+esc(x.from)+' ('+x.y+')'+(tcKnown(x.t)?'':' · seen, cannot use yet');}).join('<br>')+'</div></div>';}catch(e){}return h;};
+/* 10b: spy on a training session */
+function tcSpy(cid){var c=CHAR[cid],tc=tcS();if(!c||tcCanTeach(cid)){toast(c.name+' '+tcCanTeach(cid)+'.');return false;}if(!useRel())return false;
+  var L=tcKnows(cid).filter(function(t){return !tcKnown(t)&&tcCopyBlock(t)!=='kg'&&!tcCopyBlock(t);});
+  if(!L.length){log('🕵️ You watch '+c.name+' train, but there is nothing you could pick up yet.','info');save();render();return false;}
+  var per=(S.stats&&S.stats.perception)||30,caught=Math.max(0.15,0.5-per/250+('AS'.indexOf(c.tier)>=0?0.1:0)),t=pickA(L);
+  if(R()<caught){tcAddBond(cid,-30);var n=npc(cid);n.st='rival';log('🕵️ '+c.name+' caught you spying on their training (bond −30).','bad');save();render();tcSay(c,'“'+(c.hooks&&c.hooks.conflict||'Get out.')+'” You were caught spying.');return false;}
+  var k=tcKey(cid,t),pr=tc.p[k]||(tc.p[k]={c:cid,t:t,n:0,need:tcLessons(t),y0:curYear(),spy:1});pr.n++;
+  if(pr.n>=pr.need){delete tc.p[k];if(tcForbidden(t))tc.sec[k]={y:curYear(),c:cid,t:t};tcGrant(t,'Watching '+c.name+' from hiding, you worked out '+D.techs[t].n+'.',c.name);return true;}
+  log('🕵️ You watched '+c.name+' practise '+D.techs[t].n+' (progress '+pr.n+'/'+pr.need+').','info');save();render();return true;}
+/* 11: trade */
+function tcTradeOffer(cid,t){var r='DCBAS'.indexOf(tcRank(t)),ks=tcKnows(cid).map(function(x){var o=TC_TECH[x];return o?o.n.id:x;}),best=null;
+  Object.keys(S.learned).forEach(function(id){var n=findNode(id);if(!n||n.type!=='technique'||(n.branch||'').indexOf('mangekyo')===0)return;var tid=(n.technique_ids||[])[0];if(!tid||ks.indexOf(id)>=0||tcKnows(cid).indexOf(tid)>=0)return;
+    var rr='DCBAS'.indexOf(n.rank);if(rr>=r&&(!best||rr<'DCBAS'.indexOf(best.rank)))best=n;});return best;}
+function tcTrade(cid,t){var c=CHAR[cid],tc=tcS(),k=tcKey(cid,t),o=tcTradeOffer(cid,t);if(!o){toast('You know nothing of that rank they lack.');return false;}
+  if(tcAskedThisYear(cid)){toast(c.name+' already gave you their time this year.');return false;}var bl=tcBlockOf(cid,t);if(bl){toast('Locked: '+bl);return false;}
+  if(!tcLeaderOK(t,k)){tcAskLeaders(t,k,cid,function(){tcTrade(cid,t);});return false;}
+  tc.gave=tc.gave||{};(tc.gave[cid]=tc.gave[cid]||[]).push(o.id);tc.paid[k]=1;log('🔁 You taught '+c.name+' '+o.name+' in trade for '+D.techs[t].n+'.','info');tcAddBond(cid,3);return tcStart(cid,t);}
+/* 14: a duel of honour with someone from a hostile village */
+function tcHonour(cid){var c=CHAR[cid],tc=tcS();if(tcAskedThisYear(cid)){toast(c.name+' already gave you their time this year.');return;}tc.y[cid]=curYear();var tier=c.tier||'A';
+  fight({kind:'duel',rank:tier,title:'⚔️ A duel of honour with '+c.name,enemy:stEnemy(c.name,cid,tier),lethal:false,onEnd:function(r){try{tc.hon=tc.hon||{};if(r==='win'){tc.hon[cid]=curYear();tc.y[cid]=null;tcAddBond(cid,10);log('⚔️ You beat '+c.name+' in a duel of honour. Enemy or not, they respect you now and will teach you.','good');}else log('⚔️ '+c.name+' won the duel of honour.','bad');save();render();}catch(e){if(window.SL_DEBUG)throw e;}}});}
+var _tcHost4=tcHostile;tcHostile=function(cid){var h=_tcHost4.apply(this,arguments);return h&&!(S.tc&&S.tc.hon&&S.tc.hon[cid]);};
+/* menu additions */
+var _tcList4=tcListHTML;tcListHTML=function(cid){var h=_tcList4.apply(this,arguments);if(tcCanTeach(cid))return h;var asked=tcAskedThisYear(cid),tc=tcS();
+  h=h.replace(/<button class="chip actchip" data-tc="([^"]+)"([^>]*)>📜 Ask<\/button>/g,function(m,t,dis){var o=tcTradeOffer(cid,t);return m+(o?'<button class="chip actchip" data-tct="'+t+'"'+dis+' title="Teach them '+esc(o.name)+'">🔁 Trade</button>':'');});
+  var ex='<div class="soc-g" style="margin:6px 0"><button class="btn soc-b" data-tcspy="1"'+(relLeft()>0?'':' disabled')+'>🕵️ Spy on their training<small>1 talk · risky</small></button>';
+  if(_tcHost4(cid)&&!(tc.hon&&tc.hon[cid]))ex+='<button class="btn soc-b" data-tchon="1"'+(asked?' disabled':'')+'>⚔️ Duel of honour<small>win and they teach you</small></button>';
+  return h+ex+'</div>';};
+var _tcMenu4=tcMenu;tcMenu=function(cid){var q=queueModal;queueModal=function(m){queueModal=q;var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var box=$('mbox');function cl(){modalOn=false;$('modal').classList.remove('on');modalQ=[];}
+      Array.prototype.forEach.call(box.querySelectorAll('[data-tct]'),function(el){el.onclick=function(){var t=el.getAttribute('data-tct');cl();tcTrade(cid,t);};});
+      var sp=box.querySelector('[data-tcspy]');if(sp)sp.onclick=function(){cl();tcSpy(cid);};var ho=box.querySelector('[data-tchon]');if(ho)ho.onclick=function(){cl();tcHonour(cid);};};return q.apply(this,arguments);};
+  try{return _tcMenu4.apply(this,arguments);}finally{queueModal=q;}};
+/* 12 + 13: when a teacher dies */
+function tcBest(cid){var L=tcKnows(cid).concat((CA_RAW[cid]&&CA_RAW[cid].techs)||[]).filter(function(t,i,a){return a.indexOf(t)===i&&D.techs[t]&&!tcKnown(t)&&tcCopyBlock(t)!=='kg';});
+  L.sort(function(a,b){return 'DCBAS'.indexOf(tcRank(b))-'DCBAS'.indexOf(tcRank(a));});return L;}
+function tcDeaths(){var tc=tcS();tc.al=tc.al||{};tc.inh=tc.inh||[];
+  Object.keys(S.npc||{}).forEach(function(cid){if(!CHAR[cid])return;var n=S.npc[cid];if(!(n.mt||n.met))return;var dead=tcDead(cid);
+    if(!dead){tc.al[cid]=1;return;}if(!tc.al[cid])return;delete tc.al[cid];var c=CHAR[cid],b=tcBond(cid),taught=(S.log||[]).some(function(l){return /📜/.test(l.t)&&l.t.indexOf(c.name+' taught you')>=0;});
+    var L=tcBest(cid);if(!L.length)return;
+    if(b>=70){var g=L.shift();if(!tcCopyBlock(g)){tcGrant(g,'🕯️ With their last strength, '+c.name+' passed '+D.techs[g].n+' on to you.',c.name);}else tc.inh.push({t:g,c:cid});
+      queueModal({title:'🕯️ '+c.name,text:'Before the end, '+c.name+' asked for you. “'+(c.hooks&&c.hooks.ask_favour||'Take this. Use it well.')+'” They passed on '+D.techs[g].n+'.',choices:[{text:'Continue'}]});}
+    if(b>=50&&(taught||b>=70)){var sc=L.slice(0,3);sc.forEach(function(t){tc.inh.push({t:t,c:cid});});if(sc.length)log('📜 '+c.name+'’s scrolls come to you, their favourite student: '+sc.map(function(t){return D.techs[t].n;}).join(', ')+'. You learn each when your mastery allows.','good');}});
+  tc.inh=tc.inh.filter(function(x){if(tcKnown(x.t))return false;if(x.cp&&tcTarget(x.t)&&!mtBlock(tcTarget(x.t))){tcGrant(x.t,'You can finally use '+D.techs[x.t].n+', the jutsu your Sharingan copied from '+x.cp+'.','Sharingan copy');return false;}if(!x.cp&&!tcCopyBlock(x.t)){tcGrant(x.t,'You finally master '+D.techs[x.t].n+' from '+(CHAR[x.c]||{name:'your teacher'}).name+'’s scrolls.',(CHAR[x.c]||{}).name);return false;}return tcCopyBlock(x.t)!=='kg';});}
+var _tcAge4=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge4.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcDeaths();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+/* ---------- part 5: your own students (v0.5.71) ----------
+   Once you are strong (Jōnin, ANBU or Kage, or level 30+), young shinobi ask to learn from you, now and then a canon kid of your
+   village. You decide. Up to 3 students (S.tc.st). People tab 🎓 card: 🥋 train them (1 training), 📜 teach one of your jutsu
+   (1 training; their level caps the rank), 🚪 let them go. They grow every year and graduate at level 40 or age 24; teaching
+   deepens your own mastery a little, raises your reputation, and after 3 graduates you are known as a great sensei. */
+var TC_ST_MAX=3;
+function tcStS(){var tc=tcS();if(!Array.isArray(tc.st))tc.st=[];if(!Array.isArray(tc.grad))tc.grad=[];return tc.st;}
+function tcStrong(){return RANK_IDX[S.rank]>=5||(S.level||0)>=30;}
+function tcStMax(lv){return lv>=35?'S':lv>=25?'A':lv>=15?'B':'C';}
+function tcStCanon(){var y=curYear(),have={};tcStS().forEach(function(x){if(x.cid)have[x.cid]=1;});
+  return D.chars.filter(function(c){var a=charAgeIn(c,y);return a!=null&&a>=8&&a<=15&&c.village===S.village&&canonAlive(c.id)&&!have[c.id]&&!(S.killed&&S.killed[c.id]!=null)&&!(S.partner&&S.partner.charId===c.id);});}
+function tcStOffer(){if(!S||!S.alive||!tcStrong()||tcStS().length>=TC_ST_MAX||S.age<18)return;var tc=tcS(),y=curYear();if(tc.sty===y||R()>=0.3)return;tc.sty=y;
+  var pool=tcStCanon(),c=pool.length&&R()<0.35?pickA(pool):null,sx=R()<0.5?'f':'m';
+  var st=c?{cid:c.id,name:c.name,age:charAgeIn(c,y),clan:c.clan||'clanless',lv:Math.max(3,Math.round(8+(c.tier==='S'?6:c.tier==='A'?3:0))),bond:20,js:[],y:y,tal:c.tier==='S'?3:c.tier==='A'?2:1}
+    :{name:nameFor(sx)+' '+pickA(['Hayashi','Mori','Kobayashi','Ishida','Nakamura','Fujita','Ogawa','Sakai','Endo','Kudo']),sex:sx,age:ri(10,15),clan:'clanless',lv:ri(4,12),bond:10,js:[],y:y,tal:ri(1,3)};
+  var tag=st.tal>=3?'a rare talent':st.tal===2?'gifted':'hard-working';
+  queueModal({title:'🎓 '+st.name+' wants to learn from you',text:st.name+' (age '+st.age+', '+tag+') has heard of you and asks to become your student.',choices:[
+    {text:'🎓 Take them on',fn:function(){tcStS().push(st);if(st.cid){var n=npc(st.cid);n.rel=Math.max(n.rel||0,30);n.met=1;n.mt=n.mt||{how:'your student',y:y};}S.rep=(S.rep||0)+2;log('🎓 '+st.name+' is now your student.','good');save();render();}},
+    {text:'Not now',fn:function(){log('🎓 You turned '+st.name+' away.','info');}}]});}
+function tcStGet(i){return tcStS()[i];}
+function tcStTrain(i){var st=tcStGet(i);if(!st)return;if(!useTrain())return;var g=ri(2,3)+st.tal;st.lv+=g;st.bond=clamp(st.bond+ri(4,8),0,100);gainXP(15+S.level,'teaching');S.rep=(S.rep||0)+1;
+  log('🥋 You trained '+st.name+' (level '+st.lv+', bond '+st.bond+').','good');save();render();}
+function tcStTeachable(i){var st=tcStGet(i);if(!st)return [];var mx='DCBAS'.indexOf(tcStMax(st.lv));
+  return Object.keys(S.learned).map(function(id){return findNode(id);}).filter(function(n){return n&&n.type==='technique'&&(n.branch||'').indexOf('mangekyo')!==0&&!(n.requirements&&(n.requirements.kekkei_genkai||[]).length)&&'DCBAS'.indexOf(n.rank)<=mx&&st.js.indexOf(n.id)<0&&!tcForbidden((n.technique_ids||[])[0]);});}
+function tcStTeach(i,nid){var st=tcStGet(i),n=findNode(nid);if(!st||!n)return;if(!useTrain())return;st.js.push(nid);st.bond=clamp(st.bond+ri(5,10),0,100);st.lv+=1;
+  try{mtAdd(mtTrack(n),12);}catch(e){}S.rep=(S.rep||0)+1;if(st.cid)tcAddBond(st.cid,5);log('📜 You taught '+st.name+' '+n.name+'. Explaining it sharpened your own grasp.','good');save();render();}
+function tcStTeachMenu(i){var st=tcStGet(i),L=tcStTeachable(i);if(!st)return;if(!L.length){toast('Nothing you know fits '+st.name+'’s level yet.');return;}
+  var h='<div class="muted" style="margin-bottom:6px">'+esc(st.name)+' can learn up to '+tcStMax(st.lv)+'-rank (level '+st.lv+'). 1 training each.</div>'+L.slice(0,30).map(function(n){return '<div class="card" style="display:flex;align-items:center;gap:8px"><div class="grow"><b>'+esc(n.name)+'</b> <span class="muted">'+n.rank+'-rank</span></div><button class="chip actchip" data-tcst="'+n.id+'"'+(trainLeft()>0?'':' disabled')+'>📜 Teach</button></div>';}).join('');
+  queueModal({title:'📜 Teach '+st.name,html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-tcst]'),function(el){el.onclick=function(){var id=el.getAttribute('data-tcst');modalOn=false;$('modal').classList.remove('on');modalQ=[];tcStTeach(i,id);};});}});}
+function tcStDismiss(i){var st=tcStGet(i);if(!st)return;tcStS().splice(i,1);if(st.cid)tcAddBond(st.cid,-10);log('🚪 You let '+st.name+' go.','info');save();render();}
+function tcStYear(){if(!S||!S.alive)return;var L=tcStS(),tc=tcS(),y=curYear();
+  for(var i=L.length-1;i>=0;i--){var st=L[i];st.age++;st.lv+=ri(1,2)+(st.bond>=60?1:0);
+    if(st.cid&&!canonAlive(st.cid)){L.splice(i,1);log('🕯️ Your student '+st.name+' died.','bad');S.happiness=clamp(S.happiness-8,0,100);continue;}
+    if(!st.cid&&S.wy&&S.wy.a&&Object.keys(S.wy.a).length&&R()<0.03){L.splice(i,1);log('🕯️ Your student '+st.name+' was killed on duty.','bad');S.happiness=clamp(S.happiness-10,0,100);continue;}
+    if(st.lv>=40||st.age>=24){L.splice(i,1);tc.grad.push({name:st.name,y:y,lv:st.lv,cid:st.cid||null});S.rep=(S.rep||0)+5;S.happiness=clamp(S.happiness+6,0,100);
+      log('🎓 '+st.name+' graduated from your teaching (level '+st.lv+', '+st.js.length+' jutsu from you).','good');
+      if(tc.grad.length>=3){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf('Great Sensei')<0){S.titles.push('Great Sensei');log('🎓 Three students have graduated under you. People call you a great sensei.','good');}}}}
+  tcStOffer();}
+var _tcAge5=ageUp;ageUp=function(){var a=S&&S.age;var r=_tcAge5.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{tcStYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+function tcStHTML(){var L=tcStS(),tc=tcS();if(!L.length&&!tc.grad.length)return tcStrong()?'<div class="card muted">🎓 No students yet. Young shinobi will ask to learn from you now and then.</div>':'';
+  var h='<div class="card"><b>🎓 Your students</b> <span class="muted">'+L.length+'/'+TC_ST_MAX+(tc.grad.length?' · '+tc.grad.length+' graduated':'')+' · 🏋 '+trainLeft()+' training left</span>';
+  L.forEach(function(st,i){h+='<div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:6px"><b>'+esc(st.name)+'</b> <span class="muted">age '+st.age+' · level '+st.lv+' · bond '+st.bond+' · '+st.js.length+' jutsu from you · up to '+tcStMax(st.lv)+'-rank</span><div>'+
+    '<button class="chip actchip" data-tcs="train|'+i+'"'+(trainLeft()>0?'':' disabled')+'>🥋 Train</button> <button class="chip actchip" data-tcs="teach|'+i+'"'+(trainLeft()>0?'':' disabled')+'>📜 Teach a jutsu</button> <button class="chip actchip" data-tcs="go|'+i+'">🚪 Let go</button></div></div>';});
+  return h+'</div>';}
+var _tcPT=peopleTab;peopleTab=function(){var h=_tcPT.apply(this,arguments);try{if(S&&S.alive)h=tcStHTML()+h;}catch(e){}return h;};
+var _tcBind=bindMain;bindMain=function(){var r=_tcBind.apply(this,arguments);try{Array.prototype.forEach.call($('main').querySelectorAll('[data-tcs]'),function(b){b.onclick=function(){var q=b.getAttribute('data-tcs').split('|'),i=+q[1];if(q[0]==='train')tcStTrain(i);if(q[0]==='teach')tcStTeachMenu(i);if(q[0]==='go')tcStDismiss(i);};});}catch(e){}return r;};
+var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,st:{list:function(){return tcStS();},offer:function(){return tcStOffer();},train:function(i){return tcStTrain(i);},teach:function(i,n){return tcStTeach(i,n);},teachable:function(i){return tcStTeachable(i);},year:function(){return tcStYear();},html:function(){return tcStHTML();}},spy:function(c){return tcSpy(c);},trade:function(c,t){return tcTrade(c,t);},tradeOffer:function(c,t){return tcTradeOffer(c,t);},honour:function(c){return tcHonour(c);},deaths:function(){return tcDeaths();},copyBlock:function(t){return tcCopyBlock(t);},copyable:function(t){return tcCopyable(t);},tomoe:function(){return tcTomoeMax();},nz:{ensure:function(){return nzS();},aff:function(){return nzAff();},gateReady:function(){return nzGateReady();},T:NZ_T,N:NZ_N},SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};

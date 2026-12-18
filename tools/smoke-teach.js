@@ -61,6 +61,26 @@ const c3=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),let
 // severing rift ignores shields
 const c4=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});c4.p.ch=c4.p.maxch;c4.e.shield=99999;c4.e.shT=5;const hp0=c4.e.hp;c4.e.dodge=-999;CB.step(c4,'t:tq_nz_severing_rift');if(c4.e.hp>=hp0&&!/dodged/.test(c4.log.join()))fail('rift should hit through the shield: '+c4.log.slice(-3).join(' | '));
 console.log('namikaze: gate once every 5 fights OK, rift OK');
+
+// part 4: Sharingan copy, spy, trade, deathbed gift
+G.newLife({name:'K',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:10});S=G.state();S.age=22;S.level=45;S.rank='jonin';G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k]={lv:5,xp:0});
+S.kg.kg_sharingan={stage:1,mastery:30};if(TC.copyable('tq_senju_water_dragon'))fail('1 tomoe must not copy B-rank');S.kg.kg_sharingan.stage=3;
+if(!TC.copyable('tq_senju_water_dragon'))fail('3 tomoe should copy Water Dragon');if(TC.copyable('tq_senju_flying_thunder_god'))fail('FTG must not be copyable');if(TC.copyable('tq_hyuga_palms_128'))fail('bloodline jutsu must not be copyable');
+{const en={name:'Tobirama Senju',lv:40,base:60,techs:['tq_senju_water_dragon'],kg:[],cid:TOB,canon:1,tier:'A'};let won=0;
+ for(let k=0;k<40&&!S.tc?.cp?.length;k++){const cc=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:en,lethal:false});const r=ctx.Math.random;ctx.Math.random=()=>0.05;try{CB.autoResolve(cc);}finally{ctx.Math.random=r;}}
+ if(!S.tc||!S.tc.cp||!S.tc.cp.length)fail('Sharingan never copied Water Dragon');if(!TC.known('tq_senju_water_dragon'))fail('copied jutsu not learned');}
+S.npc[TOB]={rel:80,st:'',met:1,mt:{how:'t',y:30}};S.tc.y={};
+{const r=ctx.Math.random;ctx.Math.random=()=>0.99;try{S.rp=5;TC.spy(TOB);}finally{ctx.Math.random=r;}if(!Object.keys(S.tc.p).some(k=>S.tc.p[k].spy)&&!(S.log.slice(-3).some(l=>/worked out/.test(l.t))))fail('spy made no progress');}
+S.learned.st_uchiha_great_fireball=1;if(!TC.tradeOffer(TOB,'tq_senju_shadow_clone'))fail('should have something to trade for a C-rank');
+S.tc.al={};TC.deaths();S.killed=S.killed||{};S.killed[TOB]=31;const nk=Object.keys(S.learned).length;TC.deaths();if(Object.keys(S.learned).length<=nk&&!(S.tc.inh||[]).length)fail('no deathbed gift from Tobirama');
+console.log('part 4: copy OK, spy OK, trade OK, deathbed OK');
+
+// part 5: students
+G.newLife({name:'J',clan:'clan_hatake',village:'village_konoha',sex:'f',by:40});S=G.state();S.age=30;S.level=40;S.rank='jonin';S.learned.st_hatake_lightning_edge=1;
+{let tries=0;while(!TC.st.list().length&&tries++<60){S.tc.sty=null;TC.st.offer();}if(!TC.st.list().length)fail('no student ever asked');
+ S.tp=9;TC.st.train(0);TC.st.list()[0].lv=20;const tl=TC.st.teachable(0);if(!tl.length)fail('nothing teachable to student lv '+TC.st.list()[0].lv);TC.st.teach(0,tl[0].id);if(!TC.st.list()[0].js.length)fail('teach failed');
+ if(!/Your students/.test(TC.st.html()))fail('students card');for(let y=0;y<15;y++)G.ageUp();if(!(S.tc.grad||[]).length&&S.alive)fail('student never graduated');}
+console.log('part 5: students OK ('+(S.tc.grad||[]).length+' graduated)');
 // 50 random lives: asks happen without crashing
 let learned=0;const ids=D.chars.map(c=>c.id);
 for(let i=0;i<50;i++){const cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-10,20,45,62][i%4]});S=G.state();

@@ -394,3 +394,56 @@ WNAPI.AB=WN_AB;WNAPI.abKey=wnAbKey;
 var WN_EN_ATK={D:0.02,C:0.03,B:0.05,A:0.07,S:0.09};
 var _wnEF=enemyFighter;enemyFighter=function(en){var f=_wnEF.apply(this,arguments);try{var rk=rankOfLevel(en&&en.lv||1);if(en&&en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier;f.kgAtk+=WN_EN_ATK[rk]||0;}catch(e){}return f;};
 try{combatAPI.enemyFighter=enemyFighter;}catch(e){}
+
+/* ---- Part 7: weapons with a story. Named loot, weapon history, heirlooms, lost and stolen weapons, rivals who want your blade, gifts ----
+   items: .b battles, .k kills, .h [{y,t}] notable moments (max 6). S.wn.lost=[{it,by,y,rk}]; family members/kids may hold a gift in .wpn. */
+function wnHist(it,t){if(!it)return;it.h=it.h||[];it.h.push({y:curYear(),t:t});if(it.h.length>6)it.h.splice(1,1);}
+var WN_GENERIC=(function(){var o={};Object.keys(ENEMY_NAMES).forEach(function(k){ENEMY_NAMES[k].forEach(function(n){o[n]=1;});});return o;})();
+function wnNamedFoe(n){n=String(n||'').replace(/^Tough /,'');return !!n&&!WN_GENERIC[n]&&!/^Young |fighter$|^Training|dummy|bandit|thug|mercenar|rogue|missing-nin|Sparring/i.test(n);}
+/* 17: named foes drop their own weapon, which keeps their name */
+var _wnRR=rollRewards;rollRewards=function(c){var r=_wnRR.apply(this,arguments);try{if(c&&c.res==='win'&&!c.spar&&S&&S.alive&&wnNamedFoe(c.e&&c.e.name)){var rk=(c.spec&&c.spec.rank)||rankOfLevel(c.e.lv);
+  if(R()<({D:0.05,C:0.1,B:0.18,A:0.28,S:0.4}[rk]||0.1)){var g={D:0,C:0,B:1,A:2,S:R()<0.1?3:2}[rk]||0,t=pickA(WN_TK),fn=c.e.name.replace(/^Tough /,'');var it=wnMake(t,g,{n:fn+'’s '+WN_T[t].n.toLowerCase(),from:'taken from '+fn});wnHist(it,'Taken from '+fn+' after you beat them');
+    c.rewards.push({i:'🗡️',t:wnGain(it,true)});}}}catch(x){if(window.SL_DEBUG)throw x;}return r;};
+/* 18: history. Battles and kills are counted on the weapon in hand */
+var _wnFin7=finish;finish=function(c,res){var was=c&&c.over,k0=S&&S.kills;var r=_wnFin7.apply(this,arguments);try{if(!was&&S&&S.wn&&c.p&&c.p.wnId!=null&&!c.spar){var e=wnEq();if(e&&e.id===c.p.wnId){e.b=(e.b||0)+1;
+  if(res==='win'&&(S.kills>k0||c.lethal)){e.k=(e.k||0)+1;if(wnNamedFoe(c.e&&c.e.name)&&(c.spec&&'AS'.indexOf(c.spec.rank)>=0))wnHist(e,'Cut down '+c.e.name.replace(/^Tough /,''));}
+  if([10,50,100].indexOf(e.b)>=0)wnHist(e,e.b+' battles');}
+  /* 19: a heavy defeat can cost you your weapon */
+  if(res==='lose'&&e&&e.id===c.p.wnId&&!e.sw&&c.lethal!==false&&R()<0.08){var by=(c.e&&c.e.name||'your enemy').replace(/^Tough /,'');wnLoseIt(e,by,(c.spec&&c.spec.rank)||rankOfLevel(c.e.lv),'taken from you by '+by);}}}catch(x){if(window.SL_DEBUG)throw x;}return r;};
+try{combatAPI.finish=finish;}catch(e){}
+function wnLoseIt(e,by,rk,why){var w=S.wn,i=w.own.indexOf(e);if(i<0)return;w.own.splice(i,1);if(w.eq===e.id)w.eq=null;wnHist(e,'Lost to '+by);(w.lost=w.lost||[]).push({it:e,by:by,y:curYear(),rk:rk||'B'});if(w.lost.length>4)w.lost.shift();
+  if(e.u&&WN_U[e.u]&&WN_U[e.u].g>=4&&w.my)delete w.my[e.u]; // a Mythical weapon you lost can come back to you
+  wnSync();log('💔 Your '+e.n+' was '+why+'. You may hear where it went.','bad');}
+/* 19: hunt down a lost weapon; 20: rivals who want your famous blade */
+function wnLostYear(){var w=S.wn;if(!w||!w.lost||!w.lost.length||(RANK_IDX[S.rank]||0)<2)return;var L=w.lost[0];if(curYear()-L.y<1||R()>0.35)return;
+  var en=genEnemy(L.rk);en.name=L.by;en.lv=Math.max(en.lv,S.level+ri(-2,3));
+  queueModal({title:'🗡️ A lead on your '+L.it.n,tag:'Lost weapon',text:'Word reaches you: '+L.by+' was seen carrying your '+L.it.n+' near the border.',choices:[
+   {text:'Hunt them down',fn:function(){fight({kind:'duel',rank:L.rk,title:'Take back your '+L.it.n,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed trying to take back a weapon',onEnd:function(res){
+     if(res==='win'){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);wnHist(L.it,'Taken back from '+L.by);if(L.it.u&&WN_U[L.it.u]&&WN_U[L.it.u].g>=4)(w.my=w.my||{})[L.it.u]=1;w.own.push(L.it);wnSync();log('🗡️ You took back your '+L.it.n+'.','good');S.rep+=2;}
+     else log('🗡️ '+L.by+' got away with your '+L.it.n+' again.','bad');}});}},
+   {text:'Let it go',fn:function(){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);log('You let your '+L.it.n+' go.','info');}}]});}
+function wnRivalYear(){var w=S.wn,e=wnEq();if(!e||e.sw||e.g<3||(RANK_IDX[S.rank]||0)<3||R()>0.03)return; // swords have their own challengers in swords.js; Tiku finds rivals annoying, so this is rare
+  var rk=e.g>=4?'S':'A',en=genEnemy(rk);en.lv=Math.max(en.lv,S.level+ri(0,4));en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
+  queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:en.name+' has heard of your '+WN_G[e.g].n+' weapon and challenges you for it. Win and your name grows. Lose and they take it.',choices:[
+   {text:'Accept the duel',fn:function(){fight({kind:'duel',rank:rk,title:'Duel for the '+e.n,enemy:en,lethal:false,onEnd:function(res){if(res==='win'){S.rep+=4;wnHist(e,'Defended against '+en.name);log('⚔️ You beat '+en.name+' and kept your '+e.n+'.','good');}
+     else if(res==='lose')wnLoseIt(e,en.name,rk,'won from you in a duel by '+en.name);}});}},
+   {text:'Refuse (your reputation suffers)',fn:function(){S.rep=Math.max(0,(S.rep||0)-3);log('You refused '+en.name+'’s challenge. People talk.','info');}}]});}
+/* 21: gifts to family, spouse and children. They value it; a child who later becomes you inherits it */
+function wnGiftTargets(){var L=[];(S.family||[]).forEach(function(f){if(f.alive&&f.age>=10&&!f.wpn)L.push({n:f.name,role:f.role,o:f,kind:'f'});});if(S.partner&&S.partner.alive&&!S.partner.wpn)L.push({n:S.partner.name,role:'spouse',o:S.partner,kind:'p'});
+  (S.kids||[]).forEach(function(k){if(k.alive&&k.age>=8&&!k.wpn)L.push({n:k.name,role:'child',o:k,kind:'k'});});return L;}
+function wnGift(it,tg){var w=S.wn,i=w.own.indexOf(it);if(i<0||it.sw)return false;w.own.splice(i,1);if(w.eq===it.id)w.eq=null;wnHist(it,'Given to '+tg.n);tg.o.wpn=it;var b=[6,10,15,25,35][it.g];
+  if(tg.o.rel!=null)tg.o.rel=clamp(tg.o.rel+b,0,100);if(tg.kind==='k'&&tg.o.lv!=null)tg.o.lv+=it.g;wnSync();log('🎁 You gave your '+it.n+' to '+tg.n+' ('+tg.role+'). They are moved'+(tg.o.rel!=null?' (+'+b+' bond)':'')+'.','good');return true;}
+var _wnMod7=wnModal;wnModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn;
+  var hs=w.own.filter(function(x){return (x.h&&x.h.length)||x.b;});if(hs.length)m.html+='<div class="card"><b>📜 Weapon stories</b>'+hs.map(function(x){return '<div style="margin:4px 0"><b>'+esc(x.n)+'</b> · '+(x.b||0)+' battles, '+(x.k||0)+' kills'+(x.h||[]).map(function(h){return '<div class="muted">'+h.y+': '+esc(h.t)+'</div>';}).join('')+'</div>';}).join('')+'</div>';
+  if(w.lost&&w.lost.length)m.html+='<div class="card"><b>💔 Lost weapons</b>'+w.lost.map(function(L){return '<div class="muted">'+esc(L.it.n)+' · taken by '+esc(L.by)+' ('+L.y+')</div>';}).join('')+'<div class="muted">You may hear where they went.</div></div>';
+  var tgs=wnGiftTargets();if(tgs.length)w.own.forEach(function(it){if(it.id===w.eq||it.sw)return;m.choices.splice(m.choices.length-1,0,{text:'🎁 Give '+it.n+' to someone',fn:function(){queueModal({title:'🎁 Give '+it.n,text:'A weapon is a serious gift. Children who later carry on your line keep it as an heirloom.',choices:tgs.map(function(tg){return {text:tg.n+' ('+tg.role+')',fn:function(){wnGift(it,tg);wnRe();}};}).concat([{text:'Back',fn:function(){wnRe();}}])});}});});
+  return _q.apply(this,arguments);};return _wnMod7.apply(this,arguments);}finally{queueModal=_q;}};
+/* 18 + 21: heirlooms. Playing on as a child keeps the weapon you gave them, plus your best Legendary/Mythical weapon (not a Seven Swords blade, which Kiri reclaims) */
+var _wnCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0],w=S&&S.wn,keep=[];
+  try{if(k&&k.wpn)keep.push(k.wpn);if(w){var best=w.own.filter(function(x){return x.g>=3&&!x.sw;}).sort(function(a,b){return b.atk-a.atk;})[0];if(best&&keep.indexOf(best)<0)keep.push(best);}keep=JSON.parse(JSON.stringify(keep));}catch(e){keep=[];}
+  var parent=S&&S.name,myth=w&&w.my?JSON.parse(JSON.stringify(w.my)):null,r=_wnCont.apply(this,arguments);
+  try{if(S&&keep.length){var w2=wnS();w2.my=Object.assign({},w2.my||{},myth||{});keep.forEach(function(it){it.id=w2.nx++;it.dur=100;wnHist(it,'Heirloom from '+parent);w2.own.push(it);var e=wnEq();if(!e||it.atk>e.atk)w2.eq=it.id;});wnSync();
+    log('🗡️ You carry your parent’s '+keep.map(function(x){return x.n;}).join(' and ')+' as '+(keep.length>1?'heirlooms':'an heirloom')+'.','good');save();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+try{famAPI.continueAs=continueAs;}catch(e){}
+var _wnAge7=ageUp;ageUp=function(){var r=_wnAge7.apply(this,arguments);try{if(S&&S.alive&&S.wn){wnLostYear();wnRivalYear();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+WNAPI.hist=wnHist;WNAPI.lose=wnLoseIt;WNAPI.gift=wnGift;WNAPI.giftTargets=wnGiftTargets;WNAPI.namedFoe=wnNamedFoe;WNAPI.lostYear=wnLostYear;WNAPI.rivalYear=wnRivalYear;
