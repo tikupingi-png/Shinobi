@@ -37,4 +37,8 @@ function take(S,kg,lv,kgs,name){S._eyD={n:name||'Foe',lv:lv,kgs:kgs||[kg],cid:nu
   S.ey.lead=1;for(let k=0;k<5&&S.ey.stolen&&S.alive;k++)X.lead();if(S.kg.kg_byakugan){back++;if(S.blind)fail('still blind after recovery');}}
  for(let i=0;i<10;i++){const S=life('clan_hyuga');S.kg.kg_byakugan={stage:2,mastery:40};X.hunt();fights++;}
  if(!back)fail('never got eyes back');console.log('6 eye hunters: captured '+caps+', recovered '+back+': OK');}
+// 7. Rinnegan path
+{const X=G.eyes;let got=0;for(let i=0;i<20;i++){const S=life('clan_uchiha');S.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};X.s().cells=1;
+  for(let y=0;y<60&&!S.kg.kg_rinnegan;y++)X.rinne();if(S.kg.kg_rinnegan){got++;if(X.sock().R!=='kg_rinnegan'||!S.kg.kg_sharingan)fail('one-eye Rinnegan sockets '+JSON.stringify(X.sock()));}}
+ if(got<15)fail('Rinnegan path too rare '+got+'/20');const T=life('clan_uchiha');T.kg.kg_sharingan={stage:3,mastery:90};for(let y=0;y<200;y++)X.rinne();if(T.kg.kg_rinnegan)fail('Rinnegan without EMS');console.log('7 Rinnegan path '+got+'/20: OK');}
 console.log('SMOKE-EYES OK');

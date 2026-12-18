@@ -1,5 +1,9 @@
 # Shindai — CHANGELOG
 
+## v0.5.80 — Rinnegan path (eye idea 7)
+- 🌳 Hashirama cells: when you kill a Wood Release or Senju foe, you can graft their cells into your body. Cells (or a Senju body) make transplants and arm Sharingan safer.
+- Rinnegan path, like Madara and Sasuke: an Eternal Mangekyō plus Hashirama cells awakens the Rinnegan (6% a year) in one eye. The other eye stays Sharingan, so the Rinne Sharingan can come later. An old EMS user (age 50+, eye mastery 90) can also awaken it from Indra's and Asura's chakra (2% a year). The pop-up says how it happened.
+
 ## v0.5.79 — Eye hunters (eye idea 6)
 - 👁️ Eye hunters: famous eyes draw hunters. From age 16, if you have a dōjutsu, there's a 3% chance a year they ambush you (6% with a Mangekyō or Rinnegan, more at high rank). It's a lethal fight.
 - If you lose, they take your best eye. If it was in both sockets, you go blind. Then you choose how to get out: slip out at night, wait for your village, or fight your way out.

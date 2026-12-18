@@ -46,7 +46,7 @@ function eyTransplant(kg,from,d,hosp,ms){ // ms = msys's EMS context, restored f
     queueModal({title:'👁️ Transplant rejected',text:'How it happened: you had '+from+'’s '+nm+' transplanted'+(hosp?' in a hospital':'')+', and your body rejected them ('+Math.round(risk*100)+'% risk). The eyes are lost. Health −15.',choices:[{text:'Continue'}]});return false;}
   if(d&&d.ent){eyRestore(kg,d);eySockPlace(kg,from);return true;}
   var had=hasKG(kg);S._eyD=d;S._msKill=ms;var r=_eyTE3(kg,from);if(r&&!had&&hasKG(kg))eySockPlace(kg,from);return r;}
-function eyTakeMenu(kg,from,d,ms){var nm=(D.kgs[kg]||{}).name||kg,ch=[];
+function eyTakeMenu(kg,from,d,ms){if(window.EY_DIRECT)return eyTransplant(kg,from,d,false,ms);var nm=(D.kgs[kg]||{}).name||kg,ch=[];
   ch.push({text:'🩺 Transplant now ('+Math.round(eyRisk(kg,false)*100)+'% rejection risk)',fn:function(){eyTransplant(kg,from,d,false,ms);}});
   if(S.ryo>=EY_HOSP)ch.push({text:'🏥 Hospital transplant, '+fmt(EY_HOSP)+' ryō ('+Math.round(eyRisk(kg,true)*100)+'% risk)',fn:function(){eyTransplant(kg,from,d,true,ms);}});
   ch.push({text:'🫙 Keep them in a jar',fn:function(){eyJarAdd(kg,from,d);}});
@@ -121,5 +121,19 @@ function eyLead(){var e=eyS();if(!e.stolen||!e.lead)return;var en=genEnemy(rankO
     onEnd:function(res){if(!S.alive||res!=='win')return;var j=e.stolen;e.stolen=null;e.lead=0;eyRestore(j.kg,j);eySockPlace(j.kg,'your own');S.blind=false;
       log('👁️ You took your '+eyNm(j.kg)+' back from '+en.name+'.','good');queueModal({title:'👁️ Your eyes are back',text:'How it happened: you hunted down '+en.name+', who stole your '+eyNm(j.kg)+', and had it put back. You can see again.',choices:[{text:'Continue'}]});}});}
 var _eyY0=eyYear;eyYear=function(){_eyY0();if(!S.alive)return;var e=eyS();if(e.stolen&&e.lead&&R()<0.25){eyLead();return;}if(!e.stolen&&R()<eyHuntChance())eyHunt();};
+/* 7. Rinnegan path (Madara / Sasuke): an Eternal Mangekyō plus Hashirama cells (a Senju body, or cells taken from a Wood Release / Senju foe you killed)
+   awakens the Rinnegan (6% a year), in one eye like Sasuke; old EMS users near the end (age 50+, eye mastery 90) can awaken it from Indra and Asura's chakra (2%). */
+var _eyKK2=ksKill;ksKill=function(c,o){var r=_eyKK2.apply(this,arguments);
+  try{var en=(o&&o.en)||{},ch=o&&o.cid?CHAR[o.cid]:null,kg=(en.kg||[]).concat(ch?(ch.kg||[]):[]),e=eyS();
+    if(S&&S.alive&&!e.cells&&S.clan!=='clan_senju'&&(kg.indexOf('kg_mokuton')>=0||(ch&&ch.clan==='clan_senju')))
+      queueModal({title:'🌳 Hashirama cells',text:(en.name||'They')+' carried the Senju life force. You could take some of their cells. Cells make transplants safer and, with an Eternal Mangekyō, can awaken the Rinnegan.',choices:[
+        {text:'🌳 Take the cells',fn:function(){e.cells=1;S.health=clamp(S.health-5,0,100);log('🌳 You had '+(en.name||'their')+'’s cells grafted into your body.','kg');if(typeof tlAdd==='function')tlAdd('🌳 Took Hashirama cells from '+(en.name||'a Senju')+'.','kg');}},{text:'Leave them'}]});}catch(x){}
+  return r;};
+function eyCells(){return !!((S.ey&&S.ey.cells)||S.clan==='clan_senju');}
+function eyRinnePath(){if(hasKG('kg_rinnegan')||!hasKG('kg_eternal_mangekyo_sharingan'))return;var why=null;
+  if(eyCells()&&R()<0.06)why='Your Eternal Mangekyō and '+(S.clan==='clan_senju'?'your Senju body':'the Hashirama cells in your body')+' fused: one eye turned into the Rinnegan.';
+  else if(S.age>=50&&msEyeM()>=90&&R()<0.02)why='Near the end of your road, Indra’s and Asura’s chakra met inside you: one eye turned into the Rinnegan.';
+  if(why&&awaken('kg_rinnegan',why)){var sk=eySock();sk.R='kg_rinnegan';if(!sk.L)sk.L='kg_sharingan';}}
+var _eyY1=eyYear;eyYear=function(){_eyY1();if(S.alive)eyRinnePath();};
 try{combatAPI.takeEyes=takeEyes;}catch(e){}
-var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead};
+var EY={s:eyS,donorStage:eyDonorStage,risk:eyRisk,transplant:eyTransplant,jarAdd:eyJarAdd,jarAct:eyJarAct,sock:eySock,swap:eySwap,place:eySockPlace,html:eyHTML,hunt:eyHunt,captured:eyCaptured,lead:eyLead,rinne:eyRinnePath};
