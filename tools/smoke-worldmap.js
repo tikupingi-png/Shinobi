@@ -62,7 +62,7 @@ if(!pw){console.log('SMOKE-WORLDMAP OK (no browser)');process.exit(0);}
   await pg.screenshot({path:'/tmp/worldmap-forces.png'});
   await pg.click('#mbox [data-wdt="war"]');await pg.waitForTimeout(150);await dismiss(); // v0.5.50: the war's opening pop-up (held while the map was open) shows now
   const wt=await pg.$eval('#main',e=>e.innerText);if(!/Kusagakure/.test(wt))fail('War tab (v0.5.5) missing Kusa');
-  await pg.click('#main [data-wt="map"]');await pg.waitForTimeout(150);const lines=await pg.$$eval('#mbox svg.wd-map path[stroke-dasharray]',x=>x.length);if(!lines)fail('no war line on the map');
+  await pg.click('#hd-map');await pg.waitForTimeout(150);const lines=await pg.$$eval('#mbox svg.wd-map path[stroke-dasharray]',x=>x.length);if(!lines)fail('no war line on the map');
   await pg.click('#wd-x');await pg.waitForTimeout(80);await dismiss();
   await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(150);if(!(await pg.$('#wd-kage')))fail('no Kage powers card on the Ninja tab');
   for(let i=0;i<3;i++){await pg.click('#age-btn');await pg.waitForTimeout(60);await dismiss();}

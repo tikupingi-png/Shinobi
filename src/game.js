@@ -1008,7 +1008,7 @@ function bloodTab(){
     h+=MKU.eyeHTML();
     h+='<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
   }
-  h+='<h3>Mangekyō gallery</h3>'+act('gallery','','🌀 View all 20 pair patterns','Placeholder previews');
+  // v0.5.96: the Mangekyō gallery opens from ☰ Menu only (was here too)
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}

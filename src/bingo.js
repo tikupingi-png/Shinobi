@@ -210,6 +210,6 @@ function bbHunters(){var b=bbS(),y=curYear();if(!S.alive||S.age<14||(RANK_IDX[S.
 var _bbYr=bbYear;bbYear=function(){_bbYr.apply(this,arguments);try{var m=bbHunters();if(m)bbQ(m);}catch(e){if(window.SL_DEBUG)throw e;}};
 /* entry points: ☰ menu (📖 Story group) and the War tab */
 var _bbMenu=menu;menu=function(){_bbMenu();var cl=$('m-close');if(!cl||!S)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-bb">📕 Bingo book</button>');$('m-bb').onclick=function(){$('menu').classList.remove('on');bbOpen();};};
-var _bbWH=wtHTML;wtHTML=function(){var h=_bbWH.apply(this,arguments);try{if(S){var n=bbTotal();h=h.replace('<h2>⚔️ War</h2>','<h2>⚔️ War</h2>'+act('wt','bb','📕 Bingo book','Every enemy on every front, their bounties, and yours'+(n?': '+fmt(n)+' ryō':'')));}}catch(e){if(window.SL_DEBUG)throw e;}return h;};WT.html=wtHTML;
+/* v0.5.96: the War tab no longer has its own Bingo book button; it opens from ☰ Menu (one entry, always there) */
 var _bbWA=wtAct;wtAct=function(g){if(g==='bb'){bbOpen('war');return;}return _bbWA.apply(this,arguments);};WT.act=wtAct;
 window.BB=BB;BB.s=bbS;BB.entries=bbEntries;BB.side=bbSide;BB.html=bbHTML;BB.total=bbTotal;BB.grade=bbMyGrade;BB.deed=bbDeed;BB.find=bbFind;BB.year=bbYear;BB.flee=bbFlee;BB.hunt=bbHunt;BB.huntable=bbHuntable;BB.hunters=bbHunters;BB.win=bbWinModal;BB.enemy=bbEnemy;BB.spy=function(f){bbSpy=f;};BB.open=bbOpen;

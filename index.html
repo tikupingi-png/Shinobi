@@ -5597,7 +5597,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.95';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.96';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8127,7 +8127,7 @@ function wtHTML(){var t=wtS(),wars=wtWars(),p=wtPost(),h='<h2>⚔️ War</h2>';
 function wtOtherHTML(){if(typeof wdEnsure!=='function')return '';var w=wdEnsure(),h='';
   (w.ai||[]).forEach(function(x){h+='<div class="card muted">⚔️ '+esc(vname(x.a))+' and '+esc(vname(x.b))+' are at war (since '+x.y+').'+(x.why?' '+esc(x.why):'')+'</div>';});
   if(h)h='<h3>Wars elsewhere</h3>'+h;var L=(w.log||[]).slice(-6).reverse();if(L.length)h+='<h3>Recent</h3>'+L.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');
-  return h+'<button class="btn" data-wt="map">🗺️ Open the world map</button>';}
+  return h;} // v0.5.96: no second map button here, the 🗺️ in the header opens the world map
 function wtAct(g){var p=String(g).split('|');if(p[0]==='atk')wtAttack(p[1],p[2],p[3]);else if(p[0]==='hunt')wtHunt(p[1],p[2]);else if(p[0]==='rep')wtReport(p[1],p[2]);
   else if(p[0]==='forces'){worldModal('forces');return;}else if(p[0]==='map'){worldModal('map');return;}
   if(!modalOn&&typeof nextModal==='function')nextModal();render();}
@@ -10912,7 +10912,7 @@ function bbHunters(){var b=bbS(),y=curYear();if(!S.alive||S.age<14||(RANK_IDX[S.
 var _bbYr=bbYear;bbYear=function(){_bbYr.apply(this,arguments);try{var m=bbHunters();if(m)bbQ(m);}catch(e){if(window.SL_DEBUG)throw e;}};
 /* entry points: ☰ menu (📖 Story group) and the War tab */
 var _bbMenu=menu;menu=function(){_bbMenu();var cl=$('m-close');if(!cl||!S)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-bb">📕 Bingo book</button>');$('m-bb').onclick=function(){$('menu').classList.remove('on');bbOpen();};};
-var _bbWH=wtHTML;wtHTML=function(){var h=_bbWH.apply(this,arguments);try{if(S){var n=bbTotal();h=h.replace('<h2>⚔️ War</h2>','<h2>⚔️ War</h2>'+act('wt','bb','📕 Bingo book','Every enemy on every front, their bounties, and yours'+(n?': '+fmt(n)+' ryō':'')));}}catch(e){if(window.SL_DEBUG)throw e;}return h;};WT.html=wtHTML;
+/* v0.5.96: the War tab no longer has its own Bingo book button; it opens from ☰ Menu (one entry, always there) */
 var _bbWA=wtAct;wtAct=function(g){if(g==='bb'){bbOpen('war');return;}return _bbWA.apply(this,arguments);};WT.act=wtAct;
 window.BB=BB;BB.s=bbS;BB.entries=bbEntries;BB.side=bbSide;BB.html=bbHTML;BB.total=bbTotal;BB.grade=bbMyGrade;BB.deed=bbDeed;BB.find=bbFind;BB.year=bbYear;BB.flee=bbFlee;BB.hunt=bbHunt;BB.huntable=bbHuntable;BB.hunters=bbHunters;BB.win=bbWinModal;BB.enemy=bbEnemy;BB.spy=function(f){bbSpy=f;};BB.open=bbOpen;
 
@@ -11874,7 +11874,7 @@ function bloodTab(){
     h+=MKU.eyeHTML();
     h+='<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
   }
-  h+='<h3>Mangekyō gallery</h3>'+act('gallery','','🌀 View all 20 pair patterns','Placeholder previews');
+  // v0.5.96: the Mangekyō gallery opens from ☰ Menu only (was here too)
   return h;
 }
 function relBarPos(v){return '<div class="bar"><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:var(--gold)"></div></div></div>';}

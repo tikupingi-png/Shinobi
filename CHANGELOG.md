@@ -1,5 +1,12 @@
 # Shindai — CHANGELOG
 
+## v0.5.96 — No more doubled buttons
+- Checked every tab, the ☰ menu, the world map and Interact for features reachable twice:
+  - 📕 Bingo book: only in ☰ Menu now (the War tab had a second button).
+  - 🗺️ World map: the War tab's "Open the world map" button is gone; the 🗺️ in the header does it.
+  - 🌀 Mangekyō gallery: only in ☰ Menu now (it was also at the bottom of every Bloodline page, even for clans without a Sharingan).
+- Code check: no function or global is defined twice; the old council pop-ups are fully replaced by council votes; old dating, old menu entries (family tree, graveyard, S-rank storylines) are only in one place.
+
 ## v0.5.95 — Weapons & tools screen redesigned
 - The weapon in your hand is shown big at the top (rarity colour, attack, condition bar, perk and move), with ✋ Put away and 🎁 Give.
 - The arsenal is a grid of cards framed in their rarity colour (Common grey, Fine green, Masterwork blue, Legendary purple, Mythical gold), each with Equip, 💰 Sell (shows the price) and 🎁 Give.
