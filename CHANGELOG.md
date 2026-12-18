@@ -1,5 +1,11 @@
 # Shindai — CHANGELOG
 
+## v0.5.95 — Weapons & tools screen redesigned
+- The weapon in your hand is shown big at the top (rarity colour, attack, condition bar, perk and move), with ✋ Put away and 🎁 Give.
+- The arsenal is a grid of cards framed in their rarity colour (Common grey, Fine green, Masterwork blue, Legendary purple, Mythical gold), each with Equip, 💰 Sell (shows the price) and 🎁 Give.
+- The tool pouch shows your 2 carried tools as slots (✕ to stop carrying); other tools list their count with a Carry button.
+- ⚒️ Visit the smith (shop, repairs, forge, custom orders, chakra metal) is a clear button on this screen. Weapon mastery and weapon stories are at the bottom.
+
 ## v0.5.94 — No more doubled jutsu
 - Tiku asked to check for doubled jutsu. 17 jutsu that existed twice were merged into one (the canon version stays):
   - Clan tree copies of Library jutsu removed: Mud Wall + Burning Ash (Sarutobi), Great Waterfall (Hōzuki), Pressure Damage (Shimura), Great Dragon Fire + Majestic Destroyer Flame (Uchiha), Headhunter (Clanless).

@@ -81,7 +81,7 @@ function mnPol(){var el=$('p4scr');if(!el||!el.querySelector)return;var t=el.que
 function mnWatch(){if(typeof MutationObserver==='undefined'||MN.obs)return;var hook=function(){var el=$('p4scr');if(el&&!el._mnObs){el._mnObs=new MutationObserver(function(){try{mnPol();}catch(e){}});el._mnObs.observe(el,{childList:true});try{mnPol();}catch(e){}}};
   MN.obs=new MutationObserver(hook);MN.obs.observe(document.body,{childList:true});hook();}
 /* Pop-ups: action buttons stay in view (sticky footer), fight titles name the enemy, no doubled title line in the fight log */
-function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector)return;bx.classList.toggle('mn-bingo',!!bx.querySelector('#bb-x'));
+function mnModal(){var bx=$('mbox');if(!bx||!bx.querySelector)return;bx.classList.toggle('mn-bingo',!!bx.querySelector('#bb-x'));if(!bx.querySelector('.wn-hero'))bx.classList.remove('mn-wn');
   Array.prototype.forEach.call(bx.querySelectorAll('button.btn'),function(b){if(/^\s*(✕\s*)?(Close|Back|Done)\s*$/i.test(b.textContent||''))b.classList.add('mn-close');});
   bx.classList.toggle('mn-world',!!bx.querySelector('[data-wdt]'));
   if(bx.querySelector('.wd-map')&&!bx.querySelector('.mn-names'))try{mnNames(bx);}catch(e){}
@@ -139,10 +139,41 @@ function mnClan(){var m=$('main');if(!m||!m.querySelector||tab!=='blood'||!S||m.
 function mnPeople(){var m=$('main');if(!m||!m.querySelector||tab!=='people'||!S)return;
   Array.prototype.forEach.call(m.querySelectorAll('h3'),function(h){if(/^Clan relations$/i.test((h.textContent||'').trim())){var n=h.nextElementSibling;if(n&&n.classList.contains('card'))n.remove();h.remove();}});
   if(!$('mn-srk')&&typeof srkList==='function'){var h2=m.querySelector('h2');if(h2){h2.insertAdjacentHTML('afterend','<button class="btn" id="mn-srk"><div class="grow">📜 S-rank storylines & prisoners<small>Your enemies’ stories, captives and bargains</small></div></button>');$('mn-srk').onclick=function(){if(!modalOn)srkList();};}}}
+/* v0.5.95 (Tiku): Weapons & tools laid out as a screen: weapon in hand big, arsenal as rarity cards, tool pouch as 2 slots, clear action buttons.
+   Same choices as before (the weapons modules build them); each one is moved onto the card it belongs to. */
+var MN_RC=['#9a9a9a','#3fbf6a','#3f8fe0','#a56be0','#e8b84a'];
+function mnWnWrap(){if(typeof wnModal!=='function'||wnModal._mn)return;var _o=wnModal;
+  wnModal=function(){var _q=queueModal;try{queueModal=function(m){try{mnWnBuild(m);}catch(e){if(window.SL_DEBUG)throw e;}return _q.apply(this,arguments);};return _o.apply(this,arguments);}finally{queueModal=_q;}};wnModal._mn=1;try{WN.modal=wnModal;}catch(e){}}
+function mnWnBuild(m){var w=S.wn,e=wnEq(),ch=m.choices||[],used={},T=WN_T,TL=WN_TL;
+  if(typeof wnShopModal==='function'&&S.alive)ch.splice(ch.length-1,0,{text:'⚒️ Visit the smith',fn:function(){wnShopModal();}});
+  function idx(t){for(var i=0;i<ch.length;i++)if(!used[i]&&ch[i].text===t){used[i]=1;return i;}return -1;}
+  function idxP(p){for(var i=0;i<ch.length;i++)if(!used[i]&&ch[i].text.indexOf(p)===0){used[i]=1;return i;}return -1;}
+  function bt(i,lab,cls){return i<0?'':'<button class="wn-b '+(cls||'')+'" data-i="'+i+'">'+lab+'</button>';}
+  function bar(d){return '<div class="wn-dur"><i style="width:'+d+'%;background:'+(d<=25?'var(--bad)':d<=60?'var(--gold)':'var(--good)')+'"></i></div>';}
+  var h='';
+  if(e){var d=wnDur(e);h+='<div class="wn-hero" style="--rc:'+MN_RC[e.g]+'"><div class="wn-big">'+(T[e.t].e||'🗡️')+'</div><div class="wn-hi"><div class="wn-lab">In hand</div><b class="wn-hn">'+esc(e.n)+'</b>'+
+      '<span class="wn-rar">'+WN_G[e.g].n+'</span> <span class="wn-atk">+'+e.atk+'% attack</span>'+(e.g<4?bar(d):'')+'<div class="muted wn-inf">'+esc(wnInfo(e))+(e.from?' · from '+esc(e.from):'')+'</div>'+
+      '<div class="wn-acts">'+bt(idx('Put away '+e.n),'✋ Put away')+bt(idx('🎁 Give '+e.n+' to someone'),'🎁 Give')+'</div></div></div>';}
+  else h+='<div class="wn-hero empty"><div class="wn-big">✋</div><div class="wn-hi"><div class="wn-lab">In hand</div><b class="wn-hn">Nothing</b><div class="muted">Equip a weapon from your arsenal below.</div></div></div>';
+  var rest=w.own.filter(function(it){return !e||it.id!==e.id;});
+  h+='<div class="wn-sec">🗡️ Arsenal <small>'+w.own.length+'/'+WN_MAX+'</small></div>';
+  h+=rest.length?'<div class="wn-grid">'+rest.map(function(it){var d=wnDur(it),sell=idxP('Sell '+it.n+' (');return '<div class="wn-card" style="--rc:'+MN_RC[it.g]+'"><div class="wn-ct"><span class="wn-ic">'+(T[it.t].e||'🗡️')+'</span><span class="wn-rar">'+WN_G[it.g].n+'</span></div><b>'+esc(it.n)+'</b><div class="wn-atk">+'+it.atk+'% attack'+(it.g<4&&d<=0?' · <span style="color:var(--bad)">BROKEN</span>':'')+'</div>'+(it.g<4?bar(d):'')+
+      '<div class="muted wn-inf">'+esc(T[it.t].pt||'')+' · '+esc(T[it.t].mv||'')+'</div><div class="wn-acts">'+bt(idx('Equip '+it.n),'Equip','pri')+(sell>=0?bt(sell,'💰 '+fmt(wnSellVal(it))):'')+bt(idx('🎁 Give '+it.n+' to someone'),'🎁')+'</div></div>';}).join('')+'</div>':'<div class="muted" style="margin-bottom:8px">No other weapons. Win them in fights or buy them from the smith.</div>';
+  h+='<div class="wn-sec">🎒 Tool pouch <small>carry 2</small></div><div class="wn-slots">'+[0,1].map(function(i){var k=w.ts[i];if(!k)return '<div class="wn-slot empty"><span>＋</span>Empty slot</div>';var t=TL[k];return '<div class="wn-slot"><span>'+t.e+'</span><b>'+esc(t.n)+'</b> ×'+(w.tl[k]||0)+bt(idx('Stop carrying '+t.n),'✕','x')+'</div>';}).join('')+'</div>';
+  var others=Object.keys(TL).filter(function(k){return w.ts.indexOf(k)<0;});
+  h+='<div class="wn-tools">'+others.map(function(k){var t=TL[k],c=idxP('Carry '+t.n);return '<div class="wn-tool'+((w.tl[k]||0)?'':' none')+'"><span>'+t.e+'</span><div><b>'+esc(t.n)+'</b> ×'+(w.tl[k]||0)+'<div class="muted">'+esc(t.d)+'</div></div>'+bt(c,'Carry')+'</div>';}).join('')+'</div>';
+  var acts=[];ch.forEach(function(c,i){if(!used[i]&&!/^(Close|Back)$/.test(c.text)){used[i]=1;acts.push(i);}});
+  if(acts.length)h+='<div class="wn-sec">⚒️ Smith, forge & more</div><div class="wn-ag">'+acts.map(function(i){return bt(i,esc(ch[i].text),/smith/i.test(ch[i].text)?'pri big':'big');}).join('')+'</div>';
+  var tmp=document.createElement('div');tmp.innerHTML=m.html||'';var cards=Array.prototype.slice.call(tmp.children);cards.splice(0,3);
+  if(cards.length)h+='<div class="wn-sec">📜 Mastery & stories</div>'+cards.map(function(c){return c.outerHTML;}).join('');
+  h+='<div class="muted wn-note">'+esc(m.text||'')+'</div>';
+  m.html=h;m.text='';m.mnWn=1;
+  var ob=m.bind;m.bind=function(){if(ob)try{ob();}catch(x){}var bx=$('mbox');bx.classList.add('mn-wn');var kids=Array.prototype.slice.call(bx.children);
+    kids.forEach(function(k){if(k.tagName==='BUTTON'&&k.getAttribute('data-i')!=null&&!/^(Close|Back)$/.test((k.textContent||'').trim()))k.remove();});};}
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();}catch(e){if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};
   var _mnMenu=menu;menu=function(){var r=_mnMenu.apply(this,arguments);try{mnMenu();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
   try{if($('menu-btn'))$('menu-btn').onclick=menu;}catch(e){}
-  try{mnWatch();mnModalWatch();mnModal();}catch(e){}
+  try{mnWatch();mnModalWatch();mnModal();mnWnWrap();}catch(e){}
   mnApply();},0);
