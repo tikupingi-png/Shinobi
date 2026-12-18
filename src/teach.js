@@ -243,6 +243,17 @@ var _tcBlock2=tcBlockOf;tcBlockOf=function(cid,t){var r=_tcBlock2.apply(this,arg
 /* the whole tree shows once you know any of it; a jutsu you already know from your clan counts as learned in the tree */
 function sgSync(){if(!S||!S.learned)return;S.lib=S.lib||{};SG.forEach(function(g){var any=false;g.n.forEach(function(x){var n=OPEN_BY_ID[x[0]];if(!n)return;if(!S.learned[n.id]&&_tcKnown2(x[1]))S.learned[n.id]=1;if(S.learned[n.id])any=true;});
   if(any)g.n.forEach(function(x){S.lib[x[0]]=1;});});}
+/* v0.5.102 (Tiku: "if you learn one technique from someone the rest should unlock to learn normally"): once you know ANY node of a
+   signature tree (Flying Thunder God, Shadow Clone, Lightning Blade, Hundred Healings...), its other nodes are learned normally in the
+   Skill Tree: tree order (requires), rank, mastery and bloodline still gate them; no teacher needed. Forbidden nodes (Impure World
+   Reincarnation, Multi Shadow Clone) still need a teacher and the leadership. */
+function sgOpen(g){return !!(g&&S&&S.learned&&g.n.some(function(x){return S.learned[x[0]];}));}
+function sgKgBlock(n){var o=TC_TECH[(n.technique_ids||[])[0]],r=(o&&o.n.requirements)||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
+  for(var j=0;j<kgs.length;j++){if(!hasKG(kgs[j]))return 'Needs '+(D.kgs[kgs[j]]?D.kgs[kgs[j]].name:kgs[j]);}return null;}
+var _sgBlock=nodeBlock;nodeBlock=function(n){var g=n&&n.sg&&SG_BY_NODE[n.id];
+  if(g&&S&&!S.learned[n.id]&&sgOpen(g)&&!tcForbidden((n.technique_ids||[])[0])){if(!libOwned(n))try{sgSync();}catch(e){}
+    var kb=sgKgBlock(n);if(kb)return kb;return _tcBlock(n);}
+  return _sgBlock.apply(this,arguments);};
 var _tcS2=tcS;tcS=function(){var t=_tcS2.apply(this,arguments);if(t&&!t.tr)t.tr={};return t;};
 /* the trial: the first lesson of a tree */
 function sgTrialDone(cid,g){var tc=tcS();return !!tc.tr[cid+'|'+g.k]||g.n.some(function(x){return S.learned[x[0]];});}

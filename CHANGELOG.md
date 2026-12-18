@@ -1,3 +1,7 @@
+## v0.5.104
+- Skill Tree: organic curved bough layout for single/odd branches, non-stretched viewport-anchored sumi-e bonsai backdrop, and clean bottom-root framing on open.
+- Flying Thunder God and other signature trees: once a teacher teaches you one technique, the rest of that tree can be learned normally in the Skill Tree (forbidden and bloodline jutsu stay locked).
+
 ## v0.5.103
 - Raised birth-destiny awakening chance for all 6 non-clan Kekkei Genkai (Explosion, Dust, Storm, Swift, Scorch, Crystal) to 20%.
 
