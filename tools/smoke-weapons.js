@@ -13,7 +13,7 @@ let w=WN.ensure();if(S.rank==='child'||S.rank==='student'){S.rank='genin';w=WN.e
 if(!w.own.length||!WN.eq())fail('no starter weapon');if(!(w.tl.shuriken>0))fail('no shuriken');
 console.log('starter: '+WN.eq().n+' +'+WN.eq().atk+'% · tools '+JSON.stringify(w.tl)+' carried '+w.ts);
 // 2. fighter gets weapon move + tool moves + perks
-let it=WN.make('fan',3);WN.gain(it,true);if(WN.eq().id!==it.id)fail('better weapon not equipped');
+let it=WN.make('fan',4);WN.gain(it,true);if(WN.eq().id!==it.id)fail('better weapon not equipped');
 let f=WN._t.pf();const names=f.moves.map(m=>m.name);
 if(!names.some(n=>/Gale Swat/.test(n)))fail('no weapon move: '+names.slice(-4));if(!names.some(n=>/Shuriken Volley/.test(n)))fail('no tool move');if(f.wnNin!==0.08)fail('fan perk missing');
 console.log('moves added: '+names.filter(n=>/Gale|Shuriken|Smoke/.test(n)).join(', '));
@@ -31,3 +31,11 @@ let drops=0,wins=0;for(let i=0;i<40;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D
   for(let y=0;y<30&&S.alive;y++){G.ageUp();}if(S.wn){drops+=S.wn.own.filter(x=>/loot|all-out/.test(x.from)).length;}wins+=S.combats?S.combats.w:0;}
 console.log('40 lives: '+wins+' fights won, '+drops+' weapons looted (kept)');
 console.log('SMOKE-WEAPONS OK');
+// v0.5.55 shop: stock by rank, buy, haggle, order arrives next year
+{G.newLife({name:'Sh',clan:'clan_uchiha',village:'village_kiri',sex:'f',by:40});const s=G.state();s.age=20;s.rank='jonin';s.level=40;s.ryo=1e6;const w=WN.ensure();
+ const sh=WN.shop();if(sh.it.length!==6)fail('shop stock '+sh.it.length);if(sh.it.some(x=>x.g>2))fail('shop sells Legendary+');if(WN.maxG()!==2)fail('jonin max grade');
+ const n0=w.own.length,r0=s.ryo,p=WN.price(sh.it[0]);if(!WN.buy(0))fail('buy failed');if(w.own.length!==n0+1||s.ryo!==r0-p)fail('buy bookkeeping');
+ if(!WN.buyTl('bomb')||w.tl.bomb<5)fail('tool buy');const hg=WN.haggle();if(!/off|offended/.test(hg))fail('haggle text');if(!/already/.test(WN.haggle()))fail('haggle twice');
+ if(!WN.order('nodachi',2))fail('order');const n1=w.own.length;G.ageUp();if(w.own.length!==n1+1||!w.own.some(x=>/made to order/.test(x.from)))fail('order not delivered');
+ s.rank='genin';s.wn.shop=null;if(WN.shop().it.some(x=>x.g>1))fail('genin sees masterwork');console.log('shop OK: '+hg);}
+console.log('SMOKE-WEAPONS SHOP OK');

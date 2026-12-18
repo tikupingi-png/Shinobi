@@ -25,11 +25,11 @@ var WN_T={
  senbon:{n:'Senbon',e:'🪡',m:0.7,pm:0.8,pk:{crit:0.08},pt:'+8% critical hits, poison',mv:'Pressure-Point Needles',fx:[{k:'t',s:'poisoned',c:0.55,t:3}],d:'Thin needles that strike nerve points.'}};
 var WN_TK=Object.keys(WN_T);
 var WN_TL={
- shuriken:{n:'Shuriken',e:'✴️',v:60,mv:{n:'Shuriken Volley',r:'C',g:'off',c:4,cd:0,e:[{k:'d',p:220,s:'taijutsu'}]},d:'Throwing stars. 220 power.'},
- bomb:{n:'Paper bombs',e:'💥',v:400,mv:{n:'Paper Bomb',r:'B',g:'off',c:5,cd:1,e:[{k:'d',p:600,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:2}]},d:'Explosive tags. 600 power, may burn.'},
- smoke:{n:'Smoke bombs',e:'💨',v:150,mv:{n:'Smoke Bomb',r:'C',g:'buf',c:0,cd:2,e:[{k:'b',st:'speed',v:45,t:3}]},d:'A cloud of smoke: much better dodging for 3 turns.'},
- wire:{n:'Ninja wire',e:'🧵',v:200,mv:{n:'Wire Trap',r:'C',g:'deb',c:5,cd:2,e:[{k:'t',s:'bound',c:0.6,t:1}]},d:'Steel wire that can tie the enemy up.'},
- caltrops:{n:'Caltrops',e:'📍',v:100,mv:{n:'Caltrop Scatter',r:'C',g:'deb',c:0,cd:2,e:[{k:'d',p:90,s:'taijutsu'},{k:'t',s:'slowed',c:0.7,t:2}]},d:'Spikes on the ground that slow the enemy.'}};
+ shuriken:{n:'Shuriken',e:'✴️',v:15,mv:{n:'Shuriken Volley',r:'C',g:'off',c:4,cd:0,e:[{k:'d',p:220,s:'taijutsu'}]},d:'Throwing stars. 220 power.'},
+ bomb:{n:'Paper bombs',e:'💥',v:120,mv:{n:'Paper Bomb',r:'B',g:'off',c:5,cd:1,e:[{k:'d',p:600,s:'ninjutsu'},{k:'t',s:'burning',c:0.5,t:2}]},d:'Explosive tags. 600 power, may burn.'},
+ smoke:{n:'Smoke bombs',e:'💨',v:40,mv:{n:'Smoke Bomb',r:'C',g:'buf',c:0,cd:2,e:[{k:'b',st:'speed',v:45,t:3}]},d:'A cloud of smoke: much better dodging for 3 turns.'},
+ wire:{n:'Ninja wire',e:'🧵',v:50,mv:{n:'Wire Trap',r:'C',g:'deb',c:5,cd:2,e:[{k:'t',s:'bound',c:0.6,t:1}]},d:'Steel wire that can tie the enemy up.'},
+ caltrops:{n:'Caltrops',e:'📍',v:25,mv:{n:'Caltrop Scatter',r:'C',g:'deb',c:0,cd:2,e:[{k:'d',p:90,s:'taijutsu'},{k:'t',s:'slowed',c:0.7,t:2}]},d:'Spikes on the ground that slow the enemy.'}};
 var WN_NM=[['Iron','Plain','Academy','Worn'],['Tempered','Balanced','Fine-steel','Well-made'],['Masterwork','Black-steel','Storm-forged','Folded-steel'],['Ancient','Fabled','Heroes\'','Old war'],['Divine','Sage-forged']];
 var WN_MAX=12;
 function wnTid(t,g){return 'tq_wn_'+t+'_'+g;}
@@ -104,3 +104,57 @@ var _wnAge=ageUp;ageUp=function(){var r=_wnAge.apply(this,arguments);try{if(S&&S
 var WNAPI={ensure:wnS,eq:wnEq,make:wnMake,gain:wnGain,sync:wnSync,G:WN_G,T:WN_T,TL:WN_TL,tid:wnTid,tlTid:wnTlTid,sell:wnSellVal,modal:wnModal,drop:wnRandDrop,
   _t:{pf:function(){return playerFighter();},legal:function(c,f){return legal(c,f);},act:function(c,f,o,a){return doAction(c,f,o,a);},pool:function(r){return techPool(r);},enemy:function(r){return enemyFighter(genEnemy(r));}}};
 window.WN=WNAPI;
+
+/* ---- Part 2 (v0.5.54): ⚒️ the village smith. Stock by village and rank, new stock every year, haggling, custom orders, selling ----
+   S.wn.shop={y,v,it:[weapons],hg:haggle result this year (-0.2 .. +0.1),lk:locked by haggle},S.wn.smb=bond with the smith,S.wn.ord=[{t,g,y,n}] */
+var WN_SMITH={
+ village_konoha:{n:'Konoha Armoury',s:'old smith Tetsuo',b:['kunai','tanto','katana','senbon','chakra'],pf:1},
+ village_suna:{n:'Sand Arms',s:'old Sabaku the armourer',b:['fan','scythe','kusa','senbon'],pf:1.05},
+ village_kiri:{n:'Mist Blade Forge',s:'sword-maker Kaijin',b:['katana','nodachi','tanto','scythe'],pf:1},
+ village_iwa:{n:'Stone Hall Smithy',s:'stone-smith Ganseki',b:['nodachi','gaunt','staff','scythe'],pf:0.95},
+ village_kumo:{n:'Cloud Forge',s:'lightning-smith Raito',b:['chakra','katana','gaunt','tanto'],pf:1.05},
+ village_ame:{n:'Rain Market Forge',s:'the masked smith',b:['senbon','kusa','tanto','kunai'],pf:1.1},
+ village_oto:{n:'Sound Workshop',s:'the hidden smith',b:['senbon','kusa','scythe','chakra'],pf:1.1},
+ village_taki:{n:'Waterfall Smithy',s:'smith Mizuo',b:['staff','katana','kunai'],pf:1},
+ village_kusa:{n:'Grass Village Smith',s:'smith Kusabi',b:['kusa','scythe','staff','kunai'],pf:0.95},
+ village_yuki_country:{n:'Snow Country Forge',s:'smith Hyōga',b:['nodachi','gaunt','katana'],pf:1.1},
+ village_uzushio:{n:'Whirlpool Seal-Smith',s:'seal-smith Uzuki',b:['katana','tanto','chakra','staff'],pf:1},
+ village_none:{n:'Wandering smith',s:'a travelling blade-seller',b:WN_TK,pf:1.25}};
+function wnSmith(){return WN_SMITH[S.village]||WN_SMITH.village_none;}
+function wnMaxG(){var r=RANK_IDX[S.rank]||0;return r>=4?2:r>=3?1:r>=2?0:-1;} // Masterwork is the best a shop will sell; Legendary and Mythical never
+function wnPrice(it){var sm=wnSmith(),w=S.wn,hg=(w.shop&&w.shop.hg)||0,bd=Math.min(0.15,(w.smb||0)/400),rp=Math.min(0.1,(S.rep||0)/1000);
+  return Math.max(10,Math.round(WN_G[it.g].val*WN_T[it.t].m*sm.pf*(1+hg-bd-rp)/10)*10);}
+function wnTlPrice(k){var w=S.wn,hg=(w.shop&&w.shop.hg)||0;return Math.round(WN_TL[k].v*5*wnSmith().pf*(1+hg-Math.min(0.15,(w.smb||0)/400)));} // a bundle of 5
+function wnShop(){var w=wnS(),y=curYear();if(w.shop&&w.shop.y===y&&w.shop.v===S.village)return w.shop;var sm=wnSmith(),mg=wnMaxG(),it=[];
+  if(mg>=0)for(var i=0;i<6;i++){var t=R()<0.65?pickA(sm.b):pickA(WN_TK),g=Math.max(0,mg-(R()<0.5?1:0));if(mg===0&&R()<0.15)g=1;var x=wnMake(t,Math.min(2,g),{from:sm.n});w.nx--;x.id=-1-i;it.push(x);}
+  w.shop={y:y,v:S.village,it:it,hg:0,lk:0};return w.shop;}
+function wnBuy(i){var w=wnS(),sh=wnShop(),x=sh.it[i];if(!x)return false;var p=wnPrice(x);if(S.ryo<p){toast('Not enough ryō');return false;}if(w.own.length>=WN_MAX){toast('Your arsenal is full: sell a weapon first');return false;}
+  S.ryo-=p;sh.it.splice(i,1);var it=wnMake(x.t,x.g,{n:x.n,from:'bought at '+wnSmith().n});w.smb=Math.min(100,(w.smb||0)+3);log('⚒️ Bought '+it.n+' for '+fmt(p)+' ryō.');wnGain(it,true);return true;}
+function wnBuyTl(k){var w=wnS(),p=wnTlPrice(k);if(S.ryo<p){toast('Not enough ryō');return false;}S.ryo-=p;w.tl[k]=(w.tl[k]||0)+5;if(w.ts.length<2&&w.ts.indexOf(k)<0)w.ts.push(k);w.smb=Math.min(100,(w.smb||0)+1);return true;}
+function wnHaggle(){var w=wnS(),sh=wnShop();if(sh.lk)return 'You already haggled this year.';sh.lk=1;var ch=0.35+(w.smb||0)/250+Math.min(0.2,(S.rep||0)/500)+((S.stats&&S.stats.intelligence)||40)/400;
+  if(R()<ch){sh.hg=-(0.1+R()*0.1);w.smb=Math.min(100,(w.smb||0)+2);return 'The smith laughs and gives in: '+Math.round(-sh.hg*100)+'% off everything this year.';}
+  sh.hg=0.1;w.smb=Math.max(0,(w.smb||0)-5);return 'The smith is offended. Prices are 10% higher for you this year.';}
+function wnOrder(t,g){var w=wnS(),p=Math.round(WN_G[g].val*WN_T[t].m*wnSmith().pf*1.5/10)*10;if(S.ryo<p){toast('Not enough ryō');return false;}if((w.ord||[]).length>=2){toast('The smith already has two orders from you');return false;}
+  S.ryo-=p;(w.ord=w.ord||[]).push({t:t,g:g,y:curYear()+1,v:S.village});w.smb=Math.min(100,(w.smb||0)+4);log('⚒️ Ordered a made-to-measure '+WN_G[g].n+' '+WN_T[t].n.toLowerCase()+' for '+fmt(p)+' ryō. Ready next year.');return true;}
+function wnOrdYear(){var w=S.wn;if(!w||!w.ord||!w.ord.length)return;var y=curYear(),left=[];w.ord.forEach(function(o){if(o.y>y){left.push(o);return;}
+  var it=wnMake(o.t,o.g,{n:(S.name||'Your')+'’s '+WN_T[o.t].n.toLowerCase(),from:'made to order by '+(WN_SMITH[o.v]||WN_SMITH.village_none).s});it.atk=Math.round(it.atk*1.1*10)/10;
+  if(w.own.length>=WN_MAX){S.ryo+=Math.round(WN_G[o.g].val*0.4);log('⚒️ Your ordered weapon is ready, but your arsenal is full: the smith buys it back.');return;}wnGain(it,true);log('⚒️ Your made-to-order '+it.n+' is ready (+'+it.atk+'% attack, 10% better than shop stock).','good');});w.ord=left;}
+function wnShopModal(){var w=wnS(),sm=wnSmith(),sh=wnShop(),mg=wnMaxG();
+  var h='<div class="card"><b>'+esc(sm.n)+'</b><div class="muted">Run by '+esc(sm.s)+'. Bond '+(w.smb||0)+'/100 (better bond, cheaper prices) · '+(sh.hg<0?'haggled: '+Math.round(-sh.hg*100)+'% off this year':sh.hg>0?'prices +10% for you this year':'normal prices')+' · you have '+fmt(S.ryo)+' ryō</div></div>';
+  if(mg<0)h+='<div class="card muted">Only Academy graduates may buy weapons. You can still buy tools.</div>';
+  else h+='<div class="card"><b>Weapons this year</b> (new stock every year'+(mg<2?'; rank up to see better grades':'')+')'+(sh.it.length?sh.it.map(function(x){return '<div style="margin:4px 0">'+esc(wnLabel(x))+' · <b>'+fmt(wnPrice(x))+' ryō</b><div class="muted">'+esc(wnInfo(x))+'</div></div>';}).join(''):'<div class="muted">Sold out until next year.</div>')+'</div>';
+  h+='<div class="card"><b>Tools</b> (bundle of 5)'+Object.keys(WN_TL).map(function(k){return '<div>'+WN_TL[k].e+' '+WN_TL[k].n+' · '+fmt(wnTlPrice(k))+' ryō · you have '+(w.tl[k]||0)+'</div>';}).join('')+'</div>';
+  if((w.ord||[]).length)h+='<div class="card"><b>Orders</b>'+w.ord.map(function(o){return '<div>'+WN_G[o.g].n+' '+WN_T[o.t].n+' · ready in '+o.y+'</div>';}).join('')+'</div>';
+  var ch=[];sh.it.forEach(function(x,i){ch.push({text:'Buy '+x.n+' ('+fmt(wnPrice(x))+' ryō)',fn:function(){wnBuy(i);wnShopRe();}});});
+  Object.keys(WN_TL).forEach(function(k){ch.push({text:'Buy 5 '+WN_TL[k].n+' ('+fmt(wnTlPrice(k))+' ryō)',fn:function(){wnBuyTl(k);wnShopRe();}});});
+  if(!sh.lk&&mg>=0)ch.push({text:'💬 Haggle',fn:function(){var t=wnHaggle();toast(t);log('⚒️ '+t);wnShopRe();}});
+  if(mg>=0)ch.push({text:'📝 Order a custom weapon (ready next year)',fn:function(){wnOrderModal();}});
+  w.own.forEach(function(it){var v=wnSellVal(it);if(it.id!==w.eq&&v>0&&it.g<3)ch.push({text:'Sell '+it.n+' (+'+fmt(v)+' ryō)',fn:function(){w.own.splice(w.own.indexOf(it),1);S.ryo+=v;w.smb=Math.min(100,(w.smb||0)+1);wnShopRe();}});});
+  ch.push({text:'Leave'});queueModal({title:'⚒️ '+sm.n,html:h,choices:ch});}
+function wnOrderModal(){var mg=wnMaxG(),ch=[];WN_TK.forEach(function(t){for(var g=Math.max(0,mg-1);g<=mg;g++){(function(t,g){var p=Math.round(WN_G[g].val*WN_T[t].m*wnSmith().pf*1.5/10)*10;ch.push({text:WN_T[t].e+' '+WN_G[g].n+' '+WN_T[t].n+' · '+fmt(p)+' ryō',fn:function(){wnOrder(t,g);wnShopRe();}});})(t,g);}});
+  ch.push({text:'Back',fn:function(){wnShopRe();}});queueModal({title:'📝 Custom order',text:'Choose the exact weapon you want. It costs 50% more than shop stock, is made to your hand (+10% attack), carries your name and is ready next year.',choices:ch});}
+function wnShopRe(){save();if(!HEADLESS&&!window.SL_AUTO)wnShopModal();}
+var _wnSat2=satchelHTML;satchelHTML=function(){var h=_wnSat2.apply(this,arguments);if(!S||!S.alive||(RANK_IDX[S.rank]||0)<1)return h;var sm=wnSmith();return h+act('wnshop','','⚒️ '+esc(sm.n),'Buy and sell weapons and tools, haggle, order a custom weapon');};
+var _wnBind2=famBind;famBind=function(a,g){if(a==='wnshop')return wnShopModal();return _wnBind2.apply(this,arguments);};
+var _wnAge2=ageUp;ageUp=function(){var r=_wnAge2.apply(this,arguments);try{if(S&&S.alive)wnOrdYear();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+WNAPI.shop=wnShop;WNAPI.buy=wnBuy;WNAPI.buyTl=wnBuyTl;WNAPI.haggle=wnHaggle;WNAPI.order=wnOrder;WNAPI.price=wnPrice;WNAPI.shopModal=wnShopModal;WNAPI.maxG=wnMaxG;

@@ -1,5 +1,13 @@
 # Shindai — CHANGELOG
 
+## v0.5.55 — Weapons, part 2: the village smith
+- New ⚒️ smith in every village (Ninja tab → Kit & health), each with its own name, owner, price level and favourite weapon types: Kiri sells more swords, Kumo chakra blades, Iwa heavy weapons, Suna fans and scythes, and so on. Wanderers meet a travelling smith with higher prices.
+- New stock every year. What you can buy depends on your rank: Genin see Common (sometimes Fine), Chūnin Fine, Special Jōnin and above Masterwork. Legendary and Mythical weapons are never for sale.
+- Tools are sold in bundles of 5. Academy students can buy tools only.
+- 💬 Haggle once a year: win and everything is 10-20% cheaper this year, fail and the smith charges you 10% more. Your bond with the smith, your reputation and intelligence help. Buying raises the bond, and a good bond lowers prices.
+- 📝 Custom orders: choose the exact weapon type and grade. It costs 50% more, carries your name, is 10% stronger than shop stock and is ready next year (up to 2 orders at a time).
+- You can also sell weapons to the smith.
+
 ## v0.5.54 — Your name, part 1: titles, respect and fear
 - New 🏷️ **Your name** card at the top of the People tab: the titles people use for you, a 🙇 Respect meter and a 😨 Fear meter, and what that means ("Children run when you walk by…").
 - Titles come from what you actually did: 🌟 Prodigy (Jōnin at 13 or younger, Chūnin at 10, ANBU at 13, Kage at 25, Genin at 6), 🎖️ War Hero, 👑 Kage-slayer, 🐉 Legend, 🏯 Clan Head / Clan Pride, 🥀 Clan Disgrace, 🗡️ Swordsman of the Mist, 🦊 Jinchūriki, 👁️ Cursed Eyes, 👹 Monster, 🕊️ Merciful, ⚔️ Veteran, 💖 Beloved, 🕯️ Orphan, 👤 Nobody.
