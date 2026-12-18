@@ -1,5 +1,8 @@
 # Shindai — CHANGELOG
 
+## v0.5.48 — Clearer tab icon
+- The small browser-tab icon now shows only the face from the Shindai logo, so it stays readable at tiny sizes. The home-screen icon keeps the full logo.
+
 ## v0.5.47 — New app icon
 - New Shindai app icon (home screen, browser tab, install icon). Remove and re-add the home-screen shortcut if your phone still shows the old one.
 
