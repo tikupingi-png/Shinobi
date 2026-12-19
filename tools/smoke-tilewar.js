@@ -7,7 +7,7 @@ const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);sc.forEach(s=>vm.runInContext(s,ctx));
 const G=ctx.ShinobiLife,M=ctx.GW_API,T=ctx.TW,ev=ctx.__ev;const fail=m=>{console.error('SMOKE-TILEWAR FAIL: '+m);process.exit(1);};
 let forced=null;T.fight=spec=>spec.onEnd(forced||'win');
-function life(clan,age,lv){G.newLife({name:'T',clan:clan,village:'village_konoha',sex:'m',by:-19});const S=G.state();S.age=age;S.level=lv||30;S.alive=true;S.ryo=50000;delete S.tw;return S;}
+function life(clan,age,lv){G.newLife({name:'T',clan:clan,village:'village_konoha',sex:'m',by:-30});const S=G.state();S.age=age;S.level=lv||30;S.alive=true;S.ryo=50000;delete S.tw;return S;}
 // 1. era gate
 G.newLife({name:'V',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});G.state().age=20;if(T.start('senju','feud'))fail('war outside the Warring States');
 let S=life('clan_uchiha',9);if(!M.ws())fail('not Warring States at year '+ev('curYear()'));

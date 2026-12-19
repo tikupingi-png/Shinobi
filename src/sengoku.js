@@ -1,6 +1,6 @@
 /* ---------- Warring States era core (sengoku.js, v0.5.117+) ----------
    Tiku's master spec, section 2 + approved ideas 6, 7, 9, 10.
-   - New start era "Warring States era" (born year WS_BY = -19). Any year below 0 is the Warring States; it ends at year 0
+   - New start era "Warring States era" (born year WS_BY = -30). Any year below 0 is the Warring States; it ends at year 0
      when Hashirama and Madara found Konoha. No villages, no Academy, no Genin/Chūnin/Jōnin/Kage while it lasts.
    - Rank ladder (same rank keys underneath so every system keeps working): child = Clan Child, student = Battlefield Initiate,
      genin = Clan Warrior, chunin = War Captain, jonin = Clan Heir, clan_head post (khIsHead) = Clan Head.
@@ -14,48 +14,48 @@ function wsS(){if(!S)return null;if(!S.ws||typeof S.ws!=='object')S.ws={on:0};va
 
 /* ----- people: canon additions + hand-crafted Warring States clan heads (real people of this world, never filler) ----- */
 var WS_PEOPLE=[
- ['char_kawarama_senju','Kawarama Senju','clan_senju','m',-16,-8,'D','Youngest-but-one son of Butsuma Senju'],
- ['char_itama_senju','Itama Senju','clan_senju','m',-14,-6,'D','Youngest son of Butsuma Senju'],
- ['char_toka_senju','Tōka Senju','clan_senju','f',-18,30,'A','Senju cousin and genjutsu commander'],
- ['char_hikaku_uchiha','Hikaku Uchiha','clan_uchiha','m',-21,20,'A','Uchiha warrior, Madara\'s right hand'],
- ['char_sasuke_sarutobi','Sasuke Sarutobi','clan_sarutobi','m',-42,12,'S','Head of the Sarutobi clan, father of Hiruzen'],
- ['char_ws_kazehaya_namikaze','Kazehaya Namikaze','clan_namikaze','m',-50,8,'A','Head of the Namikaze, "The Pale Gale"'],
- ['char_ws_riku_namikaze','Riku Namikaze','clan_namikaze','m',-22,40,'B','Heir of the Namikaze'],
- ['char_ws_sogen_hyuga','Sōgen Hyūga','clan_hyuga','m',-52,6,'A','Main House patriarch of the Hyūga'],
- ['char_ws_hakuen_hyuga','Hakuen Hyūga','clan_hyuga','m',-21,35,'A','Branch House prodigy who hates the Caged Bird seal'],
- ['char_ws_kurogane_hagoromo','Kurogane Hagoromo','clan_hagoromo','m',-48,4,'A','Head of the Hagoromo, "Iron Banner", Uchiha ally'],
- ['char_ws_tadakatsu_shimura','Tadakatsu Shimura','clan_shimura','m',-48,10,'B','Head of the Shimura, cold Wind strategist'],
- ['char_ws_ginto_hatake','Gintō Hatake','clan_hatake','m',-45,12,'A','Head of the Hatake, "Silver Fang", White Chakra pioneer'],
- ['char_ws_shikazane_nara','Shikazane Nara','clan_nara','m',-47,10,'B','Head of the Nara, "Shadow of the Pines"'],
- ['char_ws_chomaru_akimichi','Chōmaru Akimichi','clan_akimichi','m',-46,9,'B','Head of the Akimichi, "the Mountain that Walks"'],
- ['char_ws_inoshige_yamanaka','Inoshige Yamanaka','clan_yamanaka','m',-45,10,'B','Head of the Yamanaka, mind-walker'],
- ['char_ws_mushiba_aburame','Mushiba Aburame','clan_aburame','m',-49,8,'B','Head of the Aburame, keeper of the hives'],
- ['char_ws_garo_inuzuka','Garō Inuzuka','clan_inuzuka','m',-44,9,'B','Head of the Inuzuka, "the Starving Wolf"'],
- ['char_ws_ryoga_kaguya','Ryōga Kaguya','clan_kaguya','m',-42,3,'A','Head of the Kaguya, "the Bone Tyrant"'],
- ['char_ws_fubuki_yuki','Fubuki Yuki','clan_yuki','f',-43,11,'A','Head of the Yuki, "the White Widow"'],
- ['char_ws_suigen_hozuki','Suigen Hōzuki','clan_hozuki','m',-46,7,'A','Head of the Hōzuki, "the Drowning Tide"'],
- ['char_ws_raiju_yotsuki','Raijū Yotsuki','clan_yotsuki','m',-44,10,'B','Head of the Yotsuki, storm-caller of the Lightning peaks'],
- ['char_ws_hachiro_kamizuru','Hachirō Kamizuru','clan_kamizuru','m',-45,9,'B','Head of the Kamizuru, master of the bee swarms'],
- ['char_ws_kaizame_hoshigaki','Kaizame Hoshigaki','clan_hoshigaki','m',-44,8,'B','Head of the Hoshigaki, shark of the outer isles'],
- ['char_ws_genya_kurama','Gen\'ya Kurama','clan_kurama','m',-47,10,'B','Head of the Kurama, "the Dream Painter"'],
- ['char_ws_hanzaki_fuma','Hanzaki Fūma','clan_fuma','m',-43,9,'B','Head of the Fūma, giant-shuriken raiders'],
- ['char_ws_yoen_terumi','Yōen Terumi','clan_terumi','f',-42,12,'B','Head of the Terumi, "the Lava Lady"'],
- ['char_ws_kurei_yuhi','Kurei Yūhi','clan_yuhi','m',-46,10,'B','Head of the Yūhi, illusion weavers']];
+ ['char_kawarama_senju','Kawarama Senju','clan_senju','m',-25,-18,'D','Youngest-but-one son of Butsuma Senju'],
+ ['char_itama_senju','Itama Senju','clan_senju','m',-23,-15,'D','Youngest son of Butsuma Senju'],
+ ['char_toka_senju','Tōka Senju','clan_senju','f',-29,30,'A','Senju cousin and genjutsu commander'],
+ ['char_hikaku_uchiha','Hikaku Uchiha','clan_uchiha','m',-31,20,'A','Uchiha warrior, Madara\'s right hand'],
+ ['char_sasuke_sarutobi','Sasuke Sarutobi','clan_sarutobi','m',-54,12,'S','Head of the Sarutobi clan, father of Hiruzen'],
+ ['char_ws_kazehaya_namikaze','Kazehaya Namikaze','clan_namikaze','m',-60,8,'A','Head of the Namikaze, "The Pale Gale"'],
+ ['char_ws_riku_namikaze','Riku Namikaze','clan_namikaze','m',-32,40,'B','Heir of the Namikaze'],
+ ['char_ws_sogen_hyuga','Sōgen Hyūga','clan_hyuga','m',-62,6,'A','Main House patriarch of the Hyūga'],
+ ['char_ws_hakuen_hyuga','Hakuen Hyūga','clan_hyuga','m',-31,35,'A','Branch House prodigy who hates the Caged Bird seal'],
+ ['char_ws_kurogane_hagoromo','Kurogane Hagoromo','clan_hagoromo','m',-58,4,'A','Head of the Hagoromo, "Iron Banner", Uchiha ally'],
+ ['char_ws_tadakatsu_shimura','Tadakatsu Shimura','clan_shimura','m',-58,10,'B','Head of the Shimura, cold Wind strategist'],
+ ['char_ws_ginto_hatake','Gintō Hatake','clan_hatake','m',-55,12,'A','Head of the Hatake, "Silver Fang", White Chakra pioneer'],
+ ['char_ws_shikazane_nara','Shikazane Nara','clan_nara','m',-57,10,'B','Head of the Nara, "Shadow of the Pines"'],
+ ['char_ws_chomaru_akimichi','Chōmaru Akimichi','clan_akimichi','m',-56,9,'B','Head of the Akimichi, "the Mountain that Walks"'],
+ ['char_ws_inoshige_yamanaka','Inoshige Yamanaka','clan_yamanaka','m',-55,10,'B','Head of the Yamanaka, mind-walker'],
+ ['char_ws_mushiba_aburame','Mushiba Aburame','clan_aburame','m',-59,8,'B','Head of the Aburame, keeper of the hives'],
+ ['char_ws_garo_inuzuka','Garō Inuzuka','clan_inuzuka','m',-54,9,'B','Head of the Inuzuka, "the Starving Wolf"'],
+ ['char_ws_ryoga_kaguya','Ryōga Kaguya','clan_kaguya','m',-53,3,'A','Head of the Kaguya, "the Bone Tyrant"'],
+ ['char_ws_fubuki_yuki','Fubuki Yuki','clan_yuki','f',-54,11,'A','Head of the Yuki, "the White Widow"'],
+ ['char_ws_suigen_hozuki','Suigen Hōzuki','clan_hozuki','m',-56,7,'A','Head of the Hōzuki, "the Drowning Tide"'],
+ ['char_ws_raiju_yotsuki','Raijū Yotsuki','clan_yotsuki','m',-55,10,'B','Head of the Yotsuki, storm-caller of the Lightning peaks'],
+ ['char_ws_hachiro_kamizuru','Hachirō Kamizuru','clan_kamizuru','m',-55,9,'B','Head of the Kamizuru, master of the bee swarms'],
+ ['char_ws_kaizame_hoshigaki','Kaizame Hoshigaki','clan_hoshigaki','m',-54,8,'B','Head of the Hoshigaki, shark of the outer isles'],
+ ['char_ws_genya_kurama','Gen\'ya Kurama','clan_kurama','m',-57,10,'B','Head of the Kurama, "the Dream Painter"'],
+ ['char_ws_hanzaki_fuma','Hanzaki Fūma','clan_fuma','m',-54,9,'B','Head of the Fūma, giant-shuriken raiders'],
+ ['char_ws_yoen_terumi','Yōen Terumi','clan_terumi','f',-53,12,'B','Head of the Terumi, "the Lava Lady"'],
+ ['char_ws_kurei_yuhi','Kurei Yūhi','clan_yuhi','m',-56,10,'B','Head of the Yūhi, illusion weavers']];
 var WS_VIL={clan_senju:'village_konoha',clan_uchiha:'village_konoha',clan_sarutobi:'village_konoha',clan_namikaze:'village_konoha',clan_hyuga:'village_konoha',clan_hagoromo:'village_konoha',clan_shimura:'village_konoha',clan_hatake:'village_konoha',clan_nara:'village_konoha',clan_akimichi:'village_konoha',clan_yamanaka:'village_konoha',clan_aburame:'village_konoha',clan_inuzuka:'village_konoha',clan_kurama:'village_konoha',clan_yuhi:'village_konoha',
  clan_kaguya:'village_kiri',clan_yuki:'village_kiri',clan_hozuki:'village_kiri',clan_hoshigaki:'village_kiri',clan_terumi:'village_kiri',clan_yotsuki:'village_kumo',clan_kamizuru:'village_iwa',clan_fuma:'village_oto',clan_uzumaki:'village_uzushio',clan_sabaku:'village_suna'};
 WS_PEOPLE.forEach(function(p){var id=p[0];if(!TL[id])TL[id]=[p[4],p[5]];if(CHAR[id])return;
   var c={id:id,name:p[1],clan:p[2]==='clan_hagoromo'?null:p[2],village:WS_VIL[p[2]]||'village_konoha',sex:p[3],gen:'Warring States',role:p[7],tier:p[6],cls:'canon',ws:1,traits:['proud','battle-hardened'],kg:[],hooks:{greeting:'In these years every stranger is an enemy until proven otherwise.',ask_favour:'Blood pays for blood. What do you offer?',conflict:'My clan has buried better than you.'},rels:[],bio:p[7],techs:[]};
   D.chars.push(c);CHAR[id]=c;});
 /* canon: Butsuma and Tajima die in the Warring States (before the founding) */
-TL.char_butsuma_senju=[-44,-5];TL.char_tajima_uchiha=[-44,-5];
+TL.char_butsuma_senju=[-56,-6];TL.char_tajima_uchiha=[-56,-6];
 
 /* ----- Warring States clans: land, emblem, heads over time, power tier ----- */
 var WS_TIERS={apex:{n:'Apex · God of Shinobi',b:'🌟',t:'S',lv:30},kage:{n:'Kage-tier Great Head',b:'🔥',t:'S',lv:12},elite:{n:'Elite Head',b:'⚔️',t:'A',lv:5},normal:{n:'Clan Head',b:'🛡️',t:'B',lv:0}};
 var WS_APEX={char_hashirama_senju:1,char_madara_uchiha:1,char_ashina_uzumaki:1};
 var WS_KAGE={char_butsuma_senju:1,char_tajima_uchiha:1,char_tobirama_senju:1,char_izuna_uchiha:1,char_sasuke_sarutobi:1,char_reto_kazekage:1,char_ishikawa_tsuchikage:1,char_byakuren_mizukage:1,char_first_raikage:1};
 var WS_CL={ // id: [name, land village, emblem, tier, [[headId, fromYear]...], roster]
- clan_senju:['Senju','village_konoha','🌳','kage',[['char_butsuma_senju',-99],['char_hashirama_senju',-5]],['char_hashirama_senju','char_tobirama_senju','char_toka_senju','char_butsuma_senju']],
- clan_uchiha:['Uchiha','village_konoha','🪭','kage',[['char_tajima_uchiha',-99],['char_madara_uchiha',-5]],['char_madara_uchiha','char_izuna_uchiha','char_hikaku_uchiha','char_naka_uchiha','char_naori_uchiha','char_tajima_uchiha']],
+ clan_senju:['Senju','village_konoha','🌳','kage',[['char_butsuma_senju',-99],['char_hashirama_senju',-6]],['char_hashirama_senju','char_tobirama_senju','char_toka_senju','char_butsuma_senju']],
+ clan_uchiha:['Uchiha','village_konoha','🪭','kage',[['char_tajima_uchiha',-99],['char_madara_uchiha',-6]],['char_madara_uchiha','char_izuna_uchiha','char_hikaku_uchiha','char_naka_uchiha','char_naori_uchiha','char_tajima_uchiha']],
  clan_uzumaki:['Uzumaki','village_uzushio','🌀','apex',[['char_ashina_uzumaki',-99]],['char_ashina_uzumaki','char_mito_uzumaki']],
  clan_sarutobi:['Sarutobi','village_konoha','🐒','kage',[['char_sasuke_sarutobi',-99]],['char_sasuke_sarutobi']],
  clan_sabaku:['Wind lords','village_suna','🏜️','kage',[['char_reto_kazekage',-99]],['char_reto_kazekage','char_shamon_kazekage']],
@@ -114,15 +114,15 @@ function wsFoe(cl,young){var e=WS_CL[cl],y=curYear(),pool=(e?e[5]:[]).filter(fun
   var c=CHAR[id],en=(c.techs||[]).some(function(x){return D.techs[x];})?stEnemy(c.name,id,t,adj):stEnemy(c.name,null,t,adj);en.cid=id;en.canon=1;en.wsClan=cl;return en;}
 
 /* ----- era picker, labels, Life-tab land names ----- */
-var WS_BY=-19;
+var WS_BY=-30;
 ERA_PICK.unshift({id:'warring',n:'Warring States era',by:WS_BY});
 ERAS.unshift([-9999,'Warring States era']);
-ER_INTRO.warring=['⚔️ The Warring States era','There are no hidden villages. Clans sell their swords to daimyō and kill each other for pay and revenge. Children fight beside their fathers, and most do not live to twenty. In the Land of Fire the Senju and the Uchiha have hated each other for generations.'];
-[[-18,'The Senju and the Uchiha clash again at the Naka River. Both clans bury children.'],[-16,'The Hagoromo swear their banners to the Uchiha.'],[-14,'A Fire daimyō hires the Senju; his rival hires the Uchiha. The price of a shinobi life drops again.'],
- [-12,'In the Land of Water, the Kaguya attack anyone who comes near their islands.'],[-11,'Word spreads of a Senju boy who can make trees grow from nothing.'],[-10,'The Uzumaki of the Land of Whirlpools seal their island behind whirlpools and barriers.'],
- [-9,'Children from both Senju and Uchiha die in the same week. Nobody counts them any more.'],[-8,'Stone, Wind, Water and Cloud lords gather clans under their banners.'],[-7,'The Uchiha boy Madara is said to have awakened the Sharingan early.'],
- [-5,'Butsuma Senju and Tajima Uchiha fall. Hashirama and Madara lead their clans now.'],[-4,'Hashirama Senju offers peace to the Uchiha. Madara refuses.'],[-3,'The Senju and the Uchiha fight for days at the Naka River. Neither side wins.'],
- [-2,'Izuna Uchiha is badly wounded by Tobirama Senju.'],[-1,'Madara Uchiha finally lays down his weapons. A truce with the Senju is sworn.']].forEach(function(n){if(ER_NEWS[n[0]]==null)ER_NEWS[n[0]]=n[1];});
+ER_INTRO.warring=['⚔️ The Warring States era','There are no hidden villages — thirty years of clan wars lie ahead before the first village is ever dreamed of. Clans sell their swords to daimyō and kill each other for pay and revenge. Children fight beside their fathers, and most do not live to twenty. In the Land of Fire the Senju and the Uchiha have hated each other for generations.'];
+[[-29,'The Senju and the Uchiha clash again at the Naka River. Both clans bury children.'],[-26,'The Hagoromo swear their banners to the Uchiha.'],[-23,'A Fire daimyō hires the Senju; his rival hires the Uchiha. The price of a shinobi life drops again.'],
+ [-21,'Two boys — one Senju, one Uchiha — are rumoured to skip stones across the Naka River in secret.'],[-19,'In the Land of Water, the Kaguya attack anyone who comes near their islands.'],[-18,'Children from both Senju and Uchiha die in the same week. Nobody counts them any more.'],
+ [-16,'Word spreads of a Senju youth who can make trees grow from nothing.'],[-14,'The Uzumaki of the Land of Whirlpools seal their island behind whirlpools and barriers.'],[-12,'The Uchiha prodigy Madara is said to have awakened the Sharingan on the battlefield.'],
+ [-10,'Stone, Wind, Water and Cloud lords gather clans under their banners.'],[-6,'Butsuma Senju and Tajima Uchiha fall. Hashirama and Madara lead their clans now.'],[-4,'Hashirama Senju offers peace to the Uchiha. Madara refuses.'],
+ [-3,'The Senju and the Uchiha fight for days at the Naka River. Neither side wins.'],[-2,'Izuna Uchiha is badly wounded by Tobirama Senju.'],[-1,'Madara Uchiha finally lays down his weapons. A truce with the Senju is sworn.']].forEach(function(n){if(ER_NEWS[n[0]]==null)ER_NEWS[n[0]]=n[1];});
 var _wsVname=vname;vname=function(v){if(wsOn()&&WS_LAND[v])return WS_LAND[v];return _wsVname.apply(this,arguments);};
 
 /* ----- ranks ----- */
@@ -211,7 +211,7 @@ function wsInherit(f){if(!f||f.id!=='f_father'||!f.charId||S.clan==='clanless'||
   var kids=S.family.filter(function(x){return x.sib&&x.alive&&x.age>=0;}).concat([{id:'me',sex:S.sex,age:S.age,alive:true,name:S.name}]),e=wsEldest(kids);
   if(e&&e.id==='me'){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();S.clanStanding=clamp((S.clanStanding||40)+10,0,100);log('👑 By birthright, as '+f.name+'\'s eldest '+(S.sex==='f'?'daughter':'son')+', you are now head of the '+cname(S.clan)+'.','good');}
   else if(e)log('👑 By birthright, your '+(e.role||'sibling').toLowerCase()+' '+e.name+' becomes head of the '+cname(S.clan)+'.','info');}
-var WS_LOGFIX=[[/\bat the Academy\b/g,'in the training camp'],[/\bthe Academy\b/g,'the training camp'],[/\bthe Raikage cliffs\b/g,'the Cloud cliffs'],[/died on a mission\./,'fell on the battlefield.'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
+var WS_LOGFIX=[[/\bat the Academy\b/g,'in the training camp'],[/\bthe Academy\b/g,'the training camp'],[/\bthe Raikage cliffs\b/g,'the Cloud cliffs'],[/died on a mission\./,'fell on the battlefield.'],[/passed the Ch[uū]nin Exam\b/g,'rose to War Captain'],[/\bCh[uū]nin Exam\b/g,'battlefield trial'],[/\bSpecial J[oō]nin\b/g,'War Captain'],[/\bGenin\b/g,'Clan Warrior'],[/\bCh[uū]nin\b/g,'War Captain'],[/\bJ[oō]nin\b/g,'Clan Heir'],[/\bANBU\b/g,'clan shadows'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
 var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c);};
 /* ----- idea 6: sibling grief (any era) ----- */
 var _wsFD=famDeath;famDeath=function(f){var was=f&&f.alive;var r=_wsFD.apply(this,arguments);if(was&&S&&S.alive)try{wsInherit(f);}catch(e){if(window.SL_DEBUG)throw e;}if(was&&f.sib&&S&&S.alive)try{wsGrief(f);}catch(e){if(window.SL_DEBUG)throw e;}return r;};

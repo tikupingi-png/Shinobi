@@ -39,7 +39,7 @@ function wFight(sp){if(wSpy)wSpy({combatSpec:sp});fight(sp);}
 function wClamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
 /* old saves: the pre-founding era is gone; a life that would still be before year 0 moves to year 0 (Founding era). Wrapped round fixTimeline so every load/age-up passes here. */
 function wMapEra(s){if(!s||typeof s!=='object')return s;var by=Number(s.by),age=Number(s.age);if(!isFinite(age))age=0;
-  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-19)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
+  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-30)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
   return s;}
 if(typeof fixTimeline==='function'&&!fixTimeline.ww){var wFix0=fixTimeline;fixTimeline=function(s){wMapEra(s);return wFix0(s);};fixTimeline.ww=1;}
 function wEnsure(s){s=s||S;if(!s)return s;
@@ -84,7 +84,7 @@ function wMission(w,foe){if(typeof addMerit==='function')addMerit(1); // p2d: wa
   var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';
   var en=(foe&&foe.id&&CHAR[foe.id]&&typeof stEnemy==='function')?stEnemy(foe.name,foe.id,rk):genEnemy(rk);
   if(foe&&foe.name){en.name=foe.name+' ('+vname(foe.village)+')';}
-  else if(!en.canon){var nm=typeof foe==='string'?foe:pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));en.name=(en.tough?'Veteran ':'')+nm;}
+  else if(!en.canon||w.id==='ww1'){if(w.id==='ww1'&&en.canon){en.canon=0;delete en.cid;}var nm=typeof foe==='string'?foe:pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));en.name=(en.tough?'Veteran ':'')+nm;}
   wFight({kind:'mission',title:'⚔️ War mission — '+en.name,enemy:en,lethal:true,deathChance:0.03,onEnd:function(res){
     if(!S.alive)return;
     if(res==='win'){missionSuccess(rk);S.rep+=2;log('⚔️ War mission won for your village ('+w.n+').','good');}

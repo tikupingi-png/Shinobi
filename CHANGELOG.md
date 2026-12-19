@@ -1,3 +1,8 @@
+## v0.5.131 — Warring States Village Founding Timing
+
+- **Era timing:** Warring States starts now begin about 30 years before the village is founded (Hashirama and Madara ~19 at founding), so you can actually arrive in and play through the clan era before Konoha forms. Updated clan-head, war, and tile-war timing plus the sengoku/tilewar/tl3 smoke tests to match.
+- **Fixes:** Warring States war reasons no longer mention a Kage summit before villages exist (now a clan-council insult), and the war-timeline smoke test matches character names as whole words (the one-letter Kumo ninja “C” was falsely matched inside “Civilians”). First Shinobi World War missions again always use generic, unnamed foes instead of canon fighters picked by the shared enemy generator.
+
 ## v0.5.130 — Warring States Era Bug Fixes
 
 - **Missions & exams:** Hid the Chūnin Exam button and exam-eligibility log in the Warring States era, made all mission/squad/tree/library/combat/year-summary rank locks and labels era-aware (showing `War Captain` / `Clan Heir` instead of `Needs Chūnin` / `Needs Jōnin`), and replaced the Academy-graduation mission gate hint with Warring States first-battle text.

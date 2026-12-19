@@ -19,10 +19,10 @@ const alive=(id,y)=>{const t=G.TL[id];return !!t&&y>=t[0]&&y<=t[1];};
 const [w1,w2,w3]=W.list;
 // 1. no Warring States anywhere in the built index, no era before the Founding era
 // v0.5.117: Tiku asked for the Warring States era back (sengoku.js): one start option at year -19, nothing earlier
-if(G.ERA_PICK.filter(e=>e.by<0).length!==1||G.ERA_PICK[0].by!==-19||!/warring/i.test(G.ERA_PICK[0].n))fail('era picker should have exactly one Warring States start at -19');
+if(G.ERA_PICK.filter(e=>e.by<0).length!==1||G.ERA_PICK[0].by!==-30||!/warring/i.test(G.ERA_PICK[0].n))fail('era picker should have exactly one Warring States start at -30');
 for(let y=-60;y<0;y++)if(G.eraName(y)!=='Warring States era')fail('year '+y+' label '+G.eraName(y));
-G.newLife({name:'X',clan:'clan_senju',village:'village_konoha',by:-40});if(G.curYear()!==-19||G.state().by!==-19)fail('life started before year -19: '+G.curYear());
-console.log('tl3 1: one Warring States start at -19, labels, newLife clamp: OK');
+G.newLife({name:'X',clan:'clan_senju',village:'village_konoha',by:-45});if(G.curYear()!==-30||G.state().by!==-30)fail('life started before year -30: '+G.curYear());
+console.log('tl3 1: one Warring States start at -30, labels, newLife clamp: OK');
 // 2. three wars on the year scale, each with its own label; interwar labels between them
 if(W.list.length!==3||![w1,w2,w3].every((w,i)=>w.n===['First','Second','Third'][i]+' Shinobi World War'))fail('war list '+JSON.stringify(W.list));
 if(!(w1.s>=0&&w1.e<=32&&w1.s<w1.e))fail('WW1 outside Hashirama-Tobirama era '+w1.s+'-'+w1.e);
@@ -35,7 +35,7 @@ for(let y=0;y<=62;y++){const w=W.at(y),want=[w1,w2,w3].find(x=>y>=x.s&&y<=x.e);i
 if(!/First Shinobi World War breaks out/.test(G.worldLines(w1.s).join())||!/Third Shinobi World War ends/.test(G.worldLines(w3.e).join()))fail('start/end world lines');
 console.log('tl3 2: Founding era, then WW1 '+w1.s+'-'+w1.e+', WW2 '+w2.s+'-'+w2.e+', WW3 '+w3.s+'-'+w3.e+' with their own year-bar + World-this-year labels and Interwar/Post-war labels between: OK');
 // 3. who appears: WW1 generic, WW2/WW3 canon fighters only while alive (events, missions, allies/foes, world lines)
-const names=D.chars.map(c=>[c.id,c.name]);const mentions=t=>names.filter(n=>t.indexOf(n[1])>=0).map(n=>n[0]);
+const names=D.chars.map(c=>[c.id,c.name]);const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const mentions=t=>names.filter(n=>new RegExp('(^|[^\\p{L}])'+esc(n[1])+'(?![\\p{L}])','u').test(t)).map(n=>n[0]);
 const modals=[];W.spy(m=>modals.push(m));
 function life(v,rank,by,age){G.newLife({name:'Z',clan:v==='village_iwa'?'clanless':'clan_senju',village:v,by:0});const S=G.state();S.by=by;S.age=age;S.rank=rank;S.level=20;W.ensure(S);return S;}
 const seenNames={};let foeFights=0;

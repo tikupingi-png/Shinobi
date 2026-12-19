@@ -17,7 +17,7 @@ var WP_WHY=[
  {k:'ore',w:function(a){return a==='village_iwa'?2:0;},t:function(a,b){return 'Iwa wants the iron and stone of '+vname(b)+'’s mountains.';}},
  {k:'revenge',w:function(){return 2;},t:function(a,b){return vname(a)+' wants revenge for the dead of the last war.';}},
  {k:'incident',w:function(){return 2;},t:function(a,b){return 'A border patrol from '+vname(b)+' killed a '+vname(a)+' envoy, or so '+vname(a)+' says.';}},
- {k:'insult',w:function(){return 1;},t:function(a,b){return 'The Kage of '+vname(a)+' was insulted at the last summit.';}},
+ {k:'insult',w:function(){return 1;},t:function(a,b){return (typeof wsOn==='function'&&wsOn())?'A clan head from '+vname(a)+' was insulted at the last clan council.':'The Kage of '+vname(a)+' was insulted at the last summit.';}},
  {k:'famine',w:function(a,b){return b==='village_konoha'?2:1;},t:function(a,b){return 'Famine in '+vname(a)+'’s land; '+vname(b)+'’s granaries are full.';}}];
 function wpWhy(a,b){var tot=0,L=WP_WHY.map(function(r){var n=r.w(a,b);tot+=n;return n;}),x=R()*tot;for(var i=0;i<L.length;i++){x-=L[i];if(x<0)return WP_WHY[i].t(a,b);}return WP_WHY[1].t(a,b);}
 function wpS(){if(!S)return null;if(!S.wp||typeof S.wp!=='object')S.wp={};return S.wp;}
