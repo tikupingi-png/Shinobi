@@ -1,0 +1,130 @@
+/* Shindai v0.5.151 — appearance is independent from life/save state. */
+:root[data-shindai-theme="navy"]{
+ color-scheme:dark;--bg:#101722;--surface:#172434;--card:#1c2a3a;--text:#f1f5fb;--muted:#a9b8cb;--border:#34495e;--accent:#65b5f2;--accent2:#61bce9;--gold:#e5be67;--gold2:#547d9d;--good:#67d8a1;--bad:#fa8492;
+ --primary:#246397;--primary-end:#183f65;--on-primary:#fff;--raised:#22364c;--track:#293c50;--pattern:rgba(127,178,221,.07);--shadow:#050b1480;--section-font:inherit;--ink:none;--crest-bg:#23405a;
+}
+:root[data-shindai-theme="ink"]{
+ color-scheme:light;--bg:#f4f1e8;--surface:#ebe8dd;--card:#fcfaf3;--text:#292a28;--muted:#5e625d;--border:#c9c5b8;--accent:#a13e36;--accent2:#366c85;--gold:#825e25;--gold2:#827968;--good:#3e7952;--bad:#a13e36;
+ --primary:#353632;--primary-end:#20221f;--on-primary:#fffdf5;--raised:#e8e4d8;--track:#d5d0c3;--pattern:rgba(40,40,36,.05);--shadow:#2d2b2218;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#f3eee1;
+}
+:root[data-shindai-theme="crimson"]{
+ color-scheme:dark;--bg:#141013;--surface:#20181d;--card:#282027;--text:#f7ede5;--muted:#bca9ac;--border:#53363d;--accent:#ed6b71;--accent2:#76bbe5;--gold:#e1b96d;--gold2:#a67a4c;--good:#69d4a0;--bad:#fa8c8d;
+ --primary:#9c2536;--primary-end:#61182a;--on-primary:#fff;--raised:#35242d;--track:#39282f;--pattern:rgba(236,168,113,.055);--shadow:#0a040890;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#4a2532;
+}
+:root[data-shindai-theme="indigo"]{
+ color-scheme:dark;--bg:#11111e;--surface:#1d2032;--card:#25283d;--text:#f1eefb;--muted:#b5b2cd;--border:#444760;--accent:#b1a2ed;--accent2:#83beeb;--gold:#d8bc84;--gold2:#7b79a6;--good:#76d6b1;--bad:#f59aac;
+ --primary:#6655a7;--primary-end:#40366e;--on-primary:#fff;--raised:#30334c;--track:#35364e;--pattern:rgba(180,167,241,.065);--shadow:#06061480;--section-font:Georgia,"Times New Roman",serif;--ink:none;--crest-bg:#36365b;
+}
+/* Compact, two-line identity block. The avatar is the existing clan glyph, never a face. */
+:root[data-shindai-theme] body{background:var(--bg);color:var(--text)}
+:root[data-shindai-theme] header{margin:8px 10px 0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;display:grid;grid-template-columns:45px minmax(0,1fr) 40px 40px;column-gap:9px;row-gap:7px;align-items:center;border:1px solid var(--border);border-radius:13px 13px 0 0;background-color:var(--surface);background-image:repeating-radial-gradient(ellipse at 98% -6%,transparent 0 7px,var(--pattern) 8px 9px,transparent 10px 17px);box-shadow:none}
+:root[data-shindai-theme] header .crest{grid-column:1;grid-row:1;width:43px;height:43px;border-radius:10px;background:var(--crest-bg);color:var(--accent);border:1.5px solid var(--gold2);box-shadow:none;font-family:Georgia,serif;font-size:23px}
+:root[data-shindai-theme] .hinfo{grid-column:2;grid-row:1;min-width:0}
+:root[data-shindai-theme] .hname{font-size:clamp(15px,4.3vw,19px);font-weight:760;letter-spacing:0;line-height:1.2}
+:root[data-shindai-theme] .hsub{font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+:root[data-shindai-theme] #hd-map{grid-column:3;grid-row:1;margin:0}
+:root[data-shindai-theme] #menu-btn{grid-column:4;grid-row:1}
+:root[data-shindai-theme] :is(#hd-map,#menu-btn){width:40px;height:43px;min-width:40px;min-height:43px;background:var(--raised);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:19px}
+:root[data-shindai-theme] .hright{grid-row:2;grid-column:1/-1;border-top:1px solid var(--border);padding-top:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;text-align:left;white-space:normal}
+:root[data-shindai-theme] .hright br{display:none}
+:root[data-shindai-theme] #hage{font-size:12px;flex:none}
+:root[data-shindai-theme] #hryo{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px 9px;font-size:11.5px;color:var(--muted);min-width:0}
+:root[data-shindai-theme] .hright .hr-r{display:inline;font-size:13px;color:var(--gold)}
+:root[data-shindai-theme] .hright .hr-c{display:inline;font-size:11px;letter-spacing:0}
+:root[data-shindai-theme] #yearbar{margin:0 10px;padding:7px 5px 7px 9px;background:var(--raised);border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:12px;line-height:1.35;color:var(--text);text-align:left}
+:root[data-shindai-theme] #yearbar .yb-y{flex:1;min-width:0;padding:0;white-space:normal;color:var(--text);text-shadow:none;font-weight:700}
+:root[data-shindai-theme] #yearbar .yb-y::before{display:none}
+:root[data-shindai-theme] #yearbar .yb-t{position:static;flex:none;gap:1px}
+:root[data-shindai-theme] #yearbar .yb-t button{font-size:17px;min-height:32px;min-width:31px;padding:3px;color:var(--text)}
+:root[data-shindai-theme] #bars{margin:8px 10px 0;padding:7px 9px 8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;gap:7px 10px}
+:root[data-shindai-theme] .bar{font-size:11px;font-weight:600;line-height:1.25}
+:root[data-shindai-theme] .bar .tr{height:6px;border:0;border-radius:3px;background:var(--track)}
+:root[data-shindai-theme] .bar .fi{border-radius:3px}
+:root[data-shindai-theme] #xpbox{border-top:1px solid var(--border);padding-top:7px;margin:0}
+:root[data-shindai-theme] .xplv{padding:4px 7px;border-radius:5px;border:1px solid var(--accent);background:var(--primary);color:var(--on-primary);font-size:11px}
+:root[data-shindai-theme] .xptr{height:19px;border:1px solid var(--border);border-radius:5px;background:var(--track)}
+:root[data-shindai-theme] .xpfi{background:linear-gradient(90deg,var(--primary),var(--accent))}
+:root[data-shindai-theme] .xptx{color:var(--text);text-shadow:0 0 3px var(--surface),0 0 4px var(--surface)}
+:root[data-shindai-theme] .xpsp{border-color:var(--border);background:var(--raised);color:var(--text);border-radius:6px}
+:root[data-shindai-theme] :is(.xpnext b,.xpgain){color:var(--accent)}
+:root[data-shindai-theme] .xpparts{color:var(--muted)}:root[data-shindai-theme] .xpparts .ok{color:var(--good)}
+:root[data-shindai-theme] #main:not(.tree){padding:12px 10px 20px;min-height:0}
+:root[data-shindai-theme] #main.tree{background:var(--bg)}
+:root[data-shindai-theme] .ev{position:relative;background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;padding:9px 11px;margin:0 0 7px;box-shadow:none}
+:root[data-shindai-theme] .ev.good{border-left-color:var(--good)}:root[data-shindai-theme] .ev.bad{border-left-color:var(--bad)}:root[data-shindai-theme] .ev.kg{border-left-color:var(--gold)}:root[data-shindai-theme] .ev.info{border-left-color:var(--accent2)}
+:root[data-shindai-theme] .ev .ag{font-size:10px;letter-spacing:.07em;color:var(--muted);margin:0 0 3px}
+:root[data-shindai-theme] .ev p{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+:root[data-shindai-theme] .ev .ag[hidden]{display:none}
+:root[data-shindai-theme] footer{margin:0;padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));gap:3px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -4px 18px var(--shadow)}
+:root[data-shindai-theme] #tabs,:root[data-shindai-theme] #tabs2{min-width:0;gap:1px}
+:root[data-shindai-theme] .tab{flex:1;min-width:0;min-height:45px;color:var(--muted);padding:4px 1px;border-radius:7px;font-size:clamp(9px,2.65vw,11px);font-weight:600;justify-content:center}
+:root[data-shindai-theme] .tab .ic{font-size:20px;filter:none}
+:root[data-shindai-theme] .tab.on{background:var(--raised);color:var(--accent)}
+:root[data-shindai-theme] #age-btn{width:53px;height:49px;min-width:53px;margin:0;border-radius:9px;border:1px solid var(--gold2);background:linear-gradient(150deg,var(--primary),var(--primary-end));box-shadow:0 3px 8px var(--shadow);color:var(--on-primary);font-family:inherit;font-weight:800;font-size:13px;letter-spacing:.3px}
+:root[data-shindai-theme] :is(h2,#mbox h3,.mn-top b,.wn-hn){font-family:var(--section-font);font-weight:750;color:var(--text);text-shadow:none;font-size:19px;letter-spacing:0}
+:root[data-shindai-theme] :is(#main h3,.p4-body h3,.wn-sec,.mn-st){color:var(--muted);font-family:inherit;letter-spacing:.08em}
+:root[data-shindai-theme] :is(#main h3,.p4-body h3,.wn-sec)::after{background:linear-gradient(90deg,var(--border),transparent)}
+:root[data-shindai-theme] :is(.card,.btn,.node,.wn-card,.wn-shop,.wn-tool,.wn-mc,.wn-sv,.wn-b,.wn-chip,.lib-row,.lib-sec,.lib-tier,.lib-btn,.lib-back,.kh-a,.cb-side,.cb-tab,.st-node,.st-branch,.p4-card){background:var(--card);border-color:var(--border);color:var(--text);box-shadow:none}
+:root[data-shindai-theme] :is(.card,.btn,.node){border-radius:9px}
+:root[data-shindai-theme] :is(.btn.pri,.wn-b.pri,.wn-go,.lib-tier.on,.lib-sec.on,.cb-tab.on,.wn-chip.on,.wn-tabs button.on,.mn-sub button.on,#mbox .btn.mn-close,#mbox .btn#bb-x){background:linear-gradient(var(--primary),var(--primary-end));border-color:var(--gold2);color:var(--on-primary);box-shadow:none}
+:root[data-shindai-theme] :is(.mn-sub,.mn-who,.wn-hero,.wn-big,.wn-tabs button,.wn-tool.on,.wn-mb i,.lib-title,.st-sheet,.wn-sheet){background:var(--raised);border-color:var(--border);box-shadow:none;color:var(--text)}
+:root[data-shindai-theme] :is(.mn-sub button,.chip.actchip, .wn-empty){background:var(--card);border-color:var(--border)}
+:root[data-shindai-theme] :is(.wn-atk,.wn-lab,.wn-pr,.wn-purse,.wn-bond,.lib-own){color:var(--gold)}
+:root[data-shindai-theme] :is(.wn-hn,.wn-sm b,.lib-n b){color:var(--text)}
+:root[data-shindai-theme] :is(.wn-sm,.lib-n small,.lib-req,.lib-info){color:var(--muted)}
+:root[data-shindai-theme] :is(.wn-dur,.cb-b .tr,.relbar,.wn-mb i){background:var(--track);border-color:var(--border)}
+:root[data-shindai-theme] .wn-mb i.f{background:var(--accent)}
+:root[data-shindai-theme] #menu .pn.mn-pn,:root[data-shindai-theme] #mbox,:root[data-shindai-theme] #create{background:var(--surface);color:var(--text);border-color:var(--border);box-shadow:none}
+:root[data-shindai-theme] #mbox .mt{color:var(--text)}
+:root[data-shindai-theme] #mbox .m-ft{background:var(--surface)}
+:root[data-shindai-theme] #mbox .m-ft .btn{box-shadow:none}
+:root[data-shindai-theme] :is(.mn-who,.mn-sub button,.wn-tabs button){border-color:var(--border)}
+:root[data-shindai-theme] :is(.p4-x,.mn-top .p4-x){color:var(--accent)!important}
+:root[data-shindai-theme] #main .btn .rk{background:var(--raised);border-color:var(--gold2);color:var(--gold)!important}
+:root[data-shindai-theme] .chip{background:var(--raised);border:1px solid var(--border);color:var(--muted)}
+:root[data-shindai-theme] .chip.ok{background:color-mix(in srgb,var(--good) 12%,var(--card));border-color:color-mix(in srgb,var(--good) 45%,var(--border));color:var(--good)}
+:root[data-shindai-theme] .chip.no{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:color-mix(in srgb,var(--bad) 45%,var(--border));color:var(--bad)}
+:root[data-shindai-theme] .chip.d{background:color-mix(in srgb,var(--gold) 12%,var(--card));color:var(--gold)}
+:root[data-shindai-theme] .node.have{border-left-color:var(--good)}:root[data-shindai-theme] .node.can{border-left-color:var(--gold)}
+:root[data-shindai-theme] .node button{background:var(--primary);color:var(--on-primary)}
+:root[data-shindai-theme] #toast{background:var(--primary-end);color:var(--on-primary)}
+/* Japanese ink: paper and graphite, contrasting red seal and horizontal brush line. */
+:root[data-shindai-theme="ink"] body{background:var(--bg) repeating-linear-gradient(3deg,transparent 0 7px,#403e3003 7px 8px)}
+:root[data-shindai-theme="ink"] header{border-radius:2px 2px 0 0;border-top:3px solid #383a35}
+:root[data-shindai-theme="ink"] header .crest{border-color:var(--accent);border-width:2px;border-radius:3px}
+:root[data-shindai-theme="ink"] #yearbar{border-radius:0 0 2px 2px}
+:root[data-shindai-theme="ink"] #bars{border-radius:3px}
+:root[data-shindai-theme="ink"] .ev{border-radius:2px;border-left-width:3px;background:var(--card)}
+:root[data-shindai-theme="ink"] .ev .ag{font-family:Georgia,serif;letter-spacing:.11em}
+:root[data-shindai-theme="ink"] #age-btn{border-radius:3px;border-color:#32342e;font-family:Georgia,serif;letter-spacing:.06em}
+:root[data-shindai-theme="ink"] .xpfi{background:linear-gradient(90deg,#7f827a,#a2a59c)}
+:root[data-shindai-theme="ink"] .tab.on{border-bottom:2px solid var(--accent)}
+:root[data-shindai-theme="ink"] select{background-image:none;padding-right:11px;appearance:auto}
+:root[data-shindai-theme="ink"] .cb-log{background:var(--card);border:1px solid var(--border);color:var(--text)}
+/* Special illustrated map/eye/gallery panels keep their original dark art palette for legibility. */
+:root[data-shindai-theme="ink"] :is(#mbox.mn-world,#mbox.mn-bingo,#jgal,.mk-wrap,.st-map,.st-canvas){--text:#f3ede1;--muted:#c0b6aa;--gold:#e5c27b;--surface:#201b1a;--card:#2a2523;--raised:#382e2a;--border:#6d5b45;--accent:#ec8580;--good:#7ad5a0;--bad:#fa9896;--accent2:#87c7ee;--track:#352e28;--primary:#784c36;--primary-end:#452d22;--gold2:#b88a52;color:var(--text);color-scheme:dark}
+:root[data-shindai-theme="ink"] :is(#mbox.mn-world,#mbox.mn-bingo,#jgal){background:var(--surface)}
+:root[data-shindai-theme="crimson"] header{border-top:2px solid var(--gold2)}
+:root[data-shindai-theme="crimson"] #age-btn{border-radius:13px;box-shadow:inset 0 1px 0 #f7bd9160,0 3px 10px var(--shadow)}
+:root[data-shindai-theme="indigo"] header{background-image:radial-gradient(circle at 88% 17%,#b1a2ed17 0 19px,transparent 20px),repeating-radial-gradient(ellipse at bottom right,transparent 0 7px,var(--pattern) 8px 9px,transparent 10px 17px)}
+:root[data-shindai-theme="indigo"] .ev{border-radius:12px}:root[data-shindai-theme="indigo"] #age-btn{border-radius:14px}
+/* Theme settings is a native dialog, never part of save/age-up modals. */
+.shindai-appearance{margin:auto;position:fixed;inset:auto 0 0;width:min(100%,520px);max-width:100%;max-height:88dvh;overflow:auto;padding:17px 15px calc(15px + env(safe-area-inset-bottom,0px));border:1px solid var(--border);border-radius:20px 20px 0 0;background:var(--surface);color:var(--text);box-shadow:0 -12px 38px #0005}
+.shindai-appearance::backdrop{background:#0009}
+.shindai-appearance-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.shindai-appearance-head h2{margin:0!important;font-family:inherit!important;font-size:19px!important;color:var(--text)!important}
+.shindai-appearance-head button{width:44px;height:44px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:20px}
+.shindai-appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.shindai-theme-option{text-align:left;min-width:0;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);padding:8px;display:flex;flex-direction:column;gap:5px;position:relative}
+.shindai-theme-option[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px;border-color:var(--accent)}
+.shindai-theme-option strong{font-size:14px;font-weight:760;line-height:1.3}
+.shindai-theme-option small{font-size:11px;line-height:1.3;color:var(--muted)}
+.shindai-theme-option .ap-selected{color:var(--accent);font-size:10px;font-weight:800;min-height:15px}
+.shindai-theme-preview{display:block;height:86px;background:var(--pv-bg);border-radius:6px;border:1px solid var(--pv-border);padding:6px;overflow:hidden}
+.shindai-theme-preview span{display:block;height:15px;border-radius:3px;background:var(--pv-card);border:1px solid var(--pv-border);margin:0 0 4px;position:relative}
+.shindai-theme-preview span:first-child{height:18px;border-left:5px solid var(--pv-accent)}
+.shindai-theme-preview span:nth-child(2){height:8px;background:linear-gradient(90deg,var(--pv-accent) 60%,var(--pv-card) 60%);border:0}
+.shindai-theme-preview span:last-child{height:12px;width:42%;margin:0 auto;background:var(--pv-accent);border:0}
+.shindai-appearance p{margin:12px 0 3px;color:var(--muted);font-size:12px;line-height:1.4}
+.shindai-appearance :focus-visible,#shindai-appearance-entry:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:350px){:root[data-shindai-theme] header{margin:5px 6px 0;padding-left:7px;padding-right:7px;column-gap:5px;grid-template-columns:38px minmax(0,1fr) 36px 36px}:root[data-shindai-theme] header .crest{width:36px;height:36px}:root[data-shindai-theme] :is(#hd-map,#menu-btn){width:36px;min-width:36px}:root[data-shindai-theme] #age-btn{width:47px;min-width:47px}:root[data-shindai-theme] #bars{margin:6px 6px 0}:root[data-shindai-theme] #yearbar{margin:0 6px}:root[data-shindai-theme] #yearbar .yb-t button{min-width:27px;font-size:15px}}

@@ -162,6 +162,8 @@ def write_index(js, meta):
         _f = os.path.join(src, _m + '.js')
         if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', open(_f, encoding='utf-8').read())
     html = html.replace('/*__CSS__*/', css)
+    html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
+    html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')
     html = html.replace('<!--__DATA__-->', '<script>' + js + '</script>')
     html = html.replace('<!--__GAME__-->', '<script>\n' + game + '\n</script>')
     with open(os.path.join(APP, 'index.html'), 'w', encoding='utf-8') as f: f.write(html)
