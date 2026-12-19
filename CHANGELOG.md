@@ -1,3 +1,6 @@
+## v0.5.160 — Jutsu invention and damage calculator
+- Design and name original attacks in Skills. Compare three chakra levels, then use your invention in combat.
+
 ## v0.5.159 — Forbidden scroll council hearings
 - Petition five named elders, persuade two, watch the roll call and study approved techniques after meeting mastery requirements.
 

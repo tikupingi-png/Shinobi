@@ -84,4 +84,4 @@ function petitionOpen(){
 mbForb=petitionOpen;
 var petitionClan=mnClanHTML;
 mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&S.age>=12?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
-if(!HEADLESS)document.addEventListener('click',function(e){if(!modalOn&&e.target.closest('[data-petition-open]'))petitionOpen();});
+if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.closest('[data-petition-open]'))petitionOpen();});
