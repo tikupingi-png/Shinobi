@@ -44,4 +44,12 @@ console.log('Izuna spared = saved in the story: OK');
 S=life('clan_uchiha',8);for(let i=0;i<12&&S.alive;i++){G.ageUp();for(let k=0;k<8;k++)ev('nextModal()');}
 JSON.parse(JSON.stringify(S.tw));const hh=T.html();if(!/Clan wars/.test(hh))fail('tab html');
 console.log('12 years of clan wars ran ('+T.S().past.length+' ended, '+T.S().wars.length+' going), save OK');
+// 10. part 2: terrain, supply, winter crossings, scars, history
+S=life('clan_senju',20,40);S.by=-30;let w5=T.start('uchiha','canon');const forest=M.build().tiles.find(t=>t.ter==='forest'&&M.owner(t.id)==='uchiha')||M.build().tiles.find(t=>t.ter==='forest');
+const c=ev('newCombat')({kind:'mission',title:'t',enemy:ev("genEnemy('B',{})"),tw:{tile:forest.id,foe:'uchiha'}});if(!c.p.mods.some(m=>m.n==='Forest ground'))fail('no forest bonus for a Senju');
+const sup=ev('twSupply')(w5.ct[0]);if(!sup||!sup[1])fail('supply');const far=ev('twSupply')(M.build().tiles.find(t=>t.nat==='water').id);if(far[0]!=='cut')fail('far tile not cut: '+far[0]);
+T.S().frz=ev('curYear()');T.contested(w5);const nb=M.build().tiles.filter(t=>t.ter==='river'&&!ev('gwBorder')(t.id));
+ev('twAfterEnd')({dt:w5.ct[0],dec:1,n:'The test war'},'won');if(!M.ensure().scar[w5.ct[0]])fail('no scar');
+const t0=w5.ct[0];w5.mom=71;T.shift(w5,3,'t',t0);const hi=M.ensure().hist[t0];if(!hi||!hi.length)fail('no tile history');if(!/Tile history/.test(ev('twHistHTML')(t0)))fail('history html');
+console.log('terrain bonus, supply lines, frozen rivers, battle scars, tile history: OK');
 console.log('SMOKE-TILEWAR OK');

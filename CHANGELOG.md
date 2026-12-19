@@ -1,3 +1,10 @@
+## v0.5.134 — Tile wars, part 2: terrain, seasons, supply lines, battle scars, tile history
+- 🌲 Terrain bonuses: fighting on ground that suits you gives +12% attack and +8% defence (forest: Senju, Wood Release, Land of Fire clans; mountains: Earth Release and Land of Earth; desert: Wind; misty coast: Water and the island clans; snow: Ice and Yuki; rain and rivers: Water). The enemy gets the same on their ground, so where you attack matters. Crossing a river to attack slows you. Every contested tile and the map's tile sheet tell you whose ground it is.
+- 🌸 Seasons: your three war actions a year are spring, summer and autumn. Winter slows the armies (the yearly push is halved). A harsh winter freezes the rivers: for that year frozen rivers are new crossings for map raids and invasions.
+- 🐎 Supply lines: the further a contested tile is from your clan seat (walking only through your side's land), the weaker your push there. Long lines and cut lines drain morale every year.
+- ⚔️ Battle scars: every decisive battle leaves a mark on the map for good (⚔️ and the battle's name when zoomed in).
+- 📜 Tile history: tap a tile to see whose old land it was and who took it, when and how.
+
 ## v0.5.133 — Founding era map polish & founded-village territory rendering
 - **Founding & village-era map border:** Replaced the per-tile dashed yellow honeycomb over all tiles of your village with a single outer territory perimeter (`geo.mine`) in `src/gmap.js`, keeping Land of Fire and all other nations clean at default zoom.
 - **Emblem & nation-kanji layout:** Fixed overlapping village crests and nation kanji in village mode (nudging large-nation crests clear of kanji labels, suppressing duplicate small-nation kanji behind hidden-village crests, removing fake village crests on non-village lands such as Land of Sound before Year 50, Rivers, and Hot Water, and hiding the Otogakure landmark before Year 50 and village-capital landmarks in Warring States).
