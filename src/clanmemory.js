@@ -1,5 +1,6 @@
 // Family records outrank the provisional birth roll. Death never changes ancestry.
 function clanRepair(s){
+  if(s.pol&&!s.pol.birthChecked){cbBirth(s);s.pol.birthChecked=true;}
   if(!s.clan||s.clan==='clanless'||!s.pol)return;
   var tree=s.tree||{},me=tree[s.myNode],f=typeof WS_FAM!=='undefined'&&WS_FAM[s.clan],w=typeof WS_CL!=='undefined'&&WS_CL[s.clan];
   var ids=(f?[f.fa].concat(f.sib):[]).concat(w?w[4].map(function(a){return a[0];}):[]);
@@ -139,3 +140,17 @@ if(typeof document!=='undefined'&&document.addEventListener){
     else if(cbAct(el.getAttribute('data-cb-act'))&&el.getAttribute('data-cb-act')==='duel'){save();}
   });
 }
+// The mixed-heritage pass can rename a parent after earlyBirth has logged them.
+function cbBirth(s){
+  if(!s||!Array.isArray(s.family)||!Array.isArray(s.log))return;
+  var fa=s.family.find(function(p){return p.id==='f_father';}),mo=s.family.find(function(p){return p.id==='f_mother';});
+  if(!fa||!mo||!fa.name||!mo.name)return;
+  var entry=s.log.find(function(l){return l.a===0&&typeof l.t==='string'&&l.t.startsWith('👨‍👩‍👧 You were born in ')&&l.t.includes(' Your parents are ');});
+  if(entry)entry.t=entry.t.replace(/ Your parents are .*?\.(?= You have |$)/,function(){return ' Your parents are '+fa.name+' and '+mo.name+'.';});
+}
+var cbStart=newLife;
+newLife=function(){
+  var result=cbStart.apply(this,arguments);
+  if(S){cbBirth(S);clanRepair(S);if(!HEADLESS){save();render();}}
+  return result;
+};
