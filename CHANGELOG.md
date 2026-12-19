@@ -1,3 +1,6 @@
+## v0.5.128 — Warring States fix
+- No Seven Swordsmen of the Mist trials before year 0 (Kirigakure does not exist yet in the Warring States).
+
 ## v0.5.127 — Founding the villages + Hokage election
 - 🏯 Village founding opens only when the Warring States end: locked before year 0, open from year 0 to 12 (the years the hidden villages are founded). You need to be a clan head (or own-clan founder), 18+, and win the 📜 daimyō's charter (pay 30,000 ryō, reputation 30+, or swear your clan to his army).
 - 🍃 Co-found Konoha with Hashirama and Madara (Konoha, years 0-3) → 🗳️ Hokage election: every clan of the village votes. Your relations, allies, vassals, fusions and marriage bonds win votes; the rest go to Hashirama (and the Uchiha to Madara while he is there). Win and you are the First Hokage; lose and you sit on the founding council.

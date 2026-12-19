@@ -160,6 +160,7 @@ var _wsPCE=pickClanEvent;pickClanEvent=function(){if(!wsOn())return _wsPCE.apply
 var WS_RLAB={'Special Jōnin':'War Captain','Genin':'Clan Warrior','Chūnin':'War Captain','Jōnin':'Clan Heir','ANBU':'Clan Heir','Kage':'Clan Head'};
 var _wsFD0=fmData;fmData=function(){var d=_wsFD0.apply(this,arguments);if(wsOn()&&d){d.rank=String(d.rank||'').replace(/Special Jōnin|Genin|Chūnin|Jōnin|ANBU|Kage/g,function(x){return WS_RLAB[x];});d.kt='Clan Head';}return d;};
 var _wsPY=politicsYear;politicsYear=function(){if(wsOn())return;return _wsPY.apply(this,arguments);};
+var _wsSY=swYear;swYear=function(){if(wsOn())return;return _wsSY.apply(this,arguments);}; /* the Seven Swordsmen belong to Kirigakure, which does not exist yet */
 var _wsWY=warsYear;warsYear=function(){if(wsOn())return;return _wsWY.apply(this,arguments);};
 
 /* ----- real canon families ----- */
