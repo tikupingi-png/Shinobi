@@ -1,3 +1,13 @@
+## v0.5.118 — 500-tile world map
+- New world map (🗺️ in the header): about 500 real land tiles drawn on a sharp canvas. Drag to move, pinch or mouse-wheel to zoom, plus + / − / ⌖ buttons. Smooth on phones (the map is drawn once and moved, not redrawn every frame).
+- Dark ink ocean, parchment lands and gold coasts and nation borders. Nations always stay split the canon way: Fire 120 tiles, Earth 90, Wind 85, Lightning 75 (with Turtle Island), Water 45 islands, Whirlpools 10, and 75 tiles of small lands (Rain, Grass, Waterfalls, Sound/Rice Fields, Snow & Frost, Hot Water, Rivers & Valleys, Waves, Stone).
+- Every tile belongs to a clan (39 clans: Senju, Uchiha, Uzumaki, Hyūga, Namikaze, Hagoromo, Sarutobi, Shimura, Nara, Akimichi, Yamanaka, Kaguya, Yuki, Hōzuki, Chinoike and more), tinted in the clan colour with its crest on the map.
+- Every tile has a terrain type (forest, mountains, plains, desert, misty coast, snow, rain, river) for the coming terrain bonuses.
+- Zoom detail: zoomed out shows nation kanji, gold borders and big clan crests; zoomed in shows every tile border, tile names, a crest on each tile, landmarks (Naka River, Valley of the End, Tanzaku Quarters, Turtle Island, Great Naruto Bridge...), pulsing red frontline tiles in wars, and the Tailed Beasts (wild and glowing before the first Kage Summit, sealed at their village after).
+- Tap any tile: a bottom sheet shows the tile, nation, terrain, controlling clan with crest, clan head with power tier (Apex, Kage tier, Elite, Normal), relations (War, Feud, Truce, Ally, Vassal), garrison, and actions: 🔭 Scout, ⚔️ Raid / Conquer a border tile (win the fight and the tile flips to your crest live on the map), 🤝 Diplomacy (or demand vassalage), 🕵️ Spy. Allies are never targets; Uzumaki never raid Uzushio while it stands; hidden villages only fall in wars.
+- 3 map actions a year. Village war fronts now also push border tiles on the map each year.
+- The old painted map tab is gone (replaced); Villages, Wars and Forces stay as buttons on the new map. Test: tools/smoke-gmap.js.
+
 ## v0.5.117 — Squad in war battles + clutch carry fixes
 - War team battles (front attacks and all-out battles) now send your real active unit first: your Genin cell and sensei, strike squad, ANBU cell or Kage guard, with each teammate's real power and any eye you gifted them. The rest of the war party fills up behind them.
 - Clutch carry in war only makes you fight the enemies your squad did NOT beat (before, it also counted enemies your teammates had already defeated).
