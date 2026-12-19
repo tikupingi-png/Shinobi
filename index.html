@@ -2326,7 +2326,7 @@ function fallbackFx(t){ // techniques whose data has no usable combat effect (Ma
   return [{k:'h',v:v}];
 }
 function mkMove(id){
-  var t=D.techs[id]; if(!t)return null;
+  var t=D.techs[id]; if(!t||t.g==='passive')return null;
   var fx=funcFx(t.e)?t.e:(t.e||[]).filter(function(e){return e.k!=='v';}).concat(fallbackFx(t)); if(!(t.e||[]).length&&!fx.length)return null;
   if(!funcFx(t.e)&&(t.e||[]).some(function(e){return e.k==='v';}))fx=fx.concat((t.e||[]).filter(function(e){return e.k==='v';}));
   return {id:'t:'+id,tid:id,name:t.n,rank:t.r,cat:t.g||'off',cost:t.c!=null?t.c:CC_DEF[t.r],cd:t.cd!=null?t.cd:CD_DEF[t.r],fx:fx,desc:t.d,el:techEl(t)};
@@ -2358,7 +2358,7 @@ function playerFighter(){
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
-  if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
+  f.impact154=!!(seen.tq_sg_strength||S.learned.sg_heal_str);if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
   var iv=inv(),gw=iv.gear||{};
   if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.armor){var ah=Math.round(f.maxhp*gw.armor.v/100);f.maxhp+=ah;f.hp+=ah;} if(gw.charm)f.dodge+=gw.charm.v;
   (iv.buffs||[]).forEach(function(b){if(b.f>0)f.mods.push({k:b.k,v:b.v,t:99,n:b.n,fight:1});});
@@ -2426,7 +2426,7 @@ function enemyFighter(en){
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
-  dbvEnemy(f,en,rk);
+  f.impact154=!!seen.tq_sg_strength||en.cid==='char_tsunade_senju';dbvEnemy(f,en,rk);
   if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }
@@ -2444,7 +2444,7 @@ function dealDamage(c,att,def,power,scale,noDodge){
   if(def.phase>0){def.phase=0;def.phasedHit=true;return {dmg:0,dodged:true,phased:true};} // p2e: Kamui / Void Slip: the hit passes through
   if(!noDodge&&hasSts(att,'blind')&&R()<0.35){(c.dbvN||c.log).push('🕶️ '+(att.isP?'You swing':att.name+' swings')+' blindly and miss'+(att.isP?'':'es')+'.');return {dmg:0,dodged:true,blind:true};}
   var stat=att.st[scale]!=null?att.st[scale]:att.st.ninjutsu;
-  var dmg=power*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
+  var dmg=power*ampSage154(att)*ampPassive154(att,scale)*(att.amp154||1)*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
   var ex=expoOf(def); // dbv: a stunned / paralysed / trapped target cannot dodge and takes bonus damage
   var dp=def.dodge+modSum(def,'dodge')+(def.speed-att.speed)*0.4+5; if(def.fore){dp=85;} dp=clamp(dp,2,def.fore?85:50);
   if(ex>1&&!def.fore)dp=def.isP?dp*0.5:2;
@@ -2611,7 +2611,7 @@ function effChips(f){
   return h?'<div class="cb-fx">'+h+'</div>':'';
 }
 function sideHTML(f){return '<div class="cb-side'+(f.flash?' flash':'')+'"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
-  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.isP?'':foeChips(f))+'</div>';}
+  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.impact154?'<span class="chip ok">Passive · +30% taijutsu</span>':'')+(f.isP?'':foeChips(f))+'</div>';}
 function catItems(c){ // everything the player has, grouped by category (empty categories are hidden)
   var L=legal(c,c.p),ready={};L.forEach(function(x){ready[x.id]=x;});
   var g={off:[],buf:[],def:[],deb:[],hea:[],eye:[]};
@@ -2630,15 +2630,16 @@ function showCombat(c){
   else{
     var g=catItems(c),tabs=['off','buf','def','deb','hea','eye'].filter(function(k){return g[k].length;});
     c.ui=c.ui||{cat:'off'}; if(tabs.indexOf(c.ui.cat)<0)c.ui.cat=tabs[0];
-    h+='<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
+    h+=ampBar154(c)+'<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
     h+='<div class="cb-tech">'+g[c.ui.cat].map(function(it){var x=it.x,m=x.move,base=it.base,eImg=x.eye&&x.eye.img?'<img class="ms-eye-ico ms-eye-btn" src="'+x.eye.img+'" alt="'+esc(x.eye.name)+'">':'';
-      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(catDesc(m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
+      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(ampDescription154(c,m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
     h+='<div class="cb-grid" style="margin-top:8px"><button class="btn cbtn" data-cb="flee">🏃 Flee</button><button class="btn cbtn" id="cb-auto">⏩ Auto-resolve</button></div>';
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){step(c,b.getAttribute('data-cb'));showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.cat=b.getAttribute('data-ct');showCombat(c);};});
-  var au=$('cb-auto');if(au)au.onclick=function(){autoResolve(c);showCombat(c);};
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-spend154]'),function(b){b.onclick=function(){c.channel154=Number(b.getAttribute('data-spend154'));showCombat(c);};});
+  var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
   var dn=$('cb-done');if(dn)dn.onclick=function(){save();nextModal();};
 }
 /* fight entry points */
@@ -3100,7 +3101,7 @@ function dbvStatus(c,att,def,fx){
   if(isCtl&&(def.skip>0||(def.ctlImm||0)>0||(info.k==='ctl'&&hasSts(def,'ctl')))){c.log.push('🛡 '+(def.isP?'You shake':def.name+' shakes')+' off the '+info.lab.replace(/^in a /,'')+' effect.');return;}
   var A=who(def),V=isAre(def);
   if(info.k==='dot'){
-    var pct=clamp(info.dot*(1+0.15*(dur-2)),0.03,0.07),d=null;
+    var pct=clamp(info.dot*(1+0.15*(dur-2)),0.03,0.07)*ampSage154(att),d=null;
     def.dots.forEach(function(x){if(x.id===id)d=x;});
     if(d){d.t=Math.max(d.t,dur);d.pct=Math.max(d.pct,pct);}
     else{if(def.dots.length>=3)def.dots.shift();def.dots.push({id:id,pct:pct,t:dur,ic:info.ic,lab:info.lab});}
@@ -7398,7 +7399,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.155';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.156';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9586,7 +9587,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     var pct=Math.min(0.28,Math.max(0.08,(350*bMult)/Math.max(1,o.maxhp)));
     var bTurns=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'black_flame',pct:pct,t:bTurns,ic:'⚫',lab:'black flames'});
+    o.dots.push({id:'black_flame',pct:pct*ampSage154(f),t:bTurns,ic:'⚫',lab:'black flames'});
     txt.push('unstoppable black flames ('+bTurns+' turns'+(b.emsPeak?', guard incinerated':'')+')');
   }else if(k==='shaper'){
     // Sasuke R: Kagutsuchi — flame spikes (+30%/50%/65% vs burning foes) + blazing flame shield
@@ -9705,7 +9706,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     var bp=Math.min(0.24,Math.max(0.07,(b.emsPeak?420:b.sig?370:320)/Math.max(1,o.maxhp)));
     var blT=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'ms_bleed',pct:bp,t:blT,ic:'🩸',lab:'deep bleed'});
+    o.dots.push({id:'ms_bleed',pct:bp*ampSage154(f),t:blT,ic:'🩸',lab:'deep bleed'});
     var defSh=b.emsPeak?-60:b.sig?-45:-30;
     addMod(o,'def',defSh,3);
     txt.push('shield pierced — massive bleed ('+blT+'t) & '+defSh+'% armor shred');
@@ -9912,7 +9913,7 @@ var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var
     if(m.t<=0){f.mode=null;f.sageOn=0;c.log.push('💨 '+(f.isP?'Your':f.name+'’s')+' '+({lightning:'Lightning Chakra Mode',sage:'Sage Mode',bijuu:'Tailed Beast Mode'})[m.k]+' fades.');}}
   return r;};
 var _mdDD=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var m=att&&att.mode,p=power;
-  if(m&&!m.gather){if(m.all)p*=m.all;if(m.tai&&scale==='taijutsu')p*=m.tai;}
+  if(m&&!m.gather){if(m.all&&m.k!=='sage')p*=m.all;if(m.tai&&scale==='taijutsu')p*=m.tai;}
   if(def&&def.mode&&def.mode.take)p*=def.mode.take;return _mdDD.call(this,c,att,def,p,scale,noDodge);};
 try{combatAPI.legal=legal;}catch(e){}
 
@@ -15548,7 +15549,7 @@ doAction=function(c,f,o,act){
         var bonus=0;
         if(sjIsHighChakraFoe(o)&&o.hp>0){
           var mult=(o.mode&&o.mode.k==='bijuu')?0.9:0.55;
-          bonus=Math.max(20,Math.round(basePow(f.lv)*mult*woodSageBoost));
+          bonus=Math.round(Math.max(20,basePow(f.lv)*mult)*ampSage154(f));
           var shCut=0;
           if(o.shield>0){shCut=Math.min(o.shield,bonus);o.shield-=shCut;}
           var hpCut=Math.max(0,bonus-shCut);
@@ -22124,6 +22125,71 @@ mnClanHTML=function(){
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
   if(!modalOn&&S&&e.target.closest&&e.target.closest('[data-sage154]'))pathOpen154();
 });
+
+// Cost is local to one cast. Never mutate the shared technique database with a player's charge.
+function ampSage154(f){return (typeof sgActive154==='function'?sgActive154(f):f.mode&&f.mode.k==='sage'&&!f.mode.gather&&f.mode.t>0)?1.5:1;}
+function ampPassive154(f,scale){return scale==='taijutsu'&&f.impact154?1.30:1;}
+function ampRate154(c){return c.channel154===2||c.channel154===4?c.channel154:1;}
+function ampScale154(f,rate){
+  var efficient=clamp(Number(f.st.chakra_control)||0,0,100)/100;
+  return 1+(rate===4?2:rate===2?1:0)*(.5+.3*efficient);
+}
+function ampEligible154(m){
+  return !!(m&&m.cost>0&&m.tid&&!/^tq_wn/.test(m.tid)&&m.fx&&m.fx.some(function(e){return e.k==='d'&&e.p>0;}));
+}
+// Only direct damage scales with extra chakra. All other effects keep their original values.
+function ampDescription154(c,m){
+  var f=c.p,rate=ampEligible154(m)?ampRate154(c):1,i=0;
+  var hits=(m.fx||[]).filter(function(e){return e.k==='d';});
+  return catDesc(m).replace(/dmg [0-9]+/g,function(original){
+    var e=hits[i++];if(!e)return original;
+    var stat=f.st[e.s]!=null?f.st[e.s]:f.st.ninjutsu;
+    var power=e.p*ampScale154(f,rate)*ampSage154(f)*ampPassive154(f,e.s)*(.6+stat*.008);
+    return 'power '+Math.round(power);
+  });
+}
+function ampBar154(c){
+  var f=c.p;
+  if(!f.moves.some(ampEligible154))return '';
+  var r=ampRate154(c);
+  return '<div style="display:flex;align-items:center;gap:4px;margin:6px 0;font-size:13px"><b style="flex:1">Chakra</b>'+[1,2,4].map(function(v){
+    return '<button class="btn'+(r===v?' pri':'')+'" style="width:auto;padding:9px 10px;font-size:13px" data-spend154="'+v+'" aria-pressed="'+(v===r)+'">'+v+'×'+(v>1?' · +'+Math.round(100*(ampScale154(f,v)-1))+'%':'')+'</button>';
+  }).join('')+'</div><div class="muted" style="font-size:12px">Next damaging jutsu · Power before defenses, gear and critical hits.</div>';
+}
+var ampCat154=catItems;
+catItems=function(c){
+  var groups=ampCat154.apply(this,arguments),rate=ampRate154(c);
+  if(rate>1)Object.keys(groups).forEach(function(k){groups[k].forEach(function(it){
+    var m=it.x.move;
+    if(!ampEligible154(m))return;
+    it.x.cost=m.cost*rate;
+    if(it.ok&&it.x.cost>c.p.ch){it.ok=false;it.why='lower chakra spend';}
+  });});
+  return groups;
+};
+var ampDo154=doAction;
+doAction=function(c,f,o,act){
+  if(!f.isP||ampRate154(c)===1||typeof act!=='string'||act.indexOf('t:')!==0||hasSts(f,'seal'))return ampDo154.apply(this,arguments);
+  var m=f.moves.find(function(x){return x.id===act;});
+  if(!ampEligible154(m))return ampDo154.apply(this,arguments);
+  var cost=m.cost,rate=ampRate154(c);
+  if(f.ch<cost*rate){c.log.push('Insufficient chakra. Lower the spend.');return;}
+  c.channel154=1;
+  try{
+    m.cost=cost*rate;
+    f.amp154=ampScale154(f,rate);
+    c.log.push('Channeled '+m.cost+' chakra into '+m.name+' (+'+Math.round(100*(f.amp154-1))+'% power).');
+    return ampDo154.apply(this,arguments);
+  }finally{m.cost=cost;delete f.amp154;}
+};
+combatAPI.doAction=doAction;
+var ampTech154=D.techs.tq_sg_strength;
+if(ampTech154){
+  ampTech154.d='Passive · +30% damage to every taijutsu strike. No activation or chakra cost.';
+  ampTech154.c=0; ampTech154.cd=0; ampTech154.p=0; ampTech154.e=[]; ampTech154.g='passive';
+  var ampNode154=OPEN_BY_ID.sg_heal_str;
+  if(ampNode154)ampNode154.name='Chakra-Enhanced Strength · Passive (+30% taijutsu)';
+}
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

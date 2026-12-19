@@ -34,7 +34,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     var pct=Math.min(0.28,Math.max(0.08,(350*bMult)/Math.max(1,o.maxhp)));
     var bTurns=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'black_flame',pct:pct,t:bTurns,ic:'⚫',lab:'black flames'});
+    o.dots.push({id:'black_flame',pct:pct*ampSage154(f),t:bTurns,ic:'⚫',lab:'black flames'});
     txt.push('unstoppable black flames ('+bTurns+' turns'+(b.emsPeak?', guard incinerated':'')+')');
   }else if(k==='shaper'){
     // Sasuke R: Kagutsuchi — flame spikes (+30%/50%/65% vs burning foes) + blazing flame shield
@@ -153,7 +153,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     var bp=Math.min(0.24,Math.max(0.07,(b.emsPeak?420:b.sig?370:320)/Math.max(1,o.maxhp)));
     var blT=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'ms_bleed',pct:bp,t:blT,ic:'🩸',lab:'deep bleed'});
+    o.dots.push({id:'ms_bleed',pct:bp*ampSage154(f),t:blT,ic:'🩸',lab:'deep bleed'});
     var defSh=b.emsPeak?-60:b.sig?-45:-30;
     addMod(o,'def',defSh,3);
     txt.push('shield pierced — massive bleed ('+blT+'t) & '+defSh+'% armor shred');

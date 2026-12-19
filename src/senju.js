@@ -149,7 +149,7 @@ doAction=function(c,f,o,act){
         var bonus=0;
         if(sjIsHighChakraFoe(o)&&o.hp>0){
           var mult=(o.mode&&o.mode.k==='bijuu')?0.9:0.55;
-          bonus=Math.max(20,Math.round(basePow(f.lv)*mult*woodSageBoost));
+          bonus=Math.round(Math.max(20,basePow(f.lv)*mult)*ampSage154(f));
           var shCut=0;
           if(o.shield>0){shCut=Math.min(o.shield,bonus);o.shield-=shCut;}
           var hpCut=Math.max(0,bonus-shCut);

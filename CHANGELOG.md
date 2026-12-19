@@ -1,3 +1,6 @@
+## v0.5.156 — Chakra spending and passive strength
+- Choose 1×, 2× or 4× chakra for direct attacks. Chakra-Enhanced Strength is passive. Apply Sage damage once.
+
 ## v0.5.155 — Summoning contracts and Sage trials
 - Choose from ten contracts with clan introductions and progress through three trials.
 

@@ -29,7 +29,7 @@ function fallbackFx(t){ // techniques whose data has no usable combat effect (Ma
   return [{k:'h',v:v}];
 }
 function mkMove(id){
-  var t=D.techs[id]; if(!t)return null;
+  var t=D.techs[id]; if(!t||t.g==='passive')return null;
   var fx=funcFx(t.e)?t.e:(t.e||[]).filter(function(e){return e.k!=='v';}).concat(fallbackFx(t)); if(!(t.e||[]).length&&!fx.length)return null;
   if(!funcFx(t.e)&&(t.e||[]).some(function(e){return e.k==='v';}))fx=fx.concat((t.e||[]).filter(function(e){return e.k==='v';}));
   return {id:'t:'+id,tid:id,name:t.n,rank:t.r,cat:t.g||'off',cost:t.c!=null?t.c:CC_DEF[t.r],cd:t.cd!=null?t.cd:CD_DEF[t.r],fx:fx,desc:t.d,el:techEl(t)};
@@ -61,7 +61,7 @@ function playerFighter(){
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
   var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
-  if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
+  f.impact154=!!(seen.tq_sg_strength||S.learned.sg_heal_str);if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
   var iv=inv(),gw=iv.gear||{};
   if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.armor){var ah=Math.round(f.maxhp*gw.armor.v/100);f.maxhp+=ah;f.hp+=ah;} if(gw.charm)f.dodge+=gw.charm.v;
   (iv.buffs||[]).forEach(function(b){if(b.f>0)f.mods.push({k:b.k,v:b.v,t:99,n:b.n,fight:1});});
@@ -129,7 +129,7 @@ function enemyFighter(en){
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
   var f=newFighter({name:en.name,lv:en.lv,st:st,b:kgBonus(en.kg||[],{}),moves:moves,kgs:en.kg||[],dmgBonus:en.dmgBonus||0});
-  dbvEnemy(f,en,rk);
+  f.impact154=!!seen.tq_sg_strength||en.cid==='char_tsunade_senju';dbvEnemy(f,en,rk);
   if(en.mku&&en.mku.length)f.mku=en.mku.slice(); // p2e: canon Mangekyō owners fight with their canon powers
   return f;
 }
@@ -147,7 +147,7 @@ function dealDamage(c,att,def,power,scale,noDodge){
   if(def.phase>0){def.phase=0;def.phasedHit=true;return {dmg:0,dodged:true,phased:true};} // p2e: Kamui / Void Slip: the hit passes through
   if(!noDodge&&hasSts(att,'blind')&&R()<0.35){(c.dbvN||c.log).push('🕶️ '+(att.isP?'You swing':att.name+' swings')+' blindly and miss'+(att.isP?'':'es')+'.');return {dmg:0,dodged:true,blind:true};}
   var stat=att.st[scale]!=null?att.st[scale]:att.st.ninjutsu;
-  var dmg=power*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
+  var dmg=power*ampSage154(att)*ampPassive154(att,scale)*(att.amp154||1)*(0.6+stat/100*0.8)*clamp(1+modSum(att,'atk')/100,0.4,1.8)*(1+att.kgAtk)*(0.9+R()*0.2);
   var ex=expoOf(def); // dbv: a stunned / paralysed / trapped target cannot dodge and takes bonus damage
   var dp=def.dodge+modSum(def,'dodge')+(def.speed-att.speed)*0.4+5; if(def.fore){dp=85;} dp=clamp(dp,2,def.fore?85:50);
   if(ex>1&&!def.fore)dp=def.isP?dp*0.5:2;
@@ -314,7 +314,7 @@ function effChips(f){
   return h?'<div class="cb-fx">'+h+'</div>':'';
 }
 function sideHTML(f){return '<div class="cb-side'+(f.flash?' flash':'')+'"><b>'+esc(f.name)+'</b> <span class="muted">Lv '+f.lv+'</span>'+bar2('❤️',f.hp,f.maxhp,'var(--bad)')+bar2('🔵',f.ch,f.maxch,'var(--accent2)')+
-  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.isP?'':foeChips(f))+'</div>';}
+  (f.shield>0?'<span class="chip ok">🛡 '+Math.round(f.shield)+'</span>':'')+(f.skip>0&&!(f.sts||[]).some(function(s){return s.k==='ctl';})?'<span class="chip no">stunned</span>':'')+(f.isP&&f.strain>0&&!hasKG('kg_eternal_mangekyo_sharingan')?'<span class="chip d">👁 strain '+Math.round(f.strain)+'</span>':'')+effChips(f)+(f.impact154?'<span class="chip ok">Passive · +30% taijutsu</span>':'')+(f.isP?'':foeChips(f))+'</div>';}
 function catItems(c){ // everything the player has, grouped by category (empty categories are hidden)
   var L=legal(c,c.p),ready={};L.forEach(function(x){ready[x.id]=x;});
   var g={off:[],buf:[],def:[],deb:[],hea:[],eye:[]};
@@ -333,15 +333,16 @@ function showCombat(c){
   else{
     var g=catItems(c),tabs=['off','buf','def','deb','hea','eye'].filter(function(k){return g[k].length;});
     c.ui=c.ui||{cat:'off'}; if(tabs.indexOf(c.ui.cat)<0)c.ui.cat=tabs[0];
-    h+='<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
+    h+=ampBar154(c)+'<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
     h+='<div class="cb-tech">'+g[c.ui.cat].map(function(it){var x=it.x,m=x.move,base=it.base,eImg=x.eye&&x.eye.img?'<img class="ms-eye-ico ms-eye-btn" src="'+x.eye.img+'" alt="'+esc(x.eye.name)+'">':'';
-      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(catDesc(m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
+      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(ampDescription154(c,m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
     h+='<div class="cb-grid" style="margin-top:8px"><button class="btn cbtn" data-cb="flee">🏃 Flee</button><button class="btn cbtn" id="cb-auto">⏩ Auto-resolve</button></div>';
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){step(c,b.getAttribute('data-cb'));showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.cat=b.getAttribute('data-ct');showCombat(c);};});
-  var au=$('cb-auto');if(au)au.onclick=function(){autoResolve(c);showCombat(c);};
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-spend154]'),function(b){b.onclick=function(){c.channel154=Number(b.getAttribute('data-spend154'));showCombat(c);};});
+  var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
   var dn=$('cb-done');if(dn)dn.onclick=function(){save();nextModal();};
 }
 /* fight entry points */
@@ -803,7 +804,7 @@ function dbvStatus(c,att,def,fx){
   if(isCtl&&(def.skip>0||(def.ctlImm||0)>0||(info.k==='ctl'&&hasSts(def,'ctl')))){c.log.push('🛡 '+(def.isP?'You shake':def.name+' shakes')+' off the '+info.lab.replace(/^in a /,'')+' effect.');return;}
   var A=who(def),V=isAre(def);
   if(info.k==='dot'){
-    var pct=clamp(info.dot*(1+0.15*(dur-2)),0.03,0.07),d=null;
+    var pct=clamp(info.dot*(1+0.15*(dur-2)),0.03,0.07)*ampSage154(att),d=null;
     def.dots.forEach(function(x){if(x.id===id)d=x;});
     if(d){d.t=Math.max(d.t,dur);d.pct=Math.max(d.pct,pct);}
     else{if(def.dots.length>=3)def.dots.shift();def.dots.push({id:id,pct:pct,t:dur,ic:info.ic,lab:info.lab});}

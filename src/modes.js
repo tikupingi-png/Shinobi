@@ -55,6 +55,6 @@ var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var
     if(m.t<=0){f.mode=null;f.sageOn=0;c.log.push('💨 '+(f.isP?'Your':f.name+'’s')+' '+({lightning:'Lightning Chakra Mode',sage:'Sage Mode',bijuu:'Tailed Beast Mode'})[m.k]+' fades.');}}
   return r;};
 var _mdDD=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var m=att&&att.mode,p=power;
-  if(m&&!m.gather){if(m.all)p*=m.all;if(m.tai&&scale==='taijutsu')p*=m.tai;}
+  if(m&&!m.gather){if(m.all&&m.k!=='sage')p*=m.all;if(m.tai&&scale==='taijutsu')p*=m.tai;}
   if(def&&def.mode&&def.mode.take)p*=def.mode.take;return _mdDD.call(this,c,att,def,p,scale,noDodge);};
 try{combatAPI.legal=legal;}catch(e){}
