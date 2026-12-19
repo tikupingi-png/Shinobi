@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.118';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.119';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -18173,6 +18173,98 @@ if(typeof worldModal==='function'){var _gwWM=worldModal;worldModal=function(t){i
 if(typeof wdDraw==='function'){var _gwWD=wdDraw;wdDraw=function(){if(!HEADLESS&&WDV.t==='map'){modalOn=false;$('modal').classList.remove('on');gwOpen();return;}return _gwWD.apply(this,arguments);};}
 var GW_API={build:gwBuild,ensure:gwEnsure,owner:gwOwner,rel:gwRel,mine:gwMine,canRaid:gwCanRaid,raid:gwRaid,scout:gwScout,spy:gwSpy,dip:gwDip,year:gwYear,tiles:gwTiles,head:gwHead,front:gwFront,open:gwOpen,close:gwClose,nat:GW_NAT,clans:GW_CL,ter:GW_TER,view:GWV};
 window.GW_API=GW_API;window.__gwF=function(n){gwFrame(n);};
+
+/* ---------- Family life (kin.js, v0.5.117): BitLife-style ❤ Make Love, Name Your Child, twins, prodigies, kid personalities, family dinner ----------
+   Tiku's master spec §4 + approved ideas 15-17.
+   - ❤ Make Love: a button in your spouse's 💬 Interact panel (married, both 18+, uses 1 talk). Chance of a child depends on bond and age;
+     at most one pregnancy a year. Natural births from famYear still happen too.
+   - 👶 Name Your Child: every birth opens a pop-up where you type the first name (🎲 gives a random Japanese name) and see the child's
+     50/50 bloodline, dormant/active bloodlines, hidden potential, traits, personality and any inherited clan art (own clan, kin hooks).
+   - Twins (3%) and rare prodigies (2%, potential 1.8 like Kakashi) are rolled at birth.
+   - Kids have a personality (KN_PERS). From age 12 it drives events: rebels run off or defect, ambitious kids surpass you, kind kids
+     care for you. A defected child (k.defected) leaves your village but stays alive.
+   - 🍲 Family dinner each year (spouse or a child at home): your choice raises or lowers bonds depending on each kid's personality.
+   State: S.kin={ml:yearOfLastTry,preg:year,din:year}. Kid fields: k.pers, k.twin (other id), k.prodigy, k.defected, k.surp.
+   Prefix kn*, api window.KN (KN.hooks: functions(kid) run on each newborn before the name pop-up; used by ownclan.js). */
+function knS(){if(!S)return null;if(!S.kin||typeof S.kin!=='object')S.kin={};return S.kin;}
+var KN_PERS=[['bold','🔥 Bold','eager to fight'],['studious','📚 Studious','always reading scrolls'],['kind','😇 Kind','cares for everyone'],['rebel','😈 Rebellious','hates being told what to do'],
+ ['ambitious','👑 Ambitious','wants to be the strongest'],['quiet','🌙 Quiet','says little, sees everything'],['cheerful','😄 Cheerful','makes the house laugh'],['cold','🧊 Cold','keeps everyone at a distance'],
+ ['loyal','🛡️ Loyal','would die for the family'],['lazy','😴 Lazy','talented but lazy, like a Nara']];
+var KN_PM={};KN_PERS.forEach(function(p){KN_PM[p[0]]=p;});
+var KN_M=['Haru','Ren','Kaito','Kenji','Daichi','Takeshi','Shin','Riku','Jiro','Tora','Nao','Hiro','Isamu','Ryota','Sora','Yuto','Kazuki','Haruto','Souta','Tsubasa','Raiden','Akira','Kenta','Masaru','Shiro','Tatsuya','Yamato','Kaname','Genji','Noboru'];
+var KN_F=['Aoi','Hina','Yuki','Rin','Mei','Akane','Emi','Kaede','Sora','Nanami','Sakura','Hikari','Yume','Ayame','Chiyo','Haruka','Kiyomi','Misaki','Natsu','Reina','Sayuri','Tomoe','Umeko','Yoshiko','Asuka','Kasumi','Momiji','Shizuka','Fuyuko','Tsukiko'];
+var KN_LOVE_AGE=48,KN_TWIN=0.03,KN_PROD=0.02;
+var KN_HOOKS=[];
+function knRandName(sex){return pickA(sex==='f'?KN_F:KN_M);}
+function knPers(k){if(!k.pers||!KN_PM[k.pers])k.pers=pickA(KN_PERS)[0];return KN_PM[k.pers];}
+function knKid(id){return (S.kids||[]).filter(function(x){return x.id===id;})[0];}
+function knSur(k){var p=String(k.name||'').split(' ');return p.length>1?p.slice(1).join(' '):'';}
+function knRename(k,first){first=String(first||'').replace(/[<>"&]/g,'').trim().slice(0,20);if(!first)return;var sn=knSur(k);k.name=first+(sn?' '+sn:'');if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].name=k.name;}
+/* ---- births: personality, twins, prodigy, then the name pop-up ---- */
+var KN_IN=0,KN_NEW=[];
+var _knBirth=birth;birth=function(){var top=!KN_IN;KN_IN++;var k;try{k=_knBirth.apply(this,arguments);}finally{KN_IN--;}
+  try{if(k){knPers(k);KN_HOOKS.forEach(function(f){try{f(k);}catch(e){if(window.SL_DEBUG)throw e;}});
+    if(R()<KN_PROD||knS().forceProd){k.prodigy=1;k.pot=Math.max(k.pot||0,1.8);delete knS().forceProd;}
+    KN_NEW.push(k);
+    if(top&&(R()<KN_TWIN||knS().forceTwin)){delete knS().forceTwin;KN_IN++;var t;try{t=birth();}finally{KN_IN--;}if(t){t.twin=k.id;k.twin=t.id;t.age=k.age;log('👶👶 Twins! '+k.name.split(' ')[0]+' and '+t.name.split(' ')[0]+' were born on the same night.','good');}}
+    if(top){var L=KN_NEW;KN_NEW=[];knNameModal(L);}}}catch(e){if(window.SL_DEBUG)throw e;}
+  return k;};
+try{famAPI.birth=birth;}catch(e){}
+function knKidInfo(k){var bl=Object.keys(k.blood||{}).map(function(X){return cname(X)+' '+k.blood[X]+'%'+(k.eligible&&k.eligible[X]===false?' (dormant)':'');}).join(' + ')||'no bloodline',p=knPers(k);
+  var pot=Object.keys(k.destiny||{}).map(function(x){return D.kgs[x]?D.kgs[x].name:x;});
+  return '<div class="card" style="margin:6px 0"><div class="muted">'+(k.sex==='f'?'👧 Daughter':'👦 Son')+(k.twin?' · 👶👶 twin':'')+(k.prodigy?' · 🌟 <b>prodigy</b>':'')+'</div>'+
+    '<div class="muted">🩸 Blood: '+esc(bl)+'</div>'+(pot.length?'<div class="muted">✨ Bloodline potential: <b>'+esc(pot.join(', '))+'</b></div>':'')+
+    (k.hiden?'<div class="muted">📜 Clan art: <b>'+esc(k.hiden)+'</b></div>':'')+
+    '<div class="muted">🎭 Personality: <b>'+p[1]+'</b> ('+esc(p[2])+')</div>'+(k.traits&&k.traits.length?'<div class="muted">🧬 Traits: '+esc(k.traits.map(traitName).join(', '))+'</div>':'')+'</div>';}
+function knNameModal(L){if(HEADLESS||window.SL_AUTO||!L.length)return;
+  var h='<div class="muted" style="margin-bottom:6px">'+(L.length>1?'Your twins are here.':'Your baby is here.')+' Give '+(L.length>1?'them names':'them a name')+'.</div>'+L.map(function(k,i){var sn=knSur(k);
+    return '<div style="margin:8px 0"><div style="display:flex;gap:6px;align-items:center"><input id="kn-n'+i+'" maxlength="20" value="'+esc(k.name.split(' ')[0])+'" style="flex:1;min-width:0;padding:9px;border-radius:9px;border:1px solid var(--line,#444);background:var(--card,#1b1b1b);color:inherit;font-size:16px">'+
+      (sn?'<span class="muted">'+esc(sn)+'</span>':'')+'<button class="chip actchip" data-knr="'+i+'" title="Random Japanese name">🎲</button></div>'+knKidInfo(k)+'</div>';}).join('');
+  queueModal({title:'👶 Name your child',html:h,choices:[{text:'✅ That’s the name',fn:function(){}}],bind:function(){
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-knr]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-knr');$('kn-n'+i).value=knRandName(L[i].sex);};});
+    var ok=$('mbox').querySelector('button[data-i="0"]');if(ok){var o=ok.onclick;ok.onclick=function(ev){L.forEach(function(k,i){var el=$('kn-n'+i),old=k.name;if(el&&el.value&&el.value.trim()!==old.split(' ')[0]){knRename(k,el.value);log('👶 You named your '+(k.sex==='f'?'daughter':'son')+' '+k.name+'.','good');}});save();if(o)return o.call(this,ev);};}}});}
+/* ---- ❤ Make Love ---- */
+function knLoveBlock(){var p=S&&S.partner;if(!p||!p.alive||p.status!=='married')return 'You need a spouse.';if(S.age<18||(p.age||0)<18)return 'You both need to be 18+.';
+  var fa=S.sex==='f'?S.age:p.age;if(fa>KN_LOVE_AGE)return 'Too old to have children now.';var k=knS();if(k.preg===curYear())return 'A baby is already on the way this year.';if(relLeft()<=0)return 'No talks left this year.';return '';}
+function knChance(){var p=S.partner,fa=S.sex==='f'?S.age:p.age,c=0.35+(p.rel||0)/250;if(fa>35)c-=(fa-35)*0.03;return clamp(c,0.08,0.75);}
+function knLove(){var b=knLoveBlock();if(b){toast(b);return false;}useRel();var p=S.partner,k=knS();k.ml=curYear();p.rel=clamp((p.rel||0)+ri(2,5),0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
+  var ok=R()<knChance()||k.forceLove;delete k.forceLove;
+  if(ok){k.preg=curYear();if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' made love. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
+  log('❤ You and '+p.name+' spent the night together.','good');save();render();if(!HEADLESS)queueModal({title:'❤ '+p.name,html:'<div class="mt">A warm night together (bond +). No baby this time. Chance next time: about '+Math.round(knChance()*100)+'%.</div>',choices:[{text:'OK'}]});return false;}
+var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'))return _knMenu.apply(this,arguments);
+  var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){var bl=knLoveBlock();
+      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Make Love<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
+      var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var el=$('mbox').querySelector('[data-kn="love"]');if(el)el.onclick=function(){modalOn=false;$('modal').classList.remove('on');modalQ=[];knLove();};};}
+    return q.apply(this,arguments);};
+  try{return _knMenu.apply(this,arguments);}finally{queueModal=q;}};
+/* natural births count as this year's pregnancy */
+var _knFY=famYear;famYear=function(){var n=(S.kids||[]).length;var r=_knFY.apply(this,arguments);try{if((S.kids||[]).length>n)knS().preg=curYear();knYear();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+/* ---- personalities over the years ---- */
+function knYear(){if(!S||!S.alive)return;var y=curYear();
+  (S.kids||[]).forEach(function(k){if(!k.alive||k.defected)return;var p=knPers(k)[0],nm=k.name.split(' ')[0];
+    if(p==='cheerful'||p==='kind'||p==='loyal')k.rel=clamp(k.rel+1,0,100);if(p==='cold'||p==='rebel')k.rel=clamp(k.rel-1,0,100);
+    if(k.age>=12&&(p==='rebel'||p==='ambitious'||p==='cold')&&k.rel<30&&R()<(p==='rebel'?0.12:0.06)){
+      if(k.age>=15&&R()<0.4){k.defected=y;S.happiness=clamp(S.happiness-15,0,100);log('🏃 '+nm+' defected from the village. Your '+PN(k).son+' is out there somewhere, alive.','bad');}
+      else{k.rel=clamp(k.rel-5,0,100);log('😈 '+nm+' ran away from home for a week and came back angry.','bad');}}
+    if(k.age>=14&&!k.surp&&(k.lv||0)>(S.level||1)){k.surp=y;S.happiness=clamp(S.happiness+5,0,100);log('🌟 '+nm+' has surpassed you. '+(p==='ambitious'?'“I told you I would.”':'Every parent hopes for this day.'),'good');}
+    if(k.age>=16&&p==='kind'&&S.age>=60&&R()<0.3){S.happiness=clamp(S.happiness+4,0,100);log('😇 '+nm+' looks after you in your old age.','good');}});
+  if(S.age>=6&&knS().din!==y&&knDinnerOK()&&R()<0.85)knDinner();}
+function knHome(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=3&&k.age<=25;});}
+function knDinnerOK(){return S.alive&&((S.partner&&S.partner.alive&&S.partner.status==='married')||knHome().length>0);}
+var KN_DIN=[['talk','💬 Listen to everyone’s day',{kind:3,cheerful:3,quiet:2,loyal:2,_:2}],['praise','🙌 Praise the kids',{bold:3,ambitious:4,cheerful:3,cold:1,_:2}],
+ ['duty','📜 Lecture them about clan duty',{studious:3,loyal:4,rebel:-6,lazy:-3,cold:-1,_:0}],['train','🏋 Skip dinner to train',{_:-3,cold:0,ambitious:-1}],['story','🏮 Tell old war stories',{bold:4,ambitious:2,quiet:2,kind:-1,_:1}]];
+function knDinnerDo(id){var d=KN_DIN.filter(function(x){return x[0]===id;})[0]||KN_DIN[0],fx=d[2],out=[],y=curYear();knS().din=y;
+  knHome().forEach(function(k){var p=knPers(k)[0],v=fx[p]!=null?fx[p]:fx._;v+=ri(-1,1);k.rel=clamp(k.rel+v,0,100);if(v)out.push(k.name.split(' ')[0]+' '+(v>0?'+':'')+v);});
+  var p=S.partner;if(p&&p.alive&&p.status==='married'){var v=id==='train'?-4:id==='duty'?0:ri(1,4);p.rel=clamp(p.rel+v,0,100);if(v)out.push(p.name.split(' ')[0]+' '+(v>0?'+':'')+v);}
+  if(id==='train')gainXP(30+S.level*2,'training instead of dinner');else S.happiness=clamp(S.happiness+2,0,100);
+  log('🍲 Family dinner: '+d[1].replace(/^\S+ /,'')+'. '+(out.length?'Bonds: '+out.join(', ')+'.':''),id==='train'?'info':'good');save();}
+function knDinner(){var who=knHome().map(function(k){return k.name.split(' ')[0]+' ('+knPers(k)[1]+')';});if(S.partner&&S.partner.alive)who.unshift(S.partner.name.split(' ')[0]);
+  queueModal({title:'🍲 Family dinner',html:'<div class="mt">The family sits down together: '+esc(who.join(', '))+'. How do you spend the evening? Each child reacts in their own way.</div>',
+    choices:KN_DIN.map(function(d){return {text:d[1],fn:function(){knDinnerDo(d[0]);}};})});}
+/* ---- People tab: personality, twin, prodigy, defected on each child card ---- */
+var _knFam=famPeopleHTML;famPeopleHTML=function(){var h=_knFam.apply(this,arguments);try{(S.kids||[]).forEach(function(k){var p=knPers(k),re=new RegExp('(<b>'+esc(k.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</b>)');
+    var tag=' <span class="chip">'+p[1]+'</span>'+(k.twin?' <span class="chip">👶👶 twin</span>':'')+(k.prodigy?' <span class="chip ok">🌟 prodigy</span>':'')+(k.defected?' <span class="chip no">🏃 defected</span>':'');h=h.replace(re,'$1'+tag);});}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+var KN={love:knLove,block:knLoveBlock,chance:knChance,rename:knRename,pers:knPers,year:knYear,dinner:knDinnerDo,randName:knRandName,hooks:KN_HOOKS,PERS:KN_PERS,famHTML:function(){return famPeopleHTML();},s:knS};window.KN=KN;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

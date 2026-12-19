@@ -1,3 +1,9 @@
+## v0.5.119 — Family life: ❤ Make Love, name your child, twins, personalities, family dinner
+- ❤ Make Love: a new button in your spouse's 💬 Interact panel (married, both 18+, 1 talk). The button shows your chance of a child (bond and age matter). At most one pregnancy a year; natural births still happen.
+- 👶 Name your child: every birth opens a pop-up where you type the first name (🎲 = random Japanese name) and see the baby's blood (50/50 from both parents), bloodline potential, traits and personality.
+- Twins (3%) and rare prodigies (2%, Kakashi-level potential).
+- Every child has a personality (Bold, Studious, Kind, Rebellious, Ambitious, Quiet, Cheerful, Cold, Loyal, Lazy) shown on their card. From 12 it matters: rebels run away or even defect, ambitious kids try to surpass you, kind kids look after you when you are old.
+- 🍲 Family dinner every year: listen, praise, lecture about clan duty, tell war stories or skip it to train. Each child reacts in their own way.
 ## v0.5.118 — 500-tile world map
 - New world map (🗺️ in the header): about 500 real land tiles drawn on a sharp canvas. Drag to move, pinch or mouse-wheel to zoom, plus + / − / ⌖ buttons. Smooth on phones (the map is drawn once and moved, not redrawn every frame).
 - Dark ink ocean, parchment lands and gold coasts and nation borders. Nations always stay split the canon way: Fire 120 tiles, Earth 90, Wind 85, Lightning 75 (with Turtle Island), Water 45 islands, Whirlpools 10, and 75 tiles of small lands (Rain, Grass, Waterfalls, Sound/Rice Fields, Snow & Frost, Hot Water, Rivers & Valleys, Waves, Stone).
