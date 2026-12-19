@@ -29,4 +29,23 @@ if(!LG.global().izuna)fail('global lost on new life');
 let years=0,done=0;for(let i=0;i<4;i++){G.newLife({name:'R'+i,clan:i%2?'clan_hyuga':'clanless',village:'village_konoha',sex:'m',by:62});
   for(let y=0;y<45&&G.state().alive;y++){ev('ageUp()');years++;}done+=LG.S().gd;}
 console.log('years '+years+', goals done '+done+', achievements '+Object.keys(LG.global()).length);
+// 4. hall of fame + New Game+
+for(const k of Object.keys(store))if(/HallOfFame|NewGamePlus/.test(k))delete store[k];
+G.newLife({name:'Hero',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:62});S=G.state();S.age=40;S.level=60;S.rank='jonin';
+const lib=G.lib;let anyNode=null;for(const nid of Object.keys(S.learned))anyNode=nid;
+// learn a few clan jutsu so New Game+ has something to offer
+const cn=ev("clanNodes('clan_uchiha')").filter(n=>n.type==='technique'&&(n.technique_ids||[]).length).slice(0,6);cn.forEach(n=>S.learned[n.id]=1);
+ev('wnS()');const wi=ev('wnMake')('tanto',2,{n:'Test Blade'});S.wn.own.push(wi);S.wn.eq=wi.id;
+ev("die('Fell in a test')");const hof=LG.hof();if(!hof.length||hof[0].n.indexOf('Hero')!==0)fail('no hall of fame record');if(!(hof[0].sc>0))fail('no score');
+if(LG.record())fail('recorded twice');
+const ng=LG.ngp.get();if(!ng)fail('no New Game+ stored');if(!ng.w||ng.w.n!=='Test Blade')fail('weapon not stored: '+JSON.stringify(ng.w));if(!ng.j.length)fail('no jutsu stored');
+G.newLife({name:'Reborn',clan:'clan_hyuga',village:'village_konoha',sex:'f',by:62});S=G.state();S.age=13;S.rank='genin';
+if(!LG.ngp.use(LG.ngp.get(),'w'))fail('use weapon failed');if(!S.wn.own.some(x=>x.n==='Test Blade'))fail('heirloom weapon not given');if(LG.ngp.get())fail('NG+ not consumed');
+if(!LG.S().ach.ngp&&LG.S().ach.ngp!==0)fail('ngp achievement missing');
+// jutsu path on another fresh death
+G.newLife({name:'Hero2',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:62});S=G.state();S.age=30;cn.forEach(n=>S.learned[n.id]=1);ev("die('Old age')");
+G.newLife({name:'Reborn2',clan:'clan_senju',village:'village_konoha',sex:'m',by:62});S=G.state();S.age=20;S.level=40;S.rank='jonin';const L0=Object.keys(S.learned).length,sc0=ev('inv()').scrolls.length;
+const o2=LG.ngp.get();if(!LG.ngp.use(o2,0))fail('use jutsu failed');if(Object.keys(S.learned).length===L0&&ev('inv()').scrolls.length===sc0)fail('jutsu not given (no node, no scroll)');
+if(!/Hall of fame/.test(ev("(function(){var t='';var q=queueModal;queueModal=function(m){t=m.title;};showGrave();queueModal=q;return t;})()")))fail('graveyard is not the hall of fame');
+console.log('hall of fame '+LG.hof().length+' lives, NG+ ok');
 console.log('SMOKE-LEGACY OK');

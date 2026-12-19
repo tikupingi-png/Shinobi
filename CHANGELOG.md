@@ -1,3 +1,8 @@
+## v0.5.147 — Hall of fame and New Game+
+- 🏛️ The Graveyard is now the Hall of fame: every finished life gets a legend score (rank, level, S-rank missions, achievements, people saved, children, wars, clan/village founded, Mangekyō…), ranked with 🥇🥈🥉. Your death screen story shows the score and the place it took. Older lives and your family graves are still listed below.
+- 🔁 New Game+: when you start a fresh life after one ends, you may carry ONE thing from the last life: its best heirloom weapon (not a Seven Swords blade or a Mythical weapon) or one of its 4 strongest jutsu (no bloodline/eye jutsu). Or pick a truly fresh start.
+- 🏅 2 new achievements: Second life (use New Game+) and Greatest of all (#1 in your hall of fame).
+
 ## v0.5.146 — Warring States life, part 3: legends (ideas 14-18, 26, 30, 31, 35, 36, 38)
 - 🍃 Tobirama's students (Founding era, if you were born in the Warring States): meet the young Hiruzen, Danzō, Koharu and Homura and take one under your wing ("Teacher of the Third" for Hiruzen).
 - 🪨 The Uchiha stone tablet under the Naka Shrine: what you can read depends on your eyes (Sharingan, Mangekyō, Rinnegan). The Rinnegan reveals the trap.

@@ -80,7 +80,9 @@ var LG_ACH=[
   ['rich','💰','Millionaire','Hold 1,000,000 ryō.',function(){return (S.ryo||0)>=1e6;}],
   ['war','🔥','Survivor','Live through a war story to its end.',function(){return !!(S.wy&&S.wy.past&&S.wy.past.length);}],
   ['perfect','⭐','Perfect year','Finish all three yearly goals.',function(){return lgS().py>=1;}],
-  ['perfect5','⭐','Clockwork','Have 5 perfect years in one life.',function(){return lgS().py>=5;}]
+  ['perfect5','⭐','Clockwork','Have 5 perfect years in one life.',function(){return lgS().py>=5;}],
+  ['ngp','🔁','Second life','Start a New Game+ carrying a legacy from a past life.',function(){return !!lgS().ngp;}],
+  ['hof1','🥇','Greatest of all','Finish a life at #1 in your hall of fame (with 3+ lives in it).',function(){return !!lgS().top;}]
 ];
 function lgGlobal(){var o={};try{o=JSON.parse(localStorage.getItem(LG_ACH_KEY)||'{}')||{};}catch(e){}return o;}
 function lgCheck(quiet){if(!S)return [];var g=lgS(),gl=lgGlobal(),nw=[],ch=false;
@@ -108,4 +110,57 @@ var _lgMenu=menu;menu=function(){var r=_lgMenu.apply(this,arguments);var cl=$('m
   if(cl&&cl.insertAdjacentHTML&&!$('m-ach')){cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-ach">🏅 Goals & achievements</button>');
     var b=$('m-ach');if(b)b.onclick=function(){$('menu').classList.remove('on');lgAchModal();};}
   return r;};
-window.LG={S:lgS,roll:lgRoll,settle:lgSettle,eval:lgEval,prog:lgProg,check:lgCheck,card:lgCardHTML,modal:lgAchModal,GOALS:LG_GOALS,ACH:LG_ACH,global:lgGlobal};
+/* ---------- 🏛️ Hall of fame (idea 12): every finished life gets a legend score; it extends the old Graveyard ---------- */
+var LG_HOF_KEY='shindaiHallOfFame',LG_NGP_KEY='shindaiNewGamePlus';
+function lgHof(){var o=[];try{o=JSON.parse(localStorage.getItem(LG_HOF_KEY)||'[]')||[];}catch(e){}return Array.isArray(o)?o:[];}
+function lgScore(){var g=lgS(),sv=Object.keys(S.saved||{}).length,ri=lgRk(),m=S.missions||{};
+  return Math.round((S.level||1)*10+ri*40+(S.rank==='kage'?150:0)+(m.S||0)*15+(m.A||0)*4+Object.keys(g.ach).length*25+sv*40+Math.min((S.kids||[]).length,6)*10+
+    (S.oc&&S.oc.n?100:0)+(S.vf&&S.vf.k==='own'?150:0)+(S.jin&&S.jin.k?60:0)+((S.wy&&S.wy.past||[]).length)*30+(S.mk?50:0)+Math.min(S.age||0,90));}
+function lgSurname(){try{return typeof surname==='function'?surname():'';}catch(e){return '';}}
+function lgRecord(){var g=lgS();if(!S||S.alive||g.hof)return null;g.hof=1;
+  var r={id:uid(),n:S.name+(lgSurname()?' '+lgSurname():''),clan:cname(S.clan),v:vname(S.village),gen:S.gen||1,age:S.age,by:curYear()-S.age,dy:curYear(),rank:rankTitle(),lv:S.level,
+    ach:Object.keys(g.ach).length,sv:Object.keys(S.saved||{}).length,kids:(S.kids||[]).length,cause:S.cause||'',sc:lgScore(),mk:!!S.mk,py:g.py,t:(S.titles||[]).slice(-3)};
+  var L=lgHof();L.unshift(r);L=L.slice(0,60);try{localStorage.setItem(LG_HOF_KEY,JSON.stringify(L));}catch(e){}
+  var pos=L.slice().sort(function(a,b){return b.sc-a.sc;}).map(function(x){return x.id;}).indexOf(r.id)+1;
+  if(pos===1&&L.length>=3){g.top=1;try{lgCheck();}catch(e){}}
+  log('🏛️ Legend score '+r.sc+' · #'+pos+' of '+L.length+' in your hall of fame.','good');
+  try{lgNgpStore(r);}catch(e){if(window.SL_DEBUG)throw e;}
+  return {r:r,pos:pos};}
+function lgHofModal(){var L=lgHof().slice().sort(function(a,b){return b.sc-a.sc;}),md=['🥇','🥈','🥉'];
+  var h='<div class="muted" style="margin-bottom:6px">Every life you finish gets a legend score from its rank, level, deeds, achievements, people saved, children and wars.</div>';
+  h+=L.length?L.slice(0,25).map(function(r,i){return '<div class="card"><b>'+(md[i]||('#'+(i+1)))+' '+esc(r.n)+'</b> <span class="chip ok">'+r.sc+'</span> <span class="chip">gen '+r.gen+'</span>'+
+    '<div class="muted">'+esc(r.clan)+' · '+esc(r.v)+' · '+esc(r.rank)+' · LV '+r.lv+' · Year '+r.by+'–'+r.dy+' (age '+r.age+')</div>'+
+    '<div class="muted">🏅 '+r.ach+' achievements'+(r.sv?' · 🕊️ saved '+r.sv:'')+(r.kids?' · 👶 '+r.kids:'')+(r.py?' · ⭐ '+r.py+' perfect years':'')+(r.t&&r.t.length?' · '+esc(r.t.join(', ')):'')+'</div>'+
+    '<div class="muted">⚰️ '+esc(r.cause)+'</div></div>';}).join(''):'<div class="muted">No life has ended yet. Finished lives are ranked here.</div>';
+  var g=[];try{g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');}catch(e){}
+  var old=g.filter(function(s){return !L.some(function(r){return r.n.indexOf(s.name)===0&&r.age===s.age;});});
+  if(old.length)h+='<h3>Older lives (before the hall of fame)</h3>'+old.map(function(s){return '<div class="muted">† '+esc(s.name)+' · '+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+'</div>';}).join('');
+  if(S){var fam=S.family.filter(function(f){return !f.alive;}).map(function(f){return '<div class="muted">† '+esc(f.name)+' ('+esc(f.role)+', '+f.age+')</div>';}).join('')+S.kids.filter(function(k){return !k.alive;}).map(function(k){return '<div class="muted">† '+esc(k.name)+' ('+PN(k).son+', '+k.age+')</div>';}).join('');if(fam)h+='<h3>🪦 Your family graves</h3>'+fam;}
+  queueModal({title:'🏛️ Hall of fame',html:h,choices:[{text:'Close'}]});}
+showGrave=lgHofModal;
+var _lgSum=showSummary;showSummary=function(){try{if(S&&!S.alive)lgRecord();}catch(e){if(window.SL_DEBUG)throw e;}return _lgSum.apply(this,arguments);};
+/* ---------- 🔁 New Game+ (idea 11): a fresh life may carry ONE heirloom weapon or ONE jutsu from the last finished life ---------- */
+function lgNgpJutsu(){var out=[],seen={},RK={S:5,A:4,B:3,C:2,D:1};
+  Object.keys(S.learned||{}).forEach(function(nid){var n=typeof findNode==='function'?findNode(nid):null;if(!n)return;(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];
+    if(!T||seen[t]||/^tq_wn/.test(t)||T.t==='mangekyo'||T.t==='dojutsu'||T.t==='kekkei_genkai')return;seen[t]=1;out.push({t:t,n:T.n,r:T.r||'C'});});});
+  out.sort(function(a,b){return (RK[b.r]||0)-(RK[a.r]||0);});return out.slice(0,4);}
+function lgNgpStore(r){var w=S.wn,best=null;
+  if(w&&w.own)best=w.own.filter(function(x){return !x.sw&&(x.g||0)<4;}).sort(function(a,b){return (b.atk||0)-(a.atk||0);})[0]||null;
+  var o={n:r.n,y:r.dy,gen:r.gen,w:best?JSON.parse(JSON.stringify(best)):null,j:lgNgpJutsu(),used:0};
+  try{localStorage.setItem(LG_NGP_KEY,JSON.stringify(o));}catch(e){}return o;}
+function lgNgp(){var o=null;try{o=JSON.parse(localStorage.getItem(LG_NGP_KEY)||'null');}catch(e){}return o&&!o.used&&(o.w||(o.j&&o.j.length))?o:null;}
+function lgNgpUse(o,k){var g=lgS();o.used=1;try{localStorage.setItem(LG_NGP_KEY,JSON.stringify(o));}catch(e){}if(k==null)return false;
+  if(k==='w'&&o.w){var w=wnS(),it=JSON.parse(JSON.stringify(o.w));it.id=w.nx++;it.dur=100;try{wnHist(it,'Carried over from a past life as '+o.n);}catch(e){}w.own.push(it);var e=wnEq();if(!e||it.atk>e.atk)w.eq=it.id;wnSync();
+    g.ngp={k:'w',n:it.n,from:o.n};log('🔁 New Game+: you were born with a strange pull toward an old blade. You find it: '+it.n+', once carried by '+o.n+'.','good');}
+  else{var j=o.j[k];if(!j)return false;var ok=false;try{ok=typeof tcGrant==='function'&&tcGrant(j.t,'New Game+: '+j.n+' comes to you like a memory from a past life ('+o.n+').',o.n);}catch(e){ok=false;}
+    if(!ok){inv().scrolls.push(j.t);log('🔁 New Game+: a scroll of '+j.n+' turns up in your satchel. It feels like you wrote it yourself, long ago ('+o.n+').','good');}
+    g.ngp={k:'j',n:j.n,from:o.n};}
+  try{lgCheck();}catch(e){}save();return true;}
+function lgNgpOffer(){var o=lgNgp();if(!o||!S||!S.alive)return false;var ch=[];
+  if(o.w)ch.push({text:'🗡️ Heirloom: '+o.w.n,fn:function(){lgNgpUse(o,'w');render();}});
+  (o.j||[]).forEach(function(j,i){ch.push({text:'📜 Jutsu: '+j.n+' ('+j.r+'-rank)',fn:function(){lgNgpUse(o,i);render();}});});
+  ch.push({text:'🌱 Nothing, a truly fresh start',fn:function(){lgNgpUse(o,null);}});
+  queueModal({title:'🔁 New Game+',text:'Your last life, '+o.n+', ended in year '+o.y+'. You may carry ONE thing from it into this new life.',choices:ch});return true;}
+var _lgNew=newLife;newLife=function(){var r=_lgNew.apply(this,arguments);try{if(!HEADLESS)lgNgpOffer();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _lgMenu2=menu;menu=function(){var r=_lgMenu2.apply(this,arguments);var b=$('m-grave');if(b&&b.textContent!=null)b.textContent='🏛️ Hall of fame';return r;};
+window.LG={hof:lgHof,record:lgRecord,score:lgScore,hofModal:lgHofModal,ngp:{get:lgNgp,offer:lgNgpOffer,use:lgNgpUse,store:lgNgpStore,jutsu:lgNgpJutsu},S:lgS,roll:lgRoll,settle:lgSettle,eval:lgEval,prog:lgProg,check:lgCheck,card:lgCardHTML,modal:lgAchModal,GOALS:LG_GOALS,ACH:LG_ACH,global:lgGlobal};
