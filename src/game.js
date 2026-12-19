@@ -983,6 +983,7 @@ function afterModalChoice(){
 /*__TILEWAR__*/
 /*__WSLIFE__*/
 /*__LEGACY__*/
+/*__RUMOUR__*/
 /*__DYNASTY__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
