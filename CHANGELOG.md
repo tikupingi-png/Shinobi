@@ -1,4 +1,4 @@
-## v0.5.125 — Warring States era core
+## v0.5.126 — Warring States era core
 - ⚔️ New start era: **Warring States era** (born year −19). No villages, no Academy, no Genin/Chūnin/Jōnin/Kage. Lands instead of villages (Land of Fire, Land of Water…). The era ends at year 0 when Hashirama and Madara found Konoha, and your titles become ninja ranks.
 - Rank ladder: Clan Child → Battlefield Initiate (age 6) → Clan Warrior (first battle, ~8) → War Captain (Lv 10 + 3 battle wins) → Clan Heir (Lv 20 + 6 wins + standing 50) → Clan Head.
 - 4-tier clan head power: 🌟 Apex (Hashirama, Madara, Ashina), 🔥 Kage-tier (Butsuma, Tajima, Tobirama, Izuna, Sasuke Sarutobi, Reto, Ishikawa, Byakuren, First Raikage A), ⚔️ Elite (Hyūga, Hagoromo, Kaguya, Yuki, Hōzuki, Namikaze, Hatake), 🛡️ normal heads. Stronger heads and their clans fight harder.
@@ -9,6 +9,14 @@
 - 🏮 Clan elders council: war and peace elders argue each year; your voice counts more as you rise. Peace can lead to 🤝 hostage exchanges (you may be sent to live with the enemy clan, or your clan takes in their child).
 - ⛩️ Shrine: pray for strength (+12% damage) or protection (−12% damage taken) for 3 fights, or fortune.
 - Life tab: ⚔️ Warring States card (rank, clan head + tier, main enemy, Clan battle, Shrine, Clans of the era). API window.WS for the map, tile wars, founding and bijū systems.
+## v0.5.125 — Tailed beasts, part 4: hunts, beasts that remember you, Six Paths legend, Ten-Tails
+- 🌧️ Akatsuki hunts a jinchūriki player in years 70-79 with its real pairs (Itachi & Kisame, Deidara & Sasori, Hidan & Kakuzu, only while alive in your world). Fight both, or hide. Losing can mean a rescue, losing your beast, or death by extraction. Title "Akatsuki Breaker". The old village "tailed-beast hunt" story event now skips you when you are the jinchūriki yourself (no double event).
+- 🎯 Rival villages send hunters for your beast, more often if you stole one from them.
+- Deterrence: a jinchūriki in Full Bijū Mode makes rival Kage think twice (news line, relations drift back toward peace).
+- Idea 19: a beast that remembers you kindly may come to your rescue in a fight when you are about to fall (once a year).
+- Idea 20: Six Paths legend quest in 4 chapters (the monk, the Naka Shrine tablet or the toad/snake sages, a beast tells you all nine names, the Sage's vision). Rewards: all true names (speak to any beast in a calamity), bond boost, title "Heir to the Sage's Legend", a small permanent damage bonus.
+- Many beasts: at Apex power, level 70+ and with your first beast's true name you can seal more beasts into yourself. All nine makes you the Ten-Tails jinchūriki (+50% HP, +25% damage, Ten-Tails: Great Tailed Beast Bomb).
+- 🐾 screen now always shows where each wild beast roams.
 ## v0.5.124 — Clan diplomacy: feuds, blood-oath truces, political marriages, vassals, fusions
 - 🤝 New Clan diplomacy screen (Clan tab, and inside the clan-head screen where it replaces the old village-clan list, so peace/feud/absorb/marry are not doubled). Clan heads, own-clan founders and Warring States clan heads can use it (3 clan actions a year).
 - Each clan shows its state: ⚔️ War, 🔥 Feud, ⚪ Neutral, 🩸 Truce, 🤝 Ally, 🏳️ your vassal, 🙇 your overlord, plus oath and marriage-bond chips.

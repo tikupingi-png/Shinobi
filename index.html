@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.125';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.126';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8894,7 +8894,7 @@ var ST_EV=[
   stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
   {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
 {id:'bijuu_hunt',t:'The tailed-beast hunt',y:[75,77],p:0.25,
- pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18;},
+ pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
  run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']]);
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
@@ -18725,7 +18725,7 @@ function bjWhere(k){var w=bjWho(k),b=bjS();
   if(w.you)return 'Sealed inside you';if(w.aka)return 'Sealed in Akatsuki’s Gedō Statue';if(w.jar)return 'Sealed in a jar you keep';
   if(w.wild)return b.loc[k]?'Wild, roaming '+BJ_REG[b.loc[k]]:'Wild, whereabouts unknown';
   return 'Sealed in '+(w.host||'a host')+' ('+vname(w.vil)+')';}
-function bjScreen(){bjS();var y=bjY(),h='<div class="muted">Year '+y+(bjWS()?' · Warring States: all nine roam free, nobody can hold one.':'')+'</div>';
+function bjScreen(){var b0=bjS();BJ_K.forEach(function(k){if(!b0.loc[k]&&bjWild(k))b0.loc[k]=BJ_D[k].reg[Math.floor(R()*BJ_D[k].reg.length)];});var y=bjY(),h='<div class="muted">Year '+y+(bjWS()?' · Warring States: all nine roam free, nobody can hold one.':'')+'</div>';
   BJ_K.forEach(function(k){var d=BJ_D[k],m=bjMem(k),rem=m>=30?' · 💚 remembers you kindly':m<=-30?' · 💢 remembers you with hate':'';
     h+='<div class="card"><b>'+d.e+' '+esc(d.n)+'</b> · '+esc(S.bj.legend&&S.bj.legend.names||S.jin&&S.jin.k===k&&S.jin.tn?d.tn:(S.bj.seen[k]?d.tn:'???'))+'<br><span class="muted">'+esc(bjWhere(k))+' · '+esc(d.pw)+rem+'</span></div>';});
   var ch=(typeof bjActs==='function'?bjActs():[]).concat([{text:'Close'}]);
@@ -18886,11 +18886,71 @@ var _bjY4=bjYear;bjYear=function(){_bjY4();if(S&&S.alive)bjHostYear();};
 var _bjY2=bjYear;bjYear=function(){_bjY2();if(!S||!S.alive)return;bjFixJin();bjSummit();};
 
 /* the 500-tile map (gmap.js) draws the beasts: keep its tile markers inside the region this module says each beast roams */
+/* ---------- Part 4: hunts, deterrence, beasts that remember you, Six Paths legend, many beasts / Ten-Tails ----------
+   Akatsuki hunts a jinchūriki player in years 70-79 with its real pairs; rival villages send hunters (more if you stole a beast).
+   A tamed beast (Full Bijū Mode) deters wars: enemy villages think twice. A beast that remembers you kindly may help when you
+   are about to fall (idea 19). The Six Paths legend quest (idea 20) tells where the beasts came from and teaches all nine names.
+   Holding all nine makes you the Ten-Tails jinchūriki. */
+var BJ_AKA_P=[['Itachi Uchiha','char_itachi_uchiha','Kisame Hoshigaki','char_kisame_hoshigaki'],['Deidara','char_deidara','Sasori','char_sasori'],['Hidan','char_hidan','Kakuzu','char_kakuzu']];
+function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(t)<0)S.titles.push(t);}
+function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;}
+  else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
+function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||y<70||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
+  var pr=BJ_AKA_P.filter(function(p){return canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
+  var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
+  var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
+    else if(r<0.8||S.jin.tn){bjLoseBeast(k,{aka:1,until:79});S.health=clamp(S.health-50,1,100);log('🌧️ Akatsuki rips the '+d.n+' out of you over three days. Somehow you survive, empty and cold.','bad');}
+    else die('The '+d.n+' was extracted by Akatsuki');};
+  stModal('🌧️ Akatsuki is hunting you',p[0]+' and '+p[2]+' in black cloaks with red clouds are asking about the '+d.n+' jinchūriki. They are after you.',[
+   {text:'⚔️ Fight them',fn:function(){stFight('🌧️ '+p[0],stEnemy(p[0],p[1],'S'),'S',function(){stFight('🌧️ '+p[2],stEnemy(p[2],p[3],'S'),'S',function(){S.rep=(S.rep||0)+25;gainXP(2500,'Akatsuki');b.akaW=(b.akaW||0)+1;bjTitle('Akatsuki Breaker');log('🌧️ You beat both '+p[0]+' and '+p[2]+'. They retreat. Akatsuki will come back with more.','good');},lost);},lost);}},
+   {text:'🛡️ Hide in the village',fn:function(){if(R()<(S.village==='village_none'?0.3:0.6)){S.rep=(S.rep||0)+3;log('🌧️ The village hides you in a sealed vault. Akatsuki searches in vain, this time.','info');}else{log('🌧️ They find your hideout anyway.','bad');stFight('🌧️ '+p[0],stEnemy(p[0],p[1],'S'),'S',function(){S.rep=(S.rep||0)+15;log('🌧️ Cornered, you still beat '+p[0]+'. Akatsuki pulls back.','good');},lost);}}}]);}
+function bjRival(){var b=bjS(),y=bjY();if(!S.jin||S.age<12)return;var hate=Object.keys(b.hate||{}),p=0.06+hate.length*0.06+(b.fear||0)*0.02;if(R()>p)return;
+  var vs=['village_konoha','village_suna','village_kiri','village_iwa','village_kumo'].filter(function(v){return v!==S.village;}),v=hate.length&&R()<0.7?pickA(hate):pickA(vs);
+  var c=null;try{c=pickCanon({village:v,minTier:'A',year:y});}catch(e){}var nm=c?c.name:vname(v)+' hunter-nin',d=BJ_D[S.jin.k];
+  stModal('🎯 Hunters from '+vname(v),nm+' leads a squad from '+vname(v)+'. They want the '+d.n+' for their own village.',[
+   {text:'⚔️ Fight',fn:function(){stFight('🎯 '+nm,stEnemy(nm,c&&c.id,'S'),'S',function(){S.rep=(S.rep||0)+12;gainXP(1500,'jinchūriki hunt');log('🎯 You send '+nm+' running back to '+vname(v)+'.','good');},
+     function(){if(R()<0.6){S.health=clamp(S.health-30,1,100);log('🎯 Your village’s ANBU arrive in time. The hunters flee, and so does your pride.','bad');}else{bjLoseBeast(S.jin.k,{host:'',vil:v});S.health=clamp(S.health-45,1,100);log('🎯 '+vname(v)+' seals the '+d.n+' out of you and takes it home.','bad');}});}},
+   {text:'🏃 Run and hide',fn:function(){if(R()<0.55)log('🏃 You lose them in the forest.','info');else{S.health=clamp(S.health-15,1,100);log('🏃 They catch up and wound you before you get away.','bad');}}}]);}
+/* tamed beast = deterrent */
+function bjDeter(){var b=bjS(),y=bjY();var tamed=S.jin&&bjVer()===3;var vb=bjVilBeasts(S.village,y).length+(S.jin?1:0);
+  if(tamed&&R()<0.25)log('📰 Rival Kage think twice before attacking '+vname(S.village)+': its jinchūriki has tamed the '+BJ_D[S.jin.k].n+'.','info');
+  try{if(tamed&&S.world&&S.world.rel){Object.keys(S.world.rel).forEach(function(k){var r=S.world.rel[k];if(typeof r==='number'&&r<0)S.world.rel[k]=Math.min(0,r+2);});}}catch(e){}}
+/* idea 19: a beast that remembers you kindly answers when you are about to fall (once a year) */
+var _bjET2=endTurn;endTurn=function(c,f,o){_bjET2.apply(this,arguments);try{if(!f||!f.isP||!S||f.hp<=0||f.hp>f.maxhp*0.3||c.bjHelp)return;var b=bjS();if(b.helpY===S.age)return;
+  var fr=BJ_K.filter(function(k){var w=bjWho(k);return (b.mem[k]||0)>=30&&(w.wild||w.you);});if(!fr.length||R()>0.35)return;var k=pickA(fr),d=BJ_D[k];c.bjHelp=1;b.helpY=S.age;
+  var dm=Math.min(2500,Math.round(o.maxhp*0.15));o.hp=Math.max(0,o.hp-dm);c.log.push(d.e+' '+d.tn+' remembers you. Its chakra tears into '+o.name+' (-'+dm+' HP).');}catch(e){if(window.SL_DEBUG)throw e;}};
+/* idea 20: the Six Paths legend quest */
+var BJ_LEG=[
+ function(L){return {t:'📜 The legend of the Sage',x:'An old wandering monk shares your campfire. He tells of a woman who ate a forbidden fruit, of the Ten-Tails that ate the world, and of her son, the Sage of Six Paths, who split the beast into nine.',
+   ch:[{text:'🙏 Ask him where to learn more',fn:function(){L.ch=1;L.y=S.age;log('📜 The monk says: “Read the stone that the Sage left behind, or ask the old toads and snakes. They remember.”','info');}}]};},
+ function(L){return {t:'📜 The stone and the sages',x:'The monk’s words won’t leave you. Where do you look?',
+   ch:[{text:'🪨 Read the Naka Shrine stone tablet',fn:function(){L.ch=2;L.y=S.age;gainXP(500,'legend');log('📜 Under the Naka Shrine you read the tablet: the Sage split the Ten-Tails into nine beasts and gave each a name. Part of the text only shows to stronger eyes.','info');}},
+    {text:'🐸 Ask the elder toad of Mount Myōboku',fn:function(){L.ch=2;L.y=S.age;gainXP(500,'legend');log('📜 The Great Toad Sage mumbles about the Old Man of Six Paths and nine children he loved. “Ask them yourself,” he says, and falls asleep.','info');}},
+    {text:'🐍 Ask the white snake of Ryūchi Cave',fn:function(){L.ch=2;L.y=S.age;gainXP(500,'legend');log('📜 The White Snake Sage hisses that the beasts were never weapons: they were a gift, and humans turned them into tools.','info');}}]};},
+ function(L){var k=S.jin?S.jin.k:BJ_K.filter(function(x){return S.bj.seen[x];})[0]||'kurama',d=BJ_D[k];return {t:'📜 '+d.tn+' remembers',x:(S.jin?'In your mindscape':'Face to face with a wild beast')+', the '+d.n+' speaks of “Old Man Six Paths”, who sat with all nine of them and gave each a name: Shukaku, Matatabi, Isobu, Son Gokū, Kokuō, Saiken, Chōmei, Gyūki and Kurama.',
+   ch:[{text:'📝 Remember all nine names',fn:function(){L.ch=3;L.y=S.age;L.names=1;BJ_K.forEach(function(x){S.bj.seen[x]=1;bjMem(x,5);});if(S.jin){S.jin.bond=clamp(S.jin.bond+15,0,100);bjPath();}log('📜 You know all nine true names now. Wild beasts listen when you call them by name.','good');}}]};},
+ function(L){return {t:'📜 The Sage’s vision',x:'Meditating at the Valley of the End, you feel an old, warm chakra. An old man with horns and ringed eyes smiles at you: “You found your way to the truth about my children. Will you look after them?”',
+   ch:[{text:'🤝 Promise to protect the nine',fn:function(){L.ch=4;L.bless=1;bjTitle('Heir to the Sage’s Legend');BJ_K.forEach(function(x){bjMem(x,15);});S.rep=(S.rep||0)+10;log('📜 The Sage of Six Paths blesses you. Your chakra feels lighter, and every beast in the world can feel your promise.','good');}},
+    {text:'🔥 Ask for the power to rule them',fn:function(){L.ch=4;L.bless=2;bjTitle('Heir to the Sage’s Legend');S.level=(S.level||1);log('📜 The Sage frowns, then nods: “Power is yours to misuse.” Your sealing chakra grows, but the beasts sense your hunger.','info');BJ_K.forEach(function(x){bjMem(x,-10);});}}]};}];
+function bjLegendYear(){var b=bjS(),L=b.legend=b.legend||{ch:0};if(L.ch>=4||S.age<10||L.y===S.age)return;var seenN=BJ_K.filter(function(k){return b.seen[k];}).length;
+  var go=L.ch===0?R()<0.06+(seenN?0.06:0):L.ch===1?R()<0.4:L.ch===2?(S.jin||seenN>=3)&&R()<0.5:(S.level||1)>=50&&R()<0.35;if(!go)return;
+  var e=BJ_LEG[L.ch](L);stModal(e.t,e.x,e.ch);}
+/* idea 20 reward + Ten-Tails: fight bonuses */
+var _bjNC2=newCombat;newCombat=function(spec){var c=_bjNC2.apply(this,arguments);try{var L=S&&S.bj&&S.bj.legend;if(c&&c.p){if(L&&L.bless)c.p.kgAtk+=L.bless===2?0.08:0.05;
+  if(S.jin&&S.jin.ten){var a=Math.round(c.p.maxhp*0.5);c.p.maxhp+=a;c.p.hp+=a;c.p.kgAtk+=0.25;}}}catch(e){if(window.SL_DEBUG)throw e;}return c;};
+try{combatAPI.newCombat=newCombat;}catch(e){}
+(function(){if(!D.techs.tq_jin_ten)D.techs.tq_jin_ten={n:'Ten-Tails: Great Tailed Beast Bomb',r:'S',t:'ninjutsu',na:null,c:400,cd:5,e:[{k:'d',p:4200,s:'ninjutsu'}],p:4200,g:'off',cl:'canon',o:1,x:1,d:'The Ten-Tails’ own bomb, big enough to erase a mountain range. Ten-Tails jinchūriki only.'};
+  if(!OPEN_BY_ID.st_jin_ten){var n={id:'st_jin_ten',type:'technique',name:'Ten-Tails Jinchūriki',rank:'S',branch:'jin',technique_ids:['tq_jin_ten'],requires:['st_bijuu_bomb'],requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:7,effects:[{text:'All nine beasts in one body: +50% HP, +25% damage.'}]};OPEN_NODES.push(n);OPEN_BY_ID[n.id]=n;}})();
+var _bjBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.id==='st_jin_ten'&&!S.learned[n.id])return 'Seal all nine tailed beasts inside you';return _bjBlock2.apply(this,arguments);};
+var _bjVis2=nodeVisible;nodeVisible=function(n){if(n&&n.id==='st_jin_ten')return !!(S&&(S.learned[n.id]||(S.jin&&(S.jin.ex||[]).length)));return _bjVis2.apply(this,arguments);};
+bjTen=function(){if(!S.jin||S.jin.ten)return;var all=[S.jin.k].concat(S.jin.ex||[]);if(BJ_K.every(function(k){return all.indexOf(k)>=0;})){S.jin.ten=1;bjTitle('Ten-Tails Jinchūriki');mdUnlock(['st_jin_ten'],'🌑 All nine beasts flow together inside you. You are the Ten-Tails jinchūriki, like the Sage of Six Paths before you.');}};
+var _bjY5=bjYear;bjYear=function(){_bjY5();if(!S||!S.alive)return;try{if(!bjWS()){bjAkatsuki();bjRival();bjDeter();}bjLegendYear();if(S.jin)bjTen();}catch(e){if(window.SL_DEBUG)throw e;}};
+
 function bjSyncMap(){try{if(typeof GW==='undefined'||!GW.tiles||typeof gwEnsure!=='function')return;var g=gwEnsure(),b=bjS();if(!g)return;
   BJ_K.forEach(function(k){var r=b.loc[k];if(!r)return;var t=g.bj[k]&&GW.byId[g.bj[k]];if(t&&t.nat===r)return;var L=GW.tiles.filter(function(q){return q.nat===r;});if(L.length)g.bj[k]=L[Math.floor(R()*L.length)].id;});}catch(e){if(window.SL_DEBUG)throw e;}}
 if(typeof gwYear==='function'){var _bjGW=gwYear;gwYear=function(){var r=_bjGW.apply(this,arguments);bjSyncMap();return r;};}
 var _bjY3=bjYear;bjYear=function(){_bjY3();bjSyncMap();};
-BJ={D:BJ_D,K:BJ_K,ensure:bjS,syncMap:bjSyncMap,ws:bjWS,who:bjWho,wild:bjWild,canon:bjCanon,reg:bjMyReg,wander:bjWander,news:bjNews,calamity:bjCalamity,year:bjYear,mem:bjMem,screen:bjScreen,foe:bjBeastFoe,host:bjMakeHost,hostRoll:bjHostRoll,apex:bjApex,seal:bjSealChoice,track:bjTrack,hunt:bjHuntHost,acts:bjActs,summit:bjSummit,mind:bjMind,talk:bjTalk,force:bjForce,path:bjPath,ver:bjVer,lose:bjLoseCh,vil:bjVilBeasts};
+BJ={D:BJ_D,K:BJ_K,ensure:bjS,syncMap:bjSyncMap,ws:bjWS,who:bjWho,wild:bjWild,canon:bjCanon,reg:bjMyReg,wander:bjWander,news:bjNews,calamity:bjCalamity,year:bjYear,mem:bjMem,screen:bjScreen,foe:bjBeastFoe,host:bjMakeHost,hostRoll:bjHostRoll,apex:bjApex,seal:bjSealChoice,track:bjTrack,hunt:bjHuntHost,acts:bjActs,summit:bjSummit,mind:bjMind,aka:function(){return bjAkatsuki();},rival:function(){return bjRival();},legend:function(){return bjLegendYear();},ten:function(){return bjTen();},lose:bjLoseCh,loseBeast:bjLoseBeast,talk:bjTalk,force:bjForce,path:bjPath,ver:bjVer,lose:bjLoseCh,vil:bjVilBeasts};
 window.BJ=BJ;
 
 /* ---------- Found your own clan (ownclan.js, v0.5.120): Tiku's master spec §4 + approved ideas 12-14 ----------
