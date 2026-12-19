@@ -4,8 +4,6 @@
    kind: d ninjutsu damage · k taijutsu damage · g genjutsu damage + confusion · t damage + status(extra) · b buff stat(extra) · s shield · h heal */
 var TR_POW={D:45,C:120,B:320,A:800,S:1400},TR_COST={D:[6,0],C:[24,1],B:[60,2],A:[130,3],S:[280,5]};
 var TR_KG={ // kekkei genkai fills: clan, kg, rows
- ems:['clan_uchiha','kg_eternal_mangekyo_sharingan',[['ems','Eternal Sight','B','b','perception'],['ems','Eternal Kagutsuchi','A','t','burning'],['ems','Unfading Amaterasu','A','t','burning'],['ems','Eternal Tsukuyomi','A','g'],['ems','Perfect Susanoo Flight','A','b','speed'],
-   ['ems','Susanoo: Yasaka Magatama','A','d'],['ems','Yata Mirror','S','s'],['ems','Susanoo: Totsuka Blade','S','t','sealed'],['ems','Indra’s Arrow','S','d',2400]]],
  magnet:['clan_sabaku','kg_magnet_release',[['magnet','Iron Sand Drizzle','C','t','bleeding'],['magnet','Iron Sand Wall','B','s'],['magnet','Iron Sand Spear','B','d'],['magnet','Iron Sand Gathering Assault','A','d'],['magnet','Iron Sand World Order','S','t','bound']]],
  boil:['clan_terumi','kg_boil_release',[['boil','Boiling Skin','C','b','stamina'],['boil','Unrivalled Strength','B','b','strength'],['boil','Steam Armour','B','s'],['boil','Boiling Geyser','A','t','burning'],['boil','Scalding Tide','S','d']]],
  gold:['clan_sabaku','kg_gold_dust',[['gold_dust','Gold Dust Shard','D','d'],['gold_dust','Gold Dust Bullet','C','d'],['gold_dust','Gold Dust Coffin','B','t','bound'],['gold_dust','Gold Dust Wave','B','d'],['gold_dust','Gold Dust Spear','A','d'],['gold_dust','Gold Dust Avalanche','S','d']]],

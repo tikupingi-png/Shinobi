@@ -47,7 +47,8 @@ var _msDo=doAction;doAction=function(c,f,o,act){
   }
   try{
     if(f&&f.isP&&S&&isEye&&!hasKG(MS_EMS)&&!S.blind&&f.strain>65){
-      var risk=typeof mkuRisk==='function'?mkuRisk(f.strain):clamp((f.strain-65)/140,0,0.38);
+      var actAb=act==='eye:L'?(S.mk.L&&S.mk.L.ab):act==='eye:R'?(S.mk.R&&S.mk.R.ab):act==='eye:sus'?'susanoo':act==='eye:i'?S.mk.u2:null;
+      var risk=typeof mkuRisk==='function'?mkuRisk(f.strain,actAb):clamp((f.strain-65)/140,0,0.38);
       if(R()<risk){
         S.blind=true;
         c.log.push('🌑 Your eyes bleed and go dark. Eye strain '+Math.round(f.strain)+' was too much: the Mangekyō has blinded you.');
@@ -229,13 +230,273 @@ if(typeof takeEyes==='function'){var _msTE=takeEyes;takeEyes=function(kg,from){
 
 var _msLoad=MKU.ensure;MKU.ensure=function(s){var r=_msLoad.apply(this,arguments);var keep=S;S=s;try{msSusSync(true);}catch(e){}finally{S=keep;}return r;};
 
-/* Eye-taking fixes: non-Uchiha with taken Sharingan+MS sees MS tree; transplant restores sight */
-var _msETN=eyeTreeNodes,MS_TK={};eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
-  try{if(S&&S.eyeTaken&&S.eyeTaken.kg_sharingan&&S.mk&&S.clan!=='clan_uchiha'&&CLAN.clan_uchiha){var u=CLAN.clan_uchiha,sid=(typeof mkuActiveSet==='function'?mkuActiveSet():null)||'itachi',key=sid||'ms';
-    if(!MS_TK[key])MS_TK[key]=u.nodes.filter(function(n){var b=n.branch||'';return b==='susanoo'||b==='ems'||(sid&&b==='mangekyo_u_'+sid);});
-    MS_TK[key].forEach(function(n){var b=n.branch;if(!OPEN_BR[b])OPEN_BR[b]='👁️ '+(u.branches[b]||b);});
-    var have={};out.forEach(function(n){have[n.id]=1;});out=out.concat(MS_TK[key].filter(function(n){return !have[n.id];}));}}catch(e){}
+/* ---------- Per-Ability Mangekyō Sharingan Skill Trees (15 unique MS abilities + Susanoo) ----------
+   Each individual MS ability has its own dedicated 4-tier skill tree (branch: mangekyo_ab_<abId>),
+   dynamically visible & learnable ONLY when the player's actual eye sockets / EMS inheritance possess that ability.
+   Generic Uchiha EMS branch (TR_KG.ems) and per-set 2-node branches are removed. ---------- */
+var MS_TREE_DEFS={
+  tsukuyomi:{set:'itachi',label:'Mangekyō: Tsukuyomi',tiers:[
+    ['Tsukuyomi: Base Mastery','B','+12% Tsukuyomi power · −5% chakra & eye strain.'],
+    ['Tsukuyomi: Temporal Control','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Tsukuyomi: 72-Hour Nightmare','A','+35% power · fight-ender threshold raised to 45% enemy HP.'],
+    ['Tsukuyomi: Eternal Moon','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 3-turn stun & 55% HP fight-ender.']
+  ]},
+  amaterasu:{set:'itachi',label:'Mangekyō: Amaterasu',tiers:[
+    ['Amaterasu: Base Mastery','B','+12% Amaterasu power · −5% chakra & eye strain.'],
+    ['Amaterasu: Focused Ignition','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Amaterasu: Unfading Pyre','A','+35% power · black flames burn 5 turns with +35% burn intensity.'],
+    ['Amaterasu: Eternal Black Sun','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 6-turn burn & incinerates guards/shields.']
+  ]},
+  kagutsuchi:{set:'sasuke',label:'Mangekyō: Kagutsuchi',tiers:[
+    ['Kagutsuchi: Base Mastery','B','+12% Kagutsuchi power · −5% chakra & eye strain.'],
+    ['Kagutsuchi: Flame Temper','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kagutsuchi: Blaze Spikes','A','+35% power · +50% damage vs burning foes · +25% stronger flame shield (4 turns).'],
+    ['Kagutsuchi: Sovereign Blaze','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · +65% vs burning & 5-turn flame shield.']
+  ]},
+  kamui_long:{set:'obito',label:'Mangekyō: Kamui Long-Range',tiers:[
+    ['Kamui Snipe: Base Mastery','B','+12% Kamui Long-Range power · −5% chakra & eye strain.'],
+    ['Kamui Snipe: Spatial Lock','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kamui Snipe: Dimensional Tear','A','+35% power · warps armor away (−25% enemy DEF for 3 turns).'],
+    ['Kamui Snipe: Abyssal Singularity','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −40% DEF & execute bonus below 50% HP.']
+  ]},
+  kamui_short:{set:'obito',label:'Mangekyō: Kamui Short-Range',tiers:[
+    ['Kamui Phase: Base Mastery','B','+12% Kamui Short-Range power · −5% chakra & eye strain.'],
+    ['Kamui Phase: Intangible Rhythm','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Kamui Phase: Phantom Slip','A','+35% power · 3-turn phase dodge + +15% SPD for 3 turns.'],
+    ['Kamui Phase: Sovereign Void','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4-turn phase & +20% ATK warp counter.']
+  ]},
+  koto_subtle:{set:'shisui',label:'Mangekyō: Koto Subtle',tiers:[
+    ['Koto Subtle: Base Mastery','B','+12% Kotoamatsukami: Subtle power · −5% chakra & eye strain.'],
+    ['Koto Subtle: Silent Whisper','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Koto Subtle: Unseen Marionette','A','+35% power · −45% enemy ATK & 2-turn hesitation.'],
+    ['Koto Subtle: Eternal Puppeteer','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −55% ATK, −25% DEF & stronger recharge hit.']
+  ]},
+  koto_command:{set:'shisui',label:'Mangekyō: Koto Command',tiers:[
+    ['Koto Command: Base Mastery','B','+12% Kotoamatsukami: Command power · −5% chakra & eye strain.'],
+    ['Koto Command: Calm Decree','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Koto Command: Absolute Edict','A','+35% power · breaks foes up to 3.5× your max HP (2-turn stun on stagger).'],
+    ['Koto Command: Sovereign Will','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · breaks foes up to 5× HP & 3-turn stagger.']
+  ]},
+  jikan_record:{set:'madara',label:'Mangekyō: Jikan Record',tiers:[
+    ['Jikan Record: Base Mastery','B','+12% Jikan: Record power · −5% chakra & eye strain.'],
+    ['Jikan Record: Clear Cadence','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Jikan Record: Foresight Counter','A','+35% power · +35% self ATK & +20% SPD for 3 turns.'],
+    ['Jikan Record: Eternal Chronicle','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · +45% ATK, +30% SPD & strips phase/shields.']
+  ]},
+  jikan_rewind:{set:'madara',label:'Mangekyō: Jikan Rewind',tiers:[
+    ['Jikan Rewind: Base Mastery','B','+12% Jikan: Rewind power · −5% chakra & eye strain.'],
+    ['Jikan Rewind: Temporal Anchor','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Jikan Rewind: Deep Undo','A','+35% power · restores 40% HP & 30% chakra while cleansing all debuffs.'],
+    ['Jikan Rewind: Eternal Hourglass','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · restores 50% HP, 40% chakra & 1-turn phase.']
+  ]},
+  reality_gaze:{set:'naori',label:'Mangekyō: Reality Gaze',tiers:[
+    ['Reality Gaze: Base Mastery','B','+12% Reality Gaze power · −5% chakra & eye strain.'],
+    ['Reality Gaze: Lucid Focus','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Reality Gaze: Shatter Truth','A','+35% power · +65% bonus vs illusions/buffs/shields + 1-turn stun.'],
+    ['Reality Gaze: Absolute Clarity','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · +85% bonus vs buffs & −25% enemy ATK.']
+  ]},
+  echo_loop:{set:'naori',label:'Mangekyō: Echo Loop',tiers:[
+    ['Echo Loop: Base Mastery','B','+12% Echo Loop power · −5% chakra & eye strain.'],
+    ['Echo Loop: Tightened Cycle','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Echo Loop: Recurring Fate','A','+35% power · fight-ender threshold raised to 50% enemy HP.'],
+    ['Echo Loop: Eternal Recursion','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 60% HP fight-ender & 2-turn stun.']
+  ]},
+  false_fate:{set:'naka',label:'Mangekyō: False Fate',tiers:[
+    ['False Fate: Base Mastery','B','+12% False Fate power · −5% chakra & eye strain.'],
+    ['False Fate: Loaded Die','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['False Fate: Severed Odds','A','+35% power · armor-ignoring critical multiplier raised to 1.45×.'],
+    ['False Fate: Eternal Gambit','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 1.65× crit & shatters enemy shields.']
+  ]},
+  fate_reversal:{set:'naka',label:'Mangekyō: Fate Reversal',tiers:[
+    ['Fate Reversal: Base Mastery','B','+12% Fate Reversal power · −5% chakra & eye strain.'],
+    ['Fate Reversal: Mirror Poise','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Fate Reversal: Karma Ward','A','+35% power · reflects 75% of enemy damage for 3 turns.'],
+    ['Fate Reversal: Eternal Mirror','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · reflects 90% for 3 turns & +20% DEF.']
+  ]},
+  severance_gaze:{set:'izuna',label:'Mangekyō: Severance Gaze',tiers:[
+    ['Severance Gaze: Base Mastery','B','+12% Severance Gaze power · −5% chakra & eye strain.'],
+    ['Severance Gaze: Razor Focus','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Severance Gaze: Crimson Cleave','A','+35% power · 5-turn deep bleed & −45% enemy DEF shred.'],
+    ['Severance Gaze: Eternal Edge','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 6-turn massive bleed & −60% DEF shred.']
+  ]},
+  zero_gap:{set:'izuna',label:'Mangekyō: Zero-Gap',tiers:[
+    ['Zero-Gap: Base Mastery','B','+12% Zero-Gap power · −5% chakra & eye strain.'],
+    ['Zero-Gap: Breathless Step','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Zero-Gap: Blink Compression','A','+35% power · −45% enemy SPD, +35% self SPD & 1-turn stun.'],
+    ['Zero-Gap: Eternal Flash','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −55% enemy SPD & +45% self SPD.']
+  ]},
+  susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
+    ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
+    ['Susanoo: Skeletal','S','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Susanoo: Armoured','S','+35% power · 42% max-HP armor shield.'],
+    ['Susanoo: Perfect','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 55% max-HP armor shield & 4-turn guard.']
+  ]}
+};
+var MS_TREE_IDS=Object.keys(MS_TREE_DEFS);
+var MS_TREE_BY_AB={};
+
+function msTreesInject(){
+  var c=CLAN.clan_uchiha; if(!c||c._msAbTrees)return; c._msAbTrees=1;
+  // Remove legacy generic Uchiha EMS / old Susanoo / old per-set branches so only per-ability MS trees exist
+  delete c.branches.ems;
+  delete c.branches.susanoo;
+  Object.keys(c.branches).forEach(function(b){if(b.indexOf('mangekyo_u_')===0)delete c.branches[b];});
+  c.nodes=c.nodes.filter(function(n){var b=n.branch||'';return b!=='ems'&&b.indexOf('mangekyo_u_')!==0;});
+  MS_TREE_IDS.forEach(function(abId){
+    var def=MS_TREE_DEFS[abId],br='mangekyo_ab_'+abId;
+    c.branches[br]=def.label;
+    MS_TREE_BY_AB[abId]=[];
+    if(def.useExisting){
+      def.useExisting.forEach(function(nid,i){
+        var ex=c.nodes.filter(function(x){return x.id===nid;})[0];
+        if(ex){
+          ex.branch=br;ex.msAb=abId;ex.msTier=i+1;
+          ex.effects=ex.effects||[];
+          ex.effects.push({text:def.tiers[i][2]});
+          MS_TREE_BY_AB[abId].push(ex);
+        }
+      });
+      return;
+    }
+    var prev=null;
+    def.tiers.forEach(function(t,i){
+      var tier=i+1,nid='st_ms_'+abId+'_'+tier;
+      var kgs=tier===4?[MS_EMS]:['kg_mangekyo_sharingan'];
+      var node={
+        id:nid,type:'technique',name:t[0],rank:t[1],branch:br,
+        requires:prev?[prev]:[],
+        requirements:{min_level:1,min_stats:{},kekkei_genkai:kgs},
+        sp_cost:0,u:1,msAb:abId,msTier:tier,
+        effects:[{text:t[2]}]
+      };
+      c.nodes.push(node);
+      MS_TREE_BY_AB[abId].push(node);
+      prev=nid;
+    });
+  });
+}
+msTreesInject();
+
+function msOwnedAbilities(s){
+  s=s||S;
+  var out={};
+  if(!s||!s.mk)return out;
+  var keep=S;S=s;
+  try{
+    if(typeof mkuHasSocket==='function'){
+      if(mkuHasSocket('L')&&s.mk.L&&MKU_AB[s.mk.L.ab])out[s.mk.L.ab]={side:'L',set:s.mk.L.set||MKU_AB[s.mk.L.ab].set};
+      if(mkuHasSocket('R')&&s.mk.R&&MKU_AB[s.mk.R.ab])out[s.mk.R.ab]={side:'R',set:s.mk.R.set||MKU_AB[s.mk.R.ab].set};
+      if(typeof mkuDualMS==='function'&&mkuDualMS())out.susanoo={side:'both',set:(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
+    }
+    if(s.mk.u2&&MKU_AB[s.mk.u2]&&!out[s.mk.u2]){
+      out[s.mk.u2]={side:'I',set:MKU_AB[s.mk.u2].set||(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
+    }
+    if(Array.isArray(s.mk.u2s)){
+      s.mk.u2s.forEach(function(id){if(MKU_AB[id]&&!out[id])out[id]={side:'I',set:MKU_AB[id].set||'itachi'};});
+    }
+  }finally{S=keep;}
+  return out;
+}
+
+function msTreeTier(abId,s){
+  s=s||S;
+  if(!s||!s.learned||!abId)return 0;
+  var def=MS_TREE_DEFS[abId];
+  if(!def)return 0;
+  var best=0;
+  if(def.useExisting){
+    def.useExisting.forEach(function(nid,i){if(s.learned[nid])best=Math.max(best,i+1);});
+  }else{
+    for(var t=1;t<=4;t++){if(s.learned['st_ms_'+abId+'_'+t])best=t;}
+  }
+  return best;
+}
+
+var MS_TIER_STATS=[
+  {tier:0,dmg:1.00,ch:1.00,strain:1.00,cdSub:0,sig:false,emsPeak:false},
+  {tier:1,dmg:1.12,ch:0.95,strain:0.95,cdSub:0,sig:false,emsPeak:false},
+  {tier:2,dmg:1.18,ch:0.80,strain:0.70,cdSub:1,sig:false,emsPeak:false},
+  {tier:3,dmg:1.35,ch:0.75,strain:0.65,cdSub:1,sig:true,emsPeak:false},
+  {tier:4,dmg:1.55,ch:0.65,strain:0.00,cdSub:2,sig:true,emsPeak:true}
+];
+function msTreeBonus(abId,s){
+  var t=msTreeTier(abId,s);
+  return MS_TIER_STATS[t]||MS_TIER_STATS[0];
+}
+
+function msBranchAbId(br){
+  if(typeof br==='string'&&br.indexOf('mangekyo_ab_')===0)return br.slice(12);
+  return null;
+}
+function msBranchSetId(abOrBr){
+  var abId=msBranchAbId(abOrBr)||abOrBr;
+  if(!abId)return (typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi';
+  var own=msOwnedAbilities(S);
+  if(own[abId]&&own[abId].set&&MKU_SETS[own[abId].set])return own[abId].set;
+  var def=MS_TREE_DEFS[abId];
+  if(def&&def.set&&MKU_SETS[def.set])return def.set;
+  return (typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi';
+}
+function msTreeIconHTML(abOrBr,cls){
+  if(typeof mkuEyeIconHTML!=='function')return '';
+  var abId=msBranchAbId(abOrBr)||abOrBr;
+  var sid=msBranchSetId(abId);
+  var ems=typeof mkuEMS==='function'&&mkuEMS();
+  var nm=(MKU_AB[abId]&&MKU_AB[abId].n)||(MKU_SETS[sid]&&MKU_SETS[sid].name)||'Mangekyō';
+  return mkuEyeIconHTML(sid,cls||'ms-eye-hub',ems,nm);
+}
+
+/* Strict dynamic gating: players can ONLY view or learn MS ability trees their actual eyes possess */
+var _msVis=nodeVisible;
+nodeVisible=function(n){
+  if(n){
+    var abId=n.msAb||msBranchAbId(n.branch);
+    if(abId)return !!msOwnedAbilities(S)[abId];
+  }
+  return _msVis.apply(this,arguments);
+};
+var _msBlock=nodeBlock;
+nodeBlock=function(n){
+  if(n){
+    var abId=n.msAb||msBranchAbId(n.branch);
+    if(abId&&!msOwnedAbilities(S)[abId]){
+      return 'Requires '+(MKU_AB[abId]?MKU_AB[abId].n:abId)+' in your Mangekyō eyes';
+    }
+  }
+  return _msBlock.apply(this,arguments);
+};
+var _msBr=myBranches;
+myBranches=function(){
+  var br=_msBr.apply(this,arguments),own=msOwnedAbilities(S);
+  Object.keys(br).forEach(function(k){
+    var abId=msBranchAbId(k);
+    if(abId&&!own[abId])delete br[k];
+  });
+  return br;
+};
+
+/* Eye-taking fixes: non-Uchiha with any MS eye socket sees ONLY their owned per-ability MS trees; transplant restores sight */
+function msNonUchihaNodes(){
+  var out=[];
+  if(!S||!S.mk||S.clan==='clan_uchiha'||!CLAN.clan_uchiha)return out;
+  var own=msOwnedAbilities(S),u=CLAN.clan_uchiha;
+  Object.keys(own).forEach(function(abId){
+    var br='mangekyo_ab_'+abId;
+    if(!OPEN_BR[br])OPEN_BR[br]=u.branches[br]||('Mangekyō: '+(MKU_AB[abId]?MKU_AB[abId].n:abId));
+    (MS_TREE_BY_AB[abId]||[]).forEach(function(n){out.push(n);});
+  });
+  return out;
+}
+var _msETN=eyeTreeNodes;eyeTreeNodes=function(){var out=_msETN.apply(this,arguments);
+  try{var extra=msNonUchihaNodes();if(extra.length){var have={};out.forEach(function(n){have[n.id]=1;});out=out.concat(extra.filter(function(n){return !have[n.id];}));}}catch(e){}
   return out;};
+var _msCN=clanNodes;clanNodes=function(cid){var r=_msCN.apply(this,arguments);
+  try{if(S&&cid===S.clan&&S.mk&&S.clan!=='clan_uchiha'){var extra=msNonUchihaNodes();if(extra.length){var have={};r.forEach(function(n){have[n.id]=1;});r=r.concat(extra.filter(function(n){return !have[n.id];}));}}}catch(e){}
+  return r;};
+var _msFN=findNode;findNode=function(id){var n=_msFN.apply(this,arguments);
+  if(n||!S||!S.mk||S.clan==='clan_uchiha')return n;
+  var extra=msNonUchihaNodes();for(var i=0;i<extra.length;i++)if(extra[i].id===id)return extra[i];
+  return null;};
 
 var _msTE2=takeEyes;takeEyes=function(kg,from){
   if(S&&S.blind&&kg){var nm=(D.kgs[kg]||{}).name||kg;if(hasKG(kg)){S.blind=false;S.strain=0;
@@ -248,4 +509,4 @@ try{combatAPI.takeEyes=takeEyes;}catch(e){}
 function msDupFix(s){if(!s||!s.learned||typeof TR_DUP==='undefined')return;Object.keys(TR_DUP).forEach(function(id){if(s.learned[id]){delete s.learned[id];s.learned[TR_DUP[id]]=1;}});}
 var _msLoad2=MKU.ensure;MKU.ensure=function(s){msDupFix(s);return _msLoad2.apply(this,arguments);};
 
-var MSYS={log:function(t,c){log(t,c);},why:msWhyText,sus:msSusSync,eyeM:msEyeM,ems:msEmsTransplant,use:msUse,storyMap:MS_STORY,storyChoices:msStoryChoices,applyStory:msApplyStory,detectStoryCat:msDetectStoryCat};
+var MSYS={log:function(t,c){log(t,c);},why:msWhyText,sus:msSusSync,eyeM:msEyeM,ems:msEmsTransplant,use:msUse,storyMap:MS_STORY,storyChoices:msStoryChoices,applyStory:msApplyStory,detectStoryCat:msDetectStoryCat,trees:MS_TREE_DEFS,treeIds:MS_TREE_IDS,treeNodes:MS_TREE_BY_AB,ownedAbilities:msOwnedAbilities,treeTier:msTreeTier,treeBonus:msTreeBonus,treeIconHTML:msTreeIconHTML,branchSetId:msBranchSetId};

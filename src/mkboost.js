@@ -3,7 +3,9 @@
    All 17 MS abilities hit with high combat damage, distinct mechanics, no NaN, and real consequences.
    Susanoo: Ribcage shield 1500, Skeletal 1400, Armoured 2200, Perfect 3400. Senju: Wood, Tsunami, Vitality boosted, Senju +25% max HP. */
 mkuFire=function(c,f,o,a,stg,mast,pl,side){
-  var A=pl?'You':f.name,T=pl?o.name:'you',pw=(a.pw||2400)*(1+0.12*(stg||0))*(mast?1.2:1),k=a.kind,txt=[];
+  var b=(pl&&typeof msTreeBonus==='function'&&a&&a.id)?msTreeBonus(a.id):{tier:0,dmg:1,ch:1,strain:1,cdSub:0,sig:false,emsPeak:false};
+  var dmgBoost=b.tier>0?b.dmg:(mast?1.2:1);
+  var A=pl?'You':f.name,T=pl?o.name:'you',pw=(a.pw||2400)*(1+0.12*(stg||0))*dmgBoost,k=a.kind,txt=[];
   function hit(m,type,pierce){
     var svSh=0,svGd=1;
     if(pierce){svSh=o.shield||0;svGd=o.guard!=null?o.guard:1;o.shield=0;o.guard=1;}
@@ -13,124 +15,163 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     return x;
   }
   if(k==='trance'){
-    // Itachi L: Tsukuyomi — massive psychic burst + 2-turn stun, fight-ender on weak/low-HP foes
+    // Itachi L: Tsukuyomi — massive psychic burst + stun, fight-ender on weak/low-HP foes
     hit(1,'genjutsu',false);
-    o.skip=Math.max(o.skip||0,2);
-    if(o.hp>0&&(o.hp<=o.maxhp*0.35||o.maxhp<=f.maxhp*0.65)&&!f.feUsed){
+    var stunT=b.emsPeak?3:2;
+    o.skip=Math.max(o.skip||0,stunT);
+    var fePct=b.emsPeak?0.55:b.sig?0.45:0.35;
+    if(o.hp>0&&(o.hp<=o.maxhp*fePct||o.maxhp<=f.maxhp*0.65)&&!f.feUsed){
       f.feUsed=1;o.hp=0;c.sealed=o.isP?'p':'e';
       txt.push('72 hours of torment shatter '+T+' instantly (fight-ender)');
     }else{
-      txt.push(T+' '+(pl?'is':'are')+' trapped in Tsukuyomi (stunned 2 turns)');
+      txt.push(T+' '+(pl?'is':'are')+' trapped in Tsukuyomi (stunned '+stunT+' turns)');
     }
   }else if(k==='pyre'){
     // Itachi R / Sasuke L: Amaterasu — huge black-flame hit + unstoppable burn
-    hit(1,'ninjutsu',false);
-    var pct=Math.min(0.22,Math.max(0.08,350/Math.max(1,o.maxhp)));
+    if(b.emsPeak){o.shield=0;o.guard=1;}
+    hit(1,'ninjutsu',b.emsPeak);
+    var bMult=b.emsPeak?1.5:b.sig?1.35:1;
+    var pct=Math.min(0.28,Math.max(0.08,(350*bMult)/Math.max(1,o.maxhp)));
+    var bTurns=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'black_flame',pct:pct,t:4,ic:'⚫',lab:'black flames'});
-    txt.push('unstoppable black flames (4 turns)');
+    o.dots.push({id:'black_flame',pct:pct,t:bTurns,ic:'⚫',lab:'black flames'});
+    txt.push('unstoppable black flames ('+bTurns+' turns'+(b.emsPeak?', guard incinerated':'')+')');
   }else if(k==='shaper'){
-    // Sasuke R: Kagutsuchi — flame spikes (+30% vs burning foes) + blazing flame shield
+    // Sasuke R: Kagutsuchi — flame spikes (+30%/50%/65% vs burning foes) + blazing flame shield
     var burning=(o.dots||[]).some(function(d){return /flame|burn/.test((d.id||'')+(d.lab||''));});
-    hit(burning?1.3:1,'ninjutsu',false);
-    var sv=Math.round(f.maxhp*(0.18+0.03*(stg||0))*(mast?1.2:1));
-    f.shield=(f.shield||0)+sv;f.shT=Math.max(f.shT||0,3);f.flameShield=3;
+    var burnM=b.emsPeak?1.65:b.sig?1.5:1.3;
+    hit(burning?burnM:1,'ninjutsu',false);
+    var shM=b.emsPeak?1.45:b.sig?1.25:(mast?1.2:1);
+    var sv=Math.round(f.maxhp*(0.18+0.03*(stg||0))*shM);
+    var fsT=b.emsPeak?5:b.sig?4:3;
+    f.shield=(f.shield||0)+sv;f.shT=Math.max(f.shT||0,fsT);f.flameShield=fsT;
     txt.push((burning?'ignited spikes! ':'')+'+'+sv+' blazing flame shield');
   }else if(k==='warp_snipe'){
     // Obito/Kakashi L: Kamui Long-Range — massive warp-snipe piercing guards/shields
-    hit(1.1,'ninjutsu',true);
-    txt.push('space tears through guard and shields');
+    var execM=(b.emsPeak&&o.hp<=o.maxhp*0.5)?1.25:1.1;
+    hit(execM,'ninjutsu',true);
+    if(b.sig)addMod(o,'def',b.emsPeak?-40:-25,3);
+    txt.push('space tears through guard and shields'+(b.sig?' ('+(b.emsPeak?'-40%':'-25%')+' DEF)':''));
   }else if(k==='phase'){
     // Obito/Kakashi R: Kamui Short-Range — phase dodge (skips statuses too) + lethal warp counter
     hit(1,'ninjutsu',false);
-    f.phase=2;
-    txt.push('phased into Kamui space — incoming strikes and statuses pass through');
+    var phT=b.emsPeak?4:b.sig?3:2;
+    f.phase=Math.max(f.phase||0,phT);
+    if(b.sig)addMod(f,'spd',15,3);
+    if(b.emsPeak)addMod(f,'atk',20,3);
+    txt.push('phased into Kamui space ('+phT+' turns)');
   }else if(k==='koto_subtle'){
-    // Shisui L: Kotoamatsukami: Subtle — unblockable mind-crush burst + -30% enemy atk, 10y CD (1y with Hashirama cells)
+    // Shisui L: Kotoamatsukami: Subtle — unblockable mind-crush burst + enemy atk debuff
     var kLeftL=pl&&typeof mkuKotoLeft==='function'?mkuKotoLeft('L'):0;
     if(kLeftL>0){
-      hit(0.65,'genjutsu',true);addMod(o,'atk',-15,2);
+      hit(b.emsPeak?0.85:0.65,'genjutsu',true);addMod(o,'atk',-15,2);
       txt.push('Kotoamatsukami recharging ('+kLeftL+'y left): partial mind-crush');
     }else{
       if(pl&&typeof mkuMarkKoto==='function')mkuMarkKoto('L');
-      hit(1.15,'genjutsu',true);addMod(o,'atk',-30,3);o.skip=Math.max(o.skip||0,1);
-      txt.push('unblockable mind-crush (-30% enemy attack, 1-turn hesitation)');
+      hit(1.15,'genjutsu',true);
+      var atkDeb=b.emsPeak?-55:b.sig?-45:-30;
+      addMod(o,'atk',atkDeb,3);
+      if(b.emsPeak)addMod(o,'def',-25,3);
+      o.skip=Math.max(o.skip||0,b.sig?2:1);
+      txt.push('unblockable mind-crush ('+atkDeb+'% enemy attack'+(b.sig?', 2-turn hesitation':', 1-turn hesitation')+')');
     }
   }else if(k==='command'){
-    // Shisui R: Kotoamatsukami: Command — instant combat fight-ender, 10y CD (1y with Hashirama cells)
+    // Shisui R: Kotoamatsukami: Command — instant combat fight-ender
     var kLeftR=pl&&typeof mkuKotoLeft==='function'?mkuKotoLeft('R'):0;
     if(f.kotoUsed||f.feUsed||kLeftR>0){
-      hit(0.85,'genjutsu',true);o.skip=Math.max(o.skip||0,1);
-      txt.push(kLeftR>0?'Kotoamatsukami recharging ('+kLeftR+'y left): order only stalls them':'fight-ender already spent: order stuns 1 turn');
+      hit(b.emsPeak?1.05:0.85,'genjutsu',true);o.skip=Math.max(o.skip||0,b.sig?2:1);
+      txt.push(kLeftR>0?'Kotoamatsukami recharging ('+kLeftR+'y left): order only stalls them':'fight-ender already spent: order stuns');
     }else{
       f.kotoUsed=1;f.feUsed=1;
       if(pl&&typeof mkuMarkKoto==='function')mkuMarkKoto('R');
-      var huge=o.maxhp>=f.maxhp*2.5;
-      if(huge){hit(1.2,'genjutsu',true);o.skip=Math.max(o.skip||0,2);txt.push('their will resists full control — staggered 2 turns');}
+      var bossLim=b.emsPeak?5.0:b.sig?3.5:2.5;
+      var huge=o.maxhp>=f.maxhp*bossLim;
+      if(huge){hit(1.25,'genjutsu',true);o.skip=Math.max(o.skip||0,b.emsPeak?3:2);txt.push('their will resists full control — staggered');}
       else{o.hp=0;c.sealed=o.isP?'p':'e';txt.push(T+(pl?' surrenders to your':' yields to their')+' command. Fight over');}
     }
   }else if(k==='record'){
     // Madara L: Jikan: Record — piercing counter-burst through clones/guards, strips buffs
     hit(1.05,'genjutsu',true);
     if(Array.isArray(o.mods))o.mods=o.mods.filter(function(m){return (m.v||0)<0;});
-    addMod(f,'atk',20,3);
-    txt.push('recorded every motion — pierced guards, stripped buffs (+20% ATK)');
+    if(b.emsPeak){o.shield=0;o.phase=0;}
+    var atkUp=b.emsPeak?45:b.sig?35:20;
+    addMod(f,'atk',atkUp,3);
+    if(b.sig)addMod(f,'spd',b.emsPeak?30:20,3);
+    txt.push('recorded every motion — pierced guards, stripped buffs (+'+atkUp+'% ATK)');
   }else if(k==='rewind'){
     // Madara R: Jikan: Rewind — rewind 1-2 turns restoring HP/chakra, clearing debuffs/DoTs + burst
-    var heal=Math.round(f.maxhp*0.30),chGain=Math.round(f.maxch*0.20);
+    var hpPct=b.emsPeak?0.50:b.sig?0.40:0.30,chPct=b.emsPeak?0.40:b.sig?0.30:0.20;
+    var heal=Math.round(f.maxhp*hpPct),chGain=Math.round(f.maxch*chPct);
     f.hp=Math.min(f.maxhp,f.hp+heal);
     f.ch=Math.min(f.maxch,f.ch+chGain);
     f.dots=[];
     if(Array.isArray(f.mods))f.mods=f.mods.filter(function(m){return (m.v||0)>=0;});
+    if(b.emsPeak)f.phase=Math.max(f.phase||0,1);
     hit(0.95,'genjutsu',false);
     txt.push('time rewound (+'+heal+' HP, +'+chGain+' chakra, debuffs cleared)');
   }else if(k==='reality'){
-    // Naori L: Reality Gaze — heavy shatter-burst, +45% bonus vs illusions/buffs/shields and strips them
+    // Naori L: Reality Gaze — heavy shatter-burst, bonus vs illusions/buffs/shields and strips them
     var hasBuffs=(o.shield>0)||(o.phase>0)||((o.mods||[]).some(function(m){return (m.v||0)>0;}));
-    hit(hasBuffs?1.45:1,'genjutsu',true);
+    var rBonus=b.emsPeak?1.85:b.sig?1.65:1.45;
+    hit(hasBuffs?rBonus:1,'genjutsu',true);
     o.shield=0;o.phase=0;
     if(Array.isArray(o.mods))o.mods=o.mods.filter(function(m){return (m.v||0)<0;});
-    txt.push(hasBuffs?'illusions & buffs shattered (+45% bonus)':'truth laid bare');
+    if(b.sig)o.skip=Math.max(o.skip||0,1);
+    if(b.emsPeak)addMod(o,'atk',-25,3);
+    txt.push(hasBuffs?'illusions & buffs shattered (+'+Math.round((rBonus-1)*100)+'% bonus)':'truth laid bare');
   }else if(k==='echo_loop'){
-    // Naori R: Echo Loop — heavy loop burst + conditional fight-ender under 40% HP or lower tier
+    // Naori R: Echo Loop — heavy loop burst + conditional fight-ender
     hit(1,'genjutsu',false);
-    var lowHp=o.hp>0&&o.hp<=o.maxhp*0.40;
+    var ePct=b.emsPeak?0.60:b.sig?0.50:0.40;
+    var lowHp=o.hp>0&&o.hp<=o.maxhp*ePct;
     var lowTier=o.hp>0&&(o.lv||1)<(f.lv||1)-8;
     if((lowHp||lowTier)&&!f.feUsed){
       f.feUsed=1;o.hp=0;c.sealed=o.isP?'p':'e';
       txt.push(T+' locked in an endless loop (fight-ender)');
     }else{
-      o.skip=Math.max(o.skip||0,1);
-      txt.push('loop closes in (stunned 1 turn)');
+      var eStun=b.emsPeak?2:1;
+      o.skip=Math.max(o.skip||0,eStun);
+      txt.push('loop closes in (stunned '+eStun+' turn'+(eStun>1?'s':'')+')');
     }
   }else if(k==='false_fate'){
     // Naka L: False Fate — massive armor-ignoring guaranteed crit
-    hit(1.25,'taijutsu',true);
+    var critM=b.emsPeak?1.65:b.sig?1.45:1.25;
+    if(b.emsPeak)o.shield=0;
+    hit(critM,'taijutsu',true);
     txt.push('armor-ignoring fatal critical');
   }else if(k==='fate_rev'){
-    // Naka R: Fate Reversal — strike + 2-turn reflection of 60% of heavy enemy blows
+    // Naka R: Fate Reversal — strike + reflection of heavy enemy blows
     hit(0.95,'genjutsu',false);
-    f.fateReflect=2;
-    txt.push('Fate Reversal active (reflects 60% of enemy damage for 2 turns)');
+    var frT=b.sig?3:2;
+    f.fateReflect=Math.max(f.fateReflect||0,frT);
+    f.fateReflectPct=b.emsPeak?0.90:b.sig?0.75:0.60;
+    if(b.emsPeak)addMod(f,'def',20,3);
+    txt.push('Fate Reversal active (reflects '+Math.round(f.fateReflectPct*100)+'% of enemy damage for '+frT+' turns)');
   }else if(k==='severance'){
     // Izuna L: Severance Gaze — line-of-sight visual slash piercing shields, massive bleed + armor shred
     hit(1.05,'ninjutsu',true);
-    var bp=Math.min(0.20,Math.max(0.07,320/Math.max(1,o.maxhp)));
+    var bp=Math.min(0.24,Math.max(0.07,(b.emsPeak?420:b.sig?370:320)/Math.max(1,o.maxhp)));
+    var blT=b.emsPeak?6:b.sig?5:4;
     if(o.dots.length>=3)o.dots.shift();
-    o.dots.push({id:'ms_bleed',pct:bp,t:4,ic:'🩸',lab:'deep bleed'});
-    addMod(o,'def',-30,3);
-    txt.push('shield pierced — massive bleed & -30% armor shred');
+    o.dots.push({id:'ms_bleed',pct:bp,t:blT,ic:'🩸',lab:'deep bleed'});
+    var defSh=b.emsPeak?-60:b.sig?-45:-30;
+    addMod(o,'def',defSh,3);
+    txt.push('shield pierced — massive bleed ('+blT+'t) & '+defSh+'% armor shred');
   }else if(k==='zero_gap'){
     // Izuna R: Zero-Gap — instant speed-compression undodgeable first-strike, strips enemy evasion/speed
     hit(1.1,'taijutsu',true);
-    addMod(o,'spd',-35,3);addMod(f,'spd',25,3);
-    txt.push('instant speed-compression blitz (-35% enemy speed, +25% yours)');
+    var eSpd=b.emsPeak?-55:b.sig?-45:-35,pSpd=b.emsPeak?45:b.sig?35:25;
+    addMod(o,'spd',eSpd,3);addMod(f,'spd',pSpd,3);
+    if(b.sig)o.skip=Math.max(o.skip||0,1);
+    txt.push('instant speed-compression blitz ('+eSpd+'% enemy speed, +'+pSpd+'% yours)');
   }else if(k==='bulwark'){
     // Shared Dual-MS Susanoo — colossal damage + massive armor shield
     var susMult=(pl&&typeof hasKG==='function'&&hasKG('kg_eternal_mangekyo_sharingan'))?1.2:1;
     hit(susMult,'ninjutsu',false);
-    var bs=Math.round(f.maxhp*(0.30+(stg||0)*0.04));
-    f.shield=(f.shield||0)+bs;f.shT=Math.max(f.shT||0,3);f.guard=Math.max(f.guard>1?0.6:f.guard,0.5);
+    var shBase=b.emsPeak?0.55:b.sig?0.42:0.30;
+    var bs=Math.round(f.maxhp*(shBase+(stg||0)*0.04));
+    var sTurns=b.emsPeak?4:3;
+    f.shield=(f.shield||0)+bs;f.shT=Math.max(f.shT||0,sTurns);f.guard=Math.max(f.guard>1?0.6:f.guard,0.5);
     txt.push('Susanoo rises (+'+bs+' armor shield)');
   }else{
     hit(1,'genjutsu',false);
@@ -146,7 +187,7 @@ dealDamage=function(c,f,o,pw,type,canDodge){
     if(r&&!r.dodged&&r.dmg>0&&o&&f&&o.hp>0&&f.hp>0&&!c._reflecting){
       if(o.fateReflect>0){
         c._reflecting=1;
-        var ref=Math.max(1,Math.round(r.dmg*0.60));
+        var ref=Math.max(1,Math.round(r.dmg*(o.fateReflectPct||0.60)));
         f.hp=Math.max(0,f.hp-ref);
         o.fateReflect--;
         c.log.push('🪞 Fate Reversal turns the blow back on '+(f.isP?'you':f.name)+' for '+ref+' damage!');

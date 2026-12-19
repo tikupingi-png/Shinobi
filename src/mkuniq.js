@@ -138,21 +138,8 @@ function mkuAwakenHTML(setId,ems){
     '<div class="muted">Left: '+esc(abL.n)+' · Right: '+esc(abR.n)+'</div></div></div>';
 }
 
-/* Skill tree nodes: two nodes per MS set (base free on awakening, Mastery for SP) */
-function mkuInject(){
-  var c=CLAN.clan_uchiha; if(!c||c._mku)return; c._mku=1;
-  MKU_SET_IDS.forEach(function(sid){
-    var st=MKU_SETS[sid],abL=MKU_AB[st.L],abR=MKU_AB[st.R],b='mangekyo_u_'+sid,n1='st_mku_'+sid,kgr=['kg_mangekyo_sharingan'];
-    c.branches[b]='Mangekyō: '+st.name;
-    c.nodes.push(
-      {id:n1,type:'technique',name:st.name+' Mangekyō',rank:'B',branch:b,requirements:{min_level:1,min_stats:{},kekkei_genkai:kgr},sp_cost:1,u:1,
-        effects:[{text:'Left Eye: '+abL.n+' · Right Eye: '+abR.n+' · Dual-MS: Susanoo. Power grows with Eye mastery.'}]},
-      {id:n1+'_m',type:'technique',name:st.name+': Mastery',rank:'A',branch:b,requires:[n1],requirements:{min_level:45,min_stats:{chakra_reserve:60},kekkei_genkai:kgr},sp_cost:6,u:1,
-        effects:[{text:'+20% MS power · −15% chakra · −1 turn cooldown · blindness risk grows half as fast.'}]}
-    );
-  });
-}
-mkuInject();
+/* Per-ability 4-tier MS skill trees are injected in msys.js (msTreesInject). */
+function mkuInject(){if(typeof msTreesInject==='function')msTreesInject();}
 
 function mkuEMS(){return !!(S&&hasKG('kg_eternal_mangekyo_sharingan'));}
 function mkuHasCells(){return !!(S&&((S.ey&&S.ey.cells)||S.clan==='clan_senju'));}
@@ -196,9 +183,18 @@ function mkuActiveSet(){
   if(S.mk.R&&MKU_SETS[S.mk.R.set])return S.mk.R.set;
   return null;
 }
-function mkuMastered(){
-  var sid=mkuActiveSet();
-  return !!(S&&S.learned&&sid&&(S.learned['st_mku_'+sid+'_m']||(S.mk&&S.mk.u&&S.learned['st_mku_'+S.mk.u.id+'_m'])));
+function mkuAbBonus(abId){
+  if(typeof msTreeBonus==='function'&&abId)return msTreeBonus(abId);
+  return {tier:0,dmg:1,ch:1,strain:1,cdSub:0,sig:false,emsPeak:false};
+}
+function mkuMastered(abId){
+  if(abId&&typeof msTreeTier==='function')return msTreeTier(abId)>=2;
+  if(!S||!S.learned)return false;
+  if(typeof msOwnedAbilities==='function'&&typeof msTreeTier==='function'){
+    var own=msOwnedAbilities(S);
+    return Object.keys(own).some(function(k){return msTreeTier(k)>=2;});
+  }
+  return false;
 }
 function mkuStage(m){return Math.min(3,Math.floor((m||0)/25));}
 function mkuMastery(){
@@ -209,13 +205,19 @@ function mkuMastery(){
   if(S.mk.R&&S.mk.R.m>m)m=S.mk.R.m;
   return clamp(m,0,100);
 }
-function mkuCost(a,f,mast){return Math.max(1,Math.round(f.maxch*(a.cp||14)/100*(mast?0.85:1)));}
-function mkuRisk(strain){ // faster blindness progression above 65 strain until EMS
+function mkuCost(a,f,mast){
+  var b=mkuAbBonus(a&&a.id);
+  var mult=b.tier>0?b.ch:(mast?0.85:1);
+  return Math.max(1,Math.round(f.maxch*(a.cp||14)/100*mult));
+}
+function mkuRisk(strain,abId){ // faster blindness progression above 65 strain until EMS
   if(!mkuHas()||mkuEMS())return 0;
   var st=strain!=null?strain:(S.strain||0);
   if(st<=65)return 0;
   var r=clamp((st-65)/140,0,0.38);
-  return mkuMastered()?r*0.5:r;
+  var b=abId?mkuAbBonus(abId):null;
+  if(b&&b.tier>0)return r*b.strain;
+  return mkuMastered()?r*0.7:r;
 }
 
 function mkuSetSockets(setId,sides){
@@ -227,7 +229,6 @@ function mkuSetSockets(setId,sides){
   if(!sides||sides==='both'||sides==='R')S.mk.R={set:sid,ab:st.R,m:m0,uses:0};
   var primaryAb=(S.mk.L&&S.mk.L.ab)||(S.mk.R&&S.mk.R.ab)||st.L;
   S.mk.u={id:primaryAb,set:sid,m:m0,uses:(S.mk.u&&S.mk.u.uses)||0,gen:S.gen};
-  var n=findNode('st_mku_'+sid); if(n&&!S.learned[n.id])S.learned[n.id]=1;
   return st;
 }
 function mkuSetOneSocket(side,setId,abId){
@@ -237,7 +238,6 @@ function mkuSetOneSocket(side,setId,abId){
   S.mk[side]={set:sid,ab:ab,m:mkuMastery(),uses:0};
   if(!S.mk.set)S.mk.set=sid;
   if(!S.mk.u)S.mk.u={id:ab,set:sid,m:S.mk[side].m,uses:0,gen:S.gen};
-  var n=findNode('st_mku_'+sid); if(n&&!S.learned[n.id])S.learned[n.id]=1;
 }
 
 function mkuRoll(why,cause){
@@ -271,7 +271,7 @@ function mkuRoll(why,cause){
 function mkuChildClean(s){
   if(!s)return s;
   if(s.mk&&s.mk.u&&s.mk.u.gen!=null&&s.mk.u.gen!==s.gen){delete s.mk.u;delete s.mk.L;delete s.mk.R;delete s.mk.set;}
-  if(s.learned&&!(s.mk&&(s.mk.L||s.mk.R||s.mk.u)))Object.keys(s.learned).forEach(function(k){if(k.indexOf('st_mku_')===0)delete s.learned[k];});
+  if(s.learned&&!(s.mk&&(s.mk.L||s.mk.R||s.mk.u)))Object.keys(s.learned).forEach(function(k){if(k.indexOf('st_mku_')===0||k.indexOf('st_ms_')===0||k.indexOf('st_uchiha_susanoo_')===0)delete s.learned[k];});
   return s;
 }
 function mkuCleanMkObj(mk){
@@ -309,20 +309,28 @@ function mkuEnsure(s){
       if(f.mku){var rs=mkuResolveSet(f.mku);if(rs)f.mku=rs;else delete f.mku;}
       if(f.mk&&!f.mku)mkuFamTag(f);
     });}
+    // Clean up deleted generic EMS skill-tree nodes from old saves without error
+    var OLD_EMS=['st_tr_uchiha_eternal_sight','st_tr_uchiha_eternal_kagutsuchi','st_tr_uchiha_unfading_amaterasu','st_tr_uchiha_eternal_tsukuyomi','st_tr_uchiha_perfect_susanoo_flight','st_tr_uchiha_susanoo_yasaka_magatama','st_tr_uchiha_yata_mirror','st_tr_uchiha_susanoo_totsuka_blade','st_tr_uchiha_indra_s_arrow'];
+    var OLD_EMS_TQ=OLD_EMS.map(function(x){return 'tq_'+x.slice(3);});
+    if(S.learned)OLD_EMS.forEach(function(k){if(S.learned[k])delete S.learned[k];});
+    if(Array.isArray(S.techs))S.techs=S.techs.filter(function(t){return OLD_EMS_TQ.indexOf(t)<0;});
+    if(Array.isArray(S.eq))S.eq=S.eq.filter(function(t){return OLD_EMS_TQ.indexOf(t)<0;});
     if(S.mk){
-      var oldId=S.mk.u&&S.mk.u.id;
-      var hadMasteryNode=oldId&&S.learned&&S.learned['st_mku_'+oldId+'_m'];
+      var hadAnyBase=false,hadAnyMast=false;
+      if(S.learned){Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mku_')===0){hadAnyBase=true;if(k.slice(-2)==='_m')hadAnyMast=true;delete S.learned[k];}});}
       mkuCleanMkObj(S.mk);
       if(!S.mk.set||(!S.mk.L&&!S.mk.R))mkuRoll('migrate');
-      var sid=S.mk.set;
-      if(S.learned&&sid){
-        var keep1='st_mku_'+sid,keep2=keep1+'_m';
-        if(hadMasteryNode)S.learned[keep2]=1;
-        Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mku_')===0&&k!==keep1&&k!==keep2)delete S.learned[k];});
-        if(findNode(keep1)&&!S.learned[keep1])S.learned[keep1]=1;
+      if(S.learned&&(hadAnyBase||hadAnyMast)){
+        var abs=[];
+        if(S.mk.L&&S.mk.L.ab)abs.push(S.mk.L.ab);
+        if(S.mk.R&&S.mk.R.ab&&abs.indexOf(S.mk.R.ab)<0)abs.push(S.mk.R.ab);
+        abs.forEach(function(abId){
+          S.learned['st_ms_'+abId+'_1']=1;
+          if(hadAnyMast)S.learned['st_ms_'+abId+'_2']=1;
+        });
       }
     }else if(S.learned){
-      Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mku_')===0)delete S.learned[k];});
+      Object.keys(S.learned).forEach(function(k){if(k.indexOf('st_mku_')===0||k.indexOf('st_ms_')===0)delete S.learned[k];});
     }
   }finally{S=keep;}
   return s;
@@ -335,9 +343,9 @@ function mkuFire(c,f,o,a,stg,mast,pl){
   c.log.push('🩸 '+A+' use'+(pl?'':'s')+' '+a.n+' — '+(x.dodged?'dodged':x.dmg+' damage')+'.');
 }
 function mkuMakeAction(id,ab,setId,side,mast){
-  var mx=chFor(S.level,S.stats.chakra_reserve),ems=mkuEMS();
-  var cc=Math.max(1,Math.round(mx*(ab.cp||14)/100*(mast?0.85:1)));
-  var vs=ems?0:(ab.vs||12);
+  var mx=chFor(S.level,S.stats.chakra_reserve),ems=mkuEMS(),b=mkuAbBonus(ab&&ab.id);
+  var cc=Math.max(1,Math.round(mx*(ab.cp||14)/100*(b.tier>0?b.ch:(mast?0.85:1))));
+  var vs=ems?0:Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
   var stages=MKU_STAGES.map(function(n){return {name:n,cc:cc,vs:vs};});
   return {
     id:id,name:ab.n,abId:ab.id,setId:setId,side:side,
@@ -377,14 +385,18 @@ function mkuUseSocket(c,f,o,act){
   else if(act==='eye:i'){side='I';ab=S.mk&&S.mk.u2?MKU_AB[S.mk.u2]:null;}
   else if(act==='eye:k'){side='R';ab=MKU_AB.kagutsuchi;}
   if(!ab)return;
-  var mast=mkuMastered(),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
+  var b=mkuAbBonus(ab.id),mast=b.tier>=2||mkuMastered(ab.id),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
   f.ch=Math.max(0,f.ch-cc);
-  f.cds[act]=Math.max(1,(ab.cd||4)-(mast?1:0));
+  f.cds[act]=Math.max(1,(ab.cd||4)-(b.tier>0?b.cdSub:(mast?1:0)));
   if(ab.hp&&!mkuEMS()){
-    var recoil=Math.max(1,Math.round(f.maxhp*ab.hp/100));
+    var hpMult=b.tier>=2?0.7:1;
+    var recoil=Math.max(1,Math.round(f.maxhp*ab.hp/100*hpMult));
     f.hp=Math.max(1,f.hp-recoil);
   }
-  if(!mkuEMS())f.strain=Math.min(120,(f.strain||0)+(ab.vs||12));
+  if(!mkuEMS()){
+    var vsAdd=Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
+    f.strain=Math.min(120,(f.strain||0)+vsAdd);
+  }
   mkuFire(c,f,o,ab,stg,mast,true,side);
   if(S.mk){
     if(side==='L'&&S.mk.L){S.mk.L.uses=(S.mk.L.uses||0)+1;S.mk.L.m=clamp((S.mk.L.m||0)+2,0,100);}

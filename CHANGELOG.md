@@ -1,3 +1,9 @@
+## v0.5.112 — Per-Ability Mangekyō Sharingan Skill Trees (Cum)
+- Removed the generic Uchiha EMS branch (`TR_KG.ems`) and legacy 2-node-per-set `mangekyo_u_*` branches that let players unlock MS/EMS abilities they didn't possess. (Cum)
+- Added 16 dedicated 4-tier per-ability MS skill trees (all 15 unique canon Left/Right abilities + dual-MS Susanoo), gated to the player's actual eyes (`S.mk.L`, `S.mk.R`, inherited EMS `S.mk.u2`, dual-MS Susanoo); direct `learn()` of unowned MS nodes is blocked. (Cum)
+- Tier 1–4 upgrades wired into combat damage, chakra cost, eye strain/blindness, cooldowns and Tier 3/4 signature upgrades; old saves with removed nodes migrate cleanly. (Cum)
+- Spinning Mangekyō eye icons on MS branch headers, hub pills, nodes and node sheets, merged alongside the half-blood dual-clan tree switcher. (Cum)
+
 ## v0.5.111 — Village Leadership Coup Overhaul & Half-Blood Trees (Tum, Zum)
 - Overhaul clan-head coup into a 3-stage canon leadership confrontation (Guard → Council → Sitting Kage) with per-village/era canon rosters, named clan-head fallbacks, tactical choices, and political aftermath. (Tum)
 - Fix half-blood inheritance math (true 50/50 `computeBlood()`, `normalizeBlood()` ≤100%, and legacy save normalization on load) and grant half-bloods both clans' skill trees with a mobile-safe clan switcher in the Skill Tree UI. (Zum)

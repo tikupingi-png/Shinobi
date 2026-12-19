@@ -523,6 +523,28 @@ header{gap:8px}
   width: 20px;
   height: 20px;
 }
+.ms-eye-hub {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+.ms-eye-node {
+  width: 34px;
+  height: 34px;
+}
+.ms-eye-sheet {
+  width: 38px;
+  height: 38px;
+}
+.th-ms {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .mku-card {
   margin-top: 6px;
   padding: 10px;

@@ -130,6 +130,7 @@ function trEdgeState(e,lay){
 }
 function trTag(n){
   var r=n.requirements||{},b=n.branch||'';
+  if(b.indexOf('mangekyo_ab_')===0)return n.msTier===4?'EMS':'MK';
   if(b.indexOf('mangekyo_u_')===0)return 'MK'; // p2e
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }
@@ -138,6 +139,7 @@ var T_SWORDS='<svg class="st-ico" viewBox="0 0 16 16" width="14" height="14" ari
 var T_EL_KANJI={fire:'火',water:'水',lightning:'雷',wind:'風',earth:'土'};
 function trNodeGlyph(n,st){
   if(st==='lock')return T_LOCK;
+  if(n.msAb&&typeof msTreeIconHTML==='function')return msTreeIconHTML(n.msAb,'ms-eye-node');
   var el=typeof natNodeEl==='function'?natNodeEl(n):null;
   if(el&&T_EL_KANJI[el])return '<span class="tn-k">'+T_EL_KANJI[el]+'</span>';
   var b=String(n.branch||'').toLowerCase(),nm=String(n.name||'').toLowerCase();
@@ -342,7 +344,8 @@ function trSheet(){
   }
   var n=findNode(TR.sel);if(!n)return '';
   var st=trState(n),bl=nodeBlock(n),rows=reqRows(n),tag=trTag(n),prac=(S.prac&&S.prac[n.id])||0;
-  h+='<div class="sh-h"><span class="sh-rk st-'+st+'">'+n.rank+'</span><div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
+  var msIco=(n.msAb&&typeof msTreeIconHTML==='function')?msTreeIconHTML(n.msAb,'ms-eye-sheet'):'';
+  h+='<div class="sh-h">'+(msIco||'<span class="sh-rk st-'+st+'">'+n.rank+'</span>')+'<div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
   h+=trDesc(n);
   h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(S.alive){
@@ -362,6 +365,7 @@ function treeTab(){
     var nl=natList(S),ico=typeof natIconSVG==='function'?natIconSVG(nl[0]):'';
     natChip='<div class="muted nat-chip">'+ico+'<span>Chakra natures: <b>'+natText(S)+'</b> ('+nl.length+'/'+natCap(S)+')</span></div>';
   }
+  var msHdrIco=(TR.branch&&TR.branch.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(TR.branch,'ms-eye-hub')+' ':'';
   var allCs=typeof playerClans==='function'?playerClans(S):[S.clan],actCs=trActiveClans();
   var titleTxt=actCs.length>1?(actCs.map(function(id){return CLAN[id].name;}).join(' + ')+' skill trees'):(CLAN[actCs[0]].name+' skill tree');
   var clanSw='';
@@ -371,7 +375,7 @@ function treeTab(){
       allCs.map(function(id){return '<button class="st-cbtn'+(TR.clan===id?' on':'')+'" data-tclan="'+esc(id)+'">'+esc(CLAN[id].name)+'</button>';}).join('')+
     '</div>';
   }
-  var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+esc(titleTxt)+'</div>'+clanSw+
+  var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+msHdrIco+esc(titleTxt)+'</div>'+clanSw+
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
     '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+
     '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
@@ -390,7 +394,7 @@ function treeTab(){
   });
   svg+=eh[0].concat(eh[1],eh[2],eh[3]).join('')+'</svg>';
   var nodesH='<button class="tn tr-root'+(TR.sel==='root'?' sel':'')+'" data-root="1" style="left:'+Math.round(lay.root.x-52)+'px;top:'+Math.round(lay.root.y-48)+'px" aria-label="Training Ground"><span class="root-wrap">'+trRootSealSVG()+'<span class="tn-c root"><span class="tn-r">'+esc((c.jp||'忍').charAt(0))+'</span></span></span><span class="tn-l">Training Ground</span></button>';
-  lay.hubs.forEach(function(hb){nodesH+='<button class="th'+(hb.have?' have':hb.open?' open':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+esc(trShort(trLabel(hb.b)))+'</button>';});
+  lay.hubs.forEach(function(hb){var hIco=(hb.b.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(hb.b,'ms-eye-hub'):'';nodesH+='<button class="th'+(hb.have?' have':hb.open?' open':'')+(hIco?' th-ms':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+hIco+'<span>'+esc(trShort(trLabel(hb.b)))+'</span></button>';});
   lay.nodes.forEach(function(p){nodesH+=trNodeHTML(p);});
   var lockLg='<svg class="lg-lock" viewBox="0 0 14 16" width="10" height="11" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
   h+='<div class="st-wrap"><div class="st-bg" aria-hidden="true">'+trInkTreeSVG()+'</div><div class="st-view" id="st-view"><div class="st-canvas" style="width:'+lay.W+'px;height:'+lay.H+'px">'+svg+nodesH+'</div></div>'+

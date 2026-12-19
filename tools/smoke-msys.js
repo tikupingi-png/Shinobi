@@ -40,11 +40,11 @@ ctx.SL_DEBUG=false;console.log('8-set power fights '+wins+'/'+n+': OK');
   if(ok<8||ok>32)fail('EMS rate '+ok+'/40');console.log('EMS from kill '+ok+'/40: OK');}
 // 7. old save migration
 {const S=uchiha();G.awaken('kg_mangekyo_sharingan','t');S.mk={u:{id:'void_slip',m:40,uses:9,gen:S.gen}};S.learned={st_mku_void_slip:1,st_mku_void_slip_m:1};
-  M.ensure(S);if(S.mk.set!=='obito'||S.mk.L.ab!=='kamui_long'||S.mk.R.ab!=='kamui_short'||S.mk.u.m!==40)fail('migrate '+JSON.stringify(S.mk));if(!S.learned.st_mku_obito_m||S.learned.st_mku_void_slip)fail('nodes not migrated');
+  M.ensure(S);if(S.mk.set!=='obito'||S.mk.L.ab!=='kamui_long'||S.mk.R.ab!=='kamui_short'||S.mk.u.m!==40)fail('migrate '+JSON.stringify(S.mk));if(!S.learned.st_ms_kamui_long_2||!S.learned.st_ms_kamui_short_2||S.learned.st_mku_void_slip)fail('nodes not migrated');
   if(!S.learned.st_uchiha_susanoo_skeletal)fail('ensure did not sync susanoo');console.log('old save migration: OK');}
 // 9. eye-taking fixes
 {G.newLife({name:'H',clan:'clan_hatake',village:'village_konoha',sex:'m',by:40});const S=G.state();S.age=25;S.level=60;CB.takeEyes('kg_sharingan','Obito');S.kg.kg_sharingan.stage=3;G.awaken('kg_mangekyo_sharingan','t');
-  if(!S.learned.st_uchiha_susanoo_ribcage)fail('Hatake MS: no Susanoo');if(!G.findNode('st_mku_'+S.mk.set))fail('Hatake MS: set node missing');
+  if(!S.learned.st_uchiha_susanoo_ribcage)fail('Hatake MS: no Susanoo');if(!G.findNode('st_ms_'+S.mk.L.ab+'_1'))fail('Hatake MS: ability tree node missing');
   const U=uchiha();U.blind=true;const r0=U.ryo;CB.takeEyes('kg_sharingan','Foe');if(U.blind||U.ryo!==r0)fail('blind transplant did not restore sight');console.log('taken-eye fixes: OK');}
 // 8. 20 random Uchiha lives age up with no errors
 for(let i=0;i<20;i++){G.newLife({name:'L'+i,clan:'clan_uchiha',village:'village_konoha',sex:i%2?'m':'f',by:40});const S=G.state();for(let y=0;y<60&&S.alive;y++)G.ageUp();}
