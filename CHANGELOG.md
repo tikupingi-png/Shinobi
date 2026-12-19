@@ -1,3 +1,10 @@
+## v0.5.127 — Founding the villages + Hokage election
+- 🏯 Village founding opens only when the Warring States end: locked before year 0, open from year 0 to 12 (the years the hidden villages are founded). You need to be a clan head (or own-clan founder), 18+, and win the 📜 daimyō's charter (pay 30,000 ryō, reputation 30+, or swear your clan to his army).
+- 🍃 Co-found Konoha with Hashirama and Madara (Konoha, years 0-3) → 🗳️ Hokage election: every clan of the village votes. Your relations, allies, vassals, fusions and marriage bonds win votes; the rest go to Hashirama (and the Uchiha to Madara while he is there). Win and you are the First Hokage; lose and you sit on the founding council.
+- 🏯 Found your own hidden village: name, symbol and your own Kage title. Invited clans answer by your history: join, demand a council seat, demand a marriage, stay out, or refuse (and may raid you). Each year: income from member clans, council demands, new clans asking to join.
+- 🤝 Or join your village as a founding clan, or 🗡️ stay an independent clan.
+- The Clan tab header shows your own clan's crest and colour.
+
 ## v0.5.126 — Warring States era core
 - ⚔️ New start era: **Warring States era** (born year −19). No villages, no Academy, no Genin/Chūnin/Jōnin/Kage. Lands instead of villages (Land of Fire, Land of Water…). The era ends at year 0 when Hashirama and Madara found Konoha, and your titles become ninja ranks.
 - Rank ladder: Clan Child → Battlefield Initiate (age 6) → Clan Warrior (first battle, ~8) → War Captain (Lv 10 + 3 battle wins) → Clan Heir (Lv 20 + 6 wins + standing 50) → Clan Head.
