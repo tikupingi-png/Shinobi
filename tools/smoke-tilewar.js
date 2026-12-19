@@ -52,4 +52,12 @@ T.S().frz=ev('curYear()');T.contested(w5);const nb=M.build().tiles.filter(t=>t.t
 ev('twAfterEnd')({dt:w5.ct[0],dec:1,n:'The test war'},'won');if(!M.ensure().scar[w5.ct[0]])fail('no scar');
 const t0=w5.ct[0];w5.mom=71;T.shift(w5,3,'t',t0);const hi=M.ensure().hist[t0];if(!hi||!hi.length)fail('no tile history');if(!/Tile history/.test(ev('twHistHTML')(t0)))fail('history html');
 console.log('terrain bonus, supply lines, frozen rivers, battle scars, tile history: OK');
+// 11. part 3: The Third at the River
+S=life('clan_nara',7,10);S.by=-30;let met=0,amb=0,end=0,ends={};
+for(let i=0;i<20;i++){S=life('clan_nara',7,10);S.level=50;for(let a=0;a<24&&S.alive&&ev('curYear()')<0;a++){G.ageUp();for(let k=0;k<10;k++)ev('nextModal()');}
+  const rv=T.rv();if(rv.st>0||rv.st===-1)met++;if(rv.amb)amb++;if(rv.end){end++;ends[rv.end]=(ends[rv.end]||0)+1;}}
+if(!met)fail('nobody met Hashirama and Madara');if(!amb)fail('no river ambush');if(!end)fail('no river ending');
+S=life('clan_uchiha',20,50);S.by=-21;ev("npc('char_hashirama_senju').rel=80;npc('char_madara_uchiha').rel=80");T.rv().st=3;T.rvEnd('claim');
+if(ev("vfLean('clan_senju')")!==100)fail('river bond does not carry the Senju vote');
+console.log('The Third at the River: met '+met+'/20, ambush '+amb+', endings '+JSON.stringify(ends)+', election hook: OK');
 console.log('SMOKE-TILEWAR OK');

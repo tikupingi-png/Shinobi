@@ -151,7 +151,7 @@ function twKillHeir(w,h,nm){twD('kills');if(h.id){try{if(typeof ksKill==='functi
   w.fm=clamp(w.fm-15,0,100);twShift(w,15,'You killed '+nm);if(h.heir){w.why='feud';w.n=twWarName(w);w.blood=1;twS().blood=twS().blood||{};twS().blood[w.foe]=curYear();twLog(w,'🩸 The '+twCN(w.foe)+' swear a blood feud for '+nm+'. It will not end with this war.','bad');}
   if(h.id==='char_izuna_uchiha'){twS().izuna='killed';twLog(w,'Madara Uchiha will never forgive the one who killed his brother.','bad');}}
 function twSpareHeir(w,h,nm){var s=twS();twShift(w,5,'You spared '+nm+'; their warriors lose heart');if(h.id){s.spared=s.spared||{};s.spared[h.id]=curYear();}
-  if(h.id==='char_izuna_uchiha'){s.izuna='spared';if(typeof stSave==='function')stSave('char_izuna_uchiha');twLog(w,'🕊️ You spared Izuna Uchiha. If he lives, Madara has a reason to stay loyal to a peace.','good');}}
+  if(h.id==='char_izuna_uchiha'){s.izuna='spared';twBond(TW_M,15);if(typeof stSave==='function')stSave('char_izuna_uchiha');twLog(w,'🕊️ You spared Izuna Uchiha. If he lives, Madara has a reason to stay loyal to a peace.','good');}}
 /* ----- protect your siblings (Kawarama / Itama for Senju) ----- */
 function twProtect(w,se){var y=curYear(),sib=[['char_kawarama_senju','Kawarama Senju'],['char_itama_senju','Itama Senju']].filter(function(p){return S.clan==='clan_senju'&&TL[p[0]]&&canonAlive(p[0],y)&&TL[p[0]][1]-y<=1&&!(S.saved&&S.saved[p[0]]);})[0];
   if(sib){try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[sib[0]]=1;}catch(e){}var nm=sib[1];
@@ -185,6 +185,7 @@ function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.lengt
     if(w.hold===curYear()-1&&drift<0)drift=0;w.mom=clamp(w.mom+drift,0,100);twCheck(w);w.fm=clamp(w.fm+ri(-3,4),5,100);w.mor=clamp(w.mor+ri(-3,3)+twMorY(w),5,100);
     var age=curYear()-w.y0;if((age>=2&&(Math.abs(w.mom-50)>=22||Math.abs(w.tk-w.ls)>=2))||age>=5)twDecisive(w);});
   twWinter();
+  try{twRiverYear();}catch(e){if(window.SL_DEBUG)throw e;}
   // blood feuds boil over
   Object.keys(g.rel).forEach(function(k){if(g.rel[k]==='Feud'&&!twAt(k)&&GW_CL[k]&&R()<0.18)twStart(k,'feud',{mom:twSpyIn(k)?55:47});});
   // Daimyō contracts
@@ -205,7 +206,7 @@ function twHTML(){var s=twS(),r=twRole(),h='<h2>⚔️ Clan wars</h2><div class=
     act('tw','map|'+w.id,'🗺️ Show the front on the map','Contested tiles pulse red');
     Object.keys(TW_OPS).forEach(function(k){var O=TW_OPS[k];if(O.r.indexOf(r)<0)return;var b=twCanOp(w,k);h+=act('tw','op|'+w.id+'|'+k,O.e+' '+O.n,b?esc(b):esc(O.d)+(k==='talk'?'':' · 1 war action'),!!b);});
     var L=w.log.slice(-5).reverse();if(L.length)h+='<div class="tw-log">'+L.map(function(e){return '<div>Year '+e.y+': '+esc(e.t)+'</div>';}).join('')+'</div>';h+='</div>';});
-  h+=twExtraHTML();
+  h+=twRvHTML()+twExtraHTML();
   if(s.past.length)h+='<h3>Past clan wars</h3>'+s.past.slice(-6).reverse().map(function(p){return '<div class="muted">'+p.y0+'–'+p.y1+': '+esc(p.n)+' · '+({won:'🏆 won',lost:'🏳️ lost',peace:'🕊️ ceasefire'}[p.res]||p.res)+'</div>';}).join('');
   var L2=s.log.slice(-4).reverse();if(L2.length)h+='<h3>Recent</h3>'+L2.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');return h;}
 function twExtraHTML(){return '';}
@@ -267,6 +268,77 @@ function twHistHTML(id){var g=S&&S.gw||{},L=(g.hist&&g.hist[id])||[],t=GW.byId[i
   var h='<div class="gw-row"><span>📜 Tile history</span><span style="text-align:right">'+(t&&t.dc?'Old lands of the '+esc(gwClan(t.dc).n):'');
   L.slice(-4).forEach(function(e){h+='<br>Year '+e[0]+': '+esc(gwClan(e[2]).n)+' ('+esc(TW_WHY[e[3]]||e[3])+')';});return h+'</span></div>'+(sc?'<div class="gw-row"><span>⚔️ Battle scar</span><span>'+esc(sc.n)+', year '+sc.y+'</span></div>':'');}
 function twSheetExtra(id){var h='';try{if(twWS()&&GW.byId[id]){var t=GW.byId[id];h+='<div class="gw-row"><span>Fight here</span><span>'+esc(twTerNote(id,gwOwner(id)))+'</span></div>';}h+=twHistHTML(id);}catch(e){}return h;}
+/* ===== part 3: The Third at the River (Land of Fire story arc) =====
+   Land of Fire children meet young Hashirama and Madara skipping stones at the Naka River and become the third in their secret
+   trio. Bonds are the real People bonds (S.npc[char].rel), so founding.js's Hokage election reads them too.
+   S.tw.rv {st:0 none|1 met|2 meetings|3 ambush done|-1 left, n meetings, dream, amb, izy, end, pact} */
+var TW_H='char_hashirama_senju',TW_M='char_madara_uchiha',TW_IZ='char_izuna_uchiha',TW_TB='char_tobirama_senju';
+function twRv(){var s=twS();s.rv=s.rv||{st:0,n:0};return s.rv;}
+function twAgeOf(id){return TL[id]?curYear()-TL[id][0]:null;}
+function twAlive(id){return !!TL[id]&&canonAlive(id,curYear())&&!(S.killed&&S.killed[id]!=null);}
+function twBond(id,d){try{if(typeof meetChar==='function')meetChar(id,'the Naka River');var n=npc(id);n.rel=clamp((n.rel||0)+d,-100,100);return n.rel;}catch(e){return 0;}}
+function twB(id){try{return (S.npc&&S.npc[id]&&S.npc[id].rel)||0;}catch(e){return 0;}}
+function twRvOK(){return twWS()&&twNatOf(twMine())==='fire'&&twAlive(TW_H)&&twAlive(TW_M);}
+function twRiverYear(){if(!S||!S.alive||!twWS())return;var rv=twRv(),y=curYear(),ha=twAgeOf(TW_H);if(rv.st<0||rv.end)return;
+  if(rv.st===0){if(twRvOK()&&S.age>=8&&S.age<=10&&ha>=7&&ha<=12)twRvMeet();return;}
+  if(rv.st===1||rv.st===2){if(!twRvOK()){rv.st=3;return;}if(ha>=12&&rv.n>=1)twRvAmbush();else twRvSecret();return;}
+  if(rv.st===3){if(S.age>=15&&R()<0.35)twRvReunion();if(twAlive(TW_IZ)&&!(S.saved&&S.saved[TW_IZ])&&rv.izy==null&&S.age>=16&&y>=-6&&y<0&&R()<0.5)twRvIzuna();
+    if(y===-1&&S.age>=18)twRvEnding();}}
+function twRvMeet(){var rv=twRv(),me=S.clan==='clan_senju'?'Senju':S.clan==='clan_uchiha'?'Uchiha':twCN(twMine());
+  queueModal({title:'🏞️ Stones on the Naka River',text:'At the Naka River two boys your age are skipping stones. One, with a bowl cut, keeps failing and sulks dramatically. The other, with wild black hair, gets his stone to the far bank on the first try.\n"I\u2019m Hashirama," says the first. "Just Hashirama." The other only says: "Madara."\nNeither gives a clan name. You understand why: you are '+me+'.',choices:[
+   {text:'🪨 Skip stones with them',fn:function(){rv.st=1;rv.y=curYear();twBond(TW_H,15);twBond(TW_M,15);twRvLog('🏞️ You skipped stones with Hashirama and Madara at the Naka River. Three kids, no clan names.');}},
+   {text:'🏆 Beat Madara\u2019s throw',fn:function(){rv.st=1;rv.y=curYear();var win=R()<0.5;twBond(TW_M,win?20:12);twBond(TW_H,10);twRvLog(win?'🏆 Your stone reached the far bank. Madara stared, then grinned. "Again."':'Madara\u2019s stone went further. "Not bad," he said. From him, a compliment.');}},
+   {text:'🗣️ Tell your clan about them',fn:function(){rv.st=-1;S.rep=(S.rep||0)+3;twBond(TW_H,-10);twBond(TW_M,-10);twRvLog('You told the elders about the boys at the river. They were never there again.');}},
+   {text:'🚶 Walk away',fn:function(){rv.st=-1;}}]});}
+function twRvSecret(){var rv=twRv();rv.st=2;rv.n++;
+  queueModal({title:'🤫 The secret meeting #'+rv.n,text:'Behind your clan\u2019s back you meet again at the river. Both boys have brothers on the battlefield, and both are afraid of the day the war takes them. Sitting on the rocks, Hashirama asks: "What would you build, if the fighting stopped?"',choices:[
+   {text:'🏘️ "A village where children don\u2019t have to fight"',fn:function(){rv.dream='peace';twBond(TW_H,12);twBond(TW_M,10);twRvLog('🏘️ You shared the dream: a village where children don\u2019t have to die. Hashirama cried. Madara looked away and agreed.');}},
+   {text:'🔥 "A clan so strong nobody dares attack it"',fn:function(){rv.dream='power';twBond(TW_M,12);twBond(TW_H,4);twRvLog('🔥 "Strength keeps us alive," you said. Madara nodded slowly.');}},
+   {text:'🥋 Just train together',fn:function(){rv.dream=rv.dream||'train';twBond(TW_H,8);twBond(TW_M,8);S.xp=(S.xp||0)+60;twRvLog('🥋 The three of you sparred until dark: tree-climbing races, shuriken at the cliff, a draw every time.');}}]});}
+function twRvAmbush(){var rv=twRv(),sen=S.clan==='clan_senju',uch=S.clan==='clan_uchiha';
+  queueModal({title:'🩸 The river ambush',text:'Butsuma Senju and Tajima Uchiha found out. Today they wait in the trees by the river, and Tobirama and Izuna wait with them, blades out. Hashirama and Madara are walking straight into it, and you know before either of them.',choices:[
+   {text:'🕊️ Warn both of them',fn:function(){rv.amb='warn';twBond(TW_H,15);twBond(TW_M,15);if(R()<0.4){S.rep=(S.rep||0)-4;twRvLog('🕊️ You warned both boys. Your clan suspects someone talked.');}else twRvLog('🕊️ You warned both boys. Nobody died at the river that day.');rv.st=3;}},
+   {text:'⚔️ Get between Tobirama and Izuna',fn:function(){var en=twCanonEn(TW_TB,'Tobirama Senju','C');if(sen&&twAlive(TW_IZ))en=twCanonEn(TW_IZ,'Izuna Uchiha','C');
+     (TW_API.fight||fight)({kind:'feud',rank:'C',title:'At the river: stop '+en.name,enemy:en,spar:true,lethal:false,onEnd:function(r){rv.st=3;if(r==='win'){rv.amb='stop';twBond(TW_H,12);twBond(TW_M,12);twRvLog('⚔️ You knocked '+en.name+'\u2019s blade aside. Tobirama and Izuna both walked away alive. Hashirama and Madara will not forget it.');}else{rv.amb='tried';twBond(TW_H,5);twBond(TW_M,5);twRvLog(en.name+' threw you into the river. The fathers ended it themselves.');}}});}},
+   {text:sen?'🌲 Stand with the Senju':uch?'🔥 Stand with the Uchiha':'🌲 Side with your clan',fn:function(){rv.amb='clan';rv.st=3;if(sen||!uch){twBond(TW_M,-30);twBond(TW_H,5);}if(uch){twBond(TW_H,-30);twBond(TW_M,5);}S.rep=(S.rep||0)+4;twRvLog('You stood with your clan at the river. The secret trio was over.');}}]});
+  twRvLog('🏞️ Hashirama and Madara parted ways at the river, as the old story says. Whether you are still their friend is up to you.');}
+function twRvReunion(){var rv=twRv();rv.re=(rv.re||0)+1;
+  queueModal({title:'🌊 Across the river, years later',text:'The clans clash at the river again. On the far bank you see Hashirama and Madara, grown men now, leading their clans against each other. For a moment both of them look at you.',choices:[
+   {text:'🤝 Carry a message of peace between them',fn:function(){rv.pact=(rv.pact||0)+1;twBond(TW_H,8);twBond(TW_M,8);twRvLog('🤝 You carried words of peace across the river (talk '+rv.pact+').');}},
+   {text:'🛑 Hold back your blade today',fn:function(){twBond(TW_H,4);twBond(TW_M,4);twRvLog('🛑 You held back. Old friends noticed.');}},
+   {text:'⚔️ Fight as hard as anyone',fn:function(){S.rep=(S.rep||0)+3;twBond(TW_H,-4);twBond(TW_M,-6);twD('kills');twRvLog('⚔️ You fought without holding back.');}}]});}
+function twRvIzuna(){var rv=twRv();rv.izy=curYear();
+  queueModal({title:'🗡️ Tobirama\u2019s blade',text:'In the thick of the battle Tobirama Senju\u2019s sword finds an opening on Izuna Uchiha. In the old story Izuna dies of this wound, and Madara never forgives the world. You are closer than anyone.',choices:[
+   {text:'🛡️ Throw yourself between them',fn:function(){var en=twCanonEn(TW_TB,'Tobirama Senju','A');(TW_API.fight||fight)({kind:'mission',rank:'A',title:'Save Izuna: stop Tobirama Senju',enemy:en,lethal:true,deathChance:0.05,deathCause:'Cut down shielding Izuna Uchiha',onEnd:function(r){if(r==='win')twIzunaSaved('shield');else twRvLog('Tobirama was too fast. Izuna fell.','bad');}});}},
+   {text:'🩹 Drag Izuna out and stop the bleeding',fn:function(){if(R()<0.45+Math.min(0.3,(S.level||1)/200))twIzunaSaved('heal');else twRvLog('🩹 You got Izuna off the field, but the wound was too deep.','bad');}},
+   {text:'Let it happen',fn:function(){twRvLog('You did not move. Madara\u2019s scream carried across the whole battlefield.','bad');}}]});}
+function twIzunaSaved(how){var rv=twRv();if(typeof stSave==='function')stSave(TW_IZ);twS().izuna='saved';rv.izs=how;twBond(TW_M,25);twBond(TW_IZ,30);twBond(TW_H,how==='shield'?5:8);twD('saves');
+  if(typeof tlAdd==='function')tlAdd('🛡️ Saved Izuna Uchiha from Tobirama\u2019s blade.','good');twRvLog('🛡️ Izuna Uchiha lives. Madara owes you his brother, and the darkness that took him in the old story has one reason less.','good');}
+function twRvEnding(){var rv=twRv(),bh=twB(TW_H),bm=twB(TW_M),ch=[];rv.endY=curYear();
+  if(bh>=50&&bm>=50&&twAlive(TW_H)&&twAlive(TW_M))ch.push({text:'🍃 Found the village together: a three-way pact',fn:function(){twRvEnd('pact');}});
+  if((bh>=60||bm>=60)&&(S.level||1)>=40)ch.push({text:'👑 Claim the first leader’s seat yourself',fn:function(){twRvEnd('claim');}});
+  if(twAlive(TW_IZ)&&!(S.saved&&S.saved[TW_IZ]))ch.push({text:'🛡️ Make Izuna\u2019s life part of the peace (save him)',fn:function(){twIzunaSaved('pact');twRvEnd('izuna');}});
+  ch.push({text:'🩸 Betray their dream and conquer the Land of Fire',fn:function(){twRvEnd('betray');}});
+  ch.push({text:'🚶 Step aside and let them decide',fn:function(){twRvEnd('aside');}});
+  queueModal({title:'🏞️ The Third at the River',text:'The war is ending. Hashirama and Madara are finally talking peace, and both of them send for you, the third kid from the river.\nBond with Hashirama: '+bh+' · with Madara: '+bm+'.',choices:ch});}
+function twRvEnd(k){var rv=twRv();rv.end=k;S.titles=S.titles||[];var add=function(t){if(S.titles.indexOf(t)<0)S.titles.push(t);};
+  if(k==='pact'){add('Third Founder');twBond(TW_H,10);twBond(TW_M,10);S.rep=(S.rep||0)+15;rv.vote=1;twRvLog('🍃 Three kids from the river shake hands as grown men: you, Hashirama and Madara swear the founding pact together. The new village will have three founders.','good');}
+  else if(k==='claim'){rv.vote=2;S.rep=(S.rep||0)+8;twRvLog('👑 You tell them plainly: you want to be the village\u2019s first leader. Hashirama laughs; Madara does not. The clans will vote when the village is founded.','good');}
+  else if(k==='aside'){twRvLog('🚶 You let the two of them make the peace. Some say the third kid from the river was the wisest of the three.');}
+  else if(k==='betray')twRvBetray();
+  if(typeof tlAdd==='function')tlAdd('🏞️ The Third at the River: '+({pact:'three-way founding pact',claim:'claimed the first leader\u2019s seat',izuna:'Izuna saved for the peace',betray:'betrayed the dream',aside:'stepped aside'}[k]||k)+'.',k==='betray'?'bad':'good');}
+function twRvBetray(){var rv=twRv();twBond(TW_H,-60);twBond(TW_M,-60);S.titles=S.titles||[];
+  var fire=gwBuild().tiles.filter(function(t){return t.nat==='fire';}),steps=[['char_hashirama_senju','Hashirama Senju'],['char_madara_uchiha','Madara Uchiha']].filter(function(p){return twAlive(p[0]);});
+  var next=function(i){if(i>=steps.length){var me=twMine(),n=0;fire.forEach(function(t){var o=gwOwner(t.id);if(o!==me&&(o==='senju'||o==='uchiha'||gwRel(o)!=='Ally')){gwFlip(t.id,me,'conquest');n++;}});rv.won=1;if(S.titles.indexOf('Conqueror of the Land of Fire')<0)S.titles.push('Conqueror of the Land of Fire');
+      twScar(fire.filter(function(t){return t.lm&&/Naka/.test(t.lm.n);}).map(function(t){return t.id;})[0]||fire[0].id,'Where the river dream died');twRvLog('🩸 You broke the Senju and the Uchiha. '+n+' tiles of the Land of Fire fly your crest. There will be no village of peace, only yours.','good');return;}
+    var p=steps[i],en=twCanonEn(p[0],p[1],'S');en.lv+=4;(TW_API.fight||fight)({kind:'mission',rank:'S',title:'The betrayal: '+p[1],enemy:en,lethal:true,deathChance:0.25,deathCause:'Killed by '+p[1]+' after betraying the river dream',onEnd:function(r){if(r==='win'){twD('duels');twD('kills');next(i+1);}else twRvLog('🩸 '+p[1]+' stopped your betrayal. You fled the Land of Fire.','bad');}});};
+  twRvLog('🩸 You turned on the river dream.','bad');next(0);}
+function twRvLog(t,c){twLog(null,t,c||'info');}
+// founding.js: the river bond counts in the First Hokage election
+if(typeof vfLean==='function'){var _twLean=vfLean;vfLean=function(c){var r=_twLean.apply(this,arguments);try{var rv=S&&S.tw&&S.tw.rv;if(rv&&rv.vote){if(c==='clan_senju'&&twB(TW_H)>=(rv.vote===2?70:55))return 100;if(c==='clan_uchiha'&&twB(TW_M)>=(rv.vote===2?70:55))return 100;if(rv.vote===1)r+=15;}}catch(e){}return r;};}
+function twRvHTML(){var rv=S&&S.tw&&S.tw.rv;if(!rv||!rv.st)return '';var bh=twB(TW_H),bm=twB(TW_M);
+  return '<h3>🏞️ The Third at the River</h3><div class="card"><div class="muted">'+(rv.st<0?'You walked away from the river.':rv.end?'Ending: '+esc({pact:'🍃 three-way founding pact',claim:'👑 you claimed the first leader\u2019s seat',izuna:'🛡️ Izuna saved for the peace',betray:'🩸 betrayed the dream'+(rv.won?' and conquered the Land of Fire':''),aside:'🚶 stepped aside'}[rv.end]||rv.end):rv.st<3?'The secret trio: you, Hashirama and Madara.':'The river trio split up. Old bonds remain.')+'</div>'+
+    (rv.st>0?'<div class="tw-l"><span>Hashirama</span>'+twBar(Math.max(0,bh),'#4f8a4a')+'</div><div class="tw-l"><span>Madara</span>'+twBar(Math.max(0,bm),'#b3262a')+'</div>':'')+(twS().izuna?'<div class="muted">Izuna: '+(twS().izuna==='saved'||twS().izuna==='spared'?'alive thanks to you':'killed')+'</div>':'')+'</div>';}
 /* ----- one relation picture: clandip.js (S.cdp, by clan id) + the map (S.gw.rel, by map clan) + these wars -----
    A tile war IS the "total war" of clan diplomacy: CDP war → a tile war on the map; a tile war's start/end writes CDP states;
    CDP's random yearly war raids are skipped for clans you fight on the map (the war ops replace them). */
@@ -281,5 +353,5 @@ function twGwSet(k,st){var g=twG();g.rel[k]=st;g.ry=g.ry||{};g.ry[k]=curYear()+0
 if(typeof gwDip==='function'){var _twDip=gwDip;gwDip=function(id){var o=gwOwner(id),b=twG().rel[o];var r=_twDip.apply(this,arguments);try{var a=twG().rel[o];if(a&&a!==b)twCdpSet(o,a);}catch(e){}return r;};GW_API.dip=gwDip;}
 if(typeof cdpYear==='function'){var _twCdpY=cdpYear;cdpYear=function(){var hold=[];try{if(twWS()&&S&&S.cdp&&S.cdp.r)Object.keys(S.cdp.r).forEach(function(c){var r=S.cdp.r[c],k=twGwKey(c);if(r.st==='war'&&k){if(!twAt(k))twStart(k,'feud',{});if(twAt(k)){r.st='twar';hold.push(r);}}});}catch(e){}
   try{return _twCdpY.apply(this,arguments);}finally{hold.forEach(function(r){if(r.st==='twar')r.st='war';});}};}
-var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,supply:twSupply,terNote:twTerNote};
+var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
 window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;

@@ -1,3 +1,12 @@
+## v0.5.135 — Tile wars, part 3: The Third at the River
+- Land of Fire children (age 8–10) in the Warring States meet young Hashirama and Madara skipping stones at the Naka River. Skip stones with them, try to beat Madara's throw, tell your clan, or walk away.
+- Secret meetings behind your clans' backs: share a dream (a village where children don't have to fight, a clan nobody dares attack) or just train together. Your bonds are the real People bonds with Hashirama and Madara.
+- 🩸 The river ambush: Butsuma and Tajima find out, and Tobirama and Izuna wait with drawn blades. Warn both boys, get between Tobirama and Izuna (a fight), or stand with your clan.
+- As an adult: meetings across the river in battle (carry words of peace, hold back, or fight hard), and a chance to save Izuna from Tobirama's blade (shield him in a fight or get him off the field).
+- The end of the Warring States brings the Third's choice: 🍃 found the village as a three-way pact, 👑 claim the first leader's seat yourself, 🛡️ make Izuna's life part of the peace, 🩸 betray the dream and conquer the Land of Fire (beat Hashirama and Madara and every Fire tile flies your crest), or step aside.
+- Your river bonds count in the First Hokage election when Konoha is founded: a strong bond brings the Senju or the Uchiha vote to you.
+- The War tab shows your river trio and both bonds.
+
 ## v0.5.134 — Tile wars, part 2: terrain, seasons, supply lines, battle scars, tile history
 - 🌲 Terrain bonuses: fighting on ground that suits you gives +12% attack and +8% defence (forest: Senju, Wood Release, Land of Fire clans; mountains: Earth Release and Land of Earth; desert: Wind; misty coast: Water and the island clans; snow: Ice and Yuki; rain and rivers: Water). The enemy gets the same on their ground, so where you attack matters. Crossing a river to attack slows you. Every contested tile and the map's tile sheet tell you whose ground it is.
 - 🌸 Seasons: your three war actions a year are spring, summer and autumn. Winter slows the armies (the yearly push is halved). A harsh winter freezes the rivers: for that year frozen rivers are new crossings for map raids and invasions.
