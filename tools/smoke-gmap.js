@@ -17,7 +17,13 @@ Object.keys(M.clans).forEach(k=>{if(!g.tiles.some(t=>t.dc===k))fail('clan '+k+' 
 const names={};g.tiles.forEach(t=>{if(names[t.n])fail('tile name twice: '+t.n);names[t.n]=1;});
 ['village_konoha','village_suna','village_kiri','village_iwa','village_kumo','village_uzushio'].forEach(v=>{if(!g.cap[v])fail('no capital tile for '+v);});
 console.log('500 tiles, nations, clans, terrain, neighbours: OK');
-// 2. raids
+// 2. later eras: villages & nations, no clan raids
+G.newLife({name:'V',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});G.state().age=24;
+if(M.ws())fail('year 64 counted as Warring States');if(M.disp(g.cap.village_konoha)!=='v_village_konoha')fail('Konoha tile shows '+M.disp(g.cap.village_konoha));
+if(!g.tiles.every(t=>/Warring States/.test(M.canRaid(t.id))))fail('clan raid allowed outside Warring States');M.found('myleaf',{n:'Hidden Ember Village',g:'燼'},[g.tiles[5].id]);if(M.disp(g.tiles[5].id)!=='v_myleaf')fail('founded village not on the map');
+console.log('later eras show villages, no clan raids, founded village paints tiles: OK');
+M.forceWS=true; // Warring States (sengoku.js decides this in the game)
+// 3. raids
 G.newLife({name:'T',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});let S=G.state();S.age=24;S.level=60;
 if(M.mine()!=='uchiha')fail('mine '+M.mine());if(M.rel('senju')!=='Ally')fail('Senju not ally: '+M.rel('senju'));
 const senjuT=g.tiles.find(t=>M.owner(t.id)==='senju');if(!/never targets/.test(M.canRaid(senjuT.id)))fail('ally raid allowed');

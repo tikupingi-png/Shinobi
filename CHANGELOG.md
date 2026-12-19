@@ -1,3 +1,9 @@
+## v0.5.122 — World map: clans in the Warring States, villages after
+- The 500-tile map stays in every era. Clan territories, clan crests, clan raids and clan diplomacy only show during the Warring States.
+- From the Founding era on, the same tiles show villages and nations instead: each tile is held by a hidden village (Leaf 葉, Sand 砂, Mist 霧, Stone 岩, Cloud 雲, Rain, Grass, Waterfall, Sound from year 50, Snow, Uzushio until it falls) or is a land with no hidden village. Tiles lost or won in village wars change colour.
+- In later eras, tapping a tile shows who holds it, their Kage, relations with your village, terrain and garrison, with Scout, Spy, ⚔️ War fronts and 🤝 Villages buttons.
+- Ready for founding your own village: when you found one, its tiles get your village's name, crest and colour on the map.
+
 ## v0.5.121 — Found your own clan
 - 🏯 Clan tab: "Found your own clan" (age 18+, LV 15+, 20,000 ryō). Pick a name, crest, colour and signature weapon (you get a Masterwork heirloom). You can take the clan name as your surname. You are its true-blood founder and head.
 - Hereditary art: pick an awakened Kekkei Genkai and your children inherit it by blood (about 55%, 70% with the "no marrying outsiders" law). With no KG, your best mastery becomes the clan's Hiden art: children carry it, and an heir who leads starts with +2 levels in it.

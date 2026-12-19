@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.121';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.122';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -17942,7 +17942,14 @@ function gwNearest(x,y,landOnly){var g=gwBuild(),G=g.G,cx=Math.floor(x/G),cy=Mat
 /* ----- state ----- */
 function gwEnsure(){if(!S)return null;var g=S.gw;if(!g||typeof g!=='object')g=S.gw={};g.own=g.own||{};g.rel=g.rel||{};g.sc=g.sc||{};g.spy=g.spy||{};g.dip=g.dip||{};g.hd=g.hd||{};g.bj=g.bj||{};g.log=g.log||[];if(g.ap==null||g.y!==curYear()){if(g.y!==curYear()){g.ap=3;}g.y=curYear();}return g;}
 function gwOwner(id){var g=gwEnsure(),t=gwBuild().byId[id];if(!t)return null;var o=g&&g.own[id]||t.dc;if(o==='uzumaki'&&!g.own[id]&&typeof uzFallen==='function'&&uzFallen()&&S.clan!=='clan_uzumaki')return 'ruin';return o;}
-function gwClan(k){if(k==='_me')return {n:(S&&S.name||'Your')+'’s banner',g:'★',c:'#e8c766',tr:'normal',id:null,nat:null};if(k==='ruin')return {n:'Ruins of Uzushio',g:'spiral',c:'#6a625c',tr:'normal',id:null,nat:'uzu'};return GW_CL[k]||{n:k,g:'?',c:'#888',tr:'normal'};}
+function gwClan(k){if(/^v_/.test(k)){var v=k.slice(2),cv=S&&S.gw&&S.gw.vn&&S.gw.vn[v];if(cv)return {n:cv.n,g:cv.g||'里',c:cv.c||'#e8c766',tr:'normal',vil:v,custom:1};var V=(typeof VILLAGES!=='undefined'&&VILLAGES[v])||{};return {n:V.n||v,g:GW_VG[v]||'里',c:(typeof WR_COL!=='undefined'&&WR_COL[v])||'#888',tr:'normal',vil:v};}if(/^n_/.test(k)){var N=GW_NAT[k.slice(2)]||{};return {n:(N.n||k)+' (no hidden village)',g:N.k||'?',c:N.c||'#888',tr:'normal',nat:k.slice(2)};}if(k==='_me'){var oc=null;try{oc=window.OC&&OC.crest&&OC.crest();}catch(e){}if(oc&&oc.n)return {n:oc.n,g:oc.g||'★',c:oc.c||'#e8c766',tr:'normal',id:null,nat:null};return {n:(S&&S.name||'Your')+'’s banner',g:'★',c:'#e8c766',tr:'normal',id:null,nat:null};}if(k==='ruin')return {n:'Ruins of Uzushio',g:'spiral',c:'#6a625c',tr:'normal',id:null,nat:'uzu'};return GW_CL[k]||{n:k,g:'?',c:'#888',tr:'normal'};}
+/* Warring States (before the villages): clan territories, crests and raids. Later eras: the same tiles show villages and nations. */
+function gwWS(){if(GW_API.forceWS!=null)return !!GW_API.forceWS;try{if(window.WS&&WS.active)return !!WS.active();}catch(e){}return !!S&&curYear()<0;}
+var GW_VG={village_konoha:'葉',village_suna:'砂',village_kiri:'霧',village_iwa:'岩',village_kumo:'雲',village_ame:'雨',village_kusa:'草',village_taki:'滝',village_oto:'音',village_yuki_country:'雪',village_uzushio:'spiral'};
+function gwVil(id){var g0=S&&S.gw;if(g0&&g0.vo&&g0.vo[id])return 'v_'+g0.vo[id];var o=gwOwner(id);if(o==='ruin')return 'ruin';var v=gwClanV(o);if(v==='village_oto'&&curYear()<50)v=null;if(!v)return 'n_'+gwBuild().byId[id].nat;return 'v_'+v;}
+function gwDisp(id){return gwWS()?gwOwner(id):gwVil(id);}
+function gwMe(){return gwWS()?gwMine():'v_'+(S&&S.village);}
+function gwTilesD(k){var n=0;gwBuild().tiles.forEach(function(t){if(gwDisp(t.id)===k)n++;});return n;}
 function gwMine(){if(!S)return '_me';for(var k in GW_CL)if(GW_CL[k].id&&GW_CL[k].id===S.clan)return k;return '_me';}
 function gwNatV(n){return (GW_NAT[n]||{}).v||null;}
 function gwClanV(k){var c=gwClan(k);return c.nat?gwNatV(c.nat):(k==='_me'?S.village:null);}
@@ -17966,7 +17973,7 @@ function gwLog(t,c){var g=gwEnsure();g.log.push({y:curYear(),t:t});if(g.log.leng
 function gwGarrison(id){var t=gwBuild().byId[id],o=gwOwner(id),c=gwClan(o),p={apex:9,kage:7,elite:5,normal:3}[c.tr]||3;if(t.lm&&t.lm.cap)p+=4;if(GW.seat&&GW.seat[o]===id)p+=2;if(o==='ruin')p=0;return p;}
 function gwGarLbl(p){return p<=0?'Empty':p<=3?'Light':p<=5?'Medium':p<=8?'Heavy':'Fortress';}
 function gwBorder(id){var t=gwBuild().byId[id];return t.nb.some(function(n){return gwSide(n);});}
-function gwCanRaid(id){if(!S||!S.alive)return 'Not alive';var t=gwBuild().byId[id],o=gwOwner(id),r=gwRel(o),g=gwEnsure();
+function gwCanRaid(id){if(!S||!S.alive)return 'Not alive';if(!gwWS())return 'Clan raids only happen in the Warring States era';var t=gwBuild().byId[id],o=gwOwner(id),r=gwRel(o),g=gwEnsure();
   if(r==='Own')return 'Your clan holds it';if(r==='Ally'||r==='Vassal')return 'Allied clan: allies are never targets';if(S.age<12)return 'Too young (12+)';
   if(t.lm&&t.lm.cap&&gwClanV(o)&&o!=='ruin')return 'A hidden village only falls in a war';if(!gwBorder(id))return 'Not a border tile: take a tile next to your side first';
   if(o==='uzumaki'&&S.clan==='clan_uzumaki'&&!(typeof uzFallen==='function'&&uzFallen()))return 'Uzumaki never fight Uzumaki while Uzushio stands';
@@ -17984,10 +17991,10 @@ function gwRaid(id){var why=gwCanRaid(id);if(why){toast(why);return false;}var g
       queueModal({title:'🏴 '+t.n+' is yours',text:'You beat '+en.name+' and the '+c.n+' garrison pulled back. '+t.n+' now flies your crest on the world map.'+(g.rel[o]==='War'?'\nThe '+c.n+' clan declared war on you.':'\nThe '+c.n+' clan now has a feud with you.'),choices:[{text:'🗺️ See it on the map',fn:function(){setTimeout(function(){gwOpen(id);},30);}},{text:'Continue'}]});}
     else gwLog('⚔️ Your raid on '+t.n+' failed. The '+c.n+' held the tile.','bad');};
   (GW_API.fight||fight)({kind:'mission',rank:rk,title:'Raid on '+t.n+' — '+en.name,enemy:en,lethal:false,onEnd:done});return true;}
-function gwScout(id){var g=gwEnsure();if(g.sc[id]===curYear()){toast('Already scouted this year');return;}g.sc[id]=curYear();var t=GW.byId[id];gwLog('🔭 You scouted '+t.n+': '+gwGarLbl(gwGarrison(id)).toLowerCase()+' garrison of the '+gwClan(gwOwner(id)).n+'.');gwSheet();}
+function gwScout(id){var g=gwEnsure();if(g.sc[id]===curYear()){toast('Already scouted this year');return;}g.sc[id]=curYear();var t=GW.byId[id];gwLog('🔭 You scouted '+t.n+': '+gwGarLbl(gwGarrison(id)).toLowerCase()+' garrison of '+gwClan(gwDisp(id)).n+'.');gwSheet();}
 function gwSpy(id){var g=gwEnsure(),t=GW.byId[id];if(S.age<14){toast('Too young to run agents (14+)');return;}if((S.ryo||0)<100){toast('An agent costs 100 ryō');return;}if(g.spy[id]>=curYear()-4){toast('You already have an agent there');return;}
   S.ryo-=100;g.spy[id]=curYear();gwLog('🕵️ You planted an agent in '+t.n+' (100 ryō). Raids on '+gwClan(gwOwner(id)).n+' tiles are easier for 5 years, and you get warnings.');gwSheet();}
-function gwDip(id,demand){var g=gwEnsure(),o=gwOwner(id),c=gwClan(o),r=gwRel(o);if(g.ap<=0){toast('No map actions left this year');return;}if(g.dip[o]===curYear()){toast('You already sent envoys to the '+c.n+' this year');return;}if(S.age<14){toast('Too young for diplomacy (14+)');return;}
+function gwDip(id,demand){if(!gwWS()){toast('Clan diplomacy is a Warring States thing');return;}var g=gwEnsure(),o=gwOwner(id),c=gwClan(o),r=gwRel(o);if(g.ap<=0){toast('No map actions left this year');return;}if(g.dip[o]===curYear()){toast('You already sent envoys to the '+c.n+' this year');return;}if(S.age<14){toast('Too young for diplomacy (14+)');return;}
   g.ap--;g.dip[o]=curYear();var ch=0.3+Math.min(0.3,(S.level||1)/200)+(typeof khIsHead==='function'&&khIsHead()?0.2:0)+(r==='War'?-0.1:0);
   if(demand){var mine=gwTiles(gwMine()),th=gwTiles(o);if(R()<ch+(mine>=th*2?0.2:-0.2)){g.rel[o]='Vassal';gwLog('🙇 The '+c.n+' clan swore vassalage to you.','good');}else{g.rel[o]='Feud';gwLog('😠 The '+c.n+' refused to kneel. Now they hold a feud against you.','bad');}gwSheet();return;}
   var i=GW_REL.indexOf(r);if(i<0||i>=3){toast('Already allied');return;}
@@ -18006,7 +18013,7 @@ function gwFront(){var g=gwBuild(),f={};g.tiles.forEach(function(t){var o=gwOwne
 /* ----- canvas renderer ----- */
 var GWV={s:1,ox:0,oy:0,fit:1,sel:null,dirty:2,open:false,raf:0,P:{},geo:null};
 function gwMix(a,b,t){var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16),r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t),g=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1);}
-function gwTileCol(id){var t=GW.byId[id],o=gwOwner(id),c=gwClan(o);return gwMix(gwMix(GW_NAT[t.nat].c,c.c,0.36),'#d8c7a0',0.16);}
+function gwTileCol(id){var t=GW.byId[id],o=gwDisp(id),c=gwClan(o),ws=gwWS();return gwMix(gwMix(GW_NAT[t.nat].c,c.c,ws?0.36:(o==='v_'+gwClanV(t.dc)||/^n_/.test(o)?0.22:0.55)),'#d8c7a0',0.16);}
 function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},list=[];
   function noisy(a,b){var out=[a];(function rec(p,q,d){var dx=q[0]-p[0],dy=q[1]-p[1],l=Math.sqrt(dx*dx+dy*dy);if(l<3.5||d>4){out.push(q);return;}var o=(r()-0.5)*0.42*l,m=[(p[0]+q[0])/2-dy/l*o,(p[1]+q[1])/2+dx/l*o];rec(p,m,d+1);rec(m,q,d+1);})(a,b,0);return out;}
   g.tiles.forEach(function(t){var pts=[];for(var k=0;k<t.v.length;k++){var j=t.e[k],A=t.v[k],B=t.v[(k+1)%t.v.length],seg;
@@ -18016,13 +18023,13 @@ function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},l
   GWV.geo={E:list};gwRecolor();return GWV.geo;}
 function gwPath(polys){var p=new Path2D();polys.forEach(function(P){p.moveTo(P[0][0],P[0][1]);for(var i=1;i<P.length;i++)p.lineTo(P[i][0],P[i][1]);p.closePath();});return p;}
 function gwLines(es){var p=new Path2D();es.forEach(function(e){p.moveTo(e.pts[0][0],e.pts[0][1]);for(var i=1;i<e.pts.length;i++)p.lineTo(e.pts[i][0],e.pts[i][1]);});return p;}
-function gwRecolor(){var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwOwner(t.id);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
+function gwRecolor(){var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwDisp(t.id);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
   geo.fills=Object.keys(groups).map(function(c){return [c,gwPath(groups[c])];});geo.land=gwPath(g.tiles.map(function(t){return t.poly;}));
   var coast=[],nat=[],clan=[],tile=[];geo.E.forEach(function(e){if(e.b>=g.nLand){coast.push(e);return;}var A=g.tiles[e.a],B=g.tiles[e.b];if(A.nat!==B.nat)nat.push(e);else if(A.own!==B.own)clan.push(e);else tile.push(e);});
   geo.coast=gwLines(coast);geo.nat=gwLines(nat);geo.clan=gwLines(clan);geo.tile=gwLines(tile);
   // clan blocs (connected same-owner tiles inside one nation) for the zoomed-out crests
-  var seen={},blocs=[];g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.nat===t.nat&&u.own===t.own){seen[n]=1;st.push(u);}});}
-    var mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});blocs.push({own:t.own,n:comp.length,x:best.cx,y:best.cy});});
+  var seen={},blocs=[],ws=gwWS();g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.nat===t.nat&&u.own===t.own){seen[n]=1;st.push(u);}});}
+    var mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});var cap=ws?null:comp.filter(function(q){return q.lm&&q.lm.cap;})[0];if(!ws&&!cap&&comp.length<8)return;if(cap)best=cap;blocs.push({own:t.own,n:cap?Math.max(comp.length,30):comp.length,x:best.cx,y:best.cy});});
   geo.blocs=blocs.sort(function(a,b){return b.n-a.n;});
   var nl={};g.tiles.forEach(function(t){var o=nl[t.nat]=nl[t.nat]||{x:0,y:0,n:0};o.x+=t.cx;o.y+=t.cy;o.n++;});geo.natL=Object.keys(nl).map(function(n){return {n:n,x:nl[n].x/nl[n].n,y:nl[n].y/nl[n].n,c:nl[n].n};});
   geo.front=gwFront();GWV.dirty=2;}
@@ -18061,7 +18068,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
   }
   if(ST){ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=3.6*lw;ctx.stroke(geo.nat);ctx.strokeStyle='#d8ad4c';ctx.lineWidth=1.7*lw;ctx.stroke(geo.nat);
   ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=4.4*lw;ctx.stroke(geo.coast);ctx.strokeStyle='#e0b452';ctx.lineWidth=2*lw;ctx.stroke(geo.coast);
-  var me=gwMine();if(z>1.4){ctx.strokeStyle='rgba(255,226,120,.55)';ctx.setLineDash([3*lw,2.5*lw]);ctx.lineWidth=1.1*lw;g.tiles.forEach(function(t){if(t.own===me&&t.cx>x0-40&&t.cx<x1+40&&t.cy>y0-40&&t.cy<y1+40)ctx.stroke(gwTP(t));});ctx.setLineDash([]);}
+  var me=gwMe();if(z>1.4){ctx.strokeStyle='rgba(255,226,120,.55)';ctx.setLineDash([3*lw,2.5*lw]);ctx.lineWidth=1.1*lw;g.tiles.forEach(function(t){if(t.own===me&&t.cx>x0-40&&t.cx<x1+40&&t.cy>y0-40&&t.cy<y1+40)ctx.stroke(gwTP(t));});ctx.setLineDash([]);}
   }
   if(AN&&GWV.sel){var st=g.byId[GWV.sel];ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=5*lw;ctx.stroke(gwTP(st));ctx.strokeStyle='#fff6d8';ctx.lineWidth=2.4*lw;ctx.stroke(gwTP(st));}
   // ---- screen-space layer ----
@@ -18073,9 +18080,9 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
   GWV._lab=[];var na=1-0.6*gwSm(2.6,4,z);geo.natL.forEach(function(L){var x=SX(L.x),y=SY(L.y);if(!vis(x,y,80))return;var big=L.c>=40,k=Math.round((big?30:17)*Math.pow(z,0.45));
     txt(GW_NAT[L.n].k,x,y,'900 '+k+'px '+serif,'#f0cf72',big?4:3,na*(big?0.92:0.8));if(z<2.6)GWV._lab.push([x,y+k*0.2,k*0.75]);if(big||z>1.8)txt(GW_NAT[L.n].n,x,y+k*0.72,'700 '+Math.round((big?11:9)*Math.pow(z,0.3))+'px Georgia,serif','#f3e6c8',3,na*0.9);});
   // clan crests: blocs when zoomed out, every tile when zoomed in
-  var placed=GWV._lab.slice();if(z<1.9)g.tiles.forEach(function(t){if(!t.lm||!t.lm.cap)return;var x=SX(t.cx),y=SY(t.cy);ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fillStyle=t.lm.cap===(S&&S.village)?'#ffd25a':'#ff8a1a';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#120c08';ctx.stroke();});function free(x,y,r){for(var i=0;i<placed.length;i++){var p=placed[i],dx=p[0]-x,dy=p[1]-y;if(dx*dx+dy*dy<Math.pow((p[2]+r)*0.95,2))return false;}placed.push([x,y,r]);return true;}
+  var vm=!gwWS(),placed=vm?[]:GWV._lab.slice();if(z<1.9&&gwWS())g.tiles.forEach(function(t){if(!t.lm||!t.lm.cap)return;var x=SX(t.cx),y=SY(t.cy);ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fillStyle=t.lm.cap===(S&&S.village)?'#ffd25a':'#ff8a1a';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#120c08';ctx.stroke();});function free(x,y,r){for(var i=0;i<placed.length;i++){var p=placed[i],dx=p[0]-x,dy=p[1]-y;if(dx*dx+dy*dy<Math.pow((p[2]+r)*0.95,2))return false;}placed.push([x,y,r]);return true;}
   var tileSz=27*s,perTile=tileSz>=64;
-  if(!perTile){geo.blocs.forEach(function(b){var r=Math.min(22,5+Math.sqrt(b.n)*2.3*Math.pow(z,0.55));if(b.n<2&&z<1.6)return;var x=SX(b.x),y=SY(b.y);if(!vis(x,y,30))return;if(free(x,y,r))gwEmblem(ctx,x,y,r,b.own);});}
+  if(!perTile){geo.blocs.forEach(function(b){var r=vm?Math.min(18,9*Math.pow(z,0.5)):Math.min(22,5+Math.sqrt(b.n)*2.3*Math.pow(z,0.55));if(b.n<2&&z<1.6)return;var x=SX(b.x),y=SY(b.y);if(!vis(x,y,30))return;if(free(x,y,r))gwEmblem(ctx,x,y,r,b.own);});}
   else{var r=Math.min(26,tileSz*0.2);g.tiles.forEach(function(t){var x=SX(t.cx),y=SY(t.cy);if(!vis(x,y,60))return;gwEmblem(ctx,x,y-(z>3.4?r*0.45:0),r,t.own);
       if(z>3.4){txt(t.n,x,y+r*0.95,'700 '+Math.round(Math.min(14,8+z*0.9))+'px Georgia,serif','#fff4dc',3);var T=GW_TER[t.ter];if(T&&z>4.6)txt(T[0],x,y+r*0.95+14,'12px sans-serif','#fff',0);}});}
   // landmarks
@@ -18145,13 +18152,30 @@ function gwReset(anim){var h=GW.byId[gwHome()]||{cx:GW_W/2,cy:GW_H/2},ns=GWV.fit
 function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GWV.sel=null;gwSheet();GWV.dirty=1;return;}GWV.sel=t.id;gwSheet();GWV.dirty=1;
   var sy=t.cy*GWV.s+GWV.oy;if(sy>GWV.ch*0.38)gwAnimTo(Math.max(GWV.s,GWV.fit*2.2),t.cx,t.cy,300);}
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();gwRecolor();
-  document.getElementById('gw-ttl').textContent='🗺️ Shinobi World · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(typeof wdIsKage==='function'&&wdIsKage())?'':'none';
+  document.getElementById('gw-ttl').textContent='🗺️ '+(gwWS()?'Warring States clans':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(typeof wdIsKage==='function'&&wdIsKage())?'':'none';
   if(!GWV.inited){GWV.inited=1;gwReset(false);}
   if(focus&&GW.byId[focus]){GWV.sel=focus;var t=GW.byId[focus];GWV.s=gwClampS(Math.max(GWV.s,GWV.fit*2.6));GWV.ox=GWV.cw/2-t.cx*GWV.s;GWV.oy=GWV.ch*0.36-t.cy*GWV.s;gwClampO();}
   gwSheet();GWV.dirty=2;if(!GWV.raf)GWV.raf=requestAnimationFrame(gwLoop);}
 function gwClose(keepQ){var ov=document.getElementById('gw-ov');if(ov)ov.classList.remove('on');GWV.open=false;GWV.anim=null;if(!keepQ){if(typeof modalQ!=='undefined'&&modalQ.length&&!modalOn)nextModal();try{render();}catch(e){}}}
+function gwSheetV(el,id){var t=GW.byId[id],N=GW_NAT[t.nat],o=gwDisp(id),c=gwClan(o),v=c.vil,g=gwEnsure(),T=GW_TER[t.ter],sc=g.sc[id]===curYear(),sp=g.spy[id]>=curYear()-4,y=curYear();
+  var k=null;try{k=v&&typeof kageOf==='function'?kageOf(v,y):null;}catch(e){}var V=v&&typeof VILLAGES!=='undefined'?VILLAGES[v]||{}:{};
+  var kn=v===S.village&&S.rank==='kage'?S.name+' (you)':k&&k.c?k.c.name:v?'no '+(V.kage||'Kage')+' known':'—';
+  var st=v===S.village?['Your village','Own']:v&&typeof wdStatus==='function'?wdStatus(v):o==='ruin'?['Ruins','Truce']:['Independent land','Truce'];var cls={ok:'Ally',no:'War',d:'Feud','':'Truce',Own:'Own',Truce:'Truce'}[st[1]]||'Truce';if(/Hostile/.test(st[0]))cls='Feud';
+  var h='<div class="gw-grab"></div><div class="gw-hd"><img src="'+gwEmbURL(o)+'" alt=""><div><b>'+esc(t.n)+'</b><small>'+esc(N.n)+' '+N.k+' · '+(T?T[0]+' '+T[1]:'')+(t.coast?' · coast':'')+'</small></div><button class="gw-b gw-x" id="gw-sx" aria-label="Close">✕</button></div>'+
+    '<div class="gw-row"><span>Held by</span><span><img src="'+gwEmbURL(o)+'" alt="">'+esc(c.n)+' · '+gwTilesD(o)+' tiles</span></div>'+
+    (v?'<div class="gw-row"><span>'+esc(V.kage||'Kage')+'</span><span>'+esc(kn)+'</span></div>':'')+
+    '<div class="gw-row"><span>Relations</span><span class="gw-rel '+cls+'">'+esc(st[0])+'</span></div>'+
+    (t.lm?'<div class="gw-row"><span>Landmark</span><span>'+t.lm.i+' '+esc(t.lm.n)+(t.lm.cap?' (hidden village)':'')+'</span></div>':'')+
+    '<div class="gw-row"><span>Terrain</span><span>'+(T?T[0]+' favours '+esc(T[2]):'')+'</span></div>'+
+    '<div class="gw-row"><span>Garrison</span><span>'+(sc||sp||v===S.village?gwGarLbl(gwGarrison(id))+(sp?' · 🕵️ agent inside':''):'Unknown (scout it)')+'</span></div>'+
+    '<div class="gw-acts"><button data-ga="scout"'+(sc||!S.alive?' disabled':'')+'>🔭 Scout<small>'+(sc?'Scouted this year':'Free, once a year')+'</small></button>'+
+    '<button data-ga="spy"'+(sp||v===S.village||S.age<14?' disabled':'')+'>🕵️ Spy<small>'+(sp?'Agent in place':v===S.village?'Your own village':'Plant an agent · 100 ryō')+'</small></button>'+
+    '<button data-ga="wars">⚔️ War fronts<small>Tiles change hands in village wars</small></button><button data-ga="vils">🤝 Villages<small>Relations'+(typeof wdIsKage==='function'&&wdIsKage()?' & Kage powers':'')+'</small></button></div>'+
+    '<div class="gw-note">Clan territories, clan crests and clan raids belong to the Warring States era. Now the map shows villages and nations.</div>';
+  el.innerHTML=h;el.classList.add('on');document.getElementById('gw-sx').onclick=function(){GWV.sel=null;gwSheet();GWV.dirty=1;};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-ga]'),function(b){b.onclick=function(){var a=b.getAttribute('data-ga');if(a==='scout')gwScout(id);else if(a==='spy')gwSpy(id);else{gwClose(true);if(typeof worldModal==='function')worldModal(a==='wars'?'war':'rel');return;}try{save();}catch(e){}GWV.dirty=2;};});}
 function gwSheet(){var el=typeof document!=='undefined'&&document.getElementById&&document.getElementById('gw-sheet');if(!el||!el.classList)return;var id=GWV.sel;if(!id||!GW||!GW.byId[id]){el.classList.remove('on');return;}
-  if(GWV.geo)gwRecolor();var t=GW.byId[id],N=GW_NAT[t.nat],o=gwOwner(id),c=gwClan(o),hd=gwHead(o),tr=GW_TIER[hd.tr||c.tr]||GW_TIER.normal,rel=gwRel(o),g=gwEnsure(),T=GW_TER[t.ter],sc=g.sc[id]===curYear(),sp=g.spy[id]>=curYear()-4;
+  if(GWV.geo)gwRecolor();if(!gwWS())return gwSheetV(el,id);var t=GW.byId[id],N=GW_NAT[t.nat],o=gwOwner(id),c=gwClan(o),hd=gwHead(o),tr=GW_TIER[hd.tr||c.tr]||GW_TIER.normal,rel=gwRel(o),g=gwEnsure(),T=GW_TER[t.ter],sc=g.sc[id]===curYear(),sp=g.spy[id]>=curYear()-4;
   var raid=gwCanRaid(id),dipOk=g.ap>0&&g.dip[o]!==curYear()&&S.age>=14&&rel!=='Own'&&rel!=='Ally'&&rel!=='Vassal'&&o!=='ruin',vas=rel==='Ally'&&o!=='ruin'&&g.dip[o]!==curYear()&&g.ap>0&&S.age>=14;
   var h='<div class="gw-grab"></div><div class="gw-hd"><img src="'+gwEmbURL(o)+'" alt=""><div><b>'+esc(t.n)+'</b><small>'+esc(N.n)+' '+N.k+' · '+(T?T[0]+' '+T[1]:'')+(t.coast?' · coast':'')+'</small></div><button class="gw-b gw-x" id="gw-sx" aria-label="Close">✕</button></div>'+
     '<div class="gw-row"><span>Controlling clan</span><span><img src="'+gwEmbURL(o)+'" alt="">'+esc(c.n)+' · '+gwTiles(o)+' tiles</span></div>'+
@@ -18170,7 +18194,9 @@ function gwSheet(){var el=typeof document!=='undefined'&&document.getElementById
 /* the canvas map replaces the old SVG map tab (Villages / Wars / Forces tabs stay in the world modal) */
 if(typeof worldModal==='function'){var _gwWM=worldModal;worldModal=function(t){if(!HEADLESS&&(t||'map')==='map'){gwOpen();return;}return _gwWM.apply(this,arguments);};}
 if(typeof wdDraw==='function'){var _gwWD=wdDraw;wdDraw=function(){if(!HEADLESS&&WDV.t==='map'){modalOn=false;$('modal').classList.remove('on');gwOpen();return;}return _gwWD.apply(this,arguments);};}
-var GW_API={build:gwBuild,ensure:gwEnsure,owner:gwOwner,rel:gwRel,mine:gwMine,canRaid:gwCanRaid,raid:gwRaid,scout:gwScout,spy:gwSpy,dip:gwDip,year:gwYear,tiles:gwTiles,head:gwHead,front:gwFront,open:gwOpen,close:gwClose,nat:GW_NAT,clans:GW_CL,ter:GW_TER,view:GWV};
+/* village founding hook (for the clan/founding thread): GW_API.found(id,{n,g,c},tileIds) paints those tiles as that village after the Warring States */
+function gwFound(id,info,tiles){var g=gwEnsure();g.vn=g.vn||{};g.vo=g.vo||{};g.vn[id]=info||{n:id};(tiles||[]).forEach(function(t){g.vo[t]=id;});GWV.dirty=2;if(GWV.geo)gwRecolor();}
+var GW_API={found:gwFound,ws:gwWS,disp:gwDisp,build:gwBuild,ensure:gwEnsure,owner:gwOwner,rel:gwRel,mine:gwMine,canRaid:gwCanRaid,raid:gwRaid,scout:gwScout,spy:gwSpy,dip:gwDip,year:gwYear,tiles:gwTiles,head:gwHead,front:gwFront,open:gwOpen,close:gwClose,nat:GW_NAT,clans:GW_CL,ter:GW_TER,view:GWV};
 window.GW_API=GW_API;window.__gwF=function(n){gwFrame(n);};
 
 /* ---------- Family life (kin.js, v0.5.117): BitLife-style ❤ Make Love, Name Your Child, twins, prodigies, kid personalities, family dinner ----------
