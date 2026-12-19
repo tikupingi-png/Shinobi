@@ -22,6 +22,22 @@ function life(clan,by){G.newLife({name:'Dy',clan:clan||'clan_uchiha',village:'vi
  if(!/Eye bond/.test(DY.bondHTML()))fail('bond card');console.log('eye bond 100 after '+n+' years, '+b.v+' visions: OK');
  // kid of a transplant carrier does not get the transplant in their blood
  G.fam.forceMarry();const k=G.fam.birth();const L=DY.kidEyes(k);if(L.some(x=>/Shisui/.test(x)))fail('transplant shown as inherited');console.log('transplant not inherited: OK');}
+// 3. mixing chart: Uchiha x Senju shows Sharingan + Senju bloodlines and the Wood+Sharingan mutation
+{const S=life('clan_uchiha');S.age=20;const r=DY.mixCalc({clan_senju:100},['kg_mokuton']);if(!r.kg.length)fail('no KG odds');if(!r.kg.some(x=>x.kg==='kg_sharingan'))fail('no sharingan odds '+JSON.stringify(r.kg));
+ if(r.mut.indexOf('verdant')<0)fail('no verdant mutation option');const h=DY.mixHTML('Tsunade',{clan_senju:100},['kg_mokuton']);if(!/Verdant Sharingan/.test(h))fail('chart html');
+ const n=DY.mixCalc({clan_nara:100},[]);if(n.mut.length)fail('nara mutation');S.partner=null;const rx=E("rxRomanceHTML(CHAR.char_tsunade_senju)");if(!/data-dymix="x:char_tsunade_senju"/.test(rx))fail('no chart button in Romance');DY.mix('x:char_tsunade_senju');
+ let seen=null;const q=E('queueModal');E('(function(f){queueModal=function(m){f(m);};})')(m=>{if(/arranged/i.test(m.title))seen=m;});for(let i=0;i<40&&!seen;i++){S.partner=null;S.age=25;E('clArranged()');}E('(function(f){queueModal=f;})')(q);
+ if(!seen||!/Bloodline potential/.test(seen.html||''))fail('arranged marriage has no chart');
+ console.log('mixing chart: '+r.kg.map(x=>x.kg.slice(3)+' '+x.p+'%').join(', ')+' · mutations '+r.mut.join(',')+': OK');}
+// 4. mutation kids: forced mutation, card chip, heir awakens it and learns the jutsu
+{const S=life('clan_uchiha');G.fam.forceMarry();S.partner.blood={clan_senju:100};S.partner.kg=['kg_mokuton'];DY.s().forceMut='verdant';const k=G.fam.birth();
+ if(k.mut!=='verdant')fail('no mutation');if(!/Verdant Sharingan/.test(DY.famHTML()))fail('no mutation chip');k.age=9;E("continueAs('"+k.id+"')");const N=G.state();
+ if(!N.dy.mut||N.dy.mut.id!=='verdant')fail('mutation not carried');for(let y=0;y<10&&!N.dy.mut.aw;y++){N.age++;DY.mutYear();}if(!N.dy.mut.aw)fail('mutation never woke');
+ if(!N.kg.kg_mokuton||!N.kg.kg_sharingan)fail('components not awakened');if(!N.learned.dy_mut_verdant_0)fail('mutation jutsu not learned');
+ const f=E('playerFighter()');if(!f.moves.some(m=>/Thousand-Petal/.test(m.name||m.n||'')))fail('mutation move not in fight: '+f.moves.map(m=>m.name||m.n).join(','));
+ if(!E("clanNodes(S.clan)").some(n=>n.id==='dy_mut_verdant_1'))fail('mutation branch not in tree');E('skillsTab()');
+ N.level=45;for(let y=0;y<10&&!N.learned.dy_mut_verdant_1;y++)DY.mutYear();if(!N.learned.dy_mut_verdant_1)fail('S mutation jutsu');
+ const S2=life('clan_uchiha');G.fam.forceMarry();S2.partner.blood={clan_senju:100};let m=0;for(let i=0;i<300;i++){const kk=G.fam.birth();if(kk.mut)m++;}if(!m||m>40)fail('mutation rate '+m);console.log('mutation kid → heir awakened Verdant Sharingan; natural rate '+m+'/300: OK');}
 // N. random lives
 for(let i=0;i<20;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-19,0,30,45,60][i%5]});let S=G.state();
   for(let y=0;y<60&&S.alive;y++){G.ageUp();if(y%10==0){DY.famHTML();E('bloodTab()');}}}

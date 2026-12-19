@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.147';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.148';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -20432,6 +20432,92 @@ try{famAPI.continueAs=continueAs;}catch(e){}
 
 var DY={s:dyS,kidEyes:dyKidEyes,ehAdd:dyEhAdd,bondYear:dyBondYear,bondHTML:dyBondHTML,year:dyYear,famHTML:function(){return famPeopleHTML();}};window.DY=DY;
 var _dyBT=bloodTab;bloodTab=function(){var h=_dyBT.apply(this,arguments);try{h+=dyBondHTML();}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+
+/* ===== Idea 4: mutation kids. A rare child wakes a brand-new mix of two bloodlines (both sources must be in the family). ===== */
+var DY_MUT={
+ verdant:{a:'kg_mokuton',b:'kg_sharingan',n:'Verdant Sharingan',e:'🌿👁️',d:'Wood chakra flows through Sharingan eyes: illusions take root like trees.',
+  t:[['tq_dym_verdant_a','Thousand-Petal Illusion','A','genjutsu',140,[{k:'d',p:800,s:'genjutsu'},{k:'t',s:'bound',c:0.6,t:2}],'Petals fall in the Sharingan’s gaze and become roots that bind. 800 power, may bind.'],
+     ['tq_dym_verdant_s','Wooden Susanoo','S','kekkei_genkai',300,[{k:'s',v:1600,t:3},{k:'d',p:1700,s:'ninjutsu'}],'A Susanoo of living wood rises around you. Shield 1600 and a 1700-power strike.']]},
+ frost:{a:'kg_byakugan',b:'kg_ice_release',n:'Frost Byakugan',e:'❄️👁️',d:'The Byakugan sees chakra points; the ice freezes them shut.',
+  t:[['tq_dym_frost_a','Frozen Trigram Palms','A','taijutsu',120,[{k:'d',p:780,s:'taijutsu'},{k:'t',s:'frozen',c:0.5,t:2}],'Every palm leaves ice inside a chakra point. 780 power, may freeze.'],
+     ['tq_dym_frost_s','Absolute Zero Rotation','S','kekkei_genkai',280,[{k:'s',v:900,t:2},{k:'d',p:1600,s:'ninjutsu'},{k:'t',s:'frozen',c:0.6,t:2}],'A spinning dome of frost: shield 900, then 1600 power that may freeze.']]},
+ ember:{a:'kg_sharingan',b:'kg_lava_release',n:'Ember Sharingan',e:'🌋👁️',d:'Eyes that burn red-hot: the Sharingan reads a jutsu, the lava answers it.',
+  t:[['tq_dym_ember_a','Molten Gaze','A','dojutsu',130,[{k:'d',p:820,s:'ninjutsu'},{k:'t',s:'burning',c:0.6,t:3}],'Your stare sets the ground under them to magma. 820 power, burns.'],
+     ['tq_dym_ember_s','Caldera Illusion','S','genjutsu',290,[{k:'d',p:1700,s:'genjutsu'},{k:'t',s:'paralysed',c:0.5,t:2}],'They believe they are standing in a volcano. Then they are. 1700 power, may paralyse.']]},
+ ironwood:{a:'kg_shikotsumyaku',b:'kg_mokuton',n:'Ironwood Bones',e:'🦴🌿',d:'Bones that grow like trees and harden like iron.',
+  t:[['tq_dym_ironwood_a','Ironwood Spine Lance','A','kekkei_genkai',120,[{k:'d',p:800,s:'taijutsu'},{k:'t',s:'bleeding',c:0.6,t:3}],'A spear of bone and root bursts from your back. 800 power, bleeding.'],
+     ['tq_dym_ironwood_s','Forest of Bone and Root','S','kekkei_genkai',300,[{k:'d',p:1750,s:'ninjutsu'},{k:'t',s:'bound',c:0.5,t:2}],'The whole field becomes a forest of bone trees. 1750 power, may bind.']]},
+ desert:{a:'kg_byakugan',b:'kg_sand_release',n:'Desert Byakugan',e:'🏜️👁️',d:'The Byakugan follows every grain of sand for miles.',
+  t:[['tq_dym_desert_a','Hundred-Mile Sand Sight','A','sensory',100,[{k:'b',st:'accuracy',v:35,t:3},{k:'s',v:500,t:2}],'Sand and sight become one: +35 accuracy and a 500 sand shield.'],
+     ['tq_dym_desert_s','Eight Trigrams Sand Coffin','S','kekkei_genkai',280,[{k:'d',p:1650,s:'ninjutsu'},{k:'t',s:'crushed',c:0.5,t:2}],'Sand closes on all 64 chakra points at once. 1650 power, may crush.']]},
+ glacier:{a:'kg_tsunami_release',b:'kg_ice_release',n:'Glacier Tide',e:'🌊❄️',d:'A wave that freezes as it falls.',
+  t:[['tq_dym_glacier_a','Frozen Wave','A','kekkei_genkai',130,[{k:'d',p:800,s:'ninjutsu'},{k:'t',s:'slowed',c:0.7,t:3}],'A tidal wave freezes mid-crash on top of them. 800 power, slows.'],
+     ['tq_dym_glacier_s','Ice Age Deluge','S','kekkei_genkai',300,[{k:'d',p:1750,s:'ninjutsu'},{k:'t',s:'frozen',c:0.6,t:2}],'An ocean falls and becomes a glacier. 1750 power, may freeze.']]},
+ twin:{a:'kg_sharingan',b:'kg_byakugan',n:'Twin Sight',e:'👁️👁️',d:'One Sharingan eye and one Byakugan eye: you see the move and the chakra behind it.',
+  t:[['tq_dym_twin_a','Foresight Palm','A','taijutsu',110,[{k:'b',st:'speed',v:30,t:2},{k:'d',p:760,s:'taijutsu'}],'You see the blow before it comes and the point to strike. +30 speed, 760 power.'],
+     ['tq_dym_twin_s','All-Seeing Rotation','S','dojutsu',280,[{k:'s',v:1200,t:2},{k:'d',p:1600,s:'taijutsu'},{k:'t',s:'chakra_blocked',c:0.6,t:2}],'A rotation guided by both eyes. Shield 1200, 1600 power, may block chakra.']]}};
+var DY_MN={};
+(function(){Object.keys(DY_MUT).forEach(function(id){var m=DY_MUT[id];if(!D.kgs[m.a]||!D.kgs[m.b]){delete DY_MUT[id];return;}
+  m.t.forEach(function(t,i){if(!D.techs[t[0]])D.techs[t[0]]={n:t[1],r:t[2],t:t[3],na:null,c:t[4],cd:i?5:2,e:t[5],p:(t[5].filter(function(x){return x.k==='d';})[0]||{}).p||0,d:'Mutation ('+m.n+'). '+t[6],cl:'simulator-original',g:t[5].some(function(x){return x.k==='d';})?'off':'buf',x:1};
+    var nid='dy_mut_'+id+'_'+i;DY_MN[nid]={id:nid,type:'technique',name:t[1],rank:t[2],branch:'dy_mut',technique_ids:[t[0]],requires:i?['dy_mut_'+id+'_0']:[],requirements:{min_level:i?40:1},sp_cost:0,dyMut:id};});});
+  try{OPEN_BR.dy_mut='🧬 Mutation';}catch(e){}})();
+var _dyFN=findNode;findNode=function(id){return DY_MN[id]||_dyFN.apply(this,arguments);};
+var _dyCN=clanNodes;clanNodes=function(cid){var r=_dyCN.apply(this,arguments);try{var m=S&&S.dy&&S.dy.mut;if(m&&m.aw&&cid===S.clan){var L=Object.keys(DY_MN).filter(function(k){return DY_MN[k].dyMut===m.id;}).map(function(k){return DY_MN[k];});
+    if(L.length){OPEN_BR.dy_mut='🧬 '+DY_MUT[m.id].n;r=r.concat(L);}}}catch(e){}return r;};
+/* which bloodlines a person (blood + kg list) can pass on */
+function dySrc(blood,kgs){var o={};(kgs||[]).forEach(function(k){o[k]=1;});Object.keys(blood||{}).forEach(function(c){if((blood[c]||0)>=15&&CLAN[c])(CLAN[c].kg||[]).forEach(function(k){o[k]=1;});});return o;}
+function dyMutFor(srcA,srcB){var both={};Object.keys(srcA).forEach(function(k){both[k]=1;});Object.keys(srcB).forEach(function(k){both[k]=1;});
+  return Object.keys(DY_MUT).filter(function(id){var m=DY_MUT[id];return both[m.a]&&both[m.b];});}
+var DY_MUT_P=0.05;
+KN_HOOKS.push(function(k){var P=S.partner;if(!P)return;var L=dyMutFor(dySrc(S.blood,Object.keys(S.kg||{})),dySrc(P.blood,P.kg||[]));var f=dyS().forceMut;
+  if(!L.length&&!f)return;if(!f&&R()>=DY_MUT_P)return;delete dyS().forceMut;var id=(typeof f==='string'&&DY_MUT[f])?f:L.length?pickA(L):pickA(Object.keys(DY_MUT));
+  var m=DY_MUT[id];k.mut=id;k.pot=Math.max(k.pot||1,1.3);k.destiny=k.destiny||{};[m.a,m.b].forEach(function(kg){if(!k.destiny[kg])k.destiny[kg]={per:0.3,cond:[],guaranteed:1};});
+  log('🧬 Something is different about '+dyFirst(k.name)+': the healers say two bloodlines have fused in this child. A mutation: '+m.n+'.','kg');try{tlAdd('🧬 '+k.name+' was born with a mutation: '+m.n,'kg');}catch(e){}});
+/* the mutation wakes between 8 and 16 (or later, once both bloodlines are there) */
+function dyMutYear(){var m=dyS().mut;if(!m||!DY_MUT[m.id])return;var M=DY_MUT[m.id];
+  if(!m.aw){if(S.age<8)return;if(!(S.age>=17||R()<0.3||(hasKG(M.a)&&hasKG(M.b))))return;
+    [M.a,M.b].forEach(function(kg){if(!hasKG(kg))awaken(kg,'Your mutation woke: the '+M.n+' needs both bloodlines');});
+    m.aw=1;S.learned=S.learned||{};S.learned['dy_mut_'+m.id+'_0']=1;
+    log('🧬 '+M.e+' Your mutation awakened: '+M.n+'. '+M.d+' You learned '+M.t[0][1]+'.','kg');try{tlAdd('🧬 Mutation awakened: '+M.n,'kg');}catch(e){}
+    if(!HEADLESS)queueModal({title:'🧬 '+M.n+' awakened',text:'How it happened (age '+S.age+'): the two bloodlines in you stopped fighting and became one.\n\n'+M.d+'\n\nNew jutsu: '+M.t[0][1]+' ('+M.t[0][2]+'). At level 40 you can learn '+M.t[1][1]+' ('+M.t[1][2]+') in the 🧬 Mutation branch of your clan tree.',choices:[{text:'Continue'}]});return;}
+  if(S.level>=40&&!S.learned['dy_mut_'+m.id+'_1']&&R()<0.5){S.learned['dy_mut_'+m.id+'_1']=1;log('🧬 Your '+M.n+' grew stronger: you learned '+M.t[1][1]+' ('+M.t[1][2]+').','kg');}}
+DY_YEAR.push(dyMutYear);
+DY_PRE.push(function(old,kidId){var k=(old.kids||[]).filter(function(x){return x.id===kidId;})[0];return k&&k.mut?k.mut:null;});
+DY_POST.push(function(old,N,mut){if(mut&&DY_MUT[mut])N.dy.mut={id:mut,aw:0};});
+var _dyFam2=famPeopleHTML;famPeopleHTML=function(){var h=_dyFam2.apply(this,arguments);try{(S.kids||[]).forEach(function(k){if(!k.mut||!DY_MUT[k.mut])return;var M=DY_MUT[k.mut];
+    var re=new RegExp('(<b>'+esc(k.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</b>)');h=h.replace(re,'$1 <span class="chip d" title="'+esc(M.d)+'">🧬 '+esc(M.n)+'</span>');});}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+
+/* ===== Idea 3: bloodline mixing chart. Before you marry, see what powers your kids could get. ===== */
+function dyMixCalc(bB,kgB){var cb=computeBlood(S.blood||{},bB||{}),blood=cb.blood,N=400,cnt={},any=0;
+  for(var i=0;i<N;i++){var el={};Object.keys(blood).forEach(function(X){var f=CLAN[X]&&CLAN[X].fam;if(f&&f.elig){var n=cb.cnt[X]||0;el[X]=R()<(n>=2?f.elig.both:n===1?f.elig.one:f.elig.one*0.5);}});
+    var d={};try{d=rollDestinyFor(blood,el);}catch(e){}var ks=Object.keys(d).filter(function(k){return k!=='kg_ketsuryugan';});if(ks.length)any++;ks.forEach(function(k){cnt[k]=(cnt[k]||0)+1;});}
+  var kg=Object.keys(cnt).map(function(k){return {kg:k,p:Math.round(cnt[k]/N*100)};}).filter(function(x){return x.p>0;}).sort(function(a,b){return b.p-a.p;});
+  var mut=dyMutFor(dySrc(S.blood,Object.keys(S.kg||{})),dySrc(bB,kgB||[]));
+  return {blood:blood,kg:kg,any:Math.round(any/N*100),mut:mut};}
+function dyMixHTML(name,bB,kgB){var r=dyMixCalc(bB,kgB);
+  var bl=Object.keys(r.blood).sort(function(a,b){return r.blood[b]-r.blood[a];}).map(function(X){return '<span class="chip">'+esc(cname(X))+' '+r.blood[X]+'%</span>';}).join(' ')||'<span class="chip">no bloodline</span>';
+  var h='<div class="muted">What a child of you and <b>'+esc(name)+'</b> could inherit. Bloodlines still need to awaken.</div><div style="margin:6px 0">🩸 '+bl+'</div>';
+  h+='<div class="card"><b>✨ Bloodline potential</b> <span class="muted">(chance per child)</span>'+(r.kg.length?r.kg.map(function(x){return '<div class="muted">'+esc(dyKgN(x.kg))+(dyEye(x.kg)?' 👁️':'')+': <b>'+x.p+'%</b></div><div class="bar"><i style="width:'+x.p+'%"></i></div>';}).join(''):'<div class="muted">No kekkei genkai can pass to your children from this match.</div>')+
+    '<div class="muted" style="margin-top:4px">At least one: <b>'+r.any+'%</b></div></div>';
+  h+='<div class="card"><b>🧬 Possible mutations</b> <span class="muted">('+Math.round(DY_MUT_P*100)+'% per child)</span>'+(r.mut.length?r.mut.map(function(id){var M=DY_MUT[id];return '<div class="muted">'+M.e+' <b>'+esc(M.n)+'</b>: '+esc(dyKgN(M.a))+' + '+esc(dyKgN(M.b))+'</div>';}).join(''):'<div class="muted">None: you would need two bloodlines that can fuse (for example Wood Release + Sharingan).</div>')+'</div>';
+  h+='<div class="muted" style="font-size:12px">Also possible: twins (3%) and prodigies (2%).</div>';return h;}
+function dyMix(who){var name,bB,kgB;
+  if(/^x:/.test(who)){var x=CHAR[who.slice(2)];if(!x)return;name=x.name;bB={};if(x.clan&&CLAN[x.clan]&&x.clan!=='clanless')bB[x.clan]=100;kgB=x.kg||[];}
+  else return;
+  queueModal({title:'🧬 Bloodline mixing chart',html:dyMixHTML(name,bB,kgB),choices:[{text:'Close'}]});}
+/* arranged marriage offers (cleanup.js) show the chart for the match your family found */
+if(typeof clArranged==='function'){var _dyArr=clArranged;clArranged=function(){var q=queueModal,g=genCandidate,last=null;
+  genCandidate=function(){last=g.apply(this,arguments);return last;};
+  queueModal=function(m){try{if(m&&last&&/arranged marriage/i.test(m.title||'')){m.html='<div class="mt">'+esc(m.text||'')+'</div>'+dyMixHTML(last.name,last.blood,last.kg);delete m.text;}}catch(e){}return q.apply(this,arguments);};
+  try{return _dyArr.apply(this,arguments);}finally{queueModal=q;genCandidate=g;}};}
+if(typeof rxRomanceHTML==='function'){var _dyRx=rxRomanceHTML;rxRomanceHTML=function(x){var h=_dyRx.apply(this,arguments);try{if(x&&!rxSpouseOf(x.id))h+='<div style="margin-top:6px"><button class="chip actchip" data-dymix="x:'+esc(x.id)+'">🧬 What would our kids inherit?</button></div>';}catch(e){}return h;};}
+/* one click handler for every dynasty button (modal or tab) */
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(ev){var t=ev.target;while(t&&t.getAttribute&&!t.getAttribute('data-dymix')&&!t.getAttribute('data-dy'))t=t.parentNode;
+  if(!t||!t.getAttribute)return;var mx=t.getAttribute('data-dymix');if(mx){ev.preventDefault();ev.stopPropagation();dyCloseModal(t);dyMix(mx);return;}
+  var a=t.getAttribute('data-dy');if(a&&DY_ACT[a]){ev.preventDefault();ev.stopPropagation();dyCloseModal(t);DY_ACT[a](t.getAttribute('data-g'));}},true);
+function dyCloseModal(t){try{var b=$('mbox');if(b&&b.contains(t)){modalOn=false;$('modal').classList.remove('on');modalQ=[];}}catch(e){}}
+var DY_ACT={};
+DY.mix=dyMix;DY.mixCalc=dyMixCalc;DY.mixHTML=dyMixHTML;DY.MUT=DY_MUT;DY.mutYear=dyMutYear;DY.act=DY_ACT;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

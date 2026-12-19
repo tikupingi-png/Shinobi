@@ -1,3 +1,7 @@
+## v0.5.148 — Bloodline mixing chart and mutation kids
+- 🧬 Bloodline mixing chart: before you marry, see what your kids could inherit: their blood mix, the chance per child for each kekkei genkai (👁️ marks eyes), the chance of at least one, and possible mutations. Open it from 💬 Interact → 💞 Romance ("What would our kids inherit?"), and it shows on every arranged marriage offer.
+- 🧬 Mutation kids: when both bloodlines are in the family, a child has a 5% chance to be born with a brand-new mix: Verdant Sharingan (Wood + Sharingan), Frost Byakugan (Byakugan + Ice), Ember Sharingan (Sharingan + Lava), Ironwood Bones (Bone + Wood), Desert Byakugan (Byakugan + Sand), Glacier Tide (Tsunami + Ice) or Twin Sight (Sharingan + Byakugan). The kid's card shows it. Play on as them and it wakes between 8 and 16: both bloodlines awaken, you learn its A-rank jutsu, and at level 40 its S-rank jutsu (🧬 Mutation branch in your clan tree).
+
 ## v0.5.147 — Hall of fame and New Game+
 - 🏛️ The Graveyard is now the Hall of fame: every finished life gets a legend score (rank, level, S-rank missions, achievements, people saved, children, wars, clan/village founded, Mangekyō…), ranked with 🥇🥈🥉. Your death screen story shows the score and the place it took. Older lives and your family graves are still listed below.
 - 🔁 New Game+: when you start a fresh life after one ends, you may carry ONE thing from the last life: its best heirloom weapon (not a Seven Swords blade or a Mythical weapon) or one of its 4 strongest jutsu (no bloodline/eye jutsu). Or pick a truly fresh start.
