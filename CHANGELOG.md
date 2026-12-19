@@ -1,3 +1,6 @@
+## v0.5.159 — Forbidden scroll council hearings
+- Petition five named elders, persuade two, watch the roll call and study approved techniques after meeting mastery requirements.
+
 ## v0.5.158 — Dating, marriage and family choices
 - Date peers from 13. Marriage and brief relationships require adults. Preserve dating on reload and support divorce.
 
