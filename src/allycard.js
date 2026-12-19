@@ -429,6 +429,7 @@
     var eyeChBonus=giftedRec?(giftedRec.chakraBonus||0):0;
 
     var natures=acDetectNatures(cid,clan,o,key);
+    try{if(kind==='k'&&o&&typeof nzKid==='function'&&nzKid(o)&&natures.indexOf('Space-time')<0)natures.push('Space-time');}catch(e){}
     var baseTechs=acDetectBaseTechs(cid,clan,natures,tier,key);
     var giftedTechs=(giftedRec&&Array.isArray(giftedRec.techniques))?giftedRec.techniques.slice():[];
     var allTechs=baseTechs.slice();
@@ -1012,3 +1013,19 @@
     EYE_META:AC_EYE_META
   };
 })();
+
+/* v0.5.140 (Tiku): eyes you gifted to a child stay in that child when you Continue as them. They add on top of the child's own
+   bloodline, clan trees and space-time affinity (teach.js nzKid), never replace them. */
+if(typeof continueAs==='function'){var _acCont=continueAs;continueAs=function(kidId,clanId){
+  var rec=S&&S.giftedEyes&&S.giftedEyes['k:'+kidId],k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0];
+  var slots=rec&&Array.isArray(rec.slots)?JSON.parse(JSON.stringify(rec.slots)):[];
+  var r=_acCont.apply(this,arguments);
+  try{if(r&&slots.length&&S&&k&&S.name===k.name&&typeof eyTransplant==='function'){var keep=window.EY_DIRECT;window.EY_DIRECT=true;var got=[];
+    try{slots.forEach(function(sl){var t=sl.type,n=sl.donor||sl.fromName||'a donor';
+      if(t==='mangekyo'||t==='ems'){var d={n:n,lv:60,kgs:['kg_sharingan','kg_mangekyo_sharingan'],mkSet:sl.mkSet||null,cid:null};
+        if(t==='ems'&&!hasKG('kg_mangekyo_sharingan')){eyTransplant('kg_sharingan',n,d,false,null);d=JSON.parse(JSON.stringify(d));}
+        if(t==='ems'||!hasKG('kg_mangekyo_sharingan')||!hasKG('kg_eternal_mangekyo_sharingan')){if(eyTransplant('kg_sharingan',n,d,false,null))got.push(sl.label);}}
+      else if(sl.kg&&D.kgs[sl.kg]&&!hasKG(sl.kg)){if(eyTransplant(sl.kg,n,{n:n,lv:40,kgs:[sl.kg],cid:null},false,null))got.push(sl.label);}});}
+    finally{window.EY_DIRECT=keep;}
+    if(got.length){log('👁️ You still carry the eyes your parent gave you: '+got.join(' + ')+'. They add to your own bloodline.','kg');try{save();}catch(e){}}}}catch(e){if(window.SL_DEBUG)throw e;}
+  return r;};try{famAPI.continueAs=continueAs;}catch(e){}}

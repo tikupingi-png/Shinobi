@@ -1,3 +1,9 @@
+## v0.5.140 — Eye transplants keep your child's space-time affinity
+- 🌌 Space-time affinity now belongs to the child, not to the clan name or the eyes. Every kid rolls it once from their blood and from you (Namikaze blood + your affinity = almost always), and it shows on the kid's card.
+- 👁️ Giving a child an eye (e.g. Naka's Mangekyō) adds its powers on top: when you Continue as that child, they keep their affinity, their own bloodline and trees, AND the gifted eyes.
+- Before, Continue as re-rolled the affinity from the clan you picked (an Uchiha pick had only a 3% chance) and the gifted eye was lost.
+- Old saves: existing kids with Namikaze blood get the affinity if you have it; an heir with Namikaze blood who lost it this way gets it back.
+
 ## v0.5.139 — Fixes: founding a clan, half-bloods, village choice at the end of the Warring States
 - 🏯 Founding a clan now makes a real clan: you switch into it (header, Clan tab, People), you are its clan head (clan-head screen and diplomacy work for it), and you keep your birth clan's skill tree as a half-blood. Children are born into your clan and play on as it.
 - 🩸 Half-bloods: a new life with only one parent from the clan usually has the other parent from another clan of the village. Your blood is split, and you get both clans' skill trees. Half-blood heirs already got both trees.
