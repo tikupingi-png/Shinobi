@@ -84,10 +84,10 @@ var ER_CH=[
  erCh(['f_hashirama',26,26,6,80,KON,0,1,'🌳 The First Hokage is dead','Hashirama Senju, the God of Shinobi, has died. The whole village stands in the rain at his funeral. Tobirama Senju is named the Second Hokage.',function(){return [
   {text:'🌳 Lay a leaf on his grave',fn:function(){erInfo('Tobirama notices you and nods. "My brother believed in children like you."');}},
   {text:'💪 Swear to protect his village',fn:function(){erGood('You swear on the Will of Fire.',5,60);}}];}]),
- erCh(['f_kinkaku',30,32,16,80,['village_konoha','village_kumo'],3,0.8,'⚡ The Kumo peace talks','Konoha and Kumogakure meet for peace talks. But the Kinkaku Force, Kumo soldiers who want war, are hiding in the hills.',function(){return erV()==='village_konoha'?[
+ erCh(['f_kinkaku',30,32,12,80,['village_konoha','village_kumo'],2,1,'⚡ The Kumo peace talks','Konoha and Kumogakure meet for peace talks. But the Kinkaku Force, Kumo soldiers who want war, are hiding in the hills.',function(){return erV()==='village_konoha'?[
   erFightC('⚔️ Stay as Tobirama’s decoy','Kinkaku Force','S',function(){stSave('char_tobirama_senju');erGood('You hold off the Kinkaku Force long enough for the Second Hokage to escape alive. History has changed.',25,600);},function(){erBad('The Kinkaku Force is too strong. Tobirama sends you away and stays behind himself.',25);}),
   {text:'🏃 Escape with Hiruzen',fn:function(){erInfo('You run. Behind you, the Second Hokage stays to fight alone.');}}]:[
-  {text:'🛑 Report the Kinkaku Force to the Raikage',fn:function(){erGood('The Kinkaku brothers are arrested before the ambush. The peace talks go on.',12,300);}},
+  {text:'🛑 Report the Kinkaku Force to the Raikage',fn:function(){stSave('char_tobirama_senju');erGood('The Kinkaku brothers are arrested before the ambush. The peace talks go on, and the Second Hokage survives.',12,300);}},
   {text:'⚡ Join the coup',fn:function(){erBad('The coup fails. Kinkaku and Ginkaku are imprisoned, and you with them for a year.',0,15);}}];}]),
  // ---- Second War ----
  erCh(['w2_front',36,44,14,60,FIVE,2,0.5,'🔥 The Second War front','The Second Shinobi World War has reached the small countries. Your village needs a squad to hold the line in the Land of Rain.',function(){return [

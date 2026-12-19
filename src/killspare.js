@@ -76,7 +76,7 @@ function ksCanDuel(x){return !!(S&&S.alive&&S.age>=12&&x&&!ksProt(x.id)&&!(S.kil
 function ksNameId(n){n=String(n||'');var h=D.chars.filter(function(c){return n===c.name||n.indexOf(c.name+' (')===0;})[0];return h?h.id:'';} // war missions name canon foes without an id
 function ksYear(){
   if(!S||!S.alive)return;ksEnsure();var y=curYear(),k=S.ks,e=k.ent;
-  k.sp.forEach(function(s){if(!s.f||s.ret||s.dead||y<s.y+2||R()>=0.07)return;var sid=s.id||ksNameId(s.n);if(sid&&TL[sid]&&!canonAlive(sid,y)){s.ret=y;s.dead=1;return;} /* v0.2.30: a spared canon foe who has died by now does not return */ s.ret=y;var n=s.id&&CHAR[s.id]&&S.killed[s.id]==null?npc(s.id):null;
+  k.sp.forEach(function(s){if(!s.f||s.ret||s.dead||y<s.y+2||R()>=0.07)return;var sid=s.id||ksNameId(s.n);if(sid&&((S.killed&&S.killed[sid]!=null)||(TL[sid]&&!canonAlive(sid,y)))){s.ret=y;s.dead=1;return;} /* v0.2.30: a spared canon foe who has died by now does not return */ s.ret=y;var n=s.id&&CHAR[s.id]&&S.killed[s.id]==null?npc(s.id):null;
     if(s.f==='rival'){if(n){n.st='rival';}log('🔥 '+s.n+', whom you spared, returns as your rival.','info');S.stats.willpower=clamp(S.stats.willpower+1,0,100);}
     else if(s.f==='ally'){if(n){n.st='friend';n.rel=clamp(n.rel+15,-100,100);}log('🤝 '+s.n+' repays your mercy and stands with you.','good');ksRep(1);gainXP(25,'Mercy repaid');}
     else{log('😠 '+s.n+' still holds a grudge against you.','bad');S.happiness=clamp(S.happiness-3,0,100);}});

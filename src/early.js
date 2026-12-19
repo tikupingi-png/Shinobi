@@ -34,23 +34,181 @@ function earlyFamily(){
   S.happiness=clamp(S.happiness+ri(1,4),0,100);
   log('👶 Your mother gave birth to a baby '+PN({sex:sx}).bro+', '+f.name+'.','good');
 }
-/* 2. Academy entrance with canon classmates (ageUp hook after "entered the Ninja Academy") */
+/* 2. Academy entrance + interactive Academy events (strictly gated: S.rank === 'student') */
+function eaClassmate(){
+  var e=eaS(),y=curYear(),live=(e.cls||[]).filter(function(id){return CHAR[id]&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null);});
+  if(live.length){var id=pickA(live);return {id:id,name:eaName(id),canon:1};}
+  return {id:null,name:nameFor(R()<0.5?'f':'m'),canon:0};
+}
+function eaPeerRel(p,d){if(p&&p.canon&&p.id){var n=eaMeet(p.id,'Academy classmate');n.rel=clamp((n.rel||0)+d,-100,100);}}
+function eaAvgStat(){var st=S.stats||{};return ((st.ninjutsu||0)+(st.taijutsu||0)+(st.intelligence||0)+(st.chakra_control||0))/4;}
+function eaProdigy(){return !!(S&&S.rank==='student'&&(S.level>=4||eaAvgStat()>=28));}
+function eaAcadXP(mult){return Math.max(12,Math.round((PROG.academyXP?PROG.academyXP():35)*(mult||0.7)));}
+
+function eaEvShuriken(){
+  if(!S||!S.alive||S.rank!=='student')return false;
+  var peer=eaClassmate();
+  queueModal({title:'🎯 Shuriken & Kunai Practical',tag:'Academy',
+    text:'Your instructor lines up the wooden targets in the Academy yard. Every student gets ten throws while '+peer.name+' and the rest of the class watch.',
+    choices:[
+      {text:'🎯 Aim for the bullseye (top score)',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var ok=R()<0.4+((S.stats.taijutsu||0)+(S.stats.speed||0))/260;
+        if(ok){var k=R()<0.5?'taijutsu':'speed';S.stats[k]=clamp((S.stats[k]||0)+ri(2,3),0,100);S.rep=(S.rep||0)+2;gainXP(eaAcadXP(0.9),'Shuriken practical');log('🎯 Shuriken practical: clean bullseyes across the board! '+STAT_LABEL[k]+' up and your instructor praises your form.','good');}
+        else{gainXP(eaAcadXP(0.5),'Shuriken practical');log('🎯 Shuriken practical: a few throws drift wide, but your grip improves.','info');}}},
+      {text:'🤝 Help '+peer.name+' adjust their grip',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        eaPeerRel(peer,10);S.happiness=clamp((S.happiness||50)+4,0,100);gainXP(eaAcadXP(0.65),'Shuriken practical');
+        log('🤝 You coach '+peer.name+' through the stance. Their next throw hits dead centre, and they beam with gratitude.','good');}},
+      {text:'⚡ Try a risky ricochet trick throw',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var ok=R()<0.3+((S.stats.speed||0)+(S.stats.intelligence||0))/260;
+        if(ok){S.stats.taijutsu=clamp((S.stats.taijutsu||0)+ri(2,4),0,100);S.rep=(S.rep||0)+3;gainXP(eaAcadXP(1.1),'Trick throw');log('⚡ Your kunai clips a post and deflects straight into the bullseye! The whole yard erupts in cheers.','good');}
+        else{S.health=clamp((S.health||100)-3,1,100);S.stats.willpower=clamp((S.stats.willpower||0)+2,0,100);gainXP(eaAcadXP(0.5),'Trick throw');log('⚡ The ricochet clips your sleeve and leaves a minor bruise, but your resolve hardens.','info');}}}]});
+  return true;
+}
+
+function eaEvSpar(){
+  if(!S||!S.alive||S.rank!=='student')return false;
+  var peer=eaClassmate();
+  queueModal({title:'⚔️ Academy Sparring Match',tag:'Academy',
+    text:'Your instructor draws a chalk circle in the yard and calls your name opposite '+peer.name+'. Make the Seal of Confrontation — non-lethal practice only.',
+    choices:[
+      {text:'⚔️ Fight with full intensity',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var win=R()<0.42+((S.stats.taijutsu||0)+(S.stats.speed||0))/260;
+        if(win){S.stats.taijutsu=clamp((S.stats.taijutsu||0)+ri(2,3),0,100);S.stats.speed=clamp((S.stats.speed||0)+1,0,100);S.rep=(S.rep||0)+2;eaPeerRel(peer,6);gainXP(eaAcadXP(0.95),'Academy sparring');log('⚔️ You overwhelm '+peer.name+' and push them out of the chalk ring. You exchange the Seal of Reconciliation.','good');}
+        else{S.stats.willpower=clamp((S.stats.willpower||0)+ri(2,3),0,100);eaPeerRel(peer,4);gainXP(eaAcadXP(0.65),'Academy sparring');log('⚔️ '+peer.name+' catches you with a sweep, but you bounce back up. Good practice.','info');}}},
+      {text:'🧠 Outsmart them with feints and footwork',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var win=R()<0.42+((S.stats.intelligence||0)+(S.stats.chakra_control||0))/260;
+        if(win){S.stats.intelligence=clamp((S.stats.intelligence||0)+ri(2,3),0,100);S.stats.chakra_control=clamp((S.stats.chakra_control||0)+1,0,100);eaPeerRel(peer,5);gainXP(eaAcadXP(0.9),'Academy sparring');log('🧠 Your feint lures '+peer.name+' off balance and you score a clean tap. The instructor nods approvingly.','good');}
+        else{S.stats.intelligence=clamp((S.stats.intelligence||0)+1,0,100);eaPeerRel(peer,3);gainXP(eaAcadXP(0.6),'Academy sparring');log('🧠 '+peer.name+' reads your feint, forcing a lively scramble until time is called.','info');}}},
+      {text:'🤝 Treat it as friendly practice',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        S.stats.taijutsu=clamp((S.stats.taijutsu||0)+1,0,100);S.happiness=clamp((S.happiness||50)+4,0,100);eaPeerRel(peer,10);gainXP(eaAcadXP(0.7),'Academy sparring');
+        log('🤝 You and '+peer.name+' trade clean counters and laugh through the match, forming a closer bond.','good');}}]});
+  return true;
+}
+
+function eaEvChakra(){
+  if(!S||!S.alive||S.rank!=='student')return false;
+  var hasClan=S.clan&&S.clan!=='clanless'&&CLAN[S.clan];
+  queueModal({title:'🍃 Chakra Control & Class Day',tag:'Academy',
+    text:'Afternoon lessons split between leaf-concentration drills in the courtyard and shinobi theory indoors. How do you spend the afternoon?',
+    choices:[
+      {text:'🍃 Practice leaf-concentration training',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var g=ri(2,4);S.stats.chakra_control=clamp((S.stats.chakra_control||0)+g,0,100);gainXP(eaAcadXP(0.85),'Leaf concentration');
+        log('🍃 You keep the leaf pinned to your forehead until sundown. Chakra Control +'+g+'.','good');}},
+      {text:'🌲 Sneak out to train '+(hasClan?'with a '+cname(S.clan)+' elder':'solo in the woods'),fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var k=R()<0.5?'ninjutsu':'taijutsu',g=ri(2,4);S.stats[k]=clamp((S.stats[k]||0)+g,0,100);
+        if(hasClan&&S.rel)S.rel[S.clan]=clamp((S.rel[S.clan]||0)+4,-100,100);
+        gainXP(eaAcadXP(0.95),'Secret training');
+        if(R()<0.25){S.happiness=clamp((S.happiness||50)-2,0,100);log('🌲 You gained '+STAT_LABEL[k]+' +'+g+' from secret training, though your instructor caught you slipping back in and scolded you.','info');}
+        else log('🌲 Secret training pays off! '+STAT_LABEL[k]+' +'+g+(hasClan?' and clan elders take note.':' in the quiet woods.'),'good');}},
+      {text:'📜 Study shinobi scroll theory',fn:function(){
+        if(!S||!S.alive||S.rank!=='student')return;
+        var g=ri(2,4);S.stats.intelligence=clamp((S.stats.intelligence||0)+g,0,100);S.rep=(S.rep||0)+1;gainXP(eaAcadXP(0.8),'Scroll theory');
+        log('📜 You study hand-seal theory and village history until dusk. Intellect +'+g+'.','good');}}]});
+  return true;
+}
+
+function earlyAcademyExam(isEarly){
+  if(!S||!S.alive||S.rank!=='student')return false;
+  var e=eaS(),y=curYear(),prodigy=eaProdigy(),mustPass=S.age>=RANK_RULES.genin.failAge;
+  e.evY=y;e.evDone=e.evDone||{};
+  var passExam=function(why,repB,xpM){
+    if(!S||!S.alive||S.rank!=='student')return;
+    e.evDone.exam=y;S.examTried=0;
+    if(repB)S.rep=(S.rep||0)+repB;
+    gainXP(eaAcadXP(xpM||1.0),'Academy Graduation Exam');
+    promote('genin',why);
+  };
+  var tryExam=function(kind){
+    if(!S||!S.alive||S.rank!=='student')return;
+    var base=kind==='clone'?((S.stats.ninjutsu||0)+(S.stats.chakra_control||0))/2:((S.stats.intelligence||0)+(S.stats.chakra_control||0))/2;
+    var pass=mustPass||(base+ri(-6,14)>=22);
+    if(pass){
+      passExam(kind==='clone'?'Your Clone Jutsu passed the Academy Graduation Exam and earned your forehead protector.':'Your Transformation Jutsu passed the Academy Graduation Exam and earned your forehead protector.',2,1.0);
+    }else{
+      gainXP(eaAcadXP(0.55),'Graduation exam attempt');
+      log('📜 Your '+(kind==='clone'?'Clone':'Transformation')+' Jutsu faltered in the Academy Graduation Exam. You will stay in the Academy and try again next year.','bad');
+    }
+  };
+  if(isEarly){
+    e.earlyGradAsked=1;
+    queueModal({title:'⭐ Academy Early Graduation Exam',tag:'Academy',
+      text:'Your instructors have noticed you are far ahead of your classmates. The Academy offers you a rare prodigy test: pass the Clone & Transformation practical now to graduate early as a Genin, or stay with your class.',
+      choices:[
+        {text:'⭐ Take the early graduation exam now',fn:function(){
+          if(!S||!S.alive||S.rank!=='student')return;
+          S.stats.willpower=clamp((S.stats.willpower||0)+2,0,100);
+          passExam('As an Academy prodigy, you passed the early graduation exam and received your forehead protector!',5,1.3);}},
+        {text:'🏫 Stay with your class until regular graduation',fn:function(){
+          if(!S||!S.alive||S.rank!=='student')return;
+          S.happiness=clamp((S.happiness||50)+4,0,100);
+          var p=eaClassmate();eaPeerRel(p,8);gainXP(eaAcadXP(0.7),'Academy camaraderie');
+          log('🏫 You turn down early graduation to grow alongside your classmates.','info');}}]});
+    return true;
+  }
+  var ch=[
+    {text:'🌀 Perform the Clone Jutsu (Ninjutsu & Control)',fn:function(){tryExam('clone');}},
+    {text:'🎭 Perform the Transformation Jutsu (Intellect & Control)',fn:function(){tryExam('transform');}}
+  ];
+  if(prodigy)ch.push({text:'⭐ Demonstrate an advanced technique (Prodigy honours)',fn:function(){
+    if(!S||!S.alive||S.rank!=='student')return;
+    passExam('You stunned the examiners and graduated at the top of your Academy class with prodigy honours!',5,1.25);}});
+  if(!mustPass)ch.push({text:'⏳ Ask to stay in the Academy another year',fn:function(){
+    if(!S||!S.alive||S.rank!=='student')return;
+    S.stats.chakra_control=clamp((S.stats.chakra_control||0)+1,0,100);gainXP(eaAcadXP(0.6),'Extra Academy study');
+    log('⏳ You ask to sharpen your fundamentals for one more year before taking the forehead protector.','info');}});
+  queueModal({title:'📜 Academy Graduation Exam',tag:'Academy',
+    text:'Examination day at the '+vname(S.village)+' Academy. The examiners sit behind a row of forehead protectors and ask you to demonstrate your practical jutsu.',
+    choices:ch});
+  return true;
+}
+
+function earlyAcademyYear(){
+  if(!S||!S.alive||S.rank!=='student')return false;
+  var e=eaS(),y=curYear();
+  if(e.evY===y)return false; // at most 1 Academy event per year
+  if(S.age>=RANK_RULES.genin.age)return false; // Graduation Exam handles age >= genin.age
+  e.evDone=e.evDone||{};
+  if(S.age>=7&&eaProdigy()&&!e.earlyGradAsked&&R()<0.35){
+    return earlyAcademyExam(true);
+  }
+  var pool=['shuriken','spar','chakra'],unseen=pool.filter(function(k){return !e.evDone[k];});
+  var pick=pickA(unseen.length?unseen:pool);
+  e.evDone[pick]=y;e.evY=y;
+  if(pick==='shuriken')return eaEvShuriken();
+  if(pick==='spar')return eaEvSpar();
+  return eaEvChakra();
+}
+
 function earlyAcademy(){
   if(!S||!S.alive)return;var e=eaS();if(S.rank==='student')e.stud=1;
-  if(S.age!==6||e.acad)return;e.acad=1;
-  var y=curYear(),pool=eaPeers(y,S.by,S.village,[]),pick=pool.slice(0,Math.min(pool.length,ri(2,4)));
-  if(pick.length<2)pick=pool.slice(0,pool.length);
-  var vn=vname(S.village),txt;
-  if(pick.length){
-    pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);});
-    var names=pick.map(function(c){return c.name;}),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
-    txt='Your first day at the '+vn+' Academy. Sharing your class: '+list+'.';
-    log('🏫 '+txt,'info');
-  }else{
-    txt='Your first day at the '+vn+' Academy. It is a quiet class, with no faces you will remember in the history books.';
-    log('🏫 '+txt,'info');
+  if(S.rank!=='student')return;
+  var y=curYear();
+  if(S.age===6&&!e.acad){
+    e.acad=1;e.evY=y;
+    var pool=eaPeers(y,S.by,S.village,[]),pick=pool.slice(0,Math.min(pool.length,ri(2,4)));
+    if(pick.length<2)pick=pool.slice(0,pool.length);
+    var vn=vname(S.village),txt;
+    if(pick.length){
+      pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);});
+      var names=pick.map(function(c){return c.name;}),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+      txt='Your first day at the '+vn+' Academy. Sharing your class: '+list+'.';
+      log('🏫 '+txt,'info');
+    }else{
+      txt='Your first day at the '+vn+' Academy. It is a quiet class, with no faces you will remember in the history books.';
+      log('🏫 '+txt,'info');
+    }
+    queueModal({title:'🏫 Academy entrance',tag:'Academy',text:txt,choices:[{text:'Take your seat'}]});
+    return;
   }
-  queueModal({title:'🏫 Academy entrance',text:txt,choices:[{text:'Take your seat'}]});
+  if(S.age>6&&S.age<RANK_RULES.genin.age)earlyAcademyYear();
 }
 /* 3. Genin cell: sensei + two mates + team test (promote hook) */
 function eaSensei(y,vil){
@@ -89,5 +247,5 @@ function earlyCard(){
   if(!S||!S.team||!S.team.sensei)return '';var t=S.team;
   return '<div class="card"><b>🧑‍🤝‍🧑 Your team</b> <span class="muted">formed '+t.y+(t.result?' · test: '+t.result:'')+'</span><div class="muted">Sensei: '+esc(t.sensei.name)+' · Teammates: '+esc((t.mates||[]).map(function(m){return m.name;}).join(', '))+'</div></div>';
 }
-window.EarlyLife={birth:earlyBirth,family:earlyFamily,academy:earlyAcademy,genin:earlyGenin,test:eaTest,card:earlyCard,peers:eaPeers,sensei:eaSensei};
-window.earlyCard=earlyCard;window.earlyBirth=earlyBirth;window.earlyFamily=earlyFamily;window.earlyAcademy=earlyAcademy;window.earlyGenin=earlyGenin;
+window.EarlyLife={birth:earlyBirth,family:earlyFamily,academy:earlyAcademy,acadYear:earlyAcademyYear,acadExam:earlyAcademyExam,acadEvents:{shuriken:eaEvShuriken,spar:eaEvSpar,chakra:eaEvChakra,exam:earlyAcademyExam},genin:earlyGenin,test:eaTest,card:earlyCard,peers:eaPeers,sensei:eaSensei};
+window.earlyCard=earlyCard;window.earlyBirth=earlyBirth;window.earlyFamily=earlyFamily;window.earlyAcademy=earlyAcademy;window.earlyAcademyYear=earlyAcademyYear;window.earlyAcademyExam=earlyAcademyExam;window.earlyGenin=earlyGenin;

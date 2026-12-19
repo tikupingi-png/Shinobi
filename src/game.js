@@ -519,6 +519,8 @@ function buildAgeSummary(){
   return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
+  if(!S||!S.alive||S.rank!=='student')return;
+  if(window.earlyAcademyExam){earlyAcademyExam(false);return;}
   var score=(S.stats.ninjutsu+S.stats.taijutsu+S.stats.intelligence+S.stats.chakra_control)/4+ri(-10,15);
   if(score>=30||S.age>=RANK_RULES.genin.failAge){promote('genin','You passed the graduation exam and received your forehead protector.');S.examTried=0;}
   else log('You failed the Academy graduation exam. Try again next year.','bad');

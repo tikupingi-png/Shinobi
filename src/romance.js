@@ -8,7 +8,7 @@
      and the birth log names your real parents. */
 var RM_FEMALE=['char_tsunade_senju','char_hinata_hyuga','char_kushina_uzumaki','char_karin_uzumaki','char_kaguya_otsutsuki','char_ino_yamanaka','char_tsume_inuzuka',
   'char_hana_inuzuka','char_yakumo_kurama','char_kamizuru_hivemother','char_mei_terumi','char_kurenai_yuhi','char_temari_kazekage','char_kurotsuchi',
-  'char_suzumebachi_kamizuru','char_rin_nohara','char_mikoto_uchiha','char_konan'];
+  'char_suzumebachi_kamizuru','char_rin_nohara','char_mikoto_uchiha','char_konan','char_mito_uzumaki','char_naori_uchiha','char_yukimi_iburi','char_chinoike_matriarch','char_chino_chinoike'];
 var RM_NEW=[
  {id:'char_mikoto_uchiha',name:'Mikoto Uchiha',clan:'clan_uchiha',village:'village_konoha',gen:'parent generation',role:'Uchiha Jōnin, wife of the clan head',tier:'A',cls:'canon',traits:['gentle','proud','warm'],kg:['kg_sharingan'],
   hooks:{greeting:'You look tired. Come in, there is tea.',ask_favour:'I was a Jōnin once, you know. Let me show you.',conflict:'Do not underestimate a mother of the Uchiha.',praise:'Well done. Truly.'},rels:[{t:'char_fugaku_uchiha',type:'family'},{t:'char_itachi_uchiha',type:'family'},{t:'char_sasuke_uchiha',type:'family'},{t:'char_kushina_uzumaki',type:'friend'}],

@@ -157,6 +157,7 @@ var SPY_EV={
 };
 function spRelId(id,d){var T=id?spTarget(id):null;if(T){spRel(T,d);return;}var m=/^c:(.+)$/.exec(id||'');if(m&&S.npc&&S.npc[m[1]])S.npc[m[1]].rel=clamp((S.npc[m[1]].rel||0)+d,-100,100);}
 /* ---- events: conditional on story flags (checked once a year, at most one fires) ---- */
+function spSparedAlive(s,y){if(!s||s.dead)return false;var sid=s.id||(typeof ksNameId==='function'?ksNameId(s.n):'');if(sid){if(S.killed&&S.killed[sid]!=null){s.dead=1;return false;}if(typeof canonAlive==='function'&&TL&&TL[sid]&&!canonAlive(sid,y)){s.dead=1;return false;}if(typeof WF!=='undefined'&&WF&&WF.by&&WF.by[sid]&&typeof WF.alive==='function'&&!WF.alive(WF.by[sid],y)){s.dead=1;return false;}}return true;}
 var SPY_COND=[
   {id:'rumour',ok:function(y){return spNum('caught')>=3&&!S.story.done.rumour&&spHas('spyRumour');},p:0.6,run:function(){S.story.done.rumour=1;spCount('rumours');
     spModal('🗣️ The village whispers: spy','After one too many near-misses, people say you are a spy who cannot be trusted.',
@@ -169,7 +170,7 @@ var SPY_COND=[
       [{text:'Apologise with a gift (−600 ryō)',fn:function(){if(S.ryo>=600){spPay(600);S.rel[cl]=clamp((S.rel[cl]||0)+12,-100,100);delete a[cl];spFlag('clanPlaced');log('The '+nm+' clan accepts your apology.','info');}else{log('You could not afford the gift.','bad');spBlock(cl,mar);}}},
        {text:'Appeal to your clan elders',fn:function(){if(S.clan!=='clanless'&&(S.rel[S.clan]||0)>=30){S.rel[S.clan]-=8;delete a[cl];spFlag('clanPlaced');log('Your clan vouched for you.','info');}else{log('Your clan will not stand up for you.','bad');spBlock(cl,mar);}}},
        {text:'Defy them',fn:function(){spFlag('defiedClan');spRep(1);S.rel[cl]=clamp((S.rel[cl]||0)-5,-100,100);spBlock(cl,mar);}}],'Story');}},
-  {id:'spared',ok:function(y){var k=S.ks;return !!(k&&Array.isArray(k.sp)&&k.sp.some(function(s){return s&&s.ret&&!s.sv&&!s.dead&&y>=s.ret+1;}));},p:0.3,run:function(){var y=curYear(),s=S.ks.sp.filter(function(x){return x&&x.ret&&!x.sv&&y>=x.ret+1;})[0];s.sv=1;spFlag('sparedReturned');var f=s.f||'';
+  {id:'spared',ok:function(y){var k=S.ks;return !!(k&&Array.isArray(k.sp)&&k.sp.some(function(s){return s&&s.ret&&!s.sv&&y>=s.ret+1&&spSparedAlive(s,y);}));},p:0.3,run:function(){var y=curYear(),s=S.ks.sp.filter(function(x){return x&&x.ret&&!x.sv&&y>=x.ret+1&&spSparedAlive(x,y);})[0];if(!s)return;s.sv=1;spFlag('sparedReturned');var f=s.f||'';
     if(f==='ally')return spModal('🤝 '+s.n+' returns with a secret',s.n+', whom you spared, found you to repay the debt: a name worth watching.',
       [{text:'Listen',fn:function(){var ks=Object.keys(S.npc||{}).filter(function(i){var T=spTarget('c:'+i);return T&&!(T.rec.sec&&T.rec.sec.rev);});if(ks.length&&spCan()){var T=spTarget('c:'+pickA(ks));if(T)spReveal(T,true);}else{S.ryo+=600;log(s.n+' gave you '+fmt(600)+' ryō and thanks.','good');}spRep(1);}},{text:'Send them away',fn:function(){}}],'Story');
     if(f==='rival')return spModal('🔥 '+s.n+' demands a rematch',s.n+', whom you spared, is back and stronger, and wants to settle the score.',

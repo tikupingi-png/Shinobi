@@ -80,7 +80,7 @@ if(window.KS&&KS.canDuel){var _cbCD=KS.canDuel;KS.canDuel=function(x){return _cb
   var et=D.techs.tq_uzumaki_eight_trigrams_seal;if(et){et.g='deb';et.e=(et.e||[]).filter(function(e){return e.k!=='s';});}
   Object.keys(FIGHT_END).forEach(function(k){var t=D.techs[k];if(t&&t.d&&t.d.indexOf('Ends the fight')<0)t.d='Ends the fight if it lands, unless the target is extremely powerful. '+t.d;});})();
 /* ----- take the eyes of those you kill ----- */
-var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_rinne_sharingan'];
+var EYE_KG=['kg_sharingan','kg_byakugan','kg_rinnegan','kg_tenseigan','kg_ketsuryugan','kg_rinne_sharingan'];
 var EYE_FROM={kg_mangekyo_sharingan:'kg_sharingan',kg_eternal_mangekyo_sharingan:'kg_sharingan'};
 function eyesOf(kgs){var out=[];(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(EYE_KG.indexOf(k)>=0&&out.indexOf(k)<0)out.push(k);});return out;}
 function eyeOf(kgs){var out=null;(kgs||[]).forEach(function(k){k=EYE_FROM[k]||k;if(!out&&EYE_KG.indexOf(k)>=0)out=k;});return out;}
@@ -100,7 +100,7 @@ function takeEyes(kg,from){
   log('👁️ You took '+from+'’s '+nm+' and had them transplanted. A new skill tree opened in the Skills tab (👁️ '+nm+' track starts at mastery 1).','kg');
   if(typeof tlAdd==='function')tlAdd('👁️ Took '+from+'’s '+nm+'.','kg');
   return true;}
-if(typeof ksKill==='function'){var _cbKK=ksKill;ksKill=function(c,o){var r=_cbKK.apply(this,arguments);try{var en=(o&&o.en)||{},kgs=(en.kg||[]).slice();
+if(typeof ksKill==='function'){var _cbKK=ksKill;ksKill=function(c,o){var r=_cbKK.apply(this,arguments);try{if(c&&c._eyHarvestOffered)return r;var en=(o&&o.en)||{},kgs=(en.kg||[]).slice();
   if(o&&o.cid){var ch=CHAR[o.cid];if(ch)kgs=kgs.concat(ch.kg||[]);}var L=eyesOf(kgs),nmK=function(k){return (D.kgs[k]||{}).name||k;},d0=S._eyD,tk=function(k){if(d0)S._eyD={n:d0.n,lv:d0.lv,kgs:d0.kgs,cid:d0.cid};takeEyes(k,en.name);}; // v0.5.87: one choice per eye (the Rinne Sharingan is a third eye on the brow)
   if(L.length&&S.alive){var chs=L.map(function(k){return {text:'👁️ Take their '+nmK(k),fn:function(){tk(k);}};});
     if(L.length>1)chs.push({text:'👁️ Take them all',fn:function(){L.forEach(tk);}});

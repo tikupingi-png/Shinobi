@@ -1,3 +1,7 @@
+## v0.5.109 — Tobirama Save, Spared-NPC Ghosts, Academy Events & Romance Fix
+- Fixed dead spared NPCs returning, made Tobirama's Kinkaku ambush save reliable (100% Age 12+ Genin+, Kumo path saves too), added interactive Academy events (student-only), and fixed missing female NPCs in romance.
+- Clan Head Stored Eyes Vault for all dōjutsu clans (Uchiha with kin 8-set MS eyes for EMS, Hyūga, Ōtsutsuki, Chinoike) plus post-victory dōjutsu eye harvesting (non-friendly fights only).
+
 ## v0.5.108 — Clan Mastery for Nature-less Ninjutsu
 - Nature-less open ninjutsu (such as Flying Thunder God and Shadow Clone) now use Clan mastery instead of requiring an elemental nature mastery.
 
