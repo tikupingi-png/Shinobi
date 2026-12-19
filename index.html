@@ -6497,7 +6497,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.109';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.110';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10830,26 +10830,8 @@ function msStoryChoices(cat){
   });
 }
 
-/* Hook queueModal so real gameplay story modals automatically offer [👁️ Use ...] MS choices */
-var _msQM=queueModal;
-queueModal=function(m){
-  try{
-    if(m&&!m.combatSpec&&Array.isArray(m.choices)&&m.choices.length>=2){
-      var cat=msDetectStoryCat(m);
-      if(cat){
-        var opts=msStoryChoices(cat);
-        if(opts.length){
-          var existing=m.choices.map(function(c){return c&&c.text||'';}).join('|');
-          opts.forEach(function(o){
-            if(existing.indexOf(o.text)<0)m.choices.push(o);
-          });
-          m._msStoryDone=1;
-        }
-      }
-    }
-  }catch(e){}
-  return _msQM.apply(this,arguments);
-};
+/* v0.5.110: the global queueModal hook that injected [👁️ Use ...] MS choices into every story popup was removed (Tiku: popup spam).
+   MS powers act in combat only; MS_STORY/msApplyStory stay as data/helpers but are never auto-injected. */
 
 /* Eternal Mangekyō from the eyes of a Mangekyō user you killed */
 if(typeof ksKill==='function'){var _msKK=ksKill;ksKill=function(c,o){
@@ -11837,22 +11819,29 @@ function fmFill(t,d){return String(t).replace(/\{(\w+)\}/g,function(_,k){var lk=
 function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
   for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};}return f[key].n;}
 function fmFoeV(){try{if(window.WT&&WT.wars().length){var w=WT.wars()[0];if(w.fronts&&w.fronts.length)return pickA(w.fronts);}}catch(e){}var L=FM_GREAT.filter(function(v){return v!==S.village;});return pickA(L);}
-function fmAlive(id){return CHAR[id]&&(typeof canonAlive!=='function'||canonAlive(id))&&!(S.killed&&S.killed[id]!=null);}
-function fmSpeakers(){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
+function fmAlive(id){if(!id||!CHAR[id])return false;if(typeof canonAlive==='function'&&!canonAlive(id,curYear()))return false;
+  if(S.killed&&S.killed[id]!=null)return false;if(S.passed&&S.passed[id])return false;var n=S.npc&&S.npc[id];if(n&&(n.dead||n.died||n.alive===false))return false;
+  if((S.family||[]).some(function(m){return m&&(m.id===id||m.cid===id)&&(m.dead||m.alive===false);}))return false;return true;}
+/* resolve a village id from an id, display name or short name (e.g. 'Amegakure', 'Rain', 'village_ame') */
+function fmVid(x){if(!x)return null;x=String(x);if(VILLAGES[x])return x;var lx=x.toLowerCase(),r=null;Object.keys(VILLAGES).forEach(function(k){var V=VILLAGES[k]||{};if(!r&&(String(V.n||'').toLowerCase()===lx||String(V.s||'').toLowerCase()===lx))r=k;});return r;}
+/* the actual enemy village of a war milestone */
+function fmWarFoe(m){if(!m)return null;var c=[].concat(m.foe||[],m.fr||[]);for(var i=0;i<c.length;i++){var v=fmVid(c[i]);if(v&&v!==S.village)return v;}
+  var t=String(m.war||'')+' '+String(m.title||'');var hit=null;Object.keys(VILLAGES).forEach(function(k){var V=VILLAGES[k]||{};if(!hit&&k!==S.village&&V.n&&t.toLowerCase().indexOf(String(V.n).toLowerCase())>=0)hit=k;});return hit;}
+function fmSpeakers(m){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
   var fr=Object.keys(S.npc||{}).filter(function(id){var n=S.npc[id];return fmAlive(id)&&standing(n)==='good'&&!n.dead;}).sort(function(a,b){return S.npc[b].rel-S.npc[a].rel;})[0];
   if(fr)L.friend={n:CHAR[fr].name,w:'friend',cid:fr};
   else{var m=S.team&&(S.team.mates||[]).filter(function(x){return !x.dead&&(!x.canon||fmAlive(x.id));})[0];L.friend=m?{n:m.name,w:'teammate',cid:m.canon?m.id:null}:{n:fmGen(f,'fr'),w:'friend from the Academy'};}
-  var rv=(S.rivals||[]).filter(function(x){return !x.done&&!(S.killed&&x.id&&S.killed[x.id]!=null);})[0];
+  var rv=(S.rivals||[]).filter(function(x){return !x.done&&!x.dead&&!(x.id&&CHAR[x.id]&&!fmAlive(x.id))&&!(S.killed&&x.id&&S.killed[x.id]!=null);})[0];
   if(rv)L.rival={n:rv.name,w:'your rival'+(rv.v&&rv.v!==S.village?' from '+vname(rv.v):'')};
   else{var en=Object.keys(S.npc||{}).filter(function(id){return fmAlive(id)&&standing(S.npc[id])==='bad';})[0];L.rival=en?{n:CHAR[en].name,w:'rival',cid:en}:{n:fmGen(f,'rv'),w:'your old Academy rival'};}
   var k=null;try{k=wyKage();}catch(e){}
-  if(S.clan!=='clanless'&&!fmHead())L.elder={n:'Elder '+fmGen(f,'el'),w:'elder of the '+cl.name+' clan'};else if(k&&!k.me&&k.n)L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder'};
-  var par=(S.family||[]).filter(function(x){return x.alive&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&x.sib&&x.age>=5;});
+  if(S.clan!=='clanless'&&!fmHead())L.elder={n:'Elder '+fmGen(f,'el'),w:'elder of the '+cl.name+' clan'};else if(k&&!k.me&&k.n&&!(k.cid&&!fmAlive(k.cid))&&!(k.id&&CHAR[k.id]&&!fmAlive(k.id)))L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder'};
+  var par=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&x.sib&&x.age>=5;});
   if(par.length){var p=pickA(par);L.family={n:p.name,w:'your '+p.role.toLowerCase(),r:'parent',fam:p};}else if(sib.length){var s2=pickA(sib);L.family={n:s2.name,w:'your '+s2.role.toLowerCase(),r:'sib',fam:s2};}
-  var fv=fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);L.enemy={n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
+  var fv=fmWarFoe(m)||fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);L.enemy={n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
   L.kid={n:fmGen(f,'kd'),w:'Academy student, age '+ri(7,10)};return L;}
 function fmData(m){var kt=(VILLAGES[S.village]||{}).kage||'Kage';return {age:fmAgeW(m.age!=null?m.age:S.age),rank:m.rank||'',kt:kt,v:vname(S.village),vs:(VILLAGES[S.village]||{}).s||vname(S.village),me:fmFirst(),war:m.war||'the war',k:m.k||0,clan:(CLAN[S.clan]||{}).name||''};}
-function fmVoices(m){var sp=fmSpeakers(),T=FM_LINES[m.t]||{},d=fmData(m),out=[],order=['friend','family','rival','elder','enemy','kid'],want=ri(3,5);
+function fmVoices(m){var sp=fmSpeakers(m),T=FM_LINES[m.t]||{},d=fmData(m),out=[],order=['friend','family','rival','elder','enemy','kid'],want=ri(3,5);
   var opt=order.slice(2).filter(function(r){return sp[r]&&T[r];});for(var i=opt.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),x=opt[i];opt[i]=opt[j];opt[j]=x;}
   var roles=['friend','family'].filter(function(r){return sp[r]&&(r!=='family'||T[sp.family.r]);}).concat(opt).slice(0,want);
   if(m.t==='kills'&&fmFear()>=60&&roles.indexOf('kid')<0&&sp.kid)roles[roles.length-1]='kid';
@@ -11883,7 +11872,7 @@ function fmCheck(){if(!S||!S.alive||S.age<6)return;var f=fmS(),o=f.sn||{},n=fmSn
   nt.forEach(function(t){if(/^Kage-slayer/.test(t))M.push({t:'slayer',x:t});else if(/cruelty/.test(t))M.push({t:'crime',x:t});});
   if(n.crimes>(o.crimes||0)&&!M.some(function(x){return x.t==='crime';}))M.push({t:'crime'});
   if(n.past>(o.past||0)&&S.age>=12&&RANK_IDX[S.rank]>=2){var a2=fmPast()[fmPast().length-1]||{},tt={victory:'war_win',defeat:'war_loss',peace:'war_peace',armistice:'war_peace'}[a2.out];
-    if(tt)M.push({t:tt,war:(typeof wyThe==='function'?wyThe(a2,1):a2.n)||'the war',x:a2.medal?'🎖️ '+a2.medal:''});}
+    if(tt)M.push({t:tt,fr:(a2.fr||[]).slice(),foe:a2.cast&&a2.cast.foe&&a2.cast.foe.v||null,war:(typeof wyThe==='function'?wyThe(a2,1):a2.n)||'the war',x:a2.medal?'🎖️ '+a2.medal:''});}
   if(n.mk&&!o.mk&&once('mk'))M.push({t:'mk'});
   if(n.head&&!o.head&&once('head:'+y))M.push({t:'head'});
   if(n.sw&&!o.sw&&once('sword'))M.push({t:'sword'});
@@ -11898,7 +11887,7 @@ function fmCheck(){if(!S||!S.alive||S.age<6)return;var f=fmS(),o=f.sn||{},n=fmSn
 var _fmAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_fmAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{fmCheck();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 var _fmProm2=promote;promote=function(){var r=_fmProm2.apply(this,arguments);try{if(S&&S.alive&&!fmIn)fmCheck();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var fmIn=0;var _fmAge0=ageUp;ageUp=function(){fmIn=1;try{return _fmAge0.apply(this,arguments);}finally{fmIn=0;}};
-FM.check=fmCheck;FM.react=fmReact;FM.voices=fmVoices;FM.lines=FM_LINES;FM.think=FM_THINK;
+FM.check=fmCheck;FM.react=fmReact;FM.voices=fmVoices;FM.alive=fmAlive;FM.warFoe=fmWarFoe;FM.lines=FM_LINES;FM.think=FM_THINK;
 
 /* ===== Part 3 (v0.5.62): village gossip (19), Academy kids (20), family and clan through the year (23), enemies who know your name (22) =====
    Every year: a 🗣️ line of what the village says about you (from your titles, this year's news and your life), a chance an Academy kid
@@ -11945,7 +11934,7 @@ var FM_FAM_Y={pride:{parent:['"The neighbours stopped me again today to talk abo
 function fmFamYear(){if(S.age<10||R()>0.3)return;var y=curYear(),f=fmS(),good=0,bad=0;
   try{if(YS&&YS.rep!=null){if(S.rep-YS.rep>=5)good++;if(YS.rep-S.rep>=5)bad++;}}catch(e){}
   Object.keys(f.ms).forEach(function(k){if(f.ms[k]===y&&!/^k\d|fk/.test(k))good++;});if(f.cy==null)f.cy=f.sn?f.sn.crimes:0;if(f.sn&&f.sn.crimes>f.cy){bad+=2;}f.cy=f.sn?f.sn.crimes:0;if(fmFear()>=70)bad++;
-  if(!good&&!bad)return;var k=bad>good?'shame':'pride',P=FM_FAM_Y[k],par=(S.family||[]).filter(function(x){return x.alive&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&x.sib&&x.age>=6;});
+  if(!good&&!bad)return;var k=bad>good?'shame':'pride',P=FM_FAM_Y[k],par=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&x.sib&&x.age>=6;});
   var who=par.length?{f:pickA(par),r:'parent'}:sib.length?{f:pickA(sib),r:'sib'}:null,d=fmD2();
   if(who){var l=pickA(P[who.r]).replace('Your father/mother',/Mother/.test(who.f.role)?'Your father':'Your mother');who.f.rel=clamp((who.f.rel||0)+(k==='pride'?2:-2),-100,100);
     S.happiness=clamp(S.happiness+(k==='pride'?2:-2),0,100);log((k==='pride'?'👪 ':'💔 ')+who.f.name+' ('+who.f.role.toLowerCase()+'): '+fmFill(l,d),k==='pride'?'good':'bad');}

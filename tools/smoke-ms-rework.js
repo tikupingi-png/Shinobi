@@ -7,7 +7,7 @@ function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:
 const els={},store={};
 const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.EY_DIRECT=true;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;
-vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
+vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1].replace("boot();\n})();","window.__ev=function(x){return eval(x)};boot();\n})();"),ctx);
 
 const G=ctx.ShinobiLife,CB=G.combat,M=G.mku,X=G.msys,D=ctx.SHINOBI_DATA;
 const fail=m=>{console.error('SMOKE-MS-REWORK FAIL: '+m);process.exit(1);};
@@ -91,22 +91,20 @@ for(const abId of allAbs){
 }
 console.log('4. All '+allAbs.length+' MS abilities combat execution (no NaN, damage/effects, strain): OK');
 
-// 5. Pillar 2 & 3: Every MS ability has a wired [👁️ Use ...] story option + real consequences & fallout
-for(const abId of allAbs){
-  const st=X.storyMap[abId];
-  if(!st||!st.cats||!st.cats.length||!/\[👁️ Use /.test(st.label))fail('missing/bad story option for '+abId);
+// 5. v0.5.110: [👁️ Use ...] MS story options are NEVER injected into popups (Tiku: popup spam removed)
+{
   const S=uchiha();
-  const sid=abId==='susanoo'?'itachi':M.ab[abId].set;
-  ctx.SL_FORCE_MKU=sid;G.awaken('kg_mangekyo_sharingan','test');ctx.SL_FORCE_MKU=null;
+  ctx.SL_FORCE_MKU='itachi';G.awaken('kg_mangekyo_sharingan','test');ctx.SL_FORCE_MKU=null;
   S.ey={sock:{L:'kg_sharingan',R:'kg_sharingan'}};
-  if(abId!=='susanoo')M.setOneSocket('L',sid,abId);
-  const ch=X.storyChoices(st.cats[0]);
-  if(!ch.some(x=>x.abId===abId))fail('storyChoices did not surface '+abId+' for '+st.cats[0]);
-  const s0=S.strain||0;
-  const res=X.applyStory(abId,st.cats[0],'L');
-  if(!res||!res.fallout||S.strain<=s0)fail('story fallout/strain missing for '+abId);
+  const qsrc=String(ctx.__ev('queueModal'));
+  if(/👁️ Use|msStoryChoices|msDetectStoryCat/.test(qsrc))fail('queueModal still wrapped with MS story choices');
+  const mods=[{title:'🐸 Sage training',text:'Mount Myōboku elders train you.',choices:[{text:'Train'},{text:'Leave'}]},
+    {title:'Ōnoki · 3/10 · Ambush',text:'An ambush on the war front! The commander attacks.',choices:[{text:'Fight'},{text:'Flee'}]},
+    {title:'Council vote',text:'The Kage council and elders debate a coup plot and a prisoner interrogation.',choices:[{text:'Yes'},{text:'No'}]}];
+  for(const m of mods){ctx.__ev('queueModal')(m);if(m.choices.some(c=>/👁️ Use/.test(c.text||''))||m.choices.length!==2)fail('MS story option injected into '+m.title);}
+  try{ctx.__ev('S.modalQ=[];closeModal&&closeModal()');}catch(e){}
 }
-console.log('5. All '+allAbs.length+' MS abilities wired [👁️ Use ...] story choices + fallout: OK');
+console.log('5. No [👁️ Use ...] MS story options injected into Sage training / Ambush / council popups: OK');
 
 // 6. Kotoamatsukami 10-year cooldown shortened to 1 year with Hashirama cells
 {

@@ -197,26 +197,8 @@ function msStoryChoices(cat){
   });
 }
 
-/* Hook queueModal so real gameplay story modals automatically offer [👁️ Use ...] MS choices */
-var _msQM=queueModal;
-queueModal=function(m){
-  try{
-    if(m&&!m.combatSpec&&Array.isArray(m.choices)&&m.choices.length>=2){
-      var cat=msDetectStoryCat(m);
-      if(cat){
-        var opts=msStoryChoices(cat);
-        if(opts.length){
-          var existing=m.choices.map(function(c){return c&&c.text||'';}).join('|');
-          opts.forEach(function(o){
-            if(existing.indexOf(o.text)<0)m.choices.push(o);
-          });
-          m._msStoryDone=1;
-        }
-      }
-    }
-  }catch(e){}
-  return _msQM.apply(this,arguments);
-};
+/* v0.5.110: the global queueModal hook that injected [👁️ Use ...] MS choices into every story popup was removed (Tiku: popup spam).
+   MS powers act in combat only; MS_STORY/msApplyStory stay as data/helpers but are never auto-injected. */
 
 /* Eternal Mangekyō from the eyes of a Mangekyō user you killed */
 if(typeof ksKill==='function'){var _msKK=ksKill;ksKill=function(c,o){

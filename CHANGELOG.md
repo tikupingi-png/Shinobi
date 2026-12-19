@@ -1,3 +1,7 @@
+## v0.5.110 — Mangekyō Popup Cleanup & Fame Fixes (Cum)
+- Mangekyō story choices ([👁️ Use ...]) no longer get injected into story popups like Sage training or Ambush; all MS combat, eyes, Susanoo, awakening, strain and EMS mechanics are unchanged.
+- Dead NPCs (like Tobirama after his death) no longer speak in Word spreads, and war-victory enemy quotes now come from the actual defeated village.
+
 ## v0.5.109 — Tobirama Save, Spared-NPC Ghosts, Academy Events & Romance Fix
 - Fixed dead spared NPCs returning, made Tobirama's Kinkaku ambush save reliable (100% Age 12+ Genin+, Kumo path saves too), added interactive Academy events (student-only), and fixed missing female NPCs in romance.
 - Clan Head Stored Eyes Vault for all dōjutsu clans (Uchiha with kin 8-set MS eyes for EMS, Hyūga, Ōtsutsuki, Chinoike) plus post-victory dōjutsu eye harvesting (non-friendly fights only).
