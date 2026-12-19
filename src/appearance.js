@@ -5,7 +5,7 @@
   var KEY='shindai.appearance.v1', themes=[
     {id:'navy',label:'Midnight Navy',description:'Steel blue · modern RPG',colors:['#101722','#1c2a3a','#34495e','#65b5f2']},
     {id:'ink',label:'Sumi-e Ink',description:'Washi paper · black ink',colors:['#f4f1e8','#fcfaf3','#c9c5b8','#a13e36']},
-    {id:'crimson',label:'Crimson Lacquer',description:'Burgundy · antique gold',colors:['#141013','#282027','#53363d','#ed6b71']},
+    {id:'crimson',label:'Crimson Lacquer',description:'Black ink · vermilion · gold',colors:['#100f0e','#211e19','#96251e','#e7c487']},
     {id:'indigo',label:'Moonlit Indigo',description:'Indigo · silver violet',colors:['#11111e','#25283d','#444760','#b1a2ed']}
   ],active='navy',dialog,returnFocus;
   function find(id){return themes.filter(function(t){return t.id===id;})[0];}

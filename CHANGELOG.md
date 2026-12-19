@@ -1,3 +1,5 @@
+## v0.5.161 — Four illustrated themes, clan seals and mobile navigation
+
 ## v0.5.160 — Jutsu invention and damage calculator
 - Design and name original attacks in Skills. Compare three chakra levels, then use your invention in combat.
 
