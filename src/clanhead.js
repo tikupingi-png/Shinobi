@@ -9,8 +9,13 @@
 function khEnsure(){var c=S.ch;if(!c||typeof c!=='object')c=S.ch={treasury:0,grounds:0,library:0,power:40,army:0,absorbed:[]};
   if(c.apY!==curYear()){c.apY=curYear();c.ap=3;}if(!Array.isArray(c.absorbed))c.absorbed=[];return c;}
 function khIsHead(){return !!(S&&p4has(S,'clan_head'));}
-function khHeadChar(){var y=curYear();return D.chars.filter(function(c){return c.clan===S.clan&&/head|leader|patriarch|matriarch/i.test(c.role||'')&&canonAlive(c.id,y)&&charAgeIn(c,y)>=25&&!(S.killed&&S.killed[c.id]!=null);})[0]||null;}
-function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A'),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
+function khHeadChar(){var y=curYear();var explicit=D.chars.filter(function(c){return c.clan===S.clan&&/head|leader|patriarch|matriarch/i.test(c.role||'')&&canonAlive(c.id,y)&&charAgeIn(c,y)>=25&&!(S.killed&&S.killed[c.id]!=null);})[0]||null;
+  if(explicit)return explicit;
+  if(S.clan&&S.clan!=='clanless'&&typeof pickCanon==='function'){
+    return pickCanon({clan:S.clan,minAge:22,minTier:'A',allowKage:false,year:y})||pickCanon({clan:S.clan,minAge:18,allowKage:false,year:y});
+  }
+  return null;}
+function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A',{generic:1}),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
   if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:en.base,dmgBonus:-0.22,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
   en.name='Head of the '+cname(S.clan);en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
   try{var ids=[];(CLAN[S.clan].nodes||[]).forEach(function(n){(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&T.g==='off'&&'BA'.indexOf(T.r)>=0)ids.push(t);});});if(ids.length)en.techs=ids.slice(0,6);}catch(e){}
@@ -41,7 +46,10 @@ function khFac(){var c=khEnsure();if(!c.fac||typeof c.fac!=='object'){var b=Math
 function khF(k,d){var f=khFac();f[k]=clamp((f[k]||50)+d,0,100);}
 function khBlv(x){return x===true?1:(+x||0);}
 function khIncome(){var c=khEnsure();khFac();return Math.round((1500+c.power*120+c.absorbed.length*2000+c.mem*25)*[0.6,1,1.5][c.tax]);}
-function khTm(){var c=khEnsure();if(!c.tm||c.tm.y!==curYear()){var sx=R()<0.5?'m':'f';c.tm={y:curYear(),name:(typeof nameFor==='function'?nameFor(sx):'A member')+' '+cname(S.clan),
+function khTm(){var c=khEnsure();if(!c.tm||c.tm.y!==curYear()){
+  var ex=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);if(S.partner&&S.partner.charId)ex.push(S.partner.charId);
+  var tc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})||pickCanon({village:S.village,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})):null;
+  var sx=R()<0.5?'m':'f';c.tm={y:curYear(),cid:tc?tc.id:null,name:tc?tc.name:((typeof nameFor==='function'?nameFor(sx):'A member')+' '+cname(S.clan)),
   crime:pickA(['picked a fight with a Hyūga patrol','sold a clan scroll to a merchant','insulted the elders at the new-year rite','deserted a clan mission','dueled a cousin and crippled him','was caught stealing from the clan treasury'])};}return c.tm;}
 function khHeirs(){return (S.kids||[]).concat(S.family||[]).filter(function(f){return f.alive&&(f.kid||f.sib||/Son|Daughter|Brother|Sister/.test(f.role||''));});}
 function khMarryOpts(){return khRivals().concat(['clan_hyuga','clan_nara','clan_akimichi','clan_yamanaka','clan_aburame']).filter(function(x,i,a){return CLAN[x]&&x!==S.clan&&a.indexOf(x)===i;});}
@@ -754,7 +762,9 @@ function khYear(){if(!S||!S.alive||!khIsHead())return;var c=khEnsure();
   if(R()<0.3)c.mem+=ri(1,3);
   if(c.sealed&&R()<0.12){S.clanStanding=clamp(S.clanStanding-6,0,100);log('🧿 Branch members gather in secret to curse the seal.','bad');}
   // someone strong enough may challenge you
-  if(S.age>=30&&R()<(S.clanStanding<40?0.18:0.06)+(f.el<25?0.08:0)){var en=genEnemy('A');en.name='Challenger from the '+cname(S.clan);en.lv=Math.max(S.level+ri(-4,6),20);
+  if(S.age>=30&&R()<(S.clanStanding<40?0.18:0.06)+(f.el<25?0.08:0)){
+    var cc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minTier:'B',minAge:18,maxAge:65,allowKage:false})||pickCanon({clan:S.clan,minAge:16,maxAge:68,allowKage:false})):null;
+    var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,'A'):genEnemy('A',{clan:S.clan});if(!cc)en.name='Challenger from the '+cname(S.clan);en.lv=Math.max(S.level+ri(-4,6),20);
     queueModal({title:'⚔️ A challenger',text:en.name+' says you are no longer strong enough to lead and demands a duel by old law.',choices:[{text:'⚔️ Accept',fn:function(){fight({kind:'duel',rank:'A',title:'👑 Defend the headship',enemy:en,lethal:false,onEnd:function(r){if(r==='win'){S.clanStanding=clamp(S.clanStanding+5,0,100);c.power=clamp(c.power+3,0,100);log('👑 You beat the challenger. Your rule stands.','good');}else{S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You lost the duel and with it the headship.','bad');}}});}},
       {text:'🏳️ Step down',fn:function(){S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You step down as clan head.','info');}}]});}}
 var _chAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_chAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{khYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

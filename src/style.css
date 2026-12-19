@@ -703,3 +703,18 @@ header{gap:8px}
 .ac-pick-title { font-weight: 700; font-size: 13.5px; }
 .ac-pick-stats { font-size: 12px; color: #86efac; margin-top: 2px; font-weight: 600; }
 .ac-ems-hint { font-size: 11.5px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
+/* v0.5.114 Squad / Unit System + Clutch Carry */
+.sq-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sq-roster{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.sq-mem{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
+.sq-btn{min-height:44px;margin-bottom:0}
+.sq-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
+.sq-col{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.sq-hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px}
+.sq-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px;overflow-wrap:anywhere}
+.sq-row.sq-me{color:var(--gold)}
+.sq-eye{background:#2d1638;color:#e7a6ff}
+.sq-clutch-banner{background:rgba(224,122,58,.18);border:1px solid #e07a3a;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px;color:#ffe2cf}
+.sq-clutch-banner.sq-win{background:rgba(76,175,122,.18);border-color:#4caf7a;color:#d6ffe6}
+.sq-lines{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sq-lines>div{padding:2px 0}

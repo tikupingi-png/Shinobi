@@ -81,10 +81,12 @@ function swYear(){if(!S||!S.alive)return;var s=swS(),y=curYear(),pending=false;
       queueModal({title:'⚔️ A fellow swordsman',text:oh.n+', who carries '+swName(ok)+', finds you at the training grounds. "Seven swords, and only one can be the best. Shall we find out?"',choices:[
         {text:'⚔️ Spar with '+oh.n,fn:function(){stFight('⚔️ Spar: '+oh.n,swEnemy(ok,oh),null,function(){gainXP(300,'swordsman spar');S.rep+=5;stOk('⚔️ You beat '+oh.n+' in a spar. The other swordsmen talk about it for weeks.');},function(){stOk('⚔️ '+oh.n+' wins the spar and grins. "Again next year."','info');});}},
         {text:'🍶 Share a drink instead',fn:function(){stOk('🍶 You and '+oh.n+' trade stories of old swordsmen. Comrades, for now.','info');}}]});}
-    else if(R()<0.07){var chal=pickA(['Kiri','Mist','Blood'])+' '+pickA(['Ryūgo','Kaname','Shiori','Tetsu','Nagare','Mizore','Hōzan','Sazanami']);pending=true;
+    else if(R()<0.07){var heldIds=others.map(function(x){var h=swHolder(x);return h&&h.cid;}).filter(Boolean);
+      var cc=typeof pickCanon==='function'?(pickCanon({village:'village_kiri',minTier:'B',minAge:15,maxAge:60,allowKage:false,excludeIds:heldIds})||pickCanon({village:'village_kiri',minAge:14,allowKage:false,excludeIds:heldIds})):null;
+      var chal=cc?cc.name:(pickA(['Kiri','Mist','Blood'])+' '+pickA(['Ryūgo','Kaname','Shiori','Tetsu','Nagare','Mizore','Hōzan','Sazanami']));pending=true;
       var hunted=!swKiri();
-      queueModal({title:hunted?'🌫️ Kiri hunters':'⚔️ A challenger',text:hunted?'Hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.':'A young Kiri ninja, '+chal+', challenges you for '+SW_LIST[k].n+'. By swordsman custom you cannot refuse without shame.',choices:[
-        {text:'⚔️ Fight',fn:function(){var en=stEnemy(hunted?'Kiri hunter-nin':chal,null,'A');stFight(hunted?'🌫️ Kiri hunter-nin':'⚔️ Challenger: '+chal,en,'A',function(){gainXP(250,'sword defended');S.rep+=6;stOk(SW_LIST[k].e+' You keep '+SW_LIST[k].n+'.');},function(){swLose(hunted?'Kirigakure':chal,'You lose the fight.');});}},
+      queueModal({title:hunted?'🌫️ Kiri hunters':'⚔️ A challenger',text:hunted?(cc?cc.name+' and hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.':'Hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.'):'A Kiri shinobi, '+chal+', challenges you for '+SW_LIST[k].n+'. By swordsman custom you cannot refuse without shame.',choices:[
+        {text:'⚔️ Fight',fn:function(){var en=stEnemy(cc?cc.name:(hunted?'Kiri hunter-nin':chal),cc?cc.id:null,'A');stFight(hunted?'🌫️ '+(cc?cc.name:'Kiri hunter-nin'):'⚔️ Challenger: '+chal,en,'A',function(){gainXP(250,'sword defended');S.rep+=6;stOk(SW_LIST[k].e+' You keep '+SW_LIST[k].n+'.');},function(){swLose(cc?cc.name:(hunted?'Kirigakure':chal),'You lose the fight.');});}},
         hunted?null:{text:'🏳️ Hand over the sword',fn:function(){S.rep=Math.max(0,S.rep-10);swLose(chal,'You give up the sword without a fight.');}}].filter(Boolean)});}
     return;}
   if(s.ask===S.age)return;

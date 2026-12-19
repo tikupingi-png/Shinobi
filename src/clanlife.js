@@ -40,7 +40,8 @@ function mbElder(){if(!useTrain())return;if(!mbUse()){S.tp=trainLeft()+1;return;
   else{log('🧓 You train with a clan elder (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}}
 function mbRival(){var r=CLAN[S.clan].rival;return r&&CLAN[r.clan]?r.clan:null;}
 function mbDuel(){var rc=mbRival(),m=mbS();if(!rc){toast('Your clan has no sworn rival.');return;}if(m.duelY===curYear()){toast('One rival duel a year.');return;}if(!mbUse())return;m.duelY=curYear();
-  var en=genEnemy(S.level>=40?'A':'B');en.name=nameFor(R()<0.5?'f':'m')+' '+cname(rc);fight({kind:'duel',rank:en.tier||'B',title:'⚔️ '+cname(S.clan)+' vs '+cname(rc),enemy:en,lethal:false,onEnd:function(r){try{
+  var rk=S.level>=40?'A':'B',cc=typeof pickCanon==='function'?(pickCanon({clan:rc,minAge:14,maxAge:65,allowKage:false})||pickCanon({excludeVillage:S.village,minTier:rk,minAge:14,maxAge:65,allowKage:false})):null;
+  var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,rk):genEnemy(rk,{generic:1});if(!cc)en.name=nameFor(R()<0.5?'f':'m')+' '+cname(rc);fight({kind:'duel',rank:en.tier||'B',title:'⚔️ '+cname(S.clan)+' vs '+cname(rc),enemy:en,lethal:false,onEnd:function(r){try{
     if(r==='win'){mbCs(5);S.rel=S.rel||{};S.rel[rc]=clamp((S.rel[rc]||0)-3,-100,100);S.rep=(S.rep||0)+2;log('⚔️ You beat '+en.name+' in front of both clans (+5 clan standing).','good');}else{mbCs(-2);log('⚔️ '+en.name+' beat you. The '+cname(rc)+' will talk about it for a year.','bad');}save();render();}catch(e){if(window.SL_DEBUG)throw e;}}});}
 /* 🗳️ meetings */
 var MB_MEET=[

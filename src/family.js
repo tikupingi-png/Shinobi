@@ -28,7 +28,27 @@ function syncTree(){
   S.family.forEach(function(f){if(f.node&&S.tree[f.node]){S.tree[f.node].age=f.age;S.tree[f.node].alive=f.alive;}});
 }
 /* ----- candidates & partners ----- */
-function genCandidate(){
+function genCandidate(excl){
+  var sx=S.sex==='f'?'m':'f';
+  if(typeof pickCanon==='function'){
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean).concat(excl||[]);
+    if(S.partner&&S.partner.charId)famIds.push(S.partner.charId);
+    var pool=pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,excludeIds:famIds,count:12});
+    var cc=pool.filter(function(x){return x.clan!=='clan_otsutsuki'&&(typeof courtable==='function'?courtable(x):true);})[0]||pool.filter(function(x){return x.clan!=='clan_otsutsuki';})[0]||null;
+    if(!cc){
+      var wide=pickCanon({sex:sx,minAge:Math.max(16,S.age-15),maxAge:S.age+15,excludeIds:famIds,count:12});
+      cc=wide.filter(function(x){return x.clan!=='clan_otsutsuki'&&(typeof courtable==='function'?courtable(x):true);})[0]||wide.filter(function(x){return x.clan!=='clan_otsutsuki';})[0]||null;
+    }
+    if(cc){
+      var cClan=cc.clan&&CLAN[cc.clan]?cc.clan:'clanless',cObj=CLAN[cClan]||CLAN.clanless;
+      var cAge=charAgeIn(cc,curYear());if(cAge==null)cAge=clamp(S.age+ri(-3,4),16,60);
+      var cSt={};STATS.forEach(function(k){cSt[k]=clamp(ri(25,45)+((cObj.mods||{})[k]||0)+(cAge>20?ri(0,8):0),5,85);});
+      var cTraits=[];if(cClan!=='clanless')rollBirthTraits(cClan,cTraits,2,cSt);
+      var cBlood={};if(cClan!=='clanless')cBlood[cClan]=100;
+      return {id:uid('c'),charId:cc.id,canon:1,sex:sx,name:cc.name,clan:cClan,village:cc.village||S.village,age:cAge,alive:true,blood:cBlood,purity:cClan==='clanless'?0:100,
+        stats:cSt,traits:cTraits,kg:(cc.kg||[]).slice(),pers:pickA(['kind','fierce','cheerful','serious','witty','shy','loyal','proud']),rel:0,status:'none'};
+    }
+  }
   var r=R(),clan;
   var clans=D.clans.filter(function(c){return c.id!=='clanless';});
   if(S.clan==='clanless')clan=r<0.5?'clanless':pickA(clans).id;
@@ -39,11 +59,10 @@ function genCandidate(){
   var traits=[];if(clan!=='clanless')rollBirthTraits(clan,traits,pur>=100?2:1,st);
   var kg=[];if(clan!=='clanless')(c.awakening||[]).forEach(function(a){if(!a.kg_id||/mangekyo/.test(a.kg_id)||!D.kgs[a.kg_id])return;if(R()<(a.chance_lifetime||0)*mult(a,pur)*(clan==='clan_senju'?1:1))kg.push(a.kg_id);});
   var sn=clan==='clanless'?'':' '+c.name, vs=c.villages;
-  var sx=S.sex==='f'?'m':'f';
   return {id:uid('c'),sex:sx,name:nameFor(sx)+sn,clan:clan,village:clan==='clanless'?S.village:vs[0].id,age:age,alive:true,blood:clan==='clanless'?{}:(function(o){o[clan]=pur;return o;})({}),purity:pur,
     stats:st,traits:traits,kg:kg,pers:pickA(['kind','fierce','cheerful','serious','witty','shy','loyal','proud']),rel:0,status:'none'};
 }
-function refreshCands(){S.cands=[];for(var i=0;i<3;i++)S.cands.push(genCandidate());}
+function refreshCands(){S.cands=[];var used=[];for(var i=0;i<3;i++){var cd=genCandidate(used);if(cd.charId)used.push(cd.charId);S.cands.push(cd);}}
 function hasPartner(){return !!(S.partner&&S.partner.alive);}
 function meetCand(i){
   if(hasPartner()){toast('You already have someone');return;} var p=S.cands[+i]; if(!p)return;

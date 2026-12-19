@@ -33,19 +33,42 @@ function cvMyRole(s){s=s||S;if(!s||!s.alive)return null;if(s.rank==='kage')retur
   if((s.age||0)>=61&&(s.rank==='jonin'||s.rank==='spjonin')&&s.villageStanding>=60)return 'elder';
   if(p4has(s,'clan_head'))return 'clan_head';if(p4lead(s))return 'post';if(s.rank==='jonin')return 'jonin';if(s.rank==='spjonin')return 'spjonin';return null;}
 function cvSeat(s){var r=cvMyRole(s);return r==='kage'||r==='elder'||r==='clan_head'||r==='post';}
-function cvMkMember(role,v,clan){var sx=R()<0.5?'m':'f',cl=clan||pickA(kpList(S).concat(['clanless']))||'clanless';
+function cvMkMember(role,v,clan,usedIds){var sx=R()<0.5?'m':'f',cl=clan||pickA(kpList(S).concat(['clanless']))||'clanless';
   var f=role==='clan_head'?'clan':role==='elder'?pickA(['trad','trad','hawk','dove']):role==='kage'?(CV_KFAC[v]||'trad'):pickA(['hawk','dove','clan','trad']);
   if(role==='clan_head'&&R()<0.25)f=pickA(['trad','hawk','dove']);
-  return {n:nameFor(sx)+(cl&&cl!=='clanless'?' '+cname(cl):''),role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:cl,y:curYear()};}
+  var ex=usedIds||[];
+  if(role!=='kage'&&typeof pickCanon==='function'){
+    var cc=null;
+    if(role==='clan_head'&&cl&&cl!=='clanless'){
+      cc=pickCanon({village:v,clan:cl,role:/head|leader|patriarch|matriarch/i,minAge:20,allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,clan:cl,minAge:18,allowKage:false,excludeIds:ex})
+        ||pickCanon({clan:cl,minAge:18,allowKage:false,excludeIds:ex});
+    }else if(role==='elder'){
+      cc=pickCanon({village:v,minAge:35,minTier:'A',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:30,allowKage:false,excludeIds:ex});
+    }else if(role==='post'){
+      cc=pickCanon({village:v,minAge:20,minTier:'A',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:18,minTier:'B',allowKage:false,excludeIds:ex});
+    }else{
+      cc=pickCanon({village:v,minAge:16,minTier:'B',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:14,allowKage:false,excludeIds:ex});
+    }
+    if(cc){
+      if(Array.isArray(usedIds))usedIds.push(cc.id);
+      return {n:cc.name,cid:cc.id,canon:1,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:(cc.clan&&CLAN[cc.clan])?cc.clan:cl,y:curYear()};
+    }
+  }
+  var nm=role==='kage'?((S.pol&&S.pol.kage)||((VILLAGES[v]||{}).kage||'Kage')):(nameFor(sx)+(cl&&cl!=='clanless'?' '+cname(cl):''));
+  return {n:nm,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:cl,y:curYear()};}
 function cvEnsure(){if(!S||!S.village||S.village==='village_none')return null;var c=S.cv;
   if(!c||typeof c!=='object'||c.v!==S.village||!Array.isArray(c.m)){c=S.cv={v:S.village,m:[],fac:{hawk:50,dove:50,clan:50,trad:50},log:[],owe:null,peY:-1,act:{}};}
   if(!c.fac||typeof c.fac!=='object')c.fac={hawk:50,dove:50,clan:50,trad:50};Object.keys(CV_FAC).forEach(function(f){c.fac[f]=clamp(Math.round(cvNum(c.fac[f],50)),0,100);});
   if(!Array.isArray(c.log))c.log=[];if(!c.act||typeof c.act!=='object')c.act={};c.peY=cvNum(c.peY,-1);
   c.m=c.m.filter(function(m){return m&&CV_ROLE[m.role]&&CV_FAC[m.f];});
-  if(!c.m.length){var cls=kpList(S).filter(function(id){return id!==S.clan||!p4has(S,'clan_head');}).slice(0,3);
-    ['elder','elder','post','post'].forEach(function(r){c.m.push(cvMkMember(r,S.village));});
-    cls.forEach(function(id){c.m.push(cvMkMember('clan_head',S.village,id));});
-    ['jonin','jonin','jonin','jonin','spjonin','spjonin'].forEach(function(r){c.m.push(cvMkMember(r,S.village));});}
+  if(!c.m.length){var cls=kpList(S).filter(function(id){return id!==S.clan||!p4has(S,'clan_head');}).slice(0,3),usedIds=[];
+    ['elder','elder','post','post'].forEach(function(r){c.m.push(cvMkMember(r,S.village,null,usedIds));});
+    cls.forEach(function(id){c.m.push(cvMkMember('clan_head',S.village,id,usedIds));});
+    ['jonin','jonin','jonin','jonin','spjonin','spjonin'].forEach(function(r){c.m.push(cvMkMember(r,S.village,null,usedIds));});}
   var hasK=c.m.some(function(m){return m.role==='kage';});
   if(S.rank==='kage'&&hasK)c.m=c.m.filter(function(m){return m.role!=='kage';});
   if(S.rank!=='kage'&&!hasK)c.m.push(cvMkMember('kage',S.village));
@@ -439,9 +462,12 @@ cvAdd({id:'t_prisoner',urgent:1,ok:function(){return !!cvPrisoner();},build:func
    ['Execute them',{hawk:3,dove:-2,trad:-1},null,function(){p.gone='executed';if(p.cid){S.killed=S.killed||{};S.killed[p.cid]=curYear();}if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]-12,-100,100);S.rep+=2;}],
    ['Imprison them for life',{trad:3,dove:1},null,function(){p.tried=1;}],
    ['Trade them back to '+vn,{dove:3,clan:1,hawk:-2},{ryo:g},function(){p.gone='traded';if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]+10,-100,100);}]]};}});
-cvAdd({id:'t_traitor',ok:function(){return !!cvW();},build:function(){var vs=cvVs(),v=pickA(vs),w=cvW(),n=nameFor(R()<0.5?'m':'f');
-  return {t:'A traitor in the village',x:'The Chūnin '+n+' was caught selling patrol maps to '+vname(v)+'.',o:[
-   ['Execute the traitor',{hawk:2,trad:2,dove:-2},{v:1},function(){w.rel[v]=clamp((w.rel[v]||0)-4,-100,100);}],
+cvAdd({id:'t_traitor',ok:function(){return !!cvW();},build:function(){var vs=cvVs(),v=pickA(vs),w=cvW();
+  var ex=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);if(S.partner&&S.partner.charId)ex.push(S.partner.charId);
+  var tc=typeof pickCanon==='function'?(pickCanon({village:S.village,maxTier:'B',minAge:14,maxAge:55,allowKage:false,excludeIds:ex})||pickCanon({village:S.village,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})):null;
+  var n=tc?tc.name:nameFor(R()<0.5?'m':'f');
+  return {t:'A traitor in the village',x:'The shinobi '+n+' was caught selling patrol maps to '+vname(v)+'.',o:[
+   ['Execute the traitor',{hawk:2,trad:2,dove:-2},{v:1},function(){if(tc&&!(typeof ksProt==='function'&&ksProt(tc.id))){S.killed=S.killed||{};S.killed[tc.id]=curYear();if(S.wf&&S.wf.met&&S.wf.met[tc.id]){S.wf.met[tc.id].out='killed';S.wf.met[tc.id].rel='';}}w.rel[v]=clamp((w.rel[v]||0)-4,-100,100);}],
    ['Imprison them',{trad:3,dove:1}],
    ['Pardon them',{dove:3,trad:-3,hawk:-2},{v:-3}],
    ['Turn them into a double agent',{hawk:3,trad:-1},null,function(){if(R()<0.55){if(w.warn[v])delete w.warn[v];w.rel[v]=clamp((w.rel[v]||0)+5,-100,100);log('🕵️ The double agent feeds '+vname(v)+' false maps. Their plans fall apart.','good');}else{w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);log('🕵️ The double agent runs back to '+vname(v)+'.','bad');}}]]};}});

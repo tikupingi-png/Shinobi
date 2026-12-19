@@ -19,7 +19,7 @@ function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)de
 function stEnemy(name,cid,tier,lvAdj){tier=tier||'A';var c=cid&&CHAR[cid];
   var lv=Math.max(1,Math.round(TIER_LV[tier]*0.8+S.level*0.2)+(lvAdj||0));
   if(c)return {name:c.name,lv:lv,base:TIER_STAT[tier],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:tier};
-  var e=genEnemy(tier);e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
+  var e=genEnemy(tier,{generic:1});e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
 function stFight(title,en,rank,win,lose){fight({kind:'duel',rank:rank||en.tier||'A',title:title,enemy:en,lethal:false,onEnd:function(r){try{if(r==='win')win();else if(lose)lose();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 function stOk(t,x){log(t,x||'good');}
 function stModal(title,text,ch){queueModal({title:title,text:text,choices:ch.filter(Boolean)});}
@@ -91,23 +91,30 @@ var ST_EV=[
 {id:'ww4_edo',t:'The reanimated dead',y:[78,79],p:0.9,
  pre:function(){return S.village!=='village_none'&&S.age>=16&&stRk()>=2;},
  run:function(){var dead=(S.family||[]).filter(function(f){return f.alive===false;}),f=dead.length?pickA(dead):null;
-  var nm=f?f.name:pickA(['Hanzō of the Salamander','Kimimaro Kaguya','Mangetsu Hōzuki','Sakumo Hatake']);
+  var edoC=null;
+  if(!f){var y=curYear(),deadC=(D.chars||[]).filter(function(c){return c&&c.id&&TL[c.id]&&TL[c.id][0]<y&&!canonAlive(c.id,y)&&(!S.saved||!S.saved[c.id])&&c.id!==S.canonId;});
+    var hi=deadC.filter(function(c){return c.tier==='S'||c.tier==='A';});
+    edoC=hi.length?pickA(hi):(deadC.length?pickA(deadC):null);}
+  var nm=f?f.name:(edoC?edoC.name:pickA(['Hanzō of the Salamander','Kimimaro Kaguya','Mangetsu Hōzuki','Sakumo Hatake']));
+  var edoCid=f?(f.charId||null):(edoC?edoC.id:null);
   stModal('⚰️ Edo Tensei',(f?'Through the dust of the battlefield walks your '+f.role.toLowerCase()+', '+nm+', reanimated, with cracked skin and black eyes.':nm+' rises from a coffin on the battlefield, reanimated by Kabuto.'),[
-  {text:'⚔️ Fight and seal them',fn:function(){stFight('⚰️ '+nm+' (reanimated)',stEnemy(nm+' (reanimated)',null,'A',4),'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal the reanimated '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
+  {text:'⚔️ Fight and seal them',fn:function(){var en=stEnemy(nm+' (reanimated)',edoCid,'A',4);en.name=nm+' (reanimated)';stFight('⚰️ '+nm+' (reanimated)',en,'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal the reanimated '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
   f?{text:'🗣️ Talk to them',fn:function(){S.trauma=Math.max(0,S.trauma-25);S.happiness=clamp(S.happiness+10,0,100);stOk('⚰️ '+nm+' tells you they are proud of you before the sealing team arrives.');}}:null]);}},
 {id:'kiri_purge',t:'The Bloody Mist',y:[55,70],p:0.35,
  pre:function(){return S.village==='village_kiri'&&S.age>=8&&(Object.keys(S.kg||{}).length>0||(CLAN[S.clan]&&(CLAN[S.clan].kg||[]).length));},
  run:function(){stModal('🌫️ Bloodline purge','The Mizukage has ordered the hunt of bloodline users. Hunter-nin search house by house.',[
   {text:'🫥 Hide your bloodline',fn:function(){S.happiness=clamp(S.happiness-15,0,100);stOk('🌫️ You hide your bloodline and survive the purge years.','info');}},
-  {text:'🗡️ Join the rebellion',fn:function(){stFight('🌫️ Kiri hunter-nin',stEnemy('Kiri hunter-nin',null,'B',2),'B',function(){S.arc.f.kiriRebel=1;S.rep+=10;stOk('🌫️ You join the rebels. When the Bloody Mist ends, they remember you.');},function(){S.health=clamp(S.health-30,1,100);stOk('🌫️ You escape the hunters, wounded.','bad');});}}]);}},
+  {text:'🗡️ Join the rebellion',fn:function(){var h=typeof canonEnemy==='function'?canonEnemy('B',{village:'village_kiri',minTier:'B',minAge:16,allowKage:false,lvAdj:2},'Kiri hunter-nin'):stEnemy('Kiri hunter-nin',null,'B',2);stFight('🌫️ '+h.name,h,'B',function(){S.arc.f.kiriRebel=1;S.rep+=10;stOk('🌫️ You join the rebels. When the Bloody Mist ends, they remember you.');},function(){S.health=clamp(S.health-30,1,100);stOk('🌫️ You escape the hunters, wounded.','bad');});}}]);}},
 {id:'missing_nin',t:'Life on the run',y:[0,200],p:0.3,
  pre:function(){return S.village==='village_none'&&S.age>=16;},
  run:function(){stModal('🧭 Bounty hunters','Your face is in a bingo book. Two hunters wait at the inn.',[
-  {text:'⚔️ Fight them',fn:function(){stFight('🧭 Bounty hunters',stEnemy('Bounty hunter',null,'B',2),'B',function(){S.ryo+=ri(3000,9000);stOk('🧭 You take their purse instead.');});}},
+  {text:'⚔️ Fight them',fn:function(){var bh=typeof canonEnemy==='function'?canonEnemy('B',{minTier:'B',minAge:16,allowKage:false,lvAdj:2},'Bounty hunter'):stEnemy('Bounty hunter',null,'B',2);stFight('🧭 '+bh.name,bh,'B',function(){S.ryo+=ri(3000,9000);stOk('🧭 You take their purse instead.');});}},
   {text:'💰 Pay them off',fn:function(){S.ryo=Math.max(0,S.ryo-5000);stOk('🧭 Money buys you another year.','info');}}]);}},
 {id:'sensei',t:'Your own Genin team',y:[0,200],p:0.3,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=22&&S.age<=55;},
- run:function(){var st=[nameFor('m'),nameFor('f'),nameFor(R()<0.5?'m':'f')];S.arc.f.students=st;
+ run:function(){var picks=typeof pickCanon==='function'?pickCanon({village:S.village,minAge:8,maxAge:16,allowKage:false,count:3}):[];
+  if(picks.length<3&&typeof pickCanon==='function'){var rawM=pickCanon({village:S.village,minAge:6,maxAge:18,allowKage:false,excludeIds:picks.map(function(c){return c.id;}),count:3});var more=Array.isArray(rawM)?rawM:(rawM?[rawM]:[]);picks=picks.concat(more).slice(0,3);}
+  var st=picks.map(function(c){return c.name;});while(st.length<3)st.push(nameFor(st.length%2?'f':'m'));S.arc.f.students=st;S.arc.f.studentIds=picks.map(function(c){return c.id;});
   stModal('🔔 Jōnin sensei','You are given three new Genin: '+st.join(', ')+'. How do you test them?',[
   {text:'🔔 The bell test',fn:function(){gainXP(300,'story');S.rep+=5;stOk('🔔 They fail, then learn teamwork. You pass them.');}},
   {text:'💪 Hard training from day one',fn:function(){gainXP(300,'story');stOk('🔔 Your Genin hate you for a year and love you after.');}},
@@ -190,14 +197,16 @@ var ST_EV=[
   {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ Suna marches with Sound. It ends in disaster.','info');}}]);}},
 {id:'rival',t:'An Academy rival',y:[0,200],p:1,
  pre:function(){return S.age>=8&&S.age<=11&&stRk()>=1&&!S.arc.f.rival;},
- run:function(){var sx=R()<0.5?'m':'f',n=nameFor(sx);S.arc.f.rival={n:n,w:0,l:0,y:S.age};
+ run:function(){var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+  var rc=typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:Math.max(5,S.age-5),maxAge:S.age+5,allowKage:false,excludeIds:famIds})||pickCanon({village:S.village,minAge:Math.max(5,S.age-8),maxAge:S.age+8,allowKage:false,excludeIds:famIds})):null;
+  var n=rc?rc.name:nameFor(R()<0.5?'m':'f');S.arc.f.rival={n:n,cid:rc?rc.id:null,w:0,l:0,y:S.age};
   stModal('🥊 A rival','At the Academy, '+n+' decides you are the one to beat.',[
   {text:'🥊 Accept the rivalry',fn:function(){stOk('🥊 '+n+' is your rival now.');}},
   {text:'🤝 Offer friendship',fn:function(){S.arc.f.rival.friend=1;stOk('🥊 '+n+' laughs, but shakes your hand.');}}]);}}
 ];
 /* rival rematches every few years until one of you is clearly ahead */
-function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age-r.y<5||R()>0.15)return;if((r.w||0)+(r.l||0)>=4){r.end=1;return;} /* v0.5.38 (Tiku): rivals much rarer, at most 4 meetings */r.y=S.age;
-  var en=stEnemy(r.n+' (your rival)',null,S.level>=50?'A':S.level>=25?'B':'C',ri(0,4));
+function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age-r.y<5||R()>0.15)return;if(r.cid&&!canonAlive(r.cid,curYear())){r.dead=1;return;}if((r.w||0)+(r.l||0)>=4){r.end=1;return;} /* v0.5.38 (Tiku): rivals much rarer, at most 4 meetings */r.y=S.age;
+  var en=stEnemy(r.n+' (your rival)',r.cid||null,S.level>=50?'A':S.level>=25?'B':'C',ri(0,4));en.name=r.n+' (your rival)';
   stModal('🥊 '+r.n+' again',r.n+' blocks your road. “'+(r.friend?'Friendly spar?':'This time I win.')+'”',[
    {text:'⚔️ Fight',fn:function(){stFight('🥊 '+r.n,en,en.tier,function(){r.w++;S.rep+=3;if(r.w>=3&&!r.friend){r.end=1;stOk('🥊 After a third loss '+r.n+' becomes your sworn nemesis and leaves the village.','info');}else stOk('🥊 You beat '+r.n+' ('+r.w+'-'+r.l+').');},function(){r.l++;stOk('🥊 '+r.n+' wins this one ('+r.w+'-'+r.l+').','info');});}},
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}

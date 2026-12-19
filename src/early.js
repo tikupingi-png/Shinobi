@@ -27,8 +27,11 @@ function earlyFamily(){
   var n=S.family.filter(function(f){return f.sib;}).length;if(n>=3)return;
   if(e.lastSib!=null&&S.age-e.lastSib<2)return;
   if(R()>0.09)return;
-  var sx=R()<0.5?'f':'m',sn=S.clan==='clanless'?'':' '+CLAN[S.clan].name,nm=nameFor(sx),id='f_sibE'+(e.sibs||0)+'_'+S.age;
-  var f={id:id,sex:sx,name:nm+sn,role:'Younger '+PN({sex:sx}).bro,age:0,alive:true,rel:ri(50,90),sib:true,earlyBorn:1};
+  var famIds=(S.family||[]).map(function(x){return x.charId;}).filter(Boolean);
+  var cs=S.clan!=='clanless'&&typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:0,maxAge:1,year:curYear(),excludeIds:famIds}):null;
+  var sx=cs?sexOf(cs):(R()<0.5?'f':'m'),sn=S.clan==='clanless'?'':' '+CLAN[S.clan].name,nm=cs?cs.name:(nameFor(sx)+sn),id='f_sibE'+(e.sibs||0)+'_'+S.age;
+  var f={id:id,sex:sx,name:nm,role:'Younger '+PN({sex:sx}).bro,age:0,alive:true,rel:ri(50,90),sib:true,earlyBorn:1};
+  if(cs){f.charId=cs.id;f.canon=1;}
   S.family.push(f);e.sibs=(e.sibs||0)+1;e.lastSib=S.age;
   try{if(S.tree&&fa.node&&mo.node&&S.tree[fa.node]&&S.tree[mo.node]){var nid='n_'+uid();f.node=nid;S.tree[nid]={id:nid,name:f.name,clan:S.clan,gen:S.gen,parents:[fa.node,mo.node],spouse:null,kids:[],alive:true,age:0};[fa,mo].forEach(function(p){var k=S.tree[p.node].kids;if(Array.isArray(k)&&k.indexOf(nid)<0)k.push(nid);});}}catch(x){}
   S.happiness=clamp(S.happiness+ri(1,4),0,100);
@@ -38,6 +41,11 @@ function earlyFamily(){
 function eaClassmate(){
   var e=eaS(),y=curYear(),live=(e.cls||[]).filter(function(id){return CHAR[id]&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null);});
   if(live.length){var id=pickA(live);return {id:id,name:eaName(id),canon:1};}
+  if(typeof pickCanon==='function'){
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var c=pickCanon({village:S.village,minAge:Math.max(5,S.age-4),maxAge:S.age+4,allowKage:false,excludeIds:famIds})||pickCanon({village:S.village,minAge:Math.max(5,S.age-8),maxAge:S.age+8,allowKage:false,excludeIds:famIds});
+    if(c)return {id:c.id,name:c.name,canon:1};
+  }
   return {id:null,name:nameFor(R()<0.5?'f':'m'),canon:0};
 }
 function eaPeerRel(p,d){if(p&&p.canon&&p.id){var n=eaMeet(p.id,'Academy classmate');n.rel=clamp((n.rel||0)+d,-100,100);}}
@@ -214,7 +222,8 @@ function earlyAcademy(){
 function eaSensei(y,vil){
   var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
-  return best.length?pickA(best).c:null;
+  if(best.length)return pickA(best).c;
+  return typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y}):null;
 }
 function earlyGenin(){
   if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud)return; // only players who went through the Academy
@@ -223,7 +232,12 @@ function earlyGenin(){
   else{var sx=R()<0.5?'f':'m';senObj={id:'g_sensei',name:'Jōnin '+nameFor(sx),canon:0};}
   var skip=[sen&&sen.id].filter(Boolean),peers=eaPeers(y,S.by,S.village,skip),mates=[];
   (e.cls||[]).forEach(function(id){if(mates.length<2&&skip.indexOf(id)<0&&canonAlive(id,y)&&peers.some(function(c){return c.id===id;}))mates.push(id);});
-  peers.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0&&R()<0.8)mates.push(c.id);});
+  peers.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+  if(mates.length<2&&typeof pickCanon==='function'){
+    var raw=pickCanon({village:S.village,minAge:Math.max(7,S.age-6),maxAge:S.age+6,allowKage:false,excludeIds:skip.concat(mates),count:2});
+    var extra=Array.isArray(raw)?raw:(raw?[raw]:[]);
+    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+  }
   var mo=mates.map(function(id){eaMeet(id,'Genin teammate');return {id:id,name:eaName(id),canon:1,rel:npc(id).rel};});
   while(mo.length<2){var s2=R()<0.5?'f':'m';mo.push({id:'g_mate'+mo.length,name:nameFor(s2),canon:0,rel:ri(30,60)});}
   S.team={sensei:senObj,mates:mo,y:y};

@@ -188,7 +188,7 @@ function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
 function wdMyFront(){var w=wdEnsure(),r=null;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(x.fronts[v].me&&x.fronts[v].meY===curYear())r=[x,v];});});return r;}
 var _wdAct0=wdAct;wdAct=function(a,v,arg){if(a==='front'){var w=wdEnsure(),x=w.wars.filter(function(q){return q.id===arg;})[0];if(!x||wdMyFront())return;var fr=x.fronts[v];fr.me=1;fr.meY=curYear();
   wdLog((wdIsKage()?'👑 You take the field':'🎒 You are posted')+' at the '+vname(v)+' front for the year.','info');save();modalOn=false;nextModal();wdFrontFight(x,v);return;}return _wdAct0(a,v,arg);};
-function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=genEnemy(rk);en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
+function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minAge:16,allowKage:false}):genEnemy(rk);if(!en.canon)en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
   fight({kind:'mission',rank:rk,title:'⚔️ War front — '+en.name,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed at the '+vname(v)+' front',onEnd:function(res){if(fr.done)return;fr.s=clamp(fr.s+(res==='win'?7:res==='lose'?-5:0),0,100);}});}
 /* ----- yearly world ----- */
 function wdYear(){

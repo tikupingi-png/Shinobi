@@ -33,15 +33,16 @@ var _rmCourt=courtChar;courtChar=function(id){var r=_rmCourt.apply(this,argument
 socCanonFamily=function(){
   if(!S||S.clan==='clanless'||S.flags.canonFam!=null)return;S.flags.canonFam=0;var by=S.by,pool=D.chars.filter(function(c){return c.clan===S.clan&&c.cls==='canon'&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null);});
   function age(c){return charAgeIn(c,by);}
-  var dads=pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=45;}),moms=pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=42;});
-  var sibs=pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
+  var dads=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'m',minAge:20,maxAge:48,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=48;});
+  var moms=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'f',minAge:19,maxAge:45,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=45;});
+  var sibs=typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:1,maxAge:12,year:by,count:20}):pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
   var used=0,old={};S.family.forEach(function(f){old[f.id]=f.name;});
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
-  // canon couples stay together: if one parent is canon, prefer their canon partner
-  var d=null,m=null;if(dads.length&&R()<0.85){d=pickA(dads);var fa=socFam('f_father');if(fa)put(fa,d);}
-  if(moms.length&&R()<0.8){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:pickA(moms);var mo=socFam('f_mother');if(mo)put(mo,m);}
-  if(sibs.length&&R()<0.7){var s=pickA(sibs),sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
+  // canon couples stay together: if one parent is canon, prefer their canon partner (100% deterministic, no coin flips)
+  var d=null,m=null;if(dads.length){d=dads[0];var fa=socFam('f_father');if(fa)put(fa,d);}
+  if(moms.length){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
+  if(sibs.length){var s=sibs[0],sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var nf={id:'f_sibc',sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};
       (S.tree[S.myNode].parents||[]).forEach(function(p){if(S.tree[p])S.tree[p].kids.push(nid);});put(nf,s);}}

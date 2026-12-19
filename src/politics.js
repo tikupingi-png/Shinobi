@@ -62,7 +62,12 @@ function p4ensure(s){
   try{whMigrate(s);whRestore(s);whSync(s);}catch(e){window.__whErr=e;}
   return s;
 }
-function p4npc(s){s=s||S;var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});});var c=cl.length?pickA(cl):null;return pickA(FIRST)+(c?' '+c.name:'');}
+function p4npc(s){s=s||S;
+  if(typeof pickCanon==='function'&&s&&s.village&&s.village!=='village_none'){
+    var pc=pickCanon({village:s.village,minTier:'A',minAge:20,maxAge:75,allowKage:false})||pickCanon({village:s.village,minTier:'B',minAge:18,maxAge:75,allowKage:false})||pickCanon({village:s.village,minAge:16,allowKage:false});
+    if(pc)return pc.name;
+  }
+  var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});});var c=cl.length?pickA(cl):null;return pickA(FIRST)+(c?' '+c.name:'');}
 /* tl2 detection: KAGE_TERMS + canonAlive exist in v0.2.15+. On v0.2.14 there is no canon list, so seats are internal NPCs with a lifespan. */
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
@@ -78,7 +83,12 @@ function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successo
 function p4mkSeat(s,y,cur){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
   var nx=null,t=p4tl2()&&KAGE_TERMS[s.village];if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
-  return {id:null,n:p4npc(s),t:(VILLAGES[s.village]||{}).kage||'Kage',until:(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22),c:0,since:y};}
+  var until=(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22);
+  if(typeof pickCanon==='function'&&s&&s.village&&s.village!=='village_none'){
+    var pc=pickCanon({village:s.village,minTier:'A',minAge:20,maxAge:75,allowKage:false,year:y})||pickCanon({village:s.village,minTier:'B',minAge:18,maxAge:75,allowKage:false,year:y});
+    if(pc)return {id:pc.id,n:pc.name,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:1,since:y};
+  }
+  return {id:null,n:p4npc(s),t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
 function p4seed(s){
   if(!s.village||s.village==='village_none')return null;var y=curYear(s);
   var hw=whGet(s,s.village);if(hw&&hw.div&&hw.seat&&!hw.seat.player)return JSON.parse(JSON.stringify(hw.seat));   // v0.2.26: history carried in the save

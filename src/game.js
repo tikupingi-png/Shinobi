@@ -643,7 +643,12 @@ var LIFE_EV=[
   function(){if(S.age<7)return 0;var k=pickA(STATS);S.stats[k]=clamp(S.stats[k]+2,0,100);log('A wandering ninja showed you a trick. '+STAT_LABEL[k]+' +2.','good');return 1;},
   function(){S.happiness=clamp(S.happiness+6,0,100);log('A festival in '+vname(S.village)+' lifted your spirits.','good');return 1;},
   function(){if(S.age<10)return 0;injure('sprained ankle',1,6);log('You sprained your ankle in training.','bad');return 1;},
-  function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;queueModal({title:'Someone special',text:'A fellow shinobi has been spending a lot of time with you.',choices:[{text:'Ask them out',fn:function(){if(R()<0.6){S.flags.partner=pickA(FIRST);S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(S.flags.partner)+'.','good');}else log('They turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
+  function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;
+    var sx=S.sex==='f'?'m':'f',famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var pool=typeof pickCanon==='function'?pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,allowKage:false,excludeIds:famIds,count:12}):[];
+    var c=pool.filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
+    if(!c)return 0;
+    queueModal({title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
   function(){return 0;}
 ];
 function randomLife(){for(var t=0;t<4;t++){if(pickA(LIFE_EV)()){addMerit(1);return;}}}
@@ -966,6 +971,7 @@ function afterModalChoice(){
 /*__DEDUP__*/
 /*__SENJU__*/
 /*__ALLYCARD__*/
+/*__SQUAD__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}

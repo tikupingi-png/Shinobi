@@ -1,3 +1,7 @@
+## v0.5.116 — Release B: Zero Fake Names Pass
+- Zero Fake Names Pass (Zum): enemies (genEnemy C/B/A/S) and subsystem NPCs (ANBU, council, clan head, early life, eyes, fame, family, romance, social, story, swords, teach, wars, warfront, warstory, weapons, worldmap and more) now draw from canon characters via pickCanon, removing coin-flip generic-name fallbacks with safe empty-pool null handling; adds tools/smoke-release-b.js. (Zum)
+- Squad / Unit System: B/A/S-rank Team Missions and the Clutch Carry Rule in missions and war team battles, using Part 1 jarred-eye gifts (NPC_CARD.eyeBonus / getAllyProfile) for real teammate power and badges. (Tum)
+
 ## v0.5.115 — Release C: Bug & Regression Sweep (Tum)
 - Release C bug & regression sweep: ANBU refusal/log, WW2 start year, Suna Ebizō & Konan dedup, dead-spouse guards, fallen team indicator, clan-head overthrow scaling, non-Konoha Kage war decisions, and Someone special partner guard. (Tum)
 - Rich character cards for friends, squad teammates, family, spouses and heirs (Level, Rank, ⚡ Power, HP, Chakra, Bond, natures, key techniques, spinning MS/EMS eye icons) plus a `👁️ Gift / Transplant Eye` action that gives jarred eyes to living allies with real War team and spar power bonuses; exposes `window.getAllyProfile` and `window.NPC_CARD.eyeBonus`. (Cum)

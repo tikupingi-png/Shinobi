@@ -131,13 +131,18 @@ function wySur(v){var L=(typeof HX_SUR!=='undefined'&&HX_SUR[v])||[];return L.le
 function wyPerson(v,sx){for(var i=0;i<12;i++){var sn=wySur(v),n=nameFor(sx)+(sn?' '+sn:'');if(!(typeof wtBadName==='function'&&wtBadName(n))&&n.split(' ')[0]!==S.name)return n;}return nameFor(sx);}
 function wyCmdPick(){var y=curYear(),L=D.chars.filter(function(c){if(c.village!==S.village||'AS'.indexOf(c.tier)<0)return false;var a=charAgeIn(c,y);if(a==null||a<24||a>62||!canonAlive(c.id,y))return false;
   if(S.killed&&S.killed[c.id]!=null)return false;var k=null;try{k=kageOf(S.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;if(S.partner&&S.partner.charId===c.id)return false;return !(typeof wtBadName==='function'&&wtBadName(c.name));});
-  return L.length&&R()<0.65?pickA(L):null;}
+  if(L.length)return pickA(L);
+  return typeof pickCanon==='function'?(pickCanon({village:S.village,minTier:'B',minAge:20,maxAge:68,allowKage:false,excludeIds:S.partner&&S.partner.charId?[S.partner.charId]:[]})||pickCanon({village:S.village,minAge:18,allowKage:false})):null;}
 function wyCast(war,a){if(a.cast)return a.cast;var p=wtPost(),v=p&&p.war.k===war.k?p.v:war.fronts[0],foe=null;
   try{var ks=wtFrontKeys(war,v).filter(function(q){return !q.dead;});ks.sort(function(x,y){return (y.cid?1:0)-(x.cid?1:0)||'SABCD'.indexOf(x.t)-'SABCD'.indexOf(y.t);});var q=ks[0];
     if(q)foe={n:wtKeyName(q),v:q.v,cid:q.cid||'',kid:q.id,t:q.t,st:'ok'};}catch(e){if(window.SL_DEBUG)throw e;}
-  if(!foe)foe={n:wyPerson(v,R()<0.5?'f':'m')+' '+pickA(WT_EP2),v:v,cid:'',kid:'',t:'A',st:'ok'};
-  var c=wyCmdPick(),cmd=c?{n:c.name,cid:c.id,st:'ok'}:{n:wyPerson(S.village,R()<0.6?'m':'f'),cid:'',st:'ok'},sx=R()<0.5?'f':'m';
-  a.cast={foe:foe,cmd:cmd,cm:{n:wyPerson(S.village,sx),sx:sx,st:'ok',bond:40}};return a.cast;}
+  if(!foe){var fc=typeof pickCanon==='function'?(pickCanon({village:v,minTier:'B',minAge:16,allowKage:false})||pickCanon({village:v,minAge:14,allowKage:false})):null;
+    foe=fc?{n:fc.name,v:v,cid:fc.id,kid:'',t:fc.tier||'A',st:'ok'}:{n:wyPerson(v,R()<0.5?'f':'m')+' '+pickA(WT_EP2),v:v,cid:'',kid:'',t:'A',st:'ok'};}
+  var c=wyCmdPick(),cmd=c?{n:c.name,cid:c.id,st:'ok'}:{n:wyPerson(S.village,R()<0.6?'m':'f'),cid:'',st:'ok'};
+  var cmEx=[cmd.cid].filter(Boolean);
+  var cmc=typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:Math.max(13,S.age-8),maxAge:S.age+12,allowKage:false,excludeIds:cmEx})||pickCanon({village:S.village,minAge:13,allowKage:false,excludeIds:cmEx})):null;
+  var sx=cmc?(typeof sexOf==='function'?sexOf(cmc):'m'):(R()<0.5?'f':'m');
+  a.cast={foe:foe,cmd:cmd,cm:{n:cmc?cmc.name:wyPerson(S.village,sx),cid:cmc?cmc.id:'',sx:sx,st:'ok',bond:40}};return a.cast;}
 function wyHe(c){return c.sx==='f'?'she':'he';}function wyHim(c){return c.sx==='f'?'her':'him';}function wyHis(c){return c.sx==='f'?'her':'his';}
 function wyCastIntro(a){var c=a.cast,rk=wyRk();if(!c)return '';return '\n\n👥 '+(S.rank==='kage'?'Your field commander: '+c.cmd.n+'. Your aide at your side: '+c.cm.n+'.':
   rk<2?'Your older neighbour '+c.cm.n+' marches out with the first squads, under Commander '+c.cmd.n+'.':'Your commander: '+c.cmd.n+'. In your squad: '+c.cm.n+', who '+pickA(['shares your tent','trained beside you for years','never stops joking, even now','writes letters home every night'])+'.')+
@@ -153,7 +158,7 @@ function wyCmDie(a,how){var c=a.cast.cm;if(c.st==='dead')return;c.st='dead';c.y=
 function wyCmdDie(a,how){var c=a.cast.cmd;if(c.st==='dead')return;c.st='dead';c.y=curYear();log('🕯️ Commander '+c.n+' fell in '+wyThe(a,1)+'. '+how,'bad');wyAdd(a,'🕯️ Commander '+c.n+' fell. '+how);}
 /* a war fight in the story: the nemesis (their key shinobi entry, so a kill counts) or a generic foe */
 function wyFight(war,a,title,foe,rk,onEnd){var en;if(foe&&foe.kid){var q=null;wtKeys(war).forEach(function(x){if(x.id===foe.kid)q=x;});if(q&&!q.dead){en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;en.wtKey=war.k+'|'+q.id;en.tough=false;if(!q.cid)wtTitled(en,q.t);}}
-  if(!en){en=genEnemy(rk||wtRank());en.name=(VILLAGES[(foe&&foe.v)||war.fronts[0]]||{}).s+' '+en.name.replace(/^Tough /,'');}
+  if(!en){var fv=(foe&&foe.v)||war.fronts[0];en=typeof canonEnemy==='function'?canonEnemy(rk||wtRank(),{village:fv,minAge:16,allowKage:false}):genEnemy(rk||wtRank());if(!en.canon)en.name=(VILLAGES[fv]||{}).s+' '+en.name.replace(/^Tough /,'');}
   wtFight({kind:'mission',rank:en.tier||rk||wtRank(),title:title,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed in '+wyThe(a,1),onEnd:function(res){try{onEnd&&onEnd(res);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 var WY_BEATS=[
  {id:'raid',w:function(a,war){var f=a.cast.foe;return f.st!=='dead'&&f.st!=='spared'&&(f.rd||0)<2&&war.fronts.indexOf(f.v)>=0?2:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm,n=ri(2,6);f.rd=(f.rd||0)+1;wtNudge(war,f.v,-3,f.n+'’s night raid');
@@ -282,7 +287,7 @@ var WY_TP=[
     {text:'☠️ Drive the sick toward the enemy lines (+14, a war crime)',fn:function(){wtNudge(war,v,14,'the fever spread to them');S.rep=Math.max(0,(S.rep||0)-6);wyTP(a,'plague','You drove the sick toward the enemy lines. The fever did what your army could not.',true);}}]};}},
  {id:'spy',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a);
    return {title:'🕵️ A spy among you',text:'Every attack on the '+wtFrontName(war,v).replace(/^the /,'')+' fails: the enemy knows your plans before you move. Someone in your unit is talking to '+vname(v)+'.',choices:[
-    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=genEnemy(wtRank());en.name='The spy in your unit';
+    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=typeof canonEnemy==='function'?canonEnemy(wtRank(),{village:v,minAge:16,allowKage:false},'The spy in your unit'):genEnemy(wtRank());if(!en.canon)en.name='The spy in your unit';
       wtFight({kind:'mission',rank:wtRank(),title:'🔦 Catch the spy',enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed by a spy in '+wyThe(a,1),onEnd:function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,7,'the spy was caught');S.rep=(S.rep||0)+2;wyTP(a,'spy','You caught the spy in your unit yourself.');}else wyTP(a,'spy','The spy in your unit got away.');save();}});}},
     {text:'🎭 Leave the spy in place and feed them false plans',fn:function(){if(R()<0.6){wtNudge(war,v,12,'false plans');wyTP(a,'spy','You fed the spy false plans. The enemy walked into your trap: +12.');}else{wtNudge(war,v,-6,'the spy saw through it');wyTP(a,'spy','You tried to feed the spy false plans. They saw through it.');}}}]};}},
  {id:'truce',ok:function(war){return wyRk()>=5||S.rank==='kage';},go:function(war,a){var v=wyFrontV(war,a),K=S.rank==='kage',n=war.kind==='c'?wyThe(a,1):'the war';

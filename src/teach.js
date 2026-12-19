@@ -418,9 +418,13 @@ function tcStS(){var tc=tcS();if(!Array.isArray(tc.st))tc.st=[];if(!Array.isArra
 function tcStrong(){return RANK_IDX[S.rank]>=5||(S.level||0)>=30;}
 function tcStMax(lv){return lv>=35?'S':lv>=25?'A':lv>=15?'B':'C';}
 function tcStCanon(){var y=curYear(),have={};tcStS().forEach(function(x){if(x.cid)have[x.cid]=1;});
-  return D.chars.filter(function(c){var a=charAgeIn(c,y);return a!=null&&a>=8&&a<=15&&c.village===S.village&&canonAlive(c.id)&&!have[c.id]&&!(S.killed&&S.killed[c.id]!=null)&&!(S.partner&&S.partner.charId===c.id);});}
+  var all=D.chars.filter(function(c){var a=charAgeIn(c,y);return a!=null&&a>=7&&a<=17&&c.village===S.village&&canonAlive(c.id)&&!have[c.id]&&!(S.killed&&S.killed[c.id]!=null)&&!(S.partner&&S.partner.charId===c.id);});
+  var durable=all.filter(function(c){return !TL[c.id]||TL[c.id][1]>=y+8||(S.saved&&S.saved[c.id]!=null);});
+  return durable.length?durable:all;}
 function tcStOffer(){if(!S||!S.alive||!tcStrong()||tcStS().length>=TC_ST_MAX||S.age<18)return;var tc=tcS(),y=curYear();if(tc.sty===y||R()>=0.3)return;tc.sty=y;
-  var pool=tcStCanon(),c=pool.length&&R()<0.35?pickA(pool):null,sx=R()<0.5?'f':'m';
+  var haveIds=tcStS().map(function(x){return x.cid;}).filter(Boolean);if(S.partner&&S.partner.charId)haveIds.push(S.partner.charId);
+  var pool=tcStCanon();
+  var c=pool.length?pickA(pool):(typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:7,maxAge:17,allowKage:false,excludeIds:haveIds})||pickCanon({village:S.village,minAge:6,maxAge:19,allowKage:false,excludeIds:haveIds})):null),sx=R()<0.5?'f':'m';
   var st=c?{cid:c.id,name:c.name,age:charAgeIn(c,y),clan:c.clan||'clanless',lv:Math.max(3,Math.round(8+(c.tier==='S'?6:c.tier==='A'?3:0))),bond:20,js:[],y:y,tal:c.tier==='S'?3:c.tier==='A'?2:1}
     :{name:nameFor(sx)+' '+pickA(['Hayashi','Mori','Kobayashi','Ishida','Nakamura','Fujita','Ogawa','Sakai','Endo','Kudo']),sex:sx,age:ri(10,15),clan:'clanless',lv:ri(4,12),bond:10,js:[],y:y,tal:ri(1,3)};
   var tag=st.tal>=3?'a rare talent':st.tal===2?'gifted':'hard-working';

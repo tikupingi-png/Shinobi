@@ -61,7 +61,7 @@ function ksEntrance(opt){
   if(!S||!S.alive)return false;ksEnsure();var e=S.ks.ent,y=curYear();
   if(!ksEligible()){toast('You do not meet the ANBU requirements.');return false;}
   if(e.next>y){toast('Rejected. Try again in '+(e.next-y)+' year'+(e.next-y>1?'s':'')+'.');return false;}
-  var en=(opt&&opt.en)||genEnemy(RANK_IDX[S.rank]>=5?'A':'B');if(!(opt&&opt.en)){en.tough=false;en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
+  var en=(opt&&opt.en)||genEnemy(RANK_IDX[S.rank]>=5?'A':'B');if(!(opt&&opt.en)){en.tough=false;if(!en.canon)en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
   fight({kind:'anbu_entrance',title:'🎭 ANBU entrance mission — '+en.name,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed on the ANBU entrance mission',ko:{type:'entrance'},
     onEnd:function(res){if(res!=='win')ksReject(res==='lose'?'You were beaten':'You did not finish the target');}});
   return true;}

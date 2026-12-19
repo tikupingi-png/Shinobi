@@ -371,14 +371,17 @@ function wnLoseIt(e,by,rk,why){var w=S.wn,i=w.own.indexOf(e);if(i<0)return;w.own
   wnSync();log('💔 Your '+e.n+' was '+why+'. You may hear where it went.','bad');}
 /* 19: hunt down a lost weapon; 20: rivals who want your famous blade */
 function wnLostYear(){var w=S.wn;if(!w||!w.lost||!w.lost.length||(RANK_IDX[S.rank]||0)<2)return;var L=w.lost[0];if(curYear()-L.y<1||R()>0.35)return;
-  var en=genEnemy(L.rk);en.name=L.by;en.lv=Math.max(en.lv,S.level+ri(-2,3));
+  var lc=(D.chars||[]).filter(function(c){return c.name===L.by;})[0];
+  var en=lc&&typeof stEnemy==='function'?stEnemy(lc.name,lc.id,L.rk):genEnemy(L.rk,{generic:1});en.name=L.by;en.lv=Math.max(en.lv,S.level+ri(-2,3));
   queueModal({title:'🗡️ A lead on your '+L.it.n,tag:'Lost weapon',text:'Word reaches you: '+L.by+' was seen carrying your '+L.it.n+' near the border.',choices:[
    {text:'Hunt them down',fn:function(){fight({kind:'duel',rank:L.rk,title:'Take back your '+L.it.n,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed trying to take back a weapon',onEnd:function(res){
      if(res==='win'){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);wnHist(L.it,'Taken back from '+L.by);if(L.it.u&&WN_U[L.it.u]&&WN_U[L.it.u].g>=4)(w.my=w.my||{})[L.it.u]=1;w.own.push(L.it);wnSync();log('🗡️ You took back your '+L.it.n+'.','good');S.rep+=2;}
      else log('🗡️ '+L.by+' got away with your '+L.it.n+' again.','bad');}});}},
    {text:'Let it go',fn:function(){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);log('You let your '+L.it.n+' go.','info');}}]});}
 function wnRivalYear(){var w=S.wn,e=wnEq();if(!e||e.sw||e.g<3||(RANK_IDX[S.rank]||0)<3||R()>0.03)return; // swords have their own challengers in swords.js; Tiku finds rivals annoying, so this is rare
-  var rk=e.g>=4?'S':'A',en=genEnemy(rk);en.lv=Math.max(en.lv,S.level+ri(0,4));en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
+  var rk=e.g>=4?'S':'A',en=typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk,minAge:16,maxAge:68,allowKage:false,role:/sword|blade|samurai|duel|kiri|anbu|j[ōo]nin/i}):genEnemy(rk);
+  en.lv=Math.max(en.lv,S.level+ri(0,4));
+  if(!en.canon)en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
   queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:en.name+' has heard of your '+WN_G[e.g].n+' weapon and challenges you for it. Win and your name grows. Lose and they take it.',choices:[
    {text:'Accept the duel',fn:function(){fight({kind:'duel',rank:rk,title:'Duel for the '+e.n,enemy:en,lethal:false,onEnd:function(res){if(res==='win'){S.rep+=4;wnHist(e,'Defended against '+en.name);log('⚔️ You beat '+en.name+' and kept your '+e.n+'.','good');}
      else if(res==='lose')wnLoseIt(e,en.name,rk,'won from you in a duel by '+en.name);}});}},

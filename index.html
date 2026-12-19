@@ -718,6 +718,21 @@ header{gap:8px}
 .ac-pick-title { font-weight: 700; font-size: 13.5px; }
 .ac-pick-stats { font-size: 12px; color: #86efac; margin-top: 2px; font-weight: 600; }
 .ac-ems-hint { font-size: 11.5px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
+/* v0.5.114 Squad / Unit System + Clutch Carry */
+.sq-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sq-roster{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.sq-mem{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
+.sq-btn{min-height:44px;margin-bottom:0}
+.sq-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
+.sq-col{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.sq-hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px}
+.sq-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px;overflow-wrap:anywhere}
+.sq-row.sq-me{color:var(--gold)}
+.sq-eye{background:#2d1638;color:#e7a6ff}
+.sq-clutch-banner{background:rgba(224,122,58,.18);border:1px solid #e07a3a;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px;color:#ffe2cf}
+.sq-clutch-banner.sq-win{background:rgba(76,175,122,.18);border-color:#4caf7a;color:#d6ffe6}
+.sq-lines{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sq-lines>div{padding:2px 0}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -1658,7 +1673,12 @@ var LIFE_EV=[
   function(){if(S.age<7)return 0;var k=pickA(STATS);S.stats[k]=clamp(S.stats[k]+2,0,100);log('A wandering ninja showed you a trick. '+STAT_LABEL[k]+' +2.','good');return 1;},
   function(){S.happiness=clamp(S.happiness+6,0,100);log('A festival in '+vname(S.village)+' lifted your spirits.','good');return 1;},
   function(){if(S.age<10)return 0;injure('sprained ankle',1,6);log('You sprained your ankle in training.','bad');return 1;},
-  function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;queueModal({title:'Someone special',text:'A fellow shinobi has been spending a lot of time with you.',choices:[{text:'Ask them out',fn:function(){if(R()<0.6){S.flags.partner=pickA(FIRST);S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(S.flags.partner)+'.','good');}else log('They turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
+  function(){if(S.age<16||S.flags.partner||(typeof hasPartner==='function'&&hasPartner()))return 0;
+    var sx=S.sex==='f'?'m':'f',famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var pool=typeof pickCanon==='function'?pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,allowKage:false,excludeIds:famIds,count:12}):[];
+    var c=pool.filter(function(x){return typeof courtable==='function'?courtable(x):true;})[0]||null;
+    if(!c)return 0;
+    queueModal({title:'Someone special',text:c.name+' has been spending a lot of time with you.',choices:[{text:'Ask '+c.name+' out',fn:function(){if(R()<0.65){if(typeof courtChar==='function')courtChar(c.id);else{S.flags.partner=c.name;S.happiness=clamp(S.happiness+10,0,100);log('You started dating '+esc(c.name)+'.','good');}}else log(c.name+' gently turned you down.','bad');}},{text:'Focus on training',fn:function(){S.stats.willpower=clamp(S.stats.willpower+1,0,100);}}]});return 1;},
   function(){return 0;}
 ];
 function randomLife(){for(var t=0;t<4;t++){if(pickA(LIFE_EV)()){addMerit(1);return;}}}
@@ -1991,12 +2011,58 @@ function playerFighter(){
   return f;
 }
 function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
-function genEnemy(rk){
+function genEnemy(rk,opts){
   // v0.2.4: enemies scale from YOU so C/B stay winnable. v0.2.9: A/S are closer in level and hit harder.
   var off={D:-3,C:-2,B:-2,A:0,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
   var tough=R()<0.1; if(tough){lv+=ri(3,6);base+=4;}
-  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:{D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk]};
+  var dmgB={D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk];
+  opts=opts||{};
+  if(rk!=='D'&&!opts.generic&&typeof pickCanon==='function'){
+    var baseO={
+      minAge:opts.minAge!=null?opts.minAge:14,
+      maxAge:opts.maxAge!=null?opts.maxAge:72,
+      allowKage:opts.allowKage!=null?opts.allowKage:false,
+      excludeIds:opts.excludeIds||[]
+    };
+    if(opts.village)baseO.village=opts.village;
+    else if(opts.excludeVillage)baseO.excludeVillage=opts.excludeVillage;
+    else if(S&&S.village&&S.village!=='village_none')baseO.excludeVillage=S.village;
+    if(opts.clan)baseO.clan=opts.clan;
+    if(opts.role)baseO.role=opts.role;
+    if(opts.sex)baseO.sex=opts.sex;
+    var c=null;
+    if(opts.tier||opts.minTier||opts.maxTier){
+      var o1=Object.assign({},baseO);
+      if(opts.tier)o1.tier=opts.tier;
+      if(opts.minTier)o1.minTier=opts.minTier;
+      if(opts.maxTier)o1.maxTier=opts.maxTier;
+      c=pickCanon(o1);
+    }else{
+      var tMap={C:['C','B'],B:['B','C','A'],A:['A','B','S'],S:['S','A']};
+      c=pickCanon(Object.assign({},baseO,{tier:rk}))||pickCanon(Object.assign({},baseO,{tier:tMap[rk]||rk}));
+    }
+    if(!c&&opts.role){var oNoRole=Object.assign({},baseO);delete oNoRole.role;c=pickCanon(oNoRole);}
+    if(!c)c=pickCanon(baseO);
+    if(!c&&(baseO.village||baseO.clan)){
+      var oWide={minAge:14,maxAge:75,allowKage:false,excludeIds:baseO.excludeIds};
+      if(S&&S.village&&S.village!=='village_none')oWide.excludeVillage=S.village;
+      c=pickCanon(oWide);
+    }
+    if(c){
+      return {name:c.name,cid:c.id,canon:1,tough:tough,lv:lv,tier:rk,stats:null,base:base,
+        techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],
+        mku:(window.MKU&&MKU.canon)?MKU.canon(c.id):[],dmgBonus:dmgB};
+    }
+  }
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
 }
+function canonEnemy(rk,opts,fallbackName){
+  var e=genEnemy(rk,opts||{});
+  if(!e.canon&&fallbackName)e.name=fallbackName;
+  if(opts&&opts.lvAdj)e.lv=Math.max(1,e.lv+opts.lvAdj);
+  return e;
+}
+window.canonEnemy=canonEnemy;
 function enemyFighter(en){
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});
@@ -2759,7 +2825,27 @@ function syncTree(){
   S.family.forEach(function(f){if(f.node&&S.tree[f.node]){S.tree[f.node].age=f.age;S.tree[f.node].alive=f.alive;}});
 }
 /* ----- candidates & partners ----- */
-function genCandidate(){
+function genCandidate(excl){
+  var sx=S.sex==='f'?'m':'f';
+  if(typeof pickCanon==='function'){
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean).concat(excl||[]);
+    if(S.partner&&S.partner.charId)famIds.push(S.partner.charId);
+    var pool=pickCanon({village:S.village,sex:sx,minAge:Math.max(16,S.age-12),maxAge:S.age+12,excludeIds:famIds,count:12});
+    var cc=pool.filter(function(x){return x.clan!=='clan_otsutsuki'&&(typeof courtable==='function'?courtable(x):true);})[0]||pool.filter(function(x){return x.clan!=='clan_otsutsuki';})[0]||null;
+    if(!cc){
+      var wide=pickCanon({sex:sx,minAge:Math.max(16,S.age-15),maxAge:S.age+15,excludeIds:famIds,count:12});
+      cc=wide.filter(function(x){return x.clan!=='clan_otsutsuki'&&(typeof courtable==='function'?courtable(x):true);})[0]||wide.filter(function(x){return x.clan!=='clan_otsutsuki';})[0]||null;
+    }
+    if(cc){
+      var cClan=cc.clan&&CLAN[cc.clan]?cc.clan:'clanless',cObj=CLAN[cClan]||CLAN.clanless;
+      var cAge=charAgeIn(cc,curYear());if(cAge==null)cAge=clamp(S.age+ri(-3,4),16,60);
+      var cSt={};STATS.forEach(function(k){cSt[k]=clamp(ri(25,45)+((cObj.mods||{})[k]||0)+(cAge>20?ri(0,8):0),5,85);});
+      var cTraits=[];if(cClan!=='clanless')rollBirthTraits(cClan,cTraits,2,cSt);
+      var cBlood={};if(cClan!=='clanless')cBlood[cClan]=100;
+      return {id:uid('c'),charId:cc.id,canon:1,sex:sx,name:cc.name,clan:cClan,village:cc.village||S.village,age:cAge,alive:true,blood:cBlood,purity:cClan==='clanless'?0:100,
+        stats:cSt,traits:cTraits,kg:(cc.kg||[]).slice(),pers:pickA(['kind','fierce','cheerful','serious','witty','shy','loyal','proud']),rel:0,status:'none'};
+    }
+  }
   var r=R(),clan;
   var clans=D.clans.filter(function(c){return c.id!=='clanless';});
   if(S.clan==='clanless')clan=r<0.5?'clanless':pickA(clans).id;
@@ -2770,11 +2856,10 @@ function genCandidate(){
   var traits=[];if(clan!=='clanless')rollBirthTraits(clan,traits,pur>=100?2:1,st);
   var kg=[];if(clan!=='clanless')(c.awakening||[]).forEach(function(a){if(!a.kg_id||/mangekyo/.test(a.kg_id)||!D.kgs[a.kg_id])return;if(R()<(a.chance_lifetime||0)*mult(a,pur)*(clan==='clan_senju'?1:1))kg.push(a.kg_id);});
   var sn=clan==='clanless'?'':' '+c.name, vs=c.villages;
-  var sx=S.sex==='f'?'m':'f';
   return {id:uid('c'),sex:sx,name:nameFor(sx)+sn,clan:clan,village:clan==='clanless'?S.village:vs[0].id,age:age,alive:true,blood:clan==='clanless'?{}:(function(o){o[clan]=pur;return o;})({}),purity:pur,
     stats:st,traits:traits,kg:kg,pers:pickA(['kind','fierce','cheerful','serious','witty','shy','loyal','proud']),rel:0,status:'none'};
 }
-function refreshCands(){S.cands=[];for(var i=0;i<3;i++)S.cands.push(genCandidate());}
+function refreshCands(){S.cands=[];var used=[];for(var i=0;i<3;i++){var cd=genCandidate(used);if(cd.charId)used.push(cd.charId);S.cands.push(cd);}}
 function hasPartner(){return !!(S.partner&&S.partner.alive);}
 function meetCand(i){
   if(hasPartner()){toast('You already have someone');return;} var p=S.cands[+i]; if(!p)return;
@@ -3806,7 +3891,12 @@ function p4ensure(s){
   try{whMigrate(s);whRestore(s);whSync(s);}catch(e){window.__whErr=e;}
   return s;
 }
-function p4npc(s){s=s||S;var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});});var c=cl.length?pickA(cl):null;return pickA(FIRST)+(c?' '+c.name:'');}
+function p4npc(s){s=s||S;
+  if(typeof pickCanon==='function'&&s&&s.village&&s.village!=='village_none'){
+    var pc=pickCanon({village:s.village,minTier:'A',minAge:20,maxAge:75,allowKage:false})||pickCanon({village:s.village,minTier:'B',minAge:18,maxAge:75,allowKage:false})||pickCanon({village:s.village,minAge:16,allowKage:false});
+    if(pc)return pc.name;
+  }
+  var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});});var c=cl.length?pickA(cl):null;return pickA(FIRST)+(c?' '+c.name:'');}
 /* tl2 detection: KAGE_TERMS + canonAlive exist in v0.2.15+. On v0.2.14 there is no canon list, so seats are internal NPCs with a lifespan. */
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
@@ -3822,7 +3912,12 @@ function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successo
 function p4mkSeat(s,y,cur){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
   var nx=null,t=p4tl2()&&KAGE_TERMS[s.village];if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
-  return {id:null,n:p4npc(s),t:(VILLAGES[s.village]||{}).kage||'Kage',until:(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22),c:0,since:y};}
+  var until=(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22);
+  if(typeof pickCanon==='function'&&s&&s.village&&s.village!=='village_none'){
+    var pc=pickCanon({village:s.village,minTier:'A',minAge:20,maxAge:75,allowKage:false,year:y})||pickCanon({village:s.village,minTier:'B',minAge:18,maxAge:75,allowKage:false,year:y});
+    if(pc)return {id:pc.id,n:pc.name,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:1,since:y};
+  }
+  return {id:null,n:p4npc(s),t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
 function p4seed(s){
   if(!s.village||s.village==='village_none')return null;var y=curYear(s);
   var hw=whGet(s,s.village);if(hw&&hw.div&&hw.seat&&!hw.seat.player)return JSON.parse(JSON.stringify(hw.seat));   // v0.2.26: history carried in the save
@@ -4521,7 +4616,12 @@ function wFighter(id,y){var t=TL[id];return !!(t&&CHAR[id]&&y-t[0]>=12&&wCanonAl
 /* named cast for a war year: ww1 has none (vague, generic enemies); ww2/ww3 use only people alive and of fighting age that year */
 function wAllies(w,y,v){var ids=WW_CAST[w.id]||[];return ids.filter(function(i){return wFighter(i,y)&&CHAR[i].village===v;}).map(function(i){return CHAR[i];}).slice(0,3);}
 function wFoes(w,y,v){var ids=WW_CAST[w.id]||[];return ids.filter(function(i){return wFighter(i,y)&&CHAR[i].village!==v;}).map(function(i){return CHAR[i];});}
-function wName(){var c=CLAN[S.clan];return pickA(FIRST)+(c&&S.clan!=='clanless'&&R()<0.5?' '+c.name:'');}
+function wName(ex){
+  if(typeof pickCanon==='function'&&S&&S.village&&S.village!=='village_none'){
+    var pc=pickCanon({village:S.village,minAge:14,maxAge:62,allowKage:false,excludeIds:ex||[]});
+    if(pc)return pc.name;
+  }
+  var c=CLAN[S.clan];return pickA(FIRST)+(c&&S.clan!=='clanless'&&R()<0.5?' '+c.name:'');}
 var W_EV=[
   {t:'Border skirmish',x:'Enemy shinobi probe the border at night.',a:'Hold the line',b:'Guard the supply line'},
   {t:'Evacuate the outskirts',x:'A raid is coming. Civilians on the outskirts must be moved behind the walls.',a:'Cover the evacuation',b:'Carry the wounded'},
@@ -4538,10 +4638,10 @@ function wFoeText(c,y){var m={char_onoki_tsuchikage:'Ōnoki of Iwa hovers over t
   char_sakumo_hatake:'Sakumo Hatake’s white blade flashes through the night.',char_kakashi_hatake:'Kakashi, the young genius, takes the lead.',char_obito_uchiha:'Obito Uchiha charges in with unexpected courage.',char_rin_nohara:'Rin Nohara’s medical field unit trails the strike team.'};
   return m[c.id]||(c.name+' of '+vname(c.village)+' leads the attack.');}
 function wMission(w,foe){if(typeof addMerit==='function')addMerit(1); // p2d: war missions give merit
-  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';var en=genEnemy(rk);
-  var nm=foe&&foe.name?foe.name+' ('+vname(foe.village)+')':(typeof foe==='string'?foe:null);
-  if(!nm){nm=pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));}
-  en.name=(en.tough&&!(foe&&foe.name)?'Veteran ':'')+nm;
+  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';
+  var en=(foe&&foe.id&&CHAR[foe.id]&&typeof stEnemy==='function')?stEnemy(foe.name,foe.id,rk):genEnemy(rk);
+  if(foe&&foe.name){en.name=foe.name+' ('+vname(foe.village)+')';}
+  else if(!en.canon){var nm=typeof foe==='string'?foe:pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));en.name=(en.tough?'Veteran ':'')+nm;}
   wFight({kind:'mission',title:'⚔️ War mission — '+en.name,enemy:en,lethal:true,deathChance:0.03,onEnd:function(res){
     if(!S.alive)return;
     if(res==='win'){missionSuccess(rk);S.rep+=2;log('⚔️ War mission won for your village ('+w.n+').','good');}
@@ -4560,7 +4660,14 @@ function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
   S.family.forEach(function(f){if(!f.alive||f.age<16||f.age>60||R()>=pc)return;f.alive=false;wHurt(Math.max(35,Math.round((f.rel||50)*0.6)));
     log('🕯️ Your '+String(f.role||'relative').toLowerCase()+' '+f.name+' fell in the '+w.n+'.','bad');if(f.mk&&S.mk&&typeof emsOffer==='function')emsOffer(f);});
-  if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});while(S.war.squad.length<2)S.war.squad.push({n:wName(),alive:1});
+  if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});
+    var sqEx=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean).concat(S.war.squad.map(function(m){return m.cid;}).filter(Boolean));
+    if(S.partner&&S.partner.charId)sqEx.push(S.partner.charId);
+    while(S.war.squad.length<2){
+      var sc=typeof pickCanon==='function'&&S.village!=='village_none'?pickCanon({village:S.village,minAge:14,maxAge:62,allowKage:false,excludeIds:sqEx}):null;
+      if(sc){sqEx.push(sc.id);S.war.squad.push({n:sc.name,cid:sc.id,alive:1});}
+      else S.war.squad.push({n:wName(sqEx),alive:1});
+    }
     S.war.squad.forEach(function(m){if(R()<pc){m.alive=0;wHurt(30);log('🕯️ Your squadmate '+m.n+' was killed in the '+w.n+'.','bad');}});}
   Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
@@ -5175,7 +5282,7 @@ function ksEntrance(opt){
   if(!S||!S.alive)return false;ksEnsure();var e=S.ks.ent,y=curYear();
   if(!ksEligible()){toast('You do not meet the ANBU requirements.');return false;}
   if(e.next>y){toast('Rejected. Try again in '+(e.next-y)+' year'+(e.next-y>1?'s':'')+'.');return false;}
-  var en=(opt&&opt.en)||genEnemy(RANK_IDX[S.rank]>=5?'A':'B');if(!(opt&&opt.en)){en.tough=false;en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
+  var en=(opt&&opt.en)||genEnemy(RANK_IDX[S.rank]>=5?'A':'B');if(!(opt&&opt.en)){en.tough=false;if(!en.canon)en.name=pickA(['Traitor chūnin','Defector','Rogue informant','Missing-nin spy']);}
   fight({kind:'anbu_entrance',title:'🎭 ANBU entrance mission — '+en.name,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed on the ANBU entrance mission',ko:{type:'entrance'},
     onEnd:function(res){if(res!=='win')ksReject(res==='lose'?'You were beaten':'You did not finish the target');}});
   return true;}
@@ -5293,7 +5400,9 @@ var A2_LIST=A2_M.map(function(r,i){return a2Mission(i);});
 /* ---- state and helpers ---- */
 function a2Ensure(s){s=s||S;if(!s)return null;var a=s.a2;if(!a||typeof a!=='object'||Array.isArray(a))a=s.a2={};
   a.ask=Math.max(0,+a.ask||0);a.dec=Math.max(0,+a.dec||0);a.done=Math.max(0,+a.done||0);a.yr=isFinite(+a.yr)?+a.yr:-99;if(!Array.isArray(a.rec))a.rec=[];
-  if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n){var M=(window.P4&&P4.MASKS)||[{id:'bear'}];a.cmdr={n:pickA(A2_CMDR),m:pickA(M).id};}
+  if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n){var M=(window.P4&&P4.MASKS)||[{id:'bear'}];
+    var cc=typeof pickCanon==='function'&&(s.village&&s.village!=='village_none')?(pickCanon({village:s.village,role:/anbu|captain|commander|root|hunter/i,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'B',minAge:18,allowKage:false})):null;
+    a.cmdr={n:cc?cc.name:pickA(A2_CMDR),cid:cc?cc.id:null,m:pickA(M).id};}
   return a;}
 function a2Leader(s){s=s||S;return !!(s&&s.anbu&&s.anbu.rank>=2);}
 function a2IsCmdr(){return !!(S&&S.anbu&&(S.anbu.rank>=3||(S.posts&&S.posts.indexOf('anbu_cmdr')>=0)));}
@@ -5306,10 +5415,16 @@ function a2Spk(kind){var v=VILLAGES[S.village]||{};
 function a2Allowed(rk){var a=S.anbu,lv=S.level,minLv={D:0,C:0,B:14,A:22,S:35}[rk]||0,minR={D:0,C:0,B:0,A:1,S:2}[rk]||0;
   if(!a)return {ok:false,why:'rank'};if(a.rank<minR)return {ok:false,why:'rank',need:minR};if(lv<minLv)return {ok:false,why:'level',need:minLv};return {ok:true};}
 function a2Fill(s,x){return String(s).replace(/\{place\}/g,x.place).replace(/\{foe\}/g,x.foe).replace(/\{vip\}/g,x.vip).replace(/\{kage\}/g,x.kage);}
-function a2Foe(){var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
+function a2Foe(rk){
+  if(rk!=='D'&&typeof pickCanon==='function'){
+    var mt=rk==='S'?'S':rk==='A'?'A':'B';
+    var cc=pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minTier:mt,minAge:16,allowKage:false})||pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minAge:16,allowKage:false});
+    if(cc)return cc.name;
+  }
+  var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
 function a2Vip(){try{var c=D.chars.filter(function(x){return x.village===S.village&&canonAlive(x.id)&&charMeetable(x)&&x.tier!=='S'&&!isVillageKage(x);});if(c.length)return pickA(c).name;}catch(e){}return pickA(['a council elder','a clan head’s son','a visiting medic','the daimyō’s cousin']);}
 function a2Weights(){var l=S.level;return l<20?{D:1,C:3,B:5,A:2,S:0}:l<30?{D:0.3,C:1.5,B:4,A:4,S:1}:l<45?{D:0,C:0.5,B:3,A:5,S:3}:{D:0,C:0,B:2,A:3,S:6};}
-function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};
+function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(m.rk),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};
   var rw=A2_REW[m.rk],ar=S.anbu?S.anbu.rank:0,ry=Math.round(ri(rw.ry[0],rw.ry[1])*(1+0.2*ar)/10)*10;
   return {id:m.id,rk:m.rk,ty:m.ty,t:m.t,b:a2Fill(m.b,x),ok:m.ok,bad:m.bad,en:a2Fill(m.en,x),fp:m.fp,ko:m.ko,dd:m.dd,shady:!!A2_TYPES[m.ty].shady,spk:spk,
     rew:{xp:rw.xp,ry:ry,mer:rw.mer,st:rw.st,rep:rw.rep}};}
@@ -5351,7 +5466,8 @@ function a2Fail(off,fromFight,extra){var lines=[];S.rep=Math.max(0,S.rep-1);a2St
     if(S.health<=0||(off.rk==='S'&&R()<0.15&&S.health<30)){die('Killed in action on an ANBU '+off.rk+'-rank mission');return false;}}
   log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” failed. '+off.bad,'bad');
   queueModal(a2Report(off,false,extra,lines));return false;}
-function a2Fight(off){var en=genEnemy(off.rk),nm=a2Fill(off.en,{place:'',foe:a2Foe(),vip:'',kage:''});en.name=(en.tough?'Tough ':'')+nm;
+function a2Fight(off){var en=off.rk==='D'?genEnemy('D'):(typeof canonEnemy==='function'?canonEnemy(off.rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:off.rk==='S'?'S':off.rk==='A'?'A':'B',minAge:16,allowKage:false}):genEnemy(off.rk));
+  if(off.rk==='D'||!en.canon){var nm=a2Fill(off.en,{place:'',foe:a2Foe(off.rk),vip:'',kage:''});en.name=(en.tough?'Tough ':'')+nm;}
   var lethal=off.ko||off.rk==='A'||off.rk==='S',dc=off.ko?{D:0,C:0,B:0.005,A:0.03,S:0.1}[off.rk]:(off.rk==='S'?0.1:off.rk==='A'?0.03:0);
   var spec={kind:'anbu',title:'🎭 '+off.t+' — '+en.name,enemy:en,lethal:lethal,deathChance:dc||0,deathCause:'Killed on an ANBU mission: '+off.t,a2:off,
     onEnd:function(res){if(res!=='win')a2Fail(off,true,res==='lose'?'You were beaten.':'You pulled out of the fight.');else if(!window.KS)a2Succeed(off);}};
@@ -5444,7 +5560,22 @@ function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
 function a3Masks(){return (window.P4&&P4.MASKS)||[{id:'fox',e:'🦊',n:'Kitsune'}];}
 function a3MaskOf(id){var M=a3Masks();return M.filter(function(x){return x.id===id;})[0]||M[0];}
 function a3GenAgent(){var A=a3Ensure(),m=pickA(a3Masks()),cl=pickA(A3_VCLANS[S.village]||['clanless']),lv=ri(16,34);
-  A.seq++;return {id:'ag'+A.seq,name:pickA(A3_GEN_N)+' '+pickA(A3_GEN_F),code:m.n,mask:m.id,clan:cl,cid:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
+  var used=[];
+  (A.roster||[]).concat(A.corps||[]).forEach(function(g){if(g&&g.cid&&used.indexOf(g.cid)<0)used.push(g.cid);});
+  var cc=null;
+  if(typeof pickCanon==='function'&&S.village&&S.village!=='village_none'){
+    // Keep at least 4 eligible canon recruits available for "Recruit to ANBU" (including a clan-Uchiha if present)
+    var rem=typeof a3Candidates==='function'?a3Candidates().filter(function(x){return used.indexOf(x.id)<0;}):[];
+    if(rem.length>4){
+      var reserve=rem.slice(0,4).map(function(x){return x.id;});
+      var uch=rem.filter(function(x){return x.clan==='clan_uchiha';})[0];
+      if(uch&&reserve.indexOf(uch.id)<0)reserve.push(uch.id);
+      var ex=used.concat(reserve);
+      cc=pickCanon({village:S.village,role:/anbu|root|hunter|captain|commander|tracker/i,minAge:14,maxAge:62,allowKage:false,excludeIds:ex})
+        ||pickCanon({village:S.village,minTier:'B',minAge:15,maxAge:62,allowKage:false,excludeIds:ex});
+    }
+  }
+  A.seq++;return {id:'ag'+A.seq,name:cc?cc.name:('ANBU '+m.n),code:m.n,mask:m.id,clan:(cc&&cc.clan&&CLAN[cc.clan])?cc.clan:cl,cid:cc?cc.id:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
 function a3ClanName(c){try{return cname(c);}catch(e){return c||'No clan';}}
 function a3Agent(id){var A=a3Ensure();return A.roster.filter(function(g){return g.id===id;})[0]||null;}
 function a3Ready(g){return !!(g&&(g.status==='active'||g.status==='injured')&&!g.task);}
@@ -6026,8 +6157,11 @@ function earlyFamily(){
   var n=S.family.filter(function(f){return f.sib;}).length;if(n>=3)return;
   if(e.lastSib!=null&&S.age-e.lastSib<2)return;
   if(R()>0.09)return;
-  var sx=R()<0.5?'f':'m',sn=S.clan==='clanless'?'':' '+CLAN[S.clan].name,nm=nameFor(sx),id='f_sibE'+(e.sibs||0)+'_'+S.age;
-  var f={id:id,sex:sx,name:nm+sn,role:'Younger '+PN({sex:sx}).bro,age:0,alive:true,rel:ri(50,90),sib:true,earlyBorn:1};
+  var famIds=(S.family||[]).map(function(x){return x.charId;}).filter(Boolean);
+  var cs=S.clan!=='clanless'&&typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:0,maxAge:1,year:curYear(),excludeIds:famIds}):null;
+  var sx=cs?sexOf(cs):(R()<0.5?'f':'m'),sn=S.clan==='clanless'?'':' '+CLAN[S.clan].name,nm=cs?cs.name:(nameFor(sx)+sn),id='f_sibE'+(e.sibs||0)+'_'+S.age;
+  var f={id:id,sex:sx,name:nm,role:'Younger '+PN({sex:sx}).bro,age:0,alive:true,rel:ri(50,90),sib:true,earlyBorn:1};
+  if(cs){f.charId=cs.id;f.canon=1;}
   S.family.push(f);e.sibs=(e.sibs||0)+1;e.lastSib=S.age;
   try{if(S.tree&&fa.node&&mo.node&&S.tree[fa.node]&&S.tree[mo.node]){var nid='n_'+uid();f.node=nid;S.tree[nid]={id:nid,name:f.name,clan:S.clan,gen:S.gen,parents:[fa.node,mo.node],spouse:null,kids:[],alive:true,age:0};[fa,mo].forEach(function(p){var k=S.tree[p.node].kids;if(Array.isArray(k)&&k.indexOf(nid)<0)k.push(nid);});}}catch(x){}
   S.happiness=clamp(S.happiness+ri(1,4),0,100);
@@ -6037,6 +6171,11 @@ function earlyFamily(){
 function eaClassmate(){
   var e=eaS(),y=curYear(),live=(e.cls||[]).filter(function(id){return CHAR[id]&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null);});
   if(live.length){var id=pickA(live);return {id:id,name:eaName(id),canon:1};}
+  if(typeof pickCanon==='function'){
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var c=pickCanon({village:S.village,minAge:Math.max(5,S.age-4),maxAge:S.age+4,allowKage:false,excludeIds:famIds})||pickCanon({village:S.village,minAge:Math.max(5,S.age-8),maxAge:S.age+8,allowKage:false,excludeIds:famIds});
+    if(c)return {id:c.id,name:c.name,canon:1};
+  }
   return {id:null,name:nameFor(R()<0.5?'f':'m'),canon:0};
 }
 function eaPeerRel(p,d){if(p&&p.canon&&p.id){var n=eaMeet(p.id,'Academy classmate');n.rel=clamp((n.rel||0)+d,-100,100);}}
@@ -6213,7 +6352,8 @@ function earlyAcademy(){
 function eaSensei(y,vil){
   var pool=[];(D.chars||[]).forEach(function(c){if(!c||c.village!==vil)return;var b=eaBorn(c.id);if(b==null||!canonAlive(c.id,y))return;var a=y-b;if(a<22||a>66)return;var r=String(c.role||'');if(/kage\b|Leader|Founder/i.test(r)&&!/J[ōo]nin/.test(r))return;try{var kg=kageOf(vil,y);if(kg&&kg.c&&kg.c.id===c.id)return;}catch(e){}pool.push({c:c,j:/J[ōo]nin|instructor|Sannin|Captain/.test(r)?0:1});});
   var best=pool.filter(function(p){return p.j===0;});if(!best.length)best=pool;
-  return best.length?pickA(best).c:null;
+  if(best.length)return pickA(best).c;
+  return typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y}):null;
 }
 function earlyGenin(){
   if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud)return; // only players who went through the Academy
@@ -6222,7 +6362,12 @@ function earlyGenin(){
   else{var sx=R()<0.5?'f':'m';senObj={id:'g_sensei',name:'Jōnin '+nameFor(sx),canon:0};}
   var skip=[sen&&sen.id].filter(Boolean),peers=eaPeers(y,S.by,S.village,skip),mates=[];
   (e.cls||[]).forEach(function(id){if(mates.length<2&&skip.indexOf(id)<0&&canonAlive(id,y)&&peers.some(function(c){return c.id===id;}))mates.push(id);});
-  peers.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0&&R()<0.8)mates.push(c.id);});
+  peers.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+  if(mates.length<2&&typeof pickCanon==='function'){
+    var raw=pickCanon({village:S.village,minAge:Math.max(7,S.age-6),maxAge:S.age+6,allowKage:false,excludeIds:skip.concat(mates),count:2});
+    var extra=Array.isArray(raw)?raw:(raw?[raw]:[]);
+    extra.forEach(function(c){if(mates.length<2&&mates.indexOf(c.id)<0)mates.push(c.id);});
+  }
   var mo=mates.map(function(id){eaMeet(id,'Genin teammate');return {id:id,name:eaName(id),canon:1,rel:npc(id).rel};});
   while(mo.length<2){var s2=R()<0.5?'f':'m';mo.push({id:'g_mate'+mo.length,name:nameFor(s2),canon:0,rel:ri(30,60)});}
   S.team={sensei:senObj,mates:mo,y:y};
@@ -6612,7 +6757,7 @@ function wfClanHead(w,fv,y){var cl=(WF_CLANS[fv]||[]).slice();while(cl.length){v
 function wfGeneric(fv){var rk=RANK_IDX[S.rank]>=5?'Jōnin':RANK_IDX[S.rank]>=3?'Chūnin':'Genin';return {f:{id:'',n:rk+' of '+vname(fv),v:fv,generic:1,o:{}},p:null,generic:1};}
 /* ---- state, memory ---- */
 function wfEnsure(s){s=s||S;if(!s)return s;if(!s.wf||typeof s.wf!=='object'||Array.isArray(s.wf))s.wf={};var w=s.wf;w.v=1;if(!w.met||typeof w.met!=='object'||Array.isArray(w.met))w.met={};
-  Object.keys(w.met).forEach(function(k){var r=w.met[k];if(!r||typeof r!=='object'){delete w.met[k];return;}r.fights=Math.max(0,Number(r.fights)||0);r.y=Number(r.y)||0;if(typeof r.n!=='string')r.n=k;});return s;}
+  Object.keys(w.met).forEach(function(k){var r=w.met[k];if(!r||typeof r!=='object'){delete w.met[k];return;}r.fights=Math.max(0,Number(r.fights)||0);r.y=Number(r.y)||0;if(typeof r.n!=='string')r.n=k;if(s.killed&&s.killed[k]!=null&&r.out!=='killed'){r.out='killed';r.rel='';}});return s;}
 function wfRec(id){wfEnsure();return S.wf.met[id]||null;}
 function wfNote(F,w,y,fv,out,rel){var f=F.f;if(!f.id||F.generic)return null;wfEnsure();var m=S.wf.met,r=m[f.id];
   if(!r){r=m[f.id]={n:f.n,v:f.v,w:w.id,y:y,out:out,rel:rel||'',fights:0,front:fv,t:F.p?F.p.title:''};var ks=Object.keys(m);if(ks.length>60){ks.sort(function(a,b){return m[a].y-m[b].y;});delete m[ks[0]];}}
@@ -6748,7 +6893,7 @@ function wmRear(w,lead){var m=wmEnsure(w);if(!m)return;if(lead){var lo=null;Obje
 function wfFrontModal(w,y,ps){if(typeof addMerit==='function')addMerit(1);wQ(wfFrontBuild(w,y,ps));}
 /* ---- wiring ---- */
 if(typeof wEvent==='function'&&!wEvent.wf){var wfEv0=wEvent;wEvent=function(w,y,ps){if(!S||!S.alive||RANK_IDX[S.rank]<2||!w||!w.id)return wfEv0.apply(this,arguments);try{return wfFrontModal(w,y,ps);}catch(e){return wfEv0.apply(this,arguments);}};wEvent.wf=1;}
-if(typeof ksKill==='function'&&!ksKill.wf){var wfK0=ksKill;ksKill=function(c,o){var r=wfK0.apply(this,arguments);try{var id=o&&((o.en&&o.en.wf)||o.cid);if(id&&S.alive!==undefined){S.killed[id]=curYear();wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?10:4,'you killed '+(WF_BY[id]?WF_BY[id].n:'their commander'));wfEnsure();var m=S.wf.met[id];if(m){m.out='killed';m.rel='';}}}catch(e){}return r;};ksKill.wf=1;}
+if(typeof ksKill==='function'&&!ksKill.wf){var wfK0=ksKill;ksKill=function(c,o){var r=wfK0.apply(this,arguments);try{var id=o&&((o.en&&(o.en.wf||o.en.cid))||o.cid);if(id&&S.alive!==undefined){S.killed[id]=curYear();wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?10:4,'you killed '+(WF_BY[id]?WF_BY[id].n:'their commander'));wfEnsure();var m=S.wf.met[id];if(m){m.out='killed';m.rel='';}}}catch(e){}return r;};ksKill.wf=1;}
 if(typeof ksSpare==='function'&&!ksSpare.wf){var wfS0=ksSpare;ksSpare=function(c,o){var r=wfS0.apply(this,arguments);try{var id=o&&o.en&&o.en.wf;if(id){wfEnsure();var m=S.wf.met[id],sp=S.ks&&S.ks.sp&&S.ks.sp[S.ks.sp.length-1];wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?4:2,'you spared '+(WF_BY[id]?WF_BY[id].n:'a foe'));if(m){m.out='spared';m.rel=sp&&sp.f==='grudge'?'grudge':sp&&sp.f==='rival'?'rival':'respect';}}}catch(e){}return r;};ksSpare.wf=1;}
 /* a spared canon foe who has since died must not "return" (Kill or Spare would put a dead person in S.npc): cancel the return before ksYear rolls it */
 if(typeof ksYear==='function'&&!ksYear.wf){var wfKY=ksYear;ksYear=function(){try{if(S&&S.ks&&Array.isArray(S.ks.sp)){var y=curYear();S.ks.sp.forEach(function(sp){if(!sp||sp.dead)return;var sid=sp.id||(typeof ksNameId==='function'?ksNameId(sp.n):'');if(!sid)return;var f=WF_BY[sid];if((S.killed&&S.killed[sid]!=null)||(f?!wfAlive(f,y):(TL[sid]&&!canonAlive(sid,y)))){sp.dead=1;if(!sp.ret)sp.f='';}});}}catch(e){}return wfKY.apply(this,arguments);};ksYear.wf=1;window.ksYear=ksYear;}
@@ -6793,6 +6938,8 @@ function wmFoes(w){var L=(w&&WM_FOES[w.id])||WM_FOES.ww1;return L.filter(functio
 function wmBossOf(v,y){y=y==null?curYear():y;var V=VILLAGES[v]||{n:v,kage:'Kage'},k=null;try{k=typeof kageOf==='function'?kageOf(v,y):null;}catch(e){k=null;}
   var c=k&&k.c,killed=c&&S.killed&&typeof S.killed==='object'&&S.killed[c.id]!=null;
   if(c&&!killed)return {id:c.id,name:c.name,title:k.title||V.kage,v:v,tier:c.tier||'S',techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[]};
+  var sub=typeof pickCanon==='function'?(pickCanon({village:v,minTier:'A',minAge:22,allowKage:false,year:y})||pickCanon({village:v,minAge:20,allowKage:false,year:y})):null;
+  if(sub)return {id:sub.id,name:sub.name,title:V.kage||'Kage',v:v,tier:sub.tier||'S',techs:(sub.techs||[]).filter(function(t){return D.techs[t];}),kg:sub.kg||[]};
   return {id:null,name:'The '+(V.kage||'Kage')+' of '+(V.n||v),title:V.kage||'Kage',v:v,tier:'S',techs:[],kg:[]};}
 function wmPow(b,y){var f=1;if(b.id&&window.CA){try{f=CA.fine?CA.fine(b.id,y):CA.power(b.id,y);}catch(e){f=1;}}f=wmN(f,1);return clamp(f,0.4,1);}
 function wmEnemy(b,ph){var y=curYear(),f=wmPow(b,y),av=S.stats&&typeof avgStat==='function'?wmN(avgStat(),50):50;
@@ -6846,8 +6993,8 @@ function wmYear(){if(!S||!S.alive)return;wmoEnsure(S);var y=curYear(),w=wmWar(y)
     wmQ({title:'👑 The enemy Kage takes the field',tag:w.n,text:(wmIsKage()?'Your scouts report '+b.name+' leading '+vname(vs)+'’s main force in person. As Kage you could meet them yourself.':b.name+', '+b.title+' of '+vname(vs)+', has broken through the front. Only someone of your rank can stop them.'),choices:[
       {text:'⚔️ Challenge '+b.name,fn:function(){S.wm.by=-999;wmBoss(vs);}},{text:'🛡️ Hold your position',fn:function(){log('🛡️ You let '+b.name+' pass and hold your sector.','info');}}]});return;}
   var rv=Object.keys(S.wm.rev).filter(function(v){return y-S.wm.rev[v]>=1&&y-S.wm.rev[v]<=12;});
-  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50};S.wm.revY=y;WM_STAT.revenge++;
-    en.name=vname(v)+' avenger: '+en.name;var sp={kind:'mission',title:'🗡️ Revenge raid from '+vname(v),enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed by '+vname(v)+' avengers',noKS:true,
+  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof canonEnemy==='function'?canonEnemy('A',{village:v,minTier:'A',minAge:18,allowKage:false}):(typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50});S.wm.revY=y;WM_STAT.revenge++;
+    en.name=en.canon?(en.name+' ('+vname(v)+')'):(vname(v)+' avenger: '+en.name);var sp={kind:'mission',title:'🗡️ Revenge raid from '+vname(v),enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed by '+vname(v)+' avengers',noKS:true,
       onEnd:function(res){if(!S.alive)return;if(res==='win'){S.rep=wmN(S.rep,0)+2;log('🗡️ You cut down the '+vname(v)+' avengers sent for the Kage-slayer.','good');}else log('🗡️ '+vname(v)+' avengers nearly had you. They will be back.','bad');}};
     wmQ({title:'🗡️ '+vname(v)+' wants revenge',text:'Shinobi from '+vname(v)+' have come for the one who killed their Kage.',choices:[{text:'Fight them',fn:function(){if(wmSpy)wmSpy({combatSpec:sp});fight(sp);}},{text:'Go into hiding for a while',fn:function(){S.happiness=clamp(wmN(S.happiness,50)-5,0,100);log('🗡️ You lie low until the '+vname(v)+' hunters move on.','info');}}]});return;}
   var live=S.rivals.filter(function(r){if(r.done)return false;if(r.id&&typeof canonAlive==='function'&&!canonAlive(r.id,y)){r.done='died';log('🕯️ Your rival '+r.name+' has died. The feud dies with them.','info');return false;}return y-r.last>=1;});
@@ -6876,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.115';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.116';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7280,9 +7427,9 @@ function socCanonFamily(){
   var used=0;
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
-  if(dads.length&&R()<0.55){var d=pickA(dads),fa=socFam('f_father');if(fa)put(fa,d);}
-  if(moms.length&&R()<0.45){var m=pickA(moms),mo=socFam('f_mother');if(mo)put(mo,m);}
-  if(sibs.length&&R()<0.45){var s=pickA(sibs),sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
+  if(dads.length){var d=pickA(dads),fa=socFam('f_father');if(fa)put(fa,d);}
+  if(moms.length){var m=pickA(moms),mo=socFam('f_mother');if(mo)put(mo,m);}
+  if(sibs.length){var s=pickA(sibs),sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var id='f_sibc',nf={id:id,sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};
       (S.tree[S.myNode].parents||[]).forEach(function(p){if(S.tree[p])S.tree[p].kids.push(nid);});put(nf,s);}}
@@ -7295,10 +7442,14 @@ function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
   if(!hasPartner()||S.partner.status!=='married'){
     if(S.partner&&S.partner.alive&&S.partner.status==='dating'){log('💔 You ended things with '+S.partner.name+' for the alliance.','bad');S.partner=null;}
-    var p=genCandidate();p.clan=cl;p.sex=sx;p.name=nameFor(sx)+' '+c.name;p.village=(c.villages[0]||{}).id||S.village;p.blood={};p.blood[cl]=100;p.purity=100;p.age=clamp(S.age+ri(-6,3),18,60);p.rel=30;p.status='dating';p.pers=pickA(['dutiful','proud','gentle','reserved','fierce']);p.alliance=cl;
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(16,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:16,excludeIds:famIds})):null;
+    var p=genCandidate();p.clan=cl;p.sex=sx;p.name=cc?cc.name:(nameFor(sx)+' '+c.name);if(cc){p.charId=cc.id;p.canon=1;p.kg=(cc.kg||[]).slice();}else{delete p.charId;delete p.canon;}p.village=(cc&&cc.village)||(c.villages[0]||{}).id||S.village;p.blood={};p.blood[cl]=100;p.purity=100;p.age=(cc&&charAgeIn(cc,curYear()))||clamp(S.age+ri(-6,3),18,60);p.rel=30;p.status='dating';p.pers=pickA(['dutiful','proud','gentle','reserved','fierce']);p.alliance=cl;
     S.partner=p;S.cands=[];marry(true);log('💍 For the alliance you married '+p.name+' of the '+c.name+' clan. You can find them under People → Partner and in your family tree.','good');return p.name;}
   var rel=S.kids.filter(function(k){return k.alive&&k.age>=16&&!k.spouse;})[0]||S.family.filter(function(f){return f.alive&&f.sib&&f.age>=16&&!f.spouse;})[0];
-  if(rel){var sx2=sexOf(rel)==='f'?'m':'f',sp=nameFor(sx2)+' '+c.name;rel.spouse={name:sp,clan:cl,sex:sx2};
+  if(rel){var sx2=sexOf(rel)==='f'?'m':'f',famIds2=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var cc2=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx2,minAge:Math.max(16,rel.age-12),maxAge:rel.age+12,excludeIds:famIds2})||pickCanon({clan:cl,sex:sx2,minAge:16,excludeIds:famIds2})):null;
+    var sp=cc2?cc2.name:(nameFor(sx2)+' '+c.name);rel.spouse={name:sp,clan:cl,sex:sx2,charId:cc2?cc2.id:null,canon:cc2?1:0};
     var nd=rel.node&&S.tree[rel.node];if(nd){var sid='n_'+uid();S.tree[sid]={id:sid,name:sp,clan:cl,gen:nd.gen,parents:[],spouse:rel.node,kids:[],alive:true,age:rel.age+ri(-3,3)};nd.spouse=sid;}
     log('💍 For the alliance, your '+(rel.role?rel.role.toLowerCase():PN(rel).son)+' '+rel.name+' married '+sp+' of the '+c.name+' clan.','good');return sp;}
   log('💍 The '+c.name+' clan accepted the alliance; a match will be arranged when someone in your family comes of age.','info');S.flags.allianceDue=cl;return null;}
@@ -7522,7 +7673,7 @@ function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
 function wdMyFront(){var w=wdEnsure(),r=null;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(x.fronts[v].me&&x.fronts[v].meY===curYear())r=[x,v];});});return r;}
 var _wdAct0=wdAct;wdAct=function(a,v,arg){if(a==='front'){var w=wdEnsure(),x=w.wars.filter(function(q){return q.id===arg;})[0];if(!x||wdMyFront())return;var fr=x.fronts[v];fr.me=1;fr.meY=curYear();
   wdLog((wdIsKage()?'👑 You take the field':'🎒 You are posted')+' at the '+vname(v)+' front for the year.','info');save();modalOn=false;nextModal();wdFrontFight(x,v);return;}return _wdAct0(a,v,arg);};
-function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=genEnemy(rk);en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
+function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minAge:16,allowKage:false}):genEnemy(rk);if(!en.canon)en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
   fight({kind:'mission',rank:rk,title:'⚔️ War front — '+en.name,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed at the '+vname(v)+' front',onEnd:function(res){if(fr.done)return;fr.s=clamp(fr.s+(res==='win'?7:res==='lose'?-5:0),0,100);}});}
 /* ----- yearly world ----- */
 function wdYear(){
@@ -7791,8 +7942,13 @@ var _uzAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_uzAge.apply(this,argume
 function khEnsure(){var c=S.ch;if(!c||typeof c!=='object')c=S.ch={treasury:0,grounds:0,library:0,power:40,army:0,absorbed:[]};
   if(c.apY!==curYear()){c.apY=curYear();c.ap=3;}if(!Array.isArray(c.absorbed))c.absorbed=[];return c;}
 function khIsHead(){return !!(S&&p4has(S,'clan_head'));}
-function khHeadChar(){var y=curYear();return D.chars.filter(function(c){return c.clan===S.clan&&/head|leader|patriarch|matriarch/i.test(c.role||'')&&canonAlive(c.id,y)&&charAgeIn(c,y)>=25&&!(S.killed&&S.killed[c.id]!=null);})[0]||null;}
-function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A'),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
+function khHeadChar(){var y=curYear();var explicit=D.chars.filter(function(c){return c.clan===S.clan&&/head|leader|patriarch|matriarch/i.test(c.role||'')&&canonAlive(c.id,y)&&charAgeIn(c,y)>=25&&!(S.killed&&S.killed[c.id]!=null);})[0]||null;
+  if(explicit)return explicit;
+  if(S.clan&&S.clan!=='clanless'&&typeof pickCanon==='function'){
+    return pickCanon({clan:S.clan,minAge:22,minTier:'A',allowKage:false,year:y})||pickCanon({clan:S.clan,minAge:18,allowKage:false,year:y});
+  }
+  return null;}
+function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A',{generic:1}),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
   if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:en.base,dmgBonus:-0.22,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
   en.name='Head of the '+cname(S.clan);en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
   try{var ids=[];(CLAN[S.clan].nodes||[]).forEach(function(n){(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&T.g==='off'&&'BA'.indexOf(T.r)>=0)ids.push(t);});});if(ids.length)en.techs=ids.slice(0,6);}catch(e){}
@@ -7823,7 +7979,10 @@ function khFac(){var c=khEnsure();if(!c.fac||typeof c.fac!=='object'){var b=Math
 function khF(k,d){var f=khFac();f[k]=clamp((f[k]||50)+d,0,100);}
 function khBlv(x){return x===true?1:(+x||0);}
 function khIncome(){var c=khEnsure();khFac();return Math.round((1500+c.power*120+c.absorbed.length*2000+c.mem*25)*[0.6,1,1.5][c.tax]);}
-function khTm(){var c=khEnsure();if(!c.tm||c.tm.y!==curYear()){var sx=R()<0.5?'m':'f';c.tm={y:curYear(),name:(typeof nameFor==='function'?nameFor(sx):'A member')+' '+cname(S.clan),
+function khTm(){var c=khEnsure();if(!c.tm||c.tm.y!==curYear()){
+  var ex=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);if(S.partner&&S.partner.charId)ex.push(S.partner.charId);
+  var tc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})||pickCanon({village:S.village,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})):null;
+  var sx=R()<0.5?'m':'f';c.tm={y:curYear(),cid:tc?tc.id:null,name:tc?tc.name:((typeof nameFor==='function'?nameFor(sx):'A member')+' '+cname(S.clan)),
   crime:pickA(['picked a fight with a Hyūga patrol','sold a clan scroll to a merchant','insulted the elders at the new-year rite','deserted a clan mission','dueled a cousin and crippled him','was caught stealing from the clan treasury'])};}return c.tm;}
 function khHeirs(){return (S.kids||[]).concat(S.family||[]).filter(function(f){return f.alive&&(f.kid||f.sib||/Son|Daughter|Brother|Sister/.test(f.role||''));});}
 function khMarryOpts(){return khRivals().concat(['clan_hyuga','clan_nara','clan_akimichi','clan_yamanaka','clan_aburame']).filter(function(x,i,a){return CLAN[x]&&x!==S.clan&&a.indexOf(x)===i;});}
@@ -8536,7 +8695,9 @@ function khYear(){if(!S||!S.alive||!khIsHead())return;var c=khEnsure();
   if(R()<0.3)c.mem+=ri(1,3);
   if(c.sealed&&R()<0.12){S.clanStanding=clamp(S.clanStanding-6,0,100);log('🧿 Branch members gather in secret to curse the seal.','bad');}
   // someone strong enough may challenge you
-  if(S.age>=30&&R()<(S.clanStanding<40?0.18:0.06)+(f.el<25?0.08:0)){var en=genEnemy('A');en.name='Challenger from the '+cname(S.clan);en.lv=Math.max(S.level+ri(-4,6),20);
+  if(S.age>=30&&R()<(S.clanStanding<40?0.18:0.06)+(f.el<25?0.08:0)){
+    var cc=typeof pickCanon==='function'?(pickCanon({clan:S.clan,minTier:'B',minAge:18,maxAge:65,allowKage:false})||pickCanon({clan:S.clan,minAge:16,maxAge:68,allowKage:false})):null;
+    var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,'A'):genEnemy('A',{clan:S.clan});if(!cc)en.name='Challenger from the '+cname(S.clan);en.lv=Math.max(S.level+ri(-4,6),20);
     queueModal({title:'⚔️ A challenger',text:en.name+' says you are no longer strong enough to lead and demands a duel by old law.',choices:[{text:'⚔️ Accept',fn:function(){fight({kind:'duel',rank:'A',title:'👑 Defend the headship',enemy:en,lethal:false,onEnd:function(r){if(r==='win'){S.clanStanding=clamp(S.clanStanding+5,0,100);c.power=clamp(c.power+3,0,100);log('👑 You beat the challenger. Your rule stands.','good');}else{S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You lost the duel and with it the headship.','bad');}}});}},
       {text:'🏳️ Step down',fn:function(){S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('👑 You step down as clan head.','info');}}]});}}
 var _chAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_chAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{khYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
@@ -8570,7 +8731,7 @@ function stSave(id){if(!TL[id])return;stS();S.saved[id]=curYear();if(S.killed)de
 function stEnemy(name,cid,tier,lvAdj){tier=tier||'A';var c=cid&&CHAR[cid];
   var lv=Math.max(1,Math.round(TIER_LV[tier]*0.8+S.level*0.2)+(lvAdj||0));
   if(c)return {name:c.name,lv:lv,base:TIER_STAT[tier],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,canon:1,tier:tier};
-  var e=genEnemy(tier);e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
+  var e=genEnemy(tier,{generic:1});e.name=name;e.lv=lv;e.tier=e.tier||tier;return e;}
 function stFight(title,en,rank,win,lose){fight({kind:'duel',rank:rank||en.tier||'A',title:title,enemy:en,lethal:false,onEnd:function(r){try{if(r==='win')win();else if(lose)lose();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 function stOk(t,x){log(t,x||'good');}
 function stModal(title,text,ch){queueModal({title:title,text:text,choices:ch.filter(Boolean)});}
@@ -8642,23 +8803,30 @@ var ST_EV=[
 {id:'ww4_edo',t:'The reanimated dead',y:[78,79],p:0.9,
  pre:function(){return S.village!=='village_none'&&S.age>=16&&stRk()>=2;},
  run:function(){var dead=(S.family||[]).filter(function(f){return f.alive===false;}),f=dead.length?pickA(dead):null;
-  var nm=f?f.name:pickA(['Hanzō of the Salamander','Kimimaro Kaguya','Mangetsu Hōzuki','Sakumo Hatake']);
+  var edoC=null;
+  if(!f){var y=curYear(),deadC=(D.chars||[]).filter(function(c){return c&&c.id&&TL[c.id]&&TL[c.id][0]<y&&!canonAlive(c.id,y)&&(!S.saved||!S.saved[c.id])&&c.id!==S.canonId;});
+    var hi=deadC.filter(function(c){return c.tier==='S'||c.tier==='A';});
+    edoC=hi.length?pickA(hi):(deadC.length?pickA(deadC):null);}
+  var nm=f?f.name:(edoC?edoC.name:pickA(['Hanzō of the Salamander','Kimimaro Kaguya','Mangetsu Hōzuki','Sakumo Hatake']));
+  var edoCid=f?(f.charId||null):(edoC?edoC.id:null);
   stModal('⚰️ Edo Tensei',(f?'Through the dust of the battlefield walks your '+f.role.toLowerCase()+', '+nm+', reanimated, with cracked skin and black eyes.':nm+' rises from a coffin on the battlefield, reanimated by Kabuto.'),[
-  {text:'⚔️ Fight and seal them',fn:function(){stFight('⚰️ '+nm+' (reanimated)',stEnemy(nm+' (reanimated)',null,'A',4),'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal the reanimated '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
+  {text:'⚔️ Fight and seal them',fn:function(){var en=stEnemy(nm+' (reanimated)',edoCid,'A',4);en.name=nm+' (reanimated)';stFight('⚰️ '+nm+' (reanimated)',en,'A',function(){S.rep+=12;gainXP(700,'story');stOk('⚰️ You seal the reanimated '+nm+'. '+(f?'You say goodbye a second time.':'One less nightmare on the field.'));});}},
   f?{text:'🗣️ Talk to them',fn:function(){S.trauma=Math.max(0,S.trauma-25);S.happiness=clamp(S.happiness+10,0,100);stOk('⚰️ '+nm+' tells you they are proud of you before the sealing team arrives.');}}:null]);}},
 {id:'kiri_purge',t:'The Bloody Mist',y:[55,70],p:0.35,
  pre:function(){return S.village==='village_kiri'&&S.age>=8&&(Object.keys(S.kg||{}).length>0||(CLAN[S.clan]&&(CLAN[S.clan].kg||[]).length));},
  run:function(){stModal('🌫️ Bloodline purge','The Mizukage has ordered the hunt of bloodline users. Hunter-nin search house by house.',[
   {text:'🫥 Hide your bloodline',fn:function(){S.happiness=clamp(S.happiness-15,0,100);stOk('🌫️ You hide your bloodline and survive the purge years.','info');}},
-  {text:'🗡️ Join the rebellion',fn:function(){stFight('🌫️ Kiri hunter-nin',stEnemy('Kiri hunter-nin',null,'B',2),'B',function(){S.arc.f.kiriRebel=1;S.rep+=10;stOk('🌫️ You join the rebels. When the Bloody Mist ends, they remember you.');},function(){S.health=clamp(S.health-30,1,100);stOk('🌫️ You escape the hunters, wounded.','bad');});}}]);}},
+  {text:'🗡️ Join the rebellion',fn:function(){var h=typeof canonEnemy==='function'?canonEnemy('B',{village:'village_kiri',minTier:'B',minAge:16,allowKage:false,lvAdj:2},'Kiri hunter-nin'):stEnemy('Kiri hunter-nin',null,'B',2);stFight('🌫️ '+h.name,h,'B',function(){S.arc.f.kiriRebel=1;S.rep+=10;stOk('🌫️ You join the rebels. When the Bloody Mist ends, they remember you.');},function(){S.health=clamp(S.health-30,1,100);stOk('🌫️ You escape the hunters, wounded.','bad');});}}]);}},
 {id:'missing_nin',t:'Life on the run',y:[0,200],p:0.3,
  pre:function(){return S.village==='village_none'&&S.age>=16;},
  run:function(){stModal('🧭 Bounty hunters','Your face is in a bingo book. Two hunters wait at the inn.',[
-  {text:'⚔️ Fight them',fn:function(){stFight('🧭 Bounty hunters',stEnemy('Bounty hunter',null,'B',2),'B',function(){S.ryo+=ri(3000,9000);stOk('🧭 You take their purse instead.');});}},
+  {text:'⚔️ Fight them',fn:function(){var bh=typeof canonEnemy==='function'?canonEnemy('B',{minTier:'B',minAge:16,allowKage:false,lvAdj:2},'Bounty hunter'):stEnemy('Bounty hunter',null,'B',2);stFight('🧭 '+bh.name,bh,'B',function(){S.ryo+=ri(3000,9000);stOk('🧭 You take their purse instead.');});}},
   {text:'💰 Pay them off',fn:function(){S.ryo=Math.max(0,S.ryo-5000);stOk('🧭 Money buys you another year.','info');}}]);}},
 {id:'sensei',t:'Your own Genin team',y:[0,200],p:0.3,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=22&&S.age<=55;},
- run:function(){var st=[nameFor('m'),nameFor('f'),nameFor(R()<0.5?'m':'f')];S.arc.f.students=st;
+ run:function(){var picks=typeof pickCanon==='function'?pickCanon({village:S.village,minAge:8,maxAge:16,allowKage:false,count:3}):[];
+  if(picks.length<3&&typeof pickCanon==='function'){var rawM=pickCanon({village:S.village,minAge:6,maxAge:18,allowKage:false,excludeIds:picks.map(function(c){return c.id;}),count:3});var more=Array.isArray(rawM)?rawM:(rawM?[rawM]:[]);picks=picks.concat(more).slice(0,3);}
+  var st=picks.map(function(c){return c.name;});while(st.length<3)st.push(nameFor(st.length%2?'f':'m'));S.arc.f.students=st;S.arc.f.studentIds=picks.map(function(c){return c.id;});
   stModal('🔔 Jōnin sensei','You are given three new Genin: '+st.join(', ')+'. How do you test them?',[
   {text:'🔔 The bell test',fn:function(){gainXP(300,'story');S.rep+=5;stOk('🔔 They fail, then learn teamwork. You pass them.');}},
   {text:'💪 Hard training from day one',fn:function(){gainXP(300,'story');stOk('🔔 Your Genin hate you for a year and love you after.');}},
@@ -8741,14 +8909,16 @@ var ST_EV=[
   {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ Suna marches with Sound. It ends in disaster.','info');}}]);}},
 {id:'rival',t:'An Academy rival',y:[0,200],p:1,
  pre:function(){return S.age>=8&&S.age<=11&&stRk()>=1&&!S.arc.f.rival;},
- run:function(){var sx=R()<0.5?'m':'f',n=nameFor(sx);S.arc.f.rival={n:n,w:0,l:0,y:S.age};
+ run:function(){var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+  var rc=typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:Math.max(5,S.age-5),maxAge:S.age+5,allowKage:false,excludeIds:famIds})||pickCanon({village:S.village,minAge:Math.max(5,S.age-8),maxAge:S.age+8,allowKage:false,excludeIds:famIds})):null;
+  var n=rc?rc.name:nameFor(R()<0.5?'m':'f');S.arc.f.rival={n:n,cid:rc?rc.id:null,w:0,l:0,y:S.age};
   stModal('🥊 A rival','At the Academy, '+n+' decides you are the one to beat.',[
   {text:'🥊 Accept the rivalry',fn:function(){stOk('🥊 '+n+' is your rival now.');}},
   {text:'🤝 Offer friendship',fn:function(){S.arc.f.rival.friend=1;stOk('🥊 '+n+' laughs, but shakes your hand.');}}]);}}
 ];
 /* rival rematches every few years until one of you is clearly ahead */
-function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age-r.y<5||R()>0.15)return;if((r.w||0)+(r.l||0)>=4){r.end=1;return;} /* v0.5.38 (Tiku): rivals much rarer, at most 4 meetings */r.y=S.age;
-  var en=stEnemy(r.n+' (your rival)',null,S.level>=50?'A':S.level>=25?'B':'C',ri(0,4));
+function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age-r.y<5||R()>0.15)return;if(r.cid&&!canonAlive(r.cid,curYear())){r.dead=1;return;}if((r.w||0)+(r.l||0)>=4){r.end=1;return;} /* v0.5.38 (Tiku): rivals much rarer, at most 4 meetings */r.y=S.age;
+  var en=stEnemy(r.n+' (your rival)',r.cid||null,S.level>=50?'A':S.level>=25?'B':'C',ri(0,4));en.name=r.n+' (your rival)';
   stModal('🥊 '+r.n+' again',r.n+' blocks your road. “'+(r.friend?'Friendly spar?':'This time I win.')+'”',[
    {text:'⚔️ Fight',fn:function(){stFight('🥊 '+r.n,en,en.tier,function(){r.w++;S.rep+=3;if(r.w>=3&&!r.friend){r.end=1;stOk('🥊 After a third loss '+r.n+' becomes your sworn nemesis and leaves the village.','info');}else stOk('🥊 You beat '+r.n+' ('+r.w+'-'+r.l+').');},function(){r.l++;stOk('🥊 '+r.n+' wins this one ('+r.w+'-'+r.l+').','info');});}},
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
@@ -8947,15 +9117,16 @@ var _rmCourt=courtChar;courtChar=function(id){var r=_rmCourt.apply(this,argument
 socCanonFamily=function(){
   if(!S||S.clan==='clanless'||S.flags.canonFam!=null)return;S.flags.canonFam=0;var by=S.by,pool=D.chars.filter(function(c){return c.clan===S.clan&&c.cls==='canon'&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null);});
   function age(c){return charAgeIn(c,by);}
-  var dads=pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=45;}),moms=pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=42;});
-  var sibs=pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
+  var dads=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'m',minAge:20,maxAge:48,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=48;});
+  var moms=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'f',minAge:19,maxAge:45,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=45;});
+  var sibs=typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:1,maxAge:12,year:by,count:20}):pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
   var used=0,old={};S.family.forEach(function(f){old[f.id]=f.name;});
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
-  // canon couples stay together: if one parent is canon, prefer their canon partner
-  var d=null,m=null;if(dads.length&&R()<0.85){d=pickA(dads);var fa=socFam('f_father');if(fa)put(fa,d);}
-  if(moms.length&&R()<0.8){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:pickA(moms);var mo=socFam('f_mother');if(mo)put(mo,m);}
-  if(sibs.length&&R()<0.7){var s=pickA(sibs),sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
+  // canon couples stay together: if one parent is canon, prefer their canon partner (100% deterministic, no coin flips)
+  var d=null,m=null;if(dads.length){d=dads[0];var fa=socFam('f_father');if(fa)put(fa,d);}
+  if(moms.length){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
+  if(sibs.length){var s=sibs[0],sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var nf={id:'f_sibc',sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};
       (S.tree[S.myNode].parents||[]).forEach(function(p){if(S.tree[p])S.tree[p].kids.push(nid);});put(nf,s);}}
@@ -9639,10 +9810,12 @@ function swYear(){if(!S||!S.alive)return;var s=swS(),y=curYear(),pending=false;
       queueModal({title:'⚔️ A fellow swordsman',text:oh.n+', who carries '+swName(ok)+', finds you at the training grounds. "Seven swords, and only one can be the best. Shall we find out?"',choices:[
         {text:'⚔️ Spar with '+oh.n,fn:function(){stFight('⚔️ Spar: '+oh.n,swEnemy(ok,oh),null,function(){gainXP(300,'swordsman spar');S.rep+=5;stOk('⚔️ You beat '+oh.n+' in a spar. The other swordsmen talk about it for weeks.');},function(){stOk('⚔️ '+oh.n+' wins the spar and grins. "Again next year."','info');});}},
         {text:'🍶 Share a drink instead',fn:function(){stOk('🍶 You and '+oh.n+' trade stories of old swordsmen. Comrades, for now.','info');}}]});}
-    else if(R()<0.07){var chal=pickA(['Kiri','Mist','Blood'])+' '+pickA(['Ryūgo','Kaname','Shiori','Tetsu','Nagare','Mizore','Hōzan','Sazanami']);pending=true;
+    else if(R()<0.07){var heldIds=others.map(function(x){var h=swHolder(x);return h&&h.cid;}).filter(Boolean);
+      var cc=typeof pickCanon==='function'?(pickCanon({village:'village_kiri',minTier:'B',minAge:15,maxAge:60,allowKage:false,excludeIds:heldIds})||pickCanon({village:'village_kiri',minAge:14,allowKage:false,excludeIds:heldIds})):null;
+      var chal=cc?cc.name:(pickA(['Kiri','Mist','Blood'])+' '+pickA(['Ryūgo','Kaname','Shiori','Tetsu','Nagare','Mizore','Hōzan','Sazanami']));pending=true;
       var hunted=!swKiri();
-      queueModal({title:hunted?'🌫️ Kiri hunters':'⚔️ A challenger',text:hunted?'Hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.':'A young Kiri ninja, '+chal+', challenges you for '+SW_LIST[k].n+'. By swordsman custom you cannot refuse without shame.',choices:[
-        {text:'⚔️ Fight',fn:function(){var en=stEnemy(hunted?'Kiri hunter-nin':chal,null,'A');stFight(hunted?'🌫️ Kiri hunter-nin':'⚔️ Challenger: '+chal,en,'A',function(){gainXP(250,'sword defended');S.rep+=6;stOk(SW_LIST[k].e+' You keep '+SW_LIST[k].n+'.');},function(){swLose(hunted?'Kirigakure':chal,'You lose the fight.');});}},
+      queueModal({title:hunted?'🌫️ Kiri hunters':'⚔️ A challenger',text:hunted?(cc?cc.name+' and hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.':'Hunter-nin from Kirigakure have tracked you down. They want '+SW_LIST[k].n+' back.'):'A Kiri shinobi, '+chal+', challenges you for '+SW_LIST[k].n+'. By swordsman custom you cannot refuse without shame.',choices:[
+        {text:'⚔️ Fight',fn:function(){var en=stEnemy(cc?cc.name:(hunted?'Kiri hunter-nin':chal),cc?cc.id:null,'A');stFight(hunted?'🌫️ '+(cc?cc.name:'Kiri hunter-nin'):'⚔️ Challenger: '+chal,en,'A',function(){gainXP(250,'sword defended');S.rep+=6;stOk(SW_LIST[k].e+' You keep '+SW_LIST[k].n+'.');},function(){swLose(cc?cc.name:(hunted?'Kirigakure':chal),'You lose the fight.');});}},
         hunted?null:{text:'🏳️ Hand over the sword',fn:function(){S.rep=Math.max(0,S.rep-10);swLose(chal,'You give up the sword without a fight.');}}].filter(Boolean)});}
     return;}
   if(s.ask===S.age)return;
@@ -10056,7 +10229,9 @@ function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr|
 function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if(typeof addMerit==='function')addMerit(1);
   log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
 function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
-  var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),en=genEnemy(rk),V=VILLAGES[v]||{};en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
+  var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),V=VILLAGES[v]||{};
+  var en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
+  if(!en.canon)en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
   wtFight({kind:'mission',rank:rk,title:'⚔️ War mission — attack on '+r[1]+' '+(WR_TER[r[4]]||''),enemy:en,lethal:true,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
     onEnd:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res);save();}});
   save();}
@@ -10072,7 +10247,9 @@ function wtKeys(war){var t=wtS();if(t.keys[war.k])return t.keys[war.k];var y=cur
   for(var i=0;i<8;i++){var v=vs[i%vs.length],c=null;
     var cand=D.chars.filter(function(x){if(x.village!==v||used[x.id]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
       if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var k=kageOf(v,y);return !(k&&k.c&&k.c.id===x.id);});
-    if(cand.length&&R()<0.7)c=pickA(cand);
+    if(!cand.length)cand=D.chars.filter(function(x){if(x.village!==v||used[x.id])return false;var a=charAgeIn(x,y);if(a==null||a<14||a>70||!canonAlive(x.id,y))return false;
+      if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var k=kageOf(v,y);return !(k&&k.c&&k.c.id===x.id);});
+    if(cand.length)c=pickA(cand);
     if(c){used[c.id]=1;L.push({id:c.id,cid:c.id,n:c.name,ep:'',v:v,t:c.tier,dead:0});}
     else{var sx=R()<0.5?'f':'m',sn=wtSurname(v);L.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_'+i,n:nameFor(sx)+(sn?' '+sn:''),ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(i),dead:0});}}
   t.keys[war.k]=L;return L;}
@@ -10213,8 +10390,14 @@ WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;
    their rank's HP and level instead of being tuned down to you, and can never roll "Rookie". Clan heads get a real name and are at
    least A-rank (a strong Jōnin). */
 function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,Math.round(TIER_LV[en.tier]*0.8+S.level*0.2));en.lv=Math.max(en.lv||1,lv);return en;}
-if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch&&!r.f.o.named){var c=r.f.n.replace(/^Clan head of the /,'').replace(/ clan$/,''),sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
-    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}catch(e){}return r;};}
+if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch){
+    if(r.f.cid&&(!canonAlive(r.f.cid,y)||charAgeIn(CHAR[r.f.cid],y)<12)){r.f.o.named=0;delete r.f.cid;if(r.f.o.baseN)r.f.n=r.f.o.baseN;}
+    if(!r.f.o.named){r.f.o.baseN=r.f.o.baseN||r.f.n;var c=r.f.o.baseN.replace(/^Clan head of the /,'').replace(/ clan$/,'');
+    var clObj=(D.clans||[]).filter(function(x){return x.name===c||x.name===c+' clan';})[0];
+    var cc=typeof pickCanon==='function'?((clObj?pickCanon({clan:clObj.id,minAge:20,allowKage:false,year:y}):null)||pickCanon({village:fv,minTier:'A',minAge:20,allowKage:false,year:y})):null;
+    if(cc){r.f.n=cc.name+', head of the '+c+' clan';r.f.cid=cc.id;r.f.o.named=1;r.p=wfProf(r.f,y);}
+    else{var sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
+    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}}}catch(e){}return r;};}
 if(typeof wfEnemy==='function'){var _wtEn=wfEnemy;wfEnemy=function(F,w,fv,y,risk){var en=_wtEn.apply(this,arguments);try{if(F&&!F.generic&&F.f){var t=en.tier||'B';if(F.f.o&&F.f.o.ch&&'DCBAS'.indexOf(t)<3)t='A';wtTitled(en,t);
     if(F.f.o&&F.f.o.ch)en.name=en.name.replace(/, (Genin|Chūnin|Jōnin)\)$/,', clan head)');}}catch(e){if(window.SL_DEBUG)throw e;}return en;};}
 /* key shinobi and battle leaders */
@@ -10288,9 +10471,11 @@ function wtFK(){var t=wtS();if(!t.fk||typeof t.fk!=='object'||Array.isArray(t.fk
 function wtFrontKeys(war,v){var t=wtFK(),k=war.k+'#'+v,L=t.fk[k];var used=t.fu[war.k]=t.fu[war.k]||{};
   if(L)L=L.filter(function(q){return q.dead||!wtKeyBad(q,war);});else{L=[];(t.keys[war.k]||[]).forEach(function(q){if(q.dead&&q.v===v){L.push(q);used[q.n]=1;if(q.ep)used[q.ep]=1;}});}
   var y=curYear(),g=0;while(L.length<8&&g++<60){var i=L.length,c=null;
-    if(R()<0.6){var cand=D.chars.filter(function(x){if(x.village!==v||used[x.name]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
+    var cand=D.chars.filter(function(x){if(x.village!==v||used[x.name]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
       if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var kv=kageOf(v,y);if(kv&&kv.c&&kv.c.id===x.id)return false;if(!wtUzuOK()&&x.clan==='clan_uzumaki')return false;return !wtBadName(x.name);});
-      if(cand.length)c=pickA(cand);}
+    if(!cand.length)cand=D.chars.filter(function(x){if(x.village!==v||used[x.name])return false;var a=charAgeIn(x,y);if(a==null||a<14||a>70||!canonAlive(x.id,y))return false;
+      if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var kv=kageOf(v,y);if(kv&&kv.c&&kv.c.id===x.id)return false;if(!wtUzuOK()&&x.clan==='clan_uzumaki')return false;return !wtBadName(x.name);});
+    if(cand.length)c=pickA(cand);
     if(c){used[c.name]=1;L.push({id:'wtk_'+c.id+'_'+war.k.replace(/\W/g,''),cid:c.id,n:c.name,ep:'',v:v,t:c.tier,dead:0});continue;}
     var sx=R()<0.5?'f':'m',sn=wtSurname(v),n=nameFor(sx)+(sn?' '+sn:''),ep=pickA(WT_EP2.filter(function(e){return !used[e];}))||pickA(WT_EP2);if(used[n]||wtBadName(n)||(sn&&n.split(' ')[0]===sn))continue;
     used[n]=1;used[ep]=1;L.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_'+v.replace('village_','')+'_'+i+'_'+(t.kgen=(t.kgen||0)+1),n:n,ep:ep,v:v,t:'SSAAABBB'.charAt(i),dead:0});}
@@ -10582,19 +10767,42 @@ function cvMyRole(s){s=s||S;if(!s||!s.alive)return null;if(s.rank==='kage')retur
   if((s.age||0)>=61&&(s.rank==='jonin'||s.rank==='spjonin')&&s.villageStanding>=60)return 'elder';
   if(p4has(s,'clan_head'))return 'clan_head';if(p4lead(s))return 'post';if(s.rank==='jonin')return 'jonin';if(s.rank==='spjonin')return 'spjonin';return null;}
 function cvSeat(s){var r=cvMyRole(s);return r==='kage'||r==='elder'||r==='clan_head'||r==='post';}
-function cvMkMember(role,v,clan){var sx=R()<0.5?'m':'f',cl=clan||pickA(kpList(S).concat(['clanless']))||'clanless';
+function cvMkMember(role,v,clan,usedIds){var sx=R()<0.5?'m':'f',cl=clan||pickA(kpList(S).concat(['clanless']))||'clanless';
   var f=role==='clan_head'?'clan':role==='elder'?pickA(['trad','trad','hawk','dove']):role==='kage'?(CV_KFAC[v]||'trad'):pickA(['hawk','dove','clan','trad']);
   if(role==='clan_head'&&R()<0.25)f=pickA(['trad','hawk','dove']);
-  return {n:nameFor(sx)+(cl&&cl!=='clanless'?' '+cname(cl):''),role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:cl,y:curYear()};}
+  var ex=usedIds||[];
+  if(role!=='kage'&&typeof pickCanon==='function'){
+    var cc=null;
+    if(role==='clan_head'&&cl&&cl!=='clanless'){
+      cc=pickCanon({village:v,clan:cl,role:/head|leader|patriarch|matriarch/i,minAge:20,allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,clan:cl,minAge:18,allowKage:false,excludeIds:ex})
+        ||pickCanon({clan:cl,minAge:18,allowKage:false,excludeIds:ex});
+    }else if(role==='elder'){
+      cc=pickCanon({village:v,minAge:35,minTier:'A',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:30,allowKage:false,excludeIds:ex});
+    }else if(role==='post'){
+      cc=pickCanon({village:v,minAge:20,minTier:'A',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:18,minTier:'B',allowKage:false,excludeIds:ex});
+    }else{
+      cc=pickCanon({village:v,minAge:16,minTier:'B',allowKage:false,excludeIds:ex})
+        ||pickCanon({village:v,minAge:14,allowKage:false,excludeIds:ex});
+    }
+    if(cc){
+      if(Array.isArray(usedIds))usedIds.push(cc.id);
+      return {n:cc.name,cid:cc.id,canon:1,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:(cc.clan&&CLAN[cc.clan])?cc.clan:cl,y:curYear()};
+    }
+  }
+  var nm=role==='kage'?((S.pol&&S.pol.kage)||((VILLAGES[v]||{}).kage||'Kage')):(nameFor(sx)+(cl&&cl!=='clanless'?' '+cname(cl):''));
+  return {n:nm,role:role,w:CV_ROLE[role][1],f:f,op:clamp(40+ri(-10,15),0,100),cl:cl,y:curYear()};}
 function cvEnsure(){if(!S||!S.village||S.village==='village_none')return null;var c=S.cv;
   if(!c||typeof c!=='object'||c.v!==S.village||!Array.isArray(c.m)){c=S.cv={v:S.village,m:[],fac:{hawk:50,dove:50,clan:50,trad:50},log:[],owe:null,peY:-1,act:{}};}
   if(!c.fac||typeof c.fac!=='object')c.fac={hawk:50,dove:50,clan:50,trad:50};Object.keys(CV_FAC).forEach(function(f){c.fac[f]=clamp(Math.round(cvNum(c.fac[f],50)),0,100);});
   if(!Array.isArray(c.log))c.log=[];if(!c.act||typeof c.act!=='object')c.act={};c.peY=cvNum(c.peY,-1);
   c.m=c.m.filter(function(m){return m&&CV_ROLE[m.role]&&CV_FAC[m.f];});
-  if(!c.m.length){var cls=kpList(S).filter(function(id){return id!==S.clan||!p4has(S,'clan_head');}).slice(0,3);
-    ['elder','elder','post','post'].forEach(function(r){c.m.push(cvMkMember(r,S.village));});
-    cls.forEach(function(id){c.m.push(cvMkMember('clan_head',S.village,id));});
-    ['jonin','jonin','jonin','jonin','spjonin','spjonin'].forEach(function(r){c.m.push(cvMkMember(r,S.village));});}
+  if(!c.m.length){var cls=kpList(S).filter(function(id){return id!==S.clan||!p4has(S,'clan_head');}).slice(0,3),usedIds=[];
+    ['elder','elder','post','post'].forEach(function(r){c.m.push(cvMkMember(r,S.village,null,usedIds));});
+    cls.forEach(function(id){c.m.push(cvMkMember('clan_head',S.village,id,usedIds));});
+    ['jonin','jonin','jonin','jonin','spjonin','spjonin'].forEach(function(r){c.m.push(cvMkMember(r,S.village,null,usedIds));});}
   var hasK=c.m.some(function(m){return m.role==='kage';});
   if(S.rank==='kage'&&hasK)c.m=c.m.filter(function(m){return m.role!=='kage';});
   if(S.rank!=='kage'&&!hasK)c.m.push(cvMkMember('kage',S.village));
@@ -10988,9 +11196,12 @@ cvAdd({id:'t_prisoner',urgent:1,ok:function(){return !!cvPrisoner();},build:func
    ['Execute them',{hawk:3,dove:-2,trad:-1},null,function(){p.gone='executed';if(p.cid){S.killed=S.killed||{};S.killed[p.cid]=curYear();}if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]-12,-100,100);S.rep+=2;}],
    ['Imprison them for life',{trad:3,dove:1},null,function(){p.tried=1;}],
    ['Trade them back to '+vn,{dove:3,clan:1,hawk:-2},{ryo:g},function(){p.gone='traded';if(w&&v&&v in w.rel)w.rel[v]=clamp(w.rel[v]+10,-100,100);}]]};}});
-cvAdd({id:'t_traitor',ok:function(){return !!cvW();},build:function(){var vs=cvVs(),v=pickA(vs),w=cvW(),n=nameFor(R()<0.5?'m':'f');
-  return {t:'A traitor in the village',x:'The Chūnin '+n+' was caught selling patrol maps to '+vname(v)+'.',o:[
-   ['Execute the traitor',{hawk:2,trad:2,dove:-2},{v:1},function(){w.rel[v]=clamp((w.rel[v]||0)-4,-100,100);}],
+cvAdd({id:'t_traitor',ok:function(){return !!cvW();},build:function(){var vs=cvVs(),v=pickA(vs),w=cvW();
+  var ex=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);if(S.partner&&S.partner.charId)ex.push(S.partner.charId);
+  var tc=typeof pickCanon==='function'?(pickCanon({village:S.village,maxTier:'B',minAge:14,maxAge:55,allowKage:false,excludeIds:ex})||pickCanon({village:S.village,minAge:14,maxAge:60,allowKage:false,excludeIds:ex})):null;
+  var n=tc?tc.name:nameFor(R()<0.5?'m':'f');
+  return {t:'A traitor in the village',x:'The shinobi '+n+' was caught selling patrol maps to '+vname(v)+'.',o:[
+   ['Execute the traitor',{hawk:2,trad:2,dove:-2},{v:1},function(){if(tc&&!(typeof ksProt==='function'&&ksProt(tc.id))){S.killed=S.killed||{};S.killed[tc.id]=curYear();if(S.wf&&S.wf.met&&S.wf.met[tc.id]){S.wf.met[tc.id].out='killed';S.wf.met[tc.id].rel='';}}w.rel[v]=clamp((w.rel[v]||0)-4,-100,100);}],
    ['Imprison them',{trad:3,dove:1}],
    ['Pardon them',{dove:3,trad:-3,hawk:-2},{v:-3}],
    ['Turn them into a double agent',{hawk:3,trad:-1},null,function(){if(R()<0.55){if(w.warn[v])delete w.warn[v];w.rel[v]=clamp((w.rel[v]||0)+5,-100,100);log('🕵️ The double agent feeds '+vname(v)+' false maps. Their plans fall apart.','good');}else{w.rel[v]=clamp((w.rel[v]||0)-10,-100,100);log('🕵️ The double agent runs back to '+vname(v)+'.','bad');}}]]};}});
@@ -12210,13 +12421,18 @@ function wySur(v){var L=(typeof HX_SUR!=='undefined'&&HX_SUR[v])||[];return L.le
 function wyPerson(v,sx){for(var i=0;i<12;i++){var sn=wySur(v),n=nameFor(sx)+(sn?' '+sn:'');if(!(typeof wtBadName==='function'&&wtBadName(n))&&n.split(' ')[0]!==S.name)return n;}return nameFor(sx);}
 function wyCmdPick(){var y=curYear(),L=D.chars.filter(function(c){if(c.village!==S.village||'AS'.indexOf(c.tier)<0)return false;var a=charAgeIn(c,y);if(a==null||a<24||a>62||!canonAlive(c.id,y))return false;
   if(S.killed&&S.killed[c.id]!=null)return false;var k=null;try{k=kageOf(S.village,y);}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;if(S.partner&&S.partner.charId===c.id)return false;return !(typeof wtBadName==='function'&&wtBadName(c.name));});
-  return L.length&&R()<0.65?pickA(L):null;}
+  if(L.length)return pickA(L);
+  return typeof pickCanon==='function'?(pickCanon({village:S.village,minTier:'B',minAge:20,maxAge:68,allowKage:false,excludeIds:S.partner&&S.partner.charId?[S.partner.charId]:[]})||pickCanon({village:S.village,minAge:18,allowKage:false})):null;}
 function wyCast(war,a){if(a.cast)return a.cast;var p=wtPost(),v=p&&p.war.k===war.k?p.v:war.fronts[0],foe=null;
   try{var ks=wtFrontKeys(war,v).filter(function(q){return !q.dead;});ks.sort(function(x,y){return (y.cid?1:0)-(x.cid?1:0)||'SABCD'.indexOf(x.t)-'SABCD'.indexOf(y.t);});var q=ks[0];
     if(q)foe={n:wtKeyName(q),v:q.v,cid:q.cid||'',kid:q.id,t:q.t,st:'ok'};}catch(e){if(window.SL_DEBUG)throw e;}
-  if(!foe)foe={n:wyPerson(v,R()<0.5?'f':'m')+' '+pickA(WT_EP2),v:v,cid:'',kid:'',t:'A',st:'ok'};
-  var c=wyCmdPick(),cmd=c?{n:c.name,cid:c.id,st:'ok'}:{n:wyPerson(S.village,R()<0.6?'m':'f'),cid:'',st:'ok'},sx=R()<0.5?'f':'m';
-  a.cast={foe:foe,cmd:cmd,cm:{n:wyPerson(S.village,sx),sx:sx,st:'ok',bond:40}};return a.cast;}
+  if(!foe){var fc=typeof pickCanon==='function'?(pickCanon({village:v,minTier:'B',minAge:16,allowKage:false})||pickCanon({village:v,minAge:14,allowKage:false})):null;
+    foe=fc?{n:fc.name,v:v,cid:fc.id,kid:'',t:fc.tier||'A',st:'ok'}:{n:wyPerson(v,R()<0.5?'f':'m')+' '+pickA(WT_EP2),v:v,cid:'',kid:'',t:'A',st:'ok'};}
+  var c=wyCmdPick(),cmd=c?{n:c.name,cid:c.id,st:'ok'}:{n:wyPerson(S.village,R()<0.6?'m':'f'),cid:'',st:'ok'};
+  var cmEx=[cmd.cid].filter(Boolean);
+  var cmc=typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:Math.max(13,S.age-8),maxAge:S.age+12,allowKage:false,excludeIds:cmEx})||pickCanon({village:S.village,minAge:13,allowKage:false,excludeIds:cmEx})):null;
+  var sx=cmc?(typeof sexOf==='function'?sexOf(cmc):'m'):(R()<0.5?'f':'m');
+  a.cast={foe:foe,cmd:cmd,cm:{n:cmc?cmc.name:wyPerson(S.village,sx),cid:cmc?cmc.id:'',sx:sx,st:'ok',bond:40}};return a.cast;}
 function wyHe(c){return c.sx==='f'?'she':'he';}function wyHim(c){return c.sx==='f'?'her':'him';}function wyHis(c){return c.sx==='f'?'her':'his';}
 function wyCastIntro(a){var c=a.cast,rk=wyRk();if(!c)return '';return '\n\n👥 '+(S.rank==='kage'?'Your field commander: '+c.cmd.n+'. Your aide at your side: '+c.cm.n+'.':
   rk<2?'Your older neighbour '+c.cm.n+' marches out with the first squads, under Commander '+c.cmd.n+'.':'Your commander: '+c.cmd.n+'. In your squad: '+c.cm.n+', who '+pickA(['shares your tent','trained beside you for years','never stops joking, even now','writes letters home every night'])+'.')+
@@ -12232,7 +12448,7 @@ function wyCmDie(a,how){var c=a.cast.cm;if(c.st==='dead')return;c.st='dead';c.y=
 function wyCmdDie(a,how){var c=a.cast.cmd;if(c.st==='dead')return;c.st='dead';c.y=curYear();log('🕯️ Commander '+c.n+' fell in '+wyThe(a,1)+'. '+how,'bad');wyAdd(a,'🕯️ Commander '+c.n+' fell. '+how);}
 /* a war fight in the story: the nemesis (their key shinobi entry, so a kill counts) or a generic foe */
 function wyFight(war,a,title,foe,rk,onEnd){var en;if(foe&&foe.kid){var q=null;wtKeys(war).forEach(function(x){if(x.id===foe.kid)q=x;});if(q&&!q.dead){en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;en.wtKey=war.k+'|'+q.id;en.tough=false;if(!q.cid)wtTitled(en,q.t);}}
-  if(!en){en=genEnemy(rk||wtRank());en.name=(VILLAGES[(foe&&foe.v)||war.fronts[0]]||{}).s+' '+en.name.replace(/^Tough /,'');}
+  if(!en){var fv=(foe&&foe.v)||war.fronts[0];en=typeof canonEnemy==='function'?canonEnemy(rk||wtRank(),{village:fv,minAge:16,allowKage:false}):genEnemy(rk||wtRank());if(!en.canon)en.name=(VILLAGES[fv]||{}).s+' '+en.name.replace(/^Tough /,'');}
   wtFight({kind:'mission',rank:en.tier||rk||wtRank(),title:title,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed in '+wyThe(a,1),onEnd:function(res){try{onEnd&&onEnd(res);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 var WY_BEATS=[
  {id:'raid',w:function(a,war){var f=a.cast.foe;return f.st!=='dead'&&f.st!=='spared'&&(f.rd||0)<2&&war.fronts.indexOf(f.v)>=0?2:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm,n=ri(2,6);f.rd=(f.rd||0)+1;wtNudge(war,f.v,-3,f.n+'’s night raid');
@@ -12361,7 +12577,7 @@ var WY_TP=[
     {text:'☠️ Drive the sick toward the enemy lines (+14, a war crime)',fn:function(){wtNudge(war,v,14,'the fever spread to them');S.rep=Math.max(0,(S.rep||0)-6);wyTP(a,'plague','You drove the sick toward the enemy lines. The fever did what your army could not.',true);}}]};}},
  {id:'spy',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a);
    return {title:'🕵️ A spy among you',text:'Every attack on the '+wtFrontName(war,v).replace(/^the /,'')+' fails: the enemy knows your plans before you move. Someone in your unit is talking to '+vname(v)+'.',choices:[
-    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=genEnemy(wtRank());en.name='The spy in your unit';
+    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=typeof canonEnemy==='function'?canonEnemy(wtRank(),{village:v,minAge:16,allowKage:false},'The spy in your unit'):genEnemy(wtRank());if(!en.canon)en.name='The spy in your unit';
       wtFight({kind:'mission',rank:wtRank(),title:'🔦 Catch the spy',enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed by a spy in '+wyThe(a,1),onEnd:function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,7,'the spy was caught');S.rep=(S.rep||0)+2;wyTP(a,'spy','You caught the spy in your unit yourself.');}else wyTP(a,'spy','The spy in your unit got away.');save();}});}},
     {text:'🎭 Leave the spy in place and feed them false plans',fn:function(){if(R()<0.6){wtNudge(war,v,12,'false plans');wyTP(a,'spy','You fed the spy false plans. The enemy walked into your trap: +12.');}else{wtNudge(war,v,-6,'the spy saw through it');wyTP(a,'spy','You tried to feed the spy false plans. They saw through it.');}}}]};}},
  {id:'truce',ok:function(war){return wyRk()>=5||S.rank==='kage';},go:function(war,a){var v=wyFrontV(war,a),K=S.rank==='kage',n=war.kind==='c'?wyThe(a,1):'the war';
@@ -12773,14 +12989,17 @@ function wnLoseIt(e,by,rk,why){var w=S.wn,i=w.own.indexOf(e);if(i<0)return;w.own
   wnSync();log('💔 Your '+e.n+' was '+why+'. You may hear where it went.','bad');}
 /* 19: hunt down a lost weapon; 20: rivals who want your famous blade */
 function wnLostYear(){var w=S.wn;if(!w||!w.lost||!w.lost.length||(RANK_IDX[S.rank]||0)<2)return;var L=w.lost[0];if(curYear()-L.y<1||R()>0.35)return;
-  var en=genEnemy(L.rk);en.name=L.by;en.lv=Math.max(en.lv,S.level+ri(-2,3));
+  var lc=(D.chars||[]).filter(function(c){return c.name===L.by;})[0];
+  var en=lc&&typeof stEnemy==='function'?stEnemy(lc.name,lc.id,L.rk):genEnemy(L.rk,{generic:1});en.name=L.by;en.lv=Math.max(en.lv,S.level+ri(-2,3));
   queueModal({title:'🗡️ A lead on your '+L.it.n,tag:'Lost weapon',text:'Word reaches you: '+L.by+' was seen carrying your '+L.it.n+' near the border.',choices:[
    {text:'Hunt them down',fn:function(){fight({kind:'duel',rank:L.rk,title:'Take back your '+L.it.n,enemy:en,lethal:true,deathChance:0.02,deathCause:'Killed trying to take back a weapon',onEnd:function(res){
      if(res==='win'){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);wnHist(L.it,'Taken back from '+L.by);if(L.it.u&&WN_U[L.it.u]&&WN_U[L.it.u].g>=4)(w.my=w.my||{})[L.it.u]=1;w.own.push(L.it);wnSync();log('🗡️ You took back your '+L.it.n+'.','good');S.rep+=2;}
      else log('🗡️ '+L.by+' got away with your '+L.it.n+' again.','bad');}});}},
    {text:'Let it go',fn:function(){var i=w.lost.indexOf(L);if(i>=0)w.lost.splice(i,1);log('You let your '+L.it.n+' go.','info');}}]});}
 function wnRivalYear(){var w=S.wn,e=wnEq();if(!e||e.sw||e.g<3||(RANK_IDX[S.rank]||0)<3||R()>0.03)return; // swords have their own challengers in swords.js; Tiku finds rivals annoying, so this is rare
-  var rk=e.g>=4?'S':'A',en=genEnemy(rk);en.lv=Math.max(en.lv,S.level+ri(0,4));en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
+  var rk=e.g>=4?'S':'A',en=typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk,minAge:16,maxAge:68,allowKage:false,role:/sword|blade|samurai|duel|kiri|anbu|j[ōo]nin/i}):genEnemy(rk);
+  en.lv=Math.max(en.lv,S.level+ri(0,4));
+  if(!en.canon)en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
   queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:en.name+' has heard of your '+WN_G[e.g].n+' weapon and challenges you for it. Win and your name grows. Lose and they take it.',choices:[
    {text:'Accept the duel',fn:function(){fight({kind:'duel',rank:rk,title:'Duel for the '+e.n,enemy:en,lethal:false,onEnd:function(res){if(res==='win'){S.rep+=4;wnHist(e,'Defended against '+en.name);log('⚔️ You beat '+en.name+' and kept your '+e.n+'.','good');}
      else if(res==='lose')wnLoseIt(e,en.name,rk,'won from you in a duel by '+en.name);}});}},
@@ -13093,8 +13312,30 @@ var FM_GOOD={prodigy:1,rank:1,kage:1,war_win:1,slayer:1,legend:1,head:1,sword:1}
 function fmFirst(){return String(S.name||'').split(' ')[0];}
 function fmCap(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
 function fmFill(t,d){return String(t).replace(/\{(\w+)\}/g,function(_,k){var lk=k.toLowerCase(),v=d[lk];if(v==null)return '';v=String(v);return k!==lk?fmCap(v):v;});}
-function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
-  for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};}return f[key].n;}
+function fmGen(f,key,sex){
+  if(f[key]&&f[key].cid&&!fmAlive(f[key].cid))delete f[key];
+  if(!f[key]){
+    var usedIds=(S.family||[]).map(function(x){return x.charId;}).filter(Boolean);
+    ['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].cid)usedIds.push(f[k].cid);});
+    var cc=null;
+    if(typeof pickCanon==='function'&&S.village&&S.village!=='village_none'){
+      if(key==='el'){
+        cc=(S.clan!=='clanless'?pickCanon({village:S.village,clan:S.clan,minAge:35,allowKage:false,excludeIds:usedIds}):null)
+          ||pickCanon({village:S.village,minAge:35,allowKage:false,excludeIds:usedIds})
+          ||pickCanon({village:S.village,minAge:25,allowKage:false,excludeIds:usedIds});
+      }else if(key==='kd'||key==='kd2'){
+        cc=pickCanon({village:S.village,minAge:5,maxAge:14,allowKage:false,excludeIds:usedIds})
+          ||pickCanon({village:S.village,minAge:5,maxAge:20,allowKage:false,excludeIds:usedIds});
+      }else{
+        cc=pickCanon({village:S.village,minAge:12,maxAge:65,allowKage:false,excludeIds:usedIds});
+      }
+    }
+    if(cc){f[key]={n:cc.name,s:typeof sexOf==='function'?sexOf(cc):'m',cid:cc.id};}
+    else{
+      var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
+      for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};
+    }
+  }return f[key].n;}
 function fmFoeV(){try{if(window.WT&&WT.wars().length){var w=WT.wars()[0];if(w.fronts&&w.fronts.length)return pickA(w.fronts);}}catch(e){}var L=FM_GREAT.filter(function(v){return v!==S.village;});return pickA(L);}
 function fmAlive(id){if(!id||!CHAR[id])return false;if(typeof canonAlive==='function'&&!canonAlive(id,curYear()))return false;
   if(S.killed&&S.killed[id]!=null)return false;if(S.passed&&S.passed[id])return false;var n=S.npc&&S.npc[id];if(n&&(n.dead||n.died||n.alive===false))return false;
@@ -13112,10 +13353,12 @@ function fmSpeakers(m){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
   if(rv)L.rival={n:rv.name,w:'your rival'+(rv.v&&rv.v!==S.village?' from '+vname(rv.v):'')};
   else{var en=Object.keys(S.npc||{}).filter(function(id){return fmAlive(id)&&standing(S.npc[id])==='bad';})[0];L.rival=en?{n:CHAR[en].name,w:'rival',cid:en}:{n:fmGen(f,'rv'),w:'your old Academy rival'};}
   var k=null;try{k=wyKage();}catch(e){}
-  if(S.clan!=='clanless'&&!fmHead())L.elder={n:'Elder '+fmGen(f,'el'),w:'elder of the '+cl.name+' clan'};else if(k&&!k.me&&k.n&&!(k.cid&&!fmAlive(k.cid))&&!(k.id&&CHAR[k.id]&&!fmAlive(k.id)))L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder'};
+  if(S.clan!=='clanless'&&!fmHead()){var elN=fmGen(f,'el');L.elder={n:(f.el&&f.el.cid)?elN:('Elder '+elN),w:'elder of the '+cl.name+' clan',cid:f.el&&f.el.cid};}else if(k&&!k.me&&k.n&&!(k.cid&&!fmAlive(k.cid))&&!(k.id&&CHAR[k.id]&&!fmAlive(k.id)))L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder',cid:f.el&&f.el.cid};
   var par=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&x.sib&&x.age>=5;});
   if(par.length){var p=pickA(par);L.family={n:p.name,w:'your '+p.role.toLowerCase(),r:'parent',fam:p};}else if(sib.length){var s2=pickA(sib);L.family={n:s2.name,w:'your '+s2.role.toLowerCase(),r:'sib',fam:s2};}
-  var fv=fmWarFoe(m)||fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);L.enemy={n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
+  var fv=fmWarFoe(m)||fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);
+  var ec=typeof pickCanon==='function'?(pickCanon({village:fv,minTier:'B',minAge:16,allowKage:false})||pickCanon({village:fv,minAge:14,allowKage:false})):null;
+  L.enemy=ec?{n:ec.name,w:'in '+vname(fv),cid:ec.id}:{n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
   L.kid={n:fmGen(f,'kd'),w:'Academy student, age '+ri(7,10)};return L;}
 function fmData(m){var kt=(VILLAGES[S.village]||{}).kage||'Kage';return {age:fmAgeW(m.age!=null?m.age:S.age),rank:m.rank||'',kt:kt,v:vname(S.village),vs:(VILLAGES[S.village]||{}).s||vname(S.village),me:fmFirst(),war:m.war||'the war',k:m.k||0,clan:(CLAN[S.clan]||{}).name||''};}
 function fmVoices(m){var sp=fmSpeakers(m),T=FM_LINES[m.t]||{},d=fmData(m),out=[],order=['friend','family','rival','elder','enemy','kid'],want=ri(3,5);
@@ -13217,7 +13460,7 @@ function fmFamYear(){if(S.age<10||R()>0.3)return;var y=curYear(),f=fmS(),good=0,
     S.happiness=clamp(S.happiness+(k==='pride'?2:-2),0,100);log((k==='pride'?'👪 ':'💔 ')+who.f.name+' ('+who.f.role.toLowerCase()+'): '+fmFill(l,d),k==='pride'?'good':'bad');}
   else if(S.clan!=='clanless'&&R()<0.5){log(pickA(P.clan),k==='pride'?'good':'bad');S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(k==='pride'?1:-1),-100,100);}}
 /* enemies who know your name */
-function fmRecog(c){var sp=c&&c.spec;if(!sp||!S||c.over||sp.spar||!sp.enemy||sp.enemy.cid||sp.srk||sp.kind==='duel'||sp.fmNo||S.age<14)return;
+function fmRecog(c){var sp=c&&c.spec;if(!sp||!S||c.over||sp.spar||!sp.enemy||sp.enemy.boss||(sp.enemy.cid&&sp.kind!=='mission')||sp.srk||sp.kind==='duel'||sp.fmNo||S.age<14)return;
   if(/hunt|nemesis|duel|👑|Kage|spy|feud|exam|spar|clan/i.test(sp.title||''))return;
   var fe=fmFear(),re=fmRespect(),fame=Math.max(fe,re),bb=0;try{if(window.BB)bb=BB.total()>=300000?10:BB.total()>=60000?5:0;}catch(e){}
   var ch=clamp((fame+bb-45)/110,0,0.3);if(R()>=ch)return;var tags=fmTags().filter(function(t){return /slayer|monster|hero|legend|prodigy|kage|eyes|sword|jin/.test(t.id);}),tg=tags[0]?tags[0].n:'';
@@ -13916,9 +14159,13 @@ function tcStS(){var tc=tcS();if(!Array.isArray(tc.st))tc.st=[];if(!Array.isArra
 function tcStrong(){return RANK_IDX[S.rank]>=5||(S.level||0)>=30;}
 function tcStMax(lv){return lv>=35?'S':lv>=25?'A':lv>=15?'B':'C';}
 function tcStCanon(){var y=curYear(),have={};tcStS().forEach(function(x){if(x.cid)have[x.cid]=1;});
-  return D.chars.filter(function(c){var a=charAgeIn(c,y);return a!=null&&a>=8&&a<=15&&c.village===S.village&&canonAlive(c.id)&&!have[c.id]&&!(S.killed&&S.killed[c.id]!=null)&&!(S.partner&&S.partner.charId===c.id);});}
+  var all=D.chars.filter(function(c){var a=charAgeIn(c,y);return a!=null&&a>=7&&a<=17&&c.village===S.village&&canonAlive(c.id)&&!have[c.id]&&!(S.killed&&S.killed[c.id]!=null)&&!(S.partner&&S.partner.charId===c.id);});
+  var durable=all.filter(function(c){return !TL[c.id]||TL[c.id][1]>=y+8||(S.saved&&S.saved[c.id]!=null);});
+  return durable.length?durable:all;}
 function tcStOffer(){if(!S||!S.alive||!tcStrong()||tcStS().length>=TC_ST_MAX||S.age<18)return;var tc=tcS(),y=curYear();if(tc.sty===y||R()>=0.3)return;tc.sty=y;
-  var pool=tcStCanon(),c=pool.length&&R()<0.35?pickA(pool):null,sx=R()<0.5?'f':'m';
+  var haveIds=tcStS().map(function(x){return x.cid;}).filter(Boolean);if(S.partner&&S.partner.charId)haveIds.push(S.partner.charId);
+  var pool=tcStCanon();
+  var c=pool.length?pickA(pool):(typeof pickCanon==='function'?(pickCanon({village:S.village,minAge:7,maxAge:17,allowKage:false,excludeIds:haveIds})||pickCanon({village:S.village,minAge:6,maxAge:19,allowKage:false,excludeIds:haveIds})):null),sx=R()<0.5?'f':'m';
   var st=c?{cid:c.id,name:c.name,age:charAgeIn(c,y),clan:c.clan||'clanless',lv:Math.max(3,Math.round(8+(c.tier==='S'?6:c.tier==='A'?3:0))),bond:20,js:[],y:y,tal:c.tier==='S'?3:c.tier==='A'?2:1}
     :{name:nameFor(sx)+' '+pickA(['Hayashi','Mori','Kobayashi','Ishida','Nakamura','Fujita','Ogawa','Sakai','Endo','Kudo']),sex:sx,age:ri(10,15),clan:'clanless',lv:ri(4,12),bond:10,js:[],y:y,tal:ri(1,3)};
   var tag=st.tal>=3?'a rare talent':st.tal===2?'gifted':'hard-working';
@@ -13996,7 +14243,8 @@ function mbElder(){if(!useTrain())return;if(!mbUse()){S.tp=trainLeft()+1;return;
   else{log('🧓 You train with a clan elder (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}}
 function mbRival(){var r=CLAN[S.clan].rival;return r&&CLAN[r.clan]?r.clan:null;}
 function mbDuel(){var rc=mbRival(),m=mbS();if(!rc){toast('Your clan has no sworn rival.');return;}if(m.duelY===curYear()){toast('One rival duel a year.');return;}if(!mbUse())return;m.duelY=curYear();
-  var en=genEnemy(S.level>=40?'A':'B');en.name=nameFor(R()<0.5?'f':'m')+' '+cname(rc);fight({kind:'duel',rank:en.tier||'B',title:'⚔️ '+cname(S.clan)+' vs '+cname(rc),enemy:en,lethal:false,onEnd:function(r){try{
+  var rk=S.level>=40?'A':'B',cc=typeof pickCanon==='function'?(pickCanon({clan:rc,minAge:14,maxAge:65,allowKage:false})||pickCanon({excludeVillage:S.village,minTier:rk,minAge:14,maxAge:65,allowKage:false})):null;
+  var en=cc&&typeof stEnemy==='function'?stEnemy(cc.name,cc.id,rk):genEnemy(rk,{generic:1});if(!cc)en.name=nameFor(R()<0.5?'f':'m')+' '+cname(rc);fight({kind:'duel',rank:en.tier||'B',title:'⚔️ '+cname(S.clan)+' vs '+cname(rc),enemy:en,lethal:false,onEnd:function(r){try{
     if(r==='win'){mbCs(5);S.rel=S.rel||{};S.rel[rc]=clamp((S.rel[rc]||0)-3,-100,100);S.rep=(S.rep||0)+2;log('⚔️ You beat '+en.name+' in front of both clans (+5 clan standing).','good');}else{mbCs(-2);log('⚔️ '+en.name+' beat you. The '+cname(rc)+' will talk about it for a year.','bad');}save();render();}catch(e){if(window.SL_DEBUG)throw e;}}});}
 /* 🗳️ meetings */
 var MB_MEET=[
@@ -14176,20 +14424,26 @@ function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div cla
    then you escape, wait for rescue, or fight your way out; later a lead lets you hunt them down and take your eyes back. */
 function eyBest(){var o=['kg_rinnegan','kg_sharingan','kg_tenseigan','kg_byakugan','kg_ketsuryugan'];for(var i=0;i<o.length;i++)if(hasKG(o[i]))return o[i];return null;}
 function eyHuntChance(){var b=eyBest();if(!b||S.age<16)return 0;var p=0.03;if(hasKG('kg_mangekyo_sharingan')||b==='kg_rinnegan')p+=0.03;if(RANK_IDX[S.rank]>=4)p+=0.01;return p;}
-function eyHunt(){var e=eyS(),rk=rankOfLevel(Math.min(99,S.level+5)),en=genEnemy(rk),kg=eyBest();en.name='Eye hunter '+en.name;
-  log('👁️ Eye hunters came for your '+eyNm(kg)+'.','bad');
-  fight({kind:'hunt',rank:rk,title:'👁️ Eye hunters want your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
-    onEnd:function(res){if(!S.alive)return;if(res==='win'){log('👁️ You drove off the eye hunters. Your '+eyNm(kg)+' stays yours.','good');S.rep+=2;}
-      else if(res==='lose')eyCaptured(kg,en.name);else log('👁️ You escaped the eye hunters.','info');}});}
-function eyCaptured(kg,who){if(!hasKG(kg))return;var e=eyS(),sk=eySock(),both=sk.L===kg&&sk.R===kg||!(sk.L||sk.R);
-  eyRemove(kg);var j=e.jar.pop();j.from='Stolen';e.stolen=j;e.thief=who;if(sk.L===kg)sk.L=null;if(sk.R===kg)sk.R=null;if(both)S.blind=true;
+function eyHunt(){var e=eyS(),rk=rankOfLevel(Math.min(99,S.level+5)),kg=eyBest(),y=curYear();
+  var hunters=['char_danzo_shimura','char_orochimaru','char_ao','char_kakuzu','char_obito_uchiha'].filter(function(id){
+    var c=CHAR[id];return c&&id!==S.canonId&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null)&&(id==='char_danzo_shimura'||id==='char_orochimaru'||c.village!==S.village);});
+  var hc=hunters.length?CHAR[pickA(hunters)]:null;
+  var en=hc&&typeof stEnemy==='function'?stEnemy(hc.name,hc.id,rk):(typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk==='S'?'S':'A',minAge:18,allowKage:false}):genEnemy(rk));
+  if(!en.canon)en.name='Eye hunter '+en.name;
+  log('👁️ '+en.name+' came for your '+eyNm(kg)+'.','bad');
+  fight({kind:'hunt',rank:rk,title:'👁️ '+en.name+' wants your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
+    onEnd:function(res){if(!S.alive)return;if(res==='win'){log('👁️ You drove off '+en.name+'. Your '+eyNm(kg)+' stays yours.','good');S.rep+=2;}
+      else if(res==='lose')eyCaptured(kg,en.name,en.cid||null);else log('👁️ You escaped '+en.name+'.','info');}});}
+function eyCaptured(kg,who,whoCid){if(!hasKG(kg))return;var e=eyS(),sk=eySock(),both=sk.L===kg&&sk.R===kg||!(sk.L||sk.R);
+  eyRemove(kg);var j=e.jar.pop();j.from='Stolen';e.stolen=j;e.thief=who;e.thiefCid=whoCid||null;if(sk.L===kg)sk.L=null;if(sk.R===kg)sk.R=null;if(both)S.blind=true;
   S.trauma=clamp((S.trauma||0)+20,0,100);S.health=clamp(S.health-20,0,100);if(typeof tlAdd==='function')tlAdd('👁️ Eye hunters took your '+eyNm(kg)+'.','bad');
   queueModal({title:'👁️ Captured',text:'How it happened: you lost to '+who+'. You woke up in a cell, and your '+eyNm(kg)+' was gone'+(both?'. You cannot see.':'.')+'\n\nHow do you get out?',choices:[
     {text:'🌙 Slip out at night',fn:function(){if(R()<0.35+S.stats.speed/250)eyFree('You slipped out at night.');else{S.health=clamp(S.health-15,0,100);eyFree('They caught you twice. The third night you made it out, badly hurt (health −15).');}}},
     {text:'⏳ Wait for your village to find you',fn:function(){if(R()<0.4+(S.villageStanding||0)/200)eyFree('Your village sent a team. They got you out.');else{S.happiness=clamp(S.happiness-15,0,100);eyFree('Nobody came. After months you broke out on your own.');}}},
     {text:'⚔️ Fight your way out',fn:function(){var en2=genEnemy(rankOfLevel(S.level));fight({kind:'hunt',rank:rankOfLevel(S.level),title:'⚔️ Break out: '+en2.name,enemy:en2,lethal:true,deathChance:0.15,deathCause:'Killed escaping eye hunters',onEnd:function(r){if(!S.alive)return;eyFree(r==='win'?'You fought your way out.':'You barely got out alive.');}});}}]});}
 function eyFree(t){var e=eyS();e.lead=1;log('🏃 '+t+' One day you will find '+(e.thief||'them')+' and take your eyes back.','info');}
-function eyLead(){var e=eyS();if(!e.stolen||!e.lead)return;var en=genEnemy(rankOfLevel(Math.min(99,S.level+3)));en.name=e.thief||en.name;
+function eyLead(){var e=eyS();if(!e.stolen||!e.lead)return;var lrk=rankOfLevel(Math.min(99,S.level+3));
+  var en=(e.thiefCid&&CHAR[e.thiefCid]&&typeof stEnemy==='function')?stEnemy(e.thief||CHAR[e.thiefCid].name,e.thiefCid,lrk):genEnemy(lrk,{generic:1});en.name=e.thief||en.name;
   log('🔎 A lead: '+en.name+' was seen near the border with your '+eyNm(e.stolen.kg)+'.','info');
   fight({kind:'hunt',rank:rankOfLevel(en.lv||S.level),title:'🔎 Take back your '+eyNm(e.stolen.kg),enemy:en,lethal:true,deathChance:0.08,deathCause:'Killed hunting the eye thieves',
     onEnd:function(res){if(!S.alive||res!=='win')return;var j=e.stolen;e.stolen=null;e.lead=0;eyRestore(j.kg,j);eySockPlace(j.kg,'your own');S.blind=false;
@@ -14215,7 +14469,7 @@ KG_REQ.kg_tenseigan=function(){return !!(S.ey&&S.ey.moon)&&kgStage('kg_byakugan'
 function eyMoon(){var e=eyS();if(hasKG('kg_tenseigan')||kgStage('kg_byakugan')<3||e.moon||(e.moonY&&curYear()-e.moonY<3))return;
   var p=(S.clan==='clan_hyuga'||S.clan==='clan_otsutsuki')?0.08:0.04;if(R()>=p)return;e.moonY=curYear();
   queueModal({title:'🌕 Hamura’s call',text:'Your Byakugan sees a light no one else sees, high above the moon. A voice, old as the Sage, asks if you are worthy of what Hamura left behind.',choices:[
-    {text:'🌕 Answer the call (a trial on the moon)',fn:function(){var mr=rankOfLevel(Math.min(99,S.level+5)),en=genEnemy(mr);en.name='Moon guardian';
+    {text:'🌕 Answer the call (a trial on the moon)',fn:function(){var mr=rankOfLevel(Math.min(99,S.level+5)),en=(CHAR.char_toneri_otsutsuki&&typeof stEnemy==='function')?stEnemy('Toneri Ōtsutsuki','char_toneri_otsutsuki',mr):genEnemy(mr,{generic:1});if(!en.canon)en.name='Toneri Ōtsutsuki';
       fight({kind:'moon',rank:mr,title:'🌕 The trial on the moon',enemy:en,lethal:false,onEnd:function(res){if(!S.alive)return;
         if(res==='win')eyMoonWin();
         else log('🌕 The moon guardian sent you back. The light will call again in a few years.','info');}});}},
@@ -16380,6 +16634,1135 @@ var SJ={
     EYE_META:AC_EYE_META
   };
 })();
+
+/* ---------- squad.js (v0.5.114): Squad / Unit System — Team Missions & Clutch Team Battles ----------
+   Inlined at the end of game.js (SQUAD placeholder).
+   - Active unit resolver (SQUAD.getUnit): Genin 3-man cell, Chūnin/Jōnin strike squad, and ANBU cell (filters dead/killed).
+   - Teammate real combat power + dōjutsu / giftedEye bonus (supports giftedEye, eyeKG, dojutsu, eyes, S.npcGiftedEyes, S.giftedEyes).
+   - Real Team Missions (B / A / S-rank squad operations) with Squad Matchup modal and real living canon shinobi enemies via pickCanon.
+   - Unified Squad Battle Engine + THE CLUTCH CARRY RULE (used by BOTH Team Missions AND War team battles via tmBattle):
+     if your teammates lose while YOU win your duel, you NEVER auto-lose — you choose to solo the remaining enemies back-to-back
+     (carrying over your HP & chakra) to clutch-carry the battle, or grab your wounded teammates and retreat safely!
+   State: S.sq = { y, used, carries, wins, retreats, anbuCell, strike }. window.SQUAD = API. */
+var SQ_MAX_YEAR = 2;
+var SQ_EYE_BONUS = {
+  kg_rinnegan: 55,
+  kg_tenseigan: 55,
+  kg_eternal_mangekyo_sharingan: 52,
+  kg_mangekyo_sharingan: 40,
+  kg_sharingan: 24,
+  kg_byakugan: 20,
+  kg_ketsuryugan: 22
+};
+var SQ_EYE_NAMES = {
+  kg_rinnegan: 'Rinnegan',
+  kg_tenseigan: 'Tenseigan',
+  kg_eternal_mangekyo_sharingan: 'Eternal Mangekyō',
+  kg_mangekyo_sharingan: 'Mangekyō Sharingan',
+  kg_sharingan: 'Sharingan',
+  kg_byakugan: 'Byakugan',
+  kg_ketsuryugan: 'Ketsuryūgan'
+};
+var SQ_CLAN_FALLBACK = {
+  village_konoha: ['Nara', 'Akimichi', 'Yamanaka', 'Aburame', 'Inuzuka', 'Hyūga', 'Sarutobi', 'Senju'],
+  village_suna: ['Kazekage Guard', 'Puppet Brigade', 'Sabaku', 'Sand Seal Corps'],
+  village_kiri: ['Hōzuki', 'Yuki', 'Kaguya', 'Terumī', 'Mist Hunter-Nin'],
+  village_iwa: ['Kamizuru', 'Explosion Corps', 'Stone Vanguard', 'Earth Striker'],
+  village_kumo: ['Yotsuki', 'Chinoike', 'Cloud Lightning Corps', 'Kumo Striker'],
+  village_ame: ['Rain Guard', 'Salamander Corps', 'Ame Striker'],
+  village_oto: ['Sound Guard', 'Otogakure Striker', 'Curse-Mark Unit'],
+  village_taki: ['Waterfall Guard', 'Taki Striker'],
+  village_kusa: ['Grass Guard', 'Kusa Striker'],
+  village_uzushio: ['Uzumaki Seal Corps', 'Whirlpool Guard']
+};
+var SQ_ANBU_CALLSIGNS = ['Karasu', 'Kitsune', 'Ōkami', 'Taka', 'Hebi', 'Kuma', 'Tora', 'Washi'];
+var SQ_MISSIONS = [
+  {
+    id: 'border_clash', rank: 'B', minR: 2, minLv: 10,
+    title: 'Border Clash', icon: '⚔️',
+    desc: 'Intercept a rival village squad crossing the frontier and drive them back.',
+    ryo: [2600, 5200], xp: 140
+  },
+  {
+    id: 'vip_escort', rank: 'B', minR: 2, minLv: 12,
+    title: 'VIP Escort', icon: '🛡️',
+    desc: 'Guard a high-value envoy through ambush territory against an enemy intercept unit.',
+    ryo: [3000, 5800], xp: 155
+  },
+  {
+    id: 'infiltration', rank: 'A', minR: 3, minLv: 22,
+    title: 'Deep Infiltration', icon: '🌙',
+    desc: 'Slip behind enemy lines as a unit and neutralize the garrison strike squad.',
+    ryo: [6500, 11500], xp: 240
+  },
+  {
+    id: 'ambush', rank: 'A', minR: 3, minLv: 26,
+    title: 'Tactical Ambush', icon: '🎯',
+    desc: 'Spring a coordinated unit ambush on an elite rival patrol.',
+    ryo: [7500, 13000], xp: 265
+  },
+  {
+    id: 's_elimination', rank: 'S', minR: 4, minLv: 42,
+    title: 'S-Rank Elimination', icon: '🔥',
+    desc: 'Deploy as an elite unit to eliminate a high-priority rival strike cell.',
+    ryo: [15000, 26000], xp: 420
+  }
+];
+
+function sqS() {
+  if (!S) return null;
+  var q = S.sq;
+  if (!q || typeof q !== 'object' || Array.isArray(q)) q = S.sq = {};
+  var y = curYear();
+  if (q.y !== y) { q.y = y; q.used = 0; }
+  q.used = Math.max(0, Number(q.used) || 0);
+  q.carries = Math.max(0, Number(q.carries) || 0);
+  q.wins = Math.max(0, Number(q.wins) || 0);
+  q.retreats = Math.max(0, Number(q.retreats) || 0);
+  if (!Array.isArray(q.anbuCell)) q.anbuCell = [];
+  if (!Array.isArray(q.strike)) q.strike = [];
+  return q;
+}
+
+function sqCanonAlive(cid) {
+  if (!cid) return true;
+  var y = curYear();
+  if (typeof canonAlive === 'function' && !canonAlive(cid, y)) return false;
+  if (S && S.killed && S.killed[cid] != null && S.killed[cid] <= y) return false;
+  if (S && S.passed && S.passed[cid] != null && S.passed[cid] <= y) return false;
+  return true;
+}
+
+function sqIsAlive(p) {
+  if (!p) return false;
+  if (p.dead || p.alive === false || p.retired) return false;
+  var cid = p.cid || (p.canon ? p.id : null);
+  if (cid && !sqCanonAlive(cid)) return false;
+  return true;
+}
+
+function sqNormalizeEye(raw, gifted) {
+  if (!raw) return null;
+  if (Array.isArray(raw)) {
+    var best = null;
+    for (var i = 0; i < raw.length; i++) {
+      var cur = sqNormalizeEye(raw[i], gifted);
+      if (cur && (!best || cur.bonus > best.bonus)) best = cur;
+    }
+    return best;
+  }
+  var kg = null, name = null, isGifted = !!gifted;
+  if (typeof raw === 'string') {
+    kg = raw;
+  } else if (typeof raw === 'object') {
+    kg = raw.kg || raw.eyeKG || raw.id || raw.type || raw.dojutsu || null;
+    name = raw.name || raw.label || null;
+    if (raw.gifted) isGifted = true;
+    if (raw.ems) kg = 'kg_eternal_mangekyo_sharingan';
+    else if (raw.ms && (!kg || kg === 'kg_sharingan')) kg = 'kg_mangekyo_sharingan';
+  }
+  if (!kg && !name) return null;
+  var low = String(kg || name).toLowerCase();
+  if (!SQ_EYE_BONUS[kg]) {
+    if (/eternal.*mangeky|ems/.test(low)) kg = 'kg_eternal_mangekyo_sharingan';
+    else if (/mangeky|ms/.test(low)) kg = 'kg_mangekyo_sharingan';
+    else if (/rinnegan/.test(low)) kg = 'kg_rinnegan';
+    else if (/tenseigan/.test(low)) kg = 'kg_tenseigan';
+    else if (/sharingan/.test(low)) kg = 'kg_sharingan';
+    else if (/byakugan/.test(low)) kg = 'kg_byakugan';
+    else if (/ketsury/.test(low)) kg = 'kg_ketsuryugan';
+  }
+  var bonus = SQ_EYE_BONUS[kg] || 22;
+  var disp = name || SQ_EYE_NAMES[kg] || (D && D.kgs && D.kgs[kg] && D.kgs[kg].name) || String(kg);
+  return { kg: kg || disp, name: disp, bonus: bonus, gifted: isGifted };
+}
+
+
+/* Part 1 integration (Cum, v0.5.115): real jarred-eye gifts via window.NPC_CARD.eyeBonus / window.getAllyProfile */
+function sqCumKey(p) {
+  var NC = window.NPC_CARD;
+  if (!NC || !p) return null;
+  var kind = p.cid ? 'c' : p.sensei ? 's' : p.mate ? 'm' : null;
+  var id = p.cid || p.id;
+  try { if (kind && typeof NC.keyOf === 'function') return NC.keyOf(kind, id); } catch (e) {}
+  return p.cid ? 'c:' + p.cid : (p.mate ? 'm:' + p.id : p.sensei ? 's:' + p.id : null);
+}
+function sqCumEye(p) {
+  var NC = window.NPC_CARD;
+  if (!NC || typeof NC.eyeBonus !== 'function' || !p || !S || !S.giftedEyes) return null;
+  var key = sqCumKey(p), b = null, rec = null;
+  try { if (key) b = NC.eyeBonus(key); } catch (e) {}
+  if ((!b || !b.power) && p.raw) { try { b = NC.eyeBonus(p.raw); } catch (e) {} }
+  if (!b || !(b.power > 0)) return null;
+  rec = (key && S.giftedEyes[key]) || null;
+  var name = rec && (rec.label || (SQ_EYE_NAMES[rec.kg] || rec.type));
+  if (!name && typeof window.getAllyProfile === 'function') {
+    try { var pr = key ? window.getAllyProfile(key) : null; if (pr && pr.giftedEyes && pr.giftedEyes.length) { var g0 = pr.giftedEyes[0]; name = typeof g0 === 'string' ? g0 : (g0.label || g0.name || g0.kg); } } catch (e) {}
+  }
+  return { kg: (rec && rec.kg) || 'gifted', name: name || 'Gifted Dōjutsu', bonus: Math.round(b.power), gifted: true, cum: true, key: key };
+}
+
+function sqGetEye(p) {
+  if (!p || !S) return null;
+  var cumEye = sqCumEye(p);
+  if (cumEye) return cumEye;
+  var id = p.cid || p.id;
+  var sources = [p];
+  if (p.raw && p.raw !== p) sources.push(p.raw);
+  if (id && S.npc && S.npc[id]) sources.push(S.npc[id]);
+  if (S.team) {
+    if (S.team.sensei && (S.team.sensei.id === id || S.team.sensei.id === p.id)) sources.push(S.team.sensei);
+    if (Array.isArray(S.team.mates)) {
+      for (var i = 0; i < S.team.mates.length; i++) {
+        if (S.team.mates[i].id === id || S.team.mates[i].id === p.id) sources.push(S.team.mates[i]);
+      }
+    }
+  }
+  if (Array.isArray(S.family)) {
+    for (var j = 0; j < S.family.length; j++) {
+      if (S.family[j].id === p.id || (id && (S.family[j].cid === id || S.family[j].charId === id))) sources.push(S.family[j]);
+    }
+  }
+  var best = null;
+  function consider(val, gifted) {
+    var e = sqNormalizeEye(val, gifted);
+    if (e && (!best || e.bonus > best.bonus)) best = e;
+  }
+  // Check gifted eye maps on S first (Cum Part 1 compatibility)
+  var mapKeys = ['npcGiftedEyes', 'giftedEyes', 'eyeGifts'];
+  for (var m = 0; m < mapKeys.length; m++) {
+    var mp = S[mapKeys[m]];
+    if (mp && typeof mp === 'object') {
+      if (id && mp[id]) consider(mp[id], true);
+      if (p.id && p.id !== id && mp[p.id]) consider(mp[p.id], true);
+    }
+  }
+  // Check direct fields on member / NPC / teammate objects
+  var fieldKeys = ['giftedEye', 'eyeKG', 'giftedDojutsu', 'implantedEye', 'dojutsu', 'eye', 'eyes'];
+  for (var s = 0; s < sources.length; s++) {
+    var obj = sources[s];
+    if (!obj || typeof obj !== 'object') continue;
+    for (var f = 0; f < fieldKeys.length; f++) {
+      var fk = fieldKeys[f];
+      if (obj[fk]) consider(obj[fk], fk === 'giftedEye' || fk === 'eyeKG' || fk === 'giftedDojutsu' || fk === 'implantedEye');
+    }
+  }
+  // Natural canon dōjutsu on CHAR[cid]
+  if (p.cid && CHAR && CHAR[p.cid] && Array.isArray(CHAR[p.cid].kg)) {
+    CHAR[p.cid].kg.forEach(function(k) {
+      if (SQ_EYE_BONUS[k]) consider(k, false);
+    });
+  }
+  return best;
+}
+
+function sqMemberBond(p) {
+  if (!p || !S) return 25;
+  if (p.cid && S.npc && S.npc[p.cid] && typeof S.npc[p.cid].rel === 'number') return clamp(S.npc[p.cid].rel, 0, 100);
+  if (S.team && S.team.bonds && p.id && typeof S.team.bonds[p.id] === 'number') return clamp(S.team.bonds[p.id], 0, 100);
+  if (typeof p.bond === 'number') return clamp(p.bond, 0, 100);
+  if (typeof p.rel === 'number') return clamp(p.rel, 0, 100);
+  return 30;
+}
+
+function sqAddBond(member, delta) {
+  if (!member || !S || !delta) return;
+  if (member.cid) {
+    var n = typeof npc === 'function' ? npc(member.cid) : (S.npc[member.cid] = S.npc[member.cid] || { rel: 25, met: 1 });
+    n.met = 1;
+    n.rel = clamp((n.rel || 0) + delta, -100, 100);
+  }
+  if (S.team && member.id && (member.mate || member.sensei)) {
+    S.team.bonds = S.team.bonds || {};
+    var cur = S.team.bonds[member.id] != null ? S.team.bonds[member.id] : 30;
+    S.team.bonds[member.id] = clamp(cur + delta, 0, 100);
+  }
+  if (member.raw && typeof member.raw.rel === 'number') {
+    member.raw.rel = clamp(member.raw.rel + delta, -100, 100);
+  }
+  if (member.raw && typeof member.raw.bond === 'number') {
+    member.raw.bond = clamp(member.raw.bond + delta, 0, 100);
+  }
+}
+
+function sqMemberPL(m) {
+  if (!m) return 20;
+  var bond = sqMemberBond(m);
+  var base = 25;
+  if (m.cid && CHAR && CHAR[m.cid]) {
+    base = typeof tmPL === 'function' ? tmPL({ cid: m.cid }) : 60;
+    base = Math.round(base * (1 + bond / 400));
+  } else {
+    var rk = m.rank || (m.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin')));
+    var rBase = (typeof TM_RANK !== 'undefined' && TM_RANK[rk]) || 45;
+    var lvScale = 0.68 + ((S && S.level) || 10) / 110;
+    base = Math.round(rBase * lvScale + bond * 0.2);
+  }
+  var eye = sqGetEye(m);
+  var eyeBonus = eye ? eye.bonus : 0;
+  if (eye && eye.cum && m.cid && CHAR && CHAR[m.cid]) base = Math.max(12, base - eyeBonus); // tmPL already adds Cum's gifted bonus
+  var total = Math.max(12, Math.round(base + eyeBonus));
+  return { basePl: Math.max(12, Math.round(base)), eye: eye, eyeBonus: eyeBonus, pl: total, bond: bond };
+}
+
+function sqFormatMember(raw, opts) {
+  opts = opts || {};
+  var cid = raw.cid || (raw.canon ? raw.id : null);
+  var id = raw.id || cid || ('sq_' + String(raw.name || raw.n || 'ally').toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+  var name = raw.name || raw.n || (cid && CHAR[cid] ? CHAR[cid].name : 'Comrade');
+  var m = {
+    id: id,
+    cid: cid || null,
+    n: name,
+    name: name,
+    canon: !!(cid && CHAR && CHAR[cid]),
+    sensei: !!opts.sensei,
+    mate: !!opts.mate,
+    anbu: !!opts.anbu,
+    role: opts.role || (opts.sensei ? 'Sensei' : opts.anbu ? 'ANBU Cellmate' : opts.mate ? 'Teammate' : 'Squadmate'),
+    rank: raw.rank || opts.rank || (opts.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin'))),
+    raw: raw
+  };
+  var stat = sqMemberPL(m);
+  m.basePl = stat.basePl;
+  m.eye = stat.eye;
+  m.eyeName = stat.eye ? stat.eye.name : null;
+  m.eyeBonus = stat.eyeBonus;
+  m.giftedEye = !!(stat.eye && stat.eye.gifted);
+  m.pl = stat.pl;
+  m.bond = stat.bond;
+  return m;
+}
+
+function sqVillageClanName(v, idx) {
+  var list = SQ_CLAN_FALLBACK[v] || ['Hidden Guard', 'Elite Striker', 'Vanguard'];
+  return list[(idx || 0) % list.length];
+}
+
+function sqGetUnit() {
+  if (!S || !S.alive || !S.village || S.village === 'village_none') return null;
+  if (typeof RANK_IDX !== 'undefined' && (RANK_IDX[S.rank] || 0) < 2) return null;
+  var q = sqS();
+  var members = [], seenId = {}, seenName = {};
+  if (S.canonId) seenId[S.canonId] = 1;
+  seenName[S.name] = 1;
+
+  function addMember(raw, opts) {
+    if (!raw || members.length >= 3) return false;
+    if (!sqIsAlive(raw)) return false;
+    var m = sqFormatMember(raw, opts);
+    if (seenId[m.id] || (m.cid && seenId[m.cid]) || seenName[m.name]) return false;
+    seenId[m.id] = 1;
+    if (m.cid) seenId[m.cid] = 1;
+    seenName[m.name] = 1;
+    members.push(m);
+    return true;
+  }
+
+  var kind = 'strike', label = '⚔️ Strike Squad';
+
+  // 1. ANBU Cell
+  if (S.anbu) {
+    kind = 'anbu';
+    label = '🎭 ANBU Cell' + (S.anbu.codename ? ' · “' + S.anbu.codename + '”' : '');
+    if (Array.isArray(S.anbu.squad)) {
+      S.anbu.squad.forEach(function(a) { addMember(a, { anbu: true, role: 'ANBU Cellmate', rank: 'anbu' }); });
+    }
+    if (S.team && Array.isArray(S.team.mates)) {
+      S.team.mates.forEach(function(m) { addMember(m, { mate: true, anbu: true, role: 'ANBU Teammate', rank: 'anbu' }); });
+    }
+    // Pull living village canon shinobi (B+ tier) into ANBU cell
+    if (members.length < 2 && typeof pickCanon === 'function') {
+      var ex = Object.keys(seenId);
+      var picks = pickCanon({ village: S.village, minTier: 'B', minAge: 15, preferAlive: true, allowKage: false, excludeIds: ex, count: 3 });
+      (Array.isArray(picks) ? picks : picks ? [picks] : []).forEach(function(c) {
+        addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { anbu: true, role: 'ANBU Operative', rank: 'anbu' });
+      });
+    }
+    // Persistent named ANBU cellmates if still under 2
+    q.anbuCell = q.anbuCell.filter(function(a) { return a && !a.dead; });
+    while (q.anbuCell.length < 2) {
+      var cs = SQ_ANBU_CALLSIGNS[(q.anbuCell.length + (S.age || 0)) % SQ_ANBU_CALLSIGNS.length];
+      q.anbuCell.push({ id: 'anbu_' + cs.toLowerCase(), name: 'ANBU “' + cs + '”', rank: 'anbu', bond: 35 });
+    }
+    q.anbuCell.forEach(function(a) {
+      if (members.length < 2) addMember(a, { anbu: true, role: 'ANBU Cellmate', rank: 'anbu' });
+    });
+    return { kind: kind, label: label, members: members };
+  }
+
+  // 2. Genin 3-Man Cell (or Chūnin still deploying with their cell)
+  if (S.team && S.team.sensei && (S.rank === 'genin' || S.rank === 'chunin')) {
+    kind = 'genin';
+    label = S.rank === 'genin' ? '👥 Genin 3-Man Cell' : '👥 Shinobi Squad';
+    (S.team.mates || []).forEach(function(m) {
+      addMember(m, { mate: true, role: 'Teammate', rank: S.rank });
+    });
+    if (S.team.sensei && sqIsAlive(S.team.sensei)) {
+      addMember(S.team.sensei, { sensei: true, role: 'Sensei', rank: 'jonin' });
+    }
+    if (members.length > 0) return { kind: kind, label: label, members: members };
+  }
+
+  // 3. Chūnin / Jōnin / Kage Strike Squad
+  kind = S.rank === 'kage' ? 'kage_guard' : 'strike';
+  label = S.rank === 'kage' ? '👑 Kage Guard Squad' : '⚔️ Strike Squad';
+  // Living original teammates first (they grew up with you!)
+  if (S.team && Array.isArray(S.team.mates)) {
+    S.team.mates.forEach(function(m) {
+      addMember(m, { mate: true, role: 'Teammate', rank: S.rank === 'kage' ? 'jonin' : S.rank });
+    });
+  }
+  // Met village friends / high-bond canon allies
+  if (members.length < 3 && S.npc && CHAR) {
+    var allies = Object.keys(S.npc).filter(function(cid) {
+      var n = S.npc[cid], c = CHAR[cid];
+      if (!c || c.village !== S.village || !sqCanonAlive(cid)) return false;
+      if (seenId[cid]) return false;
+      return (n.rel || 0) >= 20 || n.st === 'friend' || n.st === 'family';
+    }).sort(function(a, b) { return (S.npc[b].rel || 0) - (S.npc[a].rel || 0); });
+    allies.forEach(function(cid) {
+      addMember({ id: cid, cid: cid, name: CHAR[cid].name, canon: 1 }, { role: S.npc[cid].st === 'friend' ? 'Close Ally' : 'Village Ally' });
+    });
+  }
+  // Living adult family shinobi
+  if (members.length < 3 && Array.isArray(S.family)) {
+    S.family.forEach(function(f) {
+      if (f && f.alive && (f.age || 0) >= 12) {
+        addMember({ id: f.id, cid: f.cid || f.charId || null, name: f.name, rank: f.rank || 'chunin', rel: f.rel, raw: f }, { role: f.role || 'Family' });
+      }
+    });
+  }
+  // Persistent canon strike-squad comrades from village via pickCanon
+  if (members.length < 2) {
+    q.strike = q.strike.filter(function(id) { return CHAR && CHAR[id] && CHAR[id].village === S.village && sqCanonAlive(id); });
+    q.strike.forEach(function(cid) {
+      addMember({ id: cid, cid: cid, name: CHAR[cid].name, canon: 1 }, { role: 'Squadmate' });
+    });
+    if (members.length < 2 && typeof pickCanon === 'function') {
+      var picks2 = pickCanon({ village: S.village, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId), count: 3 });
+      (Array.isArray(picks2) ? picks2 : picks2 ? [picks2] : []).forEach(function(c) {
+        if (addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { role: 'Squadmate' })) {
+          if (q.strike.indexOf(c.id) < 0) q.strike.push(c.id);
+        }
+      });
+    }
+  }
+  // Clan-named fallback ONLY if every canon shinobi in the village is dead
+  var fIdx = 0;
+  while (members.length < 2 && fIdx < 4) {
+    var cn = sqVillageClanName(S.village, fIdx);
+    addMember({ id: 'sq_fb_' + S.village + '_' + fIdx, name: cn + ' ' + (RANK_IDX[S.rank] >= 4 ? 'Jōnin' : 'Chūnin'), rank: RANK_IDX[S.rank] >= 4 ? 'jonin' : 'chunin', bond: 30 }, { role: 'Village Comrade' });
+    fIdx++;
+  }
+  return members.length ? { kind: kind, label: label, members: members } : null;
+}
+
+function sqPickEnemyVillage(prefer) {
+  if (prefer && prefer !== S.village) return prefer;
+  var pool = ['village_konoha', 'village_suna', 'village_kiri', 'village_iwa', 'village_kumo', 'village_ame', 'village_oto', 'village_taki', 'village_kusa'].filter(function(v) {
+    return v !== S.village && VILLAGES && VILLAGES[v];
+  });
+  return pickA(pool) || 'village_iwa';
+}
+
+function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
+  var v = sqPickEnemyVillage(enemyVillage);
+  var want = Math.max(2, size || 3);
+  var L = [], seenId = {}, seenName = {};
+  if (S && S.canonId) seenId[S.canonId] = 1;
+  if (S && S.name) seenName[S.name] = 1;
+
+  function pushEnemy(e) {
+    if (!e || L.length >= want) return false;
+    if (e.cid && seenId[e.cid]) return false;
+    if (seenName[e.n]) return false;
+    if (e.cid) seenId[e.cid] = 1;
+    seenName[e.n] = 1;
+    L.push(e);
+    return true;
+  }
+
+  if (leadOpt) {
+    pushEnemy({
+      n: leadOpt.n || leadOpt.name,
+      cid: leadOpt.cid || null,
+      v: leadOpt.v || v,
+      tier: leadOpt.tier || rank || 'B',
+      pl: leadOpt.pl || (typeof tmPL === 'function' ? tmPL(leadOpt) : 60),
+      canon: !!(leadOpt.cid && CHAR && CHAR[leadOpt.cid]),
+      isLead: true
+    });
+  }
+
+  var tierBounds = rank === 'S' ? { minTier: 'A' } : rank === 'A' ? { minTier: 'B', maxTier: 'S' } : { minTier: 'C', maxTier: 'A' };
+  if (typeof pickCanon === 'function') {
+    var fromV = pickCanon({
+      village: v,
+      minTier: tierBounds.minTier,
+      maxTier: tierBounds.maxTier,
+      minAge: 14,
+      preferAlive: true,
+      allowKage: rank === 'S',
+      excludeIds: Object.keys(seenId),
+      count: want + 2
+    });
+    (Array.isArray(fromV) ? fromV : fromV ? [fromV] : []).forEach(function(c) {
+      var ct = (window.CA && CA.tier ? CA.tier(c, curYear()) : null) || c.tier || rank || 'B';
+      pushEnemy({ n: c.name, cid: c.id, v: c.village, tier: ct, pl: typeof tmPL === 'function' ? tmPL({ cid: c.id }) : 65, canon: true });
+    });
+    // Relax tier within enemy village before falling back
+    if (L.length < want) {
+      var fromVAny = pickCanon({ village: v, minAge: 13, preferAlive: true, allowKage: rank === 'S', excludeIds: Object.keys(seenId), count: want + 2 });
+      (Array.isArray(fromVAny) ? fromVAny : fromVAny ? [fromVAny] : []).forEach(function(c) {
+        var ct = (window.CA && CA.tier ? CA.tier(c, curYear()) : null) || c.tier || rank || 'B';
+        pushEnemy({ n: c.name, cid: c.id, v: c.village, tier: ct, pl: typeof tmPL === 'function' ? tmPL({ cid: c.id }) : 55, canon: true });
+      });
+    }
+    // Other non-own villages' living canon shinobi if enemy village has no more living canon chars
+    if (L.length < want) {
+      var others = pickCanon({ excludeVillage: S ? S.village : null, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId), count: want + 2 });
+      (Array.isArray(others) ? others : others ? [others] : []).forEach(function(c) {
+        var ct = (window.CA && CA.tier ? CA.tier(c, curYear()) : null) || c.tier || rank || 'B';
+        pushEnemy({ n: c.name, cid: c.id, v: c.village, tier: ct, pl: typeof tmPL === 'function' ? tmPL({ cid: c.id }) : 55, canon: true });
+      });
+    }
+  }
+
+  // Named clan-unit fallback ONLY if no living canon shinobi exist
+  var roles = rank === 'S' ? ['Captain', 'Elite Jōnin', 'ANBU'] : rank === 'A' ? ['Squad Captain', 'Jōnin', 'Tracker'] : ['Squad Leader', 'Chūnin', 'Scout'];
+  var fb = 0;
+  while (L.length < want && fb < 8) {
+    var cn = sqVillageClanName(v, fb);
+    var rName = roles[fb % roles.length];
+    var plBase = (typeof TM_TIER !== 'undefined' && TM_TIER[rank]) || 55;
+    pushEnemy({
+      n: cn + ' ' + rName,
+      cid: null,
+      v: v,
+      tier: rank || 'B',
+      pl: Math.round(plBase * (0.85 + R() * 0.3)),
+      canon: false
+    });
+    fb++;
+  }
+  if (L.length && !L.some(function(e) { return e.isLead; })) L[0].isLead = true;
+  return { village: v, enemies: L };
+}
+
+function sqMakeEnemyFighter(foe, rank, scaleCap) {
+  var rk = rank || foe.tier || 'B';
+  var en = foe.cid && typeof stEnemy === 'function' ? stEnemy(foe.n, foe.cid, rk) : genEnemy(rk);
+  en.name = foe.n;
+  en.tier = rk;
+  if (scaleCap && S && en.lv > S.level + scaleCap) en.lv = S.level + scaleCap;
+  return en;
+}
+
+function sqResolveMatchups(us, them, myRes, myFoe) {
+  var our = 0, their = 0, lines = [], wonAllies = [], downedAllies = [], survivingEnemies = [], matchups = [];
+  var mine = typeof tmMyPL === 'function' ? tmMyPL() : 50;
+  var fp = myFoe ? myFoe.pl : (them[0] ? them[0].pl : 50);
+
+  if (myRes === 'win') {
+    our += fp + mine * 0.5;
+    lines.push('🥷 You defeated ' + (myFoe ? myFoe.n : 'the enemy leader') + ' (⚡ ' + fp + ')');
+  } else if (myRes === 'lose') {
+    their += mine + fp * 0.5;
+    lines.push('🥷 You fell to ' + (myFoe ? myFoe.n : 'the enemy leader') + ' (⚡ ' + fp + ')');
+  } else {
+    our += mine * 0.3;
+    their += fp * 0.3;
+    lines.push('🥷 Your duel with ' + (myFoe ? myFoe.n : 'the enemy leader') + ' ended inconclusively');
+  }
+
+  var A = (us || []).slice().sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
+  var B = (them || []).filter(function(o) { return o !== myFoe; }).sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
+
+  for (var i = 0; i < B.length; i++) {
+    var b = B[i];
+    var a = A[i] || null;
+    if (!a) {
+      // Uncontested enemy squad member remains standing
+      their += b.pl * 0.9;
+      survivingEnemies.push(b);
+      lines.push('⚠️ ' + (b.canon ? '⭐ ' : '') + b.n + ' (⚡ ' + b.pl + ') had no opponent and is still standing!');
+      matchups.push({ ally: null, enemy: b, allyWon: false });
+      continue;
+    }
+    var pa = Math.pow(Math.max(10, a.pl || 20), 1.3);
+    var pb = Math.pow(Math.max(10, b.pl || 20), 1.3);
+    var aw = R() < pa / (pa + pb);
+    var eyeTag = a.eyeName ? ' [' + a.eyeName + ']' : '';
+    if (aw) {
+      our += b.pl + a.pl * 0.5;
+      wonAllies.push(a);
+      lines.push('✅ ' + (a.canon ? '⭐ ' : '') + a.n + eyeTag + ' (⚡ ' + a.pl + ') beat ' + (b.canon ? '⭐ ' : '') + b.n + ' (⚡ ' + b.pl + ')');
+      matchups.push({ ally: a, enemy: b, allyWon: true });
+    } else {
+      their += a.pl + b.pl * 0.5;
+      downedAllies.push(a);
+      survivingEnemies.push(b);
+      lines.push('💥 ' + (a.canon ? '⭐ ' : '') + a.n + eyeTag + ' (⚡ ' + a.pl + ') went down against ' + (b.canon ? '⭐ ' : '') + b.n + ' (⚡ ' + b.pl + ')');
+      matchups.push({ ally: a, enemy: b, allyWon: false });
+    }
+  }
+  return {
+    win: our > their && survivingEnemies.length === 0,
+    scoreWin: our > their,
+    our: Math.round(our),
+    their: Math.round(their),
+    lines: lines,
+    wonAllies: wonAllies,
+    downedAllies: downedAllies,
+    survivingEnemies: survivingEnemies,
+    matchups: matchups,
+    fallen: []
+  };
+}
+
+function sqChipEye(m) {
+  if (!m || !m.eyeName) return '';
+  return '<span class="chip sq-eye">' + (m.giftedEye ? '🎁 ' : '👁️ ') + esc(m.eyeName) + ' (+' + (m.eyeBonus || 0) + ')</span>';
+}
+
+function sqMatchupHTML(unitLabel, us, them, foe, mission) {
+  var myPl = typeof tmMyPL === 'function' ? tmMyPL() : 50;
+  var ourTotal = myPl + (us || []).reduce(function(s, m) { return s + (m.pl || 0); }, 0);
+  var theirTotal = (them || []).reduce(function(s, m) { return s + (m.pl || 0); }, 0);
+  var h = '';
+  if (mission) {
+    h += '<div class="muted" style="margin-bottom:8px">' + esc(mission.desc) + '</div>';
+  }
+  h += '<div class="sq-grid">';
+  h += '<div class="sq-col"><div class="sq-hdr"><b>' + esc(unitLabel || 'Your Squad') + '</b> <span class="chip pl">⚡ ' + ourTotal + '</span></div>';
+  h += '<div class="sq-row sq-me"><span>🥷 <b>' + esc(S.name) + '</b> <small class="muted">(You)</small></span><span class="chip pl">⚡ ' + myPl + '</span></div>';
+  (us || []).forEach(function(m) {
+    h += '<div class="sq-row"><div><span>' + (m.canon ? '⭐ ' : '') + '<b>' + esc(m.n) + '</b></span> <small class="muted">' + esc(m.role || '') + '</small>' + (m.eyeName ? '<div>' + sqChipEye(m) + '</div>' : '') + '</div><span class="chip pl">⚡ ' + (m.pl || 0) + '</span></div>';
+  });
+  h += '</div>';
+  h += '<div class="sq-col"><div class="sq-hdr"><b>Enemy Squad</b> <span class="chip pl">⚡ ' + theirTotal + '</span></div>';
+  (them || []).forEach(function(e) {
+    h += '<div class="sq-row' + (e === foe ? ' sq-lead' : '') + '"><div><span>' + (e.canon ? '⭐ ' : '') + '<b>' + esc(e.n) + '</b></span>' + (e === foe ? ' <span class="chip d">Your Duel</span>' : '') + '</div><span class="chip pl">⚡ ' + (e.pl || 0) + '</span></div>';
+  });
+  h += '</div></div>';
+  h += '<div class="muted" style="font-size:12px;margin-top:8px">You duel <b>' + esc(foe ? foe.n : 'the enemy leader') + '</b> while your teammates fight the rest. If your teammates fall while you win, you can step in and solo the rest yourself!</div>';
+  return h;
+}
+
+function sqClutchHTML(title, r, rem, hp, maxHp, ch, maxCh) {
+  var h = '<div class="sq-clutch-banner">🔥 Your squad went down — but <b>you won your duel</b>!</div>';
+  h += '<div class="sq-lines">' + r.lines.map(function(l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>';
+  h += '<div class="card" style="margin:8px 0"><b>Still standing (' + rem.length + '):</b> ';
+  h += rem.map(function(e) { return '<span class="chip no">' + (e.canon ? '⭐ ' : '') + esc(e.n) + ' ⚡' + (e.pl || 0) + '</span>'; }).join(' ');
+  h += '<div class="muted" style="margin-top:6px;font-size:12px">Your current condition: ❤️ <b>' + hp + '/' + maxHp + ' HP</b> · 🔵 <b>' + ch + '/' + maxCh + ' Chakra</b></div></div>';
+  h += '<div class="muted" style="font-size:13px">Step forward and fight the remaining ' + (rem.length === 1 ? 'enemy' : rem.length + ' enemies') + ' back-to-back to carry your squad to victory, or pull your wounded teammates out safely.</div>';
+  return h;
+}
+
+function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
+  if (!S || !S.alive) {
+    if (opts.onDone) opts.onDone(Object.assign({}, r, { win: false, carried: false }));
+    return;
+  }
+  if (idx >= rem.length) {
+    // CLUTCH CARRY VICTORY!
+    var q = sqS();
+    if (q) { q.carries++; q.wins++; }
+    var names = defeated.map(function(e) { return e.n; }).join(', ');
+    var extraRep = opts.isWar ? 10 : 8;
+    S.rep = (S.rep || 0) + extraRep;
+    if (typeof S.villageStanding === 'number') S.villageStanding = clamp(S.villageStanding + 5, 0, 100);
+    if (window.FM && typeof FM.add === 'function') { try { FM.add(6, 'Solo-carried your squad'); } catch (e) {} }
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 12); });
+    var carryLog = '🔥 CLUTCH CARRY! Your squad went down, so ' + S.name + ' stepped forward and soloed the remaining ' + defeated.length + ' enemy shinobi (' + names + ') to win ' + opts.title + '! (+' + extraRep + ' rep, +12 squad bond)';
+    log(carryLog, 'good');
+    var finalR = Object.assign({}, r, {
+      win: true,
+      carried: true,
+      soloed: defeated,
+      fallen: [],
+      lines: r.lines.concat(defeated.map(function(e) { return '🔥 Clutch Carry: You soloed ' + (e.canon ? '⭐ ' : '') + e.n + ' (⚡ ' + (e.pl || 0) + ')!'; }))
+    });
+    if (!HEADLESS && !opts.noReport) {
+      queueModal({
+        title: '🔥 Clutch Carry Victory!',
+        tag: opts.title,
+        html: '<div class="sq-clutch-banner sq-win">🏆 You carried the whole squad on your back!</div>' +
+          '<div class="sq-lines">' + finalR.lines.map(function(l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
+          '<div class="card" style="margin-top:8px"><div>⭐ <b>+' + extraRep + ' Reputation</b> · 🏛️ <b>+5 Village Standing</b></div><div>🤝 <b>+12 Squad Bond</b> with every teammate</div></div>',
+        choices: [{ text: 'Continue' }]
+      });
+    }
+    try { if (opts.onDone) opts.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
+    save();
+    return;
+  }
+
+  var target = rem[idx];
+  var en = sqMakeEnemyFighter(target, opts.rank || target.tier || 'B', 6);
+  var fightFn = opts.isWar && typeof wtFight === 'function' ? wtFight : fight;
+  var boutTitle = '🔥 Clutch Carry (' + (idx + 1) + '/' + rem.length + ') — vs ' + target.n;
+  var intro = '🔥 Clutch Carry bout ' + (idx + 1) + '/' + rem.length + ': carrying over ' + hp + '/' + maxHp + ' HP & ' + ch + '/' + maxCh + ' Chakra!';
+
+  fightFn({
+    kind: 'mission',
+    rank: opts.rank || target.tier || 'B',
+    title: boutTitle,
+    enemy: en,
+    lethal: opts.lethal !== false,
+    deathChance: Math.min(opts.deathChance || 0.03, 0.03),
+    deathCause: opts.deathCause || ('Fell carrying your squad in ' + opts.title),
+    noKS: opts.noKS,
+    carryHp: hp,
+    carryCh: ch,
+    introNote: intro,
+    onEnd: function(res, c) {
+      if (!S || !S.alive) return;
+      if (res === 'win') {
+        var nextHp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(hp * 0.8));
+        var nextCh = c && c.p ? Math.max(0, Math.round(c.p.ch)) : Math.max(0, Math.round(ch * 0.8));
+        var nextMaxHp = c && c.p ? c.p.maxhp : maxHp;
+        var nextMaxCh = c && c.p ? c.p.maxch : maxCh;
+        defeated.push(target);
+        sqRunCarryChain(opts, r, rem, idx + 1, nextHp, nextCh, nextMaxHp, nextMaxCh, defeated);
+      } else {
+        log('💀 Clutch Carry stopped against ' + target.n + '. You and your wounded squad fall back.', 'bad');
+        var failR = Object.assign({}, r, { win: false, carried: false, soloed: defeated });
+        if (!HEADLESS && !opts.noReport) {
+          queueModal({
+            title: '💀 Overwhelmed in the Carry',
+            tag: opts.title,
+            text: 'You fought through ' + defeated.length + ' of ' + rem.length + ' remaining enemies before ' + target.n + ' forced you back. Your wounded squad regroups at the extraction point.',
+            choices: [{ text: 'Continue' }]
+          });
+        }
+        try { if (opts.onDone) opts.onDone(failR); } catch (e) { if (window.SL_DEBUG) throw e; }
+        save();
+      }
+    }
+  });
+}
+
+function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
+  var cappedRem = rem.slice(0, opts.maxClutch || 3);
+  function doCarry() {
+    sqRunCarryChain(opts, r, cappedRem, 0, hp, ch, maxHp, maxCh, []);
+  }
+  function doRetreat() {
+    var q = sqS();
+    if (q) q.retreats++;
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 6); });
+    var partialXp = opts.mission ? Math.round((opts.mission.xp || 100) * 0.25) : 35;
+    if (typeof gainXP === 'function') gainXP(partialXp, 'tactical squad extraction');
+    log('💨 Tactical retreat: you grabbed your wounded teammates and pulled out of ' + opts.title + ' safely. (+6 squad bond, +' + partialXp + ' XP)', 'info');
+    var retR = Object.assign({}, r, { win: false, retreated: true, fallen: [] });
+    try { if (opts.onDone) opts.onDone(retR); } catch (e) { if (window.SL_DEBUG) throw e; }
+    save();
+  }
+
+  // Deterministic choice hook for headless smoke tests
+  if (HEADLESS && window.SL_SQUAD_CHOICE) {
+    if (window.SL_SQUAD_CHOICE === 'carry') return doCarry();
+    if (window.SL_SQUAD_CHOICE === 'retreat') return doRetreat();
+  }
+
+  var choices = [
+    { text: '⚔️ Fight the remaining ' + (cappedRem.length === 1 ? 'enemy' : cappedRem.length + ' enemies') + ' yourself', fn: doCarry },
+    { text: '💨 Grab your wounded teammates & retreat', fn: doRetreat }
+  ];
+
+  var mSpec = {
+    title: '🔥 Your Squad Went Down — Clutch Carry?',
+    tag: opts.title,
+    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh),
+    choices: choices
+  };
+  if (opts.isWar && typeof wtQ === 'function') wtQ(mSpec);
+  else queueModal(mSpec);
+}
+
+function sqBattle(opts) {
+  opts = opts || {};
+  var foe = opts.foe || (opts.them && opts.them[0]);
+  if (!foe) return;
+
+  function launchFight() {
+    var en = opts.enemy || sqMakeEnemyFighter(foe, opts.rank || foe.tier || 'B', opts.isWar ? null : 5);
+    if (!opts.enemy && !foe.gen && typeof wtTitled === 'function') wtTitled(en, opts.rank || foe.tier || 'B');
+    var fightFn = opts.isWar && typeof wtFight === 'function' ? wtFight : fight;
+
+    fightFn({
+      kind: 'mission',
+      rank: opts.rank || foe.tier || 'B',
+      title: opts.title || 'Squad Battle',
+      enemy: en,
+      lethal: opts.lethal !== false,
+      deathChance: opts.deathChance != null ? opts.deathChance : 0.03,
+      deathCause: opts.deathCause || ('Killed in ' + (opts.title || 'squad battle')),
+      noKS: opts.noKS,
+      onEnd: function(res, c) {
+        if (!S || !S.alive) return;
+        var r = sqResolveMatchups(opts.us || [], opts.them || [], res, foe);
+        r.duel = res;
+        var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
+        var maxHp = c && c.p ? c.p.maxhp : Math.max(hp, 100);
+        var ch = c && c.p ? Math.max(0, Math.round(c.p.ch)) : 50;
+        var maxCh = c && c.p ? c.p.maxch : Math.max(ch, 50);
+
+        // THE CLUTCH CARRY RULE:
+        // If you won your duel AND enemy squad members beat your teammates (survivingEnemies > 0), NEVER auto-lose!
+        var triggerClutch = res === 'win' && r.survivingEnemies.length > 0 && (opts.isWar ? !r.scoreWin : true);
+        if (triggerClutch) {
+          sqTriggerClutch(opts, r, r.survivingEnemies, hp, ch, maxHp, maxCh);
+          return;
+        }
+
+        // Standard resolution (clean squad victory, or player lost/fled)
+        var won = opts.isWar ? r.scoreWin : (res === 'win' && r.survivingEnemies.length === 0);
+        r.win = won;
+        if (won) {
+          var q = sqS();
+          if (q) q.wins++;
+          (opts.us || []).forEach(function(m) { sqAddBond(m, 5); });
+          log('🏆 ' + opts.title + ': Clean squad victory! Your unit worked together seamlessly. (+5 squad bond)', 'good');
+        } else {
+          log('💀 ' + opts.title + ': Your squad was forced back.', 'bad');
+        }
+        if (!HEADLESS && !opts.noReport) {
+          var repSpec = {
+            title: (won ? '🏆 ' : '💀 ') + opts.title,
+            html: '<div class="sq-lines">' + r.lines.map(function(l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>' +
+              '<div style="margin-top:8px"><b>' + (won ? '🏆 Squad Victory!' : '💀 Squad Forced Back') + '</b></div>',
+            choices: [{ text: 'Continue' }]
+          };
+          if (opts.isWar && typeof wtQ === 'function') wtQ(repSpec);
+          else queueModal(repSpec);
+        }
+        try { if (opts.onDone) opts.onDone(r); } catch (e) { if (window.SL_DEBUG) throw e; }
+        save();
+      }
+    });
+  }
+
+  if (opts.showMatchup && !HEADLESS) {
+    queueModal({
+      title: opts.title || '👥 Squad Deployment',
+      tag: opts.rank ? opts.rank + '-Rank Team Mission' : 'Squad Battle',
+      html: sqMatchupHTML(opts.unitLabel, opts.us, opts.them, foe, opts.mission),
+      choices: [
+        { text: '⚔️ Engage Enemy Squad', fn: launchFight },
+        { text: '← Stand down', fn: function() { if (opts.onCancel) opts.onCancel(); } }
+      ]
+    });
+  } else {
+    launchFight();
+  }
+}
+
+function sqAvailableMissions() {
+  if (!S || !S.alive) return [];
+  var rIdx = typeof RANK_IDX !== 'undefined' ? (RANK_IDX[S.rank] || 0) : 0;
+  return SQ_MISSIONS.map(function(m) {
+    var ok = rIdx >= m.minR && (S.level || 1) >= m.minLv;
+    return Object.assign({}, m, { ok: ok });
+  });
+}
+
+function sqStartMission(missionId, opts) {
+  opts = opts || {};
+  if (!S || !S.alive) return false;
+  var unit = sqGetUnit();
+  if (!unit || !unit.members.length) {
+    if (!HEADLESS && typeof toast === 'function') toast('No active living squadmates available.');
+    return false;
+  }
+  var q = sqS();
+  if (!opts.free && q.used >= SQ_MAX_YEAR) {
+    if (!HEADLESS && typeof toast === 'function') toast('Your squad has already completed ' + SQ_MAX_YEAR + ' team missions this year.');
+    return false;
+  }
+  if (!opts.free && (S.actions || 0) <= 0) {
+    if (!HEADLESS && typeof toast === 'function') toast('No energy left this year.');
+    return false;
+  }
+  var m = SQ_MISSIONS.filter(function(x) { return x.id === missionId; })[0] || SQ_MISSIONS[0];
+  var rIdx = typeof RANK_IDX !== 'undefined' ? (RANK_IDX[S.rank] || 0) : 0;
+  if (!opts.free && (rIdx < m.minR || (S.level || 1) < m.minLv)) {
+    if (!HEADLESS && typeof toast === 'function') toast('Requires ' + RANKS[m.minR] + ' and level ' + m.minLv + '.');
+    return false;
+  }
+
+  var enemyVillage = sqPickEnemyVillage(opts.enemyVillage);
+  var squadSize = Math.min(4, unit.members.length + 1);
+  var built = sqBuildEnemySquad(enemyVillage, m.rank, squadSize, opts.lead);
+  var them = built.enemies;
+  var foe = them[0];
+  var spent = false;
+
+  function spendCost() {
+    if (spent || opts.free) return;
+    spent = true;
+    q.used++;
+    if (S.actions > 0) S.actions--;
+    save();
+  }
+
+  if (HEADLESS || opts.noMatchup) spendCost();
+
+  sqBattle({
+    title: m.icon + ' ' + m.rank + '-Rank Team Mission: ' + m.title + ' (' + vname(built.village) + ')',
+    rank: m.rank,
+    unitLabel: unit.label,
+    us: unit.members,
+    them: them,
+    foe: foe,
+    mission: m,
+    isWar: false,
+    showMatchup: !opts.noMatchup,
+    deathChance: m.rank === 'S' ? 0.04 : m.rank === 'A' ? 0.02 : 0.01,
+    deathCause: 'Killed on ' + m.rank + '-rank team mission (' + m.title + ')',
+    onCancel: function() {},
+    onDone: function(r) {
+      spendCost();
+      if (r && r.win) {
+        var pay = ri(m.ryo[0], m.ryo[1]);
+        var xp = m.xp + (r.carried ? Math.round(m.xp * 0.4) : 0);
+        S.ryo = (S.ryo || 0) + pay;
+        if (S.missions && S.missions[m.rank] != null) S.missions[m.rank]++;
+        if (S.anbu && unit.kind === 'anbu') S.anbu.missions = (S.anbu.missions || 0) + 1;
+        if (typeof gainXP === 'function') gainXP(xp, m.rank + '-rank team mission');
+        S.rep = (S.rep || 0) + (m.rank === 'S' ? 5 : m.rank === 'A' ? 3 : 2);
+        log('💰 Team Mission reward (' + m.title + '): +' + fmt(pay) + ' ryō, +' + xp + ' XP.', 'good');
+      }
+      if (opts.onDone) opts.onDone(r);
+      save();
+      if (!HEADLESS && typeof render === 'function') render();
+    }
+  });
+  return true;
+}
+
+function sqOpenMissionPicker() {
+  if (!S || !S.alive) return;
+  var unit = sqGetUnit();
+  if (!unit || !unit.members.length) return;
+  var q = sqS();
+  var left = Math.max(0, SQ_MAX_YEAR - q.used);
+  var ms = sqAvailableMissions();
+  var h = '<div class="muted" style="margin-bottom:8px">' + esc(unit.label) + ' · ' + unit.members.length + ' living squadmate' + (unit.members.length === 1 ? '' : 's') + ' · <b>' + left + '/' + SQ_MAX_YEAR + '</b> team missions left this year</div>';
+  h += '<div class="sq-roster">' + unit.members.map(function(m) {
+    return '<span class="chip">' + (m.canon ? '⭐ ' : '') + esc(m.n) + ' ⚡' + m.pl + (m.eyeName ? ' 👁️' : '') + '</span>';
+  }).join('') + '</div>';
+  var choices = ms.map(function(m) {
+    var can = m.ok && left > 0 && (S.actions || 0) > 0;
+    var sub = m.ok ? ('Reward ' + fmt(m.ryo[0]) + '–' + fmt(m.ryo[1]) + ' ryō · +' + m.xp + ' XP') : ('Needs ' + RANKS[m.minR] + ' & Lv ' + m.minLv);
+    return {
+      text: m.icon + ' [' + m.rank + '] ' + m.title + ' — ' + sub,
+      disabled: !can,
+      fn: function() { if (can) sqStartMission(m.id); }
+    };
+  });
+  choices.push({ text: '← Back', fn: function() {} });
+  queueModal({
+    title: '👥 Team Missions',
+    tag: unit.label,
+    html: h,
+    choices: choices
+  });
+}
+
+function sqCard() {
+  if (!S || !S.alive) return '';
+  var unit = sqGetUnit();
+  if (!unit || !unit.members.length) return '';
+  var q = sqS();
+  var left = Math.max(0, SQ_MAX_YEAR - q.used);
+  var dis = left <= 0 || (S.actions || 0) <= 0;
+  var sub = dis
+    ? (left <= 0 ? 'Used ' + SQ_MAX_YEAR + '/' + SQ_MAX_YEAR + ' team missions this year' : 'No energy left this year')
+    : ('Deploy together on B/A/S-rank squad ops · ' + left + '/' + SQ_MAX_YEAR + ' left this year');
+  var h = '<div class="card sq-card"><div class="sq-card-top"><b>' + esc(unit.label) + '</b> <span class="muted">' + unit.members.length + ' active</span></div>';
+  h += '<div class="sq-roster">';
+  unit.members.forEach(function(m) {
+    h += '<div class="sq-mem"><span>' + (m.canon ? '⭐ ' : '') + '<b>' + esc(m.n) + '</b> <small class="muted">' + esc(m.role) + '</small></span><span><span class="chip pl">⚡ ' + m.pl + '</span>' + sqChipEye(m) + '</span></div>';
+  });
+  h += '</div>';
+  h += '<button class="btn sq-btn" data-sq="picker"' + (dis ? ' disabled' : '') + '><div class="grow">👥 Team Mission<small>' + esc(sub) + '</small></div></button>';
+  h += '</div>';
+  return h;
+}
+
+/* ---- Hooks: HP/Chakra carry-over in newCombat ---- */
+if (typeof newCombat === 'function') {
+  var _sqOrigNewCombat = newCombat;
+  newCombat = function(spec) {
+    var c = _sqOrigNewCombat.apply(this, arguments);
+    if (spec && spec.carryHp != null && c && c.p) {
+      c.p.hp = clamp(Math.round(spec.carryHp), 1, c.p.maxhp);
+      c.p.start = c.p.hp;
+    }
+    if (spec && spec.carryCh != null && c && c.p) {
+      c.p.ch = clamp(Math.round(spec.carryCh), 0, c.p.maxch);
+    }
+    if (spec && spec.introNote && c && Array.isArray(c.log)) {
+      c.log.push(spec.introNote);
+    }
+    return c;
+  };
+}
+
+/* ---- Hooks: Upgrade War team battles (teamwar.js & allout.js) with canon foes, eye bonuses, and Clutch Carry Rule ---- */
+if (typeof tmOurTeam === 'function') {
+  var _sqOrigOurTeam = tmOurTeam;
+  tmOurTeam = function(v, size) {
+    var L = _sqOrigOurTeam.apply(this, arguments) || [];
+    try {
+      L.forEach(function(o) {
+        var eye = sqGetEye(o);
+        if (eye && eye.cum) { o.eyeName = eye.name; o.eyeBonus = eye.bonus; o.giftedEye = true; }
+        else if (eye) {
+          o.eyeName = eye.name;
+          o.eyeBonus = eye.bonus;
+          o.giftedEye = eye.gifted;
+          o.pl = Math.round((o.pl || 30) + eye.bonus);
+        }
+      });
+    } catch (e) {}
+    return L;
+  };
+  if (window.TM) window.TM.our = tmOurTeam;
+}
+
+if (typeof tmTheirTeam === 'function') {
+  var _sqOrigTheirTeam = tmTheirTeam;
+  tmTheirTeam = function(v, size, lead, lvl) {
+    var L = _sqOrigTheirTeam.apply(this, arguments) || [];
+    try {
+      if (typeof pickCanon === 'function' && v) {
+        var ex = [];
+        L.forEach(function(o) { if (o && o.cid) ex.push(o.cid); });
+        if (S && S.canonId) ex.push(S.canonId);
+        var need = L.filter(function(o) { return o && o.gen; }).length;
+        if (need > 0) {
+          var picks = pickCanon({ village: v, minAge: 14, preferAlive: true, allowKage: lvl >= 3, excludeIds: ex, count: need });
+          var arr = Array.isArray(picks) ? picks : (picks ? [picks] : []);
+          var pi = 0;
+          for (var i = 0; i < L.length && pi < arr.length; i++) {
+            if (L[i] && L[i].gen) {
+              var c = arr[pi++];
+              L[i] = { n: c.name, cid: c.id, v: c.village, tier: c.tier || 'B', pl: tmPL({ cid: c.id }), canon: 1 };
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    return L;
+  };
+  if (window.TM) window.TM.their = tmTheirTeam;
+}
+
+if (typeof tmBattle === 'function') {
+  var _sqOrigTmBattle = tmBattle;
+  tmBattle = function(o) {
+    if (!o) return _sqOrigTmBattle.apply(this, arguments);
+    var foe = o.foe || (o.them && o.them[0]);
+    var en = o.enemy;
+    if (!en && foe) {
+      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B');
+      en.name = foe.n;
+      if (!foe.gen && typeof wtTitled === 'function') wtTitled(en, o.rank || foe.tier || 'B');
+    }
+    wtFight({
+      kind: 'mission',
+      rank: o.rank || 'B',
+      title: o.title,
+      enemy: en,
+      lethal: o.lethal !== false,
+      deathChance: o.deathChance || 0.04,
+      deathCause: o.deathCause || 'Killed in battle',
+      noKS: o.noKS,
+      onEnd: function(res, c) {
+        if (!S || !S.alive) return;
+        var r = tmResolve(o.us, o.them, res, foe);
+        r.duel = res;
+        // THE CLUTCH CARRY RULE IN WAR TEAM BATTLES:
+        // If you won your duel while your team lost overall, NEVER auto-lose — offer to solo the remaining enemies!
+        if (res === 'win' && !r.win) {
+          var remaining = (o.them || []).filter(function(x) { return x && x !== foe; });
+          remaining.sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
+          if (remaining.length > 0) {
+            var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
+            var maxHp = c && c.p ? c.p.maxhp : Math.max(hp, 100);
+            var ch = c && c.p ? Math.max(0, Math.round(c.p.ch)) : 50;
+            var maxCh = c && c.p ? c.p.maxch : Math.max(ch, 50);
+            sqTriggerClutch({
+              title: o.title,
+              rank: o.rank || 'B',
+              us: o.us || [],
+              them: o.them || [],
+              isWar: true,
+              lethal: o.lethal !== false,
+              deathChance: Math.min(o.deathChance || 0.04, 0.03),
+              deathCause: o.deathCause || 'Killed in war clutch carry',
+              noKS: o.noKS,
+              noReport: o.noReport,
+              maxClutch: 3,
+              onDone: function(finalR) {
+                try { if (o.onDone) o.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
+                save();
+              }
+            }, r, remaining, hp, ch, maxHp, maxCh);
+            return;
+          }
+        }
+        log('⚔️ ' + o.title + ': ' + (r.win ? 'your side wins' : 'your side loses') + (res === 'win' && !r.win ? ' even though you won your duel' : res !== 'win' && r.win ? ' even though you lost your duel' : '') + '.', r.win ? 'good' : 'bad');
+        if (!HEADLESS && !o.noReport) wtQ({ title: (r.win ? '🏆 ' : '💀 ') + o.title, html: tmReportHTML(o.us, o.them, r), choices: [{ text: 'Continue' }] });
+        try { if (o.onDone) o.onDone(r); } catch (e) { if (window.SL_DEBUG) throw e; }
+        save();
+      }
+    });
+  };
+  if (window.TM) window.TM.battle = tmBattle;
+}
+
+/* ---- Hook Squad Card onto Ninja tab (via earlyCard wrapper so it appears right under Team / Team Bonds, and also for Jōnin/ANBU without Genin card) ---- */
+(function() {
+  var orig = typeof earlyCard === 'function' ? earlyCard : null;
+  var wrapped = function() {
+    var h = orig ? orig() : '';
+    try { h += sqCard(); } catch (e) { if (window.SL_DEBUG) throw e; }
+    return h;
+  };
+  earlyCard = wrapped;
+  window.earlyCard = wrapped;
+})();
+
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-sq]') : null;
+    if (!btn || btn.disabled || !S) return;
+    var act = btn.getAttribute('data-sq');
+    if (act === 'picker') sqOpenMissionPicker();
+  });
+}
+
+window.SQUAD = {
+  getUnit: sqGetUnit,
+  getEye: sqGetEye,
+  cumEye: sqCumEye,
+  memberPL: sqMemberPL,
+  buildEnemySquad: sqBuildEnemySquad,
+  resolveMatchups: sqResolveMatchups,
+  battle: sqBattle,
+  startMission: sqStartMission,
+  openMissionPicker: sqOpenMissionPicker,
+  card: sqCard,
+  missions: sqAvailableMissions,
+  matchupHTML: sqMatchupHTML,
+  clutchHTML: sqClutchHTML,
+  state: sqS
+};
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}

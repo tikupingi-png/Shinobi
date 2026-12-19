@@ -48,7 +48,9 @@ function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr|
 function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if(typeof addMerit==='function')addMerit(1);
   log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
 function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
-  var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),en=genEnemy(rk),V=VILLAGES[v]||{};en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
+  var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),V=VILLAGES[v]||{};
+  var en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
+  if(!en.canon)en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
   wtFight({kind:'mission',rank:rk,title:'⚔️ War mission — attack on '+r[1]+' '+(WR_TER[r[4]]||''),enemy:en,lethal:true,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
     onEnd:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res);save();}});
   save();}
@@ -64,7 +66,9 @@ function wtKeys(war){var t=wtS();if(t.keys[war.k])return t.keys[war.k];var y=cur
   for(var i=0;i<8;i++){var v=vs[i%vs.length],c=null;
     var cand=D.chars.filter(function(x){if(x.village!==v||used[x.id]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
       if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var k=kageOf(v,y);return !(k&&k.c&&k.c.id===x.id);});
-    if(cand.length&&R()<0.7)c=pickA(cand);
+    if(!cand.length)cand=D.chars.filter(function(x){if(x.village!==v||used[x.id])return false;var a=charAgeIn(x,y);if(a==null||a<14||a>70||!canonAlive(x.id,y))return false;
+      if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var k=kageOf(v,y);return !(k&&k.c&&k.c.id===x.id);});
+    if(cand.length)c=pickA(cand);
     if(c){used[c.id]=1;L.push({id:c.id,cid:c.id,n:c.name,ep:'',v:v,t:c.tier,dead:0});}
     else{var sx=R()<0.5?'f':'m',sn=wtSurname(v);L.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_'+i,n:nameFor(sx)+(sn?' '+sn:''),ep:pickA(WT_EP),v:v,t:'SSAAABBB'.charAt(i),dead:0});}}
   t.keys[war.k]=L;return L;}
@@ -205,8 +209,14 @@ WT.spoils=wtSpoils;WT.decideMine=wtDecideMine;WT.otherStep=wtOtherStep;
    their rank's HP and level instead of being tuned down to you, and can never roll "Rookie". Clan heads get a real name and are at
    least A-rank (a strong Jōnin). */
 function wtTitled(en,tier){if(!en)return en;en.tier=tier||en.tier||'A';en.canon=1;en.tough=false;var lv=Math.max(1,Math.round(TIER_LV[en.tier]*0.8+S.level*0.2));en.lv=Math.max(en.lv||1,lv);return en;}
-if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch&&!r.f.o.named){var c=r.f.n.replace(/^Clan head of the /,'').replace(/ clan$/,''),sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
-    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}catch(e){}return r;};}
+if(typeof wfClanHead==='function'){var _wtCH=wfClanHead;wfClanHead=function(w,fv,y){var r=_wtCH.apply(this,arguments);try{if(r&&r.f&&r.f.o&&r.f.o.ch){
+    if(r.f.cid&&(!canonAlive(r.f.cid,y)||charAgeIn(CHAR[r.f.cid],y)<12)){r.f.o.named=0;delete r.f.cid;if(r.f.o.baseN)r.f.n=r.f.o.baseN;}
+    if(!r.f.o.named){r.f.o.baseN=r.f.o.baseN||r.f.n;var c=r.f.o.baseN.replace(/^Clan head of the /,'').replace(/ clan$/,'');
+    var clObj=(D.clans||[]).filter(function(x){return x.name===c||x.name===c+' clan';})[0];
+    var cc=typeof pickCanon==='function'?((clObj?pickCanon({clan:clObj.id,minAge:20,allowKage:false,year:y}):null)||pickCanon({village:fv,minTier:'A',minAge:20,allowKage:false,year:y})):null;
+    if(cc){r.f.n=cc.name+', head of the '+c+' clan';r.f.cid=cc.id;r.f.o.named=1;r.p=wfProf(r.f,y);}
+    else{var sx=R()<0.75?'m':'f',fn=nameFor(sx),g=0;while(fn===c&&g++<10)fn=nameFor(sx);var nm=fn+' '+c;
+    if(typeof wtBadName==='function'&&wtBadName(nm))nm=nameFor(sx==='m'?'f':'m')+' '+c;r.f.n=nm+', head of the '+c+' clan';r.f.o.named=1;r.p=wfProf(r.f,y);}}}}catch(e){}return r;};}
 if(typeof wfEnemy==='function'){var _wtEn=wfEnemy;wfEnemy=function(F,w,fv,y,risk){var en=_wtEn.apply(this,arguments);try{if(F&&!F.generic&&F.f){var t=en.tier||'B';if(F.f.o&&F.f.o.ch&&'DCBAS'.indexOf(t)<3)t='A';wtTitled(en,t);
     if(F.f.o&&F.f.o.ch)en.name=en.name.replace(/, (Genin|Chūnin|Jōnin)\)$/,', clan head)');}}catch(e){if(window.SL_DEBUG)throw e;}return en;};}
 /* key shinobi and battle leaders */
@@ -280,9 +290,11 @@ function wtFK(){var t=wtS();if(!t.fk||typeof t.fk!=='object'||Array.isArray(t.fk
 function wtFrontKeys(war,v){var t=wtFK(),k=war.k+'#'+v,L=t.fk[k];var used=t.fu[war.k]=t.fu[war.k]||{};
   if(L)L=L.filter(function(q){return q.dead||!wtKeyBad(q,war);});else{L=[];(t.keys[war.k]||[]).forEach(function(q){if(q.dead&&q.v===v){L.push(q);used[q.n]=1;if(q.ep)used[q.ep]=1;}});}
   var y=curYear(),g=0;while(L.length<8&&g++<60){var i=L.length,c=null;
-    if(R()<0.6){var cand=D.chars.filter(function(x){if(x.village!==v||used[x.name]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
+    var cand=D.chars.filter(function(x){if(x.village!==v||used[x.name]||'ABS'.indexOf(x.tier)<0)return false;var a=charAgeIn(x,y);if(a==null||a<16||a>65||!canonAlive(x.id,y))return false;
       if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var kv=kageOf(v,y);if(kv&&kv.c&&kv.c.id===x.id)return false;if(!wtUzuOK()&&x.clan==='clan_uzumaki')return false;return !wtBadName(x.name);});
-      if(cand.length)c=pickA(cand);}
+    if(!cand.length)cand=D.chars.filter(function(x){if(x.village!==v||used[x.name])return false;var a=charAgeIn(x,y);if(a==null||a<14||a>70||!canonAlive(x.id,y))return false;
+      if(S.killed&&S.killed[x.id]!=null)return false;try{if(typeof ksProt==='function'&&ksProt(x.id))return false;}catch(e){}var kv=kageOf(v,y);if(kv&&kv.c&&kv.c.id===x.id)return false;if(!wtUzuOK()&&x.clan==='clan_uzumaki')return false;return !wtBadName(x.name);});
+    if(cand.length)c=pickA(cand);
     if(c){used[c.name]=1;L.push({id:'wtk_'+c.id+'_'+war.k.replace(/\W/g,''),cid:c.id,n:c.name,ep:'',v:v,t:c.tier,dead:0});continue;}
     var sx=R()<0.5?'f':'m',sn=wtSurname(v),n=nameFor(sx)+(sn?' '+sn:''),ep=pickA(WT_EP2.filter(function(e){return !used[e];}))||pickA(WT_EP2);if(used[n]||wtBadName(n)||(sn&&n.split(' ')[0]===sn))continue;
     used[n]=1;used[ep]=1;L.push({id:'wtk_'+war.k.replace(/\W/g,'')+'_'+v.replace('village_','')+'_'+i+'_'+(t.kgen=(t.kgen||0)+1),n:n,ep:ep,v:v,t:'SSAAABBB'.charAt(i),dead:0});}

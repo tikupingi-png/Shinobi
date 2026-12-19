@@ -59,7 +59,12 @@ function wFighter(id,y){var t=TL[id];return !!(t&&CHAR[id]&&y-t[0]>=12&&wCanonAl
 /* named cast for a war year: ww1 has none (vague, generic enemies); ww2/ww3 use only people alive and of fighting age that year */
 function wAllies(w,y,v){var ids=WW_CAST[w.id]||[];return ids.filter(function(i){return wFighter(i,y)&&CHAR[i].village===v;}).map(function(i){return CHAR[i];}).slice(0,3);}
 function wFoes(w,y,v){var ids=WW_CAST[w.id]||[];return ids.filter(function(i){return wFighter(i,y)&&CHAR[i].village!==v;}).map(function(i){return CHAR[i];});}
-function wName(){var c=CLAN[S.clan];return pickA(FIRST)+(c&&S.clan!=='clanless'&&R()<0.5?' '+c.name:'');}
+function wName(ex){
+  if(typeof pickCanon==='function'&&S&&S.village&&S.village!=='village_none'){
+    var pc=pickCanon({village:S.village,minAge:14,maxAge:62,allowKage:false,excludeIds:ex||[]});
+    if(pc)return pc.name;
+  }
+  var c=CLAN[S.clan];return pickA(FIRST)+(c&&S.clan!=='clanless'&&R()<0.5?' '+c.name:'');}
 var W_EV=[
   {t:'Border skirmish',x:'Enemy shinobi probe the border at night.',a:'Hold the line',b:'Guard the supply line'},
   {t:'Evacuate the outskirts',x:'A raid is coming. Civilians on the outskirts must be moved behind the walls.',a:'Cover the evacuation',b:'Carry the wounded'},
@@ -76,10 +81,10 @@ function wFoeText(c,y){var m={char_onoki_tsuchikage:'Ōnoki of Iwa hovers over t
   char_sakumo_hatake:'Sakumo Hatake’s white blade flashes through the night.',char_kakashi_hatake:'Kakashi, the young genius, takes the lead.',char_obito_uchiha:'Obito Uchiha charges in with unexpected courage.',char_rin_nohara:'Rin Nohara’s medical field unit trails the strike team.'};
   return m[c.id]||(c.name+' of '+vname(c.village)+' leads the attack.');}
 function wMission(w,foe){if(typeof addMerit==='function')addMerit(1); // p2d: war missions give merit
-  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';var en=genEnemy(rk);
-  var nm=foe&&foe.name?foe.name+' ('+vname(foe.village)+')':(typeof foe==='string'?foe:null);
-  if(!nm){nm=pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));}
-  en.name=(en.tough&&!(foe&&foe.name)?'Veteran ':'')+nm;
+  var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C';
+  var en=(foe&&foe.id&&CHAR[foe.id]&&typeof stEnemy==='function')?stEnemy(foe.name,foe.id,rk):genEnemy(rk);
+  if(foe&&foe.name){en.name=foe.name+' ('+vname(foe.village)+')';}
+  else if(!en.canon){var nm=typeof foe==='string'?foe:pickA(w.id==='ww1'?WW1_FOES:(WW_FOES[w.id]||WW1_FOES));en.name=(en.tough?'Veteran ':'')+nm;}
   wFight({kind:'mission',title:'⚔️ War mission — '+en.name,enemy:en,lethal:true,deathChance:0.03,onEnd:function(res){
     if(!S.alive)return;
     if(res==='win'){missionSuccess(rk);S.rep+=2;log('⚔️ War mission won for your village ('+w.n+').','good');}
@@ -98,7 +103,14 @@ function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
   S.family.forEach(function(f){if(!f.alive||f.age<16||f.age>60||R()>=pc)return;f.alive=false;wHurt(Math.max(35,Math.round((f.rel||50)*0.6)));
     log('🕯️ Your '+String(f.role||'relative').toLowerCase()+' '+f.name+' fell in the '+w.n+'.','bad');if(f.mk&&S.mk&&typeof emsOffer==='function')emsOffer(f);});
-  if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});while(S.war.squad.length<2)S.war.squad.push({n:wName(),alive:1});
+  if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});
+    var sqEx=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean).concat(S.war.squad.map(function(m){return m.cid;}).filter(Boolean));
+    if(S.partner&&S.partner.charId)sqEx.push(S.partner.charId);
+    while(S.war.squad.length<2){
+      var sc=typeof pickCanon==='function'&&S.village!=='village_none'?pickCanon({village:S.village,minAge:14,maxAge:62,allowKage:false,excludeIds:sqEx}):null;
+      if(sc){sqEx.push(sc.id);S.war.squad.push({n:sc.name,cid:sc.id,alive:1});}
+      else S.war.squad.push({n:wName(sqEx),alive:1});
+    }
     S.war.squad.forEach(function(m){if(R()<pc){m.alive=0;wHurt(30);log('🕯️ Your squadmate '+m.n+' was killed in the '+w.n+'.','bad');}});}
   Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});

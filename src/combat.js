@@ -69,12 +69,58 @@ function playerFighter(){
   return f;
 }
 function avgStat(){var t=0;STATS.forEach(function(k){t+=S.stats[k];});return t/STATS.length;}
-function genEnemy(rk){
+function genEnemy(rk,opts){
   // v0.2.4: enemies scale from YOU so C/B stay winnable. v0.2.9: A/S are closer in level and hit harder.
   var off={D:-3,C:-2,B:-2,A:0,S:-2}[rk], lv=Math.max(1,S.level+off+ri(-2,2)), base=Math.min(TIER_STAT[rk]-6,Math.round(S.stats?avgStat()-4:TIER_STAT[rk]-6)+ri(-3,3));
   var tough=R()<0.1; if(tough){lv+=ri(3,6);base+=4;}
-  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:{D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk]};
+  var dmgB={D:-0.3,C:-0.3,B:-0.35,A:-0.10,S:-0.43}[rk];
+  opts=opts||{};
+  if(rk!=='D'&&!opts.generic&&typeof pickCanon==='function'){
+    var baseO={
+      minAge:opts.minAge!=null?opts.minAge:14,
+      maxAge:opts.maxAge!=null?opts.maxAge:72,
+      allowKage:opts.allowKage!=null?opts.allowKage:false,
+      excludeIds:opts.excludeIds||[]
+    };
+    if(opts.village)baseO.village=opts.village;
+    else if(opts.excludeVillage)baseO.excludeVillage=opts.excludeVillage;
+    else if(S&&S.village&&S.village!=='village_none')baseO.excludeVillage=S.village;
+    if(opts.clan)baseO.clan=opts.clan;
+    if(opts.role)baseO.role=opts.role;
+    if(opts.sex)baseO.sex=opts.sex;
+    var c=null;
+    if(opts.tier||opts.minTier||opts.maxTier){
+      var o1=Object.assign({},baseO);
+      if(opts.tier)o1.tier=opts.tier;
+      if(opts.minTier)o1.minTier=opts.minTier;
+      if(opts.maxTier)o1.maxTier=opts.maxTier;
+      c=pickCanon(o1);
+    }else{
+      var tMap={C:['C','B'],B:['B','C','A'],A:['A','B','S'],S:['S','A']};
+      c=pickCanon(Object.assign({},baseO,{tier:rk}))||pickCanon(Object.assign({},baseO,{tier:tMap[rk]||rk}));
+    }
+    if(!c&&opts.role){var oNoRole=Object.assign({},baseO);delete oNoRole.role;c=pickCanon(oNoRole);}
+    if(!c)c=pickCanon(baseO);
+    if(!c&&(baseO.village||baseO.clan)){
+      var oWide={minAge:14,maxAge:75,allowKage:false,excludeIds:baseO.excludeIds};
+      if(S&&S.village&&S.village!=='village_none')oWide.excludeVillage=S.village;
+      c=pickCanon(oWide);
+    }
+    if(c){
+      return {name:c.name,cid:c.id,canon:1,tough:tough,lv:lv,tier:rk,stats:null,base:base,
+        techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],
+        mku:(window.MKU&&MKU.canon)?MKU.canon(c.id):[],dmgBonus:dmgB};
+    }
+  }
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
 }
+function canonEnemy(rk,opts,fallbackName){
+  var e=genEnemy(rk,opts||{});
+  if(!e.canon&&fallbackName)e.name=fallbackName;
+  if(opts&&opts.lvAdj)e.lv=Math.max(1,e.lv+opts.lvAdj);
+  return e;
+}
+window.canonEnemy=canonEnemy;
 function enemyFighter(en){
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});

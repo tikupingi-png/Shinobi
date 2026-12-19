@@ -29,6 +29,8 @@ function wmFoes(w){var L=(w&&WM_FOES[w.id])||WM_FOES.ww1;return L.filter(functio
 function wmBossOf(v,y){y=y==null?curYear():y;var V=VILLAGES[v]||{n:v,kage:'Kage'},k=null;try{k=typeof kageOf==='function'?kageOf(v,y):null;}catch(e){k=null;}
   var c=k&&k.c,killed=c&&S.killed&&typeof S.killed==='object'&&S.killed[c.id]!=null;
   if(c&&!killed)return {id:c.id,name:c.name,title:k.title||V.kage,v:v,tier:c.tier||'S',techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[]};
+  var sub=typeof pickCanon==='function'?(pickCanon({village:v,minTier:'A',minAge:22,allowKage:false,year:y})||pickCanon({village:v,minAge:20,allowKage:false,year:y})):null;
+  if(sub)return {id:sub.id,name:sub.name,title:V.kage||'Kage',v:v,tier:sub.tier||'S',techs:(sub.techs||[]).filter(function(t){return D.techs[t];}),kg:sub.kg||[]};
   return {id:null,name:'The '+(V.kage||'Kage')+' of '+(V.n||v),title:V.kage||'Kage',v:v,tier:'S',techs:[],kg:[]};}
 function wmPow(b,y){var f=1;if(b.id&&window.CA){try{f=CA.fine?CA.fine(b.id,y):CA.power(b.id,y);}catch(e){f=1;}}f=wmN(f,1);return clamp(f,0.4,1);}
 function wmEnemy(b,ph){var y=curYear(),f=wmPow(b,y),av=S.stats&&typeof avgStat==='function'?wmN(avgStat(),50):50;
@@ -82,8 +84,8 @@ function wmYear(){if(!S||!S.alive)return;wmoEnsure(S);var y=curYear(),w=wmWar(y)
     wmQ({title:'👑 The enemy Kage takes the field',tag:w.n,text:(wmIsKage()?'Your scouts report '+b.name+' leading '+vname(vs)+'’s main force in person. As Kage you could meet them yourself.':b.name+', '+b.title+' of '+vname(vs)+', has broken through the front. Only someone of your rank can stop them.'),choices:[
       {text:'⚔️ Challenge '+b.name,fn:function(){S.wm.by=-999;wmBoss(vs);}},{text:'🛡️ Hold your position',fn:function(){log('🛡️ You let '+b.name+' pass and hold your sector.','info');}}]});return;}
   var rv=Object.keys(S.wm.rev).filter(function(v){return y-S.wm.rev[v]>=1&&y-S.wm.rev[v]<=12;});
-  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50};S.wm.revY=y;WM_STAT.revenge++;
-    en.name=vname(v)+' avenger: '+en.name;var sp={kind:'mission',title:'🗡️ Revenge raid from '+vname(v),enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed by '+vname(v)+' avengers',noKS:true,
+  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof canonEnemy==='function'?canonEnemy('A',{village:v,minTier:'A',minAge:18,allowKage:false}):(typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50});S.wm.revY=y;WM_STAT.revenge++;
+    en.name=en.canon?(en.name+' ('+vname(v)+')'):(vname(v)+' avenger: '+en.name);var sp={kind:'mission',title:'🗡️ Revenge raid from '+vname(v),enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed by '+vname(v)+' avengers',noKS:true,
       onEnd:function(res){if(!S.alive)return;if(res==='win'){S.rep=wmN(S.rep,0)+2;log('🗡️ You cut down the '+vname(v)+' avengers sent for the Kage-slayer.','good');}else log('🗡️ '+vname(v)+' avengers nearly had you. They will be back.','bad');}};
     wmQ({title:'🗡️ '+vname(v)+' wants revenge',text:'Shinobi from '+vname(v)+' have come for the one who killed their Kage.',choices:[{text:'Fight them',fn:function(){if(wmSpy)wmSpy({combatSpec:sp});fight(sp);}},{text:'Go into hiding for a while',fn:function(){S.happiness=clamp(wmN(S.happiness,50)-5,0,100);log('🗡️ You lie low until the '+vname(v)+' hunters move on.','info');}}]});return;}
   var live=S.rivals.filter(function(r){if(r.done)return false;if(r.id&&typeof canonAlive==='function'&&!canonAlive(r.id,y)){r.done='died';log('🕯️ Your rival '+r.name+' has died. The feud dies with them.','info');return false;}return y-r.last>=1;});

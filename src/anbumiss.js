@@ -79,7 +79,9 @@ var A2_LIST=A2_M.map(function(r,i){return a2Mission(i);});
 /* ---- state and helpers ---- */
 function a2Ensure(s){s=s||S;if(!s)return null;var a=s.a2;if(!a||typeof a!=='object'||Array.isArray(a))a=s.a2={};
   a.ask=Math.max(0,+a.ask||0);a.dec=Math.max(0,+a.dec||0);a.done=Math.max(0,+a.done||0);a.yr=isFinite(+a.yr)?+a.yr:-99;if(!Array.isArray(a.rec))a.rec=[];
-  if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n){var M=(window.P4&&P4.MASKS)||[{id:'bear'}];a.cmdr={n:pickA(A2_CMDR),m:pickA(M).id};}
+  if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n){var M=(window.P4&&P4.MASKS)||[{id:'bear'}];
+    var cc=typeof pickCanon==='function'&&(s.village&&s.village!=='village_none')?(pickCanon({village:s.village,role:/anbu|captain|commander|root|hunter/i,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'B',minAge:18,allowKage:false})):null;
+    a.cmdr={n:cc?cc.name:pickA(A2_CMDR),cid:cc?cc.id:null,m:pickA(M).id};}
   return a;}
 function a2Leader(s){s=s||S;return !!(s&&s.anbu&&s.anbu.rank>=2);}
 function a2IsCmdr(){return !!(S&&S.anbu&&(S.anbu.rank>=3||(S.posts&&S.posts.indexOf('anbu_cmdr')>=0)));}
@@ -92,10 +94,16 @@ function a2Spk(kind){var v=VILLAGES[S.village]||{};
 function a2Allowed(rk){var a=S.anbu,lv=S.level,minLv={D:0,C:0,B:14,A:22,S:35}[rk]||0,minR={D:0,C:0,B:0,A:1,S:2}[rk]||0;
   if(!a)return {ok:false,why:'rank'};if(a.rank<minR)return {ok:false,why:'rank',need:minR};if(lv<minLv)return {ok:false,why:'level',need:minLv};return {ok:true};}
 function a2Fill(s,x){return String(s).replace(/\{place\}/g,x.place).replace(/\{foe\}/g,x.foe).replace(/\{vip\}/g,x.vip).replace(/\{kage\}/g,x.kage);}
-function a2Foe(){var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
+function a2Foe(rk){
+  if(rk!=='D'&&typeof pickCanon==='function'){
+    var mt=rk==='S'?'S':rk==='A'?'A':'B';
+    var cc=pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minTier:mt,minAge:16,allowKage:false})||pickCanon({excludeVillage:S&&S.village!=='village_none'?S.village:undefined,minAge:16,allowKage:false});
+    if(cc)return cc.name;
+  }
+  var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
 function a2Vip(){try{var c=D.chars.filter(function(x){return x.village===S.village&&canonAlive(x.id)&&charMeetable(x)&&x.tier!=='S'&&!isVillageKage(x);});if(c.length)return pickA(c).name;}catch(e){}return pickA(['a council elder','a clan head’s son','a visiting medic','the daimyō’s cousin']);}
 function a2Weights(){var l=S.level;return l<20?{D:1,C:3,B:5,A:2,S:0}:l<30?{D:0.3,C:1.5,B:4,A:4,S:1}:l<45?{D:0,C:0.5,B:3,A:5,S:3}:{D:0,C:0,B:2,A:3,S:6};}
-function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};
+function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(m.rk),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};
   var rw=A2_REW[m.rk],ar=S.anbu?S.anbu.rank:0,ry=Math.round(ri(rw.ry[0],rw.ry[1])*(1+0.2*ar)/10)*10;
   return {id:m.id,rk:m.rk,ty:m.ty,t:m.t,b:a2Fill(m.b,x),ok:m.ok,bad:m.bad,en:a2Fill(m.en,x),fp:m.fp,ko:m.ko,dd:m.dd,shady:!!A2_TYPES[m.ty].shady,spk:spk,
     rew:{xp:rw.xp,ry:ry,mer:rw.mer,st:rw.st,rep:rw.rep}};}
@@ -137,7 +145,8 @@ function a2Fail(off,fromFight,extra){var lines=[];S.rep=Math.max(0,S.rep-1);a2St
     if(S.health<=0||(off.rk==='S'&&R()<0.15&&S.health<30)){die('Killed in action on an ANBU '+off.rk+'-rank mission');return false;}}
   log('🎭 ANBU '+off.rk+'-rank mission “'+off.t+'” failed. '+off.bad,'bad');
   queueModal(a2Report(off,false,extra,lines));return false;}
-function a2Fight(off){var en=genEnemy(off.rk),nm=a2Fill(off.en,{place:'',foe:a2Foe(),vip:'',kage:''});en.name=(en.tough?'Tough ':'')+nm;
+function a2Fight(off){var en=off.rk==='D'?genEnemy('D'):(typeof canonEnemy==='function'?canonEnemy(off.rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:off.rk==='S'?'S':off.rk==='A'?'A':'B',minAge:16,allowKage:false}):genEnemy(off.rk));
+  if(off.rk==='D'||!en.canon){var nm=a2Fill(off.en,{place:'',foe:a2Foe(off.rk),vip:'',kage:''});en.name=(en.tough?'Tough ':'')+nm;}
   var lethal=off.ko||off.rk==='A'||off.rk==='S',dc=off.ko?{D:0,C:0,B:0.005,A:0.03,S:0.1}[off.rk]:(off.rk==='S'?0.1:off.rk==='A'?0.03:0);
   var spec={kind:'anbu',title:'🎭 '+off.t+' — '+en.name,enemy:en,lethal:lethal,deathChance:dc||0,deathCause:'Killed on an ANBU mission: '+off.t,a2:off,
     onEnd:function(res){if(res!=='win')a2Fail(off,true,res==='lose'?'You were beaten.':'You pulled out of the fight.');else if(!window.KS)a2Succeed(off);}};
@@ -230,7 +239,22 @@ function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
 function a3Masks(){return (window.P4&&P4.MASKS)||[{id:'fox',e:'🦊',n:'Kitsune'}];}
 function a3MaskOf(id){var M=a3Masks();return M.filter(function(x){return x.id===id;})[0]||M[0];}
 function a3GenAgent(){var A=a3Ensure(),m=pickA(a3Masks()),cl=pickA(A3_VCLANS[S.village]||['clanless']),lv=ri(16,34);
-  A.seq++;return {id:'ag'+A.seq,name:pickA(A3_GEN_N)+' '+pickA(A3_GEN_F),code:m.n,mask:m.id,clan:cl,cid:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
+  var used=[];
+  (A.roster||[]).concat(A.corps||[]).forEach(function(g){if(g&&g.cid&&used.indexOf(g.cid)<0)used.push(g.cid);});
+  var cc=null;
+  if(typeof pickCanon==='function'&&S.village&&S.village!=='village_none'){
+    // Keep at least 4 eligible canon recruits available for "Recruit to ANBU" (including a clan-Uchiha if present)
+    var rem=typeof a3Candidates==='function'?a3Candidates().filter(function(x){return used.indexOf(x.id)<0;}):[];
+    if(rem.length>4){
+      var reserve=rem.slice(0,4).map(function(x){return x.id;});
+      var uch=rem.filter(function(x){return x.clan==='clan_uchiha';})[0];
+      if(uch&&reserve.indexOf(uch.id)<0)reserve.push(uch.id);
+      var ex=used.concat(reserve);
+      cc=pickCanon({village:S.village,role:/anbu|root|hunter|captain|commander|tracker/i,minAge:14,maxAge:62,allowKage:false,excludeIds:ex})
+        ||pickCanon({village:S.village,minTier:'B',minAge:15,maxAge:62,allowKage:false,excludeIds:ex});
+    }
+  }
+  A.seq++;return {id:'ag'+A.seq,name:cc?cc.name:('ANBU '+m.n),code:m.n,mask:m.id,clan:(cc&&cc.clan&&CLAN[cc.clan])?cc.clan:cl,cid:cc?cc.id:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
 function a3ClanName(c){try{return cname(c);}catch(e){return c||'No clan';}}
 function a3Agent(id){var A=a3Ensure();return A.roster.filter(function(g){return g.id===id;})[0]||null;}
 function a3Ready(g){return !!(g&&(g.status==='active'||g.status==='injured')&&!g.task);}

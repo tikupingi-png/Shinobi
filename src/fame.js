@@ -158,8 +158,30 @@ var FM_GOOD={prodigy:1,rank:1,kage:1,war_win:1,slayer:1,legend:1,head:1,sword:1}
 function fmFirst(){return String(S.name||'').split(' ')[0];}
 function fmCap(x){x=String(x);return x.charAt(0).toUpperCase()+x.slice(1);}
 function fmFill(t,d){return String(t).replace(/\{(\w+)\}/g,function(_,k){var lk=k.toLowerCase(),v=d[lk];if(v==null)return '';v=String(v);return k!==lk?fmCap(v):v;});}
-function fmGen(f,key,sex){if(!f[key]){var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
-  for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};}return f[key].n;}
+function fmGen(f,key,sex){
+  if(f[key]&&f[key].cid&&!fmAlive(f[key].cid))delete f[key];
+  if(!f[key]){
+    var usedIds=(S.family||[]).map(function(x){return x.charId;}).filter(Boolean);
+    ['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].cid)usedIds.push(f[k].cid);});
+    var cc=null;
+    if(typeof pickCanon==='function'&&S.village&&S.village!=='village_none'){
+      if(key==='el'){
+        cc=(S.clan!=='clanless'?pickCanon({village:S.village,clan:S.clan,minAge:35,allowKage:false,excludeIds:usedIds}):null)
+          ||pickCanon({village:S.village,minAge:35,allowKage:false,excludeIds:usedIds})
+          ||pickCanon({village:S.village,minAge:25,allowKage:false,excludeIds:usedIds});
+      }else if(key==='kd'||key==='kd2'){
+        cc=pickCanon({village:S.village,minAge:5,maxAge:14,allowKage:false,excludeIds:usedIds})
+          ||pickCanon({village:S.village,minAge:5,maxAge:20,allowKage:false,excludeIds:usedIds});
+      }else{
+        cc=pickCanon({village:S.village,minAge:12,maxAge:65,allowKage:false,excludeIds:usedIds});
+      }
+    }
+    if(cc){f[key]={n:cc.name,s:typeof sexOf==='function'?sexOf(cc):'m',cid:cc.id};}
+    else{
+      var sx=sex||(R()<0.5?'m':'f'),used={},nm;(S.family||[]).forEach(function(x){used[String(x.name||'').split(' ')[0]]=1;});['fr','rv','el','kd','kd2'].forEach(function(k){if(f[k]&&f[k].n)used[f[k].n]=1;});used[fmFirst()]=1;
+      for(var i=0;i<8;i++){nm=nameFor(sx);if(!used[nm])break;}f[key]={n:nm,s:sx};
+    }
+  }return f[key].n;}
 function fmFoeV(){try{if(window.WT&&WT.wars().length){var w=WT.wars()[0];if(w.fronts&&w.fronts.length)return pickA(w.fronts);}}catch(e){}var L=FM_GREAT.filter(function(v){return v!==S.village;});return pickA(L);}
 function fmAlive(id){if(!id||!CHAR[id])return false;if(typeof canonAlive==='function'&&!canonAlive(id,curYear()))return false;
   if(S.killed&&S.killed[id]!=null)return false;if(S.passed&&S.passed[id])return false;var n=S.npc&&S.npc[id];if(n&&(n.dead||n.died||n.alive===false))return false;
@@ -177,10 +199,12 @@ function fmSpeakers(m){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
   if(rv)L.rival={n:rv.name,w:'your rival'+(rv.v&&rv.v!==S.village?' from '+vname(rv.v):'')};
   else{var en=Object.keys(S.npc||{}).filter(function(id){return fmAlive(id)&&standing(S.npc[id])==='bad';})[0];L.rival=en?{n:CHAR[en].name,w:'rival',cid:en}:{n:fmGen(f,'rv'),w:'your old Academy rival'};}
   var k=null;try{k=wyKage();}catch(e){}
-  if(S.clan!=='clanless'&&!fmHead())L.elder={n:'Elder '+fmGen(f,'el'),w:'elder of the '+cl.name+' clan'};else if(k&&!k.me&&k.n&&!(k.cid&&!fmAlive(k.cid))&&!(k.id&&CHAR[k.id]&&!fmAlive(k.id)))L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder'};
+  if(S.clan!=='clanless'&&!fmHead()){var elN=fmGen(f,'el');L.elder={n:(f.el&&f.el.cid)?elN:('Elder '+elN),w:'elder of the '+cl.name+' clan',cid:f.el&&f.el.cid};}else if(k&&!k.me&&k.n&&!(k.cid&&!fmAlive(k.cid))&&!(k.id&&CHAR[k.id]&&!fmAlive(k.id)))L.elder={n:k.n,w:'the '+k.t};else L.elder={n:fmGen(f,'el'),w:'village elder',cid:f.el&&f.el.cid};
   var par=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&!x.sib&&/Mother|Father/.test(x.role);}),sib=(S.family||[]).filter(function(x){return x.alive&&!x.dead&&x.sib&&x.age>=5;});
   if(par.length){var p=pickA(par);L.family={n:p.name,w:'your '+p.role.toLowerCase(),r:'parent',fam:p};}else if(sib.length){var s2=pickA(sib);L.family={n:s2.name,w:'your '+s2.role.toLowerCase(),r:'sib',fam:s2};}
-  var fv=fmWarFoe(m)||fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);L.enemy={n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
+  var fv=fmWarFoe(m)||fmFoeV(),vs=(VILLAGES[fv]||{}).s||vname(fv);
+  var ec=typeof pickCanon==='function'?(pickCanon({village:fv,minTier:'B',minAge:16,allowKage:false})||pickCanon({village:fv,minAge:14,allowKage:false})):null;
+  L.enemy=ec?{n:ec.name,w:'in '+vname(fv),cid:ec.id}:{n:pickA(['A '+vs+' Jōnin','A '+vs+' spy report','A '+vs+' commander','A '+vs+' ANBU captain']),w:'in '+vname(fv)};
   L.kid={n:fmGen(f,'kd'),w:'Academy student, age '+ri(7,10)};return L;}
 function fmData(m){var kt=(VILLAGES[S.village]||{}).kage||'Kage';return {age:fmAgeW(m.age!=null?m.age:S.age),rank:m.rank||'',kt:kt,v:vname(S.village),vs:(VILLAGES[S.village]||{}).s||vname(S.village),me:fmFirst(),war:m.war||'the war',k:m.k||0,clan:(CLAN[S.clan]||{}).name||''};}
 function fmVoices(m){var sp=fmSpeakers(m),T=FM_LINES[m.t]||{},d=fmData(m),out=[],order=['friend','family','rival','elder','enemy','kid'],want=ri(3,5);
@@ -282,7 +306,7 @@ function fmFamYear(){if(S.age<10||R()>0.3)return;var y=curYear(),f=fmS(),good=0,
     S.happiness=clamp(S.happiness+(k==='pride'?2:-2),0,100);log((k==='pride'?'👪 ':'💔 ')+who.f.name+' ('+who.f.role.toLowerCase()+'): '+fmFill(l,d),k==='pride'?'good':'bad');}
   else if(S.clan!=='clanless'&&R()<0.5){log(pickA(P.clan),k==='pride'?'good':'bad');S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(k==='pride'?1:-1),-100,100);}}
 /* enemies who know your name */
-function fmRecog(c){var sp=c&&c.spec;if(!sp||!S||c.over||sp.spar||!sp.enemy||sp.enemy.cid||sp.srk||sp.kind==='duel'||sp.fmNo||S.age<14)return;
+function fmRecog(c){var sp=c&&c.spec;if(!sp||!S||c.over||sp.spar||!sp.enemy||sp.enemy.boss||(sp.enemy.cid&&sp.kind!=='mission')||sp.srk||sp.kind==='duel'||sp.fmNo||S.age<14)return;
   if(/hunt|nemesis|duel|👑|Kage|spy|feud|exam|spar|clan/i.test(sp.title||''))return;
   var fe=fmFear(),re=fmRespect(),fame=Math.max(fe,re),bb=0;try{if(window.BB)bb=BB.total()>=300000?10:BB.total()>=60000?5:0;}catch(e){}
   var ch=clamp((fame+bb-45)/110,0,0.3);if(R()>=ch)return;var tags=fmTags().filter(function(t){return /slayer|monster|hero|legend|prodigy|kage|eyes|sword|jin/.test(t.id);}),tg=tags[0]?tags[0].n:'';
