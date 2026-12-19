@@ -32,11 +32,11 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var
   else{our+=mine*0.3;their+=fp*0.3;lines.push('🥷 Your duel with '+myFoe.n+' ended without a winner');}
   var A=us.slice(),B=them.filter(function(o){return o!==myFoe;});
   A.sort(function(a,b){return b.pl-a.pl;});B.sort(function(a,b){return b.pl-a.pl;});
-  var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
+  var beat=[];var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
-    if(aw){our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
+    if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
     else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){a.dead=1;fallen.push(a);}}}
-  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen};}
+  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
     (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}

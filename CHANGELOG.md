@@ -1,3 +1,71 @@
+## v0.5.124 — Warring States era core
+- ⚔️ New start era: **Warring States era** (born year −19). No villages, no Academy, no Genin/Chūnin/Jōnin/Kage. Lands instead of villages (Land of Fire, Land of Water…). The era ends at year 0 when Hashirama and Madara found Konoha, and your titles become ninja ranks.
+- Rank ladder: Clan Child → Battlefield Initiate (age 6) → Clan Warrior (first battle, ~8) → War Captain (Lv 10 + 3 battle wins) → Clan Heir (Lv 20 + 6 wins + standing 50) → Clan Head.
+- 4-tier clan head power: 🌟 Apex (Hashirama, Madara, Ashina), 🔥 Kage-tier (Butsuma, Tajima, Tobirama, Izuna, Sasuke Sarutobi, Reto, Ishikawa, Byakuren, First Raikage A), ⚔️ Elite (Hyūga, Hagoromo, Kaguya, Yuki, Hōzuki, Namikaze, Hatake), 🛡️ normal heads. Stronger heads and their clans fight harder.
+- Hand-crafted heads: Kazehaya Namikaze "The Pale Gale" + heir Riku, Sōgen Hyūga + Branch prodigy Hakuen, Kurogane Hagoromo "Iron Banner", Tadakatsu Shimura, Gintō Hatake "Silver Fang", and named heads for Nara, Akimichi, Yamanaka, Aburame, Inuzuka, Kaguya, Yuki, Hōzuki, Yotsuki, Kamizuru, Hoshigaki, Kurama, Fūma, Terumi, Yūhi.
+- Real canon families: Senju = father Butsuma, brothers Hashirama, Tobirama, Kawarama, Itama, cousin Tōka; Uchiha = Tajima, Madara, Izuna (+ Hikaku, Naka, Naori); Uzumaki = Ashina + sister Mito; Sarutobi = Sasuke Sarutobi + little brother Hiruzen. Real chance to save Kawarama and Itama the year before they die.
+- 👑 Clan headship is hereditary (a monarchy): the head's eldest living son inherits (then the eldest daughter), for canon clans (Butsuma → Hashirama, Tajima → Madara) and for you. As clan head with no heir named, your eldest son inherits. Overthrowing the head still works.
+- 🕯️ Sibling grief (any era): when a brother or sister dies you choose how it changes you (vengeance +10% damage vs their killers, a vow for peace, or bury it and train).
+- 🏮 Clan elders council: war and peace elders argue each year; your voice counts more as you rise. Peace can lead to 🤝 hostage exchanges (you may be sent to live with the enemy clan, or your clan takes in their child).
+- ⛩️ Shrine: pray for strength (+12% damage) or protection (−12% damage taken) for 3 fights, or fortune.
+- Life tab: ⚔️ Warring States card (rank, clan head + tier, main enemy, Clan battle, Shrine, Clans of the era). API window.WS for the map, tile wars, founding and bijū systems.
+
+## v0.5.123 — Tailed beasts, part 3: mindscapes, paths and the jinchūriki tree
+- 🦊 Mindscape (☰ Talk with your beast): each of the 9 beasts has its own mindscape and personality, with lines that change as your bond grows.
+- Hostile phase (start): +25% chakra and regeneration in every fight, but villagers fear you, Shukaku keeps you from sleeping, and at low HP you may go berserk in a cloak you can't control.
+- Force path: once a year, fight your beast in your mind (tug-of-war). Each win rips more chakra out (Version 2, then Partial Transformation); the beast resents it.
+- Bond path: talk every year. Bond 40 unlocks Version 2, 60 Partial Transformation; at bond 85+ the beast tells you its true name: Full Bijū Mode, Tailed Beast Bomb, no loss of control, and it breaks you out of every genjutsu.
+- New 🦊 Jinchūriki tree branch: Version 1 → Version 2 → Partial Transformation → Full Bijū Mode → Tailed Beast Bomb, plus one jutsu per beast (Drilling Air Bullet, Blue Fire Claws, Coral Palm, Scorching Stream Rock, Steam-Powered Charge, Corrosive Acid Slime, Blinding Scale Powder, Octopus Ink Spray, Chakra Arms).
+- Each beast gives its own fight bonus (Kurama regeneration, Shukaku sand shield, Gyūki extra HP, Chōmei dodge...).
+- Old saves: a full-mode jinchūriki keeps full mode and learns the beast's name. Fixed smoke-modes so it tests full mode again.
+
+## v0.5.122 — World map: clans in the Warring States, villages after
+- The 500-tile map stays in every era. Clan territories, clan crests, clan raids and clan diplomacy only show during the Warring States.
+- From the Founding era on, the same tiles show villages and nations instead: each tile is held by a hidden village (Leaf 葉, Sand 砂, Mist 霧, Stone 岩, Cloud 雲, Rain, Grass, Waterfall, Sound from year 50, Snow, Uzushio until it falls) or is a land with no hidden village. Tiles lost or won in village wars change colour.
+- In later eras, tapping a tile shows who holds it, their Kage, relations with your village, terrain and garrison, with Scout, Spy, ⚔️ War fronts and 🤝 Villages buttons.
+- Ready for founding your own village: when you found one, its tiles get your village's name, crest and colour on the map.
+
+## v0.5.121 — Found your own clan
+- 🏯 Clan tab: "Found your own clan" (age 18+, LV 15+, 20,000 ryō). Pick a name, crest, colour and signature weapon (you get a Masterwork heirloom). You can take the clan name as your surname. You are its true-blood founder and head.
+- Hereditary art: pick an awakened Kekkei Genkai and your children inherit it by blood (about 55%, 70% with the "no marrying outsiders" law). With no KG, your best mastery becomes the clan's Hiden art: children carry it, and an heir who leads starts with +2 levels in it.
+- 📜 Clan scroll: inscribe one of your jutsu a year (up to 6). Heirs who play on learn them all.
+- ⚖️ Clan laws: 6 laws with real effects (pure blood, eye vault, strongest inherits, open banner, no kin-killing, secret scroll) and up to 3 laws you write in your own words.
+- 🏳️ Banner recruits (wandering shinobi wear your banner, yearly ryō) and 🩸 true-bloods (your living children of the clan).
+- ⚔️ A rival clan is named at founding. Its grudge and strength grow every year and every generation: raids, insults, champion duels.
+- Children born after founding carry the clan name, the crest chip and the art on their cards. Playing on as one keeps the clan (next generation).
+## v0.5.120 — Tailed beasts, part 1-2: wild bijū + becoming a jinchūriki
+- New src/bijuu.js: all 9 canon tailed beasts (Shukaku to Kurama) with home regions, canon hosts by year (Mito, Kushina, Naruto, Gaara, Yugito, Yagura, Rōshi, Han, Utakata, Fū, Blue B, Killer B), Akatsuki capture years and freed beasts after the Fourth War.
+- Wild beasts wander region to region every year; the 500-tile map's beast markers now follow them (and sealed beasts sit at their real village).
+- 📰 Beast sightings in the yearly news, one year before a beast reaches your land (idea 18).
+- Calamity events when a wild beast enters your land: evacuate, fortify, drive it off (boss fight), bind it with Wood Release, or speak to it by name if it remembers you. Beasts remember what you did (idea 19, first part).
+- Warring States: all nine roam free and nobody can become a jinchūriki.
+- Becoming a jinchūriki (Founding era+): chosen at birth if your village holds a beast, chosen by the Kage later, or at Apex power (Wood Release, Eternal Mangekyō, Rinnegan, grandmaster sealing) track a wild beast or hunt an enemy host. Then seal it into yourself, your child, a clan volunteer, your village, a jar, or let it go.
+- First Five Kage Summit (years 7-12): share jarred beasts out, keep them, or sell them.
+- ☰ 🐾 Tailed beasts screen: where each beast is, who holds it, how it remembers you.
+
+## v0.5.119 — Family life: ❤ Make Love, name your child, twins, personalities, family dinner
+- ❤ Make Love: a new button in your spouse's 💬 Interact panel (married, both 18+, 1 talk). The button shows your chance of a child (bond and age matter). At most one pregnancy a year; natural births still happen.
+- 👶 Name your child: every birth opens a pop-up where you type the first name (🎲 = random Japanese name) and see the baby's blood (50/50 from both parents), bloodline potential, traits and personality.
+- Twins (3%) and rare prodigies (2%, Kakashi-level potential).
+- Every child has a personality (Bold, Studious, Kind, Rebellious, Ambitious, Quiet, Cheerful, Cold, Loyal, Lazy) shown on their card. From 12 it matters: rebels run away or even defect, ambitious kids try to surpass you, kind kids look after you when you are old.
+- 🍲 Family dinner every year: listen, praise, lecture about clan duty, tell war stories or skip it to train. Each child reacts in their own way.
+## v0.5.118 — 500-tile world map
+- New world map (🗺️ in the header): about 500 real land tiles drawn on a sharp canvas. Drag to move, pinch or mouse-wheel to zoom, plus + / − / ⌖ buttons. Smooth on phones (the map is drawn once and moved, not redrawn every frame).
+- Dark ink ocean, parchment lands and gold coasts and nation borders. Nations always stay split the canon way: Fire 120 tiles, Earth 90, Wind 85, Lightning 75 (with Turtle Island), Water 45 islands, Whirlpools 10, and 75 tiles of small lands (Rain, Grass, Waterfalls, Sound/Rice Fields, Snow & Frost, Hot Water, Rivers & Valleys, Waves, Stone).
+- Every tile belongs to a clan (39 clans: Senju, Uchiha, Uzumaki, Hyūga, Namikaze, Hagoromo, Sarutobi, Shimura, Nara, Akimichi, Yamanaka, Kaguya, Yuki, Hōzuki, Chinoike and more), tinted in the clan colour with its crest on the map.
+- Every tile has a terrain type (forest, mountains, plains, desert, misty coast, snow, rain, river) for the coming terrain bonuses.
+- Zoom detail: zoomed out shows nation kanji, gold borders and big clan crests; zoomed in shows every tile border, tile names, a crest on each tile, landmarks (Naka River, Valley of the End, Tanzaku Quarters, Turtle Island, Great Naruto Bridge...), pulsing red frontline tiles in wars, and the Tailed Beasts (wild and glowing before the first Kage Summit, sealed at their village after).
+- Tap any tile: a bottom sheet shows the tile, nation, terrain, controlling clan with crest, clan head with power tier (Apex, Kage tier, Elite, Normal), relations (War, Feud, Truce, Ally, Vassal), garrison, and actions: 🔭 Scout, ⚔️ Raid / Conquer a border tile (win the fight and the tile flips to your crest live on the map), 🤝 Diplomacy (or demand vassalage), 🕵️ Spy. Allies are never targets; Uzumaki never raid Uzushio while it stands; hidden villages only fall in wars.
+- 3 map actions a year. Village war fronts now also push border tiles on the map each year.
+- The old painted map tab is gone (replaced); Villages, Wars and Forces stay as buttons on the new map. Test: tools/smoke-gmap.js.
+
+## v0.5.117 — Squad in war battles + clutch carry fixes
+- War team battles (front attacks and all-out battles) now send your real active unit first: your Genin cell and sensei, strike squad, ANBU cell or Kage guard, with each teammate's real power and any eye you gifted them. The rest of the war party fills up behind them.
+- Clutch carry in war only makes you fight the enemies your squad did NOT beat (before, it also counted enemies your teammates had already defeated).
+- If you win your duel and your squad beats everyone else, the battle is yours, whatever the power score said.
+- Clutch carry fights every enemy still standing (up to 5). In all-out battles you fight their 3 strongest and the rest flee.
+- New test tools/smoke-squad.js (~5 s).
+
 ## v0.5.116 — Release B: Zero Fake Names Pass
 - Zero Fake Names Pass (Zum): enemies (genEnemy C/B/A/S) and subsystem NPCs (ANBU, council, clan head, early life, eyes, fame, family, romance, social, story, swords, teach, wars, warfront, warstory, weapons, worldmap and more) now draw from canon characters via pickCanon, removing coin-flip generic-name fallbacks with safe empty-pool null handling; adds tools/smoke-release-b.js. (Zum)
 - Squad / Unit System: B/A/S-rank Team Missions and the Clutch Carry Rule in missions and war team battles, using Part 1 jarred-eye gifts (NPC_CARD.eyeBonus / getAllyProfile) for real teammate power and badges. (Tum)

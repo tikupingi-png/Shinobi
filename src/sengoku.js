@@ -194,7 +194,7 @@ function wsInherit(f){if(!f||f.id!=='f_father'||!f.charId||S.clan==='clanless'||
   var kids=S.family.filter(function(x){return x.sib&&x.alive&&x.age>=0;}).concat([{id:'me',sex:S.sex,age:S.age,alive:true,name:S.name}]),e=wsEldest(kids);
   if(e&&e.id==='me'){p4ensure(S);S.posts=S.posts||[];p4givePost('clan_head');khEnsure();S.clanStanding=clamp((S.clanStanding||40)+10,0,100);log('👑 By birthright, as '+f.name+'\'s eldest '+(S.sex==='f'?'daughter':'son')+', you are now head of the '+cname(S.clan)+'.','good');}
   else if(e)log('👑 By birthright, your '+(e.role||'sibling').toLowerCase()+' '+e.name+' becomes head of the '+cname(S.clan)+'.','info');}
-var WS_LOGFIX=[[/died on a mission\./,'fell on the battlefield.'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
+var WS_LOGFIX=[[/\bat the Academy\b/g,'in the training camp'],[/\bthe Academy\b/g,'the training camp'],[/\bthe Raikage cliffs\b/g,'the Cloud cliffs'],[/died on a mission\./,'fell on the battlefield.'],[/\bVillage talk\b/g,'Clan talk'],[/\bVillage life in\b/g,'Clan life in'],[/\bVillage researchers\b/g,'Clan scholars'],[/\bthe village's\b/g,"the clans'"],[/\bthe village\b/g,'the clan'],[/\bvillagers\b/g,'clansfolk']];
 var _wsLog=log;log=function(t,c){if(typeof t==='string'&&wsOn())WS_LOGFIX.forEach(function(r){t=t.replace(r[0],r[1]);});return _wsLog.call(this,t,c);};
 /* ----- idea 6: sibling grief (any era) ----- */
 var _wsFD=famDeath;famDeath=function(f){var was=f&&f.alive;var r=_wsFD.apply(this,arguments);if(was&&S&&S.alive)try{wsInherit(f);}catch(e){if(window.SL_DEBUG)throw e;}if(was&&f.sib&&S&&S.alive)try{wsGrief(f);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
@@ -278,7 +278,7 @@ function wsCardHTML(){var w=wsS(),hd=wsHead(S.clan),t=hd?WS_TIERS[hd.tier]:null,
    (hd?'<div>Clan head: <b>'+esc(hd.name)+'</b> · '+t.b+' '+t.n+'</div>':'')+(x?'<div>Main enemy: '+WS_CL[x][2]+' '+esc(wsName(x))+' · '+wsRelTag(wsRel(x))+'</div>':'')+
    '<div style="margin-top:6px"><button class="chip actchip" data-ws="bat">⚔️ Clan battle</button> <button class="chip actchip" data-ws="pray">⛩️ Shrine</button> <button class="chip actchip" data-ws="clans">📜 Clans of the era</button></div></div>';}
 function wsClick(a){if(a==='bat')wsBattle();else if(a==='pray')wsPray(false);else if(a==='clans')queueModal({title:'📜 Clans of the Warring States',html:wsClansHTML(),choices:[{text:'Close'}]});}
-var _wsRender=render;render=function(){_wsRender.apply(this,arguments);if(HEADLESS||!S||!S.alive||tab!=='life'||!wsOn())return;var mm=$('main');if(!mm||$('ws-card'))return;
+var _wsRender=render;render=function(){_wsRender.apply(this,arguments);if(!HEADLESS&&S&&wsOn()&&$('hsub'))$('hsub').textContent=rankTitle()+' · Lv '+S.level+' · '+(WS_LAND[S.village]||'');if(HEADLESS||!S||!S.alive||tab!=='life'||!wsOn())return;var mm=$('main');if(!mm||$('ws-card'))return;
   mm.insertAdjacentHTML('afterbegin',wsCardHTML());Array.prototype.forEach.call(mm.querySelectorAll('[data-ws]'),function(b){b.onclick=function(){wsClick(b.getAttribute('data-ws'));save();render();};});};
 
 /* ----- yearly ----- */
