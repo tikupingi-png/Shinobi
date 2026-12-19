@@ -1,4 +1,4 @@
-## v0.5.124 — Warring States era core
+## v0.5.125 — Warring States era core
 - ⚔️ New start era: **Warring States era** (born year −19). No villages, no Academy, no Genin/Chūnin/Jōnin/Kage. Lands instead of villages (Land of Fire, Land of Water…). The era ends at year 0 when Hashirama and Madara found Konoha, and your titles become ninja ranks.
 - Rank ladder: Clan Child → Battlefield Initiate (age 6) → Clan Warrior (first battle, ~8) → War Captain (Lv 10 + 3 battle wins) → Clan Heir (Lv 20 + 6 wins + standing 50) → Clan Head.
 - 4-tier clan head power: 🌟 Apex (Hashirama, Madara, Ashina), 🔥 Kage-tier (Butsuma, Tajima, Tobirama, Izuna, Sasuke Sarutobi, Reto, Ishikawa, Byakuren, First Raikage A), ⚔️ Elite (Hyūga, Hagoromo, Kaguya, Yuki, Hōzuki, Namikaze, Hatake), 🛡️ normal heads. Stronger heads and their clans fight harder.
@@ -9,6 +9,15 @@
 - 🏮 Clan elders council: war and peace elders argue each year; your voice counts more as you rise. Peace can lead to 🤝 hostage exchanges (you may be sent to live with the enemy clan, or your clan takes in their child).
 - ⛩️ Shrine: pray for strength (+12% damage) or protection (−12% damage taken) for 3 fights, or fortune.
 - Life tab: ⚔️ Warring States card (rank, clan head + tier, main enemy, Clan battle, Shrine, Clans of the era). API window.WS for the map, tile wars, founding and bijū systems.
+## v0.5.124 — Clan diplomacy: feuds, blood-oath truces, political marriages, vassals, fusions
+- 🤝 New Clan diplomacy screen (Clan tab, and inside the clan-head screen where it replaces the old village-clan list, so peace/feud/absorb/marry are not doubled). Clan heads, own-clan founders and Warring States clan heads can use it (3 clan actions a year).
+- Each clan shows its state: ⚔️ War, 🔥 Feud, ⚪ Neutral, 🩸 Truce, 🤝 Ally, 🏳️ your vassal, 🙇 your overlord, plus oath and marriage-bond chips.
+- 🔥 Feuds; killing a clan's heir, head or strong fighter turns a feud into ⚔️ total war (raids every year). Killing anyone of theirs costs relation, and breaks an oath you had with them.
+- 🩸 Blood-oath truces and 💍 political marriages (you, or a grown child marries into their clan) seal peace with an oath.
+- 🏳️ Demand vassalage (your clan power must beat theirs by 15) for yearly tribute, or 🙇 swear vassalage to a stronger clan for protection (you pay 10% of your ryō a year).
+- 💔 Breaking any oath is treason: every clan −20 and the title "Oathbreaker".
+- 🧬 Clan fusion with a vassal, or with an ally bound by marriage: you and your heirs get both clans' skill trees and +15 clan power. Ancestral fusions add a lineage bonus: Senju+Uchiha (Asura+Indra, heirs may carry the Rinnegan), Senju+Uzumaki (Sage Body + Adamantine Sealing), Hyūga+Kaguya (Hamura line, Tenseigan chance), Yuki+Hōzuki (water bloodlines), Hagoromo+Uchiha/Senju (Six Paths weapons) once the Hagoromo clan exists. No Uchiha+Chinoike fusion (Ketsuryūgan is Boruto-only).
+- Heirs keep the clan's oaths, wars, vassals and fusions.
 
 ## v0.5.123 — Tailed beasts, part 3: mindscapes, paths and the jinchūriki tree
 - 🦊 Mindscape (☰ Talk with your beast): each of the 9 beasts has its own mindscape and personality, with lines that change as your bond grows.
