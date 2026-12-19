@@ -1,3 +1,14 @@
+## v0.5.152 — Clan expansion, village negotiations & clan compounds
+- 50 selectable clan entries (including Clanless), with 24 added families, 10 original hereditary abilities, 14 hidden arts, 240 techniques, 48 passives and family-specific events.
+- Added clan map assignments and compounds while preserving existing tile IDs, saved conquests and existing players' home holdings.
+- Adult clan heads can found an original hidden village before year 0, negotiate membership and counteroffers, autonomy, council seats, land, protection, alliances and contribution terms; integrate with the standard Kage, council and treasury systems.
+- Visible clan HQ and strategic sites, direct compound siege and whole-territory capture. Ordinary tiles use Chūnin/Jōnin guards; eligible named canon S-rank champions are confined to marked sites and retired after defeat.
+- Legitimately awakened bloodlines outside their original clan expose eligible existing progression trees, without granting unrelated clan arts.
+- Added integrated regression checks. All four appearance themes are retained.
+
+## v0.5.151 — Appearance settings
+- Midnight Navy, Sumi-e Ink, Crimson Lacquer and Moonlit Indigo themes with device-local preference, compact dashboard and unchanged game saves.
+
 ## v0.5.150 — Warring States life, part 4: sieges and endings
 - 🧱 Press their compound wall (War tab op): each season the enemy wall drops (3→0); a weaker wall means weaker siege defenders, and a broken wall lets you siege without being next to it.
 - 🕳️ Escape tunnels: when a clan falls, its heir may escape and come back years later for revenge.

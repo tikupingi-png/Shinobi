@@ -13,6 +13,7 @@ var NOBORUTO_CLANS=['clan_chinoike','clan_funato','clan_iburi'],NOBORUTO_KG=['kg
   D.chars=D.chars.filter(function(c){return NOBORUTO_CLANS.indexOf(c.clan)<0&&!NOBORUTO_RX.test(c.id);});
   NOBORUTO_KG.forEach(function(k){if(D.kgs)delete D.kgs[k];});
   D.clans.forEach(function(c){clean(c,0);});D.chars.forEach(function(c){clean(c,0);});Object.keys(D.kgs||{}).forEach(function(k){clean(D.kgs[k],0);});if(D.meta)Object.keys(D.meta).forEach(function(k){if(D.meta[k]&&typeof D.meta[k]==='object'&&!Array.isArray(D.meta[k]))clean(D.meta[k],0);});})();
+/*__CLANEXPANSION__*/
 var SAVE_KEY = 'shinobiLifeSave_v2', OLD_SAVE_KEY = 'shinobiLifeSave_v1', GRAVE_KEY = 'shinobiLifeGrave_v1';
 var STATS = D.meta.stats; // 11 ninja stats (v0.3.4: hidden, grow by themselves each level)
 var SHOWN_STATS=['stamina','chakra_reserve']; // the only trainable, visible ones: Health and Chakra
@@ -985,6 +986,10 @@ function afterModalChoice(){
 /*__LEGACY__*/
 /*__RUMOUR__*/
 /*__DYNASTY__*/
+/*__CLANEXPANSION-MAP__*/
+/*__VILLAGE-NEGOTIATION__*/
+/*__TERRITORY__*/
+/*__SHAREDBLOODLINE__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}

@@ -161,6 +161,9 @@ def write_index(js, meta):
     for _m in ['faces', 'qol', 'mastery', 'combat2', 'social', 'progress', 'worldmap', 'srank', 'uzu', 'clanhead', 'story', 'warplay', 'romance', 'dmgrank', 'mkboost', 'rasengan', 'modes', 'cleanup', 'newkg', 'trees', 'libplus', 'swords', 'eras', 'seals', 'warfront', 'teamwar', 'allout', 'dialog', 'council', 'romance2', 'history', 'heirs', 'menus', 'msys', 'warstory', 'weapons', 'fame', 'bingo', 'teach', 'clanlife', 'eyes', 'dedup', 'senju', 'allycard', 'squad', 'sengoku', 'gmap', 'kin', 'bijuu', 'ownclan', 'clandip', 'founding', 'tilewar', 'wslife', 'legacy', 'dynasty', 'rumour']:
         _f = os.path.join(src, _m + '.js')
         if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', open(_f, encoding='utf-8').read())
+    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline"]:
+        _f = os.path.join(src, _m + '.js')
+        game = game.replace('/*__' + _m.upper() + '__*/', open(_f, encoding='utf-8').read())
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')

@@ -1248,6 +1248,155 @@ var NOBORUTO_CLANS=['clan_chinoike','clan_funato','clan_iburi'],NOBORUTO_KG=['kg
   D.chars=D.chars.filter(function(c){return NOBORUTO_CLANS.indexOf(c.clan)<0&&!NOBORUTO_RX.test(c.id);});
   NOBORUTO_KG.forEach(function(k){if(D.kgs)delete D.kgs[k];});
   D.clans.forEach(function(c){clean(c,0);});D.chars.forEach(function(c){clean(c,0);});Object.keys(D.kgs||{}).forEach(function(k){clean(D.kgs[k],0);});if(D.meta)Object.keys(D.meta).forEach(function(k){if(D.meta[k]&&typeof D.meta[k]==='object'&&!Array.isArray(D.meta[k]))clean(D.meta[k],0);});})();
+/* 50-clan expansion — insert after no-Boruto filtering, before CLAN/OPEN_NODES are built.
+   Existing clan records, IDs, trees and bloodline records are untouched. All new abilities,
+   even where a family name comes from the source world, are simulator-original. */
+(function(){
+  if(!D||D._clanExpansion50)return;
+  D._clanExpansion50=1;
+  // slug, name, crest, land, map coordinates, color, nature, primary stat,
+  // inheritance (false = hidden art), art name, art behavior, support behavior,
+  // distinct technique names, support names, clan tradition, rival.
+  var rows=[
+    ['hagoromo','Hagoromo','羽','fire',[132,124],'#405a81','wind','perception',false,'Feather Echo Arts','confusion','speed',
+      'Feather Signal|Echo Feather|Silver Wing|Hundred Echoes|Celestial Feather Court','Wing Listening|Feather Screen|Silent Flight|Skyward Shelter|Unbroken Sky',
+      'Their elders keep an archive of wind-borne messages and old territorial oaths. The historical clan is known, but these abilities and traditions are original to Shindai.','senju'],
+    ['chikamatsu','Chikamatsu','傀','wind',[38,222],'#877aa0','wind','chakra_control',false,'Puppetcraft','bind','guard',
+      'Thread Flick|Dancing Doll|Threefold Marionette|Clockwork Court|Tenfold Marionette Assembly','Fine Thread Control|Puppet Screen|Jointed Sanctuary|Marionette Escort|Guardian Pavilion',
+      'A simulator-original family of puppet artisans inspired by the puppetry tradition. Apprentices exchange a carved wooden token at adulthood.','sazanami'],
+    ['ishikawa','Ishikawa','岩','earth',[96,36],'#82715b','earth','stamina',false,'Foundation Arts','strike','guard',
+      'Stone Palm|Foundation Stomp|Layered Stone Wave|Mountain Gate|Continental Foundation','Earth Brace|Stone Mantle|Stone Bastion|Mountain Citadel|Horizon Fortress',
+      'This simulator-original family line honors builders and defenders. Its students restore communal walls before studying advanced forms.','akaiwa'],
+    ['kazahana','Kazahana','花','snow',[372,26],'#839fb4','water','intelligence',false,'Frost Court Arts','slow','heal',
+      'Snow Step|Frost Spiral|Winter Song|Snowfall Court|White Horizon','Cold Breath|Warm Chakra|Winter Medicine|Snowbound Refuge|Northern Sanctuary',
+      'This original shinobi branch of a name from the animated Snow-country story trains in rescue and navigation through winter.','asagiri'],
+    ['shirogane','Shirogane','硝','wind',[62,186],'#9fb5b8','earth','chakra_control',true,'Glass Release','strike','guard',
+      'Glass Glint|Glass Fan|Prismatic Volley|Sandglass Labyrinth|Crystal Horizon','Polished Shield|Mirror Shelter|Layered Prism|Glass Citadel|Prism Sanctuary',
+      'The family traditionally shapes fragile glass into chakra-stabilized art and teaches patience through intricate mosaics.','arahama'],
+    ['hoshikawa','Hoshikawa','星','fire',[177,162],'#8a74b2','lightning','chakra_control',true,'Star Thread Release','bind','speed',
+      'Star Spark|Constellation Thread|Starlight Crossing|Astral Weave|Celestial Lattice','Starlight Knot|Constellation Mark|Orbit Step|Astral Passage|Starpath',
+      'The family memorizes night skies and uses constellations as metaphors for precise chakra coordination.','suzumori'],
+    ['kurobane','Kurobane','烏','fire',[146,154],'#45505c','wind','perception',false,'Raven Echo Arts','confusion','speed',
+      'Raven Call|Black Feather Mirage|Crow Chorus|Nightwing Echo|Midnight Parliament','Crow Listening|Feather Veil|Blackwing Glide|Nocturnal Shelter|Silent Sky',
+      'The clan trains scouts and messengers; new members care for messenger birds until their first route is complete.','hoshikawa'],
+    ['amakiri','Amakiri','霞','water',[336,177],'#5f859b','water','genjutsu',true,'Mist Prism Release','confusion','guard',
+      'Prism Mist|False Horizon|Dancing Refractions|Mist Prism Court|Ocean of Mirrors','Mist Curtain|Prism Screen|Refraction Shelter|Horizon Ward|Mirage Sanctuary',
+      'During fog season the family runs lantern festivals to guide travelers home and values calm observation.','yunagi'],
+    ['asagiri','Asagiri','露','water',[352,205],'#83a8ac','water','chakra_control',true,'Dew Release','slow','heal',
+      'Dew Bead|Dew Ring|Morning Cascade|Dew Garden|Silver Rainfall','Dew Wash|Luminous Drop|Morning Recovery|Rain Garden|Hundred Drop Sanctuary',
+      'Morning rituals revolve around collecting dew and sharing clean water with traveling families.','kazahana'],
+    ['tsukishiro','Tsukishiro','月','lightning',[252,55],'#9389b8','lightning','genjutsu',true,'Moon Reflection Release','confusion','guard',
+      'Moon Glimmer|Crescent Reflection|Pale Moon Labyrinth|Moonlit Court|Moon Mirror Domain','Crescent Veil|Moon Shield|Silver Refuge|Pale Moon Sanctuary|Lunar Pavilion',
+      'The clan maintains reflective gardens and studies the difference between true shapes and projected images.','misora'],
+    ['aokawa','Aokawa','青','rain',[104,118],'#4f91a7','water','perception',true,'Ripple Release','slow','heal',
+      'Water Ring|Rippling Pulse|Crosscurrent Wave|Ripple Basin|Thousand Ripple Tide','Water Reading|Quiet Basin|Cleansing Current|Ripple Refuge|River Revival',
+      'The river family keeps flood markers, teaches waterway safety and welcomes guests during the rainy season.','amakiri'],
+    ['tsuchimori','Tsuchimori','粘','earth',[65,58],'#8a7652','earth','chakra_control',true,'Clay Growth Release','bind','guard',
+      'Soft Clay Shape|Growing Clay Ring|Clay Grove|Shifting Clay Court|Living Clay Valley','Clay Patch|Layered Clay Ward|Clay Dome|Potter’s Bastion|Earthheart Shelter',
+      'The family makes clay sculptures and practices stabilizing them with chakra; its ceramics guild funds communal meals.','kisaragi'],
+    ['kaminari','Kaminari','閃','lightning',[269,41],'#c1a354','lightning','speed',false,'Static Weave Arts','shock','speed',
+      'Static Flicker|Spark Weave|Lightning Lattice|Storm Loom|Thunder Weave Crown','Grounding Step|Static Mantle|Spark Relay|Thunder Relay|Lightning Accord',
+      'The clan maintains weather shrines and tests every apprentice through a collaborative chakra-light display.','takamine'],
+    ['akaiwa','Akaiwa','赤','earth',[94,64],'#a05f4b','earth','strength',false,'Ochre Gate Arts','strike','guard',
+      'Ochre Palm|Red Stone Sweep|Crimson Ridge|Ochre Mountain|Red Gate Ascendant','Ochre Guard|Red Rampart|Pilgrim’s Wall|Scarlet Citadel|Mountain Refuge',
+      'This family prizes craftsmanship, mutual protection and the restoration of stone monuments.','ishikawa'],
+    ['suzumori','Suzumori','鈴','fire',[201,194],'#a18966','wind','genjutsu',false,'Bell Grove Arts','confusion','heal',
+      'Bell Note|Grove Resonance|Echo Hall|Hundred Bell Choir|Silent Bell Domain','Listening Bell|Calming Tone|Restful Choir|Grove Harmony|Healing Resonance',
+      'The family keeps wooden bells in a sacred grove and hosts seasonal music gatherings. Mentors prize attentive listening.','hoshikawa'],
+    ['kisaragi','Kisaragi','響','earth',[110,43],'#75668f','earth','intelligence',true,'Resonance Release','shock','guard',
+      'Stone Hum|Resonance Ring|Harmonic Break|Echo Mountain|Resonance Sphere','Quiet Frequency|Harmonic Shield|Stillness Field|Echo Bastion|Perfect Harmony',
+      'The clan studies harmonics through carved stones and competes in harmless resonance demonstrations.','tsuchimori'],
+    ['yunagi','Yunagi','凪','water',[315,150],'#638f86','water','chakra_control',false,'Tide Knot Arts','bind','heal',
+      'Tide Knot|Water Loop|Three Current Knot|Ocean Weave|Great Tide Mandala','Calm Current|Water Veil|Tide Medicine|Harbor Refuge|Quiet Sea Restoration',
+      'The clan guides travelers between islands and convenes peace talks during the evening calm.','amakiri'],
+    ['kurogane','Kurogane','黒','earth',[55,37],'#727880','earth','stamina',true,'Basalt Release','strike','guard',
+      'Basalt Pellet|Black Stone Arc|Basalt Spire|Obsidian Ridge|Basalt Dominion','Stone Skin|Basalt Shield|Dense Mantle|Black Rock Keep|Basalt Refuge',
+      'The family makes durable black stone ornaments; apprentices learn through repair and endurance tests.','akaiwa'],
+    ['sazanami','Sazanami','漣','wind',[76,204],'#9dae83','wind','speed',false,'Wind Ripple Arts','slow','speed',
+      'Sand Breeze|Air Ripple|Crosswind Ring|Wind Ripple Court|Endless Breeze','Sand Step|Breeze Runner|Quiet Gale|Dune Passage|Windborne Caravan',
+      'The family escorts travelers between desert settlements and rewards teamwork over individual notoriety.','chikamatsu'],
+    ['takamine','Takamine','峰','lightning',[286,49],'#8d9cb8','lightning','stamina',false,'Peak Ward Arts','strike','guard',
+      'Peak Palm|Mountain Pulse|Summit Form|Thunder Ridge|Mountain Crown','Summit Breath|Cloud Guard|Peak Bastion|Mountain Shelter|Sky Fortress',
+      'The family maintains highland waystations and regards providing shelter as a rite of leadership.','kaminari'],
+    ['misora','Misora','空','lightning',[247,32],'#6b9fbb','lightning','perception',true,'Aurora Release','confusion','speed',
+      'Aurora Spark|Ribbon of Light|Aurora Dance|Polar Lattice|Radiant Sky Domain','Color Veil|Sky Ribbon|Northlight Step|Aurora Refuge|Celestial Crossing',
+      'The family uses colorful chakra displays for festivals and guides climbers on clear nights.','tsukishiro'],
+    ['hanamori','Hanamori','花','fire',[184,227],'#87a36b','water','chakra_control',false,'Garden Medicine','slow','heal',
+      'Petal Pulse|Garden Spiral|Verdant Rhythm|Blossom Court|Spring Garden','Seed Care|Petal Recovery|Garden Clinic|Blossom Sanctuary|Evergreen Revival',
+      'The clan maintains a medicinal garden where apprentices care for neighbors and preserve written remedies.','rindo'],
+    ['rindo','Rindō','竜','fire',[210,181],'#8d739e','earth','intelligence',false,'Petal Seal Arts','bind','guard',
+      'Petal Rune|Folded Seal|Four Petal Circle|Gentian Mandala|Blooming Seal Court','Paper Charm|Petal Shield|Circle Ward|Blooming Barrier|Gentian Sanctuary',
+      'The family records promises using flower-shaped seals and mediates disputes at a communal hall.','hanamori'],
+    ['arahama','Arahama','浜','wind',[91,224],'#bd9261','wind','willpower',false,'Oasis Seal Arts','bind','heal',
+      'Oasis Mark|Dune Seal|Mirage Circle|Desert Accord|Oasis Mandala','Water Promise|Traveler’s Mark|Oasis Recovery|Caravan Shelter|Living Oasis',
+      'The family safeguards shared wells, honors guests and celebrates apprentices who restore travel routes.','shirogane']
+  ];
+  var regions={fire:'village_konoha',water:'village_kiri',earth:'village_iwa',wind:'village_suna',lightning:'village_kumo',snow:'village_yuki_country',rain:'village_ame'};
+  var ranks='DCBAS',levels=[1,15,30,50,80],sp=[1,2,4,7,12],power=[42,112,290,740,1300],cost=[6,23,58,125,275],cd=[0,1,2,3,5];
+  var status={confusion:'confused',bind:'bound',slow:'slowed',shock:'paralysed'};
+  var villageNames={fire:'Land of Fire',water:'Land of Water',earth:'Land of Earth',wind:'Land of Wind',lightning:'Land of Lightning',snow:'Land of Snow',rain:'Land of Rain'};
+  var counts=D.meta&&D.meta.counts;
+  var ids=[];
+  rows.forEach(function(r){
+    var slug=r[0],id='clan_'+slug,name=r[1],kg=r[8]?'kg_exp_'+slug:null,art=r[9],stat=r[7],rival='clan_'+r[15],nat=r[6],v=regions[r[3]],branches={},nodes=[],ev=[];
+    if(D.clans.some(function(c){return c.id===id;}))return;
+    if(kg){
+      D.kgs[kg]={name:art,jp:'',type:'release',cls:'simulator-original',clans:[id],desc:r[14]+' '+art+' is a fictional hereditary chakra expression unique to this family, created for Shindai.',stages:[
+        {name:'First Expression',th:0,fx:['Can study the clan’s '+art+' tree.']},
+        {name:'Controlled Expression',th:25,fx:['Improved mastery of the hereditary art.']},
+        {name:'Refined Expression',th:55,fx:['Advanced hereditary arts become more reliable.']},
+        {name:'Complete Expression',th:90,fx:['Complete bloodline mastery.']}
+      ]};
+    }
+    function makeBranch(branch,label,names,kind,isBlood){
+      branches[branch]=label;
+      names.split('|').forEach(function(n,i){
+        var rank=ranks.charAt(i),tid='tq_exp_'+slug+'_'+branch+'_'+rank.toLowerCase(),nid='st_exp_'+slug+'_'+branch+'_'+rank.toLowerCase(),type=isBlood?'kekkei_genkai':(kind==='confusion'?'genjutsu':'ninjutsu'),cat='off',fx=[],scale=kind==='confusion'?'genjutsu':'ninjutsu',prev=i?['st_exp_'+slug+'_'+branch+'_'+ranks.charAt(i-1).toLowerCase()]:[],p=power[i];
+        if(kind==='guard'){cat='def';p=0;fx.push({k:'s',v:Math.round(power[i]*1.15),t:3+(i>=3?1:0)});}
+        else if(kind==='heal'){cat='hea';p=0;fx.push({k:'h',v:[10,16,24,34,48][i]});}
+        else if(kind==='speed'){cat='buf';p=0;fx.push({k:'b',st:'speed',v:[9,13,19,26,34][i],t:4});if(i>=3)fx.push({k:'b',st:'perception',v:[0,0,0,10,14][i],t:3});}
+        else {
+          if(status[kind])p=Math.round(p*0.82);
+          fx.push({k:'d',p:p,s:scale});
+          if(status[kind])fx.push({k:'t',s:status[kind],c:[.22,.32,.43,.55,.68][i],t:i>=3?3:2});
+        }
+        var effect=cat==='off'?(p+' base power'+(status[kind]?' with a chance of '+status[kind]:''))
+          :cat==='def'?(fx[0].v+' protection') :cat==='hea'?(fx[0].v+'% recovery'):(fx[0].v+' speed bonus');
+        D.techs[tid]={n:n,r:rank,t:type,na:null,c:cost[i],cd:cd[i],e:fx,p:p,g:cat,cl:'simulator-original',o:0,x:1,d:n+' · '+effect+'. '+name+' clan '+(isBlood?'bloodline':'hidden art')+' technique.'};
+        nodes.push({id:nid,type:'technique',name:n,rank:rank,branch:branch,technique_ids:[tid],requires:prev,requirements:Object.assign({min_level:levels[i],min_stats:{},kekkei_genkai:isBlood?[kg]:[]},isBlood?{}:{clan:id}),sp_cost:sp[i]});
+      });
+    }
+    makeBranch('exp_'+slug+'_art',art,r[12],r[10],!!kg);
+    makeBranch('exp_'+slug+'_support',name+' · Support Tradition',r[13],r[11],false);
+    branches.passive='Passives';
+    nodes.push({id:'st_exp_'+slug+'_passive_1',type:'passive',name:name+' Discipline',rank:'D',branch:'passive',requirements:{min_level:1,min_stats:{},clan:id},sp_cost:1,effects:[{kind:'stat',stat:stat,value:3}]});
+    nodes.push({id:'st_exp_'+slug+'_passive_2',type:'passive',name:name+' Pillar',rank:'A',branch:'passive',requires:['st_exp_'+slug+'_passive_1',nodes[7].id],requirements:{min_level:50,min_stats:{},clan:id},sp_cost:7,effects:[{kind:'stat',stat:stat,value:5}]});
+    function stats(a,b){var x={};x[a]=b;return x;}
+    function rel(a,b){var x={};x[a]=b;return x;}
+    ev.push({id:'ev_exp_'+slug+'_apprentice',name:'The '+name+' apprenticeship',type:'clan_tradition',trigger:{age_min:5,age_max:20,conditions:[]},once:true,desc:r[14]+' A mentor invites you to take part in the next family gathering. What do you choose?',choices:[
+      {text:'Study '+art,fx:{stats:stats(stat,3),relations:rel(id,8),xp:90},out:'You practice alongside your mentor and earn their trust.'},
+      {text:'Help prepare the gathering',fx:{stats:{happiness:6,willpower:2},relations:rel(id,12),xp:65},out:'You make the gathering welcoming to the younger members.'},
+      {text:'Spend the day on your own research',fx:{stats:{intelligence:3},relations:rel(id,-2),xp:120},out:'You learn a useful lesson at your own pace.'}
+    ]});
+    ev.push({id:'ev_exp_'+slug+'_guest',name:'A guest under the crest',type:'clan_diplomacy',trigger:{age_min:12,conditions:[]},once:true,desc:'A visitor from '+r[15].charAt(0).toUpperCase()+r[15].slice(1)+' asks the '+name+' clan for help. The elders debate whether an exchange of knowledge or a promise of mutual support serves the clan better.',choices:[
+      {text:'Offer a peaceful knowledge exchange',fx:{relations:rel(rival,12),stats:{intelligence:2},xp:140},out:'The visitor leaves with a better understanding of your traditions.'},
+      {text:'Negotiate a formal friendship',fx:{relations:rel(rival,18),stats:{reputation:2},xp:100},out:'You propose a shared future, and the visitor listens.'},
+      {text:'Protect the family’s private teachings',fx:{relations:rel(id,10),stats:{willpower:2},xp:80},out:'You protect the family archives while welcoming the visitor politely.'}
+    ]});
+    if(kg)ev.push({id:'ev_exp_'+slug+'_bloodline',name:'A first glimpse of '+art,type:'bloodline',trigger:{age_min:5,age_max:18,conditions:[kg+'_not_awakened']},once:true,desc:'During a quiet exercise, you notice an unfamiliar pattern in your chakra. A family mentor invites you to explore it at your own pace.',choices:[
+      {text:'Practice with your mentor',fx:{kg_roll:(function(){var x={};x[kg]='roll';return x;})(),stats:stats(stat,3),xp:100},out:'You explore your hereditary potential.'},
+      {text:'Focus on ordinary training for now',fx:{stats:{willpower:3},relations:rel(id,4),xp:90},out:'You decide that skill matters no matter which powers you inherit.'}
+    ]});
+    var mods={stamina:2,willpower:3};mods[stat]=(mods[stat]||0)+7;
+    var natures={fire:.1,water:.1,earth:.1,wind:.1,lightning:.1};natures[nat]=.74;
+    var prog={};ranks.split('').forEach(function(a,i){prog[a]={title:[name+' Apprentice',name+' Journeyman',name+' Specialist',name+' Warden',name+' Grandmaster'][i],summary:[r[13].split('|')[0],r[12].split('|')[1],r[13].split('|')[2],r[12].split('|')[3],r[12].split('|')[4]][i],standing:['Clan child','Clan regular','Clan elite','Clan pillar','Clan legend'][i],level:levels[i]};});
+    var clan={id:id,name:name,jp:r[2],cls:'simulator-original',summary:(kg?'Hereditary art: ':'Hidden art: ')+art+'. '+r[14],history:r[14],villages:[{id:v,primary:true,note:'Original Shindai clan associated with '+villageNames[r[3]]+'.'}],mods:mods,natures:natures,talents:[{name:name+' Aptitude',chance:.55,effect:'Natural talent in '+stat.replace(/_/g,' ')+'.'},{name:'Clan Companion',chance:.35,effect:'A mentor shares the family traditions.'}],kg:kg?[kg]:[],awakening:kg?[{kg_id:kg,conditions:['Born into '+name],rarity_tier:'common',chance_lifetime:.82,chance_per_trigger:.24,modifiers:[{factor:'purity >= 80',multiplier:1.12}]}]:[],prog:prog,branches:branches,nodes:nodes,events:ev,rival:{clan:rival,origin:'A long-standing disagreement about clan traditions (simulator-original).',intensity:25,events:[]},fam:{kids:[1,3],p_both:.62,p_one:.45,elig:kg?{key:slug+'_gene',both:.95,one:.68}:null,gifts:[],traits:[{trait:'disciplined',chance:.3},{trait:'hard_worker',chance:.2}],house:null,gold:null,rinn:null,surname:name},map:{nat:r[3],seed:r[4],glyph:r[2],color:r[5],owner:slug}};
+    D.clans.push(clan);ids.push(id);
+  });
+  window.CLAN_EXPANSION_IDS=ids;
+  if(counts){counts.clans=D.clans.length;counts.kg=Object.keys(D.kgs).length;counts.techniques=Object.keys(D.techs).length;}
+})();
+
 var SAVE_KEY = 'shinobiLifeSave_v2', OLD_SAVE_KEY = 'shinobiLifeSave_v1', GRAVE_KEY = 'shinobiLifeGrave_v1';
 var STATS = D.meta.stats; // 11 ninja stats (v0.3.4: hidden, grow by themselves each level)
 var SHOWN_STATS=['stamina','chakra_reserve']; // the only trainable, visible ones: Health and Chakra
@@ -7249,7 +7398,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.151';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.152';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -20874,6 +21023,510 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 function dyCloseModal(t){try{var b=$('mbox');if(b&&b.contains(t)){modalOn=false;$('modal').classList.remove('on');modalQ=[];}}catch(e){}}
 var DY_ACT={};
 DY.mix=dyMix;DY.mixCalc=dyMixCalc;DY.mixHTML=dyMixHTML;DY.MUT=DY_MUT;DY.mutYear=dyMutYear;DY.act=DY_ACT;
+
+/* Expanded minor clans are registered after world-map/WS modules, before boot.
+   Preserve old compound seats and captured tiles. New clans start with a small
+   territory near their region's seed. No invented S-rank combatants. */
+(function(){
+  var ids=window.CLAN_EXPANSION_IDS||[],extra={},fresh=false,heads={};
+  if(!ids.length||typeof GW_CL==='undefined'||typeof WS_CL==='undefined')return;
+  ids.forEach(function(id){
+    var c=CLAN[id],m=c.map,k=m.owner,v=c.villages[0].id;
+    if(GW_CL[k])GW_CL[k].id=id; // reuse four existing named map groups
+    else{extra[k]={n:c.name,g:m.glyph,c:m.color,tr:'normal',id:id,nat:m.nat,s:m.seed,w:2,h:c.name+' clan elders'};}
+    WS_VIL[id]=v;
+    if(WS_CL[id])return; // preserve the established Hagoromo leader
+    var e='char_exp_ws_'+k,headName='Elder '+c.name;
+    // Keep simulator-original heads out of D.chars / canon character selection.
+    CHAR[e]={id:e,name:headName,clan:id,village:v,sex:'m',gen:'Warring States',role:'Simulator-original clan elder',tier:'B',cls:'simulator-original',ws:1,traits:['diplomatic'],kg:[],hooks:{greeting:'Welcome to our family compound.'},rels:[],bio:'Original clan elder created for Shindai.',techs:[]};
+    TL[e]=[-85,10];heads[e]=1;
+    WS_CL[id]=[c.name,v,m.glyph,'normal',[[e,-99]],[e]];
+  });
+  // Build base geography with its original factions, then assign each new
+  // family a previously unmarked tile close to its seed. Keep all old seats,
+  // landmarks, geometry and tile IDs exactly intact.
+  var base=gwClans;
+  function allocate(){
+    var locked={};Object.keys(GW.seat||{}).forEach(function(k){locked[GW.seat[k]]=1;});
+    Object.keys(extra).forEach(function(k){
+      if(GW.seat[k])return;
+      var c=extra[k],best=null,dist=Infinity;
+      GW.tiles.forEach(function(t){
+        if(t.nat!==c.nat||locked[t.id]||t.lm||!t.dc)return;
+        var dx=t.cx-c.s[0]*GW_K,dy=t.cy-c.s[1]*GW_K,d=dx*dx+dy*dy;
+        if(d<dist){dist=d;best=t;}
+      });
+      if(best){best.expOld=best.dc;best.dc=k;GW.seat[k]=best.id;locked[best.id]=1;}
+    });
+  }
+  gwClans=function(){
+    // The previous allocation calculation never sees the new minor groups.
+    Object.keys(extra).forEach(function(k){delete GW_CL[k];});
+    try{base.apply(this,arguments);}finally{Object.keys(extra).forEach(function(k){GW_CL[k]=extra[k];});}
+    allocate();
+  };
+  Object.keys(extra).forEach(function(k){GW_CL[k]=extra[k];});
+  if(GW)allocate();
+  // Existing player's original native holdings and explicitly conquered tiles
+  // are not taken away by the expansion during migration.
+  var ensure=gwEnsure;
+  gwEnsure=function(){
+    var g=ensure.apply(this,arguments);
+    if(!g||g.expMapV===1)return g;
+    g.expMapV=1;
+    if(!fresh){
+      var mine=gwMine(),map=gwBuild();
+      map.tiles.forEach(function(t){if(t.expOld===mine&&!Object.prototype.hasOwnProperty.call(g.own,t.id))g.own[t.id]=mine;});
+    }
+    return g;
+  };
+  if(window.GW_API)GW_API.ensure=gwEnsure;
+  var nl=newLife;
+  newLife=function(){fresh=true;try{
+    var out=nl.apply(this,arguments);
+    if(S){if(!S.gw)S.gw={};S.gw.expMapV=1;save();}
+    return out;
+  }finally{fresh=false;}};
+  var oldFoe=wsFoe;
+  wsFoe=function(cl,young){
+    var roster=WS_CL[cl]&&WS_CL[cl][5],isOriginal=roster&&roster.some(function(e){return heads[e];});
+    if(isOriginal){var en=stEnemy(cname(cl)+' shinobi',null,young?'C':'B');en.wsClan=cl;return en;}
+    return oldFoe.apply(this,arguments);
+  };
+})();
+
+/* ---------- Warring States village charter & negotiated memberships ---------- */
+/* Extends the founding and clan-diplomacy engines. Player may establish a village before year 0; the rest of the world remains in its era. */
+var VN_ID='vf_own', VN_AP=4;
+function vnIs(s){s=s||S;return !!(s&&s.vf&&s.vf.done&&s.vf.k==='own'&&s.vf.neg&&s.village===VN_ID);}
+function vnName(s){return s&&s.vf&&s.vf.n||'Hidden Village';}
+function vnRegister(s){
+  if(vnIs(s)){var v=s.vf;VILLAGES[VN_ID]={n:vnName(s),s:vnName(s).replace(/gakure$/i,''),kage:v.ttl||'Kage',e:v.g||'🏯'};return true;}return false;
+}
+function vnState(){var v=vfS();v.treaties=v.treaties||{};if(v.talkYear!==curYear()){v.talkYear=curYear();v.talkAP=VN_AP;}if(v.talkAP==null)v.talkAP=VN_AP;return v;}
+function vnEarlyBlock(){if(!S||!S.alive)return 'Not alive';var v=vfS();if(v.done)return 'You already made your founding choice.';if(curYear()>=0)return vfBlock();if(S.age<18)return 'You must be 18+ to found a village.';if(!vfHead())return 'Only the clan head can negotiate a village charter.';return '';}
+function vnBlock(){return vnIs(S)?(S.alive&&S.rank==='kage'?'':'Only the village leader may negotiate treaties.'):vnEarlyBlock();}
+function vnCandidates(){if(!S)return [];var v=vfS(),home=v.home||S.village;return D.clans.filter(function(c){
+  if(c.id===S.clan||c.id==='clanless'||c.id==='clan_otsutsuki'||!CLAN[c.id]||(v.cl||[]).indexOf(c.id)>=0)return false;
+  if(typeof cdpFused==='function'&&cdpFused(c.id))return false;
+  return (c.villages||[]).some(function(x){return x.id===home;})||(typeof cdpState==='function'&&['ally','vassal','truce'].indexOf(cdpState(c.id))>=0)||(S.rel[c.id]||0)>=15;
+}).map(function(c){return c.id;}).sort(function(a,b){return cname(a).localeCompare(cname(b));});}
+function vnTerms(t){t=t||{};return {autonomy:clamp(Math.round(Number(t.autonomy)||0),0,2),council:!!t.council,land:!!t.land,protection:!!t.protection,alliance:!!t.alliance,contribution:clamp(Math.round(t.contribution==null?1:Number(t.contribution)||0),0,2)};}
+function vnTermsLabel(t){return [ ['Centralized','Shared rule','Clan autonomy'][t.autonomy],t.council?'Council seat':'No guaranteed seat',t.land?'Clan lands protected':'Shared village land',t.protection?'Village protection':'Self-defence',t.alliance?'Mutual alliance':'No mutual pact',['No levy','Standard levy','Major levy'][t.contribution]].join(' · ');}
+function vnPreview(c,o){
+  var t=vnTerms(o),rel=Math.round(S.rel[c]||0),st=cdpState(c);
+  if(vnCandidates().indexOf(c)<0)return {status:'refused',terms:t,reason:'This clan is not available for membership.',score:0};
+  var mapWar=false;try{Object.keys(GW_API.clans).forEach(function(k){if(GW_API.clans[k].id===c&&GW_API.rel(k)==='War')mapWar=true;});}catch(e){}
+  if(st==='war'||st==='feud'||mapWar)return {status:'refused',terms:t,reason:'Resolve the war or feud through Clan diplomacy before negotiating membership.',score:0};
+  var score=rel+(st==='ally'?20:st==='vassal'?14:st==='truce'?4:0)+t.autonomy*9+(t.council?15:0)+(t.land?12:0)+(t.protection?10:0)+(t.alliance?7:0)-t.contribution*10-((rel<0)?8:0);
+  var req=35+(cdpPow(c)>=80?8:0),demand=vnTerms(t);
+  if(score>=req)return {status:'accepted',terms:t,score:score,reason:'The clan agrees to the charter.'};
+  var inc=[['autonomy',2],['council',true],['land',true],['protection',true],['alliance',true],['contribution',0]];
+  var delta=[(2-t.autonomy)*9,t.council?0:15,t.land?0:12,t.protection?0:10,t.alliance?0:7,t.contribution*10];
+  for(var i=0;i<inc.length&&score<req;i++){if(delta[i]>0){demand[inc[i][0]]=inc[i][1];score+=delta[i];}}
+  return score>=req?{status:'counter',terms:t,counter:demand,score:score,reason:'They would join under these revised guarantees.'}:{status:'refused',terms:t,score:score,reason:'Relations are too poor even with generous guarantees.'};
+}
+function vnMapKeys(c){return Object.keys(GW_API.clans).filter(function(k){return GW_API.clans[k].id===c;});}
+function vnRefreshMap(){
+  var v=vfS();if(!vnIs(S)||!window.GW_API)return;
+  var g=GW_API.build(),keys={};keys[GW_API.mine()]=1;(v.cl||[]).forEach(function(c){vnMapKeys(c).forEach(function(k){keys[k]=1;});});
+  var all=g.tiles.filter(function(t){return keys[GW_API.owner(t.id)]&&!(t.lm&&t.lm.cap);}).map(function(t){return t.id;});
+  var state=GW_API.ensure();state.vo=state.vo||{};
+  // Remove only this village's previous overlay; never touch another faction's territory or clan ownership.
+  Object.keys(state.vo).forEach(function(id){if(state.vo[id]===VN_ID)delete state.vo[id];});
+  if(!all.length&&v.tile&&g.byId[v.tile])all=[v.tile];
+  v.tiles=all;v.tile=v.tile&&all.indexOf(v.tile)>=0?v.tile:(all[0]||null);
+  GW_API.found(VN_ID,{n:v.n,g:v.g,c:v.c},all);
+}
+function vnSyncGov(){
+  if(!vnIs(S))return;var v=vfS(),k=kpEnsure(S);if(!k)return;
+  (v.cl||[]).forEach(function(c){var r=v.treaties&&v.treaties[c];if(!r||r.status!=='member')return;
+    if(r.terms.council){k.seats[c]=1;if(v.seats.indexOf(c)<0)v.seats.push(c);}
+  });
+  // Guarantee a genuine representative on the standard council for negotiated seats.
+  if(typeof cvEnsure==='function'){var z=cvEnsure();if(z){(v.seats||[]).forEach(function(c){if(v.cl.indexOf(c)>=0&&!z.m.some(function(m){return m.role==='clan_head'&&m.cl===c;}))z.m.push(cvMkMember('clan_head',S.village,c,z.m.map(function(m){return m.id;}).filter(Boolean)));});}}
+}
+function vnMember(c){
+  var v=vnState(),r=v.treaties[c];if(!vnIs(S)||!r||r.status!=='accepted')return false;
+  v.cl=v.cl||[];v.seats=v.seats||[];v.refused=v.refused||[];
+  if(v.cl.indexOf(c)<0)v.cl.push(c);r.status='member';r.joined=curYear();
+  v.refused=v.refused.filter(function(x){return x!==c;});
+  if(r.terms.council&&v.seats.indexOf(c)<0)v.seats.push(c);
+  // A membership treaty replaces outside clan diplomacy with a formal alliance.
+  cdpSet(c,'ally',{oath:'village charter'});S.rel[c]=clamp((S.rel[c]||0)+10,-100,100);
+  if(window.GW_API){var m=GW_API.ensure();vnMapKeys(c).forEach(function(key){m.rel[key]='Ally';});}
+  vnRefreshMap();vnSyncGov();log('🤝 The '+cname(c)+' ratified the '+v.n+' charter. '+vnTermsLabel(r.terms)+'.','good');save();return true;
+}
+function vnOffer(c,o){
+  var why=vnBlock();if(why)return {status:'refused',reason:why};var v=vnState();
+  if(v.talkAP<=0)return {status:'refused',reason:'No negotiation actions left this year.'};
+  if(v.treaties[c]&&v.treaties[c].status==='member')return {status:'member',reason:'Already a member.'};
+  var r=vnPreview(c,o);if(vnCandidates().indexOf(c)<0)return r;
+  v.talkAP--;r.year=curYear();v.treaties[c]=r;
+  log('📜 '+cname(c)+': '+r.reason,'info');
+  if(r.status==='accepted'&&vnIs(S))vnMember(c);
+  save();return r;
+}
+function vnAcceptCounter(c){var why=vnBlock();if(why)return false;var v=vnState(),r=v.treaties[c];if(!r||r.status!=='counter'||!r.counter)return false;
+  // Their counteroffer is binding until diplomacy changes. Revalidate before signing.
+  var p=vnPreview(c,r.counter);if(p.status!=='accepted')return false;
+  r.terms=vnTerms(r.counter);r.status='accepted';r.year=curYear();delete r.counter;log('🤝 Agreed to the '+cname(c)+' counteroffer.','good');if(vnIs(S))vnMember(c);save();return true;}
+function vnWithdraw(c){if(vnBlock())return false;var r=vnState().treaties[c];if(!r||r.status==='member')return false;r.status='withdrawn';save();return true;}
+var _vnFound=vfFoundOwn;
+vfFoundOwn=function(o){
+  o=o||{};if(!o.negotiated&&curYear()>=0)return _vnFound.apply(this,arguments);
+  var why=vnEarlyBlock();if(why){toast(why);return false;}var v=vnState();if(!v.ch){toast('You need the daimyō’s charter first.');return false;}
+  // Every chosen clan must sign; use the existing founding pipeline for identity, title, charter, and the land hook.
+  var accepted=Object.keys(v.treaties).filter(function(c){return v.treaties[c].status==='accepted'&&vnPreview(c,v.treaties[c].terms).status==='accepted';});
+  var oldInvite=vfInvite;vfInvite=function(){return accepted.map(function(c){return [c,'yes'];});};
+  var ok=false;try{ok=_vnFound({n:o.n,g:o.g,ttl:String(o.ttl||'').replace(/[<>&"]/g,'').slice(0,14)||null,force:true,only:accepted,seats:false,marry:false});}finally{vfInvite=oldInvite;}
+  if(!ok)return false;v=vfS();v.neg=1;v.cl=[];v.seats=[];v.refused=[];S.village=VN_ID;vnRegister(S);
+  S.rank='kage';if(S.pol){S.pol.seat=null;S.pol.kageFrom=curYear();}p4ensure(S);S.kp=null;S.cv=null;S.world=null;
+  accepted.forEach(vnMember);vnRefreshMap();vnSyncGov();save();render();return true;
+};
+/* Existing ranks, civil government, council, treasury and succession operate on the custom village. Keep the world map era separate. */
+var _vnWsOn=wsOn;wsOn=function(){return !vnIs(S)&&_vnWsOn.apply(this,arguments);};WS.active=wsOn;WS.ended=function(){return curYear()>=0;};
+var _vnWsYear=wsYear;wsYear=function(){if(vnIs(S)){if(curYear()>=0&&S.ws&&S.ws.end==null)S.ws.end=curYear();return;}return _vnWsYear.apply(this,arguments);};WS.year=wsYear;
+var _vnGwWS=gwWS;gwWS=function(){if(GW_API.forceWS!=null)return _vnGwWS.apply(this,arguments);if(vnIs(S)&&curYear()<0)return true;return _vnGwWS.apply(this,arguments);};GW_API.ws=gwWS;
+var _vnGwDisp=gwDisp;gwDisp=function(id){if(vnIs(S)&&curYear()<0&&S.gw&&S.gw.vo&&S.gw.vo[id]===VN_ID)return 'v_'+VN_ID;return _vnGwDisp.apply(this,arguments);};GW_API.disp=gwDisp;
+var _vnGwMe=gwMe;gwMe=function(){return vnIs(S)?'v_'+VN_ID:_vnGwMe.apply(this,arguments);};
+var _vnKpList=kpList;kpList=function(s){s=s||S;if(vnIs(s))return [s.clan].concat(s.vf.cl||[]).filter(function(c,i,a){return c!=='clanless'&&CLAN[c]&&a.indexOf(c)===i;});return _vnKpList.apply(this,arguments);};
+var _vnVfYear=vfYear;vfYear=function(){if(!vnIs(S))return _vnVfYear.apply(this,arguments);if(!S.alive)return;
+  var v=vnState(),k=kpEnsure(S),income=0,cost=0,departs=[];
+  (v.cl||[]).forEach(function(c){var r=v.treaties[c];if(!r||r.status!=='member')return;if(k&&k.clans[c]&&k.clans[c].def){departs.push(c);r.status='departed';return;}
+    income+=r.terms.contribution*800;cost+=(r.terms.protection?450:0)+(r.terms.land?150:0);
+    if(k&&k.clans[c]&&r.terms.autonomy===2&&R()<0.3)kpAdd(c,1,'Autonomy in the village charter',0);
+  });
+  departs.forEach(function(c){v.cl=v.cl.filter(function(x){return x!==c;});v.seats=v.seats.filter(function(x){return x!==c;});if(k){delete k.seats[c];}cdpSet(c,'neutral');vnMapKeys(c).forEach(function(key){delete GW_API.ensure().rel[key];});log('🚪 The '+cname(c)+' withdrew from the village charter.','bad');});
+  var treasury=typeof cvTr==='function'&&cvTr();if(treasury){treasury.g+=income-cost;}S.ryo+=2000;v.lastTreatyBudget={year:curYear(),income:income,cost:cost};
+  vnRefreshMap();vnSyncGov();save();
+};
+var _vnRemap=remapLife;remapLife=function(s){vnRegister(s);return _vnRemap.apply(this,arguments);};
+var _vnCont=continueAs;continueAs=function(){var keep=vnIs(S)?JSON.parse(JSON.stringify(S.vf)):null,ghost=keep?JSON.parse(JSON.stringify(S.gw||{})):null;var r=_vnCont.apply(this,arguments);if(r&&keep&&S){S.vf=keep;S.village=VN_ID;S.gw=ghost;vnRegister(S);vnRefreshMap();vnSyncGov();save();render();}return r;};try{famAPI.continueAs=continueAs;}catch(e){}
+/* ---- Existing modal workflow: negotiate before founding, and continue inviting after foundation. ---- */
+function vnEditor(c){
+  if(HEADLESS)return;var v=vnState(),r=v.treaties[c],t=r&&r.terms||vnTerms({autonomy:1,land:true,protection:true,alliance:true,contribution:1});
+  function opt(id,labels,value){return '<label>'+id+'</label><select id="vn-'+id+'">'+labels.map(function(l,i){return '<option value="'+i+'"'+(i===value?' selected':'')+'>'+l+'</option>';}).join('')+'</select>';}
+  function check(k,label){return '<label style="display:block;margin:7px 0"><input type="checkbox" id="vn-'+k+'"'+(t[k]?' checked':'')+'> '+label+'</label>';}
+  var h='<div class="muted">Relations '+Math.round(S.rel[c]||0)+' · '+esc(cdpState(c))+' · '+v.talkAP+' actions this year</div>'+opt('autonomy',['Central administration','Shared rule','Full clan autonomy'],t.autonomy)+check('council','Guarantee a council seat')+check('land','Protect the clan’s land')+check('protection','Village offers protection')+check('alliance','Mutual defence alliance')+opt('contribution',['No levy','Standard levy','Major levy'],t.contribution);
+  queueModal({title:'📜 Treaty with the '+cname(c),html:h,choices:[{text:'Send offer',fn:function(){var read=function(k){return $('vn-'+k).checked;};var a=vnOffer(c,{autonomy:+$('vn-autonomy').value,council:read('council'),land:read('land'),protection:read('protection'),alliance:read('alliance'),contribution:+$('vn-contribution').value});vnResponse(c,a);}},{text:'Back',fn:vnNegotiationModal}]});
+}
+function vnResponse(c,r){if(HEADLESS)return;var h='<div class="muted">'+esc(r.reason)+'</div>';if(r.terms)h+='<div class="card">Your offer: '+esc(vnTermsLabel(r.terms))+'</div>';if(r.counter)h+='<div class="card">Counteroffer: '+esc(vnTermsLabel(r.counter))+'</div>';
+  var choices=[];if(r.status==='counter')choices.push({text:'Accept counteroffer',fn:function(){if(!vnAcceptCounter(c))toast('The counteroffer is no longer available.');vnNegotiationModal();}});
+  if(r.status==='refused'||r.status==='counter')choices.push({text:'Revise terms',fn:function(){vnEditor(c);}});
+  choices.push({text:'Return to invitations',fn:vnNegotiationModal});queueModal({title:cname(c)+' · '+r.status,html:h,choices:choices});
+}
+function vnNegotiationModal(){
+  if(HEADLESS)return;var v=vnState(),why=vnBlock();if(why){toast(why);return;}
+  var cs=vnCandidates(),h='<div class="muted">'+v.talkAP+'/'+VN_AP+' negotiations left this year. Every clan answers separately. Accepted offers become binding membership when the village is founded.</div>';
+  cs.forEach(function(c){var r=v.treaties[c],st=r?r.status:'not invited';h+='<div class="card"><b>'+esc(cname(c))+'</b> <span class="chip">'+esc(st)+'</span><div class="muted">Relations '+Math.round(S.rel[c]||0)+(r&&r.terms?' · '+esc(vnTermsLabel(r.terms)):'')+'</div><button class="btn" data-vn-edit="'+esc(c)+'">'+(r&&r.status==='counter'?'Review terms / counteroffer':'Negotiate terms')+'</button>'+(r&&r.status==='counter'?'<button class="btn" data-vn-accept="'+esc(c)+'">Accept counteroffer</button>':'')+(r&&r.status==='accepted'?'<button class="btn" data-vn-withdraw="'+esc(c)+'">Withdraw invitation</button>':'')+'</div>';});
+  if(!cs.length)h+='<div class="card muted">No eligible clans. Improve your relations through clan diplomacy.</div>';
+  var ch=[];if(!v.done)ch.push({text:'Found village with signed clans',fn:vnIdentityModal});ch.push({text:'Close'});
+  queueModal({title:'🤝 Clan invitations & treaties',html:h,choices:ch,bind:function(){['edit','accept','withdraw'].forEach(function(a){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-vn-'+a+']'),function(b){b.onclick=function(){var c=b.getAttribute('data-vn-'+a);if(a==='edit')vnEditor(c);if(a==='accept'){if(!vnAcceptCounter(c))toast('Counteroffer expired.');vnNegotiationModal();}if(a==='withdraw'){vnWithdraw(c);vnNegotiationModal();}nextModal();};});});}});
+}
+function vnIdentityModal(){
+  var v=vnState(),yes=Object.keys(v.treaties).filter(function(c){return v.treaties[c].status==='accepted';});
+  var h='<div class="muted">Signed clans: '+esc(yes.map(cname).join(', ')||'None — your own clan will start the village alone.')+'</div><label>Village name</label><input id="vn-name" maxlength="18" placeholder="Kazegakure"><label>Symbol</label><select id="vn-symbol">'+VF_SYM.map(function(g){return '<option>'+g+'</option>';}).join('')+'</select><label>Kage title</label><input id="vn-title" maxlength="14" placeholder="Fūkage">';
+  queueModal({title:'🏯 Found your hidden village',html:h,choices:[{text:'Ratify founding charter',fn:function(){vfFoundOwn({n:$('vn-name').value,g:$('vn-symbol').value,ttl:$('vn-title').value,negotiated:true});}},{text:'Back to invitations',fn:vnNegotiationModal}]});
+}
+function vnOpen(){if(HEADLESS)return;var b=vnBlock();if(b){toast(b);return;}var v=vnState();if(v.done||v.ch){vnNegotiationModal();return;}
+  queueModal({title:'📜 Founding charter',text:'Choose how to secure the daimyō’s charter. Afterwards, negotiate individually with the clans.',choices:vfCharterOpts().filter(function(o){return o[2];}).map(function(o){return {text:o[1],fn:function(){if(vfCharter(o[0]))vnNegotiationModal();}};}).concat([{text:'Not now'}])});}
+vfOwnModal=vnOpen;
+var _vnCard=vfCardHTML;vfCardHTML=function(){
+  var v=vfS();if(!v)return '';if(vnIs(S)){var h=_vnCard.apply(this,arguments),m=(v.cl||[]).map(function(c){var r=v.treaties&&v.treaties[c];return '<div class="card"><b>'+esc(cname(c))+'</b><div class="muted">'+esc(r&&r.terms?vnTermsLabel(r.terms):'Member clan')+'</div></div>';}).join('');
+    return h+'<div class="card"><b>📜 Village charter</b><div class="muted">Manage the founding agreements; village-wide government, treasury, ranks and council are in Ninja → Ranks & politics.</div>'+(v.lastTreatyBudget?'<div class="muted">Treaty levy '+fmt(v.lastTreatyBudget.income)+' ryō · upkeep '+fmt(v.lastTreatyBudget.cost)+' ryō / year</div>':'')+m+'<button class="btn" data-vn-open>🤝 Invite clans & negotiate</button></div>';}
+  if(curYear()<0&&!v.done){var b=vnEarlyBlock();return '<div class="card"><b>🏯 Establish a hidden village</b><div class="muted">Create a village during the Warring States, with individual clan treaties and a functioning council.</div><button class="btn" data-vn-open'+(b?' disabled':'')+'>🏯 Found a village'+(b?' · '+esc(b):'')+'</button></div>';}
+  return _vnCard.apply(this,arguments);
+};
+var _vnClan=mnClan;mnClan=function(){var r=_vnClan.apply(this,arguments);try{var b=$('main').querySelector('[data-vn-open]');if(b)b.onclick=function(){if(!modalOn)vnOpen();};}catch(e){}return r;};
+VF.foundOwn=vfFoundOwn;VF.year=vfYear;VF.earlyBlock=vnEarlyBlock;VF.negotiation={candidates:vnCandidates,preview:vnPreview,offer:vnOffer,acceptCounter:vnAcceptCounter,withdraw:vnWithdraw,terms:function(c){return vnState().treaties[c]||null;},state:vnState,open:vnOpen,member:vnIs,refreshMap:vnRefreshMap};VF.card=function(){return vfCardHTML();};
+
+/* Warring States campaign objectives: clan compounds and distinguishable strategic sites.
+   Hooks loaded after tilewar/wslife, clan expansion, and village negotiation, before boot. */
+var TERRITORY_STRATEGIC={'Naka River':1,'Turtle Island':1,'Tenbin Oasis':1,'Mount Shumisen':1,'Rōran':1};
+var _terSeat=twSeat;
+twSeat=function(k){
+  var id=_terSeat(k);if(id)return id;
+  var G=gwBuild(),old=G.byId[G.seat&&G.seat[k]],best=null,dist=Infinity;
+  G.tiles.forEach(function(t){if(gwOwner(t.id)!==k)return;var d=old?Math.pow(t.cx-old.cx,2)+Math.pow(t.cy-old.cy,2):0;if(d<dist){best=t.id;dist=d;}});
+  return best;
+};
+function terKind(id){
+  var t=gwBuild().byId[id];if(!t)return null;var k=gwOwner(id);
+  if(k!=='ruin'&&twSeat(k)===id)return 'hq';
+  if(t.lm&&(t.lm.cap||TERRITORY_STRATEGIC[t.lm.n]))return 'strategic';
+  return 'tile';
+}
+twIsSeat=function(id){return terKind(id)==='hq';};
+function terSites(){
+  if(!S||!gwWS())return [];
+  var G=gwBuild(),keys={},out=[];
+  G.tiles.forEach(function(t){keys[gwOwner(t.id)]=1;});
+  Object.keys(keys).sort().forEach(function(k){if(k==='ruin')return;var id=twSeat(k);if(id)out.push({id:id,owner:k,kind:'hq',label:twCN(k)+' compound'});});
+  var hqs={};out.forEach(function(x){hqs[x.id]=1;});
+  G.tiles.forEach(function(t){if(!hqs[t.id]&&t.lm&&(t.lm.cap||TERRITORY_STRATEGIC[t.lm.n]))out.push({id:t.id,owner:gwOwner(t.id),kind:'strategic',label:twTN(t.id)});});
+  return out;
+}
+function terCanonAvailable(cid) {
+  var c=CHAR[cid],y=curYear(),g=gwEnsure();
+  return !!(c&&c.cls==='canon'&&c.tier==='S'&&TL[cid]&&canonAlive(cid,y)&&y-TL[cid][0]>=16&&!(S.killed&&S.killed[cid]!=null)&&!(g.hqRetired&&g.hqRetired[cid])&&!(S.captives||[]).some(function(x){return x.cid===cid||x.id===cid;}));
+}
+function terCanonPool(k){
+  var ids=(TW_CANON_CH[k]||[]).map(function(x){return x[0];}),cid=twCid(k);
+  if(cid)(D.chars||[]).forEach(function(c){if(c.clan===cid&&ids.indexOf(c.id)<0)ids.push(c.id);});
+  return ids.filter(terCanonAvailable);
+}
+function terProfile(id){
+  var t=gwBuild().byId[id];if(!t||!S)return null;
+  var owner=gwOwner(id),kind=gwWS()?terKind(id):'tile',c=gwClan(owner),rank='C',label='Chūnin squad',canonId=null;
+  if(owner==='ruin')return {id:id,kind:kind,owner:owner,rank:null,label:'Unoccupied',canonId:null};
+  if(kind==='hq'||kind==='strategic'){
+    // Reserve the first available canonical champion for the HQ; each other one gets at most one strategic site.
+    var ordered=terSites().filter(function(x){return x.owner===owner;});
+    var idx=ordered.map(function(x){return x.id;}).indexOf(id),pool=terCanonPool(owner);
+    if(idx>=0&&idx<pool.length)canonId=pool[idx];
+    rank=canonId?'S':kind==='hq'?'A':'B';
+    label=canonId?CHAR[canonId].name+' · S-rank champion':kind==='hq'?'Elite clan commander':'Jōnin stronghold guard';
+  } else if(c.tr==='apex'||c.tr==='kage'||c.tr==='elite'){
+    // Strong clans still hold ordinary districts with ordinary shinobi.
+    rank='B';label='Jōnin defender';
+  }
+  return {id:id,kind:kind,owner:owner,rank:rank,label:label,canonId:canonId};
+}
+function terEnemy(rank,label,adj){
+  var e=genEnemy(rank,{generic:1});
+  var lo={D:4,C:16,B:30,A:50,S:75},hi={D:14,C:28,B:44,A:65,S:85};
+  e.lv=clamp(Math.round(TIER_LV[rank]*0.8+(S.level||1)*0.2)+(adj||0),lo[rank],hi[rank]);
+  e.base=Math.min(e.base||TIER_STAT[rank],TIER_STAT[rank]);e.tier=rank;e.name=label;
+  delete e.cid;delete e.canon;return e;
+}
+function terDefender(id,adj){
+  var p=terProfile(id);if(!p||!p.rank)return null;var e;
+  if(p.canonId){e=twCanonEn(p.canonId,CHAR[p.canonId].name,'S');e.lv=clamp(e.lv+(adj||0),75,85);e.tier='S';e.cid=p.canonId;e.canon=p.canonId;e.name=CHAR[p.canonId].name;}
+  else e=terEnemy(p.rank,twCN(p.owner)+' '+p.label,adj);
+  e.territorySite=id;e.territoryCanon=p.canonId;e.territoryKind=p.kind;
+  return e;
+}
+function terDefeated(id,en){
+  if(!en||!en.territoryCanon||en.territorySite!==id||en.tier!=='S')return false;
+  var g=gwEnsure();g.hqRetired=g.hqRetired||{};
+  if(g.hqRetired[en.territoryCanon])return false;
+  g.hqRetired[en.territoryCanon]={y:curYear(),tile:id};
+  GWV.dirty=2;return true;
+}
+var _terGar=gwGarrison;
+gwGarrison=function(id){if(!S||!gwWS())return _terGar.apply(this,arguments);var p=terProfile(id);return !p||!p.rank?0:{C:3,B:5,A:8,S:10}[p.rank];};
+// Reuse the game's raid/war wrapper to keep diplomacy and momentum functioning.
+_twRaid=function(id){
+  var t=gwBuild().byId[id];if(!t)return false;var why=gwCanRaid(id);if(why){toast(why);return false;}
+  var g=gwEnsure(),o=gwOwner(id),c=gwClan(o),me=gwMine();g.ap--;
+  if(o==='ruin'){gwFlip(id,me);gwLog('🏴 You claimed '+t.n+' for '+gwClan(me).n+'.','good');gwSheet();try{save();}catch(e){}return true;}
+  var adj=(g.sc[id]===curYear()?-2:0)+(Object.keys(g.spy).some(function(s){return gwOwner(s)===o&&g.spy[s]>=curYear()-4;})?-2:0);
+  var en=terDefender(id,adj),rk=en.tier;if(gwRel(o)==='Truce')g.rel[o]='Feud';gwClose(true);
+  (GW_API.fight||fight)({kind:'mission',rank:rk,title:'Conquer '+twTN(id)+' — '+en.name,enemy:en,lethal:false,onEnd:function(res){
+    if(res==='win'){terDefeated(id,en);gwFlip(id,me,'raid');if(gwRel(o)==='Feud'&&R()<0.4)g.rel[o]='War';
+      gwLog('🏴 '+twTN(id)+' is yours. The '+c.n+' garrison withdrew.','good');
+      if(typeof tlAdd==='function')tlAdd('🏴 Conquered '+twTN(id)+' from '+c.n+'.','good');
+      queueModal({title:'🏴 '+twTN(id)+' conquered',text:'Your clan now controls this tile. Capture the clan compound to claim all of its remaining territory.',choices:[{text:'🗺️ See it on the map',fn:function(){setTimeout(function(){gwOpen(id);},30);}},{text:'Continue'}]});
+    }else gwLog('The '+c.n+' held '+twTN(id)+'.','bad');try{save();}catch(e){}
+  }});return true;
+};
+var _terFight=twFight;
+twFight=function(w,o){
+  var tile=o.tile&&GW&&GW.byId[o.tile],en=o.enemy;
+  if(tile&&!en&&twWS()&&gwOwner(o.tile)!==twMine()&&o.atk)en=terDefender(o.tile,o.lv||0);
+  if(!en&&twWS()&&!o.young&&!o.atk){en=terEnemy(o.rk==='D'?'D':'B',twCN(w.foe)+' field guard',o.lv||0);}
+  if(en){
+    var d=o.done,rank=en.tier||rankOfLevel(en.lv),id=o.tile;
+    var copy=Object.assign({},o,{enemy:en,rank:rank,done:function(res,foe){if(res==='win'&&id)terDefeated(id,foe||en);if(d)d(res,foe||en);}});
+    return _terFight.call(this,w,copy);
+  }
+  return _terFight.apply(this,arguments);
+};
+twChamp=function(w,big){
+  var id=big?((w.mom>=50?w.ct[0]:w.co[0])||w.ct[0]||w.co[0]):w.ct[0];
+  return id&&gwOwner(id)===w.foe?terDefender(id,0):terEnemy('B',twCN(w.foe)+' field commander',0);
+};
+twSiegeChamp=function(k){
+  var id=twSeat(k),en=id?terDefender(id,0):null;if(!en)en=terEnemy('A',twCN(k)+' elite clan commander',0);
+  var w=twAt(k),lost=w?3-wlWall(w):0;en.lv=Math.max(en.tier==='S'?75:50,en.lv-lost*2);
+  return [terEnemy('B',twCN(k)+' compound guard',0),en];
+};
+// Compound victories remain the existing absorb / vassal / scatter resolution, not hundreds of raids.
+var _terSiegeWhy=twSiegeWhy;
+twSiegeWhy=function(w){var r=_terSiegeWhy.apply(this,arguments);return r&&/Take a tile next to their compound/.test(r)?'':r;};
+twSiege=function(wid){
+  var w=twWar(wid),why=twSiegeWhy(w);if(why){toast(why);return false;}
+  var s=twS(),k=w.foe,id=twSeat(k),f=twCN(k),en=twSiegeChamp(k)[1],count=gwTiles(k);
+  s.ap--;w.sgY=curYear();twLog(w,'🏯 Your clan challenges the '+f+' compound at '+twTN(id)+'. Victory can secure all '+count+' remaining tiles.');
+  twFight(w,{enemy:en,title:'🏯 Compound siege: '+f,lethal:false,tile:id,atk:1,done:function(r){
+    if(r==='win'){twD('dec');twD('duels');twClanFalls(w,k);}
+    else {twShift(w,-15,'The compound siege failed');w.fm=clamp(w.fm+10,0,100);}
+  }});return true;
+};
+twClanFalls=function(w,k){
+  var f=twCN(k),n=gwTiles(k);
+  queueModal({title:'🏯 '+f+' compound secured',text:'The clan’s headquarters has fallen. All '+n+' remaining territories can now be claimed without individual battles.',choices:[
+    {text:'🏴 Absorb the clan — claim all '+n+' tiles',fn:function(){twFall(w,k,'absorb');try{save();}catch(e){}}},
+    {text:'🤝 Vassal agreement — autonomous allies keep their land',fn:function(){twFall(w,k,'vassal');try{save();}catch(e){}}},
+    {text:'🏳️ Dissolve their rule — claim all '+n+' tiles',fn:function(){twFall(w,k,'scatter');try{save();}catch(e){}}}
+  ]});
+};
+var _terFall=twFall;
+twFall=function(w,k,how){
+  if(!w||w.end)return false;
+  if(how!=='vassal')w.tk=(w.tk||0)+gwTiles(k);
+  return _terFall.apply(this,arguments);
+};
+var _terTake=twTake,_terLose=twLose;
+twTake=function(w,id,why){if(twWS()&&twIsSeat(id))return;return _terTake.apply(this,arguments);};
+twLose=function(w,id,why){if(twWS()&&twIsSeat(id))return;return _terLose.apply(this,arguments);};
+function terSiegeReason(id){
+  if(!S||!S.alive)return 'Not alive';if(!twWS())return 'Only in the Warring States';
+  if(terKind(id)!=='hq')return 'Not a clan compound';var o=gwOwner(id),r=gwRel(o);
+  if(r==='Own'||r==='Ally'||r==='Vassal')return 'Your clan or an ally holds this compound';
+  var w=twAt(o);
+  if(w&&w.foe!==o)return 'Settle the main enemy’s war first';
+  if(w)return twSiegeWhy(w);
+  if(S.age<16)return 'Compound siege is available at age 16+';
+  if((S.level||1)<TW_SIEGE_LV&&twRole()!=='head')return 'Requires Lv '+TW_SIEGE_LV+'+ or clan head';
+  if(twS().ap<=0)return 'No war actions left this year';
+  if(twS().wars.length>=TW_MAXW)return 'Too many active clan wars';
+  return '';
+}
+function terSiege(id){
+  var why=terSiegeReason(id);if(why){toast(why);return false;}
+  var o=gwOwner(id),w=twAt(o)||twStart(o,'feud');if(!w)return false;
+  gwClose(true);var r=twSiege(w.id);try{save();}catch(e){}return r;
+}
+// Existing War tab uses the same direct HQ duel and provides a map shortcut.
+var _terSiegeHTML=twSiegeHTML;
+twSiegeHTML=function(w){var id=twSeat(w.foe);if(!id)return '';var b=twSiegeWhy(w),p=terProfile(id);
+  return act('tw','siege|'+w.id,'🏯 Conquer '+esc(twCN(w.foe))+' compound',(b?esc(b):esc(p.label)+' · win to capture all '+gwTiles(w.foe)+' tiles · 1 war action')+' · their wall '+wlWall(w)+'/3',!!b)+act('tw','hqmap|'+w.id,'🗺️ Locate the enemy headquarters',esc(twTN(id)));
+};
+TW_ACTX.hqmap=function(p){var w=twWar(p[1]);if(w)gwOpen(twSeat(w.foe));};
+// Canvas overlay: drawn in screen coordinates to keep the markers readable while zooming.
+var _terPaint=gwPaint;
+gwPaint=function(ctx,dpr,W,H,s,ox,oy,now,mode){
+  var r=_terPaint.apply(this,arguments);if(mode!=='anim'||!S||!gwWS())return r;
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);var z=s/(GWV.fit||1),sites=terSites();
+  GWV.hqHits=[];sites.sort(function(a,b){return a.kind==='hq'?1:-1;});
+  sites.forEach(function(a){var t=GW.byId[a.id],x=t.cx*s+ox,y=t.cy*s+oy-(a.kind==='hq'?12:7);if(x<-30||x>W+30||y<-30||y>H+30)return;
+    var hq=a.kind==='hq',rr=hq?11:7,rel=gwRel(a.owner);ctx.lineWidth=1.5;ctx.strokeStyle=hq?'#f7d780':'#ffb3a5';ctx.fillStyle=rel==='Own'||rel==='Ally'||rel==='Vassal'?'#305641':rel==='War'||rel==='Feud'?'#742321':'#28251f';
+    ctx.beginPath();if(hq)ctx.arc(x,y,rr,0,Math.PI*2);else{ctx.moveTo(x,y-rr);ctx.lineTo(x+rr,y);ctx.lineTo(x,y+rr);ctx.lineTo(x-rr,y);ctx.closePath();}ctx.fill();ctx.stroke();
+    if(hq){ctx.fillStyle='#fff0c3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 9px sans-serif';ctx.fillText('HQ',x,y);}
+    if(hq&&z>=3.2){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='700 10px sans-serif';ctx.strokeStyle='#17120d';ctx.lineWidth=3;ctx.strokeText(twCN(a.owner),x,y-rr-2);ctx.fillStyle='#fff1d2';ctx.fillText(twCN(a.owner),x,y-rr-2);}
+    GWV.hqHits.push({id:a.id,x:x,y:y,r:rr+5});
+  });ctx.restore();return r;
+};
+var _terTap=gwTap;
+gwTap=function(x,y){if(S&&gwWS()){var best=null,d=Infinity;(GWV.hqHits||[]).forEach(function(a){var d2=Math.pow(a.x-x,2)+Math.pow(a.y-y,2);if(d2<=a.r*a.r&&d2<d){best=a.id;d=d2;}});if(best){GWV.sel=best;gwSheet();GWV.dirty=1;var t=GW.byId[best];if(t.cy*GWV.s+GWV.oy>GWV.ch*0.38)gwAnimTo(Math.max(GWV.s,GWV.fit*2.2),t.cx,t.cy,300);return;}}
+  return _terTap.apply(this,arguments);
+};
+// Replace generic garrison copy and expose the one-click siege or war declaration on the bottom sheet.
+var _terSheet=gwSheet;
+gwSheet=function(){
+  var r=_terSheet.apply(this,arguments);if(HEADLESS||!S||!gwWS()||!GWV.sel)return r;
+  var el=document.getElementById('gw-sheet'),p=terProfile(GWV.sel);if(!el||!p)return r;
+  var title=el.querySelector&&el.querySelector('.gw-hd b');if(title&&p.kind==='hq')title.textContent=twCN(p.owner)+' compound · '+twTN(p.id);
+  var rows=el.querySelectorAll('.gw-row');Array.prototype.forEach.call(rows,function(row){var c=row.children;if(c&&c.length>=2&&c[0].textContent==='Garrison')c[1].textContent=p.label+(p.rank?' ('+p.rank+' rank)':'');});
+  var raid=el.querySelector('[data-ga="raid"]'),acts=el.querySelector('.gw-acts');
+  if(raid){var sm=raid.querySelector('small');if(sm&&p.kind!=='hq'&&!raid.disabled)sm.textContent=p.label+' · win claims this tile';}
+  if(p.kind==='hq'&&acts){
+    var why=terSiegeReason(p.id),b=document.createElement('button');b.className='red';b.style.gridColumn='1 / -1';b.disabled=!!why;
+    b.innerHTML=(twAt(p.owner)?'🏯 Siege clan headquarters':'🏯 Declare war & siege HQ')+'<small>'+esc(why||('Win to claim '+gwTiles(p.owner)+' remaining tiles · 1 war action'))+'</small>';b.onclick=function(){terSiege(p.id);};
+    if(raid)raid.replaceWith(b);else acts.appendChild(b);
+  }else if(p.kind==='strategic'&&title)title.textContent='◆ '+twTN(p.id)+' · Strategic site';
+  return r;
+};
+function terHQList(){
+  var el=document.getElementById('gw-sheet');if(!el)return;
+  var list=terSites().filter(function(x){return x.kind==='hq';}).sort(function(a,b){return a.label.localeCompare(b.label);});
+  el.innerHTML='<div class="gw-grab"></div><div class="gw-hd"><div><b>Clan headquarters</b><small>🏯 Select a clan to locate its compound</small></div><button class="gw-b gw-x" id="gw-sx">✕</button></div><div class="gw-acts">'+list.map(function(a){return '<button data-hq-focus="'+esc(a.id)+'">🏯 '+esc(a.label)+'<small>'+gwTiles(a.owner)+' tiles · '+esc(gwRel(a.owner))+'</small></button>';}).join('')+'</div>';
+  el.classList.add('on');document.getElementById('gw-sx').onclick=function(){GWV.sel=null;gwSheet();GWV.dirty=1;};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-hq-focus]'),function(b){b.onclick=function(){gwOpen(b.getAttribute('data-hq-focus'));};});
+}
+var _terOpen=gwOpen;
+gwOpen=function(){
+  var r=_terOpen.apply(this,arguments);if(HEADLESS||!S)return r;
+  var top=document.querySelector('.gw-top');if(top){var b=document.getElementById('gw-hq');if(!b){b=document.createElement('button');b.id='gw-hq';b.className='gw-b';b.textContent='🏯';b.title='Clan headquarters';b.setAttribute('aria-label','List clan headquarters');top.appendChild(b);b.onclick=terHQList;}b.style.display=gwWS()?'':'none';}
+  var zl=document.getElementById('gw-zl');if(zl&&zl.parentNode){var leg=document.getElementById('gw-hq-legend');if(!leg){leg=document.createElement('span');leg.id='gw-hq-legend';leg.textContent=' · HQ / ◆ strategic';zl.parentNode.appendChild(leg);}leg.style.display=gwWS()?'':'none';}
+  return r;
+};
+GW_API.open=gwOpen;GW_API.headquarters=terSites;GW_API.defender=terProfile;GW_API.siege=terSiege;
+TW_API.seat=twSeat;TW_API.siege=twSiege;TW_API.siegeWhy=twSiegeWhy;TW_API.fall=twFall;TW_API.champ=twChamp;TW_API.defSiege=twDefSiege;
+window.TERRITORY={sites:terSites,profile:terProfile,defender:terDefender,defeated:terDefeated,siegeReason:terSiegeReason,siege:terSiege};
+
+/* v0.5.152 — A legitimately awakened kekkei genkai always exposes its existing
+   bloodline progression, even when the carrier's clan has no native tree for it.
+   The original node/technique IDs, requirements, mastery, and save data are retained.
+   Clan arts with no bloodline requirement are never granted by this bridge. */
+var SHARED_BLOODLINE_INDEX={},SHARED_BLOODLINE_IDS={};
+function sharedBloodlineReq(n){
+  var r=n.requirements||{};
+  return (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
+}
+(function(){
+  D.clans.forEach(function(c){
+    (c.nodes||[]).forEach(function(n){
+      var kgs=sharedBloodlineReq(n),r=n.requirements||{};
+      // Mangekyo socket ownership has its own existing dedicated system.
+      // Event/clan-specific arts and passives are not transferable.
+      if(n.type!=='technique'||n.open||n.msAb||n.dyMut||r.clan||(r.events||[]).length||!kgs.length||kgs.some(function(k){return !D.kgs[k]||k.indexOf('mangekyo_sharingan')>=0;}))return;
+      if(SHARED_BLOODLINE_IDS[n.id])return;
+      SHARED_BLOODLINE_IDS[n.id]=n;
+      kgs.forEach(function(k){(SHARED_BLOODLINE_INDEX[k]||(SHARED_BLOODLINE_INDEX[k]=[])).push(n);});
+    });
+  });
+})();
+var _sharedBaseClanNodes=clanNodes;
+function sharedBloodlineNodes(base){
+  if(!S||!S.clan||!S.kg)return [];
+  base=base||_sharedBaseClanNodes(S.clan);
+  var native={},known={},candidates={},ordered=[];
+  // If the player has a full native clan tree for a bloodline, leave it intact.
+  playerClans(S).forEach(function(cid){
+    var c=CLAN[cid];(c&&c.nodes||[]).forEach(function(n){
+      if(n.type==='technique')sharedBloodlineReq(n).forEach(function(k){native[k]=1;});
+    });
+  });
+  base.forEach(function(n){known[n.id]=1;});
+  Object.keys(S.kg).forEach(function(k){
+    if(native[k]||!SHARED_BLOODLINE_INDEX[k])return;
+    SHARED_BLOODLINE_INDEX[k].forEach(function(n){
+      if(known[n.id]||candidates[n.id]||!sharedBloodlineReq(n).every(function(x){return hasKG(x);}))return;
+      var cp={};Object.keys(n).forEach(function(x){cp[x]=n[x];});
+      cp.branch='shared_'+k;cp.sharedKg=k;cp.open=0;
+      candidates[cp.id]=cp;ordered.push(cp.id);
+    });
+  });
+  // Only surface nodes whose entire prerequisite chain is attainable through
+  // the existing or bloodline tree (or was already learned). Never grant a
+  // previous clan's hidden stance, tradition or other unrelated skill.
+  var changed=true;
+  while(changed){
+    changed=false;ordered.forEach(function(id){
+      var n=candidates[id];if(!n)return;
+      if((n.requires||[]).some(function(p){return !known[p]&&!candidates[p]&&!(S.learned||{})[p];})){
+        delete candidates[id];changed=true;
+      }
+    });
+  }
+  return ordered.filter(function(id){return !!candidates[id];}).map(function(id){
+    var n=candidates[id];OPEN_BR[n.branch]=D.kgs[n.sharedKg].name+' · Bloodline';return n;
+  });
+}
+clanNodes=function(cid){
+  var base=_sharedBaseClanNodes.apply(this,arguments);
+  return S&&cid===S.clan?base.concat(sharedBloodlineNodes(base)):base;
+};
+var _sharedBaseFindNode=findNode;
+findNode=function(id){
+  var n=_sharedBaseFindNode.apply(this,arguments);
+  if(n||!S||!SHARED_BLOODLINE_IDS[id])return n;
+  var ns=sharedBloodlineNodes();for(var i=0;i<ns.length;i++){if(ns[i].id===id)return ns[i];}return null;
+};
+window.SHARED_BLOODLINE={nodes:sharedBloodlineNodes};
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
