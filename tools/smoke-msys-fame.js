@@ -38,7 +38,7 @@ console.log('C. war enemy voice comes from the defeated village ('+cases.map(c=>
 // D. end-to-end: real fmCheck path carries a2.fr
 S.wy=S.wy||{};S.wy.past=[{k:'x',n:'The Border War',kind:'c',out:'victory',fr:['village_ame']}];
 const pops=[];const o=ev('queueModal');ev('(function(f){var q=queueModal;queueModal=function(m){f(m);return q.apply(this,arguments);};})')(m=>pops.push(m));
-S.rank='jonin';try{ev('fmS()').sn.past=0;}catch(e){}ev('fmCheck()');const r=pops.find(p=>/Word spreads/.test(p.title||''));
+S.rank='jonin';try{ev('fmS()').sn.past=0;}catch(e){}ev('fmCheck()');const r=pops.find(p=>/Word spreads/.test(p.title||'')&&/Border War|is won/.test(p.tag||''));
 if(r){if(/Kirigakure|Iwagakure|Kumogakure|Sunagakure/.test(r.html)&&!/Amegakure/.test(r.html))fail('wrong village in reaction');console.log('D. reaction: '+r.tag+(/in Amegakure/.test(r.html)?' · Amegakure voice':'')+': OK');}
 else console.log('D. (no war reaction fired in this state; covered by C)');
 console.log('SMOKE-MSYS-FAME OK');

@@ -172,7 +172,7 @@ function fmWarFoe(m){if(!m)return null;var c=[].concat(m.foe||[],m.fr||[]);for(v
 function fmSpeakers(m){var f=fmS(),L={},cl=CLAN[S.clan]||{},kids=0;
   var fr=Object.keys(S.npc||{}).filter(function(id){var n=S.npc[id];return fmAlive(id)&&standing(n)==='good'&&!n.dead;}).sort(function(a,b){return S.npc[b].rel-S.npc[a].rel;})[0];
   if(fr)L.friend={n:CHAR[fr].name,w:'friend',cid:fr};
-  else{var m=S.team&&(S.team.mates||[]).filter(function(x){return !x.dead&&(!x.canon||fmAlive(x.id));})[0];L.friend=m?{n:m.name,w:'teammate',cid:m.canon?m.id:null}:{n:fmGen(f,'fr'),w:'friend from the Academy'};}
+  else{var tm=S.team&&(S.team.mates||[]).filter(function(x){return !x.dead&&(!x.canon||fmAlive(x.id));})[0];L.friend=tm?{n:tm.name,w:'teammate',cid:tm.canon?tm.id:null}:{n:fmGen(f,'fr'),w:'friend from the Academy'};}
   var rv=(S.rivals||[]).filter(function(x){return !x.done&&!x.dead&&!(x.id&&CHAR[x.id]&&!fmAlive(x.id))&&!(S.killed&&x.id&&S.killed[x.id]!=null);})[0];
   if(rv)L.rival={n:rv.name,w:'your rival'+(rv.v&&rv.v!==S.village?' from '+vname(rv.v):'')};
   else{var en=Object.keys(S.npc||{}).filter(function(id){return fmAlive(id)&&standing(S.npc[id])==='bad';})[0];L.rival=en?{n:CHAR[en].name,w:'rival',cid:en}:{n:fmGen(f,'rv'),w:'your old Academy rival'};}

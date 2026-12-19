@@ -1,3 +1,8 @@
+## v0.5.111 — Village Leadership Coup Overhaul & Half-Blood Trees (Tum, Zum)
+- Overhaul clan-head coup into a 3-stage canon leadership confrontation (Guard → Council → Sitting Kage) with per-village/era canon rosters, named clan-head fallbacks, tactical choices, and political aftermath. (Tum)
+- Fix half-blood inheritance math (true 50/50 `computeBlood()`, `normalizeBlood()` ≤100%, and legacy save normalization on load) and grant half-bloods both clans' skill trees with a mobile-safe clan switcher in the Skill Tree UI. (Zum)
+- Fix `fmSpeakers()` in `src/fame.js` shadowing its milestone parameter when no canon friend is alive, ensuring war-victory enemy-village quotes always resolve to the defeated village.
+
 ## v0.5.110 — Mangekyō Popup Cleanup & Fame Fixes (Cum)
 - Mangekyō story choices ([👁️ Use ...]) no longer get injected into story popups like Sage training or Ambush; all MS combat, eyes, Susanoo, awakening, strain and EMS mechanics are unchanged.
 - Dead NPCs (like Tobirama after his death) no longer speak in Word spreads, and war-victory enemy quotes now come from the actual defeated village.

@@ -99,7 +99,7 @@ var KH_INFO={
  unseal:{fx:'Branch +30 · Standing +6 · Elders −12 · Power −6',req:function(c){return [['Branch is sealed',!!c.sealed]];}},
  transplant:{fx:'Power +8 · Standing −3 · Elders −5 · your bloodline mastery +5',req:function(c){return [['Not allowed yet',!c.transplant]];}},
  notransplant:{fx:'Elders +6 · Power −4',req:function(c){return [['Transplants allowed',!!c.transplant]];}},
- coup:{fx:'A lethal S-rank fight. Win: you become Kage. Lose: you lose everything.',req:function(c){return [['Not Kage',S.rank!=='kage'],['Power 70+ (now '+c.power+')',c.power>=70],['Standing 60+ (now '+Math.round(S.clanStanding)+')',S.clanStanding>=60],['In a village',S.village!=='village_none'],['Not tried in 5 years',curYear()>=(c.coupY||0)]];}}
+ coup:{fx:'3-stage leadership coup (Guard → Council → Sitting Kage). Win: seize the hat. Lose: stripped of title or exiled.',req:function(c){return [['Not Kage',S.rank!=='kage'],['Power 70+ (now '+c.power+')',c.power>=70],['Standing 60+ (now '+Math.round(S.clanStanding)+')',S.clanStanding>=60],['In a village',S.village!=='village_none'],['Not tried in 5 years',curYear()>=(c.coupY||0)]];}}
 };
 ['peace','feud','absorb'].forEach(function(a){KH_INFO[a]={fx:'',rival:1,req:function(){return [['A rival clan in your village',khRivals().length>0]];}};});
 KH_INFO.absorb.req=function(){return [['A rival clan at relation 40+',khRivals().some(function(x){return (S.rel[x]||0)>=40;})]];};
@@ -146,13 +146,559 @@ function khAct(a,arg){var c=khEnsure();khFac();if(!khIsHead()||!khOk(a))return;v
   if(a==='transplant'){c.transplant=1;pw(8);cs(-3);F('el',-5);line='Eyes of the fallen are now kept and given to the strongest.';if(S.kg){Object.keys(S.kg).forEach(function(k){if(S.kg[k]&&typeof S.kg[k].mastery==='number')S.kg[k].mastery=Math.min(100,S.kg[k].mastery+5);});}}
   if(a==='notransplant'){c.transplant=0;pw(-4);F('el',6);line='The dead of the '+cname(S.clan)+' keep their eyes again.';}
   if(line)log('👑 '+line,'info');save();khModal(line);}
-function khCoup(){var c=khEnsure(),K=(VILLAGES[S.village]||{}).kage||'Kage';
-  queueModal({title:'👑 The coup',text:'Your clan surrounds the '+K+'’s tower at dawn. Clan power '+c.power+'/100. There is no turning back.',choices:[
-    {text:'⚔️ Storm the tower',fn:function(){var ok=R()<0.25+c.power/200+(S.clanStanding-60)/200;
-      fight({kind:'duel',rank:'S',title:'👑 Coup: the '+K+'’s guard',enemy:genEnemy('S'),lethal:true,deathChance:0.2,deathCause:'Killed in a failed coup',
-        onEnd:function(r){if(r==='win'&&ok){if(typeof promote==='function')promote('kage','The coup succeeds. You take the seat of '+K+'.');S.villageStanding=20;S.rep=Math.max(S.rep,60);log('👑 The coup succeeds. You are the '+K+' now, though many hate how you got there.','good');}
-          else{c.power=Math.max(0,c.power-40);S.clanStanding=clamp(S.clanStanding-25,0,100);S.villageStanding=5;if(p4has(S,'clan_head'))S.posts=S.posts.filter(function(p){return p!=='clan_head';});log('⛓️ The coup fails. You lose the clan headship and are branded a traitor.','bad');}}});}},
-    {text:'🏳️ Call it off',fn:function(){c.power=Math.max(0,c.power-5);log('👑 You call the coup off at the last moment.','info');}}]});}
+/* ---------- v0.5.110 Coup Overhaul: 3-stage canon leadership confrontation (Guard -> Council -> Sitting Kage) ----------
+   Zero generic ENEMY_NAMES: pulls live canon shinobi from D.chars + era-accurate canon leadership rosters per village,
+   falling back ONLY to named canon clan heads of that village if every canon shinobi is dead. */
+var KH_COUP_CLANS={
+  village_konoha:[['clan_senju','Senju Clan Head',['water','earth']],['clan_sarutobi','Sarutobi Clan Head',['fire','earth']],['clan_hyuga','Hyūga Clan Head',['wind']],['clan_nara','Nara Clan Head',['earth','fire']],['clan_akimichi','Akimichi Clan Head',['earth','fire']],['clan_yamanaka','Yamanaka Clan Head',['wind','water']],['clan_aburame','Aburame Clan Head',['earth']],['clan_inuzuka','Inuzuka Clan Head',['wind','earth']],['clan_shimura','Shimura Clan Head',['wind']],['clan_hatake','Hatake Clan Head',['lightning','earth']],['clan_uchiha','Uchiha Clan Head',['fire']]],
+  village_suna:[['clan_sabaku','Sabaku Clan Head',['wind','earth']],['clan_shirogane','Shirogane Clan Head',['wind']],['clan_akasuna','Akasuna Clan Head',['wind','earth']],['clan_suna_elder','Kazekage Clan Elder',['wind']]],
+  village_kumo:[['clan_yotsuki','Yotsuki Clan Head',['lightning']],['clan_nii','Nii Clan Head',['lightning','fire']],['clan_kumo_storm','Kumo Lightning Clan Head',['lightning','water']],['clan_kumo_elder','Kumo Guard Clan Head',['lightning']]],
+  village_kiri:[['clan_hozuki','Hōzuki Clan Head',['water']],['clan_yuki','Yuki Clan Head',['water','wind']],['clan_kaguya','Kaguya Clan Head',['earth']],['clan_hoshigaki','Hoshigaki Clan Head',['water']],['clan_terumi','Terumī Clan Head',['fire','water']],['clan_karatachi','Karatachi Clan Head',['water']]],
+  village_iwa:[['clan_kamizuru','Kamizuru Clan Head',['earth']],['clan_iwa_stone','Iwa Stone Clan Head',['earth']],['clan_iwa_blast','Explosion Corps Clan Head',['earth','lightning']],['clan_iwa_elder','Tsuchikage Clan Elder',['earth']]],
+  village_ame:[['clan_fuma','Amegakure Fūma Clan Head',['water','wind']],['clan_ame_guard','Salamander Guard Clan Head',['water']],['clan_ame_elder','Rain Council Clan Head',['water']]],
+  village_oto:[['clan_kaguya','Kaguya Clan Head',['earth']],['clan_fuma','Fūma Clan Head',['wind']],['clan_oto_guard','Sound Guard Clan Head',['wind','earth']]],
+  village_taki:[['clan_taki_hero','Takigakure Hero-Water Clan Head',['water']],['clan_taki_elder','Waterfall Elder Clan Head',['water','earth']]],
+  village_kusa:[['clan_kusa_sense','Kusagakure Sensory Clan Head',['earth','fire']],['clan_kusa_elder','Grass Council Clan Head',['earth']]],
+  village_yuki_country:[['clan_kazahana','Kazahana Clan Head',['water','wind']],['clan_snow_guard','Snow Guard Clan Head',['water']]],
+  village_uzushio:[['clan_uzumaki','Uzumaki Sealing Clan Head',['water','wind']],['clan_uzu_elder','Whirlpool Elder Clan Head',['water']]]
+};
+var KH_COUP_KAGE={
+  village_konoha:[
+    ['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju',['water','earth']],
+    ['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju',['water']],
+    ['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
+    ['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju',['earth','lightning']],
+    ['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake',['lightning','earth']]
+  ],
+  village_suna:[
+    ['First Kazekage',-10,12,'Reto','kc_reto',['wind']],
+    ['Second Kazekage',13,24,'Shamon','kc_shamon',['wind','earth']],
+    ['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage',['earth','lightning']],
+    ['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage',['earth']],
+    ['Fifth Kazekage',75,999,'Gaara','char_gaara_kazekage',['wind','earth']]
+  ],
+  village_kumo:[
+    ['First Raikage',-10,12,'A (First Raikage)','kc_raikage1',['lightning']],
+    ['Second Raikage',13,31,'A (Second Raikage)','kc_raikage2',['lightning']],
+    ['Third Raikage',32,59,'A (Third Raikage)','kc_raikage3',['lightning']],
+    ['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki',['lightning']]
+  ],
+  village_kiri:[
+    ['First Mizukage',-10,15,'Byakuren','kc_byakuren',['water']],
+    ['Second Mizukage',16,42,'Gengetsu Hōzuki','kc_gengetsu',['water']],
+    ['Third Mizukage',43,60,'Third Mizukage','kc_mizu3',['water']],
+    ['Fourth Mizukage',61,76,'Yagura Karatachi','kc_yagura',['water']],
+    ['Fifth Mizukage',77,999,'Mei Terumī','char_mei_terumi',['fire','water']]
+  ],
+  village_iwa:[
+    ['First Tsuchikage',-10,16,'Ishikawa','char_ishikawa_tsuchikage',['earth']],
+    ['Second Tsuchikage',17,32,'Mū','char_mu_tsuchikage',['earth','wind']],
+    ['Third Tsuchikage',33,98,'Ōnoki','char_onoki_tsuchikage',['earth','wind']],
+    ['Fourth Tsuchikage',99,999,'Kurotsuchi','char_kurotsuchi',['earth','fire']]
+  ],
+  village_ame:[
+    ['Leader of Amegakure',15,65,'Hanzō of the Salamander','kc_hanzo',['water','fire']],
+    ['Leader of Amegakure',66,85,'Nagato','char_nagato_uzumaki',['wind','water']],
+    ['Leader of Amegakure',86,999,'Konan','kc_konan',['wind','water']]
+  ],
+  village_oto:[
+    ['Founder of Otogakure',24,115,'Orochimaru','kc_oto_oro',['wind','earth']]
+  ],
+  village_taki:[
+    ['Leader of Takigakure',50,115,'Shibuki','kc_shibuki',['water']],
+    ['Elder of Takigakure',-10,49,'Kakuzu','kc_kakuzu',['earth','lightning']]
+  ],
+  village_kusa:[
+    ['Warden of Kusagakure',25,95,'Mui','kc_mui',['fire','earth']]
+  ],
+  village_yuki_country:[
+    ['Lord of Snow',35,95,'Dotō Kazahana','kc_doto',['water','wind']]
+  ],
+  village_uzushio:[
+    ['Leader of Uzushio',-25,45,'Ashina Uzumaki','kc_ashina',['water','wind']]
+  ]
+};
+/* Era-accurate canon leadership roster: [id, name, village, born, died, tag('g' guard|'c' council|'b' both), role, tier, natures, clan, quote] */
+var KH_COUP_ROSTER=[
+  // Konoha
+  ['char_danzo_shimura','Danzō Shimura','village_konoha',10,80,'b','Root Commander & Konoha Elder','S',['wind'],'clan_shimura','Root exists to cut down ambition before it rots the Leaf. You will not pass.'],
+  ['kc_homura','Homura Mitokado','village_konoha',10,95,'c','Konoha Council Elder','A',['fire','earth'],'clan_mitokado','We built this village beside the Second Hokage. Your clan will not tear it down.'],
+  ['kc_koharu','Koharu Utatane','village_konoha',10,95,'c','Konoha Council Elder','A',['water','earth'],'clan_utatane','A coup at dawn? The council has seen traitors before, and buried them all.'],
+  ['char_sakumo_hatake','Sakumo Hatake','village_konoha',20,52,'g','The White Fang of Konoha','S',['lightning','wind'],'clan_hatake','Turn your blade around, or draw it against the White Fang.'],
+  ['kc_kagami','Kagami Uchiha','village_konoha',12,48,'g','Hokage’s Escort Unit','A',['fire'],'clan_uchiha','The village comes before any single clan. I stand with the Hokage.'],
+  ['kc_toka','Toka Senju','village_konoha',-20,38,'g','Senju Commander & Tower Guard','A',['water','earth'],'clan_senju','You dare march on the tower we raised from forest and stone?'],
+  ['kc_butsuma','Butsuma Senju','village_konoha',-45,18,'c','Senju Patriarch & Elder','A',['water','earth'],'clan_senju','A clan head who forgets the peace we bled for is no leader at all.'],
+  ['kc_sasuke_saru','Sasuke Sarutobi','village_konoha',-35,28,'b','Sarutobi Clan Patriarch','S',['fire','earth'],'clan_sarutobi','Five natures answer my call. Show me if your coup is more than noise.'],
+  ['kc_torifu','Torifu Akimichi','village_konoha',10,65,'c','Hokage’s Escort & Akimichi Elder','A',['earth','fire'],'clan_akimichi','The Akimichi do not yield the council hall to armed rebellion.'],
+  ['char_mito_uzumaki','Mito Uzumaki','village_konoha',-18,45,'c','First Jinchūriki & Senju Matriarch','S',['water','wind'],'clan_uzumaki','My chains have held the Nine-Tails. Do not test whether they can hold you.'],
+  ['kc_jiraiya','Jiraiya','village_konoha',24,80,'g','Legendary Sannin','S',['fire','earth'],'clanless','I’ve seen enough wars to know where a coup ends. Step back, kid.'],
+  ['kc_orochimaru','Orochimaru','village_konoha',24,63,'g','Legendary Sannin','S',['wind','earth'],'clanless','How fascinating — a clan head grasping for the hat. Let us see what you can do.'],
+  ['char_tsunade_senju','Tsunade','village_konoha',24,110,'b','Legendary Sannin','S',['earth','lightning'],'clan_senju','You’re bringing blades into my grandfather’s tower? Bad mistake.'],
+  ['kc_dan','Dan Katō','village_konoha',22,43,'g','Konoha Jōnin Commander','A',['fire','wind'],'clan_kato','I swore to protect the people of this village — even from its own clans.'],
+  ['kc_duy','Might Duy','village_konoha',15,56,'g','Eight Gates Specialist','A',['fire'],'clanless','Youth means defending the village with everything you have!'],
+  ['kc_guy','Might Guy','village_konoha',49,110,'g','Konoha’s Noble Green Beast','S',['fire','lightning'],'clanless','The gates of the tower do not open for traitors — open the Eight Gates!'],
+  ['char_shikaku_nara','Shikaku Nara','village_konoha',38,85,'c','Jōnin Commander & Nara Head','S',['earth','fire'],'clan_nara','What a drag. You really thought the council wouldn’t see this move coming?'],
+  ['char_inoichi_yamanaka','Inoichi Yamanaka','village_konoha',38,85,'c','Intel Head & Yamanaka Head','S',['water','wind'],'clan_yamanaka','Every whisper of your plot reached Intelligence before midnight.'],
+  ['char_choza_akimichi','Chōza Akimichi','village_konoha',38,90,'c','Akimichi Clan Head','A',['earth','fire'],'clan_akimichi','Ino-Shika-Chō stands for the Hokage. You’ll have to go through me.'],
+  ['char_hiashi_hyuga','Hiashi Hyūga','village_konoha',35,95,'c','Hyūga Clan Head','S',['wind'],'clan_hyuga','The Byakugan sees every opening in your stance. Leave the chamber.'],
+  ['char_shibi_aburame','Shibi Aburame','village_konoha',36,92,'c','Aburame Clan Head','S',['earth'],'clan_aburame','My swarm already surrounds this hall. Reconsider.'],
+  ['char_tsume_inuzuka','Tsume Inuzuka','village_konoha',37,92,'c','Inuzuka Clan Head','S',['wind','earth'],'clan_inuzuka','Heh — a coup? Kuromaru and I haven’t had a real scrap in years!'],
+  ['char_fugaku_uchiha','Fugaku Uchiha','village_konoha',35,70,'c','Uchiha Head & Police Captain','A',['fire'],'clan_uchiha','As Captain of the Military Police, I will not let your clan seize the tower.'],
+  ['char_asuma_sarutobi','Asuma Sarutobi','village_konoha',48,80,'g','Twelve Guardian Ninja','A',['wind','fire'],'clan_sarutobi','I’ve guarded the Daimyō and I’ll guard this tower just the same.'],
+  ['char_kakashi_hatake','Kakashi Hatake','village_konoha',50,115,'g','ANBU Captain & Copy Ninja','S',['lightning','earth'],'clan_hatake','I’d rather not fight a fellow Leaf shinobi, but I have my orders.'],
+  ['char_itachi_uchiha','Itachi Uchiha','village_konoha',61,81,'g','ANBU Captain','S',['fire','water'],'clan_uchiha','You are walking into a bloodbath that will invite war from every border.'],
+  ['char_shisui_uchiha','Shisui Uchiha','village_konoha',57,70,'g','Shisui of the Body Flicker','S',['fire','wind'],'clan_uchiha','Stop this before the village tears itself apart.'],
+  ['kc_yamato','Yamato','village_konoha',50,115,'g','ANBU Captain (Wood Release)','A',['water','earth'],'clanless','The Hokage’s tower is under ANBU lockdown. Stand down.'],
+  ['char_kushina_uzumaki','Kushina Uzumaki','village_konoha',40,61,'c','Nine-Tails Jinchūriki','S',['water','wind'],'clan_uzumaki','You picked the wrong morning to storm this tower, ya know!'],
+  ['char_fuma_elder','Fūma Genzō','village_konoha',20,85,'c','Fūma Clan Elder','A',['fire','wind'],'clan_fuma','The old clans remember what civil war costs. We will stop you here.'],
+  // Suna
+  ['kc_chiyo','Chiyo','village_suna',7,80,'c','Suna Elder & Puppet Master','S',['wind'],'clan_akasuna','Ten puppets are already strung above your head. Take one more step.'],
+  ['kc_ebizo_suna','Ebizō','village_suna',10,88,'c','Suna Council Elder','A',['wind','earth'],'clan_akasuna','The Sand has survived drought and war. It will survive your ambition.'],
+  ['kc_pakura','Pakura','village_suna',14,53,'g','Hero of the Sand (Scorch Release)','S',['fire','wind'],'clanless','My Scorch Release will dry your rebellion to ash.'],
+  ['kc_baki','Baki','village_suna',42,100,'c','Suna Council Head','A',['wind'],'clanless','The council of Sunagakure does not bow to a blade at its throat.'],
+  ['kc_yashamaru','Yashamaru','village_suna',44,68,'g','Kazekage’s Personal Attendant','A',['wind'],'clan_sabaku','No one reaches the Kazekage while I still breathe.'],
+  ['kc_maki','Maki','village_suna',52,105,'g','Cloth Binding Specialist','A',['wind'],'clanless','Step into the courtyard and my cloth seals will end this coup cleanly.'],
+  ['kc_sasori','Sasori','village_suna',42,60,'g','Puppet Brigade Captain','S',['earth','wind'],'clan_akasuna','How noisy. Let me turn your vanguard into new puppets.'],
+  ['char_sabaku_elder','Sabaku Elder Rushi','village_suna',10,90,'c','Sabaku Clan Elder','A',['wind','earth'],'clan_sabaku','The Kazekage’s line was forged in blood. You have no claim here.'],
+  ['char_temari_kazekage','Temari','village_suna',60,115,'g','Suna Wind Commander','A',['wind'],'clan_sabaku','My fan will sweep your whole clan back into the dunes!'],
+  ['char_kankuro_kazekage','Kankurō','village_suna',61,115,'g','Puppet Brigade Commander','A',['wind','earth'],'clan_sabaku','Karasu, Kuroari, Sanshōuo — show these rebels out!'],
+  // Kumo
+  ['kc_kinkaku','Kinkaku','village_kumo',-2,33,'g','Gold Brother of Kumo','S',['lightning','fire'],'clanless','A coup without the Gold and Silver Brothers? Laughable!'],
+  ['kc_ginkaku','Ginkaku','village_kumo',-2,33,'c','Silver Brother of Kumo','A',['lightning','water'],'clanless','Watch your tongue — one wrong word and the gourd takes you.'],
+  ['kc_dodai','Dodai','village_kumo',22,92,'c','Kumo Elder & Raikage’s Advisor','A',['earth','fire'],'clanless','Lava Release walls have held off armies. They will hold off you.'],
+  ['kc_blue_b','Blue B','village_kumo',18,52,'g','Eight-Tails Jinchūriki','S',['lightning','water'],'clanless','The Raikage’s tower is under my watch. Back off.'],
+  ['kc_toroi','Toroi','village_kumo',25,68,'c','Magnet Release Master','A',['earth','lightning'],'clanless','Every blade your clan carries will turn back against you.'],
+  ['kc_killer_b','Killer B','village_kumo',40,105,'g','Eight-Tails Jinchūriki','S',['lightning','water'],'clanless','Storming my brother’s tower, fool, ya fool? Eight blades say you lose!'],
+  ['kc_yugito','Yugito Nii','village_kumo',46,80,'c','Two-Tails Jinchūriki','S',['fire','lightning'],'clan_nii','Matatabi’s blue flames will burn your treason out of Kumo.'],
+  ['kc_darui','Darui','village_kumo',50,110,'g','Raikage’s Right Hand (Storm Release)','S',['water','lightning'],'clanless','Dull work, stopping a coup before breakfast. Black Lightning!'],
+  ['kc_cee','Cee','village_kumo',50,110,'c','Raikage’s Guard & Sensory Captain','A',['lightning'],'clanless','I tracked every one of your shinobi up the mountain.'],
+  ['kc_samui','Samui','village_kumo',48,105,'g','Kumo Jōnin Captain','A',['lightning','water'],'clanless','Keep your voice down and drop your weapons.'],
+  ['kc_atsui','Atsui','village_kumo',50,105,'g','Kumo Jōnin','A',['fire','lightning'],'clanless','Hot-blooded rebellion? Let’s see whose flame burns hotter!'],
+  // Kiri
+  ['kc_ao','Ao','village_kiri',30,92,'c','Mizukage’s Guard & Hunter-Nin','A',['water'],'clanless','My Byakugan sees straight through your ambush.'],
+  ['kc_fuguki','Fuguki Suikazan','village_kiri',28,70,'c','Seven Swordsmen Commander','A',['water'],'clanless','Samehada hungers for chakra. Feed it!'],
+  ['kc_juzo','Jūzō Biwa','village_kiri',32,70,'g','Seven Swordsmen (Kubikiribōchō)','A',['water'],'clanless','The Executioner’s Blade drinks deep in a palace coup.'],
+  ['kc_jinin','Jinin Akebino','village_kiri',30,72,'g','Seven Swordsmen (Kabutowari)','A',['earth','water'],'clanless','No guard holds against Kabutowari — not even a clan head’s!'],
+  ['kc_ameyuri','Ameyuri Ringo','village_kiri',41,85,'g','Seven Swordsmen (Kiba)','A',['lightning','water'],'clanless','Let’s paint the Mist tower in lightning!'],
+  ['char_mangetsu_hozuki','Mangetsu Hōzuki','village_kiri',46,74,'g','Master of the Seven Swords','S',['water'],'clan_hozuki','I mastered all seven blades to defend Kirigakure’s throne.'],
+  ['kc_zabuza','Zabuza Momochi','village_kiri',48,75,'g','Demon of the Hidden Mist','S',['water'],'clanless','You want the Mizukage’s seat? Take it through the Silent Killing!'],
+  ['char_kisame_hoshigaki','Kisame Hoshigaki','village_kiri',46,82,'g','Monster of the Hidden Mist','S',['water'],'clan_hoshigaki','A clan uprising in the Mist? How nostalgic.'],
+  ['kc_chojuro','Chōjūrō','village_kiri',58,120,'g','Mizukage’s Guard (Hiramekarei)','S',['water'],'clanless','I won’t let anyone lay a hand on the Mizukage!'],
+  ['char_suigetsu_hozuki','Suigetsu Hōzuki','village_kiri',61,115,'g','Hōzuki Swordsman','A',['water'],'clan_hozuki','A palace fight? Sure, I’ll test my blade on you.'],
+  // Iwa
+  ['kc_roshi','Rōshi','village_iwa',22,79,'c','Four-Tails Jinchūriki (Lava Release)','S',['earth','fire'],'clanless','Son Gokū’s lava will melt your clan’s ambition into slag.'],
+  ['kc_han','Han','village_iwa',28,78,'g','Five-Tails Jinchūriki (Boil Release)','S',['water','fire'],'clanless','Steam-forged strength — try to break my armor.'],
+  ['kc_gari','Gari','village_iwa',32,75,'g','Explosion Corps Captain','A',['earth','lightning'],'clanless','One punch from the Explosion Corps ends this coup right here.'],
+  ['kc_kitsuchi','Kitsuchi','village_iwa',36,98,'c','Iwa Division Commander','S',['earth'],'clanless','The stone of Iwagakure does not crack for a rebel clan.'],
+  ['kc_akatsuchi','Akatsuchi','village_iwa',56,115,'g','Tsuchikage’s Personal Guard','A',['earth'],'clanless','Nobody gets past my stone golem to reach the Old Man!'],
+  ['kc_deidara','Deidara','village_iwa',57,75,'g','Explosion Corps Prodigy','A',['earth','lightning'],'clanless','A coup? Let me show you real art, un!'],
+  ['char_kamizuru_hivemother','Kamizuru Queen-Keeper Ōba','village_iwa',-5,65,'c','Kamizuru Clan Matriarch','A',['earth'],'clan_kamizuru','The First Tsuchikage’s bloodline guards this hall.'],
+  ['char_suzumebachi_kamizuru','Suzumebachi','village_iwa',55,110,'c','Kamizuru Clan Leader','A',['earth'],'clan_kamizuru','My bees will drive your clan out of the Stone!'],
+  // Ame / Oto / Taki / Kusa / Snow / Uzushio
+  ['kc_hanzo','Hanzō of the Salamander','village_ame',15,65,'b','Leader of Amegakure','S',['water','fire'],'clanless','In the Rain, my word is law. Draw your blade.'],
+  ['kc_konan','Konan','village_ame',45,85,'g','Angel of Amegakure','S',['wind','water'],'clanless','The Rain will not fall to another warlord.'],
+  ['kc_yahiko','Yahiko','village_ame',45,63,'c','Akatsuki Founder','A',['water','fire'],'clanless','We bled to bring peace to Amegakure. Stand down!'],
+  ['kc_kabuto','Kabuto Yakushi','village_oto',54,115,'c','Orochimaru’s Right Hand','S',['earth','water'],'clanless','Lord Orochimaru anticipated your little uprising weeks ago.'],
+  ['char_kimimaro_kaguya','Kimimaro Kaguya','village_oto',60,78,'g','Sound Five Commander','S',['earth'],'clan_kaguya','I will cut down anyone who threatens Lord Orochimaru.'],
+  ['kc_sakon','Sakon & Ukon','village_oto',60,78,'g','Sound Four Captain','A',['earth','wind'],'clanless','Trying to take Sound by force? You’re out of your mind.'],
+  ['kc_kidomaru','Kidōmaru','village_oto',60,78,'c','Sound Four Strategist','A',['earth'],'clanless','Walked right into my web!'],
+  ['kc_kakuzu','Kakuzu','village_taki',-15,55,'g','Taki Elder Assassin','S',['earth','lightning'],'clanless','You think you can take Waterfall without paying in blood?'],
+  ['kc_suien','Suien','village_taki',35,82,'c','Taki Guard Commander','A',['water'],'clanless','The Hero Water belongs to Takigakure’s true leadership.'],
+  ['kc_fu','Fū','village_taki',58,80,'g','Seven-Tails Jinchūriki','A',['wind','water'],'clanless','Hey, I’m not letting you wreck the village!'],
+  ['char_karin_uzumaki','Karin','village_kusa',61,115,'c','Uzumaki Sensory Specialist','A',['water','wind'],'clan_uzumaki','I sensed your chakra miles away!'],
+  ['kc_muku','Muku','village_kusa',45,95,'g','Grass Guard Captain','A',['fire','earth'],'clanless','You won’t take Kusagakure’s seat today.'],
+  ['kc_nadare','Nadare Rōga','village_yuki_country',35,90,'g','Snow Guard Commander','A',['water','wind'],'clanless','Our chakra armor laughs at your jutsu.'],
+  ['kc_ashina','Ashina Uzumaki','village_uzushio',-25,45,'c','Uzushio Clan Leader','S',['water','wind'],'clan_uzumaki','No rebel breaks the seals of Uzushio.']
+];
+
+function khCoupDead(id,y){
+  if(!id)return false;
+  if(S&&S.killed&&S.killed[id]!=null)return true;
+  if(id.indexOf('char_')===0){
+    if(typeof canonAlive==='function'&&!canonAlive(id,y))return true;
+    var ch=CHAR[id];
+    if(ch&&typeof charAgeIn==='function'&&charAgeIn(ch,y)<14)return true;
+  }
+  return false;
+}
+function khCoupRosterEntry(r){
+  var cid=r[0].indexOf('char_')===0&&CHAR[r[0]]?r[0]:null;
+  return {id:r[0],cid:cid,name:cid?CHAR[cid].name:r[1],v:r[2],b:r[3],d:r[4],tag:r[5],role:r[6],tier:cid?CHAR[cid].tier:r[7],nat:r[8]||[],clan:cid?CHAR[cid].clan:r[9],quote:r[10]||'',canon:1};
+}
+function khCoupMatchCharByName(name,v,y){
+  if(!name)return null;
+  var norm=String(name).toLowerCase().replace(/\s*\([^)]*\)/g,'').trim();
+  for(var i=0;i<D.chars.length;i++){
+    var c=D.chars[i];
+    if(v&&c.village&&c.village!==v)continue;
+    var cn=String(c.name||'').toLowerCase().replace(/\s*\([^)]*\)/g,'').trim();
+    if(cn===norm&&!khCoupDead(c.id,y))return c;
+  }
+  return null;
+}
+function khCoupClanHeadFallback(v,usedNames,roleSuffix){
+  var list=KH_COUP_CLANS[v]||[['clan_senju','Senju Clan Head',['water','earth']],['clan_sarutobi','Sarutobi Clan Head',['fire','earth']]];
+  var pref=list.filter(function(x){return x[0]!==S.clan&&!usedNames[x[1]];});
+  if(!pref.length)pref=list.filter(function(x){return !usedNames[x[1]];});
+  var pick=pref[0]||list[0];
+  usedNames[pick[1]]=1;
+  return {id:'chf_'+pick[0],cid:null,name:pick[1],v:v,role:roleSuffix||'Village Clan Head',tier:'A',nat:pick[2]||['earth'],clan:pick[0],quote:'The old clans of '+vname(v)+' will not hand the tower over to a usurper.',canon:0,clanHeadFallback:1};
+}
+function khCoupSittingKage(v,y){
+  var K=(VILLAGES[v]&&VILLAGES[v].kage)||'Kage';
+  var seat=S&&S.pol&&S.pol.seat&&!S.pol.seat.player?S.pol.seat:null;
+  var seatReal=!!(seat&&seat.n&&(seat.c||seat.w||seat.d||seat.wh));
+  // 1. Live save seat if canon or council-elected/diverged (e.g. "Hina Uzumaki"); skip un-elected gap-year fillers when a canon Kage exists
+  if(seatReal){
+    var sid=seat.id&&String(seat.id).indexOf('char_')===0?seat.id:null;
+    if(sid&&CHAR[sid]&&!khCoupDead(sid,y)){
+      return {id:sid,cid:sid,name:CHAR[sid].name,title:seat.t||K,label:p4tn(seat.t||K,CHAR[sid].name),v:v,role:seat.t||K,tier:'S',nat:[],clan:CHAR[sid].clan||'',canon:1};
+    }
+    var mc=khCoupMatchCharByName(seat.n,v,y);
+    if(mc){
+      return {id:mc.id,cid:mc.id,name:mc.name,title:seat.t||K,label:p4tn(seat.t||K,mc.name),v:v,role:seat.t||K,tier:'S',nat:[],clan:mc.clan||'',canon:1};
+    }
+    if(!(S.killed&&sid&&S.killed[sid]!=null)){
+      var infClan='',infNat=['fire','earth'];
+      var parts=String(seat.n).split(/\s+/),sur=parts[parts.length-1]||'';
+      if(sur&&D.clans){D.clans.forEach(function(cl){if(cl.name&&cl.name.toLowerCase()===sur.toLowerCase()){infClan=cl.id;if(cl.natures){var ns=Object.keys(cl.natures).filter(function(k){return cl.natures[k]>0;});if(ns.length)infNat=ns.slice(0,2);}}});}
+      return {id:seat.id||'seat_kage',cid:null,name:seat.n,title:seat.t||K,label:p4tn(seat.t||K,seat.n),v:v,role:seat.t||K,tier:'S',nat:infNat,clan:infClan,canon:0,generatedSeat:1};
+    }
+  }
+  // 2. P4.kageNow(v, y)
+  try{
+    if(window.P4&&P4.kageNow){
+      var pk=P4.kageNow(v,y);
+      if(pk&&pk.n){
+        var pmc=khCoupMatchCharByName(pk.n,v,y);
+        if(pmc)return {id:pmc.id,cid:pmc.id,name:pmc.name,title:pk.t||K,label:p4tn(pk.t||K,pmc.name),v:v,role:pk.t||K,tier:'S',nat:[],clan:pmc.clan||'',canon:1};
+        var krow=(KH_COUP_KAGE[v]||[]).filter(function(x){return x[3]===pk.n;})[0];
+        if(!krow||!khCoupDead(krow[4],y)){
+          return {id:krow?krow[4]:'p4_kage',cid:null,name:pk.n,title:pk.t||K,label:p4tn(pk.t||K,pk.n),v:v,role:pk.t||K,tier:'S',nat:krow?krow[5]:['earth','wind'],clan:'',canon:1};
+        }
+      }
+    }
+  }catch(e){}
+  // 3. kageOf(v, y)
+  try{
+    if(typeof kageOf==='function'){
+      var ko=kageOf(v,y);
+      if(ko&&ko.c&&!khCoupDead(ko.c.id,y)){
+        return {id:ko.c.id,cid:ko.c.id,name:ko.c.name,title:ko.title||K,label:p4tn(ko.title||K,ko.c.name),v:v,role:ko.title||K,tier:'S',nat:[],clan:ko.c.clan||'',canon:1};
+      }
+    }
+  }catch(e){}
+  // 4. Era-accurate canon Kage list
+  var kl=KH_COUP_KAGE[v]||[];
+  for(var i=0;i<kl.length;i++){
+    var r=kl[i];
+    if(y>=r[1]&&y<=r[2]&&!khCoupDead(r[4],y)){
+      var cid=r[4]&&r[4].indexOf('char_')===0&&CHAR[r[4]]?r[4]:null;
+      return {id:r[4],cid:cid,name:cid?CHAR[cid].name:r[3],title:r[0]||K,label:p4tn(r[0]||K,cid?CHAR[cid].name:r[3]),v:v,role:r[0]||K,tier:'S',nat:r[5]||[],clan:cid?CHAR[cid].clan:'',canon:1};
+    }
+  }
+  // 4b. Live save seat if present and no canon Kage matched
+  if(seat&&seat.n&&!seatReal){
+    return {id:seat.id||'seat_kage',cid:null,name:seat.n,title:seat.t||K,label:p4tn(seat.t||K,seat.n),v:v,role:seat.t||K,tier:'S',nat:['fire','earth'],clan:'',canon:0,generatedSeat:1};
+  }
+  // 5. Highest-tier living canon shinobi in this village as Acting Kage
+  var live=khCoupLivePool(v,y,{},{});
+  if(live.length){
+    var top=live[0];
+    return {id:top.id,cid:top.cid,name:top.name,title:'Acting '+K,label:'Acting '+K+' '+top.name,v:v,role:'Acting '+K+' ('+top.role+')',tier:'S',nat:top.nat||[],clan:top.clan||'',canon:1};
+  }
+  // 6. Named canon clan head fallback ONLY if every canon character in this village is dead
+  var fb=khCoupClanHeadFallback(v,{},'Interim '+K);
+  fb.title='Interim '+K;fb.label='Interim '+K+' — '+fb.name;fb.tier='S';
+  return fb;
+}
+function khCoupLivePool(v,y,usedIds,usedNames){
+  var out=[],seen={};
+  KH_COUP_ROSTER.forEach(function(r){
+    if(r[2]!==v)return;
+    var e=khCoupRosterEntry(r);
+    if(usedIds[e.id]||usedNames[e.name])return;
+    if(e.cid){if(khCoupDead(e.cid,y))return;}
+    else{if(S&&S.killed&&S.killed[e.id]!=null)return;if(y<e.b+14||y>e.d)return;}
+    if(seen[e.id]||seen[e.name])return;
+    seen[e.id]=1;seen[e.name]=1;out.push(e);
+  });
+  D.chars.forEach(function(c){
+    if(c.village!==v)return;
+    if(usedIds[c.id]||usedNames[c.name]||seen[c.id]||seen[c.name])return;
+    if(khCoupDead(c.id,y))return;
+    var isEld=/head|elder|leader|patriarch|matriarch|council|kage/i.test(c.role||'');
+    seen[c.id]=1;seen[c.name]=1;
+    out.push({id:c.id,cid:c.id,name:c.name,v:v,tag:isEld?'c':'g',role:c.role||'Village Jōnin',tier:c.tier||'A',nat:[],clan:c.clan||'',quote:'',canon:1});
+  });
+  var ord={S:4,A:3,B:2,C:1,D:0};
+  out.sort(function(a,b){
+    var ap=(a.clan&&a.clan===S.clan)?1:0,bp=(b.clan&&b.clan===S.clan)?1:0;
+    if(ap!==bp)return ap-bp;
+    return (ord[b.tier]||2)-(ord[a.tier]||2);
+  });
+  return out;
+}
+function khCoupPickStage(v,y,tag,usedIds,usedNames,roleSuffix){
+  var pool=khCoupLivePool(v,y,usedIds,usedNames);
+  var match=pool.filter(function(x){return x.tag===tag||x.tag==='b';});
+  var pick=(match.length?match:pool)[0]||null;
+  if(pick){
+    usedIds[pick.id]=1;usedNames[pick.name]=1;
+    pick.label=pick.name+' ('+pick.role+')';
+    return pick;
+  }
+  var fb=khCoupClanHeadFallback(v,usedNames,roleSuffix);
+  usedIds[fb.id]=1;
+  fb.label=fb.name+' ('+fb.role+')';
+  return fb;
+}
+function khCoupResolveRoster(v,y){
+  v=v||S.village;y=y!=null?y:curYear();
+  var K=(VILLAGES[v]&&VILLAGES[v].kage)||'Kage';
+  var usedIds={},usedNames={};
+  var kage=khCoupSittingKage(v,y);
+  usedIds[kage.id]=1;usedNames[kage.name]=1;
+  var guard=khCoupPickStage(v,y,'g',usedIds,usedNames,K+'’s Guard');
+  var council=khCoupPickStage(v,y,'c',usedIds,usedNames,'Village Council');
+  var extraPool=khCoupLivePool(v,y,usedIds,usedNames).filter(function(x){return x.tag==='c'||x.tag==='b';});
+  var coElder=extraPool[0]||null;
+  return {K:K,v:v,y:y,guard:guard,council:council,coElder:coElder,kage:kage};
+}
+function khCoupTechsFor(foe,rk){
+  if(foe.cid&&CHAR[foe.cid]){
+    var ct=(CHAR[foe.cid].techs||[]).filter(function(t){return D.techs[t];});
+    if(ct.length)return ct.slice(0,6);
+  }
+  var nats=foe.nat&&foe.nat.length?foe.nat:[];
+  var ord='DCBAS',maxI=ord.indexOf(rk);if(maxI<0)maxI=3;
+  var off=[],sup=[];
+  Object.keys(D.techs).forEach(function(id){
+    var t=D.techs[id];
+    if(!t||t.t==='mangekyo'||t.t==='dojutsu'||t.t==='kekkei_genkai')return;
+    var ri2=ord.indexOf(t.r);if(ri2<Math.max(0,maxI-1)||ri2>maxI)return;
+    var el=typeof techEl==='function'?techEl(t):t.na;
+    var natOk=!nats.length||(el&&nats.indexOf(el)>=0);
+    if(t.g==='off'&&natOk&&(t.e||[]).some(function(e){return e.k==='d';}))off.push(id);
+    else if(t.g&&t.g!=='off'&&funcFx(t.e))sup.push(id);
+  });
+  if(off.length<3)off=techPool(rk).concat(techPool(ord.charAt(Math.max(0,maxI-1))));
+  var out=[];
+  for(var i=0;i<3&&off.length;i++)out.push(off[(i*7+foe.name.length)%off.length]);
+  if(sup.length)out.push(sup[foe.name.length%sup.length]);
+  return out;
+}
+function khCoupBuildEnemy(foe,stage,lvMod){
+  lvMod=lvMod||0;
+  var rk=stage===3?'S':(foe.tier==='S'?'S':'A');
+  var baseLv=stage===1?Math.max(S.level-5,45):stage===2?Math.max(S.level-2,52):Math.max(S.level+1,62);
+  var lv=Math.max(20,baseLv+lvMod);
+  var baseStat=stage===1?TIER_STAT.A:stage===2?TIER_STAT.A+5:TIER_STAT.S;
+  var c=foe.cid&&CHAR[foe.cid]?CHAR[foe.cid]:null;
+  var en={
+    name:stage===3?foe.label:foe.name,
+    lv:lv,
+    base:baseStat,
+    techs:khCoupTechsFor(foe,rk),
+    kg:c&&c.kg?c.kg.slice():[],
+    cid:foe.cid||null,
+    canon:foe.canon?1:0,
+    tier:rk,
+    dmgBonus:stage===3?0.06:stage===2?0.03:0,
+    coupStage:stage
+  };
+  if(foe.cid&&window.MKU&&MKU.forChar){try{var m=MKU.forChar(foe.cid);if(m&&m.length)en.mku=m;}catch(e){}}
+  return en;
+}
+function khCoupFail(ctx,stage,foe){
+  var c=khEnsure(),K=ctx.K;
+  c.power=Math.max(0,c.power-40);
+  S.clanStanding=clamp(S.clanStanding-25,0,100);
+  S.villageStanding=5;
+  if(p4has(S,'clan_head'))S.posts=S.posts.filter(function(p){return p!=='clan_head';});
+  try{if(typeof injure==='function'&&S.alive)injure('coup wounds',1,ri(15,30));}catch(e){}
+  var stageName=stage===1?'at the tower gates':stage===2?'in the Council Chamber':'before '+ctx.kage.label;
+  log('⛓️ The coup fails '+stageName+' — '+foe.name+' broke your assault. You lose the clan headship and are branded a traitor.','bad');
+  save();
+  if(!S.alive||HEADLESS||window.SL_AUTO)return;
+  queueModal({
+    title:'⛓️ Coup Crushed',
+    tag:'Coup aftermath',
+    text:foe.name+' cut your rebellion short '+stageName+'. Loyalist ANBU surround the '+cname(S.clan)+' compound. You are stripped of the headship and your clan power collapses.\n\nWill you submit to village prison or flee into exile as a missing-nin?',
+    choices:[
+      {text:'⛓️ Submit to imprisonment & disgrace',fn:function(){
+        S.rep=Math.max(0,S.rep-15);S.happiness=clamp(S.happiness-20,0,100);
+        log('⛓️ You are hauled before the '+K+' in chains. Your clan survives, humbled under watch.','bad');
+        save();if(typeof p4refresh==='function')p4refresh();
+      }},
+      {text:'🏃 Break out and flee into exile (missing-nin)',fn:function(){
+        S.village='village_none';S.rogue=1;S.posts=[];S.anbu=null;S.villageStanding=0;S.rep=Math.max(S.rep,40);
+        log('🏃 You cut through the encirclement and vanish beyond the gates — a hunted missing-nin.','bad');
+        save();if(typeof render==='function')render();
+      }}
+    ]
+  });
+}
+function khCoupCrown(ctx,fate){
+  var c=khEnsure(),K=ctx.K,kage=ctx.kage,y=curYear();
+  if(fate==='arrest'){ctx.legit+=1;}
+  else if(fate==='exile'){ctx.ruthless+=1;}
+  else if(fate==='kill'){
+    ctx.ruthless+=3;ctx.legit-=2;
+    S.trauma=clamp((S.trauma||0)+10,0,100);
+    if(kage.cid){S.killed=S.killed||{};S.killed[kage.cid]=y;}
+  }
+  if(S.posts)S.posts=S.posts.filter(function(x){return (typeof P4_LEAD==='undefined'||P4_LEAD.indexOf(x)<0);});
+  if(S.anbu){log('🎭 You leave the ANBU to seize the village.','info');S.anbu=null;}
+  if(typeof promote==='function')promote('kage','The coup succeeds. You seize the seat of '+K+' from '+kage.name+'.');
+  if(typeof p4ensure==='function')p4ensure(S);
+  if(S.pol){
+    S.pol.seat={id:'player',n:S.name,t:K,until:null,c:0,player:1,since:y};
+    S.pol.kage=S.name;S.pol.kageFrom=y;S.pol.override=1;
+  }
+  if(!p4has(S,'kage')){S.posts=S.posts||[];S.posts.push('kage');}
+  var standing=clamp(18+ctx.legit*6-ctx.ruthless*3,8,55);
+  S.villageStanding=standing;
+  S.rep=Math.max(S.rep+15,65);
+  c.power=clamp(c.power+10,0,100);
+  try{
+    if(window.KP&&KP.onDecision){
+      KP.onDecision(S.clan,12,'backed your coup for the '+K+' hat');
+      if(KP.list){
+        var cls=KP.list(S)||[];
+        cls.forEach(function(cl){
+          var cid=cl.id||cl;
+          if(cid&&cid!==S.clan){
+            var d=ctx.legit>ctx.ruthless?(ctx.swayed?4:-3):(-8-Math.min(6,ctx.ruthless));
+            KP.onDecision(cid,d,ctx.legit>ctx.ruthless?'uneasy after your coup':'resents your bloody seizure of power');
+          }
+        });
+      }
+    }
+  }catch(e){}
+  var fateLine=fate==='arrest'?kage.name+' is placed under guarded house arrest.':fate==='exile'?kage.name+' is escorted beyond the gates in permanent exile.':kage.name+' is executed on the tower steps to seal your rule.';
+  var moodLine=ctx.legit>ctx.ruthless?'Several clans grudgingly respect your strength, though loyalists whisper in the dark.':'Fear grips the village. Loyalist houses shutter their compounds and swear quiet vengeance.';
+  log('👑 The coup succeeds! You defeated '+ctx.guard.name+(ctx.swayed?', split the council,':' and '+ctx.council.name+',')+' and toppled '+kage.label+'. '+fateLine+' Standing: '+standing+'.','good');
+  log('🏛️ Political fallout: '+moodLine,'info');
+  save();
+  try{if(typeof p4refresh==='function')p4refresh();}catch(e){}
+  if(HEADLESS||window.SL_AUTO)return;
+  queueModal({
+    title:'👑 The New '+K,
+    tag:'Coup aftermath',
+    text:'The '+K+'’s hat rests on your brow.\n\n• Gate Guard: '+ctx.guard.name+' defeated\n• Council Chamber: '+(ctx.swayed?'Council split & swayed without bloodshed':ctx.council.name+' defeated')+'\n• Sitting '+K+': '+kage.label+' toppled — '+fateLine+'\n\n'+moodLine+'\nVillage standing: '+standing+'/100 · Reputation: '+Math.round(S.rep)+'.',
+    choices:[{text:'🏯 Take your seat'}]
+  });
+}
+function khCoupStage3(ctx){
+  var K=ctx.K,kage=ctx.kage;
+  var react=ctx.swayed?'You turned the council against me and walked into my office without a scratch.':'You cut through '+ctx.guard.name+' and broke the council chamber to reach this door.';
+  var prot=false;
+  try{if(kage.cid&&window.KS&&KS.protectedId)prot=!!KS.protectedId(kage.cid);}catch(e){}
+  queueModal({
+    title:'👑 Stage 3/3 · '+kage.label,
+    tag:'Coup',
+    text:'The doors of the '+K+'’s office slam open. '+kage.label+' stands before the window overlooking '+vname(S.village)+'.\n\n“'+react+' If you want this hat, '+S.name+' of the '+cname(S.clan)+', take it from my hands!”',
+    choices:[
+      {text:'⚔️ Fight '+kage.label+' for the hat',fn:function(){
+        var en=khCoupBuildEnemy(kage,3,0);
+        fight({kind:'duel',rank:'S',title:'👑 Coup (3/3): '+kage.label,enemy:en,lethal:true,deathChance:0.2,deathCause:'Killed by '+kage.name+' in a failed coup',noKS:true,
+          onEnd:function(r){
+            if(r!=='win'){khCoupFail(ctx,3,kage);return;}
+            var fateChoices=[
+              {text:'🏛️ Place '+kage.name+' under house arrest',fn:function(){khCoupCrown(ctx,'arrest');}},
+              {text:'🚪 Force '+kage.name+' into exile',fn:function(){khCoupCrown(ctx,'exile');}}
+            ];
+            if(!prot)fateChoices.push({text:'🗡️ Execute '+kage.name+' to seal the coup',fn:function(){khCoupCrown(ctx,'kill');}});
+            queueModal({
+              title:'👑 '+kage.name+' Falls',
+              tag:'Coup',
+              text:kage.label+' drops to one knee, the '+K+'’s hat rolling across the floor. Your shinobi wait for your first command as ruler of '+vname(S.village)+'.'+(prot?'\n\n🔒 '+kage.name+' is bound to history — house arrest or exile only.':''),
+              choices:fateChoices
+            });
+          }});
+      }}
+    ]
+  });
+}
+function khCoupStage2(ctx){
+  var c=khEnsure(),K=ctx.K,cn=ctx.council,co=ctx.coElder;
+  var swayP=clamp(0.25+c.power/220+S.clanStanding/250+Math.min(S.rep,150)/300,0.18,0.85);
+  var withCo=co?' beside '+co.name+' ('+co.role+')':'';
+  var quote=cn.quote||('The council of '+vname(S.village)+' will not yield this hall to your clan.');
+  function runCouncilFight(lvMod,onWinExtra){
+    var en=khCoupBuildEnemy(cn,2,lvMod);
+    fight({kind:'duel',rank:'S',title:'👑 Coup (2/3): '+cn.name,enemy:en,lethal:true,deathChance:0.15,deathCause:'Killed by '+cn.name+' in the Council Chamber',noKS:true,
+      onEnd:function(r){
+        if(r==='win'){if(onWinExtra)onWinExtra();log('🏛️ You overcame '+cn.name+' in the Council Chamber. Only '+ctx.kage.label+' remains.','good');khCoupStage3(ctx);}
+        else khCoupFail(ctx,2,cn);
+      }});
+  }
+  queueModal({
+    title:'🏛️ Stage 2/3 · The Village Council',
+    tag:'Coup',
+    text:'You breach the Council Chamber. '+cn.name+' ('+cn.role+') stands at the head of the loyalist elders'+withCo+'.\n\n“'+quote+'”',
+    choices:[
+      {text:'⚔️ Duel '+cn.name+' for the clans’ respect',fn:function(){runCouncilFight(0,function(){ctx.legit+=2;});}},
+      {text:'🗣️ Sway the Council & call in clan backing ('+Math.round(swayP*100)+'%)',fn:function(){
+        if(R()<swayP){
+          ctx.swayed=1;ctx.legit+=3;
+          log('🗣️ Your clan’s backing splits the Council Chamber! '+cn.name+' yields the floor as half the elders step aside.','good');
+          khCoupStage3(ctx);
+        }else{
+          log('🗣️ '+cn.name+' shouts down your envoy and rallies the loyalist elders — battle erupts!','bad');
+          runCouncilFight(2);
+        }
+      }},
+      {text:'🔥 Crush the elders’ loyalists by force (power −5)',fn:function(){
+        c.power=Math.max(0,c.power-5);ctx.ruthless+=3;ctx.legit-=2;
+        runCouncilFight(-3);
+      }}
+    ]
+  });
+}
+function khCoupStage1(ctx){
+  var c=khEnsure(),K=ctx.K,g=ctx.guard;
+  var stealthOk=(S.stats&&((S.stats.speed||0)>=55||(S.stats.perception||0)>=55))||!!S.anbu;
+  var quote=g.quote||('Nobody reaches the '+K+'’s tower without going through me.');
+  function runGuardFight(lvMod){
+    var en=khCoupBuildEnemy(g,1,lvMod);
+    fight({kind:'duel',rank:'S',title:'👑 Coup (1/3): '+g.name,enemy:en,lethal:true,deathChance:0.15,deathCause:'Killed by '+g.name+' at the '+K+'’s gates',noKS:true,
+      onEnd:function(r){
+        if(r==='win'){log('⚔️ You broke past '+g.name+' at the '+K+'’s gates!','good');khCoupStage2(ctx);}
+        else khCoupFail(ctx,1,g);
+      }});
+  }
+  var ch=[
+    {text:'⚔️ Challenge '+g.name+' openly at the gates',fn:function(){ctx.legit+=1;runGuardFight(0);}},
+    {text:'🔥 Storm the gates with '+cname(S.clan)+' forces (power −6)',fn:function(){c.power=Math.max(0,c.power-6);ctx.ruthless+=2;ctx.legit-=1;runGuardFight(c.power>=59?-4:-2);}}
+  ];
+  if(stealthOk){
+    ch.push({text:'🌫️ Slip past the perimeter & ambush '+g.name,fn:function(){ctx.ruthless+=1;runGuardFight(-3);}});
+  }
+  queueModal({
+    title:'🛡️ Stage 1/3 · The '+K+'’s Guard',
+    tag:'Coup',
+    text:'At the gates of the '+K+'’s tower, '+g.name+' ('+g.role+') steps out ahead of the loyalist guard.\n\n“'+quote+'”',
+    choices:ch
+  });
+}
+function khCoup(){
+  var c=khEnsure(),r=khCoupResolveRoster(S.village,curYear()),K=r.K;
+  var ctx={K:K,v:r.v,y:r.y,guard:r.guard,council:r.council,coElder:r.coElder,kage:r.kage,legit:0,ruthless:0,swayed:0};
+  queueModal({
+    title:'👑 The Coup — Dawn at the '+K+'’s Tower',
+    tag:'Coup',
+    text:'Your '+cname(S.clan)+' forces surround the '+K+'’s tower at dawn (Clan power '+c.power+'/100).\n\nStanding between you and the hat:\n• Gate Guard: '+r.guard.name+' ('+r.guard.role+')\n• Council Chamber: '+r.council.name+' ('+r.council.role+')\n• Sitting '+K+': '+r.kage.label+'\n\nThere is no turning back.',
+    choices:[
+      {text:'⚔️ March on the '+K+'’s tower',fn:function(){khCoupStage1(ctx);}},
+      {text:'🏳️ Call it off',fn:function(){c.power=Math.max(0,c.power-5);log('👑 You call the coup off at the last moment.','info');}}
+    ]
+  });
+}
+window.KH_COUP={resolve:khCoupResolveRoster,sittingKage:khCoupSittingKage,buildEnemy:khCoupBuildEnemy,start:khCoup,ROSTER:KH_COUP_ROSTER,CLANS:KH_COUP_CLANS};
 function khMove(d){var c=khEnsure();if(d>0){d=Math.min(d,S.ryo);S.ryo-=d;c.treasury+=d;}else{d=Math.min(-d,c.treasury);c.treasury-=d;S.ryo+=d;if(d>0)khF('el',-2);}save();khModal(d?'You move '+fmt(Math.abs(d))+' ryō.':'');}
 function khBar(lb,v,col,sub){return '<div class="kh-b"><span>'+lb+'</span><b>'+Math.round(v)+'</b><div class="tbar"><i style="width:'+clamp(v,0,100)+'%;background:'+col+'"></i></div>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
 function khMood(v){return v>=70?'loyal':v>=45?'content':v>=25?'restless':'angry';}

@@ -1,21 +1,37 @@
 /* ---------- skill tree screen (v0.2.2 + sumi-e ink-tree restyle): a real tree, root at the bottom, SVG links, detail sheet, all training lives here ---------- */
-var TR={sel:null,branch:null,forKey:'',key:'',sx:0,sy:0,fresh:true,focus:false,lay:null};
+var TR={sel:null,clan:'all',branch:null,forKey:'',key:'',sx:0,sy:0,fresh:true,focus:false,lay:null};
 var T_NW=76,T_ROW=74,T_PADX=24,T_PADTOP=32,T_R=25,T_HUBW=104,T_HUBH=24,T_ROOTR=36,T_SHEETPAD=250;
 var TV_NW=76,TV_ROW=74,TV_COLS=4;
 function treeViewW(){var w=0;try{var el=typeof document!=='undefined'&&document.getElementById?document.getElementById('main'):null;if(el&&el.clientWidth)w=el.clientWidth;}catch(e){}if(!w&&typeof window!=='undefined'&&window.innerWidth)w=Math.min(window.innerWidth,560);return Math.max(300,Math.round(w||390));}
 var T_RL={D:2,C:3,B:4,A:5,S:6};
 function trShort(l){return String(l||'').replace(/^Mangekyō:\s*/,'MK · ').replace(/\s*\(DRAFT\)$/,'');}
 function trAvg(a){var t=0;a.forEach(function(x){t+=x;});return a.length?t/a.length:0;}
+function trActiveClans(){
+  var cs=typeof playerClans==='function'?playerClans(S):[S.clan];
+  if(cs.length>1&&TR.clan&&TR.clan!=='all'&&cs.indexOf(TR.clan)>=0)return [TR.clan];
+  return cs;
+}
 function trNodes(){ // data.js lists each passive twice (no branch + 'passive'); show it once, in the Passives branch
-  var seen={},out=[];clanNodes(S.clan).forEach(function(n){if(!nodeVisible(n))return;var i=seen[n.id];if(i==null){seen[n.id]=out.length;out.push(n);}else if(n.branch==='passive')out[i]=n;});return out;}
+  var cs=typeof playerClans==='function'?playerClans(S):[S.clan];
+  var src=(cs.length>1&&TR.clan&&TR.clan!=='all'&&cs.indexOf(TR.clan)>=0)?((CLAN[TR.clan]&&CLAN[TR.clan].nodes)||[]):clanNodes(S.clan);
+  var seen={},out=[];src.forEach(function(n){if(!nodeVisible(n))return;var i=seen[n.id];if(i==null){seen[n.id]=out.length;out.push(n);}else if(n.branch==='passive')out[i]=n;});return out;}
 function trBranches(nodes){
-  var c=CLAN[S.clan],present={};nodes.forEach(function(n){present[n.branch||'other']=1;});
-  var order=Object.keys(c.branches).filter(function(b){return present[b]&&b!=='passive'&&b!=='other';});
+  var present={},order=[];nodes.forEach(function(n){present[n.branch||'other']=1;});
+  trActiveClans().forEach(function(cid){
+    var c=CLAN[cid];if(!c||!c.branches)return;
+    Object.keys(c.branches).forEach(function(b){if(present[b]&&b!=='passive'&&b!=='other'&&order.indexOf(b)<0)order.push(b);});
+  });
   Object.keys(present).forEach(function(b){if(order.indexOf(b)<0&&b!=='passive'&&b!=='other')order.push(b);});
   if(present.other)order.push('other'); if(present.passive)order.push('passive');
   return order;
 }
-function trLabel(b){var c=CLAN[S.clan];return b==='other'?'Other':(c.branches[b]||OPEN_BR[b]||b);}
+function trLabel(b){
+  if(b==='other')return 'Other';
+  var cs=trActiveClans(),allCs=typeof playerClans==='function'?playerClans(S):[S.clan];
+  for(var i=0;i<cs.length;i++){var c=CLAN[cs[i]];if(c&&c.branches&&c.branches[b])return c.branches[b];}
+  for(var j=0;j<allCs.length;j++){var c2=CLAN[allCs[j]];if(c2&&c2.branches&&c2.branches[b])return c2.branches[b];}
+  return OPEN_BR[b]||b;
+}
 // Layered organic tree layout. Root row 0 at the bottom; in All mode branches pair left & right along boughs for dense mobile viewing.
 function treeLayout(filter){
   var all=trNodes(),brs=trBranches(all),byId={},layer={},stack={};
@@ -267,8 +283,10 @@ function trRootSealSVG(){
     ticks+txt+'</svg>';
 }
 function trBuild(){
-  var key=S.clan+'|'+S.born+'|'+S.gen;
-  if(TR.forKey!==key){TR.forKey=key;TR.branch=null;TR.sel=null;TR.key='';}
+  var allCs=typeof playerClans==='function'?playerClans(S):[S.clan];
+  var key=allCs.join(',')+'|'+S.born+'|'+S.gen;
+  if(TR.forKey!==key){TR.forKey=key;TR.clan='all';TR.branch=null;TR.sel=null;TR.key='';}
+  if(allCs.length<=1||(TR.clan!=='all'&&allCs.indexOf(TR.clan)<0))TR.clan='all';
   if(!TR.branch){var a=treeLayout('all');
     if(a.W<=1300)TR.branch='all';
     else{var bs=a.branches,best=null;bs.forEach(function(b){if(best)return;if(clanNodes(S.clan).some(function(n){return (n.branch||'other')===b&&nodeVisible(n)&&!nodeBlock(n)&&n.type!=='passive';}))best=b;});TR.branch=best||bs[0]||'all';}}
@@ -282,7 +300,7 @@ function reqRows(n){
   (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
   famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
-  (r.events||[]).forEach(function(id){var ev=(c.events||[]).filter(function(e){return e.id===id;})[0];rows.push({ok:!!S.done[id],t:'Clan event: '+(ev?ev.name:id)});});
+  (r.events||[]).forEach(function(id){var ev=null,cs=typeof playerClans==='function'?playerClans(S):[S.clan];for(var ci=0;ci<cs.length&&!ev;ci++){var cl=CLAN[cs[ci]];if(cl&&cl.events)ev=cl.events.filter(function(e){return e.id===id;})[0];}rows.push({ok:!!S.done[id],t:'Clan event: '+(ev?ev.name:id)});});
   return rows;
 }
 function trDesc(n){
@@ -344,7 +362,16 @@ function treeTab(){
     var nl=natList(S),ico=typeof natIconSVG==='function'?natIconSVG(nl[0]):'';
     natChip='<div class="muted nat-chip">'+ico+'<span>Chakra natures: <b>'+natText(S)+'</b> ('+nl.length+'/'+natCap(S)+')</span></div>';
   }
-  var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+esc(c.name)+' skill tree</div>'+
+  var allCs=typeof playerClans==='function'?playerClans(S):[S.clan],actCs=trActiveClans();
+  var titleTxt=actCs.length>1?(actCs.map(function(id){return CLAN[id].name;}).join(' + ')+' skill trees'):(CLAN[actCs[0]].name+' skill tree');
+  var clanSw='';
+  if(allCs.length>1){
+    clanSw='<div class="st-clans" role="tablist" aria-label="Bloodline skill trees">'+
+      '<button class="st-cbtn'+(TR.clan==='all'?' on':'')+'" data-tclan="all">All ('+allCs.map(function(id){return esc(CLAN[id].name);}).join(' + ')+')</button>'+
+      allCs.map(function(id){return '<button class="st-cbtn'+(TR.clan===id?' on':'')+'" data-tclan="'+esc(id)+'">'+esc(CLAN[id].name)+'</button>';}).join('')+
+    '</div>';
+  }
+  var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+esc(titleTxt)+'</div>'+clanSw+
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
     '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+
     '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
@@ -400,6 +427,7 @@ function treeBind(){
     treeSelect(t.getAttribute('data-nid'));
   };
   var sel=$('st-branch');if(sel)sel.onchange=function(){TR.branch=sel.value;TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};
+  Array.prototype.forEach.call($('main').querySelectorAll('[data-tclan]'),function(b){b.onclick=function(){TR.clan=b.getAttribute('data-tclan')||'all';TR.branch='all';TR.sel=null;TR.sx=TR.sy=0;TR.fresh=true;render();};});
   Array.prototype.forEach.call($('main').querySelectorAll('.st-x'),function(b){b.onclick=function(){TR.sel=null;render();};});
   Array.prototype.forEach.call($('main').querySelectorAll('.sh-req a'),function(a){a.onclick=function(){TR.sel=a.getAttribute('data-nid');TR.focus=true;render();};});
 }

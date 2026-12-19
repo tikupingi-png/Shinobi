@@ -55,7 +55,25 @@ var OPEN_NODES = []; // copies of every open (o:1) technique node, listed in eve
     var br=t==='ninjutsu'?'open_ninjutsu':t==='taijutsu'?'open_taijutsu':t==='genjutsu'?'open_genjutsu':'open_support';
     var cp={};for(var k in n)cp[k]=n[k];cp.branch=br;cp.requires=(n.requires||[]).filter(function(r){return ok[r];});cp.open=1;cp.src=c.id;OPEN_NODES.push(cp);});});})();
 var OPEN_BY_ID = {}; OPEN_NODES.forEach(function(n){OPEN_BY_ID[n.id]=n;});
-function clanNodes(cid){var c=CLAN[cid],own={};c.nodes.forEach(function(n){own[n.id]=1;});return c.nodes.concat(OPEN_NODES.filter(function(n){return !own[n.id]&&n.src!==cid;}));}
+function playerClans(s){
+  s=s||S;if(!s)return [];
+  var out=[];
+  if(s.clan&&CLAN[s.clan])out.push(s.clan);
+  var b=s.blood;
+  if(b&&typeof b==='object'){
+    Object.keys(b).filter(function(k){return k!=='clanless'&&CLAN[k]&&(Number(b[k])||0)>=25&&out.indexOf(k)<0;})
+      .sort(function(x,y){return (Number(b[y])||0)-(Number(b[x])||0);})
+      .forEach(function(k){out.push(k);});
+  }
+  return out;
+}
+function clanNodes(cid){
+  var c=CLAN[cid],own={},out=[];
+  if(!c)return out;
+  var cids=(S&&cid===S.clan)?playerClans(S):[cid];
+  cids.forEach(function(id){var cl=CLAN[id];if(!cl)return;cl.nodes.forEach(function(n){if(!own[n.id]){own[n.id]=1;out.push(n);}});});
+  return out.concat(OPEN_NODES.filter(function(n){return !own[n.id]&&cids.indexOf(n.src)<0;}));
+}
 function nodeLv(n){var r=n.requirements||{},old=r.min_level||1,g=JUTSU_GATE[n.rank],o=JUTSU_GATE_OLD[n.rank];if(!g||!o||g===o)return old;return Math.max(1,Math.ceil(old*g/o));}
 /* tl3: canon fighters of the three Shinobi World Wars that the data lacks (lifespans in TL below) */
 var TL_EXTRA_CHARS=[{"id":"char_jiraiya","name":"Jiraiya","clan":null,"village":"village_konoha","gen":"parent generation","role":"Legendary Sannin and toad sage","tier":"S","cls":"canon","traits":["lecherous","warm","wise"],"kg":[],"hooks":{"greeting":"Ha! Sit down, kid. Every legend starts somewhere.","ask_favour":"Teaching is half watching and half getting hit. Ready?","conflict":"Do not mistake my laughing for losing."},"rels":[],"bio":"","techs":[]},{"id":"char_orochimaru","name":"Orochimaru","clan":null,"village":"village_konoha","gen":"parent generation","role":"Legendary Sannin of Konoha","tier":"S","cls":"canon","traits":["brilliant","cold","curious"],"kg":[],"hooks":{"greeting":"You have an interesting pulse. Stay a moment.","ask_favour":"Knowledge has a price. Name what you can pay.","conflict":"You are in the way of something far larger than you."},"rels":[],"bio":"","techs":[]},{"id":"char_hanzo_ame","name":"Hanzō of the Salamander","clan":null,"village":"village_ame","gen":"elder generation","role":"Leader of Amegakure, Hanzō of the Salamander","tier":"S","cls":"canon","traits":["proud","ruthless","patient"],"kg":[],"hooks":{"greeting":"Rain keeps no secrets from me. Speak.","ask_favour":"Strength is lent, never given.","conflict":"Rain falls on everyone alike."},"rels":[],"bio":"","techs":[]},{"id":"char_kitsuchi","name":"Kitsuchi","clan":null,"village":"village_iwa","gen":"peer generation","role":"Iwagakure jōnin, Ōnoki's son","tier":"A","cls":"canon","traits":["steady","loyal","dutiful"],"kg":[],"hooks":{"greeting":"Iwagakure's walls are old and so is my patience. State your business.","ask_favour":"Earth teaches slowly. Stand still and learn.","conflict":"Do not make me raise a wall between us."},"rels":[],"bio":"","techs":[]},{"id":"char_third_raikage","name":"Third Raikage","clan":null,"village":"village_kumo","gen":"elder generation","role":"Third Raikage of Kumogakure","tier":"S","cls":"canon","traits":["fierce","proud","unyielding"],"kg":[],"hooks":{"greeting":"Kumo does not bow. Say what you came for.","ask_favour":"Lightning rewards the quick. Keep up.","conflict":"Cross Kumo and the sky itself comes down."},"rels":[],"bio":"","techs":[]},{"id":"char_obito_uchiha","name":"Obito Uchiha","clan":"clan_uchiha","village":"village_konoha","gen":"peer generation","role":"Konoha shinobi of Team Minato","tier":"A","cls":"canon","traits":["cheerful","loud","kind"],"kg":[],"hooks":{"greeting":"Hey! Ignore the goggles. I will be Hokage one day!","ask_favour":"Friends first. Let me help you with that.","conflict":"I will never leave a comrade behind."},"rels":[],"bio":"","techs":[]},{"id":"char_rin_nohara","name":"Rin Nohara","clan":null,"village":"village_konoha","gen":"peer generation","role":"Konoha medical ninja of Team Minato","tier":"B","cls":"canon","traits":["gentle","brave","caring"],"kg":[],"hooks":{"greeting":"Oh, are you hurt? Let me look at it.","ask_favour":"Medicine is just patience with chakra.","conflict":"Please do not make me use these on you."},"rels":[],"bio":"","techs":[]}];
@@ -319,12 +337,15 @@ function emsOffer(donor){
 
 /* ---------- skill tree ---------- */
 function myBranches(){
-  var c=CLAN[S.clan], br={};
-  Object.keys(c.branches).forEach(function(b){
-    if(b.indexOf('mangekyo_u_')===0){if(S.mk&&S.mk.u&&b==='mangekyo_u_'+S.mk.u.id)br[b]=c.branches[b];return;} // p2e: unique power branch, owner only
-    br[b]=c.branches[b];
+  var br={};
+  playerClans(S).forEach(function(cid){
+    var c=CLAN[cid];if(!c||!c.branches)return;
+    Object.keys(c.branches).forEach(function(b){
+      if(b.indexOf('mangekyo_u_')===0){if(S.mk&&S.mk.u&&b==='mangekyo_u_'+S.mk.u.id)br[b]=c.branches[b];return;} // p2e: unique power branch, owner only
+      if(!br[b])br[b]=c.branches[b];
+    });
   });
-  OPEN_NODES.length&&Object.keys(OPEN_BR).forEach(function(b){br[b]=OPEN_BR[b];});
+  OPEN_NODES.length&&Object.keys(OPEN_BR).forEach(function(b){if(!br[b])br[b]=OPEN_BR[b];});
   return br;
 }
 function nodeVisible(n){
@@ -341,6 +362,7 @@ function nodeBlock(n){ // returns null if learnable, else reason
   if(S.learned[n.id])return 'learned';
   if(n.open&&!libOwned(n))return 'Get the scroll from the Village Library';
   var r=n.requirements||{};
+  if(r.clan&&playerClans(S).indexOf(r.clan)<0)return 'Requires '+cname(r.clan)+' clan';
   var ri_=techRankMin(n.rank); if(n.open&&RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank'; // p2d: clan jutsu are gated by level, not rank
   var cs_=clanStandBlock(n); if(cs_)return cs_;
   for(var i=0;i<(n.requires||[]).length;i++){if(!S.learned[n.requires[i]]){var nn=findNode(n.requires[i]);return 'Requires '+(nn?nn.name:n.requires[i]);}}
@@ -351,7 +373,11 @@ function nodeBlock(n){ // returns null if learnable, else reason
   var mb=mtBlock(n); if(mb)return mb; // v0.3.0: jutsu mastery replaces skill points, level gates and stat minimums
   return null;
 }
-function findNode(id){var c=CLAN[S.clan];for(var i=0;i<c.nodes.length;i++)if(c.nodes[i].id===id)return c.nodes[i];return OPEN_BY_ID[id]&&OPEN_BY_ID[id].src!==S.clan?OPEN_BY_ID[id]:null;}
+function findNode(id){
+  var cids=playerClans(S);
+  for(var j=0;j<cids.length;j++){var c=CLAN[cids[j]];if(!c)continue;for(var i=0;i<c.nodes.length;i++)if(c.nodes[i].id===id)return c.nodes[i];}
+  return OPEN_BY_ID[id]&&cids.indexOf(OPEN_BY_ID[id].src)<0?OPEN_BY_ID[id]:null;
+}
 function learn(id){
   var n=findNode(id); if(!n||nodeBlock(n))return false;
   if(!nodeVisible(n))return false; // p2e QA: a hidden node (another Mangekyō power, unowned scroll) cannot be learned by id
@@ -1013,11 +1039,11 @@ function boot(){
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.onclick=function(){tab=t.getAttribute('data-t');setTab();render();};});
   $('menu-btn').onclick=menu; $('menu').onclick=function(e){if(e.target.id==='menu')$('menu').classList.remove('on');};
   try{S=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){S=null;}
-  if(S){S=migrateProg(remapLife(S));if(window.P4)P4.ensure(S);if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);fixTimeline(S);inv();}
+  if(S){S=migrateProg(remapLife(S));if(typeof normalizeSaveBlood==='function')normalizeSaveBlood(S);if(window.P4)P4.ensure(S);if(S.by==null)S.by=BIRTH_DEFAULT;fixSex(S);fixTimeline(S);inv();}
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

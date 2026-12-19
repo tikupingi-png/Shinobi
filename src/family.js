@@ -80,15 +80,45 @@ function courtChar(id){
   S.cands=[];log('💞 '+x.name+' agreed to see you.','good');save();render();
 }
 /* ----- children ----- */
-function computeBlood(a,b){
-  var keys={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){keys[k]=1;}); var out={},cnts={};
-  Object.keys(keys).forEach(function(X){
-    var vals=[a[X]||0,b[X]||0],pure=vals.filter(function(v){return v>=50;}),dil=0;vals.forEach(function(v){if(v>0&&v<50)dil+=v;});
-    var v;
-    if(pure.length){v=(pure.length>=2?100:60);pure.forEach(function(bl){v-=10*Math.ceil((100-bl)/40);});v+=Math.round(dil/2);}
-    else v=Math.round(dil/2);
-    v=clamp(v,0,100); if(v>=15){out[X]=v;cnts[X]=pure.length;}
+function normalizeBlood(b){
+  var out={},ks=[],tot=0;
+  if(!b||typeof b!=='object')return out;
+  Object.keys(b).forEach(function(k){
+    var v=Math.round(Number(b[k])||0);
+    if(v>0){out[k]=v;ks.push(k);tot+=v;}
   });
+  if(tot<=100)return out;
+  var scaled={},rem=[],sum=0;
+  ks.forEach(function(k){
+    var exact=out[k]*100/tot,fl=Math.floor(exact);
+    scaled[k]=fl;sum+=fl;rem.push({k:k,r:exact-fl});
+  });
+  rem.sort(function(x,y){return y.r-x.r||(out[y.k]-out[x.k]);});
+  for(var i=0;sum<100&&i<rem.length;i++){scaled[rem[i].k]++;sum++;}
+  ks.forEach(function(k){if(scaled[k]<=0)delete scaled[k];});
+  return scaled;
+}
+function normalizeSaveBlood(s){
+  if(!s||typeof s!=='object')return s;
+  if(s.blood&&typeof s.blood==='object'){
+    s.blood=normalizeBlood(s.blood);
+    if(s.clan&&s.clan!=='clanless'&&s.blood[s.clan]!=null)s.purity=s.blood[s.clan];
+  }
+  if(s.partner&&s.partner.blood)s.partner.blood=normalizeBlood(s.partner.blood);
+  if(Array.isArray(s.kids))s.kids.forEach(function(k){if(k&&k.blood)k.blood=normalizeBlood(k.blood);});
+  return s;
+}
+function computeBlood(a,b){
+  var A=normalizeBlood(a),B=normalizeBlood(b);
+  var keys={};Object.keys(A).concat(Object.keys(B)).forEach(function(k){keys[k]=1;});
+  var raw={},cnts={},tot=0;
+  Object.keys(keys).forEach(function(X){
+    var va=A[X]||0,vb=B[X]||0;
+    var cnt=(va>=50?1:0)+(vb>=50?1:0);
+    var v=clamp(Math.round((va+vb)/2),0,100);
+    if(v>=15){raw[X]=v;cnts[X]=cnt;tot+=v;}
+  });
+  var out=tot>100?normalizeBlood(raw):raw;
   return {blood:out,cnt:cnts};
 }
 function myCarry(){return {blood:S.blood,stats:S.stats,kg:Object.keys(S.kg),clan:S.clan};}
@@ -153,7 +183,7 @@ function continueAs(kidId,clanId){
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
   var N=baseState(k.name,clanId,vil);
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
-  N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=JSON.parse(JSON.stringify(k.blood));N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
+  N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=normalizeBlood(k.blood);N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
   N.level=N.age<6?1:1+Math.floor((N.age-5)*2);N.sp=0;N.pv=3;N.tp=PROG.trainPts;
   if(N.age>=RANK_RULES.genin.age){N.rank='genin';N.sp+=3;}else if(N.age>=6)N.rank='student';
@@ -170,7 +200,7 @@ function continueAs(kidId,clanId){
   try{if(whOld&&!S.wh)S.wh=whOld;if(window.P4&&P4.wh)P4.wh.carry(old,S);}catch(e){window.__whErr=e;}   // v0.2.26: world history carries over to the heir
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(old.partner?' and '+old.partner.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');
-  log('Bloodline: '+(bl||'none')+'. You play the '+cname(clanId)+' tree.','info');
+  var pc=typeof playerClans==='function'?playerClans(N):[clanId];log('Bloodline: '+(bl||'none')+'. You unlock the '+(pc.length>1?pc.map(cname).join(' & ')+' skill trees':cname(clanId)+' tree')+'.','info');
   if(N.traits.length)log('Inherited traits: '+N.traits.map(traitName).join(', ')+'.','good');
   if(Object.keys(N.destiny).length)log('You feel a power waiting in your blood…','kg');
   if(old.mk)log('Your parent carried a Mangekyō'+(old.mk.u&&MKU.ab[old.mk.u.id]?' ('+MKU.ab[old.mk.u.id].n+')':'')+'.','info');
@@ -215,5 +245,5 @@ function famBind(a,g){
   if(a==='meet')meetCand(g); if(a==='dateact')dateAct(); if(a==='propose')propose(); if(a==='breakup')breakUp(); if(a==='kidtime')kidAct(g);
   if(a==='tree')showTree(); if(a==='grave')showGrave();
 }
-var famAPI={genCandidate:genCandidate,refreshCands:refreshCands,meet:meetCand,dateAct:dateAct,propose:propose,breakUp:breakUp,birth:birth,computeBlood:computeBlood,kidClans:kidClans,treeHTML:treeHTML,marry:marry,courtChar:courtChar,courtable:courtable,migrateV1:migrateV1,
+var famAPI={genCandidate:genCandidate,refreshCands:refreshCands,meet:meetCand,dateAct:dateAct,propose:propose,breakUp:breakUp,birth:birth,computeBlood:computeBlood,normalizeBlood:normalizeBlood,normalizeSaveBlood:normalizeSaveBlood,kidClans:kidClans,treeHTML:treeHTML,marry:marry,courtChar:courtChar,courtable:courtable,migrateV1:migrateV1,
   forceMarry:function(i){if(hasPartner())return;var p=S.cands[i||0]||genCandidate();p.status='dating';p.rel=80;p.age=Math.max(p.age,18);S.partner=p;S.cands=[];marry(true);},famYear:famYear,showTree:showTree,showGrave:showGrave};
