@@ -1,4 +1,4 @@
-## v0.5.149 — Warring States life, part 4: sieges and endings
+## v0.5.150 — Warring States life, part 4: sieges and endings
 - 🧱 Press their compound wall (War tab op): each season the enemy wall drops (3→0); a weaker wall means weaker siege defenders, and a broken wall lets you siege without being next to it.
 - 🕳️ Escape tunnels: when a clan falls, its heir may escape and come back years later for revenge.
 - 🏆 Trophy hall: banners of fallen clans and keepsakes of legends you beat (Tajima's blade, Butsuma's armour…) hang in your compound.
@@ -8,6 +8,10 @@
 - 🏮 Peace festival after a war of 4+ years. 🌅 A dream of peace in the last winter (year -1) looking back on your life.
 - 🏛️ Founding legacy (years 0-6): a district (rent), statue or hall named after your clan if it carried the wars.
 - 🕯️ Last of your clan: if your compound fell, swear to rebuild and take it back (War tab), serve a new banner, or wander.
+
+## v0.5.149 — Rumours and rivals' children
+- 🗣️ Rumours: after the yearly news, a rumour sometimes goes round. It can be about a famous shinobi's death, your Kage stepping down, your own next promotion, the elders eyeing you for Kage, or plain silly gossip. 1–3 years later your world decides: ✅ true or ❌ false. If you saved someone, the rumour of their death turns out false (and the game says it was because of you). ☰ → 🗣️ Rumours lists the open and settled ones.
+- 🩸 Rivals' children: a rival who died (killed by you or not) may leave a son or daughter who, years later, swears to finish the feud and starts challenging you. When you play on as your heir, ONE unfinished rival carries over as "your parent's rival", and dead rivals' children can still come for the heir. Kept rare: one inherited feud at a time, at most 2 per life.
 
 ## v0.5.148 — Bloodline mixing chart and mutation kids
 - 🧬 Bloodline mixing chart: before you marry, see what your kids could inherit: their blood mix, the chance per child for each kekkei genkai (👁️ marks eyes), the chance of at least one, and possible mutations. Open it from 💬 Interact → 💞 Romance ("What would our kids inherit?"), and it shows on every arranged marriage offer.
