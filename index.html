@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.145';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.146';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -19933,7 +19933,7 @@ if(typeof gwDip==='function'){var _twDip=gwDip;gwDip=function(id){var o=gwOwner(
 if(typeof cdpYear==='function'){var _twCdpY=cdpYear;cdpYear=function(){var hold=[];try{if(twWS()&&S&&S.cdp&&S.cdp.r)Object.keys(S.cdp.r).forEach(function(c){var r=S.cdp.r[c],k=twGwKey(c);if(r.st==='war'&&k){if(!twAt(k))twStart(k,'feud',{});if(twAt(k)){r.st='twar';hold.push(r);}}});}catch(e){}
   try{return _twCdpY.apply(this,arguments);}finally{hold.forEach(function(r){if(r.st==='twar')r.st='war';});}};}
 /* fame lines about "Academy kids" before the Academy exists (fame grows with battlefield names) */
-if(typeof WS_LOGFIX!=='undefined'&&WS_LOGFIX.push){WS_LOGFIX.push([/\bAcademy (kids?|teachers?|students?)\b/g,'clan $1']);WS_LOGFIX.push([/\bat the Academy\b/g,'in the training camp']);WS_LOGFIX.push([/\bAcademy\b/g,'training camp']);}
+if(typeof WS_LOGFIX!=='undefined'&&WS_LOGFIX.push){WS_LOGFIX.push([/\bAcademy (kids?|teachers?|students?)\b/g,'clan $1']);WS_LOGFIX.push([/\bat the Academy\b/g,'in the training camp']);WS_LOGFIX.push([/\bAcademy\b/g,'training camp']);WS_LOGFIX.push([/\bKage-level\b/g,'legendary']);WS_LOGFIX.push([/\bKage-class\b/g,'legendary']);}
 var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,loot:twLoot,siege:twSiege,siegeWhy:twSiegeWhy,seat:twSeat,fall:twFall,defSiege:twDefSiege,cp:twCp,cpAct:twCpAct,cpYear:twCpYear,net:twNet,epCheck:twEpCheck,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
 window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;
 
@@ -19971,7 +19971,7 @@ function wlFuneral(w,res){if(!wlWS()||S.age<8||!wlOnce('fun'))return;var f=twCN(
      if(eye&&typeof eyJarAdd==='function'&&R()<0.5){eyJarAdd(eye,'a dead '+f+' warrior',{lv:1});got='eyes';}else if(R()<0.35){var t=wlScroll(w.foe);if(t)got=t;}
      wlLog('🫥 You carried off '+f+' bodies'+(got?' and found '+(got==='eyes'?'their eyes still whole':'the secret of '+got):'. They kept their secrets')+'. The '+f+' will not forgive it.','bad');}},
    {text:'🔥 Burn everything and move on',fn:function(){wlLog('🔥 You burned the field. Nothing for anyone.');}}]);}
-function wlScroll(k){var cid=twCid(k),C=cid&&CLAN[cid];if(!C||typeof tcMakeCopy!=='function')return null;var pool=[];C.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0||'CBA'.indexOf(n.rank||'')<0)return;var r=n.requirements||{};if((r.kekkei_genkai||[]).length||r.kg)return;(n.technique_ids||[]).forEach(function(t){if(D.techs[t])pool.push(t);});});
+function wlScroll(k,re){var cid=twCid(k),C=cid&&CLAN[cid];if(!C||typeof tcMakeCopy!=='function')return null;var pool=[];C.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0||'CBA'.indexOf(n.rank||'')<0)return;var r=n.requirements||{};if((r.kekkei_genkai||[]).length||r.kg)return;(n.technique_ids||[]).forEach(function(t){if(D.techs[t]&&(!re||re.test(D.techs[t].n)))pool.push(t);});});
   for(var i=0;i<6&&pool.length;i++){var t=pool.splice(Math.floor(R()*pool.length),1)[0],nd=tcMakeCopy(t);if(nd&&!S.learned[nd.id]){S.learned[nd.id]=1;return D.techs[t].n;}}return null;}
 /* 4. famine years */
 function wlFamine(){if(!wlWS()||S.age<6||R()>0.1||!wlOnce('fam',3))return;var k=wlMyFoe(false),f=twCN(k);
@@ -19990,6 +19990,7 @@ function wlNightRaid(w){var f=twCN(w.foe),sp=twSpyIn(w.foe);twFight(w,{lv:sp?-3:
   wlMod('🌙 Inside the '+f+' compound','You are over the wall and nobody has seen you yet. You have time for one thing.',[
    {text:'📜 Steal from their scroll room',fn:function(){var t=wlScroll(w.foe);if(t){twD('sab');wlLog('📜 You stole the '+f+' scroll of '+t+' and learned it.','good');}else wlLog('📜 The scroll room was empty: they moved their secrets.');}},
    {text:'👶 Take one of their children',fn:function(){wlKidnap(w.foe);}},
+   WL_REL[w.foe]&&wlRelicOf(w.foe)===w.foe?{text:WL_REL[w.foe][0]+' Steal '+WL_REL[w.foe][1],fn:function(){wlRelicSteal(w);}}:null,
    {text:'🔥 Burn their storehouse',fn:function(){w.fm=clamp(w.fm-12,0,100);twShift(w,6,'Their storehouse burned');}}]);}});}
 function wlKidnap(k){var f=twCN(k),wl=wlS(),en=null;try{if(window.WS&&WS.foe)en=WS.foe(twCid(k),true);}catch(e){}var nm=en&&en.name?en.name:'a '+f+' child';var c={k:k,n:nm,cid:en&&en.cid||null,y:curYear(),age:ri(4,9)};wl.kid.push(c);twGwSet(k,twAt(k)?'War':'Feud');
   wlLog('👶 You carried '+nm+' out of the '+f+' compound. The whole clan is hunting for that child now.','bad');
@@ -20109,9 +20110,72 @@ function wlDefHTML(){if(!wlWS()||twRole()==='head'||S.age<14)return '';var wl=S.
 TW_ACTX.def=function(p){wlDefect(p[1]);};
 var _wlXH2=twExtraHTML;twExtraHTML=function(){var h=_wlXH2.apply(this,arguments);try{var p=S.wl&&S.wl.pen;if(p)h+='<div class="muted">✉️ Secret letters with '+esc(p.n)+' ('+esc(twCN(p.k))+'): '+(p.end==='found'?'found out by your clan':p.end?'stopped':'friendship '+p.b)+'</div>';
   if(S.wl&&S.wl.debt&&!S.wl.debt.done)h+='<div class="muted">🩸 You owe '+esc(S.wl.debt.n)+' a blood debt.</div>';h+=wlDefHTML();}catch(e){}return h;};
-function wlYear(){if(!S||!S.alive)return;wlS();wlLegYear();if(!wlWS())return;wlCamp();wlFamine();wlEyeHunt();wlPen();wlPenYear();wlHunters();wlCourt();wlScandal();wlSpySib();wlCivil();wlDebt();(twS().wars||[]).forEach(function(w){if(!w.end){wlMercYear(w);wlTruce(w);}});}
+/* ===== part 3: legends — young Hiruzen & co (14), the Uchiha stone tablet (15), Ashina's sealing lessons (16), joint battle formations (17),
+   outcasts you take in (18), sacred relics (26), ronin duels (30), mountain hermits (31), war poets (35), clan banners (36), bandit clans (38) ===== */
+// 14. the young Third generation (Founding era, for those born in the Warring States)
+var WL_KIDS=[['char_hiruzen_sarutobi','Hiruzen Sarutobi'],['char_danzo_shimura','Danzō Shimura'],['char_koharu_utatane','Koharu Utatane'],['char_homura_mitokado','Homura Mitokado']];
+function wlYoung(){var wl=wlS(),y=curYear();if(wl.yg||y<9||y>20||!(S.by<0)||S.village!=='village_konoha'||S.age<20||R()>0.4)return;var L=WL_KIDS.filter(function(p){return TL[p[0]]&&canonAlive(p[0],y);});if(L.length<2)return;wl.yg=y;
+  wlMod('🍃 Tobirama\u2019s students','On the training ground behind the Senju compound, Tobirama drills a group of children: '+L.map(function(p){return p[1].split(' ')[0];}).join(', ')+'. He sees you watching. "You fought in the old wars. Teach them something I can\u2019t."',
+   L.map(function(p){return {text:'🎓 Take '+p[1].split(' ')[0]+' under your wing',fn:function(){wl.yg=p[0];twBond(p[0],35);if(p[0]==='char_hiruzen_sarutobi'){S.titles=S.titles||[];if(S.titles.indexOf('Teacher of the Third')<0)S.titles.push('Teacher of the Third');}wlLog('🎓 You took '+p[1]+' under your wing. They will remember who taught them in the years when the village was young.','good');wlTl('🎓 Mentored young '+p[1]+'.','good');}};}).concat([{text:'Teach them all a little',fn:function(){L.forEach(function(p){twBond(p[0],12);});wlLog('🎓 You taught Tobirama\u2019s whole class for a season.','good');}}]));}
+// 15. the Uchiha stone tablet
+function wlTablet(){var wl=wlS();if(!S.kg)return;var sh=!!S.kg.kg_sharingan,ms=!!(S.kg.kg_mangekyo_sharingan||(S.mk&&S.mk.m)),rin=!!S.kg.kg_rinnegan,lv=rin?3:ms?2:sh?1:0;
+  var can=lv&&(S.clan==='clan_uchiha'||wlRelicMine('uchiha'));if(!can||(wl.tab||0)>=lv||R()>0.35)return;wl.tab=lv;
+  var msg={1:'With the Sharingan you can read only part of it: the story of the Sage of Six Paths and a promise that the world can be made one. It sounds like salvation.',2:'With the Mangekyō, more of the tablet opens: the Sage\u2019s power, the moon, and a plan to cast one great dream over the world. The text is careful, almost too careful.',3:'With the Rinnegan you read all of it, and see what the others missed: the words were changed. Someone wanted the Uchiha to chase the moon. The tablet is a trap left for your clan.'}[lv];
+  wlMod('🪨 The stone tablet','Under the seventh tatami mat of the Naka Shrine lies the Uchiha stone tablet.\n'+msg,[{text:'Remember it',fn:function(){S.xp=(S.xp||0)+150*lv;S.titles=S.titles||[];var t=lv===3?'Reader of the True Tablet':'Reader of the Tablet';if(S.titles.indexOf(t)<0)S.titles.push(t);wlLog('🪨 You read the Uchiha stone tablet ('+['','Sharingan','Mangekyō','Rinnegan'][lv]+' level).','kg');}}]);}
+// 16. Ashina Uzumaki teaches sealing
+function wlAshina(){var wl=wlS(),y=curYear();if(!wlWS()||S.age<14||S.clan==='clan_uzumaki'||(wl.ash||0)>=2||R()>0.15)return;if(!twAlive('char_ashina_uzumaki'))return;var r=gwRel('uzumaki');if(r!=='Ally'&&r!=='Vassal'&&!(S.ws&&S.ws.rel&&(S.ws.rel.clan_uzumaki||0)>=30))return;
+  wlMod('🌀 Ashina Uzumaki','Ashina Uzumaki, head of the Uzumaki, visits your clan to talk alliance. He notices you watching his sealing tags. "Your clan has been a friend to Uzushio. Sit. I\u2019ll show you something."',[
+   {text:'📜 Learn sealing from Ashina',fn:function(){var t=wlScroll('uzumaki',/Seal|Sealing|Barrier/);wl.ash=(wl.ash||0)+1;twBond('char_ashina_uzumaki',10);if(t)wlLog('🌀 Ashina Uzumaki taught you '+t+'.','good');else wlLog('🌀 Ashina taught you to read seals. Nothing new to learn this time.');}},
+   {text:'Thank him and decline',fn:function(){twBond('char_ashina_uzumaki',3);}}]);}
+// 17. joint battle formations (Hagoromo + Uchiha, and every war pact)
+function wlFormPartner(w){var me=gwMine();var P=(TW_PACT[me]||[]).filter(function(k){return (w.al||[]).indexOf(k)>=0;});return P[0]||null;}
+TW_OPS.form={r:['striker','cmd','head'],e:'🛡️',n:'Joint battle formation',d:'Fight as one army with your pact allies (Hagoromo with the Uchiha, Sarutobi with the Senju...).'};
+var _wlCanOp=twCanOp;twCanOp=function(w,op){var r=_wlCanOp.apply(this,arguments);if(!r&&op==='form'&&!wlFormPartner(w))return 'No pact ally fights in this war';return r;};
+TW_OPF.form=function(w,a,se){var p=wlFormPartner(w),pn=twCN(p);twFight(w,{lv:-4,title:se+' joint formation with the '+pn,lethal:true,dc:0.02,tile:w.ct[0],done:function(r,en){if(r==='win'){twShift(w,12,'Your clan and the '+pn+' fought as one army and broke '+en.name+'\u2019s line',w.ct[0]);w.fm=clamp(w.fm-6,0,100);}else twShift(w,-5,'The joint formation with the '+pn+' fell apart');}});};
+// 18. outcasts you can take in
+function wlOutcast(){var wl=wlS();if(!wlWS()||S.age<14||R()>0.07||!wlOnce('out',4))return;var cl=pickA(['clan_senju','clan_uchiha']);if(S.clan===cl)cl=cl==='clan_senju'?'clan_uchiha':'clan_senju';var en=null;try{if(window.WS&&WS.foe)en=WS.foe(cl,false);}catch(e){}if(!en||!en.name)return;var cn=cl==='clan_senju'?'Senju':'Uchiha';
+  wlMod('🚶 An outcast at the gate',en.name+', cast out of the '+cn+' for refusing an order, stands at your clan\u2019s gate in the rain. "I have nowhere else to go."',[
+   {text:'🏠 Take them in',fn:function(){wl.out=wl.out||[];wl.out.push({n:en.name,cl:cl,y:curYear()});(twS().wars||[]).forEach(function(w){w.mor=clamp(w.mor+3,0,100);});wlLog('🏠 You took in '+en.name+', an outcast '+cn+'. They fight for your clan now.','good');}},
+   {text:'🚪 Turn them away',fn:function(){wlLog('🚪 You closed the gate on '+en.name+'.');}},
+   {text:'🗡️ Hand them back to the '+cn,fn:function(){try{if(window.WS&&WS.rel)WS.rel(cl,10);}catch(e){}S.rep=(S.rep||0)-2;wlLog('🗡️ You handed '+en.name+' back to the '+cn+'. They were not seen again.','bad');}}]);}
+var _wlSideP=twSideP;twSideP=function(w,us){var p=_wlSideP.apply(this,arguments);try{if(us&&S.wl){p+=Math.min(3,(S.wl.out||[]).length)*0.7+Math.min(4,(S.wl.ban||0))*0.5;}}catch(e){}return p;};
+// 26. sacred clan relics
+var WL_REL={uchiha:['🪨','the Uchiha stone tablet'],senju:['📿','the Senju first-head necklace'],uzumaki:['👹','the Uzumaki shrine masks'],hyuga:['🧿','the Hyūga main-house seal scroll'],hagoromo:['⚙️','the Hagoromo Six Paths rods']};
+function wlRelicOf(k){var wl=S&&S.wl,o=wl&&wl.rel&&wl.rel[k];return o||k;}
+function wlRelicMine(k){return wlRelicOf(k)===gwMine();}
+function wlRelicSteal(w){var k=w.foe;if(!WL_REL[k]||wlRelicOf(k)!==k)return false;var wl=wlS();wl.rel=wl.rel||{};wl.rel[k]=gwMine();w.fm=clamp(w.fm-20,0,100);twShift(w,8,'You stole '+WL_REL[k][1]);wlLog(WL_REL[k][0]+' You stole '+WL_REL[k][1]+'. The '+twCN(k)+' will tear the world apart to get it back.','good');wlTl(WL_REL[k][0]+' Stole '+WL_REL[k][1]+'.','good');return true;}
+function wlRelicYear(){var wl=wlS();Object.keys(WL_REL).forEach(function(k){var h=wlRelicOf(k);if(h===gwMine())(twS().wars||[]).forEach(function(w){w.mor=clamp(w.mor+2,0,100);});});
+  var mine=gwMine();if(WL_REL[mine]&&wlRelicOf(mine)===mine&&(twS().wars||[]).length&&R()<0.12&&S.age>=12){var w=pickA(twS().wars),en=twEnemy(w.foe,{young:S.age<15});
+    wlMod(WL_REL[mine][0]+' Thieves in the shrine','In the night '+en.name+' of the '+twCN(w.foe)+' slips into your shrine to steal '+WL_REL[mine][1]+'.',[{text:'⚔️ Stop them',fn:function(){wlFight('Defend '+WL_REL[mine][1],en,function(){S.clanStanding=clamp((S.clanStanding||40)+6,0,100);wlLog(WL_REL[mine][0]+' You stopped the thief. '+WL_REL[mine][1].charAt(0).toUpperCase()+WL_REL[mine][1].slice(1)+' is safe.','good');},function(){wl.rel=wl.rel||{};wl.rel[mine]=w.foe;(twS().wars||[]).forEach(function(x){x.mor=clamp(x.mor-10,0,100);});wlLog(WL_REL[mine][0]+' The '+twCN(w.foe)+' stole '+WL_REL[mine][1]+'. Morale −10.','bad');},{lethal:S.age>=15});}}]);}}
+// 30. ronin who duel you for fame
+function wlRonin(){if(!wlWS()||S.age<15||R()>0.15||!wlOnce('ron'))return;var rk=(S.level||1)>=50?'A':(S.level||1)>=30?'B':'C',en=null;try{en=canonEnemy(rk,{allowKage:false,minAge:18});}catch(e){en=genEnemy(rk,{});}
+  wlMod('🎋 A wandering ronin','A clanless shinobi, '+en.name+', blocks the mountain road. "They say you are strong. I want to see it. Winner keeps the other\u2019s name in their stories."',[
+   {text:'⚔️ Accept the duel',fn:function(){wlFight('Ronin duel',en,function(){S.rep=(S.rep||0)+3;S.xp=(S.xp||0)+80;var wl=wlS();wl.ronin=(wl.ronin||0)+1;wlLog('🎋 You beat the ronin '+en.name+'. Another story about you on the roads.','good');},function(){wlLog('🎋 '+en.name+' beat you and walked away laughing.','bad');});}},
+   {text:'Walk around them',fn:function(){wlLog('🎋 You walked around the ronin. They spat on the road.');}}]);}
+// 31. mountain hermits who teach forbidden arts
+function wlHermit(){var wl=wlS();if(!wlWS()||S.age<16||R()>0.06||!wlOnce('her',5))return;var L=Object.keys(TC_FORBID||{}).filter(function(t){if(!D.techs[t])return false;var n=tcMakeCopy(t);return n&&!S.learned[n.id]&&!(n.requirements&&(n.requirements.kekkei_genkai||[]).length);});if(!L.length)return;var t=pickA(L),T=D.techs[t];
+  wlMod('🏔️ The mountain hermit','A hermit who lives above the clouds knows '+T.n+', a forbidden art. "For 20,000 ryō and a little of your life, I will teach you."',[
+   {text:'📜 Pay and learn '+T.n,fn:function(){if((S.ryo||0)<20000){wlLog('🏔️ You could not pay the hermit.');return;}S.ryo-=20000;var n=tcMakeCopy(t);if(n)S.learned[n.id]=1;S.health=Math.max(10,(S.health||100)-15);S.titles=S.titles||[];if(S.titles.indexOf('Student of the Forbidden')<0)S.titles.push('Student of the Forbidden');wlLog('🏔️ The hermit taught you the forbidden '+T.n+'. It took something out of you (health −15).','kg');}},
+   {text:'Leave the mountain',fn:function(){}}]);}
+// 35. war poets
+function wlPoet(){var wl=wlS();var ep=S.tw&&S.tw.ep&&S.tw.ep.length,lg=wl.leg.length;if(!wlWS()||!(ep||lg)||R()>0.2||!wlOnce('poet',2))return;var nm=ep?S.tw.ep[S.tw.ep.length-1][1]:S.name;
+  wlMod('🪶 A war poet','A travelling poet wants to write a ballad about "'+nm+'". "For a small gift, every inn from here to the sea will sing it."',[
+   {text:'💰 Pay the poet (2,000 ryō)',fn:function(){if((S.ryo||0)<2000)return;S.ryo-=2000;wl.fear=(wl.fear||0)+10;S.rep=(S.rep||0)+3;wlLog('🪶 The ballad of "'+nm+'" spreads from inn to inn. Enemies fear you more (fear '+wl.fear+').','good');}},
+   {text:'🤫 Ask them to stay silent',fn:function(){wlLog('🪶 You sent the poet away. Some warriors prefer to stay unknown.');}}]);}
+// 36. clan banners: the strongest colours make weak squads hesitate
+var _wlNC2=newCombat;newCombat=function(spec){var c=_wlNC2.apply(this,arguments);try{var tw=spec&&spec.tw;if(tw&&tw.foe&&wlWS()){var mt=TW_TIERP[gwClan(gwMine()).tr]||3,ft=TW_TIERP[gwClan(tw.foe).tr]||3,fear=(S.wl&&S.wl.fear)||0;if(mt-ft>=4||(fear&&R()<fear/100)){c.e.mods.push({k:'atk',v:-8,t:99,n:'Fears your banner',fight:1});c.log.push('🎌 '+c.e.name+' sees the '+twCN(gwMine())+' banner and falters.');}}}catch(e){}return c;};
+try{if(window.combatAPI)combatAPI.newCombat=newCombat;}catch(e){}
+// 38. scattered clans become bandits
+function wlBandits(){var f=S.tw&&S.tw.fall;if(!f||!wlWS())return;var L=Object.keys(f).filter(function(k){return f[k].how==='scatter';});if(!L.length||R()>0.25||!wlOnce('band'))return;var k=pickA(L),nm=twCN(k),en=twEnemy(k,{lv:-2});
+  wlMod('🏴 Bandits on your roads','Survivors of the scattered '+nm+' clan have turned bandit. They burn a village on your land and rob your caravans.',[
+   {text:'⚔️ Hunt them down',fn:function(){wlFight('Bandit hunt: the last of the '+nm,en,function(){S.ryo=(S.ryo||0)+1200;wlLog('🏴 You broke the '+nm+' bandits and took back the stolen goods.','good');},function(){S.ryo=Math.max(0,(S.ryo||0)-1500);wlLog('🏴 The '+nm+' bandits got away with your caravan.','bad');},{lethal:true});}},
+   {text:'🎌 Offer them your banner (3,000 ryō)',fn:function(){if((S.ryo||0)>=3000){S.ryo-=3000;var wl=wlS();wl.ban=(wl.ban||0)+1;wlLog('🎌 The '+nm+' survivors swore to your banner. Your clan grows stronger.','good');}else wlLog('🎌 You could not pay them. They went back to the roads.','bad');}}]);}
+var _wlXH3=twExtraHTML;twExtraHTML=function(){var h=_wlXH3.apply(this,arguments);try{var wl=S.wl||{},me=gwMine(),c=gwClan(me),rel=Object.keys(WL_REL).filter(function(k){return wlRelicOf(k)===me;});
+  h+='<h3>🎌 Your banner</h3><div class="card muted"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:'+esc(c.c||'#888')+';vertical-align:middle"></span> '+esc(twCN(me))+' · '+(GW_TIER[c.tr]||GW_TIER.normal)[0]+(wl.fear?' · 🪶 fear '+wl.fear:'')+((wl.out||[]).length?' · 🏠 outcasts '+wl.out.length:'')+(wl.ban?' · 🏴 sworn bandits '+wl.ban:'')+
+   (rel.length?'<br>Sacred relics: '+rel.map(function(k){return WL_REL[k][0]+' '+esc(WL_REL[k][1])+(k!==me?' (stolen)':'');}).join(', '):'')+'<br>Weaker clans falter when they see a much stronger banner.</div>';}catch(e){}return h;};
+function wlYear(){if(!S||!S.alive)return;wlS();wlLegYear();wlYoung();wlTablet();if(!wlWS())return;wlAshina();wlOutcast();wlRelicYear();wlRonin();wlHermit();wlPoet();wlBandits();wlCamp();wlFamine();wlEyeHunt();wlPen();wlPenYear();wlHunters();wlCourt();wlScandal();wlSpySib();wlCivil();wlDebt();(twS().wars||[]).forEach(function(w){if(!w.end){wlMercYear(w);wlTruce(w);}});}
 var _wlAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_wlAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wlYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
-var WL={S:wlS,year:wlYear,camp:wlCamp,firstKill:wlFirstKill,funeral:wlFuneral,famine:wlFamine,truce:wlTruce,night:wlNightRaid,kidnap:wlKidnap,kidBack:wlKidBack,buyMerc:wlBuyMerc,legend:wlLegend,eyeHunt:wlEyeHunt,pen:wlPen,penYear:wlPenYear,defect:wlDefect,hunters:wlHunters,court:wlCourt,scandal:wlScandal,spySib:wlSpySib,civil:wlCivil,debt:wlDebt,scroll:wlScroll};
+var WL={S:wlS,year:wlYear,camp:wlCamp,firstKill:wlFirstKill,funeral:wlFuneral,famine:wlFamine,truce:wlTruce,night:wlNightRaid,kidnap:wlKidnap,kidBack:wlKidBack,buyMerc:wlBuyMerc,legend:wlLegend,eyeHunt:wlEyeHunt,young:wlYoung,tablet:wlTablet,ashina:wlAshina,outcast:wlOutcast,relicSteal:wlRelicSteal,relicOf:wlRelicOf,ronin:wlRonin,hermit:wlHermit,poet:wlPoet,bandits:wlBandits,pen:wlPen,penYear:wlPenYear,defect:wlDefect,hunters:wlHunters,court:wlCourt,scandal:wlScandal,spySib:wlSpySib,civil:wlCivil,debt:wlDebt,scroll:wlScroll};
 window.WL=WL;TW_API.end=twEnd;TW_API.fight=TW_API.fight;if(window.ShinobiLife)window.ShinobiLife.wl=WL;
 
 /* ---------- Goals, achievements, hall of fame, New Game+ (legacy.js, v0.5.142+): coordinator ideas 9-12, Tiku said "Build" ----------

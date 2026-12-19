@@ -28,5 +28,14 @@ for(let i=0;i<20;i++){S.wl.y={};ev('wlCourt()');flush();}const o=T.offer();
 ev("khIsHead=function(){return true}");let w3=T.start('hyuga','feud')||T.S().wars[0];if(w3){T.S().ap=3;S.ryo=100000;T.op(w3.id,'hire');flush();}
 for(let i=0;i<40;i++){S.wl.y={};ev('wlCivil()');ev('wlDebt()');ev('wlSpySib()');ev('wlScandal()');flush();}
 console.log('part 2: letters (friendship '+S.wl.pen.b+'), defect '+born+'→'+M.mine()+', hunters, court x'+(S.wl.court==null?'-':S.wl.court)+', assassins, civil war, blood debt '+(S.wl.debt?S.wl.debt.done||'owed':'none')+': OK');
+// part 3
+S=life('clan_uchiha',20,50);S.kg=S.kg||{};S.kg.kg_sharingan={stage:1,mastery:0};for(let i=0;i<20&&!S.wl.tab;i++)ev('wlTablet()'),flush();if(!S.wl.tab)fail('tablet not read');
+let w4=T.start('senju','canon');if(!w4)w4=T.S().wars[0];if(w4.al.indexOf('hagoromo')<0)w4.al.push('hagoromo');T.S().ap=3;if(T.canOp(w4,'form'))fail('formation blocked: '+T.canOp(w4,'form'));T.op(w4.id,'form');flush();
+if(!L.relicSteal(w4))fail('relic steal');if(L.relicOf('senju')!=='uchiha')fail('relic owner');
+for(let i=0;i<60;i++){S.wl.y={};S.age=16+(i%20);['wlAshina','wlOutcast','wlRelicYear','wlRonin','wlHermit','wlPoet'].forEach(f=>ev(f+'()'));flush();}
+T.S().fall={nara:{how:'scatter',y:-20}};for(let i=0;i<20;i++){S.wl.y={};ev('wlBandits()');flush();}
+S.by=-30;S.age=45;S.village='village_konoha';for(let i=0;i<20&&!S.wl.yg;i++){ev('wlYoung()');flush();}if(!S.wl.yg)fail('never met young Hiruzen & co (year '+ev('curYear()')+')');
+const hb=T.html();if(!/Your banner/.test(hb))fail('banner html');
+console.log('part 3: tablet lv '+S.wl.tab+', formation, relic stolen, Tobirama\'s students ('+S.wl.yg+'), outcasts '+((S.wl.out||[]).length)+', ronin '+(S.wl.ronin||0)+', fear '+(S.wl.fear||0)+': OK');
 S=life('clan_uchiha',8,10);for(let i=0;i<25&&S.alive&&ev('curYear()')<0;i++){G.ageUp();flush();}JSON.parse(JSON.stringify(S.wl));
 console.log('SMOKE-WSLIFE OK');

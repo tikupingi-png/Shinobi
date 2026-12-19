@@ -1,3 +1,16 @@
+## v0.5.146 — Warring States life, part 3: legends (ideas 14-18, 26, 30, 31, 35, 36, 38)
+- 🍃 Tobirama's students (Founding era, if you were born in the Warring States): meet the young Hiruzen, Danzō, Koharu and Homura and take one under your wing ("Teacher of the Third" for Hiruzen).
+- 🪨 The Uchiha stone tablet under the Naka Shrine: what you can read depends on your eyes (Sharingan, Mangekyō, Rinnegan). The Rinnegan reveals the trap.
+- 🌀 Ashina Uzumaki teaches you sealing jutsu if your clan is a friend of Uzushio.
+- 🛡️ Joint battle formation (war action): fight as one army with your pact allies (Hagoromo with the Uchiha, Sarutobi with the Senju...) for a big push.
+- 🏠 Senju and Uchiha outcasts at your gate: take them in (your side grows stronger), turn them away, or hand them back.
+- Sacred relics: 🪨 the Uchiha tablet, 📿 the Senju necklace, 👹 the Uzumaki masks, 🧿 the Hyūga seal scroll, ⚙️ the Hagoromo rods. Steal one in a night raid; thieves come for yours. Holding a relic lifts morale; losing yours hurts.
+- 🎋 Wandering ronin challenge you to duels for fame.
+- 🏔️ Mountain hermits teach a forbidden art for 20,000 ryō and some of your health.
+- 🪶 War poets sing about your battlefield name; pay them and enemies fear you more.
+- 🎌 Clan banners: weaker clans falter when they see a much stronger clan's banner. The War tab shows your banner, relics, outcasts and sworn men.
+- 🏴 Clans you scattered become bandits on your roads: hunt them down or take them under your banner.
+
 ## v0.5.145 — Eye inheritance log and eye bonding
 - 👁️ Eye inheritance log: every child's card (People tab) shows the eyes in their blood and the story behind them: who in your line carried them, at what age, and how they awakened (for example "Kenji (your grandparent, at 13: watching a friend fall) → you (at 9: …)"). Gifted eyes show who gave them. The record passes down every generation.
 - 👁️ Eye bonding: a transplanted eye grows into you a little every year (faster when you win fights). At bond 25, 50, 75 and 100 you get a vision from the old owner's memories, plus a reward: mastery, +1 eye mastery level, half transplant strain, and at 100 the eye is fully yours. See it on Clan → Bloodline.
