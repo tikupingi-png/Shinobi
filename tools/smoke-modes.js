@@ -5,7 +5,7 @@ function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:
 const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[]},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,CB=G.combat,M=G.modes;const fail=m=>{console.error('SMOKE-MODES FAIL: '+m);process.exit(1);};
-const fightWith=(tid,setup)=>{const c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.e.hp=c.e.maxhp=999999;if(setup)setup(c);const L=CB.legal(c,c.p).map(x=>x.id);return {c,L};};
+const fightWith=(tid,setup)=>{const c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.e.hp=c.e.maxhp=999999;c.outmatched=false;if(setup)setup(c);const L=CB.legal(c,c.p).map(x=>x.id);return {c,L};};
 // Lightning Chakra Mode from Lightning mastery 4
 G.newLife({name:'K',clan:'clan_yotsuki',village:'village_kumo',sex:'m',by:40});let S=G.state();S.age=20;S.rank='chunin';S.level=40;G.mt.ensure();S.mast.lightning.lv=4;G.ageUp();
 if(!S.learned.st_mode_lightning)fail('no Lightning Chakra Mode at mastery 4');

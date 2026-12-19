@@ -39,7 +39,7 @@ function mdYear(){if(!S||!S.alive)return;var m=mdS(),y=curYear();
   // jinchūriki: rare at birth in a village with a beast, or chosen by the Kage
   // jinchūriki hosting moved to bijuu.js (bjHostRoll): birth / chosen by the Kage, blocked in the Warring States
   if(typeof bjHostRoll==='function')bjHostRoll();
-  if(S.jin){S.jin.bond=clamp((S.jin.bond||0)+2,0,100);if(S.jin.bond>=80&&!S.learned.st_bijuu_bomb)mdUnlock(['st_bijuu_bomb'],'🦊 The '+S.jin.b+' finally trusts you. Together you can take full Tailed Beast Mode and fire a Tailed Beast Bomb.');}
+  // bond growth and the jinchūriki tree (V2, Partial, Full, Bijūdama) are in bijuu.js (bjHostYear / bjPath)
 }
 var _mdAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_mdAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{mdYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* talk with your tailed beast (menu, once a year) */
@@ -58,7 +58,7 @@ var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var
       c.log.push('🦊 '+(f.isP?'You take':f.name+' takes')+' '+(v===3?'full Tailed Beast Mode':'Version '+v)+' (+'+Math.round((mult-1)*100)+'% damage'+(v===3?', chakra shield':'')+').');}}
   else if(f.mode&&had===f.mode&&!c.over){var m=f.mode;
     if(m.gather){m.gather=0;addMod(f,'dodge',25,5);f.sageOn=1;c.log.push('🐸 Sage Mode: '+(f.isP?'your':f.name+'’s')+' eyes ring with orange. +50% damage for 5 turns.');}
-    else{m.t--;if(m.k==='bijuu'&&m.v<3&&R()<(m.v===1?0.2:0.1)){var d=Math.round(f.maxhp*0.06);f.hp=Math.max(1,f.hp-d);c.log.push('🦊 The beast’s chakra burns out of control (-'+d+' HP).');}}
+    else{m.t--;if(m.k==='bijuu'&&m.v<3&&!m.part&&R()<(f.isP&&typeof bjLoseCh==='function'?bjLoseCh(m.v):(m.v===1?0.2:0.1))){var d=Math.round(f.maxhp*0.06);f.hp=Math.max(1,f.hp-d);c.log.push('🦊 The beast’s chakra burns out of control (-'+d+' HP).');}}
     if(m.t<=0){f.mode=null;f.sageOn=0;c.log.push('💨 '+(f.isP?'Your':f.name+'’s')+' '+({lightning:'Lightning Chakra Mode',sage:'Sage Mode',bijuu:'Tailed Beast Mode'})[m.k]+' fades.');}}
   return r;};
 var _mdDD=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var m=att&&att.mode,p=power;

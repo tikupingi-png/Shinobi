@@ -1,3 +1,12 @@
+## v0.5.123 — Tailed beasts, part 3: mindscapes, paths and the jinchūriki tree
+- 🦊 Mindscape (☰ Talk with your beast): each of the 9 beasts has its own mindscape and personality, with lines that change as your bond grows.
+- Hostile phase (start): +25% chakra and regeneration in every fight, but villagers fear you, Shukaku keeps you from sleeping, and at low HP you may go berserk in a cloak you can't control.
+- Force path: once a year, fight your beast in your mind (tug-of-war). Each win rips more chakra out (Version 2, then Partial Transformation); the beast resents it.
+- Bond path: talk every year. Bond 40 unlocks Version 2, 60 Partial Transformation; at bond 85+ the beast tells you its true name: Full Bijū Mode, Tailed Beast Bomb, no loss of control, and it breaks you out of every genjutsu.
+- New 🦊 Jinchūriki tree branch: Version 1 → Version 2 → Partial Transformation → Full Bijū Mode → Tailed Beast Bomb, plus one jutsu per beast (Drilling Air Bullet, Blue Fire Claws, Coral Palm, Scorching Stream Rock, Steam-Powered Charge, Corrosive Acid Slime, Blinding Scale Powder, Octopus Ink Spray, Chakra Arms).
+- Each beast gives its own fight bonus (Kurama regeneration, Shukaku sand shield, Gyūki extra HP, Chōmei dodge...).
+- Old saves: a full-mode jinchūriki keeps full mode and learns the beast's name. Fixed smoke-modes so it tests full mode again.
+
 ## v0.5.122 — World map: clans in the Warring States, villages after
 - The 500-tile map stays in every era. Clan territories, clan crests, clan raids and clan diplomacy only show during the Warring States.
 - From the Founding era on, the same tiles show villages and nations instead: each tile is held by a hidden village (Leaf 葉, Sand 砂, Mist 霧, Stone 岩, Cloud 雲, Rain, Grass, Waterfall, Sound from year 50, Snow, Uzushio until it falls) or is a land with no hidden village. Tiles lost or won in village wars change colour.

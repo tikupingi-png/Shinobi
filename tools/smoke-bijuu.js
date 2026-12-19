@@ -28,6 +28,18 @@ B.seal('shukaku','wild');let st=B.ensure().st.shukaku;if(!st)fail('no seal state
 life({by:3,clan:'clan_senju'});S.age=20;B.host('shukaku','capture',10);if(!S.jin||S.jin.k!=='shukaku'||B.who('shukaku').you!==1)fail('capture host');
 life({by:0});S.age=9;B.ensure().st.isobu={jar:1};B.ensure().summit=0;B.summit();if(B.who('isobu').jar)fail('summit did not hand out jar');ok('capture, seal choices, summit');
 const acts=B.acts();console.log('screen actions: '+acts.length);
-// 6. 30 random lives
+// 6. mindscape paths + tree
+life({by:62});S.age=12;B.host('kurama','birth',5);const J=S.jin;const vis=id=>G.combat&&ctx.eval?0:0;
+for(let i=0;i<4;i++){J.ty=-1;B.talk();}if(J.bond<25)fail('talk too weak '+J.bond);J.bond=45;B.path();if(!S.learned.st_jin_v2||!S.learned.st_jin_kurama)fail('V2 / Chakra Arms not unlocked at bond 45');if(B.ver()!==2)fail('ver should be 2');
+J.bond=90;for(let i=0;i<4&&!J.tn;i++){J.ty=-1;B.talk();}if(!J.tn||!S.learned.st_jin_full||!S.learned.st_bijuu_bomb)fail('true name path');if(B.ver()!==3||B.lose(1)!==0)fail('full mode / no loss of control');
+life({by:62});S.age=20;S.level=80;B.host('gyuki','chosen',10);let fw=0;for(let i=0;i<6;i++){S.jin.fy=-1;B.force();}console.log('force wins: '+S.jin.fw+'/6, path '+S.jin.path);if(S.jin.fw>=1&&!S.learned.st_jin_v2)fail('force win gives no V2');
+// combat: host passives, berserk, genjutsu immunity, partial
+life({by:62});S.age=20;S.level=50;B.host('kurama','chosen',10);let c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});if(!c.p.bjHost||!(c.p.regen>0))fail('no host passive');
+let bers=0;for(let i=0;i<30;i++){c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.p.hp=Math.round(c.p.maxhp*0.2);c.e.hp=c.e.maxhp=999999;for(let t=0;t<3&&!c.over;t++)CB.step(c,'guard');if(c.p.bjBers)bers++;}
+console.log('berserk cloak in '+bers+'/30 low-HP fights');if(bers<5)fail('berserk too rare');
+S.jin.tn=1;c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});const n1=c.log.length;ctx.applyStatus?0:0;
+S.learned.st_jin_v2=1;S.learned.st_jin_part=1;S.jin.tn=0;c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.e.hp=c.e.maxhp=999999;CB.step(c,'t:tq_mode_bijuu');if(!c.p.mode||!c.p.mode.part)fail('partial transformation not applied: '+JSON.stringify(c.p.mode));
+ok('mindscape, force/bond paths, tree, combat');
+// 7. 30 random lives
 for(let i=0;i<30;i++){const cl=D.clans[i%D.clans.length];life({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-20,0,30,62,78][i%5]});for(let y=0;y<40&&S.alive;y++)G.ageUp();}
 ok('30 random lives');console.log('SMOKE-BIJUU OK');

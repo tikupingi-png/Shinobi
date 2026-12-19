@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.122';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.123';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9518,7 +9518,7 @@ function mdYear(){if(!S||!S.alive)return;var m=mdS(),y=curYear();
   // jinchūriki: rare at birth in a village with a beast, or chosen by the Kage
   // jinchūriki hosting moved to bijuu.js (bjHostRoll): birth / chosen by the Kage, blocked in the Warring States
   if(typeof bjHostRoll==='function')bjHostRoll();
-  if(S.jin){S.jin.bond=clamp((S.jin.bond||0)+2,0,100);if(S.jin.bond>=80&&!S.learned.st_bijuu_bomb)mdUnlock(['st_bijuu_bomb'],'🦊 The '+S.jin.b+' finally trusts you. Together you can take full Tailed Beast Mode and fire a Tailed Beast Bomb.');}
+  // bond growth and the jinchūriki tree (V2, Partial, Full, Bijūdama) are in bijuu.js (bjHostYear / bjPath)
 }
 var _mdAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_mdAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{mdYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* talk with your tailed beast (menu, once a year) */
@@ -9537,7 +9537,7 @@ var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var
       c.log.push('🦊 '+(f.isP?'You take':f.name+' takes')+' '+(v===3?'full Tailed Beast Mode':'Version '+v)+' (+'+Math.round((mult-1)*100)+'% damage'+(v===3?', chakra shield':'')+').');}}
   else if(f.mode&&had===f.mode&&!c.over){var m=f.mode;
     if(m.gather){m.gather=0;addMod(f,'dodge',25,5);f.sageOn=1;c.log.push('🐸 Sage Mode: '+(f.isP?'your':f.name+'’s')+' eyes ring with orange. +50% damage for 5 turns.');}
-    else{m.t--;if(m.k==='bijuu'&&m.v<3&&R()<(m.v===1?0.2:0.1)){var d=Math.round(f.maxhp*0.06);f.hp=Math.max(1,f.hp-d);c.log.push('🦊 The beast’s chakra burns out of control (-'+d+' HP).');}}
+    else{m.t--;if(m.k==='bijuu'&&m.v<3&&!m.part&&R()<(f.isP&&typeof bjLoseCh==='function'?bjLoseCh(m.v):(m.v===1?0.2:0.1))){var d=Math.round(f.maxhp*0.06);f.hp=Math.max(1,f.hp-d);c.log.push('🦊 The beast’s chakra burns out of control (-'+d+' HP).');}}
     if(m.t<=0){f.mode=null;f.sageOn=0;c.log.push('💨 '+(f.isP?'Your':f.name+'’s')+' '+({lightning:'Lightning Chakra Mode',sage:'Sage Mode',bijuu:'Tailed Beast Mode'})[m.k]+' fades.');}}
   return r;};
 var _mdDD=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){var m=att&&att.mode,p=power;
@@ -18403,7 +18403,7 @@ function bjCalamity(){var b=bjS(),y=bjY(),me=bjMyReg();if(b.cal[y])return;
   stModal(d.e+' The '+d.n+' is here!',d.form.charAt(0).toUpperCase()+d.form.slice(1)+' walks out of '+bjLM(me)+' straight into '+where+'.'+(rem==='foe'?' It remembers you and roars with hate.':rem==='friend'?' It sniffs the air as if it knows you.':'')+' What do you do?',ch);}
 function bjNote(k,what){var b=bjS();b.hist=b.hist||[];b.hist.push({y:bjY(),k:k,w:what});if(b.hist.length>40)b.hist.shift();}
 /* a wild beast as an enemy: S-tier, a lot of HP, its own power */
-function bjBeastFoe(k,lvAdj){var d=BJ_D[k],e=stEnemy(d.n+' '+d.tn,null,'S',(lvAdj||0)+d.t*2);e.name=d.e+' '+d.tn+' the '+d.n;e.beast=k;e.hpX=1.5+d.t*0.15;return e;}
+function bjBeastFoe(k,lvAdj,mind){var d=BJ_D[k],e=stEnemy(d.n+' '+d.tn,null,'S',(lvAdj||0)+(mind?0:d.t*2));e.name=d.e+' '+d.tn+' the '+d.n;e.beast=k;e.hpX=mind?1+d.t*0.04:1.5+d.t*0.15;return e;}
 function bjFightBeast(k,why,win,lose){var d=BJ_D[k];fight({kind:'duel',rank:'S',title:d.e+' '+d.tn+' the '+d.n,enemy:bjBeastFoe(k,why==='drive'?-6:0),lethal:false,bj:k,
   onEnd:function(r){try{if(r==='win')win();else if(lose)lose();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 var _bjEF=enemyFighter;enemyFighter=function(en){var f=_bjEF.apply(this,arguments);if(en&&en.beast&&en.hpX){f.maxhp=Math.round(f.maxhp*en.hpX);f.hp=f.maxhp;}return f;};
@@ -18429,7 +18429,7 @@ var _bjMenu=menu;menu=function(){_bjMenu();var cl=$('m-close');if(!cl||!S)return
    track a wild beast or defeat an enemy host, then seal it into yourself, your child, a clanmate, your village, a jar, or let it go.
    Jarred beasts can be shared out at the first Five Kage Summit (years 7-12). */
 var BJ_TAIL2K={1:'shukaku',2:'matatabi',3:'isobu',4:'songoku',5:'kokuo',6:'saiken',7:'chomei',8:'gyuki',9:'kurama'};
-function bjFixJin(){if(S&&S.jin&&!S.jin.k){S.jin.k=BJ_TAIL2K[S.jin.n]||'kurama';}if(S&&S.jin){var j=S.jin;j.path=j.path||'hostile';j.ex=j.ex||[];j.resp=j.resp||0;j.fw=j.fw||0;j.b=BJ_D[j.k].n;j.n=BJ_D[j.k].t;}}
+function bjFixJin(){if(S&&S.jin&&!S.jin.k){S.jin.k=BJ_TAIL2K[S.jin.n]||'kurama';if(S.learned&&S.learned.st_bijuu_bomb){S.jin.tn=1;S.jin.path='bond';['st_jin_v2','st_jin_part','st_jin_full'].forEach(function(id){S.learned[id]=1;});}}if(S&&S.jin){var j=S.jin;j.path=j.path||'hostile';j.ex=j.ex||[];j.resp=j.resp||0;j.fw=j.fw||0;j.b=BJ_D[j.k].n;j.n=BJ_D[j.k].t;}}
 function bjVilBeasts(v,y){return BJ_K.filter(function(k){var w=bjWho(k,y);return !w.you&&!w.wild&&!w.aka&&!w.jar&&w.vil===v;});}
 function bjMakeHost(k,how,bond){var d=BJ_D[k],y=bjY(),b=bjS();if(bjWS())return false;
   if(bjRemembers(k)==='friend')bond=(bond||0)+30;
@@ -18479,6 +18479,101 @@ function bjSummit(){var b=bjS(),y=bjY();if(b.summit||y<7||y>12)return;var jar=BJ
    {text:'🏯 Keep them for '+vname(S.village&&S.village!=='village_none'?S.village:'village_konoha'),fn:function(){var v=S.village&&S.village!=='village_none'?S.village:'village_konoha';jar.forEach(function(k){b.st[k]={host:'',vil:v};});S.rep=(S.rep||0)+10;b.fear=(b.fear||0)+jar.length;log('🏯 You keep the beasts for '+vname(v)+'. The other Kage leave the summit angry and afraid.','info');}},
    {text:'💰 Sell them to the highest bidders',fn:function(){jar.forEach(function(k){b.st[k]={host:'',vil:pickA(['village_suna','village_kumo','village_kiri','village_iwa','village_taki'])};});S.ryo=(S.ryo||0)+jar.length*50000;log('💰 You sell the beasts for '+fmt(jar.length*50000)+' ryō. Kage whisper that you put a price on living weapons.','info');}}]);}
 function bjTen(){}
+/* ---------- Part 3: mindscapes, hostile / force / bond paths, jinchūriki skill tree ----------
+   Hostile phase (default): big passive chakra + regen, village fear, berserk cloak when HP drops low in a fight.
+   Force path: beat your beast in a mindscape boss duel (once a year) to rip its chakra out: Version 2, then Partial Transformation.
+   Bond path: talk every year; bond 40 Version 2, 60 Partial, then it tells you its true name: Full Bijū Mode, Bijūdama,
+   and it breaks you out of any genjutsu. Tree (branch 'jin'): Tailed Beast Mode (V1) → V2 → Partial → Full → Bijūdama + the beast's own jutsu. */
+var BJ_T={
+ tq_jin_shukaku:['Shukaku: Drilling Air Bullet','wind',1700,'staggered',0.6,'Shukaku puffs up and spits a huge ball of compressed air.'],
+ tq_jin_matatabi:['Matatabi: Blue Fire Claws',null,1600,'burning',0.8,'Claws of blue cat-fire that keep burning.'],
+ tq_jin_isobu:['Isobu: Coral Palm','water',1500,'bound',0.7,'Coral grows over the target and locks it in place.'],
+ tq_jin_songoku:['Son Gokū: Scorching Stream Rock',null,1800,'burning',0.8,'Spits a rain of molten lava rocks.'],
+ tq_jin_kokuo:['Kokuō: Steam-Powered Charge',null,1800,'staggered',0.7,'A steam-boosted ramming charge with the strength of a horse.'],
+ tq_jin_saiken:['Saiken: Corrosive Acid Slime',null,1600,'poisoned',0.8,'Bubbles of acid that eat through armour and skin.'],
+ tq_jin_chomei:['Chōmei: Blinding Scale Powder','wind',1200,'blinded',0.8,'Six wings beat a cloud of glittering scale powder into the enemy’s eyes.'],
+ tq_jin_gyuki:['Gyūki: Octopus Ink Spray','water',1300,'blinded',0.75,'A wall of black ink, then eight tails strike from inside it.'],
+ tq_jin_kurama:['Kurama: Chakra Arms',null,1900,'bound',0.6,'Red chakra arms grab the enemy from far away and slam them down.']};
+(function(){Object.keys(BJ_T).forEach(function(id){var x=BJ_T[id];if(!D.techs[id])D.techs[id]={n:x[0],r:'S',t:'ninjutsu',na:x[1],c:180,cd:4,e:[{k:'d',p:x[2],s:'ninjutsu'},{k:'t',s:x[3],c:x[4],t:2}],p:x[2],g:'off',cl:'canon',o:1,x:1,d:x[5]+' Jinchūriki of this beast only.'};});
+  OPEN_BR.jin='🦊 Jinchūriki';
+  var mk=function(id,name,req,tech,txt,ord){var n=OPEN_BY_ID[id];if(n){n.branch='jin';n.bj=1;n.requires=req;n.bjo=ord;return;}n={id:id,type:'technique',name:name,rank:'S',branch:'jin',technique_ids:tech?[tech]:[],requires:req,requirements:{min_level:1,min_stats:{}},sp_cost:0,open:1,src:'bijuu',bj:1,bjo:ord,effects:txt?[{text:txt}]:[]};OPEN_NODES.push(n);OPEN_BY_ID[id]=n;};
+  mk('st_mode_bijuu','Tailed Beast Mode (Version 1 Cloak)',[],'tq_mode_bijuu',null,1);
+  mk('st_jin_v2','Version 2 Cloak',['st_mode_bijuu'],null,'Tailed Beast Mode becomes Version 2: +45% damage.',2);
+  mk('st_jin_part','Partial Transformation',['st_jin_v2'],null,'Version 2 grows into a partial beast body: +52% damage and a chakra shield.',3);
+  mk('st_jin_full','Full Bijū Mode',['st_jin_part'],null,'Full Bijū Mode: +60% damage, a big chakra shield and no loss of control.',4);
+  mk('st_bijuu_bomb','Tailed Beast Bomb (Bijūdama)',['st_jin_full'],'tq_bijuu_bomb',null,5);
+  BJ_K.forEach(function(k){mk('st_jin_'+k,BJ_T['tq_jin_'+k][0],['st_mode_bijuu'],'tq_jin_'+k,null,6);});})();
+function bjMine(n){return !n.id.indexOf('st_jin_')&&BJ_K.indexOf(n.id.slice(7))>=0;}
+var _bjVis=nodeVisible;nodeVisible=function(n){if(n&&n.bj){if(!S||!S.jin)return !!(S&&S.learned[n.id]);if(bjMine(n))return n.id.slice(7)===S.jin.k||S.jin.ex.indexOf(n.id.slice(7))>=0||!!S.learned[n.id];return true;}return _bjVis.apply(this,arguments);};
+var _bjBlock=nodeBlock;nodeBlock=function(n){if(n&&n.bj){if(S.learned[n.id])return 'learned';if(!S.jin)return 'Jinchūriki only';
+  return {st_jin_v2:'Bond 40, or beat your beast in the mindscape',st_jin_part:'Bond 60, or beat your beast twice',st_jin_full:'Learn your beast’s true name (bond path)',st_bijuu_bomb:'Learn your beast’s true name (bond path)'}[n.id]||'Bond 25 with your beast, or beat it once';}
+  return _bjBlock.apply(this,arguments);};
+var _bjPool=techPool;techPool=function(rk){return _bjPool.apply(this,arguments).filter(function(id){return id.indexOf('tq_jin_')!==0;});};
+function bjGive(ids,why){var nw=ids.filter(function(id){return !S.learned[id];});if(!nw.length)return;mdUnlock(nw,why);}
+/* path unlocks, checked every year and after mindscape visits */
+function bjPath(){var j=S&&S.jin;if(!j)return;var d=BJ_D[j.k];
+  if(j.bond>=25||j.fw>=1)bjGive(['st_jin_'+j.k],d.e+' '+d.tn+' lends you its own power: '+BJ_T['tq_jin_'+j.k][0]+'.');
+  (j.ex||[]).forEach(function(k){bjGive(['st_jin_'+k],BJ_D[k].e+' Your second beast lends you '+BJ_T['tq_jin_'+k][0]+'.');});
+  if(j.bond>=40||j.fw>=1)bjGive(['st_jin_v2'],d.e+' The '+d.n+'’s chakra boils over your skin: Version 2 Cloak.');
+  if(j.bond>=60||j.fw>=2)bjGive(['st_jin_part'],d.e+' Bones and tails of chakra grow out of your cloak: Partial Transformation.');
+  if(j.tn)bjGive(['st_jin_full','st_bijuu_bomb'],d.e+' You and '+d.tn+' become one: Full Bijū Mode and the Tailed Beast Bomb.');
+  if(j.tn||j.bond>=40)j.path=j.tn?'bond':(j.path==='force'?'force':'hostile');}
+function bjVer(){if(!S||!S.jin)return 1;var L=S.learned;if(L.st_jin_full||(L.st_bijuu_bomb&&S.jin.tn))return 3;if(L.st_jin_v2||L.st_jin_part)return 2;return 1;}
+mdVer=function(){return bjVer();};
+/* chance per turn the cloak burns you (modes.js asks this) */
+function bjLoseCh(v){var j=S&&S.jin;if(!j)return v===1?0.2:0.1;if(j.tn)return 0;var p=v===1?0.2:0.1;return j.path==='force'?p*0.5:p;}
+/* talk lines: [hostile, warming, partner] */
+var BJ_LINES={
+ shukaku:['“Let me out and I’ll crush you first! Hyahaha!”','“You don’t sleep much, huh? Good. Neither do I.”','“Fine, fine. You’re not the worst brat I’ve been stuck in.”'],
+ matatabi:['“Please leave me be. I have had enough of humans for a while.”','“You are kinder than the last one. Thank you.”','“Let us burn together, partner.”'],
+ isobu:['“…Go away.”','“You… didn’t try to hurt me today. Okay.”','“I’ll hide you inside my shell. Always.”'],
+ songoku:['“I am the Great Sage of the Water Curtain Cave! Not your pet monkey!”','“Hmph. You remembered my title. Keep it up.”','“A brother-in-arms worthy of the Monkey King!”'],
+ kokuo:['“I have nothing to say to a jailer.”','“Your path is honest. I will watch it.”','“Run, and I will run beside you.”'],
+ saiken:['“Slurp… you’re not going to hurt me, are you?”','“You talked to me again! I like you, slurp!”','“Friends forever, slurp slurp!”'],
+ chomei:['“Boo! Ha, you jumped! Being sealed is so boring.”','“Lucky you, you’ve got the luckiest beast!”','“Let’s fly! Nothing can catch us!”'],
+ gyuki:['“A host who can’t control me is just a cage with legs.”','“Your training is getting better. Not bad.”','“We are a team. Fist bump.”'],
+ kurama:['“Hand yourself over to your hatred, brat. I will be waiting.”','“…Hmph. You keep coming back. Annoying.”','“Fine. Let’s show them what we can do… partner.”']};
+function bjTier(){var b=S.jin.bond;return S.jin.tn||b>=70?2:b>=35?1:0;}
+function bjTalk(){var j=S.jin,d=BJ_D[j.k];if(j.ty===S.age){toast('You already spoke with '+(j.tn?d.tn:'the '+d.n)+' this year.');return;}j.ty=S.age;
+  var g=ri(6,14)+(bjRemembers(j.k)==='friend'?4:0);if(j.path==='force')g=Math.round(g*0.6);j.bond=clamp(j.bond+g,0,100);bjMem(j.k,2);
+  if(j.bond>=85&&!j.tn){j.resp++;}
+  log(d.e+' Mindscape: '+BJ_LINES[j.k][bjTier()]+' (bond '+j.bond+'/100)','info');
+  if(!j.tn&&j.resp>=3){j.tn=1;bjMem(j.k,20);log(d.e+' “You have earned it. My name is '+d.tn+'.” The '+d.n+' tells you its true name. It will never let a genjutsu hold you again.','good');}
+  bjPath();save();render();}
+function bjForce(){var j=S.jin,d=BJ_D[j.k];if(j.fy===S.age){toast('You already fought your beast this year.');return;}j.fy=S.age;
+  fight({kind:'duel',rank:'S',title:d.e+' Tug-of-war with the '+d.n,enemy:bjBeastFoe(j.k,-6,1),lethal:false,bj:j.k,onEnd:function(r){try{
+    if(r==='win'){j.fw++;if(!j.tn)j.path='force';j.bond=clamp(j.bond-8,0,100);bjMem(j.k,-8);log(d.e+' You pin the '+d.n+' down in your mind and rip its chakra away. It snarls: “You’ll regret this.”','good');}
+    else{S.health=clamp(S.health-25,1,100);j.bond=clamp(j.bond-5,0,100);j.rage=(j.rage||0)+1;log(d.e+' The '+d.n+' throws you out of your own mind. You wake up shaking.','bad');}
+    bjPath();}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
+function bjMind(){if(!S||!S.jin)return;bjFixJin();var j=S.jin,d=BJ_D[j.k];
+  var h='<div class="card"><i>'+esc(d.mind)+'</i></div><div class="card">'+bar('Bond',j.bond,'#e8892f')+'<div class="muted">Path: '+({hostile:'😠 Hostile',force:'⚔️ Force',bond:'🤝 Bond (perfect jinchūriki)'})[j.path||'hostile']+
+    ' · '+(j.tn?'True name: <b>'+esc(d.tn)+'</b>':'True name unknown')+' · '+['','Version 1','Version 2','Full Bijū Mode'][bjVer()]+'<br>'+esc(d.n)+': '+esc(d.pers)+'.</div></div>';
+  if((j.ex||[]).length)h+='<div class="card muted">Also sealed in you: '+j.ex.map(function(k){return BJ_D[k].e+' '+esc(BJ_D[k].n);}).join(', ')+'</div>';
+  queueModal({title:d.e+' Your mindscape',html:h,choices:[{text:'💬 Talk with '+(j.tn?d.tn:'the '+d.n),fn:bjTalk},{text:'⚔️ Tug-of-war: fight it for its chakra',fn:bjForce},{text:'Close'}]});}
+mdTalk=function(){if(HEADLESS)return bjTalk();bjMind();};
+/* in fights: host passives, beast powers, berserk cloak, genjutsu immunity */
+var BJ_PAS={kurama:{regen:0.02},shukaku:{sh:0.1},isobu:{sh:0.08},matatabi:{atk:0.06},songoku:{atk:0.07},kokuo:{atk:0.06},saiken:{atk:0.05},chomei:{dodge:8},gyuki:{hp:0.12}};
+var _bjNC=newCombat;newCombat=function(spec){var c=_bjNC.apply(this,arguments);try{if(S&&S.jin&&c&&c.p){var p=c.p,j=S.jin;bjFixJin();
+  [j.k].concat(j.ex||[]).forEach(function(k,i){var x=BJ_PAS[k]||{},w=i?0.5:1;p.maxch=Math.round(p.maxch*(1+0.25*w));p.ch=Math.round(p.ch*(1+0.25*w));
+    if(x.hp){var a=Math.round(p.maxhp*x.hp*w);p.maxhp+=a;p.hp+=a;}if(x.atk)p.kgAtk+=x.atk*w;if(x.dodge)p.dodge+=x.dodge*w;if(x.sh){p.shield+=Math.round(p.maxhp*x.sh*w);p.shT=Math.max(p.shT||0,3);}if(x.regen)p.regen=(p.regen||0)+x.regen*w;});
+  p.regen=(p.regen||0)+0.015;p.bjHost=1;}}catch(e){if(window.SL_DEBUG)throw e;}return c;};
+var _bjET=endTurn;endTurn=function(c,f,o){_bjET.apply(this,arguments);try{var j=S&&S.jin;
+  if(f&&f.isP&&f.bjHost&&j&&!j.tn&&j.path!=='force'&&!f.bjBers&&f.hp>0&&f.hp<f.maxhp*0.25&&!(f.mode&&f.mode.k==='bijuu')&&R()<0.5){f.bjBers=1;
+    var v=j.bond>=40?2:1,heal=Math.round(f.maxhp*0.15);f.hp=Math.min(f.maxhp,f.hp+heal);f.mode={k:'bijuu',t:3,v:v,all:v===2?1.45:1.3};f.modeUsed=f.modeUsed||{};f.modeUsed.bijuu=1;
+    c.log.push(BJ_D[j.k].e+' The '+BJ_D[j.k].n+'’s chakra explodes out of you. You lose yourself in a berserk Version '+v+' cloak (+'+heal+' HP)!');S.bj.ramp=bjY();}}catch(e){if(window.SL_DEBUG)throw e;}};
+var _bjSts=dbvStatus;dbvStatus=function(c,att,def,fx){try{if(def&&def.isP&&S&&S.jin&&S.jin.tn){var id=stsId(fx.s);if(STS[id]&&STS[id].gen){c.log.push(BJ_D[S.jin.k].e+' '+BJ_D[S.jin.k].tn+' roars inside you and breaks the genjutsu.');return;}}}catch(e){}return _bjSts.apply(this,arguments);};
+var _bjDo=doAction;doAction=function(c,f,o,act){var r=_bjDo.apply(this,arguments);try{if(f&&f.isP&&act==='t:tq_mode_bijuu'&&f.mode&&f.mode.k==='bijuu'&&f.mode.v===2&&S.learned.st_jin_part&&!f.mode.part){f.mode.part=1;f.mode.all=1.52;f.shield+=Math.round(f.maxhp*0.15);f.shT=Math.max(f.shT,4);c.log.push('🦴 Chakra bones and tails form around you: Partial Transformation (+52%, shield).');}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+try{combatAPI.newCombat=newCombat;combatAPI.legal=legal;}catch(e){}
+/* yearly: hostile-phase fear and insomnia, rampage gossip, slow bond growth */
+function bjHostYear(){var j=S&&S.jin;if(!j)return;bjFixJin();var d=BJ_D[j.k],b=bjS();
+  if(j.path==='hostile'){j.bond=clamp(j.bond+1,0,100);
+    if(R()<0.3){S.happiness=clamp((S.happiness||50)-4,0,100);S.rep=Math.max(0,(S.rep||0)-2);log(d.e+' '+pickA(['Parents pull their kids away when you walk past.','Someone scratched “MONSTER” on your door.','Shopkeepers overcharge you and won’t meet your eyes.','The other kids won’t let you play with them.'])+' (being the '+d.n+' jinchūriki)','bad');}
+    if(j.k==='shukaku'&&R()<0.5){S.health=clamp(S.health-2,1,100);log('🦝 You barely sleep. If you do, Shukaku will take over.','bad');}}
+  else j.bond=clamp(j.bond+2,0,100);
+  if(b.ramp&&b.ramp===bjY()-1){b.ramp=0;S.rep=Math.max(0,(S.rep||0)-5);log(d.e+' People still talk about your berserk rampage last year.','bad');}
+  bjPath();}
+var _bjY4=bjYear;bjYear=function(){_bjY4();if(S&&S.alive)bjHostYear();};
+
 var _bjY2=bjYear;bjYear=function(){_bjY2();if(!S||!S.alive)return;bjFixJin();bjSummit();};
 
 /* the 500-tile map (gmap.js) draws the beasts: keep its tile markers inside the region this module says each beast roams */
@@ -18486,7 +18581,7 @@ function bjSyncMap(){try{if(typeof GW==='undefined'||!GW.tiles||typeof gwEnsure!
   BJ_K.forEach(function(k){var r=b.loc[k];if(!r)return;var t=g.bj[k]&&GW.byId[g.bj[k]];if(t&&t.nat===r)return;var L=GW.tiles.filter(function(q){return q.nat===r;});if(L.length)g.bj[k]=L[Math.floor(R()*L.length)].id;});}catch(e){if(window.SL_DEBUG)throw e;}}
 if(typeof gwYear==='function'){var _bjGW=gwYear;gwYear=function(){var r=_bjGW.apply(this,arguments);bjSyncMap();return r;};}
 var _bjY3=bjYear;bjYear=function(){_bjY3();bjSyncMap();};
-BJ={D:BJ_D,K:BJ_K,ensure:bjS,syncMap:bjSyncMap,ws:bjWS,who:bjWho,wild:bjWild,canon:bjCanon,reg:bjMyReg,wander:bjWander,news:bjNews,calamity:bjCalamity,year:bjYear,mem:bjMem,screen:bjScreen,foe:bjBeastFoe,host:bjMakeHost,hostRoll:bjHostRoll,apex:bjApex,seal:bjSealChoice,track:bjTrack,hunt:bjHuntHost,acts:bjActs,summit:bjSummit,vil:bjVilBeasts};
+BJ={D:BJ_D,K:BJ_K,ensure:bjS,syncMap:bjSyncMap,ws:bjWS,who:bjWho,wild:bjWild,canon:bjCanon,reg:bjMyReg,wander:bjWander,news:bjNews,calamity:bjCalamity,year:bjYear,mem:bjMem,screen:bjScreen,foe:bjBeastFoe,host:bjMakeHost,hostRoll:bjHostRoll,apex:bjApex,seal:bjSealChoice,track:bjTrack,hunt:bjHuntHost,acts:bjActs,summit:bjSummit,mind:bjMind,talk:bjTalk,force:bjForce,path:bjPath,ver:bjVer,lose:bjLoseCh,vil:bjVilBeasts};
 window.BJ=BJ;
 
 /* ---------- Found your own clan (ownclan.js, v0.5.120): Tiku's master spec §4 + approved ideas 12-14 ----------
