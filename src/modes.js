@@ -37,9 +37,8 @@ function mdYear(){if(!S||!S.alive)return;var m=mdS(),y=curYear();
     if(tr.n>=3){delete m.train;m.sage=1;mdUnlock(['st_mode_sage'],'🐸 Orange pigment rings your eyes. You have mastered Sage Mode at '+tr.where+'.');}
     else log('🐸 Sage training, year '+tr.n+' of 3. You sit still under the waterfall and feel the world breathe.','info');}
   // jinchūriki: rare at birth in a village with a beast, or chosen by the Kage
-  var vb=MD_BEAST[S.village];
-  if(!S.jin&&vb&&!m.jinRoll&&S.age<=1){m.jinRoll=1;if(R()<0.03){S.jin={b:vb[0],n:vb[1],bond:5,y:y};mdUnlock(['st_mode_bijuu'],'🦊 As a baby you were made a jinchūriki: the '+vb[0]+' is sealed inside you. People in the village stare at you.');S.rep=Math.max(0,S.rep-5);}}
-  if(!S.jin&&vb&&(RANK_IDX[S.rank]||0)>=3&&S.rep>=60&&S.age>=16&&R()<0.02){S.jin={b:vb[0],n:vb[1],bond:15,y:y};mdUnlock(['st_mode_bijuu'],'🦊 The old jinchūriki has died. The Kage chooses you to carry the '+vb[0]+'.');}
+  // jinchūriki hosting moved to bijuu.js (bjHostRoll): birth / chosen by the Kage, blocked in the Warring States
+  if(typeof bjHostRoll==='function')bjHostRoll();
   if(S.jin){S.jin.bond=clamp((S.jin.bond||0)+2,0,100);if(S.jin.bond>=80&&!S.learned.st_bijuu_bomb)mdUnlock(['st_bijuu_bomb'],'🦊 The '+S.jin.b+' finally trusts you. Together you can take full Tailed Beast Mode and fire a Tailed Beast Bomb.');}
 }
 var _mdAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_mdAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{mdYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};

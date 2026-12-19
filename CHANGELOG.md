@@ -1,3 +1,13 @@
+## v0.5.120 — Tailed beasts, part 1-2: wild bijū + becoming a jinchūriki
+- New src/bijuu.js: all 9 canon tailed beasts (Shukaku to Kurama) with home regions, canon hosts by year (Mito, Kushina, Naruto, Gaara, Yugito, Yagura, Rōshi, Han, Utakata, Fū, Blue B, Killer B), Akatsuki capture years and freed beasts after the Fourth War.
+- Wild beasts wander region to region every year; the 500-tile map's beast markers now follow them (and sealed beasts sit at their real village).
+- 📰 Beast sightings in the yearly news, one year before a beast reaches your land (idea 18).
+- Calamity events when a wild beast enters your land: evacuate, fortify, drive it off (boss fight), bind it with Wood Release, or speak to it by name if it remembers you. Beasts remember what you did (idea 19, first part).
+- Warring States: all nine roam free and nobody can become a jinchūriki.
+- Becoming a jinchūriki (Founding era+): chosen at birth if your village holds a beast, chosen by the Kage later, or at Apex power (Wood Release, Eternal Mangekyō, Rinnegan, grandmaster sealing) track a wild beast or hunt an enemy host. Then seal it into yourself, your child, a clan volunteer, your village, a jar, or let it go.
+- First Five Kage Summit (years 7-12): share jarred beasts out, keep them, or sell them.
+- ☰ 🐾 Tailed beasts screen: where each beast is, who holds it, how it remembers you.
+
 ## v0.5.119 — Family life: ❤ Make Love, name your child, twins, personalities, family dinner
 - ❤ Make Love: a new button in your spouse's 💬 Interact panel (married, both 18+, 1 talk). The button shows your chance of a child (bond and age matter). At most one pregnancy a year; natural births still happen.
 - 👶 Name your child: every birth opens a pop-up where you type the first name (🎲 = random Japanese name) and see the baby's blood (50/50 from both parents), bloodline potential, traits and personality.

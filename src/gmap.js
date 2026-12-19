@@ -290,7 +290,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
       if(z>2.4)txt(t.lm.n,x,y+6,'italic 700 '+Math.round(Math.min(14,9+z))+'px Georgia,serif',t.lm.cap?'#ffd25a':'#e6f0ff',3,la);});}
   }
   // tailed beasts: wild markers glow (before the first Kage Summit), sealed ones sit dim at their village
-  if(AN&&z>1.9&&S){anim=true;var y=curYear(),gg=gwEnsure(),seen={};GW_BJ.forEach(function(b){var wild=y<GW_SEAL_Y,id=wild?gg.bj[b[0]]:g.cap[b[5]];if(!wild&&z<3.4)return;if(!id||!g.byId[id])return;var t=g.byId[id],si=wild?0:(seen[id]=(seen[id]||0)+1)-1,x=SX(t.cx)+(wild?0:-46-si*20),yy=SY(t.cy)+(wild?0:-34);if(!vis(x,yy,40))return;
+  if(AN&&z>1.9&&S){anim=true;var y=curYear(),gg=gwEnsure(),seen={};GW_BJ.forEach(function(b){var bw=window.BJ&&BJ.who?BJ.who(b[0]):null;if(bw&&(bw.aka||bw.jar))return;var wild=bw?!!bw.wild:y<GW_SEAL_Y,id=wild?gg.bj[b[0]]:g.cap[(bw&&bw.vil)||b[5]];if(!wild&&z<3.4)return;if(!id||!g.byId[id])return;var t=g.byId[id],si=wild?0:(seen[id]=(seen[id]||0)+1)-1,x=SX(t.cx)+(wild?0:-46-si*20),yy=SY(t.cy)+(wild?0:-34);if(!vis(x,yy,40))return;
     if(wild){var gl=ctx.createRadialGradient(x,yy,2,x,yy,22+3*Math.sin(now/300+b[2]));gl.addColorStop(0,b[4]);gl.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=0.85;ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,yy,26,0,7);ctx.fill();ctx.globalAlpha=1;}
     ctx.beginPath();ctx.arc(x,yy,wild?8:6,0,7);ctx.fillStyle=wild?'#1a0f08':'rgba(26,15,8,.7)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=b[4];ctx.stroke();txt(String(b[2]),x,yy+0.5,'800 '+(wild?10:8)+'px sans-serif',b[4],2,wild?1:0.7);
     if(z>2.8&&wild)txt(b[1],x,yy+16,'700 10px Georgia,serif',b[4],3,wild?1:0.7);});}
