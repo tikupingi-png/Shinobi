@@ -517,7 +517,11 @@ function p4rows(c){return '<div class="p4-req">'+c.parts.map(function(x){return 
 function p4btn(a,label,sub,dis){return '<button class="btn" data-p4="'+a+'"'+(dis?' disabled':'')+'><span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span></button>';}
 /* Ninja-tab card (one line hook in ninjaTab) */
 function politicsCard(){
-  if(!S)return ''; p4ensure(S); var bits=[];
+  if(!S)return ''; p4ensure(S);
+  if(window.WS&&WS.active()){
+    return '<h3>Clan standing</h3><div class="card">'+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'<div class="muted">No clan · '+esc(vname(S.village))+'</div>')+'</div>'+p4btn('open','🏛️ Clan rank &amp; headship','Warring States rank path &amp; clan headship');
+  }
+  var bits=[];
   if(S.anbu)bits.push(p4mask(S.anbu.mask)+' '+esc(S.anbu.codename)+' · '+P4_ANBU_RANKS[S.anbu.rank]);
   S.posts.forEach(function(id){if(P4_POSTS[id])bits.push('🏛️ '+P4_POSTS[id].n);});
   return '<h3>Village & clan</h3><div class="card">'+p4bar('🏯 Village standing',S.villageStanding,'var(--accent2)')+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'')+
@@ -552,7 +556,23 @@ function p4currentKageHTML(){
     return '<div class="p4-kv" data-p4v="'+v+'"><span class="p4-kve">'+esc((VILLAGES[v]&&VILLAGES[v].e)||'🏯')+'</span><div><div class="muted p4-kvn">'+esc(vname(v))+'</div>'+line+'</div></div>';}).join('');
   return '<h3>Current Kage</h3><div class="card p4-kages" id="p4-kages"><div class="muted">Year '+esc(y)+'</div>'+rows+'</div>';}
 function p4screenHTML(){
-  var y=curYear(),K=VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage',h='<div class="p4-top"><b>🏛️ Ranks & politics</b><button class="p4-x" data-p4="close" aria-label="Close">✕</button></div><div class="p4-body">';
+  var y=curYear();
+  if(window.WS&&WS.active()){
+    var wh='<div class="p4-top"><b>🏛️ Clan rank &amp; headship</b><button class="p4-x" data-p4="close" aria-label="Close">✕</button></div><div class="p4-body">';
+    wh+='<div class="card">'+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'')+'<div class="muted" style="margin-top:6px">'+esc(rankTitle())+' · '+esc(vname(S.village))+' · Year '+esc(y)+'</div></div>';
+    if(!S.alive)return wh+'<div class="muted">This life is over.</div></div>';
+    var nr=typeof nextRankInfo==='function'?nextRankInfo():null;
+    wh+='<h3>Warring States rank path</h3><div class="card"><b>'+esc(rankTitle())+'</b>'+(nr?'<div class="muted">'+esc(nr.text)+'</div>'+(nr.parts&&nr.parts.length?p4rows({parts:nr.parts}):''):'')+'</div>';
+    if(S.clan!=='clanless'){
+      var hd=WS.head?WS.head(S.clan):null;
+      wh+='<h3>'+esc(cname(S.clan))+' headship</h3><div class="card"><div class="muted">'+(p4has(S,'clan_head')?'👑 You are Clan Head.':(hd?'Current Clan Head: <b>'+esc(hd.name)+'</b>. ':'')+(S.pol.mf?'You are of the main family: you can inherit the headship.':'Branch family: the headship is won by challenge.'))+'</div>';
+      if(!p4has(S,'clan_head'))wh+=p4rows(p4canOverthrow(S));
+      wh+='</div>';
+      if(!p4has(S,'clan_head'))wh+=p4btn('overthrow','⚔️ Challenge the clan head','Uses 1 energy · win or lose standing',!p4canOverthrow(S).ok);
+    }
+    return wh+'</div>';
+  }
+  var K=VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage',h='<div class="p4-top"><b>🏛️ Ranks & politics</b><button class="p4-x" data-p4="close" aria-label="Close">✕</button></div><div class="p4-body">';
   h+='<div class="card">'+p4bar('🏯 Village standing',S.villageStanding,'var(--accent2)')+(S.clan!=='clanless'?p4bar('🏮 Clan standing',S.clanStanding,'var(--gold)'):'')+
     '<div class="muted" style="margin-top:6px">'+esc(rankTitle())+(S.pol.spec?' · '+STAT_LABEL[S.pol.spec]+' specialist':'')+' · '+esc(vname(S.village))+(S.rank!=='kage'?' · '+esc(K)+': '+esc(S.pol.kage):'')+'</div></div>';
   if(!S.alive)return h+'<div class="muted">This life is over.</div></div>';
@@ -613,7 +633,7 @@ window.P4={wh:{get:whGet,diverged:whDiverged,line:whLine,carry:whCarry,sync:whSy
 
 /* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
 function anbuPanel(){
-  if(!S||!S.alive||(S.rank==='kage'&&!S.anbu))return ''; p4ensure(S); var y=curYear();
+  if(!S||!S.alive||(window.WS&&WS.active())||(S.rank==='kage'&&!S.anbu))return ''; p4ensure(S); var y=curYear();
   var vn=vname(S.village);if(/No village|Rogue/i.test(vn))vn='';
   var h='<section class="anbu-panel" id="anbu-panel" aria-label="ANBU"><div class="anbu-hd"><b class="anbu-title">ANBU</b><span class="anbu-tag">'+esc(vn)+' Black Ops</span></div>';
   if(S.anbu){var a=S.anbu,pp=S.pol,left=2-(pp.amYear===y?pp.am:0);

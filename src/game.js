@@ -210,7 +210,7 @@ function newLife(o){
   if(S.talents.length)log('Natural talents: '+S.talents.map(function(t){return t.name;}).join(', ')+'.','good');
   if(S.traits.length)log('Birth traits: '+S.traits.map(traitName).join(', ')+'.','info');
   log('Chakra nature leaning: '+S.nature+'.','info');
-  if(c.rival&&c.rival.clan)log('Your clan has a bitter feud with the '+cname(c.rival.clan)+'. '+c.rival.origin,'bad');
+  if(c.rival&&c.rival.clan){var _ro=(S.by<0||/simulator-original|the sim ties/i.test(c.rival.origin||''))?'':(' '+c.rival.origin);log('Your clan has a bitter feud with the '+cname(c.rival.clan)+'.'+_ro,'bad');}
   if(window.earlyBirth)earlyBirth();
   save(); render();
 }
@@ -364,7 +364,7 @@ function nodeBlock(n){ // returns null if learnable, else reason
   if(n.open&&!libOwned(n))return 'Get the scroll from the Village Library';
   var r=n.requirements||{};
   if(r.clan&&playerClans(S).indexOf(r.clan)<0)return 'Requires '+cname(r.clan)+' clan';
-  var ri_=techRankMin(n.rank); if(n.open&&RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank'; // p2d: clan jutsu are gated by level, not rank
+  var ri_=techRankMin(n.rank); if(n.open&&RANK_IDX[S.rank]<ri_)return rankLabel(ri_)+' rank'; // p2d: clan jutsu are gated by level, not rank
   var cs_=clanStandBlock(n); if(cs_)return cs_;
   for(var i=0;i<(n.requires||[]).length;i++){if(!S.learned[n.requires[i]]){var nn=findNode(n.requires[i]);return 'Requires '+(nn?nn.name:n.requires[i]);}}
   var fb=famBlock(n); if(fb)return fb;
@@ -479,6 +479,7 @@ function bumpRank(o){
   if(lv>=RANK_RULES.jonin.minLevel)raise('jonin');
   if(best>cur){var names=Object.keys(RANK_IDX);for(var i=0;i<names.length;i++)if(RANK_IDX[names[i]]===best){o.rank=names[i];break;}}
 }
+function rankLabel(x){if(window.WS&&WS.active()&&WS.rankLabel)return WS.rankLabel(x);if(typeof x==='number')return RANKS[x]||'';var i=RANK_IDX[x];return i!=null?(RANKS[i]||String(x)):String(x||'');}
 function rankTitle(){if(S.rank==='kage')return VILLAGES[S.village].kage;return RANKS[RANK_IDX[S.rank]];}
 
 /* ---------- yearly loop ---------- */
@@ -531,7 +532,7 @@ function ysSnap(){var r={};Object.keys(S.npc||{}).forEach(function(k){r[k]=S.npc
 function ageSummary(){
   if(!YS||!S)return null; var d=function(a,b){return b-a;},L=[],ev=S.log.slice(-Math.max(0,Math.min(S.log.length,(S.lc||0)-YS.lc)));
   var lines=[]; if(S.level>YS.lvl)lines.push('⭐ Level '+YS.lvl+' → '+S.level);
-  if(S.rank!==YS.rank)lines.push('🎖️ Rank: '+RANKS[RANK_IDX[YS.rank]]+' → '+RANKS[RANK_IDX[S.rank]]);
+  if(S.rank!==YS.rank)lines.push('🎖️ Rank: '+rankLabel(RANK_IDX[YS.rank])+' → '+rankLabel(RANK_IDX[S.rank]));
   var ms=ysCount()-YS.ms; if(ms>0)lines.push('📜 Missions done: '+ms);
   var rc=0;Object.keys(S.npc||{}).forEach(function(k){if(YS.npc[k]!=null&&S.npc[k].rel!==YS.npc[k])rc++;else if(YS.npc[k]==null)rc++;}); if(rc)lines.push('🤝 Relationships changed: '+rc);
   if(S.kids.length>YS.kids)lines.push('👶 New child'+(S.kids.length-YS.kids>1?'ren':''));
@@ -698,7 +699,7 @@ function trainKG(id){
   gainXP(35+S.level*2,'bloodline training'); save(); render();
 }
 function missionSuccess(rk){meetOnMission(rk);var M=MISSIONS[rk];var ry=ri(M.ryo[0],M.ryo[1]);S.ryo+=ry;MPAY=ry;S.rep+=M.rep;S.missions[rk]++;gainXP(M.xp,rk+'-rank mission');checkPromotions();log('✅ '+rk+'-rank mission complete. +'+fmt(ry)+' ryō.','good');
-  if(rk==='D'&&S.rank==='genin'&&S.missions.D+S.missions.C>=12&&!S.flags.chuEligible){S.flags.chuEligible=1;log('Your sensei says you are ready for the Chūnin Exam.','info');}
+  if(rk==='D'&&S.rank==='genin'&&!(window.WS&&WS.active())&&S.missions.D+S.missions.C>=12&&!S.flags.chuEligible){S.flags.chuEligible=1;log('Your sensei says you are ready for the Chūnin Exam.','info');}
   if(hasKG('kg_sharingan'))addMastery('kg_sharingan',ri(1,4));}
 function mission(rk,pre){ // pre: the briefing the player accepted (fight + enemy decided up front)
   var M=MISSIONS[rk]; if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;} if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;} if(!useAction())return; addMerit(1); // p2d
@@ -1014,9 +1015,9 @@ function ninjaTab(){
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
   h+='<h3>Missions</h3>';
-  if(RANK_IDX[S.rank]<2)h+='<div class="muted">Graduate from the Academy (age 12) to take missions.</div>';
-  else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+RANKS[M.minR]:'Needs level '+M.minLv),!ok);});
-  if(S.rank==='genin'){var exLow=S.level<RANK_RULES.chunin.minLevel;h+=act('exam','','📝 Chūnin Exam',exLow?'Reach level '+RANK_RULES.chunin.minLevel+' first (you are level '+S.level+')':'Once per year · '+(S.flags.chuEligible?'sensei recommends you':'you meet the level requirement'),exLow);}
+  if(RANK_IDX[S.rank]<2)h+='<div class="muted">'+(window.WS&&WS.active()?'Survive your first battle (around age 8) to take missions.':'Graduate from the Academy (age 12) to take missions.')+'</div>';
+  else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+rankLabel(M.minR):'Needs level '+M.minLv),!ok);});
+  if(S.rank==='genin'&&!(window.WS&&WS.active())){var exLow=S.level<RANK_RULES.chunin.minLevel;h+=act('exam','','📝 Chūnin Exam',exLow?'Reach level '+RANK_RULES.chunin.minLevel+' first (you are level '+S.level+')':'Once per year · '+(S.flags.chuEligible?'sensei recommends you':'you meet the level requirement'),exLow);}
   h+='<h3>Training</h3>'+act('gotree','','🌀 Train in the skill tree','Training points left this year: '+trainLeft()+'/'+PROG.trainPts+' · never uses mission energy');
   h+=satchelHTML();
   h+='<h3>Health</h3>'+act('rest','','😌 Rest','+health, +happiness')+act('hospital','','🏥 Hospital','Costs ryō; treats injuries');
@@ -1049,7 +1050,7 @@ function peopleTab(){
   h+='<h3>Clan relations</h3><div class="card">';
   var keys=[S.clan,S.village]; if(c.rival&&c.rival.clan)keys.push(c.rival.clan); Object.keys(S.rel).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});
   keys.forEach(function(k){if(k==='clanless')return;h+='<div style="margin-bottom:6px"><span class="muted">'+(k.indexOf('village_')===0?vname(k):cname(k))+(c.rival&&k===c.rival.clan?' <span class="chip no">rival clan</span>':'')+' · '+(S.rel[k]||0)+'</span>'+relBar(S.rel[k])+'</div>';});
-  h+='</div><h3>Shinobi you can meet</h3><div class="muted" style="margin-bottom:6px">Characters from your village, your clan and your rival clan. Talking uses 1 relationship action (💬 '+relLeft()+' left this year); training uses training points. You can only talk to people you have met.</div>';
+  h+='</div><h3>Shinobi you can meet</h3><div class="muted" style="margin-bottom:6px">Characters from your '+(window.WS&&WS.active()?'land':'village')+', your clan and your rival clan. Talking uses 1 relationship action (💬 '+relLeft()+' left this year); training uses training points. You can only talk to people you have met.</div>';
   var yr=curYear(),PL=peopleLists();
   var known=PL.known,unknown=PL.list.filter(function(x){return !isMet(x);});
   if(!known.length)h+='<div class="muted">You haven’t met anyone yet. Missions, clan gatherings and events introduce you to shinobi.</div>';

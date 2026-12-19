@@ -493,7 +493,8 @@ function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
   }
 
   // Named clan-unit fallback ONLY if no living canon shinobi exist
-  var roles = rank === 'S' ? ['Captain', 'Elite Jōnin', 'ANBU'] : rank === 'A' ? ['Squad Captain', 'Jōnin', 'Tracker'] : ['Squad Leader', 'Chūnin', 'Scout'];
+  var _wsSq = !!(window.WS && WS.active());
+  var roles = _wsSq ? (rank === 'S' ? ['War Chief', 'Clan Heir', 'Raider'] : rank === 'A' ? ['War Captain', 'Clan Warrior', 'Tracker'] : ['War Captain', 'Clan Warrior', 'Scout']) : (rank === 'S' ? ['Captain', 'Elite Jōnin', 'ANBU'] : rank === 'A' ? ['Squad Captain', 'Jōnin', 'Tracker'] : ['Squad Leader', 'Chūnin', 'Scout']);
   var fb = 0;
   while (L.length < want && fb < 8) {
     var cn = sqVillageClanName(v, fb);
@@ -853,7 +854,7 @@ function sqStartMission(missionId, opts) {
   var m = SQ_MISSIONS.filter(function(x) { return x.id === missionId; })[0] || SQ_MISSIONS[0];
   var rIdx = typeof RANK_IDX !== 'undefined' ? (RANK_IDX[S.rank] || 0) : 0;
   if (!opts.free && (rIdx < m.minR || (S.level || 1) < m.minLv)) {
-    if (!HEADLESS && typeof toast === 'function') toast('Requires ' + RANKS[m.minR] + ' and level ' + m.minLv + '.');
+    if (!HEADLESS && typeof toast === 'function') toast('Requires ' + rankLabel(m.minR) + ' and level ' + m.minLv + '.');
     return false;
   }
 
@@ -920,7 +921,7 @@ function sqOpenMissionPicker() {
   }).join('') + '</div>';
   var choices = ms.map(function(m) {
     var can = m.ok && left > 0 && (S.actions || 0) > 0;
-    var sub = m.ok ? ('Reward ' + fmt(m.ryo[0]) + '–' + fmt(m.ryo[1]) + ' ryō · +' + m.xp + ' XP') : ('Needs ' + RANKS[m.minR] + ' & Lv ' + m.minLv);
+    var sub = m.ok ? ('Reward ' + fmt(m.ryo[0]) + '–' + fmt(m.ryo[1]) + ' ryō · +' + m.xp + ' XP') : ('Needs ' + rankLabel(m.minR) + ' & Lv ' + m.minLv);
     return {
       text: m.icon + ' [' + m.rank + '] ' + m.title + ' — ' + sub,
       disabled: !can,

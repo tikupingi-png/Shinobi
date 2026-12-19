@@ -422,7 +422,7 @@ function jfMigrate(s){ // old saves: a learned variant without its base gets the
 function nodeForTech(tid){var ns=clanNodes(S.clan);for(var i=0;i<ns.length;i++){var n=ns[i];if(n.type==='technique'&&(n.technique_ids||[]).indexOf(tid)>=0)return n;}return null;}
 function tqBlock(n,strict){ // null = learnable. Steals from enemies only respect the level gate; scrolls also respect the ninja-rank gate.
   if(S.learned[n.id])return 'known'; var mb=mtBlock(n); if(mb)return mb;
-  if(strict&&n.open){var ri_=techRankMin(n.rank);if(RANK_IDX[S.rank]<ri_)return RANKS[ri_]+' rank';} // p2d: clan jutsu scrolls need no rank
+  if(strict&&n.open){var ri_=techRankMin(n.rank);if(RANK_IDX[S.rank]<ri_)return rankLabel(ri_)+' rank';} // p2d: clan jutsu scrolls need no rank
   if(strict){var csb=clanStandBlock(n);if(csb)return csb;}
   for(var i=0;i<(n.requires||[]).length;i++)if(!S.learned[n.requires[i]])return 'Learn a prerequisite first';
   var fb=famBlock(n);if(fb)return fb;

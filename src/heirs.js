@@ -14,7 +14,7 @@ function hrPot(k){if(k.pot)return k.pot;var p=1;
   p+=Object.keys(k.eligible||{}).filter(function(x){return k.eligible[x];}).length*0.1+(k.talents||[]).length*0.08+Object.keys(k.destiny||{}).length*0.12+ri(-15,15)/100;
   k.pot=Math.round(clamp(p,0.8,2)*100)/100;return k.pot;}
 function hrEnsure(k){if(k.lv==null){k.lv=k.age>=6?Math.max(1,Math.round((k.age-5)*1.5*hrPot(k))):1;k.rank=k.age>=12?'genin':k.age>=6?'student':'child';k.jutsu=k.jutsu||[];k.xp=0;hrPot(k);}if(!k.jutsu)k.jutsu=[];return k;}
-function hrRankName(r){return {child:'Child',student:'Academy Student',genin:'Genin',chunin:'Chūnin',jonin:'Jōnin'}[r]||r;}
+function hrRankName(r){if(window.WS&&WS.active())return {child:'Clan Child',student:'Battlefield Initiate',genin:'Clan Warrior',chunin:'War Captain',jonin:'Clan Heir'}[r]||r;return {child:'Child',student:'Academy Student',genin:'Genin',chunin:'Chūnin',jonin:'Jōnin'}[r]||r;}
 function hrPL(k){hrEnsure(k);if(k.rank==='child')return 1;var b=TM_RANK[k.rank]||12;return Math.round(b*(0.6+k.lv/90)+(k.jutsu.length*1.5)+(k.pot-1)*20);}
 function hrMaxRank(k){var m=HR_RANK_MAX[k.rank]||'D';if(k.lv>=40)m='S';return HR_RORD[m]||1;}
 var HR_KGB=null;function hrKgNode(n){if(!HR_KGB){HR_KGB={};Object.keys(D.kgs||{}).forEach(function(x){HR_KGB[x.replace(/^kg_/,'')]=1;});}var b=String(n.branch||'');return !!HR_KGB[b]||/sharingan|byakugan|rinnegan|mangeky|tenseigan/i.test(b+' '+n.name);}
@@ -29,9 +29,10 @@ var HR_GATES={prodigy:{start:4,genin:[5,2],chunin:[6,6],jonin:[12,18]},strong:{s
 function hrGate(k){return HR_GATES[k.pot>=1.5?'prodigy':k.pot>=1.2?'strong':'normal'];}
 function hrRankUp(k){var nm=k.name.split(' ')[0],G=hrGate(k);
   if(k.rank==='child'&&k.age>=G.start){k.rank='student';return;}
-  if(k.rank==='student'&&k.age>=G.genin[0]&&k.lv>=G.genin[1]&&R()<(k.age>=11?1:0.35+k.pot*0.25)){k.rank='genin';log('🎓 Your '+PN(k).son+' '+nm+' graduated from the Academy at '+k.age+' (Genin).','good');return;}
-  if(k.rank==='genin'&&k.age>=G.chunin[0]&&k.lv>=G.chunin[1]&&R()<0.25+k.pot*0.2){k.rank='chunin';k.rel=clamp(k.rel+3,0,100);log('🎖️ '+nm+' passed the Chūnin Exam at '+k.age+'!','good');return;}
-  if(k.rank==='chunin'&&k.age>=G.jonin[0]&&k.lv>=G.jonin[1]&&R()<(k.pot>=1.5?0.2+k.pot*0.15:0.08+k.pot*0.1)){k.rank='jonin';log('🎖️ '+nm+' was promoted to Jōnin at '+k.age+'!'+(k.age<=13?' A prodigy, like Kakashi.':''),'good');return;}}
+  var _wsH=!!(window.WS&&WS.active());
+  if(k.rank==='student'&&k.age>=G.genin[0]&&k.lv>=G.genin[1]&&R()<(k.age>=11?1:0.35+k.pot*0.25)){k.rank='genin';log(_wsH?('⚔️ Your '+PN(k).son+' '+nm+' survived their first battle at '+k.age+' (Clan Warrior).'):('🎓 Your '+PN(k).son+' '+nm+' graduated from the Academy at '+k.age+' (Genin).'),'good');return;}
+  if(k.rank==='genin'&&k.age>=G.chunin[0]&&k.lv>=G.chunin[1]&&R()<0.25+k.pot*0.2){k.rank='chunin';k.rel=clamp(k.rel+3,0,100);log(_wsH?('🎖️ '+nm+' became a War Captain at '+k.age+'!'):('🎖️ '+nm+' passed the Chūnin Exam at '+k.age+'!'),'good');return;}
+  if(k.rank==='chunin'&&k.age>=G.jonin[0]&&k.lv>=G.jonin[1]&&R()<(k.pot>=1.5?0.2+k.pot*0.15:0.08+k.pot*0.1)){k.rank='jonin';log(_wsH?('🎖️ '+nm+' was named Clan Heir at '+k.age+'!'):('🎖️ '+nm+' was promoted to Jōnin at '+k.age+'!'+(k.age<=13?' A prodigy, like Kakashi.':'')),'good');return;}}
 function hrYear(k){hrEnsure(k);if(!k.alive)return;if(k.age<hrGate(k).start){if(k.age>=4&&R()<0.5){var s0=pickA(Object.keys(k.stats));k.stats[s0]=clamp(k.stats[s0]+1,0,100);}return;}
   var g=Math.max(1,Math.round((0.9+R())*k.pot));hrLevel(k,g);hrRankUp(k);
   if(k.rank!=='student'&&k.rank!=='child'&&R()<0.35+k.pot*0.15){var n=hrLearn(k);if(n&&R()<0.5)log('🌀 '+k.name.split(' ')[0]+' learned '+n.name+' ('+n.rank+'-rank).','info');}}

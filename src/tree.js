@@ -50,7 +50,7 @@ function treeLayout(filter){
     var open=ns.some(function(n){return !nodeBlock(n);});
     hubs.push({id:'hub:'+b,b:b,x:centerX,row:startRow,count:ns.length,have:have,open:open,side:side||0});
     var byL={};ns.forEach(function(n){(byL[layer[n.id]]=byL[layer[n.id]]||[]).push(n);});
-    var r=startRow-0.14,step=0;
+    var r=startRow+0.12,step=0;
     var minX=side>0?(Math.round(VW/2)+T_NW/2+2):(T_NW/2+6);
     var maxX=side<0?(Math.round(VW/2)-T_NW/2-2):(VW-T_NW/2-6);
     Object.keys(byL).map(Number).sort(function(p,q){return p-q;}).forEach(function(l){
@@ -297,7 +297,7 @@ function trBuild(){
 function reqRows(n){
   var r=n.requirements||{},rows=[],c=CLAN[S.clan];
   if(n.type!=='passive'){var mk=mtTrack(n),mm=mtGet(mk);rows.push({ok:mm.lv>=mtNeed(n),t:mtName(mk).replace(/^\S+ /,'')+' mastery '+mtNeed(n)+' (now '+mm.lv+')'});}
-  if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:RANKS[ri_]+' rank or higher'});} // p2d: clan jutsu show no rank requirement
+  if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:rankLabel(ri_)+' rank or higher'});} // p2d: clan jutsu show no rank requirement
   if(!n.open&&n.rank==='S'&&typeof S.clanStanding==='number')rows.push({ok:S.clanStanding>=CLAN_S_STANDING,t:'Clan standing '+CLAN_S_STANDING+'+ (now '+Math.round(S.clanStanding)+')'});
   (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
   famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});

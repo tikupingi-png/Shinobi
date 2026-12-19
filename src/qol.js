@@ -1,12 +1,12 @@
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.129';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.130';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
 function curSlot(){var n=1;try{n=+localStorage.getItem(SLOT_KEY)||1;}catch(e){}return Math.max(1,Math.min(QOL.slots,n));}
 SAVE_KEY=slotKey(curSlot());
 function slotInfo(n){var s=null;try{s=JSON.parse(localStorage.getItem(slotKey(n))||'null');}catch(e){}
-  if(!s||s.v!==2)return null;return {name:s.name+(s.clan&&CLAN[s.clan]&&s.clan!=='clanless'?' '+CLAN[s.clan].name:''),age:s.age,alive:s.alive,rank:RANKS[RANK_IDX[s.rank]||0]||s.rank,gen:s.gen||1,village:vname(s.village)};}
+  if(!s||s.v!==2)return null;var _wsS=!!(s.ws&&s.ws.on&&((s.by||0)+(s.age||0))<0);var _rk=(_wsS&&window.WS&&WS.rankLabel)?WS.rankLabel(s.rank):(RANKS[RANK_IDX[s.rank]||0]||s.rank);return {name:s.name+(s.clan&&CLAN[s.clan]&&s.clan!=='clanless'?' '+CLAN[s.clan].name:''),age:s.age,alive:s.alive,rank:_rk,gen:s.gen||1,village:vname(s.village)};}
 function slotUse(n,nosave){if(S&&!nosave)save();try{localStorage.setItem(SLOT_KEY,String(n));}catch(e){}if(typeof location!=='undefined'&&location.reload)location.reload();}
 function slotsModal(){
   var cur=curSlot(),h='<div class="muted" style="margin-bottom:8px">Each slot is a separate life. The game saves to the active slot automatically.</div>';
@@ -106,7 +106,7 @@ function treeHTML(){
 }
 function showTree(){queueModal({title:'🌳 Family tree · generation '+S.gen,html:'<div class="muted" style="margin-bottom:6px">Scroll sideways for big families. ⚭ marks a marriage; faded cards have passed away.</div>'+treeHTML(),choices:[{text:'Close'}]});}
 /* ----- People search ----- */
-function peopleSearchBar(){return '<div class="srch"><input id="pp-q" type="search" placeholder="🔎 Search people (name, clan, friend, rival…)" value="'+esc(QOL.pq)+'"><div class="srch-c">'+['friend','rival','partner','family','Kage','Uchiha','Hyūga'].map(function(k){return '<button class="chip actchip" data-pq="'+k+'">'+k+'</button>';}).join('')+'<button class="chip actchip" data-pq="">clear</button></div></div>';}
+function peopleSearchBar(){var chips=(window.WS&&WS.active())?['friend','rival','partner','family','Senju','Uchiha','Hyūga']:['friend','rival','partner','family','Kage','Uchiha','Hyūga'];return '<div class="srch"><input id="pp-q" type="search" placeholder="🔎 Search people (name, clan, friend, rival…)" value="'+esc(QOL.pq)+'"><div class="srch-c">'+chips.map(function(k){return '<button class="chip actchip" data-pq="'+k+'">'+k+'</button>';}).join('')+'<button class="chip actchip" data-pq="">clear</button></div></div>';}
 function peopleFilter(){var q=QOL.pq.trim().toLowerCase(),mn=$('main');if(!mn||!mn.querySelectorAll)return;
   Array.prototype.forEach.call(mn.querySelectorAll('.card'),function(c){if(c.classList.contains('srch'))return;c.style.display=!q||(c.textContent||'').toLowerCase().indexOf(q)>=0?'':'none';});}
 /* ----- render hooks: header face, year bar tools, People search ----- */

@@ -127,6 +127,7 @@ var _wsVname=vname;vname=function(v){if(wsOn()&&WS_LAND[v])return WS_LAND[v];ret
 
 /* ----- ranks ----- */
 var WS_RANKS=['Clan Child','Battlefield Initiate','Clan Warrior','War Captain','War Captain','Clan Heir','Clan Heir'];
+function wsRankLabel(x){if(typeof x==='number')return WS_RANKS[x]||RANKS[x]||'';if(x==='kage')return 'Clan Head';var i=RANK_IDX[x];return i!=null?(WS_RANKS[i]||RANKS[i]||String(x)):String(x||'');}
 function wsRankName(){if(!S)return '';if(khIsHead())return 'Clan Head';return WS_RANKS[RANK_IDX[S.rank]||0];}
 var _wsRT=rankTitle;rankTitle=function(){if(wsOn())return wsRankName();return _wsRT.apply(this,arguments);};
 var _wsPro=promote;promote=function(r,why){if(!wsOn())return _wsPro.apply(this,arguments);
@@ -153,10 +154,25 @@ var _wsCE=chuninExam;chuninExam=function(){if(wsOn()){toast('There are no exams 
 var _wsEA=earlyAcademy;earlyAcademy=function(){if(wsOn())return;return _wsEA.apply(this,arguments);};
 var _wsEAY=earlyAcademyYear;earlyAcademyYear=function(){if(wsOn())return;return _wsEAY.apply(this,arguments);};
 var _wsEAE=earlyAcademyExam;earlyAcademyExam=function(){if(wsOn())return;return _wsEAE.apply(this,arguments);};
+if(typeof earlyGenin==='function'){var _wsEG=earlyGenin;earlyGenin=function(){if(wsOn())return;return _wsEG.apply(this,arguments);};}
+if(typeof isVillageKage==='function'){var _wsIVK=isVillageKage;isVillageKage=function(){if(wsOn())return false;return _wsIVK.apply(this,arguments);};}
 var _wsKHC=khHeadChar;khHeadChar=function(){if(wsOn()){var id=wsHeadId(S.clan);if(id&&CHAR[id])return CHAR[id];}return _wsKHC.apply(this,arguments);};
 /* systems that only exist once there are villages */
-var WS_BAN=/Academy|Genin|Ch[uū]nin|J[oō]nin|Hokage|Kazekage|Mizukage|Raikage|Tsuchikage|\bKage\b|ANBU|Konohagakure|Sunagakure|Kirigakure|Iwagakure|Kumogakure|forehead protector|hidden village|\bthe village\b/i;
-var _wsPCE=pickClanEvent;pickClanEvent=function(){if(!wsOn())return _wsPCE.apply(this,arguments);for(var i=0;i<10;i++){var e=_wsPCE.apply(this,arguments);if(!e)return null;var t='';try{t=JSON.stringify(e);}catch(x){}if(!WS_BAN.test(t))return e;}return null;};
+var WS_BAN=/Academy|Genin|Ch[uū]nin|Chunin|J[oō]nin|Jonin|Hokage|Kazekage|Mizukage|Raikage|Tsuchikage|\bKage\b|ANBU|Konohagakure|Sunagakure|Kirigakure|Iwagakure|Kumogakure|Amegakure|Otogakure|Takigakure|Kusagakure|\bKonoha\b|\bSuna\b|\bKiri\b|\bKumo\b|\bIwa\b|Hidden Leaf|Hidden Cloud|Hidden Sand|Hidden Mist|Hidden Stone Village|forehead protector|headband|hidden village|\bthe village\b|\bCh[uū]nin Exam\b/i;
+var WS_EV_VAR={
+ ev_hyuga_03_kumo_envoy:{name:'Envoy from the Lightning Peaks',desc:'A Lightning-land warband with a Yotsuki guide visits. A kidnapping attempt follows at night; the old mountain grudge flares.\nThe compound wakes to shouting and rushing feet.\nYou are the only one awake near the intruders.'},
+ ev_hyuga_06_kumo_treaty:{name:'Truce with the Yotsuki',desc:'The Yotsuki elders of the Land of Lightning offer terms for lasting peace.\nThe terms are cautious and the old wound from the night raid is still raw.\nYour answer helps decide whether the feud finally ends.'}
+};
+function wsEvVariant(e){if(!e||!wsOn())return e;var v=WS_EV_VAR[e.id];if(!v)return e;var o={},k;for(k in e)o[k]=e[k];o.name=v.name;o.desc=v.desc;return o;}
+if(typeof evVariant==='function'){var _wsEVV=evVariant;evVariant=function(e){return wsEvVariant(_wsEVV.apply(this,arguments));};}
+var _wsPCE=pickClanEvent;pickClanEvent=function(){if(!wsOn())return _wsPCE.apply(this,arguments);
+ var c=CLAN[S.clan];if(!c||!c.events)return null;
+ var ok=c.events.filter(function(e){
+  if(e.once&&S.done[e.id])return false;var t=e.trigger||{};if(EV_MIN_YEAR[e.id]&&curYear()<EV_MIN_YEAR[e.id])return false;
+  if(t.age_min!=null&&S.age<t.age_min)return false;if(t.age_max!=null&&S.age>t.age_max)return false;
+  return (t.conditions||[]).every(evCond);
+ }).map(function(e){return wsEvVariant(evVariant(e));}).filter(function(e){if(!e)return false;var s='';try{s=JSON.stringify(e);}catch(x){}return !WS_BAN.test(s);});
+ return ok.length?pickA(ok):null;};
 var WS_RLAB={'Special Jōnin':'War Captain','Genin':'Clan Warrior','Chūnin':'War Captain','Jōnin':'Clan Heir','ANBU':'Clan Heir','Kage':'Clan Head'};
 var _wsFD0=fmData;fmData=function(){var d=_wsFD0.apply(this,arguments);if(wsOn()&&d){d.rank=String(d.rank||'').replace(/Special Jōnin|Genin|Chūnin|Jōnin|ANBU|Kage/g,function(x){return WS_RLAB[x];});d.kt='Clan Head';}return d;};
 var _wsPY=politicsYear;politicsYear=function(){if(wsOn())return;return _wsPY.apply(this,arguments);};
@@ -300,7 +316,8 @@ function wsYear(){if(!S||!S.alive||!S.ws||!S.ws.on)return;var w=wsS(),y=curYear(
   checkPromotions();}
 var _wsAU=ageUp;ageUp=function(){var r=_wsAU.apply(this,arguments);try{wsYear();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 
-var WS={active:wsOn,ended:function(){return !wsOn();},rankName:wsRankName,isHead:function(){return khIsHead();},head:wsHead,tier:wsTier,rel:wsRel,relTag:wsRelTag,
+var WS={active:wsOn,ended:function(){return !wsOn();},rankName:wsRankName,rankLabel:wsRankLabel,BAN:WS_BAN,isHead:function(){return khIsHead();},head:wsHead,tier:wsTier,rel:wsRel,relTag:wsRelTag,
  clans:function(){return Object.keys(WS_CL).map(function(k){var e=WS_CL[k],h=wsHead(k);return {id:k,name:e[0],land:e[1],emblem:e[2],head:h,tier:h?h.tier:e[3]};});},
  ensure:wsS,year:wsYear,battle:wsBattle,pray:wsPray,elders:wsElders,hostage:wsHostage,grief:wsGrief,foe:wsFoe,CL:WS_CL,TIERS:WS_TIERS,BY:WS_BY};
+if(window.ShinobiLife){ShinobiLife.pickClanEvent=pickClanEvent;ShinobiLife.evVariant=evVariant;ShinobiLife.isVillageKage=isVillageKage;}
 window.WS=WS;

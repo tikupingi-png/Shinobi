@@ -1,3 +1,10 @@
+## v0.5.130 — Warring States Era Bug Fixes
+
+- **Missions & exams:** Hid the Chūnin Exam button and exam-eligibility log in the Warring States era, made all mission/squad/tree/library/combat/year-summary rank locks and labels era-aware (showing `War Captain` / `Clan Heir` instead of `Needs Chūnin` / `Needs Jōnin`), and replaced the Academy-graduation mission gate hint with Warring States first-battle text.
+- **Ninja Standing sub-tab & politics:** Renamed the Ninja `Village` sub-tab to `Standing` in Warring States, hid the ANBU Black Ops panel, and replaced the Village & Kage politics card/screen with a Warring States-only Clan rank & headship view (no Hokage, Kage list, ANBU, or village council leaks).
+- **Warring States stories & flavor leaks:** Expanded `WS_BAN` to catch short village names (`Kumo`, `Konoha`, `Suna`, `Kiri`, `Iwa`, etc.) and filtered `pickClanEvent` upfront; added Warring States variants for Hyūga's `Envoy from the Lightning Peaks` and `Truce with the Yotsuki`; gated `earlyGenin` and `isVillageKage`, sanitized Warring States rival-feud birth logs, renamed starter kunai to `Clan kunai set`, replaced `Kage` filter chip on People tab, and made heir/ally/save-slot rank labels era-aware.
+- **Skill Tree mobile layout:** Increased vertical clearance between branch hub pills (`Byakugan`, `Gentle Fist`, etc.) and tier-1 node labels on 390×844 mobile so labels no longer overlap the pills.
+
 ## v0.5.129 — Tile wars, part 1: clan wars over real map tiles
 - Warring States only. Clan wars are now fought over real contested border tiles of the 500-tile map. Contested tiles pulse red; tap one to see the war's momentum and jump to it.
 - How wars start: 📜 Daimyō war contracts (a Daimyō pays your clan, half up front, plus land rights to enemy tiles; a rival Daimyō may pay you to stay out; breaking a contract brands your clan oathbreakers: Daimyō pay half and neighbours turn cold) or 🩸 blood feuds that boil over. The Senju and the Uchiha are always at war.

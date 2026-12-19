@@ -124,7 +124,7 @@ function libMeritBonus(){return Math.min(3,Math.floor(libMerit()/LIB_MERIT_STEP)
 function libTierLv(r){var T=LIB_TIER[r]||LIB_TIER.S;return T.lv>1?Math.max(2,T.lv-libMeritBonus()):T.lv;}
 function libRankIdx(name){if(name==='spjonin'&&RANK_IDX.spjonin==null)name='jonin';return RANK_IDX[name];}
 function libTierBlock(r){var T=LIB_TIER[r]||LIB_TIER.S,rows=[];
-  rows.push({ok:RANK_IDX[S.rank]>=libRankIdx(T.rank),t:(T.rank==='genin'?'Graduate the Academy':RANKS[libRankIdx(T.rank)]+' rank or higher')});
+  rows.push({ok:RANK_IDX[S.rank]>=libRankIdx(T.rank),t:(T.rank==='genin'?(window.WS&&WS.active()?'Survive your first battle':'Graduate the Academy'):rankLabel(libRankIdx(T.rank))+' rank or higher')});
   if(T.lv>1){var need=libTierLv(r),bn=T.lv-need;rows.push({ok:S.level>=need,t:'Level '+need+' (now '+S.level+')'+(bn?' · merit bonus −'+bn:'')});}
   var bad=rows.filter(function(x){return !x.ok;})[0];return {ok:!bad,why:bad?bad.t:null,rows:rows};}
 function libNatures(){var s={};if(S.nature)s[S.nature]=1;(S.natures||[]).forEach(function(n){s[n]=1;});return LIB_EL.filter(function(e){return s[e];});}

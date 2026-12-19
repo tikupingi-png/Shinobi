@@ -39,7 +39,11 @@
     Yin:['Shadow Binding Technique','Genjutsu: Bringer of Darkness']
   };
   var AC_RANK_LABELS={student:'Academy Student',genin:'Genin',chunin:'Chūnin',spjonin:'Special Jōnin',jonin:'Jōnin',anbu:'ANBU',kage:'Kage',srank:'S-Rank'};
+  var AC_WS_RANK_LABELS={student:'Battlefield Initiate',genin:'Clan Warrior',chunin:'War Captain',spjonin:'War Captain',jonin:'Clan Heir',anbu:'Clan Heir',kage:'Clan Head',srank:'Clan Legend'};
   var AC_TIER_RANK={D:'Genin',C:'Chūnin',B:'Special Jōnin',A:'Jōnin',S:'S-Rank'};
+  var AC_WS_TIER_RANK={D:'Clan Warrior',C:'War Captain',B:'War Captain',A:'Clan Heir',S:'Clan Legend'};
+  function acRk(k,fb){var m=(window.WS&&WS.active())?AC_WS_RANK_LABELS:AC_RANK_LABELS;return m[k]||fb||k;}
+  function acTr(t,fb){var m=(window.WS&&WS.active())?AC_WS_TIER_RANK:AC_TIER_RANK;return m[t]||fb||'Clan Warrior';}
 
   function acHash(str){
     var h=2166136261,s=String(str||'npc');
@@ -360,12 +364,12 @@
       try{if(window.CA&&CA.tier)tier=CA.tier(c,yr)||tier;}catch(e){}
       var fPow=1;try{if(window.CA&&CA.power)fPow=clamp(+CA.power(cid,yr)||1,0.3,1);}catch(e){}
       level=Math.max(1,Math.round((TIER_LV[tier]||20)*fPow));
-      rank=AC_TIER_RANK[tier]||'Chūnin';
+      rank=acTr(tier);
       try{
         if(window.CA&&CA.title){role=CA.title(c)||c.role||'';}else role=c.role||'';
-        var kv=kageOf(c.village,yr);if(kv&&kv.c&&kv.c.id===c.id)rank='Kage';
+        if(!(window.WS&&WS.active())){var kv=kageOf(c.village,yr);if(kv&&kv.c&&kv.c.id===c.id)rank='Kage';}
       }catch(e){role=c.role||'';}
-      if(age<12){rank='Academy Student';}else if(age<15&&tier==='D'){rank='Genin';}
+      if(age<12){rank=acRk('student');}else if(age<15&&tier==='D'){rank=acRk('genin');}
       sta=Math.round((TIER_STAT[tier]||35)*fPow);res=sta;
       basePower=(window.TM&&typeof TM.pl==='function')?acBasePL({cid:cid}):Math.round((TM_TIER[tier]||35)*fPow);
       bond=(S.npc&&S.npc[cid]&&typeof S.npc[cid].rel==='number')?S.npc[cid].rel:0;
@@ -373,14 +377,14 @@
       if(kind==='s')role=(role?role+' · ':'')+'Team Sensei';
       if(kind==='m')role=(role?role+' · ':'')+'Squad Teammate';
     }else if(kind==='s'){
-      tier='A';rank='Jōnin';level=Math.max(36,Math.round((S.level||10)+18));sta=66;res=68;
+      tier='A';rank=acRk('jonin');level=Math.max(36,Math.round((S.level||10)+18));sta=66;res=68;
       basePower=acBasePL({rank:'jonin'});
       bond=(S.team&&S.team.bonds&&typeof S.team.bonds[id]==='number')?S.team.bonds[id]:25;
       role='Team Sensei';
     }else if(kind==='m'){
       var mrk=S.rank==='kage'?'jonin':(S.rank==='student'?'genin':S.rank||'genin');
       tier=mrk==='jonin'||mrk==='anbu'?'A':mrk==='spjonin'?'B':mrk==='chunin'?'C':'D';
-      rank=AC_RANK_LABELS[mrk]||'Genin';
+      rank=acRk(mrk,acRk('genin'));
       level=Math.max(4,Math.round((S.level||6)*0.92));sta=TIER_STAT[tier]||32;res=sta;
       basePower=acBasePL({rank:mrk});
       bond=(S.team&&S.team.bonds&&typeof S.team.bonds[id]==='number')?S.team.bonds[id]:(o.rel||20);
@@ -388,7 +392,7 @@
     }else if(kind==='p'){
       var pavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):40;
       tier=pavg>=75?'S':pavg>=60?'A':pavg>=48?'B':pavg>=32?'C':'D';
-      rank=o.rank?(AC_RANK_LABELS[o.rank]||o.rank):(AC_TIER_RANK[tier]||'Chūnin');
+      rank=o.rank?acRk(o.rank,o.rank):acTr(tier);
       level=Math.max(10,Math.round(age*1.4));sta=(o.stats&&o.stats.stamina)||pavg;res=(o.stats&&o.stats.chakra_reserve)||pavg;
       basePower=acBasePL({tier:tier});
       bond=typeof o.rel==='number'?o.rel:50;
@@ -397,7 +401,7 @@
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
       var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';
       tier=age<12?'D':kavg>=65?'A':kavg>=48?'B':'C';
-      rank=AC_RANK_LABELS[krk]||'Academy Student';
+      rank=acRk(krk,acRk('student'));
       level=age<6?1:Math.max(1,1+Math.floor((age-5)*1.8));
       sta=(o.stats&&o.stats.stamina)||kavg;res=(o.stats&&o.stats.chakra_reserve)||kavg;
       basePower=age<6?6:acBasePL({rank:krk==='student'?'genin':krk});
@@ -407,7 +411,7 @@
     }else{ // family member (parent / sibling)
       var frk=o.rank||(age<12?'student':age<17?'genin':age<26?'chunin':'jonin');
       tier=frk==='kage'?'S':frk==='jonin'||frk==='anbu'?'A':frk==='spjonin'?'B':frk==='chunin'?'C':'D';
-      rank=AC_RANK_LABELS[frk]||'Chūnin';
+      rank=acRk(frk,acRk('chunin'));
       level=age<6?1:Math.max(4,Math.min(72,Math.round((age-4)*1.35)));
       sta=TIER_STAT[tier]||35;res=sta;
       basePower=age<12?10:acBasePL({rank:frk==='student'?'genin':frk});

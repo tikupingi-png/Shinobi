@@ -50,7 +50,7 @@ function wnMake(t,g,o){o=o||{};var w=S.wn,it={id:w.nx++,t:t,g:g,n:o.n||(pickA(WN
   if(/^[a-z]/.test(it.n))it.n=it.n.charAt(0).toUpperCase()+it.n.slice(1);return it;}
 function wnS(){if(!S)return null;var fresh=!S.wn;if(fresh)S.wn={own:[],eq:null,tl:{},ts:[],st:0,nx:1};var w=S.wn;if(!w.own)w.own=[];if(!w.tl)w.tl={};if(!w.ts)w.ts=[];
   if(fresh){var iv=inv(),gw=iv.gear&&iv.gear.weapon;if(gw&&!gw.wn){var it=wnMake(wnGuess(gw.n),wnGradeOfRank(gw.r),{n:gw.n,atk:gw.v,from:'your old gear'});w.own.push(it);w.eq=it.id;w.st=1;}}
-  if(!w.st&&RANK_IDX[S.rank]>=2){w.st=1;var k=wnMake('kunai',0,{n:'Academy kunai set',from:'graduation gift'});w.own.push(k);if(w.eq==null)w.eq=k.id;w.tl.shuriken=(w.tl.shuriken||0)+10;w.tl.smoke=(w.tl.smoke||0)+2;if(!w.ts.length)w.ts=['shuriken','smoke'];}
+  if(!w.st&&RANK_IDX[S.rank]>=2){w.st=1;var _wsk=!!(window.WS&&WS.active());var k=wnMake('kunai',0,{n:_wsk?'Clan kunai set':'Academy kunai set',from:_wsk?'first battle gift':'graduation gift'});w.own.push(k);if(w.eq==null)w.eq=k.id;w.tl.shuriken=(w.tl.shuriken||0)+10;w.tl.smoke=(w.tl.smoke||0)+2;if(!w.ts.length)w.ts=['shuriken','smoke'];}
   wnSync();return w;}
 function wnEq(){var w=S&&S.wn;if(!w||w.eq==null)return null;for(var i=0;i<w.own.length;i++)if(w.own[i].id===w.eq)return w.own[i];return null;}
 function wnSync(){var iv=inv(),e=wnEq();iv.gear.weapon=e?{n:e.n,v:e.atk,r:WN_G[e.g].r,wn:1}:null;}
