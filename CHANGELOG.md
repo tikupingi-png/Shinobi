@@ -1,3 +1,11 @@
+## v0.5.121 — Found your own clan
+- 🏯 Clan tab: "Found your own clan" (age 18+, LV 15+, 20,000 ryō). Pick a name, crest, colour and signature weapon (you get a Masterwork heirloom). You can take the clan name as your surname. You are its true-blood founder and head.
+- Hereditary art: pick an awakened Kekkei Genkai and your children inherit it by blood (about 55%, 70% with the "no marrying outsiders" law). With no KG, your best mastery becomes the clan's Hiden art: children carry it, and an heir who leads starts with +2 levels in it.
+- 📜 Clan scroll: inscribe one of your jutsu a year (up to 6). Heirs who play on learn them all.
+- ⚖️ Clan laws: 6 laws with real effects (pure blood, eye vault, strongest inherits, open banner, no kin-killing, secret scroll) and up to 3 laws you write in your own words.
+- 🏳️ Banner recruits (wandering shinobi wear your banner, yearly ryō) and 🩸 true-bloods (your living children of the clan).
+- ⚔️ A rival clan is named at founding. Its grudge and strength grow every year and every generation: raids, insults, champion duels.
+- Children born after founding carry the clan name, the crest chip and the art on their cards. Playing on as one keeps the clan (next generation).
 ## v0.5.120 — Tailed beasts, part 1-2: wild bijū + becoming a jinchūriki
 - New src/bijuu.js: all 9 canon tailed beasts (Shukaku to Kurama) with home regions, canon hosts by year (Mito, Kushina, Naruto, Gaara, Yugito, Yagura, Rōshi, Han, Utakata, Fū, Blue B, Killer B), Akatsuki capture years and freed beasts after the Fourth War.
 - Wild beasts wander region to region every year; the 500-tile map's beast markers now follow them (and sealed beasts sit at their real village).
