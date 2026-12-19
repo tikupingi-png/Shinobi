@@ -32,3 +32,13 @@ Start with varied requests from civilians, classmates, mentors, clan elders, and
 - **Bring Itachi into the decision.** When Shisui is in danger, tell Itachi what you know, seek a private audience with the Hokage, or help Shisui arrange a safe exit. Earlier relationships affect who believes you and offers help.
 - **Save Shisui.** If the rescue succeeds, he stays alive and remains a character in the save. Later quests reflect who helped him and what they know.
 - **Receive a final gift.** If Shisui dies, he can entrust an eye to a sworn brother. Use the existing eye inventory and transplant rules. Respect which eyes Shisui still has and who already holds them, and award the gift only once. Itachi gets his own reaction and remembers the outcome.
+
+## Events, quests, and follow-ups
+
+- **Events** happen as life progresses, commonly when you age up. Some are available from the start. Others become possible after a quest outcome changes a relationship or the world.
+- **Quests** stay in the Quest Journal. Show available and locked quests with actionable prerequisites where appropriate, such as meeting a character or finishing an earlier quest. Keep story twists and hidden rewards out of the checklist.
+- **Pop-ups** are how important moments ask for your attention. They can show an age-up event, a quest invitation, or a decision inside a quest.
+
+Give story quests multiple meaningful choices. A decision can change the next objective, who helps, which reward is possible, and how the quest ends. Save those choices so they can unlock follow-up quests and new age-up events years later. A follow-up should check the actual outcome and world state.
+
+For Shisui's questline, saving him could unlock *A Place to Return To*, where he asks for help deciding whether to return to the village. If he dies and leaves you an eye, a different follow-up could have Itachi ask what Shisui wanted you to do with it. An age-up event can later show how the clan reacts to your decision.
