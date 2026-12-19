@@ -1,3 +1,10 @@
+## v0.5.133 — Founding era map polish & founded-village territory rendering
+- **Founding & village-era map border:** Replaced the per-tile dashed yellow honeycomb over all tiles of your village with a single outer territory perimeter (`geo.mine`) in `src/gmap.js`, keeping Land of Fire and all other nations clean at default zoom.
+- **Emblem & nation-kanji layout:** Fixed overlapping village crests and nation kanji in village mode (nudging large-nation crests clear of kanji labels, suppressing duplicate small-nation kanji behind hidden-village crests, removing fake village crests on non-village lands such as Land of Sound before Year 50, Rivers, and Hot Water, and hiding the Otogakure landmark before Year 50 and village-capital landmarks in Warring States).
+- **Snow & Frost label placement:** Computed nation label centroids from each nation's largest connected land component so `霜` no longer floats in the ocean.
+- **Founded villages on the map:** `vfFoundOwn` (`src/founding.js`) now assigns your clan's and joining clans' tiles (or a local cluster if clanless) to `S.vf.tiles` and paints your custom village via `GW_API.found('vf_own', ...)`; `gwMe()`, `gwHome()`, and `gwSheetV()` recognize `vf_own` as your village with your custom Kage title.
+- **Clean life transitions:** Reset map camera/selection state when starting a new life and show `Founding era · Year N` in the map header for Years 0–12.
+
 ## v0.5.132 — Island Clans Can Conquer the Mainland
 
 - **Sea lanes:** the Warring States map no longer leaves island clusters cut off. 20 symmetric long sea lanes now link the Land of Whirlpools (Uzumaki ↔ Fire coast / Water), the Water archipelago (Kaguya, Hōzuki, Yuki, Terumī, Hoshigaki ↔ Lightning, Fire, Snow and Hot Water coasts) and the Snow and Waves isles, so island clans can declare war on, contest and capture mainland coastal tiles directly, then push inland from the beachhead; mainland clans can invade the islands the same way. Starting borders are unchanged. New smoke: tools/smoke-island-conquest.js.
