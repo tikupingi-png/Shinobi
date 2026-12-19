@@ -67,7 +67,7 @@ function cdpAct(a,c,quiet){var why=cdpWhy(a,c);if(why){if(!quiet)toast(why);retu
   if(a==='vassal'){var p2=clamp(0.4+(cdpMyPow()-cdpPow(c)-15)/60+(cdpRel(c)+20)/200,0.1,0.95);if(R()<p2||s.forceOk){cdpSet(c,'vassal',{oath:true});cdpPw(6);line='The '+nm+' bend the knee and swear vassalage to the '+cdpMine()+'.';}
     else{cdpRel(c,-20);if(cdpRel(c)<=-60)cdpSet(c,'feud',{oath:false});line='The '+nm+' refuse to kneel. Their pride burns.';}}
   if(a==='swear'){cdpSet(c,'lord',{oath:true});cdpRel(c,30);line='You swear vassalage to the '+nm+'. They will protect you, and you will pay tribute.';}
-  if(a==='break'){var r=s.r[c];r.oath=false;r.st=cdpRel(c,-40)<=-60?'feud':'neutral';delete r.mb;s.ob=curYear();
+  if(a==='break'){var r=s.r[c];r.oath=false;r.st=cdpRel(c,-40)<=-60?'feud':'neutral';delete r.mb;s.ob=1;
     D.clans.forEach(function(o){var x=o.id;if(x!=='clanless'&&x!==S.clan&&x!==c)S.rel[x]=clamp((S.rel[x]||0)-20,-100,100);});S.titles=S.titles||[];if(S.titles.indexOf('Oathbreaker')<0)S.titles.push('Oathbreaker');
     line='You broke your oath to the '+nm+'. Every clan now calls the '+cdpMine()+' oathbreakers.';}
   if(a==='fuse')line=cdpFuse(c);

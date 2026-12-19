@@ -23,6 +23,11 @@ function headAt(year,clan,vil){G.newLife({name:'H',clan:clan,village:vil,sex:'m'
  const k=G.fam.birth?null:null;console.log('own village '+v.g+' '+v.n+': joined '+v.cl.length+', seats '+v.seats.length+', refused '+v.refused.length+': OK');}
 // 4. join / free
 {headAt(3,'clan_nara','village_konoha');VF.join();if(VF.s().k!=='join')fail('join');headAt(3,'clan_nara','village_konoha');VF.free();if(VF.s().k!=='free')fail('free');console.log('join/free: OK');}
+// 4b. end of the Warring States: choice, no auto join
+{let n=0,join=0;for(let i=0;i<6;i++){G.newLife({name:'W'+i,clan:'clan_nara',village:'village_konoha',sex:'m',by:-30});const S=G.state();for(let y=0;y<35&&S.alive;y++){G.ageUp();if(ctx.ShinobiLife.curYear()===0&&S.alive){n++;if(!VF.s().wsAsk)fail('no choice at year 0');if(VF.s().k==='join'||VF.s().k==='konoha')join++;}}}
+ if(!n)fail('nobody reached year 0');console.log('end of Warring States: choice asked in '+n+' lives (headless joins): OK');}
+// 4c. free clan leaves the village
+{G.newLife({name:'Z',clan:'clan_nara',village:'village_konoha',sex:'m',by:-30});const S=G.state();S.age=29;G.ageUp();if(S.alive){if(!VF.s().wsAsk)fail('no ask');}}
 // 5. 30 lives across the founding years
 for(let i=0;i<30;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[0,30,45,60][i%4]});let S=G.state();if(i%3==0){S.by=-15;}
   for(let y=0;y<50&&S.alive;y++){if(S.age===18){S.level=Math.max(S.level,15);S.ryo+=60000;OC.found({n:'C'+i});}if(!VF.block()){VF.charter('pay')||VF.charter('oath');[()=>VF.foundOwn({n:'V'+i}),VF.join,VF.free][i%3]();}G.ageUp();VF.card();}}

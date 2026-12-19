@@ -129,7 +129,7 @@ const sumBlood = b => Object.values(b || {}).reduce((a, v) => a + (Number(v) || 
   console.log('2. Half-blood heir dual skill trees (Uchiha + Senju rendered, learnable, combat-ready): OK');
 
   // 3. Pure single-clan player sees ONLY their 1 clan tree (zero regression)
-  G2.newLife({ name: 'PureUchiha', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 40 });
+  for (let t = 0; t < 50; t++) { G2.newLife({ name: 'PureUchiha', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 40 }); if (G2.playerClans(G2.state()).length === 1) break; } // v0.5.137: purity-60 lives may be born half-blood
   const SP = G2.state();
   const pcsP = G2.playerClans(SP);
   if (pcsP.length !== 1 || pcsP[0] !== 'clan_uchiha') fail('Pure Uchiha playerClans unexpected: ' + JSON.stringify(pcsP));

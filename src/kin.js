@@ -68,9 +68,9 @@ function knYear(){if(!S||!S.alive)return;var y=curYear();
   (S.kids||[]).forEach(function(k){if(!k.alive||k.defected)return;var p=knPers(k)[0],nm=k.name.split(' ')[0];
     if(p==='cheerful'||p==='kind'||p==='loyal')k.rel=clamp(k.rel+1,0,100);if(p==='cold'||p==='rebel')k.rel=clamp(k.rel-1,0,100);
     if(k.age>=12&&(p==='rebel'||p==='ambitious'||p==='cold')&&k.rel<30&&R()<(p==='rebel'?0.12:0.06)){
-      if(k.age>=15&&R()<0.4){k.defected=y;S.happiness=clamp(S.happiness-15,0,100);log('🏃 '+nm+' defected from the village. Your '+PN(k).son+' is out there somewhere, alive.','bad');}
+      if(k.age>=15&&R()<0.4){k.defected=1;k.defY=y;S.happiness=clamp(S.happiness-15,0,100);log('🏃 '+nm+' defected from the village. Your '+PN(k).son+' is out there somewhere, alive.','bad');}
       else{k.rel=clamp(k.rel-5,0,100);log('😈 '+nm+' ran away from home for a week and came back angry.','bad');}}
-    if(k.age>=14&&!k.surp&&(k.lv||0)>(S.level||1)){k.surp=y;S.happiness=clamp(S.happiness+5,0,100);log('🌟 '+nm+' has surpassed you. '+(p==='ambitious'?'“I told you I would.”':'Every parent hopes for this day.'),'good');}
+    if(k.age>=14&&!k.surp&&(k.lv||0)>(S.level||1)){k.surp=1;S.happiness=clamp(S.happiness+5,0,100);log('🌟 '+nm+' has surpassed you. '+(p==='ambitious'?'“I told you I would.”':'Every parent hopes for this day.'),'good');}
     if(k.age>=16&&p==='kind'&&S.age>=60&&R()<0.3){S.happiness=clamp(S.happiness+4,0,100);log('😇 '+nm+' looks after you in your old age.','good');}});
   if(S.age>=6&&knS().din!==y&&knDinnerOK()&&R()<0.85)knDinner();}
 function knHome(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=3&&k.age<=25;});}
@@ -89,3 +89,14 @@ function knDinner(){var who=knHome().map(function(k){return k.name.split(' ')[0]
 var _knFam=famPeopleHTML;famPeopleHTML=function(){var h=_knFam.apply(this,arguments);try{(S.kids||[]).forEach(function(k){var p=knPers(k),re=new RegExp('(<b>'+esc(k.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</b>)');
     var tag=' <span class="chip">'+p[1]+'</span>'+(k.twin?' <span class="chip">👶👶 twin</span>':'')+(k.prodigy?' <span class="chip ok">🌟 prodigy</span>':'')+(k.defected?' <span class="chip no">🏃 defected</span>':'');h=h.replace(re,'$1'+tag);});}catch(e){if(window.SL_DEBUG)throw e;}return h;};
 var KN={love:knLove,block:knLoveBlock,chance:knChance,rename:knRename,pers:knPers,year:knYear,dinner:knDinnerDo,randName:knRandName,hooks:KN_HOOKS,PERS:KN_PERS,famHTML:function(){return famPeopleHTML();},s:knS};window.KN=KN;
+/* v0.5.137 half-bloods (Tiku: "make halfbloods get both trees"): a new life born to only one parent of the clan (purity 60) usually has
+   the other parent from another clan of the village. That parent carries the clan name, your blood is 60/40, and playerClans gives you
+   both clans' skill trees (needs 25%+). */
+function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||R()>0.75)return;var vs=S.village;
+  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length)return;
+  var o=pickA(L).id,par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&!f.canon;});if(!par.length)return;var f=pickA(par);
+  f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
+  S.blood[o]=Math.max(25,100-(S.blood[S.clan]||60));try{S.blood=normalizeBlood(S.blood);}catch(e){}var fm=CLAN[o].fam,el=fm&&fm.elig?R()<fm.elig.one:true;S.eligible=S.eligible||{};S.eligible[o]=el;
+  try{var d=rollDestinyFor((function(b){var x={};x[o]=b[o];return x;})(S.blood),S.eligible);Object.keys(d).forEach(function(k){if(!S.destiny[k])S.destiny[k]=d[k];});}catch(e){}
+  log('🩸 Your '+(f.id==='f_mother'?'mother':'father')+' is from the '+CLAN[o].name+' clan. You are a half-blood: you can learn both the '+cname(S.clan)+' and the '+CLAN[o].name+' skill trees.','kg');}
+var _knNL=newLife;newLife=function(o){var r=_knNL.apply(this,arguments);try{knHalfBlood();save();render();}catch(e){if(window.SL_DEBUG)throw e;}return r;};

@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.138';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.139';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -18651,9 +18651,9 @@ function knYear(){if(!S||!S.alive)return;var y=curYear();
   (S.kids||[]).forEach(function(k){if(!k.alive||k.defected)return;var p=knPers(k)[0],nm=k.name.split(' ')[0];
     if(p==='cheerful'||p==='kind'||p==='loyal')k.rel=clamp(k.rel+1,0,100);if(p==='cold'||p==='rebel')k.rel=clamp(k.rel-1,0,100);
     if(k.age>=12&&(p==='rebel'||p==='ambitious'||p==='cold')&&k.rel<30&&R()<(p==='rebel'?0.12:0.06)){
-      if(k.age>=15&&R()<0.4){k.defected=y;S.happiness=clamp(S.happiness-15,0,100);log('🏃 '+nm+' defected from the village. Your '+PN(k).son+' is out there somewhere, alive.','bad');}
+      if(k.age>=15&&R()<0.4){k.defected=1;k.defY=y;S.happiness=clamp(S.happiness-15,0,100);log('🏃 '+nm+' defected from the village. Your '+PN(k).son+' is out there somewhere, alive.','bad');}
       else{k.rel=clamp(k.rel-5,0,100);log('😈 '+nm+' ran away from home for a week and came back angry.','bad');}}
-    if(k.age>=14&&!k.surp&&(k.lv||0)>(S.level||1)){k.surp=y;S.happiness=clamp(S.happiness+5,0,100);log('🌟 '+nm+' has surpassed you. '+(p==='ambitious'?'“I told you I would.”':'Every parent hopes for this day.'),'good');}
+    if(k.age>=14&&!k.surp&&(k.lv||0)>(S.level||1)){k.surp=1;S.happiness=clamp(S.happiness+5,0,100);log('🌟 '+nm+' has surpassed you. '+(p==='ambitious'?'“I told you I would.”':'Every parent hopes for this day.'),'good');}
     if(k.age>=16&&p==='kind'&&S.age>=60&&R()<0.3){S.happiness=clamp(S.happiness+4,0,100);log('😇 '+nm+' looks after you in your old age.','good');}});
   if(S.age>=6&&knS().din!==y&&knDinnerOK()&&R()<0.85)knDinner();}
 function knHome(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=3&&k.age<=25;});}
@@ -18672,6 +18672,17 @@ function knDinner(){var who=knHome().map(function(k){return k.name.split(' ')[0]
 var _knFam=famPeopleHTML;famPeopleHTML=function(){var h=_knFam.apply(this,arguments);try{(S.kids||[]).forEach(function(k){var p=knPers(k),re=new RegExp('(<b>'+esc(k.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</b>)');
     var tag=' <span class="chip">'+p[1]+'</span>'+(k.twin?' <span class="chip">👶👶 twin</span>':'')+(k.prodigy?' <span class="chip ok">🌟 prodigy</span>':'')+(k.defected?' <span class="chip no">🏃 defected</span>':'');h=h.replace(re,'$1'+tag);});}catch(e){if(window.SL_DEBUG)throw e;}return h;};
 var KN={love:knLove,block:knLoveBlock,chance:knChance,rename:knRename,pers:knPers,year:knYear,dinner:knDinnerDo,randName:knRandName,hooks:KN_HOOKS,PERS:KN_PERS,famHTML:function(){return famPeopleHTML();},s:knS};window.KN=KN;
+/* v0.5.137 half-bloods (Tiku: "make halfbloods get both trees"): a new life born to only one parent of the clan (purity 60) usually has
+   the other parent from another clan of the village. That parent carries the clan name, your blood is 60/40, and playerClans gives you
+   both clans' skill trees (needs 25%+). */
+function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||R()>0.75)return;var vs=S.village;
+  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length)return;
+  var o=pickA(L).id,par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&!f.canon;});if(!par.length)return;var f=pickA(par);
+  f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
+  S.blood[o]=Math.max(25,100-(S.blood[S.clan]||60));try{S.blood=normalizeBlood(S.blood);}catch(e){}var fm=CLAN[o].fam,el=fm&&fm.elig?R()<fm.elig.one:true;S.eligible=S.eligible||{};S.eligible[o]=el;
+  try{var d=rollDestinyFor((function(b){var x={};x[o]=b[o];return x;})(S.blood),S.eligible);Object.keys(d).forEach(function(k){if(!S.destiny[k])S.destiny[k]=d[k];});}catch(e){}
+  log('🩸 Your '+(f.id==='f_mother'?'mother':'father')+' is from the '+CLAN[o].name+' clan. You are a half-blood: you can learn both the '+cname(S.clan)+' and the '+CLAN[o].name+' skill trees.','kg');}
+var _knNL=newLife;newLife=function(o){var r=_knNL.apply(this,arguments);try{knHalfBlood();save();render();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 
 /* ---------- Tailed beasts & jinchūriki (bijuu.js, v0.5.117+) ----------
    Section 6 of Tiku's master spec (Dec 19) + approved ideas 18-20.
@@ -19052,6 +19063,17 @@ var OC_LAWS=[['pure','🩸 No marrying outsiders','Children inherit the clan art
  ['kin','🕊️ No blood between kin','Clanmates never kill each other: true-bloods +1 bond a year.'],
  ['secret','📜 The scroll is for heads only','Scroll jutsu are safe from thieves (+2 power a year), but only your heir learns them.']];
 function ocS(){return S&&S.oc&&S.oc.n?S.oc:null;}
+/* v0.5.137 (Tiku: "fix founding a clan"): the founded clan is a REAL clan now. CLAN.clan_oc is registered from S.oc (cloned from the clan
+   you were born into: same trees, library, natures), S.clan becomes 'clan_oc', your blood is half old clan / half new, so you keep the old
+   clan's tree too, and you hold the clan_head post (clan-head screen, diplomacy). Kids are born into clan_oc and play on as clan_oc. */
+function ocReg(o){if(!o||!o.n)return;var b=CLAN[o.base]&&o.base!=='clan_oc'?CLAN[o.base]:CLAN.clanless,c={};Object.keys(b).forEach(function(k){c[k]=b[k];});
+  c.id='clan_oc';c.name=o.n;c.jp=o.g;c.cls='founded';c.summary='A clan founded by '+(o.founder||'you')+' in year '+o.y+'.';c.history='';c.events=[];
+  c.rival=o.rv&&CLAN[o.rv.clan]?{clan:o.rv.clan,origin:'',intensity:o.rv.gr||20,events:[]}:null;c.kg=o.art&&o.art.k==='kg'?[o.art.id]:(b.kg||[]).slice();CLAN.clan_oc=c;}
+var _ocRemap=remapLife;remapLife=function(s){try{if(s&&s.oc&&s.oc.n){if(!s.oc.base)s.oc.base=s.clan==='clan_oc'?'clanless':s.clan;ocReg(s.oc);}}catch(e){}return _ocRemap.apply(this,arguments);};
+function ocJoin(){var o=ocS();if(!o)return;ocReg(o);if(S.clan!=='clan_oc'){o.base=o.base||S.clan;var pb=S.blood&&S.blood[o.base]||0;S.clan='clan_oc';S.blood=S.blood||{};S.blood.clan_oc=Math.max(pb,50);if(o.base==='clanless')S.blood.clan_oc=100;
+    try{S.blood=normalizeBlood(S.blood);}catch(e){}S.eligible=S.eligible||{};S.eligible.clan_oc=true;S.purity=S.blood.clan_oc;S.rel.clan_oc=Math.max(60,S.rel.clan_oc||0);if(S.myNode&&S.tree&&S.tree[S.myNode])S.tree[S.myNode].clan='clan_oc';}
+  try{p4ensure(S);}catch(e){}S.posts=S.posts||[];if(S.posts.indexOf('clan_head')<0)S.posts.push('clan_head');
+  try{var k=khEnsure();k.power=Math.max(k.power||0,30);k.mem=Math.max(5,(o.ban||0)+3);k.absorbed=[];}catch(e){}}
 function ocIsHead(){return !!ocS();}
 function ocLaw(k){var o=ocS();return !!(o&&o.law&&o.law[k]);}
 function ocCrest(){var o=ocS();return o?{n:o.n,g:o.g,c:o.c}:null;}
@@ -19071,16 +19093,16 @@ function ocRivalPick(){var mine=CLAN[S.clan],vs=mine&&mine.villages?mine.village
 function ocFound(o){o=o||{};var b=ocBlock();if(b&&!o.force){toast(b);return false;}
   var nm=String(o.n||'').replace(/[<>"&]/g,'').trim().slice(0,16);if(!nm)nm=pickA(['Kazehana','Tsukiyomi','Akatsuchi','Shiranui','Hoshikage','Raijin','Mizuchi']);nm=nm.charAt(0).toUpperCase()+nm.slice(1);
   var arts=ocArtOpts(),art=arts.filter(function(a){return a.id===o.art;})[0]||arts[0];
-  S.ryo-=OC_COST;S.oc={n:nm,g:OC_CRESTS.indexOf(o.g)>=0?o.g:OC_CRESTS[0],c:OC_COLS.indexOf(o.c)>=0?o.c:OC_COLS[0],wp:OC_WP.indexOf(o.wp)>=0?o.wp:'katana',y:curYear(),gen:1,founder:S.name,art:art,sc:[],law:{},cl:[],ban:0,rv:{clan:ocRivalPick(),gr:20,pw:20},tile:null,pwB:0};
+  S.ryo-=OC_COST;S.oc={n:nm,g:OC_CRESTS.indexOf(o.g)>=0?o.g:OC_CRESTS[0],c:OC_COLS.indexOf(o.c)>=0?o.c:OC_COLS[0],wp:OC_WP.indexOf(o.wp)>=0?o.wp:'katana',y:curYear(),gen:1,founder:S.name,art:art,sc:[],law:{},cl:[],ban:0,rv:{clan:ocRivalPick(),gr:20,pw:20},tile:null,pwB:0,base:S.clan};
   if(o.sur!==false){var first=S.name.split(' ')[0];S.name=first+' '+nm;if(S.myNode&&S.tree&&S.tree[S.myNode])S.tree[S.myNode].name=S.name;}
-  (S.kids||[]).forEach(function(k){if(k.alive){k.oc=1;ocTagKid(k);}});
+  S.ch=null;ocJoin();(S.kids||[]).forEach(function(k){if(k.alive){k.oc=1;ocTagKid(k);}});
   try{if(window.WN){WN.ensure();var it=WN.make(S.oc.wp,2,{n:'Heirloom '+WN.T[S.oc.wp].n.toLowerCase()+' of the '+nm,from:'founding of the '+nm+' clan'});it.oc=1;WN.gain(it,true);}}catch(e){if(window.SL_DEBUG)throw e;}
   S.rel[S.oc.rv.clan]=clamp((S.rel[S.oc.rv.clan]||0)-25,-100,100);
   log('🏯 You founded the '+nm+' clan ('+S.oc.g+'). Its art: '+art.n+'. The '+cname(S.oc.rv.clan)+' already see you as a rival.','good');
   try{if(typeof fmS==='function'){S.titles=S.titles||[];if(S.titles.indexOf('Clan Founder')<0)S.titles.push('Clan Founder');}}catch(e){}
   save();render();return true;}
 /* children born after founding */
-function ocTagKid(k){var o=ocS();if(!o)return;k.oc=1;var first=String(k.name).split(' ')[0];k.name=first+' '+o.n;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].name=k.name;
+function ocTagKid(k){var o=ocS();if(!o)return;k.oc=1;k.clan='clan_oc';k.blood=k.blood||{};if(!k.blood.clan_oc||k.blood.clan_oc<25){k.blood.clan_oc=50;try{k.blood=normalizeBlood(k.blood);}catch(e){}}k.eligible=k.eligible||{};k.eligible.clan_oc=true;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].clan='clan_oc';var first=String(k.name).split(' ')[0];k.name=first+' '+o.n;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].name=k.name;
   if(o.art.k==='kg'){if(!k.destiny)k.destiny={};if(!k.destiny[o.art.id]&&R()<(ocLaw('pure')?0.7:0.55))k.destiny[o.art.id]={per:0.25,cond:['inherited']};k.hiden=D.kgs[o.art.id]?D.kgs[o.art.id].name+' (bloodline)':o.art.n;}
   else k.hiden=o.art.n;}
 try{KN_HOOKS.push(function(k){if(ocS())ocTagKid(k);});}catch(e){}
@@ -19088,7 +19110,7 @@ try{KN_HOOKS.push(function(k){if(ocS())ocTagKid(k);});}catch(e){}
 function ocScOpts(){var o=ocS();if(!o)return [];return Object.keys(S.learned||{}).map(findNode).filter(function(n){return n&&n.type==='technique'&&o.sc.indexOf(n.id)<0;});}
 function ocInscribe(id){var o=ocS();if(!o)return false;if(o.scY===curYear()){toast('One inscription a year.');return false;}if(o.sc.length>=OC_SC_MAX){toast('The scroll is full.');return false;}
   var n=findNode(id);if(!n||!S.learned[id])return false;o.sc.push(id);o.scY=curYear();log('📜 You inscribed '+n.name+' into the '+o.n+' clan scroll.','good');save();return true;}
-function ocToggleLaw(k){var o=ocS();if(!o||!OC_LAWS.some(function(l){return l[0]===k;}))return;if(o.law[k])delete o.law[k];else o.law[k]=curYear();
+function ocToggleLaw(k){var o=ocS();if(!o||!OC_LAWS.some(function(l){return l[0]===k;}))return;if(o.law[k])delete o.law[k];else o.law[k]=1;
   if(k==='pure'&&o.law[k])Object.keys(S.rel||{}).forEach(function(c){if(CLAN[c]&&c!==S.clan)S.rel[c]=clamp(S.rel[c]-5,-100,100);});
   log('⚖️ Clan law '+(o.law[k]?'passed':'repealed')+': '+OC_LAWS.filter(function(l){return l[0]===k;})[0][1].replace(/^\S+ /,'')+'.','info');save();}
 function ocWriteLaw(t){var o=ocS();t=String(t||'').replace(/[<>"&]/g,'').trim().slice(0,80);if(!o||!t||o.cl.length>=3)return false;o.cl.push({t:t,y:curYear()});log('⚖️ You wrote a new clan law: “'+t+'”','info');save();return true;}
@@ -19108,8 +19130,8 @@ function ocYear(){var o=ocS();if(!o||!S.alive)return;var inc=(o.ban||0)*150+ocTB
 var _ocAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_ocAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{ocYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* playing on as a child of the clan */
 var _ocCont=continueAs;continueAs=function(kidId,clanId){var o=ocS(),k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0],keep=o&&k&&k.oc?JSON.parse(JSON.stringify(o)):null;
-  var r=_ocCont.apply(this,arguments);
-  try{if(r&&keep&&S){keep.gen=(keep.gen||1)+1;if(keep.rv){keep.rv.pw=clamp(keep.rv.pw+10,0,100);keep.rv.gr=clamp(keep.rv.gr+5,0,100);}keep.scY=null;keep.recY=null;S.oc=keep;var n=0;
+  if(keep){ocReg(keep);if(!clanId)clanId='clan_oc';}var r=_ocCont.call(this,kidId,clanId);
+  try{if(r&&keep&&S){keep.gen=(keep.gen||1)+1;if(keep.rv){keep.rv.pw=clamp(keep.rv.pw+10,0,100);keep.rv.gr=clamp(keep.rv.gr+5,0,100);}keep.scY=null;keep.recY=null;S.oc=keep;ocJoin();var n=0;
       keep.sc.forEach(function(id){if(findNode(id)&&!S.learned[id]){S.learned[id]=1;n++;}});
       if(keep.art&&keep.art.k==='hiden'){try{mtEnsure();var m=S.mast[keep.art.id];if(m){m.lv=Math.min(5,m.lv+2);}}catch(e){}}
       log('🏯 You are head of the '+keep.n+' clan, generation '+keep.gen+'.'+(n?' You learned '+n+' jutsu from the clan scroll.':'')+(keep.rv&&CLAN[keep.rv.clan]?' The '+cname(keep.rv.clan)+' grudge passes to you.':''),'good');save();}}catch(e){if(window.SL_DEBUG)throw e;}
@@ -19221,7 +19243,7 @@ function cdpAct(a,c,quiet){var why=cdpWhy(a,c);if(why){if(!quiet)toast(why);retu
   if(a==='vassal'){var p2=clamp(0.4+(cdpMyPow()-cdpPow(c)-15)/60+(cdpRel(c)+20)/200,0.1,0.95);if(R()<p2||s.forceOk){cdpSet(c,'vassal',{oath:true});cdpPw(6);line='The '+nm+' bend the knee and swear vassalage to the '+cdpMine()+'.';}
     else{cdpRel(c,-20);if(cdpRel(c)<=-60)cdpSet(c,'feud',{oath:false});line='The '+nm+' refuse to kneel. Their pride burns.';}}
   if(a==='swear'){cdpSet(c,'lord',{oath:true});cdpRel(c,30);line='You swear vassalage to the '+nm+'. They will protect you, and you will pay tribute.';}
-  if(a==='break'){var r=s.r[c];r.oath=false;r.st=cdpRel(c,-40)<=-60?'feud':'neutral';delete r.mb;s.ob=curYear();
+  if(a==='break'){var r=s.r[c];r.oath=false;r.st=cdpRel(c,-40)<=-60?'feud':'neutral';delete r.mb;s.ob=1;
     D.clans.forEach(function(o){var x=o.id;if(x!=='clanless'&&x!==S.clan&&x!==c)S.rel[x]=clamp((S.rel[x]||0)-20,-100,100);});S.titles=S.titles||[];if(S.titles.indexOf('Oathbreaker')<0)S.titles.push('Oathbreaker');
     line='You broke your oath to the '+nm+'. Every clan now calls the '+cdpMine()+' oathbreakers.';}
   if(a==='fuse')line=cdpFuse(c);
@@ -19309,13 +19331,14 @@ function vfS(){if(!S)return null;if(!S.vf||typeof S.vf!=='object')S.vf={};return
 function vfWS(){try{if(window.WS&&typeof WS.active==='function'&&WS.active())return true;}catch(e){}return curYear()<0;}
 function vfWindow(){var y=curYear();if(vfWS())return 'ws';if(y>VF_END)return 'late';return 'open';}
 function vfHead(){try{return typeof cdpCan==='function'?cdpCan():(typeof khIsHead==='function'&&khIsHead());}catch(e){return false;}}
+function vfLived(){return !!(S&&S.ws&&S.ws.on);} // lived through the Warring States: you choose for yourself and your clan, head or not
 function vfBlock(){var v=vfS();if(v.done)return 'You already made your founding choice.';var w=vfWindow();if(w==='ws')return 'Hidden villages can only be founded when the Warring States end.';if(w==='late')return 'The age of founding villages is over.';
-  if(!vfHead())return 'Only a clan head can found or join a village.';if(S.age<18)return 'You must be 18+.';return '';}
+  if(vfLived())return '';if(!vfHead())return 'Only a clan head can found or join a village.';if(S.age<18)return 'You must be 18+.';return '';}
 function vfCharterOpts(){return [['pay','💰 Pay the daimyō '+fmt(VF_COST)+' ryō',S.ryo>=VF_COST],['deeds','🏅 Win him over with your deeds (reputation '+VF_REP+'+)',(S.rep||0)>=VF_REP],['oath','⚔️ Swear your clan to the daimyō’s army (clan power −10)',true]];}
 function vfCharter(k){var v=vfS();if(v.ch)return true;var o=vfCharterOpts().filter(function(x){return x[0]===k;})[0];if(!o||!o[2])return false;
   if(k==='pay')S.ryo-=VF_COST;if(k==='oath'){try{if(typeof cdpPw==='function')cdpPw(-10);}catch(e){}}v.ch=k;log('📜 The daimyō grants your clan a charter to found a hidden village.','good');save();return true;}
 function vfKonohaOK(){return S.village==='village_konoha'&&curYear()<=3&&canonAlive('char_hashirama_senju');}
-function vfVilClans(){var vs=S.village;return D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(x){return x.id===vs;});}).map(function(c){return c.id;})
+function vfVilClans(){var vs=S.village==='village_none'&&S.vf&&S.vf.home?S.vf.home:S.village;return D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(x){return x.id===vs;});}).map(function(c){return c.id;})
   .filter(function(c){return !(typeof cdpFused==='function'&&cdpFused(c));});}
 function vfLean(c){var st=typeof cdpState==='function'?cdpState(c):'neutral',r=S.cdp&&S.cdp.r&&S.cdp.r[c]||{},v=S.rel[c]||0;
   if(st==='vassal'||st==='ally'||r.mb)return 100;if(st==='feud'||st==='war')return -100;return v;}
@@ -19327,9 +19350,9 @@ function vfElection(){var v=vfS(),cl=vfVilClans(),me=1,h=0,m=0,madara=canonAlive
     if(who==='me')me++;else if(who==='m')m++;else h++;L.push([c,who]);});
   if(S.clan==='clan_senju'&&hb<60)h++;
   v.el={me:me,h:h,m:m,v:L};var win=me>h&&me>m;
-  if(win){v.k='konoha';v.done=curYear();S.titles=S.titles||[];if(S.titles.indexOf('First Hokage')<0)S.titles.push('First Hokage');promote('kage','The founding clans of Konoha elected you First Hokage ('+me+' votes to Hashirama’s '+h+(m?', Madara '+m:'')+').');
+  if(win){v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('First Hokage')<0)S.titles.push('First Hokage');promote('kage','The founding clans of Konoha elected you First Hokage ('+me+' votes to Hashirama’s '+h+(m?', Madara '+m:'')+').');
     try{S.npc.char_hashirama_senju=S.npc.char_hashirama_senju||{rel:0};S.npc.char_hashirama_senju.rel=clamp((S.npc.char_hashirama_senju.rel||0)+10,-100,100);}catch(e){}}
-  else{v.k='konoha';v.done=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}
+  else{v.k='konoha';v.done=1;v.dy=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Founder of Konoha')<0)S.titles.push('Founder of Konoha');S.rep=(S.rep||0)+10;log('🗳️ Konoha’s clans chose '+(m>h?'Madara Uchiha':'Hashirama Senju')+' as First Hokage ('+(m>h?m:h)+' votes, you '+me+'). You sit on the founding council.','info');}
   save();return win;}
 /* 🏯 your own hidden village */
 function vfInvite(){var cl=vfVilClans().concat((typeof cdpClans==='function'?cdpClans():[])).filter(function(c,i,a){return a.indexOf(c)===i&&CLAN[c];});
@@ -19342,7 +19365,7 @@ function vfFoundOwn(o){o=o||{};var b=vfBlock();if(b&&!o.force){toast(b);return f
     else if(a==='marry'){if(o.marry!==false&&typeof cdpKidFor==='function'&&(cdpKidFor()||(S.age>=16&&!(S.partner&&S.partner.alive&&S.partner.status==='married')))){try{var s=cdpS();s.forceOk=1;if(s.ap<1)s.ap=1;try{if(typeof khIsHead==='function'&&khIsHead()&&khEnsure().ap<1)khEnsure().ap=1;}catch(e){}cdpAct('marry',c,true);delete s.forceOk;}catch(e){}cl.push(c);}else ref.push(c);}
     else if(a==='out')out.push(c);else ref.push(c);});
   var ttl=o.ttl||(nm.replace(/gakure$/i,'')+'kage');
-  v.k='own';v.done=curYear();v.n=nm;v.g=g;v.c=window.OC&&OC.s()?OC.s().c:'#c49a52';v.y=curYear();v.cl=cl;v.seats=seats;v.refused=ref;v.ttl=ttl;v.tile=null;v.tiles=[];
+  v.k='own';v.done=1;v.dy=curYear();v.n=nm;v.g=g;v.c=window.OC&&OC.s()?OC.s().c:'#c49a52';v.y=curYear();v.cl=cl;v.seats=seats;v.refused=ref;v.ttl=ttl;v.tile=null;v.tiles=[];
   try{if(window.GW_API&&GW_API.build){var g0=GW_API.build(),meK=GW_API.mine(),want={};want[meK]=1;
     cl.forEach(function(cid){Object.keys(GW_API.clans).forEach(function(k){if(GW_API.clans[k].id===cid)want[k]=1;});});
     var ts=g0.tiles.filter(function(t){return want[GW_API.owner(t.id)]&&!(t.lm&&t.lm.cap);}).map(function(t){return t.id;});
@@ -19352,20 +19375,32 @@ function vfFoundOwn(o){o=o||{};var b=vfBlock();if(b&&!o.force){toast(b);return f
     v.tiles=ts;v.tile=ts[0]||null;}}catch(e){}
   S.titles=S.titles||[];var t='First '+ttl;if(S.titles.indexOf(t)<0)S.titles.push(t);S.rep=(S.rep||0)+15;
   ref.forEach(function(c){S.rel[c]=clamp((S.rel[c]||0)-10,-100,100);});
+  v.home=S.village;S.village='village_none';
   try{if(window.GW_API&&GW_API.found)GW_API.found('vf_own',{n:nm,g:g,c:v.c},v.tiles);}catch(e){}
   log('🏯 You founded '+g+' '+nm+' and became its First '+ttl+'. '+(cl.length?'Joined: '+cl.map(cname).join(', ')+'.':'No other clan joined.')+(seats.length?' Council seats promised to the '+seats.map(cname).join(', ')+'.':'')+(ref.length?' Refused: '+ref.map(cname).join(', ')+'.':''),'good');
   save();render();return true;}
-function vfJoin(){var b=vfBlock();if(b){toast(b);return false;}var v=vfS();v.k='join';v.done=curYear();S.rel[S.village]=clamp((S.rel[S.village]||0)+20,-100,100);S.villageStanding=clamp((S.villageStanding||50)+10,0,100);log('🤝 Your clan joins '+vname(S.village)+' as one of its founding clans.','good');save();render();return true;}
-function vfFree(){var b=vfBlock();if(b){toast(b);return false;}var v=vfS();v.k='free';v.done=curYear();S.titles=S.titles||[];if(S.titles.indexOf('Free Clan')<0)S.titles.push('Free Clan');log('🗡️ Your clan stays free. No village, no Kage above you, and no wall around you.','info');save();render();return true;}
+function vfJoin(){var b=vfBlock();if(b){toast(b);return false;}var v=vfS();v.k='join';if(S.village==='village_none'&&v.home)S.village=v.home;v.done=1;v.dy=curYear();S.rel[S.village]=clamp((S.rel[S.village]||0)+20,-100,100);S.villageStanding=clamp((S.villageStanding||50)+10,0,100);log('🤝 Your clan joins '+vname(S.village)+' as one of its founding clans.','good');save();render();return true;}
+function vfFree(){var b=vfBlock();if(b){toast(b);return false;}var v=vfS();v.k='free';v.done=1;v.dy=curYear();v.home=S.village;S.village='village_none';S.titles=S.titles||[];if(S.titles.indexOf('Free Clan')<0)S.titles.push('Free Clan');log('🗡️ Your clan stays free. No village, no Kage above you, and no wall around you.','info');save();render();return true;}
 function vfYear(){var v=S&&S.vf;if(!v||!v.done||!S.alive)return;
   if(v.k==='own'){var inc=2000+v.cl.length*1500;S.ryo+=inc;
     if(v.seats.length&&R()<0.25){var c=pickA(v.seats);queueModal({title:'🏛️ '+v.n+' council',text:'The '+cname(c)+' use their council seat to demand more say in the village.',choices:[{text:'Give them a bigger voice',fn:function(){S.rel[c]=clamp((S.rel[c]||0)+10,-100,100);S.rep=(S.rep||0)-1;}},{text:'Remind them who leads',fn:function(){S.rel[c]=clamp((S.rel[c]||0)-12,-100,100);if((S.rel[c]||0)<0&&R()<0.4){v.cl=v.cl.filter(function(x){return x!==c;});v.seats=v.seats.filter(function(x){return x!==c;});log('🚪 The '+cname(c)+' left '+v.n+'.','bad');}}}]});}
     if(v.refused.length&&R()<0.12){var r=pickA(v.refused);log('⚔️ The '+cname(r)+', who refused to join '+v.n+', raid its border.','bad');try{if(typeof feudFight==='function')feudFight(r,S.rel[r]||-30);}catch(e){if(window.SL_DEBUG)throw e;}}
     if(R()<0.15){var c2=vfInvite().filter(function(x){return v.cl.indexOf(x[0])<0&&x[1]==='yes';})[0];if(c2){v.cl.push(c2[0]);v.refused=v.refused.filter(function(x){return x!==c2[0];});log('🏯 The '+cname(c2[0])+' ask to join '+v.n+'.','good');}}}
   if(v.k==='free'){S.ryo+=1500;if(R()<0.08)log('🗡️ With no village to shelter it, your free clan fights off bandits alone.','info');}}
-var _vfAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_vfAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{vfYear();vfNudge();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+var _vfAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_vfAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{vfYear();vfWSEnd();vfNudge();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+/* v0.5.137 (Tiku): when the Warring States end, YOU choose before any village takes your clan in: join the land's new village
+   (in the Land of Fire: co-found Konoha; clan heads run in the Hokage election), found your own hidden village, or stay free.
+   Nobody is put into Konoha automatically: until you choose, your clan belongs to no village. */
+function vfWSEnd(){var v=vfS();if(!vfLived()||v.done||v.wsAsk||curYear()<0)return;v.wsAsk=1;v.home=v.home||S.village;S.village='village_none';
+  var land=v.home,isK=land==='village_konoha';
+  var ch=[{text:isK?'🍃 Co-found Konoha with Hashirama and Madara':'🤝 Join '+vname(land)+' as a founding clan',fn:function(){S.village=land;if(isK&&vfHead()&&vfKonohaOK()){var w=vfElection();if(!HEADLESS)queueModal({title:'🗳️ Hokage election',html:vfElHTML(),choices:[{text:w?'🍃 I will protect this village':'OK'}]});}else{v.ch=v.ch||'join';vfJoin();}}},
+    {text:'🏯 Found our own hidden village',fn:function(){if(!v.ch){var o=vfCharterOpts().filter(function(x){return x[2];})[0];vfCharter(o[0]);}if(HEADLESS)vfFoundOwn({});else setTimeout(vfOwnModal,0);}},
+    {text:'🗡️ Stay a free clan, bound to no village',fn:function(){vfFree();}}];
+  log('🌅 The Warring States are over. Your clan must choose: join '+vname(land)+', found its own village, or stay free.','kg');
+  if(HEADLESS){ch[0].fn();return;}
+  queueModal({title:'🏯 Your clan’s choice',text:(isK?'Hashirama and Madara invite every clan of the Land of Fire behind one wall.':'The clans of your land are founding '+vname(land)+'.')+' No village owns your clan yet. What will you do?'+(v.ch?'':' (Founding your own village needs the daimyō’s charter: you will pay '+fmt(VF_COST)+' ryō, use your reputation, or swear your clan to his army.)'),choices:ch});}
 /* when the founding window opens, tell the player once */
-function vfNudge(){var v=vfS();if(v.done||v.told||vfBlock())return;v.told=curYear();log('🏯 The Warring States are over. Clans everywhere are founding hidden villages. As clan head you can found one: Clan tab → 🏯 Found a village.','kg');}
+function vfNudge(){var v=vfS();if(v.done||v.told||vfBlock())return;v.told=1;log('🏯 The Warring States are over. Clans everywhere are founding hidden villages. As clan head you can found one: Clan tab → 🏯 Found a village.','kg');}
 var _vfCont=continueAs;continueAs=function(id,cid){var keep=S&&S.vf&&S.vf.done?JSON.parse(JSON.stringify(S.vf)):null;var r=_vfCont.apply(this,arguments);try{if(r&&keep&&S)S.vf=keep;}catch(e){}return r;};
 try{famAPI.continueAs=continueAs;}catch(e){}
 /* ---- UI ---- */

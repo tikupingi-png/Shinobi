@@ -24,6 +24,17 @@ var OC_LAWS=[['pure','🩸 No marrying outsiders','Children inherit the clan art
  ['kin','🕊️ No blood between kin','Clanmates never kill each other: true-bloods +1 bond a year.'],
  ['secret','📜 The scroll is for heads only','Scroll jutsu are safe from thieves (+2 power a year), but only your heir learns them.']];
 function ocS(){return S&&S.oc&&S.oc.n?S.oc:null;}
+/* v0.5.137 (Tiku: "fix founding a clan"): the founded clan is a REAL clan now. CLAN.clan_oc is registered from S.oc (cloned from the clan
+   you were born into: same trees, library, natures), S.clan becomes 'clan_oc', your blood is half old clan / half new, so you keep the old
+   clan's tree too, and you hold the clan_head post (clan-head screen, diplomacy). Kids are born into clan_oc and play on as clan_oc. */
+function ocReg(o){if(!o||!o.n)return;var b=CLAN[o.base]&&o.base!=='clan_oc'?CLAN[o.base]:CLAN.clanless,c={};Object.keys(b).forEach(function(k){c[k]=b[k];});
+  c.id='clan_oc';c.name=o.n;c.jp=o.g;c.cls='founded';c.summary='A clan founded by '+(o.founder||'you')+' in year '+o.y+'.';c.history='';c.events=[];
+  c.rival=o.rv&&CLAN[o.rv.clan]?{clan:o.rv.clan,origin:'',intensity:o.rv.gr||20,events:[]}:null;c.kg=o.art&&o.art.k==='kg'?[o.art.id]:(b.kg||[]).slice();CLAN.clan_oc=c;}
+var _ocRemap=remapLife;remapLife=function(s){try{if(s&&s.oc&&s.oc.n){if(!s.oc.base)s.oc.base=s.clan==='clan_oc'?'clanless':s.clan;ocReg(s.oc);}}catch(e){}return _ocRemap.apply(this,arguments);};
+function ocJoin(){var o=ocS();if(!o)return;ocReg(o);if(S.clan!=='clan_oc'){o.base=o.base||S.clan;var pb=S.blood&&S.blood[o.base]||0;S.clan='clan_oc';S.blood=S.blood||{};S.blood.clan_oc=Math.max(pb,50);if(o.base==='clanless')S.blood.clan_oc=100;
+    try{S.blood=normalizeBlood(S.blood);}catch(e){}S.eligible=S.eligible||{};S.eligible.clan_oc=true;S.purity=S.blood.clan_oc;S.rel.clan_oc=Math.max(60,S.rel.clan_oc||0);if(S.myNode&&S.tree&&S.tree[S.myNode])S.tree[S.myNode].clan='clan_oc';}
+  try{p4ensure(S);}catch(e){}S.posts=S.posts||[];if(S.posts.indexOf('clan_head')<0)S.posts.push('clan_head');
+  try{var k=khEnsure();k.power=Math.max(k.power||0,30);k.mem=Math.max(5,(o.ban||0)+3);k.absorbed=[];}catch(e){}}
 function ocIsHead(){return !!ocS();}
 function ocLaw(k){var o=ocS();return !!(o&&o.law&&o.law[k]);}
 function ocCrest(){var o=ocS();return o?{n:o.n,g:o.g,c:o.c}:null;}
@@ -43,16 +54,16 @@ function ocRivalPick(){var mine=CLAN[S.clan],vs=mine&&mine.villages?mine.village
 function ocFound(o){o=o||{};var b=ocBlock();if(b&&!o.force){toast(b);return false;}
   var nm=String(o.n||'').replace(/[<>"&]/g,'').trim().slice(0,16);if(!nm)nm=pickA(['Kazehana','Tsukiyomi','Akatsuchi','Shiranui','Hoshikage','Raijin','Mizuchi']);nm=nm.charAt(0).toUpperCase()+nm.slice(1);
   var arts=ocArtOpts(),art=arts.filter(function(a){return a.id===o.art;})[0]||arts[0];
-  S.ryo-=OC_COST;S.oc={n:nm,g:OC_CRESTS.indexOf(o.g)>=0?o.g:OC_CRESTS[0],c:OC_COLS.indexOf(o.c)>=0?o.c:OC_COLS[0],wp:OC_WP.indexOf(o.wp)>=0?o.wp:'katana',y:curYear(),gen:1,founder:S.name,art:art,sc:[],law:{},cl:[],ban:0,rv:{clan:ocRivalPick(),gr:20,pw:20},tile:null,pwB:0};
+  S.ryo-=OC_COST;S.oc={n:nm,g:OC_CRESTS.indexOf(o.g)>=0?o.g:OC_CRESTS[0],c:OC_COLS.indexOf(o.c)>=0?o.c:OC_COLS[0],wp:OC_WP.indexOf(o.wp)>=0?o.wp:'katana',y:curYear(),gen:1,founder:S.name,art:art,sc:[],law:{},cl:[],ban:0,rv:{clan:ocRivalPick(),gr:20,pw:20},tile:null,pwB:0,base:S.clan};
   if(o.sur!==false){var first=S.name.split(' ')[0];S.name=first+' '+nm;if(S.myNode&&S.tree&&S.tree[S.myNode])S.tree[S.myNode].name=S.name;}
-  (S.kids||[]).forEach(function(k){if(k.alive){k.oc=1;ocTagKid(k);}});
+  S.ch=null;ocJoin();(S.kids||[]).forEach(function(k){if(k.alive){k.oc=1;ocTagKid(k);}});
   try{if(window.WN){WN.ensure();var it=WN.make(S.oc.wp,2,{n:'Heirloom '+WN.T[S.oc.wp].n.toLowerCase()+' of the '+nm,from:'founding of the '+nm+' clan'});it.oc=1;WN.gain(it,true);}}catch(e){if(window.SL_DEBUG)throw e;}
   S.rel[S.oc.rv.clan]=clamp((S.rel[S.oc.rv.clan]||0)-25,-100,100);
   log('🏯 You founded the '+nm+' clan ('+S.oc.g+'). Its art: '+art.n+'. The '+cname(S.oc.rv.clan)+' already see you as a rival.','good');
   try{if(typeof fmS==='function'){S.titles=S.titles||[];if(S.titles.indexOf('Clan Founder')<0)S.titles.push('Clan Founder');}}catch(e){}
   save();render();return true;}
 /* children born after founding */
-function ocTagKid(k){var o=ocS();if(!o)return;k.oc=1;var first=String(k.name).split(' ')[0];k.name=first+' '+o.n;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].name=k.name;
+function ocTagKid(k){var o=ocS();if(!o)return;k.oc=1;k.clan='clan_oc';k.blood=k.blood||{};if(!k.blood.clan_oc||k.blood.clan_oc<25){k.blood.clan_oc=50;try{k.blood=normalizeBlood(k.blood);}catch(e){}}k.eligible=k.eligible||{};k.eligible.clan_oc=true;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].clan='clan_oc';var first=String(k.name).split(' ')[0];k.name=first+' '+o.n;if(k.node&&S.tree&&S.tree[k.node])S.tree[k.node].name=k.name;
   if(o.art.k==='kg'){if(!k.destiny)k.destiny={};if(!k.destiny[o.art.id]&&R()<(ocLaw('pure')?0.7:0.55))k.destiny[o.art.id]={per:0.25,cond:['inherited']};k.hiden=D.kgs[o.art.id]?D.kgs[o.art.id].name+' (bloodline)':o.art.n;}
   else k.hiden=o.art.n;}
 try{KN_HOOKS.push(function(k){if(ocS())ocTagKid(k);});}catch(e){}
@@ -60,7 +71,7 @@ try{KN_HOOKS.push(function(k){if(ocS())ocTagKid(k);});}catch(e){}
 function ocScOpts(){var o=ocS();if(!o)return [];return Object.keys(S.learned||{}).map(findNode).filter(function(n){return n&&n.type==='technique'&&o.sc.indexOf(n.id)<0;});}
 function ocInscribe(id){var o=ocS();if(!o)return false;if(o.scY===curYear()){toast('One inscription a year.');return false;}if(o.sc.length>=OC_SC_MAX){toast('The scroll is full.');return false;}
   var n=findNode(id);if(!n||!S.learned[id])return false;o.sc.push(id);o.scY=curYear();log('📜 You inscribed '+n.name+' into the '+o.n+' clan scroll.','good');save();return true;}
-function ocToggleLaw(k){var o=ocS();if(!o||!OC_LAWS.some(function(l){return l[0]===k;}))return;if(o.law[k])delete o.law[k];else o.law[k]=curYear();
+function ocToggleLaw(k){var o=ocS();if(!o||!OC_LAWS.some(function(l){return l[0]===k;}))return;if(o.law[k])delete o.law[k];else o.law[k]=1;
   if(k==='pure'&&o.law[k])Object.keys(S.rel||{}).forEach(function(c){if(CLAN[c]&&c!==S.clan)S.rel[c]=clamp(S.rel[c]-5,-100,100);});
   log('⚖️ Clan law '+(o.law[k]?'passed':'repealed')+': '+OC_LAWS.filter(function(l){return l[0]===k;})[0][1].replace(/^\S+ /,'')+'.','info');save();}
 function ocWriteLaw(t){var o=ocS();t=String(t||'').replace(/[<>"&]/g,'').trim().slice(0,80);if(!o||!t||o.cl.length>=3)return false;o.cl.push({t:t,y:curYear()});log('⚖️ You wrote a new clan law: “'+t+'”','info');save();return true;}
@@ -80,8 +91,8 @@ function ocYear(){var o=ocS();if(!o||!S.alive)return;var inc=(o.ban||0)*150+ocTB
 var _ocAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_ocAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{ocYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* playing on as a child of the clan */
 var _ocCont=continueAs;continueAs=function(kidId,clanId){var o=ocS(),k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0],keep=o&&k&&k.oc?JSON.parse(JSON.stringify(o)):null;
-  var r=_ocCont.apply(this,arguments);
-  try{if(r&&keep&&S){keep.gen=(keep.gen||1)+1;if(keep.rv){keep.rv.pw=clamp(keep.rv.pw+10,0,100);keep.rv.gr=clamp(keep.rv.gr+5,0,100);}keep.scY=null;keep.recY=null;S.oc=keep;var n=0;
+  if(keep){ocReg(keep);if(!clanId)clanId='clan_oc';}var r=_ocCont.call(this,kidId,clanId);
+  try{if(r&&keep&&S){keep.gen=(keep.gen||1)+1;if(keep.rv){keep.rv.pw=clamp(keep.rv.pw+10,0,100);keep.rv.gr=clamp(keep.rv.gr+5,0,100);}keep.scY=null;keep.recY=null;S.oc=keep;ocJoin();var n=0;
       keep.sc.forEach(function(id){if(findNode(id)&&!S.learned[id]){S.learned[id]=1;n++;}});
       if(keep.art&&keep.art.k==='hiden'){try{mtEnsure();var m=S.mast[keep.art.id];if(m){m.lv=Math.min(5,m.lv+2);}}catch(e){}}
       log('🏯 You are head of the '+keep.n+' clan, generation '+keep.gen+'.'+(n?' You learned '+n+' jutsu from the clan scroll.':'')+(keep.rv&&CLAN[keep.rv.clan]?' The '+cname(keep.rv.clan)+' grudge passes to you.':''),'good');save();}}catch(e){if(window.SL_DEBUG)throw e;}

@@ -22,6 +22,8 @@ const G=ctx.ShinobiLife,KN=ctx.KN;const fail=m=>{console.error('SMOKE-KIN FAIL: 
  const before=S.partner.rel;KN.dinner('talk');console.log('dinner: rebel bond '+k.rel+', partner '+before+'→'+S.partner.rel+': OK');
  let def=0;for(let i=0;i<40;i++){G.newLife({name:'D'+i,clan:'clan_nara',village:'village_konoha',sex:'m',by:40});const s=G.state();s.age=35;G.fam.forceMarry();const kk=G.fam.birth();kk.age=16;kk.pers='rebel';kk.rel=5;for(let y=0;y<5;y++){kk.rel=5;KN.year();}if(kk.defected)def++;}
  if(!def)fail('rebels never defect');console.log('rebels defected: '+def+'/40: OK');}
+// 3b. half-bloods at birth get both trees
+{let hb=0;for(let i=0;i<40;i++){G.newLife({name:'HB'+i,clan:'clan_nara',village:'village_konoha',sex:'m',by:60});if(G.playerClans().length>1)hb++;}if(hb<3)fail('no half-bloods ('+hb+')');console.log('half-bloods with 2 trees: '+hb+'/40: OK');}
 // 4. 30 random lives
 for(let i=0;i<30;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[0,30,45,60][i%4]});let S=G.state();
   for(let y=0;y<60&&S.alive;y++){G.ageUp();if(S.partner&&S.partner.alive&&y%3==0){S.rp=3;KN.love();}if(y%10==0)KN.famHTML();}}

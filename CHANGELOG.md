@@ -1,3 +1,9 @@
+## v0.5.139 — Fixes: founding a clan, half-bloods, village choice at the end of the Warring States
+- 🏯 Founding a clan now makes a real clan: you switch into it (header, Clan tab, People), you are its clan head (clan-head screen and diplomacy work for it), and you keep your birth clan's skill tree as a half-blood. Children are born into your clan and play on as it.
+- 🩸 Half-bloods: a new life with only one parent from the clan usually has the other parent from another clan of the village. Your blood is split, and you get both clans' skill trees. Half-blood heirs already got both trees.
+- 🌅 When the Warring States end, YOUR clan chooses right away: co-found Konoha (clan heads run in the Hokage election), join your land's village, found your own hidden village, or stay a free clan. Nobody is put into Konoha automatically: until you choose, your clan belongs to no village. You no longer need to be clan head for this choice if you lived through the Warring States.
+- Fixed things that happened in year 0 counting as "never" (a choice could be asked twice, laws passed in year 0 did not count).
+
 ## v0.5.138 — Siege spoils
 - Taking a clan compound now gives spoils (shown in a 🎁 pop-up):
   - 👤 Their heir: your prisoner if you scatter the clan, or a hostage living in your compound if you absorb them or make them vassals (Prisoners list).
