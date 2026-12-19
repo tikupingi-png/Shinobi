@@ -22,9 +22,7 @@ function mtTrack(n,s){ // which mastery track a node trains / is gated by
   var T=mtTech(n),na=(n.adapt||(T&&T.na));
   if(na&&MT_KEYS.indexOf(na)>=0&&MT_KEYS.indexOf(na)<5)return na;
   if(T&&T.t==='taijutsu')return 'tai'; if(T&&T.t==='genjutsu')return 'gen';
-  if(n.open&&T&&T.t==='ninjutsu'){ // nature-less Library ninjutsu train your strongest own nature
-    var best='clan',bl=0;natList(s).forEach(function(e){var m=s.mast&&s.mast[e];if(m&&m.lv>bl){bl=m.lv;best=e;}});return best;}
-  return 'clan';}
+  return 'clan';} // v0.5.108 (Tiku): nature-less open ninjutsu (Flying Thunder God, Shadow Clone...) train Clan mastery
 function mtName(k){if(k.indexOf('eye:')===0){var kg=D.kgs[k.slice(4)];return '👁️ '+(kg?kg.name:'Eye')+' (taken)';}return MT_NAME[k]||k;}
 function mtGet(k){mtEnsure();var m=S.mast[k];if(!m){m=S.mast[k]={lv:1,xp:0};}return m;}
 /* v0.5.10: mastery is capped by your level (Tiku: levels, not rank): LV 1-9 → 1, LV 10 → 2, LV 20 → 3, LV 30 → 4, LV 40 → 5 */
