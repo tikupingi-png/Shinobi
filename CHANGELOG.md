@@ -1,3 +1,10 @@
+## v0.5.137 — Clan compounds and sieges
+- Every clan's seat on the map is its 🏯 compound. It never falls to raids or war momentum: only a siege takes it. Tap it on the map to see it.
+- 🏯 Besiege a compound from the War tab, once a year, when you hold a tile next to it (or momentum is 80+). Only the strongest fight there: you need LV 35+ (or to be the clan head). Your clan's other champions duel theirs first; if they lose, you face their top champion yourself, and then their clan head (Madara, Hashirama, Tajima...).
+- Win and the clan falls: 🫂 absorb it (all its tiles and people join your clan), 🙇 make it your vassal, or 🔥 scatter it (its land is yours and the clan is gone). The compound keeps a battle scar, and you earn "Breaker of the ...".
+- Lose and the siege fails (momentum −15).
+- Your own compound can be besieged when a war goes very badly (momentum 15 or lower next to your seat). Face their clan head at the gate; walls and sealed walls weaken them and can hold even if you fall. If it falls, your clan's tiles are lost and the clan is scattered, but you survive.
+
 ## v0.5.136 — Tile wars, part 4: compound economy, spy network, battlefield names
 - 🏯 Compound & homeguard (War tab, clan head): build and raise stone walls (3 levels) and seal-reinforced walls (half price for Uzumaki). Walls make "Defend the compound" easier and soften the enemy's yearly push. Open trade: 🧵 silk road (most ryō), ⛓️ iron trade (won war fights push harder), 🌿 medicine trade (+3 morale in every war each year). Raiders can cut trade during wars, and every war costs 800 ryō upkeep a year; an empty war chest means hungry warriors (morale −10).
 - 🕵️ Spy network, region by region: your map agents are grouped by land. A land with an agent sends yearly reports, warns you before its clans attack (defensive wars start ahead), and makes night raids, sabotage and assassinations against its clans easier. Plant agents in any land straight from the War tab.

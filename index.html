@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.136';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.137';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -19433,7 +19433,7 @@ function twContested(w){var B=gwBuild(),me=twMine(),foes=[w.foe].concat(w.fal||[
     B.tiles.forEach(function(t){if(gwOwner(t.id)!==w.foe)return;mine.forEach(function(m){var d=(m.cx-t.cx)*(m.cx-t.cx)+(m.cy-t.cy)*(m.cy-t.cy);if(d<bd){bd=d;best=t;from=m;}});});
     if(best){theirs[best.id]=1;w.exp=1;if(from)ours[from.id]=1;}}
   if(twFrozen())B.tiles.forEach(function(t){if(foes.indexOf(gwOwner(t.id))<0||theirs[t.id])return;if((t.ter==='river'||t.nb.some(function(n){return B.byId[n].ter==='river';}))&&t.nb.some(function(n){return B.byId[n].nb.some(function(m){var om=gwOwner(m);return om===me;});}))theirs[t.id]=1;});
-  w.ct=Object.keys(theirs).slice(0,8);w.co=Object.keys(ours).slice(0,8);return w;}
+  w.ct=Object.keys(theirs).filter(function(id){return !twIsSeat(id);}).slice(0,8);w.co=Object.keys(ours).filter(function(id){return !twIsSeat(id);}).slice(0,8);return w;}
 function twPow(k){var c=gwClan(k),h=null;try{h=gwHead(k);}catch(e){}return TW_TIERP[(h&&h.tr)||c.tr]||3;}
 function twSideP(w,us){var p=0;if(us){p=twPow(twMine())+(w.al||[]).reduce(function(a,k){return a+twPow(k)*0.5;},0)+Math.min(6,(S.level||1)/12);}else p=twPow(w.foe)+(w.fal||[]).reduce(function(a,k){return a+twPow(k)*0.5;},0);return p;}
 function twWar(id){var s=twS();for(var i=0;i<s.wars.length;i++)if(s.wars[i].id===id)return s.wars[i];return null;}
@@ -19580,7 +19580,7 @@ function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.lengt
   if(!s.canon&&(me==='senju'||me==='uchiha')&&curYear()<-1){s.canon=1;twStart(me==='senju'?'uchiha':'senju','canon',{});}
   s.wars.slice().forEach(function(w){if(w.end)return;twContested(w);var drift=(twSideP(w,true)-twSideP(w,false))*1.2+(w.mor-w.fm)/12+(R()-0.5)*10;drift=twDrift(w,drift);
     if(w.hold===curYear()-1&&drift<0)drift=0;if(drift<0)drift*=Math.max(0.4,1-twWall()*0.12);w.mom=clamp(w.mom+drift,0,100);twCheck(w);w.fm=clamp(w.fm+ri(-3,4),5,100);w.mor=clamp(w.mor+ri(-3,3)+twMorY(w),5,100);
-    var age=curYear()-w.y0;if((age>=2&&(Math.abs(w.mom-50)>=22||Math.abs(w.tk-w.ls)>=2))||age>=5)twDecisive(w);});
+    if(w.mom<=15&&!w.end){var hm=twHome();if(hm&&gwBuild().byId[hm].nb.some(function(n){var o=gwOwner(n);return o===w.foe||(w.fal||[]).indexOf(o)>=0;}))twDefSiege(w);}if(w.end)return;var age=curYear()-w.y0;if((age>=2&&(Math.abs(w.mom-50)>=22||Math.abs(w.tk-w.ls)>=2))||age>=5)twDecisive(w);});
   twWinter();
   try{twRiverYear();}catch(e){if(window.SL_DEBUG)throw e;}
   try{twCpYear();twNetYear();twEpCheck();}catch(e){if(window.SL_DEBUG)throw e;}
@@ -19602,6 +19602,7 @@ function twHTML(){var s=twS(),r=twRole(),h='<h2>⚔️ Clan wars</h2><div class=
     '<div class="muted">Our side: '+esc([twCN(twMine())].concat(w.al.map(twCN)).join(', '))+'<br>Their side: '+esc([f].concat(w.fal.map(twCN)).join(', '))+'</div>'+
     '<div class="muted">Contested: '+(w.ct.length?w.ct.map(function(id){return esc(twTileLbl(w,id));}).join(', '):'none')+(w.exp?' (expedition: no shared border)':'')+'</div>'+twWarExtra(w)+
     act('tw','map|'+w.id,'🗺️ Show the front on the map','Contested tiles pulse red');
+    h+=twSiegeHTML(w);
     Object.keys(TW_OPS).forEach(function(k){var O=TW_OPS[k];if(O.r.indexOf(r)<0)return;var b=twCanOp(w,k);h+=act('tw','op|'+w.id+'|'+k,O.e+' '+O.n,b?esc(b):esc(O.d)+(k==='talk'?'':' · 1 war action'),!!b);});
     var L=w.log.slice(-5).reverse();if(L.length)h+='<div class="tw-log">'+L.map(function(e){return '<div>Year '+e.y+': '+esc(e.t)+'</div>';}).join('')+'</div>';h+='</div>';});
   h+=twRvHTML()+twExtraHTML();
@@ -19665,7 +19666,56 @@ var TW_WHY={raid:'raid',war:'war',victory:'won in war',defeat:'lost in war'};
 function twHistHTML(id){var g=S&&S.gw||{},L=(g.hist&&g.hist[id])||[],t=GW.byId[id],sc=g.scar&&g.scar[id];if(!L.length&&!sc)return '';
   var h='<div class="gw-row"><span>📜 Tile history</span><span style="text-align:right">'+(t&&t.dc?'Old lands of the '+esc(gwClan(t.dc).n):'');
   L.slice(-4).forEach(function(e){h+='<br>Year '+e[0]+': '+esc(gwClan(e[2]).n)+' ('+esc(TW_WHY[e[3]]||e[3])+')';});return h+'</span></div>'+(sc?'<div class="gw-row"><span>⚔️ Battle scar</span><span>'+esc(sc.n)+', year '+sc.y+'</span></div>':'');}
-function twSheetExtra(id){var h='';try{if(twWS()&&GW.byId[id]){var t=GW.byId[id];h+='<div class="gw-row"><span>Fight here</span><span>'+esc(twTerNote(id,gwOwner(id)))+'</span></div>';}h+=twHistHTML(id);}catch(e){}return h;}
+function twSheetExtra(id){var h='';try{if(twWS()&&GW.byId[id]&&twIsSeat(id)){var ow=gwOwner(id),wz=twAt(ow);h+='<div class="gw-row"><span>🏯 Clan compound</span><span>'+esc(twCN(ow))+' seat · falls only to a siege</span></div>';if(wz)h+='<button class="gw-b" data-twg="tab" style="width:100%;margin:4px 0">🏯 Siege it from the War tab</button>';}if(twWS()&&GW.byId[id]){var t=GW.byId[id];h+='<div class="gw-row"><span>Fight here</span><span>'+esc(twTerNote(id,gwOwner(id)))+'</span></div>';}h+=twHistHTML(id);}catch(e){}return h;}
+/* ===== part 5 (Tiku, Dec 19): clan compounds & sieges =====
+   Every clan's seat tile (GW.seat) is its compound. It never falls to raids or momentum: only a siege takes it, and only the
+   strongest fight there: their top champion and their clan head against you (your clan's other champions settle the rest by power).
+   Win and the clan falls: absorb it (its tiles and people join you), make it a vassal, or scatter it (tiles yours, the clan is gone).
+   Your own compound can be besieged when a war goes badly; walls and sealed walls help. S.tw.fall {clanKey:{y,how,by}} */
+var TW_SIEGE_LV=35;
+function twSeat(k){var g=gwBuild();if(k===twMine())return twHome();var id=g.seat&&g.seat[k];return id&&gwOwner(id)===k?id:null;}
+function twIsSeat(id){var g=gwBuild(),o=gwOwner(id);return !!(g.seat&&g.seat[o]===id)||(o===twMine()&&twHome()===id);}
+function twFallen(k){return !!(S&&S.tw&&S.tw.fall&&S.tw.fall[k]);}
+function twSiegeWhy(w){if(!w||w.end)return 'No war';if(!S.alive)return 'Not alive';var id=twSeat(w.foe);if(!id)return 'Their compound is not on the map';if(S.age<16)return 'Only the strongest fight at a compound (16+)';
+  if((S.level||1)<TW_SIEGE_LV&&twRole()!=='head')return 'Only the strongest fight at a compound (LV '+TW_SIEGE_LV+'+ or clan head)';if(twS().ap<=0)return 'No war actions left this year';
+  var near=gwBuild().byId[id].nb.some(function(n){return twOurSide(n);});if(!near&&w.mom<80)return 'Take a tile next to their compound first (or momentum 80+)';if(w.sgY===curYear())return 'One siege a year';return '';}
+function twSiegeChamp(k){var L=twLiveCanon(TW_CANON_CH[k]),hd=null;try{hd=gwHead(k);}catch(e){}var hid=hd&&hd.id;
+  var champ=L.filter(function(p){return p[0]!==hid;})[0];var c=champ?twCanonEn(champ[0],champ[1],twFoeRk(k)==='S'?'S':'A'):twEnemy(k,{lv:5,rk:twFoeRk(k)==='C'?'B':'A'});
+  var h=hid&&TL[hid]?twCanonEn(hid,hd.n,'S'):twEnemy(k,{lv:8,rk:'S'});if(hd&&hd.n&&!hid)h.name=hd.n;h.lv+=3+(TW_TIERP[gwClan(k).tr]||3)-3;return [c,h];}
+function twSiege(wid){var w=twWar(wid),why=twSiegeWhy(w);if(why){toast(why);return false;}var s=twS(),k=w.foe,id=twSeat(k),f=twCN(k),E=twSiegeChamp(k);s.ap--;w.sgY=curYear();
+  // the other champions of both clans settle their duels by power
+  var adv=twSideP(w,true)-twSideP(w,false)+(w.mom-50)/10,ours=R()<clamp(0.5+adv*0.05,0.15,0.85);
+  twLog(w,'🏯 Siege of the '+f+' compound at '+twTN(id)+'. Only the strongest go in. '+(ours?'Your clan\u2019s champions won their duels.':'Their champions won the outer duels: it is all on you.'),ours?'good':'bad');
+  var steps=ours?[E[1]]:[E[0],E[1]],i=0;
+  var next=function(){if(i>=steps.length){twD('dec');twD('duels');twClanFalls(w,k);return;}var en=steps[i];
+    twFight(w,{enemy:en,title:(i===steps.length-1?'🏯 The clan head: ':'🏯 Compound champion: ')+'siege of the '+f,lethal:true,dc:0.08,tile:id,atk:1,cause:'Killed storming the '+f+' compound',done:function(r){if(r==='win'){i++;next();}else{twShift(w,-15,'The siege of the '+f+' compound failed');w.fm=clamp(w.fm+10,0,100);}}});};
+  next();return true;}
+function twClanFalls(w,k){var f=twCN(k),hd=null;try{hd=gwHead(k);}catch(e){}
+  queueModal({title:'🏯 The '+f+' compound has fallen',text:(hd&&hd.n?hd.n+' is beaten. ':'')+'The '+f+' clan is broken. What happens to them now is your call.',choices:[
+   {text:'🫂 Absorb them: their land and people join your clan',fn:function(){twFall(w,k,'absorb');}},
+   {text:'🙇 Make them your vassals',fn:function(){twFall(w,k,'vassal');}},
+   {text:'🔥 Scatter them: take their land, end the clan',fn:function(){twFall(w,k,'scatter');}}]});}
+function twFall(w,k,how){var s=twS(),me=twMine(),f=twCN(k),n=0;s.fall=s.fall||{};
+  if(how!=='vassal'){gwBuild().tiles.forEach(function(t){if(gwOwner(t.id)===k){gwFlip(t.id,me,how==='absorb'?'absorbed':'conquest');n++;}});}
+  if(how==='vassal'){twEnd(w,'won');twGwSet(k,'Vassal');}else{w.ct=[];w.co=[];twEnd(w,'won');twGwSet(k,'Truce');}
+  s.fall[k]={y:curYear(),how:how,by:me};twScar(twSeat(k)||gwBuild().seat[k],'Fall of the '+f+' compound');
+  var cid=twCid(k);try{if(cid&&typeof cdpSet==='function')cdpSet(cid,how==='vassal'?'vassal':'truce',{oath:true});if(how==='absorb'&&cid&&S.cdp&&S.cdp.fus&&!S.cdp.fus.some(function(x){return x.c===cid;}))S.cdp.fus.push({c:cid,k:'absorb',a:0,y:curYear()});}catch(e){}
+  S.titles=S.titles||[];var t='Breaker of the '+f;if(S.titles.indexOf(t)<0)S.titles.push(t);S.rep=(S.rep||0)+10;
+  twLog(null,{absorb:'🫂 The '+f+' clan is absorbed: '+n+' tiles and its people now fly your crest.',vassal:'🙇 The '+f+' clan kneels as your vassal.',scatter:'🔥 The '+f+' clan is scattered. '+n+' tiles are yours; the survivors flee to other lands.'}[how],'good');
+  if(typeof tlAdd==='function')tlAdd('🏯 Took the '+f+' compound ('+how+').','good');try{GWV.dirty=2;}catch(e){}}
+// your own compound can be besieged
+function twDefSiege(w){var s=twS(),f=twCN(w.foe),id=twHome();if(!id||w.dsY===curYear())return;w.dsY=curYear();var wall=twWall();
+  if(S.age<16){var p=clamp(0.35+wall*0.1+(w.mor-w.fm)/200,0.1,0.85);queueModal({title:'🏯 The '+f+' storm your compound',text:'The strongest '+f+' warriors break into the compound. The grown-ups send you to hide with the other children.',choices:[{text:'Hide and wait',fn:function(){if(R()<p){w.mom=45;twLog(w,'🏯 Your clan held the compound'+(wall?' behind its walls':'')+'.','good');}else twMyFall(w);}}]});return;}
+  var E=twSiegeChamp(w.foe),en=E[1];en.lv=Math.max(1,en.lv-wall*2);
+  queueModal({title:'🏯 The '+f+' besiege your compound',text:'Only the strongest come: '+en.name+' leads them over '+(wall?'your walls (level '+wall+')':'the fences')+'. If the compound falls, your clan falls with it.',choices:[{text:'⚔️ Face '+en.name+' at the gate',fn:function(){
+    twFight(w,{enemy:en,title:'🏯 Defend the compound against '+en.name,lethal:true,dc:0.06,tile:id,cause:'Killed defending the clan compound',done:function(r){if(r==='win'){twD('def');w.mom=50;w.fm=clamp(w.fm-15,0,100);twLog(w,'🏯 You threw '+en.name+' back from the compound gate.','good');}else if(R()<0.35+wall*0.12){w.mom=35;twLog(w,'🏯 You fell, but the walls held. The compound stands.','info');}else twMyFall(w);}});}}]});}
+function twMyFall(w){var s=twS(),me=twMine(),f=twCN(w.foe),n=0;gwBuild().tiles.forEach(function(t){if(gwOwner(t.id)===me){gwFlip(t.id,w.foe,'conquest');n++;}});
+  s.fell={y:curYear(),by:w.foe};w.co=[];w.ct=[];twEnd(w,'lost');twGwSet(w.foe,'Feud');twScar(gwBuild().seat[me]||null,'Fall of the '+twCN(me)+' compound');S.happiness=Math.max(0,(S.happiness||50)-30);S.trauma=(S.trauma||0)+20;
+  twLog(null,'🔥 The '+f+' took your clan compound. '+n+' tiles are lost; your clan is scattered. You survive, and you remember.','bad');if(typeof tlAdd==='function')tlAdd('🔥 Your clan compound fell to the '+f+'.','bad');}
+// compounds never fall to raids or momentum
+if(typeof gwCanRaid==='function'){var _twCR=gwCanRaid;gwCanRaid=function(id){var r=_twCR.apply(this,arguments);if(r&&/Your clan holds|allies|Warring States|Not alive/.test(r))return r;try{if(curYear()<0&&twIsSeat(id))return 'A clan compound only falls to a siege (⚔️ War tab)';}catch(e){}return r;};GW_API.canRaid=gwCanRaid;}
+function twSiegeHTML(w){var id=twSeat(w.foe);if(!id)return '';var b=twSiegeWhy(w);return act('tw','siege|'+w.id,'🏯 Besiege the '+esc(twCN(w.foe))+' compound ('+esc(twTN(id))+')',b?esc(b):'Only the strongest: beat their champion and clan head, and the clan falls · 1 war action',!!b);}
+TW_ACTX.siege=function(p){twSiege(p[1]);};
 /* ===== part 4: clan compound economy (homeguard), region-by-region spy network, battlefield epithets ===== */
 var TW_WALL=[0,3000,8000,20000],TW_SEAL=15000,TW_UPK=800;
 var TW_TR={silk:['🧵','Silk road',5000,900,'Ryō every year'],iron:['⛓️','Iron trade',5000,600,'Ryō, and every won war fight pushes 2 more'],med:['🌿','Medicine trade',5000,500,'Ryō, and +3 morale in every war each year']};
@@ -19801,7 +19851,7 @@ if(typeof cdpYear==='function'){var _twCdpY=cdpYear;cdpYear=function(){var hold=
   try{return _twCdpY.apply(this,arguments);}finally{hold.forEach(function(r){if(r.st==='twar')r.st='war';});}};}
 /* fame lines about "Academy kids" before the Academy exists (fame grows with battlefield names) */
 if(typeof WS_LOGFIX!=='undefined'&&WS_LOGFIX.push){WS_LOGFIX.push([/\bAcademy (kids?|teachers?|students?)\b/g,'clan $1']);WS_LOGFIX.push([/\bat the Academy\b/g,'in the training camp']);WS_LOGFIX.push([/\bAcademy\b/g,'training camp']);}
-var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,cp:twCp,cpAct:twCpAct,cpYear:twCpYear,net:twNet,epCheck:twEpCheck,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
+var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,siege:twSiege,siegeWhy:twSiegeWhy,seat:twSeat,fall:twFall,defSiege:twDefSiege,cp:twCp,cpAct:twCpAct,cpYear:twCpYear,net:twNet,epCheck:twEpCheck,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
 window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;
 
 /* ---------- rendering ---------- */
