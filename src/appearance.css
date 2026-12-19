@@ -291,3 +291,78 @@
   :root[data-shindai-theme] footer .tab{min-height:50px}
   :root[data-shindai-theme] footer .tab .ic,:root[data-shindai-theme] footer .tab .ic svg{height:20px}
 }
+/* Skill scroll. Scoped colors avoid changing gallery art and combat diagrams. */
+#main.tree {
+  --seal: #f0c878;
+  --flame: #f24626;
+  --night: #181817;
+  --etched: #c3a97a;
+  --ridge: #080808;
+  --mist: #54504a;
+}
+[data-shindai-theme="navy"] #main.tree {
+  --seal: #c2e8ff; --flame: #35a9fc; --night: #0c1826; --etched: #91bbda;
+  --ridge: #091525; --mist: #486785;
+}
+[data-shindai-theme="indigo"] #main.tree {
+  --seal: #e7d8ff; --flame: #a989fb; --night: #171328; --etched: #c4b8e3;
+  --ridge: #110d21; --mist: #60608a;
+}
+[data-shindai-theme="ink"] #main.tree {
+  --seal: #f3d9ac; --flame: #ba3229; --night: #292925; --etched: #d3bea1;
+  --ridge: #2a2520; --mist: #cac2ae;
+}
+#main.tree .st-wrap {border-top:1px solid var(--border); background:var(--bg)}
+#main.tree .st-bg {background:radial-gradient(ellipse at 50% 62%,var(--mist),var(--bg) 90%)}
+#main.tree .st-bg > svg {position:absolute;inset:0;width:100%;height:100%}
+#main.tree .skill-moon {position:absolute;right:9%;top:7%;width:17%;aspect-ratio:1;border-radius:50%;background:var(--seal);opacity:.55;box-shadow:0 0 36px var(--seal)}
+#main.tree .skill-horizon {color:var(--ridge)}
+#main.tree .skill-dust {fill:var(--seal);opacity:.58}
+#main.tree .st-ink-svg {filter:grayscale(1);opacity:.83;mix-blend-mode:multiply}
+#main.tree .st-ink-svg ellipse {opacity:.33}
+[data-shindai-theme="ink"] #main.tree .skill-moon {background:#a93021}
+[data-shindai-theme="ink"] #main.tree .st-ink-svg {opacity:.45}
+#main.tree .st-title {color:var(--gold);font:italic bold clamp(18px,5.25vw,24px)/1.2 var(--brush, Georgia);overflow-wrap:anywhere;white-space:normal;text-shadow:none}
+#main.tree .st-title::after {height:7px;bottom:1px;background:linear-gradient(90deg,var(--primary),transparent);opacity:.65;clip-path:polygon(0 41%,14% 18%,92% 5%,72% 45%,100% 52%,32% 80%,46% 92%,0 87%)}
+#main.tree .st-top {background:transparent!important;gap:6px!important}
+#main.tree .st-top-r {width:clamp(105px,31vw,130px)}
+#main.tree .st-sel {max-width:calc(100vw - 165px);background-color:var(--card)!important;color:var(--text)!important;border-color:var(--gold2)!important}
+#main.tree .st-sel option {background:var(--surface);color:var(--text)}
+#main.tree .nat-chip {white-space:normal;max-width:100%;color:var(--muted)}
+#main.tree :is(.nat-chip b,.nat-ico,.sh-sub,.st-x) {color:var(--gold)}
+#main.tree .skill-paths {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:2px 10px 6px}
+#main.tree .skill-paths button,#main.tree .st-cbtn {background:var(--card);border:1px solid var(--gold2);color:var(--text);border-radius:5px;font-weight:650}
+#main.tree .skill-paths button {padding:6px 1px;min-height:34px;font-size:clamp(11px,3vw,13px)}
+#main.tree :is(.skill-paths button:active,.st-top-r .lib-open,.st-cbtn.on) {
+  background:linear-gradient(165deg,var(--primary),var(--primary-end))!important;color:var(--on-primary)!important;border-color:var(--gold2)!important;
+  box-shadow:inset 0 0 0 2px var(--primary-end), inset 0 0 0 3px color-mix(in srgb,var(--seal) 50%,transparent)!important;
+}
+#main.tree .st-top-r .st-pts span {background:var(--night)!important;color:var(--seal)!important;border-color:var(--etched)!important}
+#main.tree .st-top-r :is(.st-ico,.lib-open small) {color:inherit}
+#main.tree .tn .tn-l {color:#fffcf6!important;background:color-mix(in srgb,var(--night) 91%,transparent);padding:1px 3px;border-radius:4px;text-shadow:none;font-size:10.5px}
+#main.tree .tn.st-lock .tn-l {color:#eee8dd!important}
+#main.tree .st-lock .tn-c {background:var(--night);color:var(--etched);border-color:var(--etched)}
+#main.tree :is(.st-open,.st-have,.tr-root) .tn-c {
+  background:radial-gradient(circle at 36% 24%,var(--flame),var(--primary-end) 74%);
+  color:var(--seal);border-color:var(--seal);animation:none;
+  box-shadow:inset 0 0 0 2px var(--night),0 0 0 1px var(--flame),0 0 13px var(--flame);
+}
+#main.tree .st-open .tn-c {background:radial-gradient(ellipse at bottom,var(--primary),var(--night));box-shadow:0 0 10px var(--flame)}
+#main.tree .tn :is(.tn-b,.tn-g,.tn-lv) {background:var(--night)!important;border-color:var(--etched)!important;color:var(--seal)!important}
+#main.tree .root-seal :is(text,line,circle[stroke]) {stroke:var(--seal)}
+#main.tree .root-seal text {fill:var(--seal);stroke:none}
+#main.tree .th {border-color:var(--etched)!important;background:var(--night)!important;color:var(--seal)!important}
+#main.tree .th.have {background:var(--primary)!important;color:var(--on-primary)!important;box-shadow:0 0 9px var(--flame)}
+#main.tree .st-svg :is(.e-dim,.e-near) {stroke:var(--etched)}
+#main.tree .st-svg :is(.e-open,.e-lit) {stroke:var(--seal)}
+#main.tree .st-svg :is(.e-glow-open,.e-glow-lit) {stroke:var(--flame);opacity:.85}
+#main.tree .st-legend {background:var(--bg)!important;color:var(--text)!important;border-color:var(--border)!important;justify-content:center;flex-wrap:wrap;white-space:normal}
+#main.tree .lg.open {background:var(--flame)!important;border-color:var(--seal)!important;box-shadow:none}
+#main.tree .lg.have {background:var(--seal)!important;border-color:var(--night)!important;box-shadow:none}
+#main.tree .st-sheet {max-height:88%;z-index:5}
+#main.tree .sh-h b {color:var(--text)}
+@media(max-height:750px){
+  #main.tree .st-legend .muted {display:none}
+  #main.tree .st-top-l {gap:2px}
+  #main.tree .st-title {font-size:17px}
+}

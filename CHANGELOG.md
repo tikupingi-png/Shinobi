@@ -1,3 +1,5 @@
+## v0.5.162 — Painted skill trees and compact training controls
+
 ## v0.5.161 — Four illustrated themes, clan seals and mobile navigation
 
 ## v0.5.160 — Jutsu invention and damage calculator
