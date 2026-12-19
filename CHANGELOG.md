@@ -1,3 +1,9 @@
+## v0.5.113 — Release A: Data & Canon Core (Cum)
+- Expanded canon roster to 132 characters in `D.chars`: promoted 17 canon fighters from `warfoes.js`, added 45 canon shinobi across all 5 villages and eras, and replaced all 5 non-canon filler NPCs (Ebizō, Kurobachi Kamizuru, Arashi Fūma, En Oyashiro, Isari Funato). (Cum)
+- Gapless `KAGE_TERMS` for all 5 major villages, Years 0–115. (Cum)
+- Added shared `window.pickCanon(opts)` helper for Release B. (Cum)
+- Fixed `charMeetable()` for `S.saved`, double-death in `worldLines()`/`wCasualties()`, Ebizō's village (Suna) and Konan's `char_konan` link. (Cum)
+
 ## v0.5.112 — Per-Ability Mangekyō Sharingan Skill Trees (Cum)
 - Removed the generic Uchiha EMS branch (`TR_KG.ems`) and legacy 2-node-per-set `mangekyo_u_*` branches that let players unlock MS/EMS abilities they didn't possess. (Cum)
 - Added 16 dedicated 4-tier per-ability MS skill trees (all 15 unique canon Left/Right abilities + dual-MS Susanoo), gated to the player's actual eyes (`S.mk.L`, `S.mk.R`, inherited EMS `S.mk.u2`, dual-MS Susanoo); direct `learn()` of unowned MS nodes is blocked. (Cum)

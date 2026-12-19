@@ -101,7 +101,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
   if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});while(S.war.squad.length<2)S.war.squad.push({n:wName(),alive:1});
     S.war.squad.forEach(function(m){if(R()<pc){m.alive=0;wHurt(30);log('🕯️ Your squadmate '+m.n+' was killed in the '+w.n+'.','bad');}});}
   Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
-    if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
+    if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
 function wGraduate(w){if(S.rank!=='student')return false;S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
 function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',

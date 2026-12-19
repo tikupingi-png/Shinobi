@@ -67,13 +67,13 @@ function p4npc(s){s=s||S;var cl=D.clans.filter(function(c){return c.id!=='clanle
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
   if(!p4tl2())return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;
-  t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+  t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
 var p4heir=null; // successor voted in when the player dies in office; the heir's new life picks it up
 function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successor not yet in office), or null
   if(!p4tl2()||!KAGE_TERMS[v])return null;var best=null;
   KAGE_TERMS[v].forEach(function(k){if(k[1]>y&&(!best||k[1]<best[1]))best=k;});if(!best)return null;
   if(best[1]>y+2)return null; // v0.5.31: a canon Kage years away (Mei in year 60) does not take the seat early; the gap gets an NPC Kage
-  for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(best[0])>=0&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
+  for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&(best[3]?x.id===best[3]:String(x.role).indexOf(best[0])>=0)&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
   return null;}
 function p4mkSeat(s,y,cur){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
@@ -124,7 +124,7 @@ function whGet(s,v){s=s||S;v=v||(s&&s.village);return s&&s.wh&&s.wh.vil&&s.wh.vi
 function whDiverged(v,s){var w=whGet(s,v);return !!(w&&w.div);}
 function whCanonLine(v,upto){ // canon terms that began before year 'upto' (entries: {id,n,t,num,from,to,canon:1})
   var out=[],L=null;
-  if(p4tl2()&&KAGE_TERMS[v])L=KAGE_TERMS[v].map(function(k){var c=null;for(var yy=k[1];yy<=Math.min(k[2],k[1]+3)&&!c;yy++)c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,yy);})[0];
+  if(p4tl2()&&KAGE_TERMS[v])L=KAGE_TERMS[v].map(function(k){var c=null;for(var yy=k[1];yy<=Math.min(k[2],k[1]+3)&&!c;yy++)c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,yy);})[0];
     return [k[0],k[1],k[2],c?c.name:k[0],c?c.id:null];});
   else L=(P4_STATIC_KAGE[v]||[]).map(function(r){return r.slice();});
   L.forEach(function(r){if(r[1]<upto)out.push({id:r[4]||null,n:r[3],t:r[0],num:whOrdNum(r[0]),from:r[1],to:r[2],canon:1});});
@@ -518,11 +518,12 @@ var P4_FIVE=[['village_konoha','Hokage'],['village_suna','Kazekage'],['village_k
 /* static canon list for v0.2.14 (no tl2) and for villages tl2 has no terms for (Iwa): [title, from, to, name, char id or null] */
 var P4_STATIC_KAGE={
   village_konoha:[['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju'],['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju'],['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],
-    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju'],['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake']],
-  village_suna:[['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage'],['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage'],['Fifth Kazekage',76,999,'Gaara','char_gaara_kazekage']],
-  village_kiri:[['Fifth Mizukage',77,999,'Mei Terumī','char_mei_terumi']],
-  village_kumo:[['Third Raikage',30,59,'The Third Raikage','char_third_raikage'],['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki']],
-  village_iwa:[['Third Tsuchikage',0,999,'Ōnoki',null]]};
+    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju'],
+    ['Sixth Hokage',81,94,'Kakashi Hatake','char_kakashi_hatake'],['Seventh Hokage',95,999,'Naruto Uzumaki','char_naruto_uzumaki']],
+  village_suna:[['First Kazekage',0,12,'Reto','char_reto_kazekage'],['Second Kazekage',13,24,'Shamon','char_shamon_kazekage'],['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage'],['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage'],['Fifth Kazekage',75,999,'Gaara','char_gaara_kazekage']],
+  village_kiri:[['First Mizukage',0,15,'Byakuren','char_byakuren_mizukage'],['Second Mizukage',16,40,'Gengetsu Hōzuki','char_gengetsu_hozuki'],['Third Mizukage',41,60,'Third Mizukage','char_third_mizukage'],['Fourth Mizukage',61,76,'Yagura Karatachi','char_yagura_karatachi'],['Fifth Mizukage',77,94,'Mei Terumī','char_mei_terumi'],['Sixth Mizukage',95,999,'Chōjūrō','char_chojuro']],
+  village_kumo:[['First Raikage',0,15,'A (First Raikage)','char_first_raikage'],['Second Raikage',16,29,'A (Second Raikage)','char_second_raikage'],['Third Raikage',30,59,'The Third Raikage','char_third_raikage'],['Fourth Raikage',60,94,'A (Fourth Raikage)','char_a_yotsuki'],['Fifth Raikage',95,999,'Darui','char_darui']],
+  village_iwa:[['First Tsuchikage',0,16,'Ishikawa','char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'Mū','char_mu_tsuchikage'],['Third Tsuchikage',33,95,'Ōnoki','char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'Kurotsuchi','char_kurotsuchi']]};
 function p4aliveAt(id,y){if(!id)return true;if(p4tl2())return canonAlive(id,y);var t=typeof TL!=='undefined'&&TL[id];return t?y>=t[0]&&y<=t[1]:true;}
 function p4kageNow(v,y){ // {t,n,since} or null (vacant)
   if(p4tl2()&&typeof KAGE_TERMS!=='undefined'&&KAGE_TERMS[v]){var k=p4canon(v,y);return k?{t:k.title,n:k.c.name,since:k.start}:null;}

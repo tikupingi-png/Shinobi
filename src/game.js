@@ -85,7 +85,7 @@ var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:36},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
 var TL={char_madara_uchiha:[-20,1],char_izuna_uchiha:[-18,2],char_naori_uchiha:[-10,35],char_naka_uchiha:[-11,30],char_hashirama_senju:[-20,26],char_tobirama_senju:[-12,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
- char_sabaku_elder:[10,85],char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
+ char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
  char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-18,48],char_danzo_shimura:[8,78],
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
@@ -95,8 +95,9 @@ var TL={char_madara_uchiha:[-20,1],char_izuna_uchiha:[-18,2],char_naori_uchiha:[
  char_a_yotsuki:[28,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,78],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
  char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,78],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[35,999],char_hana_inuzuka:[55,999],
  char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[55,74],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[59,74],
- char_chinoike_matriarch:[40,95],char_kamizuru_hivemother:[20,90],char_fuma_elder:[15,85],char_funato_captain:[40,95],char_mei_terumi:[40,999],char_kurenai_yuhi:[53,999],
- char_araumi_funato:[62,999],char_kiyoi_yotsuki:[62,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999]};
+ char_mei_terumi:[40,999],char_kurenai_yuhi:[53,999],
+ char_araumi_funato:[62,999],char_kiyoi_yotsuki:[62,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999],
+ char_ebizo:[10,90],char_kurobachi_kamizuru:[20,90],char_arashi_fuma:[15,85],char_en_oyashiro:[40,95],char_isari_funato:[40,95],char_first_raikage:[-30,17],char_second_raikage:[-18,31],char_darui:[53,999],char_kinkaku:[-2,33],char_ginkaku:[-2,33],char_killer_b:[40,999],char_dodai:[18,95],char_yugito_nii:[47,76],char_mabui:[48,78],char_c_kumo:[51,999],char_samui:[48,999],char_omoi:[60,999],char_karui:[60,999],char_toroi:[24,62],char_byakuren_mizukage:[-32,20],char_gengetsu_hozuki:[-18,42],char_third_mizukage:[2,62],char_yagura_karatachi:[42,77],char_chojuro:[61,999],char_jinin_akebino:[30,72],char_fuguki_suikazan:[28,70],char_kushimaru_kuriarare:[38,76],char_jinpachi_munashi:[28,64],char_ameyuri_ringo:[41,78],char_ao:[32,78],char_zabuza_momochi:[48,74],char_juzo_biwa:[34,68],char_utakata:[54,77],char_reto_kazekage:[-30,14],char_shamon_kazekage:[-20,28],char_chiyo:[7,76],char_sasori:[42,76],char_pakura:[14,56],char_baki:[42,999],char_maki_suna:[52,999],char_yashamaru:[42,68],char_deidara:[57,76],char_roshi:[26,76],char_han_iwa:[32,76],char_akatsuchi:[56,999],char_gari:[30,68],char_naruto_uzumaki:[62,999],char_butsuma_senju:[-44,6],char_tajima_uchiha:[-44,6],char_kagami_uchiha:[6,36],char_homura_mitokado:[5,98],char_koharu_utatane:[5,98],char_might_guy:[48,999],char_sakura_haruno:[62,999],char_rock_lee:[61,999],char_yamato:[50,999],char_anko_mitarashi:[50,999],char_ibiki_morino:[47,999],char_iruka_umino:[51,999],char_izumi_uchiha:[57,70],char_dan_kato:[22,43],char_yahiko:[45,62],char_konan:[46,77],char_kabuto_yakushi:[54,999],char_kakuzu:[-28,76],char_hidan:[52,76],char_ashina_uzumaki:[-35,42]};
 var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals the beast at the cost of his life.',v:'village_konoha',tr:30},
  {y:70,t:'The Uchiha Massacre: the Uchiha clan is struck down in a single night. Konoha is shaken.',v:'village_konoha',cl:'clan_uchiha',tr:90},
  {y:74,t:'The Chūnin Exams end in Orochimaru’s invasion; the Third Hokage falls defending Konoha.',v:'village_konoha',tr:20},
@@ -107,7 +108,7 @@ function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];
 function charAliveIn(c,y){return canonAlive(c,y);}
 function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
 /* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */
-function charMeetable(c,y){y=y==null?curYear():y;var t=TL[c.id||c];if(!t)return false;return y>=t[0]+7&&y<=t[1];}
+function charMeetable(c,y){y=y==null?curYear():y;var id=c&&c.id?c.id:c,t=TL[id];if(!t)return false;return y>=t[0]+7&&canonAlive(id,y);}
 function whCanonEvOK(e){ // canon events naming a Kage hold only while the saved history agrees (e.g. Minato as Fourth, Hiruzen as Third)
   if(!e.v||!whDiv(e.v))return true;var m=String(e.t).match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)/);if(!m)return true;
   var L=(P4.wh.line(e.v)||[]).filter(function(x){return x.t&&x.t.indexOf(m[1]+' '+m[2])===0;});
@@ -737,9 +738,71 @@ function relLeft(){return S.rp==null?REL_PTS:S.rp;}
 function useRel(){if(!S.alive)return false;if(relLeft()<=0){toast('No relationship actions left this year. Age up!');return false;}S.rp=relLeft()-1;return true;}
 /* ---- tl2: hard canon timeline. ONE helper decides whether a canon character exists in a year; every picker goes through it. ---- */
 function canonAlive(id,y){y=y==null?curYear():y;var t=TL[id&&id.id?id.id:id];return !!t&&y>=t[0]&&y<=t[1];}
-var KAGE_TERMS={village_konoha:[['First Hokage',0,26],['Second Hokage',27,32],['Third Hokage',33,59],['Fourth Hokage',60,61],['Third Hokage',62,74],['Fifth Hokage',75,80],['Sixth Hokage',81,95]],
-  village_suna:[['Third Kazekage',25,61],['Fourth Kazekage',62,74],['Fifth Kazekage',76,999]],village_kiri:[['Fifth Mizukage',77,999]],village_kumo:[['Third Raikage',30,59],['Fourth Raikage',60,999]],
-  village_iwa:[['First Tsuchikage',0,16],['Second Tsuchikage',17,32],['Third Tsuchikage',33,999]]}; // p2d: Iwa terms
+/* ---- Release A: shared canon character picker (pickCanon) for all systems ---- */
+var PC_TIER_ORD={D:0,C:1,B:2,A:3,S:4};
+function pickCanon(opts){
+  opts=opts||{};
+  var y=opts.year!=null?opts.year:(S?curYear():BIRTH_DEFAULT);
+  var preferAlive=opts.preferAlive!==false;
+  var allowKage=opts.allowKage!==false;
+  var ex={};
+  if(Array.isArray(opts.excludeIds))opts.excludeIds.forEach(function(id){if(id)ex[id]=1;});
+  if(S&&S.canonId)ex[S.canonId]=1;
+  var kageIds={};
+  if(!allowKage){Object.keys(KAGE_TERMS).forEach(function(v){try{var k=kageOf(v,y);if(k&&k.c&&k.c.id)kageIds[k.c.id]=1;}catch(e){}});}
+  var minT=opts.minTier!=null?PC_TIER_ORD[opts.minTier]:null;
+  var maxT=opts.maxTier!=null?PC_TIER_ORD[opts.maxTier]:null;
+  var roleRx=opts.role?(opts.role instanceof RegExp?opts.role:new RegExp(String(opts.role),'i')):null;
+  var wantTiers=opts.tier?(Array.isArray(opts.tier)?opts.tier:[opts.tier]):null;
+  var pool=(D.chars||[]).filter(function(c){
+    if(!c||!c.id||ex[c.id])return false;
+    if(!allowKage&&kageIds[c.id])return false;
+    if(preferAlive){
+      if(!canonAlive(c.id,y))return false;
+      if(S&&S.killed&&S.killed[c.id]!=null&&S.killed[c.id]<=y)return false;
+      if(S&&S.passed&&S.passed[c.id]!=null&&S.passed[c.id]<=y)return false;
+    }
+    var age=charAgeIn(c,y);
+    if(opts.minAge!=null&&(age==null||age<opts.minAge))return false;
+    if(opts.maxAge!=null&&(age==null||age>opts.maxAge))return false;
+    if(opts.village){
+      if(Array.isArray(opts.village)){if(opts.village.indexOf(c.village)<0)return false;}
+      else if(c.village!==opts.village)return false;
+    }
+    if(opts.excludeVillage){
+      if(Array.isArray(opts.excludeVillage)){if(opts.excludeVillage.indexOf(c.village)>=0)return false;}
+      else if(c.village===opts.excludeVillage)return false;
+    }
+    if(opts.clan){
+      if(Array.isArray(opts.clan)){if(opts.clan.indexOf(c.clan)<0)return false;}
+      else if(c.clan!==opts.clan)return false;
+    }
+    if(opts.sex){
+      var sx=typeof sexOf==='function'?sexOf(c):(c.sex||'m');
+      if(sx!==opts.sex)return false;
+    }
+    if(roleRx&&!roleRx.test(String(c.role||'')))return false;
+    var ct=(window.CA&&typeof CA.tier==='function'?CA.tier(c,y):null)||c.tier||'B';
+    if(wantTiers&&wantTiers.indexOf(ct)<0)return false;
+    if(minT!=null&&(PC_TIER_ORD[ct]||0)<minT)return false;
+    if(maxT!=null&&(PC_TIER_ORD[ct]||0)>maxT)return false;
+    return true;
+  });
+  var count=opts.count!=null?Math.max(1,Math.floor(opts.count)):1;
+  if(!pool.length)return count>1?[]:null;
+  var unmet=[],met=[];
+  pool.forEach(function(c){if(S&&S.npc&&S.npc[c.id]&&S.npc[c.id].mt)met.push(c);else unmet.push(c);});
+  function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var ordered=shuf(unmet).concat(shuf(met));
+  return count>1?ordered.slice(0,count):ordered[0];
+}
+window.pickCanon=pickCanon;
+var KAGE_TERMS={
+  village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze'],['Third Hokage',62,74,'char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'char_tsunade_senju'],['Sixth Hokage',81,94,'char_kakashi_hatake'],['Seventh Hokage',95,999,'char_naruto_uzumaki']],
+  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage'],['Fifth Kazekage',75,999,'char_gaara_kazekage']],
+  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,40,'char_gengetsu_hozuki'],['Third Mizukage',41,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
+  village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',30,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
+  village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:36,e:44},{n:'Third Shinobi World War',s:52,e:60},{n:'Fourth Great Ninja War',s:78,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
@@ -747,7 +810,7 @@ function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in yea
   L.forEach(function(e){if(y>=e.from&&(e.to==null||y<=e.to))hit=e;});
   if(!hit)return null;var c=hit.id&&hit.id!=='player'?CHAR[hit.id]:null;
   return {title:hit.num?P4.wh.title(v,hit.num):hit.t,start:hit.from,c:c||{id:hit.player?'player':(hit.id||null),name:hit.n},player:!!hit.player,npc:!c};}
-function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&String(x.role).indexOf(k[0])>=0&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
 function isVillageKage(x){var k=kageOf(S.village,curYear());return !!(k&&k.c.id===(x.id||x));}
 /* what happened in the world this year: Kage changes, notable deaths, wars, canon events (only people alive that year or dying in it) */
 function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.e)war=w;});
@@ -756,7 +819,7 @@ function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.
 function worldLines(y){
   var L=[];
   Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
-  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
+  D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
   warLines(y).forEach(function(t){L.push(t);}); // tl3: wars.js replaces warLines (Hokage-changed outcomes, canon cast)
   CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t)&&whCanonEvOK(e))L.push('📰 '+e.t);});
   return L;
@@ -1043,7 +1106,7 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

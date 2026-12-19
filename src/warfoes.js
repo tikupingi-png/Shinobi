@@ -14,9 +14,9 @@ var WF_WARS={ww1:['village_iwa','village_kumo','village_kiri','village_suna','vi
 /* Kage / leader terms on the year scale: [title, from, to, id] */
 var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,98,'char_onoki_tsuchikage']],
-  village_kumo:[['Second Raikage',-40,31,'wf_second_raikage'],['Third Raikage',32,59,'char_third_raikage'],['Fourth Raikage',60,999,'char_a_yotsuki']],
-  village_suna:[['Second Kazekage',0,24,'wf_second_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage']],
-  village_kiri:[['Second Mizukage',0,40,'wf_second_mizukage'],['Third Mizukage',41,60,'wf_third_mizukage'],['Fourth Mizukage',61,76,'wf_yagura']],
+  village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',32,59,'char_third_raikage'],['Fourth Raikage',60,999,'char_a_yotsuki']],
+  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage']],
+  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,40,'char_gengetsu_hozuki'],['Third Mizukage',41,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi']],
   village_ame:[['Leader of Amegakure',35,63,'char_hanzo_ame']]};
 var WF_CLANS={village_konoha:['Hyūga','Uchiha','Nara','Akimichi','Yamanaka','Aburame'],village_iwa:['Kamizuru','Akatsuchi'],village_kumo:['Yotsuki','Nii'],
   village_kiri:['Yuki','Kaguya','Hōzuki','Hoshigaki'],village_suna:['Sabaku','Akasuna'],village_ame:['Fūma','Kurosuki']};
@@ -27,30 +27,31 @@ function wfRow(id,n,v,t,b,d,o){var f={id:id,n:n,v:v,t:t,b:b,d:d,o:o||{}};if(id.i
 (function(){var I='village_iwa',K='village_kumo',M='village_kiri',U='village_suna',A='village_ame',H='village_konoha';
  wfRow('char_ishikawa_tsuchikage',0,I);wfRow('char_mu_tsuchikage',0,I,0,0,0,{x:'Mū the Dust-style master vanishes pieces of the line with a single gesture.'});
  wfRow('char_onoki_tsuchikage',0,I,0,0,0,{nat:['earth','wind'],fam:1,rum:1,x:'Ōnoki floats over the border and turns outposts to dust.'});
- wfRow('char_kitsuchi',0,I,0,0,0,{nat:['earth']});wfRow('char_kamizuru_hivemother',0,I,0,0,0,{x:'A cloud of Kamizuru wasps rolls over the ridge.'});wfRow('char_suzumebachi_kamizuru',0,I);wfRow('char_kurotsuchi',0,I);
- wfRow('wf_second_raikage','Second Raikage',K,'S',-32,31,{nat:['lightning'],x:'The Second Raikage storms the line in a cloak of lightning.'});
+ wfRow('char_kitsuchi',0,I,0,0,0,{nat:['earth']});wfRow('char_kurobachi_kamizuru',0,I,0,0,0,{x:'A cloud of Kamizuru wasps rolls over the ridge.'});wfRow('char_suzumebachi_kamizuru',0,I);wfRow('char_kurotsuchi',0,I);
+ wfRow('char_second_raikage',0,K,0,0,0,{nat:['lightning'],x:'The Second Raikage storms the line in a cloak of lightning.'});
  wfRow('char_third_raikage',0,K,0,0,0,{nat:['lightning'],fam:1});wfRow('char_a_yotsuki',0,K,0,0,0,{nat:['lightning']});
- wfRow('wf_kinkaku','Kinkaku (the Gold Brother)',K,'A',-2,33,{nat:['lightning'],fam:1,x:'Kinkaku of Kumo’s Gold and Silver Brothers carries a treasure-tool and a grin.'});
- wfRow('wf_ginkaku','Ginkaku (the Silver Brother)',K,'A',-2,33,{nat:['lightning'],x:'Ginkaku, the Silver Brother, covers his brother with sealing tools.'});
- wfRow('wf_killer_b','Killer B',K,'S',40,95,{nat:['lightning','water'],x:'Killer B raps his way through the line, eight swords swinging.'});
- wfRow('wf_second_mizukage','Second Mizukage Gengetsu Hōzuki',M,'S',-25,42,{nat:['water'],x:'The Second Mizukage’s mist rolls in and the ground goes quiet.'});
- wfRow('wf_third_mizukage','Third Mizukage',M,'S',6,62,{nat:['water']});wfRow('wf_yagura','Yagura, the boy with the Three-Tails',M,'S',46,76,{nat:['water'],x:'Yagura, still a boy, wears the Three-Tails like a second skin.'});
+ wfRow('char_kinkaku',0,K,0,0,0,{nat:['lightning'],fam:1,x:'Kinkaku of Kumo’s Gold and Silver Brothers carries a treasure-tool and a grin.'});
+ wfRow('char_ginkaku',0,K,0,0,0,{nat:['lightning'],x:'Ginkaku, the Silver Brother, covers his brother with sealing tools.'});
+ wfRow('char_killer_b',0,K,0,0,0,{nat:['lightning','water'],x:'Killer B raps his way through the line, eight swords swinging.'});
+ wfRow('char_gengetsu_hozuki',0,M,0,0,0,{nat:['water'],x:'The Second Mizukage’s mist rolls in and the ground goes quiet.'});
+ wfRow('char_third_mizukage',0,M,0,0,0,{nat:['water']});wfRow('char_yagura_karatachi',0,M,0,0,0,{nat:['water'],x:'Yagura, still a boy, wears the Three-Tails like a second skin.'});
  wfRow('char_mangetsu_hozuki',0,M,0,0,0,{nat:['water']});wfRow('char_mei_terumi',0,M,0,0,0,{nat:['fire','water']});wfRow('char_kisame_hoshigaki',0,M,0,0,0,{nat:['water']});
- wfRow('wf_jinin','Jinin Akebino (Seven Swordsmen)',M,'A',30,72,{nat:['wind']});wfRow('wf_fuguki','Fuguki Suikazan (Seven Swordsmen)',M,'A',28,70,{nat:['water']});
- wfRow('wf_kushimaru','Kushimaru Kuriarare (Seven Swordsmen)',M,'A',38,82,{nat:['lightning']});wfRow('wf_jinpachi','Jinpachi Munashi (Seven Swordsmen)',M,'A',28,62,{nat:['lightning']});
- wfRow('wf_ameyuri','Ameyuri Ringo (Seven Swordsmen)',M,'A',41,90,{nat:['lightning']});
- wfRow('wf_second_kazekage','Second Kazekage',U,'S',-28,30,{nat:['wind','earth'],x:'The Second Kazekage’s iron sand rakes the field.'});
- wfRow('char_third_kazekage',0,U,0,0,0,{nat:['earth','lightning'],fam:1});wfRow('char_rasa_kazekage',0,U,0,0,0,{nat:['earth']});wfRow('char_sabaku_elder',0,U);
- wfRow('wf_pakura','Pakura of the Sand',U,'A',14,53,{nat:['fire','wind'],fam:1,x:'Pakura of the Sand lets her Scorch Release roll across the dunes.'});
- wfRow('wf_chiyo','Chiyo of the Red Sand',U,'A',7,80,{nat:['wind'],fam:1,x:'Chiyo of the Red Sand works her puppets from behind the dunes.'});
- wfRow('wf_sasori','Sasori of the Red Sand',U,'S',42,80,{nat:['earth'],x:'Sasori, a young puppeteer, steps out with a cloak of hidden blades.'});
+ wfRow('char_jinin_akebino',0,M,0,0,0,{nat:['wind']});wfRow('char_fuguki_suikazan',0,M,0,0,0,{nat:['water']});
+ wfRow('char_kushimaru_kuriarare',0,M,0,0,0,{nat:['lightning']});wfRow('char_jinpachi_munashi',0,M,0,0,0,{nat:['lightning']});
+ wfRow('char_ameyuri_ringo',0,M,0,0,0,{nat:['lightning']});
+ wfRow('char_shamon_kazekage',0,U,0,0,0,{nat:['wind','earth'],x:'The Second Kazekage’s iron sand rakes the field.'});
+ wfRow('char_third_kazekage',0,U,0,0,0,{nat:['earth','lightning'],fam:1});wfRow('char_rasa_kazekage',0,U,0,0,0,{nat:['earth']});wfRow('char_ebizo',0,U);
+ wfRow('char_pakura',0,U,0,0,0,{nat:['fire','wind'],fam:1,x:'Pakura of the Sand lets her Scorch Release roll across the dunes.'});
+ wfRow('char_chiyo',0,U,0,0,0,{nat:['wind'],fam:1,x:'Chiyo of the Red Sand works her puppets from behind the dunes.'});
+ wfRow('char_sasori',0,U,0,0,0,{nat:['earth'],x:'Sasori, a young puppeteer, steps out with a cloak of hidden blades.'});
  wfRow('char_hanzo_ame',0,A,0,0,0,{nat:['water'],fam:1});wfRow('char_nagato_uzumaki',0,A);
- wfRow('wf_konan','Konan',A,'A',45,85,{x:'Konan, a rain orphan, scatters a storm of paper.'});wfRow('wf_yahiko','Yahiko',A,'B',45,61,{});
+ wfRow('char_konan',0,A,0,0,0,{x:'Konan, a rain orphan, scatters a storm of paper.'});wfRow('char_yahiko',0,A,0,0,0,{});
  wfRow('char_hashirama_senju',0,H,0,0,0,{nat:['water','earth'],x:'The First Hokage’s wood lifts the forest itself.'});wfRow('char_tobirama_senju',0,H,0,0,0,{nat:['water'],x:'Tobirama Senju strikes with water and speed.'});
  wfRow('char_hiruzen_sarutobi',0,H,0,0,0,{nat:['fire','earth'],fam:1});wfRow('char_sakumo_hatake',0,H,0,0,0,{fam:1});wfRow('char_danzo_shimura',0,H);
  wfRow('char_jiraiya',0,H);wfRow('char_tsunade_senju',0,H);wfRow('char_orochimaru',0,H);
- wfRow('wf_dan','Dan Katō',H,'A',22,43,{nat:['fire'],x:'Dan Katō, calm and steady, holds a position no one thought defensible.'});wfRow('wf_ebizo','Ebizō',H,'A',18,90,{nat:['earth'],x:'Ebizō, a Konoha jōnin of the old school, holds the line.'});
+ wfRow('char_dan_kato',0,H,0,0,0,{nat:['fire'],x:'Dan Katō, calm and steady, holds a position no one thought defensible.'});
  wfRow('char_minato_namikaze',0,H,0,0,0,{fam:1});wfRow('char_kakashi_hatake',0,H);wfRow('char_fugaku_uchiha',0,H);wfRow('char_kushina_uzumaki',0,H);wfRow('char_obito_uchiha',0,H);wfRow('char_rin_nohara',0,H);wfRow('char_shikaku_nara',0,H);
+ var _wfAl={wf_second_raikage:'char_second_raikage',wf_kinkaku:'char_kinkaku',wf_ginkaku:'char_ginkaku',wf_killer_b:'char_killer_b',wf_second_mizukage:'char_gengetsu_hozuki',wf_third_mizukage:'char_third_mizukage',wf_yagura:'char_yagura_karatachi',wf_jinin:'char_jinin_akebino',wf_fuguki:'char_fuguki_suikazan',wf_kushimaru:'char_kushimaru_kuriarare',wf_jinpachi:'char_jinpachi_munashi',wf_ameyuri:'char_ameyuri_ringo',wf_second_kazekage:'char_shamon_kazekage',wf_pakura:'char_pakura',wf_chiyo:'char_chiyo',wf_sasori:'char_sasori',wf_konan:'char_konan',wf_yahiko:'char_yahiko',wf_dan:'char_dan_kato',wf_ebizo:'char_ebizo'};Object.keys(_wfAl).forEach(function(k){if(WF_BY[_wfAl[k]])WF_BY[k]=WF_BY[_wfAl[k]];});
 })();
 /* ---- age profile (same stages and curve as canonage.js; cid foes read the CA helper) ---- */
 var WF_CAP={child:0,student:0,genin:1,chunin:2,jonin:3,peak:4,elder:4},WF_PRES={D:0.85,C:0.92,B:0.97,A:1.03,S:1.08},WF_PTS=[[0,0.03],[6,0.1],[12,0.3],[15,0.45],[20,0.7],[27,1],[60,1],[75,0.85],[95,0.65]];
@@ -218,7 +219,7 @@ function wmRear(w,lead){var m=wmEnsure(w);if(!m)return;if(lead){var lo=null;Obje
 function wfFrontModal(w,y,ps){if(typeof addMerit==='function')addMerit(1);wQ(wfFrontBuild(w,y,ps));}
 /* ---- wiring ---- */
 if(typeof wEvent==='function'&&!wEvent.wf){var wfEv0=wEvent;wEvent=function(w,y,ps){if(!S||!S.alive||RANK_IDX[S.rank]<2||!w||!w.id)return wfEv0.apply(this,arguments);try{return wfFrontModal(w,y,ps);}catch(e){return wfEv0.apply(this,arguments);}};wEvent.wf=1;}
-if(typeof ksKill==='function'&&!ksKill.wf){var wfK0=ksKill;ksKill=function(c,o){var r=wfK0.apply(this,arguments);try{var id=o&&o.en&&o.en.wf;if(id&&S.alive!==undefined){S.killed[id]=curYear();wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?10:4,'you killed '+(WF_BY[id]?WF_BY[id].n:'their commander'));wfEnsure();var m=S.wf.met[id];if(m){m.out='killed';m.rel='';}}}catch(e){}return r;};ksKill.wf=1;}
+if(typeof ksKill==='function'&&!ksKill.wf){var wfK0=ksKill;ksKill=function(c,o){var r=wfK0.apply(this,arguments);try{var id=o&&((o.en&&o.en.wf)||o.cid);if(id&&S.alive!==undefined){S.killed[id]=curYear();wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?10:4,'you killed '+(WF_BY[id]?WF_BY[id].n:'their commander'));wfEnsure();var m=S.wf.met[id];if(m){m.out='killed';m.rel='';}}}catch(e){}return r;};ksKill.wf=1;}
 if(typeof ksSpare==='function'&&!ksSpare.wf){var wfS0=ksSpare;ksSpare=function(c,o){var r=wfS0.apply(this,arguments);try{var id=o&&o.en&&o.en.wf;if(id){wfEnsure();var m=S.wf.met[id],sp=S.ks&&S.ks.sp&&S.ks.sp[S.ks.sp.length-1];wmNudge(WF_BY[id]?WF_BY[id].v:'',(WF_BY[id]&&wfProf(WF_BY[id]).kage)?4:2,'you spared '+(WF_BY[id]?WF_BY[id].n:'a foe'));if(m){m.out='spared';m.rel=sp&&sp.f==='grudge'?'grudge':sp&&sp.f==='rival'?'rival':'respect';}}}catch(e){}return r;};ksSpare.wf=1;}
 /* a spared canon foe who has since died must not "return" (Kill or Spare would put a dead person in S.npc): cancel the return before ksYear rolls it */
 if(typeof ksYear==='function'&&!ksYear.wf){var wfKY=ksYear;ksYear=function(){try{if(S&&S.ks&&Array.isArray(S.ks.sp)){var y=curYear();S.ks.sp.forEach(function(sp){if(!sp||sp.dead)return;var sid=sp.id||(typeof ksNameId==='function'?ksNameId(sp.n):'');if(!sid)return;var f=WF_BY[sid];if((S.killed&&S.killed[sid]!=null)||(f?!wfAlive(f,y):(TL[sid]&&!canonAlive(sid,y)))){sp.dead=1;if(!sp.ret)sp.f='';}});}}catch(e){}return wfKY.apply(this,arguments);};ksYear.wf=1;window.ksYear=ksYear;}
