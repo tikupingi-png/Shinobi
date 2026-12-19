@@ -89,17 +89,6 @@ var _wnSat=satchelHTML;satchelHTML=function(){var h=_wnSat.apply(this,arguments)
   var tools=w.ts.map(function(k){return WN_TL[k].e+' '+WN_TL[k].n+' ×'+(w.tl[k]||0);}).join(', ')||'none carried';
   return h+act('wnarm','','🗡️ Weapons & tools',(e?esc(e.n)+' · '+WN_G[e.g].n+' · +'+e.atk+'% attack':'No weapon in hand')+' · Tools: '+esc(tools)+' · '+w.own.length+'/'+WN_MAX+' weapons');};
 var _wnBind=famBind;famBind=function(a,g){if(a==='wnarm')return wnModal();return _wnBind.apply(this,arguments);};
-function wnModal(){var w=wnS(),e=wnEq();
-  var h='<div class="card"><b>In hand</b><div>'+(e?esc(wnLabel(e))+'<div class="muted">'+esc(wnInfo(e))+(e.from?' · from '+esc(e.from):'')+'</div>':'<span class="muted">Nothing. Equip a weapon below.</span>')+'</div></div>';
-  h+='<div class="card"><b>Arsenal</b> ('+w.own.length+'/'+WN_MAX+')'+w.own.map(function(it){return '<div style="margin:4px 0">'+esc(wnLabel(it))+(it.id===w.eq?' <b style="color:var(--good)">(in hand)</b>':'')+'<div class="muted">'+esc(wnInfo(it))+'</div></div>';}).join('')+'</div>';
-  h+='<div class="card"><b>Tool pouch</b> (carry 2)'+Object.keys(WN_TL).map(function(k){var T=WN_TL[k];return '<div style="margin:4px 0">'+T.e+' '+T.n+' ×'+(w.tl[k]||0)+(w.ts.indexOf(k)>=0?' <b style="color:var(--good)">(carried)</b>':'')+'<div class="muted">'+esc(T.d)+'</div></div>';}).join('')+'</div>';
-  var ch=[];w.own.forEach(function(it){if(it.id!==w.eq)ch.push({text:'Equip '+it.n,fn:function(){w.eq=it.id;wnSync();wnRe();}});});
-  if(e)ch.push({text:'Put away '+e.n,fn:function(){w.eq=null;wnSync();wnRe();}});
-  Object.keys(WN_TL).forEach(function(k){var on=w.ts.indexOf(k)>=0;if(on)ch.push({text:'Stop carrying '+WN_TL[k].n,fn:function(){w.ts.splice(w.ts.indexOf(k),1);wnRe();}});else if((w.tl[k]||0)>0)ch.push({text:'Carry '+WN_TL[k].n+(w.ts.length>=2?' (replaces '+WN_TL[w.ts[0]].n+')':''),fn:function(){if(w.ts.length>=2)w.ts.shift();w.ts.push(k);wnRe();}});});
-  w.own.forEach(function(it){var v=wnSellVal(it);if(it.id!==w.eq&&v>0&&it.g<3)ch.push({text:'Sell '+it.n+' (+'+fmt(v)+' ryō)',fn:function(){w.own.splice(w.own.indexOf(it),1);S.ryo+=v;log('💰 Sold '+it.n+' for '+fmt(v)+' ryō.');wnRe();}});});
-  ch.push({text:'Close'});
-  queueModal({title:'🗡️ Weapons & tools',html:h,text:'Your weapon adds attack, a perk and its own move in fights. Tools give a move while you have some left in your pouch. Mythical weapons can never be bought or sold.',choices:ch});}
-function wnRe(){save();if(!HEADLESS&&!window.SL_AUTO)wnModal();}
 var _wnAge=ageUp;ageUp=function(){var r=_wnAge.apply(this,arguments);try{if(S&&S.alive)wnS();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var WNAPI={ensure:wnS,eq:wnEq,make:wnMake,gain:wnGain,sync:wnSync,G:WN_G,T:WN_T,TL:WN_TL,tid:wnTid,tlTid:wnTlTid,sell:wnSellVal,modal:wnModal,drop:wnRandDrop,
   _t:{pf:function(){return playerFighter();},legal:function(c,f){return legal(c,f);},act:function(c,f,o,a){return doAction(c,f,o,a);},pool:function(r){return techPool(r);},enemy:function(r){return enemyFighter(genEnemy(r));},dd:function(c,a,d,p,sc){return dealDamage(c,a,d,p,sc);}}};
@@ -139,22 +128,6 @@ function wnOrder(t,g){var w=wnS(),p=Math.round(WN_G[g].val*WN_T[t].m*wnSmith().p
 function wnOrdYear(){var w=S.wn;if(!w||!w.ord||!w.ord.length)return;var y=curYear(),left=[];w.ord.forEach(function(o){if(o.y>y){left.push(o);return;}
   var it=wnMake(o.t,o.g,{n:(S.name||'Your')+'’s '+WN_T[o.t].n.toLowerCase(),from:'made to order by '+(WN_SMITH[o.v]||WN_SMITH.village_none).s});it.atk=Math.round(it.atk*1.1*10)/10;
   if(w.own.length>=WN_MAX){S.ryo+=Math.round(WN_G[o.g].val*0.4);log('⚒️ Your ordered weapon is ready, but your arsenal is full: the smith buys it back.');return;}wnGain(it,true);log('⚒️ Your made-to-order '+it.n+' is ready (+'+it.atk+'% attack, 10% better than shop stock).','good');});w.ord=left;}
-function wnShopModal(){var w=wnS(),sm=wnSmith(),sh=wnShop(),mg=wnMaxG();
-  var h='<div class="card"><b>'+esc(sm.n)+'</b><div class="muted">Run by '+esc(sm.s)+'. Bond '+(w.smb||0)+'/100 (better bond, cheaper prices) · '+(sh.hg<0?'haggled: '+Math.round(-sh.hg*100)+'% off this year':sh.hg>0?'prices +10% for you this year':'normal prices')+' · you have '+fmt(S.ryo)+' ryō</div></div>';
-  if(mg<0)h+='<div class="card muted">Only Academy graduates may buy weapons. You can still buy tools.</div>';
-  else h+='<div class="card"><b>Weapons this year</b> (new stock every year'+(mg<2?'; rank up to see better grades':'')+')'+(sh.it.length?sh.it.map(function(x){return '<div style="margin:4px 0">'+esc(wnLabel(x))+' · <b>'+fmt(wnPrice(x))+' ryō</b><div class="muted">'+esc(wnInfo(x))+'</div></div>';}).join(''):'<div class="muted">Sold out until next year.</div>')+'</div>';
-  h+='<div class="card"><b>Tools</b> (bundle of 5)'+Object.keys(WN_TL).map(function(k){return '<div>'+WN_TL[k].e+' '+WN_TL[k].n+' · '+fmt(wnTlPrice(k))+' ryō · you have '+(w.tl[k]||0)+'</div>';}).join('')+'</div>';
-  if((w.ord||[]).length)h+='<div class="card"><b>Orders</b>'+w.ord.map(function(o){return '<div>'+WN_G[o.g].n+' '+WN_T[o.t].n+' · ready in '+o.y+'</div>';}).join('')+'</div>';
-  var ch=[];sh.it.forEach(function(x,i){ch.push({text:'Buy '+x.n+' ('+fmt(wnPrice(x))+' ryō)',fn:function(){wnBuy(i);wnShopRe();}});});
-  Object.keys(WN_TL).forEach(function(k){ch.push({text:'Buy 5 '+WN_TL[k].n+' ('+fmt(wnTlPrice(k))+' ryō)',fn:function(){wnBuyTl(k);wnShopRe();}});});
-  if(!sh.lk&&mg>=0)ch.push({text:'💬 Haggle',fn:function(){var t=wnHaggle();toast(t);log('⚒️ '+t);wnShopRe();}});
-  if(mg>=0)ch.push({text:'📝 Order a custom weapon (ready next year)',fn:function(){wnOrderModal();}});
-  w.own.forEach(function(it){var v=wnSellVal(it);if(it.id!==w.eq&&v>0&&it.g<3)ch.push({text:'Sell '+it.n+' (+'+fmt(v)+' ryō)',fn:function(){w.own.splice(w.own.indexOf(it),1);S.ryo+=v;w.smb=Math.min(100,(w.smb||0)+1);wnShopRe();}});});
-  ch.push({text:'Leave'});queueModal({title:'⚒️ '+sm.n,html:h,choices:ch});}
-function wnOrderModal(){var mg=wnMaxG(),ch=[];WN_TK.forEach(function(t){for(var g=Math.max(0,mg-1);g<=mg;g++){(function(t,g){var p=Math.round(WN_G[g].val*WN_T[t].m*wnSmith().pf*1.5/10)*10;ch.push({text:WN_T[t].e+' '+WN_G[g].n+' '+WN_T[t].n+' · '+fmt(p)+' ryō',fn:function(){wnOrder(t,g);wnShopRe();}});})(t,g);}});
-  ch.push({text:'Back',fn:function(){wnShopRe();}});queueModal({title:'📝 Custom order',text:'Choose the exact weapon you want. It costs 50% more than shop stock, is made to your hand (+10% attack), carries your name and is ready next year.',choices:ch});}
-function wnShopRe(){save();if(!HEADLESS&&!window.SL_AUTO)wnShopModal();}
-var _wnSat2=satchelHTML;satchelHTML=function(){var h=_wnSat2.apply(this,arguments);if(!S||!S.alive||(RANK_IDX[S.rank]||0)<1)return h;var sm=wnSmith();return h+act('wnshop','','⚒️ '+esc(sm.n),'Buy and sell weapons and tools, haggle, order a custom weapon');};
 var _wnBind2=famBind;famBind=function(a,g){if(a==='wnshop')return wnShopModal();return _wnBind2.apply(this,arguments);};
 var _wnAge2=ageUp;ageUp=function(){var r=_wnAge2.apply(this,arguments);try{if(S&&S.alive)wnOrdYear();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 WNAPI.shop=wnShop;WNAPI.buy=wnBuy;WNAPI.buyTl=wnBuyTl;WNAPI.haggle=wnHaggle;WNAPI.order=wnOrder;WNAPI.price=wnPrice;WNAPI.shopModal=wnShopModal;WNAPI.maxG=wnMaxG;
@@ -191,10 +164,6 @@ if(typeof aoAfter==='function'){var _wnAo3=aoAfter;aoAfter=function(){var e=S&&S
 function wnRepCost(it){return it.g>=4?0:Math.max(20,Math.round((100-wnDur(it))/100*WN_G[it.g].val*WN_T[it.t].m*0.15*wnSmith().pf/10)*10);}
 function wnRepair(it){var c=wnRepCost(it);if(wnDur(it)>=100)return false;if(S.ryo<c){toast('Not enough ryō');return false;}S.ryo-=c;it.dur=100;S.wn.smb=Math.min(100,(S.wn.smb||0)+1);wnSync();log('⚒️ Repaired '+it.n+' for '+fmt(c)+' ryō.');return true;}
 var _wnInfo3=wnInfo;wnInfo=function(it){var d=wnDur(it);return _wnInfo3(it)+' · '+(it.g>=4?'never wears':d<=0?'BROKEN':'condition '+d+'%')+' · '+WN_T[it.t].n+' mastery '+wnMsLv(it.t)+'/5';};
-var _wnShopM3=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn;w.own.forEach(function(it){if(it.g<4&&wnDur(it)<100)m.choices.splice(m.choices.length-1,0,{text:'🔧 Repair '+it.n+' ('+wnDur(it)+'% → 100%, '+fmt(wnRepCost(it))+' ryō)',fn:function(){wnRepair(it);wnShopRe();}});});return _q.apply(this,arguments);};return _wnShopM3.apply(this,arguments);}finally{queueModal=_q;}};
-var _wnMod3=wnModal;wnModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,ms=w.ms||{},ks=Object.keys(ms).filter(function(t){return ms[t]>0;});
-  if(ks.length)m.html+='<div class="card"><b>Weapon mastery</b>'+ks.map(function(t){var l=wnMsLv(t);return '<div>'+WN_T[t].e+' '+WN_T[t].n+': level '+l+'/5'+(l<5?' ('+ms[t]+'/'+WN_MS_XP[l]+' xp)':'')+(l>=3?' · '+WN_ART[t][0]:'')+(l>=5?', '+WN_ART[t][1]:'')+'</div>';}).join('')+'<div class="muted">Use a weapon’s move in fights to raise its mastery. Level 3 and 5 unlock new techniques; each level adds 5% damage.</div></div>';
-  return _q.apply(this,arguments);};return _wnMod3.apply(this,arguments);}finally{queueModal=_q;}};
 WNAPI.msLv=wnMsLv;WNAPI.msAdd=wnMsAdd;WNAPI.dur=wnDur;WNAPI.repair=wnRepair;WNAPI.repCost=wnRepCost;WNAPI.artTid=wnArtTid;
 
 /* ---- Part 4 (v0.5.62): Legendary clan weapons, Mythical weapons, named weapons and clan smiths ----
@@ -265,10 +234,6 @@ var _wnShop4=wnShop;wnShop=function(){var w=wnS(),fresh=!(w.shop&&w.shop.y===cur
   if(fresh&&wnMaxG()>=0){var k=wnClanTr(S.clan);if(k&&CLAN[S.clan]){var x=wnMake(WN_U[k].t,Math.max(1,wnMaxG()),{n:cname(S.clan)+'-style '+WN_T[WN_U[k].t].n.toLowerCase(),from:'the '+cname(S.clan)+' clan smith'});w.nx--;x.id=-99;x.clan=1;x.atk=Math.round(x.atk*1.1*10)/10;sh.it.push(x);}}return sh;};
 var _wnRep4=wnRepCost;wnRepCost=function(it){return S.wn&&S.wn.forge?0:_wnRep4(it);};
 var _wnOrd4=wnOrdYear;wnOrdYear=function(){var w=S.wn;if(w&&w.forge&&w.ord)w.ord.forEach(function(o){o.fg=1;});var n0=w&&w.own.length;_wnOrd4();if(w&&w.forge&&w.own.length>n0){var it=w.own[w.own.length-1];if(/made to order/.test(it.from)&&!it.fgb){it.fgb=1;it.atk=Math.round(it.atk/1.1*1.2*10)/10;wnSync();}}};
-var _wnShopM4=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,head=false;try{head=khIsHead();}catch(e){}
-  if(w.forge)m.html+='<div class="card">🏯 Your clan forge: repairs are free and custom orders are 20% stronger.</div>';
-  else if(head)m.choices.splice(m.choices.length-1,0,{text:'🏯 Build a clan forge (20,000 ryō: free repairs, better custom orders)',fn:function(){if(S.ryo<20000){toast('Not enough ryō');return;}S.ryo-=20000;w.forge=curYear();log('🏯 You built a forge for the '+cname(S.clan)+' clan.','good');wnShopRe();}});
-  return _q.apply(this,arguments);};return _wnShopM4.apply(this,arguments);}finally{queueModal=_q;}};
 var _wnInfo4=wnInfo;wnInfo=function(it){var s=_wnInfo4(it);if(it.u&&WN_U[it.u])s+=' · own technique: '+WN_U[it.u].mv[0]+(WN_U[it.u].cl?' · '+cname(WN_U[it.u].cl)+' clan treasure':'');if(it.sw)s+=' · Seven Swords of the Mist';return s;};
 var _wnAge4=ageUp;ageUp=function(){var r=_wnAge4.apply(this,arguments);try{if(S&&S.alive){wnSwSync();wnClanYear();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var _wnS4=wnS;wnS=function(){var w=_wnS4.apply(this,arguments);if(w&&!w._sws){w._sws=1;try{wnSwSync();}catch(e){}delete w._sws;}return w;};
@@ -299,16 +264,6 @@ function wnForge(t,m,nat){var w=wnS();if((RANK_IDX[S.rank]||0)<3)return null;if(
   w.cm-=m;S.ryo-=fee;var od=wnForgeOdds(m),r=R(),g=0;for(var i=0;i<4;i++){if(r<od[i]){g=i;break;}r-=od[i];g=i;}
   var it=wnMake(t,g,{n:(S.name||'Your')+'’s forged '+WN_T[t].n.toLowerCase(),from:'forged by your own hand'});it.nat=nat;it.atk=Math.round(it.atk*1.15*10)/10;it.forged=1;
   w.fs=Math.min(100,(w.fs||0)+5+m);log('🔥 You forged a '+WN_G[g].n+' '+WN_T[t].n.toLowerCase()+' tuned to '+EL_NAME[nat]+' chakra. Forging skill '+w.fs+'.','good');wnGain(it,true);return it;}
-function wnForgeModal(){var w=wnS(),nats=wnNatOK(),ch=[];
-  var h='<div class="card">🔷 Chakra metal: <b>'+(w.cm||0)+'</b> · 🔥 Forging skill <b>'+(w.fs||0)+'</b>/100 · '+(w.forge?'clan forge (free)':'smith’s forge fee 500 ryō')+'</div><div class="card"><b>Odds by metal used</b>'+[1,2,3,4].map(function(m){var o=wnForgeOdds(m);return '<div>'+m+' metal: '+['Common','Fine','Masterwork','Legendary'].map(function(n,i){return o[i]>0.005?n+' '+Math.round(o[i]*100)+'%':'';}).filter(Boolean).join(' · ')+'</div>';}).join('')+'<div class="muted">Legendary needs 4 metal and forging skill 60+. Every forge raises your skill.</div></div>';
-  if((w.cm||0)>=1)[1,2,3,4].forEach(function(m){if((w.cm||0)<m)return;ch.push({text:'Forge with '+m+' chakra metal',fn:function(){var tc=[];WN_TK.forEach(function(t){nats.slice(0,2).forEach(function(n){tc.push({text:WN_T[t].e+' '+WN_T[t].n+' · '+EL_ICON[n]+' '+EL_NAME[n],fn:function(){var it=wnForge(t,m,n);if(it&&!HEADLESS)toast('Forged: '+WN_G[it.g].n+' '+it.n);wnShopRe();}});});});tc.push({text:'Back',fn:function(){wnForgeModal();}});queueModal({title:'🔥 What will you forge?',choices:tc});}});});
-  ch.push({text:'Back',fn:function(){wnShopRe();}});queueModal({title:'🔥 Forge',html:h,choices:ch});}
-var _wnShopM5=wnShopModal;wnShopModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn,sh=wnShop(),jn=(RANK_IDX[S.rank]||0)>=4,e=wnEq();sh.cmb=sh.cmb||0;
-  m.html+='<div class="card">🔷 Chakra metal: you have <b>'+(w.cm||0)+'</b>'+(jn?' · the smith sells '+(3-sh.cmb)+' more this year at '+fmt(wnCmPrice())+' ryō':' · the smith only sells it to Special Jōnin and above')+'<div class="muted">Metal that carries chakra. Tune a weapon to your nature (2 metal + 2,000 ryō) or forge your own blade (Chūnin and up).</div></div>';
-  var add=[];if(jn&&sh.cmb<3)add.push({text:'🔷 Buy 1 chakra metal ('+fmt(wnCmPrice())+' ryō)',fn:function(){if(S.ryo<wnCmPrice()){toast('Not enough ryō');return;}S.ryo-=wnCmPrice();sh.cmb++;wnCmAdd(1);wnShopRe();}});
-  if(e&&e.g<4&&!e.nat&&(w.cm||0)>=2)wnNatOK().forEach(function(n){add.push({text:'🔷 Tune '+e.n+' to '+EL_ICON[n]+' '+EL_NAME[n]+' (2 metal, 2,000 ryō)',fn:function(){if(!wnTune(e,n))toast('Not enough ryō or metal');wnShopRe();}});});
-  if((RANK_IDX[S.rank]||0)>=3)add.push({text:'🔥 Forge your own weapon',fn:function(){wnForgeModal();}});
-  Array.prototype.splice.apply(m.choices,[m.choices.length-1,0].concat(add));return _q.apply(this,arguments);};return _wnShopM5.apply(this,arguments);}finally{queueModal=_q;}};
 var _wnInfo5=wnInfo;wnInfo=function(it){var s=_wnInfo5(it);if(it.nat)s+=' · '+EL_ICON[it.nat]+' '+EL_NAME[it.nat]+' chakra metal: '+WN_NAT[it.nat].t+', +10% to your '+EL_NAME[it.nat]+' jutsu';return s;};
 WNAPI.cmAdd=wnCmAdd;WNAPI.tune=wnTune;WNAPI.forge=wnForge;WNAPI.forgeOdds=wnForgeOdds;WNAPI.NAT=WN_NAT;
 
@@ -433,11 +388,6 @@ function wnGiftTargets(){var L=[];(S.family||[]).forEach(function(f){if(f.alive&
   (S.kids||[]).forEach(function(k){if(k.alive&&k.age>=8&&!k.wpn)L.push({n:k.name,role:'child',o:k,kind:'k'});});return L;}
 function wnGift(it,tg){var w=S.wn,i=w.own.indexOf(it);if(i<0||it.sw)return false;w.own.splice(i,1);if(w.eq===it.id)w.eq=null;wnHist(it,'Given to '+tg.n);tg.o.wpn=it;var b=[6,10,15,25,35][it.g];
   if(tg.o.rel!=null)tg.o.rel=clamp(tg.o.rel+b,0,100);if(tg.kind==='k'&&tg.o.lv!=null)tg.o.lv+=it.g;wnSync();log('🎁 You gave your '+it.n+' to '+tg.n+' ('+tg.role+'). They are moved'+(tg.o.rel!=null?' (+'+b+' bond)':'')+'.','good');return true;}
-var _wnMod7=wnModal;wnModal=function(){var _q=queueModal;try{queueModal=function(m){var w=S.wn;
-  var hs=w.own.filter(function(x){return (x.h&&x.h.length)||x.b;});if(hs.length)m.html+='<div class="card"><b>📜 Weapon stories</b>'+hs.map(function(x){return '<div style="margin:4px 0"><b>'+esc(x.n)+'</b> · '+(x.b||0)+' battles, '+(x.k||0)+' kills'+(x.h||[]).map(function(h){return '<div class="muted">'+h.y+': '+esc(h.t)+'</div>';}).join('')+'</div>';}).join('')+'</div>';
-  if(w.lost&&w.lost.length)m.html+='<div class="card"><b>💔 Lost weapons</b>'+w.lost.map(function(L){return '<div class="muted">'+esc(L.it.n)+' · taken by '+esc(L.by)+' ('+L.y+')</div>';}).join('')+'<div class="muted">You may hear where they went.</div></div>';
-  var tgs=wnGiftTargets();if(tgs.length)w.own.forEach(function(it){if(it.id===w.eq||it.sw)return;m.choices.splice(m.choices.length-1,0,{text:'🎁 Give '+it.n+' to someone',fn:function(){queueModal({title:'🎁 Give '+it.n,text:'A weapon is a serious gift. Children who later carry on your line keep it as an heirloom.',choices:tgs.map(function(tg){return {text:tg.n+' ('+tg.role+')',fn:function(){wnGift(it,tg);wnRe();}};}).concat([{text:'Back',fn:function(){wnRe();}}])});}});});
-  return _q.apply(this,arguments);};return _wnMod7.apply(this,arguments);}finally{queueModal=_q;}};
 /* 18 + 21: heirlooms. Playing on as a child keeps the weapon you gave them, plus your best Legendary/Mythical weapon (not a Seven Swords blade, which Kiri reclaims) */
 var _wnCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0],w=S&&S.wn,keep=[];
   try{if(k&&k.wpn)keep.push(k.wpn);if(w){var best=w.own.filter(function(x){return x.g>=3&&!x.sw;}).sort(function(a,b){return b.atk-a.atk;})[0];if(best&&keep.indexOf(best)<0)keep.push(best);}keep=JSON.parse(JSON.stringify(keep));}catch(e){keep=[];}
@@ -447,3 +397,136 @@ var _wnCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).f
 try{famAPI.continueAs=continueAs;}catch(e){}
 var _wnAge7=ageUp;ageUp=function(){var r=_wnAge7.apply(this,arguments);try{if(S&&S.alive&&S.wn){wnLostYear();wnRivalYear();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 WNAPI.hist=wnHist;WNAPI.lose=wnLoseIt;WNAPI.gift=wnGift;WNAPI.giftTargets=wnGiftTargets;WNAPI.namedFoe=wnNamedFoe;WNAPI.lostYear=wnLostYear;WNAPI.rivalYear=wnRivalYear;
+
+/* ---- Part 8 (v0.5.114): the Weapons & tools screen, rebuilt (Tiku: "this looks terrible") ----
+   One screen, three tabs: 🗡️ Arsenal · ⚒️ Smith · 🔥 Forge. Every weapon is a card; tapping it opens one small action sheet
+   (Equip / Put away, Repair, Tune, Gift → pick a person, Sell, and its story). No per-weapon button lists anywhere.
+   WN_UI holds the open tab, the open sheet and the forge/order picks; every tap changes it and redraws (wnRe). */
+var WN_RC=['#9a9a9a','#3fbf6a','#3f8fe0','#a56be0','#e8b84a'];
+var WN_UI={tab:'arm',sh:null,fm:1,ft:null,fn:null,ot:null,og:null,sc:0};
+function wnSellOK(it){return !!it&&!it.sw&&it.g<3&&wnSellVal(it)>0;}
+function wnSell(it){var w=S.wn,i=w.own.indexOf(it),v=wnSellVal(it);if(i<0||!wnSellOK(it))return false;w.own.splice(i,1);if(w.eq===it.id)w.eq=null;S.ryo+=v;w.smb=Math.min(100,(w.smb||0)+1);wnSync();log('💰 Sold '+it.n+' for '+fmt(v)+' ryō.');return true;}
+function wnCanBuyCm(){var sh=wnShop();return (RANK_IDX[S.rank]||0)>=4&&(sh.cmb||0)<3;}
+function wnBuyCm(){var sh=wnShop(),p=wnCmPrice();if(!wnCanBuyCm())return false;if(S.ryo<p){toast('Not enough ryō');return false;}S.ryo-=p;sh.cmb=(sh.cmb||0)+1;wnCmAdd(1);return true;}
+function wnHead(){try{return !!khIsHead();}catch(e){return false;}}
+function wnBuildForge(){var w=wnS();if(w.forge||!wnHead())return false;if(S.ryo<20000){toast('Not enough ryō');return false;}S.ryo-=20000;w.forge=curYear();log('🏯 You built a forge for the '+cname(S.clan)+' clan.','good');return true;}
+function wnOrdPrice(t,g){return Math.round(WN_G[g].val*WN_T[t].m*wnSmith().pf*1.5/10)*10;}
+function wnById(id){var w=S.wn;for(var i=0;i<w.own.length;i++)if(w.own[i].id===id)return w.own[i];return null;}
+function wnTabs(){var r=RANK_IDX[S.rank]||0,t=[['arm','🗡️ Arsenal']];if(S.alive&&r>=1)t.push(['smith','⚒️ Smith']);if(S.alive&&r>=3)t.push(['forge','🔥 Forge']);return t;}
+/* small pieces */
+function wnBarH(d){return '<span class="wn-dur"><i style="width:'+Math.max(0,d)+'%;background:'+(d<=25?'var(--bad)':d<=60?'var(--gold)':'var(--good)')+'"></i></span>';}
+function wnPill(g){return '<span class="wn-rar" style="--rc:'+WN_RC[g]+'">'+WN_G[g].n+'</span>';}
+function wnIcon(it){return (WN_T[it.t]&&WN_T[it.t].e)||'🗡️';}
+function wnCardH(it,a,price){var d=wnDur(it),tag=(it.nat?EL_ICON[it.nat]:'')+(it.sw?'🌊':'')+(it.u&&WN_U[it.u]&&WN_U[it.u].cl?'🏯':'')+(((it.h&&it.h.length)||it.b)?'📜':'');
+  return '<button class="wn-card" data-wa="'+a+'" style="--rc:'+WN_RC[it.g]+'"><span class="wn-ct"><span class="wn-ic">'+wnIcon(it)+'</span><span class="wn-tg">'+tag+'</span></span>'+
+    '<b class="wn-cn">'+esc(it.n)+'</b><span class="wn-cr">'+WN_G[it.g].n+'</span><span class="wn-atk">+'+it.atk+'% atk'+(it.g<4&&d<=0?' · <em>broken</em>':'')+'</span>'+(it.g<4&&price==null?wnBarH(d):'')+(price!=null?'<span class="wn-pr">'+fmt(price)+' ryō</span>':'')+'</button>';}
+/* 🗡️ Arsenal tab */
+function wnArmH(){var w=S.wn,e=wnEq(),h='';
+  if(e){var d=wnDur(e),T=WN_T[e.t];h+='<button class="wn-hero" data-wa="it:'+e.id+'" style="--rc:'+WN_RC[e.g]+'"><span class="wn-big">'+wnIcon(e)+'</span><span class="wn-hi"><span class="wn-lab">In hand</span><b class="wn-hn">'+esc(e.n)+'</b>'+
+    wnPill(e.g)+' <span class="wn-atk">+'+e.atk+'% attack</span>'+(e.g<4?wnBarH(d)+'<span class="wn-sm">Condition '+(d<=0?'<em>broken</em>':d+'%')+'</span>':'<span class="wn-sm">Never wears</span>')+
+    '<span class="wn-sm">'+esc(T.pt)+' · move: '+esc(T.mv)+(e.nat?' · '+EL_ICON[e.nat]+' '+EL_NAME[e.nat]:'')+'</span></span><span class="wn-more">⋯</span></button>';}
+  else h+='<div class="wn-hero empty"><span class="wn-big">✋</span><span class="wn-hi"><span class="wn-lab">In hand</span><b class="wn-hn">Nothing</b><span class="wn-sm">Tap a weapon below to equip it.</span></span></div>';
+  var rest=w.own.filter(function(it){return !e||it.id!==e.id;});
+  h+='<div class="wn-sec">Arsenal <small>'+w.own.length+'/'+WN_MAX+' · tap a weapon</small></div>';
+  h+=rest.length?'<div class="wn-grid">'+rest.map(function(it){return wnCardH(it,'it:'+it.id);}).join('')+'</div>':'<div class="wn-empty">No other weapons yet. Win them in fights or buy them from the smith.</div>';
+  h+='<div class="wn-sec">Tool pouch <small>carry 2 · tap to carry or put back</small></div><div class="wn-tools">'+Object.keys(WN_TL).map(function(k){var t=WN_TL[k],n=w.tl[k]||0,on=w.ts.indexOf(k)>=0;
+    return '<button class="wn-tool'+(on?' on':'')+(n?'':' none')+'" data-wa="tl:'+k+'"><span class="wn-ti">'+t.e+'</span><b>'+esc(t.n)+'</b><span class="wn-tn">×'+n+'</span><span class="wn-tt">'+(on?'Carried':n?'In storage':'None')+'</span></button>';}).join('')+'</div>';
+  var ms=w.ms||{},ks=Object.keys(ms).filter(function(t){return ms[t]>0&&WN_T[t];});
+  if(ks.length)h+='<div class="wn-sec">Mastery <small>level 3 and 5 unlock techniques</small></div><div class="wn-ms">'+ks.map(function(t){var l=wnMsLv(t),pc=l>=5?100:Math.round((ms[t]-(WN_MS_XP[l-1]||0))/(WN_MS_XP[l]-(WN_MS_XP[l-1]||0))*100);
+    return '<span class="wn-mc">'+WN_T[t].e+' <b>'+esc(WN_T[t].n)+'</b> Lv '+l+'<span class="wn-mb">'+[1,2,3,4,5].map(function(i){return '<i class="'+(i<l?'f':i===l?'p':'')+'"'+(i===l&&l<5?' style="--p:'+Math.max(0,Math.min(100,pc))+'%"':'')+'></i>';}).join('')+'</span></span>';}).join('')+'</div>';
+  if(w.lost&&w.lost.length)h+='<div class="wn-lost">💔 Lost: '+w.lost.map(function(L){return esc(L.it.n)+' (taken by '+esc(L.by)+', '+L.y+')';}).join(' · ')+'. You may hear where they went.</div>';
+  return h;}
+/* ⚒️ Smith tab */
+function wnSmithH(){var w=S.wn,sm=wnSmith(),sh=wnShop(),mg=wnMaxG(),h='';
+  h+='<div class="wn-shop"><b class="wn-hn">'+esc(sm.n)+'</b><span class="wn-sm">Run by '+esc(sm.s)+' · '+(sh.hg<0?'haggled: '+Math.round(-sh.hg*100)+'% off this year':sh.hg>0?'prices +10% for you this year':'normal prices')+(w.forge?' · 🏯 clan forge: free repairs':'')+'</span>'+
+    '<span class="wn-bond">Bond '+(w.smb||0)+'/100'+wnBarH(w.smb||0)+'</span></div>';
+  if(mg<0)h+='<div class="wn-empty">Only Academy graduates may buy weapons. You can still buy tools.</div>';
+  else h+='<div class="wn-sec">Weapons this year <small>new stock every year'+(mg<2?' · rank up for better grades':'')+'</small></div>'+(sh.it.length?'<div class="wn-grid">'+sh.it.map(function(x,i){return wnCardH(x,'buy:'+i,wnPrice(x));}).join('')+'</div>':'<div class="wn-empty">Sold out until next year.</div>');
+  h+='<div class="wn-sec">Tools <small>bundles of 5</small></div><div class="wn-tools">'+Object.keys(WN_TL).map(function(k){var t=WN_TL[k];return '<button class="wn-tool" data-wa="btl:'+k+'"><span class="wn-ti">'+t.e+'</span><b>'+esc(t.n)+'</b><span class="wn-tn">×'+(w.tl[k]||0)+'</span><span class="wn-tt">'+fmt(wnTlPrice(k))+' ryō</span></button>';}).join('')+'</div>';
+  var sv=[];if(mg>=0&&!sh.lk)sv.push(['hag','💬','Haggle','once a year']);if(mg>=0)sv.push(['ord','📝','Custom order','ready next year']);
+  if(wnCanBuyCm())sv.push(['cm','🔷','Chakra metal',fmt(wnCmPrice())+' ryō · '+(3-(sh.cmb||0))+' left']);if(!w.forge&&wnHead())sv.push(['bf','🏯','Clan forge','20,000 ryō · free repairs']);
+  if(sv.length)h+='<div class="wn-sec">Services</div><div class="wn-svc">'+sv.map(function(s){return '<button class="wn-sv" data-wa="'+s[0]+'"><span>'+s[1]+'</span><b>'+s[2]+'</b><small>'+s[3]+'</small></button>';}).join('')+'</div>';
+  if((w.ord||[]).length)h+='<div class="wn-lost">📝 On order: '+w.ord.map(function(o){return WN_G[o.g].n+' '+WN_T[o.t].n+' (ready '+o.y+')';}).join(' · ')+'</div>';
+  h+='<div class="wn-lost">Repairs and tuning: tap a weapon on the Arsenal tab. 🔷 Chakra metal '+(RANK_IDX[S.rank]>=4?'is sold here to Special Jōnin and above.':'is sold only to Special Jōnin and above.')+'</div>';
+  return h;}
+/* 🔥 Forge tab */
+function wnForgeH(){var w=S.wn,cm=w.cm||0,nats=wnNatOK(),U=WN_UI,h='';if(!U.fn||nats.indexOf(U.fn)<0)U.fn=nats[0];if(!U.ft)U.ft=WN_TK[0];U.fm=Math.max(1,Math.min(4,U.fm||1));
+  h+='<div class="wn-shop"><span class="wn-sm">🔷 Chakra metal <b>'+cm+'</b> · 🔥 Forging skill <b>'+(w.fs||0)+'</b>/100 · '+(w.forge?'clan forge (free)':'forge fee 500 ryō')+'</span>'+wnBarH(w.fs||0)+'</div>';
+  function chips(a,list,cur,lab,dis){return '<div class="wn-chips">'+list.map(function(v){var d=dis&&dis(v);return '<button class="wn-chip'+(v===cur?' on':'')+(d?' off':'')+'" data-wa="'+a+':'+v+'">'+lab(v)+'</button>';}).join('')+'</div>';}
+  h+='<div class="wn-sec">Metal to use</div>'+chips('fm',[1,2,3,4],U.fm,function(m){return m+' 🔷';},function(m){return m>cm;});
+  var od=wnForgeOdds(U.fm),C=['Common','Fine','Masterwork','Legendary'];
+  h+='<div class="wn-odds">'+od.map(function(p,i){return p>0.005?'<i style="flex:'+p+';background:'+WN_RC[i]+'" title="'+C[i]+'"></i>':'';}).join('')+'</div><div class="wn-sm wn-ol">'+od.map(function(p,i){return p>0.005?'<span style="color:'+WN_RC[i]+'">'+C[i]+' '+Math.round(p*100)+'%</span>':'';}).filter(Boolean).join(' · ')+'</div>';
+  h+='<div class="wn-sec">Weapon</div>'+chips('ft',WN_TK,U.ft,function(t){return WN_T[t].e+' '+WN_T[t].n;});
+  h+='<div class="wn-sec">Chakra nature</div>'+chips('fn',nats,U.fn,function(n){return EL_ICON[n]+' '+EL_NAME[n];});
+  var ok=cm>=U.fm&&(w.forge||S.ryo>=500);
+  h+='<button class="wn-go'+(ok?'':' off')+'" data-wa="forge">🔥 Forge '+WN_T[U.ft].n.toLowerCase()+' with '+U.fm+' metal</button><div class="wn-lost">Legendary needs 4 metal and forging skill 60+. Every forge raises your skill. '+(cm<1?'You have no chakra metal: win it on B-rank+ missions, in all-out battles, or buy it from the smith.':'')+'</div>';
+  return h;}
+/* the action sheet */
+function wnSheetH(){var U=WN_UI,s=U.sh,w=S.wn,h='';if(!s)return '';
+  function b(a,lab,cls,sub){return '<button class="wn-b '+(cls||'')+'" data-wa="'+a+'">'+lab+(sub?'<small>'+sub+'</small>':'')+'</button>';}
+  if(s.k==='it'){var it=wnById(s.id);if(!it){U.sh=null;return '';}var e=wnEq(),inH=e&&e.id===it.id,d=wnDur(it);
+    h+='<div class="wn-sh-h" style="--rc:'+WN_RC[it.g]+'"><span class="wn-big">'+wnIcon(it)+'</span><span class="wn-hi"><b class="wn-hn">'+esc(it.n)+'</b>'+wnPill(it.g)+' <span class="wn-atk">+'+it.atk+'% attack</span>'+(it.g<4?wnBarH(d):'')+'</span></div>';
+    if(s.sub==='tune'){h+='<div class="wn-sm">Tuning costs 2 🔷 chakra metal and 2,000 ryō: +15% attack, and its move takes the nature’s effect. You have '+(w.cm||0)+' metal.</div><div class="wn-acts">'+wnNatOK().map(function(n){return b('tn:'+it.id+':'+n,EL_ICON[n]+' '+EL_NAME[n],'',WN_NAT[n].t);}).join('')+'</div>'+b('it:'+it.id,'‹ Back','x');return h;}
+    if(s.sub==='gift'){var tg=wnGiftTargets();h+='<div class="wn-sm">A weapon is a serious gift. A child who later carries on your line keeps it as an heirloom.</div>'+(tg.length?'<div class="wn-acts">'+tg.map(function(t,i){return b('gv:'+it.id+':'+i,esc(t.n),'',t.role);}).join('')+'</div>':'<div class="wn-empty">No one to give it to: family 10+, your spouse and children 8+ who have no weapon from you yet.</div>')+b('it:'+it.id,'‹ Back','x');return h;}
+    h+='<div class="wn-sm">'+esc(wnInfo(it))+(it.from?' · from '+esc(it.from):'')+'</div>';
+    var A=[];A.push(inH?b('aw','✋ Put away'):b('eq:'+it.id,'Equip','pri',d<=0&&it.g<4?'broken':''));
+    if(it.g<4&&d<100)A.push(b('rep:'+it.id,'🔧 Repair','',wnRepCost(it)?fmt(wnRepCost(it))+' ryō':'free'));
+    if(it.g<4&&!it.nat)A.push(b('tune:'+it.id,'🔷 Tune','',(w.cm||0)>=2?'2 metal':'needs 2 metal'));
+    if(!it.sw)A.push(b('gift:'+it.id,'🎁 Gift','','choose who'));
+    if(wnSellOK(it))A.push(b('sell:'+it.id,'💰 Sell','','+'+fmt(wnSellVal(it))+' ryō'));
+    h+='<div class="wn-acts">'+A.join('')+'</div>';
+    if((it.h&&it.h.length)||it.b)h+='<div class="wn-story"><b>📜 Story</b> · '+(it.b||0)+' battles, '+(it.k||0)+' kills'+(it.h||[]).map(function(x){return '<div>'+x.y+': '+esc(x.t)+'</div>';}).join('')+'</div>';
+    return h+b('x','Close','x');}
+  if(s.k==='buy'){var x=wnShop().it[s.i];if(!x){U.sh=null;return '';}var p=wnPrice(x);
+    return '<div class="wn-sh-h" style="--rc:'+WN_RC[x.g]+'"><span class="wn-big">'+wnIcon(x)+'</span><span class="wn-hi"><b class="wn-hn">'+esc(x.n)+'</b>'+wnPill(x.g)+' <span class="wn-atk">+'+x.atk+'% attack</span></span></div><div class="wn-sm">'+esc(wnInfo(x))+'</div>'+
+      '<div class="wn-acts">'+b('b:'+s.i,'Buy','pri',fmt(p)+' ryō')+'</div><div class="wn-sm">You have '+fmt(S.ryo)+' ryō · arsenal '+w.own.length+'/'+WN_MAX+'</div>'+b('x','Close','x');}
+  if(s.k==='tl'){var t=WN_TL[s.t];return '<div class="wn-sh-h"><span class="wn-big">'+t.e+'</span><span class="wn-hi"><b class="wn-hn">'+esc(t.n)+'</b><span class="wn-sm">You have '+(w.tl[s.t]||0)+'</span></span></div><div class="wn-sm">'+esc(t.d)+'</div><div class="wn-acts">'+b('bt:'+s.t,'Buy 5','pri',fmt(wnTlPrice(s.t))+' ryō')+'</div>'+b('x','Close','x');}
+  if(s.k==='ord'){var mg=wnMaxG();if(!U.ot)U.ot=WN_TK[0];if(U.og==null||U.og>mg||U.og<Math.max(0,mg-1))U.og=mg;var gs=[];for(var g=Math.max(0,mg-1);g<=mg;g++)gs.push(g);
+    return '<div class="wn-sh-h"><span class="wn-big">📝</span><span class="wn-hi"><b class="wn-hn">Custom order</b><span class="wn-sm">Made to your hand (+10% attack'+(w.forge?', +20% with your clan forge':'')+'), carries your name, ready next year. Costs 50% more than shop stock.</span></span></div>'+
+      '<div class="wn-chips">'+WN_TK.map(function(t){return '<button class="wn-chip'+(t===U.ot?' on':'')+'" data-wa="ot:'+t+'">'+WN_T[t].e+' '+WN_T[t].n+'</button>';}).join('')+'</div>'+
+      '<div class="wn-chips">'+gs.map(function(g){return '<button class="wn-chip'+(g===U.og?' on':'')+'" style="--rc:'+WN_RC[g]+'" data-wa="og:'+g+'">'+WN_G[g].n+'</button>';}).join('')+'</div>'+
+      '<div class="wn-acts">'+b('od','Order','pri',fmt(wnOrdPrice(U.ot,U.og))+' ryō')+'</div>'+b('x','Close','x');}
+  return '';}
+function wnScreen(){var U=WN_UI,tabs=wnTabs();if(!tabs.some(function(t){return t[0]===U.tab;}))U.tab='arm';var w=S.wn;
+  var h='<div id="wn-root"><div class="wn-tabs">'+tabs.map(function(t){return '<button class="'+(t[0]===U.tab?'on':'')+'" data-wa="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    '<div class="wn-purse">💰 '+fmt(S.ryo)+' ryō'+((w.cm||0)?' · 🔷 '+w.cm+' chakra metal':'')+'</div>';
+  h+=U.tab==='smith'?wnSmithH():U.tab==='forge'?wnForgeH():wnArmH();
+  var sh=wnSheetH();if(sh)h+='<div class="wn-shade" data-wa="x"></div><div class="wn-sheet">'+sh+'</div>';
+  return h+'</div>';}
+function wnClick(a){var w=S.wn,U=WN_UI,p=a.split(':'),k=p[0],it=p[1]!=null&&/^-?\d+$/.test(p[1])?wnById(+p[1]):null,keep=false;
+  switch(k){
+   case 'tab':U.tab=p[1];U.sh=null;U.sc=0;break;
+   case 'x':U.sh=null;break;
+   case 'it':U.sh={k:'it',id:+p[1]};break;
+   case 'eq':if(it){w.eq=it.id;wnSync();toast('Equipped '+it.n);}U.sh=null;break;
+   case 'aw':w.eq=null;wnSync();U.sh=null;break;
+   case 'rep':if(it&&wnRepair(it))toast('Repaired');break;
+   case 'tune':U.sh={k:'it',id:+p[1],sub:'tune'};break;
+   case 'tn':if(it){if(wnTune(it,p[2]))U.sh={k:'it',id:it.id};else toast((w.cm||0)<2?'You need 2 chakra metal':'Not enough ryō');}break;
+   case 'gift':U.sh={k:'it',id:+p[1],sub:'gift'};break;
+   case 'gv':var tg=wnGiftTargets()[+p[2]];if(it&&tg&&wnGift(it,tg)){toast('Given to '+tg.n);U.sh=null;}break;
+   case 'sell':if(it&&wnSell(it)){toast('Sold for '+fmt(wnSellVal(it))+' ryō');U.sh=null;}break;
+   case 'tl':var n=w.tl[p[1]]||0,ix=w.ts.indexOf(p[1]);if(ix>=0)w.ts.splice(ix,1);else if(!n)toast('You have none. The smith sells them.');else{if(w.ts.length>=2)toast('Put back '+WN_TL[w.ts.shift()].n);w.ts.push(p[1]);}break;
+   case 'buy':U.sh={k:'buy',i:+p[1]};break;
+   case 'b':if(wnBuy(+p[1])){toast('Bought');U.sh=null;}break;
+   case 'btl':U.sh={k:'tl',t:p[1]};break;
+   case 'bt':if(wnBuyTl(p[1]))toast('Bought 5 '+WN_TL[p[1]].n);break;
+   case 'hag':var t=wnHaggle();toast(t);log('⚒️ '+t);break;
+   case 'ord':U.sh={k:'ord'};break;
+   case 'ot':U.ot=p[1];break;
+   case 'og':U.og=+p[1];break;
+   case 'od':if(wnOrder(U.ot,U.og)){toast('Ordered: ready next year');U.sh=null;}break;
+   case 'cm':if(wnBuyCm())toast('+1 chakra metal');break;
+   case 'bf':wnBuildForge();break;
+   case 'fm':if(+p[1]<=(w.cm||0))U.fm=+p[1];else toast('You only have '+(w.cm||0)+' chakra metal');break;
+   case 'ft':U.ft=p[1];break;
+   case 'fn':U.fn=p[1];break;
+   case 'forge':var f=wnForge(U.ft,U.fm,U.fn);if(f){toast('Forged: '+WN_G[f.g].n+' '+f.n);U.tab='arm';U.sh={k:'it',id:f.id};U.sc=0;}else toast((w.cm||0)<U.fm?'Not enough chakra metal':S.ryo<500?'Not enough ryō':'Your arsenal is full');break;
+   default:keep=true;}
+  if(!keep)wnRe();}
+function wnBuildM(){return {title:'🗡️ Weapons & tools',html:wnScreen(),choices:[{text:'Close',fn:function(){WN_UI.sh=null;}}],
+  bind:function(){var r=$('wn-root'),bx=$('mbox');if(!r)return;bx.classList.add('mn-wn');r.onclick=function(ev){var t=ev.target.closest&&ev.target.closest('[data-wa]');if(t)wnClick(t.getAttribute('data-wa'));};if(WN_UI.sc)bx.scrollTop=WN_UI.sc;}};}
+function wnModal(){wnS();WN_UI.sh=null;WN_UI.sc=0;queueModal(wnBuildM());}
+function wnShopModal(){WN_UI.tab='smith';wnModal();}
+function wnRe(){save();if(HEADLESS||window.SL_AUTO)return;var bx=$('mbox');WN_UI.sc=bx?bx.scrollTop:0;modalQ.unshift(wnBuildM());nextModal();}
+WNAPI.modal=wnModal;WNAPI.shopModal=wnShopModal;WNAPI.screen=wnScreen;WNAPI.click=wnClick;WNAPI.UI=WN_UI;WNAPI.sellIt=wnSell;WNAPI.buyCm=wnBuyCm;

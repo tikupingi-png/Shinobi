@@ -1,3 +1,12 @@
+## v0.5.114 — Weapons & tools screen rebuilt
+- One screen with tabs: 🗡️ Arsenal · ⚒️ Smith · 🔥 Forge. All the long repeated button lists (Equip ×12, Sell ×12, Give ×12, Repair ×N, Tune to each nature ×N) are gone.
+- The weapon in your hand is shown big at the top. The arsenal is a compact 3-column grid of cards (rarity colour, icon, attack, condition bar; 📜 marks weapons with a story).
+- Tap any weapon for one small action sheet: Equip / Put away, 🔧 Repair, 🔷 Tune (then pick a nature), 🎁 Gift (then pick a person), 💰 Sell, plus its story. Repair and tuning now work on any weapon, not only from the smith.
+- Tool pouch: 5 tool tiles; tap to carry or put back (2 carried, gold glow).
+- Mastery is a row of short 5-pip bars. Weapon stories live inside each weapon's sheet.
+- Smith tab: shop card with bond bar, this year's stock as price cards (tap to buy), tools, and services (Haggle, Custom order with type/grade picker, Chakra metal, Clan forge). Forge tab: pick metal, weapon and nature, see the odds bar, one Forge button.
+- The separate smith button on the Ninja tab is gone (it is the Smith tab now).
+
 ## v0.5.113 — Release A: Data & Canon Core (Cum)
 - Expanded canon roster to 132 characters in `D.chars`: promoted 17 canon fighters from `warfoes.js`, added 45 canon shinobi across all 5 villages and eras, and replaced all 5 non-canon filler NPCs (Ebizō, Kurobachi Kamizuru, Arashi Fūma, En Oyashiro, Isari Funato). (Cum)
 - Gapless `KAGE_TERMS` for all 5 major villages, Years 0–115. (Cum)
