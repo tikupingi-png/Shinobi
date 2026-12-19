@@ -1,3 +1,13 @@
+## v0.5.129 — Tile wars, part 1: clan wars over real map tiles
+- Warring States only. Clan wars are now fought over real contested border tiles of the 500-tile map. Contested tiles pulse red; tap one to see the war's momentum and jump to it.
+- How wars start: 📜 Daimyō war contracts (a Daimyō pays your clan, half up front, plus land rights to enemy tiles; a rival Daimyō may pay you to stay out; breaking a contract brands your clan oathbreakers: Daimyō pay half and neighbours turn cold) or 🩸 blood feuds that boil over. The Senju and the Uchiha are always at war.
+- ⚔️ The War tab becomes "Clan wars": war momentum, both sides' morale, contested tiles, which clans fight on each side (pacts: Hagoromo with the Uchiha; Sarutobi and Uzumaki with the Senju...).
+- Your role grows with age and rank: 🧒 kid on the front (river patrol, border ambush, protect your siblings; Senju kids can save Kawarama and Itama), ⚔️ frontline striker (vanguard clash against real champions, camp sabotage, assassinate their heir or an elder, defend the compound), 🎌 war captain / 👑 clan head (invade a border tile of your choice, blitz / night raid / attrition, call allies and vassals, negotiate ceasefire, tribute or vassalage).
+- Momentum 72 takes a contested tile, 28 loses one; tiles flip colour and crest live on the map. A won map raid on a war enemy also pushes the war.
+- Wars end in a ⚔️ decisive battle against a real champion (Madara, Hashirama, Tobirama, Izuna...). Beat their heir and choose: kill (a blood feud for generations) or spare. Sparing Izuna keeps him alive in your story.
+- One relation picture: clan-diplomacy wars become map wars, and war results write back to clan diplomacy (no double raids). Before Konoha, Land of Fire clans are no longer all automatic allies.
+- When the Warring States end at year 0, the old clan wars end.
+
 ## v0.5.128 — Warring States fix
 - No Seven Swordsmen of the Mist trials before year 0 (Kirigakure does not exist yet in the Warring States).
 

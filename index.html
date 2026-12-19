@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.128';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.129';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -19315,6 +19315,255 @@ function vfOwnModal(){var ans=vfInvite(),sel={g:VF_SYM[0]},lab={yes:['✅ will j
 var _vfClanHTML=mnClanHTML;mnClanHTML=function(){var h=_vfClanHTML.apply(this,arguments);try{h=vfCardHTML()+h;}catch(e){if(window.SL_DEBUG)throw e;}return h;};
 var _vfClan=mnClan;mnClan=function(){var r=_vfClan.apply(this,arguments);try{var b=$('main').querySelector('[data-vf]');if(b)b.onclick=function(){if(!modalOn)vfModal();};}catch(e){}return r;};
 var VF={s:vfS,block:vfBlock,window:vfWindow,charter:vfCharter,charterOpts:vfCharterOpts,konohaOK:vfKonohaOK,election:vfElection,invite:vfInvite,foundOwn:vfFoundOwn,join:vfJoin,free:vfFree,year:vfYear,card:function(){return vfCardHTML();},END:VF_END};window.VF=VF;
+
+/* ---------- Tile wars (tilewar.js, v0.5.123+, tw* prefix, S.tw, api window.TW) ----------
+   Tiku's master spec part 3 (Warring States only): wars are fought over real contested tiles of the 500-tile map (gmap.js).
+   Part 1: clan wars start from Daimyō war contracts (rival bids, oathbreakers) or blood feuds; contested border tiles pulse on the map
+   with War Momentum and morale; allied / vassal clans join both sides; your role scales with age and rank (kid on the front,
+   frontline striker, war commander); every won clash pushes momentum and flips tiles live; wars end in a decisive battle against a
+   real champion, where sparing or killing the rival heir changes history (saving Izuna keeps Madara loyal).
+   Reads sengoku.js (window.WS) when present: WS.active, WS.rankName, WS.foe, WS.head, WS.rel. Map state stays in S.gw (gmap.js). */
+var TW_AP=3,TW_MAXW=2;
+var TW_TIERP={apex:9,kage:7,elite:5,normal:3};
+var TW_CID={hagoromo:'clan_hagoromo',ishikawa:'ws_earth',byakuren:'ws_water',raikage:'ws_lightning',taki:'ws_taki'};
+// canon war pacts of the Warring States: who comes to whose aid
+var TW_PACT={uchiha:['hagoromo'],senju:['sarutobi','uzumaki'],hagoromo:['uchiha'],sarutobi:['senju'],uzumaki:['senju'],nara:['akimichi','yamanaka'],akimichi:['nara','yamanaka'],yamanaka:['nara','akimichi'],
+ hyuga:['hatake'],hatake:['hyuga'],yuki:['hozuki'],hozuki:['yuki'],kaguya:[],chinoike:[],namikaze:['sarutobi']};
+var TW_SEASON=['🌸 Spring','☀️ Summer','🍂 Autumn'];
+var TW_DM={fire:'Fire Daimyō',earth:'Earth Daimyō',wind:'Wind Daimyō',lightning:'Lightning Daimyō',water:'Water Daimyō',rain:'Rain Daimyō',grass:'Grass Daimyō',falls:'Waterfall Daimyō',sound:'Rice Fields Daimyō',snow:'Snow Daimyō',hot:'Hot Water Daimyō',rivers:'Rivers Daimyō',waves:'Waves Daimyō',stone:'Stone Daimyō'};
+function twS(){if(!S)return null;var t=S.tw;if(!t||typeof t!=='object')t=S.tw={};t.wars=t.wars||[];t.past=t.past||[];t.offers=t.offers||[];t.oath=t.oath||0;t.d=t.d||{};t.log=t.log||[];
+  if(t.y!==curYear()){t.y=curYear();t.ap=TW_AP;}if(t.ap==null)t.ap=TW_AP;return t;}
+function twWS(){try{return typeof gwWS==='function'&&gwWS();}catch(e){return false;}}
+function twG(){gwBuild();return gwEnsure();}
+function twCid(k){var c=GW_CL[k];return c&&c.id?c.id:(TW_CID[k]||null);}
+function twCN(k){var n=gwClan(k).n;return curYear()<0?n.replace(/ \([^)]*(kage|Ame|village)[^)]*\)/i,''):n;}
+function twTN(id){var t=GW.byId[id];if(!t)return '?';return curYear()<0&&t.lm&&t.lm.cap?t.n.replace(/gakure$/,'')+' heartland':t.n;} // no hidden villages before year 0
+function twLog(w,t,c){var s=twS();(w?w.log:s.log).push({y:curYear(),t:t});if(w&&w.log.length>24)w.log.shift();if(!w&&s.log.length>24)s.log.shift();try{log(t,c||'info');}catch(e){}}
+function twRole(){if(!S||!S.alive)return 'none';if(S.age<7)return 'none';if(S.age<15)return 'kid';var rn='';try{rn=window.WS&&WS.rankName?WS.rankName():'';}catch(e){}
+  if(typeof khIsHead==='function'&&khIsHead())return 'head';if(S.age>=18&&/War Captain|Clan Heir|Clan Head/.test(rn))return 'cmd';if(S.age>=18&&(S.level||1)>=45&&!rn)return 'cmd';return 'striker';}
+var TW_ROLE={none:['👶','Too young to fight'],kid:['🧒','Kid on the front (7–14)'],striker:['⚔️','Frontline striker'],cmd:['🎌','War captain'],head:['👑','Clan head · war commander']};
+function twRoleName(){var r=twRole();try{if(window.WS&&WS.rankName&&twWS())return TW_ROLE[r][0]+' '+WS.rankName()+' · '+TW_ROLE[r][1];}catch(e){}return TW_ROLE[r][0]+' '+TW_ROLE[r][1];}
+/* ----- sides, contested tiles, power ----- */
+function twMine(){return gwMine();}
+function twAllies(){var me=twMine(),L=[];Object.keys(GW_CL).forEach(function(k){if(k===me)return;var r=gwRel(k);if(r==='Ally'||r==='Vassal')L.push(k);});return L;}
+function twOurSide(id){var o=gwOwner(id),me=twMine();if(o===me)return true;var r=gwRel(o);return r==='Ally'||r==='Vassal';}
+function twContested(w){var B=gwBuild(),me=twMine(),foes=[w.foe].concat(w.fal||[]),ours={},theirs={};
+  B.tiles.forEach(function(t){var o=gwOwner(t.id);if(foes.indexOf(o)<0)return;t.nb.forEach(function(n){var on=gwOwner(n);if(on===me||(w.al||[]).indexOf(on)>=0){theirs[t.id]=1;ours[n]=1;}});});
+  if(!Object.keys(theirs).length){ // no shared border: an expedition to the foe tile nearest to our land
+    var mine=B.tiles.filter(function(t){return gwOwner(t.id)===me;}),best=null,bd=1e18,from=null;
+    B.tiles.forEach(function(t){if(gwOwner(t.id)!==w.foe)return;mine.forEach(function(m){var d=(m.cx-t.cx)*(m.cx-t.cx)+(m.cy-t.cy)*(m.cy-t.cy);if(d<bd){bd=d;best=t;from=m;}});});
+    if(best){theirs[best.id]=1;w.exp=1;if(from)ours[from.id]=1;}}
+  w.ct=Object.keys(theirs).slice(0,8);w.co=Object.keys(ours).slice(0,8);return w;}
+function twPow(k){var c=gwClan(k),h=null;try{h=gwHead(k);}catch(e){}return TW_TIERP[(h&&h.tr)||c.tr]||3;}
+function twSideP(w,us){var p=0;if(us){p=twPow(twMine())+(w.al||[]).reduce(function(a,k){return a+twPow(k)*0.5;},0)+Math.min(6,(S.level||1)/12);}else p=twPow(w.foe)+(w.fal||[]).reduce(function(a,k){return a+twPow(k)*0.5;},0);return p;}
+function twWar(id){var s=twS();for(var i=0;i<s.wars.length;i++)if(s.wars[i].id===id)return s.wars[i];return null;}
+function twAt(k){var s=twS();return s.wars.filter(function(w){return w.foe===k||(w.fal||[]).indexOf(k)>=0;})[0]||null;}
+/* ----- starting a war ----- */
+function twStart(foe,why,o){o=o||{};var s=twS(),g=twG(),me=twMine();if(!twWS()||foe===me||twAt(foe)||s.wars.length>=TW_MAXW)return null;
+  var w={id:'w'+curYear()+'_'+foe+'_'+Math.floor(R()*1e4),foe:foe,why:why,y0:curYear(),mom:o.mom||50,mor:65,fm:65,al:[],fal:[],tk:0,ls:0,log:[],dm:o.dm||null,pay:o.pay||0,land:o.land||[],ops:0};
+  twGwSet(foe,'War');try{var cid=twCid(foe);if(cid&&window.WS&&WS.rel)WS.rel(cid,-40);}catch(e){}
+  // the foe's pact allies may join them; ours may join us
+  (TW_PACT[foe]||[]).forEach(function(k){if(k!==me&&GW_CL[k]&&g.rel[k]!=='Ally'&&g.rel[k]!=='Vassal'&&R()<0.55){w.fal.push(k);twGwSet(k,'War');}});
+  twAllies().forEach(function(k){if(k===foe||w.fal.indexOf(k)>=0)return;if(R()<(gwRel(k)==='Vassal'?0.8:0.35))w.al.push(k);});
+  twContested(w);s.wars.push(w);
+  var nm=twWarName(w);w.n=nm;twLog(w,'⚔️ '+nm+' begins. '+twWhyTxt(w),'bad');if(typeof tlAdd==='function')tlAdd('⚔️ '+nm+' began.','bad');
+  try{if(typeof GWV!=='undefined')GWV.dirty=2;}catch(e){}return w;}
+function twWarName(w){var f=twCN(w.foe),m=twCN(twMine());if(w.why==='contract')return 'The '+(TW_DM[w.dm]||'Daimyō')+'’s war on the '+f;if(w.why==='feud')return 'The '+m+'–'+f+' blood feud';if(w.why==='canon')return 'The '+m+'–'+f+' war';return 'The '+f+' invasion';}
+function twWhyTxt(w){var f=twCN(w.foe);if(w.why==='contract')return 'The '+(TW_DM[w.dm]||'Daimyō')+' hired your clan for '+fmt(w.pay)+' ryō'+(w.land.length?' and the rights to '+w.land.length+' '+f+' tile'+(w.land.length>1?'s':''):'')+'. Breaking the contract brands you oathbreakers.';
+  if(w.why==='feud')return 'Blood was spilled between your clans and the '+f+' now want it back with interest.';if(w.why==='canon')return 'The '+f+' and your clan have killed each other for generations.';return 'The '+f+' crossed your border.';}
+/* ----- Daimyō war contracts ----- */
+function twOffer(){var s=twS(),g=twG(),me=twMine(),B=gwBuild();if(s.wars.length>=TW_MAXW)return null;
+  var near={};B.tiles.forEach(function(t){if(gwOwner(t.id)!==me)return;t.nb.forEach(function(n){var o=gwOwner(n);if(o!==me&&o!=='ruin'&&!twOurSide(n)&&!twAt(o)&&!/^_/.test(o))near[o]=(near[o]||0)+1;});});
+  var foes=Object.keys(near);if(!foes.length)return null;var foe=pickA(foes),fn=gwClan(foe).nat||'fire',dms=Object.keys(TW_DM).filter(function(n){return n!==fn;}),dm=R()<0.5&&gwClan(me).nat&&gwClan(me).nat!==fn?gwClan(me).nat:pickA(dms);
+  var pay=Math.round(({apex:40000,kage:28000,elite:18000,normal:10000}[gwClan(foe).tr]||10000)*(s.oath?0.5:1)*(0.8+R()*0.4)/100)*100;
+  var land=B.tiles.filter(function(t){return gwOwner(t.id)===foe&&t.nb.some(function(n){return gwOwner(n)===me;});}).slice(0,1+Math.floor(R()*3)).map(function(t){return t.id;});
+  var o={dm:dm,foe:foe,pay:pay,land:land,y:curYear()};
+  // a rival bid: the foe's own Daimyō pays you to stay out
+  if(TW_DM[fn]&&fn!==dm&&R()<0.5)o.rv={dm:fn,pay:Math.round(pay*0.45/100)*100};
+  return o;}
+function twOfferTxt(o){return 'The '+TW_DM[o.dm]+' offers '+fmt(o.pay)+' ryō'+(o.land.length?' and the rights to '+o.land.length+' '+twCN(o.foe)+' tile'+(o.land.length>1?'s':'')+' ('+o.land.map(function(id){return twTN(id);}).join(', ')+')':'')+' if your clan makes war on the '+twCN(o.foe)+'.'+(o.rv?' The '+TW_DM[o.rv.dm]+' bids '+fmt(o.rv.pay)+' ryō for you to stay out of it.':'')+(twS().oath?' (Your clan is known as oathbreakers: the money is halved.)':'');}
+function twAccept(o){var s=twS();var w=twStart(o.foe,'contract',{dm:o.dm,pay:o.pay,land:o.land});if(!w)return null;w.con=1;var up=Math.round(o.pay*0.5);
+  var cut=twRole()==='head'?up:Math.round(up*0.1);S.ryo=(S.ryo||0)+cut;twLog(w,'📜 Contract signed with the '+TW_DM[o.dm]+': half paid up front'+(cut?' (+'+fmt(cut)+' ryō to you)':'')+'.','good');return w;}
+function twStayOut(o){var cut=twRole()==='head'?o.rv.pay:Math.round(o.rv.pay*0.1);S.ryo=(S.ryo||0)+cut;twLog(null,'💰 The '+TW_DM[o.rv.dm]+' paid your clan to stay out of the war on the '+twCN(o.foe)+(cut?' (+'+fmt(cut)+' ryō to you)':'')+'.','good');}
+function twOfferModal(o){var head=twRole()==='head',ch=[];
+  if(head){ch.push({text:'📜 Sign the contract: war on the '+twCN(o.foe),fn:function(){twAccept(o);}});if(o.rv)ch.push({text:'💰 Take the '+TW_DM[o.rv.dm]+'’s money and stay out',fn:function(){twStayOut(o);}});ch.push({text:'✋ Refuse both',fn:function(){twLog(null,'✋ You turned the '+TW_DM[o.dm]+' away.');}});}
+  else if(S.age>=12){var dec=function(p){if(R()<p){twAccept(o);}else if(o.rv&&R()<0.6)twStayOut(o);else twLog(null,'The clan head turned the '+TW_DM[o.dm]+' away.');};
+    ch.push({text:'🗣️ Speak for the war at the clan council',fn:function(){dec(0.8);}});ch.push({text:'🗣️ Speak against it',fn:function(){dec(0.25);}});ch.push({text:'🤐 Keep quiet',fn:function(){dec(0.55);}});}
+  else{if(R()<0.55)twAccept(o);return;}
+  queueModal({title:'📜 A Daimyō war contract',text:twOfferTxt(o)+(head?'':'\nThe clan head decides. You can speak at the council.'),choices:ch});}
+function twBreak(w){var s=twS();s.oath++;var back=Math.round(w.pay*0.5),g=twG();if(twRole()==='head')S.ryo=Math.max(0,(S.ryo||0)-back);
+  var nb=Object.keys(GW_CL).filter(function(k){return k!==twMine()&&g.rel[k]!=='War'&&gwClan(k).nat===gwClan(twMine()).nat;});for(var i=0;i<2&&nb.length;i++){var k=nb.splice(Math.floor(R()*nb.length),1)[0];twGwSet(k,(g.rel[k]==='Ally'||g.rel[k]==='Vassal')?'Truce':'Feud');}
+  if(Array.isArray(S.titles)){if(S.titles.indexOf('Oathbreaker')<0)S.titles.push('Oathbreaker');}else S.titles=['Oathbreaker'];
+  twLog(w,'💔 You broke the contract with the '+TW_DM[w.dm]+'. Your clan is branded oathbreakers: Daimyō pay half, and neighbours turn cold.','bad');}
+/* ----- momentum & tiles ----- */
+function twSupMul(w,id){return 1;} // part 2: supply lines
+function twShift(w,d,why,id){if(!w||w.end)return 0;var m=d>0?twSupMul(w,id||w.ct[0]):1;d=Math.round(d*m);w.mom=clamp(w.mom+d,0,100);if(why)twLog(w,(d>=0?'📈 ':'📉 ')+why+' (momentum '+(d>=0?'+':'')+d+' → '+Math.round(w.mom)+')',d>=0?'good':'bad');twCheck(w,id);return d;}
+function twTake(w,id,why){var t=GW.byId[id];if(!t)return;gwFlip(id,twMine(),why||'war');w.tk++;twLog(w,'🏴 '+twTN(id)+' falls to your clan. It flies the '+twCN(twMine())+' crest now.','good');twContested(w);}
+function twLose(w,id,why){var t=GW.byId[id];if(!t)return;gwFlip(id,w.foe,why||'war');w.ls++;twLog(w,'🏳️ The '+twCN(w.foe)+' took '+twTN(id)+'.','bad');twContested(w);}
+function twCheck(w,id){if(w.end)return;if(w.mom>=72&&w.ct.length){var tgt=id&&w.ct.indexOf(id)>=0?id:pickA(w.ct);twTake(w,tgt);w.mom=58;}
+  else if(w.mom<=28&&w.co.length){var c=w.co.filter(function(x){return gwOwner(x)===twMine();});if(c.length){twLose(w,pickA(c));}w.mom=42;}}
+/* ----- enemies ----- */
+function twFoeRk(k){return {apex:'S',kage:'A',elite:'B',normal:'C'}[gwClan(k).tr]||'C';}
+function twEnemy(k,o){o=o||{};var cid=twCid(k),en=null;try{if(window.WS&&WS.foe&&cid)en=WS.foe(cid,!!o.young);}catch(e){en=null;}
+  if(!en){var rk=o.rk||(o.young?'D':twFoeRk(k)),opt={minAge:o.young?6:16,allowKage:false};if(o.young)opt.maxAge=15;if(gwClan(k).id)opt.clan=gwClan(k).id;try{en=canonEnemy(rk,opt);}catch(e){en=genEnemy(rk,opt);}}
+  if(o.lv)en.lv=Math.max(1,en.lv+o.lv);if(o.young&&en.lv>S.level+6)en.lv=S.level+ri(0,5);return en;}
+function twFight(w,o){var en=o.enemy||twEnemy(w.foe,o),t=o.tile?GW.byId[o.tile]:null;
+  (TW_API.fight||fight)({kind:o.kind||'mission',rank:o.rank||rankOfLevel(en.lv),title:o.title+' — '+en.name,enemy:en,lethal:!!o.lethal,spar:!!o.spar,deathChance:o.dc||0.03,deathCause:o.cause||('Fell in the '+w.n),tw:{w:w.id,tile:o.tile||null,foe:w.foe},
+    onEnd:function(res){try{o.done(res,en);}catch(e){if(window.SL_DEBUG)throw e;}try{save();}catch(e){}}});return en;}
+/* ----- operations by role ----- */
+var TW_OPS={
+ patrol:{r:['kid'],e:'🏞️',n:'River patrol',d:'Watch the river crossings with the other kids. A small fight, small gains.'},
+ ambush:{r:['kid'],e:'🌿',n:'Border ambush',d:'Hide in the reeds and jump an enemy scout. Dangerous for a child.'},
+ protect:{r:['kid'],e:'🛡️',n:'Protect your siblings',d:'Stay close to the youngest of your clan when the enemy comes.'},
+ clash:{r:['striker','cmd','head'],e:'⚔️',n:'Vanguard clash',d:'Duel one of their real champions in front of both lines.'},
+ sabotage:{r:['striker','cmd'],e:'🔥',n:'Supply / camp sabotage',d:'Burn their stores at night. Their morale drops.'},
+ assassin:{r:['striker','cmd'],e:'🗡️',n:'Assassinate their heir or an elder',d:'The highest risk and the biggest swing. Killing an heir makes it a blood feud.'},
+ defend:{r:['striker','cmd','head','kid'],e:'🏯',n:'Defend the compound',d:'Hold your home when they push. Only when the momentum is against you.'},
+ invade:{r:['cmd','head'],e:'🗺️',n:'Invade a border tile',d:'Pick a contested tile and lead the attack. Win and it flips at once.'},
+ tactic:{r:['cmd','head'],e:'🎌',n:'Choose a tactic',d:'Blitz, night raid or attrition for this season.'},
+ allies:{r:['head'],e:'📯',n:'Call allies and vassals',d:'Ask clans on your side to send warriors.'},
+ talk:{r:['head'],e:'🕊️',n:'Negotiate',d:'Ceasefire, tribute or vassalage.'}};
+function twCanOp(w,op){var s=twS(),O=TW_OPS[op],r=twRole();if(!O)return 'Unknown';if(!S.alive)return 'Not alive';if(w.end)return 'This war is over';if(O.r.indexOf(r)<0)return {kid:'Not for kids',striker:'Needs a War Captain or the clan head',cmd:'Only the clan head',head:'Not for the clan head',none:'Too young'}[r]||'Not your role';
+  if(op!=='talk'&&s.ap<=0)return 'No war actions left this year';if(op==='defend'&&w.mom>=50)return 'Only when the war goes against you (momentum under 50)';if(op==='invade'&&!w.ct.length)return 'No contested tile';
+  if(op==='allies'&&w.callY===curYear())return 'You already called for help this year';if(op==='talk'&&w.talkY===curYear())return 'Envoys already went this year';if(op==='protect'&&w.protY===curYear())return 'Already done this year';return '';}
+function twOp(id,op,arg){var w=twWar(id),why=w?twCanOp(w,op):'No war';if(why){toast(why);return false;}var s=twS();if(op!=='talk')s.ap--;w.ops++;var season=TW_SEASON[Math.min(2,TW_AP-1-s.ap)]||'';
+  var F=TW_OPF[op];F(w,arg,season);return true;}
+var TW_OPF={
+ patrol:function(w,a,se){twFight(w,{young:true,title:se+' river patrol',spar:true,done:function(r){if(r==='win'){twShift(w,4,'You chased an enemy scout off the river crossing');twD('patrol');}else twLog(w,'The enemy kids drove your patrol off the crossing.');}});},
+ ambush:function(w,a,se){twFight(w,{young:true,lv:3,title:se+' border ambush',lethal:true,dc:0.02,done:function(r){if(r==='win'){twShift(w,7,'Your ambush in the reeds caught an enemy scout');twD('ambush');twD('kills');}else twShift(w,-3,'The ambush failed and you ran home bleeding');}});},
+ protect:function(w,a,se){w.protY=curYear();twProtect(w,se);},
+ clash:function(w,a,se){var champ=twChamp(w,false);twFight(w,{enemy:champ,title:se+' vanguard clash',lethal:true,dc:0.04,tile:w.ct[0],done:function(r,en){if(r==='win'){twShift(w,10,'You beat '+en.name+' in front of both lines',w.ct[0]);twD('duels');twD('kills');w.fm=clamp(w.fm-8,0,100);}else if(r==='flee')twShift(w,-3,'You pulled back from '+en.name);else twShift(w,-6,en.name+' beat you in the vanguard clash');}});},
+ sabotage:function(w,a,se){var sp=twSpyIn(w.foe);twFight(w,{lv:-3,title:se+' night sabotage',done:function(r){if(r==='win'||(sp&&R()<0.3)){w.fm=clamp(w.fm-12,0,100);twShift(w,8,'You burned the '+twCN(w.foe)+' stores'+(sp?' (your agent showed the way)':''));twD('sab');}else twShift(w,-2,'The guards saw your fire too early');}});},
+ assassin:function(w,a,se){var h=twHeir(w.foe),sp=twSpyIn(w.foe);twFight(w,{enemy:h.en,lv:sp?-4:0,title:se+' assassination: '+h.en.name,lethal:true,dc:0.06,done:function(r,en){if(r==='win')twAssassinWon(w,h,en);else twShift(w,-5,'The assassination of '+en.name+' failed');}});},
+ defend:function(w,a,se){twFight(w,{young:S.age<15,lv:twWall()*-1,title:se+' defend the compound',lethal:S.age>=15,done:function(r){if(r==='win'){twShift(w,8,'You held the compound gate');w.hold=curYear();twD('def');}else twShift(w,-4,'They broke through the outer wall');}});},
+ invade:function(w,a,se){if(a)return twInvade(w,a,se);queueModal({title:'🗺️ Which tile do you invade?',text:'Contested '+twCN(w.foe)+' tiles. '+twTileHint(w),choices:w.ct.slice(0,6).map(function(id){return {text:twTileLbl(w,id),fn:function(){twInvade(w,id,se);}};})});},
+ tactic:function(w,a,se){if(a)return twTactic(w,a,se);queueModal({title:'🎌 Tactic for the '+se.replace(/^\S+ /,'').toLowerCase(),text:'Blitz: a big swing either way. Night raid: better with an agent in their land. Attrition: 2,000 ryō from the war chest, slow but sure.',choices:[{text:'⚡ Blitz',fn:function(){twTactic(w,'blitz',se);}},{text:'🌙 Night raid',fn:function(){twTactic(w,'night',se);}},{text:'⏳ Attrition',fn:function(){twTactic(w,'attr',se);}}]});},
+ allies:function(w){w.callY=curYear();var g=twG(),c=twAllies().filter(function(k){return k!==w.foe&&w.al.indexOf(k)<0&&w.fal.indexOf(k)<0;}),j=[];c.forEach(function(k){if(R()<(gwRel(k)==='Vassal'?0.85:0.45)){w.al.push(k);j.push(twCN(k));}});
+   if(j.length)twShift(w,4*j.length,'Your call was answered: the '+j.join(', ')+' joined the war');else twLog(w,'📯 You called for help. Nobody came'+(c.length?'':' (you have no allies or vassals: make some on the map with 🤝 Diplomacy)')+'.');twContested(w);},
+ talk:function(w,a){if(a)return twTalk(w,a);var ch=[{text:'🕊️ Ceasefire (truce)',fn:function(){twTalk(w,'cease');}}];if(w.mom>=60)ch.push({text:'💰 Demand tribute and peace',fn:function(){twTalk(w,'trib');}});if(w.mom>=75)ch.push({text:'🙇 Demand vassalage',fn:function(){twTalk(w,'vas');}});ch.push({text:'Keep fighting',fn:function(){}});
+   queueModal({title:'🕊️ Envoys to the '+twCN(w.foe),text:'Momentum '+Math.round(w.mom)+'/100. Tribute needs 60, vassalage 75.'+(w.con?' You are under a Daimyō contract: a ceasefire before victory breaks it.':''),choices:ch});}};
+function twD(k,n){var s=twS();s.d[k]=(s.d[k]||0)+(n||1);}
+function twSpyIn(k){var g=twG(),y=curYear();return Object.keys(g.spy||{}).some(function(id){return g.spy[id]>=y-4&&gwOwner(id)===k;});}
+function twWall(){return 0;} // part 4: compound walls
+function twTileLbl(w,id){var t=GW.byId[id],T=GW_TER[t.ter]||['',''];return T[0]+' '+twTN(id)+(t.lm&&!(curYear()<0&&t.lm.cap)?' ('+t.lm.n+')':'');}
+function twTileHint(w){return '';} // part 2: terrain/supply hints
+function twInvade(w,id,se){var t=GW.byId[id];if(!t||w.ct.indexOf(id)<0)return;twFight(w,{lv:Math.round(gwGarrison(id)/3)-1,title:se+' invasion of '+twTN(id),lethal:true,dc:0.04,tile:id,done:function(r,en){if(r==='win'){twD('kills');twShift(w,6,'Your attack broke the '+twTN(id)+' garrison under '+en.name,id);if(gwOwner(id)!==twMine())twTake(w,id);w.mom=Math.max(w.mom,55);}else twShift(w,-7,'Your attack on '+twTN(id)+' was thrown back');}});}
+function twTactic(w,k,se){var adv=twSideP(w,true)-twSideP(w,false);
+  if(k==='blitz'){var p=clamp(0.5+adv*0.04,0.15,0.85);if(R()<p)twShift(w,15,se+' blitz smashed their line');else twShift(w,-12,se+' blitz ran into a trap');}
+  else if(k==='night'){var sp=twSpyIn(w.foe);if(R()<(sp?0.85:0.55))twShift(w,10,se+' night raid'+(sp?' (your agent opened the gate)':'')+' hit them in their sleep');else twShift(w,-5,se+' night raid was spotted');}
+  else{if((S.ryo||0)<2000){toast('Attrition needs 2,000 ryō');twS().ap++;return;}S.ryo-=2000;w.fm=clamp(w.fm-8,0,100);twShift(w,6,se+' attrition wore them down');}}
+function twTalk(w,k){w.talkY=curYear();var g=twG(),f=twCN(w.foe);
+  if(k==='cease'){var p=clamp(0.35+(w.mom-50)/100+(w.fm<40?0.2:0),0.1,0.9);if(R()<p){if(w.con&&w.mom<72)twBreak(w);twEnd(w,'peace');}else twLog(w,'🕊️ The '+f+' sent your envoys back.');}
+  else if(k==='trib'){if(R()<clamp(0.3+(w.mom-60)/50,0.2,0.9)){var amt=Math.round(TW_TIERP[gwClan(w.foe).tr]*1500/100)*100;S.ryo=(S.ryo||0)+(twRole()==='head'?amt:0);twLog(w,'💰 The '+f+' pay '+fmt(amt)+' ryō in tribute for peace.','good');twEnd(w,'won');}else twLog(w,'The '+f+' refuse to pay. Not yet.');}
+  else if(k==='vas'){if(R()<clamp(0.25+(w.mom-75)/40,0.2,0.85)){twEnd(w,'won');twGwSet(w.foe,'Vassal');twLog(w,'🙇 The '+f+' swear vassalage to your clan.','good');}else twLog(w,'The '+f+' would rather die than kneel.');}}
+/* ----- champions & heirs (real canon names) ----- */
+var TW_CANON_CH={uchiha:[['char_madara_uchiha','Madara Uchiha'],['char_izuna_uchiha','Izuna Uchiha'],['char_tajima_uchiha','Tajima Uchiha'],['char_hikaku_uchiha','Hikaku Uchiha']],senju:[['char_hashirama_senju','Hashirama Senju'],['char_tobirama_senju','Tobirama Senju'],['char_butsuma_senju','Butsuma Senju'],['char_toka_senju','Tōka Senju']],uzumaki:[['char_ashina_uzumaki','Ashina Uzumaki']],sarutobi:[['char_sasuke_sarutobi','Sasuke Sarutobi']],taki:[['char_kakuzu','Kakuzu']]};
+var TW_HEIR={uchiha:[['char_izuna_uchiha','Izuna Uchiha'],['char_madara_uchiha','Madara Uchiha']],senju:[['char_tobirama_senju','Tobirama Senju'],['char_hashirama_senju','Hashirama Senju']]};
+function twCanonEn(id,n,rk){var y=curYear(),c=(D.chars||[]).filter(function(x){return x.id===id;})[0],age=c&&typeof charAgeIn==='function'?charAgeIn(c,y):(TL[id]?y-TL[id][0]:25);var en=null;
+  try{if(typeof stEnemy==='function')en=stEnemy(n,id,rk);}catch(e){en=null;}if(!en){en=genEnemy(rk,{});en.name=n;}en.name=n;en.canon=id;en.lv=Math.max(5,Math.min(en.lv,8+age*3));return en;}
+function twLiveCanon(L){var y=curYear();return (L||[]).filter(function(p){return TL[p[0]]&&canonAlive(p[0],y)&&!(S.killed&&S.killed[p[0]]!=null)&&y-TL[p[0]][0]>=12;});}
+function twChamp(w,big){var L=twLiveCanon(TW_CANON_CH[w.foe]);if(L.length){var p=big?L[0]:pickA(L);return twCanonEn(p[0],p[1],big?'S':twFoeRk(w.foe));}return twEnemy(w.foe,{lv:big?6:0,rk:big?(twFoeRk(w.foe)==='C'?'B':twFoeRk(w.foe)):null});}
+function twHeir(k){var L=twLiveCanon(TW_HEIR[k]);if(L.length)return {id:L[0][0],n:L[0][1],en:twCanonEn(L[0][0],L[0][1],'A'),heir:1};var en=twEnemy(k,{lv:2});return {id:(typeof en.canon==='string'?en.canon:en.cid)||null,n:en.name,en:en,heir:R()<0.5};}
+function twAssassinWon(w,h,en){twD('ass');var nm=en.name;
+  queueModal({title:'🗡️ '+nm+' is at your mercy',text:nm+' lies beaten at your feet. '+(h.heir?'The '+twCN(w.foe)+' heir. Killing them makes this a blood feud for generations. Sparing them might change everything.':'An elder of the '+twCN(w.foe)+'.'),choices:[
+   {text:'🩸 Kill '+nm,fn:function(){twKillHeir(w,h,nm);}},{text:'🕊️ Spare '+nm,fn:function(){twSpareHeir(w,h,nm);}}]});}
+function twKillHeir(w,h,nm){twD('kills');if(h.id){try{if(typeof ksKill==='function')ksKill(h.id,nm);else{S.killed=S.killed||{};S.killed[h.id]=curYear();}}catch(e){S.killed=S.killed||{};S.killed[h.id]=curYear();}}
+  w.fm=clamp(w.fm-15,0,100);twShift(w,15,'You killed '+nm);if(h.heir){w.why='feud';w.n=twWarName(w);w.blood=1;twS().blood=twS().blood||{};twS().blood[w.foe]=curYear();twLog(w,'🩸 The '+twCN(w.foe)+' swear a blood feud for '+nm+'. It will not end with this war.','bad');}
+  if(h.id==='char_izuna_uchiha'){twS().izuna='killed';twLog(w,'Madara Uchiha will never forgive the one who killed his brother.','bad');}}
+function twSpareHeir(w,h,nm){var s=twS();twShift(w,5,'You spared '+nm+'; their warriors lose heart');if(h.id){s.spared=s.spared||{};s.spared[h.id]=curYear();}
+  if(h.id==='char_izuna_uchiha'){s.izuna='spared';if(typeof stSave==='function')stSave('char_izuna_uchiha');twLog(w,'🕊️ You spared Izuna Uchiha. If he lives, Madara has a reason to stay loyal to a peace.','good');}}
+/* ----- protect your siblings (Kawarama / Itama for Senju) ----- */
+function twProtect(w,se){var y=curYear(),sib=[['char_kawarama_senju','Kawarama Senju'],['char_itama_senju','Itama Senju']].filter(function(p){return S.clan==='clan_senju'&&TL[p[0]]&&canonAlive(p[0],y)&&TL[p[0]][1]-y<=1&&!(S.saved&&S.saved[p[0]]);})[0];
+  if(sib){try{S.ws=S.ws||{};S.ws.svT=S.ws.svT||{};S.ws.svT[sib[0]]=1;}catch(e){}var nm=sib[1];
+    twFight(w,{young:true,lv:4,title:se+' an Uchiha squad corners '+nm,lethal:true,dc:0.03,done:function(r,en){if(r==='win'){if(typeof stSave==='function')stSave(sib[0]);twD('saves');twShift(w,5,'You saved '+nm+' from '+en.name);if(typeof tlAdd==='function')tlAdd('🛡️ Saved '+nm+' in the war.','good');queueModal({title:'🛡️ '+nm+' lives',text:'You stood between '+nm+' and the Uchiha blade. In the old story '+nm.split(' ')[0]+' died on this battlefield. Not in yours.',choices:[{text:'Continue'}]});}
+      else{twLog(w,'💔 You could not save '+nm+'.','bad');S.trauma=(S.trauma||0)+10;}}});return;}
+  var kin=(S.fam||[]).filter(function(f){return f&&f.alive!==false&&(f.sib||/sibling|brother|sister/i.test(f.role||''))&&(f.age||0)<S.age;});
+  if(kin.length&&R()<0.5){var k=pickA(kin);twFight(w,{young:true,title:se+' an enemy scout goes for '+(k.name||'your little sibling'),spar:true,done:function(r){if(r==='win'){twD('saves');twShift(w,3,'You kept '+(k.name||'your sibling')+' safe');}else twLog(w,(k.name||'Your sibling')+' got hurt in the raid.','bad');}});return;}
+  w.mor=clamp(w.mor+5,0,100);twD('saves');twLog(w,'🛡️ You kept the youngest children of your clan safe through the '+se.replace(/^\S+ /,'').toLowerCase()+'. Morale +5.','good');}
+/* ----- decisive battle & the end of a war ----- */
+function twDecisive(w){if(w.dec||w.end)return;w.dec=1;var tile=(w.mom>=50?w.ct[0]:w.co[0])||w.ct[0]||w.co[0],t=tile&&GW.byId[tile],where=t?twTN(tile):'the border';w.dt=tile;var r=twRole();
+  if(r==='kid'||r==='none'){var adv=twSideP(w,true)-twSideP(w,false)+(w.mom-50)/8,win=R()<clamp(0.5+adv*0.05,0.1,0.9);queueModal({title:'⚔️ The decisive battle at '+where,text:'The grown-ups of your clan marched out to settle the war with the '+twCN(w.foe)+'. You waited at the compound with the other children.\n'+(win?'They came home singing.':'Fewer came home than left.'),choices:[{text:'Continue',fn:function(){twEnd(w,win?'won':'lost');}}]});return;}
+  var ch=twChamp(w,true);queueModal({title:'⚔️ The decisive battle at '+where,text:'Both clans meet at '+where+' to end it. '+ch.name+' steps out of the '+twCN(w.foe)+' ranks and calls for you.\nWin, and the war is yours. Lose, and your clan pays.',choices:[
+   {text:'⚔️ Face '+ch.name,fn:function(){twFight(w,{enemy:ch,title:'Decisive battle at '+where,lethal:true,dc:0.06,tile:tile,done:function(res,en){if(res==='win'){twD('duels');twD('dec');twEnd(w,'won',en);}else twEnd(w,'lost',en);}});}},
+   {text:'🎌 Command from the rear',fn:function(){var adv=twSideP(w,true)-twSideP(w,false)+(w.mom-50)/8;twEnd(w,R()<clamp(0.5+adv*0.05,0.1,0.9)?'won':'lost');}}]});}
+function twEnd(w,res,champ){if(w.end)return;var s=twS(),g=twG(),f=twCN(w.foe);w.end=res;w.ye=curYear();
+  if(res==='won'){var take=w.ct.slice(0,2).concat((w.land||[]).filter(function(id){return gwOwner(id)===w.foe;}));take.forEach(function(id){if(gwOwner(id)!==twMine())twTake(w,id,'victory');});
+    if(w.con){var rest=w.pay-Math.round(w.pay*0.5),cut=twRole()==='head'?rest:Math.round(rest*0.1);S.ryo=(S.ryo||0)+cut;twLog(w,'📜 The '+TW_DM[w.dm]+' pays the rest of the contract'+(cut?' (+'+fmt(cut)+' ryō to you)':'')+'.','good');}
+    if(g.rel[w.foe]!=='Vassal')twGwSet(w.foe,w.blood?'Feud':'Truce');twLog(w,'🏆 '+w.n+' is won. The '+f+' pull back'+(take.length?' and give up '+take.length+' tile'+(take.length>1?'s':''):'')+'.','good');S.rep=(S.rep||0)+5;
+    var ccid=champ?(typeof champ.canon==='string'?champ.canon:champ.cid):null;if(ccid&&TW_HEIR[w.foe]&&TW_HEIR[w.foe].some(function(p){return p[0]===ccid;}))twAssassinWon(w,{id:ccid,n:champ.name,heir:1},champ);}
+  else if(res==='lost'){var lose=w.co.filter(function(id){return gwOwner(id)===twMine();}).slice(0,2);lose.forEach(function(id){twLose(w,id,'defeat');});var rep=Math.min(S.ryo||0,Math.round(TW_TIERP[gwClan(w.foe).tr]*800));if(twRole()==='head'&&rep)S.ryo-=rep;
+    twGwSet(w.foe,w.blood?'Feud':'Truce');twLog(w,'🏳️ '+w.n+' is lost. Your clan gives up '+lose.length+' tile'+(lose.length===1?'':'s')+(twRole()==='head'&&rep?' and pays '+fmt(rep)+' ryō':'')+'.','bad');}
+  else{twGwSet(w.foe,w.blood?'Feud':'Truce');twLog(w,'🕊️ '+w.n+' ends in a ceasefire.');}
+  (w.fal||[]).forEach(function(k){if(g.rel[k]==='War')twGwSet(k,'Truce');});
+  if(typeof tlAdd==='function')tlAdd((res==='won'?'🏆 Won ':res==='lost'?'🏳️ Lost ':'🕊️ Ended ')+w.n+'.',res==='won'?'good':res==='lost'?'bad':'info');
+  twAfterEnd(w,res);s.wars=s.wars.filter(function(x){return x!==w;});s.past.push({n:w.n,foe:w.foe,y0:w.y0,y1:curYear(),res:res,tk:w.tk,ls:w.ls,dt:w.dt||null});if(s.past.length>20)s.past.shift();try{GWV.dirty=2;}catch(e){}}
+function twAfterEnd(w,res){} // part 2: battle scars
+/* ----- the yearly war turn ----- */
+function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.length&&curYear()>=0){s.wars.slice().forEach(function(w){twEnd(w,'peace');});twLog(null,'🍃 The clans lay down their arms: the age of hidden villages begins and the old clan wars end.');}return;}gwBuild();var g=twG(),me=twMine();
+  // canon: the Senju and the Uchiha are always at war in the Warring States
+  if(!s.canon&&(me==='senju'||me==='uchiha')&&curYear()<-1){s.canon=1;twStart(me==='senju'?'uchiha':'senju','canon',{});}
+  s.wars.slice().forEach(function(w){if(w.end)return;twContested(w);var drift=(twSideP(w,true)-twSideP(w,false))*1.2+(w.mor-w.fm)/12+(R()-0.5)*10;drift=twDrift(w,drift);
+    if(w.hold===curYear()-1&&drift<0)drift=0;w.mom=clamp(w.mom+drift,0,100);twCheck(w);w.fm=clamp(w.fm+ri(-3,4),5,100);w.mor=clamp(w.mor+ri(-3,3)+twMorY(w),5,100);
+    var age=curYear()-w.y0;if((age>=2&&(Math.abs(w.mom-50)>=22||Math.abs(w.tk-w.ls)>=2))||age>=5)twDecisive(w);});
+  // blood feuds boil over
+  Object.keys(g.rel).forEach(function(k){if(g.rel[k]==='Feud'&&!twAt(k)&&GW_CL[k]&&R()<0.18)twStart(k,'feud',{mom:twSpyIn(k)?55:47});});
+  // Daimyō contracts
+  if(S.age>=6&&s.wars.length<TW_MAXW&&R()<(s.oath?0.25:0.4)){var o=twOffer();if(o)twOfferModal(o);}}
+function twDrift(w,d){return d;} // part 2: seasons/supply
+function twMorY(w){return 0;}
+var _twAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_twAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{twYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+/* a won map raid on a war foe pushes that war */
+if(typeof gwRaid==='function'){var _twRaid=gwRaid;gwRaid=function(id){var o=gwOwner(id),w=twAt(o),f=GW_API.fight,b=twG().rel[o],sync=function(){try{var a=twG().rel[o];if(a&&a!==b){b=a;twGwSet(o,a);}}catch(e){}};
+  var wrapF=function(spec){var d=spec.onEnd;spec.onEnd=function(res){d(res);sync();if(w&&res==='win')twShift(w,6,'Your raid took '+twTN(id));};(f||fight)(spec);};GW_API.fight=wrapF;try{return _twRaid.apply(this,arguments);}finally{sync();if(f)GW_API.fight=f;else delete GW_API.fight;}};GW_API.raid=gwRaid;}
+/* ----- the War tab in the Warring States ----- */
+function twBar(v,c1,c2){v=clamp(Math.round(v),0,100);return '<div class="tw-bar"><i style="width:'+v+'%;background:'+(c1||'#c9a24a')+'"></i><b>'+v+'</b></div>';}
+function twHTML(){var s=twS(),r=twRole(),h='<h2>⚔️ Clan wars</h2><div class="card"><div><b>'+esc(twRoleName())+'</b></div><div class="muted">War actions left this year: <b>'+s.ap+'</b>/'+TW_AP+' · '+(TW_SEASON[Math.min(2,TW_AP-s.ap)]||'❄️ Winter')+(s.oath?' · 💔 Oathbreakers':'')+'</div></div>';
+  if(!s.wars.length)h+='<div class="card muted">No clan war right now. Daimyō send contracts, and a feud (from a raid or a killed heir) can boil over into war. Your clan’s border is on the 🗺️ map.</div>';
+  s.wars.forEach(function(w){var f=twCN(w.foe);h+='<div class="card tw-war"><b>'+esc(w.n)+'</b> <span class="muted">since year '+w.y0+'</span><div class="muted">'+esc(twWhyTxt(w))+'</div>'+
+    '<div class="tw-l"><span>War momentum</span>'+twBar(w.mom)+'</div><div class="tw-l"><span>Our morale</span>'+twBar(w.mor,'#5aa06a')+'</div><div class="tw-l"><span>'+esc(f)+' morale</span>'+twBar(w.fm,'#b3262a')+'</div>'+
+    '<div class="muted" style="font-size:12px">72 = you take a contested tile · 28 = you lose one · tiles taken '+w.tk+' / lost '+w.ls+'</div>'+
+    '<div class="muted">Our side: '+esc([twCN(twMine())].concat(w.al.map(twCN)).join(', '))+'<br>Their side: '+esc([f].concat(w.fal.map(twCN)).join(', '))+'</div>'+
+    '<div class="muted">Contested: '+(w.ct.length?w.ct.map(function(id){return esc(twTileLbl(w,id));}).join(', '):'none')+(w.exp?' (expedition: no shared border)':'')+'</div>'+twWarExtra(w)+
+    act('tw','map|'+w.id,'🗺️ Show the front on the map','Contested tiles pulse red');
+    Object.keys(TW_OPS).forEach(function(k){var O=TW_OPS[k];if(O.r.indexOf(r)<0)return;var b=twCanOp(w,k);h+=act('tw','op|'+w.id+'|'+k,O.e+' '+O.n,b?esc(b):esc(O.d)+(k==='talk'?'':' · 1 war action'),!!b);});
+    var L=w.log.slice(-5).reverse();if(L.length)h+='<div class="tw-log">'+L.map(function(e){return '<div>Year '+e.y+': '+esc(e.t)+'</div>';}).join('')+'</div>';h+='</div>';});
+  h+=twExtraHTML();
+  if(s.past.length)h+='<h3>Past clan wars</h3>'+s.past.slice(-6).reverse().map(function(p){return '<div class="muted">'+p.y0+'–'+p.y1+': '+esc(p.n)+' · '+({won:'🏆 won',lost:'🏳️ lost',peace:'🕊️ ceasefire'}[p.res]||p.res)+'</div>';}).join('');
+  var L2=s.log.slice(-4).reverse();if(L2.length)h+='<h3>Recent</h3>'+L2.map(function(e){return '<div class="muted">Year '+e.y+': '+esc(e.t)+'</div>';}).join('');return h;}
+function twWarExtra(w){return '';}
+function twExtraHTML(){return '';}
+function twAct(g){var p=String(g).split('|');if(p[0]==='op')twOp(p[1],p[2],p[3]);else if(p[0]==='map'){var w=twWar(p[1]);if(w&&typeof gwOpen==='function'){gwOpen(w.ct[0]||null);return;}}else if(TW_ACTX[p[0]])TW_ACTX[p[0]](p);
+  if(!modalOn&&typeof nextModal==='function')nextModal();try{save();}catch(e){}render();}
+var TW_ACTX={};
+if(typeof wtHTML==='function'){var _twHTML=wtHTML;wtHTML=function(){if(twWS())return twHTML();return _twHTML.apply(this,arguments);};}
+if(typeof wtShowTab==='function'){var _twShow=wtShowTab;wtShowTab=function(){if(twWS())return !!(S&&S.alive&&S.age>=7);return _twShow.apply(this,arguments);};}
+var _twRender=render;render=function(){var r=_twRender.apply(this,arguments);if(HEADLESS||!S||tab!=='war'||!twWS())return r;try{Array.prototype.forEach.call($('main').querySelectorAll('[data-a="tw"]'),function(el){el.onclick=function(){twAct(el.getAttribute('data-g'));};});}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+/* the map's tile sheet shows the war on contested tiles */
+if(typeof gwSheet==='function'){var _twSheet=gwSheet;gwSheet=function(){var r=_twSheet.apply(this,arguments);try{var el=document.getElementById('gw-sheet'),id=GWV.sel;if(!el||!id||!twWS()||!S)return r;var add=twSheetHTML(id);if(!add)return r;
+  var acts=el.querySelector&&el.querySelector('.gw-acts');if(acts&&acts.insertAdjacentHTML)acts.insertAdjacentHTML('beforebegin',add);else el.innerHTML+=add;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-twg]'),function(b){b.onclick=function(){var a=b.getAttribute('data-twg');if(a==='tab'){gwClose(true);tab='war';setTab();render();}else if(TW_SHEETX[a])TW_SHEETX[a](id,b);};});}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+var TW_SHEETX={};
+function twSheetHTML(id){var s=twS(),h='',o=gwOwner(id);s.wars.forEach(function(w){if(w.ct.indexOf(id)<0&&w.co.indexOf(id)<0)return;h+='<div class="gw-row"><span>⚔️ '+esc(w.n)+'</span><span>Momentum '+Math.round(w.mom)+' · morale '+Math.round(w.mor)+' vs '+Math.round(w.fm)+'</span></div>'+twBar(w.mom)+'<button class="gw-b" data-twg="tab" style="width:100%;margin:4px 0">⚔️ Open the war</button>';});return h+twSheetExtra(id);}
+function twSheetExtra(id){return '';}
+var TW_CSS='.tw-bar{position:relative;height:14px;background:#2a2520;border-radius:7px;overflow:hidden;flex:1;margin-left:8px}.tw-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.tw-bar b{position:absolute;right:6px;top:-1px;font-size:11px;color:#fff;text-shadow:0 0 3px #000}'+
+ '.tw-l{display:flex;align-items:center;margin:5px 0;font-size:13px}.tw-l>span{width:38%}.tw-log{margin-top:6px;font-size:12px;color:var(--muted,#aaa);border-top:1px solid #3a332a;padding-top:4px}';
+(function(){if(typeof document==='undefined'||!document.createElement||HEADLESS)return;try{var st=document.createElement('style');st.textContent=TW_CSS;document.head.appendChild(st);}catch(e){}})();
+/* ----- one relation picture: clandip.js (S.cdp, by clan id) + the map (S.gw.rel, by map clan) + these wars -----
+   A tile war IS the "total war" of clan diplomacy: CDP war → a tile war on the map; a tile war's start/end writes CDP states;
+   CDP's random yearly war raids are skipped for clans you fight on the map (the war ops replace them). */
+var TW_G2C={War:'war',Feud:'feud',Truce:'truce',Ally:'ally',Vassal:'vassal'},TW_C2G={war:'War',feud:'Feud',truce:'Truce',neutral:'Truce',ally:'Ally',vassal:'Vassal',lord:'Ally'};
+function twCdpSet(k,gst){var cid=GW_CL[k]&&GW_CL[k].id;if(!cid||typeof cdpSet!=='function'||!S)return;try{var st=TW_G2C[gst];if(st)cdpSet(cid,st,st==='truce'?{oath:true}:null);}catch(e){}}
+function twGwKey(cid){for(var k in GW_CL)if(GW_CL[k].id===cid)return k;return null;}
+if(typeof gwRel==='function'){var _twRel=gwRel;gwRel=function(k){var r=_twRel.apply(this,arguments);try{if(r==='Own'||!S)return r;if(r==='Ally'&&curYear()<0&&!(S.gw&&S.gw.rel&&S.gw.rel[k]))r=twWsRel(k);if(!S.cdp||!S.cdp.r)return r;var cid=GW_CL[k]&&GW_CL[k].id,c=cid&&S.cdp.r[cid];if(c&&c.st&&c.st!=='auto'&&TW_C2G[c.st]){var G0=S.gw;if(!(G0&&G0.rel&&G0.rel[k]&&G0.ry&&G0.ry[k]>(c.y||-999)))return TW_C2G[c.st];}}catch(e){}return r;};}
+/* before Konoha there is no village to make every Land of Fire clan an ally: old pacts and clan standing decide */
+function twWsRel(k){var me=twMine();if((TW_PACT[me]||[]).indexOf(k)>=0)return 'Ally';var cid=twCid(k),v=0;try{v=cid&&S.ws&&S.ws.rel?S.ws.rel[cid]||0:0;}catch(e){}return v>=40?'Ally':v<=-40?'Feud':'Truce';}
+function twGwSet(k,st){var g=twG();g.rel[k]=st;g.ry=g.ry||{};g.ry[k]=curYear()+0.5;twCdpSet(k,st);}
+// map raids / map diplomacy also write the clan-diplomacy state
+if(typeof gwDip==='function'){var _twDip=gwDip;gwDip=function(id){var o=gwOwner(id),b=twG().rel[o];var r=_twDip.apply(this,arguments);try{var a=twG().rel[o];if(a&&a!==b)twCdpSet(o,a);}catch(e){}return r;};GW_API.dip=gwDip;}
+if(typeof cdpYear==='function'){var _twCdpY=cdpYear;cdpYear=function(){var hold=[];try{if(twWS()&&S&&S.cdp&&S.cdp.r)Object.keys(S.cdp.r).forEach(function(c){var r=S.cdp.r[c],k=twGwKey(c);if(r.st==='war'&&k){if(!twAt(k))twStart(k,'feud',{});if(twAt(k)){r.st='twar';hold.push(r);}}});}catch(e){}
+  try{return _twCdpY.apply(this,arguments);}finally{hold.forEach(function(r){if(r.st==='twar')r.st='war';});}};}
+var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS};
+window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
