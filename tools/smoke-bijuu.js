@@ -40,6 +40,14 @@ console.log('berserk cloak in '+bers+'/30 low-HP fights');if(bers<5)fail('berser
 S.jin.tn=1;c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});const n1=c.log.length;ctx.applyStatus?0:0;
 S.learned.st_jin_v2=1;S.learned.st_jin_part=1;S.jin.tn=0;c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.e.hp=c.e.maxhp=999999;CB.step(c,'t:tq_mode_bijuu');if(!c.p.mode||!c.p.mode.part)fail('partial transformation not applied: '+JSON.stringify(c.p.mode));
 ok('mindscape, force/bond paths, tree, combat');
+// 8. hunts, remembered beast help, legend quest, Ten-Tails
+let hunted=0,lostB=0,died=0;for(let i=0;i<30;i++){life({by:50,village:'village_kumo',clan:'clanless'});S.age=22;S.level=60;B.host('gyuki','chosen',30);for(let y=0;y<10&&S.alive;y++)G.ageUp();const b2=B.ensure();if(b2.akaN)hunted++;if(!S.alive&&/Akatsuki/.test(S.cause))died++;else if(!S.jin)lostB++;}
+console.log('Akatsuki hunted '+hunted+'/30 hosts, '+lostB+' lost the beast, '+died+' died');if(hunted<10)fail('Akatsuki too rare');if(died>8)fail('Akatsuki too deadly');
+life({by:62});S.age=20;S.level=50;B.ensure().mem.chomei=60;B.ensure().st.chomei={wild:1};let helped=0;for(let i=0;i<40;i++){B.ensure().helpY=-1;const c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.p.hp=Math.round(c.p.maxhp*0.2);c.e.hp=c.e.maxhp=50000;CB.step(c,'guard');if(c.bjHelp)helped++;}
+console.log('remembered beast helped in '+helped+'/40');if(helped<5)fail('beast help too rare');
+life({by:62});S.age=12;S.level=60;B.host('kurama','birth',20);const L=B.ensure().legend={ch:0};for(let i=0;i<60&&L.ch<4;i++){L.y=-1;S.age++;B.legend();}if(L.ch<4||!L.names)fail('legend quest stuck at '+L.ch);if(S.titles.indexOf('Heir to the Sage’s Legend')<0)fail('no legend title');
+life({by:62});S.age=30;S.level=90;B.host('kurama','chosen',90);S.jin.tn=1;S.jin.ex=B.K.filter(k=>k!=='kurama');B.ten();if(!S.jin.ten||!S.learned.st_jin_ten)fail('no Ten-Tails with all nine');
+ok('hunts, remembered help, legend quest, Ten-Tails');
 // 7. 30 random lives
 for(let i=0;i<30;i++){const cl=D.clans[i%D.clans.length];life({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-20,0,30,62,78][i%5]});for(let y=0;y<40&&S.alive;y++)G.ageUp();}
 ok('30 random lives');console.log('SMOKE-BIJUU OK');

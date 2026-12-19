@@ -179,7 +179,7 @@ var ST_EV=[
   stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
   {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
 {id:'bijuu_hunt',t:'The tailed-beast hunt',y:[75,77],p:0.25,
- pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18;},
+ pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
  run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']]);
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
