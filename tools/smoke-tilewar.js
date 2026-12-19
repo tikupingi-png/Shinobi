@@ -74,5 +74,7 @@ if(!/siege/.test(M.canRaid(seat)))fail('compound raidable: '+M.canRaid(seat));if
 S.level=10;if(!/strongest/.test(T.siegeWhy(w7)))fail('weak fighter may siege');S.level=60;w7.mom=85;T.S().ap=3;if(T.siegeWhy(w7))fail('siege blocked: '+T.siegeWhy(w7));
 forced='win';T.siege(w7.id);for(let k=0;k<8;k++)ev('nextModal()');if(!T.S().fall||!T.S().fall.hyuga)fail('Hyuga did not fall');if(M.owner(seat)==='hyuga'&&T.S().fall.hyuga.how!=='vassal')fail('compound not taken');
 let w8=T.start('nara','feud');w8.mom=10;forced='lose';ev('twDefSiege')(w8);for(let k=0;k<8;k++)ev('nextModal()');
+const lt=T.S().loot&&T.S().loot.slice(-1)[0];if(!lt||lt.l.length<3)fail('siege spoils '+JSON.stringify(lt));if(!S.captives.some(c=>c.tw==='hyuga'))fail('no heir captive');if(!(S.ey&&S.ey.jar&&S.ey.jar.length))fail('no Byakugan jar');if(!S.wn||!S.wn.own.some(x=>x.u==='hyuga'))fail('no Hyuga heirloom');
+console.log('spoils: '+lt.l.join(' | '));
 console.log('compound siege: Hyūga fell ('+T.S().fall.hyuga.how+'), own compound besieged ('+(T.S().fell?'fell':'held')+'): OK');forced=null;
 console.log('SMOKE-TILEWAR OK');

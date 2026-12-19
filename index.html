@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.137';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.138';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -19698,11 +19698,29 @@ function twClanFalls(w,k){var f=twCN(k),hd=null;try{hd=gwHead(k);}catch(e){}
 function twFall(w,k,how){var s=twS(),me=twMine(),f=twCN(k),n=0;s.fall=s.fall||{};
   if(how!=='vassal'){gwBuild().tiles.forEach(function(t){if(gwOwner(t.id)===k){gwFlip(t.id,me,how==='absorb'?'absorbed':'conquest');n++;}});}
   if(how==='vassal'){twEnd(w,'won');twGwSet(k,'Vassal');}else{w.ct=[];w.co=[];twEnd(w,'won');twGwSet(k,'Truce');}
-  s.fall[k]={y:curYear(),how:how,by:me};twScar(twSeat(k)||gwBuild().seat[k],'Fall of the '+f+' compound');
+  s.fall[k]={y:curYear(),how:how,by:me};try{twLoot(k,how);}catch(e){if(window.SL_DEBUG)throw e;}twScar(twSeat(k)||gwBuild().seat[k],'Fall of the '+f+' compound');
   var cid=twCid(k);try{if(cid&&typeof cdpSet==='function')cdpSet(cid,how==='vassal'?'vassal':'truce',{oath:true});if(how==='absorb'&&cid&&S.cdp&&S.cdp.fus&&!S.cdp.fus.some(function(x){return x.c===cid;}))S.cdp.fus.push({c:cid,k:'absorb',a:0,y:curYear()});}catch(e){}
   S.titles=S.titles||[];var t='Breaker of the '+f;if(S.titles.indexOf(t)<0)S.titles.push(t);S.rep=(S.rep||0)+10;
   twLog(null,{absorb:'🫂 The '+f+' clan is absorbed: '+n+' tiles and its people now fly your crest.',vassal:'🙇 The '+f+' clan kneels as your vassal.',scatter:'🔥 The '+f+' clan is scattered. '+n+' tiles are yours; the survivors flee to other lands.'}[how],'good');
   if(typeof tlAdd==='function')tlAdd('🏯 Took the '+f+' compound ('+how+').','good');try{GWV.dirty=2;}catch(e){}}
+/* siege spoils (Tiku): the fallen clan's heir, its heirloom weapon, scrolls, eyes and treasury */
+var TW_EYE={uchiha:'kg_sharingan',hyuga:'kg_byakugan'};
+function twLoot(k,how){var f=twCN(k),cid=twCid(k),L=[];
+  // the heir: a captive, or a hostage who keeps the vassal clan honest
+  try{var h=twHeir(k);if(h&&h.n&&!(h.id&&S.killed&&S.killed[h.id]!=null)){if(!Array.isArray(S.captives))S.captives=[];var hid=h.id||('tw_'+k+'_heir');if(!S.captives.some(function(c){return c.id===hid;})){
+    S.captives.push({id:hid,cid:h.id||null,name:h.n,title:(how==='scatter'?'Captured heir':'Hostage heir')+' of the '+f,v:null,y:curYear(),tw:k,trust:0,acts:0});L.push('👤 '+h.n+', heir of the '+f+(how==='scatter'?', is your prisoner':', lives in your compound as a hostage'));}}}catch(e){}
+  // the clan heirloom weapon
+  try{var hk=null;if(typeof WN_U!=='undefined')Object.keys(WN_U).forEach(function(x){if(!hk&&cid&&WN_U[x].cl===cid)hk=x;});if(hk&&typeof wnGiveU==='function'){var it=wnGiveU(hk,{why:'spoils of the '+f+' compound'},true);if(it)L.push('🗡️ The '+f+' heirloom: '+WN_U[hk].n);}}catch(e){}
+  // scrolls: up to two of the clan's jutsu
+  try{var C=cid&&CLAN[cid],got=[];if(C&&typeof tcMakeCopy==='function'){var pool=[];C.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0||'BA'.indexOf(n.rank||'')<0)return;var r=n.requirements||{};if((r.kekkei_genkai||[]).length||r.kg)return;(n.technique_ids||[]).forEach(function(t){if(D.techs[t]&&pool.indexOf(t)<0)pool.push(t);});});
+    for(var i=0;i<2&&pool.length;i++){var t=pool.splice(Math.floor(R()*pool.length),1)[0],nd=tcMakeCopy(t);if(nd&&!S.learned[nd.id]){S.learned[nd.id]=1;got.push(D.techs[t].n);}}}
+    if(got.length)L.push('📜 Clan scrolls: you learned '+got.join(' and '));}catch(e){}
+  // eyes from the fallen
+  try{var kg=TW_EYE[k];if(kg&&typeof eyJarAdd==='function'){var n=1+(R()<0.4?1:0);for(var j=0;j<n;j++)eyJarAdd(kg,'a fallen '+f+' warrior',{lv:2});L.push('🫙 '+n+' jar'+(n>1?'s':'')+' of '+(kg==='kg_sharingan'?'Sharingan':'Byakugan')+' eyes from their dead');}}catch(e){}
+  // the clan treasury
+  var ry={apex:30000,kage:20000,elite:12000,normal:6000}[gwClan(k).tr]||6000;S.ryo=(S.ryo||0)+ry;L.push('💰 '+fmt(ry)+' ryō from the clan treasury');
+  twS().loot=twS().loot||[];twS().loot.push({k:k,y:curYear(),l:L});
+  queueModal({title:'🎁 Spoils of the '+f+' compound',text:L.join('\n'),choices:[{text:'Continue'}]});L.forEach(function(x){twLog(null,x,'good');});return L;}
 // your own compound can be besieged
 function twDefSiege(w){var s=twS(),f=twCN(w.foe),id=twHome();if(!id||w.dsY===curYear())return;w.dsY=curYear();var wall=twWall();
   if(S.age<16){var p=clamp(0.35+wall*0.1+(w.mor-w.fm)/200,0.1,0.85);queueModal({title:'🏯 The '+f+' storm your compound',text:'The strongest '+f+' warriors break into the compound. The grown-ups send you to hide with the other children.',choices:[{text:'Hide and wait',fn:function(){if(R()<p){w.mom=45;twLog(w,'🏯 Your clan held the compound'+(wall?' behind its walls':'')+'.','good');}else twMyFall(w);}}]});return;}
@@ -19851,7 +19869,7 @@ if(typeof cdpYear==='function'){var _twCdpY=cdpYear;cdpYear=function(){var hold=
   try{return _twCdpY.apply(this,arguments);}finally{hold.forEach(function(r){if(r.st==='twar')r.st='war';});}};}
 /* fame lines about "Academy kids" before the Academy exists (fame grows with battlefield names) */
 if(typeof WS_LOGFIX!=='undefined'&&WS_LOGFIX.push){WS_LOGFIX.push([/\bAcademy (kids?|teachers?|students?)\b/g,'clan $1']);WS_LOGFIX.push([/\bat the Academy\b/g,'in the training camp']);WS_LOGFIX.push([/\bAcademy\b/g,'training camp']);}
-var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,siege:twSiege,siegeWhy:twSiegeWhy,seat:twSeat,fall:twFall,defSiege:twDefSiege,cp:twCp,cpAct:twCpAct,cpYear:twCpYear,net:twNet,epCheck:twEpCheck,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
+var TW_API={S:twS,start:twStart,offer:twOffer,accept:twAccept,stayOut:twStayOut,brk:twBreak,op:twOp,canOp:twCanOp,role:twRole,year:twYear,shift:twShift,end:twEnd,decisive:twDecisive,war:twWar,at:twAt,html:twHTML,contested:twContested,heir:twHeir,champ:twChamp,ops:TW_OPS,scar:twScar,loot:twLoot,siege:twSiege,siegeWhy:twSiegeWhy,seat:twSeat,fall:twFall,defSiege:twDefSiege,cp:twCp,cpAct:twCpAct,cpYear:twCpYear,net:twNet,epCheck:twEpCheck,rv:twRv,riverYear:twRiverYear,rvEnd:twRvEnd,bond:twB,supply:twSupply,terNote:twTerNote};
 window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;
 
 /* ---------- rendering ---------- */

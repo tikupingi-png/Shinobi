@@ -1,3 +1,11 @@
+## v0.5.138 — Siege spoils
+- Taking a clan compound now gives spoils (shown in a 🎁 pop-up):
+  - 👤 Their heir: your prisoner if you scatter the clan, or a hostage living in your compound if you absorb them or make them vassals (Prisoners list).
+  - 🗡️ The clan's heirloom weapon (Hyūga Palm Guards, Sword of the Thunder God, Madara's Gunbai...).
+  - 📜 Clan scrolls: you learn up to two of their B/A-rank jutsu (no bloodline-only ones).
+  - 🫙 Eyes from their dead: Sharingan jars from the Uchiha, Byakugan jars from the Hyūga.
+  - 💰 The clan treasury (6,000 to 30,000 ryō by clan strength).
+
 ## v0.5.137 — Clan compounds and sieges
 - Every clan's seat on the map is its 🏯 compound. It never falls to raids or war momentum: only a siege takes it. Tap it on the map to see it.
 - 🏯 Besiege a compound from the War tab, once a year, when you hold a tile next to it (or momentum is 80+). Only the strongest fight there: you need LV 35+ (or to be the clan head). Your clan's other champions duel theirs first; if they lose, you face their top champion yourself, and then their clan head (Madara, Hashirama, Tajima...).
