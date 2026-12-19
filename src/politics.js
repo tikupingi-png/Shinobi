@@ -55,7 +55,7 @@ function p4ensure(s){
   if(s.rank==='anbu'){s.rank='jonin';if(!s.anbu){var m=pickA(P4_MASKS);s.anbu={rank:1,codename:m.n,mask:m.id,missions:3,story:0};}}
   if(s.anbu){var a=s.anbu;a.rank=[0,1,2,3].indexOf(+a.rank)>=0?+a.rank:0;if(a.rank===3&&!p4has(s,'anbu_cmdr'))a.rank=2;if(!a.mask||!P4_MASKS.some(function(x){return x.id===a.mask;}))a.mask='fox';a.codename=String(a.codename||'Kitsune').slice(0,16);a.missions=+a.missions||0;a.story=+a.story||0;}
   if(!s.pol||typeof s.pol!=='object'){var y=curYear(s);s.pol={v:1,mf:p4rollMF(s),anbuNext:0,sjNext:0,ovNext:0,postNext:0,amYear:-1,am:0,lastRep:s.rep||0,seen:{},kage:p4npc(s)};}
-  var p=s.pol; if(!p.seen)p.seen={}; if(p.lastRep==null)p.lastRep=s.rep||0; if(!p.kage)p.kage=p4npc(s); delete p.nextElect;
+  clanRepair(s); var p=s.pol; if(!p.seen)p.seen={}; if(p.lastRep==null)p.lastRep=s.rep||0; if(!p.kage)p.kage=p4npc(s); delete p.nextElect;
   if(p.seat===undefined||(p.seat&&typeof p.seat!=='object'))p.seat=p4seed(s);
   if(s.rank==='kage'&&s.village!=='village_none'&&(!p.seat||!p.seat.player)){p.seat={id:'player',n:s.name,t:(VILLAGES[s.village]||{}).kage||'Kage',until:null,c:0,player:1};if(p.kageFrom==null)p.kageFrom=curYear(s);}
   if(p.seat)p.kage=p.seat.n;
@@ -341,7 +341,7 @@ function politicsYear(){
     if(ids.length){var id=pickA(ids);p.postNext=y+4;queueModal({title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:'The post of '+P4_POSTS[id].n+' is vacant and the council names you. Leadership heads sit on the council.',
       choices:[{text:'Accept the post',fn:function(){p4givePost(id);}},{text:'Decline',fn:function(){S.villageStanding=clamp(S.villageStanding-2,0,100);}}]});}}
   // Clan head by birth
-  if(S.clan!=='clanless'&&p.mf&&!p4has(S,'clan_head')&&S.age>=18&&R()<0.07){
+  if(S.clan!=='clanless'&&p.mf&&!p4has(S,'clan_head')&&S.age>=18&&R()<0.07+cbBook().votes/100){
     queueModal({title:'Head of the '+cname(S.clan),tag:'Clan',text:'The clan head has stepped down. As the heir of the main family, the elders name you head of the clan.',
       choices:[{text:'Accept',fn:function(){p4givePost('clan_head');S.clanStanding=clamp(S.clanStanding+5,0,100);}},{text:'Refuse for now',fn:function(){S.clanStanding=clamp(S.clanStanding-5,0,100);}}]});}
   // Kage retirement
@@ -564,7 +564,7 @@ function p4screenHTML(){
     var nr=typeof nextRankInfo==='function'?nextRankInfo():null;
     wh+='<h3>Warring States rank path</h3><div class="card"><b>'+esc(rankTitle())+'</b>'+(nr?'<div class="muted">'+esc(nr.text)+'</div>'+(nr.parts&&nr.parts.length?p4rows({parts:nr.parts}):''):'')+'</div>';
     if(S.clan!=='clanless'){
-      var hd=WS.head?WS.head(S.clan):null;
+      var hd={name:cbLeader()};
       wh+='<h3>'+esc(cname(S.clan))+' headship</h3><div class="card"><div class="muted">'+(p4has(S,'clan_head')?'👑 You are Clan Head.':(hd?'Current Clan Head: <b>'+esc(hd.name)+'</b>. ':'')+(S.pol.mf?'You are of the main family: you can inherit the headship.':'Branch family: the headship is won by challenge.'))+'</div>';
       if(!p4has(S,'clan_head'))wh+=p4rows(p4canOverthrow(S));
       wh+='</div>';
@@ -595,7 +595,7 @@ function p4screenHTML(){
   h+='<div class="muted">Posts are Jōnin-only, offered by the council when vacant, and give a stat buff, a stipend and a council seat.</div></div>';
   var ld=p4lead(S);if(ld)h+=p4btn('resign','Resign as '+P4_POSTS[ld].n,'');
   // clan
-  if(S.clan!=='clanless'){h+='<h3>'+esc(cname(S.clan))+' clan</h3><div class="card"><div class="muted">'+(p4has(S,'clan_head')?'👑 You are clan head.':S.pol.mf?'You are of the main family: you can inherit the headship.':'Branch family: the headship is won by overthrow.')+'</div>';
+  if(S.clan!=='clanless'){h+='<h3>'+esc(cname(S.clan))+' clan</h3><div class="card"><div class="muted">'+(p4has(S,'clan_head')?'👑 You are clan head.':S.pol.mf?'You are of the main family: you can inherit the headship.':'Branch family: the headship is won by challenge.')+(khIsHead()?'':' Current head · '+esc(cbLeader()))+'</div>';
     if(!p4has(S,'clan_head'))h+=p4rows(p4canOverthrow(S));h+='</div>';
     if(!p4has(S,'clan_head'))h+=p4btn('overthrow','⚔️ Challenge the clan head','Uses 1 energy · win or lose standing',!p4canOverthrow(S).ok);}
   h+='<h3>Council</h3><div class="card muted">'+(p4council(S)?'You attend council meetings. They appear as pop-ups during the year.':'Clan heads, leadership heads and the Kage attend the council.')+'</div>';

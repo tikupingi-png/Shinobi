@@ -17,12 +17,12 @@ function khHeadChar(){var y=curYear();var explicit=D.chars.filter(function(c){re
   return null;}
 function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A',{generic:1}),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
   if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:en.base,dmgBonus:-0.22,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
-  en.name='Head of the '+cname(S.clan);en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
+  en.name=cbLocal();en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
   try{var ids=[];(CLAN[S.clan].nodes||[]).forEach(function(n){(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&T.g==='off'&&'BA'.indexOf(T.r)>=0)ids.push(t);});});if(ids.length)en.techs=ids.slice(0,6);}catch(e){}
   return en;}
 /* the overthrow: replaces politics.js' dice roll with a duel */
 p4canOverthrow=function(s){s=p4in(s);return p4chk([{t:'In a clan',ok:s.clan!=='clanless'},{t:'Not clan head',ok:!p4has(s,'clan_head')},{t:'Age 16+',ok:s.age>=16},{t:'Lv '+Math.min(s.level,15)+'/15',ok:s.level>=15},{t:'Not tried in the last 3 years',ok:curYear(s)>=(s.pol.ovNext||0)}]);};
-p4overthrow=function(){p4ensure(S);if(!p4canOverthrow(S).ok||!useAction())return false;S.pol.ovNext=curYear()+3;var hc=khHeadChar(),hn=hc?hc.name:'the clan head';
+p4overthrow=function(){p4ensure(S);if(!p4canOverthrow(S).ok||!useAction())return false;S.pol.ovNext=curYear()+3;var hc=khHeadChar(),hn=hc?hc.name:cbLocal();
   queueModal({title:'⚔️ Challenge the clan head',tag:'Clan',text:'You call out '+hn+' in front of the elders. By old law, whoever is strong enough to win leads the '+cname(S.clan)+'.',choices:[
     {text:'⚔️ Fight for the clan',fn:function(){fight({kind:'duel',rank:'A',title:'👑 Duel for the '+cname(S.clan),enemy:khHeadEnemy(),lethal:false,
       onEnd:function(r){if(r==='win'){khTakeHead(hc);}else{S.clanStanding=clamp(S.clanStanding-15,0,100);log('⚔️ You challenged '+hn+' and lost. The elders will not forget it.','bad');}if(typeof p4refresh==='function')p4refresh();}});}},
@@ -31,7 +31,7 @@ function khTakeHead(hc){p4givePost('clan_head');var c=khEnsure();c.power=Math.ma
   var acc=S.clanStanding>=60?'The elders bow at once.':S.clanStanding>=30?'The elders accept you, some of them grudgingly.':'Many in the clan refuse to accept you.';
   if(S.clanStanding<30){c.power=Math.max(10,c.power-15);S.clanStanding=clamp(S.clanStanding+10,0,100);}else S.clanStanding=clamp(S.clanStanding+8,0,100);
   if(hc){var n=npc(hc.id);if(!n.mt){n.met=1;n.mt={how:'the duel for the clan',y:curYear()};}n.rel=clamp((n.rel||0)-25,-100,100);}
-  log('👑 You defeated '+(hc?hc.name:'the clan head')+' and now lead the '+cname(S.clan)+'. '+acc,'good');}
+  log('👑 You defeated '+(hc?hc.name:cbLocal())+' and now lead the '+cname(S.clan)+'. '+acc,'good');}
 /* ---------- v0.5.28 clan decision screen (Tiku: "make the clan decision layout better and more detailed").
    The clan-head screen now shows the clan's state (power, standing, treasury and yearly income, members, village trust, buildings,
    laws, heir), four clan factions with moods (Elders, Main family, Branch family, Young shinobi), every rival clan with its relation
@@ -727,7 +727,7 @@ function khModal(msg){if(HEADLESS||!khIsHead())return;modalOn=true;var c=khEnsur
   var laws=[c.locked?'🔒 Secrets locked':'',c.sealed?'🧿 Branch sealed':'',c.transplant?'👁️ Eye transplants':''].filter(Boolean),bld=[c.grounds?'🏯 Training ground Lv '+khBlv(c.grounds):'',c.library?'📚 Library Lv '+khBlv(c.library):''].filter(Boolean);
   var h='<h3>👑 Head of the '+esc(cname(S.clan))+'</h3><div class="muted" style="margin:-4px 0 8px">Year '+curYear()+' · clan actions <b class="kh-pip">'+pips+'</b> '+c.ap+'/3 left this year</div>'+(msg?'<div class="card kh-msg">'+esc(msg)+'</div>':'')+
   '<div class="card"><div class="kh-h">📊 Clan state</div><div class="kh-g">'+khBar('💪 Clan power',c.power,khCol(c.power),c.power>=70?'strong enough for a coup':'70 needed for a coup')+khBar('⭐ Your standing',S.clanStanding,khCol(S.clanStanding),S.clanStanding<40?'challengers smell weakness':'the clan follows you')+
-    khBar('🏘️ Village trust',S.villageStanding||50,khCol(S.villageStanding||50),'how the village sees your clan')+'<div class="kh-b"><span>👥 Members</span><b>'+c.mem+'</b><small>'+(c.absorbed.length?'incl. the '+c.absorbed.map(cname).join(', '):'shinobi who answer to you')+'</small></div></div>'+
+    khBar('🏘️ Village trust',S.villageStanding||50,khCol(S.villageStanding||50),'how the village sees your clan')+'<div class="kh-b"><span>👥 Active members</span><b>'+c.mem+'</b><small>'+(c.absorbed.length?'incl. the '+c.absorbed.map(cname).join(', '):'shinobi who answer to you')+'</small></div></div>'+
     '<div class="kh-l"><span>💰 Treasury</span><b>'+fmt(c.treasury)+' ryō <small class="muted">(+'+fmt(khIncome())+' a year, '+['light','normal','heavy'][c.tax]+' tax)</small></b></div>'+
     '<div class="kh-l"><span>👛 Your purse</span><b>'+fmt(S.ryo)+' ryō</b></div><div class="wd-b"><button class="chip actchip kh-mini" id="kh-dep"'+(S.ryo>=10000?'':' disabled')+'>Put 10,000 in the treasury</button><button class="chip actchip kh-mini" id="kh-wd"'+(c.treasury>=10000?'':' disabled')+'>Take 10,000 out (elders −2)</button></div>'+
     '<div class="kh-l"><span>👶 Heir</span><b>'+(c.heirName?esc(c.heirName):(khBirthHeir()?esc(khBirthHeir().name)+' <span class="muted">(eldest, by birthright)</span>':'<span class="muted">none yet</span>'))+'</b></div><div class="kh-l"><span>🏗️ Buildings</span><b>'+(bld.join(' · ')||'<span class="muted">none</span>')+'</b></div><div class="kh-l"><span>📜 Laws</span><b>'+(laws.join(' · ')||'<span class="muted">old customs</span>')+'</b></div></div>'+

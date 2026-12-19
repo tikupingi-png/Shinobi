@@ -1,3 +1,9 @@
+## v0.5.153 — Clan records and family chronicle
+- Reconcile main-family inheritance from recorded parents on load. Reuse the same named leader for politics and duels.
+- Clan now has a searchable 50-member directory, an estimated population separate from active forces, yearly services and elder endorsements.
+- The Paper Boat follows nine decisions across nine years and preserves the scenes and outcomes in the family tree.
+- Check the bundled game with node tools/smoke-clan-memory.js index.html.
+
 ## v0.5.152 — Clan expansion, village negotiations & clan compounds
 - 50 selectable clan entries (including Clanless), with 24 added families, 10 original hereditary abilities, 14 hidden arts, 240 techniques, 48 passives and family-specific events.
 - Added clan map assignments and compounds while preserving existing tile IDs, saved conquests and existing players' home holdings.
