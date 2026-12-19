@@ -7,7 +7,7 @@
    - Doubled menu entries removed (they stay where they already are): Family tree + Graveyard (People tab),
      Life timeline + Battle log replay + World map (year bar), Clan head powers (Ninja tab card). */
 refreshCands=function(){if(S)S.cands=[];};
-function clMigrate(s){s=s||S;if(!s)return;s.cands=[];var p=s.partner;if(p&&p.alive&&p.status==='dating'){var keep=S;S=s;try{marry(true);log('💍 You and '+p.name+' got married.','good');}catch(e){}finally{S=keep;}}}
+function clMigrate(s){s=s||S;if(s)s.cands=[];}
 /* canon romance: one step, a proposal */
 try{SOC_ACTS.forEach(function(a){if(a[0]==='court')a[1]='💍 Propose';});}catch(e){}
 var _clCourt=courtChar;courtChar=function(id){var x=CHAR[id],n=npc(id);if(!x||!courtable(x)){toast('Not available');return;}if(!isMet(x)){toast('You haven’t met '+x.name+' yet.');return;}
@@ -16,9 +16,9 @@ var _clCourt=courtChar;courtChar=function(id){var x=CHAR[id],n=npc(id);if(!x||!c
   else{n.rel=clamp(n.rel-10,0,100);log('💔 '+x.name+' said not yet.','bad');save();render();}};
 try{famAPI.courtChar=courtChar;famAPI.refreshCands=refreshCands;}catch(e){}
 /* arranged marriage offers instead of a dating screen */
-function clArranged(){if(!S||!S.alive||hasPartner()||S.age<20||S.age>40||R()>0.3)return;var p=genCandidate();p.age=clamp(S.age+ri(-4,3),18,45);
-  queueModal({title:'💍 An arranged marriage',text:'Your family has found a match: '+p.name+' of the '+cname(p.clan)+', age '+p.age+', '+(p.pers||'kind')+'.',choices:[
-    {text:'💍 Accept',fn:function(){p.rel=40;S.partner=p;marry(true);save();render();}},{text:'✋ Decline',fn:function(){log('You turn down the match.','info');}}]});}
+function clArranged(){if(!S||!S.alive||hasPartner()||S.age<20||S.age>40||R()>0.3)return;var p=genCandidate();if(!r154Eligible(p))return;
+  queueModal({title:'Arranged marriage introduction · date first',text:'Your family has found a match: '+p.name+' of the '+cname(p.clan)+', age '+p.age+', '+(p.pers||'kind')+'.',choices:[
+    {text:'Go on a first date',fn:function(){r154Start(p);}},{text:'✋ Decline',fn:function(){log('You turn down the match.','info');}}]});}
 var _clAge=ageUp;ageUp=function(){var a=S&&S.age;try{if(S&&S.partner&&S.partner.alive&&S.partner.status==='dating')clMigrate();}catch(e){}var r=_clAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{S.cands=[];clArranged();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* People tab: the partner section shows your spouse only */
 var _clFam=famPeopleHTML;famPeopleHTML=function(){if(S){S.cands=[];if(S.partner&&S.partner.alive&&S.partner.status==='dating')clMigrate();}var h=_clFam.apply(this,arguments);

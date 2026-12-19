@@ -49,19 +49,19 @@ function cdpAncFor(c){var best=null;cdpMyClans().forEach(function(m){var x=cdpAn
 function cdpWhy(a,c){var st=cdpState(c),v=cdpRel(c),r=cdpS().r[c]||{};if(!cdpCan())return 'Only a clan head can do this.';if(cdpApLeft()<=0&&a!=='break')return 'No clan actions left this year.';
   if(a==='feud')return st==='war'||st==='feud'?'Already fighting.':st==='lord'?'They are your overlord: break the oath first.':'';
   if(a==='truce')return st==='war'||st==='feud'||st==='neutral'?'':'Already at peace.';
-  if(a==='marry')return S.age<16&&!cdpKidFor()?'Needs you (16+) or a grown child.':st==='war'?'Not during total war: make a truce first.':r.mb?'Already bound by marriage.':'';
+  if(a==='marry')return !r154Alliance(c)&&!cdpKidFor()?'Date an adult from this clan to bond 60+ or have an unmarried adult child.':st==='war'?'Not during total war: make a truce first.':r.mb?'Already bound by marriage.':'';
   if(a==='vassal')return st==='vassal'?'Already your vassal.':st==='lord'?'They are your overlord.':cdpMyPow()<cdpPow(c)+15?'Your clan power ('+cdpMyPow()+') must beat theirs ('+cdpPow(c)+') by 15.':'';
   if(a==='swear')return st==='lord'?'Already your overlord.':st==='vassal'?'They serve you.':cdpPow(c)<=cdpMyPow()?'Only to a stronger clan.':st==='war'?'Not during total war.':'';
   if(a==='fuse')return !CLAN[c]?'':st==='vassal'||(st==='ally'||st==='truce')&&r.mb?'':'Needs them as your vassal, or allied with a marriage bond.';
   if(a==='break')return r.oath?'':'No oath to break.';return '';}
-function cdpKidFor(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=16&&!k.spouse;})[0]||null;}
+function cdpKidFor(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=18&&!k.spouse;})[0]||null;}
 function cdpAct(a,c,quiet){var why=cdpWhy(a,c);if(why){if(!quiet)toast(why);return false;}var nm=cname(c),line='',v,s=cdpS();
   if(a!=='break'&&!cdpUseAp())return false;
   if(a==='feud'){cdpRel(c,-35);cdpSet(c,cdpRel(c)<=-80?'war':'feud',{oath:false});line='You declare a blood feud against the '+nm+'.';try{if(typeof feudFight==='function'&&CLAN[c])feudFight(c,S.rel[c]);}catch(e){if(window.SL_DEBUG)throw e;}}
   if(a==='truce'){v=cdpRel(c);var p=clamp(0.45+(v+40)/200+(cdpMyPow()-cdpPow(c))/200,0.1,0.95);if(R()<p||s.forceOk){cdpSet(c,'truce',{oath:true});cdpRel(c,25);line='You and the '+nm+' swear a blood-oath truce. Breaking it would be treason.';}
     else{cdpRel(c,-5);line='The '+nm+' spat on the truce offer.';}}
-  if(a==='marry'){var who='';if(S.age>=16&&!(S.partner&&S.partner.alive&&S.partner.status==='married')&&typeof socAllianceSpouse==='function'){var w=socAllianceSpouse(c);who='you marry '+(typeof w==='string'?w:(S.partner&&S.partner.name)||'their heir');}
-    else{var k=cdpKidFor();if(!k){if(typeof khIsHead==='function'&&khIsHead())khEnsure().ap++;else s.ap++;toast('Nobody free to marry.');return false;}var cc=null;try{cc=typeof pickCanon==='function'?pickCanon({clan:c,minAge:Math.max(16,k.age-6),maxAge:k.age+8,allowKage:false}):null;if(cc&&sexOf(cc)===k.sex)cc=null;}catch(e){}
+  if(a==='marry'){var who='';if(r154Alliance(c)&&typeof socAllianceSpouse==='function'){var w=socAllianceSpouse(c);who='you marry '+(typeof w==='string'?w:(S.partner&&S.partner.name)||'their heir');}
+    else{var k=cdpKidFor();if(!k){if(typeof khIsHead==='function'&&khIsHead())khEnsure().ap++;else s.ap++;toast('Nobody free to marry.');return false;}var cc=null;try{cc=typeof pickCanon==='function'?pickCanon({clan:c,minAge:Math.max(18,k.age-6),maxAge:k.age+8,allowKage:false}):null;if(cc&&sexOf(cc)===k.sex)cc=null;}catch(e){}
       k.spouse={name:cc?cc.name:(knRandName?knRandName(k.sex==='f'?'m':'f'):'Heir')+' '+nm,clan:c,charId:cc?cc.id:undefined};who='your '+(k.sex==='f'?'daughter':'son')+' '+k.name.split(' ')[0]+' marries '+k.spouse.name;}
     cdpRel(c,25);cdpPw(5);var st=cdpState(c);cdpSet(c,st==='feud'||st==='neutral'?'truce':st==='vassal'||st==='lord'?st:'ally',{oath:true,mb:1});line='A political marriage binds the '+nm+' to you: '+who+'.';}
   if(a==='vassal'){var p2=clamp(0.4+(cdpMyPow()-cdpPow(c)-15)/60+(cdpRel(c)+20)/200,0.1,0.95);if(R()<p2||s.forceOk){cdpSet(c,'vassal',{oath:true});cdpPw(6);line='The '+nm+' bend the knee and swear vassalage to the '+cdpMine()+'.';}

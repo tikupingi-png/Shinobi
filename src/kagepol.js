@@ -86,7 +86,7 @@ function kpCan(id,act){var k=kpEnsure(S);if(!k||!k.clans[id]||!S.alive)return 'N
   if(KP_COST[act]&&S.ryo<KP_COST[act])return 'Needs '+fmt(KP_COST[act])+' ryō';
   if(act==='seat'&&(k.seats[id]||Object.keys(k.seats).length>=KP_MAXSEAT))return k.seats[id]?'They already hold a seat':'All '+KP_MAXSEAT+' council seats are taken';
   if(act==='post'&&(Object.keys(k.posts).some(function(p){return k.posts[p]===id;})||!kpFreePost()))return 'No post to give';
-  if(act==='marry'&&id===S.clan)return 'Your own clan';return '';}
+  if(act==='marry'&&!r154Alliance(id)&&!cdpKidFor())return 'Needs an adult partner from that clan with bond 60+, or an unmarried adult child.';if(act==='marry'&&id===S.clan)return 'Your own clan';return '';}
 function kpFreePost(){var k=S.kp;return KP_LEAD.filter(function(p){return !k.posts[p]&&(S.posts||[]).indexOf(p)<0;})[0]||null;}
 function kpAct(id,act,extra){var why=kpCan(id,act);if(why){if(!HEADLESS)toast(why);return false;}var k=S.kp,c=k.clans[id],y=curYear(),nm=cname(id);k.ap--;k.cd[id+':'+act]=y+(KP_CD[act]||1);
   if(KP_COST[act])S.ryo-=KP_COST[act];

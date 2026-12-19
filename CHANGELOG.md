@@ -1,3 +1,6 @@
+## v0.5.158 — Dating, marriage and family choices
+- Date peers from 13. Marriage and brief relationships require adults. Preserve dating on reload and support divorce.
+
 ## v0.5.157 — Signature trials and Senju inheritance
 - Complete four story paths including Flying Thunder God and inherit family techniques.
 

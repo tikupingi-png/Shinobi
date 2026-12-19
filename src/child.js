@@ -60,7 +60,7 @@ function chSwitch(id,clanId){
     try{var t=S.tree;if(t){Object.keys(t).forEach(function(id){if(t[id].self)delete t[id].self;});if(t[S.myNode])t[S.myNode].self=true;}
       if(chLiving){var f=S.family.filter(function(x){return x.id==='f_p1';})[0];if(f)f.alive=true;}
       var f2=S.family.filter(function(x){return x.id==='f_p2';})[0];
-      if(f2&&k&&k.from&&oldPartner&&oldPartner.name!==k.from[1]){ // the current partner is not this child's parent: use the other parent recorded in the tree
+      if(f2&&k&&k.from&&f2.name!==k.from[1]){ // the current partner is not this child's parent: use the other parent recorded in the tree
         var kn=S.tree[S.myNode],pn=kn&&kn.parents.map(function(id){return S.tree[id];}).filter(function(n){return n&&n.id!==oldNode&&n.name===k.from[1];})[0];
         S.family=S.family.filter(function(x){return x.id!=='f_p2';});
         if(pn){var sx=sexOf(old)==='f'?'m':'f';S.family.push({id:'f_p2',name:pn.name,sex:sx,role:sx==='f'?'Mother':'Father',age:pn.age,alive:pn.alive!==false,rel:ri(40,80),node:pn.id});}}

@@ -49,7 +49,7 @@ function vfFoundOwn(o){o=o||{};var b=vfBlock();if(b&&!o.force){toast(b);return f
   var g=VF_SYM.indexOf(o.g)>=0?o.g:VF_SYM[0],ans=vfInvite(),cl=[],seats=[],ref=[],out=[];
   ans.forEach(function(x){var c=x[0],a=x[1];if(o.only&&o.only.indexOf(c)<0)return;
     if(a==='yes')cl.push(c);else if(a==='seat'){if(o.seats!==false){cl.push(c);seats.push(c);S.rel[c]=clamp((S.rel[c]||0)+10,-100,100);}else ref.push(c);}
-    else if(a==='marry'){if(o.marry!==false&&typeof cdpKidFor==='function'&&(cdpKidFor()||(S.age>=16&&!(S.partner&&S.partner.alive&&S.partner.status==='married')))){try{var s=cdpS();s.forceOk=1;if(s.ap<1)s.ap=1;try{if(typeof khIsHead==='function'&&khIsHead()&&khEnsure().ap<1)khEnsure().ap=1;}catch(e){}cdpAct('marry',c,true);delete s.forceOk;}catch(e){}cl.push(c);}else ref.push(c);}
+    else if(a==='marry'){if(o.marry!==false&&typeof cdpKidFor==='function'&&(cdpKidFor()||r154Alliance(c))){try{var s=cdpS();s.forceOk=1;if(s.ap<1)s.ap=1;try{if(typeof khIsHead==='function'&&khIsHead()&&khEnsure().ap<1)khEnsure().ap=1;}catch(e){}cdpAct('marry',c,true);delete s.forceOk;}catch(e){}cl.push(c);}else ref.push(c);}
     else if(a==='out')out.push(c);else ref.push(c);});
   var ttl=o.ttl||(nm.replace(/gakure$/i,'')+'kage');
   v.k='own';v.done=1;v.dy=curYear();v.n=nm;v.g=g;v.c=window.OC&&OC.s()?OC.s().c:'#c49a52';v.y=curYear();v.cl=cl;v.seats=seats;v.refused=ref;v.ttl=ttl;v.tile=null;v.tiles=[];

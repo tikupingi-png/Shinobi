@@ -163,7 +163,7 @@ if(typeof clArranged==='function'){var _dyArr=clArranged;clArranged=function(){v
   genCandidate=function(){last=g.apply(this,arguments);return last;};
   queueModal=function(m){try{if(m&&last&&/arranged marriage/i.test(m.title||'')){m.html='<div class="mt">'+esc(m.text||'')+'</div>'+dyMixHTML(last.name,last.blood,last.kg);delete m.text;}}catch(e){}return q.apply(this,arguments);};
   try{return _dyArr.apply(this,arguments);}finally{queueModal=q;genCandidate=g;}};}
-if(typeof rxRomanceHTML==='function'){var _dyRx=rxRomanceHTML;rxRomanceHTML=function(x){var h=_dyRx.apply(this,arguments);try{if(x&&!rxSpouseOf(x.id))h+='<div style="margin-top:6px"><button class="chip actchip" data-dymix="x:'+esc(x.id)+'">🧬 What would our kids inherit?</button></div>';}catch(e){}return h;};}
+if(typeof rxRomanceHTML==='function'){var _dyRx=rxRomanceHTML;rxRomanceHTML=function(x){var h=_dyRx.apply(this,arguments);try{if(x&&S.age>=18&&rxAge(x)>=18&&!rmIsFamily(x.id)&&!rxSpouseOf(x.id))h+='<div style="margin-top:6px"><button class="chip actchip" data-dymix="x:'+esc(x.id)+'">🧬 What would our kids inherit?</button></div>';}catch(e){}return h;};}
 /* one click handler for every dynasty button (modal or tab) */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(ev){var t=ev.target;while(t&&t.getAttribute&&!t.getAttribute('data-dymix')&&!t.getAttribute('data-dy'))t=t.parentNode;
   if(!t||!t.getAttribute)return;var mx=t.getAttribute('data-dymix');if(mx){ev.preventDefault();ev.stopPropagation();dyCloseModal(t);dyMix(mx);return;}

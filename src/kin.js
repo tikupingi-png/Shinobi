@@ -55,7 +55,7 @@ function knLove(){var b=knLoveBlock();if(b){toast(b);return false;}useRel();var 
   var ok=R()<knChance()||k.forceLove;delete k.forceLove;
   if(ok){k.preg=curYear();if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' made love. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
   log('❤ You and '+p.name+' spent the night together.','good');save();render();if(!HEADLESS)queueModal({title:'❤ '+p.name,html:'<div class="mt">A warm night together (bond +). No baby this time. Chance next time: about '+Math.round(knChance()*100)+'%.</div>',choices:[{text:'OK'}]});return false;}
-var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'))return _knMenu.apply(this,arguments);
+var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'&&S.partner&&S.partner.status==='married'&&S.age>=18&&S.partner.age>=18))return _knMenu.apply(this,arguments);
   var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){var bl=knLoveBlock();
       m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Make Love<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
       var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var el=$('mbox').querySelector('[data-kn="love"]');if(el)el.onclick=function(){modalOn=false;$('modal').classList.remove('on');modalQ=[];knLove();};};}

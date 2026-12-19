@@ -72,17 +72,12 @@ var _socNL=newLife; newLife=function(o){var r=_socNL.apply(this,arguments);try{s
 /* ----- clan marriage alliance (Kage court) creates a real, visible spouse ----- */
 function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
-  if(!hasPartner()||S.partner.status!=='married'){
-    if(S.partner&&S.partner.alive&&S.partner.status==='dating'){log('💔 You ended things with '+S.partner.name+' for the alliance.','bad');S.partner=null;}
-    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
-    var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(16,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:16,excludeIds:famIds})):null;
-    var p=genCandidate();p.clan=cl;p.sex=sx;p.name=cc?cc.name:(nameFor(sx)+' '+c.name);if(cc){p.charId=cc.id;p.canon=1;p.kg=(cc.kg||[]).slice();}else{delete p.charId;delete p.canon;}p.village=(cc&&cc.village)||(c.villages[0]||{}).id||S.village;p.blood={};p.blood[cl]=100;p.purity=100;p.age=(cc&&charAgeIn(cc,curYear()))||clamp(S.age+ri(-6,3),18,60);p.rel=30;p.status='dating';p.pers=pickA(['dutiful','proud','gentle','reserved','fierce']);p.alliance=cl;
-    S.partner=p;S.cands=[];marry(true);log('💍 For the alliance you married '+p.name+' of the '+c.name+' clan. You can find them under People → Partner and in your family tree.','good');return p.name;}
-  var rel=S.kids.filter(function(k){return k.alive&&k.age>=16&&!k.spouse;})[0]||S.family.filter(function(f){return f.alive&&f.sib&&f.age>=16&&!f.spouse;})[0];
+  if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);return S.partner.name;}
+  var rel=S.kids.filter(function(k){return k.alive&&k.age>=18&&!k.spouse;})[0]||S.family.filter(function(f){return f.alive&&f.sib&&f.age>=18&&!f.spouse;})[0];
   if(rel){var sx2=sexOf(rel)==='f'?'m':'f',famIds2=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
-    var cc2=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx2,minAge:Math.max(16,rel.age-12),maxAge:rel.age+12,excludeIds:famIds2})||pickCanon({clan:cl,sex:sx2,minAge:16,excludeIds:famIds2})):null;
+    var cc2=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx2,minAge:Math.max(18,rel.age-12),maxAge:rel.age+12,excludeIds:famIds2})||pickCanon({clan:cl,sex:sx2,minAge:18,excludeIds:famIds2})):null;
     var sp=cc2?cc2.name:(nameFor(sx2)+' '+c.name);rel.spouse={name:sp,clan:cl,sex:sx2,charId:cc2?cc2.id:null,canon:cc2?1:0};
-    var nd=rel.node&&S.tree[rel.node];if(nd){var sid='n_'+uid();S.tree[sid]={id:sid,name:sp,clan:cl,gen:nd.gen,parents:[],spouse:rel.node,kids:[],alive:true,age:rel.age+ri(-3,3)};nd.spouse=sid;}
+    var nd=rel.node&&S.tree[rel.node];if(nd){var sid='n_'+uid();S.tree[sid]={id:sid,name:sp,clan:cl,gen:nd.gen,parents:[],spouse:rel.node,kids:[],alive:true,age:cc2?charAgeIn(cc2,curYear()):Math.max(18,rel.age+ri(-3,3))};nd.spouse=sid;}
     log('💍 For the alliance, your '+(rel.role?rel.role.toLowerCase():PN(rel).son)+' '+rel.name+' married '+sp+' of the '+c.name+' clan.','good');return sp;}
   log('💍 The '+c.name+' clan accepted the alliance; a match will be arranged when someone in your family comes of age.','info');S.flags.allianceDue=cl;return null;}
 if(typeof kpAct==='function'){var _socKP=kpAct;kpAct=function(id,act){var before=S?S.ryo:0;var r=_socKP.apply(this,arguments);try{if(act==='marry'&&S&&S.ryo<before)socAllianceSpouse(id);}catch(e){}return r;};}

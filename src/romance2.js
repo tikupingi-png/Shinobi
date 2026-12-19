@@ -32,12 +32,12 @@ function rxBlock(x){var s=rxSteps(x);for(var i=0;i<s.length;i++){if(!s[i][0]&&i<
 function rxPropChance(n){return clamp(0.4+(n.rel||0)/150+(n.dates||0)*0.04,0.3,0.97);}
 function rxRomanceHTML(x){var n=npc(x.id),nm=x.name.split(' ')[0];
   if(sexOf(x)===S.sex)return '<div class="card muted" style="margin-top:8px">🤝 With '+esc(nm)+' it can only be friendship (romance is only with the opposite sex here).</div>';
-  var st=rxSteps(x),blk=rxBlock(x),canDate=!blk&&(n.rel||0)>=RX_DATE&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=!blk&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&relLeft()>0,canFlirt=!blk&&relLeft()>0;
+  var st=rxSteps(x),blk=rxBlock(x),canDate=!blk&&(n.rel||0)>=RX_DATE&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=false&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&relLeft()>0,canFlirt=!blk&&relLeft()>0;
   var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → married (they move in with you).'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
     st.map(function(q){return '<div>'+(q[0]?'✅':'❌')+' '+esc(q[1])+'</div>';}).join('')+'</div><div class="soc-g">'+
     '<button class="btn soc-b" data-rx="flirt"'+(canFlirt?'':' disabled')+'>💘 Flirt<small>1 talk</small></button>'+
     '<button class="btn soc-b" data-rx="date"'+(canDate?'':' disabled')+'>💞 Go on a date<small>1 talk · '+RX_DATE_COST+' ryō</small></button>'+
-    '<button class="btn soc-b" data-rx="propose"'+(canProp?'':' disabled')+'>💍 Propose<small>'+(canProp?Math.round(rxPropChance(n)*100)+'% yes':'bond '+RX_PROP+'+')+'</small></button></div>';
+    '<button class="btn soc-b" data-rx="propose"'+(canProp?'':' disabled')+'>💍 Propose after dating<small>'+(canProp?Math.round(rxPropChance(n)*100)+'% yes':'bond '+RX_PROP+'+')+'</small></button></div>';
   return h;}
 function rxClose(){modalOn=false;$('modal').classList.remove('on');modalQ=[];}
 function rxSay(t,x){queueModal({title:t,text:x,choices:[{text:'OK'}]});}
@@ -68,13 +68,13 @@ var _rxMenu=socMenu;socMenu=function(kind,id){
         if(a==='flirt')socAct('c',id,'flirt');if(a==='date')rxDate(id);if(a==='propose')rxPropose(id);if(a==='night')rxNight();};});};}
     return q.apply(this,arguments);};
   try{return _rxMenu.apply(this,arguments);}finally{queueModal=q;}};
-function rxNight(){var p=S.partner;if(!p||!p.alive)return;if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return;}if(!useRel())return;S.ryo-=RX_DATE_COST;var g=ri(5,10);p.rel=clamp(p.rel+g,0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
-  rxSync();log('💑 Date night with '+p.name+' (bond +'+g+').','good');save();render();}
+function rxNight(){var p=S.partner;if(!p||!p.alive||!r154Eligible(p))return;if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return;}if(!useRel())return;S.ryo-=RX_DATE_COST;var g=ri(5,10);p.rel=clamp(p.rel+g,0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
+  p.dates=(p.dates||0)+1;rxSync();log('💑 Date night with '+p.name+' (bond +'+g+').','good');save();render();}
 /* flirting with a canon character needs a meeting first */
-var _rxAct=socAct;socAct=function(kind,id,a){if(kind==='c'&&(a==='flirt'||a==='court')&&CHAR[id]&&!isMet(CHAR[id])){toast('You haven’t met '+CHAR[id].name+' yet.');return;}var r=_rxAct.apply(this,arguments);if(kind==='f'&&id==='partner')rxSync();return r;};
+var _rxAct=socAct;socAct=function(kind,id,a){if((a==='flirt'||a==='court')&&(kind!=='c'||!CHAR[id]||rxBlock(CHAR[id]))){toast('Not available');return;}var r=_rxAct.apply(this,arguments);if(kind==='f'&&id==='partner')rxSync();return r;};
 /* a canon spouse: bond is shared, age follows canon, they die when their canon life ends; a death on duty ends their canon life too */
 function rxSync(){var p=S&&S.partner;if(!p||!p.charId)return;var x=CHAR[p.charId];if(!x)return;var n=npc(p.charId);
-  if(p.alive){n.rel=p.rel;n.st='spouse';n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);if(!p.role)p.role=p.sex==='f'?'Wife':'Husband';}}
+  if(p.alive){n.rel=p.rel;n.st=p.status==='dating'?'dating':'spouse';n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);if(p.status==='dating')p.role='Dating';else if(!p.role)p.role=p.sex==='f'?'Wife':'Husband';}}
 var _rxFY=famYear;famYear=function(){var p=S&&S.partner,cid=p&&p.alive&&p.charId,was=cid&&p.alive;var r=_rxFY.apply(this,arguments);
   try{if(cid&&S.partner===p){var y=curYear();
     if(was&&!p.alive){S.killed=S.killed||{};if(S.killed[cid]==null)S.killed[cid]=y;npc(cid).dead=y;}
@@ -97,6 +97,6 @@ function rxSeekMenu(){var L=rxSeekList();if(!L.length){toast('You have met every
   queueModal({title:'🔍 Seek someone out',html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-seek]'),function(el){el.onclick=function(){var id=el.getAttribute('data-seek');rxClose();rxSeek(id);};});}});}
 var _rxPT=peopleTab;peopleTab=function(){var h=_rxPT.apply(this,arguments);try{
     h=h.replace(/(<div class="card muted">🔒 \d+ shinobi you haven’t met yet\.[^<]*)<\/div>/,'$1 <button class="chip actchip" data-a="rxseek">🔍 Seek someone out</button></div>');
-    if(S.partner&&S.partner.alive&&S.partner.charId)h=h.replace('<button class="chip actchip" data-a="soc" data-g="c|'+S.partner.charId+'"','<span class="chip ok">💍 '+(S.partner.sex==='f'?'Your wife':'Your husband')+'</span> <button class="chip actchip" data-a="soc" data-g="c|'+S.partner.charId+'"');}catch(e){}return h;};
+    if(S.partner&&S.partner.alive&&S.partner.status==='married'&&S.partner.charId)h=h.replace('<button class="chip actchip" data-a="soc" data-g="c|'+S.partner.charId+'"','<span class="chip ok">💍 '+(S.partner.sex==='f'?'Your wife':'Your husband')+'</span> <button class="chip actchip" data-a="soc" data-g="c|'+S.partner.charId+'"');}catch(e){}return h;};
 var _rxBind=bindMain;bindMain=function(){var r=_rxBind.apply(this,arguments);try{Array.prototype.forEach.call($('main').querySelectorAll('[data-a="rxseek"]'),function(b){b.onclick=rxSeekMenu;});}catch(e){}return r;};
 var RX={steps:rxSteps,block:rxBlock,date:rxDate,propose:rxPropose,seek:rxSeek,seekList:rxSeekList,night:rxNight,sync:rxSync,romanceHTML:rxRomanceHTML,GAP:RX_GAP,famHTML:function(){return famPeopleHTML();},peopleTab:function(){return peopleTab();},socAct:function(k,i,a){return socAct(k,i,a);},courtable:function(x){return courtable(x);},menu:function(k,i){return socMenu(k,i);}};window.RX=RX;
