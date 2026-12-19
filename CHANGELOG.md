@@ -1,3 +1,8 @@
+## v0.5.145 — Eye inheritance log and eye bonding
+- 👁️ Eye inheritance log: every child's card (People tab) shows the eyes in their blood and the story behind them: who in your line carried them, at what age, and how they awakened (for example "Kenji (your grandparent, at 13: watching a friend fall) → you (at 9: …)"). Gifted eyes show who gave them. The record passes down every generation.
+- 👁️ Eye bonding: a transplanted eye grows into you a little every year (faster when you win fights). At bond 25, 50, 75 and 100 you get a vision from the old owner's memories, plus a reward: mastery, +1 eye mastery level, half transplant strain, and at 100 the eye is fully yours. See it on Clan → Bloodline.
+- A transplant is never shown as "in the blood" of your kids.
+
 ## v0.5.144 — Yearly goals and achievements
 - 🎯 Every year you get three small goals (win fights, finish missions, learn a jutsu, gain a level, earn ryō, use all training, raise bonds, meet someone, gain reputation), picked for your age and rank. They sit at the top of the Ninja tab with live progress and pay XP (and ryō once you are a Genin) at Age up. All three = ⭐ Perfect year (+happiness, +reputation, bonus XP).
 - 🏅 35 achievements, e.g. Saved Izuna, Owned 9 tails, Founded a village, First Hokage, Mangekyō, Swordsman of the Mist, Dynasty, Lived to 80. They are kept for this life and across all your lives (with the name of the first life that earned each). ☰ → 🏅 Goals & achievements.
