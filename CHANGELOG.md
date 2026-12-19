@@ -1,3 +1,14 @@
+## v0.5.142 — Warring States life, part 1 (ideas 1-9, 24)
+- 🥋 Training camps (age 6–12): spar with clan kids while the head watches. Win 3 times to become Camp Champion.
+- 🩸 Your first kill is a scene that changes you: go cold (+5% attack in clan wars), cry where nobody sees (kind), or pray for them.
+- ⚱️ Funerals after decisive battles: bury your dead with honour, take enemy bodies for their secrets (eyes from Uchiha/Hyūga, or a clan jutsu, but a feud), or burn the field.
+- 🌾 Famine years: raid an enemy granary, buy rice (3,000 ryō), or starve together.
+- 🏳️ Truce flags in clan wars: accept a one-day truce to collect the dead (makes ceasefire talks easier), refuse, or attack under the flag (big push, but you become a "Flag Breaker").
+- 🌙 Night raids on enemy compounds (new war action): steal a scroll and learn it, burn their stores, or 👶 take one of their children, then keep them as a bargaining chip (give back for peace or ransom) or raise them as your own.
+- 💰 Mercenary clans fight for whoever pays: outbid the enemy to turn them, and they may switch away from you too.
+- 📜 Legendary duels: beating a famous champion in a decisive battle, clash or siege is told for generations, and in later eras people still talk about it.
+- 👁️ Uchiha eye hunts: Uchiha players save their cousins from eye hunters; other clans can join a hunt, refuse, or warn the Uchiha.
+
 ## v0.5.141 — Heir space-time affinity repair
 - 🌌 Old saves: any heir with Namikaze blood who lost space-time affinity when becoming the heir (by Switch to child or after a death) gets it back, whatever clan name they took.
 - Checked: Switch to child keeps the gifted Mangekyō and its Mangekyō/Susanoo skill tree, under an Uchiha or a Namikaze name.
