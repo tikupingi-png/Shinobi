@@ -1,3 +1,14 @@
+## v0.5.149 — Warring States life, part 4: sieges and endings
+- 🧱 Press their compound wall (War tab op): each season the enemy wall drops (3→0); a weaker wall means weaker siege defenders, and a broken wall lets you siege without being next to it.
+- 🕳️ Escape tunnels: when a clan falls, its heir may escape and come back years later for revenge.
+- 🏆 Trophy hall: banners of fallen clans and keepsakes of legends you beat (Tajima's blade, Butsuma's armour…) hang in your compound.
+- 🩸 Blood oath at age 6: swear or refuse. Defecting, sparing an enemy heir or tending enemy wounded breaks it (Oath-Scarred).
+- 🩹 Tend the enemy wounded (op): makes a ceasefire easier, your clan likes it less.
+- 🔥 Last stand: when your compound falls, a head can burn their life to save it, or beg the head to, or lead the children out.
+- 🏮 Peace festival after a war of 4+ years. 🌅 A dream of peace in the last winter (year -1) looking back on your life.
+- 🏛️ Founding legacy (years 0-6): a district (rent), statue or hall named after your clan if it carried the wars.
+- 🕯️ Last of your clan: if your compound fell, swear to rebuild and take it back (War tab), serve a new banner, or wander.
+
 ## v0.5.148 — Bloodline mixing chart and mutation kids
 - 🧬 Bloodline mixing chart: before you marry, see what your kids could inherit: their blood mix, the chance per child for each kekkei genkai (👁️ marks eyes), the chance of at least one, and possible mutations. Open it from 💬 Interact → 💞 Romance ("What would our kids inherit?"), and it shows on every arranged marriage offer.
 - 🧬 Mutation kids: when both bloodlines are in the family, a child has a 5% chance to be born with a brand-new mix: Verdant Sharingan (Wood + Sharingan), Frost Byakugan (Byakugan + Ice), Ember Sharingan (Sharingan + Lava), Ironwood Bones (Bone + Wood), Desert Byakugan (Byakugan + Sand), Glacier Tide (Tsunami + Ice) or Twin Sight (Sharingan + Byakugan). The kid's card shows it. Play on as them and it wakes between 8 and 16: both bloodlines awaken, you learn its A-rank jutsu, and at level 40 its S-rank jutsu (🧬 Mutation branch in your clan tree).

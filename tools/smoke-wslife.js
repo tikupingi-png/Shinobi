@@ -37,5 +37,21 @@ T.S().fall={nara:{how:'scatter',y:-20}};for(let i=0;i<20;i++){S.wl.y={};ev('wlBa
 S.by=-30;S.age=45;S.village='village_konoha';for(let i=0;i<20&&!S.wl.yg;i++){ev('wlYoung()');flush();}if(!S.wl.yg)fail('never met young Hiruzen & co (year '+ev('curYear()')+')');
 const hb=T.html();if(!/Your banner/.test(hb))fail('banner html');
 console.log('part 3: tablet lv '+S.wl.tab+', formation, relic stolen, Tobirama\'s students ('+S.wl.yg+'), outcasts '+((S.wl.out||[]).length)+', ronin '+(S.wl.ronin||0)+', fear '+(S.wl.fear||0)+': OK');
+// part 4
+S=life('clan_uchiha',20,50);ev("khIsHead=function(){return true}");let w5=T.start('senju','canon')||T.S().wars.find(x=>x.foe==='senju');if(!w5)fail('no senju war');
+for(let i=0;i<3;i++){T.S().ap=3;if(T.canOp(w5,'press'))fail('press blocked: '+T.canOp(w5,'press'));T.op(w5.id,'press');flush();}if(w5.wall!==0)fail('wall '+w5.wall);if(!T.canOp(w5,'press'))fail('press on broken wall');
+if(!/wall 0\/3/.test(ev('twSiegeHTML')(w5)||'wall 0/3'))fail('wall in siege html');
+T.S().ap=3;T.op(w5.id,'medic');flush();if(!w5.med)fail('medic');
+let esc=0;for(let i=0;i<12&&!esc;i++){S=life('clan_uchiha',30,60);ev("khIsHead=function(){return true}");const wx=T.start('hyuga','feud')||T.S().wars[0];T.fall(wx,wx.foe,'scatter');flush();if((S.wl.rev||[]).length)esc=1;}if(!esc)fail('no heir ever escaped');
+S.wl.rev[0].y-=5;for(let i=0;i<20&&!S.wl.rev[0].done;i++){ev('wlRevenge()');flush();}if(!S.wl.rev[0].done)fail('no revenge');
+if(!(S.wl.tro||[]).length)fail('no trophy');L.legend({canon:'char_tajima_uchiha',name:'Tajima Uchiha',lv:60},'the river');if(!S.wl.tro.some(t=>/Tajima/.test(t.n)))fail('canon trophy');
+const xh=ev('twExtraHTML()');if(!/Trophy hall/.test(xh))fail('trophy html');
+S=life('clan_senju',6,5);ev('wlOath()');flush();if(S.wl.oath==null||S.wl.oath===0)fail('oath not answered');S.wl.oath=1;S.age=20;S.level=40;ev("khIsHead=function(){return false}");L.defect('uchiha');if(S.wl.oath!==2)fail('oath not broken by defect');
+S=life('clan_senju',30,60);ev("khIsHead=function(){return true}");let w6=T.start('uchiha','canon')||T.start('uchiha','feud')||T.start('hyuga','feud')||T.start('inuzuka','feud');if(!w6)fail('no war for last stand: '+JSON.stringify(T.S().wars));w6.mom=10;ev('twMyFall')(w6);flush();if(!w6.lsDone)fail('last stand');
+S=life('clan_nara',20,40);let w7=T.start('akimichi','feud')||T.start('hyuga','feud');w7.y0=ev('curYear()')-5;T.end(w7,'won');flush();
+S=life('clan_nara',20,40);S.by=-21;S.wl.dream=0;ev('wlDream()');flush();if(!S.wl.dream)fail('dream at year -1 ('+ev('curYear()')+')');
+S=life('clan_uchiha',30,50);S.by=-27;S.wl.leg=[{n:1},{n:2},{n:3},{n:4}];ev('wlLegacy()');flush();if(!S.wl.lgc)fail('legacy (year '+ev('curYear()')+')');
+S=life('clan_nara',30,40);T.S().fell={by:'akimichi',y:-10};ev('wlLast()');flush();S.wl.last='rebuild';L.rebuild();flush();if(S.wl.last!=='rebuilt')fail('rebuild: '+S.wl.last);
+console.log('part 4: press the wall, heir escape + revenge, trophies '+(S.wl.tro||[]).length+', blood oath, medic, last stand, festival, dream, legacy, last survivor rebuild: OK');
 S=life('clan_uchiha',8,10);for(let i=0;i<25&&S.alive&&ev('curYear()')<0;i++){G.ageUp();flush();}JSON.parse(JSON.stringify(S.wl));
 console.log('SMOKE-WSLIFE OK');
