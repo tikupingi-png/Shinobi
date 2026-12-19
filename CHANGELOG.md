@@ -1,3 +1,13 @@
+## v0.5.143 — Warring States life, part 2: politics (ideas 10-13, 25, 29, 32-34)
+- ✉️ Secret letters with an enemy clan's child (age 9–16): write back, meet in secret, and later plan peace between your clans. Your friend warns you before their clan attacks. If your clan finds the letters, your standing drops.
+- 🏳️ Defect to another clan (War tab, not as clan head): you fight under their banner on the map, your old clan puts a price on your head, and bounty hunters come for you. Title "Turncoat".
+- 🏯 The Daimyō's court: bow (contracts pay a bit more), flatter (much more, or the court laughs), or insult him (no contracts for 5 years, but everyone knows your name).
+- 💔 Marriage scandals: the political marriages that sealed peace can fall apart. Cover it up, apologise, or defend your honour, and the old feud (even a war) is back.
+- 🕵️ A spy in your own family: catch a sibling spying for the enemy. Expose them (exile), turn them into a double agent (an agent in the enemy's land), or stay silent.
+- ⚔️ Clan civil war: two heirs fight for the headship. Back one, or claim it yourself in a duel (LV 30+, 18+). Morale drops in every war while it lasts.
+- 🩸 Blood debts: someone saves your life in a war, and years later they call the debt in. Pay with a fight or ryō, or refuse and become a "Debt Breaker".
+- 🥷 Assassin clans for hire (clan head war action): the price follows the rival head's strength, Apex heads can't be killed this way, and the assassins may turn on you.
+
 ## v0.5.142 — Warring States life, part 1 (ideas 1-9, 24)
 - 🥋 Training camps (age 6–12): spar with clan kids while the head watches. Win 3 times to become Camp Champion.
 - 🩸 Your first kill is a scene that changes you: go cold (+5% attack in clan wars), cry where nobody sees (kind), or pray for them.

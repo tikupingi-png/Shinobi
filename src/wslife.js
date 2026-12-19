@@ -96,7 +96,81 @@ var _wlXH=twExtraHTML;twExtraHTML=function(){var h=_wlXH.apply(this,arguments),w
   if(c.use==='chip')h+=act('tw','kid|'+i+'|peace','🕊️ Give '+esc(c.n.split(' ')[0])+' back for peace','Ends the war with the '+esc(twCN(c.k)))+act('tw','kid|'+i+'|ransom','💰 Ransom '+esc(c.n.split(' ')[0]),'Their clan pays to get the child back');});h+='</div>';}
   if(wl&&wl.fkT)h+='<div class="muted">🩸 Since your first kill: '+({cold:'🧊 cold (+5% attack in clan wars)',kind:'😢 kind',pious:'⛩️ at peace with the dead'}[wl.fkT])+'</div>';return h;};
 TW_ACTX.merc=function(p){wlBuyMerc(p[1],p[2]);};TW_ACTX.kid=function(p){wlKidBack(+p[1],p[2]);};
-function wlYear(){if(!S||!S.alive)return;wlS();wlLegYear();if(!wlWS())return;wlCamp();wlFamine();wlEyeHunt();(twS().wars||[]).forEach(function(w){if(!w.end){wlMercYear(w);wlTruce(w);}});}
+/* ===== part 2: politics — secret letters (10), defecting (11), daimyō court (12), failing peace marriages & scandals (13, 32),
+   a spy in your own family (25), clan civil war over the headship (33), blood debts (34), assassin clans (29) ===== */
+// 10. secret letters with an enemy clan's child
+function wlPen(){var wl=wlS();if(!wlWS()||S.age<9||S.age>16||wl.pen||R()>0.18)return;var k=wlMyFoe(true),cid=twCid(k),en=null;try{if(window.WS&&WS.foe)en=WS.foe(cid,true);}catch(e){}if(!en||!en.name)return;
+  wlMod('✉️ A letter in a hollow tree','Tucked into a hollow tree on the border you find a letter: "Whoever reads this: I am tired of the war. — '+en.name.split(' ')[0]+'". The handwriting is a child\u2019s. The crest on the wax is the '+twCN(k)+'.',[
+   {text:'✉️ Write back',fn:function(){wl.pen={k:k,n:en.name,cid:en.cid||null,b:20,y:curYear(),n2:1};wlLog('✉️ You wrote back to '+en.name+' of the '+twCN(k)+'. A secret only the two of you know.','good');}},
+   {text:'🗣️ Hand it to your clan elders',fn:function(){S.clanStanding=clamp((S.clanStanding||40)+4,0,100);wlLog('🗣️ You gave the letter to the elders. They set a trap at the hollow tree.');}},
+   {text:'🔥 Burn it',fn:function(){wlLog('🔥 You burned the letter.');}}]);}
+function wlPenYear(){var p=S&&S.wl&&S.wl.pen;if(!p||p.end||!wlWS())return;p.n2++;
+  if(R()<0.12){p.end='found';S.clanStanding=clamp((S.clanStanding||40)-12,0,100);wlLog('😨 Your clan found your letters to '+p.n+'. The elders are furious; you are watched now.','bad');return;}
+  var ch=[{text:'✉️ Keep writing',fn:function(){p.b=Math.min(100,p.b+10);wlLog('✉️ Another letter to '+p.n+' (friendship '+p.b+').');}}];
+  if(p.b>=40)ch.push({text:'🤝 Meet in secret',fn:function(){p.b=Math.min(100,p.b+15);p.met=1;S.happiness=clamp((S.happiness||50)+5,0,100);wlLog('🤝 You met '+p.n+' at the border at night. Two kids from enemy clans, laughing.','good');}});
+  if(p.b>=60&&S.age>=14)ch.push({text:'🕊️ Plan peace between your clans',fn:function(){var w=twAt(p.k);if(R()<0.4+p.b/250){if(w)twEnd(w,'peace');twGwSet(p.k,'Truce');p.peace=curYear();wlLog('🕊️ You and '+p.n+' talked your clans into a truce. Nobody knows it started with letters.','good');}else wlLog('🕊️ The elders on both sides laughed at the idea. Not yet.');}});
+  ch.push({text:'🛑 Stop writing',fn:function(){p.end='stop';}});wlMod('✉️ Letters to '+p.n,'Your secret friend in the '+twCN(p.k)+' writes again.',ch);}
+// the friend warns you before attacks and won't fight you
+var _wlStart=twStart;twStart=function(foe,why,o){var p=S&&S.wl&&S.wl.pen;if(p&&!p.end&&p.k===foe&&p.b>=50){o=o||{};o.mom=Math.max(o.mom||50,56);}var w=_wlStart.apply(this,arguments);if(w&&p&&!p.end&&p.k===foe&&p.b>=50)twLog(w,'✉️ '+p.n+' warned you in a letter before the war began.','good');return w;};
+// 11. defecting to another clan
+function wlDefCan(){if(!wlWS())return 'Only in the Warring States';if(S.age<14)return '14+';if(twRole()==='head')return 'A clan head cannot defect (step down first)';var d=S.wl&&S.wl.def;if(d&&d.y===curYear())return 'You just changed banners';return '';}
+function wlDefect(k){var why=wlDefCan();if(why){toast(why);return;}var wl=wlS(),from=gwMine(),fn=twCN(from);if(k===from)return;var prev=wl.def;wl.def={to:k,from:prev?prev.from:from,y:curYear(),n:(prev?prev.n:0)+1};
+  (twS().wars||[]).slice().forEach(function(w){twEnd(w,'peace');});twGwSet(from,'Feud');S.rep=(S.rep||0)-5;wl.price=Math.round(({apex:30000,kage:20000,elite:12000,normal:6000}[gwClan(from).tr]||6000)*(0.8+R()*0.4)/100)*100;
+  S.titles=S.titles||[];if(S.titles.indexOf('Turncoat')<0)S.titles.push('Turncoat');wlLog('🏳️ You left the '+fn+' and now fight under the '+twCN(k)+' banner. The '+fn+' put a price of '+fmt(wl.price)+' ryō on your head.','bad');wlTl('🏳️ Defected from the '+fn+' to the '+twCN(k)+'.','bad');try{GWV.dirty=2;}catch(e){}}
+var _wlMine=gwMine;gwMine=function(){var d=S&&S.wl&&S.wl.def;if(d&&d.to&&curYear()<0&&GW_CL[d.to])return d.to;return _wlMine.apply(this,arguments);};GW_API.mine=gwMine;
+function wlHunters(){var wl=S&&S.wl;if(!wl||!wl.def||!wl.price||!wlWS()||R()>0.35)return;var f=wl.def.from,en=twEnemy(f,{lv:2});
+  wlMod('🗡️ Bounty hunters','Two hunters from the '+twCN(f)+' found you. The price on your head is '+fmt(wl.price)+' ryō.',[{text:'⚔️ Fight',fn:function(){wlFight('Hunters from your old clan',en,function(){wl.price=Math.round(wl.price*1.15/100)*100;wlLog('🗡️ You killed the hunters your old clan sent. The price on your head went up.','info');},null,{lethal:true,dc:0.05,cause:'Killed by bounty hunters from your old clan'});}},
+   {text:'💰 Pay them off (half the price)',fn:function(){var c=Math.round(wl.price/2);if((S.ryo||0)>=c){S.ryo-=c;wlLog('💰 You paid the hunters to go home and lie.');}else wlLog('💰 You could not pay. They will be back.','bad');}}]);}
+// 12. the daimyō court
+function wlCourt(){if(!wlWS()||S.age<16||R()>0.15||!wlOnce('court',2))return;var wl=wlS(),dm=pickA(Object.keys(TW_DM).slice(0,5));
+  wlMod('🏯 The '+TW_DM[dm]+'\u2019s court','You are summoned to the '+TW_DM[dm]+'\u2019s court with other clan envoys. Silk, incense, and a lord who likes to be adored.',[
+   {text:'🙇 Bow deeply',fn:function(){wl.court=1.15;wlLog('🙇 You bowed and kept quiet. Your clan\u2019s next contract will pay a little more.');}},
+   {text:'🎐 Flatter the lord',fn:function(){if(R()<0.55){wl.court=1.4;wlLog('🎐 The Daimyō loved your poem about his eyebrows. Your clan\u2019s contracts pay much more now.','good');}else{wl.court=0.8;wlLog('🎐 Your flattery was so obvious the whole court laughed. Contracts pay less for a while.','bad');}}},
+   {text:'😤 Insult him to his face',fn:function(){wl.court=0;wl.courtY=curYear();S.rep=(S.rep||0)+6;S.titles=S.titles||[];if(S.titles.indexOf('The One Who Spat at the Daimyō')<0)S.titles.push('The One Who Spat at the Daimyō');wlLog('😤 You told the Daimyō what the clans think of him. No contracts for five years, but every warrior in the land knows your name.','bad');}}]);}
+var _wlOffer=twOffer;twOffer=function(){var wl=S&&S.wl;if(wl&&wl.court===0&&curYear()-(wl.courtY||-999)<5)return null;var o=_wlOffer.apply(this,arguments);if(o&&wl&&wl.court){o.pay=Math.round(o.pay*wl.court/100)*100;if(o.rv)o.rv.pay=Math.round(o.rv.pay*wl.court/100)*100;}return o;};
+// 13 + 32. peace marriages that fail, alliances broken by scandal
+function wlScandal(){if(!wlWS()||!S.cdp||!S.cdp.r||R()>0.1)return;var L=Object.keys(S.cdp.r).filter(function(c){var r=S.cdp.r[c];return r.mb&&(r.st==='truce'||r.st==='ally');});if(!L.length||!wlOnce('scan',3))return;
+  var c=pickA(L),k=twGwKey(c),nm=cname(c),what=pickA(['the bride was caught with a lover from your clan','the groom insulted the bride\u2019s father at the wedding feast','the bride ran home and says she was mistreated','a child of the marriage died, and each clan blames the other']);
+  wlMod('💔 A marriage scandal','The marriage that sealed your peace with the '+nm+' is falling apart: '+what+'.',[
+   {text:'💰 Cover it up (5,000 ryō)',fn:function(){if((S.ryo||0)>=5000){S.ryo-=5000;wlLog('💰 Gifts and quiet words saved the marriage pact with the '+nm+'.');}else{wlBreakPact(c,k,nm);}}},
+   {text:'🙇 Apologise publicly',fn:function(){if(R()<0.6){cdpRel(c,-10);S.rep=(S.rep||0)-3;wlLog('🙇 Your clan apologised. The '+nm+' accepted, coldly.');}else wlBreakPact(c,k,nm);}},
+   {text:'😤 Defend your clan\u2019s honour',fn:function(){wlBreakPact(c,k,nm);}}]);}
+function wlBreakPact(c,k,nm){try{var r=S.cdp.r[c];r.mb=0;r.oath=false;cdpSet(c,'feud');}catch(e){}if(k){twGwSet(k,'Feud');if(R()<0.5)twStart(k,'feud',{});}wlLog('💔 The marriage pact with the '+nm+' is broken. The old feud is back.','bad');}
+// 25. a spy in your own family
+function wlSpySib(){if(!wlWS()||S.age<14||R()>0.06||!(twS().wars||[]).length||!wlOnce('sibspy',8))return;var sib=(S.fam||[]).filter(function(f){return f&&f.alive!==false&&f.sib;});if(!sib.length)return;var sb=pickA(sib),w=pickA(twS().wars),f=twCN(w.foe);
+  wlMod('🕵️ A spy in the family','You follow '+sb.name+' at night and watch them hand a letter to a '+f+' scout. Your own '+(sb.sex==='f'?'sister':'brother')+' is spying for the enemy.',[
+   {text:'⚖️ Expose them to the clan',fn:function(){sb.alive=false;sb.exiled=1;sb.role=(sb.role||'')+' (exiled as a traitor)';twShift(w,6,'The traitor in your clan was found');S.happiness=clamp((S.happiness||50)-12,0,100);wlLog('⚖️ You exposed '+sb.name+'. They were exiled from the clan. Your mother will not look at you.','bad');}},
+   {text:'🔁 Turn them into a double agent',fn:function(){var t=gwBuild().tiles.filter(function(x){return gwOwner(x.id)===w.foe;});if(t.length){var g=twG();g.spy[pickA(t).id]=curYear();}sb.rel=clamp((sb.rel||50)+10,0,100);twShift(w,5,sb.name+' now feeds the '+f+' lies');wlLog('🔁 '+sb.name+' now works for you, feeding the '+f+' false reports.','good');}},
+   {text:'🤐 Say nothing',fn:function(){w.spySib=1;wlLog('🤐 You kept your sibling\u2019s secret. The '+f+' always seem to know where your clan will be.','bad');}}]);}
+// 33. clan civil war over the headship
+function wlCivil(){if(!wlWS()||S.age<12||R()>0.04||!wlOnce('civ',10))return;var me=S.age>=18&&(S.level||1)>=30&&!(typeof khIsHead==='function'&&khIsHead());var a=wlKin()(false),b=wlKin()(false);if(a.name===b.name)b=genEnemy('B',{});
+  var ch=[{text:'Back '+a.name,fn:function(){wlCivEnd(R()<0.5?a.name:b.name,a.name);}},{text:'Back '+b.name,fn:function(){wlCivEnd(R()<0.5?a.name:b.name,b.name);}}];
+  if(me)ch.unshift({text:'⚔️ Claim the headship yourself (duel)',fn:function(){wlFight('Duel for the headship',a,function(){S.clanStanding=clamp((S.clanStanding||40)+20,0,100);S.titles=S.titles||[];if(S.titles.indexOf('Clan Heir')<0)S.titles.push('Clan Heir');try{if(S.ws)S.ws.claim=curYear();}catch(e){}wlLog('⚔️ You beat '+a.name+' and the elders named you heir. The clan civil war is over.','good');},function(){S.clanStanding=clamp((S.clanStanding||40)-15,0,100);wlLog('⚔️ '+a.name+' beat you and took the heir\u2019s seat. You are watched now.','bad');},{lethal:false});}});
+  (twS().wars||[]).forEach(function(w){w.mor=clamp(w.mor-10,0,100);});
+  wlMod('⚔️ Clan civil war','Two heirs claim the headship of your clan: '+a.name+' and '+b.name+'. Clansmen take sides and blood is spilled inside the compound. (Morale −10 in every war.)',ch);}
+function wlCivEnd(win,backed){var ok=win===backed;S.clanStanding=clamp((S.clanStanding||40)+(ok?10:-10),0,100);wlLog('⚔️ The civil war is over: '+win+' won.'+(ok?' You backed the winner.':' You backed the loser.'),ok?'good':'bad');}
+// 34. blood debts
+function wlDebt(){var wl=wlS();if(!wlWS()||S.age<12)return;
+  if(!wl.debt&&(twS().wars||[]).length&&R()<0.1){var al=null;try{if(window.WS&&WS.foe)al=WS.foe(S.clan,S.age<16);}catch(e){}if(!al||!al.name)return;wl.debt={n:al.name,y:curYear()};wlLog('🩸 '+al.name+' threw themselves between you and a blade that would have killed you. You owe them a blood debt.','info');return;}
+  var d=wl.debt;if(d&&!d.done&&curYear()-d.y>=2&&R()<0.4){wlMod('🩸 '+d.n+' calls in the blood debt',d.n+' comes to you at night. "You owe me your life. Now I need something."',[
+    {text:'🩸 Pay the debt (help them in a duel)',fn:function(){var en=twEnemy(wlMyFoe(false),{});wlFight('Paying a blood debt',en,function(){d.done='paid';S.rep=(S.rep||0)+3;wlLog('🩸 You fought '+en.name+' for '+d.n+'. The blood debt is paid.','good');},function(){d.done='paid';wlLog('🩸 You lost, but you came. '+d.n+' calls the debt paid.');},{lethal:true});}},
+    {text:'💰 Pay in ryō (8,000)',fn:function(){if((S.ryo||0)>=8000){S.ryo-=8000;d.done='paid';wlLog('💰 '+d.n+' took the money. Something between you is broken.');}else{d.done='broken';wlBrokeDebt(d);}}},
+    {text:'🚫 Refuse',fn:function(){d.done='broken';wlBrokeDebt(d);}}]);}}
+function wlBrokeDebt(d){S.rep=(S.rep||0)-6;S.titles=S.titles||[];if(S.titles.indexOf('Debt Breaker')<0)S.titles.push('Debt Breaker');wlLog('🚫 You refused '+d.n+'\u2019s blood debt. Word spreads.','bad');}
+// 29. assassin clans for hire
+TW_OPS.hire={r:['head'],e:'🥷',n:'Hire assassins for their clan head',d:'A clan of assassins for hire. The stronger the head, the more it costs, and they might turn on you.'};
+function wlHireCost(k){return {apex:60000,kage:30000,elite:15000,normal:8000}[gwClan(k).tr]||8000;}
+TW_OPF.hire=function(w){var k=w.foe,c=wlHireCost(k),f=twCN(k);if((S.ryo||0)<c){toast('Needs '+fmt(c)+' ryō');twS().ap++;return;}S.ryo-=c;var hd=null;try{hd=gwHead(k);}catch(e){}var tier=(hd&&hd.tr)||gwClan(k).tr;
+  if(R()<0.2){var en=genEnemy('A',{});en.name='an assassin you hired';wlLog('🥷 The assassins took your money, and the '+f+'\u2019s money, and came for you.','bad');wlFight('Your own assassins turn on you',en,function(){wlLog('🥷 You killed the assassin who came for you.');},null,{lethal:true,dc:0.05});return;}
+  if(tier==='apex'||R()>({kage:0.3,elite:0.5,normal:0.65}[tier]||0.5)){twShift(w,-3,'The assassins failed against the '+f+' head');return;}
+  if(hd&&hd.id){try{if(typeof ksKill==='function')ksKill(hd.id,hd.n);else{S.killed=S.killed||{};S.killed[hd.id]=curYear();}}catch(e){S.killed=S.killed||{};S.killed[hd.id]=curYear();}}
+  try{twG().hd[k]=null;}catch(e){}w.fm=clamp(w.fm-25,0,100);twShift(w,15,'Your hired assassins killed '+((hd&&hd.n)||'the '+f+' clan head'));w.blood=1;};
+function wlDefHTML(){if(!wlWS()||twRole()==='head'||S.age<14)return '';var wl=S.wl||{},me=gwMine(),L=Object.keys(GW_CL).filter(function(k){return k!==me&&gwClan(k).nat===gwClan(me).nat&&!twFallen(k);}).slice(0,6);
+  return '<h3>🏳️ Change banners</h3><div class="card muted">'+(wl.def?'You fight for the '+esc(twCN(wl.def.to))+' (born '+esc(twCN(wl.def.from))+'). Price on your head: '+fmt(wl.price||0)+' ryō.':'Defect to another clan: your old clan puts a price on your head and sends hunters.')+'<div>'+L.map(function(k){return '<button class="chip actchip" data-a="tw" data-g="def|'+k+'">'+esc(twCN(k))+'</button>';}).join(' ')+'</div></div>';}
+TW_ACTX.def=function(p){wlDefect(p[1]);};
+var _wlXH2=twExtraHTML;twExtraHTML=function(){var h=_wlXH2.apply(this,arguments);try{var p=S.wl&&S.wl.pen;if(p)h+='<div class="muted">✉️ Secret letters with '+esc(p.n)+' ('+esc(twCN(p.k))+'): '+(p.end==='found'?'found out by your clan':p.end?'stopped':'friendship '+p.b)+'</div>';
+  if(S.wl&&S.wl.debt&&!S.wl.debt.done)h+='<div class="muted">🩸 You owe '+esc(S.wl.debt.n)+' a blood debt.</div>';h+=wlDefHTML();}catch(e){}return h;};
+function wlYear(){if(!S||!S.alive)return;wlS();wlLegYear();if(!wlWS())return;wlCamp();wlFamine();wlEyeHunt();wlPen();wlPenYear();wlHunters();wlCourt();wlScandal();wlSpySib();wlCivil();wlDebt();(twS().wars||[]).forEach(function(w){if(!w.end){wlMercYear(w);wlTruce(w);}});}
 var _wlAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_wlAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{wlYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
-var WL={S:wlS,year:wlYear,camp:wlCamp,firstKill:wlFirstKill,funeral:wlFuneral,famine:wlFamine,truce:wlTruce,night:wlNightRaid,kidnap:wlKidnap,kidBack:wlKidBack,buyMerc:wlBuyMerc,legend:wlLegend,eyeHunt:wlEyeHunt,scroll:wlScroll};
+var WL={S:wlS,year:wlYear,camp:wlCamp,firstKill:wlFirstKill,funeral:wlFuneral,famine:wlFamine,truce:wlTruce,night:wlNightRaid,kidnap:wlKidnap,kidBack:wlKidBack,buyMerc:wlBuyMerc,legend:wlLegend,eyeHunt:wlEyeHunt,pen:wlPen,penYear:wlPenYear,defect:wlDefect,hunters:wlHunters,court:wlCourt,scandal:wlScandal,spySib:wlSpySib,civil:wlCivil,debt:wlDebt,scroll:wlScroll};
 window.WL=WL;TW_API.end=twEnd;TW_API.fight=TW_API.fight;if(window.ShinobiLife)window.ShinobiLife.wl=WL;
