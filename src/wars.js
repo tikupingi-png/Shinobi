@@ -39,7 +39,7 @@ function wFight(sp){if(wSpy)wSpy({combatSpec:sp});fight(sp);}
 function wClamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,n)):0;}
 /* old saves: the pre-founding era is gone; a life that would still be before year 0 moves to year 0 (Founding era). Wrapped round fixTimeline so every load/age-up passes here. */
 function wMapEra(s){if(!s||typeof s!=='object')return s;var by=Number(s.by),age=Number(s.age);if(!isFinite(age))age=0;
-  if(s.by!=null&&(!isFinite(by)||by+age<0)){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
+  if(s.by!=null&&(!isFinite(by)||(by+age<0&&!(s.ws&&s.ws.on&&by>=-19)))){s.by=-age;{if(Array.isArray(s.log))s.log.push({a:s.age,t:'📅 The era before Konoha no longer exists; your life now begins in the Founding era (year 0).',c:'info'});}}
   return s;}
 if(typeof fixTimeline==='function'&&!fixTimeline.ww){var wFix0=fixTimeline;fixTimeline=function(s){wMapEra(s);return wFix0(s);};fixTimeline.ww=1;}
 function wEnsure(s){s=s||S;if(!s)return s;

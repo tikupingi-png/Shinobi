@@ -18,11 +18,11 @@ if(!W||!W.decide)fail('SLWars.decide missing');
 const alive=(id,y)=>{const t=G.TL[id];return !!t&&y>=t[0]&&y<=t[1];};
 const [w1,w2,w3]=W.list;
 // 1. no Warring States anywhere in the built index, no era before the Founding era
-if(/Warring States/i.test(html))fail('"Warring States" text still in the built index');
-if(G.ERA_PICK.some(e=>e.by<0||/warring/i.test(e.n)))fail('era picker has a pre-founding / Warring option');
-for(let y=-60;y<0;y++)if(G.eraName(y)!=='Founding era')fail('year '+y+' label '+G.eraName(y));
-G.newLife({name:'X',clan:'clan_senju',village:'village_konoha',by:-40});if(G.curYear()!==0||G.state().by!==0)fail('life started before year 0: '+G.curYear());
-console.log('tl3 1: no "Warring States" in the built index; nothing before the Founding era (picker, labels, newLife clamp): OK');
+// v0.5.117: Tiku asked for the Warring States era back (sengoku.js): one start option at year -19, nothing earlier
+if(G.ERA_PICK.filter(e=>e.by<0).length!==1||G.ERA_PICK[0].by!==-19||!/warring/i.test(G.ERA_PICK[0].n))fail('era picker should have exactly one Warring States start at -19');
+for(let y=-60;y<0;y++)if(G.eraName(y)!=='Warring States era')fail('year '+y+' label '+G.eraName(y));
+G.newLife({name:'X',clan:'clan_senju',village:'village_konoha',by:-40});if(G.curYear()!==-19||G.state().by!==-19)fail('life started before year -19: '+G.curYear());
+console.log('tl3 1: one Warring States start at -19, labels, newLife clamp: OK');
 // 2. three wars on the year scale, each with its own label; interwar labels between them
 if(W.list.length!==3||![w1,w2,w3].every((w,i)=>w.n===['First','Second','Third'][i]+' Shinobi World War'))fail('war list '+JSON.stringify(W.list));
 if(!(w1.s>=0&&w1.e<=32&&w1.s<w1.e))fail('WW1 outside Hashirama-Tobirama era '+w1.s+'-'+w1.e);

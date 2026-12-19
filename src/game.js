@@ -191,7 +191,7 @@ function baseState(name,clan,village){
 }
 function newLife(o){
   var c = CLAN[o.clan], fam=c.fam||{};
-  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(0,o.by); /* tl3: no era before the Founding era */ S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
+  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(-19,o.by); /* v0.5.117: the Warring States era (sengoku.js) starts at year -19; nothing earlier */ if(S.by<0)S.ws={on:1}; S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
   var both = o.clan!=='clanless' && R()<(fam.p_both!=null?fam.p_both:0.6);
   S.purity = o.clan==='clanless'?0:(both?100:60);
   if(o.clan!=='clanless')S.blood[o.clan]=S.purity;
@@ -500,9 +500,9 @@ function ageUp(){
   famYear();
   if(window.earlyFamily)earlyFamily();
   // phases
-  if(S.age===6){S.rank='student';log('🏫 You entered the Ninja Academy.','info');}
+  if(S.age===6){S.rank='student';log(wsOn()?'⚔️ You are old enough to follow the clan to the battlefield. You are now a Battlefield Initiate.':'🏫 You entered the Ninja Academy.','info');}
   if(window.earlyAcademy)earlyAcademy();
-  if(S.rank==='student')gainXP(PROG.academyXP(),'Academy lessons');
+  if(S.rank==='student')gainXP(PROG.academyXP(),wsOn()?'clan war training':'Academy lessons');
   else if(RANK_IDX[S.rank]>=2)gainXP(PROG.yearXP(),'a year of service');
   if(S.age>=RANK_RULES.genin.age&&S.rank==='student')graduation();
   checkPromotions();
@@ -972,6 +972,7 @@ function afterModalChoice(){
 /*__SENJU__*/
 /*__ALLYCARD__*/
 /*__SQUAD__*/
+/*__SENGOKU__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
