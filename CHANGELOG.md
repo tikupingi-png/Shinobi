@@ -1,3 +1,7 @@
+## v0.5.141 — Heir space-time affinity repair
+- 🌌 Old saves: any heir with Namikaze blood who lost space-time affinity when becoming the heir (by Switch to child or after a death) gets it back, whatever clan name they took.
+- Checked: Switch to child keeps the gifted Mangekyō and its Mangekyō/Susanoo skill tree, under an Uchiha or a Namikaze name.
+
 ## v0.5.140 — Eye transplants keep your child's space-time affinity
 - 🌌 Space-time affinity now belongs to the child, not to the clan name or the eyes. Every kid rolls it once from their blood and from you (Namikaze blood + your affinity = almost always), and it shows on the kid's card.
 - 👁️ Giving a child an eye (e.g. Naka's Mangekyō) adds its powers on top: when you Continue as that child, they keep their affinity, their own bloodline and trees, AND the gifted eyes.

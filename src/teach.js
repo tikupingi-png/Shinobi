@@ -307,8 +307,8 @@ var NZ_GATE_EVERY=5;
   c.nodes.forEach(function(n){if(n.id==='st_tr_namikaze_yellow_flash_feint')n.requires=['st_namikaze_flash_step'];});
   try{SL_FTG.push('tq_sg_ftg_mark','tq_sg_ftg_slash','tq_sg_ftg_barrier','tq_tr_namikaze_guiding_thunder','tq_nz_short_blink','tq_nz_space_swap','tq_nz_return_mark');}catch(e){}
   try{FIGHT_END.tq_nz_ancestor_gate=1;}catch(e){}})();
-function nzS(){if(!S)return null;if(!S.nz||typeof S.nz!=='object'){S.nz={fc:0,gate:null,v2:1};S.nz.aff=nzRoll(S.clan,S);}var z=S.nz;
-  if(!z.v2){z.v2=1;try{if(!z.aff&&(S.gen||1)>1&&S.clan!=='clan_namikaze'&&((S.blood||{}).clan_namikaze||0)>=30){z.aff=1;log('🌌 Your Namikaze blood’s space-time affinity is back (it was lost when you took another clan’s name).','good');}}catch(e){}}
+function nzS(){if(!S)return null;if(!S.nz||typeof S.nz!=='object'){S.nz={fc:0,gate:null,v2:1,v3:1};S.nz.aff=nzRoll(S.clan,S);}var z=S.nz;
+  if(!z.v3){z.v3=1;try{if(!z.ih&&!z.aff&&(S.gen||1)>1&&((S.blood||{}).clan_namikaze||0)>=30){z.aff=1;log('🌌 Your Namikaze blood’s space-time affinity is back (it was lost when you became the heir).','good');}}catch(e){}z.v2=1;}
   return z;}
 function nzRoll(clan,s){var b=(s&&s.blood)||{},nm=clan==='clan_namikaze'||(b.clan_namikaze||0)>=30,uz=clan==='clan_uzumaki'||(b.clan_uzumaki||0)>=30;return R()<(nm?0.75:uz?0.08:0.03)?1:0;}
 /* v0.5.140 (Tiku): affinity is part of the child, not of the clan they pick or the eyes they get. Kids roll it once (k.nzAff) from their
@@ -319,7 +319,7 @@ function nzKid(k){if(!k||!S)return 0;if(k.nzAff==null){var z=nzS();k.nzAff=nzKid
 function nzKidsSync(){var z=nzS();if(!z)return;(S.kids||[]).forEach(function(k){if(k.nzAff==null)k.nzAff=nzKidRoll(k,!z.kv);});z.kv=1;}
 function nzAff(){var z=nzS();return !!(z&&z.aff);}
 var _nzCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).filter(function(x){return x.id===kidId;})[0],a=k?nzKid(k):null;var r=_nzCont.apply(this,arguments);
-  try{if(r&&a!=null&&S&&k&&S.name===k.name){S.nz={fc:0,gate:null,v2:1,kv:1,aff:a};if(a)log('🌌 You keep your space-time affinity'+(S.clan==='clan_namikaze'?'':', whatever name you carry')+'.','good');}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+  try{if(r&&a!=null&&S&&k&&S.name===k.name){S.nz={fc:0,gate:null,v2:1,v3:1,kv:1,ih:1,aff:a};if(a)log('🌌 You keep your space-time affinity'+(S.clan==='clan_namikaze'?'':', whatever name you carry')+'.','good');}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 try{famAPI.continueAs=continueAs;}catch(e){}
 var _nzFam=famPeopleHTML;famPeopleHTML=function(){var h=_nzFam.apply(this,arguments);try{if(S){nzKidsSync();(S.kids||[]).forEach(function(k){if(!k.alive||!k.nzAff)return;
   var re=new RegExp('(data-a="kidtime" data-g="'+k.id+'")');var i=h.search(re);if(i<0)return;var j=h.lastIndexOf('<button',i);if(j<0)return;h=h.slice(0,j)+'<span class="chip">🌌 space-time affinity</span> '+h.slice(j);});}}catch(e){if(window.SL_DEBUG)throw e;}return h;};
