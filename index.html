@@ -7044,7 +7044,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.131';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.132';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -18263,7 +18263,18 @@ function gwBuild(){if(GW)return GW;var rnd=gwRng(20261219),K=GW_K,polys={},land=
   var co=tiles.filter(function(t){return t.coast;});co.forEach(function(a){co.forEach(function(b){if(a.i<b.i&&a.nb.indexOf(b.id)<0){var dx=a.cx-b.cx,dy=a.cy-b.cy;if(dx*dx+dy*dy<38*38){a.nb.push(b.id);b.nb.push(a.id);a.sea=1;b.sea=1;}}});});
   var byId={};tiles.forEach(function(t){byId[t.id]=t;});
   GW={tiles:tiles,byId:byId,seeds:seeds,nLand:nLand,grid:grid,G:G,rnd:rnd};
-  gwNames();gwLandmarks();gwTerrain();gwClans();return GW;}
+  gwNames();gwLandmarks();gwTerrain();gwClans();gwSeaLanes();return GW;}
+/* v0.5.132 long sea lanes: every island cluster (Whirlpools, the Water archipelago, Lightning/Snow/Waves isles) gets symmetric crossings
+   from its nearest coastal tiles so island clans can invade the mainland and vice versa. Added after gwClans so starting borders never move. */
+function gwSeaLanes(){var T=GW.tiles,cid={},n=0;T.forEach(function(t){if(cid[t.id]!=null)return;var st=[t];cid[t.id]=n;while(st.length){var q=st.pop();q.nb.forEach(function(id){if(cid[id]==null){cid[id]=n;st.push(GW.byId[id]);}});}n++;});
+  GW.lanes=[];if(n<2)return;var sz={};T.forEach(function(t){sz[cid[t.id]]=(sz[cid[t.id]]||0)+1;});var main=0;Object.keys(sz).forEach(function(c){if(sz[c]>sz[main])main=+c;});
+  var co=T.filter(function(t){return t.coast;}),best={},pairs=[];
+  co.forEach(function(a){co.forEach(function(b){var ca=cid[a.id],cb=cid[b.id];if(a.i>=b.i||ca===cb)return;var d=(a.cx-b.cx)*(a.cx-b.cx)+(a.cy-b.cy)*(a.cy-b.cy),k=Math.min(ca,cb)+'_'+Math.max(ca,cb);if(!best[k]||d<best[k][0])best[k]=[d,a,b];});});
+  Object.keys(best).forEach(function(k){pairs.push(best[k]);});pairs.sort(function(p,q){return p[0]-q[0];});
+  var par={};function f(c){while(par[c]!=null&&par[c]!==c)c=par[c];return c;}
+  function link(a,b){if(a.nb.indexOf(b.id)>=0)return;a.nb.push(b.id);b.nb.push(a.id);a.sea=1;b.sea=1;GW.lanes.push([a.id,b.id]);}
+  pairs.forEach(function(p){var ca=f(cid[p[1].id]),cb=f(cid[p[2].id]);if(ca===cb)return;par[ca]=cb;link(p[1],p[2]);}); // spanning sea network
+  for(var c=0;c<n;c++){if(c===main)continue;var k=Math.min(c,main)+'_'+Math.max(c,main);if(best[k]&&best[k][0]<260*260)link(best[k][1],best[k][2]);}} // direct crossing to the mainland
 var GW_PRE=['Aka','Ao','Kuro','Shira','Kin','Gin','Matsu','Take','Ume','Sakura','Kaede','Hino','Tsuki','Hoshi','Kaza','Mizu','Ishi','Yama','Kawa','Mori','Sora','Kiri','Fuji','Hana','Tora','Taka','Kuma','Shika','Ina','Asa','Yū','Nagi','Kaga','Haru','Natsu','Aki','Fuyu','Tama','Ōi','Mika','Kasu','Saru','Tatsu','Kame','Hebi','Ran','Kiku','Ashi','Sasa','Kaya','Iwa','Oni','Ryū','Tsuru','Kitsu','Nishi','Higa','Kita','Minami','Naka'];
 var GW_SUF=['mura','zaka','dani','hara','yama','gawa','bashi','mine','oka','numa','kubo','sato','ta','gaoka','zawa','dera','juku','no','mori','bayashi','ishi','toge'];
 var GW_SUF2={desert:['sabaku','suna','hama','ishi','dani'],mist:['jima','ura','saki','hama','minato','kiri'],snow:['yuki','mine','dake','hara'],mountain:['dake','mine','toge','yama','iwa'],river:['gawa','fuchi','bashi','se']};

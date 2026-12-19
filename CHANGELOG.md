@@ -1,3 +1,7 @@
+## v0.5.132 — Island Clans Can Conquer the Mainland
+
+- **Sea lanes:** the Warring States map no longer leaves island clusters cut off. 20 symmetric long sea lanes now link the Land of Whirlpools (Uzumaki ↔ Fire coast / Water), the Water archipelago (Kaguya, Hōzuki, Yuki, Terumī, Hoshigaki ↔ Lightning, Fire, Snow and Hot Water coasts) and the Snow and Waves isles, so island clans can declare war on, contest and capture mainland coastal tiles directly, then push inland from the beachhead; mainland clans can invade the islands the same way. Starting borders are unchanged. New smoke: tools/smoke-island-conquest.js.
+
 ## v0.5.131 — Warring States Village Founding Timing
 
 - **Era timing:** Warring States starts now begin about 30 years before the village is founded (Hashirama and Madara ~19 at founding), so you can actually arrive in and play through the clan era before Konoha forms. Updated clan-head, war, and tile-war timing plus the sengoku/tilewar/tl3 smoke tests to match.
