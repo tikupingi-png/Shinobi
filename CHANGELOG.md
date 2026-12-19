@@ -1,3 +1,5 @@
+## v0.5.163 — Village atlas, regional reputation and Warring States map navigation
+
 ## v0.5.162 — Painted skill trees and compact training controls
 
 ## v0.5.161 — Four illustrated themes, clan seals and mobile navigation
