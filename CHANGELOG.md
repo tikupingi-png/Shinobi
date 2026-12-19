@@ -1,3 +1,6 @@
+## v0.5.155 — Summoning contracts and Sage trials
+- Choose from ten contracts with clan introductions and progress through three trials.
+
 ## v0.5.154 — Academy friendships and Chūnin trials
 - Meet classmates, build friendships, prepare for the exam and resume each stage after loading.
 

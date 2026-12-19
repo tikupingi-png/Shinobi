@@ -46,7 +46,7 @@ function slCripple(c,f,o,def,src){ // put a lasting cripple on o (from f)
   if(x.slow){x.spd0=o.speed;o.speed=o.speed*(1-x.slow/100);setMod(o,'dodge',-x.slow,999,src);}
   if(x.def)setMod(o,'def',x.def,999,src);
   if(x.all){setMod(o,'atk',x.all,999,src);setMod(o,'def',x.all,999,src);setMod(o,'dodge',x.all,999,src);}
-  if(x.noMode&&o.mode&&o.mode.t>0)o.mode.t=0;
+  if(x.noMode&&o.mode&&o.mode.t>0){o.mode=null;o.sageOn=0;}
   o.crip.push(x);
   var W=o.isP?'You are':o.name+' is',what=x.cost?'jutsu cost '+Math.round((x.cost-1)*100)+'% more chakra':x.taiOnly?'only taijutsu and basic attacks are left':x.noHigh?'no B-rank or higher jutsu':x.chDrain?'loses '+Math.round(x.chDrain*100)+'% chakra every turn':
     x.burn?'loses '+Math.round(x.burn*100)+'% HP every turn':x.slow?'speed and evasion −'+x.slow+'%':x.def?'defence '+x.def+'%':x.genDmg?'genjutsu −25%, may lose turns':x.noKG?'no bloodline jutsu, cannot flee':x.all?'all stats −25%':

@@ -26,16 +26,9 @@ var _mdVis=nodeVisible;nodeVisible=function(n){if(n&&n.md)return !!(S&&S.learned
 function mdYear(){if(!S||!S.alive)return;var m=mdS(),y=curYear();
   // Lightning Chakra Mode: Lightning mastery 4
   if(!S.learned.st_mode_lightning&&S.mast&&S.mast.lightning&&S.mast.lightning.lv>=4)mdUnlock(['st_mode_lightning'],'⚡ Your lightning chakra runs over your skin like armour: you have mastered Lightning Chakra Mode.');
-  // Sage Mode training: 3 years at a sacred place
-  var tr=m.train;
-  if(!S.learned.st_mode_sage&&!tr&&(RANK_IDX[S.rank]||0)>=5&&S.level>=40&&S.age>=16&&m.sageAsk!==S.age&&(S.age%3===0||R()<0.2)){m.sageAsk=S.age;
-    var where=S.village==='village_konoha'?(R()<0.6?'Mount Myōboku with the toads':'Shikkotsu Forest with the slugs'):pickA(['Ryūchi Cave with the snakes','Mount Myōboku with the toads','Shikkotsu Forest with the slugs']);
-    queueModal({title:'🐸 Sage training',text:'A summoning elder offers to teach you to gather nature energy at '+where+'. It takes three years, and those who fail turn to stone.',choices:[
-      {text:'🐸 Begin the training',fn:function(){m.train={n:0,where:where};log('🐸 You begin Sage training at '+where+'.','info');}},{text:'✋ Not now'}]});}
-  else if(tr&&!S.learned.st_mode_sage){tr.n++;
-    if(R()<0.02){die('Turned to stone during Sage training at '+tr.where);return;}
-    if(tr.n>=3){delete m.train;m.sage=1;mdUnlock(['st_mode_sage'],'🐸 Orange pigment rings your eyes. You have mastered Sage Mode at '+tr.where+'.');}
-    else log('🐸 Sage training, year '+tr.n+' of 3. You sit still under the waterfall and feel the world breathe.','info');}
+  // The summoning ledger replaces the old random training offer.
+  if(m.train)pathState154();
+  if(S.age===6&&!m.sageIntro){m.sageIntro=1;log('Summoning contracts are open. Visit Skills → Sage paths to meet the elders.','info');}
   // jinchūriki: rare at birth in a village with a beast, or chosen by the Kage
   // jinchūriki hosting moved to bijuu.js (bjHostRoll): birth / chosen by the Kage, blocked in the Warring States
   if(typeof bjHostRoll==='function')bjHostRoll();
@@ -53,7 +46,7 @@ var _mdLegal=legal;legal=function(c,f){var L=_mdLegal.apply(this,arguments);retu
 var _mdDo=doAction;doAction=function(c,f,o,act){var k=MD_ACT[act],had=f.mode;var r=_mdDo.apply(this,arguments);
   if(k&&!c.over){f.modeUsed=f.modeUsed||{};f.modeUsed[k]=1;
     if(k==='lightning'){var cc=Math.round(f.maxch*0.25);f.ch=Math.max(0,f.ch-cc);f.mode={k:k,t:4,tai:1.4,take:0.85};addMod(f,'dodge',15,4);c.log.push('⚡ Lightning crackles over '+(f.isP?'your':f.name+'’s')+' body: Lightning Chakra Mode (-'+cc+' chakra).');}
-    else if(k==='sage'){f.mode={k:k,t:6,gather:1,all:1.5};c.log.push('🐸 '+(f.isP?'You stand':f.name+' stands')+' still, gathering nature energy...');}
+    else if(k==='sage'){f.mode={k:k,t:5,gather:0,all:1.5};f.sageOn=1;addMod(f,'dodge',25,5);c.log.push((f.isP?'You gather':f.name+' gathers')+' nature energy. Sage Mode · +50% damage for the next five turns.');}
     else if(k==='bijuu'){var v=f.isP?mdVer():3,mult=[1,1.3,1.45,1.6][v];f.mode={k:k,t:4,v:v,all:mult};if(v===3){var sv=Math.round(f.maxhp*0.3);f.shield+=sv;f.shT=Math.max(f.shT,4);}
       c.log.push('🦊 '+(f.isP?'You take':f.name+' takes')+' '+(v===3?'full Tailed Beast Mode':'Version '+v)+' (+'+Math.round((mult-1)*100)+'% damage'+(v===3?', chakra shield':'')+').');}}
   else if(f.mode&&had===f.mode&&!c.over){var m=f.mode;

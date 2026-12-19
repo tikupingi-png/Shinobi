@@ -132,8 +132,8 @@ doAction=function(c,f,o,act){
       var hasWood=f.isP?hasKG('kg_mokuton'):((f.kgs||[]).indexOf('kg_mokuton')>=0);
       if(hasWood){
         f.mode.woodSage=1;
-        f.mode.all=1.6;
-        c.log.push('🌲 Wood Sage Mode awakened! Nature energy amplifies your Wood Release (+60% power, +5% HP regen/turn, boosted chakra suppression).');
+        f.mode.all=1.5;
+        c.log.push('🌲 Wood Sage Mode awakened! Nature energy amplifies your Wood Release (+50% power, +5% HP regen/turn, boosted chakra suppression).');
       }
     }
     // 2. Wood Release Chakra & Tailed-Beast Suppression
