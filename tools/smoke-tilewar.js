@@ -60,4 +60,12 @@ if(!met)fail('nobody met Hashirama and Madara');if(!amb)fail('no river ambush');
 S=life('clan_uchiha',20,50);S.by=-21;ev("npc('char_hashirama_senju').rel=80;npc('char_madara_uchiha').rel=80");T.rv().st=3;T.rvEnd('claim');
 if(ev("vfLean('clan_senju')")!==100)fail('river bond does not carry the Senju vote');
 console.log('The Third at the River: met '+met+'/20, ambush '+amb+', endings '+JSON.stringify(ends)+', election hook: OK');
+// 12. part 4: compound, spy network, epithets
+S=life('clan_uchiha',25,50);S.by=-40;ev("khIsHead=function(){return true}");S.ryo=40000;T.cpAct('wall');if(T.cp().w!==1||S.ryo!==37000)fail('wall');T.cpAct('seal');if(!T.cp().seal)fail('seal');T.cpAct('silk');T.cpAct('med');
+if(ev('twWall()')!==3)fail('wall level '+ev('twWall()'));const r1=S.ryo;T.cpYear();if(S.ryo<=r1)fail('no trade income');
+const ea=M.build().tiles.find(t=>t.nat==='earth');M.spy(ea.id);if(!T.net().earth)fail('spy network by land');
+T.S().d={duels:6,saves:3};T.epCheck();for(let k=0;k<4;k++)ev('nextModal()');if(!T.S().ep||T.S().ep.length<2)fail('epithets '+JSON.stringify(T.S().ep));if(S.titles.indexOf('Demon of the Naka')<0)fail('Demon of the Naka missing: '+S.titles);
+let w6=T.start('hyuga','feud');let fled=0;for(let i=0;i<40;i++){const en=ev("genEnemy('D',{})");en.lv=1;en.canon=null;en.cid=null;let got=null;ev('twFight')(w6,{enemy:en,title:'t',done:r=>{got=r;}});if(got==='win')fled++;}
+if(!fled)fail('nobody fled the epithet');const h4=T.html();if(!/Compound/.test(h4)||!/Spy network/.test(h4)||!/Battlefield names/.test(h4))fail('part 4 html');
+console.log('compound walls/seal/trade income, spy network by land, epithets ("'+T.S().ep.map(e=>e[1]).join('", "')+'") and fleeing foes: OK');
 console.log('SMOKE-TILEWAR OK');

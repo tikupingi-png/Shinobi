@@ -1,3 +1,9 @@
+## v0.5.136 — Tile wars, part 4: compound economy, spy network, battlefield names
+- 🏯 Compound & homeguard (War tab, clan head): build and raise stone walls (3 levels) and seal-reinforced walls (half price for Uzumaki). Walls make "Defend the compound" easier and soften the enemy's yearly push. Open trade: 🧵 silk road (most ryō), ⛓️ iron trade (won war fights push harder), 🌿 medicine trade (+3 morale in every war each year). Raiders can cut trade during wars, and every war costs 800 ryō upkeep a year; an empty war chest means hungry warriors (morale −10).
+- 🕵️ Spy network, region by region: your map agents are grouped by land. A land with an agent sends yearly reports, warns you before its clans attack (defensive wars start ahead), and makes night raids, sabotage and assassinations against its clans easier. Plant agents in any land straight from the War tab.
+- 🏷️ Battlefield names earned by deeds: "Demon of the Naka" (duels), "Bloody Princess" / "Crimson Reaper" (kills), "Shadow of the …" (assassinations), "Shield of the …" (saving your people), "Night Firebrand", "Breaker of Lines", "The Unbroken Gate", "The Pale Gale's Heir" for Namikaze. They go into your titles; weaker enemy squads hesitate (−15% attack) or flee before the fight.
+- Fame lines about "Academy kids" now read "clan kids" before the Academy exists.
+
 ## v0.5.135 — Tile wars, part 3: The Third at the River
 - Land of Fire children (age 8–10) in the Warring States meet young Hashirama and Madara skipping stones at the Naka River. Skip stones with them, try to beat Madara's throw, tell your clan, or walk away.
 - Secret meetings behind your clans' backs: share a dream (a village where children don't have to fight, a clan nobody dares attack) or just train together. Your bonds are the real People bonds with Hashirama and Madara.
