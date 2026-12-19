@@ -1,3 +1,6 @@
+## v0.5.144 — Yearly goals and achievements
+- 🎯 Every year you get three small goals (win fights, finish missions, learn a jutsu, gain a level, earn ryō, use all training, raise bonds, meet someone, gain reputation), picked for your age and rank. They sit at the top of the Ninja tab with live progress and pay XP (and ryō once you are a Genin) at Age up. All three = ⭐ Perfect year (+happiness, +reputation, bonus XP).
+- 🏅 35 achievements, e.g. Saved Izuna, Owned 9 tails, Founded a village, First Hokage, Mangekyō, Swordsman of the Mist, Dynasty, Lived to 80. They are kept for this life and across all your lives (with the name of the first life that earned each). ☰ → 🏅 Goals & achievements.
 ## v0.5.143 — Warring States life, part 2: politics (ideas 10-13, 25, 29, 32-34)
 - ✉️ Secret letters with an enemy clan's child (age 9–16): write back, meet in secret, and later plan peace between your clans. Your friend warns you before their clan attacks. If your clan finds the letters, your standing drops.
 - 🏳️ Defect to another clan (War tab, not as clan head): you fight under their banner on the map, your old clan puts a price on your head, and bounty hunters come for you. Title "Turncoat".
