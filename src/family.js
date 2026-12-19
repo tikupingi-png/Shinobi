@@ -55,7 +55,7 @@ function dateAct(){
 }
 function breakUp(){if(!S.partner||S.partner.status!=='dating')return;log('💔 You ended things with '+S.partner.name+'.','bad');S.happiness=clamp(S.happiness-6,0,100);S.partner=null;save();render();}
 function marry(free){
-  var p=S.partner; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
+  var p=S.partner; if(!p||!p.alive)return; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
   var pn='n_'+uid();p.node=pn;S.tree[pn]={id:pn,name:p.name,clan:p.clan,gen:S.gen,parents:[],spouse:S.myNode,kids:[],alive:true,age:p.age};S.tree[S.myNode].spouse=pn;
   var c=CLAN[S.clan],pc=CLAN[p.clan];
   var range=(S.clan!=='clanless'?c.fam.kids:pc.fam.kids)||[1,3]; p.target=ri(range[0],range[1]);
@@ -235,7 +235,7 @@ function famPeopleHTML(){
       S.cands.forEach(function(c,i){h+='<div class="card"><b>'+esc(c.name)+'</b> <span class="muted">'+esc(cname(c.clan))+' · age '+c.age+' · '+esc(c.pers)+'</span><div>'+bloodChips(c.blood)+(c.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''))+'</div><button class="chip actchip" style="margin-top:6px" data-a="meet" data-g="'+i+'">start dating</button></div>';});}
   }
   h+='<h3>👶 Children</h3>';
-  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
+  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
   S.kids.forEach(function(k){h+='<div class="card pcard">'+''+'<div class="grow"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
     (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';

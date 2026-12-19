@@ -243,9 +243,11 @@ function eaTest(kind){
   t.result=res;S.happiness=clamp(S.happiness+(res==='pass'?3:-1),0,100);gainXP(xp,'the team test');
 }
 /* Ninja tab card */
+function eaMemberDead(m){if(!m)return false;if(m.dead||m.alive===false)return true;if(m.id&&S&&S.killed&&S.killed[m.id]!=null)return true;if(m.canon&&typeof canonAlive==='function'&&!canonAlive(m.id))return true;return false;}
+function eaMemberLabel(m){if(!m)return '';return eaMemberDead(m)?'<span class="fallen" style="opacity:.65;text-decoration:line-through">'+esc(m.name)+'</span> <span title="Fallen">✝</span>':esc(m.name);}
 function earlyCard(){
   if(!S||!S.team||!S.team.sensei)return '';var t=S.team;
-  return '<div class="card"><b>🧑‍🤝‍🧑 Your team</b> <span class="muted">formed '+t.y+(t.result?' · test: '+t.result:'')+'</span><div class="muted">Sensei: '+esc(t.sensei.name)+' · Teammates: '+esc((t.mates||[]).map(function(m){return m.name;}).join(', '))+'</div></div>';
+  return '<div class="card"><b>🧑‍🤝‍🧑 Your team</b> <span class="muted">formed '+t.y+(t.result?' · test: '+t.result:'')+'</span><div class="muted">Sensei: '+eaMemberLabel(t.sensei)+' · Teammates: '+(t.mates||[]).map(eaMemberLabel).join(', ')+'</div></div>';
 }
 window.EarlyLife={birth:earlyBirth,family:earlyFamily,academy:earlyAcademy,acadYear:earlyAcademyYear,acadExam:earlyAcademyExam,acadEvents:{shuriken:eaEvShuriken,spar:eaEvSpar,chakra:eaEvChakra,exam:earlyAcademyExam},genin:earlyGenin,test:eaTest,card:earlyCard,peers:eaPeers,sensei:eaSensei};
 window.earlyCard=earlyCard;window.earlyBirth=earlyBirth;window.earlyFamily=earlyFamily;window.earlyAcademy=earlyAcademy;window.earlyAcademyYear=earlyAcademyYear;window.earlyAcademyExam=earlyAcademyExam;window.earlyGenin=earlyGenin;

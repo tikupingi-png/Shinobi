@@ -22,8 +22,8 @@ var WF_CLANS={village_konoha:['Hyūga','Uchiha','Nara','Akimichi','Yamanaka','Ab
   village_kiri:['Yuki','Kaguya','Hōzuki','Hoshigaki'],village_suna:['Sabaku','Akasuna'],village_ame:['Fūma','Kurosuki']};
 var WF_ALL=[],WF_BY={};
 /* row: id, name, village, tier, born, died, opts {w:'123' wars, nat, x: flavour, fam: famous, prot, rum} — id starting char_ takes name/born/died/tier from the data */
-function wfRow(id,n,v,t,b,d,o){var f={id:id,n:n,v:v,t:t,b:b,d:d,o:o||{}};if(id.indexOf('char_')===0&&CHAR[id]){f.cid=id;f.n=CHAR[id].name;f.v=v||CHAR[id].village;f.t=CHAR[id].tier;}
-  if(id.indexOf('char_')===0&&(!CHAR[id]||!TL[id]))return;WF_ALL.push(f);WF_BY[id]=f;}
+function wfRow(id,n,v,t,b,d,o){var f={id:id,n:n,v:v,t:t,b:b,d:d,o:o||{}};if(id.indexOf('char_')===0){if(CHAR[id]){f.cid=id;f.n=CHAR[id].name;f.v=v||CHAR[id].village;f.t=CHAR[id].tier;}else if(f.o.lazy){f.cid=id;}else return;}
+  if(id.indexOf('char_')===0&&!f.o.lazy&&(!CHAR[id]||!TL[id]))return;WF_ALL.push(f);WF_BY[id]=f;}
 (function(){var I='village_iwa',K='village_kumo',M='village_kiri',U='village_suna',A='village_ame',H='village_konoha';
  wfRow('char_ishikawa_tsuchikage',0,I);wfRow('char_mu_tsuchikage',0,I,0,0,0,{x:'Mū the Dust-style master vanishes pieces of the line with a single gesture.'});
  wfRow('char_onoki_tsuchikage',0,I,0,0,0,{nat:['earth','wind'],fam:1,rum:1,x:'Ōnoki floats over the border and turns outposts to dust.'});
@@ -56,8 +56,8 @@ function wfRow(id,n,v,t,b,d,o){var f={id:id,n:n,v:v,t:t,b:b,d:d,o:o||{}};if(id.i
 /* ---- age profile (same stages and curve as canonage.js; cid foes read the CA helper) ---- */
 var WF_CAP={child:0,student:0,genin:1,chunin:2,jonin:3,peak:4,elder:4},WF_PRES={D:0.85,C:0.92,B:0.97,A:1.03,S:1.08},WF_PTS=[[0,0.03],[6,0.1],[12,0.3],[15,0.45],[20,0.7],[27,1],[60,1],[75,0.85],[95,0.65]];
 function wfCurve(a){if(a<=0)return 0.03;for(var i=1;i<WF_PTS.length;i++){var p=WF_PTS[i-1],q=WF_PTS[i];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0]);}return 0.65;}
-function wfBorn(f){return f.cid?TL[f.cid][0]:f.b;}function wfDied(f){return f.cid?TL[f.cid][1]:f.d;}
-function wfRaw(f){if(f.cid){var r=window.CA&&CA.raw?CA.raw(f.cid):null;return r?r.tier:CHAR[f.cid].tier;}return f.t;}
+function wfBorn(f){return f.cid&&TL[f.cid]?TL[f.cid][0]:f.b;}function wfDied(f){return f.cid&&TL[f.cid]?TL[f.cid][1]:f.d;}
+function wfRaw(f){if(f.cid&&CHAR[f.cid]){var r=window.CA&&CA.raw?CA.raw(f.cid):null;return r?r.tier:CHAR[f.cid].tier;}return f.t;}
 function wfPeak(t){return {S:30,A:27,B:25}[t]||22;}
 function wfStageOf(a,t){return a<6?'child':a<12?'student':a<15?'genin':a<20?'chunin':a<wfPeak(t)?'jonin':a<=60?'peak':'elder';}
 function wfKageAt(v,y){var hit=null;try{if(v===S.village&&window.P4&&P4.playerKage&&P4.playerKage(v))return null;}catch(e){}
@@ -65,8 +65,8 @@ function wfKageAt(v,y){var hit=null;try{if(v===S.village&&window.P4&&P4.playerKa
   if(hit&&typeof whDiv==='function'&&whDiv(v)){var g=kageOf(v,y);if(!g||!g.c||g.c.id!==hit.id)return null;}
   /* v0.5.31: in your own village the Kage is whoever holds the seat in your save */
   try{if(hit&&v===S.village&&y===curYear()&&S.pol&&S.pol.seat&&!S.pol.seat.player&&S.pol.seat.id!==hit.id)return null;}catch(e){}return hit;}
-function wfKilled(f,y){var d=S&&S.killed?S.killed[f.id]:null;return d!=null&&(y==null?curYear():y)>=d;}
-function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wfKilled(f,y))return false;if(f.cid)return canonAlive(f.cid,y);return true;}
+function wfKilled(f,y){var yr=(y==null?curYear():y),d=S&&S.killed?S.killed[f.id]:null;if(d!=null&&yr>=d)return true;if(f.cid&&f.cid!==f.id&&S&&S.killed&&S.killed[f.cid]!=null&&yr>=S.killed[f.cid])return true;return false;}
+function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wfKilled(f,y))return false;if(f.cid&&TL[f.cid])return canonAlive(f.cid,y);return true;}
 /* profile of foe f in year y: age, stage, rank title, tier, power 0-1, strength multiplier, whether they can fight */
 function wfProf(f,y){y=y==null?curYear():y;var a=y-wfBorn(f),rt=wfRaw(f),st=wfStageOf(a,rt),idx=Math.min(Math.max(0,'DCBAS'.indexOf(rt)),WF_CAP[st]),tier='DCBAS'.charAt(idx),
   pw=f.cid&&window.CA&&CA.power?CA.power(f.cid,y):wfCurve(a),kg=null;
@@ -106,7 +106,7 @@ function wfEnemy(F,w,fv,y,risk){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>
   var p=F.p,m=p.m*(risk>1?1.05:1),en=g;en.name=f.n+' ('+vname(f.v).replace(/gakure/,'')+', '+p.title+')';en.tough=false;
   en.lv=Math.max(1,Math.round(g.lv*m));en.base=Math.max(8,Math.round(g.base*(0.75+0.25*m)));en.tier=p.tier;en.wf=f.id;en.wfm=Math.round(m*100)/100;en.__ca=1; // __ca: strength is already age-scaled here, skip canonage's second pass
   /* no canon tech lists: they out-damage the game's own enemy tiers (a canon Hiruzen won 0/100), so moves come from the tier pool; strength = player-scaled enemy x age/tier factor */
-  if(f.cid){en.cid=f.cid;en.kg=(CHAR[f.cid].kg||[]).slice();
+  if(f.cid&&CHAR[f.cid]){en.cid=f.cid;en.kg=(CHAR[f.cid].kg||[]).slice();
     if(p.age>=17&&window.MKU&&MKU.canon){try{var mk=MKU.canon(f.cid);if(mk&&mk.length)en.mku=mk;}catch(e){}}}
   if(f.o.nat)en.nat=f.o.nat.slice(0,2);
   return en;}

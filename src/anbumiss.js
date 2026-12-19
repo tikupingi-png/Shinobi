@@ -145,7 +145,7 @@ function a2Fight(off){var en=genEnemy(off.rk),nm=a2Fill(off.en,{place:'',foe:a2F
   fight(spec);}
 function a2Accept(off){if(!S||!S.alive||!S.anbu)return false;p4ensure(S);a2Ensure();
   if(a2Cap()){toast('ANBU missions this year: 2/2. Age up!');return false;}
-  if(off.legacy)return a2OrigMission();
+  if(off.legacy){log('🎭 You accepted the ANBU squad mission “'+off.t+'”.','info');return a2OrigMission();}
   S.pol.am++;addMerit(1);log('🎭 You accepted the ANBU mission “'+off.t+'” ('+off.rk+'-rank).','info');
   if(off.ko||R()<off.fp){a2Fight(off);return true;}
   if(R()<a2Chance(off))return a2Succeed(off);return a2Fail(off,false);}
@@ -266,7 +266,7 @@ function a3ClanRefuses(clan){try{if(window.KP&&KP.clanRefusesAnbu&&clan)return !
 function a3Rel(cid){var n=S.npc[cid];return n?a3N(n.rel,0):0;}
 function a3ClanRel(clan){return clan&&S.rel&&S.rel[clan]!=null?a3N(S.rel[clan],0):0;}
 /* chance to refuse: relationship, clan relations, clan standing, KP clan refusal */
-function a3RefuseP(x){var p=0.3-a3Rel(x.id)/250-a3ClanRel(x.clan)/400-(a3N(S.clanStanding,50)-50)/500;if(a3ClanRefuses(x.clan))p=Math.max(p,0.9);return clamp(p,0.03,0.95);}
+function a3RefuseP(x){if(a3ClanRefuses(x.clan))return 1;var p=0.3-a3Rel(x.id)/250-a3ClanRel(x.clan)/400-(a3N(S.clanStanding,50)-50)/500;return clamp(p,0.03,0.95);}
 function a3Join(x){var A=a3Ensure(),m=pickA(a3Masks());A.seq++;
   var g={id:'ag'+A.seq,name:x.name,code:m.n,mask:m.id,clan:x.clan||'clanless',cid:x.id,lv:a3TierLv(x.tier)+ri(-2,4),spec:pickA(Object.keys(A3_SPEC)),loyalty:clamp(50+Math.round(a3Rel(x.id)/4),20,95),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:a3Rel(x.id)};
   A.roster.push(g);try{if(window.KP&&KP.onAnbuRecruit&&x.clan)KP.onAnbuRecruit(x.clan);}catch(e){}
@@ -274,9 +274,10 @@ function a3Join(x){var A=a3Ensure(),m=pickA(a3Masks());A.seq++;
 /* returns {ok:true,agent} | {ok:false,refused:true} | {ok:false,why} */
 function a3Recruit(cid,force){if(!a3IsBoss())return {ok:false,why:'notboss'};a3Sync();var x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x)return {ok:false,why:'unknown'};
   if(!a3Candidates().some(function(c){return c.id===cid;}))return {ok:false,why:'ineligible'};
-  var refuse=force==='refuse'?true:force==='accept'?false:R()<a3RefuseP(x);
+  var clanRef=a3ClanRefuses(x.clan);
+  var refuse=force==='refuse'?true:force==='accept'?false:(clanRef||R()<a3RefuseP(x));
   if(!refuse){var g=a3Join(x);return {ok:true,agent:g};}
-  a3Ensure().neg={cid:cid,y:curYear(),why:a3ClanRefuses(x.clan)?'clan':'person'};log('🎭 '+x.name+(a3ClanRefuses(x.clan)?'’s clan refuses':' refuses')+' to join the ANBU. You can negotiate.','bad');
+  a3Ensure().neg={cid:cid,y:curYear(),why:clanRef?'clan':'person'};log('🎭 '+x.name+(clanRef?'’s clan refuses':' refuses')+' to join the ANBU. You can negotiate.','bad');
   return {ok:false,refused:true,cid:cid};}
 function a3NegModal(cid){var x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x)return {title:'Recruit',choices:[{text:'OK'}]};var cost=A3_RANK_COST[x.tier]||4000,A=a3Ensure();
   var who=a3ClanRefuses(x.clan)?a3ClanName(x.clan)+' clan refuses to send '+x.name:'';

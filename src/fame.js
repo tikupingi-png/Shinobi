@@ -254,7 +254,7 @@ var FM_GOS_GEN=[[function(){return S.partner&&S.partner.alive;},'"{Me} and {part
  [function(){return S.happiness<30;},'"{Me} looks so tired lately. Somebody should check on {him}."'],[function(){return S.age<14;},'"That {me} kid is always at the training ground before sunrise."'],
  [function(){return S.injuries&&S.injuries.length;},'"{Me} limped through the market today. Tough one, that."'],[function(){return (S.kids||[]).some(function(k){return k.alive;});},'"{Me}’s kid has {his} eyes. Poor thing. Or lucky thing."'],
  [function(){return true;},'"{Me} helped old Mrs. Hoshino carry her rice home. Nobody asked {him} to."'],[function(){return true;},'"I saw {me} at the ramen stand. Three bowls. Three!"']];
-function fmD2(){var d=fmData({}),p=fmPro();d.he=p.he;d.him=p.him;d.his=p.his;try{d.partner=S.partner?String(S.partner.name||'').split(' ')[0]:'';}catch(e){}var pr=fmProdigy();if(pr){d.rank=FM_RLAB[pr.r];d.age=fmAgeW(pr.a);}return d;}
+function fmD2(){var d=fmData({}),p=fmPro();d.he=p.he;d.him=p.him;d.his=p.his;try{d.partner=S.partner&&S.partner.alive?String(S.partner.name||'').split(' ')[0]:'';}catch(e){}var pr=fmProdigy();if(pr){d.rank=FM_RLAB[pr.r];d.age=fmAgeW(pr.a);}return d;}
 function fmGossip(){var f=fmS(),y=curYear(),d=fmD2(),pool=[];fmTags().forEach(function(t){(FM_GOS[t.id]||[]).forEach(function(l){pool.push(l);pool.push(l);});});
   FM_GOS_GEN.forEach(function(g){try{if(g[0]())pool.push(g[1]);}catch(e){}});if(!pool.length)return;var l=fmFill(pickA(pool),d);
   var last=f.gos[f.gos.length-1];if(last&&last.t===l)return;f.gos.push({y:y,t:l});if(f.gos.length>60)f.gos.splice(0,f.gos.length-60);log('🗣️ Village talk: '+l,'info');}

@@ -106,18 +106,21 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
 function wGraduate(w){if(S.rank!=='student')return false;S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
 function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
-/* ---- Hokage decisions: only the player holding the Konoha seat; saved in S.wars[id] ---- */
-function wIsHokage(){return !!(S&&S.alive&&S.village==='village_konoha'&&window.P4&&P4.playerKage&&P4.playerKage('village_konoha'));}
+/* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
+function wKageTitle(v){v=v||(S&&S.village);return (VILLAGES[v]&&VILLAGES[v].kage)||'Kage';}
+function wVShort(v){v=v||(S&&S.village);return v==='village_konoha'?'Konoha':vname(v);}
+function wIsHokage(){return !!(S&&S.alive&&S.village&&S.village!=='village_none'&&window.P4&&P4.playerKage&&P4.playerKage(S.village));}
 function wRec(w){if(!S.wars||typeof S.wars!=='object'||Array.isArray(S.wars))S.wars={};var b=wBase(w.id);
   if(!S.wars[w.id])S.wars[w.id]={e:b.ce,out:'canon',dy:-1,d:[],lines:{}};return S.wars[w.id];}
 var W_OUT={peace:'in a peace negotiated by the Hokage',victory:'in a Konoha victory',prolonged:'after dragging on longer than expected'};
+function wOutText(o){if(!o||!o.out)return '';if(o.out==='peace')return 'in a peace negotiated by the '+(o.kt||'Hokage');if(o.out==='victory')return 'in a '+(o.vn||'Konoha')+' victory';return W_OUT[o.out]||'';}
 function wStanding(n){if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+n,0,100);}
 /* kind: peace | offensive | strike | defend. Returns the outcome record (rec.e = new end year). Randomness only via R(). */
 function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y==null?curYear():y;wEnsure(S);
-  var rec=wRec(b),cur=wEff(b),cap=wCap(b),oldE=cur.e,txt='',ok;rec.dy=y;rec.d.push({y:y,k:kind});
+  var rec=wRec(b),cur=wEff(b),cap=wCap(b),oldE=cur.e,kt=wKageTitle(),vn=wVShort(),txt='',ok;rec.dy=y;rec.kt=kt;rec.vn=vn;rec.d.push({y:y,k:kind});
   function say(t,c){rec.lines[y]=t;log(t,c||'info');}
   if(kind==='peace'){ok=R()<clamp(0.3+Math.min(0.3,(S.rep||0)/300)+(oldE-y<=1?0.2:0),0.2,0.85);
-    if(ok){rec.e=y;rec.out='peace';S.rep+=5;wStanding(4);say('🏛️ As Hokage you negotiate peace: the '+b.n+' ends this year'+(oldE>y?', '+(oldE-y)+' year(s) early.':'.'),'good');}
+    if(ok){rec.e=y;rec.out='peace';S.rep+=5;wStanding(4);say('🏛️ As '+kt+' you negotiate peace: the '+b.n+' ends this year'+(oldE>y?', '+(oldE-y)+' year(s) early.':'.'),'good');}
     else{S.rep=Math.max(0,S.rep-2);say('🏛️ The peace talks of the '+b.n+' collapse. The fighting goes on.','bad');}
     S.war.mu={y:y,m:1};}
   else if(kind==='offensive'){ok=R()<clamp(0.45+(S.level||1)/200,0.4,0.7);S.war.mu={y:y,m:2};
@@ -130,8 +133,8 @@ function wDecide(id,kind,y){var b=wBase(id);if(!b||!S||!S.alive)return null;y=y=
   rec.e=Math.max(y,Math.min(rec.e,cap));
   if(rec.e===b.ce&&rec.out!=='peace')rec.out='canon';
   return rec;}
-function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w);rec.dy=y;
-  wQ({title:'🏛️ Hokage decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As Hokage you set Konoha’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
+function wOfferDecision(w,y){var left=w.e-y,rec=wRec(w),kt=wKageTitle(),vn=wVShort();rec.dy=y;
+  wQ({title:'🏛️ '+kt+' decision',tag:w.n,text:'Year '+y+' of the '+w.n+'. As '+kt+' you set '+vn+'’s course. '+(left>0?'The war could last '+left+' more year'+(left===1?'':'s')+'.':'This is the war’s last year.')+' Your choice may change how, and when, it ends.',choices:[
     {text:'Negotiate peace',fn:function(){wDecide(w.id,'peace',y);}},
     {text:'Push an offensive',fn:function(){wDecide(w.id,'offensive',y);}},
     {text:'Send a strike team',fn:function(){wDecide(w.id,'strike',y);}},
@@ -149,7 +152,7 @@ function warsYear(){
 /* "World this year": war start/end (with the Hokage's changed outcome), ongoing, the player Hokage's decision, canon-cast flavour */
 warLines=function(y){var L=[],ws=WARS.map(function(w){var b=null;WW_LIST.forEach(function(x){if(x.n===w.n)b=x;});return b?wEff(b):w;}),war=null;
   ws.forEach(function(w){if(y>=w.s&&y<=w.e)war=w;});
-  ws.forEach(function(w){if(y===w.s)L.push('⚔️ '+w.n+' breaks out.');if(y===w.e){var o=w.id?wOv(w.id):null,why=o&&W_OUT[o.out];L.push('🕊️ '+w.n+' ends'+(why?' '+why:'')+'.');}});
+  ws.forEach(function(w){if(y===w.s)L.push('⚔️ '+w.n+' breaks out.');if(y===w.e){var o=w.id?wOv(w.id):null,why=o&&wOutText(o);L.push('🕊️ '+w.n+' ends'+(why?' '+why:'')+'.');}});
   if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.');if(!war)L.push('☮️ No great war is being fought.');
   if(war&&war.id){var o2=wOv(war.id);if(o2&&o2.lines&&o2.lines[y])L.push(o2.lines[y]);
     WW_YLINES.forEach(function(l){if(l.w===war.id&&l.y===y&&(!l.ids||l.ids.every(function(i){return wCanonAlive(i,y);})))L.push('📰 '+l.t);});}

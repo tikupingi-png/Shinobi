@@ -1,3 +1,7 @@
+## v0.5.115 — Release C: Bug & Regression Sweep (Tum)
+- Release C bug & regression sweep: ANBU refusal/log, WW2 start year, Suna Ebizō & Konan dedup, dead-spouse guards, fallen team indicator, clan-head overthrow scaling, non-Konoha Kage war decisions, and Someone special partner guard. (Tum)
+- Rich character cards for friends, squad teammates, family, spouses and heirs (Level, Rank, ⚡ Power, HP, Chakra, Bond, natures, key techniques, spinning MS/EMS eye icons) plus a `👁️ Gift / Transplant Eye` action that gives jarred eyes to living allies with real War team and spar power bonuses; exposes `window.getAllyProfile` and `window.NPC_CARD.eyeBonus`. (Cum)
+
 ## v0.5.114 — Weapons & tools screen rebuilt
 - One screen with tabs: 🗡️ Arsenal · ⚒️ Smith · 🔥 Forge. All the long repeated button lists (Equip ×12, Sell ×12, Give ×12, Repair ×N, Tune to each nature ×N) are gone.
 - The weapon in your hand is shown big at the top. The arsenal is a compact 3-column grid of cards (rarity colour, icon, attack, condition bar; 📜 marks weapons with a story).

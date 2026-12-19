@@ -10,9 +10,9 @@ function khEnsure(){var c=S.ch;if(!c||typeof c!=='object')c=S.ch={treasury:0,gro
   if(c.apY!==curYear()){c.apY=curYear();c.ap=3;}if(!Array.isArray(c.absorbed))c.absorbed=[];return c;}
 function khIsHead(){return !!(S&&p4has(S,'clan_head'));}
 function khHeadChar(){var y=curYear();return D.chars.filter(function(c){return c.clan===S.clan&&/head|leader|patriarch|matriarch/i.test(c.role||'')&&canonAlive(c.id,y)&&charAgeIn(c,y)>=25&&!(S.killed&&S.killed[c.id]!=null);})[0]||null;}
-function khHeadEnemy(){var c=khHeadChar(),lv=Math.max(S.level,40); // a clan head fights as a strong A-rank Jōnin, not a Kage
-  if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:TIER_STAT.A,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
-  var en=genEnemy('A');en.name='Head of the '+cname(S.clan);en.lv=lv;en.tier='A';
+function khHeadEnemy(){var c=khHeadChar(),en=genEnemy('A'),lv=clamp(Math.round(S.level*0.88),22,52); // a clan head fights as a strong A-rank Jōnin scaled fairly to the challenger
+  if(c){var tech=(c.techs||[]).filter(function(t){return D.techs[t];});return {name:c.name,lv:lv,base:en.base,dmgBonus:-0.22,techs:tech,kg:c.kg||[],cid:c.id,canon:1,tier:'A'};}
+  en.name='Head of the '+cname(S.clan);en.lv=lv;en.dmgBonus=-0.22;en.tier='A';
   try{var ids=[];(CLAN[S.clan].nodes||[]).forEach(function(n){(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&T.g==='off'&&'BA'.indexOf(T.r)>=0)ids.push(t);});});if(ids.length)en.techs=ids.slice(0,6);}catch(e){}
   return en;}
 /* the overthrow: replaces politics.js' dice roll with a duel */
