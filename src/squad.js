@@ -708,7 +708,8 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
 }
 
 function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
-  var cappedRem = rem.slice(0, opts.maxClutch || 3);
+  var cappedRem = rem.slice(0, opts.maxClutch || 5);
+  var fled = rem.length - cappedRem.length;
   function doCarry() {
     sqRunCarryChain(opts, r, cappedRem, 0, hp, ch, maxHp, maxCh, []);
   }
@@ -738,7 +739,7 @@ function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
   var mSpec = {
     title: '🔥 Your Squad Went Down — Clutch Carry?',
     tag: opts.title,
-    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh),
+    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh) + (fled > 0 ? '<div class="muted" style="font-size:12px;margin-top:4px">Beat their ' + cappedRem.length + ' strongest and the other ' + fled + ' break and flee.</div>' : ''),
     choices: choices
   };
   if (opts.isWar && typeof wtQ === 'function') wtQ(mSpec);
@@ -956,6 +957,26 @@ function sqCard() {
   return h;
 }
 
+/* War team battles: your active unit (Genin cell, strike squad, ANBU cell, Kage guard) fights first, with each member's
+   real power and gifted eyes (sqFormatMember); the rest of the war party fills up from the usual front list. */
+function sqWarSquad(L, size) {
+  var unit = sqGetUnit();
+  if (!unit || !unit.members.length) return L;
+  var out = [], seen = {};
+  unit.members.forEach(function(m) {
+    if (out.length >= size) return;
+    out.push({ n: m.n, cid: m.cid || undefined, id: m.id, pl: m.pl, canon: m.canon ? 1 : 0, mate: m.mate ? 1 : 0, sensei: m.sensei ? 1 : 0,
+      squad: 1, role: m.role, eyeName: m.eyeName, eyeBonus: m.eyeBonus, giftedEye: m.giftedEye, raw: m.raw });
+    seen[m.n] = 1; if (m.cid) seen[m.cid] = 1;
+  });
+  (L || []).forEach(function(o) {
+    if (!o || out.length >= size) return;
+    if (seen[o.n] || (o.cid && seen[o.cid])) return;
+    out.push(o);
+  });
+  return out;
+}
+
 /* ---- Hooks: HP/Chakra carry-over in newCombat ---- */
 if (typeof newCombat === 'function') {
   var _sqOrigNewCombat = newCombat;
@@ -992,6 +1013,7 @@ if (typeof tmOurTeam === 'function') {
         }
       });
     } catch (e) {}
+    try { L = sqWarSquad(L, size); } catch (e) { if (window.SL_DEBUG) throw e; }
     return L;
   };
   if (window.TM) window.TM.our = tmOurTeam;
@@ -1051,8 +1073,13 @@ if (typeof tmBattle === 'function') {
         r.duel = res;
         // THE CLUTCH CARRY RULE IN WAR TEAM BATTLES:
         // If you won your duel while your team lost overall, NEVER auto-lose — offer to solo the remaining enemies!
+        if (res === 'win' && !r.win && r.left && !r.left.length) {
+          // You won your duel and your squad beat every other enemy: your side wins, whatever the score.
+          r.win = true;
+          r.lines.push('🏆 Every enemy on the field was beaten, so the battle is yours.');
+        }
         if (res === 'win' && !r.win) {
-          var remaining = (o.them || []).filter(function(x) { return x && x !== foe; });
+          var remaining = (r.left || (o.them || []).filter(function(x) { return x && x !== foe; })).slice();
           remaining.sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
           if (remaining.length > 0) {
             var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
@@ -1070,7 +1097,7 @@ if (typeof tmBattle === 'function') {
               deathCause: o.deathCause || 'Killed in war clutch carry',
               noKS: o.noKS,
               noReport: o.noReport,
-              maxClutch: 3,
+              maxClutch: (o.them || []).length >= 8 ? 3 : 5,
               onDone: function(finalR) {
                 try { if (o.onDone) o.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
                 save();
@@ -1117,6 +1144,7 @@ window.SQUAD = {
   memberPL: sqMemberPL,
   buildEnemySquad: sqBuildEnemySquad,
   resolveMatchups: sqResolveMatchups,
+  warSquad: sqWarSquad,
   battle: sqBattle,
   startMission: sqStartMission,
   openMissionPicker: sqOpenMissionPicker,

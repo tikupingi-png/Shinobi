@@ -7023,7 +7023,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.116';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.117';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10538,11 +10538,11 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var
   else{our+=mine*0.3;their+=fp*0.3;lines.push('🥷 Your duel with '+myFoe.n+' ended without a winner');}
   var A=us.slice(),B=them.filter(function(o){return o!==myFoe;});
   A.sort(function(a,b){return b.pl-a.pl;});B.sort(function(a,b){return b.pl-a.pl;});
-  var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
+  var beat=[];var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
-    if(aw){our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
+    if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
     else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){a.dead=1;fallen.push(a);}}}
-  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen};}
+  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
     (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
@@ -17345,7 +17345,8 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
 }
 
 function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
-  var cappedRem = rem.slice(0, opts.maxClutch || 3);
+  var cappedRem = rem.slice(0, opts.maxClutch || 5);
+  var fled = rem.length - cappedRem.length;
   function doCarry() {
     sqRunCarryChain(opts, r, cappedRem, 0, hp, ch, maxHp, maxCh, []);
   }
@@ -17375,7 +17376,7 @@ function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
   var mSpec = {
     title: '🔥 Your Squad Went Down — Clutch Carry?',
     tag: opts.title,
-    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh),
+    html: sqClutchHTML(opts.title, r, cappedRem, hp, maxHp, ch, maxCh) + (fled > 0 ? '<div class="muted" style="font-size:12px;margin-top:4px">Beat their ' + cappedRem.length + ' strongest and the other ' + fled + ' break and flee.</div>' : ''),
     choices: choices
   };
   if (opts.isWar && typeof wtQ === 'function') wtQ(mSpec);
@@ -17593,6 +17594,26 @@ function sqCard() {
   return h;
 }
 
+/* War team battles: your active unit (Genin cell, strike squad, ANBU cell, Kage guard) fights first, with each member's
+   real power and gifted eyes (sqFormatMember); the rest of the war party fills up from the usual front list. */
+function sqWarSquad(L, size) {
+  var unit = sqGetUnit();
+  if (!unit || !unit.members.length) return L;
+  var out = [], seen = {};
+  unit.members.forEach(function(m) {
+    if (out.length >= size) return;
+    out.push({ n: m.n, cid: m.cid || undefined, id: m.id, pl: m.pl, canon: m.canon ? 1 : 0, mate: m.mate ? 1 : 0, sensei: m.sensei ? 1 : 0,
+      squad: 1, role: m.role, eyeName: m.eyeName, eyeBonus: m.eyeBonus, giftedEye: m.giftedEye, raw: m.raw });
+    seen[m.n] = 1; if (m.cid) seen[m.cid] = 1;
+  });
+  (L || []).forEach(function(o) {
+    if (!o || out.length >= size) return;
+    if (seen[o.n] || (o.cid && seen[o.cid])) return;
+    out.push(o);
+  });
+  return out;
+}
+
 /* ---- Hooks: HP/Chakra carry-over in newCombat ---- */
 if (typeof newCombat === 'function') {
   var _sqOrigNewCombat = newCombat;
@@ -17629,6 +17650,7 @@ if (typeof tmOurTeam === 'function') {
         }
       });
     } catch (e) {}
+    try { L = sqWarSquad(L, size); } catch (e) { if (window.SL_DEBUG) throw e; }
     return L;
   };
   if (window.TM) window.TM.our = tmOurTeam;
@@ -17688,8 +17710,13 @@ if (typeof tmBattle === 'function') {
         r.duel = res;
         // THE CLUTCH CARRY RULE IN WAR TEAM BATTLES:
         // If you won your duel while your team lost overall, NEVER auto-lose — offer to solo the remaining enemies!
+        if (res === 'win' && !r.win && r.left && !r.left.length) {
+          // You won your duel and your squad beat every other enemy: your side wins, whatever the score.
+          r.win = true;
+          r.lines.push('🏆 Every enemy on the field was beaten, so the battle is yours.');
+        }
         if (res === 'win' && !r.win) {
-          var remaining = (o.them || []).filter(function(x) { return x && x !== foe; });
+          var remaining = (r.left || (o.them || []).filter(function(x) { return x && x !== foe; })).slice();
           remaining.sort(function(a, b) { return (b.pl || 0) - (a.pl || 0); });
           if (remaining.length > 0) {
             var hp = c && c.p ? Math.max(1, Math.round(c.p.hp)) : Math.max(1, Math.round(100 * (S.health || 50) / 100));
@@ -17707,7 +17734,7 @@ if (typeof tmBattle === 'function') {
               deathCause: o.deathCause || 'Killed in war clutch carry',
               noKS: o.noKS,
               noReport: o.noReport,
-              maxClutch: 3,
+              maxClutch: (o.them || []).length >= 8 ? 3 : 5,
               onDone: function(finalR) {
                 try { if (o.onDone) o.onDone(finalR); } catch (e) { if (window.SL_DEBUG) throw e; }
                 save();
@@ -17754,6 +17781,7 @@ window.SQUAD = {
   memberPL: sqMemberPL,
   buildEnemySquad: sqBuildEnemySquad,
   resolveMatchups: sqResolveMatchups,
+  warSquad: sqWarSquad,
   battle: sqBattle,
   startMission: sqStartMission,
   openMissionPicker: sqOpenMissionPicker,

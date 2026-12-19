@@ -1,3 +1,10 @@
+## v0.5.117 — Squad in war battles + clutch carry fixes
+- War team battles (front attacks and all-out battles) now send your real active unit first: your Genin cell and sensei, strike squad, ANBU cell or Kage guard, with each teammate's real power and any eye you gifted them. The rest of the war party fills up behind them.
+- Clutch carry in war only makes you fight the enemies your squad did NOT beat (before, it also counted enemies your teammates had already defeated).
+- If you win your duel and your squad beats everyone else, the battle is yours, whatever the power score said.
+- Clutch carry fights every enemy still standing (up to 5). In all-out battles you fight their 3 strongest and the rest flee.
+- New test tools/smoke-squad.js (~5 s).
+
 ## v0.5.116 — Release B: Zero Fake Names Pass
 - Zero Fake Names Pass (Zum): enemies (genEnemy C/B/A/S) and subsystem NPCs (ANBU, council, clan head, early life, eyes, fame, family, romance, social, story, swords, teach, wars, warfront, warstory, weapons, worldmap and more) now draw from canon characters via pickCanon, removing coin-flip generic-name fallbacks with safe empty-pool null handling; adds tools/smoke-release-b.js. (Zum)
 - Squad / Unit System: B/A/S-rank Team Missions and the Clutch Carry Rule in missions and war team battles, using Part 1 jarred-eye gifts (NPC_CARD.eyeBonus / getAllyProfile) for real teammate power and badges. (Tum)
