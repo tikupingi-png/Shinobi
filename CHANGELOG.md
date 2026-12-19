@@ -1,3 +1,6 @@
+## v0.5.154 — Academy friendships and Chūnin trials
+- Meet classmates, build friendships, prepare for the exam and resume each stage after loading.
+
 ## v0.5.153 — Clan records and family chronicle
 - Reconcile main-family inheritance from recorded parents on load. Reuse the same named leader for politics and duels.
 - Clan now has a searchable 50-member directory, an estimated population separate from active forces, yearly services and elder endorsements.

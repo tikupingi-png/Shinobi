@@ -993,6 +993,7 @@ function afterModalChoice(){
 /*__VISTA__*/
 /*__CLANMEMORY__*/
 /*__CHRONICLE__*/
+/*__ACADEMY154MOD__*/
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -1027,9 +1028,9 @@ function ninjaTab(){
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
   h+='<h3>Missions</h3>';
-  if(RANK_IDX[S.rank]<2)h+='<div class="muted">'+(window.WS&&WS.active()?'Survive your first battle (around age 8) to take missions.':'Graduate from the Academy (age 12) to take missions.')+'</div>';
+  if(RANK_IDX[S.rank]<2)h+='<div class="muted">'+(window.WS&&WS.active()?'Survive your first battle (around age 8) to take missions.':'Graduate from the Academy to take missions.')+'</div>';
   else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+rankLabel(M.minR):'Needs level '+M.minLv),!ok);});
-  if(S.rank==='genin'&&!(window.WS&&WS.active())){var exLow=S.level<RANK_RULES.chunin.minLevel;h+=act('exam','','📝 Chūnin Exam',exLow?'Reach level '+RANK_RULES.chunin.minLevel+' first (you are level '+S.level+')':'Once per year · '+(S.flags.chuEligible?'sensei recommends you':'you meet the level requirement'),exLow);}
+  if(S.rank==='genin'&&S.village!=='village_none'&&!(window.WS&&WS.active()))h+=acExamButton();
   h+='<h3>Training</h3>'+act('gotree','','🌀 Train in the skill tree','Training points left this year: '+trainLeft()+'/'+PROG.trainPts+' · never uses mission energy');
   h+=satchelHTML();
   h+='<h3>Health</h3>'+act('rest','','😌 Rest','+health, +happiness')+act('hospital','','🏥 Hospital','Costs ryō; treats injuries');
