@@ -9,7 +9,9 @@
    - Sibling grief (any era), clan elders council, hostage exchanges, shrine prayers (blessings in combat).
    State S.ws {on, rel:{clan:score}, bat, bl:{k,n}, vow, grief:[], host, prY, end, hd:{clan:head}}. Prefix ws*, api window.WS.
    Other threads read WS.active()/WS.ended() (founding, bijū, map). Feud/truce/vassal states belong to S.cdp (not here). */
-function wsOn(){return !!(S&&S.ws&&S.ws.on&&curYear()<0);}
+function wsDiverged(s){s=s||S;return !!(s&&s.ws&&s.ws.on&&s.ws.endless);}
+function wsEra(){return wsDiverged()||curYear()<0;}
+function wsOn(){return !!(S&&S.ws&&S.ws.on&&wsEra());}
 function wsS(){if(!S)return null;if(!S.ws||typeof S.ws!=='object')S.ws={on:0};var w=S.ws;if(!w.rel||typeof w.rel!=='object')w.rel={};if(!Array.isArray(w.grief))w.grief=[];w.bat=w.bat||0;return w;}
 
 /* ----- people: canon additions + hand-crafted Warring States clan heads (real people of this world, never filler) ----- */
@@ -311,8 +313,8 @@ function clanIntake(){
   log('Clan training begins'+(ids.length?' with '+ids.map(function(id){return CHAR[id].name;}).join(', '):' at your compound')+'.','info');
 }
 function wsYear(){if(!S||!S.alive||!S.ws||!S.ws.on)return;var w=wsS(),y=curYear();
-  if(y<0)clanIntake();
-  if(y>=0){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
+  if(wsEra())clanIntake();
+  if(!wsEra()){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
     var fire=(WS_VIL[S.clan]||S.village)==='village_konoha';
     log('🌅 The Warring States era is over. '+(fire?'Hashirama Senju and Madara Uchiha made peace, and the clans of the Land of Fire are building a village together: Konohagakure.':'In the Land of Fire, the Senju and Uchiha made peace and are building a village. Other lands will soon follow.')+' Ninja ranks replace the old clan titles.','good');
     if(!HEADLESS)queueModal({title:'🌅 The end of the Warring States',text:(fire?'Hashirama and Madara shook hands. The clans of the Land of Fire will live behind one wall.':'Word comes from the Land of Fire: the Senju and the Uchiha have made peace and are founding a village.')+'\n\nYour titles become ninja ranks: you are now '+rankTitle()+'.',choices:[{text:'Continue'}]});}return;}

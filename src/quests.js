@@ -36,7 +36,7 @@
     s = s || S;
     if(!s) return 'naruto';
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
-    if(y < 0 || (s.ws && s.ws.on && y < 0)) return 'ws';
+    if(y < 0 || (s.ws && s.ws.on && s.ws.endless)) return 'ws';
     if(y <= 15) return 'found';
     if(y <= 23) return 'ww1';
     if(y <= 51) return 'ww2';
@@ -330,7 +330,7 @@
           }
         }
       }
-      var wlEvents = (s.ledger && s.ledger.flags) || (s.quests && s.quests.flags) || {};
+      var wlEvents = Object.assign({},q.flags,s.ledger && s.ledger.flags);
       if(Array.isArray(def.prerequisites.worldLedgerNot)){
         for(var wn = 0; wn < def.prerequisites.worldLedgerNot.length; wn++){
           if(wlEvents[def.prerequisites.worldLedgerNot[wn]]){
@@ -357,6 +357,8 @@
     if(def.yearMin != null && y < def.yearMin){
       return { ok: false, status: 'locked', reason: 'Opens in Year ' + def.yearMin + ' (now Year ' + y + ').' };
     }
+    if(def.id==='WS-PACT' && !canDecidePact(s))return {ok:false,status:'locked',reason:'The founding decision has passed.'};
+    if(def.id==='WS-AFTER' && !(s.ws&&s.ws.endless))return {ok:false,status:'locked',reason:'Requires the independent clans ending.'};
     if(def.yearMax != null && y > def.yearMax){
       return { ok: false, status: 'locked', reason: 'Era window closed (Year ' + def.yearMax + ').' };
     }
@@ -546,6 +548,10 @@
     return { ok: true, state: q.active[questId] };
   }
 
+  function canDecidePact(s){
+    return !!(s.alive && s.ws && s.ws.on && !s.ws.endless && !s.vf?.done &&
+      (typeof curYear==='function'?curYear(s):(s.by??62)+s.age)<0);
+  }
   function chooseOption(questId, choiceId, s){
     s = s || S;
     var q = ensureQuests(s);
@@ -562,6 +568,7 @@
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
+    if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
     if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
       return { ok: false, reason: 'Requires awakening ' + ch.requiresAwakening };
     }
@@ -634,6 +641,10 @@
       act.sceneId = ch.nextScene;
     } else {
       completed = true;
+      if(questId==='WS-PACT' && ch.id==='independent'){
+        s.ws.endless=true;
+        if(typeof log==='function'&&s===S)log('The clans keep their banners. Year 0 will no longer end the Warring States.','info');
+      }
       delete q.active[questId];
       var prevCount = (q.resolved[questId] && q.resolved[questId].count) || 0;
       q.resolved[questId] = {
@@ -721,7 +732,7 @@
         return;
       }
       // 3. Check era shift past validity window (+5 year grace)
-      if(def.yearMax != null && y > def.yearMax + 5){
+      if((def.id==='WS-PACT'&&!canDecidePact(s))||(def.yearMax != null && y > def.yearMax + 5)){
         delete q.active[id];
         q.resolved[id] = { status: 'archived_era', endingId: 'era_shifted', year: y, age: s.age || 0, summary: def.title + ' archived as the era moved on.', count: 1 };
         claimRewards(id, 'era_comp', { qc: 2, xp: 50 }, s);

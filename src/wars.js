@@ -31,7 +31,7 @@ function wOv(id,s){s=s||S;var o=s&&s.wars&&typeof s.wars==='object'?s.wars[id]:n
 function wBase(id){var r=null;WW_LIST.forEach(function(w){if(w.id===id)r=w;});return r;}
 function wCap(w){var n=null;WW_LIST.forEach(function(x){if(x.s>w.s&&(!n||x.s<n.s))n=x;});var c=w.ce+2;if(n)c=Math.min(c,n.s-1);return c;}
 function wEff(w){var o=wOv(w.id);if(!o)return w;var e=Math.round(o.e);e=Math.max(w.s,Math.min(e,wCap(w)));return {id:w.id,n:w.n,s:w.s,e:e,ce:w.ce,out:o.out||'canon'};}
-function wWarAt(y){var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(y>=x.s&&y<=x.e)r=x;});return r;}
+function wWarAt(y){if(y>=0&&wsDiverged())return null;var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(y>=x.s&&y<=x.e)r=x;});return r;}
 if(typeof eraName==='function'&&!eraName.ww){var wEra0=eraName;eraName=function(y){var w=wWarAt(y);if(w)return w.n;var b=wEra0(y);return /Shinobi World War/.test(b)?'Interwar peace':b;};eraName.ww=1;} // year header label
 var wSpy=null; // smoke hook: SLWars.spy(fn) sees every modal / fight the wars code queues
 function wQ(m){if(wSpy)wSpy(m);queueModal(m);}

@@ -73,7 +73,7 @@ function bjMyReg(){var v=S&&S.village;if(BJ_VREG[v])return BJ_VREG[v];try{var c=
 function bjLM(r){var l=BJ_LM[r]||[BJ_REG[r]];return l[Math.floor(R()*l.length)];}
 function bjName(k){var d=BJ_D[k];return d.n+' ('+d.tn+')';}
 /* who holds beast k in year y: {wild:1} | {host,cid,vil,you} | {aka:1} | {jar:1} */
-function bjCanon(k,y){if(y<0)return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
+function bjCanon(k,y){if(y<0||wsDiverged())return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
   if(BJ_AKA[k]&&y>=BJ_AKA[k]){if(y>=80)return {wild:1};return {aka:1};}
   if(!h)return {wild:1};var o={host:h[1],cid:h[2],vil:h[3]};
   if(o.cid&&S&&S.killed&&S.killed[o.cid]!=null)return {wild:1,freed:1};return o;}

@@ -18,8 +18,8 @@ function twS(){if(!S)return null;var t=S.tw;if(!t||typeof t!=='object')t=S.tw={}
 function twWS(){try{return typeof gwWS==='function'&&gwWS();}catch(e){return false;}}
 function twG(){gwBuild();return gwEnsure();}
 function twCid(k){var c=GW_CL[k];return c&&c.id?c.id:(TW_CID[k]||null);}
-function twCN(k){var n=gwClan(k).n;return curYear()<0?n.replace(/ \([^)]*(kage|Ame|village)[^)]*\)/i,''):n;}
-function twTN(id){var t=GW.byId[id];if(!t)return '?';return curYear()<0&&t.lm&&t.lm.cap?t.n.replace(/gakure$/,'')+' heartland':t.n;} // no hidden villages before year 0
+function twCN(k){var n=gwClan(k).n;return wsEra()?n.replace(/ \([^)]*(kage|Ame|village)[^)]*\)/i,''):n;}
+function twTN(id){var t=GW.byId[id];if(!t)return '?';return wsEra()&&t.lm&&t.lm.cap?t.n.replace(/gakure$/,'')+' heartland':t.n;} // no hidden villages before year 0
 function twLog(w,t,c){var s=twS();(w?w.log:s.log).push({y:curYear(),t:t});if(w&&w.log.length>24)w.log.shift();if(!w&&s.log.length>24)s.log.shift();try{log(t,c||'info');}catch(e){}}
 function twRole(){if(!S||!S.alive)return 'none';if(S.age<7)return 'none';if(S.age<15)return 'kid';var rn='';try{rn=window.WS&&WS.rankName?WS.rankName():'';}catch(e){}
   if(typeof khIsHead==='function'&&khIsHead())return 'head';if(S.age>=18&&/War Captain|Clan Heir|Clan Head/.test(rn))return 'cmd';if(S.age>=18&&(S.level||1)>=45&&!rn)return 'cmd';return 'striker';}
@@ -178,7 +178,7 @@ function twEnd(w,res,champ){if(w.end)return;var s=twS(),g=twG(),f=twCN(w.foe);w.
   if(typeof tlAdd==='function')tlAdd((res==='won'?'🏆 Won ':res==='lost'?'🏳️ Lost ':'🕊️ Ended ')+w.n+'.',res==='won'?'good':res==='lost'?'bad':'info');
   twAfterEnd(w,res);s.wars=s.wars.filter(function(x){return x!==w;});s.past.push({n:w.n,foe:w.foe,y0:w.y0,y1:curYear(),res:res,tk:w.tk,ls:w.ls,dt:w.dt||null});if(s.past.length>20)s.past.shift();try{GWV.dirty=2;}catch(e){}}
 /* ----- the yearly war turn ----- */
-function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.length&&curYear()>=0){s.wars.slice().forEach(function(w){twEnd(w,'peace');});twLog(null,'🍃 The clans lay down their arms: the age of hidden villages begins and the old clan wars end.');}return;}gwBuild();var g=twG(),me=twMine();
+function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.length&&!wsEra()){s.wars.slice().forEach(function(w){twEnd(w,'peace');});twLog(null,'🍃 The clans lay down their arms: the age of hidden villages begins and the old clan wars end.');}return;}gwBuild();var g=twG(),me=twMine();
   // canon: the Senju and the Uchiha are always at war in the Warring States
   if(!s.canon&&(me==='senju'||me==='uchiha')&&curYear()<-1){s.canon=1;twStart(me==='senju'?'uchiha':'senju','canon',{});}
   s.wars.slice().forEach(function(w){if(w.end)return;twContested(w);var drift=(twSideP(w,true)-twSideP(w,false))*1.2+(w.mor-w.fm)/12+(R()-0.5)*10;drift=twDrift(w,drift);
@@ -237,7 +237,7 @@ function twFitsMe(ter){if(!S)return false;var nat=libNatures?libNatures():[S.nat
 function twFitsFoe(ter,k){var c=gwClan(k),land=c.nat,id=c.id;switch(ter){case 'forest':return id==='clan_senju'||land==='fire';case 'mountain':return land==='earth'||land==='stone';case 'desert':return land==='wind';
    case 'mist':return land==='water'||land==='uzu'||land==='waves';case 'snow':return id==='clan_yuki'||land==='snow';case 'rain':return land==='rain';case 'river':return land==='rivers'||id==='clan_hozuki';}return false;}
 function twTerNote(id,foe){var t=GW.byId[id];if(!t)return '';var T=GW_TER[t.ter]||['',''],me=twFitsMe(t.ter),fe=foe&&twFitsFoe(t.ter,foe);return T[0]+' '+T[1]+(me&&fe?': both sides know this ground':me?': your ground (+'+TW_TERB+'%)':fe?': their ground (they +'+TW_TERB+'%)':': neutral ground');}
-var _twNC=newCombat;newCombat=function(spec){var c=_twNC.apply(this,arguments);try{var tw=spec&&spec.tw;if(tw&&tw.tile&&GW&&GW.byId[tw.tile]&&curYear()<0){var t=GW.byId[tw.tile],T=GW_TER[t.ter]||['',''],foe=tw.foe||gwOwner(tw.tile);
+var _twNC=newCombat;newCombat=function(spec){var c=_twNC.apply(this,arguments);try{var tw=spec&&spec.tw;if(tw&&tw.tile&&GW&&GW.byId[tw.tile]&&wsEra()){var t=GW.byId[tw.tile],T=GW_TER[t.ter]||['',''],foe=tw.foe||gwOwner(tw.tile);
   if(twFitsMe(t.ter)){c.p.mods.push({k:'atk',v:TW_TERB,t:99,n:T[1]+' ground',fight:1});c.p.mods.push({k:'def',v:TW_TERD,t:99,n:T[1]+' ground',fight:1});c.log.push(T[0]+' '+T[1]+': you know this ground (+'+TW_TERB+'% attack).');}
   if(foe&&twFitsFoe(t.ter,foe)){c.e.mods.push({k:'atk',v:TW_TERB,t:99,n:T[1]+' ground',fight:1});c.e.mods.push({k:'def',v:TW_TERD,t:99,n:T[1]+' ground',fight:1});c.log.push(T[0]+' '+T[1]+': the '+twCN(foe)+' fight on their own ground.');}
   if(tw.hes){c.e.mods.push({k:'atk',v:-15,t:99,n:'Hesitates',fight:1});c.log.push('🏷️ '+c.e.name+' hesitates: they know you as "'+tw.hes+'".');}
@@ -246,7 +246,7 @@ try{if(window.combatAPI)combatAPI.newCombat=newCombat;}catch(e){}
 // seasons: three campaign seasons a year (one per war action); winter (the year's turn) slows armies; a harsh winter freezes the rivers into new crossings
 function twFrozen(){var s=S&&S.tw;return !!(s&&s.frz===curYear());}
 function twWinter(){var s=twS();if(R()<0.33){s.frz=curYear();twLog(null,'❄️ A harsh winter: the rivers froze solid. This year they are new crossings for raids and invasions.');}}
-if(typeof gwBorder==='function'){var _twBor=gwBorder;gwBorder=function(id){if(_twBor.apply(this,arguments))return true;try{if(curYear()<0&&twFrozen()){var t=gwBuild().byId[id];if(t.ter==='river'||t.nb.some(function(n){return GW.byId[n].ter==='river';}))return t.nb.some(function(n){return GW.byId[n].nb.some(function(m){return gwSide(m);});});}}catch(e){}return false;};}
+if(typeof gwBorder==='function'){var _twBor=gwBorder;gwBorder=function(id){if(_twBor.apply(this,arguments))return true;try{if(wsEra()&&twFrozen()){var t=gwBuild().byId[id];if(t.ter==='river'||t.nb.some(function(n){return GW.byId[n].ter==='river';}))return t.nb.some(function(n){return GW.byId[n].nb.some(function(m){return gwSide(m);});});}}catch(e){}return false;};}
 // supply lines: the further a contested tile is from your clan seat (walking only through your side's tiles), the weaker the push
 function twHome(){var me=twMine(),g=gwBuild();if(g.seat&&g.seat[me]&&gwOwner(g.seat[me])===me)return g.seat[me];var t=g.tiles.filter(function(q){return gwOwner(q.id)===me;})[0];return t?t.id:null;}
 function twDist(id){var h=twHome();if(!h)return 99;var g=gwBuild(),seen={},q=[[h,0]];seen[h]=1;while(q.length){var c=q.shift(),t=g.byId[c[0]];if(t.nb.indexOf(id)>=0||c[0]===id)return c[1]+1;t.nb.forEach(function(n){if(!seen[n]&&twOurSide(n)){seen[n]=1;q.push([n,c[1]+1]);}});}return 99;}
@@ -334,7 +334,7 @@ function twMyFall(w){var s=twS(),me=twMine(),f=twCN(w.foe),n=0;gwBuild().tiles.f
   s.fell={y:curYear(),by:w.foe};w.co=[];w.ct=[];twEnd(w,'lost');twGwSet(w.foe,'Feud');twScar(gwBuild().seat[me]||null,'Fall of the '+twCN(me)+' compound');S.happiness=Math.max(0,(S.happiness||50)-30);S.trauma=(S.trauma||0)+20;
   twLog(null,'🔥 The '+f+' took your clan compound. '+n+' tiles are lost; your clan is scattered. You survive, and you remember.','bad');if(typeof tlAdd==='function')tlAdd('🔥 Your clan compound fell to the '+f+'.','bad');}
 // compounds never fall to raids or momentum
-if(typeof gwCanRaid==='function'){var _twCR=gwCanRaid;gwCanRaid=function(id){var r=_twCR.apply(this,arguments);if(r&&/Your clan holds|allies|Warring States|Not alive/.test(r))return r;try{if(curYear()<0&&twIsSeat(id))return 'A clan compound only falls to a siege (⚔️ War tab)';}catch(e){}return r;};GW_API.canRaid=gwCanRaid;}
+if(typeof gwCanRaid==='function'){var _twCR=gwCanRaid;gwCanRaid=function(id){var r=_twCR.apply(this,arguments);if(r&&/Your clan holds|allies|Warring States|Not alive/.test(r))return r;try{if(wsEra()&&twIsSeat(id))return 'A clan compound only falls to a siege (⚔️ War tab)';}catch(e){}return r;};GW_API.canRaid=gwCanRaid;}
 function twSiegeHTML(w){var id=twSeat(w.foe);if(!id)return '';var b=twSiegeWhy(w);return act('tw','siege|'+w.id,'🏯 Besiege the '+esc(twCN(w.foe))+' compound ('+esc(twTN(id))+')',b?esc(b):'Only the strongest: beat their champion and clan head, and the clan falls · 1 war action',!!b);}
 TW_ACTX.siege=function(p){twSiege(p[1]);};
 /* ===== part 4: clan compound economy (homeguard), region-by-region spy network, battlefield epithets ===== */
@@ -462,7 +462,7 @@ function twRvHTML(){var rv=S&&S.tw&&S.tw.rv;if(!rv||!rv.st)return '';var bh=twB(
 var TW_G2C={War:'war',Feud:'feud',Truce:'truce',Ally:'ally',Vassal:'vassal'},TW_C2G={war:'War',feud:'Feud',truce:'Truce',neutral:'Truce',ally:'Ally',vassal:'Vassal',lord:'Ally'};
 function twCdpSet(k,gst){var cid=GW_CL[k]&&GW_CL[k].id;if(!cid||typeof cdpSet!=='function'||!S)return;try{var st=TW_G2C[gst];if(st)cdpSet(cid,st,st==='truce'?{oath:true}:null);}catch(e){}}
 function twGwKey(cid){for(var k in GW_CL)if(GW_CL[k].id===cid)return k;return null;}
-if(typeof gwRel==='function'){var _twRel=gwRel;gwRel=function(k){var r=_twRel.apply(this,arguments);try{if(r==='Own'||!S)return r;if(r==='Ally'&&curYear()<0&&!(S.gw&&S.gw.rel&&S.gw.rel[k]))r=twWsRel(k);if(!S.cdp||!S.cdp.r)return r;var cid=GW_CL[k]&&GW_CL[k].id,c=cid&&S.cdp.r[cid];if(c&&c.st&&c.st!=='auto'&&TW_C2G[c.st]){var G0=S.gw;if(!(G0&&G0.rel&&G0.rel[k]&&G0.ry&&G0.ry[k]>(c.y||-999)))return TW_C2G[c.st];}}catch(e){}return r;};}
+if(typeof gwRel==='function'){var _twRel=gwRel;gwRel=function(k){var r=_twRel.apply(this,arguments);try{if(r==='Own'||!S)return r;if(r==='Ally'&&wsEra()&&!(S.gw&&S.gw.rel&&S.gw.rel[k]))r=twWsRel(k);if(!S.cdp||!S.cdp.r)return r;var cid=GW_CL[k]&&GW_CL[k].id,c=cid&&S.cdp.r[cid];if(c&&c.st&&c.st!=='auto'&&TW_C2G[c.st]){var G0=S.gw;if(!(G0&&G0.rel&&G0.rel[k]&&G0.ry&&G0.ry[k]>(c.y||-999)))return TW_C2G[c.st];}}catch(e){}return r;};}
 /* before Konoha there is no village to make every Land of Fire clan an ally: old pacts and clan standing decide */
 function twWsRel(k){var me=twMine();if((TW_PACT[me]||[]).indexOf(k)>=0)return 'Ally';var cid=twCid(k),v=0;try{v=cid&&S.ws&&S.ws.rel?S.ws.rel[cid]||0:0;}catch(e){}return v>=40?'Ally':v<=-40?'Feud':'Truce';}
 function twGwSet(k,st){var g=twG();g.rel[k]=st;g.ry=g.ry||{};g.ry[k]=curYear()+0.5;twCdpSet(k,st);}

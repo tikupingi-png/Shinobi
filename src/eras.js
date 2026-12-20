@@ -167,7 +167,7 @@ var ER_CH=[
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
 function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c.x,ch);}
-function erYear(){if(!S||!S.alive)return;var e=erS(),y=curYear();
+function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
   var list=ER_CH.filter(function(c){return !e.done[c.id]&&erOK(c,y);});if(!list.length)return;
   for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p*(typeof wyBoost==='function'?wyBoost():1)){erPlay(c);return;}}}

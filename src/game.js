@@ -105,7 +105,7 @@ var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals th
  {y:77,t:'Pain’s assault levels Konoha.',v:'village_konoha',tr:40},{y:78,t:'The Fourth Great Ninja War begins. Every nation sends its shinobi to the front.',tr:25},
  {y:36,t:'The Second Shinobi World War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi World War begins. Soldiers are young and the villages are desperate.',tr:15}];
 function curYear(s){s=s||S;return (s.by!=null?s.by:BIRTH_DEFAULT)+s.age;}
-function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
+function eraName(y){if(y>=0&&wsDiverged())return 'Warring States · Unbroken clans';var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
 function charAliveIn(c,y){return canonAlive(c,y);}
 function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
 /* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */

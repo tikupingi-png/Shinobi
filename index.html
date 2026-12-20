@@ -1978,7 +1978,7 @@ var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals th
  {y:77,t:'Pain’s assault levels Konoha.',v:'village_konoha',tr:40},{y:78,t:'The Fourth Great Ninja War begins. Every nation sends its shinobi to the front.',tr:25},
  {y:36,t:'The Second Shinobi World War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi World War begins. Soldiers are young and the villages are desperate.',tr:15}];
 function curYear(s){s=s||S;return (s.by!=null?s.by:BIRTH_DEFAULT)+s.age;}
-function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
+function eraName(y){if(y>=0&&wsDiverged())return 'Warring States · Unbroken clans';var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
 function charAliveIn(c,y){return canonAlive(c,y);}
 function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
 /* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */
@@ -3850,7 +3850,7 @@ function continueAs(kidId,clanId){
   var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive)return false;
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
-  var N=baseState(k.name,clanId,vil);
+  var N=baseState(k.name,clanId,vil);if(wsDiverged(old))N.ws={on:1,endless:true};
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=normalizeBlood(k.blood);N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
@@ -5461,7 +5461,7 @@ function wOv(id,s){s=s||S;var o=s&&s.wars&&typeof s.wars==='object'?s.wars[id]:n
 function wBase(id){var r=null;WW_LIST.forEach(function(w){if(w.id===id)r=w;});return r;}
 function wCap(w){var n=null;WW_LIST.forEach(function(x){if(x.s>w.s&&(!n||x.s<n.s))n=x;});var c=w.ce+2;if(n)c=Math.min(c,n.s-1);return c;}
 function wEff(w){var o=wOv(w.id);if(!o)return w;var e=Math.round(o.e);e=Math.max(w.s,Math.min(e,wCap(w)));return {id:w.id,n:w.n,s:w.s,e:e,ce:w.ce,out:o.out||'canon'};}
-function wWarAt(y){var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(y>=x.s&&y<=x.e)r=x;});return r;}
+function wWarAt(y){if(y>=0&&wsDiverged())return null;var r=null;WW_LIST.forEach(function(w){var x=wEff(w);if(y>=x.s&&y<=x.e)r=x;});return r;}
 if(typeof eraName==='function'&&!eraName.ww){var wEra0=eraName;eraName=function(y){var w=wWarAt(y);if(w)return w.n;var b=wEra0(y);return /Shinobi World War/.test(b)?'Interwar peace':b;};eraName.ww=1;} // year header label
 var wSpy=null; // smoke hook: SLWars.spy(fn) sees every modal / fight the wars code queues
 function wQ(m){if(wSpy)wSpy(m);queueModal(m);}
@@ -11195,7 +11195,7 @@ var ER_CH=[
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
 function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c.x,ch);}
-function erYear(){if(!S||!S.alive)return;var e=erS(),y=curYear();
+function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
   var list=ER_CH.filter(function(c){return !e.done[c.id]&&erOK(c,y);});if(!list.length)return;
   for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p*(typeof wyBoost==='function'?wyBoost():1)){erPlay(c);return;}}}
@@ -19058,7 +19058,9 @@ window.SQUAD = {
    - Sibling grief (any era), clan elders council, hostage exchanges, shrine prayers (blessings in combat).
    State S.ws {on, rel:{clan:score}, bat, bl:{k,n}, vow, grief:[], host, prY, end, hd:{clan:head}}. Prefix ws*, api window.WS.
    Other threads read WS.active()/WS.ended() (founding, bijū, map). Feud/truce/vassal states belong to S.cdp (not here). */
-function wsOn(){return !!(S&&S.ws&&S.ws.on&&curYear()<0);}
+function wsDiverged(s){s=s||S;return !!(s&&s.ws&&s.ws.on&&s.ws.endless);}
+function wsEra(){return wsDiverged()||curYear()<0;}
+function wsOn(){return !!(S&&S.ws&&S.ws.on&&wsEra());}
 function wsS(){if(!S)return null;if(!S.ws||typeof S.ws!=='object')S.ws={on:0};var w=S.ws;if(!w.rel||typeof w.rel!=='object')w.rel={};if(!Array.isArray(w.grief))w.grief=[];w.bat=w.bat||0;return w;}
 
 /* ----- people: canon additions + hand-crafted Warring States clan heads (real people of this world, never filler) ----- */
@@ -19360,8 +19362,8 @@ function clanIntake(){
   log('Clan training begins'+(ids.length?' with '+ids.map(function(id){return CHAR[id].name;}).join(', '):' at your compound')+'.','info');
 }
 function wsYear(){if(!S||!S.alive||!S.ws||!S.ws.on)return;var w=wsS(),y=curYear();
-  if(y<0)clanIntake();
-  if(y>=0){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
+  if(wsEra())clanIntake();
+  if(!wsEra()){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
     var fire=(WS_VIL[S.clan]||S.village)==='village_konoha';
     log('🌅 The Warring States era is over. '+(fire?'Hashirama Senju and Madara Uchiha made peace, and the clans of the Land of Fire are building a village together: Konohagakure.':'In the Land of Fire, the Senju and Uchiha made peace and are building a village. Other lands will soon follow.')+' Ninja ranks replace the old clan titles.','good');
     if(!HEADLESS)queueModal({title:'🌅 The end of the Warring States',text:(fire?'Hashirama and Madara shook hands. The clans of the Land of Fire will live behind one wall.':'Word comes from the Land of Fire: the Senju and the Uchiha have made peace and are founding a village.')+'\n\nYour titles become ninja ranks: you are now '+rankTitle()+'.',choices:[{text:'Continue'}]});}return;}
@@ -20052,7 +20054,7 @@ function bjMyReg(){var v=S&&S.village;if(BJ_VREG[v])return BJ_VREG[v];try{var c=
 function bjLM(r){var l=BJ_LM[r]||[BJ_REG[r]];return l[Math.floor(R()*l.length)];}
 function bjName(k){var d=BJ_D[k];return d.n+' ('+d.tn+')';}
 /* who holds beast k in year y: {wild:1} | {host,cid,vil,you} | {aka:1} | {jar:1} */
-function bjCanon(k,y){if(y<0)return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
+function bjCanon(k,y){if(y<0||wsDiverged())return {wild:1};var L=BJ_HOST[k],h=null;for(var i=0;i<L.length;i++)if(y>=L[i][0])h=L[i];
   if(BJ_AKA[k]&&y>=BJ_AKA[k]){if(y>=80)return {wild:1};return {aka:1};}
   if(!h)return {wild:1};var o={host:h[1],cid:h[2],vil:h[3]};
   if(o.cid&&S&&S.killed&&S.killed[o.cid]!=null)return {wild:1,freed:1};return o;}
@@ -20684,7 +20686,7 @@ var _vfAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_vfAge.apply(this,argumen
 /* v0.5.137 (Tiku): when the Warring States end, YOU choose before any village takes your clan in: join the land's new village
    (in the Land of Fire: co-found Konoha; clan heads run in the Hokage election), found your own hidden village, or stay free.
    Nobody is put into Konoha automatically: until you choose, your clan belongs to no village. */
-function vfWSEnd(){var v=vfS();if(!vfLived()||v.done||v.wsAsk||curYear()<0)return;v.wsAsk=1;v.home=v.home||S.village;S.village='village_none';
+function vfWSEnd(){var v=vfS();if(!vfLived()||v.done||v.wsAsk||wsEra())return;v.wsAsk=1;v.home=v.home||S.village;S.village='village_none';
   var land=v.home,isK=land==='village_konoha';
   var ch=[{text:isK?'🍃 Co-found Konoha with Hashirama and Madara':'🤝 Join '+vname(land)+' as a founding clan',fn:function(){S.village=land;if(isK&&vfHead()&&vfKonohaOK()){var w=vfElection();if(!HEADLESS)queueModal({title:'🗳️ Hokage election',html:vfElHTML(),choices:[{text:w?'🍃 I will protect this village':'OK'}]});}else{v.ch=v.ch||'join';vfJoin();}}},
     {text:'🏯 Found our own hidden village',fn:function(){if(!v.ch){var o=vfCharterOpts().filter(function(x){return x[2];})[0];vfCharter(o[0]);}if(HEADLESS)vfFoundOwn({});else setTimeout(vfOwnModal,0);}},
@@ -20743,8 +20745,8 @@ function twS(){if(!S)return null;var t=S.tw;if(!t||typeof t!=='object')t=S.tw={}
 function twWS(){try{return typeof gwWS==='function'&&gwWS();}catch(e){return false;}}
 function twG(){gwBuild();return gwEnsure();}
 function twCid(k){var c=GW_CL[k];return c&&c.id?c.id:(TW_CID[k]||null);}
-function twCN(k){var n=gwClan(k).n;return curYear()<0?n.replace(/ \([^)]*(kage|Ame|village)[^)]*\)/i,''):n;}
-function twTN(id){var t=GW.byId[id];if(!t)return '?';return curYear()<0&&t.lm&&t.lm.cap?t.n.replace(/gakure$/,'')+' heartland':t.n;} // no hidden villages before year 0
+function twCN(k){var n=gwClan(k).n;return wsEra()?n.replace(/ \([^)]*(kage|Ame|village)[^)]*\)/i,''):n;}
+function twTN(id){var t=GW.byId[id];if(!t)return '?';return wsEra()&&t.lm&&t.lm.cap?t.n.replace(/gakure$/,'')+' heartland':t.n;} // no hidden villages before year 0
 function twLog(w,t,c){var s=twS();(w?w.log:s.log).push({y:curYear(),t:t});if(w&&w.log.length>24)w.log.shift();if(!w&&s.log.length>24)s.log.shift();try{log(t,c||'info');}catch(e){}}
 function twRole(){if(!S||!S.alive)return 'none';if(S.age<7)return 'none';if(S.age<15)return 'kid';var rn='';try{rn=window.WS&&WS.rankName?WS.rankName():'';}catch(e){}
   if(typeof khIsHead==='function'&&khIsHead())return 'head';if(S.age>=18&&/War Captain|Clan Heir|Clan Head/.test(rn))return 'cmd';if(S.age>=18&&(S.level||1)>=45&&!rn)return 'cmd';return 'striker';}
@@ -20903,7 +20905,7 @@ function twEnd(w,res,champ){if(w.end)return;var s=twS(),g=twG(),f=twCN(w.foe);w.
   if(typeof tlAdd==='function')tlAdd((res==='won'?'🏆 Won ':res==='lost'?'🏳️ Lost ':'🕊️ Ended ')+w.n+'.',res==='won'?'good':res==='lost'?'bad':'info');
   twAfterEnd(w,res);s.wars=s.wars.filter(function(x){return x!==w;});s.past.push({n:w.n,foe:w.foe,y0:w.y0,y1:curYear(),res:res,tk:w.tk,ls:w.ls,dt:w.dt||null});if(s.past.length>20)s.past.shift();try{GWV.dirty=2;}catch(e){}}
 /* ----- the yearly war turn ----- */
-function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.length&&curYear()>=0){s.wars.slice().forEach(function(w){twEnd(w,'peace');});twLog(null,'🍃 The clans lay down their arms: the age of hidden villages begins and the old clan wars end.');}return;}gwBuild();var g=twG(),me=twMine();
+function twYear(){if(!S||!S.alive)return;var s=twS();if(!twWS()){if(s.wars.length&&!wsEra()){s.wars.slice().forEach(function(w){twEnd(w,'peace');});twLog(null,'🍃 The clans lay down their arms: the age of hidden villages begins and the old clan wars end.');}return;}gwBuild();var g=twG(),me=twMine();
   // canon: the Senju and the Uchiha are always at war in the Warring States
   if(!s.canon&&(me==='senju'||me==='uchiha')&&curYear()<-1){s.canon=1;twStart(me==='senju'?'uchiha':'senju','canon',{});}
   s.wars.slice().forEach(function(w){if(w.end)return;twContested(w);var drift=(twSideP(w,true)-twSideP(w,false))*1.2+(w.mor-w.fm)/12+(R()-0.5)*10;drift=twDrift(w,drift);
@@ -20962,7 +20964,7 @@ function twFitsMe(ter){if(!S)return false;var nat=libNatures?libNatures():[S.nat
 function twFitsFoe(ter,k){var c=gwClan(k),land=c.nat,id=c.id;switch(ter){case 'forest':return id==='clan_senju'||land==='fire';case 'mountain':return land==='earth'||land==='stone';case 'desert':return land==='wind';
    case 'mist':return land==='water'||land==='uzu'||land==='waves';case 'snow':return id==='clan_yuki'||land==='snow';case 'rain':return land==='rain';case 'river':return land==='rivers'||id==='clan_hozuki';}return false;}
 function twTerNote(id,foe){var t=GW.byId[id];if(!t)return '';var T=GW_TER[t.ter]||['',''],me=twFitsMe(t.ter),fe=foe&&twFitsFoe(t.ter,foe);return T[0]+' '+T[1]+(me&&fe?': both sides know this ground':me?': your ground (+'+TW_TERB+'%)':fe?': their ground (they +'+TW_TERB+'%)':': neutral ground');}
-var _twNC=newCombat;newCombat=function(spec){var c=_twNC.apply(this,arguments);try{var tw=spec&&spec.tw;if(tw&&tw.tile&&GW&&GW.byId[tw.tile]&&curYear()<0){var t=GW.byId[tw.tile],T=GW_TER[t.ter]||['',''],foe=tw.foe||gwOwner(tw.tile);
+var _twNC=newCombat;newCombat=function(spec){var c=_twNC.apply(this,arguments);try{var tw=spec&&spec.tw;if(tw&&tw.tile&&GW&&GW.byId[tw.tile]&&wsEra()){var t=GW.byId[tw.tile],T=GW_TER[t.ter]||['',''],foe=tw.foe||gwOwner(tw.tile);
   if(twFitsMe(t.ter)){c.p.mods.push({k:'atk',v:TW_TERB,t:99,n:T[1]+' ground',fight:1});c.p.mods.push({k:'def',v:TW_TERD,t:99,n:T[1]+' ground',fight:1});c.log.push(T[0]+' '+T[1]+': you know this ground (+'+TW_TERB+'% attack).');}
   if(foe&&twFitsFoe(t.ter,foe)){c.e.mods.push({k:'atk',v:TW_TERB,t:99,n:T[1]+' ground',fight:1});c.e.mods.push({k:'def',v:TW_TERD,t:99,n:T[1]+' ground',fight:1});c.log.push(T[0]+' '+T[1]+': the '+twCN(foe)+' fight on their own ground.');}
   if(tw.hes){c.e.mods.push({k:'atk',v:-15,t:99,n:'Hesitates',fight:1});c.log.push('🏷️ '+c.e.name+' hesitates: they know you as "'+tw.hes+'".');}
@@ -20971,7 +20973,7 @@ try{if(window.combatAPI)combatAPI.newCombat=newCombat;}catch(e){}
 // seasons: three campaign seasons a year (one per war action); winter (the year's turn) slows armies; a harsh winter freezes the rivers into new crossings
 function twFrozen(){var s=S&&S.tw;return !!(s&&s.frz===curYear());}
 function twWinter(){var s=twS();if(R()<0.33){s.frz=curYear();twLog(null,'❄️ A harsh winter: the rivers froze solid. This year they are new crossings for raids and invasions.');}}
-if(typeof gwBorder==='function'){var _twBor=gwBorder;gwBorder=function(id){if(_twBor.apply(this,arguments))return true;try{if(curYear()<0&&twFrozen()){var t=gwBuild().byId[id];if(t.ter==='river'||t.nb.some(function(n){return GW.byId[n].ter==='river';}))return t.nb.some(function(n){return GW.byId[n].nb.some(function(m){return gwSide(m);});});}}catch(e){}return false;};}
+if(typeof gwBorder==='function'){var _twBor=gwBorder;gwBorder=function(id){if(_twBor.apply(this,arguments))return true;try{if(wsEra()&&twFrozen()){var t=gwBuild().byId[id];if(t.ter==='river'||t.nb.some(function(n){return GW.byId[n].ter==='river';}))return t.nb.some(function(n){return GW.byId[n].nb.some(function(m){return gwSide(m);});});}}catch(e){}return false;};}
 // supply lines: the further a contested tile is from your clan seat (walking only through your side's tiles), the weaker the push
 function twHome(){var me=twMine(),g=gwBuild();if(g.seat&&g.seat[me]&&gwOwner(g.seat[me])===me)return g.seat[me];var t=g.tiles.filter(function(q){return gwOwner(q.id)===me;})[0];return t?t.id:null;}
 function twDist(id){var h=twHome();if(!h)return 99;var g=gwBuild(),seen={},q=[[h,0]];seen[h]=1;while(q.length){var c=q.shift(),t=g.byId[c[0]];if(t.nb.indexOf(id)>=0||c[0]===id)return c[1]+1;t.nb.forEach(function(n){if(!seen[n]&&twOurSide(n)){seen[n]=1;q.push([n,c[1]+1]);}});}return 99;}
@@ -21059,7 +21061,7 @@ function twMyFall(w){var s=twS(),me=twMine(),f=twCN(w.foe),n=0;gwBuild().tiles.f
   s.fell={y:curYear(),by:w.foe};w.co=[];w.ct=[];twEnd(w,'lost');twGwSet(w.foe,'Feud');twScar(gwBuild().seat[me]||null,'Fall of the '+twCN(me)+' compound');S.happiness=Math.max(0,(S.happiness||50)-30);S.trauma=(S.trauma||0)+20;
   twLog(null,'🔥 The '+f+' took your clan compound. '+n+' tiles are lost; your clan is scattered. You survive, and you remember.','bad');if(typeof tlAdd==='function')tlAdd('🔥 Your clan compound fell to the '+f+'.','bad');}
 // compounds never fall to raids or momentum
-if(typeof gwCanRaid==='function'){var _twCR=gwCanRaid;gwCanRaid=function(id){var r=_twCR.apply(this,arguments);if(r&&/Your clan holds|allies|Warring States|Not alive/.test(r))return r;try{if(curYear()<0&&twIsSeat(id))return 'A clan compound only falls to a siege (⚔️ War tab)';}catch(e){}return r;};GW_API.canRaid=gwCanRaid;}
+if(typeof gwCanRaid==='function'){var _twCR=gwCanRaid;gwCanRaid=function(id){var r=_twCR.apply(this,arguments);if(r&&/Your clan holds|allies|Warring States|Not alive/.test(r))return r;try{if(wsEra()&&twIsSeat(id))return 'A clan compound only falls to a siege (⚔️ War tab)';}catch(e){}return r;};GW_API.canRaid=gwCanRaid;}
 function twSiegeHTML(w){var id=twSeat(w.foe);if(!id)return '';var b=twSiegeWhy(w);return act('tw','siege|'+w.id,'🏯 Besiege the '+esc(twCN(w.foe))+' compound ('+esc(twTN(id))+')',b?esc(b):'Only the strongest: beat their champion and clan head, and the clan falls · 1 war action',!!b);}
 TW_ACTX.siege=function(p){twSiege(p[1]);};
 /* ===== part 4: clan compound economy (homeguard), region-by-region spy network, battlefield epithets ===== */
@@ -21187,7 +21189,7 @@ function twRvHTML(){var rv=S&&S.tw&&S.tw.rv;if(!rv||!rv.st)return '';var bh=twB(
 var TW_G2C={War:'war',Feud:'feud',Truce:'truce',Ally:'ally',Vassal:'vassal'},TW_C2G={war:'War',feud:'Feud',truce:'Truce',neutral:'Truce',ally:'Ally',vassal:'Vassal',lord:'Ally'};
 function twCdpSet(k,gst){var cid=GW_CL[k]&&GW_CL[k].id;if(!cid||typeof cdpSet!=='function'||!S)return;try{var st=TW_G2C[gst];if(st)cdpSet(cid,st,st==='truce'?{oath:true}:null);}catch(e){}}
 function twGwKey(cid){for(var k in GW_CL)if(GW_CL[k].id===cid)return k;return null;}
-if(typeof gwRel==='function'){var _twRel=gwRel;gwRel=function(k){var r=_twRel.apply(this,arguments);try{if(r==='Own'||!S)return r;if(r==='Ally'&&curYear()<0&&!(S.gw&&S.gw.rel&&S.gw.rel[k]))r=twWsRel(k);if(!S.cdp||!S.cdp.r)return r;var cid=GW_CL[k]&&GW_CL[k].id,c=cid&&S.cdp.r[cid];if(c&&c.st&&c.st!=='auto'&&TW_C2G[c.st]){var G0=S.gw;if(!(G0&&G0.rel&&G0.rel[k]&&G0.ry&&G0.ry[k]>(c.y||-999)))return TW_C2G[c.st];}}catch(e){}return r;};}
+if(typeof gwRel==='function'){var _twRel=gwRel;gwRel=function(k){var r=_twRel.apply(this,arguments);try{if(r==='Own'||!S)return r;if(r==='Ally'&&wsEra()&&!(S.gw&&S.gw.rel&&S.gw.rel[k]))r=twWsRel(k);if(!S.cdp||!S.cdp.r)return r;var cid=GW_CL[k]&&GW_CL[k].id,c=cid&&S.cdp.r[cid];if(c&&c.st&&c.st!=='auto'&&TW_C2G[c.st]){var G0=S.gw;if(!(G0&&G0.rel&&G0.rel[k]&&G0.ry&&G0.ry[k]>(c.y||-999)))return TW_C2G[c.st];}}catch(e){}return r;};}
 /* before Konoha there is no village to make every Land of Fire clan an ally: old pacts and clan standing decide */
 function twWsRel(k){var me=twMine();if((TW_PACT[me]||[]).indexOf(k)>=0)return 'Ally';var cid=twCid(k),v=0;try{v=cid&&S.ws&&S.ws.rel?S.ws.rel[cid]||0:0;}catch(e){}return v>=40?'Ally':v<=-40?'Feud':'Truce';}
 function twGwSet(k,st){var g=twG();g.rel[k]=st;g.ry=g.ry||{};g.ry[k]=curYear()+0.5;twCdpSet(k,st);}
@@ -21205,7 +21207,7 @@ window.TW=TW_API;if(window.ShinobiLife)window.ShinobiLife.tw=TW_API;
    Part 1: training camps (1), first kill (2), funerals (3), famine (4), truce flags (5), night raids on compounds + kidnapping (6, 24),
    mercenary clans (7), legendary duels remembered in later eras (8), Uchiha eye hunts (9). */
 function wlS(){if(!S)return null;var w=S.wl;if(!w||typeof w!=='object')w=S.wl={};w.leg=w.leg||[];w.kid=w.kid||[];w.y=w.y||{};return w;}
-function wlWS(){try{return typeof twWS==='function'?twWS():curYear()<0;}catch(e){return false;}}
+function wlWS(){try{return typeof twWS==='function'?twWS():wsEra();}catch(e){return false;}}
 function wlOnce(k,gap){var w=wlS(),y=curYear();if(w.y[k]!=null&&y-w.y[k]<(gap||1))return false;w.y[k]=y;return true;}
 function wlLog(t,c){try{log(t,c||'info');}catch(e){}}
 function wlTl(t,c){if(typeof tlAdd==='function')tlAdd(t,c||'info');}
@@ -21271,7 +21273,7 @@ function wlBuyMerc(wid,k){var w=twWar(wid);if(!w||!w.merc||!w.merc[k])return;var
 /* 8. legendary duels, remembered in later eras */
 function wlLegend(en,where){if(!en||!(en.canon||en.cid))return;var c=typeof en.canon==='string'?en.canon:en.cid;var w=wlS();if(w.leg.some(function(x){return x.c===c;}))return;var hd=CHAR&&CHAR[c],tier=en.lv>=55?'legend':'famous';if(en.lv<40)return;
   w.leg.push({c:c,n:en.name,y:curYear(),at:where||'the river'});wlLog('📜 Your duel with '+en.name+' at '+(where||'the river')+' will be told for generations.','good');wlTl('📜 Legendary duel: beat '+en.name+'.','good');}
-function wlLegYear(){var w=wlS();if(curYear()<0||!w.leg.length||R()>0.25)return;var L=pickA(w.leg);wlLog('📜 '+pickA(['Children in the training grounds still act out your duel with '+L.n+' (year '+L.y+').','An old storyteller in the market tells the tale of your fight with '+L.n+' at '+L.at+'. He gets half of it wrong.','A young shinobi asks you whether the story of you and '+L.n+' is true.']));S.rep=(S.rep||0)+1;}
+function wlLegYear(){var w=wlS();if(wsEra()||!w.leg.length||R()>0.25)return;var L=pickA(w.leg);wlLog('📜 '+pickA(['Children in the training grounds still act out your duel with '+L.n+' (year '+L.y+').','An old storyteller in the market tells the tale of your fight with '+L.n+' at '+L.at+'. He gets half of it wrong.','A young shinobi asks you whether the story of you and '+L.n+' is true.']));S.rep=(S.rep||0)+1;}
 /* 9. Uchiha eye hunts */
 function wlEyeHunt(){if(!wlWS()||S.age<10||R()>0.12||!wlOnce('eye',2))return;var uch=S.clan==='clan_uchiha';
   if(uch){var en=twEnemy(wlMyFoe(false),{young:S.age<15});wlMod('👁️ Eye hunters','Hunters from another clan crept into the Uchiha woods to catch children whose Sharingan has just woken. They have two of your cousins.',[
@@ -21320,7 +21322,7 @@ function wlDefCan(){if(!wlWS())return 'Only in the Warring States';if(S.age<14)r
 function wlDefect(k){var why=wlDefCan();if(why){toast(why);return;}var wl=wlS(),from=gwMine(),fn=twCN(from);if(k===from)return;var prev=wl.def;wl.def={to:k,from:prev?prev.from:from,y:curYear(),n:(prev?prev.n:0)+1};
   (twS().wars||[]).slice().forEach(function(w){twEnd(w,'peace');});twGwSet(from,'Feud');S.rep=(S.rep||0)-5;wl.price=Math.round(({apex:30000,kage:20000,elite:12000,normal:6000}[gwClan(from).tr]||6000)*(0.8+R()*0.4)/100)*100;
   S.titles=S.titles||[];if(S.titles.indexOf('Turncoat')<0)S.titles.push('Turncoat');wlLog('🏳️ You left the '+fn+' and now fight under the '+twCN(k)+' banner. The '+fn+' put a price of '+fmt(wl.price)+' ryō on your head.','bad');wlTl('🏳️ Defected from the '+fn+' to the '+twCN(k)+'.','bad');try{GWV.dirty=2;}catch(e){}}
-var _wlMine=gwMine;gwMine=function(){var d=S&&S.wl&&S.wl.def;if(d&&d.to&&curYear()<0&&GW_CL[d.to])return d.to;return _wlMine.apply(this,arguments);};GW_API.mine=gwMine;
+var _wlMine=gwMine;gwMine=function(){var d=S&&S.wl&&S.wl.def;if(d&&d.to&&wsEra()&&GW_CL[d.to])return d.to;return _wlMine.apply(this,arguments);};GW_API.mine=gwMine;
 function wlHunters(){var wl=S&&S.wl;if(!wl||!wl.def||!wl.price||!wlWS()||R()>0.35)return;var f=wl.def.from,en=twEnemy(f,{lv:2});
   wlMod('🗡️ Bounty hunters','Two hunters from the '+twCN(f)+' found you. The price on your head is '+fmt(wl.price)+' ryō.',[{text:'⚔️ Fight',fn:function(){wlFight('Hunters from your old clan',en,function(){wl.price=Math.round(wl.price*1.15/100)*100;wlLog('🗡️ You killed the hunters your old clan sent. The price on your head went up.','info');},null,{lethal:true,dc:0.05,cause:'Killed by bounty hunters from your old clan'});}},
    {text:'💰 Pay them off (half the price)',fn:function(){var c=Math.round(wl.price/2);if((S.ryo||0)>=c){S.ryo-=c;wlLog('💰 You paid the hunters to go home and lie.');}else wlLog('💰 You could not pay. They will be back.','bad');}}]);}
@@ -21377,7 +21379,7 @@ var _wlXH2=twExtraHTML;twExtraHTML=function(){var h=_wlXH2.apply(this,arguments)
    outcasts you take in (18), sacred relics (26), ronin duels (30), mountain hermits (31), war poets (35), clan banners (36), bandit clans (38) ===== */
 // 14. the young Third generation (Founding era, for those born in the Warring States)
 var WL_KIDS=[['char_hiruzen_sarutobi','Hiruzen Sarutobi'],['char_danzo_shimura','Danzō Shimura'],['char_koharu_utatane','Koharu Utatane'],['char_homura_mitokado','Homura Mitokado']];
-function wlYoung(){var wl=wlS(),y=curYear();if(wl.yg||y<9||y>20||!(S.by<0)||S.village!=='village_konoha'||S.age<20||R()>0.4)return;var L=WL_KIDS.filter(function(p){return TL[p[0]]&&canonAlive(p[0],y);});if(L.length<2)return;wl.yg=y;
+function wlYoung(){if(wsDiverged())return;var wl=wlS(),y=curYear();if(wl.yg||y<9||y>20||!(S.by<0)||S.village!=='village_konoha'||S.age<20||R()>0.4)return;var L=WL_KIDS.filter(function(p){return TL[p[0]]&&canonAlive(p[0],y);});if(L.length<2)return;wl.yg=y;
   wlMod('🍃 Tobirama\u2019s students','On the training ground behind the Senju compound, Tobirama drills a group of children: '+L.map(function(p){return p[1].split(' ')[0];}).join(', ')+'. He sees you watching. "You fought in the old wars. Teach them something I can\u2019t."',
    L.map(function(p){return {text:'🎓 Take '+p[1].split(' ')[0]+' under your wing',fn:function(){wl.yg=p[0];twBond(p[0],35);if(p[0]==='char_hiruzen_sarutobi'){S.titles=S.titles||[];if(S.titles.indexOf('Teacher of the Third')<0)S.titles.push('Teacher of the Third');}wlLog('🎓 You took '+p[1]+' under your wing. They will remember who taught them in the years when the village was young.','good');wlTl('🎓 Mentored young '+p[1]+'.','good');}};}).concat([{text:'Teach them all a little',fn:function(){L.forEach(function(p){twBond(p[0],12);});wlLog('🎓 You taught Tobirama\u2019s whole class for a season.','good');}}]));}
 // 15. the Uchiha stone tablet
@@ -21488,14 +21490,14 @@ function wlDream(){var wl=wlS(),y=curYear();if(wl.dream||y!==-1||S.age<10)return
    {text:'⚔️ "It was worth it"',fn:function(){wl.dream='worth';S.rep=(S.rep||0)+5;wlLog('🌅 It was worth it. Every death bought what comes next.');}},
    {text:'🕯️ "I carry them with me"',fn:function(){wl.dream='carry';S.titles=S.titles||[];if(S.titles.indexOf('Keeper of the Fallen')<0)S.titles.push('Keeper of the Fallen');wlLog('🕯️ You will carry every name with you into the new age.','info');}}]);}
 // 19. your clan's legacy in the Founding era
-function wlLegacy(){var wl=wlS(),y=curYear();if(wl.lgc||y<0||y>6||!(S.by<0)||S.age<18)return;var tw=S.tw||{},won=(tw.past||[]).filter(function(p){return p.res==='won';}).length,fell=Object.keys(tw.fall||{}).length,tiles=0;try{tiles=gwTiles(_wlMine());}catch(e){}
+function wlLegacy(){if(wsDiverged())return;var wl=wlS(),y=curYear();if(wl.lgc||y<0||y>6||!(S.by<0)||S.age<18)return;var tw=S.tw||{},won=(tw.past||[]).filter(function(p){return p.res==='won';}).length,fell=Object.keys(tw.fall||{}).length,tiles=0;try{tiles=gwTiles(_wlMine());}catch(e){}
   var score=won*2+fell*3+(wl.leg||[]).length+(tiles>=15?2:0);if(score<4)return;wl.lgc=1;var cn=twCN(_wlMine());
   wlMod('🏛️ Your clan\u2019s legacy','The new village remembers who carried it through the wars. The founders offer to honour the '+cn+' clan.',[
    {text:'🏘️ A district named after the '+cn,fn:function(){wl.lgc='district';wlLog('🏘️ The '+cn+' District is marked out in the new village. Your clan earns rent from it every year.','good');}},
    {text:'🗿 A statue on the training ground',fn:function(){wl.lgc='statue';S.rep=(S.rep||0)+10;wlLog('🗿 A stone statue of the '+cn+' war heroes stands on the training ground.','good');}},
    {text:'🏯 A building: the '+cn+' hall',fn:function(){wl.lgc='hall';S.clanStanding=clamp((S.clanStanding||40)+15,0,100);wlLog('🏯 The '+cn+' Hall is built in the heart of the village.','good');}}]);
   S.titles=S.titles||[];if(S.titles.indexOf('Founding Legacy')<0)S.titles.push('Founding Legacy');}
-function wlLegacyYear(){var wl=S&&S.wl;if(wl&&wl.lgc==='district'&&curYear()>=0)S.ryo=(S.ryo||0)+800;}
+function wlLegacyYear(){var wl=S&&S.wl;if(wl&&wl.lgc==='district'&&!wsEra())S.ryo=(S.ryo||0)+800;}
 // 20. the last survivor of a wiped-out clan
 function wlLast(){var tw=S.tw,wl=wlS();if(!tw||!tw.fell||wl.last||!wlWS())return;wl.last=1;var cn=twCN(_wlMine());S.titles=S.titles||[];var t='Last of the '+cn;if(S.titles.indexOf(t)<0)S.titles.push(t);
   wlMod('🕯️ The last of the '+cn,'Your clan\u2019s compound is ash and its land belongs to the '+twCN(tw.fell.by)+'. As far as you know, you are the last one left.',[
@@ -22023,7 +22025,7 @@ function vnRegister(s){
   if(vnIs(s)){var v=s.vf;VILLAGES[VN_ID]={n:vnName(s),s:vnName(s).replace(/gakure$/i,''),kage:v.ttl||'Kage',e:v.g||'🏯'};return true;}return false;
 }
 function vnState(){var v=vfS();v.treaties=v.treaties||{};if(v.talkYear!==curYear()){v.talkYear=curYear();v.talkAP=VN_AP;}if(v.talkAP==null)v.talkAP=VN_AP;return v;}
-function vnEarlyBlock(){if(!S||!S.alive)return 'Not alive';var v=vfS();if(v.done)return 'You already made your founding choice.';if(curYear()>=0)return vfBlock();if(S.age<18)return 'You must be 18+ to found a village.';if(!vfHead())return 'Only the clan head can negotiate a village charter.';return '';}
+function vnEarlyBlock(){if(wsDiverged())return 'The clans rejected village founding for this life.';if(!S||!S.alive)return 'Not alive';var v=vfS();if(v.done)return 'You already made your founding choice.';if(!wsEra())return vfBlock();if(S.age<18)return 'You must be 18+ to found a village.';if(!vfHead())return 'Only the clan head can negotiate a village charter.';return '';}
 function vnBlock(){return vnIs(S)?(S.alive&&S.rank==='kage'?'':'Only the village leader may negotiate treaties.'):vnEarlyBlock();}
 function vnCandidates(){if(!S)return [];var v=vfS(),home=v.home||S.village;return D.clans.filter(function(c){
   if(c.id===S.clan||c.id==='clanless'||c.id==='clan_otsutsuki'||!CLAN[c.id]||(v.cl||[]).indexOf(c.id)>=0)return false;
@@ -22093,7 +22095,7 @@ function vnAcceptCounter(c){var why=vnBlock();if(why)return false;var v=vnState(
 function vnWithdraw(c){if(vnBlock())return false;var r=vnState().treaties[c];if(!r||r.status==='member')return false;r.status='withdrawn';save();return true;}
 var _vnFound=vfFoundOwn;
 vfFoundOwn=function(o){
-  o=o||{};if(!o.negotiated&&curYear()>=0)return _vnFound.apply(this,arguments);
+  o=o||{};if(!o.negotiated&&!wsEra())return _vnFound.apply(this,arguments);
   var why=vnEarlyBlock();if(why){toast(why);return false;}var v=vnState();if(!v.ch){toast('You need the daimyō’s charter first.');return false;}
   // Every chosen clan must sign; use the existing founding pipeline for identity, title, charter, and the land hook.
   var accepted=Object.keys(v.treaties).filter(function(c){return v.treaties[c].status==='accepted'&&vnPreview(c,v.treaties[c].terms).status==='accepted';});
@@ -22104,10 +22106,10 @@ vfFoundOwn=function(o){
   accepted.forEach(vnMember);vnRefreshMap();vnSyncGov();save();render();return true;
 };
 /* Existing ranks, civil government, council, treasury and succession operate on the custom village. Keep the world map era separate. */
-var _vnWsOn=wsOn;wsOn=function(){return !vnIs(S)&&_vnWsOn.apply(this,arguments);};WS.active=wsOn;WS.ended=function(){return curYear()>=0;};
-var _vnWsYear=wsYear;wsYear=function(){if(vnIs(S)){if(curYear()>=0&&S.ws&&S.ws.end==null)S.ws.end=curYear();return;}return _vnWsYear.apply(this,arguments);};WS.year=wsYear;
-var _vnGwWS=gwWS;gwWS=function(){if(GW_API.forceWS!=null)return _vnGwWS.apply(this,arguments);if(vnIs(S)&&curYear()<0)return true;return _vnGwWS.apply(this,arguments);};GW_API.ws=gwWS;
-var _vnGwDisp=gwDisp;gwDisp=function(id){if(vnIs(S)&&curYear()<0&&S.gw&&S.gw.vo&&S.gw.vo[id]===VN_ID)return 'v_'+VN_ID;return _vnGwDisp.apply(this,arguments);};GW_API.disp=gwDisp;
+var _vnWsOn=wsOn;wsOn=function(){return !vnIs(S)&&_vnWsOn.apply(this,arguments);};WS.active=wsOn;WS.ended=function(){return !wsEra();};
+var _vnWsYear=wsYear;wsYear=function(){if(vnIs(S)){if(!wsEra()&&S.ws&&S.ws.end==null)S.ws.end=curYear();return;}return _vnWsYear.apply(this,arguments);};WS.year=wsYear;
+var _vnGwWS=gwWS;gwWS=function(){if(GW_API.forceWS!=null)return _vnGwWS.apply(this,arguments);if(vnIs(S)&&wsEra())return true;return _vnGwWS.apply(this,arguments);};GW_API.ws=gwWS;
+var _vnGwDisp=gwDisp;gwDisp=function(id){if(vnIs(S)&&wsEra()&&S.gw&&S.gw.vo&&S.gw.vo[id]===VN_ID)return 'v_'+VN_ID;return _vnGwDisp.apply(this,arguments);};GW_API.disp=gwDisp;
 var _vnGwMe=gwMe;gwMe=function(){return vnIs(S)?'v_'+VN_ID:_vnGwMe.apply(this,arguments);};
 var _vnKpList=kpList;kpList=function(s){s=s||S;if(vnIs(s))return [s.clan].concat(s.vf.cl||[]).filter(function(c,i,a){return c!=='clanless'&&CLAN[c]&&a.indexOf(c)===i;});return _vnKpList.apply(this,arguments);};
 var _vnVfYear=vfYear;vfYear=function(){if(!vnIs(S))return _vnVfYear.apply(this,arguments);if(!S.alive)return;
@@ -22154,7 +22156,7 @@ vfOwnModal=vnOpen;
 var _vnCard=vfCardHTML;vfCardHTML=function(){
   var v=vfS();if(!v)return '';if(vnIs(S)){var h=_vnCard.apply(this,arguments),m=(v.cl||[]).map(function(c){var r=v.treaties&&v.treaties[c];return '<div class="card"><b>'+esc(cname(c))+'</b><div class="muted">'+esc(r&&r.terms?vnTermsLabel(r.terms):'Member clan')+'</div></div>';}).join('');
     return h+'<div class="card"><b>📜 Village charter</b><div class="muted">Manage the founding agreements; village-wide government, treasury, ranks and council are in Ninja → Ranks & politics.</div>'+(v.lastTreatyBudget?'<div class="muted">Treaty levy '+fmt(v.lastTreatyBudget.income)+' ryō · upkeep '+fmt(v.lastTreatyBudget.cost)+' ryō / year</div>':'')+m+'<button class="btn" data-vn-open>🤝 Invite clans & negotiate</button></div>';}
-  if(curYear()<0&&!v.done){var b=vnEarlyBlock();return '<div class="card"><b>🏯 Establish a hidden village</b><div class="muted">Create a village during the Warring States, with individual clan treaties and a functioning council.</div><button class="btn" data-vn-open'+(b?' disabled':'')+'>🏯 Found a village'+(b?' · '+esc(b):'')+'</button></div>';}
+  if(wsEra()&&!v.done){var b=vnEarlyBlock();return '<div class="card"><b>🏯 Establish a hidden village</b><div class="muted">Create a village during the Warring States, with individual clan treaties and a functioning council.</div><button class="btn" data-vn-open'+(b?' disabled':'')+'>🏯 Found a village'+(b?' · '+esc(b):'')+'</button></div>';}
   return _vnCard.apply(this,arguments);
 };
 var _vnClan=mnClan;mnClan=function(){var r=_vnClan.apply(this,arguments);try{var b=$('main').querySelector('[data-vn-open]');if(b)b.onclick=function(){if(!modalOn)vnOpen();};}catch(e){}return r;};
@@ -27772,7 +27774,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     s = s || S;
     if(!s) return 'naruto';
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
-    if(y < 0 || (s.ws && s.ws.on && y < 0)) return 'ws';
+    if(y < 0 || (s.ws && s.ws.on && s.ws.endless)) return 'ws';
     if(y <= 15) return 'found';
     if(y <= 23) return 'ww1';
     if(y <= 51) return 'ww2';
@@ -28066,7 +28068,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           }
         }
       }
-      var wlEvents = (s.ledger && s.ledger.flags) || (s.quests && s.quests.flags) || {};
+      var wlEvents = Object.assign({},q.flags,s.ledger && s.ledger.flags);
       if(Array.isArray(def.prerequisites.worldLedgerNot)){
         for(var wn = 0; wn < def.prerequisites.worldLedgerNot.length; wn++){
           if(wlEvents[def.prerequisites.worldLedgerNot[wn]]){
@@ -28093,6 +28095,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.yearMin != null && y < def.yearMin){
       return { ok: false, status: 'locked', reason: 'Opens in Year ' + def.yearMin + ' (now Year ' + y + ').' };
     }
+    if(def.id==='WS-PACT' && !canDecidePact(s))return {ok:false,status:'locked',reason:'The founding decision has passed.'};
+    if(def.id==='WS-AFTER' && !(s.ws&&s.ws.endless))return {ok:false,status:'locked',reason:'Requires the independent clans ending.'};
     if(def.yearMax != null && y > def.yearMax){
       return { ok: false, status: 'locked', reason: 'Era window closed (Year ' + def.yearMax + ').' };
     }
@@ -28282,6 +28286,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return { ok: true, state: q.active[questId] };
   }
 
+  function canDecidePact(s){
+    return !!(s.alive && s.ws && s.ws.on && !s.ws.endless && !s.vf?.done &&
+      (typeof curYear==='function'?curYear(s):(s.by??62)+s.age)<0);
+  }
   function chooseOption(questId, choiceId, s){
     s = s || S;
     var q = ensureQuests(s);
@@ -28298,6 +28306,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
+    if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
     if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
       return { ok: false, reason: 'Requires awakening ' + ch.requiresAwakening };
     }
@@ -28370,6 +28379,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       act.sceneId = ch.nextScene;
     } else {
       completed = true;
+      if(questId==='WS-PACT' && ch.id==='independent'){
+        s.ws.endless=true;
+        if(typeof log==='function'&&s===S)log('The clans keep their banners. Year 0 will no longer end the Warring States.','info');
+      }
       delete q.active[questId];
       var prevCount = (q.resolved[questId] && q.resolved[questId].count) || 0;
       q.resolved[questId] = {
@@ -28457,7 +28470,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         return;
       }
       // 3. Check era shift past validity window (+5 year grace)
-      if(def.yearMax != null && y > def.yearMax + 5){
+      if((def.id==='WS-PACT'&&!canDecidePact(s))||(def.yearMax != null && y > def.yearMax + 5)){
         delete q.active[id];
         q.resolved[id] = { status: 'archived_era', endingId: 'era_shifted', year: y, age: s.age || 0, summary: def.title + ' archived as the era moved on.', count: 1 };
         claimRewards(id, 'era_comp', { qc: 2, xp: 50 }, s);
@@ -29082,7 +29095,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if (s && s.tl) return normalizeTimeline(s.tl);
     if (s && s.timeline) return normalizeTimeline(s.timeline);
     var y = getCurYear(s);
-    if (y < 0 || (s && s.ws && s.ws.on && y < 0)) return 'warring';
+    if (y < 0 || (s && s.ws && s.ws.on && s.ws.endless)) return 'warring';
     if (y <= 15) return 'found';
     if (y <= 23) return 'ww1';
     if (y <= 51) return 'ww2';

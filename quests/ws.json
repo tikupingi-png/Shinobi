@@ -476,6 +476,2229 @@
         }
       ],
       "requiresQuest": "WS-RIVER-01"
+    },
+    {
+      "id": "FORD-1",
+      "category": "character_arc",
+      "arcId": "ford",
+      "step": 1,
+      "totalSteps": 5,
+      "title": "Two Fares for One River",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 8,
+      "actors": [],
+      "premise": "At Naka Crossing, the Senju and Uchiha each demand a toll. Sumi sends you to Kaji, the ferryman who refuses to charge twice.",
+      "requiresQuest": "WS-RIVER-02",
+      "scenes": [
+        {
+          "id": "f1s0",
+          "prompt": "Kaji taps two empty coin trays. “Which bank do we answer to first?”",
+          "choices": [
+            {
+              "id": "f1s0c0",
+              "label": "Walk to the Senju post",
+              "passText": "A clerk unfolds a survey.",
+              "nextScene": "f1s1"
+            },
+            {
+              "id": "f1s0c1",
+              "label": "Row to the Uchiha pier",
+              "passText": "The guard brings a charter.",
+              "nextScene": "f1s2"
+            },
+            {
+              "id": "f1s0c2",
+              "label": "Offer the grain tally",
+              "passText": "The clerk recognizes your work.",
+              "requiresFlag": "river.tally",
+              "nextScene": "f1s1"
+            }
+          ]
+        },
+        {
+          "id": "f1s1",
+          "prompt": "The survey gives the Senju every inch of dry ground.",
+          "choices": [
+            {
+              "id": "f1s1c0",
+              "label": "Trace the flood line",
+              "passText": "The pier stands on water.",
+              "nextScene": "f1s3"
+            },
+            {
+              "id": "f1s1c1",
+              "label": "Take a rubbing",
+              "passText": "The survey bears a double seal.",
+              "nextScene": "f1s3"
+            }
+          ]
+        },
+        {
+          "id": "f1s2",
+          "prompt": "The charter gives the Uchiha the riverbed.",
+          "choices": [
+            {
+              "id": "f1s2c0",
+              "label": "Ask about floating decks",
+              "passText": "The guard finds no mention of them.",
+              "nextScene": "f1s3"
+            },
+            {
+              "id": "f1s2c1",
+              "label": "Check the date",
+              "passText": "The charter predates the new channel.",
+              "nextScene": "f1s3"
+            }
+          ]
+        },
+        {
+          "id": "f1s3",
+          "prompt": "Kaji has one paying passenger, an old woman carrying tea. Both patrols want her name.",
+          "choices": [
+            {
+              "id": "f1s3c0",
+              "label": "Call her a guest",
+              "passText": "Kaji sets out a third cup.",
+              "nextScene": "f1s4"
+            },
+            {
+              "id": "f1s3c1",
+              "label": "Issue a numbered fare",
+              "passText": "You stamp a cedar disk.",
+              "nextScene": "f1s5"
+            }
+          ]
+        },
+        {
+          "id": "f1s4",
+          "prompt": "A guest owes no toll, but the patrol wants a host.",
+          "choices": [
+            {
+              "id": "f1s4c0",
+              "label": "Vouch for her",
+              "passText": "Both guards write down your name.",
+              "nextScene": "f1s6"
+            },
+            {
+              "id": "f1s4c1",
+              "label": "Ask the tea house",
+              "passText": "Its keeper signs for a season.",
+              "nextScene": "f1s7"
+            }
+          ]
+        },
+        {
+          "id": "f1s5",
+          "prompt": "A guard asks how a wooden disk proves payment.",
+          "choices": [
+            {
+              "id": "f1s5c0",
+              "label": "Carve the boat mark",
+              "passText": "The two posts accept a test run.",
+              "nextScene": "f1s6"
+            },
+            {
+              "id": "f1s5c1",
+              "label": "Split it between the posts",
+              "passText": "Only the matching halves count.",
+              "nextScene": "f1s7"
+            }
+          ]
+        },
+        {
+          "id": "f1s6",
+          "prompt": "Kaji asks who should back the next crossing.",
+          "choices": [
+            {
+              "id": "f1s6c0",
+              "label": "Form a circle of hosts",
+              "passText": "The tea house offers its benches for meetings.",
+              "flags": {
+                "ford.1.0": true
+              },
+              "rewards": {
+                "xp": 185,
+                "ryo": 60,
+                "qc": 3,
+                "rep": 5
+              }
+            },
+            {
+              "id": "f1s6c1",
+              "label": "Ask the millers for bonds",
+              "passText": "They offer grain as security.",
+              "flags": {
+                "ford.1.1": true
+              },
+              "rewards": {
+                "xp": 195,
+                "ryo": 100,
+                "qc": 3,
+                "rep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1s7",
+          "prompt": "The guards want a permanent ticket design.",
+          "choices": [
+            {
+              "id": "f1s7c0",
+              "label": "Use a boat stamp",
+              "passText": "Kaji gives you the brass stamp.",
+              "flags": {
+                "ford.1.2": true
+              },
+              "rewards": {
+                "xp": 205,
+                "ryo": 140,
+                "qc": 3,
+                "rep": 3
+              }
+            },
+            {
+              "id": "f1s7c1",
+              "label": "Number each half",
+              "passText": "You keep a matching ticket.",
+              "flags": {
+                "ford.1.3": true
+              },
+              "rewards": {
+                "xp": 215,
+                "ryo": 180,
+                "qc": 3,
+                "rep": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FORD-2",
+      "category": "character_arc",
+      "arcId": "ford",
+      "step": 2,
+      "totalSteps": 5,
+      "title": "The Empty Passenger",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 9,
+      "actors": [],
+      "premise": "Kaji counts eleven people stepping off his ferry. His book says twelve. A patrol threatens to close the route over the missing fare.",
+      "requiresQuest": "FORD-1",
+      "scenes": [
+        {
+          "id": "f2s0",
+          "prompt": "There is one wet footprint on the roof.",
+          "choices": [
+            {
+              "id": "f2s0c0",
+              "label": "Climb up",
+              "passText": "A child’s scarf clings to a nail.",
+              "nextScene": "f2s1"
+            },
+            {
+              "id": "f2s0c1",
+              "label": "Inspect the manifest",
+              "passText": "Two lines bear the same thumbprint.",
+              "nextScene": "f2s2"
+            },
+            {
+              "id": "f2s0c2",
+              "label": "Call the millers",
+              "passText": "A miller identifies the extra passenger.",
+              "requiresFlag": "ford.1.1",
+              "nextScene": "f2s1"
+            }
+          ]
+        },
+        {
+          "id": "f2s1",
+          "prompt": "A trail of wet prints leads toward a smokehouse.",
+          "choices": [
+            {
+              "id": "f2s1c0",
+              "label": "Follow quietly",
+              "passText": "You hear someone practicing a false name.",
+              "nextScene": "f2s3"
+            },
+            {
+              "id": "f2s1c1",
+              "label": "Call for Kaji",
+              "passText": "A frightened apprentice comes out.",
+              "nextScene": "f2s3"
+            }
+          ]
+        },
+        {
+          "id": "f2s2",
+          "prompt": "The extra print belongs to a missing courier.",
+          "choices": [
+            {
+              "id": "f2s2c0",
+              "label": "Ask at the post",
+              "passText": "The courier has a young apprentice.",
+              "nextScene": "f2s3"
+            },
+            {
+              "id": "f2s2c1",
+              "label": "Look behind the rice bins",
+              "passText": "A small hand offers a letter.",
+              "nextScene": "f2s3"
+            }
+          ]
+        },
+        {
+          "id": "f2s3",
+          "prompt": "The apprentice carried a message from one clan to a sibling in the other. The patrol calls that spying.",
+          "choices": [
+            {
+              "id": "f2s3c0",
+              "label": "Read it with permission",
+              "passText": "It lists the names of the missing.",
+              "nextScene": "f2s4"
+            },
+            {
+              "id": "f2s3c1",
+              "label": "Respect the seal",
+              "passText": "The apprentice tells you the address.",
+              "nextScene": "f2s5"
+            }
+          ]
+        },
+        {
+          "id": "f2s4",
+          "prompt": "Two of the names are on a prisoner list.",
+          "choices": [
+            {
+              "id": "f2s4c0",
+              "label": "Mark the overlap",
+              "passText": "Kaji knows where the exchanges take place.",
+              "nextScene": "f2s6"
+            },
+            {
+              "id": "f2s4c1",
+              "label": "Take a copy",
+              "passText": "The apprentice keeps the original.",
+              "nextScene": "f2s7"
+            }
+          ]
+        },
+        {
+          "id": "f2s5",
+          "prompt": "The address is a shrine between checkpoints.",
+          "choices": [
+            {
+              "id": "f2s5c0",
+              "label": "Leave a signal there",
+              "passText": "A sister answers with a white ribbon.",
+              "nextScene": "f2s6"
+            },
+            {
+              "id": "f2s5c1",
+              "label": "Invite the sister aboard",
+              "passText": "She brings news of prisoners.",
+              "nextScene": "f2s7"
+            }
+          ]
+        },
+        {
+          "id": "f2s6",
+          "prompt": "Kaji can get a letter to the prisoners tonight.",
+          "choices": [
+            {
+              "id": "f2s6c0",
+              "label": "Send a family message",
+              "passText": "A ribbon comes back with a date.",
+              "flags": {
+                "ford.2.0": true
+              },
+              "rewards": {
+                "xp": 220,
+                "ryo": 120,
+                "qc": 4,
+                "rep": 5
+              }
+            },
+            {
+              "id": "f2s6c1",
+              "label": "Send a request for names",
+              "passText": "A charcoal roster returns.",
+              "flags": {
+                "ford.2.1": true
+              },
+              "rewards": {
+                "xp": 230,
+                "ryo": 160,
+                "qc": 4,
+                "rep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "f2s7",
+          "prompt": "The sister offers a meeting after sunset.",
+          "choices": [
+            {
+              "id": "f2s7c0",
+              "label": "Attend with Kaji",
+              "passText": "She entrusts you with the exchange schedule.",
+              "flags": {
+                "ford.2.2": true
+              },
+              "rewards": {
+                "xp": 240,
+                "ryo": 200,
+                "qc": 4,
+                "rep": 3
+              }
+            },
+            {
+              "id": "f2s7c1",
+              "label": "Ask for a neutral witness",
+              "passText": "A healer agrees to attend.",
+              "flags": {
+                "ford.2.3": true
+              },
+              "rewards": {
+                "xp": 250,
+                "ryo": 240,
+                "qc": 4,
+                "rep": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FORD-3",
+      "category": "character_arc",
+      "arcId": "ford",
+      "step": 3,
+      "totalSteps": 5,
+      "title": "The Weight of a Name",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Two patrols agree to exchange captives on Kaji’s ferry. One captive is too sick to stand. The other side thinks the empty stretcher is a trick.",
+      "requiresQuest": "FORD-2",
+      "scenes": [
+        {
+          "id": "f3s0",
+          "prompt": "One bell remains before the deal expires.",
+          "choices": [
+            {
+              "id": "f3s0c0",
+              "label": "Visit the sickroom",
+              "passText": "A healer hands you a damp cloth.",
+              "nextScene": "f3s1"
+            },
+            {
+              "id": "f3s0c1",
+              "label": "Go to the waiting families",
+              "passText": "One family has brought a portrait.",
+              "nextScene": "f3s2"
+            },
+            {
+              "id": "f3s0c2",
+              "label": "Bring the neutral healer",
+              "passText": "The healer confirms the illness.",
+              "requiresFlag": "ford.2.3",
+              "nextScene": "f3s1"
+            }
+          ]
+        },
+        {
+          "id": "f3s1",
+          "prompt": "The captive whispers a childhood nickname.",
+          "choices": [
+            {
+              "id": "f3s1c0",
+              "label": "Carry it across",
+              "passText": "His sister recognizes the name.",
+              "nextScene": "f3s3"
+            },
+            {
+              "id": "f3s1c1",
+              "label": "Ask for a handprint",
+              "passText": "She recognizes an old scar.",
+              "nextScene": "f3s3"
+            }
+          ]
+        },
+        {
+          "id": "f3s2",
+          "prompt": "The portrait shows a child holding a toy carp.",
+          "choices": [
+            {
+              "id": "f3s2c0",
+              "label": "Ask about the carp",
+              "passText": "His sister knows its hiding place.",
+              "nextScene": "f3s3"
+            },
+            {
+              "id": "f3s2c1",
+              "label": "Borrow the picture",
+              "passText": "The sick man names the painter.",
+              "nextScene": "f3s3"
+            }
+          ]
+        },
+        {
+          "id": "f3s3",
+          "prompt": "Both captains accept the proof. Neither wants to go first.",
+          "choices": [
+            {
+              "id": "f3s3c0",
+              "label": "Offer simultaneous signals",
+              "passText": "Kaji raises two lanterns.",
+              "nextScene": "f3s4"
+            },
+            {
+              "id": "f3s3c1",
+              "label": "Offer a healer escort",
+              "passText": "The patrols ask who pays.",
+              "nextScene": "f3s5"
+            }
+          ]
+        },
+        {
+          "id": "f3s4",
+          "prompt": "Wind blows one light out.",
+          "choices": [
+            {
+              "id": "f3s4c0",
+              "label": "Switch to a whistle",
+              "passText": "Three notes carry over the water.",
+              "nextScene": "f3s6"
+            },
+            {
+              "id": "f3s4c1",
+              "label": "Shield it with a cloak",
+              "passText": "The far shore lifts a matching light.",
+              "nextScene": "f3s7"
+            }
+          ]
+        },
+        {
+          "id": "f3s5",
+          "prompt": "The escort needs a return fare.",
+          "choices": [
+            {
+              "id": "f3s5c0",
+              "label": "Promise ferry labor",
+              "passText": "Kaji hands you a rope.",
+              "nextScene": "f3s6"
+            },
+            {
+              "id": "f3s5c1",
+              "label": "Ask both captains to contribute",
+              "passText": "Each offers half a coin.",
+              "nextScene": "f3s7"
+            }
+          ]
+        },
+        {
+          "id": "f3s6",
+          "prompt": "The families ask who should announce the release.",
+          "choices": [
+            {
+              "id": "f3s6c0",
+              "label": "Let the sister speak",
+              "passText": "Her account carries to both banks.",
+              "flags": {
+                "ford.3.0": true
+              },
+              "rewards": {
+                "xp": 255,
+                "ryo": 180,
+                "qc": 5,
+                "rep": 5
+              }
+            },
+            {
+              "id": "f3s6c1",
+              "label": "Have the captains sign",
+              "passText": "The agreement bears two seals.",
+              "flags": {
+                "ford.3.1": true
+              },
+              "rewards": {
+                "xp": 265,
+                "ryo": 220,
+                "qc": 5,
+                "rep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "f3s7",
+          "prompt": "The healer asks to reserve a berth on every boat.",
+          "choices": [
+            {
+              "id": "f3s7c0",
+              "label": "Give up a cargo bench",
+              "passText": "A permanent stretcher fits there.",
+              "flags": {
+                "ford.3.2": true
+              },
+              "rewards": {
+                "xp": 275,
+                "ryo": 260,
+                "qc": 5,
+                "rep": 3
+              }
+            },
+            {
+              "id": "f3s7c1",
+              "label": "Build a removable cradle",
+              "passText": "Kaji shows you the lashings.",
+              "flags": {
+                "ford.3.3": true
+              },
+              "rewards": {
+                "xp": 285,
+                "ryo": 300,
+                "qc": 5,
+                "rep": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FORD-4",
+      "category": "character_arc",
+      "arcId": "ford",
+      "step": 4,
+      "totalSteps": 5,
+      "title": "A Rope in the Fog",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 11,
+      "actors": [],
+      "premise": "Before dawn a clan patrol strings a rope across the channel. The next ferry carries medicine. Kaji recognizes his son’s knot.",
+      "requiresQuest": "FORD-3",
+      "scenes": [
+        {
+          "id": "f4s0",
+          "prompt": "Kaji wants to confront his son alone.",
+          "choices": [
+            {
+              "id": "f4s0c0",
+              "label": "Walk beside him",
+              "passText": "A young guard lowers his spear.",
+              "nextScene": "f4s1"
+            },
+            {
+              "id": "f4s0c1",
+              "label": "Stay with the boat",
+              "passText": "You find a warning carved in the rail.",
+              "nextScene": "f4s2"
+            },
+            {
+              "id": "f4s0c2",
+              "label": "Present both seals",
+              "passText": "The sentry sends for the young guard.",
+              "requiresFlag": "ford.3.1",
+              "nextScene": "f4s1"
+            }
+          ]
+        },
+        {
+          "id": "f4s1",
+          "prompt": "The son says raiders stole a ferry last night.",
+          "choices": [
+            {
+              "id": "f4s1c0",
+              "label": "Ask for a description",
+              "passText": "The stolen boat had a blue prow.",
+              "nextScene": "f4s3"
+            },
+            {
+              "id": "f4s1c1",
+              "label": "Ask for the orders",
+              "passText": "Only blue boats must stop.",
+              "nextScene": "f4s3"
+            }
+          ]
+        },
+        {
+          "id": "f4s2",
+          "prompt": "The warning shows a blue boat beneath a crescent.",
+          "choices": [
+            {
+              "id": "f4s2c0",
+              "label": "Search the reeds",
+              "passText": "Blue paint streaks the rushes.",
+              "nextScene": "f4s3"
+            },
+            {
+              "id": "f4s2c1",
+              "label": "Inspect the mooring",
+              "passText": "A blue plank is wedged underneath.",
+              "nextScene": "f4s3"
+            }
+          ]
+        },
+        {
+          "id": "f4s3",
+          "prompt": "The stolen boat emerges from the fog. Its only riders are families fleeing the frontier.",
+          "choices": [
+            {
+              "id": "f4s3c0",
+              "label": "Wave them to shore",
+              "passText": "The son blocks their path.",
+              "nextScene": "f4s4"
+            },
+            {
+              "id": "f4s3c1",
+              "label": "Guide them to a sandbar",
+              "passText": "Kaji drops a line.",
+              "nextScene": "f4s5"
+            }
+          ]
+        },
+        {
+          "id": "f4s4",
+          "prompt": "The guard must account for the missing hull.",
+          "choices": [
+            {
+              "id": "f4s4c0",
+              "label": "Return it empty",
+              "passText": "The families step into Kaji’s boat.",
+              "nextScene": "f4s6"
+            },
+            {
+              "id": "f4s4c1",
+              "label": "Offer a signed receipt",
+              "passText": "The son accepts responsibility.",
+              "nextScene": "f4s7"
+            }
+          ]
+        },
+        {
+          "id": "f4s5",
+          "prompt": "The sandbar is shrinking.",
+          "choices": [
+            {
+              "id": "f4s5c0",
+              "label": "Rig a line to the pier",
+              "passText": "Everyone crosses hand over hand.",
+              "nextScene": "f4s6"
+            },
+            {
+              "id": "f4s5c1",
+              "label": "Shuttle two at a time",
+              "passText": "The medicine stays dry.",
+              "nextScene": "f4s7"
+            }
+          ]
+        },
+        {
+          "id": "f4s6",
+          "prompt": "Kaji asks how to protect his son from punishment.",
+          "choices": [
+            {
+              "id": "f4s6c0",
+              "label": "Testify at the post",
+              "passText": "The commander grants a public hearing.",
+              "flags": {
+                "ford.4.0": true
+              },
+              "rewards": {
+                "xp": 290,
+                "ryo": 240,
+                "qc": 6,
+                "rep": 5
+              }
+            },
+            {
+              "id": "f4s6c1",
+              "label": "Hire him as a lookout",
+              "passText": "He brings the patrol codes aboard.",
+              "flags": {
+                "ford.4.1": true
+              },
+              "rewards": {
+                "xp": 300,
+                "ryo": 280,
+                "qc": 6,
+                "rep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "f4s7",
+          "prompt": "The crossing needs a warning system.",
+          "choices": [
+            {
+              "id": "f4s7c0",
+              "label": "Install a fog bell",
+              "passText": "Three rings mean safe passage.",
+              "flags": {
+                "ford.4.2": true
+              },
+              "rewards": {
+                "xp": 310,
+                "ryo": 320,
+                "qc": 6,
+                "rep": 3
+              }
+            },
+            {
+              "id": "f4s7c1",
+              "label": "Train two shore watchers",
+              "passText": "A pair of runners takes the first shift.",
+              "flags": {
+                "ford.4.3": true
+              },
+              "rewards": {
+                "xp": 320,
+                "ryo": 360,
+                "qc": 6,
+                "rep": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FORD-5",
+      "category": "character_arc",
+      "arcId": "ford",
+      "step": 5,
+      "totalSteps": 5,
+      "title": "The Third Bank",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 12,
+      "actors": [],
+      "premise": "The clans call a hearing over control of the ford. Kaji lays down his oar. “I have spent my life between these banks. Who speaks for the water?”",
+      "requiresQuest": "FORD-4",
+      "scenes": [
+        {
+          "id": "f5s0",
+          "prompt": "The council asks you to choose the meeting place.",
+          "choices": [
+            {
+              "id": "f5s0c0",
+              "label": "Meet aboard the ferry",
+              "passText": "Each side brings one delegate.",
+              "nextScene": "f5s1"
+            },
+            {
+              "id": "f5s0c1",
+              "label": "Meet at the shrine",
+              "passText": "The families fill the steps.",
+              "nextScene": "f5s2"
+            },
+            {
+              "id": "f5s0c2",
+              "label": "Call the commander as witness",
+              "passText": "He arrives without an escort.",
+              "requiresFlag": "ford.4.0",
+              "nextScene": "f5s1"
+            }
+          ]
+        },
+        {
+          "id": "f5s1",
+          "prompt": "Neither delegate will sit below the other.",
+          "choices": [
+            {
+              "id": "f5s1c0",
+              "label": "Set stools amidships",
+              "passText": "The ferry settles level.",
+              "nextScene": "f5s3"
+            },
+            {
+              "id": "f5s1c1",
+              "label": "Have both steer",
+              "passText": "They struggle against the same current.",
+              "nextScene": "f5s3"
+            }
+          ]
+        },
+        {
+          "id": "f5s2",
+          "prompt": "A widow asks to speak before the commanders.",
+          "choices": [
+            {
+              "id": "f5s2c0",
+              "label": "Pass her the oar",
+              "passText": "She describes waiting for news.",
+              "nextScene": "f5s3"
+            },
+            {
+              "id": "f5s2c1",
+              "label": "Collect written testimony",
+              "passText": "Sumi reads the first letter.",
+              "nextScene": "f5s3"
+            }
+          ]
+        },
+        {
+          "id": "f5s3",
+          "prompt": "A messenger announces fighting upriver. The captains want the ferry reserved for shinobi.",
+          "choices": [
+            {
+              "id": "f5s3c0",
+              "label": "Defend civilian passage",
+              "passText": "Kaji opens the fare book.",
+              "nextScene": "f5s4"
+            },
+            {
+              "id": "f5s3c1",
+              "label": "Offer emergency hours",
+              "passText": "A captain asks for a signal.",
+              "nextScene": "f5s5"
+            }
+          ]
+        },
+        {
+          "id": "f5s4",
+          "prompt": "A captain points to unpaid fares.",
+          "choices": [
+            {
+              "id": "f5s4c0",
+              "label": "Pool the tolls",
+              "passText": "The keepers agree to a shared purse.",
+              "nextScene": "f5s6"
+            },
+            {
+              "id": "f5s4c1",
+              "label": "Trade passage for repairs",
+              "passText": "Carpenters volunteer their mornings.",
+              "nextScene": "f5s7"
+            }
+          ]
+        },
+        {
+          "id": "f5s5",
+          "prompt": "The captains propose different flags.",
+          "choices": [
+            {
+              "id": "f5s5c0",
+              "label": "Raise a white sail",
+              "passText": "Both accept a single signal.",
+              "nextScene": "f5s6"
+            },
+            {
+              "id": "f5s5c1",
+              "label": "Use the ferry bell",
+              "passText": "Even in fog both banks can hear.",
+              "nextScene": "f5s7"
+            }
+          ]
+        },
+        {
+          "id": "f5s6",
+          "prompt": "Kaji is ready to retire. Who holds the charter?",
+          "choices": [
+            {
+              "id": "f5s6c0",
+              "label": "Give it to the river households",
+              "passText": "Every household gets a vote. Sumi chairs the first meeting.",
+              "flags": {
+                "ford.5.0": true
+              },
+              "rewards": {
+                "xp": 325,
+                "ryo": 300,
+                "qc": 7,
+                "rep": 5
+              }
+            },
+            {
+              "id": "f5s6c1",
+              "label": "Give it to an independent boat guild",
+              "passText": "Kaji hangs his oar over the new guildhall.",
+              "flags": {
+                "ford.5.1": true
+              },
+              "rewards": {
+                "xp": 335,
+                "ryo": 340,
+                "qc": 7,
+                "rep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "f5s7",
+          "prompt": "One clause remains in the emergency charter.",
+          "choices": [
+            {
+              "id": "f5s7c0",
+              "label": "Reserve the first boat for healers",
+              "passText": "The first dawn crossing carries stretchers under truce.",
+              "flags": {
+                "ford.5.2": true
+              },
+              "rewards": {
+                "xp": 345,
+                "ryo": 380,
+                "qc": 7,
+                "rep": 3
+              }
+            },
+            {
+              "id": "f5s7c1",
+              "label": "Protect a daily family crossing",
+              "passText": "Across the Naka, separated families start meeting every week.",
+              "flags": {
+                "ford.5.3": true
+              },
+              "rewards": {
+                "xp": 355,
+                "ryo": 420,
+                "qc": 7,
+                "rep": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVOY-1",
+      "title": "The Empty Sleeve",
+      "premise": "At the ford, an envoy called Nao sews a letter into an empty sleeve. “Two clans, one afternoon without arrows. Will you carry it?”",
+      "category": "character_arc",
+      "timeline": "ws",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 8,
+      "requiresQuest": "FORD-2",
+      "actors": [],
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "Nao needs a witness with no banner.",
+          "choices": [
+            {
+              "id": "s0c0",
+              "label": "Invite a boatwright",
+              "passText": "She brings her yardstick as a staff.",
+              "flags": {
+                "envoy.wood": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c1",
+              "label": "Ask the shrine keeper",
+              "passText": "He takes a pinch of ash for each bank.",
+              "flags": {
+                "envoy.ash": true
+              },
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "The Senju sentry insists on reading the letter first.",
+          "choices": [
+            {
+              "id": "s1c0",
+              "label": "Read it aloud",
+              "passText": "The sentry calls his squad to hear the terms.",
+              "flags": {
+                "envoy.public": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c1",
+              "label": "Offer your seal as a bond",
+              "passText": "He takes an impression on his glove.",
+              "flags": {
+                "envoy.seal": true
+              },
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "An Uchiha scout asks how far the truce will reach.",
+          "choices": [
+            {
+              "id": "s2c0",
+              "label": "Name the two nearest paths",
+              "passText": "She scratches their names in her palm.",
+              "flags": {
+                "envoy.paths": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c1",
+              "label": "Measure a hundred paces",
+              "passText": "Two cairns mark the limits.",
+              "flags": {
+                "envoy.stones": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c2",
+              "label": "Use the boatwright’s staff",
+              "passText": "Both watches accept the same measure.",
+              "flags": {
+                "envoy.measure": true
+              },
+              "requiresFlag": "envoy.wood",
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "Nao whispers that her brother went missing here. “Do I tell them?”",
+          "choices": [
+            {
+              "id": "s3c0",
+              "label": "Encourage her to speak",
+              "passText": "A guard remembers the blue thread in his coat.",
+              "flags": {
+                "envoy.thread": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c1",
+              "label": "Keep her business private",
+              "passText": "She slips you a folded likeness.",
+              "flags": {
+                "envoy.portrait": true
+              },
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "The sleeve comes back with a single condition. One signal must stop both patrols.",
+          "choices": [
+            {
+              "id": "s4c0",
+              "label": "Choose a white sail",
+              "passText": "Both banks promise to watch the water.",
+              "flags": {
+                "envoy.sail": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 90,
+                "rep": 3
+              }
+            },
+            {
+              "id": "s4c1",
+              "label": "Choose a bronze gong",
+              "passText": "Each watch sends a boy to listen.",
+              "flags": {
+                "envoy.gong": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 120,
+                "ryo": 130
+              }
+            },
+            {
+              "id": "s4c2",
+              "label": "Let the shrine keeper call the hour",
+              "passText": "His bell will carry above the gorge.",
+              "flags": {
+                "envoy.bell": true
+              },
+              "requiresFlag": "envoy.ash",
+              "rewards": {
+                "qc": 5,
+                "xp": 150,
+                "rep": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVOY-2",
+      "title": "Names Beneath the Ink",
+      "premise": "Nao has permission to exchange missing-person lists. Her brother Ren appears on both, in the same hand.",
+      "category": "character_arc",
+      "timeline": "ws",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 8,
+      "requiresQuest": "ENVOY-1",
+      "actors": [],
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "One list smells of fresh lacquer.",
+          "choices": [
+            {
+              "id": "s0c0",
+              "label": "Lift the wet corner",
+              "passText": "An older signature appears underneath.",
+              "flags": {
+                "envoy.signature": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c1",
+              "label": "Ask who delivered it",
+              "passText": "A miller admits copying names at dusk.",
+              "flags": {
+                "envoy.miller": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c2",
+              "label": "Show Ren’s likeness",
+              "passText": "The scribe recognizes a stretcher bearer.",
+              "flags": {
+                "envoy.bearer": true
+              },
+              "requiresFlag": "envoy.portrait",
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "A runner arrives with a bundle of coats.",
+          "choices": [
+            {
+              "id": "s1c0",
+              "label": "Search the hems",
+              "passText": "Inside one seam is a ferry stub.",
+              "flags": {
+                "envoy.stub": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c1",
+              "label": "Sort them by size",
+              "passText": "Three children are missing from the count.",
+              "flags": {
+                "envoy.children": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c2",
+              "label": "Check for blue stitches",
+              "passText": "A neat row spells the name of a mill.",
+              "flags": {
+                "envoy.mill": true
+              },
+              "requiresFlag": "envoy.thread",
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Someone asks for a copy of the list, including addresses.",
+          "choices": [
+            {
+              "id": "s2c0",
+              "label": "Remove the addresses",
+              "passText": "The families agree to attend.",
+              "flags": {
+                "envoy.privacy": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c1",
+              "label": "Keep one sealed copy",
+              "passText": "Nao gives the key to a neutral courier.",
+              "flags": {
+                "envoy.key": true
+              },
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "Nao finds a note saying Ren now works across the water. A guard demands its source.",
+          "choices": [
+            {
+              "id": "s3c0",
+              "label": "Refuse to name the sender",
+              "passText": "Nao trusts you with the original.",
+              "flags": {
+                "envoy.original": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c1",
+              "label": "Let the sender decide",
+              "passText": "A trembling apprentice steps forward.",
+              "flags": {
+                "envoy.apprentice": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c2",
+              "label": "Compare the signatures",
+              "passText": "The guard calls off the inquiry.",
+              "flags": {
+                "envoy.proof": true
+              },
+              "requiresFlag": "envoy.signature",
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "Two families claim the same missing son. The signal is due.",
+          "choices": [
+            {
+              "id": "s4c0",
+              "label": "Hold a private hearing",
+              "passText": "They discover the boys shared a nickname.",
+              "flags": {
+                "envoy.hearing": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 90,
+                "rep": 3
+              }
+            },
+            {
+              "id": "s4c1",
+              "label": "Give each a numbered tag",
+              "passText": "The register gains a second column.",
+              "flags": {
+                "envoy.tags": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 120,
+                "ryo": 130
+              }
+            },
+            {
+              "id": "s4c2",
+              "label": "Call the miller to testify",
+              "passText": "He identifies both boys from his accounts.",
+              "flags": {
+                "envoy.accounts": true
+              },
+              "requiresFlag": "envoy.miller",
+              "rewards": {
+                "qc": 5,
+                "xp": 150,
+                "rep": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVOY-3",
+      "title": "Three Minutes of Silence",
+      "premise": "The first truce starts at noon. Nao counts twelve people waiting to cross and just three minutes to move them.",
+      "category": "character_arc",
+      "timeline": "ws",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 8,
+      "requiresQuest": "ENVOY-2",
+      "actors": [],
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "Mist gathers over the Naka.",
+          "choices": [
+            {
+              "id": "s0c0",
+              "label": "Walk the bank with a lantern",
+              "passText": "Scouts take up the light behind you.",
+              "flags": {
+                "envoy.light": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c1",
+              "label": "Run a guide rope",
+              "passText": "A blind elder takes the first knot.",
+              "flags": {
+                "envoy.rope": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c2",
+              "label": "Hoist the sail above the mist",
+              "passText": "The patrols see it at once.",
+              "flags": {
+                "envoy.clear": true
+              },
+              "requiresFlag": "envoy.sail",
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "A shinobi refuses to surrender his clan badge.",
+          "choices": [
+            {
+              "id": "s1c0",
+              "label": "Wrap it in cloth",
+              "passText": "His daughter ties the knot.",
+              "flags": {
+                "envoy.cloth": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c1",
+              "label": "Allow both crests",
+              "passText": "The two families walk side by side.",
+              "flags": {
+                "envoy.crests": true
+              },
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "A second signal sounds too early.",
+          "choices": [
+            {
+              "id": "s2c0",
+              "label": "Send a messenger",
+              "passText": "The west watch blames a cracked hourglass.",
+              "flags": {
+                "envoy.glass": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c1",
+              "label": "Count the agreed minutes aloud",
+              "passText": "The queue keeps time with you.",
+              "flags": {
+                "envoy.count": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c2",
+              "label": "Answer on the bronze gong",
+              "passText": "Both patrols hold their places.",
+              "flags": {
+                "envoy.echo": true
+              },
+              "requiresFlag": "envoy.gong",
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "Ren steps from the mist carrying a rival clan’s wounded boy. Nao freezes.",
+          "choices": [
+            {
+              "id": "s3c0",
+              "label": "Take the boy",
+              "passText": "Ren finally has both hands free to greet her.",
+              "flags": {
+                "envoy.greeting": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c1",
+              "label": "Clear a passage",
+              "passText": "The watching families step aside.",
+              "flags": {
+                "envoy.passage": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c2",
+              "label": "Pull them along the guide rope",
+              "passText": "They arrive with a minute to spare.",
+              "flags": {
+                "envoy.minute": true
+              },
+              "requiresFlag": "envoy.rope",
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "The final crossing must carry medicine or witnesses.",
+          "choices": [
+            {
+              "id": "s4c0",
+              "label": "Load the medicine",
+              "passText": "The healers open a shared tent.",
+              "flags": {
+                "envoy.tent": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 90,
+                "rep": 3
+              }
+            },
+            {
+              "id": "s4c1",
+              "label": "Bring the witnesses",
+              "passText": "They agree to testify about the early signal.",
+              "flags": {
+                "envoy.testimony": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 120,
+                "ryo": 130
+              }
+            },
+            {
+              "id": "s4c2",
+              "label": "Use the spare minute for two trips",
+              "passText": "Nao saves both cargoes.",
+              "flags": {
+                "envoy.both": true
+              },
+              "requiresFlag": "envoy.minute",
+              "rewards": {
+                "qc": 5,
+                "xp": 150,
+                "rep": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVOY-4",
+      "title": "The Cost of a Minute",
+      "premise": "Ren refuses to go home. A commander has accused him of giving aid to an enemy during the crossing.",
+      "category": "character_arc",
+      "timeline": "ws",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 8,
+      "requiresQuest": "ENVOY-3",
+      "actors": [],
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "Nao asks who should hear the charge.",
+          "choices": [
+            {
+              "id": "s0c0",
+              "label": "Ask both captains",
+              "passText": "They arrive without escorts.",
+              "flags": {
+                "envoy.captains": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c1",
+              "label": "Seat the families",
+              "passText": "They choose a grandmother to keep order.",
+              "flags": {
+                "envoy.families": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c2",
+              "label": "Convene in the shared tent",
+              "passText": "The healers bring their patient logs.",
+              "flags": {
+                "envoy.logs": true
+              },
+              "requiresFlag": "envoy.tent",
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "The commander says the signal had sounded.",
+          "choices": [
+            {
+              "id": "s1c0",
+              "label": "Reconstruct the crossing",
+              "passText": "The climb alone takes ninety breaths.",
+              "flags": {
+                "envoy.climb": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c1",
+              "label": "Question the watch",
+              "passText": "One sentry admits hearing two signals.",
+              "flags": {
+                "envoy.watch": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c2",
+              "label": "Present the cracked hourglass",
+              "passText": "Sand is still caught in its seam.",
+              "flags": {
+                "envoy.sand": true
+              },
+              "requiresFlag": "envoy.glass",
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Ren reveals he carried wounded from both sides before the truce.",
+          "choices": [
+            {
+              "id": "s2c0",
+              "label": "Enter every rescue in the record",
+              "passText": "The room goes quiet at the seventh name.",
+              "flags": {
+                "envoy.record": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c1",
+              "label": "Ask for a protected statement",
+              "passText": "The captains agree to hear him in private.",
+              "flags": {
+                "envoy.protected": true
+              },
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "The boy Ren rescued offers his name as proof.",
+          "choices": [
+            {
+              "id": "s3c0",
+              "label": "Accept his written mark",
+              "passText": "He draws a small fish in ink.",
+              "flags": {
+                "envoy.fish": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c1",
+              "label": "Shield his identity",
+              "passText": "His father thanks you at the gate.",
+              "flags": {
+                "envoy.father": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c2",
+              "label": "Call the crossing witnesses",
+              "passText": "They confirm his story without naming him.",
+              "flags": {
+                "envoy.verified": true
+              },
+              "requiresFlag": "envoy.testimony",
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "The commander withdraws the charge if someone guarantees future conduct.",
+          "choices": [
+            {
+              "id": "s4c0",
+              "label": "Stand as guarantor",
+              "passText": "Nao puts your name beside hers.",
+              "flags": {
+                "envoy.bond": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 90,
+                "rep": 3
+              }
+            },
+            {
+              "id": "s4c1",
+              "label": "Draft a rule covering all healers",
+              "passText": "The captains request a permanent council.",
+              "flags": {
+                "envoy.rule": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 120,
+                "ryo": 130
+              }
+            },
+            {
+              "id": "s4c2",
+              "label": "Submit the rescue record",
+              "passText": "Seven households volunteer as sponsors.",
+              "flags": {
+                "envoy.sponsors": true
+              },
+              "requiresFlag": "envoy.record",
+              "rewards": {
+                "qc": 5,
+                "xp": 150,
+                "rep": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVOY-5",
+      "title": "A Table on the Water",
+      "premise": "Nao sets a table on a raft halfway between the Senju and Uchiha banks. There is room for four signatures.",
+      "category": "character_arc",
+      "timeline": "ws",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 8,
+      "requiresQuest": "ENVOY-4",
+      "actors": [],
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "Who takes the first chair?",
+          "choices": [
+            {
+              "id": "s0c0",
+              "label": "Invite the ferry crews",
+              "passText": "They ask for a protected channel.",
+              "flags": {
+                "envoy.channel": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c1",
+              "label": "Invite the medics",
+              "passText": "They bring a charter for neutral care.",
+              "flags": {
+                "envoy.charter": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "s0c2",
+              "label": "Seat the seven sponsors together",
+              "passText": "Their joint seal speaks for both banks.",
+              "flags": {
+                "envoy.joint": true
+              },
+              "requiresFlag": "envoy.sponsors",
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "A captain wants every traveler searched.",
+          "choices": [
+            {
+              "id": "s1c0",
+              "label": "Require two inspectors",
+              "passText": "Neither clan can act alone.",
+              "flags": {
+                "envoy.inspect": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "s1c1",
+              "label": "Limit searches to sealed cargo",
+              "passText": "Families may cross without delay.",
+              "flags": {
+                "envoy.cargo": true
+              },
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "The raft drifts while the delegates argue over borders.",
+          "choices": [
+            {
+              "id": "s2c0",
+              "label": "Tie it to both banks",
+              "passText": "The ropes pull equally taut.",
+              "flags": {
+                "envoy.balance": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c1",
+              "label": "Let the current decide",
+              "passText": "They see how quickly the river changes.",
+              "flags": {
+                "envoy.current": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "s2c2",
+              "label": "Use the old standard measure",
+              "passText": "The boatwright lays out a neutral strip.",
+              "flags": {
+                "envoy.strip": true
+              },
+              "requiresFlag": "envoy.measure",
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "Ren wants his name left off the treaty.",
+          "choices": [
+            {
+              "id": "s3c0",
+              "label": "Respect his wish",
+              "passText": "Nao leaves a blank line for future volunteers.",
+              "flags": {
+                "envoy.blank": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "s3c1",
+              "label": "Ask him to sign as a medic",
+              "passText": "He draws a cross instead of his crest.",
+              "flags": {
+                "envoy.cross": true
+              },
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "Nao hands you the last seal. What survives when the armies return?",
+          "choices": [
+            {
+              "id": "s4c0",
+              "label": "Protect one crossing at dawn",
+              "passText": "The first ferry leaves under a flag of safe passage.",
+              "flags": {
+                "envoy.dawn": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 90,
+                "rep": 3
+              }
+            },
+            {
+              "id": "s4c1",
+              "label": "Create a permanent rescue corridor",
+              "passText": "Ren and Nao take the first shift.",
+              "flags": {
+                "envoy.corridor": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 120,
+                "ryo": 130
+              }
+            },
+            {
+              "id": "s4c2",
+              "label": "Ratify a joint medical council",
+              "passText": "Both clans agree to send healers each spring.",
+              "flags": {
+                "envoy.council": true
+              },
+              "requiresFlag": "envoy.rule",
+              "rewards": {
+                "qc": 5,
+                "xp": 150,
+                "rep": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WS-PACT",
+      "title": "The Last Signature",
+      "requiresQuest": "ENVOY-5",
+      "timeline": "ws",
+      "category": "main",
+      "minAge": 12,
+      "landmark": "Naka River Crossing",
+      "region": "konoha",
+      "premise": "Nao lays a village charter on the ferry deck. A single signature could place the crossing under one banner. Who speaks first?",
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "Nao lays a village charter on the ferry deck. A single signature could place the crossing under one banner. Who speaks first?",
+          "choices": [
+            {
+              "id": "c00",
+              "label": "Invite the river households",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.0.0": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "c01",
+              "label": "Call the clan delegates",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.0.1": true
+              },
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "The delegates demand a record of every neutral crossing.",
+          "choices": [
+            {
+              "id": "c10",
+              "label": "Protect the passenger names",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.1.0": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "c11",
+              "label": "Publish the toll ledger",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.1.1": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "council",
+              "label": "Have the joint medical council audit the ledger",
+              "requiresFlag": "envoy.council",
+              "nextScene": "s2",
+              "passText": "Nao cites the agreement you secured. The delegates withdraw their demand.",
+              "rewards": {
+                "rep": 2
+              }
+            },
+            {
+              "id": "corridor",
+              "label": "Invoke the rescue corridor exemption",
+              "requiresFlag": "envoy.corridor",
+              "nextScene": "s2",
+              "passText": "Nao cites the agreement you secured. The delegates withdraw their demand.",
+              "rewards": {
+                "rep": 2
+              }
+            },
+            {
+              "id": "dawn",
+              "label": "Use the dawn crossing records",
+              "requiresFlag": "envoy.dawn",
+              "nextScene": "s2",
+              "passText": "Nao cites the agreement you secured. The delegates withdraw their demand.",
+              "rewards": {
+                "rep": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "A rider brings two contradictory instructions from the same lord.",
+          "choices": [
+            {
+              "id": "c20",
+              "label": "Question the rider in public",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.2.0": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "c21",
+              "label": "Compare the wax seals",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.2.1": true
+              },
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "The rider admits the lord fears losing control of the ford. Who should carry the deciding vote?",
+          "choices": [
+            {
+              "id": "c30",
+              "label": "Give the boat crews a voice",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.3.0": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "c31",
+              "label": "Send Nao to the elders",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-PACT.3.1": true
+              },
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "This vote is permanent. Independent clans keep the Warring States going beyond Year 0, including for descendants. The charter allows normal village founding.",
+          "choices": [
+            {
+              "id": "charter",
+              "label": "Ratify the charter · Normal timeline",
+              "passText": "The charter goes to the founders.",
+              "flags": {
+                "WS-PACT.4.0": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "rep": 5
+              }
+            },
+            {
+              "id": "independent",
+              "label": "Keep clans independent · Endless Warring States",
+              "passText": "The founding fails. The clans will keep their own banners.",
+              "flags": {
+                "WS-PACT.4.1": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "rep": 3
+              }
+            }
+          ]
+        }
+      ],
+      "yearMax": -1
+    },
+    {
+      "id": "WS-AFTER",
+      "title": "The First Winter Without a Village",
+      "requiresQuest": "WS-PACT",
+      "timeline": "ws",
+      "category": "main",
+      "minAge": 12,
+      "landmark": "Naka River Crossing",
+      "region": "konoha",
+      "premise": "The village charter is ash. No lord wants to pay for the winter road.",
+      "scenes": [
+        {
+          "id": "s0",
+          "prompt": "The village charter is ash. No lord wants to pay for the winter road.",
+          "choices": [
+            {
+              "id": "c00",
+              "label": "Ask the ferrymen to levy a toll",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.0.0": true
+              },
+              "nextScene": "s1"
+            },
+            {
+              "id": "c01",
+              "label": "Request a rotating guard",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.0.1": true
+              },
+              "nextScene": "s1"
+            }
+          ]
+        },
+        {
+          "id": "s1",
+          "prompt": "A convoy arrives without a banner. The guards demand proof of origin.",
+          "choices": [
+            {
+              "id": "c10",
+              "label": "Trust the wounded passengers",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.1.0": true
+              },
+              "nextScene": "s2"
+            },
+            {
+              "id": "c11",
+              "label": "Check the cargo manifest",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.1.1": true
+              },
+              "nextScene": "s2"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "The convoy carries a village seal carved before the vote.",
+          "choices": [
+            {
+              "id": "c20",
+              "label": "Show the seal to the council",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.2.0": true
+              },
+              "nextScene": "s3"
+            },
+            {
+              "id": "c21",
+              "label": "Take it to the carver",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.2.1": true
+              },
+              "nextScene": "s3"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "prompt": "The carver calls it a promise to families left without homes.",
+          "choices": [
+            {
+              "id": "c30",
+              "label": "Give them land near the ford",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.3.0": true
+              },
+              "nextScene": "s4"
+            },
+            {
+              "id": "c31",
+              "label": "Offer them places on the boats",
+              "passText": "The clerk records your choice.",
+              "flags": {
+                "WS-AFTER.3.1": true
+              },
+              "nextScene": "s4"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "prompt": "The first winter ends. Who will protect the crossing next year?",
+          "choices": [
+            {
+              "id": "c40",
+              "label": "A league of ferry towns",
+              "passText": "The new watch takes its oath.",
+              "flags": {
+                "WS-AFTER.4.0": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "rep": 5
+              }
+            },
+            {
+              "id": "c41",
+              "label": "A changing watch of clan scouts",
+              "passText": "The new watch takes its oath.",
+              "flags": {
+                "WS-AFTER.4.1": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "rep": 3
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

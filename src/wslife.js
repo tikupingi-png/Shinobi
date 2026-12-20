@@ -3,7 +3,7 @@
    Part 1: training camps (1), first kill (2), funerals (3), famine (4), truce flags (5), night raids on compounds + kidnapping (6, 24),
    mercenary clans (7), legendary duels remembered in later eras (8), Uchiha eye hunts (9). */
 function wlS(){if(!S)return null;var w=S.wl;if(!w||typeof w!=='object')w=S.wl={};w.leg=w.leg||[];w.kid=w.kid||[];w.y=w.y||{};return w;}
-function wlWS(){try{return typeof twWS==='function'?twWS():curYear()<0;}catch(e){return false;}}
+function wlWS(){try{return typeof twWS==='function'?twWS():wsEra();}catch(e){return false;}}
 function wlOnce(k,gap){var w=wlS(),y=curYear();if(w.y[k]!=null&&y-w.y[k]<(gap||1))return false;w.y[k]=y;return true;}
 function wlLog(t,c){try{log(t,c||'info');}catch(e){}}
 function wlTl(t,c){if(typeof tlAdd==='function')tlAdd(t,c||'info');}
@@ -69,7 +69,7 @@ function wlBuyMerc(wid,k){var w=twWar(wid);if(!w||!w.merc||!w.merc[k])return;var
 /* 8. legendary duels, remembered in later eras */
 function wlLegend(en,where){if(!en||!(en.canon||en.cid))return;var c=typeof en.canon==='string'?en.canon:en.cid;var w=wlS();if(w.leg.some(function(x){return x.c===c;}))return;var hd=CHAR&&CHAR[c],tier=en.lv>=55?'legend':'famous';if(en.lv<40)return;
   w.leg.push({c:c,n:en.name,y:curYear(),at:where||'the river'});wlLog('📜 Your duel with '+en.name+' at '+(where||'the river')+' will be told for generations.','good');wlTl('📜 Legendary duel: beat '+en.name+'.','good');}
-function wlLegYear(){var w=wlS();if(curYear()<0||!w.leg.length||R()>0.25)return;var L=pickA(w.leg);wlLog('📜 '+pickA(['Children in the training grounds still act out your duel with '+L.n+' (year '+L.y+').','An old storyteller in the market tells the tale of your fight with '+L.n+' at '+L.at+'. He gets half of it wrong.','A young shinobi asks you whether the story of you and '+L.n+' is true.']));S.rep=(S.rep||0)+1;}
+function wlLegYear(){var w=wlS();if(wsEra()||!w.leg.length||R()>0.25)return;var L=pickA(w.leg);wlLog('📜 '+pickA(['Children in the training grounds still act out your duel with '+L.n+' (year '+L.y+').','An old storyteller in the market tells the tale of your fight with '+L.n+' at '+L.at+'. He gets half of it wrong.','A young shinobi asks you whether the story of you and '+L.n+' is true.']));S.rep=(S.rep||0)+1;}
 /* 9. Uchiha eye hunts */
 function wlEyeHunt(){if(!wlWS()||S.age<10||R()>0.12||!wlOnce('eye',2))return;var uch=S.clan==='clan_uchiha';
   if(uch){var en=twEnemy(wlMyFoe(false),{young:S.age<15});wlMod('👁️ Eye hunters','Hunters from another clan crept into the Uchiha woods to catch children whose Sharingan has just woken. They have two of your cousins.',[
@@ -118,7 +118,7 @@ function wlDefCan(){if(!wlWS())return 'Only in the Warring States';if(S.age<14)r
 function wlDefect(k){var why=wlDefCan();if(why){toast(why);return;}var wl=wlS(),from=gwMine(),fn=twCN(from);if(k===from)return;var prev=wl.def;wl.def={to:k,from:prev?prev.from:from,y:curYear(),n:(prev?prev.n:0)+1};
   (twS().wars||[]).slice().forEach(function(w){twEnd(w,'peace');});twGwSet(from,'Feud');S.rep=(S.rep||0)-5;wl.price=Math.round(({apex:30000,kage:20000,elite:12000,normal:6000}[gwClan(from).tr]||6000)*(0.8+R()*0.4)/100)*100;
   S.titles=S.titles||[];if(S.titles.indexOf('Turncoat')<0)S.titles.push('Turncoat');wlLog('🏳️ You left the '+fn+' and now fight under the '+twCN(k)+' banner. The '+fn+' put a price of '+fmt(wl.price)+' ryō on your head.','bad');wlTl('🏳️ Defected from the '+fn+' to the '+twCN(k)+'.','bad');try{GWV.dirty=2;}catch(e){}}
-var _wlMine=gwMine;gwMine=function(){var d=S&&S.wl&&S.wl.def;if(d&&d.to&&curYear()<0&&GW_CL[d.to])return d.to;return _wlMine.apply(this,arguments);};GW_API.mine=gwMine;
+var _wlMine=gwMine;gwMine=function(){var d=S&&S.wl&&S.wl.def;if(d&&d.to&&wsEra()&&GW_CL[d.to])return d.to;return _wlMine.apply(this,arguments);};GW_API.mine=gwMine;
 function wlHunters(){var wl=S&&S.wl;if(!wl||!wl.def||!wl.price||!wlWS()||R()>0.35)return;var f=wl.def.from,en=twEnemy(f,{lv:2});
   wlMod('🗡️ Bounty hunters','Two hunters from the '+twCN(f)+' found you. The price on your head is '+fmt(wl.price)+' ryō.',[{text:'⚔️ Fight',fn:function(){wlFight('Hunters from your old clan',en,function(){wl.price=Math.round(wl.price*1.15/100)*100;wlLog('🗡️ You killed the hunters your old clan sent. The price on your head went up.','info');},null,{lethal:true,dc:0.05,cause:'Killed by bounty hunters from your old clan'});}},
    {text:'💰 Pay them off (half the price)',fn:function(){var c=Math.round(wl.price/2);if((S.ryo||0)>=c){S.ryo-=c;wlLog('💰 You paid the hunters to go home and lie.');}else wlLog('💰 You could not pay. They will be back.','bad');}}]);}
@@ -175,7 +175,7 @@ var _wlXH2=twExtraHTML;twExtraHTML=function(){var h=_wlXH2.apply(this,arguments)
    outcasts you take in (18), sacred relics (26), ronin duels (30), mountain hermits (31), war poets (35), clan banners (36), bandit clans (38) ===== */
 // 14. the young Third generation (Founding era, for those born in the Warring States)
 var WL_KIDS=[['char_hiruzen_sarutobi','Hiruzen Sarutobi'],['char_danzo_shimura','Danzō Shimura'],['char_koharu_utatane','Koharu Utatane'],['char_homura_mitokado','Homura Mitokado']];
-function wlYoung(){var wl=wlS(),y=curYear();if(wl.yg||y<9||y>20||!(S.by<0)||S.village!=='village_konoha'||S.age<20||R()>0.4)return;var L=WL_KIDS.filter(function(p){return TL[p[0]]&&canonAlive(p[0],y);});if(L.length<2)return;wl.yg=y;
+function wlYoung(){if(wsDiverged())return;var wl=wlS(),y=curYear();if(wl.yg||y<9||y>20||!(S.by<0)||S.village!=='village_konoha'||S.age<20||R()>0.4)return;var L=WL_KIDS.filter(function(p){return TL[p[0]]&&canonAlive(p[0],y);});if(L.length<2)return;wl.yg=y;
   wlMod('🍃 Tobirama\u2019s students','On the training ground behind the Senju compound, Tobirama drills a group of children: '+L.map(function(p){return p[1].split(' ')[0];}).join(', ')+'. He sees you watching. "You fought in the old wars. Teach them something I can\u2019t."',
    L.map(function(p){return {text:'🎓 Take '+p[1].split(' ')[0]+' under your wing',fn:function(){wl.yg=p[0];twBond(p[0],35);if(p[0]==='char_hiruzen_sarutobi'){S.titles=S.titles||[];if(S.titles.indexOf('Teacher of the Third')<0)S.titles.push('Teacher of the Third');}wlLog('🎓 You took '+p[1]+' under your wing. They will remember who taught them in the years when the village was young.','good');wlTl('🎓 Mentored young '+p[1]+'.','good');}};}).concat([{text:'Teach them all a little',fn:function(){L.forEach(function(p){twBond(p[0],12);});wlLog('🎓 You taught Tobirama\u2019s whole class for a season.','good');}}]));}
 // 15. the Uchiha stone tablet
@@ -286,14 +286,14 @@ function wlDream(){var wl=wlS(),y=curYear();if(wl.dream||y!==-1||S.age<10)return
    {text:'⚔️ "It was worth it"',fn:function(){wl.dream='worth';S.rep=(S.rep||0)+5;wlLog('🌅 It was worth it. Every death bought what comes next.');}},
    {text:'🕯️ "I carry them with me"',fn:function(){wl.dream='carry';S.titles=S.titles||[];if(S.titles.indexOf('Keeper of the Fallen')<0)S.titles.push('Keeper of the Fallen');wlLog('🕯️ You will carry every name with you into the new age.','info');}}]);}
 // 19. your clan's legacy in the Founding era
-function wlLegacy(){var wl=wlS(),y=curYear();if(wl.lgc||y<0||y>6||!(S.by<0)||S.age<18)return;var tw=S.tw||{},won=(tw.past||[]).filter(function(p){return p.res==='won';}).length,fell=Object.keys(tw.fall||{}).length,tiles=0;try{tiles=gwTiles(_wlMine());}catch(e){}
+function wlLegacy(){if(wsDiverged())return;var wl=wlS(),y=curYear();if(wl.lgc||y<0||y>6||!(S.by<0)||S.age<18)return;var tw=S.tw||{},won=(tw.past||[]).filter(function(p){return p.res==='won';}).length,fell=Object.keys(tw.fall||{}).length,tiles=0;try{tiles=gwTiles(_wlMine());}catch(e){}
   var score=won*2+fell*3+(wl.leg||[]).length+(tiles>=15?2:0);if(score<4)return;wl.lgc=1;var cn=twCN(_wlMine());
   wlMod('🏛️ Your clan\u2019s legacy','The new village remembers who carried it through the wars. The founders offer to honour the '+cn+' clan.',[
    {text:'🏘️ A district named after the '+cn,fn:function(){wl.lgc='district';wlLog('🏘️ The '+cn+' District is marked out in the new village. Your clan earns rent from it every year.','good');}},
    {text:'🗿 A statue on the training ground',fn:function(){wl.lgc='statue';S.rep=(S.rep||0)+10;wlLog('🗿 A stone statue of the '+cn+' war heroes stands on the training ground.','good');}},
    {text:'🏯 A building: the '+cn+' hall',fn:function(){wl.lgc='hall';S.clanStanding=clamp((S.clanStanding||40)+15,0,100);wlLog('🏯 The '+cn+' Hall is built in the heart of the village.','good');}}]);
   S.titles=S.titles||[];if(S.titles.indexOf('Founding Legacy')<0)S.titles.push('Founding Legacy');}
-function wlLegacyYear(){var wl=S&&S.wl;if(wl&&wl.lgc==='district'&&curYear()>=0)S.ryo=(S.ryo||0)+800;}
+function wlLegacyYear(){var wl=S&&S.wl;if(wl&&wl.lgc==='district'&&!wsEra())S.ryo=(S.ryo||0)+800;}
 // 20. the last survivor of a wiped-out clan
 function wlLast(){var tw=S.tw,wl=wlS();if(!tw||!tw.fell||wl.last||!wlWS())return;wl.last=1;var cn=twCN(_wlMine());S.titles=S.titles||[];var t='Last of the '+cn;if(S.titles.indexOf(t)<0)S.titles.push(t);
   wlMod('🕯️ The last of the '+cn,'Your clan\u2019s compound is ash and its land belongs to the '+twCN(tw.fell.by)+'. As far as you know, you are the last one left.',[

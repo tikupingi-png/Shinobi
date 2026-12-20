@@ -78,7 +78,7 @@ var _vfAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_vfAge.apply(this,argumen
 /* v0.5.137 (Tiku): when the Warring States end, YOU choose before any village takes your clan in: join the land's new village
    (in the Land of Fire: co-found Konoha; clan heads run in the Hokage election), found your own hidden village, or stay free.
    Nobody is put into Konoha automatically: until you choose, your clan belongs to no village. */
-function vfWSEnd(){var v=vfS();if(!vfLived()||v.done||v.wsAsk||curYear()<0)return;v.wsAsk=1;v.home=v.home||S.village;S.village='village_none';
+function vfWSEnd(){var v=vfS();if(!vfLived()||v.done||v.wsAsk||wsEra())return;v.wsAsk=1;v.home=v.home||S.village;S.village='village_none';
   var land=v.home,isK=land==='village_konoha';
   var ch=[{text:isK?'🍃 Co-found Konoha with Hashirama and Madara':'🤝 Join '+vname(land)+' as a founding clan',fn:function(){S.village=land;if(isK&&vfHead()&&vfKonohaOK()){var w=vfElection();if(!HEADLESS)queueModal({title:'🗳️ Hokage election',html:vfElHTML(),choices:[{text:w?'🍃 I will protect this village':'OK'}]});}else{v.ch=v.ch||'join';vfJoin();}}},
     {text:'🏯 Found our own hidden village',fn:function(){if(!v.ch){var o=vfCharterOpts().filter(function(x){return x[2];})[0];vfCharter(o[0]);}if(HEADLESS)vfFoundOwn({});else setTimeout(vfOwnModal,0);}},

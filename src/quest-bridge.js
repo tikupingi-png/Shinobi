@@ -138,7 +138,7 @@
     if (s && s.tl) return normalizeTimeline(s.tl);
     if (s && s.timeline) return normalizeTimeline(s.timeline);
     var y = getCurYear(s);
-    if (y < 0 || (s && s.ws && s.ws.on && y < 0)) return 'warring';
+    if (y < 0 || (s && s.ws && s.ws.on && s.ws.endless)) return 'warring';
     if (y <= 15) return 'found';
     if (y <= 23) return 'ww1';
     if (y <= 51) return 'ww2';

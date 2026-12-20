@@ -7,7 +7,7 @@ function vnRegister(s){
   if(vnIs(s)){var v=s.vf;VILLAGES[VN_ID]={n:vnName(s),s:vnName(s).replace(/gakure$/i,''),kage:v.ttl||'Kage',e:v.g||'🏯'};return true;}return false;
 }
 function vnState(){var v=vfS();v.treaties=v.treaties||{};if(v.talkYear!==curYear()){v.talkYear=curYear();v.talkAP=VN_AP;}if(v.talkAP==null)v.talkAP=VN_AP;return v;}
-function vnEarlyBlock(){if(!S||!S.alive)return 'Not alive';var v=vfS();if(v.done)return 'You already made your founding choice.';if(curYear()>=0)return vfBlock();if(S.age<18)return 'You must be 18+ to found a village.';if(!vfHead())return 'Only the clan head can negotiate a village charter.';return '';}
+function vnEarlyBlock(){if(wsDiverged())return 'The clans rejected village founding for this life.';if(!S||!S.alive)return 'Not alive';var v=vfS();if(v.done)return 'You already made your founding choice.';if(!wsEra())return vfBlock();if(S.age<18)return 'You must be 18+ to found a village.';if(!vfHead())return 'Only the clan head can negotiate a village charter.';return '';}
 function vnBlock(){return vnIs(S)?(S.alive&&S.rank==='kage'?'':'Only the village leader may negotiate treaties.'):vnEarlyBlock();}
 function vnCandidates(){if(!S)return [];var v=vfS(),home=v.home||S.village;return D.clans.filter(function(c){
   if(c.id===S.clan||c.id==='clanless'||c.id==='clan_otsutsuki'||!CLAN[c.id]||(v.cl||[]).indexOf(c.id)>=0)return false;
@@ -77,7 +77,7 @@ function vnAcceptCounter(c){var why=vnBlock();if(why)return false;var v=vnState(
 function vnWithdraw(c){if(vnBlock())return false;var r=vnState().treaties[c];if(!r||r.status==='member')return false;r.status='withdrawn';save();return true;}
 var _vnFound=vfFoundOwn;
 vfFoundOwn=function(o){
-  o=o||{};if(!o.negotiated&&curYear()>=0)return _vnFound.apply(this,arguments);
+  o=o||{};if(!o.negotiated&&!wsEra())return _vnFound.apply(this,arguments);
   var why=vnEarlyBlock();if(why){toast(why);return false;}var v=vnState();if(!v.ch){toast('You need the daimyō’s charter first.');return false;}
   // Every chosen clan must sign; use the existing founding pipeline for identity, title, charter, and the land hook.
   var accepted=Object.keys(v.treaties).filter(function(c){return v.treaties[c].status==='accepted'&&vnPreview(c,v.treaties[c].terms).status==='accepted';});
@@ -88,10 +88,10 @@ vfFoundOwn=function(o){
   accepted.forEach(vnMember);vnRefreshMap();vnSyncGov();save();render();return true;
 };
 /* Existing ranks, civil government, council, treasury and succession operate on the custom village. Keep the world map era separate. */
-var _vnWsOn=wsOn;wsOn=function(){return !vnIs(S)&&_vnWsOn.apply(this,arguments);};WS.active=wsOn;WS.ended=function(){return curYear()>=0;};
-var _vnWsYear=wsYear;wsYear=function(){if(vnIs(S)){if(curYear()>=0&&S.ws&&S.ws.end==null)S.ws.end=curYear();return;}return _vnWsYear.apply(this,arguments);};WS.year=wsYear;
-var _vnGwWS=gwWS;gwWS=function(){if(GW_API.forceWS!=null)return _vnGwWS.apply(this,arguments);if(vnIs(S)&&curYear()<0)return true;return _vnGwWS.apply(this,arguments);};GW_API.ws=gwWS;
-var _vnGwDisp=gwDisp;gwDisp=function(id){if(vnIs(S)&&curYear()<0&&S.gw&&S.gw.vo&&S.gw.vo[id]===VN_ID)return 'v_'+VN_ID;return _vnGwDisp.apply(this,arguments);};GW_API.disp=gwDisp;
+var _vnWsOn=wsOn;wsOn=function(){return !vnIs(S)&&_vnWsOn.apply(this,arguments);};WS.active=wsOn;WS.ended=function(){return !wsEra();};
+var _vnWsYear=wsYear;wsYear=function(){if(vnIs(S)){if(!wsEra()&&S.ws&&S.ws.end==null)S.ws.end=curYear();return;}return _vnWsYear.apply(this,arguments);};WS.year=wsYear;
+var _vnGwWS=gwWS;gwWS=function(){if(GW_API.forceWS!=null)return _vnGwWS.apply(this,arguments);if(vnIs(S)&&wsEra())return true;return _vnGwWS.apply(this,arguments);};GW_API.ws=gwWS;
+var _vnGwDisp=gwDisp;gwDisp=function(id){if(vnIs(S)&&wsEra()&&S.gw&&S.gw.vo&&S.gw.vo[id]===VN_ID)return 'v_'+VN_ID;return _vnGwDisp.apply(this,arguments);};GW_API.disp=gwDisp;
 var _vnGwMe=gwMe;gwMe=function(){return vnIs(S)?'v_'+VN_ID:_vnGwMe.apply(this,arguments);};
 var _vnKpList=kpList;kpList=function(s){s=s||S;if(vnIs(s))return [s.clan].concat(s.vf.cl||[]).filter(function(c,i,a){return c!=='clanless'&&CLAN[c]&&a.indexOf(c)===i;});return _vnKpList.apply(this,arguments);};
 var _vnVfYear=vfYear;vfYear=function(){if(!vnIs(S))return _vnVfYear.apply(this,arguments);if(!S.alive)return;
@@ -138,7 +138,7 @@ vfOwnModal=vnOpen;
 var _vnCard=vfCardHTML;vfCardHTML=function(){
   var v=vfS();if(!v)return '';if(vnIs(S)){var h=_vnCard.apply(this,arguments),m=(v.cl||[]).map(function(c){var r=v.treaties&&v.treaties[c];return '<div class="card"><b>'+esc(cname(c))+'</b><div class="muted">'+esc(r&&r.terms?vnTermsLabel(r.terms):'Member clan')+'</div></div>';}).join('');
     return h+'<div class="card"><b>📜 Village charter</b><div class="muted">Manage the founding agreements; village-wide government, treasury, ranks and council are in Ninja → Ranks & politics.</div>'+(v.lastTreatyBudget?'<div class="muted">Treaty levy '+fmt(v.lastTreatyBudget.income)+' ryō · upkeep '+fmt(v.lastTreatyBudget.cost)+' ryō / year</div>':'')+m+'<button class="btn" data-vn-open>🤝 Invite clans & negotiate</button></div>';}
-  if(curYear()<0&&!v.done){var b=vnEarlyBlock();return '<div class="card"><b>🏯 Establish a hidden village</b><div class="muted">Create a village during the Warring States, with individual clan treaties and a functioning council.</div><button class="btn" data-vn-open'+(b?' disabled':'')+'>🏯 Found a village'+(b?' · '+esc(b):'')+'</button></div>';}
+  if(wsEra()&&!v.done){var b=vnEarlyBlock();return '<div class="card"><b>🏯 Establish a hidden village</b><div class="muted">Create a village during the Warring States, with individual clan treaties and a functioning council.</div><button class="btn" data-vn-open'+(b?' disabled':'')+'>🏯 Found a village'+(b?' · '+esc(b):'')+'</button></div>';}
   return _vnCard.apply(this,arguments);
 };
 var _vnClan=mnClan;mnClan=function(){var r=_vnClan.apply(this,arguments);try{var b=$('main').querySelector('[data-vn-open]');if(b)b.onclick=function(){if(!modalOn)vnOpen();};}catch(e){}return r;};

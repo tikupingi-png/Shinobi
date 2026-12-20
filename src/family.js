@@ -200,7 +200,7 @@ function continueAs(kidId,clanId){
   var old=S,k=old.kids.filter(function(x){return x.id===kidId;})[0]; if(!k||!k.alive)return false;
   clanId=clanId||kidClans(k)[0]; var cl=CLAN[clanId];
   var vil=cl.villages.some(function(v){return v.id===old.village;})||clanId==='clanless'?old.village:cl.villages[0].id;
-  var N=baseState(k.name,clanId,vil);
+  var N=baseState(k.name,clanId,vil);if(wsDiverged(old))N.ws={on:1,endless:true};
   N.sex=sexOf(k);N.age=k.age;N.by=curYear(old)-k.age;N.gen=old.gen+1;N.lineage=old.lineage;N.tree=old.tree;N.myNode=k.node;
   N.stats=JSON.parse(JSON.stringify(k.stats));N.blood=normalizeBlood(k.blood);N.eligible=k.eligible;N.destiny=k.destiny;N.traits=k.traits.slice();N.talents=k.talents.slice();N.nature=k.nature;
   N.purity=N.blood[clanId]||0;
