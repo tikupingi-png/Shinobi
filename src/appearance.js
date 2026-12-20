@@ -7,6 +7,7 @@
     {id:'ink',label:'Sumi-e Ink',description:'Washi paper · black ink',colors:['#f4f1e8','#fcfaf3','#c9c5b8','#a13e36']},
     {id:'crimson',label:'Crimson Lacquer',description:'Black ink · vermilion · gold',colors:['#100f0e','#211e19','#96251e','#e7c487']},
     {id:'indigo',label:'Moonlit Indigo',description:'Indigo · silver violet',colors:['#11111e','#25283d','#444760','#b1a2ed']}
+    ,{id:'raijin',label:'Yellow Flash',description:'Flying Raijin · lightning gold',colors:['#0c0e13','#1b2029','#ffb915','#ffdf53']}
   ],active='navy',dialog,returnFocus;
   function find(id){return themes.filter(function(t){return t.id===id;})[0];}
   function preference(){try{return localStorage.getItem(KEY);}catch(e){return null;}}

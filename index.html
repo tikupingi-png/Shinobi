@@ -1615,6 +1615,47 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
   #main.tree .st-title {font-size:17px}
 }
 
+/* Yellow Flash — midnight graphite, lightning and a double-ring waypoint */
+:root[data-shindai-theme="raijin"]{
+ color-scheme:dark;--bg:#0c0e13;--surface:#14171f;--card:#1b2029;--raised:#252b36;
+ --text:#fff8e6;--muted:#c0c5ce;--accent:#ffda35;--accent2:#81dfff;--gold:#ffdf53;--gold2:#926f21;
+ --border:#414550;--line:#756330;--metal:#ffdc42;--primary:#885900;--primary-end:#493003;--on-primary:#fffbee;
+ --good:#7de3ac;--bad:#ff8c83;--track:#303542;--pattern:#ffcf2012;--shadow:#05060ac9;--crest-bg:#262312;
+ --section-font:Georgia,serif;--ink:none;--cut:6px;--bolt:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20100%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffe05a%22%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2250%22%20r%3D%2244%22%20opacity%3D%22.19%22%2F%3E%3Ccircle%20cx%3D%22142%22%20cy%3D%2250%22%20r%3D%2239%22%20stroke-dasharray%3D%221%204%22%20stroke-width%3D%224%22%20opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M142%206l38%2066h-76zM142%2094l38-66h-76z%22%20opacity%3D%22.12%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23ffda38%22%20opacity%3D%22.44%22%20d%3D%22M0%2071l133-27-13%2013L220%2022%20107%2069l12-16z%22%2F%3E%3Cpath%20fill%3D%22%23fff3ae%22%20opacity%3D%22.5%22%20d%3D%22M40%2077l62-16-9%205zM145%2042l72-27-41%2019z%22%2F%3E%3C%2Fsvg%3E");
+}
+:root[data-shindai-theme="raijin"] header{
+ background:var(--bolt) right center/auto 100% no-repeat,linear-gradient(112deg,#151821 56%,#393015);
+ border-color:#6b5824;box-shadow:inset 3px 0 #ffda35,0 3px 14px #0005
+}
+:root[data-shindai-theme="raijin"] header #crest:not(.rg-crest){
+ border-radius:50%;border:2px solid #ffdc42;outline:1px dashed #cba536;outline-offset:2px;
+ background:radial-gradient(circle,#493615,#191a1e);box-shadow:0 0 15px #ffcf2030
+}
+:root[data-shindai-theme="raijin"] #yearbar .yb-y{
+ background:linear-gradient(105deg,#ffb915,#fff18b 49%,#ffcb13);color:#241b07;text-shadow:none;
+ border-color:#fff190;box-shadow:0 0 13px #ffc92828
+}
+:root[data-shindai-theme="raijin"] footer #age-btn{
+ background:radial-gradient(circle at 44% 34%,#fff5ab,#ffd531 57%,#dc900b);
+ border:2px solid #fff599;color:#201707;text-shadow:none;box-shadow:0 0 19px #ffca2759,inset 0 0 0 3px #8c6008
+}
+:root[data-shindai-theme="raijin"] footer .tab.on{
+ background:linear-gradient(transparent,#fbc41b2b);color:#ffe45c;box-shadow:inset 0 -3px #ffda35
+}
+:root[data-shindai-theme="raijin"] #main :is(.desk-board,.school-head){
+ background:var(--bolt) right center/auto 100% no-repeat,linear-gradient(100deg,#191d26,#322a13)
+}
+:root[data-shindai-theme="raijin"] #main :is(.mn-sub button.on,.skill-paths button:active),
+:root[data-shindai-theme="raijin"] #mbox :is(.cb-tab.on,.q-tab.on,.p4-tab.on){
+ color:#1e1805;background:linear-gradient(115deg,#fff185,#ffc525);border-color:#ffe672;text-shadow:none
+}
+:root[data-shindai-theme="raijin"] #main.tree{
+ --seal:#ffe987;--flame:#ffd418;--night:#0d1016;--etched:#fff0ac;--ridge:#10131a;--mist:#65501f
+}
+:root[data-shindai-theme="raijin"] #main.tree .skill-moon{background:#ffdf42;box-shadow:0 0 28px #ffcf3270}
+:root[data-shindai-theme="raijin"] #main .desk-job{border-left:3px solid #efbf29}
+.shindai-theme-option[data-theme-choice="raijin"]{grid-column:1/-1}
+
 </style>
 <script data-shindai-appearance>
 /* Shindai appearance preferences. This module deliberately never reads or writes a game save. */
@@ -1626,6 +1667,7 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
     {id:'ink',label:'Sumi-e Ink',description:'Washi paper · black ink',colors:['#f4f1e8','#fcfaf3','#c9c5b8','#a13e36']},
     {id:'crimson',label:'Crimson Lacquer',description:'Black ink · vermilion · gold',colors:['#100f0e','#211e19','#96251e','#e7c487']},
     {id:'indigo',label:'Moonlit Indigo',description:'Indigo · silver violet',colors:['#11111e','#25283d','#444760','#b1a2ed']}
+    ,{id:'raijin',label:'Yellow Flash',description:'Flying Raijin · lightning gold',colors:['#0c0e13','#1b2029','#ffb915','#ffdf53']}
   ],active='navy',dialog,returnFocus;
   function find(id){return themes.filter(function(t){return t.id===id;})[0];}
   function preference(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
