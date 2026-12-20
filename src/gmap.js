@@ -359,7 +359,7 @@ function gwUI(){if(document.getElementById('gw-ov'))return;var st=document.creat
   document.body.appendChild(d);var cv=document.getElementById('gw-cv');GWV.cv=cv;GWV.ctx=cv.getContext('2d');GWV.zl=document.getElementById('gw-zl');
   document.getElementById('gw-x').onclick=function(){gwClose();};
   document.getElementById('gw-zi').onclick=function(){gwZoomTo(GWV.s*1.6);};document.getElementById('gw-zo').onclick=function(){gwZoomTo(GWV.s/1.6);};document.getElementById('gw-zr').onclick=function(){gwReset(true);};
-  Array.prototype.forEach.call(d.querySelectorAll('[data-gwt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-gwt');gwClose(true);if(typeof worldModal==='function')worldModal(t);};});
+  Array.prototype.forEach.call(d.querySelectorAll('[data-gwt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-gwt');gwClose(true);if(t==='rel'&&gwWS()){gwClanRelModal();return;}if(typeof worldModal==='function')worldModal(t);};});
   window.addEventListener('resize',function(){if(GWV.open)gwSize();});
   var P=GWV.P,tap=null,pin=null,vel=[0,0],lastM=0;
   cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId);}catch(x){}P[e.pointerId]=[e.clientX,e.clientY];GWV.anim=null;var ks=Object.keys(P);
@@ -385,7 +385,7 @@ function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GW
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();
   var sid=(S.name||'')+'|'+S.by+'|'+(S.clan||'')+'|'+(S.village||'');if(!GWV.inited||GWV.sid!==sid){GWV.inited=1;GWV.sid=sid;GWV.sel=null;GWV.flash=null;gwReset(false);}
   gwRecolor();
-  var isWs=gwWS();document.getElementById('gw-ttl').textContent='🗺️ '+(isWs?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(!isWs&&typeof wdIsKage==='function'&&wdIsKage())?'':'none';Array.prototype.forEach.call(ov.querySelectorAll('[data-gwt="rel"],[data-gwt="war"]'),function(b){b.style.display=isWs?'none':'';});
+  var isWs=gwWS();document.getElementById('gw-ttl').textContent='🗺️ '+(isWs?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(!isWs&&typeof wdIsKage==='function'&&wdIsKage())?'':'none';var rb=ov.querySelector('[data-gwt="rel"]');if(rb){rb.style.display='';rb.title=isWs?'Clan relations':'Villages';}var wb=ov.querySelector('[data-gwt="war"]');if(wb)wb.style.display=isWs?'none':'';
   if(focus&&GW.byId[focus]){GWV.sel=focus;var t=GW.byId[focus];GWV.s=gwClampS(Math.max(GWV.s,GWV.fit*2.6));GWV.ox=GWV.cw/2-t.cx*GWV.s;GWV.oy=GWV.ch*0.36-t.cy*GWV.s;gwClampO();}
   gwSheet();GWV.dirty=2;if(!GWV.raf)GWV.raf=requestAnimationFrame(gwLoop);}
 function gwClose(keepQ){var ov=document.getElementById('gw-ov');if(ov)ov.classList.remove('on');GWV.open=false;GWV.anim=null;if(!keepQ){if(typeof modalQ!=='undefined'&&modalQ.length&&!modalOn)nextModal();try{render();}catch(e){}}}
@@ -430,5 +430,24 @@ if(typeof worldModal==='function'){var _gwWM=worldModal;worldModal=function(t){i
 if(typeof wdDraw==='function'){var _gwWD=wdDraw;wdDraw=function(){if(!HEADLESS&&WDV.t==='map'){modalOn=false;$('modal').classList.remove('on');gwOpen();return;}return _gwWD.apply(this,arguments);};}
 /* village founding hook (for the clan/founding thread): GW_API.found(id,{n,g,c},tileIds) paints those tiles as that village after the Warring States */
 function gwFound(id,info,tiles){var g=gwEnsure();g.vn=g.vn||{};g.vo=g.vo||{};g.vn[id]=info||{n:id};(tiles||[]).forEach(function(t){g.vo[t]=id;});GWV.dirty=2;if(GWV.geo)gwRecolor();}
-var GW_API={found:gwFound,ws:gwWS,disp:gwDisp,build:gwBuild,ensure:gwEnsure,owner:gwOwner,rel:gwRel,mine:gwMine,canRaid:gwCanRaid,raid:gwRaid,scout:gwScout,spy:gwSpy,dip:gwDip,year:gwYear,tiles:gwTiles,head:gwHead,front:gwFront,open:gwOpen,close:gwClose,nat:GW_NAT,clans:GW_CL,ter:GW_TER,view:GWV};
+
+function gwClanRelModal(){if(HEADLESS||!S)return;var g=gwBuild(),e=gwEnsure(),mine=gwMine(),counts={},seats={};
+  g.tiles.forEach(function(t){var o=gwOwner(t.id);counts[o]=(counts[o]||0)+1;if(!seats[o])seats[o]=t.id;});
+  var ids=Object.keys(counts).filter(function(k){return GW_CL[k];}).sort(function(a,b){if(a===mine)return -1;if(b===mine)return 1;return (counts[b]||0)-(counts[a]||0);});
+  var h='<div class="muted" style="margin-bottom:8px">Warring States clan relations · Year '+curYear()+' (no shinobi villages exist yet).</div>';
+  ids.forEach(function(id){var c=GW_CL[id],rel=gwRel(id),hd=gwHead(id),cnt=counts[id]||0,seat=(g.seat&&g.seat[id])||seats[id];
+    var rc=rel==='Own'||rel==='Ally'||rel==='Vassal'?'good':(rel==='War'||rel==='Feud'?'bad':'');
+    h+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;margin:6px 0">'
+      +'<div style="min-width:0"><div style="font-weight:700"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c.c+';margin-right:6px"></span>'+esc(c.n)+' Clan</div>'
+      +'<div class="muted" style="font-size:12px">'+cnt+' tile'+(cnt===1?'':'s')+(hd&&hd.n?' · Head: '+esc(hd.n):'')+' · <b class="'+rc+'">'+esc(rel)+'</b></div></div>'
+      +'<button class="chip actchip" data-gwfocus="'+esc(seat||'')+'">🗺️ Map</button></div>';
+  });
+  var ch=[];if(typeof cdpModal==='function')ch.push({text:'🤝 Open Clan Diplomacy',fn:function(){setTimeout(function(){cdpModal();},20);}});
+  ch.push({text:'🗺️ Back to Map',fn:function(){setTimeout(function(){gwOpen();},20);}});
+  ch.push({text:'Close'});
+  queueModal({title:'🤝 Warring States Clan Relations',html:h,choices:ch,bind:function(){
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-gwfocus]'),function(b){b.onclick=function(){var tid=b.getAttribute('data-gwfocus');modalOn=false;$('modal').classList.remove('on');gwOpen(tid||null);};});
+  }});
+}
+var GW_API={found:gwFound,ws:gwWS,disp:gwDisp,build:gwBuild,ensure:gwEnsure,owner:gwOwner,rel:gwRel,mine:gwMine,canRaid:gwCanRaid,raid:gwRaid,scout:gwScout,spy:gwSpy,dip:gwDip,year:gwYear,tiles:gwTiles,head:gwHead,front:gwFront,open:gwOpen,close:gwClose,nat:GW_NAT,clans:GW_CL,ter:GW_TER,view:GWV,clanRel:gwClanRelModal};
 window.GW_API=GW_API;window.__gwF=function(n){gwFrame(n);};
