@@ -42,12 +42,14 @@ function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)re
     m.scrollTop=0;};});}
 function mnHeader(){var wk=$('wd-kage');if(wk&&wk.querySelectorAll)Array.prototype.forEach.call(wk.querySelectorAll('button'),function(b){if(/Map\s*$/.test(b.textContent||''))b.style.display='none';});
 var mb=$('menu-btn');if(!mb||!mb.insertAdjacentHTML||!S)return;
+  if(!$('hd-quests')){mb.insertAdjacentHTML('beforebegin','<button id="hd-quests" aria-label="Quest Journal" title="Quest Journal">📜</button>');}
   if(!$('hd-map')){mb.insertAdjacentHTML('beforebegin','<button id="hd-map" aria-label="World map" title="World map">🗺️</button>');}
+  var qb=$('hd-quests');if(qb)qb.onclick=function(){if(!modalOn&&window.ShinobiLife&&ShinobiLife.quests)ShinobiLife.quests.openJournal();};
   var hr=$('hryo');if(hr&&!hr.querySelector('.hr-r')){var t=(hr.textContent||'').split(' · ');if(t.length>1)hr.innerHTML='<span class="hr-r">'+esc(t[0])+'</span><span class="hr-c">'+esc(t.slice(1).join(' '))+'</span>';}
   var xn=document.querySelector('#bars .xpnext');if(xn){xn.classList.toggle('mn-open',!!MN.xo);xn.onclick=function(){MN.xo=!MN.xo;xn.classList.toggle('mn-open',MN.xo);};}
   var b=$('hd-map');if(b)b.onclick=function(){if(!modalOn&&typeof worldModal==='function')worldModal('map');};}
 function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$('m-close');if(!cl)return;
-  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-ru','m-bb','m-srk','m-sw','m-jin','m-bj']],['coll','🖼️ Collections',['m-ach','m-grave','m-jgal','m-gal']]];
+  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-quests','m-ru','m-bb','m-srk','m-sw','m-jin','m-bj']],['coll','🖼️ Collections',['m-ach','m-grave','m-jgal','m-gal']]];
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);

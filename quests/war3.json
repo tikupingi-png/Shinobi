@@ -1,0 +1,48 @@
+{
+  "packId": "war3",
+  "timeline": "war3",
+  "title": "Third Shinobi World War",
+  "quests": [
+    {
+      "id": "W3-001",
+      "category": "main",
+      "title": "Bridge of Lightning and Stone",
+      "region": "kusa",
+      "landmark": "Kannabi Bridge",
+      "portrait": "char_minato_namikaze",
+      "timeline": "war3",
+      "yearMin": 52,
+      "yearMax": 61,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Iwagakure's thousand-shinobi advance depends on Kannabi Bridge. Every courier and saboteur in Grass Country is racing the clock.",
+      "scenes": [
+        {
+          "id": "w3_s1",
+          "prompt": "An Iwa supply column marches toward the bridge approach at twilight.",
+          "choices": [
+            {
+              "id": "cut_bridge_lines",
+              "label": "Delay the vanguard long enough for Minato's strike to land",
+              "check": {
+                "stat": "speed",
+                "dc": 22
+              },
+              "passText": "Yellow lightning flashes down the gorge—the bridge collapses behind the vanguard!",
+              "failText": "You hold the ridge against heavy earth-style volleys until reinforcements arrive.",
+              "flags": {
+                "war3.kannabi_aided": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "ryo": 420,
+                "rep": 9
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

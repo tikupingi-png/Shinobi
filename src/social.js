@@ -5,6 +5,141 @@ var SOC_ACTS=[ // k, label, kinds (c=canon, f=family, r=romance), cost: 'rel' | 
   ['compliment','🙌 Compliment','cf'],['favour','🆘 Ask a favour','cf'],['prank','😜 Prank','cf'],['apologize','🕊️ Apologize','cf'],['insult','😤 Insult','cf'],
   ['befriend','🤝 Befriend','c'],['rival','🔥 Declare rival','c'],['flirt','💘 Flirt','r'],['court','💞 Ask out','r'],['kill','🗡️ Duel to the death','c']];
 var SOC_MEAL=200,SOC_GIFT=1000;
+/* ----- v0.5.181 Extended Family & Character Profile NPC Reactions ----- */
+var SOC_BLOOD_RELS = { parent:1, child:1, sibling:1, half_sibling:1, grandparent:1, grandchild:1, great_grandparent:1, great_grandchild:1, uncle:1, aunt:1, nephew:1, niece:1, cousin:1, cousin_once_removed:1 };
+var SOC_VILLAGE_SHORT = { village_konoha:'Konoha', village_kumo:'Kumo', village_suna:'Suna', village_iwa:'Iwa', village_kiri:'Kiri', village_ame:'Ame', village_uzushio:'Uzushio', village_oto:'Oto', village_taki:'Taki', village_kusa:'Kusa' };
+var SOC_VILLAGE_FULL = { village_konoha:'Konohagakure', village_kumo:'Kumogakure', village_suna:'Sunagakure', village_iwa:'Iwagakure', village_kiri:'Kirigakure', village_ame:'Amegakure', village_uzushio:'Uzushiogakure', village_oto:'Otogakure' };
+var SOC_RIVAL_PAIRS = { 'village_konoha|village_kumo':1, 'village_konoha|village_iwa':1, 'village_konoha|village_kiri':1, 'village_konoha|village_oto':1, 'village_suna|village_iwa':1, 'village_kumo|village_iwa':1, 'village_kumo|village_kiri':1, 'village_ame|village_konoha':1, 'village_ame|village_iwa':1, 'village_ame|village_suna':1 };
+
+function socVillagePairKey(a, b){ return a < b ? (a + '|' + b) : (b + '|' + a); }
+
+function socExtendedFamilyRel(charOrId, st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st || !charOrId) return null;
+  var tid = typeof charOrId === 'string' ? charOrId : (charOrId.cid || charOrId.charId || charOrId.id);
+  if(!tid) return null;
+  if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.hasFamilyTie === 'function'){
+    try {
+      var tie = window.QBRIDGE.hasFamilyTie(st, st.myNode || 'player', tid);
+      if(tie && tie.linked) return tie;
+    } catch(e){}
+  }
+  return null;
+}
+
+function _characterProfile(st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st) return null;
+  var y = typeof curYear === 'function' ? curYear(st) : ((st.by || 62) + (st.age || 0));
+  var rogue = !!((st.rogue && (typeof st.rogue === 'boolean' ? st.rogue : !!(st.rogue.on || st.rogue.active))) || (st.flags && (st.flags.rogue || st.flags.missing_nin)) || st.rank === 'missing' || st.village === 'rogue');
+  var L = st.ledger || {};
+  var deaths = L.deaths ? Object.keys(L.deaths) : [];
+  var saved = L.savedCanon ? Object.keys(L.savedCanon).filter(function(k){ return L.savedCanon[k] && L.savedCanon[k].worldLedgerState === 'alive_saved'; }) : [];
+  var vendettas = L.vendettas ? Object.keys(L.vendettas).filter(function(k){ return L.vendettas[k] && L.vendettas[k].active; }) : [];
+  return {
+    name: st.name || 'Shinobi',
+    village: st.village || 'village_konoha',
+    villageShort: SOC_VILLAGE_SHORT[st.village] || (typeof vname === 'function' ? vname(st.village) : (st.village || 'Unknown')),
+    clan: st.clan || 'clanless',
+    rank: st.rank || 'genin',
+    age: st.age || 0,
+    year: y,
+    rogue: rogue,
+    bounty: (st.bounty && st.bounty.amt) || st.bountyAmt || 0,
+    rep: st.rep || 0,
+    warKills: (st.warKills || 0) + ((L.warMassacres && L.warMassacres.totalKills) || 0),
+    savedCanon: saved,
+    killedCanon: deaths,
+    activeVendettas: vendettas
+  };
+}
+
+function _npcReaction(targetOrId, st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st || !targetOrId) return { tone:'neutral', label:'Neutral', greeting:'', relMod:0, reasons:[] };
+  var prof = _characterProfile(st);
+  var who = typeof targetOrId === 'string' ? ((typeof CHAR !== 'undefined' && CHAR[targetOrId]) || { id: targetOrId, name: targetOrId }) : targetOrId;
+  var tid = who.cid || who.charId || who.id || '';
+  var n = (st.npc && st.npc[tid]) || {};
+  var rel = n.rel || 0;
+  var tVil = who.village || null;
+  var tClan = who.clan || null;
+  var reasons = [];
+  var pShort = prof.villageShort;
+  var tFull = SOC_VILLAGE_FULL[tVil] || (tVil ? tVil.replace(/^village_/, '') : 'their village');
+  var tShort = SOC_VILLAGE_SHORT[tVil] || tFull;
+
+  // 1. Active WLEDGER vendetta
+  var ven = st.ledger && st.ledger.vendettas && st.ledger.vendettas[tid];
+  if(ven && ven.active){
+    return { tone:'vendetta', label:'Hostile (Vendetta)', relMod:-8, reasons:['active_vendetta'],
+      greeting:'“You dare show your face here? I have not forgotten ' + (ven.reason || 'the blood on your hands') + '.”' };
+  }
+
+  // 2. Saved kin / saved target in WLEDGER
+  if(st.ledger && st.ledger.savedCanon){
+    var savedKeys = Object.keys(st.ledger.savedCanon);
+    for(var i = 0; i < savedKeys.length; i++){
+      var rec = st.ledger.savedCanon[savedKeys[i]];
+      if(rec && rec.worldLedgerState === 'alive_saved'){
+        var kept = rec.keepAliveNpcIds || [];
+        if(kept.indexOf(tid) >= 0 || (tClan && rec.clan === tClan)){
+          return { tone:'grateful', label:'Grateful (Saved Kin)', relMod:6, reasons:['saved_canon_kin'],
+            greeting:'“I owe you a debt that cannot be repaid in ryō. You changed fate itself for us.”' };
+        }
+      }
+    }
+  }
+
+  // 3. Extended or immediate family recognition
+  var famTie = socExtendedFamilyRel(tid, st);
+  if(famTie && famTie.linked){
+    var rLbl = famTie.label || (famTie.relation ? (famTie.relation.charAt(0).toUpperCase() + famTie.relation.slice(1)) : 'Family');
+    return { tone:'warm', label:'Family (' + rLbl + ')', relMod:5, reasons:['extended_family:' + (famTie.relation || 'kin')], familyTie: famTie,
+      greeting:'“Good to see you, ' + (prof.name.split(' ')[0]) + '. Blood binds us — ' + rLbl.toLowerCase() + ' or not, we look out for our own.”' };
+  }
+
+  // 4. Rogue / Missing-nin standing
+  if(prof.rogue && tVil && tVil !== 'rogue'){
+    return { tone:'hostile', label:'Hostile (Missing-Nin)', relMod:-6, reasons:['player_rogue'],
+      greeting:'“A missing-nin? Keep your hands clear of your pouch — ' + tFull + ' has a standing bounty on turncoats.”' };
+  }
+
+  // 5. Cross-village tension (e.g., Konoha greeting Kumo-nin)
+  if(tVil && prof.village && tVil !== prof.village && tVil !== 'none'){
+    var dipRel = (typeof wdRel === 'function') ? wdRel(tVil) : (SOC_RIVAL_PAIRS[socVillagePairKey(prof.village, tVil)] ? -10 : 10);
+    var isRival = !!SOC_RIVAL_PAIRS[socVillagePairKey(prof.village, tVil)];
+    if(dipRel <= -40){
+      return { tone:'hostile', label:'Hostile (At War)', relMod:-8, reasons:['villages_at_war', prof.village + '_vs_' + tVil],
+        greeting:'“A ' + pShort + ' shinobi? Our villages are at war — you are lucky I do not draw steel right now.”' };
+    }
+    if((isRival || dipRel < 35) && rel < 40){
+      return { tone:'cold', label:'Cold (Cross-Village)', relMod:-4, reasons:['cross_village_tension', prof.village + '_to_' + tVil],
+        greeting:'“A ' + pShort + ' shinobi? State your business quickly — ' + tFull + ' does not trade pleasantries with ' + pShort + ' outsiders.”' };
+    }
+    if(dipRel >= 50){
+      return { tone:'respectful', label:'Respectful (Allied Village)', relMod:2, reasons:['allied_village'],
+        greeting:'“Greetings from ' + tShort + ', ally of ' + pShort + '. Our villages stand together.”' };
+    }
+  }
+
+  // 6. Same clan or same village
+  if(tClan && prof.clan && tClan === prof.clan && prof.clan !== 'clanless'){
+    return { tone:'warm', label:'Warm (Same Clan)', relMod:4, reasons:['same_clan'],
+      greeting:'“Always good to speak with fellow clan kin. Keep our bloodline strong.”' };
+  }
+  if(tVil && prof.village && tVil === prof.village){
+    return { tone:'warm', label:'Friendly (Same Village)', relMod:3, reasons:['same_village'],
+      greeting:'“Good to see a fellow ' + pShort + ' shinobi. How are things holding up?”' };
+  }
+
+  return { tone:'neutral', label:'Neutral', relMod:0, reasons:['neutral'], greeting:'' };
+}
+
+window._characterProfile = _characterProfile;
+window._npcReaction = _npcReaction;
+window._socExtendedFamilyRel = socExtendedFamilyRel;
+
 function socEmo(rel,o){o=o||{};var y=curYear();if(o.emo&&o.emo.y===y)return o.emo.e;return faceEmo(rel,{dead:o.dead});}
 function socSet(o,e){o.emo={e:e,y:curYear()};}
 function socEmoChip(e){return '<span class="chip emo emo-'+e+'">'+FACE_EMO_LABEL[e]+'</span>';}
@@ -26,8 +161,13 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
   var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
   var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(kind==='c'?id:(who.charId||who.id)):[];
   var _wlVen=S&&S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[kind==='c'?id:(who.charId||who.id)];
+  var _famTie=kind==='c'?socExtendedFamilyRel(id):null;
+  var _famChip=(_famTie&&_famTie.linked)?'<span class="chip" style="background:rgba(120,180,255,.16);color:#9ad0ff">👪 '+esc(_famTie.label||_famTie.relation)+'</span>':'';
+  var _profRx=kind==='c'?_npcReaction(who):null;
+  var _rxColor=(_profRx&&(_profRx.tone==='hostile'||_profRx.tone==='vendetta'))?'rgba(217,83,79,.45)':(_profRx&&_profRx.tone==='cold')?'rgba(240,173,78,.45)':(_profRx&&(_profRx.tone==='warm'||_profRx.tone==='grateful'))?'rgba(92,184,92,.4)':'rgba(255,255,255,.15)';
+  var _profBox=(_profRx&&_profRx.greeting)?('<div class="card" style="margin:6px 0;padding:8px;border-color:'+_rxColor+';font-size:12px"><div style="font-weight:700;margin-bottom:2px">🧭 Reaction: '+esc(_profRx.label)+'</div><div class="muted">'+esc(_profRx.greeting)+'</div></div>'):'';
   var _wlBox=(_wlVen&&_wlVen.active||_wlRx.length)?('<div class="card" style="margin:6px 0;padding:8px;border-color:rgba(217,83,79,.4);font-size:12px">'+(_wlVen&&_wlVen.active?'<div style="color:var(--bad);font-weight:700">🩸 Active Vendetta: '+esc(_wlVen.reason)+'</div>':'')+(_wlRx.length?'<div class="muted" style="margin-top:2px">“'+esc(_wlRx[_wlRx.length-1].line)+'”</div>':'')+'</div>'):'';
-  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_wlBox+
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+_famChip+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_profBox+_wlBox+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -38,7 +178,7 @@ function socAct(kind,id,a){
   if(!S||!S.alive)return;
   var _who0=kind==='c'?CHAR[id]:socFam(id);
   if(_who0&&((kind==='f'&&!_who0.alive)||(window.WLEDGER&&window.WLEDGER.isDead(kind==='c'?id:(_who0.charId||_who0.id))))){toast(_who0.name+' is deceased.');return;}
-  if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend')socSet(n0,n0.rel>=30?'happy':'neutral');if(a==='rival')socSet(n0,'angry');return;}
+  if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend'){var _rx0=_npcReaction(_who0);if(_rx0&&_rx0.relMod){n0.rel=clamp((n0.rel||0)+_rx0.relMod,-100,100);}if(_rx0&&(_rx0.tone==='cold'||_rx0.tone==='hostile'||_rx0.tone==='vendetta')){socSet(n0,_rx0.tone==='cold'?'neutral':'angry');if(_rx0.greeting)log('🧭 '+_who0.name+' ('+_rx0.label+'): '+_rx0.greeting.replace(/^“|”$/g,''),'bad');}else{socSet(n0,n0.rel>=30?'happy':'neutral');}}if(a==='rival')socSet(n0,'angry');return;}
   if(kind==='c'&&a==='court'){courtChar(id);return;}
   var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,nm=who.name.split(' ')[0],line='',hk=(kind==='c'&&who.hooks)||{};
   if(kind==='c'&&!charMeetable(who)){toast(who.name+' is not around this year.');return;}
@@ -63,7 +203,7 @@ function socAct(kind,id,a){
   if(line)queueModal({title:who.name,html:'<div class="soc-h">'+_ap+'<div class="mt" style="margin:0">'+esc(line)+'</div></div>',choices:[{text:'OK'}]});
 }
 /* romance is only with the opposite sex (platonic options stay open to anyone) */
-var _socCourtable=courtable; courtable=function(x){return !!x&&sexOf(x)!==S.sex&&_socCourtable(x);};
+var _socCourtable=courtable; courtable=function(x){if(!x||sexOf(x)===S.sex)return false;var ft=socExtendedFamilyRel(x);if(ft&&ft.linked&&SOC_BLOOD_RELS[ft.relation])return false;return _socCourtable(x);};
 /* family grief: when someone in the family dies, the rest of the family is sad that year */
 var _socFD=famDeath; famDeath=function(f){var r=_socFD.apply(this,arguments);try{S.family.forEach(function(o){if(o!==f&&o.alive)socSet(o,'sad');});if(S.partner&&S.partner.alive)socSet(S.partner,'sad');S.griefY=curYear();}catch(e){}return r;};
 /* ----- canon characters as your family ----- */
@@ -105,4 +245,4 @@ function socAllianceSpouse(cl){
   log('💍 The '+c.name+' clan accepted the alliance; a match will be arranged when someone in your family comes of age.','info');S.flags.allianceDue=cl;return null;}
 if(typeof kpAct==='function'){var _socKP=kpAct;kpAct=function(id,act){var before=S?S.ryo:0;var r=_socKP.apply(this,arguments);try{if(act==='marry'&&S&&S.ryo<before)socAllianceSpouse(id);}catch(e){}return r;};}
 /* ----- People tab: faces, emotions and one Interact button per person ----- */
-function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);var pTarget=kind==='c'?(CHAR[o.cid]||o.cid):o;var face=(typeof window._portraitHTML==='function')?window._portraitHTML(pTarget,{dead:o.alive===false}):'';return {face:face,chip:o.alive===false?'':socEmoChip(e)};}
+function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);var pTarget=kind==='c'?(CHAR[o.cid]||o.cid):o;var face=(typeof window._portraitHTML==='function')?window._portraitHTML(pTarget,{dead:o.alive===false}):'';var ft=kind==='c'?socExtendedFamilyRel(o.cid):null;var fc=(ft&&ft.linked)?' <span class="chip" style="background:rgba(120,180,255,.16);color:#9ad0ff">👪 '+esc(ft.label||ft.relation)+'</span>':'';return {face:face,chip:(o.alive===false?'':socEmoChip(e))+fc};}

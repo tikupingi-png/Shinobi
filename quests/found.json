@@ -1,0 +1,48 @@
+{
+  "packId": "found",
+  "timeline": "found",
+  "title": "Founding of Konoha",
+  "quests": [
+    {
+      "id": "FND-001",
+      "category": "main",
+      "title": "Pillars of the Hidden Leaf",
+      "region": "konoha",
+      "landmark": "Hokage Tower",
+      "portrait": "char_hashirama_senju",
+      "timeline": "found",
+      "yearMin": 0,
+      "yearMax": 15,
+      "minAge": 8,
+      "actors": [],
+      "premise": "Hashirama Senju and Madara Uchiha have shaken hands—now the first Hidden Village must prove rival clans can share one roof.",
+      "scenes": [
+        {
+          "id": "fnd01_s1",
+          "prompt": "A dispute breaks out between Senju and Uchiha timber crews over the north gate.",
+          "choices": [
+            {
+              "id": "mediate",
+              "label": "Mediate a joint guard rotation that honors both crests",
+              "check": {
+                "stat": "intelligence",
+                "dc": 18
+              },
+              "passText": "Both crews raise the gate together under the new Leaf banner.",
+              "failText": "Tempers cool grudgingly, keeping the Founding peace alive.",
+              "flags": {
+                "found.gate_peace": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 250,
+                "ryo": 320,
+                "rep": 8
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

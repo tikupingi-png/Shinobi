@@ -1,0 +1,43 @@
+{
+  "packId": "ww2",
+  "timeline": "ww2",
+  "title": "Second Shinobi World War",
+  "quests": [
+    {
+      "id": "WW2-001",
+      "category": "main",
+      "title": "Truce Under the Rain",
+      "region": "ame",
+      "landmark": "Amegakure Rain Front",
+      "portrait": "char_jiraiya",
+      "timeline": "ww2",
+      "yearMin": 24,
+      "yearMax": 51,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Endless rain drowns the trenches of Amegakure as Hanzō of the Salamander holds the center against three Great Nations.",
+      "scenes": [
+        {
+          "id": "ww2_s1",
+          "prompt": "Three starving war orphans huddle beneath a shattered watchtower near your supply line.",
+          "choices": [
+            {
+              "id": "share_rations",
+              "label": "Leave field rations and a weatherproof tarp before moving out",
+              "passText": "Their quiet gratitude stays with you long after the front moves on.",
+              "flags": {
+                "ww2.rain_mercy": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 260,
+                "ryo": 300,
+                "rep": 7
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

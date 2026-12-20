@@ -327,6 +327,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
     if(z>2.8&&wild)txt(b[1],x,yy+16,'700 10px Georgia,serif',b[4],3,wild?1:0.7);});}
   // home star
   if(ST&&S){if(homeEmb){txt('★',homeEmb[0]+homeEmb[2]*0.72,homeEmb[1]-homeEmb[2]*0.72,'900 '+(z>1.9?16:13)+'px sans-serif','#ffd25a',3);}else{var h=g.byId[gwHome()];if(h){var hx=SX(h.cx),hy=SY(h.cy);txt('★',hx+(z>1.9?16:0),hy-(z>1.9?18:9),'900 '+(z>1.9?18:14)+'px sans-serif','#ffd25a',3);}}}
+  if(AN)gwSyncQuestPins(SX,SY,W,H);
   return anim;}
 /* cached static layer (ocean, land, borders, crests, labels) with a margin; pans blit it, pinches scale it, idle re-renders it */
 function gwFrame(now){var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
@@ -352,12 +353,18 @@ var GW_CSS='#gw-ov{position:fixed;inset:0;z-index:200;background:#0c1118;display
  '.gw-tier{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;color:#120c08;margin-left:4px}.gw-rel{display:inline-block;padding:2px 9px;border-radius:9px;font-weight:700;font-size:12px}'+
  '.gw-rel.War{background:#8a1a1a;color:#fff}.gw-rel.Feud{background:#a8481a;color:#fff}.gw-rel.Truce{background:#4a4a3a;color:#eee}.gw-rel.Ally{background:#2a6a3a;color:#fff}.gw-rel.Vassal{background:#2a4a7a;color:#fff}.gw-rel.Own{background:#c99a3a;color:#120c08}'+
  '.gw-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gw-acts button{min-height:48px;border-radius:10px;border:1px solid #8a6a2a;background:#2a1d12;color:#f3e6c8;font-weight:700;font-size:14px}.gw-acts button.red{background:#7a1a14;border-color:#c0402a}.gw-acts button[disabled]{opacity:.45}.gw-acts small{display:block;font-weight:400;font-size:10.5px;color:#d8c7a0;opacity:.85}'+
- '.gw-note{font-size:12px;color:#c8b48c;margin-top:8px}';
+ '.gw-note{font-size:12px;color:#c8b48c;margin-top:8px}'+
+ '.gw-top,.gw-zoom,.gw-zl{z-index:5}.gw-sheet{z-index:10}'+
+ '#gw-qpins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}'+
+ '.gw-qpin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid #141016;box-shadow:0 2px 8px rgba(0,0,0,.6);padding:0}'+
+ '.gw-qpin.q-marker-gold{background:radial-gradient(circle at 35% 30%,#fff0a6,#ffd25a 60%,#b88218);color:#141016}'+
+ '.gw-qpin.q-marker-gray{background:radial-gradient(circle at 35% 30%,#e2eaf2,#b8c4d0 65%,#7a8896);color:#141016}'+
+ '.gw-qpin .gw-qc{position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;border-radius:999px;background:#141016;color:#ffd25a;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid #ffd25a}';
 function gwUI(){if(document.getElementById('gw-ov'))return;var st=document.createElement('style');st.textContent=GW_CSS;document.head.appendChild(st);
-  var d=document.createElement('div');d.id='gw-ov';d.innerHTML='<canvas id="gw-cv"></canvas><div class="gw-top"><button class="gw-b" id="gw-x" aria-label="Close map">✕</button><div class="gw-ttl" id="gw-ttl"></div><button class="gw-b" data-gwt="rel" title="Villages">🤝</button><button class="gw-b" data-gwt="war" title="Wars">⚔️</button><button class="gw-b" data-gwt="forces" id="gw-forces" title="Forces">🛡️</button></div>'+
+  var d=document.createElement('div');d.id='gw-ov';d.innerHTML='<canvas id="gw-cv"></canvas><div id="gw-qpins"></div><div class="gw-top"><button class="gw-b" id="gw-x" aria-label="Close map">✕</button><div class="gw-ttl" id="gw-ttl"></div><button class="gw-b" id="gw-quests" aria-label="Quest Journal" title="Quest Journal">📜</button><button class="gw-b" data-gwt="rel" title="Villages">🤝</button><button class="gw-b" data-gwt="war" title="Wars">⚔️</button><button class="gw-b" data-gwt="forces" id="gw-forces" title="Forces">🛡️</button></div>'+
     '<div class="gw-zoom"><button class="gw-b" id="gw-zi" aria-label="Zoom in">+</button><button class="gw-b" id="gw-zo" aria-label="Zoom out">−</button><button class="gw-b" id="gw-zr" aria-label="Reset view">⌖</button></div><div class="gw-zl"><span id="gw-zl">1.0x</span> · pinch / scroll to zoom · tap a tile</div><div class="gw-sheet" id="gw-sheet"></div>';
   document.body.appendChild(d);var cv=document.getElementById('gw-cv');GWV.cv=cv;GWV.ctx=cv.getContext('2d');GWV.zl=document.getElementById('gw-zl');
-  document.getElementById('gw-x').onclick=function(){gwClose();};
+  document.getElementById('gw-x').onclick=function(){gwClose();};var gq=document.getElementById('gw-quests');if(gq)gq.onclick=function(){gwClose(true);if(window.ShinobiLife&&ShinobiLife.quests)ShinobiLife.quests.openJournal();};
   document.getElementById('gw-zi').onclick=function(){gwZoomTo(GWV.s*1.6);};document.getElementById('gw-zo').onclick=function(){gwZoomTo(GWV.s/1.6);};document.getElementById('gw-zr').onclick=function(){gwReset(true);};
   Array.prototype.forEach.call(d.querySelectorAll('[data-gwt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-gwt');gwClose(true);if(t==='rel'&&gwWS()){gwClanRelModal();return;}if(typeof worldModal==='function')worldModal(t);};});
   window.addEventListener('resize',function(){if(GWV.open)gwSize();});
@@ -382,6 +389,36 @@ function gwZoomTo(ns){var cx=(GWV.cw/2-GWV.ox)/GWV.s,cy=(GWV.ch*0.42-GWV.oy)/GWV
 function gwReset(anim){var h=GW.byId[gwHome()]||{cx:GW_W/2,cy:GW_H/2},ns=GWV.fit*1.8;if(anim)gwAnimTo(ns,h.cx,h.cy);else{GWV.s=gwClampS(ns);GWV.ox=GWV.cw/2-h.cx*GWV.s;GWV.oy=GWV.ch*0.42-h.cy*GWV.s;gwClampO();GWV.dirty=1;}}
 function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GWV.sel=null;gwSheet();GWV.dirty=1;return;}GWV.sel=t.id;gwSheet();GWV.dirty=1;
   var sy=t.cy*GWV.s+GWV.oy;if(sy>GWV.ch*0.38)gwAnimTo(Math.max(GWV.s,GWV.fit*2.2),t.cx,t.cy,300);}
+function gwSyncQuestPins(SX,SY,W,H){
+  var box=typeof document!=='undefined'&&document.getElementById('gw-qpins');if(!box)return;
+  if(!window.ShinobiLife||!ShinobiLife.quests||typeof WR==='undefined'){box.innerHTML='';return;}
+  var qm=ShinobiLife.quests.mapMarkers(),html='';
+  WR.forEach(function(r){
+    var m=qm[r[0]];if(!m)return;
+    var x=SX(r[6][0]*GW_K),y=SY(r[6][1]*GW_K);
+    if(x<18||y<18||x>W-18||y>H-18)return;
+    var gold=m.tier==='gold';
+    html+='<button type="button" class="gw-qpin q-map-marker '+(gold?'q-marker-gold':'q-marker-gray')+'" data-qreg="'+r[0]+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px" aria-label="'+esc(r[1])+' quests" title="'+esc(r[1])+': '+m.count+' quest(s)">📜'+(m.count>1?'<span class="gw-qc">'+m.count+'</span>':'')+'</button>';
+  });
+  if(box._last!==html){
+    box._last=html;box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-qreg]'),function(b){
+      b.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();gwOpenQuestRegionSheet(b.getAttribute('data-qreg'));};
+    });
+  }
+}
+function gwOpenQuestRegionSheet(regId){
+  var el=typeof document!=='undefined'&&document.getElementById('gw-sheet');if(!el||!window.ShinobiLife||!ShinobiLife.quests)return;
+  var r=(typeof WR!=='undefined'?WR:[]).filter(function(x){return x[0]===regId;})[0];
+  var name=r?r[1]:regId;
+  var h='<div class="gw-grab"></div><div class="gw-hd"><div><b>📜 '+esc(name)+'</b><small>World Map Quest Markers</small></div><button class="gw-b gw-x" id="gw-sx" aria-label="Close">✕</button></div>'+
+    ShinobiLife.quests.regionQuestsHTML(regId);
+  el.innerHTML=h;el.classList.add('on');
+  var sx=document.getElementById('gw-sx');if(sx)sx.onclick=function(){el.classList.remove('on');};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-qopen]'),function(b){
+    b.onclick=function(){var qid=b.getAttribute('data-qopen');gwClose(true);ShinobiLife.quests.openQuest(qid);};
+  });
+}
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();
   var sid=(S.name||'')+'|'+S.by+'|'+(S.clan||'')+'|'+(S.village||'');if(!GWV.inited||GWV.sid!==sid){GWV.inited=1;GWV.sid=sid;GWV.sel=null;GWV.flash=null;gwReset(false);}
   gwRecolor();

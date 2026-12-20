@@ -1,0 +1,49 @@
+/* ---------- Quest Engine UI & World Map Scroll Markers (v0.5.176) ---------- */
+#hd-quests{position:relative;background:var(--card,#1b1722);color:var(--text,#f4efe6);border:1px solid rgba(255,210,90,.35);border-radius:8px;padding:4px 8px;font-size:15px;line-height:1;cursor:pointer;margin-right:4px;min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}
+#hd-quests .q-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ffd25a;color:#141016;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.q-wrap{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.q-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.q-hdr h3{margin:0;font-size:16px}
+.q-qc{background:rgba(255,210,90,.16);border:1px solid rgba(255,210,90,.45);color:#ffd25a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.q-slots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11px;color:var(--muted,#b6adbe)}
+.q-slots span{background:rgba(255,255,255,.06);border-radius:6px;padding:2px 6px}
+.q-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.q-tab{flex:1 1 auto;min-width:60px;min-height:34px;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text,#f4efe6);font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+.q-tab.on{background:rgba(255,210,90,.2);border-color:#ffd25a;color:#ffd25a}
+.q-card{display:flex;gap:10px;align-items:flex-start;padding:10px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-sizing:border-box;max-width:100%}
+.q-card.q-gold{border-color:rgba(255,210,90,.55);background:linear-gradient(135deg,rgba(255,210,90,.09),rgba(255,255,255,.03))}
+.q-card.q-active{border-color:rgba(79,179,163,.65);background:linear-gradient(135deg,rgba(79,179,163,.12),rgba(255,255,255,.03))}
+.q-card.q-locked{opacity:.78;border-color:rgba(184,196,208,.28)}
+.q-port-box{flex:0 0 54px;width:54px;height:65px;border-radius:8px;overflow:hidden;background:#1a1520;border:1px solid rgba(255,210,90,.35);display:flex;align-items:center;justify-content:center;font-size:22px}
+.q-port-box img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.q-body{flex:1;min-width:0}
+.q-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:3px}
+.q-title{font-weight:700;font-size:13.5px;line-height:1.25;word-break:break-word}
+.q-chip{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.q-chip.gold{background:rgba(255,210,90,.2);color:#ffd25a;border:1px solid rgba(255,210,90,.5)}
+.q-chip.active{background:rgba(79,179,163,.22);color:#6de6d1;border:1px solid rgba(79,179,163,.55)}
+.q-chip.gray{background:rgba(184,196,208,.14);color:#c2ccd6;border:1px solid rgba(184,196,208,.35)}
+.q-chip.done{background:rgba(104,211,145,.18);color:#86efac;border:1px solid rgba(104,211,145,.45)}
+.q-meta{font-size:11.5px;color:var(--muted,#b6adbe);margin-bottom:4px;line-height:1.35}
+.q-desc{font-size:12px;line-height:1.4;margin-bottom:6px;color:var(--text,#f4efe6)}
+.q-lock-why{font-size:11.5px;color:#e8b4b8;background:rgba(224,32,58,.12);border-radius:6px;padding:4px 7px;margin-bottom:6px}
+.q-acts{display:flex;gap:6px;flex-wrap:wrap}
+.q-btn{min-height:36px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--text,#f4efe6);font-size:12px;font-weight:700;cursor:pointer;box-sizing:border-box}
+.q-btn.pri{background:linear-gradient(135deg,#e0a938,#b97b18);border-color:#ffd25a;color:#141016}
+.q-btn.choice{width:100%;text-align:left;min-height:44px;padding:9px 11px;margin-bottom:7px;line-height:1.35;white-space:normal}
+.q-btn.choice.awk{border-color:#e0203a;background:linear-gradient(135deg,rgba(224,32,58,.24),rgba(40,12,18,.7))}
+.q-scene-hdr{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.q-scene-port{width:64px;height:77px;border-radius:10px;overflow:hidden;border:2px solid #ffd25a;flex:0 0 64px;background:#1a1520;display:flex;align-items:center;justify-content:center;font-size:26px}
+.q-scene-port img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.q-awk-box{border:1.5px solid #e0203a;background:linear-gradient(135deg,rgba(180,16,38,.28),rgba(20,8,14,.92));border-radius:10px;padding:10px;margin:8px 0 10px;box-shadow:0 0 16px rgba(224,32,58,.3)}
+.q-awk-box .q-awk-t{color:#ff6b7d;font-weight:800;font-size:13px;margin-bottom:4px;letter-spacing:.3px}
+.q-awk-box p{margin:0 0 6px;font-size:12.5px;line-height:1.45;color:#fde8eb}
+.q-awk-box .q-awk-re{font-style:italic;color:#ffd25a;font-size:12px}
+.q-res-box{border:1px solid rgba(104,211,145,.45);background:rgba(104,211,145,.1);border-radius:8px;padding:9px;margin:8px 0;font-size:12.5px;line-height:1.45}
+.q-map-marker{cursor:pointer}
+.q-map-marker:hover circle{filter:brightness(1.18)}
+.q-reg-box{margin-top:8px;padding:8px;border-radius:9px;background:rgba(255,210,90,.06);border:1px solid rgba(255,210,90,.28)}
+.q-reg-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.q-reg-item:first-of-type{border-top:none}
+.q-reg-mini{width:34px;height:41px;border-radius:6px;overflow:hidden;flex:0 0 34px;background:#1a1520;border:1px solid rgba(255,210,90,.3);display:flex;align-items:center;justify-content:center;font-size:15px}
+.q-reg-mini img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}

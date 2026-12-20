@@ -1,0 +1,48 @@
+{
+  "packId": "ws",
+  "timeline": "ws",
+  "title": "Warring States Era",
+  "quests": [
+    {
+      "id": "WS-001",
+      "category": "main",
+      "title": "Blood on the Naka Shallows",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "portrait": "char_hashirama_senju",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 8,
+      "actors": [],
+      "premise": "Two rival clan banners clash across the fog-drenched Naka River. Your clan elders order you to hold the ford before dusk.",
+      "scenes": [
+        {
+          "id": "ws01_s1",
+          "prompt": "Rival scouts wade into the current with drawn blades.",
+          "choices": [
+            {
+              "id": "hold_ford",
+              "label": "Hold the stone ford and force a parley",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 18
+              },
+              "passText": "Your stand buys both sides a rare ceasefire before nightfall.",
+              "failText": "You endure a fierce skirmish and withdraw with your wounded intact.",
+              "flags": {
+                "ws.naka_ford_held": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 240,
+                "ryo": 300,
+                "rep": 6
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

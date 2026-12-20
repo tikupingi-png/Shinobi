@@ -1,0 +1,876 @@
+{
+  "packId": "arcs_shisui",
+  "timeline": "mass",
+  "title": "Flagship Character Arc: Shisui Uchiha",
+  "awakenings": {
+    "AWK-01": {
+      "id": "AWK-01",
+      "name": "Sharingan (1-Tomoe) Awakening",
+      "clanReq": "clan_uchiha",
+      "kgKey": "kg_sharingan",
+      "sensoryProse": "Hot blood hits your knuckles as the Root operative's body goes slack on your blade. Before your brain can even process that you just ended a human life, a sickening, electric heat floods the sockets behind your brow—it feels like thousands of small animals crawling behind your eyes, burrowing through your optic nerves in a frantic, burning swarm. Your vision snaps white, then bleeds crimson; the falling cedar needles freeze mid-air, and every twitch of the remaining Root assassins' shoulders writes itself into your mind before they even move.",
+      "evolveProse": "Crimson fire surges through your Sharingan—the tomoe spin faster until the world fractures into razor-sharp afterimages, predicting every Root assassin's next breath.",
+      "alreadyMaxProse": "Your mastered Sharingan locks onto every micro-tremor in the glade. Blood-Awakened Ocular Clarity sharpens your tracking to lethal perfection.",
+      "nonClanProse": "Adrenaline detonates in your veins as your first lethal strike lands. Time stretches thin—Combat-Sharpened Reflexes lock onto every shadow moving through the cedars.",
+      "shisuiReaction": "Shisui gasps—\"Your eyes...!\"—then shifts instantly from shielding you to fighting back-to-back as an equal: \"Stay on my left—don't look away from their hands, I've got your blind spot!\""
+    }
+  },
+  "quests": [
+    {
+      "id": "ARC-SHS-01",
+      "arcId": "shisui",
+      "step": 1,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Afterimages by the Shrine",
+      "region": "konoha",
+      "landmark": "Uchiha Naka Shrine",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_shisui_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 58,
+      "yearMax": 74,
+      "minAge": 10,
+      "requiresLoyal": true,
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "mentor",
+          "required": true
+        }
+      ],
+      "premise": "Months after the Nine-Tails attack, the Uchiha clan has been relocated to the village edge under cold surveillance. At dusk behind the Naka Shrine, Shisui 'of the Body Flicker' practices flickering between six cedar trunks at once—and invites you to try landing a single chalk-marked kunai on his sleeve.",
+      "scenes": [
+        {
+          "id": "shs01_s1",
+          "prompt": "Six afterimages of Shisui blur between the cedar trunks. How do you answer his challenge?",
+          "choices": [
+            {
+              "id": "chalk_hit",
+              "label": "Predict his landing footprints instead of chasing afterimages",
+              "check": {
+                "stat": "speed",
+                "dc": 18
+              },
+              "passText": "You graze his sleeve with white chalk. Shisui laughs with genuine warmth and offers to train you regularly.",
+              "failText": "Your kunai slices cedar bark, yet Shisui grins at your instinct and shows you how to read weight shifts.",
+              "flags": {
+                "arc.shisui.chalk_hit": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 20
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 210,
+                "ryo": 280,
+                "tech": "shunshin_afterimage_feint"
+              }
+            },
+            {
+              "id": "honest_talk",
+              "label": "Ask honestly why the village treats the Uchiha like suspects",
+              "check": {
+                "stat": "intelligence",
+                "dc": 16
+              },
+              "passText": "Shisui lowers his tantō, eyes darkening for a moment before softening; he values someone willing to speak without fear.",
+              "failText": "Shisui listens quietly, appreciating your candor even as he warns you that walls have ears.",
+              "flags": {
+                "arc.shisui.honest_talk": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 15
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 190,
+                "ryo": 240
+              }
+            },
+            {
+              "id": "spotted_watchers",
+              "label": "Warn him that two masked ANBU watchers are perched on the shrine roof",
+              "check": {
+                "stat": "ninjutsu",
+                "dc": 20
+              },
+              "passText": "Shisui's smile cools as he notes the surveillance. He owes you a quiet favor for spotting them first.",
+              "failText": "You catch a faint shift of tiles; Shisui nods grimly and moves the lesson deeper into the trees.",
+              "flags": {
+                "arc.shisui.spotted_watchers": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 18
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 220,
+                "ryo": 280
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-02"
+    },
+    {
+      "id": "ARC-SHS-02",
+      "arcId": "shisui",
+      "step": 2,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Two Crows on the Border",
+      "region": "fire_n",
+      "landmark": "Northern Fire Bamboo Border",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_itachi_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 58,
+      "yearMax": 75,
+      "minAge": 10,
+      "requiresQuest": "ARC-SHS-01",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        },
+        {
+          "charId": "char_itachi_uchiha",
+          "role": "ally",
+          "required": false
+        }
+      ],
+      "premise": "Shisui brings young Itachi Uchiha and you on a border sweep against Kirigakure hunter-nin led by Ao of the stolen Byakugan. Deep in the misty bamboo forest, Shisui tells you both that protecting Konoha from the shadows is the only way to stop another war.",
+      "scenes": [
+        {
+          "id": "shs02_s1",
+          "prompt": "Mist thickens around the bamboo stalks as Kirigakure scouts probe your flank. What's your move?",
+          "choices": [
+            {
+              "id": "flank_with_itachi",
+              "label": "Coordinate a silent kunai triangulation with Itachi",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 20
+              },
+              "passText": "You and Itachi herd the hunter-nin straight into Shisui's genjutsu corridor. Ao orders a hasty withdrawal.",
+              "failText": "The scouts scatter before the trap snaps shut, but you hold the ridge until Shisui clears the mist.",
+              "flags": {
+                "arc.shisui.itachi_bond": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 12,
+                "char_itachi_uchiha": 15
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 240,
+                "ryo": 320
+              }
+            },
+            {
+              "id": "genjutsu_screen",
+              "label": "Lay a crow-feint smoke screen so Shisui can deter Ao bloodlessly",
+              "check": {
+                "stat": "genjutsu",
+                "dc": 18
+              },
+              "passText": "Ao recognizes Shisui's signature chakra and retreats without a single casualty on either side.",
+              "failText": "A brief skirmish erupts before Shisui's reputation forces the Kiri squad back across the border.",
+              "flags": {
+                "arc.shisui.bloodless_border": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 16,
+                "char_itachi_uchiha": 10
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 250,
+                "ryo": 320
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-03"
+    },
+    {
+      "id": "ARC-SHS-03",
+      "arcId": "shisui",
+      "step": 3,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Blood in the Cedar Glade",
+      "region": "konoha",
+      "landmark": "Naka River Cedar Glade",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_danzo_shimura"
+      ],
+      "timeline": "mass",
+      "yearMin": 58,
+      "yearMax": 76,
+      "minAge": 11,
+      "requiresQuest": "ARC-SHS-02",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        }
+      ],
+      "premise": "You and Shisui are sparring with wooden practice blades in a quiet cedar glade north of the Naka River when the birds suddenly go dead silent. Six blank-masked ANBU/Root operatives drop out of the canopy in a kill-box formation—no warning, no parley, poisoned tantō aimed straight for your throat and Shisui's eyes.",
+      "scenes": [
+        {
+          "id": "shs03_ambush",
+          "prompt": "A blank-masked Root assassin pins you against a cedar root with poisoned steel an inch from your throat!",
+          "choices": [
+            {
+              "id": "first_kill_awk",
+              "label": "Drive your kunai into the chest of the Root operative pinning you — your first real kill",
+              "triggersAwakening": "AWK-01",
+              "nextScene": "shs03_awakened_counter",
+              "passText": "Your blade strikes home. The ambush tilts on a knife's edge as your awakened vision tears the glade open.",
+              "flags": {
+                "arc.shisui.root_ambush_kill": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 18
+              }
+            },
+            {
+              "id": "defensive_roll",
+              "label": "Roll beneath the tantō and throw flash-smoke to buy Shisui an opening",
+              "check": {
+                "stat": "speed",
+                "dc": 22
+              },
+              "passText": "You barely slip the poisoned edge; Shisui flashes in and shatters two masks, though a Root captain escapes.",
+              "failText": "Venom grazes your shoulder before Shisui drags you clear of the kill-box.",
+              "flags": {
+                "arc.shisui.spared_root": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 10
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 240,
+                "ryo": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "shs03_awakened_counter",
+          "prompt": "With your newly awakened sight locking onto every motion in the glade, Shisui calls out from your right. Choose your live tactical counter!",
+          "choices": [
+            {
+              "id": "1A_sever_wires",
+              "label": "[1A · Sharingan Branch] Read the flanking Root captain's wire-trap trajectory and sever his anchor line",
+              "requiresAwakening": "AWK-01",
+              "passText": "You slice three invisible steel wires mid-sprint, collapsing their encirclement in two seconds. The Root squad retreats in shock.",
+              "flags": {
+                "arc.shisui.awk_branch": "wires"
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 15
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 340,
+                "ryo": 450,
+                "rep": 8
+              }
+            },
+            {
+              "id": "1B_copy_mudslide",
+              "label": "[1B · Sharingan Branch] Copy the Root operative's Earth-Style Mud Slide hand seals in real time",
+              "requiresAwakening": "AWK-01",
+              "passText": "You turn their own terrain jutsu against them, pinning two assassins up to their waists while Shisui disarms the captain.",
+              "flags": {
+                "arc.shisui.awk_branch": "mudslide"
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 15
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 340,
+                "ryo": 450,
+                "rep": 8
+              }
+            },
+            {
+              "id": "1C_crimson_flicker",
+              "label": "[1C · Sharingan Branch] Lock eyes with Shisui and execute a synchronized crimson Body Flicker counter",
+              "requiresAwakening": "AWK-01",
+              "passText": "Back-to-back in a storm of red afterimages, you and Shisui break the entire Root kill-box before a second bell can ring.",
+              "flags": {
+                "arc.shisui.awk_branch": "flicker_sync"
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 22
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 380,
+                "ryo": 500,
+                "rep": 10
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-04"
+    },
+    {
+      "id": "ARC-SHS-04",
+      "arcId": "shisui",
+      "step": 4,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Oath of the Naka Cliff",
+      "region": "konoha",
+      "landmark": "Naka River Cliffs",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_itachi_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 59,
+      "yearMax": 76,
+      "minAge": 11,
+      "requiresQuest": "ARC-SHS-03",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        }
+      ],
+      "premise": "Sitting on the rocky ledge above the roaring Naka River, Shisui shares roasted dango with you and Itachi—then reveals the terrifying truth: the Uchiha clan is secretly planning a coup d'état against Konoha, and Hiruzen has tasked him to spy on his own bloodline.",
+      "scenes": [
+        {
+          "id": "shs04_s1",
+          "prompt": "Shisui asks what you will stand for when clan and village collide.",
+          "choices": [
+            {
+              "id": "swear_peace",
+              "label": "Swear to protect both Konoha and the Uchiha without civil war",
+              "passText": "Shisui exhales in relief. He clinks his dango skewer against yours and Itachi's—three shadows bound by one oath.",
+              "flags": {
+                "arc.shisui.oath": "peace"
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 18,
+                "char_itachi_uchiha": 12
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 260,
+                "ryo": 300
+              }
+            },
+            {
+              "id": "warn_danzo",
+              "label": "Warn Shisui that Danzō's Root already tried to kill you both",
+              "passText": "Shisui's jaw tightens. He agrees to never walk into a meeting with Danzō unguarded.",
+              "flags": {
+                "arc.shisui.warned_danzo": true,
+                "arc.shisui.oath": "vigilant"
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 15
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 270,
+                "ryo": 300
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-05"
+    },
+    {
+      "id": "ARC-SHS-05",
+      "arcId": "shisui",
+      "step": 5,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Whispers at the Seventh Tatami",
+      "region": "konoha",
+      "landmark": "Uchiha Naka Shrine",
+      "portrait": "char_fugaku_uchiha",
+      "supportingPortraits": [
+        "char_shisui_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 59,
+      "yearMax": 77,
+      "minAge": 12,
+      "requiresQuest": "ARC-SHS-04",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        }
+      ],
+      "premise": "At a midnight Naka Shrine assembly, radical Uchiha captains Yashiro, Inabi, and Tekka demand immediate armed revolt while Fugaku Uchiha listens in tormented silence. Shisui whispers that if you can flip two moderate elders tonight, the coup vote may collapse without Kotoamatsukami.",
+      "scenes": [
+        {
+          "id": "shs05_s1",
+          "prompt": "Torchlight flickers over the stone tablet as the radicals call for an immediate vote.",
+          "choices": [
+            {
+              "id": "flip_moderates",
+              "label": "Present border intelligence proving a civil war invites Kumo and Iwa invasion",
+              "check": {
+                "stat": "intelligence",
+                "dc": 24
+              },
+              "passText": "Two senior elders lower their hands. Fugaku delays the coup vote by three moons, buying Shisui priceless time.",
+              "failText": "The radicals shout you down, forcing Shisui to rely on the Hokage council next.",
+              "flags": {
+                "arc.shisui.delayed_coup": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 15,
+                "char_fugaku_uchiha": 10
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 300,
+                "ryo": 350
+              }
+            },
+            {
+              "id": "gather_intel",
+              "label": "Stay silent and memorize the coup timetable for Shisui and Hiruzen",
+              "passText": "You slip out through the shrine rafters with every staging point mapped.",
+              "flags": {
+                "arc.shisui.coup_timetable": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 10
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 260,
+                "ryo": 300
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-06"
+    },
+    {
+      "id": "ARC-SHS-06",
+      "arcId": "shisui",
+      "step": 6,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Audience With the Third",
+      "region": "konoha",
+      "landmark": "Hokage Tower",
+      "portrait": "char_hiruzen_sarutobi",
+      "supportingPortraits": [
+        "char_danzo_shimura",
+        "char_shisui_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 60,
+      "yearMax": 77,
+      "minAge": 12,
+      "requiresQuest": "ARC-SHS-05",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        }
+      ],
+      "premise": "In the dim candlelight of the Hokage's office, Shisui asks Hiruzen Sarutobi for permission to use Kotoamatsukami on Fugaku—while Danzō Shimura sits in the shadows, his single visible eye fixed greedily on Shisui's face. You are granted one minute to speak.",
+      "scenes": [
+        {
+          "id": "shs06_s1",
+          "prompt": "Hiruzen sets down his pipe and turns to you. Danzō's cane taps softly against the floorboards.",
+          "choices": [
+            {
+              "id": "back_shisui_and_expose",
+              "label": "Back Shisui's plan and lay Root's cedar-glade ambush kunai on the Hokage's desk",
+              "check": {
+                "stat": "intelligence",
+                "dc": 26
+              },
+              "passText": "Hiruzen's gaze turns to granite. He grants Shisui formal Hokage writ and orders ANBU escorts around him—infuriating Danzō.",
+              "failText": "Danzō dismisses the kunai as a forgery, though Hiruzen quietly authorizes Shisui's mission anyway.",
+              "flags": {
+                "arc.shisui.hokage_writ": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 20,
+                "char_hiruzen_sarutobi": 15
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 320,
+                "ryo": 400,
+                "rep": 8
+              }
+            },
+            {
+              "id": "urge_direct_parley",
+              "label": "Urge Hiruzen to meet Fugaku face-to-face before anyone uses genjutsu",
+              "passText": "Hiruzen nods sorrowfully and promises to open a back-channel if Shisui holds the clan steady.",
+              "flags": {
+                "arc.shisui.parley_proposed": true
+              },
+              "relDelta": {
+                "char_hiruzen_sarutobi": 12,
+                "char_shisui_uchiha": 10
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 300,
+                "ryo": 360
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-07"
+    },
+    {
+      "id": "ARC-SHS-07",
+      "arcId": "shisui",
+      "step": 7,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "The Stolen Eye",
+      "region": "konoha",
+      "landmark": "Bamboo Grove Outskirts",
+      "portrait": "char_danzo_shimura",
+      "supportingPortraits": [
+        "char_shisui_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 60,
+      "yearMax": 78,
+      "minAge": 12,
+      "requiresQuest": "ARC-SHS-06",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": true
+        }
+      ],
+      "premise": "Fog blankets the bamboo grove where Danzō Shimura confronts Shisui—accompanied by Aburame Yoji's venom bugs and a dozen Root assassins. Danzō unveils his hidden bandaged arm to use Izanagi and rip Shisui's right eye straight from its socket before Shisui can reach the clan meeting.",
+      "scenes": [
+        {
+          "id": "shs07_s1",
+          "prompt": "Danzō's hand lunges through the fog toward Shisui's eye while venom insects swarm the clearing!",
+          "choices": [
+            {
+              "id": "intercept_danzo",
+              "label": "Burst through the swarm with a full-power counter to save Shisui from the lethal poison",
+              "check": {
+                "stat": "speed",
+                "dc": 28
+              },
+              "passText": "You sever Danzō's wind-blade mid-arc and drag Shisui clear before the venom reaches his heart! Danzō takes only air and retreats into the fog—Shisui lives!",
+              "failText": "You shatter the Root flank, yet Danzō's Izanagi steals Shisui's right eye and Yoji's venom seeps into his blood as you pull him away.",
+              "flags": {
+                "arc.shisui.saved_shisui": true
+              },
+              "failFlags": {
+                "arc.shisui.shisui_poisoned": true,
+                "arc.shisui.saved_shisui": false
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 25
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 400,
+                "ryo": 500,
+                "rep": 10
+              }
+            },
+            {
+              "id": "break_root_ring",
+              "label": "Clear an escape corridor so Shisui can reach the Naka cliffs alive",
+              "passText": "Shisui escapes with his left eye intact, though Danzō's venom and ambush leave him mortally wounded.",
+              "flags": {
+                "arc.shisui.shisui_poisoned": true,
+                "arc.shisui.saved_shisui": false
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 18
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 350,
+                "ryo": 420
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-08"
+    },
+    {
+      "id": "ARC-SHS-08",
+      "arcId": "shisui",
+      "step": 8,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "The Cliff of Two Futures",
+      "region": "konoha",
+      "landmark": "Naka River Cliffs",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_itachi_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 60,
+      "yearMax": 78,
+      "minAge": 13,
+      "requiresQuest": "ARC-SHS-07",
+      "actors": [
+        {
+          "charId": "char_shisui_uchiha",
+          "role": "ally",
+          "required": false
+        }
+      ],
+      "aftermathBranch": "shs08_aftermath",
+      "premise": "Mist rises from the Naka River gorge beneath a blood-red sunset. Depending on whether you stopped Danzō's venom, Shisui either stands wounded and alive deciding his next move—or stands at the cliff's edge with one bleeding socket ready to entrust his remaining left eye.",
+      "scenes": [
+        {
+          "id": "shs08_s1",
+          "prompt": "The roar of the gorge echoes beneath your boots. What future do you choose on the Naka Cliff?",
+          "choices": [
+            {
+              "id": "hide_shisui_alive",
+              "label": "If Shisui survived: fake his fall and smuggle him to a mountain shrine outside Fire",
+              "requiresFlag": "arc.shisui.saved_shisui",
+              "passText": "Shisui drops his cloak into the rapids so Danzō thinks him dead—and slips into the eastern ridges alive to fight another day.",
+              "flags": {
+                "arc.shisui.shisui_alive": true,
+                "arc.shisui.faked_death": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 25
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 420,
+                "ryo": 480
+              }
+            },
+            {
+              "id": "accept_legacy",
+              "label": "Honor Shisui's final wish, safeguard his left eye, and swear to protect the village from the shadows",
+              "passText": "Shisui smiles through the crimson rain, entrusting his eye and his will before vanishing into the mist below.",
+              "flags": {
+                "arc.shisui.shisui_alive": false,
+                "arc.shisui.eye_entrusted": true
+              },
+              "markNpcDead": "char_shisui_uchiha",
+              "relDelta": {
+                "char_itachi_uchiha": 20
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 420,
+                "ryo": 450
+              }
+            }
+          ]
+        },
+        {
+          "id": "shs08_aftermath",
+          "prompt": "[Aftermath Route] Word reaches the cliff that Shisui has already fallen. Itachi stands alone in the mist, holding a single crow feather.",
+          "choices": [
+            {
+              "id": "carry_shisui_will",
+              "label": "Join Itachi at the cliff's edge and swear to carry Shisui's unfinished peace",
+              "passText": "Itachi nods silently. The oath of the Naka Cliff passes to the two of you.",
+              "flags": {
+                "arc.shisui.shisui_alive": false,
+                "arc.shisui.eye_entrusted": true
+              },
+              "relDelta": {
+                "char_itachi_uchiha": 22
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 360,
+                "ryo": 380
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-09"
+    },
+    {
+      "id": "ARC-SHS-09",
+      "arcId": "shisui",
+      "step": 9,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "A Place to Return To",
+      "region": "fire_s",
+      "landmark": "Eastern Mountain Shrine",
+      "portrait": "char_itachi_uchiha",
+      "supportingPortraits": [
+        "char_shisui_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 61,
+      "yearMax": 79,
+      "minAge": 13,
+      "requiresQuest": "ARC-SHS-08",
+      "actors": [
+        {
+          "charId": "char_itachi_uchiha",
+          "role": "ally",
+          "required": false
+        }
+      ],
+      "premise": "If Shisui lives, he waits in a mountain shrine outside the Land of Fire deciding whether to return openly to stop the coup. If Shisui died, Itachi meets you in the rain beside the Naka Shrine asking what Shisui truly wanted you to do with his legacy.",
+      "scenes": [
+        {
+          "id": "shs09_s1",
+          "prompt": "Rain drums on the shrine eaves as the Uchiha crisis nears its final night.",
+          "choices": [
+            {
+              "id": "rally_for_dawn",
+              "label": "Coordinate with Hiruzen and Itachi to dismantle Root's ambush before the clan moves",
+              "passText": "Maps are burned and countersigns set. Tomorrow night will decide the fate of the Uchiha forever.",
+              "flags": {
+                "arc.shisui.final_plan": "expose_root"
+              },
+              "relDelta": {
+                "char_itachi_uchiha": 15,
+                "char_shisui_uchiha": 15
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 380,
+                "ryo": 450
+              }
+            },
+            {
+              "id": "protect_from_shadows",
+              "label": "Keep Shisui's survival or legacy secret and prepare to intercept the coup leaders quietly",
+              "passText": "You vanish into the rain—no banner, no credit, only the peace Shisui dreamed of.",
+              "flags": {
+                "arc.shisui.final_plan": "shadows"
+              },
+              "relDelta": {
+                "char_itachi_uchiha": 18
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 380,
+                "ryo": 450
+              }
+            }
+          ]
+        }
+      ],
+      "nextQuestId": "ARC-SHS-10"
+    },
+    {
+      "id": "ARC-SHS-10",
+      "arcId": "shisui",
+      "step": 10,
+      "totalSteps": 10,
+      "category": "character_arc",
+      "title": "Crimson Dawn Over Naka",
+      "region": "konoha",
+      "landmark": "Naka River Bridge",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_itachi_uchiha",
+        "char_fugaku_uchiha"
+      ],
+      "timeline": "mass",
+      "yearMin": 61,
+      "yearMax": 80,
+      "minAge": 13,
+      "requiresQuest": "ARC-SHS-09",
+      "actors": [],
+      "premise": "The final night of the Uchiha crisis arrives. Whether Shisui stands alive beside you on the Naka bridge ready to end Danzō's shadow war forever, or his spirit lives on through the oath you swore on his cliff, tonight decides whether the Uchiha compound burns—or wakes to a new dawn.",
+      "scenes": [
+        {
+          "id": "shs10_s1",
+          "prompt": "Torches gather at the Uchiha gate while ANBU shadows line the rooftops. Make your final stand on the Naka Bridge.",
+          "choices": [
+            {
+              "id": "crimson_dawn_peace",
+              "label": "Reveal Danzō's treason before Hiruzen and Fugaku and broker the Naka Bridge Accord",
+              "check": {
+                "stat": "intelligence",
+                "dc": 26
+              },
+              "passText": "With Shisui's testimony—or his blood-signed seal—Danzō is stripped of Root authority. Fugaku stands the Police Force down at dawn. Konoha wakes whole.",
+              "failText": "Root fractures in the clash and the compound suffers heavy losses, yet your stand saves dozens of Uchiha lives and reshapes history.",
+              "flags": {
+                "arc.shisui.completed": true,
+                "world.uchiha_accord": true
+              },
+              "relDelta": {
+                "char_shisui_uchiha": 30,
+                "char_itachi_uchiha": 25,
+                "char_fugaku_uchiha": 25
+              },
+              "rewards": {
+                "qc": 20,
+                "xp": 800,
+                "ryo": 1500,
+                "rep": 25,
+                "tech": "shisui_crow_legacy"
+              }
+            },
+            {
+              "id": "shadow_guardian",
+              "label": "Carry Shisui's eye and title into the shadows as Konoha's unseen protector",
+              "passText": "Dawn breaks quiet over the Naka River. History will never write your name, yet Itachi bows to you as Shisui's true heir.",
+              "flags": {
+                "arc.shisui.completed": true,
+                "world.shadow_heir": true
+              },
+              "relDelta": {
+                "char_itachi_uchiha": 30,
+                "char_shisui_uchiha": 20
+              },
+              "rewards": {
+                "qc": 20,
+                "xp": 800,
+                "ryo": 1200,
+                "rep": 20,
+                "tech": "shisui_crow_legacy"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

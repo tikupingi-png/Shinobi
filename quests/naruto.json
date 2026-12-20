@@ -1,0 +1,48 @@
+{
+  "packId": "naruto",
+  "timeline": "naruto",
+  "title": "Naruto Era",
+  "quests": [
+    {
+      "id": "NAR-001",
+      "category": "main",
+      "title": "Scrolls of the Forest of Death",
+      "region": "konoha",
+      "landmark": "Forest of Death",
+      "portrait": "char_naruto_uzumaki",
+      "timeline": "naruto",
+      "yearMin": 62,
+      "yearMax": 120,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Teams from every Hidden Village flood Konoha for the Chūnin Exams—and dark chakra stirs beyond the forty-fourth training gate.",
+      "scenes": [
+        {
+          "id": "nar01_s1",
+          "prompt": "A rogue squad ambushes a wounded Genin team carrying an Earth Scroll.",
+          "choices": [
+            {
+              "id": "intervene",
+              "label": "Break the ambush and escort the wounded team to the central tower",
+              "check": {
+                "stat": "ninjutsu",
+                "dc": 20
+              },
+              "passText": "The proctors commend your nerve as the tower doors swing open.",
+              "failText": "You drive off the ambushers after a scrappy forest fight.",
+              "flags": {
+                "naruto.forest_rescue": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 260,
+                "ryo": 340,
+                "rep": 7
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

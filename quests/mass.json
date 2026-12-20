@@ -1,0 +1,51 @@
+{
+  "packId": "mass",
+  "timeline": "mass",
+  "title": "Uchiha Massacre Era",
+  "includes": [
+    "arcs_shisui"
+  ],
+  "quests": [
+    {
+      "id": "MASS-001",
+      "category": "main",
+      "title": "Shadows Over the Compound",
+      "region": "konoha",
+      "landmark": "Uchiha District",
+      "portrait": "char_itachi_uchiha",
+      "timeline": "mass",
+      "yearMin": 58,
+      "yearMax": 74,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Since the Nine-Tails rampage, suspicion between the village council and the Uchiha Police Force grows sharper every season.",
+      "scenes": [
+        {
+          "id": "m01_s1",
+          "prompt": "An Uchiha patrol and Konoha ANBU stand weapon-ready in a narrow market alley.",
+          "choices": [
+            {
+              "id": "deescalate",
+              "label": "Step between them and resolve the arrest warrant peacefully",
+              "check": {
+                "stat": "intelligence",
+                "dc": 18
+              },
+              "passText": "Both squads sheath their steel—Shisui watches from the eaves with quiet approval.",
+              "failText": "The standoff breaks up tense and bitter, yet no blood is spilled tonight.",
+              "flags": {
+                "mass.alley_deescalated": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 240,
+                "ryo": 300,
+                "rep": 6
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

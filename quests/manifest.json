@@ -1,0 +1,19 @@
+{
+  "version": "0.5.181",
+  "packs": {
+    "arcs_shisui": "quests/arcs-shisui.json",
+    "pinnacles": "quests/pinnacles.json",
+    "board": "quests/board.json",
+    "ws": "quests/ws.json",
+    "found": "quests/found.json",
+    "ww1": "quests/ww1.json",
+    "ww2": "quests/ww2.json",
+    "war3": "quests/war3.json",
+    "mass": "quests/mass.json",
+    "naruto": "quests/naruto.json",
+    "saveable_deaths": "quests/saveable-deaths.json",
+    "mist_quests": "quests/mist-quests.json",
+    "village_quests": "quests/village-quests.json",
+    "extended_family": "quests/extended-family.json"
+  }
+}

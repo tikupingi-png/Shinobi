@@ -1,0 +1,48 @@
+{
+  "packId": "ww1",
+  "timeline": "ww1",
+  "title": "First Shinobi World War",
+  "quests": [
+    {
+      "id": "WW1-001",
+      "category": "main",
+      "title": "The Kinkaku Shadow",
+      "region": "fire_n",
+      "landmark": "Lightning-Fire Border",
+      "portrait": "char_tobirama_senju",
+      "timeline": "ww1",
+      "yearMin": 16,
+      "yearMax": 30,
+      "minAge": 10,
+      "actors": [],
+      "premise": "Tensions explode after the Kumo summit ambush. Tobirama's escort needs a volunteer to scout the Kinkaku Force's flank.",
+      "scenes": [
+        {
+          "id": "ww1_s1",
+          "prompt": "Golden chakra flares through the pine canopy ahead.",
+          "choices": [
+            {
+              "id": "scout_flank",
+              "label": "Chart their encirclement and signal the escort's escape route",
+              "check": {
+                "stat": "speed",
+                "dc": 22
+              },
+              "passText": "Your flare opens a narrow corridor through the encirclement.",
+              "failText": "You barely evade their sensors and bring back vital enemy numbers.",
+              "flags": {
+                "ww1.kinkaku_scouted": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 280,
+                "ryo": 380,
+                "rep": 8
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

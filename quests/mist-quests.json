@@ -1,0 +1,2856 @@
+{
+  "schemaVersion": "1.0.0",
+  "packId": "mist_signature_questlines",
+  "title": "Kirigakure Signature Questlines: Kaguya Clan Uprising & Seven Swords of the Mist",
+  "canonScope": "warring_states_to_shippuden_zero_boruto",
+  "meta": {
+    "schemaAlignment": "Aligned with /workspace/shinobi-quest-engine/quests/*.json (v0.5.176), /workspace/shinobi-world-ledger/src/world-ledger.js (window.WLEDGER v0.5.178), and origin/main:src/swords.js.",
+    "zeroBorutoGuarantee": "Strictly Warring States through Naruto/Shippuden only; zero post-Shippuden sequel characters, arcs, titles, or factions (Chōjūrō is strictly his Shippuden Fifth Mizukage guard & Hiramekarei wielder self).",
+    "portraitVerificationPolicy": "Every non-null portrait, portraitId, portraitSlug, and supportingPortraits entry is verified verbatim against origin/main:src/portraits.js (P_SINGLE / P_ERA / P_SLUGS). Characters whose custom .webp assets are not yet in origin/main:src/portraits.js carry preferredPortraitSlug for seamless future upgrade and use a verified Mist portrait fallback on the quest card.",
+    "counts": {
+      "totalQuestlines": 2,
+      "totalQuests": 12,
+      "kaguyaUprisingQuests": 3,
+      "sevenSwordsQuests": 9,
+      "legendarySwords": 7,
+      "sevenSwordsmenFeatured": 12
+    }
+  },
+  "questlines": [
+    {
+      "id": "kaguya_uprising",
+      "title": "Kaguya Clan Uprising",
+      "region": "kiri",
+      "clanGate": "clan_kaguya",
+      "clanHeadAuthority": true,
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "questIds": [
+        "mq_kaguya_01_cage",
+        "mq_kaguya_02_harbor",
+        "mq_kaguya_03_spire"
+      ],
+      "worldLedgerOutcomes": [
+        "kaguya_overthrow_kiri",
+        "kaguya_autonomy_pact",
+        "kaguya_canon_fall"
+      ]
+    },
+    {
+      "id": "seven_swords_mist",
+      "title": "Seven Swords of the Mist — Mangetsu & Suigetsu Hōzuki's Dream",
+      "region": "kiri",
+      "preferredClans": [
+        "clan_hozuki"
+      ],
+      "preferredVillages": [
+        "village_kiri"
+      ],
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "questIds": [
+        "mq_7s_00_vow",
+        "mq_7s_01_kubikiribocho",
+        "mq_7s_02_samehada",
+        "mq_7s_03_nuibari",
+        "mq_7s_04_kabutowari",
+        "mq_7s_05_shibuki",
+        "mq_7s_06_kiba",
+        "mq_7s_07_hiramekarei",
+        "mq_7s_08_finale"
+      ],
+      "worldLedgerSwordKeys": [
+        "mist_sword_kubikiribocho",
+        "mist_sword_samehada",
+        "mist_sword_nuibari",
+        "mist_sword_kabutowari",
+        "mist_sword_shibuki",
+        "mist_sword_kiba",
+        "mist_sword_hiramekarei"
+      ],
+      "worldLedgerOutcomes": [
+        "seven_swords_order_reforged",
+        "seven_swords_sole_demon",
+        "seven_swords_kiri_restored"
+      ]
+    }
+  ],
+  "swordsCatalog": [
+    {
+      "id": "sword_kubikiribocho",
+      "swordsJsKey": "kubi",
+      "name": "Kubikiribōchō",
+      "englishTitle": "Executioner's Blade",
+      "icon": "🗡️",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_kubikiribocho",
+      "questId": "mq_7s_01_kubikiribocho",
+      "stats": {
+        "taijutsu": 18,
+        "strength": 16,
+        "stamina": 10
+      },
+      "passive": {
+        "id": "blood_iron_regeneration",
+        "name": "Iron-Drinking Regeneration",
+        "description": "Absorbs iron from spilled blood to repair any chip or fracture and restores 15% HP on lethal or bleeding strikes."
+      },
+      "techniques": [
+        "tq_sw_kubi_swing",
+        "tq_sw_kubi_blood",
+        "tq_sw_kubi_behead"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            48,
+            64
+          ],
+          "charId": "char_juzo_biwa",
+          "name": "Jūzō Biwa",
+          "preferredPortraitSlug": "juzo"
+        },
+        {
+          "era": "mass",
+          "years": [
+            64,
+            70
+          ],
+          "charId": "char_zabuza_momochi",
+          "name": "Zabuza Momochi",
+          "portraitId": "char_zabuza_momochi",
+          "portraitSlug": "zabuza"
+        },
+        {
+          "era": "naruto",
+          "years": [
+            70,
+            74
+          ],
+          "charId": "char_zabuza_momochi",
+          "name": "Zabuza Momochi",
+          "portraitId": "char_zabuza_momochi",
+          "portraitSlug": "zabuza"
+        },
+        {
+          "era": "naruto",
+          "years": [
+            76,
+            95
+          ],
+          "charId": "char_suigetsu_hozuki",
+          "name": "Suigetsu Hōzuki",
+          "preferredPortraitSlug": "suigetsu"
+        }
+      ]
+    },
+    {
+      "id": "sword_samehada",
+      "swordsJsKey": "same",
+      "name": "Samehada",
+      "englishTitle": "Shark Skin",
+      "icon": "🦈",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_samehada",
+      "questId": "mq_7s_02_samehada",
+      "stats": {
+        "chakra_reserve": 24,
+        "strength": 16,
+        "stamina": 14
+      },
+      "passive": {
+        "id": "sentient_chakra_devourer",
+        "name": "Sentient Chakra Devourer",
+        "description": "Shaves flesh and devours enemy chakra on contact (12% drain), transferring stolen chakra to heal and empower a worthy wielder."
+      },
+      "techniques": [
+        "tq_sw_same_shred",
+        "tq_sw_same_feast"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            44,
+            66
+          ],
+          "charId": "char_fuguki_suikazan",
+          "name": "Fuguki Suikazan",
+          "preferredPortraitSlug": "fuguki"
+        },
+        {
+          "era": "mass",
+          "years": [
+            66,
+            70
+          ],
+          "charId": "char_kisame_hoshigaki",
+          "name": "Kisame Hoshigaki",
+          "portraitId": "char_kisame_hoshigaki",
+          "portraitSlug": "kisame"
+        },
+        {
+          "era": "naruto",
+          "years": [
+            70,
+            77
+          ],
+          "charId": "char_kisame_hoshigaki",
+          "name": "Kisame Hoshigaki",
+          "portraitId": "char_kisame_hoshigaki",
+          "portraitSlug": "kisame"
+        }
+      ]
+    },
+    {
+      "id": "sword_nuibari",
+      "swordsJsKey": "nui",
+      "name": "Nuibari",
+      "englishTitle": "Longsword Sewing Needle",
+      "icon": "🪡",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_nuibari",
+      "questId": "mq_7s_03_nuibari",
+      "stats": {
+        "speed": 20,
+        "perception": 16,
+        "taijutsu": 14
+      },
+      "passive": {
+        "id": "wire_stitch_bind",
+        "name": "Spider-Wire Stitch",
+        "description": "Pierces armor in a straight line and threads high-tensile steel wire through targets, restricting movement and chaining multi-target strikes."
+      },
+      "techniques": [
+        "tq_sw_silent_step",
+        "tq_sw_blade_dance"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            50,
+            65
+          ],
+          "charId": "char_kushimaru_kuriarare",
+          "name": "Kushimaru Kuriarare",
+          "preferredPortraitSlug": "kushimaru"
+        },
+        {
+          "era": "mass",
+          "years": [
+            65,
+            74
+          ],
+          "charId": "char_kushimaru_kuriarare",
+          "name": "Kushimaru Kuriarare",
+          "preferredPortraitSlug": "kushimaru"
+        }
+      ]
+    },
+    {
+      "id": "sword_kabutowari",
+      "swordsJsKey": "kabu",
+      "name": "Kabutowari",
+      "englishTitle": "Helmsplitter",
+      "icon": "🔨",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_kabutowari",
+      "questId": "mq_7s_04_kabutowari",
+      "stats": {
+        "strength": 24,
+        "taijutsu": 16,
+        "willpower": 10
+      },
+      "passive": {
+        "id": "absolute_guard_shatter",
+        "name": "Defense-Shattering Wedge",
+        "description": "Cleaves with the axe and drives it home with the chained hammer, bypassing shields, earth walls, and defensive stances."
+      },
+      "techniques": [
+        "tq_sw_blade_dance"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            50,
+            65
+          ],
+          "charId": "char_jinin_akebino",
+          "name": "Jinin Akebino",
+          "preferredPortraitSlug": "jinin"
+        },
+        {
+          "era": "mass",
+          "years": [
+            65,
+            74
+          ],
+          "charId": "char_jinin_akebino",
+          "name": "Jinin Akebino",
+          "preferredPortraitSlug": "jinin"
+        }
+      ]
+    },
+    {
+      "id": "sword_shibuki",
+      "swordsJsKey": "shibuki",
+      "name": "Shibuki",
+      "englishTitle": "Splatter Blast Sword",
+      "icon": "💥",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_shibuki",
+      "questId": "mq_7s_05_shibuki",
+      "stats": {
+        "ninjutsu": 18,
+        "taijutsu": 16,
+        "stamina": 12
+      },
+      "passive": {
+        "id": "endless_tag_detonation",
+        "name": "Continuous Blast Scroll",
+        "description": "Unfurls a self-replenishing explosive tag scroll along the blade edge, turning every sword clash into a directional detonation."
+      },
+      "techniques": [
+        "tq_sw_blade_dance"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            50,
+            65
+          ],
+          "charId": "char_jinpachi_munashi",
+          "name": "Jinpachi Munashi",
+          "preferredPortraitSlug": "jinpachi"
+        },
+        {
+          "era": "mass",
+          "years": [
+            65,
+            74
+          ],
+          "charId": "char_jinpachi_munashi",
+          "name": "Jinpachi Munashi",
+          "preferredPortraitSlug": "jinpachi"
+        }
+      ]
+    },
+    {
+      "id": "sword_kiba",
+      "swordsJsKey": "kiba",
+      "name": "Kiba",
+      "englishTitle": "Twin Lightning Fangs",
+      "icon": "⚡",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_kiba",
+      "questId": "mq_7s_06_kiba",
+      "stats": {
+        "speed": 22,
+        "ninjutsu": 18,
+        "taijutsu": 16
+      },
+      "passive": {
+        "id": "storm_conductors",
+        "name": "Sharpest Lightning Conductors",
+        "description": "Twin blades imbued with natural Lightning Release that draw down storm bolts and amplify cutting speed beyond ordinary steel."
+      },
+      "techniques": [
+        "tq_sw_silent_step",
+        "tq_sw_blade_dance"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            50,
+            66
+          ],
+          "charId": "char_ameyuri_ringo",
+          "name": "Ameyuri Ringo",
+          "preferredPortraitSlug": "ameyuri"
+        },
+        {
+          "era": "mass",
+          "years": [
+            66,
+            70
+          ],
+          "charId": null,
+          "name": "Raiga Kurosuki",
+          "preferredPortraitSlug": "raiga"
+        },
+        {
+          "era": "naruto",
+          "years": [
+            70,
+            75
+          ],
+          "charId": null,
+          "name": "Raiga Kurosuki",
+          "preferredPortraitSlug": "raiga"
+        }
+      ]
+    },
+    {
+      "id": "sword_hiramekarei",
+      "swordsJsKey": "hira",
+      "name": "Hiramekarei",
+      "englishTitle": "Twin-Blade Flounder",
+      "icon": "🐟",
+      "rank": "S",
+      "worldLedgerKey": "mist_sword_hiramekarei",
+      "questId": "mq_7s_07_hiramekarei",
+      "stats": {
+        "chakra_control": 22,
+        "ninjutsu": 16,
+        "taijutsu": 16
+      },
+      "passive": {
+        "id": "chakra_shape_release",
+        "name": "Hiramekarei Chakra Shaping",
+        "description": "Stores the user's chakra between twin linked hilts and unleashes it as a colossal glowing hammer, broadsword, or twin sabers."
+      },
+      "techniques": [
+        "tq_sw_mist_veil",
+        "tq_sw_blade_dance"
+      ],
+      "canonWieldersByEra": [
+        {
+          "era": "war3",
+          "years": [
+            57,
+            64
+          ],
+          "charId": "char_mangetsu_hozuki",
+          "name": "Mangetsu Hōzuki",
+          "preferredPortraitSlug": "mangetsu"
+        },
+        {
+          "era": "naruto",
+          "years": [
+            74,
+            95
+          ],
+          "charId": "char_chojuro",
+          "name": "Chōjūrō",
+          "preferredPortraitSlug": "chojuro"
+        }
+      ]
+    }
+  ],
+  "swordsmenRoster": [
+    {
+      "slug": "zabuza",
+      "charId": "char_zabuza_momochi",
+      "name": "Zabuza Momochi",
+      "epithet": "Demon of the Hidden Mist",
+      "swordKey": "kubi",
+      "swordName": "Kubikiribōchō",
+      "eras": [
+        "mass",
+        "naruto"
+      ],
+      "activeYears": [
+        64,
+        74
+      ],
+      "portraitId": "char_zabuza_momochi",
+      "portraitSlug": "zabuza",
+      "preferredPortraitSlug": "zabuza",
+      "portraitStatus": "verified_in_origin_main",
+      "worldLedgerKey": "swordsman_zabuza_momochi"
+    },
+    {
+      "slug": "juzo",
+      "charId": "char_juzo_biwa",
+      "name": "Jūzō Biwa",
+      "epithet": "Crimson Mist Executioner",
+      "swordKey": "kubi",
+      "swordName": "Kubikiribōchō",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        48,
+        64
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "juzo",
+      "portraitStatus": "pending_asset_fallback_to_char_zabuza_momochi",
+      "worldLedgerKey": "swordsman_juzo_biwa"
+    },
+    {
+      "slug": "kisame",
+      "charId": "char_kisame_hoshigaki",
+      "name": "Kisame Hoshigaki",
+      "epithet": "Monster of the Hidden Mist",
+      "swordKey": "same",
+      "swordName": "Samehada",
+      "eras": [
+        "mass",
+        "naruto"
+      ],
+      "activeYears": [
+        66,
+        77
+      ],
+      "portraitId": "char_kisame_hoshigaki",
+      "portraitSlug": "kisame",
+      "preferredPortraitSlug": "kisame",
+      "portraitStatus": "verified_in_origin_main",
+      "worldLedgerKey": "swordsman_kisame_hoshigaki"
+    },
+    {
+      "slug": "fuguki",
+      "charId": "char_fuguki_suikazan",
+      "name": "Fuguki Suikazan",
+      "epithet": "Iron-Haired Shark Master",
+      "swordKey": "same",
+      "swordName": "Samehada",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        44,
+        66
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "fuguki",
+      "portraitStatus": "pending_asset_fallback_to_char_kisame_hoshigaki",
+      "worldLedgerKey": "swordsman_fuguki_suikazan"
+    },
+    {
+      "slug": "kushimaru",
+      "charId": "char_kushimaru_kuriarare",
+      "name": "Kushimaru Kuriarare",
+      "epithet": "Cruel Seamster of the Mist",
+      "swordKey": "nui",
+      "swordName": "Nuibari",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        50,
+        74
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "kushimaru",
+      "portraitStatus": "pending_asset_fallback_to_char_zabuza_momochi",
+      "worldLedgerKey": "swordsman_kushimaru_kuriarare"
+    },
+    {
+      "slug": "jinin",
+      "charId": "char_jinin_akebino",
+      "name": "Jinin Akebino",
+      "epithet": "Breaker of Every Guard",
+      "swordKey": "kabu",
+      "swordName": "Kabutowari",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        50,
+        74
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "jinin",
+      "portraitStatus": "pending_asset_fallback_to_char_kisame_hoshigaki",
+      "worldLedgerKey": "swordsman_jinin_akebino"
+    },
+    {
+      "slug": "jinpachi",
+      "charId": "char_jinpachi_munashi",
+      "name": "Jinpachi Munashi",
+      "epithet": "Blasting Madman of the Mist",
+      "swordKey": "shibuki",
+      "swordName": "Shibuki",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        50,
+        74
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "jinpachi",
+      "portraitStatus": "pending_asset_fallback_to_char_zabuza_momochi",
+      "worldLedgerKey": "swordsman_jinpachi_munashi"
+    },
+    {
+      "slug": "ameyuri",
+      "charId": "char_ameyuri_ringo",
+      "name": "Ameyuri Ringo",
+      "epithet": "Lightning Fang Prodigy",
+      "swordKey": "kiba",
+      "swordName": "Kiba",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        50,
+        66
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "ameyuri",
+      "portraitStatus": "pending_asset_fallback_to_char_mei_terumi",
+      "worldLedgerKey": "swordsman_ameyuri_ringo"
+    },
+    {
+      "slug": "raiga",
+      "charId": null,
+      "name": "Raiga Kurosuki",
+      "epithet": "Thunder of the Kurosuki",
+      "swordKey": "kiba",
+      "swordName": "Kiba",
+      "eras": [
+        "mass",
+        "naruto"
+      ],
+      "activeYears": [
+        66,
+        75
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "raiga",
+      "portraitStatus": "pending_asset_fallback_to_char_zabuza_momochi",
+      "worldLedgerKey": "swordsman_raiga_kurosuki"
+    },
+    {
+      "slug": "mangetsu",
+      "charId": "char_mangetsu_hozuki",
+      "name": "Mangetsu Hōzuki",
+      "epithet": "Second Coming of the Demon",
+      "swordKey": "hira",
+      "swordName": "Hiramekarei",
+      "eras": [
+        "war3",
+        "mass"
+      ],
+      "activeYears": [
+        57,
+        64
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "mangetsu",
+      "portraitStatus": "pending_asset_fallback_to_char_gengetsu_hozuki",
+      "worldLedgerKey": "swordsman_mangetsu_hozuki"
+    },
+    {
+      "slug": "suigetsu",
+      "charId": "char_suigetsu_hozuki",
+      "name": "Suigetsu Hōzuki",
+      "epithet": "Heir to the Seven-Blade Dream",
+      "swordKey": "kubi",
+      "swordName": "Kubikiribōchō",
+      "eras": [
+        "naruto"
+      ],
+      "activeYears": [
+        76,
+        95
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "suigetsu",
+      "portraitStatus": "pending_asset_fallback_to_char_gengetsu_hozuki",
+      "worldLedgerKey": "swordsman_suigetsu_hozuki"
+    },
+    {
+      "slug": "chojuro",
+      "charId": "char_chojuro",
+      "name": "Chōjūrō",
+      "epithet": "Fifth Mizukage's Guard & Hiramekarei Wielder (Shippuden)",
+      "swordKey": "hira",
+      "swordName": "Hiramekarei",
+      "eras": [
+        "naruto"
+      ],
+      "activeYears": [
+        74,
+        95
+      ],
+      "portraitId": null,
+      "portraitSlug": null,
+      "preferredPortraitSlug": "chojuro",
+      "portraitStatus": "pending_asset_fallback_to_char_mei_terumi",
+      "worldLedgerKey": "swordsman_chojuro"
+    }
+  ],
+  "quests": [
+    {
+      "id": "mq_kaguya_01_cage",
+      "questlineId": "kaguya_uprising",
+      "chapter": 1,
+      "totalChapters": 3,
+      "category": "clan_uprising",
+      "title": "The Cage of White Bone",
+      "region": "water_s",
+      "landmark": "Kaguya Clan Citadel & Subterranean Dungeon",
+      "portrait": "char_kimimaro_kaguya",
+      "portraitSlug": "kaguya-patriarch",
+      "preferredPortraitSlug": "kaguya-patriarch",
+      "supportingPortraits": [
+        "char_kimimaro_kaguya",
+        "char_yagura_karatachi"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 56,
+      "yearMax": 74,
+      "minAge": 12,
+      "prerequisites": {
+        "completedQuests": [],
+        "worldLedgerNot": [
+          "kaguya_canon_fall",
+          "kaguya_overthrow_kiri"
+        ]
+      },
+      "gating": {
+        "type": "clan_or_event",
+        "clanIds": [
+          "clan_kaguya"
+        ],
+        "clanHeadBonus": true,
+        "allowKaguyaMember": true,
+        "eventTrigger": "bloody_mist_purge_escalation"
+      },
+      "actors": [
+        {
+          "charId": null,
+          "name": "Kaguya Patriarch",
+          "role": "clan_head",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "kaguya-patriarch"
+        },
+        {
+          "charId": "char_kimimaro_kaguya",
+          "name": "Kimimaro Kaguya",
+          "role": "prodigy_heir",
+          "required": true,
+          "portraitId": "char_kimimaro_kaguya",
+          "portraitSlug": "kimimaro",
+          "preferredPortraitSlug": "kimimaro"
+        }
+      ],
+      "premise": "War drums thunder across the Southern Water Isles. Furious at Kirigakure's Bloody Mist purges and drunk on battle-lust, the Kaguya Patriarch summons every bone-wielding warrior to prepare an assault on the Hidden Mist—and steps down into the iron dungeon where young Kimimaro waits behind bars.",
+      "scenes": [
+        {
+          "id": "kag01_s1",
+          "prompt": "Torches flicker against damp stone as the Kaguya Patriarch grips the rusted key to Kimimaro's cell. The boy sits calmly in the dark, white bones faintly gleaming beneath his skin. If you hold the mantle of Kaguya Clan Head—or stand among the clan's blooded vanguard—how do you shape the war council?",
+          "choices": [
+            {
+              "id": "unleash_kimimaro",
+              "label": "Unlock the cage and unleash Kimimaro as the clan's living vanguard",
+              "check": {
+                "stat": "willpower",
+                "dc": 22
+              },
+              "passText": "The iron gate groans open. Kimimaro rises without a word, spine-blades snapping into place as the clan roars its approval—you have loosed the sharpest weapon the Kaguya bloodline has ever produced.",
+              "failText": "Kimimaro steps out obediently, though the elders mutter that even the Patriarch fears what the boy might become once blood hits the snow.",
+              "flags": {
+                "kaguya.kimimaro_unleashed": true,
+                "kaguya.war_stance": "berserker"
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 10
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 320,
+                "ryo": 400,
+                "rep": 8
+              },
+              "worldLedger": {
+                "eventType": "kaguya_uprising_started",
+                "key": "kaguya_kimimaro_released",
+                "note": "Kimimaro was released from the Kaguya dungeon to lead the vanguard against Kirigakure."
+              }
+            },
+            {
+              "id": "protect_kimimaro_heir",
+              "label": "Keep Kimimaro out of the suicide vanguard and train him as the clan's true heir",
+              "check": {
+                "stat": "intelligence",
+                "dc": 24
+              },
+              "passText": "You argue that throwing the clan's purest Shikotsumyaku heir into the first wave is madness. Even the Patriarch pauses at your cold logic, entrusting Kimimaro to your personal guard.",
+              "failText": "The war-hawks jeer at your caution, yet Kimimaro meets your eyes with quiet gratitude as you bar the frontline recruiters from his cell.",
+              "flags": {
+                "kaguya.kimimaro_protected": true,
+                "kaguya.war_stance": "guarded"
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 24
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 340,
+                "ryo": 350,
+                "rep": 10
+              },
+              "worldLedger": {
+                "eventType": "kaguya_uprising_started",
+                "key": "kaguya_kimimaro_protected",
+                "note": "Kimimaro was shielded from the frontline slaughter and groomed as Kaguya heir."
+              }
+            },
+            {
+              "id": "challenge_patriarch_discipline",
+              "label": "[Clan Head / Duel] Challenge the Patriarch's reckless blood-charge and impose tactical discipline",
+              "requiresClanHeadOrStat": {
+                "stat": "taijutsu",
+                "min": 28
+              },
+              "check": {
+                "stat": "taijutsu",
+                "dc": 28
+              },
+              "passText": "Bone clashes against bone in the torchlit courtyard until the Patriarch's ribs crack. Bloodied yet grinning, the clan kneels to disciplined war leadership—no longer a mindless mob, the Kaguya will strike like a spear.",
+              "failText": "The Patriarch's savage Clematis-style flurry pushes you back, leaving the clan split between reckless berserkers and your disciplined wing.",
+              "flags": {
+                "kaguya.tactical_command": true,
+                "kaguya.war_stance": "disciplined"
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 18
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 400,
+                "ryo": 450,
+                "rep": 14
+              },
+              "worldLedger": {
+                "eventType": "kaguya_uprising_started",
+                "key": "kaguya_tactical_reformation",
+                "note": "The Kaguya Clan reformed its war doctrine before launching the uprising against Kirigakure."
+              }
+            }
+          ]
+        },
+        {
+          "id": "kag01_s2",
+          "prompt": "Longboats line the black-sand cove as storm clouds roll toward Kirigakure. A scout returns with word that Mizukage Yagura's Hunter-Nin have already spotted Kaguya signal fires. How do you launch the crossing?",
+          "choices": [
+            {
+              "id": "night_fog_crossing",
+              "label": "Launch immediately under the squall before Yagura's sea-barriers lock down",
+              "check": {
+                "stat": "speed",
+                "dc": 22
+              },
+              "passText": "Your longboats slice through whitecaps invisible in the salt-fog, catching the outer Mist watchtowers asleep.",
+              "failText": "Rough swells scatter two boats, forcing your warriors to swim the last stretch under Hunter-Nin senbon fire.",
+              "flags": {
+                "kaguya.harbor_surprise": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 240,
+                "ryo": 260,
+                "rep": 6
+              }
+            },
+            {
+              "id": "send_envoys_oppressed_clans",
+              "label": "Dispatch secret bone-carved tokens to oppressed Yuki, Hōzuki, and Terumī dissidents inside Kiri",
+              "check": {
+                "stat": "perception",
+                "dc": 25
+              },
+              "passText": "A hooded Terumī contact slips back before dawn with harbor gate schedules—Bloodline dissidents inside Kirigakure are ready to rise if you prove you aren't just savages.",
+              "failText": "Fear of Yagura's purges keeps most clans silent, though a few desperate Yuki exiles pledge to guide you through the reefs.",
+              "flags": {
+                "kaguya.dissident_contacts": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 280,
+                "ryo": 300,
+                "rep": 10
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "nextQuestId": "mq_kaguya_02_harbor",
+        "worldLedgerUpdates": [
+          {
+            "key": "kaguya_uprising_active",
+            "state": "active",
+            "description": "The Kaguya Clan Uprising against Kirigakure has begun."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_kaguya_02_harbor",
+      "questlineId": "kaguya_uprising",
+      "chapter": 2,
+      "totalChapters": 3,
+      "category": "clan_uprising",
+      "title": "Red Tide on the Mist Harbor",
+      "region": "kiri",
+      "landmark": "Kirigakure Fog Harbor & Outer Sea-Wall",
+      "portrait": "char_yagura_karatachi",
+      "portraitSlug": "kaguya-patriarch",
+      "preferredPortraitSlug": "kaguya-patriarch",
+      "supportingPortraits": [
+        "char_kimimaro_kaguya",
+        "char_yagura_karatachi",
+        "char_mei_terumi",
+        "char_haku_yuki"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 56,
+      "yearMax": 74,
+      "minAge": 13,
+      "prerequisites": {
+        "completedQuests": [
+          "mq_kaguya_01_cage"
+        ],
+        "worldLedgerNot": [
+          "kaguya_canon_fall"
+        ]
+      },
+      "gating": {
+        "type": "clan_or_event",
+        "clanIds": [
+          "clan_kaguya"
+        ],
+        "clanHeadBonus": true,
+        "allowKaguyaMember": true
+      },
+      "actors": [
+        {
+          "charId": null,
+          "name": "Kaguya Patriarch",
+          "role": "war_leader",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "kaguya-patriarch"
+        },
+        {
+          "charId": "char_kimimaro_kaguya",
+          "name": "Kimimaro Kaguya",
+          "role": "vanguard_ally",
+          "required": true,
+          "portraitId": "char_kimimaro_kaguya",
+          "portraitSlug": "kimimaro",
+          "preferredPortraitSlug": "kimimaro"
+        },
+        {
+          "charId": "char_yagura_karatachi",
+          "name": "Yagura Karatachi",
+          "role": "antagonist",
+          "required": true,
+          "portraitId": "char_yagura_karatachi",
+          "portraitSlug": "yagura",
+          "preferredPortraitSlug": "yagura"
+        },
+        {
+          "charId": "char_mei_terumi",
+          "name": "Mei Terumī",
+          "role": "dissident_contact",
+          "required": false,
+          "portraitId": "char_mei_terumi",
+          "portraitSlug": "mei",
+          "preferredPortraitSlug": "mei"
+        }
+      ],
+      "premise": "At first light the Kaguya fleet crashes against Kirigakure's fog-shrouded docks. Masked Mist Hunter-Nin rain Water Dragon barrages from the seawall while Yagura's vanguard closes the harbor mouth to trap the clan in a kill-box.",
+      "scenes": [
+        {
+          "id": "kag02_s1",
+          "prompt": "Blood turns the harbor surf crimson. The Kaguya Patriarch laughs wildly, urging a headlong charge into the Hunter-Nin firing lines. How do you break the Bloody Mist's harbor defenses?",
+          "choices": [
+            {
+              "id": "shikotsumyaku_berserker_charge",
+              "label": "Lead a full Shikotsumyaku berserker charge straight through the seawall gate",
+              "check": {
+                "stat": "strength",
+                "dc": 28
+              },
+              "passText": "A forest of razor-white bone spears erupts from the docks, shattering the seawall gates and scattering two battalions of Hunter-Nin—though dozens of Kaguya warriors fall smiling in the breach.",
+              "failText": "The frontal assault stalls under crossfire Water Severing Waves; you carve a bloody foothold, but the clan's numbers bleed thin.",
+              "flags": {
+                "kaguya.harbor_breach": "berserker",
+                "kaguya.heavy_casualties": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 420,
+                "ryo": 520,
+                "rep": 12
+              }
+            },
+            {
+              "id": "stealth_barrier_sabotage",
+              "label": "Flank beneath the piers to sabotage Kirigakure's Water-Barrier sealing pylons",
+              "check": {
+                "stat": "chakra_control",
+                "dc": 27
+              },
+              "passText": "Slipping through the bilge-canals, you shatter three sealing pylons simultaneously. The harbor's defensive mist collapses, letting your warriors pour over the wall with minimal losses.",
+              "failText": "An ANBU squad intercepts you at the second pylon; you destroy the seal after a brutal skirmish, buying just enough time for the main force.",
+              "flags": {
+                "kaguya.harbor_breach": "sabotage",
+                "kaguya.low_casualties": true
+              },
+              "rewards": {
+                "qc": 5,
+                "xp": 450,
+                "ryo": 560,
+                "rep": 14
+              }
+            },
+            {
+              "id": "rally_kekkei_genkai_coalition",
+              "label": "Rally oppressed Yuki, Hōzuki, and Terumī dissidents to open the inner floodgates",
+              "check": {
+                "stat": "intelligence",
+                "dc": 29
+              },
+              "passText": "Mei Terumī's rebel cells and hidden Yuki ice-wielders strike from inside the port district, freezing the Hunter-Nin artillery and turning a clan raid into a full Bloodline Revolution!",
+              "failText": "Only a handful of desperate Hōzuki and Yuki fighters dare break cover, yet their distraction cracks the Mist defensive line.",
+              "flags": {
+                "kaguya.coalition_formed": true,
+                "kaguya.harbor_breach": "coalition"
+              },
+              "relDelta": {
+                "char_mei_terumi": 22
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 500,
+                "ryo": 600,
+                "rep": 18
+              },
+              "worldLedger": {
+                "eventType": "bloodline_coalition_formed",
+                "key": "kaguya_kiri_coalition",
+                "note": "Kaguya warriors united with oppressed Mist Kekkei Genkai dissidents during the harbor assault."
+              }
+            }
+          ]
+        },
+        {
+          "id": "kag02_s2",
+          "prompt": "Amid the burning piers, a coral-pink chakra cloak flares on the bridge—Fourth Mizukage Yagura himself steps into the mist, Three-Tails power coiling around his hooked staff. Beside you, young Kimimaro steps forward to shield the wounded.",
+          "choices": [
+            {
+              "id": "cover_kimimaro_clash",
+              "label": "Intercept Yagura's Water Mirror strike yourself to keep Kimimaro intact for the citadel",
+              "check": {
+                "stat": "stamina",
+                "dc": 28
+              },
+              "passText": "You take the shockwave on hardened bone-armor and hurl Yagura's reflection back into the canal, forcing the Mizukage to retreat toward the central spire.",
+              "failText": "Yagura's Coral Palm freezes your shoulder for a heartbeat before Kimimaro's Dance of the Willow slices you free.",
+              "flags": {
+                "kaguya.yagura_clashed": true
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 18
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 380,
+                "ryo": 420,
+                "rep": 12
+              }
+            },
+            {
+              "id": "push_for_spire",
+              "label": "Signal the horn-blowers and press immediately into Kirigakure's upper tiers before Yagura regroups",
+              "check": {
+                "stat": "speed",
+                "dc": 26
+              },
+              "passText": "Your warriors surge up the rain-slicked staircases like a white avalanche, trapping the Bloody Mist garrison inside the Mizukage's Spire.",
+              "failText": "Street-to-street fighting slows the climb, yet by midnight the Kaguya banners stand beneath the Mizukage's citadel.",
+              "flags": {
+                "kaguya.spire_besieged": true
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 360,
+                "ryo": 400,
+                "rep": 10
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "nextQuestId": "mq_kaguya_03_spire",
+        "worldLedgerUpdates": [
+          {
+            "key": "kaguya_harbor_taken",
+            "state": "active",
+            "description": "Kaguya forces breached Kirigakure's outer harbor."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_kaguya_03_spire",
+      "questlineId": "kaguya_uprising",
+      "chapter": 3,
+      "totalChapters": 3,
+      "category": "clan_uprising",
+      "title": "Siege of the Mizukage's Spire",
+      "region": "kiri",
+      "landmark": "Mizukage's Citadel & Throne Chamber",
+      "portrait": "char_kimimaro_kaguya",
+      "portraitSlug": "kimimaro",
+      "preferredPortraitSlug": "kimimaro",
+      "supportingPortraits": [
+        "char_kimimaro_kaguya",
+        "char_yagura_karatachi",
+        "char_mei_terumi",
+        "char_orochimaru"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 56,
+      "yearMax": 74,
+      "minAge": 14,
+      "prerequisites": {
+        "completedQuests": [
+          "mq_kaguya_02_harbor"
+        ]
+      },
+      "gating": {
+        "type": "clan_or_event",
+        "clanIds": [
+          "clan_kaguya"
+        ],
+        "clanHeadBonus": true,
+        "allowKaguyaMember": true
+      },
+      "actors": [
+        {
+          "charId": "char_yagura_karatachi",
+          "name": "Yagura Karatachi",
+          "role": "boss",
+          "required": true,
+          "portraitId": "char_yagura_karatachi",
+          "portraitSlug": "yagura",
+          "preferredPortraitSlug": "yagura"
+        },
+        {
+          "charId": "char_kimimaro_kaguya",
+          "name": "Kimimaro Kaguya",
+          "role": "heir",
+          "required": true,
+          "portraitId": "char_kimimaro_kaguya",
+          "portraitSlug": "kimimaro",
+          "preferredPortraitSlug": "kimimaro"
+        },
+        {
+          "charId": null,
+          "name": "Kaguya Patriarch",
+          "role": "clan_head",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "kaguya-patriarch"
+        },
+        {
+          "charId": null,
+          "name": "Orochimaru",
+          "role": "watcher_in_shadows",
+          "required": false,
+          "portraitId": "char_orochimaru",
+          "portraitSlug": "orochimaru-rogue",
+          "preferredPortraitSlug": "orochimaru-rogue"
+        }
+      ],
+      "premise": "Rain lashes the shattered windows of the Mizukage's Spire. Inside, Yagura and the Bloody Mist elite stand ready to annihilate the Kaguya Clan down to the last child—while outside the walls, golden snake-eyes watch from the fog, waiting to claim Kimimaro if the clan falls.",
+      "scenes": [
+        {
+          "id": "kag03_s1",
+          "prompt": "The throne room doors splinter under a storm of bone lances. Yagura channels Isobu's crimson chakra while the Kaguya Patriarch bellows for total slaughter. The fate of the Kaguya Clan and Kirigakure itself rests on your decisive move.",
+          "choices": [
+            {
+              "id": "overthrow_kirigakure",
+              "label": "[Coup] Storm the throne room, topple Yagura's Bloody Mist regime, and seize Kirigakure for the Kaguya",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 36
+              },
+              "passText": "With Dance of the Seedling Fern tearing through the citadel floor, you shatter Yagura's staff and break the Bloody Mist's hold over the village! Kirigakure kneels before the White Bone banner—the bloodline purges end tonight, and Kimimaro stands proudly at your side instead of falling into Orochimaru's hands.",
+              "failText": "Yagura's Three-Tails shockwave obliterates the Kaguya Patriarch and breaks the clan's charge. Amid the corpses, Kirigakure's Hunter-Nin seal the citadel—the canon annihilation of the Kaguya Clan unfolds, and only Kimimaro staggers out into the fog.",
+              "flags": {
+                "kaguya.outcome_attempted": "overthrow"
+              },
+              "passFlags": {
+                "kaguya.outcome": "kaguya_overthrow_kiri"
+              },
+              "failFlags": {
+                "kaguya.outcome": "kaguya_canon_fall"
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 30,
+                "char_yagura_karatachi": -60
+              },
+              "rewards": {
+                "qc": 10,
+                "xp": 1100,
+                "ryo": 2400,
+                "rep": 35,
+                "title": "Bone Sovereign of the Mist"
+              },
+              "worldLedgerOnPass": {
+                "key": "kaguya_overthrow_kiri",
+                "state": "alive_saved",
+                "eventType": "village_coup_success",
+                "keepAliveNpcIds": [
+                  "char_kimimaro_kaguya"
+                ],
+                "note": "The Kaguya Clan overthrew Kirigakure's Bloody Mist regime; the Kaguya Clan survives and Kimimaro remains with his clan."
+              },
+              "worldLedgerOnFail": {
+                "key": "kaguya_canon_fall",
+                "state": "dead_canon",
+                "eventType": "clan_annihilation",
+                "permanentDeathNames": [
+                  "Kaguya Patriarch"
+                ],
+                "note": "Canon annihilation of the Kaguya Clan at Kirigakure. Kimimaro survives alone unless rescued by the player, or is claimed by Orochimaru."
+              }
+            },
+            {
+              "id": "force_bloodline_autonomy_pact",
+              "label": "[Treaty] Hold the citadel at sword-point and force a Bloodline Autonomy Treaty with Kirigakure",
+              "check": {
+                "stat": "intelligence",
+                "dc": 32
+              },
+              "passText": "With bone blades at the council elders' throats and Mei Terumī backing your terms, Kirigakure signs the Island Fiefdom & Bloodline Truce. The Kaguya Clan keeps its ancestral isles, the purges halt, and Kimimaro grows up free of both cage and curse mark.",
+              "failText": "Yagura's fanatics refuse parley and detonate the inner courtyard, engulfing the Patriarch in a fatal crossfire as the uprising collapses into slaughter.",
+              "flags": {
+                "kaguya.outcome_attempted": "autonomy"
+              },
+              "passFlags": {
+                "kaguya.outcome": "kaguya_autonomy_pact"
+              },
+              "failFlags": {
+                "kaguya.outcome": "kaguya_canon_fall"
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 25,
+                "char_mei_terumi": 25
+              },
+              "rewards": {
+                "qc": 9,
+                "xp": 950,
+                "ryo": 1800,
+                "rep": 28,
+                "title": "Warden of the White Bone Isles"
+              },
+              "worldLedgerOnPass": {
+                "key": "kaguya_autonomy_pact",
+                "state": "alive_saved",
+                "eventType": "bloodline_treaty_signed",
+                "keepAliveNpcIds": [
+                  "char_kimimaro_kaguya"
+                ],
+                "note": "Kirigakure granted the Kaguya Clan an autonomous island fiefdom and ended the Bloody Mist purge."
+              },
+              "worldLedgerOnFail": {
+                "key": "kaguya_canon_fall",
+                "state": "dead_canon",
+                "eventType": "clan_annihilation",
+                "permanentDeathNames": [
+                  "Kaguya Patriarch"
+                ],
+                "note": "Treaty talks collapsed into bloodshed; the Kaguya Clan suffered its canon annihilation."
+              }
+            },
+            {
+              "id": "rearguard_save_kimimaro",
+              "label": "[Rear-Guard] Accept the Patriarch's fall and carve a desperate withdrawal to save Kimimaro and the clan remnant",
+              "check": {
+                "stat": "willpower",
+                "dc": 26
+              },
+              "passText": "As the Patriarch dies laughing in the throne room, you hold the bridge alone against a hundred Mist shinobi so Kimimaro and the surviving youths can escape to the sea. Orochimaru watches from the cliffs—and turns away empty-handed.",
+              "failText": "You break through the encirclement battered and bleeding, but in the blinding fog Kimimaro vanishes—weeks later, rumors speak of a pale boy walking beside Orochimaru toward the Land of Rice Fields.",
+              "flags": {
+                "kaguya.outcome_attempted": "rearguard"
+              },
+              "passFlags": {
+                "kaguya.outcome": "kaguya_remnant_saved",
+                "kaguya.kimimaro_rescued": true
+              },
+              "failFlags": {
+                "kaguya.outcome": "kaguya_canon_fall",
+                "kaguya.kimimaro_taken_by_orochimaru": true
+              },
+              "relDelta": {
+                "char_kimimaro_kaguya": 35
+              },
+              "rewards": {
+                "qc": 8,
+                "xp": 850,
+                "ryo": 1200,
+                "rep": 22
+              },
+              "worldLedgerOnPass": {
+                "key": "kaguya_canon_fall",
+                "state": "remnant_rescued",
+                "eventType": "clan_remnant_evacuated",
+                "permanentDeathNames": [
+                  "Kaguya Patriarch"
+                ],
+                "keepAliveNpcIds": [
+                  "char_kimimaro_kaguya"
+                ],
+                "note": "The Kaguya Patriarch fell in the siege, but the player rescued Kimimaro and a surviving Kaguya remnant."
+              },
+              "worldLedgerOnFail": {
+                "key": "kaguya_canon_fall",
+                "state": "dead_canon",
+                "eventType": "clan_annihilation",
+                "permanentDeathNames": [
+                  "Kaguya Patriarch"
+                ],
+                "note": "Canon annihilation of the Kaguya Clan logged; lone survivor Kimimaro was taken in by Orochimaru."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "possibleWorldLedgerKeys": [
+          "kaguya_overthrow_kiri",
+          "kaguya_autonomy_pact",
+          "kaguya_canon_fall"
+        ],
+        "nextQuestId": null
+      }
+    },
+    {
+      "id": "mq_7s_00_vow",
+      "questlineId": "seven_swords_mist",
+      "chapter": 1,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "The Hōzuki Brothers' Vow",
+      "region": "kiri",
+      "landmark": "Kirigakure Rain-Slicked Weapon Vaults",
+      "portrait": "char_gengetsu_hozuki",
+      "portraitSlug": "mangetsu",
+      "preferredPortraitSlug": "mangetsu",
+      "supportingPortraits": [
+        "char_gengetsu_hozuki",
+        "char_zabuza_momochi"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 56,
+      "yearMax": 95,
+      "minAge": 12,
+      "prerequisites": {
+        "completedQuests": []
+      },
+      "gating": {
+        "type": "clan_village_or_blade_hunter",
+        "preferredClanIds": [
+          "clan_hozuki"
+        ],
+        "preferredVillages": [
+          "village_kiri"
+        ],
+        "alternativeRequirement": {
+          "minRank": "chunin",
+          "stat": "taijutsu",
+          "minStat": 24
+        }
+      },
+      "actors": [
+        {
+          "charId": "char_mangetsu_hozuki",
+          "name": "Mangetsu Hōzuki",
+          "role": "dream_co_founder",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "mangetsu"
+        },
+        {
+          "charId": "char_suigetsu_hozuki",
+          "name": "Suigetsu Hōzuki",
+          "role": "dream_heir",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "suigetsu"
+        }
+      ],
+      "premise": "Rain hammers the slate roofs of Kirigakure's ancestral weapon vault. Inside, seven empty iron racks stand like monuments to a scattered legend. Here, Mangetsu Hōzuki—the Second Coming of the Demon—and his sharp-toothed younger brother Suigetsu share the dream that drives their bloodline: master and gather all Seven Swords of the Mist, and seal them into one Grand Scroll.",
+      "scenes": [
+        {
+          "id": "s7_00_s1",
+          "prompt": "Water beads on the empty sword racks as Mangetsu unrolls a weathered map of the Five Great Nations marked with seven crimson seals, while Suigetsu grins beside him. 'They let the Seven Blades scatter to rogues and graves,' Mangetsu says softly. 'Swear the oath with us—how will you claim them?'",
+          "choices": [
+            {
+              "id": "swear_hozuki_brotherhood",
+              "label": "[Hōzuki / Mist] Swear the Hōzuki Brothers' Vow to master every blade and restore Kirigakure's legend",
+              "check": {
+                "stat": "willpower",
+                "dc": 18
+              },
+              "passText": "You press your wet palm to the Grand Scroll's blank title page. Mangetsu nods with fierce respect and Suigetsu laughs aloud—the hunt for all seven legendary blades has begun.",
+              "failText": "The rain chills your bones, yet Mangetsu hands you the tracking ledger anyway: 'Prove your steel on the road, not in words.'",
+              "flags": {
+                "seven_swords.vow_sworn": true,
+                "seven_swords.path": "hozuki_dream"
+              },
+              "relDelta": {
+                "char_mangetsu_hozuki": 22,
+                "char_suigetsu_hozuki": 22
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 280,
+                "ryo": 350,
+                "rep": 10
+              },
+              "worldLedger": {
+                "eventType": "seven_swords_hunt_started",
+                "key": "seven_swords_vow_sworn",
+                "note": "Swore the Hōzuki Brothers' Vow with Mangetsu and Suigetsu to gather all Seven Swords of the Mist."
+              }
+            },
+            {
+              "id": "claim_as_rogue_collector",
+              "label": "[Blade Hunter] Declare that the Seven Swords belong only to the strongest duelist alive",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 20
+              },
+              "passText": "Suigetsu whistles sharply, eyes glinting with rivalry. 'Bold talk! Let's see how many of the seven you can pry from cold hands before I do.'",
+              "failText": "Mangetsu's eyes narrow—he gives you the first lead only to test whether you survive the Executioner's Blade.",
+              "flags": {
+                "seven_swords.vow_sworn": true,
+                "seven_swords.path": "sole_demon"
+              },
+              "relDelta": {
+                "char_mangetsu_hozuki": 10,
+                "char_suigetsu_hozuki": 16
+              },
+              "rewards": {
+                "qc": 4,
+                "xp": 280,
+                "ryo": 400,
+                "rep": 8
+              },
+              "worldLedger": {
+                "eventType": "seven_swords_hunt_started",
+                "key": "seven_swords_vow_sworn",
+                "note": "Entered the world-spanning hunt to duel for and claim all Seven Swords of the Mist."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "unlocksQuests": [
+          "mq_7s_01_kubikiribocho",
+          "mq_7s_02_samehada",
+          "mq_7s_03_nuibari",
+          "mq_7s_04_kabutowari",
+          "mq_7s_05_shibuki",
+          "mq_7s_06_kiba",
+          "mq_7s_07_hiramekarei"
+        ],
+        "worldLedgerUpdates": [
+          {
+            "key": "seven_swords_vow_sworn",
+            "state": "active",
+            "description": "Hunting all Seven Swords of the Mist."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_01_kubikiribocho",
+      "questlineId": "seven_swords_mist",
+      "chapter": 2,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword I — Kubikiribōchō, the Executioner's Blade",
+      "region": "water_s",
+      "alternateRegions": [
+        "fire_s"
+      ],
+      "landmark": "Misty Coastal Causeway / Great Naruto Bridge",
+      "portrait": "char_zabuza_momochi",
+      "portraitSlug": "zabuza",
+      "preferredPortraitSlug": "zabuza",
+      "supportingPortraits": [
+        "char_zabuza_momochi",
+        "char_haku_yuki"
+      ],
+      "timeline": "naruto",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 50,
+      "yearMax": 95,
+      "minAge": 13,
+      "swordTarget": "sword_kubikiribocho",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_kubikiribocho"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_juzo_biwa",
+          "name": "Jūzō Biwa",
+          "role": "era_holder_early",
+          "activeEras": [
+            "war3",
+            "mass"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "juzo"
+        },
+        {
+          "charId": "char_zabuza_momochi",
+          "name": "Zabuza Momochi",
+          "role": "era_holder_late",
+          "activeEras": [
+            "mass",
+            "naruto"
+          ],
+          "required": true,
+          "portraitId": "char_zabuza_momochi",
+          "portraitSlug": "zabuza",
+          "preferredPortraitSlug": "zabuza"
+        },
+        {
+          "charId": "char_suigetsu_hozuki",
+          "name": "Suigetsu Hōzuki",
+          "role": "ally_claimant",
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "suigetsu"
+        }
+      ],
+      "premise": "A wall of blinding Hidden Mist rolls over the sea-bridge between Water and Fire. Somewhere in the white silence drags a notched cleaver that drinks iron from blood—wielded by Jūzō Biwa in the Third War years, by Zabuza Momochi in the Bloody Mist aftermath, or planted atop Zabuza's hillside grave overlooking the Land of Waves.",
+      "scenes": [
+        {
+          "id": "s7_01_s1",
+          "prompt": "You hear no footsteps—only the faint hiss of a massive steel edge parting fog. Whether it is Jūzō Biwa's crimson-stained cleaver, Zabuza Momochi's Silent Killing, or the lone monument above the Great Naruto Bridge guarded by Suigetsu's rival gaze, how do you claim Kubikiribōchō?",
+          "choices": [
+            {
+              "id": "duel_in_hidden_mist",
+              "label": "Read the ripple in the fog and duel the Executioner head-on (Jūzō Biwa / Zabuza Momochi)",
+              "check": {
+                "stat": "perception",
+                "dc": 28
+              },
+              "passText": "You catch the metallic scent of blood a fraction of a second before the downward cleave. Parrying the flat of Kubikiribōchō, you disarm the Demon of the Mist and lift the heavy iron-drinking blade onto your shoulder!",
+              "failText": "Silent Killing slices across your ribs before you shatter the Water Clone and wrench the cleaver free after a grueling clash.",
+              "flags": {
+                "seven_swords.kubi_claimed": true
+              },
+              "relDelta": {
+                "char_zabuza_momochi": -15,
+                "char_suigetsu_hozuki": 12
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 620,
+                "ryo": 900,
+                "rep": 18,
+                "item": "sword_kubikiribocho",
+                "tech": "tq_sw_kubi_swing"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kubikiribocho",
+                "swordKey": "kubi",
+                "note": "Claimed Kubikiribōchō (Executioner's Blade) in a Hidden Mist duel."
+              }
+            },
+            {
+              "id": "counter_ambush_water_prison",
+              "label": "Bait the Silent Killing strike with a water decoy and counter-ambush the wielder",
+              "check": {
+                "stat": "speed",
+                "dc": 27
+              },
+              "passText": "Kubikiribōchō cleaves nothing but splashing mist as you blink behind the wielder's blind spot, locking their wrist until the cleaver hits the planks.",
+              "failText": "The wielder recovers faster than expected, forcing a desperate blade-lock before you finally claim the Executioner's Blade.",
+              "flags": {
+                "seven_swords.kubi_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 600,
+                "ryo": 850,
+                "rep": 16,
+                "item": "sword_kubikiribocho",
+                "tech": "tq_sw_kubi_swing"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kubikiribocho",
+                "swordKey": "kubi",
+                "note": "Claimed Kubikiribōchō (Executioner's Blade) via counter-ambush."
+              }
+            },
+            {
+              "id": "claim_from_waves_grave",
+              "label": "[Naruto Era / With Suigetsu] Pay respects at Zabuza's grave by the Great Naruto Bridge and take up his legacy",
+              "check": {
+                "stat": "willpower",
+                "dc": 24
+              },
+              "passText": "Beside Suigetsu Hōzuki, you bow before the weathered blade planted beside Haku's mask. As you draw Kubikiribōchō from the earth, the iron hums cleanly—ready to drink once more.",
+              "failText": "Local bridge guards and wave-bandits try to stop you from disturbing the monument; you scatter them without bloodshed and carry Kubikiribōchō into the mist.",
+              "flags": {
+                "seven_swords.kubi_claimed": true,
+                "seven_swords.zabuza_honored": true
+              },
+              "relDelta": {
+                "char_suigetsu_hozuki": 20
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 580,
+                "ryo": 750,
+                "rep": 20,
+                "item": "sword_kubikiribocho",
+                "tech": "tq_sw_kubi_blood"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kubikiribocho",
+                "swordKey": "kubi",
+                "note": "Claimed Kubikiribōchō from Zabuza Momochi's grave in the Land of Waves alongside Suigetsu."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_kubikiribocho",
+            "state": "collected",
+            "description": "Kubikiribōchō is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_02_samehada",
+      "questlineId": "seven_swords_mist",
+      "chapter": 3,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword II — Samehada, the Living Shark Skin",
+      "region": "kiri",
+      "alternateRegions": [
+        "light_s"
+      ],
+      "landmark": "Tidal Sea-Caves of the Lightning-Water Strait",
+      "portrait": "char_kisame_hoshigaki",
+      "portraitSlug": "kisame",
+      "preferredPortraitSlug": "kisame",
+      "supportingPortraits": [
+        "char_kisame_hoshigaki"
+      ],
+      "timeline": "naruto",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 48,
+      "yearMax": 95,
+      "minAge": 14,
+      "swordTarget": "sword_samehada",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_samehada"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_fuguki_suikazan",
+          "name": "Fuguki Suikazan",
+          "role": "era_holder_early",
+          "activeEras": [
+            "war3",
+            "mass"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "fuguki"
+        },
+        {
+          "charId": "char_kisame_hoshigaki",
+          "name": "Kisame Hoshigaki",
+          "role": "era_holder_late",
+          "activeEras": [
+            "mass",
+            "naruto"
+          ],
+          "required": true,
+          "portraitId": "char_kisame_hoshigaki",
+          "portraitSlug": "kisame",
+          "preferredPortraitSlug": "kisame"
+        }
+      ],
+      "premise": "Inside a booming sea-cavern between Kirigakure and Southern Lightning, bandages unravel from a writhing, scaled terror. Samehada does not merely cut—it chooses its master by the taste of their chakra. To win it, you must face Fuguki Suikazan's needle-hair fortress or Kisame Hoshigaki's overwhelming shark-flood.",
+      "scenes": [
+        {
+          "id": "s7_02_s1",
+          "prompt": "Samehada shudders and purrs as your chakra flares. Across the flooded cavern, Fuguki Suikazan or Kisame Hoshigaki hefts the sentient greatsword, churning the tide into a crushing dome of water.",
+          "choices": [
+            {
+              "id": "win_samehada_favor_chakra",
+              "label": "Flood the cavern with massive, rich chakra to tempt Samehada into switching allegiance",
+              "check": {
+                "stat": "chakra_reserve",
+                "dc": 32
+              },
+              "passText": "Your chakra surges like a Tailed Beast's tide. Samehada chirps wildly, ripping free of its master's grip with barbed hilt-spikes and coiling affectionately around your arm!",
+              "failText": "Samehada greedily shaves off a third of your chakra before you overpower its wielder and wrestle the writhing blade into submission.",
+              "flags": {
+                "seven_swords.same_claimed": true,
+                "seven_swords.samehada_loyal": true
+              },
+              "relDelta": {
+                "char_kisame_hoshigaki": -10
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 740,
+                "ryo": 1100,
+                "rep": 22,
+                "item": "sword_samehada",
+                "tech": "tq_sw_same_feast"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_samehada",
+                "swordKey": "same",
+                "note": "Earned Samehada's favor with overwhelming chakra reserves."
+              }
+            },
+            {
+              "id": "outmaneuver_shark_dance",
+              "label": "Break out of Water Prison Shark Dance with pure taijutsu that Samehada cannot absorb",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 31
+              },
+              "passText": "Starved of ninjutsu to eat, Samehada recoils as your pressurized physical strikes blast its wielder out of the water dome—leaving the shark-skin blade yours to claim!",
+              "failText": "Your lungs burn under the crushing water sphere, yet a final shattering heel-drop breaks the jutsu and wins you Samehada.",
+              "flags": {
+                "seven_swords.same_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 720,
+                "ryo": 1050,
+                "rep": 20,
+                "item": "sword_samehada",
+                "tech": "tq_sw_same_shred"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_samehada",
+                "swordKey": "same",
+                "note": "Defeated Samehada's wielder with pure physical strikes and claimed the blade."
+              }
+            },
+            {
+              "id": "sever_samehada_bond",
+              "label": "Seal the cavern's chakra currents to blind Samehada's senses and disarm its master",
+              "check": {
+                "stat": "chakra_control",
+                "dc": 30
+              },
+              "passText": "Starved of ambient chakra flow, Samehada goes sluggish in its bandages—giving you the split-second opening to sever its tether and seal it into your scroll.",
+              "failText": "The scales shred your sleeves as you clamp the sealing tags onto its hilt, finally taming the living blade.",
+              "flags": {
+                "seven_swords.same_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 700,
+                "ryo": 1000,
+                "rep": 18,
+                "item": "sword_samehada",
+                "tech": "tq_sw_same_shred"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_samehada",
+                "swordKey": "same",
+                "note": "Neutralized Samehada's chakra-sensing bond and claimed the sword."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_samehada",
+            "state": "collected",
+            "description": "Samehada is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_03_nuibari",
+      "questlineId": "seven_swords_mist",
+      "chapter": 4,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword III — Nuibari, the Sewing Needle",
+      "region": "frost",
+      "alternateRegions": [
+        "kiri"
+      ],
+      "landmark": "Wire-Laced Pine Kill-Zone of the Land of Frost",
+      "portrait": "char_zabuza_momochi",
+      "portraitSlug": "kushimaru",
+      "preferredPortraitSlug": "kushimaru",
+      "supportingPortraits": [
+        "char_zabuza_momochi"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 50,
+      "yearMax": 95,
+      "minAge": 13,
+      "swordTarget": "sword_nuibari",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_nuibari"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_kushimaru_kuriarare",
+          "name": "Kushimaru Kuriarare",
+          "role": "sword_holder",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "kushimaru"
+        }
+      ],
+      "premise": "No birds sing in the frost-rimed pines. High between the trunks gleam hair-thin steel wires strung with grisly trophies—the unmistakable handiwork of Kushimaru Kuriarare, the masked sadist who wields Nuibari.",
+      "scenes": [
+        {
+          "id": "s7_03_s1",
+          "prompt": "A high-pitched giggle echoes from the canopy as a needle-thin longsword streaks through the fog, trailing steel wire meant to stitch your squad to the tree trunks!",
+          "choices": [
+            {
+              "id": "cut_wire_net",
+              "label": "Trace the glinting tension lines and sever Kushimaru's wire-net before it tightens",
+              "check": {
+                "stat": "perception",
+                "dc": 29
+              },
+              "passText": "Your eyes catch every hair-thin filament in the frost-light. With three surgical cuts you collapse his spider-web, yank Kushimaru off his perch, and wrench Nuibari from his grasp!",
+              "failText": "Steel wire bites into your forearm before you snap the anchor line and overpower Kushimaru in close quarters.",
+              "flags": {
+                "seven_swords.nui_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 640,
+                "ryo": 920,
+                "rep": 18,
+                "item": "sword_nuibari",
+                "tech": "tq_sw_silent_step"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_nuibari",
+                "swordKey": "nui",
+                "note": "Dismantled Kushimaru Kuriarare's wire-net and claimed Nuibari."
+              }
+            },
+            {
+              "id": "counter_ambush_canopy",
+              "label": "Use Kushimaru's own thrown needle-line as a rail to blitz straight into the canopy",
+              "check": {
+                "stat": "speed",
+                "dc": 30
+              },
+              "passText": "Before Kushimaru can reel Nuibari back, you sprint along his own taut wire at blinding speed, shattering his Hunter-Nin mask and seizing the Longsword Sewing Needle mid-air!",
+              "failText": "Branches explode around you as you dodge his second skewer, finally pinning him against a frost-covered cedar to claim Nuibari.",
+              "flags": {
+                "seven_swords.nui_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 660,
+                "ryo": 950,
+                "rep": 19,
+                "item": "sword_nuibari",
+                "tech": "tq_sw_silent_step"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_nuibari",
+                "swordKey": "nui",
+                "note": "Counter-blitzed Kushimaru Kuriarare and claimed Nuibari."
+              }
+            },
+            {
+              "id": "shatter_sewing_formation",
+              "label": "Blanket the clearing in wide-area ninjutsu to burn out his hidden wire anchors",
+              "check": {
+                "stat": "ninjutsu",
+                "dc": 28
+              },
+              "passText": "Your elemental surge snaps every rigged pine in the grove, stripping Kushimaru of his terrain advantage and ending the duel in one clean stroke.",
+              "failText": "Half the forest goes up in steam and splinters, forcing Kushimaru to abandon his wires and yield Nuibari after a fierce exchange.",
+              "flags": {
+                "seven_swords.nui_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 630,
+                "ryo": 900,
+                "rep": 17,
+                "item": "sword_nuibari",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_nuibari",
+                "swordKey": "nui",
+                "note": "Destroyed Kushimaru's wire-trap clearing and claimed Nuibari."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_nuibari",
+            "state": "collected",
+            "description": "Nuibari is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_04_kabutowari",
+      "questlineId": "seven_swords_mist",
+      "chapter": 5,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword IV — Kabutowari, the Helmsplitter",
+      "region": "earth_e",
+      "alternateRegions": [
+        "rivers"
+      ],
+      "landmark": "Shattered Stone Bastion on the Earth-Rivers Frontier",
+      "portrait": "char_kisame_hoshigaki",
+      "portraitSlug": "jinin",
+      "preferredPortraitSlug": "jinin",
+      "supportingPortraits": [
+        "char_kisame_hoshigaki"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 50,
+      "yearMax": 95,
+      "minAge": 14,
+      "swordTarget": "sword_kabutowari",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_kabutowari"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_jinin_akebino",
+          "name": "Jinin Akebino",
+          "role": "sword_holder",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "jinin"
+        }
+      ],
+      "premise": "Cracked boulders and split Iwa earth-walls mark the path to an abandoned border fortress. Standing atop the rubble is Jinin Akebino, swinging the chained axe-and-hammer Kabutowari—the blunt sword said to shatter any defense ever forged.",
+      "scenes": [
+        {
+          "id": "s7_04_s1",
+          "prompt": "Jinin grins as he drops from the rampart, driving Kabutowari's axe-edge toward your guard with the massive iron hammer already cocked behind it to hammer the blade straight through!",
+          "choices": [
+            {
+              "id": "evade_exploit_recovery",
+              "label": "Refuse to block—sidestep the axe-strike and exploit the heavy hammer's recovery gap",
+              "check": {
+                "stat": "speed",
+                "dc": 29
+              },
+              "passText": "You slip aside by a hair's breadth as Kabutowari buries itself waist-deep in granite. Before Jinin can wrench the wedge free, your palm-strike sends him sprawling and the Helmsplitter is yours!",
+              "failText": "The shockwave throws you off balance, yet you weather the rubble storm and wrench Kabutowari away on his next overextended swing.",
+              "flags": {
+                "seven_swords.kabu_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 660,
+                "ryo": 960,
+                "rep": 18,
+                "item": "sword_kabutowari",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kabutowari",
+                "swordKey": "kabu",
+                "note": "Outmaneuvered Jinin Akebino's guard-shattering combo and claimed Kabutowari."
+              }
+            },
+            {
+              "id": "break_chain_link",
+              "label": "Target the leather-and-steel tether linking axe and hammer to ruin his rhythm",
+              "check": {
+                "stat": "intelligence",
+                "dc": 28
+              },
+              "passText": "You entangle the linking chain around a broken stone pillar, yanking the hammer off-line and leaving Jinin wide open to a decisive disarm!",
+              "failText": "Jinin snaps the pillar in half with raw muscle, though the tangled chain costs him the beat you need to claim Kabutowari.",
+              "flags": {
+                "seven_swords.kabu_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 650,
+                "ryo": 940,
+                "rep": 18,
+                "item": "sword_kabutowari",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kabutowari",
+                "swordKey": "kabu",
+                "note": "Disrupted Kabutowari's axe-and-hammer chain and defeated Jinin Akebino."
+              }
+            },
+            {
+              "id": "match_raw_strength",
+              "label": "Meet Jinin's brute force with overwhelming chakra-enhanced strength",
+              "check": {
+                "stat": "strength",
+                "dc": 32
+              },
+              "passText": "Stone liquefies beneath your boots as you catch the hammer-head bare-handed and flip Jinin clean over the parapet—even the Helmsplitter bows to superior might!",
+              "failText": "Your arms go numb from the impact, yet your stubborn grit breaks Jinin's stance and wins you Kabutowari.",
+              "flags": {
+                "seven_swords.kabu_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 700,
+                "ryo": 1000,
+                "rep": 20,
+                "item": "sword_kabutowari",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kabutowari",
+                "swordKey": "kabu",
+                "note": "Overpowered Jinin Akebino in a test of raw strength and claimed Kabutowari."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_kabutowari",
+            "state": "collected",
+            "description": "Kabutowari is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_05_shibuki",
+      "questlineId": "seven_swords_mist",
+      "chapter": 6,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword V — Shibuki, the Splatter Blast Sword",
+      "region": "ame",
+      "alternateRegions": [
+        "taki"
+      ],
+      "landmark": "Gunpowder-Rigged Ravine of the Rain-Waterfall Border",
+      "portrait": "char_zabuza_momochi",
+      "portraitSlug": "jinpachi",
+      "preferredPortraitSlug": "jinpachi",
+      "supportingPortraits": [
+        "char_zabuza_momochi"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 50,
+      "yearMax": 95,
+      "minAge": 14,
+      "swordTarget": "sword_shibuki",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_shibuki"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_jinpachi_munashi",
+          "name": "Jinpachi Munashi",
+          "role": "sword_holder",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "jinpachi"
+        }
+      ],
+      "premise": "Black smoke rolls through a rain-lashed ravine between Amegakure and Takigakure. Jinpachi Munashi—the unhinged fanatic who treats explosions as art—has lined the canyon walls with blast-tags and unfurled Shibuki's endless explosive scroll.",
+      "scenes": [
+        {
+          "id": "s7_05_s1",
+          "prompt": "Jinpachi cackles behind his eyepatch as Shibuki slams into the canyon floor, triggering a cascading wall of paper-bomb detonations straight toward you!",
+          "choices": [
+            {
+              "id": "douse_scroll_water",
+              "label": "Unleash a torrent of Water Style to douse Shibuki's explosive scroll before ignition",
+              "check": {
+                "stat": "ninjutsu",
+                "dc": 29
+              },
+              "passText": "A surging Water Wall drenches the unfurled paper-bomb ribbon mid-swing, smothering the blast-chain so you can rush through the steam and seize Shibuki!",
+              "failText": "Half the tags still detonate in scalding mist, yet the dampened scroll buys you the opening to disarm Jinpachi.",
+              "flags": {
+                "seven_swords.shibuki_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 660,
+                "ryo": 960,
+                "rep": 18,
+                "item": "sword_shibuki",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_shibuki",
+                "swordKey": "shibuki",
+                "note": "Doused Jinpachi Munashi's explosive scroll with Water Style and claimed Shibuki."
+              }
+            },
+            {
+              "id": "snipe_ignition_seal",
+              "label": "Pinpoint the master ignition seal on Shibuki's scroll-drum and snipe it mid-swing",
+              "check": {
+                "stat": "perception",
+                "dc": 30
+              },
+              "passText": "Your chakra-infused senbon nails the drum's release latch, jamming the paper-feed and turning Jinpachi's deadliest swing into dead weight—you disarm him cleanly!",
+              "failText": "A secondary blast singes your cloak, yet the jammed scroll forces Jinpachi into a losing steel-on-steel clash.",
+              "flags": {
+                "seven_swords.shibuki_claimed": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 680,
+                "ryo": 980,
+                "rep": 19,
+                "item": "sword_shibuki",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_shibuki",
+                "swordKey": "shibuki",
+                "note": "Jammed Shibuki's ignition drum and defeated Jinpachi Munashi."
+              }
+            },
+            {
+              "id": "endure_blast_disarm",
+              "label": "Charge straight through the shockwave's dead-zone and disarm Jinpachi at point-blank range",
+              "check": {
+                "stat": "stamina",
+                "dc": 31
+              },
+              "passText": "Knowing Shibuki's blast-shield leaves a thin safe-pocket right beside the hilt, you dive inside the explosion's radius and strip the Blasting Blade straight from Jinpachi's hands!",
+              "failText": "Concussive fire rattles your bones, yet your relentless advance breaks Jinpachi's nerve and wins you Shibuki.",
+              "flags": {
+                "seven_swords.shibuki_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 700,
+                "ryo": 1020,
+                "rep": 20,
+                "item": "sword_shibuki",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_shibuki",
+                "swordKey": "shibuki",
+                "note": "Charged inside Shibuki's blast pocket and claimed the sword from Jinpachi Munashi."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_shibuki",
+            "state": "collected",
+            "description": "Shibuki is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_06_kiba",
+      "questlineId": "seven_swords_mist",
+      "chapter": 7,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword VI — Kiba, the Twin Lightning Fangs",
+      "region": "hotspr",
+      "alternateRegions": [
+        "light_s",
+        "rivers"
+      ],
+      "landmark": "Thunder-Wracked Crags of the Hot Springs & Lightning Ridge",
+      "portrait": "char_mei_terumi",
+      "portraitSlug": "ameyuri",
+      "preferredPortraitSlug": "ameyuri",
+      "supportingPortraits": [
+        "char_mei_terumi",
+        "char_zabuza_momochi"
+      ],
+      "timeline": "mass",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 50,
+      "yearMax": 95,
+      "minAge": 14,
+      "swordTarget": "sword_kiba",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_kiba"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_ameyuri_ringo",
+          "name": "Ameyuri Ringo",
+          "role": "era_holder_early",
+          "activeEras": [
+            "war3",
+            "mass"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "ameyuri"
+        },
+        {
+          "charId": null,
+          "name": "Raiga Kurosuki",
+          "role": "era_holder_late",
+          "activeEras": [
+            "mass",
+            "naruto"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "raiga"
+        }
+      ],
+      "premise": "Violet lightning forks across the jagged peaks above the Land of Hot Springs. Waiting in the storm are the sharpest swords ever forged—Kiba, the Twin Lightning Fangs—wielded by the fierce prodigy Ameyuri Ringo in earlier years, or the tempestuous rogue Raiga Kurosuki in the Naruto era.",
+      "scenes": [
+        {
+          "id": "s7_06_s1",
+          "prompt": "Ozone stings your throat as twin hooked blades drink a live bolt from the clouds. Ameyuri Ringo's lethal grin—or Raiga Kurosuki's roaring Thunder Armor—flashes in the glare.",
+          "choices": [
+            {
+              "id": "ground_lightning_blades",
+              "label": "Drive Earth/Wind grounding tactics to redirect Kiba's storm bolts into the ridge",
+              "check": {
+                "stat": "chakra_control",
+                "dc": 30
+              },
+              "passText": "You channel the descending thunderbolt harmlessly into the wet basalt, robbing Kiba of its storm-charge long enough to knock both fangs free and catch them by their insulated hilts!",
+              "failText": "Static burns across your palms as you deflect the second bolt, yet you keep your footing and claim the Twin Lightning Fangs.",
+              "flags": {
+                "seven_swords.kiba_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 710,
+                "ryo": 1020,
+                "rep": 20,
+                "item": "sword_kiba",
+                "tech": "tq_sw_silent_step"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kiba",
+                "swordKey": "kiba",
+                "note": "Grounded Kiba's lightning storm and claimed the Twin Lightning Fangs."
+              }
+            },
+            {
+              "id": "duel_ameyuri_honor",
+              "label": "[War3/Mass — Ameyuri Ringo] Meet Ameyuri's fierce pride in an honorable high-speed sword duel",
+              "check": {
+                "stat": "speed",
+                "dc": 31
+              },
+              "passText": "Sparks shower the cliffside in a blinding blur of steel. As Ameyuri's incurable illness catches her breath for a split second, she laughs with genuine respect—tossing Kiba to the only rival worthy of her fangs.",
+              "failText": "Ameyuri's Lightning Fang blitz leaves scorched cuts across your guard before you finally outlast her relentless tempo and win Kiba.",
+              "flags": {
+                "seven_swords.kiba_claimed": true,
+                "seven_swords.ameyuri_respected": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 740,
+                "ryo": 1060,
+                "rep": 22,
+                "item": "sword_kiba",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kiba",
+                "swordKey": "kiba",
+                "note": "Earned Kiba from Ameyuri Ringo in an honorable storm-peak duel."
+              }
+            },
+            {
+              "id": "break_raiga_fury",
+              "label": "[Naruto Era — Raiga Kurosuki] Bait Raiga's reckless Lightning Ball fury and shatter his stance",
+              "check": {
+                "stat": "intelligence",
+                "dc": 29
+              },
+              "passText": "You lure Raiga's wild tornado-charge onto slick mud-flats where his own storm grounds against him, disarming the twin fangs before he can summon another bolt.",
+              "failText": "Raiga's thunder-clap shakes the cliff, yet a clean counter-slash separates him from Kiba amid the pouring rain.",
+              "flags": {
+                "seven_swords.kiba_claimed": true
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 700,
+                "ryo": 1000,
+                "rep": 19,
+                "item": "sword_kiba",
+                "tech": "tq_sw_blade_dance"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_kiba",
+                "swordKey": "kiba",
+                "note": "Defeated Raiga Kurosuki and claimed Kiba, the Twin Lightning Fangs."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_kiba",
+            "state": "collected",
+            "description": "Kiba is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_07_hiramekarei",
+      "questlineId": "seven_swords_mist",
+      "chapter": 8,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Sword VII — Hiramekarei, the Twin-Blade Flounder",
+      "region": "kiri",
+      "landmark": "Mizukage's Vault & Inner Courtyard of Kirigakure",
+      "portrait": "char_mei_terumi",
+      "portraitSlug": "chojuro",
+      "preferredPortraitSlug": "chojuro",
+      "supportingPortraits": [
+        "char_mei_terumi",
+        "char_gengetsu_hozuki"
+      ],
+      "timeline": "naruto",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 57,
+      "yearMax": 95,
+      "minAge": 14,
+      "swordTarget": "sword_hiramekarei",
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow"
+        ],
+        "worldLedgerNot": [
+          "mist_sword_hiramekarei"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_mangetsu_hozuki",
+          "name": "Mangetsu Hōzuki",
+          "role": "era_holder_early",
+          "activeEras": [
+            "war3",
+            "mass"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "mangetsu"
+        },
+        {
+          "charId": "char_chojuro",
+          "name": "Chōjūrō",
+          "role": "era_holder_shippuden",
+          "activeEras": [
+            "naruto"
+          ],
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "chojuro"
+        },
+        {
+          "charId": "char_mei_terumi",
+          "name": "Mei Terumī",
+          "role": "fifth_mizukage",
+          "activeEras": [
+            "naruto"
+          ],
+          "required": false,
+          "portraitId": "char_mei_terumi",
+          "portraitSlug": "mei",
+          "preferredPortraitSlug": "mei"
+        }
+      ],
+      "premise": "The last of the Seven Swords never left Kirigakure's heart. Guarded in the Mizukage's inner vault, Hiramekarei rests in the hands of Mangetsu Hōzuki during the War3/Mass era—or young Chōjūrō, loyal bodyguard to Fifth Mizukage Mei Terumī during the Shippuden Five Kage Summit and Fourth War years.",
+      "scenes": [
+        {
+          "id": "s7_07_s1",
+          "prompt": "Bandages peel away from Hiramekarei's dual-hilted frame as glowing blue chakra erupts into a colossal hammer of light. Whether you face Mangetsu Hōzuki's fluid Water-Body mastery or Chōjūrō's fierce devotion to Lady Mei, how do you claim the seventh blade?",
+          "choices": [
+            {
+              "id": "honorable_hozuki_duel_mangetsu",
+              "label": "[War3/Mass — Mangetsu Hōzuki] Meet Mangetsu in an honorable chakra-shaping duel between equals",
+              "check": {
+                "stat": "chakra_control",
+                "dc": 32
+              },
+              "passText": "Your blade clashes against Hiramekarei's glowing broadsword in a storm of spray. Impressed by your control, Mangetsu smiles and unfastens the twin hilts: 'Carry Hiramekarei to the Grand Scroll—finish our dream.'",
+              "failText": "Mangetsu's Hydrification technique slips through your first strike, yet your second chakra-pulse locks Hiramekarei down and earns his nod.",
+              "flags": {
+                "seven_swords.hira_claimed": true,
+                "seven_swords.mangetsu_blessing": true
+              },
+              "relDelta": {
+                "char_mangetsu_hozuki": 25
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 760,
+                "ryo": 1100,
+                "rep": 24,
+                "item": "sword_hiramekarei",
+                "tech": "tq_sw_mist_veil"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_hiramekarei",
+                "swordKey": "hira",
+                "note": "Won Hiramekarei from Mangetsu Hōzuki in an honorable duel."
+              }
+            },
+            {
+              "id": "duel_chojuro_shippuden",
+              "label": "[Shippuden — Chōjūrō] Test Chōjūrō's resolve in a sanctioned courtyard duel before Fifth Mizukage Mei Terumī",
+              "check": {
+                "stat": "taijutsu",
+                "dc": 31
+              },
+              "passText": "Despite his shy demeanor, Chōjūrō swings Hiramekarei's giant chakra hammer with terrifying power—yet you read the twin-hilt balance and disarm him cleanly without a scratch. Lady Mei applauds and grants you stewardship of the blade.",
+              "failText": "Hiramekarei's chakra blast hurls you across the flagstones before you rally and force Chōjūrō to yield by a hair.",
+              "flags": {
+                "seven_swords.hira_claimed": true,
+                "seven_swords.mei_sanctioned": true
+              },
+              "relDelta": {
+                "char_mei_terumi": 18,
+                "char_chojuro": 15
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 750,
+                "ryo": 1080,
+                "rep": 24,
+                "item": "sword_hiramekarei",
+                "tech": "tq_sw_mist_veil"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_hiramekarei",
+                "swordKey": "hira",
+                "note": "Earned Hiramekarei from Chōjūrō in a sanctioned Shippuden-era duel before Fifth Mizukage Mei Terumī."
+              }
+            },
+            {
+              "id": "broker_mizukage_sanction",
+              "label": "[Diplomacy] Present the other Mist blades you have recovered and broker the Mizukage's official sanction",
+              "check": {
+                "stat": "intelligence",
+                "dc": 30
+              },
+              "passText": "Seeing the legendary swords returning from rogue hands to honorable steel, Fifth Mizukage Mei Terumī—or the Mist Council—entrusts Hiramekarei to you to complete the Seven Swords Scroll.",
+              "failText": "The Mist elders demand a live demonstration of chakra-shaping before unsealing the vault; you pass their trial and claim Hiramekarei.",
+              "flags": {
+                "seven_swords.hira_claimed": true,
+                "seven_swords.kiri_sanctioned": true
+              },
+              "relDelta": {
+                "char_mei_terumi": 22
+              },
+              "rewards": {
+                "qc": 7,
+                "xp": 720,
+                "ryo": 1000,
+                "rep": 26,
+                "item": "sword_hiramekarei",
+                "tech": "tq_sw_mist_veil"
+              },
+              "worldLedger": {
+                "eventType": "mist_sword_claimed",
+                "key": "mist_sword_hiramekarei",
+                "swordKey": "hira",
+                "note": "Received Kirigakure's sanction to wield Hiramekarei."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "worldLedgerUpdates": [
+          {
+            "key": "mist_sword_hiramekarei",
+            "state": "collected",
+            "description": "Hiramekarei is in the player's possession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mq_7s_08_finale",
+      "questlineId": "seven_swords_mist",
+      "chapter": 9,
+      "totalChapters": 9,
+      "category": "legendary_hunt",
+      "title": "Second Coming of the Demon: The Seven Swords Scroll",
+      "region": "kiri",
+      "landmark": "Kirigakure Grand Sealing Hall",
+      "portrait": "char_gengetsu_hozuki",
+      "portraitSlug": "suigetsu",
+      "preferredPortraitSlug": "suigetsu",
+      "supportingPortraits": [
+        "char_gengetsu_hozuki",
+        "char_mei_terumi",
+        "char_zabuza_momochi",
+        "char_kisame_hoshigaki"
+      ],
+      "timeline": "naruto",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "yearMin": 58,
+      "yearMax": 95,
+      "minAge": 15,
+      "prerequisites": {
+        "completedQuests": [
+          "mq_7s_00_vow",
+          "mq_7s_01_kubikiribocho",
+          "mq_7s_02_samehada",
+          "mq_7s_03_nuibari",
+          "mq_7s_04_kabutowari",
+          "mq_7s_05_shibuki",
+          "mq_7s_06_kiba",
+          "mq_7s_07_hiramekarei"
+        ],
+        "worldLedgerAll": [
+          "mist_sword_kubikiribocho",
+          "mist_sword_samehada",
+          "mist_sword_nuibari",
+          "mist_sword_kabutowari",
+          "mist_sword_shibuki",
+          "mist_sword_kiba",
+          "mist_sword_hiramekarei"
+        ]
+      },
+      "actors": [
+        {
+          "charId": "char_mangetsu_hozuki",
+          "name": "Mangetsu Hōzuki",
+          "role": "dream_witness",
+          "required": false,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "mangetsu"
+        },
+        {
+          "charId": "char_suigetsu_hozuki",
+          "name": "Suigetsu Hōzuki",
+          "role": "dream_partner",
+          "required": true,
+          "portraitId": null,
+          "portraitSlug": null,
+          "preferredPortraitSlug": "suigetsu"
+        },
+        {
+          "charId": "char_mei_terumi",
+          "name": "Mei Terumī",
+          "role": "kiri_witness",
+          "required": false,
+          "portraitId": "char_mei_terumi",
+          "portraitSlug": "mei",
+          "preferredPortraitSlug": "mei"
+        }
+      ],
+      "premise": "All seven legendary swords rest across the stone altar of Kirigakure's weapon vault—Kubikiribōchō, Samehada, Nuibari, Kabutowari, Shibuki, Kiba, and Hiramekarei. The air hums with blood-iron, shark-scales, lightning, and stored chakra. Unfurling the Seven Swords Sealing Scroll, you stand on the threshold of Mangetsu and Suigetsu Hōzuki's lifelong dream.",
+      "scenes": [
+        {
+          "id": "s7_08_s1",
+          "prompt": "Your blood seals the seventh kanji onto the Grand Sealing Scroll. In a burst of mist, all seven blades answer your summoning mark. Suigetsu stares in breathless awe—and Mangetsu's legacy echoes through the hall. How do you crown the Seven Swords of the Mist?",
+          "choices": [
+            {
+              "id": "reforge_seven_swordsmen",
+              "label": "Reforge the Seven Ninja Swordsmen of the Mist under your banner and hand each blade to a worthy commander",
+              "check": {
+                "stat": "willpower",
+                "dc": 32
+              },
+              "passText": "Seven new banners rise above the mist-shrouded harbor. Under your leadership, the Seven Ninja Swordsmen of the Mist are reborn—not as bloody-handed rogues, but as the deadliest blade-order in the shinobi world!",
+              "failText": "Rivalries flare among the candidates, yet your mastery over all seven blades holds the reforged order together under your iron command.",
+              "flags": {
+                "seven_swords.finale_outcome": "reforged_order"
+              },
+              "relDelta": {
+                "char_suigetsu_hozuki": 30,
+                "char_mangetsu_hozuki": 30,
+                "char_mei_terumi": 25
+              },
+              "rewards": {
+                "qc": 12,
+                "xp": 1500,
+                "ryo": 3500,
+                "rep": 45,
+                "title": "Grandmaster of the Seven Swords",
+                "item": "seven_swords_sealing_scroll"
+              },
+              "worldLedger": {
+                "eventType": "seven_swords_scroll_completed",
+                "key": "seven_swords_order_reforged",
+                "note": "Collected all Seven Swords of the Mist and reforged the Seven Ninja Swordsmen under the player's banner."
+              }
+            },
+            {
+              "id": "sole_demon_master",
+              "label": "Keep the Grand Sealing Scroll yourself and stand as the Sole Demon Master of all Seven Blades",
+              "check": {
+                "stat": "chakra_control",
+                "dc": 34
+              },
+              "passText": "Like Mangetsu Hōzuki at the height of legend, you summon and swap between all seven blades seamlessly in a single breath—a walking armory feared from Konoha to Kumogakure.",
+              "failText": "The combined chakra weight of Samehada and Hiramekarei nearly overwhelms your seal, yet your sheer grit locks all seven blades to your will.",
+              "flags": {
+                "seven_swords.finale_outcome": "sole_demon"
+              },
+              "relDelta": {
+                "char_suigetsu_hozuki": 15,
+                "char_mangetsu_hozuki": 25
+              },
+              "rewards": {
+                "qc": 12,
+                "xp": 1600,
+                "ryo": 3200,
+                "rep": 42,
+                "title": "Second Coming of the Demon",
+                "item": "seven_swords_sealing_scroll"
+              },
+              "worldLedger": {
+                "eventType": "seven_swords_scroll_completed",
+                "key": "seven_swords_sole_demon",
+                "note": "Inscribed all Seven Swords into the Grand Sealing Scroll and claimed the title Second Coming of the Demon."
+              }
+            },
+            {
+              "id": "entrust_scroll_hozuki_kiri",
+              "label": "Hand the Grand Sealing Scroll to Suigetsu & Mangetsu to rebuild Kirigakure's pride",
+              "check": {
+                "stat": "intelligence",
+                "dc": 28
+              },
+              "passText": "Suigetsu catches the heavy scroll with a rare, genuine smile—for the first time, the Hōzuki brothers' dream is fulfilled without tragedy. Kirigakure's weapon vaults shine again as the village's greatest treasure.",
+              "failText": "Suigetsu grins mischievously as he slings the scroll over his shoulder, swearing he'll owe you a favor whenever blood hits the water.",
+              "flags": {
+                "seven_swords.finale_outcome": "hozuki_pride"
+              },
+              "relDelta": {
+                "char_suigetsu_hozuki": 40,
+                "char_mangetsu_hozuki": 40,
+                "char_mei_terumi": 30
+              },
+              "rewards": {
+                "qc": 12,
+                "xp": 1450,
+                "ryo": 3000,
+                "rep": 50,
+                "title": "Restorer of the Mist Vault",
+                "item": "hozuki_brotherhood_seal"
+              },
+              "worldLedger": {
+                "eventType": "seven_swords_scroll_completed",
+                "key": "seven_swords_kiri_restored",
+                "note": "Completed the Seven Swords Sealing Scroll and entrusted it to the Hōzuki brothers to rebuild Kirigakure's pride."
+              }
+            }
+          ]
+        }
+      ],
+      "outcomes": {
+        "possibleWorldLedgerKeys": [
+          "seven_swords_order_reforged",
+          "seven_swords_sole_demon",
+          "seven_swords_kiri_restored"
+        ],
+        "nextQuestId": null
+      }
+    }
+  ]
+}

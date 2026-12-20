@@ -998,6 +998,56 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
 .wn-b.x{width:100%;min-height:40px;text-align:center!important;align-items:center;color:var(--muted)}
 .wn-story{font-size:11.5px;color:var(--muted);border-top:1px solid #3a2f28;padding-top:7px;line-height:1.45}.wn-story b{color:var(--gold)}
 
+/* ---------- Quest Engine UI & World Map Scroll Markers (v0.5.176) ---------- */
+#hd-quests{position:relative;background:var(--card,#1b1722);color:var(--text,#f4efe6);border:1px solid rgba(255,210,90,.35);border-radius:8px;padding:4px 8px;font-size:15px;line-height:1;cursor:pointer;margin-right:4px;min-width:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center}
+#hd-quests .q-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ffd25a;color:#141016;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.q-wrap{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.q-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.q-hdr h3{margin:0;font-size:16px}
+.q-qc{background:rgba(255,210,90,.16);border:1px solid rgba(255,210,90,.45);color:#ffd25a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.q-slots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11px;color:var(--muted,#b6adbe)}
+.q-slots span{background:rgba(255,255,255,.06);border-radius:6px;padding:2px 6px}
+.q-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.q-tab{flex:1 1 auto;min-width:60px;min-height:34px;padding:5px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text,#f4efe6);font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+.q-tab.on{background:rgba(255,210,90,.2);border-color:#ffd25a;color:#ffd25a}
+.q-card{display:flex;gap:10px;align-items:flex-start;padding:10px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-sizing:border-box;max-width:100%}
+.q-card.q-gold{border-color:rgba(255,210,90,.55);background:linear-gradient(135deg,rgba(255,210,90,.09),rgba(255,255,255,.03))}
+.q-card.q-active{border-color:rgba(79,179,163,.65);background:linear-gradient(135deg,rgba(79,179,163,.12),rgba(255,255,255,.03))}
+.q-card.q-locked{opacity:.78;border-color:rgba(184,196,208,.28)}
+.q-port-box{flex:0 0 54px;width:54px;height:65px;border-radius:8px;overflow:hidden;background:#1a1520;border:1px solid rgba(255,210,90,.35);display:flex;align-items:center;justify-content:center;font-size:22px}
+.q-port-box img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.q-body{flex:1;min-width:0}
+.q-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:3px}
+.q-title{font-weight:700;font-size:13.5px;line-height:1.25;word-break:break-word}
+.q-chip{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.q-chip.gold{background:rgba(255,210,90,.2);color:#ffd25a;border:1px solid rgba(255,210,90,.5)}
+.q-chip.active{background:rgba(79,179,163,.22);color:#6de6d1;border:1px solid rgba(79,179,163,.55)}
+.q-chip.gray{background:rgba(184,196,208,.14);color:#c2ccd6;border:1px solid rgba(184,196,208,.35)}
+.q-chip.done{background:rgba(104,211,145,.18);color:#86efac;border:1px solid rgba(104,211,145,.45)}
+.q-meta{font-size:11.5px;color:var(--muted,#b6adbe);margin-bottom:4px;line-height:1.35}
+.q-desc{font-size:12px;line-height:1.4;margin-bottom:6px;color:var(--text,#f4efe6)}
+.q-lock-why{font-size:11.5px;color:#e8b4b8;background:rgba(224,32,58,.12);border-radius:6px;padding:4px 7px;margin-bottom:6px}
+.q-acts{display:flex;gap:6px;flex-wrap:wrap}
+.q-btn{min-height:36px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--text,#f4efe6);font-size:12px;font-weight:700;cursor:pointer;box-sizing:border-box}
+.q-btn.pri{background:linear-gradient(135deg,#e0a938,#b97b18);border-color:#ffd25a;color:#141016}
+.q-btn.choice{width:100%;text-align:left;min-height:44px;padding:9px 11px;margin-bottom:7px;line-height:1.35;white-space:normal}
+.q-btn.choice.awk{border-color:#e0203a;background:linear-gradient(135deg,rgba(224,32,58,.24),rgba(40,12,18,.7))}
+.q-scene-hdr{display:flex;gap:10px;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.q-scene-port{width:64px;height:77px;border-radius:10px;overflow:hidden;border:2px solid #ffd25a;flex:0 0 64px;background:#1a1520;display:flex;align-items:center;justify-content:center;font-size:26px}
+.q-scene-port img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.q-awk-box{border:1.5px solid #e0203a;background:linear-gradient(135deg,rgba(180,16,38,.28),rgba(20,8,14,.92));border-radius:10px;padding:10px;margin:8px 0 10px;box-shadow:0 0 16px rgba(224,32,58,.3)}
+.q-awk-box .q-awk-t{color:#ff6b7d;font-weight:800;font-size:13px;margin-bottom:4px;letter-spacing:.3px}
+.q-awk-box p{margin:0 0 6px;font-size:12.5px;line-height:1.45;color:#fde8eb}
+.q-awk-box .q-awk-re{font-style:italic;color:#ffd25a;font-size:12px}
+.q-res-box{border:1px solid rgba(104,211,145,.45);background:rgba(104,211,145,.1);border-radius:8px;padding:9px;margin:8px 0;font-size:12.5px;line-height:1.45}
+.q-map-marker{cursor:pointer}
+.q-map-marker:hover circle{filter:brightness(1.18)}
+.q-reg-box{margin-top:8px;padding:8px;border-radius:9px;background:rgba(255,210,90,.06);border:1px solid rgba(255,210,90,.28)}
+.q-reg-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.q-reg-item:first-of-type{border-top:none}
+.q-reg-mini{width:34px;height:41px;border-radius:6px;overflow:hidden;flex:0 0 34px;background:#1a1520;border:1px solid rgba(255,210,90,.3);display:flex;align-items:center;justify-content:center;font-size:15px}
+.q-reg-mini img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+
 /* Shindai v0.5.151 — appearance is independent from life/save state. */
 :root[data-shindai-theme="navy"]{
  color-scheme:dark;--bg:#101722;--surface:#172434;--card:#1c2a3a;--text:#f1f5fb;--muted:#a9b8cb;--border:#34495e;--accent:#65b5f2;--accent2:#61bce9;--gold:#e5be67;--gold2:#547d9d;--good:#67d8a1;--bad:#fa8492;
@@ -7770,7 +7820,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.180';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.181';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8120,6 +8170,141 @@ var SOC_ACTS=[ // k, label, kinds (c=canon, f=family, r=romance), cost: 'rel' | 
   ['compliment','🙌 Compliment','cf'],['favour','🆘 Ask a favour','cf'],['prank','😜 Prank','cf'],['apologize','🕊️ Apologize','cf'],['insult','😤 Insult','cf'],
   ['befriend','🤝 Befriend','c'],['rival','🔥 Declare rival','c'],['flirt','💘 Flirt','r'],['court','💞 Ask out','r'],['kill','🗡️ Duel to the death','c']];
 var SOC_MEAL=200,SOC_GIFT=1000;
+/* ----- v0.5.181 Extended Family & Character Profile NPC Reactions ----- */
+var SOC_BLOOD_RELS = { parent:1, child:1, sibling:1, half_sibling:1, grandparent:1, grandchild:1, great_grandparent:1, great_grandchild:1, uncle:1, aunt:1, nephew:1, niece:1, cousin:1, cousin_once_removed:1 };
+var SOC_VILLAGE_SHORT = { village_konoha:'Konoha', village_kumo:'Kumo', village_suna:'Suna', village_iwa:'Iwa', village_kiri:'Kiri', village_ame:'Ame', village_uzushio:'Uzushio', village_oto:'Oto', village_taki:'Taki', village_kusa:'Kusa' };
+var SOC_VILLAGE_FULL = { village_konoha:'Konohagakure', village_kumo:'Kumogakure', village_suna:'Sunagakure', village_iwa:'Iwagakure', village_kiri:'Kirigakure', village_ame:'Amegakure', village_uzushio:'Uzushiogakure', village_oto:'Otogakure' };
+var SOC_RIVAL_PAIRS = { 'village_konoha|village_kumo':1, 'village_konoha|village_iwa':1, 'village_konoha|village_kiri':1, 'village_konoha|village_oto':1, 'village_suna|village_iwa':1, 'village_kumo|village_iwa':1, 'village_kumo|village_kiri':1, 'village_ame|village_konoha':1, 'village_ame|village_iwa':1, 'village_ame|village_suna':1 };
+
+function socVillagePairKey(a, b){ return a < b ? (a + '|' + b) : (b + '|' + a); }
+
+function socExtendedFamilyRel(charOrId, st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st || !charOrId) return null;
+  var tid = typeof charOrId === 'string' ? charOrId : (charOrId.cid || charOrId.charId || charOrId.id);
+  if(!tid) return null;
+  if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.hasFamilyTie === 'function'){
+    try {
+      var tie = window.QBRIDGE.hasFamilyTie(st, st.myNode || 'player', tid);
+      if(tie && tie.linked) return tie;
+    } catch(e){}
+  }
+  return null;
+}
+
+function _characterProfile(st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st) return null;
+  var y = typeof curYear === 'function' ? curYear(st) : ((st.by || 62) + (st.age || 0));
+  var rogue = !!((st.rogue && (typeof st.rogue === 'boolean' ? st.rogue : !!(st.rogue.on || st.rogue.active))) || (st.flags && (st.flags.rogue || st.flags.missing_nin)) || st.rank === 'missing' || st.village === 'rogue');
+  var L = st.ledger || {};
+  var deaths = L.deaths ? Object.keys(L.deaths) : [];
+  var saved = L.savedCanon ? Object.keys(L.savedCanon).filter(function(k){ return L.savedCanon[k] && L.savedCanon[k].worldLedgerState === 'alive_saved'; }) : [];
+  var vendettas = L.vendettas ? Object.keys(L.vendettas).filter(function(k){ return L.vendettas[k] && L.vendettas[k].active; }) : [];
+  return {
+    name: st.name || 'Shinobi',
+    village: st.village || 'village_konoha',
+    villageShort: SOC_VILLAGE_SHORT[st.village] || (typeof vname === 'function' ? vname(st.village) : (st.village || 'Unknown')),
+    clan: st.clan || 'clanless',
+    rank: st.rank || 'genin',
+    age: st.age || 0,
+    year: y,
+    rogue: rogue,
+    bounty: (st.bounty && st.bounty.amt) || st.bountyAmt || 0,
+    rep: st.rep || 0,
+    warKills: (st.warKills || 0) + ((L.warMassacres && L.warMassacres.totalKills) || 0),
+    savedCanon: saved,
+    killedCanon: deaths,
+    activeVendettas: vendettas
+  };
+}
+
+function _npcReaction(targetOrId, st){
+  st = st || (typeof S !== 'undefined' ? S : null);
+  if(!st || !targetOrId) return { tone:'neutral', label:'Neutral', greeting:'', relMod:0, reasons:[] };
+  var prof = _characterProfile(st);
+  var who = typeof targetOrId === 'string' ? ((typeof CHAR !== 'undefined' && CHAR[targetOrId]) || { id: targetOrId, name: targetOrId }) : targetOrId;
+  var tid = who.cid || who.charId || who.id || '';
+  var n = (st.npc && st.npc[tid]) || {};
+  var rel = n.rel || 0;
+  var tVil = who.village || null;
+  var tClan = who.clan || null;
+  var reasons = [];
+  var pShort = prof.villageShort;
+  var tFull = SOC_VILLAGE_FULL[tVil] || (tVil ? tVil.replace(/^village_/, '') : 'their village');
+  var tShort = SOC_VILLAGE_SHORT[tVil] || tFull;
+
+  // 1. Active WLEDGER vendetta
+  var ven = st.ledger && st.ledger.vendettas && st.ledger.vendettas[tid];
+  if(ven && ven.active){
+    return { tone:'vendetta', label:'Hostile (Vendetta)', relMod:-8, reasons:['active_vendetta'],
+      greeting:'“You dare show your face here? I have not forgotten ' + (ven.reason || 'the blood on your hands') + '.”' };
+  }
+
+  // 2. Saved kin / saved target in WLEDGER
+  if(st.ledger && st.ledger.savedCanon){
+    var savedKeys = Object.keys(st.ledger.savedCanon);
+    for(var i = 0; i < savedKeys.length; i++){
+      var rec = st.ledger.savedCanon[savedKeys[i]];
+      if(rec && rec.worldLedgerState === 'alive_saved'){
+        var kept = rec.keepAliveNpcIds || [];
+        if(kept.indexOf(tid) >= 0 || (tClan && rec.clan === tClan)){
+          return { tone:'grateful', label:'Grateful (Saved Kin)', relMod:6, reasons:['saved_canon_kin'],
+            greeting:'“I owe you a debt that cannot be repaid in ryō. You changed fate itself for us.”' };
+        }
+      }
+    }
+  }
+
+  // 3. Extended or immediate family recognition
+  var famTie = socExtendedFamilyRel(tid, st);
+  if(famTie && famTie.linked){
+    var rLbl = famTie.label || (famTie.relation ? (famTie.relation.charAt(0).toUpperCase() + famTie.relation.slice(1)) : 'Family');
+    return { tone:'warm', label:'Family (' + rLbl + ')', relMod:5, reasons:['extended_family:' + (famTie.relation || 'kin')], familyTie: famTie,
+      greeting:'“Good to see you, ' + (prof.name.split(' ')[0]) + '. Blood binds us — ' + rLbl.toLowerCase() + ' or not, we look out for our own.”' };
+  }
+
+  // 4. Rogue / Missing-nin standing
+  if(prof.rogue && tVil && tVil !== 'rogue'){
+    return { tone:'hostile', label:'Hostile (Missing-Nin)', relMod:-6, reasons:['player_rogue'],
+      greeting:'“A missing-nin? Keep your hands clear of your pouch — ' + tFull + ' has a standing bounty on turncoats.”' };
+  }
+
+  // 5. Cross-village tension (e.g., Konoha greeting Kumo-nin)
+  if(tVil && prof.village && tVil !== prof.village && tVil !== 'none'){
+    var dipRel = (typeof wdRel === 'function') ? wdRel(tVil) : (SOC_RIVAL_PAIRS[socVillagePairKey(prof.village, tVil)] ? -10 : 10);
+    var isRival = !!SOC_RIVAL_PAIRS[socVillagePairKey(prof.village, tVil)];
+    if(dipRel <= -40){
+      return { tone:'hostile', label:'Hostile (At War)', relMod:-8, reasons:['villages_at_war', prof.village + '_vs_' + tVil],
+        greeting:'“A ' + pShort + ' shinobi? Our villages are at war — you are lucky I do not draw steel right now.”' };
+    }
+    if((isRival || dipRel < 35) && rel < 40){
+      return { tone:'cold', label:'Cold (Cross-Village)', relMod:-4, reasons:['cross_village_tension', prof.village + '_to_' + tVil],
+        greeting:'“A ' + pShort + ' shinobi? State your business quickly — ' + tFull + ' does not trade pleasantries with ' + pShort + ' outsiders.”' };
+    }
+    if(dipRel >= 50){
+      return { tone:'respectful', label:'Respectful (Allied Village)', relMod:2, reasons:['allied_village'],
+        greeting:'“Greetings from ' + tShort + ', ally of ' + pShort + '. Our villages stand together.”' };
+    }
+  }
+
+  // 6. Same clan or same village
+  if(tClan && prof.clan && tClan === prof.clan && prof.clan !== 'clanless'){
+    return { tone:'warm', label:'Warm (Same Clan)', relMod:4, reasons:['same_clan'],
+      greeting:'“Always good to speak with fellow clan kin. Keep our bloodline strong.”' };
+  }
+  if(tVil && prof.village && tVil === prof.village){
+    return { tone:'warm', label:'Friendly (Same Village)', relMod:3, reasons:['same_village'],
+      greeting:'“Good to see a fellow ' + pShort + ' shinobi. How are things holding up?”' };
+  }
+
+  return { tone:'neutral', label:'Neutral', relMod:0, reasons:['neutral'], greeting:'' };
+}
+
+window._characterProfile = _characterProfile;
+window._npcReaction = _npcReaction;
+window._socExtendedFamilyRel = socExtendedFamilyRel;
+
 function socEmo(rel,o){o=o||{};var y=curYear();if(o.emo&&o.emo.y===y)return o.emo.e;return faceEmo(rel,{dead:o.dead});}
 function socSet(o,e){o.emo={e:e,y:curYear()};}
 function socEmoChip(e){return '<span class="chip emo emo-'+e+'">'+FACE_EMO_LABEL[e]+'</span>';}
@@ -8141,8 +8326,13 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
   var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
   var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(kind==='c'?id:(who.charId||who.id)):[];
   var _wlVen=S&&S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[kind==='c'?id:(who.charId||who.id)];
+  var _famTie=kind==='c'?socExtendedFamilyRel(id):null;
+  var _famChip=(_famTie&&_famTie.linked)?'<span class="chip" style="background:rgba(120,180,255,.16);color:#9ad0ff">👪 '+esc(_famTie.label||_famTie.relation)+'</span>':'';
+  var _profRx=kind==='c'?_npcReaction(who):null;
+  var _rxColor=(_profRx&&(_profRx.tone==='hostile'||_profRx.tone==='vendetta'))?'rgba(217,83,79,.45)':(_profRx&&_profRx.tone==='cold')?'rgba(240,173,78,.45)':(_profRx&&(_profRx.tone==='warm'||_profRx.tone==='grateful'))?'rgba(92,184,92,.4)':'rgba(255,255,255,.15)';
+  var _profBox=(_profRx&&_profRx.greeting)?('<div class="card" style="margin:6px 0;padding:8px;border-color:'+_rxColor+';font-size:12px"><div style="font-weight:700;margin-bottom:2px">🧭 Reaction: '+esc(_profRx.label)+'</div><div class="muted">'+esc(_profRx.greeting)+'</div></div>'):'';
   var _wlBox=(_wlVen&&_wlVen.active||_wlRx.length)?('<div class="card" style="margin:6px 0;padding:8px;border-color:rgba(217,83,79,.4);font-size:12px">'+(_wlVen&&_wlVen.active?'<div style="color:var(--bad);font-weight:700">🩸 Active Vendetta: '+esc(_wlVen.reason)+'</div>':'')+(_wlRx.length?'<div class="muted" style="margin-top:2px">“'+esc(_wlRx[_wlRx.length-1].line)+'”</div>':'')+'</div>'):'';
-  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_wlBox+
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+_famChip+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_profBox+_wlBox+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -8153,7 +8343,7 @@ function socAct(kind,id,a){
   if(!S||!S.alive)return;
   var _who0=kind==='c'?CHAR[id]:socFam(id);
   if(_who0&&((kind==='f'&&!_who0.alive)||(window.WLEDGER&&window.WLEDGER.isDead(kind==='c'?id:(_who0.charId||_who0.id))))){toast(_who0.name+' is deceased.');return;}
-  if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend')socSet(n0,n0.rel>=30?'happy':'neutral');if(a==='rival')socSet(n0,'angry');return;}
+  if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend'){var _rx0=_npcReaction(_who0);if(_rx0&&_rx0.relMod){n0.rel=clamp((n0.rel||0)+_rx0.relMod,-100,100);}if(_rx0&&(_rx0.tone==='cold'||_rx0.tone==='hostile'||_rx0.tone==='vendetta')){socSet(n0,_rx0.tone==='cold'?'neutral':'angry');if(_rx0.greeting)log('🧭 '+_who0.name+' ('+_rx0.label+'): '+_rx0.greeting.replace(/^“|”$/g,''),'bad');}else{socSet(n0,n0.rel>=30?'happy':'neutral');}}if(a==='rival')socSet(n0,'angry');return;}
   if(kind==='c'&&a==='court'){courtChar(id);return;}
   var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,nm=who.name.split(' ')[0],line='',hk=(kind==='c'&&who.hooks)||{};
   if(kind==='c'&&!charMeetable(who)){toast(who.name+' is not around this year.');return;}
@@ -8178,7 +8368,7 @@ function socAct(kind,id,a){
   if(line)queueModal({title:who.name,html:'<div class="soc-h">'+_ap+'<div class="mt" style="margin:0">'+esc(line)+'</div></div>',choices:[{text:'OK'}]});
 }
 /* romance is only with the opposite sex (platonic options stay open to anyone) */
-var _socCourtable=courtable; courtable=function(x){return !!x&&sexOf(x)!==S.sex&&_socCourtable(x);};
+var _socCourtable=courtable; courtable=function(x){if(!x||sexOf(x)===S.sex)return false;var ft=socExtendedFamilyRel(x);if(ft&&ft.linked&&SOC_BLOOD_RELS[ft.relation])return false;return _socCourtable(x);};
 /* family grief: when someone in the family dies, the rest of the family is sad that year */
 var _socFD=famDeath; famDeath=function(f){var r=_socFD.apply(this,arguments);try{S.family.forEach(function(o){if(o!==f&&o.alive)socSet(o,'sad');});if(S.partner&&S.partner.alive)socSet(S.partner,'sad');S.griefY=curYear();}catch(e){}return r;};
 /* ----- canon characters as your family ----- */
@@ -8220,7 +8410,7 @@ function socAllianceSpouse(cl){
   log('💍 The '+c.name+' clan accepted the alliance; a match will be arranged when someone in your family comes of age.','info');S.flags.allianceDue=cl;return null;}
 if(typeof kpAct==='function'){var _socKP=kpAct;kpAct=function(id,act){var before=S?S.ryo:0;var r=_socKP.apply(this,arguments);try{if(act==='marry'&&S&&S.ryo<before)socAllianceSpouse(id);}catch(e){}return r;};}
 /* ----- People tab: faces, emotions and one Interact button per person ----- */
-function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);var pTarget=kind==='c'?(CHAR[o.cid]||o.cid):o;var face=(typeof window._portraitHTML==='function')?window._portraitHTML(pTarget,{dead:o.alive===false}):'';return {face:face,chip:o.alive===false?'':socEmoChip(e)};}
+function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);var pTarget=kind==='c'?(CHAR[o.cid]||o.cid):o;var face=(typeof window._portraitHTML==='function')?window._portraitHTML(pTarget,{dead:o.alive===false}):'';var ft=kind==='c'?socExtendedFamilyRel(o.cid):null;var fc=(ft&&ft.linked)?' <span class="chip" style="background:rgba(120,180,255,.16);color:#9ad0ff">👪 '+esc(ft.label||ft.relation)+'</span>':'';return {face:face,chip:(o.alive===false?'':socEmoChip(e))+fc};}
 
 /* ---------- v0.3.0 progression: Jōnin needs merit (A/S-rank missions or war victories); every mission shows its briefing before you accept ---------- */
 function jonMerit(){var J=RANK_RULES.jonin,m=S.missions||{},as=(m.A||0)+(m.S||0),war=S.warMerit||0;return {as:as,war:war,ok:as>=J.meritAS||war>=J.meritWar};}
@@ -8340,21 +8530,27 @@ function wdMapSVG(sel){
   Object.keys(WR_CAP).forEach(function(v){var c=WR_CAP[v],V=VILLAGES[v]||{},me=v===S.village;if(v==='village_uzushio'&&uzFallen()){h+='<text x="'+c[0]+'" y="'+(c[1]+4)+'" font-size="10" text-anchor="middle" fill="#6a625c" stroke="#efe3c8" stroke-width="1.2" paint-order="stroke">★</text><text x="'+c[0]+'" y="'+(c[1]-6)+'" font-size="7" font-weight="700" fill="#ddd" text-anchor="middle" stroke="#1d1510" stroke-width="2.4" paint-order="stroke">Uzushio (ruins)</text>';return;}
     h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(me?4.2:3)+'" fill="'+(me?'#ffd25a':'#ff8a1a')+'" stroke="#111" stroke-width="1.1"/>'+
       '<text x="'+c[0]+'" y="'+(c[1]-6)+'" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle" stroke="#1d1510" stroke-width="2.4" paint-order="stroke">'+esc(V.s||'')+'</text>';});
+  var qm=window.ShinobiLife&&ShinobiLife.quests?ShinobiLife.quests.mapMarkers():{};
+  WR.forEach(function(r){var m=qm[r[0]];if(!m)return;var x=r[6][0],y=r[6][1]+8,gold=m.tier==='gold';
+    h+='<g class="q-map-marker '+(gold?'q-marker-gold':'q-marker-gray')+'" data-qreg="'+r[0]+'" role="button" aria-label="'+esc(r[1])+' quests"><circle cx="'+x+'" cy="'+y+'" r="8.5" fill="'+(gold?'#ffd25a':'#b8c4d0')+'" stroke="#141016" stroke-width="1.5"/><text x="'+x+'" y="'+(y+3.2)+'" font-size="9" text-anchor="middle">📜</text></g>';});
   return h+'</svg>';}
 function wdRegionInfo(id){var w=wdEnsure(),r=WR.filter(function(x){return x[0]===id;})[0];if(!r)return '';var o=w.own[r[0]]||'none',st=o!=='none'&&o!==S.village?wdStatus(o):null;
   var pv=WR_PROV.filter(function(q){return q[0]===id;}),cur=WR_PROV[+WDV.pv];cur=cur&&cur[0]===id?cur:null;
-  return '<div class="card"><b>'+(cur&&cur[1]!==r[1]?esc(cur[1])+' Province</b> <span class="muted">in '+esc(r[1])+'</span>':esc(r[1])+'</b>')+' <span class="chip">'+(WR_TER[r[4]]||'')+' '+r[4]+'</span><div class="muted">Land of '+esc(r[2])+' · held by '+(o==='none'?(r[0]==='uzu'?'nobody (ruins)':'no hidden village (independent land)'):esc(vname(o)))+(o===S.village?' (your village)':'')+(r[3]!==o?' · originally '+esc(vname(r[3])):'')+'</div>'+(st?'<div class="muted">Relations: <span class="chip '+st[1]+'">'+st[0]+'</span> '+Math.round(wdRel(o))+'</div>':'')+(pv.length>1?'<div class="muted">Provinces: '+pv.map(function(q){return esc(q[1]);}).join(' · ')+'</div>':'')+'</div>';}
+  var qHtml=(window.ShinobiLife&&ShinobiLife.quests)?ShinobiLife.quests.regionQuestsHTML(r[0]):'';
+  return '<div class="card"><b>'+(cur&&cur[1]!==r[1]?esc(cur[1])+' Province</b> <span class="muted">in '+esc(r[1])+'</span>':esc(r[1])+'</b>')+' <span class="chip">'+(WR_TER[r[4]]||'')+' '+r[4]+'</span><div class="muted">Land of '+esc(r[2])+' · held by '+(o==='none'?(r[0]==='uzu'?'nobody (ruins)':'no hidden village (independent land)'):esc(vname(o)))+(o===S.village?' (your village)':'')+(r[3]!==o?' · originally '+esc(vname(r[3])):'')+'</div>'+(st?'<div class="muted">Relations: <span class="chip '+st[1]+'">'+st[0]+'</span> '+Math.round(wdRel(o))+'</div>':'')+(pv.length>1?'<div class="muted">Provinces: '+pv.map(function(q){return esc(q[1]);}).join(' · ')+'</div>':'')+qHtml+'</div>';}
 function wdTabsHTML(t){var tabs=[['map','🗺️ Map'],['rel','🤝 Villages'],['war','⚔️ Wars']];if(wdIsKage())tabs.push(['forces','🛡️ Forces']);return '<div class="cb-tabs">'+tabs.map(function(x){return '<button class="cb-tab'+(t===x[0]?' on':'')+'" data-wdt="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 var WDV={t:'map',sel:null};
-function worldModal(t){if(!HEADLESS&&typeof wsOn==='function'&&wsOn()){if(t==='rel'&&typeof gwClanRelModal==='function'){gwClanRelModal();return;}if(typeof gwOpen==='function'){gwOpen();return;}}wdEnsure();WDV.t=t||WDV.t||'map';modalOn=true;wdDraw();}
+function worldModal(t){if(!HEADLESS&&typeof wsOn==='function'&&wsOn()){if(t==='rel'&&typeof gwClanRelModal==='function'){gwClanRelModal();return;}if(typeof gwOpen==='function'){gwOpen();return;}}wdEnsure();WDV.t=t||WDV.t||'map';modalOn=true;wdDraw();if(window.ShinobiLife&&ShinobiLife.quests&&!ShinobiLife.quests.allQuests().length){ShinobiLife.quests.loadAllForCurrentEra().then(function(){if(modalOn&&WDV.t==='map')wdDraw();});}}
 function wdDraw(){
   var w=wdEnsure(),t=WDV.t,h='<h3>🗺️ The shinobi world · Year '+curYear()+'</h3>'+wdTabsHTML(t);
-  if(t==='map'){h+=wdMapSVG(WDV.sel)+'<div class="wd-leg">'+Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;}).map(function(v){return '<span><i style="background:'+WR_COL[v]+'"></i>'+esc((VILLAGES[v]||{}).s||v)+' '+wdRegionsOf(v).length+'</span>';}).join('')+'<span><i style="background:#ff8a1a;border-radius:50%"></i>hidden village</span><span><i style="background:#e0203a"></i>your wars</span><span><i style="background:#f0a020"></i>other wars</span><span><i style="background:#ff6a1a"></i>World War</span></div>'+(WDV.sel?wdRegionInfo(WDV.sel):'<div class="muted">Tap a region for details.</div>');}
+  if(t==='map'){h+=wdMapSVG(WDV.sel)+'<div class="wd-leg">'+Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;}).map(function(v){return '<span><i style="background:'+WR_COL[v]+'"></i>'+esc((VILLAGES[v]||{}).s||v)+' '+wdRegionsOf(v).length+'</span>';}).join('')+'<span><i style="background:#ff8a1a;border-radius:50%"></i>hidden village</span><span><i style="background:#e0203a"></i>your wars</span><span><i style="background:#f0a020"></i>other wars</span><span><i style="background:#ff6a1a"></i>World War</span><span><i style="background:#ffd25a;border-radius:50%"></i>Quest (gold)</span><span><i style="background:#b8c4d0;border-radius:50%"></i>Quest (locked)</span></div>'+(WDV.sel?wdRegionInfo(WDV.sel):'<div class="muted">Tap a region for details.</div>');}
   if(t==='rel')h+=wdRelHTML();
   if(t==='war')h+=wdWarHTML();
   if(t==='forces')h+=wdForcesHTML();
   h+='<button class="btn" id="wd-x" style="margin-top:8px">Close</button>';
   $('mbox').innerHTML=h;$('modal').classList.add('on');
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qreg]'),function(b){b.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();WDV.sel=b.getAttribute('data-qreg');WDV.pv=null;wdDraw();};});
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qopen]'),function(b){b.onclick=function(){var qid=b.getAttribute('data-qopen');if(window.ShinobiLife&&ShinobiLife.quests)ShinobiLife.quests.openQuest(qid);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-wdt]'),function(b){b.onclick=function(){WDV.t=b.getAttribute('data-wdt');wdDraw();};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-wr]'),function(b){b.onclick=function(){WDV.sel=b.getAttribute('data-wr');WDV.pv=b.getAttribute('data-pv');wdDraw();};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-wd]'),function(b){b.onclick=function(){var p=b.getAttribute('data-wd').split('|');wdAct(p[0],p[1],p[2]);};});
@@ -12349,12 +12545,14 @@ function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)re
     m.scrollTop=0;};});}
 function mnHeader(){var wk=$('wd-kage');if(wk&&wk.querySelectorAll)Array.prototype.forEach.call(wk.querySelectorAll('button'),function(b){if(/Map\s*$/.test(b.textContent||''))b.style.display='none';});
 var mb=$('menu-btn');if(!mb||!mb.insertAdjacentHTML||!S)return;
+  if(!$('hd-quests')){mb.insertAdjacentHTML('beforebegin','<button id="hd-quests" aria-label="Quest Journal" title="Quest Journal">📜</button>');}
   if(!$('hd-map')){mb.insertAdjacentHTML('beforebegin','<button id="hd-map" aria-label="World map" title="World map">🗺️</button>');}
+  var qb=$('hd-quests');if(qb)qb.onclick=function(){if(!modalOn&&window.ShinobiLife&&ShinobiLife.quests)ShinobiLife.quests.openJournal();};
   var hr=$('hryo');if(hr&&!hr.querySelector('.hr-r')){var t=(hr.textContent||'').split(' · ');if(t.length>1)hr.innerHTML='<span class="hr-r">'+esc(t[0])+'</span><span class="hr-c">'+esc(t.slice(1).join(' '))+'</span>';}
   var xn=document.querySelector('#bars .xpnext');if(xn){xn.classList.toggle('mn-open',!!MN.xo);xn.onclick=function(){MN.xo=!MN.xo;xn.classList.toggle('mn-open',MN.xo);};}
   var b=$('hd-map');if(b)b.onclick=function(){if(!modalOn&&typeof worldModal==='function')worldModal('map');};}
 function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$('m-close');if(!cl)return;
-  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-ru','m-bb','m-srk','m-sw','m-jin','m-bj']],['coll','🖼️ Collections',['m-ach','m-grave','m-jgal','m-gal']]];
+  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-quests','m-ru','m-bb','m-srk','m-sw','m-jin','m-bj']],['coll','🖼️ Collections',['m-ach','m-grave','m-jgal','m-gal']]];
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
@@ -19275,6 +19473,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
     if(z>2.8&&wild)txt(b[1],x,yy+16,'700 10px Georgia,serif',b[4],3,wild?1:0.7);});}
   // home star
   if(ST&&S){if(homeEmb){txt('★',homeEmb[0]+homeEmb[2]*0.72,homeEmb[1]-homeEmb[2]*0.72,'900 '+(z>1.9?16:13)+'px sans-serif','#ffd25a',3);}else{var h=g.byId[gwHome()];if(h){var hx=SX(h.cx),hy=SY(h.cy);txt('★',hx+(z>1.9?16:0),hy-(z>1.9?18:9),'900 '+(z>1.9?18:14)+'px sans-serif','#ffd25a',3);}}}
+  if(AN)gwSyncQuestPins(SX,SY,W,H);
   return anim;}
 /* cached static layer (ocean, land, borders, crests, labels) with a margin; pans blit it, pinches scale it, idle re-renders it */
 function gwFrame(now){var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
@@ -19300,12 +19499,18 @@ var GW_CSS='#gw-ov{position:fixed;inset:0;z-index:200;background:#0c1118;display
  '.gw-tier{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;color:#120c08;margin-left:4px}.gw-rel{display:inline-block;padding:2px 9px;border-radius:9px;font-weight:700;font-size:12px}'+
  '.gw-rel.War{background:#8a1a1a;color:#fff}.gw-rel.Feud{background:#a8481a;color:#fff}.gw-rel.Truce{background:#4a4a3a;color:#eee}.gw-rel.Ally{background:#2a6a3a;color:#fff}.gw-rel.Vassal{background:#2a4a7a;color:#fff}.gw-rel.Own{background:#c99a3a;color:#120c08}'+
  '.gw-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gw-acts button{min-height:48px;border-radius:10px;border:1px solid #8a6a2a;background:#2a1d12;color:#f3e6c8;font-weight:700;font-size:14px}.gw-acts button.red{background:#7a1a14;border-color:#c0402a}.gw-acts button[disabled]{opacity:.45}.gw-acts small{display:block;font-weight:400;font-size:10.5px;color:#d8c7a0;opacity:.85}'+
- '.gw-note{font-size:12px;color:#c8b48c;margin-top:8px}';
+ '.gw-note{font-size:12px;color:#c8b48c;margin-top:8px}'+
+ '.gw-top,.gw-zoom,.gw-zl{z-index:5}.gw-sheet{z-index:10}'+
+ '#gw-qpins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}'+
+ '.gw-qpin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:2px solid #141016;box-shadow:0 2px 8px rgba(0,0,0,.6);padding:0}'+
+ '.gw-qpin.q-marker-gold{background:radial-gradient(circle at 35% 30%,#fff0a6,#ffd25a 60%,#b88218);color:#141016}'+
+ '.gw-qpin.q-marker-gray{background:radial-gradient(circle at 35% 30%,#e2eaf2,#b8c4d0 65%,#7a8896);color:#141016}'+
+ '.gw-qpin .gw-qc{position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;border-radius:999px;background:#141016;color:#ffd25a;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid #ffd25a}';
 function gwUI(){if(document.getElementById('gw-ov'))return;var st=document.createElement('style');st.textContent=GW_CSS;document.head.appendChild(st);
-  var d=document.createElement('div');d.id='gw-ov';d.innerHTML='<canvas id="gw-cv"></canvas><div class="gw-top"><button class="gw-b" id="gw-x" aria-label="Close map">✕</button><div class="gw-ttl" id="gw-ttl"></div><button class="gw-b" data-gwt="rel" title="Villages">🤝</button><button class="gw-b" data-gwt="war" title="Wars">⚔️</button><button class="gw-b" data-gwt="forces" id="gw-forces" title="Forces">🛡️</button></div>'+
+  var d=document.createElement('div');d.id='gw-ov';d.innerHTML='<canvas id="gw-cv"></canvas><div id="gw-qpins"></div><div class="gw-top"><button class="gw-b" id="gw-x" aria-label="Close map">✕</button><div class="gw-ttl" id="gw-ttl"></div><button class="gw-b" id="gw-quests" aria-label="Quest Journal" title="Quest Journal">📜</button><button class="gw-b" data-gwt="rel" title="Villages">🤝</button><button class="gw-b" data-gwt="war" title="Wars">⚔️</button><button class="gw-b" data-gwt="forces" id="gw-forces" title="Forces">🛡️</button></div>'+
     '<div class="gw-zoom"><button class="gw-b" id="gw-zi" aria-label="Zoom in">+</button><button class="gw-b" id="gw-zo" aria-label="Zoom out">−</button><button class="gw-b" id="gw-zr" aria-label="Reset view">⌖</button></div><div class="gw-zl"><span id="gw-zl">1.0x</span> · pinch / scroll to zoom · tap a tile</div><div class="gw-sheet" id="gw-sheet"></div>';
   document.body.appendChild(d);var cv=document.getElementById('gw-cv');GWV.cv=cv;GWV.ctx=cv.getContext('2d');GWV.zl=document.getElementById('gw-zl');
-  document.getElementById('gw-x').onclick=function(){gwClose();};
+  document.getElementById('gw-x').onclick=function(){gwClose();};var gq=document.getElementById('gw-quests');if(gq)gq.onclick=function(){gwClose(true);if(window.ShinobiLife&&ShinobiLife.quests)ShinobiLife.quests.openJournal();};
   document.getElementById('gw-zi').onclick=function(){gwZoomTo(GWV.s*1.6);};document.getElementById('gw-zo').onclick=function(){gwZoomTo(GWV.s/1.6);};document.getElementById('gw-zr').onclick=function(){gwReset(true);};
   Array.prototype.forEach.call(d.querySelectorAll('[data-gwt]'),function(b){b.onclick=function(){var t=b.getAttribute('data-gwt');gwClose(true);if(t==='rel'&&gwWS()){gwClanRelModal();return;}if(typeof worldModal==='function')worldModal(t);};});
   window.addEventListener('resize',function(){if(GWV.open)gwSize();});
@@ -19330,6 +19535,36 @@ function gwZoomTo(ns){var cx=(GWV.cw/2-GWV.ox)/GWV.s,cy=(GWV.ch*0.42-GWV.oy)/GWV
 function gwReset(anim){var h=GW.byId[gwHome()]||{cx:GW_W/2,cy:GW_H/2},ns=GWV.fit*1.8;if(anim)gwAnimTo(ns,h.cx,h.cy);else{GWV.s=gwClampS(ns);GWV.ox=GWV.cw/2-h.cx*GWV.s;GWV.oy=GWV.ch*0.42-h.cy*GWV.s;gwClampO();GWV.dirty=1;}}
 function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GWV.sel=null;gwSheet();GWV.dirty=1;return;}GWV.sel=t.id;gwSheet();GWV.dirty=1;
   var sy=t.cy*GWV.s+GWV.oy;if(sy>GWV.ch*0.38)gwAnimTo(Math.max(GWV.s,GWV.fit*2.2),t.cx,t.cy,300);}
+function gwSyncQuestPins(SX,SY,W,H){
+  var box=typeof document!=='undefined'&&document.getElementById('gw-qpins');if(!box)return;
+  if(!window.ShinobiLife||!ShinobiLife.quests||typeof WR==='undefined'){box.innerHTML='';return;}
+  var qm=ShinobiLife.quests.mapMarkers(),html='';
+  WR.forEach(function(r){
+    var m=qm[r[0]];if(!m)return;
+    var x=SX(r[6][0]*GW_K),y=SY(r[6][1]*GW_K);
+    if(x<18||y<18||x>W-18||y>H-18)return;
+    var gold=m.tier==='gold';
+    html+='<button type="button" class="gw-qpin q-map-marker '+(gold?'q-marker-gold':'q-marker-gray')+'" data-qreg="'+r[0]+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px" aria-label="'+esc(r[1])+' quests" title="'+esc(r[1])+': '+m.count+' quest(s)">📜'+(m.count>1?'<span class="gw-qc">'+m.count+'</span>':'')+'</button>';
+  });
+  if(box._last!==html){
+    box._last=html;box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-qreg]'),function(b){
+      b.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();gwOpenQuestRegionSheet(b.getAttribute('data-qreg'));};
+    });
+  }
+}
+function gwOpenQuestRegionSheet(regId){
+  var el=typeof document!=='undefined'&&document.getElementById('gw-sheet');if(!el||!window.ShinobiLife||!ShinobiLife.quests)return;
+  var r=(typeof WR!=='undefined'?WR:[]).filter(function(x){return x[0]===regId;})[0];
+  var name=r?r[1]:regId;
+  var h='<div class="gw-grab"></div><div class="gw-hd"><div><b>📜 '+esc(name)+'</b><small>World Map Quest Markers</small></div><button class="gw-b gw-x" id="gw-sx" aria-label="Close">✕</button></div>'+
+    ShinobiLife.quests.regionQuestsHTML(regId);
+  el.innerHTML=h;el.classList.add('on');
+  var sx=document.getElementById('gw-sx');if(sx)sx.onclick=function(){el.classList.remove('on');};
+  Array.prototype.forEach.call(el.querySelectorAll('[data-qopen]'),function(b){
+    b.onclick=function(){var qid=b.getAttribute('data-qopen');gwClose(true);ShinobiLife.quests.openQuest(qid);};
+  });
+}
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();
   var sid=(S.name||'')+'|'+S.by+'|'+(S.clan||'')+'|'+(S.village||'');if(!GWV.inited||GWV.sid!==sid){GWV.inited=1;GWV.sid=sid;GWV.sel=null;GWV.flash=null;gwReset(false);}
   gwRecolor();
@@ -23566,6 +23801,21 @@ skillsTab = function () {
    Exposed via window.ShinobiLife.portraitFor(charOrId, year) for Relationships, Rogue & Quests. */
 (function(){
   var P_SINGLE = {
+    char_karui: 'karui',
+    char_omoi: 'omoi',
+    char_samui: 'samui',
+    char_mabui: 'mabui',
+    char_c_kumo: 'c-kumo',
+    char_yura: 'yura',
+    char_maki_suna: 'maki-suna',
+    char_izumo_kamizuki: 'izumo',
+    char_kotetsu_hagane: 'kotetsu',
+    char_raido_namiashi: 'raido',
+    char_aoba_yamashiro: 'aoba',
+    char_ensui_nara: 'ensui',
+    char_dosu_kinuta: 'dosu',
+    char_zaku_abumi: 'zaku',
+    char_kin_tsuchi: 'kin-tsuchi',
     char_a_yotsuki: 'a-fourth',
     char_akatsuchi: 'akatsuchi',
     char_baki: 'baki',
@@ -23741,6 +23991,33 @@ skillsTab = function () {
 
   /* Exact normalized full canon name -> char_* ID (never loose first-name matching so procedural NPCs stay clean) */
   var P_NAME = {
+    'karui': 'char_karui',
+    'omoi': 'char_omoi',
+    'samui': 'char_samui',
+    'mabui': 'char_mabui',
+    'c': 'char_c_kumo',
+    'shee': 'char_c_kumo',
+    'c kumo': 'char_c_kumo',
+    'shee kumo': 'char_c_kumo',
+    'yura': 'char_yura',
+    'maki': 'char_maki_suna',
+    'maki suna': 'char_maki_suna',
+    'izumo': 'char_izumo_kamizuki',
+    'izumo kamizuki': 'char_izumo_kamizuki',
+    'kotetsu': 'char_kotetsu_hagane',
+    'kotetsu hagane': 'char_kotetsu_hagane',
+    'raido': 'char_raido_namiashi',
+    'raido namiashi': 'char_raido_namiashi',
+    'aoba': 'char_aoba_yamashiro',
+    'aoba yamashiro': 'char_aoba_yamashiro',
+    'ensui': 'char_ensui_nara',
+    'ensui nara': 'char_ensui_nara',
+    'dosu': 'char_dosu_kinuta',
+    'dosu kinuta': 'char_dosu_kinuta',
+    'zaku': 'char_zaku_abumi',
+    'zaku abumi': 'char_zaku_abumi',
+    'kin tsuchi': 'char_kin_tsuchi',
+    'kin': 'char_kin_tsuchi',
     'a fourth raikage': 'char_a_yotsuki',
     'akatsuchi': 'char_akatsuchi',
     'baki': 'char_baki',
@@ -27267,6 +27544,3195 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   if (window.ShinobiLife) window.ShinobiLife.ledger = WL_API;
 })();
 
+/* ---------- Shindai Quest Engine Phase 1 (v0.5.176) ----------
+   Lazy-loaded timeline packs (quests/*.json), save-safe S.quests & S.qCredits,
+   once-only reward ledger, anti-softlock guard, clean pacing caps,
+   dynamic mid-quest awakenings (AWK-01), World Map scroll markers & mobile Journal UI. */
+(function(){
+  var Q_VER = 1;
+  var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
+  var Q_SHOP = [
+    { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
+    { id: 'qc_ryo_stipend', name: 'Daimyō Commission Writ', cost: 6, desc: '+600 ryō & +5 Village Reputation', apply: function(s){ s.ryo=(s.ryo||0)+600; s.rep=(s.rep||0)+5; } },
+    { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
+  ];
+
+  var PACK_URLS = {
+    arcs_shisui: 'quests/arcs-shisui.json',
+    pinnacles: 'quests/pinnacles.json',
+    board: 'quests/board.json',
+    ws: 'quests/ws.json',
+    found: 'quests/found.json',
+    ww1: 'quests/ww1.json',
+    ww2: 'quests/ww2.json',
+    war3: 'quests/war3.json',
+    mass: 'quests/mass.json',
+    naruto: 'quests/naruto.json',
+    saveable_deaths: 'quests/saveable-deaths.json',
+    mist_quests: 'quests/mist-quests.json',
+    village_quests: 'quests/village-quests.json',
+    extended_family: 'quests/extended-family.json'
+  };
+
+  var PACK_CACHE = {};
+  var PACK_INFLIGHT = {};
+  var Q_UI = { tab: 'active', activeQuestId: null, lastAwakening: null, lastOutcome: null };
+
+  function timelineIdFor(s){
+    s = s || S;
+    if(!s) return 'naruto';
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
+    if(y < 0 || (s.ws && s.ws.on && y < 0)) return 'ws';
+    if(y <= 15) return 'found';
+    if(y <= 23) return 'ww1';
+    if(y <= 51) return 'ww2';
+    if(y <= 57) return 'war3';
+    if(y <= 74) return 'mass';
+    return 'naruto';
+  }
+
+  function ensureQuests(s){
+    s = s || S;
+    if(!s) return null;
+    if(!s.quests || typeof s.quests !== 'object'){
+      s.quests = {
+        v: Q_VER,
+        active: {},
+        resolved: {},
+        flags: {},
+        claimedRewards: {},
+        awakenings: {},
+        boardYear: null,
+        boardDoneThisYear: {},
+        pendingBeats: [],
+        lastModalYear: null,
+        consequences: []
+      };
+    }
+    var q = s.quests;
+    q.v = Q_VER;
+    if(!q.active || typeof q.active !== 'object') q.active = {};
+    if(!q.resolved || typeof q.resolved !== 'object') q.resolved = {};
+    if(!q.flags || typeof q.flags !== 'object') q.flags = {};
+    if(!q.claimedRewards || typeof q.claimedRewards !== 'object') q.claimedRewards = {};
+    if(!q.awakenings || typeof q.awakenings !== 'object') q.awakenings = {};
+    if(!q.boardDoneThisYear || typeof q.boardDoneThisYear !== 'object') q.boardDoneThisYear = {};
+    if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
+    if(!Array.isArray(q.consequences)) q.consequences = [];
+    if(typeof s.qCredits !== 'number' || isNaN(s.qCredits)) s.qCredits = 0;
+    return q;
+  }
+
+  function offlineFallbackPack(key){
+    return { packId: key, quests: [], awakenings: {}, _fallback: true };
+  }
+
+  function loadPack(key){
+    if(PACK_CACHE[key]) return Promise.resolve(PACK_CACHE[key]);
+    if(PACK_INFLIGHT[key]) return PACK_INFLIGHT[key];
+    var url = PACK_URLS[key];
+    if(!url) return Promise.resolve(offlineFallbackPack(key));
+    if(typeof window !== 'undefined' && typeof window.__Q_PACK_LOADER__ === 'function'){
+      var p0 = Promise.resolve(window.__Q_PACK_LOADER__(key, url)).then(function(data){
+        PACK_CACHE[key] = data || offlineFallbackPack(key);
+        delete PACK_INFLIGHT[key];
+        return PACK_CACHE[key];
+      }, function(){
+        delete PACK_INFLIGHT[key];
+        PACK_CACHE[key] = offlineFallbackPack(key);
+        return PACK_CACHE[key];
+      });
+      PACK_INFLIGHT[key] = p0;
+      return p0;
+    }
+    if(typeof fetch !== 'function' || (typeof location !== 'undefined' && location.protocol === 'file:')){
+      PACK_CACHE[key] = offlineFallbackPack(key);
+      return Promise.resolve(PACK_CACHE[key]);
+    }
+    var p = fetch(url, { cache: 'default' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(data){
+      PACK_CACHE[key] = normalizePack(key, data); if(key === 'extended_family' || key === 'saveable_deaths') syncBridgeFromCache();
+      delete PACK_INFLIGHT[key];
+      return data;
+    }).catch(function(){
+      delete PACK_INFLIGHT[key];
+      PACK_CACHE[key] = offlineFallbackPack(key);
+      return PACK_CACHE[key];
+    });
+    PACK_INFLIGHT[key] = p;
+    return p;
+  }
+
+  function normTl(t){
+    if(!t) return t;
+    var x = String(t).toLowerCase();
+    return x === 'warring' ? 'ws' : x;
+  }
+
+  function normalizeQuestDef(q){
+    if(!q || typeof q !== 'object') return q;
+    if(!q.portrait){
+      q.portrait = q.portraitSlug || q.preferredPortraitSlug || q.portraitId || (Array.isArray(q.targetNpcIds) && q.targetNpcIds[0]) || null;
+    }
+    if(q.category === 'saveable_canon_death' || (Array.isArray(q.steps) && !Array.isArray(q.scenes))){
+      q._isSaveableDeath = true;
+      if(Array.isArray(q.steps) && !Array.isArray(q.scenes)){
+        q.scenes = q.steps.map(function(st, idx){
+          var nextId = idx < q.steps.length - 1 ? q.steps[idx + 1].id : null;
+          var choices = (st.choices || []).map(function(ch){
+            var c = Object.assign({}, ch);
+            if(nextId && !c.nextScene) c.nextScene = nextId;
+            return c;
+          });
+          return { id: st.id, title: st.title, prompt: st.prompt, choices: choices };
+        });
+      }
+    }
+    return q;
+  }
+
+  function syncBridgeFromCache(){
+    if(typeof window === 'undefined' || !window.QBRIDGE || typeof window.QBRIDGE.init !== 'function') return;
+    var opts = { ledger: window.WLEDGER, questEngine: Q_API, registerIntoQuests: false };
+    if(PACK_CACHE.extended_family) opts.familyGraph = PACK_CACHE.extended_family;
+    if(PACK_CACHE.saveable_deaths) opts.saveableDeaths = PACK_CACHE.saveable_deaths;
+    if(opts.familyGraph || opts.saveableDeaths){
+      try { window.QBRIDGE.init(opts); } catch(e){}
+    }
+  }
+
+  function normalizePack(key, data){
+    if(data && Array.isArray(data.quests)){
+      data.quests = data.quests.map(normalizeQuestDef);
+    }
+    return data;
+  }
+  function loadAllForCurrentEra(s){
+    var tl = timelineIdFor(s || S);
+    var keys = ['board', 'pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
+    if(tl === 'mass' || tl === 'naruto') keys.push('arcs_shisui');
+    return Promise.all(keys.map(loadPack)).then(function(packs){
+      return { timeline: tl, loaded: keys, count: allQuests().length };
+    });
+  }
+
+  function registerPack(key, data){
+    if(key && data){
+      PACK_CACHE[key] = normalizePack(key, data);
+      if(key === 'extended_family' || key === 'saveable_deaths') syncBridgeFromCache();
+    }
+  }
+
+  function allQuests(){
+    var out = [], seen = {};
+    Object.keys(PACK_CACHE).forEach(function(k){
+      var p = PACK_CACHE[k];
+      if(p && Array.isArray(p.quests)){
+        p.quests.forEach(function(q){
+          if(q && q.id && !seen[q.id]){ seen[q.id] = 1; out.push(q); }
+        });
+      }
+    });
+    return out;
+  }
+
+  function getQuest(id){
+    var list = allQuests();
+    for(var i = 0; i < list.length; i++) if(list[i].id === id) return list[i];
+    return null;
+  }
+
+  function getAwakeningDef(awkId){
+    var ks = Object.keys(PACK_CACHE);
+    for(var i = 0; i < ks.length; i++){
+      var p = PACK_CACHE[ks[i]];
+      if(p && p.awakenings && p.awakenings[awkId]) return p.awakenings[awkId];
+    }
+    return null;
+  }
+
+  function isPlayerRogue(s){
+    s = s || S;
+    if(!s) return false;
+    return !!((s.rogue && (typeof s.rogue === 'boolean' ? s.rogue : !!(s.rogue.on || s.rogue.active))) || (s.flags && (s.flags.rogue || s.flags.missing_nin)) || s.rank === 'missing' || s.village === 'rogue');
+  }
+
+  function isActorDead(charId, s){
+    s = s || S;
+    if(!s || !charId) return false;
+    if(s.npc && s.npc[charId] && (s.npc[charId].alive === false || s.npc[charId].dead)) return true;
+    if(s.quests && s.quests.flags && s.quests.flags['dead.' + charId]) return true;
+    if(typeof window !== 'undefined' && window.WLEDGER && typeof window.WLEDGER.isDead === 'function' && window.WLEDGER.isDead(charId)) return true;
+    return false;
+  }
+
+  function activeSlotCounts(s){
+    var q = ensureQuests(s || S);
+    var c = { main: 0, character_arc: 0, pinnacle: 0, board: 0, saveable_canon_death: 0, clan_uprising: 0, legendary_hunt: 0 };
+    if(!q) return c;
+    Object.keys(q.active).forEach(function(id){
+      var def = getQuest(id);
+      var cat = (def && def.category) || q.active[id].category || 'board';
+      if(c[cat] != null) c[cat]++;
+    });
+    return c;
+  }
+
+  function questEligibility(def, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!def || !s || !q) return { ok: false, reason: 'No active life.' };
+    if(q.active[def.id]) return { ok: false, status: 'active', reason: 'Already active.' };
+    var isBoard = def.category === 'board';
+    if(!isBoard && q.resolved[def.id]) return { ok: false, status: 'resolved', reason: 'Already completed.' };
+    var tl = timelineIdFor(s);
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
+    var ntl = normTl(tl);
+    if(def.timelines && def.timelines.map(normTl).indexOf(ntl) < 0){
+      return { ok: false, status: 'locked', reason: 'Available in ' + def.timelines.join(', ') + ' era.' };
+    }
+    if(def.timeline && normTl(def.timeline) !== ntl && !(normTl(def.timeline) === 'mass' && ntl === 'naruto' && def.arcId === 'shisui')){
+      return { ok: false, status: 'locked', reason: 'Requires ' + def.timeline + ' era.' };
+    }
+    if(def.village && s.village && s.village !== def.village){
+      return { ok: false, status: 'locked', reason: 'Requires ' + def.village.replace(/^village_/, '') + ' village affiliation.' };
+    }
+    if(def.gating && Array.isArray(def.gating.clanIds) && def.gating.clanIds.length){
+      if(def.gating.clanIds.indexOf(s.clan) < 0){
+        return { ok: false, status: 'locked', reason: 'Requires ' + def.gating.clanIds.join(' or ').replace(/clan_/g, '') + ' clan.' };
+      }
+    }
+    if(def.prerequisites){
+      if(Array.isArray(def.prerequisites.completedQuests)){
+        for(var pq = 0; pq < def.prerequisites.completedQuests.length; pq++){
+          if(!q.resolved[def.prerequisites.completedQuests[pq]]){
+            return { ok: false, status: 'locked', reason: 'Complete ' + def.prerequisites.completedQuests[pq] + ' first.' };
+          }
+        }
+      }
+      var wlEvents = (s.ledger && s.ledger.flags) || (s.quests && s.quests.flags) || {};
+      if(Array.isArray(def.prerequisites.worldLedgerNot)){
+        for(var wn = 0; wn < def.prerequisites.worldLedgerNot.length; wn++){
+          if(wlEvents[def.prerequisites.worldLedgerNot[wn]]){
+            return { ok: false, status: 'locked', reason: 'World history diverged (' + def.prerequisites.worldLedgerNot[wn] + ').' };
+          }
+        }
+      }
+      if(Array.isArray(def.prerequisites.worldLedgerAll)){
+        for(var wa = 0; wa < def.prerequisites.worldLedgerAll.length; wa++){
+          if(!wlEvents[def.prerequisites.worldLedgerAll[wa]]){
+            return { ok: false, status: 'locked', reason: 'Requires world milestone: ' + def.prerequisites.worldLedgerAll[wa] + '.' };
+          }
+        }
+      }
+    }
+    if(def.allowStranger === false || (Array.isArray(def.requiresConnection) && def.requiresConnection.length)){
+      if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.canTriggerSaveableDeath === 'function'){
+        var scdRes = window.QBRIDGE.canTriggerSaveableDeath(s, def.id, { ignoreYear: false });
+        if(!scdRes.eligible){
+          return { ok: false, status: 'locked', reason: scdRes.reason === 'no_connection_stranger_blocked' ? 'Requires family, clan, or close bond (60+).' : (scdRes.reason || 'Connection required.') };
+        }
+      }
+    }
+    if(def.yearMin != null && y < def.yearMin){
+      return { ok: false, status: 'locked', reason: 'Opens in Year ' + def.yearMin + ' (now Year ' + y + ').' };
+    }
+    if(def.yearMax != null && y > def.yearMax){
+      return { ok: false, status: 'locked', reason: 'Era window closed (Year ' + def.yearMax + ').' };
+    }
+    if(def.minAge != null && (s.age || 0) < def.minAge){
+      return { ok: false, status: 'locked', reason: 'Requires Age ' + def.minAge + '+ (now ' + (s.age || 0) + ').' };
+    }
+    if(def.minLevel != null && (s.level || 1) < def.minLevel){
+      return { ok: false, status: 'locked', reason: 'Requires Level ' + def.minLevel + '+ (now ' + (s.level || 1) + ').' };
+    }
+    if(def.requiresQuest && !q.resolved[def.requiresQuest]){
+      return { ok: false, status: 'locked', reason: 'Complete ' + def.requiresQuest + ' first.' };
+    }
+    if(def.requiresLoyal && isPlayerRogue(s)){
+      return { ok: false, status: 'locked', reason: 'Requires loyal village standing.' };
+    }
+    if(def.clanOrKg){
+      var hasClan = def.clanOrKg.clan && s.clan === def.clanOrKg.clan;
+      var hasKg = def.clanOrKg.kg && s.kg && s.kg[def.clanOrKg.kg];
+      if(!hasClan && !hasKg){
+        return { ok: false, status: 'locked', reason: 'Requires Uchiha bloodline or Sharingan.' };
+      }
+    }
+    if(def.minStats){
+      var sk = Object.keys(def.minStats);
+      for(var i = 0; i < sk.length; i++){
+        var k = sk[i], need = def.minStats[k], have = (s.stats && s.stats[k]) || 0;
+        if(have < need){
+          return { ok: false, status: 'locked', reason: 'Requires ' + k + ' ' + need + '+ (now ' + have + ').' };
+        }
+      }
+    }
+    if(Array.isArray(def.actors)){
+      for(var a = 0; a < def.actors.length; a++){
+        if(def.actors[a].required && isActorDead(def.actors[a].charId, s) && !def.aftermathBranch){
+          return { ok: false, status: 'locked', reason: 'Key character is deceased.' };
+        }
+      }
+    }
+    var counts = activeSlotCounts(s);
+    var cat = def.category || 'board';
+    if(Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
+      return { ok: false, status: 'capped', reason: 'Active ' + cat.replace('_', ' ') + ' slot full (' + counts[cat] + '/' + Q_CAPS[cat] + ').' };
+    }
+    return { ok: true, status: 'ready', reason: '' };
+  }
+
+  function statusOf(def, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!def || !q) return 'locked';
+    if(q.active[def.id]) return 'active';
+    if(def.category !== 'board' && q.resolved[def.id]) return 'resolved';
+    var e = questEligibility(def, s);
+    return e.ok ? 'ready' : (e.status || 'locked');
+  }
+
+  function claimRewards(questId, rewardKey, rw, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!rw || !q) return null;
+    var key = questId + ':' + rewardKey;
+    if(q.claimedRewards[key]) return { duplicate: true, key: key };
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var entry = { key: key, year: y, age: s.age || 0, qc: 0, xp: 0, ryo: 0, rep: 0, techs: [] };
+    if(rw.qc){ s.qCredits = (s.qCredits || 0) + rw.qc; entry.qc = rw.qc; }
+    if(rw.xp){
+      if(typeof addXP === 'function') addXP(rw.xp);
+      else s.xp = (s.xp || 0) + rw.xp;
+      entry.xp = rw.xp;
+    }
+    if(rw.ryo){ s.ryo = (s.ryo || 0) + rw.ryo; entry.ryo = rw.ryo; }
+    if(rw.rep){ s.rep = (s.rep || 0) + rw.rep; entry.rep = rw.rep; }
+    if(rw.tech){
+      if(!s.learned) s.learned = {};
+      if(!s.flags) s.flags = {};
+      if(!s.learned[rw.tech]){
+        s.learned[rw.tech] = 1;
+        s.flags['tech_' + rw.tech] = true;
+        entry.techs.push(rw.tech);
+      } else {
+        // Duplicate-reward guard: grant bonus XP + 1 QC instead of double-unlocking
+        s.qCredits = (s.qCredits || 0) + 1;
+        s.xp = (s.xp || 0) + 90;
+        entry.qc += 1; entry.xp += 90;
+      }
+    }
+    if(rw.title){
+      if(!s.flags) s.flags = {};
+      s.flags['title_' + questId] = rw.title;
+    }
+    q.claimedRewards[key] = entry;
+    return entry;
+  }
+
+  function applyRelDeltas(deltas, s){
+    s = s || S;
+    if(!deltas || !s) return;
+    if(!s.npc) s.npc = {};
+    Object.keys(deltas).forEach(function(cid){
+      if(!s.npc[cid]) s.npc[cid] = { rel: 0, alive: true, met: true };
+      s.npc[cid].met = true;
+      s.npc[cid].rel = Math.max(-100, Math.min(100, (s.npc[cid].rel || 0) + deltas[cid]));
+    });
+  }
+
+  function triggerAwakening(awkId, questId, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    var def = getAwakeningDef(awkId);
+    if(!def || !q) return null;
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var outcome = { id: awkId, name: def.name, mode: 'non_clan', prose: def.nonClanProse, reaction: def.shisuiReaction || '', effectText: '' };
+    if(awkId === 'AWK-01'){
+      if(!s.kg) s.kg = {};
+      if(s.clan === 'clan_uchiha' || (s.blood && s.blood.clan_uchiha)){
+        var cur = s.kg.kg_sharingan;
+        if(!cur || !cur.stage){
+          s.kg.kg_sharingan = { stage: 1, mastery: 10 };
+          outcome.mode = 'awakened_1tomoe';
+          outcome.prose = def.sensoryProse;
+          outcome.effectText = 'Awakened Sharingan (1-Tomoe) permanently!';
+        } else if(cur.stage === 1){
+          cur.stage = 2;
+          cur.mastery = Math.max(cur.mastery || 0, 30);
+          outcome.mode = 'evolved_2tomoe';
+          outcome.prose = def.evolveProse;
+          outcome.effectText = 'Sharingan evolved to 2-Tomoe!';
+        } else {
+          s.stats.genjutsu = (s.stats.genjutsu || 10) + 3;
+          s.stats.speed = (s.stats.speed || 10) + 3;
+          outcome.mode = 'already_owned_bonus';
+          outcome.prose = def.alreadyMaxProse;
+          outcome.effectText = 'Blood-Awakened Ocular Clarity (+3 Genjutsu, +3 Speed)';
+        }
+      } else {
+        s.stats.speed = (s.stats.speed || 10) + 3;
+        s.stats.taijutsu = (s.stats.taijutsu || 10) + 3;
+        outcome.mode = 'non_clan';
+        outcome.prose = def.nonClanProse;
+        outcome.effectText = 'Combat-Sharpened Reflexes (+3 Speed, +3 Taijutsu)';
+      }
+    }
+    q.awakenings[awkId] = { year: y, age: s.age || 0, questId: questId, mode: outcome.mode };
+    q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: 'Awakening ' + awkId + ': ' + outcome.effectText });
+    if(typeof log === 'function') log('👁️ ' + outcome.effectText, 'good');
+    return outcome;
+  }
+
+  function acceptQuest(questId, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    var def = getQuest(questId);
+    if(!def || !q) return { ok: false, reason: 'Quest not found.' };
+    var elig = questEligibility(def, s);
+    if(!elig.ok) return elig;
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var startScene = def.scenes && def.scenes[0] ? def.scenes[0].id : null;
+    var aftermathRouted = false, aftermathReason = null;
+    if(def.aftermathBranch && Array.isArray(def.actors)){
+      for(var i = 0; i < def.actors.length; i++){
+        if(isActorDead(def.actors[i].charId, s)){
+          startScene = def.aftermathBranch;
+          aftermathRouted = true;
+          aftermathReason = 'deceased';
+          break;
+        }
+      }
+    }
+    q.active[questId] = {
+      id: questId,
+      category: def.category || 'board',
+      startedYear: y,
+      startedAge: s.age || 0,
+      sceneId: startScene,
+      branchLog: [],
+      awakeningsFired: [],
+      aftermathRouted: aftermathRouted,
+      aftermathReason: aftermathReason
+    };
+    // remove from pendingBeats if present
+    q.pendingBeats = q.pendingBeats.filter(function(id){ return id !== questId; });
+    if(typeof save === 'function') save();
+    return { ok: true, state: q.active[questId] };
+  }
+
+  function chooseOption(questId, choiceId, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    var def = getQuest(questId);
+    var act = q && q.active[questId];
+    if(!def || !act) return { ok: false, reason: 'Quest not active.' };
+    var scene = null;
+    for(var i = 0; i < (def.scenes || []).length; i++){
+      if(def.scenes[i].id === act.sceneId){ scene = def.scenes[i]; break; }
+    }
+    if(!scene) return { ok: false, reason: 'Scene missing.' };
+    var ch = null;
+    for(var j = 0; j < (scene.choices || []).length; j++){
+      if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
+    }
+    if(!ch) return { ok: false, reason: 'Choice not found.' };
+    if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
+      return { ok: false, reason: 'Requires awakening ' + ch.requiresAwakening };
+    }
+    if(ch.requiresFlag && !q.flags[ch.requiresFlag]){
+      return { ok: false, reason: 'Prerequisite story path not met.' };
+    }
+
+    var passed = true;
+    if(ch.check && ch.check.stat){
+      var val = (s.stats && s.stats[ch.check.stat]) || 0;
+      passed = val >= (ch.check.dc || 0);
+    }
+
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
+
+    var flagsToSet = passed ? ch.flags : (ch.failFlags || ch.flags);
+    if(flagsToSet){
+      Object.keys(flagsToSet).forEach(function(fk){ q.flags[fk] = flagsToSet[fk]; });
+    }
+    if(ch.relDelta) applyRelDeltas(ch.relDelta, s);
+    if(ch.markNpcDead){
+      if(!s.npc) s.npc = {};
+      if(!s.npc[ch.markNpcDead]) s.npc[ch.markNpcDead] = { rel: 0, alive: false, met: true };
+      else s.npc[ch.markNpcDead].alive = false;
+      s.npc[ch.markNpcDead].dead = 1;
+      q.flags['dead.' + ch.markNpcDead] = true;
+      if(typeof window !== 'undefined' && window.WLEDGER && typeof window.WLEDGER.recordDeath === 'function'){
+        try { window.WLEDGER.recordDeath(ch.markNpcDead, { cause: 'quest_outcome', questId: questId, year: y, killer: 'player' }); } catch(e){}
+      }
+      if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.onQuestEvent === 'function'){
+        try { window.QBRIDGE.onQuestEvent(s, { type: 'quest_kill', targetId: ch.markNpcDead, questId: questId, year: y }); } catch(e){}
+      }
+      q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: ch.markNpcDead.replace(/^char_/, '').replace(/_/g, ' ') + ' fell during ' + def.title + '.' });
+    }
+
+    var awkRes = null;
+    if(ch.triggersAwakening){
+      awkRes = triggerAwakening(ch.triggersAwakening, questId, s);
+      if(act.awakeningsFired.indexOf(ch.triggersAwakening) < 0) act.awakeningsFired.push(ch.triggersAwakening);
+    }
+
+    if(ch.wledger && typeof window !== 'undefined' && window.WLEDGER){
+      try {
+        if(ch.wledger.method === 'recordDeath' && typeof window.WLEDGER.recordDeath === 'function'){
+          window.WLEDGER.recordDeath(ch.wledger.targetId || (ch.wledger.event && ch.wledger.event.targetId), Object.assign({ questId: questId, year: y }, ch.wledger.event || {}));
+        } else if(typeof window.WLEDGER.recordEvent === 'function'){
+          window.WLEDGER.recordEvent(Object.assign({ questId: questId, year: y }, ch.wledger.event || ch.wledger));
+        }
+      } catch(e){}
+    }
+    var rewardRes = null;
+    if(ch.rewards){
+      var rKey = def.category === 'board'
+        ? ('y' + y + '_n' + ((q.boardDoneThisYear[questId] || 0) + 1))
+        : ('completion_' + scene.id);
+      rewardRes = claimRewards(questId, rKey, ch.rewards, s);
+    }
+
+    var narrative = passed ? (ch.passText || '') : (ch.failText || ch.passText || '');
+    var completed = false;
+    if(ch.nextScene){
+      act.sceneId = ch.nextScene;
+    } else {
+      completed = true;
+      delete q.active[questId];
+      var prevCount = (q.resolved[questId] && q.resolved[questId].count) || 0;
+      q.resolved[questId] = {
+        status: 'completed',
+        endingId: ch.id,
+        year: y,
+        age: s.age || 0,
+        summary: (def.title + ' — ' + narrative).slice(0, 140),
+        count: prevCount + 1
+      };
+      if(def.category === 'board'){
+        q.boardDoneThisYear[questId] = (q.boardDoneThisYear[questId] || 0) + 1;
+      } else {
+        q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: 'Completed ' + def.title + (ch.rewards && ch.rewards.title ? ' (' + ch.rewards.title + ')' : '') });
+      }
+      if(def._isSaveableDeath && typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.resolveSaveableDeath === 'function'){
+        try {
+          var sdOutcome = passed ? 'alive_saved' : 'dead_canon';
+          window.QBRIDGE.resolveSaveableDeath(s, def.id, sdOutcome, { choiceId: ch.id, passed: passed, year: y });
+        } catch(e){}
+      }
+      if(typeof log === 'function') log('📜 Quest completed: ' + def.title, 'good');
+      if(def.nextQuestId && q.pendingBeats.indexOf(def.nextQuestId) < 0 && !q.active[def.nextQuestId] && !q.resolved[def.nextQuestId]){
+        q.pendingBeats.push(def.nextQuestId);
+      }
+    }
+    if(typeof save === 'function') save();
+    updateQuestBadge();
+    return { ok: true, passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
+  }
+
+  function abandonQuest(questId, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!q || !q.active[questId]) return false;
+    delete q.active[questId];
+    if(typeof save === 'function') save();
+    updateQuestBadge();
+    return true;
+  }
+
+  function checkSoftlocks(s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!q) return [];
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var actions = [];
+    Object.keys(q.active).forEach(function(id){
+      var act = q.active[id];
+      var def = getQuest(id);
+      if(!def) return;
+      // 1. Check required actor liveness
+      var deadActor = null;
+      if(Array.isArray(def.actors)){
+        for(var i = 0; i < def.actors.length; i++){
+          if(def.actors[i].required && isActorDead(def.actors[i].charId, s)){
+            deadActor = def.actors[i].charId;
+            break;
+          }
+        }
+      }
+      if(deadActor){
+        if(def.aftermathBranch && !act.aftermathRouted){
+          act.sceneId = def.aftermathBranch;
+          act.aftermathRouted = true;
+          act.aftermathReason = 'deceased';
+          q.consequences.push({ year: y, age: s.age || 0, questId: id, text: def.title + ' routed to aftermath branch after character death.' });
+          actions.push({ questId: id, action: 'routed_aftermath', reason: 'deceased' });
+        } else {
+          delete q.active[id];
+          q.resolved[id] = { status: 'branched_deceased', endingId: 'actor_deceased', year: y, age: s.age || 0, summary: def.title + ' resolved after key character died.', count: 1 };
+          claimRewards(id, 'softlock_comp', { qc: 2, xp: 60 }, s);
+          q.consequences.push({ year: y, age: s.age || 0, questId: id, text: def.title + ' archived cleanly (key NPC deceased).' });
+          actions.push({ questId: id, action: 'archived_deceased', reason: 'deceased' });
+        }
+        return;
+      }
+      // 2. Check rogue/defection
+      if(def.requiresLoyal && isPlayerRogue(s)){
+        delete q.active[id];
+        q.resolved[id] = { status: 'branched_rogue', endingId: 'player_rogue', year: y, age: s.age || 0, summary: def.title + ' closed after defection.', count: 1 };
+        claimRewards(id, 'rogue_comp', { qc: 2, xp: 50 }, s);
+        q.consequences.push({ year: y, age: s.age || 0, questId: id, text: def.title + ' closed cleanly when you went rogue.' });
+        actions.push({ questId: id, action: 'archived_rogue', reason: 'rogue' });
+        return;
+      }
+      // 3. Check era shift past validity window (+5 year grace)
+      if(def.yearMax != null && y > def.yearMax + 5){
+        delete q.active[id];
+        q.resolved[id] = { status: 'archived_era', endingId: 'era_shifted', year: y, age: s.age || 0, summary: def.title + ' archived as the era moved on.', count: 1 };
+        claimRewards(id, 'era_comp', { qc: 2, xp: 50 }, s);
+        q.consequences.push({ year: y, age: s.age || 0, questId: id, text: def.title + ' archived cleanly as the era shifted.' });
+        actions.push({ questId: id, action: 'archived_era', reason: 'era_shifted' });
+      }
+    });
+    if(actions.length && typeof save === 'function') save();
+    return actions;
+  }
+
+  function queueStoryBeat(questId, s){
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!q || !questId) return { shown: false, queued: false };
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    if(q.lastModalYear === y || (typeof modalOn !== 'undefined' && modalOn)){
+      if(q.pendingBeats.indexOf(questId) < 0) q.pendingBeats.push(questId);
+      updateQuestBadge();
+      return { shown: false, queued: true };
+    }
+    q.lastModalYear = y;
+    if(typeof HEADLESS === 'undefined' || !HEADLESS){
+      openQuest(questId);
+    }
+    return { shown: true, queued: false };
+  }
+
+  function onAgeUp(s){
+    if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.tickDynamicNpcKids === 'function'){ try{ window.QBRIDGE.tickDynamicNpcKids(s || S); }catch(e){} }
+    s = s || S;
+    var q = ensureQuests(s);
+    if(!q) return { softlocks: [], modalShown: false };
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    if(q.boardYear !== y){
+      q.boardYear = y;
+      q.boardDoneThisYear = {};
+    }
+    var softlocks = checkSoftlocks(s);
+    // Load current era packs asynchronously if needed
+    loadAllForCurrentEra(s);
+    // Queue eligible main/arc beats without spamming modals (max 1 automatic beat per year)
+    var readyBeats = allQuests().filter(function(def){
+      return (def.category === 'main' || def.category === 'character_arc') && statusOf(def, s) === 'ready';
+    });
+    readyBeats.forEach(function(def){
+      if(q.pendingBeats.indexOf(def.id) < 0) q.pendingBeats.push(def.id);
+    });
+    updateQuestBadge();
+    return { softlocks: softlocks, pendingCount: q.pendingBeats.length };
+  }
+
+  function mapMarkers(s){
+    s = s || S;
+    ensureQuests(s);
+    var tl = timelineIdFor(s);
+    var byReg = {};
+    allQuests().forEach(function(def){
+      if(!def.region) return;
+      if(def.timelines && def.timelines.indexOf(tl) < 0) return;
+      if(def.timeline && def.timeline !== tl && !(def.timeline === 'mass' && tl === 'naruto' && def.arcId === 'shisui')) return;
+      var st = statusOf(def, s);
+      if(st === 'resolved') return;
+      if(!byReg[def.region]) byReg[def.region] = { region: def.region, tier: 'gray', quests: [] };
+      byReg[def.region].quests.push({ id: def.id, title: def.title, category: def.category, status: st, portrait: def.portrait || null, landmark: def.landmark || '' });
+      var isMajor = def.category === 'main' || def.category === 'character_arc' || def.category === 'pinnacle';
+      if(isMajor && (st === 'ready' || st === 'active')){
+        byReg[def.region].tier = 'gold';
+      }
+    });
+    var order = { active: 0, ready: 1, capped: 2, locked: 3 };
+    Object.keys(byReg).forEach(function(k){
+      byReg[k].quests.sort(function(a, b){
+        var d = (order[a.status] != null ? order[a.status] : 9) - (order[b.status] != null ? order[b.status] : 9);
+        if(d !== 0) return d;
+        var aMaj = a.category === 'board' ? 1 : 0, bMaj = b.category === 'board' ? 1 : 0;
+        return aMaj - bMaj;
+      });
+    });
+    return byReg;
+  }
+
+  function portraitMarkup(charId, cls){
+    var y = typeof curYear === 'function' ? curYear() : 68;
+    var url = (window.ShinobiLife && window.ShinobiLife.portraitFor) ? window.ShinobiLife.portraitFor(charId, y) : null;
+    if(url){
+      return '<img class="' + (cls || 'q-port') + '" src="' + esc(url) + '" alt="" loading="lazy">';
+    }
+    return '<span>📜</span>';
+  }
+
+  function regionQuestsHTML(regionId){
+    var m = mapMarkers()[regionId];
+    if(!m || !m.quests.length) return '';
+    var h = '<div class="q-reg-box"><div style="font-weight:700;font-size:12.5px;margin-bottom:4px">📜 Quests in this Region (' + m.quests.length + ')</div>';
+    m.quests.slice(0, 6).forEach(function(item){
+      var chipCls = item.status === 'active' ? 'active' : (item.status === 'ready' && item.category !== 'board' ? 'gold' : 'gray');
+      var chipTxt = item.status === 'active' ? '▶ Active' : (item.status === 'ready' ? (item.category === 'board' ? '📌 Board' : '📜 Ready') : '🔒 Locked');
+      h += '<div class="q-reg-item">' +
+        '<div class="q-reg-mini">' + portraitMarkup(item.portrait, 'q-port-mini') + '</div>' +
+        '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(item.title) + '</div>' +
+        '<div class="muted" style="font-size:11px">' + esc(item.landmark || item.category) + '</div></div>' +
+        '<span class="q-chip ' + chipCls + '">' + chipTxt + '</span>' +
+        '<button class="q-btn' + (item.status === 'ready' || item.status === 'active' ? ' pri' : '') + '" data-qopen="' + esc(item.id) + '" style="min-height:30px;padding:4px 8px;font-size:11px">' + (item.status === 'active' ? 'Continue' : (item.status === 'ready' ? 'Open' : 'Info')) + '</button>' +
+      '</div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function buyShopItem(itemId, s){
+    s = s || S;
+    ensureQuests(s);
+    var item = null;
+    for(var i = 0; i < Q_SHOP.length; i++) if(Q_SHOP[i].id === itemId) item = Q_SHOP[i];
+    if(!item) return { ok: false, reason: 'Item not found.' };
+    if((s.qCredits || 0) < item.cost) return { ok: false, reason: 'Need ' + item.cost + ' QC.' };
+    s.qCredits -= item.cost;
+    item.apply(s);
+    if(typeof save === 'function') save();
+    if(typeof log === 'function') log('🏅 Redeemed ' + item.name + ' (' + item.cost + ' QC).', 'good');
+    return { ok: true, item: item };
+  }
+
+  function updateQuestBadge(){
+    if(typeof document === 'undefined') return;
+    var btn = $('hd-quests');
+    if(!btn || !S) return;
+    var q = ensureQuests(S);
+    var n = Object.keys(q.active).length + q.pendingBeats.length;
+    var old = btn.querySelector('.q-badge');
+    if(old) old.remove();
+    if(n > 0){
+      var sp = document.createElement('span');
+      sp.className = 'q-badge';
+      sp.textContent = n > 9 ? '9+' : String(n);
+      btn.appendChild(sp);
+    }
+  }
+
+  function cardHTML(def, st, elig){
+    var chipCls = st === 'active' ? 'active' : (st === 'ready' ? (def.category === 'board' ? 'gray' : 'gold') : (st === 'resolved' ? 'done' : 'gray'));
+    var chipTxt = st === 'active' ? '▶ Active' : (st === 'ready' ? (def.category === 'board' ? '📌 Board' : '📜 Ready') : (st === 'resolved' ? '✓ Resolved' : '🔒 Locked'));
+    var cardCls = st === 'active' ? 'q-active' : (st === 'ready' && def.category !== 'board' ? 'q-gold' : (st === 'locked' ? 'q-locked' : ''));
+    var stepTxt = def.step ? ('Step ' + def.step + '/' + def.totalSteps + ' · ') : (def.rankTier ? ('Rank ' + def.rankTier + ' · ') : '');
+    var h = '<div class="q-card ' + cardCls + '">' +
+      '<div class="q-port-box">' + portraitMarkup(def.portrait) + '</div>' +
+      '<div class="q-body">' +
+        '<div class="q-top"><div class="q-title">' + esc(def.title) + '</div><span class="q-chip ' + chipCls + '">' + chipTxt + '</span></div>' +
+        '<div class="q-meta">' + esc(stepTxt + (def.landmark || def.region || '')) + (def.techniqueName ? ' · <b>' + esc(def.techniqueName) + '</b>' : '') + '</div>' +
+        '<div class="q-desc">' + esc(def.premise || '') + '</div>';
+    if(st === 'locked' || st === 'capped'){
+      h += '<div class="q-lock-why">🔒 ' + esc(elig && elig.reason ? elig.reason : 'Requirements not met.') + '</div>';
+    }
+    h += '<div class="q-acts">';
+    if(st === 'active'){
+      h += '<button class="q-btn pri" data-qplay="' + esc(def.id) + '">▶ Continue</button>' +
+           '<button class="q-btn" data-qdrop="' + esc(def.id) + '">Abandon</button>';
+    } else if(st === 'ready'){
+      h += '<button class="q-btn pri" data-qstart="' + esc(def.id) + '">' + (def.category === 'board' ? '📌 Accept Job' : '📜 Start Quest') + '</button>';
+    }
+    h += '</div></div></div>';
+    return h;
+  }
+
+  function renderJournal(){
+    if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
+    if(!S) return;
+    var q = ensureQuests(S);
+    checkSoftlocks(S);
+    var slots = activeSlotCounts(S);
+    var list = allQuests();
+    var t = Q_UI.tab || 'active';
+
+    var h = '<div class="q-wrap">' +
+      '<div class="q-hdr"><h3>📜 Quest Journal</h3><span class="q-qc">🏅 ' + (S.qCredits || 0) + ' QC</span></div>' +
+      '<div class="q-slots">' +
+        '<span>Main ' + slots.main + '/' + Q_CAPS.main + '</span>' +
+        '<span>Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '</span>' +
+        '<span>Pinnacle ' + slots.pinnacle + '/' + Q_CAPS.pinnacle + '</span>' +
+        '<span>Board ' + slots.board + '/' + Q_CAPS.board + '</span>' +
+      '</div>' +
+      '<div class="q-tabs">' +
+        [['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['board','Board'],['history','History']].map(function(x){
+          return '<button class="q-tab' + (t === x[0] ? ' on' : '') + '" data-qtab="' + x[0] + '">' + x[1] + '</button>';
+        }).join('') +
+      '</div>';
+
+    if(t === 'active'){
+      var actIds = Object.keys(q.active);
+      if(!actIds.length){
+        h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b>, <b>Pinnacles</b>, or the <b>Board</b> to begin!</div>';
+      } else {
+        actIds.forEach(function(id){
+          var def = getQuest(id);
+          if(def) h += cardHTML(def, 'active', { ok: false });
+        });
+      }
+    } else if(t === 'available'){
+      var avail = list.filter(function(d){ return d.category === 'main' || d.category === 'character_arc'; });
+      var readyList = avail.filter(function(d){ return statusOf(d, S) === 'ready'; });
+      var lockedList = avail.filter(function(d){ var st = statusOf(d, S); return st === 'locked' || st === 'capped'; });
+      if(!readyList.length && !lockedList.length){
+        h += '<div class="muted" style="padding:10px 2px">All available story quests in this era are complete!</div>';
+      } else {
+        readyList.forEach(function(d){ h += cardHTML(d, 'ready', questEligibility(d, S)); });
+        lockedList.slice(0, 6).forEach(function(d){ h += cardHTML(d, statusOf(d, S), questEligibility(d, S)); });
+      }
+    } else if(t === 'pinnacles'){
+      var pinns = list.filter(function(d){ return d.category === 'pinnacle'; });
+      pinns.forEach(function(d){
+        var st = statusOf(d, S);
+        h += cardHTML(d, st, questEligibility(d, S));
+      });
+    } else if(t === 'board'){
+      var tl = timelineIdFor(S);
+      var jobs = list.filter(function(d){ return d.category === 'board' && (!d.timelines || d.timelines.indexOf(tl) >= 0); });
+      if(!jobs.length) jobs = list.filter(function(d){ return d.category === 'board'; });
+      jobs.forEach(function(d){
+        var st = statusOf(d, S);
+        h += cardHTML(d, st, questEligibility(d, S));
+      });
+    } else if(t === 'history'){
+      h += '<div class="card" style="margin-bottom:8px"><b>🏅 Quest Credit Shop</b><div class="muted" style="margin-bottom:6px">Spend Quest Credits earned from completed arcs, trials, and board jobs.</div>';
+      Q_SHOP.forEach(function(it){
+        var can = (S.qCredits || 0) >= it.cost;
+        h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)">' +
+          '<div><b style="font-size:12px">' + esc(it.name) + '</b><div class="muted" style="font-size:11px">' + esc(it.desc) + '</div></div>' +
+          '<button class="q-btn' + (can ? ' pri' : '') + '" data-qbuy="' + esc(it.id) + '"' + (can ? '' : ' disabled') + '>' + it.cost + ' QC</button></div>';
+      });
+      h += '</div>';
+      var rIds = Object.keys(q.resolved);
+      if(!rIds.length){
+        h += '<div class="muted">No completed quests yet.</div>';
+      } else {
+        rIds.forEach(function(id){
+          var r = q.resolved[id];
+          h += '<div class="card" style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + esc(id) + '</b><span class="q-chip done">' + esc(r.status) + '</span></div>' +
+            '<div class="muted" style="font-size:11.5px">Year ' + r.year + ' · Age ' + r.age + (r.count > 1 ? ' · ×' + r.count : '') + '</div>' +
+            '<div style="font-size:12px;margin-top:3px">' + esc(r.summary || '') + '</div></div>';
+        });
+      }
+      if(q.consequences.length){
+        h += '<div class="card" style="margin-top:8px"><b>World Consequences</b>' +
+          q.consequences.slice(-8).reverse().map(function(c){
+            return '<div class="muted" style="font-size:11.5px;margin-top:4px">• Y' + c.year + ': ' + esc(c.text) + '</div>';
+          }).join('') + '</div>';
+      }
+    }
+
+    h += '<button class="btn" id="q-close" style="margin-top:8px">Close</button></div>';
+    $('mbox').innerHTML = h;
+    $('modal').classList.add('on');
+    modalOn = true;
+
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
+      b.onclick = function(){ Q_UI.tab = b.getAttribute('data-qtab'); renderJournal(); };
+    });
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qstart]'), function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-qstart');
+        var r = acceptQuest(id, S);
+        if(r.ok) openQuest(id);
+        else { if(typeof toast === 'function') toast(r.reason); renderJournal(); }
+      };
+    });
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qplay]'), function(b){
+      b.onclick = function(){ openQuest(b.getAttribute('data-qplay')); };
+    });
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qdrop]'), function(b){
+      b.onclick = function(){ abandonQuest(b.getAttribute('data-qdrop'), S); renderJournal(); };
+    });
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qbuy]'), function(b){
+      b.onclick = function(){
+        var r = buyShopItem(b.getAttribute('data-qbuy'), S);
+        if(typeof toast === 'function') toast(r.ok ? ('Bought ' + r.item.name) : r.reason);
+        renderJournal();
+        if(typeof render === 'function') render();
+      };
+    });
+    $('q-close').onclick = function(){ modalOn = false; $('modal').classList.remove('on'); if(typeof nextModal === 'function') nextModal(); if(typeof render === 'function') render(); };
+  }
+
+  function openJournal(tabName){
+    if(tabName) Q_UI.tab = tabName;
+    if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
+    loadAllForCurrentEra(S).then(function(){ renderJournal(); });
+  }
+
+  function openQuest(questId, outcomeObj){
+    if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
+    var q = ensureQuests(S);
+    var def = getQuest(questId);
+    if(!def){ openJournal(); return; }
+    if(!q.active[questId] && !outcomeObj){
+      var r = acceptQuest(questId, S);
+      if(!r.ok){
+        if(typeof toast === 'function') toast(r.reason);
+        openJournal('available');
+        return;
+      }
+    }
+    var act = q.active[questId];
+    var h = '<div class="q-wrap">' +
+      '<div class="q-scene-hdr">' +
+        '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-weight:800;font-size:15px;line-height:1.25">' + esc(def.title) + '</div>' +
+          '<div class="muted" style="font-size:11.5px;margin-top:2px">' + esc((def.step ? 'Step ' + def.step + '/' + def.totalSteps + ' · ' : '') + (def.landmark || def.region || '')) + '</div>' +
+        '</div>' +
+      '</div>';
+
+    if(outcomeObj && outcomeObj.awakening){
+      var aw = outcomeObj.awakening;
+      h += '<div class="q-awk-box">' +
+        '<div class="q-awk-t">👁️ MID-QUEST AWAKENING · ' + esc(aw.name) + '</div>' +
+        '<p>' + esc(aw.prose) + '</p>' +
+        (aw.reaction ? '<div class="q-awk-re">' + esc(aw.reaction) + '</div>' : '') +
+        '<div style="margin-top:6px;font-weight:700;font-size:12px;color:#86efac">✓ ' + esc(aw.effectText) + '</div>' +
+      '</div>';
+    }
+    if(outcomeObj && outcomeObj.narrative){
+      h += '<div class="q-res-box">' + esc(outcomeObj.narrative);
+      if(outcomeObj.rewards && !outcomeObj.rewards.duplicate){
+        var rw = outcomeObj.rewards, parts = [];
+        if(rw.qc) parts.push('+' + rw.qc + ' QC');
+        if(rw.xp) parts.push('+' + rw.xp + ' XP');
+        if(rw.ryo) parts.push('+' + rw.ryo + ' ryō');
+        if(rw.rep) parts.push('+' + rw.rep + ' Rep');
+        if(rw.techs && rw.techs.length) parts.push('Unlocked: ' + rw.techs.join(', '));
+        if(parts.length) h += '<div style="margin-top:5px;font-weight:700;color:#ffd25a">' + esc(parts.join(' · ')) + '</div>';
+      }
+      h += '</div>';
+    }
+
+    if(act){
+      var scene = null;
+      for(var i = 0; i < (def.scenes || []).length; i++){
+        if(def.scenes[i].id === act.sceneId){ scene = def.scenes[i]; break; }
+      }
+      if(scene){
+        if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
+        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.prompt) + '</div>';
+        (scene.choices || []).forEach(function(ch){
+          if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
+          if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
+          var chk = ch.check ? (' [' + ch.check.stat + ' ' + ch.check.dc + ']') : '';
+          var isAwk = !!(ch.triggersAwakening || ch.requiresAwakening);
+          h += '<button class="q-btn choice' + (isAwk ? ' awk' : '') + '" data-qch="' + esc(ch.id) + '">' + esc(ch.label) + (chk ? ' <span class="muted">' + esc(chk) + '</span>' : '') + '</button>';
+        });
+      }
+    } else if(outcomeObj && outcomeObj.completed){
+      h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
+      if(def.nextQuestId && getQuest(def.nextQuestId) && statusOf(getQuest(def.nextQuestId), S) === 'ready'){
+        h += '<button class="q-btn pri" id="q-next-step">▶ Next: ' + esc(getQuest(def.nextQuestId).title) + '</button>';
+      }
+      h += '<button class="q-btn" id="q-back-journal">📜 Back to Journal</button></div>';
+    }
+
+    h += '<button class="btn" id="q-scene-x" style="margin-top:8px">Close</button></div>';
+    $('mbox').innerHTML = h;
+    $('modal').classList.add('on');
+    modalOn = true;
+
+    Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qch]'), function(b){
+      b.onclick = function(){
+        var res = chooseOption(questId, b.getAttribute('data-qch'), S);
+        openQuest(questId, res);
+        if(typeof render === 'function') render();
+      };
+    });
+    var nxt = $('q-next-step');
+    if(nxt) nxt.onclick = function(){ openQuest(def.nextQuestId); };
+    var bk = $('q-back-journal');
+    if(bk) bk.onclick = function(){ openJournal('active'); };
+    $('q-scene-x').onclick = function(){ modalOn = false; $('modal').classList.remove('on'); if(typeof nextModal === 'function') nextModal(); if(typeof render === 'function') render(); };
+  }
+
+  // Wrap core lifecycle hooks safely
+  if(typeof fixTimeline === 'function'){
+    var _origFixTl = fixTimeline;
+    fixTimeline = function(s){
+      var r = _origFixTl(s);
+      ensureQuests(s || S);
+      return r;
+    };
+  }
+  if(typeof importSave === 'function'){
+    var _origImport = importSave;
+    importSave = function(txt){
+      var r = _origImport(txt);
+      if(r === true && S) ensureQuests(S);
+      return r;
+    };
+  }
+  if(typeof newLife === 'function'){
+    var _origNewLife = newLife;
+    newLife = function(o){
+      var r = _origNewLife(o);
+      if(S){ ensureQuests(S); loadAllForCurrentEra(S); updateQuestBadge(); }
+      return r;
+    };
+  }
+  if(typeof ageUp === 'function'){
+    var _origAgeUp = ageUp;
+    ageUp = function(){
+      var r = _origAgeUp.apply(this, arguments);
+      if(S && S.alive) onAgeUp(S);
+      return r;
+    };
+  }
+
+  // Header button + Menu button wiring
+  function wireQuestUI(){
+    if(typeof document === 'undefined' || !S) return;
+    var hm = $('hd-map') || $('menu-btn');
+    if(hm && !$('hd-quests') && hm.insertAdjacentHTML){
+      hm.insertAdjacentHTML('beforebegin', '<button id="hd-quests" aria-label="Quest Journal" title="Quest Journal">📜</button>');
+    }
+    var qb = $('hd-quests');
+    if(qb) qb.onclick = function(){ if(!modalOn) openJournal(); };
+    updateQuestBadge();
+  }
+
+  if(typeof render === 'function'){
+    var _origRenderQ = render;
+    render = function(){
+      var r = _origRenderQ.apply(this, arguments);
+      wireQuestUI();
+      return r;
+    };
+  }
+  if(typeof menu === 'function'){
+    var _origMenuQ = menu;
+    menu = function(){
+      var r = _origMenuQ.apply(this, arguments);
+      var pn = $('menu-pn');
+      if(pn && !$('m-quests')){
+        var anchor = $('m-ru') || $('m-slots');
+        var btn = document.createElement('button');
+        btn.id = 'm-quests';
+        btn.textContent = '📜 Quest Journal';
+        btn.onclick = function(){ $('menu').classList.remove('on'); openJournal(); };
+        if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(btn, anchor);
+        else pn.appendChild(btn);
+      }
+      return r;
+    };
+  }
+
+  // Public API on window.ShinobiLife.quests
+  var Q_API = {
+    CAPS: Q_CAPS,
+    SHOP: Q_SHOP,
+    PACK_URLS: PACK_URLS,
+    ensure: ensureQuests,
+    timelineId: timelineIdFor,
+    loadPack: loadPack,
+    loadAllForCurrentEra: loadAllForCurrentEra,
+    loadAllPacks: function(){ return Promise.all(Object.keys(PACK_URLS).map(loadPack)).then(function(){ return { count: allQuests().length, packs: Object.keys(PACK_CACHE) }; }); },
+    registerPack: registerPack,
+    getPack: function(k){ return PACK_CACHE[k] || null; },
+    allQuests: allQuests,
+    getQuest: getQuest,
+    eligibility: questEligibility,
+    statusOf: statusOf,
+    accept: acceptQuest,
+    choose: chooseOption,
+    abandon: abandonQuest,
+    checkSoftlocks: checkSoftlocks,
+    queueStoryBeat: queueStoryBeat,
+    onAgeUp: onAgeUp,
+    mapMarkers: mapMarkers,
+    regionQuestsHTML: regionQuestsHTML,
+    buyShopItem: buyShopItem,
+    slots: activeSlotCounts,
+    openJournal: openJournal,
+    openQuest: openQuest,
+    state: function(){ return S ? ensureQuests(S) : null; }
+  };
+
+  window._QUESTS_API = Q_API;
+  if(window.ShinobiLife) window.ShinobiLife.quests = Q_API;
+  setTimeout(function(){
+    if(window.ShinobiLife && !window.ShinobiLife.quests) window.ShinobiLife.quests = Q_API;
+    if(S){ ensureQuests(S); loadAllForCurrentEra(S); wireQuestUI(); }
+  }, 0);
+})();
+
+/* ============================================================================
+ * Shindai — Quest Continuity Bridge (quest-continuity-bridge.js)
+ * Zero-dependency UMD/IIFE drop-in module bridging:
+ *   1. src/quests.js (Quest Engine: S.quests, _QUESTS_API / ShinobiLife.quests)
+ *   2. src/world-ledger.js (Shared World Ledger: window.WLEDGER / S.ledger)
+ *   3. extended-family.json (Extended Family Graph: deriveExtendedFamily, hasFamilyTie)
+ *   4. saveable-deaths.json (Saveable Canon Deaths: allowStranger: false, alive_saved / dead_canon)
+ *
+ * STRICTLY ZERO BORUTO: hard NO_BORUTO filter enforced across all ingested packs
+ * and runtime queries.
+ * ============================================================================ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(root);
+  }
+  if (root && typeof root === 'object') {
+    var api = factory(root);
+    root.QBRIDGE = api;
+    root.ShinobiLife = root.ShinobiLife || {};
+    root.ShinobiLife.questBridge = api;
+  }
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (root) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  /* --------------------------------------------------------------------------
+   * 1. STRICT ZERO-BORUTO FILTER
+   * -------------------------------------------------------------------------- */
+  var BORUTO_PATTERN = /(?:^|[^a-z0-9])(boruto|kara|kawaki|jigen|isshiki|momoshiki|kinshiki|urashiki|amado|eida|daemon|code_kara|baryon|karma_seal|shin[_s-]*uchiha|bb_shin_uchiha|bb_kara_agent|sarada|mitsuki|himawari|shikadai|inojin|chocho|metal[_s-]*lee|sumire|kashin[_s-]*koji|delta_kara|boro_kara|shibai|otsutsuki[_s-]*(?:isshiki|momoshiki|kinshiki|urashiki|shibai))(?:$|[^a-z0-9])/i;
+
+  function isBorutoContent(val) {
+    if (val == null) return false;
+    var text = typeof val === 'string' ? val : '';
+    if (!text) {
+      try {
+        text = JSON.stringify(val);
+      } catch (_e) {
+        text = String(val);
+      }
+    }
+    return BORUTO_PATTERN.test(text);
+  }
+
+  function filterNoBoruto(list) {
+    if (!Array.isArray(list)) return { kept: [], stripped: [] };
+    var kept = [];
+    var stripped = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (isBorutoContent(item)) stripped.push(item);
+      else kept.push(item);
+    }
+    return { kept: kept, stripped: stripped };
+  }
+
+  var NO_BORUTO = {
+    pattern: BORUTO_PATTERN,
+    test: isBorutoContent,
+    filterList: filterNoBoruto
+  };
+
+  /* --------------------------------------------------------------------------
+   * 2. INTERNAL REGISTRY & HELPERS
+   * -------------------------------------------------------------------------- */
+  var _state = {
+    initialized: false,
+    familyPack: null,
+    baseFamilyGraph: null,
+    saveablePack: null,
+    saveableList: [],
+    saveableById: Object.create(null),
+    saveableByLedgerKey: Object.create(null),
+    saveableByNpcId: Object.create(null),
+    ledger: null,
+    questEngine: null,
+    borutoStripped: { family: 0, saveableDeaths: 0 }
+  };
+
+  // Explicit cross-pack ID bridges where saveable-deaths uses gen:* and
+  // extended-family uses char_* or bridge_*.
+  var EXPLICIT_ID_ALIASES = {
+    'gen:hizashi_hyuga': 'bridge_hyuga_hizashi',
+    'bridge_hyuga_hizashi': 'gen:hizashi_hyuga',
+    'char_hizashi_hyuga': 'bridge_hyuga_hizashi'
+  };
+
+  function normStr(s) {
+    return String(s || '').trim().toLowerCase();
+  }
+
+  function normSex(s) {
+    var v = normStr(s);
+    if (v === 'm' || v === 'male' || v === 'boy' || v === 'man') return 'M';
+    if (v === 'f' || v === 'female' || v === 'girl' || v === 'woman') return 'F';
+    return 'U';
+  }
+
+  function normalizeTimeline(tl) {
+    var v = normStr(tl);
+    if (v === 'ws' || v === 'warring' || v === 'warring_states') return 'warring';
+    if (v === 'found' || v === 'founding') return 'found';
+    if (v === 'ww1' || v === 'war1') return 'ww1';
+    if (v === 'ww2' || v === 'war2') return 'ww2';
+    if (v === 'war3' || v === 'ww3') return 'war3';
+    if (v === 'mass' || v === 'massacre') return 'mass';
+    if (v === 'naruto' || v === 'shippuden') return 'naruto';
+    return v;
+  }
+
+  function normalizeClanId(c) {
+    var v = normStr(c).replace(/[s-]+/g, '_');
+    if (!v) return '';
+    if (v.indexOf('clan_') === 0) return v;
+    return 'clan_' + v;
+  }
+
+  function getCurYear(s) {
+    if (typeof root.curYear === 'function') {
+      try {
+        var y = root.curYear(s);
+        if (typeof y === 'number' && !isNaN(y)) return y;
+      } catch (_e) {}
+    }
+    if (!s) return 0;
+    if (typeof s.year === 'number' && !isNaN(s.year)) return s.year;
+    var by = s.by != null ? Number(s.by) : 62;
+    var age = s.age != null ? Number(s.age) : 0;
+    return by + age;
+  }
+
+  function getTimelineForState(s) {
+    if (_state.questEngine && typeof _state.questEngine.timelineId === 'function') {
+      try {
+        return normalizeTimeline(_state.questEngine.timelineId(s));
+      } catch (_e) {}
+    }
+    if (s && s.tl) return normalizeTimeline(s.tl);
+    if (s && s.timeline) return normalizeTimeline(s.timeline);
+    var y = getCurYear(s);
+    if (y < 0 || (s && s.ws && s.ws.on && y < 0)) return 'warring';
+    if (y <= 15) return 'found';
+    if (y <= 23) return 'ww1';
+    if (y <= 51) return 'ww2';
+    if (y <= 57) return 'war3';
+    if (y <= 74) return 'mass';
+    return 'naruto';
+  }
+
+  function getLedger() {
+    if (_state.ledger) return _state.ledger;
+    if (root && root.WLEDGER) return root.WLEDGER;
+    if (root && root.ShinobiLife && root.ShinobiLife.ledger) return root.ShinobiLife.ledger;
+    return null;
+  }
+
+  function getQuestEngine() {
+    if (_state.questEngine) return _state.questEngine;
+    if (root && root._QUESTS_API) return root._QUESTS_API;
+    if (root && root.ShinobiLife && root.ShinobiLife.quests) return root.ShinobiLife.quests;
+    return null;
+  }
+
+  function resolveCanonicalIds(id) {
+    var raw = String(id || '').trim();
+    if (!raw) return { raw: '', familyId: '', charId: '', genId: '', aliases: [] };
+
+    var aliasSet = Object.create(null);
+    var aliases = [];
+    function addAlias(x) {
+      if (!x || aliasSet[x]) return;
+      aliasSet[x] = true;
+      aliases.push(x);
+    }
+
+    addAlias(raw);
+    if (EXPLICIT_ID_ALIASES[raw]) addAlias(EXPLICIT_ID_ALIASES[raw]);
+
+    var charId = '';
+    var genId = '';
+    if (raw.indexOf('gen:') === 0) {
+      genId = raw;
+      charId = 'char_' + raw.slice(4);
+      addAlias(charId);
+      if (EXPLICIT_ID_ALIASES[charId]) addAlias(EXPLICIT_ID_ALIASES[charId]);
+    } else if (raw.indexOf('char_') === 0) {
+      charId = raw;
+      genId = 'gen:' + raw.slice(5);
+      addAlias(genId);
+    } else if (raw.indexOf('bridge_') === 0) {
+      if (EXPLICIT_ID_ALIASES[raw]) {
+        var mapped = EXPLICIT_ID_ALIASES[raw];
+        if (mapped.indexOf('gen:') === 0) {
+          genId = mapped;
+          charId = 'char_' + mapped.slice(4);
+          addAlias(charId);
+        }
+      }
+    }
+
+    // Determine best family-graph node ID if base graph is loaded
+    var familyId = raw;
+    var baseNodes = _state.baseFamilyGraph ? _state.baseFamilyGraph.nodes : null;
+    if (baseNodes) {
+      if (baseNodes.has(raw)) {
+        familyId = raw;
+      } else {
+        for (var i = 0; i < aliases.length; i++) {
+          if (baseNodes.has(aliases[i])) {
+            familyId = aliases[i];
+            break;
+          }
+        }
+      }
+    }
+
+    return {
+      raw: raw,
+      familyId: familyId,
+      charId: charId || raw,
+      genId: genId || '',
+      aliases: aliases
+    };
+  }
+
+  function ensureQuestBridgeState(s) {
+    if (!s || typeof s !== 'object') return null;
+    var qe = getQuestEngine();
+    if (qe && typeof qe.ensure === 'function') {
+      qe.ensure(s);
+    }
+    if (!s.quests || typeof s.quests !== 'object') {
+      s.quests = {
+        v: 1,
+        active: {},
+        resolved: {},
+        flags: {},
+        claimedRewards: {},
+        awakenings: {},
+        boardYear: null,
+        boardDoneThisYear: {},
+        pendingBeats: [],
+        lastModalYear: null,
+        consequences: []
+      };
+    }
+    var q = s.quests;
+    if (!q.active || typeof q.active !== 'object') q.active = {};
+    if (!q.resolved || typeof q.resolved !== 'object') q.resolved = {};
+    if (!q.flags || typeof q.flags !== 'object') q.flags = {};
+    if (!q.claimedRewards || typeof q.claimedRewards !== 'object') q.claimedRewards = {};
+    if (!q.awakenings || typeof q.awakenings !== 'object') q.awakenings = {};
+    if (!Array.isArray(q.consequences)) q.consequences = [];
+    if (!q.savedDeaths || typeof q.savedDeaths !== 'object') q.savedDeaths = {};
+    if (!q.deadActors || typeof q.deadActors !== 'object') q.deadActors = {};
+    if (!q.aftermathRoutes || typeof q.aftermathRoutes !== 'object') q.aftermathRoutes = {};
+    if (typeof s.qCredits !== 'number' || isNaN(s.qCredits)) s.qCredits = 0;
+
+    var L = ensureLedgerState(s);
+    if (L && (!L.savedCanon || typeof L.savedCanon !== 'object')) L.savedCanon = {};
+    if (!s.saved || typeof s.saved !== 'object') s.saved = {};
+    if (!s.npc || typeof s.npc !== 'object') s.npc = {};
+    return q;
+  }
+
+  function ensureLedgerState(s) {
+    if (!s || typeof s !== 'object') return null;
+    var ledger = getLedger();
+    if (ledger && typeof ledger.ensure === 'function') {
+      var ensured = ledger.ensure(s);
+      if (ensured && (!ensured.savedCanon || typeof ensured.savedCanon !== 'object')) {
+        ensured.savedCanon = {};
+      }
+      return ensured;
+    }
+    if (!s.ledger || typeof s.ledger !== 'object') {
+      s.ledger = {
+        v: 1,
+        deaths: {},
+        deadNames: {},
+        events: [],
+        vendettas: {},
+        reactions: {},
+        factions: {},
+        savedCanon: {},
+        seq: 0
+      };
+    }
+    if (!s.ledger.savedCanon || typeof s.ledger.savedCanon !== 'object') {
+      s.ledger.savedCanon = {};
+    }
+    return s.ledger;
+  }
+
+  function isDeadInLedgerOrState(state, id, year) {
+    if (!state || !id) return false;
+    var info = resolveCanonicalIds(id);
+    var ledger = getLedger();
+    var yr = year != null ? year : getCurYear(state);
+
+    for (var i = 0; i < info.aliases.length; i++) {
+      var aid = info.aliases[i];
+      if (ledger && typeof ledger.isDead === 'function') {
+        if (ledger.isDead(aid, yr, state)) return true;
+      }
+      if (state.ledger && state.ledger.deaths && state.ledger.deaths[aid]) return true;
+      if (state.killed && state.killed[aid] != null) return true;
+      if (state.npc && state.npc[aid] && (state.npc[aid].dead || state.npc[aid].alive === false)) return true;
+      if (state.quests && state.quests.flags && state.quests.flags['dead.' + aid]) return true;
+      if (state.quests && state.quests.deadActors && state.quests.deadActors[aid]) return true;
+    }
+    return false;
+  }
+
+  function isSavedInState(state, id) {
+    if (!state || !id) return null;
+    if (isDeadInLedgerOrState(state, id)) return null; // Dead ALWAYS wins; zero resurrections
+    var info = resolveCanonicalIds(id);
+
+    for (var i = 0; i < info.aliases.length; i++) {
+      var aid = info.aliases[i];
+      if (state.saved && state.saved[aid]) {
+        return { via: 'S.saved', key: aid, record: state.saved[aid] };
+      }
+      if (state.quests && state.quests.flags && state.quests.flags['saved.' + aid]) {
+        return { via: 'S.quests.flags', key: aid, record: true };
+      }
+    }
+
+    if (state.ledger && state.ledger.savedCanon) {
+      var keys = Object.keys(state.ledger.savedCanon);
+      for (var k = 0; k < keys.length; k++) {
+        var rec = state.ledger.savedCanon[keys[k]];
+        if (!rec || rec.saved !== true || rec.worldLedgerState === 'dead_canon') continue;
+        var npcIds = Array.isArray(rec.npcIds) ? rec.npcIds : [];
+        for (var j = 0; j < npcIds.length; j++) {
+          if (info.aliases.indexOf(npcIds[j]) >= 0) {
+            return { via: 'S.ledger.savedCanon', key: keys[k], record: rec };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /* --------------------------------------------------------------------------
+   * 3. EXTENDED FAMILY GRAPH ENGINE
+   * -------------------------------------------------------------------------- */
+  var DEFAULT_RELATION_TYPES = {
+    parent: { id: 'parent', category: 'immediate', labels: { M: 'Father', F: 'Mother', U: 'Parent' }, saveTieWeight: 100, bondTier: 'core', degree: 1 },
+    child: { id: 'child', category: 'immediate', labels: { M: 'Son', F: 'Daughter', U: 'Child' }, saveTieWeight: 100, bondTier: 'core', degree: 1 },
+    spouse: { id: 'spouse', category: 'immediate', labels: { M: 'Husband', F: 'Wife', U: 'Spouse' }, saveTieWeight: 100, bondTier: 'core', degree: 1 },
+    sibling: { id: 'sibling', category: 'immediate', labels: { M: 'Brother', F: 'Sister', U: 'Sibling' }, saveTieWeight: 95, bondTier: 'core', degree: 1 },
+    grandparent: { id: 'grandparent', category: 'extended', labels: { M: 'Grandfather', F: 'Grandmother', U: 'Grandparent' }, saveTieWeight: 80, bondTier: 'close_kin', degree: 2 },
+    grandchild: { id: 'grandchild', category: 'extended', labels: { M: 'Grandson', F: 'Granddaughter', U: 'Grandchild' }, saveTieWeight: 80, bondTier: 'close_kin', degree: 2 },
+    uncle: { id: 'uncle', category: 'extended', labels: { M: 'Uncle', F: 'Uncle', U: 'Uncle' }, saveTieWeight: 75, bondTier: 'close_kin', degree: 2 },
+    aunt: { id: 'aunt', category: 'extended', labels: { M: 'Aunt', F: 'Aunt', U: 'Aunt' }, saveTieWeight: 75, bondTier: 'close_kin', degree: 2 },
+    nephew: { id: 'nephew', category: 'extended', labels: { M: 'Nephew', F: 'Nephew', U: 'Nephew' }, saveTieWeight: 75, bondTier: 'close_kin', degree: 2 },
+    niece: { id: 'niece', category: 'extended', labels: { M: 'Niece', F: 'Niece', U: 'Niece' }, saveTieWeight: 75, bondTier: 'close_kin', degree: 2 },
+    cousin: { id: 'cousin', category: 'extended', labels: { M: 'Cousin', F: 'Cousin', U: 'Cousin' }, saveTieWeight: 60, bondTier: 'extended_kin', degree: 3 },
+    parent_in_law: { id: 'parent_in_law', category: 'in_law', labels: { M: 'Father-in-Law', F: 'Mother-in-Law', U: 'Parent-in-Law' }, saveTieWeight: 55, bondTier: 'in_law', degree: 2 },
+    child_in_law: { id: 'child_in_law', category: 'in_law', labels: { M: 'Son-in-Law', F: 'Daughter-in-Law', U: 'Child-in-Law' }, saveTieWeight: 55, bondTier: 'in_law', degree: 2 },
+    sibling_in_law: { id: 'sibling_in_law', category: 'in_law', labels: { M: 'Brother-in-Law', F: 'Sister-in-Law', U: 'Sibling-in-Law' }, saveTieWeight: 55, bondTier: 'in_law', degree: 2 }
+  };
+
+  function createEmptyGraph(relationTypes) {
+    var rts = Object.assign({}, DEFAULT_RELATION_TYPES);
+    if (relationTypes && typeof relationTypes === 'object') {
+      Object.keys(relationTypes).forEach(function (k) {
+        rts[k] = Object.assign({}, DEFAULT_RELATION_TYPES[k] || {}, relationTypes[k]);
+      });
+    }
+    var g = {
+      nodes: new Map(),
+      parents: new Map(),
+      children: new Map(),
+      siblings: new Map(),
+      spouses: new Map(),
+      relationTypes: rts,
+      ensure: function (id, meta) {
+        if (!id) return null;
+        if (!g.nodes.has(id)) {
+          g.nodes.set(id, Object.assign({
+            id: id,
+            name: (meta && meta.name) || id,
+            sex: normSex(meta && meta.sex),
+            virtualBridge: !!(meta && meta.virtualBridge),
+            dynamic: !!(meta && meta.dynamic)
+          }, meta || {}));
+        } else if (meta && typeof meta === 'object') {
+          var cur = g.nodes.get(id);
+          if (meta.name && (cur.name === cur.id || !cur.name)) cur.name = meta.name;
+          if (meta.sex && (!cur.sex || cur.sex === 'U')) cur.sex = normSex(meta.sex);
+          if (meta.dynamic) cur.dynamic = true;
+          if (meta.clan && !cur.clan) cur.clan = meta.clan;
+          if (meta.virtualBridge != null && cur.virtualBridge == null) cur.virtualBridge = !!meta.virtualBridge;
+        }
+        if (!g.parents.has(id)) g.parents.set(id, new Set());
+        if (!g.children.has(id)) g.children.set(id, new Set());
+        if (!g.siblings.has(id)) g.siblings.set(id, new Set());
+        if (!g.spouses.has(id)) g.spouses.set(id, new Set());
+        return g.nodes.get(id);
+      },
+      addNodeAndEdges: function (n) {
+        if (!n || !n.id) return;
+        g.ensure(n.id, n);
+        var i;
+        var pArr = Array.isArray(n.parents) ? n.parents : [];
+        for (i = 0; i < pArr.length; i++) {
+          var p = pArr[i];
+          if (!p || p === n.id) continue;
+          g.ensure(p);
+          g.parents.get(n.id).add(p);
+          g.children.get(p).add(n.id);
+        }
+        var cArr = Array.isArray(n.children) ? n.children : [];
+        for (i = 0; i < cArr.length; i++) {
+          var c = cArr[i];
+          if (!c || c === n.id) continue;
+          g.ensure(c);
+          g.children.get(n.id).add(c);
+          g.parents.get(c).add(n.id);
+        }
+        var sArr = Array.isArray(n.siblings) ? n.siblings : [];
+        for (i = 0; i < sArr.length; i++) {
+          var s = sArr[i];
+          if (!s || s === n.id) continue;
+          g.ensure(s);
+          g.siblings.get(n.id).add(s);
+          g.siblings.get(s).add(n.id);
+        }
+        var spArr = Array.isArray(n.spouses) ? n.spouses : [];
+        for (i = 0; i < spArr.length; i++) {
+          var sp = spArr[i];
+          if (!sp || sp === n.id) continue;
+          g.ensure(sp);
+          g.spouses.get(n.id).add(sp);
+          g.spouses.get(sp).add(n.id);
+        }
+      },
+      finalizeSiblings: function () {
+        g.children.forEach(function (kids) {
+          var arr = Array.from(kids);
+          for (var i = 0; i < arr.length; i++) {
+            for (var j = i + 1; j < arr.length; j++) {
+              g.siblings.get(arr[i]).add(arr[j]);
+              g.siblings.get(arr[j]).add(arr[i]);
+            }
+          }
+        });
+      },
+      clone: function () {
+        var copy = createEmptyGraph(g.relationTypes);
+        g.nodes.forEach(function (val, key) {
+          copy.nodes.set(key, Object.assign({}, val));
+        });
+        g.parents.forEach(function (val, key) { copy.parents.set(key, new Set(val)); });
+        g.children.forEach(function (val, key) { copy.children.set(key, new Set(val)); });
+        g.siblings.forEach(function (val, key) { copy.siblings.set(key, new Set(val)); });
+        g.spouses.forEach(function (val, key) { copy.spouses.set(key, new Set(val)); });
+        return copy;
+      }
+    };
+    return g;
+  }
+
+  function buildBaseFamilyGraph(pack) {
+    var g = createEmptyGraph(pack && pack.relationTypes);
+    var stripped = 0;
+    if (pack && pack.canonTrees && typeof pack.canonTrees === 'object') {
+      Object.keys(pack.canonTrees).forEach(function (treeKey) {
+        var tree = pack.canonTrees[treeKey];
+        if (!tree || !Array.isArray(tree.nodes)) return;
+        for (var i = 0; i < tree.nodes.length; i++) {
+          var node = tree.nodes[i];
+          if (isBorutoContent(node)) {
+            stripped++;
+            continue;
+          }
+          g.addNodeAndEdges(Object.assign({ tree: treeKey }, node));
+        }
+      });
+    }
+    g.finalizeSiblings();
+    return { graph: g, stripped: stripped };
+  }
+
+  function buildRuntimeFamilyGraph(state) {
+    var g = _state.baseFamilyGraph ? _state.baseFamilyGraph.clone() : createEmptyGraph();
+    if (!state || typeof state !== 'object') return g;
+
+    var meId = state.myNode || 'player';
+    g.ensure(meId, {
+      name: state.name || 'Player',
+      sex: normSex(state.sex || state.g),
+      clan: state.clan || state.cl || '',
+      dynamic: true
+    });
+
+    // 0. S.fatherId / S.motherId explicit hooks
+    if (state.fatherId && !isBorutoContent(state.fatherId)) {
+      var fCanon = resolveCanonicalIds(state.fatherId).familyId;
+      g.ensure(fCanon, { sex: 'M' });
+      g.addNodeAndEdges({ id: meId, parents: [fCanon] });
+    }
+    if (state.motherId && !isBorutoContent(state.motherId)) {
+      var mCanon = resolveCanonicalIds(state.motherId).familyId;
+      g.ensure(mCanon, { sex: 'F' });
+      g.addNodeAndEdges({ id: meId, parents: [mCanon] });
+    }
+    // 1. S.parents (array of IDs or objects)
+    if (Array.isArray(state.parents)) {
+      state.parents.forEach(function (p) {
+        var pid = typeof p === 'string' ? p : (p && (p.charId || p.id));
+        if (!pid || isBorutoContent(pid)) return;
+        var canon = resolveCanonicalIds(pid).familyId;
+        g.addNodeAndEdges({
+          id: meId,
+          parents: [canon]
+        });
+        if (typeof p === 'object' && p) {
+          g.ensure(canon, { name: p.name, sex: normSex(p.sex) });
+        }
+      });
+    }
+
+    // 2. S.family (array of { id, charId, name, rel/role/type, sex })
+    if (Array.isArray(state.family)) {
+      state.family.forEach(function (f) {
+        if (!f || isBorutoContent(f)) return;
+        var fid = f.charId || f.id;
+        if (!fid) return;
+        var canon = resolveCanonicalIds(fid).familyId;
+        g.ensure(canon, { name: f.name, sex: normSex(f.sex), dynamic: !g.nodes.has(canon) });
+        var role = normStr(f.role || f.relType || f.type || f.kin || f.r);
+        if (role === 'father' || role === 'mother' || role === 'parent') {
+          g.addNodeAndEdges({ id: meId, parents: [canon] });
+        } else if (role === 'brother' || role === 'sister' || role === 'sibling') {
+          g.addNodeAndEdges({ id: meId, siblings: [canon] });
+        } else if (role === 'son' || role === 'daughter' || role === 'child') {
+          g.addNodeAndEdges({ id: canon, parents: [meId], dynamic: true });
+        } else if (role === 'spouse' || role === 'husband' || role === 'wife') {
+          g.addNodeAndEdges({ id: meId, spouses: [canon] });
+        }
+      });
+    }
+
+    // 3. S.partner / S.spouses
+    var mySpouses = [];
+    if (state.partner) {
+      var pId = typeof state.partner === 'string'
+        ? state.partner
+        : (state.partner.charId || state.partner.id);
+      if (pId && !isBorutoContent(pId)) {
+        var pCanon = resolveCanonicalIds(pId).familyId;
+        g.ensure(pCanon, typeof state.partner === 'object' ? { name: state.partner.name, sex: normSex(state.partner.sex) } : {});
+        g.addNodeAndEdges({ id: meId, spouses: [pCanon] });
+        mySpouses.push(pCanon);
+      }
+    }
+    if (Array.isArray(state.spouses)) {
+      state.spouses.forEach(function (sp) {
+        var spId = typeof sp === 'string' ? sp : (sp && (sp.charId || sp.id));
+        if (!spId || isBorutoContent(spId)) return;
+        var spCanon = resolveCanonicalIds(spId).familyId;
+        g.ensure(spCanon, typeof sp === 'object' ? { name: sp.name, sex: normSex(sp.sex) } : {});
+        g.addNodeAndEdges({ id: meId, spouses: [spCanon] });
+        if (mySpouses.indexOf(spCanon) < 0) mySpouses.push(spCanon);
+      });
+    }
+
+    // 4. S.kids (player's dynamic children)
+    if (Array.isArray(state.kids)) {
+      state.kids.forEach(function (k, idx) {
+        if (!k || isBorutoContent(k)) return;
+        var kidId = k.charId || k.id || ('kid_' + idx);
+        var kidParents = [meId];
+        if (k.otherParentId) {
+          kidParents.push(resolveCanonicalIds(k.otherParentId).familyId);
+        } else if (k.motherId || k.fatherId) {
+          if (k.motherId) kidParents.push(resolveCanonicalIds(k.motherId).familyId);
+          if (k.fatherId) kidParents.push(resolveCanonicalIds(k.fatherId).familyId);
+        } else {
+          for (var i = 0; i < mySpouses.length; i++) kidParents.push(mySpouses[i]);
+        }
+        g.addNodeAndEdges({
+          id: kidId,
+          name: k.name || kidId,
+          sex: normSex(k.sex || k.g),
+          parents: kidParents,
+          dynamic: true
+        });
+      });
+    }
+
+    // 5. S.tree (dynamic dynasty / NPC family tree nodes — including dynamic NPC kids!)
+    if (state.tree && typeof state.tree === 'object') {
+      var treeEntries = Array.isArray(state.tree)
+        ? state.tree
+        : Object.keys(state.tree).map(function (k) {
+            var v = state.tree[k];
+            return v && typeof v === 'object' ? Object.assign({ id: v.id || k }, v) : null;
+          }).filter(Boolean);
+
+      treeEntries.forEach(function (tn) {
+        if (!tn || !tn.id || isBorutoContent(tn)) return;
+        var tid = resolveCanonicalIds(tn.charId || tn.id).familyId;
+        var parents = [];
+        if (Array.isArray(tn.parents)) {
+          tn.parents.forEach(function (p) { if (p) parents.push(resolveCanonicalIds(p).familyId); });
+        }
+        if (tn.parentId) parents.push(resolveCanonicalIds(tn.parentId).familyId);
+        if (tn.fatherId) parents.push(resolveCanonicalIds(tn.fatherId).familyId);
+        if (tn.motherId) parents.push(resolveCanonicalIds(tn.motherId).familyId);
+
+        var spouses = [];
+        if (Array.isArray(tn.spouses)) {
+          tn.spouses.forEach(function (sp) { if (sp) spouses.push(resolveCanonicalIds(sp).familyId); });
+        }
+        if (tn.spouseId) spouses.push(resolveCanonicalIds(tn.spouseId).familyId);
+        if (tn.partnerId) spouses.push(resolveCanonicalIds(tn.partnerId).familyId);
+
+        var siblings = [];
+        if (Array.isArray(tn.siblings)) {
+          tn.siblings.forEach(function (sb) { if (sb) siblings.push(resolveCanonicalIds(sb).familyId); });
+        }
+
+        var children = [];
+        if (Array.isArray(tn.children)) {
+          tn.children.forEach(function (ch) { if (ch) children.push(resolveCanonicalIds(ch).familyId); });
+        }
+        if (Array.isArray(tn.kids)) {
+          tn.kids.forEach(function (ch) {
+            var cid = typeof ch === 'string' ? ch : (ch && (ch.charId || ch.id));
+            if (cid) children.push(resolveCanonicalIds(cid).familyId);
+          });
+        }
+
+        g.addNodeAndEdges({
+          id: tid,
+          name: tn.name || tid,
+          sex: normSex(tn.sex || tn.g),
+          parents: parents,
+          spouses: spouses,
+          siblings: siblings,
+          children: children,
+          dynamic: !(_state.baseFamilyGraph && _state.baseFamilyGraph.nodes.has(tid))
+        });
+      });
+    }
+
+    // 6. S.npc (dynamic NPC kids / parent pointers attached directly to NPC records)
+    if (state.npc && typeof state.npc === 'object') {
+      Object.keys(state.npc).forEach(function (nid) {
+        var rec = state.npc[nid];
+        if (!rec || typeof rec !== 'object' || isBorutoContent(rec) || isBorutoContent(nid)) return;
+        var canonId = resolveCanonicalIds(nid).familyId;
+        var parents = [];
+        if (Array.isArray(rec.parents)) {
+          rec.parents.forEach(function (p) { if (p) parents.push(resolveCanonicalIds(p).familyId); });
+        }
+        if (rec.parentId) parents.push(resolveCanonicalIds(rec.parentId).familyId);
+        if (rec.fatherId) parents.push(resolveCanonicalIds(rec.fatherId).familyId);
+        if (rec.motherId) parents.push(resolveCanonicalIds(rec.motherId).familyId);
+
+        var children = [];
+        if (Array.isArray(rec.kids)) {
+          rec.kids.forEach(function (k) {
+            var kidId = typeof k === 'string' ? k : (k && (k.charId || k.id));
+            if (!kidId) return;
+            var kCanon = resolveCanonicalIds(kidId).familyId;
+            children.push(kCanon);
+            if (typeof k === 'object' && k) {
+              g.ensure(kCanon, { name: k.name || kCanon, sex: normSex(k.sex), dynamic: true });
+            }
+          });
+        }
+        if (Array.isArray(rec.children)) {
+          rec.children.forEach(function (k) {
+            var kidId = typeof k === 'string' ? k : (k && (k.charId || k.id));
+            if (kidId) children.push(resolveCanonicalIds(kidId).familyId);
+          });
+        }
+
+        var spouses = [];
+        if (rec.spouseId) spouses.push(resolveCanonicalIds(rec.spouseId).familyId);
+        if (rec.partnerId) spouses.push(resolveCanonicalIds(rec.partnerId).familyId);
+
+        if (parents.length || children.length || spouses.length) {
+          g.addNodeAndEdges({
+            id: canonId,
+            name: rec.name || canonId,
+            sex: normSex(rec.sex),
+            parents: parents,
+            children: children,
+            spouses: spouses,
+            dynamic: !(_state.baseFamilyGraph && _state.baseFamilyGraph.nodes.has(canonId))
+          });
+        }
+      });
+    }
+
+    g.finalizeSiblings();
+    return g;
+  }
+
+  function deriveExtendedFamily(state, rootCharId, opts) {
+    opts = opts || {};
+    var includeBridges = !!opts.includeBridges;
+    var includeInLaws = opts.includeInLaws !== false;
+    var g = opts._graph || buildRuntimeFamilyGraph(state);
+
+    var rawRoot = (!rootCharId || rootCharId === 'player') ? ((state && state.myNode) || 'player') : rootCharId;
+    var rootId = resolveCanonicalIds(rawRoot).familyId;
+    var relatives = new Map();
+    var byRelation = Object.create(null);
+
+    if (!g.nodes.has(rootId)) {
+      return { rootId: rootId, relatives: relatives, list: [], byRelation: byRelation };
+    }
+
+    function setRel(targetId, relation, extra) {
+      if (!targetId || targetId === rootId || relatives.has(targetId)) return;
+      var node = g.nodes.get(targetId);
+      if (!node) return;
+      if (node.virtualBridge && !includeBridges) return;
+
+      var rt = g.relationTypes[relation] || DEFAULT_RELATION_TYPES[relation];
+      var sex = node.sex || 'U';
+      var path = (extra && extra.path) ? extra.path : [rootId, targetId];
+      var viaDynamic = false;
+      for (var i = 0; i < path.length; i++) {
+        var pn = g.nodes.get(path[i]);
+        if (pn && pn.dynamic) { viaDynamic = true; break; }
+      }
+      var dead = state ? isDeadInLedgerOrState(state, targetId) : false;
+
+      var entry = Object.assign({
+        id: targetId,
+        name: node.name || targetId,
+        sex: sex,
+        relation: relation,
+        label: rt && rt.labels ? (rt.labels[sex] || rt.labels.U || relation) : relation,
+        degree: rt && rt.degree != null ? rt.degree : 2,
+        saveTieWeight: rt && rt.saveTieWeight != null ? rt.saveTieWeight : 0,
+        bondTier: rt ? rt.bondTier : null,
+        via: (extra && extra.via) || 'blood',
+        path: path,
+        viaDynamicKid: viaDynamic,
+        alive: !dead,
+        dead: dead,
+        virtualBridge: !!node.virtualBridge
+      }, extra || {});
+      entry.path = path;
+      entry.viaDynamicKid = viaDynamic;
+
+      relatives.set(targetId, entry);
+      if (!byRelation[relation]) byRelation[relation] = [];
+      byRelation[relation].push(entry);
+    }
+
+    var myParents = g.parents.get(rootId) || new Set();
+    var myChildren = g.children.get(rootId) || new Set();
+    var mySpouses = g.spouses.get(rootId) || new Set();
+    var mySiblings = g.siblings.get(rootId) || new Set();
+
+    // 1. Immediate family
+    myParents.forEach(function (p) { setRel(p, 'parent', { via: 'blood', path: [rootId, p] }); });
+    myChildren.forEach(function (c) { setRel(c, 'child', { via: 'blood', path: [rootId, c] }); });
+    mySpouses.forEach(function (sp) { setRel(sp, 'spouse', { via: 'marriage', path: [rootId, sp] }); });
+    mySiblings.forEach(function (s) { setRel(s, 'sibling', { via: 'blood', path: [rootId, s] }); });
+
+    // 2. Grandparents & Grandchildren
+    var myGrandparents = new Set();
+    var gpViaParent = new Map();
+    myParents.forEach(function (p) {
+      (g.parents.get(p) || new Set()).forEach(function (gp) {
+        myGrandparents.add(gp);
+        if (!gpViaParent.has(gp)) gpViaParent.set(gp, p);
+        setRel(gp, 'grandparent', { via: 'blood', path: [rootId, p, gp] });
+      });
+    });
+    myChildren.forEach(function (c) {
+      (g.children.get(c) || new Set()).forEach(function (gc) {
+        setRel(gc, 'grandchild', { via: 'blood', path: [rootId, c, gc] });
+      });
+    });
+
+    // 3. Uncles & Aunts (parent's siblings + their spouses)
+    var parentSibs = new Map(); // sibId -> viaParentId
+    myParents.forEach(function (p) {
+      (g.siblings.get(p) || new Set()).forEach(function (ps) {
+        if (ps === rootId || myParents.has(ps)) return;
+        if (!parentSibs.has(ps)) parentSibs.set(ps, p);
+        var n = g.nodes.get(ps);
+        setRel(ps, n && n.sex === 'F' ? 'aunt' : 'uncle', { via: 'blood', path: [rootId, p, ps] });
+      });
+    });
+    parentSibs.forEach(function (p, ps) {
+      (g.spouses.get(ps) || new Set()).forEach(function (sp) {
+        if (sp === rootId || myParents.has(sp)) return;
+        var n = g.nodes.get(sp);
+        setRel(sp, n && n.sex === 'F' ? 'aunt' : 'uncle', { via: 'marriage', path: [rootId, p, ps, sp] });
+      });
+    });
+
+    // 4. Nephews & Nieces (sibling's children + spouse's sibling's children)
+    mySiblings.forEach(function (s) {
+      (g.children.get(s) || new Set()).forEach(function (k) {
+        var n = g.nodes.get(k);
+        setRel(k, n && n.sex === 'F' ? 'niece' : 'nephew', { via: 'blood', path: [rootId, s, k] });
+      });
+    });
+    mySpouses.forEach(function (sp) {
+      (g.siblings.get(sp) || new Set()).forEach(function (s) {
+        (g.children.get(s) || new Set()).forEach(function (k) {
+          var n = g.nodes.get(k);
+          setRel(k, n && n.sex === 'F' ? 'niece' : 'nephew', { via: 'marriage', path: [rootId, sp, s, k] });
+        });
+      });
+    });
+
+    // 5. Cousins (first + first once removed downward & upward for symmetry)
+    var firstCousins = new Map(); // cousinId -> path
+    parentSibs.forEach(function (p, u) {
+      (g.children.get(u) || new Set()).forEach(function (c) {
+        var pth = [rootId, p, u, c];
+        if (!firstCousins.has(c)) firstCousins.set(c, pth);
+        setRel(c, 'cousin', { cousinDegree: 'first', via: 'blood', path: pth });
+      });
+    });
+    firstCousins.forEach(function (pth, fc) {
+      (g.children.get(fc) || new Set()).forEach(function (c2) {
+        setRel(c2, 'cousin', { cousinDegree: 'first_once_removed', via: 'blood', path: pth.concat([c2]) });
+      });
+    });
+    myGrandparents.forEach(function (gp) {
+      var p = gpViaParent.get(gp);
+      (g.siblings.get(gp) || new Set()).forEach(function (gpSib) {
+        (g.children.get(gpSib) || new Set()).forEach(function (cUp) {
+          setRel(cUp, 'cousin', { cousinDegree: 'first_once_removed', via: 'blood', path: [rootId, p, gp, gpSib, cUp] });
+        });
+      });
+    });
+
+    // 6. In-laws (parent-in-law, child-in-law, sibling-in-law)
+    if (includeInLaws) {
+      mySpouses.forEach(function (sp) {
+        (g.parents.get(sp) || new Set()).forEach(function (pil) {
+          setRel(pil, 'parent_in_law', { via: 'marriage', path: [rootId, sp, pil] });
+        });
+        (g.siblings.get(sp) || new Set()).forEach(function (sil) {
+          setRel(sil, 'sibling_in_law', { via: 'marriage', path: [rootId, sp, sil] });
+        });
+      });
+      myChildren.forEach(function (c) {
+        (g.spouses.get(c) || new Set()).forEach(function (cil) {
+          setRel(cil, 'child_in_law', { via: 'marriage', path: [rootId, c, cil] });
+        });
+      });
+      mySiblings.forEach(function (s) {
+        (g.spouses.get(s) || new Set()).forEach(function (sil) {
+          setRel(sil, 'sibling_in_law', { via: 'marriage', path: [rootId, s, sil] });
+        });
+      });
+    }
+
+    return {
+      rootId: rootId,
+      relatives: relatives,
+      list: Array.from(relatives.values()),
+      byRelation: byRelation
+    };
+  }
+
+  function rescueHookForWeight(weight) {
+    if (weight >= 95) return 'blood_oath_intervention';
+    if (weight >= 75) return 'kin_vanguard_intervention';
+    if (weight >= 60) return 'cousin_rescue_sortie';
+    if (weight >= 50) return 'in_law_intervention';
+    return null;
+  }
+
+  function hasFamilyTie(state, charA, charB, opts) {
+    opts = opts || {};
+    var aId = (!charA || charA === 'player') ? ((state && state.myNode) || 'player') : charA;
+    var bId = charB;
+    if (!bId || isBorutoContent(aId) || isBorutoContent(bId)) {
+      return {
+        linked: false,
+        tied: false,
+        relation: null,
+        label: null,
+        degree: null,
+        saveTieWeight: 0,
+        bondTier: null,
+        path: [],
+        via: null,
+        viaDynamicKid: false,
+        rescueHook: null
+      };
+    }
+
+    var minWeight = opts.minWeight != null ? Number(opts.minWeight) : 0;
+    var allowed = Array.isArray(opts.allowedRelations) ? opts.allowedRelations : null;
+
+    var derived = deriveExtendedFamily(state, aId, {
+      includeBridges: true,
+      includeInLaws: opts.includeInLaws !== false
+    });
+
+    var bInfo = resolveCanonicalIds(bId);
+    var match = null;
+    for (var i = 0; i < bInfo.aliases.length; i++) {
+      if (derived.relatives.has(bInfo.aliases[i])) {
+        match = derived.relatives.get(bInfo.aliases[i]);
+        break;
+      }
+    }
+
+    if (!match) {
+      return {
+        linked: false,
+        tied: false,
+        relation: null,
+        label: null,
+        degree: null,
+        saveTieWeight: 0,
+        bondTier: null,
+        path: [],
+        via: null,
+        viaDynamicKid: false,
+        rescueHook: null
+      };
+    }
+
+    var weightOk = match.saveTieWeight >= minWeight;
+    var relOk = !allowed || allowed.indexOf(match.relation) >= 0;
+    var ok = weightOk && relOk;
+
+    return {
+      linked: ok,
+      tied: ok,
+      relation: ok ? match.relation : null,
+      label: ok ? match.label : null,
+      degree: ok ? match.degree : null,
+      saveTieWeight: ok ? match.saveTieWeight : 0,
+      bondTier: ok ? match.bondTier : null,
+      cousinDegree: ok ? (match.cousinDegree || null) : null,
+      path: ok ? match.path : [],
+      via: ok ? match.via : null,
+      viaDynamicKid: ok ? !!match.viaDynamicKid : false,
+      rescueHook: ok ? rescueHookForWeight(match.saveTieWeight) : null
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+   * 4. SAVEABLE CANON DEATHS GATE & RESOLUTION ENGINE
+   * -------------------------------------------------------------------------- */
+  function getSaveableDeath(deathIdOrCharId) {
+    if (!deathIdOrCharId) return null;
+    var key = String(deathIdOrCharId).trim();
+    if (_state.saveableById[key]) return _state.saveableById[key];
+    if (_state.saveableByLedgerKey[key]) return _state.saveableByLedgerKey[key];
+    if (_state.saveableByNpcId[key]) return _state.saveableByNpcId[key];
+
+    var info = resolveCanonicalIds(key);
+    for (var i = 0; i < info.aliases.length; i++) {
+      var a = info.aliases[i];
+      if (_state.saveableByNpcId[a]) return _state.saveableByNpcId[a];
+    }
+    return null;
+  }
+
+  function getNpcRelationship(state, targetNpcId) {
+    if (!state || !targetNpcId) return null;
+    var info = resolveCanonicalIds(targetNpcId);
+
+    // Check S.npc across all canonical aliases
+    if (state.npc && typeof state.npc === 'object') {
+      for (var i = 0; i < info.aliases.length; i++) {
+        var aid = info.aliases[i];
+        var rec = state.npc[aid];
+        if (rec && typeof rec === 'object') {
+          var met = !!(rec.met || rec.mt || rec.bond > 0 || rec.rel > 0 || rec.st || rec.role);
+          if (!met) continue;
+          return {
+            id: aid,
+            met: true,
+            bond: Number(rec.bond != null ? rec.bond : (rec.rel != null ? rec.rel : 0)) || 0,
+            role: normStr(rec.role || rec.st || 'friend')
+          };
+        }
+      }
+    }
+
+    // Check S.partner
+    if (state.partner) {
+      var pid = typeof state.partner === 'string' ? state.partner : (state.partner.charId || state.partner.id);
+      if (pid && info.aliases.indexOf(pid) >= 0) {
+        return { id: pid, met: true, bond: 100, role: 'lover' };
+      }
+    }
+
+    // Check S.sensei
+    if (state.sensei) {
+      var sid = typeof state.sensei === 'string' ? state.sensei : (state.sensei.charId || state.sensei.id);
+      if (sid && info.aliases.indexOf(sid) >= 0) {
+        return { id: sid, met: true, bond: 80, role: 'sensei' };
+      }
+    }
+
+    // Check S.squad / S.students
+    var squadLists = [
+      { arr: state.squad, role: 'teammate' },
+      { arr: state.students, role: 'student' }
+    ];
+    for (var g = 0; g < squadLists.length; g++) {
+      var arr = squadLists[g].arr;
+      if (!Array.isArray(arr)) continue;
+      for (var j = 0; j < arr.length; j++) {
+        var item = arr[j];
+        var iid = typeof item === 'string' ? item : (item && (item.charId || item.id));
+        if (iid && info.aliases.indexOf(iid) >= 0) {
+          return { id: iid, met: true, bond: 75, role: squadLists[g].role };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function evaluateConnectionRule(state, rule) {
+    if (!state || !rule || !rule.type) return { matched: false };
+
+    if (rule.type === 'family') {
+      var playerId = state.myNode || 'player';
+      var tie = hasFamilyTie(state, playerId, rule.targetNpcId, {
+        allowedRelations: rule.relations,
+        minWeight: 60,
+        includeInLaws: false
+      });
+      if (tie.linked) {
+        return {
+          matched: true,
+          type: 'family',
+          relation: tie.relation,
+          label: tie.label,
+          saveTieWeight: tie.saveTieWeight,
+          viaDynamicKid: tie.viaDynamicKid,
+          rescueHook: tie.rescueHook
+        };
+      }
+      return { matched: false };
+    }
+
+    if (rule.type === 'sameClan') {
+      var playerClan = normalizeClanId(state.clanId || state.clan || state.cl);
+      if (!playerClan || playerClan === 'clan_none' || playerClan === 'clan_civilian') {
+        return { matched: false };
+      }
+      var allowedClans = (rule.clanIds || []).map(normalizeClanId);
+      if (allowedClans.indexOf(playerClan) >= 0) {
+        return { matched: true, type: 'sameClan', clanId: playerClan };
+      }
+      return { matched: false };
+    }
+
+    if (rule.type === 'closeBond') {
+      var rel = getNpcRelationship(state, rule.targetNpcId);
+      if (!rel || !rel.met) return { matched: false };
+      var autoRoles = ['sensei', 'student', 'teammate', 'lover', 'spouse'];
+      if (autoRoles.indexOf(rel.role) >= 0) {
+        return { matched: true, type: 'closeBond', role: rel.role, bond: rel.bond };
+      }
+      var allowedRoles = Array.isArray(rule.roles) ? rule.roles.map(normStr) : ['friend', 'rival'];
+      var minBond = Number(rule.minBond != null ? rule.minBond : 60);
+      var roleMatches = allowedRoles.indexOf(rel.role) >= 0 || rel.role === 'bestfriend' || rel.role === 'ally' || rel.role === 'family';
+      if (roleMatches && rel.bond >= minBond) {
+        return { matched: true, type: 'closeBond', role: rel.role, bond: rel.bond };
+      }
+      return { matched: false };
+    }
+
+    return { matched: false };
+  }
+
+  function canTriggerSaveableDeath(state, deathIdOrCharId, opts) {
+    opts = opts || {};
+    var def = getSaveableDeath(deathIdOrCharId);
+    if (!def) {
+      return { eligible: false, reason: 'unknown_saveable_death', allowStranger: false, matchedRules: [] };
+    }
+    if (isBorutoContent(def)) {
+      return { eligible: false, reason: 'boruto_blocked', allowStranger: false, matchedRules: [] };
+    }
+    if (!state || typeof state !== 'object') {
+      return { eligible: false, reason: 'no_state', questId: def.id, allowStranger: false, matchedRules: [] };
+    }
+
+    // Hard allowStranger: false invariant
+    if (def.allowStranger !== false) {
+      return { eligible: false, reason: 'stranger_policy_violation', questId: def.id, allowStranger: false, matchedRules: [] };
+    }
+
+    var targets = Array.isArray(def.targetNpcIds) && def.targetNpcIds.length
+      ? def.targetNpcIds
+      : ((def.successOutcome && def.successOutcome.keepAliveNpcIds) || []);
+
+    // Already resolved?
+    var savedCanon = state.ledger && state.ledger.savedCanon && state.ledger.savedCanon[def.worldLedgerKey];
+    if (savedCanon && savedCanon.worldLedgerState) {
+      return {
+        eligible: false,
+        reason: 'already_resolved:' + savedCanon.worldLedgerState,
+        questId: def.id,
+        worldLedgerKey: def.worldLedgerKey,
+        targetNpcIds: targets,
+        allowStranger: false,
+        matchedRules: []
+      };
+    }
+
+    // Permanently dead in Shared World Ledger? Cannot save the dead!
+    for (var t = 0; t < targets.length; t++) {
+      if (isDeadInLedgerOrState(state, targets[t], opts.year)) {
+        return {
+          eligible: false,
+          reason: 'already_dead_in_ledger',
+          deadNpcId: targets[t],
+          questId: def.id,
+          worldLedgerKey: def.worldLedgerKey,
+          targetNpcIds: targets,
+          allowStranger: false,
+          matchedRules: []
+        };
+      }
+    }
+
+    // Timeline check (with ws <-> warring normalization)
+    if (!opts.ignoreTimeline && Array.isArray(def.timelines) && def.timelines.length) {
+      var curTl = getTimelineForState(state);
+      var defTls = def.timelines.map(normalizeTimeline);
+      if (defTls.indexOf(curTl) < 0) {
+        return {
+          eligible: false,
+          reason: 'wrong_timeline',
+          currentTimeline: curTl,
+          requiredTimelines: defTls,
+          questId: def.id,
+          worldLedgerKey: def.worldLedgerKey,
+          targetNpcIds: targets,
+          allowStranger: false,
+          matchedRules: []
+        };
+      }
+    }
+
+    // Year window check
+    var yr = opts.year != null ? Number(opts.year) : getCurYear(state);
+    if (!opts.ignoreWindow) {
+      if (def.yearMin != null && yr < def.yearMin) {
+        return { eligible: false, reason: 'before_window', year: yr, yearMin: def.yearMin, questId: def.id, allowStranger: false, matchedRules: [] };
+      }
+      if (def.yearMax != null && yr > def.yearMax) {
+        return { eligible: false, reason: 'after_window', year: yr, yearMax: def.yearMax, questId: def.id, allowStranger: false, matchedRules: [] };
+      }
+    }
+
+    // Minimum age check
+    if (!opts.ignoreAge && def.minAge != null && state.age != null && Number(state.age) < Number(def.minAge)) {
+      return { eligible: false, reason: 'below_min_age', age: state.age, minAge: def.minAge, questId: def.id, allowStranger: false, matchedRules: [] };
+    }
+
+    // Connection gate (strictly requires at least one real connection; strangers NEVER pass)
+    var rules = Array.isArray(def.requiresConnection) ? def.requiresConnection : [];
+    var matchedRules = [];
+    for (var r = 0; r < rules.length; r++) {
+      var res = evaluateConnectionRule(state, rules[r]);
+      if (res.matched) matchedRules.push(res);
+    }
+
+    if (!matchedRules.length) {
+      return {
+        eligible: false,
+        reason: 'no_connection_stranger_blocked',
+        questId: def.id,
+        worldLedgerKey: def.worldLedgerKey,
+        targetNpcIds: targets,
+        allowStranger: false,
+        matchedRules: []
+      };
+    }
+
+    return {
+      eligible: true,
+      reason: 'ok',
+      questId: def.id,
+      title: def.title,
+      worldLedgerKey: def.worldLedgerKey,
+      canonDeathYear: def.canonDeathYear,
+      targetNpcIds: targets,
+      allowStranger: false,
+      matchedRules: matchedRules
+    };
+  }
+
+  function getEligibleSaveableDeaths(state, year, opts) {
+    var out = [];
+    var baseOpts = Object.assign({}, opts || {});
+    if (year != null) baseOpts.year = year;
+    for (var i = 0; i < _state.saveableList.length; i++) {
+      var def = _state.saveableList[i];
+      var check = canTriggerSaveableDeath(state, def.id, baseOpts);
+      if (check.eligible) {
+        out.push({ quest: def, check: check });
+      }
+    }
+    return out;
+  }
+
+  function propagateExtendedFamilyReactions(state, deadCharId, eventMeta) {
+    var L = ensureLedgerState(state);
+    if (!L) return 0;
+    var derived = deriveExtendedFamily(state, deadCharId, { includeBridges: false, includeInLaws: true });
+    var count = 0;
+    var yr = (eventMeta && eventMeta.year != null) ? eventMeta.year : getCurYear(state);
+    var killer = (eventMeta && eventMeta.killer) || 'canon_fate';
+    var eventId = (eventMeta && eventMeta.eventId) || ('scd_death_' + deadCharId + '_' + yr);
+
+    derived.list.forEach(function (rel) {
+      if (rel.dead || rel.id === (state.myNode || 'player')) return;
+      if (!Array.isArray(L.reactions[rel.id])) L.reactions[rel.id] = [];
+      var exists = L.reactions[rel.id].some(function (x) {
+        return x.eventId === eventId && x.targetId === deadCharId;
+      });
+      if (exists) return;
+
+      var isVendetta = killer === 'player' && rel.saveTieWeight >= 60;
+      L.reactions[rel.id].push({
+        type: isVendetta ? 'kin_vendetta' : 'kin_grief',
+        eventId: eventId,
+        targetId: deadCharId,
+        kinRelation: rel.relation,
+        kinLabel: rel.label,
+        saveTieWeight: rel.saveTieWeight,
+        year: yr,
+        source: (eventMeta && eventMeta.source) || 'quest_continuity_bridge',
+        text: rel.name + ' (' + rel.label + ') mourns the loss of ' + (eventMeta && eventMeta.name || deadCharId) + '.'
+      });
+      if (isVendetta) {
+        L.vendettas[rel.id] = {
+          active: true,
+          reason: 'Slain kin (' + rel.label + '): ' + (eventMeta && eventMeta.name || deadCharId),
+          year: yr,
+          targetId: deadCharId
+        };
+      }
+      count++;
+    });
+    return count;
+  }
+
+  function routeActiveQuestsForDeadActor(state, deadCharId, year) {
+    var q = ensureQuestBridgeState(state);
+    if (!q) return 0;
+    var info = resolveCanonicalIds(deadCharId);
+    var qe = getQuestEngine();
+    var routed = 0;
+
+    Object.keys(q.active).forEach(function (qid) {
+      var act = q.active[qid];
+      var def = (qe && typeof qe.getQuest === 'function') ? qe.getQuest(qid) : null;
+      var actorIds = [];
+      if (act && Array.isArray(act.actors)) actorIds = actorIds.concat(act.actors);
+      if (act && act.targetNpcId) actorIds.push(act.targetNpcId);
+      if (def && Array.isArray(def.actors)) actorIds = actorIds.concat(def.actors);
+      if (def && Array.isArray(def.targetNpcIds)) actorIds = actorIds.concat(def.targetNpcIds);
+      if (def && def.giver && def.giver.charId) actorIds.push(def.giver.charId);
+
+      var hits = actorIds.some(function (aid) {
+        return info.aliases.indexOf(aid) >= 0;
+      });
+      if (hits && !q.aftermathRoutes[qid]) {
+        q.aftermathRoutes[qid] = {
+          questId: qid,
+          deadActorId: deadCharId,
+          routedAtYear: year != null ? year : getCurYear(state),
+          mode: 'aftermath_memorial'
+        };
+        if (act && typeof act === 'object') {
+          act.aftermathRouted = true;
+          act.deadActorId = deadCharId;
+        }
+        routed++;
+      }
+    });
+    return routed;
+  }
+
+  function resolveSaveableDeath(state, deathIdOrCharId, outcome, meta) {
+    meta = meta || {};
+    var def = getSaveableDeath(deathIdOrCharId);
+    if (!def) return { ok: false, reason: 'unknown_saveable_death' };
+    if (isBorutoContent(def)) return { ok: false, reason: 'boruto_blocked' };
+    if (!state || typeof state !== 'object') return { ok: false, reason: 'no_state' };
+
+    var q = ensureQuestBridgeState(state);
+    var L = ensureLedgerState(state);
+    var ledger = getLedger();
+    var yr = meta.year != null ? Number(meta.year) : getCurYear(state);
+
+    var rawOut = outcome;
+    if (outcome && typeof outcome === 'object') {
+      if (outcome.outcome != null) rawOut = outcome.outcome;
+      else if (outcome.saved === true) rawOut = 'alive_saved';
+      else if (outcome.saved === false) rawOut = 'dead_canon';
+      meta = Object.assign({}, outcome, meta);
+    }
+    var normalizedOutcome = (rawOut === 'alive_saved' || rawOut === 'saved' || rawOut === true)
+      ? 'alive_saved'
+      : ((rawOut === 'dead_canon' || rawOut === 'failed' || rawOut === false) ? 'dead_canon' : '');
+    if (!normalizedOutcome) {
+      return { ok: false, reason: 'invalid_outcome', expected: ['alive_saved', 'dead_canon'] };
+    }
+
+    var existing = L.savedCanon[def.worldLedgerKey];
+    if (existing && existing.worldLedgerState === normalizedOutcome) {
+      return {
+        ok: true,
+        alreadyResolved: true,
+        outcome: normalizedOutcome,
+        questId: def.id,
+        worldLedgerKey: def.worldLedgerKey
+      };
+    }
+
+    if (normalizedOutcome === 'alive_saved') {
+      // Zero-resurrection guard
+      if (existing && existing.worldLedgerState === 'dead_canon') {
+        return { ok: false, reason: 'cannot_resurrect_dead_actor', questId: def.id, worldLedgerKey: def.worldLedgerKey };
+      }
+      var keepIds = (def.successOutcome && Array.isArray(def.successOutcome.keepAliveNpcIds) && def.successOutcome.keepAliveNpcIds.length)
+        ? def.successOutcome.keepAliveNpcIds
+        : (def.targetNpcIds || []);
+
+      for (var k = 0; k < keepIds.length; k++) {
+        if (isDeadInLedgerOrState(state, keepIds[k], yr)) {
+          return {
+            ok: false,
+            reason: 'cannot_resurrect_dead_actor',
+            deadNpcId: keepIds[k],
+            questId: def.id,
+            worldLedgerKey: def.worldLedgerKey
+          };
+        }
+      }
+
+      // Enforce connection policy on save unless explicitly bypassed by migration/import
+      if (!meta.skipConnectionCheck) {
+        var gate = canTriggerSaveableDeath(state, def.id, {
+          year: yr,
+          ignoreWindow: !!meta.ignoreWindow,
+          ignoreTimeline: !!meta.ignoreTimeline,
+          ignoreAge: !!meta.ignoreAge
+        });
+        if (!gate.eligible) {
+          return {
+            ok: false,
+            reason: gate.reason,
+            questId: def.id,
+            worldLedgerKey: def.worldLedgerKey
+          };
+        }
+      }
+
+      // Apply alive_saved across S.saved, S.ledger.savedCanon, S.quests, and WLEDGER
+      for (var i = 0; i < keepIds.length; i++) {
+        var cid = keepIds[i];
+        var info = resolveCanonicalIds(cid);
+        var saveRec = {
+          saved: true,
+          worldLedgerState: 'alive_saved',
+          year: yr,
+          questId: def.id,
+          worldLedgerKey: def.worldLedgerKey
+        };
+        for (var a = 0; a < info.aliases.length; a++) {
+          var alias = info.aliases[a];
+          state.saved[alias] = saveRec;
+          q.flags['saved.' + alias] = true;
+          delete q.flags['dead.' + alias];
+        }
+        // Apply followUpBondBonus
+        var bonus = (def.successOutcome && Number(def.successOutcome.followUpBondBonus)) || 0;
+        if (bonus > 0) {
+          var npcKey = state.npc[cid] ? cid : (state.npc[info.charId] ? info.charId : cid);
+          if (!state.npc[npcKey]) state.npc[npcKey] = { rel: 0, st: 'ally', met: 1, alive: true };
+          state.npc[npcKey].rel = Math.min(100, (Number(state.npc[npcKey].rel) || 0) + bonus);
+          state.npc[npcKey].alive = true;
+          delete state.npc[npcKey].dead;
+        }
+      }
+
+      L.savedCanon[def.worldLedgerKey] = {
+        saved: true,
+        worldLedgerState: 'alive_saved',
+        year: yr,
+        questId: def.id,
+        npcIds: keepIds.slice(),
+        rippleEffect: (def.successOutcome && def.successOutcome.rippleEffect) || '',
+        chronicleLog: (def.successOutcome && def.successOutcome.chronicleLog) || ''
+      };
+      q.savedDeaths[def.id] = {
+        outcome: 'alive_saved',
+        year: yr,
+        worldLedgerKey: def.worldLedgerKey,
+        npcIds: keepIds.slice()
+      };
+      q.resolved[def.id] = {
+        outcome: 'alive_saved',
+        year: yr,
+        worldLedgerKey: def.worldLedgerKey
+      };
+
+      // Strict once-only rewards guard
+      var rewardKey = 'scd:' + def.id;
+      var rewardsApplied = false;
+      if (!q.claimedRewards[rewardKey] && def.successOutcome && def.successOutcome.rewards) {
+        var rw = def.successOutcome.rewards;
+        if (rw.qc) state.qCredits = (Number(state.qCredits) || 0) + Number(rw.qc);
+        if (rw.ryo) state.ryo = (Number(state.ryo) || 0) + Number(rw.ryo);
+        if (rw.xp) state.xp = (Number(state.xp) || 0) + Number(rw.xp);
+        if (rw.rep) state.rep = (Number(state.rep) || 0) + Number(rw.rep);
+        q.claimedRewards[rewardKey] = { year: yr, rewards: Object.assign({}, rw) };
+        rewardsApplied = true;
+      }
+
+      var evPayload = {
+        type: 'canon_death_averted',
+        worldLedgerKey: def.worldLedgerKey,
+        questId: def.id,
+        year: yr,
+        region: def.region || '',
+        actors: keepIds.slice(),
+        targetId: keepIds[0] || '',
+        summary: (def.successOutcome && def.successOutcome.chronicleLog) || ('Saved ' + def.targetName + ' from canon death.'),
+        source: 'saveable_canon_death',
+        state: state
+      };
+      var recordedEv = (ledger && typeof ledger.recordEvent === 'function')
+        ? ledger.recordEvent(evPayload, state)
+        : (L.events.push(Object.assign({ id: 'ev_' + (++L.seq) }, evPayload)), evPayload);
+
+      if (typeof save === 'function') { try { save(); } catch (e) {} }
+      return {
+        ok: true,
+        outcome: 'alive_saved',
+        questId: def.id,
+        worldLedgerKey: def.worldLedgerKey,
+        keepAliveNpcIds: keepIds.slice(),
+        rewardsApplied: rewardsApplied,
+        event: recordedEv
+      };
+    }
+
+    // ---- outcome === 'dead_canon' ----
+    var deadIds = (def.failureOutcome && Array.isArray(def.failureOutcome.permanentDeathNpcIds) && def.failureOutcome.permanentDeathNpcIds.length)
+      ? def.failureOutcome.permanentDeathNpcIds
+      : (def.targetNpcIds || []);
+
+    var familyReactionsCount = 0;
+    var aftermathRoutedCount = 0;
+
+    for (var d = 0; d < deadIds.length; d++) {
+      var did = deadIds[d];
+      var dInfo = resolveCanonicalIds(did);
+
+      // Strip S.saved across all aliases
+      for (var da = 0; da < dInfo.aliases.length; da++) {
+        delete state.saved[dInfo.aliases[da]];
+        delete q.flags['saved.' + dInfo.aliases[da]];
+        q.flags['dead.' + dInfo.aliases[da]] = true;
+      }
+
+      var deathOpts = {
+        year: yr,
+        region: def.region || '',
+        cause: meta.cause || (def.failureOutcome && def.failureOutcome.chronicleLog) || def.title,
+        source: 'saveable_canon_death',
+        killer: meta.killer || 'canon_fate',
+        worldLedgerKey: def.worldLedgerKey,
+        name: def.targetName || did,
+        state: state
+      };
+
+      var deathRec = null;
+      if (ledger && typeof ledger.recordDeath === 'function') {
+        deathRec = ledger.recordDeath(did, deathOpts);
+        // Also record canonical char_* / familyId alias if different so every lookup hits
+        if (dInfo.charId && dInfo.charId !== did) {
+          ledger.recordDeath(dInfo.charId, Object.assign({}, deathOpts, { silent: true }));
+        }
+      } else {
+        deathRec = { id: did, name: deathOpts.name, year: yr, cause: deathOpts.cause, source: deathOpts.source, killer: deathOpts.killer };
+        L.deaths[did] = deathRec;
+        if (dInfo.charId) L.deaths[dInfo.charId] = deathRec;
+      }
+
+      // Sync both world-ledger (.dead = 1) and quests.js (.alive = false)
+      for (var db = 0; db < dInfo.aliases.length; db++) {
+        var al = dInfo.aliases[db];
+        if (state.npc[al] || al === did || al === dInfo.charId) {
+          if (!state.npc[al]) state.npc[al] = { rel: 0, st: '', met: 0 };
+          state.npc[al].dead = 1;
+          state.npc[al].alive = false;
+          state.npc[al].deadYear = yr;
+          state.npc[al].deadCause = deathOpts.cause;
+        }
+        q.deadActors[al] = {
+          id: al,
+          year: yr,
+          cause: deathOpts.cause,
+          worldLedgerKey: def.worldLedgerKey,
+          questId: def.id
+        };
+      }
+
+      familyReactionsCount += propagateExtendedFamilyReactions(state, did, {
+        year: yr,
+        killer: deathOpts.killer,
+        name: def.targetName || did,
+        source: 'saveable_canon_death',
+        eventId: 'scd_dead_' + def.id
+      });
+      aftermathRoutedCount += routeActiveQuestsForDeadActor(state, did, yr);
+    }
+
+    L.savedCanon[def.worldLedgerKey] = {
+      saved: false,
+      worldLedgerState: 'dead_canon',
+      year: yr,
+      questId: def.id,
+      npcIds: deadIds.slice(),
+      aftermath: (def.failureOutcome && def.failureOutcome.aftermath) || ''
+    };
+    q.savedDeaths[def.id] = {
+      outcome: 'dead_canon',
+      year: yr,
+      worldLedgerKey: def.worldLedgerKey,
+      npcIds: deadIds.slice()
+    };
+    q.resolved[def.id] = {
+      outcome: 'dead_canon',
+      year: yr,
+      worldLedgerKey: def.worldLedgerKey
+    };
+
+    if (ledger && typeof ledger.syncAllSystems === 'function') {
+      ledger.syncAllSystems(state);
+    }
+
+    if (typeof save === 'function') { try { save(); } catch (e) {} }
+    return {
+      ok: true,
+      outcome: 'dead_canon',
+      questId: def.id,
+      worldLedgerKey: def.worldLedgerKey,
+      permanentDeathNpcIds: deadIds.slice(),
+      familyReactionsCount: familyReactionsCount,
+      aftermathRoutedCount: aftermathRoutedCount
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+   * 5. QUEST ENGINE <-> LEDGER <-> FAMILY CONTINUITY HOOKS
+   * -------------------------------------------------------------------------- */
+  function evaluateQuestActorState(state, charId, year) {
+    var info = resolveCanonicalIds(charId);
+    var yr = year != null ? Number(year) : getCurYear(state);
+
+    // 1. Permanent death always takes top precedence
+    if (isDeadInLedgerOrState(state, charId, yr)) {
+      var isCanonDeath = false;
+      var detail = null;
+      var ledger = getLedger();
+      for (var i = 0; i < info.aliases.length; i++) {
+        if (ledger && typeof ledger.getDeath === 'function') {
+          var d = ledger.getDeath(info.aliases[i], state);
+          if (d) {
+            detail = d;
+            if (d.source === 'saveable_canon_death' || d.source === 'canon_death') isCanonDeath = true;
+            break;
+          }
+        }
+      }
+      return {
+        charId: charId,
+        canonicalId: info.familyId,
+        state: isCanonDeath ? 'dead_canon' : 'dead_ledger',
+        dead: true,
+        saved: false,
+        detail: detail
+      };
+    }
+
+    // 2. Saved from canon death
+    var savedHit = isSavedInState(state, charId);
+    if (savedHit) {
+      return {
+        charId: charId,
+        canonicalId: info.familyId,
+        state: 'alive_saved',
+        dead: false,
+        saved: true,
+        detail: savedHit.record
+      };
+    }
+
+    // 3. Captive / missing status flags
+    var qFlags = (state && state.quests && state.quests.flags) || {};
+    for (var j = 0; j < info.aliases.length; j++) {
+      var a = info.aliases[j];
+      if (qFlags['captive.' + a] || (state && state.npc && state.npc[a] && state.npc[a].captive)) {
+        return { charId: charId, canonicalId: info.familyId, state: 'captive', dead: false, saved: false, detail: null };
+      }
+      if (qFlags['missing.' + a] || (state && state.npc && state.npc[a] && state.npc[a].missing)) {
+        return { charId: charId, canonicalId: info.familyId, state: 'missing', dead: false, saved: false, detail: null };
+      }
+    }
+
+    return {
+      charId: charId,
+      canonicalId: info.familyId,
+      state: 'alive',
+      dead: false,
+      saved: false,
+      detail: null
+    };
+  }
+
+  function onQuestEvent(state, evt) {
+    if (!state || !evt || typeof evt !== 'object') return { ok: false, reason: 'invalid_event' };
+    if (isBorutoContent(evt)) return { ok: false, reason: 'boruto_blocked' };
+
+    var q = ensureQuestBridgeState(state);
+    var L = ensureLedgerState(state);
+    var ledger = getLedger();
+    var yr = evt.year != null ? Number(evt.year) : getCurYear(state);
+    var type = normStr(evt.type || 'quest_event');
+    var recorded = { ok: true, type: type, deaths: [], events: [], witnessesNotified: 0, aftermathRouted: 0 };
+
+    // Handle quest kills -> permanent WLEDGER.recordDeath + extended family reactions + aftermath routing
+    if (type === 'quest_kill' || type === 'kill' || evt.killedNpcId || (Array.isArray(evt.killedNpcIds) && evt.killedNpcIds.length)) {
+      var killList = [];
+      if (evt.killedNpcId) killList.push(evt.killedNpcId);
+      if (Array.isArray(evt.killedNpcIds)) killList = killList.concat(evt.killedNpcIds);
+      if (!killList.length && evt.targetId) killList.push(evt.targetId);
+
+      for (var i = 0; i < killList.length; i++) {
+        var kid = killList[i];
+        var kInfo = resolveCanonicalIds(kid);
+        var dOpts = {
+          year: yr,
+          region: evt.region || '',
+          cause: evt.cause || evt.summary || ('Slain in quest ' + (evt.questId || '')),
+          source: 'quest',
+          killer: evt.killer || 'player',
+          questId: evt.questId || '',
+          name: evt.targetName || kid,
+          state: state
+        };
+        var dRec = (ledger && typeof ledger.recordDeath === 'function')
+          ? ledger.recordDeath(kid, dOpts)
+          : (L.deaths[kid] = Object.assign({ id: kid }, dOpts));
+        recorded.deaths.push(dRec);
+
+        for (var a = 0; a < kInfo.aliases.length; a++) {
+          var al = kInfo.aliases[a];
+          delete state.saved[al];
+          delete q.flags['saved.' + al];
+          q.flags['dead.' + al] = true;
+          q.deadActors[al] = { id: al, year: yr, cause: dOpts.cause, questId: evt.questId || '' };
+          if (state.npc[al]) {
+            state.npc[al].dead = 1;
+            state.npc[al].alive = false;
+            state.npc[al].deadYear = yr;
+          }
+        }
+
+        recorded.witnessesNotified += propagateExtendedFamilyReactions(state, kid, {
+          year: yr,
+          killer: dOpts.killer,
+          name: dOpts.name,
+          source: 'quest',
+          eventId: 'qkill_' + (evt.questId || 'q') + '_' + kid + '_' + yr
+        });
+        recorded.aftermathRouted += routeActiveQuestsForDeadActor(state, kid, yr);
+      }
+    }
+
+    // Record world event into WLEDGER
+    var evObj = {
+      type: type,
+      questId: evt.questId || '',
+      year: yr,
+      region: evt.region || '',
+      actors: Array.isArray(evt.actors) ? evt.actors.slice() : (evt.targetId ? [evt.targetId] : []),
+      witnesses: Array.isArray(evt.witnesses) ? evt.witnesses.slice() : [],
+      summary: evt.summary || evt.text || (type + (evt.questId ? ': ' + evt.questId : '')),
+      source: 'quest_engine',
+      state: state
+    };
+    var ledgerEv = (ledger && typeof ledger.recordEvent === 'function')
+      ? ledger.recordEvent(evObj, state)
+      : (L.events.push(Object.assign({ id: 'ev_' + (++L.seq) }, evObj)), evObj);
+    recorded.events.push(ledgerEv);
+
+    // Propagate witness reactions to explicitly present witnesses + present family members
+    var witnessIds = new Set(evObj.witnesses);
+    if (evt.notifyPresentFamily !== false && (type === 'quest_awakening' || type === 'quest_betrayal' || type === 'quest_completed')) {
+      var playerFam = deriveExtendedFamily(state, state.myNode || 'player', { includeBridges: false, includeInLaws: false });
+      playerFam.list.forEach(function (rel) {
+        if (!rel.dead && evObj.actors.indexOf(rel.id) >= 0) witnessIds.add(rel.id);
+      });
+    }
+    witnessIds.forEach(function (wid) {
+      if (!wid || isDeadInLedgerOrState(state, wid, yr)) return;
+      if (!Array.isArray(L.reactions[wid])) L.reactions[wid] = [];
+      var evId = (ledgerEv && ledgerEv.id) || ('qev_' + type + '_' + yr);
+      if (!L.reactions[wid].some(function (x) { return x.eventId === evId && x.type === ('witnessed_' + type); })) {
+        L.reactions[wid].push({
+          type: 'witnessed_' + type,
+          eventId: evId,
+          questId: evt.questId || '',
+          year: yr,
+          summary: evObj.summary
+        });
+        recorded.witnessesNotified++;
+      }
+    });
+
+    q.consequences.push({
+      type: type,
+      questId: evt.questId || '',
+      year: yr,
+      summary: evObj.summary
+    });
+
+    return recorded;
+  }
+
+  function syncQuestContinuity(state) {
+    if (!state || typeof state !== 'object') {
+      return { deathsReconciled: 0, savedReconciled: 0, questDeathsBackfilled: 0, aftermathRouted: 0 };
+    }
+    var q = ensureQuestBridgeState(state);
+    var L = ensureLedgerState(state);
+    var ledger = getLedger();
+
+    var deathsReconciled = 0;
+    var savedReconciled = 0;
+    var questDeathsBackfilled = 0;
+    var aftermathRouted = 0;
+
+    // 1. Backfill any quest-only death flags (S.quests.flags['dead.<id>']) into WLEDGER
+    Object.keys(q.flags).forEach(function (fk) {
+      if (fk.indexOf('dead.') !== 0 || !q.flags[fk]) return;
+      var cid = fk.slice(5);
+      if (!cid || isBorutoContent(cid)) return;
+      var cInfo = resolveCanonicalIds(cid);
+      var alreadyInLedger = cInfo.aliases.some(function (al) {
+        return (ledger && typeof ledger.isDead === 'function')
+          ? ledger.isDead(al, getCurYear(state), state)
+          : !!(L.deaths && L.deaths[al]);
+      });
+      if (!alreadyInLedger) {
+        if (ledger && typeof ledger.recordDeath === 'function') {
+          ledger.recordDeath(cid, {
+            year: getCurYear(state),
+            cause: 'Deceased (quest flag backfill)',
+            source: 'quest_sync',
+            killer: 'unknown',
+            silent: true,
+            state: state
+          });
+        } else {
+          L.deaths[cid] = { id: cid, year: getCurYear(state), cause: 'Deceased (quest flag backfill)', source: 'quest_sync' };
+        }
+        questDeathsBackfilled++;
+      }
+    });
+
+    // 2. Run WLEDGER.syncAllSystems first so legacy S.killed / S.family deaths are in L.deaths
+    if (ledger && typeof ledger.syncAllSystems === 'function') {
+      ledger.syncAllSystems(state);
+    }
+
+    // 3. Reconcile ALL ledger deaths -> S.npc (.dead=1 AND .alive=false), S.quests.flags, S.quests.deadActors, strip S.saved
+    Object.keys(L.deaths || {}).forEach(function (did) {
+      var rec = L.deaths[did];
+      if (!rec) return;
+      var info = resolveCanonicalIds(did);
+      for (var i = 0; i < info.aliases.length; i++) {
+        var al = info.aliases[i];
+        delete state.saved[al];
+        delete q.flags['saved.' + al];
+        q.flags['dead.' + al] = true;
+        if (!q.deadActors[al]) {
+          q.deadActors[al] = {
+            id: al,
+            year: rec.year != null ? rec.year : getCurYear(state),
+            cause: rec.cause || 'Deceased',
+            source: rec.source || 'ledger'
+          };
+        }
+        if (state.npc[al]) {
+          state.npc[al].dead = 1;
+          state.npc[al].alive = false;
+        }
+      }
+      aftermathRouted += routeActiveQuestsForDeadActor(state, did, rec.year);
+      deathsReconciled++;
+    });
+
+    // 4. Reconcile S.ledger.savedCanon -> S.saved & S.quests.savedDeaths (only if NOT dead in ledger)
+    Object.keys(L.savedCanon || {}).forEach(function (wlKey) {
+      var rec = L.savedCanon[wlKey];
+      if (!rec) return;
+      var def = _state.saveableByLedgerKey[wlKey] || null;
+      var npcIds = Array.isArray(rec.npcIds) ? rec.npcIds : [];
+
+      if (rec.saved === true && rec.worldLedgerState === 'alive_saved') {
+        var anyDead = npcIds.some(function (nid) { return isDeadInLedgerOrState(state, nid); });
+        if (anyDead) {
+          // Permanent death overrides savedCanon; zero resurrections!
+          rec.saved = false;
+          rec.worldLedgerState = 'dead_canon';
+          npcIds.forEach(function (nid) {
+            var info = resolveCanonicalIds(nid);
+            info.aliases.forEach(function (al) {
+              delete state.saved[al];
+              delete q.flags['saved.' + al];
+            });
+          });
+        } else {
+          npcIds.forEach(function (nid) {
+            var info = resolveCanonicalIds(nid);
+            info.aliases.forEach(function (al) {
+              if (!state.saved[al]) {
+                state.saved[al] = {
+                  saved: true,
+                  worldLedgerState: 'alive_saved',
+                  year: rec.year,
+                  questId: rec.questId || (def && def.id) || '',
+                  worldLedgerKey: wlKey
+                };
+              }
+              q.flags['saved.' + al] = true;
+            });
+          });
+          if (rec.questId && !q.savedDeaths[rec.questId]) {
+            q.savedDeaths[rec.questId] = {
+              outcome: 'alive_saved',
+              year: rec.year,
+              worldLedgerKey: wlKey,
+              npcIds: npcIds.slice()
+            };
+          }
+          savedReconciled++;
+        }
+      }
+    });
+
+    return {
+      deathsReconciled: deathsReconciled,
+      savedReconciled: savedReconciled,
+      questDeathsBackfilled: questDeathsBackfilled,
+      aftermathRouted: aftermathRouted
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+   * 6. INITIALIZATION & WIRING
+   * -------------------------------------------------------------------------- */
+  var _canonAliveWrapped = false;
+
+  function installCanonAliveHook() {
+    if (_canonAliveWrapped || typeof root.canonAlive !== 'function') return false;
+    var origCanonAlive = root.canonAlive;
+    root.canonAlive = function (id, y) {
+      var s = root.S;
+      var yr = y == null ? getCurYear(s) : y;
+      // Permanent death ALWAYS wins
+      if (s && isDeadInLedgerOrState(s, id, yr)) return false;
+      // Saved from canon death keeps character alive past canonDeathYear
+      if (s && isSavedInState(s, id)) return true;
+      return origCanonAlive(id, y);
+    };
+    _canonAliveWrapped = true;
+    return true;
+  }
+
+  function init(opts) {
+    opts = opts || {};
+    _state.ledger = opts.ledger || getLedger();
+    _state.questEngine = opts.questEngine || getQuestEngine();
+
+    // 1. Index Extended Family Graph (with NO_BORUTO filter)
+    var famNodesCount = 0;
+    var famTreesCount = 0;
+    var famStripped = 0;
+    if (opts.familyGraph && typeof opts.familyGraph === 'object') {
+      _state.familyPack = opts.familyGraph;
+      var built = buildBaseFamilyGraph(opts.familyGraph);
+      _state.baseFamilyGraph = built.graph;
+      famNodesCount = built.graph.nodes.size;
+      famTreesCount = opts.familyGraph.canonTrees ? Object.keys(opts.familyGraph.canonTrees).length : 0;
+      famStripped = built.stripped;
+    } else if (!_state.baseFamilyGraph) {
+      _state.baseFamilyGraph = createEmptyGraph();
+    }
+
+    // 2. Index Saveable Canon Deaths (with NO_BORUTO filter + strict allowStranger: false)
+    _state.saveableList = [];
+    _state.saveableById = Object.create(null);
+    _state.saveableByLedgerKey = Object.create(null);
+    _state.saveableByNpcId = Object.create(null);
+    var sdStripped = 0;
+
+    if (opts.saveableDeaths && typeof opts.saveableDeaths === 'object') {
+      _state.saveablePack = opts.saveableDeaths;
+      var rawQuests = Array.isArray(opts.saveableDeaths.quests) ? opts.saveableDeaths.quests : [];
+      var filtered = filterNoBoruto(rawQuests);
+      sdStripped = filtered.stripped.length;
+
+      for (var i = 0; i < filtered.kept.length; i++) {
+        var q = Object.assign({}, filtered.kept[i], { allowStranger: false });
+        _state.saveableList.push(q);
+        if (q.id) _state.saveableById[q.id] = q;
+        if (q.worldLedgerKey) _state.saveableByLedgerKey[q.worldLedgerKey] = q;
+
+        var npcIds = []
+          .concat(Array.isArray(q.targetNpcIds) ? q.targetNpcIds : [])
+          .concat((q.successOutcome && Array.isArray(q.successOutcome.keepAliveNpcIds)) ? q.successOutcome.keepAliveNpcIds : [])
+          .concat((q.failureOutcome && Array.isArray(q.failureOutcome.permanentDeathNpcIds)) ? q.failureOutcome.permanentDeathNpcIds : []);
+
+        for (var j = 0; j < npcIds.length; j++) {
+          var info = resolveCanonicalIds(npcIds[j]);
+          for (var a = 0; a < info.aliases.length; a++) {
+            if (!_state.saveableByNpcId[info.aliases[a]]) {
+              _state.saveableByNpcId[info.aliases[a]] = q;
+            }
+          }
+        }
+      }
+
+      // Register filtered pack into src/quests.js if available
+      if (opts.registerIntoQuests !== false && _state.questEngine && typeof _state.questEngine.registerPack === 'function') {
+        _state.questEngine.registerPack('saveable_deaths', Object.assign({}, opts.saveableDeaths, {
+          quests: _state.saveableList
+        }));
+      }
+    }
+
+    _state.borutoStripped = { family: famStripped, saveableDeaths: sdStripped };
+    _state.initialized = true;
+
+    var canonHooked = installCanonAliveHook();
+
+    return {
+      ok: true,
+      version: VERSION,
+      familyNodes: famNodesCount,
+      familyTrees: famTreesCount,
+      saveableDeaths: _state.saveableList.length,
+      borutoStripped: Object.assign({}, _state.borutoStripped),
+      wiredLedger: !!_state.ledger,
+      wiredQuestEngine: !!_state.questEngine,
+      canonAliveHooked: canonHooked
+    };
+  }
+
+    function listSaveableDeaths() {
+    return _state.saveableList.slice();
+  }
+
+  function tickDynamicNpcKids(state) {
+    if (!state || typeof state !== 'object') return [];
+    if (!Array.isArray(state.dynamicNpcKids)) state.dynamicNpcKids = [];
+    if (!state.tree || typeof state.tree !== 'object') state.tree = {};
+    var yr = getCurYear(state);
+    for (var i = 0; i < state.dynamicNpcKids.length; i++) {
+      var k = state.dynamicNpcKids[i];
+      if (!k || !k.alive) continue;
+      k.age = (typeof k.age === 'number' && !isNaN(k.age)) ? (k.age + 1) : 1;
+      if (k.nodeId && state.tree[k.nodeId]) state.tree[k.nodeId].age = k.age;
+    }
+    if (state.dynamicNpcKids.length >= 12) return state.dynamicNpcKids;
+    var g = buildRuntimeFamilyGraph(state);
+    var spawned = 0;
+    g.nodes.forEach(function (node) {
+      if (spawned >= 1 || state.dynamicNpcKids.length >= 12) return;
+      if (!node || !node.id || node.dynamic || node.isBridge || isBorutoContent(node.id)) return;
+      if (!node.spouses || !node.spouses.size) return;
+      var spId = Array.from(node.spouses)[0];
+      if (!spId || spId === node.id || isBorutoContent(spId)) return;
+      if (isDeadInLedgerOrState(state, node.id, yr) || isDeadInLedgerOrState(state, spId, yr)) return;
+      var pairKey = node.id < spId ? (node.id + '|' + spId) : (spId + '|' + node.id);
+      var existingCount = state.dynamicNpcKids.filter(function (x) { return x && x.pairKey === pairKey; }).length;
+      if (existingCount >= 2) return;
+      var kidId = 'dyn_kid_' + pairKey.replace(/[^a-z0-9]/gi, '_').slice(0, 32) + '_' + (existingCount + 1);
+      if (state.tree[kidId]) return;
+      var clan = node.clan || (state.clan || 'clanless');
+      var surname = (node.name || '').split(' ').slice(-1)[0] || '';
+      var givenPool = ['Ren', 'Hana', 'Sora', 'Kaito', 'Mei', 'Haru', 'Yui', 'Daiki'];
+      var given = givenPool[(state.dynamicNpcKids.length + Math.abs(yr)) % givenPool.length];
+      var kidName = surname ? (given + ' ' + surname) : given;
+      var kid = {
+        id: kidId, nodeId: kidId, name: kidName, sex: (state.dynamicNpcKids.length % 2 === 0 ? 'm' : 'f'),
+        clan: clan, age: 0, birthYear: yr, alive: true, dynamicKid: true,
+        fatherId: node.sex === 'M' ? node.id : spId, motherId: node.sex === 'M' ? spId : node.id, pairKey: pairKey
+      };
+      state.dynamicNpcKids.push(kid);
+      state.tree[kidId] = { id: kidId, name: kidName, clan: clan, parents: [kid.fatherId, kid.motherId], kids: [], alive: true, age: 0, dynamicKid: true };
+      spawned++;
+    });
+    return state.dynamicNpcKids;
+  }
+return {
+    VERSION: VERSION,
+    NO_BORUTO: NO_BORUTO,
+    init: init,
+    normalizeTimeline: normalizeTimeline,
+    resolveCanonicalIds: resolveCanonicalIds,
+    buildRuntimeFamilyGraph: buildRuntimeFamilyGraph,
+    deriveExtendedFamily: deriveExtendedFamily,
+    hasFamilyTie: hasFamilyTie,
+    getSaveableDeath: getSaveableDeath,
+    listSaveableDeaths: listSaveableDeaths,
+    tickDynamicNpcKids: tickDynamicNpcKids,
+    canTriggerSaveableDeath: canTriggerSaveableDeath,
+    getEligibleSaveableDeaths: getEligibleSaveableDeaths,
+    resolveSaveableDeath: resolveSaveableDeath,
+    evaluateQuestActorState: evaluateQuestActorState,
+    onQuestEvent: onQuestEvent,
+    syncQuestContinuity: syncQuestContinuity,
+    _internal: function () { return _state; }
+  };
+});
+
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
 function relBar(v){v=clamp(v||0,-100,100);var l=v<0?50+v/2:50,w=Math.abs(v)/2;return '<div class="relbar"><i style="left:'+l+'%;width:'+w+'%;background:'+(v<0?'var(--bad)':'var(--good)')+'"></i><i style="left:50%;width:1px;background:#666"></i></div>';}
@@ -27454,7 +30920,7 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();}
 }
-window.ShinobiLife={portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={quests:window._QUESTS_API,questBridge:window.QBRIDGE,characterProfile:function(st){return window._characterProfile?window._characterProfile(st):null;},npcReaction:function(t,st){return window._npcReaction?window._npcReaction(t,st):null;},portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

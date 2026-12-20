@@ -1,0 +1,249 @@
+{
+  "packId": "pinnacles",
+  "title": "Pinnacle Technique Trials",
+  "quests": [
+    {
+      "id": "PTQ-01",
+      "category": "pinnacle",
+      "title": "The Thunder God's Formula",
+      "techniqueName": "Flying Thunder God (Hiraishin)",
+      "unlockTechId": "ptq_hiraishin",
+      "region": "konoha",
+      "landmark": "Hokage Tower Vault & Kannabi Bridge",
+      "portrait": "char_minato_namikaze",
+      "supportingPortraits": [
+        "char_tobirama_senju"
+      ],
+      "timelines": [
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "minLevel": 20,
+      "minStats": {
+        "speed": 40,
+        "intelligence": 35
+      },
+      "premise": "Tobirama Senju forged the original space-time seal; Minato Namikaze turned it into a golden flash. To master the Flying Thunder God, you must inscribe a living formula that binds your own chakra signature across distance without tearing your nervous system apart.",
+      "scenes": [
+        {
+          "id": "ptq01_s1",
+          "prompt": "Step 1 · The Formula Scroll: Study Tobirama's archival space-time ink and calibrate your personal anchor sigil.",
+          "choices": [
+            {
+              "id": "calibrate_ink",
+              "label": "Draft your custom seal formula using chakra-conductive ink",
+              "check": {
+                "stat": "intelligence",
+                "dc": 35
+              },
+              "passText": "The strokes ignite in pale gold without bleeding—your personal space-time coordinate holds steady!",
+              "failText": "The seal smudges on the first pass, burning your fingertips, until you steady your breathing and lock the geometry.",
+              "nextScene": "ptq01_s2"
+            }
+          ]
+        },
+        {
+          "id": "ptq01_s2",
+          "prompt": "Step 2 · The First Blink: Throw a marked kunai across the Naka gorge and pull your body through the dimensional seam.",
+          "choices": [
+            {
+              "id": "blink_gorge",
+              "label": "Commit your full chakra to the instantaneous dimensional jump",
+              "check": {
+                "stat": "speed",
+                "dc": 40
+              },
+              "passText": "Sound arrives a heartbeat after you do—you catch your own marked kunai mid-flight on the far bank!",
+              "failText": "You materialize two paces off-center with roaring ears, then re-anchor your chakra and nail the second jump.",
+              "nextScene": "ptq01_s3"
+            }
+          ]
+        },
+        {
+          "id": "ptq01_s3",
+          "prompt": "Step 3 · Crucible of the Yellow Flash: Chain three marked kunai in zero-second succession against a phantom ANBU strike team.",
+          "choices": [
+            {
+              "id": "chain_flash",
+              "label": "Execute the three-point Flying Thunder God blitz",
+              "check": {
+                "stat": "speed",
+                "dc": 45
+              },
+              "passText": "Golden lightning arcs across three corners of the clearing in a single blink. The Flying Thunder God is permanently yours!",
+              "failText": "You push past the strain, completing the third jump just as the timer expires—the technique locks into your muscle memory!",
+              "flags": {
+                "ptq.hiraishin_mastered": true
+              },
+              "rewards": {
+                "qc": 35,
+                "xp": 900,
+                "ryo": 2000,
+                "rep": 20,
+                "tech": "ptq_hiraishin",
+                "title": "Heir of the Yellow Flash"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PTQ-07",
+      "category": "pinnacle",
+      "title": "Sword of Totsuka, Mirror of Yata",
+      "techniqueName": "Perfect Susanoo · Totsuka Blade & Yata Mirror",
+      "unlockTechId": "ptq_totsuka_blade",
+      "region": "konoha",
+      "landmark": "Uchiha Naka Shrine",
+      "portrait": "char_itachi_uchiha",
+      "supportingPortraits": [
+        "char_madara_uchiha"
+      ],
+      "timelines": [
+        "ws",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "minLevel": 25,
+      "clanOrKg": {
+        "clan": "clan_uchiha",
+        "kg": "kg_sharingan"
+      },
+      "minStats": {
+        "genjutsu": 40,
+        "chakra": 40
+      },
+      "premise": "Beyond the ribcage of Susanoo lie two ethereal spirit weapons whispered of in Uchiha stone lore: the Totsuka Blade that seals all it pierces into an eternal drunken dream, and the Yata Mirror that shifts its nature to deflect every assault.",
+      "scenes": [
+        {
+          "id": "ptq07_s1",
+          "prompt": "Step 1 · The Ethereal Gourd: Beneath the seventh tatami of Naka Shrine, align your ocular chakra with the spirit-weapon resonance.",
+          "choices": [
+            {
+              "id": "attune_gourd",
+              "label": "Channel your chakra into the shrine seal without succumbing to ocular strain",
+              "check": {
+                "stat": "chakra",
+                "dc": 40
+              },
+              "passText": "A ghostly crimson sake gourd condenses inside your Susanoo's right palm, humming with sealing fire.",
+              "failText": "Blood beads at the corner of your eye, yet you refuse to blink until the spirit blade takes shape.",
+              "nextScene": "ptq07_s2"
+            }
+          ]
+        },
+        {
+          "id": "ptq07_s2",
+          "prompt": "Step 2 · Crucible of Five Natures: Five elemental constructs strike your avatar simultaneously to test the Yata Mirror.",
+          "choices": [
+            {
+              "id": "reflect_five",
+              "label": "Shift the Yata Mirror's elemental polarity in real time and pierce the core with Totsuka",
+              "check": {
+                "stat": "genjutsu",
+                "dc": 45
+              },
+              "passText": "Fire, lightning, and stone shatter harmlessly against the mirror as the Totsuka Blade seals the crucible phantom in a swirl of crimson light!",
+              "failText": "Your avatar cracks under the fifth blast before the Totsuka Blade drives home—the spirit weapons bind permanently to your Susanoo!",
+              "flags": {
+                "ptq.totsuka_mastered": true
+              },
+              "rewards": {
+                "qc": 40,
+                "xp": 1000,
+                "ryo": 2200,
+                "rep": 25,
+                "tech": "ptq_totsuka_blade",
+                "title": "Wielder of the Spirit Weapons"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PTQ-09",
+      "category": "pinnacle",
+      "title": "The God of Separation",
+      "techniqueName": "Kotoamatsukami",
+      "unlockTechId": "ptq_kotoamatsukami",
+      "region": "konoha",
+      "landmark": "Naka River Cliffs",
+      "portrait": "char_shisui_uchiha",
+      "supportingPortraits": [
+        "char_itachi_uchiha"
+      ],
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "minLevel": 25,
+      "minStats": {
+        "genjutsu": 45
+      },
+      "premise": "On the Naka River cliffs, Shisui's ultimate genjutsu waits for a worthy inheritor: Kotoamatsukami, the phantom art that enters a target's mind without eye contact and rewrites their will as though the thought were their own.",
+      "scenes": [
+        {
+          "id": "ptq09_s1",
+          "prompt": "Step 1 · Shisui's Vow: Shisui—or the memory sealed in his eye—asks whether you will swear never to bend Kotoamatsukami for personal tyranny.",
+          "choices": [
+            {
+              "id": "swear_vow",
+              "label": "Swear the Shadow Vow: use Kotoamatsukami only to avert catastrophe",
+              "flags": {
+                "ptq.koto_vow": true
+              },
+              "passText": "The crimson pinwheel steadies with quiet clarity.",
+              "nextScene": "ptq09_s2"
+            },
+            {
+              "id": "stay_silent",
+              "label": "Stay silent — power belongs to the shinobi bold enough to wield it",
+              "flags": {
+                "ptq.koto_vow": false
+              },
+              "passText": "The illusion burns colder, sharper, and heavier against your temples.",
+              "nextScene": "ptq09_s2"
+            }
+          ]
+        },
+        {
+          "id": "ptq09_s2",
+          "prompt": "Step 2 · The Subtle Touch: Plant a harmless thought in an ANBU sensor's mind without triggering their chakra-disturbance alarm.",
+          "choices": [
+            {
+              "id": "subtle_touch",
+              "label": "Weave the phantom suggestion beneath the sensor's baseline chakra",
+              "check": {
+                "stat": "genjutsu",
+                "dc": 45
+              },
+              "passText": "The sensor smiles, puts away their blade, and believes the idea was entirely their own. Kotoamatsukami is permanently unlocked!",
+              "failText": "A faint ripple makes the sensor blink, yet you smooth the seam before they notice—mastering the art of silent persuasion!",
+              "flags": {
+                "ptq.koto_mastered": true
+              },
+              "rewards": {
+                "qc": 40,
+                "xp": 1000,
+                "ryo": 2000,
+                "rep": 25,
+                "tech": "ptq_kotoamatsukami",
+                "title": "Heir of Shisui of the Body Flicker"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

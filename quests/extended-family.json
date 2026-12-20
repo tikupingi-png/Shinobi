@@ -1,0 +1,2116 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "game": "Shindai (Shinobi Life)",
+    "sourceRepo": "tikupingi-png/Shinobi",
+    "sourceCommit": "e774b27ca66c6b6b7e62566c8e236a324802cc1a",
+    "sourceVersion": "v0.5.175",
+    "targetModules": [
+      "src/social.js",
+      "src/family.js",
+      "src/sengoku.js",
+      "src/kin.js",
+      "src/story.js",
+      "data.js",
+      "src/portraits.js"
+    ],
+    "timelines": [
+      {
+        "id": "warring",
+        "name": "Warring States era",
+        "birthYear": -30
+      },
+      {
+        "id": "found",
+        "name": "Founding of Konoha",
+        "birthYear": 0
+      },
+      {
+        "id": "ww1",
+        "name": "First Shinobi World War",
+        "birthYear": 16
+      },
+      {
+        "id": "ww2",
+        "name": "Second Shinobi World War",
+        "birthYear": 24
+      },
+      {
+        "id": "war3",
+        "name": "Third Shinobi World War",
+        "birthYear": 52
+      },
+      {
+        "id": "mass",
+        "name": "Uchiha Massacre",
+        "birthYear": 58
+      },
+      {
+        "id": "naruto",
+        "name": "Naruto era (default)",
+        "birthYear": 62
+      }
+    ],
+    "supportedRelations": [
+      "parent",
+      "child",
+      "sibling",
+      "spouse",
+      "uncle",
+      "aunt",
+      "nephew",
+      "niece",
+      "cousin",
+      "grandparent",
+      "grandchild"
+    ],
+    "inverseMap": {
+      "parent": {
+        "M": "child",
+        "F": "child",
+        "U": "child"
+      },
+      "child": {
+        "M": "parent",
+        "F": "parent",
+        "U": "parent"
+      },
+      "sibling": {
+        "M": "sibling",
+        "F": "sibling",
+        "U": "sibling"
+      },
+      "spouse": {
+        "M": "spouse",
+        "F": "spouse",
+        "U": "spouse"
+      },
+      "uncle": {
+        "M": "nephew",
+        "F": "niece",
+        "U": "nephew"
+      },
+      "aunt": {
+        "M": "nephew",
+        "F": "niece",
+        "U": "nephew"
+      },
+      "nephew": {
+        "M": "uncle",
+        "F": "aunt",
+        "U": "uncle"
+      },
+      "niece": {
+        "M": "uncle",
+        "F": "aunt",
+        "U": "uncle"
+      },
+      "cousin": {
+        "M": "cousin",
+        "F": "cousin",
+        "U": "cousin"
+      },
+      "grandparent": {
+        "M": "grandchild",
+        "F": "grandchild",
+        "U": "grandchild"
+      },
+      "grandchild": {
+        "M": "grandparent",
+        "F": "grandparent",
+        "U": "grandparent"
+      }
+    }
+  },
+  "relationTypes": {
+    "parent": {
+      "id": "parent",
+      "category": "immediate",
+      "labels": {
+        "M": "Father",
+        "F": "Mother",
+        "U": "Parent"
+      },
+      "inverse": {
+        "M": "child",
+        "F": "child",
+        "U": "child"
+      },
+      "baseRelRange": [
+        60,
+        85
+      ],
+      "bondTier": "core",
+      "saveTieWeight": 100,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "child": {
+      "id": "child",
+      "category": "immediate",
+      "labels": {
+        "M": "Son",
+        "F": "Daughter",
+        "U": "Child"
+      },
+      "inverse": {
+        "M": "parent",
+        "F": "parent",
+        "U": "parent"
+      },
+      "baseRelRange": [
+        65,
+        90
+      ],
+      "bondTier": "core",
+      "saveTieWeight": 100,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "sibling": {
+      "id": "sibling",
+      "category": "immediate",
+      "labels": {
+        "M": "Brother",
+        "F": "Sister",
+        "U": "Sibling"
+      },
+      "inverse": {
+        "M": "sibling",
+        "F": "sibling",
+        "U": "sibling"
+      },
+      "baseRelRange": [
+        50,
+        85
+      ],
+      "bondTier": "core",
+      "saveTieWeight": 95,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "spouse": {
+      "id": "spouse",
+      "category": "immediate",
+      "labels": {
+        "M": "Husband",
+        "F": "Wife",
+        "U": "Spouse"
+      },
+      "inverse": {
+        "M": "spouse",
+        "F": "spouse",
+        "U": "spouse"
+      },
+      "baseRelRange": [
+        60,
+        90
+      ],
+      "bondTier": "core",
+      "saveTieWeight": 100,
+      "courtableBlocked": false,
+      "socialSt": "spouse"
+    },
+    "grandparent": {
+      "id": "grandparent",
+      "category": "extended",
+      "labels": {
+        "M": "Grandfather",
+        "F": "Grandmother",
+        "U": "Grandparent"
+      },
+      "inverse": {
+        "M": "grandchild",
+        "F": "grandchild",
+        "U": "grandchild"
+      },
+      "baseRelRange": [
+        50,
+        75
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 80,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "grandchild": {
+      "id": "grandchild",
+      "category": "extended",
+      "labels": {
+        "M": "Grandson",
+        "F": "Granddaughter",
+        "U": "Grandchild"
+      },
+      "inverse": {
+        "M": "grandparent",
+        "F": "grandparent",
+        "U": "grandparent"
+      },
+      "baseRelRange": [
+        55,
+        80
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 80,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "uncle": {
+      "id": "uncle",
+      "category": "extended",
+      "labels": {
+        "M": "Uncle",
+        "F": "Uncle",
+        "U": "Uncle"
+      },
+      "inverse": {
+        "M": "nephew",
+        "F": "niece",
+        "U": "nephew"
+      },
+      "baseRelRange": [
+        45,
+        72
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 75,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "aunt": {
+      "id": "aunt",
+      "category": "extended",
+      "labels": {
+        "M": "Aunt",
+        "F": "Aunt",
+        "U": "Aunt"
+      },
+      "inverse": {
+        "M": "nephew",
+        "F": "niece",
+        "U": "nephew"
+      },
+      "baseRelRange": [
+        45,
+        72
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 75,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "nephew": {
+      "id": "nephew",
+      "category": "extended",
+      "labels": {
+        "M": "Nephew",
+        "F": "Nephew",
+        "U": "Nephew"
+      },
+      "inverse": {
+        "M": "uncle",
+        "F": "aunt",
+        "U": "uncle"
+      },
+      "baseRelRange": [
+        45,
+        72
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 75,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "niece": {
+      "id": "niece",
+      "category": "extended",
+      "labels": {
+        "M": "Niece",
+        "F": "Niece",
+        "U": "Niece"
+      },
+      "inverse": {
+        "M": "uncle",
+        "F": "aunt",
+        "U": "uncle"
+      },
+      "baseRelRange": [
+        45,
+        72
+      ],
+      "bondTier": "close_kin",
+      "saveTieWeight": 75,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    },
+    "cousin": {
+      "id": "cousin",
+      "category": "extended",
+      "labels": {
+        "M": "Cousin",
+        "F": "Cousin",
+        "U": "Cousin"
+      },
+      "inverse": {
+        "M": "cousin",
+        "F": "cousin",
+        "U": "cousin"
+      },
+      "baseRelRange": [
+        35,
+        65
+      ],
+      "bondTier": "extended_kin",
+      "saveTieWeight": 60,
+      "courtableBlocked": true,
+      "socialSt": "family"
+    }
+  },
+  "canonTrees": {
+    "senju": {
+      "id": "senju",
+      "name": "Senju Clan",
+      "clanId": "clan_senju",
+      "village": "village_konoha",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_butsuma_senju",
+          "name": "Butsuma Senju",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            -56,
+            6
+          ],
+          "parents": [],
+          "siblings": [
+            "bridge_senju_butsuma_sibling"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "bridge_senju_butsuma_sibling",
+          "name": "Senju Elder (Butsuma's Sibling)",
+          "sex": "U",
+          "clan": "clan_senju",
+          "virtualBridge": true,
+          "parents": [],
+          "siblings": [
+            "char_butsuma_senju"
+          ],
+          "spouses": [],
+          "note": "Canon bridge connecting Tōka Senju as Hashirama and Tobirama's cousin."
+        },
+        {
+          "id": "char_hashirama_senju",
+          "name": "Hashirama Senju",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            -30,
+            26
+          ],
+          "parents": [
+            "char_butsuma_senju"
+          ],
+          "siblings": [
+            "char_tobirama_senju",
+            "char_kawarama_senju",
+            "char_itama_senju"
+          ],
+          "spouses": [
+            "char_mito_uzumaki"
+          ]
+        },
+        {
+          "id": "char_mito_uzumaki",
+          "name": "Mito Uzumaki",
+          "sex": "F",
+          "clan": "clan_uzumaki",
+          "tl": [
+            -29,
+            48
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_hashirama_senju"
+          ]
+        },
+        {
+          "id": "char_tobirama_senju",
+          "name": "Tobirama Senju",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            -26,
+            32
+          ],
+          "parents": [
+            "char_butsuma_senju"
+          ],
+          "siblings": [
+            "char_hashirama_senju",
+            "char_kawarama_senju",
+            "char_itama_senju"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_kawarama_senju",
+          "name": "Kawarama Senju",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            -25,
+            -18
+          ],
+          "parents": [
+            "char_butsuma_senju"
+          ],
+          "siblings": [
+            "char_hashirama_senju",
+            "char_tobirama_senju",
+            "char_itama_senju"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_itama_senju",
+          "name": "Itama Senju",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            -23,
+            -15
+          ],
+          "parents": [
+            "char_butsuma_senju"
+          ],
+          "siblings": [
+            "char_hashirama_senju",
+            "char_tobirama_senju",
+            "char_kawarama_senju"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_toka_senju",
+          "name": "Tōka Senju",
+          "sex": "F",
+          "clan": "clan_senju",
+          "tl": [
+            -29,
+            30
+          ],
+          "parents": [
+            "bridge_senju_butsuma_sibling"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "bridge_senju_hashirama_child",
+          "name": "Hashirama & Mito's Child",
+          "sex": "U",
+          "clan": "clan_senju",
+          "virtualBridge": true,
+          "parents": [
+            "char_hashirama_senju",
+            "char_mito_uzumaki"
+          ],
+          "siblings": [],
+          "spouses": [],
+          "note": "Unnamed canon child of Hashirama Senju and Mito Uzumaki; parent of Tsunade and Nawaki."
+        },
+        {
+          "id": "char_tsunade_senju",
+          "name": "Tsunade",
+          "sex": "F",
+          "clan": "clan_senju",
+          "tl": [
+            24,
+            999
+          ],
+          "parents": [
+            "bridge_senju_hashirama_child"
+          ],
+          "siblings": [
+            "char_nawaki_senju"
+          ],
+          "spouses": [],
+          "romanticPartnerNote": "char_dan_kato (fiancé/lover, unmarried)"
+        },
+        {
+          "id": "char_nawaki_senju",
+          "name": "Nawaki",
+          "sex": "M",
+          "clan": "clan_senju",
+          "tl": [
+            34,
+            46
+          ],
+          "parents": [
+            "bridge_senju_hashirama_child"
+          ],
+          "siblings": [
+            "char_tsunade_senju"
+          ],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_yamato"
+      ]
+    },
+    "uchiha": {
+      "id": "uchiha",
+      "name": "Uchiha Clan",
+      "clanId": "clan_uchiha",
+      "village": "village_konoha",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_tajima_uchiha",
+          "name": "Tajima Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            -56,
+            6
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_madara_uchiha",
+          "name": "Madara Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            -30,
+            1
+          ],
+          "parents": [
+            "char_tajima_uchiha"
+          ],
+          "siblings": [
+            "char_izuna_uchiha"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_izuna_uchiha",
+          "name": "Izuna Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            -27,
+            2
+          ],
+          "parents": [
+            "char_tajima_uchiha"
+          ],
+          "siblings": [
+            "char_madara_uchiha"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_kagami_uchiha",
+          "name": "Kagami Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            6,
+            36
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "bridge_uchiha_kagami_child",
+          "name": "Kagami's Child (Shisui's Parent)",
+          "sex": "U",
+          "clan": "clan_uchiha",
+          "virtualBridge": true,
+          "parents": [
+            "char_kagami_uchiha"
+          ],
+          "siblings": [],
+          "spouses": [],
+          "note": "Canon generational bridge between Kagami Uchiha and his descendant Shisui Uchiha."
+        },
+        {
+          "id": "char_shisui_uchiha",
+          "name": "Shisui Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            52,
+            69
+          ],
+          "parents": [
+            "bridge_uchiha_kagami_child"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_fugaku_uchiha",
+          "name": "Fugaku Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            30,
+            70
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_mikoto_uchiha"
+          ]
+        },
+        {
+          "id": "char_mikoto_uchiha",
+          "name": "Mikoto Uchiha",
+          "sex": "F",
+          "clan": "clan_uchiha",
+          "tl": [
+            35,
+            70
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_fugaku_uchiha"
+          ]
+        },
+        {
+          "id": "char_itachi_uchiha",
+          "name": "Itachi Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            57,
+            78
+          ],
+          "parents": [
+            "char_fugaku_uchiha",
+            "char_mikoto_uchiha"
+          ],
+          "siblings": [
+            "char_sasuke_uchiha"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_sasuke_uchiha",
+          "name": "Sasuke Uchiha",
+          "sex": "M",
+          "clan": "clan_uchiha",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_fugaku_uchiha",
+            "char_mikoto_uchiha"
+          ],
+          "siblings": [
+            "char_itachi_uchiha"
+          ],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_hikaku_uchiha",
+        "char_naka_uchiha",
+        "char_naori_uchiha",
+        "char_obito_uchiha",
+        "char_izumi_uchiha"
+      ]
+    },
+    "hyuga": {
+      "id": "hyuga",
+      "name": "Hyūga Clan",
+      "clanId": "clan_hyuga",
+      "village": "village_konoha",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "bridge_hyuga_elder",
+          "name": "Hyūga Clan Head (Hiashi & Hizashi's Father)",
+          "sex": "M",
+          "clan": "clan_hyuga",
+          "virtualBridge": true,
+          "parents": [],
+          "siblings": [],
+          "spouses": [],
+          "note": "Canon Main House elder, father of twin brothers Hiashi and Hizashi."
+        },
+        {
+          "id": "char_hiashi_hyuga",
+          "name": "Hiashi Hyūga",
+          "sex": "M",
+          "clan": "clan_hyuga",
+          "tl": [
+            38,
+            999
+          ],
+          "parents": [
+            "bridge_hyuga_elder"
+          ],
+          "siblings": [
+            "bridge_hyuga_hizashi"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "bridge_hyuga_hizashi",
+          "name": "Hizashi Hyūga",
+          "sex": "M",
+          "clan": "clan_hyuga",
+          "virtualBridge": true,
+          "parents": [
+            "bridge_hyuga_elder"
+          ],
+          "siblings": [
+            "char_hiashi_hyuga"
+          ],
+          "spouses": [],
+          "note": "Twin brother of Hiashi Hyūga and father of Neji Hyūga (not yet a playable char_* entry in data.js)."
+        },
+        {
+          "id": "char_hinata_hyuga",
+          "name": "Hinata Hyūga",
+          "sex": "F",
+          "clan": "clan_hyuga",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_hiashi_hyuga"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_neji_hyuga",
+          "name": "Neji Hyūga",
+          "sex": "M",
+          "clan": "clan_hyuga",
+          "tl": [
+            61,
+            78
+          ],
+          "parents": [
+            "bridge_hyuga_hizashi"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": []
+    },
+    "uzumaki_namikaze": {
+      "id": "uzumaki_namikaze",
+      "name": "Uzumaki & Namikaze Lineages",
+      "clanId": "clan_uzumaki",
+      "village": "village_konoha",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_ashina_uzumaki",
+          "name": "Ashina Uzumaki",
+          "sex": "M",
+          "clan": "clan_uzumaki",
+          "tl": [
+            -54,
+            42
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_minato_namikaze",
+          "name": "Minato Namikaze",
+          "sex": "M",
+          "clan": "clan_namikaze",
+          "tl": [
+            37,
+            62
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_kushina_uzumaki"
+          ]
+        },
+        {
+          "id": "char_kushina_uzumaki",
+          "name": "Kushina Uzumaki",
+          "sex": "F",
+          "clan": "clan_uzumaki",
+          "tl": [
+            38,
+            62
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_minato_namikaze"
+          ]
+        },
+        {
+          "id": "char_naruto_uzumaki",
+          "name": "Naruto Uzumaki",
+          "sex": "M",
+          "clan": "clan_uzumaki",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_minato_namikaze",
+            "char_kushina_uzumaki"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_mito_uzumaki",
+        "char_nagato_uzumaki",
+        "char_karin_uzumaki"
+      ]
+    },
+    "sarutobi": {
+      "id": "sarutobi",
+      "name": "Sarutobi Clan",
+      "clanId": "clan_sarutobi",
+      "village": "village_konoha",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_sasuke_sarutobi",
+          "name": "Sasuke Sarutobi",
+          "sex": "M",
+          "clan": "clan_sarutobi",
+          "tl": [
+            -54,
+            12
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_hiruzen_sarutobi",
+          "name": "Hiruzen Sarutobi",
+          "sex": "M",
+          "clan": "clan_sarutobi",
+          "tl": [
+            5,
+            74
+          ],
+          "parents": [
+            "char_sasuke_sarutobi"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "bridge_sarutobi_hiruzen_elder_child",
+          "name": "Hiruzen's Elder Child (Konohamaru's Parent)",
+          "sex": "M",
+          "clan": "clan_sarutobi",
+          "virtualBridge": true,
+          "parents": [
+            "char_hiruzen_sarutobi"
+          ],
+          "siblings": [
+            "char_asuma_sarutobi"
+          ],
+          "spouses": [],
+          "note": "Canon ANBU elder child of Hiruzen Sarutobi and parent of Konohamaru."
+        },
+        {
+          "id": "char_asuma_sarutobi",
+          "name": "Asuma Sarutobi",
+          "sex": "M",
+          "clan": "clan_sarutobi",
+          "tl": [
+            51,
+            77
+          ],
+          "parents": [
+            "char_hiruzen_sarutobi"
+          ],
+          "siblings": [
+            "bridge_sarutobi_hiruzen_elder_child"
+          ],
+          "spouses": [
+            "char_kurenai_yuhi"
+          ]
+        },
+        {
+          "id": "char_kurenai_yuhi",
+          "name": "Kurenai Yūhi",
+          "sex": "F",
+          "clan": "clan_yuhi",
+          "tl": [
+            53,
+            999
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "char_asuma_sarutobi"
+          ]
+        },
+        {
+          "id": "char_konohamaru_sarutobi",
+          "name": "Konohamaru Sarutobi",
+          "sex": "M",
+          "clan": "clan_sarutobi",
+          "tl": [
+            68,
+            999
+          ],
+          "parents": [
+            "bridge_sarutobi_hiruzen_elder_child"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": []
+    },
+    "hatake": {
+      "id": "hatake",
+      "name": "Hatake Clan",
+      "clanId": "clan_hatake",
+      "village": "village_konoha",
+      "timelines": [
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_sakumo_hatake",
+          "name": "Sakumo Hatake",
+          "sex": "M",
+          "clan": "clan_hatake",
+          "tl": [
+            20,
+            53
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_kakashi_hatake",
+          "name": "Kakashi Hatake",
+          "sex": "M",
+          "clan": "clan_hatake",
+          "tl": [
+            48,
+            999
+          ],
+          "parents": [
+            "char_sakumo_hatake"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": []
+    },
+    "konoha_clans_ino_shika_cho": {
+      "id": "konoha_clans_ino_shika_cho",
+      "name": "Nara, Yamanaka, Akimichi, Aburame & Inuzuka Clans",
+      "clanId": "clan_nara",
+      "village": "village_konoha",
+      "timelines": [
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_shikaku_nara",
+          "name": "Shikaku Nara",
+          "sex": "M",
+          "clan": "clan_nara",
+          "tl": [
+            37,
+            78
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_shikamaru_nara",
+          "name": "Shikamaru Nara",
+          "sex": "M",
+          "clan": "clan_nara",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_shikaku_nara"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_inoichi_yamanaka",
+          "name": "Inoichi Yamanaka",
+          "sex": "M",
+          "clan": "clan_yamanaka",
+          "tl": [
+            37,
+            78
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_ino_yamanaka",
+          "name": "Ino Yamanaka",
+          "sex": "F",
+          "clan": "clan_yamanaka",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_inoichi_yamanaka"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_choza_akimichi",
+          "name": "Chōza Akimichi",
+          "sex": "M",
+          "clan": "clan_akimichi",
+          "tl": [
+            37,
+            999
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_choji_akimichi",
+          "name": "Chōji Akimichi",
+          "sex": "M",
+          "clan": "clan_akimichi",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_choza_akimichi"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_shibi_aburame",
+          "name": "Shibi Aburame",
+          "sex": "M",
+          "clan": "clan_aburame",
+          "tl": [
+            37,
+            999
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_shino_aburame",
+          "name": "Shino Aburame",
+          "sex": "M",
+          "clan": "clan_aburame",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_shibi_aburame"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_tsume_inuzuka",
+          "name": "Tsume Inuzuka",
+          "sex": "F",
+          "clan": "clan_inuzuka",
+          "tl": [
+            35,
+            999
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_hana_inuzuka",
+          "name": "Hana Inuzuka",
+          "sex": "F",
+          "clan": "clan_inuzuka",
+          "tl": [
+            55,
+            999
+          ],
+          "parents": [
+            "char_tsume_inuzuka"
+          ],
+          "siblings": [
+            "char_kiba_inuzuka"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_kiba_inuzuka",
+          "name": "Kiba Inuzuka",
+          "sex": "M",
+          "clan": "clan_inuzuka",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_tsume_inuzuka"
+          ],
+          "siblings": [
+            "char_hana_inuzuka"
+          ],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_torifu_akimichi"
+      ]
+    },
+    "kazekage_suna": {
+      "id": "kazekage_suna",
+      "name": "Kazekage Family & Sunagakure Puppet Lineage",
+      "clanId": "clan_sabaku",
+      "village": "village_suna",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_rasa_kazekage",
+          "name": "Rasa",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            38,
+            74
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": [
+            "bridge_suna_karura"
+          ]
+        },
+        {
+          "id": "bridge_suna_karura",
+          "name": "Karura",
+          "sex": "F",
+          "clan": "clan_sabaku",
+          "virtualBridge": true,
+          "parents": [],
+          "siblings": [
+            "char_yashamaru"
+          ],
+          "spouses": [
+            "char_rasa_kazekage"
+          ],
+          "note": "Wife of Rasa, mother of Temari, Kankurō and Gaara, and twin sister of Yashamaru."
+        },
+        {
+          "id": "char_yashamaru",
+          "name": "Yashamaru",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            42,
+            68
+          ],
+          "parents": [],
+          "siblings": [
+            "bridge_suna_karura"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_temari_kazekage",
+          "name": "Temari",
+          "sex": "F",
+          "clan": "clan_sabaku",
+          "tl": [
+            58,
+            999
+          ],
+          "parents": [
+            "char_rasa_kazekage",
+            "bridge_suna_karura"
+          ],
+          "siblings": [
+            "char_kankuro_kazekage",
+            "char_gaara_kazekage"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_kankuro_kazekage",
+          "name": "Kankurō",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            59,
+            999
+          ],
+          "parents": [
+            "char_rasa_kazekage",
+            "bridge_suna_karura"
+          ],
+          "siblings": [
+            "char_temari_kazekage",
+            "char_gaara_kazekage"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_gaara_kazekage",
+          "name": "Gaara",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            62,
+            999
+          ],
+          "parents": [
+            "char_rasa_kazekage",
+            "bridge_suna_karura"
+          ],
+          "siblings": [
+            "char_temari_kazekage",
+            "char_kankuro_kazekage"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_chiyo",
+          "name": "Chiyo",
+          "sex": "F",
+          "clan": "clan_sabaku",
+          "tl": [
+            7,
+            76
+          ],
+          "parents": [],
+          "siblings": [
+            "char_ebizo"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_ebizo",
+          "name": "Ebizō",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            10,
+            90
+          ],
+          "parents": [],
+          "siblings": [
+            "char_chiyo"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "bridge_suna_chiyo_child",
+          "name": "Chiyo's Son (Sasori's Father)",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "virtualBridge": true,
+          "parents": [
+            "char_chiyo"
+          ],
+          "siblings": [],
+          "spouses": [],
+          "note": "Chiyo's son killed by Sakumo Hatake during the Second Shinobi World War; father of Sasori."
+        },
+        {
+          "id": "char_sasori",
+          "name": "Sasori",
+          "sex": "M",
+          "clan": "clan_sabaku",
+          "tl": [
+            42,
+            76
+          ],
+          "parents": [
+            "bridge_suna_chiyo_child"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_reto_kazekage",
+        "char_shamon_kazekage",
+        "char_third_kazekage"
+      ]
+    },
+    "hozuki_kiri": {
+      "id": "hozuki_kiri",
+      "name": "Hōzuki Clan & Kirigakure Lineages",
+      "clanId": "clan_hozuki",
+      "village": "village_kiri",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_gengetsu_hozuki",
+          "name": "Gengetsu Hōzuki",
+          "sex": "M",
+          "clan": "clan_hozuki",
+          "tl": [
+            -26,
+            42
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_mangetsu_hozuki",
+          "name": "Mangetsu Hōzuki",
+          "sex": "M",
+          "clan": "clan_hozuki",
+          "tl": [
+            41,
+            64
+          ],
+          "parents": [],
+          "siblings": [
+            "char_suigetsu_hozuki"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_suigetsu_hozuki",
+          "name": "Suigetsu Hōzuki",
+          "sex": "M",
+          "clan": "clan_hozuki",
+          "tl": [
+            61,
+            999
+          ],
+          "parents": [],
+          "siblings": [
+            "char_mangetsu_hozuki"
+          ],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_byakuren_mizukage",
+        "char_yagura_karatachi",
+        "char_mei_terumi",
+        "char_zabuza_momochi",
+        "char_haku_yuki",
+        "char_kisame_hoshigaki"
+      ]
+    },
+    "raikage_kumo": {
+      "id": "raikage_kumo",
+      "name": "Raikage Lineage & Gold-Silver Brothers (Kumogakure)",
+      "clanId": "clan_yotsuki",
+      "village": "village_kumo",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_third_raikage",
+          "name": "A (Third Raikage)",
+          "sex": "M",
+          "clan": "clan_yotsuki",
+          "tl": [
+            -5,
+            59
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_a_yotsuki",
+          "name": "A (Fourth Raikage)",
+          "sex": "M",
+          "clan": "clan_yotsuki",
+          "tl": [
+            28,
+            999
+          ],
+          "parents": [
+            "char_third_raikage"
+          ],
+          "siblings": [
+            "char_killer_b"
+          ],
+          "spouses": [],
+          "siblingNote": "Sworn/adoptive brother bond with Killer B (AB Tag Team)."
+        },
+        {
+          "id": "char_killer_b",
+          "name": "Killer B",
+          "sex": "M",
+          "clan": "clan_yotsuki",
+          "tl": [
+            40,
+            999
+          ],
+          "parents": [],
+          "siblings": [
+            "char_a_yotsuki"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_kinkaku",
+          "name": "Kinkaku",
+          "sex": "M",
+          "clan": null,
+          "tl": [
+            -2,
+            33
+          ],
+          "parents": [],
+          "siblings": [
+            "char_ginkaku"
+          ],
+          "spouses": []
+        },
+        {
+          "id": "char_ginkaku",
+          "name": "Ginkaku",
+          "sex": "M",
+          "clan": null,
+          "tl": [
+            -2,
+            33
+          ],
+          "parents": [],
+          "siblings": [
+            "char_kinkaku"
+          ],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_first_raikage",
+        "char_second_raikage"
+      ]
+    },
+    "tsuchikage_iwa": {
+      "id": "tsuchikage_iwa",
+      "name": "Tsuchikage & Kamizuru Lineages (Iwagakure)",
+      "clanId": "clan_kamizuru",
+      "village": "village_iwa",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_ishikawa_tsuchikage",
+          "name": "Ishikawa",
+          "sex": "M",
+          "clan": null,
+          "tl": [
+            -48,
+            20
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "bridge_iwa_ishikawa_child",
+          "name": "Ishikawa's Child (Ōnoki's Parent)",
+          "sex": "U",
+          "clan": null,
+          "virtualBridge": true,
+          "parents": [
+            "char_ishikawa_tsuchikage"
+          ],
+          "siblings": [],
+          "spouses": [],
+          "note": "Canon generational bridge between First Tsuchikage Ishikawa and his grandson Ōnoki."
+        },
+        {
+          "id": "char_onoki_tsuchikage",
+          "name": "Ōnoki",
+          "sex": "M",
+          "clan": null,
+          "tl": [
+            0,
+            105
+          ],
+          "parents": [
+            "bridge_iwa_ishikawa_child"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_kitsuchi",
+          "name": "Kitsuchi",
+          "sex": "M",
+          "clan": null,
+          "tl": [
+            29,
+            999
+          ],
+          "parents": [
+            "char_onoki_tsuchikage"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_kurotsuchi",
+          "name": "Kurotsuchi",
+          "sex": "F",
+          "clan": null,
+          "tl": [
+            68,
+            999
+          ],
+          "parents": [
+            "char_kitsuchi"
+          ],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_kurobachi_kamizuru",
+          "name": "Kurobachi Kamizuru",
+          "sex": "M",
+          "clan": "clan_kamizuru",
+          "tl": [
+            20,
+            90
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "bridge_iwa_kamizuru_child",
+          "name": "Kamizuru Parent",
+          "sex": "U",
+          "clan": "clan_kamizuru",
+          "virtualBridge": true,
+          "parents": [
+            "char_kurobachi_kamizuru"
+          ],
+          "siblings": [],
+          "spouses": [],
+          "note": "Generational bridge between Kamizuru elder Kurobachi and Suzumebachi."
+        },
+        {
+          "id": "char_suzumebachi_kamizuru",
+          "name": "Suzumebachi",
+          "sex": "F",
+          "clan": "clan_kamizuru",
+          "tl": [
+            40,
+            999
+          ],
+          "parents": [
+            "bridge_iwa_kamizuru_child"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_mu_tsuchikage",
+        "char_deidara"
+      ]
+    },
+    "notable_bloodlines": {
+      "id": "notable_bloodlines",
+      "name": "Ōtsutsuki & Kaguya Bloodlines",
+      "clanId": null,
+      "village": "village_none",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "nodes": [
+        {
+          "id": "char_kaguya_otsutsuki",
+          "name": "Kaguya Ōtsutsuki",
+          "sex": "F",
+          "clan": "clan_otsutsuki",
+          "tl": [
+            -1100,
+            -900
+          ],
+          "parents": [],
+          "siblings": [],
+          "spouses": []
+        },
+        {
+          "id": "char_hagoromo_otsutsuki",
+          "name": "Hagoromo Ōtsutsuki",
+          "sex": "M",
+          "clan": "clan_otsutsuki",
+          "tl": [
+            -1000,
+            -900
+          ],
+          "parents": [
+            "char_kaguya_otsutsuki"
+          ],
+          "siblings": [],
+          "spouses": []
+        }
+      ],
+      "clanAffiliates": [
+        "char_toneri_otsutsuki",
+        "char_kimimaro_kaguya"
+      ]
+    }
+  },
+  "derivationRules": {
+    "priorityOrder": [
+      "parent",
+      "child",
+      "spouse",
+      "sibling",
+      "grandparent",
+      "grandchild",
+      "uncle",
+      "aunt",
+      "nephew",
+      "niece",
+      "cousin"
+    ],
+    "rules": [
+      {
+        "id": "rule_parent",
+        "relation": "parent",
+        "pattern": "B in parents(A)",
+        "symmetricInverse": "child"
+      },
+      {
+        "id": "rule_child",
+        "relation": "child",
+        "pattern": "B in children(A)",
+        "symmetricInverse": "parent"
+      },
+      {
+        "id": "rule_spouse",
+        "relation": "spouse",
+        "pattern": "B in spouses(A)",
+        "symmetricInverse": "spouse"
+      },
+      {
+        "id": "rule_sibling",
+        "relation": "sibling",
+        "pattern": "B in explicitSiblings(A) OR (parents(A) ∩ parents(B) != ∅)",
+        "symmetricInverse": "sibling"
+      },
+      {
+        "id": "rule_grandparent",
+        "relation": "grandparent",
+        "pattern": "exists P in parents(A) such that B in parents(P)",
+        "symmetricInverse": "grandchild"
+      },
+      {
+        "id": "rule_grandchild",
+        "relation": "grandchild",
+        "pattern": "exists C in children(A) such that B in children(C)",
+        "symmetricInverse": "grandparent"
+      },
+      {
+        "id": "rule_uncle_aunt_blood",
+        "relation": "uncle|aunt",
+        "via": "blood",
+        "pattern": "exists P in parents(A) such that B in siblings(P)",
+        "sexResolver": "B.sex === 'F' ? 'aunt' : 'uncle'",
+        "symmetricInverse": "nephew|niece"
+      },
+      {
+        "id": "rule_uncle_aunt_marriage",
+        "relation": "uncle|aunt",
+        "via": "marriage",
+        "pattern": "exists P in parents(A), S in siblings(P) such that B in spouses(S)",
+        "sexResolver": "B.sex === 'F' ? 'aunt' : 'uncle'",
+        "symmetricInverse": "nephew|niece",
+        "example": "Tobirama's son -> Hashirama (uncle, blood) -> Mito (aunt, marriage)"
+      },
+      {
+        "id": "rule_nephew_niece_blood",
+        "relation": "nephew|niece",
+        "via": "blood",
+        "pattern": "exists S in siblings(A) such that B in children(S)",
+        "sexResolver": "B.sex === 'F' ? 'niece' : 'nephew'",
+        "symmetricInverse": "uncle|aunt"
+      },
+      {
+        "id": "rule_nephew_niece_marriage",
+        "relation": "nephew|niece",
+        "via": "marriage",
+        "pattern": "exists SP in spouses(A), S in siblings(SP) such that B in children(S)",
+        "sexResolver": "B.sex === 'F' ? 'niece' : 'nephew'",
+        "symmetricInverse": "uncle|aunt",
+        "example": "Mito -> Hashirama (spouse) -> Tobirama (sibling) -> Tobirama's son (nephew, marriage)"
+      },
+      {
+        "id": "rule_cousin_first",
+        "relation": "cousin",
+        "cousinDegree": "first",
+        "pattern": "exists P in parents(A), U in siblings(P) such that B in children(U)",
+        "symmetricInverse": "cousin"
+      },
+      {
+        "id": "rule_cousin_first_once_removed_down",
+        "relation": "cousin",
+        "cousinDegree": "first_once_removed",
+        "pattern": "exists P in parents(A), U in siblings(P), C in children(U) such that B in children(C)",
+        "symmetricInverse": "cousin",
+        "example": "Tobirama's son -> Hashirama (uncle) -> bridge_senju_hashirama_child -> Tsunade & Nawaki (cousin)"
+      },
+      {
+        "id": "rule_cousin_first_once_removed_up",
+        "relation": "cousin",
+        "cousinDegree": "first_once_removed",
+        "pattern": "exists GP in grandparents(A), U in siblings(GP) such that B in children(U)",
+        "symmetricInverse": "cousin",
+        "example": "Tsunade/Nawaki -> Hashirama (grandparent) -> Tobirama (sibling) -> Tobirama's son (cousin)"
+      }
+    ],
+    "runtimeInheritance": {
+      "description": "Any custom player, canon-assigned parent/sibling from socCanonFamily(), or dynamically born child in S.family / S.kids / S.partner / S.tree is merged onto the canon graph at runtime so aunts, uncles, nieces, nephews, grandparents, grandchildren, and cousins are derived automatically without hand-wiring.",
+      "stateBindings": {
+        "playerId": "S.myNode",
+        "parents": "S.family.filter(f => !f.sib) using f.charId || f.node",
+        "siblings": "S.family.filter(f => f.sib) using f.charId || f.node",
+        "spouse": "S.partner (when S.partner.status === 'married') using S.partner.charId || S.partner.node",
+        "children": "S.kids using k.charId || k.node (with parents: [S.myNode, spouseId])",
+        "siblingSpouses": "f.spouse (when sibling marries via socAllianceSpouse)",
+        "siblingChildren": "S.tree[sibNode].kids"
+      },
+      "bridgeFiltering": "Nodes with virtualBridge: true participate in path traversal (e.g. grandparents, first_once_removed cousins) and are excluded from UI/card output."
+    }
+  },
+  "saveableDeathHooks": {
+    "description": "Contract for Zum's Saveable Canon Deaths quests so rescues are triggered by real family/clan/bond ties rather than stranger interventions.",
+    "tierThresholds": {
+      "coreImmediate": {
+        "minWeight": 95,
+        "relations": [
+          "parent",
+          "child",
+          "spouse",
+          "sibling"
+        ],
+        "rescueHook": "blood_oath_intervention"
+      },
+      "closeKin": {
+        "minWeight": 75,
+        "relations": [
+          "grandparent",
+          "grandchild",
+          "uncle",
+          "aunt",
+          "nephew",
+          "niece"
+        ],
+        "rescueHook": "kin_vanguard_intervention"
+      },
+      "extendedKin": {
+        "minWeight": 60,
+        "relations": [
+          "cousin"
+        ],
+        "rescueHook": "cousin_rescue_sortie"
+      },
+      "clanmateFallback": {
+        "minWeight": 30,
+        "relations": [],
+        "rescueHook": "clan_reinforcement_order"
+      }
+    },
+    "apiContract": {
+      "queryFn": "getKinship(graph, playerId, targetCharId)",
+      "helperFn": "hasFamilyTie(graph, playerId, targetCharId, minWeight = 60)",
+      "returnShape": "{ tied: boolean, relation: string | null, label: string | null, saveTieWeight: number, bondTier: string | null, cousinDegree?: string, via?: 'blood' | 'marriage' }"
+    },
+    "canonDeathBindings": [
+      {
+        "targetCharId": "char_kawarama_senju",
+        "canonDeathYear": -38,
+        "timeline": "warring",
+        "eligibleRelations": [
+          "sibling",
+          "parent",
+          "uncle",
+          "aunt",
+          "cousin"
+        ],
+        "exampleTrigger": "Player born as Butsuma's child (sibling) or Senju cousin intercepts the Uchiha ambush on the riverbank."
+      },
+      {
+        "targetCharId": "char_itama_senju",
+        "canonDeathYear": -36,
+        "timeline": "warring",
+        "eligibleRelations": [
+          "sibling",
+          "parent",
+          "uncle",
+          "aunt",
+          "cousin"
+        ],
+        "exampleTrigger": "Player arrives at the five-man Uchiha encirclement before Itama is cut down."
+      },
+      {
+        "targetCharId": "char_izuna_uchiha",
+        "canonDeathYear": 2,
+        "timeline": "warring",
+        "eligibleRelations": [
+          "sibling",
+          "parent",
+          "child",
+          "nephew",
+          "niece",
+          "cousin"
+        ],
+        "exampleTrigger": "Family vanguard blocks Tobirama's Flying Raijin Slash or evacuates Izuna for medical sealing."
+      },
+      {
+        "targetCharId": "char_tobirama_senju",
+        "canonDeathYear": 32,
+        "timeline": "ww1",
+        "eligibleRelations": [
+          "child",
+          "sibling",
+          "nephew",
+          "niece",
+          "cousin"
+        ],
+        "exampleTrigger": "Tobirama's child or kin refuses to let him act as sole decoy against the Kinkaku Force and breaks the encirclement."
+      },
+      {
+        "targetCharId": "char_nawaki_senju",
+        "canonDeathYear": 46,
+        "timeline": "ww2",
+        "eligibleRelations": [
+          "sibling",
+          "cousin",
+          "grandparent",
+          "uncle",
+          "aunt"
+        ],
+        "exampleTrigger": "Tsunade's sibling or Senju cousin (e.g. Tobirama's child) spots the paper-bomb trap on Nawaki's 12th-birthday sortie."
+      },
+      {
+        "targetCharId": "char_sakumo_hatake",
+        "canonDeathYear": 53,
+        "timeline": "war3",
+        "eligibleRelations": [
+          "child",
+          "spouse",
+          "sibling",
+          "nephew",
+          "niece"
+        ],
+        "exampleTrigger": "Family intervention counters the village ostracism after Sakumo's aborted mission and prevents his suicide."
+      },
+      {
+        "targetCharId": "char_minato_namikaze",
+        "canonDeathYear": 62,
+        "timeline": "mass",
+        "eligibleRelations": [
+          "spouse",
+          "child",
+          "sibling",
+          "parent",
+          "nephew",
+          "niece",
+          "cousin"
+        ],
+        "exampleTrigger": "Family-bonded shinobi holds off the Nine-Tails claw or shares the sealing burden on October 10."
+      },
+      {
+        "targetCharId": "char_kushina_uzumaki",
+        "canonDeathYear": 62,
+        "timeline": "mass",
+        "eligibleRelations": [
+          "spouse",
+          "child",
+          "sibling",
+          "parent",
+          "aunt",
+          "uncle",
+          "cousin"
+        ],
+        "exampleTrigger": "Uzumaki/Namikaze kin stabilizes Kushina's chakra chains during extraction and prevents lethal recoil."
+      },
+      {
+        "targetCharId": "char_shisui_uchiha",
+        "canonDeathYear": 69,
+        "timeline": "mass",
+        "eligibleRelations": [
+          "sibling",
+          "cousin",
+          "grandparent",
+          "uncle",
+          "aunt",
+          "nephew",
+          "niece"
+        ],
+        "exampleTrigger": "Uchiha kin shadows Shisui to the Naka River cliff and breaks Danzō's Root ambush before Kotoamatsukami is stolen."
+      },
+      {
+        "targetCharId": "char_fugaku_uchiha",
+        "canonDeathYear": 70,
+        "timeline": "mass",
+        "eligibleRelations": [
+          "child",
+          "spouse",
+          "sibling",
+          "nephew",
+          "niece",
+          "cousin"
+        ],
+        "exampleTrigger": "Family-brokered truce with Hiruzen averts the Uchiha Massacre night (also saves char_mikoto_uchiha)."
+      },
+      {
+        "targetCharId": "char_asuma_sarutobi",
+        "canonDeathYear": 77,
+        "timeline": "naruto",
+        "eligibleRelations": [
+          "spouse",
+          "parent",
+          "sibling",
+          "nephew",
+          "niece",
+          "child",
+          "cousin"
+        ],
+        "exampleTrigger": "Sarutobi kin reinforces Team 10 against Hidan & Kakuzu before Hidan completes the ritual circle."
+      },
+      {
+        "targetCharId": "char_neji_hyuga",
+        "canonDeathYear": 78,
+        "timeline": "naruto",
+        "eligibleRelations": [
+          "cousin",
+          "uncle",
+          "aunt",
+          "sibling",
+          "parent"
+        ],
+        "exampleTrigger": "Hyūga kin (Hinata, Hiashi, or player cousin) intercepts the Ten-Tails wooden projectiles with coordinated Rotation."
+      }
+    ]
+  }
+}
