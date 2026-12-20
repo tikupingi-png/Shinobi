@@ -43,6 +43,439 @@
           ]
         }
       ]
+    },
+    {
+      "id": "WS-RIVER-01",
+      "category": "main",
+      "title": "The Boat That Sailed Uphill",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 5,
+      "actors": [],
+      "premise": "A paper boat sails upstream past your ankles. Someone has drawn a tiny red door on its sail. There is no wind.",
+      "scenes": [
+        {
+          "id": "shore",
+          "prompt": "A silver thread runs from the bow into the reeds. Across the stream, a child in a straw hat ducks behind a post.",
+          "choices": [
+            {
+              "id": "shore0",
+              "label": "Follow the thread",
+              "passText": "It hums against your fingernail.",
+              "nextScene": "string"
+            },
+            {
+              "id": "shore1",
+              "label": "Wave to the child",
+              "passText": "A hand emerges, holding up three fingers.",
+              "nextScene": "child"
+            }
+          ]
+        },
+        {
+          "id": "string",
+          "prompt": "The thread leads to a wooden spool spinning beneath an old pier. Three loops remain.",
+          "choices": [
+            {
+              "id": "string0",
+              "label": "Stop the spool",
+              "passText": "A small voice squeaks, “Careful! That’s our last boat!”",
+              "nextScene": "pier"
+            },
+            {
+              "id": "string1",
+              "label": "Count the turns",
+              "passText": "On the third turn, a hatch lifts in the bank.",
+              "nextScene": "hatch"
+            }
+          ]
+        },
+        {
+          "id": "child",
+          "prompt": "“Three boats this morning,” the child says. “Only one came back.” She introduces herself as Sumi.",
+          "choices": [
+            {
+              "id": "child0",
+              "label": "Ask where they went",
+              "passText": "Sumi shows you a low hatch hidden behind the reeds.",
+              "nextScene": "hatch"
+            },
+            {
+              "id": "child1",
+              "label": "Offer to build another",
+              "passText": "You fold a leaf into a hull. Sumi takes you to the launch pier.",
+              "nextScene": "pier"
+            }
+          ]
+        },
+        {
+          "id": "pier",
+          "prompt": "Sumi points under the pier. “My brother is testing a way to send letters across the river.” A wet scrap bumps the post.",
+          "choices": [
+            {
+              "id": "pier0",
+              "label": "Rescue the scrap",
+              "passText": "Inside a red door someone has drawn a ladder.",
+              "nextScene": "ladder"
+            },
+            {
+              "id": "pier1",
+              "label": "Listen under the boards",
+              "passText": "Three taps answer through the hollow wood.",
+              "nextScene": "knock"
+            }
+          ]
+        },
+        {
+          "id": "hatch",
+          "prompt": "Sumi whispers, “My brother crawled in to fix the spool. He should be out by now.” The hatch moves a finger’s width.",
+          "choices": [
+            {
+              "id": "hatch0",
+              "label": "Look through the gap",
+              "passText": "You see muddy toes dangling above a broken ladder.",
+              "nextScene": "ladder"
+            },
+            {
+              "id": "hatch1",
+              "label": "Call his name",
+              "passText": "Three faint knocks travel up the water pipe.",
+              "nextScene": "knock"
+            }
+          ]
+        },
+        {
+          "id": "ladder",
+          "prompt": "The bottom rungs have washed away. Sumi’s brother is clinging to the top one.",
+          "choices": [
+            {
+              "id": "ladder0",
+              "label": "Fetch the rope maker",
+              "passText": "He lowers a knotted rope and pulls the boy up.",
+              "nextScene": "witness"
+            },
+            {
+              "id": "ladder1",
+              "label": "Show Sumi the spare mooring line",
+              "passText": "The two of you lower a loop. Her brother climbs out, dripping.",
+              "nextScene": "hide"
+            }
+          ]
+        },
+        {
+          "id": "knock",
+          "prompt": "The boy taps again. Sumi finds a side door, but the wooden latch has swollen shut.",
+          "choices": [
+            {
+              "id": "knock0",
+              "label": "Call the miller",
+              "passText": "She brings a mallet and the boy tumbles out into daylight.",
+              "nextScene": "witness"
+            },
+            {
+              "id": "knock1",
+              "label": "Slide the latch with the spool string",
+              "passText": "The latch lifts. The boy crawls out and hugs his sister.",
+              "nextScene": "hide"
+            }
+          ]
+        },
+        {
+          "id": "witness",
+          "prompt": "By supper the whole mill knows. The children want their letter route to stay open.",
+          "choices": [
+            {
+              "id": "witness0",
+              "label": "Ask the miller to supervise",
+              "passText": "A red door appears on the public post beside the mill. Sumi gives you the first delivery token.",
+              "flags": {
+                "river.post": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 80,
+                "ryo": 35,
+                "rep": 3
+              }
+            },
+            {
+              "id": "witness1",
+              "label": "Teach everyone the warning taps",
+              "passText": "Three knocks now mean someone needs help. You practice until you can hear them over the wheel.",
+              "flags": {
+                "river.taps": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 110,
+                "ryo": 20,
+                "rep": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "hide",
+          "prompt": "Safe on shore, Sumi draws a red door on your palm. “Now you know our secret. What shall we do with it?”",
+          "choices": [
+            {
+              "id": "hide0",
+              "label": "Build a safe post above the pier",
+              "passText": "The miller agrees to watch the new post. Sumi presses a wooden delivery token into your hand.",
+              "flags": {
+                "river.post": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 80,
+                "ryo": 35,
+                "rep": 3
+              }
+            },
+            {
+              "id": "hide1",
+              "label": "Agree on a distress signal",
+              "passText": "Three knocks for help. Two back to say you heard. The three of you practice until sunset.",
+              "flags": {
+                "river.taps": true
+              },
+              "rewards": {
+                "qc": 3,
+                "xp": 110,
+                "ryo": 20,
+                "rep": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WS-RIVER-02",
+      "category": "main",
+      "title": "A Courier’s First Pay",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "timeline": "ws",
+      "yearMin": -60,
+      "yearMax": -1,
+      "minAge": 7,
+      "actors": [],
+      "premise": "Your first paid shinobi assignment is a scrap of paper and a deadline. Tell the ferryman to hold the last crossing for a healer. Sumi is waiting at the mill.",
+      "scenes": [
+        {
+          "id": "dispatch",
+          "prompt": "The road is closed for a troop column. Sumi checks the sinking sun. “We can still beat the ferry.”",
+          "choices": [
+            {
+              "id": "dispatch0",
+              "label": "Use the old towpath",
+              "passText": "Fresh boot prints fill the mud.",
+              "nextScene": "mud"
+            },
+            {
+              "id": "dispatch1",
+              "label": "Take the mill path",
+              "passText": "You hear the waterwheel grinding.",
+              "nextScene": "wheel"
+            },
+            {
+              "id": "dispatch2",
+              "label": "Show your red door token",
+              "passText": "The post keeper lends you a dry satchel and opens the mill gate.",
+              "nextScene": "wheel",
+              "requiresFlag": "river.post"
+            },
+            {
+              "id": "dispatch3",
+              "label": "Tap the old distress signal",
+              "passText": "Two taps return. Sumi’s brother points out a sheltered path.",
+              "nextScene": "mud",
+              "requiresFlag": "river.taps"
+            }
+          ]
+        },
+        {
+          "id": "mud",
+          "prompt": "A patrol is stopping travelers. The healer’s apprentice is at the back of the queue, holding a leather case.",
+          "choices": [
+            {
+              "id": "mud0",
+              "label": "Wait for the apprentice",
+              "passText": "The case rattles. She says the medicine must cross tonight.",
+              "nextScene": "case"
+            },
+            {
+              "id": "mud1",
+              "label": "Run ahead to the landing",
+              "passText": "The dock is empty except for a rope trailing in the water.",
+              "nextScene": "rope"
+            }
+          ]
+        },
+        {
+          "id": "wheel",
+          "prompt": "The miller offers a ride in her grain cart. The healer’s apprentice runs up, waving a leather case.",
+          "choices": [
+            {
+              "id": "wheel0",
+              "label": "Make room for her",
+              "passText": "She climbs aboard and opens the case to check the bottles.",
+              "nextScene": "case"
+            },
+            {
+              "id": "wheel1",
+              "label": "Race ahead on foot",
+              "passText": "At the landing, a loose rope slaps the water.",
+              "nextScene": "rope"
+            }
+          ]
+        },
+        {
+          "id": "case",
+          "prompt": "One bottle is cracked. The apprentice needs both hands to wrap it. The ferry bell rings once.",
+          "choices": [
+            {
+              "id": "case0",
+              "label": "Carry her case to the pier",
+              "passText": "She catches up as the ferryman pulls in the ramp.",
+              "nextScene": "ramp"
+            },
+            {
+              "id": "case1",
+              "label": "Signal the ferry with your headband",
+              "passText": "A deckhand notices the cloth and raises a flag.",
+              "nextScene": "flag"
+            }
+          ]
+        },
+        {
+          "id": "rope",
+          "prompt": "The boat is drifting out of reach. The ferryman has his back to you.",
+          "choices": [
+            {
+              "id": "rope0",
+              "label": "Ring the shore bell twice",
+              "passText": "He turns the boat around and lowers the ramp.",
+              "nextScene": "ramp"
+            },
+            {
+              "id": "rope1",
+              "label": "Wave the dispatch overhead",
+              "passText": "A deckhand waves back with a yellow flag.",
+              "nextScene": "flag"
+            }
+          ]
+        },
+        {
+          "id": "flag",
+          "prompt": "Yellow means the crossing is nearly full. The healer has arrived with a patient on a litter.",
+          "choices": [
+            {
+              "id": "flag0",
+              "label": "Find two passengers willing to wait",
+              "passText": "Two basket sellers give up their places.",
+              "nextScene": "space"
+            },
+            {
+              "id": "flag1",
+              "label": "Ask about the cargo skiff",
+              "passText": "The miller offers her skiff if someone guards the grain.",
+              "nextScene": "skiff"
+            }
+          ]
+        },
+        {
+          "id": "ramp",
+          "prompt": "The ferryman reads your order. “I can hold the ferry, but where do I put a litter?”",
+          "choices": [
+            {
+              "id": "ramp0",
+              "label": "Stack the empty crates ashore",
+              "passText": "You clear a space by the mast.",
+              "nextScene": "space"
+            },
+            {
+              "id": "ramp1",
+              "label": "Ask the miller for another boat",
+              "passText": "She points to a skiff loaded with grain sacks.",
+              "nextScene": "skiff"
+            }
+          ]
+        },
+        {
+          "id": "space",
+          "prompt": "The patient boards safely. Your employer wants proof of delivery. The ferryman has no ink.",
+          "choices": [
+            {
+              "id": "space0",
+              "label": "Accept his carved tally",
+              "passText": "The split tally matches the one on his boat. You collect your full fee at dawn.",
+              "flags": {
+                "river.tally": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 180,
+                "ryo": 250,
+                "rep": 2
+              }
+            },
+            {
+              "id": "space1",
+              "label": "Return with the witnesses",
+              "passText": "The travelers tell your captain who made room. By morning, people know your name.",
+              "flags": {
+                "river.witness": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 200,
+                "ryo": 120,
+                "rep": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "skiff",
+          "prompt": "The skiff carries the healer and patient across. The grain is stacked on the bank, and your employer expects you before dark.",
+          "choices": [
+            {
+              "id": "skiff0",
+              "label": "Keep watch with Sumi",
+              "passText": "The miller finds every sack dry at dawn. Your report is late, but she puts in a good word.",
+              "flags": {
+                "river.watch": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 215,
+                "ryo": 110,
+                "rep": 5
+              }
+            },
+            {
+              "id": "skiff1",
+              "label": "Hire a watchman from your pay",
+              "passText": "You return on time with a receipt and learn what a courier’s word costs.",
+              "flags": {
+                "river.receipt": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 190,
+                "ryo": 180,
+                "rep": 3
+              }
+            }
+          ]
+        }
+      ],
+      "requiresQuest": "WS-RIVER-01"
     }
   ]
 }
