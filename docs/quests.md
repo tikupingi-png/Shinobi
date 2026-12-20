@@ -145,3 +145,24 @@ Packs are groups of connected quests in the journal. Players can pursue more tha
 ### Hagoromo route where the player refuses to fight
 
 In **The Hagoromo Oath**, let the player say **I won't fight for the clan**. The elder's reply and subsequent follow-up depend on what the player does next. Escorting families opens **Road to Refuge**. Refusing combat while offering to mediate can lead to **A Table for Rivals**. Walking away from the crisis can open a later household reckoning with the actual survivors. Clan status resolves from the wider crisis and any allies or preparations already secured. The player can refuse combat and still save people, or choose to walk away entirely. Record which relatives escaped, stayed, went missing, or died so the next chapter reflects who is actually there.
+
+## Choose a birth generation in every timeline
+
+At life creation, choose a **timeline**, then a **birth generation** within that timeline. Each generation shows its birth-year range, a few familiar names, and whether an academy is expected when the player reaches school age. Save the exact birth year and generation. Generation controls when the player lives through major events and which characters they can grow up with. It does not automatically make the player a relative, classmate, or friend of a named character.
+
+| Timeline | Proposed generation choices |
+|---|---|
+| Warring States | **Butsuma and Tajima** for the older clan generation. **Hashirama, Madara, and Mito** for a generation that can grow into the founding era. **Tobirama and Izuna** for a younger birth cohort with overlapping childhood and very different family expectations. |
+| First Shinobi War | A **Hiruzen-era cohort** and a younger **Tsunade-era cohort**, with Jiraiya and Orochimaru shown where their game calendars, villages, and academy intake make them eligible. |
+| Other supported timelines | Give every timeline its own set of available cohorts based on the game's character and era data. Use notable contemporaries as preview names and fill gaps with original shinobi. Keep the 100-quest target per timeline across its generations. |
+
+These are proposed game birth cohorts, not claims about exact canon birth dates or classrooms. Allow neighboring generation entries to overlap. The birth year and world state determine each character's age and availability. A generation associated with a war may be born before or during it, as shown on the preview. If a life starts before its chosen war, build the intervening years into that life instead of advancing the calendar to the battle.
+
+### Classmates become part of the save
+
+- When the player enters an academy, create and persist an intake roster by village and year. Include named shinobi only when their age, location, enrollment, and availability fit. If their academy intake differs, they may appear as older or younger students elsewhere in the academy. Fill remaining places with named original classmates.
+- Where the academy has not been founded, use clan training groups or a neutral instructor. If the story later establishes an academy, evaluate continuing eligibility from age and the village calendar.
+- Record actual shared class and training history separately from friendship, rivalry, mentorship, and family ties. Keep section and squad assignments stable across reloads. If someone moved villages, finished early, or died, the roster and scene eligibility reflect that.
+- In the Tsunade-era example, the player could meet Tsunade in class if both attend the same academy intake, become friends through training, then get a different opening to her later quest. If they barely spoke, she might recognize the player only as a former classmate. Players from another village can meet her later through a mission or other eligible quest.
+- The childhood Naka River quest uses the actual ages of Hashirama and Madara. A player from the older generation can encounter the crossing as an adult through a different objective. A younger player can hear about an earlier meeting and follow a later lead. Never rerun the childhood scene when either character is past it.
+- Store cohort metadata for new runs and use existing birth years for older saves. Only add shared class history when the save already records it or the player actually attends that class.
