@@ -13,7 +13,7 @@
 
   var PACK_URLS = {
     arcs_shisui: 'quests/arcs-shisui.json',
-    pinnacles: 'quests/pinnacles.json',
+    pinnacles: 'quests/pinnacles.json?v=182',
     board: 'quests/board.json',
     ws: 'quests/ws.json',
     found: 'quests/found.json',
@@ -430,12 +430,16 @@
     if(rw.ryo){ s.ryo = (s.ryo || 0) + rw.ryo; entry.ryo = rw.ryo; }
     if(rw.rep){ s.rep = (s.rep || 0) + rw.rep; entry.rep = rw.rep; }
     if(rw.tech){
+      if(rw.tech==='ptq_hiraishin'){
+        s.learned=s.learned||{};s.learned.sg_ftg_mark=1;s.learned.sg_ftg_core=1;
+      }
       if(!s.learned) s.learned = {};
       if(!s.flags) s.flags = {};
       if(!s.learned[rw.tech]){
         s.learned[rw.tech] = 1;
         s.flags['tech_' + rw.tech] = true;
-        entry.techs.push(rw.tech);
+        entry.techs.push(rw.tech==='ptq_hiraishin'?'Flying Thunder God':(typeof OPEN_BY_ID!=='undefined'&&OPEN_BY_ID[rw.tech]?.name)||rw.tech);
+        if(typeof sgSync==='function'&&s===S)sgSync();
       } else {
         // Duplicate-reward guard: grant bonus XP + 1 QC instead of double-unlocking
         s.qCredits = (s.qCredits || 0) + 1;

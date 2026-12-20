@@ -23597,74 +23597,21 @@ function heritage154(){
   }
   return lineage[1]+' · '+D.kgs[kg].name+(hasKG(kg)?' awakened':' by age 6');
 }
-function legendState154(a){
-  var all=S.trials154||(S.trials154={}),key=S.myNode+'/'+a.key;
-  return all[key]||(all[key]={step:0});
+// Repair rewards earned before the journal used skill-tree IDs.
+function restoreFormula(s){
+  if(!s||!s.learned||!(s.learned.ptq_hiraishin||s.quests?.resolved?.['PTQ-01']))return;
+  s.learned.sg_ftg_mark=1;s.learned.sg_ftg_core=1;
 }
-function legendBlock154(a){
-  var n=OPEN_BY_ID[SG_ROOT[a.key]],state=legendState154(a);
-  if(!S.alive)return 'This life has ended';
-  if(S.learned[n.id])return 'Learned';
-  if(state.failed===curYear())return 'Retry next year';
-  if(S.age<a.age)return 'Age '+a.age+'+';
-  if((S.stats[a.stat]||0)<a.need)return STAT_LABEL[a.stat]+' '+a.need+' (now '+S.stats[a.stat]+')';
-  if(!state.step&&!S.actions)return 'Needs 1 action';
-  return mtBlock(n);
-}
-function legendAnswer154(a,i,choice){
-  if(legendBlock154(a)||i!==legendState154(a).step||!a.stages[i]||(choice!==0&&choice!==1))return false;
-  var s=legendState154(a),q=a.stages[i];
-  if(!i&&!useAction())return false;
-  if(choice!==q[3]){
-    s.failed=curYear();s.step=0;
-    log(a.name+' · '+q[4]+' Try again next year.','bad');save();return false;
-  }
-  s.step++;
-  if(s.step===a.stages.length){
-    var id=SG_ROOT[a.key];
-    S.learned[id]=1;sgSync();s.year=curYear();
-    log('Story trial · '+a.name+'. Learned '+OPEN_BY_ID[id].name+'. The rest of the tree is now visible in Skills.','good');
-  }
-  save();return true;
-}
-function legendTrial154(a){
-  var id=SG_ROOT[a.key],n=OPEN_BY_ID[id],s=legendState154(a),i=s.step,block=legendBlock154(a);
-  if(S.learned[id]){
-    var g=SG_BY_NODE[id];
-    queueModal({title:a.name,text:g.n.map(function(x){var z=OPEN_BY_ID[x[0]];return z.name+' · '+(nodeBlock(z)||'Available');}).join('\n'),choices:[
-      {text:'View skill tree',fn:function(){TR.lib=false;TR.clan='all';TR.branch=n.branch;TR.sel=id;render();}},
-      {text:'Back',fn:legendMenu154}]});return;
-  }
-  var p=heritage154(),intro=a.intro;
-  if(a.key==='ftg')intro=(p.startsWith('Tobirama')?'A page from your father’s notes reads, “First, plan the return.” ':'An old space-time scroll sets a test. ')+intro;
-  if(block){queueModal({title:a.name,text:intro+'\n\n'+block,choices:[{text:'Back',fn:legendMenu154}]});return;}
-  var q=a.stages[i];
-  queueModal({title:a.name+' · '+(i+1)+'/2',text:intro+'\n\n'+q[0]+(i?'':'\n\nThe first answer costs 1 action. A mistake means waiting a year.'),choices:[0,1].map(function(c){
-    return {text:q[c+1],fn:function(){
-      if(legendAnswer154(a,i,c)){
-        if(s.step<a.stages.length)legendTrial154(a);
-        else {TR.lib=false;TR.clan='all';TR.branch=n.branch;TR.sel=id;render();queueModal({title:n.name+' learned',text:q[4]+' '+(a.key==='ftg'?'The Mark is your first lesson. Train Clan mastery to 5 and reach Jōnin to learn the core technique.':'Your new skill tree is open.'),choices:[{text:'Continue'}]});}
-      }else queueModal({title:'Try again next year',text:q[4],choices:[{text:'Continue'}]});
-    }};
-  }).concat([{text:'Leave for now'}])});
-}
-function legendMenu154(){
-  sgSync();
-  queueModal({title:'Story trials',text:[heritage154(),'Two decisions unlock the first technique. Learn the rest through mastery and rank.'].filter(Boolean).join('\n'),choices:legends154.map(function(a){
-    return {text:a.name+' · '+(legendBlock154(a)||(legendState154(a).step?'Resume':'1 action')),fn:function(){legendTrial154(a);}};
-  }).concat([{text:'Close'}])});
-}
+var priorFormulaSync=sgSync;
+sgSync=function(){restoreFormula(S);return priorFormulaSync.apply(this,arguments);};
 var legendSkills154=skillsTab;
-skillsTab=function(){sgSync();return (TR.lib?'':'<button type="button" class="btn" id="story154" style="margin:2px 10px 5px;padding:7px;width:auto">📜 Story trials · Flying Thunder God &amp; more</button>')+legendSkills154.apply(this,arguments);};
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
-  if(S&&e.target.id==='story154'&&!modalOn)legendMenu154();
-});
+skillsTab=function(){sgSync();return legendSkills154.apply(this,arguments);};
 var legendBirth154=newLife;
 newLife=function(){var r=legendBirth154.apply(this,arguments);if(S&&heritage154())save();return r;};
 var legendAge154=ageUp;
 ageUp=function(){var r=legendAge154.apply(this,arguments);if(S&&heritage154())save();return r;};
 var legendRender154=render;
-render=function(){if(S&&S.myNode&&S.alive&&S.learned){heritage154();}return legendRender154.apply(this,arguments);};
+render=function(){restoreFormula(S);if(S&&S.myNode&&S.alive&&S.learned){heritage154();}return legendRender154.apply(this,arguments);};
 
 // Relationship state belongs to this life. A date never creates a spouse.
 function r154Peer(a){
@@ -23942,8 +23889,6 @@ function labMenu160(){
    ['labTrack160','labRank160','labShape160','labName160'].forEach(function(k){$(k).oninput=update;$(k).onchange=update;});update();
  }});
 }
-var labSkills160=skillsTab;
-skillsTab=function(){return labSkills160.apply(this,arguments).replace(/<button [^>]*id="story154"[^>]*>[^<]*<\/button>/,'<div style="display:flex;gap:6px;padding:4px 10px"><button class="btn" style="flex:1;padding:8px" id="story154">Story trials</button><button class="btn" style="flex:1;padding:8px" id="invent160">Invent jutsu</button></div>');};
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.id==='invent160')labMenu160();});
 
 // Reuse the clan illustrator for full-width scenery without changing save data.
@@ -24032,14 +23977,11 @@ trInkTreeSVG = function () {
   return skillLandscape;
 };
 
-// Combine the three discovery actions so short screens retain room for the map.
-var skillTrainingView = skillsTab;
-skillsTab = function () {
-  var html = skillTrainingView.apply(this, arguments);
-  if (TR.lib || !html.includes('id="story154"') || !html.includes('id="invent160"') || !html.includes('data-sage154')) return html;
-  return html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/, '')
-    .replace(/<div style="[^"]*"><button [^>]+id="story154"[^>]*>[^<]*<\/button><button [^>]+id="invent160"[^>]*>[^<]*<\/button><\/div>/,
-      '<div class="skill-paths"><button id="story154">Story trials</button><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>');
+var skillTrainingView=skillsTab;
+skillsTab=function(){
+  var html=skillTrainingView.apply(this,arguments);
+  if(TR.lib)return html;
+  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };
 
 /* ---------- Canon Character Portraits (v0.5.174 + Rogue/WS Expansion) ----------
@@ -27807,7 +27749,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
   var PACK_URLS = {
     arcs_shisui: 'quests/arcs-shisui.json',
-    pinnacles: 'quests/pinnacles.json',
+    pinnacles: 'quests/pinnacles.json?v=182',
     board: 'quests/board.json',
     ws: 'quests/ws.json',
     found: 'quests/found.json',
@@ -28224,12 +28166,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(rw.ryo){ s.ryo = (s.ryo || 0) + rw.ryo; entry.ryo = rw.ryo; }
     if(rw.rep){ s.rep = (s.rep || 0) + rw.rep; entry.rep = rw.rep; }
     if(rw.tech){
+      if(rw.tech==='ptq_hiraishin'){
+        s.learned=s.learned||{};s.learned.sg_ftg_mark=1;s.learned.sg_ftg_core=1;
+      }
       if(!s.learned) s.learned = {};
       if(!s.flags) s.flags = {};
       if(!s.learned[rw.tech]){
         s.learned[rw.tech] = 1;
         s.flags['tech_' + rw.tech] = true;
-        entry.techs.push(rw.tech);
+        entry.techs.push(rw.tech==='ptq_hiraishin'?'Flying Thunder God':(typeof OPEN_BY_ID!=='undefined'&&OPEN_BY_ID[rw.tech]?.name)||rw.tech);
+        if(typeof sgSync==='function'&&s===S)sgSync();
       } else {
         // Duplicate-reward guard: grant bonus XP + 1 QC instead of double-unlocking
         s.qCredits = (s.qCredits || 0) + 1;

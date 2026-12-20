@@ -9,12 +9,9 @@
       "techniqueName": "Flying Thunder God (Hiraishin)",
       "unlockTechId": "ptq_hiraishin",
       "region": "konoha",
-      "landmark": "Hokage Tower Vault & Kannabi Bridge",
-      "portrait": "char_minato_namikaze",
-      "supportingPortraits": [
-        "char_tobirama_senju"
-      ],
+      "landmark": "Naka River crossing",
       "timelines": [
+        "ws",
         "found",
         "ww1",
         "ww2",
@@ -27,11 +24,11 @@
         "speed": 40,
         "intelligence": 35
       },
-      "premise": "Tobirama Senju forged the original space-time seal; Minato Namikaze turned it into a golden flash. To master the Flying Thunder God, you must inscribe a living formula that binds your own chakra signature across distance without tearing your nervous system apart.",
+      "premise": "A flood has cut off a courier on the far bank. A half-finished formula in the ferry ledger suggests a way to cross without a boat.",
       "scenes": [
         {
           "id": "ptq01_s1",
-          "prompt": "Step 1 · The Formula Scroll: Study Tobirama's archival space-time ink and calibrate your personal anchor sigil.",
+          "prompt": "The ledger describes two kinds of ink. The courier has one sheet of paper left. How will you mark it?",
           "choices": [
             {
               "id": "calibrate_ink",
@@ -43,6 +40,12 @@
               "passText": "The strokes ignite in pale gold without bleeding—your personal space-time coordinate holds steady!",
               "failText": "The seal smudges on the first pass, burning your fingertips, until you steady your breathing and lock the geometry.",
               "nextScene": "ptq01_s2"
+            },
+            {
+              "id": "cut",
+              "label": "Carve a reusable stamp into the ferry rail",
+              "nextScene": "ptq01_s2",
+              "passText": "The courier copies your seal onto a scrap of sailcloth."
             }
           ]
         },
@@ -59,13 +62,73 @@
               },
               "passText": "Sound arrives a heartbeat after you do—you catch your own marked kunai mid-flight on the far bank!",
               "failText": "You materialize two paces off-center with roaring ears, then re-anchor your chakra and nail the second jump.",
-              "nextScene": "ptq01_s3"
+              "nextScene": "anchor"
+            },
+            {
+              "id": "rope",
+              "label": "Send the mark along the tow line first",
+              "nextScene": "anchor",
+              "passText": "You feel the mark catch on a submerged beam."
+            }
+          ]
+        },
+        {
+          "id": "anchor",
+          "prompt": "The courier slips. You have time for one more mark.",
+          "choices": [
+            {
+              "id": "anchor0",
+              "label": "Mark the high bank",
+              "nextScene": "bank",
+              "passText": "The new mark answers your chakra."
+            },
+            {
+              "id": "anchor1",
+              "label": "Mark a floating beam",
+              "nextScene": "raft",
+              "passText": "The new mark answers your chakra."
+            }
+          ]
+        },
+        {
+          "id": "bank",
+          "prompt": "The bank holds, but the rope is fraying.",
+          "choices": [
+            {
+              "id": "bank0",
+              "label": "Lower a harness",
+              "nextScene": "ptq01_s3",
+              "passText": "The courier reaches your side."
+            },
+            {
+              "id": "bank1",
+              "label": "Guide the courier by lantern",
+              "nextScene": "ptq01_s3",
+              "passText": "The courier reaches your side."
+            }
+          ]
+        },
+        {
+          "id": "raft",
+          "prompt": "The beam spins into a whirlpool.",
+          "choices": [
+            {
+              "id": "raft0",
+              "label": "Cut the beam free",
+              "nextScene": "ptq01_s3",
+              "passText": "The courier reaches your side."
+            },
+            {
+              "id": "raft1",
+              "label": "Wait for the current to turn",
+              "nextScene": "ptq01_s3",
+              "passText": "The courier reaches your side."
             }
           ]
         },
         {
           "id": "ptq01_s3",
-          "prompt": "Step 3 · Crucible of the Yellow Flash: Chain three marked kunai in zero-second succession against a phantom ANBU strike team.",
+          "prompt": "The ferry breaks loose. Three marks still shine through the spray. Which route will you take?",
           "choices": [
             {
               "id": "chain_flash",
@@ -84,6 +147,27 @@
                 "xp": 900,
                 "ryo": 2000,
                 "rep": 20,
+                "tech": "ptq_hiraishin",
+                "title": "Heir of the Yellow Flash"
+              }
+            },
+            {
+              "id": "return",
+              "label": "Return with the courier via the safe bank",
+              "check": {
+                "stat": "speed",
+                "dc": 45
+              },
+              "passText": "The courier lands beside you, still clutching the ledger. You have learned Flying Thunder God.",
+              "failText": "You push past the strain, completing the third jump just as the timer expires—the technique locks into your muscle memory!",
+              "flags": {
+                "ptq.hiraishin_mastered": true
+              },
+              "rewards": {
+                "qc": 35,
+                "xp": 900,
+                "ryo": 1000,
+                "rep": 25,
                 "tech": "ptq_hiraishin",
                 "title": "Heir of the Yellow Flash"
               }
@@ -239,6 +323,761 @@
                 "rep": 25,
                 "tech": "ptq_kotoamatsukami",
                 "title": "Heir of Shisui of the Body Flicker"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PTQ-glassbell",
+      "title": "The Glass Bell",
+      "category": "pinnacle",
+      "minAge": 8,
+      "minStats": {
+        "perception": 35
+      },
+      "landmark": "The Sunken Kiln",
+      "actors": [],
+      "techniqueName": "The Glass Bell",
+      "premise": "A porter sets his pack down to rub his ears. He has crossed this bridge four times today. Each time, he finds himself back at the first plank. In the water below, a glass bell swings without a rope.",
+      "scenes": [
+        {
+          "id": "span",
+          "prompt": "The porter asks you to lead. A swallowed footstep sounds behind you a moment before your heel hits wood.",
+          "choices": [
+            {
+              "id": "chalk",
+              "label": "Number the planks with chalk",
+              "passText": "Seven appears twice. Under the second seven, a ladder descends into mist.",
+              "flags": {
+                "glassbell.chalk": true
+              },
+              "nextScene": "ladder"
+            },
+            {
+              "id": "listen",
+              "label": "Close your eyes and follow the echo",
+              "passText": "You feel a second pulse under the sound. It comes from the porter’s pack.",
+              "flags": {
+                "glassbell.listen": true
+              },
+              "nextScene": "pack"
+            }
+          ]
+        },
+        {
+          "id": "ladder",
+          "prompt": "At the foot of the ladder a potter tends a cold kiln. “The bridge repeats what people expect,” she says. “Show me something I can’t predict.”",
+          "choices": [
+            {
+              "id": "silence",
+              "label": "Stop halfway through a hand sign",
+              "passText": "The bell finishes your movement for you. In that brief mistake you glimpse a wheel inside the kiln.",
+              "flags": {
+                "glassbell.silence": true
+              },
+              "nextScene": "wheel"
+            },
+            {
+              "id": "sync",
+              "label": "Copy her breathing exactly",
+              "passText": "She holds her breath. Your heartbeat takes over the rhythm and the river rolls back.",
+              "flags": {
+                "glassbell.sync": true
+              },
+              "nextScene": "river"
+            }
+          ]
+        },
+        {
+          "id": "pack",
+          "prompt": "Inside the pack a chipped cup hums. The porter bought it from a potter who wanted to be paid in secrets.",
+          "choices": [
+            {
+              "id": "turn",
+              "label": "Spin the cup on its rim",
+              "passText": "The spinning rim grows until you can step through it into a workshop.",
+              "flags": {
+                "glassbell.turn": true
+              },
+              "nextScene": "wheel"
+            },
+            {
+              "id": "water",
+              "label": "Fill the cup from the river",
+              "passText": "The surface dips beneath your fingers. A whole staircase opens in the riverbed.",
+              "flags": {
+                "glassbell.water": true
+              },
+              "nextScene": "river"
+            }
+          ]
+        },
+        {
+          "id": "wheel",
+          "prompt": "A turning wheel holds hundreds of clay figures. One wears your clothes. Each time the wheel turns it walks the same seven steps.",
+          "choices": [
+            {
+              "id": "free",
+              "label": "Lift your figure off the wheel",
+              "passText": "For the first time you see the far bank. A line of travelers is trapped there too.",
+              "flags": {
+                "glassbell.free": true
+              },
+              "nextScene": "crowd"
+            },
+            {
+              "id": "reverse",
+              "label": "Reverse the wheel with a thread of chakra",
+              "passText": "The figures unwind into a ribbon of sound. You hear the potter’s first lesson.",
+              "flags": {
+                "glassbell.reverse": true
+              },
+              "nextScene": "lesson"
+            }
+          ]
+        },
+        {
+          "id": "river",
+          "prompt": "From below, the bridge looks like a musical score. Every traveler adds a note. The porter’s note is fading.",
+          "choices": [
+            {
+              "id": "borrow",
+              "label": "Give him your own note",
+              "passText": "He wakes on the far bank and waves. Dozens of others are still pacing the bridge.",
+              "flags": {
+                "glassbell.borrow": true
+              },
+              "nextScene": "crowd"
+            },
+            {
+              "id": "pair",
+              "label": "Weave your two notes into a chord",
+              "passText": "Your voices carry through the bell. A lesson sealed in the glass begins to play.",
+              "flags": {
+                "glassbell.pair": true
+              },
+              "nextScene": "lesson"
+            }
+          ]
+        },
+        {
+          "id": "crowd",
+          "prompt": "Each traveler sees a different exit. You can bring them together with a single sound or unravel each illusion by hand.",
+          "choices": [
+            {
+              "id": "choir",
+              "label": "Ask everyone to hum together",
+              "passText": "The chord cracks the glass. You hold the pieces together with chakra.",
+              "flags": {
+                "glassbell.choir": true
+              },
+              "nextScene": "repair"
+            },
+            {
+              "id": "thread",
+              "label": "Trace every illusion to its source",
+              "passText": "Every thread ends at the same place, the expectation of the next footstep. You release them.",
+              "flags": {
+                "glassbell.thread": true
+              },
+              "nextScene": "keeper"
+            }
+          ]
+        },
+        {
+          "id": "lesson",
+          "prompt": "“A bell cannot choose who hears it.” The potter’s voice falls silent. You sense an answering vibration in your palm.",
+          "choices": [
+            {
+              "id": "break",
+              "label": "Send back a pulse in the opposite direction",
+              "passText": "The illusion collapses. The travelers cross safely while fragments of glass settle in your hand.",
+              "flags": {
+                "glassbell.break": true
+              },
+              "nextScene": "repair"
+            },
+            {
+              "id": "tune",
+              "label": "Tune the pulse to the porter alone",
+              "passText": "He steps out of the loop and leads the others by the hand. The bell hangs still.",
+              "flags": {
+                "glassbell.tune": true
+              },
+              "nextScene": "keeper"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "prompt": "The potter brings a bowl of gold dust. As you seal the cracks you learn to cast the bell’s illusion yourself. Who should keep the restored bell?",
+          "choices": [
+            {
+              "id": "public",
+              "label": "Hang it at the bridge as a warning",
+              "passText": "The glass sings whenever a false path opens. The travelers promise to maintain it.",
+              "flags": {
+                "glassbell.public": true
+              },
+              "rewards": {
+                "tech": "sg_glassbell_0",
+                "qc": 5,
+                "xp": 220,
+                "rep": 4,
+                "ryo": 0
+              }
+            },
+            {
+              "id": "kiln",
+              "label": "Return it to the kiln for study",
+              "passText": "The potter pays for your help and teaches you to shape the sound without glass.",
+              "flags": {
+                "glassbell.kiln": true
+              },
+              "rewards": {
+                "tech": "sg_glassbell_0",
+                "qc": 5,
+                "xp": 220,
+                "rep": 1,
+                "ryo": 250
+              }
+            }
+          ]
+        },
+        {
+          "id": "keeper",
+          "prompt": "You can now recreate the bell’s illusion with a pulse of chakra. The porter asks how he can be sure he is really across.",
+          "choices": [
+            {
+              "id": "teach",
+              "label": "Teach him to hear the false footstep",
+              "passText": "He taps the ground twice, laughs, and turns back to teach the next traveler.",
+              "flags": {
+                "glassbell.teach": true
+              },
+              "rewards": {
+                "tech": "sg_glassbell_0",
+                "qc": 5,
+                "xp": 220,
+                "rep": 4,
+                "ryo": 0
+              }
+            },
+            {
+              "id": "guide",
+              "label": "Escort him to the next milestone",
+              "passText": "At the stone he counts his steps one last time and pays you the fee meant for his guide.",
+              "flags": {
+                "glassbell.guide": true
+              },
+              "rewards": {
+                "tech": "sg_glassbell_0",
+                "qc": 5,
+                "xp": 220,
+                "rep": 1,
+                "ryo": 250
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PTQ-reedstep",
+      "title": "The Reed Bridge",
+      "category": "pinnacle",
+      "minAge": 8,
+      "minStats": {
+        "speed": 35
+      },
+      "landmark": "Willow Ferry",
+      "actors": [],
+      "premise": "A flash flood has cut off Willow Ferry. On the far bank a girl taps an empty medicine tin. Beside you, an old ferryman steps onto a reed without bending it.",
+      "scenes": [
+        {
+          "id": "bank",
+          "prompt": "The ferryman holds out a parcel of medicine. “You can carry it if you learn to leave before the reed knows you’re there.”",
+          "choices": [
+            {
+              "id": "bank0",
+              "label": "Copy his footwork",
+              "passText": "You tuck the parcel inside your jacket and step into the shallows.",
+              "flags": {
+                "reed.bank0": true
+              },
+              "nextScene": "feet"
+            },
+            {
+              "id": "bank1",
+              "label": "Ask him to tap out a rhythm",
+              "passText": "He strikes his pole against the pier. Three quick beats, then silence.",
+              "flags": {
+                "reed.bank1": true
+              },
+              "nextScene": "beats"
+            }
+          ]
+        },
+        {
+          "id": "feet",
+          "prompt": "Your first reed folds under your heel. The ferryman lifts one eyebrow. Where do you focus your chakra?",
+          "choices": [
+            {
+              "id": "feet0",
+              "label": "Pulse through the toes at takeoff",
+              "passText": "The reed springs upright. You can move with the floating debris.",
+              "flags": {
+                "reed.feet0": true
+              },
+              "nextScene": "drift"
+            },
+            {
+              "id": "feet1",
+              "label": "Spread it across the sole",
+              "passText": "A fan of stems supports your weight long enough to scout the bank.",
+              "flags": {
+                "reed.feet1": true
+              },
+              "nextScene": "nest"
+            }
+          ]
+        },
+        {
+          "id": "beats",
+          "prompt": "The girl echoes the rhythm on her tin. Her last beat comes early. A wave is about to strike.",
+          "choices": [
+            {
+              "id": "beats0",
+              "label": "Jump on her warning",
+              "passText": "You land on a drifting mat of reeds ahead of the swell.",
+              "flags": {
+                "reed.beats0": true
+              },
+              "nextScene": "drift"
+            },
+            {
+              "id": "beats1",
+              "label": "Wait for the quiet beat",
+              "passText": "The wave slides under you, revealing a sheltered patch of reeds.",
+              "flags": {
+                "reed.beats1": true
+              },
+              "nextScene": "nest"
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "prompt": "The reed mat splits around a sunken boat. A coil of ferry rope floats between the halves.",
+          "choices": [
+            {
+              "id": "drift0",
+              "label": "Snag the rope and ride the current",
+              "passText": "You catch a loop. The other end still runs back to the pier.",
+              "flags": {
+                "reed.drift0": true
+              },
+              "nextScene": "rope"
+            },
+            {
+              "id": "drift1",
+              "label": "Leap onto the bow",
+              "passText": "A single toe touches the bow before you kick off toward the last channel.",
+              "flags": {
+                "reed.drift1": true
+              },
+              "nextScene": "gap"
+            }
+          ]
+        },
+        {
+          "id": "nest",
+          "prompt": "A moorhen guards her nest in the only dense patch ahead. Your weight could sink it.",
+          "choices": [
+            {
+              "id": "nest0",
+              "label": "Swing wide on the old ferry line",
+              "passText": "The nest stays dry. The line stretches taut across the last channel.",
+              "flags": {
+                "reed.nest0": true
+              },
+              "nextScene": "rope"
+            },
+            {
+              "id": "nest1",
+              "label": "Cross the thin outer stalks",
+              "passText": "Each stem holds for a heartbeat. You reach the last channel without disturbing the bird.",
+              "flags": {
+                "reed.nest1": true
+              },
+              "nextScene": "gap"
+            }
+          ]
+        },
+        {
+          "id": "rope",
+          "prompt": "A floating trunk catches the ferry line. You have seconds before it pulls you under.",
+          "choices": [
+            {
+              "id": "rope0",
+              "label": "Tie the parcel to the line and slide it across",
+              "passText": "The girl catches the parcel. You skim across in its wake.",
+              "flags": {
+                "reed.rope0": true
+              },
+              "nextScene": "gift"
+            },
+            {
+              "id": "rope1",
+              "label": "Release the line and sprint across the trunk",
+              "passText": "Your last step barely dimples the water. The medicine arrives dry in your arms.",
+              "flags": {
+                "reed.rope1": true
+              },
+              "nextScene": "lesson"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "prompt": "The final span is bare water. The girl points to a half-submerged ferry bell.",
+          "choices": [
+            {
+              "id": "gap0",
+              "label": "Throw the parcel to her and cross light",
+              "passText": "She catches it with both hands. Unburdened, you bounce off the bell rim.",
+              "flags": {
+                "reed.gap0": true
+              },
+              "nextScene": "gift"
+            },
+            {
+              "id": "gap1",
+              "label": "Carry the parcel and time a step on the rising bell",
+              "passText": "The bell rings once. You reach the pier before the sound fades.",
+              "flags": {
+                "reed.gap1": true
+              },
+              "nextScene": "lesson"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "prompt": "The girl delivers the medicine to the clinic. She returns with a tin of coins and asks how you crossed.",
+          "choices": [
+            {
+              "id": "gift0",
+              "label": "Leave the coins and teach her the rhythm",
+              "passText": "By sunset two pairs of feet skim the shallows. You have mastered Reed Step.",
+              "flags": {
+                "reed.gift0": true
+              },
+              "rewards": {
+                "tech": "sg_reedstep_0",
+                "qc": 4,
+                "xp": 180,
+                "rep": 5
+              }
+            },
+            {
+              "id": "gift1",
+              "label": "Accept a courier fee and mark the safe crossing",
+              "passText": "You plant guide stakes along the route. Willow Ferry has a new courier, and you have mastered Reed Step.",
+              "flags": {
+                "reed.gift1": true
+              },
+              "rewards": {
+                "tech": "sg_reedstep_0",
+                "qc": 4,
+                "xp": 180,
+                "ryo": 350
+              }
+            }
+          ]
+        },
+        {
+          "id": "lesson",
+          "prompt": "The clinic opens the parcel. Across the water the ferryman bows, then points at the gathering crowd. Who will make the next crossing?",
+          "choices": [
+            {
+              "id": "lesson0",
+              "label": "Train volunteers for a medicine relay",
+              "passText": "The volunteers practice until dusk. Teaching them settles Reed Step into muscle memory.",
+              "flags": {
+                "reed.lesson0": true
+              },
+              "rewards": {
+                "tech": "sg_reedstep_0",
+                "qc": 4,
+                "xp": 180,
+                "rep": 6
+              }
+            },
+            {
+              "id": "lesson1",
+              "label": "Offer to run the return letters yourself",
+              "passText": "You deliver a dozen letters without dampening the ink. Reed Step is yours.",
+              "flags": {
+                "reed.lesson1": true
+              },
+              "rewards": {
+                "tech": "sg_reedstep_0",
+                "qc": 4,
+                "xp": 180,
+                "ryo": 300
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PTQ-foldgate",
+      "title": "The Folded Gate",
+      "category": "pinnacle",
+      "minAge": 10,
+      "minStats": {
+        "intelligence": 45
+      },
+      "actors": [],
+      "landmark": "The Paper Shrine",
+      "techniqueName": "The Folded Gate",
+      "premise": "A paper bird slips under a locked shrine door. A child has written on its wings, “I can hear my mother outside. Why is the door a mountain away?”",
+      "scenes": [
+        {
+          "id": "wing",
+          "prompt": "On the paper bird, a trail of ink crawls from one wing to the other. The mother reaches for it.",
+          "choices": [
+            {
+              "id": "share",
+              "label": "Let her write back",
+              "passText": "She writes a lullaby in the margins. A small voice sings the last line from inside the brass bell.",
+              "flags": {
+                "foldgate.share": true
+              },
+              "nextScene": "bell"
+            },
+            {
+              "id": "trace",
+              "label": "Hold the bird up to the lantern",
+              "passText": "The wings overlap. Two roads drawn miles apart share a single black dot.",
+              "flags": {
+                "foldgate.trace": true
+              },
+              "nextScene": "ink"
+            }
+          ]
+        },
+        {
+          "id": "bell",
+          "prompt": "Every note brings the voice closer. The bell rope is fraying, and the next pull could snap it.",
+          "choices": [
+            {
+              "id": "tune",
+              "label": "Hum the missing note yourself",
+              "passText": "Your chest vibrates. You can feel the child’s footsteps through the floor.",
+              "flags": {
+                "foldgate.tune": true
+              },
+              "nextScene": "echo"
+            },
+            {
+              "id": "stitch",
+              "label": "Tie the rope to the paper bird",
+              "passText": "The knot turns to ink. A narrow seam opens down the center of the door.",
+              "flags": {
+                "foldgate.stitch": true
+              },
+              "nextScene": "crease"
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "prompt": "A fresh drop appears on the map each time the child calls. The drops are beginning to drown the road.",
+          "choices": [
+            {
+              "id": "listen",
+              "label": "Tap a rhythm and ask for an answer",
+              "passText": "Three taps return through your fingertips. You can measure the distance by the delay.",
+              "flags": {
+                "foldgate.listen": true
+              },
+              "nextScene": "echo"
+            },
+            {
+              "id": "pin",
+              "label": "Fold the two dots together",
+              "passText": "The wet ink bonds the roads. A seam opens in the shrine door.",
+              "flags": {
+                "foldgate.pin": true
+              },
+              "nextScene": "crease"
+            }
+          ]
+        },
+        {
+          "id": "echo",
+          "prompt": "Two sets of footsteps answer. One is always a heartbeat late. Which sound will guide the crossing?",
+          "choices": [
+            {
+              "id": "lead",
+              "label": "Match the first step",
+              "passText": "You catch the child by the sleeve, but the echo catches yours.",
+              "flags": {
+                "foldgate.lead": true
+              },
+              "nextScene": "tether"
+            },
+            {
+              "id": "wait",
+              "label": "Hold still until both steps coincide",
+              "passText": "The child steps onto the threshold. On the far side, a road full of travelers comes into view.",
+              "flags": {
+                "foldgate.wait": true
+              },
+              "nextScene": "road"
+            }
+          ]
+        },
+        {
+          "id": "crease",
+          "prompt": "A hand reaches through. Beyond it, a column of travelers circles the same pine tree over and over.",
+          "choices": [
+            {
+              "id": "pull",
+              "label": "Pull the child through first",
+              "passText": "The child tumbles into waiting arms. A strip of paper tightens around your wrist.",
+              "flags": {
+                "foldgate.pull": true
+              },
+              "nextScene": "tether"
+            },
+            {
+              "id": "widen",
+              "label": "Brace the seam with your shoulders",
+              "passText": "The door opens wide enough to show the travelers a way home.",
+              "flags": {
+                "foldgate.widen": true
+              },
+              "nextScene": "road"
+            }
+          ]
+        },
+        {
+          "id": "tether",
+          "prompt": "The shrine needs a new anchor before it will release you. The child points to a line of tiny names under the bell.",
+          "choices": [
+            {
+              "id": "sign",
+              "label": "Add your name as keeper",
+              "passText": "The knot loosens. You can now reopen the crossing at will and guide the stranded home.",
+              "flags": {
+                "foldgate.sign": true
+              },
+              "nextScene": "keeper"
+            },
+            {
+              "id": "free",
+              "label": "Replace every name with a paired mark",
+              "passText": "The seal accepts matching coordinates. The travelers find their way through without a human anchor.",
+              "flags": {
+                "foldgate.free": true
+              },
+              "nextScene": "marks"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "prompt": "The child reaches safety. Each traveler who follows makes the road a little thinner.",
+          "choices": [
+            {
+              "id": "watch",
+              "label": "Stand at the gate until the last traveler crosses",
+              "passText": "At dawn the shrine recognizes your chakra as its keeper.",
+              "flags": {
+                "foldgate.watch": true
+              },
+              "nextScene": "keeper"
+            },
+            {
+              "id": "pair",
+              "label": "Give each traveler half a paper seal",
+              "passText": "Matching marks bring the halves together. The travelers cross in pairs.",
+              "flags": {
+                "foldgate.pair": true
+              },
+              "nextScene": "marks"
+            }
+          ]
+        },
+        {
+          "id": "keeper",
+          "prompt": "The mother offers you the shrine keys. You have learned how to fold the distance between two anchors. Who will tend the crossing?",
+          "choices": [
+            {
+              "id": "guild",
+              "label": "Train a circle of volunteer guides",
+              "passText": "Each guide takes a night watch. A lamp now burns for every lost traveler.",
+              "flags": {
+                "foldgate.guild": true
+              },
+              "rewards": {
+                "qc": 5,
+                "tech": "sg_foldgate_0",
+                "rep": 5,
+                "xp": 180
+              }
+            },
+            {
+              "id": "solitary",
+              "label": "Keep the keys and study the gate alone",
+              "passText": "You map the quiet instant between one step and the next. The passage answers your hand.",
+              "flags": {
+                "foldgate.solitary": true
+              },
+              "rewards": {
+                "qc": 5,
+                "tech": "sg_foldgate_0",
+                "xp": 350
+              }
+            }
+          ]
+        },
+        {
+          "id": "marks",
+          "prompt": "A traveler offers to buy your paired marks. The child asks whether ordinary people could learn to make them.",
+          "choices": [
+            {
+              "id": "teach",
+              "label": "Teach the families to draw their own marks",
+              "passText": "By evening every family carries a matched pair. The first paper bird returns with a thank-you note.",
+              "flags": {
+                "foldgate.teach": true
+              },
+              "rewards": {
+                "qc": 5,
+                "tech": "sg_foldgate_0",
+                "rep": 6,
+                "xp": 150
+              }
+            },
+            {
+              "id": "commission",
+              "label": "Take a commission to mark the mountain passes",
+              "passText": "The caravan pays you to place paired seals at both ends of each dangerous pass.",
+              "flags": {
+                "foldgate.commission": true
+              },
+              "rewards": {
+                "qc": 5,
+                "tech": "sg_foldgate_0",
+                "ryo": 800,
+                "xp": 180
               }
             }
           ]

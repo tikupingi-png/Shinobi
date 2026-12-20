@@ -24,12 +24,9 @@ trInkTreeSVG = function () {
   return skillLandscape;
 };
 
-// Combine the three discovery actions so short screens retain room for the map.
-var skillTrainingView = skillsTab;
-skillsTab = function () {
-  var html = skillTrainingView.apply(this, arguments);
-  if (TR.lib || !html.includes('id="story154"') || !html.includes('id="invent160"') || !html.includes('data-sage154')) return html;
-  return html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/, '')
-    .replace(/<div style="[^"]*"><button [^>]+id="story154"[^>]*>[^<]*<\/button><button [^>]+id="invent160"[^>]*>[^<]*<\/button><\/div>/,
-      '<div class="skill-paths"><button id="story154">Story trials</button><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>');
+var skillTrainingView=skillsTab;
+skillsTab=function(){
+  var html=skillTrainingView.apply(this,arguments);
+  if(TR.lib)return html;
+  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };

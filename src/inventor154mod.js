@@ -49,6 +49,4 @@ function labMenu160(){
    ['labTrack160','labRank160','labShape160','labName160'].forEach(function(k){$(k).oninput=update;$(k).onchange=update;});update();
  }});
 }
-var labSkills160=skillsTab;
-skillsTab=function(){return labSkills160.apply(this,arguments).replace(/<button [^>]*id="story154"[^>]*>[^<]*<\/button>/,'<div style="display:flex;gap:6px;padding:4px 10px"><button class="btn" style="flex:1;padding:8px" id="story154">Story trials</button><button class="btn" style="flex:1;padding:8px" id="invent160">Invent jutsu</button></div>');};
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.id==='invent160')labMenu160();});
