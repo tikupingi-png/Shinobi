@@ -1,8 +1,6 @@
-/* Expanded minor clans are registered after world-map/WS modules, before boot.
-   Preserve old compound seats and captured tiles. New clans start with a small
-   territory near their region's seed. No invented S-rank combatants. */
+/* Keep playable clan expansion independent from the original territorial map. */
 (function(){
-  var ids=window.CLAN_EXPANSION_IDS||[],extra={},fresh=false,heads={};
+  var ids=window.CLAN_EXPANSION_IDS||[],extra={},heads={};
   if(!ids.length||typeof GW_CL==='undefined'||typeof WS_CL==='undefined')return;
   ids.forEach(function(id){
     var c=CLAN[id],m=c.map,k=m.owner,v=c.villages[0].id;
@@ -16,51 +14,57 @@
     TL[e]=[-85,10];heads[e]=1;
     WS_CL[id]=[c.name,v,m.glyph,'normal',[[e,-99]],[e]];
   });
-  // Build base geography with its original factions, then assign each new
-  // family a previously unmarked tile close to its seed. Keep all old seats,
-  // landmarks, geometry and tile IDs exactly intact.
-  var base=gwClans;
-  function allocate(){
-    var locked={};Object.keys(GW.seat||{}).forEach(function(k){locked[GW.seat[k]]=1;});
+  // Formerly the expansion assigned each minor clan a one-tile state. Keep
+  // the base geography intact; compute old seats only for save migration.
+  function oldSeats(map){
+    var locked={},seats={}; Object.keys(map.seat||{}).forEach(function(k){locked[map.seat[k]]=1;});
     Object.keys(extra).forEach(function(k){
-      if(GW.seat[k])return;
       var c=extra[k],best=null,dist=Infinity;
-      GW.tiles.forEach(function(t){
+      map.tiles.forEach(function(t){
         if(t.nat!==c.nat||locked[t.id]||t.lm||!t.dc)return;
         var dx=t.cx-c.s[0]*GW_K,dy=t.cy-c.s[1]*GW_K,d=dx*dx+dy*dy;
         if(d<dist){dist=d;best=t;}
       });
-      if(best){best.expOld=best.dc;best.dc=k;GW.seat[k]=best.id;locked[best.id]=1;}
-    });
+      if(best){seats[k]=best.id;locked[best.id]=1;}
+    }); return seats;
   }
-  gwClans=function(){
-    // The previous allocation calculation never sees the new minor groups.
-    Object.keys(extra).forEach(function(k){delete GW_CL[k];});
-    try{base.apply(this,arguments);}finally{Object.keys(extra).forEach(function(k){GW_CL[k]=extra[k];});}
-    allocate();
+  function selectedExtra(){return S&&Object.keys(extra).filter(function(k){return extra[k].id===S.clan;})[0];}
+  var originalClan=gwClan;
+  gwClan=function(k){
+    if(k==='_me'&&selectedExtra()&&!(S.oc&&S.oc.n))return extra[selectedExtra()];
+    if(extra[k])return extra[k]; // historical entries remain readable, not map factions
+    return originalClan(k);
   };
-  Object.keys(extra).forEach(function(k){GW_CL[k]=extra[k];});
-  if(GW)allocate();
-  // Existing player's original native holdings and explicitly conquered tiles
-  // are not taken away by the expansion during migration.
+  var oldCid=twCid;
+  twCid=function(k){if(k==='_me'&&selectedExtra())return S.clan;return oldCid.apply(this,arguments);};
   var ensure=gwEnsure;
   gwEnsure=function(){
     var g=ensure.apply(this,arguments);
-    if(!g||g.expMapV===1)return g;
-    g.expMapV=1;
-    if(!fresh){
-      var mine=gwMine(),map=gwBuild();
-      map.tiles.forEach(function(t){if(t.expOld===mine&&!Object.prototype.hasOwnProperty.call(g.own,t.id))g.own[t.id]=mine;});
+    if(!g||g.expMapV===2)return g;
+    var selected=selectedExtra(),map=gwBuild(),previous=g.expMapV===1;
+    g.expMapV=2;
+    Object.keys(g.own).forEach(function(id){
+      var owner=g.own[id];
+      if(extra[owner]){if(owner===selected)g.own[id]='_me';else delete g.own[id];}
+    });
+    // Preserve a selected minor clan's home only, rather than inventing other
+    // independent factions. Never replace an explicitly captured tile.
+    if(selected&&curYear()<0){
+      var home=oldSeats(map)[selected];
+      if(home&&!Object.prototype.hasOwnProperty.call(g.own,home))g.own[home]='_me';
+    }
+    if(previous&&S.tw){
+      // A discontinued map faction cannot keep an active territorial war.
+      var s=S.tw;s.past=s.past||[];
+      s.wars=(s.wars||[]).filter(function(w){
+        if(extra[w.foe]){s.past.push({n:w.n,foe:w.foe,y0:w.y0,y1:curYear(),res:'peace',tk:w.tk,ls:w.ls,dt:w.dt||null});return false;}
+        w.fal=(w.fal||[]).filter(function(k){return !extra[k];});w.al=(w.al||[]).filter(function(k){return !extra[k];});return true;
+      });
+      s.offers=(s.offers||[]).filter(function(w){return !extra[w.foe];});
     }
     return g;
   };
   if(window.GW_API)GW_API.ensure=gwEnsure;
-  var nl=newLife;
-  newLife=function(){fresh=true;try{
-    var out=nl.apply(this,arguments);
-    if(S){if(!S.gw)S.gw={};S.gw.expMapV=1;save();}
-    return out;
-  }finally{fresh=false;}};
   var oldFoe=wsFoe;
   wsFoe=function(cl,young){
     var roster=WS_CL[cl]&&WS_CL[cl][5],isOriginal=roster&&roster.some(function(e){return heads[e];});

@@ -111,7 +111,9 @@ twSiegeChamp=function(k){
 };
 // Compound victories remain the existing absorb / vassal / scatter resolution, not hundreds of raids.
 var _terSiegeWhy=twSiegeWhy;
-twSiegeWhy=function(w){var r=_terSiegeWhy.apply(this,arguments);return r&&/Take a tile next to their compound/.test(r)?'':r;};
+function terReachHQ(id){var t=gwBuild().byId[id];return !!(t&&t.nb.some(function(n){return gwOwner(n)===twMine();}));}
+twSiegeWhy=function(w){var r=_terSiegeWhy.apply(this,arguments);if(r&&!/Take a tile next to their compound/.test(r))return r;
+  return terReachHQ(twSeat(w.foe))?'':'Capture a tile next to their compound first';};
 twSiege=function(wid){
   var w=twWar(wid),why=twSiegeWhy(w);if(why){toast(why);return false;}
   var s=twS(),k=w.foe,id=twSeat(k),f=twCN(k),en=twSiegeChamp(k)[1],count=gwTiles(k);
@@ -149,6 +151,7 @@ function terSiegeReason(id){
   if((S.level||1)<TW_SIEGE_LV&&twRole()!=='head')return 'Requires Lv '+TW_SIEGE_LV+'+ or clan head';
   if(twS().ap<=0)return 'No war actions left this year';
   if(twS().wars.length>=TW_MAXW)return 'Too many active clan wars';
+  if(!terReachHQ(id))return 'Capture a tile next to their compound first';
   return '';
 }
 function terSiege(id){
