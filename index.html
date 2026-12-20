@@ -1813,7 +1813,9 @@ function baseState(name,clan,village){
 }
 function newLife(o){
   var c = CLAN[o.clan], fam=c.fam||{};
-  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(-30,o.by); /* v0.5.130: the Warring States era (sengoku.js) starts at year -30 (30 yrs before village founding); nothing earlier */ if(S.by<0)S.ws={on:1}; S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
+  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(-56,o.by);
+  if(o.generation)S.generation=o.generation;
+  if(S.by<0)S.ws={on:1}; S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
   var both = o.clan!=='clanless' && R()<(fam.p_both!=null?fam.p_both:0.6);
   S.purity = o.clan==='clanless'?0:(both?100:60);
   if(o.clan!=='clanless')S.blood[o.clan]=S.purity;
@@ -6945,11 +6947,14 @@ function earlyAcademy(){
   var y=curYear();
   if(S.age===6&&!e.acad){
     e.acad=1;e.evY=y;
-    var pool=eaPeers(y,S.by,S.village,[]),pick=pool.slice(0,Math.min(pool.length,ri(2,4)));
+    var pool=eaPeers(y,S.by,S.village,[]).filter(function(c){
+      return c.id!==S.canonId&&!(S.captives||[]).some(function(p){return p.cid===c.id||p.id===c.id;});
+    }),pick=pool.slice(0,S.generation?12:ri(2,4));
+    e.intake={year:y,village:S.village};
     if(pick.length<2)pick=pool.slice(0,pool.length);
     var vn=vname(S.village),txt;
     if(pick.length){
-      pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);});
+      pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);npc(c.id).classmateYear=y;});
       var names=pick.map(function(c){return c.name;}),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
       txt='Your first day at the '+vn+' Academy. Sharing your class: '+list+'.';
       log('🏫 '+txt,'info');
@@ -7637,7 +7642,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.162';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.164';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -18622,6 +18627,7 @@ var WS_FAM={clan_senju:{fa:'char_butsuma_senju',sib:['char_hashirama_senju','cha
  clan_namikaze:{fa:'char_ws_kazehaya_namikaze',sib:['char_ws_riku_namikaze'],kin:[]},
  clan_hyuga:{fa:'char_ws_sogen_hyuga',sib:[],kin:['char_ws_hakuen_hyuga']}};
 function wsFamily(){var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
+  if(TL[F.fa]&&by-TL[F.fa][0]<18)return;
   function meet(id,how,rel){var n=npc(id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,rel||55);n.mt={how:how,y:by};}
   var fa=socFam('f_father');if(fa&&CHAR[F.fa]&&canonAlive(F.fa,by)){var c=CHAR[F.fa];fa.charId=c.id;fa.name=c.name;fa.sex='m';fa.age=charAgeIn(c,by);fa.canon=1;if(fa.node&&S.tree[fa.node]){S.tree[fa.node].name=c.name;S.tree[fa.node].age=fa.age;}meet(c.id,'family',65);}
   // generated siblings make way for the canon ones
@@ -18734,7 +18740,18 @@ var _wsRender=render;render=function(){_wsRender.apply(this,arguments);if(!HEADL
   mm.insertAdjacentHTML('afterbegin',wsCardHTML());Array.prototype.forEach.call(mm.querySelectorAll('[data-ws]'),function(b){b.onclick=function(){wsClick(b.getAttribute('data-ws'));save();render();};});};
 
 /* ----- yearly ----- */
+function clanIntake(){
+  if(S.age!==6||S.ws.trainingGroup)return;
+  var ids=D.chars.filter(function(c){
+    return c.clan===S.clan&&c.id!==S.canonId&&TL[c.id]&&Math.abs(TL[c.id][0]-S.by)<=2&&canonAlive(c.id,curYear())&&
+      !(S.captives||[]).some(function(p){return p.cid===c.id||p.id===c.id;});
+  }).map(function(c){return c.id;});
+  ids.forEach(function(id){eaMeet(id,'Clan training partner');});
+  S.ws.trainingGroup={year:curYear(),clan:S.clan,peers:ids};
+  log('Clan training begins'+(ids.length?' with '+ids.map(function(id){return CHAR[id].name;}).join(', '):' at your compound')+'.','info');
+}
 function wsYear(){if(!S||!S.alive||!S.ws||!S.ws.on)return;var w=wsS(),y=curYear();
+  if(y<0)clanIntake();
   if(y>=0){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
     var fire=(WS_VIL[S.clan]||S.village)==='village_konoha';
     log('🌅 The Warring States era is over. '+(fire?'Hashirama Senju and Madara Uchiha made peace, and the clans of the Land of Fire are building a village together: Konohagakure.':'In the Land of Fire, the Senju and Uchiha made peace and are building a village. Other lands will soon follow.')+' Ninja ranks replace the old clan titles.','good');
@@ -23021,6 +23038,40 @@ function bindMain(){
 }
 
 /* ---------- creation UI ---------- */
+var birthGroups = {
+  warring: [[-30,'Hashirama, Madara & Mito'],[-56,'Butsuma & Tajima'],[-26,'Tobirama & Izuna']],
+  found: [[0,'Founding children · Ōnoki'],[5,'Hiruzen'],[8,'Danzō']],
+  ww1: [[16,'War children'],[5,'Hiruzen'],[20,'Sakumo'],[24,'Tsunade, Jiraiya & Orochimaru']],
+  ww2: [[24,'Tsunade, Jiraiya & Orochimaru'],[30,'Fugaku'],[37,'Minato & Kushina']],
+  war3: [[52,'Shisui'],[37,'Minato & Kushina'],[48,'Kakashi, Obito & Rin']],
+  mass: [[58,'Itachi & Neji'],[52,'Shisui'],[62,'Sasuke & Naruto']],
+  naruto: [[62,'Naruto, Sasuke & Hinata'],[59,'Neji & Haku'],[68,'Konohamaru']]
+};
+function configureBirthGroup(){
+  var era=$('c-era'), group=$('c-generation'), note=$('c-generation-note');
+  function preview(){
+    var year=Number(group.value);
+    note.textContent=era.value==='rand'?'Your timeline and generation will be drawn together.':
+      year<0?'Born before the villages. Train with clan peers from age six.':
+      'Born in year '+year+'. Classmates depend on your village and Academy intake. Names show your age group.';
+  }
+  era.onchange=function(){
+    var rows=birthGroups[era.value]||[];
+    group.disabled=!rows.length;
+    group.innerHTML=rows.length?rows.map(function(row){
+      return '<option value="'+row[0]+'">'+esc(row[1])+' · Year '+row[0]+'</option>';
+    }).join(''):'<option>Random</option>';
+    group.selectedIndex=0;
+    preview();
+  };
+  group.onchange=preview;
+  era.onchange();
+}
+function birthSelection(era,random){
+  var rows=birthGroups[era.id]||[[era.by,era.n]];
+  var row=random?pickA(rows):rows[$('c-generation').selectedIndex]||rows[0];
+  return {timeline:era.id,year:row[0],name:row[1]};
+}
 function openCreate(){
   modalQ=[];modalOn=false; if(HEADLESS)return;
   $('modal').classList.remove('on');
@@ -23029,7 +23080,8 @@ function openCreate(){
     '<div class="lbl">First name</div><input id="c-name" maxlength="16" value="'+pickA(FIRST)+'">'+
     '<div class="lbl">Gender</div><select id="c-sex"><option value="m">Male</option><option value="f">Female</option></select>'+
     '<div class="lbl">Clan</div><select id="c-clan">'+opts.map(function(c){return '<option value="'+c.id+'">'+(c.id==='clanless'?'— No clan (clanless) —':esc(c.name)+(c.jp?' '+c.jp:''))+(c.cls&&c.cls!=='canon'&&c.id!=='clanless'?' ['+c.cls+']':'')+'</option>';}).join('')+'</select>'+
-    '<div class="lbl">Era you are born in</div><select id="c-era">'+ERA_PICK.map(function(e){return '<option value="'+e.id+'"'+(e.id==='naruto'?' selected':'')+'>'+e.n+' (year '+e.by+')</option>';}).join('')+'<option value="rand">🎲 Random</option></select>'+
+    '<div class="lbl">Timeline</div><select id="c-era">'+ERA_PICK.map(function(e){return '<option value="'+e.id+'"'+(e.id==='naruto'?' selected':'')+'>'+e.n+'</option>';}).join('')+'<option value="rand">🎲 Random</option></select>'+
+    '<label class="lbl" for="c-generation">Birth generation</label><select id="c-generation"></select><div class="muted" id="c-generation-note"></div>'+
     '<div id="c-info" class="card muted" style="margin-top:8px"></div><div class="lbl">Village</div><select id="c-vil"></select><div id="c-vnote" class="muted" style="margin-top:5px"></div>'+
     '<button class="btn pri" id="c-go" style="margin-top:18px">Begin Life</button>';
   try{var g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');if(g.length)h+='<h3>Past lives</h3>'+g.slice(0,8).map(function(s){return '<div class="card muted"><b style="color:var(--text)">'+esc(s.name)+'</b> · '+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+(s.mk?' · '+esc(s.mk):'')+'</div>';}).join('');}catch(e){}
@@ -23040,8 +23092,9 @@ function openCreate(){
     $('c-vil').innerHTML=c.villages.map(function(v){return '<option value="'+v.id+'">'+(VILLAGES[v.id]?VILLAGES[v.id].e+' ':'')+esc(vname(v.id))+(v.primary?' (main)':'')+'</option>';}).join('');
     vupd();}
   function vupd(){var c=CLAN[sel.value],v=c.villages.filter(function(x){return x.id===$('c-vil').value;})[0];$('c-vnote').textContent=v?v.note:'';}
+  configureBirthGroup();
   sel.onchange=upd; $('c-vil').onchange=vupd; upd();
-  $('c-go').onclick=function(){var nm=($('c-name').value||'').trim()||'Nameless';cr.style.display='none';tab='life';setTab();var ev=$('c-era').value,ep=ev==='rand'?pickA(ERA_PICK):ERA_PICK.filter(function(e){return e.id===ev;})[0];newLife({name:nm,sex:$('c-sex').value,clan:sel.value,village:$('c-vil').value,by:ep?ep.by:BIRTH_DEFAULT});};
+  $('c-go').onclick=function(){var nm=($('c-name').value||'').trim()||'Nameless';cr.style.display='none';tab='life';setTab();var ev=$('c-era').value,ep=ev==='rand'?pickA(ERA_PICK):ERA_PICK.filter(function(e){return e.id===ev;})[0];var group=birthSelection(ep,ev==='rand');newLife({name:nm,sex:$('c-sex').value,clan:sel.value,village:$('c-vil').value,by:group.year,generation:group});};
 }
 function setTab(){Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.getAttribute('data-t')===tab);});}
 function menu(){

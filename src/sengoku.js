@@ -187,6 +187,7 @@ var WS_FAM={clan_senju:{fa:'char_butsuma_senju',sib:['char_hashirama_senju','cha
  clan_namikaze:{fa:'char_ws_kazehaya_namikaze',sib:['char_ws_riku_namikaze'],kin:[]},
  clan_hyuga:{fa:'char_ws_sogen_hyuga',sib:[],kin:['char_ws_hakuen_hyuga']}};
 function wsFamily(){var cl=S.clan,F=WS_FAM[cl];if(!F){var e=WS_CL[cl];if(e&&e[4][0])F={fa:e[4][0][0],sib:[],kin:[]};}if(!F)return;var by=S.by,me=S.tree[S.myNode];
+  if(TL[F.fa]&&by-TL[F.fa][0]<18)return;
   function meet(id,how,rel){var n=npc(id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,rel||55);n.mt={how:how,y:by};}
   var fa=socFam('f_father');if(fa&&CHAR[F.fa]&&canonAlive(F.fa,by)){var c=CHAR[F.fa];fa.charId=c.id;fa.name=c.name;fa.sex='m';fa.age=charAgeIn(c,by);fa.canon=1;if(fa.node&&S.tree[fa.node]){S.tree[fa.node].name=c.name;S.tree[fa.node].age=fa.age;}meet(c.id,'family',65);}
   // generated siblings make way for the canon ones
@@ -299,7 +300,18 @@ var _wsRender=render;render=function(){_wsRender.apply(this,arguments);if(!HEADL
   mm.insertAdjacentHTML('afterbegin',wsCardHTML());Array.prototype.forEach.call(mm.querySelectorAll('[data-ws]'),function(b){b.onclick=function(){wsClick(b.getAttribute('data-ws'));save();render();};});};
 
 /* ----- yearly ----- */
+function clanIntake(){
+  if(S.age!==6||S.ws.trainingGroup)return;
+  var ids=D.chars.filter(function(c){
+    return c.clan===S.clan&&c.id!==S.canonId&&TL[c.id]&&Math.abs(TL[c.id][0]-S.by)<=2&&canonAlive(c.id,curYear())&&
+      !(S.captives||[]).some(function(p){return p.cid===c.id||p.id===c.id;});
+  }).map(function(c){return c.id;});
+  ids.forEach(function(id){eaMeet(id,'Clan training partner');});
+  S.ws.trainingGroup={year:curYear(),clan:S.clan,peers:ids};
+  log('Clan training begins'+(ids.length?' with '+ids.map(function(id){return CHAR[id].name;}).join(', '):' at your compound')+'.','info');
+}
 function wsYear(){if(!S||!S.alive||!S.ws||!S.ws.on)return;var w=wsS(),y=curYear();
+  if(y<0)clanIntake();
   if(y>=0){if(w.end==null){w.end=y;if(S.rank==='student')S.rank='genin';w.bl=null;w.host=null;
     var fire=(WS_VIL[S.clan]||S.village)==='village_konoha';
     log('🌅 The Warring States era is over. '+(fire?'Hashirama Senju and Madara Uchiha made peace, and the clans of the Land of Fire are building a village together: Konohagakure.':'In the Land of Fire, the Senju and Uchiha made peace and are building a village. Other lands will soon follow.')+' Ninja ranks replace the old clan titles.','good');

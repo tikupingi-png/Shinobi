@@ -201,11 +201,14 @@ function earlyAcademy(){
   var y=curYear();
   if(S.age===6&&!e.acad){
     e.acad=1;e.evY=y;
-    var pool=eaPeers(y,S.by,S.village,[]),pick=pool.slice(0,Math.min(pool.length,ri(2,4)));
+    var pool=eaPeers(y,S.by,S.village,[]).filter(function(c){
+      return c.id!==S.canonId&&!(S.captives||[]).some(function(p){return p.cid===c.id||p.id===c.id;});
+    }),pick=pool.slice(0,S.generation?12:ri(2,4));
+    e.intake={year:y,village:S.village};
     if(pick.length<2)pick=pool.slice(0,pool.length);
     var vn=vname(S.village),txt;
     if(pick.length){
-      pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);});
+      pick.forEach(function(c){eaMeet(c.id,'Academy classmate');e.cls.push(c.id);npc(c.id).classmateYear=y;});
       var names=pick.map(function(c){return c.name;}),list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
       txt='Your first day at the '+vn+' Academy. Sharing your class: '+list+'.';
       log('🏫 '+txt,'info');
