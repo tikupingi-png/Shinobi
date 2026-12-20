@@ -10,7 +10,7 @@ var MB={ // mission briefings: name, client, objective, place
   A:[['Missing-nin Cell','the Kage','Eliminate a cell of missing-nin attacking villages.','the no-man’s land'],['Daimyō Protection','the Daimyō','Guard the Daimyō from assassins during talks.','the Daimyō’s palace'],['Recover the Scroll','the village elders','Recover a stolen forbidden scroll.','an abandoned fortress'],['Assassin Interception','the ANBU','Intercept an assassin squad before it strikes.','the forest canopy']],
   S:[['Legendary Renegade','the Kage','Stop an S-rank criminal the bingo book fears.','a ruined temple'],['War Prevention','the Daimyō','Stop a coup that would start a war.','the capital'],['Tailed Beast Escort','the Kage','Escort a jinchūriki through hostile land.','the borderlands'],['Akatsuki Trail','the Intelligence Division','Follow a lead on a deadly organisation.','the Land of Rain']]};
 function missionBrief(rk){
-  if(!S||!S.alive)return;var M=MISSIONS[rk];if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;}if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;}
+  if(!S||!S.alive)return;if(S.rogue&&S.rogue.active){toast('Missing-Nin cannot take village missions — use the Rogue Hub');return;}var M=MISSIONS[rk];if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;}if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;}
   if(S.actions<=0){toast('No energy left this year');return;}
   var b=pickA(MB[rk]),cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk],fightN=R()<cc,en=fightN?genEnemy(rk):null,pre={fight:fightN,en:en,name:b[0]};
   if(HEADLESS||window.SL_AUTO){mission(rk,pre);return;}

@@ -9,12 +9,16 @@ var RG_RANKS = [
   { r: 'D', min: 0, label: 'D-Rank Deserter', col: '#9a90a8' },
   { r: 'C', min: 15000, label: 'C-Rank Missing-Nin', col: '#58b4ff' },
   { r: 'B', min: 50000, label: 'B-Rank Rogue', col: '#3ad18c' },
-  { r: 'A', min: 150000, label: 'A-Rank S-Threat', col: '#f5a623' },
+  { r: 'A', min: 150000, label: 'A-Rank Missing-Nin', col: '#f5a623' },
   { r: 'S', min: 400000, label: 'S-Rank Missing-Nin', col: '#ff4d6a' },
   { r: 'SS', min: 1000000, label: 'SS-Rank Flee-On-Sight', col: '#e033ff' }
 ];
 
 var RG_TIERS = ['D', 'C', 'B', 'A', 'S'];
+var RG_MAX_BOUNTY = 25000000;
+var RG_MAX_BOUNTIES_PER_YEAR = 2;
+var RG_MAX_TERRITORIES = 5;
+var RG_MAX_AMNESTY_PER_LIFE = 1;
 
 var RG_CANON_TARGETS = [
   { id: 'char_zabuza_momochi', name: 'Zabuza Momochi', tier: 'A', village: 'village_kiri', region: 'rivers', title: 'Demon of the Hidden Mist', payout: 140000, infamy: 14, desc: 'Former Seven Swordsmen assassin running mercenary operations near the border.' },
@@ -67,8 +71,8 @@ function rgInjectCSS(){
   var st = document.createElement('style');
   st.id = 'rg-style';
   st.textContent = [
-    '.crest.rg-crest{position:relative;background:linear-gradient(135deg,#7e1422,#240a10)!important;border:1.5px solid #ff4d6a;box-shadow:0 0 10px rgba(255,77,106,.35)}',
-    '.crest.rg-crest::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2.5px;background:#ff3b5c;transform:rotate(-26deg);box-shadow:0 0 4px #000}',
+    ':root[data-shindai-theme] header #crest.rg-crest,.crest.rg-crest{position:relative!important;background:linear-gradient(135deg,#7e1422,#240a10)!important;border:1.5px solid #ff4d6a!important;box-shadow:0 0 10px rgba(255,59,92,.55)!important}',
+    ':root[data-shindai-theme] header #crest.rg-crest::before,.crest.rg-crest::before{content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;background:linear-gradient(90deg,#ff2e4c,#ff6b81,#ff2e4c);transform:translateY(-50%) rotate(-26deg);box-shadow:0 0 5px #000,0 0 8px rgba(255,46,76,.9);z-index:6;pointer-events:none;border-radius:2px}',
     '.rg-banner{border:1px solid rgba(255,77,106,.55);border-left:4px solid #ff3b5c;background:linear-gradient(155deg,#2a1218,#19121a);border-radius:12px;padding:10px 12px;margin-bottom:10px}',
     '.rg-hb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:6px;background:linear-gradient(180deg,#5b606e,#2e313a);border:1px solid #9aa1b2;position:relative;font-weight:800;font-size:14px;color:#f5f5f7;flex:none}',
     '.rg-hb.slashed::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2.5px;background:#ff2e4c;transform:rotate(-16deg);box-shadow:0 0 3px #000}',
@@ -105,7 +109,7 @@ function ensureRogue(s){
   if(r.sinceYear === undefined) r.sinceYear = null;
   if(r.originVillage === undefined) r.originVillage = (st.village && st.village !== 'village_none') ? st.village : null;
   r.forced = !!r.forced;
-  r.bounty = Math.max(0, Math.round(Number(r.bounty) || 0));
+  r.bounty = Math.min(RG_MAX_BOUNTY, Math.max(0, Math.round(Number(r.bounty) || 0)));
   r.infamy = Math.max(0, Math.round(Number(r.infamy) || 0));
   r.kills = Math.max(0, Math.round(Number(r.kills) || 0));
   r.warMassacres = Math.max(0, Math.round(Number(r.warMassacres) || 0));
@@ -122,6 +126,11 @@ function ensureRogue(s){
   if(typeof r.warActsUsed !== 'number') r.warActsUsed = 0;
   if(!r.pacts || typeof r.pacts !== 'object' || Array.isArray(r.pacts)) r.pacts = {};
   r.amnestyCount = Math.max(0, Math.round(Number(r.amnestyCount) || 0));
+  if(typeof r.lastAmnestyYear !== 'number') r.lastAmnestyYear = -99;
+  if(typeof r.bountiesYear !== 'number') r.bountiesYear = -99;
+  if(typeof r.bountiesUsed !== 'number') r.bountiesUsed = 0;
+  if(typeof r.refreshYear !== 'number') r.refreshYear = -99;
+  if(typeof r.refreshUsed !== 'number') r.refreshUsed = 0;
   if(!Array.isArray(r.log)) r.log = [];
   r.rank = rgCalcRank(r.bounty, r.infamy);
   return r;
@@ -154,6 +163,7 @@ function rgWarlordTitle(r){
 
 function rgSync(r){
   if(!r) return;
+  r.bounty = Math.min(RG_MAX_BOUNTY, Math.max(0, Math.round(Number(r.bounty) || 0)));
   r.rank = rgCalcRank(r.bounty, r.infamy);
   if(S && S.titles){
     var wt = rgWarlordTitle(r);
@@ -179,10 +189,15 @@ function rgAddHunter(v){
   if(r.huntedBy.indexOf(v) < 0) r.huntedBy.push(v);
 }
 
+function rgIsWarringStates(){
+  return (typeof gwWS === 'function' && gwWS()) || (typeof WS !== 'undefined' && WS && typeof WS.active === 'function' && WS.active()) || (S && S.era === 'era_warring');
+}
+
 function rgCanGoRogue(){
   if(!S || !S.alive) return { ok: false, why: 'This life is over.' };
   var r = ensureRogue();
   if(r.active) return { ok: false, why: 'You are already a Missing-Nin.' };
+  if(rgIsWarringStates() || !S.village || S.village === 'village_none') return { ok: false, why: 'No Hidden Villages exist in the Warring States era.' };
   var rkIdx = RANK_IDX[S.rank] || 0;
   if(S.age < 12 && rkIdx < 2) return { ok: false, why: 'Must be age 12+ or at least Genin rank to go rogue.' };
   return { ok: true, why: '' };
@@ -228,7 +243,7 @@ function rgRegionOwner(rid){
 function rgMakeEnemy(name, tier, opts){
   opts = opts || {};
   var tierLv = { D: 4, C: 10, B: 18, A: 28, S: 42 };
-  var tierBase = { D: 28, C: 42, B: 56, A: 72, S: 88 };
+  var tierBase = { D: 28, C: 42, B: 56, A: 70, S: 76 };
   var lv = opts.lv || Math.max(2, Math.round(((tierLv[tier] || 15) + (S ? S.level : 10)) * 0.52) + ri(-2, 2));
   var base = opts.base || clamp(Math.round((tierBase[tier] || 50) + (opts.powerAdj || 0)), 20, 96);
   var en = {
@@ -243,7 +258,7 @@ function rgMakeEnemy(name, tier, opts){
     techs: opts.techs || null,
     kg: opts.kg || [],
     mku: (opts.cid && window.MKU && MKU.canon) ? MKU.canon(opts.cid) : [],
-    dmgBonus: opts.dmgBonus || 0
+    dmgBonus: opts.dmgBonus !== undefined ? opts.dmgBonus : ({ D: -0.30, C: -0.30, B: -0.35, A: -0.10, S: -0.43 }[tier || 'B'] || 0)
   };
   if(opts.cid && typeof CHAR !== 'undefined' && CHAR[opts.cid]){
     var ch = CHAR[opts.cid];
@@ -257,6 +272,7 @@ function rgMakeEnemy(name, tier, opts){
 function goRogue(opts){
   opts = opts || {};
   if(!S || !S.alive) return false;
+  if(rgIsWarringStates() || (!opts.forced && (!S.village || S.village === 'village_none'))){ toast('No Hidden Villages exist in the Warring States era.'); return false; }
   var r = ensureRogue();
   if(r.active) return false;
   if(!opts.forced){
@@ -317,6 +333,10 @@ function forceRogue(reason, villageId){
 
 function rgCommitTreason(){
   if(!S || !S.alive) return false;
+  var r = ensureRogue();
+  if(!r || r.active) return false;
+  var chk = rgCanGoRogue();
+  if(!chk.ok){ toast(chk.why); return false; }
   var prev = (S.village && S.village !== 'village_none') ? vname(S.village) : 'the village';
   var loot = ri(25000, 55000);
   S.ryo += loot;
@@ -341,41 +361,85 @@ function rgSignMercenaryPact(villageId){
 function rgSeekAmnesty(targetVillage){
   var r = ensureRogue();
   if(!r || !r.active) return false;
-  var v = targetVillage || r.originVillage || 'village_konoha';
-  var cost = Math.min(250000, Math.max(40000, Math.round(r.bounty * 0.25)));
-  var featOk = r.completedBounties.length >= 3 || S.level >= 25;
-  if(S.ryo < cost && !featOk){
-    toast('Need ' + fmt(cost) + ' ryō or 3 completed bounties / Lv 25+ for Kage Amnesty');
+  var y = curYear();
+  if(r.amnestyCount >= RG_MAX_AMNESTY_PER_LIFE){
+    toast('A Kage will only grant Amnesty once in a lifetime');
     return false;
   }
-  if(S.ryo >= cost) S.ryo -= cost;
+  if(r.lastAmnestyYear >= 0 && y - r.lastAmnestyYear < 5){
+    toast('Must wait 5 years between Kage Amnesty petitions');
+    return false;
+  }
+  var v = targetVillage || r.originVillage || 'village_konoha';
+  var cost = Math.min(250000, Math.max(40000, Math.round(r.bounty * 0.25)));
+  if(S.ryo < cost){
+    toast('Need ' + fmt(cost) + ' ryō in reparations for Kage Amnesty');
+    return false;
+  }
+  S.ryo -= cost;
+  var oldRank = r.rank;
   r.active = false;
   r.huntedBy = [];
+  r.territories = {};
+  r.activeBounty = null;
+  r.pendingTurnIn = null;
+  r.bounty = 0;
   r.amnestyCount++;
+  r.lastAmnestyYear = y;
+  rgSync(r);
   S.village = v;
   S.rep = Math.max(15, S.rep || 0);
   S.titles = S.titles || [];
-  var ft = 'Former ' + r.rank + '-Rank Rogue';
+  var ft = 'Former ' + oldRank + '-Rank Rogue';
   if(S.titles.indexOf(ft) < 0) S.titles.push(ft);
-  rgAddLog('🕊️ Kage Amnesty granted! ' + vname(v) + ' pardoned your crimes and restored your village standing.', 'good');
+  rgAddLog('🕊️ Kage Amnesty granted! Paid ' + fmt(cost) + ' ryō in reparations to ' + vname(v) + '. Your bounty was wiped and rogue territories relinquished.', 'good');
   save();
   render();
   return true;
 }
 
 /* ---------- 2. BINGO BOOK BOUNTY EXCHANGE STATION ---------- */
-function rgRefreshBoard(force){
+function rgBountiesLeft(r){
+  r = r || ensureRogue();
+  if(!r) return 0;
+  var y = curYear();
+  var used = (r.bountiesYear === y) ? (r.bountiesUsed || 0) : 0;
+  return Math.max(0, RG_MAX_BOUNTIES_PER_YEAR - used);
+}
+
+function rgCanRefreshBoard(r){
+  r = r || ensureRogue();
+  if(!r) return false;
+  var y = curYear();
+  return !(r.refreshYear === y && r.refreshUsed >= 1);
+}
+
+function rgRefreshBoard(force, manual){
   var r = ensureRogue();
   if(!r) return [];
   var y = curYear();
+  if(manual){
+    if(!rgCanRefreshBoard(r)){
+      toast('Bingo Book intel already refreshed this year (1/year)');
+      return r.board;
+    }
+    r.refreshYear = y;
+    r.refreshUsed = 1;
+  }
   if(!force && r.boardYear === y && r.board.length >= 4) return r.board;
   r.boardYear = y;
   var list = [];
   var usedNames = {};
 
-  // Pick 2-3 canon targets (era-aware if available)
+  // Pick up to 3 canon targets (era-aware via canonAlive, never dead/completed)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
     if(S && S.canonId && t.id === S.canonId) return false;
+    if(S && S.killed && S.killed[t.id] != null) return false;
+    if(S && S.npc && S.npc[t.id] && S.npc[t.id].dead) return false;
+    if(r.activeBounty && r.activeBounty.charId === t.id) return false;
+    if(r.pendingTurnIn && r.pendingTurnIn.charId === t.id) return false;
+    if(r.completedBounties.some(function(cb){ return cb && (cb.charId === t.id || cb.name === t.name); })) return false;
+    if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
     return true;
   });
   // Shuffle deterministically-ish with R()
@@ -436,6 +500,7 @@ function rgRefreshBoard(force){
 function rgTakeBounty(bountyId){
   var r = ensureRogue();
   if(!r || !r.active){ toast('Go Rogue first to take Underground Exchange bounties'); return false; }
+  if(rgBountiesLeft(r) <= 0){ toast('Yearly bounty limit reached (' + RG_MAX_BOUNTIES_PER_YEAR + '/year) — age up for new contracts'); return false; }
   if(r.activeBounty){ toast('Finish or abandon your active bounty first'); return false; }
   if(r.pendingTurnIn){ toast('Turn in your completed bounty at the Exchange Station first'); return false; }
   var b = r.board.filter(function(x){ return x.id === bountyId; })[0];
@@ -476,6 +541,11 @@ function rgHuntActiveBounty(){
       var rr = ensureRogue();
       if(res === 'win'){
         rr.kills++;
+        if(b.charId){
+          S.killed = S.killed || {};
+          S.killed[b.charId] = curYear();
+          if(S.npc && S.npc[b.charId]) S.npc[b.charId].dead = 1;
+        }
         rr.pendingTurnIn = Object.assign({}, b, { defeatedYear: curYear() });
         rr.activeBounty = null;
         rgAddLog('⚔️ You defeated Bingo Book target ' + b.name + ' in ' + b.regionName + '! Bring proof to the Underground Bounty Exchange Station to collect ' + fmt(b.payout) + ' ryō.', 'good');
@@ -513,7 +583,10 @@ function rgTurnInBounty(){
       lootMsg = ' + 1 ' + (bonusItem === 'elixir' ? 'rare Chakra Elixir' : 'Medicinal Herb');
     }
   }
-  r.completedBounties.push({ id: b.id, name: b.name, tier: b.tier, payout: b.payout, year: curYear() });
+  var cy = curYear();
+  if(r.bountiesYear !== cy){ r.bountiesYear = cy; r.bountiesUsed = 0; }
+  r.bountiesUsed++;
+  r.completedBounties.push({ id: b.id, charId: b.charId || null, name: b.name, tier: b.tier, payout: b.payout, year: cy });
   r.pendingTurnIn = null;
   rgSync(r);
   if(typeof bbDeed === 'function'){
@@ -824,12 +897,18 @@ function rgBaseTribute(rid){
   return 18000;
 }
 
+function rgCalcUpkeep(t){
+  if(!t) return 0;
+  var g = t.garrison || 1;
+  return Math.round(g * 2800 + Math.max(0, g - 1) * 1200);
+}
+
 function rgCalcTribute(t){
   if(!t) return 0;
   var base = t.baseTribute || rgBaseTribute(t.id);
   var stabMult = 0.5 + (clamp(t.stability || 50, 0, 100) / 100) * 0.7;
   var garMult = 1 + ((t.garrison || 1) - 1) * 0.25;
-  return Math.round(base * stabMult * garMult);
+  return Math.max(0, Math.round(base * stabMult * garMult) - rgCalcUpkeep(t));
 }
 
 function rgClaimTerritory(regionId, mode){
@@ -838,6 +917,7 @@ function rgClaimTerritory(regionId, mode){
   var reg = rgRegionById(regionId);
   if(!reg){ toast('Unknown World Map region'); return false; }
   if(r.territories[regionId]){ toast(reg[1] + ' is already under your protection'); return false; }
+  if(Object.keys(r.territories).length >= RG_MAX_TERRITORIES){ toast('Maximum ' + RG_MAX_TERRITORIES + ' protected territories reached — release one first'); return false; }
   var owner = rgRegionOwner(regionId);
   var isIndep = (owner === 'none');
 
@@ -971,15 +1051,20 @@ function rgDefendTerritory(regionId, mode){
   if(!r || !r.territories[regionId]) return false;
   var t = r.territories[regionId];
   var raid = t.underAttack;
-  if(!raid){ toast(t.name + ' is not currently under attack'); return false; }
 
   if(mode === 'abandon'){
     delete r.territories[regionId];
-    rgAddLog('🏳️ You abandoned ' + t.name + ' to ' + raid.attacker + '.', 'bad');
+    if(raid){
+      rgAddLog('🏳️ You abandoned ' + t.name + ' to ' + raid.attacker + '.', 'bad');
+    } else {
+      rgAddLog('🏳️ You released ' + t.name + ' from your protection.', 'info');
+    }
     save();
     render();
     return true;
   }
+
+  if(!raid){ toast(t.name + ' is not currently under attack'); return false; }
 
   if(mode === 'garrison'){
     var winChance = clamp(0.28 + (t.garrison || 1) * 0.14 + (t.stability || 50) * 0.002, 0.25, 0.92);
@@ -1049,7 +1134,9 @@ function rgTriggerHunterPursuit(force){
     if(y - r.lastHunterYear < 2) return null;
     if(R() > clamp(0.16 + r.bounty / 1200000, 0.16, 0.45)) return null;
   }
-  var hunterVil = r.huntedBy.length ? pickA(r.huntedBy) : (r.originVillage || 'village_konoha');
+  var activeHunters = r.huntedBy.filter(function(v){ return v && v !== 'none' && v !== 'village_none' && !(r.pacts[v] && r.pacts[v].expiresYear >= y); });
+  if(!activeHunters.length) return null;
+  var hunterVil = pickA(activeHunters);
   var tierMap = { D: 'C', C: 'C', B: 'B', A: 'A', S: 'S', SS: 'S' };
   var tier = tierMap[r.rank] || 'B';
   var squadName = (r.rank === 'S' || r.rank === 'SS')
@@ -1070,7 +1157,7 @@ function rgTriggerHunterPursuit(force){
             kind: 'mission',
             rank: tier,
             title: '🎭 Ambush: ' + squadName,
-            enemy: rgMakeEnemy(squadName, tier, { tough: tier === 'S' }),
+            enemy: rgMakeEnemy(squadName, tier, { tough: r.rank === 'SS', powerAdj: r.rank === 'SS' ? -4 : (tier === 'S' ? -6 : 0), dmgBonus: r.rank === 'SS' ? -0.46 : (tier === 'S' ? -0.48 : undefined) }),
             lethal: true,
             noKS: true,
             deathChance: tier === 'S' ? 0.12 : 0.06,
@@ -1079,11 +1166,12 @@ function rgTriggerHunterPursuit(force){
               var rr = ensureRogue();
               if(res === 'win'){
                 var loot = ri(12000, 32000) * (tier === 'S' ? 3 : tier === 'A' ? 2 : 1);
-                var bGain = Math.round(Math.max(12000, rr.bounty * 0.12));
+                var tierBaseGain = { D: 8000, C: 12000, B: 22000, A: 40000, S: 65000 }[tier] || 20000;
+                var bGain = Math.max(5000, Math.round(tierBaseGain / (1 + rr.bounty / 1500000)));
                 S.ryo += loot;
                 rr.kills += ri(2, 4);
                 rr.infamy += 10;
-                rr.bounty += bGain;
+                rr.bounty = Math.min(RG_MAX_BOUNTY, rr.bounty + bGain);
                 rgSync(rr);
                 rgAddLog('🎭 You annihilated the ' + squadName + '! Looted ' + fmt(loot) + ' ryō and your bounty jumped +' + fmt(bGain) + ' ryō.', 'good');
               } else if(res === 'flee'){
@@ -1202,11 +1290,11 @@ function rgStatusHTML(r){
     h += '</div>';
 
     var amnestyCost = Math.min(250000, Math.max(40000, Math.round(r.bounty * 0.25)));
-    var featOk = r.completedBounties.length >= 3 || S.level >= 25;
+    var canAmnesty = r.amnestyCount < RG_MAX_AMNESTY_PER_LIFE && S.ryo >= amnestyCost;
     var homeV = r.originVillage || 'village_konoha';
     h += '<div class="card"><b>🕊️ Kage Amnesty / Redemption</b>' +
-      '<div class="muted" style="margin:4px 0 8px">Petition ' + esc(vname(homeV)) + ' for a pardon. Requires ' + fmt(amnestyCost) + ' ryō' + (featOk ? ' (or your notoriety qualifies you now!)' : ' or 3+ completed bounties / Lv 25+') + '.</div>' +
-      '<button class="rg-btn-sm ok" style="width:100%" data-rg="amnesty|' + esc(homeV) + '"' + ((S.ryo >= amnestyCost || featOk) ? '' : ' disabled') + '>🕊️ Seek Kage Amnesty (' + esc(vname(homeV)) + ')</button></div>';
+      '<div class="muted" style="margin:4px 0 8px">' + (r.amnestyCount >= RG_MAX_AMNESTY_PER_LIFE ? 'You have already used your once-in-a-lifetime Kage Amnesty.' : ('Petition ' + esc(vname(homeV)) + ' for a pardon. Requires ' + fmt(amnestyCost) + ' ryō in reparations (once per life; clears bounty & rogue territories).')) + '</div>' +
+      '<button class="rg-btn-sm ok" style="width:100%" data-rg="amnesty|' + esc(homeV) + '"' + (canAmnesty ? '' : ' disabled') + '>🕊️ Seek Kage Amnesty (' + esc(vname(homeV)) + ')</button></div>';
   }
   return h;
 }
@@ -1230,10 +1318,13 @@ function rgBountiesHTML(r){
       '<div class="rg-grid2"><button class="rg-btn-sm pri" data-rg="hunt">⚔️ Track & Fight</button><button class="rg-btn-sm" data-rg="abandon">✕ Abandon</button></div></div>';
   }
   var board = r.board.length ? r.board : rgRefreshBoard(true);
-  h += '<div class="rg-row" style="margin-bottom:6px"><b class="grow">📕 Bingo Book Board (' + board.length + ')</b>' +
-    (r.active ? '<button class="rg-btn-sm" data-rg="refresh_board">🔄 Refresh</button>' : '') + '</div>';
+  var bLeft = rgBountiesLeft(r);
+  var canRef = rgCanRefreshBoard(r);
+  h += '<div class="rg-row" style="margin-bottom:6px"><div class="grow"><b>📕 Bingo Book Board (' + board.length + ')</b>' +
+    (r.active ? '<div class="muted" style="font-size:11px">Contracts left this year: <b>' + bLeft + '/' + RG_MAX_BOUNTIES_PER_YEAR + '</b></div>' : '') + '</div>' +
+    (r.active ? '<button class="rg-btn-sm" data-rg="refresh_board"' + (canRef ? '' : ' disabled') + '>🔄 Refresh</button>' : '') + '</div>';
   board.forEach(function(b){
-    var canTake = r.active && !r.activeBounty && !r.pendingTurnIn;
+    var canTake = r.active && bLeft > 0 && !r.activeBounty && !r.pendingTurnIn;
     h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(b.charId || b.name, '🥷') +
       '<div class="grow"><b>' + esc(b.name) + '</b> <span class="rk ' + b.tier + '">' + b.tier + '</span>' +
       '<div class="muted" style="font-size:11.5px">' + esc(b.title) + ' · 📍 ' + esc(b.regionName) + '</div>' +
@@ -1280,7 +1371,7 @@ function rgTerritoriesHTML(r){
   var totalTrib = 0;
   ids.forEach(function(id){ totalTrib += rgCalcTribute(r.territories[id]); });
   var h = '<div class="rg-banner"><b>🏰 ' + esc(rgWarlordTitle(r)) + '</b>' +
-    '<div class="muted" style="font-size:12px;margin-top:2px">Protected regions: <b>' + ids.length + '</b> · Est. yearly tribute: <b style="color:var(--gold)">' + fmt(totalTrib) + ' ryō/yr</b></div></div>';
+    '<div class="muted" style="font-size:12px;margin-top:2px">Protected regions: <b>' + ids.length + '/' + RG_MAX_TERRITORIES + '</b> · Net yearly tribute: <b style="color:var(--gold)">' + fmt(totalTrib) + ' ryō/yr</b> (after garrison upkeep)</div></div>';
 
   if(ids.length){
     ids.forEach(function(id){
@@ -1352,7 +1443,7 @@ function rgDraw(){
       else if(act === 'treason'){ rgCommitTreason(); rgDraw(); }
       else if(act === 'pact'){ rgSignMercenaryPact(arg); rgDraw(); }
       else if(act === 'amnesty'){ rgSeekAmnesty(arg); rgDraw(); }
-      else if(act === 'refresh_board'){ rgRefreshBoard(true); rgDraw(); }
+      else if(act === 'refresh_board'){ rgRefreshBoard(true, true); rgDraw(); }
       else if(act === 'take'){ rgTakeBounty(arg); rgDraw(); }
       else if(act === 'abandon'){ rgAbandonBounty(); rgDraw(); }
       else if(act === 'hunt'){ rgHuntActiveBounty(); }
@@ -1384,7 +1475,10 @@ if(typeof render === 'function'){
     rgInjectCSS();
     var r = ensureRogue();
     var crest = $('crest');
-    if(crest && crest.classList) crest.classList.toggle('rg-crest', !!(r && r.active));
+    if(crest && crest.classList){
+      crest.classList.toggle('rg-crest', !!(r && r.active));
+      crest.classList.toggle('rg-slashed', !!(r && r.active));
+    }
     if(r && r.active){
       var hsub = $('hsub');
       if(hsub) hsub.textContent = r.rank + '-Rank Rogue · Lv ' + S.level + ' · 💰' + fmt(r.bounty);
@@ -1407,6 +1501,35 @@ if(typeof render === 'function'){
       }
     }
     return res;
+  };
+}
+
+// 1b. nextRankInfo(): replace village Kage progression with Rogue Rank progression while active rogue
+if(typeof nextRankInfo === 'function'){
+  var _rgNextRankInfo = nextRankInfo;
+  nextRankInfo = function(){
+    if(S && S.alive && S.rogue && S.rogue.active){
+      var r = ensureRogue();
+      var score = (r.bounty || 0) + (r.infamy || 0) * 1800;
+      var nextR = null;
+      for(var i = 0; i < RG_RANKS.length; i++){
+        if(RG_RANKS[i].min > score){ nextR = RG_RANKS[i]; break; }
+      }
+      if(nextR){
+        return {
+          text: nextR.label + ' (Rogue Path)',
+          parts: [
+            { t: 'Bounty ' + fmt(r.bounty), ok: false },
+            { t: 'Notoriety ' + fmt(score) + '/' + fmt(nextR.min), ok: false }
+          ]
+        };
+      }
+      return {
+        text: rgRankInfo(r.rank).label + ' · ' + rgWarlordTitle(r),
+        parts: [{ t: 'Max Rogue Rank', ok: true }]
+      };
+    }
+    return _rgNextRankInfo.apply(this, arguments);
   };
 }
 
@@ -1596,6 +1719,9 @@ if(typeof importSave === 'function'){
     if(S) ensureRogue(S);
     return res;
   };
+  if(window.ShinobiLife && window.ShinobiLife.qol){
+    window.ShinobiLife.qol.importSave = importSave;
+  }
 }
 
 /* ---------- PUBLIC API ---------- */

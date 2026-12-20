@@ -705,7 +705,7 @@ function missionSuccess(rk){meetOnMission(rk);var M=MISSIONS[rk];var ry=ri(M.ryo
   if(rk==='D'&&S.rank==='genin'&&!(window.WS&&WS.active())&&S.missions.D+S.missions.C>=12&&!S.flags.chuEligible){S.flags.chuEligible=1;log('Your sensei says you are ready for the Chūnin Exam.','info');}
   if(hasKG('kg_sharingan'))addMastery('kg_sharingan',ri(1,4));}
 function mission(rk,pre){ // pre: the briefing the player accepted (fight + enemy decided up front)
-  var M=MISSIONS[rk]; if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;} if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;} if(!useAction())return; addMerit(1); // p2d
+  if(S.rogue&&S.rogue.active){toast('Missing-Nin cannot take village missions — use the Rogue Hub');return;} var M=MISSIONS[rk]; if(RANK_IDX[S.rank]<M.minR){toast('Rank too low');return;} if(M.minLv&&S.level<M.minLv){toast('Needs level '+M.minLv);return;} if(!useAction())return; addMerit(1); // p2d
   var cc={D:0.2,C:0.45,B:0.65,A:0.85,S:1}[rk];
   if(pre?pre.fight:R()<cc){ // combat mission
     var en=pre&&pre.en?pre.en:genEnemy(rk);
@@ -1036,14 +1036,20 @@ function xpBarHTML(){
 function rankCard(){var nr=nextRankInfo();if(!nr)return '';return '<div class="card"><div class="muted"><b>Next rank:</b> '+esc(nr.text)+'</div></div>';}
 function act(a,arg,label,sub,dis){return '<button class="btn" data-a="'+a+'" data-g="'+esc(arg||'')+'"'+(dis?' disabled':'')+'><div class="grow">'+label+(sub?'<small>'+sub+'</small>':'')+'</div></button>';}
 function ninjaTab(){
-  var h='<h2>🥷 '+rankTitle()+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Jutsu mastery: <b>'+mtSum()+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
+  var _isRg=!!(S.rogue&&S.rogue.active);
+  var _rgTitle=_isRg?(typeof rgRankInfo==='function'?rgRankInfo(S.rogue.rank).label:'Missing-Nin'):rankTitle();
+  var h='<h2>'+(_isRg?'🩸 ':'🥷 ')+esc(_rgTitle)+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Jutsu mastery: <b>'+mtSum()+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
-  h+='<h3>Missions</h3>';
-  if(RANK_IDX[S.rank]<2)h+='<div class="muted">'+(window.WS&&WS.active()?'Survive your first battle (around age 8) to take missions.':'Graduate from the Academy to take missions.')+'</div>';
-  else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+rankLabel(M.minR):'Needs level '+M.minLv),!ok);});
+  if(_isRg){
+    h+='<h3>🏴 Underworld Contracts</h3><div class="card muted" style="font-size:12px">Missing-Nin cannot take hidden village missions. Open the <b>Rogue Hub</b> above for Bingo Book Bounties, War Interventions, and Territory Protection.</div>';
+  } else {
+    h+='<h3>Missions</h3>';
+    if(RANK_IDX[S.rank]<2)h+='<div class="muted">'+(window.WS&&WS.active()?'Survive your first battle (around age 8) to take missions.':'Graduate from the Academy to take missions.')+'</div>';
+    else ['D','C','B','A','S'].forEach(function(r){var M=MISSIONS[r];var ok=RANK_IDX[S.rank]>=M.minR&&(!M.minLv||S.level>=M.minLv);h+=act('mission',r,'<span class="rk '+r+'">'+r+'</span>'+r+'-rank mission',ok?'Reward '+fmt(M.ryo[0])+'–'+fmt(M.ryo[1])+' ryō · '+({D:'rarely',C:'sometimes',B:'often',A:'usually',S:'always'}[r])+' a fight'+(r==='S'?' · DEADLY':r==='A'?' · dangerous':''):(RANK_IDX[S.rank]<M.minR?'Needs '+rankLabel(M.minR):'Needs level '+M.minLv),!ok);});
+  }
   if(S.rank==='genin'&&S.village!=='village_none'&&!(window.WS&&WS.active()))h+=acExamButton();
   h+='<h3>Training</h3>'+act('gotree','','🌀 Train in the skill tree','Training points left this year: '+trainLeft()+'/'+PROG.trainPts+' · never uses mission energy');
   h+=satchelHTML();
