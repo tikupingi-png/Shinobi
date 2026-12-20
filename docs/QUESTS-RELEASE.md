@@ -21,7 +21,7 @@ After the shared quest system works, add rarer branches such as The Elder Who Vo
 
 ## Quest variety and the main story
 
-- [ ] Ship a substantial quest library across ranks and eras. Include repeatable jobs with varied clients and outcomes, standalone side quests, and multi-part character quests.
+- [ ] Ship a substantial quest library across ranks and eras: **100 authored quests per timeline, including 50 character quests per timeline** across many multi-part character questlines, alongside repeatable jobs, standalone side quests, and clan/world arcs.
 - [ ] Let players take optional quests alongside the main story. Some quests offer extra scenes or change later story events. Keep quest progress, relationships, and outcomes in the journal.
 
 Start with varied requests from civilians, classmates, mentors, clan elders, and village officials. Hokage assignments can range from delivering a sealed message to mediating a dispute. A trusted player can request an audience and bring evidence or recommend a course of action. The village leader, available assignments, and encounters follow the current era and save history.
@@ -32,6 +32,14 @@ Start with varied requests from civilians, classmates, mentors, clan elders, and
 - **Bring Itachi into the decision.** When Shisui is in danger, tell Itachi what you know, seek a private audience with the Hokage, or help Shisui arrange a safe exit. Earlier relationships affect who believes you and offers help.
 - **Save Shisui.** If the rescue succeeds, he stays alive and remains a character in the save. Later quests reflect who helped him and what they know.
 - **Receive a final gift.** If Shisui dies, he can entrust an eye to a sworn brother. Use the existing eye inventory and transplant rules. Respect which eyes Shisui still has and who already holds them, and award the gift only once. Itachi gets his own reaction and remembers the outcome.
+
+## Sannin questline (example of many character questlines)
+
+The Shisui and Itachi arc is one example of many multi-part character questlines planned across every timeline (targeting **50 character quests per timeline**). Another flagship arc is the **Sannin questline** (Jiraiya, Tsunade, and Orochimaru):
+
+- **Grow up or serve alongside them.** Meet Jiraiya, Tsunade, and Orochimaru through shared Academy cohorts, clan ties, or early war missions when the timeline allows.
+- **Second Shinobi War turning points.** Fight beside them on the Rain front (including Hanzō's ambush and the naming of the Sannin), or take sides as casualties mount and their philosophies split.
+- **Diverging loyalties.** Help Tsunade through her grief, investigate Orochimaru's forbidden experiments, report him to Hiruzen, try to pull him back, or secretly aid his research. Each outcome saves permanently and reshapes later mentors, summons, village standing, and follow-up quests.
 
 ## Events, quests, and follow-ups
 

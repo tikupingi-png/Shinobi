@@ -128,7 +128,7 @@ Proposed progression:
 
 ## Timeline size and rollout
 
-Design 100 authored quests per timeline. Warring States is first, with 50 outlines in this document and 50 designs still to write. A playable prototype may ship in batches. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, reachable quests for a typical life, and replay variety separately.
+Design 100 authored quests per timeline, with **50 character quests per timeline** (raised from 25) alongside 50 world, clan, exploration, mastery, and job quests. Character quests span **many multi-part character questlines** in every timeline rather than a single showcase arc—for example, the **Shisui and Itachi questline**, a **Sannin questline** (Jiraiya, Tsunade, and Orochimaru), and dedicated arcs for other major contemporaries of each era (such as Hashirama, Madara, Tobirama, Izuna, Mito, and Ashina in Warring States; Hiruzen, Danzō, Sakumo, and the Sannin in the early village wars; Minato, Kushina, Kakashi, Obito, and Rin in the Third War; and Shisui, Itachi, Naruto, Sasuke, and peers in later timelines). Warring States is first, with 50 outlines in this document and 50 designs still to write. A playable prototype may ship in batches. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, character quests, reachable quests for a typical life, and replay variety separately.
 
 ## Quest packs and player goals
 
