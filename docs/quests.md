@@ -1,6 +1,6 @@
 # Warring States quest design
 
-Quests are a release requirement for Shindai. This plan covers the first 50 Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
+Quests are a release requirement for Shindai. Design 100 quests per timeline. This plan outlines the first 50 Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
 
 ## Journal, events, and follow-ups
 
@@ -59,7 +59,7 @@ Numbers are design references. A follow-up also checks its own prerequisites. Ro
 | 27 | The Elder's Questions | Madara | Disclose the meeting, protect someone's confidence, ask a witness to speak, admit uncertainty, take or refuse responsibility. | Rejoin 24 or pursue a separate meeting in 28. |
 | 28 | What Your Word Is Worth | Madara | Request a hearing, offer restitution or defend your action, bring a witness, propose a clan guarantee, commit or walk away. | 29 if trust is earned, 04 or 50 if talks proceed. |
 | 29 | A Duel for an Answer | Madara | Set duel terms, decide what you want to prove, adapt after a setback, honor or break the agreed ending, request training or leave. | Fire training with eligibility and 49, or 38 and 46 as appropriate. |
-| 30 | The Hagoromo Oath | Hagoromo | Rally a household, resolve an elder disagreement, choose negotiation, refuge, or defense, choose what to preserve, decide whether to remain independent or join an alliance. | 50 records an intact clan, a surviving displaced community, or a clan lost with individual survivors. Favor with the founders can support a charter but never guarantees one. |
+| 30 | The Hagoromo Oath | Hagoromo | Rally a household, resolve an elder disagreement, choose negotiation, refuge, defense, or explicitly refuse to fight, choose what to preserve or whom to help, decide whether to remain independent or join an alliance. | 50 records an intact clan, a surviving displaced community, or a clan lost with individual survivors. Favor with the founders can support a charter but never guarantees one. |
 | 31 | Tracks Beyond the Pines | Open world | Choose tracks to follow, pick a companion, attempt a tracking minigame, decide whether to continue as conditions change, report the finding. | 32 or 33. |
 | 32 | A Traveler Past Sunset | Open world | Hear both sides, choose escort terms, pick a route, shelter or separate the group, decide how to repay help. | 34 or 36. |
 | 33 | The Weight of Grain | Open world | Audit stores, interview households, prioritize distribution, confront a discrepancy, decide who gets a say next time. | 36 or 39. |
@@ -128,4 +128,20 @@ Proposed progression:
 
 ## Timeline size and rollout
 
-Keep 50 fully authored quests as the Warring States launch target, then expand toward 75–100 after seeing how many distinct quests and endings a normal life actually encounters. Use 100 as a possible expansion target per major timeline. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, reachable quests for a typical life, and replay variety separately. Introduce Susanoo relic and summon quests into the first 50 only where a planned slot is revised explicitly. Otherwise count them toward the expansion.
+Design 100 authored quests per timeline. Warring States is first, with 50 outlines in this document and 50 designs still to write. A playable prototype may ship in batches. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, reachable quests for a typical life, and replay variety separately.
+
+## Quest packs and player goals
+
+Packs are groups of connected quests in the journal. Players can pursue more than one where their choices and obligations allow it. Some routes can close when a treaty, public promise, or clan decision rules them out. Show likely consequences at major commitments and why a route closed afterward.
+
+| Pack | Decisions that shape it |
+|---|---|
+| Village peace | Host talks, mediate between clans, decide who gets a seat, set terms for an alliance, and handle breaches. A failed summit can open talks with a smaller coalition or a quest to repair relations. |
+| Clan survival and independence | Defend a community, negotiate autonomy, evacuate households, find refuge, or seek a charter with a new village. The clan's status affects later quests and encounters. |
+| Rivalries and conflict | Settle personal disputes through quests, accept or refuse challenges, defend allies, and decide what to do after a win or defeat. |
+| Family and legacy | Support relatives, settle disagreements about succession, remember losses, and earn mentorship or access to a bloodline trial. |
+| Exploration and mastery | Investigate map landmarks, find contracts and relics, follow mentor leads, and complete summoning, Sage Mode, or weapon trials. |
+
+### Hagoromo route where the player refuses to fight
+
+In **The Hagoromo Oath**, let the player say **I won't fight for the clan**. The elder's reply and subsequent follow-up depend on what the player does next. Escorting families opens **Road to Refuge**. Refusing combat while offering to mediate can lead to **A Table for Rivals**. Walking away from the crisis can open a later household reckoning with the actual survivors. Clan status resolves from the wider crisis and any allies or preparations already secured. The player can refuse combat and still save people, or choose to walk away entirely. Record which relatives escaped, stayed, went missing, or died so the next chapter reflects who is actually there.
