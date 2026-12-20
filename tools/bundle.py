@@ -178,4 +178,6 @@ if DB:
     js, meta = rebuild_data()
 else:
     js, meta = load_existing_data()
+import subprocess
+subprocess.run(["node", "tools/check-quests.cjs"], cwd=APP, check=True)
 write_index(js, meta)

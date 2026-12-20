@@ -88,19 +88,19 @@
     if(!url) return Promise.resolve(offlineFallbackPack(key));
     if(typeof window !== 'undefined' && typeof window.__Q_PACK_LOADER__ === 'function'){
       var p0 = Promise.resolve(window.__Q_PACK_LOADER__(key, url)).then(function(data){
-        PACK_CACHE[key] = data || offlineFallbackPack(key);
+        PACK_CACHE[key] = normalizePack(key,data || offlineFallbackPack(key));
         delete PACK_INFLIGHT[key];
         return PACK_CACHE[key];
       }, function(){
         delete PACK_INFLIGHT[key];
-        PACK_CACHE[key] = offlineFallbackPack(key);
+        PACK_CACHE[key] = normalizePack(key,offlineFallbackPack(key));
         return PACK_CACHE[key];
       });
       PACK_INFLIGHT[key] = p0;
       return p0;
     }
     if(typeof fetch !== 'function' || (typeof location !== 'undefined' && location.protocol === 'file:')){
-      PACK_CACHE[key] = offlineFallbackPack(key);
+      PACK_CACHE[key] = normalizePack(key,offlineFallbackPack(key));
       return Promise.resolve(PACK_CACHE[key]);
     }
     var p = fetch(url, { cache: 'default' }).then(function(r){
@@ -112,7 +112,7 @@
       return data;
     }).catch(function(){
       delete PACK_INFLIGHT[key];
-      PACK_CACHE[key] = offlineFallbackPack(key);
+      PACK_CACHE[key] = normalizePack(key,offlineFallbackPack(key));
       return PACK_CACHE[key];
     });
     PACK_INFLIGHT[key] = p;
@@ -157,7 +157,68 @@
     }
   }
 
+  // Ten local campaigns per era. Chapters use stable IDs across saves.
+  const districts = {
+    ws:'Naka Ford|Cedar Stockade|Banner Hill|Salt Trail|Reed Ferry|Clay Keep|Border Shrine|Winter Camp|Red Gorge|Truce Field',
+    found:'First Gate|Charter Hall|Timber Yard|Academy Grounds|Treaty Bridge|Village Well|Founders Hill|Market Lane|Stone Quarry|Council Steps',
+    ww1:'Signal Post|Eastern Front|Ration Depot|Field Hospital|Retreat Road|Ash Bridge|Armistice Hall|Watchtower|Shelter Ridge|Veterans Camp',
+    ww2:'Rain Canal|Flood Shelter|Orphan House|Antidote Lab|Drowned Plaza|Neutral Pier|Drain Tunnel|Marsh Camp|Grey Border|Rain Bell',
+    war3:'Kannabi Approach|Supply Spur|Stone Front|Relay Station|Cloud Pass|Grass Border|Medic Tent|Ravine Post|Broken Viaduct|Ceasefire Camp',
+    mass:'Police Quarter|Night Market|Records Hall|Patrol Gate|Quiet Shrine|Council Annex|Old Precinct|South Wall|Empty Court|Memorial Lane',
+    naruto:'Exam Arena|Training Field|Forest Gate|Wave Pier|Sand Embassy|Mission Desk|Rebuilt Ward|Border Inn|Summit Road|Alliance Camp'
+  };
+  const threads = [
+    'The Lost Courier|A messenger missed the evening bell. A torn sandal lies beside the stream.|Follow the wet prints|Question the ferryman|A whistle answers from under a cart.|Lift the axle|Call the drivers over|The courier crawls free with a broken dispatch seal.|Deliver it unopened|Ask for a witness',
+    'Two Seals|Two orders carry the same serial number. One closes the road.|Compare the wax|Visit the clerk|A second stamp turns up in a bread tin.|Make a rubbing|Bring in the baker|The stamp belongs to a relief team denied a permit.|Issue a temporary pass|Demand a hearing',
+    'Short Measure|The rice jars are half empty although the ledger balances.|Weigh the jars|Walk the delivery route|A line of grain leads to an unmarked shelter.|Count the beds|Find the quartermaster|There are twelve mouths missing from the rolls.|Split your ration|Rewrite the rolls',
+    'The Quiet Bell|The alarm rope moves without a sound. The clapper is wrapped in wool.|Inspect the knots|Find the watch captain|A scout signals that strangers are listening for the bell.|Set a lantern code|Send runners|A patrol returns early and needs a signal.|Flash a warning|Meet them outside',
+    'Borrowed Names|A visitor carries papers issued in your name.|Shadow the visitor|Challenge the signature|The visitor is leading displaced families through a checkpoint.|Check their destination|Find a sponsor|The guard wants someone to answer for the papers.|Stand surety|Expose the forgery',
+    'Bitter Water|Three households report a metallic taste in the water.|Test the cistern|Trace the upstream channel|A storm has washed dye into a feeder ditch.|Divert the flow|Close the sluice|The dyers offer their last clean barrels.|Take them to the clinic|Open a public tap',
+    'A Seat Between|Two patrols claim the same rest house. Neither will leave.|Read the lease|Hear both captains|The owner quietly shows you a third claim from the medics.|Inspect the ward|Check the signatures|The lease expires tonight.|Reserve the ward|Propose rotating shifts',
+    'Lantern Drift|A string of floating lights marks a route absent from every chart.|Sketch the pattern|Follow the bank|A boatman is guiding travelers around a collapsed path.|Survey the detour|Ride the crossing|A toll collector arrives with a chain.|Buy passage for all|Appeal to the wardens',
+    'The Unsent Letter|A sealed apology turns up inside a war ledger.|Find the author|Trace the recipient|Both families have been waiting years for an answer.|Arrange a meeting|Offer to mediate|One family asks for a public apology.|Invite witnesses|Keep the meeting private',
+    'Terms of Peace|A delegation arrives with a blank treaty and a single pen.|Draft a border clause|Start with safe passage|The delegates refuse to sign until the missing are counted.|Open the registers|Call a roll in the square|Two names appear on both sides.|Recognize dual ties|Offer neutral custody'
+  ];
+  const pressures={
+    ws:'Rival clans have declared a one-hour truce.',
+    found:'The new village has yet to agree on a common law.',
+    ww1:'The army is pulling back and the roads close tonight.',
+    ww2:'Three days of rain have cut off the relief teams.',
+    war3:'The last supply convoy leaves before dawn.',
+    mass:'Plainclothes patrols are recording every visitor.',
+    naruto:'Foreign observers are assessing the village response.'
+  };
+  function campaigns(key){
+    if(!Object.hasOwnProperty.call(districts,key)) return [];
+    return districts[key].split('|').flatMap((place,i)=>threads.map((_,j)=>{
+      const [name,start,a,b,mid,c,d,end,e,f]=threads[(j+i)%10].split('|');
+      const base='field-'+key+'-'+i+'-', id=base+j;
+      const scene=(n,p,x,y,next)=>({id:n,prompt:p,choices:[x,y].map((label,k)=>({
+        id:n+k,label,nextScene:next && next[k],passText:label+'. '+(next?'':k?'The guild pays your fee.':'The district records your service.'),
+        ...(next?{}:{flags:{[id+'.public']:!k},rewards:{qc:2,xp:60+j*10,...(k?{ryo:150}:{rep:1})}})
+      }))});
+      return {id,title:place+' · '+name,category:'character_arc',timeline:key,landmark:place,
+        premise:pressures[key]+" "+start,minAge:6+i,requiresQuest:j?base+(j-1):null,
+        minStats:i>=6?{intelligence:12+i}:null,minRank:i>=4?'genin':null,
+        scenes:[
+          scene('lead',place+' — '+start,a,b,['trail','talk']),
+          scene('trail',a+'. A child points out a shortcut through a locked yard.','Ask the owner for a key','Climb the wall',['help','alone']),
+          scene('talk',b+'. A local offers to guide you in exchange for anonymity.','Promise discretion','Keep your own counsel',['help','alone']),
+          scene('help','With local help you arrive before sunset. '+mid,c,d,['proof','voice']),
+          scene('alone','You arrive alone as the lanterns go out. '+mid,c,d,['proof','voice']),
+          scene('proof',c+'. The night watch asks for a written account.','File a signed report','Leave an anonymous note',['open','quiet']),
+          scene('voice',d+'. A crowd gathers to hear your findings.','Speak to everyone','Take the elders aside',['open','quiet']),
+          scene('open','With the district watching, you must decide. '+end,e+' · +1 reputation',f+' · 150 ryō'),
+          scene('quiet','Behind closed doors, one last detail emerges. '+end,e+' · +1 reputation',f+' · 150 ryō')
+        ]};
+    }));
+  }
   function normalizePack(key, data){
+    if(Object.prototype.hasOwnProperty.call(districts,key)){
+      const existing=(data && data.quests)||[];
+      const ids=new Set(existing.map(q=>q.id));
+      data=Object.assign({},data,{quests:existing.concat(campaigns(key).filter(q=>!ids.has(q.id)))});
+    }
     if(data && Array.isArray(data.quests)){
       data.quests = data.quests.map(normalizeQuestDef);
     }
@@ -247,10 +308,13 @@
     if(def.timelines && def.timelines.map(normTl).indexOf(ntl) < 0){
       return { ok: false, status: 'locked', reason: 'Available in ' + def.timelines.join(', ') + ' era.' };
     }
-    if(def.timeline && normTl(def.timeline) !== ntl && !(normTl(def.timeline) === 'mass' && ntl === 'naruto' && def.arcId === 'shisui')){
+    if(def.timeline && normTl(def.timeline) !== ntl){
       return { ok: false, status: 'locked', reason: 'Requires ' + def.timeline + ' era.' };
     }
-    if(def.village && s.village && s.village !== def.village){
+    if(!def.scenes?.[0]?.choices?.length) return {ok:false,status:'locked',reason:'Missing quest scene.'};
+    if(def.minRank!=null && !(RANK_IDX[s.rank]>= (typeof def.minRank==='number'?def.minRank:RANK_IDX[def.minRank]))) return {ok:false,status:'locked',reason:'Requires rank '+def.minRank};
+    if(def.clan && def.clan!==s.clan) return {ok:false,status:'locked',reason:'Requires clan '+def.clan};
+    if(def.village && s.village !== def.village){
       return { ok: false, status: 'locked', reason: 'Requires ' + def.village.replace(/^village_/, '') + ' village affiliation.' };
     }
     if(def.gating && Array.isArray(def.gating.clanIds) && def.gating.clanIds.length){
@@ -355,7 +419,7 @@
     if(!rw || !q) return null;
     var key = questId + ':' + rewardKey;
     if(q.claimedRewards[key]) return { duplicate: true, key: key };
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     var entry = { key: key, year: y, age: s.age || 0, qc: 0, xp: 0, ryo: 0, rep: 0, techs: [] };
     if(rw.qc){ s.qCredits = (s.qCredits || 0) + rw.qc; entry.qc = rw.qc; }
     if(rw.xp){
@@ -403,7 +467,7 @@
     var q = ensureQuests(s);
     var def = getAwakeningDef(awkId);
     if(!def || !q) return null;
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     var outcome = { id: awkId, name: def.name, mode: 'non_clan', prose: def.nonClanProse, reaction: def.shisuiReaction || '', effectText: '' };
     if(awkId === 'AWK-01'){
       if(!s.kg) s.kg = {};
@@ -448,7 +512,7 @@
     if(!def || !q) return { ok: false, reason: 'Quest not found.' };
     var elig = questEligibility(def, s);
     if(!elig.ok) return elig;
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     var startScene = def.scenes && def.scenes[0] ? def.scenes[0].id : null;
     var aftermathRouted = false, aftermathReason = null;
     if(def.aftermathBranch && Array.isArray(def.actors)){
@@ -507,7 +571,7 @@
       passed = val >= (ch.check.dc || 0);
     }
 
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
     var flagsToSet = passed ? ch.flags : (ch.failFlags || ch.flags);
@@ -550,7 +614,14 @@
       var rKey = def.category === 'board'
         ? ('y' + y + '_n' + ((q.boardDoneThisYear[questId] || 0) + 1))
         : ('completion_' + scene.id);
-      rewardRes = claimRewards(questId, rKey, ch.rewards, s);
+      var payout=ch.rewards;
+      if(def.id.startsWith('field-')){
+        var solo=act.branchLog.some(function(log){return log.startsWith('alone:');});
+        var publicReport=scene.id==='open';
+        payout=Object.assign({},payout,{xp:payout.xp+(solo?30:0),qc:solo?2:3,
+          rep:(payout.rep||0)+(publicReport?1:0),ryo:(payout.ryo||0)+(publicReport?0:50)});
+      }
+      rewardRes = claimRewards(questId, rKey, payout, s);
     }
 
     var narrative = passed ? (ch.passText || '') : (ch.failText || ch.passText || '');
@@ -604,7 +675,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(!q) return [];
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     var actions = [];
     Object.keys(q.active).forEach(function(id){
       var act = q.active[id];
@@ -662,7 +733,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(!q || !questId) return { shown: false, queued: false };
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     if(q.lastModalYear === y || (typeof modalOn !== 'undefined' && modalOn)){
       if(q.pendingBeats.indexOf(questId) < 0) q.pendingBeats.push(questId);
       updateQuestBadge();
@@ -680,7 +751,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(!q) return { softlocks: [], modalShown: false };
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by || 62) + (s.age || 0));
+    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     if(q.boardYear !== y){
       q.boardYear = y;
       q.boardDoneThisYear = {};
@@ -846,15 +917,9 @@
         });
       }
     } else if(t === 'available'){
-      var avail = list.filter(function(d){ return d.category === 'main' || d.category === 'character_arc'; });
-      var readyList = avail.filter(function(d){ return statusOf(d, S) === 'ready'; });
-      var lockedList = avail.filter(function(d){ var st = statusOf(d, S); return st === 'locked' || st === 'capped'; });
-      if(!readyList.length && !lockedList.length){
-        h += '<div class="muted" style="padding:10px 2px">All available story quests in this era are complete!</div>';
-      } else {
-        readyList.forEach(function(d){ h += cardHTML(d, 'ready', questEligibility(d, S)); });
-        lockedList.slice(0, 6).forEach(function(d){ h += cardHTML(d, statusOf(d, S), questEligibility(d, S)); });
-      }
+      var readyList = list.filter(function(d){return questEligibility(d,S).ok;});
+      if(!readyList.length) h += '<div class="muted">No quests can be started right now.</div>';
+      readyList.forEach(function(d){ h += cardHTML(d,'ready',questEligibility(d,S)); });
     } else if(t === 'pinnacles'){
       var pinns = list.filter(function(d){ return d.category === 'pinnacle'; });
       pinns.forEach(function(d){
@@ -989,7 +1054,8 @@
       }
       if(scene){
         if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
-        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.prompt) + '</div>';
+        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc((scene.id==='lead' && def.requiresQuest && def.id.startsWith('field-') ?
+          (q.flags[def.requiresQuest+'.public'] ? 'The locals remember your service and ask for help again. ' : 'The guild returns with another commission. ') : '') + scene.prompt) + '</div>';
         (scene.choices || []).forEach(function(ch){
           if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
