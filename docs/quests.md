@@ -166,3 +166,55 @@ These are proposed game birth cohorts, not claims about exact canon birth dates 
 - In the Tsunade-era example, the player could meet Tsunade in class if both attend the same academy intake, become friends through training, then get a different opening to her later quest. If they barely spoke, she might recognize the player only as a former classmate. Players from another village can meet her later through a mission or other eligible quest.
 - The childhood Naka River quest uses the actual ages of Hashirama and Madara. A player from the older generation can encounter the crossing as an adult through a different objective. A younger player can hear about an earlier meeting and follow a later lead. Never rerun the childhood scene when either character is past it.
 - Store cohort metadata for new runs and use existing birth years for older saves. Only add shared class history when the save already records it or the player actually attends that class.
+
+
+## Adaptive timeline quests and diplomatic follow-ups (additional plans)
+
+The main questline must read persistent world history, not force the original story. Before starting, resuming, or rewarding a quest, reevaluate actor availability (alive, free, present), generation, political ownership, previous decisions and prerequisite outcomes. If a necessary fact is no longer true, mark the quest superseded, preserve its completed chapters and already earned rewards, and offer the appropriate replacement. A superseded chapter should not count as a failed quest. These 25 unconventional concepts are an optional pool beyond the 100 base quests per timeline; only compatible branches appear. They are design outlines, not implemented quest content.
+
+| Quest | World-state prerequisite | Five meaningful decisions | Consequence / next quest |
+|---|---|---|---|
+| 1. The river that changed history | Founding rivals have become allies before their expected confrontation | Seek both; share history; choose neutral venue; invite elders; pledge support | Joint peace negotiations |
+| 2. A living rival | Izuna survived the expected turning point | Seek reconciliation; offer counsel; hear his family; help formulate terms; accept or reject his proposal | New succession or diplomacy arc |
+| 3. The heir who wasn't meant to lead | A leader is absent and an unexpected successor is in office | Meet successor; investigate legitimacy; seek endorsement; nominate candidate; accept vote | Altered clan leadership |
+| 4. A clan that survived | Hagoromo remained independent | Meet survivors; arrange protection; negotiate recognition; choose alliance; defend cultural rights | Hagoromo treaty and future membership |
+| 5. Peace before the village | A premature ceasefire is in effect | Choose neutral meeting; present ceasefire record; settle land; protect trade; sign or refuse | Founding summit |
+| 6. A different first village | Player-founded village exists before expected founding | Choose charter; invite delegations; settle council seats; choose academy policy; ratify | New village's founding chronicle |
+| 7. The divided founders | Founders split politically without following expected conflict | Hear both; identify treaty dispute; convene council; mediate; endorse or remain neutral | Alternate founder relationship |
+| 8. Refuge beyond the border | A clan lost its compound but retains living members | Meet representatives; offer shelter; negotiate autonomy; assign land; sign | Refuge clan recovery |
+| 9. The captain's second chance | A friendly commander was captured and later became free | Verify identity; offer support; hear testimony; resolve trust vote; choose duty | Returning commander arc |
+| 10. The missing mentor | A former mentor is unavailable before training | Consult records; ask family; choose successor; attempt trial; dedicate technique | Legacy mentorship |
+| 11. Uneasy coexistence | Rival clans now live in same village | Hear neighbors; mediate grievance; organize joint training; request council decision; review outcome | Shared-village peace or tension |
+| 12. Treaty broken | An existing alliance was violated | Verify report; contact ally; demand explanation; seek restitution; renew or dissolve | Diplomacy sequel |
+| 13. A name without a homeland | Player became displaced while family survived | Find kin; locate neutral settlement; choose patron; negotiate safety; choose future | New homeland arc |
+| 14. The apprentice's legacy | A former classmate invented a different technique | Reconnect; study their notes; negotiate teaching; complete a practice trial; credit creator | Technique quest |
+| 15. A peaceful generation | Expected war did not occur | Explore peace; choose civic work; join academy reform; negotiate exchange; choose legacy | Peace-era questline |
+| 16. The summit after the war | Multiple clans/villages ended a major conflict | Attend or delegate; propose border terms; hear replies; negotiate concessions; sign or walk away | Treaty enforcement, future summit |
+| 17. Echoes of Hamura I: Ancestral Records | Eligible Hyūga/Hamura lineage with advanced Byakugan | Research lineage; consult elders; verify record; decide expedition; recruit guide | Ancestral passage |
+| 18. Echoes of Hamura II: The Passage | Quest 17 complete, passage exists | Explore archive; resolve seal puzzle; choose escort; prepare chakra; open route or postpone | Journey to the Moon |
+| 19. Echoes of Hamura III: Lunar Sanctuary | Moon passage opened | Explore sanctuary; read memorial; meet ancestral echo; choose interpretation; accept trial | Lunar trial |
+| 20. Echoes of Hamura IV: Harmony Trial | Byakugan and lineage compatibility verified | Balance chakra; solve seal sequence; choose protection test; complete focus trial; accept or decline awakening | Tenseigan opportunity |
+| 21. Echoes of Hamura V: Return | Trial passed | Return home; disclose discovery; train control; choose mentor; decide future research | Tenseigan skill-tree access |
+| 22. Eyes of a different path | Existing ocular awakening and compatible inherited talent | Consult teacher; examine records; test control; choose specialization; accept consequences | Dōjutsu mastery branch |
+| 23. Eyes that chose restraint | An awakened eye user rejects a destructive objective | Reflect on choices; seek mentor; train control; resolve conflict peacefully; establish vow | Defensive ocular skill quest |
+| 24. A lost school of sensing | A vanished lineage left accessible records | Locate archive; verify ancestry; solve sensing trial; choose interpretation; preserve knowledge | Rare sensing progression |
+| 25. The seal that never broke | A major sealing event was prevented | Verify sealed artifact; consult specialists; negotiate stewardship; complete control trial; designate guardian | Alternate sealing legacy |
+
+Tenseigan canon inspiration should not be treated as a guaranteed power from Hyūga membership. The Moon journey, ancestral echo, and trial are original alternate-history game content. Actual game eligibility must re-check the relevant ancestry and advanced Byakugan; past earned awakenings remain intact. Do not require a fixed canon event when the player's timeline no longer matches it.
+
+### Kage summits and treaties
+
+Warring States: clan heads and envoys negotiate through the clan war interface. Village era: a Kage summit is a repeatable, condition-triggered quest rather than a fixed age-up event. Prerequisites: founded villages, two or more available leaders or legitimate delegates, a disputed border/war/peace agreement, and compatible political authority. Serve as envoy, observer, negotiator, advisor or leader depending on rank. Five to ten choices: venue, mediation, territorial claims, prisoner return, reparations, demilitarization, alliance terms, council ratification, final signature, enforcement. Each signatory evaluates actual territorial control, past conduct, power balance and trust. Follow-ups include treaty compliance, contested borders, renewed talks, cross-village cooperation and alternate political alignments. Never generate an unavailable leader as a participant.
+
+### Ability progression and canon-inspired balancing
+
+Use canon as qualitative guidance; exact percentage modifiers, skill names beyond established lore, and awakening probabilities are game-balancing decisions. Uzumaki and Senju have exceptional reserves; Uzumaki receive the larger innate multiplier. Adamantine Chakra Chains and Karin-inspired Healing Bite have dedicated hereditary progression in Shindai, while ordinary fūinjutsu remains learnable. Treat the bloodline classification as a game choice; the established sealing-chain art is categorized as hiden in reference material. Implement three permanent per-jutsu upgrade tiers in a separate update, preserving existing practice/mastery and save progress. Keep technique rank distinct from individual mastery, chakra output, and lineage modifiers.
+
+### Visual reference links
+
+Use official episode galleries and licensed promotional art as reference pages rather than redistributing anime stills or copying proprietary art into the game.
+- [Warring States era episode gallery](https://naruto-official.com/en/anime/naruto2/list/01_812)
+- [Hashirama and Madara episode gallery](https://naruto-official.com/en/anime/naruto2/list/01_811)
+- [Hamura and Hagoromo episode gallery](https://naruto-official.com/en/anime/naruto2/list/01_905)
+- [Karin episode gallery](https://naruto-official.com/en/anime/naruto2/list/01_875)
+- [Kushina official retrospective](https://naruto-official.com/en/news/01_1833)
