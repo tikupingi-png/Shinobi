@@ -1,24 +1,87 @@
 // One school record per life. Canon classmates read the same bond as People.
+// v0.5.172: tracks classmate rank, graduation age, independent early graduations, promotions, and permanent alumni.
 var acSubjects=['Map reading','Team formations','Chakra control'];
+var acRankLabels={student:'Academy Student',genin:'Genin',chunin:'Chūnin',spjonin:'Special Jōnin',jonin:'Jōnin'};
+
+function acRankLabel(rk){return acRankLabels[rk]||'Genin';}
+function acHash(str){
+  var h=0,s=String(str||'');
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return h;
+}
+function acDefaultTalent(id,canon,idx,seed){
+  if(canon&&typeof CHAR!=='undefined'&&CHAR[id]){
+    var tier=CHAR[id].tier||'C';
+    if(tier==='S')return 3;
+    if(tier==='A')return 2;
+    if(tier==='B')return 1;
+    return 0;
+  }
+  // Ensure every Academy class has at least 2-3 talented classmates who can graduate early independently
+  var r=(seed+idx*7)%10;
+  if(idx===0||r===0)return 3;
+  if(idx===1||r===1||r===2)return 2;
+  if(r<=5)return 1;
+  return 0;
+}
+function acUpgradeRow(p,idx,seed){
+  if(!p||typeof p!=='object')return p;
+  if(p.bornYear==null){
+    var cb=(p.canon&&typeof TL!=='undefined'&&TL[p.id])?TL[p.id][0]:null;
+    p.bornYear=cb!=null?cb:(S?S.by:0);
+  }
+  if(p.talent==null)p.talent=acDefaultTalent(p.id,p.canon,idx,seed);
+  if(!p.rank)p.rank='student';
+  if(p.gradAge===undefined)p.gradAge=null;
+  if(p.gradYear===undefined)p.gradYear=null;
+  if(p.earlyGrad===undefined)p.earlyGrad=false;
+  if(!Array.isArray(p.promotions))p.promotions=[];
+  return p;
+}
+function acUpgradeSchool(a){
+  if(!a||typeof a!=='object')return a;
+  var seed=acHash(String(S&&(S.myNode||S.name)||'')+(S?S.by:0));
+  if(!Array.isArray(a.rows))a.rows=[];
+  a.rows.forEach(function(p,i){acUpgradeRow(p,i,seed);});
+  if(!Array.isArray(a.grades)||a.grades.length<3)a.grades=[0,0,0];
+  if(!Array.isArray(a.history))a.history=[];
+  if(a.alumni===undefined)a.alumni=typeof isGraduated==='function'?isGraduated(S):false;
+  return a;
+}
 function acSchool(){
   var e=eaS();
-  if(e.school)return e.school;
+  if(e.school)return acUpgradeSchool(e.school);
   var names='Akio Emiko Kana Rento Iori Junpei Yuuna Tsubasa Natsu Kenta Shiori Taiga Chika Mio Haruka Renji Maki Ritsu Kenji Sen Kiko Rin Chiyo Riku Shun Aki'.split(' ');
   var family='Kase Mitsui Fujino Asano Aoki Takeda Mori Ishii Amano Kondo Endo Shiba Sato Oda'.split(' ');
-  var seed=0,key=String(S.myNode||S.name)+S.by;
-  for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+  var seed=acHash(String(S.myNode||S.name)+S.by);
   var rows=[],taken=[S.name,S.name+' '+cname(S.clan)];
   function add(id,name,canon){
     if(!name||taken.indexOf(name)>=0||rows.length>=12)return;
     taken.push(name);
-    rows.push({id:id,name:name,canon:canon,rel:10,subject:(seed+rows.length)%3});
+    var idx=rows.length;
+    var cb=(canon&&typeof TL!=='undefined'&&TL[id])?TL[id][0]:null;
+    rows.push({
+      id:id,name:name,canon:canon,rel:10,subject:(seed+idx)%3,
+      bornYear:cb!=null?cb:S.by,
+      talent:acDefaultTalent(id,canon,idx,seed),
+      rank:'student',gradAge:null,gradYear:null,earlyGrad:false,promotions:[]
+    });
   }
   (e.cls||[]).forEach(function(id){if(CHAR[id]&&id!==S.canonId)add(id,CHAR[id].name,1);});
-  for(i=0;rows.length<12;i++){
+  for(var i=0;rows.length<12;i++){
     var first=names[(seed+i)%names.length];
     if(first!==S.name)add('ac_peer_'+i,first+' '+family[(seed+i*3)%family.length],0);
   }
-  return e.school={rows:rows,teacher:family[(seed+7)%family.length],village:vname(S.village),grades:[0,0,0],history:[]};
+  e.school={
+    rows:rows,
+    teacher:family[(seed+7)%family.length],
+    village:vname(S.village),
+    grades:[0,0,0],
+    history:[],
+    alumni:typeof isGraduated==='function'?isGraduated(S):false,
+    lastTickYear:null
+  };
+  return e.school;
 }
 function acLive(p){return !eaMemberDead(p)&&!(S.passed&&S.passed[p.id]!=null&&S.passed[p.id]<=curYear());}
 function acRel(p){return p.canon?((S.npc[p.id]||{}).rel||0):p.rel;}
@@ -27,13 +90,121 @@ function acRaise(p,n){
   if(p.canon)obj.met=1;
   obj.rel=clamp((obj.rel||0)+n,-100,100);
 }
+function acPeerRank(id){
+  if(!S||!S.early||!S.early.school||!Array.isArray(S.early.school.rows))return null;
+  var p=S.early.school.rows.find(function(r){return r.id===id;});
+  return p&&p.rank?p.rank:null;
+}
+function acPeerRoll(p,y,salt){
+  return (acHash(String(p.id)+'|'+y+'|'+salt+'|'+(S?S.by:0))%1000)/1000;
+}
+function acAdvancePeerForYear(p,y,silent){
+  if(!p||!acLive(p))return;
+  var pAge=y-(p.bornYear!=null?p.bornYear:S.by);
+  if(pAge<6)return;
+  var genAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.age:8;
+  var failAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.failAge:10;
+  var atWar=typeof wWarAt==='function'&&!!wWarAt(y);
+  var roll=acPeerRoll(p,y,'adv');
+  var isFriend=acRel(p)>=35;
+  // 1. Graduation (including independent early graduation for talented classmates)
+  if(p.rank==='student'){
+    var earlyChance=0;
+    if(pAge>=6&&pAge<genAge){
+      if(p.talent>=3)earlyChance=pAge===6?(atWar?0.65:0.45):(atWar?0.85:0.75);
+      else if(p.talent===2)earlyChance=pAge===6?(atWar?0.25:0.12):(atWar?0.55:0.4);
+      else if(atWar&&pAge===7)earlyChance=0.2;
+    }
+    var regChance=pAge>=failAge?1:(pAge>=genAge?(0.55+p.talent*0.15):0);
+    if((earlyChance>0&&roll<earlyChance)||(regChance>0&&roll<regChance)){
+      p.rank='genin';
+      p.gradAge=pAge;
+      p.gradYear=y;
+      p.earlyGrad=pAge<genAge;
+      p.promotions.push({rank:'genin',age:pAge,year:y});
+      if(!silent&&(p.earlyGrad||isFriend)){
+        log((p.earlyGrad?'⭐ ':'🎓 ')+'Academy classmate '+p.name+(p.earlyGrad?' graduated early as a Genin at age '+pAge+'!':' graduated as a Genin at age '+pAge+'.'),p.earlyGrad?'good':'info');
+      }
+    }
+    return;
+  }
+  // 2. Subsequent promotions after graduation
+  var yearsSinceGrad=p.gradYear!=null?(y-p.gradYear):Math.max(0,pAge-genAge);
+  var lastPromo=p.promotions.length?p.promotions[p.promotions.length-1]:null;
+  var yearsInRank=lastPromo?(y-lastPromo.year):yearsSinceGrad;
+  if(p.rank==='genin'){
+    var minChuAge=p.earlyGrad?Math.max(7,(p.gradAge||6)+1):9;
+    if(pAge>=minChuAge&&yearsInRank>=1){
+      var chuChance=p.talent>=3?0.42:p.talent===2?0.28:p.talent===1?0.16:0.08;
+      if(atWar)chuChance+=0.1;
+      if(yearsInRank>=4)chuChance+=0.15;
+      if(roll<chuChance){
+        p.rank='chunin';
+        p.promotions.push({rank:'chunin',age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' was promoted to Chūnin (age '+pAge+').','info');
+      }
+    }
+  }else if(p.rank==='chunin'){
+    if(yearsInRank>=2&&pAge>=12){
+      var spChance=p.talent>=3?0.28:p.talent===2?0.18:p.talent===1?0.09:0.03;
+      if(atWar)spChance+=0.06;
+      if(roll<spChance){
+        var nextRk=(p.talent>=3&&pAge>=14&&acPeerRoll(p,y,'jon')<0.55)?'jonin':'spjonin';
+        p.rank=nextRk;
+        p.promotions.push({rank:nextRk,age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' was promoted to '+acRankLabel(nextRk)+' (age '+pAge+').','good');
+      }
+    }
+  }else if(p.rank==='spjonin'){
+    if(yearsInRank>=2&&pAge>=16){
+      var jChance=p.talent>=3?0.35:p.talent===2?0.22:0.1;
+      if(roll<jChance){
+        p.rank='jonin';
+        p.promotions.push({rank:'jonin',age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' reached the rank of Jōnin (age '+pAge+').','good');
+      }
+    }
+  }
+}
+function acBackfillPeers(a,targetYear){
+  if(!a||!S)return;
+  acUpgradeSchool(a);
+  var startY=(S.by||0)+6;
+  var fromY=a.lastTickYear!=null?(a.lastTickYear+1):startY;
+  if(fromY>targetYear)return;
+  for(var yr=fromY;yr<=targetYear;yr++){
+    a.rows.forEach(function(p){acAdvancePeerForYear(p,yr,true);});
+  }
+  a.lastTickYear=targetYear;
+}
+function acTickPeers(silent){
+  if(!S||!S.alive||wsOn()||S.village==='village_none')return;
+  var a=acSchool(),y=curYear();
+  if(a.lastTickYear===y)return;
+  if(a.lastTickYear!=null&&a.lastTickYear<y-1){
+    acBackfillPeers(a,y-1);
+  }else if(a.lastTickYear==null&&S.age>6){
+    acBackfillPeers(a,y-1);
+  }
+  a.rows.forEach(function(p){acAdvancePeerForYear(p,y,!!silent);});
+  a.lastTickYear=y;
+  if(typeof isGraduated==='function'&&isGraduated(S))a.alumni=true;
+}
+
 eaClassmate=function(){return pickA(acSchool().rows.filter(acLive));};
 eaPeerRel=acRaise;
-function acTime(a){if(a.year!==curYear()){a.year=curYear();a.used=0;}return (S.rank==='student'?3:1)-a.used;}
+function acTime(a){
+  if(a.year!==curYear()){a.year=curYear();a.used=0;}
+  var isStud=S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S));
+  return (isStud?3:2)-a.used;
+}
 function acDo(index,kind){
   if(!S||!S.alive||wsOn()||S.rank==='child'||S.village==='village_none')return false;
   var a=acSchool(),p=a.rows[index];
-  if(!p||!acLive(p)||acTime(a)<=0||['study','meet'].indexOf(kind)<0||kind==='study'&&S.rank!=='student')return false;
+  var isStud=S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S));
+  if(!p||!acLive(p)||acTime(a)<=0||['study','meet','spar'].indexOf(kind)<0)return false;
+  if(kind==='study'&&!isStud)return false;
+  if(kind==='spar'&&isStud)return false;
   var prev=acRel(p),k=p.subject;
   a.used++;
   if(kind==='study'){
@@ -42,6 +213,11 @@ function acDo(index,kind){
     S.stats[stat]=clamp(S.stats[stat]+1,0,100);
     gainXP(20,'Academy practice');acRaise(p,14);
     a.last=acSubjects[k]+' with '+p.name+' · +1 '+STAT_LABEL[stat]+' · +20 XP';
+  }else if(kind==='spar'){
+    var stat2=['intelligence','taijutsu','chakra_control'][k];
+    S.stats[stat2]=clamp(S.stats[stat2]+1,0,100);
+    gainXP(20,'Alumni sparring');acRaise(p,12);
+    a.last='Trained with alumnus '+p.name+' ('+acRankLabel(p.rank)+') · +1 '+STAT_LABEL[stat2]+' · +20 XP';
   }else{
     S.happiness=clamp(S.happiness+4,0,100);acRaise(p,25);
     a.last='You shared lunch with '+p.name+' · +4 happiness';
@@ -54,15 +230,39 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   if(b&&!b.disabled&&!modalOn)acDo(+b.getAttribute('data-ac-peer'),b.getAttribute('data-ac-kind'));
 });
 function acCard(){
-  if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank==='child'||(RANK_IDX[S.rank]>2&&!(S.early&&S.early.school)))return '';
-  var a=acSchool(),open=S.rank==='student',left=acTime(a),friends=a.rows.filter(function(p){return acLive(p)&&acRel(p)>=35;});
-  var h='<details class="card"'+(open?' open':'')+'><summary style="cursor:pointer;padding:6px 0"><b>🏫 '+(open?'Academy · Year '+Math.max(1,S.age-5):'Academy alumni')+'</b> · '+a.rows.length+' classmates · '+friends.length+' friends</summary>';
-  h+='<p>'+esc(a.village)+' · Instructor '+esc(a.teacher)+'</p><div class="muted">'+(open?'Graduate from age '+RANK_RULES.genin.age+'. Study with a classmate to prepare for the Chūnin Exam. ':'Meet up with a former classmate. ')+'Free periods left this year · '+left+'<br>Friendship at 35 bond.</div>';
+  if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank==='child')return '';
+  if(typeof repairAcademyState==='function')repairAcademyState(S);
+  var grad=typeof isGraduated==='function'?isGraduated(S):((RANK_IDX[S.rank]||0)>=2);
+  var open=S.rank==='student'&&!grad;
+  var a=acSchool(),left=acTime(a);
+  if(a.lastTickYear==null&&S.age>=6)acBackfillPeers(a,curYear());
+  var friends=a.rows.filter(function(p){return acLive(p)&&acRel(p)>=35;});
+  var grads=a.rows.filter(function(p){return p.rank!=='student';});
+  var earlyGrads=grads.filter(function(p){return p.earlyGrad;});
+  var e=eaS();
+  var gradBadge='';
+  if(grad&&e.gradAge!=null){
+    gradBadge=' · Graduated age '+e.gradAge+(isEarlyGrad(S)?' ⭐ Early graduate':'');
+  }
+  var title=open?('🏫 Academy · Year '+Math.max(1,S.age-5)):('🎓 Academy Alumni');
+  var summary=a.rows.length+' classmates · '+friends.length+' friends'+(grads.length?' · '+grads.length+' graduated'+(earlyGrads.length?' ('+earlyGrads.length+' early)':''):'');
+  var h='<details class="card" data-academy-card="'+(open?'active':'alumni')+'"'+(open?' open':'')+'><summary style="cursor:pointer;padding:6px 0"><b>'+title+'</b> · '+summary+'</summary>';
+  h+='<p>'+esc(a.village)+' · Instructor '+esc(a.teacher)+esc(gradBadge)+'</p>';
+  h+='<div class="muted">'+(open?'Graduate from age '+RANK_RULES.genin.age+' (or early as a prodigy / during war). Study with a classmate to prepare for the Chūnin Exam. ':'Your Academy classmates stay connected as alumni. Catch up or train together. ')+'Free periods left this year · '+left+'<br>Friendship at 35 bond.</div>';
   h+='<p>'+acSubjects.map(function(t,i){return t+' '+a.grades[i];}).join(' · ')+'</p>';
   if(a.last)h+='<p>'+esc(a.last)+'</p>';
   h+=a.rows.map(function(p,i){
     function btn(k,t){return '<button class="btn" data-ac-peer="'+i+'" data-ac-kind="'+k+'" '+(left<=0?'disabled':'')+'>'+t+'</button>';}
-    return '<details style="border-top:1px solid #8885"><summary style="cursor:pointer;padding:11px 0">'+eaMemberLabel(p)+' · '+(acLive(p)?(acRel(p)>=35?'Friend · ':'')+acRel(p):'In memory')+'<br><small class="muted">'+acSubjects[p.subject]+'</small></summary>'+(acLive(p)?((open?btn('study','Study · +14 bond · +20 XP'):'')+btn('meet','Lunch · +25 bond')):'')+'</details>';
+    var live=acLive(p),rel=acRel(p);
+    var rkText=acRankLabel(p.rank);
+    var gradText=p.gradAge!=null?('Graduated age '+p.gradAge+(p.earlyGrad?' ⭐':'')):'In Academy';
+    var trail=(p.promotions&&p.promotions.length>1)?('<br><small class="muted">Career: '+p.promotions.map(function(pr){return acRankLabel(pr.rank)+' ('+pr.age+')';}).join(' → ')+'</small>'):'';
+    var actions='';
+    if(live){
+      if(open)actions=(p.rank==='student'?btn('study','Study · +14 bond · +20 XP'):'')+btn('meet','Lunch · +25 bond');
+      else actions=btn('meet','Lunch · +25 bond')+(p.rank!=='student'?btn('spar','Train together · +12 bond · +20 XP'):'');
+    }
+    return '<details style="border-top:1px solid #8885"><summary style="cursor:pointer;padding:11px 0">'+eaMemberLabel(p)+' · <b>'+esc(rkText)+'</b> · '+(live?(rel>=35?'Friend · ':'')+rel:'In memory')+'<br><small class="muted">'+esc(gradText)+' · '+acSubjects[p.subject]+'</small>'+trail+'</summary>'+actions+'</details>';
   }).join('');
   return h+'</details>';
 }
@@ -70,12 +270,19 @@ var acPriorCard=earlyCard;
 earlyCard=function(){return acCard()+acPriorCard();};
 window.earlyCard=earlyCard;
 window.EarlyLife.card=earlyCard;
+window.Academy=window.Academy||{};
+window.Academy.school=acSchool;
+window.Academy.tickPeers=acTickPeers;
+window.Academy.backfillPeers=acBackfillPeers;
+window.Academy.peerRank=acPeerRank;
+window.Academy.card=acCard;
 
 // Each choice advances exactly one persisted stage. Reloading in a final restarts that spar.
 function acPending(){var x=S.early&&S.early.school&&S.early.school.exam;return x&&x.age===S.age&&!x.done?x:null;}
 function acExamButton(){
   var rr=RANK_RULES.chunin,x=acPending(),last=S.early&&S.early.school&&S.early.school.exam;
-  var lock=S.examTried===S.age?'Next attempt at age '+(S.age+1):S.age<rr.minAge?'Age '+rr.minAge+' required':S.level<rr.minLevel?'Reach level '+rr.minLevel:'';
+  var minAge=typeof chuninMinAge==='function'?chuninMinAge(S):rr.minAge;
+  var lock=S.examTried===S.age?'Next attempt at age '+(S.age+1):S.age<minAge?'Age '+minAge+' required':S.level<rr.minLevel?'Reach level '+rr.minLevel:'';
   return act('exam','',(x?'Resume · ':'')+'📝 Chūnin Exam',x?'Trial '+(x.stage+1)+' of 3':lock||'Written paper · Forest · Arena · 1 energy',!x&&!!lock)+(last&&last.done?'<div class="card muted">'+esc(last.report)+'</div>':'');
 }
 function acConclude(x,result){
@@ -113,7 +320,8 @@ function acStage(x){
 chuninExam=function(){
   if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank!=='genin')return;
   var x=acPending();if(x)return acStage(x);
-  if(S.examTried===S.age||S.age<RANK_RULES.chunin.minAge||S.level<RANK_RULES.chunin.minLevel||!useAction())return;
+  var minAge=typeof chuninMinAge==='function'?chuninMinAge(S):RANK_RULES.chunin.minAge;
+  if(S.examTried===S.age||S.age<minAge||S.level<RANK_RULES.chunin.minLevel||!useAction())return;
   var a=acSchool(),peers=a.rows.filter(acLive),friend=peers.find(function(p){return acRel(p)>=35;});
   var enemy=genEnemy('C',{generic:1});
   var rival=peers.find(function(p){return p!==friend&&!(S.team&&S.team.mates||[]).some(function(m){return m.id===p.id;});});

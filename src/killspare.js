@@ -78,7 +78,7 @@ function ksDuel(c,n){ksEnsure();var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C'
   var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,ally:n.st==='friend'};
   fight({kind:'duel',rank:c.tier||'C',title:'Duel to the death: '+c.name,enemy:en,lethal:true,deathChance:0.1,deathCause:'Killed in a duel with '+c.name,
     onEnd:function(res){n.rel=clamp(n.rel+(res==='win'?-10:-5),-100,100);}});}
-function ksCanDuel(x){return !!(S&&S.alive&&S.age>=12&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}
+function ksCanDuel(x){return !!(S&&S.alive&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}
 function ksNameId(n){n=String(n||'');var h=D.chars.filter(function(c){return n===c.name||n.indexOf(c.name+' (')===0;})[0];return h?h.id:'';} // war missions name canon foes without an id
 function ksYear(){
   if(!S||!S.alive)return;ksEnsure();var y=curYear(),k=S.ks,e=k.ent;

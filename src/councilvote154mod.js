@@ -10,7 +10,7 @@ function petitionList(){
 }
 function petitionStart(t){
  var s=petitionState(),y=curYear(),m=mbS();
- if(!S.alive||S.age<12||s.pending||m.forb===y||s.access[t]||!petitionList().includes(t))return false;
+ if(!S.alive||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||s.pending||m.forb===y||s.access[t]||!petitionList().includes(t))return false;
  var elders=cbRows().filter(function(a){return a.role==='Elder';}).slice(0,5);
  if(elders.length<5||!(khIsHead()?khEnsure().ap>0:mbUse()))return false;
  if(khIsHead())khEnsure().ap--;
@@ -44,7 +44,7 @@ function petitionStudy(t){
  return tcGrant(t,'The elders open the archive. You learn '+D.techs[t].n+'.','Clan council');
 }
 function petitionOpen(){
- if(!S.alive||S.age<12||S.clan==='clanless'||HEADLESS)return;
+ if(!S.alive||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||S.clan==='clanless'||HEADLESS)return;
  var s=petitionState(),p=s.pending,ch=[],h='';
  function option(label,fn){ch.push({text:label,fn:function(){fn();petitionOpen();}});}
  if(p){
@@ -83,5 +83,5 @@ function petitionOpen(){
 }
 mbForb=petitionOpen;
 var petitionClan=mnClanHTML;
-mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&S.age>=12?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
+mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.closest('[data-petition-open]'))petitionOpen();});

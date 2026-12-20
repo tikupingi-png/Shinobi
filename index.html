@@ -2045,7 +2045,7 @@ function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
   if(!S.alive)return null;
   if(r==='child')return {text:'The Academy opens at age 6.',parts:[]};
   if(r==='student'){rr=RANK_RULES.genin;pts.push({t:'Age '+Math.min(S.age,rr.age)+'/'+rr.age,ok:S.age>=rr.age});return {text:rr.text,parts:pts};}
-  if(r==='genin'){rr=RANK_RULES.chunin;lv(rr.minLevel);pts.push({t:'exam',ok:false});return {text:rr.text,parts:pts};}
+  if(r==='genin'){rr=RANK_RULES.chunin;var _cma=typeof chuninMinAge==='function'?chuninMinAge(S):rr.minAge;lv(rr.minLevel);pts.push({t:'exam',ok:false});return {text:_cma<rr.minAge?'Chūnin: reach level '+rr.minLevel+' and pass the Chūnin Exam (early-graduate eligible)':rr.text,parts:pts};}
   if(r==='chunin'||r==='spjonin'){rr=RANK_RULES.jonin;lv(rr.minLevel);pts.push({t:'Missions '+Math.min(missionTotal(),rr.missions)+'/'+rr.missions,ok:missionTotal()>=rr.missions});var jm=jonMerit();pts.push({t:'Merit: A/S '+Math.min(jm.as,rr.meritAS)+'/'+rr.meritAS+' or war '+Math.min(jm.war,rr.meritWar)+'/'+rr.meritWar,ok:jm.ok});return {text:rr.text,parts:pts};}
   if(r==='jonin'){rr=RANK_RULES.kage;lv(rr.minLevel);pts.push({t:'Rep '+Math.min(Math.round(S.rep),rr.rep)+'/'+rr.rep,ok:S.rep>=rr.rep});return {text:rr.text,parts:pts};}
   return {text:'You lead '+vname(S.village)+'. Keep your people safe.',parts:[]};
@@ -2125,11 +2125,11 @@ function ageUp(){
   famYear();
   if(window.earlyFamily)earlyFamily();
   // phases
-  if(S.age===6){S.rank='student';log(wsOn()?'⚔️ You are old enough to follow the clan to the battlefield. You are now a Battlefield Initiate.':'🏫 You entered the Ninja Academy.','info');}
+  if(S.age===6&&S.rank==='child'&&!(typeof isGraduated==='function'&&isGraduated(S))){S.rank='student';log(wsOn()?'⚔️ You are old enough to follow the clan to the battlefield. You are now a Battlefield Initiate.':'🏫 You entered the Ninja Academy.','info');}
   if(window.earlyAcademy)earlyAcademy();
   if(S.rank==='student')gainXP(PROG.academyXP(),wsOn()?'clan war training':'Academy lessons');
   else if(RANK_IDX[S.rank]>=2)gainXP(PROG.yearXP(),'a year of service');
-  if(S.age>=RANK_RULES.genin.age&&S.rank==='student')graduation();
+  if(S.age>=RANK_RULES.genin.age&&S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S)))graduation();
   checkPromotions();
   yearlyAwakening();
   // events
@@ -2171,10 +2171,10 @@ function buildAgeSummary(){
   return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
-  if(!S||!S.alive||S.rank!=='student')return;
+  if(!S||!S.alive||S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return;
   if(window.earlyAcademyExam){earlyAcademyExam(false);return;}
   var score=(S.stats.ninjutsu+S.stats.taijutsu+S.stats.intelligence+S.stats.chakra_control)/4+ri(-10,15);
-  if(score>=30||S.age>=RANK_RULES.genin.failAge){promote('genin','You passed the graduation exam and received your forehead protector.');S.examTried=0;}
+  if(score>=30||S.age>=RANK_RULES.genin.failAge){if(typeof graduatePlayer==='function')graduatePlayer({reason:'exam',why:'You passed the graduation exam and received your forehead protector.'});else{promote('genin','You passed the graduation exam and received your forehead protector.');S.examTried=0;}}
   else log('You failed the Academy graduation exam. Try again next year.','bad');
 }
 function famDeath(f){
@@ -2351,7 +2351,7 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   save(); render();
 }
 function chuninExam(){
-  if(S.rank!=='genin'||S.age<RANK_RULES.chunin.minAge){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
+  var _cma=typeof chuninMinAge==='function'?chuninMinAge(S):RANK_RULES.chunin.minAge;if(S.rank!=='genin'||S.age<_cma){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
   S.examTried=S.age;
   for(var mi=0;mi<2;mi++){var mp=meetPool(function(x){return x.village===S.village||x.tier==='A'||x.tier==='B';});if(mp.length)meetChar(pickA(mp).id,'Chūnin Exam');}
   var sc=power()+ri(-12,12)+(S.flags.chuEligible?6:0);
@@ -2471,6 +2471,7 @@ function fixTimeline(s){
       if(!n.mt){delete s.npc[id];}});
     var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
+    if(typeof repairAcademyState==='function')repairAcademyState(s);
   }finally{S=keep;}
   return s;
 }
@@ -4751,7 +4752,7 @@ function politicsYear(){
   if(S.clan!=='clanless')S.clanStanding=clamp(S.clanStanding+(p4has(S,'clan_head')?1:0)+(S.clanStanding>55&&R()<0.25?-1:S.clanStanding<45&&R()<0.25?1:0),0,100);
   if(p4lead(S)||S.rank==='kage'){var stip=S.rank==='kage'?8000:3000;S.ryo+=stip;}
   p4seatTick();
-  if(S.age<12)return;
+  if(S.age<12&&(RANK_IDX[S.rank]||0)<3)return;
   // Special Jōnin selection
   if(p4canSpJonin(S).ok&&y>=p.sjNext&&R()<0.5){p.sjNext=y+3;var t=p4top(S);
     queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
@@ -5288,7 +5289,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
   Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
-function wGraduate(w){if(S.rank!=='student')return false;S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
+function wGraduate(w){if(S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return false;if(typeof graduatePlayer==='function')return graduatePlayer({reason:'war',warEarly:true,why:'With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.'});S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
 function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
 /* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
@@ -5330,7 +5331,7 @@ function warsYear(){
   if(st.on!==w.n){st.on=w.n;log('⚔️ Year '+y+': the '+w.n+' breaks out.','bad');}
   else log('⚔️ Year '+y+': the '+w.n+' goes on (year '+(y-w.s+1)+' of '+(w.e-w.s+1)+').','bad');
   if(wIsHokage()){var o=wOv(w.id);if(!o||o.dy!==y)wOfferDecision(w,y);w=wWarAt(y)||w;} // a headless pick may already have changed the end year
-  if(S.rank==='student'&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
+  if(S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S))&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
   wCasualties(w,y);
   if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75*(typeof wyBoost==='function'?wyBoost():1)){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
 }
@@ -5915,7 +5916,7 @@ function ksDuel(c,n){ksEnsure();var lv=Math.max(1,Math.round(TIER_LV[c.tier||'C'
   var en={name:c.name,lv:lv,base:TIER_STAT[c.tier||'C'],techs:(c.techs||[]).filter(function(t){return D.techs[t];}),kg:c.kg||[],mku:MKU.canon(c.id),cid:c.id,ally:n.st==='friend'};
   fight({kind:'duel',rank:c.tier||'C',title:'Duel to the death: '+c.name,enemy:en,lethal:true,deathChance:0.1,deathCause:'Killed in a duel with '+c.name,
     onEnd:function(res){n.rel=clamp(n.rel+(res==='win'?-10:-5),-100,100);}});}
-function ksCanDuel(x){return !!(S&&S.alive&&S.age>=12&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}
+function ksCanDuel(x){return !!(S&&S.alive&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)&&x&&!ksProt(x.id)&&!(S.killed&&S.killed[x.id]!=null));}
 function ksNameId(n){n=String(n||'');var h=D.chars.filter(function(c){return n===c.name||n.indexOf(c.name+' (')===0;})[0];return h?h.id:'';} // war missions name canon foes without an id
 function ksYear(){
   if(!S||!S.alive)return;ksEnsure();var y=curYear(),k=S.ks,e=k.ent;
@@ -6755,6 +6756,113 @@ window.SPY={ensure:spEnsure,can:spCan,agents:spAgents,odds:spOdds,target:spTarge
    State (all optional, lazily created, old saves are fine): S.early={stud,cls:[ids],sibs,lastSib,born}, S.team={sensei:{id,name,canon},mates:[{id,name,canon,rel}],y,result}.
    Hooks: earlyBirth (newLife), earlyFamily (ageUp after famYear), earlyAcademy (ageUp after the age-6 Academy line), earlyGenin (promote), earlyCard (Ninja tab). */
 function eaS(){if(!S)return null;if(!S.early||typeof S.early!=='object')S.early={cls:[]};if(!Array.isArray(S.early.cls))S.early.cls=[];return S.early;}
+/* ---------- Single source of truth for Academy graduation & save repair (v0.5.172) ---------- */
+function isGraduated(s){
+  s=s||S; if(!s)return false;
+  var rk=(typeof RANK_IDX!=='undefined'&&RANK_IDX[s.rank]!=null)?RANK_IDX[s.rank]:0;
+  if(rk>=2)return true;
+  if(s.early&&(s.early.graduated||s.early.gradAge!=null))return true;
+  if(s.war&&s.war.early)return true;
+  if(s.team&&s.team.sensei)return true;
+  return false;
+}
+function isEarlyGrad(s){
+  s=s||S; if(!s||!isGraduated(s))return false;
+  var e=s.early||{};
+  var genAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.age:8;
+  if(e.earlyGrad)return true;
+  if(e.gradAge!=null&&e.gradAge<genAge)return true;
+  if(s.war&&s.war.early)return true;
+  if(s.age<genAge&&((typeof RANK_IDX!=='undefined'&&RANK_IDX[s.rank])||0)>=2)return true;
+  return false;
+}
+function chuninMinAge(s){
+  s=s||S;
+  var rr=(typeof RANK_RULES!=='undefined'&&RANK_RULES.chunin)?RANK_RULES.chunin:{minAge:9};
+  if(!s||!isEarlyGrad(s))return rr.minAge;
+  var ga=s.early&&s.early.gradAge!=null?s.early.gradAge:6;
+  return Math.min(rr.minAge,Math.max(6,ga));
+}
+function graduatePlayer(opts){
+  opts=opts||{};
+  if(!S||!S.alive)return false;
+  if(isGraduated(S))return false; // single source of truth: never duplicate graduation
+  var e=eaS(),y=curYear(),genAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.age:8;
+  e.acad=1; e.stud=1;
+  e.graduated=true;
+  e.gradAge=S.age;
+  e.gradYear=y;
+  e.earlyGrad=S.age<genAge||!!opts.warEarly;
+  e.gradReason=opts.reason||(e.earlyGrad?'early':'exam');
+  e.evDone=e.evDone||{}; e.evDone.exam=y;
+  if(opts.warEarly){S.war=S.war||{};S.war.early=1;}
+  // Ensure school & classmates exist before graduating so alumni are always preserved
+  if(typeof acSchool==='function'&&S.village!=='village_none'&&!(typeof wsOn==='function'&&wsOn())){
+    var sc=acSchool();
+    if(sc)sc.alumni=true;
+  }
+  S.examTried=0;
+  promote('genin',opts.why||'You graduated from the Academy and received your forehead protector.');
+  if(typeof save==='function')save();
+  return true;
+}
+function repairAcademyState(s){
+  s=s||S; if(!s||!s.alive)return s;
+  if(typeof wsOn==='function'){
+    var _keepWs=S; S=s; var _isWs=false; try{_isWs=!!wsOn();}catch(x){} S=_keepWs;
+    if(_isWs)return s;
+  }
+  var keep=S; S=s;
+  try{
+    var e=eaS(),y=curYear(),genAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.age:8;
+    var rk=(typeof RANK_IDX!=='undefined'&&RANK_IDX[s.rank]!=null)?RANK_IDX[s.rank]:0;
+    // Detect graduation from any authoritative signal or historical log entry
+    var logGradAge=null;
+    if(Array.isArray(s.log)){
+      for(var li=0;li<s.log.length;li++){
+        var lt=String(s.log[li]&&s.log[li].t||'');
+        var mEarly=/graduates you early at age (\d+)/i.exec(lt);
+        if(mEarly){logGradAge=parseInt(mEarly[1],10);break;}
+        if(/You are now Genin|early graduation exam|received your forehead protector/i.test(lt)){
+          if(typeof s.log[li].a==='number')logGradAge=s.log[li].a;
+          break;
+        }
+      }
+    }
+    var hasGradSignal=rk>=2||!!e.graduated||e.gradAge!=null||!!(e.evDone&&e.evDone.exam!=null)||!!(s.war&&s.war.early)||!!(s.team&&s.team.sensei)||logGradAge!=null;
+    if(hasGradSignal){
+      // Repair accidental rank reset back to child/student
+      if(rk<2){s.rank='genin';rk=2;}
+      e.acad=1; e.stud=1; e.graduated=true;
+      if(e.gradAge==null){
+        if(logGradAge!=null)e.gradAge=logGradAge;
+        else if(s.age<genAge)e.gradAge=s.age;
+        else if(s.war&&s.war.early)e.gradAge=Math.min(s.age,Math.max(6,genAge-1));
+        else e.gradAge=Math.min(s.age,genAge);
+      }
+      if(e.gradYear==null)e.gradYear=(s.by||0)+e.gradAge;
+      if(e.earlyGrad==null)e.earlyGrad=e.gradAge<genAge||!!(s.war&&s.war.early);
+      e.evDone=e.evDone||{};
+      if(e.evDone.exam==null)e.evDone.exam=e.gradYear;
+      if(s.village&&s.village!=='village_none'&&typeof acSchool==='function'){
+        var sc=acSchool();
+        if(sc){
+          sc.alumni=true;
+          if(typeof acBackfillPeers==='function')acBackfillPeers(sc,y);
+        }
+      }
+      // If graduated Genin has no team yet (e.g. wartime early grad before e.stud was set), form silently
+      if(!s.team&&s.rank==='genin'&&s.village&&s.village!=='village_none'){
+        earlyGenin(true);
+      }
+    }else if(s.rank==='student'&&s.village&&s.village!=='village_none'&&typeof acSchool==='function'){
+      var sc2=acSchool();
+      if(sc2&&typeof acBackfillPeers==='function')acBackfillPeers(sc2,y);
+    }
+  }finally{S=keep;}
+  return s;
+}
+
 function eaBorn(id){var t=TL[id];return t?t[0]:null;}
 function eaName(id){var c=CHAR[id];return c?c.name:String(id);}
 function eaPeers(y,by,vil,skip){ // canon characters of this village born within ±2 years of the player and alive in year y
@@ -6802,7 +6910,7 @@ function eaClassmate(){
 }
 function eaPeerRel(p,d){if(p&&p.canon&&p.id){var n=eaMeet(p.id,'Academy classmate');n.rel=clamp((n.rel||0)+d,-100,100);}}
 function eaAvgStat(){var st=S.stats||{};return ((st.ninjutsu||0)+(st.taijutsu||0)+(st.intelligence||0)+(st.chakra_control||0))/4;}
-function eaProdigy(){return !!(S&&S.rank==='student'&&(S.level>=4||eaAvgStat()>=28));}
+function eaProdigy(){return !!(S&&S.rank==='student'&&!isGraduated(S)&&(S.level>=4||eaAvgStat()>=28));}
 function eaAcadXP(mult){return Math.max(12,Math.round((PROG.academyXP?PROG.academyXP():35)*(mult||0.7)));}
 
 function eaEvShuriken(){
@@ -6876,15 +6984,14 @@ function eaEvChakra(){
 }
 
 function earlyAcademyExam(isEarly){
-  if(!S||!S.alive||S.rank!=='student')return false;
+  if(!S||!S.alive||S.rank!=='student'||isGraduated(S))return false;
   var e=eaS(),y=curYear(),prodigy=eaProdigy(),mustPass=S.age>=RANK_RULES.genin.failAge;
   e.evY=y;e.evDone=e.evDone||{};
   var passExam=function(why,repB,xpM){
-    if(!S||!S.alive||S.rank!=='student')return;
-    e.evDone.exam=y;S.examTried=0;
+    if(!S||!S.alive||S.rank!=='student'||isGraduated(S))return;
     if(repB)S.rep=(S.rep||0)+repB;
     gainXP(eaAcadXP(xpM||1.0),'Academy Graduation Exam');
-    promote('genin',why);
+    graduatePlayer({reason:isEarly?'prodigy':'exam',why:why});
   };
   var tryExam=function(kind){
     if(!S||!S.alive||S.rank!=='student')return;
@@ -6931,12 +7038,12 @@ function earlyAcademyExam(isEarly){
 }
 
 function earlyAcademyYear(){
-  if(!S||!S.alive||S.rank!=='student')return false;
+  if(!S||!S.alive||S.rank!=='student'||isGraduated(S))return false;
   var e=eaS(),y=curYear();
   if(e.evY===y)return false; // at most 1 Academy event per year
   if(S.age>=RANK_RULES.genin.age)return false; // Graduation Exam handles age >= genin.age
   e.evDone=e.evDone||{};
-  if(S.age>=7&&eaProdigy()&&!e.earlyGradAsked&&R()<0.35){
+  if(S.age>=6&&eaProdigy()&&!e.earlyGradAsked&&R()<0.35){
     return earlyAcademyExam(true);
   }
   var pool=['shuriken','spar','chakra'],unseen=pool.filter(function(k){return !e.evDone[k];});
@@ -6948,8 +7055,13 @@ function earlyAcademyYear(){
 }
 
 function earlyAcademy(){
-  if(!S||!S.alive)return;var e=eaS();if(S.rank==='student')e.stud=1;
-  if(S.rank!=='student')return;
+  if(!S||!S.alive)return;var e=eaS();
+  if(S.rank==='student'&&!isGraduated(S))e.stud=1;
+  // Always advance classmates & alumni every year once the Academy intake exists (even after player graduates!)
+  if(!(typeof wsOn==='function'&&wsOn())&&S.village&&S.village!=='village_none'&&(e.school||S.age>=6)&&typeof acTickPeers==='function'){
+    acTickPeers(false);
+  }
+  if(S.rank!=='student'||isGraduated(S))return;
   var y=curYear();
   if(S.age===6&&!e.acad){
     e.acad=1;e.evY=y;
@@ -6980,8 +7092,8 @@ function eaSensei(y,vil){
   if(best.length)return pickA(best).c;
   return typeof pickCanon==='function'?pickCanon({village:vil,minAge:20,maxAge:68,allowKage:false,year:y}):null;
 }
-function earlyGenin(){
-  if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud)return; // only players who went through the Academy
+function earlyGenin(silent){
+  if(!S||!S.alive||S.team)return;var e=eaS();if(!e.stud&&!isGraduated(S))return;
   var y=curYear(),sen=eaSensei(y,S.village),senObj;
   if(sen){senObj={id:sen.id,name:sen.name,canon:1};eaMeet(sen.id,'Your Genin team sensei');}
   else{var sx=R()<0.5?'f':'m';senObj={id:'g_sensei',name:'Jōnin '+nameFor(sx),canon:0};}
@@ -6997,6 +7109,7 @@ function earlyGenin(){
   while(mo.length<2){var s2=R()<0.5?'f':'m';mo.push({id:'g_mate'+mo.length,name:nameFor(s2),canon:0,rel:ri(30,60)});}
   S.team={sensei:senObj,mates:mo,y:y};
   var txt='Team assignment: you join a three-person cell with '+mo[0].name+' and '+mo[1].name+', under '+senObj.name+'.';
+  if(silent){S.team.result='pass';return;}
   log('🧑‍🤝‍🧑 '+txt,'info');
   queueModal({title:'🔔 The team test',text:txt+'\n\n'+senObj.name+' holds up two bells and gives you until noon: take one, and whoever has none goes back to the Academy. What is your plan?',choices:[
     {text:'🤝 Work together with your team',fn:function(){eaTest('team');}},
@@ -7018,7 +7131,8 @@ function earlyCard(){
   if(!S||!S.team||!S.team.sensei)return '';var t=S.team;
   return '<div class="card"><b>🧑‍🤝‍🧑 Your team</b> <span class="muted">formed '+t.y+(t.result?' · test: '+t.result:'')+'</span><div class="muted">Sensei: '+eaMemberLabel(t.sensei)+' · Teammates: '+(t.mates||[]).map(eaMemberLabel).join(', ')+'</div></div>';
 }
-window.EarlyLife={birth:earlyBirth,family:earlyFamily,academy:earlyAcademy,acadYear:earlyAcademyYear,acadExam:earlyAcademyExam,acadEvents:{shuriken:eaEvShuriken,spar:eaEvSpar,chakra:eaEvChakra,exam:earlyAcademyExam},genin:earlyGenin,test:eaTest,card:earlyCard,peers:eaPeers,sensei:eaSensei};
+window.EarlyLife={birth:earlyBirth,family:earlyFamily,academy:earlyAcademy,acadYear:earlyAcademyYear,acadExam:earlyAcademyExam,acadEvents:{shuriken:eaEvShuriken,spar:eaEvSpar,chakra:eaEvChakra,exam:earlyAcademyExam},genin:earlyGenin,test:eaTest,card:earlyCard,peers:eaPeers,sensei:eaSensei,isGraduated:isGraduated,isEarlyGrad:isEarlyGrad,chuninMinAge:chuninMinAge,graduate:graduatePlayer,repair:repairAcademyState};
+window.Academy={isGraduated:isGraduated,isEarlyGrad:isEarlyGrad,chuninMinAge:chuninMinAge,graduate:graduatePlayer,repair:repairAcademyState};
 window.earlyCard=earlyCard;window.earlyBirth=earlyBirth;window.earlyFamily=earlyFamily;window.earlyAcademy=earlyAcademy;window.earlyAcademyYear=earlyAcademyYear;window.earlyAcademyExam=earlyAcademyExam;window.earlyGenin=earlyGenin;
 
 /* ---------- Team bonds (teambond.js): befriend Genin teammates and your sensei ----------
@@ -7151,7 +7265,7 @@ function kpCoup(k,id,y){var c=k.clans[id];k.coup=y;c.warn=null;
       if(Object.keys(k.seats).length<KP_MAXSEAT){k.seats[id]=1;c.r.push({t:'Holds a council seat',d:12,p:1});}log('🏯 You negotiated with the '+cname(id)+' clan and calmed the hall.','info');}},
     {text:'Step down',fn:function(){log('🏯 You yield the hat rather than spill village blood.','info');if(window.P4)P4.stepDown();}}]});}
 function kpYear(){
-  if(!S||!S.alive)return;var k=kpEnsure(S);if(!k||S.age<12)return;var y=curYear();k.ap=KP_AP;k.apY=y;
+  if(!S||!S.alive)return;var k=kpEnsure(S);if(!k||(S.age<12&&(RANK_IDX[S.rank]||0)<2))return;var y=curYear();k.ap=KP_AP;k.apY=y;
   Object.keys(k.clans).forEach(function(id){var c=k.clans[id];
     if(c.def){if(y-c.def>=4){c.def=0;c.sup=25;c.r=[{t:'Returned after years apart',d:5,p:0}];}else c.sup=0;return;}
     var t=50+(k.seats[id]?8:0);if(c.sup>t+2)c.sup-=2;else if(c.sup<t-2)c.sup+=2;else c.sup=t;if(k.seats[id])c.sup=clamp(c.sup+1,0,100);
@@ -7648,7 +7762,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.171';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.172';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7683,7 +7797,7 @@ function importSave(txt){ // returns true or an error message
   var o;try{o=JSON.parse(String(txt||'').trim());}catch(e){return 'That is not a valid save file.';}
   var s=o&&o.save?o.save:o; if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'That file is not a Shindai save.';
   if(S&&S.alive&&!confirm('Replace the life in this slot with '+s.name+'?'))return 'Cancelled.';
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){return 'Could not save: '+e.message;}
+  try{if(typeof repairAcademyState==='function')repairAcademyState(s);localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){return 'Could not save: '+e.message;}
   return true;
 }
 /* ----- life timeline: milestones kept forever (the log keeps only the last 400 lines) ----- */
@@ -7705,7 +7819,7 @@ var _qolQM=queueModal; queueModal=function(m){if(QOL.skip&&m&&m.build===buildAge
 function ageToNext(){
   if(!S||!S.alive||modalOn)return;
   var snap=ysSnap(),rk=S.rank,n=0;QOL.skip=true;
-  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||S.age===6||S.age===12)break;}}finally{QOL.skip=false;}
+  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||(S.age===6&&!(typeof isGraduated==='function'&&isGraduated(S)))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;}}finally{QOL.skip=false;}
   if(!S.alive){render();return;}
   YS=snap; // the summary covers every skipped year
   var sum={build:function(){var m=buildAgeSummary();if(m){m.title=n>1?'⏩ '+n+' years passed (age '+(S.age-n)+' → '+S.age+')':m.title;}return m;}};
@@ -11756,7 +11870,7 @@ cvAdd({id:'cp_auto',ok:function(){return kpList(S).length>=2;},build:function(){
 /* law effects */
 function cvLawYear(){if(!S||!S.cv)return;var L=cvLaws(),cp=cvCP(),w=cvW(),war=cvAtWar(),y=curYear();
   if(war&&L.early&&w&&w.forces)w.forces.genin+=10;
-  if(war&&L.early&&S.rank==='student'&&S.age>=6&&typeof promote==='function'){promote('genin','Wartime law: the Academy graduates you early and sends you to the war.');}
+  if(war&&L.early&&S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S))&&S.age>=6){if(typeof graduatePlayer==='function')graduatePlayer({reason:'law',warEarly:true,why:'Wartime law: the Academy graduates you early and sends you to the war.'});else if(typeof promote==='function')promote('genin','Wartime law: the Academy graduates you early and sends you to the war.');}
   if(war&&L.conscript&&w&&w.forces){w.forces.chunin+=Math.round(w.forces.chunin*0.05);w.forces.jonin+=Math.round(w.forces.jonin*0.05);kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-1,'Conscription');});}
   // the Uchiha get a real voice for 3+ years before the coup: the coup never takes shape
   if(cp.uchiha==='voice'&&y<68&&y>=(cp.uSince||y)+3&&S.arc&&S.arc.prev&&!S.arc.prev[70]&&S.village==='village_konoha'){var k=S.kp&&S.kp.clans&&S.kp.clans.clan_uchiha;
@@ -12362,7 +12476,7 @@ function mnClanHTML(){var c=CLAN[S.clan]||{},cl=S.clan==='clanless'||!CLAN[S.cla
   if(cl)h+='<div class="card muted">You have no clan. Marry into a clan, or found one later in life. Your bloodline is in the 👁️ Bloodline tab above.</div>';
   else if(typeof khIsHead==='function'&&khIsHead()){var k=khEnsure();h+='<div class="card mn-lead"><b>👑 Head of the '+esc(cname(S.clan))+'</b><div class="muted">Clan power '+k.power+' · treasury '+fmt(k.treasury)+' · '+k.ap+'/3 clan actions</div><button class="btn pri" data-mnc="head">👑 Open clan powers</button></div>';}
   else if(typeof mbOn==='function'&&mbOn()){var m=mbS();h+='<div class="card mn-lead"><b>🏯 Your place in the clan</b><div class="muted">'+MB_RK_I[m.rk]+' '+MB_RK[m.rk]+' · '+m.ap+'/3 clan actions this year</div><button class="btn pri" data-mnc="life">🏯 Open clan life</button><div class="muted" style="margin-top:6px">📚 Clan library, missions from the head, elder training, clan meetings, duels, festivals and more.</div></div>';}
-  else if(S.alive)h+='<div class="card muted">Clan life opens at age 12: the clan library, clan missions and meetings.</div>';
+  else if(S.alive)h+='<div class="card muted">Clan life opens upon Genin graduation or at age 12: the clan library, clan missions and meetings.</div>';
   if(!cl){h+='<div class="card">'+(typeof S.clanStanding==='number'?'<div class="muted">🏮 Clan standing <b style="color:var(--text)">'+Math.round(S.clanStanding)+'</b></div>'+relBarPos(S.clanStanding):'')+
       (c.rival&&c.rival.clan?'<div class="muted" style="margin-top:6px">Rival clan: <b style="color:var(--bad)">'+esc(cname(c.rival.clan))+'</b></div>':'')+
       (c.kg&&c.kg.length?'<div class="muted" style="margin-top:4px">Kekkei Genkai: '+c.kg.map(function(x){return D.kgs[x]?esc(D.kgs[x].name):x;}).join(', ')+'</div>':'')+'</div>';
@@ -14842,7 +14956,7 @@ var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,
      🎎 festivals and ceremonies (once a year), 🧒 mentoring clan kids, 🗡️ quietly plotting against the head (a later challenge is easier). */
 var MB_RK=['Member','Trusted','Elder','Heir'],MB_RK_I=['🏠','🤝','🧓','👑'],MB_SHELF=['DC','BA','S','S'];
 var MB_FORB={clan_uzumaki:['tq_uzumaki_reaper_death_seal'],clan_sarutobi:['tq_sarutobi_reaper_pact'],clan_shimura:['tq_shimura_cursed_seal_of_sealing'],clan_senju:['tq_senju_multi_shadow_clone'],clan_chinoike:['tq_chinoike_blood_oath']};
-function mbOn(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!khIsHead()&&S.age>=12);}
+function mbOn(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!khIsHead()&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2));}
 function mbS(){if(!S)return null;var m=S.mb;if(!m||typeof m!=='object')m=S.mb={rk:0,ms:0,plot:0};var y=curYear();if(m.apY!==y){m.apY=y;m.ap=3;}return m;}
 function mbStand(){return typeof S.clanStanding==='number'?S.clanStanding:50;}
 function mbCs(d){S.clanStanding=clamp(mbStand()+d,0,100);}
@@ -16626,7 +16740,7 @@ var SJ={
         if(window.CA&&CA.title){role=CA.title(c)||c.role||'';}else role=c.role||'';
         if(!(window.WS&&WS.active())){var kv=kageOf(c.village,yr);if(kv&&kv.c&&kv.c.id===c.id)rank='Kage';}
       }catch(e){role=c.role||'';}
-      if(age<12){rank=acRk('student');}else if(age<15&&tier==='D'){rank=acRk('genin');}
+      var _prk=typeof acPeerRank==='function'?acPeerRank(cid):null;if(_prk&&_prk!=='student'){rank=acRk(_prk);}else if(age<12){rank=acRk('student');}else if(age<15&&tier==='D'){rank=acRk('genin');}
       sta=Math.round((TIER_STAT[tier]||35)*fPow);res=sta;
       basePower=(window.TM&&typeof TM.pl==='function')?acBasePL({cid:cid}):Math.round((TM_TIER[tier]||35)*fPow);
       bond=(S.npc&&S.npc[cid]&&typeof S.npc[cid].rel==='number')?S.npc[cid].rel:0;
@@ -22129,7 +22243,7 @@ function cbAct(id){
   var b=cbBook(),y=curYear(),msg;
   if(id==='duel')return p4overthrow();
   if(id==='vote'){
-    if(khIsHead()||b.used.vote===y||b.votes>=12||S.age<12||S.clanStanding<40||!useAction())return false;
+    if(khIsHead()||b.used.vote===y||b.votes>=12||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||S.clanStanding<40||!useAction())return false;
     b.used.vote=y;b.votes++;S.clanStanding=clamp(S.clanStanding+2,0,100);
     msg='An elder endorsed you. Clan standing +2.';
   }else{
@@ -22315,26 +22429,89 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 });
 
 // One school record per life. Canon classmates read the same bond as People.
+// v0.5.172: tracks classmate rank, graduation age, independent early graduations, promotions, and permanent alumni.
 var acSubjects=['Map reading','Team formations','Chakra control'];
+var acRankLabels={student:'Academy Student',genin:'Genin',chunin:'Chūnin',spjonin:'Special Jōnin',jonin:'Jōnin'};
+
+function acRankLabel(rk){return acRankLabels[rk]||'Genin';}
+function acHash(str){
+  var h=0,s=String(str||'');
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return h;
+}
+function acDefaultTalent(id,canon,idx,seed){
+  if(canon&&typeof CHAR!=='undefined'&&CHAR[id]){
+    var tier=CHAR[id].tier||'C';
+    if(tier==='S')return 3;
+    if(tier==='A')return 2;
+    if(tier==='B')return 1;
+    return 0;
+  }
+  // Ensure every Academy class has at least 2-3 talented classmates who can graduate early independently
+  var r=(seed+idx*7)%10;
+  if(idx===0||r===0)return 3;
+  if(idx===1||r===1||r===2)return 2;
+  if(r<=5)return 1;
+  return 0;
+}
+function acUpgradeRow(p,idx,seed){
+  if(!p||typeof p!=='object')return p;
+  if(p.bornYear==null){
+    var cb=(p.canon&&typeof TL!=='undefined'&&TL[p.id])?TL[p.id][0]:null;
+    p.bornYear=cb!=null?cb:(S?S.by:0);
+  }
+  if(p.talent==null)p.talent=acDefaultTalent(p.id,p.canon,idx,seed);
+  if(!p.rank)p.rank='student';
+  if(p.gradAge===undefined)p.gradAge=null;
+  if(p.gradYear===undefined)p.gradYear=null;
+  if(p.earlyGrad===undefined)p.earlyGrad=false;
+  if(!Array.isArray(p.promotions))p.promotions=[];
+  return p;
+}
+function acUpgradeSchool(a){
+  if(!a||typeof a!=='object')return a;
+  var seed=acHash(String(S&&(S.myNode||S.name)||'')+(S?S.by:0));
+  if(!Array.isArray(a.rows))a.rows=[];
+  a.rows.forEach(function(p,i){acUpgradeRow(p,i,seed);});
+  if(!Array.isArray(a.grades)||a.grades.length<3)a.grades=[0,0,0];
+  if(!Array.isArray(a.history))a.history=[];
+  if(a.alumni===undefined)a.alumni=typeof isGraduated==='function'?isGraduated(S):false;
+  return a;
+}
 function acSchool(){
   var e=eaS();
-  if(e.school)return e.school;
+  if(e.school)return acUpgradeSchool(e.school);
   var names='Akio Emiko Kana Rento Iori Junpei Yuuna Tsubasa Natsu Kenta Shiori Taiga Chika Mio Haruka Renji Maki Ritsu Kenji Sen Kiko Rin Chiyo Riku Shun Aki'.split(' ');
   var family='Kase Mitsui Fujino Asano Aoki Takeda Mori Ishii Amano Kondo Endo Shiba Sato Oda'.split(' ');
-  var seed=0,key=String(S.myNode||S.name)+S.by;
-  for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+  var seed=acHash(String(S.myNode||S.name)+S.by);
   var rows=[],taken=[S.name,S.name+' '+cname(S.clan)];
   function add(id,name,canon){
     if(!name||taken.indexOf(name)>=0||rows.length>=12)return;
     taken.push(name);
-    rows.push({id:id,name:name,canon:canon,rel:10,subject:(seed+rows.length)%3});
+    var idx=rows.length;
+    var cb=(canon&&typeof TL!=='undefined'&&TL[id])?TL[id][0]:null;
+    rows.push({
+      id:id,name:name,canon:canon,rel:10,subject:(seed+idx)%3,
+      bornYear:cb!=null?cb:S.by,
+      talent:acDefaultTalent(id,canon,idx,seed),
+      rank:'student',gradAge:null,gradYear:null,earlyGrad:false,promotions:[]
+    });
   }
   (e.cls||[]).forEach(function(id){if(CHAR[id]&&id!==S.canonId)add(id,CHAR[id].name,1);});
-  for(i=0;rows.length<12;i++){
+  for(var i=0;rows.length<12;i++){
     var first=names[(seed+i)%names.length];
     if(first!==S.name)add('ac_peer_'+i,first+' '+family[(seed+i*3)%family.length],0);
   }
-  return e.school={rows:rows,teacher:family[(seed+7)%family.length],village:vname(S.village),grades:[0,0,0],history:[]};
+  e.school={
+    rows:rows,
+    teacher:family[(seed+7)%family.length],
+    village:vname(S.village),
+    grades:[0,0,0],
+    history:[],
+    alumni:typeof isGraduated==='function'?isGraduated(S):false,
+    lastTickYear:null
+  };
+  return e.school;
 }
 function acLive(p){return !eaMemberDead(p)&&!(S.passed&&S.passed[p.id]!=null&&S.passed[p.id]<=curYear());}
 function acRel(p){return p.canon?((S.npc[p.id]||{}).rel||0):p.rel;}
@@ -22343,13 +22520,121 @@ function acRaise(p,n){
   if(p.canon)obj.met=1;
   obj.rel=clamp((obj.rel||0)+n,-100,100);
 }
+function acPeerRank(id){
+  if(!S||!S.early||!S.early.school||!Array.isArray(S.early.school.rows))return null;
+  var p=S.early.school.rows.find(function(r){return r.id===id;});
+  return p&&p.rank?p.rank:null;
+}
+function acPeerRoll(p,y,salt){
+  return (acHash(String(p.id)+'|'+y+'|'+salt+'|'+(S?S.by:0))%1000)/1000;
+}
+function acAdvancePeerForYear(p,y,silent){
+  if(!p||!acLive(p))return;
+  var pAge=y-(p.bornYear!=null?p.bornYear:S.by);
+  if(pAge<6)return;
+  var genAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.age:8;
+  var failAge=(typeof RANK_RULES!=='undefined'&&RANK_RULES.genin)?RANK_RULES.genin.failAge:10;
+  var atWar=typeof wWarAt==='function'&&!!wWarAt(y);
+  var roll=acPeerRoll(p,y,'adv');
+  var isFriend=acRel(p)>=35;
+  // 1. Graduation (including independent early graduation for talented classmates)
+  if(p.rank==='student'){
+    var earlyChance=0;
+    if(pAge>=6&&pAge<genAge){
+      if(p.talent>=3)earlyChance=pAge===6?(atWar?0.65:0.45):(atWar?0.85:0.75);
+      else if(p.talent===2)earlyChance=pAge===6?(atWar?0.25:0.12):(atWar?0.55:0.4);
+      else if(atWar&&pAge===7)earlyChance=0.2;
+    }
+    var regChance=pAge>=failAge?1:(pAge>=genAge?(0.55+p.talent*0.15):0);
+    if((earlyChance>0&&roll<earlyChance)||(regChance>0&&roll<regChance)){
+      p.rank='genin';
+      p.gradAge=pAge;
+      p.gradYear=y;
+      p.earlyGrad=pAge<genAge;
+      p.promotions.push({rank:'genin',age:pAge,year:y});
+      if(!silent&&(p.earlyGrad||isFriend)){
+        log((p.earlyGrad?'⭐ ':'🎓 ')+'Academy classmate '+p.name+(p.earlyGrad?' graduated early as a Genin at age '+pAge+'!':' graduated as a Genin at age '+pAge+'.'),p.earlyGrad?'good':'info');
+      }
+    }
+    return;
+  }
+  // 2. Subsequent promotions after graduation
+  var yearsSinceGrad=p.gradYear!=null?(y-p.gradYear):Math.max(0,pAge-genAge);
+  var lastPromo=p.promotions.length?p.promotions[p.promotions.length-1]:null;
+  var yearsInRank=lastPromo?(y-lastPromo.year):yearsSinceGrad;
+  if(p.rank==='genin'){
+    var minChuAge=p.earlyGrad?Math.max(7,(p.gradAge||6)+1):9;
+    if(pAge>=minChuAge&&yearsInRank>=1){
+      var chuChance=p.talent>=3?0.42:p.talent===2?0.28:p.talent===1?0.16:0.08;
+      if(atWar)chuChance+=0.1;
+      if(yearsInRank>=4)chuChance+=0.15;
+      if(roll<chuChance){
+        p.rank='chunin';
+        p.promotions.push({rank:'chunin',age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' was promoted to Chūnin (age '+pAge+').','info');
+      }
+    }
+  }else if(p.rank==='chunin'){
+    if(yearsInRank>=2&&pAge>=12){
+      var spChance=p.talent>=3?0.28:p.talent===2?0.18:p.talent===1?0.09:0.03;
+      if(atWar)spChance+=0.06;
+      if(roll<spChance){
+        var nextRk=(p.talent>=3&&pAge>=14&&acPeerRoll(p,y,'jon')<0.55)?'jonin':'spjonin';
+        p.rank=nextRk;
+        p.promotions.push({rank:nextRk,age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' was promoted to '+acRankLabel(nextRk)+' (age '+pAge+').','good');
+      }
+    }
+  }else if(p.rank==='spjonin'){
+    if(yearsInRank>=2&&pAge>=16){
+      var jChance=p.talent>=3?0.35:p.talent===2?0.22:0.1;
+      if(roll<jChance){
+        p.rank='jonin';
+        p.promotions.push({rank:'jonin',age:pAge,year:y});
+        if(!silent&&isFriend)log('🎖️ Former classmate '+p.name+' reached the rank of Jōnin (age '+pAge+').','good');
+      }
+    }
+  }
+}
+function acBackfillPeers(a,targetYear){
+  if(!a||!S)return;
+  acUpgradeSchool(a);
+  var startY=(S.by||0)+6;
+  var fromY=a.lastTickYear!=null?(a.lastTickYear+1):startY;
+  if(fromY>targetYear)return;
+  for(var yr=fromY;yr<=targetYear;yr++){
+    a.rows.forEach(function(p){acAdvancePeerForYear(p,yr,true);});
+  }
+  a.lastTickYear=targetYear;
+}
+function acTickPeers(silent){
+  if(!S||!S.alive||wsOn()||S.village==='village_none')return;
+  var a=acSchool(),y=curYear();
+  if(a.lastTickYear===y)return;
+  if(a.lastTickYear!=null&&a.lastTickYear<y-1){
+    acBackfillPeers(a,y-1);
+  }else if(a.lastTickYear==null&&S.age>6){
+    acBackfillPeers(a,y-1);
+  }
+  a.rows.forEach(function(p){acAdvancePeerForYear(p,y,!!silent);});
+  a.lastTickYear=y;
+  if(typeof isGraduated==='function'&&isGraduated(S))a.alumni=true;
+}
+
 eaClassmate=function(){return pickA(acSchool().rows.filter(acLive));};
 eaPeerRel=acRaise;
-function acTime(a){if(a.year!==curYear()){a.year=curYear();a.used=0;}return (S.rank==='student'?3:1)-a.used;}
+function acTime(a){
+  if(a.year!==curYear()){a.year=curYear();a.used=0;}
+  var isStud=S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S));
+  return (isStud?3:2)-a.used;
+}
 function acDo(index,kind){
   if(!S||!S.alive||wsOn()||S.rank==='child'||S.village==='village_none')return false;
   var a=acSchool(),p=a.rows[index];
-  if(!p||!acLive(p)||acTime(a)<=0||['study','meet'].indexOf(kind)<0||kind==='study'&&S.rank!=='student')return false;
+  var isStud=S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S));
+  if(!p||!acLive(p)||acTime(a)<=0||['study','meet','spar'].indexOf(kind)<0)return false;
+  if(kind==='study'&&!isStud)return false;
+  if(kind==='spar'&&isStud)return false;
   var prev=acRel(p),k=p.subject;
   a.used++;
   if(kind==='study'){
@@ -22358,6 +22643,11 @@ function acDo(index,kind){
     S.stats[stat]=clamp(S.stats[stat]+1,0,100);
     gainXP(20,'Academy practice');acRaise(p,14);
     a.last=acSubjects[k]+' with '+p.name+' · +1 '+STAT_LABEL[stat]+' · +20 XP';
+  }else if(kind==='spar'){
+    var stat2=['intelligence','taijutsu','chakra_control'][k];
+    S.stats[stat2]=clamp(S.stats[stat2]+1,0,100);
+    gainXP(20,'Alumni sparring');acRaise(p,12);
+    a.last='Trained with alumnus '+p.name+' ('+acRankLabel(p.rank)+') · +1 '+STAT_LABEL[stat2]+' · +20 XP';
   }else{
     S.happiness=clamp(S.happiness+4,0,100);acRaise(p,25);
     a.last='You shared lunch with '+p.name+' · +4 happiness';
@@ -22370,15 +22660,39 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   if(b&&!b.disabled&&!modalOn)acDo(+b.getAttribute('data-ac-peer'),b.getAttribute('data-ac-kind'));
 });
 function acCard(){
-  if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank==='child'||(RANK_IDX[S.rank]>2&&!(S.early&&S.early.school)))return '';
-  var a=acSchool(),open=S.rank==='student',left=acTime(a),friends=a.rows.filter(function(p){return acLive(p)&&acRel(p)>=35;});
-  var h='<details class="card"'+(open?' open':'')+'><summary style="cursor:pointer;padding:6px 0"><b>🏫 '+(open?'Academy · Year '+Math.max(1,S.age-5):'Academy alumni')+'</b> · '+a.rows.length+' classmates · '+friends.length+' friends</summary>';
-  h+='<p>'+esc(a.village)+' · Instructor '+esc(a.teacher)+'</p><div class="muted">'+(open?'Graduate from age '+RANK_RULES.genin.age+'. Study with a classmate to prepare for the Chūnin Exam. ':'Meet up with a former classmate. ')+'Free periods left this year · '+left+'<br>Friendship at 35 bond.</div>';
+  if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank==='child')return '';
+  if(typeof repairAcademyState==='function')repairAcademyState(S);
+  var grad=typeof isGraduated==='function'?isGraduated(S):((RANK_IDX[S.rank]||0)>=2);
+  var open=S.rank==='student'&&!grad;
+  var a=acSchool(),left=acTime(a);
+  if(a.lastTickYear==null&&S.age>=6)acBackfillPeers(a,curYear());
+  var friends=a.rows.filter(function(p){return acLive(p)&&acRel(p)>=35;});
+  var grads=a.rows.filter(function(p){return p.rank!=='student';});
+  var earlyGrads=grads.filter(function(p){return p.earlyGrad;});
+  var e=eaS();
+  var gradBadge='';
+  if(grad&&e.gradAge!=null){
+    gradBadge=' · Graduated age '+e.gradAge+(isEarlyGrad(S)?' ⭐ Early graduate':'');
+  }
+  var title=open?('🏫 Academy · Year '+Math.max(1,S.age-5)):('🎓 Academy Alumni');
+  var summary=a.rows.length+' classmates · '+friends.length+' friends'+(grads.length?' · '+grads.length+' graduated'+(earlyGrads.length?' ('+earlyGrads.length+' early)':''):'');
+  var h='<details class="card" data-academy-card="'+(open?'active':'alumni')+'"'+(open?' open':'')+'><summary style="cursor:pointer;padding:6px 0"><b>'+title+'</b> · '+summary+'</summary>';
+  h+='<p>'+esc(a.village)+' · Instructor '+esc(a.teacher)+esc(gradBadge)+'</p>';
+  h+='<div class="muted">'+(open?'Graduate from age '+RANK_RULES.genin.age+' (or early as a prodigy / during war). Study with a classmate to prepare for the Chūnin Exam. ':'Your Academy classmates stay connected as alumni. Catch up or train together. ')+'Free periods left this year · '+left+'<br>Friendship at 35 bond.</div>';
   h+='<p>'+acSubjects.map(function(t,i){return t+' '+a.grades[i];}).join(' · ')+'</p>';
   if(a.last)h+='<p>'+esc(a.last)+'</p>';
   h+=a.rows.map(function(p,i){
     function btn(k,t){return '<button class="btn" data-ac-peer="'+i+'" data-ac-kind="'+k+'" '+(left<=0?'disabled':'')+'>'+t+'</button>';}
-    return '<details style="border-top:1px solid #8885"><summary style="cursor:pointer;padding:11px 0">'+eaMemberLabel(p)+' · '+(acLive(p)?(acRel(p)>=35?'Friend · ':'')+acRel(p):'In memory')+'<br><small class="muted">'+acSubjects[p.subject]+'</small></summary>'+(acLive(p)?((open?btn('study','Study · +14 bond · +20 XP'):'')+btn('meet','Lunch · +25 bond')):'')+'</details>';
+    var live=acLive(p),rel=acRel(p);
+    var rkText=acRankLabel(p.rank);
+    var gradText=p.gradAge!=null?('Graduated age '+p.gradAge+(p.earlyGrad?' ⭐':'')):'In Academy';
+    var trail=(p.promotions&&p.promotions.length>1)?('<br><small class="muted">Career: '+p.promotions.map(function(pr){return acRankLabel(pr.rank)+' ('+pr.age+')';}).join(' → ')+'</small>'):'';
+    var actions='';
+    if(live){
+      if(open)actions=(p.rank==='student'?btn('study','Study · +14 bond · +20 XP'):'')+btn('meet','Lunch · +25 bond');
+      else actions=btn('meet','Lunch · +25 bond')+(p.rank!=='student'?btn('spar','Train together · +12 bond · +20 XP'):'');
+    }
+    return '<details style="border-top:1px solid #8885"><summary style="cursor:pointer;padding:11px 0">'+eaMemberLabel(p)+' · <b>'+esc(rkText)+'</b> · '+(live?(rel>=35?'Friend · ':'')+rel:'In memory')+'<br><small class="muted">'+esc(gradText)+' · '+acSubjects[p.subject]+'</small>'+trail+'</summary>'+actions+'</details>';
   }).join('');
   return h+'</details>';
 }
@@ -22386,12 +22700,19 @@ var acPriorCard=earlyCard;
 earlyCard=function(){return acCard()+acPriorCard();};
 window.earlyCard=earlyCard;
 window.EarlyLife.card=earlyCard;
+window.Academy=window.Academy||{};
+window.Academy.school=acSchool;
+window.Academy.tickPeers=acTickPeers;
+window.Academy.backfillPeers=acBackfillPeers;
+window.Academy.peerRank=acPeerRank;
+window.Academy.card=acCard;
 
 // Each choice advances exactly one persisted stage. Reloading in a final restarts that spar.
 function acPending(){var x=S.early&&S.early.school&&S.early.school.exam;return x&&x.age===S.age&&!x.done?x:null;}
 function acExamButton(){
   var rr=RANK_RULES.chunin,x=acPending(),last=S.early&&S.early.school&&S.early.school.exam;
-  var lock=S.examTried===S.age?'Next attempt at age '+(S.age+1):S.age<rr.minAge?'Age '+rr.minAge+' required':S.level<rr.minLevel?'Reach level '+rr.minLevel:'';
+  var minAge=typeof chuninMinAge==='function'?chuninMinAge(S):rr.minAge;
+  var lock=S.examTried===S.age?'Next attempt at age '+(S.age+1):S.age<minAge?'Age '+minAge+' required':S.level<rr.minLevel?'Reach level '+rr.minLevel:'';
   return act('exam','',(x?'Resume · ':'')+'📝 Chūnin Exam',x?'Trial '+(x.stage+1)+' of 3':lock||'Written paper · Forest · Arena · 1 energy',!x&&!!lock)+(last&&last.done?'<div class="card muted">'+esc(last.report)+'</div>':'');
 }
 function acConclude(x,result){
@@ -22429,7 +22750,8 @@ function acStage(x){
 chuninExam=function(){
   if(!S||!S.alive||wsOn()||S.village==='village_none'||S.rank!=='genin')return;
   var x=acPending();if(x)return acStage(x);
-  if(S.examTried===S.age||S.age<RANK_RULES.chunin.minAge||S.level<RANK_RULES.chunin.minLevel||!useAction())return;
+  var minAge=typeof chuninMinAge==='function'?chuninMinAge(S):RANK_RULES.chunin.minAge;
+  if(S.examTried===S.age||S.age<minAge||S.level<RANK_RULES.chunin.minLevel||!useAction())return;
   var a=acSchool(),peers=a.rows.filter(acLive),friend=peers.find(function(p){return acRel(p)>=35;});
   var enemy=genEnemy('C',{generic:1});
   var rival=peers.find(function(p){return p!==friend&&!(S.team&&S.team.mates||[]).some(function(m){return m.id===p.id;});});
@@ -22911,7 +23233,7 @@ function petitionList(){
 }
 function petitionStart(t){
  var s=petitionState(),y=curYear(),m=mbS();
- if(!S.alive||S.age<12||s.pending||m.forb===y||s.access[t]||!petitionList().includes(t))return false;
+ if(!S.alive||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||s.pending||m.forb===y||s.access[t]||!petitionList().includes(t))return false;
  var elders=cbRows().filter(function(a){return a.role==='Elder';}).slice(0,5);
  if(elders.length<5||!(khIsHead()?khEnsure().ap>0:mbUse()))return false;
  if(khIsHead())khEnsure().ap--;
@@ -22945,7 +23267,7 @@ function petitionStudy(t){
  return tcGrant(t,'The elders open the archive. You learn '+D.techs[t].n+'.','Clan council');
 }
 function petitionOpen(){
- if(!S.alive||S.age<12||S.clan==='clanless'||HEADLESS)return;
+ if(!S.alive||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||S.clan==='clanless'||HEADLESS)return;
  var s=petitionState(),p=s.pending,ch=[],h='';
  function option(label,fn){ch.push({text:label,fn:function(){fn();petitionOpen();}});}
  if(p){
@@ -22984,7 +23306,7 @@ function petitionOpen(){
 }
 mbForb=petitionOpen;
 var petitionClan=mnClanHTML;
-mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&S.age>=12?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
+mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.closest('[data-petition-open]'))petitionOpen();});
 
 // Original techniques live in the save. Enemy pools never draw from this list.

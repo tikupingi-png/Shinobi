@@ -369,7 +369,7 @@
         if(window.CA&&CA.title){role=CA.title(c)||c.role||'';}else role=c.role||'';
         if(!(window.WS&&WS.active())){var kv=kageOf(c.village,yr);if(kv&&kv.c&&kv.c.id===c.id)rank='Kage';}
       }catch(e){role=c.role||'';}
-      if(age<12){rank=acRk('student');}else if(age<15&&tier==='D'){rank=acRk('genin');}
+      var _prk=typeof acPeerRank==='function'?acPeerRank(cid):null;if(_prk&&_prk!=='student'){rank=acRk(_prk);}else if(age<12){rank=acRk('student');}else if(age<15&&tier==='D'){rank=acRk('genin');}
       sta=Math.round((TIER_STAT[tier]||35)*fPow);res=sta;
       basePower=(window.TM&&typeof TM.pl==='function')?acBasePL({cid:cid}):Math.round((TM_TIER[tier]||35)*fPow);
       bond=(S.npc&&S.npc[cid]&&typeof S.npc[cid].rel==='number')?S.npc[cid].rel:0;

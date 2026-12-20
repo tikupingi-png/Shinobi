@@ -115,7 +115,7 @@ function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*m
   Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],t=typeof TL!=='undefined'&&TL[id],c=CHAR[id];
     if(!c||!t||t[1]!==y||!(n.st==='friend'||(n.rel||0)>=40))return;if(S.saved&&S.saved[id]!=null)return;if(S.killed&&S.killed[id]!=null&&S.killed[id]<y)return;wHurt(35);log('🕯️ Your friend '+c.name+' fell during the '+w.n+'.','bad');});
 }
-function wGraduate(w){if(S.rank!=='student')return false;S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
+function wGraduate(w){if(S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return false;if(typeof graduatePlayer==='function')return graduatePlayer({reason:'war',warEarly:true,why:'With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.'});S.war.early=1;promote('genin','With the '+w.n+' raging, the Academy graduates you early at age '+S.age+'.');S.examTried=0;return true;}
 function wEarlyOffer(w,y){S.war.offer=y;wQ({title:'🏫 Graduate early?',tag:w.n,text:'The '+w.n+' needs every shinobi. The Academy offers to graduate you now, at age '+S.age+', instead of at '+RANK_RULES.genin.age+'.',
   choices:[{text:'Graduate early',fn:function(){wGraduate(w);}},{text:'Stay in the Academy',fn:function(){log('🏫 You stay in the Academy a while longer.','info');}}]});}
 /* ---- Kage decisions: any player holding their village's Kage seat; saved in S.wars[id] ---- */
@@ -157,7 +157,7 @@ function warsYear(){
   if(st.on!==w.n){st.on=w.n;log('⚔️ Year '+y+': the '+w.n+' breaks out.','bad');}
   else log('⚔️ Year '+y+': the '+w.n+' goes on (year '+(y-w.s+1)+' of '+(w.e-w.s+1)+').','bad');
   if(wIsHokage()){var o=wOv(w.id);if(!o||o.dy!==y)wOfferDecision(w,y);w=wWarAt(y)||w;} // a headless pick may already have changed the end year
-  if(S.rank==='student'&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
+  if(S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S))&&S.age>=6&&S.age<RANK_RULES.genin.age&&st.offer!==y)wEarlyOffer(w,y); // spec: during war you can graduate early
   wCasualties(w,y);
   if(S.alive&&RANK_IDX[S.rank]>=2&&st.ev!==y&&R()<0.75*(typeof wyBoost==='function'?wyBoost():1)){st.ev=y;wEvent(w,y,wParticipants(y,S.village));}
 }

@@ -406,7 +406,7 @@ cvAdd({id:'cp_auto',ok:function(){return kpList(S).length>=2;},build:function(){
 /* law effects */
 function cvLawYear(){if(!S||!S.cv)return;var L=cvLaws(),cp=cvCP(),w=cvW(),war=cvAtWar(),y=curYear();
   if(war&&L.early&&w&&w.forces)w.forces.genin+=10;
-  if(war&&L.early&&S.rank==='student'&&S.age>=6&&typeof promote==='function'){promote('genin','Wartime law: the Academy graduates you early and sends you to the war.');}
+  if(war&&L.early&&S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S))&&S.age>=6){if(typeof graduatePlayer==='function')graduatePlayer({reason:'law',warEarly:true,why:'Wartime law: the Academy graduates you early and sends you to the war.'});else if(typeof promote==='function')promote('genin','Wartime law: the Academy graduates you early and sends you to the war.');}
   if(war&&L.conscript&&w&&w.forces){w.forces.chunin+=Math.round(w.forces.chunin*0.05);w.forces.jonin+=Math.round(w.forces.jonin*0.05);kpList(S).forEach(function(id){if(typeof kpAdd==='function')kpAdd(id,-1,'Conscription');});}
   // the Uchiha get a real voice for 3+ years before the coup: the coup never takes shape
   if(cp.uchiha==='voice'&&y<68&&y>=(cp.uSince||y)+3&&S.arc&&S.arc.prev&&!S.arc.prev[70]&&S.village==='village_konoha'){var k=S.kp&&S.kp.clans&&S.kp.clans.clan_uchiha;

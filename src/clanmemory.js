@@ -81,7 +81,7 @@ function cbAct(id){
   var b=cbBook(),y=curYear(),msg;
   if(id==='duel')return p4overthrow();
   if(id==='vote'){
-    if(khIsHead()||b.used.vote===y||b.votes>=12||S.age<12||S.clanStanding<40||!useAction())return false;
+    if(khIsHead()||b.used.vote===y||b.votes>=12||(S.age<12&&(RANK_IDX[S.rank]||0)<2)||S.clanStanding<40||!useAction())return false;
     b.used.vote=y;b.votes++;S.clanStanding=clamp(S.clanStanding+2,0,100);
     msg='An elder endorsed you. Clan standing +2.';
   }else{

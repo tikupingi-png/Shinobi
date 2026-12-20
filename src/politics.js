@@ -326,7 +326,7 @@ function politicsYear(){
   if(S.clan!=='clanless')S.clanStanding=clamp(S.clanStanding+(p4has(S,'clan_head')?1:0)+(S.clanStanding>55&&R()<0.25?-1:S.clanStanding<45&&R()<0.25?1:0),0,100);
   if(p4lead(S)||S.rank==='kage'){var stip=S.rank==='kage'?8000:3000;S.ryo+=stip;}
   p4seatTick();
-  if(S.age<12)return;
+  if(S.age<12&&(RANK_IDX[S.rank]||0)<3)return;
   // Special Jōnin selection
   if(p4canSpJonin(S).ok&&y>=p.sjNext&&R()<0.5){p.sjNext=y+3;var t=p4top(S);
     queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',

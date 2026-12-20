@@ -1,5 +1,5 @@
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.171';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.172';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -34,7 +34,7 @@ function importSave(txt){ // returns true or an error message
   var o;try{o=JSON.parse(String(txt||'').trim());}catch(e){return 'That is not a valid save file.';}
   var s=o&&o.save?o.save:o; if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'That file is not a Shindai save.';
   if(S&&S.alive&&!confirm('Replace the life in this slot with '+s.name+'?'))return 'Cancelled.';
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){return 'Could not save: '+e.message;}
+  try{if(typeof repairAcademyState==='function')repairAcademyState(s);localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch(e){return 'Could not save: '+e.message;}
   return true;
 }
 /* ----- life timeline: milestones kept forever (the log keeps only the last 400 lines) ----- */
@@ -56,7 +56,7 @@ var _qolQM=queueModal; queueModal=function(m){if(QOL.skip&&m&&m.build===buildAge
 function ageToNext(){
   if(!S||!S.alive||modalOn)return;
   var snap=ysSnap(),rk=S.rank,n=0;QOL.skip=true;
-  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||S.age===6||S.age===12)break;}}finally{QOL.skip=false;}
+  try{while(n<15&&S.alive){ageUp();n++;if(modalOn||modalQ.length||S.rank!==rk||!S.alive||(S.age===6&&!(typeof isGraduated==='function'&&isGraduated(S)))||(S.age===RANK_RULES.genin.age&&S.rank==='student'))break;}}finally{QOL.skip=false;}
   if(!S.alive){render();return;}
   YS=snap; // the summary covers every skipped year
   var sum={build:function(){var m=buildAgeSummary();if(m){m.title=n>1?'⏩ '+n+' years passed (age '+(S.age-n)+' → '+S.age+')':m.title;}return m;}};

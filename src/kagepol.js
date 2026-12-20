@@ -62,7 +62,7 @@ function kpCoup(k,id,y){var c=k.clans[id];k.coup=y;c.warn=null;
       if(Object.keys(k.seats).length<KP_MAXSEAT){k.seats[id]=1;c.r.push({t:'Holds a council seat',d:12,p:1});}log('🏯 You negotiated with the '+cname(id)+' clan and calmed the hall.','info');}},
     {text:'Step down',fn:function(){log('🏯 You yield the hat rather than spill village blood.','info');if(window.P4)P4.stepDown();}}]});}
 function kpYear(){
-  if(!S||!S.alive)return;var k=kpEnsure(S);if(!k||S.age<12)return;var y=curYear();k.ap=KP_AP;k.apY=y;
+  if(!S||!S.alive)return;var k=kpEnsure(S);if(!k||(S.age<12&&(RANK_IDX[S.rank]||0)<2))return;var y=curYear();k.ap=KP_AP;k.apY=y;
   Object.keys(k.clans).forEach(function(id){var c=k.clans[id];
     if(c.def){if(y-c.def>=4){c.def=0;c.sup=25;c.r=[{t:'Returned after years apart',d:5,p:0}];}else c.sup=0;return;}
     var t=50+(k.seats[id]?8:0);if(c.sup>t+2)c.sup-=2;else if(c.sup<t-2)c.sup+=2;else c.sup=t;if(k.seats[id])c.sup=clamp(c.sup+1,0,100);

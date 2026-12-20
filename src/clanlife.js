@@ -8,7 +8,7 @@
      🎎 festivals and ceremonies (once a year), 🧒 mentoring clan kids, 🗡️ quietly plotting against the head (a later challenge is easier). */
 var MB_RK=['Member','Trusted','Elder','Heir'],MB_RK_I=['🏠','🤝','🧓','👑'],MB_SHELF=['DC','BA','S','S'];
 var MB_FORB={clan_uzumaki:['tq_uzumaki_reaper_death_seal'],clan_sarutobi:['tq_sarutobi_reaper_pact'],clan_shimura:['tq_shimura_cursed_seal_of_sealing'],clan_senju:['tq_senju_multi_shadow_clone'],clan_chinoike:['tq_chinoike_blood_oath']};
-function mbOn(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!khIsHead()&&S.age>=12);}
+function mbOn(){return !!(S&&S.alive&&S.clan&&S.clan!=='clanless'&&CLAN[S.clan]&&!khIsHead()&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2));}
 function mbS(){if(!S)return null;var m=S.mb;if(!m||typeof m!=='object')m=S.mb={rk:0,ms:0,plot:0};var y=curYear();if(m.apY!==y){m.apY=y;m.ap=3;}return m;}
 function mbStand(){return typeof S.clanStanding==='number'?S.clanStanding:50;}
 function mbCs(d){S.clanStanding=clamp(mbStand()+d,0,100);}

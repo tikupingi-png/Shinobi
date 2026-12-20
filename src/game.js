@@ -424,7 +424,7 @@ function nextRankInfo(){ // {text, parts:[{t,ok}]} for the main screen
   if(!S.alive)return null;
   if(r==='child')return {text:'The Academy opens at age 6.',parts:[]};
   if(r==='student'){rr=RANK_RULES.genin;pts.push({t:'Age '+Math.min(S.age,rr.age)+'/'+rr.age,ok:S.age>=rr.age});return {text:rr.text,parts:pts};}
-  if(r==='genin'){rr=RANK_RULES.chunin;lv(rr.minLevel);pts.push({t:'exam',ok:false});return {text:rr.text,parts:pts};}
+  if(r==='genin'){rr=RANK_RULES.chunin;var _cma=typeof chuninMinAge==='function'?chuninMinAge(S):rr.minAge;lv(rr.minLevel);pts.push({t:'exam',ok:false});return {text:_cma<rr.minAge?'Chūnin: reach level '+rr.minLevel+' and pass the Chūnin Exam (early-graduate eligible)':rr.text,parts:pts};}
   if(r==='chunin'||r==='spjonin'){rr=RANK_RULES.jonin;lv(rr.minLevel);pts.push({t:'Missions '+Math.min(missionTotal(),rr.missions)+'/'+rr.missions,ok:missionTotal()>=rr.missions});var jm=jonMerit();pts.push({t:'Merit: A/S '+Math.min(jm.as,rr.meritAS)+'/'+rr.meritAS+' or war '+Math.min(jm.war,rr.meritWar)+'/'+rr.meritWar,ok:jm.ok});return {text:rr.text,parts:pts};}
   if(r==='jonin'){rr=RANK_RULES.kage;lv(rr.minLevel);pts.push({t:'Rep '+Math.min(Math.round(S.rep),rr.rep)+'/'+rr.rep,ok:S.rep>=rr.rep});return {text:rr.text,parts:pts};}
   return {text:'You lead '+vname(S.village)+'. Keep your people safe.',parts:[]};
@@ -504,11 +504,11 @@ function ageUp(){
   famYear();
   if(window.earlyFamily)earlyFamily();
   // phases
-  if(S.age===6){S.rank='student';log(wsOn()?'⚔️ You are old enough to follow the clan to the battlefield. You are now a Battlefield Initiate.':'🏫 You entered the Ninja Academy.','info');}
+  if(S.age===6&&S.rank==='child'&&!(typeof isGraduated==='function'&&isGraduated(S))){S.rank='student';log(wsOn()?'⚔️ You are old enough to follow the clan to the battlefield. You are now a Battlefield Initiate.':'🏫 You entered the Ninja Academy.','info');}
   if(window.earlyAcademy)earlyAcademy();
   if(S.rank==='student')gainXP(PROG.academyXP(),wsOn()?'clan war training':'Academy lessons');
   else if(RANK_IDX[S.rank]>=2)gainXP(PROG.yearXP(),'a year of service');
-  if(S.age>=RANK_RULES.genin.age&&S.rank==='student')graduation();
+  if(S.age>=RANK_RULES.genin.age&&S.rank==='student'&&!(typeof isGraduated==='function'&&isGraduated(S)))graduation();
   checkPromotions();
   yearlyAwakening();
   // events
@@ -550,10 +550,10 @@ function buildAgeSummary(){
   return {title:'📅 Age '+a.age+' — your year',html:h,choices:[{text:'Continue'}]};
 }
 function graduation(){
-  if(!S||!S.alive||S.rank!=='student')return;
+  if(!S||!S.alive||S.rank!=='student'||(typeof isGraduated==='function'&&isGraduated(S)))return;
   if(window.earlyAcademyExam){earlyAcademyExam(false);return;}
   var score=(S.stats.ninjutsu+S.stats.taijutsu+S.stats.intelligence+S.stats.chakra_control)/4+ri(-10,15);
-  if(score>=30||S.age>=RANK_RULES.genin.failAge){promote('genin','You passed the graduation exam and received your forehead protector.');S.examTried=0;}
+  if(score>=30||S.age>=RANK_RULES.genin.failAge){if(typeof graduatePlayer==='function')graduatePlayer({reason:'exam',why:'You passed the graduation exam and received your forehead protector.'});else{promote('genin','You passed the graduation exam and received your forehead protector.');S.examTried=0;}}
   else log('You failed the Academy graduation exam. Try again next year.','bad');
 }
 function famDeath(f){
@@ -730,7 +730,7 @@ function mission(rk,pre){ // pre: the briefing the player accepted (fight + enem
   save(); render();
 }
 function chuninExam(){
-  if(S.rank!=='genin'||S.age<RANK_RULES.chunin.minAge){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
+  var _cma=typeof chuninMinAge==='function'?chuninMinAge(S):RANK_RULES.chunin.minAge;if(S.rank!=='genin'||S.age<_cma){toast('Genin only');return;} if(S.level<RANK_RULES.chunin.minLevel){toast('Reach level '+RANK_RULES.chunin.minLevel+' first');return;} if(S.examTried===S.age){toast('Once per year');return;} if(!useAction())return;
   S.examTried=S.age;
   for(var mi=0;mi<2;mi++){var mp=meetPool(function(x){return x.village===S.village||x.tier==='A'||x.tier==='B';});if(mp.length)meetChar(pickA(mp).id,'Chūnin Exam');}
   var sc=power()+ri(-12,12)+(S.flags.chuEligible?6:0);
@@ -850,6 +850,7 @@ function fixTimeline(s){
       if(!n.mt){delete s.npc[id];}});
     var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
+    if(typeof repairAcademyState==='function')repairAcademyState(s);
   }finally{S=keep;}
   return s;
 }
