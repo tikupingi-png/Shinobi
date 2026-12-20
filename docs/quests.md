@@ -2,6 +2,24 @@
 
 Quests are a release requirement for Shindai. Design 100 core quests per timeline, expanded by 5 to 10 sub-quests per major character questline to roughly 500 quests per timeline (see Timeline size and rollout). This plan outlines the first 50 core Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
 
+## Master Quest Blueprint Index (700 Core Quests Across All 7 Timelines)
+
+Every playable start timeline in Shindai now has a complete, implementation-ready **100-quest master blueprint** plus **5–10 connected sub-quests per major character arc** (scaling to ~500 quests per timeline) and **real character portrait cards** on the Quest Board & Quest Journal (for example, Tobirama's portrait on a Tobirama mission, Shisui's portrait on a Shisui mission, Tsunade's portrait on a Tsunade mission) in the locked-in **dark, high-contrast, glowing-aura** portrait style.
+
+- **UI, Data Schema & Portrait Manifest:** [Quest Selection UI & Real Portrait System](quests/PORTRAITS-AND-UI.md)
+- [`docs/quests/CHARACTER-ARCS-AND-AWAKENINGS.md`](quests/CHARACTER-ARCS-AND-AWAKENINGS.md) — 8 flagship character questlines (80 connected sub-quests, 5+ decisions each, including the Shisui training ANBU ambush Sharingan awakening) + 18 dynamic mid-quest awakenings (`AWK-01..18`).
+- [`docs/quests/QUEST-ENGINE-SPEC.md`](quests/QUEST-ENGINE-SPEC.md) — Technical module/build plan, `S.quests` & `S.qCredits` save schema, `src/worldmap.js` scroll markers, portrait resolver, Quest Credits economy, and 10-suite Playwright smoke spec.
+- [`docs/quests/WORLD-MAP-AND-LANDMARKS.md`](quests/WORLD-MAP-AND-LANDMARKS.md) — All 21 `WR` regions, 32 era-evolving landmarks across all 7 timelines, travel energy & scroll-marker rules, and 58 repeatable & era-adaptive quest-board jobs.
+- **Timeline 01 — Warring States (`ws`, KY -30..0):** [100-Quest Blueprint](quests/01-warring-states.md)
+- **Timeline 02 — Founding of Konoha (`found`, KY 0..16):** [100-Quest Blueprint](quests/02-founding.md)
+- **Timeline 03 — First Shinobi World War (`ww1`, KY 16..35):** [100-Quest Blueprint](quests/03-first-war.md)
+- **Timeline 04 — Second Shinobi World War (`ww2`, KY 24..51):** [100-Quest Blueprint](quests/04-second-war.md)
+- **Timeline 05 — Third Shinobi World War (`war3`, KY 52..62):** [100-Quest Blueprint](quests/05-third-war.md)
+- **Timeline 06 — Uchiha Massacre Era (`mass`, KY 58..73):** [100-Quest Blueprint](quests/06-uchiha-massacre.md) *(includes Shisui's 10-part arc & live mid-quest Sharingan awakening during the Root/ANBU training ambush)*
+- **Timeline 07 — Naruto Era (`naruto`, KY 62..80+):** [100-Quest Blueprint](quests/07-naruto-era.md)
+
+---
+
 ## Journal, events, and follow-ups
 
 A quest begins through the journal, a person, or a marked location. An event occurs through ordinary aging or a change in the world. A pop-up is how the game presents an important moment. A quest can schedule a later event or become available after one. Each story beat has a single owner so the old age-up event cannot replay a scene already handled by a quest.

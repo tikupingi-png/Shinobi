@@ -55,3 +55,19 @@ Give story quests multiple meaningful choices. A decision can change the next ob
 For Shisui's questline, saving him could unlock *A Place to Return To*, where he asks for help deciding whether to return to the village. If he dies and leaves you an eye, a different follow-up could have Itachi ask what Shisui wanted you to do with it. An age-up event can later show how the clan reacts to your decision.
 
 Abilities can also unlock in the middle of an active quest. For example, an eligible Uchiha training with Shisui is ambushed by ANBU or Root. Killing their first enemy can awaken the Sharingan mid-scene: it feels like thousands of small animals crawling behind your eyes, then everything turns sharp and red. The awakening changes the rest of that quest. It adds new choices, Shisui and the attackers react, and the fight can turn or open an escape, capture, or mercy branch. The journal records the trigger and witnesses, and later sub-quests follow from it. Bloodline eligibility still applies, and the same awakening is never awarded twice. See *Mid-quest awakenings and unlocks* in `docs/quests.md`.
+
+## Complete Timeline Blueprints & Real Character Portrait Cards
+
+The full 7-timeline quest catalog (700 core quests + 5–10 sub-quest character arcs) and the mobile-first Quest Board / Quest Journal real-portrait card specification (dark, high-contrast, glowing-aura close-ups such as Tobirama's portrait on a Tobirama mission) are documented in:
+
+- [Quest Selection UI & Real Portrait System](quests/PORTRAITS-AND-UI.md)
+- [`docs/quests/CHARACTER-ARCS-AND-AWAKENINGS.md`](quests/CHARACTER-ARCS-AND-AWAKENINGS.md) — 8 flagship character questlines (80 connected sub-quests, 5+ decisions each, including the Shisui training ANBU ambush Sharingan awakening) + 18 dynamic mid-quest awakenings (`AWK-01..18`).
+- [`docs/quests/QUEST-ENGINE-SPEC.md`](quests/QUEST-ENGINE-SPEC.md) — Technical module/build plan, `S.quests` & `S.qCredits` save schema, `src/worldmap.js` scroll markers, portrait resolver, Quest Credits economy, and 10-suite Playwright smoke spec.
+- [`docs/quests/WORLD-MAP-AND-LANDMARKS.md`](quests/WORLD-MAP-AND-LANDMARKS.md) — All 21 `WR` regions, 32 era-evolving landmarks across all 7 timelines, travel energy & scroll-marker rules, and 58 repeatable & era-adaptive quest-board jobs.
+- [01 — Warring States (`ws`)](quests/01-warring-states.md)
+- [02 — Founding of Konoha (`found`)](quests/02-founding.md)
+- [03 — First Shinobi World War (`ww1`)](quests/03-first-war.md)
+- [04 — Second Shinobi World War (`ww2`)](quests/04-second-war.md)
+- [05 — Third Shinobi World War (`war3`)](quests/05-third-war.md)
+- [06 — Uchiha Massacre Era (`mass`)](quests/06-uchiha-massacre.md)
+- [07 — Naruto Era (`naruto`)](quests/07-naruto-era.md)
