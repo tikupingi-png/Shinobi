@@ -1734,7 +1734,7 @@ function eraName(y){var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];
 function charAliveIn(c,y){return canonAlive(c,y);}
 function charAgeIn(c,y){var t=TL[c.id||c];return t?y-t[0]:null;}
 /* meetable: alive that year and old enough to be a person you can talk, fight or befriend (7+) */
-function charMeetable(c,y){y=y==null?curYear():y;var id=c&&c.id?c.id:c,t=TL[id];if(!t)return false;return y>=t[0]+7&&canonAlive(id,y);}
+function charMeetable(c,y){y=y==null?curYear():y;var id=c&&c.id?c.id:c,t=TL[id];if(!t)return false;if(window.WLEDGER&&window.WLEDGER.isDead(id,y))return false;return y>=t[0]+7&&canonAlive(id,y);}
 function whCanonEvOK(e){ // canon events naming a Kage hold only while the saved history agrees (e.g. Minato as Fourth, Hiruzen as Third)
   if(!e.v||!whDiv(e.v))return true;var m=String(e.t).match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)/);if(!m)return true;
   var L=(P4.wh.line(e.v)||[]).filter(function(x){return x.t&&x.t.indexOf(m[1]+' '+m[2])===0;});
@@ -1840,6 +1840,7 @@ function newLife(o){
   log('Chakra nature leaning: '+S.nature+'.','info');
   if(c.rival&&c.rival.clan){var _ro=(S.by<0||/simulator-original|the sim ties/i.test(c.rival.origin||''))?'':(' '+c.rival.origin);log('Your clan has a bitter feud with the '+cname(c.rival.clan)+'.'+_ro,'bad');}
   if(window.earlyBirth)earlyBirth();
+  if(window.WLEDGER)window.WLEDGER.ensure(S);
   save(); render();
 }
 function surname(){return S.clan==='clanless'?'':CLAN[S.clan].name;}
@@ -2182,7 +2183,8 @@ function graduation(){
   else log('You failed the Academy graduation exam. Try again next year.','bad');
 }
 function famDeath(f){
-  f.alive=false; S.happiness=clamp(S.happiness-ri(10,25),0,100); S.trauma=Math.max(S.trauma,f.rel);
+  f.alive=false; f.deadYear=curYear(); f.deadCause=f.age>65?'old age':'killed on a mission'; S.happiness=clamp(S.happiness-ri(10,25),0,100); S.trauma=Math.max(S.trauma,f.rel);
+  if(window.WLEDGER)window.WLEDGER.recordDeath(f,{year:curYear(),cause:f.deadCause,source:'family',killer:'natural'});
   log('🕯️ Your '+f.role.toLowerCase()+' '+f.name+' died'+(f.age>65?' of old age.':' on a mission.'),'bad');
   if(f.mk&&S.mk)emsOffer(f);
 }
@@ -2371,7 +2373,7 @@ var REL_PTS=6;
 function relLeft(){return S.rp==null?REL_PTS:S.rp;}
 function useRel(){if(!S.alive)return false;if(relLeft()<=0){toast('No relationship actions left this year. Age up!');return false;}S.rp=relLeft()-1;return true;}
 /* ---- tl2: hard canon timeline. ONE helper decides whether a canon character exists in a year; every picker goes through it. ---- */
-function canonAlive(id,y){y=y==null?curYear():y;var t=TL[id&&id.id?id.id:id];return !!t&&y>=t[0]&&y<=t[1];}
+function canonAlive(id,y){y=y==null?curYear():y;var cid=id&&id.id?id.id:id,t=TL[cid];if(!t)return false;if(window.WLEDGER&&window.WLEDGER.isDead(cid,y))return false;if(S&&S.killed&&S.killed[cid]!=null&&S.killed[cid]<=y)return false;return y>=t[0]&&y<=t[1];}
 /* ---- Release A: shared canon character picker (pickCanon) for all systems ---- */
 var PC_TIER_ORD={D:0,C:1,B:2,A:3,S:4};
 function pickCanon(opts){
@@ -2466,16 +2468,18 @@ function meetPool(pred){var y=curYear();return D.chars.filter(function(x){return
 function fixTimeline(s){
   if(!s)return s; var keep=S; S=s; try{
     var y=curYear(); s.npc=s.npc||{}; s.passed=s.passed||{};
+    if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);
     var pre=s.tlv!==1; // save from before the hard timeline (ph1b 'met' flags, no meeting records)
     Object.keys(s.npc).forEach(function(id){var n=s.npc[id],c=CHAR[id];
       if(!c){delete s.npc[id];return;}
       var oldMet=pre&&!!n.met&&!n.mt; // people you had already met before tl2 count as met
       if(oldMet&&canonAlive(id,y))n.mt={how:'before the timeline update',y:y};
-      if(!canonAlive(id,y)){if((n.mt||oldMet)&&TL[id]&&y>TL[id][1])s.passed[id]={name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:n.mt?n.mt.y:y,rel:n.rel};delete s.npc[id];return;}
+      if(!canonAlive(id,y)){var _drec=window.WLEDGER?window.WLEDGER.getDeath(id,s):null;if((n.mt||oldMet)&&((TL[id]&&y>TL[id][1])||_drec))s.passed[id]=s.passed[id]||{name:c.name,how:n.mt?n.mt.how:'before the timeline update',y:_drec?_drec.year:(n.mt?n.mt.y:y),rel:n.rel,cause:_drec?_drec.cause:''};delete s.npc[id];return;}
       if(!n.mt){delete s.npc[id];}});
     var p=s.partner; if(p&&p.charId&&!canonAlive(p.charId,y)&&p.alive){p.alive=false;p.status='widowed';}
     if(s.tlv!==1)s.tlv=1;
     if(typeof repairAcademyState==='function')repairAcademyState(s);
+    if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);
   }finally{S=keep;}
   return s;
 }
@@ -7766,7 +7770,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.179';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.180';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -7801,7 +7805,7 @@ function importSave(txt){ // returns true or an error message
   var o;try{o=JSON.parse(String(txt||'').trim());}catch(e){return 'That is not a valid save file.';}
   var s=o&&o.save?o.save:o; if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'That file is not a Shindai save.';
   if(S&&S.alive&&!confirm('Replace the life in this slot with '+s.name+'?'))return 'Cancelled.';
-  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){return 'Could not save: '+e.message;}
+  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){return 'Could not save: '+e.message;}
   return true;
 }
 /* ----- life timeline: milestones kept forever (the log keeps only the last 400 lines) ----- */
@@ -8122,11 +8126,23 @@ function socEmoChip(e){return '<span class="chip emo emo-'+e+'">'+FACE_EMO_LABEL
 function socRomanceOK(x){return typeof courtable==='function'&&courtable(x);}
 function socFam(id){return S.family.filter(function(f){return f.id===id;})[0];}
 function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
-  var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
+  var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;
+  var _deadKey=kind==='c'?id:(who.charId||who.id);
+  if((kind==='f'&&!who.alive)||(window.WLEDGER&&window.WLEDGER.isDead(_deadKey))){
+    var _drec=window.WLEDGER?window.WLEDGER.getDeath(_deadKey):null;
+    var _dp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:true}):'';
+    var _dh='<div class="soc-h">'+_dp+'<div><b>'+esc(who.name)+'</b><div class="muted">🕯️ Deceased'+(_drec&&_drec.year!=null?' · Year '+_drec.year:'')+(_drec&&_drec.cause?' · '+esc(_drec.cause):'')+'</div></div></div><div class="muted" style="margin-top:8px">The dead do not answer. Their passing is recorded permanently in the world ledger.</div>';
+    queueModal({title:'🕯️ '+who.name,html:_dh,choices:[{text:'Close'}]});
+    return;
+  }
+  var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
   var acts=SOC_ACTS.filter(function(a){if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
   var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
-  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+
+  var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(kind==='c'?id:(who.charId||who.id)):[];
+  var _wlVen=S&&S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[kind==='c'?id:(who.charId||who.id)];
+  var _wlBox=(_wlVen&&_wlVen.active||_wlRx.length)?('<div class="card" style="margin:6px 0;padding:8px;border-color:rgba(217,83,79,.4);font-size:12px">'+(_wlVen&&_wlVen.active?'<div style="color:var(--bad);font-weight:700">🩸 Active Vendetta: '+esc(_wlVen.reason)+'</div>':'')+(_wlRx.length?'<div class="muted" style="margin-top:2px">“'+esc(_wlRx[_wlRx.length-1].line)+'”</div>':'')+'</div>'):'';
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_wlBox+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -8135,6 +8151,8 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
 function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court')?'none':'rel';}
 function socAct(kind,id,a){
   if(!S||!S.alive)return;
+  var _who0=kind==='c'?CHAR[id]:socFam(id);
+  if(_who0&&((kind==='f'&&!_who0.alive)||(window.WLEDGER&&window.WLEDGER.isDead(kind==='c'?id:(_who0.charId||_who0.id))))){toast(_who0.name+' is deceased.');return;}
   if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend')socSet(n0,n0.rel>=30?'happy':'neutral');if(a==='rival')socSet(n0,'angry');return;}
   if(kind==='c'&&a==='court'){courtChar(id);return;}
   var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,nm=who.name.split(' ')[0],line='',hk=(kind==='c'&&who.hooks)||{};
@@ -14325,6 +14343,7 @@ var _bbKS=ksKill;ksKill=function(c,o){var r=_bbKS.apply(this,arguments);try{var 
     var cid=o.cid,ch=cid&&CHAR[cid],v=en.v||(ch&&ch.village)||'',g=o.rk||en.tier||'B',kg=false;
     try{if(ch){var kv=kageOf(ch.village,curYear());kg=!!(kv&&kv.c&&kv.c.id===cid);}}catch(e){}if(kg)g='K';
     if(cid)bbS().e['c:'+cid]={k:'kill',y:curYear()};
+    if(window.WLEDGER&&(cid||en.name))window.WLEDGER.recordDeath(cid||en.name,{name:en.name||(ch&&ch.name)||cid,year:curYear(),cause:o.vic==='civ'?'Murdered civilian':o.vic==='ally'?'Murdered ally':'Slain in combat',source:'combat',killer:'player',village:v,tier:g});
     if(o.vic!=='foe'){bbS().cr=(bbS().cr||0)+1;bbDeed('🩸 Murdered '+(en.name||'someone')+(o.vic==='civ'?', a civilian':', an ally'),S.village,o.vic==='civ'?40000:60000);return r;}
     if(v&&v!=='village_none'&&v!==S.village)bbDeed('🗡️ Killed '+(en.name||'a shinobi')+' of '+vname(v)+(kg?' — their Kage':''),v,kg?1500000:bbVal(g));
     else bbDeed('🗡️ Killed '+(en.name||'a shinobi')+(ch&&ch.village==='village_none'?' (a rogue)':''),'',0);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
@@ -14363,7 +14382,10 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   D.chars.forEach(function(c){if(c.village===S.village&&!(typeof srkRogue==='function'&&srkRogue(c)))return;var a=charAgeIn(c,y);if(a==null||a<16)return;if('ABS'.indexOf(c.tier)<0&&!(typeof srkRogue==='function'&&srkRogue(c)))return;
     var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':(c.role||'').split(',')[0]]};
     if(e.g==='K')e.tags.push('Kage');var rec=b.e[e.id];
-    if(S.killed&&S.killed[c.id]!=null)e.dead={y:S.killed[c.id],by:'you'};else if(!canonAlive(c.id,y)){var t=TL[c.id];if(t&&(t[0]+16>y||(t[1]<999&&t[1]<(S.by||0))))return;e.dead={y:t&&t[1]<999?Math.min(t[1],y):y,by:'canon'};}
+    var _wlD=window.WLEDGER?window.WLEDGER.getDeath(c.id):null;
+    if(_wlD)e.dead={y:_wlD.year,by:_wlD.killer==='player'?'you':(_wlD.killer||'unknown')};
+    else if(S.killed&&S.killed[c.id]!=null)e.dead={y:S.killed[c.id],by:'you'};
+    else if(!canonAlive(c.id,y)){var t=TL[c.id];if(t&&(t[0]+16>y||(t[1]<999&&t[1]<(S.by||0))))return;e.dead={y:t&&t[1]<999?Math.min(t[1],y):y,by:'canon'};}
     if(typeof srkCaptive==='function'&&srkCaptive(c.id))e.cap=(srkCaptive(c.id).y||y);else if(rec&&rec.k==='cap'&&!e.dead)e.capWas=rec.y;
     add(e);});
   /* rivals (warmode) and S-rank enemies of past fights */
@@ -14461,6 +14483,7 @@ function bbWinModal(e,en){var nm=e.n+(e.ep?' '+e.ep:''),prot=bbProt(e),ch=[];
   return {title:'📕 '+nm+' is beaten',tag:'Bingo book · '+bbGN(e.g),text:nm+' lies at your feet. The bounty is '+fmt(e.b)+' ryō, dead or alive.'+(prot?'\n🔒 '+nm+' must survive for now. You can only take them alive or let them go.':''),choices:ch};}
 function bbKill(e,en){ksEnsure();var c={spec:{enemy:en,title:'📕 Bounty hunt'},lethal:true,res:'win'},o={en:en,cid:en.cid||null,ko:null,ctx:en.wtKey?'war':'mission',vic:'foe',rk:e.g==='K'?'S':e.g,only:false};
   ksKill(c,o);var b=bbS(),kq=e.kind==='key'&&!en.wtKey?bbKey(e):null;if(kq&&!kq.q.dead)kq.q.dead=curYear();if(!b.e[e.id])b.e[e.id]={k:'kill',y:curYear()};if(e.kind==='rival'||!en.cid&&!en.wtKey){b.e[e.id].k='kill';b.e[e.id].y=curYear();try{(S.rivals||[]).forEach(function(r){if('r:'+(r.id||r.name)===e.id){r.dead=curYear();r.by='you';r.done=1;}});}catch(x){}}
+  if(window.WLEDGER)window.WLEDGER.recordDeath(e.cid||e.n,{name:e.n,year:curYear(),cause:'Eliminated for Bingo Book bounty',source:'bingo',killer:'player',village:e.v||'',tier:e.g||''});
   bbPay(e,1,'kill');save();}
 function bbCapture(e,en){var b=bbS(),y=curYear(),kq=e.kind==='key'?bbKey(e):null;
   if(e.cid&&CHAR[e.cid]&&typeof srkCapture==='function'&&!kq){srkCapture(e.cid);}
@@ -23536,40 +23559,86 @@ skillsTab = function () {
       '<div class="skill-paths"><button id="story154">Story trials</button><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>');
 };
 
-/* ---------- Canon Character Portraits (v0.5.174) ----------
+/* ---------- Canon Character Portraits (v0.5.174 + Rogue/WS Expansion) ----------
    Maps canon character IDs, portrait slugs, and normalized full canon names to
    portraits/<slug>.webp with era/year-aware variant selection.
-   Exposed via window.ShinobiLife.portraitFor(charOrId, year) for Relationships & Quests. */
+   Strictly Warring States through Naruto/Shippuden (Warring States through Naruto/Shippuden only).
+   Exposed via window.ShinobiLife.portraitFor(charOrId, year) for Relationships, Rogue & Quests. */
 (function(){
   var P_SINGLE = {
     char_a_yotsuki: 'a-fourth',
+    char_akatsuchi: 'akatsuchi',
+    char_baki: 'baki',
+    char_dodai: 'dodai',
+    char_fu_yamanaka: 'fu-yamanaka',
+    char_genma_shiranui: 'genma',
+    char_hayate_gekko: 'hayate',
+    char_kitsuchi: 'kitsuchi',
+    char_shizune: 'shizune',
+    char_torune_aburame: 'torune',
+    char_yugao_uzuki: 'yugao',
+    char_ameyuri_ringo: 'ameyuri',
     char_anko_mitarashi: 'anko',
+    char_ao: 'ao',
+    char_aoi_rokusho: 'aoi',
     char_ashina_uzumaki: 'ashina',
     char_asuma_sarutobi: 'asuma',
+    char_asura_otsutsuki: 'asura',
     char_butsuma_senju: 'butsuma',
     char_byakuren_mizukage: 'byakuren',
     char_chiyo: 'chiyo',
+    char_choji_akimichi: 'choji',
+    char_chojuro: 'chojuro',
+    char_choza_akimichi: 'choza',
     char_dan_kato: 'dan-kato',
+    char_darui: 'darui',
     char_deidara: 'deidara',
     char_ebizo: 'ebizo',
     char_first_raikage: 'first-raikage',
+    char_fu: 'fu',
     char_fugaku_uchiha: 'fugaku',
+    char_fuguki_suikazan: 'fuguki',
+    char_furido: 'furido',
     char_gaara_kazekage: 'gaara',
+    char_gari: 'gari',
     char_gengetsu_hozuki: 'gengetsu',
+    char_ginkaku: 'ginkaku',
+    char_gozu: 'gozu',
+    char_hagoromo_otsutsuki: 'hagoromo',
     char_haku_yuki: 'haku',
+    char_hamura_otsutsuki: 'hamura',
+    char_han_iwa: 'han',
     char_hanzo_ame: 'hanzo',
     char_hiashi_hyuga: 'hiashi',
+    char_hidan: 'hidan',
     char_hikaku_uchiha: 'hikaku',
     char_hinata_hyuga: 'hinata',
+    char_hizashi_hyuga: 'hizashi',
     char_homura_mitokado: 'homura',
     char_ibiki_morino: 'ibiki',
+    char_indra_otsutsuki: 'indra',
+    char_ino_yamanaka: 'ino',
+    char_inoichi_yamanaka: 'inoichi',
     char_iruka_umino: 'iruka',
     char_ishikawa_tsuchikage: 'ishikawa',
+    char_itama_senju: 'itama',
     char_izumi_uchiha: 'izumi',
     char_izuna_uchiha: 'izuna',
+    char_jinin_akebino: 'jinin',
+    char_jinpachi_munashi: 'jinpachi',
+    char_jirobo: 'jirobo',
+    char_jugo: 'jugo',
+    char_juzo_biwa: 'juzo',
     char_kabuto_yakushi: 'kabuto',
     char_kagami_uchiha: 'kagami',
+    char_kaguya_otsutsuki: 'kaguya',
+    char_kaguya_patriarch: 'kaguya-patriarch',
     char_kakuzu: 'kakuzu',
+    char_kankuro_kazekage: 'kankuro',
+    char_karin_uzumaki: 'karin',
+    char_kawarama_senju: 'kawarama',
+    char_kiba_inuzuka: 'kiba',
+    char_kidomaru: 'kidomaru',
     char_killer_b: 'killer-b',
     char_kimimaro_kaguya: 'kimimaro',
     char_kinkaku: 'kinkaku',
@@ -23577,12 +23646,18 @@ skillsTab = function () {
     char_koharu_utatane: 'koharu',
     char_konan: 'konan',
     char_kurenai_yuhi: 'kurenai',
+    char_kurotsuchi: 'kurotsuchi',
+    char_kushimaru_kuriarare: 'kushimaru',
     char_kushina_uzumaki: 'kushina',
+    char_mangetsu_hozuki: 'mangetsu',
     char_mei_terumi: 'mei',
+    char_meizu: 'meizu',
+    char_mifune: 'mifune',
     char_might_guy: 'might-guy',
     char_mikoto_uchiha: 'mikoto',
     char_minato_namikaze: 'minato',
     char_mito_uzumaki: 'mito',
+    char_mizuki: 'mizuki',
     char_mu_tsuchikage: 'mu',
     char_nagato_uzumaki: 'nagato',
     char_naka_uchiha: 'naka',
@@ -23591,26 +23666,43 @@ skillsTab = function () {
     char_neji_hyuga: 'neji',
     char_onoki_tsuchikage: 'onoki',
     char_pakura: 'pakura',
+    char_raiga_kurosuki: 'raiga',
     char_rasa_kazekage: 'rasa',
     char_reto_kazekage: 'reto',
     char_rin_nohara: 'rin',
     char_rock_lee: 'rock-lee',
+    char_roshi: 'roshi',
+    char_sai: 'sai',
+    char_sakon_ukon: 'sakon',
     char_sakumo_hatake: 'sakumo',
     char_sakura_haruno: 'sakura',
     char_sasori: 'sasori',
     char_second_raikage: 'second-raikage',
     char_shamon_kazekage: 'shamon',
+    char_shibi_aburame: 'shibi',
     char_shikaku_nara: 'shikaku',
     char_shikamaru_nara: 'shikamaru',
+    char_shino_aburame: 'shino',
+    char_sora: 'sora',
+    char_suigetsu_hozuki: 'suigetsu',
     char_tajima_uchiha: 'tajima',
+    char_tayuya: 'tayuya',
     char_temari_kazekage: 'temari',
     char_third_kazekage: 'third-kazekage',
+    char_third_mizukage: 'third-mizukage',
     char_third_raikage: 'third-raikage',
+    char_toka_senju: 'touka',
     char_torifu_akimichi: 'torifu',
+    char_toroi: 'toroi',
+    char_tsume_inuzuka: 'tsume',
+    char_utakata: 'utakata',
+    char_ws_ryoga_kaguya: 'kaguya-patriarch',
     char_yagura_karatachi: 'yagura',
     char_yahiko: 'yahiko',
     char_yamato: 'yamato',
-    char_zabuza_momochi: 'zabuza'
+    char_yugito_nii: 'yugito',
+    char_zabuza_momochi: 'zabuza',
+    char_zetsu: 'zetsu'
   };
 
   /* Era/year-aware variants (year is KY, where Year 0 = Founding of Konoha).
@@ -23632,7 +23724,7 @@ skillsTab = function () {
     char_sasuke_uchiha: [[76, 'sasuke-genin'], [Infinity, 'sasuke-rogue']]
   };
 
-  /* All 100 valid portrait slugs for direct slug lookups (e.g. from Quests) */
+  /* All 167 valid portrait slugs for direct slug lookups (e.g. from Quests & Bingo Book) */
   var P_SLUGS = {};
   Object.keys(P_SINGLE).forEach(function(k){ P_SLUGS[P_SINGLE[k]] = 1; });
   Object.keys(P_ERA).forEach(function(k){
@@ -23650,46 +23742,100 @@ skillsTab = function () {
   /* Exact normalized full canon name -> char_* ID (never loose first-name matching so procedural NPCs stay clean) */
   var P_NAME = {
     'a fourth raikage': 'char_a_yotsuki',
+    'akatsuchi': 'char_akatsuchi',
+    'baki': 'char_baki',
+    'dodai': 'char_dodai',
+    'fu yamanaka': 'char_fu_yamanaka',
+    'genma': 'char_genma_shiranui',
+    'genma shiranui': 'char_genma_shiranui',
+    'hayate': 'char_hayate_gekko',
+    'hayate gekko': 'char_hayate_gekko',
+    'kitsuchi': 'char_kitsuchi',
+    'shizune': 'char_shizune',
+    'torune': 'char_torune_aburame',
+    'torune aburame': 'char_torune_aburame',
+    'yugao': 'char_yugao_uzuki',
+    'yugao uzuki': 'char_yugao_uzuki',
     'fourth raikage': 'char_a_yotsuki',
+    'ameyuri': 'char_ameyuri_ringo',
+    'ameyuri ringo': 'char_ameyuri_ringo',
     'anko mitarashi': 'char_anko_mitarashi',
+    'ao': 'char_ao',
+    'aoi rokusho': 'char_aoi_rokusho',
     'ashina uzumaki': 'char_ashina_uzumaki',
+    'ashura otsutsuki': 'char_asura_otsutsuki',
     'asuma sarutobi': 'char_asuma_sarutobi',
+    'asura otsutsuki': 'char_asura_otsutsuki',
+    'black zetsu': 'char_zetsu',
     'butsuma senju': 'char_butsuma_senju',
     'byakuren': 'char_byakuren_mizukage',
     'first mizukage': 'char_byakuren_mizukage',
     'chiyo': 'char_chiyo',
+    'choji akimichi': 'char_choji_akimichi',
+    'chojuro': 'char_chojuro',
+    'choza akimichi': 'char_choza_akimichi',
     'dan kato': 'char_dan_kato',
     'danzo shimura': 'char_danzo_shimura',
+    'darui': 'char_darui',
     'deidara': 'char_deidara',
     'ebizo': 'char_ebizo',
     'a first raikage': 'char_first_raikage',
     'first raikage': 'char_first_raikage',
+    'fu': 'char_fu',
     'fugaku uchiha': 'char_fugaku_uchiha',
+    'fuguki suikazan': 'char_fuguki_suikazan',
+    'furido': 'char_furido',
     'gaara': 'char_gaara_kazekage',
+    'gari': 'char_gari',
     'gengetsu hozuki': 'char_gengetsu_hozuki',
     'second mizukage': 'char_gengetsu_hozuki',
+    'ginkaku': 'char_ginkaku',
+    'gozu': 'char_gozu',
+    'hagoromo otsutsuki': 'char_hagoromo_otsutsuki',
+    'sage of six paths': 'char_hagoromo_otsutsuki',
     'haku': 'char_haku_yuki',
     'haku yuki': 'char_haku_yuki',
+    'hamura otsutsuki': 'char_hamura_otsutsuki',
+    'han': 'char_han_iwa',
     'hanzo': 'char_hanzo_ame',
     'hanzo of the salamander': 'char_hanzo_ame',
     'hashirama senju': 'char_hashirama_senju',
     'hiashi hyuga': 'char_hiashi_hyuga',
+    'hidan': 'char_hidan',
     'hikaku uchiha': 'char_hikaku_uchiha',
     'hinata hyuga': 'char_hinata_hyuga',
     'hiruzen sarutobi': 'char_hiruzen_sarutobi',
+    'hizashi hyuga': 'char_hizashi_hyuga',
     'homura mitokado': 'char_homura_mitokado',
     'ibiki morino': 'char_ibiki_morino',
+    'indra otsutsuki': 'char_indra_otsutsuki',
+    'ino yamanaka': 'char_ino_yamanaka',
+    'inoichi yamanaka': 'char_inoichi_yamanaka',
     'iruka umino': 'char_iruka_umino',
     'ishikawa': 'char_ishikawa_tsuchikage',
     'first tsuchikage': 'char_ishikawa_tsuchikage',
     'itachi uchiha': 'char_itachi_uchiha',
+    'itama senju': 'char_itama_senju',
     'izumi uchiha': 'char_izumi_uchiha',
     'izuna uchiha': 'char_izuna_uchiha',
+    'jinin akebino': 'char_jinin_akebino',
+    'jinpachi munashi': 'char_jinpachi_munashi',
     'jiraiya': 'char_jiraiya',
+    'jirobo': 'char_jirobo',
+    'jugo': 'char_jugo',
+    'juzo biwa': 'char_juzo_biwa',
     'kabuto yakushi': 'char_kabuto_yakushi',
     'kagami uchiha': 'char_kagami_uchiha',
+    'kaguya clan patriarch': 'char_kaguya_patriarch',
+    'kaguya otsutsuki': 'char_kaguya_otsutsuki',
     'kakashi hatake': 'char_kakashi_hatake',
     'kakuzu': 'char_kakuzu',
+    'kankuro': 'char_kankuro_kazekage',
+    'karin': 'char_karin_uzumaki',
+    'karin uzumaki': 'char_karin_uzumaki',
+    'kawarama senju': 'char_kawarama_senju',
+    'kiba inuzuka': 'char_kiba_inuzuka',
+    'kidomaru': 'char_kidomaru',
     'killer b': 'char_killer_b',
     'killer bee': 'char_killer_b',
     'kimimaro': 'char_kimimaro_kaguya',
@@ -23699,13 +23845,19 @@ skillsTab = function () {
     'koharu utatane': 'char_koharu_utatane',
     'konan': 'char_konan',
     'kurenai yuhi': 'char_kurenai_yuhi',
+    'kurotsuchi': 'char_kurotsuchi',
+    'kushimaru kuriarare': 'char_kushimaru_kuriarare',
     'kushina uzumaki': 'char_kushina_uzumaki',
     'madara uchiha': 'char_madara_uchiha',
+    'mangetsu hozuki': 'char_mangetsu_hozuki',
     'mei terumi': 'char_mei_terumi',
+    'meizu': 'char_meizu',
+    'mifune': 'char_mifune',
     'might guy': 'char_might_guy',
     'mikoto uchiha': 'char_mikoto_uchiha',
     'minato namikaze': 'char_minato_namikaze',
     'mito uzumaki': 'char_mito_uzumaki',
+    'mizuki': 'char_mizuki',
     'mu': 'char_mu_tsuchikage',
     'second tsuchikage': 'char_mu_tsuchikage',
     'nagato': 'char_nagato_uzumaki',
@@ -23721,12 +23873,19 @@ skillsTab = function () {
     'third tsuchikage': 'char_onoki_tsuchikage',
     'orochimaru': 'char_orochimaru',
     'pakura': 'char_pakura',
+    'raiga kurosuki': 'char_raiga_kurosuki',
     'rasa': 'char_rasa_kazekage',
     'fourth kazekage': 'char_rasa_kazekage',
     'reto': 'char_reto_kazekage',
     'first kazekage': 'char_reto_kazekage',
     'rin nohara': 'char_rin_nohara',
     'rock lee': 'char_rock_lee',
+    'roshi': 'char_roshi',
+    'ryoga kaguya': 'char_ws_ryoga_kaguya',
+    'sai': 'char_sai',
+    'sakon': 'char_sakon_ukon',
+    'sakon and ukon': 'char_sakon_ukon',
+    'sakon ukon': 'char_sakon_ukon',
     'sakumo hatake': 'char_sakumo_hatake',
     'sakura haruno': 'char_sakura_haruno',
     'sasori': 'char_sasori',
@@ -23735,26 +23894,41 @@ skillsTab = function () {
     'second raikage': 'char_second_raikage',
     'shamon': 'char_shamon_kazekage',
     'second kazekage': 'char_shamon_kazekage',
+    'shibi aburame': 'char_shibi_aburame',
     'shikaku nara': 'char_shikaku_nara',
     'shikamaru nara': 'char_shikamaru_nara',
+    'shino aburame': 'char_shino_aburame',
     'shisui uchiha': 'char_shisui_uchiha',
+    'sora': 'char_sora',
+    'suigetsu hozuki': 'char_suigetsu_hozuki',
     'tajima uchiha': 'char_tajima_uchiha',
+    'tayuya': 'char_tayuya',
     'temari': 'char_temari_kazekage',
     'the third kazekage': 'char_third_kazekage',
     'third kazekage': 'char_third_kazekage',
+    'the third mizukage': 'char_third_mizukage',
+    'third mizukage': 'char_third_mizukage',
     'the third raikage': 'char_third_raikage',
     'third raikage': 'char_third_raikage',
     'a third raikage': 'char_third_raikage',
     'tobirama senju': 'char_tobirama_senju',
+    'toka senju': 'char_toka_senju',
+    'touka senju': 'char_toka_senju',
     'torifu akimichi': 'char_torifu_akimichi',
+    'toroi': 'char_toroi',
+    'tsume inuzuka': 'char_tsume_inuzuka',
     'tsunade': 'char_tsunade_senju',
     'tsunade senju': 'char_tsunade_senju',
+    'utakata': 'char_utakata',
+    'white zetsu': 'char_zetsu',
     'yagura': 'char_yagura_karatachi',
     'yagura karatachi': 'char_yagura_karatachi',
     'yahiko': 'char_yahiko',
     'yamato': 'char_yamato',
+    'yugito nii': 'char_yugito_nii',
     'zabuza': 'char_zabuza_momochi',
-    'zabuza momochi': 'char_zabuza_momochi'
+    'zabuza momochi': 'char_zabuza_momochi',
+    'zetsu': 'char_zetsu'
   };
 
   function pCurrentYear(yearOpt){
@@ -23894,6 +24068,60 @@ var RG_GREAT_VILLAGES = ['village_konoha', 'village_suna', 'village_kiri', 'vill
 var RG_VIEW = { tab: 'status' };
 var RG_CSS_INJECTED = false;
 
+/* ---------- LAZY-LOADED ROGUE EXPANSION PACKS (v0.5.180) ---------- */
+var RG_PACKS = { content: null, combat: null, relations: null, territories: null, loaded: false, loading: false, promise: null };
+
+function rgCurEraId(){
+  var e = (S && S.era) ? String(S.era) : 'naruto';
+  return e === 'ws' ? 'warring' : e;
+}
+
+function rgEraMatches(eraList){
+  if(!Array.isArray(eraList) || !eraList.length) return true;
+  return eraList.indexOf(rgCurEraId()) >= 0;
+}
+
+function rgPackRegion(rid){
+  if(!rid || !RG_PACKS.territories || !RG_PACKS.territories.byId) return null;
+  return RG_PACKS.territories.byId[rid] || null;
+}
+
+function rgEnsurePacks(){
+  if(RG_PACKS.loaded) return Promise.resolve(RG_PACKS);
+  if(RG_PACKS.promise) return RG_PACKS.promise;
+  if(HEADLESS || typeof fetch !== 'function') return Promise.resolve(RG_PACKS);
+  RG_PACKS.loading = true;
+  var urls = [
+    ['content', 'rogue/rogue-content.json'],
+    ['combat', 'rogue/rogue-combat.json'],
+    ['relations', 'rogue/rogue-relations.json'],
+    ['territories', 'rogue/territories.json']
+  ];
+  RG_PACKS.promise = Promise.all(urls.map(function(u){
+    return fetch(u[1]).then(function(res){
+      if(!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      if(data) RG_PACKS[u[0]] = data;
+    }).catch(function(){ return null; });
+  })).then(function(){
+    RG_PACKS.loading = false;
+    RG_PACKS.loaded = !!(RG_PACKS.content || RG_PACKS.combat || RG_PACKS.relations || RG_PACKS.territories);
+    try{
+      if(!HEADLESS && typeof $ === 'function'){
+        var m = $('modal');
+        if(m && m.classList.contains('on') && $('rg-close')) rgDraw();
+      }
+    }catch(e){}
+    return RG_PACKS;
+  });
+  return RG_PACKS.promise;
+}
+
+if(!HEADLESS && typeof window !== 'undefined' && typeof fetch === 'function'){
+  setTimeout(function(){ try{ rgEnsurePacks(); }catch(e){} }, 500);
+}
+
 function rgInjectCSS(){
   if(RG_CSS_INJECTED || HEADLESS || typeof document === 'undefined' || !document.head) return;
   RG_CSS_INJECTED = true;
@@ -23905,8 +24133,8 @@ function rgInjectCSS(){
     '.rg-banner{border:1px solid rgba(255,77,106,.55);border-left:4px solid #ff3b5c;background:linear-gradient(155deg,#2a1218,#19121a);border-radius:12px;padding:10px 12px;margin-bottom:10px}',
     '.rg-hb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:6px;background:linear-gradient(180deg,#5b606e,#2e313a);border:1px solid #9aa1b2;position:relative;font-weight:800;font-size:14px;color:#f5f5f7;flex:none}',
     '.rg-hb.slashed::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2.5px;background:#ff2e4c;transform:rotate(-16deg);box-shadow:0 0 3px #000}',
-    '.rg-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 10px}',
-    '.rg-tabs button{padding:7px 4px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.rg-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 10px}',
+    '.rg-tabs button{padding:6px 2px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '.rg-tabs button.on{background:linear-gradient(180deg,#b81d34,#6e0f1e);border-color:#ff5a72;color:#fff}',
     '.rg-row{display:flex;align-items:center;gap:9px}',
     '.rg-row .grow{flex:1;min-width:0}',
@@ -23948,6 +24176,10 @@ function ensureRogue(s){
   if(!Array.isArray(r.board)) r.board = [];
   if(r.boardYear === undefined) r.boardYear = null;
   if(!Array.isArray(r.completedBounties)) r.completedBounties = [];
+  if(!Array.isArray(r.blackMarketBought)) r.blackMarketBought = [];
+  if(!Array.isArray(r.factions)) r.factions = [];
+  if(!r.contactsUsedYear || typeof r.contactsUsedYear !== 'object') r.contactsUsedYear = {};
+  if(!Array.isArray(r.defeatedWarlords)) r.defeatedWarlords = [];
   if(!r.territories || typeof r.territories !== 'object' || Array.isArray(r.territories)) r.territories = {};
   if(typeof r.lastHunterYear !== 'number') r.lastHunterYear = -99;
   if(typeof r.lastRaidYear !== 'number') r.lastRaidYear = -99;
@@ -24133,6 +24365,15 @@ function goRogue(opts){
   if(typeof bbDeed === 'function'){
     bbDeed(opts.forced ? ('🩸 Branded Missing-Nin by ' + vname(prevVil) + ' (' + (opts.reason || 'high treason') + ')') : ('🩸 Slashed your ' + vname(prevVil) + ' headband and went rogue'), prevVil, initBounty);
   }
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'defection',
+      actor: 'player',
+      village: prevVil,
+      summary: opts.forced ? ('Forced rogue from ' + vname(prevVil) + ': ' + (opts.reason || 'treason')) : ('Defected from ' + vname(prevVil) + ' and became a Missing-Nin'),
+      meta: { forced: !!opts.forced, reason: opts.reason || '', bounty: initBounty, rank: r.rank }
+    });
+  }
   rgAddLog(
     opts.forced
       ? ('🩸 FORCED ROGUE: ' + (opts.reason || 'Branded a traitor by ' + vname(prevVil)) + '! You are now a ' + r.rank + '-Rank Missing-Nin with a ' + fmt(r.bounty) + ' ryō bounty.')
@@ -24141,6 +24382,7 @@ function goRogue(opts){
   );
   save();
   render();
+  if(!HEADLESS) rgTriggerDefectionReaction(prevVil);
   return true;
 }
 
@@ -24221,6 +24463,15 @@ function rgSeekAmnesty(targetVillage){
   S.titles = S.titles || [];
   var ft = 'Former ' + oldRank + '-Rank Rogue';
   if(S.titles.indexOf(ft) < 0) S.titles.push(ft);
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'amnesty',
+      actor: 'player',
+      village: v,
+      summary: 'Granted Kage Amnesty by ' + vname(v),
+      meta: { amnestyCount: r.amnestyCount }
+    });
+  }
   rgAddLog('🕊️ Kage Amnesty granted! Paid ' + fmt(cost) + ' ryō in reparations to ' + vname(v) + '. Your bounty was wiped and rogue territories relinquished.', 'good');
   save();
   render();
@@ -24260,9 +24511,10 @@ function rgRefreshBoard(force, manual){
   var list = [];
   var usedNames = {};
 
-  // Pick up to 3 canon targets (era-aware via canonAlive, never dead/completed)
+  // Pick up to 3 canon targets (era-aware via canonAlive, strictly excluding Shared World Ledger deaths)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
     if(S && S.canonId && t.id === S.canonId) return false;
+    if(window.WLEDGER && window.WLEDGER.isDead(t.id)) return false;
     if(S && S.killed && S.killed[t.id] != null) return false;
     if(S && S.npc && S.npc[t.id] && S.npc[t.id].dead) return false;
     if(r.activeBounty && r.activeBounty.charId === t.id) return false;
@@ -24271,6 +24523,40 @@ function rgRefreshBoard(force, manual){
     if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
     return true;
   });
+  // Merge era-filtered targets from lazy-loaded rogue-content.json (49 canon portraits + pack targets)
+  if(RG_PACKS.content && Array.isArray(RG_PACKS.content.bingoBook)){
+    var packPool = RG_PACKS.content.bingoBook.filter(function(pt){
+      if(!pt || !rgEraMatches(pt.timelines)) return false;
+      var cid = (pt.portraitId && pt.portraitId.indexOf('char_') === 0) ? pt.portraitId : null;
+      if(cid && S && S.canonId && cid === S.canonId) return false;
+      if(window.WLEDGER && window.WLEDGER.isDead(cid || pt.name)) return false;
+      if(cid && S && S.killed && S.killed[cid] != null) return false;
+      if(cid && S && S.npc && S.npc[cid] && S.npc[cid].dead) return false;
+      if(r.activeBounty && (r.activeBounty.packId === pt.id || (cid && r.activeBounty.charId === cid))) return false;
+      if(r.pendingTurnIn && (r.pendingTurnIn.packId === pt.id || (cid && r.pendingTurnIn.charId === cid))) return false;
+      if(r.completedBounties.some(function(cb){ return cb && (cb.packId === pt.id || (cid && cb.charId === cid) || cb.name === pt.name); })) return false;
+      if(cid && typeof CHAR !== 'undefined' && CHAR && CHAR[cid] && typeof canonAlive === 'function' && !canonAlive(cid, y)) return false;
+      return true;
+    }).map(function(pt){
+      var cid = (pt.portraitId && pt.portraitId.indexOf('char_') === 0) ? pt.portraitId : null;
+      var tier = pt.tier === 'SS' ? 'S' : (pt.tier || 'B');
+      return {
+        id: cid || pt.id,
+        packId: pt.id,
+        charId: cid,
+        portrait: pt.portrait || pt.portraitId || null,
+        name: pt.name,
+        title: pt.epithet || pt.faction || 'Missing-Nin',
+        tier: tier,
+        region: pt.region || 'rivers',
+        village: 'village_' + String(pt.originVillage || 'none').toLowerCase(),
+        payout: Math.min(350000, Math.max(8000, Math.round((pt.bountyRyo || 40000) * 0.35))),
+        infamy: tier === 'S' ? 24 : tier === 'A' ? 16 : tier === 'B' ? 11 : 7,
+        desc: pt.signatureStyle || pt.notes || 'Wanted missing-nin in the Bingo Book.'
+      };
+    });
+    if(packPool.length) canonPool = packPool.concat(canonPool);
+  }
   // Shuffle deterministically-ish with R()
   var shuffledCanon = canonPool.slice().sort(function(){ return R() - 0.5; });
   for(var i = 0; i < shuffledCanon.length && list.length < 3; i++){
@@ -24280,7 +24566,9 @@ function rgRefreshBoard(force, manual){
     var rg = rgRegionById(ct.region);
     list.push({
       id: 'b_' + y + '_' + ct.id + '_' + i,
-      charId: ct.id,
+      packId: ct.packId || null,
+      charId: ct.charId !== undefined ? ct.charId : ct.id,
+      portrait: ct.portrait || null,
       name: ct.name,
       title: ct.title,
       tier: ct.tier,
@@ -24298,7 +24586,8 @@ function rgRefreshBoard(force, manual){
   var regions = (typeof WR !== 'undefined' && WR.length) ? WR : [['rivers', 'Land of Rivers']];
   ['D', 'C', 'B', 'A'].forEach(function(tier, idx){
     if(list.length >= 6) return;
-    var pool = RG_GENERIC_POOL[tier] || RG_GENERIC_POOL.B;
+    var pool = (RG_GENERIC_POOL[tier] || RG_GENERIC_POOL.B).filter(function(cand){ return !(window.WLEDGER && window.WLEDGER.isDead(cand.name)); });
+    if(!pool.length) return;
     var g = pickA(pool);
     if(usedNames[g.name]) return;
     usedNames[g.name] = 1;
@@ -24334,6 +24623,11 @@ function rgTakeBounty(bountyId){
   if(r.pendingTurnIn){ toast('Turn in your completed bounty at the Exchange Station first'); return false; }
   var b = r.board.filter(function(x){ return x.id === bountyId; })[0];
   if(!b){ toast('Bounty contract no longer available'); return false; }
+  if(window.WLEDGER && window.WLEDGER.isDead(b.charId || b.name)){
+    r.board = r.board.filter(function(x){ return x.id !== bountyId; });
+    toast(b.name + ' is already dead');
+    return false;
+  }
   r.activeBounty = Object.assign({}, b, { acceptedYear: curYear() });
   r.board = r.board.filter(function(x){ return x.id !== bountyId; });
   rgAddLog('📕 Accepted Bingo Book contract: ' + b.name + ' (' + b.tier + '-Rank · ' + fmt(b.payout) + ' ryō) in ' + b.regionName + '.', 'info');
@@ -24377,6 +24671,18 @@ function rgHuntActiveBounty(){
         }
         rr.pendingTurnIn = Object.assign({}, b, { defeatedYear: curYear() });
         rr.activeBounty = null;
+        if(window.WLEDGER){
+          window.WLEDGER.recordDeath(b.charId || b.name, {
+            name: b.name,
+            year: curYear(),
+            cause: 'Slain on Underground Bingo Book bounty',
+            source: 'rogue_bounty',
+            killer: 'player',
+            village: b.originVillage,
+            region: b.regionId,
+            tier: b.tier
+          });
+        }
         rgAddLog('⚔️ You defeated Bingo Book target ' + b.name + ' in ' + b.regionName + '! Bring proof to the Underground Bounty Exchange Station to collect ' + fmt(b.payout) + ' ryō.', 'good');
       } else if(res === 'flee'){
         rgAddLog('🏃 You broke off the hunt against ' + b.name + '. The contract remains active.', 'info');
@@ -24420,6 +24726,19 @@ function rgTurnInBounty(){
   rgSync(r);
   if(typeof bbDeed === 'function'){
     bbDeed('💰 Collected Underground Exchange bounty on ' + b.name + ' (' + b.tier + '-Rank)', b.originVillage, bountySpike);
+  }
+  if(window.WLEDGER){
+    if(!window.WLEDGER.isDead(b.charId || b.name)) window.WLEDGER.recordDeath(b.charId || b.name, { name: b.name, year: curYear(), cause: 'Slain on Underground Bingo Book bounty', source: 'rogue_bounty', killer: 'player', village: b.originVillage, region: b.regionId, tier: b.tier });
+    window.WLEDGER.recordEvent({
+      type: 'bounty_collected',
+      actor: 'player',
+      target: b.charId || b.name,
+      targetName: b.name,
+      village: b.originVillage,
+      region: b.regionId,
+      summary: 'Collected ' + fmt(b.payout) + ' ryō bounty on ' + b.name + ' (' + b.tier + '-Rank)',
+      meta: { tier: b.tier, payout: b.payout, bountySpike: bountySpike }
+    });
   }
   rgAddLog('💰 Exchange Station Payout: Turned in ' + b.name + ' for ' + fmt(b.payout) + ' ryō, +' + xp + ' XP, +' + b.infamyGain + ' infamy' + lootMsg + '!', 'good');
   save();
@@ -24653,6 +24972,16 @@ function rgWarKillEveryone(warId){
       bbDeed('💀 "Kill Everyone" Massacre: Slaughtered both ' + vname(war.sideA) + ' and ' + vname(war.sideB) + ' forces (' + bodyCount + ' slain)', war.sideA, Math.round(bountySpike * 0.5));
       bbDeed('💀 "Kill Everyone" Massacre: Slaughtered both ' + vname(war.sideA) + ' and ' + vname(war.sideB) + ' forces (' + bodyCount + ' slain)', war.sideB, Math.round(bountySpike * 0.5));
     }
+    if(window.WLEDGER){
+      window.WLEDGER.recordEvent({
+        type: 'war_massacre',
+        actor: 'player',
+        village: war.sideA,
+        villages: [war.sideA, war.sideB],
+        summary: 'War Massacre (' + war.label + '): ' + bodyCount + ' slain across ' + wavesCleared + ' wave(s)',
+        meta: { warId: war.id, warLabel: war.label, wavesCleared: wavesCleared, bodyCount: bodyCount, loot: loot, bountySpike: bountySpike }
+      });
+    }
     rgAddLog(
       wavesCleared === 3
         ? ('💀 DEMON OF THE WARFRONT: You waded into the ' + war.label + ' battle and KILLED EVERYONE on both sides (' + bodyCount + ' shinobi felled across 3 waves)! Plundered ' + fmt(loot) + ' ryō. Bingo Book bounty skyrocketed +' + fmt(bountySpike) + ' ryō!')
@@ -24720,6 +25049,10 @@ function rgWarKillEveryone(warId){
 
 /* ---------- 4. TERRITORY PROTECTION (ROGUE WARLORD SYSTEM) ---------- */
 function rgBaseTribute(rid){
+  var pr = rgPackRegion(rid);
+  if(pr && pr.protectionTribute && pr.protectionTribute.ryoPerYear){
+    return clamp(Math.round(pr.protectionTribute.ryoPerYear), 14000, 32000);
+  }
   var owner = rgRegionOwner(rid);
   if(owner === 'none') return 14000;
   if(RG_GREAT_VILLAGES.indexOf(owner) >= 0) return 26000;
@@ -24775,6 +25108,16 @@ function rgClaimTerritory(regionId, mode){
     rgSync(rr);
     if(typeof bbDeed === 'function' && !isIndep){
       bbDeed('🏰 Seized ' + reg[1] + ' under rogue protection', owner, 75000);
+    }
+    if(window.WLEDGER){
+      window.WLEDGER.recordEvent({
+        type: 'territory_claim',
+        actor: 'player',
+        village: isIndep ? '' : owner,
+        region: regionId,
+        summary: 'Claimed ' + reg[1] + ' (' + reg[2] + ') under rogue protection',
+        meta: { regionName: reg[1], land: reg[2], prevOwner: owner, method: methodLabel, tribute: t.tribute }
+      });
     }
     rgAddLog('🏰 TERRITORY CLAIMED: ' + reg[1] + ' (' + reg[2] + ') is now under your protection! Yearly tribute: ' + fmt(t.tribute) + ' ryō. Title: ' + rgWarlordTitle(rr) + '.', 'good');
     save();
@@ -24861,7 +25204,10 @@ function rgTriggerTerritoryRaid(regionId){
   var rid = (regionId && r.territories[regionId]) ? regionId : pickA(ids);
   var t = r.territories[rid];
   if(!t || t.underAttack) return null;
-  var attacker = t.threat && t.threat !== 'none' ? vname(t.threat) + ' Reclamation Squad' : 'Rival Rogue Syndicate';
+  var pr = rgPackRegion(rid);
+  var prRaid = (pr && Array.isArray(pr.raids) && pr.raids.length) ? pickA(pr.raids) : null;
+  var prCoal = (pr && pr.reclamationCoalition && pr.reclamationCoalition.name) ? pr.reclamationCoalition.name : null;
+  var attacker = (t.threat && t.threat !== 'none') ? (prCoal || (vname(t.threat) + ' Reclamation Squad')) : (prRaid ? prRaid.name : 'Rival Rogue Syndicate');
   var tier = t.garrison >= 4 || r.rank === 'S' || r.rank === 'SS' ? 'A' : 'B';
   t.underAttack = {
     attacker: attacker,
@@ -24963,9 +25309,22 @@ function rgTriggerHunterPursuit(force){
     if(y - r.lastHunterYear < 2) return null;
     if(R() > clamp(0.16 + r.bounty / 1200000, 0.16, 0.45)) return null;
   }
-  var activeHunters = r.huntedBy.filter(function(v){ return v && v !== 'none' && v !== 'village_none' && !(r.pacts[v] && r.pacts[v].expiresYear >= y); });
+  var _wlVens = window.WLEDGER ? window.WLEDGER.getVendettas(true) : [];
+  var _venVils = _wlVens.map(function(v){ var c = typeof CHAR !== 'undefined' && CHAR && CHAR[v.charId]; return c && c.village && c.village !== 'village_none' ? c.village : ''; }).filter(Boolean);
+  var _rawPool = r.huntedBy.length ? r.huntedBy : (_venVils.length ? _venVils : []);
+  var activeHunters = _rawPool.filter(function(v){ return v && v !== 'none' && v !== 'village_none' && !(r.pacts[v] && r.pacts[v].expiresYear >= y); });
   if(!activeHunters.length) return null;
   var hunterVil = pickA(activeHunters);
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'hunter_retaliation',
+      actor: hunterVil,
+      target: 'player',
+      village: hunterVil,
+      summary: vname(hunterVil) + ' dispatched Hunter-Nin / ANBU kill-squad',
+      meta: { bounty: r.bounty, activeVendettas: _wlVens.length }
+    });
+  }
   var tierMap = { D: 'C', C: 'C', B: 'B', A: 'A', S: 'S', SS: 'S' };
   var tier = tierMap[r.rank] || 'B';
   var squadName = (r.rank === 'S' || r.rank === 'SS')
@@ -25074,6 +25433,7 @@ function rgYearTick(){
 
 /* ---------- 6. MOBILE-FIRST ROGUE / BINGO BOOK HUB UI ---------- */
 function rgOpen(tabName){
+  rgEnsurePacks();
   if(!S) return;
   rgInjectCSS();
   var r = ensureRogue();
@@ -25154,7 +25514,7 @@ function rgBountiesHTML(r){
     (r.active ? '<button class="rg-btn-sm" data-rg="refresh_board"' + (canRef ? '' : ' disabled') + '>🔄 Refresh</button>' : '') + '</div>';
   board.forEach(function(b){
     var canTake = r.active && bLeft > 0 && !r.activeBounty && !r.pendingTurnIn;
-    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(b.charId || b.name, '🥷') +
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(b.portrait || b.charId || b.name || b.name, '🥷') +
       '<div class="grow"><b>' + esc(b.name) + '</b> <span class="rk ' + b.tier + '">' + b.tier + '</span>' +
       '<div class="muted" style="font-size:11.5px">' + esc(b.title) + ' · 📍 ' + esc(b.regionName) + '</div>' +
       '<div style="font-size:12px;margin-top:2px;color:var(--gold)">💰 ' + fmt(b.payout) + ' ryō · 🔥 +' + b.infamyGain + ' infamy</div></div>' +
@@ -25163,6 +25523,27 @@ function rgBountiesHTML(r){
   });
   if(r.completedBounties.length){
     h += '<div class="muted" style="font-size:11.5px;margin-top:6px">Completed contracts: <b>' + r.completedBounties.length + '</b></div>';
+  }
+  // Underground Exchange Station & Black Market (from rogue-content.json)
+  if(RG_PACKS.content && RG_PACKS.content.undergroundExchange){
+    var ue = RG_PACKS.content.undergroundExchange;
+    if(Array.isArray(ue.stations) && ue.stations.length){
+      var st = ue.stations[(curYear() || 0) % ue.stations.length];
+      h += '<div class="card"><div style="font-size:12px"><b>🏦 ' + esc(st.name) + '</b> <span class="rg-pill">Cut ' + (st.cutPct || 15) + '%</span></div>' +
+        '<div class="muted" style="font-size:11px;margin-top:2px">' + esc(st.brokerName) + ' (' + esc(st.brokerTitle) + ') — ' + esc((st.dialogue && st.dialogue.arrival) || st.atmosphere || '') + '</div></div>';
+    }
+    if(Array.isArray(ue.blackMarketRewards) && ue.blackMarketRewards.length){
+      var bmItems = ue.blackMarketRewards.filter(function(it){ return r.blackMarketBought.indexOf(it.id) < 0; }).slice(0, 4);
+      if(bmItems.length){
+        h += '<div class="muted" style="font-size:11.5px;margin:8px 0 4px"><b>🕳️ Underground Black Market</b></div>';
+        bmItems.forEach(function(it){
+          var canBuy = r.active && (S.ryo || 0) >= it.costRyo && (r.infamy || 0) >= (it.minInfamy || 0);
+          h += '<div class="card"><div class="rg-row"><div class="grow"><b>' + esc(it.name) + '</b> <span class="rg-pill gold">' + fmt(it.costRyo) + ' ryō</span>' +
+            '<div class="muted" style="font-size:11px">' + esc(it.effect || it.flavor || '') + ' · Min Infamy ' + (it.minInfamy || 0) + '</div></div>' +
+            '<button class="rg-btn-sm gold" data-rg="bmbuy|' + esc(it.id) + '"' + (canBuy ? '' : ' disabled') + '>Buy</button></div></div>';
+        });
+      }
+    }
   }
   return h;
 }
@@ -25244,7 +25625,8 @@ function rgDraw(){
     ['status', '🩸 Status'],
     ['bounties', '📕 Bounties'],
     ['wars', '⚔️ Wars'],
-    ['territory', '🏰 Territory']
+    ['territory', '🏰 Territory'],
+    ['underworld', '🕸️ Shadow']
   ];
   var h = '<h3>🏴 Rogue & Bingo Book</h3>' +
     '<div class="rg-tabs">' + tabs.map(function(x){
@@ -25255,6 +25637,7 @@ function rgDraw(){
   if(t === 'bounties') h += rgBountiesHTML(r);
   if(t === 'wars') h += rgWarsHTML(r);
   if(t === 'territory') h += rgTerritoriesHTML(r);
+  if(t === 'underworld') h += rgUnderworldHTML(r);
   h += '<button class="btn" id="rg-close" style="margin-top:8px">Close</button>';
 
   var box = $('mbox');
@@ -25288,6 +25671,11 @@ function rgDraw(){
       else if(act === 'tdef'){ rgDefendTerritory(arg, 'fight'); }
       else if(act === 'tgar'){ rgDefendTerritory(arg, 'garrison'); rgDraw(); }
       else if(act === 'tabd'){ rgDefendTerritory(arg, 'abandon'); rgDraw(); }
+      else if(act === 'bmbuy'){ rgBuyBlackMarket(arg); rgDraw(); }
+      else if(act === 'uwcontact'){ rgVisitContact(arg); rgDraw(); }
+      else if(act === 'uwfac'){ rgJoinFaction(arg); rgDraw(); }
+      else if(act === 'uwwarlord'){ rgEngageWarlord(arg, 'fight'); }
+      else if(act === 'uwparley'){ rgEngageWarlord(arg, 'parley'); rgDraw(); }
     };
   });
   var cl = $('rg-close');
@@ -25553,6 +25941,200 @@ if(typeof importSave === 'function'){
   }
 }
 
+/* ---------- EXPANSION ACTIONS (v0.5.180: Black Market, Underworld, Factions, Warlords, Defection) ---------- */
+function rgBuyBlackMarket(itemId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to trade on the Black Market'); return false; }
+  if(!RG_PACKS.content || !RG_PACKS.content.undergroundExchange) return false;
+  var items = RG_PACKS.content.undergroundExchange.blackMarketRewards || [];
+  var it = items.filter(function(x){ return x.id === itemId; })[0];
+  if(!it) return false;
+  if(r.blackMarketBought.indexOf(itemId) >= 0){ toast('Already acquired ' + it.name); return false; }
+  if((r.infamy || 0) < (it.minInfamy || 0)){ toast('Need ' + it.minInfamy + ' infamy'); return false; }
+  if((S.ryo || 0) < it.costRyo){ toast('Not enough ryō (' + fmt(it.costRyo) + ' needed)'); return false; }
+  S.ryo -= it.costRyo;
+  r.blackMarketBought.push(itemId);
+  r.infamy += 4;
+  if(S.stats){ S.stats.nin = Math.min(99, (S.stats.nin || 10) + 2); S.stats.tai = Math.min(99, (S.stats.tai || 10) + 2); }
+  rgAddLog('🕳️ Acquired Black Market item: ' + it.name + ' (' + fmt(it.costRyo) + ' ryō).', 'good');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'black_market', actor: 'player', summary: 'Purchased ' + it.name + ' at the Underground Exchange', meta: { itemId: itemId, cost: it.costRyo } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgTriggerDefectionReaction(prevVil){
+  if(HEADLESS || !RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.defectionReactions)) return;
+  var pool = RG_PACKS.relations.defectionReactions.filter(function(rx){
+    if(!rgEraMatches(rx.eraIds)) return false;
+    if(rx.canonCharId){
+      if(window.WLEDGER && window.WLEDGER.isDead(rx.canonCharId)) return false;
+      if(S && S.killed && S.killed[rx.canonCharId] != null) return false;
+      if(typeof canonAlive === 'function' && !canonAlive(rx.canonCharId, curYear())) return false;
+    }
+    return true;
+  });
+  if(!pool.length) return;
+  var rx = pickA(pool);
+  var portHTML = rgPortraitHTML(rx.portraitId || rx.canonCharId, '🩸');
+  var choices = (rx.choices || []).slice(0, 3).map(function(ch){
+    return {
+      text: ch.label || ch.text || 'Respond',
+      fn: function(){
+        var r = ensureRogue();
+        if(ch.effects && ch.effects.infamy) r.infamy = Math.max(0, r.infamy + ch.effects.infamy);
+        if(ch.effects && ch.effects.bounty) r.bounty = Math.max(0, r.bounty + ch.effects.bounty);
+        if(ch.effects && ch.effects.ryo) S.ryo = Math.max(0, (S.ryo || 0) + ch.effects.ryo);
+        rgAddLog('🩸 ' + (rx.sceneTitle || 'Defection') + ': ' + (ch.outcomeText || ch.label || 'You walked away into the shadows.'), 'bad');
+        save(); render();
+      }
+    };
+  });
+  if(!choices.length) choices = [{ text: 'Leave the village behind' }];
+  if(typeof queueModal === 'function'){
+    queueModal({
+      title: '🩸 ' + (rx.sceneTitle || 'Defection Fallout'),
+      html: '<div class="rg-row">' + portHTML + '<div class="grow" style="font-size:12.5px">' + esc((rx.narrative || '').replace(/{role}/g, 'ally').replace(/{village}/g, vname(prevVil))) + '</div></div>',
+      choices: choices
+    });
+  }
+}
+
+function rgVisitContact(contactId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to deal with Underworld Contacts'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.underworldContacts)) return false;
+  var c = RG_PACKS.relations.underworldContacts.filter(function(x){ return x.id === contactId; })[0];
+  if(!c) return false;
+  var y = curYear();
+  if(r.contactsUsedYear[contactId] === y){ toast(c.name + ' has no new deals this year'); return false; }
+  var fee = 2500;
+  if((S.ryo || 0) < fee){ toast('Need ' + fmt(fee) + ' ryō for broker fee'); return false; }
+  S.ryo -= fee;
+  r.contactsUsedYear[contactId] = y;
+  r.bounty = Math.max(5000, Math.round(r.bounty * 0.94));
+  r.infamy += 2;
+  rgAddLog('🕵️ Met ' + c.name + ' (' + c.role + ') at ' + c.location + '. Scrubbed 6% of your bounty trail.', 'good');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'underworld_contact', actor: 'player', summary: 'Dealt with ' + c.name, meta: { contactId: contactId } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgJoinFaction(facId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to join a Rogue Faction'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.factionInvitations)) return false;
+  var f = RG_PACKS.relations.factionInvitations.filter(function(x){ return x.id === facId; })[0];
+  if(!f) return false;
+  if(r.factions.indexOf(f.factionId || f.id) >= 0){ toast('Already a member of ' + f.name); return false; }
+  var prereq = f.prerequisites || {};
+  if(prereq.minInfamy && (r.infamy || 0) < prereq.minInfamy){ toast('Need ' + prereq.minInfamy + ' infamy to join ' + f.name); return false; }
+  if(prereq.minBounty && (r.bounty || 0) < prereq.minBounty){ toast('Need ' + fmt(prereq.minBounty) + ' ryō bounty to join ' + f.name); return false; }
+  r.factions.push(f.factionId || f.id);
+  r.infamy += 15;
+  r.bounty += 25000;
+  if(/akatsuki/i.test(f.name || f.factionId || '')) {
+    S.arc = S.arc || {}; S.arc.f = S.arc.f || {}; S.arc.f.akatsuki = 1;
+  }
+  S.titles = S.titles || [];
+  if(S.titles.indexOf(f.name) < 0) S.titles.push(f.name);
+  rgAddLog('🌑 Joined rogue faction: ' + f.name + ' (recruited by ' + (f.recruiter || 'emissary') + ')!', 'bad');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'rogue_faction', actor: 'player', summary: 'Joined ' + f.name, meta: { factionId: f.factionId || f.id } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgEngageWarlord(wlId, mode){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to confront Rival Warlords'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.rivalWarlords)) return false;
+  var w = RG_PACKS.relations.rivalWarlords.filter(function(x){ return x.id === wlId; })[0];
+  if(!w) return false;
+  if(window.WLEDGER && window.WLEDGER.isDead(w.canonCharId || w.name)){ toast(w.name + ' is already dead'); return false; }
+  if(mode === 'parley'){
+    var tribute = Math.min(S.ryo || 0, 5000);
+    S.ryo = Math.max(0, (S.ryo || 0) - tribute);
+    r.infamy += 4;
+    rgAddLog('🤝 Parleyed with Rival Warlord ' + w.name + ' in ' + w.territory + ' for temporary safe passage.', 'good');
+    save(); render();
+    return true;
+  }
+  var tier = (w.powerTier === 'K' || w.powerTier === 'SS') ? 'S' : (w.powerTier || 'A');
+  var enemy = rgMakeEnemy(w.name, tier, { cid: w.canonCharId || null, tough: true });
+  rgStartFight({
+    title: '⚔️ Rival Warlord: ' + w.name,
+    tag: w.title || 'Rival Rogue Warlord',
+    enemy: enemy,
+    canFlee: true,
+    onWin: function(){
+      var loot = Math.round((w.bounty || 120000) * 0.25);
+      S.ryo = (S.ryo || 0) + loot;
+      r.infamy += 22;
+      r.bounty += 35000;
+      if(r.defeatedWarlords.indexOf(w.id) < 0) r.defeatedWarlords.push(w.id);
+      if(window.WLEDGER){
+        window.WLEDGER.recordDeath(w.canonCharId || w.name, { name: w.name, killer: 'player', cause: 'slain in rogue warlord duel', permanent: true });
+      }
+      rgAddLog('☠️ Defeated Rival Rogue Warlord ' + w.name + '! Seized ' + fmt(loot) + ' ryō from their war chest.', 'good');
+      save(); render();
+    },
+    onLose: function(){
+      S.ryo = Math.max(0, Math.round((S.ryo || 0) * 0.85));
+      rgAddLog('🩸 Driven back by Rival Warlord ' + w.name + ' in ' + w.territory + '.', 'bad');
+      save(); render();
+    }
+  });
+  return true;
+}
+
+function rgUnderworldHTML(r){
+  var h = '';
+  if(!RG_PACKS.relations){
+    return '<div class="card muted">Loading Underworld contacts, rogue factions &amp; rival warlords…</div>';
+  }
+  var rel = RG_PACKS.relations;
+  var contacts = (rel.underworldContacts || []).filter(function(c){ return rgEraMatches(c.eraIds); });
+  var factions = (rel.factionInvitations || []).filter(function(f){ return rgEraMatches(f.eraIds); });
+  var warlords = (rel.rivalWarlords || []).filter(function(w){
+    if(!rgEraMatches(w.eraIds)) return false;
+    if(r.defeatedWarlords.indexOf(w.id) >= 0) return false;
+    if(window.WLEDGER && window.WLEDGER.isDead(w.canonCharId || w.name)) return false;
+    return true;
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin-bottom:5px"><b>🕵️ Underworld Contacts (' + contacts.length + ')</b></div>';
+  contacts.slice(0, 4).forEach(function(c){
+    var used = r.contactsUsedYear[c.id] === curYear();
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(c.portraitId || c.canonCharId, '🕵️') +
+      '<div class="grow"><b>' + esc(c.name) + '</b><div class="muted" style="font-size:11px">' + esc(c.role) + ' · ' + esc(c.location) + '</div></div>' +
+      '<button class="rg-btn-sm" data-rg="uwcontact|' + esc(c.id) + '"' + (r.active && !used ? '' : ' disabled') + '>' + (used ? 'Used' : 'Deal (2.5k)') + '</button></div></div>';
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin:8px 0 5px"><b>🌑 Rogue Factions (' + factions.length + ')</b></div>';
+  factions.forEach(function(f){
+    var joined = r.factions.indexOf(f.factionId || f.id) >= 0;
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(f.portraitId || f.canonCharId, '🌑') +
+      '<div class="grow"><b>' + esc(f.name) + '</b> ' + (joined ? '<span class="rg-pill ok">Member</span>' : '') +
+      '<div class="muted" style="font-size:11px">Recruiter: ' + esc(f.recruiter || 'Emissary') + ' · Min Infamy ' + ((f.prerequisites && f.prerequisites.minInfamy) || 0) + '</div></div>' +
+      '<button class="rg-btn-sm pri" data-rg="uwfac|' + esc(f.id) + '"' + (r.active && !joined ? '' : ' disabled') + '>' + (joined ? 'Joined' : 'Join') + '</button></div></div>';
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin:8px 0 5px"><b>⚔️ Rival Rogue Warlords (' + warlords.length + ')</b></div>';
+  warlords.forEach(function(w){
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(w.portraitId || w.canonCharId, '💀') +
+      '<div class="grow"><b>' + esc(w.name) + '</b> <span class="rg-pill bad">' + esc(w.powerTier || 'A') + '-Rank</span>' +
+      '<div class="muted" style="font-size:11px">' + esc(w.title) + ' · ' + esc(w.territory) + ' · Bounty ' + fmt(w.bounty || 100000) + '</div></div></div>' +
+      '<div class="rg-grid2"><button class="rg-btn-sm pri" data-rg="uwwarlord|' + esc(w.id) + '"' + (r.active ? '' : ' disabled') + '>⚔️ Challenge</button>' +
+      '<button class="rg-btn-sm gold" data-rg="uwparley|' + esc(w.id) + '"' + (r.active ? '' : ' disabled') + '>🤝 Parley</button></div></div>';
+  });
+  return h;
+}
+
 /* ---------- PUBLIC API ---------- */
 var RG_API = {
   ensure: ensureRogue,
@@ -25581,10 +26163,1109 @@ var RG_API = {
   yearTick: rgYearTick,
   warlordTitle: rgWarlordTitle,
   open: rgOpen,
+  packs: RG_PACKS,
+  loadPacks: rgEnsurePacks,
+  buyBlackMarket: rgBuyBlackMarket,
+  visitContact: rgVisitContact,
+  joinFaction: rgJoinFaction,
+  engageWarlord: rgEngageWarlord,
   RANKS: RG_RANKS
 };
 window.RG = RG_API;
 if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
+
+/* ---------- world-ledger.js (v0.5.178): Unified World Continuity (Shared World Ledger) ----------
+   Nothing in Shindai happens in isolation. Every death, defection, war massacre, territory claim,
+   bounty kill, duel, or quest outcome is recorded permanently in S.ledger and synchronized across
+   Relationships (S.npc/S.family/S.partner/S.rel), Bingo Book (S.bb), Rogue System (S.rogue),
+   World Map (gmap/worldmap), Quests (S.quests when present), and Canon rosters (canonAlive/charMeetable).
+
+   Public API: window.ShinobiLife.ledger (alias window.WLEDGER)
+     - ensure(s)
+     - recordDeath(target, meta)
+     - isDead(target, year)
+     - getDeath(target)
+     - recordEvent(evt)
+     - eventsFor(filter)
+     - syncAllSystems(s)
+     - getVendettas(activeOnly)
+     - getReactionsFor(charId)
+     - getFactionState(villageId)
+     - exportLedger(s)
+     - importLedger(data, s)
+*/
+(function(){
+  'use strict';
+
+  var WL_MAX_EVENTS = 2000;
+  var WL_MAX_REACTIONS_PER_CHAR = 25;
+
+  function wlNormName(name){
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function wlSlug(name){
+    return wlNormName(name).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'unknown';
+  }
+
+  function wlCurYear(s){
+    try {
+      if (s && s !== S) return (s.by != null ? s.by : (typeof BIRTH_DEFAULT === 'number' ? BIRTH_DEFAULT : 50)) + (s.age || 0);
+      if (typeof curYear === 'function') return curYear();
+    } catch(e){}
+    return (s && s.by != null ? s.by : 50) + ((s && s.age) || 0);
+  }
+
+  function wlEnsure(s){
+    s = s || S;
+    if (!s || typeof s !== 'object') return null;
+    if (!s.ledger || typeof s.ledger !== 'object' || Array.isArray(s.ledger)) s.ledger = {};
+    var L = s.ledger;
+    L.v = 1;
+    if (!L.deaths || typeof L.deaths !== 'object' || Array.isArray(L.deaths)) L.deaths = {};
+    if (!L.deadNames || typeof L.deadNames !== 'object' || Array.isArray(L.deadNames)) L.deadNames = {};
+    if (!Array.isArray(L.events)) L.events = [];
+    if (!L.vendettas || typeof L.vendettas !== 'object' || Array.isArray(L.vendettas)) L.vendettas = {};
+    if (!L.reactions || typeof L.reactions !== 'object' || Array.isArray(L.reactions)) L.reactions = {};
+    if (!L.factions || typeof L.factions !== 'object' || Array.isArray(L.factions)) L.factions = {};
+    L.seq = Math.max(Number(L.seq) || 0, L.events.length);
+    return L;
+  }
+
+  function wlFaction(L, villageId){
+    if (!L || !villageId || villageId === 'village_none' || villageId === 'none') return null;
+    if (!L.factions[villageId] || typeof L.factions[villageId] !== 'object'){
+      L.factions[villageId] = { hostility: 0, hunterLevel: 0, grievances: [], territoriesLost: [] };
+    }
+    var f = L.factions[villageId];
+    if (!Array.isArray(f.grievances)) f.grievances = [];
+    if (!Array.isArray(f.territoriesLost)) f.territoriesLost = [];
+    f.hostility = Number(f.hostility) || 0;
+    f.hunterLevel = Number(f.hunterLevel) || 0;
+    return f;
+  }
+
+  function wlPushReaction(L, charId, rx){
+    if (!L || !charId || !rx) return;
+    if (!Array.isArray(L.reactions[charId])) L.reactions[charId] = [];
+    var arr = L.reactions[charId];
+    // Avoid exact duplicate reaction for the same eventId + type
+    if (rx.eventId && arr.some(function(x){ return x.eventId === rx.eventId && x.type === rx.type; })) return;
+    arr.push(rx);
+    if (arr.length > WL_MAX_REACTIONS_PER_CHAR) arr.splice(0, arr.length - WL_MAX_REACTIONS_PER_CHAR);
+  }
+
+  function wlResolveTarget(target, s){
+    s = s || S;
+    if (!target) return null;
+    var id = '', altId = '', name = '', ch = null, fam = null;
+
+    if (typeof target === 'string'){
+      var raw = target.trim();
+      if (!raw) return null;
+      if (typeof CHAR !== 'undefined' && CHAR && CHAR[raw]){
+        ch = CHAR[raw];
+        id = ch.id;
+        name = ch.name;
+      } else {
+        // Check family / partner / kids by id or charId
+        var famList = (s && Array.isArray(s.family) ? s.family : [])
+          .concat(s && Array.isArray(s.kids) ? s.kids : [])
+          .concat(s && s.partner ? [s.partner] : []);
+        for (var i = 0; i < famList.length; i++){
+          var fm = famList[i];
+          if (!fm) continue;
+          if (fm.id === raw || fm.charId === raw || wlNormName(fm.name) === wlNormName(raw)){
+            fam = fm;
+            id = fm.charId || fm.id || ('gen:' + wlSlug(fm.name));
+            if (fm.charId && fm.id && fm.charId !== fm.id) altId = fm.id;
+            name = fm.name || raw;
+            if (fm.charId && typeof CHAR !== 'undefined' && CHAR && CHAR[fm.charId]) ch = CHAR[fm.charId];
+            break;
+          }
+        }
+        if (!id && typeof D !== 'undefined' && D && Array.isArray(D.chars)){
+          var norm = wlNormName(raw);
+          for (var j = 0; j < D.chars.length; j++){
+            if (wlNormName(D.chars[j].name) === norm){
+              ch = D.chars[j];
+              id = ch.id;
+              name = ch.name;
+              break;
+            }
+          }
+        }
+        if (!id){
+          if (/^(char_|f_|k:|c:|r:|w:|gen:)/.test(raw)){
+            id = raw;
+            name = raw;
+          } else {
+            id = 'gen:' + wlSlug(raw);
+            name = raw;
+          }
+        }
+      }
+    } else if (typeof target === 'object'){
+      var cid = target.charId || target.cid || '';
+      var oid = target.id || '';
+      if (cid && typeof CHAR !== 'undefined' && CHAR && CHAR[cid]) ch = CHAR[cid];
+      else if (oid && typeof CHAR !== 'undefined' && CHAR && CHAR[oid]) ch = CHAR[oid];
+      id = (ch && ch.id) || cid || oid || (target.name ? ('gen:' + wlSlug(target.name)) : '');
+      if (cid && oid && cid !== oid) altId = oid;
+      name = target.name || (ch && ch.name) || id;
+      if (target.role && (target.id || '').indexOf('f_') === 0) fam = target;
+    }
+
+    if (!id) return null;
+    if (!fam && s){
+      var allF = (Array.isArray(s.family) ? s.family : [])
+        .concat(Array.isArray(s.kids) ? s.kids : [])
+        .concat(s.partner ? [s.partner] : []);
+      for (var k = 0; k < allF.length; k++){
+        if (allF[k] && (allF[k].id === id || allF[k].charId === id || (altId && allF[k].id === altId))){
+          fam = allF[k];
+          if (fam.id && fam.id !== id) altId = fam.id;
+          break;
+        }
+      }
+    }
+    if (!ch && typeof CHAR !== 'undefined' && CHAR && CHAR[id]) ch = CHAR[id];
+    return {
+      id: id,
+      altId: altId || '',
+      name: name || (ch && ch.name) || (fam && fam.name) || id,
+      ch: ch,
+      fam: fam
+    };
+  }
+
+  function wlIsDead(target, year, s){
+    s = s || S;
+    if (!s || !target) return false;
+    var L = s.ledger;
+    var info = wlResolveTarget(target, s);
+    var id = info ? info.id : (typeof target === 'string' ? target : (target.charId || target.cid || target.id || ''));
+    var altId = info ? info.altId : '';
+    var nm = wlNormName(info ? info.name : (typeof target === 'string' ? target : (target.name || '')));
+
+    function checkRec(rec){
+      if (!rec) return false;
+      if (year == null) return true;
+      return rec.year == null || rec.year <= year;
+    }
+
+    if (L && L.deaths){
+      if (id && checkRec(L.deaths[id])) return true;
+      if (altId && checkRec(L.deaths[altId])) return true;
+      if (nm && L.deadNames && L.deadNames[nm]){
+        var mapped = L.deadNames[nm];
+        if (checkRec(L.deaths[mapped])) return true;
+      }
+    }
+    if (s.killed){
+      if (id && s.killed[id] != null && (year == null || s.killed[id] <= year)) return true;
+      if (altId && s.killed[altId] != null && (year == null || s.killed[altId] <= year)) return true;
+    }
+    if (s.npc){
+      if (id && s.npc[id] && s.npc[id].dead){
+        var dy = s.npc[id].deadYear;
+        if (year == null || dy == null || dy <= year) return true;
+      }
+    }
+    if (info && info.fam && info.fam.alive === false){
+      var fdy = info.fam.deadYear;
+      if (year == null || fdy == null || fdy <= year) return true;
+    }
+    return false;
+  }
+
+  function wlGetDeath(target, s){
+    s = s || S;
+    if (!s || !target) return null;
+    var L = wlEnsure(s);
+    if (!L) return null;
+    var info = wlResolveTarget(target, s);
+    if (!info) return null;
+    if (L.deaths[info.id]) return L.deaths[info.id];
+    if (info.altId && L.deaths[info.altId]) return L.deaths[info.altId];
+    var nm = wlNormName(info.name);
+    if (nm && L.deadNames[nm] && L.deaths[L.deadNames[nm]]) return L.deaths[L.deadNames[nm]];
+    return null;
+  }
+
+  /* Push a single death record out to every game subsystem */
+  function wlApplyDeathToSubsystems(rec, s){
+    s = s || S;
+    if (!s || !rec || !rec.id) return { boardPruned: 0 };
+    var id = rec.id;
+    var altId = rec.altId || '';
+    var nm = wlNormName(rec.name);
+    var y = rec.year != null ? rec.year : wlCurYear(s);
+    var boardPruned = 0;
+
+    // 1. S.killed + strip S.saved (cannot resurrect via story.js saved map)
+    if (!s.killed || typeof s.killed !== 'object') s.killed = {};
+    if (id.indexOf('f_') !== 0){
+      if (s.killed[id] == null || s.killed[id] > y) s.killed[id] = y;
+    }
+    if (altId && altId.indexOf('f_') !== 0){
+      if (s.killed[altId] == null || s.killed[altId] > y) s.killed[altId] = y;
+    }
+    if (s.saved && typeof s.saved === 'object'){
+      delete s.saved[id];
+      if (altId) delete s.saved[altId];
+    }
+
+    // 2. S.npc + S.passed (Relationships & Memorial)
+    if (!s.npc || typeof s.npc !== 'object') s.npc = {};
+    if (s.npc[id] || (typeof CHAR !== 'undefined' && CHAR && CHAR[id])){
+      if (!s.npc[id]) s.npc[id] = { rel: 0, st: '', met: 0 };
+      s.npc[id].dead = 1;
+      s.npc[id].deadYear = y;
+      s.npc[id].deadCause = rec.cause || 'Deceased';
+      delete s.npc[id].crush;
+      if (s.npc[id].mt){
+        if (!s.passed || typeof s.passed !== 'object') s.passed = {};
+        if (!s.passed[id]){
+          s.passed[id] = {
+            name: rec.name,
+            how: s.npc[id].mt.how || 'known',
+            y: y,
+            cause: rec.cause || 'Deceased',
+            killer: rec.killer || 'unknown'
+          };
+        }
+      }
+    }
+
+    // 3. Family, Partner, Kids, Family Tree
+    var famLists = [s.family, s.kids];
+    for (var li = 0; li < famLists.length; li++){
+      var arr = famLists[li];
+      if (!Array.isArray(arr)) continue;
+      for (var i = 0; i < arr.length; i++){
+        var f = arr[i];
+        if (!f) continue;
+        if (f.id === id || f.charId === id || (altId && (f.id === altId || f.charId === altId)) || (nm && wlNormName(f.name) === nm && f.charId === id)){
+          f.alive = false;
+          if (f.deadYear == null) f.deadYear = y;
+          if (!f.deadCause && rec.cause) f.deadCause = rec.cause;
+          if (f.node && s.tree && s.tree[f.node]) s.tree[f.node].alive = false;
+        }
+      }
+    }
+    if (s.partner && (s.partner.id === id || s.partner.charId === id || (altId && (s.partner.id === altId || s.partner.charId === altId)))){
+      s.partner.alive = false;
+      if (s.partner.deadYear == null) s.partner.deadYear = y;
+      if (s.partner.node && s.tree && s.tree[s.partner.node]) s.tree[s.partner.node].alive = false;
+    }
+
+    // 4. Team (sensei / teammates)
+    if (s.team){
+      if (s.team.sensei && (s.team.sensei.id === id || s.team.sensei.charId === id)) s.team.sensei.dead = 1;
+      if (Array.isArray(s.team.mates)){
+        s.team.mates.forEach(function(m){
+          if (m && (m.id === id || m.charId === id)) m.dead = 1;
+        });
+      }
+    }
+
+    // 5. Captives (dead characters cannot remain living prisoners)
+    if (Array.isArray(s.captives) && s.captives.length){
+      s.captives = s.captives.filter(function(c){
+        if (!c) return false;
+        if (c.cid === id || c.id === id || c.id === ('c:' + id)) return false;
+        return true;
+      });
+    }
+
+    // 6. Bingo Book (S.bb.e)
+    if (s.bb && typeof s.bb === 'object'){
+      if (!s.bb.e || typeof s.bb.e !== 'object') s.bb.e = {};
+      if (id.indexOf('char_') === 0){
+        if (!s.bb.e['c:' + id] || s.bb.e['c:' + id].k !== 'kill'){
+          s.bb.e['c:' + id] = { k: 'kill', y: y, by: rec.killer || 'unknown', cause: rec.cause || '' };
+        }
+      }
+      // Also mark warfront key shinobi if matching cid
+      if (s.wt && s.wt.fk && typeof s.wt.fk === 'object'){
+        Object.keys(s.wt.fk).forEach(function(fkKey){
+          (s.wt.fk[fkKey] || []).forEach(function(q){
+            if (q && (q.cid === id || ('k:' + q.id) === id)){
+              if (!q.dead) q.dead = y;
+              if (!s.bb.e['k:' + q.id]) s.bb.e['k:' + q.id] = { k: 'kill', y: y, by: rec.killer || 'unknown' };
+            }
+          });
+        });
+      }
+    }
+
+    // 7. Rogue System (S.rogue.board & activeBounty)
+    if (s.rogue && typeof s.rogue === 'object'){
+      if (Array.isArray(s.rogue.board)){
+        var before = s.rogue.board.length;
+        s.rogue.board = s.rogue.board.filter(function(b){
+          if (!b) return false;
+          if (b.charId && (b.charId === id || b.charId === altId)) return false;
+          if (nm && wlNormName(b.name) === nm) return false;
+          return true;
+        });
+        boardPruned += (before - s.rogue.board.length);
+      }
+      if (s.rogue.activeBounty){
+        var ab = s.rogue.activeBounty;
+        if ((ab.charId && (ab.charId === id || ab.charId === altId)) || (nm && wlNormName(ab.name) === nm)){
+          s.rogue.activeBounty = null;
+        }
+      }
+    }
+
+    // 8. Deactivate any vendetta held by this now-dead character
+    var L = wlEnsure(s);
+    if (L && L.vendettas){
+      if (L.vendettas[id]) L.vendettas[id].active = false;
+      if (altId && L.vendettas[altId]) L.vendettas[altId].active = false;
+    }
+
+    // 9. Quests (graceful hook for v0.5.176+ Quest Engine when present)
+    if (s.quests && typeof s.quests === 'object'){
+      if (!s.quests.deadActors || typeof s.quests.deadActors !== 'object') s.quests.deadActors = {};
+      s.quests.deadActors[id] = y;
+    }
+
+    return { boardPruned: boardPruned };
+  }
+
+  /* Propagate grief, standing drops, vendettas, and Hunter-Nin retaliation when someone is killed */
+  function wlPropagateDeathReactions(rec, evt, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L || !rec) return;
+    var y = rec.year != null ? rec.year : wlCurYear(s);
+    var byPlayer = (rec.killer === 'player' || rec.killer === (s && s.name));
+    var ch = (typeof CHAR !== 'undefined' && CHAR && CHAR[rec.id]) ? CHAR[rec.id] : null;
+    var vil = rec.village || (ch && ch.village) || '';
+    var clan = rec.clan || (ch && ch.clan) || '';
+    var reacted = {};
+
+    function addVendetta(survivorId, survivorName, relation, severity, line, relDrop){
+      if (!survivorId || survivorId === rec.id || reacted[survivorId]) return;
+      if (wlIsDead(survivorId, y, s)) return;
+      if (s.canonId && survivorId === s.canonId) return;
+      reacted[survivorId] = 1;
+
+      if (byPlayer){
+        // Apply relationship penalty
+        if (s.npc && (s.npc[survivorId] || (typeof CHAR !== 'undefined' && CHAR && CHAR[survivorId]))){
+          if (!s.npc[survivorId]) s.npc[survivorId] = { rel: 0, st: '', met: 0 };
+          var n = s.npc[survivorId];
+          n.rel = Math.max(-100, Math.min(100, (n.rel || 0) - Math.abs(relDrop || 35)));
+          if (severity >= 2) n.st = 'enemy';
+          else if (!n.st || n.st === 'friend') n.st = 'rival';
+          if (typeof socSet === 'function') try { socSet(n, 'angry'); } catch(e){}
+        }
+        L.vendettas[survivorId] = {
+          charId: survivorId,
+          name: survivorName || (typeof CHAR !== 'undefined' && CHAR && CHAR[survivorId] ? CHAR[survivorId].name : survivorId),
+          reason: 'Slain ' + rec.name,
+          victimId: rec.id,
+          victimName: rec.name,
+          relation: relation || 'ally',
+          severity: severity || 2,
+          year: y,
+          eventId: evt ? evt.id : '',
+          active: true
+        };
+        wlPushReaction(L, survivorId, {
+          eventId: evt ? evt.id : '',
+          type: severity >= 2 ? 'vendetta' : 'hostility',
+          line: line || ('You killed ' + rec.name + '. I will make you pay.'),
+          relDelta: -Math.abs(relDrop || 35),
+          year: y,
+          victimId: rec.id
+        });
+      } else {
+        wlPushReaction(L, survivorId, {
+          eventId: evt ? evt.id : '',
+          type: 'grief',
+          line: line || ('Still mourning the loss of ' + rec.name + '.'),
+          relDelta: 0,
+          year: y,
+          victimId: rec.id
+        });
+      }
+    }
+
+    // A. Canon direct relationships (outgoing + reverse)
+    if (ch && Array.isArray(ch.rels)){
+      ch.rels.forEach(function(r){
+        if (!r || !r.t) return;
+        var rt = String(r.type || '').toLowerCase();
+        var isRival = /enemy|rival|nemesis|foe|hatred/.test(rt);
+        var targetCh = typeof CHAR !== 'undefined' && CHAR && CHAR[r.t];
+        if (!targetCh || wlIsDead(r.t, y, s)) return;
+        if (isRival && byPlayer){
+          wlPushReaction(L, r.t, {
+            eventId: evt ? evt.id : '',
+            type: 'respect',
+            line: 'Heard you put down ' + rec.name + '. You have my attention.',
+            relDelta: 10,
+            year: y,
+            victimId: rec.id
+          });
+          if (s.npc && s.npc[r.t]) s.npc[r.t].rel = Math.min(100, (s.npc[r.t].rel || 0) + 10);
+          reacted[r.t] = 1;
+          return;
+        }
+        var sev = /family|parent|sibling|child|spouse|lover|partner|brother|sister|father|mother|son|daughter/.test(rt) ? 3 : 2;
+        addVendetta(r.t, targetCh.name, rt || 'ally', sev,
+          byPlayer ? ('You murdered ' + rec.name + ' (' + (rt || 'close ally') + '). I swear vengeance.') : ('Grieving the death of ' + rec.name + '.'),
+          sev === 3 ? 60 : 40);
+      });
+    }
+    if (typeof D !== 'undefined' && D && Array.isArray(D.chars)){
+      D.chars.forEach(function(other){
+        if (!other || other.id === rec.id || reacted[other.id] || !Array.isArray(other.rels)) return;
+        for (var i = 0; i < other.rels.length; i++){
+          if (other.rels[i] && other.rels[i].t === rec.id){
+            var rt = String(other.rels[i].type || '').toLowerCase();
+            if (/enemy|rival|nemesis|foe/.test(rt)){
+              if (byPlayer){
+                wlPushReaction(L, other.id, {
+                  eventId: evt ? evt.id : '',
+                  type: 'respect',
+                  line: 'So ' + rec.name + ' is finally gone by your hand.',
+                  relDelta: 8,
+                  year: y,
+                  victimId: rec.id
+                });
+                reacted[other.id] = 1;
+              }
+              break;
+            }
+            var sev = /family|parent|sibling|child|spouse|lover|partner|brother|sister|father|mother/.test(rt) ? 3 : 2;
+            addVendetta(other.id, other.name, rt || 'ally', sev,
+              byPlayer ? ('You took ' + rec.name + ' from us. My blade remembers your name.') : ('Mourning ' + rec.name + '.'),
+              sev === 3 ? 55 : 35);
+            break;
+          }
+        }
+      });
+    }
+
+    // B. Village Kage reaction & Faction hostility / Hunter-Nin retaliation
+    if (byPlayer && vil && vil !== 'village_none' && vil !== 'none'){
+      var fac = wlFaction(L, vil);
+      if (fac){
+        var weight = rec.tier === 'S' || rec.tier === 'K' ? 35 : rec.tier === 'A' ? 22 : 12;
+        fac.hostility = Math.min(100, fac.hostility + weight);
+        fac.hunterLevel = Math.min(5, fac.hunterLevel + (weight >= 22 ? 2 : 1));
+        if (evt && evt.id && fac.grievances.indexOf(evt.id) < 0) fac.grievances.push(evt.id);
+      }
+      if (s.rel && typeof s.rel === 'object'){
+        s.rel[vil] = Math.max(-100, (s.rel[vil] || 0) - 20);
+      }
+      if (s.world && s.world.rel && typeof s.world.rel === 'object'){
+        s.world.rel[vil] = Math.max(-100, (s.world.rel[vil] || 0) - 15);
+      }
+      // Register Hunter-Nin pursuit if rogue system is present
+      if (s.rogue && typeof s.rogue === 'object'){
+        if (!Array.isArray(s.rogue.huntedBy)) s.rogue.huntedBy = [];
+        if (s.rogue.huntedBy.indexOf(vil) < 0) s.rogue.huntedBy.push(vil);
+      }
+      // Living Kage of that village reacts
+      try {
+        if (typeof kageOf === 'function'){
+          var kv = kageOf(vil, y);
+          if (kv && kv.c && kv.c.id && kv.c.id !== rec.id && !wlIsDead(kv.c.id, y, s)){
+            addVendetta(kv.c.id, kv.c.name, 'kage', 2,
+              'As ' + (kv.title || 'Kage') + ', I have marked you for Hunter-Nin execution over the killing of ' + rec.name + '.',
+              35);
+          }
+        }
+      } catch(e){}
+    }
+
+    // C. Clan standing & met clan/family survivors
+    if (byPlayer && clan && clan !== 'clanless'){
+      if (s.rel && typeof s.rel === 'object'){
+        s.rel[clan] = Math.max(-100, (s.rel[clan] || 0) - 25);
+      }
+      // Met NPCs of the same clan react with vendetta/grief
+      if (s.npc && typeof s.npc === 'object'){
+        Object.keys(s.npc).forEach(function(nid){
+          if (reacted[nid] || nid === rec.id || wlIsDead(nid, y, s)) return;
+          var nch = typeof CHAR !== 'undefined' && CHAR && CHAR[nid];
+          if (nch && nch.clan === clan){
+            addVendetta(nid, nch.name, 'clan', 2,
+              'You spilled ' + rec.name + '\’s blood — our clan will not forget.',
+              30);
+          }
+        });
+      }
+    }
+
+    // D. Player's surviving family/partner grieve if a family member or spouse died
+    if (rec.source === 'family' || (s.family && s.family.some(function(f){ return f && (f.id === rec.id || f.charId === rec.id); }))){
+      (s.family || []).forEach(function(f){
+        if (f && f.alive && f.id !== rec.id){
+          wlPushReaction(L, f.id, {
+            eventId: evt ? evt.id : '',
+            type: 'grief',
+            line: 'Grieving the passing of ' + rec.name + '.',
+            relDelta: 0,
+            year: y,
+            victimId: rec.id
+          });
+          if (typeof socSet === 'function') try { socSet(f, 'sad'); } catch(e){}
+        }
+      });
+    }
+  }
+
+  /* Propagate world reactions for non-death major events (defection, war_massacre, territory_claim, amnesty) */
+  function wlPropagateEventReactions(evt, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L || !evt) return;
+    var y = evt.year != null ? evt.year : wlCurYear(s);
+
+    if (evt.type === 'defection'){
+      var dv = evt.village;
+      if (dv && dv !== 'village_none'){
+        var df = wlFaction(L, dv);
+        if (df){
+          df.hostility = Math.min(100, df.hostility + 30);
+          df.hunterLevel = Math.min(5, Math.max(df.hunterLevel, 2));
+          if (df.grievances.indexOf(evt.id) < 0) df.grievances.push(evt.id);
+        }
+        if (s.rel && typeof s.rel === 'object') s.rel[dv] = Math.max(-100, (s.rel[dv] || 0) - 35);
+        // Met NPCs from origin village + Kage react to defection
+        try {
+          if (typeof kageOf === 'function'){
+            var dk = kageOf(dv, y);
+            if (dk && dk.c && !wlIsDead(dk.c.id, y, s)){
+              wlPushReaction(L, dk.c.id, {
+                eventId: evt.id,
+                type: 'betrayal',
+                line: 'You deserted ' + (typeof vname === 'function' ? vname(dv) : dv) + '. Hunter-Nin have your name.',
+                relDelta: -40,
+                year: y
+              });
+              if (s.npc){
+                if (!s.npc[dk.c.id]) s.npc[dk.c.id] = { rel: 0, st: '', met: 0 };
+                s.npc[dk.c.id].rel = Math.max(-100, (s.npc[dk.c.id].rel || 0) - 40);
+                s.npc[dk.c.id].st = 'enemy';
+              }
+            }
+          }
+        } catch(e){}
+        if (s.npc){
+          Object.keys(s.npc).forEach(function(nid){
+            if (wlIsDead(nid, y, s)) return;
+            var nch = typeof CHAR !== 'undefined' && CHAR && CHAR[nid];
+            if (nch && nch.village === dv && s.npc[nid].mt){
+              s.npc[nid].rel = Math.max(-100, (s.npc[nid].rel || 0) - 18);
+              wlPushReaction(L, nid, {
+                eventId: evt.id,
+                type: 'betrayal',
+                line: 'I still cannot believe you slashed your headband and abandoned the village.',
+                relDelta: -18,
+                year: y
+              });
+            }
+          });
+        }
+      }
+    } else if (evt.type === 'war_massacre'){
+      var vils = Array.isArray(evt.villages) && evt.villages.length ? evt.villages : (evt.village ? [evt.village] : []);
+      vils.forEach(function(v){
+        if (!v || v === 'village_none') return;
+        var mf = wlFaction(L, v);
+        if (mf){
+          mf.hostility = Math.min(100, mf.hostility + 45);
+          mf.hunterLevel = Math.min(5, mf.hunterLevel + 2);
+          if (mf.grievances.indexOf(evt.id) < 0) mf.grievances.push(evt.id);
+        }
+        if (s.rel && typeof s.rel === 'object') s.rel[v] = Math.max(-100, (s.rel[v] || 0) - 35);
+        if (s.world && s.world.rel && typeof s.world.rel === 'object') s.world.rel[v] = Math.max(-100, (s.world.rel[v] || 0) - 25);
+        if (s.rogue && Array.isArray(s.rogue.huntedBy) && s.rogue.huntedBy.indexOf(v) < 0) s.rogue.huntedBy.push(v);
+        try {
+          if (typeof kageOf === 'function'){
+            var mk = kageOf(v, y);
+            if (mk && mk.c && !wlIsDead(mk.c.id, y, s)){
+              L.vendettas[mk.c.id] = {
+                charId: mk.c.id,
+                name: mk.c.name,
+                reason: 'Warfront Massacre against ' + (typeof vname === 'function' ? vname(v) : v),
+                victimId: '',
+                victimName: (typeof vname === 'function' ? vname(v) : v) + ' forces',
+                relation: 'kage',
+                severity: 3,
+                year: y,
+                eventId: evt.id,
+                active: true
+              };
+              wlPushReaction(L, mk.c.id, {
+                eventId: evt.id,
+                type: 'vendetta',
+                line: 'You butchered our shinobi on the warfront. Every ANBU kill-squad answers to your bounty now.',
+                relDelta: -50,
+                year: y
+              });
+              if (s.npc){
+                if (!s.npc[mk.c.id]) s.npc[mk.c.id] = { rel: 0, st: '', met: 0 };
+                s.npc[mk.c.id].rel = Math.max(-100, (s.npc[mk.c.id].rel || 0) - 50);
+                s.npc[mk.c.id].st = 'enemy';
+              }
+            }
+          }
+        } catch(e){}
+      });
+    } else if (evt.type === 'territory_claim'){
+      var tv = evt.village || (evt.meta && evt.meta.prevOwner);
+      if (tv && tv !== 'none' && tv !== 'village_none'){
+        var tf = wlFaction(L, tv);
+        if (tf){
+          tf.hostility = Math.min(100, tf.hostility + 25);
+          tf.hunterLevel = Math.min(5, tf.hunterLevel + 1);
+          if (evt.region && tf.territoriesLost.indexOf(evt.region) < 0) tf.territoriesLost.push(evt.region);
+          if (tf.grievances.indexOf(evt.id) < 0) tf.grievances.push(evt.id);
+        }
+        if (s.rel && typeof s.rel === 'object') s.rel[tv] = Math.max(-100, (s.rel[tv] || 0) - 20);
+        try {
+          if (typeof kageOf === 'function'){
+            var tk = kageOf(tv, y);
+            if (tk && tk.c && !wlIsDead(tk.c.id, y, s)){
+              wlPushReaction(L, tk.c.id, {
+                eventId: evt.id,
+                type: 'hostility',
+                line: 'You seized ' + ((evt.meta && evt.meta.regionName) || evt.region || 'our territory') + ' under rogue rule. We will reclaim it.',
+                relDelta: -25,
+                year: y
+              });
+            }
+          }
+        } catch(e){}
+      }
+    } else if (evt.type === 'amnesty'){
+      var av = evt.village;
+      if (av && av !== 'village_none'){
+        var af = wlFaction(L, av);
+        if (af){
+          af.hostility = Math.max(0, af.hostility - 40);
+          af.hunterLevel = 0;
+        }
+      }
+    }
+  }
+
+  function wlRecordEvent(evt, opts){
+    opts = opts || {};
+    var s = opts.state || S;
+    var L = wlEnsure(s);
+    if (!L || !evt || typeof evt !== 'object') return null;
+
+    if (evt.dedupKey){
+      var existing = L.events.filter(function(x){ return x.dedupKey === evt.dedupKey; })[0];
+      if (existing) return existing;
+    }
+
+    var y = evt.year != null ? evt.year : wlCurYear(s);
+    var vils = Array.isArray(evt.villages) ? evt.villages.filter(Boolean) : [];
+    if (evt.village && vils.indexOf(evt.village) < 0) vils.unshift(evt.village);
+
+    L.seq = (Number(L.seq) || 0) + 1;
+    var rec = {
+      id: 'ev_' + L.seq,
+      seq: L.seq,
+      type: String(evt.type || 'world'),
+      year: y,
+      age: evt.age != null ? evt.age : (s && s.age != null ? s.age : 0),
+      actor: evt.actor || 'player',
+      target: evt.target || '',
+      targetName: evt.targetName || '',
+      village: evt.village || (vils[0] || ''),
+      villages: vils,
+      clan: evt.clan || '',
+      region: evt.region || '',
+      summary: String(evt.summary || ''),
+      meta: evt.meta && typeof evt.meta === 'object' ? Object.assign({}, evt.meta) : {}
+    };
+    if (evt.dedupKey) rec.dedupKey = evt.dedupKey;
+
+    L.events.push(rec);
+    if (L.events.length > WL_MAX_EVENTS){
+      L.events.splice(0, L.events.length - WL_MAX_EVENTS);
+    }
+
+    if (!opts.silent){
+      try { wlPropagateEventReactions(rec, s); } catch(e){ if (window.SL_DEBUG) throw e; }
+    }
+    return rec;
+  }
+
+  function wlRecordDeath(target, meta){
+    meta = meta || {};
+    var s = meta.state || S;
+    var L = wlEnsure(s);
+    if (!L || !target) return null;
+
+    var info = wlResolveTarget(target, s);
+    if (!info || !info.id) return null;
+    var id = info.id;
+    var altId = info.altId || '';
+    var y = meta.year != null ? meta.year : wlCurYear(s);
+    var name = meta.name || info.name || id;
+    var ch = info.ch;
+    var vil = meta.village || (ch && ch.village) || (info.fam && info.fam.village) || '';
+    var clan = meta.clan || (ch && ch.clan) || (info.fam && info.fam.clan) || '';
+
+    var existing = L.deaths[id] || (altId && L.deaths[altId]);
+    if (existing){
+      // Idempotent merge: fill any missing metadata, re-enforce subsystems, do NOT double-fire penalties
+      if (!existing.cause && meta.cause) existing.cause = meta.cause;
+      if (!existing.source && meta.source) existing.source = meta.source;
+      if (!existing.village && vil) existing.village = vil;
+      if (!existing.clan && clan) existing.clan = clan;
+      if (altId && !L.deaths[altId]) L.deaths[altId] = existing;
+      if (name) L.deadNames[wlNormName(name)] = existing.id;
+      wlApplyDeathToSubsystems(existing, s);
+      return existing;
+    }
+
+    var rec = {
+      id: id,
+      altId: altId,
+      name: name,
+      year: y,
+      age: meta.age != null ? meta.age : (s && s.age != null ? s.age : 0),
+      cause: meta.cause || 'Slain',
+      source: meta.source || 'combat',
+      killer: meta.killer || 'player',
+      killerName: meta.killerName || (meta.killer === 'player' || !meta.killer ? (s && s.name || 'Player') : String(meta.killer)),
+      village: vil,
+      clan: clan,
+      region: meta.region || '',
+      tier: meta.tier || (ch && ch.tier) || '',
+      witnesses: Array.isArray(meta.witnesses) ? meta.witnesses.slice() : [],
+      tags: Array.isArray(meta.tags) ? meta.tags.slice() : []
+    };
+
+    L.deaths[id] = rec;
+    if (altId) L.deaths[altId] = rec;
+    if (name) L.deadNames[wlNormName(name)] = id;
+
+    wlApplyDeathToSubsystems(rec, s);
+
+    var evt = wlRecordEvent({
+      type: 'death',
+      year: y,
+      age: rec.age,
+      actor: rec.killer,
+      target: id,
+      targetName: name,
+      village: vil,
+      clan: clan,
+      region: rec.region,
+      summary: name + ' died (' + rec.cause + ')',
+      meta: {
+        source: rec.source,
+        cause: rec.cause,
+        killer: rec.killer,
+        tier: rec.tier
+      }
+    }, { state: s, silent: true });
+
+    if (!meta.silent){
+      try { wlPropagateDeathReactions(rec, evt, s); } catch(e){ if (window.SL_DEBUG) throw e; }
+    }
+    return rec;
+  }
+
+  function wlEventsFor(filter, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L) return [];
+    if (!filter || typeof filter !== 'object') return L.events.slice();
+
+    var types = filter.type ? (Array.isArray(filter.type) ? filter.type : [filter.type]) : null;
+    var targetNorm = filter.target ? wlNormName(filter.target) : '';
+    var charId = filter.charId || '';
+
+    var out = L.events.filter(function(ev){
+      if (!ev) return false;
+      if (types && types.indexOf(ev.type) < 0) return false;
+      if (filter.actor && ev.actor !== filter.actor) return false;
+      if (filter.target){
+        if (ev.target !== filter.target && wlNormName(ev.targetName) !== targetNorm) return false;
+      }
+      if (charId){
+        var hit = (ev.actor === charId || ev.target === charId || (ev.meta && ev.meta.charId === charId));
+        if (!hit && ev.meta && Array.isArray(ev.meta.victims) && ev.meta.victims.indexOf(charId) >= 0) hit = true;
+        if (!hit) return false;
+      }
+      if (filter.village){
+        var vMatch = (ev.village === filter.village) || (Array.isArray(ev.villages) && ev.villages.indexOf(filter.village) >= 0);
+        if (!vMatch) return false;
+      }
+      if (filter.clan && ev.clan !== filter.clan) return false;
+      if (filter.region && ev.region !== filter.region) return false;
+      if (filter.sinceYear != null && ev.year < filter.sinceYear) return false;
+      if (filter.untilYear != null && ev.year > filter.untilYear) return false;
+      return true;
+    });
+
+    if (filter.limit != null && filter.limit > 0 && out.length > filter.limit){
+      return out.slice(out.length - filter.limit);
+    }
+    return out;
+  }
+
+  /* Full bidirectional reconciliation between S.ledger and every Shindai subsystem */
+  function wlSyncAllSystems(s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L) return { deathsSynced: 0, eventsCount: 0, vendettasActive: 0, boardPruned: 0 };
+
+    // 1. Backfill legacy S.killed -> S.ledger.deaths
+    if (s.killed && typeof s.killed === 'object'){
+      Object.keys(s.killed).forEach(function(kid){
+        var ky = s.killed[kid];
+        if (ky == null || L.deaths[kid]) return;
+        wlRecordDeath(kid, {
+          year: Number(ky) || wlCurYear(s),
+          cause: 'Slain (legacy save)',
+          source: 'legacy',
+          killer: 'player',
+          silent: true,
+          state: s
+        });
+      });
+    }
+
+    // 2. Backfill dead S.family / S.kids / S.partner -> S.ledger.deaths
+    var famGroups = [s.family, s.kids];
+    famGroups.forEach(function(arr){
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(f){
+        if (f && f.alive === false){
+          var fid = f.charId || f.id;
+          if (fid && !L.deaths[fid]){
+            wlRecordDeath(f, {
+              year: f.deadYear != null ? f.deadYear : wlCurYear(s),
+              cause: f.deadCause || 'Deceased',
+              source: 'family',
+              killer: 'natural',
+              silent: true,
+              state: s
+            });
+          }
+        }
+      });
+    });
+    if (s.partner && s.partner.alive === false){
+      var pid = s.partner.charId || s.partner.id || ('gen:' + wlSlug(s.partner.name));
+      if (pid && !L.deaths[pid]){
+        wlRecordDeath(s.partner, {
+          year: s.partner.deadYear != null ? s.partner.deadYear : wlCurYear(s),
+          cause: s.partner.deadCause || 'Deceased',
+          source: 'family',
+          killer: 'natural',
+          silent: true,
+          state: s
+        });
+      }
+    }
+
+    // 3. Backfill S.npc[id].dead -> S.ledger.deaths
+    if (s.npc && typeof s.npc === 'object'){
+      Object.keys(s.npc).forEach(function(nid){
+        if (s.npc[nid] && s.npc[nid].dead && !L.deaths[nid]){
+          wlRecordDeath(nid, {
+            year: s.npc[nid].deadYear != null ? s.npc[nid].deadYear : wlCurYear(s),
+            cause: s.npc[nid].deadCause || 'Deceased',
+            source: 'legacy',
+            killer: 'unknown',
+            silent: true,
+            state: s
+          });
+        }
+      });
+    }
+
+    // 4. Backfill S.bb.e kills -> S.ledger.deaths
+    if (s.bb && s.bb.e && typeof s.bb.e === 'object'){
+      Object.keys(s.bb.e).forEach(function(bk){
+        var be = s.bb.e[bk];
+        if (be && be.k === 'kill' && bk.indexOf('c:') === 0){
+          var cid = bk.slice(2);
+          if (cid && !L.deaths[cid]){
+            wlRecordDeath(cid, {
+              year: be.y != null ? be.y : wlCurYear(s),
+              cause: 'Eliminated (Bingo Book)',
+              source: 'bingo',
+              killer: be.by || 'player',
+              silent: true,
+              state: s
+            });
+          }
+        }
+      });
+    }
+
+    // 5. Backfill Rogue defection & claimed territories into S.ledger.events if missing
+    if (s.rogue && typeof s.rogue === 'object'){
+      if (s.rogue.active && !wlEventsFor({ type: 'defection' }, s).length){
+        wlRecordEvent({
+          type: 'defection',
+          year: s.rogue.sinceYear || wlCurYear(s),
+          actor: 'player',
+          village: s.rogue.originVillage || '',
+          summary: 'Defected from ' + (typeof vname === 'function' && s.rogue.originVillage ? vname(s.rogue.originVillage) : (s.rogue.originVillage || 'village')),
+          dedupKey: 'backfill_defection_' + (s.rogue.sinceYear || 0),
+          meta: { forced: !!s.rogue.forced, backfilled: true }
+        }, { state: s, silent: true });
+      }
+      if (s.rogue.territories && typeof s.rogue.territories === 'object'){
+        Object.keys(s.rogue.territories).forEach(function(rid){
+          var t = s.rogue.territories[rid];
+          if (!t) return;
+          if (!wlEventsFor({ type: 'territory_claim', region: rid }, s).length){
+            wlRecordEvent({
+              type: 'territory_claim',
+              year: t.claimedYear || wlCurYear(s),
+              actor: 'player',
+              village: t.prevOwner && t.prevOwner !== 'none' ? t.prevOwner : '',
+              region: rid,
+              summary: 'Claimed ' + (t.name || rid) + ' under rogue protection',
+              dedupKey: 'backfill_terr_' + rid,
+              meta: { regionName: t.name || rid, prevOwner: t.prevOwner || 'none', backfilled: true }
+            }, { state: s, silent: true });
+          }
+        });
+      }
+    }
+
+    // 6. Enforce every death in S.ledger.deaths across all subsystems
+    var seenDeathIds = {};
+    var deathsSynced = 0;
+    var boardPruned = 0;
+    Object.keys(L.deaths).forEach(function(did){
+      var rec = L.deaths[did];
+      if (!rec || seenDeathIds[rec.id]) return;
+      seenDeathIds[rec.id] = 1;
+      if (rec.name) L.deadNames[wlNormName(rec.name)] = rec.id;
+      var res = wlApplyDeathToSubsystems(rec, s);
+      boardPruned += res.boardPruned || 0;
+      deathsSynced++;
+    });
+
+    // 7. Reconcile active vendettas & Hunter-Nin factions
+    var vendettasActive = 0;
+    Object.keys(L.vendettas).forEach(function(vid){
+      var v = L.vendettas[vid];
+      if (!v) return;
+      if (wlIsDead(vid, null, s)) v.active = false;
+      if (v.active) vendettasActive++;
+    });
+    if (s.rogue && s.rogue.active){
+      if (!Array.isArray(s.rogue.huntedBy)) s.rogue.huntedBy = [];
+      Object.keys(L.factions).forEach(function(fv){
+        var fac = L.factions[fv];
+        if (!fac || fac.hunterLevel < 2) return;
+        var hasPact = s.rogue.pacts && s.rogue.pacts[fv] && s.rogue.pacts[fv].expiresYear >= wlCurYear(s);
+        if (!hasPact && s.rogue.huntedBy.indexOf(fv) < 0) s.rogue.huntedBy.push(fv);
+      });
+    }
+
+    return {
+      deathsSynced: deathsSynced,
+      eventsCount: L.events.length,
+      vendettasActive: vendettasActive,
+      boardPruned: boardPruned
+    };
+  }
+
+  function wlGetVendettas(activeOnly, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L) return [];
+    var onlyActive = activeOnly !== false;
+    return Object.keys(L.vendettas).map(function(k){ return L.vendettas[k]; }).filter(function(v){
+      if (!v) return false;
+      if (onlyActive && (!v.active || wlIsDead(v.charId, null, s))) return false;
+      return true;
+    });
+  }
+
+  function wlGetReactionsFor(charId, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L || !charId) return [];
+    return Array.isArray(L.reactions[charId]) ? L.reactions[charId].slice() : [];
+  }
+
+  function wlGetFactionState(villageId, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L || !villageId) return null;
+    return L.factions[villageId] ? Object.assign({}, L.factions[villageId]) : { hostility: 0, hunterLevel: 0, grievances: [], territoriesLost: [] };
+  }
+
+  function wlExportLedger(s){
+    s = s || S;
+    var L = wlEnsure(s);
+    return L ? JSON.parse(JSON.stringify(L)) : null;
+  }
+
+  function wlImportLedger(data, s){
+    s = s || S;
+    if (!s || !data || typeof data !== 'object') return false;
+    s.ledger = JSON.parse(JSON.stringify(data));
+    wlEnsure(s);
+    wlSyncAllSystems(s);
+    return true;
+  }
+
+  /* Enforce Shared World Ledger on canonAlive & charMeetable even after story.js wraps canonAlive */
+  if (typeof canonAlive === 'function'){
+    var _wlCanonAlive = canonAlive;
+    canonAlive = function(id, y){
+      var yr = y == null ? wlCurYear(S) : y;
+      if (wlIsDead(id, yr, S)) return false;
+      return _wlCanonAlive(id, y);
+    };
+  }
+  if (typeof charMeetable === 'function'){
+    var _wlCharMeetable = charMeetable;
+    charMeetable = function(c, y){
+      var yr = y == null ? wlCurYear(S) : y;
+      var cid = c && c.id ? c.id : c;
+      if (wlIsDead(cid, yr, S)) return false;
+      return _wlCharMeetable(c, y);
+    };
+  }
+
+  var WL_API = {
+    ensure: wlEnsure,
+    resolveTarget: wlResolveTarget,
+    recordDeath: wlRecordDeath,
+    isDead: wlIsDead,
+    getDeath: wlGetDeath,
+    recordEvent: wlRecordEvent,
+    eventsFor: wlEventsFor,
+    syncAllSystems: wlSyncAllSystems,
+    getVendettas: wlGetVendettas,
+    getReactionsFor: wlGetReactionsFor,
+    getFactionState: wlGetFactionState,
+    exportLedger: wlExportLedger,
+    importLedger: wlImportLedger
+  };
+
+  window.WLEDGER = WL_API;
+  if (window.ShinobiLife) window.ShinobiLife.ledger = WL_API;
+})();
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
@@ -25666,10 +27347,13 @@ function peopleTab(){
   var yr=curYear(),PL=peopleLists();
   var known=PL.known,unknown=PL.list.filter(function(x){return !isMet(x);});
   if(!known.length)h+='<div class="muted">You haven’t met anyone yet. Missions, clan gatherings and events introduce you to shinobi.</div>';
-  known.forEach(function(x){var n=S.npc[x.id]||{rel:0,st:''};
-    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
+  known.forEach(function(x){if(window.WLEDGER&&window.WLEDGER.isDead(x.id))return;var n=S.npc[x.id]||{rel:0,st:''};
+    var _wlV=S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[x.id]&&S.ledger.vendettas[x.id].active?S.ledger.vendettas[x.id]:null;
+    var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(x.id):[];var _wlLast=_wlRx.length?_wlRx[_wlRx.length-1]:null;
+    var xc=socCardFace('c',{cid:x.id,rel:n.rel,emo:n.emo});h+='<div class="card pcard">'+xc.face+'<div class="grow"><b>'+esc(x.name)+'</b> <span class="chip">'+x.tier+'</span>'+(isVillageKage(x)?'<span class="chip ok">'+esc(VILLAGES[S.village].kage)+'</span>':'')+(n.st?'<span class="chip '+(n.st==='friend'?'ok':'no')+'">'+n.st+'</span>':'')+(_wlV?'<span class="chip no">🩸 Vendetta</span>':'')+(x.cls!=='canon'?'<span class="chip">'+x.cls+'</span>':'')+'<div class="muted">'+esc(x.role)+' · '+(x.clan?cname(x.clan):'No clan')+' · age '+charAgeIn(x,yr)+'</div>'+(metLine(x)?'<div class="muted" style="font-size:12px">🤝 '+esc(metLine(x))+'</div>':'')+(_wlLast?'<div class="muted" style="font-size:11.5px;color:var(--bad)">📜 '+esc(_wlLast.line)+'</div>':'')+MKU.charLine(x.id)+'<div>'+xc.chip+(n.crush?'<span class="chip">💘 crush</span>':'')+'</div>'+relBar(n.rel)+
       (S.alive&&S.age>=5?'<button class="chip actchip" data-a="soc" data-g="c|'+x.id+'">💬 Interact</button>':'')+'</div></div>';});
-  var pa=Object.keys(S.passed||{});if(pa.length)h+='<div class="card muted">🕯️ Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' (met: '+esc(q.how)+', Year '+q.y+')';}).join(' · ')+'</div>';
+  var pa=Object.keys(S.passed||{});var wlDead=(S.ledger&&S.ledger.deaths)?Object.keys(S.ledger.deaths).filter(function(k){return k.indexOf('char_')===0&&!S.passed[k]&&S.npc&&S.npc[k]&&S.npc[k].mt;}):[];
+  if(pa.length||wlDead.length)h+='<div class="card muted">🕯️ Deceased &amp; Remembered: '+pa.map(function(i){var q=S.passed[i];return esc(q.name)+' ('+(q.cause?esc(q.cause)+', ':'')+'Year '+q.y+')';}).concat(wlDead.map(function(i){var d=S.ledger.deaths[i];return esc(d.name)+' ('+esc(d.cause||'Deceased')+', Year '+d.year+')';})).join(' · ')+'</div>';
   if(unknown.length)h+='<div class="card muted">🔒 '+unknown.length+' shinobi you haven’t met yet. Meet them through missions, events or your clan.</div>';
   return h;
 }
@@ -25774,7 +27458,7 @@ window.ShinobiLife={portraitFor:function(c,y){return window._portraitFor?window.
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
-window.ShinobiLife.allycard=window.NPC_CARD;window.ShinobiLife.rogue=window.RG;window.ShinobiLife.gmap=window.GW_API;
+window.ShinobiLife.allycard=window.NPC_CARD;window.ShinobiLife.rogue=window.RG;window.ShinobiLife.gmap=window.GW_API;window.ShinobiLife.ledger=window.WLEDGER;
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
 
 // Per-life records use birth years so a visit to a distant village never resets a peer's age.

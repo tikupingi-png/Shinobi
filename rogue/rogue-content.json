@@ -1,0 +1,3634 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "target": "src/rogue.js (Shindai v0.5.177)",
+    "source": "origin/main: game.js ERA_PICK + sengoku.js, worldmap.js WR, portraits.js",
+    "timelines": [
+      {
+        "id": "warring",
+        "label": "Warring States era"
+      },
+      {
+        "id": "found",
+        "label": "Founding of Konoha"
+      },
+      {
+        "id": "ww1",
+        "label": "First Shinobi World War"
+      },
+      {
+        "id": "ww2",
+        "label": "Second Shinobi World War"
+      },
+      {
+        "id": "war3",
+        "label": "Third Shinobi World War"
+      },
+      {
+        "id": "mass",
+        "label": "Uchiha Massacre"
+      },
+      {
+        "id": "naruto",
+        "label": "Naruto era (default)"
+      }
+    ],
+    "regions": [
+      {
+        "id": "earth_e",
+        "name": "Western Earth",
+        "land": "Earth"
+      },
+      {
+        "id": "iwa",
+        "name": "Iwagakure",
+        "land": "Earth"
+      },
+      {
+        "id": "kusa",
+        "name": "Kusagakure",
+        "land": "Grass"
+      },
+      {
+        "id": "ame",
+        "name": "Amegakure",
+        "land": "Rain"
+      },
+      {
+        "id": "taki",
+        "name": "Takigakure",
+        "land": "Waterfall"
+      },
+      {
+        "id": "wind_e",
+        "name": "Rōran Desert",
+        "land": "Wind"
+      },
+      {
+        "id": "suna",
+        "name": "Sunagakure",
+        "land": "Wind"
+      },
+      {
+        "id": "rivers",
+        "name": "Land of Rivers",
+        "land": "Rivers"
+      },
+      {
+        "id": "oto",
+        "name": "Rice Fields (Oto)",
+        "land": "Rice"
+      },
+      {
+        "id": "fire_n",
+        "name": "Northern Fire",
+        "land": "Fire"
+      },
+      {
+        "id": "fire_w",
+        "name": "Western Fire",
+        "land": "Fire"
+      },
+      {
+        "id": "konoha",
+        "name": "Konohagakure",
+        "land": "Fire"
+      },
+      {
+        "id": "fire_s",
+        "name": "Southern Fire",
+        "land": "Fire"
+      },
+      {
+        "id": "frost",
+        "name": "Land of Frost",
+        "land": "Frost"
+      },
+      {
+        "id": "hotspr",
+        "name": "Land of Hot Springs",
+        "land": "Hot Springs"
+      },
+      {
+        "id": "light_s",
+        "name": "Southern Lightning",
+        "land": "Lightning"
+      },
+      {
+        "id": "kumo",
+        "name": "Kumogakure",
+        "land": "Lightning"
+      },
+      {
+        "id": "snow",
+        "name": "Land of Snow",
+        "land": "Snow"
+      },
+      {
+        "id": "uzu",
+        "name": "Uzushiogakure",
+        "land": "Whirlpool"
+      },
+      {
+        "id": "kiri",
+        "name": "Kirigakure",
+        "land": "Water"
+      },
+      {
+        "id": "water_s",
+        "name": "Southern Water Isles",
+        "land": "Water"
+      }
+    ],
+    "tiers": [
+      "D",
+      "C",
+      "B",
+      "A",
+      "S",
+      "SS"
+    ],
+    "counts": {
+      "bingoBook": 62,
+      "byTier": {
+        "S": 16,
+        "SS": 4,
+        "A": 13,
+        "B": 16,
+        "C": 8,
+        "D": 5
+      },
+      "byTimeline": {
+        "mass": 26,
+        "naruto": 37,
+        "war3": 27,
+        "ww1": 8,
+        "ww2": 11,
+        "warring": 7,
+        "found": 6
+      },
+      "withPortrait": 24,
+      "stations": 7,
+      "blackMarketRewards": 16,
+      "warInterventions": 10,
+      "massacreEvents": 8,
+      "tributeEvents": 6,
+      "populaceAndDaimyoReactions": 8,
+      "rivalRogueRaids": 6,
+      "greatVillageReclamation": 6
+    }
+  },
+  "bingoBook": [
+    {
+      "id": "bb_itachi_uchiha",
+      "name": "Itachi Uchiha",
+      "epithet": "Crow of the Massacre",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Konoha",
+      "clan": "Uchiha",
+      "region": "ame",
+      "portraitId": "char_itachi_uchiha",
+      "bountyRyo": 300000,
+      "aliveBonusPct": 35,
+      "powerLevel": 88,
+      "signatureStyle": "Mangekyō Sharingan genjutsu (Tsukuyomi, Amaterasu)",
+      "notes": "Slaughtered his clan in one night; partnered with Kisame.",
+      "portrait": "itachi-akatsuki"
+    },
+    {
+      "id": "bb_kisame_hoshigaki",
+      "name": "Kisame Hoshigaki",
+      "epithet": "Tailless Tailed Beast",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Kiri",
+      "clan": "Hoshigaki",
+      "region": "kiri",
+      "portraitId": "char_kisame_hoshigaki",
+      "bountyRyo": 650000,
+      "aliveBonusPct": 35,
+      "powerLevel": 89,
+      "signatureStyle": "Samehada chakra-devouring kenjutsu, Water Release",
+      "notes": "Former Seven Swordsman; killed a daimyō.",
+      "portrait": "kisame"
+    },
+    {
+      "id": "bb_deidara",
+      "name": "Deidara",
+      "epithet": "Mad Bomber of Iwa",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Iwa",
+      "clan": "—",
+      "region": "iwa",
+      "portraitId": "char_deidara",
+      "bountyRyo": 500000,
+      "aliveBonusPct": 35,
+      "powerLevel": 90,
+      "signatureStyle": "Explosion Release clay art",
+      "notes": "Former Iwa Explosion Corps; stole a forbidden technique.",
+      "portrait": "deidara"
+    },
+    {
+      "id": "bb_sasori",
+      "name": "Sasori",
+      "epithet": "Sasori of the Red Sand",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Suna",
+      "clan": "—",
+      "region": "suna",
+      "portraitId": "char_sasori",
+      "bountyRyo": 350000,
+      "aliveBonusPct": 35,
+      "powerLevel": 91,
+      "signatureStyle": "Human puppetry (Third Kazekage puppet)",
+      "notes": "Killed the Third Kazekage and made him a puppet.",
+      "portrait": "sasori"
+    },
+    {
+      "id": "bb_hidan",
+      "name": "Hidan",
+      "epithet": "Jashinist Immortal",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Yugakure",
+      "clan": "—",
+      "region": "hotspr",
+      "portraitId": "hidan",
+      "bountyRyo": 700000,
+      "aliveBonusPct": 35,
+      "powerLevel": 92,
+      "signatureStyle": "Jashin curse ritual, triple-bladed scythe",
+      "notes": "Massacred his own village to test immortality.",
+      "portrait": "hidan"
+    },
+    {
+      "id": "bb_kakuzu",
+      "name": "Kakuzu",
+      "epithet": "Five-Hearted Bounty Hunter",
+      "timelines": [
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Taki",
+      "clan": "—",
+      "region": "taki",
+      "portraitId": "char_kakuzu",
+      "bountyRyo": 550000,
+      "aliveBonusPct": 35,
+      "powerLevel": 88,
+      "signatureStyle": "Earth Grudge Fear, five elemental hearts",
+      "notes": "Fought the First Hokage; betrayed Taki. Lives on bounties himself.",
+      "portrait": "kakuzu"
+    },
+    {
+      "id": "bb_konan",
+      "name": "Konan",
+      "epithet": "Angel of Amegakure",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Akatsuki",
+      "originVillage": "Ame",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": "char_konan",
+      "bountyRyo": 400000,
+      "aliveBonusPct": 35,
+      "powerLevel": 89,
+      "signatureStyle": "Paper ninjutsu, Shikigami Dance",
+      "notes": "Student of Jiraiya; Pain's right hand.",
+      "portrait": "konan"
+    },
+    {
+      "id": "bb_nagato_uzumaki",
+      "name": "Nagato (Pain)",
+      "epithet": "God of Amegakure",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "SS",
+      "faction": "Akatsuki",
+      "originVillage": "Ame",
+      "clan": "Uzumaki",
+      "region": "ame",
+      "portraitId": "char_nagato_uzumaki",
+      "bountyRyo": 2800000,
+      "aliveBonusPct": 50,
+      "powerLevel": 100,
+      "signatureStyle": "Rinnegan, Six Paths of Pain",
+      "notes": "Leader of Akatsuki; overthrew Hanzō.",
+      "portrait": "nagato"
+    },
+    {
+      "id": "bb_obito_uchiha",
+      "name": "Obito Uchiha (Tobi)",
+      "epithet": "The Masked Man",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "SS",
+      "faction": "Akatsuki",
+      "originVillage": "Konoha",
+      "clan": "Uchiha",
+      "region": "ame",
+      "portraitId": "char_obito_uchiha",
+      "bountyRyo": 2200000,
+      "aliveBonusPct": 50,
+      "powerLevel": 100,
+      "signatureStyle": "Kamui space-time, Sharingan",
+      "notes": "Unleashed the Nine-Tails on Konoha.",
+      "portrait": "obito-masked"
+    },
+    {
+      "id": "bb_zetsu",
+      "name": "Black Zetsu",
+      "epithet": "Will of Kaguya",
+      "timelines": [
+        "warring",
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Akatsuki",
+      "originVillage": "—",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": "zetsu",
+      "bountyRyo": 145000,
+      "aliveBonusPct": 20,
+      "powerLevel": 74,
+      "signatureStyle": "Mayfly infiltration, spore clones",
+      "notes": "Spy present in every era of shinobi history.",
+      "portrait": "zetsu"
+    },
+    {
+      "id": "bb_orochimaru",
+      "name": "Orochimaru",
+      "epithet": "The Snake Sannin",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "SS",
+      "faction": "Otogakure",
+      "originVillage": "Konoha",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "char_orochimaru",
+      "bountyRyo": 1000000,
+      "aliveBonusPct": 50,
+      "powerLevel": 98,
+      "signatureStyle": "Forbidden body transfer, Edo Tensei, snake summoning",
+      "notes": "Defected after human experiments; founded Otogakure.",
+      "portrait": "orochimaru-rogue"
+    },
+    {
+      "id": "bb_juzo_biwa",
+      "name": "Jūzō Biwa",
+      "epithet": "Bearer of Hiramekarei",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "A",
+      "faction": "Akatsuki",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "kiri",
+      "portraitId": "juzo",
+      "bountyRyo": 205000,
+      "aliveBonusPct": 20,
+      "powerLevel": 71,
+      "signatureStyle": "Kubikiribōchō-era swordsmanship",
+      "notes": "Original partner of Itachi in Akatsuki.",
+      "portrait": "juzo"
+    },
+    {
+      "id": "bb_zabuza_momochi",
+      "name": "Zabuza Momochi",
+      "epithet": "Demon of the Hidden Mist",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "Momochi",
+      "region": "water_s",
+      "portraitId": "char_zabuza_momochi",
+      "bountyRyo": 160000,
+      "aliveBonusPct": 20,
+      "powerLevel": 72,
+      "signatureStyle": "Silent Killing, Hiding in Mist, Kubikiribōchō",
+      "notes": "Failed coup against the Fourth Mizukage.",
+      "portrait": "zabuza"
+    },
+    {
+      "id": "bb_mangetsu_hozuki",
+      "name": "Mangetsu Hōzuki",
+      "epithet": "Second Coming of the Demon",
+      "timelines": [
+        "war3"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "Hōzuki",
+      "region": "kiri",
+      "portraitId": "mangetsu",
+      "bountyRyo": 115000,
+      "aliveBonusPct": 20,
+      "powerLevel": 73,
+      "signatureStyle": "Hydrification, wielded all seven swords",
+      "notes": "Prodigy who mastered every blade of the Seven.",
+      "portrait": "mangetsu"
+    },
+    {
+      "id": "bb_suigetsu_hozuki",
+      "name": "Suigetsu Hōzuki",
+      "epithet": "Water Blade of Taka",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Taka",
+      "originVillage": "Kiri",
+      "clan": "Hōzuki",
+      "region": "oto",
+      "portraitId": "suigetsu",
+      "bountyRyo": 80000,
+      "aliveBonusPct": 20,
+      "powerLevel": 54,
+      "signatureStyle": "Hydrification, Kubikiribōchō",
+      "notes": "Freed from Orochimaru's tank by Sasuke.",
+      "portrait": "suigetsu"
+    },
+    {
+      "id": "bb_fuguki_suikazan",
+      "name": "Fuguki Suikazan",
+      "epithet": "Bearer of Samehada",
+      "timelines": [
+        "war3"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "kiri",
+      "portraitId": "fuguki",
+      "bountyRyo": 175000,
+      "aliveBonusPct": 20,
+      "powerLevel": 70,
+      "signatureStyle": "Samehada, needle hair",
+      "notes": "Framed as traitor; slain by Kisame.",
+      "portrait": "fuguki"
+    },
+    {
+      "id": "bb_kushimaru_kuriarare",
+      "name": "Kushimaru Kuriarare",
+      "epithet": "Needle of Nuibari",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "water_s",
+      "portraitId": "kushimaru",
+      "bountyRyo": 130000,
+      "aliveBonusPct": 20,
+      "powerLevel": 71,
+      "signatureStyle": "Nuibari threading kenjutsu, Silent Killing",
+      "notes": "Masked assassin of the Seven.",
+      "portrait": "kushimaru"
+    },
+    {
+      "id": "bb_jinpachi_munashi",
+      "name": "Jinpachi Munashi",
+      "epithet": "Bearer of Shibuki",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "water_s",
+      "portraitId": "jinpachi",
+      "bountyRyo": 235000,
+      "aliveBonusPct": 20,
+      "powerLevel": 72,
+      "signatureStyle": "Shibuki explosive blade",
+      "notes": "Fell alongside Kushimaru to Might Duy.",
+      "portrait": "jinpachi"
+    },
+    {
+      "id": "bb_jinin_akebino",
+      "name": "Jinin Akebino",
+      "epithet": "Bearer of Kabutowari",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "B",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "kiri",
+      "portraitId": "jinin",
+      "bountyRyo": 70000,
+      "aliveBonusPct": 20,
+      "powerLevel": 53,
+      "signatureStyle": "Kabutowari axe-hammer",
+      "notes": "Brutal defense-breaking fighter.",
+      "portrait": "jinin"
+    },
+    {
+      "id": "bb_ameyuri_ringo",
+      "name": "Ameyuri Ringo",
+      "epithet": "Bearer of Kiba",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "A",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "kiri",
+      "portraitId": "ameyuri",
+      "bountyRyo": 145000,
+      "aliveBonusPct": 20,
+      "powerLevel": 74,
+      "signatureStyle": "Kiba twin lightning swords",
+      "notes": "Lightning swordswoman.",
+      "portrait": "ameyuri"
+    },
+    {
+      "id": "bb_raiga_kurosuki",
+      "name": "Raiga Kurosuki",
+      "epithet": "Lightning Funeral",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Seven Swordsmen",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "rivers",
+      "portraitId": "raiga",
+      "bountyRyo": 40000,
+      "aliveBonusPct": 20,
+      "powerLevel": 50,
+      "signatureStyle": "Kiba, Thunder Burial funerals",
+      "notes": "Holds funerals for those he kills.",
+      "portrait": "raiga"
+    },
+    {
+      "id": "bb_jirobo",
+      "name": "Jirōbō",
+      "epithet": "Sound Four South Gate",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Sound Four",
+      "originVillage": "Oto",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "jirobo",
+      "bountyRyo": 75000,
+      "aliveBonusPct": 20,
+      "powerLevel": 51,
+      "signatureStyle": "Earth Release barriers, chakra absorption",
+      "notes": "Cursed Seal of Earth.",
+      "portrait": "jirobo"
+    },
+    {
+      "id": "bb_kidomaru",
+      "name": "Kidōmaru",
+      "epithet": "Sound Four East Gate",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Sound Four",
+      "originVillage": "Oto",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "kidomaru",
+      "bountyRyo": 60000,
+      "aliveBonusPct": 20,
+      "powerLevel": 52,
+      "signatureStyle": "Spider Sticking Gold, archery",
+      "notes": "Six-armed sniper.",
+      "portrait": "kidomaru"
+    },
+    {
+      "id": "bb_sakon_ukon",
+      "name": "Sakon & Ukon",
+      "epithet": "Sound Four West Gate",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Sound Four",
+      "originVillage": "Oto",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "sakon",
+      "bountyRyo": 45000,
+      "aliveBonusPct": 20,
+      "powerLevel": 53,
+      "signatureStyle": "Parasitic Demon Body",
+      "notes": "Twin brothers sharing one body.",
+      "portrait": "sakon"
+    },
+    {
+      "id": "bb_tayuya",
+      "name": "Tayuya",
+      "epithet": "Sound Four North Gate",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Sound Four",
+      "originVillage": "Oto",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "tayuya",
+      "bountyRyo": 80000,
+      "aliveBonusPct": 20,
+      "powerLevel": 54,
+      "signatureStyle": "Demon Flute genjutsu, Doki summons",
+      "notes": "Leader-in-the-field of the Four.",
+      "portrait": "tayuya"
+    },
+    {
+      "id": "bb_kimimaro_kaguya",
+      "name": "Kimimaro",
+      "epithet": "Last of the Kaguya",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Otogakure",
+      "originVillage": "Kirigakure",
+      "clan": "Kaguya",
+      "region": "oto",
+      "portraitId": "char_kimimaro_kaguya",
+      "bountyRyo": 175000,
+      "aliveBonusPct": 20,
+      "powerLevel": 70,
+      "signatureStyle": "Shikotsumyaku bone Kekkei Genkai",
+      "notes": "Orochimaru's favored vessel.",
+      "portrait": "kimimaro"
+    },
+    {
+      "id": "bb_kabuto_yakushi",
+      "name": "Kabuto Yakushi",
+      "epithet": "Orochimaru's Right Hand",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Otogakure",
+      "originVillage": "Konoha",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "char_kabuto_yakushi",
+      "bountyRyo": 130000,
+      "aliveBonusPct": 20,
+      "powerLevel": 71,
+      "signatureStyle": "Chakra scalpel, medical ninjutsu, espionage",
+      "notes": "Double agent of Root and Sasori.",
+      "portrait": "kabuto"
+    },
+    {
+      "id": "bb_sasuke_uchiha",
+      "name": "Sasuke Uchiha (Missing-Nin)",
+      "epithet": "Avenger of the Uchiha",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Taka",
+      "originVillage": "Konoha",
+      "clan": "Uchiha",
+      "region": "oto",
+      "portraitId": "char_sasuke_uchiha",
+      "bountyRyo": 750000,
+      "aliveBonusPct": 35,
+      "powerLevel": 90,
+      "signatureStyle": "Chidori, Sharingan, Amaterasu",
+      "notes": "Defected to Orochimaru; later attacked the Kage Summit.",
+      "portrait": "sasuke-rogue"
+    },
+    {
+      "id": "bb_jugo",
+      "name": "Jūgo",
+      "epithet": "Origin of the Cursed Seal",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Taka",
+      "originVillage": "—",
+      "clan": "—",
+      "region": "oto",
+      "portraitId": "jugo",
+      "bountyRyo": 70000,
+      "aliveBonusPct": 20,
+      "powerLevel": 53,
+      "signatureStyle": "Sage transformation berserker",
+      "notes": "Source of the Cursed Seal enzyme.",
+      "portrait": "jugo"
+    },
+    {
+      "id": "bb_karin",
+      "name": "Karin",
+      "epithet": "Sensor of Taka",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "C",
+      "faction": "Taka",
+      "originVillage": "Kusa",
+      "clan": "Uzumaki",
+      "region": "kusa",
+      "portraitId": "karin",
+      "bountyRyo": 16000,
+      "aliveBonusPct": 20,
+      "powerLevel": 34,
+      "signatureStyle": "Mind's Eye sensing, healing bites",
+      "notes": "Uzumaki survivor serving Sasuke.",
+      "portrait": "karin"
+    },
+    {
+      "id": "bb_madara_uchiha",
+      "name": "Madara Uchiha",
+      "epithet": "Ghost of the Valley",
+      "timelines": [
+        "found",
+        "ww1"
+      ],
+      "tier": "SS",
+      "faction": "Rogue (Uchiha)",
+      "originVillage": "Konoha",
+      "clan": "Uchiha",
+      "region": "fire_n",
+      "portraitId": "char_madara_uchiha",
+      "bountyRyo": 1000000,
+      "aliveBonusPct": 50,
+      "powerLevel": 98,
+      "signatureStyle": "Eternal Mangekyō, Susanoo, Wood Release",
+      "notes": "Abandoned Konoha; battled Hashirama at the Valley of the End.",
+      "portrait": "madara"
+    },
+    {
+      "id": "bb_kinkaku",
+      "name": "Kinkaku",
+      "epithet": "Gold Horn",
+      "timelines": [
+        "found",
+        "ww1"
+      ],
+      "tier": "S",
+      "faction": "Gold & Silver Brothers",
+      "originVillage": "Kumo",
+      "clan": "—",
+      "region": "light_s",
+      "portraitId": "char_kinkaku",
+      "bountyRyo": 650000,
+      "aliveBonusPct": 35,
+      "powerLevel": 89,
+      "signatureStyle": "Nine-Tails chakra cloak, Treasured Tools",
+      "notes": "Led a coup that killed the Second Hokage.",
+      "portrait": "kinkaku"
+    },
+    {
+      "id": "bb_ginkaku",
+      "name": "Ginkaku",
+      "epithet": "Silver Horn",
+      "timelines": [
+        "found",
+        "ww1"
+      ],
+      "tier": "S",
+      "faction": "Gold & Silver Brothers",
+      "originVillage": "Kumo",
+      "clan": "—",
+      "region": "light_s",
+      "portraitId": "ginkaku",
+      "bountyRyo": 500000,
+      "aliveBonusPct": 35,
+      "powerLevel": 90,
+      "signatureStyle": "Nine-Tails chakra cloak, Benihisago gourd",
+      "notes": "Kinkaku's brother; survived inside the Nine-Tails.",
+      "portrait": "ginkaku"
+    },
+    {
+      "id": "bb_hanzo_ame",
+      "name": "Hanzō",
+      "epithet": "Salamander of Amegakure",
+      "timelines": [
+        "ww2",
+        "war3"
+      ],
+      "tier": "S",
+      "faction": "Rogue Warlord",
+      "originVillage": "Ame",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": "char_hanzo_ame",
+      "bountyRyo": 350000,
+      "aliveBonusPct": 35,
+      "powerLevel": 91,
+      "signatureStyle": "Ibuse poison summoning",
+      "notes": "Named the Sannin; later hunted Akatsuki with Danzō.",
+      "portrait": "hanzo"
+    },
+    {
+      "id": "bb_root_operative",
+      "name": "Root Defector",
+      "epithet": "Nameless Root Agent",
+      "timelines": [
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Root (Rogue)",
+      "originVillage": "Konoha",
+      "clan": "—",
+      "region": "fire_w",
+      "portraitId": null,
+      "bountyRyo": 80000,
+      "aliveBonusPct": 20,
+      "powerLevel": 54,
+      "signatureStyle": "Cursed tongue seal, Ink Beasts",
+      "notes": "Danzō's erased agents gone freelance.",
+      "portrait": null
+    },
+    {
+      "id": "bb_danzo_shimura",
+      "name": "Danzō Shimura",
+      "epithet": "Darkness of the Shinobi",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "S",
+      "faction": "Root (Rogue)",
+      "originVillage": "Konoha",
+      "clan": "Shimura",
+      "region": "fire_w",
+      "portraitId": "char_danzo_shimura",
+      "bountyRyo": 550000,
+      "aliveBonusPct": 35,
+      "powerLevel": 88,
+      "signatureStyle": "Izanagi arm, Wind Release",
+      "notes": "Declared rogue after the Kage Summit.",
+      "portrait": "danzo-root"
+    },
+    {
+      "id": "bb_mizuki",
+      "name": "Mizuki",
+      "epithet": "Traitor of the Academy",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "C",
+      "faction": "Rogue",
+      "originVillage": "Konoha",
+      "clan": "—",
+      "region": "konoha",
+      "portraitId": "mizuki",
+      "bountyRyo": 14000,
+      "aliveBonusPct": 20,
+      "powerLevel": 31,
+      "signatureStyle": "Fūma shuriken, curse-mark serum",
+      "notes": "Tried to steal the Forbidden Scroll.",
+      "portrait": "mizuki"
+    },
+    {
+      "id": "bb_gozu",
+      "name": "Gōzu",
+      "epithet": "Demon Brother",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "C",
+      "faction": "Mist Rogue",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "fire_s",
+      "portraitId": "gozu",
+      "bountyRyo": 28000,
+      "aliveBonusPct": 20,
+      "powerLevel": 32,
+      "signatureStyle": "Chain claws, ambush",
+      "notes": "Zabuza's underling.",
+      "portrait": "gozu"
+    },
+    {
+      "id": "bb_meizu",
+      "name": "Meizu",
+      "epithet": "Demon Brother",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "C",
+      "faction": "Mist Rogue",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "fire_s",
+      "portraitId": "meizu",
+      "bountyRyo": 22000,
+      "aliveBonusPct": 20,
+      "powerLevel": 33,
+      "signatureStyle": "Chain claws, poison",
+      "notes": "Gōzu's twin.",
+      "portrait": "meizu"
+    },
+    {
+      "id": "bb_aoi_rokusho",
+      "name": "Aoi Rokushō",
+      "epithet": "Thief of the Raijin",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Rain Rogue",
+      "originVillage": "Konoha",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": "aoi",
+      "bountyRyo": 55000,
+      "aliveBonusPct": 20,
+      "powerLevel": 54,
+      "signatureStyle": "Sword of the Thunder God",
+      "notes": "Stole the Second Hokage's sword.",
+      "portrait": "aoi"
+    },
+    {
+      "id": "bb_utakata",
+      "name": "Utakata",
+      "epithet": "Six-Tails Wanderer",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Missing-Nin",
+      "originVillage": "Kiri",
+      "clan": "—",
+      "region": "water_s",
+      "portraitId": "utakata",
+      "bountyRyo": 100000,
+      "aliveBonusPct": 20,
+      "powerLevel": 70,
+      "signatureStyle": "Bubble Release, Six-Tails",
+      "notes": "Jinchūriki who fled Kiri.",
+      "portrait": "utakata"
+    },
+    {
+      "id": "bb_sora",
+      "name": "Sora",
+      "epithet": "Fox of the Fire Temple",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Rogue Monk",
+      "originVillage": "Fire Temple",
+      "clan": "—",
+      "region": "fire_n",
+      "portraitId": "sora",
+      "bountyRyo": 75000,
+      "aliveBonusPct": 20,
+      "powerLevel": 51,
+      "signatureStyle": "Nine-Tails chakra arm, trench knives",
+      "notes": "Raised in Fire Temple; manipulated by Furido.",
+      "portrait": "sora"
+    },
+    {
+      "id": "bb_furido",
+      "name": "Furido",
+      "epithet": "Dark Monk",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "A",
+      "faction": "Rogue Monk",
+      "originVillage": "Fire Temple",
+      "clan": "—",
+      "region": "fire_n",
+      "portraitId": "furido",
+      "bountyRyo": 160000,
+      "aliveBonusPct": 20,
+      "powerLevel": 72,
+      "signatureStyle": "Four Celestial Symbols",
+      "notes": "Former monk who resurrected the Four Celestials.",
+      "portrait": "furido"
+    },
+    {
+      "id": "bb_izuna_war",
+      "name": "Izuna Uchiha",
+      "epithet": "Brother of Madara",
+      "timelines": [
+        "warring"
+      ],
+      "tier": "S",
+      "faction": "Uchiha Warband",
+      "originVillage": "—",
+      "clan": "Uchiha",
+      "region": "fire_n",
+      "portraitId": "char_izuna_uchiha",
+      "bountyRyo": 550000,
+      "aliveBonusPct": 35,
+      "powerLevel": 88,
+      "signatureStyle": "Mangekyō Sharingan, Flying Thunder dodge",
+      "notes": "Enemy of the Senju on the battlefields.",
+      "portrait": "izuna"
+    },
+    {
+      "id": "bb_butsuma_senju",
+      "name": "Butsuma Senju",
+      "epithet": "Senju War Chief",
+      "timelines": [
+        "warring"
+      ],
+      "tier": "S",
+      "faction": "Senju Warband",
+      "originVillage": "—",
+      "clan": "Senju",
+      "region": "fire_s",
+      "portraitId": "char_butsuma_senju",
+      "bountyRyo": 400000,
+      "aliveBonusPct": 35,
+      "powerLevel": 89,
+      "signatureStyle": "Senju vitality, clan tactics",
+      "notes": "Rival warlord pursued by Uchiha hunters.",
+      "portrait": "butsuma"
+    },
+    {
+      "id": "bb_tajima_uchiha",
+      "name": "Tajima Uchiha",
+      "epithet": "Uchiha War Chief",
+      "timelines": [
+        "warring"
+      ],
+      "tier": "S",
+      "faction": "Uchiha Warband",
+      "originVillage": "—",
+      "clan": "Uchiha",
+      "region": "fire_n",
+      "portraitId": "char_tajima_uchiha",
+      "bountyRyo": 750000,
+      "aliveBonusPct": 35,
+      "powerLevel": 90,
+      "signatureStyle": "Sharingan kenjutsu",
+      "notes": "Head of the Uchiha in the clan wars.",
+      "portrait": "tajima"
+    },
+    {
+      "id": "bb_hagoromo_raider",
+      "name": "Hagoromo Raider",
+      "epithet": "Kinship Blade",
+      "timelines": [
+        "warring"
+      ],
+      "tier": "B",
+      "faction": "Hagoromo Clan",
+      "originVillage": "—",
+      "clan": "Hagoromo",
+      "region": "rivers",
+      "portraitId": null,
+      "bountyRyo": 70000,
+      "aliveBonusPct": 20,
+      "powerLevel": 53,
+      "signatureStyle": "Sealing chakra weapons",
+      "notes": "Mercenary clan allied to the Uchiha.",
+      "portrait": null
+    },
+    {
+      "id": "bb_kinkaku_ws",
+      "name": "Kinkaku Mercenary",
+      "epithet": "Bandit Lord",
+      "timelines": [
+        "warring",
+        "found"
+      ],
+      "tier": "C",
+      "faction": "Bandit Lords",
+      "originVillage": "—",
+      "clan": "—",
+      "region": "rivers",
+      "portraitId": null,
+      "bountyRyo": 16000,
+      "aliveBonusPct": 20,
+      "powerLevel": 34,
+      "signatureStyle": "Brute strength, stolen armor",
+      "notes": "Generic warlord brigand.",
+      "portrait": null
+    },
+    {
+      "id": "bb_tobirama_defector",
+      "name": "Senju Deserter",
+      "epithet": "Turncoat Lancer",
+      "timelines": [
+        "warring"
+      ],
+      "tier": "D",
+      "faction": "Senju Warband (Deserter)",
+      "originVillage": "—",
+      "clan": "Senju",
+      "region": "fire_s",
+      "portraitId": null,
+      "bountyRyo": 3000,
+      "aliveBonusPct": 20,
+      "powerLevel": 15,
+      "signatureStyle": "Spearwork",
+      "notes": "Abandoned the Senju banner during a feud.",
+      "portrait": null
+    },
+    {
+      "id": "bb_uzu_survivor",
+      "name": "Uzumaki Seal-Thief",
+      "epithet": "Whirlpool Exile",
+      "timelines": [
+        "ww2",
+        "war3"
+      ],
+      "tier": "B",
+      "faction": "Missing-Nin",
+      "originVillage": "Uzushio",
+      "clan": "Uzumaki",
+      "region": "uzu",
+      "portraitId": null,
+      "bountyRyo": 75000,
+      "aliveBonusPct": 20,
+      "powerLevel": 51,
+      "signatureStyle": "Adamantine Sealing Chains",
+      "notes": "Fled the fall of Uzushiogakure with stolen seals.",
+      "portrait": null
+    },
+    {
+      "id": "bb_pakura",
+      "name": "Pakura",
+      "epithet": "Scorch Heroine (Betrayed)",
+      "timelines": [
+        "ww2",
+        "war3"
+      ],
+      "tier": "A",
+      "faction": "Suna Exile",
+      "originVillage": "Suna",
+      "clan": "—",
+      "region": "suna",
+      "portraitId": "char_pakura",
+      "bountyRyo": 160000,
+      "aliveBonusPct": 20,
+      "powerLevel": 72,
+      "signatureStyle": "Scorch Release",
+      "notes": "Branded a traitor by Suna politics.",
+      "portrait": "pakura"
+    },
+    {
+      "id": "bb_ebizo_traitor",
+      "name": "Kumo Exile Raider",
+      "epithet": "Black Lightning Outcast",
+      "timelines": [
+        "ww2",
+        "war3"
+      ],
+      "tier": "B",
+      "faction": "Kumo Exile",
+      "originVillage": "Kumo",
+      "clan": "—",
+      "region": "kumo",
+      "portraitId": null,
+      "bountyRyo": 45000,
+      "aliveBonusPct": 20,
+      "powerLevel": 53,
+      "signatureStyle": "Black Lightning",
+      "notes": "Defector from the Raikage guard.",
+      "portrait": null
+    },
+    {
+      "id": "bb_iwa_defector",
+      "name": "Iwa Explosion Corps Deserter",
+      "epithet": "Rock Dust Deserter",
+      "timelines": [
+        "ww1",
+        "ww2",
+        "war3"
+      ],
+      "tier": "C",
+      "faction": "Iwa Exile",
+      "originVillage": "Iwa",
+      "clan": "—",
+      "region": "earth_e",
+      "portraitId": null,
+      "bountyRyo": 26000,
+      "aliveBonusPct": 20,
+      "powerLevel": 34,
+      "signatureStyle": "Explosive tags, Earth Release",
+      "notes": "Ran with a crate of tags.",
+      "portrait": null
+    },
+    {
+      "id": "bb_kusa_bandit",
+      "name": "Kusa Bandit Ninja",
+      "epithet": "Grass Cutter",
+      "timelines": [
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "D",
+      "faction": "Bandit",
+      "originVillage": "Kusa",
+      "clan": "—",
+      "region": "kusa",
+      "portraitId": null,
+      "bountyRyo": 6000,
+      "aliveBonusPct": 20,
+      "powerLevel": 15,
+      "signatureStyle": "Poison senbon",
+      "notes": "Cheap target for new hunters.",
+      "portrait": null
+    },
+    {
+      "id": "bb_rain_orphan",
+      "name": "Rain Orphan Thief",
+      "epithet": "Ame Gutter Rat",
+      "timelines": [
+        "ww2",
+        "war3"
+      ],
+      "tier": "D",
+      "faction": "Bandit",
+      "originVillage": "Ame",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": null,
+      "bountyRyo": 4000,
+      "aliveBonusPct": 20,
+      "powerLevel": 16,
+      "signatureStyle": "Paper bombs",
+      "notes": "Street orphan raised by war.",
+      "portrait": null
+    },
+    {
+      "id": "bb_rivers_ronin",
+      "name": "River Country Rōnin",
+      "epithet": "Ferry Killer",
+      "timelines": [
+        "found",
+        "ww1",
+        "ww2",
+        "war3",
+        "mass",
+        "naruto"
+      ],
+      "tier": "D",
+      "faction": "Mercenary",
+      "originVillage": "—",
+      "clan": "—",
+      "region": "rivers",
+      "portraitId": null,
+      "bountyRyo": 8000,
+      "aliveBonusPct": 20,
+      "powerLevel": 17,
+      "signatureStyle": "Kenjutsu",
+      "notes": "Sword for hire on the river roads.",
+      "portrait": null
+    },
+    {
+      "id": "bb_hotspr_conman",
+      "name": "Hot Springs Con Shinobi",
+      "epithet": "Steam Grifter",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "D",
+      "faction": "Grifter",
+      "originVillage": "Yugakure",
+      "clan": "—",
+      "region": "hotspr",
+      "portraitId": null,
+      "bountyRyo": 6000,
+      "aliveBonusPct": 20,
+      "powerLevel": 18,
+      "signatureStyle": "Transformation, escape",
+      "notes": "Swindles tourists and daimyō alike.",
+      "portrait": null
+    },
+    {
+      "id": "bb_frost_rogue",
+      "name": "Frost Chūnin Deserter",
+      "epithet": "Icicle Deserter",
+      "timelines": [
+        "ww1",
+        "ww2",
+        "war3"
+      ],
+      "tier": "C",
+      "faction": "Missing-Nin",
+      "originVillage": "Shimo",
+      "clan": "—",
+      "region": "frost",
+      "portraitId": null,
+      "bountyRyo": 16000,
+      "aliveBonusPct": 20,
+      "powerLevel": 34,
+      "signatureStyle": "Ice needles",
+      "notes": "Deserted during the First War.",
+      "portrait": null
+    },
+    {
+      "id": "bb_snow_armor",
+      "name": "Snow Chakra-Armor Rogue",
+      "epithet": "Steel Snowfall",
+      "timelines": [
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Missing-Nin",
+      "originVillage": "Yuki",
+      "clan": "—",
+      "region": "snow",
+      "portraitId": null,
+      "bountyRyo": 40000,
+      "aliveBonusPct": 20,
+      "powerLevel": 50,
+      "signatureStyle": "Chakra armor",
+      "notes": "Wears stolen Snow chakra armor.",
+      "portrait": null
+    },
+    {
+      "id": "bb_haku_yuki",
+      "name": "Haku",
+      "epithet": "Ice Mirror",
+      "timelines": [
+        "mass",
+        "naruto"
+      ],
+      "tier": "B",
+      "faction": "Mist Rogue",
+      "originVillage": "Kiri",
+      "clan": "Yuki",
+      "region": "water_s",
+      "portraitId": "char_haku_yuki",
+      "bountyRyo": 75000,
+      "aliveBonusPct": 20,
+      "powerLevel": 51,
+      "signatureStyle": "Ice Release, Demonic Mirroring Ice Crystals",
+      "notes": "Zabuza's loyal tool.",
+      "portrait": "haku"
+    },
+    {
+      "id": "bb_yagura_karatachi",
+      "name": "Yagura Karatachi",
+      "epithet": "Bloody Mist Puppet",
+      "timelines": [
+        "war3",
+        "mass"
+      ],
+      "tier": "S",
+      "faction": "Kiri (Controlled)",
+      "originVillage": "Kiri",
+      "clan": "Karatachi",
+      "region": "kiri",
+      "portraitId": "char_yagura_karatachi",
+      "bountyRyo": 500000,
+      "aliveBonusPct": 35,
+      "powerLevel": 90,
+      "signatureStyle": "Three-Tails, coral",
+      "notes": "Bounty posted by Kiri rebels during the Bloody Mist.",
+      "portrait": "yagura"
+    },
+    {
+      "id": "bb_yahiko",
+      "name": "Yahiko",
+      "epithet": "Founder of Akatsuki",
+      "timelines": [
+        "war3"
+      ],
+      "tier": "C",
+      "faction": "Early Akatsuki",
+      "originVillage": "Ame",
+      "clan": "—",
+      "region": "ame",
+      "portraitId": "char_yahiko",
+      "bountyRyo": 12000,
+      "aliveBonusPct": 20,
+      "powerLevel": 33,
+      "signatureStyle": "Rain guerrilla tactics",
+      "notes": "Hanzō's bounty on the peace-group leader.",
+      "portrait": "yahiko"
+    }
+  ],
+  "undergroundExchange": {
+    "stations": [
+      {
+        "id": "ex_tanzaku",
+        "name": "Tanzaku Gambling Den",
+        "region": "fire_s",
+        "brokerName": "Old Ryūji",
+        "brokerTitle": "Dice Master",
+        "atmosphere": "Smoke, dice, and quiet blood money.",
+        "cutPct": 15,
+        "heatRisk": 2,
+        "dialogue": {
+          "arrival": "Old Ryūji: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Old Ryūji checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Old Ryūji goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Old Ryūji: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_hotspr",
+        "name": "Steam Ledger Bathhouse",
+        "region": "hotspr",
+        "brokerName": "Madam Okiku",
+        "brokerTitle": "Keeper of the Ledger",
+        "atmosphere": "Bodies change hands behind the steam.",
+        "cutPct": 12,
+        "heatRisk": 1,
+        "dialogue": {
+          "arrival": "Madam Okiku: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Madam Okiku checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Madam Okiku goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Madam Okiku: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_ame",
+        "name": "Rain Pipe Exchange",
+        "region": "ame",
+        "brokerName": "The Faceless Clerk",
+        "brokerTitle": "Pain's Tax Man",
+        "atmosphere": "Drips, gears, and unseen watchers.",
+        "cutPct": 20,
+        "heatRisk": 4,
+        "dialogue": {
+          "arrival": "The Faceless Clerk: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "The Faceless Clerk checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "The Faceless Clerk goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "The Faceless Clerk: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_rivers",
+        "name": "Ferry-Toll Station",
+        "region": "rivers",
+        "brokerName": "Gonta the Boatman",
+        "brokerTitle": "Toll Keeper",
+        "atmosphere": "Corpses ride the ferry at night.",
+        "cutPct": 10,
+        "heatRisk": 2,
+        "dialogue": {
+          "arrival": "Gonta the Boatman: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Gonta the Boatman checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Gonta the Boatman goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Gonta the Boatman: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_suna",
+        "name": "Rōran Ruins Bazaar",
+        "region": "wind_e",
+        "brokerName": "Sabaku Ichirō",
+        "brokerTitle": "Sand Broker",
+        "atmosphere": "Wind-scoured stalls among buried kings.",
+        "cutPct": 18,
+        "heatRisk": 3,
+        "dialogue": {
+          "arrival": "Sabaku Ichirō: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Sabaku Ichirō checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Sabaku Ichirō goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Sabaku Ichirō: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_water",
+        "name": "Fog Reef Smugglers' Cove",
+        "region": "water_s",
+        "brokerName": "Captain Shiomi",
+        "brokerTitle": "Pirate Factor",
+        "atmosphere": "Lantern-lit hulls and Mist hunter-nin.",
+        "cutPct": 22,
+        "heatRisk": 5,
+        "dialogue": {
+          "arrival": "Captain Shiomi: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Captain Shiomi checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Captain Shiomi goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Captain Shiomi: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      },
+      {
+        "id": "ex_kumo",
+        "name": "Thunder Gorge Exchange",
+        "region": "light_s",
+        "brokerName": "Raijū Masa",
+        "brokerTitle": "Lightning Fence",
+        "atmosphere": "Booths in a storm-carved canyon.",
+        "cutPct": 16,
+        "heatRisk": 3,
+        "dialogue": {
+          "arrival": "Raijū Masa: \"Head or body? Either way, put it on the table.\"",
+          "turnIn": "Raijū Masa checks the face against the Bingo Book and counts ryō without looking up.",
+          "highBounty": "Raijū Masa goes pale. \"This one... the whole Exchange will hear of it by dawn.\"",
+          "refusal": "Raijū Masa: \"Too much heat on you. Come back when the hunter-nin lose your scent.\""
+        }
+      }
+    ],
+    "blackMarketRewards": [
+      {
+        "id": "bm_forbidden_scroll",
+        "name": "Fragment of the Forbidden Scroll",
+        "category": "scroll",
+        "rarity": "legendary",
+        "costRyo": 600000,
+        "minInfamy": 80,
+        "effect": "Unlock one Kinjutsu node (Shadow Clone or Fūinjutsu branch).",
+        "flavor": "Whispered of only in back rooms — fragment of the forbidden scroll never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_samehada_scale",
+        "name": "Samehada Scale Charm",
+        "category": "relic",
+        "rarity": "epic",
+        "costRyo": 220000,
+        "minInfamy": 50,
+        "effect": "+10% chakra drain on hit.",
+        "flavor": "Whispered of only in back rooms — samehada scale charm never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_curse_vial",
+        "name": "Cursed Seal Enzyme Vial",
+        "category": "serum",
+        "rarity": "epic",
+        "costRyo": 300000,
+        "minInfamy": 60,
+        "effect": "Temporary Cursed Seal Stage 1 for 3 battles; -5 health.",
+        "flavor": "Whispered of only in back rooms — cursed seal enzyme vial never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_dead_face",
+        "name": "Hunter-Nin Face Disguise",
+        "category": "service",
+        "rarity": "rare",
+        "costRyo": 80000,
+        "minInfamy": 20,
+        "effect": "Reset hunter-nin heat by 30.",
+        "flavor": "Whispered of only in back rooms — hunter-nin face disguise never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_bingo_page",
+        "name": "Torn Bingo Book Page",
+        "category": "intel",
+        "rarity": "common",
+        "costRyo": 15000,
+        "minInfamy": 0,
+        "effect": "Reveal 3 nearby targets and their payout.",
+        "flavor": "Whispered of only in back rooms — torn bingo book page never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_explosive_crate",
+        "name": "Iwa Explosion Corps Crate",
+        "category": "gear",
+        "rarity": "rare",
+        "costRyo": 60000,
+        "minInfamy": 15,
+        "effect": "+3 explosive tags per battle for 5 battles.",
+        "flavor": "Whispered of only in back rooms — iwa explosion corps crate never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_edo_tag",
+        "name": "Edo Tensei Talisman Fragment",
+        "category": "scroll",
+        "rarity": "legendary",
+        "costRyo": 900000,
+        "minInfamy": 95,
+        "effect": "Summon one fallen ally for a single battle.",
+        "flavor": "Whispered of only in back rooms — edo tensei talisman fragment never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_kiba_shard",
+        "name": "Kiba Lightning Shard",
+        "category": "relic",
+        "rarity": "epic",
+        "costRyo": 250000,
+        "minInfamy": 55,
+        "effect": "Lightning Release +15 power.",
+        "flavor": "Whispered of only in back rooms — kiba lightning shard never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_medic",
+        "name": "Underground Medic Kabuto-trained",
+        "category": "service",
+        "rarity": "rare",
+        "costRyo": 90000,
+        "minInfamy": 25,
+        "effect": "Fully heal and cure poison.",
+        "flavor": "Whispered of only in back rooms — underground medic kabuto-trained never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_sharingan_jar",
+        "name": "Sealed Sharingan Jar",
+        "category": "relic",
+        "rarity": "legendary",
+        "costRyo": 1200000,
+        "minInfamy": 100,
+        "effect": "Transplant chance of a Sharingan (heavy Uchiha hostility).",
+        "flavor": "Whispered of only in back rooms — sealed sharingan jar never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_ame_pass",
+        "name": "Amegakure Rain Pass",
+        "category": "service",
+        "rarity": "rare",
+        "costRyo": 70000,
+        "minInfamy": 30,
+        "effect": "Safe passage through Ame regions for 2 years.",
+        "flavor": "Whispered of only in back rooms — amegakure rain pass never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_puppet",
+        "name": "Sasori Spare Puppet Parts",
+        "category": "gear",
+        "rarity": "epic",
+        "costRyo": 180000,
+        "minInfamy": 45,
+        "effect": "Unlock puppet decoy: 1 free dodge per battle.",
+        "flavor": "Whispered of only in back rooms — sasori spare puppet parts never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_poison",
+        "name": "Hidden Mist Paralysis Poison",
+        "category": "consumable",
+        "rarity": "uncommon",
+        "costRyo": 25000,
+        "minInfamy": 5,
+        "effect": "First strike paralyzes for 1 turn.",
+        "flavor": "Whispered of only in back rooms — hidden mist paralysis poison never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_daimyo_seal",
+        "name": "Forged Daimyō Seal",
+        "category": "intel",
+        "rarity": "rare",
+        "costRyo": 120000,
+        "minInfamy": 35,
+        "effect": "Next tribute event yields +50%.",
+        "flavor": "Whispered of only in back rooms — forged daimyō seal never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_ink_beast",
+        "name": "Root Ink-Beast Scroll",
+        "category": "scroll",
+        "rarity": "epic",
+        "costRyo": 200000,
+        "minInfamy": 50,
+        "effect": "Unlock Super Beast Imitation Drawing.",
+        "flavor": "Whispered of only in back rooms — root ink-beast scroll never appears on any legitimate ledger."
+      },
+      {
+        "id": "bm_jashin",
+        "name": "Jashin Rosary",
+        "category": "relic",
+        "rarity": "legendary",
+        "costRyo": 700000,
+        "minInfamy": 85,
+        "effect": "Survive one lethal blow per year; +infamy.",
+        "flavor": "Whispered of only in back rooms — jashin rosary never appears on any legitimate ledger."
+      }
+    ],
+    "turnInFlavor": {
+      "D": [
+        "You drop a small-time thief on the counter. The broker barely glances up.",
+        "A cheap head, a cheap meal. It pays the rent."
+      ],
+      "C": [
+        "A deserter's body earns a nod and a modest purse.",
+        "The clerk stamps the page: CLOSED."
+      ],
+      "B": [
+        "Whispers follow you out — this one had a name.",
+        "Rival hunters mark your face as competition."
+      ],
+      "A": [
+        "The Exchange goes silent as the head of an elite is unwrapped.",
+        "Daimyō agents slip you their card."
+      ],
+      "S": [
+        "A legend of the Bingo Book falls by your hand. The broker needs two chests.",
+        "Every village updates your page that night."
+      ],
+      "SS": [
+        "History itself shifts — the broker closes the station for the night.",
+        "Ballads will be sung; Kage will fear your name."
+      ]
+    }
+  },
+  "warAndMassacre": {
+    "warInterventions": [
+      {
+        "id": "war_1",
+        "title": "Ambush at the Kannabi Bridge",
+        "timeline": "war3",
+        "prompt": "You arrive as Ambush at the Kannabi Bridge rages. Both sides spot your missing-nin headband.",
+        "minTier": "B",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 50000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Ambush at the Kannabi Bridge, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Ambush at the Kannabi Bridge for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Ambush at the Kannabi Bridge, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Ambush at the Kannabi Bridge were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_2",
+        "title": "Battle of the Valley of Rivers",
+        "timeline": "ww2",
+        "prompt": "You arrive as Battle of the Valley of Rivers rages. Both sides spot your missing-nin headband.",
+        "minTier": "A",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 60000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Battle of the Valley of Rivers, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Battle of the Valley of Rivers for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Battle of the Valley of Rivers, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Battle of the Valley of Rivers were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_3",
+        "title": "Warring States Night Raid",
+        "timeline": "warring",
+        "prompt": "You arrive as Warring States Night Raid rages. Both sides spot your missing-nin headband.",
+        "minTier": "C",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 70000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Warring States Night Raid, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Warring States Night Raid for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Warring States Night Raid, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Warring States Night Raid were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_4",
+        "title": "Iwa Siege Line",
+        "timeline": "war3",
+        "prompt": "You arrive as Iwa Siege Line rages. Both sides spot your missing-nin headband.",
+        "minTier": "B",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Iwa Siege Line, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Iwa Siege Line for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Iwa Siege Line, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Iwa Siege Line were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_5",
+        "title": "Gold & Silver Coup",
+        "timeline": "found",
+        "prompt": "You arrive as Gold & Silver Coup rages. Both sides spot your missing-nin headband.",
+        "minTier": "A",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 90000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Gold & Silver Coup, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Gold & Silver Coup for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Gold & Silver Coup, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Gold & Silver Coup were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_6",
+        "title": "Rain Country Meatgrinder",
+        "timeline": "ww2",
+        "prompt": "You arrive as Rain Country Meatgrinder rages. Both sides spot your missing-nin headband.",
+        "minTier": "B",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 100000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Rain Country Meatgrinder, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Rain Country Meatgrinder for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Rain Country Meatgrinder, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Rain Country Meatgrinder were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_7",
+        "title": "Kiri Bloody Mist Civil War",
+        "timeline": "mass",
+        "prompt": "You arrive as Kiri Bloody Mist Civil War rages. Both sides spot your missing-nin headband.",
+        "minTier": "A",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 110000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Kiri Bloody Mist Civil War, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Kiri Bloody Mist Civil War for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Kiri Bloody Mist Civil War, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Kiri Bloody Mist Civil War were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_8",
+        "title": "Fourth War Allied Front Skirmish",
+        "timeline": "naruto",
+        "prompt": "You arrive as Fourth War Allied Front Skirmish rages. Both sides spot your missing-nin headband.",
+        "minTier": "S",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 120000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Fourth War Allied Front Skirmish, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Fourth War Allied Front Skirmish for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Fourth War Allied Front Skirmish, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Fourth War Allied Front Skirmish were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_9",
+        "title": "Sand vs. Leaf Border Clash",
+        "timeline": "war3",
+        "prompt": "You arrive as Sand vs. Leaf Border Clash rages. Both sides spot your missing-nin headband.",
+        "minTier": "C",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 130000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Sand vs. Leaf Border Clash, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Sand vs. Leaf Border Clash for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Sand vs. Leaf Border Clash, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Sand vs. Leaf Border Clash were found dead. Only one rogue was seen."
+          }
+        ]
+      },
+      {
+        "id": "war_10",
+        "title": "Uzushio Last Stand",
+        "timeline": "ww2",
+        "prompt": "You arrive as Uzushio Last Stand rages. Both sides spot your missing-nin headband.",
+        "minTier": "S",
+        "choices": [
+          {
+            "label": "Sell your blade to the stronger side",
+            "outcomeType": "mercenary",
+            "effects": {
+              "ryo": 140000,
+              "infamy": 5,
+              "favor": {
+                "winner": 10
+              }
+            },
+            "chronicleLog": "At Uzushio Last Stand, the rogue fought for coin and tipped the battle."
+          },
+          {
+            "label": "Back the underdogs",
+            "outcomeType": "heroic",
+            "effects": {
+              "ryo": 10000,
+              "infamy": -5,
+              "favor": {
+                "loser": 20
+              },
+              "risk": "high"
+            },
+            "chronicleLog": "The rogue turned the tide at Uzushio Last Stand for the outnumbered side."
+          },
+          {
+            "label": "Loot the supply lines during the chaos",
+            "outcomeType": "thief",
+            "effects": {
+              "ryo": 80000,
+              "infamy": 8,
+              "hostility": 5
+            },
+            "chronicleLog": "While armies bled at Uzushio Last Stand, the rogue emptied their wagons."
+          },
+          {
+            "label": "Kill both commanders",
+            "outcomeType": "assassin",
+            "effects": {
+              "infamy": 20,
+              "bountyJump": 150000,
+              "hostility": 15
+            },
+            "chronicleLog": "Both commanders at Uzushio Last Stand were found dead. Only one rogue was seen."
+          }
+        ]
+      }
+    ],
+    "massacreEvents": [
+      {
+        "id": "massacre_1",
+        "title": "Massacre at the Border Outpost",
+        "region": "konoha",
+        "prompt": "You choose to kill everyone. Massacre at the Border Outpost begins.",
+        "infamyGain": 25,
+        "bountyJumpRyo": 200000,
+        "villageHostilityDelta": 30,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Massacre at the Border Outpost. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_2",
+        "title": "Night of Red Rain",
+        "region": "ame",
+        "prompt": "You choose to kill everyone. Night of Red Rain begins.",
+        "infamyGain": 30,
+        "bountyJumpRyo": 275000,
+        "villageHostilityDelta": 35,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Night of Red Rain. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_3",
+        "title": "Kiri Graduation Exam Bloodbath",
+        "region": "kiri",
+        "prompt": "You choose to kill everyone. Kiri Graduation Exam Bloodbath begins.",
+        "infamyGain": 35,
+        "bountyJumpRyo": 350000,
+        "villageHostilityDelta": 40,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Kiri Graduation Exam Bloodbath. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_4",
+        "title": "The Burning Caravan",
+        "region": "rivers",
+        "prompt": "You choose to kill everyone. The Burning Caravan begins.",
+        "infamyGain": 40,
+        "bountyJumpRyo": 425000,
+        "villageHostilityDelta": 45,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: The Burning Caravan. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_5",
+        "title": "Fall of the Takigakure Shrine",
+        "region": "taki",
+        "prompt": "You choose to kill everyone. Fall of the Takigakure Shrine begins.",
+        "infamyGain": 45,
+        "bountyJumpRyo": 500000,
+        "villageHostilityDelta": 50,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Fall of the Takigakure Shrine. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_6",
+        "title": "Snowfield Slaughter",
+        "region": "snow",
+        "prompt": "You choose to kill everyone. Snowfield Slaughter begins.",
+        "infamyGain": 50,
+        "bountyJumpRyo": 575000,
+        "villageHostilityDelta": 55,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Snowfield Slaughter. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_7",
+        "title": "Iwa Quarry Massacre",
+        "region": "iwa",
+        "prompt": "You choose to kill everyone. Iwa Quarry Massacre begins.",
+        "infamyGain": 55,
+        "bountyJumpRyo": 650000,
+        "villageHostilityDelta": 60,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Iwa Quarry Massacre. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      },
+      {
+        "id": "massacre_8",
+        "title": "Last Stand of the Hot Springs Guard",
+        "region": "hotspr",
+        "prompt": "You choose to kill everyone. Last Stand of the Hot Springs Guard begins.",
+        "infamyGain": 60,
+        "bountyJumpRyo": 725000,
+        "villageHostilityDelta": 65,
+        "survivorRumors": [
+          "A child hid under the floorboards and saw your face.",
+          "A wounded chūnin crawled away to report your jutsu."
+        ],
+        "choices": [
+          {
+            "label": "Leave no witnesses",
+            "outcomeType": "total",
+            "effects": {
+              "infamy": 10,
+              "heat": 20
+            }
+          },
+          {
+            "label": "Spare one to spread fear",
+            "outcomeType": "terror",
+            "effects": {
+              "infamy": 15,
+              "heat": 10,
+              "fear": 20
+            }
+          },
+          {
+            "label": "Stage it to frame a rival clan",
+            "outcomeType": "frame",
+            "effects": {
+              "infamy": 5,
+              "heat": 5,
+              "rivalHostility": 30
+            }
+          }
+        ],
+        "chronicleLogs": [
+          "Year {year}: Last Stand of the Hot Springs Guard. None survived — or so it was claimed.",
+          "The name {name} was added in red ink to every Bingo Book."
+        ]
+      }
+    ],
+    "chronicleTemplates": {
+      "goingRogue": [
+        "{name} slashed through the {village} headband and vanished into the night.",
+        "Year {year}: {name} deserted {village}. Hunter-nin were dispatched within the hour."
+      ],
+      "hunterNinAmbush": [
+        "Masked hunter-nin of {village} caught {name} at {region}.",
+        "{name} left {count} hunter-nin dead in the {region} mud."
+      ],
+      "warIntervention": [
+        "{name} crashed {war}, fighting for {side}."
+      ],
+      "massacreAftermath": [
+        "Smoke rose over {region}. {name}'s bounty doubled overnight."
+      ],
+      "bountyJump": [
+        "{name}'s bounty jumped to {bounty} ryō. Tier: {tier}."
+      ],
+      "legendaryInfamy": [
+        "{name} is now spoken of alongside Madara and Orochimaru.",
+        "Kage convene in secret to discuss {name}."
+      ]
+    }
+  },
+  "territoryProtection": {
+    "tributeEvents": [
+      {
+        "id": "trib_1",
+        "title": "Rice Harvest Tribute",
+        "prompt": "Collection day for the rice harvest tribute. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 30000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Rice Harvest Tribute in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 15000,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 60000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      },
+      {
+        "id": "trib_2",
+        "title": "Merchant Guild Protection Fee",
+        "prompt": "Collection day for the merchant guild protection fee. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 35000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Merchant Guild Protection Fee in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 17500,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 70000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      },
+      {
+        "id": "trib_3",
+        "title": "Fishing Village Tithe",
+        "prompt": "Collection day for the fishing village tithe. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 40000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Fishing Village Tithe in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 20000,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 80000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      },
+      {
+        "id": "trib_4",
+        "title": "Mountain Shrine Offering",
+        "prompt": "Collection day for the mountain shrine offering. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 45000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Mountain Shrine Offering in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 22500,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 90000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      },
+      {
+        "id": "trib_5",
+        "title": "Hot Spring Inn Cut",
+        "prompt": "Collection day for the hot spring inn cut. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 50000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Hot Spring Inn Cut in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 25000,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 100000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      },
+      {
+        "id": "trib_6",
+        "title": "Mine Ore Tribute",
+        "prompt": "Collection day for the mine ore tribute. The headman bows low.",
+        "choices": [
+          {
+            "label": "Collect the full amount",
+            "outcomeType": "extort",
+            "effects": {
+              "ryo": 55000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} collected the Mine Ore Tribute in full."
+          },
+          {
+            "label": "Take half; they had a hard year",
+            "outcomeType": "mercy",
+            "effects": {
+              "ryo": 27500,
+              "loyalty": 10
+            },
+            "chronicleLog": "{name} showed mercy; villagers lit lanterns in thanks."
+          },
+          {
+            "label": "Demand double and burn a barn",
+            "outcomeType": "terror",
+            "effects": {
+              "ryo": 110000,
+              "loyalty": -25,
+              "fear": 20
+            },
+            "chronicleLog": "{name} burned a barn to make an example."
+          }
+        ]
+      }
+    ],
+    "populaceAndDaimyoReactions": [
+      {
+        "id": "react_1",
+        "title": "Villagers Name a Shrine After You",
+        "prompt": "Villagers Name a Shrine After You. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 0
+            },
+            "chronicleLog": "{name} accepted: Villagers Name a Shrine After You."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Villagers Name a Shrine After You."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Villagers Name a Shrine After You."
+          }
+        ]
+      },
+      {
+        "id": "react_2",
+        "title": "Daimyō Envoy Offers a Contract",
+        "prompt": "Daimyō Envoy Offers a Contract. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 20000
+            },
+            "chronicleLog": "{name} accepted: Daimyō Envoy Offers a Contract."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Daimyō Envoy Offers a Contract."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Daimyō Envoy Offers a Contract."
+          }
+        ]
+      },
+      {
+        "id": "react_3",
+        "title": "Peasant Uprising Rumors",
+        "prompt": "Peasant Uprising Rumors. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 0
+            },
+            "chronicleLog": "{name} accepted: Peasant Uprising Rumors."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Peasant Uprising Rumors."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Peasant Uprising Rumors."
+          }
+        ]
+      },
+      {
+        "id": "react_4",
+        "title": "Young Volunteers Want Training",
+        "prompt": "Young Volunteers Want Training. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 20000
+            },
+            "chronicleLog": "{name} accepted: Young Volunteers Want Training."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Young Volunteers Want Training."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Young Volunteers Want Training."
+          }
+        ]
+      },
+      {
+        "id": "react_5",
+        "title": "Daimyō Demands Your Head",
+        "prompt": "Daimyō Demands Your Head. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 0
+            },
+            "chronicleLog": "{name} accepted: Daimyō Demands Your Head."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Daimyō Demands Your Head."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Daimyō Demands Your Head."
+          }
+        ]
+      },
+      {
+        "id": "react_6",
+        "title": "Festival in Your Honor",
+        "prompt": "Festival in Your Honor. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 20000
+            },
+            "chronicleLog": "{name} accepted: Festival in Your Honor."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Festival in Your Honor."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Festival in Your Honor."
+          }
+        ]
+      },
+      {
+        "id": "react_7",
+        "title": "Merchants Flee the Region",
+        "prompt": "Merchants Flee the Region. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 0
+            },
+            "chronicleLog": "{name} accepted: Merchants Flee the Region."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Merchants Flee the Region."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Merchants Flee the Region."
+          }
+        ]
+      },
+      {
+        "id": "react_8",
+        "title": "Daimyō's Daughter Requests Protection",
+        "prompt": "Daimyō's Daughter Requests Protection. How do you respond?",
+        "choices": [
+          {
+            "label": "Embrace it",
+            "outcomeType": "accept",
+            "effects": {
+              "loyalty": 10,
+              "ryo": 20000
+            },
+            "chronicleLog": "{name} accepted: Daimyō's Daughter Requests Protection."
+          },
+          {
+            "label": "Crush it / refuse",
+            "outcomeType": "reject",
+            "effects": {
+              "loyalty": -10,
+              "fear": 10
+            },
+            "chronicleLog": "{name} refused: Daimyō's Daughter Requests Protection."
+          },
+          {
+            "label": "Negotiate terms",
+            "outcomeType": "negotiate",
+            "effects": {
+              "loyalty": 3,
+              "ryo": 10000
+            },
+            "chronicleLog": "{name} negotiated over Daimyō's Daughter Requests Protection."
+          }
+        ]
+      }
+    ],
+    "rivalRogueRaids": [
+      {
+        "id": "raid_1",
+        "title": "Hidan's Jashinist Raiders",
+        "prompt": "Hidan's Jashinist Raiders strike your protected region in hotspr.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Hidan's Jashinist Raiders head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -40000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Hidan's Jashinist Raiders."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Hidan's Jashinist Raiders."
+          }
+        ]
+      },
+      {
+        "id": "raid_2",
+        "title": "Kakuzu Collects a Debt",
+        "prompt": "Kakuzu Collects a Debt strike your protected region in taki.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Kakuzu Collects a Debt head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -50000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Kakuzu Collects a Debt."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Kakuzu Collects a Debt."
+          }
+        ]
+      },
+      {
+        "id": "raid_3",
+        "title": "Gold & Silver Bandit Remnants",
+        "prompt": "Gold & Silver Bandit Remnants strike your protected region in light_s.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Gold & Silver Bandit Remnants head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -60000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Gold & Silver Bandit Remnants."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Gold & Silver Bandit Remnants."
+          }
+        ]
+      },
+      {
+        "id": "raid_4",
+        "title": "Demon Brothers' Ambush",
+        "prompt": "Demon Brothers' Ambush strike your protected region in fire_s.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Demon Brothers' Ambush head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -70000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Demon Brothers' Ambush."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Demon Brothers' Ambush."
+          }
+        ]
+      },
+      {
+        "id": "raid_5",
+        "title": "Rōran Sand Pirates",
+        "prompt": "Rōran Sand Pirates strike your protected region in wind_e.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Rōran Sand Pirates head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -80000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Rōran Sand Pirates."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Rōran Sand Pirates."
+          }
+        ]
+      },
+      {
+        "id": "raid_6",
+        "title": "Raiga's Funeral Procession",
+        "prompt": "Raiga's Funeral Procession strike your protected region in rivers.",
+        "choices": [
+          {
+            "label": "Duel their leader",
+            "outcomeType": "duel",
+            "effects": {
+              "risk": "high",
+              "infamy": 10,
+              "loyalty": 15
+            },
+            "chronicleLog": "{name} met Raiga's Funeral Procession head-on."
+          },
+          {
+            "label": "Pay them off",
+            "outcomeType": "bribe",
+            "effects": {
+              "ryo": -90000,
+              "loyalty": -5
+            },
+            "chronicleLog": "{name} paid off Raiga's Funeral Procession."
+          },
+          {
+            "label": "Abandon the region",
+            "outcomeType": "retreat",
+            "effects": {
+              "territoryLost": 1,
+              "loyalty": -20
+            },
+            "chronicleLog": "{name} abandoned the region to Raiga's Funeral Procession."
+          }
+        ]
+      }
+    ],
+    "greatVillageReclamation": [
+      {
+        "id": "reclaim_1",
+        "title": "Konoha ANBU Delegation Demands Return",
+        "prompt": "The Konoha ANBU Delegation arrives demanding you surrender the region back to konoha.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Konoha ANBU Delegation."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to konoha but kept the land."
+          }
+        ]
+      },
+      {
+        "id": "reclaim_2",
+        "title": "Kumogakure Reclamation Squad Demands Return",
+        "prompt": "The Kumogakure Reclamation Squad arrives demanding you surrender the region back to kumo.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Kumogakure Reclamation Squad."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to kumo but kept the land."
+          }
+        ]
+      },
+      {
+        "id": "reclaim_3",
+        "title": "Iwa Stone Diplomats Demands Return",
+        "prompt": "The Iwa Stone Diplomats arrives demanding you surrender the region back to iwa.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Iwa Stone Diplomats."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to iwa but kept the land."
+          }
+        ]
+      },
+      {
+        "id": "reclaim_4",
+        "title": "Suna Puppet Brigade Demands Return",
+        "prompt": "The Suna Puppet Brigade arrives demanding you surrender the region back to suna.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Suna Puppet Brigade."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to suna but kept the land."
+          }
+        ]
+      },
+      {
+        "id": "reclaim_5",
+        "title": "Kiri Hunter-Nin Fleet Demands Return",
+        "prompt": "The Kiri Hunter-Nin Fleet arrives demanding you surrender the region back to kiri.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Kiri Hunter-Nin Fleet."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to kiri but kept the land."
+          }
+        ]
+      },
+      {
+        "id": "reclaim_6",
+        "title": "Ame Pain Envoy Demands Return",
+        "prompt": "The Ame Pain Envoy arrives demanding you surrender the region back to ame.",
+        "choices": [
+          {
+            "label": "Refuse and fight",
+            "outcomeType": "defy",
+            "effects": {
+              "infamy": 15,
+              "villageHostilityDelta": 25,
+              "bountyJumpRyo": 100000
+            },
+            "chronicleLog": "{name} defied the Ame Pain Envoy."
+          },
+          {
+            "label": "Cede it for a pardon",
+            "outcomeType": "cede",
+            "effects": {
+              "territoryLost": 1,
+              "heat": -30,
+              "infamy": -10
+            },
+            "chronicleLog": "{name} ceded the region for a pardon."
+          },
+          {
+            "label": "Become a vassal, keep running it",
+            "outcomeType": "vassal",
+            "effects": {
+              "loyalty": 5,
+              "tributeSharePct": 30
+            },
+            "chronicleLog": "{name} bent the knee to ame but kept the land."
+          }
+        ]
+      }
+    ]
+  }
+}

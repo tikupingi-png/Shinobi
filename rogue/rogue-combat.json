@@ -1,0 +1,1570 @@
+{
+  "schemaVersion": "1.0.0",
+  "packId": "shindai-rogue-combat-balance-v1",
+  "targetVersion": "v0.5.177",
+  "groundedIn": {
+    "repo": "tikupingi-png/Shinobi",
+    "baseCommit": "e774b27",
+    "baseVersion": "v0.5.175",
+    "sourceModules": [
+      "src/combat.js",
+      "src/combat2.js",
+      "src/dmgrank.js",
+      "src/bingo.js",
+      "src/warfront.js",
+      "src/warmode.js",
+      "src/worldmap.js",
+      "src/weapons.js",
+      "src/game.js",
+      "data.js"
+    ]
+  },
+  "engineCalibration": {
+    "stats": [
+      "chakra_reserve",
+      "chakra_control",
+      "strength",
+      "speed",
+      "stamina",
+      "intelligence",
+      "perception",
+      "willpower",
+      "ninjutsu",
+      "genjutsu",
+      "taijutsu"
+    ],
+    "rankIndex": {
+      "child": 0,
+      "student": 1,
+      "genin": 2,
+      "chunin": 3,
+      "spjonin": 4,
+      "jonin": 5,
+      "anbu": 5,
+      "kage": 6
+    },
+    "cbHpRank": {
+      "child": 300,
+      "student": 450,
+      "genin": 1000,
+      "chunin": 1500,
+      "spjonin": 2100,
+      "jonin": 3000,
+      "anbu": 3000,
+      "kage": 8000
+    },
+    "cbHpTier": {
+      "D": 900,
+      "C": 1400,
+      "B": 2200,
+      "A": 3600,
+      "S": 5600,
+      "SS": 8000
+    },
+    "cbOutmatchRatio": 3,
+    "cbHoldTurns": 3,
+    "tierLevel": {
+      "D": 6,
+      "C": 20,
+      "B": 35,
+      "A": 55,
+      "S": 78,
+      "SS": 92
+    },
+    "tierStat": {
+      "D": 22,
+      "C": 35,
+      "B": 50,
+      "A": 68,
+      "S": 85,
+      "SS": 95
+    },
+    "bingoBaseRyo": {
+      "D": 2000,
+      "C": 6000,
+      "B": 18000,
+      "A": 50000,
+      "S": 150000,
+      "K": 600000
+    },
+    "bingoVillageStandingThresholds": {
+      "watched": 1,
+      "wanted": 60000,
+      "mostWanted": 250000,
+      "killOnSight": 1000000
+    },
+    "missionRyoAnchors": {
+      "D": [
+        300,
+        800
+      ],
+      "C": [
+        1000,
+        3000
+      ],
+      "B": [
+        4000,
+        12000
+      ],
+      "A": [
+        15000,
+        40000
+      ],
+      "S": [
+        50000,
+        150000
+      ]
+    },
+    "weaponValueAnchors": {
+      "common": 300,
+      "fine": 1500,
+      "masterwork": 6000,
+      "legendary": 40000,
+      "mythical": 0
+    },
+    "statusEffects": [
+      "bleeding",
+      "burning",
+      "poisoned",
+      "stunned",
+      "bound",
+      "slowed",
+      "staggered",
+      "blind",
+      "knocked_back"
+    ],
+    "combatIntegrationNotes": {
+      "hpFormula": "cbPlayerHP() = CB_HP_RANK[S.rank] * clamp(0.85 + stamina/333, 0.85, 1.15) * clamp(0.85 + level/300, 0.85, 1.18)",
+      "damageFormula": "power * (0.6 + stat/100 * 0.8) * clamp(1 + modSum('atk')/100, 0.4, 1.8) * (1 + kgAtk) * [0.9..1.1] * crit(1.5) * mit * att.dmgK",
+      "multiWavePattern": "Chains sequential fight(spec) calls (like warmode.js phase 1..3) with between-wave extraction/loot choices, persistent S.health/chakra carry-over, and per-turn crossfire/squad-synergy hooks injected via combat spec metadata."
+    }
+  },
+  "warMassacre": {
+    "id": "war_massacre_system",
+    "description": "Rogue third-party battlefield intervention where the player slaughters combatants from BOTH warring factions simultaneously across escalating waves, triggering united focus-fire, elite commander convergence, massive spoils, and severe war-meter/diplomatic shockwaves.",
+    "entryConditions": {
+      "requiresRogueOrDefected": true,
+      "allowedVillages": [
+        "village_none"
+      ],
+      "requiresActiveWar": true,
+      "minRankIdx": 3,
+      "minLevel": 22,
+      "minHealthPct": 35,
+      "actionCost": 1,
+      "yearlyCooldownPerFront": 1,
+      "eligibleWarSources": [
+        "S.wmap (canon Shinobi World Wars via wtCanon())",
+        "S.world.wars (worldmap wars via wdEnsure())"
+      ]
+    },
+    "dualFactionAggroMechanics": {
+      "bloodlustThresholdKills": 6,
+      "phases": {
+        "opportunisticCrossfire": {
+          "activeWaves": [
+            1,
+            2
+          ],
+          "triggerCondition": "massacreKills < 6",
+          "factionVsFactionFriendlyFirePct": 0.14,
+          "playerCrossfireHazardPctMaxHpPerTurn": 0.02,
+          "crossfireHazardChancePerTurn": 0.35,
+          "description": "Both armies are still fighting each other; stray kunai/explosive tags chip 3% max HP on 35% of turns, while enemy combatants take 14% incidental crossfire damage from the rival faction."
+        },
+        "unitedFocusFire": {
+          "activeWaves": [
+            3,
+            4,
+            5
+          ],
+          "triggerCondition": "massacreKills >= 6 || wave >= 3",
+          "factionVsFactionFriendlyFirePct": 0,
+          "enemyAtkBonusPct": 12,
+          "enemyCritBonus": 0.04,
+          "playerCrossfireHazardPctMaxHpPerTurn": 0.035,
+          "crossfireHazardChancePerTurn": 0.5,
+          "playerFleePenaltyPct": 0.25,
+          "description": "Temporary battlefield truce: both factions recognize the rogue as the apex threat and coordinate focus-fire (+12% ATK, +4% crit, 5% max HP barrage hazard on 50% of turns, -25% flee chance)."
+        }
+      },
+      "betweenWaveCarryover": {
+        "hpRecoveryOnPressOnPct": 0.28,
+        "chakraRecoveryOnPressOnPct": 0.45,
+        "statusClearedBetweenWaves": [
+          "stunned",
+          "bound",
+          "staggered",
+          "knocked_back"
+        ],
+        "statusPersistedBetweenWaves": [
+          "bleeding",
+          "poisoned",
+          "burning"
+        ],
+        "extractionWindow": {
+          "availableAfterWaves": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "baseExtractionSuccessPct": {
+            "1": 0.95,
+            "2": 0.88,
+            "3": 0.78,
+            "4": 0.65,
+            "5": 0.9
+          },
+          "speedBonusPer10Speed": 0.02,
+          "failedExtractionPenalty": "Forced into next wave with -10% starting HP and ambushed flag (enemy acts first)."
+        }
+      }
+    },
+    "warIntensityMultipliers": {
+      "borderSkirmish": {
+        "label": "Border Skirmish",
+        "hpMult": 0.88,
+        "dmgMult": 0.9,
+        "spoilsMult": 0.85,
+        "warMeterMult": 0.8
+      },
+      "majorFront": {
+        "label": "Major Front",
+        "hpMult": 1,
+        "dmgMult": 1,
+        "spoilsMult": 1,
+        "warMeterMult": 1
+      },
+      "totalShinobiWar": {
+        "label": "Great Shinobi World War",
+        "hpMult": 1.15,
+        "dmgMult": 1.12,
+        "spoilsMult": 1.35,
+        "warMeterMult": 1.25
+      }
+    },
+    "eraModifiers": {
+      "warring_states": {
+        "hpMult": 1.05,
+        "dmgMult": 1.08,
+        "eliteTechBias": "taijutsu_kenjutsu",
+        "spoilsMult": 1.1
+      },
+      "founding": {
+        "hpMult": 1,
+        "dmgMult": 1,
+        "eliteTechBias": "clan_ninjutsu",
+        "spoilsMult": 1
+      },
+      "first_war": {
+        "hpMult": 1.02,
+        "dmgMult": 1.02,
+        "eliteTechBias": "elemental_barrage",
+        "spoilsMult": 1.05
+      },
+      "second_war": {
+        "hpMult": 1.05,
+        "dmgMult": 1.05,
+        "eliteTechBias": "poison_ambush",
+        "spoilsMult": 1.1
+      },
+      "third_war": {
+        "hpMult": 1.1,
+        "dmgMult": 1.08,
+        "eliteTechBias": "speed_sealing",
+        "spoilsMult": 1.2
+      },
+      "naruto_era": {
+        "hpMult": 1.15,
+        "dmgMult": 1.12,
+        "eliteTechBias": "kinjutsu_dojutsu",
+        "spoilsMult": 1.3
+      }
+    },
+    "enemyArchetypes": {
+      "vanguard_chunin": {
+        "id": "vanguard_chunin",
+        "name": "Frontline Chūnin Vanguard",
+        "combatRank": "C",
+        "role": "skirmisher",
+        "levelOffsetFromPlayer": -3,
+        "hpMultOfPlayer": 0.58,
+        "dmgMult": 0.75,
+        "statWeights": {
+          "stamina": 0.9,
+          "speed": 0.95,
+          "ninjutsu": 0.92,
+          "taijutsu": 0.95,
+          "genjutsu": 0.75,
+          "perception": 0.85
+        },
+        "critBonus": 0.02,
+        "dodgeBonus": 2,
+        "aiProfile": "aggressive_skirmish",
+        "signatureTechs": [
+          "tq_uchiha_great_fireball",
+          "tq_senju_palm_strike",
+          "tq_uzumaki_explosive_tag",
+          "tq_hatake_parry_and_cut"
+        ]
+      },
+      "crossfire_flanker": {
+        "id": "crossfire_flanker",
+        "name": "Crossfire Ambush Specialist",
+        "combatRank": "B",
+        "role": "flanker",
+        "levelOffsetFromPlayer": -1,
+        "hpMultOfPlayer": 0.74,
+        "dmgMult": 0.85,
+        "statWeights": {
+          "stamina": 0.88,
+          "speed": 1.08,
+          "ninjutsu": 1,
+          "taijutsu": 1.02,
+          "genjutsu": 0.85,
+          "perception": 1
+        },
+        "critBonus": 0.05,
+        "dodgeBonus": 5,
+        "aiProfile": "debuff_and_burst",
+        "signatureTechs": [
+          "tq_senju_clone_ambush",
+          "tq_hatake_lightning_edge",
+          "tq_shimura_wind_sweep",
+          "tq_nara_shadow_neck_bind"
+        ]
+      },
+      "anbu_suppressor": {
+        "id": "anbu_suppressor",
+        "name": "Joint ANBU Suppression Captain",
+        "combatRank": "A",
+        "role": "controller",
+        "levelOffsetFromPlayer": 2,
+        "hpMultOfPlayer": 0.95,
+        "dmgMult": 0.94,
+        "statWeights": {
+          "stamina": 1.02,
+          "speed": 1.12,
+          "ninjutsu": 1.1,
+          "taijutsu": 1.08,
+          "genjutsu": 1.05,
+          "perception": 1.12
+        },
+        "critBonus": 0.07,
+        "dodgeBonus": 7,
+        "aiProfile": "seal_then_execute",
+        "signatureTechs": [
+          "tq_shimura_cursed_seal_of_sealing",
+          "tq_uzumaki_chakra_chains",
+          "tq_hatake_white_fang_dance",
+          "tq_uchiha_mind_rend"
+        ]
+      },
+      "faction_commander": {
+        "id": "faction_commander",
+        "name": "Frontline Division Commander",
+        "combatRank": "A",
+        "role": "commander",
+        "levelOffsetFromPlayer": 4,
+        "hpMultOfPlayer": 1.22,
+        "dmgMult": 1.02,
+        "statWeights": {
+          "stamina": 1.12,
+          "speed": 1.1,
+          "ninjutsu": 1.18,
+          "taijutsu": 1.14,
+          "genjutsu": 1.06,
+          "perception": 1.1
+        },
+        "critBonus": 0.08,
+        "dodgeBonus": 6,
+        "aiProfile": "tactical_buff_nuke",
+        "signatureTechs": [
+          "tq_uchiha_great_fire_annihilation",
+          "tq_senju_wood_dragon",
+          "tq_sarutobi_professor_arsenal",
+          "tq_nara_grand_strategy"
+        ]
+      },
+      "pinnacle_warlord": {
+        "id": "pinnacle_warlord",
+        "name": "Kage-Class Vanguard / Allied Warlord",
+        "combatRank": "S",
+        "role": "boss",
+        "levelOffsetFromPlayer": 7,
+        "hpMultOfPlayer": 1.55,
+        "dmgMult": 1.12,
+        "statWeights": {
+          "stamina": 1.2,
+          "speed": 1.18,
+          "ninjutsu": 1.25,
+          "taijutsu": 1.22,
+          "genjutsu": 1.15,
+          "perception": 1.18
+        },
+        "critBonus": 0.1,
+        "dodgeBonus": 8,
+        "aiProfile": "apex_boss_phase",
+        "signatureTechs": [
+          "tq_uchiha_inferno_sovereign",
+          "tq_namikaze_yellow_flash",
+          "tq_hatake_white_fang_unbound",
+          "tq_sarutobi_grand_professor",
+          "tq_uzumaki_eight_trigrams_seal"
+        ]
+      }
+    },
+    "waves": [
+      {
+        "wave": 1,
+        "id": "wm_w1_vanguard",
+        "name": "Wave 1: Vanguard Skirmish",
+        "theme": "Cut into the clash between both armies before either side identifies you.",
+        "archetypeId": "vanguard_chunin",
+        "subCombatantsRepresented": 3,
+        "hpScale": 1,
+        "dmgScale": 1,
+        "aggroMode": "opportunisticCrossfire",
+        "targetTtkTurns": [
+          3,
+          5
+        ],
+        "killsCredited": 3,
+        "spoils": {
+          "ryoRange": [
+            4500,
+            9000
+          ],
+          "xp": 420,
+          "bountyPerFactionRyo": 15000,
+          "infamyGain": 35,
+          "lootTable": [
+            {
+              "itemType": "tool",
+              "id": "bomb",
+              "qty": [
+                2,
+                4
+              ],
+              "chance": 0.7
+            },
+            {
+              "itemType": "salvage",
+              "id": "war_dog_tags",
+              "qty": [
+                2,
+                3
+              ],
+              "chance": 1
+            }
+          ]
+        },
+        "warMeterSwings": {
+          "factionAStrengthDelta": -3,
+          "factionBStrengthDelta": -3,
+          "moraleShockBoth": -4,
+          "standingDeltaBoth": -8
+        }
+      },
+      {
+        "wave": 2,
+        "id": "wm_w2_crossfire",
+        "name": "Wave 2: Dual-Faction Crossfire Ambush",
+        "theme": "Flankers from both villages close in through smoke and explosive tags.",
+        "archetypeId": "crossfire_flanker",
+        "subCombatantsRepresented": 4,
+        "hpScale": 1,
+        "dmgScale": 1,
+        "aggroMode": "opportunisticCrossfire",
+        "targetTtkTurns": [
+          4,
+          6
+        ],
+        "killsCredited": 4,
+        "spoils": {
+          "ryoRange": [
+            11000,
+            22000
+          ],
+          "xp": 780,
+          "bountyPerFactionRyo": 35000,
+          "infamyGain": 75,
+          "lootTable": [
+            {
+              "itemType": "salvage",
+              "id": "war_dog_tags",
+              "qty": [
+                3,
+                5
+              ],
+              "chance": 1
+            },
+            {
+              "itemType": "contraband",
+              "id": "bm_blood_soldier_pill",
+              "qty": [
+                1,
+                2
+              ],
+              "chance": 0.55
+            },
+            {
+              "itemType": "weapon_grade",
+              "grade": 2,
+              "chance": 0.25
+            }
+          ]
+        },
+        "warMeterSwings": {
+          "factionAStrengthDelta": -6,
+          "factionBStrengthDelta": -6,
+          "moraleShockBoth": -9,
+          "standingDeltaBoth": -14
+        }
+      },
+      {
+        "wave": 3,
+        "id": "wm_w3_anbu_suppression",
+        "name": "Wave 3: Joint ANBU Suppression",
+        "theme": "Both armies call a local ceasefire and unleash ANBU Hunter/Suppression teams to put you down.",
+        "archetypeId": "anbu_suppressor",
+        "subCombatantsRepresented": 4,
+        "hpScale": 1,
+        "dmgScale": 1,
+        "aggroMode": "unitedFocusFire",
+        "targetTtkTurns": [
+          5,
+          8
+        ],
+        "killsCredited": 4,
+        "spoils": {
+          "ryoRange": [
+            26000,
+            48000
+          ],
+          "xp": 1350,
+          "bountyPerFactionRyo": 85000,
+          "infamyGain": 150,
+          "lootTable": [
+            {
+              "itemType": "salvage",
+              "id": "anbu_porcelain_mask",
+              "qty": [
+                1,
+                2
+              ],
+              "chance": 0.85
+            },
+            {
+              "itemType": "salvage",
+              "id": "war_dog_tags",
+              "qty": [
+                4,
+                6
+              ],
+              "chance": 1
+            },
+            {
+              "itemType": "scroll",
+              "id": "bm_stolen_chakra_scroll",
+              "qty": [
+                1,
+                1
+              ],
+              "chance": 0.45
+            }
+          ]
+        },
+        "warMeterSwings": {
+          "factionAStrengthDelta": -10,
+          "factionBStrengthDelta": -10,
+          "moraleShockBoth": -16,
+          "standingDeltaBoth": -22
+        }
+      },
+      {
+        "wave": 4,
+        "id": "wm_w4_dual_commanders",
+        "name": "Wave 4: Dual-Faction Commander Convergence",
+        "theme": "Field Commanders from both sides converge to erase the rogue butcher tearing through their lines.",
+        "archetypeId": "faction_commander",
+        "subCombatantsRepresented": 2,
+        "hpScale": 1,
+        "dmgScale": 1,
+        "aggroMode": "unitedFocusFire",
+        "targetTtkTurns": [
+          6,
+          10
+        ],
+        "killsCredited": 2,
+        "spoils": {
+          "ryoRange": [
+            55000,
+            105000
+          ],
+          "xp": 2200,
+          "bountyPerFactionRyo": 190000,
+          "infamyGain": 290,
+          "lootTable": [
+            {
+              "itemType": "salvage",
+              "id": "commander_seal_insignia",
+              "qty": [
+                1,
+                2
+              ],
+              "chance": 1
+            },
+            {
+              "itemType": "weapon_grade",
+              "grade": 3,
+              "chance": 0.35
+            },
+            {
+              "itemType": "scroll",
+              "id": "bm_stolen_chakra_scroll",
+              "qty": [
+                1,
+                2
+              ],
+              "chance": 0.7
+            }
+          ]
+        },
+        "warMeterSwings": {
+          "factionAStrengthDelta": -16,
+          "factionBStrengthDelta": -16,
+          "moraleShockBoth": -26,
+          "standingDeltaBoth": -32
+        }
+      },
+      {
+        "wave": 5,
+        "id": "wm_w5_pinnacle_annihilation",
+        "name": "Wave 5: Pinnacle Annihilation (Kage-Tier Intervention)",
+        "theme": "An S-Rank warlord or Kage bodyguard force descends to end the massacre. Surviving turns the battlefield into a legend of terror.",
+        "archetypeId": "pinnacle_warlord",
+        "subCombatantsRepresented": 1,
+        "hpScale": 1,
+        "dmgScale": 1,
+        "aggroMode": "unitedFocusFire",
+        "targetTtkTurns": [
+          8,
+          13
+        ],
+        "killsCredited": 1,
+        "spoils": {
+          "ryoRange": [
+            120000,
+            220000
+          ],
+          "xp": 3600,
+          "bountyPerFactionRyo": 450000,
+          "infamyGain": 550,
+          "titleUnlock": "Butcher of the Front",
+          "lootTable": [
+            {
+              "itemType": "salvage",
+              "id": "kage_guard_banner",
+              "qty": [
+                1,
+                1
+              ],
+              "chance": 1
+            },
+            {
+              "itemType": "weapon_grade",
+              "grade": 3,
+              "chance": 0.65
+            },
+            {
+              "itemType": "scroll",
+              "id": "bm_kinjutsu_fragment",
+              "qty": [
+                1,
+                1
+              ],
+              "chance": 0.8
+            }
+          ]
+        },
+        "warMeterSwings": {
+          "factionAStrengthDelta": -24,
+          "factionBStrengthDelta": -24,
+          "moraleShockBoth": -40,
+          "standingDeltaBoth": -45,
+          "triggersWarShockEvent": "third_party_terror_armistice"
+        }
+      }
+    ],
+    "endlessOverkillScaling": {
+      "enabledAfterWave": 5,
+      "maxRecommendedWaves": 10,
+      "perExtraWaveFormula": {
+        "hpMultStep": 0.16,
+        "dmgMultStep": 0.1,
+        "spoilsRyoMultStep": 0.3,
+        "bountyMultStep": 0.25,
+        "warMeterExtraDropBoth": -8,
+        "crossfireHazardStepPct": 0.015,
+        "crossfireHazardCapPct": 0.14
+      },
+      "warCollapseTriggers": {
+        "prematureStalemateThreshold": {
+          "bothFactionsBelowStr": 25,
+          "effect": "Both sides exhaust their frontline reserves; war pauses into a terrified stalemate for 1 year."
+        },
+        "thirdPartyTerrorArmistice": {
+          "waveCleared": 5,
+          "effect": "Both factions declare an emergency truce and issue a joint Five-Nation Bingo Book warrant (+250,000 bonus bounty in both villages, S.world.rel set to -100)."
+        }
+      }
+    }
+  },
+  "hunterPursuit": {
+    "id": "hunter_nin_pursuit_system",
+    "description": "Escalating Hunter-Nin and ANBU Kill-Squad pursuit engine keyed to Missing-Nin Bingo Book rank (D through SS), with travel/annual encounter checks, stealth evasion, tactical squad synergies, and retaliation escalation.",
+    "triggerContextMultipliers": {
+      "homeVillageTerritory": 1.85,
+      "alliedGreatVillageTerritory": 1.35,
+      "neutralMinorCountry": 0.9,
+      "borderNoMansLand": 0.65,
+      "undergroundSafehouse": 0.15,
+      "activeWarZone": 1.15
+    },
+    "stealthAndDisguiseChecks": {
+      "formula": "evadeChance = clamp(0.08 + (perception + intelligence + speed)/900 + disguiseBonus - squadSensorRating, 0.03, 0.85)",
+      "disguiseItemBonuses": {
+        "none": 0,
+        "bm_forged_passport": 0.18,
+        "bm_chakra_suppressor_seal": 0.24,
+        "bm_face_mask_genjutsu": 0.32
+      }
+    },
+    "retaliationAndBodyDisposal": {
+      "bodyDisposalAction": {
+        "label": "Erase bodies & chakra traces",
+        "requiresControlOrFireOrSeal": 45,
+        "bountyLeakReductionPct": 0.55,
+        "retaliationHeatDelta": 0,
+        "extraTagSalvageChance": 0.85
+      },
+      "leaveSurvivorsOrBodies": {
+        "bountySurgeMultiplier": 1.35,
+        "retaliationHeatDelta": 1,
+        "nextSquadStatBoostPerHeat": 0.06,
+        "maxHeatStacks": 5
+      }
+    },
+    "resolutionOutcomes": {
+      "win_execute": {
+        "bountyMult": 1,
+        "infamyMult": 1,
+        "lootMult": 1,
+        "cooldownYears": 1,
+        "heatDelta": 1
+      },
+      "win_spare": {
+        "bountyMult": 0.45,
+        "infamyMult": 0.35,
+        "lootMult": 0.4,
+        "cooldownYears": 1,
+        "heatDelta": 0,
+        "note": "Survivors report your techniques; next squad adapts."
+      },
+      "bribe": {
+        "allowedMaxRank": "B",
+        "costPctOfTotalBounty": 0.22,
+        "minCostRyo": 12000,
+        "successBasePct": {
+          "D": 0.8,
+          "C": 0.65,
+          "B": 0.4,
+          "A": 0,
+          "S": 0,
+          "SS": 0
+        }
+      },
+      "flee": {
+        "hpLossPctRange": [
+          0.08,
+          0.22
+        ],
+        "cooldownYears": 0,
+        "bountyDelta": 5000
+      },
+      "surrender_captured": {
+        "allowedRanks": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "outcome": "Imprisoned or forced into Root/ANBU suicide-seal probation; loses 65% carried ryo and contraband."
+      },
+      "defeat_lethal": {
+        "deathChanceByRank": {
+          "D": 0.08,
+          "C": 0.15,
+          "B": 0.25,
+          "A": 0.4,
+          "S": 0.58,
+          "SS": 0.75
+        }
+      }
+    },
+    "tiers": [
+      {
+        "bingoRank": "D",
+        "squadTitle": "Lone Border Tracker",
+        "squadSize": 1,
+        "annualEncounterChance": 0.18,
+        "travelEncounterChance": 0.08,
+        "cooldownYears": 2,
+        "sensorRating": 0.08,
+        "combatRank": "D",
+        "levelOffsetFromPlayer": -4,
+        "hpMultOfPlayer": 0.68,
+        "dmgMult": 0.76,
+        "statWeights": {
+          "stamina": 0.82,
+          "speed": 0.9,
+          "ninjutsu": 0.85,
+          "taijutsu": 0.88,
+          "genjutsu": 0.7,
+          "perception": 0.95
+        },
+        "tacticalSynergies": [
+          {
+            "id": "tracking_flare",
+            "name": "Signal Flare",
+            "effect": "If fight exceeds 5 turns, raises bounty leak by +20% on victory unless bodies are erased."
+          }
+        ],
+        "signatureTechs": [
+          "tq_hatake_kunai_basics",
+          "tq_hatake_scout_route",
+          "tq_uzumaki_explosive_tag"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            1200,
+            2800
+          ],
+          "xp": 180,
+          "bountyGainRyo": 8000,
+          "infamyGain": 20,
+          "salvageId": "hunter_headband_d"
+        }
+      },
+      {
+        "bingoRank": "C",
+        "squadTitle": "2-Man Hunter-Nin Pair",
+        "squadSize": 2,
+        "annualEncounterChance": 0.3,
+        "travelEncounterChance": 0.14,
+        "cooldownYears": 1,
+        "sensorRating": 0.14,
+        "combatRank": "C",
+        "levelOffsetFromPlayer": -2,
+        "hpMultOfPlayer": 0.82,
+        "dmgMult": 0.84,
+        "statWeights": {
+          "stamina": 0.9,
+          "speed": 0.98,
+          "ninjutsu": 0.95,
+          "taijutsu": 0.96,
+          "genjutsu": 0.82,
+          "perception": 1.02
+        },
+        "tacticalSynergies": [
+          {
+            "id": "pincer_wire",
+            "name": "Pincer Wire Trap",
+            "effect": "Turn 2 applies slowed (2t, 45% chance) and reduces flee chance by 15%."
+          }
+        ],
+        "signatureTechs": [
+          "tq_hatake_flash_draw",
+          "tq_shimura_silence_seal",
+          "tq_nara_shadow_imitation",
+          "tq_sabaku_wire_guard"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            4000,
+            8500
+          ],
+          "xp": 390,
+          "bountyGainRyo": 22000,
+          "infamyGain": 45,
+          "salvageId": "hunter_headband_c"
+        }
+      },
+      {
+        "bingoRank": "B",
+        "squadTitle": "3-Man Specialized Hunter-Nin Cell",
+        "squadSize": 3,
+        "annualEncounterChance": 0.42,
+        "travelEncounterChance": 0.22,
+        "cooldownYears": 1,
+        "sensorRating": 0.22,
+        "combatRank": "B",
+        "levelOffsetFromPlayer": 0,
+        "hpMultOfPlayer": 0.96,
+        "dmgMult": 0.92,
+        "statWeights": {
+          "stamina": 0.98,
+          "speed": 1.06,
+          "ninjutsu": 1.05,
+          "taijutsu": 1.04,
+          "genjutsu": 0.95,
+          "perception": 1.12
+        },
+        "tacticalSynergies": [
+          {
+            "id": "sensor_lock",
+            "name": "Hound & Seal Lock",
+            "effect": "Reduces player dodge by 8% for 3 turns."
+          },
+          {
+            "id": "chakra_suppress",
+            "name": "Suppression Tag",
+            "effect": "Drains 8% of player max chakra on Turn 3."
+          }
+        ],
+        "signatureTechs": [
+          "tq_hatake_hound_tracking",
+          "tq_uzumaki_suppression_seal",
+          "tq_shimura_sealing_cage",
+          "tq_senju_clone_ambush"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            12000,
+            24000
+          ],
+          "xp": 760,
+          "bountyGainRyo": 55000,
+          "infamyGain": 95,
+          "salvageId": "hunter_mask_b"
+        }
+      },
+      {
+        "bingoRank": "A",
+        "squadTitle": "4-Man ANBU Black Ops Kill-Squad",
+        "squadSize": 4,
+        "annualEncounterChance": 0.54,
+        "travelEncounterChance": 0.3,
+        "cooldownYears": 1,
+        "sensorRating": 0.3,
+        "combatRank": "A",
+        "levelOffsetFromPlayer": 2,
+        "hpMultOfPlayer": 1.12,
+        "dmgMult": 0.98,
+        "statWeights": {
+          "stamina": 1.06,
+          "speed": 1.12,
+          "ninjutsu": 1.12,
+          "taijutsu": 1.1,
+          "genjutsu": 1.08,
+          "perception": 1.18
+        },
+        "tacticalSynergies": [
+          {
+            "id": "anti_escape_barrier",
+            "name": "Four-Corner ANBU Barrier",
+            "effect": "Blocks flee attempts for the first 3 turns unless broken with an A/S-rank attack."
+          },
+          {
+            "id": "poison_genjutsu_chain",
+            "name": "Toxic Illusion Chain",
+            "effect": "Applies poisoned (3t) whenever player is hit by a debuff/genjutsu."
+          }
+        ],
+        "signatureTechs": [
+          "tq_uzumaki_barrier_lattice",
+          "tq_shimura_cursed_seal_of_sealing",
+          "tq_uchiha_mind_rend",
+          "tq_hatake_lightning_tempest"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            30000,
+            58000
+          ],
+          "xp": 1400,
+          "bountyGainRyo": 130000,
+          "infamyGain": 200,
+          "salvageId": "anbu_porcelain_mask"
+        }
+      },
+      {
+        "bingoRank": "S",
+        "squadTitle": "Elite ANBU Captain & S-Rank Hunter Team",
+        "squadSize": 4,
+        "annualEncounterChance": 0.66,
+        "travelEncounterChance": 0.38,
+        "cooldownYears": 1,
+        "sensorRating": 0.38,
+        "combatRank": "S",
+        "levelOffsetFromPlayer": 5,
+        "hpMultOfPlayer": 1.32,
+        "dmgMult": 1.04,
+        "statWeights": {
+          "stamina": 1.14,
+          "speed": 1.18,
+          "ninjutsu": 1.2,
+          "taijutsu": 1.16,
+          "genjutsu": 1.14,
+          "perception": 1.22
+        },
+        "tacticalSynergies": [
+          {
+            "id": "anti_kg_dossier",
+            "name": "Anti-Kekkei-Genkai Countermeasures",
+            "effect": "Halves player bloodline passive bonus (kgAtk/dodge) for the first 2 turns."
+          },
+          {
+            "id": "coordinated_execution",
+            "name": "ANBU Captain Execution Combo",
+            "effect": "Every 4th turn deals a guaranteed 1.25x coordinated strike unless the player guards or interrupts."
+          }
+        ],
+        "signatureTechs": [
+          "tq_uzumaki_four_symbols_seal",
+          "tq_hatake_white_fang_unbound",
+          "tq_shimura_secret_hand",
+          "tq_yamanaka_mind_dive"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            70000,
+            130000
+          ],
+          "xp": 2400,
+          "bountyGainRyo": 300000,
+          "infamyGain": 420,
+          "salvageId": "anbu_captain_mask"
+        }
+      },
+      {
+        "bingoRank": "SS",
+        "squadTitle": "Five-Nation Joint Kage-Sanctioned Extermination Squad",
+        "squadSize": 5,
+        "annualEncounterChance": 0.78,
+        "travelEncounterChance": 0.48,
+        "cooldownYears": 1,
+        "sensorRating": 0.46,
+        "combatRank": "S",
+        "levelOffsetFromPlayer": 8,
+        "hpMultOfPlayer": 1.62,
+        "dmgMult": 1.12,
+        "statWeights": {
+          "stamina": 1.22,
+          "speed": 1.24,
+          "ninjutsu": 1.28,
+          "taijutsu": 1.24,
+          "genjutsu": 1.2,
+          "perception": 1.28
+        },
+        "tacticalSynergies": [
+          {
+            "id": "five_nation_seal_dome",
+            "name": "Five-Nation Suppression Dome",
+            "effect": "Blocks flee for 4 turns and increases player chakra costs by +15%."
+          },
+          {
+            "id": "anti_kg_dossier",
+            "name": "Total Intelligence Countermeasure",
+            "effect": "Suppresses 50% of player bloodline passive atk/dodge for 3 turns."
+          },
+          {
+            "id": "kage_sanctioned_salvo",
+            "name": "Allied Kage-Sanctioned Salvo",
+            "effect": "Every 3rd turn unleashes a combined elemental barrage (+30% power)."
+          }
+        ],
+        "signatureTechs": [
+          "tq_namikaze_yellow_flash",
+          "tq_uzumaki_eight_trigrams_seal",
+          "tq_sarutobi_grand_professor",
+          "tq_uchiha_inferno_sovereign",
+          "tq_nara_war_table"
+        ],
+        "rewardsOnWipe": {
+          "ryoRange": [
+            150000,
+            280000
+          ],
+          "xp": 4000,
+          "bountyGainRyo": 650000,
+          "infamyGain": 800,
+          "salvageId": "five_nation_warrant_seal"
+        }
+      }
+    ]
+  },
+  "bingoEconomy": {
+    "id": "bingo_book_bounty_economy",
+    "description": "Balanced Bingo Book escalation math calibrated directly to src/bingo.js (S.bb), src/game.js MISSIONS payouts, and src/weapons.js item values.",
+    "stateMapping": {
+      "bountyMap": "S.bb.b[villageId]",
+      "totalBountyFn": "bbTotal()",
+      "deedsLog": "S.bb.d",
+      "proposedRogueFields": {
+        "infamy": "S.rogue.infamy",
+        "bingoRank": "S.rogue.bingoRank",
+        "brokerRep": "S.rogue.brokerRep",
+        "heat": "S.rogue.heat",
+        "yearlyCrimeCounts": "S.rogue.yCrimes"
+      }
+    },
+    "rankThresholds": [
+      {
+        "rank": "D",
+        "bingoJsGrade": "D",
+        "label": "D-Rank Missing-Nin",
+        "minTotalBountyRyo": 0,
+        "minInfamy": 0,
+        "directive": "Detain on sight"
+      },
+      {
+        "rank": "C",
+        "bingoJsGrade": "C",
+        "label": "C-Rank Missing-Nin",
+        "minTotalBountyRyo": 50000,
+        "minInfamy": 100,
+        "directive": "Intercept & capture"
+      },
+      {
+        "rank": "B",
+        "bingoJsGrade": "B",
+        "label": "B-Rank Missing-Nin",
+        "minTotalBountyRyo": 200000,
+        "minInfamy": 300,
+        "directive": "Authorized lethal force"
+      },
+      {
+        "rank": "A",
+        "bingoJsGrade": "A",
+        "label": "A-Rank Missing-Nin",
+        "minTotalBountyRyo": 600000,
+        "minInfamy": 700,
+        "directive": "Deploy ANBU Kill-Squad"
+      },
+      {
+        "rank": "S",
+        "bingoJsGrade": "S",
+        "label": "S-Rank Missing-Nin",
+        "minTotalBountyRyo": 1500000,
+        "minInfamy": 1500,
+        "directive": "Kill on sight"
+      },
+      {
+        "rank": "SS",
+        "bingoJsGrade": "K",
+        "label": "SS-Rank Calamity",
+        "minTotalBountyRyo": 4000000,
+        "minInfamy": 3500,
+        "directive": "Flee on sight — Five-Nation Extermination"
+      }
+    ],
+    "crimeAndFeatBountyTable": {
+      "desertion_home_village": {
+        "baseRyo": 120000,
+        "infamy": 120,
+        "targetVillages": "home",
+        "notes": "Matches src/bingo.js b.def = 120,000 ryō."
+      },
+      "kill_genin": {
+        "baseRyo": 4500,
+        "infamy": 12,
+        "targetVillages": "victim_village"
+      },
+      "kill_chunin": {
+        "baseRyo": 12000,
+        "infamy": 28,
+        "targetVillages": "victim_village"
+      },
+      "kill_jonin": {
+        "baseRyo": 38000,
+        "infamy": 75,
+        "targetVillages": "victim_village"
+      },
+      "kill_anbu": {
+        "baseRyo": 65000,
+        "infamy": 120,
+        "targetVillages": "victim_village"
+      },
+      "kill_s_rank_canon": {
+        "baseRyo": 180000,
+        "infamy": 320,
+        "targetVillages": "victim_village_and_allies"
+      },
+      "kill_front_commander": {
+        "baseRyo": 220000,
+        "infamy": 360,
+        "targetVillages": "victim_village"
+      },
+      "assassinate_kage": {
+        "baseRyo": 1500000,
+        "infamy": 1400,
+        "targetVillages": "victim_village_plus_20pct_all_great_villages",
+        "notes": "Matches src/bingo.js Kage kill = 1,500,000 ryō."
+      },
+      "murder_civilian": {
+        "baseRyo": 40000,
+        "infamy": 60,
+        "targetVillages": "region_owner",
+        "notes": "Matches src/bingo.js civilian murder = 40,000 ryō."
+      },
+      "steal_forbidden_scroll": {
+        "baseRyo": 250000,
+        "infamy": 300,
+        "targetVillages": "victim_village"
+      },
+      "wipe_hunter_squad_base": {
+        "baseRyoByTier": {
+          "D": 8000,
+          "C": 22000,
+          "B": 55000,
+          "A": 130000,
+          "S": 300000,
+          "SS": 650000
+        }
+      },
+      "war_massacre_wave_clear": {
+        "perFactionByWave": {
+          "1": 15000,
+          "2": 35000,
+          "3": 85000,
+          "4": 190000,
+          "5": 450000
+        }
+      }
+    },
+    "antiExploitAndDiminishingReturns": {
+      "formula": "effectiveGain = Math.round(baseGain * Math.pow(diminishingFactor, repeatsThisYear))",
+      "diminishingFactorPerRepeatSameCrimeType": 0.78,
+      "minMultiplierFloor": 0.2,
+      "annualPerVillageBountyCapRyo": 2000000,
+      "globalBountyHardCapRyo": 25000000,
+      "farmPreventionRule": "Low-tier kills (genin/chunin/D-C hunter squads) grant 0% bounty once player is S or SS rank unless part of an active War Massacre or ANBU escalation."
+    },
+    "decayAndLaunderingRules": {
+      "annualPeaceDecayNonHome": 0.93,
+      "homeVillageDecay": 1,
+      "minimumPruneThresholdRyo": 500,
+      "identityLaundering": {
+        "costFormula": "Math.round(Math.max(80000, totalBounty * 0.35))",
+        "bountyReductionPct": 0.45,
+        "infamyReductionPct": 0.25,
+        "heatResetTo": 0,
+        "cooldownYears": 3,
+        "cannotEraseKageAssassination": true
+      },
+      "fakedDeathReset": {
+        "requiresBrokerRep": 300,
+        "costFormula": "Math.round(Math.max(250000, totalBounty * 0.55))",
+        "bountyReductionPct": 0.75,
+        "infamyReductionPct": 0.5,
+        "heatResetTo": 0,
+        "cooldownYears": 6,
+        "sideEffect": "Drops 1-2 Bingo Book tiers until next major witness-confirmed feat; forfeits active syndicate contracts."
+      }
+    }
+  },
+  "undergroundExchange": {
+    "id": "underground_bounty_exchange",
+    "description": "Black-market bounty stations (Kakuzu-style corpse/headband exchange), broker reputation tiers, and forbidden rogue rewards calibrated to Shindai's ryō economy.",
+    "exchangeFeesAndTurnIns": {
+      "bountyOfficeFeePctByBrokerTier": {
+        "tier0_unproven": 0.25,
+        "tier1_known_blade": 0.18,
+        "tier2_syndicate_asset": 0.12,
+        "tier3_shadow_patron": 0.06
+      },
+      "corpseTurnInPayoutRateOfTargetBounty": 0.7,
+      "capturedAliveBonusMultiplier": 1.15,
+      "salvageBuybackTableRyo": {
+        "war_dog_tags": 900,
+        "hunter_headband_d": 1800,
+        "hunter_headband_c": 4500,
+        "hunter_mask_b": 11000,
+        "anbu_porcelain_mask": 24000,
+        "anbu_captain_mask": 55000,
+        "commander_seal_insignia": 48000,
+        "kage_guard_banner": 95000,
+        "five_nation_warrant_seal": 140000,
+        "bm_stolen_chakra_scroll": 30000,
+        "bm_kinjutsu_fragment": 75000
+      },
+      "antiArbitrageRule": "Turn-in items cannot be resold to normal village shops; players cannot claim their own bounty (unless using fakedDeathReset, which costs ryō rather than paying out)."
+    },
+    "brokerReputationTiers": [
+      {
+        "id": "tier0_unproven",
+        "label": "Unproven Stray",
+        "minBrokerRep": 0,
+        "discountPct": 0,
+        "unlocks": [
+          "consumables",
+          "forged_docs",
+          "basic_intel"
+        ]
+      },
+      {
+        "id": "tier1_known_blade",
+        "label": "Known Blade",
+        "minBrokerRep": 100,
+        "discountPct": 0.05,
+        "unlocks": [
+          "cursed_weapons",
+          "poisons",
+          "safehouse_upgrades"
+        ]
+      },
+      {
+        "id": "tier2_syndicate_asset",
+        "label": "Syndicate Asset",
+        "minBrokerRep": 300,
+        "discountPct": 0.1,
+        "unlocks": [
+          "kinjutsu_scrolls",
+          "anbu_dossiers",
+          "faked_death"
+        ]
+      },
+      {
+        "id": "tier3_shadow_patron",
+        "label": "Shadow Patron",
+        "minBrokerRep": 650,
+        "discountPct": 0.15,
+        "unlocks": [
+          "ss_syndicate_contracts",
+          "mythic_forbidden_relics"
+        ]
+      }
+    ],
+    "catalog": [
+      {
+        "id": "bm_forged_passport",
+        "name": "Forged Border Passport",
+        "category": "identity",
+        "minBrokerRep": 0,
+        "priceRyo": 8500,
+        "stockPerYear": 2,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "disguiseBonus": 0.18,
+          "durationYears": 2,
+          "description": "+18% Hunter-Nin evasion on travel for 2 years."
+        }
+      },
+      {
+        "id": "bm_blood_soldier_pill",
+        "name": "Contraband Crimson Soldier Pill",
+        "category": "consumable",
+        "minBrokerRep": 0,
+        "priceRyo": 4200,
+        "stockPerYear": 5,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "combatBuff": {
+            "k": "atk",
+            "v": 22,
+            "fights": 1
+          },
+          "restoreChakraPct": 0.4,
+          "healthStrainCost": 8,
+          "description": "+22% ATK and +40% Chakra for 1 fight; costs 8 health afterward."
+        }
+      },
+      {
+        "id": "bm_chakra_suppressor_seal",
+        "name": "Chakra-Suppressor Cloak Seal",
+        "category": "identity",
+        "minBrokerRep": 100,
+        "priceRyo": 28000,
+        "stockPerYear": 1,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "disguiseBonus": 0.24,
+          "durationYears": 3,
+          "hunterChanceMult": 0.7,
+          "description": "+24% evasion and -30% Hunter-Nin encounter frequency for 3 years."
+        }
+      },
+      {
+        "id": "bm_black_viper_venom",
+        "name": "Black Viper Blade Venom",
+        "category": "poison",
+        "minBrokerRep": 100,
+        "priceRyo": 16000,
+        "stockPerYear": 3,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "appliesStatus": "poisoned",
+          "chance": 0.75,
+          "turns": 3,
+          "fights": 2,
+          "description": "Weapon attacks inflict heavy poison (75%, 3t) for the next 2 fights."
+        }
+      },
+      {
+        "id": "bm_cursed_katana_muramasa",
+        "name": "Cursed Black-Market Blade (Bloodletter)",
+        "category": "cursed_weapon",
+        "minBrokerRep": 100,
+        "priceRyo": 68000,
+        "stockPerYear": 1,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "weaponType": "katana",
+          "weaponGrade": 3,
+          "atkBonusPct": 24,
+          "critBonus": 0.08,
+          "selfBleedRecoilPctMaxHp": 0.03,
+          "description": "Legendary+ black-market katana (+24% ATK, +8% crit, drains 3% HP per strike)."
+        }
+      },
+      {
+        "id": "bm_safehouse_network",
+        "name": "Underground Safehouse Hideout",
+        "category": "safehouse",
+        "minBrokerRep": 100,
+        "priceRyo": 55000,
+        "stockPerYear": 1,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "hunterTerritoryMult": 0.15,
+          "freeYearlyHealPct": 0.45,
+          "stashRyoProtectedPct": 1,
+          "description": "Safe recovery (+45% health/yr), 85% lower Hunter-Nin risk while resting, protects stashed ryō from capture."
+        }
+      },
+      {
+        "id": "bm_anbu_movement_dossier",
+        "name": "ANBU & War-Front Intelligence Dossier",
+        "category": "intel",
+        "minBrokerRep": 300,
+        "priceRyo": 45000,
+        "stockPerYear": 2,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "revealNextHunterSquad": true,
+          "nextAmbushInitiative": "player",
+          "warMassacreExtractionBonusPct": 0.2,
+          "durationYears": 1,
+          "description": "Grants first strike vs next Hunter-Nin squad and +20% extraction odds in War Massacre for 1 year."
+        }
+      },
+      {
+        "id": "bm_face_mask_genjutsu",
+        "name": "Living-Mask Illusion Seal",
+        "category": "identity",
+        "minBrokerRep": 300,
+        "priceRyo": 85000,
+        "stockPerYear": 1,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "disguiseBonus": 0.32,
+          "durationYears": 4,
+          "allowsVillageMarketAccess": true,
+          "description": "+32% Hunter-Nin evasion and secret entry into hostile village markets for 4 years."
+        }
+      },
+      {
+        "id": "bm_scroll_multi_shadow_clone",
+        "name": "Forbidden Scroll: Multi Shadow Clone",
+        "category": "kinjutsu_scroll",
+        "minBrokerRep": 300,
+        "priceRyo": 145000,
+        "stockPerYear": 1,
+        "isNewContent": false,
+        "grantsTechId": "tq_senju_multi_shadow_clone",
+        "effect": {
+          "unlocksTech": "tq_senju_multi_shadow_clone",
+          "bountyGainOnLeakRyo": 90000,
+          "description": "Unlocks A-rank forbidden Multi Shadow Clone Technique directly from black-market archives."
+        }
+      },
+      {
+        "id": "bm_scroll_cursed_sealing",
+        "name": "Root Archive Scroll: Seal of Binding",
+        "category": "kinjutsu_scroll",
+        "minBrokerRep": 300,
+        "priceRyo": 165000,
+        "stockPerYear": 1,
+        "isNewContent": false,
+        "grantsTechId": "tq_shimura_cursed_seal_of_sealing",
+        "effect": {
+          "unlocksTech": "tq_shimura_cursed_seal_of_sealing",
+          "bountyGainOnLeakRyo": 110000,
+          "description": "Unlocks A-rank fight-ending Root sealing technique (verified in combat2.js FIGHT_END)."
+        }
+      },
+      {
+        "id": "bm_scroll_reaper_pact",
+        "name": "Forbidden Tome: Reaper's Pact",
+        "category": "kinjutsu_scroll",
+        "minBrokerRep": 650,
+        "priceRyo": 360000,
+        "stockPerYear": 1,
+        "isNewContent": false,
+        "grantsTechId": "tq_sarutobi_reaper_pact",
+        "effect": {
+          "unlocksTech": "tq_sarutobi_reaper_pact",
+          "bountyGainOnLeakRyo": 250000,
+          "description": "Unlocks S-rank forbidden soul-sealing pact (verified in combat2.js FIGHT_END & dmgrank.js)."
+        }
+      },
+      {
+        "id": "bm_scroll_soul_removal",
+        "name": "Abyssal Scroll: Soul Removal",
+        "category": "kinjutsu_scroll",
+        "minBrokerRep": 650,
+        "priceRyo": 480000,
+        "stockPerYear": 1,
+        "isNewContent": false,
+        "grantsTechId": "tq_otsutsuki_soul_removal",
+        "effect": {
+          "unlocksTech": "tq_otsutsuki_soul_removal",
+          "bountyGainOnLeakRyo": 320000,
+          "description": "Unlocks S-rank forbidden Soul Removal technique (verified in D.techs)."
+        }
+      },
+      {
+        "id": "bm_ss_syndicate_contract",
+        "name": "SS-Rank Syndicate Assassination Charter",
+        "category": "syndicate_contract",
+        "minBrokerRep": 650,
+        "priceRyo": 95000,
+        "stockPerYear": 1,
+        "isNewContent": true,
+        "status": "proposed_for_v0_5_177",
+        "effect": {
+          "spawnsContractTarget": "s_rank_commander_or_kage_guard",
+          "payoutRyoRange": [
+            260000,
+            480000
+          ],
+          "brokerRepGain": 180,
+          "bountyGainRyo": 380000,
+          "description": "Buy-in intel charter for an SS-tier high-value assassination with 2.7x–5x ryō return upon corpse delivery."
+        }
+      }
+    ]
+  }
+}

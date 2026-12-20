@@ -42,6 +42,7 @@ var _bbKS=ksKill;ksKill=function(c,o){var r=_bbKS.apply(this,arguments);try{var 
     var cid=o.cid,ch=cid&&CHAR[cid],v=en.v||(ch&&ch.village)||'',g=o.rk||en.tier||'B',kg=false;
     try{if(ch){var kv=kageOf(ch.village,curYear());kg=!!(kv&&kv.c&&kv.c.id===cid);}}catch(e){}if(kg)g='K';
     if(cid)bbS().e['c:'+cid]={k:'kill',y:curYear()};
+    if(window.WLEDGER&&(cid||en.name))window.WLEDGER.recordDeath(cid||en.name,{name:en.name||(ch&&ch.name)||cid,year:curYear(),cause:o.vic==='civ'?'Murdered civilian':o.vic==='ally'?'Murdered ally':'Slain in combat',source:'combat',killer:'player',village:v,tier:g});
     if(o.vic!=='foe'){bbS().cr=(bbS().cr||0)+1;bbDeed('🩸 Murdered '+(en.name||'someone')+(o.vic==='civ'?', a civilian':', an ally'),S.village,o.vic==='civ'?40000:60000);return r;}
     if(v&&v!=='village_none'&&v!==S.village)bbDeed('🗡️ Killed '+(en.name||'a shinobi')+' of '+vname(v)+(kg?' — their Kage':''),v,kg?1500000:bbVal(g));
     else bbDeed('🗡️ Killed '+(en.name||'a shinobi')+(ch&&ch.village==='village_none'?' (a rogue)':''),'',0);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
@@ -80,7 +81,10 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   D.chars.forEach(function(c){if(c.village===S.village&&!(typeof srkRogue==='function'&&srkRogue(c)))return;var a=charAgeIn(c,y);if(a==null||a<16)return;if('ABS'.indexOf(c.tier)<0&&!(typeof srkRogue==='function'&&srkRogue(c)))return;
     var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':(c.role||'').split(',')[0]]};
     if(e.g==='K')e.tags.push('Kage');var rec=b.e[e.id];
-    if(S.killed&&S.killed[c.id]!=null)e.dead={y:S.killed[c.id],by:'you'};else if(!canonAlive(c.id,y)){var t=TL[c.id];if(t&&(t[0]+16>y||(t[1]<999&&t[1]<(S.by||0))))return;e.dead={y:t&&t[1]<999?Math.min(t[1],y):y,by:'canon'};}
+    var _wlD=window.WLEDGER?window.WLEDGER.getDeath(c.id):null;
+    if(_wlD)e.dead={y:_wlD.year,by:_wlD.killer==='player'?'you':(_wlD.killer||'unknown')};
+    else if(S.killed&&S.killed[c.id]!=null)e.dead={y:S.killed[c.id],by:'you'};
+    else if(!canonAlive(c.id,y)){var t=TL[c.id];if(t&&(t[0]+16>y||(t[1]<999&&t[1]<(S.by||0))))return;e.dead={y:t&&t[1]<999?Math.min(t[1],y):y,by:'canon'};}
     if(typeof srkCaptive==='function'&&srkCaptive(c.id))e.cap=(srkCaptive(c.id).y||y);else if(rec&&rec.k==='cap'&&!e.dead)e.capWas=rec.y;
     add(e);});
   /* rivals (warmode) and S-rank enemies of past fights */
@@ -178,6 +182,7 @@ function bbWinModal(e,en){var nm=e.n+(e.ep?' '+e.ep:''),prot=bbProt(e),ch=[];
   return {title:'📕 '+nm+' is beaten',tag:'Bingo book · '+bbGN(e.g),text:nm+' lies at your feet. The bounty is '+fmt(e.b)+' ryō, dead or alive.'+(prot?'\n🔒 '+nm+' must survive for now. You can only take them alive or let them go.':''),choices:ch};}
 function bbKill(e,en){ksEnsure();var c={spec:{enemy:en,title:'📕 Bounty hunt'},lethal:true,res:'win'},o={en:en,cid:en.cid||null,ko:null,ctx:en.wtKey?'war':'mission',vic:'foe',rk:e.g==='K'?'S':e.g,only:false};
   ksKill(c,o);var b=bbS(),kq=e.kind==='key'&&!en.wtKey?bbKey(e):null;if(kq&&!kq.q.dead)kq.q.dead=curYear();if(!b.e[e.id])b.e[e.id]={k:'kill',y:curYear()};if(e.kind==='rival'||!en.cid&&!en.wtKey){b.e[e.id].k='kill';b.e[e.id].y=curYear();try{(S.rivals||[]).forEach(function(r){if('r:'+(r.id||r.name)===e.id){r.dead=curYear();r.by='you';r.done=1;}});}catch(x){}}
+  if(window.WLEDGER)window.WLEDGER.recordDeath(e.cid||e.n,{name:e.n,year:curYear(),cause:'Eliminated for Bingo Book bounty',source:'bingo',killer:'player',village:e.v||'',tier:e.g||''});
   bbPay(e,1,'kill');save();}
 function bbCapture(e,en){var b=bbS(),y=curYear(),kq=e.kind==='key'?bbKey(e):null;
   if(e.cid&&CHAR[e.cid]&&typeof srkCapture==='function'&&!kq){srkCapture(e.cid);}

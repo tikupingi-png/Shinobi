@@ -65,6 +65,60 @@ var RG_GREAT_VILLAGES = ['village_konoha', 'village_suna', 'village_kiri', 'vill
 var RG_VIEW = { tab: 'status' };
 var RG_CSS_INJECTED = false;
 
+/* ---------- LAZY-LOADED ROGUE EXPANSION PACKS (v0.5.180) ---------- */
+var RG_PACKS = { content: null, combat: null, relations: null, territories: null, loaded: false, loading: false, promise: null };
+
+function rgCurEraId(){
+  var e = (S && S.era) ? String(S.era) : 'naruto';
+  return e === 'ws' ? 'warring' : e;
+}
+
+function rgEraMatches(eraList){
+  if(!Array.isArray(eraList) || !eraList.length) return true;
+  return eraList.indexOf(rgCurEraId()) >= 0;
+}
+
+function rgPackRegion(rid){
+  if(!rid || !RG_PACKS.territories || !RG_PACKS.territories.byId) return null;
+  return RG_PACKS.territories.byId[rid] || null;
+}
+
+function rgEnsurePacks(){
+  if(RG_PACKS.loaded) return Promise.resolve(RG_PACKS);
+  if(RG_PACKS.promise) return RG_PACKS.promise;
+  if(HEADLESS || typeof fetch !== 'function') return Promise.resolve(RG_PACKS);
+  RG_PACKS.loading = true;
+  var urls = [
+    ['content', 'rogue/rogue-content.json'],
+    ['combat', 'rogue/rogue-combat.json'],
+    ['relations', 'rogue/rogue-relations.json'],
+    ['territories', 'rogue/territories.json']
+  ];
+  RG_PACKS.promise = Promise.all(urls.map(function(u){
+    return fetch(u[1]).then(function(res){
+      if(!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      if(data) RG_PACKS[u[0]] = data;
+    }).catch(function(){ return null; });
+  })).then(function(){
+    RG_PACKS.loading = false;
+    RG_PACKS.loaded = !!(RG_PACKS.content || RG_PACKS.combat || RG_PACKS.relations || RG_PACKS.territories);
+    try{
+      if(!HEADLESS && typeof $ === 'function'){
+        var m = $('modal');
+        if(m && m.classList.contains('on') && $('rg-close')) rgDraw();
+      }
+    }catch(e){}
+    return RG_PACKS;
+  });
+  return RG_PACKS.promise;
+}
+
+if(!HEADLESS && typeof window !== 'undefined' && typeof fetch === 'function'){
+  setTimeout(function(){ try{ rgEnsurePacks(); }catch(e){} }, 500);
+}
+
 function rgInjectCSS(){
   if(RG_CSS_INJECTED || HEADLESS || typeof document === 'undefined' || !document.head) return;
   RG_CSS_INJECTED = true;
@@ -76,8 +130,8 @@ function rgInjectCSS(){
     '.rg-banner{border:1px solid rgba(255,77,106,.55);border-left:4px solid #ff3b5c;background:linear-gradient(155deg,#2a1218,#19121a);border-radius:12px;padding:10px 12px;margin-bottom:10px}',
     '.rg-hb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:6px;background:linear-gradient(180deg,#5b606e,#2e313a);border:1px solid #9aa1b2;position:relative;font-weight:800;font-size:14px;color:#f5f5f7;flex:none}',
     '.rg-hb.slashed::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2.5px;background:#ff2e4c;transform:rotate(-16deg);box-shadow:0 0 3px #000}',
-    '.rg-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 10px}',
-    '.rg-tabs button{padding:7px 4px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.rg-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 10px}',
+    '.rg-tabs button{padding:6px 2px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '.rg-tabs button.on{background:linear-gradient(180deg,#b81d34,#6e0f1e);border-color:#ff5a72;color:#fff}',
     '.rg-row{display:flex;align-items:center;gap:9px}',
     '.rg-row .grow{flex:1;min-width:0}',
@@ -119,6 +173,10 @@ function ensureRogue(s){
   if(!Array.isArray(r.board)) r.board = [];
   if(r.boardYear === undefined) r.boardYear = null;
   if(!Array.isArray(r.completedBounties)) r.completedBounties = [];
+  if(!Array.isArray(r.blackMarketBought)) r.blackMarketBought = [];
+  if(!Array.isArray(r.factions)) r.factions = [];
+  if(!r.contactsUsedYear || typeof r.contactsUsedYear !== 'object') r.contactsUsedYear = {};
+  if(!Array.isArray(r.defeatedWarlords)) r.defeatedWarlords = [];
   if(!r.territories || typeof r.territories !== 'object' || Array.isArray(r.territories)) r.territories = {};
   if(typeof r.lastHunterYear !== 'number') r.lastHunterYear = -99;
   if(typeof r.lastRaidYear !== 'number') r.lastRaidYear = -99;
@@ -304,6 +362,15 @@ function goRogue(opts){
   if(typeof bbDeed === 'function'){
     bbDeed(opts.forced ? ('🩸 Branded Missing-Nin by ' + vname(prevVil) + ' (' + (opts.reason || 'high treason') + ')') : ('🩸 Slashed your ' + vname(prevVil) + ' headband and went rogue'), prevVil, initBounty);
   }
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'defection',
+      actor: 'player',
+      village: prevVil,
+      summary: opts.forced ? ('Forced rogue from ' + vname(prevVil) + ': ' + (opts.reason || 'treason')) : ('Defected from ' + vname(prevVil) + ' and became a Missing-Nin'),
+      meta: { forced: !!opts.forced, reason: opts.reason || '', bounty: initBounty, rank: r.rank }
+    });
+  }
   rgAddLog(
     opts.forced
       ? ('🩸 FORCED ROGUE: ' + (opts.reason || 'Branded a traitor by ' + vname(prevVil)) + '! You are now a ' + r.rank + '-Rank Missing-Nin with a ' + fmt(r.bounty) + ' ryō bounty.')
@@ -312,6 +379,7 @@ function goRogue(opts){
   );
   save();
   render();
+  if(!HEADLESS) rgTriggerDefectionReaction(prevVil);
   return true;
 }
 
@@ -392,6 +460,15 @@ function rgSeekAmnesty(targetVillage){
   S.titles = S.titles || [];
   var ft = 'Former ' + oldRank + '-Rank Rogue';
   if(S.titles.indexOf(ft) < 0) S.titles.push(ft);
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'amnesty',
+      actor: 'player',
+      village: v,
+      summary: 'Granted Kage Amnesty by ' + vname(v),
+      meta: { amnestyCount: r.amnestyCount }
+    });
+  }
   rgAddLog('🕊️ Kage Amnesty granted! Paid ' + fmt(cost) + ' ryō in reparations to ' + vname(v) + '. Your bounty was wiped and rogue territories relinquished.', 'good');
   save();
   render();
@@ -431,9 +508,10 @@ function rgRefreshBoard(force, manual){
   var list = [];
   var usedNames = {};
 
-  // Pick up to 3 canon targets (era-aware via canonAlive, never dead/completed)
+  // Pick up to 3 canon targets (era-aware via canonAlive, strictly excluding Shared World Ledger deaths)
   var canonPool = RG_CANON_TARGETS.filter(function(t){
     if(S && S.canonId && t.id === S.canonId) return false;
+    if(window.WLEDGER && window.WLEDGER.isDead(t.id)) return false;
     if(S && S.killed && S.killed[t.id] != null) return false;
     if(S && S.npc && S.npc[t.id] && S.npc[t.id].dead) return false;
     if(r.activeBounty && r.activeBounty.charId === t.id) return false;
@@ -442,6 +520,40 @@ function rgRefreshBoard(force, manual){
     if(typeof canonAlive === 'function' && !canonAlive(t.id, y)) return false;
     return true;
   });
+  // Merge era-filtered targets from lazy-loaded rogue-content.json (49 canon portraits + pack targets)
+  if(RG_PACKS.content && Array.isArray(RG_PACKS.content.bingoBook)){
+    var packPool = RG_PACKS.content.bingoBook.filter(function(pt){
+      if(!pt || !rgEraMatches(pt.timelines)) return false;
+      var cid = (pt.portraitId && pt.portraitId.indexOf('char_') === 0) ? pt.portraitId : null;
+      if(cid && S && S.canonId && cid === S.canonId) return false;
+      if(window.WLEDGER && window.WLEDGER.isDead(cid || pt.name)) return false;
+      if(cid && S && S.killed && S.killed[cid] != null) return false;
+      if(cid && S && S.npc && S.npc[cid] && S.npc[cid].dead) return false;
+      if(r.activeBounty && (r.activeBounty.packId === pt.id || (cid && r.activeBounty.charId === cid))) return false;
+      if(r.pendingTurnIn && (r.pendingTurnIn.packId === pt.id || (cid && r.pendingTurnIn.charId === cid))) return false;
+      if(r.completedBounties.some(function(cb){ return cb && (cb.packId === pt.id || (cid && cb.charId === cid) || cb.name === pt.name); })) return false;
+      if(cid && typeof CHAR !== 'undefined' && CHAR && CHAR[cid] && typeof canonAlive === 'function' && !canonAlive(cid, y)) return false;
+      return true;
+    }).map(function(pt){
+      var cid = (pt.portraitId && pt.portraitId.indexOf('char_') === 0) ? pt.portraitId : null;
+      var tier = pt.tier === 'SS' ? 'S' : (pt.tier || 'B');
+      return {
+        id: cid || pt.id,
+        packId: pt.id,
+        charId: cid,
+        portrait: pt.portrait || pt.portraitId || null,
+        name: pt.name,
+        title: pt.epithet || pt.faction || 'Missing-Nin',
+        tier: tier,
+        region: pt.region || 'rivers',
+        village: 'village_' + String(pt.originVillage || 'none').toLowerCase(),
+        payout: Math.min(350000, Math.max(8000, Math.round((pt.bountyRyo || 40000) * 0.35))),
+        infamy: tier === 'S' ? 24 : tier === 'A' ? 16 : tier === 'B' ? 11 : 7,
+        desc: pt.signatureStyle || pt.notes || 'Wanted missing-nin in the Bingo Book.'
+      };
+    });
+    if(packPool.length) canonPool = packPool.concat(canonPool);
+  }
   // Shuffle deterministically-ish with R()
   var shuffledCanon = canonPool.slice().sort(function(){ return R() - 0.5; });
   for(var i = 0; i < shuffledCanon.length && list.length < 3; i++){
@@ -451,7 +563,9 @@ function rgRefreshBoard(force, manual){
     var rg = rgRegionById(ct.region);
     list.push({
       id: 'b_' + y + '_' + ct.id + '_' + i,
-      charId: ct.id,
+      packId: ct.packId || null,
+      charId: ct.charId !== undefined ? ct.charId : ct.id,
+      portrait: ct.portrait || null,
       name: ct.name,
       title: ct.title,
       tier: ct.tier,
@@ -469,7 +583,8 @@ function rgRefreshBoard(force, manual){
   var regions = (typeof WR !== 'undefined' && WR.length) ? WR : [['rivers', 'Land of Rivers']];
   ['D', 'C', 'B', 'A'].forEach(function(tier, idx){
     if(list.length >= 6) return;
-    var pool = RG_GENERIC_POOL[tier] || RG_GENERIC_POOL.B;
+    var pool = (RG_GENERIC_POOL[tier] || RG_GENERIC_POOL.B).filter(function(cand){ return !(window.WLEDGER && window.WLEDGER.isDead(cand.name)); });
+    if(!pool.length) return;
     var g = pickA(pool);
     if(usedNames[g.name]) return;
     usedNames[g.name] = 1;
@@ -505,6 +620,11 @@ function rgTakeBounty(bountyId){
   if(r.pendingTurnIn){ toast('Turn in your completed bounty at the Exchange Station first'); return false; }
   var b = r.board.filter(function(x){ return x.id === bountyId; })[0];
   if(!b){ toast('Bounty contract no longer available'); return false; }
+  if(window.WLEDGER && window.WLEDGER.isDead(b.charId || b.name)){
+    r.board = r.board.filter(function(x){ return x.id !== bountyId; });
+    toast(b.name + ' is already dead');
+    return false;
+  }
   r.activeBounty = Object.assign({}, b, { acceptedYear: curYear() });
   r.board = r.board.filter(function(x){ return x.id !== bountyId; });
   rgAddLog('📕 Accepted Bingo Book contract: ' + b.name + ' (' + b.tier + '-Rank · ' + fmt(b.payout) + ' ryō) in ' + b.regionName + '.', 'info');
@@ -548,6 +668,18 @@ function rgHuntActiveBounty(){
         }
         rr.pendingTurnIn = Object.assign({}, b, { defeatedYear: curYear() });
         rr.activeBounty = null;
+        if(window.WLEDGER){
+          window.WLEDGER.recordDeath(b.charId || b.name, {
+            name: b.name,
+            year: curYear(),
+            cause: 'Slain on Underground Bingo Book bounty',
+            source: 'rogue_bounty',
+            killer: 'player',
+            village: b.originVillage,
+            region: b.regionId,
+            tier: b.tier
+          });
+        }
         rgAddLog('⚔️ You defeated Bingo Book target ' + b.name + ' in ' + b.regionName + '! Bring proof to the Underground Bounty Exchange Station to collect ' + fmt(b.payout) + ' ryō.', 'good');
       } else if(res === 'flee'){
         rgAddLog('🏃 You broke off the hunt against ' + b.name + '. The contract remains active.', 'info');
@@ -591,6 +723,19 @@ function rgTurnInBounty(){
   rgSync(r);
   if(typeof bbDeed === 'function'){
     bbDeed('💰 Collected Underground Exchange bounty on ' + b.name + ' (' + b.tier + '-Rank)', b.originVillage, bountySpike);
+  }
+  if(window.WLEDGER){
+    if(!window.WLEDGER.isDead(b.charId || b.name)) window.WLEDGER.recordDeath(b.charId || b.name, { name: b.name, year: curYear(), cause: 'Slain on Underground Bingo Book bounty', source: 'rogue_bounty', killer: 'player', village: b.originVillage, region: b.regionId, tier: b.tier });
+    window.WLEDGER.recordEvent({
+      type: 'bounty_collected',
+      actor: 'player',
+      target: b.charId || b.name,
+      targetName: b.name,
+      village: b.originVillage,
+      region: b.regionId,
+      summary: 'Collected ' + fmt(b.payout) + ' ryō bounty on ' + b.name + ' (' + b.tier + '-Rank)',
+      meta: { tier: b.tier, payout: b.payout, bountySpike: bountySpike }
+    });
   }
   rgAddLog('💰 Exchange Station Payout: Turned in ' + b.name + ' for ' + fmt(b.payout) + ' ryō, +' + xp + ' XP, +' + b.infamyGain + ' infamy' + lootMsg + '!', 'good');
   save();
@@ -824,6 +969,16 @@ function rgWarKillEveryone(warId){
       bbDeed('💀 "Kill Everyone" Massacre: Slaughtered both ' + vname(war.sideA) + ' and ' + vname(war.sideB) + ' forces (' + bodyCount + ' slain)', war.sideA, Math.round(bountySpike * 0.5));
       bbDeed('💀 "Kill Everyone" Massacre: Slaughtered both ' + vname(war.sideA) + ' and ' + vname(war.sideB) + ' forces (' + bodyCount + ' slain)', war.sideB, Math.round(bountySpike * 0.5));
     }
+    if(window.WLEDGER){
+      window.WLEDGER.recordEvent({
+        type: 'war_massacre',
+        actor: 'player',
+        village: war.sideA,
+        villages: [war.sideA, war.sideB],
+        summary: 'War Massacre (' + war.label + '): ' + bodyCount + ' slain across ' + wavesCleared + ' wave(s)',
+        meta: { warId: war.id, warLabel: war.label, wavesCleared: wavesCleared, bodyCount: bodyCount, loot: loot, bountySpike: bountySpike }
+      });
+    }
     rgAddLog(
       wavesCleared === 3
         ? ('💀 DEMON OF THE WARFRONT: You waded into the ' + war.label + ' battle and KILLED EVERYONE on both sides (' + bodyCount + ' shinobi felled across 3 waves)! Plundered ' + fmt(loot) + ' ryō. Bingo Book bounty skyrocketed +' + fmt(bountySpike) + ' ryō!')
@@ -891,6 +1046,10 @@ function rgWarKillEveryone(warId){
 
 /* ---------- 4. TERRITORY PROTECTION (ROGUE WARLORD SYSTEM) ---------- */
 function rgBaseTribute(rid){
+  var pr = rgPackRegion(rid);
+  if(pr && pr.protectionTribute && pr.protectionTribute.ryoPerYear){
+    return clamp(Math.round(pr.protectionTribute.ryoPerYear), 14000, 32000);
+  }
   var owner = rgRegionOwner(rid);
   if(owner === 'none') return 14000;
   if(RG_GREAT_VILLAGES.indexOf(owner) >= 0) return 26000;
@@ -946,6 +1105,16 @@ function rgClaimTerritory(regionId, mode){
     rgSync(rr);
     if(typeof bbDeed === 'function' && !isIndep){
       bbDeed('🏰 Seized ' + reg[1] + ' under rogue protection', owner, 75000);
+    }
+    if(window.WLEDGER){
+      window.WLEDGER.recordEvent({
+        type: 'territory_claim',
+        actor: 'player',
+        village: isIndep ? '' : owner,
+        region: regionId,
+        summary: 'Claimed ' + reg[1] + ' (' + reg[2] + ') under rogue protection',
+        meta: { regionName: reg[1], land: reg[2], prevOwner: owner, method: methodLabel, tribute: t.tribute }
+      });
     }
     rgAddLog('🏰 TERRITORY CLAIMED: ' + reg[1] + ' (' + reg[2] + ') is now under your protection! Yearly tribute: ' + fmt(t.tribute) + ' ryō. Title: ' + rgWarlordTitle(rr) + '.', 'good');
     save();
@@ -1032,7 +1201,10 @@ function rgTriggerTerritoryRaid(regionId){
   var rid = (regionId && r.territories[regionId]) ? regionId : pickA(ids);
   var t = r.territories[rid];
   if(!t || t.underAttack) return null;
-  var attacker = t.threat && t.threat !== 'none' ? vname(t.threat) + ' Reclamation Squad' : 'Rival Rogue Syndicate';
+  var pr = rgPackRegion(rid);
+  var prRaid = (pr && Array.isArray(pr.raids) && pr.raids.length) ? pickA(pr.raids) : null;
+  var prCoal = (pr && pr.reclamationCoalition && pr.reclamationCoalition.name) ? pr.reclamationCoalition.name : null;
+  var attacker = (t.threat && t.threat !== 'none') ? (prCoal || (vname(t.threat) + ' Reclamation Squad')) : (prRaid ? prRaid.name : 'Rival Rogue Syndicate');
   var tier = t.garrison >= 4 || r.rank === 'S' || r.rank === 'SS' ? 'A' : 'B';
   t.underAttack = {
     attacker: attacker,
@@ -1134,9 +1306,22 @@ function rgTriggerHunterPursuit(force){
     if(y - r.lastHunterYear < 2) return null;
     if(R() > clamp(0.16 + r.bounty / 1200000, 0.16, 0.45)) return null;
   }
-  var activeHunters = r.huntedBy.filter(function(v){ return v && v !== 'none' && v !== 'village_none' && !(r.pacts[v] && r.pacts[v].expiresYear >= y); });
+  var _wlVens = window.WLEDGER ? window.WLEDGER.getVendettas(true) : [];
+  var _venVils = _wlVens.map(function(v){ var c = typeof CHAR !== 'undefined' && CHAR && CHAR[v.charId]; return c && c.village && c.village !== 'village_none' ? c.village : ''; }).filter(Boolean);
+  var _rawPool = r.huntedBy.length ? r.huntedBy : (_venVils.length ? _venVils : []);
+  var activeHunters = _rawPool.filter(function(v){ return v && v !== 'none' && v !== 'village_none' && !(r.pacts[v] && r.pacts[v].expiresYear >= y); });
   if(!activeHunters.length) return null;
   var hunterVil = pickA(activeHunters);
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({
+      type: 'hunter_retaliation',
+      actor: hunterVil,
+      target: 'player',
+      village: hunterVil,
+      summary: vname(hunterVil) + ' dispatched Hunter-Nin / ANBU kill-squad',
+      meta: { bounty: r.bounty, activeVendettas: _wlVens.length }
+    });
+  }
   var tierMap = { D: 'C', C: 'C', B: 'B', A: 'A', S: 'S', SS: 'S' };
   var tier = tierMap[r.rank] || 'B';
   var squadName = (r.rank === 'S' || r.rank === 'SS')
@@ -1245,6 +1430,7 @@ function rgYearTick(){
 
 /* ---------- 6. MOBILE-FIRST ROGUE / BINGO BOOK HUB UI ---------- */
 function rgOpen(tabName){
+  rgEnsurePacks();
   if(!S) return;
   rgInjectCSS();
   var r = ensureRogue();
@@ -1325,7 +1511,7 @@ function rgBountiesHTML(r){
     (r.active ? '<button class="rg-btn-sm" data-rg="refresh_board"' + (canRef ? '' : ' disabled') + '>🔄 Refresh</button>' : '') + '</div>';
   board.forEach(function(b){
     var canTake = r.active && bLeft > 0 && !r.activeBounty && !r.pendingTurnIn;
-    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(b.charId || b.name, '🥷') +
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(b.portrait || b.charId || b.name || b.name, '🥷') +
       '<div class="grow"><b>' + esc(b.name) + '</b> <span class="rk ' + b.tier + '">' + b.tier + '</span>' +
       '<div class="muted" style="font-size:11.5px">' + esc(b.title) + ' · 📍 ' + esc(b.regionName) + '</div>' +
       '<div style="font-size:12px;margin-top:2px;color:var(--gold)">💰 ' + fmt(b.payout) + ' ryō · 🔥 +' + b.infamyGain + ' infamy</div></div>' +
@@ -1334,6 +1520,27 @@ function rgBountiesHTML(r){
   });
   if(r.completedBounties.length){
     h += '<div class="muted" style="font-size:11.5px;margin-top:6px">Completed contracts: <b>' + r.completedBounties.length + '</b></div>';
+  }
+  // Underground Exchange Station & Black Market (from rogue-content.json)
+  if(RG_PACKS.content && RG_PACKS.content.undergroundExchange){
+    var ue = RG_PACKS.content.undergroundExchange;
+    if(Array.isArray(ue.stations) && ue.stations.length){
+      var st = ue.stations[(curYear() || 0) % ue.stations.length];
+      h += '<div class="card"><div style="font-size:12px"><b>🏦 ' + esc(st.name) + '</b> <span class="rg-pill">Cut ' + (st.cutPct || 15) + '%</span></div>' +
+        '<div class="muted" style="font-size:11px;margin-top:2px">' + esc(st.brokerName) + ' (' + esc(st.brokerTitle) + ') — ' + esc((st.dialogue && st.dialogue.arrival) || st.atmosphere || '') + '</div></div>';
+    }
+    if(Array.isArray(ue.blackMarketRewards) && ue.blackMarketRewards.length){
+      var bmItems = ue.blackMarketRewards.filter(function(it){ return r.blackMarketBought.indexOf(it.id) < 0; }).slice(0, 4);
+      if(bmItems.length){
+        h += '<div class="muted" style="font-size:11.5px;margin:8px 0 4px"><b>🕳️ Underground Black Market</b></div>';
+        bmItems.forEach(function(it){
+          var canBuy = r.active && (S.ryo || 0) >= it.costRyo && (r.infamy || 0) >= (it.minInfamy || 0);
+          h += '<div class="card"><div class="rg-row"><div class="grow"><b>' + esc(it.name) + '</b> <span class="rg-pill gold">' + fmt(it.costRyo) + ' ryō</span>' +
+            '<div class="muted" style="font-size:11px">' + esc(it.effect || it.flavor || '') + ' · Min Infamy ' + (it.minInfamy || 0) + '</div></div>' +
+            '<button class="rg-btn-sm gold" data-rg="bmbuy|' + esc(it.id) + '"' + (canBuy ? '' : ' disabled') + '>Buy</button></div></div>';
+        });
+      }
+    }
   }
   return h;
 }
@@ -1415,7 +1622,8 @@ function rgDraw(){
     ['status', '🩸 Status'],
     ['bounties', '📕 Bounties'],
     ['wars', '⚔️ Wars'],
-    ['territory', '🏰 Territory']
+    ['territory', '🏰 Territory'],
+    ['underworld', '🕸️ Shadow']
   ];
   var h = '<h3>🏴 Rogue & Bingo Book</h3>' +
     '<div class="rg-tabs">' + tabs.map(function(x){
@@ -1426,6 +1634,7 @@ function rgDraw(){
   if(t === 'bounties') h += rgBountiesHTML(r);
   if(t === 'wars') h += rgWarsHTML(r);
   if(t === 'territory') h += rgTerritoriesHTML(r);
+  if(t === 'underworld') h += rgUnderworldHTML(r);
   h += '<button class="btn" id="rg-close" style="margin-top:8px">Close</button>';
 
   var box = $('mbox');
@@ -1459,6 +1668,11 @@ function rgDraw(){
       else if(act === 'tdef'){ rgDefendTerritory(arg, 'fight'); }
       else if(act === 'tgar'){ rgDefendTerritory(arg, 'garrison'); rgDraw(); }
       else if(act === 'tabd'){ rgDefendTerritory(arg, 'abandon'); rgDraw(); }
+      else if(act === 'bmbuy'){ rgBuyBlackMarket(arg); rgDraw(); }
+      else if(act === 'uwcontact'){ rgVisitContact(arg); rgDraw(); }
+      else if(act === 'uwfac'){ rgJoinFaction(arg); rgDraw(); }
+      else if(act === 'uwwarlord'){ rgEngageWarlord(arg, 'fight'); }
+      else if(act === 'uwparley'){ rgEngageWarlord(arg, 'parley'); rgDraw(); }
     };
   });
   var cl = $('rg-close');
@@ -1724,6 +1938,200 @@ if(typeof importSave === 'function'){
   }
 }
 
+/* ---------- EXPANSION ACTIONS (v0.5.180: Black Market, Underworld, Factions, Warlords, Defection) ---------- */
+function rgBuyBlackMarket(itemId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to trade on the Black Market'); return false; }
+  if(!RG_PACKS.content || !RG_PACKS.content.undergroundExchange) return false;
+  var items = RG_PACKS.content.undergroundExchange.blackMarketRewards || [];
+  var it = items.filter(function(x){ return x.id === itemId; })[0];
+  if(!it) return false;
+  if(r.blackMarketBought.indexOf(itemId) >= 0){ toast('Already acquired ' + it.name); return false; }
+  if((r.infamy || 0) < (it.minInfamy || 0)){ toast('Need ' + it.minInfamy + ' infamy'); return false; }
+  if((S.ryo || 0) < it.costRyo){ toast('Not enough ryō (' + fmt(it.costRyo) + ' needed)'); return false; }
+  S.ryo -= it.costRyo;
+  r.blackMarketBought.push(itemId);
+  r.infamy += 4;
+  if(S.stats){ S.stats.nin = Math.min(99, (S.stats.nin || 10) + 2); S.stats.tai = Math.min(99, (S.stats.tai || 10) + 2); }
+  rgAddLog('🕳️ Acquired Black Market item: ' + it.name + ' (' + fmt(it.costRyo) + ' ryō).', 'good');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'black_market', actor: 'player', summary: 'Purchased ' + it.name + ' at the Underground Exchange', meta: { itemId: itemId, cost: it.costRyo } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgTriggerDefectionReaction(prevVil){
+  if(HEADLESS || !RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.defectionReactions)) return;
+  var pool = RG_PACKS.relations.defectionReactions.filter(function(rx){
+    if(!rgEraMatches(rx.eraIds)) return false;
+    if(rx.canonCharId){
+      if(window.WLEDGER && window.WLEDGER.isDead(rx.canonCharId)) return false;
+      if(S && S.killed && S.killed[rx.canonCharId] != null) return false;
+      if(typeof canonAlive === 'function' && !canonAlive(rx.canonCharId, curYear())) return false;
+    }
+    return true;
+  });
+  if(!pool.length) return;
+  var rx = pickA(pool);
+  var portHTML = rgPortraitHTML(rx.portraitId || rx.canonCharId, '🩸');
+  var choices = (rx.choices || []).slice(0, 3).map(function(ch){
+    return {
+      text: ch.label || ch.text || 'Respond',
+      fn: function(){
+        var r = ensureRogue();
+        if(ch.effects && ch.effects.infamy) r.infamy = Math.max(0, r.infamy + ch.effects.infamy);
+        if(ch.effects && ch.effects.bounty) r.bounty = Math.max(0, r.bounty + ch.effects.bounty);
+        if(ch.effects && ch.effects.ryo) S.ryo = Math.max(0, (S.ryo || 0) + ch.effects.ryo);
+        rgAddLog('🩸 ' + (rx.sceneTitle || 'Defection') + ': ' + (ch.outcomeText || ch.label || 'You walked away into the shadows.'), 'bad');
+        save(); render();
+      }
+    };
+  });
+  if(!choices.length) choices = [{ text: 'Leave the village behind' }];
+  if(typeof queueModal === 'function'){
+    queueModal({
+      title: '🩸 ' + (rx.sceneTitle || 'Defection Fallout'),
+      html: '<div class="rg-row">' + portHTML + '<div class="grow" style="font-size:12.5px">' + esc((rx.narrative || '').replace(/{role}/g, 'ally').replace(/{village}/g, vname(prevVil))) + '</div></div>',
+      choices: choices
+    });
+  }
+}
+
+function rgVisitContact(contactId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to deal with Underworld Contacts'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.underworldContacts)) return false;
+  var c = RG_PACKS.relations.underworldContacts.filter(function(x){ return x.id === contactId; })[0];
+  if(!c) return false;
+  var y = curYear();
+  if(r.contactsUsedYear[contactId] === y){ toast(c.name + ' has no new deals this year'); return false; }
+  var fee = 2500;
+  if((S.ryo || 0) < fee){ toast('Need ' + fmt(fee) + ' ryō for broker fee'); return false; }
+  S.ryo -= fee;
+  r.contactsUsedYear[contactId] = y;
+  r.bounty = Math.max(5000, Math.round(r.bounty * 0.94));
+  r.infamy += 2;
+  rgAddLog('🕵️ Met ' + c.name + ' (' + c.role + ') at ' + c.location + '. Scrubbed 6% of your bounty trail.', 'good');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'underworld_contact', actor: 'player', summary: 'Dealt with ' + c.name, meta: { contactId: contactId } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgJoinFaction(facId){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to join a Rogue Faction'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.factionInvitations)) return false;
+  var f = RG_PACKS.relations.factionInvitations.filter(function(x){ return x.id === facId; })[0];
+  if(!f) return false;
+  if(r.factions.indexOf(f.factionId || f.id) >= 0){ toast('Already a member of ' + f.name); return false; }
+  var prereq = f.prerequisites || {};
+  if(prereq.minInfamy && (r.infamy || 0) < prereq.minInfamy){ toast('Need ' + prereq.minInfamy + ' infamy to join ' + f.name); return false; }
+  if(prereq.minBounty && (r.bounty || 0) < prereq.minBounty){ toast('Need ' + fmt(prereq.minBounty) + ' ryō bounty to join ' + f.name); return false; }
+  r.factions.push(f.factionId || f.id);
+  r.infamy += 15;
+  r.bounty += 25000;
+  if(/akatsuki/i.test(f.name || f.factionId || '')) {
+    S.arc = S.arc || {}; S.arc.f = S.arc.f || {}; S.arc.f.akatsuki = 1;
+  }
+  S.titles = S.titles || [];
+  if(S.titles.indexOf(f.name) < 0) S.titles.push(f.name);
+  rgAddLog('🌑 Joined rogue faction: ' + f.name + ' (recruited by ' + (f.recruiter || 'emissary') + ')!', 'bad');
+  if(window.WLEDGER){
+    window.WLEDGER.recordEvent({ type: 'rogue_faction', actor: 'player', summary: 'Joined ' + f.name, meta: { factionId: f.factionId || f.id } });
+  }
+  save(); render();
+  return true;
+}
+
+function rgEngageWarlord(wlId, mode){
+  var r = ensureRogue();
+  if(!r || !r.active){ toast('Go Rogue first to confront Rival Warlords'); return false; }
+  if(!RG_PACKS.relations || !Array.isArray(RG_PACKS.relations.rivalWarlords)) return false;
+  var w = RG_PACKS.relations.rivalWarlords.filter(function(x){ return x.id === wlId; })[0];
+  if(!w) return false;
+  if(window.WLEDGER && window.WLEDGER.isDead(w.canonCharId || w.name)){ toast(w.name + ' is already dead'); return false; }
+  if(mode === 'parley'){
+    var tribute = Math.min(S.ryo || 0, 5000);
+    S.ryo = Math.max(0, (S.ryo || 0) - tribute);
+    r.infamy += 4;
+    rgAddLog('🤝 Parleyed with Rival Warlord ' + w.name + ' in ' + w.territory + ' for temporary safe passage.', 'good');
+    save(); render();
+    return true;
+  }
+  var tier = (w.powerTier === 'K' || w.powerTier === 'SS') ? 'S' : (w.powerTier || 'A');
+  var enemy = rgMakeEnemy(w.name, tier, { cid: w.canonCharId || null, tough: true });
+  rgStartFight({
+    title: '⚔️ Rival Warlord: ' + w.name,
+    tag: w.title || 'Rival Rogue Warlord',
+    enemy: enemy,
+    canFlee: true,
+    onWin: function(){
+      var loot = Math.round((w.bounty || 120000) * 0.25);
+      S.ryo = (S.ryo || 0) + loot;
+      r.infamy += 22;
+      r.bounty += 35000;
+      if(r.defeatedWarlords.indexOf(w.id) < 0) r.defeatedWarlords.push(w.id);
+      if(window.WLEDGER){
+        window.WLEDGER.recordDeath(w.canonCharId || w.name, { name: w.name, killer: 'player', cause: 'slain in rogue warlord duel', permanent: true });
+      }
+      rgAddLog('☠️ Defeated Rival Rogue Warlord ' + w.name + '! Seized ' + fmt(loot) + ' ryō from their war chest.', 'good');
+      save(); render();
+    },
+    onLose: function(){
+      S.ryo = Math.max(0, Math.round((S.ryo || 0) * 0.85));
+      rgAddLog('🩸 Driven back by Rival Warlord ' + w.name + ' in ' + w.territory + '.', 'bad');
+      save(); render();
+    }
+  });
+  return true;
+}
+
+function rgUnderworldHTML(r){
+  var h = '';
+  if(!RG_PACKS.relations){
+    return '<div class="card muted">Loading Underworld contacts, rogue factions &amp; rival warlords…</div>';
+  }
+  var rel = RG_PACKS.relations;
+  var contacts = (rel.underworldContacts || []).filter(function(c){ return rgEraMatches(c.eraIds); });
+  var factions = (rel.factionInvitations || []).filter(function(f){ return rgEraMatches(f.eraIds); });
+  var warlords = (rel.rivalWarlords || []).filter(function(w){
+    if(!rgEraMatches(w.eraIds)) return false;
+    if(r.defeatedWarlords.indexOf(w.id) >= 0) return false;
+    if(window.WLEDGER && window.WLEDGER.isDead(w.canonCharId || w.name)) return false;
+    return true;
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin-bottom:5px"><b>🕵️ Underworld Contacts (' + contacts.length + ')</b></div>';
+  contacts.slice(0, 4).forEach(function(c){
+    var used = r.contactsUsedYear[c.id] === curYear();
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(c.portraitId || c.canonCharId, '🕵️') +
+      '<div class="grow"><b>' + esc(c.name) + '</b><div class="muted" style="font-size:11px">' + esc(c.role) + ' · ' + esc(c.location) + '</div></div>' +
+      '<button class="rg-btn-sm" data-rg="uwcontact|' + esc(c.id) + '"' + (r.active && !used ? '' : ' disabled') + '>' + (used ? 'Used' : 'Deal (2.5k)') + '</button></div></div>';
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin:8px 0 5px"><b>🌑 Rogue Factions (' + factions.length + ')</b></div>';
+  factions.forEach(function(f){
+    var joined = r.factions.indexOf(f.factionId || f.id) >= 0;
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(f.portraitId || f.canonCharId, '🌑') +
+      '<div class="grow"><b>' + esc(f.name) + '</b> ' + (joined ? '<span class="rg-pill ok">Member</span>' : '') +
+      '<div class="muted" style="font-size:11px">Recruiter: ' + esc(f.recruiter || 'Emissary') + ' · Min Infamy ' + ((f.prerequisites && f.prerequisites.minInfamy) || 0) + '</div></div>' +
+      '<button class="rg-btn-sm pri" data-rg="uwfac|' + esc(f.id) + '"' + (r.active && !joined ? '' : ' disabled') + '>' + (joined ? 'Joined' : 'Join') + '</button></div></div>';
+  });
+
+  h += '<div class="muted" style="font-size:11.5px;margin:8px 0 5px"><b>⚔️ Rival Rogue Warlords (' + warlords.length + ')</b></div>';
+  warlords.forEach(function(w){
+    h += '<div class="card"><div class="rg-row">' + rgPortraitHTML(w.portraitId || w.canonCharId, '💀') +
+      '<div class="grow"><b>' + esc(w.name) + '</b> <span class="rg-pill bad">' + esc(w.powerTier || 'A') + '-Rank</span>' +
+      '<div class="muted" style="font-size:11px">' + esc(w.title) + ' · ' + esc(w.territory) + ' · Bounty ' + fmt(w.bounty || 100000) + '</div></div></div>' +
+      '<div class="rg-grid2"><button class="rg-btn-sm pri" data-rg="uwwarlord|' + esc(w.id) + '"' + (r.active ? '' : ' disabled') + '>⚔️ Challenge</button>' +
+      '<button class="rg-btn-sm gold" data-rg="uwparley|' + esc(w.id) + '"' + (r.active ? '' : ' disabled') + '>🤝 Parley</button></div></div>';
+  });
+  return h;
+}
+
 /* ---------- PUBLIC API ---------- */
 var RG_API = {
   ensure: ensureRogue,
@@ -1752,6 +2160,12 @@ var RG_API = {
   yearTick: rgYearTick,
   warlordTitle: rgWarlordTitle,
   open: rgOpen,
+  packs: RG_PACKS,
+  loadPacks: rgEnsurePacks,
+  buyBlackMarket: rgBuyBlackMarket,
+  visitContact: rgVisitContact,
+  joinFaction: rgJoinFaction,
+  engageWarlord: rgEngageWarlord,
   RANKS: RG_RANKS
 };
 window.RG = RG_API;

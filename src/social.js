@@ -11,11 +11,23 @@ function socEmoChip(e){return '<span class="chip emo emo-'+e+'">'+FACE_EMO_LABEL
 function socRomanceOK(x){return typeof courtable==='function'&&courtable(x);}
 function socFam(id){return S.family.filter(function(f){return f.id===id;})[0];}
 function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
-  var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
+  var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;
+  var _deadKey=kind==='c'?id:(who.charId||who.id);
+  if((kind==='f'&&!who.alive)||(window.WLEDGER&&window.WLEDGER.isDead(_deadKey))){
+    var _drec=window.WLEDGER?window.WLEDGER.getDeath(_deadKey):null;
+    var _dp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:true}):'';
+    var _dh='<div class="soc-h">'+_dp+'<div><b>'+esc(who.name)+'</b><div class="muted">🕯️ Deceased'+(_drec&&_drec.year!=null?' · Year '+_drec.year:'')+(_drec&&_drec.cause?' · '+esc(_drec.cause):'')+'</div></div></div><div class="muted" style="margin-top:8px">The dead do not answer. Their passing is recorded permanently in the world ledger.</div>';
+    queueModal({title:'🕯️ '+who.name,html:_dh,choices:[{text:'Close'}]});
+    return;
+  }
+  var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
   var acts=SOC_ACTS.filter(function(a){if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
   var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
-  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+
+  var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(kind==='c'?id:(who.charId||who.id)):[];
+  var _wlVen=S&&S.ledger&&S.ledger.vendettas&&S.ledger.vendettas[kind==='c'?id:(who.charId||who.id)];
+  var _wlBox=(_wlVen&&_wlVen.active||_wlRx.length)?('<div class="card" style="margin:6px 0;padding:8px;border-color:rgba(217,83,79,.4);font-size:12px">'+(_wlVen&&_wlVen.active?'<div style="color:var(--bad);font-weight:700">🩸 Active Vendetta: '+esc(_wlVen.reason)+'</div>':'')+(_wlRx.length?'<div class="muted" style="margin-top:2px">“'+esc(_wlRx[_wlRx.length-1].line)+'”</div>':'')+'</div>'):'';
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_wlBox+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -24,6 +36,8 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
 function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court')?'none':'rel';}
 function socAct(kind,id,a){
   if(!S||!S.alive)return;
+  var _who0=kind==='c'?CHAR[id]:socFam(id);
+  if(_who0&&((kind==='f'&&!_who0.alive)||(window.WLEDGER&&window.WLEDGER.isDead(kind==='c'?id:(_who0.charId||_who0.id))))){toast(_who0.name+' is deceased.');return;}
   if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend')socSet(n0,n0.rel>=30?'happy':'neutral');if(a==='rival')socSet(n0,'angry');return;}
   if(kind==='c'&&a==='court'){courtChar(id);return;}
   var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,nm=who.name.split(' ')[0],line='',hk=(kind==='c'&&who.hooks)||{};
