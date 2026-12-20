@@ -5,18 +5,21 @@
      instead of one very long page. The "Next rank" card is hidden: it is already under the XP bar, which now opens in full on a tap.
    - Header: 🗺️ map button next to ☰ (replaces the floating Map button that covered the page); name/rank lines no longer wrap.
    - ☰ menu: grouped into Game, Story and Collections sections. */
-var MN={ng:'mis',GROUPS:[['mis','🎯','Missions'],['train','🌀','Training'],['kit','🎒','Kit & health'],['vil','🏯','Village']]};
+var MN={ng:'mis',GROUPS:[['school','','Academy'],['mis','','Missions'],['train','','Training'],['kit','','Equipment'],['status','','Health & stats'],['vil','','Village']]};
 function mnSecOf(t){t=(t||'').toLowerCase();
-  if(/mission|chūnin exam|chunin exam/.test(t))return 'mis';
+  if(/mission|underworld contracts|chūnin exam|chunin exam/.test(t))return 'mis';
   if(/training|mastery/.test(t))return 'train';
-  if(/satchel|health|stats|injur/.test(t))return 'kit';
-  if(/village|clan|anbu|politic|kage/.test(t))return 'vil';
+  if(/health|stats|injur/.test(t))return 'status';if(/satchel/.test(t))return 'kit';
+  if(/next generation|village|clan|anbu|politic|kage/.test(t))return 'vil';
   return null;}
 function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)return;if(m.querySelector('.mn-sub'))return;
   var kids=Array.prototype.slice.call(m.children);if(!kids.length||kids[0].tagName!=='H2')return;
   var G={},top=[],cur='mis';MN.GROUPS.forEach(function(g){G[g[0]]=[];});
   kids.forEach(function(e,i){var id=e.id||'',tx=(e.textContent||'').replace(/\s+/g,' ').trim(),k=null;
-    if(i===0){top.push(e);return;}
+    if(i===0){e.classList.add('desk-title');top.push(e);return;}
+    if(e.hasAttribute('data-academy-card')){G.school.push(e);return;}
+    if(e.matches('[data-a="exam"]')||tx.includes('Your team')){G.mis.push(e);return;}
+    if(e.matches('[data-a="mission"]')){e.classList.add('desk-job');var count=document.createElement('span');count.className='job-count';count.textContent=(S.missions[e.dataset.g]||0)+' done';e.appendChild(count);G.mis.push(e);return;}
     if(e.tagName==='H3'){k=mnSecOf(tx)||cur;cur=k;G[k].push(e);return;}
     if(/^Next rank:/.test(tx)&&e.classList.contains('card')){e.style.display='none';top.push(e);return;}
     if(id==='ch-card'||id==='mb-card'||(e.getAttribute&&e.getAttribute('data-kp')==='open')){e.remove();return;}
@@ -26,10 +29,21 @@ function mnNinja(){var m=$('main');if(!m||!m.querySelector||tab!=='ninja'||!S)re
     else if(/Ranks & politics|Clan politics|ANBU roster/.test(tx))k='vil';
     G[k||cur].push(e);});
   var has=MN.GROUPS.filter(function(g){return G[g[0]].some(function(e){return e.style.display!=='none';});});
-  if(!has.length)return;if(!G[MN.ng]||!G[MN.ng].length)MN.ng=has[0][0];
+  if(!has.length)return;
+  var student=!!G.school.length&&S.rank==='student';
+  if(MN.life!==S||MN.wasStudent!==student){MN.ng=student?'school':'mis';MN.life=S;MN.wasStudent=student;}
+  if(!has.some(function(g){return g[0]===MN.ng;}))MN.ng=has[0][0];
+  if(G.mis.length&&S.alive){
+    var board=document.createElement('div');board.className='desk-board';
+    board.innerHTML='<div><strong>'+missionTotal()+'</strong> completed</div><div><strong>'+S.actions+'</strong> energy</div><button type="button">Quests ↗</button>';
+    board.querySelector('button').onclick=function(){window._QUESTS_API.openJournal('available');};
+    G.mis.unshift(board);
+  }
   var nav=document.createElement('div');nav.className='mn-sub';
   var _ws=!!(window.WS&&WS.active());
-  nav.innerHTML=has.map(function(g){var ic=(_ws&&g[0]==='vil')?'🏮':g[1],lb=(_ws&&g[0]==='vil')?'Standing':g[2];return '<button data-ng="'+g[0]+'" class="'+(g[0]===MN.ng?'on':'')+'"><span>'+ic+'</span>'+lb+'</button>';}).join('');
+  nav.classList.add('desk-nav');
+  nav.style.gridTemplateColumns='repeat('+(has.length===4?2:3)+',minmax(0,1fr))';
+  nav.innerHTML=has.map(function(g){var ic=(_ws&&g[0]==='vil')?'🏮':g[1],lb=g[0]==='school'&&!student?'Alumni':(_ws&&g[0]==='vil')?'Standing':g[2];return '<button data-ng="'+g[0]+'" class="'+(g[0]===MN.ng?'on':'')+'">'+lb+'</button>';}).join('');
   var frag=document.createDocumentFragment();top.forEach(function(e){frag.appendChild(e);});frag.appendChild(nav);
   MN.GROUPS.forEach(function(g){var w=document.createElement('div');w.className='mn-grp';w.setAttribute('data-ng',g[0]);if(g[0]!==MN.ng)w.style.display='none';
     G[g[0]].forEach(function(e){w.appendChild(e);});
@@ -49,7 +63,7 @@ var mb=$('menu-btn');if(!mb||!mb.insertAdjacentHTML||!S)return;
   var xn=document.querySelector('#bars .xpnext');if(xn){xn.classList.toggle('mn-open',!!MN.xo);xn.onclick=function(){MN.xo=!MN.xo;xn.classList.toggle('mn-open',MN.xo);};}
   var b=$('hd-map');if(b)b.onclick=function(){if(!modalOn&&typeof worldModal==='function')worldModal('map');};}
 function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$('m-close');if(!cl)return;
-  var SEC=[['game','⚙️ Game',['m-new','m-slots','m-auto']],['story','📖 Story',['m-quests','m-ru','m-bb','m-srk','m-sw','m-jin','m-bj']],['coll','🖼️ Collections',['m-ach','m-grave','m-jgal','m-gal']]];
+  var SEC=[['story','Journal & world',['m-quests','m-world','m-ru','m-bb','m-sw','m-bj']],['life','Family & standing',['m-tree','m-clan','m-jin','m-rogue','m-tl']],['coll','Collections',['m-ach','m-grave','m-jgal','m-gal']],['game','Game & saves',['m-slots','m-auto','m-new']]];
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
@@ -57,7 +71,7 @@ function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$(
   function sec(t,btns){if(!btns.length)return;var s=document.createElement('div');s.className='mn-sec';s.innerHTML='<div class="mn-st">'+t+'</div>';
     btns.forEach(function(b){b.classList.add('mn-it');s.appendChild(b);});out.appendChild(s);}
   SEC.forEach(function(x){var bs=[];x[2].forEach(function(id){var b=$(id);if(b){bs.push(b);used[id]=1;}});sec(x[1],bs);});
-  var more=Array.prototype.filter.call(pn.querySelectorAll('button'),function(b){return !used[b.id]&&b.id!=='m-close';});sec('➕ More',more);
+  var more=Array.prototype.filter.call(pn.querySelectorAll('button'),function(b){return !used[b.id]&&b.id!=='m-close';});sec('Other tools',more);
   var ver=Array.prototype.filter.call(pn.children,function(e){return e.classList&&e.classList.contains('muted')&&/Shindai v/.test(e.textContent||'');})[0];
   cl.style.display='none';out.appendChild(cl);if(ver){ver.classList.add('mn-ver');out.appendChild(ver);}
   pn.innerHTML='';pn.appendChild(out);pn.classList.add('mn-pn');
@@ -237,7 +251,34 @@ function mnClan(){var m=$('main');if(!m||!m.querySelector||tab!=='blood'||!S||m.
 function mnPeople(){var m=$('main');if(!m||!m.querySelector||tab!=='people'||!S)return;
   Array.prototype.forEach.call(m.querySelectorAll('h3'),function(h){if(/^Clan relations$/i.test((h.textContent||'').trim())){var n=h.nextElementSibling;if(n&&n.classList.contains('card'))n.remove();h.remove();}});
   if(!$('mn-srk')&&typeof srkList==='function'){var h2=m.querySelector('h2');if(h2){h2.insertAdjacentHTML('afterend','<button class="btn" id="mn-srk"><div class="grow">📜 S-rank storylines & prisoners<small>Your enemies’ stories, captives and bargains</small></div></button>');$('mn-srk').onclick=function(){if(!modalOn)srkList();};}}}
-function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();}catch(e){if(window.SL_DEBUG)throw e;}}
+function deskPeople(){
+  var m=$('main');if(!m||tab!=='people'||m.querySelector('.desk-people'))return;
+  var group='connections',sections={connections:'Contacts',family:'Family',allies:'Powerhouses',social:'Meet'};
+  var all=Array.from(m.children).filter(function(el){return el.tagName!=='H2';});
+  all.forEach(function(el){
+    if(el.tagName==='H3'){
+      var label=el.textContent;
+      group=/Family|Partner|Children/.test(label)?'family':/Powerhouses/.test(label)?'allies':/Shinobi you can meet/.test(label)?'social':'connections';
+    }
+    el.dataset.peopleSection=group;
+  });
+  var nav=document.createElement('div');nav.className='mn-sub desk-people';
+  var keys=Object.keys(sections).filter(function(k){return all.some(function(el){return el.dataset.peopleSection===k;});});
+  function show(k){
+    MN.people=k;
+    all.forEach(function(el){el.classList.toggle('desk-away',el.dataset.peopleSection!==k);});
+    Array.from(nav.children).forEach(function(b){b.classList.toggle('on',b.dataset.section===k);});
+  }
+  keys.forEach(function(k){var b=document.createElement('button');b.textContent=sections[k];b.dataset.section=k;b.onclick=function(){show(k);m.scrollTop=0;};nav.appendChild(b);});
+  if(keys.length){m.insertBefore(nav,all[0]);show(keys.includes(MN.people)?MN.people:keys.includes('family')?'family':keys[0]);}
+}
+function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();deskPeople();
+  if(tab==='life'&&m&&!m.querySelector('.journal-links')&&window._QUESTS_API){
+    var bar=document.createElement('div');bar.className='journal-links';
+    ['Active quests','Available quests'].forEach(function(label,i){
+      var b=document.createElement('button');b.textContent=label;b.onclick=function(){if(!modalOn)window._QUESTS_API.openJournal(i?'available':'active');};bar.appendChild(b);
+    });m.prepend(bar);m.scrollTop=m.scrollHeight;
+  }}catch(e){if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};
   var _mnMenu=menu;menu=function(){var r=_mnMenu.apply(this,arguments);try{mnMenu();}catch(e){if(window.SL_DEBUG)throw e;}return r;};

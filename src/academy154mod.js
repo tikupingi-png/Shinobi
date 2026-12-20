@@ -246,10 +246,10 @@ function acCard(){
   }
   var title=open?('🏫 Academy · Year '+Math.max(1,S.age-5)):('🎓 Academy Alumni');
   var summary=a.rows.length+' classmates · '+friends.length+' friends'+(grads.length?' · '+grads.length+' graduated'+(earlyGrads.length?' ('+earlyGrads.length+' early)':''):'');
-  var h='<details class="card" data-academy-card="'+(open?'active':'alumni')+'"'+(open?' open':'')+'><summary style="cursor:pointer;padding:6px 0"><b>'+title+'</b> · '+summary+'</summary>';
-  h+='<p>'+esc(a.village)+' · Instructor '+esc(a.teacher)+esc(gradBadge)+'</p>';
-  h+='<div class="muted">'+(open?'Graduate from age '+RANK_RULES.genin.age+' (or early as a prodigy / during war). Study with a classmate to prepare for the Chūnin Exam. ':'Your Academy classmates stay connected as alumni. Catch up or train together. ')+'Free periods left this year · '+left+'<br>Friendship at 35 bond.</div>';
-  h+='<p>'+acSubjects.map(function(t,i){return t+' '+a.grades[i];}).join(' · ')+'</p>';
+  var h='<section class="school-page" data-academy-card="'+(open?'active':'alumni')+'"><div class="school-head"><strong>'+title+'</strong><div>'+esc(a.village)+' · '+esc(a.teacher)+esc(gradBadge)+'</div><div class="school-numbers"><span><b>'+a.rows.length+'</b>Classmates</span><span><b>'+friends.length+'</b>Friends</span><span><b>'+left+'</b>Free periods</span></div></div>';
+  h+='<h3>Report card</h3><div class="school-grades">'+acSubjects.map(function(t,i){return '<div>'+esc(t)+'<b>'+a.grades[i]+'</b></div>';}).join('')+'</div>';
+  h+='<p class="muted">'+(open?'Regular graduation from age '+RANK_RULES.genin.age+'. Early graduation is possible for prodigies or during war.':'Graduates can train together.')+' Friendship starts at 35 bond.</p>';
+  h+='<h3>Class roster</h3><div class="muted">'+grads.length+' graduated · '+earlyGrads.length+' early</div><input class="school-search" type="search" aria-label="Search classmates" placeholder="Search by name, rank or subject"><p class="school-empty" hidden>No matching classmates.</p>';
   if(a.last)h+='<p>'+esc(a.last)+'</p>';
   h+=a.rows.map(function(p,i){
     function btn(k,t){return '<button class="btn" data-ac-peer="'+i+'" data-ac-kind="'+k+'" '+(left<=0?'disabled':'')+'>'+t+'</button>';}
@@ -264,8 +264,17 @@ function acCard(){
     }
     return '<details style="border-top:1px solid #8885"><summary style="cursor:pointer;padding:11px 0">'+eaMemberLabel(p)+' · <b>'+esc(rkText)+'</b> · '+(live?(rel>=35?'Friend · ':'')+rel:'In memory')+'<br><small class="muted">'+esc(gradText)+' · '+acSubjects[p.subject]+'</small>'+trail+'</summary>'+actions+'</details>';
   }).join('');
-  return h+'</details>';
+  return h+'</section>';
 }
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',function(e){
+  if(!e.target.matches||!e.target.matches('.school-search'))return;
+  var page=e.target.closest('.school-page'),query=e.target.value.trim().toLowerCase(),matches=0;
+  page.querySelectorAll('details').forEach(function(row){
+    row.hidden=!row.querySelector('summary').textContent.toLowerCase().includes(query);
+    if(!row.hidden)matches++;
+  });
+  page.querySelector('.school-empty').hidden=!!matches;
+});
 var acPriorCard=earlyCard;
 earlyCard=function(){return acCard()+acPriorCard();};
 window.earlyCard=earlyCard;
