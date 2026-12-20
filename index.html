@@ -7642,7 +7642,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.167';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.168';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -21713,6 +21713,113 @@ gwOpen=function(){
 GW_API.open=gwOpen;GW_API.headquarters=terSites;GW_API.defender=terProfile;GW_API.siege=terSiege;
 TW_API.seat=twSeat;TW_API.siege=twSiege;TW_API.siegeWhy=twSiegeWhy;TW_API.fall=twFall;TW_API.champ=twChamp;TW_API.defSiege=twDefSiege;
 window.TERRITORY={sites:terSites,profile:terProfile,defender:terDefender,defeated:terDefeated,siegeReason:terSiegeReason,siege:terSiege};
+
+/* v0.5.168 — persistent clan campaign orders and postwar border settlements. */
+function campAuthority(){return !!(S&&S.alive&&(twRole()==='head'||twRole()==='cmd'));}
+function campOrders(w){return w.deployment||(w.deployment={squads:0,ph:[],report:[]});}
+function campCapacity(){khFac();var k=khEnsure();return Math.max(1,Math.min(30,Math.floor((k.mem||60)/12),Math.floor((k.power||40)/10)+Math.max(0,+k.army||0)));}
+function campFree(w){return Math.max(0,campCapacity()-twS().wars.reduce(function(n,x){return n+(x!==w&&!x.end?campOrders(x).squads:0);},0));}
+function campRoster(w){return typeof fieldRoster==='function'?fieldRoster(S.village).filter(function(p){return !twS().wars.some(function(x){return x!==w&&!x.end&&campOrders(x).ph.indexOf(p.id)>=0;});}):[];}
+function campSet(wid,count){var w=twWar(wid);if(!campAuthority()||!w||w.end)return false;campOrders(w).squads=clamp(Math.round(count),0,campFree(w));save();return true;}
+function campPick(wid,id){var w=twWar(wid);if(!campAuthority()||!w||w.end)return false;var d=campOrders(w),i=d.ph.indexOf(id);if(i>=0)d.ph.splice(i,1);else if(d.ph.length<3&&campRoster(w).some(function(p){return p.id===id;}))d.ph.push(id);else return false;save();return true;}
+function campMenu(wid){
+  var w=twWar(wid);if(!w||!campAuthority())return;var d=campOrders(w),L=campRoster(w);
+  var choices=[{text:'Add one squad ('+d.squads+'/'+campFree(w)+')',fn:function(){campSet(wid,d.squads+1);campMenu(wid);}},{text:'Withdraw one squad',fn:function(){campSet(wid,d.squads-1);campMenu(wid);}}];
+  L.slice(0,20).forEach(function(p){choices.push({text:(d.ph.indexOf(p.id)>=0?'✓ Recall ':'Assign ')+p.name+' · '+p.tier,fn:function(){campPick(wid,p.id);campMenu(wid);}});});
+  choices.push({text:'Done'});queueModal({title:'Campaign orders · '+twCN(w.foe),text:d.squads+' squads assigned. Choose up to three available commanders. They advance on adjacent enemy districts when you age up; no personal fight required.',choices:choices});
+}
+function campAdvance(w){
+  if(!w||w.end||!S.alive||!twWS())return false;
+  var d=campOrders(w);if(!d.squads||d.y===curYear())return false;d.y=curYear();
+  var roster=campRoster(w),ph=roster.filter(function(p){return d.ph.indexOf(p.id)>=0;});
+  var actual=Math.min(d.squads,campFree(w));if(!actual)return false;
+  var power=actual*1.6+ph.reduce(function(n,p){return n+(p.tier==='S'?7:p.tier==='A'?4:2);},0);
+  var battle=gwBuild().tiles.filter(function(t){return gwOwner(t.id)===w.foe&&terKind(t.id)!=='hq'&&terReachHQ(t.id);});
+  battle.sort(function(a,b){return gwGarrison(a.id)-gwGarrison(b.id);});var wins=0;
+  for(var i=0;i<Math.min(3,Math.floor(power/5));i++){
+    var t=battle[i];if(!t||gwOwner(t.id)!==w.foe)continue;
+    var def=terProfile(t.id),guard=gwGarrison(t.id)*1.6;
+    if(def.rank==='S'&&!ph.some(function(p){return p.tier==='S';}))continue;
+    if(power<guard)continue;
+    if(R()<clamp(0.55+(power-guard)/40,0.55,0.92)){
+      if(def.canonId)terDefeated(t.id,{territoryCanon:def.canonId,territorySite:t.id,tier:'S'});
+      twTake(w,t.id,'delegated campaign');wins++;power-=guard*0.4;
+      twLog(w,'Your deployed squads'+(ph.length?' under '+ph[0].name:'')+' secured '+twTN(t.id)+'.','good');
+    }else{w.mor=clamp(w.mor-3,0,100);twLog(w,'Your deployed squads were stopped at '+twTN(t.id)+'.');}
+  }
+  d.report.push({y:curYear(),tiles:wins});if(d.report.length>8)d.report.shift();save();return wins;
+}
+var campYearBase=twYear;
+twYear=function(){if(S&&S.alive&&twWS())twS().wars.slice().forEach(campAdvance);return campYearBase.apply(this,arguments);};
+TW_API.year=twYear;TW_ACTX.campaign=function(p){campMenu(p[1]);};
+// Track actual contested border transfers for a reversible and auditable settlement.
+var campFlipBase=gwFlip;
+gwFlip=function(id,to,why){
+  var from=gwOwner(id),r=campFlipBase.apply(this,arguments);
+  if(S&&twWS()&&S.tw&&from!==to){(S.tw.wars||[]).forEach(function(w){
+    if(w.end||!((from===twMine()&&to===w.foe)||(to===twMine()&&from===w.foe)))return;
+    w.occupied=w.occupied||{};if(!w.occupied[id])w.occupied[id]={before:from};w.occupied[id].after=to;
+  });}return r;
+};
+function campSettlements(){var s=twS();return s.settlements||(s.settlements=[]);}
+var campEndBase=twEnd;
+twEnd=function(w,res,champ){
+  if(!w||w.end||!twWS()||w.compoundSettlement)return campEndBase.apply(this,arguments);
+  var s=campSettlements(),border=((res==='won'?w.ct:w.co)||[]).concat(res==='won'?(w.land||[]):[]),occ=w.occupied||{};
+  var pending={id:w.id,foe:w.foe,name:w.n,y:curYear(),res:res,mom:w.mom,occupied:occ,candidates:border.slice(),state:'pending'};
+  s.push(pending);if(s.length>24)s.shift();
+  // Do not hand over additional districts simply because the war has ended.
+  // Existing changes remain provisional until the treaty is signed.
+  w.ct=[];w.co=[];w.land=[];
+  var v=campEndBase.apply(this,arguments);
+  if(gwRel(pending.foe)!=='Vassal')twGwSet(pending.foe,'Truce');
+  twLog(null,'The ceasefire is in effect; the border settlement with '+twCN(w.foe)+' awaits signatures.');save();return v;
+};
+var campFallBase=twFall;twFall=function(w,k,how){if(w)w.compoundSettlement=true;return campFallBase.apply(this,arguments);};TW_API.fall=twFall;
+function campTreaty(id,term,tile){
+  var p=campSettlements().filter(function(x){return x.id===id;})[0];
+  if(!p||p.state!=='pending'||twRole()!=='head'||twAt(p.foe))return false;
+  if(term==='restore'){
+    Object.keys(p.occupied).forEach(function(k){var o=p.occupied[k];if(gwOwner(k)===o.after&&o.before!==o.after&&terKind(k)!=='hq')gwFlip(k,o.before,'treaty');});
+  }else if(term==='demand'){
+    if(p.res!=='won'||p.attempt===curYear()||p.candidates.indexOf(tile)<0||gwOwner(tile)!==p.foe||terKind(tile)==='hq'||!terReachHQ(tile))return false;
+    p.attempt=curYear();if(R()>clamp(0.45+(p.mom-50)/100,0.2,0.9)){twLog(null,'Your proposed border was rejected; the ceasefire continues.');save();return false;}gwFlip(tile,twMine(),'signed treaty');
+  }else if(term==='concede'){
+    if(p.res!=='lost'||p.candidates.indexOf(tile)<0||gwOwner(tile)!==twMine()||terKind(tile)==='hq'||!gwBuild().byId[tile].nb.some(function(n){return gwOwner(n)===p.foe;}))return false;
+    gwFlip(tile,p.foe,'signed treaty');
+  }else if(term!=='recognize')return false;
+  p.state='signed';p.term=term;p.signed=curYear();twLog(null,'Border treaty signed with '+twCN(p.foe)+'.','good');save();return true;
+}
+function campTreatyMenu(id){var p=campSettlements().filter(function(x){return x.id===id;})[0];if(!p||p.state!=='pending'||twRole()!=='head')return;
+  var choices=[{text:'Recognize current borders',fn:function(){campTreaty(id,'recognize');}},{text:'Propose mutual restoration of pre-war borders',fn:function(){campTreaty(id,'restore');}}];
+  if(p.res==='won')p.candidates.filter(function(k){return gwOwner(k)===p.foe&&terKind(k)!=='hq'&&terReachHQ(k);}).slice(0,5).forEach(function(k){choices.push({text:'Demand '+twTN(k)+' in the treaty',fn:function(){campTreaty(id,'demand',k);}});});
+  if(p.res==='lost')p.candidates.filter(function(k){return gwOwner(k)===twMine()&&terKind(k)!=='hq'&&gwBuild().byId[k].nb.some(function(n){return gwOwner(n)===p.foe;});}).slice(0,5).forEach(function(k){choices.push({text:'Offer '+twTN(k)+' as a concession',fn:function(){campTreaty(id,'concede',k);}});});
+  choices.push({text:'Decide later'});queueModal({title:'Border negotiations · '+twCN(p.foe),text:'War ended in year '+p.y+'. Review territorial concessions while the ceasefire is in place.',choices:choices});
+}
+TW_ACTX.treaty=function(p){campTreatyMenu(p[1]);};
+function campBorderCandidates(){
+  return gwBuild().tiles.filter(function(t){var o=gwOwner(t.id);return o!==twMine()&&o!=='ruin'&&!twAt(o)&&gwRel(o)!=='War'&&terKind(t.id)==='tile'&&terReachHQ(t.id);});
+}
+function campBorderOffer(id){
+  if(twRole()!=='head'||!campBorderCandidates().some(function(t){return t.id===id;}))return false;
+  var g=gwEnsure(),owner=gwOwner(id),cost=4000+gwGarrison(id)*1500;
+  if(g.ap<=0||S.ryo<cost||g.dip[owner]===curYear())return false;
+  g.ap--;g.dip[owner]=curYear();
+  if(R()<clamp(0.45+(gwRel(owner)==='Ally'?0.25:0)+(gwTiles(twMine())-gwTiles(owner))*0.025,0.1,0.85)){S.ryo-=cost;gwFlip(id,twMine(),'border purchase');twLog(null,'A negotiated border agreement transferred '+twTN(id)+' to your clan for '+fmt(cost)+' ryō.','good');}else twLog(null,twCN(owner)+' rejected your border offer.');
+  save();return true;
+}
+function campBorderMenu(){
+  if(twRole()!=='head')return;var L=campBorderCandidates().slice(0,15);
+  queueModal({title:'Peaceful border negotiations',text:'Offer payment for an adjacent district. Headquarters are never for sale. One offer per clan each year.',choices:L.map(function(t){return {text:twTN(t.id)+' · '+twCN(gwOwner(t.id))+' · '+fmt(4000+gwGarrison(t.id)*1500)+' ryō',fn:function(){campBorderOffer(t.id);}};}).concat([{text:'Close'}])});
+}
+TW_ACTX.border=function(){campBorderMenu();};
+var campHTMLBase=twHTML;twHTML=function(){var h=campHTMLBase.apply(this,arguments);
+  if(campAuthority())twS().wars.forEach(function(w){var d=campOrders(w);h+='<div class="card"><b>'+esc(w.n)+'</b>'+act('tw','campaign|'+w.id,'Campaign orders',d.squads+' squads · '+d.ph.length+' named commanders · '+campFree(w)+' squad capacity')+'</div>';});
+  if(twRole()==='head'){h+='<div class="card"><b>Border diplomacy</b>'+act('tw','border','Negotiate a border district','Purchase adjacent land without declaring war');campSettlements().filter(function(p){return p.state==='pending';}).forEach(function(p){h+=act('tw','treaty|'+p.id,'Sign peace with the '+esc(twCN(p.foe)),'War ended year '+p.y);});h+='</div>';}
+  return h;
+};
+TW_API.end=twEnd;TW_API.html=twHTML;
+window.CAMPAIGN={orders:campOrders,set:campSet,pick:campPick,advance:campAdvance,capacity:campCapacity,settlements:campSettlements,treaty:campTreaty,borderOffer:campBorderOffer};
 
 /* v0.5.167 — Uzumaki hereditary arts. Canon-inspired powers, original RPG advancement. */
 var UZU_BLOOD_CHAIN='kg_adamantine_chains',UZU_BLOOD_HEAL='kg_heal_bite';
