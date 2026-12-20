@@ -1,0 +1,95 @@
+# Warring States quest design
+
+Quests are a release requirement for Shindai. This plan covers the first 50 Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
+
+## Journal, events, and follow-ups
+
+A quest begins through the journal, a person, or a marked location. An event occurs through ordinary aging or a change in the world. A pop-up is how the game presents an important moment. A quest can schedule a later event or become available after one. Each story beat has a single owner so the old age-up event cannot replay a scene already handled by a quest.
+
+Nearly every quest has a follow-up. Wins, losses, withdrawal, injury, capture, broken promises, voluntary abandonment, and deaths can each lead somewhere. Some follow-ups are immediate, others wait for recovery, an appropriate year, or a relationship milestone. Several outcomes can lead to the same quest with different opening scenes and options. A terminal ending is reserved for a deliberate conclusion. Completing a quest grants its reward once. A quest with a failed objective still records what happened.
+
+The journal shows available and active quests, known locked quests with actionable requirements, follow-ups, and resolved outcomes. Unknown twists stay hidden. Check era, age, prior outcomes, location, rank, relationship, character availability, and timing before offering or resuming a scene. Store character IDs, clan and family ties, shared classes, meetings, promises, witnesses, mentorships, injuries, captor, and death as applicable. A prisoner cannot appear on patrol for their captor to fight. A dead character can appear in a memory or through a letter they left. If a necessary actor becomes unavailable, use a supported alternative scene or route to aftermath. Never invent a living encounter from an old quest flag.
+
+Example for a later era. Meeting Minato as a classmate gives a familiar introduction. Friendship can trigger a direct invitation. A broken promise can require reconciliation. These are three distinct states. A quest fighter or teacher should come from the current save when the character exists there.
+
+## Map and travel
+
+Keep the existing map and territory controls. Tap a tile to see the name, ownership, access, travel cost, conditions, and relevant quests. Travel moves the character to that tile without claiming it. Preview any energy cost before confirming. Arrival can reveal a scene, conversation, minigame, or local objective. Travel and quest markers refresh on time changes and after any quest outcome. Mark discovered landmarks and compounds independently of quests. Use a gold scroll for ready objectives and a gray scroll for known locked objectives. Keep the clue and journal instructions synchronized. Show quests in the journal even when their landmark is out of the current view.
+
+Naka River Crossing is the proposed in-game name for the river landmark. The source scene is a childhood riverside meeting. The exact river name is unverified. In this game the crossing can change from a childhood landmark to a meeting place, a contested route, or a memorial. Other early hotspots include clan compounds, a market, woodland trails, a neutral hall, and a field infirmary. Basic exploration, escort work, supply disputes, and ordinary family life should be playable with any clan.
+
+## Family, setbacks, abilities, and awakenings
+
+Build family quests from the save's parents, siblings, guardians, children, and other established relatives. Remember who raised, trained, sheltered, or betrayed the player. A loss can open grief, investigation, reconciliation, protection, succession, or a memorial. A quest duel can end in mercy, refusal, defeat, or a deliberate lethal choice against a relative where the story supports it. A lethal choice must persist in the family tree, carry relationship and clan consequences, and can open a reckoning or exile quest.
+
+For eligible bloodlines, a major emotional turning point can open an awakening trial. Grief, a sacrifice, saving a loved one at great cost, or causing a relative's death can qualify in stories designed for that bloodline. Require the established lineage, prior form and prerequisites, and a meaningful relationship or story context. A death or battle loss alone does not award a form. Prevent repeat rewards from the same person or story beat. Do not lock the entire ability tree behind one route. Make the journal record what unlocked the trial. A completed trial can award a permanent awakening and open its skill-tree branch. Training may award a learned technique, a permanent passive, or a temporary buff. Show the difference in the reward preview and resolve all eligibility checks from the same data used by the game.
+
+## Quest catalog
+
+Numbers are design references. A follow-up also checks its own prerequisites. Routes that converge use the stored choices to change dialogue, available options, and consequences.
+
+| # | Quest | Chain | Decisions in order | Follow-up or payoff |
+|---|---|---|---|---|
+| 01 | Beyond the Boundary | Main | Pick a route, choose a companion, follow tracks or a rumor, help a traveler or stay hidden, report or conceal the discovery. | First assignment 02 or a local lead 31 or 32. |
+| 02 | First Assignment | Main | Choose an escort or scout job, pick a teammate, plan supplies, respond to a setback, write the report. | Conflict 03, recovery 46, or captivity 47. |
+| 03 | The Valley Divided | Main | Choose a witness, investigate one claim, take sides or mediate, set protection terms, share evidence or seal it. | Peace talks 04 with terms and allies carried forward. |
+| 04 | A Table for Rivals | Main | Invite delegations, decide neutral ground, handle a hostile arrival, offer a concession, sign or walk away. | Founding 05 or an independent charter via 50. |
+| 05 | A Place to Come Home To | Main | Choose a settlement site, propose government, assign resources, recognize joining clans, accept leadership or decline. | Settlement aftermath 50 and unlocked travel services. |
+| 06 | The Missing Patrol | Tobirama | Choose a lead, accept a partner, decide how to approach survivors, recover testimony, disclose or withhold a lapse. | 07 or 46 depending on the patrol's outcome. |
+| 07 | Duty at Home | Tobirama | Accept private training or public oversight, share a family concern, prioritize duty or a relative, challenge an order, debrief honestly or conceal it. | 08 or 41. His dialogue recognizes established family ties. |
+| 08 | The River Watch | Tobirama | Pick a lookout, choose what to track, interpret an uncertain report, warn a rival or your clan, submit your evidence. | 09 or 04. |
+| 09 | One Seat at the Table | Tobirama | Request his support, present a witness, take responsibility for an error, endorse one safeguard, choose who attends. | 10 or 50. |
+| 10 | A Technique in Trust | Tobirama | Ask for instruction, agree to limits, choose a training specialty, respond to a failed practice attempt, decide where to use the lesson. | Earn a technique or training lead, then 49. |
+| 11 | The Rival at the Ford | Izuna | Reveal or hide your clan, accept or refuse a duel, help a bystander, offer a truce, tell someone who you met. | 12 or 38. |
+| 12 | A Debt Between Enemies | Izuna | Accept his request, negotiate terms, choose a companion, keep or break a promise, decide who witnesses the outcome. | 13 if he trusts you, otherwise 15 when its trigger occurs. |
+| 13 | Before the Banners Rise | Izuna | Choose who to tell, ask a healer or arrange refuge, identify a trusted messenger, arrange a withdrawal plan, warn Izuna or wait. | 14 with preparation carried forward, or 15 if too late. |
+| 14 | The Day Izuna Falls | Izuna | Place the healer, choose who warns Izuna, involve Madara or keep confidence, choose whom to support after a setback, urge withdrawal or stay with Izuna, choose a ceasefire or the prepared route, decide who learns what happened. | 16 if he survives, 15 if he dies, 47 if he is captured and a rescue is still possible. |
+| 15 | What Madara Was Told | Izuna | Meet Madara or send a witness, acknowledge your role, reveal or withhold evidence, agree to a memorial or refuse, choose whether to seek reconciliation. | 28, 44, or a changed rivalry. |
+| 16 | Izuna's Recovery | Izuna | Choose a place to recover, protect or reveal his location, let him decide whom to see, invite or avoid Madara, seek his help or let him rest. | 28 or 36. A living Izuna can change settlement terms. |
+| 17 | An Offer in Good Faith | Mito | Pick an escort, meet both delegations, investigate conflicting accounts, propose terms, volunteer to guarantee the agreement. | 18 or 34. |
+| 18 | The Crossing Agreement | Mito | Choose who accesses the route, set conditions, recognize common travelers, respond to a breach, revise or withdraw support. | 19 or 39. |
+| 19 | The Seal Archive | Mito | Accept a duty, choose what to study, consult a mentor, report a troubling record, share credit or claim it. | 20 or 43. |
+| 20 | A Promise Holds | Mito | Choose a practice partner, agree to oversight, decide how to handle a mistake, reassure or dismiss a witness, commit to a specialty. | 21 with a specialty or 49 for remedial training. |
+| 21 | Mito's Final Trial | Mito | Select a sealing objective, request assistance, make a tradeoff under pressure, decide whose feedback to accept, share or reserve the technique. | Sealing unlock and mastery quest 49, or a practice retry after recovery. |
+| 22 | The River Between Us | Hashirama and Madara | Approach or observe, join the stone-skipping challenge, disclose identity or stay anonymous, choose whom to warn about a patrol, answer the patrol, decide whether to meet again, decide whom to tell at home. | 23 for trust or 27 if the meeting is reported. |
+| 23 | A Promise at the Crossing | Hashirama and Madara | Keep or change your promise about company, tell one boy what happened, choose how to calm a quarrel, respond to family pressure, leave or commit to another meeting. | 24 when the clans clash, with trust and broken promises carried forward. |
+| 24 | The Day We Meet as Enemies | Hashirama and Madara | Answer a private approach, challenge an old friend or protect your squad, respond to a setback, offer a withdrawal or press on, account for your conduct. | 25, 29, 46, or 47. |
+| 25 | Terms of Peace | Hashirama | Visit neutral ground, set an agenda, open with a past promise, mediate between claimants, endorse talks or hold back. | 04, 26, or 50. |
+| 26 | What Strength Can Protect | Hashirama | Request instruction, choose a partner, decide who to protect in a trial, respond to failure, accept a future obligation. | A defensive technique and 49. If trust is low, complete 25 or a repair scene first. |
+| 27 | The Elder's Questions | Madara | Disclose the meeting, protect someone's confidence, ask a witness to speak, admit uncertainty, take or refuse responsibility. | Rejoin 24 or pursue a separate meeting in 28. |
+| 28 | What Your Word Is Worth | Madara | Request a hearing, offer restitution or defend your action, bring a witness, propose a clan guarantee, commit or walk away. | 29 if trust is earned, 04 or 50 if talks proceed. |
+| 29 | A Duel for an Answer | Madara | Set duel terms, decide what you want to prove, adapt after a setback, honor or break the agreed ending, request training or leave. | Fire training with eligibility and 49, or 38 and 46 as appropriate. |
+| 30 | The Hagoromo Oath | Hagoromo | Rally a household, resolve an elder disagreement, choose negotiation, refuge, or defense, choose what to preserve, decide whether to remain independent or join an alliance. | 50 records an intact clan, a surviving displaced community, or a clan lost with individual survivors. Favor with the founders can support a charter but never guarantees one. |
+| 31 | Tracks Beyond the Pines | Open world | Choose tracks to follow, pick a companion, attempt a tracking minigame, decide whether to continue as conditions change, report the finding. | 32 or 33. |
+| 32 | A Traveler Past Sunset | Open world | Hear both sides, choose escort terms, pick a route, shelter or separate the group, decide how to repay help. | 34 or 36. |
+| 33 | The Weight of Grain | Open world | Audit stores, interview households, prioritize distribution, confront a discrepancy, decide who gets a say next time. | 36 or 39. |
+| 34 | A Market Without Flags | Open world | Choose a stall to help, hear a dispute, protect a trader or property, pick an arbitrator, negotiate terms. | 18 or 39. |
+| 35 | The Silent Compound | Open world | Approach openly or ask for help, read a sign of departure, search or wait, help survivors decide where to go, record their claim. | 36 or 42. A Hagoromo player can unlock 30 if their clan is threatened. |
+| 36 | Road to Refuge | Open world | Choose a guide, choose who travels first, decide what to carry, respond to a closed route, select temporary or lasting shelter. | 50 or 42. A Hagoromo player can use the route in 30. |
+| 37 | Letters on the Ridge | Open world | Accept delivery terms, choose route, decide whether to read a damaged letter, trust a second courier, explain a delay. | 08 or 40. |
+| 38 | An Old Rival's Challenge | Open world | Accept or decline, set terms, decide whether to invite a witness, respond to defeat or victory, offer respect or demand a rematch. | 41, 46, or a later rivalry scene in 49. |
+| 39 | The Toll at Reed Bridge | Open world | Determine the basis of the toll, interview travelers, negotiate passage, select a fair observer, decide how to handle future breaches. | 18 or 04. |
+| 40 | The Message That Never Came | Open world | Check routes, speak to a relative, compare dates, decide whether to share a rumor, choose rescue or inquiry. | 42, 44, or 47. |
+| 41 | What We Inherit | Family | Choose a relative to approach, hear their account, request training or reconciliation, decide whether to share a family secret, keep or return an heirloom. | 43, 45, 48, or a family-granted passive and 49. |
+| 42 | A Place at Our Fire | Family | Invite an established relative or survivor, decide what the household can give, resolve a disagreement, recognize a new responsibility, choose where to settle. | 36 or 50. |
+| 43 | A Lesson Left Unfinished | Family | Find a mentor's notes, ask for a partner, decide whether to test the lesson, face a mistake, keep or pass on the legacy. | 49 or 45 if there is a relevant loss. |
+| 44 | Names We Keep | Family | Choose a memorial place, invite or exclude estranged kin, hear a witness, decide what to record, honor a promise or let it go. | 45, 48, or 50. |
+| 45 | The Moment Everything Changed | Family | Face the turning point, lean on a trusted person or seek solitude, choose how to respond, accept or delay training, decide how to use your new awareness. | Eligible awakening trial and skill branch, with 49 for mastery or 44 for support. |
+| 46 | After the Defeat | Aftermath | Accept treatment, account for what was lost, credit or blame companions, decide whether to rebuild trust, take a rematch or ask for another duty. | 38, 41, or a revised objective from the quest that triggered it. |
+| 47 | Someone Behind the Gates | Aftermath | Confirm prisoner identity, find who can speak for them, propose exchange or release, answer a refusal, decide how to shelter the freed person. | 16, 36, 44, or 46 by outcome. If the player was captured, use a prisoner-side scene with choices appropriate to their situation. |
+| 48 | A House Divided | Family | Hear the family dispute, choose an ally, propose arbitration or a duel, decide how far to go if the duel occurs, account for the consequences to the household. | 41 after reconciliation, 44 after loss, or 45 where awakening rules apply. Lethal outcomes persist and may lead to exile. |
+| 49 | How You Use What You Learned | Training | Select a technique, passive, buff, or awakening to practice, ask for a mentor or partner, choose a test, change course after a mistake, commit to a mastery branch. | A later field test linked to the original mentor, 46 on a major setback, or an epilogue for a completed mastery path. |
+| 50 | The Names on the Charter | Aftermath | Declare whom you represent, account for the displaced, recognize old promises, choose the community's tie to the alliance, decide how to record its future. | A new community status, journal epilogue, and future family or settlement events 41 or 42 when eligible. |
+
+## Playable order and acceptance checks
+
+Build travel and the journal alongside quests 01, 02, 22, 23, and 27. Then connect their conflict and aftermath routes. The Hagoromo chain starts outside the main story through 35 and can intersect with peace talks and the charter. Deploy code and quest batches separately when implementation begins.
+
+- A new life of any clan can find and reach the childhood exploration quest.
+- The same crossing offers different content before the first meeting, after the promise, and after the clan conflict.
+- A locked follow-up explains its missing requirement and unlocks only once.
+- A combat loss enters aftermath and preserves the exact result. Victory and withdrawal do the same.
+- Saving Izuna updates his availability, changes Madara's subsequent scenes, and survives reload.
+- A death or capture invalidates contradictory scenes already in the journal. Quest dialogue names the actual family member or explains their absence.
+- Hagoromo can remain independent, survive in refuge, or join an alliance. The result carries forward into maps, family records, and future quests.
+- Each awakening, passive, temporary buff, and technique has explicit eligibility and one-time rewards. Loading an older save restores only events supported by its saved history.
