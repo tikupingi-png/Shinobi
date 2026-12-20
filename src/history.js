@@ -88,7 +88,7 @@ if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=functio
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
 var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
 function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;return !!a&&y>=a[0]&&y<=a[1];}
-if(typeof wdPowerhouses==='function'){wdPowerhouses=function(){var y=curYear(),h=hxS();return D.chars.filter(function(c){return c.village===S.village&&(c.tier==='S'||c.tier==='A')&&charMeetable(c,y)&&canonAlive(c.id,y)&&charAgeIn(c,y)>=16&&!(S.killed&&S.killed[c.id]!=null)&&!(h&&h.dead[c.id]!=null)&&!hxAway(c.id,y);}).slice(0,10);};}
+// The world map's field roster also checks historical availability.
 /* ----- the map: no war lines to beaten or conquered fronts; the Villages tab knows about the World War ----- */
 if(typeof wdStatus==='function'){var _hxSt=wdStatus;wdStatus=function(v){var r=_hxSt.apply(this,arguments);if(r[0]!=='At war'){try{var cw=wtCanon();if(cw){var m=wmEnsure(cw);if(m&&m.s&&m.s[v]!=null&&!(m.fd&&m.fd[v]))return ['At war ('+(cw.n||'World War')+')','no'];}}catch(e){}}return r;};}
 if(typeof wdMapSVG==='function'){var _hxSVG=wdMapSVG;wdMapSVG=function(){var w=wdEnsure(),keep=[];try{w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){var f=x.fronts[v];if(!f.done&&typeof wtIsConq==='function'&&wtIsConq(v)){keep.push(f);f.done='conquered';}});});}catch(e){}

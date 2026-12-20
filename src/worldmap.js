@@ -160,7 +160,7 @@ function wdPeace(x,v,k){var w=wdEnsure(),nm=vname(v),fr=x.fronts[v];fr.done=k||'
 function wdEndCheck(x){var w=wdEnsure();if(Object.keys(x.fronts).every(function(v){return x.fronts[v].done;})){w.wars=w.wars.filter(function(q){return q!==x;});wdLog('🕊️ The war that began in '+x.start+' is over.','info');}}
 /* ----- forces ----- */
 function wdFree(k){var w=wdEnsure(),used=0;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(!x.fronts[v].done)used+=x.fronts[v].dep[k]||0;});});return Math.max(0,(w.forces[k]||0)-used);}
-function wdPowerhouses(){var y=curYear();return D.chars.filter(function(c){return c.village===S.village&&(c.tier==='S'||c.tier==='A')&&charMeetable(c,y)&&charAgeIn(c,y)>=16&&!(S.killed&&S.killed[c.id]!=null);}).slice(0,10);}
+function wdPowerhouses(){return fieldRoster(S.village);}
 function wdClans(){var ks=S.kp&&S.kp.clans?Object.keys(S.kp.clans):D.clans.filter(function(c){return c.villages.some(function(x){return x.id===S.village;});}).map(function(c){return c.id;});return ks.filter(function(c){return CLAN[c]&&c!=='clanless'&&!(S.kp&&S.kp.clans&&S.kp.clans[c]&&S.kp.clans[c].def);}).slice(0,12);}
 function wdForcesHTML(){var w=wdEnsure(),f=w.forces,h='<div class="card"><b>🛡️ '+esc(vname(S.village))+' forces</b><div class="wd-f">'+['genin','chunin','jonin','anbu'].map(function(k){return '<span><b>'+f[k]+'</b> '+WD_RANK[k]+' <small>('+wdFree(k)+' free)</small></span>';}).join('')+'</div>'+
   '<div class="wd-b"><button class="chip actchip" data-wd="promote|chunin"'+(w.ap>0?'':' disabled')+'>🎖️ Promote 10 Genin → Chūnin</button><button class="chip actchip" data-wd="promote|jonin"'+(w.ap>0?'':' disabled')+'>🎖️ Promote 5 Chūnin → Jōnin</button><button class="chip actchip" data-wd="promote|anbu"'+(w.ap>0?'':' disabled')+'>🎭 2 Jōnin → ANBU</button></div><div class="muted">Kage actions left: '+w.ap+'/3. Academy graduates join every year.</div></div>';
@@ -174,8 +174,14 @@ function wdForcesHTML(){var w=wdEnsure(),f=w.forces,h='<div class="card"><b>🛡
   return h;}
 function wdFrontBar(s){s=clamp(s,0,100);var c=s>=65?'wm-w':s>=40?'wm-h':s>=20?'wm-l':'wm-c',l=s>=65?'Winning':s>=40?'Holding':s>=20?'Losing':'Collapsing';return '<div class="wm-row"><div class="wm-bar"><i class="'+c+'" style="width:'+s+'%"></i></div><span class="wm-lb '+c+'">'+l+' '+Math.round(s)+'</span></div>';}
 function wdOurPow(fr){var p=0;Object.keys(WD_W).forEach(function(k){p+=(fr.dep[k]||0)*WD_W[k];});var kp=S.kp&&S.kp.clans;fr.clans.forEach(function(c){var sup=kp&&kp[c]&&typeof kp[c].sup==='number'?kp[c].sup:50;if(kp&&kp[c]&&kp[c].def)return;p+=12+sup*0.25;});
-  fr.ph.forEach(function(id){var c=CHAR[id];p+=c&&c.tier==='S'?45:22;});if(fr.me)p+=20;return p;}
-function wdTheirPow(x,v){var n=Object.keys(x.fronts).length;return wdStr(v)*1.6/Math.max(1,Math.sqrt(n));}
+  var available=wdPowerhouses();
+  fr.ph.forEach(function(id){
+    var c=available.find(function(row){return row.id===id;});
+    if(c)p+=c.tier==='S'?45:22;
+  });if(fr.me)p+=20;return p;}
+function wdTheirPow(x,v){var n=Object.keys(x.fronts).length;var elite=fieldRoster(v).filter(function(p){return p.id.indexOf('local_')===0;}).slice(0,2);
+  var bonus=elite.reduce(function(total,p){return total+(p.tier==='S'?8:4);},0);
+  return (wdStr(v)*1.6+bonus)/Math.max(1,Math.sqrt(n));}
 function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
   if(cw)h+='<div class="card"><b>🔥 '+esc(cw.n)+'</b><div class="muted">'+esc(vname(cw.a))+' against '+cw.foes.map(vname).join(', ')+'. The Shinobi World War is fought on its own fronts (war missions and the war map).</div></div>';
   w.wars.forEach(function(x){h+='<div class="card"><b>⚔️ War since '+x.start+'</b> <span class="muted">'+(x.by==='player'?'you declared it':x.by==='ally'?'helping an ally':'declared on you')+'</span>';

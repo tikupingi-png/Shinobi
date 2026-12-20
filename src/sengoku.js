@@ -284,7 +284,7 @@ var _wsFight=fight;fight=function(spec){if(S&&S.ws&&S.ws.bl&&S.ws.bl.n>0&&spec&&
 
 /* ----- clan battles (Life-tab card) ----- */
 function wsBattle(cl,free){if(!wsOn())return;cl=cl||wsRival();if(!cl)return;if(S.age<7||RANK_IDX[S.rank]<1){toast('Too young for the battlefield.');return;}if(!free&&!useAction())return;
-  var foe=wsFoe(cl,S.age<13);WS_CUR=cl;var w=wsS();
+  var foe=wsFoe(cl,S.age<13);useClanSupport(foe);WS_CUR=cl;var w=wsS();
   stFight('Clan battle vs the '+wsName(cl),foe,foe.tier||'B',function(){w.bat++;wsRel(cl,-5);S.clanStanding=clamp((S.clanStanding||40)+3,0,100);var r=ri(200,700);S.ryo+=r;gainXP(120+S.level*6,'clan battle');addMerit(2);log('⚔️ You beat '+foe.name+' of the '+wsName(cl)+' on the battlefield. (+'+fmt(r)+' ryō from the daimyō\'s contract)','good');checkPromotions();},
     function(){injure('battle wound',1,ri(10,25));log('🩸 '+foe.name+' of the '+wsName(cl)+' beat you. Your clanmates drag you back to camp.','bad');});}
 function wsClansHTML(){var y=curYear(),h='<div class="muted">Year '+y+' · '+esc(vname(S.village))+'</div>';var by={};Object.keys(WS_CL).forEach(function(k){var e=WS_CL[k],hid=wsHeadId(k,y);if(!hid&&!(k===S.clan&&khIsHead()))return;(by[e[1]]=by[e[1]]||[]).push(k);});

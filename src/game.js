@@ -92,7 +92,7 @@ var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,2],char_naori_uchiha:[
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
  char_jiraiya:[25,76],char_orochimaru:[25,999],char_hanzo_ame:[5,63],char_kitsuchi:[29,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
  char_ishikawa_tsuchikage:[-48,20],char_mu_tsuchikage:[-16,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[68,999], // p2d: Iwa Tsuchikage
- char_kisame_hoshigaki:[48,77],char_neji_hyuga:[59,78],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[38,999],
+ char_kisame_hoshigaki:[48,77],char_neji_hyuga:[61,78],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[38,999],
  char_a_yotsuki:[28,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,78],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
  char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,78],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[35,999],char_hana_inuzuka:[55,999],
  char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[55,74],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[59,74],
@@ -1068,7 +1068,7 @@ function peopleLists(){var yr=curYear(),alive=D.chars.filter(function(x){return 
   return {alive:alive,list:list,known:alive.filter(function(x){return isMet(x);}),unknown:alive.filter(function(x){return !isMet(x);})};}
 function metLine(x){var n=S.npc[x.id];return n&&n.mt?'Met: '+n.mt.how+', Year '+n.mt.y:(isVillageKage(x)?'Your village’s '+kageOf(S.village,curYear()).title:'');}
 function peopleTab(){
-  var c=CLAN[S.clan], h='<h2>👥 People</h2><h3>Family</h3>';
+  var c=CLAN[S.clan], h='<h2>👥 People</h2>'+generationHTML()+powerhouseHTML()+'<h3>Family</h3>';
   S.family.forEach(function(f){if(f.age<0)return;var fc=socCardFace('f',f);h+='<div class="card pcard">'+fc.face+'<div class="grow"><b>'+esc(f.name)+'</b> <span class="muted">'+f.role+' · '+(f.alive?'age '+f.age:'deceased')+(f.mk?' · Mangekyō'+MKU.famTag(f):'')+(f.canon?' · canon':'')+'</span>'+(f.spouse?'<div class="muted">⚭ married to '+esc(f.spouse.name)+' ('+esc(cname(f.spouse.clan))+')</div>':'')+'<div>'+fc.chip+'</div>'+relBar(f.rel)+(S.alive&&f.alive&&S.age>=4?'<button class="chip actchip" data-a="soc" data-g="f|'+f.id+'">💬 Interact</button>':'')+'</div></div>';});
   h+=famPeopleHTML();
   h+='<h3>Clan relations</h3><div class="card">';
@@ -1106,8 +1106,8 @@ var birthGroups = {
   ww1: [[16,'War children'],[5,'Hiruzen'],[20,'Sakumo'],[24,'Tsunade, Jiraiya & Orochimaru']],
   ww2: [[24,'Tsunade, Jiraiya & Orochimaru'],[30,'Fugaku'],[37,'Minato & Kushina']],
   war3: [[52,'Shisui'],[37,'Minato & Kushina'],[48,'Kakashi, Obito & Rin']],
-  mass: [[58,'Itachi & Neji'],[52,'Shisui'],[62,'Sasuke & Naruto']],
-  naruto: [[62,'Naruto, Sasuke & Hinata'],[59,'Neji & Haku'],[68,'Konohamaru']]
+  mass: [[57,'Itachi'],[61,'Neji'],[52,'Shisui'],[62,'Sasuke & Naruto']],
+  naruto: [[62,'Naruto, Sasuke & Hinata'],[61,'Neji'],[59,'Haku'],[68,'Konohamaru']]
 };
 function configureBirthGroup(){
   var era=$('c-era'), group=$('c-generation'), note=$('c-generation-note');
@@ -1188,5 +1188,128 @@ window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};
 window.ShinobiLife.allycard=window.NPC_CARD;window.ShinobiLife.gmap=window.GW_API;
 window.ShinobiLife.jf={missing:famMissing,block:famBlock,reward:jfReward,migrate:jfMigrate,pairs:JF_PAIRS,rx:JF_RX,groups:jfGroups};
+
+// Per-life records use birth years so a visit to a distant village never resets a peer's age.
+function localShinobi(v){
+  var all=S.localShinobi||(S.localShinobi={});
+  if(!all[v]){
+    var families=D.clans.filter(function(c){
+      return c.id!=='clanless'&&c.villages.some(function(x){return x.id===v;});
+    });
+    var seed=Array.from(v+S.name+S.by).reduce(function(n,c){return (n*31+c.charCodeAt(0))>>>0;},7);
+    var women='Sayuri Hinako Fumika Chisato Kiyomi Nanase Suzune Mariko Akane Ritsuka Koharu Ayame Shizuka Sumire Yuzuki Tomoe Hiyori Mizuki Rina Kaori'.split(' ');
+    var men='Kensuke Ryohei Haruto Satoru Daigo Tetsuya Issei Naoki Shoma Hayato'.split(' ');
+    var surname='Kawase Fujita Amamiya Morioka Sakurai Kirino Arakawa Mizuno Kondo Hoshino'.split(' ');
+    all[v]=[0,-1,1,0,-1,1,-22,-12,-6].map(function(offset,i){
+      var female=i<3||i===6||i===8;
+      var names=female?women:men;
+      var clan=families.length?families[(seed+i)%families.length].id:'clanless';
+      var blood={},stats={};
+      if(clan!=='clanless')blood[clan]=100;
+      STATS.forEach(function(k,j){stats[k]=25+(seed+i*7+j*11)%25;});
+      var last=clan==='clanless'?surname[(seed+i)%surname.length]:cname(clan);
+      return {id:'local_'+v+'_'+i,name:names[(seed+i)%names.length]+' '+last,
+        village:v,clan:clan,sex:female?'f':'m',born:S.by+offset,alive:true,
+        blood:blood,purity:clan==='clanless'?0:100,stats:stats,traits:[],kg:[],
+        pers:['kind','witty','serious','loyal'][i%4],rel:0,status:'none',tier:i===6?'S':'A'};
+    });
+  }
+  return all[v].map(function(p){
+    if(S.partner&&S.partner.id===p.id){
+      p.alive=S.partner.alive;
+      p.rel=S.partner.rel;
+      return S.partner;
+    }
+    p.age=curYear()-p.born;
+    return p;
+  });
+}
+function fieldAvailable(id){
+  var history=hxS();
+  return !(history&&history.dead[id]!=null)&&!hxAway(id,curYear())&&!(S.killed&&S.killed[id]!=null)&&!(S.passed&&S.passed[id]!=null&&S.passed[id]<=curYear())&&
+    !(S.captives||[]).some(function(p){return !p.gone&&(p.id===id||p.cid===id);});
+}
+function fieldRoster(v){
+  var rows=[],seen=new Set();
+  function add(id,name,age,tier,role){
+    if(!id||age==null||age<18||age>85||seen.has(id)||!fieldAvailable(id)||id===S.canonId)return;
+    seen.add(id);
+    rows.push({id:id,name:name,tier:tier,role:role,age:age});
+  }
+  if(v===S.village){
+    (S.family||[]).concat(S.partner||[]).forEach(function(f){
+      if(!f.alive||f.charId&&!fieldAvailable(f.charId)||f.village&&f.village!==v||f.charId&&!canonAlive(f.charId,curYear()))return;
+      add(f.charId||f.id,f.name,f.age,(CHAR[f.charId]||{}).tier==='S'?'S':'A',f.role||'Family');
+    });
+    if(S.clan!=='clanless')cbRows().filter(function(p){
+      return /^r\d+$/.test(p.id)&&['Mentor','Guard','Scout'].includes(p.role)&&p.age<=65;
+    }).slice(0,4).forEach(function(p){add(p.id,p.name,p.age,'A',p.role);});
+  }
+  D.chars.forEach(function(c){
+    if((wsOn()?c.clan===S.clan:c.village===v)&&['A','S'].includes(c.tier)&&charMeetable(c,curYear())&&
+      !(S.family||[]).some(function(f){return f.charId===c.id&&!f.alive;}))
+      add(c.id,c.name,charAgeIn(c,curYear()),c.tier,'Shinobi');
+  });
+  localShinobi(v).forEach(function(p){
+    if(p.alive&&(!wsOn()||p.clan===S.clan))add(p.id,p.name,p.age,p.tier,'Local shinobi');
+  });
+  return rows;
+}
+function generationHTML(){
+  var peers=localShinobi(S.village).slice(0,6).filter(function(p){
+    return p.alive&&p.age>=0&&fieldAvailable(p.id)&&(!S.partner||p.id!==S.partner.id);
+  });
+  return '<details class="card"><summary>My generation · '+peers.length+'</summary>'+peers.map(function(p){
+    var date=!hasPartner()&&p.sex!==S.sex&&r154Eligible(p)&&p.rel>=30;
+    return '<div class="card"><b>'+esc(p.name)+'</b> · '+p.age+' · '+(p.sex==='f'?'Female':'Male')+
+      '<div class="muted">'+esc(p.pers)+' · Bond '+p.rel+'</div>'+
+      (S.age>=6&&S.alive?'<button class="chip actchip" data-peer165="'+p.id+'">Spend time</button>':'')+
+      (date?'<button class="chip actchip" data-date165="'+p.id+'">Ask out</button>':'')+'</div>';
+  }).join('')+'</details>';
+}
+function powerhouseHTML(){
+  var views=wsOn()?[S.village]:[S.village].concat(wdVillages());
+  return '<h3>Powerhouses</h3>'+views.map(function(v){
+    var home=v===S.village;
+    var list=fieldRoster(v);
+    return '<details class="card"><summary>'+esc(wsOn()?cname(S.clan)+' clan':vname(v))+' · '+list.length+'</summary>'+
+      (home?(wsOn()?'<p class="muted">Choose one ally for your next clan battle. A rank lowers enemy level by 2, S rank by 4.</p>':'<p class="muted">The Kage assigns fighters under World map → Forces.</p>'):'')+
+      list.map(function(p){
+        return '<p><b>'+esc(p.name)+'</b> · '+p.tier+' · '+esc(p.role)+' · '+p.age+
+          (wsOn()&&home&&S.alive?'<button class="chip actchip" data-field165="'+esc(p.id)+'">'+(S.support165===p.id?'Recall':'Deploy')+'</button>':'')+'</p>';
+      }).join('')+'</details>';
+  }).join('');
+}
+function useClanSupport(foe){
+  if(!S.support165)return;
+  var ally=fieldRoster(S.village).find(function(p){return p.id===S.support165;});
+  delete S.support165;
+  if(!ally)return;
+  foe.lv=Math.max(1,foe.lv-(ally.tier==='S'?4:2));
+  log(ally.name+' joined your clan battle and weakened the opposition.','good');
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
+  if(!S||!S.alive||modalOn||!e.target.closest)return;
+  var b=e.target.closest('[data-peer165],[data-date165],[data-field165]');
+  if(!b)return;
+  var id=b.getAttribute('data-field165');
+  if(id&&wsOn()){
+    if(!fieldRoster(S.village).some(function(p){return p.id===id;}))return;
+    S.support165=S.support165===id?null:id;
+  }else{
+    var date=b.getAttribute('data-date165');
+    var p=localShinobi(S.village).find(function(x){return x.id===(date||b.getAttribute('data-peer165'));});
+    if(!p||!p.alive||!fieldAvailable(p.id)||S.age<6)return;
+    if(date){
+      if(p.rel>=30&&p.sex!==S.sex&&r154Eligible(p))r154Start(Object.assign({},p));
+      return;
+    }
+    if(!useRel())return;
+    p.rel=Math.min(100,p.rel+15);
+    log('You spent time with '+p.name+'. Bond '+p.rel+'.','good');
+  }
+  save();render();
+});
+
 boot();
 })();
