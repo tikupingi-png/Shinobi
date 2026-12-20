@@ -113,8 +113,8 @@ assert(deadHtml.includes(' dead"'), 'deadHtml dead class');
 
 // 7. Verify bundled index.html contains portraits module + QOL_VER 0.5.174
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-assert(indexHtml.includes("QOL_VER='0.5.174'"), 'index.html has QOL_VER 0.5.174');
+assert(/QOL_VER='0\.5\.(17[4-9]|1[89]\d|[2-9]\d\d)'/.test(indexHtml), 'index.html has QOL_VER >= 0.5.174');
 assert(indexHtml.includes('window._portraitFor = portraitFor;'), 'index.html has bundled portraits.js');
 assert(indexHtml.includes('portraitFor:function('), 'index.html exposes ShinobiLife.portraitFor');
 
-console.log('PASS smoke-portraits: 100/100 portraits verified, 14 era-variant rules verified, non-canon clean, index.html v0.5.174 OK');
+console.log('PASS smoke-portraits: 100/100 portraits verified, 14 era-variant rules verified, non-canon clean, index.html OK');

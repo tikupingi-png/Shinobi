@@ -385,7 +385,7 @@ function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GW
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();
   var sid=(S.name||'')+'|'+S.by+'|'+(S.clan||'')+'|'+(S.village||'');if(!GWV.inited||GWV.sid!==sid){GWV.inited=1;GWV.sid=sid;GWV.sel=null;GWV.flash=null;gwReset(false);}
   gwRecolor();
-  document.getElementById('gw-ttl').textContent='🗺️ '+(gwWS()?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(typeof wdIsKage==='function'&&wdIsKage())?'':'none';
+  var isWs=gwWS();document.getElementById('gw-ttl').textContent='🗺️ '+(isWs?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(!isWs&&typeof wdIsKage==='function'&&wdIsKage())?'':'none';Array.prototype.forEach.call(ov.querySelectorAll('[data-gwt="rel"],[data-gwt="war"]'),function(b){b.style.display=isWs?'none':'';});
   if(focus&&GW.byId[focus]){GWV.sel=focus;var t=GW.byId[focus];GWV.s=gwClampS(Math.max(GWV.s,GWV.fit*2.6));GWV.ox=GWV.cw/2-t.cx*GWV.s;GWV.oy=GWV.ch*0.36-t.cy*GWV.s;gwClampO();}
   gwSheet();GWV.dirty=2;if(!GWV.raf)GWV.raf=requestAnimationFrame(gwLoop);}
 function gwClose(keepQ){var ov=document.getElementById('gw-ov');if(ov)ov.classList.remove('on');GWV.open=false;GWV.anim=null;if(!keepQ){if(typeof modalQ!=='undefined'&&modalQ.length&&!modalOn)nextModal();try{render();}catch(e){}}}

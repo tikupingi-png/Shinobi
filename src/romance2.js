@@ -32,7 +32,7 @@ function rxBlock(x){var s=rxSteps(x);for(var i=0;i<s.length;i++){if(!s[i][0]&&i<
 function rxPropChance(n){return clamp(0.4+(n.rel||0)/150+(n.dates||0)*0.04,0.3,0.97);}
 function rxRomanceHTML(x){var n=npc(x.id),nm=x.name.split(' ')[0];
   if(sexOf(x)===S.sex)return '<div class="card muted" style="margin-top:8px">🤝 With '+esc(nm)+' it can only be friendship (romance is only with the opposite sex here).</div>';
-  var st=rxSteps(x),blk=rxBlock(x),canDate=!blk&&(n.rel||0)>=RX_DATE&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=false&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&relLeft()>0,canFlirt=!blk&&relLeft()>0;
+  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=(datingMe?r154Ready(S.partner):!blk&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&(n.dates||0)>=1)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
   var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → married (they move in with you).'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
     st.map(function(q){return '<div>'+(q[0]?'✅':'❌')+' '+esc(q[1])+'</div>';}).join('')+'</div><div class="soc-g">'+
     '<button class="btn soc-b" data-rx="flirt"'+(canFlirt?'':' disabled')+'>💘 Flirt<small>1 talk</small></button>'+

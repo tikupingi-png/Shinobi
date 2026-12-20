@@ -26,10 +26,10 @@ function r154Parent(s,k){
 courtable=function(x){return !!(x&&!hasPartner()&&r154Free(x)&&r154Peer(rxAge(x)));};
 rxSteps=function(x){
   var a=rxAge(x),n=npc(x.id);
-  return [[!!isMet(x),'Introduced'],[!!r154Free(x),'Available and unrelated'],[!hasPartner(),'Single'],
-    [r154Peer(a),'Ages '+S.age+' and '+a+' · teens 13–17 within two years, or adults within '+RX_GAP+' years'],
+  return [[!!isMet(x),'You have met'],[!!r154Free(x),'Available and unrelated'],[!hasPartner(),'Single'],
+    [r154Peer(a),'Age gap ok (ages '+S.age+' and '+a+' · teens 13–17 within two years, or adults within '+RX_GAP+' years)'],
     [S.alive,'Able to meet'],[n.rel>=RX_DATE,'First date · bond '+n.rel+'/'+RX_DATE],
-    [false,'Date first. Propose from People → Partner once both are 18+ with bond 60.']];
+    [!!(rxSpouseOf(x.id)&&r154Ready(S.partner)),'Date first. Propose once both are 18+ with bond 60.']];
 };
 function r154Start(p){
   if(hasPartner()||!r154Eligible(p)||!useRel())return false;
@@ -37,16 +37,45 @@ function r154Start(p){
   S.partner=p;S.cands=[];rxSync();log('You and '+p.name+' started dating.','good');save();render();return true;
 }
 rxDate=function(id){
-  var x=CHAR[id];if(!x||rxBlock(x)||!courtable(x)||npc(id).rel<RX_DATE||relLeft()<1)return false;
+  var x=CHAR[id];if(!x||relLeft()<1)return false;
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){
+    if(!r154Eligible(S.partner))return false;
+    if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return false;}
+    rxNight();npc(id).dates=S.partner.dates||1;return true;
+  }
+  if(rxBlock(x)||!courtable(x)||npc(id).rel<RX_DATE)return false;
   if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return false;}
   S.ryo-=RX_DATE_COST;
   _clCourt(id);
   if(!rxSpouseOf(id)){S.ryo+=RX_DATE_COST;return false;}
-  var p=S.partner;p.rel=clamp(p.rel+8,0,100);p.role='Dating';npc(id).dates=1;rxSync();
+  var p=S.partner;p.rel=clamp(p.rel+8,0,100);p.role='Dating';p.dates=Math.max(1,p.dates||1);npc(id).dates=p.dates;rxSync();
   log('You watched the lantern festival together. Bond +8.','good');save();render();return true;
 };
-courtChar=rxDate;
-rxPropose=function(id){if(rxSpouseOf(id)&&r154Ready(S.partner))propose();};
+courtChar=function(id){
+  var x=CHAR[id],n=x&&npc(id);
+  if(!x||!isMet(x)||!r154Free(x)||!r154Peer(rxAge(x))||relLeft()<1)return false;
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){
+    if(r154Ready(S.partner)){propose();return !!(S.partner&&S.partner.status==='married');}
+    return rxDate(id);
+  }
+  if(hasPartner())return false;
+  if(S.age>=18&&rxAge(x)>=18&&(n.rel||0)>=RX_PROP){
+    if(R()<clamp(0.35+n.rel/150,0.3,0.95)){
+      _clCourt(id);
+      if(!rxSpouseOf(id))return false;
+      var p=S.partner;p.dates=Math.max(1,p.dates||1);p.rel=Math.max(RX_PROP,n.rel||RX_PROP);
+      marry(true);
+      if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}
+      rxSync();save();render();return p.status==='married';
+    }
+    n.rel=clamp(n.rel-10,0,100);log('💔 '+x.name+' said not yet.','bad');save();render();return false;
+  }
+  return rxDate(id);
+};
+rxPropose=function(id){
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){S.partner.rel=Math.max(S.partner.rel||0,(npc(id).rel||0));if(r154Ready(S.partner)){propose();return;}}
+  if(!hasPartner()){var x=CHAR[id];if(x&&courtable(x)&&isMet(x)&&S.age>=18&&rxAge(x)>=18&&(npc(id).rel||0)>=RX_PROP)courtChar(id);}
+};
 var r154Propose=propose;
 propose=function(){if(!r154Ready(S.partner))return;var p=S.partner;r154Propose();if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}rxSync();save();render();};
 function r154End(status){

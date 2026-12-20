@@ -51,7 +51,7 @@ function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$(
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
-  if(S){var pc=document.createElement('div');pc.className='mn-who';pc.innerHTML='<b>'+esc(S.name)+'</b><span>'+esc(rankTitle())+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+' · Age '+S.age+'</span>';out.appendChild(pc);}
+  if(S){var pc=document.createElement('div');pc.className='mn-who';var loc=(window.WS&&WS.active()&&typeof WS_LAND!=='undefined'&&WS_LAND[S.village])||vname(S.village);pc.innerHTML='<b>'+esc(S.name)+'</b><span>'+esc(rankTitle())+' · '+esc(cname(S.clan))+' · '+esc(loc)+' · Age '+S.age+'</span>';out.appendChild(pc);}
   function sec(t,btns){if(!btns.length)return;var s=document.createElement('div');s.className='mn-sec';s.innerHTML='<div class="mn-st">'+t+'</div>';
     btns.forEach(function(b){b.classList.add('mn-it');s.appendChild(b);});out.appendChild(s);}
   SEC.forEach(function(x){var bs=[];x[2].forEach(function(id){var b=$(id);if(b){bs.push(b);used[id]=1;}});sec(x[1],bs);});

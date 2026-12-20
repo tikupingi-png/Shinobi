@@ -74,7 +74,14 @@ var _socNL=newLife; newLife=function(o){var r=_socNL.apply(this,arguments);try{s
 /* ----- clan marriage alliance (Kage court) creates a real, visible spouse ----- */
 function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
-  if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);return S.partner.name;}
+  if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);if(S.partner.node&&S.tree[S.partner.node]){S.tree[S.partner.node].charId=S.partner.charId;S.tree[S.partner.node].sex=S.partner.sex;}if(typeof rxSync==='function')rxSync();return S.partner.name;}
+  if(S.age>=18&&(!hasPartner()||S.partner.status!=='married')){
+    if(S.partner&&S.partner.alive&&S.partner.status==='dating'){r154End('dating');}
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var gap=(typeof RX_GAP==='number'?RX_GAP:20);
+    var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-gap),maxAge:S.age+gap,excludeIds:famIds})):null;
+    var p=genCandidate();p.clan=cl;p.sex=sx;p.name=cc?cc.name:(nameFor(sx)+' '+c.name);if(cc){p.charId=cc.id;p.canon=1;p.kg=(cc.kg||[]).slice();}else{delete p.charId;delete p.canon;}p.village=(cc&&cc.village)||(c.villages[0]||{}).id||S.village;p.blood={};p.blood[cl]=100;p.purity=100;p.age=(cc&&charAgeIn(cc,curYear()))||clamp(S.age+ri(-6,3),18,Math.max(60,S.age+3));p.rel=Math.max(60,cc&&S.npc&&S.npc[cc.id]?S.npc[cc.id].rel||60:60);p.dates=1;p.since=curYear();p.status='dating';p.pers=pickA(['dutiful','proud','gentle','reserved','fierce']);p.alliance=cl;
+    S.partner=p;S.cands=[];marry(true);if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}if(typeof rxSync==='function')rxSync();log('💍 For the alliance you married '+p.name+' of the '+c.name+' clan. You can find them under People → Partner and in your family tree.','good');return p.name;}
   var rel=S.kids.filter(function(k){return k.alive&&k.age>=18&&!k.spouse;})[0]||S.family.filter(function(f){return f.alive&&f.sib&&f.age>=18&&!f.spouse;})[0];
   if(rel){var sx2=sexOf(rel)==='f'?'m':'f',famIds2=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var cc2=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx2,minAge:Math.max(18,rel.age-12),maxAge:rel.age+12,excludeIds:famIds2})||pickCanon({clan:cl,sex:sx2,minAge:18,excludeIds:famIds2})):null;

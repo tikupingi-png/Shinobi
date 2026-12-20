@@ -273,7 +273,7 @@ function autoResolve(c){var g=0;while(!c.over&&g++<80)step(c,aiPick(c,c.p,c.e,tr
 function finish(c,res){
   if(c.over)return c;
   c.over=true;c.res=res; var p=c.p,e=c.e,sp=c.spec;
-  S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
+  S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind&&!c._msBlindRolled){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
   var lost=Math.max(0,p.start-p.hp)/p.maxhp, hl=Math.round(lost*40);
   var out=[],xp=0;
   if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar){S.kills++;}}

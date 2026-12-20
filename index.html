@@ -2815,7 +2815,7 @@ function autoResolve(c){var g=0;while(!c.over&&g++<80)step(c,aiPick(c,c.p,c.e,tr
 function finish(c,res){
   if(c.over)return c;
   c.over=true;c.res=res; var p=c.p,e=c.e,sp=c.spec;
-  S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
+  S.strain=Math.min(100,Math.round(p.strain)); if(S.strain>=100&&hasKG('kg_sharingan')&&!hasKG('kg_eternal_mangekyo_sharingan')&&!S.blind&&!c._msBlindRolled){S.blind=true;log('🌑 Your eyes give out mid-fight. You are blind.','bad');}
   var lost=Math.max(0,p.start-p.hp)/p.maxhp, hl=Math.round(lost*40);
   var out=[],xp=0;
   if(res==='win'){S.combats.w++;xp=Math.round((20+e.lv*3)*(c.spar?0.6:1));gainXP(xp);S.rep+=c.spar?1:2;out.push('Victory! +'+xp+' XP.');if(c.lethal&&!c.spar){S.kills++;}}
@@ -7766,7 +7766,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.174';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.175';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8185,7 +8185,14 @@ var _socNL=newLife; newLife=function(o){var r=_socNL.apply(this,arguments);try{s
 /* ----- clan marriage alliance (Kage court) creates a real, visible spouse ----- */
 function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
-  if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);return S.partner.name;}
+  if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);if(S.partner.node&&S.tree[S.partner.node]){S.tree[S.partner.node].charId=S.partner.charId;S.tree[S.partner.node].sex=S.partner.sex;}if(typeof rxSync==='function')rxSync();return S.partner.name;}
+  if(S.age>=18&&(!hasPartner()||S.partner.status!=='married')){
+    if(S.partner&&S.partner.alive&&S.partner.status==='dating'){r154End('dating');}
+    var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
+    var gap=(typeof RX_GAP==='number'?RX_GAP:20);
+    var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-gap),maxAge:S.age+gap,excludeIds:famIds})):null;
+    var p=genCandidate();p.clan=cl;p.sex=sx;p.name=cc?cc.name:(nameFor(sx)+' '+c.name);if(cc){p.charId=cc.id;p.canon=1;p.kg=(cc.kg||[]).slice();}else{delete p.charId;delete p.canon;}p.village=(cc&&cc.village)||(c.villages[0]||{}).id||S.village;p.blood={};p.blood[cl]=100;p.purity=100;p.age=(cc&&charAgeIn(cc,curYear()))||clamp(S.age+ri(-6,3),18,Math.max(60,S.age+3));p.rel=Math.max(60,cc&&S.npc&&S.npc[cc.id]?S.npc[cc.id].rel||60:60);p.dates=1;p.since=curYear();p.status='dating';p.pers=pickA(['dutiful','proud','gentle','reserved','fierce']);p.alliance=cl;
+    S.partner=p;S.cands=[];marry(true);if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}if(typeof rxSync==='function')rxSync();log('💍 For the alliance you married '+p.name+' of the '+c.name+' clan. You can find them under People → Partner and in your family tree.','good');return p.name;}
   var rel=S.kids.filter(function(k){return k.alive&&k.age>=18&&!k.spouse;})[0]||S.family.filter(function(f){return f.alive&&f.sib&&f.age>=18&&!f.spouse;})[0];
   if(rel){var sx2=sexOf(rel)==='f'?'m':'f',famIds2=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var cc2=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx2,minAge:Math.max(18,rel.age-12),maxAge:rel.age+12,excludeIds:famIds2})||pickCanon({clan:cl,sex:sx2,minAge:18,excludeIds:famIds2})):null;
@@ -8321,7 +8328,7 @@ function wdRegionInfo(id){var w=wdEnsure(),r=WR.filter(function(x){return x[0]==
   return '<div class="card"><b>'+(cur&&cur[1]!==r[1]?esc(cur[1])+' Province</b> <span class="muted">in '+esc(r[1])+'</span>':esc(r[1])+'</b>')+' <span class="chip">'+(WR_TER[r[4]]||'')+' '+r[4]+'</span><div class="muted">Land of '+esc(r[2])+' · held by '+(o==='none'?(r[0]==='uzu'?'nobody (ruins)':'no hidden village (independent land)'):esc(vname(o)))+(o===S.village?' (your village)':'')+(r[3]!==o?' · originally '+esc(vname(r[3])):'')+'</div>'+(st?'<div class="muted">Relations: <span class="chip '+st[1]+'">'+st[0]+'</span> '+Math.round(wdRel(o))+'</div>':'')+(pv.length>1?'<div class="muted">Provinces: '+pv.map(function(q){return esc(q[1]);}).join(' · ')+'</div>':'')+'</div>';}
 function wdTabsHTML(t){var tabs=[['map','🗺️ Map'],['rel','🤝 Villages'],['war','⚔️ Wars']];if(wdIsKage())tabs.push(['forces','🛡️ Forces']);return '<div class="cb-tabs">'+tabs.map(function(x){return '<button class="cb-tab'+(t===x[0]?' on':'')+'" data-wdt="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 var WDV={t:'map',sel:null};
-function worldModal(t){wdEnsure();WDV.t=t||WDV.t||'map';modalOn=true;wdDraw();}
+function worldModal(t){if(!HEADLESS&&typeof wsOn==='function'&&wsOn()&&typeof gwOpen==='function'){gwOpen();return;}wdEnsure();WDV.t=t||WDV.t||'map';modalOn=true;wdDraw();}
 function wdDraw(){
   var w=wdEnsure(),t=WDV.t,h='<h3>🗺️ The shinobi world · Year '+curYear()+'</h3>'+wdTabsHTML(t);
   if(t==='map'){h+=wdMapSVG(WDV.sel)+'<div class="wd-leg">'+Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;}).map(function(v){return '<span><i style="background:'+WR_COL[v]+'"></i>'+esc((VILLAGES[v]||{}).s||v)+' '+wdRegionsOf(v).length+'</span>';}).join('')+'<span><i style="background:#ff8a1a;border-radius:50%"></i>hidden village</span><span><i style="background:#e0203a"></i>your wars</span><span><i style="background:#f0a020"></i>other wars</span><span><i style="background:#ff6a1a"></i>World War</span></div>'+(WDV.sel?wdRegionInfo(WDV.sel):'<div class="muted">Tap a region for details.</div>');}
@@ -10795,6 +10802,18 @@ var SL_FE={tq_uzumaki_chakra_chains:0.75,tq_tr_shimura_reverse_four_symbols_seal
 var SL_KIND={tq_swift_instant:'kill',tq_kamizuru_death_sting:'kill',tq_chinoike_heart_strike:'kill',tq_otsutsuki_soul_removal:'kill',
   tq_rinne_sharingan_infinite:'mind',tq_tr_uchiha_eternal_tsukuyomi:'mind',tq_kurama_endless_dream:'mind',tq_lib_gen_infinite_corridor:'mind',
   tq_crystal_prison:'hold',tq_nara_shadow_sovereign:'hold',tq_otsutsuki_planetary_devastation:'hold',tq_rinne_sharingan_chibaku:'hold'};
+(function(){
+  var reg=[
+    ['tq_tr_uchiha_susanoo_totsuka_blade',['ems','Susanoo: Totsuka Blade','S','t','sealed'],'kg_eternal_mangekyo_sharingan'],
+    ['tq_tr_uchiha_eternal_tsukuyomi',['ems','Eternal Tsukuyomi','A','g'],'kg_eternal_mangekyo_sharingan'],
+    ['tq_tr_uchiha_unfading_amaterasu',['ems','Unfading Amaterasu','A','t','burning'],'kg_eternal_mangekyo_sharingan']
+  ];
+  reg.forEach(function(x){
+    if(D&&D.techs&&!D.techs[x[0]]){
+      D.techs[x[0]]=typeof trTech==='function'?trTech(x[1],x[2]):{n:x[1][1],r:x[1][2],t:'mangekyo',na:null,c:x[1][2]==='S'?36:24,cd:x[1][2]==='S'?4:3,e:[{k:'d',p:x[1][2]==='S'?1190:850,s:x[1][3]==='g'?'genjutsu':'ninjutsu'}],p:x[1][2]==='S'?1190:850,g:'off',cl:'canon-style',o:0,x:1,d:x[1][1]+'.'};
+    }
+  });
+})();
 Object.keys(SL_FE).forEach(function(k){FIGHT_END[k]=SL_FE[k];});
 var SL_REVERSE={tq_tr_shimura_reverse_four_symbols_sealing:0.4}; // share of the user's max HP the seal costs
 /* cripples: p = chance when it lands; effects last until the fight ends */
@@ -12002,7 +12021,7 @@ function rxBlock(x){var s=rxSteps(x);for(var i=0;i<s.length;i++){if(!s[i][0]&&i<
 function rxPropChance(n){return clamp(0.4+(n.rel||0)/150+(n.dates||0)*0.04,0.3,0.97);}
 function rxRomanceHTML(x){var n=npc(x.id),nm=x.name.split(' ')[0];
   if(sexOf(x)===S.sex)return '<div class="card muted" style="margin-top:8px">🤝 With '+esc(nm)+' it can only be friendship (romance is only with the opposite sex here).</div>';
-  var st=rxSteps(x),blk=rxBlock(x),canDate=!blk&&(n.rel||0)>=RX_DATE&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=false&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&relLeft()>0,canFlirt=!blk&&relLeft()>0;
+  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=(datingMe?r154Ready(S.partner):!blk&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&(n.dates||0)>=1)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
   var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → married (they move in with you).'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
     st.map(function(q){return '<div>'+(q[0]?'✅':'❌')+' '+esc(q[1])+'</div>';}).join('')+'</div><div class="soc-g">'+
     '<button class="btn soc-b" data-rx="flirt"'+(canFlirt?'':' disabled')+'>💘 Flirt<small>1 talk</small></button>'+
@@ -12321,7 +12340,7 @@ function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$(
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
-  if(S){var pc=document.createElement('div');pc.className='mn-who';pc.innerHTML='<b>'+esc(S.name)+'</b><span>'+esc(rankTitle())+' · '+esc(cname(S.clan))+' · '+esc(vname(S.village))+' · Age '+S.age+'</span>';out.appendChild(pc);}
+  if(S){var pc=document.createElement('div');pc.className='mn-who';var loc=(window.WS&&WS.active()&&typeof WS_LAND!=='undefined'&&WS_LAND[S.village])||vname(S.village);pc.innerHTML='<b>'+esc(S.name)+'</b><span>'+esc(rankTitle())+' · '+esc(cname(S.clan))+' · '+esc(loc)+' · Age '+S.age+'</span>';out.appendChild(pc);}
   function sec(t,btns){if(!btns.length)return;var s=document.createElement('div');s.className='mn-sec';s.innerHTML='<div class="mn-st">'+t+'</div>';
     btns.forEach(function(b){b.classList.add('mn-it');s.appendChild(b);});out.appendChild(s);}
   SEC.forEach(function(x){var bs=[];x[2].forEach(function(id){var b=$(id);if(b){bs.push(b);used[id]=1;}});sec(x[1],bs);});
@@ -12562,6 +12581,7 @@ var _msDo=doAction;doAction=function(c,f,o,act){
   }
   try{
     if(f&&f.isP&&S&&isEye&&!hasKG(MS_EMS)&&!S.blind&&f.strain>65){
+      if(c)c._msBlindRolled=true;
       var actAb=act==='eye:L'?(S.mk.L&&S.mk.L.ab):act==='eye:R'?(S.mk.R&&S.mk.R.ab):act==='eye:sus'?'susanoo':act==='eye:i'?S.mk.u2:null;
       var risk=typeof mkuRisk==='function'?mkuRisk(f.strain,actAb):clamp((f.strain-65)/140,0,0.38);
       if(R()<risk){
@@ -19290,7 +19310,7 @@ function gwTap(x,y){var t=gwNearest((x-GWV.ox)/GWV.s,(y-GWV.oy)/GWV.s);if(!t){GW
 function gwOpen(focus){if(HEADLESS||!S)return;gwBuild();gwUI();gwEnsure();var ov=document.getElementById('gw-ov');ov.classList.add('on');GWV.open=true;gwSize();gwGeo();
   var sid=(S.name||'')+'|'+S.by+'|'+(S.clan||'')+'|'+(S.village||'');if(!GWV.inited||GWV.sid!==sid){GWV.inited=1;GWV.sid=sid;GWV.sel=null;GWV.flash=null;gwReset(false);}
   gwRecolor();
-  document.getElementById('gw-ttl').textContent='🗺️ '+(gwWS()?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(typeof wdIsKage==='function'&&wdIsKage())?'':'none';
+  var isWs=gwWS();document.getElementById('gw-ttl').textContent='🗺️ '+(isWs?'Warring States clans':curYear()<=12?'Founding era':'Villages & nations')+' · Year '+curYear();var fb=document.getElementById('gw-forces');if(fb)fb.style.display=(!isWs&&typeof wdIsKage==='function'&&wdIsKage())?'':'none';Array.prototype.forEach.call(ov.querySelectorAll('[data-gwt="rel"],[data-gwt="war"]'),function(b){b.style.display=isWs?'none':'';});
   if(focus&&GW.byId[focus]){GWV.sel=focus;var t=GW.byId[focus];GWV.s=gwClampS(Math.max(GWV.s,GWV.fit*2.6));GWV.ox=GWV.cw/2-t.cx*GWV.s;GWV.oy=GWV.ch*0.36-t.cy*GWV.s;gwClampO();}
   gwSheet();GWV.dirty=2;if(!GWV.raf)GWV.raf=requestAnimationFrame(gwLoop);}
 function gwClose(keepQ){var ov=document.getElementById('gw-ov');if(ov)ov.classList.remove('on');GWV.open=false;GWV.anim=null;if(!keepQ){if(typeof modalQ!=='undefined'&&modalQ.length&&!modalOn)nextModal();try{render();}catch(e){}}}
@@ -23149,10 +23169,10 @@ function r154Parent(s,k){
 courtable=function(x){return !!(x&&!hasPartner()&&r154Free(x)&&r154Peer(rxAge(x)));};
 rxSteps=function(x){
   var a=rxAge(x),n=npc(x.id);
-  return [[!!isMet(x),'Introduced'],[!!r154Free(x),'Available and unrelated'],[!hasPartner(),'Single'],
-    [r154Peer(a),'Ages '+S.age+' and '+a+' · teens 13–17 within two years, or adults within '+RX_GAP+' years'],
+  return [[!!isMet(x),'You have met'],[!!r154Free(x),'Available and unrelated'],[!hasPartner(),'Single'],
+    [r154Peer(a),'Age gap ok (ages '+S.age+' and '+a+' · teens 13–17 within two years, or adults within '+RX_GAP+' years)'],
     [S.alive,'Able to meet'],[n.rel>=RX_DATE,'First date · bond '+n.rel+'/'+RX_DATE],
-    [false,'Date first. Propose from People → Partner once both are 18+ with bond 60.']];
+    [!!(rxSpouseOf(x.id)&&r154Ready(S.partner)),'Date first. Propose once both are 18+ with bond 60.']];
 };
 function r154Start(p){
   if(hasPartner()||!r154Eligible(p)||!useRel())return false;
@@ -23160,16 +23180,45 @@ function r154Start(p){
   S.partner=p;S.cands=[];rxSync();log('You and '+p.name+' started dating.','good');save();render();return true;
 }
 rxDate=function(id){
-  var x=CHAR[id];if(!x||rxBlock(x)||!courtable(x)||npc(id).rel<RX_DATE||relLeft()<1)return false;
+  var x=CHAR[id];if(!x||relLeft()<1)return false;
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){
+    if(!r154Eligible(S.partner))return false;
+    if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return false;}
+    rxNight();npc(id).dates=S.partner.dates||1;return true;
+  }
+  if(rxBlock(x)||!courtable(x)||npc(id).rel<RX_DATE)return false;
   if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return false;}
   S.ryo-=RX_DATE_COST;
   _clCourt(id);
   if(!rxSpouseOf(id)){S.ryo+=RX_DATE_COST;return false;}
-  var p=S.partner;p.rel=clamp(p.rel+8,0,100);p.role='Dating';npc(id).dates=1;rxSync();
+  var p=S.partner;p.rel=clamp(p.rel+8,0,100);p.role='Dating';p.dates=Math.max(1,p.dates||1);npc(id).dates=p.dates;rxSync();
   log('You watched the lantern festival together. Bond +8.','good');save();render();return true;
 };
-courtChar=rxDate;
-rxPropose=function(id){if(rxSpouseOf(id)&&r154Ready(S.partner))propose();};
+courtChar=function(id){
+  var x=CHAR[id],n=x&&npc(id);
+  if(!x||!isMet(x)||!r154Free(x)||!r154Peer(rxAge(x))||relLeft()<1)return false;
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){
+    if(r154Ready(S.partner)){propose();return !!(S.partner&&S.partner.status==='married');}
+    return rxDate(id);
+  }
+  if(hasPartner())return false;
+  if(S.age>=18&&rxAge(x)>=18&&(n.rel||0)>=RX_PROP){
+    if(R()<clamp(0.35+n.rel/150,0.3,0.95)){
+      _clCourt(id);
+      if(!rxSpouseOf(id))return false;
+      var p=S.partner;p.dates=Math.max(1,p.dates||1);p.rel=Math.max(RX_PROP,n.rel||RX_PROP);
+      marry(true);
+      if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}
+      rxSync();save();render();return p.status==='married';
+    }
+    n.rel=clamp(n.rel-10,0,100);log('💔 '+x.name+' said not yet.','bad');save();render();return false;
+  }
+  return rxDate(id);
+};
+rxPropose=function(id){
+  if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){S.partner.rel=Math.max(S.partner.rel||0,(npc(id).rel||0));if(r154Ready(S.partner)){propose();return;}}
+  if(!hasPartner()){var x=CHAR[id];if(x&&courtable(x)&&isMet(x)&&S.age>=18&&rxAge(x)>=18&&(npc(id).rel||0)>=RX_PROP)courtChar(id);}
+};
 var r154Propose=propose;
 propose=function(){if(!r154Ready(S.partner))return;var p=S.partner;r154Propose();if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}rxSync();save();render();};
 function r154End(status){

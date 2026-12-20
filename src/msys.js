@@ -47,6 +47,7 @@ var _msDo=doAction;doAction=function(c,f,o,act){
   }
   try{
     if(f&&f.isP&&S&&isEye&&!hasKG(MS_EMS)&&!S.blind&&f.strain>65){
+      if(c)c._msBlindRolled=true;
       var actAb=act==='eye:L'?(S.mk.L&&S.mk.L.ab):act==='eye:R'?(S.mk.R&&S.mk.R.ab):act==='eye:sus'?'susanoo':act==='eye:i'?S.mk.u2:null;
       var risk=typeof mkuRisk==='function'?mkuRisk(f.strain,actAb):clamp((f.strain-65)/140,0,0.38);
       if(R()<risk){

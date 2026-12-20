@@ -10,6 +10,18 @@ var SL_FE={tq_uzumaki_chakra_chains:0.75,tq_tr_shimura_reverse_four_symbols_seal
 var SL_KIND={tq_swift_instant:'kill',tq_kamizuru_death_sting:'kill',tq_chinoike_heart_strike:'kill',tq_otsutsuki_soul_removal:'kill',
   tq_rinne_sharingan_infinite:'mind',tq_tr_uchiha_eternal_tsukuyomi:'mind',tq_kurama_endless_dream:'mind',tq_lib_gen_infinite_corridor:'mind',
   tq_crystal_prison:'hold',tq_nara_shadow_sovereign:'hold',tq_otsutsuki_planetary_devastation:'hold',tq_rinne_sharingan_chibaku:'hold'};
+(function(){
+  var reg=[
+    ['tq_tr_uchiha_susanoo_totsuka_blade',['ems','Susanoo: Totsuka Blade','S','t','sealed'],'kg_eternal_mangekyo_sharingan'],
+    ['tq_tr_uchiha_eternal_tsukuyomi',['ems','Eternal Tsukuyomi','A','g'],'kg_eternal_mangekyo_sharingan'],
+    ['tq_tr_uchiha_unfading_amaterasu',['ems','Unfading Amaterasu','A','t','burning'],'kg_eternal_mangekyo_sharingan']
+  ];
+  reg.forEach(function(x){
+    if(D&&D.techs&&!D.techs[x[0]]){
+      D.techs[x[0]]=typeof trTech==='function'?trTech(x[1],x[2]):{n:x[1][1],r:x[1][2],t:'mangekyo',na:null,c:x[1][2]==='S'?36:24,cd:x[1][2]==='S'?4:3,e:[{k:'d',p:x[1][2]==='S'?1190:850,s:x[1][3]==='g'?'genjutsu':'ninjutsu'}],p:x[1][2]==='S'?1190:850,g:'off',cl:'canon-style',o:0,x:1,d:x[1][1]+'.'};
+    }
+  });
+})();
 Object.keys(SL_FE).forEach(function(k){FIGHT_END[k]=SL_FE[k];});
 var SL_REVERSE={tq_tr_shimura_reverse_four_symbols_sealing:0.4}; // share of the user's max HP the seal costs
 /* cripples: p = chance when it lands; effects last until the fight ends */
