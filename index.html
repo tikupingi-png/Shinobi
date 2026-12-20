@@ -4758,9 +4758,9 @@ function politicsYear(){
     queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
       choices:[t[0],t[1]].map(function(k){return {text:'Accept: '+STAT_LABEL[k]+' specialist',fn:function(){p.spec=k;S.stats[k]=clamp(S.stats[k]+3,0,100);promote('spjonin','You are named a '+STAT_LABEL[k]+' specialist.');}};}).concat([{text:'Stay a Chūnin for now'}])});}
   // ANBU selection (not a rank)
-  if(p4canAnbu(S).ok&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
+  if(p4canAnbu(S).ok&&!S.anbuDeclined&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
     queueModal({title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
-      choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);}}]});}
+      choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);S.anbuDeclined=curYear();log('🎭 You leave the mask. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}
   // Leadership posts (council appointment when vacant)
   if(S.rank==='jonin'&&!p4lead(S)&&S.villageStanding>=65&&y>=(p.postNext||0)&&R()<0.12){
     var ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return P4_POSTS[id].req(S);});
@@ -5924,9 +5924,9 @@ function ksYear(){
     if(s.f==='rival'){if(n){n.st='rival';}log('🔥 '+s.n+', whom you spared, returns as your rival.','info');S.stats.willpower=clamp(S.stats.willpower+1,0,100);}
     else if(s.f==='ally'){if(n){n.st='friend';n.rel=clamp(n.rel+15,-100,100);}log('🤝 '+s.n+' repays your mercy and stands with you.','good');ksRep(1);gainXP(25,'Mercy repaid');}
     else{log('😠 '+s.n+' still holds a grudge against you.','bad');S.happiness=clamp(S.happiness-3,0,100);}});
-  if(ksEligible()&&e.next<=y&&y>=e.invY+3&&R()<0.3){e.invY=y;
+  if(ksEligible()&&!S.anbuDeclined&&e.next<=y&&y>=e.invY+3&&R()<0.3){e.invY=y;
     queueModal({title:'A white mask is offered',tag:'ANBU',text:'An ANBU officer finds you. Prove yourself: a target under a kill order. Kill it and you are in. Fail or show mercy and you are turned away for a year or more.',
-      choices:[{text:'Take the entrance mission',fn:function(){ksEntrance();}},{text:'Not now',fn:function(){}}]});}}
+      choices:[{text:'Take the entrance mission',fn:function(){ksEntrance();}},{text:'Not now',fn:function(){S.anbuDeclined=curYear();log('🎭 You turn the officer away. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}}
 function ksPanelBlock(){
   if(!ksEligible())return '';ksEnsure();var e=S.ks.ent,y=curYear(),cool=e.next>y;
   return '<div class="anbu-ks"><button class="btn" data-ks="entrance"'+(cool?' disabled':'')+'><span>🎭 Take the entrance mission<small>'+(cool?'Rejected. Try again in '+(e.next-y)+' year'+(e.next-y>1?'s':''):'Fight a target under a kill order. Kill it to be admitted. Spare it or lose and you are rejected.')+'</small></span></button></div>';}
@@ -7762,7 +7762,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.172';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.173';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}

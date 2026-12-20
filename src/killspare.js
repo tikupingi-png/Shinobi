@@ -86,9 +86,9 @@ function ksYear(){
     if(s.f==='rival'){if(n){n.st='rival';}log('🔥 '+s.n+', whom you spared, returns as your rival.','info');S.stats.willpower=clamp(S.stats.willpower+1,0,100);}
     else if(s.f==='ally'){if(n){n.st='friend';n.rel=clamp(n.rel+15,-100,100);}log('🤝 '+s.n+' repays your mercy and stands with you.','good');ksRep(1);gainXP(25,'Mercy repaid');}
     else{log('😠 '+s.n+' still holds a grudge against you.','bad');S.happiness=clamp(S.happiness-3,0,100);}});
-  if(ksEligible()&&e.next<=y&&y>=e.invY+3&&R()<0.3){e.invY=y;
+  if(ksEligible()&&!S.anbuDeclined&&e.next<=y&&y>=e.invY+3&&R()<0.3){e.invY=y;
     queueModal({title:'A white mask is offered',tag:'ANBU',text:'An ANBU officer finds you. Prove yourself: a target under a kill order. Kill it and you are in. Fail or show mercy and you are turned away for a year or more.',
-      choices:[{text:'Take the entrance mission',fn:function(){ksEntrance();}},{text:'Not now',fn:function(){}}]});}}
+      choices:[{text:'Take the entrance mission',fn:function(){ksEntrance();}},{text:'Not now',fn:function(){S.anbuDeclined=curYear();log('🎭 You turn the officer away. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}}
 function ksPanelBlock(){
   if(!ksEligible())return '';ksEnsure();var e=S.ks.ent,y=curYear(),cool=e.next>y;
   return '<div class="anbu-ks"><button class="btn" data-ks="entrance"'+(cool?' disabled':'')+'><span>🎭 Take the entrance mission<small>'+(cool?'Rejected. Try again in '+(e.next-y)+' year'+(e.next-y>1?'s':''):'Fight a target under a kill order. Kill it to be admitted. Spare it or lose and you are rejected.')+'</small></span></button></div>';}

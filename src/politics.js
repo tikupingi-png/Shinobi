@@ -332,9 +332,9 @@ function politicsYear(){
     queueModal({title:'Special Jōnin',tag:'Promotion',text:'The Jōnin Commander has watched your work. The village wants you as a Special Jōnin: a specialist trusted with jōnin-level missions in one field.',
       choices:[t[0],t[1]].map(function(k){return {text:'Accept: '+STAT_LABEL[k]+' specialist',fn:function(){p.spec=k;S.stats[k]=clamp(S.stats[k]+3,0,100);promote('spjonin','You are named a '+STAT_LABEL[k]+' specialist.');}};}).concat([{text:'Stay a Chūnin for now'}])});}
   // ANBU selection (not a rank)
-  if(p4canAnbu(S).ok&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
+  if(p4canAnbu(S).ok&&!S.anbuDeclined&&S.age<=40&&y>=p.anbuNext&&R()<0.1){p.anbuNext=y+5;
     queueModal({title:'A white mask on your table',tag:'ANBU',text:'No note, just a porcelain mask. The ANBU only choose loyal shinobi. Joining means secret, team-only missions in the Kage\'s shadow.',
-      choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);}}]});}
+      choices:[{text:'Put on the mask',fn:function(){p4pickMask();}},{text:'Leave it on the table',fn:function(){S.villageStanding=clamp(S.villageStanding-1,0,100);S.anbuDeclined=curYear();log('🎭 You leave the mask. The ANBU will not invite you again. You can still take the entrance mission yourself.','info');}}]});}
   // Leadership posts (council appointment when vacant)
   if(S.rank==='jonin'&&!p4lead(S)&&S.villageStanding>=65&&y>=(p.postNext||0)&&R()<0.12){
     var ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return P4_POSTS[id].req(S);});
