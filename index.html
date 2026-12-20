@@ -1898,10 +1898,10 @@ function awaken(id,why){
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
-function addMastery(id,n){
+function addMastery(id,n){if(usesClanMastery(id))return;
   var k=S.kg[id]; if(!k)return; var st=D.kgs[id].stages;
   k.mastery=clamp(k.mastery+n,0,100);
   var maxStage = id==='kg_sharingan'?3:st.length-1; // Sharingan stages 4/5 are Mangekyō/EMS, separate KGs
@@ -3996,7 +3996,7 @@ function trSheet(){
   if(TR.sel==='root'){
     h+='<div class="sh-h"><span class="sh-crest">'+esc((CLAN[S.clan].jp||'忍').charAt(0))+'</span><div><b>Training Ground</b><div class="muted">Training happens only here. 🏋 '+trainLeft()+'/'+PROG.trainPts+' points left this year · never uses mission energy</div></div></div>';
     h+='<div class="sh-stats">'+SHOWN_STATS.map(function(k){var v=S.stats[k];return '<div class="sh-s"><span>'+STAT_LABEL[k]+'</span><div class="tbar"><i style="width:'+clamp(v,0,100)+'%"></i></div><b>'+v+'</b><button class="stbtn sm" data-a="tstat" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive?' disabled':'')+'>Train</button></div>';}).join('')+'</div>';
-    var kgs=Object.keys(S.kg).filter(function(k){return k.indexOf('mangekyo')<0;});
+    var kgs=Object.keys(S.kg).filter(function(k){return !usesClanMastery(k)&&k.indexOf('mangekyo')<0;});
     if(kgs.length||S.mk){h+='<div class="sh-sub">Bloodline training</div>';
       kgs.forEach(function(k){h+='<div class="sh-s"><span>'+esc(D.kgs[k].name)+'</span><div class="tbar"><i style="width:'+clamp(S.kg[k].mastery,0,100)+'%"></i></div><b>'+S.kg[k].mastery+'</b><button class="stbtn sm" data-a="tkg" data-g="'+k+'"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';});
       if(S.mk)h+='<div class="sh-s"><span>Mangekyō</span><div class="tbar"><i style="width:'+clamp(S.mk.u?S.mk.u.m||0:0,0,100)+'%"></i></div><b>'+Math.round(S.strain)+'/100 strain</b><button class="stbtn sm" data-a="tkg" data-g="mk"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';}
@@ -7642,7 +7642,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.169';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.170';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -21839,7 +21839,7 @@ var UZU_BLOOD_CHAIN='kg_adamantine_chains',UZU_BLOOD_HEAL='kg_heal_bite';
   function node(k,branch,id,tid,name,rank,stage,pre,cost,fx,cat,desc){
     var old=c.nodes.filter(function(n){return n.id===id;})[0];
     if(!old){old={id:id,name:name,type:'technique',rank:rank,technique_ids:[tid]};c.nodes.push(old);}
-    old.branch=branch;old.requirements={kekkei_genkai:[k],bloodStage:stage};old.requires=pre?[pre]:[];
+    old.branch=branch;old.requirements={kekkei_genkai:[k]};old.requires=pre?[pre]:[];
     if(!D.techs[tid])D.techs[tid]={n:name,r:rank,t:'kekkei_genkai',c:cost,cd:rank==='S'?4:rank==='A'?3:1,e:fx,p:0,g:cat,cl:'simulator-original',o:0,d:desc};
     if(typeof CLAN_TECH!=='undefined')CLAN_TECH[tid]=c.id;
     return id;
@@ -21886,10 +21886,7 @@ function uzuMigrate(){
 }
 var uzuRender=render;render=function(){uzuMigrate();return uzuRender.apply(this,arguments);};
 var uzuYear=yearlyAwakening;yearlyAwakening=function(){uzuMigrate();return uzuYear.apply(this,arguments);};
-function uzuStageBlock(n){var r=n&&n.requirements||{},k=(r.kekkei_genkai||[])[0];if(r.bloodStage==null||!k||!hasKG(k))return null;if(kgStage(k)<r.bloodStage)return D.kgs[k].name+' stage '+(r.bloodStage+1);return null;}
-var uzuNB=nodeBlock;nodeBlock=function(n){return uzuNB.apply(this,arguments)||uzuStageBlock(n);};
-var uzuTB=tqBlock;tqBlock=function(n){return uzuTB.apply(this,arguments)||uzuStageBlock(n);};
-var uzuRows=reqRows;reqRows=function(n){var rows=uzuRows.apply(this,arguments),r=n.requirements||{};if(r.bloodStage!=null){var k=(r.kekkei_genkai||[])[0];rows.push({ok:hasKG(k)&&kgStage(k)>=r.bloodStage,t:D.kgs[k].name+' stage '+(r.bloodStage+1)});}return rows;};
+function usesClanMastery(id){return id===UZU_BLOOD_CHAIN||id===UZU_BLOOD_HEAL;}
 // Canon-inspired balance values, not official numeric lore. Mixed heritage uses its
 // strongest inherited contribution instead of stacking several multipliers.
 function uzuCapacity(s,cl){var b=s&&s.blood||{},u=b.clan_uzumaki||(cl==='clan_uzumaki'?100:0),se=b.clan_senju||(cl==='clan_senju'?100:0);if(cl==='clan_uzumaki')u=Math.max(100,u);if(cl==='clan_senju')se=Math.max(100,se);return 1+Math.max(Math.min(100,u)/100,0.5*Math.min(100,se)/100);}
@@ -23189,6 +23186,7 @@ function bloodTab(){
   var ids=Object.keys(S.kg);
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
+    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>';return;}
     var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
   if(S.mk){
     h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+

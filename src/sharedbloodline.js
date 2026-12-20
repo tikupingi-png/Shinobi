@@ -10,7 +10,7 @@ var UZU_BLOOD_CHAIN='kg_adamantine_chains',UZU_BLOOD_HEAL='kg_heal_bite';
   function node(k,branch,id,tid,name,rank,stage,pre,cost,fx,cat,desc){
     var old=c.nodes.filter(function(n){return n.id===id;})[0];
     if(!old){old={id:id,name:name,type:'technique',rank:rank,technique_ids:[tid]};c.nodes.push(old);}
-    old.branch=branch;old.requirements={kekkei_genkai:[k],bloodStage:stage};old.requires=pre?[pre]:[];
+    old.branch=branch;old.requirements={kekkei_genkai:[k]};old.requires=pre?[pre]:[];
     if(!D.techs[tid])D.techs[tid]={n:name,r:rank,t:'kekkei_genkai',c:cost,cd:rank==='S'?4:rank==='A'?3:1,e:fx,p:0,g:cat,cl:'simulator-original',o:0,d:desc};
     if(typeof CLAN_TECH!=='undefined')CLAN_TECH[tid]=c.id;
     return id;
@@ -57,10 +57,7 @@ function uzuMigrate(){
 }
 var uzuRender=render;render=function(){uzuMigrate();return uzuRender.apply(this,arguments);};
 var uzuYear=yearlyAwakening;yearlyAwakening=function(){uzuMigrate();return uzuYear.apply(this,arguments);};
-function uzuStageBlock(n){var r=n&&n.requirements||{},k=(r.kekkei_genkai||[])[0];if(r.bloodStage==null||!k||!hasKG(k))return null;if(kgStage(k)<r.bloodStage)return D.kgs[k].name+' stage '+(r.bloodStage+1);return null;}
-var uzuNB=nodeBlock;nodeBlock=function(n){return uzuNB.apply(this,arguments)||uzuStageBlock(n);};
-var uzuTB=tqBlock;tqBlock=function(n){return uzuTB.apply(this,arguments)||uzuStageBlock(n);};
-var uzuRows=reqRows;reqRows=function(n){var rows=uzuRows.apply(this,arguments),r=n.requirements||{};if(r.bloodStage!=null){var k=(r.kekkei_genkai||[])[0];rows.push({ok:hasKG(k)&&kgStage(k)>=r.bloodStage,t:D.kgs[k].name+' stage '+(r.bloodStage+1)});}return rows;};
+function usesClanMastery(id){return id===UZU_BLOOD_CHAIN||id===UZU_BLOOD_HEAL;}
 // Canon-inspired balance values, not official numeric lore. Mixed heritage uses its
 // strongest inherited contribution instead of stacking several multipliers.
 function uzuCapacity(s,cl){var b=s&&s.blood||{},u=b.clan_uzumaki||(cl==='clan_uzumaki'?100:0),se=b.clan_senju||(cl==='clan_senju'?100:0);if(cl==='clan_uzumaki')u=Math.max(100,u);if(cl==='clan_senju')se=Math.max(100,se);return 1+Math.max(Math.min(100,u)/100,0.5*Math.min(100,se)/100);}

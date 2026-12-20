@@ -277,10 +277,10 @@ function awaken(id,why){
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → '),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
-function addMastery(id,n){
+function addMastery(id,n){if(usesClanMastery(id))return;
   var k=S.kg[id]; if(!k)return; var st=D.kgs[id].stages;
   k.mastery=clamp(k.mastery+n,0,100);
   var maxStage = id==='kg_sharingan'?3:st.length-1; // Sharingan stages 4/5 are Mangekyō/EMS, separate KGs
@@ -1054,6 +1054,7 @@ function bloodTab(){
   var ids=Object.keys(S.kg);
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
+    if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>';return;}
     var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
   if(S.mk){
     h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+
