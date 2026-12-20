@@ -21,12 +21,15 @@ After the shared quest system works, add rarer branches such as The Elder Who Vo
 
 ## Quest variety and the main story
 
-- [ ] Ship a substantial quest library across ranks and eras: **100 authored quests per timeline, including 50 character quests per timeline** across many multi-part character questlines, alongside repeatable jobs, standalone side quests, and clan/world arcs.
+- [ ] Ship a substantial quest library across ranks and eras: **100 core quests per timeline, including 50 character quests**, alongside repeatable jobs, standalone side quests, and clan/world arcs. On top of those, each major character questline expands into **5 to 10 sub-quests**, bringing the library to **about 500 quests per timeline**.
 - [ ] Let players take optional quests alongside the main story. Some quests offer extra scenes or change later story events. Keep quest progress, relationships, and outcomes in the journal.
 
 Start with varied requests from civilians, classmates, mentors, clan elders, and village officials. Hokage assignments can range from delivering a sealed message to mediating a dispute. A trusted player can request an audience and bring evidence or recommend a course of action. The village leader, available assignments, and encounters follow the current era and save history.
 
 ## Shisui and Itachi questline
+
+This is a deep questline that spans about 10 connected sub-quests.
+
 
 - **Earn their trust.** Take missions with Shisui and Itachi when the timeline allows. Shared missions and keeping promises unlock a voluntary sworn-brother bond with Shisui.
 - **Bring Itachi into the decision.** When Shisui is in danger, tell Itachi what you know, seek a private audience with the Hokage, or help Shisui arrange a safe exit. Earlier relationships affect who believes you and offers help.
@@ -35,7 +38,7 @@ Start with varied requests from civilians, classmates, mentors, clan elders, and
 
 ## Sannin questline (example of many character questlines)
 
-The Shisui and Itachi arc is one example of many multi-part character questlines planned across every timeline (targeting **50 character quests per timeline**). Another flagship arc is the **Sannin questline** (Jiraiya, Tsunade, and Orochimaru):
+The Shisui and Itachi arc is one example of many multi-part character questlines planned across every timeline (targeting **50 character quests per timeline**, each expanding into 5 to 10 sub-quests). Another flagship arc is the **Sannin questline** (Jiraiya, Tsunade, and Orochimaru), which spans 5 to 10 connected sub-quests:
 
 - **Grow up or serve alongside them.** Meet Jiraiya, Tsunade, and Orochimaru through shared Academy cohorts, clan ties, or early war missions when the timeline allows.
 - **Second Shinobi War turning points.** Fight beside them on the Rain front (including Hanzō's ambush and the naming of the Sannin), or take sides as casualties mount and their philosophies split.
@@ -50,3 +53,5 @@ The Shisui and Itachi arc is one example of many multi-part character questlines
 Give story quests multiple meaningful choices. A decision can change the next objective, who helps, which reward is possible, and how the quest ends. Save those choices so they can unlock follow-up quests and new age-up events years later. A follow-up should check the actual outcome and world state.
 
 For Shisui's questline, saving him could unlock *A Place to Return To*, where he asks for help deciding whether to return to the village. If he dies and leaves you an eye, a different follow-up could have Itachi ask what Shisui wanted you to do with it. An age-up event can later show how the clan reacts to your decision.
+
+Abilities can also unlock in the middle of an active quest. For example, an eligible Uchiha training with Shisui is ambushed by ANBU or Root. Killing their first enemy can awaken the Sharingan mid-scene: it feels like thousands of small animals crawling behind your eyes, then everything turns sharp and red. The awakening changes the rest of that quest. It adds new choices, Shisui and the attackers react, and the fight can turn or open an escape, capture, or mercy branch. The journal records the trigger and witnesses, and later sub-quests follow from it. Bloodline eligibility still applies, and the same awakening is never awarded twice. See *Mid-quest awakenings and unlocks* in `docs/quests.md`.

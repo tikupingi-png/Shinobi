@@ -1,6 +1,6 @@
 # Warring States quest design
 
-Quests are a release requirement for Shindai. Design 100 quests per timeline. This plan outlines the first 50 Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
+Quests are a release requirement for Shindai. Design 100 core quests per timeline, expanded by 5 to 10 sub-quests per major character questline to roughly 500 quests per timeline (see Timeline size and rollout). This plan outlines the first 50 core Warring States quests, including alternate follow-ups. Each outline names five consequential decisions. Major turning points can use up to ten. Quests can award quest credits, XP, standing, allies, training access, buffs, techniques, and awakenings. Credits are a separate in-game reward pool. Prices and balance are open.
 
 ## Journal, events, and follow-ups
 
@@ -23,6 +23,22 @@ Naka River Crossing is the proposed in-game name for the river landmark. The sou
 Build family quests from the save's parents, siblings, guardians, children, and other established relatives. Remember who raised, trained, sheltered, or betrayed the player. A loss can open grief, investigation, reconciliation, protection, succession, or a memorial. A quest duel can end in mercy, refusal, defeat, or a deliberate lethal choice against a relative where the story supports it. A lethal choice must persist in the family tree, carry relationship and clan consequences, and can open a reckoning or exile quest.
 
 For eligible bloodlines, a major emotional turning point can open an awakening trial. Grief, a sacrifice, saving a loved one at great cost, or causing a relative's death can qualify in stories designed for that bloodline. Require the established lineage, prior form and prerequisites, and a meaningful relationship or story context. A death or battle loss alone does not award a form. Prevent repeat rewards from the same person or story beat. Do not lock the entire ability tree behind one route. Make the journal record what unlocked the trial. A completed trial can award a permanent awakening and open its skill-tree branch. Training may award a learned technique, a permanent passive, or a temporary buff. Show the difference in the reward preview and resolve all eligibility checks from the same data used by the game.
+
+### Mid-quest awakenings and unlocks
+
+Abilities are not only end-of-quest rewards. A technique, passive, or bloodline awakening can unlock in the middle of an active quest when a scene meets its trigger. The same eligibility rules apply: established lineage, prior form and prerequisites, a meaningful story context, and no duplicate reward from the same person or story beat.
+
+Example. The player, an eligible Uchiha who has not yet awakened, is training with Shisui Uchiha when an ANBU or Root squad ambushes them. If the player kills their first enemy in the fight, the Sharingan can awaken mid-scene. The pop-up describes it vividly: it feels like thousands of small animals crawling behind your eyes, then your vision snaps into sharp red clarity and the attackers' movements slow down.
+
+A mid-quest awakening changes how the rest of that same quest plays out:
+
+- **New choices immediately.** The scene unlocks combat and dialogue options that need the new ability, such as reading an attacker's feint or seeing through a genjutsu.
+- **Live reactions.** Companions and attackers respond in the scene. Shisui can shield you, warn you to hide your eyes, or press the advantage. The squad can retreat, call for backup, or target you.
+- **Changed outcome branches.** The awakening can turn a losing fight, or open a new escape, capture, or mercy branch.
+- **Saved record.** The save and journal store the trigger, the scene, the quest, and the witnesses. Witnesses matter later, for example whether Root now knows about your eyes.
+- **Tailored follow-ups.** The awakening can unlock follow-up sub-quests later, such as training the new eyes with Shisui or dealing with what the surviving witnesses report.
+
+If the trigger is missed or the player is ineligible, the quest continues on its normal branches. An awakening already earned elsewhere is never awarded twice.
 
 ## Quest catalog
 
@@ -128,7 +144,7 @@ Proposed progression:
 
 ## Timeline size and rollout
 
-Design 100 authored quests per timeline, with **50 character quests per timeline** (raised from 25) alongside 50 world, clan, exploration, mastery, and job quests. Character quests span **many multi-part character questlines** in every timeline rather than a single showcase arc—for example, the **Shisui and Itachi questline**, a **Sannin questline** (Jiraiya, Tsunade, and Orochimaru), and dedicated arcs for other major contemporaries of each era (such as Hashirama, Madara, Tobirama, Izuna, Mito, and Ashina in Warring States; Hiruzen, Danzō, Sakumo, and the Sannin in the early village wars; Minato, Kushina, Kakashi, Obito, and Rin in the Third War; and Shisui, Itachi, Naruto, Sasuke, and peers in later timelines). Warring States is first, with 50 outlines in this document and 50 designs still to write. A playable prototype may ship in batches. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, character quests, reachable quests for a typical life, and replay variety separately.
+Each timeline has **100 core timeline quests**: main story, era milestones, clan and world arcs, village and faction work, and repeatable and standalone side quests. Of these, **50 are character quests** (raised from 25) alongside 50 world, clan, exploration, mastery, and job quests. Character quests span **many multi-part character questlines** in every timeline rather than a single showcase arc—for example, the **Shisui and Itachi questline**, a **Sannin questline** (Jiraiya, Tsunade, and Orochimaru), and dedicated arcs for other major contemporaries of each era (such as Hashirama, Madara, Tobirama, Izuna, Mito, and Ashina in Warring States; Hiruzen, Danzō, Sakumo, and the Sannin in the early village wars; Minato, Kushina, Kakashi, Obito, and Rin in the Third War; and Shisui, Itachi, Naruto, Sasuke, and peers in later timelines). Warring States is first, with 50 outlines in this document and 50 designs still to write. A playable prototype may ship in batches. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. On top of the 100 core quests, each major character questline expands into **5 to 10 connected sub-quests**, depending on how deep that character's story is. Shisui and Itachi or the Sannin are deep arcs that use the full 10. Across dozens of major characters per era this brings the full library to **about 500 quests per timeline**, so every era feels large and replayable. Track core quests, character sub-quests, character quests, reachable quests for a typical life, and replay variety separately.
 
 ## Quest packs and player goals
 
