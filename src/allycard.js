@@ -684,8 +684,9 @@
     var hdrIcon=prof.hasMS?'<div class="ac-hdr-ico">'+acSpinIcon(prof.msSet,'ms-eye-hdr',prof.hasEMS,prof.name+' Mangekyō')+'</div>':'';
     var banner=opts.banner?'<div class="ac-banner">'+esc(opts.banner)+'</div>':'';
 
+    var portHTML=(typeof window._portraitHTML==='function')?window._portraitHTML(prof,{size:'lg',dead:!prof.alive}):'';
     return '<div class="ac-card">'+banner+
-      '<div class="ac-head">'+hdrIcon+'<div class="ac-head-info">'+
+      '<div class="ac-head">'+portHTML+hdrIcon+'<div class="ac-head-info">'+
         '<div class="ac-name">'+esc(prof.name)+' <span class="chip">'+esc(prof.rank)+'</span> <span class="chip">Lv.'+prof.level+'</span></div>'+
         '<div class="muted" style="font-size:12px">'+esc(prof.role||prof.rank)+' · '+esc(prof.clanName)+' · '+(prof.alive?'age '+prof.age:'deceased')+'</div>'+
       '</div></div>'+
@@ -809,7 +810,8 @@
             var pr=acComputeProfile(mb.kind,mb.id);if(!pr)return;
             var ico=pr.hasMS?acSpinIcon(pr.msSet,'ms-eye-mini',pr.hasEMS,pr.name+' Mangekyō')+' ':'';
             var eyeTag=pr.giftedEyes.length?' <span class="chip ok">👁️ '+esc(pr.giftedEyes[0].label)+'</span>':'';
-            sq+='<div class="card pcard"><div class="grow">'+ico+'<b>'+esc(pr.name)+'</b> <span class="chip">'+esc(pr.rank)+'</span> <span class="chip pl">⚡ '+pr.power+'</span>'+eyeTag+
+            var _sqP=(typeof window._portraitHTML==='function')?window._portraitHTML(pr,{dead:!pr.alive}):'';
+            sq+='<div class="card pcard">'+_sqP+'<div class="grow">'+ico+'<b>'+esc(pr.name)+'</b> <span class="chip">'+esc(pr.rank)+'</span> <span class="chip pl">⚡ '+pr.power+'</span>'+eyeTag+
               '<div class="muted">'+esc(pr.role)+' · Lv.'+pr.level+' · HP '+fmt(pr.hp)+' · Bond '+pr.bond+'</div>'+
               '<div class="ac-row-acts"><button class="chip actchip" data-ac-card="'+esc(mb.kind)+'|'+esc(mb.id)+'">🪪 Card</button>'+
               (hasJar&&pr.alive?'<button class="chip actchip ok" data-ac-gift="'+esc(mb.kind)+'|'+esc(mb.id)+'">👁️ Gift Eye</button>':'')+

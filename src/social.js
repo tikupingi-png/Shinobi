@@ -14,7 +14,8 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
   var who=kind==='c'?CHAR[id]:socFam(id);if(!who)return;var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
   var acts=SOC_ACTS.filter(function(a){if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
-  var h='<div class="soc-h">'+''+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+
+  var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -44,7 +45,8 @@ function socAct(kind,id,a){
   if(a==='flirt'){if(S.sex===sexOf(who)){toast('Romance is only with the opposite sex here.');return;}if(R()<0.45+(n.rel||0)/200){add(5,10);n.crush=1;socSet(n,'happy');line=nm+' blushed.';}else{add(-4,-1);socSet(n,'neutral');line=nm+' changed the subject.';}}
   log((kind==='c'?'👥 ':'🏠 ')+line.replace(/^“|”$/g,''),/refused|not amused|glared|did not/.test(line)?'bad':'info');
   save();render();
-  if(line)queueModal({title:who.name,html:'<div class="soc-h">'+''+'<div class="mt" style="margin:0">'+esc(line)+'</div></div>',choices:[{text:'OK'}]});
+  var _ap=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
+  if(line)queueModal({title:who.name,html:'<div class="soc-h">'+_ap+'<div class="mt" style="margin:0">'+esc(line)+'</div></div>',choices:[{text:'OK'}]});
 }
 /* romance is only with the opposite sex (platonic options stay open to anyone) */
 var _socCourtable=courtable; courtable=function(x){return !!x&&sexOf(x)!==S.sex&&_socCourtable(x);};
@@ -82,4 +84,4 @@ function socAllianceSpouse(cl){
   log('💍 The '+c.name+' clan accepted the alliance; a match will be arranged when someone in your family comes of age.','info');S.flags.allianceDue=cl;return null;}
 if(typeof kpAct==='function'){var _socKP=kpAct;kpAct=function(id,act){var before=S?S.ryo:0;var r=_socKP.apply(this,arguments);try{if(act==='marry'&&S&&S.ryo<before)socAllianceSpouse(id);}catch(e){}return r;};}
 /* ----- People tab: faces, emotions and one Interact button per person ----- */
-function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);return {face:'',chip:o.alive===false?'':socEmoChip(e)};}
+function socCardFace(kind,o){var rel=o.rel||0,e=socEmo(rel,o);var pTarget=kind==='c'?(CHAR[o.cid]||o.cid):o;var face=(typeof window._portraitHTML==='function')?window._portraitHTML(pTarget,{dead:o.alive===false}):'';return {face:face,chip:o.alive===false?'':socEmoChip(e)};}

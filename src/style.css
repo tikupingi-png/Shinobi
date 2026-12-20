@@ -306,6 +306,10 @@ select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .card.pcard{display:flex;gap:10px;align-items:flex-start}.card.pcard>.face{margin-top:2px}.card.pcard .grow{flex:1;min-width:0}
 .chip.emo-happy{background:#123a24;color:var(--good)}.chip.emo-sad{background:#12243a;color:#7ec8ff}.chip.emo-angry{background:#3a1220;color:var(--bad)}.chip.emo-dead{opacity:.6}
 .soc-h{display:flex;gap:12px;align-items:center;margin-bottom:6px}.soc-h .grow,.soc-h>div{flex:1;min-width:0}
+.cport{width:46px;height:55px;border-radius:9px;object-fit:cover;object-position:50% 18%;border:1.5px solid rgba(255,210,90,.38);background:#14111a;box-shadow:0 2px 8px rgba(0,0,0,.45);flex-shrink:0;display:block}
+.cport-md{width:56px;height:67px;border-radius:10px}
+.cport-lg{width:64px;height:77px;border-radius:11px;border-color:rgba(255,210,90,.55)}
+.cport.dead{filter:grayscale(.85) brightness(.72);opacity:.72;border-color:rgba(160,160,175,.3)}
 .soc-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.soc-b{margin:0;min-height:44px;font-size:13.5px;padding:8px 10px}
 .pcard .actchip{margin-top:6px;padding:5px 10px;font-size:12px;background:#ffffff14;color:var(--text)}
 .mb-card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}.mb-r{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:8px}
