@@ -58,12 +58,7 @@ function srkFight(c,s,o,V,done){var ins=Math.min(3,s.ins||0);
       else log('📜 '+c.name+' beat you.','bad');}});}
 /* insight from the storylines softens the S-rank enemy a little in the fight */
 var _srkNC=newCombat; newCombat=function(spec){var c=_srkNC(spec);try{if(spec&&spec.insight&&c.e){var k=1-0.06*spec.insight;c.e.maxhp=Math.round(c.e.maxhp*k);c.e.hp=Math.min(c.e.hp,c.e.maxhp);c.e.start=c.e.hp;c.log.push('📖 What you learned about '+c.e.name+' helps you (enemy HP −'+Math.round(6*spec.insight)+'%).');}}catch(e){}return c;};
-/* take a beaten S-rank enemy prisoner (any fight against them) */
-var _srkFin=finish; finish=function(c,res){var was=c&&c.over,sp=c&&c.spec,en=sp&&sp.enemy,cid=en&&(en.cid||sp.srk),k0=cid&&S.killed?S.killed[cid]:null;var r=_srkFin.apply(this,arguments);try{
-  if(!was&&res==='win'&&cid&&CHAR[cid]&&srkIsEnemy(CHAR[cid])&&!sp.spar&&!srkCaptive(cid)&&!(S.killed&&S.killed[cid]!=null)&&S.alive){var ch=CHAR[cid];
-    queueModal({title:'⛓️ '+ch.name+' is beaten',text:ch.name+' is down and cannot fight on. What now?',choices:[
-      {text:'⛓️ Take them prisoner',fn:function(){srkCapture(cid);}},{text:'🕊️ Let them go',fn:function(){var n=npc(cid);if(!n.mt){n.met=1;n.mt={how:'spared after battle',y:curYear()};}n.rel=clamp((n.rel||0)+12,-100,100);log('🕊️ You let '+ch.name+' go. They will not forget it.','info');}}]});}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
-function srkCapture(cid){var c=CHAR[cid];srkEnsure();if(!isMet(c))meetChar(cid,'taken prisoner');var n=npc(cid);if(!n.mt){n.met=1;n.mt={how:'taken prisoner',y:curYear()};}n.rel=Math.min(n.rel||0,-30);
+function srkCapture(cid){if(!CHAR[cid]||ksUnavailable(cid))return false;var c=CHAR[cid];srkEnsure();if(!isMet(c))meetChar(cid,'taken prisoner');var n=npc(cid);if(!n.mt){n.met=1;n.mt={how:'taken prisoner',y:curYear()};}n.rel=Math.min(n.rel||0,-30);
   S.captives.push({id:cid,cid:cid,name:c.name,title:c.role||'',v:c.village,y:curYear(),srk:1,trust:0,acts:0});S.rep+=8;gainXP(150,'capturing '+c.name);
   log('⛓️ You took '+c.name+' prisoner. They sit in a sealed cell in '+vname(S.village)+'.','good');save();}
 /* the prison: build a relationship */

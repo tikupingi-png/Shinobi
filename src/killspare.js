@@ -16,12 +16,14 @@ function ksRep(n){S.rep=Math.max(0,ksN(S.rep,0)+n);}
 /* canon characters who must survive a canon event stay spare-only: anyone who dies later in canon, S-tier survivors before the Fourth War, and the sitting Kage */
 function ksProt(cid){if(!cid)return false;var t=TL[cid],c=CHAR[cid],y=curYear();if(!t)return false;
   if(t[1]<999&&y<t[1])return true;if(t[1]>=999&&c&&c.tier==='S'&&y<80)return true;try{if(isVillageKage(cid))return true;}catch(e){}return false;}
-function ksInfo(c){var sp=c.spec||{},en=sp.enemy||{},ko=sp.ko||null,cid=en.cid||null;
+function ksInfo(c){var sp=c.spec||{},en=sp.enemy||{},ko=sp.ko||null,cid=en.cid||sp.srk||null;
   var ctx=ko?'ko':/War mission/.test(sp.title||'')?'war':sp.kind==='feud'?'feud':sp.kind==='duel'?'duel':'mission';
-  return {en:en,cid:cid,ko:ko,ctx:ctx,vic:en.civ?'civ':en.ally?'ally':'foe',rk:en.tier||rankOfLevel(en.lv||1),only:!!(sp.spareOnly||ksProt(cid))};}
+  return {en:en,cid:cid,ko:ko,ctx:ctx,vic:en.civ?'civ':en.ally?'ally':'foe',rk:en.tier||rankOfLevel(en.lv||1),only:!!(sp.spareOnly||(cid&&isVillageKage(cid))||((en.civ||en.ally)&&ksProt(cid)))};}
 function ksAfter(c){
   if(!S||!S.alive||S.health<=0||!c||c.spar||c.res!=='win')return;var sp=c.spec||{},en=sp.enemy;if(!en||en.beast||sp.noKS)return;
-  ksEnsure();var o=ksInfo(c);queueModal(ksModal(c,o));}
+  ksEnsure();var o=ksInfo(c);if(c.outcomeQueued||ksUnavailable(o.cid))return;
+  c.outcomeQueued=true;queueModal(ksModal(c,o));}
+function ksUnavailable(id){return !!(id&&((S.killed&&S.killed[id]!=null)||(S.hx&&S.hx.dead&&S.hx.dead[id]!=null)||(S.npc&&S.npc[id]&&S.npc[id].dead!=null&&S.npc[id].dead!==false)||(S.captives||[]).some(function(p){return !p.gone&&(p.id===id||p.cid===id);}))); }
 function ksModal(c,o){
   var en=o.en,txt=en.name+' lies beaten at your feet.',ch=[];
   if(o.ko)txt+='\n📜 Kill order: killing completes the mission. Sparing counts as failure.';
@@ -32,8 +34,12 @@ function ksModal(c,o){
   if(o.only)txt+='\n🔒 '+en.name+' must survive for now. Only mercy is possible.';
   if(!o.only)ch.push({text:'🗡️ Kill',k:'kill',fn:function(){ksKill(c,o);}});
   ch.push({text:'🕊️ Spare',k:'spare',fn:function(){ksSpare(c,o);}});
+  if(!o.only&&!o.ko&&o.vic==='foe'&&o.cid&&srkIsEnemy(CHAR[o.cid])){
+    ch.splice(1,0,{text:'⛓️ Take prisoner',k:'capture',fn:function(){srkCapture(o.cid);if(c.lethal)S.kills=Math.max(0,S.kills-1);}});
+  }
+  ch.forEach(function(x){var run=x.fn;x.fn=function(){if(c.finalOutcome||ksUnavailable(o.cid))return;c.finalOutcome=x.k;run();save();};});
   if((HEADLESS||window.SL_AUTO)&&window.SL_KS){var f=ch.filter(function(x){return x.k===window.SL_KS;});if(f.length)ch=f;}
-  return {title:'⚔️ Kill or Spare?',tag:'Kill or Spare',text:txt,choices:ch};}
+  return {title:'⚔️ '+en.name+' is beaten',tag:'Kill or Spare',text:txt,choices:ch};}
 function ksKill(c,o){
   var en=o.en,lv=en.lv||1,y=curYear(),k=S.ks,a=S.anbu,out='';k.kills++;if(!c.lethal)S.kills++;
   if(o.cid){S.killed[o.cid]=y;var n=npc(o.cid);if(!n.mt){n.met=1;n.mt={how:'slain in battle',y:y};}n.dead=y;if(S.partner&&S.partner.charId===o.cid)S.partner.alive=false;}
