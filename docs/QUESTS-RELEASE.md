@@ -64,6 +64,7 @@ The full 7-timeline quest catalog (700 core quests + 5–10 sub-quest character 
 - [`docs/quests/CHARACTER-ARCS-AND-AWAKENINGS.md`](quests/CHARACTER-ARCS-AND-AWAKENINGS.md) — 8 flagship character questlines (80 connected sub-quests, 5+ decisions each, including the Shisui training ANBU ambush Sharingan awakening) + 18 dynamic mid-quest awakenings (`AWK-01..18`).
 - [`docs/quests/QUEST-ENGINE-SPEC.md`](quests/QUEST-ENGINE-SPEC.md) — Technical module/build plan, `S.quests` & `S.qCredits` save schema, `src/worldmap.js` scroll markers, portrait resolver, Quest Credits economy, and 10-suite Playwright smoke spec.
 - [`docs/quests/WORLD-MAP-AND-LANDMARKS.md`](quests/WORLD-MAP-AND-LANDMARKS.md) — All 21 `WR` regions, 32 era-evolving landmarks across all 7 timelines, travel energy & scroll-marker rules, and 58 repeatable & era-adaptive quest-board jobs.
+- [`docs/quests/PINNACLE-TECHNIQUE-QUESTS.md`](quests/PINNACLE-TECHNIQUE-QUESTS.md) — 33 Pinnacle Technique Trial Quests (PTQ-01..33): every peak-of-the-peak technique (Flying Thunder God, Edo Tensei, Reaper Death Seal, Perfect Susanoo, Kamui, Kotoamatsukami, True Several Thousand Hands, Sage Modes, Eight Gates, Tailed Beast Bomb, Rasenshuriken, Kirin, legendary swords, Hundred Puppets, C0) unlocked only through its own high-stakes trial quest.
 - [01 — Warring States (`ws`)](quests/01-warring-states.md)
 - [02 — Founding of Konoha (`found`)](quests/02-founding.md)
 - [03 — First Shinobi World War (`ww1`)](quests/03-first-war.md)
