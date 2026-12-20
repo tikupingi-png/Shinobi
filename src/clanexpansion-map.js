@@ -72,3 +72,9 @@
     return oldFoe.apply(this,arguments);
   };
 })();
+
+// New-life and random clan pools. Keep CLAN indexed for saved lives and historical actors.
+(function(){
+  var roster='uchiha senju sabaku hyuga uzumaki otsutsuki nara akimichi yamanaka aburame inuzuka sarutobi kaguya hozuki yuki terumi'.split(' ').map(function(k){return 'clan_'+k;});
+  D.clans=D.clans.filter(function(c){return c.id==='clanless'||roster.indexOf(c.id)>=0;});
+})();
