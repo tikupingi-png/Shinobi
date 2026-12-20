@@ -93,3 +93,39 @@ Build travel and the journal alongside quests 01, 02, 22, 23, and 27. Then conne
 - A death or capture invalidates contradictory scenes already in the journal. Quest dialogue names the actual family member or explains their absence.
 - Hagoromo can remain independent, survive in refuge, or join an alliance. The result carries forward into maps, family records, and future quests.
 - Each awakening, passive, temporary buff, and technique has explicit eligibility and one-time rewards. Loading an older save restores only events supported by its saved history.
+
+## Susanoo variants and weapon quests
+
+The current Mangekyō code has eight named eye sets and a shared Susanoo ability. Give each existing set, and each original pattern added later, a distinct silhouette, palette, bound weapon, and signature ability. Show the set and its owner, stages, upgrade requirements, learned moves, mastery, and equipped weapon in Bloodlines. A character's Susanoo follows their saved Mangekyō record. Give original characters distinct forms without implying that every Uchiha automatically unlocks Susanoo. Existing awakenings should resolve to their matching form and keep their progress.
+
+| Form | Palette and signature | Proposed effect |
+|---|---|---|
+| Shisui | Emerald with gold trim, **Spiral Intercept** | Redirects one incoming attack away from an ally and opens a brief counter window. |
+| Itachi | Vermilion with ivory trim, **Sealing Blade** | Seals one eligible move until the target breaks the effect. Bosses lose access for a shorter duration. |
+| Sasuke | Violet with black edges, **Flame-Forged Arrow** | Makes an arrow from black flame that bypasses part of a barrier and leaves a burn. |
+| Dual Kamui | Arctic blue with dark seams, **Kamui Barrage** | Phases one incoming hit and launches a space-warping volley. Unlocks through the existing dual Kamui path. |
+| Madara | Cobalt with bronze trim, **Mountain Cleaver** | Strikes several enemies in a line. Targets outside the line are unaffected. |
+| Izuna | Crimson with charcoal plates, **Severing Rush** | Crosses the gap and breaks part of a target's guard. A guarded opponent can blunt the follow-up. |
+| Naori | Rose copper with white markings, **Echo Prison** | After an opponent repeats a move, delays its next use and grants the player an opening. |
+| Naka | Amber with dark brown armor, **Reversal Lance** | Records one blocked hit and converts a capped share of its power into the next strike. |
+
+The palettes, move names, and effects above are gameplay concepts. Label canon material and game-original additions individually in the UI. For each original eye pattern, design a signature tied to how its eyes play. Examples include a teal tide form that pulls enemies off a guarded position, and an ivory resonance form whose shield grows stronger when the player protects an ally. Save form and equipment by stable ID.
+
+Discover optional Susanoo weapons through marked ruins, mentors, relic traders, and rival duels. Most discoveries reveal a fragment or training record that opens a quest. The player attunes one compatible optional weapon such as a ward shield, chain spear, or siege bow. Each changes the form's secondary move and has a cost or tradeoff. Personal signatures stay attached to their own form. The Bloodlines screen explains eligibility before a reward is claimed. Weapon quests use the same aftermath system as other fights.
+
+## Summoning contracts and Sage Mode quests
+
+The current code offers one permanent contract per life from age six. It recommends a school from the clan, with a toad fallback, and offers all ten schools in the menu without requiring travel. Senju are directed to the slugs of Shikkotsu Forest, Uchiha to the cats, and Hagoromo to hawks. Signing grants an immediate combat move for 55 chakra with a three-turn cooldown. It applies one attack and any school-specific effect. Sage training opens at age 12 and level 20, costs one action per attempt, and requires three successful trials with at most one pass per year. Sage Mode gives 50% more damage for five turns after one turn gathering.
+
+Proposed progression:
+
+1. Every clan has a childhood introduction. Offer **Sign**, **Decide later**, and **Decline**. Shared schools are fine, with clan-specific reasons for the introduction. Keep Mount Myōboku discoverable by any clan.
+2. A player who declines or misses the introduction can discover a school through rumors, travel, quests, or a mentor. Mark known grounds and show what the beast expects before it will accept the contract. Preserve already signed contracts and their learned moves on existing saves.
+3. Give each school a distinct multi-choice contract trial. Accepting an apprenticeship opens the trial, and passing earns the ability to field that summon. Failed trials can unlock recovery, mentoring, or a second attempt.
+4. Give each school a separate Sage path with bond and mastery trials after its summon trial. Preserve the 50% damage boost and show its duration. Map and journal entries explain when the next trial is available.
+5. Turn the summon into a temporary ally with its own health, turns, and school abilities. Order **Support** for healing, shielding, or scouting, **Clash** against another active beast, or **Engage** against an eligible hostile shinobi. An automatic target option can pick from living active enemies present in that encounter. Exclude neutral NPCs, allies, prisoners, and dead or absent characters. Record anyone defeated in the encounter just as the main fight would.
+6. Opponents with an established contract can field their own beasts. Summon defeat, rescue, or a close win can change the bond and unlock school follow-ups. A dismissed summon should stop acting immediately and preserve any recorded outcome.
+
+## Timeline size and rollout
+
+Keep 50 fully authored quests as the Warring States launch target, then expand toward 75–100 after seeing how many distinct quests and endings a normal life actually encounters. Use 100 as a possible expansion target per major timeline. Alternate outcomes count separately only if each is a playable quest with its own decisions and consequences. Track authored quests, reachable quests for a typical life, and replay variety separately. Introduce Susanoo relic and summon quests into the first 50 only where a planned slot is revised explicitly. Otherwise count them toward the expansion.
