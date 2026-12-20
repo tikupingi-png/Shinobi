@@ -1362,60 +1362,6 @@ footer{border-top:1px solid #4a3a26;box-shadow:0 -6px 18px #0008}
   #main.tree .st-top-l {gap:2px}
   #main.tree .st-title {font-size:17px}
 }
-/* Painted atlas and full-screen territory charts */
-:root[data-shindai-theme] #mbox.mn-world {
-  background:radial-gradient(ellipse at 10% 12%,var(--surface),transparent 65%),var(--bg)!important;
-  color:var(--text);border-top:2px solid var(--gold);padding:16px 13px 10px;
-  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);overflow-x:hidden;
-}
-:root[data-shindai-theme] #mbox.mn-world .mn-scr-in,
-:root[data-shindai-theme] #mbox.mn-world .mn-close,
-:root[data-shindai-theme] #mbox.mn-world .cb-tab.on,
-:root[data-shindai-theme] #mbox.mn-world .mn-nc.home,
-:root[data-shindai-theme] #gw-ov .gw-acts button.red {
-  background:linear-gradient(120deg,var(--primary-end),var(--primary) 52%,var(--primary-end))!important;
-  border-color:var(--gold)!important;color:var(--on-primary)!important;
-  box-shadow:inset 0 0 0 3px var(--primary-end),inset 0 0 0 4px #edcd8744,0 2px 6px var(--shadow);
-}
-#mbox.mn-world .mn-scr-in .mn-scr-txt{font-size:clamp(15px,4.4vw,20px);color:var(--on-primary)}
-#mbox.mn-world .cb-tabs:has([data-wdt]){display:flex;gap:6px;overflow-x:auto}
-#mbox.mn-world button[data-wdt]{flex:1;min-width:76px;padding:7px 4px;gap:4px;font-size:13px}
-#mbox.mn-world .cb-tab.on .mn-ti{color:inherit}
-#mbox.mn-world .wd-map{display:block;width:calc(100% + 26px);max-width:none;margin:0 -13px;border:solid var(--gold);border-width:1px 0;border-radius:0}
-#mbox.mn-world .wd-map text,#mbox.mn-world .wd-map path{pointer-events:none}
-#mbox.mn-world .wd-map text[stroke="#100d0b"]{font-size:9.1px;letter-spacing:.1px}
-#mbox.mn-world .atlas-detail{display:block;width:100%;margin:0 auto 4px;min-height:40px;color:var(--gold);background:var(--surface);border:1px solid var(--border);border-top:0;border-radius:0 0 7px 7px;font:700 14px Georgia,serif}
-#mbox.mn-world .wd-leg .wd-leg-ter{gap:0 8px}
-#mbox.mn-world .wd-leg .wd-leg-ter [role=button]{cursor:pointer;padding:5px 1px;color:var(--text);font-size:12px}
-#mbox.mn-world .wd-leg .wd-leg-ter [role=button]:focus-visible{outline:2px solid var(--gold)}
-#mbox.mn-world .mn-nt{color:var(--gold);background:linear-gradient(95deg,var(--raised),transparent);font:700 18px Georgia,serif;padding:7px 4px;border-left:2px solid var(--gold)}
-#mbox.mn-world .mn-ng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#mbox.mn-world .mn-nc{min-width:0;padding:7px;gap:5px;border-radius:5px}
-#mbox.mn-world .mn-vic{width:20px;height:20px;flex-shrink:0}
-:root[data-shindai-theme] #mbox.mn-world :is(.mn-nc,.card,.cb-tab,.chip.actchip),
-#gw-ov .gw-b,#gw-ov .gw-acts button {
-  background:linear-gradient(155deg,var(--raised),var(--surface));border:1px solid var(--border);color:var(--text);
-  box-shadow:inset 0 1px 0 #fffffe10,0 2px 3px var(--shadow)
-}
-#mbox.mn-world .mn-nc-t,#mbox.mn-world .mn-nc-t b,#mbox.mn-world .card b{color:inherit;white-space:normal;overflow-wrap:anywhere}
-#mbox.mn-world .mn-nc-t{font-size:12px;line-height:1.35}
-#mbox.mn-world .mn-nc.home .mn-nc-t small{color:var(--on-primary)}
-#mbox.mn-world :is(.mn-unk,.wd-leg,.mn-dash,.wd-leg-war,.mn-tap-hint,.muted),
-#gw-ov :is(.gw-note,.gw-hd small,.gw-row>span:first-child){color:var(--muted)}
-#mbox.mn-world .m-ft{background:var(--bg);border-color:var(--border);margin:8px -13px -10px;padding:9px 13px calc(9px + env(safe-area-inset-bottom,0px))}
-#gw-ov .gw-top{flex-wrap:wrap;justify-content:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 12px;background:linear-gradient(var(--bg),transparent)}
-#gw-ov .gw-ttl{order:-1;flex:0 0 100%;text-align:center;font:700 17px Georgia,serif;border:1px solid var(--gold);color:var(--on-primary);padding:8px;background:linear-gradient(110deg,var(--primary-end),var(--primary),var(--primary-end));border-radius:5px}
-#gw-ov .gw-top .gw-b{border-radius:6px;font-size:14px;font-weight:700;flex:1;max-width:90px;min-width:40px}
-#gw-ov .gw-b .mn-ti{width:21px;height:21px;vertical-align:middle;color:var(--gold)}
-#gw-ov .gw-zoom{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
-#gw-ov .gw-zl{bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:94%;line-height:1.5;border-color:#bc9955;color:#f5e1b5}
-#gw-ov .gw-sheet{background:var(--surface);color:var(--text);border-color:var(--gold);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
-#gw-ov .gw-hd b{color:var(--gold)}
-#gw-ov .gw-row{border-color:var(--border)}
-#gw-ov .gw-acts small{color:inherit;opacity:.88;font-size:12px}
-:root[data-shindai-theme=indigo] :is(#gw-cv,svg.wd-map){filter:hue-rotate(320deg) saturate(.85)}
-:root[data-shindai-theme=ink] :is(#gw-cv,svg.wd-map){filter:sepia(.46) saturate(.84) brightness(1.13)}
-:root[data-shindai-theme=crimson] :is(#gw-cv,svg.wd-map){filter:sepia(.15) saturate(1.2)}
 
 </style>
 <script data-shindai-appearance>
@@ -7691,7 +7637,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.163';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.162';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -22979,72 +22925,6 @@ skillsTab = function () {
     .replace(/<div style="[^"]*"><button [^>]+id="story154"[^>]*>[^<]*<\/button><button [^>]+id="invent160"[^>]*>[^<]*<\/button><\/div>/,
       '<div class="skill-paths"><button id="story154">Story trials</button><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>');
 };
-
-// The illustrated overview and the navigable territory map share the map shortcut.
-// Warring States opens directly on the live clan front.
-var worldArtModal=worldModal, worldArtDraw=wdDraw, worldArtOpen=gwOpen;
-worldModal=function(tabName){
-  if(HEADLESS||!S||gwWS()||(tabName&&tabName!=='map'))return worldArtModal.apply(this,arguments);
-  WDV.sel=null;
-  WDV.pv=null;
-  return _gwWM('map');
-};
-wdDraw=function(){
-  if(HEADLESS||!S||gwWS()||WDV.t!=='map')return worldArtDraw.apply(this,arguments);
-  // Reuse the game's regional SVG renderer and province selection handlers.
-  _gwWD.apply(this,arguments);
-  var box=$('mbox'),svg=box.querySelector('svg.wd-map');
-  if(!svg)return;
-  var button=document.createElement('button');
-  button.className='atlas-detail';
-  button.textContent='Explore territories  ↗';
-  button.onclick=function(){
-    modalOn=false;
-    $('modal').classList.remove('on');
-    gwOpen();
-  };
-  svg.insertAdjacentElement('afterend',button);
-  var legend=box.querySelector('.wd-leg');
-  if(legend){
-    var keys=Object.keys(WR_COL).filter(function(v){return v!=='none'&&wdRegionsOf(v).length;});
-    keys.forEach(function(v,i){
-      var entry=legend.children[i];
-      if(!entry)return;
-      entry.tabIndex=0;
-      entry.setAttribute('role','button');
-      entry.setAttribute('aria-label','Inspect '+vname(v));
-      entry.onclick=function(){
-        var regions=wdRegionsOf(v),current=regions.findIndex(function(r){return r[0]===WDV.sel;});
-        WDV.sel=regions[(current+1)%regions.length][0];
-        WDV.pv=null;
-        wdDraw();
-      };
-      entry.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();entry.click();}};
-    });
-  }
-};
-gwOpen=function(){
-  var result=worldArtOpen.apply(this,arguments);
-  if(HEADLESS||!S)return result;
-  var overlay=$('gw-ov'),top=overlay.querySelector('.gw-top'),atlas=$('gw-atlas');
-  if(!atlas){
-    atlas=document.createElement('button');
-    atlas.id='gw-atlas';
-    atlas.className='gw-b';
-    atlas.textContent='Atlas';
-    atlas.onclick=function(){gwClose(true);worldModal('map');};
-    top.appendChild(atlas);
-    top.querySelectorAll('[data-gwt]').forEach(function(b){
-      b.setAttribute('aria-label',b.title);
-      b.innerHTML=mnTabSvg(b.getAttribute('data-gwt'));
-    });
-    $('gw-hq').textContent='HQ';
-  }
-  atlas.hidden=gwWS();
-  $('gw-ttl').textContent=(gwWS()?'Warring States':'Territories')+' · Year '+curYear();
-  return result;
-};
-GW_API.open=gwOpen;
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
