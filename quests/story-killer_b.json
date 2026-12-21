@@ -1,109 +1,122 @@
 {
   "book": [
     {
-      "key": "story-killer_b",
+      "key": "canon-killer_b",
       "actorId": "char_killer_b",
       "era": "war3",
       "village": "village_kumo",
-      "from": 52,
-      "to": 57,
+      "from": 55,
+      "to": 60,
       "name": "Killer B",
       "role": "Cloud training partner",
       "place": "Lightning Pass",
-      "title": "The Unfinished Verse",
-      "principle": "A squad has to hear everyone, even the quiet one.",
+      "title": "Against the Yellow Flash",
+      "principle": "Move together with your partner.",
       "chapters": [
         [
-          "A Beat Too Late",
-          "A recruit misses the retreat whistle. B taps the signal on a bench and asks you to repeat it without making a sound.",
-          "Teach the pulse through the floor",
-          "Request a second signal flag",
-          "The recruit taps your answer back.",
-          "A quartermaster finds two old pennants."
+          "The Third Place",
+          "A and B are drilling their handoff before the Cloud deployment. B leaves a gap in his rhythm and points at you. Where do you fit?",
+          "Cover B’s blind side",
+          "Call out A’s changes of pace",
+          "B turns his back to you on the next pass. He trusts you to guard it.",
+          "A changes direction twice. Your second warning reaches B in time."
         ],
         [
-          "The Silent Climb",
-          "Thunder swallows every order on the pass. B lets you set the pace for a patrol carrying medicine.",
-          "Climb in pairs with a shared rope",
-          "Send a fast runner to the summit",
-          "You feel the last pair stop.",
-          "The runner signals trouble below."
+          "A Beat Behind",
+          "B challenges you to a spar. Every time you match the beat of his blades he changes the verse. A watches from the rail.",
+          "Ask B to fight at full speed",
+          "Ask to practice breaking contact",
+          "You learn how quickly B can turn a missed swing into a guard.",
+          "B gives you a two-beat signal for pulling a partner clear."
         ],
         [
-          "A Cut Strand",
-          "Someone has cut the guide rope near a disused mine. A small handprint marks the post.",
-          "Follow the tracks with B",
-          "Move the medicine to shelter",
-          "The tracks end at a ventilation shaft.",
-          "A cough echoes beneath the floor."
+          "Orders from Cloud",
+          "The Third War reaches your sector. Command assigns you to record how Leaf shinobi keep appearing behind Cloud lines. B wants you close enough to hear his signal.",
+          "Join B on the forward line",
+          "Observe from the ridge",
+          "You catch B humming to steady his breathing before the advance.",
+          "From above you see the same three-pronged kunai at two abandoned positions."
         ],
         [
-          "The Third Knock",
-          "A trapped miner answers every two knocks with three. The foreman insists the mine was empty.",
-          "Ask for the missing shift list",
-          "Test the stone for hollow seams",
-          "Three apprentices never signed out.",
-          "Three voices answer through the stone."
+          "The Mark in the Mud",
+          "A Leaf patrol pulls back. B spots a seal on a kunai buried beside the Cloud rally point. The wounded are already gathering there.",
+          "Move the rally point",
+          "Halt the column and show A the seal",
+          "The wounded reach cover before a flash lights up the empty clearing.",
+          "A stops the advance. A Leaf shinobi appears beside the kunai and vanishes again."
         ],
         [
-          "The Bell Test",
-          "B offers a spar for the right to lead the rescue. Your recruit knows the mine better than either of you.",
-          "Give the recruit a vote",
-          "Ask the captain to decide",
-          "The recruit chooses the old intake.",
-          "The captain orders an entry through the pump room."
+          "Before the Charge",
+          "A insists he can catch the Leaf shinobi on his next appearance. B asks you quietly whether to follow A or stay with the squad.",
+          "Keep the pair together and take the squad",
+          "Keep B beside you until A signals",
+          "A and B take the lead. The squad looks to you for orders.",
+          "B holds beside you, counting every breath until A lifts his hand."
         ],
         [
-          "The Broken Pump",
-          "Water rises inside the mine. The apprentices can carry the injured foreman or salvage the only pump.",
-          "Carry the foreman uphill",
-          "Put the pump back together",
-          "The foreman identifies a second exit.",
-          "The water falls around a hidden door."
+          "Yellow on the Ridge",
+          "A launches himself at the Yellow Flash. Minato disappears as a marked kunai spins past A’s shoulder. B is already moving. You have time for one warning.",
+          "Call the landing behind A",
+          "Warn B to guard his own back",
+          "B reaches across A’s blind side. The blade meant for A meets a guard instead.",
+          "B twists as he covers A. He catches sight of the seal on his own tentacle."
         ],
         [
-          "A Voice in the Wall",
-          "The last apprentice will not leave without a missing friend. B knows the shaft may collapse on the next thunderclap.",
-          "Send the tapping signal",
-          "Shore up the arch before calling",
-          "A faint reply travels up the rail.",
-          "The arch holds long enough to hear a reply."
+          "The Second Landing",
+          "Minato reappears behind B. B has a blade ready, but the Cloud line mistakes the sudden silence for an order to charge.",
+          "Signal the squad to hold",
+          "Move beside B and offer him a way out",
+          "The charge stops. B and Minato can hear each other over the wind.",
+          "B sees the gap you leave him. He holds his ground by choice."
         ],
         [
-          "Borrowed Lightning",
-          "A storm knocks out the lamps. A rival patrol demands the battery you need to light the exit.",
-          "Split the charge",
-          "Keep the battery and promise an escort",
-          "Both groups move at half speed.",
-          "You owe the patrol a trip back."
+          "Two Blades Still",
+          "Neither fighter can move without exposing himself. A looks ready to break the standoff. B meets your eye and gives the smallest shake of his head.",
+          "Back B and call for separation",
+          "Ask A to secure the wounded first",
+          "B lowers his blade as the Leaf withdraws. He finishes the verse under his breath.",
+          "A turns to the injured. By the time he looks back, the Yellow Flash is gone."
         ],
         [
-          "The Last Pair",
-          "The recruit notices two shadows outside the mine. The guards count one extra survivor and reach for their weapons.",
-          "Let the recruit identify the newcomer",
-          "Compare the names with the duty book",
-          "The stranger is the recruit’s former teacher.",
-          "A dismissed miner returned to help."
+          "The Report",
+          "Cloud command asks how B anticipated the second landing. B lets you answer. Naming the mark could help other squads, but the report will circulate beyond your unit.",
+          "Demonstrate the marked landing to the captains",
+          "Give the details to A and B in confidence",
+          "The captains order every rally point checked for seals. B asks to teach the next drill.",
+          "A seals the report. B admits he had been waiting to see who you would trust."
         ],
         [
-          "Leave a Rest",
-          "At the memorial B hands you a verse with one empty line. The foreman offers to pay for a bronze plaque instead.",
-          "Leave the line for the apprentices",
-          "Engrave the rescue signal on the plaque",
-          "The apprentices tap their answer in unison. B keeps the silence that follows.",
-          "Every new patrol learns the signal at the mine gate."
+          "The Missing Beat",
+          "Back at the training rail, B starts the verse from your first drill. This time he leaves the final line to you. The next Cloud squad is listening.",
+          "Teach the squad to cover one another",
+          "Ask B to keep you as his sparring partner",
+          "Every pair on the rail turns to check the other’s blind side. B lets them finish the verse.",
+          "B clears a place beside him. When A charges, you hear the opening before you see it."
         ]
-      ]
+      ],
+      "years": [
+        55,
+        55,
+        56,
+        56,
+        57,
+        58,
+        58,
+        58,
+        58,
+        58
+      ],
+      "war": "ww3"
     }
   ],
   "fights": {
-    "story-killer_b-5": {
+    "canon-killer_b-2": {
       "name": "Killer B",
       "rank": "B",
       "spar": true,
-      "label": "Accept the bell test",
-      "win": "The rescue team follows your lead.",
-      "loss": "B takes point and asks your advice."
+      "label": "Spar with B",
+      "win": "You hold your ground against Killer B.",
+      "loss": "You fall back and regroup."
     }
   }
 }
