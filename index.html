@@ -27813,7 +27813,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
    once-only reward ledger, anti-softlock guard, clean pacing caps,
    dynamic mid-quest awakenings (AWK-01), World Map scroll markers & mobile Journal UI. */
 (function(){
-  var Q_VER = 1;
+  var Q_VER = 2;
+  const retired=id=>/^(field-|job_)/.test(id);
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -27824,7 +27825,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   var PACK_URLS = {
     arcs_shisui: 'quests/arcs-shisui.json',
     pinnacles: 'quests/pinnacles.json?v=182',
-    board: 'quests/board.json',
+
     ws: 'quests/ws.json',
     found: 'quests/found.json',
     ww1: 'quests/ww1.json',
@@ -27883,6 +27884,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!q.boardDoneThisYear || typeof q.boardDoneThisYear !== 'object') q.boardDoneThisYear = {};
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
+    if(!q.retiredJobs){
+      for(const id of Object.keys(q.active))if(retired(id))delete q.active[id];
+      q.pendingBeats=q.pendingBeats.filter(id=>!retired(id));
+      q.retiredJobs=true;
+    }
     if(typeof s.qCredits !== 'number' || isNaN(s.qCredits)) s.qCredits = 0;
     return q;
   }
@@ -27892,7 +27898,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
 
   function loadPack(key){
-    if(PACK_CACHE[key]) return Promise.resolve(PACK_CACHE[key]);
+    if(PACK_CACHE[key]&&!PACK_CACHE[key]._fallback) return Promise.resolve(PACK_CACHE[key]);
     if(PACK_INFLIGHT[key]) return PACK_INFLIGHT[key];
     var url = PACK_URLS[key];
     if(!url) return Promise.resolve(offlineFallbackPack(key));
@@ -27913,7 +27919,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       PACK_CACHE[key] = normalizePack(key,offlineFallbackPack(key));
       return Promise.resolve(PACK_CACHE[key]);
     }
-    var p = fetch(url, { cache: 'default' }).then(function(r){
+    var p = fetch(url, { cache: 'no-cache' }).then(function(r){
       if(!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function(data){
@@ -27967,68 +27973,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
   }
 
-  // Ten local campaigns per era. Chapters use stable IDs across saves.
-  const districts = {
-    ws:'Naka Ford|Cedar Stockade|Banner Hill|Salt Trail|Reed Ferry|Clay Keep|Border Shrine|Winter Camp|Red Gorge|Truce Field',
-    found:'First Gate|Charter Hall|Timber Yard|Academy Grounds|Treaty Bridge|Village Well|Founders Hill|Market Lane|Stone Quarry|Council Steps',
-    ww1:'Signal Post|Eastern Front|Ration Depot|Field Hospital|Retreat Road|Ash Bridge|Armistice Hall|Watchtower|Shelter Ridge|Veterans Camp',
-    ww2:'Rain Canal|Flood Shelter|Orphan House|Antidote Lab|Drowned Plaza|Neutral Pier|Drain Tunnel|Marsh Camp|Grey Border|Rain Bell',
-    war3:'Kannabi Approach|Supply Spur|Stone Front|Relay Station|Cloud Pass|Grass Border|Medic Tent|Ravine Post|Broken Viaduct|Ceasefire Camp',
-    mass:'Police Quarter|Night Market|Records Hall|Patrol Gate|Quiet Shrine|Council Annex|Old Precinct|South Wall|Empty Court|Memorial Lane',
-    naruto:'Exam Arena|Training Field|Forest Gate|Wave Pier|Sand Embassy|Mission Desk|Rebuilt Ward|Border Inn|Summit Road|Alliance Camp'
-  };
-  const threads = [
-    'The Lost Courier|A messenger missed the evening bell. A torn sandal lies beside the stream.|Follow the wet prints|Question the ferryman|A whistle answers from under a cart.|Lift the axle|Call the drivers over|The courier crawls free with a broken dispatch seal.|Deliver it unopened|Ask for a witness',
-    'Two Seals|Two orders carry the same serial number. One closes the road.|Compare the wax|Visit the clerk|A second stamp turns up in a bread tin.|Make a rubbing|Bring in the baker|The stamp belongs to a relief team denied a permit.|Issue a temporary pass|Demand a hearing',
-    'Short Measure|The rice jars are half empty although the ledger balances.|Weigh the jars|Walk the delivery route|A line of grain leads to an unmarked shelter.|Count the beds|Find the quartermaster|There are twelve mouths missing from the rolls.|Split your ration|Rewrite the rolls',
-    'The Quiet Bell|The alarm rope moves without a sound. The clapper is wrapped in wool.|Inspect the knots|Find the watch captain|A scout signals that strangers are listening for the bell.|Set a lantern code|Send runners|A patrol returns early and needs a signal.|Flash a warning|Meet them outside',
-    'Borrowed Names|A visitor carries papers issued in your name.|Shadow the visitor|Challenge the signature|The visitor is leading displaced families through a checkpoint.|Check their destination|Find a sponsor|The guard wants someone to answer for the papers.|Stand surety|Expose the forgery',
-    'Bitter Water|Three households report a metallic taste in the water.|Test the cistern|Trace the upstream channel|A storm has washed dye into a feeder ditch.|Divert the flow|Close the sluice|The dyers offer their last clean barrels.|Take them to the clinic|Open a public tap',
-    'A Seat Between|Two patrols claim the same rest house. Neither will leave.|Read the lease|Hear both captains|The owner quietly shows you a third claim from the medics.|Inspect the ward|Check the signatures|The lease expires tonight.|Reserve the ward|Propose rotating shifts',
-    'Lantern Drift|A string of floating lights marks a route absent from every chart.|Sketch the pattern|Follow the bank|A boatman is guiding travelers around a collapsed path.|Survey the detour|Ride the crossing|A toll collector arrives with a chain.|Buy passage for all|Appeal to the wardens',
-    'The Unsent Letter|A sealed apology turns up inside a war ledger.|Find the author|Trace the recipient|Both families have been waiting years for an answer.|Arrange a meeting|Offer to mediate|One family asks for a public apology.|Invite witnesses|Keep the meeting private',
-    'Terms of Peace|A delegation arrives with a blank treaty and a single pen.|Draft a border clause|Start with safe passage|The delegates refuse to sign until the missing are counted.|Open the registers|Call a roll in the square|Two names appear on both sides.|Recognize dual ties|Offer neutral custody'
-  ];
-  const pressures={
-    ws:'Rival clans have declared a one-hour truce.',
-    found:'The new village has yet to agree on a common law.',
-    ww1:'The army is pulling back and the roads close tonight.',
-    ww2:'Three days of rain have cut off the relief teams.',
-    war3:'The last supply convoy leaves before dawn.',
-    mass:'Plainclothes patrols are recording every visitor.',
-    naruto:'Foreign observers are assessing the village response.'
-  };
-  function campaigns(key){
-    if(!Object.hasOwnProperty.call(districts,key)) return [];
-    return districts[key].split('|').flatMap((place,i)=>threads.map((_,j)=>{
-      const [name,start,a,b,mid,c,d,end,e,f]=threads[(j+i)%10].split('|');
-      const base='field-'+key+'-'+i+'-', id=base+j;
-      const scene=(n,p,x,y,next)=>({id:n,prompt:p,choices:[x,y].map((label,k)=>({
-        id:n+k,label,nextScene:next && next[k],passText:label+'. '+(next?'':k?'The guild pays your fee.':'The district records your service.'),
-        ...(next?{}:{flags:{[id+'.public']:!k},rewards:{qc:2,xp:60+j*10,...(k?{ryo:150}:{rep:1})}})
-      }))});
-      return {id,title:place+' · '+name,category:'character_arc',timeline:key,landmark:place,
-        premise:pressures[key]+" "+start,minAge:6+i,requiresQuest:j?base+(j-1):null,
-        minStats:i>=6?{intelligence:12+i}:null,minRank:i>=4?'genin':null,
-        scenes:[
-          scene('lead',place+' — '+start,a,b,['trail','talk']),
-          scene('trail',a+'. A child points out a shortcut through a locked yard.','Ask the owner for a key','Climb the wall',['help','alone']),
-          scene('talk',b+'. A local offers to guide you in exchange for anonymity.','Promise discretion','Keep your own counsel',['help','alone']),
-          scene('help','With local help you arrive before sunset. '+mid,c,d,['proof','voice']),
-          scene('alone','You arrive alone as the lanterns go out. '+mid,c,d,['proof','voice']),
-          scene('proof',c+'. The night watch asks for a written account.','File a signed report','Leave an anonymous note',['open','quiet']),
-          scene('voice',d+'. A crowd gathers to hear your findings.','Speak to everyone','Take the elders aside',['open','quiet']),
-          scene('open','With the district watching, you must decide. '+end,e+' · +1 reputation',f+' · 150 ryō'),
-          scene('quiet','Behind closed doors, one last detail emerges. '+end,e+' · +1 reputation',f+' · 150 ryō')
-        ]};
-    }));
-  }
+  var questIndex;
   function normalizePack(key, data){
-    if(Object.prototype.hasOwnProperty.call(districts,key)){
-      const existing=(data && data.quests)||[];
-      const ids=new Set(existing.map(q=>q.id));
-      data=Object.assign({},data,{quests:existing.concat(campaigns(key).filter(q=>!ids.has(q.id)))});
-    }
+    questIndex=null;
+    if(data&&Array.isArray(data.quests))data={...data,quests:data.quests.filter(d=>d&&!retired(d.id)&&d.category!=='board')};
     if(data && Array.isArray(data.quests)){
       data.quests = data.quests.map(normalizeQuestDef);
     }
@@ -28036,7 +27984,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
   function loadAllForCurrentEra(s){
     var tl = timelineIdFor(s || S);
-    var keys = ['board', 'pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
+    var keys = ['pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
     if(tl === 'mass' || tl === 'naruto') keys.push('arcs_shisui');
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
@@ -28064,9 +28012,76 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
 
   function getQuest(id){
-    var list = allQuests();
-    for(var i = 0; i < list.length; i++) if(list[i].id === id) return list[i];
-    return null;
+    if(!questIndex)questIndex=new Map(allQuests().map(d=>[d.id,d]));
+    return questIndex.get(id)||null;
+  }
+
+  function actorInfo(id,s){
+    const ids=window.QBRIDGE?.resolveCanonicalIds?.(id)?.aliases||[id];
+    const key=ids.find(k=>s.npc?.[k]?.met||s.npc?.[k]?.rel)||ids.find(k=>s.npc?.[k])||id;
+    const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
+    return {key,met:!!(n.met||n.mt||n.rel),bond:Number(n.rel??n.bond??0),
+      dead:ids.some(k=>isActorDead(k,s)||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
+      away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
+        (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
+  }
+  function matches(rule,s){
+    const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
+    function test(x,d){
+      if(d>16||!x||typeof x!=='object'||Array.isArray(x))return null;
+      const keys=Object.keys(x),k=keys[0];
+      if(keys.length===1&&(k==='all'||k==='any')){
+        const a=x[k];if(!Array.isArray(a)||!a.length)return null;
+        const v=a.map(t=>test(t,d+1)),want=k==='any';
+        return v.includes(want)?want:v.includes(null)?null:!want;
+      }
+      if(keys.length===1&&k==='not'){const b=test(x.not,d+1);return b===null?null:!b}
+      if(keys.length===1&&typeof x.flag==='string')return !!(s.ledger?.flags?.[x.flag]??s.quests?.flags?.[x.flag]??s.flags?.[x.flag]);
+      if(keys.length===1&&x.after?.id){
+        const {id,min=0,max=Infinity,ending}=x.after,r=s.quests?.resolved?.[id];
+        if(!Number.isInteger(min)||min<0||!(max===Infinity||Number.isInteger(max)&&max>=min))return null;
+        return r?.status==='completed'&&Number.isInteger(r.year)&&year>=r.year+min&&year<=r.year+max&&(ending==null||ending===r.endingId);
+      }
+      if(typeof x.path!=='string'||keys.length!==2)return null;
+      let v=s,parts=x.path.split('.');
+      if(parts[0]==='$actor'&&parts.length===3){v=actorInfo(parts[1],s);parts=parts.slice(2)}
+      if(x.path==='$year'){v=year;parts=[]}
+      for(const p of parts){
+        if(!p||['__proto__','prototype','constructor'].includes(p)||v==null||typeof v!=='object'||!Object.prototype.hasOwnProperty.call(v,p))return null;
+        v=v[p];
+      }
+      if(v==null)return null;
+      const op=keys.find(t=>t!=='path'),n=x[op];
+      if(op==='eq')return v===n;
+      if(op==='in'&&Array.isArray(n))return n.includes(v);
+      if(!Number.isFinite(v)||!Number.isFinite(n))return null;
+      return op==='gte'?v>=n:op==='lte'?v<=n:null;
+    }
+    return rule===undefined||test(rule,0)===true;
+  }
+  function variant(obj,s){
+    const hit=obj.variants?.find(v=>v.when&&matches(v.when,s));
+    return hit?{...obj,...hit.set,id:obj.id}:obj;
+  }
+  function blocked(def,s,act){
+    if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
+    if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
+    if(act?.aftermathRouted)return '';
+    for(const a of def.actors||[]){
+      if(!a.required)continue;
+      const n=actorInfo(a.charId,s);
+      if(n.dead){if(!def.aftermathBranch||act)return 'Key character has died. Open the journal to review the outcome.';}
+      else if(n.away&&!a.allowCaptive)return 'Waiting for a missing or captive character to return.';
+    }
+    return '';
+  }
+  function liveScene(def,act,s){
+    const base=def.scenes.find(sc=>sc.id===act.sceneId);
+    if(!base)return null;
+    const sc=variant(base,s);
+    const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
+    const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
+    return {...sc,choices,reason:reason||(!choices.length?'No choices are available yet.':'')};
   }
 
   function getAwakeningDef(awkId){
@@ -28122,6 +28137,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return { ok: false, status: 'locked', reason: 'Requires ' + def.timeline + ' era.' };
     }
     if(!def.scenes?.[0]?.choices?.length) return {ok:false,status:'locked',reason:'Missing quest scene.'};
+    if(def.waitForInactive&&q.active[def.waitForInactive])return {ok:false,status:'locked',reason:'Finish or abandon the side story first.'};
     if(def.minRank!=null && !(RANK_IDX[s.rank]>= (typeof def.minRank==='number'?def.minRank:RANK_IDX[def.minRank]))) return {ok:false,status:'locked',reason:'Requires rank '+def.minRank};
     if(def.clan && def.clan!==s.clan) return {ok:false,status:'locked',reason:'Requires clan '+def.clan};
     if(def.village && s.village !== def.village){
@@ -28135,7 +28151,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.prerequisites){
       if(Array.isArray(def.prerequisites.completedQuests)){
         for(var pq = 0; pq < def.prerequisites.completedQuests.length; pq++){
-          if(!q.resolved[def.prerequisites.completedQuests[pq]]){
+          if(q.resolved[def.prerequisites.completedQuests[pq]]?.status!=='completed'){
             return { ok: false, status: 'locked', reason: 'Complete ' + def.prerequisites.completedQuests[pq] + ' first.' };
           }
         }
@@ -28178,7 +28194,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.minLevel != null && (s.level || 1) < def.minLevel){
       return { ok: false, status: 'locked', reason: 'Requires Level ' + def.minLevel + '+ (now ' + (s.level || 1) + ').' };
     }
-    if(def.requiresQuest && !q.resolved[def.requiresQuest]){
+    if(def.requiresQuest && q.resolved[def.requiresQuest]?.status!=='completed'){
       return { ok: false, status: 'locked', reason: 'Complete ' + def.requiresQuest + ' first.' };
     }
     if(def.requiresLoyal && isPlayerRogue(s)){
@@ -28200,13 +28216,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
       }
     }
-    if(Array.isArray(def.actors)){
-      for(var a = 0; a < def.actors.length; a++){
-        if(def.actors[a].required && isActorDead(def.actors[a].charId, s) && !def.aftermathBranch){
-          return { ok: false, status: 'locked', reason: 'Key character is deceased.' };
-        }
-      }
-    }
+    const reason=blocked(def,s);
+    if(reason||!matches(def.when,s))return {ok:false,status:'locked',reason:reason||def.waitReason||'Story conditions unmet.'};
+    const first=def.aftermathBranch&&def.actors?.some(a=>a.required&&actorInfo(a.charId,s).dead)?def.aftermathBranch:def.scenes[0].id;
+    const opening=liveScene(def,{sceneId:first,aftermathRouted:first===def.aftermathBranch},s);
+    if(!opening||opening.reason)return {ok:false,status:'locked',reason:opening?.reason||'Opening unavailable.'};
     var counts = activeSlotCounts(s);
     var cat = def.category || 'board';
     if(Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
@@ -28215,6 +28229,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return { ok: true, status: 'ready', reason: '' };
   }
 
+  function followUps(id,s){
+    const source=getQuest(id);
+    return allQuests().filter(d=>(d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
+  }
   function statusOf(def, s){
     s = s || S;
     var q = ensureQuests(s);
@@ -28272,9 +28290,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!deltas || !s) return;
     if(!s.npc) s.npc = {};
     Object.keys(deltas).forEach(function(cid){
+      const who=actorInfo(cid,s),delta=Number(deltas[cid]);
+      if(who.dead||who.away||!Number.isFinite(delta))return;
+      cid=who.key;
       if(!s.npc[cid]) s.npc[cid] = { rel: 0, alive: true, met: true };
       s.npc[cid].met = true;
-      s.npc[cid].rel = Math.max(-100, Math.min(100, (s.npc[cid].rel || 0) + deltas[cid]));
+      s.npc[cid].rel = Math.max(-100, Math.min(100, who.bond+delta));
     });
   }
 
@@ -28333,7 +28354,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     var aftermathRouted = false, aftermathReason = null;
     if(def.aftermathBranch && Array.isArray(def.actors)){
       for(var i = 0; i < def.actors.length; i++){
-        if(isActorDead(def.actors[i].charId, s)){
+        if(def.actors[i].required&&actorInfo(def.actors[i].charId,s).dead){
           startScene = def.aftermathBranch;
           aftermathRouted = true;
           aftermathReason = 'deceased';
@@ -28368,16 +28389,15 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     var def = getQuest(questId);
     var act = q && q.active[questId];
     if(!def || !act) return { ok: false, reason: 'Quest not active.' };
-    var scene = null;
-    for(var i = 0; i < (def.scenes || []).length; i++){
-      if(def.scenes[i].id === act.sceneId){ scene = def.scenes[i]; break; }
-    }
+    var scene=liveScene(def,act,s);
+    if(scene?.reason)return {ok:false,reason:scene.reason};
     if(!scene) return { ok: false, reason: 'Scene missing.' };
     var ch = null;
     for(var j = 0; j < (scene.choices || []).length; j++){
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
+    if(ch.nextScene&&!def.scenes.some(x=>x.id===ch.nextScene))return {ok:false,reason:'Missing next scene.'};
     if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
     if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
       return { ok: false, reason: 'Requires awakening ' + ch.requiresAwakening };
@@ -28436,12 +28456,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         ? ('y' + y + '_n' + ((q.boardDoneThisYear[questId] || 0) + 1))
         : ('completion_' + scene.id);
       var payout=ch.rewards;
-      if(def.id.startsWith('field-')){
-        var solo=act.branchLog.some(function(log){return log.startsWith('alone:');});
-        var publicReport=scene.id==='open';
-        payout=Object.assign({},payout,{xp:payout.xp+(solo?30:0),qc:solo?2:3,
-          rep:(payout.rep||0)+(publicReport?1:0),ryo:(payout.ryo||0)+(publicReport?0:50)});
-      }
       rewardRes = claimRewards(questId, rKey, payout, s);
     }
 
@@ -28459,6 +28473,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var prevCount = (q.resolved[questId] && q.resolved[questId].count) || 0;
       q.resolved[questId] = {
         status: 'completed',
+        branchLog: act.branchLog.slice(), passed,
         endingId: ch.id,
         year: y,
         age: s.age || 0,
@@ -28477,9 +28492,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         } catch(e){}
       }
       if(typeof log === 'function') log('📜 Quest completed: ' + def.title, 'good');
-      if(def.nextQuestId && q.pendingBeats.indexOf(def.nextQuestId) < 0 && !q.active[def.nextQuestId] && !q.resolved[def.nextQuestId]){
-        q.pendingBeats.push(def.nextQuestId);
-      }
+      followUps(questId,s).forEach(d=>{if(!q.pendingBeats.includes(d.id))q.pendingBeats.push(d.id);});
     }
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -28510,13 +28523,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var deadActor = null;
       if(Array.isArray(def.actors)){
         for(var i = 0; i < def.actors.length; i++){
-          if(def.actors[i].required && isActorDead(def.actors[i].charId, s)){
+          if(def.actors[i].required && actorInfo(def.actors[i].charId,s).dead){
             deadActor = def.actors[i].charId;
             break;
           }
         }
       }
       if(deadActor){
+        if(act.aftermathRouted)return;
         if(def.aftermathBranch && !act.aftermathRouted){
           act.sceneId = def.aftermathBranch;
           act.aftermathRouted = true;
@@ -28672,7 +28686,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     var btn = $('hd-quests');
     if(!btn || !S) return;
     var q = ensureQuests(S);
-    var n = Object.keys(q.active).length + q.pendingBeats.length;
+    var n = Object.keys(q.active).length + q.pendingBeats.filter(id=>{const d=getQuest(id);return d&&questEligibility(d,S).ok;}).length;
     var old = btn.querySelector('.q-badge');
     if(old) old.remove();
     if(n > 0){
@@ -28723,10 +28737,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         '<span>Main ' + slots.main + '/' + Q_CAPS.main + '</span>' +
         '<span>Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '</span>' +
         '<span>Pinnacle ' + slots.pinnacle + '/' + Q_CAPS.pinnacle + '</span>' +
-        '<span>Board ' + slots.board + '/' + Q_CAPS.board + '</span>' +
       '</div>' +
       '<div class="q-tabs">' +
-        [['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['board','Board'],['history','History']].map(function(x){
+        [['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['history','History']].map(function(x){
           return '<button class="q-tab' + (t === x[0] ? ' on' : '') + '" data-qtab="' + x[0] + '">' + x[1] + '</button>';
         }).join('') +
       '</div>';
@@ -28734,7 +28747,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(t === 'active'){
       var actIds = Object.keys(q.active);
       if(!actIds.length){
-        h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b>, <b>Pinnacles</b>, or the <b>Board</b> to begin!</div>';
+        h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b> or <b>Pinnacles</b> to begin.</div>';
       } else {
         actIds.forEach(function(id){
           var def = getQuest(id);
@@ -28751,16 +28764,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         var st = statusOf(d, S);
         h += cardHTML(d, st, questEligibility(d, S));
       });
-    } else if(t === 'board'){
-      var tl = timelineIdFor(S);
-      var jobs = list.filter(function(d){ return d.category === 'board' && (!d.timelines || d.timelines.indexOf(tl) >= 0); });
-      if(!jobs.length) jobs = list.filter(function(d){ return d.category === 'board'; });
-      jobs.forEach(function(d){
-        var st = statusOf(d, S);
-        h += cardHTML(d, st, questEligibility(d, S));
-      });
     } else if(t === 'history'){
-      h += '<div class="card" style="margin-bottom:8px"><b>🏅 Quest Credit Shop</b><div class="muted" style="margin-bottom:6px">Spend Quest Credits earned from completed arcs, trials, and board jobs.</div>';
+      h += '<div class="card" style="margin-bottom:8px"><b>🏅 Quest Credit Shop</b><div class="muted" style="margin-bottom:6px">Spend Quest Credits earned from completed quests.</div>';
       Q_SHOP.forEach(function(it){
         var can = (S.qCredits || 0) >= it.cost;
         h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)">' +
@@ -28823,7 +28828,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function openJournal(tabName){
     if(tabName) Q_UI.tab = tabName;
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
-    loadAllForCurrentEra(S).then(function(){ renderJournal(); });
+    const life=S;if(!life)return;
+    renderJournal();
+    const anchor=$('q-close');
+    loadAllForCurrentEra(life).then(function(){
+      if(S===life&&anchor&&$('q-close')===anchor&&$('modal').classList.contains('on'))renderJournal();
+    }).catch(e=>console.error('Quest journal',e));
   }
 
   function openQuest(questId, outcomeObj){
@@ -28873,14 +28883,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
 
     if(act){
-      var scene = null;
-      for(var i = 0; i < (def.scenes || []).length; i++){
-        if(def.scenes[i].id === act.sceneId){ scene = def.scenes[i]; break; }
-      }
+      var scene=liveScene(def,act,S);
       if(scene){
         if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
-        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc((scene.id==='lead' && def.requiresQuest && def.id.startsWith('field-') ?
-          (q.flags[def.requiresQuest+'.public'] ? 'The locals remember your service and ask for help again. ' : 'The guild returns with another commission. ') : '') + scene.prompt) + '</div>';
+        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
         (scene.choices || []).forEach(function(ch){
           if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
@@ -28891,9 +28897,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
     } else if(outcomeObj && outcomeObj.completed){
       h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">';
-      if(def.nextQuestId && getQuest(def.nextQuestId) && statusOf(getQuest(def.nextQuestId), S) === 'ready'){
-        h += '<button class="q-btn pri" id="q-next-step">▶ Next: ' + esc(getQuest(def.nextQuestId).title) + '</button>';
-      }
+      followUps(questId,S).forEach(d=>{
+        h+='<button class="q-btn pri" data-follow="'+esc(d.id)+'">Continue · '+esc(d.title)+'</button>';
+      });
       h += '<button class="q-btn" id="q-back-journal">📜 Back to Journal</button></div>';
     }
 
@@ -28905,12 +28911,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qch]'), function(b){
       b.onclick = function(){
         var res = chooseOption(questId, b.getAttribute('data-qch'), S);
+        if(!res.ok&&typeof toast==='function')toast(res.reason);
         openQuest(questId, res);
         if(typeof render === 'function') render();
       };
     });
-    var nxt = $('q-next-step');
-    if(nxt) nxt.onclick = function(){ openQuest(def.nextQuestId); };
+    $('mbox').querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>openQuest(b.dataset.follow));
     var bk = $('q-back-journal');
     if(bk) bk.onclick = function(){ openJournal('active'); };
     $('q-scene-x').onclick = function(){ modalOn = false; $('modal').classList.remove('on'); if(typeof nextModal === 'function') nextModal(); if(typeof render === 'function') render(); };
@@ -29002,7 +29008,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     getPack: function(k){ return PACK_CACHE[k] || null; },
     allQuests: allQuests,
     getQuest: getQuest,
-    eligibility: questEligibility,
+    matches, liveScene, followUps, eligibility: questEligibility,
     statusOf: statusOf,
     accept: acceptQuest,
     choose: chooseOption,

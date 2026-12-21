@@ -879,7 +879,8 @@
             }
           ]
         }
-      ]
+      ],
+      "nextQuestId": "FORD-BELL"
     },
     {
       "id": "FORD-3",
@@ -920,6 +921,44 @@
               "passText": "The healer confirms the illness.",
               "requiresFlag": "ford.2.3",
               "nextScene": "f3s1"
+            },
+            {
+              "id": "answer",
+              "label": "Use the answering song",
+              "passText": "Both captains recognize the reply. The prisoner can stay on the stretcher.",
+              "nextScene": "f3s3",
+              "flags": {
+                "bell.used": true
+              },
+              "when": {
+                "flag": "bell.code"
+              }
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "flag": "bell.code"
+              },
+              "set": {
+                "prompt": "The child is already on the bank, humming the first half of the song. One bell remains."
+              }
+            },
+            {
+              "when": {
+                "flag": "bell.report"
+              },
+              "set": {
+                "prompt": "The captain recognizes your signature and hands you the prisoner list. One bell remains."
+              }
+            },
+            {
+              "when": {
+                "flag": "bell.private"
+              },
+              "set": {
+                "prompt": "The family arrives carrying the envelope you sealed. One bell remains."
+              }
             }
           ]
         },
@@ -1081,7 +1120,8 @@
             }
           ]
         }
-      ]
+      ],
+      "waitForInactive": "FORD-BELL"
     },
     {
       "id": "FORD-4",
@@ -2699,6 +2739,202 @@
           ]
         }
       ]
+    },
+    {
+      "id": "FORD-BELL",
+      "title": "The Bell Under the Boat",
+      "timeline": "ws",
+      "category": "character_arc",
+      "region": "konoha",
+      "landmark": "Naka River Crossing",
+      "minAge": 9,
+      "yearMax": -1,
+      "requiresQuest": "FORD-2",
+      "nextQuestId": "FORD-3",
+      "when": {
+        "after": {
+          "id": "FORD-2",
+          "max": 1
+        }
+      },
+      "while": {
+        "all": [
+          {
+            "not": {
+              "after": {
+                "id": "FORD-3"
+              }
+            }
+          },
+          {
+            "path": "$year",
+            "lte": -1
+          }
+        ]
+      },
+      "premise": "Before the exchange, Kaji hears the ferry bell ring underwater. Someone has tied a second line to its tongue.",
+      "scenes": [
+        {
+          "id": "rope",
+          "prompt": "Kaji puts the exchange schedule in your hand. “That bell is meant to tell us when to cross. Who else can ring it?”",
+          "variants": [
+            {
+              "when": {
+                "flag": "ford.2.3"
+              },
+              "set": {
+                "prompt": "The healer who witnessed the meeting pulls a wet cord from the reeds. “I tied this knot around a medicine parcel yesterday.”"
+              }
+            }
+          ],
+          "choices": [
+            {
+              "id": "follow",
+              "label": "Trace the cord along the bank",
+              "passText": "It leads to a small hand under the pier.",
+              "nextScene": "child",
+              "flags": {
+                "bell.cord": true
+              }
+            },
+            {
+              "id": "wait",
+              "label": "Wait beside the bell",
+              "passText": "Three short rings. A child climbs aboard looking for a reply.",
+              "nextScene": "child",
+              "flags": {
+                "bell.signal": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "child",
+          "prompt": "“My brother can’t stand,” the child says. “If they see him carried, they’ll turn the ferry back.” A patrol lantern swings toward you.",
+          "choices": [
+            {
+              "id": "hide",
+              "label": "Give the child your ferry coat",
+              "passText": "The patrol counts one more deckhand.",
+              "nextScene": "proof",
+              "flags": {
+                "bell.protect": true
+              }
+            },
+            {
+              "id": "call",
+              "label": "Ask the patrol to witness the message",
+              "passText": "The captain writes the child’s name down.",
+              "nextScene": "proof",
+              "flags": {
+                "bell.record": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "prompt": "The captain wants proof that a sick prisoner is still alive. The child knows a song only the two of them sing.",
+          "choices": [
+            {
+              "id": "song",
+              "label": "Ask the child to sing the first half",
+              "passText": "An answering voice carries over the water.",
+              "nextScene": "risk",
+              "flags": {
+                "bell.song": true
+              }
+            },
+            {
+              "id": "parcel",
+              "label": "Send a slate for a written reply",
+              "passText": "A shaky hand draws two fish facing each other.",
+              "nextScene": "risk",
+              "flags": {
+                "bell.slate": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "risk",
+          "prompt": "The patrol takes one step onto the ferry. The child grips your sleeve. “You promised they wouldn’t go looking for him.”",
+          "choices": [
+            {
+              "id": "stand",
+              "label": "Stand between the patrol and the gangplank",
+              "passText": "The captain demands your name instead.",
+              "nextScene": "last",
+              "flags": {
+                "bell.stand": true
+              }
+            },
+            {
+              "id": "yield",
+              "label": "Let the captain inspect the boat",
+              "passText": "He finds the line and cuts it.",
+              "nextScene": "last",
+              "flags": {
+                "bell.cut": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "last",
+          "prompt": "Kaji holds out the logbook. “What do I put down for the night watch?”",
+          "choices": [
+            {
+              "id": "code",
+              "label": "Record the answering song as a signal",
+              "passText": "Both banks agree to recognize the reply at the exchange.",
+              "rewards": {
+                "xp": 160,
+                "qc": 3,
+                "rep": 2
+              },
+              "flags": {
+                "bell.code": true
+              },
+              "when": {
+                "all": [
+                  {
+                    "flag": "bell.song"
+                  },
+                  {
+                    "flag": "bell.stand"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "seal",
+              "label": "Seal the evidence for the families",
+              "passText": "The family keeps the proof. The patrol has to find another witness.",
+              "rewards": {
+                "xp": 110,
+                "qc": 2
+              },
+              "flags": {
+                "bell.private": true
+              }
+            },
+            {
+              "id": "report",
+              "label": "File a signed report",
+              "passText": "The captain countersigns. Your name is now on the exchange record.",
+              "rewards": {
+                "xp": 110,
+                "qc": 2
+              },
+              "flags": {
+                "bell.report": true
+              }
+            }
+          ]
+        }
+      ],
+      "beforeQuest": "FORD-3"
     }
   ]
 }
