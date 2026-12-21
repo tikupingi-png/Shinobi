@@ -20,12 +20,13 @@ assert.ok(G&&D&&VF&&T&&M);
 function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);assert.ok(db,clan);G.newLife({name:'QA',clan,village:db.villages[0].id,sex:'m',by:year-age});const S=G.state();S.age=age;S.by=year-age;S.alive=true;S.level=level;S.ryo=100000;S.rep=80;S.posts=S.posts||[];if(!S.posts.includes('clan_head'))S.posts.push('clan_head');if(ctx.CDP&&ctx.CDP.kh)ctx.CDP.kh().power=80;return S;}
 ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
 const api=ctx._QUESTS_API;
-for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('story-'))){
+for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  const data=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));api.registerPack(k,data);
- const a=data.book[0],s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='genin';
+ const a=data.book[0],s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='chunin';s.villageStanding=80;s.npc[a.actorId]={mt:1,rel:60};s.team={sensei:{id:'char_minato_namikaze'},mates:[]};
  const q=api.ensure(s);
+ const stranger=JSON.parse(JSON.stringify(s));stranger.npc={[a.actorId]:{rel:95}};stranger.family=[];stranger.team=null;stranger.early={};assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
  for(let i=1;i<=10;i++){
-  if(i===4||i===8)s.age++;
+  s.age=a.years[i-1]-s.by;
   const id=k+'-'+i,gate=api.accept(id,s);assert(gate.ok,id+' '+gate.reason);
   for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
