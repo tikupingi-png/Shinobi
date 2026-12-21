@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-hanzo_ame",
+      "actorId": "char_hanzo_ame",
+      "era": "ww2",
+      "village": "village_ame",
+      "from": 24,
+      "to": 51,
+      "name": "Hanzō of the Salamander",
+      "role": "Rain commander",
+      "place": "Western Sluice, Amegakure",
+      "title": "The Bell Beneath the Flood",
+      "principle": "I will not have another army choose where the Rain buries its children.",
+      "chapters": [
+        [
+          "The Wrong Bank",
+          "Three foreign armies have drawn their borders through your neighborhood. Hanzō hands you a blank map. “Where does our ground end?”",
+          "Mark the last occupied house",
+          "Draw the line at the defensible canal",
+          "The house becomes your forward post.",
+          "The canal guard gives you its last dry bunk."
+        ],
+        [
+          "A Bell Underwater",
+          "The drowned school bell rings twice. Your old teacher used that signal for roll call. A scout suspects a lure.",
+          "Take a skiff to the school",
+          "Send a Water Clone first",
+          "You pull a soaked pupil aboard. She knows your name.",
+          "The clone dissolves against a wire. Beyond it, small hands wave from the attic."
+        ],
+        [
+          "The Chalk Register",
+          "In the attic you find twelve children in three different village uniforms. The patrol insists on separating them before evacuation.",
+          "List them all under your address",
+          "Record their actual villages",
+          "Your household now answers for twelve strangers.",
+          "Three embassies receive a list of children to claim."
+        ],
+        [
+          "Borrowed Breath",
+          "A yellow haze settles along the canal. Hanzō has sent one spare respirator. Your teacher needs it to steer, but a pupil is struggling to breathe.",
+          "Give the pupil the mask",
+          "Keep the pilot conscious",
+          "You steer by counting the pillars under your hands.",
+          "Your teacher finds a pocket of clean air beneath the lock."
+        ],
+        [
+          "White Cloth",
+          "A foreign medic raises a bandage on a pole. She knows a dry passage, but her escort wants to march through it behind you.",
+          "Invite only the medic aboard",
+          "Exchange passage for a guarded evacuation",
+          "She leaves her insignia on the landing.",
+          "An armed column now knows the way into your ward."
+        ],
+        [
+          "The Map in the Bread",
+          "A child breaks a ration loaf and finds your first map rolled inside. Someone has sold the route. Hanzō wants the baker brought in.",
+          "Question the delivery officers first",
+          "Escort the baker to headquarters",
+          "A quartermaster admits he traded maps for flour.",
+          "The baker produces a receipt bearing a quartermaster’s seal."
+        ],
+        [
+          "Orders in Your Hand",
+          "The quartermaster copied your signature onto orders to flood the western houses. There is time to warn the residents or catch the courier.",
+          "Sound the evacuation bell",
+          "Intercept the forged orders",
+          "Families reach the roofs before the first gate lifts.",
+          "The courier yields his satchel. A second copy has already reached the gate."
+        ],
+        [
+          "The Salamander’s Shadow",
+          "At the wheelhouse, Hanzō blocks the stairs. “You signed their homes away.” Behind him the wheel turns another notch.",
+          "Hold the stairs and demand a hearing",
+          "Slip a clone past him to jam the wheel",
+          "He studies your hands and notices the forgery reverses your dominant stroke.",
+          "The gate shudders to a stop. Your clone sends the broken pin skidding to his feet."
+        ],
+        [
+          "One Open Gate",
+          "Floodwater still rises. Divert it through the army depot and Rain loses its winter stores. Send it through the empty houses and nobody has a home to return to.",
+          "Sacrifice the depot",
+          "Save the winter stores",
+          "Sacks spill into the current. Neighbors start collecting what they can.",
+          "The school roof sinks slowly below the surface. The granary opens at dawn."
+        ],
+        [
+          "Roll Call",
+          "At the rebuilt landing, Hanzō gives you the bell rope. Three delegations wait to claim the children. Your teacher opens a fresh register and waits for the first name.",
+          "Let each child name a home",
+          "Arrange witnessed exchanges with the delegations",
+          "The first child gives your address. Hanzō signs beneath yours as guarantor.",
+          "Every handover carries your seal. Months later, twelve letters arrive at the western lock."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-hanzo_ame-8": {
+      "name": "Hanzō of the Salamander",
+      "rank": "S",
+      "spar": true,
+      "label": "Challenge for the wheelhouse without lethal force",
+      "win": "He hears your case.",
+      "loss": "He disarms you and demands proof."
+    }
+  }
+}
