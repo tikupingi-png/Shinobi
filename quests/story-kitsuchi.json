@@ -1,109 +1,122 @@
 {
   "book": [
     {
-      "key": "story-kitsuchi",
+      "key": "canon-kitsuchi",
       "actorId": "char_kitsuchi",
       "era": "war3",
       "village": "village_iwa",
-      "from": 52,
-      "to": 57,
+      "from": 56,
+      "to": 60,
       "name": "Kitsuchi",
       "role": "Stone field commander",
       "place": "Grass frontier",
-      "title": "The Last Banner Standing",
-      "principle": "I count a victory by the number who walk home.",
+      "title": "The Stone Supply Line",
+      "principle": "Keep the supply route open.",
       "chapters": [
         [
-          "The Ninth Bowl",
-          "You carry breakfast to eight Stone scouts. A ninth bowl sits steaming at an empty place. Kitsuchi asks whose name the cook left off the roll.",
-          "Ask the cook in private",
-          "Call a public muster",
-          "She names her missing sister Neri and gives you her trail whistle.",
-          "The scouts admit Neri went ahead alone. Nobody offers to guide you."
+          "The Push into Grass",
+          "Ōnoki and Kitsuchi have ordered the advance on Kannabi. Kitsuchi asks you where the first Stone squads should stop.",
+          "Secure the mountain passes",
+          "March straight to the bridge approach",
+          "The supply column has a guarded road through the mountains.",
+          "The vanguard reaches the gorge before the supply column catches up."
         ],
         [
-          "Under the Grass",
-          "A whistle answers from beneath the supply road. Neri is pinned inside an old tunnel. Digging here will expose the route to Leaf observers.",
-          "Ask Kitsuchi to lift the roof with Earth Release",
-          "Crawl in from the stream",
-          "Neri walks out before dark. Enemy signal flares mark the opening.",
-          "You bring her out unseen, but leave her survey kit behind."
+          "A Thousand Shinobi",
+          "Kitsuchi studies the marching column from the ridge. A thousand shinobi depend on one crossing, and the rear of the column is still out of sight.",
+          "Hold the vanguard for the rear guard",
+          "Send the first supplies across",
+          "The squads close ranks, but the advance loses daylight.",
+          "The far bank gets its supplies. The escort is split across the gorge."
         ],
         [
-          "The Blue Line",
-          "Neri traces a forgotten aqueduct in the dirt. The line runs under a hamlet marked empty on your orders. You can smell woodsmoke.",
-          "Walk up to the houses",
-          "Trust the evacuation stamp",
-          "Six families show you where the aqueduct feeds their wells.",
-          "The column advances on time. A shepherd runs after you with six house keys."
+          "The Earth-Style Raid",
+          "Leaf shinobi contest the heights above the road. Kitsuchi takes the field and signals for your squad to move.",
+          "Join his Earth Release assault",
+          "Stay below to cover the column",
+          "The ridge shakes. You reach Kitsuchi as the Leaf line gives ground.",
+          "Your squad takes the brunt of the barrage. The column keeps moving."
         ],
         [
-          "Water Debt",
-          "The families need the channel open. Your quartermaster wants it drained for a sheltered route to the front. Kitsuchi gives you his last two earth workers.",
-          "Build a bypass for the wells",
-          "Move the families into camp",
-          "The wells keep running. Your workers miss the march.",
-          "The channel dries by morning. The camp must split its rations."
+          "The Yellow Flash",
+          "Word reaches the pass that Minato has broken through another Stone formation. Kitsuchi wants to know how much of the reserve you can spare.",
+          "Reinforce the threatened front",
+          "Keep the reserve at Kannabi",
+          "The front gains another squad. You take a second watch at the bridge.",
+          "The crossing stays guarded. A request for relief goes unanswered."
         ],
         [
-          "A Letter in Clay",
-          "A captured Leaf courier carries a clay tablet bearing Neri’s survey marks. She admits sending a warning about the hamlet. Your seal will decide who hears her case.",
-          "Bring Neri to Kitsuchi with the families as witnesses",
-          "Send the tablet straight to headquarters",
-          "Kitsuchi takes responsibility for the warning and loses a place on the council.",
-          "The council commends your diligence. Neri is confined pending a hearing."
+          "Behind Our Lines",
+          "Scouts report a Leaf team moving behind Iwa’s front. Kitsuchi draws a line between their last position and Kannabi Bridge.",
+          "Follow the Leaf team into Grass",
+          "Warn the bridge guard immediately",
+          "The tracks turn toward the gorge. You signal the change of course.",
+          "The bridge guard closes the approach, trapping the supply column on the road."
         ],
         [
-          "Three Taps",
-          "The bridge supply line falls silent. Three taps travel along the aqueduct wall, the distress code Neri taught your unit. An advance order is already in your hand.",
-          "Locate the trapped rear guard",
-          "Relay the order before turning back",
-          "You recover the stretcher teams. The vanguard loses an hour.",
-          "The vanguard secures the ridge. Two porters spend the night underground."
+          "The Captive",
+          "Stone shinobi have taken Rin. The patrol expects her teammates to come for her. Kitsuchi asks how many defenders should leave the crossing.",
+          "Keep the guard at the bridge",
+          "Reinforce the patrol holding Rin",
+          "The patrol must hold alone. You hear fighting beyond the ridge.",
+          "The patrol gains an escort, but the bridge watch loses its relief."
         ],
         [
-          "The Empty Standard",
-          "Fresh orders demand that Stone hold the ridge until relief arrives. Kitsuchi shows you the other half of the message. There is no relief column.",
-          "Tell the squad and ask for volunteers",
-          "Keep the second page sealed",
-          "Only seven stay. Each knows the way back.",
-          "The whole squad stays. A sensor starts counting the hours aloud."
+          "The Rescue",
+          "The fighting around the captive draws more Stone shinobi off the road. Kitsuchi points to the gap opening beside the supply column.",
+          "Recall the pursuing squads",
+          "Cover the gap with your own squad",
+          "Some pursuers turn back. The Leaf team gains room to move.",
+          "You hold the road while the pursuit continues out of sight."
         ],
         [
-          "Terms Across the Line",
-          "A Leaf envoy offers one hour to carry away the wounded if Kitsuchi will meet their champion between the armies. He asks you to write the terms.",
-          "Guarantee passage for both sides first",
-          "Demand the ridge as the victor’s prize",
-          "Both medical teams cross under white cloth. The ridge remains contested.",
-          "The envoy accepts the wager. The wounded must wait for a result."
+          "Twilight Crossing",
+          "The supply column reaches the approach at twilight. A Leaf attack stalls the vanguard, and Kitsuchi can no longer see the far bank.",
+          "Fight through to the vanguard",
+          "Turn the trailing column back",
+          "You reach the front rank as Earth Release volleys sweep the ridge.",
+          "The rear clears the approach. The vanguard is still pinned at the bridge."
         ],
         [
-          "Two Shadows at Noon",
-          "Kitsuchi walks out alone and calls the opposing champion by name. From the signal post you spot a second shadow moving beneath the grass. Both armies are watching your flag.",
-          "Raise the halt signal and expose the intruder",
-          "Keep the flag down and intercept the shadow yourself",
-          "The duel stops. A frightened Leaf runner surfaces with a withdrawal order.",
-          "You catch the runner and read the withdrawal order while the champions trade blows."
+          "The Gorge Falls Silent",
+          "A flash cuts through the gorge. The bridge guard stops answering. Kitsuchi must decide whether to risk the reserve before he knows if the crossing still stands.",
+          "Search for the bridge guard",
+          "Keep the reserve on the near bank",
+          "You bring back survivors from the approach. Their last signal was a warning to withdraw.",
+          "The reserve holds its ground. No supplies reach the far bank."
         ],
         [
-          "The Road Home",
-          "The Leaf withdrawal order is genuine. Stone can claim the empty ridge or trade it for safe passage through the valley. Kitsuchi lays your first muster roll beside the map. One line is still blank.",
-          "Write Neri’s name and negotiate safe passage",
-          "Plant the Stone standard and file a formal claim",
-          "The last convoy crosses at dusk. Back in camp, the cook hands you the ninth bowl.",
-          "Stone holds the ridge. At the dedication, the cook leaves a ninth bowl beneath the flag."
+          "The Last Banner",
+          "Both armies stop as Kitsuchi steps between the lines to challenge the Leaf champion. He leaves you in command of the Stone column. Whatever happens in the duel, your orders will decide who stays.",
+          "Withdraw while the armies watch",
+          "Hold the approach until Kitsuchi returns",
+          "The column clears the gorge. You wait at the pass for news of the duel.",
+          "The Stone banner stays above the road. The column waits for the signal to move."
         ]
-      ]
+      ],
+      "years": [
+        56,
+        56,
+        56,
+        58,
+        58,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "war": "ww3"
     }
   ],
   "fights": {
-    "story-kitsuchi-9": {
-      "name": "Grass frontier interceptor",
-      "rank": "B",
+    "canon-kitsuchi-8": {
+      "name": "Leaf raiding party",
+      "rank": "A",
       "spar": false,
-      "label": "Break through the screen",
-      "win": "You get a clear view of the signal post.",
-      "loss": "The signal post is exposed."
+      "label": "Engage the Leaf raiding party",
+      "win": "You hold your ground against Leaf raiding party.",
+      "loss": "You fall back and regroup."
     }
   }
 }
