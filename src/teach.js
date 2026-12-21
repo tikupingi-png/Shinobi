@@ -323,7 +323,7 @@ var _nzCont=continueAs;continueAs=function(kidId,clanId){var k=S&&(S.kids||[]).f
 try{famAPI.continueAs=continueAs;}catch(e){}
 var _nzFam=famPeopleHTML;famPeopleHTML=function(){var h=_nzFam.apply(this,arguments);try{if(S){nzKidsSync();(S.kids||[]).forEach(function(k){if(!k.alive||!k.nzAff)return;
   var re=new RegExp('(data-a="kidtime" data-g="'+k.id+'")');var i=h.search(re);if(i<0)return;var j=h.lastIndexOf('<button',i);if(j<0)return;h=h.slice(0,j)+'<span class="chip">🌌 space-time affinity</span> '+h.slice(j);});}}catch(e){if(window.SL_DEBUG)throw e;}return h;};
-var _nzNL=newLife;newLife=function(o){var r=_nzNL.apply(this,arguments);try{if(S){S.nz=null;nzS();if(S.nz.aff)log('🌌 You were born with a space-time affinity'+(S.clan==='clan_namikaze'?', like most Namikaze':', a rare gift outside the Namikaze')+'.','good');}}catch(e){}return r;};
+function nzBirth(){if(S){S.nz=null;nzS().kv=1;if(S.nz.aff)log('🌌 You were born with a space-time affinity'+(S.clan==='clan_namikaze'?', like most Namikaze':', a rare gift outside the Namikaze')+'.','good');}}
 /* the clan tree: Flying Thunder God nodes leave it (unless already learned); space-time nodes need the affinity */
 var _nzVis=nodeVisible;nodeVisible=function(n){if(n&&NZ_FTG_NODES[n.id]&&S&&!S.learned[n.id])return false;return _nzVis.apply(this,arguments);};
 var _nzBlock=nodeBlock;nodeBlock=function(n){if(n&&NZ_FTG_NODES[n.id]&&S&&!S.learned[n.id])return 'Flying Thunder God is taught by Tobirama or Minato (⚡ Flying Thunder God tree)';

@@ -13,6 +13,7 @@
   ];
 
   var PACK_URLS = {
+    chronicles:'quests/chronicles.json',
     arcs_shisui: 'quests/arcs-shisui.json',
     pinnacles: 'quests/pinnacles.json?v=182',
 
@@ -164,7 +165,67 @@
   }
 
   var questIndex;
+  // A chapter carries its own dilemma and consequences. The route and witness
+  // are stored on the active quest, never on a shared scene definition.
+  function chronicleChapters(book){
+    return book.flatMap(({key,era,village,name,role,place,title,principle,chapters})=>{
+      const actor='story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
+      return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
+        const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
+        const pick=(id,label,nextScene,passText)=>({id,label,nextScene,passText});
+        const entry=i?chapters[i-1]:null;
+        const when=i&&[3,7].includes(i)?{after:{id:prev,min:1}}:undefined;
+        const variants=[];
+        if(key==='CH1'&&!entry)variants.push({when:{after:{id:'FORD-2'}},set:{prompt:'Sayo recognizes you from Kaji’s ferry. '+prompt}});
+        if(entry)for(const [ending,line] of [['a',entry[4]],['b',entry[5]]]){
+          variants.push({when:{after:{id:prev,ending}},set:{prompt:'Last time — '+line+'\n\n'+prompt}});
+        }else variants.push({when:{path:'$actor.'+actor+'.met',eq:true},set:{prompt:name+' recognizes you. '+prompt}});
+        const lead={id:'lead',prompt,variants,choices:[
+          pick('together','Ask '+name+' to take the lead','route','“'+principle+'”'),
+          pick('self','Take responsibility yourself','route','You will answer for the outcome.'),
+          {...pick('partner','Call in a favor · bond 35','route','You agree on a fallback signal.'),when:linked}
+        ]};
+        const tactics=[
+          ['Read the tracks','intelligence','Race the patrol','speed'],
+          ['Trace the seal','intelligence','Move before the watch changes','speed'],
+          ['Study the witnesses','intelligence','Reach the rendezvous first','speed'],
+          ['Check for a decoy','intelligence','Cross the blind spot','speed'],
+          ['Reconstruct the timeline','intelligence','Slip past the sentries','speed']
+        ][i%5];
+        const move=(label,stat)=>({...pick(stat,label,'decision','You buy time to act.'),check:{stat,dc:10+i*2},failText:'The delay costs you the initiative. You can still settle the dispute.'});
+        const route={id:'route',prompt:place+' · How will you secure time to decide?',choices:[move(...tactics.slice(0,2)),move(...tactics.slice(2)),pick('wait','Wait for a safe opening','decision','You lose the chance for an early finish.')]};
+        const decision={id:'decision',prompt,choices:[pick('a',a,'a',yes),pick('b',b,'b',no)]};
+        const scenes=[lead,route,decision];
+        for(const [end,line] of [['a',yes],['b',no]]){
+          scenes.push({id:end,prompt:line+' Who should hear your account first?',choices:[
+            pick('private','Speak privately with '+name,end+'Close','You keep the details between you.'),
+            pick('public','Give the witnesses your account',end+'Close','Your name goes on the record.')]});
+          scenes.push({id:end+'Close',prompt:final?'How will you close this chapter of your life?':'What will you take away from '+place+'?',choices:['study','pay'].map((mode,j)=>({
+            id:mode,label:j?'Collect your fee':'Stay to train with '+name,passText:line,
+            flags:{[id+'.'+end]:true},rewards:{xp:30+i*8,qc:final?5:1}
+          }))});
+        }
+        return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
+          premise:title+' · '+role+' · “'+principle+'”',landmark:place,timeline:era,village:village||undefined,
+          minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
+          actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
+      });
+    });
+  }
+  function chapterOutcome(def,act,ch,s){
+    const [lead,route,decision,report]=act.branchLog.map(l=>l.split(':')[1]);
+    const aligned=decision==='a',fast=route!=='wait'&&act.branchLog[1].endsWith(':pass');
+    const trust=actorInfo(def.storyActor,s).bond;
+    const gain=(aligned?4:1)+(report==='private'?3:0)+(lead==='together'?2:lead==='partner'?-2:0);
+    const bonus=fast||lead==='partner'||(def.storyName==='Hotaru Namikaze'&&s.clan==='clan_namikaze'&&route==='speed');
+    const rw={...ch.rewards,xp:ch.rewards.xp+(bonus?25:0)+(ch.id==='study'?40:0),
+      ryo:ch.id==='pay'?100+def.step*25:0,rep:report==='public'?2:0};
+    if(trust>=35&&def.step===10)rw.qc+=4;
+    return {...ch,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
+      passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
+  }
   function normalizePack(key, data){
+    if(key==='chronicles'&&data?.book)data={quests:chronicleChapters(data.book)};
     questIndex=null;
     if(data&&Array.isArray(data.quests))data={...data,quests:data.quests.filter(d=>d&&!retired(d.id)&&d.category!=='board')};
     if(data && Array.isArray(data.quests)){
@@ -174,7 +235,7 @@
   }
   function loadAllForCurrentEra(s){
     var tl = timelineIdFor(s || S);
-    var keys = ['pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
+    var keys = ['chronicles','pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
     if(tl === 'mass' || tl === 'naruto') keys.push('arcs_shisui');
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
@@ -325,6 +386,7 @@
     if(def.timelines && def.timelines.map(normTl).indexOf(ntl) < 0){
       return { ok: false, status: 'locked', reason: 'Available in ' + def.timelines.join(', ') + ' era.' };
     }
+    if(def.storyActor&&def.requiresQuest&&q.resolved[def.requiresQuest]?.status==='completed'&&['found','ww1','ww2','war3','mass','naruto'].indexOf(ntl)>['found','ww1','ww2','war3','mass','naruto'].indexOf(def.timeline)&&def.timeline!=='ws')ntl=def.timeline;
     if(def.timeline && normTl(def.timeline) !== ntl){
       return { ok: false, status: 'locked', reason: 'Requires ' + def.timeline + ' era.' };
     }
@@ -426,7 +488,7 @@
     function linked(r){
       return r?.after?.id===id||['all','any'].some(k=>Array.isArray(r?.[k])&&r[k].some(linked));
     }
-    return allQuests().filter(d=>(linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
+    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
   }
   function statusOf(def, s){
     s = s || S;
@@ -592,6 +654,12 @@
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
+    if(def.storyActor&&ch.rewards)ch=chapterOutcome(def,act,ch,s);
+    if(def.storyActor){
+      s.npc=s.npc||{};
+      const friend=s.npc[def.storyActor]||(s.npc[def.storyActor]={rel:0,alive:true});
+      friend.met=true;friend.storyName=def.storyName;friend.storyId=questId;
+    }
     if(ch.nextScene&&!def.scenes.some(x=>x.id===ch.nextScene))return {ok:false,reason:'Missing next scene.'};
     if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
     if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
@@ -948,6 +1016,9 @@
       '</div>';
 
     if(t === 'active'){
+      list.filter(d=>d.storyActor&&d.when&&q.resolved[d.requiresQuest]?.status==='completed'&&!q.resolved[d.id]&&!q.active[d.id]&&!matches(d.when,S)).forEach(d=>{
+        h+='<div class="q-meta">'+esc(d.storyName)+' returns in Year '+(q.resolved[d.requiresQuest].year+1)+'</div>';
+      });
       var actIds = Object.keys(q.active);
       if(!actIds.length){
         h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b> or <b>Pinnacles</b> to begin.</div>';
@@ -1054,6 +1125,7 @@
     }
     var act = q.active[questId];
     var h = '<div class="q-wrap">' +
+      (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
         '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
         '<div style="flex:1;min-width:0">' +
@@ -1086,6 +1158,7 @@
     }
 
     if(act){
+      if(def.storyActor)h+='<div class="q-meta">Bond '+actorInfo(def.storyActor,S).bond+' / 100</div>';
       var scene=liveScene(def,act,S);
       if(scene){
         if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
@@ -1211,6 +1284,13 @@
     getPack: function(k){ return PACK_CACHE[k] || null; },
     allQuests: allQuests,
     getQuest: getQuest,
+    contactCards:function(s){
+      return Object.entries(s.npc||{}).filter(([id,n])=>n?.storyName&&n.met).map(([id,n])=>{
+        const info=actorInfo(id,s),d=getQuest(n.storyId);
+        return '<div class="card"><b>'+esc(n.storyName)+'</b> · Bond '+info.bond+
+          '<div class="muted">'+esc(info.dead?'Deceased':info.away?'Unavailable':d?d.title:n.storyId)+'</div></div>';
+      }).join('');
+    },
     matches, liveScene, followUps, eligibility: questEligibility,
     statusOf: statusOf,
     accept: acceptQuest,

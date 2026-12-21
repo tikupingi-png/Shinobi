@@ -86,7 +86,7 @@ function heritage154(){
 }
 // Repair rewards earned before the journal used skill-tree IDs.
 function restoreFormula(s){
-  if(!s||!s.learned||!(s.learned.ptq_hiraishin||s.quests?.resolved?.['PTQ-01']))return;
+  if(!s||!s.learned||!(s.learned.ptq_hiraishin||s.quests?.resolved?.['PTQ-01']?.status==='completed'))return;
   s.learned.sg_ftg_mark=1;s.learned.sg_ftg_core=1;
 }
 var priorFormulaSync=sgSync;

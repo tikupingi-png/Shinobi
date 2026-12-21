@@ -99,4 +99,4 @@ function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>
   S.blood[o]=Math.max(25,100-(S.blood[S.clan]||60));try{S.blood=normalizeBlood(S.blood);}catch(e){}var fm=CLAN[o].fam,el=fm&&fm.elig?R()<fm.elig.one:true;S.eligible=S.eligible||{};S.eligible[o]=el;
   try{var d=rollDestinyFor((function(b){var x={};x[o]=b[o];return x;})(S.blood),S.eligible);Object.keys(d).forEach(function(k){if(!S.destiny[k])S.destiny[k]=d[k];});}catch(e){}
   log('🩸 Your '+(f.id==='f_mother'?'mother':'father')+' is from the '+CLAN[o].name+' clan. You are a half-blood: you can learn both the '+cname(S.clan)+' and the '+CLAN[o].name+' skill trees.','kg');}
-var _knNL=newLife;newLife=function(o){var r=_knNL.apply(this,arguments);try{knHalfBlood();save();render();}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+var _knNL=newLife;newLife=function(o){var r=_knNL.apply(this,arguments);try{knHalfBlood();nzBirth();save();render();}catch(e){if(window.SL_DEBUG)throw e;}return r;};

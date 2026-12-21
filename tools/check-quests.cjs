@@ -44,3 +44,25 @@ s.early={cls:[{id:'friend'}]};s.team={mates:[{id:'friend'}]};
 assert(api.matches({path:'$actor.friend.classmate',eq:true},s));
 assert(api.matches({path:'$actor.friend.teammate',eq:true},s));
 s.passed={friend:0};assert(api.matches({path:'$actor.friend.dead',eq:true},s));
+
+const pack=JSON.parse(fs.readFileSync('quests/chronicles.json'));
+assert.equal(new Set(pack.book.map(a=>a.name)).size,50);
+api.registerPack('chronicles',pack);
+for(const a of pack.book)for(const route of ['a','b']){
+ const y={ws:-10,found:3,ww1:16,ww2:30,war3:53,mass:65,naruto:80}[a.era];
+ let state=ctx.S={by:y-12,age:12,village:a.village,stats:{speed:30,intelligence:30},rank:'genin',npc:{}};
+ assert.equal(a.chapters.length,10);
+ for(let i=1;i<=10;i++){
+  const id=a.key+'-'+i;
+  if(i===4||i===8){assert(!api.accept(id,state).ok);state.age++}
+  assert(api.accept(id,state).ok,id);
+  for(const key of route==='a'?['together','speed','a','private','study']:['self','wait','b','public','pay']){
+   const res=api.choose(id,key,state);assert(res.ok,id+' '+key+' '+res.reason);
+  }
+  assert.equal(state.quests.resolved[id].endingId,route);
+  assert(!api.accept(id,state).ok);
+  state=ctx.S=JSON.parse(JSON.stringify(state));
+ }
+ assert(state.npc['story_'+a.key].rel>0);
+}
+console.log('50 arcs, 500 chapters, 1000 completions passed');

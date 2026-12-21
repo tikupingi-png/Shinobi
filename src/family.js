@@ -167,6 +167,7 @@ function birth(){
   kid.name=nameFor(kid.sex)+sn;
   var node='n_'+uid();kid.node=node;S.tree[node]={id:node,name:kid.name,clan:primary,gen:S.gen+1,parents:[S.myNode,P.node],spouse:null,kids:[],alive:true,age:0};
   S.tree[S.myNode].kids.push(node);if(P.node&&S.tree[P.node])S.tree[P.node].kids.push(node);
+  if(kid.nzAff==null)kid.nzAff=nzKidRoll(kid,false);
   S.kids.push(kid);
   S.happiness=clamp(S.happiness+10,0,100);
   var bl=keys.map(function(X){return cname(X)+' '+blood[X]+'%'+(eligible[X]===false?' (dormant)':'');}).join(' + ')||'no bloodline';
