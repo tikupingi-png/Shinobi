@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-killer_b",
+      "actorId": "char_killer_b",
+      "era": "war3",
+      "village": "village_kumo",
+      "from": 52,
+      "to": 57,
+      "name": "Killer B",
+      "role": "Cloud training partner",
+      "place": "Lightning Pass",
+      "title": "The Unfinished Verse",
+      "principle": "A squad has to hear everyone, even the quiet one.",
+      "chapters": [
+        [
+          "A Beat Too Late",
+          "A recruit misses the retreat whistle. B taps the signal on a bench and asks you to repeat it without making a sound.",
+          "Teach the pulse through the floor",
+          "Request a second signal flag",
+          "The recruit taps your answer back.",
+          "A quartermaster finds two old pennants."
+        ],
+        [
+          "The Silent Climb",
+          "Thunder swallows every order on the pass. B lets you set the pace for a patrol carrying medicine.",
+          "Climb in pairs with a shared rope",
+          "Send a fast runner to the summit",
+          "You feel the last pair stop.",
+          "The runner signals trouble below."
+        ],
+        [
+          "A Cut Strand",
+          "Someone has cut the guide rope near a disused mine. A small handprint marks the post.",
+          "Follow the tracks with B",
+          "Move the medicine to shelter",
+          "The tracks end at a ventilation shaft.",
+          "A cough echoes beneath the floor."
+        ],
+        [
+          "The Third Knock",
+          "A trapped miner answers every two knocks with three. The foreman insists the mine was empty.",
+          "Ask for the missing shift list",
+          "Test the stone for hollow seams",
+          "Three apprentices never signed out.",
+          "Three voices answer through the stone."
+        ],
+        [
+          "The Bell Test",
+          "B offers a spar for the right to lead the rescue. Your recruit knows the mine better than either of you.",
+          "Give the recruit a vote",
+          "Ask the captain to decide",
+          "The recruit chooses the old intake.",
+          "The captain orders an entry through the pump room."
+        ],
+        [
+          "The Broken Pump",
+          "Water rises inside the mine. The apprentices can carry the injured foreman or salvage the only pump.",
+          "Carry the foreman uphill",
+          "Put the pump back together",
+          "The foreman identifies a second exit.",
+          "The water falls around a hidden door."
+        ],
+        [
+          "A Voice in the Wall",
+          "The last apprentice will not leave without a missing friend. B knows the shaft may collapse on the next thunderclap.",
+          "Send the tapping signal",
+          "Shore up the arch before calling",
+          "A faint reply travels up the rail.",
+          "The arch holds long enough to hear a reply."
+        ],
+        [
+          "Borrowed Lightning",
+          "A storm knocks out the lamps. A rival patrol demands the battery you need to light the exit.",
+          "Split the charge",
+          "Keep the battery and promise an escort",
+          "Both groups move at half speed.",
+          "You owe the patrol a trip back."
+        ],
+        [
+          "The Last Pair",
+          "The recruit notices two shadows outside the mine. The guards count one extra survivor and reach for their weapons.",
+          "Let the recruit identify the newcomer",
+          "Compare the names with the duty book",
+          "The stranger is the recruit’s former teacher.",
+          "A dismissed miner returned to help."
+        ],
+        [
+          "Leave a Rest",
+          "At the memorial B hands you a verse with one empty line. The foreman offers to pay for a bronze plaque instead.",
+          "Leave the line for the apprentices",
+          "Engrave the rescue signal on the plaque",
+          "The apprentices tap their answer in unison. B keeps the silence that follows.",
+          "Every new patrol learns the signal at the mine gate."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-killer_b-5": {
+      "name": "Killer B",
+      "rank": "B",
+      "spar": true,
+      "label": "Accept the bell test",
+      "win": "The rescue team follows your lead.",
+      "loss": "B takes point and asks your advice."
+    }
+  }
+}
