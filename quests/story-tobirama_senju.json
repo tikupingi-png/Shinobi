@@ -1,109 +1,122 @@
 {
   "book": [
     {
-      "key": "story-tobirama_senju",
+      "key": "canon-tobirama_senju",
       "actorId": "char_tobirama_senju",
       "era": "ww2",
       "village": "village_konoha",
-      "from": 27,
+      "from": 30,
       "to": 32,
       "name": "Tobirama Senju",
       "role": "Second Hokage",
-      "place": "Konoha floodgate",
-      "title": "The Names Below the Waterline",
-      "principle": "I count everyone twice before I close a gate.",
+      "place": "Land of Lightning",
+      "title": "The Decoy",
+      "principle": "Bring the escort home.",
       "chapters": [
         [
-          "The Missing Street",
-          "Tobirama unfolds your evacuation map. A row of homes below the Senju compound has no street name, and the engineer wants your signature before dusk.",
-          "Walk the bank and count doors",
-          "Sign a provisional map",
-          "You find thirteen doors and fourteen kitchens.",
-          "The engineer sends a runner back with fourteen meal tickets."
+          "A Seat at the Table",
+          "The Second Hokage opens the First War briefing. He wants your honest estimate of what the Leaf can promise the Cloud.",
+          "Admit the border line is exhausted",
+          "Commit the reserve to a ceasefire",
+          "Tobirama strikes a boast from the draft.",
+          "He makes you answer for the reserve."
         ],
         [
-          "A Guest at Dinner",
-          "The fourteenth household belongs to a refugee family living behind a laundry. Registering them could expose the widow who sheltered them.",
-          "Ask the widow to testify beside you",
-          "Enter four guests under your own address",
-          "She brings her washing ledger to the tower.",
-          "You must now answer for four strangers at roll call."
+          "Two Seals",
+          "Both villages demand the right to withdraw last. Tobirama slides the treaty toward you.",
+          "Propose a simultaneous withdrawal",
+          "Offer the first withdrawal under observation",
+          "The delegations agree to a single signal.",
+          "The Cloud agrees to send observers."
         ],
         [
-          "Two Red Ribbons",
-          "A drill turns frightening when two children answer to the same name. The younger one slips away while you check their ribbons.",
-          "Stop the drill and search in pairs",
-          "Send a shadow clone after the child",
-          "You find small footprints in a dry culvert.",
-          "Your clone vanishes in a rush of cold water."
+          "The Escort",
+          "At the alliance ceremony you can stand beside the Second Hokage or cover the Raikage's approach.",
+          "Guard the Raikage's flank",
+          "Stay within reach of Tobirama",
+          "The Cloud guards make room for you.",
+          "Tobirama tells you to watch the gallery."
         ],
         [
-          "Water Running Uphill",
-          "You reach the child on a maintenance ledge. Water is rising from the wrong side of the grate, and the engineer swears the gate is shut.",
-          "Mark the waterline before carrying the child out",
-          "Break the grate for a faster escape",
-          "Your chalk mark proves the leak started inside the village.",
-          "The broken grate reveals a second pipe."
+          "An Uninvited Signature",
+          "A chakra signature flickers above the hall just before the seals touch paper. Tobirama looks straight at you.",
+          "Warn both leaders openly",
+          "Give the escort a silent warning",
+          "Both guards turn as the ceiling cracks.",
+          "The escort closes ranks before the first blow."
         ],
         [
-          "The Senju Channel",
-          "The pipe feeds a private training pool. Senior retainers ask you to spare the household a public inspection before the next council vote.",
-          "Put the compound first on the inspection list",
-          "Give the retainers one night to explain",
-          "The guards surrender a key stamped with the Hokage's seal.",
-          "A retainer leaves a sealed order beneath your door."
+          "The Brothers' Coup",
+          "The Gold and Silver Brothers strike at the two leaders. The treaty table splits between you.",
+          "Shield the wounded Hokage",
+          "Keep the exit open for both villages",
+          "You catch his arm before he falls.",
+          "The delegations escape through the same doorway."
         ],
         [
-          "His Own Hand",
-          "Tobirama recognizes his authorization for the pool. He sets his brush down and asks what you would tell the families if he were an ordinary builder.",
-          "Ask him to sign the public correction",
-          "Ask him to apologize at the laundry",
-          "He strikes his own name from the review panel.",
-          "The widow makes him sit through every family's account."
+          "No Declaration",
+          "Survivors call the attack a declaration of war. Tobirama asks what you actually witnessed.",
+          "Identify the brothers as the attackers",
+          "Withhold judgment until both escorts testify",
+          "The Leaf suspends its retaliation order.",
+          "Two statements place the same attackers in the hall."
         ],
         [
-          "The Dry Crossing",
-          "The council funds one escape route. A narrow stair reaches every kitchen, while a marked landing could let a trained Flying Thunder God user evacuate the injured in seconds.",
-          "Build the stair that anyone can use",
-          "Prepare the emergency landing",
-          "Children practice the climb carrying bundles of bedding.",
-          "You learn the landing signals under supervision."
+          "Back in the Field",
+          "Later in the war, you rejoin Tobirama's escort behind enemy lines. He stops mid-stride and signals for silence.",
+          "Check the rear for pursuers",
+          "Stay with the squad and listen",
+          "You find tracks crossing your own.",
+          "You feel distant chakra closing from two sides."
         ],
         [
-          "A Bell Too Soon",
-          "The first wartime blackout comes before construction ends. A warning bell rings, but the laundry has hung no white cloth to confirm the street is clear.",
-          "Take the lower lane and check each door",
-          "Direct the runners from the tower",
-          "The widow points to a light under the sluice.",
-          "The last runner reports someone trapped below the gate."
+          "Twenty Signatures",
+          "Tobirama counts twenty elite pursuers. The Kinkaku Force is closing faster than the squad can move.",
+          "Ask him to confirm the gap in their line",
+          "Report how far the wounded can travel",
+          "He points out a narrow opening to the east.",
+          "He shortens the planned retreat."
         ],
         [
-          "One More Voice",
-          "The engineer is wedged beneath the wheel. The order to seal the channel bears your signature, and opening it again will flood the training pool.",
-          "Reverse your order and open the channel",
-          "Hold the gate and call a Water Release team",
-          "The engineer crawls free as the pool wall collapses.",
-          "The team lifts the wheel. The engineer survives with an injured hand."
+          "One Decoy",
+          "The squad falls quiet when Tobirama says someone has to draw the pursuit away. You have a moment to speak.",
+          "Volunteer to stay behind",
+          "Offer to lead the others out",
+          "He asks if you understand what you offered.",
+          "He asks you to memorize every face in the squad."
         ],
         [
-          "The Fourteenth Key",
-          "After the flood, Tobirama hands you a replacement gate key. The council offers you permanent custody, but the people below the waterline have elected the widow.",
-          "Give the key to the elected keeper",
-          "Accept custody and train a second keeper",
-          "At the next drill the widow calls fourteen households. Fourteen answer.",
-          "You take the dawn watch. The engineer arrives early for his first lesson."
+          "The Last Order You Heard",
+          "The Second Hokage orders you to keep the squad together. He turns back toward the approaching chakra. There is still time for one answer.",
+          "Promise to bring everyone home",
+          "Ask what to tell the village",
+          "He nods. You take the first step away from him.",
+          "“Tell them what you saw.” You lead the squad into the trees."
         ]
-      ]
+      ],
+      "years": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        31,
+        31,
+        32,
+        32,
+        32
+      ],
+      "war": "ww1"
     }
   ],
   "fights": {
-    "story-tobirama_senju-5": {
-      "name": "Compound guard",
-      "rank": "C",
-      "spar": true,
-      "label": "Take the inspection challenge",
-      "win": "The guard yields the seal.",
-      "loss": "You must petition the household."
+    "canon-tobirama_senju-10": {
+      "name": "Kinkaku Force",
+      "rank": "A",
+      "spar": false,
+      "label": "Engage the Kinkaku Force",
+      "win": "You hold your ground against Kinkaku Force.",
+      "loss": "You fall back and regroup."
     }
   }
 }
