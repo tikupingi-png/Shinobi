@@ -342,7 +342,7 @@ try{combatAPI.newCombat=newCombat;}catch(e){}
 var _bjBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.id==='st_jin_ten'&&!S.learned[n.id])return 'Seal all nine tailed beasts inside you';return _bjBlock2.apply(this,arguments);};
 var _bjVis2=nodeVisible;nodeVisible=function(n){if(n&&n.id==='st_jin_ten')return !!(S&&(S.learned[n.id]||(S.jin&&(S.jin.ex||[]).length)));return _bjVis2.apply(this,arguments);};
 bjTen=function(){if(!S.jin||S.jin.ten)return;var all=[S.jin.k].concat(S.jin.ex||[]);if(BJ_K.every(function(k){return all.indexOf(k)>=0;})){S.jin.ten=1;bjTitle('Ten-Tails Jinchūriki');mdUnlock(['st_jin_ten'],'🌑 All nine beasts flow together inside you. You are the Ten-Tails jinchūriki, like the Sage of Six Paths before you.');}};
-var _bjY5=bjYear;bjYear=function(){_bjY5();if(!S||!S.alive)return;try{if(!bjWS()){bjAkatsuki();bjRival();bjDeter();}bjLegendYear();if(S.jin)bjTen();}catch(e){if(window.SL_DEBUG)throw e;}};
+var _bjY5=bjYear;bjYear=function(){_bjY5();if(!S||!S.alive)return;try{if(!bjWS()){bjAkatsuki();bjRival();bjDeter();}if(S.jin)bjTen();}catch(e){if(window.SL_DEBUG)throw e;}};
 
 function bjSyncMap(){try{if(typeof GW==='undefined'||!GW.tiles||typeof gwEnsure!=='function')return;var g=gwEnsure(),b=bjS();if(!g)return;
   BJ_K.forEach(function(k){var r=b.loc[k];if(!r)return;var t=g.bj[k]&&GW.byId[g.bj[k]];if(t&&t.nat===r)return;var L=GW.tiles.filter(function(q){return q.nat===r;});if(L.length)g.bj[k]=L[Math.floor(R()*L.length)].id;});}catch(e){if(window.SL_DEBUG)throw e;}}

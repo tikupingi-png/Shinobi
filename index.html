@@ -20447,7 +20447,7 @@ try{combatAPI.newCombat=newCombat;}catch(e){}
 var _bjBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.id==='st_jin_ten'&&!S.learned[n.id])return 'Seal all nine tailed beasts inside you';return _bjBlock2.apply(this,arguments);};
 var _bjVis2=nodeVisible;nodeVisible=function(n){if(n&&n.id==='st_jin_ten')return !!(S&&(S.learned[n.id]||(S.jin&&(S.jin.ex||[]).length)));return _bjVis2.apply(this,arguments);};
 bjTen=function(){if(!S.jin||S.jin.ten)return;var all=[S.jin.k].concat(S.jin.ex||[]);if(BJ_K.every(function(k){return all.indexOf(k)>=0;})){S.jin.ten=1;bjTitle('Ten-Tails Jinchūriki');mdUnlock(['st_jin_ten'],'🌑 All nine beasts flow together inside you. You are the Ten-Tails jinchūriki, like the Sage of Six Paths before you.');}};
-var _bjY5=bjYear;bjYear=function(){_bjY5();if(!S||!S.alive)return;try{if(!bjWS()){bjAkatsuki();bjRival();bjDeter();}bjLegendYear();if(S.jin)bjTen();}catch(e){if(window.SL_DEBUG)throw e;}};
+var _bjY5=bjYear;bjYear=function(){_bjY5();if(!S||!S.alive)return;try{if(!bjWS()){bjAkatsuki();bjRival();bjDeter();}if(S.jin)bjTen();}catch(e){if(window.SL_DEBUG)throw e;}};
 
 function bjSyncMap(){try{if(typeof GW==='undefined'||!GW.tiles||typeof gwEnsure!=='function')return;var g=gwEnsure(),b=bjS();if(!g)return;
   BJ_K.forEach(function(k){var r=b.loc[k];if(!r)return;var t=g.bj[k]&&GW.byId[g.bj[k]];if(t&&t.nat===r)return;var L=GW.tiles.filter(function(q){return q.nat===r;});if(L.length)g.bj[k]=L[Math.floor(R()*L.length)].id;});}catch(e){if(window.SL_DEBUG)throw e;}}
@@ -27866,7 +27866,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
    dynamic mid-quest awakenings (AWK-01), World Map scroll markers & mobile Journal UI. */
 (function(){
   var Q_VER = 2;
-  const retired=id=>/^(field-|job_)/.test(id);
+  const retired=id=>!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|10)$/.test(id.slice(k.length+1)));
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -27874,26 +27874,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"story-tobirama_senju":"ww2","story-obito_uchiha":"war3","story-fugaku_uchiha":"mass","story-kitsuchi":"war3","story-hanzo_ame":"ww2","story-killer_b":"war3"};
-  var PACK_URLS = {
-    ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/'+k+'.json'])),
-    chronicles:'quests/chronicles.json',
-    arcs_shisui: 'quests/arcs-shisui.json',
-    pinnacles: 'quests/pinnacles.json?v=182',
-
-    ws: 'quests/ws.json',
-    found: 'quests/found.json',
-    ww1: 'quests/ww1.json',
-    ww2: 'quests/ww2.json',
-    war3: 'quests/war3.json',
-    mass: 'quests/mass.json',
-    naruto: 'quests/naruto.json',
-    saveable_deaths: 'quests/saveable-deaths.json',
-    mist_quests: 'quests/mist-quests.json',
-    village_quests: 'quests/village-quests.json',
-    extended_family: 'quests/extended-family.json'
+  const actorBooks={"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  var PACK_URLS={
+    ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
+    arcs_shisui:'quests/arcs-shisui.json',extended_family:'quests/extended-family.json'
   };
-
   var PACK_CACHE = {};
   var PACK_INFLIGHT = {};
   var Q_UI = { tab: 'active', activeQuestId: null, lastAwakening: null, lastOutcome: null };
@@ -27939,7 +27924,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!q.boardDoneThisYear || typeof q.boardDoneThisYear !== 'object') q.boardDoneThisYear = {};
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
-    if(!q.retiredJobs){
+    if(!q.canonOnly){
+      for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
+      q.consequences=q.consequences.filter(c=>c.questId&&!retired(c.questId));
+      for(const id of Object.keys(s.npc||{}))if(/^story_CH\d+$/.test(id))delete s.npc[id];
+      q.canonOnly=true;
       for(const id of Object.keys(q.active))if(retired(id))delete q.active[id];
       q.pendingBeats=q.pendingBeats.filter(id=>!retired(id));
       q.retiredJobs=true;
@@ -28164,13 +28153,13 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
   function chronicleChapters(book,fights={}){
-    return book.flatMap(({key,actorId,from,to,era,village,name,role,place,title,principle,chapters})=>{
+    return book.flatMap(({key,actorId,from,to,years,war,era,village,name,role,place,title,principle,chapters})=>{
       const actor=actorId||'story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
         const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
         const pick=(id,label,nextScene,passText)=>({id,label,nextScene,passText});
         const entry=i?chapters[i-1]:null;
-        const when=i&&[3,7].includes(i)?{after:{id:prev,min:1}}:undefined;
+        const when=undefined;
         const variants=[];
         if(key==='CH1'&&!entry)variants.push({when:{after:{id:'FORD-2'}},set:{prompt:'Sayo recognizes you from Kaji’s ferry. '+prompt}});
         if(entry)for(const [ending,line] of [['a',entry[4]],['b',entry[5]]]){
@@ -28206,8 +28195,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           }))});
         }
         return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
-          premise:title+' · '+role+' · “'+principle+'”',landmark:place,timeline:era,village:village||undefined,
-          portrait:actorId,yearMin:from,yearMax:to,historyV2:!!actorId,
+          premise:title+' · '+role+' · “'+principle+'”',landmark:place,timelines:actorBooks[key],war,village:village||undefined,
+          portrait:actorId,yearMin:years[i],yearMax:to,historyV2:!!actorId,
           minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
           actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
       });
@@ -28225,25 +28214,36 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(lead==='vouch')rw.rep++;
     if(lead==='adapt')rw.xp+=40;
     if(trust>=35&&def.step===10)rw.qc+=4;
-    return {...ch,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
+    const flags={...ch.flags};
+    if(def.storyActor==='char_fugaku_uchiha'&&def.step===10&&decision==='a'&&trust>=50&&s.villageStanding>=60)flags['world.uchiha_accord']=true;
+    if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
+    if(def.storyActor==='char_tobirama_senju'&&def.step===10&&act.battles?.some(b=>b.result==='win'))flags['world.escort_saved']=true;
+    return {...ch,flags,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
       passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   function normalizePack(key, data){
-    if((key==='chronicles'||actorBooks[key])&&data?.book)data={quests:chronicleChapters(data.book,data.fights)};
     questIndex=null;
-    if(data&&Array.isArray(data.quests))data={...data,quests:data.quests.filter(d=>d&&!retired(d.id)&&d.category!=='board')};
-    if(data && Array.isArray(data.quests)){
-      data.quests = data.quests.map(normalizeQuestDef);
+    if(key==='extended_family')return {...data,quests:[]};
+    if(data?._fallback)return data;
+    const sh=key==='arcs_shisui';
+    if(!sh&&!Object.hasOwn(actorBooks,key))return {quests:[]};
+    if(!sh){
+      const book=data?.book?.[0];
+      if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||book.chapters?.length!==10)return {quests:[]};
+      data={quests:chronicleChapters([book],data.fights)};
     }
+    const rows=data.quests||[];
+    if(rows.length!==10||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
+    data={...data,quests:rows.map(normalizeQuestDef)};
     return data;
   }
   function loadAllForCurrentEra(s){
     var tl = timelineIdFor(s || S);
-    var keys = ['chronicles','pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
+    var keys = ['extended_family'];
     for(const key of Object.keys(actorBooks)){
-      if(actorBooks[key]===tl||Object.keys(s?.quests?.active||{}).some(id=>id.startsWith(key+'-')))keys.push(key);
+      if(actorBooks[key].includes(tl)||Object.keys(s?.quests?.active||{}).some(id=>id.startsWith(key+'-')))keys.push(key);
     }
-    if(tl === 'mass' || tl === 'naruto') keys.push('arcs_shisui');
+    if(tl === 'mass'||Object.keys(s?.quests?.active||{}).some(k=>k.startsWith('ARC-SHS-'))) keys.push('arcs_shisui');
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
     });
@@ -28279,10 +28279,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const key=ids.find(k=>s.npc?.[k]?.met||s.npc?.[k]?.rel)||ids.find(k=>s.npc?.[k])||id;
     const teammate=ids.some(k=>s.team?.mates?.some?.(m=>m?.id===k)||s.team?.sensei?.id===k);
     const classmate=ids.some(k=>s.npc?.[k]?.classmateYear!=null||s.early?.cls?.some?.(m=>(m?.id??m)===k));
-    const kin=s.family?.find?.(f=>ids.includes(f.charId));
+    const kin=s.family?.find?.(f=>ids.includes(f.charId)&&(f.age==null||f.age>=0));
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
-    return {key,teammate,classmate,met:!!(kin||teammate||classmate||n.met||n.mt||n.rel),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
-      dead:kin?.alive===false||ids.some(k=>isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
+    const year=(s.by??62)+(s.age||0);
+    const seen=ids.some(k=>{const p=s.npc?.[k];return p?.mt? p.mt.how!=='your village'&&(p.mt.y==null||p.mt.y<=year):!!p?.met});
+    return {key,teammate,classmate,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+      dead:kin?.alive===false||ids.some(k=>s.hx?.dead?.[k]!=null||isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
   }
@@ -28326,6 +28328,27 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
   function blocked(def,s,act){
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
+    const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
+    const isSH=def.arcId==='shisui', who=isSH?(def.step>8?'char_itachi_uchiha':'char_shisui_uchiha'):def.storyActor;
+    if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
+    const n=actorInfo(who,s);
+    if(!n.met)return 'Meet this character first.';
+    if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
+    if(def.yearMin>y||def.minAge>s.age)return 'Too early for this chapter.';
+    if((isSH||who==='char_fugaku_uchiha')&&(s.arc?.prev?.[70]||s.arc?.f?.uchihaSafe||s.quests?.flags?.['world.uchiha_accord']))return 'The conflict was prevented.';
+    if(def.war&&['prevented','peace','ended'].includes(s.wars?.[def.war]?.out))return 'This war is over.';
+    if(def.storyActor&&def.storyActor==='char_obito_uchiha'){
+      const team=s.team?.sensei?.id==='char_minato_namikaze'||s.team?.mates?.some?.(m=>m.id===who);
+      if(!team&&!s.quests.flags.kannabiDispatch){
+        if(def.step>3||!(s.villageStanding>=50&&(n.classmate||n.bond>=35||RANK_IDX[s.rank]>=3)))return 'Team assignment or authorized reinforcement required.';
+      }
+      if(def.step<=7&&s.arc?.f?.obitoSaved)return 'The rescue has already happened.';
+    }
+    if(def.storyActor==='char_killer_b'&&def.step>=6&&def.step<=8){
+      if(['char_a_yotsuki','char_minato_namikaze'].some(k=>actorInfo(k,s).dead||actorInfo(k,s).away))return 'The two forces cannot meet.';
+    }
+    if(def.storyActor==='char_tobirama_senju'&&s.saved?.[who]!=null)return 'The ambush has already been resolved.';
+    if(def.storyActor&&!(RANK_IDX[s.rank]>=2))return 'Graduate first.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
     if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
@@ -28344,6 +28367,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.portrait){
       const f=s.family?.find?.(f=>f.charId===def.storyActor);
       const n=actorInfo(def.storyActor,s);
+      if(def.storyActor==='char_obito_uchiha'&&def.step===1&&!n.teammate&&s.team?.sensei?.id!=='char_minato_namikaze'){
+        sc={...sc,prompt:'The Hokage opens the dispatch. “You know the squad. They need someone they trust on the withdrawal route. Will you go?” '+sc.prompt,choices:[{id:'dispatch',label:'Accept reinforcement orders',flags:{kannabiDispatch:true},nextScene:'route',passText:'The mission office registers you with the support unit.'}]};
+      }
+      if(def.storyActor==='char_hanzo_ame'&&def.step===10&&s.arc?.f?.beatHanzo)sc={...sc,prompt:'The report names a fourth survivor. The account of three lone shinobi no longer fits what happened.'};
       const intro=f?'Your '+f.role+' asks for a private word. ':n.teammate?'Your squad already knows the signal. ':n.classmate?'You remember this drill from the Academy. ':n.bond>=50?'Your friend waves you past the guard. ':'';
       sc={...sc,prompt:intro+sc.prompt};
       if(def.step===10){
@@ -28404,6 +28431,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!q) return c;
     Object.keys(q.active).forEach(function(id){
       var def = getQuest(id);
+      if(def&&blocked(def,s,q.active[id]))return;
       var cat = (def && def.category) || q.active[id].category || 'board';
       if(c[cat] != null) c[cat]++;
     });
@@ -28413,6 +28441,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function questEligibility(def, s){
     s = s || S;
     var q = ensureQuests(s);
+    if(def&&retired(def.id))return {ok:false,status:'locked',reason:'Retired story.'};
     if(!def || !s || !q) return { ok: false, reason: 'No active life.' };
     if(q.active[def.id]) return { ok: false, status: 'active', reason: 'Already active.' };
     if(def.id==='PTQ-01'&&!q.resolved[def.id]){
@@ -28593,6 +28622,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       cid=who.key;
       if(!s.npc[cid]) s.npc[cid] = { rel: 0, alive: true, met: true };
       s.npc[cid].met = true;
+      if(!s.npc[cid].mt||s.npc[cid].mt.how==='your village')s.npc[cid].mt={how:'shared story',y:(s.by??62)+s.age};
       s.npc[cid].rel = Math.max(-100, Math.min(100, who.bond+delta));
       const relative=s.family?.find?.(f=>f.charId===cid);
       if(relative)relative.rel=s.npc[cid].rel;
@@ -28707,7 +28737,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       s.npc=s.npc||{};
       const friend=s.npc[def.storyActor]||(s.npc[def.storyActor]={rel:0,alive:true});
       friend.met=true;friend.storyId=questId;
-      if(def.portrait){friend.mt=1;friend.rel=actorInfo(def.storyActor,s).bond;}
+      if(def.portrait){friend.mt=friend.mt||{how:'shared mission',y:(s.by??62)+s.age};friend.rel=actorInfo(def.storyActor,s).bond;}
       else friend.storyName=def.storyName;
     }
     if(ch.nextScene&&!def.scenes.some(x=>x.id===ch.nextScene))return {ok:false,reason:'Missing next scene.'};
@@ -28747,7 +28777,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(flagsToSet){
       Object.keys(flagsToSet).forEach(function(fk){ q.flags[fk] = flagsToSet[fk]; });
     }
+    function rememberSurvivor(id){
+      const actor=actorInfo(id,s);
+      if(actor.dead||actor.away)return;
+      (s.saved??={})[id]=y;
+    }
+    if(flagsToSet?.['world.bridge_rescue']){((s.arc??={}).f??={}).obitoSaved=1;rememberSurvivor('char_obito_uchiha');}
+    if(flagsToSet?.['world.escort_saved'])rememberSurvivor('char_tobirama_senju');
+    if(flagsToSet?.['arc.shisui.shisui_alive'])rememberSurvivor('char_shisui_uchiha');
     if(flagsToSet?.['world.uchiha_accord']){
+      ['char_fugaku_uchiha','char_shisui_uchiha','char_mikoto_uchiha'].forEach(rememberSurvivor);
       s.arc=s.arc||{};s.arc.prev=s.arc.prev||{};s.arc.prev[70]=1;
       s.arc.f=s.arc.f||{};s.arc.f.uchihaSafe=1;
     }
@@ -28904,7 +28943,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function queueStoryBeat(questId, s){
     s = s || S;
     var q = ensureQuests(s);
-    if(!q || !questId) return { shown: false, queued: false };
+    if(!q || !questId||!questEligibility(getQuest(questId),s).ok) return { shown: false, queued: false };
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     if(q.lastModalYear === y || (typeof modalOn !== 'undefined' && modalOn)){
       if(q.pendingBeats.indexOf(questId) < 0) q.pendingBeats.push(questId);
@@ -28960,7 +28999,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(def.timelines && def.timelines.indexOf(tl) < 0) return;
       if(def.timeline && def.timeline !== tl && !(def.timeline === 'mass' && tl === 'naruto' && def.arcId === 'shisui')) return;
       var st = statusOf(def, s);
-      if(st === 'resolved') return;
+      if(st!=='ready'&&!(st==='active'&&!blocked(def,s,q.active[def.id])))return;
       if(!byReg[def.region]) byReg[def.region] = { region: def.region, tier: 'gray', quests: [] };
       byReg[def.region].quests.push({ id: def.id, title: def.title, category: def.category, status: st, portrait: def.portrait || null, landmark: def.landmark || '' });
       var isMajor = def.category === 'main' || def.category === 'character_arc' || def.category === 'pinnacle';
@@ -29076,6 +29115,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id])||arc.at(-1);
       const active=!!q.active[next.id],e=questEligibility(next,S);
+      if((!active&&!e.ok)||(active&&blocked(next,S,q.active[next.id])))continue;
       if(!done&&!active&&!e.ok&&((first.timeline&&normTl(first.timeline)!==normTl(era))||
         (first.timelines&&!first.timelines.map(normTl).includes(normTl(era)))||(first.village&&first.village!==S.village)))continue;
       const id=first.storyActor||first.portrait, name=first.storyName||first.arcTitle||(id||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -29096,7 +29136,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
       cards.push([active?0:e.ok?1:done===arc.length?3:2,'<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
     }
-    return cards.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+'</div>':'<div class="muted">No character stories found for this village and era.</div>';
+    return cards.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+'</div>':'<div class="muted">No playable character stories yet. Meet shinobi in your era and advance their story to unlock chapters.</div>';
   }
   function renderJournal(){
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
@@ -29111,12 +29151,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       '<div class="q-hdr"><h3>📜 Quest Journal</h3><span class="q-qc">🏅 ' + (S.qCredits || 0) + ' QC</span></div>' +
       '<div class="q-meta">Year '+esc(String(typeof curYear==='function'?curYear(S):(S.by??62)+S.age))+' · Age '+esc(String(S.age))+' · '+Object.values(q.resolved).filter(r=>r.status==='completed').length+' completed</div>'+
       '<div class="q-slots">' +
-        '<span>Main ' + slots.main + '/' + Q_CAPS.main + '</span>' +
         '<span>Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '</span>' +
-        '<span>Pinnacle ' + slots.pinnacle + '/' + Q_CAPS.pinnacle + '</span>' +
       '</div>' +
       '<div class="q-tabs" style="display:flex;flex-wrap:wrap">' +
-        [['characters','Characters'],['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['history','History']].map(function(x){
+        [['characters','Characters'],['active','Active'],['available','Available'],['history','History']].map(function(x){
           return '<button class="q-tab' + (t === x[0] ? ' on' : '') + '" data-qtab="' + x[0] + '">' + x[1] + '</button>';
         }).join('') +
       '</div>';
@@ -29128,23 +29166,17 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       });
       var actIds = Object.keys(q.active);
       if(!actIds.length){
-        h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b> or <b>Pinnacles</b> to begin.</div>';
+        h += '<div class="muted" style="padding:10px 2px">No active quests yet. Check <b>Available</b> or <b>Characters</b> to begin.</div>';
       } else {
         actIds.forEach(function(id){
           var def = getQuest(id);
-          if(def) h += cardHTML(def, 'active', { ok: false });
+          if(def&&!blocked(def,S,q.active[id])) h += cardHTML(def, 'active', { ok: false });
         });
       }
     } else if(t === 'available'){
       var readyList = list.filter(function(d){return questEligibility(d,S).ok;});
-      if(!readyList.length) h += '<div class="muted">No quests are available at age '+esc(String(S.age))+'. Open Characters to see upcoming chapters and their requirements.</div>';
+      if(!readyList.length) h += '<div class="muted">No quests are available at age '+esc(String(S.age))+'. Meet shinobi in your village to unlock their stories.</div>';
       readyList.forEach(function(d){ h += cardHTML(d,'ready',questEligibility(d,S)); });
-    } else if(t === 'pinnacles'){
-      var pinns = list.filter(function(d){ return d.category === 'pinnacle'; });
-      pinns.forEach(function(d){
-        var st = statusOf(d, S);
-        h += cardHTML(d, st, questEligibility(d, S));
-      });
     } else if(t === 'history'){
       h += '<div class="card" style="margin-bottom:8px"><b>🏅 Quest Credit Shop</b><div class="muted" style="margin-bottom:6px">Spend Quest Credits earned from completed quests.</div>';
       Q_SHOP.forEach(function(it){
