@@ -209,9 +209,11 @@
   function actorInfo(id,s){
     const ids=window.QBRIDGE?.resolveCanonicalIds?.(id)?.aliases||[id];
     const key=ids.find(k=>s.npc?.[k]?.met||s.npc?.[k]?.rel)||ids.find(k=>s.npc?.[k])||id;
+    const teammate=ids.some(k=>s.team?.mates?.some?.(m=>m?.id===k)||s.team?.sensei?.id===k);
+    const classmate=ids.some(k=>s.npc?.[k]?.classmateYear!=null||s.early?.cls?.some?.(m=>(m?.id??m)===k));
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
-    return {key,met:!!(n.met||n.mt||n.rel),bond:Number(n.rel??n.bond??0),
-      dead:ids.some(k=>isActorDead(k,s)||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
+    return {key,teammate,classmate,met:!!(teammate||classmate||n.met||n.mt||n.rel),bond:Number(n.rel??n.bond??s.team?.bonds?.[key]??0),
+      dead:ids.some(k=>isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
   }
@@ -421,7 +423,10 @@
 
   function followUps(id,s){
     const source=getQuest(id);
-    return allQuests().filter(d=>(d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
+    function linked(r){
+      return r?.after?.id===id||['all','any'].some(k=>Array.isArray(r?.[k])&&r[k].some(linked));
+    }
+    return allQuests().filter(d=>(linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
   }
   function statusOf(def, s){
     s = s || S;
@@ -787,7 +792,15 @@
     }
     var softlocks = checkSoftlocks(s);
     // Load current era packs asynchronously if needed
-    loadAllForCurrentEra(s);
+    loadAllForCurrentEra(s).then(()=>{
+      if(S!==s||q.boardYear!==y)return;
+      const ready=new Set(q.pendingBeats.filter(id=>!getQuest(id)||questEligibility(getQuest(id),s).ok));
+      for(const d of allQuests()){
+        if((['main','character_arc'].includes(d.category)||d.requiresQuest||d.when)&&questEligibility(d,s).ok)ready.add(d.id);
+      }
+      q.pendingBeats=[...ready];
+      updateQuestBadge();
+    });
     // Queue eligible main/arc beats without spamming modals (max 1 automatic beat per year)
     var readyBeats = allQuests().filter(function(def){
       return (def.category === 'main' || def.category === 'character_arc') && statusOf(def, s) === 'ready';
@@ -946,7 +959,7 @@
       }
     } else if(t === 'available'){
       var readyList = list.filter(function(d){return questEligibility(d,S).ok;});
-      if(!readyList.length) h += '<div class="muted">No quests can be started right now.</div>';
+      if(!readyList.length) h += '<div class="muted">No quests are available at age '+esc(String(S.age))+'. Check again after aging up, meeting someone or finishing an active story.</div>';
       readyList.forEach(function(d){ h += cardHTML(d,'ready',questEligibility(d,S)); });
     } else if(t === 'pinnacles'){
       var pinns = list.filter(function(d){ return d.category === 'pinnacle'; });

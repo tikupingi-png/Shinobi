@@ -38,3 +38,9 @@ s.captives=[{cid:'friend'}];assert(!api.choose(d.id,'go',s).ok);
 s.captives[0].gone=true;s.npc.friend.dead=true;assert(!api.choose(d.id,'go',s).ok);
 s.npc.friend.dead=false;assert(api.choose(d.id,'go',s).ok);assert.equal(s.npc.friend.rel,70);
 console.log('Quest continuity checks passed');
+
+for(const d of api.allQuests().filter(q=>q.id.startsWith('VQ-')&&q.nextQuestId))assert.equal(api.getQuest(d.nextQuestId).requiresQuest,d.id);
+s.early={cls:[{id:'friend'}]};s.team={mates:[{id:'friend'}]};
+assert(api.matches({path:'$actor.friend.classmate',eq:true},s));
+assert(api.matches({path:'$actor.friend.teammate',eq:true},s));
+s.passed={friend:0};assert(api.matches({path:'$actor.friend.dead',eq:true},s));

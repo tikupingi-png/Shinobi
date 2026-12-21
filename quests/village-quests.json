@@ -370,7 +370,8 @@
       ],
       "minLevel": 10,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-SUNA-03"
+      "nextQuestId": "VQ-SUNA-03",
+      "requiresQuest": "VQ-SUNA-01"
     },
     {
       "id": "VQ-SUNA-03",
@@ -547,7 +548,8 @@
           ]
         }
       ],
-      "minLevel": 16
+      "minLevel": 16,
+      "requiresQuest": "VQ-SUNA-02"
     },
     {
       "id": "VQ-SUNA-04",
@@ -899,7 +901,8 @@
       ],
       "minLevel": 14,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-SUNA-06"
+      "nextQuestId": "VQ-SUNA-06",
+      "requiresQuest": "VQ-SUNA-04"
     },
     {
       "id": "VQ-SUNA-06",
@@ -1082,7 +1085,8 @@
           ]
         }
       ],
-      "minLevel": 20
+      "minLevel": 20,
+      "requiresQuest": "VQ-SUNA-05"
     },
     {
       "id": "VQ-SUNA-07",
@@ -1393,7 +1397,8 @@
         }
       ],
       "minLevel": 14,
-      "nextQuestId": "VQ-SUNA-09"
+      "nextQuestId": "VQ-SUNA-09",
+      "requiresQuest": "VQ-SUNA-07"
     },
     {
       "id": "VQ-SUNA-09",
@@ -1530,7 +1535,8 @@
           ]
         }
       ],
-      "minLevel": 22
+      "minLevel": 22,
+      "requiresQuest": "VQ-SUNA-08"
     },
     {
       "id": "VQ-KUMO-01",
@@ -1804,7 +1810,8 @@
       ],
       "minLevel": 15,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-KUMO-03"
+      "nextQuestId": "VQ-KUMO-03",
+      "requiresQuest": "VQ-KUMO-01"
     },
     {
       "id": "VQ-KUMO-03",
@@ -1941,7 +1948,8 @@
           ]
         }
       ],
-      "minLevel": 20
+      "minLevel": 20,
+      "requiresQuest": "VQ-KUMO-02"
     },
     {
       "id": "VQ-KUMO-04",
@@ -2262,7 +2270,8 @@
         }
       ],
       "minLevel": 18,
-      "nextQuestId": "VQ-KUMO-06"
+      "nextQuestId": "VQ-KUMO-06",
+      "requiresQuest": "VQ-KUMO-04"
     },
     {
       "id": "VQ-KUMO-06",
@@ -2392,7 +2401,8 @@
         }
       ],
       "minLevel": 18,
-      "requiresLoyal": true
+      "requiresLoyal": true,
+      "requiresQuest": "VQ-KUMO-05"
     },
     {
       "id": "VQ-KUMO-07",
@@ -2668,7 +2678,8 @@
       ],
       "minLevel": 15,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-KUMO-09"
+      "nextQuestId": "VQ-KUMO-09",
+      "requiresQuest": "VQ-KUMO-07"
     },
     {
       "id": "VQ-KUMO-09",
@@ -2806,7 +2817,8 @@
         }
       ],
       "minLevel": 22,
-      "requiresLoyal": true
+      "requiresLoyal": true,
+      "requiresQuest": "VQ-KUMO-08"
     },
     {
       "id": "VQ-IWA-01",
@@ -3065,7 +3077,8 @@
       ],
       "minLevel": 14,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-IWA-03"
+      "nextQuestId": "VQ-IWA-03",
+      "requiresQuest": "VQ-IWA-01"
     },
     {
       "id": "VQ-IWA-03",
@@ -3243,7 +3256,8 @@
           ]
         }
       ],
-      "minLevel": 18
+      "minLevel": 18,
+      "requiresQuest": "VQ-IWA-02"
     },
     {
       "id": "VQ-IWA-04",
@@ -3515,7 +3529,8 @@
       ],
       "minLevel": 16,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-IWA-06"
+      "nextQuestId": "VQ-IWA-06",
+      "requiresQuest": "VQ-IWA-04"
     },
     {
       "id": "VQ-IWA-06",
@@ -3645,7 +3660,8 @@
         }
       ],
       "minLevel": 18,
-      "requiresLoyal": true
+      "requiresLoyal": true,
+      "requiresQuest": "VQ-IWA-05"
     },
     {
       "id": "VQ-IWA-07",
@@ -3905,7 +3921,8 @@
         }
       ],
       "minLevel": 18,
-      "nextQuestId": "VQ-IWA-09"
+      "nextQuestId": "VQ-IWA-09",
+      "requiresQuest": "VQ-IWA-07"
     },
     {
       "id": "VQ-IWA-09",
@@ -4051,7 +4068,8 @@
           ]
         }
       ],
-      "minLevel": 21
+      "minLevel": 21,
+      "requiresQuest": "VQ-IWA-08"
     },
     {
       "id": "VQ-AME-01",
@@ -4318,7 +4336,8 @@
       ],
       "minLevel": 15,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-AME-03"
+      "nextQuestId": "VQ-AME-03",
+      "requiresQuest": "VQ-AME-01"
     },
     {
       "id": "VQ-AME-03",
@@ -4489,7 +4508,8 @@
           ]
         }
       ],
-      "minLevel": 16
+      "minLevel": 16,
+      "requiresQuest": "VQ-AME-02"
     },
     {
       "id": "VQ-AME-04",
@@ -4769,7 +4789,8 @@
         }
       ],
       "minLevel": 15,
-      "nextQuestId": "VQ-AME-06"
+      "nextQuestId": "VQ-AME-06",
+      "requiresQuest": "VQ-AME-04"
     },
     {
       "id": "VQ-AME-06",
@@ -4971,7 +4992,8 @@
           ]
         }
       ],
-      "minLevel": 21
+      "minLevel": 21,
+      "requiresQuest": "VQ-AME-05"
     },
     {
       "id": "VQ-AME-07",
@@ -5320,7 +5342,8 @@
         }
       ],
       "minLevel": 21,
-      "nextQuestId": "VQ-AME-09"
+      "nextQuestId": "VQ-AME-09",
+      "requiresQuest": "VQ-AME-07"
     },
     {
       "id": "VQ-AME-09",
@@ -5494,7 +5517,8 @@
           ]
         }
       ],
-      "minLevel": 20
+      "minLevel": 20,
+      "requiresQuest": "VQ-AME-08"
     },
     {
       "id": "VQ-UZU-01",
@@ -5776,7 +5800,8 @@
       ],
       "minLevel": 12,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-UZU-03"
+      "nextQuestId": "VQ-UZU-03",
+      "requiresQuest": "VQ-UZU-01"
     },
     {
       "id": "VQ-UZU-03",
@@ -5908,7 +5933,8 @@
       ],
       "minLevel": 15,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-UZU-04"
+      "nextQuestId": "VQ-UZU-04",
+      "requiresQuest": "VQ-UZU-02"
     },
     {
       "id": "VQ-UZU-04",
@@ -6045,7 +6071,8 @@
         }
       ],
       "minLevel": 17,
-      "requiresLoyal": true
+      "requiresLoyal": true,
+      "requiresQuest": "VQ-UZU-03"
     },
     {
       "id": "VQ-UZU-05",
@@ -6303,7 +6330,8 @@
       ],
       "minLevel": 16,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-UZU-07"
+      "nextQuestId": "VQ-UZU-07",
+      "requiresQuest": "VQ-UZU-05"
     },
     {
       "id": "VQ-UZU-07",
@@ -6439,7 +6467,8 @@
         }
       ],
       "minLevel": 17,
-      "nextQuestId": "VQ-UZU-08"
+      "nextQuestId": "VQ-UZU-08",
+      "requiresQuest": "VQ-UZU-06"
     },
     {
       "id": "VQ-UZU-08",
@@ -6624,7 +6653,8 @@
         }
       ],
       "minLevel": 22,
-      "nextQuestId": "VQ-UZU-09"
+      "nextQuestId": "VQ-UZU-09",
+      "requiresQuest": "VQ-UZU-07"
     },
     {
       "id": "VQ-UZU-09",
@@ -6756,7 +6786,8 @@
           ]
         }
       ],
-      "minLevel": 18
+      "minLevel": 18,
+      "requiresQuest": "VQ-UZU-08"
     },
     {
       "id": "VQ-OTO-01",
@@ -7022,7 +7053,8 @@
         }
       ],
       "minLevel": 15,
-      "nextQuestId": "VQ-OTO-03"
+      "nextQuestId": "VQ-OTO-03",
+      "requiresQuest": "VQ-OTO-01"
     },
     {
       "id": "VQ-OTO-03",
@@ -7153,7 +7185,8 @@
         }
       ],
       "minLevel": 17,
-      "nextQuestId": "VQ-OTO-04"
+      "nextQuestId": "VQ-OTO-04",
+      "requiresQuest": "VQ-OTO-02"
     },
     {
       "id": "VQ-OTO-04",
@@ -7289,7 +7322,8 @@
           ]
         }
       ],
-      "minLevel": 20
+      "minLevel": 20,
+      "requiresQuest": "VQ-OTO-03"
     },
     {
       "id": "VQ-OTO-05",
@@ -7634,7 +7668,8 @@
         }
       ],
       "minLevel": 17,
-      "nextQuestId": "VQ-OTO-07"
+      "nextQuestId": "VQ-OTO-07",
+      "requiresQuest": "VQ-OTO-05"
     },
     {
       "id": "VQ-OTO-07",
@@ -7807,7 +7842,8 @@
         }
       ],
       "minLevel": 19,
-      "nextQuestId": "VQ-OTO-08"
+      "nextQuestId": "VQ-OTO-08",
+      "requiresQuest": "VQ-OTO-06"
     },
     {
       "id": "VQ-OTO-08",
@@ -7990,7 +8026,8 @@
         }
       ],
       "minLevel": 22,
-      "nextQuestId": "VQ-OTO-09"
+      "nextQuestId": "VQ-OTO-09",
+      "requiresQuest": "VQ-OTO-07"
     },
     {
       "id": "VQ-OTO-09",
@@ -8164,7 +8201,8 @@
           ]
         }
       ],
-      "minLevel": 21
+      "minLevel": 21,
+      "requiresQuest": "VQ-OTO-08"
     }
   ]
 }
