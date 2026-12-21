@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-fugaku_uchiha",
+      "actorId": "char_fugaku_uchiha",
+      "era": "mass",
+      "village": "village_konoha",
+      "from": 62,
+      "to": 70,
+      "name": "Fugaku Uchiha",
+      "role": "Police chief",
+      "place": "Leaf police headquarters",
+      "title": "The Gate Between Us",
+      "principle": "A uniform means answering for what happens on both sides of the gate.",
+      "chapters": [
+        [
+          "A Bench in the Rain",
+          "The district's new gate shuts at sundown. A nurse sits outside in the rain with a dead patrolman's coat. Fugaku offers you the spare key.",
+          "Open the gate and sign your name",
+          "Walk her to the village complaints office",
+          "The widow thanks you for bringing the coat home.",
+          "The clerk gives you the first complaint number anyone from the district has seen."
+        ],
+        [
+          "The Missing Hour",
+          "A patrol report says the gate stayed open all night. The nurse can prove otherwise, but her hospital supervisor signed that report.",
+          "Ask the supervisor to correct the record",
+          "Protect the nurse with an anonymous statement",
+          "The supervisor admits copying yesterday's entry.",
+          "An unsigned account reaches every ward by breakfast."
+        ],
+        [
+          "Two Sets of Keys",
+          "The village proposes posting a second guard outside the district. Fugaku sets two keys before you. “Who opens up if there's a fire?”",
+          "Pair a patrol officer with a civilian keeper",
+          "Leave a sealed emergency key at the hospital",
+          "The first two volunteers refuse to share a shift.",
+          "The ward accepts the key but demands written authority."
+        ],
+        [
+          "Smoke Over the Laundry",
+          "Smoke rolls across the gate during a fire drill. A recruit panics and draws steel on a runner wearing a police cloak.",
+          "Step between them and call off the drill",
+          "Use a substitution to get the runner clear",
+          "The recruit admits he was taught to expect an attack.",
+          "The runner escapes with a torn cloak and a clear view of the recruit's badge."
+        ],
+        [
+          "The Lesson Plan",
+          "At the training hall, a chalk diagram labels every house behind the gate hostile. The instructor offers to erase it if you leave quietly.",
+          "Ask him to explain it to the residents",
+          "Copy the diagram for a closed hearing",
+          "Parents hear how their streets became a training target.",
+          "The council clerk recognizes the handwriting of a retired officer."
+        ],
+        [
+          "The Empty Chair",
+          "The retired officer agrees to testify if the widow stays outside. She has brought the coat, neatly mended, and wants her husband's orders read aloud.",
+          "Give her your seat",
+          "Hear the officer alone first",
+          "She finds the original gate order inside the lining.",
+          "He remembers hiding a duplicate in the patrolman's coat."
+        ],
+        [
+          "Orders in Red Ink",
+          "The order calls for a temporary curfew after the attack. Its expiry date is buried under a fresh red seal. Fugaku recognizes his own stamp.",
+          "Ask him to open the seal before witnesses",
+          "Take an impression to the records office",
+          "He breaks the seal himself. The curfew expired months ago.",
+          "The archivist finds the expired order and three unauthorized renewals."
+        ],
+        [
+          "A Table for Two",
+          "A village negotiator offers to lift the curfew if the police surrender their keys. The patrol captains will only meet inside their own headquarters.",
+          "Move the talks to the gate itself",
+          "Carry separate proposals between offices",
+          "The negotiator and captains see the same queue of stranded workers.",
+          "You discover both sides would accept a rotating civilian observer."
+        ],
+        [
+          "The Last Night Shift",
+          "Someone nails the negotiator's private address to the gate. An angry crowd demands a name. Fugaku asks whether you can keep the talks alive until dawn.",
+          "Guard the negotiator alongside the police",
+          "Escort the witnesses to a neutral shelter",
+          "The negotiator stays to sign a joint watch rota.",
+          "The witnesses agree to testify if patrol records become public."
+        ],
+        [
+          "The Gate at Dawn",
+          "The curfew is suspended. Fugaku hands you a pen. One seat remains on the review board, and the widow has put your name forward alongside hers.",
+          "Nominate the widow and publish the patrol logs",
+          "Take the seat and negotiate a protected complaints channel",
+          "She opens the first hearing by hanging the coat behind the chair. Both sides attend.",
+          "The first sealed complaint bears a police badge. Fugaku waits outside until you finish reading."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-fugaku_uchiha-9": {
+      "name": "Masked provocateur",
+      "rank": "B",
+      "spar": false,
+      "label": "Defend the negotiating table",
+      "win": "The delegates stay.",
+      "loss": "The crowd forces you to move the talks."
+    }
+  }
+}
