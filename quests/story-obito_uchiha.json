@@ -1,109 +1,122 @@
 {
   "book": [
     {
-      "key": "story-obito_uchiha",
+      "key": "canon-obito_uchiha",
       "actorId": "char_obito_uchiha",
       "era": "war3",
       "village": "village_konoha",
-      "from": 52,
-      "to": 57,
+      "from": 55,
+      "to": 60,
       "name": "Obito Uchiha",
-      "role": "Your partner on the evacuation watch",
-      "place": "Konoha East Gate",
-      "title": "The Last Name on the Roll",
-      "principle": "If somebody falls behind, I go back.",
+      "role": "Team Minato member",
+      "place": "Grass frontier",
+      "title": "The Road to Kannabi",
+      "principle": "Never leave a teammate behind.",
       "chapters": [
         [
-          "Two Late Marks",
-          "Obito arrives at the roll call carrying an old man's groceries. The instructor offers to erase your late mark if you swear you came separately.",
-          "Take the mark and help unload",
-          "Insist on your own time",
-          "You spend detention together copying the evacuation roll.",
-          "You keep your perfect record. Obito slides a copy of the roll under your door."
+          "The Empty Place",
+          "At the briefing, Obito saves you a seat. The instructor asks why you should train together before the Grass offensive.",
+          "Tell them you know his signals",
+          "Ask to prove it in a drill",
+          "Obito taps twice beneath the bench. You answer without looking.",
+          "The instructor splits you up for the first round. Obito grins at the challenge."
         ],
         [
-          "The Extra Bowl",
-          "The kitchen serves eleven children from the eastern shelters. Your copy lists ten. Obito points out a boy hiding his bowl under his coat.",
-          "Sit beside him and share lunch",
-          "Ask the cook to count again",
-          "He gives you his name, Jun, in a whisper.",
-          "The cook finds a ration slip for Jun with the village seal torn off."
+          "The Blind Side",
+          "During a spar, Obito leaves his flank open to cover a teammate. Your instructor wants to see whether you noticed.",
+          "Cover the gap beside him",
+          "Exploit the opening, then show him",
+          "You lose the point together. Nobody reaches the teammate.",
+          "Obito studies the mark on his sleeve and asks you to repeat the exchange."
         ],
         [
-          "A Folded Crane",
-          "Jun gives you a paper bird folded from a missing person's notice. Obito wants to look for the sister in the drawing before curfew.",
-          "Search the shuttered shops together",
-          "Take the drawing to the gate clerk",
-          "You spot her blue thread tied to a delivery cart.",
-          "The clerk remembers her boarding a cart bound for the field hospital."
+          "Two Taps",
+          "The map shows Kannabi Bridge carrying supplies to the front. Obito asks what two taps should mean if the squad gets separated.",
+          "Promise to search for each other",
+          "Agree to mark the last safe position",
+          "He presses two fingers against your wrist. You both know the promise could cost time.",
+          "He draws the mark on your glove so neither of you can mistake it."
         ],
         [
-          "Three Knocks",
-          "The next evacuation drill starts. Obito stops at a cellar when he hears three knocks, the distress signal Jun taught you. The instructor calls time.",
-          "Break formation to open the cellar",
-          "Send a clone to mark the door",
-          "You find Jun rehearsing alone. Your squad finishes last.",
-          "The squad passes. Jun waits in the dark until the instructor circles back."
+          "Orders for Grass",
+          "Your assignment puts you on the bridge operation. The briefing officer asks which duty you can carry if the unit splits.",
+          "Volunteer to recover missing comrades",
+          "Take responsibility for the withdrawal",
+          "Obito checks your rescue cord and knots the loose end.",
+          "Your map now carries the rally point in your own hand."
         ],
         [
-          "A Place on the Team",
-          "Your instructor pairs you with Obito for a spar. Victory earns a seat on the hospital cart, but he needs that seat to find Jun's sister.",
-          "Offer to split the journey on foot",
-          "Compete for the seat",
-          "You walk beside the cart, taking turns carrying the water tins.",
-          "The winner rides ahead. The other arrives at the hospital after dusk."
+          "Off the Route",
+          "A teammate is taken before the crossing. Obito breaks from the route. He looks back just once.",
+          "Join him immediately",
+          "Signal the squad before following",
+          "He holds a branch aside until you pass.",
+          "The answer comes from the ridge. Someone knows where you went."
         ],
         [
-          "The Blue Thread",
-          "A girl repairs a stretcher with blue thread. She recognizes the crane but refuses to leave the ward until someone relieves her.",
-          "Volunteer for her shift",
-          "Request a formal transfer",
-          "She records a message for Jun while you carry water.",
-          "The head nurse approves a reunion on the next convoy and gives you a sealed pass."
+          "The Falling Cave",
+          "Stone cracks above the rescue party. Through the dust you see a hand and hear a warning from the tunnel mouth.",
+          "Reach for the hand",
+          "Brace the opening for the others",
+          "Your fingers close around a torn glove as the floor drops.",
+          "Two figures clear the opening before the dust swallows the passage."
         ],
         [
-          "False Departure",
-          "The convoy pulls out a day early. A second cart carrying wounded stragglers loses a wheel. Obito looks back as the escort orders you onward.",
-          "Stay to brace the broken axle",
-          "Run ahead for a fresh cart",
-          "The driver remembers your hands under the frame. The escort reports your absence.",
-          "The replacement arrives before nightfall. Obito has been holding the axle alone."
+          "Kannabi Bridge",
+          "The crossing is exposed. A final search signal comes from the rubble just as the demolition squad calls for cover.",
+          "Hand off your post and answer the signal",
+          "Cover the squad and relay the exact location",
+          "You follow the sound until the ground shakes. You report only what you saw.",
+          "You hold the approach until the search party confirms your bearings."
         ],
         [
-          "Names in the Rain",
-          "The gate register is soaked through. A sentry refuses to admit the hospital cart without proof. Jun's sister taps three times on the wood.",
-          "Call Jun to answer the signal",
-          "Rebuild the passenger list from memory",
-          "The siblings answer each other through the gate. The sentry signs them in together.",
-          "You account for every passenger. The siblings meet in the inspection shed."
+          "After the Dust",
+          "At the field station, the clerk asks you to account for Obito’s movements. Parts of the official timeline are guesses.",
+          "Describe his decision to turn back",
+          "Correct the times using the squad signals",
+          "The rescue appears in the record beside the bridge objective.",
+          "The clerk leaves a gap where nobody could see inside the cave."
         ],
         [
-          "The Empty Line",
-          "At the review, a captain asks who authorized the delay. Obito starts to put his name on the empty line. Your own promotion is under consideration.",
-          "Sign alongside him",
-          "Submit the escort's full timetable",
-          "Both names enter the inquiry. The driver comes forward to testify.",
-          "Your promotion stays under review. The captain discovers the departure order was changed."
+          "The Cost of a Command",
+          "The review board asks whether breaking formation for a captured teammate was justified. Your own conduct is under review too.",
+          "Defend the rescue openly",
+          "Ask why no rescue team was assigned",
+          "Your statement goes on record with your name beside Obito’s.",
+          "The board requests the original orders before giving its verdict."
         ],
         [
-          "Before the Next March",
-          "Obito is leaving on a new assignment. He leaves you the old roll with a blank space beneath Jun's name. “Who checks the back of the line now?”",
-          "Take the last watch yourself",
-          "Train every squad to count twice",
-          "Jun brings you breakfast at the rear gate. Obito's last note asks how many made it home.",
-          "Every squad submits a second count. You send Obito the first sheet with no names missing."
+          "What Two Taps Mean",
+          "A new squad studies your account of Kannabi Bridge. One student asks why you kept a torn glove with the map.",
+          "Teach the signal you shared with Obito",
+          "Let the students plan a rescue of their own",
+          "Two taps travel down the bench. This time every student answers.",
+          "The students draw a second route on the map. Nobody is left to search alone."
         ]
-      ]
+      ],
+      "years": [
+        55,
+        56,
+        57,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "war": "ww3"
     }
   ],
   "fights": {
-    "story-obito_uchiha-5": {
-      "name": "Obito Uchiha",
-      "rank": "C",
-      "spar": true,
-      "label": "Spar for the cart seat",
-      "win": "You have first claim on the seat.",
-      "loss": "Your partner wins the seat."
+    "canon-obito_uchiha-7": {
+      "name": "Iwa ambush squad",
+      "rank": "A",
+      "spar": false,
+      "label": "Engage the Iwa ambush squad",
+      "win": "You hold your ground against Iwa ambush squad.",
+      "loss": "You fall back and regroup."
     }
   }
 }
