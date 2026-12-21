@@ -132,6 +132,138 @@
     return x === 'warring' ? 'ws' : x;
   }
 
+  // Entry authorization only. A copy issued before a teacher dies stays valid.
+  function formulaGate(s){
+    if(s.quests?.active?.['PTQ-01']||s.learned?.ptq_hiraishin||s.learned?.sg_ftg_core)return '';
+    if(isPlayerRogue(s))return 'The formula requires a trusted teacher or village clearance.';
+    const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
+    const leaf=s.village==='village_konoha'&&y>=0&&!s.ws?.on;
+    if(leaf&&s.rank==='kage')return '';
+    function contact(id){
+      if(!id)return null;
+      const n=actorInfo(id,s),f=s.family?.find?.(p=>p.charId===id);
+      if(n.dead||n.away||f?.alive===false)return null;
+      return Math.max(n.bond,Number(f?.rel||0),Number(s.team?.bonds?.[id]||0));
+    }
+    const teachers=[['char_tobirama_senju',-10,32],['char_minato_namikaze',53,62]];
+    for(const [id,start,end] of teachers){
+      if(y<start||y>end||(typeof canonAlive==='function'&&!canonAlive(id,y)))continue;
+      const trust=contact(id);
+      if(trust!=null&&trust>=(s.team?.sensei?.id===id?40:70))return '';
+    }
+    if(!leaf)return 'Earn 70 bond with a living formula master, or 40 if they are your squad instructor.';
+    const senior=['jonin','spjonin','anbu'].includes(s.rank)||!!s.anbu;
+    if(s.villageStanding>=75){
+      if(s.warMerit>=10||s.merit>=50)return '';
+      const leader=typeof kageOf==='function'?kageOf(s.village,y)?.c?.id:null;
+      if(senior&&contact(leader)>=60)return '';
+    }
+    return 'Learn from a formula master (70 bond, or 40 with your instructor). Leaf clearance requires 75 standing plus either 10 war merit, 50 merit, or 60 Hokage bond as a special jōnin, jōnin or ANBU.';
+  }
+  // Adapt the saved arc without renumbering scenes, flags or completion IDs.
+  function adaptHistory(d){
+    if(!d||!/^ARC-SHS-\d\d$/.test(d.id)||d.historyV2)return d;
+    const step=Number(d.id.slice(-2)),scene=d.scenes[0];
+    const friend='char_shisui_uchiha',ally='char_itachi_uchiha';
+    const bonded=(id,n)=>({path:'$actor.'+id+'.bond',gte:n});
+    const knows=id=>({path:'$actor.'+id+'.met',eq:true});
+    d.historyV2=true;
+    d.village='village_konoha';
+    d.yearMin=Math.max(d.yearMin,[0,62,62,63,63,65,66,67,67,68,69][step]);
+    d.yearMax=70;
+    if([3,5].includes(step)){
+      d.when={after:{id:d.requiresQuest,min:1}};
+      d.waitReason='Let one year pass after the previous chapter.';
+    }
+    if([2,8,9].includes(step))for(const actor of d.actors)actor.required=true;
+    const lead=step===2||step>=9?ally:friend;
+    const intro=(when,txt)=>({when,set:{prompt:txt+' '+scene.prompt}});
+    scene.variants=[
+      intro(bonded(lead,50),'Your friend gives you the signal you agreed on.'),
+      intro({path:'$actor.'+lead+'.classmate',eq:true},'A familiar Academy hand sign brings you back to your first class together.'),
+      intro(knows(lead),'You recognize each other immediately.')
+    ];
+    if(step===1){
+      const original=scene.choices.find(c=>c.id==='chalk_hit');
+      if(original){
+        scene.choices.unshift({id:'challenge',label:'Accept a training duel',nextScene:'spar_win',lossScene:'spar_loss',
+          battle:{name:'Shisui Uchiha',rank:'C',spar:true,win:original.passText,loss:original.failText}});
+        for(const won of [true,false]){
+          d.scenes.push({id:won?'spar_win':'spar_loss',prompt:won?'You took the point. How will you finish practice?':'You missed the landing. What do you work on next?',choices:[
+            {id:'practice',label:'Repeat the footwork together',passText:'The next exchange is slower. You can finally read the landing.',relDelta:{[friend]:won?20:13},flags:{'arc.shisui.training':true},rewards:won?original.rewards:{xp:110,qc:1}},
+            {id:'review',label:'Trade notes on the feint',passText:'Your partner points out a tell in your stance. You return the favor.',relDelta:{[friend]:won?16:18},flags:{'arc.shisui.review':true},rewards:{xp:150,qc:2}}
+          ]});
+        }
+      }
+    }
+    if(step===7){
+      const save=scene.choices.find(c=>c.id==='intercept_danzo');
+      if(save)save.failFlags={'arc.shisui.saved_shisui':false,'arc.shisui.shisui_poisoned':true};
+    }
+    if(step===10){
+      for(const c of scene.choices){
+        if(c.id==='shadow_guardian')c.requiresFlag='arc.shisui.eye_entrusted';
+        if(c.id==='crimson_dawn_peace'){
+          c.failFlags={'arc.shisui.completed':true,'arc.shisui.partial':true};
+          c.variants=[{when:{all:[bonded(ally,40),{flag:'arc.shisui.hokage_writ'}]},set:{check:{stat:'intelligence',dc:19}}}];
+        }
+      }
+    }
+    if(step>=3){
+      // A settled dispute ends the crisis track, including on an already-open chapter.
+      const peace={any:[{path:'arc.f.uchihaSafe',in:[true,1]},{path:'arc.prev.70',in:[true,1]},{flag:'world.uchiha_accord'}]};
+      d.prerequisites={...d.prerequisites,worldLedgerNot:[...(d.prerequisites?.worldLedgerNot||[]),'arc.shisui.peace_epilogue']};
+      for(const sc of d.scenes){
+        sc.variants=[{when:peace,set:{prompt:'Council minutes confirm the settlement. The patrols have stood down. What should the district remember?',choices:[
+          {id:'open_record',label:'Publish the agreement',passText:'The terms are read aloud in the market. Families return home.',flags:{'arc.shisui.peace_epilogue':true},rewards:{rep:6,qc:5,xp:220}},
+          {id:'private_record',label:'Keep the witnesses anonymous',passText:'The public copy protects everyone who spoke in confidence.',flags:{'arc.shisui.peace_epilogue':true},rewards:{qc:7,xp:240}}
+        ]}},...(sc.variants||[])];
+      }
+    }
+    return d;
+  }
+  // Combat owns the modal until its results and any post-fight choices close.
+  // Commit the quest result immediately so reloading cannot replay combat XP.
+  let storyFight = null;
+  function startStoryBattle(def,act,ch,s,done){
+    const b=ch.battle;
+    if(!b||!b.name||typeof stEnemy!=='function'||typeof runCombat!=='function'||
+       typeof modalQ==='undefined'||typeof nextModal!=='function')
+      return {ok:false,reason:'Combat is unavailable.'};
+    if(storyFight||s!==S||!s.alive||s.quests?.active?.[def.id]!==act)
+      return {ok:false,reason:'This battle is no longer available.'};
+    const rank=/^[DCBAS]$/.test(b.rank)?b.rank:'C', spar=!!b.spar;
+    const token={}, sceneId=act.sceneId;
+    const enemy=stEnemy(b.name,null,rank);
+    const spec={kind:spar?'spar':'mission',title:def.title+' · '+b.name,
+      enemy,rank,spar,lethal:false,noKS:spar,
+      onEnd(result,combat){
+        if(storyFight!==token)return;
+        storyFight=null;
+        if(S!==s||!s.alive||s.quests?.active?.[def.id]!==act||act.sceneId!==sceneId)return;
+        const outcome=done(result==='win',result,combat);
+        if(typeof save==='function')save();
+        if(HEADLESS||window.SL_AUTO)return;
+        const resume={title:def.title,choices:[{text:'Return to journal'}],bind(){
+          if(S!==s||!s.alive){nextModal();return;}
+          if(modalQ.length){modalQ.push(resume);nextModal();return;}
+          if(s.quests?.active?.[def.id]===act||outcome?.completed)openQuest(def.id,outcome);
+          else openJournal('active');
+        }};
+        modalQ.push(resume);
+      }};
+    storyFight=token;
+    try{
+      modalQ.unshift({combatSpec:spec});
+      nextModal();
+      return {ok:true,battle:true};
+    }catch(err){
+      storyFight=null;
+      console.error('Quest combat',err);
+      return {ok:false,reason:'Could not start this battle.'};
+    }
+  }
+
   function normalizeQuestDef(q){
     if(!q || typeof q !== 'object') return q;
     if(!q.portrait){
@@ -151,7 +283,7 @@
         });
       }
     }
-    return q;
+    return adaptHistory(q);
   }
 
   function syncBridgeFromCache(){
@@ -167,7 +299,7 @@
   var questIndex;
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
-  function chronicleChapters(book){
+  function chronicleChapters(book,fights={}){
     return book.flatMap(({key,era,village,name,role,place,title,principle,chapters})=>{
       const actor='story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
@@ -195,6 +327,10 @@
         const move=(label,stat)=>({...pick(stat,label,'decision','You buy time to act.'),check:{stat,dc:10+i*2},failText:'The delay costs you the initiative. You can still settle the dispute.'});
         const route={id:'route',prompt:place+' · How will you secure time to decide?',choices:[move(...tactics.slice(0,2)),move(...tactics.slice(2)),pick('wait','Wait for a safe opening','decision','You lose the chance for an early finish.')]};
         const decision={id:'decision',prompt,choices:[pick('a',a,'a',yes),pick('b',b,'b',no)]};
+        const encounter=fights[id];
+        if(encounter)route.choices.unshift({
+          id:'battle',label:encounter.label,battle:encounter,nextScene:'decision',lossScene:'decision'
+        });
         const scenes=[lead,route,decision];
         for(const [end,line] of [['a',yes],['b',no]]){
           scenes.push({id:end,prompt:line+' Who should hear your account first?',choices:[
@@ -225,7 +361,7 @@
       passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   function normalizePack(key, data){
-    if(key==='chronicles'&&data?.book)data={quests:chronicleChapters(data.book)};
+    if(key==='chronicles'&&data?.book)data={quests:chronicleChapters(data.book,data.fights)};
     questIndex=null;
     if(data&&Array.isArray(data.quests))data={...data,quests:data.quests.filter(d=>d&&!retired(d.id)&&d.category!=='board')};
     if(data && Array.isArray(data.quests)){
@@ -378,6 +514,10 @@
     var q = ensureQuests(s);
     if(!def || !s || !q) return { ok: false, reason: 'No active life.' };
     if(q.active[def.id]) return { ok: false, status: 'active', reason: 'Already active.' };
+    if(def.id==='PTQ-01'&&!q.resolved[def.id]){
+      const reason=formulaGate(s);
+      if(reason)return {ok:false,status:'locked',reason};
+    }
     var isBoard = def.category === 'board';
     if(!isBoard && q.resolved[def.id]) return { ok: false, status: 'resolved', reason: 'Already completed.' };
     var tl = timelineIdFor(s);
@@ -669,6 +809,21 @@
       return { ok: false, reason: 'Prerequisite story path not met.' };
     }
 
+    if(ch.battle){
+      if(![ch.nextScene,ch.lossScene].every(k=>k&&def.scenes.some(x=>x.id===k)))
+        return {ok:false,reason:'Battle continuation missing.'};
+      return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
+        const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
+        const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
+        (act.battles??=[]).push(info);
+        act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
+        act.sceneId=win?ch.nextScene:ch.lossScene;
+        q.flags[questId+'.'+scene.id+'.battle']=result;
+        const narrative=(win?ch.battle.win:ch.battle.loss)||(win?'Victory.':'You regroup.');
+        q.consequences.push({questId,year,age:s.age,text:def.title+' · '+result+' · '+narrative});
+        return {ok:true,passed:win,narrative,completed:false,nextScene:act.sceneId};
+      });
+    }
     var passed = true;
     if(ch.check && ch.check.stat){
       var val = (s.stats && s.stats[ch.check.stat]) || 0;
@@ -681,6 +836,10 @@
     var flagsToSet = passed ? ch.flags : (ch.failFlags || ch.flags);
     if(flagsToSet){
       Object.keys(flagsToSet).forEach(function(fk){ q.flags[fk] = flagsToSet[fk]; });
+    }
+    if(flagsToSet?.['world.uchiha_accord']){
+      s.arc=s.arc||{};s.arc.prev=s.arc.prev||{};s.arc.prev[70]=1;
+      s.arc.f=s.arc.f||{};s.arc.f.uchihaSafe=1;
     }
     if(ch.relDelta) applyRelDeltas(ch.relDelta, s);
     if(ch.markNpcDead){
@@ -736,7 +895,7 @@
       var prevCount = (q.resolved[questId] && q.resolved[questId].count) || 0;
       q.resolved[questId] = {
         status: 'completed',
-        branchLog: act.branchLog.slice(), passed,
+        branchLog: act.branchLog.slice(), battles:act.battles||[], passed,
         endingId: ch.id,
         year: y,
         age: s.age || 0,
@@ -1166,7 +1325,7 @@
         (scene.choices || []).forEach(function(ch){
           if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
-          var chk = ch.check ? (' [' + ch.check.stat + ' ' + ch.check.dc + ']') : '';
+          var chk = ch.battle ? (' · '+(ch.battle.spar?'Spar':'Battle')+' · '+ch.battle.rank) : ch.check ? (' [' + ch.check.stat + ' ' + ch.check.dc + ']') : '';
           var isAwk = !!(ch.triggersAwakening || ch.requiresAwakening);
           h += '<button class="q-btn choice' + (isAwk ? ' awk' : '') + '" data-qch="' + esc(ch.id) + '">' + esc(ch.label) + (chk ? ' <span class="muted">' + esc(chk) + '</span>' : '') + '</button>';
         });
@@ -1187,6 +1346,7 @@
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qch]'), function(b){
       b.onclick = function(){
         var res = chooseOption(questId, b.getAttribute('data-qch'), S);
+        if(res.battle)return;
         if(!res.ok&&typeof toast==='function')toast(res.reason);
         openQuest(questId, res);
         if(typeof render === 'function') render();

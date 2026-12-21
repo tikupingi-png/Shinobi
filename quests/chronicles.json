@@ -4600,5 +4600,407 @@
     ]
    ]
   }
- ]
+ ],
+ "fights": {
+  "CH1-6": {
+   "name": "Shore spearman",
+   "rank": "C",
+   "spar": false,
+   "label": "Challenge the hidden spearman",
+   "win": "The bank falls quiet. Sayo reaches for the tiller.",
+   "loss": "A second spear pins the oar. Sayo pulls you behind the gunwale."
+  },
+  "CH2-5": {
+   "name": "Paper sentinel",
+   "rank": "C",
+   "spar": true,
+   "label": "Draw out the illusion’s paper guardian",
+   "win": "A torn paper sleeve points to the true shelf.",
+   "loss": "The shelves shift before Ritsu can mark them."
+  },
+  "CH3-5": {
+   "name": "Quarry earth stylist",
+   "rank": "C",
+   "spar": false,
+   "label": "Contest the upstream barricade",
+   "win": "Chika finds a gap in the mud.",
+   "loss": "The rival raises a second wall across your path."
+  },
+  "CH4-5": {
+   "name": "Mask bearer",
+   "rank": "C",
+   "spar": true,
+   "label": "Earn a hearing in a ceremonial bout",
+   "win": "The leader lowers her mask to hear Toma.",
+   "loss": "The unit keeps its masks on."
+  },
+  "CH5-4": {
+   "name": "Ferry courier",
+   "rank": "C",
+   "spar": true,
+   "label": "Test the reverse grip with a practice blade",
+   "win": "The courier corrects her stance and tries again.",
+   "loss": "The courier hooks your wrist with a loop of rope."
+  },
+  "CH6-8": {
+   "name": "Assault instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Draw the instructor away from the kite",
+   "win": "Suzu gets the child clear as you pin the instructor.",
+   "loss": "The drill marshal blows the whistle and clears the field."
+  },
+  "CH7-7": {
+   "name": "Pursuit instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Take the pupil’s place in the pursuit drill",
+   "win": "Your signal gives the pupils a rallying point.",
+   "loss": "Toma halts the exercise to show where the line broke."
+  },
+  "CH8-7": {
+   "name": "Ward challenger",
+   "rank": "C",
+   "spar": true,
+   "label": "Offer the relatives a nonlethal challenge outside",
+   "win": "The family agrees to hear Chika out.",
+   "loss": "The family crowds the steps again."
+  },
+  "CH9-3": {
+   "name": "Clan standard bearer",
+   "rank": "C",
+   "spar": true,
+   "label": "Stand for the courier in a ritual match",
+   "win": "Both delegations allow Riku to speak first.",
+   "loss": "The winning clan demands the first inscription."
+  },
+  "CH10-7": {
+   "name": "Rooftop mimic",
+   "rank": "C",
+   "spar": false,
+   "label": "Confront the mimic above the gate",
+   "win": "The guards turn back toward Nao.",
+   "loss": "Another false call sends the guards running."
+  },
+  "CH11-9": {
+   "name": "Black sail boarder",
+   "rank": "C",
+   "spar": false,
+   "label": "Intercept the first boarder",
+   "win": "The fishermen get a moment to row.",
+   "loss": "Kohaku pulls you behind the gate seal."
+  },
+  "CH12-8": {
+   "name": "Reef illusionist",
+   "rank": "C",
+   "spar": false,
+   "label": "Pursue the chakra behind the false markers",
+   "win": "One reef marker briefly shines true.",
+   "loss": "Saho hauls you back by the diving line."
+  },
+  "CH13-7": {
+   "name": "False flag outrider",
+   "rank": "C",
+   "spar": false,
+   "label": "Intercept the scout boat",
+   "win": "Ritsu catches sight of the hidden pennant.",
+   "loss": "The scout boat vanishes into the inlet."
+  },
+  "CH14-7": {
+   "name": "Ward decoy",
+   "rank": "C",
+   "spar": true,
+   "label": "Engage a decoy beside the empty ward",
+   "win": "Fumi hears the real alarm through the noise.",
+   "loss": "False bells drown out Fumi’s signal."
+  },
+  "CH15-8": {
+   "name": "Harbor sound clone",
+   "rank": "C",
+   "spar": true,
+   "label": "Break the sound clone’s rhythm",
+   "win": "Gin isolates a clean note.",
+   "loss": "The clone changes pitch with every strike."
+  },
+  "CH16-4": {
+   "name": "Rescue dummy",
+   "rank": "C",
+   "spar": true,
+   "label": "Take over the puppet drill",
+   "win": "Kohaku frees the caught sleeve.",
+   "loss": "The instructor calls time with the sleeve still pinned."
+  },
+  "CH17-3": {
+   "name": "Courier instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Recreate the ambush in a training match",
+   "win": "The courier recalls the moment the parcels crossed.",
+   "loss": "Sae needs another way to test his account."
+  },
+  "CH18-7": {
+   "name": "Rain pursuer",
+   "rank": "C",
+   "spar": false,
+   "label": "Intercept the shinobi following the coat",
+   "win": "Enji gets close enough to recognize his partner.",
+   "loss": "The archers lose sight of both figures."
+  },
+  "CH19-6": {
+   "name": "Glass alley intruder",
+   "rank": "C",
+   "spar": false,
+   "label": "Challenge the shadow at the fork",
+   "win": "Only one trail leaves a footprint.",
+   "loss": "The brighter trail flashes across both walls."
+  },
+  "CH20-8": {
+   "name": "Well patrol captain",
+   "rank": "C",
+   "spar": true,
+   "label": "Challenge the patrol in a water rights bout",
+   "win": "The captain offers Moku the first word.",
+   "loss": "The patrol stakes its flag beside the well."
+  },
+  "CH21-4": {
+   "name": "Stone fox infiltrator",
+   "rank": "C",
+   "spar": false,
+   "label": "Wait behind the fox and confront its handler",
+   "win": "Fuyu marks the handler’s real path.",
+   "loss": "The stone fox moves again while you recover."
+  },
+  "CH22-6": {
+   "name": "Evacuation marshal",
+   "rank": "C",
+   "spar": true,
+   "label": "Demonstrate a stretcher escort under mock attack",
+   "win": "Ritsu proves an extra bed can travel safely.",
+   "loss": "The marshal insists on the original escort limit."
+  },
+  "CH23-4": {
+   "name": "Lightning drill leader",
+   "rank": "C",
+   "spar": true,
+   "label": "Face the drill leader to create a signal gap",
+   "win": "Seki slips a beat between thunderclaps.",
+   "loss": "The relay is lost in another burst of static."
+  },
+  "CH24-6": {
+   "name": "Cliff lookout",
+   "rank": "C",
+   "spar": false,
+   "label": "Draw the lookout away from the hound",
+   "win": "Nao hears the rescue whistle clearly.",
+   "loss": "The hound pulls you into cover."
+  },
+  "CH25-8": {
+   "name": "Pursuing skirmisher",
+   "rank": "C",
+   "spar": false,
+   "label": "Hold the gap while the stretchers pass",
+   "win": "The lead stretcher clears the gap.",
+   "loss": "Isao narrows the opening to cover your retreat."
+  },
+  "CH26-4": {
+   "name": "Mist blade student",
+   "rank": "C",
+   "spar": true,
+   "label": "Offer an honest match with blunted blades",
+   "win": "He bows without looking at the betting bench.",
+   "loss": "He wins cleanly and asks who saw it."
+  },
+  "CH27-3": {
+   "name": "Ink reef shark",
+   "rank": "C",
+   "spar": true,
+   "label": "Test the ink shark against a practice guard",
+   "win": "Ren spots a stamp under its fin.",
+   "loss": "The shark dissolves into a stain on your sleeve."
+  },
+  "CH28-5": {
+   "name": "Market tracker",
+   "rank": "C",
+   "spar": false,
+   "label": "Distract the hunter at the gutters",
+   "win": "Ena spreads mirrors across the stalls.",
+   "loss": "The hunter spots a real reflection among the false ones."
+  },
+  "CH29-6": {
+   "name": "Silent patrol double",
+   "rank": "C",
+   "spar": true,
+   "label": "Spar with Gaku’s patrol double",
+   "win": "You hear the uneven step of a loaded shoulder.",
+   "loss": "The double passes without waking the reeds."
+  },
+  "CH30-4": {
+   "name": "Water stream double",
+   "rank": "C",
+   "spar": true,
+   "label": "Try Namiha’s precision drill against a clone",
+   "win": "The outlet stays steady throughout your bout.",
+   "loss": "Namiha closes the valve before the washhouse floods."
+  },
+  "CH31-2": {
+   "name": "Copper kite instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Enter a lightning interception drill",
+   "win": "Hotaru learns how far the copper carries a charge.",
+   "loss": "The instructor retrieves the kite before it burns."
+  },
+  "CH32-4": {
+   "name": "Cloud practice rival",
+   "rank": "C",
+   "spar": true,
+   "label": "Fight the scored round under supervision",
+   "win": "The referee awards you the point.",
+   "loss": "Your rival takes the point before the second bell."
+  },
+  "CH33-9": {
+   "name": "Estate gate guard",
+   "rank": "C",
+   "spar": true,
+   "label": "Contest the right of passage in a formal bout",
+   "win": "The guard invites Shunpei to present the map.",
+   "loss": "The guard insists the boundary stands."
+  },
+  "CH34-2": {
+   "name": "Tracking vest instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Test the tracking vest in a spar",
+   "win": "You slip out of range and Kinu marks the loose seam.",
+   "loss": "The instructor follows the vest through every feint."
+  },
+  "CH35-8": {
+   "name": "Honor guard champion",
+   "rank": "C",
+   "spar": true,
+   "label": "Offer a ceremonial match in plain clothes",
+   "win": "Jirobei can point to a victory without a uniform.",
+   "loss": "The guard salutes but insists on matching jackets."
+  },
+  "CH36-7": {
+   "name": "Bridge earth clone",
+   "rank": "C",
+   "spar": true,
+   "label": "Break the lead clone’s stride",
+   "win": "The bridge stops humming for a breath.",
+   "loss": "The clones keep marching in step."
+  },
+  "CH37-7": {
+   "name": "Clay echo double",
+   "rank": "C",
+   "spar": true,
+   "label": "Test the echo wall against a clay double",
+   "win": "Mina separates a real call from its echo.",
+   "loss": "Each strike makes the echoes harder to read."
+  },
+  "CH38-5": {
+   "name": "Kiln sentry",
+   "rank": "C",
+   "spar": true,
+   "label": "Challenge the sentry for inspection rights",
+   "win": "Yori sees the unfiltered vents up close.",
+   "loss": "The sentry sends you back to the yard."
+  },
+  "CH39-3": {
+   "name": "Boulder scout",
+   "rank": "C",
+   "spar": false,
+   "label": "Challenge the disguised scout",
+   "win": "Ayame marks a fresh set of sandal prints.",
+   "loss": "The ridge fills with identical stones."
+  },
+  "CH40-4": {
+   "name": "Cave ambusher",
+   "rank": "C",
+   "spar": false,
+   "label": "Draw the ambusher away from the fire",
+   "win": "Daigo reaches the abandoned cooking pot.",
+   "loss": "Smoke drives the scouts back from the cave."
+  },
+  "CH41-3": {
+   "name": "Tracking ink demonstrator",
+   "rank": "C",
+   "spar": true,
+   "label": "Test the seller’s mark in a supervised spar",
+   "win": "Hotaru shows the crowd the mark only tracks movement.",
+   "loss": "The seller claims speed alone proves his formula."
+  },
+  "CH42-4": {
+   "name": "Field kitchen double",
+   "rank": "C",
+   "spar": true,
+   "label": "Reconstruct the two sightings with a training clone",
+   "win": "Misato sees how a clone could cover a second camp.",
+   "loss": "The clone fades before the second roll call."
+  },
+  "CH43-9": {
+   "name": "Inspection decoy",
+   "rank": "C",
+   "spar": true,
+   "label": "Dispel the first wave in a barrier drill",
+   "win": "Yura finds a real signature under the illusions.",
+   "loss": "The decoys crowd the entrance again."
+  },
+  "CH44-3": {
+   "name": "Substitution instructor",
+   "rank": "C",
+   "spar": true,
+   "label": "Replay the drill against the instructor",
+   "win": "The pupils catch the instant the substitution happens.",
+   "loss": "Shun slows the demonstration for the class."
+  },
+  "CH45-4": {
+   "name": "Wind patrol lead",
+   "rank": "C",
+   "spar": true,
+   "label": "Request a spar to test the wind corridor",
+   "win": "Kinu sees a calm lane above the crosswind.",
+   "loss": "The gusts push you past the loft."
+  },
+  "CH46-5": {
+   "name": "False alarm puppet",
+   "rank": "C",
+   "spar": false,
+   "label": "Engage the puppet beneath the siren",
+   "win": "Minae gets a clear interval for her rhythm.",
+   "loss": "The puppet repeats the call from another rooftop."
+  },
+  "CH47-4": {
+   "name": "Clinic guard captain",
+   "rank": "C",
+   "spar": true,
+   "label": "Offer a nonlethal bout for a treatment delay",
+   "win": "The captain grants Kiyo a moment with the medic.",
+   "loss": "The guards tighten their cordon."
+  },
+  "CH48-1": {
+   "name": "Embankment scout",
+   "rank": "C",
+   "spar": false,
+   "label": "Meet the lead scout above the orchard",
+   "win": "Bunji buys time at the gate wheel.",
+   "loss": "The scouts push you back to the spillway."
+  },
+  "CH49-5": {
+   "name": "Quayside raider",
+   "rank": "C",
+   "spar": false,
+   "label": "Cover the ink clone’s crossing",
+   "win": "Hotaru sees the first bundle reach the pier.",
+   "loss": "The clone ducks into a warehouse as the boat pulls away."
+  },
+  "CH50-8": {
+   "name": "Rescue drill puppet",
+   "rank": "C",
+   "spar": true,
+   "label": "Join Yori’s rescue demonstration",
+   "win": "The captain watches the puppet clear the stretcher lane.",
+   "loss": "Yori catches a tangled string as the demonstration stalls."
+  }
+ }
 }

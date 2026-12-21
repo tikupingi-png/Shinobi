@@ -31,3 +31,13 @@ ev('nzKidsSync();nzKidsSync()');
 assert.equal(s.kids.at(-1).nzAff,aff);
 assert.equal(JSON.parse(JSON.stringify(s)).kids.at(-1).nzAff,aff);
 console.log('Namikaze creation and affinity persistence passed');
+const tool=ctx.nzRelayTest;
+assert(tool.panel().includes('Runner'));assert(!tool.study());
+for(let i=1;i<=4;i++){
+ s.age++;s.tp=2;
+ assert(tool.run('speed'));assert(!tool.run('speed'));assert.equal(s.tp,1);assert.equal(s.nz.relay,i);
+ if(i===1)assert(tool.study());
+}
+assert(tool.panel().includes('Relay captain'));s.age++;assert(!tool.run('speed'));assert(!s.learned.sg_ftg_core);
+life('clan_uchiha',52);assert(!tool.panel());assert(!tool.run('speed'));
+console.log('relay tests passed')

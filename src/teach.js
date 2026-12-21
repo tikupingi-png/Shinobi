@@ -472,3 +472,54 @@ function tcStHTML(){var L=tcStS(),tc=tcS();if(!L.length&&!tc.grad.length)return 
 var _tcPT=peopleTab;peopleTab=function(){var h=_tcPT.apply(this,arguments);try{if(S&&S.alive)h=tcStHTML()+h;}catch(e){}return h;};
 var _tcBind=bindMain;bindMain=function(){var r=_tcBind.apply(this,arguments);try{Array.prototype.forEach.call($('main').querySelectorAll('[data-tcs]'),function(b){b.onclick=function(){var q=b.getAttribute('data-tcs').split('|'),i=+q[1];if(q[0]==='train')tcStTrain(i);if(q[0]==='teach')tcStTeachMenu(i);if(q[0]==='go')tcStDismiss(i);};});}catch(e){}return r;};
 var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,lessons:tcLessons,gate:tcGate,secret:tcSecret,forbidden:tcForbidden,price:tcPriceOf,year:tcYear,ensure:tcS,menu:tcMenu,listHTML:tcListHTML,bond:tcBond,known:tcKnown,T:TC_T,KNOW:TC_KNOW,st:{list:function(){return tcStS();},offer:function(){return tcStOffer();},train:function(i){return tcStTrain(i);},teach:function(i,n){return tcStTeach(i,n);},teachable:function(i){return tcStTeachable(i);},year:function(){return tcStYear();},html:function(){return tcStHTML();}},spy:function(c){return tcSpy(c);},trade:function(c,t){return tcTrade(c,t);},tradeOffer:function(c,t){return tcTradeOffer(c,t);},honour:function(c){return tcHonour(c);},deaths:function(){return tcDeaths();},copyBlock:function(t){return tcCopyBlock(t);},copyable:function(t){return tcCopyable(t);},tomoe:function(){return tcTomoeMax();},nz:{ensure:function(){return nzS();},aff:function(){return nzAff();},kid:function(k){return nzKid(k);},gateReady:function(){return nzGateReady();},T:NZ_T,N:NZ_N},SG:SG,sync:function(){return sgSync();},trialDone:function(c,k){return sgTrialDone(c,SG.filter(function(g){return g.k===k;})[0]);}};
+
+
+/* Namikaze courier school. Drill titles are personal and reset on succession. */
+(function(){
+  var route=['reflex_drill','flash_step','battle_reflex','lightning_instinct'];
+  var titles=['Runner','Scout','Courier','Pathfinder','Relay captain'];
+  function lesson(){
+    if(!S||S.clan!=='clan_namikaze')return null;
+    var z=nzS(),tier=z.relay||0;
+    var next=route.map(function(k){return 'st_namikaze_'+k;}).find(function(k){return !S.learned[k];});
+    var node=next&&findNode(next);
+    var wait=!S.alive?'Life ended':tier>=4?'All four routes complete':S.age<4?'Training opens at age 4':z.relayYear===curYear()?'Next drill in Year '+(curYear()+1):trainLeft()<1?'No training points left':'';
+    return {tier:tier,node:node,wait:wait};
+  }
+  function run(stat){
+    var t=lesson();
+    if(!t||t.wait||!['speed','intelligence'].includes(stat)||!useTrain())return false;
+    var z=nzS();
+    z.relay=t.tier+1;z.relayYear=curYear();
+    S.stats[stat]=clamp(S.stats[stat]+2,0,100);
+    S.clanStanding=clamp((S.clanStanding||0)+2,0,100);
+    gainXP(30*z.relay,'Namikaze relay');
+    log('Namikaze relay · '+titles[z.relay]+' · '+(stat==='speed'?'You outran the handoff bell.':'Your decoy drew the scouts away.')+' +2 clan standing.','good');
+    save();return true;
+  }
+  function study(){
+    var t=lesson();
+    if(!t||!S.alive||!t.node||t.tier<=route.indexOf(t.node.id.slice("st_namikaze_".length))||!nodeVisible(t.node)||nodeBlock(t.node))return false;
+    return learn(t.node.id);
+  }
+  function panel(){
+    var t=lesson();if(!t)return '';
+    var h='<div class="card"><b>Namikaze relay school · '+titles[t.tier]+'</b><div class="muted">'+t.tier+'/4 routes · One drill per year · 1 training point · +2 clan standing</div>';
+    if(t.wait)h+='<div>'+esc(t.wait)+'</div>';
+    else h+='<button class="btn" data-nzrelay="speed">Race the signal · +2 speed</button><button class="btn" data-nzrelay="intelligence">Plan a diversion · +2 intelligence</button>';
+    if(t.node){
+      var why=t.tier<=route.indexOf(t.node.id.slice("st_namikaze_".length))?'Complete another route':!nodeVisible(t.node)?'Check your skill tree':nodeBlock(t.node);
+      h+='<button class="btn" data-nzrelay="study"'+(why||!S.alive?' disabled':'')+'>Learn '+esc(t.node.name)+'</button>'+(why?'<div class="muted">'+esc(why)+'</div>':'');
+    }
+    return h+'</div>';
+  }
+  var previous=mnClanHTML;mnClanHTML=function(){return panel()+previous.apply(this,arguments);};
+  if(typeof document!=='undefined')document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-nzrelay]');
+    if(!b||modalOn||tab!=='blood')return;
+    e.stopPropagation();
+    var k=b.getAttribute('data-nzrelay');
+    if(k==='study'?study():run(k))render();
+  },true);
+  if(window.SL_DEBUG)window.nzRelayTest={panel:panel,run:run,study:study};
+})();
