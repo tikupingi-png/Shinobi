@@ -211,12 +211,17 @@ function socCanonFamily(){
   if(!S||S.clan==='clanless'||S.flags.canonFam!=null)return;S.flags.canonFam=0;var by=S.by,pool=D.chars.filter(function(c){return c.clan===S.clan&&c.cls==='canon'&&charMeetable(c,by);});
   function age(c){return charAgeIn(c,by);}
   var dads=pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=45;}),moms=pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=42;});
+  // Fugaku's children share a known family line.
   var sibs=pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
   var used=0;
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
   if(dads.length){var d=pickA(dads),fa=socFam('f_father');if(fa)put(fa,d);}
   if(moms.length){var m=pickA(moms),mo=socFam('f_mother');if(mo)put(mo,m);}
+  var father=socFam('f_father');
+  if(father&&father.charId==='char_fugaku_uchiha'){
+    sibs=sibs.filter(function(c){return c.id==='char_itachi_uchiha'||c.id==='char_sasuke_uchiha';});
+  }
   if(sibs.length){var s=pickA(sibs),sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var id='f_sibc',nf={id:id,sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};
@@ -224,6 +229,31 @@ function socCanonFamily(){
   S.flags.canonFam=used;
   if(used)log('👪 Your family: '+S.family.filter(function(f){return f.canon;}).map(function(f){return f.role+' '+f.name;}).join(', ')+'.','info');
 }
+function repairFugakuFamily(state){
+  if(!state||!Array.isArray(state.family))return;
+  if(!state.family.some(function(f){return f.id==='f_father'&&f.charId==='char_fugaku_uchiha';}))return;
+  state.family=state.family.filter(function(f){
+    if(!f.sib||f.charId!=='char_obito_uchiha')return true;
+    var tree=state.tree||{},node=tree[f.node];
+    if(node){
+      (node.parents||[]).forEach(function(id){
+        if(tree[id]&&Array.isArray(tree[id].kids))tree[id].kids=tree[id].kids.filter(function(k){return k!==f.node;});
+      });
+      node.parents=[];
+    }
+    var contact=(state.npc||{})[f.charId];
+    if(contact&&contact.st==='family'){
+      contact.st='';if(contact.mt&&contact.mt.how==='family')contact.mt.how='clan acquaintance';
+    }
+    return false;
+  });
+}
+var socialRemapLife=remapLife;
+remapLife=function(state){
+  var result=socialRemapLife.apply(this,arguments);
+  repairFugakuFamily(result);
+  return result;
+};
 var _socNL=newLife; newLife=function(o){var r=_socNL.apply(this,arguments);try{socCanonFamily();save();render();}catch(e){}return r;};
 /* ----- clan marriage alliance (Kage court) creates a real, visible spouse ----- */
 function socAllianceSpouse(cl){
