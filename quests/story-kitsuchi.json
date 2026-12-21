@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-kitsuchi",
+      "actorId": "char_kitsuchi",
+      "era": "war3",
+      "village": "village_iwa",
+      "from": 52,
+      "to": 57,
+      "name": "Kitsuchi",
+      "role": "Stone field commander",
+      "place": "Grass frontier",
+      "title": "The Last Banner Standing",
+      "principle": "I count a victory by the number who walk home.",
+      "chapters": [
+        [
+          "The Ninth Bowl",
+          "You carry breakfast to eight Stone scouts. A ninth bowl sits steaming at an empty place. Kitsuchi asks whose name the cook left off the roll.",
+          "Ask the cook in private",
+          "Call a public muster",
+          "She names her missing sister Neri and gives you her trail whistle.",
+          "The scouts admit Neri went ahead alone. Nobody offers to guide you."
+        ],
+        [
+          "Under the Grass",
+          "A whistle answers from beneath the supply road. Neri is pinned inside an old tunnel. Digging here will expose the route to Leaf observers.",
+          "Ask Kitsuchi to lift the roof with Earth Release",
+          "Crawl in from the stream",
+          "Neri walks out before dark. Enemy signal flares mark the opening.",
+          "You bring her out unseen, but leave her survey kit behind."
+        ],
+        [
+          "The Blue Line",
+          "Neri traces a forgotten aqueduct in the dirt. The line runs under a hamlet marked empty on your orders. You can smell woodsmoke.",
+          "Walk up to the houses",
+          "Trust the evacuation stamp",
+          "Six families show you where the aqueduct feeds their wells.",
+          "The column advances on time. A shepherd runs after you with six house keys."
+        ],
+        [
+          "Water Debt",
+          "The families need the channel open. Your quartermaster wants it drained for a sheltered route to the front. Kitsuchi gives you his last two earth workers.",
+          "Build a bypass for the wells",
+          "Move the families into camp",
+          "The wells keep running. Your workers miss the march.",
+          "The channel dries by morning. The camp must split its rations."
+        ],
+        [
+          "A Letter in Clay",
+          "A captured Leaf courier carries a clay tablet bearing Neri’s survey marks. She admits sending a warning about the hamlet. Your seal will decide who hears her case.",
+          "Bring Neri to Kitsuchi with the families as witnesses",
+          "Send the tablet straight to headquarters",
+          "Kitsuchi takes responsibility for the warning and loses a place on the council.",
+          "The council commends your diligence. Neri is confined pending a hearing."
+        ],
+        [
+          "Three Taps",
+          "The bridge supply line falls silent. Three taps travel along the aqueduct wall, the distress code Neri taught your unit. An advance order is already in your hand.",
+          "Locate the trapped rear guard",
+          "Relay the order before turning back",
+          "You recover the stretcher teams. The vanguard loses an hour.",
+          "The vanguard secures the ridge. Two porters spend the night underground."
+        ],
+        [
+          "The Empty Standard",
+          "Fresh orders demand that Stone hold the ridge until relief arrives. Kitsuchi shows you the other half of the message. There is no relief column.",
+          "Tell the squad and ask for volunteers",
+          "Keep the second page sealed",
+          "Only seven stay. Each knows the way back.",
+          "The whole squad stays. A sensor starts counting the hours aloud."
+        ],
+        [
+          "Terms Across the Line",
+          "A Leaf envoy offers one hour to carry away the wounded if Kitsuchi will meet their champion between the armies. He asks you to write the terms.",
+          "Guarantee passage for both sides first",
+          "Demand the ridge as the victor’s prize",
+          "Both medical teams cross under white cloth. The ridge remains contested.",
+          "The envoy accepts the wager. The wounded must wait for a result."
+        ],
+        [
+          "Two Shadows at Noon",
+          "Kitsuchi walks out alone and calls the opposing champion by name. From the signal post you spot a second shadow moving beneath the grass. Both armies are watching your flag.",
+          "Raise the halt signal and expose the intruder",
+          "Keep the flag down and intercept the shadow yourself",
+          "The duel stops. A frightened Leaf runner surfaces with a withdrawal order.",
+          "You catch the runner and read the withdrawal order while the champions trade blows."
+        ],
+        [
+          "The Road Home",
+          "The Leaf withdrawal order is genuine. Stone can claim the empty ridge or trade it for safe passage through the valley. Kitsuchi lays your first muster roll beside the map. One line is still blank.",
+          "Write Neri’s name and negotiate safe passage",
+          "Plant the Stone standard and file a formal claim",
+          "The last convoy crosses at dusk. Back in camp, the cook hands you the ninth bowl.",
+          "Stone holds the ridge. At the dedication, the cook leaves a ninth bowl beneath the flag."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-kitsuchi-9": {
+      "name": "Grass frontier interceptor",
+      "rank": "B",
+      "spar": false,
+      "label": "Break through the screen",
+      "win": "You get a clear view of the signal post.",
+      "loss": "The signal post is exposed."
+    }
+  }
+}
