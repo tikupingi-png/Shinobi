@@ -32,10 +32,23 @@ for(const id of Object.keys(pack.fights)){
  assert(api.choose(id,'self',s).ok);
  assert(api.choose(id,'battle',s).battle,id);
  const act=q.active[id];assert.equal(act.sceneId,'decision');assert.equal(act.battles.length,1);
+ assert(api.abandon(id,s));
+ s.quests=JSON.parse(JSON.stringify(s.quests));
+ assert(api.accept(id,s).ok);
+ assert.equal(s.quests.active[id].sceneId,'decision');
  outcomes[act.battles[0].result]=(outcomes[act.battles[0].result]||0)+1;
  assert(!api.choose(id,'battle',s).ok);
  for(const key of ['a','private','study'])assert(api.choose(id,key,s).ok);
- assert.equal(q.resolved[id].battles.length,1);
+ assert.equal(s.quests.resolved[id].battles.length,1);
+ if(d.nextQuestId){
+   const next=api.getQuest(d.nextQuestId);
+   if(next.when){assert(!api.accept(next.id,s).ok);s.age++}
+   assert(api.accept(next.id,s).ok,next.id);
+   const lead=api.liveScene(next,s.quests.active[next.id],s);
+   assert(lead.prompt.includes(act.battles[0].opponent));
+   const opt={win:'vouch',lose:'rebuild',flee:'regroup',draw:'adapt'}[act.battles[0].result];
+   assert(api.choose(next.id,opt,s).ok);
+ }
 }
 console.log(outcomes);
 api.registerPack('arcs_shisui',JSON.parse(fs.readFileSync('quests/arcs-shisui.json')));

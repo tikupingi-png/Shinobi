@@ -28214,10 +28214,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const [lead,route,decision,report]=act.branchLog.map(l=>l.split(':')[1]);
     const aligned=decision==='a',fast=route!=='wait'&&act.branchLog[1].endsWith(':pass');
     const trust=actorInfo(def.storyActor,s).bond;
-    const gain=(aligned?4:1)+(report==='private'?3:0)+(lead==='together'?2:lead==='partner'?-2:0);
+    const gain=(lead==='rebuild'?4:lead==='regroup'?3:0)+(aligned?4:1)+(report==='private'?3:0)+(lead==='together'?2:lead==='partner'?-2:0);
     const bonus=fast||lead==='partner'||(def.storyName==='Hotaru Namikaze'&&s.clan==='clan_namikaze'&&route==='speed');
     const rw={...ch.rewards,xp:ch.rewards.xp+(bonus?25:0)+(ch.id==='study'?40:0),
       ryo:ch.id==='pay'?100+def.step*25:0,rep:report==='public'?2:0};
+    if(lead==='vouch')rw.rep++;
+    if(lead==='adapt')rw.xp+=40;
     if(trust>=35&&def.step===10)rw.qc+=4;
     return {...ch,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
       passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
@@ -28315,6 +28317,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return hit?{...obj,...hit.set,id:obj.id}:obj;
   }
   function blocked(def,s,act){
+    if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
     if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
     if(act?.aftermathRouted)return '';
@@ -28326,10 +28329,25 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     return '';
   }
+  // A finished fight belongs to the life, even if its chapter is dropped.
+  function encounterMemory(def,act,s,sc){
+    if(!def.storyActor||sc.id!=='lead'||!def.requiresQuest)return sc;
+    const battle=s.quests.resolved[def.requiresQuest]?.battles?.[0];
+    if(!battle)return sc;
+    const routes={
+      win:['vouch','earned the initiative','Lead the next move · +1 reputation'],
+      lose:['rebuild','lost the fight','Review the defeat together · +4 bond'],
+      flee:['regroup','withdrew','Explain the withdrawal · +3 bond'],
+      draw:['adapt','fought to a draw','Compare tactics · +40 XP']
+    };
+    const r=routes[battle.result];if(!r)return sc;
+    return {...sc,prompt:'Against '+battle.opponent+' you '+r[1]+'. '+def.storyName+' remembers. '+sc.prompt,
+      choices:[{id:r[0],label:r[2],nextScene:'route',passText:'You agree on how to approach the next encounter.'},...sc.choices]};
+  }
   function liveScene(def,act,s){
     const base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
-    const sc=variant(base,s);
+    const sc=encounterMemory(def,act,s,variant(base,s));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
     return {...sc,choices,reason:reason||(!choices.length?'No choices are available yet.':'')};
@@ -28621,7 +28639,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
       }
     }
-    q.active[questId] = {
+    const resume=q.pausedBattles?.[questId];
+    if(resume&&!aftermathRouted&&def.scenes.some(x=>x.id===resume.sceneId)){
+      q.active[questId]=resume;
+      delete q.pausedBattles[questId];
+    }else q.active[questId] = {
       id: questId,
       category: def.category || 'board',
       startedYear: y,
@@ -28786,7 +28808,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function abandonQuest(questId, s){
     s = s || S;
     var q = ensureQuests(s);
-    if(!q || !q.active[questId]) return false;
+    if(!q || !q.active[questId]||storyFight) return false;
+    if(q.active[questId].battles?.length)(q.pausedBattles??={})[questId]=q.active[questId];
     delete q.active[questId];
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -28840,7 +28863,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         return;
       }
       // 3. Check era shift past validity window (+5 year grace)
-      if((def.id==='WS-PACT'&&!canDecidePact(s))||(def.yearMax != null && y > def.yearMax + 5)){
+      if((def.id==='WS-PACT'&&!canDecidePact(s))||(def.yearMax != null && y > def.yearMax + (def.historyV2?0:5))){
         delete q.active[id];
         q.resolved[id] = { status: 'archived_era', endingId: 'era_shifted', year: y, age: s.age || 0, summary: def.title + ' archived as the era moved on.', count: 1 };
         claimRewards(id, 'era_comp', { qc: 2, xp: 50 }, s);
@@ -29006,14 +29029,49 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     h += '<div class="q-acts">';
     if(st === 'active'){
       h += '<button class="q-btn pri" data-qplay="' + esc(def.id) + '">▶ Continue</button>' +
-           '<button class="q-btn" data-qdrop="' + esc(def.id) + '">Abandon</button>';
+           '<button class="q-btn" data-qdrop="' + esc(def.id) + '">'+(S.quests.active[def.id]?.battles?.length?'Pause':'Abandon')+'</button>';
     } else if(st === 'ready'){
-      h += '<button class="q-btn pri" data-qstart="' + esc(def.id) + '">' + (def.category === 'board' ? '📌 Accept Job' : '📜 Start Quest') + '</button>';
+      h += '<button class="q-btn pri" data-qstart="' + esc(def.id) + '">' + (S.quests.pausedBattles?.[def.id]?'Resume after battle':def.category === 'board' ? '📌 Accept Job' : '📜 Start Quest') + '</button>';
     }
     h += '</div></div></div>';
     return h;
   }
 
+  function characterJournal(list,q){
+    const groups=new Map(), year=curYear(S), era=timelineIdFor(S);
+    for(const d of list){
+      if(d.category!=='character_arc'||!d.arcId)continue;
+      if(!groups.has(d.arcId))groups.set(d.arcId,[]);
+      groups.get(d.arcId).push(d);
+    }
+    const cards=[];
+    for(const [key,arc] of groups){
+      arc.sort((a,b)=>a.step-b.step);
+      const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
+      const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id])||arc.at(-1);
+      const active=!!q.active[next.id],e=questEligibility(next,S);
+      if(!done&&!active&&!e.ok&&((first.timeline&&normTl(first.timeline)!==normTl(era))||
+        (first.timelines&&!first.timelines.map(normTl).includes(normTl(era)))||(first.village&&first.village!==S.village)))continue;
+      const id=first.storyActor||first.portrait, name=first.storyName||first.arcTitle||(id||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      const hue=(Number(key.slice(2))*137||42)%360;
+      const art=first.portrait?portraitMarkup(first.portrait):'<span style="display:grid;place-items:center;width:58px;height:58px;border:3px double currentColor;border-radius:50%;font:italic bold 27px Georgia;background:hsl('+hue+',34%,23%);color:#fff2c6">'+esc(name.split(' ').map(x=>x[0]).join('').slice(0,2))+'</span>';
+      const due=Math.max(year,year+(next.minAge||0)-S.age,next.yearMin??year,(q.resolved[next.requiresQuest]?.year??year)+(next.when?.after?.min||0));
+      const info=active?'Continue':done===arc.length?'Complete':e.ok?'Ready':next.yearMax!=null&&due>next.yearMax?'Window closed':due>year?'Earliest year '+due+' · Age '+(S.age+due-year):'Locked';
+      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>';
+      if(Q_UI.character===key){
+        let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+'<p>Bond '+(id?actorInfo(id,S).bond:0)+' · '+esc(first.landmark||first.region||'')+'</p></div>';
+        for(const d of arc){
+          const r=q.resolved[d.id];
+          if(r)h+='<details class="card"><summary>✓ '+esc(d.title)+' · Year '+r.year+'</summary>'+esc(r.summary||r.status)+'</details>';
+          else if(d===next&&info==='Window closed')h+='<div class="card">'+esc(d.title)+' · This chapter closes in Year '+d.yearMax+' before you can enter.</div>';else if(d===next||q.active[d.id]||questEligibility(d,S).ok)h+=cardHTML(d,statusOf(d,S),questEligibility(d,S));
+          else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
+        }
+        return h;
+      }
+      cards.push([active?0:e.ok?1:done===arc.length?3:2,'<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
+    }
+    return cards.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+'</div>':'<div class="muted">No character stories found for this village and era.</div>';
+  }
   function renderJournal(){
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
     if(!S) return;
@@ -29025,18 +29083,20 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     var h = '<div class="q-wrap">' +
       '<div class="q-hdr"><h3>📜 Quest Journal</h3><span class="q-qc">🏅 ' + (S.qCredits || 0) + ' QC</span></div>' +
+      '<div class="q-meta">Year '+esc(String(typeof curYear==='function'?curYear(S):(S.by??62)+S.age))+' · Age '+esc(String(S.age))+' · '+Object.values(q.resolved).filter(r=>r.status==='completed').length+' completed</div>'+
       '<div class="q-slots">' +
         '<span>Main ' + slots.main + '/' + Q_CAPS.main + '</span>' +
         '<span>Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '</span>' +
         '<span>Pinnacle ' + slots.pinnacle + '/' + Q_CAPS.pinnacle + '</span>' +
       '</div>' +
-      '<div class="q-tabs">' +
-        [['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['history','History']].map(function(x){
+      '<div class="q-tabs" style="display:flex;flex-wrap:wrap">' +
+        [['characters','Characters'],['active','Active'],['available','Available'],['pinnacles','Pinnacles'],['history','History']].map(function(x){
           return '<button class="q-tab' + (t === x[0] ? ' on' : '') + '" data-qtab="' + x[0] + '">' + x[1] + '</button>';
         }).join('') +
       '</div>';
 
-    if(t === 'active'){
+    if(t==='characters')h+=characterJournal(list,q);
+    else if(t === 'active'){
       list.filter(d=>d.storyActor&&d.when&&q.resolved[d.requiresQuest]?.status==='completed'&&!q.resolved[d.id]&&!q.active[d.id]&&!matches(d.when,S)).forEach(d=>{
         h+='<div class="q-meta">'+esc(d.storyName)+' returns in Year '+(q.resolved[d.requiresQuest].year+1)+'</div>';
       });
@@ -29051,7 +29111,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
     } else if(t === 'available'){
       var readyList = list.filter(function(d){return questEligibility(d,S).ok;});
-      if(!readyList.length) h += '<div class="muted">No quests are available at age '+esc(String(S.age))+'. Check again after aging up, meeting someone or finishing an active story.</div>';
+      if(!readyList.length) h += '<div class="muted">No quests are available at age '+esc(String(S.age))+'. Open Characters to see upcoming chapters and their requirements.</div>';
       readyList.forEach(function(d){ h += cardHTML(d,'ready',questEligibility(d,S)); });
     } else if(t === 'pinnacles'){
       var pinns = list.filter(function(d){ return d.category === 'pinnacle'; });
@@ -29092,8 +29152,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     $('modal').classList.add('on');
     modalOn = true;
 
+    $('mbox').querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{Q_UI.character=b.getAttribute('data-arc');renderJournal();$('mbox').scrollTop=0;});
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
-      b.onclick = function(){ Q_UI.tab = b.getAttribute('data-qtab'); renderJournal(); };
+      b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournal(); };
     });
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qstart]'), function(b){
       b.onclick = function(){
@@ -29121,7 +29182,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   }
 
   function openJournal(tabName){
-    if(tabName) Q_UI.tab = tabName;
+    Q_UI.character=null;Q_UI.tab=tabName||'characters';
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
     const life=S;if(!life)return;
     renderJournal();
