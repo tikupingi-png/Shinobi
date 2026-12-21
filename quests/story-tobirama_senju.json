@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-tobirama_senju",
+      "actorId": "char_tobirama_senju",
+      "era": "ww2",
+      "village": "village_konoha",
+      "from": 27,
+      "to": 32,
+      "name": "Tobirama Senju",
+      "role": "Second Hokage",
+      "place": "Konoha floodgate",
+      "title": "The Names Below the Waterline",
+      "principle": "I count everyone twice before I close a gate.",
+      "chapters": [
+        [
+          "The Missing Street",
+          "Tobirama unfolds your evacuation map. A row of homes below the Senju compound has no street name, and the engineer wants your signature before dusk.",
+          "Walk the bank and count doors",
+          "Sign a provisional map",
+          "You find thirteen doors and fourteen kitchens.",
+          "The engineer sends a runner back with fourteen meal tickets."
+        ],
+        [
+          "A Guest at Dinner",
+          "The fourteenth household belongs to a refugee family living behind a laundry. Registering them could expose the widow who sheltered them.",
+          "Ask the widow to testify beside you",
+          "Enter four guests under your own address",
+          "She brings her washing ledger to the tower.",
+          "You must now answer for four strangers at roll call."
+        ],
+        [
+          "Two Red Ribbons",
+          "A drill turns frightening when two children answer to the same name. The younger one slips away while you check their ribbons.",
+          "Stop the drill and search in pairs",
+          "Send a shadow clone after the child",
+          "You find small footprints in a dry culvert.",
+          "Your clone vanishes in a rush of cold water."
+        ],
+        [
+          "Water Running Uphill",
+          "You reach the child on a maintenance ledge. Water is rising from the wrong side of the grate, and the engineer swears the gate is shut.",
+          "Mark the waterline before carrying the child out",
+          "Break the grate for a faster escape",
+          "Your chalk mark proves the leak started inside the village.",
+          "The broken grate reveals a second pipe."
+        ],
+        [
+          "The Senju Channel",
+          "The pipe feeds a private training pool. Senior retainers ask you to spare the household a public inspection before the next council vote.",
+          "Put the compound first on the inspection list",
+          "Give the retainers one night to explain",
+          "The guards surrender a key stamped with the Hokage's seal.",
+          "A retainer leaves a sealed order beneath your door."
+        ],
+        [
+          "His Own Hand",
+          "Tobirama recognizes his authorization for the pool. He sets his brush down and asks what you would tell the families if he were an ordinary builder.",
+          "Ask him to sign the public correction",
+          "Ask him to apologize at the laundry",
+          "He strikes his own name from the review panel.",
+          "The widow makes him sit through every family's account."
+        ],
+        [
+          "The Dry Crossing",
+          "The council funds one escape route. A narrow stair reaches every kitchen, while a marked landing could let a trained Flying Thunder God user evacuate the injured in seconds.",
+          "Build the stair that anyone can use",
+          "Prepare the emergency landing",
+          "Children practice the climb carrying bundles of bedding.",
+          "You learn the landing signals under supervision."
+        ],
+        [
+          "A Bell Too Soon",
+          "The first wartime blackout comes before construction ends. A warning bell rings, but the laundry has hung no white cloth to confirm the street is clear.",
+          "Take the lower lane and check each door",
+          "Direct the runners from the tower",
+          "The widow points to a light under the sluice.",
+          "The last runner reports someone trapped below the gate."
+        ],
+        [
+          "One More Voice",
+          "The engineer is wedged beneath the wheel. The order to seal the channel bears your signature, and opening it again will flood the training pool.",
+          "Reverse your order and open the channel",
+          "Hold the gate and call a Water Release team",
+          "The engineer crawls free as the pool wall collapses.",
+          "The team lifts the wheel. The engineer survives with an injured hand."
+        ],
+        [
+          "The Fourteenth Key",
+          "After the flood, Tobirama hands you a replacement gate key. The council offers you permanent custody, but the people below the waterline have elected the widow.",
+          "Give the key to the elected keeper",
+          "Accept custody and train a second keeper",
+          "At the next drill the widow calls fourteen households. Fourteen answer.",
+          "You take the dawn watch. The engineer arrives early for his first lesson."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-tobirama_senju-5": {
+      "name": "Compound guard",
+      "rank": "C",
+      "spar": true,
+      "label": "Take the inspection challenge",
+      "win": "The guard yields the seal.",
+      "loss": "You must petition the household."
+    }
+  }
+}
