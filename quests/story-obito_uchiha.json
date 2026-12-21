@@ -1,0 +1,109 @@
+{
+  "book": [
+    {
+      "key": "story-obito_uchiha",
+      "actorId": "char_obito_uchiha",
+      "era": "war3",
+      "village": "village_konoha",
+      "from": 52,
+      "to": 57,
+      "name": "Obito Uchiha",
+      "role": "Your partner on the evacuation watch",
+      "place": "Konoha East Gate",
+      "title": "The Last Name on the Roll",
+      "principle": "If somebody falls behind, I go back.",
+      "chapters": [
+        [
+          "Two Late Marks",
+          "Obito arrives at the roll call carrying an old man's groceries. The instructor offers to erase your late mark if you swear you came separately.",
+          "Take the mark and help unload",
+          "Insist on your own time",
+          "You spend detention together copying the evacuation roll.",
+          "You keep your perfect record. Obito slides a copy of the roll under your door."
+        ],
+        [
+          "The Extra Bowl",
+          "The kitchen serves eleven children from the eastern shelters. Your copy lists ten. Obito points out a boy hiding his bowl under his coat.",
+          "Sit beside him and share lunch",
+          "Ask the cook to count again",
+          "He gives you his name, Jun, in a whisper.",
+          "The cook finds a ration slip for Jun with the village seal torn off."
+        ],
+        [
+          "A Folded Crane",
+          "Jun gives you a paper bird folded from a missing person's notice. Obito wants to look for the sister in the drawing before curfew.",
+          "Search the shuttered shops together",
+          "Take the drawing to the gate clerk",
+          "You spot her blue thread tied to a delivery cart.",
+          "The clerk remembers her boarding a cart bound for the field hospital."
+        ],
+        [
+          "Three Knocks",
+          "The next evacuation drill starts. Obito stops at a cellar when he hears three knocks, the distress signal Jun taught you. The instructor calls time.",
+          "Break formation to open the cellar",
+          "Send a clone to mark the door",
+          "You find Jun rehearsing alone. Your squad finishes last.",
+          "The squad passes. Jun waits in the dark until the instructor circles back."
+        ],
+        [
+          "A Place on the Team",
+          "Your instructor pairs you with Obito for a spar. Victory earns a seat on the hospital cart, but he needs that seat to find Jun's sister.",
+          "Offer to split the journey on foot",
+          "Compete for the seat",
+          "You walk beside the cart, taking turns carrying the water tins.",
+          "The winner rides ahead. The other arrives at the hospital after dusk."
+        ],
+        [
+          "The Blue Thread",
+          "A girl repairs a stretcher with blue thread. She recognizes the crane but refuses to leave the ward until someone relieves her.",
+          "Volunteer for her shift",
+          "Request a formal transfer",
+          "She records a message for Jun while you carry water.",
+          "The head nurse approves a reunion on the next convoy and gives you a sealed pass."
+        ],
+        [
+          "False Departure",
+          "The convoy pulls out a day early. A second cart carrying wounded stragglers loses a wheel. Obito looks back as the escort orders you onward.",
+          "Stay to brace the broken axle",
+          "Run ahead for a fresh cart",
+          "The driver remembers your hands under the frame. The escort reports your absence.",
+          "The replacement arrives before nightfall. Obito has been holding the axle alone."
+        ],
+        [
+          "Names in the Rain",
+          "The gate register is soaked through. A sentry refuses to admit the hospital cart without proof. Jun's sister taps three times on the wood.",
+          "Call Jun to answer the signal",
+          "Rebuild the passenger list from memory",
+          "The siblings answer each other through the gate. The sentry signs them in together.",
+          "You account for every passenger. The siblings meet in the inspection shed."
+        ],
+        [
+          "The Empty Line",
+          "At the review, a captain asks who authorized the delay. Obito starts to put his name on the empty line. Your own promotion is under consideration.",
+          "Sign alongside him",
+          "Submit the escort's full timetable",
+          "Both names enter the inquiry. The driver comes forward to testify.",
+          "Your promotion stays under review. The captain discovers the departure order was changed."
+        ],
+        [
+          "Before the Next March",
+          "Obito is leaving on a new assignment. He leaves you the old roll with a blank space beneath Jun's name. “Who checks the back of the line now?”",
+          "Take the last watch yourself",
+          "Train every squad to count twice",
+          "Jun brings you breakfast at the rear gate. Obito's last note asks how many made it home.",
+          "Every squad submits a second count. You send Obito the first sheet with no names missing."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "story-obito_uchiha-5": {
+      "name": "Obito Uchiha",
+      "rank": "C",
+      "spar": true,
+      "label": "Spar for the cart seat",
+      "win": "You have first claim on the seat.",
+      "loss": "Your partner wins the seat."
+    }
+  }
+}
