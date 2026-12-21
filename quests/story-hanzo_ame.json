@@ -1,109 +1,122 @@
 {
   "book": [
     {
-      "key": "story-hanzo_ame",
+      "key": "canon-hanzo_ame",
       "actorId": "char_hanzo_ame",
       "era": "ww2",
       "village": "village_ame",
-      "from": 24,
-      "to": 51,
+      "from": 42,
+      "to": 43,
       "name": "Hanzō of the Salamander",
       "role": "Rain commander",
-      "place": "Western Sluice, Amegakure",
-      "title": "The Bell Beneath the Flood",
-      "principle": "I will not have another army choose where the Rain buries its children.",
+      "place": "Rain frontier",
+      "title": "Three Left Standing",
+      "principle": "Keep the fighting outside the city.",
       "chapters": [
         [
-          "The Wrong Bank",
-          "Three foreign armies have drawn their borders through your neighborhood. Hanzō hands you a blank map. “Where does our ground end?”",
-          "Mark the last occupied house",
-          "Draw the line at the defensible canal",
-          "The house becomes your forward post.",
-          "The canal guard gives you its last dry bunk."
+          "Rain Country",
+          "The Second War has reached the road to Amegakure. From the ranks you see the front of the column stop.",
+          "Move up to see why",
+          "Wait for the front rank’s signal",
+          "A single masked figure holds the road.",
+          "The signal comes back. Hanzō is ahead."
         ],
         [
-          "A Bell Underwater",
-          "The drowned school bell rings twice. Your old teacher used that signal for roll call. A scout suspects a lure.",
-          "Take a skiff to the school",
-          "Send a Water Clone first",
-          "You pull a soaked pupil aboard. She knows your name.",
-          "The clone dissolves against a wire. Beyond it, small hands wave from the attic."
+          "The Salamander",
+          "The name moves down the line faster than the order to halt. The fighters beside you start to pull back.",
+          "Hold your position",
+          "Fall back with the line",
+          "You have a clear view of Hanzō.",
+          "You can see how far his presence has pushed the line back."
         ],
         [
-          "The Chalk Register",
-          "In the attic you find twelve children in three different village uniforms. The patrol insists on separating them before evacuation.",
-          "List them all under your address",
-          "Record their actual villages",
-          "Your household now answers for twelve strangers.",
-          "Three embassies receive a list of children to claim."
+          "The Poison Line",
+          "A haze spreads across the Rain-country road. Hanzō has closed the approach without crossing it.",
+          "Signal the edge of the poison",
+          "Watch the ground Hanzō leaves clear",
+          "The next rank stops short of the haze.",
+          "You spot a narrow strip where the rain still falls clear."
         ],
         [
-          "Borrowed Breath",
-          "A yellow haze settles along the canal. Hanzō has sent one spare respirator. Your teacher needs it to steer, but a pupil is struggling to breathe.",
-          "Give the pupil the mask",
-          "Keep the pilot conscious",
-          "You steer by counting the pillars under your hands.",
-          "Your teacher finds a pocket of clean air beneath the lock."
+          "A Road Held",
+          "The advance breaks against Hanzō again. Through the rain you can see fighters stranded ahead of the line.",
+          "Cover their withdrawal",
+          "Call them toward the clear ground",
+          "The last pair retreats under cover.",
+          "The fighters rejoin the ranks through the gap."
         ],
         [
-          "White Cloth",
-          "A foreign medic raises a bandage on a pole. She knows a dry passage, but her escort wants to march through it behind you.",
-          "Invite only the medic aboard",
-          "Exchange passage for a guarded evacuation",
-          "She leaves her insignia on the landing.",
-          "An armed column now knows the way into your ward."
+          "The Price of Ground",
+          "The front settles where it began. Someone asks how many troops it took to hold the road.",
+          "Tell them one man stopped the advance",
+          "Describe how the poison divided the line",
+          "Nobody laughs when you say his name.",
+          "The next rank opens its formation."
         ],
         [
-          "The Map in the Bread",
-          "A child breaks a ration loaf and finds your first map rolled inside. Someone has sold the route. Hanzō wants the baker brought in.",
-          "Question the delivery officers first",
-          "Escort the baker to headquarters",
-          "A quartermaster admits he traded maps for flour.",
-          "The baker produces a receipt bearing a quartermaster’s seal."
+          "Three in the Rain",
+          "At the next clash, three young Leaf fighters hold their ground as the ranks give way. Hanzō turns toward them.",
+          "Keep the three in sight",
+          "Watch Hanzō’s hands",
+          "They close the gaps between them.",
+          "His attention has shifted entirely to the three."
         ],
         [
-          "Orders in Your Hand",
-          "The quartermaster copied your signature onto orders to flood the western houses. There is time to warn the residents or catch the courier.",
-          "Sound the evacuation bell",
-          "Intercept the forged orders",
-          "Families reach the roofs before the first gate lifts.",
-          "The courier yields his satchel. A second copy has already reached the gate."
+          "Alone at the Front",
+          "The gap widens until nobody else stands within reach of the three. Hanzō blocks the road behind them.",
+          "Move to the edge of the ranks",
+          "Stay where the wounded can see you",
+          "You are close enough to hear the clash.",
+          "You call out that all three are still standing."
         ],
         [
-          "The Salamander’s Shadow",
-          "At the wheelhouse, Hanzō blocks the stairs. “You signed their homes away.” Behind him the wheel turns another notch.",
-          "Hold the stairs and demand a hearing",
-          "Slip a clone past him to jam the wheel",
-          "He studies your hands and notices the forgery reverses your dominant stroke.",
-          "The gate shudders to a stop. Your clone sends the broken pin skidding to his feet."
+          "The Opening",
+          "For an instant Hanzō gives ground. The three could break away. Instead they turn together.",
+          "Signal a path back",
+          "Keep the line from rushing forward",
+          "They see the opening and choose to stay.",
+          "The ranks hold as the three face him again."
         ],
         [
-          "One Open Gate",
-          "Floodwater still rises. Divert it through the army depot and Rain loses its winter stores. Send it through the empty houses and nobody has a home to return to.",
-          "Sacrifice the depot",
-          "Save the winter stores",
-          "Sacks spill into the current. Neighbors start collecting what they can.",
-          "The school roof sinks slowly below the surface. The granary opens at dawn."
+          "The Last Exchange",
+          "The clash ends. Hanzō stands over the three survivors. The rain is loud enough to drown out an order.",
+          "Listen for his verdict",
+          "Watch the three for a signal",
+          "You hear Hanzō address them directly.",
+          "All three look up as Hanzō lowers his weapon."
         ],
         [
-          "Roll Call",
-          "At the rebuilt landing, Hanzō gives you the bell rope. Three delegations wait to claim the children. Your teacher opens a fresh register and waits for the first name.",
-          "Let each child name a home",
-          "Arrange witnessed exchanges with the delegations",
-          "The first child gives your address. Hanzō signs beneath yours as guarantor.",
-          "Every handover carries your seal. Months later, twelve letters arrive at the western lock."
+          "The Name That Stayed",
+          "Hanzō spares the three and names them the Sannin. Behind you, the ranks ask what happened on the road.",
+          "Repeat the title exactly",
+          "Tell them first that all three survived",
+          "The name Sannin passes from rank to rank.",
+          "A shout of relief rises before anyone asks what Hanzō called them."
         ]
-      ]
+      ],
+      "years": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        43,
+        43,
+        43,
+        43,
+        43
+      ],
+      "war": "ww2"
     }
   ],
   "fights": {
-    "story-hanzo_ame-8": {
-      "name": "Hanzō of the Salamander",
-      "rank": "S",
-      "spar": true,
-      "label": "Challenge for the wheelhouse without lethal force",
-      "win": "He hears your case.",
-      "loss": "He disarms you and demands proof."
+    "canon-hanzo_ame-8": {
+      "name": "Leaf vanguard",
+      "rank": "A",
+      "spar": false,
+      "label": "Engage the Leaf vanguard",
+      "win": "You hold your ground against Leaf vanguard.",
+      "loss": "You fall back and regroup."
     }
   }
 }
