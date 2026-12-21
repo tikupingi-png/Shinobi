@@ -66,3 +66,27 @@ for(const a of pack.book)for(const route of ['a','b']){
  assert(state.npc['story_'+a.key].rel>0);
 }
 console.log('50 arcs, 500 chapters, 1000 completions passed');
+
+for(const key of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('story-'))){
+ const data=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));
+ api.registerPack(key,data);
+ const a=data.book[0];
+ assert.equal(a.chapters.length,10);
+ for(const route of ['a','b']){
+  const s=ctx.S={by:a.from-12,age:12,rank:'genin',village:a.village,stats:{speed:30},family:route==='a'?[{charId:a.actorId,role:'father',rel:40,alive:true}]:[],npc:{}};
+  s.captives=[{id:a.actorId}];assert(!api.accept(key+'-1',s).ok);s.captives=[];
+  for(let i=1;i<=10;i++){
+   const id=key+'-'+i;
+   if(i===4||i===8){assert(!api.accept(id,s).ok);s.age++}
+   assert(api.accept(id,s).ok,id);
+   const sc=api.liveScene(api.getQuest(id),s.quests.active[id],s);
+   if(route==='a')assert(sc.prompt.includes('father'),id);
+   for(const action of [i===10&&route==='a'?'endorse':'self','speed',route,'private','study'])assert(api.choose(id,action,s).ok,id+' '+action);
+   s.quests=JSON.parse(JSON.stringify(s.quests));
+   assert.equal(s.quests.resolved[id].endingId,route);
+  }
+  assert(s.npc[a.actorId].mt);
+  if(s.family.length)assert.equal(s.npc[a.actorId].rel,s.family[0].rel);
+ }
+ console.log(key,'both endings passed');
+}

@@ -12,7 +12,9 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
+  const actorBooks={"story-tobirama_senju":"ww2","story-obito_uchiha":"war3","story-fugaku_uchiha":"mass","story-kitsuchi":"war3","story-hanzo_ame":"ww2","story-killer_b":"war3"};
   var PACK_URLS = {
+    ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/'+k+'.json'])),
     chronicles:'quests/chronicles.json',
     arcs_shisui: 'quests/arcs-shisui.json',
     pinnacles: 'quests/pinnacles.json?v=182',
@@ -300,8 +302,8 @@
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
   function chronicleChapters(book,fights={}){
-    return book.flatMap(({key,era,village,name,role,place,title,principle,chapters})=>{
-      const actor='story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
+    return book.flatMap(({key,actorId,from,to,era,village,name,role,place,title,principle,chapters})=>{
+      const actor=actorId||'story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
         const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
         const pick=(id,label,nextScene,passText)=>({id,label,nextScene,passText});
@@ -343,6 +345,7 @@
         }
         return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
           premise:title+' · '+role+' · “'+principle+'”',landmark:place,timeline:era,village:village||undefined,
+          portrait:actorId,yearMin:from,yearMax:to,historyV2:!!actorId,
           minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
           actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
       });
@@ -356,6 +359,7 @@
     const bonus=fast||lead==='partner'||(def.storyName==='Hotaru Namikaze'&&s.clan==='clan_namikaze'&&route==='speed');
     const rw={...ch.rewards,xp:ch.rewards.xp+(bonus?25:0)+(ch.id==='study'?40:0),
       ryo:ch.id==='pay'?100+def.step*25:0,rep:report==='public'?2:0};
+    if(lead==='endorse')rw.qc+=3;
     if(lead==='vouch')rw.rep++;
     if(lead==='adapt')rw.xp+=40;
     if(trust>=35&&def.step===10)rw.qc+=4;
@@ -363,7 +367,7 @@
       passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   function normalizePack(key, data){
-    if(key==='chronicles'&&data?.book)data={quests:chronicleChapters(data.book,data.fights)};
+    if((key==='chronicles'||actorBooks[key])&&data?.book)data={quests:chronicleChapters(data.book,data.fights)};
     questIndex=null;
     if(data&&Array.isArray(data.quests))data={...data,quests:data.quests.filter(d=>d&&!retired(d.id)&&d.category!=='board')};
     if(data && Array.isArray(data.quests)){
@@ -374,6 +378,9 @@
   function loadAllForCurrentEra(s){
     var tl = timelineIdFor(s || S);
     var keys = ['chronicles','pinnacles', tl, 'saveable_deaths', 'mist_quests', 'village_quests', 'extended_family'];
+    for(const key of Object.keys(actorBooks)){
+      if(actorBooks[key]===tl||Object.keys(s?.quests?.active||{}).some(id=>id.startsWith(key+'-')))keys.push(key);
+    }
     if(tl === 'mass' || tl === 'naruto') keys.push('arcs_shisui');
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
@@ -410,9 +417,10 @@
     const key=ids.find(k=>s.npc?.[k]?.met||s.npc?.[k]?.rel)||ids.find(k=>s.npc?.[k])||id;
     const teammate=ids.some(k=>s.team?.mates?.some?.(m=>m?.id===k)||s.team?.sensei?.id===k);
     const classmate=ids.some(k=>s.npc?.[k]?.classmateYear!=null||s.early?.cls?.some?.(m=>(m?.id??m)===k));
+    const kin=s.family?.find?.(f=>ids.includes(f.charId));
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
-    return {key,teammate,classmate,met:!!(teammate||classmate||n.met||n.mt||n.rel),bond:Number(n.rel??n.bond??s.team?.bonds?.[key]??0),
-      dead:ids.some(k=>isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
+    return {key,teammate,classmate,met:!!(kin||teammate||classmate||n.met||n.mt||n.rel),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+      dead:kin?.alive===false||ids.some(k=>isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
   }
@@ -455,6 +463,7 @@
     return hit?{...obj,...hit.set,id:obj.id}:obj;
   }
   function blocked(def,s,act){
+    if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
     if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
@@ -469,7 +478,19 @@
   }
   // A finished fight belongs to the life, even if its chapter is dropped.
   function encounterMemory(def,act,s,sc){
-    if(!def.storyActor||sc.id!=='lead'||!def.requiresQuest)return sc;
+    if(!def.storyActor||sc.id!=='lead')return sc;
+    if(def.portrait){
+      const f=s.family?.find?.(f=>f.charId===def.storyActor);
+      const n=actorInfo(def.storyActor,s);
+      const intro=f?'Your '+f.role+' asks for a private word. ':n.teammate?'Your squad already knows the signal. ':n.classmate?'You remember this drill from the Academy. ':n.bond>=50?'Your friend waves you past the guard. ':'';
+      sc={...sc,prompt:intro+sc.prompt};
+      if(def.step===10){
+        const votes=Array.from({length:9},(_,i)=>s.quests.resolved[def.arcId+'-'+(i+1)]?.endingId).filter(x=>x==='a').length;
+        sc.prompt=def.storyName+' remembers '+votes+' times you backed their approach. '+sc.prompt;
+        if(votes>=5&&n.bond>=35)sc.choices=[...sc.choices,{id:'endorse',label:'Request a joint endorsement · +3 credits',nextScene:'route',passText:'Both signatures will appear on the final report.'}];
+      }
+    }
+    if(!def.requiresQuest)return sc;
     const battle=s.quests.resolved[def.requiresQuest]?.battles?.[0];
     if(!battle)return sc;
     const routes={
@@ -544,7 +565,7 @@
     if(def.timelines && def.timelines.map(normTl).indexOf(ntl) < 0){
       return { ok: false, status: 'locked', reason: 'Available in ' + def.timelines.join(', ') + ' era.' };
     }
-    if(def.storyActor&&def.requiresQuest&&q.resolved[def.requiresQuest]?.status==='completed'&&['found','ww1','ww2','war3','mass','naruto'].indexOf(ntl)>['found','ww1','ww2','war3','mass','naruto'].indexOf(def.timeline)&&def.timeline!=='ws')ntl=def.timeline;
+    if(def.storyActor&&!def.portrait&&def.requiresQuest&&q.resolved[def.requiresQuest]?.status==='completed'&&['found','ww1','ww2','war3','mass','naruto'].indexOf(ntl)>['found','ww1','ww2','war3','mass','naruto'].indexOf(def.timeline)&&def.timeline!=='ws')ntl=def.timeline;
     if(def.timeline && normTl(def.timeline) !== ntl){
       return { ok: false, status: 'locked', reason: 'Requires ' + def.timeline + ' era.' };
     }
@@ -711,6 +732,9 @@
       if(!s.npc[cid]) s.npc[cid] = { rel: 0, alive: true, met: true };
       s.npc[cid].met = true;
       s.npc[cid].rel = Math.max(-100, Math.min(100, who.bond+delta));
+      const relative=s.family?.find?.(f=>f.charId===cid);
+      if(relative)relative.rel=s.npc[cid].rel;
+      if(s.team?.bonds&&Object.prototype.hasOwnProperty.call(s.team.bonds,cid))s.team.bonds[cid]=s.npc[cid].rel;
     });
   }
 
@@ -820,7 +844,9 @@
     if(def.storyActor){
       s.npc=s.npc||{};
       const friend=s.npc[def.storyActor]||(s.npc[def.storyActor]={rel:0,alive:true});
-      friend.met=true;friend.storyName=def.storyName;friend.storyId=questId;
+      friend.met=true;friend.storyId=questId;
+      if(def.portrait){friend.mt=1;friend.rel=actorInfo(def.storyActor,s).bond;}
+      else friend.storyName=def.storyName;
     }
     if(ch.nextScene&&!def.scenes.some(x=>x.id===ch.nextScene))return {ok:false,reason:'Missing next scene.'};
     if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
