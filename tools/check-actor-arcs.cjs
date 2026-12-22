@@ -37,6 +37,15 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
     assert(!resumed.quests.resolved[id]);
   }
+  if(id==='canon-kakashi_hatake-7'){
+    const scene=()=>api.liveScene(api.allQuests().find(d=>d.id===id),q.active[id],s).prompt;
+    assert.match(scene(),/no first-hand/);
+    q.resolved['canon-obito_uchiha-7']={status:'completed'};
+    assert.match(scene(),/never confirmed/);
+    q.flags['world.bridge_rescue']=true;
+    assert.match(scene(),/rescue is confirmed/);
+    delete q.flags['world.bridge_rescue'];delete q.resolved['canon-obito_uchiha-7'];
+  }
   for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
    if(key==='study'){
      for(const result of ['win','lose']){

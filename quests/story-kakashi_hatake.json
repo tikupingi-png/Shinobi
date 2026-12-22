@@ -1,0 +1,121 @@
+{
+  "book": [
+    {
+      "key": "canon-kakashi_hatake",
+      "actorId": "char_kakashi_hatake",
+      "name": "Kakashi Hatake",
+      "era": "war3",
+      "village": "village_konoha",
+      "from": 55,
+      "to": 69,
+      "years": [
+        55,
+        55,
+        56,
+        57,
+        58,
+        59,
+        61,
+        61,
+        62,
+        63
+      ],
+      "title": "The Missing Minute",
+      "role": "Leaf shinobi",
+      "place": "Leaf training grounds",
+      "principle": "Account for everyone before you sign.",
+      "chapters": [
+        [
+          "The Missing Minute",
+          "Kakashi returns your field report. One minute is missing between the recall and the head count. He has circled it twice.",
+          "Admit you waited for a runner",
+          "Reconstruct the gap with the sentry",
+          "He writes your name beside the delay. He leaves the runner’s name out.",
+          "The sentry remembers a second whistle. Kakashi asks who blew it."
+        ],
+        [
+          "Two Whistles",
+          "A second squad uses the same recall. Kakashi gives you until sunset to prove the signals can be confused.",
+          "Swap patrols for a blind drill",
+          "Compare the written orders",
+          "Both squads turn down the wrong road. He orders a new signal.",
+          "The orders match down to a blot of ink. Someone copied the wrong sheet."
+        ],
+        [
+          "The Blind Side",
+          "During practice Kakashi crosses the yard too quickly to see a marker on his flank. He wants another round.",
+          "Take the flank in a spar",
+          "Mark the blind spot in chalk",
+          "He asks you to repeat the angle at half speed.",
+          "He stands inside the line and watches the marker disappear."
+        ],
+        [
+          "Three Names",
+          "A patrol roster lists three people. The supply clerk packed four meals. Kakashi stops you at the gate.",
+          "Find the unlisted courier",
+          "Ask the clerk to account for the ration",
+          "A courier has been walking alone behind the squad.",
+          "The spare meal belongs to a relief guard nobody briefed."
+        ],
+        [
+          "Orders in Pencil",
+          "Kakashi hands you a route map. A pencil line cuts across the inked route and ends at an empty shelter.",
+          "Keep the shelter as a fallback",
+          "Move the rally point uphill",
+          "He folds the map with the shelter facing out.",
+          "The hill gives both teams a view of the road."
+        ],
+        [
+          "The Return Signal",
+          "A training squad misses the recall. Kakashi puts away his watch and asks how long you intend to wait.",
+          "Send a pair back together",
+          "Hold the rally point and repeat the signal",
+          "The pair finds a trainee carrying a teammate’s pack.",
+          "A weak reply comes from beyond the ridge."
+        ],
+        [
+          "The Bridge File",
+          "Kakashi opens the Kannabi file. A clerk wants a single account of what happened. How much can you personally confirm?",
+          "Separate witness accounts from rumors",
+          "Ask for a sealed review",
+          "He crosses out a line nobody witnessed.",
+          "The sealed copy goes to the mission office under both your names."
+        ],
+        [
+          "A Blank Line",
+          "The office wants someone to sign for a disputed order. Kakashi has already put his name down.",
+          "Add your own account",
+          "Ask him to record the uncertainty",
+          "He makes room for your handwriting.",
+          "He adds two words to the margin. Time unknown."
+        ],
+        [
+          "The Second Attempt",
+          "A squad completes the course with one member still outside the gate. Kakashi offers you the scoring sheet.",
+          "Make the whole squad repeat it",
+          "Let the last runner lead the review",
+          "This time four people reach the gate together.",
+          "The quietest runner spots the flaw in the route."
+        ],
+        [
+          "The Last Name",
+          "Kakashi brings back your first report. The missing minute is still circled. He asks what the next class should learn from it.",
+          "Teach the return drill together",
+          "Give the class the unsigned report",
+          "He hands you the whistle and takes the slowest position.",
+          "The class debates the delay until someone finally asks who came home."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "canon-kakashi_hatake-3": {
+      "name": "Kakashi Hatake",
+      "rank": "B",
+      "spar": true,
+      "label": "Spar with Kakashi",
+      "win": "You reach his flank first.",
+      "loss": "He reads your approach."
+    }
+  }
+}
