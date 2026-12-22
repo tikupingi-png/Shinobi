@@ -1,3 +1,6 @@
+## v0.5.189 — All ten story characters have artwork
+- 🖼️ Fugaku, Obito, Tobirama, Hanzō and Kitsuchi now have full-height artwork on their Quest Journal cards too. Hanzō's picture is fan art by g-matoshi (DeviantArt), who is named in the opened story.
+
 ## v0.5.188 — Quest Journal in the night sky
 - 📜 The Quest Journal has a new look: a drawn night sky with constellations, title lettering and slanted tabs, coloured by your theme.
 - 🎴 Characters are now tall slanted picture cards standing side by side; swipe through them. Each card shows the artwork, name, chapters done and a progress bar. Stories you can play glow and stand taller, finished ones turn gold, locked ones are dimmed.

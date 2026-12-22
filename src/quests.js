@@ -1487,9 +1487,10 @@
 
   /* Characters tab: one tall slanted card per character, side by side, to swipe through. An opened character has a slanted bar as heading.
      Tall artwork lives in portraits/story/<name>.webp; without it the normal portrait is set into the card. */
-  const STORY_ART={char_shisui_uchiha:'shisui',char_kakashi_hatake:'kakashi',char_minato_namikaze:'minato',char_itachi_uchiha:'itachi',char_killer_b:'killer-b'};
-  const STORY_SIGN={char_fugaku_uchiha:'警',char_obito_uchiha:'瞳',char_tobirama_senju:'水',char_hanzo_ame:'雨',char_kitsuchi:'岩'}; // police, eye, water, rain, rock
-  const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#e07b2c',char_kakashi_hatake:'#93aabf',
+  const STORY_ART={char_shisui_uchiha:'shisui',char_kakashi_hatake:'kakashi',char_minato_namikaze:'minato',char_itachi_uchiha:'itachi',char_killer_b:'killer-b',
+    char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
+  const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
+  const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
     char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257'};
   function barAccent(id){
     if(BAR_ACCENT[id])return BAR_ACCENT[id];
@@ -1499,7 +1500,7 @@
   function characterCard(o){ // same fields as characterBar
     const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
-    const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-sign">'+(STORY_SIGN[o.id]||'')+'</span><span class="qs-face">'+o.art+'</span>';
+    const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
     const locked=o.info==='Locked',state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
     return '<button type="button" class="qs qs-'+o.info.toLowerCase()+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
       '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
@@ -1541,7 +1542,7 @@
         const place=first.landmark||first.region;
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
-          characterBar({...bar,note:relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')});
+          characterBar({...bar,note:relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
         if(info==='Locked')h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
