@@ -246,3 +246,64 @@ function dyShrine(){var b=dySpiritOK();if(b){toast(b);return false;}var L=dyAnce
   if(HEADLESS){ch[0].fn();return true;}
   queueModal({title:'⛩️ The spirit of '+a.n,text:'You light incense at the ancestors’ shrine. The smoke takes the shape of '+who+'.\n\n“'+adv+'”\n\nThe spirit waits. What do you ask of them?',choices:ch});return true;}
 DY.open=dyOpen;DY.html=dyHTML;DY.rec=dyRec;DY.shrine=dyShrine;DY.advice=dyAdvice;DY.ancestors=dyAncestors;DY.spiritOK=dySpiritOK;
+
+/* ===== Idea 7: heirlooms get a new name each time a famous owner uses them. =====
+   A weapon is renamed (it.n; it.base keeps the original, it.nms the list) when (a) it passes to the heir from a famous parent, or
+   (b) a famous owner (fame 40+ or Jōnin and up) kills a strong foe (LV 50+ or a canon character) with it equipped. Once per owner per weapon. */
+var DY_EPI=['Grey Wolf','Red Dawn','Silent Moon','Thunder Fang','Last Light','Widow’s Oath','Crimson Lotus','Iron Vow','Night Heron','Storm Crown','Ash Wind','First Snow'];
+function dyFamous(){try{if(typeof fmFame==='function'&&fmFame()>=40)return true;}catch(e){}return (RANK_IDX[S.rank]||0)>=(RANK_IDX.jonin||4)||S.rank==='kage';}
+function dyEpithet(why){var nm=dyFirst(S.name);
+  if(why&&why.foe){var f=why.foe,sur=String(f).split(' ').slice(1).join(' ')||f;return pickA([sur+'-Bane',nm+'’s '+sur+'-Slayer','The Blade that Felled '+dyFirst(f)]);}
+  if(S.rank==='kage')return nm+'’s Crown of '+String(vname(S.village)||'the Village').replace(/gakure$/,'');
+  try{if(typeof khIsHead==='function'&&khIsHead())return 'Oath of '+nm+' '+(cname(S.clan)||'');}catch(e){}
+  return nm+'’s '+pickA(DY_EPI);}
+function dyRename(it,why,owner,fixed){if(!it||!it.n)return false;var key=(S.lineage||'')+':'+(S.gen||1);it.nmBy=it.nmBy||{};if(it.nmBy[key])return false;it.nmBy[key]=1;
+  it.base=it.base||it.n;it.nms=it.nms||[];var nn=fixed||dyEpithet(why),old=it.n;it.n='“'+nn+'” ('+it.base+')';it.nms.push({n:nn,by:owner||S.name,y:curYear()});if(it.nms.length>6)it.nms.splice(0,1);
+  try{wnHist(it,'Renamed “'+nn+'” after '+(why&&why.foe?(owner||S.name)+' killed '+why.foe:'its famous owner '+(owner||S.name)));}catch(e){}
+  log('🗡️ '+old+' has a new name: “'+nn+'”'+(why&&why.foe?', after you killed '+why.foe+' with it.':', for its famous owner '+(owner||S.name)+'.'),'good');try{tlAdd('🗡️ Weapon renamed “'+nn+'”','good');}catch(e){}return true;}
+if(typeof ksKill==='function'){var _dyKK=ksKill;ksKill=function(c,o){var r=_dyKK.apply(this,arguments);
+  try{var en=(o&&o.en)||{},ch=o&&o.cid&&CHAR[o.cid];if(S&&S.alive&&(ch||(en.lv||0)>=50)&&dyFamous()&&typeof wnEq==='function'){var it=wnEq();if(it)dyRename(it,{foe:en.name||(ch&&ch.name)||'a great foe'});}}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+DY_PRE.push(function(old){var f=false;try{f=dyFamous();}catch(e){}var ids=((old.wn&&old.wn.own)||[]).map(function(x){return x.n;});return {f:f,n:old.name,names:ids};});
+DY_POST.push(function(old,N,p){if(!p||!p.f||!N.wn||!N.wn.own)return;var keyOld=(old.lineage||'')+':'+(old.gen||1);
+  N.wn.own.forEach(function(it){var h=it.h&&it.h[it.h.length-1];if(!h||!/^Heirloom from/.test(h.t||''))return;if(it.nmBy&&it.nmBy[keyOld])return;
+    var me=S,nn;S=old;try{nn=dyEpithet(null);}finally{S=me;}it.nmBy=it.nmBy||{};var kN=(N.lineage||'')+':'+(N.gen||1),was=it.nmBy[kN];dyRename(it,null,p.n,nn);it.nmBy[keyOld]=1;if(was)it.nmBy[kN]=was;else delete it.nmBy[kN];});});
+DY_EXTRA.push(function(){var L=((S.wn&&S.wn.own)||[]).filter(function(it){return it.nms&&it.nms.length;});if(!L.length)return '';
+  return '<h3>🗡️ Named heirlooms</h3>'+L.map(function(it){return '<div class="card"><b>'+esc(it.n)+'</b><div class="muted" style="font-size:12.5px">'+it.nms.map(function(x){return '“'+esc(x.n)+'” · '+esc(x.by)+' · year '+x.y;}).join('<br>')+'</div></div>';}).join('');});
+
+/* ===== Idea 8: grandchildren. Married kids (20+) have children of their own; in old age (50+) you can train them yourself.
+   k.gk=[{id,name,sex,age,lv,pot,jutsu:[nodeIds],rel,pers,tr}]. Play on as that kid and the grandchildren become your children, keeping what you taught. */
+var DY_GK_AGE=50;
+function dyGkYear(){(S.kids||[]).forEach(function(k){if(!k.alive||k.defected)return;k.gk=k.gk||[];
+    k.gk.forEach(function(g){g.age++;if(g.age>=6&&R()<0.8)g.lv+=Math.max(1,Math.round((0.6+R())*g.pot));});
+    if(k.spouse&&k.age>=20&&k.age<=45&&k.gk.length<4&&R()<0.22){var sx=R()<0.5?'f':'m',sn=String(k.name).split(' ').slice(1).join(' ');
+      var g={id:uid('g'),name:(typeof knRandName==='function'?knRandName(sx):nameFor(sx))+(sn?' '+sn:''),sex:sx,age:0,lv:1,pot:Math.round(clamp((k.pot||1)*0.6+0.4+ri(-15,25)/100,0.8,2)*100)/100,jutsu:[],rel:ri(55,85),
+        pers:(typeof KN_PERS!=='undefined'?pickA(KN_PERS)[0]:null),tr:0};k.gk.push(g);S.happiness=clamp((S.happiness||50)+6,0,100);
+      log('👶 Your '+(k.sex==='f'?'daughter':'son')+' '+dyFirst(k.name)+' had a child: your grand'+(sx==='f'?'daughter':'son')+' '+g.name+'.','good');}});}
+DY_YEAR.push(dyGkYear);
+function dyGkFind(id){var ks=S.kids||[];for(var i=0;i<ks.length;i++){var L=ks[i].gk||[];for(var j=0;j<L.length;j++)if(L[j].id===id)return {k:ks[i],g:L[j]};}return null;}
+function dyGkMax(g){return g.lv>=35?5:g.lv>=20?4:g.lv>=10?3:g.lv>=4?2:1;}
+function dyGkTrain(id){var o=dyGkFind(id);if(!o||!S.alive)return false;var g=o.g,nm=dyFirst(g.name);if(S.age<DY_GK_AGE){toast('Grandparents train at '+DY_GK_AGE+'+.');return false;}if(g.age<4){toast(nm+' is too young (4+).');return false;}if(!useTrain())return false;
+  var up=g.pot>=1.5?3:2;g.lv+=up;g.tr++;g.rel=clamp(g.rel+ri(3,6),0,100);var msg='You trained your grandchild '+nm+' (+'+up+' levels, now LV '+g.lv+').';
+  var R_={D:1,C:2,B:3,A:4,S:5},mx=dyGkMax(g),mine=Object.keys(S.learned||{}).map(findNode).filter(function(n){if(!n||n.type!=='technique'||g.jutsu.indexOf(n.id)>=0)return false;if(typeof hrKgNode==='function'&&hrKgNode(n))return false;if(/^dy_mut_/.test(n.id))return false;var r=n.requirements||{};if(r.kekkei_genkai&&r.kekkei_genkai.length)return false;return (R_[n.rank]||9)<=mx;});
+  if(mine.length&&R()<0.6){var n=pickA(mine);g.jutsu.push(n.id);msg+=' You taught '+nm+' '+n.name+'!';}
+  S.happiness=clamp((S.happiness||50)+2,0,100);log('🥋 '+msg,'good');save();render();return true;}
+DY_ACT.gktrain=function(id){dyGkTrain(id);};
+var _dyFam5=famPeopleHTML;famPeopleHTML=function(){var h=_dyFam5.apply(this,arguments);try{(S.kids||[]).forEach(function(k){var L=(k.gk||[]);if(!L.length)return;
+    var box='<div class="dy-gk" style="margin-top:6px;font-size:12.5px"><b>👶 Grandchildren</b>'+L.map(function(g){var js=g.jutsu.map(findNode).filter(Boolean).map(function(n){return n.name;});
+      return '<div class="muted">'+(g.sex==='f'?'👧':'👦')+' '+esc(g.name)+' · age '+g.age+(g.age>=6?' · LV '+g.lv:'')+(g.pot>=1.5?' · 🌟':'')+(g.tr?' · trained by you ×'+g.tr:'')+(js.length?' · 🌀 '+esc(js.join(', ')):'')+
+        (S.alive&&S.age>=DY_GK_AGE&&g.age>=4?' <button class="chip actchip" data-dy="gktrain" data-g="'+g.id+'">🥋 train (1 🏋)</button>':'')+'</div>';}).join('')+
+      (S.age<DY_GK_AGE?'<div class="muted">You can train them yourself from age '+DY_GK_AGE+'.</div>':'')+'</div>';
+    var re=new RegExp('(<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">)');
+    if(re.test(h))h=h.replace(re,box+'$1');else{var re2=new RegExp('(<b>'+esc(k.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</b>)');h=h.replace(re2,'$1'+box);}});}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+/* playing on as that child: their kids (your grandchildren) become your children */
+DY_PRE.push(function(old,kidId){var k=(old.kids||[]).filter(function(x){return x.id===kidId;})[0];return k&&k.gk&&k.gk.length?{gk:JSON.parse(JSON.stringify(k.gk)),sp:k.spouse?JSON.parse(JSON.stringify(k.spouse)):null,gp:old.name}:null;});
+DY_POST.push(function(old,N,p){if(!p)return;var sp=p.sp||{},spB={};if(sp.clan&&CLAN[sp.clan])spB[sp.clan]=100;var cb={blood:{}};try{cb=computeBlood(N.blood||{},spB);}catch(e){}
+  N.kids=N.kids||[];p.gk.forEach(function(g){var blood=JSON.parse(JSON.stringify(cb.blood||{})),keys=Object.keys(blood).sort(function(a,b){return blood[b]-blood[a];}),cl=N.clan||keys[0]||'clanless';
+    var el={};keys.forEach(function(X){el[X]=true;});var dest={};try{var me=S;S=N;try{dest=rollDestinyFor(blood,el);}finally{S=me;}}catch(e){}
+    var st={};STATS.forEach(function(s){st[s]=clamp(30+ri(-6,8)+Math.round(g.lv/3),5,100);});
+    var kid={id:uid('k'),name:g.name,clan:cl,blood:blood,eligible:el,age:g.age,alive:true,stats:st,traits:[],talents:[],destiny:dest,nature:N.nature,rel:clamp(g.rel,30,100),born:N.age-g.age,
+      from:[N.name,sp.name||'your late spouse'],sex:g.sex,lv:g.lv,pot:g.pot,jutsu:g.jutsu.slice(),xp:0,rank:g.age>=12?'genin':g.age>=6?'student':'child',pers:g.pers||undefined,dyGp:p.gp};
+    var node='n_'+uid();kid.node=node;try{N.tree[node]={id:node,name:kid.name,clan:cl,gen:(N.gen||1)+1,parents:[N.myNode],spouse:null,kids:[],alive:true,age:kid.age};if(N.tree[N.myNode])N.tree[N.myNode].kids.push(node);}catch(e){}
+    N.kids.push(kid);});
+  var me=S;S=N;try{log('👨‍👧 Your children '+p.gk.map(function(g){return dyFirst(g.name);}).join(', ')+' are with you'+(p.gk.some(function(g){return g.tr;})?'. What '+dyFirst(p.gp)+' taught them stays with them.':'.'),'info');}finally{S=me;}});
+DY.rename=dyRename;DY.famous=dyFamous;DY.gkYear=dyGkYear;DY.gkTrain=dyGkTrain;

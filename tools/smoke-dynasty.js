@@ -46,6 +46,19 @@ function life(clan,by){G.newLife({name:'Dy',clan:clan||'clan_uchiha',village:'vi
  N.age=25;N.health=30;if(DY.spiritOK())fail('spirit blocked: '+DY.spiritOK());if(!DY.shrine())fail('shrine');if(!DY.spiritOK())fail('shrine twice a year');
  const adv=DY.advice(DY.ancestors()[0]);if(!adv.some(a=>/failing/.test(a)))fail('advice not fitting low health');
  console.log('dynasty: '+N.dy.line.map(r=>r.n+' ('+r.c+')').join(' → ')+'; spirit advice OK: OK');}
+// 7. heirloom names: famous owner kills a strong foe → renamed; famous parent → heirloom renamed for the heir
+{const S=life('clan_uchiha');S.rank='kage';const W=ctx.WN;W.ensure();const it=W.make(Object.keys(ctx.WN_T||W.T)[0],3,{});W.gain(it,true);E('wnSync()');const eq=E('wnEq()');if(!eq)fail('no equipped weapon');
+ E('ksEnsure()');E("ksKill({lethal:true},{en:{name:'Kakuzu',lv:60},vic:'foe'})");if(!eq.nms||!eq.nms.length)fail('not renamed after kill: '+eq.n);const n1=eq.n;E("ksKill({lethal:true},{en:{name:'Hidan',lv:60},vic:'foe'})");if(eq.nms.length!==1)fail('renamed twice by one owner');
+ G.fam.forceMarry();const k=G.fam.birth();k.age=16;E("die('Died peacefully of old age')");E("continueAs('"+k.id+"')");const N=G.state();const h=(N.wn&&N.wn.own||[]).find(x=>x.nms&&x.nms.length>=1);
+ if(!h)fail('heirloom name not carried: '+JSON.stringify((N.wn&&N.wn.own||[]).map(x=>x.n)));
+ {const S2=life('clan_hyuga');S2.rank='kage';W.ensure();const i2=W.make(Object.keys(ctx.WN_T||W.T)[0],3,{});W.gain(i2,true);G.fam.forceMarry();const k2=G.fam.birth();k2.age=16;E("die('Died peacefully of old age')");E("continueAs('"+k2.id+"')");
+  const h2=(G.state().wn.own||[]).find(x=>x.nms&&x.nms.length);if(!h2)fail('famous parent heirloom not renamed: '+JSON.stringify(G.state().wn.own.map(x=>x.n)));console.log('heirloom from a famous Kage parent: '+h2.n+': OK');}if(!/Named heirlooms/.test(DY.html().h))fail('dynasty heirloom section');console.log('heirloom: '+n1+' → '+h.n+': OK');}
+// 8. grandkids: married kid has children, grandparent 50+ trains them, then they become the heir's children
+{const S=life('clan_nara');S.age=48;G.fam.forceMarry();const k=G.fam.birth();k.age=24;k.spouse={name:'Mio Akimichi',clan:'clan_akimichi'};
+ for(let y=0;y<30&&!(k.gk&&k.gk.length);y++)DY.gkYear();if(!k.gk||!k.gk.length)fail('no grandkids');const g=k.gk[0];g.age=8;S.age=45;if(DY.gkTrain(g.id))fail('trained before 50');
+ S.age=55;S.tp=5;S.learned=S.learned||{};const tn=E("OPEN_NODES.filter(n=>n.type==='technique'&&(n.rank==='D'||n.rank==='C'))[0]");S.learned[tn.id]=1;let t=0;for(let i=0;i<4;i++){S.tp=5;if(DY.gkTrain(g.id))t++;}if(!t||g.tr<1)fail('grandkid train');
+ if(!/Grandchildren/.test(DY.famHTML()))fail('grandkid card');const lv=g.lv,js=g.jutsu.slice();E("continueAs('"+k.id+"')");const N=G.state();const c=N.kids.find(x=>x.name===g.name);if(!c)fail('grandkid not a child of the heir');
+ if(c.lv<lv)fail('level lost');if(js.length&&c.jutsu.length<js.length)fail('taught jutsu lost');DY.famHTML();for(let y=0;y<5;y++)G.ageUp();console.log('grandkids: '+k.gk.length+' born, trained '+g.tr+'×, LV '+lv+', jutsu '+js.length+' → heir\'s children: OK');}
 // N. random lives
 for(let i=0;i<20;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-19,0,30,45,60][i%5]});let S=G.state();
   for(let y=0;y<60&&S.alive;y++){G.ageUp();if(y%10==0){DY.famHTML();E('bloodTab()');}}}
