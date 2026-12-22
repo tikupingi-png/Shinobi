@@ -34,7 +34,7 @@
 
   /* People made up by the world itself (npcsim.js cast, old ANBU agents, rivals without a canon id). They are
      known by id only: a dead "Kenji Nara" must never take another Kenji Nara with him. */
-  var WL_GEN = /^(sim|anb|riv):/;
+  var WL_GEN = /^(sim|anb|riv):/, WL_NONAME = /^((sim|anb|riv):|g_|ac_peer)/;
   function wlGenName(id){ var p = window.NPCSIM && NPCSIM.who ? NPCSIM.who(id) : null; return p ? p.name : id; }
 
   function wlCurYear(s){
@@ -767,7 +767,7 @@
       if (!existing.village && vil) existing.village = vil;
       if (!existing.clan && clan) existing.clan = clan;
       if (altId && !L.deaths[altId]) L.deaths[altId] = existing;
-      if (name && !WL_GEN.test(id)) L.deadNames[wlNormName(name)] = existing.id;
+      if (name && !WL_NONAME.test(id)) L.deadNames[wlNormName(name)] = existing.id;
       wlApplyDeathToSubsystems(existing, s);
       return existing;
     }
@@ -792,7 +792,7 @@
 
     L.deaths[id] = rec;
     if (altId) L.deaths[altId] = rec;
-    if (name && !WL_GEN.test(id)) L.deadNames[wlNormName(name)] = id;
+    if (name && !WL_NONAME.test(id)) L.deadNames[wlNormName(name)] = id;
 
     wlApplyDeathToSubsystems(rec, s);
 
@@ -993,7 +993,7 @@
       var rec = L.deaths[did];
       if (!rec || seenDeathIds[rec.id]) return;
       seenDeathIds[rec.id] = 1;
-      if (rec.name && !WL_GEN.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
+      if (rec.name && !WL_NONAME.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
       var res = wlApplyDeathToSubsystems(rec, s);
       boardPruned += res.boardPruned || 0;
       deathsSynced++;
@@ -1137,6 +1137,16 @@
     };
   }
 
+  /* everybody who is captive, missing or injured this year */
+  function wlAway(s){
+    s = s || S;
+    var L = s && s.ledger, y = wlCurYear(s), o = {};
+    if (L && L.status) Object.keys(L.status).forEach(function(k){ var r = L.status[k]; if (r && (r.until == null || r.until >= y)) o[k] = 1; });
+    ((s && s.captives) || []).forEach(function(p){ if (p && !p.gone) o[p.cid || p.id] = 1; });
+    Object.keys((s && s.npc) || {}).forEach(function(k){ if (s.npc[k] && (s.npc[k].missing || s.npc[k].captive)) o[k] = 1; });
+    return Object.keys(o);
+  }
+
   function wlRelation(id, s){
     s = s || S;
     var b = wlBond(id, s), n = (b && b.rec) || {}, out = { friendship: b ? b.get() : 0 };
@@ -1147,6 +1157,14 @@
   function wlMemories(id, s){
     var b = wlBond(id, s || S);
     return b && b.rec && Array.isArray(b.rec.mem) ? b.rec.mem.slice() : [];
+  }
+
+  /* sealed memories: this person no longer knows what you two went through */
+  function wlForget(id, s){
+    var b = wlBond(id, s || S);
+    if (!b || !b.rec) return false;
+    delete b.rec.bf; delete b.rec.mem; b.set(0);
+    return true;
   }
 
   /* set one facet to an exact value (0-100) */
@@ -1245,7 +1263,9 @@
     relation: wlRelation,
     relate: wlRelate,
     memories: wlMemories,
+    away: wlAway,
     setFacet: wlSetFacet,
+    forget: wlForget,
     promise: wlPromise,
     settlePromise: wlSettlePromise
   };
