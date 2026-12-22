@@ -33413,6 +33413,7 @@ var NPCSIM=(function(){
       if(cp){if(!old||old.id!==cp.id){next=cp;why=old?(alive(old,y)?'canon':'died'):null;}else return;}
       else if(old){
         if(!alive(old,y))why='died';else if(seatId(v,y)===old.id)why='kage';else if(!fit(old,y)||away(old,y))why='gone';
+        else if(old.canon&&CPOST.some(function(x){return x[0]===v&&x[1]!==post&&'char_'+x[4]===old.id&&y>=x[2]&&y<=x[3];}))why='canon';   // canon gives them another post now
         else if(/elder/.test(post)?y-old.born>84:retired(old,y)||y-old.born>62||(old.canon&&CPOST.some(function(x){return 'char_'+x[4]===old.id&&x[1]===post&&y>x[3];})))why='old';
         else if(OPEN[old.id.slice(5)]&&old.canon&&!(S.saved&&S.saved[old.id]!=null)&&(y<OPEN[old.id.slice(5)][1]||y>OPEN[old.id.slice(5)][2]))why='old';
         else if(!/elder/.test(post)&&y-c.f>=5&&dice(v,post,y,'chal')<0.16){L=contenders(v,post,y);if(L[0]&&merit(L[0],y,post)>merit(old,y,post)+3){next=L[0];why='merit';}}
