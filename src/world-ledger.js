@@ -32,6 +32,11 @@
     return wlNormName(name).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'unknown';
   }
 
+  /* People made up by the world itself (npcsim.js cast, old ANBU agents, rivals without a canon id). They are
+     known by id only: a dead "Kenji Nara" must never take another Kenji Nara with him. */
+  var WL_GEN = /^(sim|anb|riv):/;
+  function wlGenName(id){ var p = window.NPCSIM && NPCSIM.who ? NPCSIM.who(id) : null; return p ? p.name : id; }
+
   function wlCurYear(s){
     try {
       if (s && s !== S) return (s.by != null ? s.by : (typeof BIRTH_DEFAULT === 'number' ? BIRTH_DEFAULT : 50)) + (s.age || 0);
@@ -90,6 +95,7 @@
     if (typeof target === 'string'){
       var raw = target.trim();
       if (!raw) return null;
+      if (WL_GEN.test(raw)) return { id: raw, altId: '', name: wlGenName(raw), ch: null, fam: null, gen: true };
       if (typeof CHAR !== 'undefined' && CHAR && CHAR[raw]){
         ch = CHAR[raw];
         id = ch.id;
@@ -170,6 +176,10 @@
     s = s || S;
     if (!s || !target) return false;
     var L = s.ledger;
+    if (typeof target === 'string' && WL_GEN.test(target)){
+      var gd = L && L.deaths && L.deaths[target];
+      return !!gd && (year == null || gd.year == null || gd.year <= year);
+    }
     var info = wlResolveTarget(target, s);
     var id = info ? info.id : (typeof target === 'string' ? target : (target.charId || target.cid || target.id || ''));
     var altId = info ? info.altId : '';
@@ -229,6 +239,7 @@
     var nm = wlNormName(rec.name);
     var y = rec.year != null ? rec.year : wlCurYear(s);
     var boardPruned = 0;
+    if (WL_GEN.test(id)) return { boardPruned: 0 }; // everybody who shows them asks actorStatus()
 
     // 1. S.killed + strip S.saved (cannot resurrect via story.js saved map)
     if (!s.killed || typeof s.killed !== 'object') s.killed = {};
@@ -756,7 +767,7 @@
       if (!existing.village && vil) existing.village = vil;
       if (!existing.clan && clan) existing.clan = clan;
       if (altId && !L.deaths[altId]) L.deaths[altId] = existing;
-      if (name) L.deadNames[wlNormName(name)] = existing.id;
+      if (name && !WL_GEN.test(id)) L.deadNames[wlNormName(name)] = existing.id;
       wlApplyDeathToSubsystems(existing, s);
       return existing;
     }
@@ -781,7 +792,7 @@
 
     L.deaths[id] = rec;
     if (altId) L.deaths[altId] = rec;
-    if (name) L.deadNames[wlNormName(name)] = id;
+    if (name && !WL_GEN.test(id)) L.deadNames[wlNormName(name)] = id;
 
     wlApplyDeathToSubsystems(rec, s);
 
@@ -982,7 +993,7 @@
       var rec = L.deaths[did];
       if (!rec || seenDeathIds[rec.id]) return;
       seenDeathIds[rec.id] = 1;
-      if (rec.name) L.deadNames[wlNormName(rec.name)] = rec.id;
+      if (rec.name && !WL_GEN.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
       var res = wlApplyDeathToSubsystems(rec, s);
       boardPruned += res.boardPruned || 0;
       deathsSynced++;
@@ -1059,7 +1070,9 @@
      L.flags     world facts quests can read with {flag:'world.x'}
      L.status    {actorId:{st:'captive'|'missing'|'injured',until,why}}; an expired entry no longer applies
      L.promises  {key:{to,text,year,state:'open'|'kept'|'broken'}}
-     S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories */
+     S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories
+     L.folk[id]  {rel,bf,mem} the same record for people without a canon id (the world's own cast, ANBU agents, rivals);
+     a non-canon team member keeps his friendship in S.team.bonds, where the team screens and quests read it */
   var WL_FACETS = ['trust', 'respect', 'loyalty', 'fear', 'rivalry', 'resentment'];
   var WL_AWAY = { captive: 'Held captive', missing: 'Missing', injured: 'Recovering from injuries' };
 
@@ -1083,11 +1096,12 @@
   function wlActorStatus(id, s, year){
     s = s || S;
     var y = year != null ? year : wlCurYear(s), n = s && s.npc && s.npc[id], L = s && s.ledger;
-    var life = typeof TL !== 'undefined' && TL ? TL[id] : null;
+    var life = typeof TL !== 'undefined' && TL ? TL[id] : null, canon = !!life;
+    if (!life && s === S && window.NPCSIM && NPCSIM.who){ var gp = NPCSIM.who(id); if (gp) life = [gp.born, gp.dies]; }
     var out = { id: id, exists: !!life, age: life ? y - life[0] : null, state: 'available', reason: '' };
     function is(st, reason){ out.state = st; out.reason = reason; }
     if (life && y < life[0]) is('unborn', 'Not born yet');
-    else if (wlIsDead(id, y, s) || (life && typeof canonAlive === 'function' && s === S && !canonAlive(id, y))) is('dead', 'Deceased');
+    else if (wlIsDead(id, y, s) || (canon && typeof canonAlive === 'function' && s === S && !canonAlive(id, y)) || (life && !canon && y > life[1])) is('dead', 'Deceased');
     else {
       var rec = L && L.status && L.status[id];
       if (rec && rec.until != null && rec.until < y) rec = null;
@@ -1099,22 +1113,61 @@
     return out;
   }
 
+  /* The one place where feelings live. make: create the record when it is missing. */
+  function wlBond(id, s, make){
+    var L, n = null, team = s && s.team, bonds = null, mate = null;
+    if (!s || !id) return null;
+    if (typeof CHAR !== 'undefined' && CHAR && CHAR[id]){
+      s.npc = s.npc || {};
+      n = s.npc[id] || (make ? (s.npc[id] = { rel: 0, st: '', met: 0 }) : null);
+    } else {
+      L = make ? wlEnsure(s) : s.ledger;
+      if (L && make && (!L.folk || typeof L.folk !== 'object' || Array.isArray(L.folk))) L.folk = {};
+      n = L && L.folk ? (L.folk[id] || (make ? (L.folk[id] = {}) : null)) : null;
+      if (team) mate = [team.sensei].concat(team.mates || []).filter(function(m){ return m && m.id === id; })[0] || null;
+      if (mate){
+        if (!team.bonds && make) team.bonds = {};
+        bonds = team.bonds || {};
+      }
+    }
+    return {
+      rec: n,
+      get: function(){ return Number(bonds ? (bonds[id] != null ? bonds[id] : mate.rel) : n && n.rel) || 0; },
+      set: function(v){ if (bonds) bonds[id] = Math.max(0, v); else if (n) n.rel = v; }
+    };
+  }
+
   function wlRelation(id, s){
     s = s || S;
-    var n = (s && s.npc && s.npc[id]) || {}, out = { friendship: Number(n.rel) || 0 };
+    var b = wlBond(id, s), n = (b && b.rec) || {}, out = { friendship: b ? b.get() : 0 };
     WL_FACETS.forEach(function(k){ out[k] = Number(n.bf && n.bf[k]) || 0; });
     return out;
+  }
+
+  function wlMemories(id, s){
+    var b = wlBond(id, s || S);
+    return b && b.rec && Array.isArray(b.rec.mem) ? b.rec.mem.slice() : [];
+  }
+
+  /* set one facet to an exact value (0-100) */
+  function wlSetFacet(id, k, v, s){
+    s = s || S;
+    if (WL_FACETS.indexOf(k) < 0) return false;
+    var b = wlBond(id, s, true);
+    if (!b || !b.rec) return false;
+    b.rec.bf = b.rec.bf || {};
+    b.rec.bf[k] = Math.max(0, Math.min(100, Math.round((Number(v) || 0) * 10) / 10));
+    return true;
   }
 
   /* d: {friendship, trust, respect, ...}; memory: a sentence both of you remember */
   function wlRelate(id, d, memory, s){
     s = s || S;
     if (!s || !id || wlIsDead(id, null, s)) return null;
-    s.npc = s.npc || {};
-    var n = s.npc[id] || (s.npc[id] = { rel: 0, st: '', met: 0 });
-    n.bf = n.bf || {};
-    if (d && d.friendship) n.rel = Math.max(-100, Math.min(100, (Number(n.rel) || 0) + d.friendship));
-    WL_FACETS.forEach(function(k){ if (d && d[k]) n.bf[k] = Math.max(0, Math.min(100, (n.bf[k] || 0) + d[k])); });
+    var b = wlBond(id, s, true), n = b && b.rec;
+    if (!n) return null;
+    if (d && d.friendship) b.set(Math.max(-100, Math.min(100, b.get() + d.friendship)));
+    WL_FACETS.forEach(function(k){ if (d && d[k]){ n.bf = n.bf || {}; n.bf[k] = Math.max(0, Math.min(100, (Number(n.bf[k]) || 0) + d[k])); } });
     if (memory){
       n.mem = Array.isArray(n.mem) ? n.mem : [];
       n.mem.push({ y: wlCurYear(s), t: memory });
@@ -1139,6 +1192,18 @@
     p.settled = wlCurYear(s);
     wlRelate(p.to, kept ? { friendship: 12, trust: 20 } : { friendship: -8, trust: -15, resentment: 12 }, (kept ? 'You kept your word: ' : 'You broke your word: ') + p.text, s);
     return true;
+  }
+
+  /* fixTimeline clears people you have not met. What the world made them feel about you stays. */
+  if (typeof fixTimeline === 'function'){
+    var _wlFixTimeline = fixTimeline;
+    fixTimeline = function(s){
+      var keep = {}, o = s && s.npc;
+      if (o) Object.keys(o).forEach(function(id){ var n = o[id]; if (n && (n.bf || n.mem) && !n.mt && !n.dead && typeof CHAR !== 'undefined' && CHAR[id]) keep[id] = n; });
+      var r = _wlFixTimeline.apply(this, arguments);
+      if (s && s.npc) Object.keys(keep).forEach(function(id){ if (!s.npc[id] && !wlIsDead(id, wlCurYear(s), s)) s.npc[id] = keep[id]; });
+      return r;
+    };
   }
 
   /* Enforce Shared World Ledger on canonAlive & charMeetable even after story.js wraps canonAlive */
@@ -1179,6 +1244,8 @@
     actorStatus: wlActorStatus,
     relation: wlRelation,
     relate: wlRelate,
+    memories: wlMemories,
+    setFacet: wlSetFacet,
     promise: wlPromise,
     settlePromise: wlSettlePromise
   };

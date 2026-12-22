@@ -87,7 +87,9 @@ if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxS
 if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=function(){var p=null;for(var i=0;i<12;i++){p=_hxGC.apply(this,arguments);if(!p||!p.clan||p.clan==='clanless'||!S||hxClanIn(p.clan,S.village))return p;}if(p&&S){p.clan=S.clan!=='clanless'&&R()<0.3?S.clan:'clanless';}return p;};}
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
 var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
-function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;return !!a&&y>=a[0]&&y<=a[1];}
+function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;
+  if((id==='char_itachi_uchiha'||id==='char_sasuke_uchiha')&&S&&S.arc&&S.arc.prev&&S.arc.prev[70])return false; // no massacre: neither brother has a reason to leave
+  return !!a&&y>=a[0]&&y<=a[1];}
 // The world map's field roster also checks historical availability.
 /* ----- the map: no war lines to beaten or conquered fronts; the Villages tab knows about the World War ----- */
 if(typeof wdStatus==='function'){var _hxSt=wdStatus;wdStatus=function(v){var r=_hxSt.apply(this,arguments);if(r[0]!=='At war'){try{var cw=wtCanon();if(cw){var m=wmEnsure(cw);if(m&&m.s&&m.s[v]!=null&&!(m.fd&&m.fd[v]))return ['At war ('+(cw.n||'World War')+')','no'];}}catch(e){}}return r;};}
