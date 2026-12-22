@@ -25,8 +25,24 @@ for(let i=0;i<10;i++){
     assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
     assert(!resumed.quests.resolved[id]);
   }
+ if(i===7){
+   const alt=JSON.parse(JSON.stringify(s));
+   const end=api.choose(id,'accept_legacy',alt);
+   assert(end.ok&&end.completed&&end.narrative.includes('Eye jars'));
+   assert.equal(alt.ey.jar[0].mkSet,'shisui');
+   assert.equal(alt.ey.jar[0].side,'L');
+   alt.age=16;
+   assert(!api.accept('ARC-SHS-09',alt).ok);
+   alt.ey.jar=[];api.ensure(alt);assert.equal(alt.ey.jar.length,0);
+   delete alt.quests.claimedRewards.shisuiLeftEye;
+   alt.quests.active['ARC-SHS-09']={};
+   api.ensure(alt);api.ensure(alt);
+   assert.equal(alt.ey.jar.length,1);assert(!alt.quests.active['ARC-SHS-09']);
+ }
  const res=api.choose(id,choices[i],s);assert(res.ok&&res.passed&&res.completed,id+' '+res.reason);
  s=ctx.S=JSON.parse(JSON.stringify(s));
 }
 assert.equal(Object.keys(s.quests.resolved).length,10);
 assert(s.quests.flags['world.uchiha_accord']);assert(s.arc.prev[70]);assert(s.arc.f.uchihaSafe);console.log('Shisui 10/10 and diplomacy passed');
+
+assert(!s.ey?.jar?.length);

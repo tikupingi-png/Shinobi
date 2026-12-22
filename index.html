@@ -27896,6 +27896,27 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return 'naruto';
   }
 
+  function reconcileLegacy(s,q){
+    const id='char_shisui_uchiha', f=q.flags;
+    if(f['arc.shisui.shisui_alive']!==false)return;
+    const year=q.resolved['ARC-SHS-08']?.year??((s.by??62)+(s.age||0));
+    const npc=((s.npc??={})[id]??={});
+    npc.alive=false;npc.dead=1;f['dead.'+id]=true;
+    (s.passed??={})[id]??=year;
+    if(s.saved)delete s.saved[id];
+    for(const key of ['ARC-SHS-09','ARC-SHS-10']){
+      delete q.active[key];
+      q.pendingBeats=q.pendingBeats.filter(x=>x!==key);
+    }
+    if(!f['arc.shisui.eye_entrusted']||q.claimedRewards.shisuiLeftEye)return;
+    const jar=((s.ey??={}).jar??=[]);
+    if(!jar.some(j=>j.source==='ARC-SHS-08'||(j.cid===id&&j.mkSet==='shisui'&&j.side==='L'))){
+      jar.push({source:'ARC-SHS-08',cid:id,from:'Shisui Uchiha',side:'L',kg:'kg_sharingan',
+        kgs:['kg_sharingan','kg_mangekyo_sharingan'],mkSet:'shisui',mkAb:['koto_subtle'],stage:3,lv:1,y:year});
+      q.consequences.push({year,age:s.age,questId:'ARC-SHS-08',text:'Shisui’s left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.'});
+    }
+    q.claimedRewards.shisuiLeftEye=true;
+  }
   function ensureQuests(s){
     s = s || S;
     if(!s) return null;
@@ -27924,6 +27945,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!q.boardDoneThisYear || typeof q.boardDoneThisYear !== 'object') q.boardDoneThisYear = {};
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
+    reconcileLegacy(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
       q.consequences=q.consequences.filter(c=>c.questId&&!retired(c.questId));
@@ -28330,6 +28352,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
     const isSH=def.arcId==='shisui', who=isSH?(def.step>8?'char_itachi_uchiha':'char_shisui_uchiha'):def.storyActor;
+    if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
     const n=actorInfo(who,s);
     if(!n.met)return 'Meet this character first.';
@@ -28791,7 +28814,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       s.arc.f=s.arc.f||{};s.arc.f.uchihaSafe=1;
     }
     if(ch.relDelta) applyRelDeltas(ch.relDelta, s);
-    if(ch.markNpcDead){
+    if(ch.markNpcDead && !flagsToSet?.['arc.shisui.eye_entrusted']){
       if(!s.npc) s.npc = {};
       if(!s.npc[ch.markNpcDead]) s.npc[ch.markNpcDead] = { rel: 0, alive: false, met: true };
       else s.npc[ch.markNpcDead].alive = false;
@@ -28806,6 +28829,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: ch.markNpcDead.replace(/^char_/, '').replace(/_/g, ' ') + ' fell during ' + def.title + '.' });
     }
 
+    if(flagsToSet?.['arc.shisui.eye_entrusted']){
+      reconcileLegacy(s,q);
+      if(typeof window!=='undefined'&&window.WLEDGER?.recordDeath&&s===S)
+        window.WLEDGER.recordDeath('char_shisui_uchiha',{cause:'quest_outcome',questId,year:y});
+    }
     var awkRes = null;
     if(ch.triggersAwakening){
       awkRes = triggerAwakening(ch.triggersAwakening, questId, s);
@@ -28832,6 +28860,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     var narrative = passed ? (ch.passText || '') : (ch.failText || ch.passText || '');
     var completed = false;
+    if(flagsToSet?.['arc.shisui.eye_entrusted'])narrative+=' Shisui’s story ends here. His left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.';
     if(ch.nextScene){
       act.sceneId = ch.nextScene;
     } else {
