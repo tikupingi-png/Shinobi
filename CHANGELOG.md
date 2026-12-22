@@ -1,6 +1,6 @@
 ## v0.5.191 — People with lives of their own
 - 👥 Named people now live on without you: they train, get promoted at believable ages, get hurt and recover, make friends and rivals, retire. Every village also has its own cast of ordinary shinobi who stay the same people year after year. Canon ranks, Kage terms and lifespans are kept; the simulation never kills or replaces a canon character.
-- 🏛️ Village posts (Jōnin Commander, ANBU Commander, heads of medicine and intelligence, elders) are held by real people who can lose them again. As Kage you name them yourself. Council votes and Kage successions choose between real, living, eligible shinobi.
+- 🏛️ Village posts (Jōnin Commander, ANBU Commander, heads of medicine and intelligence, elders) are held by real people who can lose them again. Known Naruto characters come first; the village cast fills what is left. As Kage you name them yourself. Council votes and Kage successions choose between real, living, eligible shinobi.
 - 🎭 The ANBU corps, squads, Genin teams and war teams use these same people. Somebody who is dead, captive, missing or hurt cannot be picked and does not turn up. Kakashi and Itachi wear the mask in the years canon gives them one.
 - 🧠 What you go through together is remembered in one place: trust, respect, loyalty, resentment, fear and debt. It shows on the person's card, next to their rank, post and recent years, and in how they talk to you.
 - 🗞️ The most interesting of these events reach the yearly news, never more than a few lines.

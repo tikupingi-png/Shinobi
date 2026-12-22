@@ -33314,11 +33314,22 @@ var NPCSIM=(function(){
     s-=Math.max(0,a-50)*0.8+Math.max(0,30-a)*0.8;if(P.canon)s+=6;
     ties(P.id,y).forEach(function(t){if(t.kind!=='rival')for(var k in m)if(m[k]&&m[k].i===t.id)s+=3;});                   // friends in office open doors
     return s;}
+  /* Canon people come before people without a canon life: first the ones listed for the post (OPEN), then any free jōnin. Not the ones whose own
+     story says otherwise: Kage of any year, later missing-nin, travellers, jinchūriki, elders, clan heads, and anybody listed for another post soon. */
+  var NOPOST=/jinch|sword|brother of|elder|council|head of|clan head|clan leader|bodyguard|champion|veterinar|traitor|rogue|missing|root/i;
+  function canonFree(P,post,y){
+    var k=career(P),id=P.id.slice(5),a=y-P.born;
+    if(a<26||a>60||k.free||k.nin||away(P,y)||away(P,y+3)||P.dies<=y+1)return false;
+    if(NOPOST.test(CHAR[P.id].role||'')||(OPEN[id]&&OPEN[id][0]!==post&&OPEN[id][2]>=y&&OPEN[id][1]<=y+12))return false;
+    if((KAGE_TERMS[P.village]||[]).some(function(t){return t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0;}))return false;
+    return !CPOST.some(function(c){return c[4]===id&&c[3]>=y&&c[2]<=y+12;});}
+  var FITROLE={jonin_cmdr:/command|captain|general|jōnin|jonin/i,anbu_cmdr:/anbu|root|hunter|captain|command/i,med_head:/medic|heal|poison/i,intel_head:/intel|sensor|interrog|track|mind/i};
   function contenders(v,post,y){
     var el=/elder/.test(post),L=cast(v,y,el?57:26,el?80:56,el?0.55:/med|intel/.test(post)?0.55:0.72).filter(function(P){return IDX[rankOf(P,y)]>=(el||/med|intel/.test(post)?4:5)&&(el||y<P.ret-2)&&!agent(P);});
     Object.keys(OPEN).forEach(function(k){var o=OPEN[k];if(o[0]===post&&y>=o[1]&&y<=o[2]){var P=who('char_'+k);if(P&&P.village===v&&P.id!==S.canonId&&!agent(P))L.push(P);}});
     D.chars.forEach(function(c){if(c.village===v&&S.saved&&S.saved[c.id]!=null&&TL[c.id]&&y>TL[c.id][1]){var P=canonP(c),a=y-P.born;if(el?a>=60:a>=26&&a<=60&&P.tal>=0.7)L.push(P);}});              // people you saved go on living, and working
-    return L.filter(function(P){return !postOf(P,y)&&fit(P,y);}).map(function(P){return [merit(P,y,post),P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
+    if(!el)D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||c.id===S.canonId)return;var P=canonP(c);if(L.indexOf(P)<0&&IDX[rankOf(P,y)]>=(/med|intel/.test(post)?4:5)&&(post!=='med_head'||FITROLE.med_head.test(c.role||''))&&!agent(P)&&canonFree(P,post,y))L.push(P);});
+    return L.filter(function(P){return !postOf(P,y)&&fit(P,y);}).map(function(P){var m=merit(P,y,post);if(P.canon&&!el)m+=30+(OPEN[P.id.slice(5)]&&OPEN[P.id.slice(5)][0]===post?40:0)+(FITROLE[post].test(CHAR[P.id].role||'')?12:0)-(P.tier==='S'?10:0);return [m,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
   /* people the council could really choose. kind 'kage': the strongest living jōnin of the village, best first */
   function candidates(v,kind,o){
     o=o||{};var y=o.year!=null?o.year:curYear(),ex={},L=[];mem();(o.exclude||[]).forEach(function(x){if(x)ex[x]=1;});
@@ -33401,7 +33412,7 @@ var NPCSIM=(function(){
       cp=canonPost(v,post,y);if(cp&&c&&c.pl)cp=null;                                       // the Kage's own choice stands above canon
       if(cp){if(!old||old.id!==cp.id){next=cp;why=old?(alive(old,y)?'canon':'died'):null;}else return;}
       else if(old){
-        if(!alive(old,y))why='died';else if(seatId(v,y)===old.id)why='kage';else if(!fit(old,y))why='gone';
+        if(!alive(old,y))why='died';else if(seatId(v,y)===old.id)why='kage';else if(!fit(old,y)||away(old,y))why='gone';
         else if(/elder/.test(post)?y-old.born>84:retired(old,y)||y-old.born>62||(old.canon&&CPOST.some(function(x){return 'char_'+x[4]===old.id&&x[1]===post&&y>x[3];})))why='old';
         else if(OPEN[old.id.slice(5)]&&old.canon&&!(S.saved&&S.saved[old.id]!=null)&&(y<OPEN[old.id.slice(5)][1]||y>OPEN[old.id.slice(5)][2]))why='old';
         else if(!/elder/.test(post)&&y-c.f>=5&&dice(v,post,y,'chal')<0.16){L=contenders(v,post,y);if(L[0]&&merit(L[0],y,post)>merit(old,y,post)+3){next=L[0];why='merit';}}
