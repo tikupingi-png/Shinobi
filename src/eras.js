@@ -52,7 +52,7 @@ var ER_NEWS={
  60:['Rin Nohara dies in the Land of Water. Kakashi Hatake’s hand did it.','Kakashi, Obito and Rin come home from another mission.','ww3'],
  61:'Konoha rebuilds after the Third War. The Fourth Hokage’s students become Jōnin and ANBU.',
  63:'The Uchiha are moved to the edge of Konoha. Many blame them for the Nine-Tails.',64:'In Kiri, Yagura’s rule turns bloody. Kekkei genkai users are hunted.',
- 65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha joins the ANBU at thirteen.',
+ 65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha is nine and takes missions that older Genin turn down. The ANBU have begun to watch him.',
  67:'Shisui Uchiha dies at the Naka River. The Uchiha say the village did it.',68:'The Fire daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
  69:'Orochimaru founds Otogakure in the Land of Rice Fields.',71:'Zabuza Momochi fails to kill the Mizukage and flees Kiri.',
  72:'Akatsuki starts taking contracts as mercenaries. Iwa hires them.',73:'In the Land of Waves, a bridge builder hires Konoha shinobi.',

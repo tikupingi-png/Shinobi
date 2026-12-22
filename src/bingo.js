@@ -79,7 +79,7 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   try{var fk=S.wt&&S.wt.fk||{};Object.keys(fk).forEach(function(k){if(live[k])return;var p=k.split('#');(fk[k]||[]).forEach(function(q,i){add(bbKeyEntry(q,null,p[1],i,p[0],true));});});}catch(e){if(window.SL_DEBUG)throw e;}
   /* canon shinobi of other villages, rogues */
   D.chars.forEach(function(c){if(c.village===S.village&&!(typeof srkRogue==='function'&&srkRogue(c)))return;var a=charAgeIn(c,y);if(a==null||a<16)return;if('ABS'.indexOf(c.tier)<0&&!(typeof srkRogue==='function'&&srkRogue(c)))return;
-    var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':(c.role||'').split(',')[0]]};
+    var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':bbJob(c)]};
     if(e.g==='K')e.tags.push('Kage');var rec=b.e[e.id];
     var _wlD=window.WLEDGER?window.WLEDGER.getDeath(c.id):null;
     if(_wlD)e.dead={y:_wlD.year,by:_wlD.killer==='player'?'you':(_wlD.killer||'unknown')};
@@ -92,6 +92,8 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   /* war prisoners without a canon id */
   (Array.isArray(S.captives)?S.captives:[]).forEach(function(p){if(!p||p.cid||!p.name||p.bb)return;add({id:'p:'+(p.id||p.name),n:p.name,ep:p.title||'',v:p.v||'',g:'B',kind:'captive',tags:['Prisoner of war'],cap:p.gone?null:(p.y||y),gone:p.gone});});
   return L;}
+/* what they do this year: the post they hold, else their rank (npcsim.js) */
+function bbJob(c){var g=window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(c.id):null;if(!g)return (c.role||'').split(',')[0];return g.title?g.title.charAt(0).toUpperCase()+g.title.slice(1):g.rankName;}
 /* your side, as the enemy's book lists them */
 function bbSide(){var L=[];try{var arcs=S.wy?Object.keys(S.wy.a).map(function(k){return S.wy.a[k];}).concat(S.wy.past):[];arcs.forEach(function(a){var c=a.cast;if(!c)return;
     [['cmd','Your commander','A'],['cm','Your comrade','B']].forEach(function(r){var x=c[r[0]];if(!x||!x.n)return;var g=x.cid&&CHAR[x.cid]?bbCanonGrade(CHAR[x.cid]):r[2],e={id:'s:'+a.k+':'+r[0],n:x.n,ep:'',v:a.vil||S.village,g:g,cid:x.cid||'',kind:'side',war:a.n,tags:[r[1]],st:x.st};
