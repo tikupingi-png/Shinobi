@@ -276,6 +276,732 @@
             ]
           }
         ]
+      },
+      "targetAges": [
+        [
+          17,
+          20
+        ],
+        [
+          17,
+          21
+        ],
+        [
+          18,
+          21
+        ],
+        [
+          19,
+          22
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          22,
+          25
+        ],
+        [
+          22,
+          25
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          24,
+          25
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "Minato sends two squads through a timed exercise. The slower squad returns with its wounded teammate. He asks which time should go on the board.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Replay the drill with the timing observer",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Record both times and explain the gap",
+                "passText": "He keeps both figures and writes a question beneath them.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The observer stopped the clock when one runner reached the gate. The medic was still helping the last runner past the line.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Measure when the entire squad is ready",
+                "passText": "Minato changes the drill’s scoring so the last runner counts.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Keep the times and add a medical handoff check",
+                "passText": "The next medic reports when every runner is accounted for.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "A courier map gets every distance right but leaves out the shelter halfway back. Minato hands you a pencil.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Visit the shelter with the courier",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Mark the shelter only on the fallback map",
+                "passText": "The backup map reaches the team before the original does.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The shelter has room for only one patrol. A second patrol is already due at sundown.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Stagger the departures",
+                "passText": "The courier posts separate arrival times and confirms who has the key.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Mark a second meeting point on the fallback map",
+                "passText": "The relief patrol tests the backup route and reports it clear.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_yard",
+            "prompt": "Minato puts a marked tile beside the finish line. The objective is to reach it with your partner still in the drill.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Spar with Minato",
+                "nextScene": "story_fast",
+                "lossScene": "story_late",
+                "battle": {
+                  "name": "Minato Namikaze",
+                  "rank": "A",
+                  "spar": true,
+                  "label": "Spar with Minato",
+                  "win": "You reach the agreed marker first.",
+                  "loss": "Minato reaches the agreed marker first."
+                }
+              },
+              {
+                "id": "count",
+                "label": "Count tiles for the practice pair",
+                "passText": "You catch a tile the runners missed before Minato resets the exercise.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_fast",
+            "prompt": "You reach the tile first. Minato asks whether the rest of the squad also made it.",
+            "choices": [
+              {
+                "id": "reset",
+                "label": "Restart the round with a shared signal",
+                "passText": "The squad reaches the marker together on the second run.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "report",
+                "label": "Read the result back to the observer",
+                "passText": "The observer adds both arrival times to the scorecard.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_late",
+            "prompt": "Minato reaches the tile first. He asks where your attention went when he changed direction.",
+            "choices": [
+              {
+                "id": "review",
+                "label": "Walk through the missed signal",
+                "passText": "You trace the turn and practice calling it early.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "follow",
+                "label": "Ask the second runner what they saw",
+                "passText": "The runner describes the gap you could not see from the front.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "A patrol says the bridge route is clear. A runner from the same road says the crossing has closed. Minato has both in front of him.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Compare the two reports yourself",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "intelligence",
+                  "dc": 24
+                },
+                "failScene": "story_uncertain",
+                "passText": "You find that the clerk copied two crossings as one.",
+                "failText": "The field notes disagree and neither refers to a named crossing."
+              },
+              {
+                "id": "b",
+                "label": "Send a second observer to the road",
+                "passText": "The observer returns with a route correction for both patrols.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "One witness marked the old ford and the other marked the temporary bridge. The clerk copied both as the same crossing.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Issue a correction naming both crossings",
+                "passText": "Both patrols get a correction before deployment.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Mark both crossings uncertain until scouted",
+                "passText": "The mission office pauses the dispatch pending a patrol check.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "The field notes disagree and neither refers to a named crossing.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Send a relief observer to identify both",
+                "passText": "The observer supplies the missing crossing names after both patrols hold.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Recall both patrols for a signed briefing",
+                "passText": "Minato approves a joint briefing before the routes are opened.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "A relief officer expects Minato's team to pass through the same gate together. The written orders allow them to split. Minato asks which part of the plan the relief officer needs to know.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Open the duty roster with Minato",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Give the team a shared fallback point",
+                "passText": "Every runner leaves knowing where to meet again.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The relief officer has no name down for the second count. Minato asks who can take responsibility for knowing when the whole team returns.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Volunteer to check the second roster",
+                "passText": "The relief officer adds your name and sends you the return signal.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                },
+                "flags": {
+                  "minato.return_roster": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have the departing squad name a runner",
+                "passText": "The squad nominates a runner and repeats the fallback signal before leaving.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_dispatch",
+            "prompt": "The Kannabi operation is under review. Minato leaves room for one more statement and asks what you can personally stand behind.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Enter your account in the log",
+                "passText": "Minato signs the account.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Leave a sealed copy",
+                "passText": "The office attaches your copy to the file.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 80
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ],
+            "useContextRoutes": true
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "A relief squad asks for a new assignment before its previous watch has been handed over. Minato asks you to resolve the conflict before dawn.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Inspect the watch log before reassigning the relief squad",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Find a replacement and brief them",
+                "passText": "The replacement repeats every name on the roster before leaving.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "minato.return_roster"
+                },
+                "set": {
+                  "prompt": "Minato asks you to reuse the double roster you signed for his team. The relief officer has left one watch blank.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Match the new relief crew against your roster",
+                      "passText": "The double count exposes a missing handoff before the next watch moves.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_minato_namikaze": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Inspect the watch log before reassigning the relief squad",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Find a replacement and brief them",
+                      "passText": "The replacement repeats every name on the roster before leaving.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_minato_namikaze": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Someone signed for a watch that was never handed over. The next team asks whether to honor the shift schedule.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Have the incoming captain verify every post",
+                "passText": "The watch changes one post at a time until the captain signs.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Hold the shift change until the missing account arrives",
+                "passText": "The captain keeps the current watch in place until the log is corrected.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "The same proposal arrives twice, once from the border squad and once from the village office. Minato asks whose concerns the other version missed.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask the desk clerk for the original requests",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask each team for one written correction",
+                "passText": "Two small corrections save the proposal from another delay.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Both teams agree on the route. One needs relief on the first night and the other can spare its relief only on the second.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Work out a two-stage handoff",
+                "passText": "The office mails one schedule with two confirmed handoff times.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Delay the march until both groups can commit",
+                "passText": "The office assigns the teams on the next shared start date.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "Minato offers a supervised practice session with the markings used for Flying Raijin. He asks how you would handle a mark whose destination you cannot confirm.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask to inspect the practice seal before attempting it",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Log the unknown mark for later review",
+                "passText": "He opens a record so the next team can follow up safely.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "One marking has faded between checks. Minato asks you to state where your chakra would take you before applying any.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Stop the drill and verify with the observer",
+                "passText": "The observer confirms that the exercise board was turned between rounds.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Set the board aside and trace an approved mark",
+                "passText": "You trace a known practice mark and add the damaged one to the inspection log.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_mentor",
+            "prompt": "Minato brings your training record to the marking board. He is willing to teach you if you have the rank and trust to take responsibility for the technique.",
+            "choices": [
+              {
+                "id": "request",
+                "label": "Request Flying Raijin mentorship",
+                "nextScene": "story_lesson",
+                "when": {
+                  "all": [
+                    {
+                      "path": "$actor.char_minato_namikaze.bond",
+                      "gte": 55
+                    },
+                    {
+                      "path": "rank",
+                      "in": [
+                        "chunin",
+                        "spjonin",
+                        "jonin",
+                        "anbu",
+                        "kage"
+                      ]
+                    },
+                    {
+                      "any": [
+                        {
+                          "path": "team.sensei.id",
+                          "eq": "char_minato_namikaze"
+                        },
+                        {
+                          "path": "villageStanding",
+                          "gte": 65
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "teach",
+                "label": "Teach the return drill to new squads",
+                "passText": "Minato gives you the next practice roster and asks you to supervise the drill.",
+                "rewards": {
+                  "qc": 6,
+                  "xp": 175
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_lesson",
+            "prompt": "Minato checks both marks with you. He asks you to call out the verified destination before committing chakra.",
+            "choices": [
+              {
+                "id": "confirm",
+                "label": "Confirm the destination and complete the lesson",
+                "passText": "Minato signs the record. You learned Flying Raijin.",
+                "rewards": {
+                  "qc": 8,
+                  "xp": 220,
+                  "tech": "ptq_hiraishin"
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                },
+                "flags": {
+                  "minato.taught_raijin": true
+                }
+              },
+              {
+                "id": "observe",
+                "label": "Observe the demonstration and leave the technique for later",
+                "passText": "You record the demonstration and return to leading the drills.",
+                "rewards": {
+                  "qc": 6,
+                  "xp": 150
+                },
+                "relDelta": {
+                  "char_minato_namikaze": 4
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ],

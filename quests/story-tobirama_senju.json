@@ -106,7 +106,712 @@
         32,
         32
       ],
-      "war": "ww1"
+      "war": "ww1",
+      "targetAges": [
+        [
+          56,
+          57
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          56,
+          57
+        ],
+        [
+          57,
+          58
+        ],
+        [
+          57,
+          58
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          58,
+          58
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "The Second Hokage opens the First War briefing. He wants your honest estimate of what the Leaf can promise the Cloud.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask what the Cloud must be able to verify",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Commit the reserve to a ceasefire",
+                "passText": "He makes you answer for the reserve.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Tobirama crosses out a promise nobody has authority to guarantee. He needs a term both leaders can check.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Propose a joint roll call at the exchange",
+                "passText": "The treaty draft names a witness from each side.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Put the authority question before both leaders",
+                "passText": "The unresolved promise is removed before the draft goes out.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "Both villages demand the right to withdraw last. Tobirama slides the treaty toward you.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Bring both versions of the withdrawal clause",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Offer the first withdrawal under observation",
+                "passText": "The Cloud agrees to send observers.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "In one version the host goes first. In the other neither side will move until the guest has left.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Stagger the departures with observers",
+                "passText": "The treaty details who checks each departing party.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                },
+                "flags": {
+                  "tobirama.joint_observers": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Require both parties to sign the same timetable",
+                "passText": "The two delegations agree to read back the same times.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "At the alliance ceremony you can stand beside the Second Hokage or cover the Raikage's approach.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Walk the escort positions with Tobirama",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Stay within reach of Tobirama",
+                "passText": "Tobirama tells you to watch the gallery.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The host’s path and the visitor’s path share a single exit. A guard asks who gives the signal if either delegation turns back.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Assign one signal to both escorts",
+                "passText": "Both escorts rehearse it before the ceremony.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Name a guard from each side at the exit",
+                "passText": "Two witnesses take responsibility for opening the route.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "A chakra signature flickers above the hall just before the seals touch paper. Tobirama looks straight at you.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Tell Tobirama exactly what changed above the hall",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "perception",
+                  "dc": 25
+                },
+                "failScene": "story_uncertain",
+                "passText": "You identify the point where the signature disappeared.",
+                "failText": "Several signatures overlap above the treaty hall. Tobirama asks you to coordinate the escorts while he checks the report."
+              },
+              {
+                "id": "b",
+                "label": "Give the escort a silent warning",
+                "passText": "The escort closes ranks before the first blow.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The signature disappears before the guard can confirm it. He gives you time to have one person check.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Ask the hall guard for a fresh count",
+                "passText": "The guard confirms there is an unaccounted position overlooking the signing.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Notify both escorts of the uncertainty",
+                "passText": "Both escorts stop rearranging and report their locations.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "Several signatures overlap above the treaty hall. Tobirama asks you to coordinate the escorts while he checks the report.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Move the clerks away from the signing room",
+                "passText": "Both treaty copies leave with their clerks before the hall is sealed.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Stop the signing and call both escort captains",
+                "passText": "Both leaders get the same warning while their captains check in.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "The Gold and Silver Brothers strike at the two leaders. The treaty table splits between you.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Help the escort account for both delegations after the strike",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Keep the exit open for both villages",
+                "passText": "The delegations escape through the same doorway.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The table is scattered. Each side is calling for a different exit, and a clerk wants the signed agreement recovered.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Escalate the evacuation to the escort captain",
+                "passText": "The captain moves both delegations before recovering the papers.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Secure the unsigned copy with the clerk",
+                "passText": "The clerk can prove where talks stopped without holding the escort up.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "Survivors call the attack a declaration of war. Tobirama asks what you actually witnessed.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Identify who issued an order to advance",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Withhold judgment until both escorts testify",
+                "passText": "Two statements place the same attackers in the hall.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "tobirama.joint_observers"
+                },
+                "set": {
+                  "prompt": "The two treaty observers you appointed give separate accounts of the attack on the ceremony.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Deliver both observers’ reports together",
+                      "passText": "The delegations receive the same accounts and can see where they agree.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_tobirama_senju": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Identify who issued an order to advance",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Withhold judgment until both escorts testify",
+                      "passText": "Two statements place the same attackers in the hall.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_tobirama_senju": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The order has no signature from either delegation. Tobirama asks whether to share it with Cloud before responding.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Send the document with a neutral witness",
+                "passText": "Both sides receive a copy of the disputed order.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Hold the accusation until the courier is found",
+                "passText": "The office keeps the warrant in evidence while the escorts return.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "Later in the war, you rejoin Tobirama's escort behind enemy lines. He stops mid-stride and signals for silence.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask Tobirama where he stopped sensing the escort",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Stay with the squad and listen",
+                "passText": "You feel distant chakra closing from two sides.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The trail of signatures splits near a ridge. The scouts cannot tell which group changed course first.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Confirm every escort member’s last contact",
+                "passText": "The escort closes the gap before it moves again.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Give Tobirama separate reports for each track",
+                "passText": "He keeps both reports until the scouts can verify which was followed.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "Tobirama counts twenty elite pursuers. The Kinkaku Force is closing faster than the squad can move.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Compare the escort roster against the approaching signatures",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Report how far the wounded can travel",
+                "passText": "He shortens the planned retreat.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The count is clear but the distances keep changing. The youngest courier has a report that must reach the Leaf.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Assign a separate runner for the report",
+                "passText": "Tobirama confirms who carries the message before the squad moves.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Keep the report with the escort",
+                "passText": "The escort agrees who will take it if the column splits.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "The squad falls quiet when Tobirama says someone has to draw the pursuit away. You have a moment to speak.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask who will take command if Tobirama stays behind",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Offer to lead the others out",
+                "passText": "He asks you to memorize every face in the squad.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The squad goes silent before the Second Hokage speaks. The next order needs one person to answer for everyone.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Ask Hiruzen to confirm the rally command",
+                "passText": "The escort repeats Hiruzen’s position and its next objective.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Offer to carry Tobirama’s order to the squad",
+                "passText": "Everyone hears the same version before the escort separates.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_last_order",
+            "prompt": "Tobirama turns back toward the Kinkaku Force so the escort can leave. Your squad can try to buy him time or carry his orders home.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Engage the Kinkaku Force",
+                "nextScene": "story_break",
+                "lossScene": "story_retreat",
+                "battle": {
+                  "name": "Kinkaku Force",
+                  "rank": "A",
+                  "spar": false,
+                  "label": "Engage the Kinkaku Force",
+                  "win": "You hold your ground against Kinkaku Force.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "escort",
+                "label": "Get the escort out under his final order",
+                "passText": "You get the escort away. Tobirama’s survival remains unconfirmed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_break",
+            "prompt": "The opposing unit breaks away from the escort. Tobirama still has a route to rejoin you.",
+            "choices": [
+              {
+                "id": "rejoin",
+                "label": "Signal Tobirama to rejoin the column",
+                "passText": "Tobirama rejoins the escort and survives the ambush.",
+                "rewards": {
+                  "qc": 8,
+                  "xp": 220
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                },
+                "flags": {
+                  "world.escort_saved": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_retreat",
+            "prompt": "The escort makes it to the rally point. Tobirama has not answered the signal.",
+            "choices": [
+              {
+                "id": "record",
+                "label": "Record the last confirmed contact for the Leaf",
+                "passText": "The escort returns with its account. Tobirama’s safety remains unconfirmed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              },
+              {
+                "id": "carry_order",
+                "label": "Deliver his order to the command office",
+                "passText": "You fulfill his last instruction without claiming an outcome you didn’t witness.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_tobirama_senju": 4
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

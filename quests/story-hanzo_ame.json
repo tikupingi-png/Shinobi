@@ -106,7 +106,700 @@
         43,
         43
       ],
-      "war": "ww2"
+      "war": "ww2",
+      "targetAges": [
+        [
+          37,
+          38
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          38,
+          38
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "The Second War has reached the road to Amegakure. From the ranks you see the front of the column stop.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check where the road has stopped",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Wait for the front rank’s signal",
+                "passText": "The signal comes back. Hanzō is ahead.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Hanzō’s runner says the hospital wagons and the advancing squad are using the same entrance.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Open a lane for the hospital ward",
+                "passText": "The wagons clear the gate before the next order.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the commander to stagger movement",
+                "passText": "The road opens in separate windows for the squads and wagons.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "The name moves down the line faster than the order to halt. The fighters beside you start to pull back.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Find which unit started pulling back",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Fall back with the line",
+                "passText": "You can see how far his presence has pushed the line back.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The outer guard heard Hanzō’s name but never heard a recall. It asks which order to follow.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Relay the signed order from the captain",
+                "passText": "The guard hears an official signal and reports its count.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Send the guard to the agreed fallback post",
+                "passText": "The road stays open and the guard reports from cover.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "A haze spreads across the Rain-country road. Hanzō has closed the approach without crossing it.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Mark the road as closed and check the relief route",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "perception",
+                  "dc": 23
+                },
+                "failScene": "story_uncertain",
+                "passText": "You find the road marker that the approaching patrol can see.",
+                "failText": "You cannot verify where the stranded patrol went. The ward needs one verified route before anyone moves."
+              },
+              {
+                "id": "b",
+                "label": "Watch the ground Hanzō leaves clear",
+                "passText": "You spot a narrow strip where the rain still falls clear.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A rain inlet runs along the approach. One patrol is waiting for orders near the closed line.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Send a runner to bring the patrol away from the closed road",
+                "passText": "The patrol reaches the relief route before the next advance.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Keep the approach closed while establishing a new check-in point",
+                "passText": "The road stays closed and the rest of the squads receive the new location.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "You cannot verify where the stranded patrol went. The ward needs one verified route before anyone moves.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Have the ward hold its wagons until a scout checks the relief road",
+                "passText": "The scout opens the route before the wagons leave.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Send a Rain runner to call the patrol back",
+                "passText": "The runner relays a verified rally point back to the ward.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "The advance breaks against Hanzō again. Through the rain you can see fighters stranded ahead of the line.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Set up an account of who is stranded",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Call them toward the clear ground",
+                "passText": "The fighters rejoin the ranks through the gap.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The medic can receive evacuees but nobody has a complete list. Hanzō wants separate figures for both sides.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Record the wounded by station",
+                "passText": "The stations can start reuniting people with their units.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                },
+                "flags": {
+                  "hanzo.ward_record": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask both scouts to verify who is still out there",
+                "passText": "The scouts return with an account the ward can use.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "The front settles where it began. Someone asks how many troops it took to hold the road.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Bring Hanzō a breakdown instead of a single total",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Describe how the poison divided the line",
+                "passText": "The next rank opens its formation.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The quartermaster’s count includes runners and reserves who never reached the road.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Report each role separately",
+                "passText": "The next relief call accounts for the reserves and those already at the front.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the ward and the gate to sign separate counts",
+                "passText": "The command ledger keeps both sources.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "At the next clash, three young Leaf fighters hold their ground as the ranks give way. Hanzō turns toward them.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Stay with the Rain line and watch the three Leaf fighters",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Watch Hanzō’s hands",
+                "passText": "His attention has shifted entirely to the three.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The other squads are falling back. Hanzō gestures for the Rain reserve to wait while he approaches them.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Pass the hold along the reserve",
+                "passText": "The reserve holds its position while he speaks.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Move the medical crew to the rally point",
+                "passText": "The crews can receive anyone returning without entering the clash.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "The gap widens until nobody else stands within reach of the three. Hanzō blocks the road behind them.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask who has authority to recover the wounded",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Stay where the wounded can see you",
+                "passText": "You call out that all three are still standing.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The Rain reserve wants to move before Hanzō gives the signal. You can keep attention on the road or use a separate contact.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Request a pause for both relief parties",
+                "passText": "Both sides hear the request before committing anyone.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have the reserve mark a waiting point for medics",
+                "passText": "The medics establish a place clear of the main approach.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "The three Leaf fighters turn together. A Leaf vanguard moves up while Hanzō is still on the road. You can keep it away from the Rain relief teams or withdraw the crews.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Engage the Leaf vanguard",
+                "nextScene": "story_held",
+                "lossScene": "story_withdrawn",
+                "battle": {
+                  "name": "Leaf vanguard",
+                  "rank": "A",
+                  "spar": false,
+                  "label": "Engage the Leaf vanguard",
+                  "win": "You hold your ground against Leaf vanguard.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "recall",
+                "label": "Recall the relief crews and send word to Hanzō",
+                "passText": "The crews fall back and Hanzō receives the warning.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_held",
+            "prompt": "The Leaf vanguard backs away. Hanzō can speak to the three without a second fight breaking out around him.",
+            "choices": [
+              {
+                "id": "clear",
+                "label": "Keep the relief road open for both sides",
+                "passText": "The crews can collect the wounded while the three hear Hanzō’s order.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                },
+                "flags": {
+                  "hanzo.relief_road": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_withdrawn",
+            "prompt": "The relief crews reach the rally point. The field report still needs a witness for what Hanzō tells the three.",
+            "choices": [
+              {
+                "id": "station",
+                "label": "Name an observer at the Rain line",
+                "passText": "The observer gives the field office a firsthand account.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "The clash ends. Hanzō stands over the three survivors. The rain is loud enough to drown out an order.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Listen for Hanzō’s order while the Rain line holds",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Watch the three for a signal",
+                "passText": "All three look up as Hanzō lowers his weapon.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "hanzo.ward_record"
+                },
+                "set": {
+                  "prompt": "You already have the ward figures by station. The Rain captain asks where to record the three Leaf survivors without giving them a status you cannot verify.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Add the three as witnessed survivors only",
+                      "passText": "The record keeps verified survivors separate from prisoners and surrendered fighters.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_hanzo_ame": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Listen for Hanzō’s order while the Rain line holds",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Watch the three for a signal",
+                      "passText": "All three look up as Hanzō lowers his weapon.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_hanzo_ame": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Three Leaf survivors are still standing. A Rain captain asks whether he should record a surrender or a pause.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Record only the pause you witnessed",
+                "passText": "The report leaves the three’s fate open until Hanzō speaks.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have the captain receive Hanzō’s order directly",
+                "passText": "The captain knows exactly what the commander authorized.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_opening",
+            "prompt": "Hanzō spares the three and names them the Sannin. Behind you, the ranks ask what happened on the road.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Take the aftermath record back to Amegakure",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Tell them first that all three survived",
+                "passText": "A shout of relief rises before anyone asks what Hanzō called them.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The road has stopped fighting. Residents want to know whether the crossings are open and what happened to the three.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Publish the order sparing the three and the road status",
+                "passText": "The account records the Sannin title and the verified reopening.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Keep the ward roster separate from the field account",
+                "passText": "The ward receives its own record. The field account records what Hanzō said.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_hanzo_ame": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

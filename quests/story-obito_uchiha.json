@@ -106,7 +106,771 @@
         59,
         59
       ],
-      "war": "ww3"
+      "war": "ww3",
+      "targetAges": [
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          12
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_brief",
+            "prompt": "The mission office asks how you know Obito before it authorizes you as a reinforcement.",
+            "choices": [
+              {
+                "id": "dispatch",
+                "label": "Accept the written reinforcement orders",
+                "nextScene": "story_confirm",
+                "flags": {
+                  "kannabiDispatch": true
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "path": "$actor.char_obito_uchiha.teammate",
+                      "eq": true
+                    },
+                    {
+                      "path": "team.sensei.id",
+                      "eq": "char_minato_namikaze"
+                    }
+                  ]
+                },
+                "set": {
+                  "prompt": "At the briefing, Obito saves you a seat. The instructor asks why you should train together before the Grass offensive.",
+                  "choices": [
+                    {
+                      "id": "train",
+                      "label": "Ask Obito to pair with you",
+                      "passText": "Obito saves the drill map for your first practice.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_obito_uchiha": 4
+                      }
+                    },
+                    {
+                      "id": "record",
+                      "label": "Give the instructor your team assignment",
+                      "passText": "The training roster records your assignment.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_obito_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_confirm",
+            "prompt": "The office gives you a copy of the reinforcement orders. Obito asks where you should meet if the relief unit is called in.",
+            "choices": [
+              {
+                "id": "confirm",
+                "label": "Confirm the fallback with Obito",
+                "passText": "The relief orders now have a fallback contact.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "return",
+                "label": "Return the signed copy to the office",
+                "passText": "The office lists you on the signed support roster.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "During a spar, Obito leaves his flank open to cover a teammate. Your instructor wants to see whether you noticed.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask Obito why he broke formation in the spar",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Exploit the opening, then show him",
+                "passText": "Obito studies the mark on his sleeve and asks you to repeat the exchange.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The teammate he covered had counted on another signal. The instructor asks you to rehearse the handoff.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Test a new signal from the flank",
+                "passText": "Your teammate calls the move before Obito has to turn.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Repeat the drill with positions swapped",
+                "passText": "Obito sees what the flank looks like from the other side.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "The map shows Kannabi Bridge carrying supplies to the front. Obito asks what two taps should mean if the squad gets separated.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Try the signal with Obito out of sight",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Agree to mark the last safe position",
+                "passText": "He draws the mark on your glove so neither of you can mistake it.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Two taps sound like the regular recall from the far post. He asks whether to change their meaning.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Make two taps a request to stop and check",
+                "passText": "Obito repeats the signal back to you before deployment.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                },
+                "flags": {
+                  "obito.tap_signal": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Reserve two taps for a confirmed rendezvous",
+                "passText": "Obito writes the rendezvous next to the signal on the map.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "Your assignment puts you on the bridge operation. The briefing officer asks which duty you can carry if the unit splits.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check which team has relief at the crossing",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Take responsibility for the withdrawal",
+                "passText": "Your map now carries the rally point in your own hand.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The main squad can continue only if someone sends the second count back. The officer offers to name you in the order.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Accept the relief assignment",
+                "passText": "The clerk adds you to the authorized support roster.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Take the foldout map to the primary squad",
+                "passText": "The squad marks its contact point on your copy.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "A teammate is taken before the crossing. Obito breaks from the route. He looks back just once.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Follow Obito as far as the rendezvous",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Signal the squad before following",
+                "passText": "The answer comes from the ridge. Someone knows where you went.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Obito stops at a fork and asks who is covering the teammate’s last known position.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Keep the two of you together while you report back",
+                "passText": "The rendezvous remains staffed while your report reaches Kakashi.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Agree on the signal before looking for the teammate",
+                "passText": "Both of you know where to regroup if the route closes.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "Stone cracks above the rescue party. Through the dust you see a hand and hear a warning from the tunnel mouth.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check the opening with the rescue party",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "perception",
+                  "dc": 21
+                },
+                "failScene": "story_uncertain",
+                "passText": "You find where the returning pair can reach the approach.",
+                "failText": "The dust hides the returning pair. Obito calls once and waits for you to identify the voice."
+              },
+              {
+                "id": "b",
+                "label": "Brace the opening for the others",
+                "passText": "Two figures clear the opening before the dust swallows the passage.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The opening is narrowing. Obito calls the signal and asks which team still has room to turn.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Send the nearest teammate back for help",
+                "passText": "The signal passes to the waiting team before the path closes.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Keep the approach clear for the returning pair",
+                "passText": "The relief team reaches the approach without losing time to the column.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "The dust hides the returning pair. Obito calls once and waits for you to identify the voice.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Ask the relief team to repeat your agreed signal",
+                "passText": "The pair answers from a different place and the relief team sets a new rally.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Back away together and brief the search party",
+                "passText": "The search party gets both accounts before moving forward.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_bridge",
+            "prompt": "A last signal comes from the bridge approach while the main squad waits for the relief team. You can try to make room for a rescue or cover their withdrawal.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Engage the Iwa ambush squad",
+                "nextScene": "story_rescue",
+                "lossScene": "story_fallback",
+                "battle": {
+                  "name": "Iwa ambush squad",
+                  "rank": "A",
+                  "spar": false,
+                  "label": "Engage the Iwa ambush squad",
+                  "win": "You hold your ground against Iwa ambush squad.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "withdraw",
+                "label": "Cover the squad and relay the last position",
+                "passText": "The relief team records the signal. Obito’s rescue remains unconfirmed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "obito.tap_signal"
+                },
+                "set": {
+                  "prompt": "You hear the two taps you agreed on. Obito is calling for the squad to stop and check.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Acknowledge the two taps before giving orders",
+                      "nextScene": "story_rescue",
+                      "lossScene": "story_fallback",
+                      "battle": {
+                        "name": "Iwa ambush squad",
+                        "rank": "A",
+                        "spar": false,
+                        "label": "Engage the Iwa ambush squad",
+                        "win": "You hold your ground against Iwa ambush squad.",
+                        "loss": "You fall back and regroup."
+                      }
+                    },
+                    {
+                      "id": "fight",
+                      "label": "Engage the Iwa ambush squad",
+                      "nextScene": "story_rescue",
+                      "lossScene": "story_fallback",
+                      "battle": {
+                        "name": "Iwa ambush squad",
+                        "rank": "A",
+                        "spar": false,
+                        "label": "Engage the Iwa ambush squad",
+                        "win": "You hold your ground against Iwa ambush squad.",
+                        "loss": "You fall back and regroup."
+                      }
+                    },
+                    {
+                      "id": "withdraw",
+                      "label": "Cover the squad and relay the last position",
+                      "passText": "The relief team records the signal. Obito’s rescue remains unconfirmed.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_obito_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_rescue",
+            "prompt": "The raiding squad pulls back. You can reach the source of the signal before the near approach closes.",
+            "choices": [
+              {
+                "id": "rescue",
+                "label": "Answer Obito’s signal and bring him out",
+                "passText": "Obito is rescued and his return goes into the field report.",
+                "rewards": {
+                  "qc": 6,
+                  "xp": 175
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                },
+                "flags": {
+                  "world.bridge_rescue": true
+                }
+              },
+              {
+                "id": "relay",
+                "label": "Keep the route open for the search party",
+                "passText": "The search team takes your report. It cannot confirm Obito’s return yet.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_fallback",
+            "prompt": "You cannot clear the crossing. The relief team asks where the last signal came from.",
+            "choices": [
+              {
+                "id": "mark",
+                "label": "Give the relief team the last known position",
+                "passText": "The note goes with the relief team. Obito’s rescue remains unconfirmed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "squad",
+                "label": "Retreat with the squad and brief the clerk",
+                "passText": "Everyone at the rally point gives a separate account.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "At the field station, the clerk asks you to account for Obito’s movements. Parts of the official timeline are guesses.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask the clerk to open the field account",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Correct the times using the squad signals",
+                "passText": "The clerk leaves a gap where nobody could see inside the cave.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The clerk has drawn one line across everybody’s movements. Obito’s route and the relief route need separate witnesses.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Separate the routes in the official account",
+                "passText": "The main report identifies who can verify each crossing.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Give the rescue party a separate sealed record",
+                "passText": "The sealed witness list stays with the field station.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "The review board asks whether breaking formation for a captured teammate was justified. Your own conduct is under review too.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Answer the review board’s question about the split",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask why no rescue team was assigned",
+                "passText": "The board requests the original orders before giving its verdict.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The board reads the original order and asks who was still responsible for the captured teammate.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Submit the revised rescue protocol",
+                "passText": "The board adds a named rescue contact to the next dispatch.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the board to hear every survivor",
+                "passText": "The board schedules the full squad before it issues a conclusion.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_opening",
+            "prompt": "A new squad studies your account of Kannabi Bridge. One student asks why you kept a torn glove with the map.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Bring the glove to the squad’s drill",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Let the students plan a rescue of their own",
+                "passText": "The students draw a second route on the map. Nobody is left to search alone.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A trainee asks why it matters who gave the signal. Obito’s decision can be explained without guessing what he felt.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Let the trainee run the rescue handoff",
+                "passText": "The squad finishes with every runner accounted for.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Leave the glove with the map and your statement",
+                "passText": "The training room keeps both the object and a verified account.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_obito_uchiha": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

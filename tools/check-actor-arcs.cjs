@@ -22,7 +22,20 @@ ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendC
 const api=ctx._QUESTS_API;
 for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  const data=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));api.registerPack(k,data);
- const a=data.book[0],s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='chunin';s.villageStanding=80;s.npc[a.actorId]={mt:1,rel:60};s.team={sensei:{id:'char_minato_namikaze'},mates:[]};
+ const a=data.book[0];
+ for(const scenes of Object.values(a.authored)){
+   const ids=new Set(scenes.map(scene=>scene.id));
+   assert.equal(ids.size,scenes.length,k+' duplicate scene ids');
+   for(const scene of scenes){
+     assert(scene.prompt&&scene.choices.length,k+' empty scene');
+     for(const choices of [scene.choices,...(scene.variants||[]).map(variant=>variant.set.choices||[])]){
+       for(const choice of choices){
+         for(const dest of [choice.nextScene,choice.lossScene,choice.failScene].filter(Boolean))assert(ids.has(dest),k+' missing '+dest);
+       }
+     }
+   }
+ }
+ const s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='chunin';s.villageStanding=80;s.npc[a.actorId]={mt:1,rel:60};s.team={sensei:{id:'char_minato_namikaze'},mates:[]};
  const q=api.ensure(s);
  if(a.clan){
    const opening=api.allQuests().find(entry=>entry.id===k+'-1');
@@ -114,8 +127,21 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert(!api.accept(id,reload).ok,id+' should not repeat');
     continue;
   }
+
+  const def=api.getQuest(id);
+  assert(def.scenes[0].id.startsWith('story_'),id+' should open in an authored scene');
+  const current=(state=s)=>api.liveScene(def,state.quests.active[id],state);
+  const pick=(choice,state=s)=>{
+    const out=api.choose(id,choice,state);
+    assert(out.ok,id+' '+choice+' '+out.reason);
+    return out;
+  };
+  if(a.clan){
+    const outsider=JSON.parse(JSON.stringify(s));
+    outsider.clan='clan_senju';
+    assert.match(api.choose(id,current().choices[0].id,outsider).reason,/Uchiha clan/);
+  }
   if(id==='canon-minato_namikaze-6'){
-    const def=api.allQuests().find(entry=>entry.id===id);
     const actor='char_minato_namikaze';
     const cases={
       rescue:state=>{state.quests.flags['world.bridge_rescue']=true},
@@ -133,70 +159,73 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
       const copy=JSON.parse(JSON.stringify(s));
       Object.assign(copy,{team:null,family:[],early:{},villageStanding:40,npc:{[actor]:{mt:1,rel:10}}});
       arrange(copy);
-      for(const choice of ['self','wait'])assert(api.choose(id,choice,copy).ok);
-      const active=copy.quests.active[id];
-      const scene=api.liveScene(def,active,copy);
       const expected=def.contextRoutes.find(route=>route.id===name);
-      assert.equal(scene.contextRoute,name);
-      assert.equal(scene.choices[0].label,expected.choices[0]);
-      assert(api.choose(id,'a',copy).ok);
-      const loaded=JSON.parse(JSON.stringify(copy));
-      loaded.quests.flags['world.bridge_rescue']=true;
-      assert(api.choose(id,'private',loaded).ok);
-      const result=api.choose(id,'study',loaded);
-      assert(result.ok&&result.narrative.startsWith(expected.outcomes[0]));
+      assert.equal(current(copy).contextRoute,name);
+      assert.equal(current(copy).choices[0].label,expected.choices[0]);
+      const result=pick('a',copy);
+      assert(result.completed&&result.narrative.startsWith(expected.outcomes[0]));
+      assert.equal(copy.quests.resolved[id].contextRoute,name);
     }
   }
   if(id==='canon-kakashi_hatake-7'){
-    const scene=()=>api.liveScene(api.allQuests().find(d=>d.id===id),q.active[id],s).prompt;
-    assert.match(scene(),/no first-hand/);
-    q.resolved['canon-obito_uchiha-7']={status:'completed'};
-    assert.match(scene(),/never confirmed/);
+    assert.match(current().prompt,/Kakashi opens/);
+    q.resolved['canon-obito_uchiha-7']={status:'completed',year:59};
+    assert.match(current().prompt,/has your Kannabi report/);
     q.flags['world.bridge_rescue']=true;
-    assert.match(scene(),/rescue is confirmed/);
+    assert.match(current().prompt,/Obito made it home/);
     delete q.flags['world.bridge_rescue'];delete q.resolved['canon-obito_uchiha-7'];
   }
-  for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
-   if(key==='study'&&id==='canon-minato_namikaze-10'){
-     const denied=JSON.parse(JSON.stringify(s));
-     denied.rank='genin';
-     const result=api.choose(id,key,denied);
-     assert(result.ok&&result.completed);
-     assert(!denied.learned?.sg_ftg_core);
-   }
-   if(key==='study'){
-     for(const result of ['win','lose']){
-       const copy=JSON.parse(JSON.stringify(s)),active=copy.quests.active[id];
-       if(active.battles?.length)active.battles[0].result=result;
-       const done=api.choose(id,key,copy);
-       assert(done.ok&&done.completed,id+' resume '+done.reason);
-       const loaded=JSON.parse(JSON.stringify(copy));
-       api.ensure(loaded);
-       const credits=loaded.qCredits;
-       assert(!api.choose(id,key,loaded).ok);
-       assert.equal(loaded.qCredits,credits);
-       if(id==='canon-obito_uchiha-7'||id==='canon-tobirama_senju-10'){
-         assert.equal(loaded.saved?.[a.actorId]!=null,result==='win',id);
-         assert.equal(/was rescued|survived the ambush/.test(done.narrative),result==='win');
-       }
-       if(id==='canon-fugaku_uchiha-10')assert(loaded.arc.f.uchihaSafe);
-     }
-   }
-   if(key==='self'&&a.clan){
-     const outsider=JSON.parse(JSON.stringify(s));
-     outsider.clan='clan_senju';
-     assert.match(api.choose(id,key,outsider).reason,/Uchiha clan/);
-   }
-   const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
+  if(id==='canon-minato_namikaze-10'){
+    const denied=JSON.parse(JSON.stringify(s));
+    denied.rank='genin';
+    assert(!api.choose(id,'request',denied).ok);
+    assert(pick('teach',denied).completed);
+    assert(!denied.learned?.sg_ftg_core);
   }
+  if(id==='canon-obito_uchiha-1'){
+    const support=JSON.parse(JSON.stringify(s));
+    support.team=null;
+    pick('dispatch',support);
+    assert(pick('confirm',support).completed);
+    assert(support.quests.flags.kannabiDispatch);
+  }
+  if(id==='canon-obito_uchiha-7'||id==='canon-tobirama_senju-10'){
+    for(const won of [true,false]){
+      const copy=JSON.parse(JSON.stringify(s));
+      const battle=current(copy).choices.find(option=>option.battle);
+      copy.quests.active[id].sceneId=won?battle.nextScene:battle.lossScene;
+      assert(pick(current(copy).choices[0].id,copy).completed);
+      assert.equal(copy.saved?.[a.actorId]!=null,won,id);
+    }
+  }
+  const openingCheck=current().choices.find(choice=>choice.check&&choice.failScene);
+  if(openingCheck){
+    const lower=JSON.parse(JSON.stringify(s)),higher=JSON.parse(JSON.stringify(s));
+    lower.stats[openingCheck.check.stat]=0;
+    higher.stats[openingCheck.check.stat]=openingCheck.check.dc;
+    assert.equal(pick(openingCheck.id,lower).nextScene,openingCheck.failScene);
+    assert.equal(pick(openingCheck.id,higher).nextScene,openingCheck.nextScene);
+    assert.notEqual(current(lower).prompt,current(higher).prompt);
+    assert(pick(current(lower).choices[0].id,lower).completed);
+  }
+  let moves=0;
+  while(q.active[id]&&moves++<12){
+    const stage=current();
+    assert(stage&&!stage.reason,id+' '+stage?.reason);
+    const chosen=stage.choices[0];
+    assert(chosen,id+' has no playable choice');
+    pick(chosen.id);
+  }
+  assert(q.resolved[id],id+' did not finish');
+  if(data.fights[id])assert.equal(q.resolved[id].battles.length,1,id);
   if(id==='canon-minato_namikaze-10'){
     assert.equal(s.learned.sg_ftg_mark,1);
     assert.equal(s.learned.sg_ftg_core,1);
-    const reloaded=JSON.parse(JSON.stringify(s));
-    assert(!api.choose(id,'study',reloaded).ok);
-    assert.equal(reloaded.learned.sg_ftg_core,1);
   }
-  assert(q.resolved[id]);if(data.fights[id])assert.equal(q.resolved[id].battles.length,1);
+  if(id==='canon-fugaku_uchiha-10')assert.equal(s.arc.f.uchihaSafe,1);
+  const loaded=JSON.parse(JSON.stringify(s)),credits=loaded.qCredits;
+  assert(!api.accept(id,loaded).ok,id+' should not repeat');
+  assert.equal(loaded.qCredits,credits);
  }
  console.log(k,'finished');
 }

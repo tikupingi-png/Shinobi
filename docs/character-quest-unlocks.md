@@ -29,7 +29,25 @@ Each quest has its own scene sequence. Going straight to the instructor, staying
 
 Ages use Shindai's timeline and are checked alongside the player's age, rank, village and prior quests. The quest engine supports age conditions for character-specific choices.
 
-The other character packs continue to use their existing scenes. Itachi's authored layout applies when a chapter starts. A saved chapter already using the previous scene IDs can finish its existing route.
+## Authored quest flows
+
+All ten current lead characters have age-gated quests. The eight packs previously using the common layout now open their authored scenes. Itachi retains his authored arc, and Shisui retains his existing hand-written arc with a corrected awakening branch.
+
+| Lead | Example of a quest with an alternate objective or lasting outcome |
+| --- | --- |
+| Minato | Kannabi Dispatch adapts to ten roles and world states. Qualified shinobi can ask Minato to teach Flying Raijin at the marking board. |
+| Kakashi | The Blind Side has a spar, a noncombat observation option, and separate win and loss follow-ups. The Bridge File checks the player's Kannabi involvement. |
+| Obito | Support players obtain orders before joining. At Kannabi Bridge, a real battle win opens a rescue choice that updates Obito's survival. |
+| Tobirama | The treaty observer decision can supply both reports after the attack. The final escort fight can open an alternate survival outcome. |
+| Fugaku | The police arcs require Uchiha membership. A diplomatic route can produce a signed stand-down with enough bond and village standing. |
+| Kitsuchi | The column's verified roster changes who you can assign at the last banner. Twilight Crossing reacts to the result of the fight. |
+| Hanzō | Decisions about the civilian relief road and evacuees affect which records reach the Rain command. The clash with the three Leaf fighters is told from the Rain side. |
+| Killer B | The rhythm spar has its own win and loss scenes. The Cloud handoff signal can be used again when the Yellow Flash appears. |
+| Shisui | The Cedar Glade awakening checks the player's own eligible ancestry and bloodline, with a matching counter route or a non-bloodline fallback. |
+
+The journal lists the lead's current age and the chapter's allowed range. Age windows use the game's timeline. A chapter already in progress on the old layout can still finish using its stored scene IDs, subject to the live actor, territory and time rules.
+
+Canon references for Kannabi Bridge and the Cloud encounter are the [official Obito column](https://naruto-official.com/en/news/01_1706) and [official Minato column](https://naruto-official.com/en/news/01_1517). Player decisions and divergent outcomes are authored for Shindai.
 
 Canon references for Itachi's relationship with Shisui and the Uchiha crisis are the [official Itachi column](https://naruto-official.com/en/news/01_1814) and the [official Shisui column](https://naruto-official.com/en/news/01_1625). The player choices and what-if outcomes are original to Shindai.
 

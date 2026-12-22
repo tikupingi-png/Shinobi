@@ -107,7 +107,759 @@
         69
       ],
       "war": null,
-      "clan": "clan_uchiha"
+      "clan": "clan_uchiha",
+      "targetAges": [
+        [
+          32,
+          35
+        ],
+        [
+          32,
+          35
+        ],
+        [
+          33,
+          36
+        ],
+        [
+          34,
+          37
+        ],
+        [
+          35,
+          38
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          37,
+          40
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          39,
+          40
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "After the attack, the council orders the Uchiha to move. Fugaku unfolds a map of the village. Your old street ends at the edge of the paper.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Walk the relocation boundary with Fugaku",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask for the security order in writing",
+                "passText": "Fugaku finds the order has no end date. He circles the blank line.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A row of houses sits outside both versions of the patrol boundary. Residents want to know who will respond at night.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Add the row to the clan’s night roster",
+                "passText": "Fugaku assigns a patrol until the council decides.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the village office to sign temporary coverage",
+                "passText": "Residents receive a written answer from both offices.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "At the hearing, an elder asks why the police never joined the fight against the fox. Fugaku looks to you before breaking the seal on his orders.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Compare the order timestamps in the attack hearing",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Call the civilians who were evacuated",
+                "passText": "The survivors remember the hands that lifted them out of the rubble.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A copy of the recall reached headquarters earlier than the outpost. The hearing wants one time for all officers.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "File arrival times for both offices",
+                "passText": "The hearing records when each post was notified.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the night watch to explain the delay",
+                "passText": "The watch gives a separate statement that preserves both times.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "The new district has one road in. Fugaku asks whether its first watch should answer to the police or to the village command.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check the posts with the families moving in",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Keep the watch under clan command",
+                "passText": "The gate runs smoothly. Outside the district, rumors of a private army spread.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The recorded entrance is across a crowded courtyard. Residents ask whether the police will use their street.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Assign a neighborhood officer to the courtyard",
+                "passText": "Families receive a name and a way to contact the watch.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                },
+                "flags": {
+                  "fugaku.neighborhood_watch": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Agree to a joint patrol and post the times",
+                "passText": "Both patrols share one schedule at the gate.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "A masked observer retreats when you look up from the courtyard. Fugaku has counted three shifts of surveillance over the same roof.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Follow the shift logs instead of the observer",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "intelligence",
+                  "dc": 24
+                },
+                "failScene": "story_uncertain",
+                "passText": "You identify the patrol entry without a relief signature.",
+                "failText": "The surveillance logs are incomplete. Fugaku can authorize a different approach through the police office."
+              },
+              {
+                "id": "b",
+                "label": "Show the patrol schedule to the clan",
+                "passText": "The room falls silent when the families realize how long they have been watched.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The logs show a patrol without a relief signature. Fugaku can refer it to the Hokage or open a police inquiry.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "File the unsigned shift through police channels",
+                "passText": "The police preserve the log and begin a review.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Request a joint inquiry with the village",
+                "passText": "Both offices receive the same surveillance record.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "The surveillance logs are incomplete. Fugaku can authorize a different approach through the police office.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Ask the precinct to recover the original ledgers",
+                "passText": "The precinct opens an evidence file and issues a request for the original pages.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Interview the named patrol officer",
+                "passText": "The officer gives a signed statement without speculating about the observer.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "At a police briefing, Fugaku points to the vacant council chair. An officer says the village only wants the clan to enforce decisions it cannot make.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Invite the precinct officers to explain the vacant seat",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask for authority to review arrests",
+                "passText": "The officers welcome the proposal. The elders fear losing control of the police.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The officers agree on the problem but disagree over who should speak for the district.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Ask residents to select a delegate alongside the police",
+                "passText": "The precinct sends two nominations with distinct responsibilities.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask Fugaku to present the complaint with signatures attached",
+                "passText": "Fugaku submits the shared complaint.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "Beneath the shrine, clan members begin counting how many shinobi could take the tower. Fugaku asks you to address them before the count is finished.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask the elders to record a proposal before any vote",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask what happens after the tower falls",
+                "passText": "No one agrees on who would govern at dawn. Fugaku closes the meeting without a vote.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "One elder wants a timetable and another wants a named negotiator. Neither will agree to a show of hands in the shrine.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Put negotiating authority to a recorded vote",
+                "passText": "The council receives a mandate and a named negotiator.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Adjourn until every district is represented",
+                "passText": "The meeting ends without a mobilization vote.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "The clan wants its ANBU members to report every order they receive. Village command wants a list of everyone who attended the meeting. Fugaku places both demands beside you.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask who may see the two lists",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Offer a sealed account of the grievances",
+                "passText": "The Hokage now knows what the clan wants. The hardliners know someone spoke.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The clan demand names ANBU members and the village demand names families. Each office wants a copy.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Propose a sealed review of both requests",
+                "passText": "A reviewer can compare the demands and protect the names.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Return both requests with the privacy objection signed",
+                "passText": "The offices receive the same objection.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "A police deployment map puts every squad near the tower at sunrise. Fugaku has yet to sign it. He asks what you would put in its place.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Replace the sunrise plan with a named roster",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Hold the squads inside the district",
+                "passText": "The tower stays clear. The council mistakes the sudden silence for mobilization.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "fugaku.neighborhood_watch"
+                },
+                "set": {
+                  "prompt": "Your neighborhood officers ask what the sunrise deployment will mean for their residential posts.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Keep the neighborhood posts on the replacement roster",
+                      "passText": "The district keeps the officers residents know. Fugaku files the replacement plan.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_fugaku_uchiha": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Replace the sunrise plan with a named roster",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Hold the squads inside the district",
+                      "passText": "The tower stays clear. The council mistakes the sudden silence for mobilization.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_fugaku_uchiha": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The unsigned map would leave the residential gates unattended. Fugaku asks which civilian posts need a captain.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Assign officers to residential coverage first",
+                "passText": "The roster keeps the gates covered and leaves the tower unassigned.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Send the replacement plan to the council for a joint review",
+                "passText": "Both offices read the replacement before anyone mobilizes.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_audience",
+            "prompt": "The Hokage offers an audience before dawn. Fugaku asks how you will keep the terms on the record. A masked provocateur waits beyond the precinct.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Engage the Masked provocateur",
+                "nextScene": "story_secure",
+                "lossScene": "story_delay",
+                "battle": {
+                  "name": "Masked provocateur",
+                  "rank": "A",
+                  "spar": false,
+                  "label": "Engage the Masked provocateur",
+                  "win": "You hold your ground against Masked provocateur.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "representative",
+                "label": "Send a police delegate through the front office",
+                "nextScene": "story_delegate"
+              }
+            ]
+          },
+          {
+            "id": "story_secure",
+            "prompt": "The provocateur withdraws. You can deliver the invitation before either delegation calls off the meeting.",
+            "choices": [
+              {
+                "id": "witness",
+                "label": "Walk the invitation to the Hokage with a witness",
+                "passText": "The front office records both names and the terms.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "return",
+                "label": "Return the signed invitation to Fugaku",
+                "passText": "Fugaku brings the invitation to the clan council.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_delay",
+            "prompt": "The audience is delayed. Fugaku asks whether to put the terms in writing while the office reopens.",
+            "choices": [
+              {
+                "id": "write",
+                "label": "Write the vote and its terms in the police ledger",
+                "passText": "The police ledger keeps a public copy of the terms.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "hold",
+                "label": "Ask for a second appointment",
+                "passText": "The clerk schedules a hearing before the watch changes.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_delegate",
+            "prompt": "The receptionist has a joint copy ready if the delegate will countersign for the precinct.",
+            "choices": [
+              {
+                "id": "sign",
+                "label": "Countersign as the police witness",
+                "passText": "The invitation is entered in both ledgers.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              },
+              {
+                "id": "copy",
+                "label": "Ask each office to keep its own signed copy",
+                "passText": "Both offices receive matching versions.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_terms",
+            "prompt": "Fugaku will sign a stand-down if the village agrees to end surveillance at the same hour the police orders are withdrawn.",
+            "choices": [
+              {
+                "id": "stand_down",
+                "label": "Sponsor a simultaneous stand-down",
+                "nextScene": "story_accord",
+                "when": {
+                  "all": [
+                    {
+                      "path": "$actor.char_fugaku_uchiha.bond",
+                      "gte": 50
+                    },
+                    {
+                      "path": "villageStanding",
+                      "gte": 60
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "witness",
+                "label": "Protect the witnesses and preserve the terms",
+                "passText": "The witnesses are safe. The two sides have yet to reach an accord.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_accord",
+            "prompt": "The two delegations have identical timetables. The police clerk asks whether to send them to both offices at once.",
+            "choices": [
+              {
+                "id": "register",
+                "label": "Register both signatures and notify the watch",
+                "passText": "The stand-down takes effect and the coup is prevented.",
+                "rewards": {
+                  "qc": 9,
+                  "xp": 240
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                },
+                "flags": {
+                  "world.uchiha_accord": true
+                }
+              },
+              {
+                "id": "review",
+                "label": "Hold the signatures until both delegations check them",
+                "passText": "The proposals remain on the table. The conflict is unresolved.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_fugaku_uchiha": 4
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

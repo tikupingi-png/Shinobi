@@ -106,7 +106,721 @@
         58,
         58
       ],
-      "war": "ww3"
+      "war": "ww3",
+      "targetAges": [
+        [
+          15,
+          17
+        ],
+        [
+          15,
+          17
+        ],
+        [
+          16,
+          18
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          17,
+          20
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          18,
+          20
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "A and B are drilling their handoff before the Cloud deployment. B leaves a gap in his rhythm and points at you. Where do you fit?",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Try the handoff with A and B",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Call out A’s changes of pace",
+                "passText": "A changes direction twice. Your second warning reaches B in time.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "B stops the drill and asks you to leave space for A’s reply in the rhythm.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Give A a distinct answer signal",
+                "passText": "The three of you can hear whose move comes next.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                },
+                "flags": {
+                  "bee.handoff_signal": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have B lead the count and answer at the empty beat",
+                "passText": "B repeats the beat until the whole squad hears its place.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_verse",
+            "prompt": "B challenges you to keep count as he changes the verse and the movement drill. A watches from the rail.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Spar with B",
+                "nextScene": "story_match",
+                "lossScene": "story_miss",
+                "battle": {
+                  "name": "Killer B",
+                  "rank": "B",
+                  "spar": true,
+                  "label": "Spar with B",
+                  "win": "You hold your ground against Killer B.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "watch",
+                "label": "Stand beside A and call the count",
+                "passText": "A corrects your count and B gives you the next practice verse.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_match",
+            "prompt": "You keep the verse through the final exchange. B asks which line warned you of the change.",
+            "choices": [
+              {
+                "id": "explain",
+                "label": "Explain the moment you heard the change",
+                "passText": "B agrees to let you call that signal on the next drill.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "reverse",
+                "label": "Trade roles for a slow round",
+                "passText": "You write your own drill and B follows it.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_miss",
+            "prompt": "The rhythm shifts before you notice. B restarts the phrase slowly enough for you to hear the break.",
+            "choices": [
+              {
+                "id": "repeat",
+                "label": "Repeat the missed line with him",
+                "passText": "You catch the break on the next slow round.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "ask",
+                "label": "Ask A to call the beat from the rail",
+                "passText": "A calls the count while you watch B’s footwork.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "The Third War reaches your sector. Command assigns you to record how Leaf shinobi keep appearing behind Cloud lines. B wants you close enough to hear his signal.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Read the arrival reports aloud with B",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Observe from the ridge",
+                "passText": "From above you see the same three-pronged kunai at two abandoned positions.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Two squads describe the same Leaf shinobi at stations too far apart for the reports to fit the march schedule.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Keep the exact time beside each witness",
+                "passText": "B gives the commander a timeline with the disputed gap marked.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Send a messenger to confirm both times",
+                "passText": "The messenger brings two signed times back instead of an estimate.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "A Leaf patrol pulls back. B spots a seal on a kunai buried beside the Cloud rally point. The wounded are already gathering there.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Tell the wounded escort what B spotted",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "chakra_control",
+                  "dc": 23
+                },
+                "failScene": "story_uncertain",
+                "passText": "You identify a marking without disturbing the rally point.",
+                "failText": "The marking is unfamiliar. B asks you to decide what to tell the wounded escort before it reaches the post."
+              },
+              {
+                "id": "b",
+                "label": "Halt the column and show A the seal",
+                "passText": "A stops the advance. A Leaf shinobi appears beside the kunai and vanishes again.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The rally marker has a foreign seal beside it. One medic still expects a late returning squad there.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Move the rally post and warn the late squad",
+                "passText": "The medics relocate and the late team has the updated signal.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Hold the wounded back while the guard checks the marker",
+                "passText": "The guard confirms which marker the escort should use.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "The marking is unfamiliar. B asks you to decide what to tell the wounded escort before it reaches the post.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Move the rally point and log the marker as unverified",
+                "passText": "B confirms a fresh signal for the new post.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Send a second shinobi to verify the marker before the escort moves",
+                "passText": "The escort waits in a cleared staging area until the scout checks in.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "A insists he can catch the Leaf shinobi on his next appearance. B asks you quietly whether to follow A or stay with the squad.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask B what A expects on the next appearance",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Keep B beside you until A signals",
+                "passText": "B holds beside you, counting every breath until A lifts his hand.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A has ordered a charge. B needs one person to relay orders if the charge leaves the squad waiting.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Volunteer to stay on the relay",
+                "passText": "B agrees how to reach you if he has to break off.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have A designate a relief caller before leaving",
+                "passText": "A names a caller the squad can hear from the ridge.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "A launches himself at the Yellow Flash. Minato disappears as a marked kunai spins past A’s shoulder. B is already moving. You have time for one warning.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Wait for B’s warning before passing the order",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Warn B to guard his own back",
+                "passText": "B twists as he covers A. He catches sight of the seal on his own tentacle.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A moves past the marker as Minato vanishes. B sees a second point that the Cloud line cannot see.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Order the line to hold for B’s signal",
+                "passText": "The line hears a clear hold instead of guessing at B’s movement.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Call A back to the rally point",
+                "passText": "A hears the recall and knows where the squad can regroup.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "Minato reappears behind B. B has a blade ready, but the Cloud line mistakes the sudden silence for an order to charge.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Watch B’s signal from the front of the line",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Move beside B and offer him a way out",
+                "passText": "B sees the gap you leave him. He holds his ground by choice.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "bee.handoff_signal"
+                },
+                "set": {
+                  "prompt": "A gives the answer signal you established in the first drill. You can relay it to the Cloud line before the standoff breaks.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Relay A’s answer signal to the line",
+                      "passText": "The line recognizes the hold without needing B to look away.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_killer_b": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Watch B’s signal from the front of the line",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Move beside B and offer him a way out",
+                      "passText": "B sees the gap you leave him. He holds his ground by choice.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_killer_b": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "B and Minato have stopped at close range. The line behind you has already started to move.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Call the hold using B’s rhythm",
+                "passText": "The front two squads repeat the hold until everyone hears.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the relay to confirm before anyone advances",
+                "passText": "A second officer calls the order and the squads stay in place.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "Neither fighter can move without exposing himself. A looks ready to break the standoff. B meets your eye and gives the smallest shake of his head.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Repeat B’s signal back to A",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask A to secure the wounded first",
+                "passText": "A turns to the injured. By the time he looks back, the Yellow Flash is gone.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A wants to move before the standoff breaks. B is asking for enough space to retreat without forcing the issue.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Make an opening for both Cloud fighters to withdraw",
+                "passText": "A reaches the ridge with B and the squad remains together.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask A to signal a mutual pause",
+                "passText": "Both sides get time to separate without a new charge.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "Cloud command asks how B anticipated the second landing. B lets you answer. Naming the mark could help other squads, but the report will circulate beyond your unit.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Bring B the two versions of the encounter report",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Give the details to A and B in confidence",
+                "passText": "A seals the report. B admits he had been waiting to see who you would trust.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The short version explains the second landing. The long version names every witness and their role.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Circulate the short version to the other squads",
+                "passText": "Other squads can learn from the encounter without exposing the witnesses.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Seal the full version with the unit commander",
+                "passText": "Cloud keeps the exact account for authorized review.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_opening",
+            "prompt": "Back at the training rail, B starts the verse from your first drill. This time he leaves the final line to you. The next Cloud squad is listening.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Let the next squad try the final beat",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask B to keep you as his sparring partner",
+                "passText": "B clears a place beside him. When A charges, you hear the opening before you see it.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The new runners wait for B to call the ending. He gestures for your answer instead.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Hand the last beat to the new relay runner",
+                "passText": "The next squad learns how to take over the signal.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_killer_b": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Add the hold signal from the ridge",
+                "passText": "The drill now teaches the squad when to stop as well as when to move.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_killer_b": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

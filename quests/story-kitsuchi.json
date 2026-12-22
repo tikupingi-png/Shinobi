@@ -106,7 +106,712 @@
         59,
         59
       ],
-      "war": "ww3"
+      "war": "ww3",
+      "targetAges": [
+        [
+          27,
+          29
+        ],
+        [
+          27,
+          29
+        ],
+        [
+          27,
+          29
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          30,
+          31
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "Ōnoki and Kitsuchi have ordered the advance on Kannabi. Kitsuchi asks you where the first Stone squads should stop.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Scout two stopping points with Kitsuchi",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "March straight to the bridge approach",
+                "passText": "The vanguard reaches the gorge before the supply column catches up.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The ridge has room for a guard and the lower camp has room for the column. Only the ridge can see both sides arriving.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Place a signal post on the ridge",
+                "passText": "The first squad confirms arrival without halting the column.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Stop the column at the camp and send one runner",
+                "passText": "The rear keeps moving while the runner reports to the ridge.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "Kitsuchi studies the marching column from the ridge. A thousand shinobi depend on one crossing, and the rear of the column is still out of sight.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Count the rear platoons before the road turns",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Send the first supplies across",
+                "passText": "The far bank gets its supplies. The escort is split across the gorge.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Two supply parties have the same roster mark. Kitsuchi wants a count that cannot double them.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Read the counts back to each party",
+                "passText": "A duplicate disappears from the ledger.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                },
+                "flags": {
+                  "kitsuchi.verified_column": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Assign a rear officer to make the handoff",
+                "passText": "The column proceeds at the rear officer’s signal.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_opening",
+            "prompt": "Leaf shinobi contest the heights above the road. Kitsuchi takes the field and signals for your squad to move.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check where Kitsuchi’s signal can be seen",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Stay below to cover the column",
+                "passText": "Your squad takes the brunt of the barrage. The column keeps moving.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The forward party is hidden from the supply road. The signal will reach the heights or the road unaided, but not both.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Relay it through a guard post",
+                "passText": "Both parties acknowledge the order before moving.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have the column hold while the forward team checks in",
+                "passText": "The road remains clear while the heights report back.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "Word reaches the pass that Minato has broken through another Stone formation. Kitsuchi wants to know how much of the reserve you can spare.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask who witnessed the Yellow Flash’s arrival",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Keep the reserve at Kannabi",
+                "passText": "The crossing stays guarded. A request for relief goes unanswered.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Two scouts describe different positions. Kitsuchi needs to decide whether the reserve should keep moving.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Keep the reserve behind the verified line",
+                "passText": "The reserve holds while a scout checks the gap.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Send a messenger to correct the old position",
+                "passText": "Command sees the disagreement and delays its order.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "Scouts report a Leaf team moving behind Iwa’s front. Kitsuchi draws a line between their last position and Kannabi Bridge.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Compare the scout reports with the supply ledger",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Warn the bridge guard immediately",
+                "passText": "The bridge guard closes the approach, trapping the supply column on the road.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "One sighting predates the last verified crossing by an hour. Kitsuchi has two areas to check with one relief squad.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Keep the relief squad on the supply route",
+                "passText": "The column gets a reliable escort while scouts check the sighting.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Request a fresh scout report before moving the squad",
+                "passText": "The scout confirms a new position before anyone is withdrawn.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "Stone shinobi have taken Rin. The patrol expects her teammates to come for her. Kitsuchi asks how many defenders should leave the crossing.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask who is responsible for Rin’s custody",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Reinforce the patrol holding Rin",
+                "passText": "The patrol gains an escort, but the bridge watch loses its relief.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The patrol has not named a relief team at the crossing. Kitsuchi asks you to leave a written custody record if he sends defenders away.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Leave the crossing guard in place and record the custody handoff",
+                "passText": "The guard stays on the road and command learns who holds the captive.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Put a courier in charge of the custody record",
+                "passText": "The courier delivers the report before the defenders change posts.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_opening",
+            "prompt": "The fighting around the captive draws more Stone shinobi off the road. Kitsuchi points to the gap opening beside the supply column.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check which supply wagons still have a guard",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Cover the gap with your own squad",
+                "passText": "You hold the road while the pursuit continues out of sight.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The rear wagons are closer to the rescue fight than their own guard. The leading team can cover one position.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Move the wagons back from the split",
+                "passText": "The rear joins the main column before the guard moves.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Ask the leading team to wait for relief",
+                "passText": "The full column reaches the road together.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_crossing",
+            "prompt": "The vanguard stalls at the twilight crossing. Kitsuchi needs to know whether the rest of the column can safely follow.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Engage the Leaf raiding party",
+                "nextScene": "story_reach",
+                "lossScene": "story_fall_back",
+                "battle": {
+                  "name": "Leaf raiding party",
+                  "rank": "A",
+                  "spar": false,
+                  "label": "Engage the Leaf raiding party",
+                  "win": "You hold your ground against Leaf raiding party.",
+                  "loss": "You fall back and regroup."
+                }
+              },
+              {
+                "id": "halt",
+                "label": "Halt the column and mark the last confirmed position",
+                "passText": "The main column keeps its route home while the scouts check the vanguard.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_reach",
+            "prompt": "The opposing patrol gives way. The vanguard can report from the far bank before the column commits.",
+            "choices": [
+              {
+                "id": "count",
+                "label": "Hold the column until the vanguard calls its count",
+                "passText": "Both banks report before moving the supplies.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                },
+                "flags": {
+                  "kitsuchi.crossing_count": true
+                }
+              },
+              {
+                "id": "resupply",
+                "label": "Move the medical wagons up first",
+                "passText": "The vanguard receives supplies and the rest of the wagons hold.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_fall_back",
+            "prompt": "The vanguard loses the approach. Kitsuchi needs the reserve to know where to regroup.",
+            "choices": [
+              {
+                "id": "send",
+                "label": "Send the fallback signal through the relief officer",
+                "passText": "The reserve reaches the rendezvous without committing to the far bank.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "A flash cuts through the gorge. The bridge guard stops answering. Kitsuchi must decide whether to risk the reserve before he knows if the crossing still stands.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Check which signals the far bank can still answer",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "perception",
+                  "dc": 24
+                },
+                "failScene": "story_uncertain",
+                "passText": "You confirm which scheduled bridge signal failed.",
+                "failText": "The far bank is out of sight and two commands arrive under the reserve’s name. Kitsuchi needs the correct recipient verified."
+              },
+              {
+                "id": "b",
+                "label": "Keep the reserve on the near bank",
+                "passText": "The reserve holds its ground. No supplies reach the far bank.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A scout brings back a broken roster board. You know only that the last scheduled contact did not answer.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Send a witness to confirm the bridge’s condition",
+                "passText": "The witness’s report decides which routes the column can use.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Withdraw the reserve before confirming the crossing",
+                "passText": "The reserve returns on the known road and the crossing stays unconfirmed.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "The far bank is out of sight and two commands arrive under the reserve’s name. Kitsuchi needs the correct recipient verified.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Hold the reserve and get the command office to countersign",
+                "passText": "Command corrects one recipient before the reserve moves.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Send a relay to report the bridge as unverified",
+                "passText": "The column keeps a marked withdrawal route while the scouts check.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_opening",
+            "prompt": "Both armies stop as Kitsuchi steps between the lines to challenge the Leaf champion. He leaves you in command of the Stone column. Whatever happens in the duel, your orders will decide who stays.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Call the roster before accepting command",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Hold the approach until Kitsuchi returns",
+                "passText": "The Stone banner stays above the road. The column waits for the signal to move.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "kitsuchi.verified_column"
+                },
+                "set": {
+                  "prompt": "You have the checked roster from the advance. Kitsuchi asks you to call each party by its route as he prepares to leave his post.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Hand the verified roster to the reserve and confirm the groups",
+                      "passText": "Every counted party gets a designated rally point before Kitsuchi leaves.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_kitsuchi": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Call the roster before accepting command",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Hold the approach until Kitsuchi returns",
+                      "passText": "The Stone banner stays above the road. The column waits for the signal to move.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_kitsuchi": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Kitsuchi has stepped out to face the opposing champion. Some squads want to follow. Others need a route home.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Order the column to withdraw in counted groups",
+                "passText": "Kitsuchi returns to an organized column and a complete roster.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kitsuchi": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Hold at the agreed rendezvous until both leaders return",
+                "passText": "The column keeps its position without crossing into the duel.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kitsuchi": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {

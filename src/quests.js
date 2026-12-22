@@ -185,6 +185,8 @@
     d.village='village_konoha';
     d.yearMin=Math.max(d.yearMin,[0,62,62,63,63,65,66,67,67,68,69][step]);
     d.yearMax=70;
+    const born=step>=9?57:52;
+    d.targetAge=[d.yearMin-born,(step>=9?70:69)-born];
     if([3,5].includes(step)){
       d.when={after:{id:d.requiresQuest,min:1}};
       d.waitReason='Let one year pass after the previous chapter.';
@@ -557,7 +559,8 @@
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
     if(age!=null&&age<0)return 'This character has not been born yet.';
-    if(def.targetAge&&age!=null){
+    const legacyInProgress=act&&def.scenes[0].id.startsWith('story_')&&!String(act.sceneId||'').startsWith('story_');
+    if(def.targetAge&&age!=null&&!legacyInProgress){
       const [min,max]=def.targetAge;
       if(age<min||age>max)return 'This chapter requires its lead to be age '+min+'–'+max+'.';
     }
@@ -639,7 +642,7 @@
       : def.contextRoutes.find(entry=>matches(entry.when,s));
     if(!route)return scene;
     if(scene.id==='lead'||scene.id==='route')return {...scene,prompt:route.prompt};
-    if(scene.id==='decision'){
+    if(scene.id==='decision'||scene.useContextRoutes){
       const choices=scene.choices.map(choice=>{
         const i=choice.id==='a'?0:choice.id==='b'?1:-1;
         return i<0?choice:{...choice,label:route.choices[i],passText:route.outcomes[i]};
@@ -1038,7 +1041,8 @@
       if(def.portrait){friend.mt=friend.mt||{how:'shared mission',y:(s.by??62)+s.age};friend.rel=actorInfo(def.storyActor,s).bond;}
       else friend.storyName=def.storyName;
     }
-    if(ch.nextScene&&!def.scenes.some(x=>x.id===ch.nextScene))return {ok:false,reason:'Missing next scene.'};
+    if([ch.nextScene,ch.failScene].some(id=>id&&!def.scenes.some(scene=>scene.id===id)))
+      return {ok:false,reason:'Missing next scene.'};
     if(questId==='WS-PACT'&&!canDecidePact(s))return {ok:false,reason:'The charter has closed. Abandon this quest.'};
     if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]){
       return { ok: false, reason: 'Requires awakening ' + ch.requiresAwakening };
@@ -1139,8 +1143,9 @@
     if(ch.triggersAwakening==='AWK-01'&&!naturalSharingan(s))
       narrative=awkRes?.mode==='bloodline'?'Your own bloodline answers as the squad regroups.':'You steady your footing and signal Shisui to regroup.';
     if(flagsToSet?.['arc.shisui.eye_entrusted'])narrative+=' Shisui’s story ends here. His left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.';
-    if(ch.nextScene){
-      act.sceneId = ch.nextScene;
+    const nextScene=passed?ch.nextScene:(ch.failScene||ch.nextScene);
+    if(nextScene){
+      act.sceneId = nextScene;
     } else {
       completed = true;
       if(questId==='WS-PACT' && ch.id==='independent'){
@@ -1156,6 +1161,7 @@
         year: y,
         age: s.age || 0,
         contextRoute: act.contextRoute,
+        outcome: narrative,
         summary: (def.title + ' — ' + narrative).slice(0, 140),
         count: prevCount + 1
       };

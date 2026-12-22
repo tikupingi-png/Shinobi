@@ -105,7 +105,757 @@
           "He hands you the whistle and takes the slowest position.",
           "The class debates the delay until someone finally asks who came home."
         ]
-      ]
+      ],
+      "targetAges": [
+        [
+          11,
+          13
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          12,
+          14
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          14,
+          21
+        ],
+        [
+          15,
+          21
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_opening",
+            "prompt": "Kakashi returns your field report. One minute is missing between the recall and the head count. He has circled it twice.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Read the shift record with the runner",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Reconstruct the gap with the sentry",
+                "passText": "The sentry remembers a second whistle. Kakashi asks who blew it.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The shift record has a relief mark without a time. Kakashi asks whether the report should distinguish the rescue wait from the administrative delay.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Record the reasons separately",
+                "passText": "The clerk can tell what was deliberate and what was missed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Find a second witness to the handoff",
+                "passText": "The gate sentry verifies the gap before you sign.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_opening",
+            "prompt": "A second squad uses the same recall. Kakashi gives you until sunset to prove the signals can be confused.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Try both whistles from the far post",
+                "nextScene": "story_follow",
+                "check": {
+                  "stat": "perception",
+                  "dc": 23
+                },
+                "failScene": "story_uncertain",
+                "passText": "From the far post, you hear the two signals overlap.",
+                "failText": "You cannot reliably tell the calls apart from this end of the wall. Kakashi asks you to set up a better test."
+              },
+              {
+                "id": "b",
+                "label": "Compare the written orders",
+                "passText": "The orders match down to a blot of ink. Someone copied the wrong sheet.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The sound changes against the wall. The two signals are clear near the yard and nearly identical where relief waits.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Move the relief post",
+                "passText": "The next drill reaches the guard without confusing the signals.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Change one signal for everyone",
+                "passText": "The squad replaces the call and tests it from both positions.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_uncertain",
+            "prompt": "You cannot reliably tell the calls apart from this end of the wall. Kakashi asks you to set up a better test.",
+            "choices": [
+              {
+                "id": "safe_first",
+                "label": "Have the second caller repeat the signal from the relief post",
+                "passText": "The relief team recognizes the source rather than counting on the echo.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "safe_second",
+                "label": "Replace the sound call with a hand signal while the yard is clear",
+                "passText": "Both squads memorize the visible signal before resuming the drill.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 95
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_blind",
+            "prompt": "Kakashi has placed a marker just outside his first line of sight. He asks you to test what happens once the drill moves.",
+            "choices": [
+              {
+                "id": "fight",
+                "label": "Spar with Kakashi",
+                "nextScene": "story_read",
+                "lossScene": "story_miss",
+                "battle": {
+                  "name": "Kakashi Hatake",
+                  "rank": "B",
+                  "spar": true,
+                  "label": "Spar with Kakashi",
+                  "win": "You reach his flank first.",
+                  "loss": "He reads your approach."
+                }
+              },
+              {
+                "id": "mark",
+                "label": "Chalk the position without sparring",
+                "passText": "Kakashi tests the marker from the chalk line.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_read",
+            "prompt": "You reach the marker. Kakashi wants to know which turn made the opening.",
+            "choices": [
+              {
+                "id": "show",
+                "label": "Walk him through the turn",
+                "passText": "The two of you mark the blind spot for the next drill.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_miss",
+            "prompt": "Kakashi reads your flank and stops the drill. You notice his eyes moved before his feet.",
+            "choices": [
+              {
+                "id": "diagram",
+                "label": "Draw where he was looking",
+                "passText": "The diagram explains why your first approach failed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "try_again",
+                "label": "Rehearse the opening without contact",
+                "passText": "You find the moment where your approach became visible.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_opening",
+            "prompt": "A patrol roster lists three people. The supply clerk packed four meals. Kakashi stops you at the gate.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Trace the fourth meal before escort leaves",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask the clerk to account for the ration",
+                "passText": "The spare meal belongs to a relief guard nobody briefed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The courier was never added to the manifest. Nobody can confirm whether the courier has a return escort.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Pair the courier with the relief runner",
+                "passText": "Both names appear on the return roster.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                },
+                "flags": {
+                  "kakashi.courier_escorted": true
+                }
+              },
+              {
+                "id": "b",
+                "label": "Delay the departure until the manifest is signed",
+                "passText": "The clerk issues a corrected manifest before the gate opens.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_opening",
+            "prompt": "Kakashi hands you a route map. A pencil line cuts across the inked route and ends at an empty shelter.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Walk to the relief shelter",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Move the rally point uphill",
+                "passText": "The hill gives both teams a view of the road.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A previous patrol has written a second fallback in pencil. That shelter no longer has a working signal.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Verify the original shelter and mark the correction",
+                "passText": "Both teams get an updated rally location.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Send a runner to test the hill point",
+                "passText": "The runner confirms the hill signal reaches both roads.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_opening",
+            "prompt": "A training squad misses the recall. Kakashi puts away his watch and asks how long you intend to wait.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Follow the interrupted recall to the edge of the yard",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Hold the rally point and repeat the signal",
+                "passText": "A weak reply comes from beyond the ridge.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "flag": "kakashi.courier_escorted"
+                },
+                "set": {
+                  "prompt": "The courier you paired with a relief runner is overdue. The relief contact can tell you where they last checked in.",
+                  "choices": [
+                    {
+                      "id": "recall_prior",
+                      "label": "Check in with the courier’s relief contact",
+                      "passText": "The contact confirms that the courier is already accompanying the last trainee.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 110
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 6
+                      }
+                    },
+                    {
+                      "id": "look",
+                      "label": "Follow the interrupted recall to the edge of the yard",
+                      "nextScene": "story_follow"
+                    },
+                    {
+                      "id": "b",
+                      "label": "Hold the rally point and repeat the signal",
+                      "passText": "A weak reply comes from beyond the ridge.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 60
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 3
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "A trainee reaches the gate carrying a second pack. They explain that the previous order put another runner on watch.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Call the missing runner directly",
+                "passText": "Kakashi hears the reply and marks the roster complete.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have the sentry escort the trainee to the checkpoint",
+                "passText": "The pair returns with an account of the last order.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_bridge_file",
+            "prompt": "Kakashi opens the Kannabi file. A clerk wants a single account of what happened. How much can you personally confirm?",
+            "choices": [
+              {
+                "id": "records",
+                "label": "Separate the reports you actually read",
+                "passText": "Kakashi adds a source beside each claim.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "flag": "world.bridge_rescue"
+                    },
+                    {
+                      "path": "arc.f.obitoSaved",
+                      "in": [
+                        true,
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "set": {
+                  "prompt": "Obito made it home. Kakashi asks whether the false casualty entry or the witness list should be corrected first.",
+                  "choices": [
+                    {
+                      "id": "correct",
+                      "label": "Correct Obito’s entry in the roster",
+                      "passText": "The master roster records Obito’s return.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 4
+                      }
+                    },
+                    {
+                      "id": "witness",
+                      "label": "Start with the rescue witnesses",
+                      "passText": "The attached recovery report explains who brought him in.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 4
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "after": {
+                    "id": "canon-obito_uchiha-7"
+                  }
+                },
+                "set": {
+                  "prompt": "Kakashi has your Kannabi report. He asks you to identify the last contact you can confirm rather than endorse a disputed conclusion.",
+                  "choices": [
+                    {
+                      "id": "confirm",
+                      "label": "Sign the last contact you can verify",
+                      "passText": "The casualty file separates contact from assumption.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 4
+                      }
+                    },
+                    {
+                      "id": "seal",
+                      "label": "Submit your testimony under seal",
+                      "passText": "The mission office retains your statement for the inquiry.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 75
+                      },
+                      "relDelta": {
+                        "char_kakashi_hatake": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_opening",
+            "prompt": "The office wants someone to sign for a disputed order. Kakashi has already put his name down.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask which part of the order Kakashi actually gave",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Ask him to record the uncertainty",
+                "passText": "He adds two words to the margin. Time unknown.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "His name appears beside an instruction issued by the relief office. He can confirm the result but wasn’t there when the order was written.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Attach his eyewitness statement separately",
+                "passText": "The report separates command and result.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Find the officer who issued the order",
+                "passText": "A clerk tracks down the signed copy and adds it to the record.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_opening",
+            "prompt": "A squad completes the course with one member still outside the gate. Kakashi offers you the scoring sheet.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Give the runner who arrived last the score sheet",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Let the last runner lead the review",
+                "passText": "The quietest runner spots the flaw in the route.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "The runner notices a checkpoint without a return time. The course rewards the first arrival.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Record the last arrival as the finish",
+                "passText": "The next squad must cross together to complete the course.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Add a check-in at the missed checkpoint",
+                "passText": "The course now requires every pair to acknowledge the signal.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_opening",
+            "prompt": "Kakashi brings back your first report. The missing minute is still circled. He asks what the next class should learn from it.",
+            "choices": [
+              {
+                "id": "look",
+                "label": "Ask what to teach the next class from the missing minute",
+                "nextScene": "story_follow"
+              },
+              {
+                "id": "b",
+                "label": "Give the class the unsigned report",
+                "passText": "The class debates the delay until someone finally asks who came home.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_follow",
+            "prompt": "Kakashi gives the class your first report with one name covered. He asks which responsibility the class should assign before running the drill.",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Have the class name a roster lead",
+                "passText": "The roster lead checks every runner at the finish.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 4
+                }
+              },
+              {
+                "id": "b",
+                "label": "Have each pair report for the other",
+                "passText": "The drill ends with every pair speaking for its partner.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 60
+                },
+                "relDelta": {
+                  "char_kakashi_hatake": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {
