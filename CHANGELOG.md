@@ -1,3 +1,8 @@
+## v0.5.188 — Quest Journal in the night sky
+- 📜 The Quest Journal has a new look: a drawn night sky with constellations, title lettering and slanted tabs, coloured by your theme.
+- 🎴 Characters are now tall slanted picture cards standing side by side; swipe through them. Each card shows the artwork, name, chapters done and a progress bar. Stories you can play glow and stand taller, finished ones turn gold, locked ones are dimmed.
+- 🖼️ New full-height artwork for Shisui, Kakashi, Minato, Itachi and Killer B. Fugaku, Obito, Tobirama, Hanzō and Kitsuchi use their portrait with a sign until they have artwork too.
+
 ## v0.5.187 — Character story bars
 - 📜 Quest Journal → Characters: every character is now one long slanted bar instead of a square tile, with a large portrait, the name, chapters done, the next chapter or bond, and progress along the bottom. Each character has their own colour. Works in all five themes.
 - 🖼️ Portraits in this list show the face again (they were cropped to a corner), and requirement lists no longer stick out of their box.
