@@ -419,6 +419,10 @@
       role=o.role||'Family';
     }
 
+    // rank and level of a named person come from the one record of their career (npcsim.js); strength keeps its own sums above
+    var sim=(kind==='c'||kind==='m'||kind==='s'||(c&&kind!=='p'))&&window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(cid||id):null;
+    if(sim){rank=sim.rankName;if(kind==='c')level=sim.lv;}
+
     var baseHP=typeof hpFor==='function'?hpFor(level,sta):Math.round(120+level*24);
     var baseCh=typeof chFor==='function'?chFor(level,res):Math.round(80+level*16);
 
@@ -696,6 +700,7 @@
         '<div class="ac-stat"><span class="ac-slbl">Chakra</span><b class="ac-sval">💠 '+fmt(prof.chakra)+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">Bond</span><b class="ac-sval">🤝 '+prof.bond+'</b></div>'+
       '</div>'+
+      (window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.cardHTML(prof.cid||prof.id):'')+
       '<div class="ac-sec"><div class="ac-lbl">Chakra Natures</div><div class="ac-chips">'+natHTML+'</div></div>'+
       '<div class="ac-sec"><div class="ac-lbl">Key Techniques</div><div class="ac-chips">'+techHTML+'</div></div>'+
       '<div class="ac-sec"><div class="ac-lbl">Eyes / Dōjutsu</div>'+eyeRows+'</div>'+

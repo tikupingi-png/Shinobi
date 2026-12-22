@@ -1365,7 +1365,18 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-l .bad{color:var(--bad)}.cr-l .you{font-weight:600}.cr-l .ph{color:var(--gold)}
 .cr-p{line-height:1.5;margin:0 0 10px}
 
-/* ---------- NPC simulation (roadmap stage 6) ---------- */
+/* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
+.ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
+.ns-top b{font-size:14px}
+.ns-h{margin:10px 0 4px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.ns-row{display:flex;flex-wrap:wrap;gap:6px}
+.ns-f{padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;overflow-wrap:anywhere}
+.ns-f.good{border-color:var(--good)}.ns-f.bad{border-color:var(--bad)}.ns-f.gold{border-color:var(--gold)}
+.ns-l{list-style:none;margin:0;padding:0}
+.ns-l li{display:flex;gap:9px;padding:3px 0;border-top:1px solid var(--border)}
+.ns-l li:first-child{border-top:0}
+.ns-l i{flex:none;min-width:22px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ns-l span{min-width:0;overflow-wrap:anywhere}
 
 /* ---------- Academy, family and clans (roadmap stage 7) ---------- */
 
@@ -4918,6 +4929,14 @@ function p4npc(s){s=s||S;
     if(pc)return pc.name;
   }
   var cl=D.clans.filter(function(c){return c.id!=='clanless'&&(c.villages||[]).some(function(v){return v.id===s.village;});});var c=cl.length?pickA(cl):null;return pickA(FIRST)+(c?' '+c.name:'');}
+/* Real people for a vacant chair (npcsim.js): the strongest living, free jōnin of the village. [{id,n}], never a made-up name while somebody real can serve. */
+function p4people(s,ex,count,y){
+  var L=[];if(window.NPCSIM&&(!s||s===S)&&S&&S.village&&S.village!=='village_none'){try{L=NPCSIM.candidates(S.village,'kage',{exclude:ex,count:count,year:y}).map(function(g){return {id:g.id,n:g.name};});}catch(e){if(window.SL_DEBUG)throw e;}}
+  var names={},g=0;(ex||[]).forEach(function(n){names[n]=1;});L.forEach(function(x){names[x.n]=1;});
+  while(L.length<count&&g++<12){var nm=p4npc(s);if(names[nm])continue;names[nm]=1;L.push({id:null,n:nm});}
+  return L;}
+function p4rival(L){return L.length>1&&R()<0.4?L[1]:L[0];}   // the council does not always look at the very best first
+function p4gone(id,y){return !!(id&&!TL[id]&&window.NPCSIM&&NPCSIM.who(id)&&!NPCSIM.alive(id,y));}
 /* tl2 detection: KAGE_TERMS + canonAlive exist in v0.2.15+. On v0.2.14 there is no canon list, so seats are internal NPCs with a lifespan. */
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
@@ -4930,15 +4949,12 @@ function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successo
   if(best[1]>y+2)return null; // v0.5.31: a canon Kage years away (Mei in year 60) does not take the seat early; the gap gets an NPC Kage
   for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&(best[3]?x.id===best[3]:String(x.role).indexOf(best[0])>=0)&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
   return null;}
-function p4mkSeat(s,y,cur){
+function p4mkSeat(s,y,cur,cand){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
   var nx=null,t=p4tl2()&&KAGE_TERMS[s.village];if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
   var until=(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22);
-  if(typeof pickCanon==='function'&&s&&s.village&&s.village!=='village_none'){
-    var pc=pickCanon({village:s.village,minTier:'A',minAge:20,maxAge:75,allowKage:false,year:y})||pickCanon({village:s.village,minTier:'B',minAge:18,maxAge:75,allowKage:false,year:y});
-    if(pc)return {id:pc.id,n:pc.name,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:1,since:y};
-  }
-  return {id:null,n:p4npc(s),t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
+  cand=cand||p4people(s,[],1,y)[0]||{id:null,n:p4npc(s)};                   // a stand-in is a real person too, but c stays 0: only canon terms carry c:1
+  return {id:cand.id||null,n:cand.n,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
 function p4seed(s){
   if(!s.village||s.village==='village_none')return null;var y=curYear(s);
   var hw=whGet(s,s.village);if(hw&&hw.div&&hw.seat&&!hw.seat.player)return JSON.parse(JSON.stringify(hw.seat));   // v0.2.26: history carried in the save
@@ -4963,6 +4979,7 @@ function p4toJonin(why){if(RANK_IDX[S.rank]<RANK_IDX.jonin)promote('jonin',why||
 function p4givePost(id){
   if(p4has(S,id))return; var P=P4_POSTS[id];
   if(P4_LEAD.indexOf(id)>=0){var cur=p4lead(S);if(cur)S.posts=S.posts.filter(function(x){return x!==cur;});p4toJonin();}
+  if(P4_LEAD.indexOf(id)>=0&&window.NPCSIM&&NPCSIM.takeOver)NPCSIM.takeOver(id);   // whoever sat there makes room, and remembers it
   S.posts.push(id);P.st.forEach(function(k){if(S.stats[k]!=null)S.stats[k]=clamp(S.stats[k]+4,0,100);});
   S.rep+=4;log('🏛️ You are now the '+P.n+' of '+vname(S.village)+'. (+4 '+P.st.map(function(k){return STAT_LABEL[k];}).join(', +4 ')+')','good');p4mark();
 }
@@ -5043,7 +5060,7 @@ function whNextNum(v,old){ // number of the Kage after 'old'
   if(!n&&old)n=whOrdNum(old.t);
   if(!n)n=whCanonNum(v,curYear()-1)||whCanonNum(v,curYear());
   return (n||0)+1;}
-function whDead(st,y){if(!st||!st.id||st.player)return false;if(S&&S.saved&&S.saved[st.id]!=null&&canonAlive(st.id,y))return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
+function whDead(st,y){if(!st||!st.id||st.player)return false;if(p4gone(st.id,y))return true;if(CHAR[st.id]&&S&&!canonAlive(st.id,y))return true;if(S&&S.saved&&S.saved[st.id]!=null&&canonAlive(st.id,y))return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
 function whLine(v){var w=whGet(S,v);if(!w)return [];return w.line;}
 function whHistoryHTML(){
   if(!S||!whDiverged(S.village))return '';var v=S.village,L=whLine(v),y=curYear();
@@ -5105,7 +5122,7 @@ function whPick(v,y,num,exclude){ // successor pool after history diverged: the 
   var c=p4canon(v,y);
   if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
-  for(var k=0;k<n;k++){var nm=p4npc(S),g=0;while(names[nm]&&g++<8)nm=p4npc(S);names[nm]=1;cands.push({id:null,n:nm,t:K,v:0});}
+  p4people(S,Object.keys(names),n,y).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   return cands;
 }
 function whVote(cands){
@@ -5117,8 +5134,7 @@ function whVote(cands){
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});return best;
 }
 function whSeatFor(v,y,best,num){
-  var ns=best.id?p4mkSeat(S,y,{title:whTitle(v,num),c:{id:best.id,name:best.n}}):p4mkSeat(S,y,null);
-  if(!best.id)ns.n=best.n;
+  var ns=best.id&&(best.canon||best.c)?p4mkSeat(S,y,{title:whTitle(v,num),c:{id:best.id,name:best.n}}):p4mkSeat(S,y,null,{id:best.id,n:best.n});
   ns.num=num;ns.t=whTitle(v,num);ns.since=y;ns.w=1;ns.wh=1;
   if(ns.c&&ns.id&&typeof TL!=='undefined'&&TL[ns.id]&&TL[ns.id][1]<999)ns.until=TL[ns.id][1]; // a canon holder serves until death, not until the canon handover
   else if(ns.c)ns.until=null;
@@ -5128,7 +5144,7 @@ function whSucceed(y,old,forced){ // succession in diverged history (or right af
   var p=S.pol,v=S.village,K=VILLAGES[v].kage;
   if(!whDiverged(v))whStart(S,v,y,old&&old.player?null:null);
   var tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
-  var verb=forced||(whDead(old,y)?'died':(old.c?(tl&&tl[1]<y?'died':'stepped down'):(R()<0.5?'died':'stepped down')));
+  var verb=forced||(whDead(old,y)?'died':(old.c?(tl&&tl[1]<y?'died':'stepped down'):old.id?'stepped down':(R()<0.5?'died':'stepped down')));
   var num=whNextNum(v,old),cands=whPick(v,y,num,[old.n]);
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false,wh:1,num:num};
   p.succ=(p.succ||0)+1;
@@ -5188,7 +5204,7 @@ function politicsYear(){
   // Leadership posts (council appointment when vacant)
   if(S.rank==='jonin'&&!p4lead(S)&&S.villageStanding>=65&&y>=(p.postNext||0)&&R()<0.12){
     var ids=['jonin_cmdr','med_head','intel_head'].filter(function(id){return P4_POSTS[id].req(S);});
-    if(ids.length){var id=pickA(ids);p.postNext=y+4;queueModal({title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:'The post of '+P4_POSTS[id].n+' is vacant and the council names you. Leadership heads sit on the council.',
+    if(ids.length){var id=pickA(ids);p.postNext=y+4;queueModal({title:P4_POSTS[id].n+' wanted',tag:'Appointment',text:(p4held(id)?p4held(id)+' is leaving the post of '+P4_POSTS[id].n:'The post of '+P4_POSTS[id].n+' is vacant')+', and the council names you. Leadership heads sit on the council.',
       choices:[{text:'Accept the post',fn:function(){p4givePost(id);}},{text:'Decline',fn:function(){S.villageStanding=clamp(S.villageStanding-2,0,100);}}]});}}
   // Clan head by birth
   if(S.clan!=='clanless'&&p.mf&&!p4has(S,'clan_head')&&S.age>=18&&R()<0.07+cbBook().votes/100){
@@ -5198,11 +5214,20 @@ function politicsYear(){
   if(S.rank==='kage'&&S.age>=62&&R()<0.25)queueModal({title:'Time to step down?',tag:'Kage',text:'The elders hint that it is time for a younger '+VILLAGES[S.village].kage+'.',choices:[{text:'Step down',fn:function(){p4stepDown();}},{text:'Stay on',fn:function(){S.villageStanding=clamp(S.villageStanding-3,0,100);}}]});
   // ANBU Commander vacancy
   if(S.anbu&&S.anbu.rank===2&&S.anbu.missions>=12&&S.level>=30&&!p4lead(S)&&R()<0.3)
-    queueModal({title:'ANBU Commander',tag:'ANBU',text:'The ANBU Commander is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
+    queueModal({title:'ANBU Commander',tag:'ANBU',text:(p4held('anbu_cmdr')?p4held('anbu_cmdr')+', the ANBU Commander,':'The ANBU Commander')+' is retiring and names you as successor. The Commander is always a Jōnin.',choices:[{text:'Accept command',fn:function(){S.anbu.rank=3;p4givePost('anbu_cmdr');}},{text:'Stay a team leader',fn:function(){}}]});
   // Council meeting
   if(p4council(S)&&R()<0.6)p4meeting();
   p4mark();
 }
+function p4held(id){var h=window.NPCSIM?NPCSIM.holder(S.village,id):null;return h&&!h.me?h.name:'';}
+/* the Kage fills the chairs of the village: one change of each post a year */
+function p4appoint(post){
+  if(!S||!S.alive||S.rank!=='kage'||!window.NPCSIM||!NPCSIM.POSTS[post])return false;var y=curYear(),A=S.pol.ap||(S.pol.ap={}),h=NPCSIM.holder(S.village,post);
+  if(A[post]===y){toast('You already changed this post this year.');return false;}
+  var L=NPCSIM.candidates(S.village,post,{count:4,exclude:h?[h.id]:[]});if(!L.length){toast('Nobody else is fit for this post right now.');return false;}
+  queueModal({title:NPCSIM.postName(post),tag:'Appointment',text:(h?h.name+' holds the post. Whoever you replace will remember it.':'The chair is empty.')+' Whom do you name?',
+    choices:L.map(function(g){return {text:g.name+' · '+g.rankName+', level '+g.lv+', age '+g.age,fn:function(){if(NPCSIM.appoint(S.village,post,g.id)){A[post]=y;log('🏛️ You name '+g.name+' '+NPCSIM.postName(post)+(h?' in place of '+h.name:'')+'.','info');}p4refresh();}};}).concat([{text:h?'Keep '+h.name:'Decide later'}])});
+  return true;}
 function p4pickMask(){
   var sel=P4_MASKS[0].id;
   var h='<div class="p4-masks">'+P4_MASKS.map(function(m,i){return '<button type="button" class="p4-mask'+(i?'':' on')+'" data-p4mask="'+m.id+'" aria-label="'+m.n+' mask">'+m.e+'</button>';}).join('')+'</div>'+
@@ -5222,8 +5247,8 @@ function p4seatTick(){
   if(!st||st.player){p.seat=p4mkSeat(S,y,cur);p.kage=p.seat.n;return;}   // new life, or the player left office: re-seed quietly
   var why=null;
   if(cur){if(st.id!==cur.c.id)why='handover';}                     // canon holder changed (tl2)
-  else if(st.c)why='gap';                                          // canon Kage's term/death passed and tl2 has no successor this year
-  else if(y>st.until)why='term';                                   // internal Kage reached the end of his life or tenure
+  else if(st.c){var nxc=p4canonNext(v,y);if(!(nxc&&nxc.c.id===st.id&&canonAlive(st.id,y)))why='gap';}  // canon Kage's term/death passed and tl2 has no successor this year
+  else if(y>st.until||whDead(st,y))why='term';                     // a stand-in reached the end of his life or tenure
   if(why)p4succeed(y,cur,st);
   else p.kage=st.n;
   whSync(S);
@@ -5240,15 +5265,15 @@ function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(
 function p4succeed(y,cur,old,forced){
   if(old&&(old.player||whDiverged(S.village)))return whSucceed(y,old,forced);
   var p=S.pol,v=S.village,K=VILLAGES[v].kage,tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
-  var verb=forced||(old.c?(tl&&tl[1]<y?'died':'stepped down'):(R()<0.5?'died':'stepped down'));
+  var verb=forced||(whDead(old,y)||(old.c&&tl&&tl[1]<y)?'died':old.id||old.c?'stepped down':(R()<0.5?'died':'stepped down'));
   var target=cur?{c:cur.c,title:cur.title}:p4canonNext(v,y);      // canon successor (incl. one who takes office after a gap year)
   var pre=null;if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t,pre:1};} // v0.2.14: internal designated successor
   var cands=[];
   if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:target.pre?pre:null,v:0});
   var n=target?1:ri(1,2),names={};            // the designated successor always faces at least one rival
   names[old.n]=1;if(target)names[target.c.name]=1;
-  for(var k=0;k<n;k++){var nm=p4npc(S),g=0;while(names[nm]&&g++<8)nm=p4npc(S);names[nm]=1;cands.push({id:null,n:nm,t:K,v:0});}
-  if(!cands.length)cands.push({id:null,n:p4npc(S),t:K,v:0});
+  var ppl=p4people(S,Object.keys(names),target?2:n,y);if(target)ppl=[p4rival(ppl)];
+  ppl.forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   var T={old:old,verb:verb,cands:cands,y:y,K:K,stand:false,done:false};
   p.succ=(p.succ||0)+1;
   var who=verb==='died'?old.t:old.t+' '+old.n;   // a Kage who died is named by title only (tl2: no dead canon names in the log)
@@ -5281,6 +5306,8 @@ function p4resolve(T,myPick){
   }
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++)npcPick().v+=seat[1];});
   p4endorse(T).v+=P4_W.endorse;
+  // while history is untouched the elders do not leave the known successor to chance; only you can tip this vote
+  if(canon){var top=cands.filter(function(c){return !c.me&&!c.canon&&c.v>canon.v;})[0];if(top){var tv=top.v;top.v=canon.v;canon.v=tv;}}
   var w=S.alive?p4playerWeight(S):0;if(w>0&&myPick)myPick.v+=w;
   // winner; ties go to the canon successor, then the candidate with most support
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
@@ -5295,7 +5322,9 @@ function p4resolve(T,myPick){
     var ns;
     if(best.pre){ns=best.pre;ns.d=1;}
     else if(best.canon)ns=p4mkSeat(S,T.y,{title:best.t,c:{id:best.id,name:best.n}});
-    else {ns=p4mkSeat(S,T.y,null);ns.n=best.n;}
+    else ns=p4mkSeat(S,T.y,null,{id:best.id,n:best.n});
+    if(canon&&!best.canon&&!best.pre&&!whDiverged(S.village)){ // your vote chose somebody else: from here on the village follows this save, not canon
+      whStart(S,S.village,T.y,T.old);ns.until=Math.max(ns.until||0,T.y+ri(10,22));}
     ns.w=1;if(ns.since==null||!ns.c)ns.since=T.y;
     p.seat=ns;p.kage=ns.n;
     log(head+best.n.replace(' ('+best.t+')','')+' is voted in as '+best.t+'. '+tally+'.','info');
@@ -5314,7 +5343,8 @@ function p4vacate(){ // the player dies in office: the seat opens and the Jōnin
   if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t};}
   var cands=[];if(target)cands.push({id:target.c.id,n:target.c.name,t:target.title,canon:1,pre:pre,v:0});
   var n=target?1:2,names={};names[S.name]=1;if(target)names[target.c.name]=1;
-  for(var k=0;k<n;k++){var nm=p4npc(S),g=0;while(names[nm]&&g++<8)nm=p4npc(S);names[nm]=1;cands.push({id:null,n:nm,t:K,v:0});}
+  var ppl=p4people(S,Object.keys(names),2,y);if(target)ppl=[p4rival(ppl)];
+  ppl.slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   var canon=cands.filter(function(c){return c.canon;})[0];
   P4_COUNCIL_SEATS.forEach(function(seat){for(var i=0;i<seat[2];i++){var pick;
     if(canon){if(R()<0.66)pick=canon;else{var o=cands.filter(function(c){return !c.canon;});pick=o.length?pickA(o):canon;}}else pick=pickA(cands);
@@ -5322,7 +5352,7 @@ function p4vacate(){ // the player dies in office: the seat opens and the Jōnin
   (canon&&R()<0.7?canon:pickA(cands.filter(function(c){return !c.canon;}).concat(canon?[]:[cands[0]]))).v+=P4_W.endorse;
   var best=cands[0];cands.forEach(function(c){if(c.v>best.v||(c.v===best.v&&c.canon))best=c;});
   var ns=best.pre?best.pre:(best.canon?p4mkSeat(S,y,{title:best.t,c:{id:best.id,name:best.n}}):null);
-  if(!ns){ns=p4mkSeat(S,y,null);ns.n=best.n;}if(best.pre)ns.d=1;
+  if(!ns)ns=p4mkSeat(S,y,null,{id:best.id,n:best.n});if(best.pre)ns.d=1;
   if((S.pol.seat&&S.pol.seat.player)||whDiverged(v)){ // v0.2.26: the successor is numbered one above the player, never by the canon title
     whSync(S);var nn=whNextNum(v,(S.pol.seat&&S.pol.seat.player)?S.pol.seat:{player:1,num:(whGet(S,v)||{}).playerNum});
     ns.num=nn;ns.t=whTitle(v,nn);ns.since=y;ns.wh=1;if(ns.c&&ns.id&&typeof TL!=='undefined'&&TL[ns.id]&&TL[ns.id][1]<999)ns.until=TL[ns.id][1];else if(ns.c)ns.until=null;
@@ -5403,6 +5433,7 @@ function p4currentKageHTML(){
       line='<b>'+esc(p4tn(st.t||title,st.n))+'</b><div class="muted">since year '+esc(st.since!=null?st.since:y)+'</div>';}
     else{var k=p4kageNow(v,y);
       if(!k&&mine&&S.pol&&S.pol.seat&&!S.pol.seat.player){var gs=S.pol.seat;k={t:gs.t||title,n:gs.n,since:gs.since!=null?gs.since:y};}   // gap year: whoever the council voted in
+      if(!k&&!mine&&window.NPCSIM){var ak=NPCSIM.acting(v);if(ak)k={t:'Acting '+title,n:ak.name,since:ak.since};}
       line=k?'<b>'+esc(p4tn(k.t,k.n))+'</b><div class="muted">since year '+esc(k.since)+'</div>':'<b>'+esc(title)+'</b><div class="muted">Seat vacant — council convening</div>';}
     return '<div class="p4-kv" data-p4v="'+v+'"><span class="p4-kve">'+esc((VILLAGES[v]&&VILLAGES[v].e)||'🏯')+'</span><div><div class="muted p4-kvn">'+esc(vname(v))+'</div>'+line+'</div></div>';}).join('');
   return '<h3>Current Kage</h3><div class="card p4-kages" id="p4-kages"><div class="muted">Year '+esc(y)+'</div>'+rows+'</div>';}
@@ -5442,8 +5473,10 @@ function p4screenHTML(){
   else h+='<div class="card"><div class="muted">The ANBU select loyal shinobi from Chūnin up. You cannot apply; a mask appears on your table.</div>'+p4rows(p4canAnbu(S))+'</div>';
   // posts
   h+='<h3>Leadership posts</h3><div class="card">';
-  ['jonin_cmdr','anbu_cmdr','med_head','intel_head'].forEach(function(id){h+='<div class="stat"><span>'+P4_POSTS[id].n+'</span><b>'+(p4has(S,id)?'You':'—')+'</b></div>';});
+  ['jonin_cmdr','anbu_cmdr','med_head','intel_head'].forEach(function(id){h+='<div class="stat"><span>'+P4_POSTS[id].n+'</span><b>'+(p4has(S,id)?'You':esc(p4held(id)||'—'))+'</b></div>';});
+  var eld=['elder1','elder2'].map(p4held).filter(Boolean);if(eld.length)h+='<div class="stat"><span>'+(eld.length>1?'Village elders':'Village elder')+'</span><b>'+esc(eld.join(', '))+'</b></div>';
   h+='<div class="muted">Posts are Jōnin-only, offered by the council when vacant, and give a stat buff, a stipend and a council seat.</div></div>';
+  if(S.rank==='kage')h+=['jonin_cmdr','anbu_cmdr','med_head','intel_head'].filter(function(id){return !p4has(S,id);}).map(function(id){return p4btn('ap:'+id,'Name a new '+P4_POSTS[id].n,p4held(id)?'Now '+esc(p4held(id)):'The chair is empty',S.pol.ap&&S.pol.ap[id]===y);}).join('');
   var ld=p4lead(S);if(ld)h+=p4btn('resign','Resign as '+P4_POSTS[ld].n,'');
   // clan
   if(S.clan!=='clanless'){h+='<h3>'+esc(cname(S.clan))+' clan</h3><div class="card"><div class="muted">'+(p4has(S,'clan_head')?'👑 You are clan head.':S.pol.mf?'You are of the main family: you can inherit the headship.':'Branch family: the headship is won by challenge.')+(khIsHead()?'':' Current head · '+esc(cbLeader()))+'</div>';
@@ -5473,6 +5506,7 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
     var a=t.getAttribute('data-p4');if(!S)return;
     if(a==='open')p4open();else if(a==='close')p4close();
     else if(a==='anbu')p4anbuMission();else if(a==='leave'){if(confirm('Leave the ANBU?'))p4leaveAnbu();}
+    else if(a.indexOf('ap:')===0)p4appoint(a.slice(3));
     else if(a==='overthrow')p4overthrow();else if(a==='stepdown'){if(confirm('Step down as Kage?'))p4stepDown();}
     else if(a==='resign'){var ld=p4lead(S);if(ld){p4dropPost(ld);p4refresh();}}
     save();p4refresh();
@@ -5480,7 +5514,7 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
 }
 window.politicsYear=politicsYear; window.politicsCard=politicsCard;
 window.P4={seatTick:p4seatTick,wh:{get:whGet,diverged:whDiverged,line:whLine,carry:whCarry,sync:whSync,title:whTitle},ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
-  currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
+  currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,dropPost:p4dropPost,appoint:p4appoint,people:p4people,resolve:p4resolve,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
 
 /* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
 function anbuPanel(){
@@ -6448,9 +6482,10 @@ var A2_LIST=A2_M.map(function(r,i){return a2Mission(i);});
 /* ---- state and helpers ---- */
 function a2Ensure(s){s=s||S;if(!s)return null;var a=s.a2;if(!a||typeof a!=='object'||Array.isArray(a))a=s.a2={};
   a.ask=Math.max(0,+a.ask||0);a.dec=Math.max(0,+a.dec||0);a.done=Math.max(0,+a.done||0);a.yr=isFinite(+a.yr)?+a.yr:-99;if(!Array.isArray(a.rec))a.rec=[];
-  if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n){var M=(window.P4&&P4.MASKS)||[{id:'bear'}];
-    var cc=typeof pickCanon==='function'&&(s.village&&s.village!=='village_none')?(pickCanon({village:s.village,role:/anbu|captain|commander|root|hunter/i,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'A',minAge:20,allowKage:false})||pickCanon({village:s.village,minTier:'B',minAge:18,allowKage:false})):null;
-    a.cmdr={n:cc?cc.name:pickA(A2_CMDR),cid:cc?cc.id:null,m:pickA(M).id};}
+  var M=(window.P4&&P4.MASKS)||[{id:'bear'}],h=null;                       // the post lives in the NPC simulation; a.cmdr only remembers the mask
+  if(s===S&&window.NPCSIM&&s.village&&s.village!=='village_none'){if(!s.sim||s.sim.y==null)NPCSIM.year({quiet:1});h=NPCSIM.holder(s.village,'anbu_cmdr');}
+  if(h&&!h.me){if(!a.cmdr||a.cmdr.pid!==h.id)a.cmdr={n:h.name,cid:h.canon?h.id:null,pid:h.id,m:pickA(M).id};}
+  else if(!a.cmdr||typeof a.cmdr!=='object'||!a.cmdr.n||a.cmdr.pid)a.cmdr={n:pickA(A2_CMDR),cid:null,m:pickA(M).id};
   return a;}
 function a2Leader(s){s=s||S;return !!(s&&s.anbu&&s.anbu.rank>=2);}
 function a2IsCmdr(){return !!(S&&S.anbu&&(S.anbu.rank>=3||(S.posts&&S.posts.indexOf('anbu_cmdr')>=0)));}
@@ -6470,7 +6505,7 @@ function a2Foe(rk){
     if(cc)return cc.name;
   }
   var y=curYear(),r=A2_FOES.filter(function(e){return y>=e[0]&&y<=e[1];})[0]||A2_FOES[1];return pickA(r[2]);}
-function a2Vip(){try{var c=D.chars.filter(function(x){return x.village===S.village&&canonAlive(x.id)&&charMeetable(x)&&x.tier!=='S'&&!isVillageKage(x);});if(c.length)return pickA(c).name;}catch(e){}return pickA(['a council elder','a clan head’s son','a visiting medic','the daimyō’s cousin']);}
+function a2Vip(){try{var c=D.chars.filter(function(x){return x.village===S.village&&canonAlive(x.id)&&charMeetable(x)&&x.tier!=='S'&&!isVillageKage(x)&&a3Can(x.id);});if(c.length)return pickA(c).name;}catch(e){}return pickA(['a council elder','a clan head’s son','a visiting medic','the daimyō’s cousin']);}
 function a2Weights(){var l=S.level;return l<20?{D:1,C:3,B:5,A:2,S:0}:l<30?{D:0.3,C:1.5,B:4,A:4,S:1}:l<45?{D:0,C:0.5,B:3,A:5,S:3}:{D:0,C:0,B:2,A:3,S:6};}
 function a2Resolve(m,spk){var kg=a2Kage(),x={place:pickA(A2_PLACES),foe:a2Foe(m.rk),vip:m.ty==='escort'?a2Vip():'',kage:kg?((kg.t&&String(kg.n).indexOf(kg.t)<0?kg.t+' ':'')+kg.n):'the Kage'};
   var rw=A2_REW[m.rk],ar=S.anbu?S.anbu.rank:0,ry=Math.round(ri(rw.ry[0],rw.ry[1])*(1+0.2*ar)/10)*10;
@@ -6594,11 +6629,28 @@ var A3_VCLANS={village_konoha:['clan_uchiha','clan_senju','clan_hyuga','clan_nar
 var A3_DIFF={D:12,C:22,B:32,A:45,S:58};
 var A3_RANK_COST={D:1200,C:2000,B:4000,A:8000,S:15000};
 function a3N(v,d){v=Number(v);return isFinite(v)?v:d;}
+/* Who an agent really is: cid (canon), pid (the village's own people, npcsim.js) or, for agents of old saves, the agent record itself. */
+function a3Pid(g){return g.cid||g.pid||'anb:'+g.id;}
+function a3Can(id){return !window.NPCSIM||NPCSIM.can(id).ok;}
+function a3Stat(g){var st=WLEDGER.actorStatus(a3Pid(g)).state;return st==='dead'||st==='unborn'?'dead':st==='injured'?'injured':st==='available'?'active':'missing';}   // a captive is missing as far as the roster knows
+function a3SetStat(g,v){var id=a3Pid(g);
+  if(v==='dead')WLEDGER.recordDeath(id,{name:g.name,cause:g.why||'Killed on an ANBU mission',source:'anbu',killer:g.by||'mission',village:S.village,clan:g.clan,age:g.age,silent:!g.cid||!!g.by});
+  else WLEDGER.setStatus(id,v==='active'?null:v,{why:v==='injured'?'Hurt on an ANBU mission':'Missing after an ANBU mission'});}
+/* status and loyalty are read from and written to the shared world memory, so the roster, the squads, the cards and the crises agree.
+   Loyalty belongs to whoever commands: until you do, it stays in the record and says nothing about you. */
+function a3Prop(g,k,get,set,v){Object.defineProperty(g,k,{configurable:true,enumerable:true,get:get,set:set});if(v!==undefined)g[k]=v;}
+function a3Bind(g){if(!g||g.me||!window.WLEDGER)return g;var d=Object.getOwnPropertyDescriptor(g,'status'),boss=a3IsBoss();
+  if(!d||!d.get){var sv=d&&A3_STATUS[d.value]?d.value:'active';a3Prop(g,'status',function(){return a3Stat(g);},function(v){a3SetStat(g,v);},sv==='active'?undefined:sv);}
+  d=Object.getOwnPropertyDescriptor(g,'loyalty');var lv=clamp(a3N(g.loyalty,55),0,100);
+  if(boss&&(!d||!d.get))a3Prop(g,'loyalty',function(){return WLEDGER.relation(a3Pid(g)).loyalty;},function(v){WLEDGER.setFacet(a3Pid(g),'loyalty',v);},lv);
+  else if(!boss&&d&&d.get)Object.defineProperty(g,'loyalty',{configurable:true,enumerable:true,writable:true,value:lv});
+  return g;}
+function a3Feel(g,d,memory){if(g&&!g.me&&a3IsBoss()&&g.status!=='dead')WLEDGER.relate(a3Pid(g),d,memory);}
 function a3IsBoss(s){s=s||S;if(!s||!s.alive)return false;return !!(s.rank==='kage'||(s.anbu&&(s.anbu.rank>=3||(s.posts&&s.posts.indexOf('anbu_cmdr')>=0))));}
 function a3Ensure(s){s=s||S;if(!s)return null;var a=s.anbuCmd;if(!a||typeof a!=='object'||Array.isArray(a))a=s.anbuCmd={};
   a.seeded=a.seeded?1:0;a.gen=a3N(a.gen,a3N(s.gen,1));a.seq=Math.max(0,a3N(a.seq,0));a.evY=a3N(a.evY,-99);a.dor=a.dor?1:0;
   if(!Array.isArray(a.roster))a.roster=[];if(!a.flags||typeof a.flags!=='object'||Array.isArray(a.flags))a.flags={};
-  a.roster.forEach(function(g){g.lv=Math.max(1,a3N(g.lv,15));g.loyalty=clamp(a3N(g.loyalty,55),0,100);if(!A3_STATUS[g.status])g.status='active';if(!A3_SPEC[g.spec])g.spec='scout';g.wins=Math.max(0,a3N(g.wins,0));g.fails=Math.max(0,a3N(g.fails,0));g.injY=a3N(g.injY,0);g.name=String(g.name||'Agent');g.code=String(g.code||'Kitsune');});
+  a.roster.forEach(function(g){g.lv=Math.max(1,a3N(g.lv,15));if(s===S)a3Bind(g);else{g.loyalty=clamp(a3N(g.loyalty,55),0,100);if(!A3_STATUS[g.status])g.status='active';}if(!A3_SPEC[g.spec])g.spec='scout';g.wins=Math.max(0,a3N(g.wins,0));g.fails=Math.max(0,a3N(g.fails,0));g.injY=a3N(g.injY,0);g.name=String(g.name||'Agent');g.code=String(g.code||'Kitsune');});
   if(a.neg&&typeof a.neg!=='object')a.neg=null;return a;}
 /* seeds the roster the first time the player is Commander/Kage in this life (or takes over an inherited dormant roster) */
 function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
@@ -6607,23 +6659,13 @@ function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
   return A;}
 function a3Masks(){return (window.P4&&P4.MASKS)||[{id:'fox',e:'🦊',n:'Kitsune'}];}
 function a3MaskOf(id){var M=a3Masks();return M.filter(function(x){return x.id===id;})[0]||M[0];}
-function a3GenAgent(){var A=a3Ensure(),m=pickA(a3Masks()),cl=pickA(A3_VCLANS[S.village]||['clanless']),lv=ri(16,34);
-  var used=[];
-  (A.roster||[]).concat(A.corps||[]).forEach(function(g){if(g&&g.cid&&used.indexOf(g.cid)<0)used.push(g.cid);});
-  var cc=null;
-  if(typeof pickCanon==='function'&&S.village&&S.village!=='village_none'){
-    // Keep at least 4 eligible canon recruits available for "Recruit to ANBU" (including a clan-Uchiha if present)
-    var rem=typeof a3Candidates==='function'?a3Candidates().filter(function(x){return used.indexOf(x.id)<0;}):[];
-    if(rem.length>4){
-      var reserve=rem.slice(0,4).map(function(x){return x.id;});
-      var uch=rem.filter(function(x){return x.clan==='clan_uchiha';})[0];
-      if(uch&&reserve.indexOf(uch.id)<0)reserve.push(uch.id);
-      var ex=used.concat(reserve);
-      cc=pickCanon({village:S.village,role:/anbu|root|hunter|captain|commander|tracker/i,minAge:14,maxAge:62,allowKage:false,excludeIds:ex})
-        ||pickCanon({village:S.village,minTier:'B',minAge:15,maxAge:62,allowKage:false,excludeIds:ex});
-    }
-  }
-  A.seq++;return {id:'ag'+A.seq,name:cc?cc.name:('ANBU '+m.n),code:m.n,mask:m.id,clan:(cc&&cc.clan&&CLAN[cc.clan])?cc.clan:cl,cid:cc?cc.id:null,lv:lv,spec:pickA(Object.keys(A3_SPEC)),loyalty:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:ri(0,20)};}
+function a3Known(A){var o={};(A.roster||[]).concat(A.corps||[]).forEach(function(g){if(g)o[a3Pid(g)]=1;});(A.gone||[]).forEach(function(i){o[i]=1;});(A.removed||[]).forEach(function(d){if(d&&(d.pid||d.cid))o[d.pid||d.cid]=1;});return o;}
+function a3Make(A,x){var m=pickA(a3Masks());A.seq++;
+  return a3Bind({id:'ag'+A.seq,name:x.name,code:m.n,mask:m.id,clan:x.clan||'clanless',cid:x.cid||null,pid:x.pid||null,lv:x.lv,age:x.age,spec:pickA(Object.keys(A3_SPEC)),loyalty:x.loy!=null?x.loy:ri(45,75),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:x.rel||0});}
+/* A new member is one of the village's own people, with a name, a clan and a life of their own. Canon people only wear a mask in the years canon gave them one, or when you recruit them. */
+function a3GenAgent(){var A=a3Ensure(),L=window.NPCSIM&&S.village&&S.village!=='village_none'?NPCSIM.pool(S.village,{min:16,max:36,exclude:a3Known(A)}):[];
+  if(L.length){var p=pickA(L);return a3Make(A,{name:p.name,clan:p.clan,pid:p.id,age:p.age,lv:clamp(p.lv+ri(-2,2),12,55)});}
+  var ag=ri(16,36);return a3Make(A,{name:pickA(A3_GEN_N)+' '+pickA(A3_GEN_F),clan:pickA(A3_VCLANS[S.village]||['clanless']),age:ag,lv:clamp(ri(16,34)+Math.round((ag-22)*0.6),12,45)});}
 function a3ClanName(c){try{return cname(c);}catch(e){return c||'No clan';}}
 function a3Agent(id){var A=a3Ensure();return A.roster.filter(function(g){return g.id===id;})[0]||null;}
 function a3Ready(g){return !!(g&&(g.status==='active'||g.status==='injured')&&!g.task);}
@@ -6648,6 +6690,7 @@ function a3Candidates(){var out=[],yr=curYear(),A=a3Ensure();
   try{D.chars.forEach(function(x){if(x.village!==S.village||!charMeetable(x,yr)||!canonAlive(x.id,yr))return;if(S.killed&&S.killed[x.id]!=null)return;try{if(isVillageKage(x))return;}catch(e){}
     if('DCBAS'.indexOf(x.tier)<2||a3TierLv(x.tier)<14)return;var age=charAgeIn(x,yr);if(age!=null&&(age<14||age>60))return;
     if(A.roster.some(function(g){return g.cid===x.id&&g.status!=='dead';})||(A.gone&&A.gone.indexOf(x.id)>=0))return;
+    if(!a3Can(x.id)||(window.NPCSIM&&NPCSIM.get(x.id,yr).post))return;             // captive, missing, hurt, gone from the village, or already sitting on another post
     out.push(x);});}catch(e){}
   return out;}
 function a3RecruitModal(){a3Sync();var L=a3Candidates(),h='<div class="muted a3-sm">Eligible ninja of your village: Chūnin level or better, alive, not already ANBU.</div>';
@@ -6660,9 +6703,8 @@ function a3Rel(cid){var n=S.npc[cid];return n?a3N(n.rel,0):0;}
 function a3ClanRel(clan){return clan&&S.rel&&S.rel[clan]!=null?a3N(S.rel[clan],0):0;}
 /* chance to refuse: relationship, clan relations, clan standing, KP clan refusal */
 function a3RefuseP(x){if(a3ClanRefuses(x.clan))return 1;var p=0.3-a3Rel(x.id)/250-a3ClanRel(x.clan)/400-(a3N(S.clanStanding,50)-50)/500;return clamp(p,0.03,0.95);}
-function a3Join(x){var A=a3Ensure(),m=pickA(a3Masks());A.seq++;
-  var g={id:'ag'+A.seq,name:x.name,code:m.n,mask:m.id,clan:x.clan||'clanless',cid:x.id,lv:a3TierLv(x.tier)+ri(-2,4),spec:pickA(Object.keys(A3_SPEC)),loyalty:clamp(50+Math.round(a3Rel(x.id)/4),20,95),status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:a3Rel(x.id)};
-  A.roster.push(g);try{if(window.KP&&KP.onAnbuRecruit&&x.clan)KP.onAnbuRecruit(x.clan);}catch(e){}
+function a3Join(x){var A=a3Ensure(),g=a3Make(A,{name:x.name,clan:x.clan,cid:x.id,age:charAgeIn(x,curYear()),lv:a3TierLv(x.tier)+ri(-2,4),loy:clamp(50+Math.round(a3Rel(x.id)/4),20,95),rel:a3Rel(x.id)});
+  A.roster.push(g);a3Feel(g,{respect:3},'You asked them to put on the mask.');try{if(window.KP&&KP.onAnbuRecruit&&x.clan)KP.onAnbuRecruit(x.clan);}catch(e){}
   log('🎭 '+x.name+' joined the ANBU as “'+g.code+'”.','good');return g;}
 /* returns {ok:true,agent} | {ok:false,refused:true} | {ok:false,why} */
 function a3Recruit(cid,force){if(!a3IsBoss())return {ok:false,why:'notboss'};a3Sync();var x=D.chars.filter(function(c){return c.id===cid;})[0];if(!x)return {ok:false,why:'unknown'};
@@ -6694,6 +6736,7 @@ function a3Negotiate(cid,opt,force){var A=a3Ensure(),x=D.chars.filter(function(c
   if(opt==='threat'){n.rel=clamp(a3N(n.rel,0)-15,-100,100);if(clan){S.rel[clan]=clamp(a3ClanRel(clan)-8,-100,100);A.flags.angry=A.flags.angry||{};A.flags.angry[clan]=curYear();}
     try{if(window.KP&&KP.onDecision&&clan)KP.onDecision(clan,-6,'ANBU threat');}catch(e){}
     log('😠 You threatened '+x.name+(clan?' and the '+a3ClanName(clan)+' clan':'')+'. The relationship suffers.','bad');}
+  if(opt==='threat')WLEDGER.relate(cid,{fear:20,resentment:18,trust:-15},'You threatened them to get them into the ANBU.');
   if(ok){var g=a3Join(x);if(opt==='threat')g.loyalty=clamp(g.loyalty-20,5,100);if(opt==='money')g.loyalty=clamp(g.loyalty+5,0,100);
     A.neg=null;queueModal({title:'🎭 Recruited',tag:'ANBU',text:x.name+' joined the ANBU as “'+g.code+'”.'+(opt==='favour'?' You owe a favour.':''),choices:[{text:'Back to the roster',fn:function(){queueModal(a3RosterModal());}}]});
     return {ok:true,joined:true,agent:g,opt:opt};}
@@ -6723,10 +6766,10 @@ function a3Assign(gid,mid){var g=a3Agent(gid);if(!g||!a3IsBoss())return {ok:fals
 function a3Report(g,force){var A=a3Ensure(),t=g.task,rk=t.rk,rw=A2_REW[rk],out,g2=Object.create(g);g2._ty=t.ty;var p=a3WinP(g2,rk);
   if(force)out=force;else if(R()<p)out='success';else{var r=R(),dr={D:0.02,C:0.03,B:0.06,A:0.12,S:0.22}[rk];if(r<dr)out='death';else if(r<dr+0.08)out='missing';else if(r<dr+0.08+0.4)out='injury';else out='fail';}
   g.task=null;var res={agent:g.id,name:g.name,outcome:out,t:t.t,rk:rk,lines:[]};
-  if(out==='success'){g.wins++;g.lv+=ri(1,2);g.loyalty=clamp(g.loyalty+ri(2,5),0,100);a2StSub(Math.max(1,Math.round(rw.st/2)));if(rw.mer)addMerit(rw.mer);S.rep+=Math.max(1,Math.round(rw.rep/2));S.ryo+=Math.round(rw.ry[0]*(0.3));gainXP(Math.round(rw.xp/3),'ANBU command');
+  if(out==='success'){g.wins++;g.lv+=ri(1,2);g.loyalty=clamp(g.loyalty+ri(2,5),0,100);a3Feel(g,{trust:2,respect:1},rk==='S'||(rk==='A'&&g.wins===1)?'You trusted them with “'+t.t+'”, and they brought it home.':'');a2StSub(Math.max(1,Math.round(rw.st/2)));if(rw.mer)addMerit(rw.mer);S.rep+=Math.max(1,Math.round(rw.rep/2));S.ryo+=Math.round(rw.ry[0]*(0.3));gainXP(Math.round(rw.xp/3),'ANBU command');
     res.lines.push('Standing up, merit and XP for a clean job.');log('✅ '+g.name+' reports: “'+t.t+'” succeeded. '+t.ok,'good');if(g.wins>=3&&!g.promoted&&R()<0.5){A.flags.promo={id:g.id,n:g.name};}}
   else if(out==='fail'){g.fails++;g.loyalty=clamp(g.loyalty-ri(3,7),0,100);a2StSub(-1);log('❌ '+g.name+' reports: “'+t.t+'” failed. '+t.bad,'bad');A.flags.fail=(a3N(A.flags.fail,0))+1;}
-  else if(out==='injury'){g.fails++;g.status='injured';g.injY=curYear();g.loyalty=clamp(g.loyalty-ri(2,6),0,100);a2StSub(-1);log('🩹 '+g.name+' came back hurt from “'+t.t+'”. The mission failed.','bad');}
+  else if(out==='injury'){g.fails++;g.status='injured';g.injY=curYear();a3Feel(g,{resentment:2});g.loyalty=clamp(g.loyalty-ri(2,6),0,100);a2StSub(-1);log('🩹 '+g.name+' came back hurt from “'+t.t+'”. The mission failed.','bad');}
   else if(out==='missing'){g.status='missing';g.missY=curYear();g.loyalty=clamp(g.loyalty-5,0,100);a2StSub(-1);log('❓ '+g.name+' went missing on “'+t.t+'”. No word yet.','bad');A.flags.missing=a3N(A.flags.missing,0)+1;}
   else if(out==='death'){g.status='dead';g.deadY=curYear();a2StSub(-2);A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:curYear(),cid:g.cid});
     log('🕯️ '+g.name+' (“'+g.code+'”) was killed on “'+t.t+'”. The mask is placed on the memorial wall.','bad');
@@ -6735,11 +6778,11 @@ function a3Report(g,force){var A=a3Ensure(),t=g.task,rk=t.rk,rw=A2_REW[rk],out,g
   return res;}
 function a3Year(){if(!S||!S.alive)return;var A=a3Sync();if(!A)return;var y=curYear(),reps=[];
   // canon recruits who died of natural causes leave the roster
-  A.roster.forEach(function(g){if(g.cid&&g.status!=='dead'&&!g.task&&(!canonAlive(g.cid,y)||(S.killed&&S.killed[g.cid]!=null))){g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);log('🕯️ '+g.name+', one of your ANBU, has died.','bad');}});
+  A.roster.forEach(function(g){if(!g.me&&g.status==='dead'&&g.deadY==null&&!g.task){g.deadY=y;log('🕯️ '+g.name+', one of your ANBU, has died.','bad');}});
   if(a3IsBoss()){
     A.roster.forEach(function(g){if(g.task&&y>g.task.y)reps.push(a3Report(g,window.SL_A3O||null));});
     A.roster.forEach(function(g){if(g.status==='injured'&&y>=g.injY+1&&R()<0.7){g.status='active';log('🩹 '+g.name+' recovered from injuries.','info');}
-      if(g.status==='missing'&&y>=g.missY+1){if(R()<0.5){g.status='active';g.loyalty=clamp(g.loyalty-5,0,100);log('🔎 '+g.name+', missing, has returned to the village.','good');}else{g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:y,cid:g.cid});log('🕯️ '+g.name+' is confirmed dead. The mask joins the memorial wall.','bad');}}});
+      if(g.status==='missing'&&y>=g.missY+1){if(R()<0.5){g.status='active';g.loyalty=clamp(g.loyalty-5,0,100);a3Feel(g,{trust:4},'You kept their place open while they were missing.');log('🔎 '+g.name+', missing, has returned to the village.','good');}else{g.status='dead';g.deadY=y;A.flags.dead=(A.flags.dead||[]);A.flags.dead.push({id:g.id,n:g.name,clan:g.clan,y:y,cid:g.cid});log('🕯️ '+g.name+' is confirmed dead. The mask joins the memorial wall.','bad');}}});
     if(reps.length)queueModal({build:function(){return {title:'📨 ANBU mission reports',tag:'ANBU Commander',text:reps.map(function(r){return r.text;}).join('\n'),choices:[{text:'Understood'}]};}});
     a3Events(A,y);}
   // remove the dead from the roster (after the memorial line)
@@ -6748,7 +6791,8 @@ function a3Year(){if(!S||!S.alive)return;var A=a3Sync();if(!A)return;var y=curYe
 function a3Events(A,y){if(A.evY===y)return;var F=A.flags,done=false;
   // 1. defection after low loyalty
   var low=A.roster.filter(function(g){return g.loyalty<30&&!g.task&&g.status!=='dead';});
-  if(low.length&&R()<0.3){var g=low[0];A.roster=A.roster.filter(function(x){return x!==g;});if(g.cid){A.gone=A.gone||[];A.gone.push(g.cid);}F.defected=(a3N(F.defected,0))+1;a2StSub(-3);A.evY=y;
+  if(low.length&&R()<0.3){var g=low[0];A.roster=A.roster.filter(function(x){return x!==g;});A.gone=A.gone||[];A.gone.push(a3Pid(g));
+    if(!/^anb:/.test(a3Pid(g)))WLEDGER.setStatus(a3Pid(g),'missing',{until:g.cid?y+3:null,why:'Deserted the ANBU'});F.defected=(a3N(F.defected,0))+1;a2StSub(-3);A.evY=y;
     log('🏃 '+g.name+' (“'+g.code+'”) defected from the ANBU and vanished with village secrets. Standing −3.','bad');
     queueModal({title:'🏃 An agent defected',tag:'ANBU Commander',text:g.name+' lost faith in you and left the village. Secrets went with them. You may hunt the defector.',choices:[{text:'Noted'}]});return;}
   // 2. dead agent's family grieves or blames you
@@ -6758,7 +6802,7 @@ function a3Events(A,y){if(A.evY===y)return;var F=A.flags,done=false;
     else{log('🕯️ The family of '+d.n+' mourns in silence.','info');queueModal({title:'🕯️ A family grieves',tag:'ANBU Commander',text:'The family of '+d.n+' mourns in silence. They ask only that the name is remembered.',choices:[{text:'Remember them',fn:function(){S.happiness=clamp(S.happiness-1,0,100);}}]});}
     return;}
   // 3. successful agent is promoted
-  if(F.promo&&R()<0.6){var pg=a3Agent(F.promo.id);F.promo=null;if(pg){pg.promoted=1;pg.loyalty=clamp(pg.loyalty+8,0,100);pg.lv+=2;A.evY=y;addMerit(1);
+  if(F.promo&&R()<0.6){var pg=a3Agent(F.promo.id);F.promo=null;if(pg){pg.promoted=1;pg.loyalty=clamp(pg.loyalty+8,0,100);if(!(window.NPCSIM&&NPCSIM.promote(a3Pid(pg),'jonin')))a3Feel(pg,{respect:5,trust:4},'You gave them a squad of their own.');pg.lv+=2;A.evY=y;addMerit(1);
     log('🎖️ '+pg.name+' is promoted to squad leader for a string of successes.','good');queueModal({title:'🎖️ Promotion',tag:'ANBU Commander',text:pg.name+' has earned a squad of their own. Loyalty +8.',choices:[{text:'Well done'}]});return;}}
   // 4. a loyal agent returns a favour
   var loy=A.roster.filter(function(g){return g.loyalty>=80&&g.wins>=2;});
@@ -6810,9 +6854,17 @@ function a4Codes(A){var used={};A.corps.forEach(function(g){used[g.code]=1;});re
 function a4Uniq(A){var seen={};A.corps.forEach(function(g){var b=String(g.code||'Kitsune').replace(/ \d+$/,'');if(!seen[g.code]){seen[g.code]=1;return;}for(var i=2;i<80;i++){var c=b+' '+i;if(!seen[c]){g.code=c;seen[c]=1;return;}}});}
 function a4UniqCode(A,base){var used=a4Codes(A);if(!used[base])return base;for(var i=2;i<60;i++)if(!used[base+' '+i])return base+' '+i;return base+' '+ri(60,99);}
 /* a new generated member (keeps existing anbu3 fields) */
-function a4New(A){var g=a3GenAgent();g.age=ri(16,36);g.lv=clamp(g.lv+Math.round((g.age-22)*0.6),12,45);g.rank=a4RankOf(g.lv);g.code=a4UniqCode(A,g.code);g.v=A.cv;return g;}
+function a4New(A){var g=a3GenAgent();g.rank=a4RankOf(g.lv);g.code=a4UniqCode(A,g.code);g.v=A.cv;return g;}
 function a4Fix(A,g){if(g.age==null||!isFinite(+g.age))g.age=clamp(Math.round(16+g.lv*0.45)+ri(-2,3),15,55);g.age=Math.round(+g.age);
-  if(A4_RANKS.indexOf(g.rank)<0&&g.rank!=='Commander')g.rank=a4RankOf(g.lv);if(!g.v)g.v=A.cv;return g;}
+  if(A4_RANKS.indexOf(g.rank)<0&&g.rank!=='Commander')g.rank=a4RankOf(g.lv);if(!g.v)g.v=A.cv;return a3Bind(g);}
+/* canon people who wear a mask this year stand in the corps, and leave it when canon says so */
+function a4Canon(A){if(!window.NPCSIM)return;var y=curYear(),known=a3Known(A);
+  Object.keys(NPCSIM.CAREER).forEach(function(k){var o=NPCSIM.CAREER[k],id='char_'+k,c=CHAR[id];if(!o.an||!c||c.village!==S.village||known[id]||id===S.canonId||y<o.an[0]||y>=o.an[1]||!a3Can(id))return;
+    var x=NPCSIM.get(id);if(x.post)return;var g=a3Make(A,{name:c.name,clan:c.clan,cid:id,age:x.age,lv:Math.max(12,x.lv)});g.cn=o.an[1];g.rank=a4RankOf(g.lv);g.code=a4UniqCode(A,g.code);g.v=A.cv;A.corps.push(g);});}
+/* old saves filled the corps with canon people who never wore a mask. Unless you command them, their places go to people of the village. */
+function a4Migrate(A){if(A.simv)return;A.simv=1;if(a3IsBoss()||A.dor||!window.NPCSIM)return;var y=curYear();
+  A.corps.forEach(function(g){var o=g.cid&&NPCSIM.CAREER[String(g.cid).slice(5)];if(!g.cid||(o&&o.an&&y>=o.an[0]&&y<=o.an[1]))return;
+    var p=pickA(NPCSIM.pool(S.village,{min:16,max:40,exclude:a3Known(A)}));if(p){g.cid=null;g.pid=p.id;g.name=p.name;g.clan=p.clan;g.age=p.age;}});}
 function a4PlayerRank(){var a=S.anbu;if(!a)return null;return a.rank>=3?'Commander':a.rank===2?'Team Leader':a.rank===1?'Squad member':'Agent';}
 function a4SyncPlayer(A){var me=A.corps.filter(function(g){return g.me;})[0];
   if(S.anbu&&!a3IsBoss()){ if(!me){me={id:'me',me:1,name:S.name,code:S.anbu.codename||'Kitsune',mask:S.anbu.mask||'fox',clan:S.clan||'clanless',lv:S.level,age:S.age,spec:'scout',loyalty:70,status:'active',injY:0,wins:0,fails:0,joined:curYear(),task:null,rel:0,v:A.cv};A.corps.push(me);}
@@ -6826,7 +6878,8 @@ function a4Ensure(){if(!S||!S.alive)return null;var A=a3Ensure();if(!a4HasVillag
   if(A.cv!==S.village){A.corps=[];A.cv=S.village;A.corpsMade=0;}
   // migration: anbu3 roster agents join the corps (keep them)
   if(A.roster&&A.roster!==A.corps&&A.roster.length&&(a3IsBoss()||A.dor)){A.roster.forEach(function(g){if(A.corps.indexOf(g)<0&&!A.corps.some(function(c){return c.id===g.id;}))A.corps.push(g);});}
-  if(!A.corpsMade){A.corpsMade=1;var t=ri(28,32);A.target=t;while(A.corps.filter(function(g){return !g.me;}).length<t-(S.anbu&&!a3IsBoss()?1:0))A.corps.push(a4New(A));}
+  if(A.corpsMade)a4Migrate(A);else A.simv=1;
+  if(!A.corpsMade){A.corpsMade=1;var t=ri(28,32);a4Canon(A);A.target=t;while(A.corps.filter(function(g){return !g.me;}).length<t-(S.anbu&&!a3IsBoss()?1:0))A.corps.push(a4New(A));}
   if(!A.target)A.target=A4_TARGET;
   A.corps.forEach(function(g){a4Fix(A,g);});
   a4SyncPlayer(A);a4Uniq(A);
@@ -6835,18 +6888,23 @@ function a4Ensure(){if(!S||!S.alive)return null;var A=a3Ensure();if(!a4HasVillag
 /* yearly churn: ageing, retirement, deaths on missions, intake */
 function a4Churn(){if(!S||!S.alive)return;var A=a4Ensure();if(!A||!Array.isArray(A.corps)||!A.corpsMade)return;var y=curYear();if(A.churnY===y)return;A.churnY=y;
   var boss=a3IsBoss(),gone=[];
-  A.corps.forEach(function(g){if(g.me)return;g.age++;g.lv=Math.min(60,g.lv+(g.age<40&&R()<0.5?1:0));if(A4_RANKS.indexOf(g.rank)>=0)g.rank=a4RankOf(g.lv,g.wins);});
+  A.corps.forEach(function(g){if(g.me)return;var P=window.NPCSIM&&(g.cid||g.pid)?NPCSIM.who(g.cid||g.pid):null;g.age=P?y-P.born:g.age+1;g.lv=Math.min(60,g.lv+(g.age<40&&R()<0.5?1:0));if(A4_RANKS.indexOf(g.rank)>=0)g.rank=a4RankOf(g.lv,g.wins);});
   // retirement (older members) and quiet deaths on missions, only for members not away on an assigned task
+  // canon people never die here: canon, or a mission you sent them on, decides that
   A.corps=A.corps.filter(function(g){if(g.me||g.task)return true;
+    if(g.status==='dead'){gone.push(['died',g]);return false;}
+    if(g.cn!=null&&y>=g.cn){gone.push(['left',g]);return false;}
     if(g.age>=46&&R()<0.12+(g.age-46)*0.06){gone.push(['retired',g]);return false;}
     if(g.age>=60){gone.push(['retired',g]);return false;}
-    if(R()<0.012){gone.push(['died',g]);return false;}
+    if(!g.cid&&R()<0.009){g.status='dead';gone.push(['died',g]);return false;}
     return true;});
+  gone.forEach(function(x){if(x[0]!=='died'&&window.NPCSIM&&NPCSIM.setLevel)NPCSIM.setLevel(a3Pid(x[1]),x[1].lv);});   // what they learned in the corps stays with them
+  a4Canon(A);
   // intake
   // small natural intake, 0-2 a year, never pulled back toward the starting size (no cap on recruiting)
   var add=R()<0.3?0:R()<0.75?1:2;
   for(var i=0;i<add;i++)A.corps.push(a4New(A));
-  if(boss){A.roster=A.corps;gone.forEach(function(x){log(x[0]==='retired'?'🎖️ '+x[1].name+' (“'+x[1].code+'”) retired from the ANBU.':'🕯️ '+x[1].name+' (“'+x[1].code+'”) died on an ANBU mission.','info');});
+  if(boss){A.roster=A.corps;gone.forEach(function(x){if(x[0]==='died'&&x[1].deadY!=null)return;log(x[0]!=='died'?'🎖️ '+x[1].name+' (“'+x[1].code+'”) '+(x[0]==='left'?'left':'retired from')+' the ANBU.':'🕯️ '+x[1].name+' (“'+x[1].code+'”) died on an ANBU mission.','info');});
     if(add)log('🎭 '+add+' new recruit'+(add>1?'s':'')+' joined the ANBU.','info');}
   else if(A.dor){}
 }
@@ -6922,15 +6980,15 @@ function a4Remove(gid,how){var A=a4Ensure();if(!a3IsBoss())return {ok:false,why:
   var res={ok:true,how:how,name:g.name,standing:0,trauma:0};
   A.corps=A.corps.filter(function(x){return x!==g&&x.id!==g.id;});A.roster=A.corps;
   if(!Array.isArray(A.removed))A.removed=[];
-  var rec={id:g.id,n:g.name,code:g.code,cid:g.cid||null,clan:g.clan,y:curYear(),how:how,ev:0,leak:0};A.removed.push(rec);
+  var rec={id:g.id,n:g.name,code:g.code,cid:g.cid||null,pid:a3Pid(g),clan:g.clan,y:curYear(),how:how,ev:0,leak:0};A.removed.push(rec);
   if(how==='eliminate'){
-    g.status='dead';if(g.cid){S.killed=S.killed||{};S.killed[g.cid]=curYear();try{if(S.npc&&S.npc[g.cid])S.npc[g.cid].dead=curYear();}catch(e){}}
+    g.why='Silenced by the ANBU';g.by='player';g.status='dead';                      // recorded in the world memory; nobody outside knows whose order it was
     if(!S.anbu){S.trauma=clamp((S.trauma||0)+3,0,100);res.trauma=3;}
     if(g.clan){try{if(window.KP&&KP.onKill)KP.onKill(g.clan);}catch(e){}}
     log('🗡️ Codename '+g.code+' was silenced.','info');res.text='Codename '+g.code+' was silenced.';}
-  else if(how==='seal'){a2StSub(-1);res.standing=-1;S.health=clamp(S.health-8,1,100);rec.leak=R()<0.15?1:0;
+  else if(how==='seal'){a2StSub(-1);WLEDGER.forget(a3Pid(g));res.standing=-1;S.health=clamp(S.health-8,1,100);rec.leak=R()<0.15?1:0;
     log('🔏 '+g.name+' (“'+g.code+'”) had their memories sealed and was released from the ANBU. Standing −1.','info');res.text=g.name+' was released with sealed memories. Standing −1.';}
-  else{a2StSub(-8);res.standing=-8;rec.leak=R()<0.7?1:0;
+  else{WLEDGER.relate(a3Pid(g),{trust:8},'You let them walk away from the ANBU with their memories.');a2StSub(-8);res.standing=-8;rec.leak=R()<0.7?1:0;
     log('🚪 '+g.name+' (“'+g.code+'”) was released from the ANBU without precautions. Protocol broken: standing −8.','bad');res.text=g.name+' was released without precautions. Standing −8.';}
   a3Show({title:how==='eliminate'?'🗡️ Silenced':'Removed from ANBU',tag:'ANBU',text:res.text,choices:[{text:'Back to the roster',fn:function(){a3Show(a3RosterModal());}},{text:'Close',fn:function(){}}]});
   return res;}
@@ -6981,7 +7039,7 @@ function spAvg(st,ks){var a=0;ks.forEach(function(k){a+=spN(st&&st[k],30);});ret
 function spTarget(key){if(!S||!key)return null;
   if(key==='p'){var p=S.partner;if(!p||!p.alive)return null;return {key:key,name:p.name,rec:p,clan:p.clan,lv:Math.round(spAvg(p.stats,['speed','perception','intelligence'])*0.7),sense:(p.kg||[]).indexOf('kg_byakugan')>=0?16:0,canon:0,prot:0,tier:'C',own:1,role:'partner'};}
   if(key.indexOf('f:')===0){var f=S.family.filter(function(x){return 'f:'+x.id===key;})[0];if(!f||!f.alive||f.age<12)return null;return {key:key,name:f.name,rec:f,clan:S.clan,lv:Math.round(8+f.age/3),sense:0,canon:0,prot:0,tier:'C',own:1,role:f.role};}
-  if(key.indexOf('c:')===0){var id=key.slice(2),c=CHAR[id];if(!c||!canonAlive(id)||!isMet(c)||(S.story&&S.story.exl&&S.story.exl[id]!=null))return null;
+  if(key.indexOf('c:')===0){var id=key.slice(2),c=CHAR[id];if(!c||!canonAlive(id)||!isMet(c)||(window.WLEDGER&&/captive|missing|dead/.test(WLEDGER.actorStatus(id).state))||(S.story&&S.story.exl&&S.story.exl[id]!=null))return null;
     var sn=0,kg=c.kg||[];if(kg.indexOf('kg_byakugan')>=0||kg.indexOf('kg_tenseigan')>=0)sn+=16;if(kg.indexOf('kg_sharingan')>=0)sn+=10;if(c.clan==='clan_inuzuka'||c.clan==='clan_aburame')sn+=8;
     (c.traits||[]).forEach(function(t){if(/perceptive|observant|suspicious|guarded|sharp|secretive/.test(t))sn+=4;});
     var pr=false;try{pr=!!(window.KS&&KS.protectedId(id))||isVillageKage(c);}catch(e){}
@@ -7573,15 +7631,19 @@ function tbAlive(p,sensei){ // {ok, why}
   if(p.dead)return {ok:false,why:'has died'};
   if(p.canon&&typeof canonAlive==='function'&&!canonAlive(p.id))return {ok:false,why:'has died'};
   if(sensei&&p.retired)return {ok:false,why:'has retired'};
+  var st=window.WLEDGER?WLEDGER.actorStatus(p.id):null;             // v0.5.187: captive, missing and injured people cannot train with you
+  if(st&&st.exists&&!st.available)return {ok:false,why:{dead:'has died',captive:'is held captive',missing:'is missing',injured:'is recovering from injuries'}[st.state]||'is away'};
   if(sensei&&p.canon&&TL[p.id]&&curYear()-TL[p.id][0]>=60)return {ok:false,why:'has retired'};
   return {ok:true};
 }
-function tbBond(p){var v;if(p.canon){var n=S.npc[p.id];v=n&&typeof n.rel==='number'?n.rel:0;}else v=S.team.bonds[p.id];if(typeof v!=='number'||!isFinite(v))v=0;return clamp(Math.round(v),0,100);}
-function tbAdd(p,d){var v=clamp(tbBond(p)+d,0,100);if(p.canon){var n=npc(p.id);n.rel=v;}else S.team.bonds[p.id]=v;tbMilestone(p);return v;}
+/* the bond is the friendship of the shared relationship (WLEDGER): S.npc[id].rel for canon people, S.team.bonds[id] for the others. Every step also builds a little trust. */
+function tbBond(p){return clamp(Math.round(WLEDGER.relation(p.id).friendship)||0,0,100);}
+function tbAdd(p,d){var b=tbBond(p),v=clamp(b+d,0,100),f=WLEDGER.relation(p.id).friendship;if(p.canon)npc(p.id);
+  WLEDGER.relate(p.id,{friendship:v-f,trust:Math.max(1,Math.round(d/3))});tbMilestone(p);return tbBond(p);}
 function tbLabel(b){return b>=80?'best friends':b>=60?'close':b>=35?'friendly':b>=15?'getting along':'distant';}
 function tbMilestone(p){var t=tbS(),b=tbBond(p);if(t.mile[p.id]||b<80)return;t.mile[p.id]=1;
-  if(p.sensei){var st=pickA(STATS);S.stats[st]=clamp(S.stats[st]+2,0,100);S.happiness=clamp(S.happiness+5,0,100);log('🎁 '+p.name+' sees you as a true student and gives you a keepsake. +2 '+STAT_LABEL[st]+'.','good');}
-  else{S.happiness=clamp(S.happiness+6,0,100);log('💛 '+p.name+' is your best friend now. You would trust them with your life.','good');}}
+  if(p.sensei){var st=pickA(STATS);S.stats[st]=clamp(S.stats[st]+2,0,100);S.happiness=clamp(S.happiness+5,0,100);WLEDGER.relate(p.id,{respect:10,loyalty:10},'You were the student they gave a keepsake to.');log('🎁 '+p.name+' sees you as a true student and gives you a keepsake. +2 '+STAT_LABEL[st]+'.','good');}
+  else{WLEDGER.relate(p.id,{loyalty:15},'You became best friends.');S.happiness=clamp(S.happiness+6,0,100);log('💛 '+p.name+' is your best friend now. You would trust them with your life.','good');}}
 function tbUsed(key){var t=tbS();return t.used[key]||0;}
 function tbSpend(key){var t=tbS();if(tbUsed(key)>=TB_PER_PERSON){toast('You have spent enough time with them this year.');return false;}t.used[key]=(t.used[key]||0)+1;return true;}
 function tbFind(id){var t=S.team;if(!t)return null;if(t.sensei&&('s:'+t.sensei.id)===id){var s={id:t.sensei.id,name:t.sensei.name,canon:t.sensei.canon,sensei:1,dead:t.sensei.dead,retired:t.sensei.retired};return s;}
@@ -7807,6 +7869,10 @@ D.chars.forEach(function(c){if(!c||!TL[c.id]||CA_RAW[c.id])return;CA_RAW[c.id]={
 function caTitle(c,y){
   c=typeof c==='string'?CHAR[c]:c;if(!c)return '';var yy=caYr(y),role=String(c.role||''),r=CA_RAW[c.id];if(!r||yy==null)return role;
   var st=caStageAt(yy-caBorn(c.id),r.tier);
+  // rank up to jōnin: the career record knows better than age alone (npcsim.js)
+  var sm=S&&window.NPCSIM&&!(window.WS&&WS.active())&&st!=='child'&&st!=='elder'?NPCSIM.get(c.id,yy):null;
+  if(sm){if(sm.nin||/^(Leader|Founder|Akatsuki|Zabuza|Orochimaru|Warden)/.test(sm.rankName))return sm.rankName;
+    if(sm.rank!=='student'||yy-caBorn(c.id)<12)st={student:'student',genin:'genin',chunin:'chunin',spjonin:'spjonin'}[sm.rank]||(st==='peak'?'peak':'jonin');if(st==='spjonin')return 'Special Jōnin';}
   if(st==='child')return 'Child';if(st==='student')return 'Academy student';if(st==='genin')return 'Genin';if(st==='chunin')return 'Chūnin';
   var held=null,former=null;
   try{var k=kageOf(c.village,yy);if(k&&k.c&&k.c.id===c.id)held=k.title;}catch(e){}
@@ -8187,7 +8253,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.190';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.191';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8699,7 +8765,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
   var _rxColor=(_profRx&&(_profRx.tone==='hostile'||_profRx.tone==='vendetta'))?'rgba(217,83,79,.45)':(_profRx&&_profRx.tone==='cold')?'rgba(240,173,78,.45)':(_profRx&&(_profRx.tone==='warm'||_profRx.tone==='grateful'))?'rgba(92,184,92,.4)':'rgba(255,255,255,.15)';
   var _profBox=(_profRx&&_profRx.greeting)?('<div class="card" style="margin:6px 0;padding:8px;border-color:'+_rxColor+';font-size:12px"><div style="font-weight:700;margin-bottom:2px">🧭 Reaction: '+esc(_profRx.label)+'</div><div class="muted">'+esc(_profRx.greeting)+'</div></div>'):'';
   var _wlBox=(_wlVen&&_wlVen.active||_wlRx.length)?('<div class="card" style="margin:6px 0;padding:8px;border-color:rgba(217,83,79,.4);font-size:12px">'+(_wlVen&&_wlVen.active?'<div style="color:var(--bad);font-weight:700">🩸 Active Vendetta: '+esc(_wlVen.reason)+'</div>':'')+(_wlRx.length?'<div class="muted" style="margin-top:2px">“'+esc(_wlRx[_wlRx.length-1].line)+'”</div>':'')+'</div>'):'';
-  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?(who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+_famChip+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_profBox+_wlBox+
+  var h='<div class="soc-h">'+_sp+'<div><b>'+esc(who.name)+'</b><div class="muted">'+esc(kind==='c'?((window.CA&&CA.title&&CA.title(who))||who.role||''):who.role)+' · age '+(kind==='c'?charAgeIn(who,curYear()):who.age)+'</div>'+socEmoChip(e)+_famChip+(n.st?'<span class="chip">'+esc(n.st)+'</span>':'')+relBar(rel)+'</div></div>'+_profBox+_wlBox+
     '<div class="muted" style="margin:6px 0">💬 '+relLeft()+' talks · 🏋 '+trainLeft()+' training left this year · '+fmt(S.ryo)+' ryō</div><div class="soc-g">'+
     acts.map(function(a){var dis=socCost(a[0])==='rel'&&relLeft()<=0||socCost(a[0])==='train'&&trainLeft()<=0||a[0]==='gift'&&S.ryo<SOC_GIFT||a[0]==='meal'&&S.ryo<SOC_MEAL;
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
@@ -11293,7 +11359,7 @@ var ER_NEWS={
  60:['Rin Nohara dies in the Land of Water. Kakashi Hatake’s hand did it.','Kakashi, Obito and Rin come home from another mission.','ww3'],
  61:'Konoha rebuilds after the Third War. The Fourth Hokage’s students become Jōnin and ANBU.',
  63:'The Uchiha are moved to the edge of Konoha. Many blame them for the Nine-Tails.',64:'In Kiri, Yagura’s rule turns bloody. Kekkei genkai users are hunted.',
- 65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha joins the ANBU at thirteen.',
+ 65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha is nine and takes missions that older Genin turn down. The ANBU have begun to watch him.',
  67:'Shisui Uchiha dies at the Naka River. The Uchiha say the village did it.',68:'The Fire daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
  69:'Orochimaru founds Otogakure in the Land of Rice Fields.',71:'Zabuza Momochi fails to kill the Mizukage and flees Kiri.',
  72:'Akatsuki starts taking contracts as mercenaries. Iwa hires them.',73:'In the Land of Waves, a bridge builder hires Konoha shinobi.',
@@ -11907,13 +11973,17 @@ function tmGeneric(v,lvl){var V=VILLAGES[v]||{},r=TM_GR[clamp(lvl,0,3)];return {
 /* your side: teammates/sensei if alive, canon war allies, village powerhouses at that front, then generic comrades */
 function tmOurTeam(v,size){var L=[],y=curYear(),seen={};function add(o){if(!o||L.length>=size)return;if(seen[o.n]){if(!o.gen)return;var i=2;while(seen[o.n+' '+i])i++;o.n=o.n+' '+i;}seen[o.n]=1;L.push(o);}
   try{var w=window.WT&&WT.wars().filter(function(q){return q.kind==='c';})[0];if(w)wfAllies(w.w,y).forEach(function(a){add({n:a.f.n,cid:a.f.cid,pl:a.f.cid?0:tmPL({tier:a.p.tier}),canon:1});});}catch(e){}
-  try{var wd=S.world&&S.world.wars||[];wd.forEach(function(x){var fr=x.fronts[v];if(fr&&!fr.done)(fr.ph||[]).forEach(function(id){if(CHAR[id])add({n:CHAR[id].name,cid:id,canon:1});});});}catch(e){}
-  try{if(S.team&&Array.isArray(S.team.mates))S.team.mates.forEach(function(m){if(m.dead||(m.canon&&!canonAlive(m.id)))return;add(m.canon?{n:m.name,cid:m.id,canon:1}:{n:m.name,pl:tmPL({rank:S.rank==='kage'?'jonin':S.rank}),mate:1});});}catch(e){}
+  try{var wd=S.world&&S.world.wars||[];wd.forEach(function(x){var fr=x.fronts[v];if(fr&&!fr.done)(fr.ph||[]).forEach(function(id){if(CHAR[id]&&WLEDGER.actorStatus(id).available)add({n:CHAR[id].name,cid:id,canon:1});});});}catch(e){}
+  try{if(S.team&&Array.isArray(S.team.mates))S.team.mates.forEach(function(m){if(m.dead||(m.canon&&!canonAlive(m.id))||(window.NPCSIM&&!NPCSIM.can(m.id).ok))return;add(m.canon?{n:m.name,cid:m.id,canon:1}:{n:m.name,pl:tmPL({rank:S.rank==='kage'?'jonin':S.rank}),mate:1});});}catch(e){}
   var lv=RANK_IDX[S.rank]>=5?2:RANK_IDX[S.rank]>=3?1:0;while(L.length<size)add(tmGeneric(S.village,lv+(R()<0.3?1:0)));
   L.forEach(function(o){o.pl=o.pl||tmPL(o);});return L;}
 function tmTheirTeam(v,size,lead,lvl){var L=[];if(lead)L.push(lead);while(L.length<size)L.push(tmGeneric(v,clamp(lvl+(R()<0.3?1:R()<0.3?-1:0),0,3)));L.forEach(function(o){o.pl=o.pl||tmPL(o);});return L;}
+/* people with a name do not fall in a report and stand in line again next week: they are carried home for the year, or they are gone */
+function tmKnown(o){return !!(o&&o.id&&!o.canon&&window.NPCSIM&&NPCSIM.who(o.id));}
+function tmHurt(o,L){if(WLEDGER.setStatus(o.id,'injured',{until:curYear(),why:'Wounded in battle at your side'}))L.push(o);}
+function tmFall(o){WLEDGER.relate(o.id,{},'You were there at the end.');WLEDGER.recordDeath(o.id,{name:o.n,cause:'Fell in battle at your side',source:'war',killer:'war',village:S.village,silent:true});log('🕯️ '+o.n+' falls in battle at your side.','bad');}
 /* resolve: the player's duel result + paired duels by power. Returns {win, our, their, lines, fallen} */
-function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var mine=tmMyPL(),fp=myFoe?myFoe.pl:them[0]?them[0].pl:50;
+function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[],hurt=[];var mine=tmMyPL(),fp=myFoe?myFoe.pl:them[0]?them[0].pl:50;
   if(myRes==='win'){our+=fp+mine*0.5;lines.push('🥷 You beat '+myFoe.n+' ('+fp+')');}else if(myRes==='lose'){their+=mine+fp*0.5;lines.push('🥷 You lost to '+myFoe.n+' ('+fp+')');}
   else{our+=mine*0.3;their+=fp*0.3;lines.push('🥷 Your duel with '+myFoe.n+' ended without a winner');}
   var A=us.slice(),B=them.filter(function(o){return o!==myFoe;});
@@ -11921,11 +11991,11 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var
   var beat=[];var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
     if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
-    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){a.dead=1;fallen.push(a);}}}
-  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
+    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){if(tmKnown(a)&&R()<0.8)tmHurt(a,hurt);else{a.dead=1;fallen.push(a);if(tmKnown(a))tmFall(a);}}}}
+  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,hurt:hurt,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
-    (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
+    (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+(r.hurt&&r.hurt.length?'<div class="muted" style="margin-top:6px">🩹 Carried home, out until next year: '+r.hurt.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
 /* a team battle: o={title, v (enemy village), us:[...], them:[...], foe (the one you duel, from them), rank, lethal, deathChance, deathCause, onDone(result)} */
 function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;if(!foe.gen&&typeof wtTitled==='function')wtTitled(en,o.rank||foe.tier||'B');}
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,
@@ -12089,6 +12159,12 @@ function dgContext(who,n,kind){var L=[],y=curYear(),nm=S.name,rk=S.rank;
   if(S.ks&&S.ks.kills>=10)L.push('There is blood on you that doesn’t wash off. I can see it in your eyes.');
   if(S.mk)L.push('Your eyes… they’ve changed. What did you see?');
   if(n&&n.dg&&n.dg.y!=null&&y-n.dg.y>=3)L.push('It’s been years! Where have you been?','I thought you’d forgotten about me.');
+  try{var R0=who&&window.WLEDGER?WLEDGER.relation(who.id):null;if(R0){ // what the two of you have been through (world-ledger.js)
+    if(R0.resentment>=40)L.push('I have not forgiven you. I am only being polite.');
+    if(R0.fear>=40)L.push('Please… stand where I can see your hands.');
+    if(R0.debt>=20)L.push('I still owe you. I keep count of such things.');
+    if(R0.trust>=50)L.push('If it ever goes bad out there, I want you next to me.');
+    if(R0.respect>=50)L.push('I tell the young ones about you. Only the good parts.');}}catch(e){if(window.SL_DEBUG)throw e;}
   if(kind==='c'&&who&&who.clan&&who.clan===S.clan)L.push('Our clan expects a lot from you. So do I.');
   if(kind==='c'&&who&&who.village&&who.village!==S.village)L.push('Strange, talking like this with someone from '+vname(S.village)+'.');
   if(kind==='f'&&who){if(/Mother|Father/.test(who.role))L.push('You’ll always be my child, no matter how strong you get.','Are you eating enough? You look thin.');if(who.sib)L.push('Remember when we were kids and you cried over a scraped knee? Look at you now.');}
@@ -12804,7 +12880,9 @@ if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxS
 if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=function(){var p=null;for(var i=0;i<12;i++){p=_hxGC.apply(this,arguments);if(!p||!p.clan||p.clan==='clanless'||!S||hxClanIn(p.clan,S.village))return p;}if(p&&S){p.clan=S.clan!=='clanless'&&R()<0.3?S.clan:'clanless';}return p;};}
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
 var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
-function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;return !!a&&y>=a[0]&&y<=a[1];}
+function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;
+  if((id==='char_itachi_uchiha'||id==='char_sasuke_uchiha')&&S&&S.arc&&S.arc.prev&&S.arc.prev[70])return false; // no massacre: neither brother has a reason to leave
+  return !!a&&y>=a[0]&&y<=a[1];}
 // The world map's field roster also checks historical availability.
 /* ----- the map: no war lines to beaten or conquered fronts; the Villages tab knows about the World War ----- */
 if(typeof wdStatus==='function'){var _hxSt=wdStatus;wdStatus=function(v){var r=_hxSt.apply(this,arguments);if(r[0]!=='At war'){try{var cw=wtCanon();if(cw){var m=wmEnsure(cw);if(m&&m.s&&m.s[v]!=null&&!(m.fd&&m.fd[v]))return ['At war ('+(cw.n||'World War')+')','no'];}}catch(e){}}return r;};}
@@ -15026,7 +15104,7 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   try{var fk=S.wt&&S.wt.fk||{};Object.keys(fk).forEach(function(k){if(live[k])return;var p=k.split('#');(fk[k]||[]).forEach(function(q,i){add(bbKeyEntry(q,null,p[1],i,p[0],true));});});}catch(e){if(window.SL_DEBUG)throw e;}
   /* canon shinobi of other villages, rogues */
   D.chars.forEach(function(c){if(c.village===S.village&&!(typeof srkRogue==='function'&&srkRogue(c)))return;var a=charAgeIn(c,y);if(a==null||a<16)return;if('ABS'.indexOf(c.tier)<0&&!(typeof srkRogue==='function'&&srkRogue(c)))return;
-    var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':(c.role||'').split(',')[0]]};
+    var rogue=typeof srkRogue==='function'&&srkRogue(c),e={id:'c:'+c.id,n:c.name,ep:'',v:c.village,g:bbCanonGrade(c),cid:c.id,kind:rogue?'rogue':'canon',tags:[rogue?'Rogue / missing-nin':bbJob(c)]};
     if(e.g==='K')e.tags.push('Kage');var rec=b.e[e.id];
     var _wlD=window.WLEDGER?window.WLEDGER.getDeath(c.id):null;
     if(_wlD)e.dead={y:_wlD.year,by:_wlD.killer==='player'?'you':(_wlD.killer||'unknown')};
@@ -15039,6 +15117,8 @@ function bbEntries(){var L=[],seen={},y=curYear(),b=bbS();var byC={};function ad
   /* war prisoners without a canon id */
   (Array.isArray(S.captives)?S.captives:[]).forEach(function(p){if(!p||p.cid||!p.name||p.bb)return;add({id:'p:'+(p.id||p.name),n:p.name,ep:p.title||'',v:p.v||'',g:'B',kind:'captive',tags:['Prisoner of war'],cap:p.gone?null:(p.y||y),gone:p.gone});});
   return L;}
+/* what they do this year: the post they hold, else their rank (npcsim.js) */
+function bbJob(c){var g=window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(c.id):null;if(!g)return (c.role||'').split(',')[0];return g.title?g.title.charAt(0).toUpperCase()+g.title.slice(1):g.rankName;}
 /* your side, as the enemy's book lists them */
 function bbSide(){var L=[];try{var arcs=S.wy?Object.keys(S.wy.a).map(function(k){return S.wy.a[k];}).concat(S.wy.past):[];arcs.forEach(function(a){var c=a.cast;if(!c)return;
     [['cmd','Your commander','A'],['cm','Your comrade','B']].forEach(function(r){var x=c[r[0]];if(!x||!x.n)return;var g=x.cid&&CHAR[x.cid]?bbCanonGrade(CHAR[x.cid]):r[2],e={id:'s:'+a.k+':'+r[0],n:x.n,ep:'',v:a.vil||S.village,g:g,cid:x.cid||'',kind:'side',war:a.n,tags:[r[1]],st:x.st};
@@ -17536,6 +17616,10 @@ var SJ={
       role=o.role||'Family';
     }
 
+    // rank and level of a named person come from the one record of their career (npcsim.js); strength keeps its own sums above
+    var sim=(kind==='c'||kind==='m'||kind==='s'||(c&&kind!=='p'))&&window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.get(cid||id):null;
+    if(sim){rank=sim.rankName;if(kind==='c')level=sim.lv;}
+
     var baseHP=typeof hpFor==='function'?hpFor(level,sta):Math.round(120+level*24);
     var baseCh=typeof chFor==='function'?chFor(level,res):Math.round(80+level*16);
 
@@ -17813,6 +17897,7 @@ var SJ={
         '<div class="ac-stat"><span class="ac-slbl">Chakra</span><b class="ac-sval">💠 '+fmt(prof.chakra)+'</b></div>'+
         '<div class="ac-stat"><span class="ac-slbl">Bond</span><b class="ac-sval">🤝 '+prof.bond+'</b></div>'+
       '</div>'+
+      (window.NPCSIM&&!(window.WS&&WS.active())?NPCSIM.cardHTML(prof.cid||prof.id):'')+
       '<div class="ac-sec"><div class="ac-lbl">Chakra Natures</div><div class="ac-chips">'+natHTML+'</div></div>'+
       '<div class="ac-sec"><div class="ac-lbl">Key Techniques</div><div class="ac-chips">'+techHTML+'</div></div>'+
       '<div class="ac-sec"><div class="ac-lbl">Eyes / Dōjutsu</div>'+eyeRows+'</div>'+
@@ -18189,7 +18274,6 @@ var SQ_CLAN_FALLBACK = {
   village_kusa: ['Grass Guard', 'Kusa Striker'],
   village_uzushio: ['Uzumaki Seal Corps', 'Whirlpool Guard']
 };
-var SQ_ANBU_CALLSIGNS = ['Karasu', 'Kitsune', 'Ōkami', 'Taka', 'Hebi', 'Kuma', 'Tora', 'Washi'];
 var SQ_MISSIONS = [
   {
     id: 'border_clash', rank: 'B', minR: 2, minLv: 10,
@@ -18234,6 +18318,7 @@ function sqS() {
   q.wins = Math.max(0, Number(q.wins) || 0);
   q.retreats = Math.max(0, Number(q.retreats) || 0);
   if (!Array.isArray(q.anbuCell)) q.anbuCell = [];
+  q.anbuCell = q.anbuCell.filter(function(a) { return typeof a === 'string'; }); // ids of real ANBU members; old saves kept invented callsigns here
   if (!Array.isArray(q.strike)) q.strike = [];
   return q;
 }
@@ -18247,12 +18332,25 @@ function sqCanonAlive(cid) {
   return true;
 }
 
+/* Fit for duty this year? One answer for everybody: the shared world memory (npcsim.js + world-ledger.js). */
+function sqFree(id) {
+  if (!id || !window.NPCSIM) return true;
+  return NPCSIM.who(id) ? NPCSIM.can(id).ok : WLEDGER.actorStatus(id).available;
+}
+
 function sqIsAlive(p) {
   if (!p) return false;
   if (p.dead || p.alive === false || p.retired) return false;
   var cid = p.cid || (p.canon ? p.id : null);
   if (cid && !sqCanonAlive(cid)) return false;
-  return true;
+  return sqFree(cid || p.id);
+}
+
+/* people who must not turn up on either side of a fight: captives, the missing, the injured, and those who walked out on their village */
+function sqBusy(own) {
+  var L = window.WLEDGER && WLEDGER.away ? WLEDGER.away() : [];
+  if (own) D.chars.forEach(function(c) { if (c.village === own && L.indexOf(c.id) < 0 && ((typeof hxAway === 'function' && hxAway(c.id)) || !sqFree(c.id))) L.push(c.id); });
+  return L;
 }
 
 function sqNormalizeEye(raw, gifted) {
@@ -18374,29 +18472,20 @@ function sqMemberBond(p) {
   if (!p || !S) return 25;
   if (p.cid && S.npc && S.npc[p.cid] && typeof S.npc[p.cid].rel === 'number') return clamp(S.npc[p.cid].rel, 0, 100);
   if (S.team && S.team.bonds && p.id && typeof S.team.bonds[p.id] === 'number') return clamp(S.team.bonds[p.id], 0, 100);
+  if (p.anbu && window.WLEDGER) return clamp(35 + WLEDGER.relation(p.id).friendship, 0, 100); // you do not know the face, but you trust the mask
   if (typeof p.bond === 'number') return clamp(p.bond, 0, 100);
   if (typeof p.rel === 'number') return clamp(p.rel, 0, 100);
   return 30;
 }
 
-function sqAddBond(member, delta) {
+/* Shared danger goes into the same relationship everything else reads: friendship, trust, and now and then a memory. */
+function sqAddBond(member, delta, memory) {
   if (!member || !S || !delta) return;
-  if (member.cid) {
-    var n = typeof npc === 'function' ? npc(member.cid) : (S.npc[member.cid] = S.npc[member.cid] || { rel: 25, met: 1 });
-    n.met = 1;
-    n.rel = clamp((n.rel || 0) + delta, -100, 100);
-  }
-  if (S.team && member.id && (member.mate || member.sensei)) {
-    S.team.bonds = S.team.bonds || {};
-    var cur = S.team.bonds[member.id] != null ? S.team.bonds[member.id] : 30;
-    S.team.bonds[member.id] = clamp(cur + delta, 0, 100);
-  }
-  if (member.raw && typeof member.raw.rel === 'number') {
-    member.raw.rel = clamp(member.raw.rel + delta, -100, 100);
-  }
-  if (member.raw && typeof member.raw.bond === 'number') {
-    member.raw.bond = clamp(member.raw.bond + delta, 0, 100);
-  }
+  var id = member.cid || member.id, fam = member.raw && !member.mate && !member.sensei && !member.anbu && typeof member.raw.rel === 'number' ? member.raw : null;
+  if (fam) fam.rel = clamp(fam.rel + delta, -100, 100);
+  if (!window.WLEDGER || !id || (!member.cid && !member.mate && !member.sensei && !member.anbu)) return;
+  if (member.cid) { var n = npc(member.cid); n.met = 1; if (!n.mt) n.mt = { how: 'Served in the same squad', y: curYear() }; }
+  WLEDGER.relate(id, { friendship: delta, trust: Math.max(1, Math.round(Math.abs(delta) / 3)) * (delta > 0 ? 1 : -1) }, memory);
 }
 
 function sqMemberPL(m) {
@@ -18409,7 +18498,7 @@ function sqMemberPL(m) {
   } else {
     var rk = m.rank || (m.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin')));
     var rBase = (typeof TM_RANK !== 'undefined' && TM_RANK[rk]) || 45;
-    var lvScale = 0.68 + ((S && S.level) || 10) / 110;
+    var lvScale = 0.68 + Math.max((S && S.level) || 10, m.anbu && m.raw && m.raw.lv || 0) / 110;
     base = Math.round(rBase * lvScale + bond * 0.2);
   }
   var eye = sqGetEye(m);
@@ -18485,23 +18574,16 @@ function sqGetUnit() {
     if (S.team && Array.isArray(S.team.mates)) {
       S.team.mates.forEach(function(m) { addMember(m, { mate: true, anbu: true, role: 'ANBU Teammate', rank: 'anbu' }); });
     }
-    // Pull living village canon shinobi (B+ tier) into ANBU cell
-    if (members.length < 2 && typeof pickCanon === 'function') {
-      var ex = Object.keys(seenId);
-      var picks = pickCanon({ village: S.village, minTier: 'B', minAge: 15, preferAlive: true, allowKage: false, excludeIds: ex, count: 3 });
-      (Array.isArray(picks) ? picks : picks ? [picks] : []).forEach(function(c) {
-        addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { anbu: true, role: 'ANBU Operative', rank: 'anbu' });
+    // The rest of the cell comes from the real corps (S.anbuCmd): people with a name, a rank and a life. The same faces return while they are fit for duty.
+    if (members.length < 2 && window.ANBU4) {
+      var corps = (ANBU4.corps() || []).filter(function(g) { return g && !g.me && !g.task && g.status === 'active'; });
+      q.anbuCell = q.anbuCell.filter(function(id) { return corps.some(function(g) { return g.id === id; }); });
+      corps.sort(function(a, b) { return b.lv - a.lv || (a.id < b.id ? -1 : 1); }).slice(0, 8).forEach(function(g) { if (q.anbuCell.length < 2) { if (q.anbuCell.indexOf(g.id) < 0) q.anbuCell.push(g.id); } });
+      q.anbuCell.forEach(function(id) {
+        var g = corps.filter(function(x) { return x.id === id; })[0];
+        if (members.length < 2 && g) addMember({ id: g.cid || g.pid || 'anb:' + g.id, cid: g.cid || null, name: g.name + ' “' + g.code + '”', lv: g.lv, canon: g.cid ? 1 : 0 }, { anbu: true, role: 'ANBU ' + (g.rank || 'Agent'), rank: 'anbu' });
       });
     }
-    // Persistent named ANBU cellmates if still under 2
-    q.anbuCell = q.anbuCell.filter(function(a) { return a && !a.dead; });
-    while (q.anbuCell.length < 2) {
-      var cs = SQ_ANBU_CALLSIGNS[(q.anbuCell.length + (S.age || 0)) % SQ_ANBU_CALLSIGNS.length];
-      q.anbuCell.push({ id: 'anbu_' + cs.toLowerCase(), name: 'ANBU “' + cs + '”', rank: 'anbu', bond: 35 });
-    }
-    q.anbuCell.forEach(function(a) {
-      if (members.length < 2) addMember(a, { anbu: true, role: 'ANBU Cellmate', rank: 'anbu' });
-    });
     return { kind: kind, label: label, members: members };
   }
 
@@ -18514,6 +18596,11 @@ function sqGetUnit() {
     });
     if (S.team.sensei && sqIsAlive(S.team.sensei)) {
       addMember(S.team.sensei, { sensei: true, role: 'Sensei', rank: 'jonin' });
+    }
+    // two of three out hurt or gone: the village lends somebody until they are back
+    if (members.length === 1 && window.NPCSIM) {
+      var sub = NPCSIM.pool(S.village, { min: 14, max: 24, talent: 0.2 })[0];
+      if (sub) addMember({ id: sub.id, name: sub.name, rank: S.rank, bond: 25 }, { role: 'Substitute', rank: S.rank });
     }
     if (members.length > 0) return { kind: kind, label: label, members: members };
   }
@@ -18549,12 +18636,12 @@ function sqGetUnit() {
   }
   // Persistent canon strike-squad comrades from village via pickCanon
   if (members.length < 2) {
-    q.strike = q.strike.filter(function(id) { return CHAR && CHAR[id] && CHAR[id].village === S.village && sqCanonAlive(id); });
-    q.strike.forEach(function(cid) {
+    q.strike = q.strike.filter(function(id) { return /^sim:/.test(id) || (CHAR && CHAR[id] && CHAR[id].village === S.village && sqCanonAlive(id)); });
+    q.strike.filter(function(id) { return CHAR[id]; }).forEach(function(cid) {
       addMember({ id: cid, cid: cid, name: CHAR[cid].name, canon: 1 }, { role: 'Squadmate' });
     });
     if (members.length < 2 && typeof pickCanon === 'function') {
-      var picks2 = pickCanon({ village: S.village, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId), count: 3 });
+      var picks2 = pickCanon({ village: S.village, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId).concat(sqBusy(S.village)), count: 3 });
       (Array.isArray(picks2) ? picks2 : picks2 ? [picks2] : []).forEach(function(c) {
         if (addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { role: 'Squadmate' })) {
           if (q.strike.indexOf(c.id) < 0) q.strike.push(c.id);
@@ -18562,7 +18649,13 @@ function sqGetUnit() {
       });
     }
   }
-  // Clan-named fallback ONLY if every canon shinobi in the village is dead
+  // No canon shinobi free: somebody from the village register, who will be the same person next year
+  if (members.length < 2 && window.NPCSIM) {
+    var known = q.strike.filter(function(id) { return /^sim:/.test(id) && sqFree(id); });
+    if (known.length < 2) NPCSIM.pool(S.village, { min: 16, max: 42 }).slice(0, 2 - known.length).forEach(function(g) { known.push(g.id); q.strike.push(g.id); });
+    known.forEach(function(id) { var g = NPCSIM.get(id); if (g) addMember({ id: g.id, name: g.name, rank: g.rank, bond: 30 }, { anbu: false, role: 'Squadmate' }); });
+  }
+  // Clan-named fallback ONLY if nobody at all is left in the village
   var fIdx = 0;
   while (members.length < 2 && fIdx < 4) {
     var cn = sqVillageClanName(S.village, fIdx);
@@ -18586,6 +18679,7 @@ function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
   var L = [], seenId = {}, seenName = {};
   if (S && S.canonId) seenId[S.canonId] = 1;
   if (S && S.name) seenName[S.name] = 1;
+  sqBusy().forEach(function(id) { if (!leadOpt || leadOpt.cid !== id) seenId[id] = 1; });
 
   function pushEnemy(e) {
     if (!e || L.length >= want) return false;
@@ -18789,7 +18883,7 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
     S.rep = (S.rep || 0) + extraRep;
     if (typeof S.villageStanding === 'number') S.villageStanding = clamp(S.villageStanding + 5, 0, 100);
     if (window.FM && typeof FM.add === 'function') { try { FM.add(6, 'Solo-carried your squad'); } catch (e) {} }
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 12); });
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 12, 'You stood alone between them and ' + (defeated.length === 1 ? defeated[0].n : defeated.length + ' enemies') + '.'); });
     var carryLog = '🔥 CLUTCH CARRY! Your squad went down, so ' + S.name + ' stepped forward and soloed the remaining ' + defeated.length + ' enemy shinobi (' + names + ') to win ' + opts.title + '! (+' + extraRep + ' rep, +12 squad bond)';
     log(carryLog, 'good');
     var finalR = Object.assign({}, r, {
@@ -18868,7 +18962,7 @@ function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
   function doRetreat() {
     var q = sqS();
     if (q) q.retreats++;
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 6); });
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 6, r.downedAllies && r.downedAllies.indexOf(m) >= 0 ? 'You carried them out when the fight was lost.' : ''); });
     var partialXp = opts.mission ? Math.round((opts.mission.xp || 100) * 0.25) : 35;
     if (typeof gainXP === 'function') gainXP(partialXp, 'tactical squad extraction');
     log('💨 Tactical retreat: you grabbed your wounded teammates and pulled out of ' + opts.title + ' safely. (+6 squad bond, +' + partialXp + ' XP)', 'info');
@@ -19180,6 +19274,7 @@ if (typeof tmTheirTeam === 'function') {
         var ex = [];
         L.forEach(function(o) { if (o && o.cid) ex.push(o.cid); });
         if (S && S.canonId) ex.push(S.canonId);
+        ex = ex.concat(sqBusy());
         var need = L.filter(function(o) { return o && o.gen; }).length;
         if (need > 0) {
           var picks = pickCanon({ village: v, minAge: 14, preferAlive: true, allowKage: lvl >= 3, excludeIds: ex, count: need });
@@ -24184,8 +24279,7 @@ function r154Peer(a){
 }
 function r154Free(x){
   return x&&x.id!==S.canonId&&sexOf(x)!==S.sex&&x.clan!=='clan_otsutsuki'&&
-    charMeetable(x)&&!rmIsFamily(x.id)&&!(S.killed&&S.killed[x.id]!=null)&&
-    !(S.captives||[]).some(function(p){return p.cid===x.id&&!p.gone;});
+    charMeetable(x)&&!rmIsFamily(x.id)&&/available|injured/.test(WLEDGER.actorStatus(x.id).state);
 }
 function r154Eligible(p){
   return !!(p&&p.alive&&r154Peer(p.age)&&(!p.charId||
@@ -27239,6 +27333,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return wlNormName(name).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'unknown';
   }
 
+  /* People made up by the world itself (npcsim.js cast, old ANBU agents, rivals without a canon id). They are
+     known by id only: a dead "Kenji Nara" must never take another Kenji Nara with him. */
+  var WL_GEN = /^(sim|anb|riv):/, WL_NONAME = /^((sim|anb|riv):|g_|ac_peer)/;
+  function wlGenName(id){ var p = window.NPCSIM && NPCSIM.who ? NPCSIM.who(id) : null; return p ? p.name : id; }
+
   function wlCurYear(s){
     try {
       if (s && s !== S) return (s.by != null ? s.by : (typeof BIRTH_DEFAULT === 'number' ? BIRTH_DEFAULT : 50)) + (s.age || 0);
@@ -27297,6 +27396,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if (typeof target === 'string'){
       var raw = target.trim();
       if (!raw) return null;
+      if (WL_GEN.test(raw)) return { id: raw, altId: '', name: wlGenName(raw), ch: null, fam: null, gen: true };
       if (typeof CHAR !== 'undefined' && CHAR && CHAR[raw]){
         ch = CHAR[raw];
         id = ch.id;
@@ -27377,6 +27477,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     s = s || S;
     if (!s || !target) return false;
     var L = s.ledger;
+    if (typeof target === 'string' && WL_GEN.test(target)){
+      var gd = L && L.deaths && L.deaths[target];
+      return !!gd && (year == null || gd.year == null || gd.year <= year);
+    }
     var info = wlResolveTarget(target, s);
     var id = info ? info.id : (typeof target === 'string' ? target : (target.charId || target.cid || target.id || ''));
     var altId = info ? info.altId : '';
@@ -27436,6 +27540,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     var nm = wlNormName(rec.name);
     var y = rec.year != null ? rec.year : wlCurYear(s);
     var boardPruned = 0;
+    if (WL_GEN.test(id)) return { boardPruned: 0 }; // everybody who shows them asks actorStatus()
 
     // 1. S.killed + strip S.saved (cannot resurrect via story.js saved map)
     if (!s.killed || typeof s.killed !== 'object') s.killed = {};
@@ -27963,7 +28068,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if (!existing.village && vil) existing.village = vil;
       if (!existing.clan && clan) existing.clan = clan;
       if (altId && !L.deaths[altId]) L.deaths[altId] = existing;
-      if (name) L.deadNames[wlNormName(name)] = existing.id;
+      if (name && !WL_NONAME.test(id)) L.deadNames[wlNormName(name)] = existing.id;
       wlApplyDeathToSubsystems(existing, s);
       return existing;
     }
@@ -27988,7 +28093,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     L.deaths[id] = rec;
     if (altId) L.deaths[altId] = rec;
-    if (name) L.deadNames[wlNormName(name)] = id;
+    if (name && !WL_NONAME.test(id)) L.deadNames[wlNormName(name)] = id;
 
     wlApplyDeathToSubsystems(rec, s);
 
@@ -28189,7 +28294,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var rec = L.deaths[did];
       if (!rec || seenDeathIds[rec.id]) return;
       seenDeathIds[rec.id] = 1;
-      if (rec.name) L.deadNames[wlNormName(rec.name)] = rec.id;
+      if (rec.name && !WL_NONAME.test(rec.id)) L.deadNames[wlNormName(rec.name)] = rec.id;
       var res = wlApplyDeathToSubsystems(rec, s);
       boardPruned += res.boardPruned || 0;
       deathsSynced++;
@@ -28266,7 +28371,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
      L.flags     world facts quests can read with {flag:'world.x'}
      L.status    {actorId:{st:'captive'|'missing'|'injured',until,why}}; an expired entry no longer applies
      L.promises  {key:{to,text,year,state:'open'|'kept'|'broken'}}
-     S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories */
+     S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories
+     L.folk[id]  {rel,bf,mem} the same record for people without a canon id (the world's own cast, ANBU agents, rivals);
+     a non-canon team member keeps his friendship in S.team.bonds, where the team screens and quests read it */
   var WL_FACETS = ['trust', 'respect', 'loyalty', 'fear', 'rivalry', 'resentment'];
   var WL_AWAY = { captive: 'Held captive', missing: 'Missing', injured: 'Recovering from injuries' };
 
@@ -28290,11 +28397,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function wlActorStatus(id, s, year){
     s = s || S;
     var y = year != null ? year : wlCurYear(s), n = s && s.npc && s.npc[id], L = s && s.ledger;
-    var life = typeof TL !== 'undefined' && TL ? TL[id] : null;
+    var life = typeof TL !== 'undefined' && TL ? TL[id] : null, canon = !!life;
+    if (!life && s === S && window.NPCSIM && NPCSIM.who){ var gp = NPCSIM.who(id); if (gp) life = [gp.born, gp.dies]; }
     var out = { id: id, exists: !!life, age: life ? y - life[0] : null, state: 'available', reason: '' };
     function is(st, reason){ out.state = st; out.reason = reason; }
     if (life && y < life[0]) is('unborn', 'Not born yet');
-    else if (wlIsDead(id, y, s) || (life && typeof canonAlive === 'function' && s === S && !canonAlive(id, y))) is('dead', 'Deceased');
+    else if (wlIsDead(id, y, s) || (canon && typeof canonAlive === 'function' && s === S && !canonAlive(id, y)) || (life && !canon && y > life[1])) is('dead', 'Deceased');
     else {
       var rec = L && L.status && L.status[id];
       if (rec && rec.until != null && rec.until < y) rec = null;
@@ -28306,22 +28414,79 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return out;
   }
 
+  /* The one place where feelings live. make: create the record when it is missing. */
+  function wlBond(id, s, make){
+    var L, n = null, team = s && s.team, bonds = null, mate = null;
+    if (!s || !id) return null;
+    if (typeof CHAR !== 'undefined' && CHAR && CHAR[id]){
+      s.npc = s.npc || {};
+      n = s.npc[id] || (make ? (s.npc[id] = { rel: 0, st: '', met: 0 }) : null);
+    } else {
+      L = make ? wlEnsure(s) : s.ledger;
+      if (L && make && (!L.folk || typeof L.folk !== 'object' || Array.isArray(L.folk))) L.folk = {};
+      n = L && L.folk ? (L.folk[id] || (make ? (L.folk[id] = {}) : null)) : null;
+      if (team) mate = [team.sensei].concat(team.mates || []).filter(function(m){ return m && m.id === id; })[0] || null;
+      if (mate){
+        if (!team.bonds && make) team.bonds = {};
+        bonds = team.bonds || {};
+      }
+    }
+    return {
+      rec: n,
+      get: function(){ return Number(bonds ? (bonds[id] != null ? bonds[id] : mate.rel) : n && n.rel) || 0; },
+      set: function(v){ if (bonds) bonds[id] = Math.max(0, v); else if (n) n.rel = v; }
+    };
+  }
+
+  /* everybody who is captive, missing or injured this year */
+  function wlAway(s){
+    s = s || S;
+    var L = s && s.ledger, y = wlCurYear(s), o = {};
+    if (L && L.status) Object.keys(L.status).forEach(function(k){ var r = L.status[k]; if (r && (r.until == null || r.until >= y)) o[k] = 1; });
+    ((s && s.captives) || []).forEach(function(p){ if (p && !p.gone) o[p.cid || p.id] = 1; });
+    Object.keys((s && s.npc) || {}).forEach(function(k){ if (s.npc[k] && (s.npc[k].missing || s.npc[k].captive)) o[k] = 1; });
+    return Object.keys(o);
+  }
+
   function wlRelation(id, s){
     s = s || S;
-    var n = (s && s.npc && s.npc[id]) || {}, out = { friendship: Number(n.rel) || 0 };
+    var b = wlBond(id, s), n = (b && b.rec) || {}, out = { friendship: b ? b.get() : 0 };
     WL_FACETS.forEach(function(k){ out[k] = Number(n.bf && n.bf[k]) || 0; });
     return out;
+  }
+
+  function wlMemories(id, s){
+    var b = wlBond(id, s || S);
+    return b && b.rec && Array.isArray(b.rec.mem) ? b.rec.mem.slice() : [];
+  }
+
+  /* sealed memories: this person no longer knows what you two went through */
+  function wlForget(id, s){
+    var b = wlBond(id, s || S);
+    if (!b || !b.rec) return false;
+    delete b.rec.bf; delete b.rec.mem; b.set(0);
+    return true;
+  }
+
+  /* set one facet to an exact value (0-100) */
+  function wlSetFacet(id, k, v, s){
+    s = s || S;
+    if (WL_FACETS.indexOf(k) < 0) return false;
+    var b = wlBond(id, s, true);
+    if (!b || !b.rec) return false;
+    b.rec.bf = b.rec.bf || {};
+    b.rec.bf[k] = Math.max(0, Math.min(100, Math.round((Number(v) || 0) * 10) / 10));
+    return true;
   }
 
   /* d: {friendship, trust, respect, ...}; memory: a sentence both of you remember */
   function wlRelate(id, d, memory, s){
     s = s || S;
     if (!s || !id || wlIsDead(id, null, s)) return null;
-    s.npc = s.npc || {};
-    var n = s.npc[id] || (s.npc[id] = { rel: 0, st: '', met: 0 });
-    n.bf = n.bf || {};
-    if (d && d.friendship) n.rel = Math.max(-100, Math.min(100, (Number(n.rel) || 0) + d.friendship));
-    WL_FACETS.forEach(function(k){ if (d && d[k]) n.bf[k] = Math.max(0, Math.min(100, (n.bf[k] || 0) + d[k])); });
+    var b = wlBond(id, s, true), n = b && b.rec;
+    if (!n) return null;
+    if (d && d.friendship) b.set(Math.max(-100, Math.min(100, b.get() + d.friendship)));
+    WL_FACETS.forEach(function(k){ if (d && d[k]){ n.bf = n.bf || {}; n.bf[k] = Math.max(0, Math.min(100, (Number(n.bf[k]) || 0) + d[k])); } });
     if (memory){
       n.mem = Array.isArray(n.mem) ? n.mem : [];
       n.mem.push({ y: wlCurYear(s), t: memory });
@@ -28346,6 +28511,18 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     p.settled = wlCurYear(s);
     wlRelate(p.to, kept ? { friendship: 12, trust: 20 } : { friendship: -8, trust: -15, resentment: 12 }, (kept ? 'You kept your word: ' : 'You broke your word: ') + p.text, s);
     return true;
+  }
+
+  /* fixTimeline clears people you have not met. What the world made them feel about you stays. */
+  if (typeof fixTimeline === 'function'){
+    var _wlFixTimeline = fixTimeline;
+    fixTimeline = function(s){
+      var keep = {}, o = s && s.npc;
+      if (o) Object.keys(o).forEach(function(id){ var n = o[id]; if (n && (n.bf || n.mem) && !n.mt && !n.dead && typeof CHAR !== 'undefined' && CHAR[id]) keep[id] = n; });
+      var r = _wlFixTimeline.apply(this, arguments);
+      if (s && s.npc) Object.keys(keep).forEach(function(id){ if (!s.npc[id] && !wlIsDead(id, wlCurYear(s), s)) s.npc[id] = keep[id]; });
+      return r;
+    };
   }
 
   /* Enforce Shared World Ledger on canonAlive & charMeetable even after story.js wraps canonAlive */
@@ -28386,6 +28563,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     actorStatus: wlActorStatus,
     relation: wlRelation,
     relate: wlRelate,
+    memories: wlMemories,
+    away: wlAway,
+    setFacet: wlSetFacet,
+    forget: wlForget,
     promise: wlPromise,
     settlePromise: wlSettlePromise
   };
@@ -32929,7 +33110,398 @@ window.CRISIS=CRISIS;
   CRISIS.install();
 })();
 
-/* ---------- npcsim.js: NPC simulation (roadmap stage 6) ---------- */
+/* ---------- npcsim.js: NPC simulation (roadmap stage 6) ----------
+   One record of the lives of the named people around the player. Most of it is computed, not stored:
+     canon people    birth, death and career come from TL, the CAREER table and CA (canonage.js)
+     the cast        every village has its own invisible register: sim:<village>:<birth year>:<slot>. Name, clan, talent, promotions,
+                     retirement and death follow from the id and the seed of this world, so nobody has to be saved to exist
+     team, ANBU, classmates and rivals without a canon id are read from the system that owns them (S.team, S.anbuCmd, S.early.school, S.rivals)
+   Stored is only what cannot be computed:
+     S.sim = {v, seed, y:last simulated year, p:{id:{dl:level gained by training, mr:merit, rk:[rank,year] promoted by you, h:[[year,code,arg]]}},
+              post:{village:{post:{i:id,f:since}}}, r:{'a|b':[kind,year]}}
+   Injury, captivity, death and every feeling towards you live in the World Engine (WLEDGER), never here.
+   The simulation has its own dice (a hash of seed, person and year): a reload gives the same year, and nobody else's luck changes.
+   It never kills, replaces or demotes canon people. */
+var NPCSIM=(function(){
+  'use strict';
+  var FIVE=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'],SLOTS=4,HIST=6,MAXP=140,MAXR=60;
+  var IDX={child:0,student:1,genin:2,chunin:3,spjonin:4,jonin:5,kage:6},RNAME={child:'Child',student:'Academy student',genin:'Genin',chunin:'Chūnin',spjonin:'Special Jōnin',jonin:'Jōnin',kage:'Kage'};
+  var POSTS={jonin_cmdr:'Jōnin Commander',anbu_cmdr:'ANBU Commander',intel_head:'Head of Intelligence',med_head:'Head of Medicine',elder1:'village elder',elder2:'village elder'};
+  var KINDS={friend:'Close friend',rival:'Rival',ally:'Ally'};
+
+  /* ---- canon facts ---- */
+  /* years: g genin, c chūnin, s special jōnin, j jōnin; cap: highest rank ever held; an: ANBU years; nin: missing-nin years; free: serves no village, so no rank is shown. Whoever is not here follows age and talent. */
+  var CAREER={
+    kakashi_hatake:{g:53,c:54,j:60,an:[61,71]},itachi_uchiha:{g:64,c:67,j:70,an:[68,70],nin:[70,999]},shisui_uchiha:{g:58,c:61,j:65},obito_uchiha:{g:57,c:59,j:66},rin_nohara:{g:57,c:59,j:66},
+    minato_namikaze:{g:47,c:50,j:55},kushina_uzumaki:{g:48,c:52,j:57},might_guy:{g:55,c:59,j:66},asuma_sarutobi:{g:60,c:63,j:71},kurenai_yuhi:{g:62,c:66,j:73},iruka_umino:{g:62,c:67,cap:'chunin'},
+    anko_mitarashi:{g:60,c:64,s:70,cap:'spjonin'},ibiki_morino:{g:58,c:62,s:68,cap:'spjonin'},yamato:{g:59,c:62,j:71,an:[64,94]},izumi_uchiha:{g:67,c:69,cap:'chunin'},hana_inuzuka:{g:66,c:69,j:78},
+    naruto_uzumaki:{g:74,c:80,j:85},sasuke_uchiha:{g:74,c:81,j:86,nin:[75,78]},sakura_haruno:{g:74,c:77,j:82},shikamaru_nara:{g:74,c:75,j:82},ino_yamanaka:{g:74,c:77,j:84},choji_akimichi:{g:74,c:77,j:84},
+    hinata_hyuga:{g:74,c:77,j:85},kiba_inuzuka:{g:74,c:77,j:85},shino_aburame:{g:74,c:76,j:84},neji_hyuga:{g:73,c:76,j:77},rock_lee:{g:73,c:77,j:84},konohamaru_sarutobi:{g:77,c:82,j:87},yakumo_kurama:{g:73,c:79,cap:'chunin'},
+    tsunade_senju:{g:30,c:35,j:41},jiraiya:{g:31,c:36,j:42},orochimaru:{g:31,c:35,j:40,nin:[63,999]},hiruzen_sarutobi:{g:15,c:19,j:25},danzo_shimura:{g:17,c:21,j:27},homura_mitokado:{g:16,c:21,j:28},koharu_utatane:{g:16,c:21,j:28},
+    kagami_uchiha:{g:17,c:21,j:26},dan_kato:{g:33,c:37,j:41},nawaki_senju:{g:45,cap:'genin'},sakumo_hatake:{g:29,c:33,j:38},kabuto_yakushi:{g:66,cap:'genin',nin:[74,999],free:'Orochimaru’s right hand'},
+    gaara_kazekage:{g:74,c:75,j:75},temari_kazekage:{g:70,c:75,j:77},kankuro_kazekage:{g:71,c:76,j:77},yashamaru:{g:53,c:57,j:63,an:[60,68]},baki:{g:53,c:57,j:63},sasori:{g:50,c:54,j:58,nin:[62,999]},pakura:{g:25,c:29,j:34},
+    kisame_hoshigaki:{g:59,c:63,j:68,nin:[71,999]},zabuza_momochi:{g:57,c:61,j:66,nin:[70,999]},juzo_biwa:{g:45,c:49,j:54,nin:[64,999]},ao:{g:43,c:47,j:53,an:[58,78]},utakata:{g:65,c:69,j:73,nin:[75,999]},suigetsu_hozuki:{g:71,nin:[73,999],cap:'genin'},
+    chojuro:{g:72,c:76,j:79},haku_yuki:{nin:[60,999],cap:'student',free:'Zabuza’s companion'},kimimaro_kaguya:{nin:[62,999],cap:'student',free:'Orochimaru’s spear'},karin_uzumaki:{nin:[72,999],cap:'genin',g:72,free:'Warden for Orochimaru'},
+    mabui:{g:60,c:64,cap:'chunin'},kiyoi_yotsuki:{g:74,c:79,cap:'chunin'},darui:{g:64,c:68,j:73},c_kumo:{g:63,c:67,j:74},samui:{g:59,c:63,j:70},omoi:{g:71,c:75,j:82},karui:{g:71,c:75,j:83},killer_b:{g:50,c:54,j:58},
+    deidara:{g:67,c:70,nin:[72,999]},kurotsuchi:{g:77,c:79,j:84},akatsuchi:{g:68,c:73,j:78},kakuzu:{nin:[-10,999]},hidan:{nin:[66,999]},
+    nagato_uzumaki:{g:55,c:58,j:62,free:'Leader of the Akatsuki'},konan:{g:55,c:58,j:63,free:'Akatsuki'},yahiko:{g:55,c:58,free:'Founder of the Akatsuki'}};
+  /* posts canon gives to somebody: [village, post, from, to, person] */
+  var CPOST=[['village_konoha','jonin_cmdr',68,78,'shikaku_nara'],['village_konoha','intel_head',74,94,'ibiki_morino'],['village_konoha','elder1',50,90,'homura_mitokado'],['village_konoha','elder2',50,90,'koharu_utatane'],
+    ['village_suna','jonin_cmdr',70,94,'baki'],['village_suna','elder1',57,76,'chiyo'],['village_suna','elder2',57,90,'ebizo'],['village_kiri','anbu_cmdr',66,78,'ao'],['village_kumo','elder1',66,95,'dodai'],['village_iwa','jonin_cmdr',62,90,'kitsuchi']];
+  /* titles outside the common posts */
+  var CTITLE=[['fugaku_uchiha',55,70,'Chief of the Konoha Police'],['danzo_shimura',42,78,'Head of the Root'],['inoichi_yamanaka',62,78,'Yamanaka clan head and interrogator'],['kakashi_hatake',74,80,'jōnin instructor'],['asuma_sarutobi',74,77,'jōnin instructor'],
+    ['kurenai_yuhi',74,79,'jōnin instructor'],['might_guy',73,79,'jōnin instructor'],['iruka_umino',71,94,'Academy instructor'],['mabui',66,78,'secretary to the Raikage'],['yashamaru',60,68,'ANBU medic']];
+  /* canon people whose record leaves room for a post (never against it): they compete with the cast */
+  var OPEN={sakumo_hatake:['jonin_cmdr',40,52],toka_senju:['anbu_cmdr',2,28],naori_uchiha:['intel_head',2,33],kagami_uchiha:['anbu_cmdr',30,35],dan_kato:['jonin_cmdr',41,42],shibi_aburame:['intel_head',60,73],choza_akimichi:['jonin_cmdr',79,95],
+    yamato:['anbu_cmdr',80,94],shikamaru_nara:['jonin_cmdr',84,95],sakura_haruno:['med_head',84,95],pakura:['jonin_cmdr',40,55],yashamaru:['med_head',62,67],maki_suna:['intel_head',76,95],kankuro_kazekage:['anbu_cmdr',80,95],temari_kazekage:['jonin_cmdr',95,999],
+    mei_terumi:['jonin_cmdr',64,76],jinin_akebino:['anbu_cmdr',50,65],darui:['jonin_cmdr',78,94],c_kumo:['med_head',76,95],samui:['intel_head',78,95],toroi:['jonin_cmdr',45,60],gari:['anbu_cmdr',55,67],akatsuchi:['anbu_cmdr',82,95],suzumebachi_kamizuru:['intel_head',72,95]};
+  /* ties between canon people: [a, b, kind, since, until] */
+  var TIES=[['kakashi_hatake','might_guy','rival',56],['kakashi_hatake','obito_uchiha','friend',59,60],['naruto_uzumaki','sasuke_uchiha','rival',74],['naruto_uzumaki','iruka_umino','friend',74],['sakura_haruno','ino_yamanaka','rival',72,78],['sakura_haruno','ino_yamanaka','friend',79],
+    ['shikamaru_nara','choji_akimichi','friend',69],['shikaku_nara','choza_akimichi','ally',52],['shikaku_nara','inoichi_yamanaka','ally',52],['choza_akimichi','inoichi_yamanaka','ally',52],['shikamaru_nara','ino_yamanaka','ally',74],
+    ['hiruzen_sarutobi','danzo_shimura','rival',28],['homura_mitokado','koharu_utatane','ally',34],['danzo_shimura','homura_mitokado','ally',62],['jiraiya','tsunade_senju','friend',36],['jiraiya','orochimaru','rival',36],['minato_namikaze','jiraiya','friend',50],
+    ['kushina_uzumaki','mikoto_uchiha','friend',56],['itachi_uchiha','shisui_uchiha','friend',62],['asuma_sarutobi','kurenai_yuhi','friend',70],['anko_mitarashi','kurenai_yuhi','friend',68],['rock_lee','neji_hyuga','rival',73],['naruto_uzumaki','gaara_kazekage','friend',75],
+    ['temari_kazekage','shikamaru_nara','rival',74,78],['temari_kazekage','shikamaru_nara','friend',79],['gaara_kazekage','kankuro_kazekage','friend',75],['chiyo','ebizo','ally',30],['chiyo','sasori','rival',62],['pakura','maki_suna','friend',55,56],
+    ['zabuza_momochi','haku_yuki','friend',66],['mei_terumi','ao','ally',68],['mei_terumi','chojuro','ally',77],['a_yotsuki','killer_b','friend',46],['a_yotsuki','darui','ally',70],['omoi','karui','rival',68],['samui','c_kumo','ally',72],
+    ['a_yotsuki','minato_namikaze','rival',56],['kinkaku','ginkaku','ally',14],['onoki_tsuchikage','kitsuchi','ally',50],['kurotsuchi','akatsuchi','friend',78],['deidara','onoki_tsuchikage','rival',70],['nagato_uzumaki','konan','friend',53],['hashirama_senju','madara_uchiha','rival',-14],
+    ['tobirama_senju','izuna_uchiha','rival',-14],['kagami_uchiha','tobirama_senju','friend',22],['roshi','han_iwa','ally',56],['hiashi_hyuga','fugaku_uchiha','ally',58,69]];
+  /* years in which canon needs its people on their feet: nobody canon is hurt by the simulation then */
+  var KEY={1:1,26:1,32:1,53:1,56:1,59:1,60:1,61:1,62:1,68:1,69:1,70:1,74:1,75:1,76:1,77:1,78:1,79:1};
+
+  /* ---- the cast: names, homes ---- */
+  var MN=['Akio','Eiji','Fumio','Genjiro','Goro','Hayato','Hideo','Hiroto','Ichiro','Iori','Isamu','Juro','Katsuo','Kazuo','Kenta','Kohei','Makoto','Manabu','Masaru','Minoru','Naoki','Noboru','Nobu','Osamu','Reizo','Ryota','Ryuji','Saburo','Satoru','Seiji','Shiro','Shoji','Sosuke','Susumu','Tadashi','Taichi','Takumi','Tetsuo','Tomoya','Toru','Tsutomu','Wataru','Yasushi','Yoshiro','Yutaka','Kansuke','Heita','Denji'];
+  var FN=['Asami','Chihiro','Chiyoko','Eiko','Etsuko','Fumiko','Haruka','Hisako','Kanako','Kazumi','Keiko','Kikue','Kiyomi','Kotone','Kumiko','Machiko','Madoka','Mariko','Masako','Megumi','Michiru','Miho','Minako','Misaki','Mizue','Momoe','Natsue','Noriko','Reiko','Ritsuko','Sachiko','Saki','Sayaka','Setsuko','Shiori','Suzue','Tamaki','Tomiko','Tomoe','Umeko','Wakana','Yaeko','Yoriko','Yoshie','Yukari','Yumeko','Natsuko','Ran'];
+  var SN={village_konoha:['Aizawa','Asakura','Fujita','Hayakawa','Kamiya','Kitamura','Maeda','Minami','Miyake','Mizuno','Nomura','Sawada','Tachibana','Wada'],village_suna:['Akaboshi','Hibara','Isago','Kanda','Karasawa','Okabe','Sakyu','Sunada','Tatsumi','Yokota'],
+    village_kiri:['Amagai','Irie','Isobe','Kaido','Mizushima','Nagisa','Nagai','Seto','Shiota','Ushio'],village_kumo:['Amamiya','Ikazuchi','Kumode','Minegishi','Mineta','Raikawa','Takamine','Tomari','Todoroki','Unno'],
+    village_iwa:['Ganda','Iwasaki','Ishida','Ishikura','Kuwata','Onishi','Sawamura','Sugimoto','Tsuchiya','Yamaoka'],x:['Amano','Hirano','Igarashi','Kawabe','Kudo','Matsuo','Murata','Nishio','Ogata','Sakai','Takeda','Tamura','Ueno','Yasuda']};
+  /* clans that live in a village: [clan, share, last birth year, last year alive] */
+  var HOMES={village_konoha:[['clan_nara',5],['clan_akimichi',4],['clan_yamanaka',4],['clan_aburame',4],['clan_inuzuka',5],['clan_hyuga',6],['clan_sarutobi',5],['clan_uchiha',7,69,69],['clan_senju',4,30]],
+    village_kiri:[['clan_hozuki',5],['clan_terumi',5],['clan_kaguya',4,48,61],['clan_yuki',4,50,62]]};
+
+  /* ---- words ---- */
+  var TXT={
+    t:['trained alone in the hills all winter and came back a little frightening','finally fixed the habit an old teacher kept shouting about','rebuilt a favourite jutsu from the first seal up','was first on the training ground and last off it, all year','lost to better people on purpose, and it worked','learned to win without showing everything'],
+    m:['brought a whole squad home from a mission already written off','held a mountain pass for two days with four people and bad weather','found a leak in the supply line by reading laundry lists','talked a border post into surrendering, and nobody believed the report at first','carried a wounded client through a river and still delivered the scroll','took over when the squad leader fell, because nobody else did','tracked a thief for three weeks and came back with the thief, the goods and a cold'],
+    x:['lost a prisoner on the road home and wrote an honest report about it','led a squad into the wrong valley, and the village still brings it up','argued with a client and won, and the client did not pay','called a retreat that the council thought came too early','slept through a watch, once, and will hear about it forever'],
+    i:['came home on a stretcher and spent the year learning to sit still','broke an arm in three places, which impressed the medics','took poison on a border patrol and was off duty until winter','burned out on chakra and slept for nine days'],
+    z:['did not come back from patrol','walked into the fog on the border and was not seen again that year'],
+    Z:['walked back through the gate, thinner, with no wish to discuss it','came home with a beard, a limp and one very short report'],
+    f:['became close friends with {o}','started eating lunch with {o} every day without ever planning it','found out that {o} laughs at the same bad jokes'],
+    v:['started a rivalry with {o}, and neither can say who began it','now keeps a running score against {o}','lost a sparring match to {o} and has not let it go'],
+    a:['made common cause with {o}, and the clerks noticed first','stands with {o} whenever the council argues'],
+    w:['made peace with {o} after years of keeping score','shared a watch with {o} and came back on speaking terms'],
+    r:['hung up the headband and took up growing radishes','retired from duty, and still wakes before dawn','retired, and now has opinions about everybody else’s missions'],
+    p:['was named {p}'],q:['stepped down as {p}'],Q:['lost the post of {p} to {o}'],
+    R:['was promoted to {p}, on your word'],A:['joined the ANBU'],B:['left the ANBU'],
+    d:['fell on a mission, and the name went on the stone'],D:['died at home, of nothing more dramatic than age'],
+    Tf:['grew close to {o}'],Tv:['found a rival in {o}']};
+  var WHY={died:'{o} is remembered at the stone.',old:'{o} steps down to grow old in peace.',canon:'{o} hands over the keys without a fight.',gone:'Nobody can say when {o} will be back.',merit:'{o} is thanked for everything and shown the door.',kage:'{o} has a bigger chair now.',me:''};
+
+  /* ---- dice and memory ---- */
+  function hash(s){var h=2166136261,i;s=String(s);for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0;}
+  function mem(){
+    if(!S)return null;var m=S.sim;
+    if(!m||typeof m!=='object'||Array.isArray(m))m=S.sim={};
+    m.v=1;if(typeof m.seed!=='number')m.seed=hash([S.name,S.sex,S.village,S.clan,S.by,JSON.stringify((S.family||[]).map(function(f){return [f.name,f.id];}))].join('|'));   // from the life itself: an old save loaded twice gets the same world
+    ['p','post','r'].forEach(function(k){if(!m[k]||typeof m[k]!=='object'||Array.isArray(m[k]))m[k]={};});
+    return m;}
+  function dice(){var m=S&&S.sim,sd=(m&&typeof m.seed==='number')?m.seed:mem().seed;return hash(sd+'|'+Array.prototype.join.call(arguments,'|'))/4294967296;}
+  function ws(){return !!(window.WS&&WS.active&&WS.active());}
+  function pick(a,x){return a[Math.floor(x*a.length)%a.length];}
+  function fill(t,o){return t.replace('{o}',o.o||'').replace('{p}',o.p||'');}
+  function Id(s){return s&&CHAR['char_'+s]?'char_'+s:s;}
+
+  /* ---- who is who ---- */
+  var CAN={},CREG={seed:null,m:{}};
+  Object.keys(CAREER).concat(Object.keys(OPEN)).forEach(function(k){/* the tables are written with short ids */if(!CHAR['char_'+k]&&window.SL_DEBUG)console.warn('npcsim: unknown person '+k);});
+  function canonP(c){
+    var P=CAN[c.id];if(P)return P;var t=TL[c.id],raw=(window.CA&&CA.raw(c.id))||c,ti=raw.tier||'C';
+    return CAN[c.id]={id:c.id,name:c.name,sex:/^f/i.test(String(c.sex||c.gender||''))?'f':'m',village:c.village||'village_none',clan:c.clan||'clanless',born:t[0],dies:t[1],tier:ti,tal:{S:0.98,A:0.88,B:0.7,C:0.4,D:0.15}[ti]||0.4,canon:1};}
+  function massacre(){return !(S&&S.arc&&S.arc.prev&&S.arc.prev[70]);}
+  function castP(id){
+    var m=mem();if(CREG.seed!==m.seed)CREG={seed:m.seed,m:{}};var P=CREG.m[id];
+    if(!P){
+      var q=/^sim:([a-z_]+):(-?\d+):(\d+)$/.exec(id);if(!q)return null;var v='village_'+q[1],b=+q[2];if(!VILLAGES[v])return null;
+      var sex=dice(id,'x')<0.47?'f':'m',cl=null,u=dice(id,'c')*100;(HOMES[v]||[]).forEach(function(h){if(cl)return;if(u<h[1]){if(h[2]==null||b<=h[2])cl=h;else u=100;}else u-=h[1];});
+      var tal=dice(id,'t'),war=dice(id,'w'),ret=Math.round(47+dice(id,'r')*13+tal*5),dies=b+Math.round(63+dice(id,'d')*25),fell=0;
+      if(war<0.2){fell=1;dies=b+17+Math.floor(dice(id,'f')*32);}
+      P=CREG.m[id]={id:id,name:pick(sex==='f'?FN:MN,dice(id,'n'))+' '+(cl?cname(cl[0]):pick(SN[v]||SN.x,dice(id,'s'))),sex:sex,village:v,clan:cl?cl[0]:'clanless',born:b,dies0:dies,fell0:fell,end:cl&&cl[3],tal:tal,ret:b+ret,
+        tier:tal>0.93?'A':tal>0.66?'B':tal>0.25?'C':'D'};}
+    var end=P.end!=null&&(P.clan!=='clan_uchiha'||massacre())?P.end:9999;P.dies=Math.min(P.dies0,end);P.fell=P.fell0||end<P.dies0?1:0;
+    return P;}
+  function gen(id,name,sex,village,clan,born,tal,x){
+    var P={id:id,name:name,sex:sex,village:village,clan:clan||'clanless',born:born,tal:tal,dies:9999,last:born+66+Math.floor(dice(id,name,'d')*20),ret:born+50+Math.floor(dice(id,name,'r')*12),tier:tal>0.9?'A':tal>0.62?'B':tal>0.3?'C':'D'};
+    Object.keys(x||{}).forEach(function(k){P[k]=x[k];});return P;}
+  function slug(n){return String(n||'').toLowerCase().replace(/[^a-zà-ž0-9]+/gi,'_');}
+  function agents(){var c=S&&S.anbuCmd;return c&&(Array.isArray(c.corps)?c.corps:Array.isArray(c.roster)?c.roster:null)||[];}
+  function agentOf(id){var L=agents();for(var i=0;i<L.length;i++)if(L[i]&&(L[i].cid===id||L[i].pid===id||'anb:'+L[i].id===id))return L[i];return null;}
+  function who(id){
+    if(id&&typeof id==='object')id=id.cid||id.charId||id.pid||id.id;if(!S||!id||typeof id!=='string')return null;
+    if(CHAR[id])return TL[id]?canonP(CHAR[id]):null;
+    var k=id.slice(0,4),P,o;
+    if(k==='sim:')return castP(id);
+    if(k==='anb:'){o=agentOf(id);return o?gen(id,o.name,o.sex==='f'?'f':'m',S.village,o.clan,curYear()-(o.age||25),0.5+0.45*dice(id,o.name),{last:null,ret:9999}):null;}
+    if(k==='riv:'){o=(S.rivals||[]).filter(function(r){return r&&!r.id&&'riv:'+slug(r.name)===id;})[0];return o?gen(id,o.name,/daughter/.test(o.title||'')?'f':'m',o.v||'village_none',null,S.by-2+Math.floor(dice(id,'b')*5),0.6+0.35*dice(id,'t'),{rival:1}):null;}
+    var t=S.team;if(t){
+      if(t.sensei&&t.sensei.id===id)return gen(id,t.sensei.name,'m',S.village,null,(t.y!=null?t.y:S.by+10)-26-Math.floor(dice(id,t.sensei.name)*9),0.86,{sensei:1});
+      o=(t.mates||[]).filter(function(x){return x&&x.id===id;})[0];
+      if(o){P=gen(id,o.name,FIRST_F.indexOf(o.name)>=0?'f':'m',S.village,o.clan,S.by-1+Math.floor(dice(id,o.name,'b')*3),0.45+0.5*dice(id,o.name),{mate:1,from:t.y});if(dice(id,o.name,'w')<0.06){P.last=P.born+18+Math.floor(dice(id,o.name,'f')*24);P.fell=1;}return P;}}
+    var sc=S.early&&S.early.school;if(sc&&Array.isArray(sc.rows)){o=sc.rows.filter(function(x){return x&&x.id===id;})[0];if(o)return gen(id,o.name,'m',S.village,null,o.bornYear!=null?o.bornYear:S.by,0.35+0.18*(o.talent||0),{peer:o});}
+    return null;}
+
+  /* ---- careers ---- */
+  function career(P){
+    if(P.k)return P.k;var k={g:9999,c:9999,s:9999,j:9999},b=P.born,o=P.canon?CAREER[P.id.slice(5)]||{}:{},u=P.canon?hash(P.id)%100/100:dice(P.id,P.name,'k'),t=P.tal;
+    k.g=o.g!=null?o.g:b+12-(t>0.9?2:t>0.7?1:0);
+    k.c=o.c!=null?o.c:t<0.12?9999:Math.max(k.g+1,b+Math.round(13+(1-t)*7+u*2));
+    k.j=o.j!=null?o.j:t>0.66?Math.max(k.c+2,b+Math.round(18+(1-t)*24+u*3)):9999;
+    k.s=o.s!=null?o.s:(t>0.5&&t<=0.66)?Math.max(k.c+3,b+25+Math.round(u*6)):9999;
+    if(o.cap){var ci=IDX[o.cap];if(ci<2)k.g=9999;if(ci<3)k.c=9999;if(ci<4)k.s=9999;if(ci<5)k.j=9999;}
+    k.an=o.an;k.nin=o.nin;k.free=o.free;if(P.canon||P.id.slice(0,4)==='sim:')P.k=k;return k;}
+  function delta(id){return S&&S.sim&&S.sim.p&&S.sim.p[id]||null;}
+  function nin(P,y){var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;return true;}
+  function rankOf(P,y){
+    var a=y-P.born,r,k,d;if(a<6)return 'child';
+    if(P.peer)r=P.peer.rank||'student';
+    else{k=career(P);r=y>=k.j?'jonin':y>=k.s?'spjonin':y>=k.c?'chunin':y>=k.g?'genin':'student';}
+    if(P.sensei&&a>=22)r='jonin';if(P.mate&&IDX[r]<2&&P.from!=null&&y>=P.from)r='genin';
+    d=delta(P.id);if(d&&d.rk&&y>=d.rk[1]&&IDX[d.rk[0]]>IDX[r])r=d.rk[0];
+    return r;}
+  function agent(P){return P.canon||/^(sim|anb):/.test(P.id)?agentOf(P.id):null;}
+  function lvOf(P,y,ag){
+    if(ag&&typeof ag.lv==='number')return ag.lv;                                      // ANBU work with their own record
+    if(P.mate)return Math.max(4,Math.round((S.level||6)*0.92));if(P.sensei)return Math.max(36,Math.round((S.level||10)+18)); // the team trains with you
+    var a=y-P.born,t=P.tier,i;if(a<0)return 1;
+    i=Math.min('DCBAS'.indexOf(t),CA_CAP[caStageAt(a,t)]);var d=delta(P.id);
+    return Math.max(1,Math.round((TIER_LV['DCBAS'.charAt(Math.max(0,i))]||20)*clamp(caCurve(a),0.3,1))+(d&&d.dl||0));}
+  function alive(P,y){y=y==null?curYear():y;if(P.canon)return canonAlive(P.id,y);return y>=P.born&&y<=P.dies&&!WLEDGER.isDead(P.id,y);}
+  function retired(P,y){return !P.canon&&y>=P.ret;}
+  function seatId(v,y){ // who sits in the Kage's chair of this village
+    var k;if(S&&S.village===v&&S.pol&&S.pol.seat)return S.pol.seat.player?'me':S.pol.seat.id;
+    try{k=kageOf(v,y);}catch(e){}if(k&&k.c)return k.c.id;k=S&&S.sim&&S.sim.post&&S.sim.post[v];return k&&k.kage?k.kage.i:null;}
+  /* can this person work this year? the one question every list of people asks before it offers somebody */
+  function can(id,y){
+    var P=who(id);y=y==null?curYear():y;if(!P)return {ok:false,why:'Nobody knows this name.'};
+    if(S.canonId&&S.canonId===P.id)return {ok:false,why:'That is you.'};
+    var st=WLEDGER.actorStatus(P.id,S,y);if(!st.available)return {ok:false,st:st.state,why:st.reason||'Not available'};
+    if(retired(P,y))return {ok:false,st:'retired',why:'Retired'};
+    if(nin(P,y))return {ok:false,st:'nin',why:'Left the village'};
+    if(typeof spExiled==='function'&&spExiled(P.id))return {ok:false,st:'exiled',why:'Exiled'};
+    return {ok:true,st:'available',why:''};}
+  function away(P,y){return P.canon&&typeof hxAway==='function'&&hxAway(P.id,y);}
+
+  /* ---- posts ---- */
+  function cell(v,post){var m=S&&S.sim;return m&&m.post&&m.post[v]&&m.post[v][post]||null;}
+  function postName(k,v){return k==='kage'?((VILLAGES[v]||{}).kage||'Kage'):POSTS[k]||'';}
+  function mine(v,post){return !!(S&&S.village===v&&Array.isArray(S.posts)&&S.posts.indexOf(post)>=0);}
+  function holder(v,post){if(mine(v,post))return {me:1,id:'me',name:S.name};var c=cell(v,post),P=c&&c.i!=='me'?who(c.i):null;return P&&fit(P,curYear())?get(P.id):null;}   // dead, captive or missing: the chair is empty until the new year
+  function postOf(P,y){
+    var v=P.village,m=S.sim&&S.sim.post&&S.sim.post[v],k;if(seatId(v,y)===P.id)return 'kage';
+    if(m)for(k in m)if(m[k]&&m[k].i===P.id&&POSTS[k])return alive(P,y)?k:null;return null;}
+  function titleOf(P,y){var t=null;if(P.canon)CTITLE.forEach(function(x){if('char_'+x[0]===P.id&&y>=x[1]&&y<=x[2])t=x[3];});return t;}
+  function canonPost(v,post,y){
+    for(var i=0;i<CPOST.length;i++){var c=CPOST[i];if(c[0]===v&&c[1]===post&&y>=c[2]&&y<=c[3]){var P=who('char_'+c[4]);if(P&&P.id!==S.canonId&&fit(P,y))return P;}}return null;}
+  function fit(P,y){return alive(P,y)&&!nin(P,y)&&seatId(P.village,y)!==P.id&&/available|injured/.test(WLEDGER.actorStatus(P.id,S,y).state);}
+  function cast(v,y,lo,hi,tmin){var L=[],n=v.slice(8),b,i,P;if(FIVE.indexOf(v)<0&&v!==(S&&S.village))return L;for(b=y-hi;b<=y-lo;b++)for(i=0;i<SLOTS;i++){P=castP('sim:'+n+':'+b+':'+i);if(P&&P.tal>=tmin&&y<=P.dies)L.push(P);}return L;}
+  function merit(P,y,post){
+    var d=delta(P.id)||{},a=y-P.born,s=lvOf(P,y)*0.7+P.tal*18+(d.mr||0)*2.5+dice(P.id,post,'fit')*14,m=S.sim.post[P.village]||{};
+    if(/elder/.test(post))return s*0.4+Math.min(a,78)*0.5;
+    s-=Math.max(0,a-50)*0.8+Math.max(0,30-a)*0.8;if(P.canon)s+=6;
+    ties(P.id,y).forEach(function(t){if(t.kind!=='rival')for(var k in m)if(m[k]&&m[k].i===t.id)s+=3;});                   // friends in office open doors
+    return s;}
+  function contenders(v,post,y){
+    var el=/elder/.test(post),L=cast(v,y,el?57:26,el?80:56,el?0.55:/med|intel/.test(post)?0.55:0.72).filter(function(P){return IDX[rankOf(P,y)]>=(el||/med|intel/.test(post)?4:5)&&(el||y<P.ret-2)&&!agent(P);});
+    Object.keys(OPEN).forEach(function(k){var o=OPEN[k];if(o[0]===post&&y>=o[1]&&y<=o[2]){var P=who('char_'+k);if(P&&P.village===v&&P.id!==S.canonId&&!agent(P))L.push(P);}});
+    D.chars.forEach(function(c){if(c.village===v&&S.saved&&S.saved[c.id]!=null&&TL[c.id]&&y>TL[c.id][1]){var P=canonP(c),a=y-P.born;if(el?a>=60:a>=26&&a<=60&&P.tal>=0.7)L.push(P);}});              // people you saved go on living, and working
+    return L.filter(function(P){return !postOf(P,y)&&fit(P,y);}).map(function(P){return [merit(P,y,post),P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
+  /* people the council could really choose. kind 'kage': the strongest living jōnin of the village, best first */
+  function candidates(v,kind,o){
+    o=o||{};var y=o.year!=null?o.year:curYear(),ex={},L=[];mem();(o.exclude||[]).forEach(function(x){if(x)ex[x]=1;});
+    if(kind!=='kage')L=contenders(v,kind,y);
+    else{
+      D.chars.forEach(function(c){if(c.village!==v||!TL[c.id]||y<TL[c.id][0]+20)return;var P=canonP(c),a=y-P.born;if(a<=68&&P.tal>=0.85)L.push(P);});
+      L=L.concat(cast(v,y,27,60,0.84)).filter(function(P){return P.id!==S.canonId&&IDX[rankOf(P,y)]>=5&&!retired(P,y+3)&&!away(P,y)&&fit(P,y);})
+        .map(function(P){var p=postOf(P,y);return [lvOf(P,y)*0.6+(delta(P.id)&&delta(P.id).mr||0)*2+(p?9:0)+(P.canon?10:0)-Math.max(0,y-P.born-52)*0.8+dice(P.id,y,'seat')*16,P];}).sort(function(a,b){return b[0]-a[0]||(a[1].id<b[1].id?-1:1);}).map(function(x){return x[1];});}
+    L=L.filter(function(P){return !ex[P.id]&&!ex[P.name];});if(o.count)L=L.slice(0,o.count);
+    return L.map(function(P){return get(P.id,y);});}
+  /* chūnin and jōnin of the cast who could still be asked to join a unit (the ANBU, a squad) */
+  function pool(v,o){
+    o=o||{};var y=curYear(),ex=o.exclude||{};mem();
+    return cast(v,y,o.min||18,o.max||38,o.talent!=null?o.talent:0.45).filter(function(P){return !ex[P.id]&&!ex[P.name]&&IDX[rankOf(P,y)]>=3&&P.dies>y+1&&P.ret>y+3&&!postOf(P,y)&&!agent(P)&&can(P.id,y).ok;}).map(function(P){return get(P.id,y);});}
+
+  /* ---- the record other systems read ---- */
+  function get(id,year){
+    var P=who(id);if(!P)return null;mem();var y=year==null?curYear():year,ag=agent(P),r=rankOf(P,y),po=postOf(P,y),d=delta(P.id)||{},al=alive(P,y),ni=nin(P,y),re=retired(P,y),k=career(P),t=null;
+    if(po==='kage')r='kage';
+    if(po)t=postName(po,P.village);else if(ag&&S.anbuCmd)t='ANBU '+(ag.rank||'Agent');else if(k.an&&y>=k.an[0]&&y<=k.an[1]&&!ni)t='ANBU';else t=titleOf(P,y);
+    return {id:P.id,name:P.name,rank:r,rankName:k.free&&y>=k.g+4||(k.free&&ni)?k.free:ni?'Missing-nin':ws()?rankLabel(IDX[r]):(re?'Retired ':'')+(po==='kage'?postName('kage',P.village):RNAME[r]),lv:lvOf(P,y,ag),village:P.village,clan:P.clan,post:po,title:t,age:y-P.born,sex:P.sex,tier:P.tier,
+      merit:d.mr||0,alive:al,retired:re,nin:ni,canon:!!P.canon};}
+  function isNear(id){var n=S.npc&&S.npc[id],t=S.team;return !!((n&&(n.mt||n.bf||n.mem))||(S.ledger&&S.ledger.folk&&S.ledger.folk[id])||(t&&((t.sensei&&t.sensei.id===id)||(t.mates||[]).some(function(m){return m.id===id;})))||/^riv:/.test(id));}
+  function nearIds(){
+    var L=[],seen={};function add(i){if(i&&i!==S.canonId&&!seen[i]){seen[i]=1;L.push(i);}}
+    Object.keys(S.npc||{}).forEach(function(i){if(isNear(i))add(i);});if(S.team){if(S.team.sensei)add(S.team.sensei.id);(S.team.mates||[]).forEach(function(m){add(m.id);});}
+    (S.rivals||[]).forEach(function(r){if(r&&!r.done&&!r.dead)add(r.id||'riv:'+slug(r.name));});agents().forEach(function(g){add(g.cid||g.pid||'anb:'+g.id);});
+    ((S.early&&S.early.school&&S.early.school.rows)||[]).forEach(function(p){if(!p.canon&&(p.rel||0)>=20)add(p.id);});
+    var m=S.sim&&S.sim.post&&S.sim.post[S.village]||{};Object.keys(m).forEach(function(k){if(m[k]&&m[k].i!=='me')add(m[k].i);});return L;}
+  /* filter: {village, near (people around you), post, minRank, alive (default true), available, canon, year} */
+  function list(f){
+    if(!S)return [];f=f||{};mem();var y=f.year!=null?f.year:curYear(),ids=[];
+    if(f.near)ids=nearIds();else{D.chars.forEach(function(c){if(TL[c.id]&&c.id!==S.canonId)ids.push(c.id);});nearIds().forEach(function(i){if(!CHAR[i])ids.push(i);});FIVE.forEach(function(v){var m=S.sim.post[v]||{};Object.keys(m).forEach(function(k){if(m[k]&&m[k].i&&!CHAR[m[k].i]&&ids.indexOf(m[k].i)<0&&m[k].i!=='me')ids.push(m[k].i);});});}
+    return ids.map(function(i){var P=who(i);if(!P||(f.village&&P.village!==f.village)||(f.alive!==false&&!alive(P,y)))return null;return get(i,y);}).filter(function(g){
+      return g&&(f.canon==null||g.canon===!!f.canon)&&(!f.post||(f.post===true?g.post:g.post===f.post))&&(!f.minRank||IDX[g.rank]>=IDX[f.minRank])&&(!f.available||can(g.id,y).ok);});}
+
+  /* ---- ties between people ---- */
+  function ties(id,y){
+    y=y==null?curYear():y;var out=[],r=S&&S.sim&&S.sim.r||{};
+    TIES.forEach(function(t){var a='char_'+t[0],b='char_'+t[1];if((a===id||b===id)&&y>=t[3]&&(t[4]==null||y<=t[4])){var o=who(a===id?b:a);if(o)out.push({id:o.id,name:o.name,kind:t[2],since:t[3]});}});
+    Object.keys(r).forEach(function(k){var x=k.split('|');if(x[0]!==id&&x[1]!==id)return;var o=who(x[0]===id?x[1]:x[0]);if(o)out.push({id:o.id,name:o.name,kind:r[k][0],since:r[k][1]});});
+    return out;}
+
+  /* ---- history ---- */
+  function note(id,y,code,arg){var m=mem(),p=m.p[id]||(m.p[id]={});p.h=p.h||[];p.h.push(arg==null?[y,code]:[y,code,arg]);if(p.h.length>HIST)p.h.shift();return p;}
+  function say(id,h){ // one stored entry as a sentence without its subject
+    var L=TXT[h[1]];if(!L)return '';var o=h[2]&&/[fvawQ]/.test(h[1])?who(h[2].split('+')[0]):null,p=/[pq]/.test(h[1])?h[2]:h[1]==='Q'?h[2].split('+')[1]:null;
+    if(o==null&&/[fvaw]/.test(h[1]))return '';
+    return fill(pick(L,hash(id+h[0]+h[1])/4294967296),{o:h[1]==='Q'&&!o?'somebody younger':o&&o.name,p:h[1]==='R'?RNAME[h[2]]:p?POSTS[p]||p:''});}
+  function history(id,o){
+    var P=who(id);if(!P)return [];mem();o=o||{};var y=o.year!=null?o.year:curYear(),gone=WLEDGER.getDeath(P.id),end=Math.min(y,P.dies,gone&&gone.year!=null?gone.year:9999),k=career(P),L=[],d=delta(P.id)||{};
+    function add(yy,t){if(yy!=null&&yy<=end&&t)L.push({y:yy,t:t.charAt(0).toUpperCase()+t.slice(1)+'.'});}
+    if(P.peer)(P.peer.promotions||[]).forEach(function(x){add(x.year,'made '+RNAME[x.rank].toLowerCase()+' at '+(x.year-P.born));});
+    else if(!P.sensei){
+      var last=9999;[['j','jonin'],['s','spjonin'],['c','chunin'],['g','genin']].forEach(function(x){var yy=k[x[0]];if(yy<last&&!(k.free&&x[0]!=='g')){last=yy;if(P.mate&&x[0]==='g')yy=Math.min(yy,P.from);if(!(ws()&&yy<0))add(yy,(x[0]==='g'?'became a genin':'made '+RNAME[x[1]].toLowerCase())+' at '+(yy-P.born));}});}
+    if(k.an){add(k.an[0],TXT.A[0]);if(k.an[1]<end)add(k.an[1],TXT.B[0]);}
+    if(k.nin&&!k.free&&nin(P,k.nin[0])&&k.nin[0]>0)add(k.nin[0],'left the village and became a missing-nin');
+    if(P.canon){CPOST.forEach(function(c){if('char_'+c[4]===P.id&&!(d.h||[]).some(function(h){return h[1]==='p';}))add(c[2],'became '+POSTS[c[1]]);});(KAGE_TERMS[P.village]||[]).forEach(function(t){if((t[3]?t[3]===P.id:String(CHAR[P.id].role).indexOf(t[0])>=0)&&!(window.P4&&P4.wh.diverged(P.village)&&S.wh.vil[P.village].since<=t[1]))add(t[1],'became '+t[0]);});
+      TIES.forEach(function(t){if(t[2]!=='ally'&&('char_'+t[0]===P.id||'char_'+t[1]===P.id)&&t[3]>=P.born+5){var q=who('char_'+(('char_'+t[0]===P.id)?t[1]:t[0]));if(q&&alive(q,t[3]))add(t[3],fill(TXT[t[2]==='rival'?'Tv':'Tf'][0],{o:q.name}));}});}
+    (d.h||[]).forEach(function(h){add(h[0],say(P.id,h));});
+    if(!P.canon&&P.ret<=end&&/^sim:/.test(P.id)&&!(d.h||[]).some(function(h){return h[1]==='r';}))add(P.ret,pick(TXT.r,dice(P.id,'rt')));
+    if(!P.canon&&y>P.dies&&!P.last)L.push({y:P.dies,t:P.fell?'Fell on a mission.':'Died at home.'});
+    L.sort(function(a,b){return a.y-b.y;});return o.last?L.slice(-o.last):L;}
+
+  /* ---- one year ---- */
+  function war(y){try{return typeof wWarAt==='function'&&!!wWarAt(y);}catch(e){return false;}}
+  function people(y){
+    var L=[],seen={};function add(P){if(P&&!seen[P.id]&&P.id!==S.canonId&&y-P.born>=12){seen[P.id]=1;L.push(P);}}
+    D.chars.forEach(function(c){if(TL[c.id]&&(c.village===S.village||isNear(c.id))&&y>=TL[c.id][0]+12&&canonAlive(c.id,y)){var P=canonP(c);if(!nin(P,y)&&!career(P).free&&!agent(P))add(P);}});
+    nearIds().forEach(function(i){if(CHAR[i]||/^anb:/.test(i))return;var P=who(i);if(P&&!agent(P)&&(alive(P,y)||P.dies===y-1))add(P);});return L;}
+  function fire(ev,score,id,text,own){ev.push({s:score,id:id,t:text,own:own});}
+  function knows(id){ // how much this person matters to the player
+    var n=S.npc&&S.npc[id],t=S.team,s=0;if(t&&((t.sensei&&t.sensei.id===id)||(t.mates||[]).some(function(m){return m.id===id;})))s=4;else if(/^riv:/.test(id)||(S.rivals||[]).some(function(r){return r&&r.id===id&&!r.done;}))s=3;
+    if(n&&n.mt)s=Math.max(s,2+Math.min(3,Math.floor(Math.abs(n.rel||0)/25)));if(S.partner&&S.partner.charId===id)s+=2;return s;}
+  function postYear(v,y,ev,first){
+    var m=S.sim.post[v]||(S.sim.post[v]={}),own=v===S.village;
+    Object.keys(POSTS).forEach(function(post){
+      var c=m[post],old=c&&c.i!=='me'?who(c.i):null,cp,next=null,why=null,L;
+      if(mine(v,post)){if(!c||c.i!=='me')takeOver(post);return;}
+      cp=canonPost(v,post,y);if(cp&&c&&c.pl)cp=null;                                       // the Kage's own choice stands above canon
+      if(cp){if(!old||old.id!==cp.id){next=cp;why=old?(alive(old,y)?'canon':'died'):null;}else return;}
+      else if(old){
+        if(!alive(old,y))why='died';else if(seatId(v,y)===old.id)why='kage';else if(!fit(old,y))why='gone';
+        else if(/elder/.test(post)?y-old.born>84:retired(old,y)||y-old.born>62||(old.canon&&CPOST.some(function(x){return 'char_'+x[4]===old.id&&x[1]===post&&y>x[3];})))why='old';
+        else if(OPEN[old.id.slice(5)]&&old.canon&&!(S.saved&&S.saved[old.id]!=null)&&(y<OPEN[old.id.slice(5)][1]||y>OPEN[old.id.slice(5)][2]))why='old';
+        else if(!/elder/.test(post)&&y-c.f>=5&&dice(v,post,y,'chal')<0.16){L=contenders(v,post,y);if(L[0]&&merit(L[0],y,post)>merit(old,y,post)+3){next=L[0];why='merit';}}
+        if(!why)return;}
+      if(!next)next=(L||contenders(v,post,y))[0]||null;
+      if(!next){delete m[post];return;}
+      m[post]={i:next.id,f:first?y-Math.floor(dice(v,post,'since')*6):y};
+      if(first)return;
+      note(next.id,y,'p',post);if(old&&why!=='died')note(old.id,y,why==='merit'?'Q':'q',why==='merit'?next.id+'+'+post:post);
+      if(why==='merit'&&old){var kk=[old.id,next.id].sort().join('|');if(!(old.canon&&next.canon))S.sim.r[kk]=['rival',y];}
+      if(own||knows(next.id))fire(ev,(own?/elder/.test(post)?4:7:1)+Math.max(knows(next.id),old?knows(old.id):0),next.id,(dice(v,post,y)<0.5?next.name+' is the new '+POSTS[post]+' of '+vname(v)+'.':'The council of '+vname(v)+' names '+next.name+' '+POSTS[post]+'.')+(old&&WHY[why]?' '+fill(WHY[why],{o:old.name}):''),own);
+    });
+    // a village whose Kage was taken out of history does not sit without a leader until canon sends the next one
+    if(v!==S.village){var k=null;try{k=kageOf(v,y);}catch(e){}var a=m.kage&&who(m.kage.i);
+      if(k||(window.P4&&P4.playerKage&&P4.playerKage(v)))delete m.kage;
+      else if(KAGE_TERMS[v]&&(!a||!alive(a,y)||!/available|injured/.test(WLEDGER.actorStatus(a.id,S,y).state))){delete m.kage;var cd=candidates(v,'kage',{year:y,count:1})[0];
+        if(cd){m.kage={i:cd.id,f:y};note(cd.id,y,'p','acting '+VILLAGES[v].kage);if(!first)fire(ev,6,cd.id,cd.name+' takes the chair of '+vname(v)+' as acting '+VILLAGES[v].kage+'. Somebody has to.',0);}}}}
+  function feel(id,d,memory){try{if(id&&alive(who(id)))return WLEDGER.relate(id,d,memory);}catch(e){if(window.SL_DEBUG)throw e;}return null;}
+  function personYear(P,y,all,ev){
+    var id=P.id,kn=knows(id),u,w=war(y),c=!!P.canon,name=P.name,r0=rankOf(P,y-1),r1=rankOf(P,y),p,m=S.sim,cl;
+    if(!c&&(!alive(P,y)||P.last===y)){ // only people without a canon life can fall here
+      if(P.last===y&&alive(P,y))WLEDGER.recordDeath(id,{name:name,year:y,cause:P.fell?'Fell on a mission':'Old age',source:'npcsim',killer:P.fell?'mission':'natural',village:P.village,age:y-P.born,silent:true});
+      else if(P.dies!==y-1||WLEDGER.isDead(id))return;
+      fire(ev,7+kn,id,name+' '+(P.fell?TXT.d[0]:TXT.D[0])+' ('+((P.last===y?y:P.dies)-P.born)+').',1);return;}
+    if(IDX[r1]>IDX[r0]&&!P.peer&&kn&&IDX[r1]>=3)fire(ev,{chunin:3,spjonin:4,jonin:5}[r1]+kn,id,name+' makes '+RNAME[r1].toLowerCase()+' at '+(y-P.born)+'.',1);
+    if(!c&&P.ret===y&&IDX[r1]>=2){note(id,y,'r');fire(ev,3+kn,id,name+' '+say(id,[y,'r'])+'.',1);return;}
+    if(retired(P,y)||IDX[r1]<2)return;
+    if(!c){var st=WLEDGER.actorStatus(id,S,y);if(st.state==='available'&&(m.p[id]&&(m.p[id].h||[]).some(function(h){return h[1]==='z'&&h[0]>=y-2;}))&&!(m.p[id].h||[]).some(function(h){return h[1]==='Z'&&h[0]>=y-2;})){note(id,y,'Z');fire(ev,5+kn,id,name+' '+say(id,[y,'Z'])+'.',1);return;}
+      if(!st.available)return;}
+    else if(!WLEDGER.actorStatus(id,S,y).available)return;
+    u=dice(id,y,'ev');
+    var pi=c?(KEY[y]||KEY[y+1]||postOf(P,y)==='kage'||P.dies<=y+1||(S.crisis&&S.crisis.active)?0:0.008):(w?0.07:0.04),pt=c?0.05:0.08,pm=0.05,px=c?0.012:0.02,pz=c||P.mate||postOf(P,y)?0:0.006;
+    if(u<pi){if(WLEDGER.setStatus(id,'injured',{until:y,why:'Recovering from injuries'})){note(id,y,'i');fire(ev,3+kn,id,name+' '+say(id,[y,'i'])+'.',1);}}
+    else if((u-=pi)<pt){p=note(id,y,'t');p.dl=Math.min(c?6:9,(p.dl||0)+1+(u<pt*0.3?1:0));fire(ev,1+kn,id,name+' '+say(id,[y,'t'])+'.',1);}
+    else if((u-=pt)<pm&&y-P.born>=14){p=note(id,y,'m');p.mr=Math.min(8,(p.mr||0)+1);fire(ev,3+kn,id,name+' '+say(id,[y,'m'])+'.',1);}
+    else if((u-=pm)<px&&u>=0&&y-P.born>=14){p=note(id,y,'x');p.mr=Math.max(-4,(p.mr||0)-1);fire(ev,3+kn,id,name+' '+say(id,[y,'x'])+'.',1);}
+    else if((u-=px)<pz&&u>=0){if(WLEDGER.setStatus(id,'missing',{until:y,why:'Missing after a patrol'})){note(id,y,'z');fire(ev,5+kn,id,name+' '+say(id,[y,'z'])+'.',1);}}
+    // friendships, rivalries, alliances: never invented between two canon people
+    if(dice(id,y,'bond')<(c?0.03:0.09)&&postOf(P,y)!=='kage'){
+      var L=all.filter(function(q){return q.id!==id&&q.village===P.village&&!(c&&q.canon)&&Math.abs(q.born-P.born)<=9&&postOf(q,y)!=='kage'&&alive(q,y)&&!retired(q,y);});if(!L.length)return;
+      var q=pick(L,dice(id,y,'who')),key=[id,q.id].sort().join('|'),old=m.r[key],kd=dice(id,y,'kind'),kind=old?(old[0]==='rival'&&kd<0.6?'friend':old[0]):kd<0.48?'friend':kd<0.78?'rival':(IDX[r1]>=4?'ally':'friend');
+      if(old&&old[0]===kind)return;m.r[key]=[kind,y];cl=old?'w':kind==='friend'?'f':kind==='rival'?'v':'a';note(id,y,cl,q.id);note(q.id,y,cl,id);fire(ev,3+Math.max(kn,knows(q.id)),id,name+' '+say(id,[y,cl,q.id])+'.',1);}}
+  function prune(y){
+    var m=S.sim,near={},k=Object.keys(m.p);nearIds().forEach(function(i){near[i]=1;});FIVE.concat(S.village).forEach(function(v){var c=m.post[v]||{};Object.keys(c).forEach(function(x){near[c[x].i]=1;});});
+    function last(i){var h=m.p[i].h;return h&&h.length?h[h.length-1][0]:0;}
+    k.forEach(function(i){if(near[i])return;var P=who(i);if(!P||(!P.canon&&last(i)<y-12)||(!alive(P,y)&&last(i)<y-8))delete m.p[i];});
+    k=Object.keys(m.p);if(k.length>MAXP)k.filter(function(i){return !near[i];}).sort(function(a,b){return last(a)-last(b);}).slice(0,k.length-MAXP).forEach(function(i){delete m.p[i];});
+    k=Object.keys(m.r);k.forEach(function(x){var a=x.split('|');if(!a.every(function(i){var P=who(i);return P&&alive(P,y);}))delete m.r[x];});
+    k=Object.keys(m.r);if(k.length>MAXR)k.sort(function(a,b){return m.r[a][1]-m.r[b][1];}).slice(0,k.length-MAXR).forEach(function(x){delete m.r[x];});
+    var f=S.ledger&&S.ledger.folk;if(f){k=Object.keys(f);k.forEach(function(i){var P=who(i);if(!P||(!alive(P,y)&&P.dies<y-10))delete f[i];});}}
+  function tell(ev,y){ // at most three lines a year, and only when they mean something to this player
+    var seen={},said=S.log.filter(function(e){return e.a===S.age;}).map(function(e){return e.t;}),L=ev.filter(function(e){return e.s>=6;}).sort(function(a,b){return b.s-a.s||(a.id<b.id?-1:1);}).filter(function(e){if(seen[e.id])return false;seen[e.id]=1;var nm=(who(e.id)||{}).name;return !said.some(function(t){return nm&&t.indexOf(nm)>=0&&/j[ōo]nin|ch[ūu]nin|ANBU|Commander|killed|died/i.test(t);});});
+    L=L.filter(function(e,i){return i<(S.age<6?1:2)||(i===2&&e.s>=8);});L.forEach(function(e){log('🗞️ '+e.t,'info');});return L;}
+  function year(o){
+    if(!S||!S.alive||(window.CRISIS&&CRISIS.active&&CRISIS.active()))return null;o=o||{};
+    var m=mem(),y=curYear(),ev=[],yy,from;if(m.y!=null&&m.y>y){m.y=null;m.post={};}if(m.y!=null&&m.y>=y)return null;
+    if(ws()||y<1){m.y=y;return null;}
+    from=m.y==null?y:Math.max(m.y+1,y-60);
+    for(yy=from;yy<=y;yy++){
+      var first=m.y==null;ev=[];FIVE.concat(FIVE.indexOf(S.village)<0&&VILLAGES[S.village]&&S.village!=='village_none'?[S.village]:[]).forEach(function(v){postYear(v,yy,ev,first||!m.post[v]);});
+      var all=people(yy);all.forEach(function(P){personYear(P,yy,all,ev);});m.y=yy;}
+    prune(y);return {year:y,events:ev.length,news:o.quiet?[]:tell(ev,y)};}
+
+  /* ---- what you do to them ---- */
+  function promote(id,rank){
+    var P=who(id);if(!P||IDX[rank]==null||rank==='kage'||!alive(P)||IDX[rankOf(P,curYear())]>=IDX[rank])return false;
+    note(P.id,curYear(),'R',rank).rk=[rank,curYear()];feel(P.id,{respect:6,loyalty:8,trust:4},'You promoted them to '+RNAME[rank].toLowerCase()+'.');return true;}
+  function appoint(v,post,id){
+    var P=who(id),m=mem(),c,old,y=curYear();if(!P||!POSTS[post]||!fit(P,y)||mine(v,post))return false;m.post[v]=m.post[v]||{};c=m.post[v][post];if(c&&c.i===P.id)return false;
+    old=c&&c.i!=='me'?who(c.i):null;var was=postOf(P,y);if(was&&POSTS[was])delete m.post[v][was];
+    m.post[v][post]={i:P.id,f:y,pl:1};note(P.id,y,'p',post);feel(P.id,{respect:5,loyalty:12,trust:8},'You named them '+POSTS[post]+'.');
+    if(old){note(old.id,y,'Q',P.id+'+'+post);feel(old.id,{resentment:16,trust:-10},'You gave the post of '+POSTS[post]+' to '+P.name+'.');if(!(old.canon&&P.canon))m.r[[old.id,P.id].sort().join('|')]=['rival',y];}
+    return true;}
+
+  function setLevel(id,lv){ // after years in a unit with its own record: keep what was learned there
+    var P=who(id),d;if(!P||agent(P))return;var y=curYear(),m=mem(),cur=lvOf(P,y,null);d=m.p[P.id]||(m.p[P.id]={});d.dl=clamp((d.dl||0)+Math.round(lv)-cur,P.canon?0:-4,9);if(!d.dl)delete d.dl;}
+  function takeOver(post){ // you take the chair of whoever sat there
+    var m=mem(),y=curYear(),v=S.village,c,old;if(!POSTS[post])return;m.post[v]=m.post[v]||{};c=m.post[v][post];old=c&&c.i!=='me'?who(c.i):null;
+    if(old&&alive(old,y)){note(old.id,y,'q',post);feel(old.id,{respect:5},'They handed you the post of '+POSTS[post]+'.');}m.post[v][post]={i:'me',f:y};}
+  function acting(v){var c=cell(v,'kage'),P=c&&who(c.i);return P&&alive(P)?{id:P.id,name:P.name,since:c.f}:null;}
+
+  /* ---- on the card ---- */
+  var FACE={trust:['Trust','good'],respect:['Respect','good'],loyalty:['Loyalty','good'],fear:['Fear','bad'],rivalry:['Rivalry','gold'],resentment:['Resentment','bad']};
+  function standing(id){var r=WLEDGER.relation(id);return Object.keys(FACE).filter(function(k){return Math.round(r[k])>0;}).map(function(k){return {k:k,n:FACE[k][0],c:FACE[k][1],v:Math.round(r[k])};});}
+  function line(id){var g=get(id);if(!g)return '';return g.rankName+(g.title&&g.title!==g.rankName?' · '+g.title.charAt(0).toUpperCase()+g.title.slice(1)+(g.post&&g.post!=='kage'?' of '+vname(g.village):''):'');}
+  function cardHTML(id,o){
+    var g=get(id);if(!g)return '';o=o||{};var st=standing(id),H=history(id,{last:o.last||4}),T=g.alive?ties(id).slice(0,4):[],M=WLEDGER.memories(id).slice(-3).reverse(),a=can(id),h='<div class="ns-box">';
+    if(o.head!==false)h+='<div class="ns-top"><b>'+esc(line(id))+'</b>'+(g.alive&&!a.ok&&/captive|missing|injured/.test(a.st||'')?' <span class="ns-f bad">'+esc(a.why)+'</span>':'')+'</div>';
+    if(st.length)h+='<div class="ns-h">How they stand with you</div><div class="ns-row">'+st.map(function(x){return '<span class="ns-f '+x.c+'">'+x.n+' '+x.v+'</span>';}).join('')+'</div>';
+    if(M.length)h+='<div class="ns-h">What they remember</div><ul class="ns-l">'+M.map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
+    if(H.length)h+='<div class="ns-h">What they did</div><ul class="ns-l">'+H.reverse().map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
+    if(T.length)h+='<div class="ns-h">People</div><div class="ns-row">'+T.map(function(t){return '<span class="ns-f'+(t.kind==='rival'?' gold':'')+'">'+KINDS[t.kind]+': '+esc(t.name)+'</span>';}).join('')+'</div>';
+    return h+'</div>';}
+
+  /* ---- hooks ---- */
+  function install(){
+    if(install.on)return;install.on=1;
+    var py=politicsYear;politicsYear=function(){try{year();}catch(e){if(window.SL_DEBUG)throw e;}return py.apply(this,arguments);};window.politicsYear=politicsYear;   // before the council meets, so it knows who is there
+    var au=ageUp;ageUp=function(){var a=S&&S.age,r=au.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{year();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
+    var ca=continueAs;continueAs=function(){var o=S,keep=o&&o.sim?JSON.parse(JSON.stringify(o.sim)):null,r=ca.apply(this,arguments);if(r!==false&&S&&S!==o&&keep){S.sim=keep;try{save();}catch(e){}}return r;};try{famAPI.continueAs=continueAs;}catch(e){}}
+
+  return {get:get,list:list,year:year,history:history,who:who,can:can,ties:ties,candidates:candidates,pool:pool,holder:holder,post:holder,postName:postName,promote:promote,appoint:appoint,takeOver:takeOver,setLevel:setLevel,acting:acting,standing:standing,line:line,cardHTML:cardHTML,near:nearIds,
+    rank:function(id,y){var P=who(id);return P?rankOf(P,y==null?curYear():y):null;},rankName:function(r){return RNAME[r]||'';},alive:function(id,y){var P=who(id);return !!P&&alive(P,y);},note:function(id,code,arg){if(who(id)&&TXT[code])note(who(id).id,curYear(),code,arg);},ensure:mem,install:install,POSTS:POSTS,CAREER:CAREER,CPOST:CPOST};
+})();
+window.NPCSIM=NPCSIM;if(window.ShinobiLife)window.ShinobiLife.npcsim=NPCSIM;
+NPCSIM.install();
 
 /* ---------- clanfolk.js: Academy, family and clans (roadmap stage 7) ---------- */
 

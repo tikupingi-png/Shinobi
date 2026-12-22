@@ -32,6 +32,10 @@ D.chars.forEach(function(c){if(!c||!TL[c.id]||CA_RAW[c.id])return;CA_RAW[c.id]={
 function caTitle(c,y){
   c=typeof c==='string'?CHAR[c]:c;if(!c)return '';var yy=caYr(y),role=String(c.role||''),r=CA_RAW[c.id];if(!r||yy==null)return role;
   var st=caStageAt(yy-caBorn(c.id),r.tier);
+  // rank up to jōnin: the career record knows better than age alone (npcsim.js)
+  var sm=S&&window.NPCSIM&&!(window.WS&&WS.active())&&st!=='child'&&st!=='elder'?NPCSIM.get(c.id,yy):null;
+  if(sm){if(sm.nin||/^(Leader|Founder|Akatsuki|Zabuza|Orochimaru|Warden)/.test(sm.rankName))return sm.rankName;
+    if(sm.rank!=='student'||yy-caBorn(c.id)<12)st={student:'student',genin:'genin',chunin:'chunin',spjonin:'spjonin'}[sm.rank]||(st==='peak'?'peak':'jonin');if(st==='spjonin')return 'Special Jōnin';}
   if(st==='child')return 'Child';if(st==='student')return 'Academy student';if(st==='genin')return 'Genin';if(st==='chunin')return 'Chūnin';
   var held=null,former=null;
   try{var k=kageOf(c.village,yy);if(k&&k.c&&k.c.id===c.id)held=k.title;}catch(e){}

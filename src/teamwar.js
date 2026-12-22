@@ -21,13 +21,17 @@ function tmGeneric(v,lvl){var V=VILLAGES[v]||{},r=TM_GR[clamp(lvl,0,3)];return {
 /* your side: teammates/sensei if alive, canon war allies, village powerhouses at that front, then generic comrades */
 function tmOurTeam(v,size){var L=[],y=curYear(),seen={};function add(o){if(!o||L.length>=size)return;if(seen[o.n]){if(!o.gen)return;var i=2;while(seen[o.n+' '+i])i++;o.n=o.n+' '+i;}seen[o.n]=1;L.push(o);}
   try{var w=window.WT&&WT.wars().filter(function(q){return q.kind==='c';})[0];if(w)wfAllies(w.w,y).forEach(function(a){add({n:a.f.n,cid:a.f.cid,pl:a.f.cid?0:tmPL({tier:a.p.tier}),canon:1});});}catch(e){}
-  try{var wd=S.world&&S.world.wars||[];wd.forEach(function(x){var fr=x.fronts[v];if(fr&&!fr.done)(fr.ph||[]).forEach(function(id){if(CHAR[id])add({n:CHAR[id].name,cid:id,canon:1});});});}catch(e){}
-  try{if(S.team&&Array.isArray(S.team.mates))S.team.mates.forEach(function(m){if(m.dead||(m.canon&&!canonAlive(m.id)))return;add(m.canon?{n:m.name,cid:m.id,canon:1}:{n:m.name,pl:tmPL({rank:S.rank==='kage'?'jonin':S.rank}),mate:1});});}catch(e){}
+  try{var wd=S.world&&S.world.wars||[];wd.forEach(function(x){var fr=x.fronts[v];if(fr&&!fr.done)(fr.ph||[]).forEach(function(id){if(CHAR[id]&&WLEDGER.actorStatus(id).available)add({n:CHAR[id].name,cid:id,canon:1});});});}catch(e){}
+  try{if(S.team&&Array.isArray(S.team.mates))S.team.mates.forEach(function(m){if(m.dead||(m.canon&&!canonAlive(m.id))||(window.NPCSIM&&!NPCSIM.can(m.id).ok))return;add(m.canon?{n:m.name,cid:m.id,canon:1}:{n:m.name,pl:tmPL({rank:S.rank==='kage'?'jonin':S.rank}),mate:1});});}catch(e){}
   var lv=RANK_IDX[S.rank]>=5?2:RANK_IDX[S.rank]>=3?1:0;while(L.length<size)add(tmGeneric(S.village,lv+(R()<0.3?1:0)));
   L.forEach(function(o){o.pl=o.pl||tmPL(o);});return L;}
 function tmTheirTeam(v,size,lead,lvl){var L=[];if(lead)L.push(lead);while(L.length<size)L.push(tmGeneric(v,clamp(lvl+(R()<0.3?1:R()<0.3?-1:0),0,3)));L.forEach(function(o){o.pl=o.pl||tmPL(o);});return L;}
+/* people with a name do not fall in a report and stand in line again next week: they are carried home for the year, or they are gone */
+function tmKnown(o){return !!(o&&o.id&&!o.canon&&window.NPCSIM&&NPCSIM.who(o.id));}
+function tmHurt(o,L){if(WLEDGER.setStatus(o.id,'injured',{until:curYear(),why:'Wounded in battle at your side'}))L.push(o);}
+function tmFall(o){WLEDGER.relate(o.id,{},'You were there at the end.');WLEDGER.recordDeath(o.id,{name:o.n,cause:'Fell in battle at your side',source:'war',killer:'war',village:S.village,silent:true});log('🕯️ '+o.n+' falls in battle at your side.','bad');}
 /* resolve: the player's duel result + paired duels by power. Returns {win, our, their, lines, fallen} */
-function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var mine=tmMyPL(),fp=myFoe?myFoe.pl:them[0]?them[0].pl:50;
+function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[],hurt=[];var mine=tmMyPL(),fp=myFoe?myFoe.pl:them[0]?them[0].pl:50;
   if(myRes==='win'){our+=fp+mine*0.5;lines.push('🥷 You beat '+myFoe.n+' ('+fp+')');}else if(myRes==='lose'){their+=mine+fp*0.5;lines.push('🥷 You lost to '+myFoe.n+' ('+fp+')');}
   else{our+=mine*0.3;their+=fp*0.3;lines.push('🥷 Your duel with '+myFoe.n+' ended without a winner');}
   var A=us.slice(),B=them.filter(function(o){return o!==myFoe;});
@@ -35,11 +39,11 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[];var
   var beat=[];var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
     if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
-    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){a.dead=1;fallen.push(a);}}}
-  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
+    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){if(tmKnown(a)&&R()<0.8)tmHurt(a,hurt);else{a.dead=1;fallen.push(a);if(tmKnown(a))tmFall(a);}}}}
+  return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,hurt:hurt,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
-    (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
+    (r.fallen.length?'<div class="muted" style="margin-top:6px">🕯️ Fallen: '+r.fallen.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+(r.hurt&&r.hurt.length?'<div class="muted" style="margin-top:6px">🩹 Carried home, out until next year: '+r.hurt.map(function(o){return esc(o.n);}).join(', ')+'</div>':'')+'<div style="margin-top:6px"><b>'+(r.win?'🏆 Your side wins the battle':'💀 Your side loses the battle')+'</b> ('+r.our+' to '+r.their+')</div>';}
 /* a team battle: o={title, v (enemy village), us:[...], them:[...], foe (the one you duel, from them), rank, lethal, deathChance, deathCause, onDone(result)} */
 function tmBattle(o){var foe=o.foe||o.them[0],en=o.enemy;if(!en){en=foe.cid?stEnemy(foe.n,foe.cid,foe.tier||'A'):genEnemy(o.rank||'B');en.name=foe.n;if(!foe.gen&&typeof wtTitled==='function')wtTitled(en,o.rank||foe.tier||'B');}
   wtFight({kind:'mission',rank:o.rank||'B',title:o.title,enemy:en,lethal:o.lethal!==false,deathChance:o.deathChance||0.04,deathCause:o.deathCause||'Killed in battle',noKS:o.noKS,

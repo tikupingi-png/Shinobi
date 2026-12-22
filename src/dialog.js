@@ -63,6 +63,12 @@ function dgContext(who,n,kind){var L=[],y=curYear(),nm=S.name,rk=S.rank;
   if(S.ks&&S.ks.kills>=10)L.push('There is blood on you that doesn’t wash off. I can see it in your eyes.');
   if(S.mk)L.push('Your eyes… they’ve changed. What did you see?');
   if(n&&n.dg&&n.dg.y!=null&&y-n.dg.y>=3)L.push('It’s been years! Where have you been?','I thought you’d forgotten about me.');
+  try{var R0=who&&window.WLEDGER?WLEDGER.relation(who.id):null;if(R0){ // what the two of you have been through (world-ledger.js)
+    if(R0.resentment>=40)L.push('I have not forgiven you. I am only being polite.');
+    if(R0.fear>=40)L.push('Please… stand where I can see your hands.');
+    if(R0.debt>=20)L.push('I still owe you. I keep count of such things.');
+    if(R0.trust>=50)L.push('If it ever goes bad out there, I want you next to me.');
+    if(R0.respect>=50)L.push('I tell the young ones about you. Only the good parts.');}}catch(e){if(window.SL_DEBUG)throw e;}
   if(kind==='c'&&who&&who.clan&&who.clan===S.clan)L.push('Our clan expects a lot from you. So do I.');
   if(kind==='c'&&who&&who.village&&who.village!==S.village)L.push('Strange, talking like this with someone from '+vname(S.village)+'.');
   if(kind==='f'&&who){if(/Mother|Father/.test(who.role))L.push('You’ll always be my child, no matter how strong you get.','Are you eating enough? You look thin.');if(who.sib)L.push('Remember when we were kids and you cried over a scraped knee? Look at you now.');}
