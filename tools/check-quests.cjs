@@ -16,6 +16,15 @@ for(let i=0;i<10;i++){
  const id='ARC-SHS-'+String(i+1).padStart(2,'0');
  s.age=[10,10,11,11,13,14,15,15,16,17][i];
  const gate=api.accept(id,s);assert(gate.ok,id+' '+gate.reason);
+  const lead=(i<8?'char_shisui_uchiha':'char_itachi_uchiha');
+  for(const change of [{captives:[{id:lead}]},{killed:{[lead]:s.by+s.age}},{village:'village_kiri'}]){
+    const resumed=JSON.parse(JSON.stringify({...s,...change}));
+    const before=JSON.stringify(resumed.quests.active[id]);
+    const result=api.choose(id,choices[i],resumed);
+    assert.equal(result.ok,false,id+' should stop after '+Object.keys(change)[0]);
+    assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
+    assert(!resumed.quests.resolved[id]);
+  }
  const res=api.choose(id,choices[i],s);assert(res.ok&&res.passed&&res.completed,id+' '+res.reason);
  s=ctx.S=JSON.parse(JSON.stringify(s));
 }
