@@ -1,3 +1,15 @@
+## v0.5.189 — All ten story characters have artwork
+- 🖼️ Fugaku, Obito, Tobirama, Hanzō and Kitsuchi now have full-height artwork on their Quest Journal cards too. Hanzō's picture is fan art by g-matoshi (DeviantArt), who is named in the opened story.
+
+## v0.5.188 — Quest Journal in the night sky
+- 📜 The Quest Journal has a new look: a drawn night sky with constellations, title lettering and slanted tabs, coloured by your theme.
+- 🎴 Characters are now tall slanted picture cards standing side by side; swipe through them. Each card shows the artwork, name, chapters done and a progress bar. Stories you can play glow and stand taller, finished ones turn gold, locked ones are dimmed.
+- 🖼️ New full-height artwork for Shisui, Kakashi, Minato, Itachi and Killer B. Fugaku, Obito, Tobirama, Hanzō and Kitsuchi use their portrait with a sign until they have artwork too.
+
+## v0.5.187 — Character story bars
+- 📜 Quest Journal → Characters: every character is now one long slanted bar instead of a square tile, with a large portrait, the name, chapters done, the next chapter or bond, and progress along the bottom. Each character has their own colour. Works in all five themes.
+- 🖼️ Portraits in this list show the face again (they were cropped to a corner), and requirement lists no longer stick out of their box.
+
 ## v0.5.186 — The night of the Nine-Tails
 - 🦊 First historical crisis (Year 62, Konoha, age 6 and up): the one-screen Nine-Tails event is now a whole night. Time is frozen and the event replaces the main screen until it is over, also after closing the game. You have twelve moments and eleven objectives (guard the birth chamber, hold the line, shelters, Academy, hospital, the masked man, the Uchiha police, the war room, the forest, the seal), and changing place costs time. Nobody can do everything. Locked objectives say why.
 - 🌑 The night can end in different ways. Left alone it ends as in canon. Minato, Kushina or Hiruzen can live or die, the fox can end up in Naruto, in Kushina, in you, or free, and the attack can be stopped before it starts. If Obito was saved at Kannabi Bridge, or you already carry the Nine-Tails yourself, it never happens. If Minato lives, he stays Hokage. The council only votes on a successor after the night is over.

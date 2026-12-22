@@ -1485,6 +1485,38 @@
     return details.length?'<div class="card"><b>Chapter requirements</b><ul>'+details.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></div>':'';
   }
 
+  /* Characters tab: one tall slanted card per character, side by side, to swipe through. An opened character has a slanted bar as heading.
+     Tall artwork lives in portraits/story/<name>.webp; without it the normal portrait is set into the card. */
+  const STORY_ART={char_shisui_uchiha:'shisui',char_kakashi_hatake:'kakashi',char_minato_namikaze:'minato',char_itachi_uchiha:'itachi',char_killer_b:'killer-b',
+    char_fugaku_uchiha:'fugaku',char_obito_uchiha:'obito',char_tobirama_senju:'tobirama',char_hanzo_ame:'hanzo',char_kitsuchi:'kitsuchi'};
+  const STORY_ARTIST={char_hanzo_ame:'g-matoshi (DeviantArt)'}; // signed fan art: name the artist
+  const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#a274ee',char_kakashi_hatake:'#93aabf',
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257'};
+  function barAccent(id){
+    if(BAR_ACCENT[id])return BAR_ACCENT[id];
+    let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
+    return 'hsl('+h+' 52% 55%)';
+  }
+  function characterCard(o){ // same fields as characterBar
+    const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
+    const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
+    const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
+    const locked=o.info==='Locked',state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
+    return '<button type="button" class="qs qs-'+o.info.toLowerCase()+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
+      '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
+      '<span class="qs-tx"><b>'+esc(o.name)+'</b><i class="qs-div"></i>'+
+      (locked&&!o.done?'<span class="qs-lock">🔒</span><small>Locked</small>':
+        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked?'Locked':state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
+      (o.info==='Ready'||o.info==='Continue'?'<em>'+esc(o.info)+'</em>':'')+'</span></button>';
+  }
+  function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
+    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Locked:'🔒'}[o.info]||'';
+    return '<'+tag+' class="qp qp-'+o.info.toLowerCase()+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
+      '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
+      (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
+      '<span class="qp-pr" aria-hidden="true"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span></span></'+tag+'>';
+  }
+
   function characterJournal(list,q){
     const groups=new Map();
     for(const d of list){
@@ -1503,13 +1535,14 @@
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
       const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'Locked';
-      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>';
+      const art=profile?portraitMarkup(profile):'<span>📜</span>';
+      const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
       if(Q_UI.character===key){
         const relationship=contact?.met?'Bond '+contact.bond:'Not yet met';
         const place=first.landmark||first.region;
         const age=questCharacterAge(profile,curYear(S));
-        let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+
-          '<p>'+esc(relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:''))+'</p></div>';
+        let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
+          characterBar({...bar,note:relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
         if(info==='Locked')h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
@@ -1528,17 +1561,21 @@
         }
         return h;
       }
-      const art=profile?portraitMarkup(profile):'<span>📜</span>';
-      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,
-        '<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
+      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
     const notice=loading?'Loading character stories…':partial?'Some character stories could not be loaded. Reopen Characters to retry.':'';
     return (notice?'<div class="muted" role="status">'+esc(notice)+'</div>':'')+
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qs-corner" viewBox="0 0 24 24"><path d="M1 1h10c5 0 7 5 3 7-3 1-5-2-3-4M1 1v10c0 5 5 7 7 3 1-3-2-5-4-3M1 1l8 8M15 1.5h8M1.5 15v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 9l4 1-2 1 1 2-3-1z" fill="currentColor"/></symbol></svg><div class="qs-row">'+
       cards.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).map(x=>x[2]).join('')+'</div>';
   }
+  const Q_STARS=(()=>{ // drawn sky behind the journal; colours come from the theme
+    const c=['M250 34l42-14 34-12M326 8l-8 60','M262 168l34-30 40 18 14 34','M196 160l14-16-10-22','M30 640l46 24-24 46M300 676l26 24 16-46 30-14'];
+    const d=[[250,34,3],[292,20,4],[326,8,5],[318,68,5],[262,168,6],[296,138,5],[336,156,5],[350,190,4],[196,160,2],[210,144,2],[200,122,2],[76,664,5],[52,710,5],[30,640,3],[300,676,5],[326,700,5],[342,654,4],[372,640,4],[24,60,2],[120,92,2],[60,300,2],[372,330,2]];
+    return '<svg class="q-stars" viewBox="0 0 390 740" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="330" cy="-10" r="150" opacity=".25"/><circle cx="330" cy="-10" r="205" opacity=".18"/><circle cx="10" cy="700" r="170" opacity=".2"/><path d="'+c.join('')+'" opacity=".5"/></g><g fill="currentColor">'+
+      d.map(([x,y,r])=>'<path d="M'+x+' '+(y-r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+r)+'Q'+x+' '+y+' '+(x-r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-r)+'z"/>').join('')+'</g></svg>';
+  })();
   function renderJournal(){
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
     if(!S) return;
@@ -1548,13 +1585,10 @@
     var list = allQuests();
     var t = Q_UI.tab || 'active';
 
-    var h = '<div class="q-wrap">' +
-      '<div class="q-hdr"><h3>📜 Quest Journal</h3><span class="q-qc">🏅 ' + (S.qCredits || 0) + ' QC</span></div>' +
-      '<div class="q-meta">Year '+esc(String(typeof curYear==='function'?curYear(S):(S.by??62)+S.age))+' · Age '+esc(String(S.age))+' · '+Object.values(q.resolved).filter(r=>r.status==='completed').length+' completed</div>'+
-      '<div class="q-slots">' +
-        '<span>Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '</span>' +
-      '</div>' +
-      '<div class="q-tabs" style="display:flex;flex-wrap:wrap">' +
+    var h = '<div class="q-wrap q-sky">' + Q_STARS +
+      '<div class="q-hdr"><h3>Quest Journal</h3></div>' +
+      '<div class="q-meta">Year '+esc(String(typeof curYear==='function'?curYear(S):(S.by??62)+S.age))+' · Age '+esc(String(S.age))+' · '+Object.values(q.resolved).filter(r=>r.status==='completed').length+' completed · Arcs ' + slots.character_arc + '/' + Q_CAPS.character_arc + '<span class="q-qc">🏅 ' + (S.qCredits || 0) + ' QC</span></div>' +
+      '<div class="q-tabs">' +
         [['characters','Characters'],['active','Active'],['available','Available'],['history','History']].map(function(x){
           return '<button class="q-tab' + (t === x[0] ? ' on' : '') + '" data-qtab="' + x[0] + '">' + x[1] + '</button>';
         }).join('') +
@@ -1611,6 +1645,8 @@
     $('modal').classList.add('on');
     modalOn = true;
 
+    const row=$('mbox').querySelector&&$('mbox').querySelector('.qs-row');
+    if(row){row.scrollLeft=Q_UI.sx||0;row.onscroll=()=>{Q_UI.sx=row.scrollLeft;};}
     $('mbox').querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{Q_UI.character=b.getAttribute('data-arc');renderJournal();$('mbox').scrollTop=0;});
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
       b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournalTab(); };
