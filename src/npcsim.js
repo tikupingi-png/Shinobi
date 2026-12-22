@@ -34,8 +34,8 @@ var NPCSIM=(function(){
     deidara:{g:67,c:70,nin:[72,999]},kurotsuchi:{g:77,c:79,j:84},akatsuchi:{g:68,c:73,j:78},kakuzu:{nin:[-10,999]},hidan:{nin:[66,999]},
     nagato_uzumaki:{g:55,c:58,j:62,free:'Leader of the Akatsuki'},konan:{g:55,c:58,j:63,free:'Akatsuki'},yahiko:{g:55,c:58,free:'Founder of the Akatsuki'}};
   /* posts canon gives to somebody: [village, post, from, to, person] */
-  var CPOST=[['village_konoha','jonin_cmdr',68,78,'shikaku_nara'],['village_konoha','intel_head',74,94,'ibiki_morino'],['village_konoha','elder1',45,98,'homura_mitokado'],['village_konoha','elder2',45,98,'koharu_utatane'],
-    ['village_suna','jonin_cmdr',66,94,'baki'],['village_suna','elder1',52,76,'chiyo'],['village_suna','elder2',52,90,'ebizo'],['village_kiri','anbu_cmdr',66,78,'ao'],['village_kumo','elder1',62,95,'dodai'],['village_iwa','jonin_cmdr',62,95,'kitsuchi']];
+  var CPOST=[['village_konoha','jonin_cmdr',68,78,'shikaku_nara'],['village_konoha','intel_head',74,94,'ibiki_morino'],['village_konoha','elder1',50,90,'homura_mitokado'],['village_konoha','elder2',50,90,'koharu_utatane'],
+    ['village_suna','jonin_cmdr',70,94,'baki'],['village_suna','elder1',57,76,'chiyo'],['village_suna','elder2',57,90,'ebizo'],['village_kiri','anbu_cmdr',66,78,'ao'],['village_kumo','elder1',66,95,'dodai'],['village_iwa','jonin_cmdr',62,90,'kitsuchi']];
   /* titles outside the common posts */
   var CTITLE=[['fugaku_uchiha',55,70,'Chief of the Konoha Police'],['danzo_shimura',42,78,'Head of the Root'],['inoichi_yamanaka',62,78,'Yamanaka clan head and interrogator'],['kakashi_hatake',74,80,'jōnin instructor'],['asuma_sarutobi',74,77,'jōnin instructor'],
     ['kurenai_yuhi',74,79,'jōnin instructor'],['might_guy',73,79,'jōnin instructor'],['iruka_umino',71,94,'Academy instructor'],['mabui',66,78,'secretary to the Raikage'],['yashamaru',60,68,'ANBU medic']];
@@ -181,10 +181,10 @@ var NPCSIM=(function(){
   function cell(v,post){var m=S&&S.sim;return m&&m.post&&m.post[v]&&m.post[v][post]||null;}
   function postName(k,v){return k==='kage'?((VILLAGES[v]||{}).kage||'Kage'):POSTS[k]||'';}
   function mine(v,post){return !!(S&&S.village===v&&Array.isArray(S.posts)&&S.posts.indexOf(post)>=0);}
-  function holder(v,post){if(mine(v,post))return {me:1,id:'me',name:S.name};var c=cell(v,post);return c&&c.i!=='me'?get(c.i):null;}
+  function holder(v,post){if(mine(v,post))return {me:1,id:'me',name:S.name};var c=cell(v,post),P=c&&c.i!=='me'?who(c.i):null;return P&&fit(P,curYear())?get(P.id):null;}   // dead, captive or missing: the chair is empty until the new year
   function postOf(P,y){
     var v=P.village,m=S.sim&&S.sim.post&&S.sim.post[v],k;if(seatId(v,y)===P.id)return 'kage';
-    if(m)for(k in m)if(m[k]&&m[k].i===P.id&&POSTS[k])return k;return null;}
+    if(m)for(k in m)if(m[k]&&m[k].i===P.id&&POSTS[k])return alive(P,y)?k:null;return null;}
   function titleOf(P,y){var t=null;if(P.canon)CTITLE.forEach(function(x){if('char_'+x[0]===P.id&&y>=x[1]&&y<=x[2])t=x[3];});return t;}
   function canonPost(v,post,y){
     for(var i=0;i<CPOST.length;i++){var c=CPOST[i];if(c[0]===v&&c[1]===post&&y>=c[2]&&y<=c[3]){var P=who('char_'+c[4]);if(P&&P.id!==S.canonId&&fit(P,y))return P;}}return null;}
@@ -251,7 +251,7 @@ var NPCSIM=(function(){
     if(o==null&&/[fvaw]/.test(h[1]))return '';
     return fill(pick(L,hash(id+h[0]+h[1])/4294967296),{o:h[1]==='Q'&&!o?'somebody younger':o&&o.name,p:h[1]==='R'?RNAME[h[2]]:p?POSTS[p]||p:''});}
   function history(id,o){
-    var P=who(id);if(!P)return [];mem();o=o||{};var y=o.year!=null?o.year:curYear(),end=Math.min(y,P.dies),k=career(P),L=[],d=delta(P.id)||{};
+    var P=who(id);if(!P)return [];mem();o=o||{};var y=o.year!=null?o.year:curYear(),gone=WLEDGER.getDeath(P.id),end=Math.min(y,P.dies,gone&&gone.year!=null?gone.year:9999),k=career(P),L=[],d=delta(P.id)||{};
     function add(yy,t){if(yy!=null&&yy<=end&&t)L.push({y:yy,t:t.charAt(0).toUpperCase()+t.slice(1)+'.'});}
     if(P.peer)(P.peer.promotions||[]).forEach(function(x){add(x.year,'made '+RNAME[x.rank].toLowerCase()+' at '+(x.year-P.born));});
     else if(!P.sensei){
@@ -315,7 +315,7 @@ var NPCSIM=(function(){
       if(!st.available)return;}
     else if(!WLEDGER.actorStatus(id,S,y).available)return;
     u=dice(id,y,'ev');
-    var pi=c?(KEY[y]||KEY[y+1]||postOf(P,y)==='kage'||P.dies<=y+1||(S.crisis&&S.crisis.active)?0:0.008):(w?0.07:0.04),pt=c?0.05:0.08,pm=0.05,px=c?0.012:0.02,pz=c||P.mate?0:0.006;
+    var pi=c?(KEY[y]||KEY[y+1]||postOf(P,y)==='kage'||P.dies<=y+1||(S.crisis&&S.crisis.active)?0:0.008):(w?0.07:0.04),pt=c?0.05:0.08,pm=0.05,px=c?0.012:0.02,pz=c||P.mate||postOf(P,y)?0:0.006;
     if(u<pi){if(WLEDGER.setStatus(id,'injured',{until:y,why:'Recovering from injuries'})){note(id,y,'i');fire(ev,3+kn,id,name+' '+say(id,[y,'i'])+'.',1);}}
     else if((u-=pi)<pt){p=note(id,y,'t');p.dl=Math.min(c?6:9,(p.dl||0)+1+(u<pt*0.3?1:0));fire(ev,1+kn,id,name+' '+say(id,[y,'t'])+'.',1);}
     else if((u-=pt)<pm&&y-P.born>=14){p=note(id,y,'m');p.mr=Math.min(8,(p.mr||0)+1);fire(ev,3+kn,id,name+' '+say(id,[y,'m'])+'.',1);}

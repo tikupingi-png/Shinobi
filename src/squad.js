@@ -98,8 +98,8 @@ function sqCanonAlive(cid) {
 
 /* Fit for duty this year? One answer for everybody: the shared world memory (npcsim.js + world-ledger.js). */
 function sqFree(id) {
-  if (!id || !window.NPCSIM || !NPCSIM.who(id)) return true;
-  return NPCSIM.can(id).ok;
+  if (!id || !window.NPCSIM) return true;
+  return NPCSIM.who(id) ? NPCSIM.can(id).ok : WLEDGER.actorStatus(id).available;
 }
 
 function sqIsAlive(p) {
