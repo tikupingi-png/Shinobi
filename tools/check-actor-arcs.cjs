@@ -24,6 +24,11 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  const data=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));api.registerPack(k,data);
  const a=data.book[0],s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='chunin';s.villageStanding=80;s.npc[a.actorId]={mt:1,rel:60};s.team={sensei:{id:'char_minato_namikaze'},mates:[]};
  const q=api.ensure(s);
+ if(a.clan){
+   const opening=api.allQuests().find(entry=>entry.id===k+'-1');
+   assert.match(api.eligibility(opening,s).reason,/Uchiha clan/);
+   s.clan=a.clan;
+ }
  const entryRules={
    'canon-obito_uchiha':['canon-minato_namikaze-5'],
    'canon-kakashi_hatake':['canon-obito_uchiha-7','canon-minato_namikaze-6'],
@@ -139,6 +144,11 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
        }
        if(id==='canon-fugaku_uchiha-10')assert(loaded.arc.f.uchihaSafe);
      }
+   }
+   if(key==='self'&&a.clan){
+     const outsider=JSON.parse(JSON.stringify(s));
+     outsider.clan='clan_senju';
+     assert.match(api.choose(id,key,outsider).reason,/Uchiha clan/);
    }
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
   }

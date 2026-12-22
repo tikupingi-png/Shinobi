@@ -1,6 +1,6 @@
 # Character quest unlocks
 
-The Characters tab shows eligible-era stories for shinobi the player has met and gives a reason for locked entries. The Available tab lists chapters that can start now. Meeting a character in the Academy, on a team, or elsewhere in the game still counts independently of quest progression.
+The Characters tab lists all ten character questlines across eras, including shinobi you have yet to meet. Tap a locked character to see the meeting, era, date, rank, village and prerequisite chapter requirements. Fugaku's police and clan quests require Uchiha membership. A non-Uchiha player can still unlock Itachi through Shisui. The Available tab lists only chapters your current character can start. Meeting a character in the Academy, on a team, or elsewhere in the game still counts independently of quest progression.
 
 | Arc | Entry milestone | First chapter year |
 | --- | --- | --- |

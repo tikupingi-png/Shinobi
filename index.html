@@ -27885,6 +27885,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   ];
 
   const actorBooks={"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
     arcs_shisui:'quests/arcs-shisui.json',extended_family:'quests/extended-family.json'
@@ -28185,7 +28186,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
   function chronicleChapters(book,fights={}){
-    return book.flatMap(({key,actorId,from,to,years,war,era,village,name,role,place,title,principle,chapters,routes})=>{
+    return book.flatMap(({key,actorId,from,to,years,war,era,village,clan,name,role,place,title,principle,chapters,routes})=>{
       const actor=actorId||'story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
         const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
@@ -28227,7 +28228,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           }))});
         }
         return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
-          premise:title+' · '+role+' · “'+principle+'”',landmark:place,timelines:actorBooks[key],war,village:village||undefined,
+          premise:title+' · '+role+' · “'+principle+'”',landmark:place,timelines:actorBooks[key],war,village:village||undefined,clan:clan||undefined,
           portrait:actorId,contextRoutes:routes?.[i+1],yearMin:years[i],yearMax:to,historyV2:!!actorId,
           minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
           actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
@@ -28304,6 +28305,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
     });
+  }
+
+  function loadCharacterCatalogue(){
+    return Promise.all(characterPacks.map(loadPack));
   }
 
   function registerPack(key, data){
@@ -28404,10 +28409,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return gate.chapters.some(id=>s.quests.resolved[id]?.status==='completed')?'':gate.reason;
   }
 
+  function chapterActor(def){
+    if(def.arcId==='shisui')return def.step>8?'char_itachi_uchiha':'char_shisui_uchiha';
+    return def.storyActor||def.portrait;
+  }
+
   function blocked(def,s,act){
+    if(def.clan&&def.clan!==s.clan)return 'Requires the '+questClanName(def.clan)+' clan.';
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
-    const isSH=def.arcId==='shisui', who=isSH?(def.step>8?'char_itachi_uchiha':'char_shisui_uchiha'):def.storyActor;
+    const isSH=def.arcId==='shisui', who=isSH?chapterActor(def):def.storyActor;
     if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
     const n=actorInfo(who,s);
@@ -28575,7 +28586,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!def.scenes?.[0]?.choices?.length) return {ok:false,status:'locked',reason:'Missing quest scene.'};
     if(def.waitForInactive&&q.active[def.waitForInactive])return {ok:false,status:'locked',reason:'Finish or abandon the side story first.'};
     if(def.minRank!=null && !(RANK_IDX[s.rank]>= (typeof def.minRank==='number'?def.minRank:RANK_IDX[def.minRank]))) return {ok:false,status:'locked',reason:'Requires rank '+def.minRank};
-    if(def.clan && def.clan!==s.clan) return {ok:false,status:'locked',reason:'Requires clan '+def.clan};
+    if(def.clan && def.clan!==s.clan) return {ok:false,status:'locked',reason:'Requires the '+questClanName(def.clan)+' clan.'};
     if(def.village && s.village !== def.village){
       return { ok: false, status: 'locked', reason: 'Requires ' + def.village.replace(/^village_/, '') + ' village affiliation.' };
     }
@@ -29222,8 +29233,52 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return h;
   }
 
+  function questClanName(id){
+    return typeof cname==='function'?cname(id):id.replace(/^clan_/,'').replace(/^./,letter=>letter.toUpperCase());
+  }
+
+  function characterRequirements(def,s,act){
+    const labels={
+      ws:'Warring States',found:'Founding era',ww1:'First War era',ww2:'Second War era',
+      war3:'Third War era',mass:'Uchiha crisis era',naruto:'Naruto era'
+    };
+    const timelines=def.timelines||(def.timeline?[def.timeline]:[]);
+    const details=[];
+    if(timelines.length)details.push('Era: '+timelines.map(t=>labels[normTl(t)]||t).join(' or ')+'.');
+    if(def.village){
+      const village=typeof vname==='function'?vname(def.village):def.village.replace(/^village_/,'');
+      details.push('Village: '+village+'.');
+    }
+    const clans=def.clan?[def.clan]:def.gating?.clanIds||[];
+    if(clans.length){
+      const names=clans.map(id=>typeof cname==='function'?cname(id):id.replace(/^clan_/,''));
+      details.push('Clan: '+names.join(' or ')+'.');
+    }
+    if(def.clan)details.push('Requires the '+questClanName(def.clan)+' clan.');
+    if(def.yearMin!=null&&def.yearMax!=null)details.push('Years '+def.yearMin+'–'+def.yearMax+'.');
+    else if(def.yearMin!=null)details.push('From year '+def.yearMin+'.');
+    else if(def.yearMax!=null)details.push('Through year '+def.yearMax+'.');
+    if(def.minAge!=null)details.push('Age '+def.minAge+' or older.');
+    if(def.storyActor){
+      const academy=def.storyActor==='char_itachi_uchiha'&&def.step===1;
+      details.push(academy?'Academy student or higher.':'Genin or higher.');
+    }
+    const id=chapterActor(def);
+    if(id&&!actorInfo(id,s).met){
+      const name=(typeof CHAR!=='undefined'&&CHAR[id]?.name)||def.storyName;
+      details.push(name?'Meet '+name+' through gameplay.':'Meet the character through gameplay.');
+    }
+    const entryLock=arcEntryReason(def,s,act);
+    if(entryLock)details.push(entryLock);
+    if(def.requiresQuest&&s.quests.resolved[def.requiresQuest]?.status!=='completed'){
+      const previous=getQuest(def.requiresQuest);
+      if(previous)details.push('Complete '+previous.title+'.');
+    }
+    return details.length?'<div class="card"><b>Chapter requirements</b><ul>'+details.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></div>':'';
+  }
+
   function characterJournal(list,q){
-    const groups=new Map(), year=curYear(S), era=timelineIdFor(S);
+    const groups=new Map();
     for(const d of list){
       if(d.category!=='character_arc'||!d.arcId)continue;
       if(!groups.has(d.arcId))groups.set(d.arcId,[]);
@@ -29234,33 +29289,45 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       arc.sort((a,b)=>a.step-b.step);
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id])||arc.at(-1);
-      const active=!!q.active[next.id],e=questEligibility(next,S);
-      const activeLock=active?blocked(next,S,q.active[next.id]):'';
-      const lead=first.storyActor||first.portrait;
-      const seen=lead&&actorInfo(lead,S).met;
-      if(!done&&!seen&&!active&&!e.ok)continue;
-      if(((first.timeline&&normTl(first.timeline)!==normTl(era))||
-        (first.timelines&&!first.timelines.map(normTl).includes(normTl(era)))||(first.village&&first.village!==S.village)))continue;
-      const id=first.storyActor||first.portrait, name=first.storyName||first.arcTitle||(id||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-      const hue=(Number(key.slice(2))*137||42)%360;
-      const art=first.portrait?portraitMarkup(first.portrait):'<span style="display:grid;place-items:center;width:58px;height:58px;border:3px double currentColor;border-radius:50%;font:italic bold 27px Georgia;background:hsl('+hue+',34%,23%);color:#fff2c6">'+esc(name.split(' ').map(x=>x[0]).join('').slice(0,2))+'</span>';
-      const due=Math.max(year,year+(next.minAge||0)-S.age,next.yearMin??year,(q.resolved[next.requiresQuest]?.year??year)+(next.when?.after?.min||0));
-      const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':next.yearMax!=null&&due>next.yearMax?'Window closed':due>year?'Earliest year '+due+' · Age '+(S.age+due-year):'Locked';
-      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>'+(!active&&!done&&!e.ok&&arcEntryReason(first,S)?'<span class="q-lock-why">'+esc(arcEntryReason(first,S))+'</span>':'');
+      const active=q.active[next.id],e=questEligibility(next,S);
+      const activeLock=active?liveScene(next,active,S)?.reason||blocked(next,S,active):'';
+      const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
+      const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'Locked';
+      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>';
       if(Q_UI.character===key){
-        let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+'<p>Bond '+(id?actorInfo(id,S).bond:0)+' · '+esc(first.landmark||first.region||'')+'</p></div>';
+        const relationship=contact?.met?'Bond '+contact.bond:'Not yet met';
+        const place=first.landmark||first.region;
+        let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+
+          '<p>'+esc(relationship+(place?' · '+place:''))+'</p></div>';
+        if(info==='Locked')h+=characterRequirements(next,S,active);
         for(const d of arc){
-          const r=q.resolved[d.id];
-          if(r)h+='<details class="card"><summary>✓ '+esc(d.title)+' · Year '+r.year+'</summary>'+esc(r.summary||r.status)+'</details>';
-          else if(d===next&&info==='Window closed')h+='<div class="card">'+esc(d.title)+' · This chapter closes in Year '+d.yearMax+' before you can enter.</div>';else if(d===next&&activeLock)h+=cardHTML(d,'locked',{reason:activeLock});
-          else if(d===next||q.active[d.id]||questEligibility(d,S).ok)h+=cardHTML(d,statusOf(d,S),questEligibility(d,S));
+          const record=q.resolved[d.id];
+          if(record){
+            h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.summary||record.status)+'</details>';
+            continue;
+          }
+          if(q.active[d.id]){
+            const lock=liveScene(d,q.active[d.id],S)?.reason||blocked(d,S,q.active[d.id]);
+            h+=lock?cardHTML(d,'locked',{reason:lock}):cardHTML(d,'active',{ok:false});
+            continue;
+          }
+          const eligible=d===next?e:questEligibility(d,S);
+          if(eligible.ok||d===next)h+=cardHTML(d,eligible.ok?'ready':eligible.status||'locked',eligible);
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
         return h;
       }
-      cards.push([active?0:e.ok?1:done===arc.length?3:2,'<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
+      const art=profile?portraitMarkup(profile):'<span>📜</span>';
+      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,
+        '<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
     }
-    return cards.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+cards.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+'</div>':'<div class="muted">No playable character stories yet. Meet shinobi in your era and advance their story to unlock chapters.</div>';
+    const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
+    const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
+    const notice=loading?'Loading character stories…':partial?'Some character stories could not be loaded. Reopen Characters to retry.':'';
+    return (notice?'<div class="muted" role="status">'+esc(notice)+'</div>':'')+
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+
+      cards.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).map(x=>x[2]).join('')+'</div>';
   }
   function renderJournal(){
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
@@ -29336,7 +29403,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     $('mbox').querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{Q_UI.character=b.getAttribute('data-arc');renderJournal();$('mbox').scrollTop=0;});
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
-      b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournal(); };
+      b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournalTab(); };
     });
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qstart]'), function(b){
       b.onclick = function(){
@@ -29363,15 +29430,21 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     $('q-close').onclick = function(){ modalOn = false; $('modal').classList.remove('on'); if(typeof nextModal === 'function') nextModal(); if(typeof render === 'function') render(); };
   }
 
-  function openJournal(tabName){
-    Q_UI.character=null;Q_UI.tab=tabName||'characters';
+  function renderJournalTab(){
     if(typeof HEADLESS !== 'undefined' && HEADLESS) return;
     const life=S;if(!life)return;
+    const pending=Q_UI.tab==='characters'?loadCharacterCatalogue():loadAllForCurrentEra(life);
     renderJournal();
     const anchor=$('q-close');
-    loadAllForCurrentEra(life).then(function(){
+    pending.then(function(){
       if(S===life&&anchor&&$('q-close')===anchor&&$('modal').classList.contains('on'))renderJournal();
     }).catch(e=>console.error('Quest journal',e));
+  }
+
+  function openJournal(tabName){
+    Q_UI.character=null;
+    Q_UI.tab=tabName||'characters';
+    renderJournalTab();
   }
 
   function openQuest(questId, outcomeObj){
