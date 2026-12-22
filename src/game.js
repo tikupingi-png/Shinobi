@@ -992,6 +992,7 @@ function afterModalChoice(){
 /*__WSLIFE__*/
 /*__LEGACY__*/
 /*__RUMOUR__*/
+/*__COMBO__*/
 /*__DYNASTY__*/
 /*__CLANEXPANSION-MAP__*/
 /*__VILLAGE-NEGOTIATION__*/
