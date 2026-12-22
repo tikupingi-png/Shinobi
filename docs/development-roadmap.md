@@ -4,15 +4,22 @@ Status: product decisions recorded from the 62-question planning interview; not 
 
 ## Release order
 
-1. Shared persistent world engine, clock and eligibility rules.
-2. Historical Crisis Mode and its first complete fictional crisis scenario.
-3. Character quest engine upgrades and expansion from 10 leads / 100 chapters toward 50 leads / at least 500 chapters.
-4. Bloodlines, inheritance, jutsu progression, combat and summoning.
-5. Autonomous warfare, territorial negotiations, village founding and politics.
-6. Academy, family, clan and NPC progression.
-7. Travel, exploration, world chronicle and consistent interface themes.
+Approved revised sequence:
 
-Each release is separately tested and committed. This sequence is proposed to respect technical dependencies; no delivery dates are promised. Preserve the existing map design, and avoid unrelated redesigns.
+1. **World Engine:** persistent memory, actor statuses, shared relationships, family identity and historical conditions. Establish authoritative state and regression tests.
+2. **Quest Engine 2.0:** dynamic eligibility, branching, timing, cross-character prerequisites and lasting consequences.
+3. **Historical Event Engine:** frozen annual time, internal crisis clock, concurrent NPC activities, exclusive routes and alternative outcomes.
+4. **Nine-Tails Event:** first complete playable milestone exercising the three engines together. Test divergent outcomes, reloads and NPC availability before scaling content.
+5. **Jutsu & Bloodlines:** inheritance, awakenings, upgrades, passives, combat balance and summoning/Sage Mode.
+6. **NPC Simulation:** independent training, promotions, relationships, alliances and political careers.
+7. **Academy, Family & Clans:** persistent classmates, correct graduation/team placement, family interactions, clan politics and benefits.
+8. **Travel & Exploration:** accessible map destinations, historical locations, discoveries and hidden quests.
+9. **Character Quest Expansion:** grow from 10 leads / 100 chapters toward 50 leads / at least 500 authored chapters, introducing and testing each connected arc rather than generating filler.
+10. **Warfare & Diplomacy:** autonomous armies, village founding, territorial conquest and negotiations.
+11. **Historical Event Expansion:** additional historical and alternate-history crises across all seven timelines.
+12. **Release Polish:** balancing, optimization, bug fixes and comprehensive playtesting.
+
+Throughout all updates: improve the interface of the affected systems, integrate world chronicle entries, run regression tests, release separately to GitHub and report progress regularly. Preserve the existing map design and avoid unrelated redesigns. No delivery dates are promised.
 
 ## Historical Crisis Mode (1–13)
 
