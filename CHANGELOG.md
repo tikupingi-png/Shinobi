@@ -1,3 +1,7 @@
+## v0.5.182 — Dynasty screen and ancestor spirits
+- 🏯 Dynasty screen (People tab → 🏯 Dynasty): every head of your family line, from generation 1 to you. Each card shows their clan, village, rank, level, years, deeds (Kage, clan head, founded a clan or village, jinchūriki, mutation, Mangekyō, awakenings, wars, kills, S-rank missions, titles) and how they died, or that they stepped aside for their child. Below that: the eyes of the line, generation by generation.
+- ⛩️ Ancestor spirits: once a year at the ancestors' shrine (on the Dynasty screen) a dead head of your line appears and gives advice that fits your life now: low health, failing eyes, a child drifting away, a kid who carries the eyes, no heir yet, still a Genin, grief, no money, unused training, a sleeping mutation. Then ask for 📜 wisdom (XP + mastery), 🩸 the blood's memory (+10 mastery on a bloodline you share) or 🕯️ honour them (happiness, grief eases).
+
 ## v0.5.162 — Painted skill trees and compact training controls
 
 ## v0.5.161 — Four illustrated themes, clan seals and mobile navigation

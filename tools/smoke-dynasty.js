@@ -38,6 +38,14 @@ function life(clan,by){G.newLife({name:'Dy',clan:clan||'clan_uchiha',village:'vi
  if(!E("clanNodes(S.clan)").some(n=>n.id==='dy_mut_verdant_1'))fail('mutation branch not in tree');E('skillsTab()');
  N.level=45;for(let y=0;y<10&&!N.learned.dy_mut_verdant_1;y++)DY.mutYear();if(!N.learned.dy_mut_verdant_1)fail('S mutation jutsu');
  const S2=life('clan_uchiha');G.fam.forceMarry();S2.partner.blood={clan_senju:100};let m=0;for(let i=0;i<300;i++){const kk=G.fam.birth();if(kk.mut)m++;}if(!m||m>40)fail('mutation rate '+m);console.log('mutation kid → heir awakened Verdant Sharingan; natural rate '+m+'/300: OK');}
+// 5. dynasty screen: three generations, deeds and causes; 6. ancestor spirits once a year
+{const S=life('clan_hyuga');S.name='Hiro Hyūga';G.fam.forceMarry();let k=G.fam.birth();k.age=16;S.missions.S=3;S.ks=S.ks||{};S.ks.kills=7;E("die('Killed by Hanzō')");E("continueAs('"+k.id+"')");
+ let N=G.state();if(N.dy.line.length!==1||!/Hanzō/.test(N.dy.line[0].c))fail('gen1 record: '+JSON.stringify(N.dy.line));if(!N.dy.line[0].deeds.some(d=>/S-rank/.test(d)))fail('no deeds');
+ N.age=30;G.fam.forceMarry();k=G.fam.birth();k.age=12;E("ShinobiLife.child&&0");E("continueAs('"+k.id+"')");N=G.state();if(N.dy.line.length!==2)fail('gen2 record');
+ const o=DY.html();if(!/Hiro/.test(o.h)||!/gen 1/.test(o.h)||!/you/.test(o.h))fail('dynasty html');if(!/data-dy="dyn"/.test(DY.famHTML()))fail('no dynasty button');DY.open();
+ N.age=25;N.health=30;if(DY.spiritOK())fail('spirit blocked: '+DY.spiritOK());if(!DY.shrine())fail('shrine');if(!DY.spiritOK())fail('shrine twice a year');
+ const adv=DY.advice(DY.ancestors()[0]);if(!adv.some(a=>/failing/.test(a)))fail('advice not fitting low health');
+ console.log('dynasty: '+N.dy.line.map(r=>r.n+' ('+r.c+')').join(' → ')+'; spirit advice OK: OK');}
 // N. random lives
 for(let i=0;i<20;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[-19,0,30,45,60][i%5]});let S=G.state();
   for(let y=0;y<60&&S.alive;y++){G.ageUp();if(y%10==0){DY.famHTML();E('bloodTab()');}}}

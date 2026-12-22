@@ -8061,7 +8061,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.181';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.182';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -22060,7 +22060,7 @@ if(typeof clArranged==='function'){var _dyArr=clArranged;clArranged=function(){v
   genCandidate=function(){last=g.apply(this,arguments);return last;};
   queueModal=function(m){try{if(m&&last&&/arranged marriage/i.test(m.title||'')){m.html='<div class="mt">'+esc(m.text||'')+'</div>'+dyMixHTML(last.name,last.blood,last.kg);delete m.text;}}catch(e){}return q.apply(this,arguments);};
   try{return _dyArr.apply(this,arguments);}finally{queueModal=q;genCandidate=g;}};}
-if(typeof rxRomanceHTML==='function'){var _dyRx=rxRomanceHTML;rxRomanceHTML=function(x){var h=_dyRx.apply(this,arguments);try{if(x&&S.age>=18&&rxAge(x)>=18&&!rmIsFamily(x.id)&&!rxSpouseOf(x.id))h+='<div style="margin-top:6px"><button class="chip actchip" data-dymix="x:'+esc(x.id)+'">🧬 What would our kids inherit?</button></div>';}catch(e){}return h;};}
+if(typeof rxRomanceHTML==='function'){var _dyRx=rxRomanceHTML;rxRomanceHTML=function(x){var h=_dyRx.apply(this,arguments);try{if(x&&!rxSpouseOf(x.id))h+='<div style="margin-top:6px"><button class="chip actchip" data-dymix="x:'+esc(x.id)+'">🧬 What would our kids inherit?</button></div>';}catch(e){}return h;};}
 /* one click handler for every dynasty button (modal or tab) */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(ev){var t=ev.target;while(t&&t.getAttribute&&!t.getAttribute('data-dymix')&&!t.getAttribute('data-dy'))t=t.parentNode;
   if(!t||!t.getAttribute)return;var mx=t.getAttribute('data-dymix');if(mx){ev.preventDefault();ev.stopPropagation();dyCloseModal(t);dyMix(mx);return;}
@@ -22068,6 +22068,81 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 function dyCloseModal(t){try{var b=$('mbox');if(b&&b.contains(t)){modalOn=false;$('modal').classList.remove('on');modalQ=[];}}catch(e){}}
 var DY_ACT={};
 DY.mix=dyMix;DY.mixCalc=dyMixCalc;DY.mixHTML=dyMixHTML;DY.MUT=DY_MUT;DY.mutYear=dyMutYear;DY.act=DY_ACT;
+
+/* ===== Idea 5: dynasty screen. Every head of your family line (each generation you played), their deeds and how they died. ===== */
+function dyDeeds(){var d=[];function add(x){if(x&&d.indexOf(x)<0)d.push(x);}
+  try{if(S.rank==='kage')add('Became the '+rankTitle());}catch(e){}
+  try{if(typeof khIsHead==='function'&&khIsHead())add('Led the '+cname(S.clan)+' clan');}catch(e){}
+  try{var o=S.oc&&S.oc.n;if(o)add('Founded the '+o+' clan');}catch(e){}
+  try{if(S.vf&&S.vf.done)add(S.vf.done==='konoha'||/konoha/i.test(String(S.vf.done))?'Helped found Konoha':'Founded a hidden village');}catch(e){}
+  try{if(S.jin&&S.jin.k&&typeof BJ_D!=='undefined'&&BJ_D[S.jin.k])add('Jinchūriki of the '+BJ_D[S.jin.k].n);}catch(e){}
+  try{if(S.dy&&S.dy.mut&&S.dy.mut.aw)add('Woke the '+DY_MUT[S.dy.mut.id].n+' mutation');}catch(e){}
+  try{if(S.mk&&S.mk.u&&MKU.ab[S.mk.u.id])add('Mangekyō: '+MKU.ab[S.mk.u.id].n);}catch(e){}
+  try{Object.keys(S.kg||{}).forEach(function(k){if(!/mangekyo/.test(k))add('Awakened the '+dyKgN(k));});}catch(e){}
+  try{var w=S.wy&&S.wy.past;if(w&&w.length)add('Fought in '+w.length+' war'+(w.length>1?'s':''));}catch(e){}
+  try{var k=S.ks&&S.ks.kills;if(k>=5)add(k+' kills in battle');}catch(e){}
+  try{var m=S.missions||{};if(m.S)add(m.S+' S-rank mission'+(m.S>1?'s':''));}catch(e){}
+  try{(Array.isArray(S.titles)?S.titles:[]).slice(0,3).forEach(function(t){add('Title: '+t);});}catch(e){}
+  try{if(typeof fmTags==='function')fmTags().slice(0,3).forEach(function(t){add(t.e+' '+t.n);});}catch(e){}
+  return d.slice(0,9);}
+function dyRec(kidName){return {n:S.name,g:S.gen||1,cl:S.clan,v:S.village,rk:(function(){try{return rankTitle();}catch(e){return S.rank;}})(),lv:S.level||1,a:S.age,
+  y0:S.by,y1:curYear(),dead:S.alive?0:1,c:S.alive?'Handed the family to '+kidName+' and stepped aside':(S.cause||'Died'),deeds:dyDeeds(),sex:S.sex,
+  head:(function(){try{return typeof khIsHead==='function'&&khIsHead()?1:0;}catch(e){return 0;}})(),kage:S.rank==='kage'?1:0};}
+DY_PRE.push(function(old,kidId){var k=(old.kids||[]).filter(function(x){return x.id===kidId;})[0];return dyRec(k?k.name:'their child');});
+DY_POST.push(function(old,N,rec){if(rec){N.dy.line.push(rec);if(N.dy.line.length>40)N.dy.line.splice(0,1);}});
+function dyHeadCard(r,live){var cr=r.kage?'👑':r.head?'🏯':'⚔️';
+  return '<div class="card dy-head"><div><b>'+cr+' '+esc(r.n)+'</b> <span class="chip">gen '+r.g+'</span>'+(live?' <span class="chip ok">you</span>':'')+'</div>'+
+    '<div class="muted">'+esc(cname(r.cl))+' · '+esc(vname(r.v)||'')+' · '+esc(r.rk||'')+' · LV '+r.lv+(r.y0!=null?' · year '+r.y0+'–'+(live?'':r.y1):'')+'</div>'+
+    (r.deeds&&r.deeds.length?'<div class="muted" style="font-size:12.5px">📜 '+esc(r.deeds.join(' · '))+'</div>':'<div class="muted" style="font-size:12.5px">📜 A quiet life.</div>')+
+    '<div class="muted" style="font-size:12.5px">'+(live?'❤️ Alive, age '+r.a:(r.dead?'⚰️ ':'🍵 ')+esc(r.c)+' at '+r.a)+'</div></div>';}
+function dyEyeHist(){var eh=dyS().eh,ks=Object.keys(eh).filter(function(k){return eh[k]&&eh[k].length;});if(!ks.length)return '';
+  return '<h3>👁️ Eyes of the line</h3>'+ks.map(function(kg){return '<div class="card"><b>'+esc(dyKgN(kg))+'</b>'+eh[kg].map(function(x){return '<div class="muted" style="font-size:12.5px">gen '+x.g+' · '+esc(x.n)+' at '+x.a+': '+esc(x.how||'awakened')+(x.t?' (transplant)':'')+'</div>';}).join('')+'</div>';}).join('');}
+var DY_EXTRA=[]; // more dynasty sections (heirlooms, grandchildren)
+function dySpiritOK(){var a=dyAncestors();return a.length?(dyS().shY===curYear()?'The spirits already spoke this year.':''):'No ancestor has passed on yet.';}
+function dyHTML(){var L=dyS().line,sn=String(S.name).split(' ').slice(1).join(' ')||cname(S.clan);
+  var h='<div class="muted">Every head of your family line, from the first generation to you. '+L.length+' generation'+(L.length===1?'':'s')+' before you.</div>';
+  h+=dyHeadCard(dyRec(''),true);h+=L.slice().reverse().map(function(r){return dyHeadCard(r,false);}).join('');
+  if(!L.length)h+='<div class="card muted">You are the first of your line. When you play on as your child, your story is written here.</div>';
+  h+=dyEyeHist();DY_EXTRA.forEach(function(f){try{h+=f()||'';}catch(e){if(window.SL_DEBUG)throw e;}});
+  var b=dySpiritOK();h+='<div class="card"><b>⛩️ The ancestors’ shrine</b><div class="muted">'+(b?esc(b):'Light incense once a year: an ancestor’s spirit gives advice and a blessing.')+'</div></div>';
+  return {h:h,t:'🏯 The '+sn+' line'};}
+function dyOpen(){if(!S)return;var o=dyHTML(),ch=[];if(S.alive&&!dySpiritOK())ch.push({text:'⛩️ Visit the ancestors’ shrine',fn:function(){dyShrine();}});ch.push({text:'Close'});
+  queueModal({title:o.t,html:o.h,choices:ch});}
+DY_ACT.dyn=function(){dyOpen();};
+var _dyFam4=famPeopleHTML;famPeopleHTML=function(){var h=_dyFam4.apply(this,arguments);try{
+    h=h.replace(/(<button class="btn" data-a="grave" style="margin:0">[^<]*<\/button>)/,'$1<button class="btn" data-dy="dyn" style="margin:0">🏯 Dynasty</button>');}catch(e){if(window.SL_DEBUG)throw e;}return h;};
+
+/* ===== Idea 6: ancestor spirits. Once a year at the clan shrine, a dead head of your line gives advice that fits your life now. ===== */
+function dyAncestors(){var L=dyS().line.filter(function(r){return r.dead;}).map(function(r){return {n:r.n,g:r.g,rk:r.rk,c:r.c,cl:r.cl,deeds:r.deeds||[],kg:(r.deeds||[]).join(' ')};});
+  if(!L.length)(S.family||[]).forEach(function(f){if(!f.alive&&/Mother|Father|Grand/.test(f.role||''))L.push({n:f.name,g:(S.gen||1)-1,rk:f.role,c:'Died',cl:S.clan,deeds:[],kg:''});});
+  return L;}
+function dyAdvice(a){var A=[],nm=dyFirst(S.name);function k(c,t){if(c)A.push(t);}
+  k(S.health<40,'Your body is failing you, '+nm+'. Rest. See the healers. I ignored my wounds once, and I am here now because of it.');
+  k((S.strain||0)>=60,'Your eyes are going dark. Every time you use them, the dark comes closer. Rest them, or find eyes that will not fail.');
+  k(S.blind,'Blind, and still alive. Good. The hospital can do more than you think. So can a medic who owes you a favour.');
+  var cold=(S.kids||[]).filter(function(x){return x.alive&&!x.defected&&x.rel<35;})[0];k(cold,cold&&('Your child '+dyFirst(cold.name)+' is drifting from you. Spend time with them before it is too late. I learned that too late.'));
+  var eyeKid=(S.kids||[]).filter(function(x){return x.alive&&Object.keys(x.destiny||{}).some(dyEye);})[0];k(eyeKid,eyeKid&&(dyFirst(eyeKid.name)+' carries the eyes of our line. Train them. Protect them. Others will want those eyes.'));
+  k(!S.partner&&S.age>=20&&S.age<=40,'Our line needs heirs, '+nm+'. Do not let it end with you.');
+  k(S.age>=50&&(S.kids||[]).some(function(x){return x.alive&&(x.gk||[]).length;}),'Your grandchildren are the future of our line. Teach them what you know while you still can.');
+  k(S.rank==='genin'&&S.age>=14,'Still a Genin? Pass the Chūnin Exam. Our family has waited long enough.');
+  k((S.happiness||50)<35,'You carry too much grief. Even shinobi must put some of it down.');
+  k((S.ryo||0)<500&&S.age>=18,'A family without money is a family without choices. Take paid missions.');
+  k(trainLeft()>0&&S.age>=8,'You still have training left this year. I never wasted a day of mine.');
+  k(S.dy&&S.dy.mut&&!S.dy.mut.aw,'Two bloodlines fight inside you. Let them. One day they will become one.');
+  if(/Killed|Fell|battle|wounds/i.test(a.c||''))A.push('I died in battle. Never walk into a fight you can flee from when your family still needs you.');
+  if(/old age/i.test(a.c||''))A.push('I lived a long life. Patience is a weapon too.');
+  if(!A.length)A.push('Our blood is strong. Do not waste it.','Honour your clan, but think for yourself.','Every jutsu you master protects those who come after you.');
+  return A;}
+function dyShrine(){var b=dySpiritOK();if(b){toast(b);return false;}var L=dyAncestors(),a=pickA(L),adv=pickA(dyAdvice(a)),d=dyS();d.shY=curYear();
+  var share=Object.keys(S.kg||{}).filter(function(k){return a.kg.indexOf(dyKgN(k))>=0;})[0];
+  var who=a.n+' ('+(a.g>0?'gen '+a.g+', ':'')+(a.rk||'ancestor')+')';
+  var ch=[{text:'📜 Ask for wisdom',fn:function(){gainXP(80+(S.level||1)*3,'ancestor’s wisdom');try{mtAdd(mtUsed(),20);}catch(e){}log('⛩️ '+dyFirst(a.n)+'’s spirit shared what they learned. You feel sharper (XP, mastery).','good');save();}},
+   {text:'🕯️ Honour their memory',fn:function(){S.happiness=clamp((S.happiness||50)+6,0,100);S.trauma=Math.max(0,(S.trauma||0)-10);if(S.rel&&S.clan)S.rel[S.clan]=clamp((S.rel[S.clan]||0)+3,-100,100);log('⛩️ You honoured '+a.n+'. The family remembers them with you (happiness +6, grief eases).','good');save();}}];
+  if(share)ch.splice(1,0,{text:'🩸 Ask for the blood’s memory',fn:function(){try{addMastery(share,10);}catch(e){}log('⛩️ '+dyFirst(a.n)+' guides your '+dyKgN(share)+' (+10 mastery).','kg');save();}});
+  log('⛩️ At the shrine, the spirit of '+who+' spoke: “'+adv+'”','info');try{tlAdd('⛩️ Spirit of '+a.n+' at the shrine','info');}catch(e){}
+  if(HEADLESS){ch[0].fn();return true;}
+  queueModal({title:'⛩️ The spirit of '+a.n,text:'You light incense at the ancestors’ shrine. The smoke takes the shape of '+who+'.\n\n“'+adv+'”\n\nThe spirit waits. What do you ask of them?',choices:ch});return true;}
+DY.open=dyOpen;DY.html=dyHTML;DY.rec=dyRec;DY.shrine=dyShrine;DY.advice=dyAdvice;DY.ancestors=dyAncestors;DY.spiritOK=dySpiritOK;
 
 /* Keep playable clan expansion independent from the original territorial map. */
 (function(){
