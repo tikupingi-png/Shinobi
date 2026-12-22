@@ -60,22 +60,59 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
     assert(!resumed.quests.resolved[id]);
   }
-  if(k==='canon-itachi_uchiha'&&[7,9,10].includes(i)){
+  if(k==='canon-itachi_uchiha'){
     const def=api.allQuests().find(quest=>quest.id===id);
-    const copy=JSON.parse(JSON.stringify(s));
+    const choose=(state,key)=>{
+      const result=api.choose(id,key,state);
+      assert(result.ok,id+' '+key+' '+result.reason);
+      return result;
+    };
+    if(i===1){
+      const late=JSON.parse(JSON.stringify(s));
+      delete late.quests.active[id];
+      late.age+=3;
+      assert.match(api.eligibility(def,late).reason,/lead to be age/);
+      const old=JSON.parse(JSON.stringify(s));
+      old.quests.active[id].sceneId='lead';
+      for(const key of ['self','wait','a','private','study'])choose(old,key);
+      assert(old.quests.resolved[id]);
+    }
+    const route=[
+      ['ask','practice'],['spar'],['share'],['office','sign'],['timeline','revisit'],
+      ['police','nominate'],['verify'],['trace','audit'],['sponsor','file_accord'],['delegates']
+    ][i-1];
+    if(i===3&&q.resolved['canon-fugaku_uchiha-4'])route.splice(0,1,'inspect','correct');
     if(i===7){
-      copy.npc.char_shisui_uchiha={dead:1};
-      copy.quests.flags['arc.shisui.eye_entrusted']=true;
-    }else copy.quests.flags['world.uchiha_accord']=true;
-    for(const choice of ['self','wait'])assert(api.choose(id,choice,copy).ok);
-    const scene=api.liveScene(def,copy.quests.active[id],copy);
-    assert.equal(scene.contextRoute,i===7?'entrusted':'accord');
-    assert(api.choose(id,'a',copy).ok);
-    const reload=JSON.parse(JSON.stringify(copy));
-    assert(api.choose(id,'private',reload).ok);
-    const result=api.choose(id,'study',reload);
-    assert(result.ok&&result.completed);
-    assert.equal(reload.quests.resolved[id].contextRoute,i===7?'entrusted':'accord');
+      const entrusted=JSON.parse(JSON.stringify(s));
+      entrusted.npc.char_shisui_uchiha={dead:1};
+      entrusted.quests.flags['arc.shisui.eye_entrusted']=true;
+      assert.match(api.liveScene(def,entrusted.quests.active[id],entrusted).prompt,/entrusted/);
+      assert(choose(entrusted,'seal_handoff').completed);
+      const saved=JSON.parse(JSON.stringify(s));
+      saved.quests.flags['arc.shisui.shisui_alive']=true;
+      assert(choose(saved,'relay').completed);
+    }
+    if(i===9){
+      const peaceful=JSON.parse(JSON.stringify(s));
+      peaceful.quests.flags['world.uchiha_accord']=true;
+      assert.match(api.liveScene(def,peaceful.quests.active[id],peaceful).prompt,/prevented/);
+      assert(choose(peaceful,'joint_rota').completed);
+      const outsider=JSON.parse(JSON.stringify(s));
+      outsider.villageStanding=40;
+      assert(!api.choose(id,'sponsor',outsider).ok);
+    }
+    for(const key of route)choose(s,key);
+    if(i===2){
+      const battle=q.active[id].battles[0];
+      choose(s,battle.result==='win'?'demonstrate':'review');
+      assert.equal(q.resolved[id].battles.length,1);
+    }
+    if(i===9)assert.equal(s.arc.f.uchihaSafe,1);
+    if(i===10)assert(q.flags['itachi.review_panel']);
+    assert(q.resolved[id]);
+    const reload=JSON.parse(JSON.stringify(s));
+    assert(!api.accept(id,reload).ok,id+' should not repeat');
+    continue;
   }
   if(id==='canon-minato_namikaze-6'){
     const def=api.allQuests().find(entry=>entry.id===id);
@@ -152,8 +189,6 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
    }
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
   }
-  if(id==='canon-itachi_uchiha-9')assert.equal(s.arc.f.uchihaSafe,1);
-  if(id==='canon-itachi_uchiha-10')assert.equal(q.resolved[id].contextRoute,'accord');
   if(id==='canon-minato_namikaze-10'){
     assert.equal(s.learned.sg_ftg_mark,1);
     assert.equal(s.learned.sg_ftg_core,1);

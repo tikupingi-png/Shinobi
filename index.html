@@ -28186,7 +28186,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
   function chronicleChapters(book,fights={}){
-    return book.flatMap(({key,actorId,from,to,years,war,era,village,clan,name,role,place,title,principle,chapters,routes})=>{
+    return book.flatMap(({key,actorId,from,to,years,war,era,village,clan,name,role,place,title,principle,chapters,routes,authored,targetAges})=>{
       const actor=actorId||'story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
         const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
@@ -28229,9 +28229,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
         return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
           premise:title+' · '+role+' · “'+principle+'”',landmark:place,timelines:actorBooks[key],war,village:village||undefined,clan:clan||undefined,
-          portrait:actorId,contextRoutes:routes?.[i+1],yearMin:years[i],yearMax:to,historyV2:!!actorId,
+          portrait:actorId,contextRoutes:routes?.[i+1],targetAge:targetAges?.[i],yearMin:years[i],yearMax:to,historyV2:!!actorId,
           minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
-          actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
+          actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes:authored?.[i+1]?[...authored[i+1],...scenes]:scenes};
       });
     });
   }
@@ -28345,7 +28345,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
     const year=(s.by??62)+(s.age||0);
     const seen=ids.some(k=>{const p=s.npc?.[k];return p?.mt? p.mt.how!=='your village'&&(p.mt.y==null||p.mt.y<=year):!!p?.met});
-    return {key,teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+    return {key,age:questCharacterAge(id,year),teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
       dead:kin?.alive===false||ids.some(k=>s.hx?.dead?.[k]!=null||isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
@@ -28414,6 +28414,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return def.storyActor||def.portrait;
   }
 
+  function questCharacterAge(id,year){
+    return id&&typeof charAgeIn==='function'?charAgeIn(id,year):null;
+  }
   function blocked(def,s,act){
     if(def.clan&&def.clan!==s.clan)return 'Requires the '+questClanName(def.clan)+' clan.';
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
@@ -28424,6 +28427,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const n=actorInfo(who,s);
     if(!n.met)return 'Meet this character first.';
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
+    const age=n.age;
+    if(age!=null&&age<0)return 'This character has not been born yet.';
+    if(def.targetAge&&age!=null){
+      const [min,max]=def.targetAge;
+      if(age<min||age>max)return 'This chapter requires its lead to be age '+min+'–'+max+'.';
+    }
     const entryLock=arcEntryReason(def,s,act);
     if(entryLock)return entryLock;
     if((def.yearMin>y&&!(act?.startedYear<=y))||def.minAge>s.age)return 'Too early for this chapter.';
@@ -28855,7 +28864,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
-    if(def.storyActor&&ch.rewards)ch=chapterOutcome(def,act,ch,s);
+    if(def.storyActor&&ch.rewards&&!scene.id.startsWith('story_'))ch=chapterOutcome(def,act,ch,s);
     if(def.storyActor){
       s.npc=s.npc||{};
       const friend=s.npc[def.storyActor]||(s.npc[def.storyActor]={rel:0,alive:true});
@@ -29264,6 +29273,11 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       details.push(academy?'Academy student or higher.':'Genin or higher.');
     }
     const id=chapterActor(def);
+    const age=questCharacterAge(id,curYear(s));
+    if(def.targetAge){
+      const [min,max]=def.targetAge;
+      details.push('Quest character must be age '+min+'–'+max+(age>=0&&age!=null?' (currently '+age+')':'')+'.');
+    }
     if(id&&!actorInfo(id,s).met){
       const name=(typeof CHAR!=='undefined'&&CHAR[id]?.name)||def.storyName;
       details.push(name?'Meet '+name+' through gameplay.':'Meet the character through gameplay.');
@@ -29298,8 +29312,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(Q_UI.character===key){
         const relationship=contact?.met?'Bond '+contact.bond:'Not yet met';
         const place=first.landmark||first.region;
+        const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+
-          '<p>'+esc(relationship+(place?' · '+place:''))+'</p></div>';
+          '<p>'+esc(relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:''))+'</p></div>';
         if(info==='Locked')h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];

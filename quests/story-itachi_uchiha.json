@@ -256,6 +256,976 @@
             ]
           }
         ]
+      },
+      "targetAges": [
+        [
+          8,
+          10
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          10,
+          14
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          12,
+          15
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_notebook",
+            "prompt": "An Academy instructor asks two visitors to return a practice notebook. Itachi recognizes the name on the cover and offers to take it after the yard empties.",
+            "choices": [
+              {
+                "id": "ask",
+                "label": "Ask why he wants to wait",
+                "nextScene": "story_gate"
+              },
+              {
+                "id": "teacher",
+                "label": "Return it to the instructor yourself",
+                "passText": "The instructor gives the notebook back quietly. Itachi thanks you for keeping the matter private.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 2
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "path": "$actor.char_itachi_uchiha.classmate",
+                  "eq": true
+                },
+                "set": {
+                  "prompt": "Itachi taps the old mark you both used to tell your Academy notebooks apart. The current owner has crossed out his name.",
+                  "choices": [
+                    {
+                      "id": "stay",
+                      "label": "Wait with your old classmate by the gate",
+                      "nextScene": "story_gate"
+                    },
+                    {
+                      "id": "leave_note",
+                      "label": "Leave the notebook with a private note",
+                      "passText": "The owner collects it after class. Itachi recognizes your old sign-off.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_gate",
+            "prompt": "The owner returns and says he quit the drill because his partner kept leaving him behind. Itachi turns the notebook to an empty page.",
+            "choices": [
+              {
+                "id": "practice",
+                "label": "Write down a drill they can practice together",
+                "passText": "The two trainees agree to try the drill again. Itachi asks you to join his next practice.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                },
+                "flags": {
+                  "itachi.paired_drill": true
+                }
+              },
+              {
+                "id": "listen",
+                "label": "Let the trainee explain the problem in his own words",
+                "passText": "The trainee asks for a different assignment. He leaves with his notebook and a date for the next drill.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_bells",
+            "prompt": "Itachi has tied a bell at each end of the yard. He wants a sparring partner who can finish the drill without losing track of both bells.",
+            "choices": [
+              {
+                "id": "spar",
+                "label": "Spar with Itachi",
+                "nextScene": "story_win",
+                "lossScene": "story_loss",
+                "battle": {
+                  "name": "Itachi Uchiha",
+                  "rank": "B",
+                  "spar": true,
+                  "win": "You keep both bells in view.",
+                  "loss": "Itachi draws you away from the second bell."
+                }
+              },
+              {
+                "id": "observe",
+                "label": "Observe the drill from the sideline",
+                "nextScene": "story_observer"
+              }
+            ]
+          },
+          {
+            "id": "story_win",
+            "prompt": "Itachi checks where you stood when the second bell rang. He wants to know whether the positioning was intentional.",
+            "choices": [
+              {
+                "id": "demonstrate",
+                "label": "Demonstrate the position to the next pair",
+                "passText": "The next pair tries your positioning. Itachi asks you to keep the drill notes.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 105
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                }
+              },
+              {
+                "id": "explain",
+                "label": "Explain how you tracked the other bell",
+                "passText": "Itachi adds a second signal to the drill to make it harder.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 90
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_loss",
+            "prompt": "Itachi stops the round and sets your bell down where you dropped it. You have one chance to explain how he drew you away.",
+            "choices": [
+              {
+                "id": "review",
+                "label": "Replay your first mistake together",
+                "passText": "You find the moment you stopped tracking the other bell.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 80
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                }
+              },
+              {
+                "id": "concede",
+                "label": "Concede the round and ask for the notes",
+                "passText": "Itachi shows you where the second bell left your sight.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 2
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_observer",
+            "prompt": "From the sideline, you can see both bells. One marker is far enough from the path that a sparring partner could miss it.",
+            "choices": [
+              {
+                "id": "move_bell",
+                "label": "Ask Itachi to move the marker back into view",
+                "passText": "Itachi tries the altered drill and keeps your adjustment.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              },
+              {
+                "id": "keep_bell",
+                "label": "Keep the marker and point out the blind spot",
+                "passText": "Itachi makes checking the marker part of the exercise.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 75
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_introduction",
+            "prompt": "Itachi invites you to the river after Shisui’s clan briefing. He asks what Shisui trusted you with and what is yours to repeat.",
+            "choices": [
+              {
+                "id": "share",
+                "label": "Share the part you witnessed personally",
+                "passText": "Itachi asks you to leave the other names out of your account.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                },
+                "flags": {
+                  "itachi.private_intro": true
+                }
+              },
+              {
+                "id": "protect",
+                "label": "Keep Shisui’s confidence",
+                "passText": "Itachi accepts your answer and tells you what he is comfortable sharing.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "after": {
+                    "id": "canon-fugaku_uchiha-4"
+                  }
+                },
+                "set": {
+                  "prompt": "Itachi has seen your name on the police briefing. He asks you to confirm who could have signed the patrol log.",
+                  "choices": [
+                    {
+                      "id": "inspect",
+                      "label": "Inspect the log before speaking",
+                      "nextScene": "story_police_log"
+                    },
+                    {
+                      "id": "interview",
+                      "label": "Ask for a separate interview with the guard",
+                      "passText": "The guard answers privately. Itachi keeps the interview with the official report.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_police_log",
+            "prompt": "The log has a valid signature and the wrong gate. The signer may have been covering a second shift.",
+            "choices": [
+              {
+                "id": "correct",
+                "label": "Add a correction with the signer’s explanation",
+                "passText": "The gate entry is corrected in the signed record.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                },
+                "flags": {
+                  "itachi.police_record": true
+                }
+              },
+              {
+                "id": "mark",
+                "label": "Flag the entry for a shift review",
+                "passText": "Itachi asks the police office to verify the shift before accepting the report.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_seal",
+            "prompt": "Itachi has orders to observe a clan meeting. A second set of orders points to the same courtyard. Each order has a different seal.",
+            "choices": [
+              {
+                "id": "office",
+                "label": "Take both orders to the Hokage’s office",
+                "nextScene": "story_office"
+              },
+              {
+                "id": "courtyard",
+                "label": "Tell the squad to hold outside the courtyard",
+                "nextScene": "story_gate_watch"
+              }
+            ]
+          },
+          {
+            "id": "story_office",
+            "prompt": "A messenger verifies one seal and asks for the other original. Handing it over would tie your name to the inquiry.",
+            "choices": [
+              {
+                "id": "sign",
+                "label": "Sign for the original and request a copy",
+                "passText": "The office keeps the order with your signature and gives Itachi a copy.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                },
+                "flags": {
+                  "itachi.chain_of_custody": true
+                }
+              },
+              {
+                "id": "describe",
+                "label": "Ask the messenger to describe the seal on record",
+                "passText": "A clerk records the discrepancy while both originals stay with you.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_gate_watch",
+            "prompt": "The squad holds. A guard comes out to ask why a sealed village order names a private gathering.",
+            "choices": [
+              {
+                "id": "show",
+                "label": "Ask Itachi to have the order withdrawn",
+                "passText": "The office withdraws the order while it investigates the seal.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                }
+              },
+              {
+                "id": "hold",
+                "label": "Keep the guard informed until a clerk arrives",
+                "passText": "The guard leaves the courtyard open and waits for written guidance.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_testimony",
+            "prompt": "Two witnesses remember the same visitor arriving on different shifts. One is afraid of being named in the police report.",
+            "choices": [
+              {
+                "id": "separate",
+                "label": "Record the accounts under separate seals",
+                "passText": "Both accounts reach Itachi without exposing the witnesses to each other.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                },
+                "flags": {
+                  "itachi.witnesses_protected": true
+                }
+              },
+              {
+                "id": "timeline",
+                "label": "Test whether both shifts could have seen the visitor",
+                "nextScene": "story_overlap"
+              }
+            ]
+          },
+          {
+            "id": "story_overlap",
+            "prompt": "The relief rota shows a ten-minute overlap. Each guard may have watched a different entrance.",
+            "choices": [
+              {
+                "id": "revisit",
+                "label": "Take both witnesses back to their own posts",
+                "passText": "Their lines of sight explain the disagreement.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 100
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                }
+              },
+              {
+                "id": "annotate",
+                "label": "Annotate the overlap and leave the question open",
+                "passText": "The report records what the rota proves and what remains uncertain.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_terms",
+            "prompt": "Fugaku sends a proposal through the police office. The council asks for a deadline. Itachi wants a named delegate on each side before anyone signs.",
+            "choices": [
+              {
+                "id": "police",
+                "label": "Find who can commit the police to a stand-down",
+                "nextScene": "story_delegates"
+              },
+              {
+                "id": "calendar",
+                "label": "Propose a review date while delegates are selected",
+                "passText": "The parties agree on a date and retain the draft terms.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                },
+                "flags": {
+                  "itachi.review_date": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_delegates",
+            "prompt": "One delegate will sign if the village names an observer acceptable to both sides.",
+            "choices": [
+              {
+                "id": "nominate",
+                "label": "Nominate a neutral observer",
+                "passText": "Both offices approve the observer and sign the procedure.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                },
+                "flags": {
+                  "itachi.observer": true
+                }
+              },
+              {
+                "id": "record",
+                "label": "Record the objection and leave the signature open",
+                "passText": "The clerk puts the unresolved appointment on the agenda.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_river",
+            "prompt": "Itachi waits at the river with Shisui’s last message. He asks how much of it you can verify.",
+            "choices": [
+              {
+                "id": "verify",
+                "label": "Verify the time and place it was delivered",
+                "passText": "The record identifies the delivery and leaves the rest private.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              },
+              {
+                "id": "seal",
+                "label": "Seal the original until the author answers",
+                "passText": "Itachi signs for the message and takes it with him.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "all": [
+                    {
+                      "flag": "arc.shisui.eye_entrusted"
+                    },
+                    {
+                      "path": "$actor.char_shisui_uchiha.dead",
+                      "eq": true
+                    }
+                  ]
+                },
+                "set": {
+                  "prompt": "Itachi knows you were there when Shisui entrusted you with his eye. He asks whether the handoff should stay private.",
+                  "choices": [
+                    {
+                      "id": "seal_handoff",
+                      "label": "Seal your account with Itachi",
+                      "passText": "Itachi records your testimony and leaves the eye in your custody.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 6
+                      },
+                      "flags": {
+                        "itachi.sealed_handoff": true
+                      }
+                    },
+                    {
+                      "id": "inform_hokage",
+                      "label": "Give your account privately to the Hokage",
+                      "passText": "The Hokage hears the account and keeps the inventory record confidential.",
+                      "rewards": {
+                        "qc": 2,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "path": "$actor.char_shisui_uchiha.dead",
+                  "eq": true
+                },
+                "set": {
+                  "prompt": "Shisui is gone. Itachi asks which report of his last movements can be corroborated.",
+                  "choices": [
+                    {
+                      "id": "contact",
+                      "label": "Verify his last known contact",
+                      "passText": "The inquiry now has a verified point of contact.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 6
+                      }
+                    },
+                    {
+                      "id": "archive",
+                      "label": "Preserve the accounts under separate seals",
+                      "passText": "Itachi safeguards both accounts until the witnesses can be checked.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "when": {
+                  "flag": "arc.shisui.shisui_alive"
+                },
+                "set": {
+                  "prompt": "Shisui is in hiding. Itachi needs a way to send a reply without exposing his location.",
+                  "choices": [
+                    {
+                      "id": "proof",
+                      "label": "Send only proof of life to the Hokage",
+                      "passText": "The message confirms Shisui survived without naming his refuge.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 5
+                      }
+                    },
+                    {
+                      "id": "relay",
+                      "label": "Send a private reply through the agreed contact",
+                      "passText": "Shisui receives the reply. His location stays private.",
+                      "rewards": {
+                        "qc": 1,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 6
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_report",
+            "prompt": "Itachi’s report to the Hokage contains a witness name copied from another file. None of the testimony identifies that person.",
+            "choices": [
+              {
+                "id": "trace",
+                "label": "Find the source of the mistaken identification",
+                "nextScene": "story_source"
+              },
+              {
+                "id": "redact",
+                "label": "Remove the name and explain why in the margin",
+                "passText": "The official copy no longer identifies anyone without evidence.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                },
+                "flags": {
+                  "itachi.clean_report": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_source",
+            "prompt": "You trace the name to an entry filed before the alleged meeting. The clerk offers to strike the line from both records.",
+            "choices": [
+              {
+                "id": "audit",
+                "label": "Keep a sealed audit copy of the correction",
+                "passText": "Future reviewers can see when and why the line was struck.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 5
+                },
+                "flags": {
+                  "itachi.clean_report": true
+                }
+              },
+              {
+                "id": "allow",
+                "label": "Correct the active report and preserve the original",
+                "passText": "The disputed identification stays out of the report sent to the Hokage.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_order",
+            "prompt": "Itachi has one chance to ask the council and clan to stand down at the same hour. He needs your name on a proposal he can deliver in person.",
+            "choices": [
+              {
+                "id": "sponsor",
+                "label": "Sponsor the joint stand-down",
+                "nextScene": "story_standdown",
+                "when": {
+                  "all": [
+                    {
+                      "path": "$actor.char_itachi_uchiha.bond",
+                      "gte": 55
+                    },
+                    {
+                      "path": "villageStanding",
+                      "gte": 65
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "handoff",
+                "label": "Protect the witnesses while Itachi leaves for the council",
+                "passText": "You escort the witnesses to safety. The dispute remains unresolved.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                }
+              },
+              {
+                "id": "record_order",
+                "label": "Keep a copy of the proposal for the official record",
+                "passText": "The proposal is preserved even though no stand-down was signed.",
+                "rewards": {
+                  "qc": 1,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 3
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "flag": "world.uchiha_accord"
+                    },
+                    {
+                      "path": "arc.f.uchihaSafe",
+                      "in": [
+                        true,
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "set": {
+                  "prompt": "The coup was prevented. A replacement patrol schedule now threatens to break the accord. Itachi asks you to hear the complaints before the first shift.",
+                  "choices": [
+                    {
+                      "id": "joint_rota",
+                      "label": "Bring both sides together to agree on the new schedule",
+                      "passText": "The delegates sign a shared review of the patrol schedule.",
+                      "rewards": {
+                        "qc": 4,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 5
+                      },
+                      "flags": {
+                        "itachi.accord_review": true
+                      }
+                    },
+                    {
+                      "id": "sealed_review",
+                      "label": "Request a sealed review of the complaints",
+                      "passText": "Both witnesses testify privately and a reviewer suspends the disputed shift.",
+                      "rewards": {
+                        "qc": 3,
+                        "xp": 65
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 4
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "story_standdown",
+            "prompt": "Both delegates have read the same proposal. The police will stand down if the village confirms the same deadline in writing.",
+            "choices": [
+              {
+                "id": "file_accord",
+                "label": "File the signed timetable with both parties",
+                "passText": "Both parties withdraw their orders. The coup has been prevented.",
+                "rewards": {
+                  "qc": 9,
+                  "xp": 220
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 8
+                },
+                "flags": {
+                  "world.uchiha_accord": true
+                }
+              },
+              {
+                "id": "delay_signing",
+                "label": "Delay the signature to verify the village’s deadline",
+                "passText": "Itachi takes the proposal back for review. The orders remain in force.",
+                "rewards": {
+                  "qc": 2,
+                  "xp": 65
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              }
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_records",
+            "prompt": "Itachi has gathered the testimony that survived the crisis. He asks which parts belong in a public record and which might endanger those involved.",
+            "choices": [
+              {
+                "id": "publish_record",
+                "label": "Open the verified record to the village",
+                "passText": "The archive publishes the confirmed sequence and seals the witnesses’ names.",
+                "rewards": {
+                  "qc": 6,
+                  "xp": 160
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 4
+                }
+              },
+              {
+                "id": "seal_record",
+                "label": "Let the families review the record privately",
+                "passText": "The families get a private review and the testimony stays intact.",
+                "rewards": {
+                  "qc": 5,
+                  "xp": 150
+                },
+                "relDelta": {
+                  "char_itachi_uchiha": 6
+                }
+              }
+            ],
+            "variants": [
+              {
+                "when": {
+                  "any": [
+                    {
+                      "flag": "world.uchiha_accord"
+                    },
+                    {
+                      "path": "arc.f.uchihaSafe",
+                      "in": [
+                        true,
+                        1
+                      ]
+                    }
+                  ]
+                },
+                "set": {
+                  "prompt": "The accord held. Both parties ask Itachi who should check next year’s commitments and hear reports of breaches.",
+                  "choices": [
+                    {
+                      "id": "delegates",
+                      "label": "Give both parties a delegate on the review",
+                      "passText": "The clan and village name delegates and agree on the first review date.",
+                      "rewards": {
+                        "qc": 8,
+                        "xp": 180
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 6
+                      },
+                      "flags": {
+                        "itachi.review_panel": true
+                      }
+                    },
+                    {
+                      "id": "schedule",
+                      "label": "Publish the review dates and keep witness names sealed",
+                      "passText": "The review dates go on the public notice board. The witnesses remain protected.",
+                      "rewards": {
+                        "qc": 7,
+                        "xp": 160
+                      },
+                      "relDelta": {
+                        "char_itachi_uchiha": 5
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ],
