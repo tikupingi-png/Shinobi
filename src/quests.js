@@ -1485,6 +1485,22 @@
     return details.length?'<div class="card"><b>Chapter requirements</b><ul>'+details.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></div>':'';
   }
 
+  /* One character = one long slanted bar (parallelogram). The accent marks the two slanted edges and the progress line. */
+  const BAR_ACCENT={char_shisui_uchiha:'#d8443c',char_itachi_uchiha:'#b8323f',char_fugaku_uchiha:'#c4572f',char_obito_uchiha:'#e07b2c',char_kakashi_hatake:'#93aabf',
+    char_minato_namikaze:'#e3b32e',char_tobirama_senju:'#4f9be0',char_hanzo_ame:'#6f9a5c',char_killer_b:'#c98f2b',char_kitsuchi:'#a98257'};
+  function barAccent(id){
+    if(BAR_ACCENT[id])return BAR_ACCENT[id];
+    let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;
+    return 'hsl('+h+' 52% 55%)';
+  }
+  function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
+    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Locked:'🔒'}[o.info]||'';
+    return '<'+tag+' class="qp qp-'+o.info.toLowerCase()+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
+      '<span class="qp-art">'+o.art+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
+      (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
+      '<span class="qp-pr" aria-hidden="true"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span></span></'+tag+'>';
+  }
+
   function characterJournal(list,q){
     const groups=new Map();
     for(const d of list){
@@ -1503,13 +1519,14 @@
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
       const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'Locked';
-      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>';
+      const art=profile?portraitMarkup(profile):'<span>📜</span>';
+      const bar={id:profile||key,name,done,total:arc.length,info,art};
       if(Q_UI.character===key){
         const relationship=contact?.met?'Bond '+contact.bond:'Not yet met';
         const place=first.landmark||first.region;
         const age=questCharacterAge(profile,curYear(S));
-        let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+
-          '<p>'+esc(relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:''))+'</p></div>';
+        let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
+          characterBar({...bar,note:relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')});
         if(info==='Locked')h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
@@ -1528,15 +1545,14 @@
         }
         return h;
       }
-      const art=profile?portraitMarkup(profile):'<span>📜</span>';
-      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,
-        '<button class="q-btn" data-arc="'+esc(key)+'" style="display:flex;flex-direction:column;align-items:center;gap:8px;white-space:normal;min-width:0;padding:14px 6px;line-height:1.45"><span style="display:grid;place-items:center;width:60px;height:60px;overflow:hidden;border-radius:50%">'+art+'</span><span>'+title+'</span><progress style="width:90%;height:6px" max="'+arc.length+'" value="'+done+'"></progress></button>']);
+      const note=info==='Continue'||info==='Ready'?next.title:info==='Locked'&&!contact?.met?'Not yet met':'';
+      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,characterBar({...bar,key,note})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
     const notice=loading?'Loading character stories…':partial?'Some character stories could not be loaded. Reopen Characters to retry.':'';
     return (notice?'<div class="muted" role="status">'+esc(notice)+'</div>':'')+
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">'+
+      '<div class="qp-list">'+
       cards.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).map(x=>x[2]).join('')+'</div>';
   }
   function renderJournal(){
