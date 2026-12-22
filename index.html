@@ -28525,8 +28525,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return {...scene,prompt:outcome+' Who should hear your account first?'};
   }
   function liveScene(def,act,s){
-    const base=def.scenes.find(sc=>sc.id===act.sceneId);
+    let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
+    if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
+      const saved=s.quests?.awakenings?.['AWK-01'];
+      const kg=saved?.mode==='bloodline'&&saved.kgKey&&s.kg?.[saved.kgKey]?saved.name:null;
+      const takeCover={id:'cover_shisui',label:'Cover Shisui while the squad regroups',passText:'You give the squad time to regroup behind the cedar line.',rewards:{qc:5,xp:300},flags:{'arc.shisui.awk_branch':'cover'}};
+      const withdraw={id:'rally_team',label:'Return to the agreed rally point',passText:'The squad returns to the rally point together and calls the roll.',rewards:{qc:4,xp:260},flags:{'arc.shisui.awk_branch':'rally'}};
+      const bloodline=kg?{id:'use_inheritance',label:'Use '+kg+' to support the squad',passText:'Shisui takes your signal and brings the squad through the opening.',rewards:{qc:6,xp:340},flags:{'arc.shisui.awk_branch':'inherited'}}:null;
+      base={...base,prompt:kg?'Shisui waits for your signal as your bloodline responds. Choose how to support the squad.':'Shisui points out a clear way back to the rally point. How will you help the squad regroup?',choices:[...(bloodline?[bloodline]:[]),takeCover,withdraw]};
+    }
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -28762,46 +28770,76 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     });
   }
 
-  function triggerAwakening(awkId, questId, s){
-    s = s || S;
-    var q = ensureQuests(s);
-    var def = getAwakeningDef(awkId);
-    if(!def || !q) return null;
-    var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    var outcome = { id: awkId, name: def.name, mode: 'non_clan', prose: def.nonClanProse, reaction: def.shisuiReaction || '', effectText: '' };
-    if(awkId === 'AWK-01'){
-      if(!s.kg) s.kg = {};
-      if(s.clan === 'clan_uchiha' || (s.blood && s.blood.clan_uchiha)){
-        var cur = s.kg.kg_sharingan;
-        if(!cur || !cur.stage){
-          s.kg.kg_sharingan = { stage: 1, mastery: 10 };
-          outcome.mode = 'awakened_1tomoe';
-          outcome.prose = def.sensoryProse;
-          outcome.effectText = 'Awakened Sharingan (1-Tomoe) permanently!';
-        } else if(cur.stage === 1){
-          cur.stage = 2;
-          cur.mastery = Math.max(cur.mastery || 0, 30);
-          outcome.mode = 'evolved_2tomoe';
-          outcome.prose = def.evolveProse;
-          outcome.effectText = 'Sharingan evolved to 2-Tomoe!';
-        } else {
-          s.stats.genjutsu = (s.stats.genjutsu || 10) + 3;
-          s.stats.speed = (s.stats.speed || 10) + 3;
-          outcome.mode = 'already_owned_bonus';
-          outcome.prose = def.alreadyMaxProse;
-          outcome.effectText = 'Blood-Awakened Ocular Clarity (+3 Genjutsu, +3 Speed)';
+  function battleBloodline(s){
+    if(typeof D==='undefined'||!D.kgs)return null;
+    const lineage=typeof CLAN==='undefined'?[]:CLAN[s.clan]?.kg||[];
+    const candidates=Object.entries(s.destiny||{}).filter(([id,entry])=>{
+      if(!entry||s.kg?.[id]||id==='kg_sharingan'||/mangekyo|eternal|rinnegan|tenseigan/i.test(id))return false;
+      const kg=D.kgs[id];
+      if(!kg||!/kekkei/i.test(kg.type||''))return false;
+      const min=entry.guaranteed?6:entry.per>=0.2?7:10;
+      if(s.age<min)return false;
+      if(s===S&&typeof KG_REQ!=='undefined'&&KG_REQ[id]&&!KG_REQ[id]())return false;
+      return (entry.cond||[]).every(rule=>[...String(rule).matchAll(/([a-z_]+)\s*>=\s*(\d+)/g)]
+        .every(([,stat,value])=>(s.stats?.[stat]??0)>=Number(value)));
+    });
+    candidates.sort(([a],[b])=>Number(lineage.includes(b))-Number(lineage.includes(a)));
+    return candidates[0]?.[0]||null;
+  }
+
+  function naturalSharingan(s){
+    return s.age>=8&&s.eligible?.clan_uchiha!==false&&
+      (s.clan==='clan_uchiha'||(s.blood?.clan_uchiha>0&&!!s.destiny?.kg_sharingan));
+  }
+
+  function triggerAwakening(awkId,questId,s,{repair=false}={}){
+    s=s||S;
+    const q=ensureQuests(s);
+    if(!getAwakeningDef(awkId)||!q||awkId!=='AWK-01')return null;
+    const previous=q.awakenings[awkId];
+    if(previous&&(!repair||previous.mode!=='non_clan'))return null;
+    const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
+    s.kg=s.kg||{};
+    let outcome={id:awkId,mode:'non_clan',name:'Combat-Sharpened Reflexes',
+      prose:'You settle your footing and focus on getting everyone to cover.',
+      reaction:'Shisui signals you toward the clear path.',
+      effectText:'+3 Speed and +3 Taijutsu'};
+    if(naturalSharingan(s)){
+      const current=s.kg.kg_sharingan;
+      if(!current||!current.stage){
+        s.kg.kg_sharingan={stage:1,mastery:10};
+        Object.assign(outcome,{name:'Sharingan (1-Tomoe)',mode:'awakened_1tomoe',effectText:'Sharingan awakened.'});
+      }else if(current.stage===1){
+        current.stage=2;
+        current.mastery=Math.max(current.mastery||0,30);
+        Object.assign(outcome,{name:'Sharingan (2-Tomoe)',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
+      }else{
+        Object.assign(outcome,{name:'Sharingan Focus',mode:'already_owned_bonus',effectText:'Your existing Sharingan reads the feint.'});
+        if(!repair){
+          s.stats.genjutsu=(s.stats.genjutsu||10)+3;
+          s.stats.speed=(s.stats.speed||10)+3;
         }
-      } else {
-        s.stats.speed = (s.stats.speed || 10) + 3;
-        s.stats.taijutsu = (s.stats.taijutsu || 10) + 3;
-        outcome.mode = 'non_clan';
-        outcome.prose = def.nonClanProse;
-        outcome.effectText = 'Combat-Sharpened Reflexes (+3 Speed, +3 Taijutsu)';
       }
+      outcome.prose='Your Sharingan catches the movement at the edge of the clearing.';
+      outcome.reaction='Shisui sees your eyes and leaves the next signal to you.';
+    }else{
+      const bloodline=battleBloodline(s);
+      if(bloodline){
+        if(s===S&&typeof awaken==='function')awaken(bloodline,'Under pressure in the Cedar Glade,');
+        if(!s.kg[bloodline])s.kg[bloodline]={stage:0,mastery:0};
+        const name=D.kgs[bloodline].name;
+        outcome={...outcome,mode:'bloodline',name,kgKey:bloodline,
+          prose:'Your inherited '+name+' responds under pressure.',
+          reaction:'Shisui adjusts the formation to give you room to use it.',
+          effectText:name+' awakened.'};
+      }else if(!repair){
+        s.stats.speed=(s.stats.speed||10)+3;
+        s.stats.taijutsu=(s.stats.taijutsu||10)+3;
+      }else return null;
     }
-    q.awakenings[awkId] = { year: y, age: s.age || 0, questId: questId, mode: outcome.mode };
-    q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: 'Awakening ' + awkId + ': ' + outcome.effectText });
-    if(typeof log === 'function') log('👁️ ' + outcome.effectText, 'good');
+    q.awakenings[awkId]={year,age:s.age||0,questId,...outcome};
+    q.consequences.push({year,age:s.age||0,questId,text:outcome.effectText});
+    if(typeof log==='function'&&s===S)log(outcome.effectText,'good');
     return outcome;
   }
 
@@ -28970,6 +29008,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     var narrative = passed ? (ch.passText || '') : (ch.failText || ch.passText || '');
     var completed = false;
+    if(ch.triggersAwakening==='AWK-01'&&!naturalSharingan(s))
+      narrative=awkRes?.mode==='bloodline'?'Your own bloodline answers as the squad regroups.':'You steady your footing and signal Shisui to regroup.';
     if(flagsToSet?.['arc.shisui.eye_entrusted'])narrative+=' Shisui’s story ends here. His left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.';
     if(ch.nextScene){
       act.sceneId = ch.nextScene;
@@ -29476,6 +29516,13 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
     }
     var act = q.active[questId];
+    if(act?.sceneId==='shs03_awakened_counter'&&!outcomeObj){
+      const repaired=triggerAwakening('AWK-01',questId,S,{repair:true});
+      if(repaired){
+        outcomeObj={awakening:repaired};
+        if(typeof save==='function')save();
+      }
+    }
     var h = '<div class="q-wrap">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
