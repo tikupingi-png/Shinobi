@@ -993,6 +993,7 @@ function afterModalChoice(){
 /*__LEGACY__*/
 /*__RUMOUR__*/
 /*__COMBO__*/
+/*__ERAJUMP__*/
 /*__DYNASTY__*/
 /*__CLANEXPANSION-MAP__*/
 /*__VILLAGE-NEGOTIATION__*/

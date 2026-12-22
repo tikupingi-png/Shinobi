@@ -131,12 +131,12 @@ function lgHofModal(){var L=lgHof().slice().sort(function(a,b){return b.sc-a.sc;
   h+=L.length?L.slice(0,25).map(function(r,i){return '<div class="card"><b>'+(md[i]||('#'+(i+1)))+' '+esc(r.n)+'</b> <span class="chip ok">'+r.sc+'</span> <span class="chip">gen '+r.gen+'</span>'+
     '<div class="muted">'+esc(r.clan)+' · '+esc(r.v)+' · '+esc(r.rank)+' · LV '+r.lv+' · Year '+r.by+'–'+r.dy+' (age '+r.age+')</div>'+
     '<div class="muted">🏅 '+r.ach+' achievements'+(r.sv?' · 🕊️ saved '+r.sv:'')+(r.kids?' · 👶 '+r.kids:'')+(r.py?' · ⭐ '+r.py+' perfect years':'')+(r.t&&r.t.length?' · '+esc(r.t.join(', ')):'')+'</div>'+
-    '<div class="muted">⚰️ '+esc(r.cause)+'</div></div>';}).join(''):'<div class="muted">No life has ended yet. Finished lives are ranked here.</div>';
+    '<div class="muted">⚰️ '+esc(r.cause)+'</div>'+(r.ep&&window.EJ?'<button class="chip actchip" data-ej="'+r.id+'">⏳ 50 years later</button>':'')+'</div>';}).join(''):'<div class="muted">No life has ended yet. Finished lives are ranked here.</div>';
   var g=[];try{g=JSON.parse(localStorage.getItem(GRAVE_KEY)||'[]');}catch(e){}
   var old=g.filter(function(s){return !L.some(function(r){return r.n.indexOf(s.name)===0&&r.age===s.age;});});
   if(old.length)h+='<h3>Older lives (before the hall of fame)</h3>'+old.map(function(s){return '<div class="muted">† '+esc(s.name)+' · '+esc(s.clan)+' · '+esc(s.rank)+' · died at '+s.age+'</div>';}).join('');
   if(S){var fam=S.family.filter(function(f){return !f.alive;}).map(function(f){return '<div class="muted">† '+esc(f.name)+' ('+esc(f.role)+', '+f.age+')</div>';}).join('')+S.kids.filter(function(k){return !k.alive;}).map(function(k){return '<div class="muted">† '+esc(k.name)+' ('+PN(k).son+', '+k.age+')</div>';}).join('');if(fam)h+='<h3>🪦 Your family graves</h3>'+fam;}
-  queueModal({title:'🏛️ Hall of fame',html:h,choices:[{text:'Close'}]});}
+  queueModal({title:'🏛️ Hall of fame',html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ej]'),function(b){b.onclick=function(){if(window.EJ)EJ.epModal(b.getAttribute('data-ej'));};});}});}
 showGrave=lgHofModal;
 var _lgSum=showSummary;showSummary=function(){try{if(S&&!S.alive)lgRecord();}catch(e){if(window.SL_DEBUG)throw e;}return _lgSum.apply(this,arguments);};
 /* ---------- 🔁 New Game+ (idea 11): a fresh life may carry ONE heirloom weapon or ONE jutsu from the last finished life ---------- */
