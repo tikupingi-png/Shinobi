@@ -28240,8 +28240,15 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10&&decision==='a'&&trust>=50&&s.villageStanding>=60)flags['world.uchiha_accord']=true;
     if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
     if(def.storyActor==='char_tobirama_senju'&&def.step===10&&act.battles?.some(b=>b.result==='win'))flags['world.escort_saved']=true;
+    let outcome='';
+    if(def.storyActor==='char_obito_uchiha'&&def.step===7)
+      outcome=flags['world.bridge_rescue']?'Obito was rescued at Kannabi Bridge.':'Obito’s rescue remains unconfirmed. You need to win the fight and answer the signal.';
+    if(def.storyActor==='char_tobirama_senju'&&def.step===10)
+      outcome=flags['world.escort_saved']?'Tobirama survived the ambush.':'The escort could not confirm Tobirama’s safety.';
+    if(def.storyActor==='char_fugaku_uchiha'&&def.step===10)
+      outcome=flags['world.uchiha_accord']?'The accord passed. The coup has been prevented.':'No accord was reached. The conflict remains unresolved.';
     return {...ch,flags,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
-      passText:ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
+      passText:(outcome?outcome+' ':'')+ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   function normalizePack(key, data){
     questIndex=null;

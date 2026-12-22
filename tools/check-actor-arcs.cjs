@@ -38,6 +38,24 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert(!resumed.quests.resolved[id]);
   }
   for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
+   if(key==='study'){
+     for(const result of ['win','lose']){
+       const copy=JSON.parse(JSON.stringify(s)),active=copy.quests.active[id];
+       if(active.battles?.length)active.battles[0].result=result;
+       const done=api.choose(id,key,copy);
+       assert(done.ok&&done.completed,id+' resume '+done.reason);
+       const loaded=JSON.parse(JSON.stringify(copy));
+       api.ensure(loaded);
+       const credits=loaded.qCredits;
+       assert(!api.choose(id,key,loaded).ok);
+       assert.equal(loaded.qCredits,credits);
+       if(id==='canon-obito_uchiha-7'||id==='canon-tobirama_senju-10'){
+         assert.equal(loaded.saved?.[a.actorId]!=null,result==='win',id);
+         assert.equal(/was rescued|survived the ambush/.test(done.narrative),result==='win');
+       }
+       if(id==='canon-fugaku_uchiha-10')assert(loaded.arc.f.uchihaSafe);
+     }
+   }
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
   }
   assert(q.resolved[id]);if(data.fights[id])assert.equal(q.resolved[id].battles.length,1);
