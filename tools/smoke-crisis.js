@@ -57,7 +57,8 @@ t('captives and the missing do not act, lead routes or appear on the field',()=>
   begin({},s=>{s.captives=[{id:FU,cid:FU}];s.npc[MI]={rel:0,met:1,missing:true};});idle(2);
   const p=C.routes().find(r=>r.id==='police');assert.equal(p.st,'locked');assert.match(p.why,/Fugaku/);idle();assert.equal(past().end,'professor');assert.equal(st(MI),'missing');});
 t('earlier choices prevent the attack',()=>{
-  for(const prep of [s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};},s=>{s.killed={[KU]:60};}]){begin({},prep);assert(!A());assert.equal(past().end,'prevented');assert.equal(st(MI),'available');}
+  for(const prep of [s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};},s=>{s.killed={[KU]:60};},()=>ev("bjMakeHost('kurama','offer',10)")]){begin({},prep);assert(!A());assert.equal(past().end,'prevented');assert.equal(st(MI),'available');}
+  assert.equal(S.jin&&S.jin.k,'kurama','the player keeps the fox');assert(ev("bjWho('kurama').you"));
   life({},s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};});ev('ageUp()');if(S.alive){assert.equal(past().end,'prevented');assert(!S.log.some(e=>/at the cost of his life/.test(e.t)));}});
 t('routes respect age, rank, clan and the clock',()=>{
   begin({age:8,rank:'student',level:3,stat:20});const by=()=>Object.fromEntries(C.routes().map(r=>[r.id,r.st]));

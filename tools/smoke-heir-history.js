@@ -89,7 +89,10 @@ function checkHeir(tag,s,news,playerName){
      if(s.line)diverged=true;if(s.y>=63)break;}
    sawHiruzen=news.some(t=>/Hiruzen Sarutobi is voted in as Third Hokage|Hiruzen Sarutobi becomes the Third Hokage/.test(t=>t)) || news.some(t=>/Hiruzen Sarutobi (is voted in as|becomes the) Third Hokage/.test(t));
    const y60=news.some(t=>/Third Hokage Hiruzen Sarutobi stepped down|Minato Namikaze becomes the Fourth Hokage/.test(t));
-   if(diverged)fail('non-Kage life got a diverged history record');
+   // v0.5.186: a life that hosts the Nine-Tails or saves Obito prevents the attack, so Minato stays. Nothing else may change the line.
+   const kept=diverged&&await pg.evaluate(()=>{const S=ShinobiLife.state(),p=CRISIS.past('kyuubi'),L=S.wh.vil[S.village].line,ids=['char_hashirama_senju','char_tobirama_senju','char_hiruzen_sarutobi','char_minato_namikaze'];
+     return !!(p&&p.end==='prevented'&&S.saved&&S.saved.char_minato_namikaze!=null&&L.length===4&&L.every((e,i)=>e.id===ids[i]&&!e.player)&&L[3].to==null);});
+   if(diverged&&!kept)fail('non-Kage life got a diverged history record');
    if(!sawHiruzen)fail('non-Kage life: canon news "Hiruzen Sarutobi ... Third Hokage" missing');
    if(!y60)fail('non-Kage life: canon handover at year 60 (Hiruzen stepped down / Minato Fourth) missing');
    console.log('non-Kage life: canon news present — Hiruzen Third: '+sawHiruzen+', year-60 handover: '+y60+'; diverged: '+diverged);
