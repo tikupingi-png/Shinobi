@@ -1334,6 +1334,11 @@ div.qp .qp-note{white-space:normal}
 @media(hover:hover){.qs-row{scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}.qs-row::-webkit-scrollbar{display:block;height:8px}.qs:hover{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.qs{transition:none}.qs:hover,.qs:active{transform:none}}
 
+/* The ward register and its longer choices on narrow phones. */
+.q-medical { overflow-wrap:anywhere; min-width:0; max-width:100%; box-sizing:border-box }
+.q-medical button { min-height:44px; max-width:100%; white-space:normal; box-sizing:border-box }
+.q-medical .q-meta { color:inherit; line-height:1.55 }
+
 /* ---------- Historical crisis dashboard (v0.5.186) ---------- */
 body.cr-on #tabs,body.cr-on #tabs2{visibility:hidden}
 body.cr-on #hd-quests,body.cr-on #hd-map,body.cr-on #xpbox,body.cr-on .journal-links{display:none}
@@ -10176,20 +10181,21 @@ var _stYE=yearEvents;yearEvents=function(){if(!S||!S.arc||!S.arc.prev)return _st
    y:[from,to] canon year window · pre():prerequisites · p:chance per eligible year (0-1) · run() */
 var ST_EV=[
 /* LIST 1 */
-{id:'massacre_head',t:'The Uchiha coup is averted',y:[66,69],p:1,
- pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&(S.clanStanding||0)>=50&&S.rep>=40;},
- run:function(){S.arc.prev[70]=1;['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);S.arc.f.uchihaSafe=1;
-  stModal('🔥 The Uchiha question','As clan head you sit with the Hokage and the elders. Your standing in the clan and your good name in the village let you defuse the coup talk before it turns to blood.',[{text:'🤝 Seal the agreement',fn:function(){S.rep+=10;S.clanStanding=clamp(S.clanStanding+8,0,100);gainXP(400,'story');stOk('🔥 You negotiated a new place for the Uchiha in Konoha. The massacre will not happen.');}}]);}},
-{id:'massacre',t:'The night of the Uchiha',y:[68,69],p:1,
- pre:function(){return stKonoha()&&S.age>=12&&!S.arc.prev[70]&&(S.clan==='clan_uchiha'||stRk()>=5||S.anbu);},
- run:function(){var uch=S.clan==='clan_uchiha',sh=stAlive('char_shisui_uchiha'),itr=stRel('char_itachi_uchiha'),shr=stRel('char_shisui_uchiha');
-  var talk=(S.level>=40&&(itr>=55||shr>=55))||(S.rep>=70&&stRk()>=5)||(stRk()>=3&&!!(S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.uchiha_cleared']));
-  stModal('🌙 Whispers of a coup',(uch?'Your clan is planning a coup. ':'The Uchiha are planning a coup, and the elders are planning an answer. ')+'Itachi looks like a man carrying a terrible order.',[
-   {text:'🗣️ Mediate between the clan and the Hokage'+(talk?'':' (needs Lv 40 + a close bond with Itachi or Shisui, great renown as Jōnin, or a clan cleared of blame for the Nine-Tails)'),fn:function(){
-     if(talk&&R()<0.8){S.arc.prev[70]=1;['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);S.arc.f.uchihaSafe=1;S.rep+=12;stAddRel('char_itachi_uchiha',15);gainXP(500,'story');stOk('🌙 Your mediation works. The coup is called off and the Uchiha massacre never happens.');}
-     else stOk('🌙 Nobody listens to you. The plans go on.','bad');}},
-   sh?{text:'👁️ Help Shisui use Kotoamatsukami on the clan',fn:function(){stFight('👁️ Protect Shisui from Danzō',stEnemy('Danzō Shimura','char_danzo_shimura','S',-6),'S',function(){stSave('char_shisui_uchiha');stAddRel('char_shisui_uchiha',25);if(R()<0.6){S.arc.prev[70]=1;stSave('char_fugaku_uchiha');S.arc.f.uchihaSafe=1;stOk('👁️ Shisui keeps both eyes. His genjutsu turns the clan from the coup. The massacre never happens.');}else stOk('👁️ Shisui lives, but the clan cannot be turned.','info');},function(){stOk('👁️ Danzō takes Shisui’s eye. Shisui is lost.','bad');});}}:null,
-   {text:'🚶 Stay out of it',fn:function(){stOk('🌙 You keep your head down.','info');}}]);}},
+// Resolve the invasion before the two-event limit can fill with incidental stories.
+{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
+ pre:function(){var p=CRISIS.plan();return !!p&&(p.def.id==='crush'||p.def.id==='crush_suna');},
+ run:function(){CRISIS.start(S.village==='village_suna'?'crush_suna':'crush');}},
+// An established clan head can settle the dispute before the Year 70 crisis.
+{id:'district_agreement',t:'A shared watch',y:[66,69],p:1,
+ pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&S.clanStanding>=50&&S.rep>=40&&
+   !wsDiverged()&&!S.rogue?.active&&!S.arc.prev[70]&&!S.arc.f.uchihaSafe&&!S.ledger?.flags?.['world.uchiha_accord']&&!S.quests?.flags?.['world.uchiha_accord'];},
+ run:function(){
+   S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
+   ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){
+     if(WLEDGER.actorStatus(id).available)stSave(id);
+   });
+   log('As clan head you secure a joint patrol agreement. The elders accept a police seat at the council table.','good');
+ }},
 {id:'massacre_night',t:'The Uchiha massacre',y:[70,70],p:1,
  pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&!S.arc.prev[70];},
  run:function(){stModal('🩸 The Uchiha massacre','Screams in the Uchiha district. Itachi moves through the streets with his sword drawn.',[
@@ -10219,12 +10225,6 @@ var ST_EV=[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
   {text:'📜 Tell the Hokage',fn:function(){S.rep+=8;stAddRel('char_hiruzen_sarutobi',12);stAddRel('char_danzo_shimura',-25);stOk('🌑 The Hokage thanks you. Danzō now sees you as a problem.');}}]);}},
-{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
- pre:function(){return stKonoha()&&S.age>=12&&stAlive('char_hiruzen_sarutobi');},
- run:function(){var strong=stRk()>=5&&S.level>=55;stModal('🍂 The Chūnin Exam invasion','Sand and Sound ninja flood the arena. On the roof, Orochimaru has trapped the Hokage in a barrier.',[
-  strong?{text:'⚔️ Break the barrier and help the Third',fn:function(){stFight('🍂 Orochimaru',stEnemy('Orochimaru','char_orochimaru','S'),'S',function(){S.arc.prev[74]=1;stSave('char_hiruzen_sarutobi');S.rep+=30;gainXP(900,'story');stOk('🍂 You and the Third drive Orochimaru off. The Hokage lives, though he will step down.');},function(){stOk('🍂 You cannot break through. The Third falls.','bad');});}}:null,
-  {text:'🛡️ Defend the stands',fn:function(){stFight('🍂 Sound ninja',stEnemy('Sound Jōnin',null,'B'),'B',function(){S.rep+=10;stOk('🍂 You protect the civilians in the stands.');});}},
-  {text:'🏠 Evacuate the Academy',fn:function(){S.rep+=6;stOk('🍂 Every Academy child gets out safely.');}}]);}},
 {id:'pain',t:'Pain’s assault',y:[77,77],p:1,
  pre:function(){return stKonoha()&&S.age>=14;},
  run:function(){var strong=S.level>=65;stModal('🌧️ Pain','Six bodies with the same ringed eyes walk into Konoha looking for the Nine-Tails.',[
@@ -12883,6 +12883,7 @@ if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=functio
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
 var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
 function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;
+  if(id==='char_tsunade_senju'&&S?.ledger?.flags?.['world.tsunade_stays'])return false;
   if((id==='char_itachi_uchiha'||id==='char_sasuke_uchiha')&&S&&S.arc&&S.arc.prev&&S.arc.prev[70])return false; // no massacre: neither brother has a reason to leave
   return !!a&&y>=a[0]&&y<=a[1];}
 // The world map's field roster also checks historical availability.
@@ -28592,7 +28593,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -28830,7 +28831,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return {ok:false,reason:'This battle is no longer available.'};
     const rank=/^[DCBAS]$/.test(b.rank)?b.rank:'C', spar=!!b.spar;
     const token={}, sceneId=act.sceneId;
-    const enemy=stEnemy(b.name,null,rank);
+    const enemy=stEnemy(b.name,def.arcId===medicalBook&&spar?medic:null,rank);
     const spec={kind:spar?'spar':'mission',title:def.title+' · '+b.name,
       enemy,rank,spar,lethal:false,noKS:spar,
       onEnd(result,combat){
@@ -28989,6 +28990,169 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return {...ch,flags,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
       passText:(outcome?outcome+' ':'')+ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
+  // Fully authored scene lists go straight to the normal journal and battle engine.
+  const medicalBook='canon-tsunade_senju', medic='char_tsunade_senju';
+  function medicalChapters(book){
+    return book.chapters.map(([title,landmark,premise],i)=>{
+      const step=i+1,year=book.years[i];
+      return {id:book.key+'-'+step,arcId:book.key,category:'character_arc',step,totalSteps:10,
+        title:book.name+' · '+title,landmark,premise,storyName:book.name,storyActor:medic,
+        actors:[{charId:medic,required:true}],portrait:medic,village:book.village,
+        timelines:actorBooks[book.key],historyV2:true,minAge:7,yearMin:year,yearMax:year,
+        targetAge:[year-24,year-24],requiresQuest:i?book.key+'-'+i:undefined,
+        nextQuestId:step<10?book.key+'-'+(step+1):undefined,
+        scenes:book.authored[step],familyLines:book.family};
+    });
+  }
+
+  function medicalLock(s,def){
+    const status=window.WLEDGER?.actorStatus(medic,s);
+    if(status&&!status.available)return 'Tsunade is unavailable: '+status.reason+'.';
+    if(typeof kageOf==='function'&&kageOf('village_konoha',curYear(s))?.c?.id===medic)
+      return 'Tsunade is already Hokage.';
+    if(s.npc?.[medic]?.away)return 'Tsunade is away from Konoha.';
+    if([5,7].includes(def.step)){
+      const id=def.step===5?'SCD-W2-02':'SCD-W2-01';
+      if(s.quests.active[id]||s.quests.pausedBattles?.[id])return 'Finish the existing rescue first: '+id+'.';
+    }
+    return '';
+  }
+
+  // The rescue result owns survival. A later death overrides a previous rescue.
+  function medicalFamily(s,id,rescue){
+    const q=s.quests, person=actorInfo(id,s);
+    const record=q.savedDeaths?.[rescue]||q.resolved?.[rescue];
+    if(person.dead||record?.outcome==='dead_canon')return 'dead';
+    const saved=record?.outcome==='alive_saved'||!!s.saved?.[id]||
+      s.ledger?.savedCanon?.['canon_death_'+id.slice(5)]?.saved;
+    if(!saved)return curYear(s)>=(rescue==='SCD-W2-02'?43:46)?'dead':'unresolved';
+    const st=window.WLEDGER?.actorStatus(id,s);
+    return person.away||st&&!st.available&&st.state!=='dead'?'absent':'alive';
+  }
+
+  function medicalScene(def,act,s,base){
+    const f=s.quests.tsunade||{},n=actorInfo(medic,s);
+    const trusted=Math.max(n.trust||0,n.bond)>=50;
+    const dan=def.step>=5&&medicalFamily(s,'char_dan_kato','SCD-W2-02');
+    const nawaki=def.step>=7&&medicalFamily(s,'char_nawaki_senju','SCD-W2-01');
+    const battle=(s.wars?.ww2?.e??43)>=43&&!['ended','peace','prevented'].includes(s.wars?.ww2?.out)&&
+      ['char_jiraiya','char_orochimaru','char_hanzo_ame'].every(id=>{
+        const a=actorInfo(id,s);
+        return !a.away&&!a.dead&&window.WLEDGER?.actorStatus(id,s)?.available!==false;
+      });
+    const pursuit=!!(s.war?.on||s.wars?.ww2?.e>=50||
+      (typeof wWarAt==='function'&&wWarAt(curYear(s))));
+    const report=(f.accepted||f.signed)&&!f.sealed, field=f.testimony||f.juniorReport;
+    const learned=s.learned||{}, palm=!!learned.sg_heal_palm;
+    const ready=f.invite&&!f.missedBalance||s.stats?.ninjutsu>=45;
+    const lesson=f.palm||f.strength||f.seal;
+    const available=id=>!id||window.WLEDGER?.actorStatus(id,s)?.available!==false;
+    const deputy=f.traineeDeputy||f.juniorDeputy;
+    const shift=f.delegate&&available(f.deputyId)||f.relief&&available(f.reliefId);
+    const independent=!!(shift&&!f.overnight);
+    const marks=[1,4,5,6,7,9].filter(step=>f.marks?.[step]).length;
+    const offer=marks>=4&&!f.respect&&!f.decline;
+    const agreement=offer&&(f.teaching||f.sharedRota||f.school);
+    const need={
+      childhood:n.classmate,close:n.classmate||trusted,courier:f.courier,signature:f.accepted||f.signed,
+      forged:f.forged,guardWin:f.guardWin,reverseWin:f.reverseWin,openWin:f.openWin,guardLoss:f.guardLoss,
+      knowsRoad:f.courier&&f.vouched,battle,flood:!battle,certified:f.certified,
+      totalsAvailable:report||field,dan:dan==='alive',noDan:dan==='dead',report,
+      willing:(f.cleared||f.appeal)&&!(f.promise&&f.named),testimonyAvailable:field||f.statements,
+      danHere:dan==='alive'&&trusted,nawaki:nawaki==='alive',noNawaki:nawaki==='dead',
+      ready,owed:f.pilot||f.reverseWin&&!f.taught,canPalm:!palm,canStrength:palm&&!learned.sg_heal_str,
+      canSeal:trusted&&f.precision&&learned.sg_heal_str&&learned.sg_heal_reb&&!learned.sg_heal_100,
+      traineeHere:f.sponsored&&available('ward_trainee'),juniorHere:f.certified&&available('column_medic'),
+      unsigned:trusted&&!s.modes?.path154?.key&&!s.modes?.sage,lesson,
+      deputy:deputy&&available(f.deputyId),reliefAvailable:f.funded||f.pilot||f.full||f.certified,
+      pursuit,storm:!pursuit,shift,funded:f.funded,book:f.funded||f.independent,
+      canTeach:offer&&f.funded&&deputy&&available(f.deputyId),
+      canShare:offer,canSchool:offer&&(f.pilot||f.equipment),
+      agreement,company:!agreement&&trusted,leave:!agreement
+    };
+    const alt=base.alternates||[];
+    let prompt=base.prompt;
+    switch(base.id){
+      case 'story_1_1': if(!n.classmate)prompt=n.teammate||s.npc?.[medic]?.mt?.how==='shared mission'?alt[0]:alt[1];break;
+      case 'story_2_3': if(!f.publicRoll)prompt=alt[0];break;
+      case 'story_3_2': if(!f.guardWin)prompt=alt[f.reverseWin?0:1];break;
+      case 'story_3_3': if(!f.guardLoss)prompt=alt[f.reverseLoss?0:1];break;
+      case 'story_3_4': if(!f.missedBalance)prompt=alt[0];break;
+      case 'story_4_1': case 'story_4_3': if(!battle)prompt=alt[0];break;
+      case 'story_4_6': if(!battle||!f.escaped&&!f.separated)prompt=alt[0];break;
+      case 'story_5_1': case 'story_5_2': case 'story_5_3':
+        if(dan==='dead')prompt=alt[0];
+        if(dan==='absent')prompt={
+          story_5_1:'Dan is absent. The clerk asks which public records can go forward.',
+          story_5_2:'The second signature line is empty. Tsunade puts her pen away.',
+          story_5_3:'The meeting ends without word from Dan. The porter leaves his chair beside the door.'
+        }[base.id];
+        break;
+      case 'story_6_7': if(!f.funded)prompt=alt[f.full||f.pilot?0:1];break;
+      case 'story_7_1': case 'story_7_2': case 'story_7_3': case 'story_7_4':
+        if(nawaki==='dead')prompt=alt[0];
+        if(nawaki==='absent')prompt={
+          story_7_1:'A sealed parcel has come back undelivered. There is still no word from Nawaki.',
+          story_7_2:'Tsunade folds another shirt. “Keep his application here until we hear from him.”',
+          story_7_3:'The clerk needs a reply. Neither of you can sign in his place.',
+          story_7_4:'The envelope goes back in the drawer. An extra bowl stays in the cupboard.'
+        }[base.id];
+        break;
+      case 'story_8_1': if(!ready)prompt=alt[f.invite||f.observer?0:1];break;
+      case 'story_8_6': if(!lesson)prompt=alt[0];break;
+      case 'story_9_2': if(!pursuit)prompt=alt[0];break;
+      case 'story_9_5': if(!independent)prompt=alt[0];break;
+      case 'story_10_2': {
+        const family=[dan,nawaki].includes('absent')?4:(dan==='dead'?2:0)+(nawaki==='dead'?1:0);
+        prompt=def.familyLines[family]+' '+(f.work?prompt:alt[0]);
+        if(!offer)prompt+=' ('+marks+'/4 chapters of support. She has decided to leave.)';
+        break;
+      }
+      case 'story_10_3': if(!agreement)prompt=alt[0];break;
+    }
+    const choices=base.choices.filter(c=>!c.requires||need[c.requires]).map(c=>{
+      const ch={...c};
+      if(c.fact==='internal'||c.fact==='audit')ch.independent=independent;
+      if(c.fact==='forged'&&f.corrected)ch.check={...c.check,dc:30};
+      if(c.fact==='cost'&&f.evidence)ch.check={...c.check,dc:15};
+      if(c.fact==='named'&&f.promise)ch.trust=-1;
+      if(c.fact==='protected'&&!f.promise)ch.trust=0;
+      if(c.fact==='decline'&&f.work)ch.label='Keep the job open for someone else.';
+      if(c.fact==='referral')ch.passText='Tsunade writes your introduction. Visit Skills → Sage paths for the slug contract and its trials.';
+      if(c.fact==='invite')ch.passText=f.missedBalance?'Start with the fundamentals.':'Precision training opens.';
+      return ch;
+    });
+    const reason=blocked(def,s,act);
+    return {...base,prompt,reason,choices:reason?[]:choices};
+  }
+
+  function rememberMedical(s,def,ch,passed){
+    const f=s.quests.tsunade??={}, fact=passed?ch.fact:ch.failFact;
+    const delta=passed?ch.trust:ch.failTrust;
+    f[fact]=true;
+    if(ch.mark)(f.marks??={})[def.step]=true;
+    window.WLEDGER.relate(medic,{friendship:delta,trust:delta},def.title+' · '+(passed?ch.memory:ch.failMemory),s);
+    const rel=s.npc[medic].rel,kin=s.family?.find?.(a=>a.charId===medic);
+    if(kin)kin.rel=rel;
+    if(s.team?.bonds&&Object.hasOwn(s.team.bonds,medic))s.team.bonds[medic]=rel;
+    if(fact==='traineeDeputy')f.deputyId='ward_trainee';
+    if(fact==='juniorDeputy')f.deputyId='column_medic';
+    if(fact==='relief')f.reliefId='relief_medic';
+    if(fact==='internal'||fact==='audit')f.independent=ch.independent;
+    if(fact==='palm'||fact==='strength'){
+      const id=fact==='palm'?'sg_heal_palm':'sg_heal_str';
+      (s.learned??={})[id]=1;
+      if(s===S&&typeof sgSync==='function')sgSync();
+    }
+    if(['sharedRota','teaching','relief','pilot'].includes(fact)&&s.actions>0)s.actions--;
+    if(fact==='seal')(s.lib??={}).sg_heal_100=1;
+    if(fact==='stay'||fact==='farewell'||fact==='quiet'){
+      window.WLEDGER.setFlag('world.tsunade_stays',fact==='stay',s);
+      window.WLEDGER.recordEvent({type:'quest',year:curYear(s),charId:medic,
+        text:fact==='stay'?'Tsunade stayed in Konoha.':'Tsunade left Konoha.'},{state:s});
+    }
+  }
+
   function normalizePack(key, data){
     questIndex=null;
     if(key==='extended_family')return {...data,quests:[]};
@@ -28998,7 +29162,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!sh){
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||book.chapters?.length!==10)return {quests:[]};
-      data={quests:chronicleChapters([book],data.fights)};
+      data={quests:key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
     if(rows.length!==10||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
@@ -29149,6 +29313,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
     const n=actorInfo(who,s);
+    if(def.arcId===medicalBook){
+      const lock=medicalLock(s,def);
+      if(lock)return lock;
+    }
     if(!n.met)return 'Meet this character first.';
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
@@ -29252,6 +29420,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function liveScene(def,act,s){
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
+    if(def.arcId===medicalBook)return medicalScene(def,act,s,base);
     if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
       const saved=s.quests?.awakenings?.['AWK-01'];
       const kg=saved?.mode==='bloodline'&&saved.kgKey&&s.kg?.[saved.kgKey]?saved.name:null;
@@ -29653,6 +29822,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
+        if(def.arcId===medicalBook)rememberMedical(s,def,ch,win);
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
         act.sceneId=win?ch.nextScene:ch.lossScene;
@@ -29669,6 +29839,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
+    if(def.arcId===medicalBook)rememberMedical(s,def,ch,passed);
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
@@ -29787,7 +29958,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     s = s || S;
     var q = ensureQuests(s);
     if(!q || !q.active[questId]||storyFight) return false;
-    if(q.active[questId].battles?.length)(q.pausedBattles??={})[questId]=q.active[questId];
+    if(q.active[questId].battles?.length||getQuest(questId)?.arcId===medicalBook)(q.pausedBattles??={})[questId]=q.active[questId];
     delete q.active[questId];
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -30309,7 +30480,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         if(typeof save==='function')save();
       }
     }
-    var h = '<div class="q-wrap">' +
+    var h = '<div class="q-wrap'+(def.arcId===medicalBook?' q-medical':'')+'">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
         '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
@@ -30345,6 +30516,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(act){
       if(def.storyActor)h+='<div class="q-meta">Bond '+actorInfo(def.storyActor,S).bond+' / 100</div>';
       var scene=liveScene(def,act,S);
+      if(def.arcId===medicalBook&&scene&&!scene.reason)
+        h+='<div class="q-meta">'+esc(scene.title)+' · Trust '+actorInfo(medic,S).trust+' · Support '+Object.keys(q.tsunade?.marks||{}).length+'/4</div>';
       if(scene){
         if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
         h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
@@ -30353,7 +30526,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
           var chk = ch.battle ? (' · '+(ch.battle.spar?'Spar':'Battle')+' · '+ch.battle.rank) : ch.check ? (' [' + ch.check.stat + ' ' + ch.check.dc + ']') : '';
           var isAwk = !!(ch.triggersAwakening || ch.requiresAwakening);
-          h += '<button class="q-btn choice' + (isAwk ? ' awk' : '') + '" data-qch="' + esc(ch.id) + '">' + esc(ch.label) + (chk ? ' <span class="muted">' + esc(chk) + '</span>' : '') + '</button>';
+          h += '<button class="q-btn choice' + (isAwk ? ' awk' : '') + '" data-qch="' + esc(ch.id) + '">' + (ch.mark?'★ ':'') + esc(ch.label) + (chk ? ' <span class="muted">' + esc(chk) + '</span>' : '') + '</button>';
         });
       }
     } else if(outcomeObj && outcomeObj.completed){
@@ -33113,8 +33286,334 @@ window.CRISIS=CRISIS;
 })();
 
 /* ---------- crisis-massacre.js: the Uchiha crisis of year 70 on the event engine (roadmap stage 11) ---------- */
+(function(){
+  'use strict';
+  var FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',IT='char_itachi_uchiha',SH='char_shisui_uchiha';
+  function peace(){
+    return !!(S.arc?.prev?.[70]||S.arc?.f?.uchihaSafe||S.ledger?.flags?.['world.uchiha_accord']||S.quests?.flags?.['world.uchiha_accord']);
+  }
+  function ratify(X){
+    var a=stS();a.prev[70]=1;a.f.uchihaSafe=1;
+    WLEDGER.setFlag('world.uchiha_accord',true);
+    [FU,MI].forEach(function(id){if(X.alive(id))stSave(id);});
+  }
+  function friend(X,id){return S.npc?.[id]?.met&&X.bond(id)>=45;}
+  function authority(X){return S.rank==='kage'||X.post('elder')||X.post('anbu_cmdr')||X.rank>=5&&S.rep>=70;}
+  function unavailable(X,id){return !X.up(id)?'Unavailable · '+WLEDGER.actorStatus(id).reason:'';}
+  function clan(){return S.clan==='clan_uchiha';}
+  function evidence(X){return X.f.copy||X.f.witness||X.f.seal;}
+  function shelter(X,n){X.add('safe',n);X.pts(2);}
+  function contact(id,name,job){return {id:id,n:name,doing:function(){return job;}};}
+  CRISIS.register({
+    id:'massacre',year:70,village:'village_konoha',len:8,title:'The last patrol',honor:'Keeper of the Accord',
+    logStart:'The Uchiha district has been left off tonight’s patrol map.',
+    clock:function(t){return (18+Math.floor(t/2))+':'+(t%2?'30':'00');},
+    phases:[
+      {from:0,n:'A blank map',x:'Every patrol has been sent west. The eastern streets are empty.'},
+      {from:3,n:'Two orders',x:'One seal calls for a meeting. Another orders the district closed.'},
+      {from:6,n:'The last bell',x:'The gates are closing. The hospital is still taking people in.'}
+    ],
+    meters:{voice:{n:'Clan support',v:0,good:1},safe:{n:'Homes warned',v:0,good:1}},
+    actors:[contact(FU,'Fugaku','At the clan hall'),contact(IT,'Itachi','Watching the roofline'),contact(SH,'Shisui','Following the messengers')],
+    check:function(){
+      if(wsDiverged()||S.rogue?.active)return null;
+      if(peace())return {title:'The accord holds',prevented:'The council honors the agreement. Police and village patrols share the watch tonight.',apply:function(X){ratify(X);WLEDGER.setFlag('massacre.occurred',false);}};
+      return S.age>=6?{}:null;
+    },
+    intro:function(X){return (clan()?'Someone has taken the crest off your gate.':S.anbu?'Your copy of the order has no countersign.':'The last patrol passes your street twice.')+' You have eight moments before the district closes. To stop the attack, bring proof and clan support to the council. Travel takes time.';},
+    begin:function(X){
+      if(S.ledger?.flags?.['kyuubi.uchiha_cleared']){X.add('voice',25);X.say('The police still have the village commendation from the night of the fox.');}
+      if(clan()&&stHead()&&S.clanStanding>=50)X.add('voice',25);
+      X.say('A runner leaves a stack of unsigned orders at the gate.');
+    },
+    tick:function(t,X){
+      if(t===1)X.say(X.f.copy?'The clerk locks an empty drawer.':'The duty clerk locks the original roster away.');
+      if(t===3)X.say(X.f.witness?'A witness waits outside the council room.':'The last courier leaves by the canal.');
+      if(t===5&&!X.f.truce)X.say('The council bolts its outer door. Only a delegation can get through.');
+      if(t===6&&X.m.safe<50)X.say('The east lane goes dark. A hospital porter signals from the laundry yard.');
+    },
+    over:function(X){return !!X.f.truce;},
+    routes:[
+      {id:'street',i:'🏮',t:'Follow the empty patrol',place:'East market',from:0,to:8,stages:[
+        {x:'A grocer shutters his shop with customers still inside. A runner slips a wet envelope into the drain.',ch:[
+          {id:'paper',t:'Recover the envelope',stat:'perception',dc:26,why:X=>X.t>=4?'The canal has risen.':'',
+            ok:X=>{X.f.copy=1;X.pts(2);return 'A duplicate patrol list. Both copies bear the same hour and different orders.';},
+            bad:X=>{shelter(X,15);return 'The ink runs. The grocer opens his back door to bring you inside.';}},
+          {id:'knock',t:'Lead the customers through the kitchens',ok:X=>{shelter(X,35);return 'The cooks pass the warning down the lane. The runner is gone.';}}]},
+        {x:'A handcart blocks the alley. Its owner wants to go back for his neighbors.',ch:[
+          {id:'cart',t:'Take the cart to the hospital',ok:X=>{shelter(X,25);return 'The laundry staff clear a space for the new arrivals.';}},
+          {id:'lane',t:'Clear the alley for everyone',stat:'strength',dc:32,ok:X=>{shelter(X,50);return 'The axle comes free. Families file through the gap.';},bad:X=>{X.wound(5);shelter(X,10);return 'The axle snaps. You carry the nearest passenger out.';}}]}
+      ]},
+      {id:'clan',i:'🏮',t:'Call the households',place:'Clan hall',from:0,to:5,why:X=>!clan()?'Only clan members can speak here.':S.age<12?'The household delegates meet without you.':'',stages:[
+        {x:X=>stHead()?'The floor is yours. Half the room wants a public vote.':'The elders refuse to put the dissenting families on record.',ch:[
+          {id:'vote',t:'Put your name first',why:X=>S.clanStanding>=50||stHead()?'':'Needs 50 clan standing.',
+            ok:X=>{X.add('voice',60);S.clanStanding=clamp((S.clanStanding||0)-10,0,100);X.pts(3);return 'Six households sign. Your own supporters walk out.';}},
+          {id:'private',t:'Collect pledges behind a screen',stat:'willpower',dc:36,ok:X=>{X.add('voice',50);X.pts(3);return 'A stack of folded slips lands on the mat.';},bad:X=>{X.add('voice',20);return 'Only two seals come back.';}}]},
+        {x:'The elders offer a single escort. They want to know who gets it.',ch:[
+          {id:'escort',t:'Send a delegate to the tower',ok:X=>{X.f.delegate=1;X.add('voice',20);X.pts(1);return 'A delegate carries the tally inside his sleeve.';}},
+          {id:'homes',t:'Send the escort door to door',ok:X=>{shelter(X,45);return 'The eastern households leave in small groups.';}}]}
+      ]},
+      {id:'police',i:'📜',t:'Audit the watch book',place:'Police archive',from:0,to:4,
+        why:X=>X.rank<2||!(clan()||authority(X)||friend(X,FU)&&X.up(FU))?'Police clearance or a trusted introduction required.':'',stages:[
+        {x:'The book has two pages numbered forty. One assigns the same patrol to both ends of town.',ch:[
+          {id:'trace',t:'Match the seals to the duty ledger',stat:'intelligence',dc:37,ok:X=>{X.f.seal=1;X.pts(3);return 'The second seal was issued after the desk closed. You keep the impression.';},bad:X=>{X.add('voice',15);return 'The pages stick together. The clerk agrees to contest the order anyway.';}},
+          {id:'recall',t:'Recall the patrol in public',ok:X=>{X.add('voice',35);shelter(X,25);return 'The patrol returns. Its captain takes the book with him.';}}]}
+      ]},
+      {id:'anbu',i:'🎭',t:'Intercept the second order',place:'Relay roof',from:0,to:5,why:X=>!S.anbu&&S.rank!=='anbu'&&!X.post('anbu_cmdr')?'Requires ANBU service.':'',stages:[
+        {x:'The courier gives yesterday’s password. He reaches for the packet on his belt.',ch:[
+          {id:'duel',t:'Disarm the courier',fight:{tier:'A',name:'Masked courier',title:'The intercepted dispatch',lv:45},
+            ok:X=>{X.f.copy=1;X.f.delegate=1;X.pts(4);return 'The packet contains a duplicate order and a tower pass.';},bad:X=>{X.wound(18);return 'The courier cuts the roof line. You land on the awning below.';}},
+          {id:'shadow',t:'Follow the relay back to its source',stat:'speed',dc:42,ok:X=>{X.f.witness=1;X.add('voice',20);X.pts(3);return 'The second runner agrees to testify in exchange for protection.';},bad:X=>{shelter(X,10);return 'You lose the runner but find a side gate still open.';}}]}
+      ]},
+      {id:'shisui',i:'🍃',t:'Find Shisui’s witness',place:'River steps',from:0,to:4,
+        why:X=>unavailable(X,SH)||(!friend(X,SH)?'Requires a prior bond of 45.':''),
+        stages:[{x:'Shisui stands in the shallows. “The messenger saw both orders. If I bring him in myself, they’ll say I changed his mind.”',ch:[
+          {id:'witness',t:'Bring the witness under your own name',ok:X=>{X.f.witness=1;X.add('voice',30);X.pts(3);S.rep=Math.max(0,S.rep-5);X.relate(SH,{trust:8},'You put your name on the testimony.');return 'The clerk reads your name aloud. Five officers leave in protest.';}},
+          {id:'hide',t:'Move the witness to a safe house',ok:X=>{shelter(X,40);X.relate(SH,{trust:4},'You kept the messenger safe.');return 'The messenger shows three families a way across the river.';}}]}]},
+      {id:'itachi',i:'🌙',t:'Reach Itachi',place:'Shrine roof',from:1,to:7,
+        why:X=>unavailable(X,IT)||(!(friend(X,IT)||S.anbu||clan()&&S.age>=12||authority(X))?'Requires a bond of 45, clan access or official clearance.':''),
+        stages:[{x:X=>friend(X,IT)?'Itachi leaves room beside him. “If I wait, who keeps the patrols apart?”':'Itachi keeps his distance. “Show me who sent you.”',ch:[
+          {id:'hold',t:'Offer to stand between the patrols',why:X=>friend(X,IT)||evidence(X)?'':'Bring proof or earn his trust.',
+            ok:X=>{X.f.delay=1;X.f.delegate=1;X.add('voice',35);X.pts(3);X.relate(IT,{trust:7},'You took the watch at the shrine.');return 'Itachi hands you the gate token. His patrol agrees to wait for a ruling.';}},
+          {id:'door',t:'Ask for one open gate',ok:X=>{shelter(X,35);X.relate(IT,{respect:3},'You asked for a way out for the families.');return 'He puts the key on a roof tile and steps back.';}}]},
+        {x:'Two squads meet below. One captain demands the name of the officer who delayed the order.',ch:[
+          {id:'claim',t:'Take responsibility for the delay',stat:'willpower',dc:40,
+            ok:X=>{X.add('voice',30);X.pts(3);X.relate(IT,{trust:5},'You faced the captains.');return 'Both captains agree to wait. Your name goes into the inquiry book.';},
+            bad:X=>{X.wound(8);return 'The captains push past. You lose the crossing.';}},
+          {id:'divert',t:'Guide the waiting families through',ok:X=>{shelter(X,35);return 'Sandals scrape the roof tiles above the arguing captains.';}}]}]},
+      {id:'council',i:'📜',t:'Demand a hearing',place:'Council chamber',from:2,to:8,
+        why:X=>!(authority(X)||X.f.delegate||clan()&&stHead()||X.rank>=3&&evidence(X))?'Bring a delegate, official authority or evidence as a Chūnin.':'',
+        stages:[{x:X=>S.rank==='kage'?'The elders demand your seal on the closure order. The clan wants a written guarantee.':'A clerk slides two forms across the table. One opens an inquiry. The other opens the gates.',ch:[
+          {id:'inquiry',t:'Enter the conflicting orders into evidence',why:X=>evidence(X)?'':'Find a witness, copy or seal first.',
+            ok:X=>{X.f.hearing=1;X.pts(2);return 'The clerk breaks the seal on the minutes. The session is now public.';}},
+          {id:'pass',t:'Issue evacuation passes instead',final:1,ok:X=>{shelter(X,60);return 'A stamp hits the desk again and again. The hearing adjourns.';}}]},
+        {x:'The patrols will stand down if the households accept joint oversight. The dissenting elders want the vote delayed.',ch:[
+          {id:'accord',t:'Bind both patrols to joint review',why:X=>X.m.voice>=60?'':'Needs 60% clan support.',
+            ok:X=>{X.f.truce=1;X.pts(5);return 'Both captains turn in their orders. The clerk pins the new watch list outside.';}},
+          {id:'appeal',t:'Ask the undecided households to sign',stat:'willpower',dc:48,why:X=>X.m.voice>=30?'':'Needs 30% clan support.',
+            ok:X=>{X.f.truce=1;X.pts(4);return 'The last seal lands beside the first. The bells sound the recall.';},
+            bad:X=>{shelter(X,25);return 'The vote falls short. The clerk quietly leaves the side gate open.';}},
+          {id:'withdraw',t:'Use the hearing to open a relief corridor',ok:X=>{shelter(X,50);return 'The guards escort the first group through the tower.';}}]}]}
+    ],
+    resolve:function(X){
+      var safe=X.m.safe,accord=X.f.truce||peace(),text=[],a=stS();
+      a.done.massacre_night=70;
+      WLEDGER.setFlag('massacre.homes_warned',safe);
+      WLEDGER.setFlag('massacre.evidence',!!evidence(X));
+      WLEDGER.setFlag('massacre.occurred',!accord);
+      if(accord){
+        ratify(X);
+        text.push('The orders are withdrawn. The Uchiha district opens for the morning shift.');
+        if(X.up(IT)&&X.f.delay)text.push('Itachi returns his gate token to the desk.');
+      }else{
+        text.push('The district falls silent. By dawn Konoha has lost most of the Uchiha clan.');
+        if(X.up(IT))text.push('Itachi leaves the village before the gates reopen.');
+        [FU,MI].forEach(function(id){
+          if(!X.up(id)||S.saved?.[id]!=null)return;
+          WLEDGER.recordDeath(id,{year:70,cause:'The fall of the Uchiha district',source:'crisis'});
+        });
+        if(safe>0)text.push(safe>=60?'Families fill the hospital courtyard. The staff turn the laundry into a second ward.':'A handful of families spend the morning under the hospital eaves.');
+        if(X.f.hearing)text.push('A copy of the testimony survives in the public minutes.');
+      }
+      return {id:accord?'accord':safe>=60?'refuge':'massacre',title:accord?'A shared watch':safe>=60?'The open gate':'An empty district',text:text};
+    }
+  });
 
-/* ---------- crisis-crush.js: the Konoha Crush of year 75 on the event engine (roadmap stage 11) ---------- */
+  // Keep the existing Year 70 story slot, including its once-per-life guard.
+  var night=ST_EV.find(e=>e.id==='massacre_night');
+  night.pre=function(){return CRISIS.plan()?.def.id==='massacre';};
+  night.run=function(){CRISIS.start('massacre');};
+})();
+
+/* Konoha Crush, Year 74. One invasion, two mutually exclusive village viewpoints. */
+(function(){
+  'use strict';
+  var LEAF='village_konoha',SAND='village_suna',THIRD='char_hiruzen_sarutobi',
+      ORO='char_orochimaru',KAK='char_kakashi_hatake',BAKI='char_baki';
+  function fact(k,v){WLEDGER.setFlag('crush.'+k,v);}
+  function spared(){
+    stS().prev[74]=1;
+    if(WLEDGER.actorStatus(THIRD).available&&S.saved[THIRD]==null)stSave(THIRD);
+  }
+  function check(){
+    if(wsDiverged()||S.rogue?.active||S.crisis?.past?.crush||S.crisis?.past?.crush_suna)return null;
+    var prior=S.arc?.prev?.[74]||S.ledger?.flags?.['crush.prevented'];
+    if(prior||!WLEDGER.actorStatus(ORO).available){
+      return {title:'The finals go ahead',prevented:prior?'Your earlier intervention holds. The signal for an attack never comes.':
+        'The architect of the invasion is unavailable. The two forces never receive a joint signal.',
+        apply:function(){fact('prevented',true);spared();}};
+    }
+    return S.age>=6&&(S.village===LEAF||stRk()>=2)?{run:1}:null;
+  }
+  function clock(t){return '14:'+String(t*5).padStart(2,'0');}
+  function fighter(X){return X.rank>=2?'':'Requires Genin rank.';}
+  function save(X,n){X.add('safe',n);X.pts(2);}
+  function contact(id,name,job){return {id:id,n:name,doing:job};}
+  function thirdOnDuty(){return kageOf(LEAF,74)?.c?.id===THIRD&&WLEDGER.actorStatus(THIRD).available;}
+  function begin(X){
+    X.f.third=thirdOnDuty()&&S.saved?.[THIRD]==null;
+    X.say(X.f.third?'A violet barrier closes around the Third Hokage.':'A barrier cuts the roof guard off from the arena.');
+  }
+  function finish(X,sand){
+    var f=X.f,t=[],rescued=f.breach||f.warning,third=f.third&&X.up(THIRD);
+    fact('prevented',false);
+    fact('homes_safe',X.m.safe);
+    fact('roof_open',!!rescued);
+    if(third&&!rescued&&X.up(ORO)&&S.saved?.[THIRD]==null){
+      WLEDGER.recordDeath(THIRD,{year:74,source:'crisis',cause:'The last seal on the arena roof'});
+      t.push('The Third Hokage dies sealing Orochimaru’s arms. The barrier falls.');
+      fact('arms_sealed',true);
+      if(X.bond(THIRD)>=40)S.happiness=clamp(S.happiness-12,0,100);
+    }else{
+      if(X.up(THIRD))spared();
+      fact('arms_sealed',false);
+      t.push(third?'The guard reaches the Third before he begins his last seal. He lives to step down.':
+        'The roof guard regroups at the stairs. The attackers leave the arena.');
+    }
+    fact('third_alive',X.alive(THIRD));
+    if(sand){
+      fact('withdrawal',!!f.recall);
+      fact('warning',!!f.warning);
+      t.push(f.warning?'The copied orders reach Konoha in time to expose the false command.':
+        f.recall?'The Sand companies return under their own banners.':'The retreat begins without a common signal.');
+      t.push(X.m.safe>=60?'The field station accounts for every squad on your list.':'There are gaps in the muster roll.');
+    }else{
+      fact('wall_held',!!f.wall);
+      fact('ward_open',!!f.ward);
+      t.push(f.wall?'The eastern wall holds. The shops below it reopen in the morning.':'The eastern market closes for repairs.');
+      t.push(X.m.safe>=60?'Everyone on the shelter list answers the roll call.':'A search party goes back to the stands.');
+      if(f.ward)t.push('The hospital keeps its doors open through the night.');
+    }
+    return {id:rescued?'breakthrough':third&&!X.alive(THIRD)?'last_seal':'withdrawal',
+      title:rescued?'The barrier opens':'After the finals',text:t};
+  }
+
+  CRISIS.register({
+    id:'crush',village:LEAF,year:74,len:9,title:'The Konoha Crush',clock:clock,check:check,
+    logStart:'White feathers drift over the Chūnin Exam finals.',honor:'Defender of the Leaf',
+    phases:[{from:0,n:'Falling feathers',x:'Spectators slump in their seats. A second signal rises beyond the wall.'},
+      {from:3,n:'The breach',x:'The hospital calls for help. The guard needs a way onto the roof.'},
+      {from:7,n:'The last seal',x:'The roof tiles are splitting. The last stretchers are coming in.'}],
+    meters:{safe:{n:'Evacuation',v:0,good:1},wall:{n:'East wall',v:85,good:1}},
+    actors:[contact(KAK,'Kakashi',X=>X.f.awake?'Covering the exits':'Breaking the sleep spell'),
+      contact(ORO,'Orochimaru',X=>X.f.breach?'Withdrawing':'Inside the barrier')],
+    intro:X=>(S.rank==='kage'?'Your guard awaits orders.':X.rank<2?'Your teacher points you toward the shelter.':'Your squad hears the eastern alarm.')+
+      ' Nine moves remain. Changing locations costs a move unless you can travel swiftly.',
+    begin:begin,
+    tick:function(t,X){
+      if(t===1&&X.up(KAK)){X.add('safe',X.f.awake?20:10);X.say(X.f.awake?'Kakashi covers the exits while the ushers move people out.':'Kakashi wakes the front rows.');}
+      if(t===2||t===4||t===6){
+        if(!X.f.wall)X.add('wall',X.f.brace?-10:-30);
+        X.say(X.f.wall?'The east patrol reports a clear road.':X.m.wall?'The gate beam bends.':'The market road is blocked by rubble.');
+      }
+      if(t===5&&!X.f.ward)X.say('The waiting room is full. The porters move beds into the yard.');
+      if(t===7&&!X.f.breach)X.say('The barrier flashes white. The guard has one move left.');
+    },
+    over:()=>false,resolve:X=>finish(X,false),
+    routes:[
+      {id:'evac',i:'🏮',t:'Empty the Academy',place:'School lane',from:0,to:9,stages:[
+        {x:'The teacher has two class lists. A whole row of names appears on both.',ch:[
+          {id:'count',t:'Check the lists against the shoe racks',stat:'perception',dc:19,
+            ok:X=>{X.f.count=1;save(X,35);return 'Six pairs are still here. You find the class in the music room.';},
+            bad:X=>{save(X,10);return 'The racks are mixed up. You lead the first group out by hand.';}},
+          {id:'pairs',t:'Pair each student with a neighbor',ok:X=>{save(X,25);return 'The line moves slowly. Each pair calls out as it passes.';}}]},
+        {x:X=>X.m.wall?'The market road is open. A porter offers you a shortcut.':'The market road is buried. The porter turns toward the canal.',ch:[
+          {id:'market',t:'Take the signed route',why:X=>X.m.wall?'':'The east wall fell.',ok:X=>{save(X,30);return 'The crossing guard waves your line into the shelter.';}},
+          {id:'canal',t:'Follow the canal',ok:X=>{save(X,X.f.count?40:20);return X.f.count?'Your corrected list gets everyone through the checkpoint.':'The guard stops each group to check its names.';}}]}
+      ]},
+      {id:'arena',i:'🪶',t:'Break the sleep spell',place:'Exam stands',from:0,to:4,why:fighter,stages:[
+        {x:'A feather passes straight through a railing. The whole west stand has gone quiet.',ch:[
+          {id:'release',t:'Disrupt the illusion row by row',stat:'genjutsu',dc:30,
+            ok:X=>{X.f.awake=1;save(X,35);return 'Three ushers wake. One points out a weak corner of the roof barrier.';},
+            bad:X=>{X.wound(5);return 'Your vision swims. A sharp whistle brings you back.';}},
+          {id:'ushers',t:'Locate the ushers by chakra',why:X=>X.skill('sense')?'':'Needs sensory ability.',
+            ok:X=>{X.f.awake=1;save(X,30);return 'You pick out the ushers and wake them. One has seen the barrier form.';}},
+          {id:'shield',t:'Cover the nearest section',ok:X=>{save(X,20);return 'You pull the awning over the seats before the glass comes down.';}}]},
+        {x:'A Sound shinobi blocks the stairs. A service hatch opens beneath the seats.',ch:[
+          {id:'stand',t:'Win back the stairs',fight:{name:'Sound shinobi',tier:'B',lv:32,title:'The west stair'},
+            ok:X=>{save(X,30);if(X.up(KAK))X.relate(KAK,{respect:5},'You held the west stair.');return 'The stairs clear. The last spectators leave in pairs.';},
+            bad:X=>{X.wound(12);return 'You fall back under the benches. The stairs are lost.';}},
+          {id:'hatch',t:'Crawl through with the spectators',ok:X=>{save(X,15);return 'One by one they squeeze through the gap.';}}]}
+      ]},
+      {id:'walls',i:'🛡️',t:'Hold the eastern wall',place:'East gate',from:0,to:7,why:fighter,stages:[
+        {x:'The hinges split under a summoned snake. A squad waits for a signal on the other side.',ch:[
+          {id:'brace',t:'Brace the hinge with earth',why:X=>X.skill('earth')?'':'Requires Earth Style.',
+            ok:X=>{X.f.brace=1;X.add('wall',15);X.pts(2);return 'Stone closes around the hinge. The beam stops moving.';}},
+          {id:'signal',t:'Call the reserve squad',why:X=>X.rank>=3?'':'Requires Chūnin command.',
+            ok:X=>{X.f.brace=1;X.pts(2);return 'The reserve squad takes the strain. No one is left to escort the carts.';}},
+          {id:'cart',t:'Jam a cart under the beam',stat:'strength',dc:30,ok:X=>{X.f.brace=1;X.pts(2);return 'The wheels buckle. The cart holds.';},bad:X=>{X.add('wall',-15);return 'The cart slides into the ditch.';}}]},
+        {x:'The gate captain offers you the bell rope. One pull closes the gate. Two bring the carts inside first.',ch:[
+          {id:'close',t:'Close it now',ok:X=>{X.f.wall=1;X.pts(3);X.add('wall',25);return 'The bar drops. The carts turn toward the long road.';}},
+          {id:'both',t:'Wait for the carts',stat:'speed',dc:39,ok:X=>{X.f.wall=1;save(X,25);X.add('wall',15);return 'The last wheel clears the gate as you drop the bar.';},bad:X=>{save(X,15);X.add('wall',-35);return 'The carts get through. The bar misses its socket.';}}]}
+      ]},
+      {id:'hospital',i:'🩹',t:'Open a second ward',place:'Hospital',from:2,to:9,stages:[
+        {x:'The treatment room has beds but no staff. The courtyard has staff but no cover.',ch:[
+          {id:'clinic',t:'Take a treatment shift',why:X=>X.skill('medic')||X.post('med_head')?'':'Needs medical training.',
+            ok:X=>{X.f.ward=1;save(X,35);return 'A nurse takes your place outside. The first beds fill.';}},
+          {id:'tent',t:'Pitch a canopy in the yard',stat:'stamina',dc:22,ok:X=>{X.f.ward=1;save(X,20);return 'The porters anchor the cloth to two carts.';},
+            bad:X=>{save(X,10);return 'The wind tears the canopy. You clear a corridor instead.';}}]},
+        {x:X=>X.f.ward?'The extra ward can spare two runners.':'There is one runner left at the desk.',ch:[
+          {id:'guard',t:'Send supplies to the roof guard',why:X=>X.f.ward&&!X.f.breach&&X.t<6?'':'Needs an open ward and time to reach the roof.',
+            ok:X=>{X.f.kit=1;X.pts(2);return 'A runner brings the guard enough chakra pills for another attempt.';}},
+          {id:'beds',t:'Organize a stretcher line',ok:X=>{save(X,X.f.ward?30:15);return 'An orderly writes each destination on a strip of cloth.';}}]}
+      ]},
+      {id:'roof',i:'🔥',t:'Reach the roof guard',place:'Arena roof',from:1,to:9,
+        why:X=>!X.up(ORO)?'The attacker is no longer here.':(X.rank>=5&&S.level>=55||S.rank==='kage')?'':'Requires Jōnin rank and level 55 or the Hokage seat.',
+        stages:[
+          {x:X=>X.f.third&&X.up(THIRD)?'The Third signals for the guard to stand back. Four points of violet light pin the barrier in place.':'The roof guard is cut off. A narrow seam flickers above the tiles.',ch:[
+            {id:'seam',t:'Open the seam with a sealing formula',why:X=>X.skill('seal')||X.f.awake?'':'Requires sealing knowledge or an usher’s report.',
+              ok:X=>{X.f.open=1;X.pts(3);return 'One corner lifts. The guards wedge their blades beneath it.';}},
+            {id:'force',t:'Force an opening',stat:'ninjutsu',dc:54,ok:X=>{X.f.open=1;X.pts(3);return 'The tiles lift in a narrow strip. You step through.';},
+              bad:X=>{X.wound(15);return 'The barrier throws you back. The guard checks its supplies.';}}]},
+          {x:X=>X.f.open?'Orochimaru turns as the first guard steps through.':'The seam shuts. The captain asks for another approach.',ch:[
+            {id:'duel',t:'Drive Orochimaru back',why:X=>X.f.open||X.f.kit?'':'Bring supplies from the hospital or open the seam.',
+              fight:{name:'Orochimaru',cid:ORO,tier:'S',lv:72,title:'The violet barrier'},
+              ok:X=>{X.f.breach=1;X.pts(7);if(X.f.third&&X.up(THIRD))X.relate(THIRD,{trust:12,respect:10},'You broke the siege on the arena roof.');return 'The guards rush through. Orochimaru retreats across the ridge.';},
+              bad:X=>{X.wound(25);return 'The guards haul you clear. The barrier closes behind you.';}},
+            {id:'rope',t:'Lower a rope for the stranded guards',ok:X=>{save(X,15);return 'Two guards slide down to the gallery. The barrier still stands.';}}]}
+      ]}
+    ]
+  });
+
+  // Sand has its own chain of command. No hostile action is selected for the player.
+  CRISIS.register({
+    id:'crush_suna',village:SAND,year:74,len:6,title:'Orders in the dust',clock:clock,check:check,
+    logStart:'The Sand relay receives contradictory orders from the finals.',
+    phases:[{from:0,n:'A broken seal',x:'Two orders carry the Kazekage’s seal. Only one has a dispatch number.'},
+      {from:3,n:'The return road',x:'The runners need a rally point before the pass closes.'}],
+    actors:[contact(BAKI,'Baki',X=>X.f.recall?'Counting the returning squads':'Checking the orders')],
+    meters:{safe:{n:'Squads accounted for',v:0,good:1}},
+    intro:X=>S.rank==='kage'?'Someone has issued an order in your name. Your runners await a correction.':
+      'Your duty is to the Sand. You can trace the order, recall your squads or help the wounded.',
+    begin:begin,tick:function(t,X){
+      if(t===2&&X.up(BAKI)){X.add('safe',15);X.say('Baki brings the scouts back from the pass.');}
+      if(t===4)X.say(X.f.recall?'The rally flags rise.':'The companies scatter along the road.');
+    },over:()=>false,resolve:X=>finish(X,true),
+    routes:[
+      {id:'relay',i:'📜',t:'Check the dispatch',place:'Relay post',from:0,to:4,stages:[
+        {x:'The clerk recognizes the signature. The paper comes from a different supply chest.',ch:[
+          {id:'ink',t:'Compare the seal to the register',stat:'intelligence',dc:36,
+            ok:X=>{X.f.proof=1;X.pts(3);return 'The stamp covers an older signature. You keep the carbon copy.';},
+            bad:X=>{return 'The copy is too faint. The clerk refuses to certify it.';}},
+          {id:'return',t:'Send a runner to check on your scouts',ok:X=>{save(X,30);return 'Three scouts return along the riverbed.';}}]},
+        {x:'The last courier has room for a single message.',ch:[
+          {id:'warn',t:'Warn the Leaf guard about the false orders',why:X=>X.f.proof?'':'Requires verified orders.',
+            stat:'speed',dc:40,ok:X=>{X.f.warning=1;X.pts(5);return 'The courier reaches the roof guard with the counterseal.';},
+            bad:X=>{return 'The message reaches the outer gate too late.';}},
+          {id:'recall',t:'Redirect Sand squads to the pass',ok:X=>{X.f.recall=1;save(X,35);if(X.up(BAKI))X.relate(BAKI,{trust:5},'You sent the scouts a safe route home.');return 'The courier takes the recall flags to the pass.';}}]}
+      ]},
+      {id:'station',i:'🩹',t:'Staff the field station',place:'Sand camp',from:0,to:6,stages:[
+        {x:'A medic needs a clear tent. The quartermaster has filled it with supply crates.',ch:[
+          {id:'clear',t:'Move the crates yourself',ok:X=>{save(X,25);return 'The first group settles under the canvas.';}},
+          {id:'command',t:'Reassign the supply detail',why:X=>X.rank>=3?'':'Requires Chūnin rank.',ok:X=>{save(X,40);return 'The detail clears the tent and marks the path with flags.';}}]},
+        {x:'An exhausted scout reports a second group on the ridge.',ch:[
+          {id:'guide',t:'Guide them down',stat:'stamina',dc:28,ok:X=>{save(X,35);return 'Every scout makes it down the ridge.';},
+            bad:X=>{save(X,10);X.wound(5);return 'The path crumbles. You bring the nearest pair back.';}},
+          {id:'signals',t:'Signal from camp',ok:X=>{save(X,20);return 'Two signal lamps answer from the ridge.';}}]}
+      ]}
+    ]
+  });
+})();
 
 /* ---------- npcsim.js: NPC simulation (roadmap stage 6) ----------
    One record of the lives of the named people around the player. Most of it is computed, not stored:
