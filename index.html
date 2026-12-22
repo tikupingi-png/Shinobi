@@ -28175,7 +28175,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   // A chapter carries its own dilemma and consequences. The route and witness
   // are stored on the active quest, never on a shared scene definition.
   function chronicleChapters(book,fights={}){
-    return book.flatMap(({key,actorId,from,to,years,war,era,village,name,role,place,title,principle,chapters})=>{
+    return book.flatMap(({key,actorId,from,to,years,war,era,village,name,role,place,title,principle,chapters,routes})=>{
       const actor=actorId||'story_'+key, bond='$actor.'+actor+'.bond', linked={path:bond,gte:35};
       return chapters.map(([chapter,prompt,a,b,yes,no],i)=>{
         const id=key+'-'+(i+1),prev=key+'-'+i,final=i===9;
@@ -28218,7 +28218,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         }
         return {id,category:'character_arc',arcId:key,step:i+1,totalSteps:10,title:name+' · '+chapter,
           premise:title+' · '+role+' · “'+principle+'”',landmark:place,timelines:actorBooks[key],war,village:village||undefined,
-          portrait:actorId,yearMin:years[i],yearMax:to,historyV2:!!actorId,
+          portrait:actorId,contextRoutes:routes?.[i+1],yearMin:years[i],yearMax:to,historyV2:!!actorId,
           minAge:7,requiresQuest:i?prev:undefined,nextQuestId:final?undefined:key+'-'+(i+2),
           actors:[{charId:actor,required:true}],storyActor:actor,storyName:name,when,waitReason:'One year must pass after the previous chapter.',scenes};
       });
@@ -28318,7 +28318,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
     const year=(s.by??62)+(s.age||0);
     const seen=ids.some(k=>{const p=s.npc?.[k];return p?.mt? p.mt.how!=='your village'&&(p.mt.y==null||p.mt.y<=year):!!p?.met});
-    return {key,teammate,classmate,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+    return {key,teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
       dead:kin?.alive===false||ids.some(k=>s.hx?.dead?.[k]!=null||isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
@@ -28406,10 +28406,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       if(def.storyActor==='char_obito_uchiha'&&def.step===1&&!n.teammate&&s.team?.sensei?.id!=='char_minato_namikaze'){
         sc={...sc,prompt:'The Hokage opens the dispatch. “You know the squad. They need someone they trust on the withdrawal route. Will you go?” '+sc.prompt,choices:[{id:'dispatch',label:'Accept reinforcement orders',flags:{kannabiDispatch:true},nextScene:'route',passText:'The mission office registers you with the support unit.'}]};
       }
-      if(def.storyActor==='char_minato_namikaze'&&def.step===6){
-        const note=s.quests.flags['world.bridge_rescue']||s.arc?.f?.obitoSaved?'Minato opens the confirmed rescue report. ':s.quests.resolved['canon-obito_uchiha-7']?'Minato recognizes your signature on the mission report. ':'Minato asks you to review the records before adding a statement. ';
-        sc={...sc,prompt:note+sc.prompt};
-      }
       if(def.storyActor==='char_kakashi_hatake'&&def.step===7){
         const seen=s.quests.resolved['canon-obito_uchiha-7'];
         const note=s.quests.flags['world.bridge_rescue']||s.arc?.f?.obitoSaved?'The rescue is confirmed. Kakashi sets the recovery report on the table. ':seen?'Your mission report is already in the file. The rescue was never confirmed. ':'You have no first-hand mission report here. Kakashi asks you to review the records. ';
@@ -28437,10 +28433,30 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     return {...sc,prompt:'Against '+battle.opponent+' you '+r[1]+'. '+def.storyName+' remembers. '+sc.prompt,
       choices:[{id:r[0],label:r[2],nextScene:'route',passText:'You agree on how to approach the next encounter.'},...sc.choices]};
   }
+  function adaptChapterScene(def,act,s,scene){
+    if(!Array.isArray(def.contextRoutes))return scene;
+    const route=act.contextRoute
+      ? def.contextRoutes.find(entry=>entry.id===act.contextRoute)
+      : def.contextRoutes.find(entry=>matches(entry.when,s));
+    if(!route)return scene;
+    if(scene.id==='lead'||scene.id==='route')return {...scene,prompt:route.prompt};
+    if(scene.id==='decision'){
+      const choices=scene.choices.map(choice=>{
+        const i=choice.id==='a'?0:choice.id==='b'?1:-1;
+        return i<0?choice:{...choice,label:route.choices[i],passText:route.outcomes[i]};
+      });
+      return {...scene,prompt:route.prompt,choices,contextRoute:route.id};
+    }
+    const ending=/^([ab])(Close)?$/.exec(scene.id);
+    if(!ending)return scene;
+    const outcome=route.outcomes[ending[1]==='a'?0:1];
+    if(ending[2])return {...scene,choices:scene.choices.map(choice=>({...choice,passText:outcome}))};
+    return {...scene,prompt:outcome+' Who should hear your account first?'};
+  }
   function liveScene(def,act,s){
     const base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
-    const sc=encounterMemory(def,act,s,variant(base,s));
+    const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
     return {...sc,choices,reason:reason||(!choices.length?'No choices are available yet.':'')};
@@ -28816,6 +28832,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
+    if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
     var flagsToSet = passed ? ch.flags : (ch.failFlags || ch.flags);

@@ -37,6 +37,39 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
     assert(!resumed.quests.resolved[id]);
   }
+  if(id==='canon-minato_namikaze-6'){
+    const def=api.allQuests().find(entry=>entry.id===id);
+    const actor='char_minato_namikaze';
+    const cases={
+      rescue:state=>{state.quests.flags['world.bridge_rescue']=true},
+      witness:state=>{state.quests.resolved['canon-obito_uchiha-7']={status:'completed',year:59}},
+      student:state=>{state.team={sensei:{id:actor}}},
+      authority:state=>{state.rank='kage'},
+      relative:state=>{state.family=[{charId:actor,role:'cousin'}]},
+      teammate:state=>{state.team={mates:[{id:actor}]}},
+      classmate:state=>{state.npc[actor].classmateYear=53},
+      friend:state=>{state.npc[actor].rel=60},
+      dispatch:state=>{state.villageStanding=65},
+      records:()=>{}
+    };
+    for(const [name,arrange] of Object.entries(cases)){
+      const copy=JSON.parse(JSON.stringify(s));
+      Object.assign(copy,{team:null,family:[],early:{},villageStanding:40,npc:{[actor]:{mt:1,rel:10}}});
+      arrange(copy);
+      for(const choice of ['self','wait'])assert(api.choose(id,choice,copy).ok);
+      const active=copy.quests.active[id];
+      const scene=api.liveScene(def,active,copy);
+      const expected=def.contextRoutes.find(route=>route.id===name);
+      assert.equal(scene.contextRoute,name);
+      assert.equal(scene.choices[0].label,expected.choices[0]);
+      assert(api.choose(id,'a',copy).ok);
+      const loaded=JSON.parse(JSON.stringify(copy));
+      loaded.quests.flags['world.bridge_rescue']=true;
+      assert(api.choose(id,'private',loaded).ok);
+      const result=api.choose(id,'study',loaded);
+      assert(result.ok&&result.narrative.startsWith(expected.outcomes[0]));
+    }
+  }
   if(id==='canon-kakashi_hatake-7'){
     const scene=()=>api.liveScene(api.allQuests().find(d=>d.id===id),q.active[id],s).prompt;
     assert.match(scene(),/no first-hand/);

@@ -105,7 +105,178 @@
           "Minato opens your training record and weighs your request.",
           "He hands you the drill roster and asks you to start with the quietest squad."
         ]
-      ]
+      ],
+      "routes": {
+        "6": [
+          {
+            "id": "rescue",
+            "when": {
+              "any": [
+                {
+                  "flag": "world.bridge_rescue"
+                },
+                {
+                  "path": "arc.f.obitoSaved",
+                  "in": [
+                    true,
+                    1
+                  ]
+                }
+              ]
+            },
+            "prompt": "Obito made it home. Minato asks you to prevent a false missing-person report from reaching his family.",
+            "choices": [
+              "Correct the roster with the recovery record",
+              "Send the verified report privately"
+            ],
+            "outcomes": [
+              "The roster now records Obito’s return.",
+              "The family receives the verified report first."
+            ]
+          },
+          {
+            "id": "witness",
+            "when": {
+              "after": {
+                "id": "canon-obito_uchiha-7"
+              }
+            },
+            "prompt": "Minato has your Kannabi dispatch. The final signal remains disputed. He asks for your firsthand account.",
+            "choices": [
+              "Enter what you personally witnessed",
+              "Give a sealed account to Minato"
+            ],
+            "outcomes": [
+              "The archive separates testimony from rumor.",
+              "Minato seals your statement for the review."
+            ]
+          },
+          {
+            "id": "student",
+            "when": {
+              "path": "team.sensei.id",
+              "eq": "char_minato_namikaze"
+            },
+            "prompt": "As your sensei, Minato asks you to reconstruct the team’s handoff from the assignment board.",
+            "choices": [
+              "Trace the squad’s handoff",
+              "Run a rehearsal with the team"
+            ],
+            "outcomes": [
+              "The board now records who held each assignment.",
+              "The squad identifies where the handoff broke down."
+            ]
+          },
+          {
+            "id": "authority",
+            "when": {
+              "path": "rank",
+              "eq": "kage"
+            },
+            "prompt": "Minato presents two conflicting reports for the Hokage’s review. You have authority to open a formal inquiry.",
+            "choices": [
+              "Convene the mission review",
+              "Order an independent account"
+            ],
+            "outcomes": [
+              "The council hears both witnesses.",
+              "The mission office opens an independent record."
+            ]
+          },
+          {
+            "id": "relative",
+            "when": {
+              "path": "$actor.char_minato_namikaze.family",
+              "eq": true
+            },
+            "prompt": "Minato asks you to help the families receive one clear account before the public briefing.",
+            "choices": [
+              "Arrange a private family briefing",
+              "Nominate a neutral liaison"
+            ],
+            "outcomes": [
+              "The families can ask questions before the briefing.",
+              "A liaison takes responsibility for the updates."
+            ]
+          },
+          {
+            "id": "teammate",
+            "when": {
+              "path": "$actor.char_minato_namikaze.teammate",
+              "eq": true
+            },
+            "prompt": "Your squad needs to reconcile two rosters. Minato gives you the board and asks you to account for the difference.",
+            "choices": [
+              "Compare the team rosters",
+              "Ask the relief squad for its roll call"
+            ],
+            "outcomes": [
+              "The roster discrepancy is traced to the handoff.",
+              "The relief squad confirms who reached the gate."
+            ]
+          },
+          {
+            "id": "classmate",
+            "when": {
+              "path": "$actor.char_minato_namikaze.classmate",
+              "eq": true
+            },
+            "prompt": "Minato remembers your Academy drills. He asks you to use one to show how the reports disagree.",
+            "choices": [
+              "Replay the recall drill",
+              "Draw the sequence for the review"
+            ],
+            "outcomes": [
+              "The drill exposes the disputed signal.",
+              "The review can see the gap on paper."
+            ]
+          },
+          {
+            "id": "friend",
+            "when": {
+              "path": "$actor.char_minato_namikaze.bond",
+              "gte": 50
+            },
+            "prompt": "Minato trusts you with the names of two witnesses who disagree. He asks you to mediate privately.",
+            "choices": [
+              "Hear the witnesses together",
+              "Interview them independently"
+            ],
+            "outcomes": [
+              "Both witnesses agree where their accounts diverge.",
+              "The two accounts remain separate in the file."
+            ]
+          },
+          {
+            "id": "dispatch",
+            "when": {
+              "path": "villageStanding",
+              "gte": 65
+            },
+            "prompt": "The mission office sends you to collect the signed documents before they leave the village.",
+            "choices": [
+              "Retrieve the duty roster",
+              "Retrieve the dispatch copy"
+            ],
+            "outcomes": [
+              "The office recovers the signed roster.",
+              "The review has a signed copy of the dispatch."
+            ]
+          },
+          {
+            "id": "records",
+            "prompt": "You have no first-hand mission report here. Minato asks you to review the records and flag unsupported claims.",
+            "choices": [
+              "Cross-check the archive dates",
+              "List claims that lack a witness"
+            ],
+            "outcomes": [
+              "The archive corrects its sequence.",
+              "The review sets the unsupported claims aside."
+            ]
+          }
+        ]
+      }
     }
   ],
   "fights": {
