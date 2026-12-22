@@ -22,7 +22,9 @@ let n=0;const t=(name,f)=>{try{f();n++;console.log('ok  '+name);}catch(e){consol
 
 t('a full year-turn starts the crisis, once, without the canon headline',()=>{
   for(let i=0;i<4;i++){life();ev('ageUp()');if(!S.alive)continue;assert(A(),'active after age-up');assert.equal(S.age,25);
-    assert(!S.log.some(e=>/at the cost of his life/.test(e.t)),'headline spoiled the outcome');idle();assert(past());assert(!C.start('kyuubi'));}});
+    assert(!S.log.some(e=>/at the cost of his life/.test(e.t)),'headline spoiled the outcome');
+    assert(!S.log.some(e=>e.a===25&&/council votes|voted in|Council vote/i.test(e.t)),'the seat was decided before the night');idle();assert(past());assert(!C.start('kyuubi'));
+    if(S.alive&&S.rank!=='kage'&&past().end==='reaper'){assert.notEqual(S.pol.seat.id,MI,'a dead Hokage still holds the seat');assert(S.log.some(e=>e.a===25&&/council votes|voted in|Council vote/i.test(e.t)),'the council votes after the night');}}});
 t('the year and ordinary actions stay frozen, also after a reload',()=>{
   begin();C.wait();const age=S.age,act=S.actions;ev('ageUp()');assert.equal(S.age,age);
   assert.equal(ev('useAction()'),false);assert.equal(ev('useTrain()'),false);assert.equal(ev('useRel()'),false);assert.equal(S.actions,act);
@@ -37,18 +39,18 @@ t('a save made mid-night replays to the same result',()=>{
 t('holding the birth chamber prevents everything',()=>{
   begin({},s=>{s.kg.kg_byakugan={stage:1,mastery:10};});go('chamber','sense');assert(!past());go('chamber','fight','win');
   assert.equal(past().end,'foiled');assert.equal(st(MI),'available');assert.equal(st(KU),'available');assert.equal(ev("bjWho('kurama').cid"),KU);assert.equal(fl('attack'),false);});
-const save4=()=>{learn('tq_uzumaki_barrier_seal');go('patrol','family');idle(2);go('hunt','study');go('hunt','break');idle(7);};
+const save4=()=>{learn('tq_uzumaki_barrier_seal');go('patrol','family');idle(2);go('hunt','study','win');go('hunt','break');idle(7);};
 t('a shared seal saves Minato, who stays Hokage for years',()=>{
-  begin({stat:100,level:90},s=>{s.npc[KU]={rel:70,met:1};});save4();go('forest','in');C.choose('forest','give');idle(10);go('rite','anchor');idle();
+  begin({stat:100,level:90},s=>{s.npc[KU]={rel:70,met:1};});save4();go('forest','in');go('forest','give','win');idle(10);go('rite','anchor');idle();
   assert.equal(past().end,'shared');assert.equal(st(MI),'available');assert.equal(st(KU),'available');
   assert.equal(ev("kageOf('village_konoha',62).c.id"),MI);for(let i=0;i<5&&S.alive;i++){S.health=100;ev('ageUp()');}
   if(S.alive&&S.rank!=='kage')assert.equal(ev("kageOf('village_konoha',curYear()).c.id"),MI,'still Hokage in '+ev('curYear()'));
   assert(g.WLEDGER.eventsFor({type:'leadership'}).length===1);});
 t('returning the fox, and becoming its vessel, both change the host',()=>{
   const prep=s=>{s.npc[KU]={rel:70,met:1};};
-  begin({stat:100,level:90},prep);save4();go('forest','in');C.choose('forest','give');A().m.kushina=80;idle(10);go('rite','home');idle();
+  begin({stat:100,level:90},prep);save4();go('forest','in');go('forest','give','win');A().m.kushina=80;idle(10);go('rite','home');idle();
   assert.equal(past().end,'returned');assert.equal(ev("bjWho('kurama').cid"),KU);
-  begin({stat:100,level:90},prep);save4();go('forest','in');C.choose('forest','give');idle(10);go('rite','me');idle();
+  begin({stat:100,level:90},prep);save4();go('forest','in');go('forest','give','win');idle(10);go('rite','me');idle();
   assert.equal(past().end,'vessel');assert.equal(S.jin.k,'kurama');assert(ev("bjWho('kurama').you"));});
 t('absent leaders change who pays: Hiruzen, or nobody',()=>{
   begin({},s=>{s.killed={[MI]:61};});idle();assert.equal(st(MI),'dead');assert(['professor'].includes(past().end),past().end);assert.equal(st(HI),'dead');
@@ -59,7 +61,8 @@ t('captives and the missing do not act, lead routes or appear on the field',()=>
 t('earlier choices prevent the attack',()=>{
   for(const prep of [s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};},s=>{s.killed={[KU]:60};},()=>ev("bjMakeHost('kurama','offer',10)")]){begin({},prep);assert(!A());assert.equal(past().end,'prevented');assert.equal(st(MI),'available');}
   assert.equal(S.jin&&S.jin.k,'kurama','the player keeps the fox');assert(ev("bjWho('kurama').you"));
-  life({},s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};});ev('ageUp()');if(S.alive){assert.equal(past().end,'prevented');assert(!S.log.some(e=>/at the cost of his life/.test(e.t)));}});
+  life({},s=>{s.arc={done:{},prev:{},f:{obitoSaved:1}};});ev('ageUp()');if(S.alive){assert.equal(past().end,'prevented');assert(!S.log.some(e=>/at the cost of his life/.test(e.t)));
+    if(S.rank!=='kage'){assert.equal(S.pol.seat.id,MI);const L=S.wh.vil.village_konoha.line;assert.equal(L.length,4);assert.equal(L[3].to,null,'nobody replaces a living Hokage');}}});
 t('routes respect age, rank, clan and the clock',()=>{
   begin({age:8,rank:'student',level:3,stat:20});const by=()=>Object.fromEntries(C.routes().map(r=>[r.id,r.st]));
   assert.equal(by().chamber,'locked');idle(2);const s=by();assert.equal(s.line,'locked');assert.equal(s.hunt,'locked');assert.equal(s.command,'locked');assert.equal(s.academy,'open');assert.equal(s.evac,'open');assert.equal(s.patrol,'missed');
@@ -84,7 +87,7 @@ t('rewards follow contribution and are paid once',()=>{
   begin();idle();const lazy=past().rw.xp;begin();idle(2);go('evac','second');go('line','hit');idle();assert(past().rw.xp>lazy);
   const xp=[S.rep,S.ryo,S.qCredits];assert.equal(C.start('kyuubi'),false);C.abandon();assert.deepEqual([S.rep,S.ryo,S.qCredits],xp);});
 t('dying mid-crisis finishes the night, and the heir inherits that world',()=>{
-  begin({age:40});G.fam.forceMarry();const kid=G.fam.birth();kid.age=14;idle(3);ev("die('Test')");assert(!A());assert(past());assert(!past().rw);const end=past().end;
+  begin({age:40});G.fam.forceMarry();const kid=G.fam.birth();kid.age=14;idle(3);ev("die('Test')");assert(!A());assert(past());assert(!past().rw);assert(!S.log.some(e=>e.a===40&&/council votes|Council vote/i.test(e.t)),'no council vote for a dying player');const end=past().end;
   assert(G.continueAs(kid.id)!==false);S=G.state();assert.equal(past().end,end);assert.equal(st(MI),'dead');assert.equal(C.plan(),null);assert(fl('attack'));});
 t('aftermath quests match the world and can be played through',()=>{
   const Q=G.quests,ready=()=>Q.allQuests().filter(d=>/^AFT-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort();

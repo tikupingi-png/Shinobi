@@ -114,6 +114,16 @@ function checkHeir(tag,s,news,playerName){
    console.log('loaded v0.2.26-style save: '+(L||[]).map(e=>e.t+' '+e.n).join('; '));
    if(errs.length)fail('page errors (migration): '+errs.join('; '));
    await pg.close();}
+  // ---- 5) v0.5.186: the attack is prevented; the canon handover vote must not replace the living Hokage afterwards ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hinata');
+   await pg.evaluate(()=>{const S=ShinobiLife.state();S.by=30;S.age=30;S.rank='jonin';S.level=30;S.health=100;S.crisis=null;S.arc={done:{},prev:{},f:{obitoSaved:1}};});
+   for(let i=0;i<4;i++){await pg.evaluate(()=>{ShinobiLife.state().health=100;});await year(pg);}
+   const r=await pg.evaluate(()=>{const S=ShinobiLife.state(),p=CRISIS.past('kyuubi'),w=S.wh&&S.wh.vil[S.village];return {y:ShinobiLife.curYear(),alive:S.alive,end:p&&p.end,seat:S.pol.seat.id,line:w?w.line.map(e=>e.id+' '+e.to):null};});
+   if(r.end!=='prevented')fail('prevented attack: ending is '+r.end);
+   else if(r.alive&&(r.seat!=='char_minato_namikaze'||r.line.length!==4||r.line[3]!=='char_minato_namikaze null'))fail('prevented attack: Minato was replaced: '+JSON.stringify(r));
+   else console.log('prevented attack: Minato still holds the seat in year '+r.y);
+   if(errs.length)fail('page errors (prevented): '+errs.join('; '));
+   await pg.close();}
   await b.close();
   if(fails.length){console.error('SMOKE-HEIR-HISTORY FAIL ('+fails.length+')');process.exit(1);}
   console.log('SMOKE-HEIR-HISTORY OK');

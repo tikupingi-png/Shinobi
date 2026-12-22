@@ -67,7 +67,7 @@ var CRISIS=(function(){
       p.c.apply(X);store().past[def.id]={y:A.y,end:'prevented',title:p.c.title,text:[p.c.prevented],pts:0};
       log(p.c.prevented,'good');WLEDGER.recordEvent({type:'crisis',summary:p.c.title+'. '+p.c.prevented,village:def.village,dedupKey:'crisis_'+def.id,meta:{end:'prevented'}},{silent:true});
       if(!HEADLESS)queueModal({title:p.c.title,tag:'Your choices changed history',text:p.c.prevented,choices:[{text:'Continue'}]});
-      save();return true;}
+      seat();save();return true;}
     store().active=A;def.begin(X);
     log(def.logStart,'info');
     if(manual()){if(!HEADLESS)queueModal({title:def.title,tag:'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:'Face the night'}]});save();}
@@ -80,13 +80,14 @@ var CRISIS=(function(){
     if(A.t>=def.len||def.over(ctx(def,A)))finish(def,A);
     save();}
   function spend(def,A,n){while(n-->0&&store().active===A)tick(def,A);}
+  function seat(){if(S.alive&&window.P4&&P4.seatTick)P4.seatTick();} // the succession that waited for the outcome
   function finish(def,A){
     var c=store();if(c.active!==A)return;c.active=null;
     var X=ctx(def,A),o=def.resolve(X);
     Object.keys(A.st).forEach(function(id){WLEDGER.setStatus(id,'injured',{until:A.y,why:A.st[id].why});});
     var rec={y:A.y,end:o.id,title:o.title,text:o.text,pts:A.pts,routes:Object.keys(A.prog)};c.past[def.id]=rec;
     if(S.alive&&!A.absent){rec.rw=reward(def,A);}
-    o.text.forEach(function(t){log(t,'info');});
+    o.text.forEach(function(t){log(t,'info');});if(!A.absent)seat();
     WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id,meta:{end:o.id,contribution:A.pts}},{silent:true});
     if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
     save();
@@ -123,7 +124,7 @@ var CRISIS=(function(){
   function oddsWord(p){return p>=0.8?'very likely':p>=0.6?'likely':p>=0.4?'even odds':p>=0.2?'risky':'desperate';}
   function wait(){var A=active();if(!A||A.pend)return false;var def=DEFS[A.id];A.log.push({t:A.t,x:'You help where you stand: carrying the wounded, passing messages, digging.',c:'you'});
     A.aid=(A.aid||0)+1;if(A.aid<=2)A.pts++;tick(def,A);return true;}
-  function choose(rid,cid,result){ // result: only for headless callers that decide a fight themselves
+  function choose(rid,cid,result){ // result: only for tests and headless callers that decide a fight or a roll themselves
     var A=active();if(!A||A.pend)return {ok:false,reason:'Finish the fight first.'};
     var def=DEFS[A.id],e=routes().filter(function(x){return x.id===rid;})[0];
     if(!e||e.st!=='open')return {ok:false,reason:e?e.why:'Unknown objective.'};
@@ -140,7 +141,7 @@ var CRISIS=(function(){
       A.pend={r:rid,c:cid};save();
       if(!HEADLESS)return fightNow();
       return settle(result||(roll(A)<fightOdds(c.c.fight)?'win':'lose'));}
-    var pass=c.odds==null||roll(A)<c.odds;
+    var pass=c.odds==null||(result?result==='win':roll(A)<c.odds);
     return apply(def,A,e.r,c.c,pass);}
   function fightOdds(f){return clamp(0.5+(S.level-(f.lv||60))/60,0.05,0.9);}
   function fightNow(){

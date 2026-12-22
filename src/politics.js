@@ -364,6 +364,7 @@ function p4pickMask(){
     S.anbu={rank:0,codename:cn,mask:m.id,missions:0,story:0};log('🎭 You joined the ANBU as “'+cn+'”.','good');p4refresh();}}]});
 }
 function p4seatTick(){
+  if(window.CRISIS&&(CRISIS.active()||CRISIS.plan()))return;   // v0.5.186: who leads is decided by the crisis; it calls this again when it ends
   var p=S.pol,y=curYear(),v=S.village;if(!v||v==='village_none')return;
   if(S.rank==='kage'){if(!p.seat||!p.seat.player)p.seat={id:'player',n:S.name,t:VILLAGES[v].kage,until:null,c:0,player:1};p.kage=S.name;whSync(S);return;}
   if(whDiverged(v)){whSeatTick(y);whSync(S);return;}   // v0.2.26: diverged history follows the save, not canon
@@ -628,7 +629,7 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
   });
 }
 window.politicsYear=politicsYear; window.politicsCard=politicsCard;
-window.P4={wh:{get:whGet,diverged:whDiverged,line:whLine,carry:whCarry,sync:whSync,title:whTitle},ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
+window.P4={seatTick:p4seatTick,wh:{get:whGet,diverged:whDiverged,line:whLine,carry:whCarry,sync:whSync,title:whTitle},ensure:p4ensure,year:politicsYear,card:politicsCard,open:p4open,close:p4close,screenHTML:p4screenHTML,canSpJonin:p4canSpJonin,canAnbu:p4canAnbu,canKage:p4canKage,canSucceed:p4canKage,playerKage:p4playerKage,canon:p4canon,seatTick:p4seatTick,seed:p4seed,canOverthrow:p4canOverthrow,
   currentKage:p4currentKageHTML,kageNow:p4kageNow,council:p4council,meeting:p4meeting,succeed:p4succeed,vacate:p4vacate,anbuMission:p4anbuMission,leaveAnbu:p4leaveAnbu,overthrow:p4overthrow,stepDown:p4stepDown,givePost:p4givePost,pickMask:p4pickMask,ANBU_RANKS:P4_ANBU_RANKS,POSTS:P4_POSTS,MASKS:P4_MASKS};
 
 /* ---------- v0.2.24: ANBU panel on the Ninja tab + header badge (CSS/text only, no art) ---------- */
