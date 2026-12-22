@@ -1,0 +1,285 @@
+/* ---------- crisis-kyuubi.js (v0.5.186): the night of the Nine-Tails (Year 62), first event on the crisis engine ----------
+   Twelve moments of fifteen minutes. Left alone, the night ends as history tells it: Minato drives the masked man off, carries the fox
+   out of the village and dies sealing it with Kushina. Everything the player or a missing actor changes shifts that result.
+   The attacker stays "the masked man": nobody in the village knows more. Scenes are original to Shindai. */
+(function(){
+  'use strict';
+  var MI='char_minato_namikaze',KU='char_kushina_uzumaki',HI='char_hiruzen_sarutobi',KA='char_kakashi_hatake',FU='char_fugaku_uchiha',SK='char_shikaku_nara',
+    IN='char_inoichi_yamanaka',CH='char_choza_akimichi',TS='char_tsume_inuzuka',SH='char_shibi_aburame',HY='char_hiashi_hyuga',DA='char_danzo_shimura',IR='char_iruka_umino',GU='char_might_guy',NA='char_naruto_uzumaki',KON='village_konoha';
+  function lead(X){return X.rank>=6?S.name:X.up(MI)?'Minato':X.up(HI)?'Hiruzen':'the council';}
+  function near(X){return X.f.near||X.bond(KU)>=50||X.bond(MI)>=50;}
+  function sealer(X){return X.up(MI)?MI:X.up(HI)?HI:null;}
+  function held(X){return X.up(KU)&&X.m.kushina>0;}
+
+  CRISIS.register({
+    id:'kyuubi',title:'🦊 The night of the Nine-Tails',village:KON,year:62,len:12,honor:'Shield of the Tenth of October',met:'the night of the Nine-Tails',
+    logStart:'🦊 The tenth of October. A masked man has come for the Nine-Tails.',
+    clock:function(t){var m=21*60+t*15;return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2);},
+    phases:[{from:0,n:'The birth',x:'In a guarded cave outside the village Kushina is giving birth, and the seal on the fox is at its weakest.'},
+      {from:2,n:'The fox in the village',x:'The Nine-Tails stands among the houses. Every squad is fighting, digging or running.'},
+      {from:7,n:'Beyond the wall',x:'The fight moves to the forest. What happens there decides who sees the morning.'},
+      {from:10,n:'The seal',x:'The fox can be held for minutes, not hours. Someone has to seal it.'}],
+    meters:{defence:{n:'🛡️ Defences',v:100,good:1},civ:{n:'🏘️ People safe',v:100,good:1},fox:{n:'🦊 Fox’s strength',v:100},mask:{n:'🌀 Attacker repelled',v:0,good:1},
+      kushina:{n:'❤️ Kushina’s strength',v:100,good:1,hide:function(X){return !X.alive(KU)||!X.f.out;}}},
+
+    check:function(){
+      if(S.age<6||wsDiverged()||(S.rogue&&S.rogue.active)||(S.arc&&S.arc.done&&S.arc.done.kyuubi))return null;
+      var kush=WLEDGER.actorStatus(KU).available,who=bjWho('kurama',61);
+      if(!kush||who.cid!==KU)return {title:'🌙 A quiet night in October',
+        prevented:'🌙 The tenth of October passes without an attack. The Nine-Tails is not where a masked man was told to look for it, and Konoha never learns how close he came.',
+        apply:function(X){settleHost(who);if(X.alive(MI))stSave(MI);if(X.alive(KU))stSave(KU);facts({attack:false,minato_alive:X.alive(MI),kushina_alive:X.alive(KU)});if(X.alive(MI))keepHokage(X);}};
+      if(S.arc&&S.arc.f&&S.arc.f.obitoSaved)return {title:'🌙 A quiet night in October',
+        prevented:'🌙 Because Obito came home from Kannabi Bridge, no masked man waits outside the birth chamber. Kushina holds her son until sunrise. Minato falls asleep in a chair with his cloak on.',
+        apply:function(X){settleHost({host:'Kushina Uzumaki',cid:KU,vil:KON});stSave(KU);if(X.alive(MI)){stSave(MI);keepHokage(X);}facts({attack:false,minato_alive:X.alive(MI),kushina_alive:true});}};
+      return {run:1};},
+
+    intro:function(X){
+      return 'It is the tenth of October, a little after nine. Somewhere outside the wall Kushina Uzumaki is having a child, and only a few people know what that means for the fox sealed inside her.\n\n'+
+        (X.rank>=6?'You are the Hokage. Whatever happens tonight happens on your watch.':X.rank>=5?'You are one of the people the village will look for if anything goes wrong.':X.rank>=2?'You are off duty. The lanterns are still lit in the market street.':'You should be in bed. The air feels wrong, and the dogs will not stop barking.')+
+        '\n\nThe night has twelve moments. You cannot be everywhere, and the others will not wait for you.';},
+    begin:function(X){X.f.out=0;X.say('Kushina is taken to the hidden chamber. '+(X.up(MI)?'Minato is holding the seal closed with both hands.':'Without Minato there, the seal has no second pair of hands.'));},
+
+    actors:[
+      {id:MI,n:'Minato',doing:function(X){var t=X.A.t;return t<2?'Holding Kushina’s seal':X.f.saved_ku===undefined&&t<3?'Racing to reach Kushina':t<4?'Turning the fox’s blast aside':X.m.mask<80&&t<7?'Fighting the masked man':t<7?'Moving the fox out of the village':t<10?'Holding the line beside Kushina':'Preparing the seal';}},
+      {id:KU,n:'Kushina',doing:function(X){return !X.f.out?'In labour, guarded by ANBU':X.A.t<7?'Barely alive, away from the fighting':'Binding the fox with her chains';}},
+      {id:HI,n:'Hiruzen',doing:function(X){return X.A.t<2?'Awake in his study, uneasy':X.A.t<7?'Driving the fox back with Enma’s staff':'Outside the barrier, looking for a way in';}},
+      {id:FU,n:'Fugaku',doing:function(X){return X.A.t<2?'Walking the night patrol':X.f.police?'Leading the police to the shelters':'Held back in his district by council order';}},
+      {id:SK,n:'Shikaku',doing:function(X){return X.A.t<2?'Asleep':X.f.command?'Running the defence from your plan':'Pinning debris and claws with shadows';}},
+      {id:CH,n:'Chōza',doing:function(X){return X.A.t<2?'Closing his kitchen':'Holding up a collapsing street';}},
+      {id:IN,n:'Inoichi',doing:function(X){return X.A.t<2?'At home':'Passing orders from mind to mind';}},
+      {id:TS,n:'Tsume',doing:function(X){return X.A.t<2?'Trying to calm the kennels':'Finding people under the rubble';}},
+      {id:HY,n:'Hiashi',doing:function(X){return X.A.t<2?'At the Hyūga compound':'Guiding squads around the worst of it';}},
+      {id:KA,n:'Kakashi',doing:function(X){return X.A.t<2?'On ANBU duty, sent away from the chamber':'Kept behind a barrier with the younger shinobi';}},
+      {id:IR,n:'Iruka',doing:function(X){return X.f.iruka?'Safe, and furious about it':X.A.t<2?'Home with his parents':'Looking for his parents';}},
+      {id:DA,n:'Danzō',doing:function(X){return X.A.t<2?'Reading reports':X.f.police?'Taking notes on who disobeyed him':'Keeping the police away from the fox';}}],
+
+    tick:function(t,X){
+      if(t===1&&!(X.f.guard>=2)){ // the chamber falls unless both stands there succeeded
+        X.f.out=1;X.m.kushina=X.f.guard?65:50;
+        X.say(X.f.guard?'The masked man slips past you at the last moment. The fox is torn free, but Kushina is still breathing.':'The guards at the chamber are dead before anyone hears them. The fox is torn out of Kushina.','bad');
+        X.say(X.f.warned?'Bells ring early, thanks to the warning. The first streets are already emptying.':'The Nine-Tails appears between the houses without any warning.','bad');
+        X.add('civ',X.f.warned?-3:-12);X.add('defence',-10);return;}
+      if(!X.f.out)return;
+      if(t<7){ // inside the walls
+        if(t===2&&X.up(MI)){X.f.saved_ku=1;X.say('Minato snatches his son and Kushina out of the masked man’s reach.');}
+        if(t===3){
+          if(X.up(MI))X.say('The fox gathers a blast at the Hokage monument. Minato makes it vanish and explode far beyond the wall.');
+          else{X.add('defence',-22);X.add('civ',-16);X.say('Nobody can stop the blast. The upper terraces are gone.','bad');}}
+        if((t===4||t===5)&&X.up(MI)&&X.m.mask<80){X.add('mask',42);X.say('Minato and the masked man trade blows faster than anyone can follow.');}
+        var hold=0;[HI,SK,CH,IN,TS,SH,HY].forEach(function(id){if(X.up(id))hold+=id===HI?4:1;});
+        X.add('defence',-Math.max(3,18-hold-(X.f.command?4:0)-(X.f.line||0)*3-(X.m.mask>=80?4:0)));
+        X.add('civ',-Math.max(1,10-(X.f.police?4:0)-(X.f.evac||0)*2-(X.up(TS)?1:0)-(X.m.defence>40?2:0)));
+        if(t===4&&!X.f.police)X.say('The council orders the Uchiha police to stay away from the fox. In the shelters people start asking where they are.','bad');
+        if(X.m.defence<45&&X.roll()<0.35){var pool=[SK,CH,IN,TS,HY,SH].filter(X.up);if(pool.length){var id=pool[Math.floor(X.roll()*pool.length)];X.hurtActor(id,X.name(id)+' is carried from the front line.');}}
+        if(X.m.mask>=80&&!X.f.free){X.f.free=1;X.add('fox',-15);X.say('The masked man’s hold on the fox is broken. He leaves with a promise to come back.');}
+        if(t===6){
+          if(X.up(MI)||(X.up(HI)&&X.m.defence>=35)){X.f.outside=1;X.say(X.up(MI)?'Minato drops a giant toad on the fox and vanishes with it. The village is suddenly quiet.':'Hiruzen’s staff throws the fox over the outer wall.');}
+          else X.say('Nothing moves the fox out of the village.','bad');}
+        if(t===5&&!X.f.iruka&&X.up(IR))X.say('A boy named Iruka is dragged away from the front, shouting for his mother and father.','bad');
+        return;}
+      if(!X.f.outside){X.add('civ',-7);X.add('defence',-7);}
+      if(!X.f.free){X.add('fox',4);if(t===8)X.say('The fox’s eyes still carry the masked man’s pattern. It does not tire.','bad');}
+      if(held(X)){X.add('fox',-10);X.add('kushina',X.f.steady?-3:-12);if(t===7)X.say('Kushina binds the fox with golden chains and raises a barrier nobody can cross.');}
+      if(X.m.kushina<=0&&!X.f.ku_down&&X.alive(KU)){X.f.ku_down=1;X.say('Kushina’s chains flicker out.','bad');}
+      if(t===10)X.say(sealer(X)===MI?'Minato looks at his son, then at his own hands.':sealer(X)===HI?'Hiruzen begins the seals for a technique he swore never to use.':'There is nobody left here who knows how to end this.');
+    },
+    over:function(X){return X.f.guard>=2&&X.A.t>=2;},
+
+    routes:[
+      {id:'chamber',i:'🕯️',t:'Guard the birth chamber',place:'A cave outside the wall',from:0,to:2,secret:1,
+        why:function(X){return S.age<12?'You are too young to be told.':X.rank>=5||S.anbu||S.clan==='clan_uzumaki'||S.clan==='clan_namikaze'||X.bond(KU)>=40||X.bond(MI)>=40||stTeam(MI)?'':'Only Jōnin, ANBU and people close to Minato or Kushina know where it is.';},
+        stages:[
+          {x:'The midwife waves you in. The seal on Kushina’s belly crawls like ink in water. Outside, one of the guards has stopped answering.',ch:[
+            {id:'sense',t:'Close your eyes and search for who is out there',why:function(X){return X.skill('sense')?'':'Needs a sensory technique or eye bloodline';},ok:function(X){X.f.guard=1;X.pts(3);return 'One presence too many, standing exactly where a wall should be. You shout, and the guards turn in time.';}},
+            {id:'seal',t:'Paint a second barrier around the bed',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},ok:function(X){X.f.guard=1;X.pts(3);X.relate(KU,{friendship:8,trust:10},'You drew a barrier around her bed on the night Naruto was born.');return 'The barrier closes with a sound like a held breath. Kushina grins at you between contractions. “Nice line work, ya know.”';}},
+            {id:'door',t:'Stand in the doorway',stat:'perception',dc:42,ok:function(X){X.f.guard=1;X.pts(2);return 'You see the air twist before the man steps out of it. Your kunai is already moving.';},bad:function(X){X.wound(15);return 'He walks through you as if you were smoke, and something hits you from behind.';}}]},
+          {x:function(X){return X.f.guard?'The masked man stands in the chamber with one red eye fixed on Kushina. He seems surprised to find you still on your feet.':'You wake on the stone floor. The masked man already has the newborn in one hand.';},ch:[
+            {id:'fight',t:'Drive him out of the chamber',fight:{name:'The masked man',tier:'S',adj:4,lv:78,title:'🌀 The masked man'},ok:function(X){X.f.guard=(X.f.guard||0)+1;X.m.mask=100;X.f.free=1;X.pts(9);X.relate(MI,{friendship:15,trust:25,respect:20},'You stopped the masked man at the chamber door.');X.relate(KU,{friendship:20,trust:25},'You stopped the masked man at the chamber door.');
+              return X.f.guard>=2?'He touches the mask, finds it cracked, and folds away into nothing. Minato’s hands close the seal. The fox stays where it is.':'You beat him back into the dark, but the seal is already open.';},bad:function(X){X.pts(3);X.wound(20);return 'You buy a few breaths. It is not enough, but it is not nothing.';}},
+            {id:'child',t:'Get the baby out',stat:'speed',dc:45,ok:function(X){X.f.near=1;X.pts(4);X.relate(MI,{friendship:12,trust:18},'You carried his son out of the chamber.');return 'You take the child and do not stop running until Minato appears in front of you.';},bad:function(X){X.f.near=1;X.pts(1);return 'Minato gets there first, in a flash of yellow. “Go,” he says. “Warn them.”';}}]}]},
+
+      {id:'patrol',i:'🏮',t:'Find out why the night feels wrong',place:'The market street',from:0,to:2,stages:[
+        {x:'Dogs bark in every kennel. An old woman has stopped sweeping and is staring at the hills.',ch:[
+          {id:'alarm',t:'Raise the alarm on instinct',stat:'willpower',dc:32,ok:function(X){X.f.warned=1;X.pts(4);return 'You hammer on doors until people come out to shout at you. When the ground shakes, they are already in the street.';},bad:function(X){X.pts(1);return 'A tired Chūnin sends you home. You keep one family awake, at least.';}},
+          {id:'family',t:'Take your own family to the shelter first',ok:function(X){X.f.family=1;X.pts(1);(S.family||[]).forEach(function(f){if(f.alive)f.rel=clamp((f.rel||0)+6,-100,100);});return 'They grumble all the way down the stairs. Later nobody will mention the grumbling.';}},
+          {id:'nose',t:'Follow the wrong feeling to its source',why:function(X){return X.skill('sense')?'':'Needs a sensory technique or eye bloodline';},ok:function(X){X.f.warned=1;X.f.near=1;X.pts(5);return 'You find two dead ANBU by the north path and send up a flare. You also know now where the chamber was.';}}]}]},
+
+      {id:'line',i:'⚔️',t:'Hold the line against the fox',place:'The burning quarter',from:2,to:7,
+        why:function(X){return X.rank<2?'Only graduated shinobi are allowed near the front.':'';},stages:[
+        {x:'A tail as wide as a street comes down where a tea house used to be. Jōnin scatter. Someone has to make it look the other way.',ch:[
+          {id:'bait',t:'Draw its eyes and run',stat:'speed',dc:38,ok:function(X){X.f.line=1;X.pts(4);return 'It follows you for six rooftops. Behind you forty people cross the open street.';},bad:function(X){X.f.line=1;X.pts(2);X.wound(22);return 'It follows you for two rooftops. You do not remember the third.';}},
+          {id:'wall',t:'Raise walls of earth in its path',why:function(X){return X.skill('earth')?'':'Needs an earth technique';},ok:function(X){X.f.line=2;X.add('defence',6);X.pts(5);return 'The first wall breaks. So does the second. The third one holds long enough.';}},
+          {id:'hit',t:'Hit it with everything you have',stat:'ninjutsu',dc:46,ok:function(X){X.f.line=2;X.add('fox',-8);X.pts(5);return 'It turns its head. For a moment the most dangerous creature alive is annoyed with you personally.';},bad:function(X){X.f.line=1;X.pts(2);X.wound(28);return 'It does not even notice. The wind from its claw throws you through a fence.';}}]},
+        {x:'Hiruzen lands beside you in old armour, Enma already a staff in his hands. “Together,” he says. “On my count.”',ch:[
+          {id:'push',t:'Push with Hiruzen',why:function(X){return X.up(HI)?'':'Hiruzen is not here';},stat:'strength',dc:40,ok:function(X){X.f.line=(X.f.line||0)+1;X.add('defence',8);X.pts(4);X.relate(HI,{friendship:8,respect:15},'You pushed the fox back together.');return 'The staff grows as long as a road. The fox slides backwards through three empty blocks.';},bad:function(X){X.pts(2);X.wound(12);X.relate(HI,{respect:6});return 'You slip. Hiruzen does not. He says nothing about it.';}},
+          {id:'carry',t:'Pull the wounded out while others push',ok:function(X){X.add('civ',4);X.pts(3);return 'You go back in four times. On the fourth, somebody pulls you out.';}}]}]},
+
+      {id:'evac',i:'🏠',t:'Get people to the shelters',place:'The eastern streets',from:2,to:9,stages:[
+        {x:'The shelter stairs are jammed. People at the back are pushing, and people at the front are falling.',ch:[
+          {id:'voice',t:'Take charge of the stairs',stat:'willpower',dc:28,ok:function(X){X.f.evac=1;X.add('civ',5);X.pts(3);return 'You find the voice your mother uses. Two lines, hands on shoulders, children in the middle.';},bad:function(X){X.f.evac=1;X.pts(1);return 'Nobody listens, so you lift people one at a time instead.';}},
+          {id:'second',t:'Open a second way in',stat:'intelligence',dc:36,ok:function(X){X.f.evac=2;X.add('civ',6);X.pts(4);return 'The old storm drain comes out behind the shelter. You remember it from a game you once played here.';},bad:function(X){X.f.evac=1;X.pts(1);return 'The drain is flooded. You lose time, and go back to the stairs.';}},
+          {id:'blink',t:'Carry them across yourself, one flicker at a time',why:function(X){return X.skill('swift')||X.skill('space')?'':'Needs a Body Flicker or space-time technique';},ok:function(X){X.f.evac=2;X.add('civ',8);X.pts(5);return 'You stop counting at thirty. Your hands shake so badly that a child holds them still for you.';}}]},
+        {x:'A row of houses has come down. Someone is knocking under the beams: three knocks, a pause, three knocks. The front is getting closer.',ch:[
+          {id:'dig',t:'Dig, whatever happens',stat:'strength',dc:34,excl:'rubble',ok:function(X){X.f.evac=(X.f.evac||0)+1;X.add('civ',5);X.pts(4);return 'A father, two girls and a very angry cat. The house settles flat a minute later.';},bad:function(X){X.pts(2);X.wound(14);return 'You reach one of them. The knocking stops before you reach the others.';}},
+          {id:'leave',t:'Mark the place and take the people you have to safety',excl:'rubble',ok:function(X){X.add('civ',7);X.f.left=1;X.pts(3);return 'Sixty people reach the shelter. You think about the three knocks for a long time.';}}]}]},
+
+      {id:'academy',i:'🎒',t:'Look after the Academy children',place:'The Academy cellar',from:2,to:7,
+        why:function(X){return S.age<=16||X.rank<=2||X.post('academy')?'':'The Academy is in the care of younger shinobi. You are needed elsewhere.';},stages:[
+        {x:'Forty children in a cellar. The lamp swings with every impact. A boy with a scar across his nose is trying to get past the teacher to the door. “My mum and dad are out there!”',ch:[
+          {id:'promise',t:'Promise Iruka you will look for his parents',why:function(X){return X.up(IR)?'':'Iruka is not here';},ok:function(X){X.f.iruka=1;X.pts(3);WLEDGER.promise('kyuubi_iruka',IR,'look for Iruka’s parents on the night of the fox');X.relate(IR,{friendship:10,trust:8},'You promised to look for his parents.');return 'He looks at you for a long time, then sits down with his back against the door. “You promised.”';}},
+          {id:'story',t:'Tell them all a story, loudly',stat:'willpower',dc:26,ok:function(X){X.f.iruka=1;X.add('civ',4);X.pts(3);return 'It has a stupid frog in it. By the third impact they are correcting you on the details, and nobody has run.';},bad:function(X){X.pts(1);return 'Your voice cracks halfway. A small girl takes over and does it better.';}}]},
+        {x:function(){var L=WLEDGER.ensure(S).promises.kyuubi_iruka;return L?'The impacts are moving away. If you want to keep your promise to Iruka, it has to be now.':'The impacts are moving away. The teacher asks for someone to check the street.';},ch:[
+          {id:'search',t:'Go out and look for Iruka’s parents',why:function(){return WLEDGER.ensure(S).promises.kyuubi_iruka?'':'You made no such promise';},ok:function(X){X.f.umino=1;X.pts(4);X.wound(10);return 'You find them where the line was thinnest. They did not run. His mother’s last words were a message, and you repeat them all the way back so you will not lose one.';}},
+          {id:'stay',t:'Stay with the children',ok:function(X){X.add('civ',3);X.pts(2);return 'You stay until every one of them has fallen asleep on someone else’s shoulder.';}}]}]},
+
+      {id:'hunt',i:'🌀',t:'Hunt the masked man',place:'The rooftops',from:2,to:7,
+        why:function(X){return X.f.free?'He is already gone.':X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35. He would kill you.':'';},stages:[
+        {x:'Someone is directing the fox. You can see it in how it moves. On a rooftop a single red eye watches the village burn.',ch:[
+          {id:'duel',t:'Attack him head-on',fight:{name:'The masked man',tier:'S',adj:0,lv:72,title:'🌀 The masked man'},ok:function(X){X.add('mask',70);X.pts(7);X.relate(MI,{respect:15,trust:8},'You fought the masked man on the rooftops.');return 'His arm hangs wrong and the fox stumbles. Whatever joins them is close to breaking.';},bad:function(X){X.add('mask',12);X.pts(3);X.wound(18);return 'Your blade passes through him every time but one. That one makes him careful.';}},
+          {id:'study',t:'Watch him first and learn the trick',stat:'intelligence',dc:44,ok:function(X){X.add('mask',45);X.pts(5);return 'He has to become solid to touch anything. You send the word on, and everyone who meets him tonight will strike second.';},bad:function(X){X.add('mask',8);X.pts(1);return 'He notices you noticing, and is gone.';}}]},
+        {x:'He has moved to the water tower, breathing hard. He has not looked back yet.',ch:[
+          {id:'break',t:'Break his hold on the fox with a seal',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},ok:function(X){X.add('mask',60);X.pts(6);return 'The tag lands between his shoulders. Across the village the fox’s eyes turn back to their own colour.';}},
+          {id:'press',t:'Give him no time to recover',stat:'speed',dc:44,ok:function(X){X.add('mask',45);X.pts(5);return 'Three exchanges and he is bleeding on somebody’s washing line. He has a schedule, and you are ruining it.';},bad:function(X){X.add('mask',15);X.pts(2);X.wound(16);return 'He lets you tire, then sends you down four floors.';}}]}]},
+
+      {id:'police',i:'👁️',t:'Free the Uchiha police to act',place:'The police headquarters',from:2,to:8,
+        why:function(X){return !X.up(FU)?'Fugaku is not there to lead them.':S.clan==='clan_uchiha'||X.rank>=5||X.post('clan_head')||X.bond(FU)>=35?'':'Only Uchiha, Jōnin, clan heads and friends of Fugaku would be let in.';},stages:[
+        {x:'Two hundred trained officers stand in a courtyard, watching their village burn. Fugaku holds a council order to protect the district and go nowhere near the fox. “They think it was one of us,” he says. “If I obey, they will be sure of it by morning.”',ch:[
+          {id:'defy',t:'“Then don’t obey. I’ll put my name under it.”',excl:'police',ok:function(X){X.f.police=1;X.f.defied=1;X.pts(5);X.relate(FU,{friendship:15,trust:20,loyalty:10},'You signed your name under his refusal.');X.relate(DA,{friendship:-10,resentment:20},'You broke a council order on the night of the fox.');S.rep-=2;return 'He hands you the brush. Then he opens the gate himself, and two hundred pairs of sandals hit the road.';}},
+          {id:'council',t:'Make the council change the order',stat:'intelligence',dc:42,excl:'police',ok:function(X){X.f.police=1;X.pts(6);X.relate(FU,{friendship:10,trust:12,respect:10},'You changed the council’s mind.');return 'You ask Danzō to repeat the order in front of the wounded. He does not. Homura signs the new one.';},bad:function(X){X.pts(1);X.relate(FU,{trust:4});return 'They let you finish speaking. The order stands.';}},
+          {id:'obey',t:'“Follow the order. Guard your own.”',excl:'police',ok:function(X){X.f.obeyed=1;X.pts(1);X.relate(FU,{trust:-8},'You told him to stay behind the gate.');return 'Fugaku folds the paper into four. The district does not lose a single window, and everyone will notice that.';}}]}]},
+
+      {id:'hospital',i:'🩺',t:'Work at the hospital',place:'Konoha hospital',from:2,to:11,
+        why:function(X){return X.skill('medic')||(S.stats.intelligence||0)>=40?'':'Needs a healing technique or intelligence 40.';},stages:[
+        {x:'Stretchers line both sides of the corridor. The head nurse gives you a coloured ribbon for each patient. Red goes first. There are not enough hands for red.',ch:[
+          {id:'heal',t:'Heal until you drop',why:function(X){return X.skill('medic')?'':'Needs a healing technique';},ok:function(X){X.add('civ',9);X.pts(5);Object.keys(X.A.st).slice(0,1).forEach(function(id){delete X.A.st[id];X.say(X.name(id)+' walks out of the ward again, against advice.');});return 'Eleven red ribbons become yellow. You sit down on the floor and cannot remember sitting down.';}},
+          {id:'sort',t:'Sort the wounded',stat:'intelligence',dc:34,ok:function(X){X.add('civ',6);X.pts(4);return 'You tie the ribbons and do not look at faces. Every surgeon has the right patient at the right time.';},bad:function(X){X.add('civ',2);X.pts(1);return 'You give a red ribbon to a boy who only looks bad, and a yellow one to a man who does not wake up.';}}]},
+        {x:'A runner has blood to the elbows. “There’s a woman outside the wall, and the fox was torn out of her. Is there anyone here who can do anything at all?”',ch:[
+          {id:'kit',t:'Take the surgical kit and go',why:function(X){return !X.alive(KU)?'It is too late for her':X.skill('medic')?'':'Needs a healing technique';},ok:function(X){X.f.steady=1;X.f.near=1;X.add('kushina',30);X.pts(6);X.relate(KU,{friendship:15,trust:20},'You kept her heart beating in the forest.');return 'You work on your knees in the wet leaves. Her pulse is a thread, then a string. “Don’t you dare let go,” she says, as if you were the one dying.';}},
+          {id:'teach',t:'Tell the runner exactly what to do',stat:'intelligence',dc:44,ok:function(X){X.f.steady=1;X.add('kushina',12);X.pts(3);return 'You make her repeat it twice. She repeats it all the way to the gate.';},bad:function(X){X.pts(1);return 'She forgets the third step. You find out in the morning.';}}]}]},
+
+      {id:'command',i:'🗺️',t:'Take charge of the defence',place:'The signal tower',from:2,to:7,
+        why:function(X){return X.rank>=5||X.post('clan_head')||X.post('council')||X.post('advisor')||S.clan==='clan_nara'&&X.rank>=3?'':'Needs Jōnin rank, a seat of authority, or a Nara Chūnin’s reputation.';},stages:[
+        {x:'Six squad leaders are shouting six different things into the same radio. Inoichi looks at you. “I can put one voice in everyone’s head. Give me one voice.”',ch:[
+          {id:'ring',t:'Pull back and hold a tight ring around the shelters',excl:'plan',ok:function(X){X.f.command=1;X.add('civ',8);X.add('defence',-6);X.pts(5);return 'You give up nine streets and not one shelter. People will argue about the nine streets for years.';}},
+          {id:'push',t:'Throw everything at driving it to the wall',excl:'plan',ok:function(X){X.f.command=1;X.f.line=(X.f.line||0)+1;X.add('defence',10);X.add('civ',-5);X.pts(5);return 'It costs you, block by block. But the fox is moving, and it is moving the right way.';}},
+          {id:'trap',t:'Prepare sealing teams along its path',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},excl:'plan',ok:function(X){X.f.command=1;X.f.teams=1;X.add('fox',-12);X.pts(6);return 'Twenty pairs of hands draw the line you described. The fox walks over it and grows heavier with every step.';}}]}]},
+
+      {id:'forest',i:'🌲',t:'Follow the fox beyond the wall',place:'The northern forest',from:7,to:10,
+        why:function(X){return !X.f.outside?'The fox never left the village.':X.rank<3&&!near(X)?'Needs Chūnin rank, or someone who will let you through.':'';},stages:[
+        {x:'The barrier is a wall of red light. Inside, golden chains hold the fox to the ground. They come from a woman who is kneeling because she cannot stand.',ch:[
+          {id:'in',t:'Call to Kushina to let you in',why:function(X){return held(X)&&near(X)?'':'She does not know you well enough to risk it';},ok:function(X){X.f.near=1;X.f.inside=1;X.pts(4);X.relate(KU,{friendship:8,trust:15},'She opened the barrier for you.');return 'The light parts by the width of one person. “Quick,” she says. “And don’t look at it. It likes that.”';}},
+          {id:'read',t:'Read the barrier and slip through',why:function(X){return X.skill('seal')||X.skill('space')?'':'Needs a sealing or space-time technique';},ok:function(X){X.f.near=1;X.f.inside=1;X.pts(4);return 'There is a gap where an Uzumaki barrier always has one. You were told about it once. You never thought you would need it.';}},
+          {id:'edge',t:'Weaken the fox from outside',stat:'ninjutsu',dc:40,ok:function(X){X.f.near=1;X.add('fox',-10);X.pts(3);return 'It is like throwing stones at weather. But the weather turns its head, and the chains bite deeper.';},bad:function(X){X.pts(1);X.wound(12);return 'The barrier throws your own technique back at you.';}}]},
+        {x:'Kushina is failing. Every breath takes some gold out of the chains. The baby is crying on a small stone altar.',ch:[
+          {id:'give',t:'Give her your own chakra',stat:'chakra_reserve',dc:36,ok:function(X){X.f.steady=1;X.add('kushina',28);X.pts(5);X.wound(15);X.relate(KU,{friendship:15,trust:20},'You gave her your chakra when hers ran out.');return 'It goes out of you like water down a drain. The chains turn from yellow to gold again.';},bad:function(X){X.add('kushina',10);X.pts(2);X.wound(25);return 'She takes a little, then pushes your hand away. “Keep some. You’ll need to walk home.”';}},
+          {id:'altar',t:'Stand between the fox and the child',ok:function(X){X.f.claw=1;X.pts(4);X.relate(MI,{friendship:8,trust:15,respect:10},'You stood in front of his son.');return 'You cannot stop that claw. Everyone here knows it, including the claw. You stand there anyway.';}}]}]},
+
+      {id:'rite',i:'🌑',t:'Decide how the fox is sealed',place:'The clearing',from:10,to:12,
+        why:function(X){return !X.f.near?'You are not close enough to have a say in this.':'';},stages:[
+        {x:function(X){return sealer(X)===MI?'Minato has made the first sign of a technique that is always paid for with one life. He sees your face. “If you have a better idea,” he says, “this is the moment.”':sealer(X)===HI?'Hiruzen has made the first sign of a technique that is always paid for with one life. “I am old,” he says. “It is a fair price.”':'Nobody else is left. The fox strains against its last chain.';},ch:[
+          {id:'anchor',t:'Share the weight: split the seal between two anchors',excl:'seal',final:1,why:function(X){return !X.skill('seal')?'Needs a sealing technique':!sealer(X)?'Needs Minato or Hiruzen':X.m.fox>55?'The fox is still too strong (55% or less)':'';},ok:function(X){X.f.plan='anchor';X.pts(9);return 'Two hands on one seal, his and yours. The mark that should have taken a life takes ten years off your handwriting instead.';}},
+          {id:'home',t:'Return the fox to Kushina',excl:'seal',final:1,why:function(X){return !held(X)||X.m.kushina<45?'Kushina is too weak to survive it (45% or more)':X.m.fox>65?'The fox is still too strong (65% or less)':'';},ok:function(X){X.f.plan='home';X.pts(8);X.relate(KU,{friendship:10,trust:10},'You trusted her to hold the fox again.');return '“It knows the way,” says Kushina through her teeth. The fox goes back into the dark it came from, cursing in a voice only she can hear.';}},
+          {id:'me',t:'Offer yourself as the vessel',excl:'seal',final:1,why:function(X){return S.jin?'You already carry a beast':!sealer(X)?'Needs Minato or Hiruzen':X.m.fox>70?'The fox is still too strong (70% or less)':'';},ok:function(X){X.f.plan='me';X.pts(9);return '“You don’t know what you are asking for,” he says. Then he looks at his son, and at you, and draws the seal on your skin instead.';}},
+          {id:'let',t:'Let it be done the way it has to be done',excl:'seal',final:1,ok:function(X){X.f.plan='let';X.f.claw=1;X.pts(3);return 'You keep the claw away from the altar while the words are said. Somebody should be there. You are.';}}]}]}
+    ],
+
+    resolve:function(X){
+      var f=X.f,m=X.m,T=[],end,title,mi=X.up(MI),ku=X.alive(KU),host={host:'Naruto Uzumaki',cid:NA,vil:KON},plan=f.plan,dead=[];
+      if(f.guard>=2){end='foiled';title='🌙 The fox never woke';host={host:'Kushina Uzumaki',cid:KU,vil:KON};
+        T.push('🌙 The masked man never reached the seal. Naruto was born a little before ten, loudly. By morning most of Konoha had slept through the most dangerous night of its history.');}
+      else if(plan==='anchor'){end='shared';title='🤝 A seal held by two';T.push('🤝 The seal was split between two pairs of hands, and nobody had to die for it. Naruto carries the fox, and his '+(mi&&ku&&m.kushina>=15?'parents carry':'family carries')+' Naruto.');}
+      else if(plan==='home'){end='returned';title='⛓️ The fox goes home';host={host:'Kushina Uzumaki',cid:KU,vil:KON};T.push('⛓️ Kushina took the fox back. She slept for nine days, woke up hungry, and asked who had been feeding her son.');}
+      else if(plan==='me'&&!S.jin){end='vessel';title='🫀 The one who carried it';host=null;T.push('🫀 The Nine-Tails was sealed into you. Naruto Uzumaki will grow up as an ordinary, very noisy child, and will never know what you took from him.');}
+      else if(mi){end='reaper';title='💀 The Fourth’s last night';dead.push([MI,'Gave his life to seal the Nine-Tails']);T.push('💀 Minato Namikaze sealed the fox into his newborn son and paid for it with his life.');}
+      else if(X.up(HI)){end='professor';title='💀 The Professor’s last lesson';dead.push([HI,'Gave his life to seal the Nine-Tails']);T.push('💀 Hiruzen Sarutobi sealed the fox into the newborn Naruto and died with his pipe still in his sleeve.');}
+      else{end='loose';title='🔥 The fox walks away';host={wild:1};X.add('civ',-20);T.push('🔥 There was nobody left to seal it. Near dawn the Nine-Tails grew tired of the ruins and walked north. It is still out there.');}
+
+      if(ku&&end!=='foiled'&&end!=='returned'){ // torn from the fox, Kushina needs strength left, and someone between her and the claw
+        var lives=m.kushina>=(f.steady?15:35)&&(f.claw||end!=='reaper'&&end!=='professor'&&end!=='loose');
+        if(!lives)dead.push([KU,end==='loose'?'Killed by the Nine-Tails':'Died protecting her son from the Nine-Tails']);
+        T.push(lives?'❤️ Kushina lived. The doctors called it impossible, and she told them what she thought of that word.':dead.length>1?'🕯️ Kushina died beside '+(dead[0][0]===MI?'him':'the seal')+', still talking to her son.':'🕯️ Kushina did not live to see the morning. She talked to her son until the end.');}
+
+      var gone={};dead.forEach(function(d){gone[d[0]]=1;});
+      [MI,KU].forEach(function(id){if(!gone[id]&&X.alive(id))stSave(id);});
+      dead.forEach(function(d){WLEDGER.recordDeath(d[0],{year:X.year,cause:d[1],source:'crisis',killer:'nine_tails',killerName:'The Nine-Tails'});if(X.bond(d[0])>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}});
+      if(end==='vessel'){bjMakeHost('kurama','night',15);if(S.bj)S.bj.st.kurama={host:S.name,vil:KON,you:1};}else settleHost(host);
+
+      var lost=100-m.civ;
+      if(end!=='foiled'){
+        T.push(lost<=25?'🏘️ The shelters held. Konoha counted its dead on one page.':lost<=55?'🏘️ Whole streets are gone, and the list of names on the memorial stone took a mason eleven days.':'🏘️ Half the village is ash. For months people slept in the Academy, in rows.');
+        S.trauma=(S.trauma||0)+Math.round(lost/4);
+        if(f.left&&lost>40)T.push('🪵 They found the house with the three knocks on the second day.');}
+      var clear=!!(f.police||end==='foiled');
+      if(end!=='foiled'&&X.alive(FU)){
+        T.push(clear?'👁️ Hundreds of people were pulled out by officers with a fan on their backs. The rumour that an Uchiha called the fox has a hard time finding listeners.':'👁️ “Where were the Uchiha?” people ask in the ration queues. The council does not mention its own order.');
+        S.rel=S.rel||{};S.rel.clan_uchiha=clamp((S.rel.clan_uchiha||0)+(clear&&(f.defied||X.A.took.police)?15:0),-100,100);
+        if(S.clan==='clan_uchiha'&&typeof S.clanStanding==='number')S.clanStanding=clamp(S.clanStanding+(f.police?10:-4),0,100);}
+      if(WLEDGER.ensure(S).promises.kyuubi_iruka&&S.alive){WLEDGER.settlePromise('kyuubi_iruka',!!f.umino);
+        T.push(f.umino?'🎒 You told Iruka what his mother said, word for word. He asked you to say it again.':'🎒 You never went to look for Iruka’s parents. He does not ask you about it. He remembers, though.');}
+
+      var leads=!gone[MI]&&X.alive(MI);if(leads)keepHokage(X);
+      facts({attack:end!=='foiled',minato_alive:leads,kushina_alive:X.alive(KU),hiruzen_alive:X.alive(HI),uchiha_cleared:clear,uchiha_blamed:end!=='foiled'&&!clear&&X.alive(FU),promise_iruka:!!f.umino,village_ruined:lost>55&&end!=='foiled'});
+      if(!X.A.absent)[leads?MI:HI,FU,KU].forEach(function(id){if(X.alive(id))X.relate(id,{});});
+      return {id:end,title:title,text:T};}
+  });
+
+  function facts(o){stS();S.arc.done.kyuubi=62;if(o.kushina_alive)S.arc.prev.k62=1;Object.keys(o).forEach(function(k){WLEDGER.setFlag('kyuubi.'+k,!!o[k]);});}
+  function settleHost(h){var b=bjS();if(!b||h.you)return;b.st.kurama=h.wild?{wild:1}:{host:h.host,cid:h.cid,vil:h.vil};if(h.wild)delete b.loc.kurama;}
+  /* Minato stays in office: the seat follows the saved history instead of the canon list, like any other change of Kage. */
+  function keepHokage(X){
+    if(S.rank==='kage'||whDiverged(KON)||!X.alive(MI))return;
+    p4ensure(S);var w=whStart(S,KON,62,null),seat=whSeatFor(KON,62,{id:MI,n:'Minato Namikaze'},4),cur=w.line[w.line.length-1];
+    if(!cur||cur.id!==MI)return void delete S.wh.vil[KON];
+    cur.to=null;seat.since=cur.from;seat.until=82;w.seat=JSON.parse(JSON.stringify(seat));S.pol.seat=seat;S.pol.kage=seat.n;
+    WLEDGER.recordEvent({type:'leadership',summary:'Minato Namikaze remains Fourth Hokage.',village:KON,dedupKey:'kyuubi_fourth_stays'},{silent:true});}
+
+  /* the old one-screen event becomes the doorway into the crisis */
+  var ev=ST_EV.filter(function(e){return e.id==='kyuubi';})[0];
+  ev.pre=function(){var p=CRISIS.plan();return !!(p&&p.def.id==='kyuubi');};
+  ev.run=function(){delete S.arc.done.kyuubi;CRISIS.start('kyuubi');};
+
+  /* what people remember a year later depends on what the police were allowed to do */
+  var news=erNewsYear;erNewsYear=function(y){
+    if(y===63&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.attack']!=null){
+      return S.ledger.flags['kyuubi.uchiha_cleared']?'The Uchiha police are thanked in public for the night of the fox. The council thanks them rather briefly.':S.ledger.flags['kyuubi.attack']?news(y):null;}
+    return news(y);};
+
+  /* ---- consequence stories: only the ones this world calls for ever appear ---- */
+  var F=function(k){return {flag:'kyuubi.'+k};},not=function(r){return {not:r};};
+  function c(id,label,next,text,o){return Object.assign({id:id,label:label,nextScene:next,passText:text},o||{});}
+  if(window._QUESTS_API&&window._QUESTS_API.registerConsequences)window._QUESTS_API.registerConsequences('after_kyuubi',[
+    {id:'AFT-KYU-CHAIR',title:'The Hat on the Table',storyActor:HI,storyName:'Hiruzen Sarutobi',village:KON,landmark:'Hokage office',yearMin:62,yearMax:65,when:{all:[F('attack'),not(F('minato_alive')),F('hiruzen_alive')]},waitReason:'This story belongs to another history.',
+      premise:'The Fourth is dead. An old man looks at a hat he thought he had put down for good.',scenes:[
+        {id:'story_office',prompt:'The hat lies between you on the table. Hiruzen has not touched it. “I gave this away once,” he says. “I was so pleased with my choice.” There is a crib in the corner of the office. The council wants it moved.',choices:[
+          c('listen','Ask what Minato was like as a student','story_child','He tells you about a boy who failed the same exercise nineteen times and thanked him after each one.',{relDelta:{[HI]:6}}),
+          c('duty','“The village needs somebody in that chair by noon.”','story_child','He laughs, briefly. “That is what I told Minato.”',{relDelta:{[HI]:3}})]},
+        {id:'story_child',prompt:'“They want his name kept secret, and the fox even more so. They say it will protect him.” He watches the child sleep. “What do you say?”',choices:[
+          c('truth','“Tell people what his parents did. Let them be ashamed to hate him.”',null,'He writes one line into the record of the night and seals it in his own hand. It is not enough. It is more than there was.',{flags:{'kyuubi.naruto_known':true},relDelta:{[HI]:8},rewards:{xp:240,qc:4,rep:4}}),
+          c('secret','“Keep the secret. But have someone look in on him.”',null,'“Someone,” he repeats, and looks at you until you understand that you have just volunteered.',{flags:{'kyuubi.naruto_watched':true},relDelta:{[HI]:10},rewards:{xp:260,qc:4,ryo:400}})]}]},
+    {id:'AFT-KYU-DAWN',title:'The Hokage Who Came Home',storyActor:MI,storyName:'Minato Namikaze',village:KON,landmark:'Hokage office',yearMin:62,yearMax:66,when:F('minato_alive'),waitReason:'This story belongs to another history.',
+      premise:'Minato is alive, and is not sure what he owes the village for it.',scenes:[
+        {id:'story_roof',prompt:'You find Minato on the office roof with a list of names in his lap. “I keep working out what I could have done with one more minute,” he says. “I am told that is not a useful exercise.”',choices:[
+          c('names','Read the list with him','story_mask','You read it aloud, all of it. It takes until the lamps are lit.',{relDelta:{[MI]:8}}),
+          c('home','“Go home. Your son is awake at this hour.”','story_mask','He looks at the sky, then at you. “He is always awake at this hour.”',{relDelta:{[MI]:6}})]},
+        {id:'story_mask',prompt:'“The masked man knew when, and where,” he says. “Very few people did. I can look for him quietly, or I can tell the village there is somebody to look for.”',choices:[
+          c('quiet','“Quietly. Someone close to you talked.”',null,'He gives you a kunai with three prongs. It is not a present. It means he will come when you throw it.',{flags:{'kyuubi.mask_hunt_secret':true},relDelta:{[MI]:10},rewards:{xp:300,qc:5}}),
+          c('open','“Tell them. Rumours will choose a culprit if you don’t.”',null,'The notice goes up the next morning. By the evening people have stopped looking at each other quite so hard.',{flags:{'kyuubi.mask_hunt_public':true,'kyuubi.uchiha_cleared':true,'kyuubi.uchiha_blamed':false},relDelta:{[MI]:8,[FU]:6},rewards:{xp:280,qc:4,rep:5}})]}]},
+    {id:'AFT-KYU-MAP',title:'A Line on the Map',storyActor:FU,storyName:'Fugaku Uchiha',village:KON,landmark:'Uchiha district',yearMin:62,yearMax:66,when:F('uchiha_blamed'),waitReason:'This story belongs to another history.',
+      premise:'The council has drawn a new home for the Uchiha at the edge of the village.',scenes:[
+        {id:'story_map',prompt:'Fugaku unrolls the rebuilding plan. The new Uchiha district is a neat square, far from everything, with a wall around it. “For our comfort,” he reads. His voice is quite level.',choices:[
+          c('anger','“You were ordered to stay back. Say so out loud.”','story_vote','“With what proof? I handed the order back, as one does.”',{relDelta:{[FU]:6}}),
+          c('ask','Ask what his officers are saying','story_vote','“The young ones say it more loudly every evening. I have stopped telling them to be quiet.”',{relDelta:{[FU]:4}})]},
+        {id:'story_vote',prompt:'The plan is approved tomorrow. There is one hour in which people may speak.',choices:[
+          c('speak','Speak for them in front of everyone',null,'You say what the order said and who signed it. Homura looks at the table. The square on the map loses its wall.',{check:{stat:'intelligence',dc:48},failText:'You speak well. They thank you for your contribution and vote.',flags:{'kyuubi.uchiha_cleared':true,'kyuubi.uchiha_blamed':false},failFlags:{'kyuubi.spoke_for_uchiha':true},relDelta:{[FU]:12},rewards:{xp:300,qc:5,rep:3}}),
+          c('help','Help them carry their houses, one box at a time',null,'It takes nine days. On the last evening someone puts a cup of tea in your hand without asking whose friend you are.',{flags:{'kyuubi.helped_uchiha_move':true},relDelta:{[FU]:10},rewards:{xp:240,qc:4}})]}]},
+    {id:'AFT-KYU-RAMEN',title:'Things a Mother Knows',storyActor:KU,storyName:'Kushina Uzumaki',village:KON,landmark:'The Uzumaki house',yearMin:63,yearMax:70,when:F('kushina_alive'),waitReason:'This story belongs to another history.',
+      premise:'Kushina has a list of things she once thought she would only have a minute to say.',scenes:[
+        {id:'story_list',prompt:'Kushina is chasing a very small, very fast child around the kitchen. “I had it all ready, ya know. Eat your vegetables. Make friends. Don’t borrow money.” She catches him by the shirt. “Now I have to say it every single day.”',choices:[
+          c('cook','Take over the cooking','story_seal','“Who taught you to cut leeks? An enemy?”',{relDelta:{[KU]:6}}),
+          c('catch','Help catch the child','story_seal','He bites you. She is very proud and tries to hide it.',{relDelta:{[KU]:6}})]},
+        {id:'story_seal',prompt:'When the house is quiet she grows serious. “What my family knew about seals ends with me. I want to teach it to somebody before I need it again.”',choices:[
+          c('learn','Ask her to teach you',null,'You draw the same spiral four hundred times. She burns three hundred and ninety-nine of them.',{flags:{'kyuubi.kushina_pupil':true},relDelta:{[KU]:10},rewards:{xp:320,qc:4,tech:'st_uzumaki_seal_basics'}}),
+          c('write','Help her write it down for her son',null,'It becomes a book with a great deal of shouting in the margins.',{flags:{'kyuubi.uzumaki_book':true},relDelta:{[KU]:12},rewards:{xp:280,qc:5}})]}]}
+  ]);
+  CRISIS.install();
+})();

@@ -4,7 +4,8 @@
    dynamic mid-quest awakenings (AWK-01), World Map scroll markers & mobile Journal UI. */
 (function(){
   var Q_VER = 2;
-  const retired=id=>!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|10)$/.test(id.slice(k.length+1)));
+  // Consequence stories: authored follow-ups that exist only when a recorded world fact calls for them.
+  const retired=id=>!/^AFT-/.test(id)&&!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|10)$/.test(id.slice(k.length+1)));
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -448,6 +449,18 @@
     }
   }
 
+  function registerConsequences(key,quests){
+    for(const d of quests){
+      if(!/^AFT-/.test(d.id)||!d.when||!d.storyActor||!d.scenes?.length)throw new Error('Invalid consequence quest '+d.id);
+      const ids=new Set(d.scenes.map(x=>x.id));
+      for(const sc of d.scenes)for(const c of sc.choices)for(const next of [c.nextScene,c.failScene])
+        if(next&&!ids.has(next))throw new Error('Missing scene '+next+' in '+d.id);
+    }
+    PACK_CACHE[key]={quests:quests.map(d=>({category:'character_arc',step:1,totalSteps:1,minAge:7,consequence:true,arcId:d.id,
+      portrait:d.storyActor,actors:[{charId:d.storyActor,required:true}],...d}))};
+    questIndex=null;
+  }
+
   function allQuests(){
     var out = [], seen = {};
     Object.keys(PACK_CACHE).forEach(function(k){
@@ -475,9 +488,11 @@
     const n=s.npc?.[key]||{},flags=s.quests?.flags||{};
     const year=(s.by??62)+(s.age||0);
     const seen=ids.some(k=>{const p=s.npc?.[k];return p?.mt? p.mt.how!=='your village'&&(p.mt.y==null||p.mt.y<=year):!!p?.met});
-    return {key,age:questCharacterAge(id,year),teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+    const wl=window.WLEDGER,status=wl?.actorStatus&&typeof S!=='undefined'&&s===S?wl.actorStatus(id,s).state:'';
+    const facets=wl?.relation?wl.relation(key,s):{};
+    return {...facets,key,age:questCharacterAge(id,year),teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
       dead:kin?.alive===false||ids.some(k=>s.hx?.dead?.[k]!=null||isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
-      away:ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
+      away:status==='captive'||status==='missing'||ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
   }
   function matches(rule,s){
@@ -713,6 +728,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(def&&retired(def.id))return {ok:false,status:'locked',reason:'Retired story.'};
+    if(s?.crisis?.active)return {ok:false,status:'locked',reason:'Not during the crisis.'};
     if(!def || !s || !q) return { ok: false, reason: 'No active life.' };
     if(q.active[def.id]) return { ok: false, status: 'active', reason: 'Already active.' };
     if(def.id==='PTQ-01'&&!q.resolved[def.id]){
@@ -1025,6 +1041,7 @@
     var def = getQuest(questId);
     var act = q && q.active[questId];
     if(!def || !act) return { ok: false, reason: 'Quest not active.' };
+    if(s?.crisis?.active)return {ok:false,reason:'Not during the crisis.'};
     var scene=liveScene(def,act,s);
     if(scene?.reason)return {ok:false,reason:scene.reason};
     if(!scene) return { ok: false, reason: 'Scene missing.' };
@@ -1078,7 +1095,10 @@
 
     var flagsToSet = passed ? ch.flags : (ch.failFlags || ch.flags);
     if(flagsToSet){
-      Object.keys(flagsToSet).forEach(function(fk){ q.flags[fk] = flagsToSet[fk]; });
+      Object.keys(flagsToSet).forEach(function(fk){
+        q.flags[fk] = flagsToSet[fk];
+        if(s.ledger?.flags&&Object.hasOwn(s.ledger.flags,fk))s.ledger.flags[fk]=flagsToSet[fk]; // a recorded world fact has one value
+      });
     }
     function rememberSurvivor(id){
       const actor=actorInfo(id,s);
@@ -1469,6 +1489,7 @@
     const groups=new Map();
     for(const d of list){
       if(d.category!=='character_arc'||!d.arcId)continue;
+      if(d.consequence&&!q.active[d.id]&&!q.resolved[d.id]&&!questEligibility(d,S).ok)continue;
       if(!groups.has(d.arcId))groups.set(d.arcId,[]);
       groups.get(d.arcId).push(d);
     }
@@ -1815,6 +1836,7 @@
     loadAllForCurrentEra: loadAllForCurrentEra,
     loadAllPacks: function(){ return Promise.all(Object.keys(PACK_URLS).map(loadPack)).then(function(){ return { count: allQuests().length, packs: Object.keys(PACK_CACHE) }; }); },
     registerPack: registerPack,
+    registerConsequences,
     getPack: function(k){ return PACK_CACHE[k] || null; },
     allQuests: allQuests,
     getQuest: getQuest,

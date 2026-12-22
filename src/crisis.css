@@ -1,0 +1,30 @@
+/* ---------- Historical crisis dashboard (v0.5.186) ---------- */
+body.cr-on #tabs,body.cr-on #tabs2{visibility:hidden}
+body.cr-on #hd-quests,body.cr-on #hd-map,body.cr-on #xpbox,body.cr-on .journal-links{display:none}
+html body.cr-on #yearbar .yb-t{display:none!important}
+body.cr-on .mn-it:not(#m-chron,#m-slots,#m-auto,#m-new,#m-tree,#m-grave,#m-jgal,#shindai-appearance-entry){display:none}
+body.cr-on .mn-sec:not(:has(#m-chron,#m-slots,#m-auto,#m-new,#m-tree,#m-grave,#m-jgal,#shindai-appearance-entry)){display:none}
+.cr h3{margin:16px 0 8px}
+.cr-h{border-left:4px solid var(--accent);background:var(--card);border-radius:12px;padding:12px 14px}
+html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;font-size:20px;line-height:1.2}
+.cr-h p{margin:0 0 10px;line-height:1.45}
+.cr small{color:var(--muted)}
+.cr-c{display:flex;gap:3px;margin-bottom:6px}
+.cr-c i{flex:1;height:8px;border-radius:2px;background:var(--border)}
+.cr-c i.on{background:var(--muted)}
+.cr-c i.now{background:var(--accent)}
+.cr-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin:12px 2px 0}
+.cr-m{font-size:13px}
+.cr-m span{float:left}.cr-m b{float:right}.cr-m .tr{clear:both;height:7px;margin-top:3px;border-radius:4px;overflow:hidden;background:var(--track,#0008)}
+.cr-m .fi{height:100%;border-radius:4px;transition:width .3s}
+.cr-r small,.cr-a small,.cr-x small{display:block;line-height:1.35}
+.cr-i{font-size:22px;flex:0 0 28px;text-align:center}
+.cr-x summary{cursor:pointer;min-height:24px}
+.cr-x div{padding:8px 0;border-top:1px solid var(--border)}
+.cr-as{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cr-a{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:7px;min-width:0}
+.cr-a img,.cr-a>i{flex:0 0 40px;width:40px;height:48px;border-radius:6px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}
+.cr-a.out{opacity:.6}.cr-a.out img{filter:grayscale(1)}
+.cr-l p{margin:0;padding:6px 0;border-top:1px solid var(--border);line-height:1.45;font-size:14px}
+.cr-l .bad{color:var(--bad)}.cr-l .you{font-weight:600}.cr-l .ph{color:var(--gold)}
+.cr-p{line-height:1.5;margin:0 0 10px}

@@ -1,0 +1,270 @@
+/* ---------- crisis.js (v0.5.186): Historical Event Engine ----------
+   A major event freezes the annual clock and runs on its own action clock. While the player follows one route, every other actor keeps
+   acting; when the clock runs out (or the event is settled early) the outcome is computed from what actually happened.
+
+   An event is registered with CRISIS.register(def); see crisis-kyuubi.js for a full one.
+     def.id, title, village, year, len (ticks), phases [{from,n,x}], clock(t)
+     def.check()              null | {run:1} | {title,prevented:text,apply(X)}
+     def.actors [{id,n,role,doing(X)}], def.meters {key:{n,v,good,hide(X)}}
+     def.begin(X), def.tick(t,X), def.over(X) (settled early?), def.resolve(X) -> {id,title,text[]}
+     def.routes [{id,i,t,place,from,to,why(X),stages:[{x,ch:[choice]}]}]
+     choice {id,t,why(X),stat,dc,fight,ok(X)->text,bad(X)->text,final,excl}
+   State: S.crisis={active:A|null,past:{id:record}}
+     A={id,y,t,rng,m,f,st:{actor:{hurt}},prog:{route:n},cur,pts,log,pend,took:{group:choice}}
+   All rolls use the event's own saved random state, so reloading cannot reroll a result. */
+var CRISIS=(function(){
+  'use strict';
+  var DEFS={};
+  function store(s){s=s||S;if(!s)return null;if(!s.crisis||typeof s.crisis!=='object')s.crisis={};var c=s.crisis;
+    if(!c.past||typeof c.past!=='object')c.past={};
+    if(c.active&&(typeof c.active!=='object'||!DEFS[c.active.id]))c.active=null;
+    return c;}
+  function active(){var c=S&&S.crisis&&store(S);return c&&S.alive?c.active||null:null;}
+  function manual(){return !HEADLESS||!!window.SL_CRISIS_MANUAL;}
+  function call(v,X){return typeof v==='function'?v(X):v;}
+  function roll(A){A.rng=(A.rng+0x6D2B79F5)|0;var t=Math.imul(A.rng^A.rng>>>15,1|A.rng);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;}
+
+  /* ---- what the player can bring ---- */
+  var SKILL={seal:/\bseal|sealing|barrier|fūin|fuin/i,medic:/medical|mystic palm|heal|mending|life force/i,swift:/flicker|swift|vanish/i,space:/thunder god|raijin/i,sense:/sens(e|ing|ory)|byakugan|mind.?s eye/i,summon:/summon/i,earth:/earth|mud|stone wall/i};
+  function skill(k){
+    if(!S)return false;
+    if(k==='space'&&S.learned&&(S.learned.sg_ftg_core||S.learned.ptq_hiraishin))return true;
+    if(k==='sense'&&(hasKG('kg_byakugan')||hasKG('kg_sharingan')||hasKG('kg_kurama_vision')))return true;
+    return Object.keys(S.learned||{}).some(function(id){var n=findNode(id);if(!n)return false;
+      return SKILL[k].test(n.name||'')||(n.technique_ids||[]).some(function(t){var q=D.techs[t];return q&&(SKILL[k].test(q.n)||(k==='medic'&&q.g==='hea'));});});
+  }
+  function ctx(def,A){
+    var X={A:A,m:A.m,f:A.f,t:A.t,year:A.y,skill:skill,rank:RANK_IDX[S.rank]||0,
+      post:function(p){return (S.posts||[]).indexOf(p)>=0;},
+      bond:function(id){return S.npc&&S.npc[id]?Number(S.npc[id].rel)||0:0;},
+      // up = alive, free and not hurt tonight. Everyone asks this same question.
+      up:function(id){return !A.st[id]&&WLEDGER.actorStatus(id).available;},
+      alive:function(id){return WLEDGER.actorStatus(id).state!=='dead'&&WLEDGER.actorStatus(id).state!=='unborn';},
+      name:function(id){return CHAR[id]?CHAR[id].name:id;},
+      add:function(k,d){A.m[k]=clamp(A.m[k]+d,0,100);},
+      say:function(text,cls){A.log.push({t:A.t,x:text,c:cls||''});if(A.log.length>60)A.log.shift();},
+      roll:function(){return roll(A);},
+      hurtActor:function(id,why){if(!X.up(id))return false;A.st[id]={hurt:1,why:why};X.say('🩹 '+why,'bad');return true;},
+      wound:function(n){S.health=clamp(S.health-n,1,100);},
+      pts:function(n){A.pts+=n;},
+      relate:function(id,d,mem){if(X.alive(id)){met(id,def);WLEDGER.relate(id,d,mem);}}
+    };
+    return X;}
+  function met(id,def){if(!CHAR[id])return;var n=npc(id);n.met=n.met||1;if(!n.mt||n.mt.how==='your village')n.mt={how:def.met||def.title,y:curYear()};}
+
+  /* ---- lifecycle ---- */
+  function plan(){ // which registered event, if any, belongs to this year of this life
+    if(!S||!S.alive||active())return null;
+    var past=store().past,y=curYear();
+    for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||d.village!==S.village)continue;var c=d.check();if(c)return {def:d,c:c};}
+    return null;}
+  function start(id){
+    var p=plan();if(!p||(id&&p.def.id!==id))return false;
+    var def=p.def,A={id:def.id,y:curYear(),t:0,rng:Math.floor(R()*2147483647)|0,m:{},f:{},st:{},prog:{},took:{},cur:null,pts:0,log:[],pend:null};
+    Object.keys(def.meters).forEach(function(k){A.m[k]=def.meters[k].v;});
+    var X=ctx(def,A);
+    if(p.c.prevented){
+      p.c.apply(X);store().past[def.id]={y:A.y,end:'prevented',title:p.c.title,text:[p.c.prevented],pts:0};
+      log(p.c.prevented,'good');WLEDGER.recordEvent({type:'crisis',summary:p.c.title+'. '+p.c.prevented,village:def.village,dedupKey:'crisis_'+def.id,meta:{end:'prevented'}},{silent:true});
+      if(!HEADLESS)queueModal({title:p.c.title,tag:'Your choices changed history',text:p.c.prevented,choices:[{text:'Continue'}]});
+      save();return true;}
+    store().active=A;def.begin(X);
+    log(def.logStart,'info');
+    if(manual()){if(!HEADLESS)queueModal({title:def.title,tag:'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:'Face the night'}]});save();}
+    else autoplay();
+    return true;}
+  function tick(def,A){ // one step of the internal clock: simultaneous events happen exactly once
+    def.tick(A.t,ctx(def,A));A.t++;
+    var ph=def.phases.filter(function(p){return p.from===A.t;})[0];
+    if(ph&&!def.over(ctx(def,A)))A.log.push({t:A.t,x:'— '+ph.n+' —',c:'ph'});
+    if(A.t>=def.len||def.over(ctx(def,A)))finish(def,A);
+    save();}
+  function spend(def,A,n){while(n-->0&&store().active===A)tick(def,A);}
+  function finish(def,A){
+    var c=store();if(c.active!==A)return;c.active=null;
+    var X=ctx(def,A),o=def.resolve(X);
+    Object.keys(A.st).forEach(function(id){WLEDGER.setStatus(id,'injured',{until:A.y,why:A.st[id].why});});
+    var rec={y:A.y,end:o.id,title:o.title,text:o.text,pts:A.pts,routes:Object.keys(A.prog)};c.past[def.id]=rec;
+    if(S.alive&&!A.absent){rec.rw=reward(def,A);}
+    o.text.forEach(function(t){log(t,'info');});
+    WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id,meta:{end:o.id,contribution:A.pts}},{silent:true});
+    if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
+    save();
+    if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
+  }
+  function reward(def,A){ // paid for contribution, not attendance; the past record makes it once per life
+    var p=A.pts,r={xp:80+p*45,rep:Math.round(p*1.5),qc:Math.min(12,Math.floor(p/2)),ryo:p*120};
+    if(p<=0)r={xp:40,rep:0,qc:0,ryo:0};
+    S.rep=(S.rep||0)+r.rep;S.ryo=(S.ryo||0)+r.ryo;S.qCredits=(S.qCredits||0)+r.qc;
+    if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+Math.min(12,p),0,100);
+    if(p>=12&&def.honor){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(def.honor)<0)S.titles.push(def.honor);r.honor=def.honor;}
+    gainXP(r.xp,def.title);return r;}
+  function abandon(){ // the player died mid-event: the world still finishes the night without them
+    var c=S&&store(),A=c&&c.active;if(!A)return;A.pend=null;A.absent=1;var def=DEFS[A.id],g=0;
+    while(c.active===A&&g++<50)tick(def,A);}
+
+  /* ---- routes ---- */
+  function travel(A,r){return A.cur&&A.cur!==r.id&&!(skill('swift')||skill('space'))?1:0;}
+  function routes(){
+    var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A);
+    return def.routes.map(function(r){
+      var i=A.prog[r.id]||0,done=i>=r.stages.length,why='',tr=travel(A,r),st='open';
+      if(done){st='done';why='You have done what you could here.';}
+      else if(A.t+tr>=r.to){st='missed';why=A.t<r.to?'You could not get there in time.':'Too late. This moment has passed.';}
+      else if(A.t<r.from){st='later';why='From '+def.clock(r.from)+'.';}
+      else {why=r.why?r.why(X)||'':'';if(why)st='locked';}
+      return {r:r,id:r.id,st:st,why:why,stage:i,travel:tr,left:r.to-A.t};});}
+  function choices(id){
+    var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!e)return [];
+    return e.r.stages[e.stage].ch.map(function(c){
+      var why=c.excl&&A.took[c.excl]?'You already chose another way.':c.why?c.why(X)||'':'';
+      return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c):null};});}
+  function odds(c){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-c.dc)/60,0.08,0.95);}
+  function oddsWord(p){return p>=0.8?'very likely':p>=0.6?'likely':p>=0.4?'even odds':p>=0.2?'risky':'desperate';}
+  function wait(){var A=active();if(!A||A.pend)return false;var def=DEFS[A.id];A.log.push({t:A.t,x:'You help where you stand: carrying the wounded, passing messages, digging.',c:'you'});
+    A.aid=(A.aid||0)+1;if(A.aid<=2)A.pts++;tick(def,A);return true;}
+  function choose(rid,cid,result){ // result: only for headless callers that decide a fight themselves
+    var A=active();if(!A||A.pend)return {ok:false,reason:'Finish the fight first.'};
+    var def=DEFS[A.id],e=routes().filter(function(x){return x.id===rid;})[0];
+    if(!e||e.st!=='open')return {ok:false,reason:e?e.why:'Unknown objective.'};
+    var c=choices(rid).filter(function(x){return x.id===cid;})[0];
+    if(!c||!c.ok)return {ok:false,reason:c?c.why:'Unknown choice.'};
+    if(e.travel){ // the road there costs time, and the night does not wait
+      A.log.push({t:A.t,x:'You run for '+e.r.place+'.',c:'you'});A.cur=rid;spend(def,A,e.travel);
+      if(store().active!==A)return {ok:true,over:true,text:'The night was decided before you arrived.'};
+      e=routes().filter(function(x){return x.id===rid;})[0];c=choices(rid).filter(function(x){return x.id===cid;})[0];
+      if(e.st!=='open'||!c||!c.ok){save();return {ok:true,moved:true,text:'By the time you arrive the situation has changed. '+(e.why||(c&&c.why)||'')};}
+    }
+    A.cur=rid;
+    if(c.c.fight){
+      A.pend={r:rid,c:cid};save();
+      if(!HEADLESS)return fightNow();
+      return settle(result||(roll(A)<fightOdds(c.c.fight)?'win':'lose'));}
+    var pass=c.odds==null||roll(A)<c.odds;
+    return apply(def,A,e.r,c.c,pass);}
+  function fightOdds(f){return clamp(0.5+(S.level-(f.lv||60))/60,0.05,0.9);}
+  function fightNow(){
+    var A=active(),p=A&&A.pend;if(!p)return {ok:false};
+    var c=findChoice(p),f=c.fight,en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
+    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,onEnd:function(r){var o=settle(r);if(o.ok)queueResult(o);}}});
+    return {ok:true,fight:true};}
+  function findChoice(p){var r=DEFS[active().id].routes.filter(function(x){return x.id===p.r;})[0],out=null;
+    r.stages.forEach(function(s){s.ch.forEach(function(c){if(c.id===p.c)out=c;});});return out;}
+  function settle(res){ // a pending fight is settled once, whatever happened in between
+    var A=active();if(!A||!A.pend)return {ok:false};
+    var def=DEFS[A.id],p=A.pend,c=findChoice(p),r=def.routes.filter(function(x){return x.id===p.r;})[0];A.pend=null;
+    return apply(def,A,r,c,res==='win');}
+  function apply(def,A,r,c,pass){
+    var X=ctx(def,A);if(c.excl)A.took[c.excl]=c.id;
+    var text=call(pass?c.ok:(c.bad||c.ok),X);
+    A.prog[r.id]=c.final?r.stages.length:(A.prog[r.id]||0)+1;
+    A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
+    tick(def,A);
+    return {ok:true,pass:pass,text:text,over:store().active!==A};}
+  function autoplay(){ // headless lives: wander through the night with random but legal choices
+    var g=0,A=active();
+    while(A&&active()===A&&g++<60){
+      var open=routes().filter(function(x){return x.st==='open';}),r=open.length&&R()<0.85?pickA(open):null;
+      var ch=r?choices(r.id).filter(function(c){return c.ok;}):[];
+      if(ch.length)choose(r.id,pickA(ch).id);else wait();
+      if(!S.alive)abandon();}}
+
+  /* ---- the dashboard replaces the main screen while the event is active ---- */
+  function meterHTML(k,d,v){var c=(d.good?v:100-v)>=60?'var(--good)':(d.good?v:100-v)>=30?'var(--gold)':'var(--bad)';
+    return '<div class="cr-m"><span>'+esc(d.n)+'</span><b>'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+Math.round(v)+'%;background:'+c+'"></div></div></div>';}
+  function face(id){var u=null;try{u=window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<i>忍</i>';}
+  function actorsHTML(def,A,X){
+    return def.actors.filter(function(a){return WLEDGER.actorStatus(a.id).exists;}).map(function(a){
+      var ws=WLEDGER.actorStatus(a.id),hurt=A.st[a.id],up=!hurt&&ws.available;
+      return '<div class="cr-a'+(up?'':' out')+'">'+face(a.id)+'<div><b>'+esc(a.n)+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
+  function html(){
+    var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();
+    var h='<section class="cr" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
+      '<div class="cr-c" role="img" aria-label="'+(def.len-A.t)+' of '+def.len+' moments left">'+Array.from({length:def.len},function(_,i){return '<i class="'+(i<A.t?'on':i===A.t?'now':'')+'"></i>';}).join('')+'</div>'+
+      '<small>'+esc(def.clock(A.t))+' · '+(def.len-A.t)+' moment'+(def.len-A.t===1?'':'s')+' left before this is decided</small></div>';
+    h+='<div class="cr-ms">'+Object.keys(def.meters).filter(function(k){return !def.meters[k].hide||!def.meters[k].hide(X);}).map(function(k){return meterHTML(k,def.meters[k],A.m[k]);}).join('')+'</div>';
+    if(A.pend)h+='<button class="btn pri" data-cr="fight">⚔️ The fight is not over. Go back in</button>';
+    else{
+      h+='<h3>What will you do?</h3>'+L.filter(function(x){return x.st==='open';}).map(function(x){
+        return '<button class="btn cr-r" data-cr="go" data-r="'+x.id+'"><span class="cr-i">'+x.r.i+'</span><div class="grow">'+esc(x.r.t)+(A.cur===x.id?' <span class="chip ok">You are here</span>':'')+'<small>'+esc(x.r.place)+' · '+(1+x.travel)+' moment'+(x.travel?'s, including the road':'')+(x.left<=2?' · closing soon':'')+'</small></div></button>';}).join('')+
+        '<button class="btn cr-r" data-cr="wait"><span class="cr-i">🤲</span><div class="grow">Help where you stand<small>1 moment · small but useful</small></div></button>';
+      var rest=L.filter(function(x){return x.st!=='open'&&!(x.r.secret&&x.st==='locked');});
+      if(rest.length)h+='<details class="card cr-x"><summary>Other objectives ('+rest.length+')</summary>'+rest.map(function(x){return '<div><b>'+x.r.i+' '+esc(x.r.t)+'</b><small>'+esc(x.why)+'</small></div>';}).join('')+'</details>';
+    }
+    h+='<h3>Meanwhile</h3><div class="cr-as">'+actorsHTML(def,A,X)+'</div>';
+    h+='<h3>The night so far</h3><div class="cr-l" aria-live="polite">'+A.log.slice().reverse().slice(0,24).map(function(e){return '<p class="'+(e.c||'')+'"><small>'+esc(def.clock(e.t))+'</small> '+esc(e.x)+'</p>';}).join('')+'</div></section>';
+    return h;}
+  function aftermathHTML(rec){
+    var r=rec.rw||{};
+    return rec.text.map(function(t){return '<p class="cr-p">'+esc(t)+'</p>';}).join('')+(rec.rw?'<div class="card"><b>Your part in it: '+rec.pts+'</b><div class="muted">+'+r.xp+' XP'+(r.rep?' · +'+r.rep+' reputation':'')+(r.ryo?' · +'+fmt(r.ryo)+' ryō':'')+(r.qc?' · +'+r.qc+' quest credits':'')+(r.honor?' · title: '+esc(r.honor):'')+'</div></div>':'');}
+  function queueResult(o){queueModal({title:o.moved?'Too late':o.pass===false?'It goes wrong':'It is done',text:o.text,choices:[{text:'Continue'}]});}
+  function openRoute(id){
+    var A=active(),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!A||!e)return;
+    var st=e.r.stages[e.stage],X=ctx(DEFS[A.id],A);
+    var ch=choices(id).map(function(c){
+      return {text:(c.ok?'':'🔒 ')+c.c.t+(c.ok?(c.odds!=null?' ('+oddsWord(c.odds)+')':c.c.fight?' (fight)':''):' · '+c.why)+(c.ok&&(c.c.excl||c.c.final)?' · cannot be undone':''),
+        fn:function(){if(!c.ok){toast(c.why);openRoute(id);return;}var o=choose(id,c.id);if(o.ok&&!o.fight)queueResult(o);else if(!o.ok)toast(o.reason);}};});
+    ch.push({text:'← Decide otherwise'});
+    queueModal({title:e.r.i+' '+e.r.t,tag:e.r.place+(e.travel?' · the road costs 1 moment':''),text:call(st.x,X),choices:ch});}
+
+  /* ---- world chronicle: what the world remembers, beside the personal life log ---- */
+  var CHRON={crisis:'⛩️',death:'🕯️',canon_death_averted:'✨',war_massacre:'🔥',territory_claim:'🗺️',defection:'🩸',amnesty:'🕊️',treaty:'📜',leadership:'🏛️'};
+  function chronicle(){
+    var L=WLEDGER.eventsFor({}).filter(function(e){return CHRON[e.type]&&e.summary;}).slice().sort(function(a,b){return b.year-a.year||b.seq-a.seq;}).slice(0,120),y=null;
+    var h=L.map(function(e){var hd=e.year!==y?'<h3>Year '+esc(e.year)+'</h3>':'';y=e.year;return hd+'<div class="card">'+CHRON[e.type]+' '+esc(e.summary)+'</div>';}).join('');
+    queueModal({title:'📖 World chronicle',html:h||'<div class="muted">Nothing the world will remember has happened in this life yet.</div>',choices:[{text:'Close'}]});}
+
+  /* ---- wiring ---- */
+  function onClick(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-cr]'):null;
+    if(t&&active()&&!modalOn){var a=t.getAttribute('data-cr');
+      if(a==='go')openRoute(t.getAttribute('data-r'));else if(a==='wait'){wait();render();}else if(a==='fight')fightNow();
+      e.stopPropagation();return;}
+  }
+  var SAFE='#modal,#create,#m-close,#mn-x,#m-new,#m-tree,#m-grave,#m-jgal,#m-auto,#m-chron,#m-slots,#shindai-appearance-entry,#jgal,dialog,.cr-x,[data-cr]';
+  function guard(e){ // everything that belongs to ordinary years waits until the event is over
+    if(!active()||!e.target||!e.target.closest)return;
+    if(e.target.closest(SAFE)||e.target.id==='menu'||e.target.closest('#menu-btn'))return;
+    if(e.target.closest('button,[data-a],a,canvas')){e.stopPropagation();e.preventDefault();toast('Not now. The crisis comes first.');}
+  }
+  function install(){
+    var ye=yearEvents;yearEvents=function(){ // the canon headline must not announce an outcome the player is about to decide
+      var p=plan();if(!p)return ye.apply(this,arguments);
+      var all=CANON_EV;CANON_EV=all.filter(function(x){return !(x.y===p.def.year&&x.v===p.def.village);});
+      try{return ye.apply(this,arguments);}finally{CANON_EV=all;}};
+    var au=ageUp;ageUp=function(){
+      if(active()){toast('Time is frozen until the crisis is over.');if(!modalOn)render();return;}
+      return au.apply(this,arguments);};
+    var gates={useAction:useAction,useTrain:useTrain,useRel:useRel};
+    useAction=function(){return active()?(toast('Not during the crisis.'),false):gates.useAction.apply(this,arguments);};
+    useTrain=function(){return active()?(toast('Not during the crisis.'),false):gates.useTrain.apply(this,arguments);};
+    useRel=function(){return active()?(toast('Not during the crisis.'),false):gates.useRel.apply(this,arguments);};
+    var dd=die;die=function(){if(S&&S.alive&&S.crisis&&S.crisis.active)abandon();return dd.apply(this,arguments);};
+    var rn=render;render=function(){
+      var m0=HEADLESS||!document.body||!document.body.classList?null:$('main'),at=m0&&document.body.classList.contains('cr-on')?m0.scrollTop:0;
+      var r=rn.apply(this,arguments);if(HEADLESS||!S)return r;var on=!!active();
+      if(document.body&&document.body.classList)document.body.classList.toggle('cr-on',on);
+      if(on){var m=$('main');m.className='';m.innerHTML=html();$('age-btn').innerHTML='⏳<br>'+(DEFS[S.crisis.active.id].len-S.crisis.active.t);m.scrollTop=at;}
+      return r;};
+    var mn=menu;menu=function(){var r=mn.apply(this,arguments),c=$('m-close');
+      if(S&&c&&c.insertAdjacentHTML&&!$('m-chron')){c.insertAdjacentHTML('beforebegin','<button class="btn" id="m-chron">📖 World chronicle</button>');
+        var b=$('m-chron');if(b)b.onclick=function(){$('menu').classList.remove('on');chronicle();};}
+      return r;};
+    var ca=continueAs;continueAs=function(){ // the heir is born into the world the parent changed
+      var o=S,r=ca.apply(this,arguments);
+      if(r!==false&&S&&S!==o&&o){
+        S.crisis={active:null,past:JSON.parse(JSON.stringify((o.crisis&&o.crisis.past)||{}))};
+        S.saved=Object.assign({},o.saved,S.saved);
+        var L=WLEDGER.ensure(S),P=o.ledger||{};
+        L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
+        if(o.arc&&o.arc.prev){stS();S.arc.prev=Object.assign({},o.arc.prev,S.arc.prev);}
+        if(o.bj&&o.bj.st&&S.bj!==o.bj){var b=bjS();b.st=Object.assign({},JSON.parse(JSON.stringify(o.bj.st)),b.st);}
+        save();render();}
+      return r;};
+    try{famAPI.continueAs=continueAs;}catch(e){}
+    if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',guard,true);document.addEventListener('click',onClick);}
+  }
+  return {register:function(d){DEFS[d.id]=d;},defs:DEFS,ensure:store,active:active,plan:plan,start:start,routes:routes,choices:choices,choose:choose,wait:wait,
+    settle:settle,skill:skill,html:html,chronicle:chronicle,abandon:abandon,autoplay:autoplay,install:install,past:function(id){return S?store().past[id]||null:null;}};
+})();
+window.CRISIS=CRISIS;

@@ -2,6 +2,16 @@
 
 Status: product decisions recorded from the 62-question planning interview; not a claim that the features have shipped. The final round's single C was interpreted as applying to all seven questions, consistent with the earlier answers. Extraneous characters after completed rounds were ignored.
 
+## Progress
+
+| Stage | State | Notes |
+| --- | --- | --- |
+| 1 World Engine | Partly done (v0.5.186) | World flags, character status (dead, captive, missing, injured), relationship facets and promises live in `src/world-ledger.js`. Older systems do not all write to it yet. |
+| 2 Quest Engine 2.0 | Partly done (v0.5.186) | Consequence quests (`registerConsequences`) open and close with world flags. Existing questlines are not converted. |
+| 3 Historical Event Engine | Done for one event (v0.5.186) | `src/crisis.js`. Events are data plus rules; it has only been proven with the Nine-Tails. |
+| 4 Nine-Tails Event | Done (v0.5.186) | `src/crisis-kyuubi.js`. Lives outside Konoha and children under 6 keep the short canon version. |
+| 5 to 12 | Not started | |
+
 ## Release order
 
 Approved revised sequence:

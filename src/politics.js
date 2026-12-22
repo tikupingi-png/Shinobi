@@ -193,7 +193,7 @@ function whNextNum(v,old){ // number of the Kage after 'old'
   if(!n&&old)n=whOrdNum(old.t);
   if(!n)n=whCanonNum(v,curYear()-1)||whCanonNum(v,curYear());
   return (n||0)+1;}
-function whDead(st,y){if(!st||!st.id||st.player)return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
+function whDead(st,y){if(!st||!st.id||st.player)return false;if(S&&S.saved&&S.saved[st.id]!=null&&canonAlive(st.id,y))return false;var t=typeof TL!=='undefined'&&TL[st.id];return !!(t&&y>t[1]);}
 function whLine(v){var w=whGet(S,v);if(!w)return [];return w.line;}
 function whHistoryHTML(){
   if(!S||!whDiverged(S.village))return '';var v=S.village,L=whLine(v),y=curYear();

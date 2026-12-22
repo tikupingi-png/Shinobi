@@ -41,9 +41,9 @@ var ST_EV=[
 {id:'massacre',t:'The night of the Uchiha',y:[68,69],p:1,
  pre:function(){return stKonoha()&&S.age>=12&&!S.arc.prev[70]&&(S.clan==='clan_uchiha'||stRk()>=5||S.anbu);},
  run:function(){var uch=S.clan==='clan_uchiha',sh=stAlive('char_shisui_uchiha'),itr=stRel('char_itachi_uchiha'),shr=stRel('char_shisui_uchiha');
-  var talk=(S.level>=40&&(itr>=55||shr>=55))||(S.rep>=70&&stRk()>=5);
+  var talk=(S.level>=40&&(itr>=55||shr>=55))||(S.rep>=70&&stRk()>=5)||(stRk()>=3&&!!(S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.uchiha_cleared']));
   stModal('🌙 Whispers of a coup',(uch?'Your clan is planning a coup. ':'The Uchiha are planning a coup, and the elders are planning an answer. ')+'Itachi looks like a man carrying a terrible order.',[
-   {text:'🗣️ Mediate between the clan and the Hokage'+(talk?'':' (needs Lv 40 + a close bond with Itachi or Shisui, or great renown as Jōnin)'),fn:function(){
+   {text:'🗣️ Mediate between the clan and the Hokage'+(talk?'':' (needs Lv 40 + a close bond with Itachi or Shisui, great renown as Jōnin, or a clan cleared of blame for the Nine-Tails)'),fn:function(){
      if(talk&&R()<0.8){S.arc.prev[70]=1;['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);S.arc.f.uchihaSafe=1;S.rep+=12;stAddRel('char_itachi_uchiha',15);gainXP(500,'story');stOk('🌙 Your mediation works. The coup is called off and the Uchiha massacre never happens.');}
      else stOk('🌙 Nobody listens to you. The plans go on.','bad');}},
    sh?{text:'👁️ Help Shisui use Kotoamatsukami on the clan',fn:function(){stFight('👁️ Protect Shisui from Danzō',stEnemy('Danzō Shimura','char_danzo_shimura','S',-6),'S',function(){stSave('char_shisui_uchiha');stAddRel('char_shisui_uchiha',25);if(R()<0.6){S.arc.prev[70]=1;stSave('char_fugaku_uchiha');S.arc.f.uchihaSafe=1;stOk('👁️ Shisui keeps both eyes. His genjutsu turns the clan from the coup. The massacre never happens.');}else stOk('👁️ Shisui lives, but the clan cannot be turned.','info');},function(){stOk('👁️ Danzō takes Shisui’s eye. Shisui is lost.','bad');});}}:null,

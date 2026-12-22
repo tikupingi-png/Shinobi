@@ -30,7 +30,7 @@ function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
   if(y<=end)return 'soon';
   var alive=false;try{alive=canonAlive(id,end+1);}catch(e){}
   if(alive||(S.saved&&S.saved[id]!=null))return 'changed';
-  if(S.killed&&S.killed[id]!=null)return 'you';return 'canon';}
+  if(S.killed&&S.killed[id]!=null){var d=window.WLEDGER&&WLEDGER.getDeath(id);if(!d||!d.killer||d.killer==='player')return 'you';}return 'canon';}
 function ejCmModal(){var y=curYear(),L={soon:'⏳ Still to come',canon:'📜 Happened as in canon',changed:'✨ Changed in your world',you:'🩸 Your hand was in it'};
   var h='<div class="muted" style="margin-bottom:6px">The famous canon moments and what became of them in your world. You change them by being there: story events, era chapters and quests give you the chance.</div>';
   h+=EJ_CM.map(function(m,i){var st=ejStatus(m),nm=CHAR&&CHAR[m[1]]?CHAR[m[1]].name:'';

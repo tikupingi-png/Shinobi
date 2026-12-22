@@ -16,7 +16,9 @@ async function newLife(pg,name){await pg.evaluate(()=>localStorage.clear());awai
   await pg.fill('#c-name',name);await pg.selectOption('#c-clan','clan_hyuga');await pg.selectOption('#c-era','found');await pg.click('#c-go');await pg.waitForTimeout(250);await dismiss(pg);}
 const snap=pg=>pg.evaluate(()=>{const S=ShinobiLife.state(),w=S.wh&&S.wh.vil&&S.wh.vil[S.village];return {y:ShinobiLife.curYear(),alive:S.alive,gen:S.gen,rank:S.rank,seat:S.pol&&S.pol.seat||null,
   line:w?w.line.map(e=>({t:e.t,n:e.n,num:e.num,from:e.from,to:e.to,player:!!e.player})):null,log:S.log.map(e=>e.t),world:ShinobiLife.worldLines(ShinobiLife.curYear()),met:Object.keys(S.npc||{}).filter(k=>S.npc[k].mt),kids:S.kids.filter(k=>k.alive).map(k=>({id:k.id,age:k.age}))};});
-async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(60);const m=await dismiss(pg);const s=await snap(pg);s.modal=m;return s;}
+async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(60);const m=await dismiss(pg);
+  if(await pg.evaluate(()=>{let on=0;while(window.CRISIS&&CRISIS.active()){on=1;CRISIS.wait();}return on;}))m.push(...await dismiss(pg)); // v0.5.186: a crisis freezes the year; sit the night out so later years are still covered
+  const s=await snap(pg);s.modal=m;return s;}
 async function growToKage(pg){ // Jōnin with children, then Third Hokage at year 40
   await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=30;S.rank='jonin';S.level=40;S.rep=200;S.villageStanding=90;P4.ensure(S);ShinobiLife.fam.forceMarry(0);ShinobiLife.fam.birth();ShinobiLife.fam.birth();});
   for(let i=0;i<20;i++){await year(pg);const y=await pg.evaluate(()=>ShinobiLife.curYear());

@@ -52,6 +52,9 @@
     if (!L.vendettas || typeof L.vendettas !== 'object' || Array.isArray(L.vendettas)) L.vendettas = {};
     if (!L.reactions || typeof L.reactions !== 'object' || Array.isArray(L.reactions)) L.reactions = {};
     if (!L.factions || typeof L.factions !== 'object' || Array.isArray(L.factions)) L.factions = {};
+    ['flags', 'status', 'promises'].forEach(function(k){
+      if (!L[k] || typeof L[k] !== 'object' || Array.isArray(L[k])) L[k] = {};
+    });
     L.seq = Math.max(Number(L.seq) || 0, L.events.length);
     return L;
   }
@@ -1052,6 +1055,92 @@
     return true;
   }
 
+  /* ---------- World Engine (v0.5.186): one answer for "who is this person, and where do we stand?" ----------
+     L.flags     world facts quests can read with {flag:'world.x'}
+     L.status    {actorId:{st:'captive'|'missing'|'injured',until,why}}; an expired entry no longer applies
+     L.promises  {key:{to,text,year,state:'open'|'kept'|'broken'}}
+     S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories */
+  var WL_FACETS = ['trust', 'respect', 'loyalty', 'fear', 'rivalry', 'resentment'];
+  var WL_AWAY = { captive: 'Held captive', missing: 'Missing', injured: 'Recovering from injuries' };
+
+  function wlSetFlag(key, val, s){
+    var L = wlEnsure(s || S);
+    if (!L || !key) return false;
+    L.flags[key] = val === undefined ? true : val;
+    return true;
+  }
+
+  function wlSetStatus(id, st, opts, s){
+    s = s || S; opts = opts || {};
+    var L = wlEnsure(s);
+    if (!L || !id) return false;
+    if (!st || st === 'available'){ delete L.status[id]; return true; }
+    if (!WL_AWAY[st] || wlIsDead(id, null, s)) return false;
+    L.status[id] = { st: st, until: opts.until != null ? opts.until : null, why: opts.why || '', year: wlCurYear(s) };
+    return true;
+  }
+
+  function wlActorStatus(id, s, year){
+    s = s || S;
+    var y = year != null ? year : wlCurYear(s), n = s && s.npc && s.npc[id], L = s && s.ledger;
+    var life = typeof TL !== 'undefined' && TL ? TL[id] : null;
+    var out = { id: id, exists: !!life, age: life ? y - life[0] : null, state: 'available', reason: '' };
+    function is(st, reason){ out.state = st; out.reason = reason; }
+    if (life && y < life[0]) is('unborn', 'Not born yet');
+    else if (wlIsDead(id, y, s) || (life && typeof canonAlive === 'function' && s === S && !canonAlive(id, y))) is('dead', 'Deceased');
+    else {
+      var rec = L && L.status && L.status[id];
+      if (rec && rec.until != null && rec.until < y) rec = null;
+      if ((s.captives || []).some(function(p){ return p && !p.gone && (p.id === id || p.cid === id); }) || (n && n.captive)) is('captive', WL_AWAY.captive);
+      else if (n && n.missing) is('missing', WL_AWAY.missing);
+      else if (rec) is(rec.st, rec.why || WL_AWAY[rec.st]);
+    }
+    out.available = out.state === 'available';
+    return out;
+  }
+
+  function wlRelation(id, s){
+    s = s || S;
+    var n = (s && s.npc && s.npc[id]) || {}, out = { friendship: Number(n.rel) || 0 };
+    WL_FACETS.forEach(function(k){ out[k] = Number(n.bf && n.bf[k]) || 0; });
+    return out;
+  }
+
+  /* d: {friendship, trust, respect, ...}; memory: a sentence both of you remember */
+  function wlRelate(id, d, memory, s){
+    s = s || S;
+    if (!s || !id || wlIsDead(id, null, s)) return null;
+    s.npc = s.npc || {};
+    var n = s.npc[id] || (s.npc[id] = { rel: 0, st: '', met: 0 });
+    n.bf = n.bf || {};
+    if (d && d.friendship) n.rel = Math.max(-100, Math.min(100, (Number(n.rel) || 0) + d.friendship));
+    WL_FACETS.forEach(function(k){ if (d && d[k]) n.bf[k] = Math.max(0, Math.min(100, (n.bf[k] || 0) + d[k])); });
+    if (memory){
+      n.mem = Array.isArray(n.mem) ? n.mem : [];
+      n.mem.push({ y: wlCurYear(s), t: memory });
+      if (n.mem.length > 12) n.mem.shift();
+    }
+    return wlRelation(id, s);
+  }
+
+  function wlPromise(key, to, text, s){
+    s = s || S;
+    var L = wlEnsure(s);
+    if (!L || !key || L.promises[key]) return false;
+    L.promises[key] = { to: to, text: text, year: wlCurYear(s), state: 'open' };
+    return true;
+  }
+
+  function wlSettlePromise(key, kept, s){
+    s = s || S;
+    var L = wlEnsure(s), p = L && L.promises[key];
+    if (!p || p.state !== 'open') return false;
+    p.state = kept ? 'kept' : 'broken';
+    p.settled = wlCurYear(s);
+    wlRelate(p.to, kept ? { friendship: 12, trust: 20 } : { friendship: -8, trust: -15, resentment: 12 }, (kept ? 'You kept your word: ' : 'You broke your word: ') + p.text, s);
+    return true;
+  }
+
   /* Enforce Shared World Ledger on canonAlive & charMeetable even after story.js wraps canonAlive */
   if (typeof canonAlive === 'function'){
     var _wlCanonAlive = canonAlive;
@@ -1084,7 +1173,14 @@
     getReactionsFor: wlGetReactionsFor,
     getFactionState: wlGetFactionState,
     exportLedger: wlExportLedger,
-    importLedger: wlImportLedger
+    importLedger: wlImportLedger,
+    setFlag: wlSetFlag,
+    setStatus: wlSetStatus,
+    actorStatus: wlActorStatus,
+    relation: wlRelation,
+    relate: wlRelate,
+    promise: wlPromise,
+    settlePromise: wlSettlePromise
   };
 
   window.WLEDGER = WL_API;

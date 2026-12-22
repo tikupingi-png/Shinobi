@@ -63,7 +63,7 @@ var mb=$('menu-btn');if(!mb||!mb.insertAdjacentHTML||!S)return;
   var xn=document.querySelector('#bars .xpnext');if(xn){xn.classList.toggle('mn-open',!!MN.xo);xn.onclick=function(){MN.xo=!MN.xo;xn.classList.toggle('mn-open',MN.xo);};}
   var b=$('hd-map');if(b)b.onclick=function(){if(!modalOn&&typeof worldModal==='function')worldModal('map');};}
 function mnMenu(){var pn=$('menu-pn');if(!pn||!pn.querySelector)return;var cl=$('m-close');if(!cl)return;
-  var SEC=[['story','Journal & world',['m-quests','m-world','m-cm','m-ru','m-bb','m-sw','m-bj']],['life','Family & standing',['m-tree','m-clan','m-jin','m-rogue','m-tl']],['coll','Collections',['m-ach','m-cj','m-grave','m-jgal','m-gal']],['game','Game & saves',['m-slots','m-auto','m-new']]];
+  var SEC=[['story','Journal & world',['m-quests','m-chron','m-world','m-cm','m-ru','m-bb','m-sw','m-bj']],['life','Family & standing',['m-tree','m-clan','m-jin','m-rogue','m-tl']],['coll','Collections',['m-ach','m-cj','m-grave','m-jgal','m-gal']],['game','Game & saves',['m-slots','m-auto','m-new']]];
   var sk=$('m-srk');if(sk)sk.remove();
   var used={},out=document.createDocumentFragment(),hd=document.createElement('div');hd.className='mn-top';
   hd.innerHTML='<b>☰ Menu</b><button class="p4-x" id="mn-x" aria-label="Close">✕</button>';out.appendChild(hd);
@@ -273,7 +273,7 @@ function deskPeople(){
   if(keys.length){m.insertBefore(nav,all[0]);show(keys.includes(MN.people)?MN.people:keys.includes('family')?'family':keys[0]);}
 }
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();deskPeople();
-  if(tab==='life'&&m&&!m.querySelector('.journal-links')&&window._QUESTS_API){
+  if(tab==='life'&&m&&!(window.CRISIS&&CRISIS.active())&&!m.querySelector('.journal-links')&&window._QUESTS_API){
     var bar=document.createElement('div');bar.className='journal-links';
     ['Active quests','Available quests'].forEach(function(label,i){
       var b=document.createElement('button');b.textContent=label;b.onclick=function(){if(!modalOn)window._QUESTS_API.openJournal(i?'available':'active');};bar.appendChild(b);
