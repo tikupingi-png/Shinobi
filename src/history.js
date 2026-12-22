@@ -88,6 +88,7 @@ if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=functio
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
 var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
 function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;
+  if(id==='char_tsunade_senju'&&S?.ledger?.flags?.['world.tsunade_stays'])return false;
   if((id==='char_itachi_uchiha'||id==='char_sasuke_uchiha')&&S&&S.arc&&S.arc.prev&&S.arc.prev[70])return false; // no massacre: neither brother has a reason to leave
   return !!a&&y>=a[0]&&y<=a[1];}
 // The world map's field roster also checks historical availability.

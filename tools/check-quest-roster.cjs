@@ -50,7 +50,7 @@ async function checkJournal(){
   };
   await api.openJournal('characters');
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal((box.innerHTML.match(/data-arc="[^"]+"/g)||[]).length,10,box.innerHTML.slice(0,800));
+  assert.equal((box.innerHTML.match(/data-arc="[^"]+"/g)||[]).length,11,box.innerHTML.slice(0,800));
   assert(!requested.some(key=>['board','chronicles','pinnacles'].includes(key)));
   box.controls['data-arc=canon-itachi_uchiha'].onclick();
   assert.match(box.innerHTML,/Meet .*first|Not yet met/i);
