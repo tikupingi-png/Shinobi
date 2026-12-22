@@ -95,10 +95,6 @@ var MS_STORY={
     outcome:'Your left eye records every twitch and feint, exposing the ambush and every schemer in the room.',
     reward:function(){S.rep=(S.rep||0)+7;S.ryo=(S.ryo||0)+600;},
     falloutType:'arrogance',fallout:'Rivals resent your uncanny omniscience (arrogance suspicion, council warmth −6, eye strain +12).'},
-  jikan_rewind:{cats:['war','infiltrate','council','duel'],label:'[👁️ Use Jikan: Rewind] Turn back time & undo the disaster',
-    outcome:'Seconds peel backward — the trap misses, the botched word is unsaid, and your allies walk away whole.',
-    reward:function(){S.health=clamp((S.health||80)+10,0,100);S.rep=(S.rep||0)+8;},
-    falloutType:'eye_hunter',fallout:'Severe temporal backlash bleeds behind your eyes and draws eye-hunter whispers (eye strain +16, eye-hunter heat +1).'},
   reality_gaze:{cats:['interrogate','council','infiltrate'],label:'[👁️ Use Reality Gaze] Expose spies, lies & genjutsu',
     outcome:'Your gaze strips away disguises, forged papers, and even hidden Kotoamatsukami threads in an instant.',
     reward:function(){S.rep=(S.rep||0)+8;S.ryo=(S.ryo||0)+650;},
@@ -285,10 +281,10 @@ var MS_TREE_DEFS={
     ['Jikan Record: Eternal Chronicle','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · +45% ATK, +30% SPD & strips phase/shields.']
   ]},
   jikan_rewind:{set:'madara',label:'Mangekyō: Jikan Rewind',tiers:[
-    ['Jikan Rewind: Base Mastery','B','+12% Jikan: Rewind power · −5% chakra & eye strain.'],
-    ['Jikan Rewind: Temporal Anchor','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
-    ['Jikan Rewind: Deep Undo','A','+35% power · restores 40% HP & 30% chakra while cleansing all debuffs.'],
-    ['Jikan Rewind: Eternal Hourglass','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · restores 50% HP, 40% chakra & 1-turn phase.']
+    ['Jikan Rewind: Base Mastery','B','Recovers up to 35% max HP lost to the last opposing move · −5% chakra & eye strain.'],
+    ['Jikan Rewind: Temporal Anchor','B','Recovers up to 35% max HP · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Jikan Rewind: Deep Undo','A','Recovers up to 40% max HP lost to the last opposing move.'],
+    ['Jikan Rewind: Eternal Hourglass','S','EMS peak: recovers up to 50% max HP lost to the last opposing move · −35% chakra · −2t CD · 0 strain.']
   ]},
   reality_gaze:{set:'naori',label:'Mangekyō: Reality Gaze',tiers:[
     ['Reality Gaze: Base Mastery','B','+12% Reality Gaze power · −5% chakra & eye strain.'],

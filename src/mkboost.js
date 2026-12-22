@@ -2,6 +2,28 @@
    Inlined after dmgrank.js (MKBOOST placeholder).
    All 17 MS abilities hit with high combat damage, distinct mechanics, no NaN, and real consequences.
    Susanoo: Ribcage shield 1500, Skeletal 1400, Armoured 2200, Perfect 3400. Senju: Wood, Tsunami, Vitality boosted, Senju +25% max HP. */
+// One opposing move is the three-second window in turn-based combat.
+const jikanRecentDamage = new WeakMap();
+const actionBeforeJikan = doAction;
+doAction = function(c, f, o, act){
+  const before = o.hp;
+  const result = actionBeforeJikan.apply(this, arguments);
+  if(!c.over && Number.isFinite(before) && Number.isFinite(o.hp)){
+    jikanRecentDamage.set(o, {combat:c, turn:c.turn, before, lost:Math.max(0, before - o.hp)});
+  }
+  return result;
+};
+try{combatAPI.doAction=doAction;}catch(e){}
+
+function jikanRewind(c, fighter, bonus){
+  const impact = jikanRecentDamage.get(fighter);
+  if(c.over || fighter.hp<=0 || !impact || impact.combat!==c || c.turn<impact.turn || c.turn>impact.turn+1)return 0;
+  jikanRecentDamage.delete(fighter);
+  const fraction = bonus.emsPeak ? 0.50 : bonus.sig ? 0.40 : bonus.tier>0 ? 0.35 : 0.30;
+  const restored = Math.max(0, Math.min(impact.lost, impact.before-fighter.hp, fighter.maxhp-fighter.hp, Math.round(fighter.maxhp*fraction)));
+  fighter.hp += restored;
+  return restored;
+}
 mkuFire=function(c,f,o,a,stg,mast,pl,side){
   var b=(pl&&typeof msTreeBonus==='function'&&a&&a.id)?msTreeBonus(a.id):{tier:0,dmg:1,ch:1,strain:1,cdSub:0,sig:false,emsPeak:false};
   var dmgBoost=b.tier>0?b.dmg:(mast?1.2:1);
@@ -99,16 +121,8 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     if(b.sig)addMod(f,'spd',b.emsPeak?30:20,3);
     txt.push('recorded every motion — pierced guards, stripped buffs (+'+atkUp+'% ATK)');
   }else if(k==='rewind'){
-    // Madara R: Jikan: Rewind — rewind 1-2 turns restoring HP/chakra, clearing debuffs/DoTs + burst
-    var hpPct=b.emsPeak?0.50:b.sig?0.40:0.30,chPct=b.emsPeak?0.40:b.sig?0.30:0.20;
-    var heal=Math.round(f.maxhp*hpPct),chGain=Math.round(f.maxch*chPct);
-    f.hp=Math.min(f.maxhp,f.hp+heal);
-    f.ch=Math.min(f.maxch,f.ch+chGain);
-    f.dots=[];
-    if(Array.isArray(f.mods))f.mods=f.mods.filter(function(m){return (m.v||0)>=0;});
-    if(b.emsPeak)f.phase=Math.max(f.phase||0,1);
-    hit(0.95,'genjutsu',false);
-    txt.push('time rewound (+'+heal+' HP, +'+chGain+' chakra, debuffs cleared)');
+    const restored=jikanRewind(c,f,b);
+    txt.push(restored>0?'three seconds rewound (+'+restored+' HP)':'no recent damage to rewind');
   }else if(k==='reality'){
     // Naori L: Reality Gaze — heavy shatter-burst, bonus vs illusions/buffs/shields and strips them
     var hasBuffs=(o.shield>0)||(o.phase>0)||((o.mods||[]).some(function(m){return (m.v||0)>0;}));
