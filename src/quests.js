@@ -12,7 +12,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
     arcs_shisui:'quests/arcs-shisui.json',extended_family:'quests/extended-family.json'
@@ -379,6 +379,12 @@
     if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
     if(def.storyActor==='char_tobirama_senju'&&def.step===10&&act.battles?.some(b=>b.result==='win'))flags['world.escort_saved']=true;
     let outcome='';
+    if(def.storyActor==='char_minato_namikaze'&&def.step===10&&aligned){
+      const teamMentor=s.team?.sensei?.id==='char_minato_namikaze';
+      const approved=RANK_IDX[s.rank]>=3&&trust>=55&&(teamMentor||s.villageStanding>=65);
+      if(approved)rw.tech='ptq_hiraishin';
+      outcome=approved?'Minato approves your Flying Raijin training.':'Minato defers advanced instruction. His requirements are chūnin or higher, bond 55, and either a Team Minato assignment or village standing 65.';
+    }
     if(def.storyActor==='char_obito_uchiha'&&def.step===7)
       outcome=flags['world.bridge_rescue']?'Obito was rescued at Kannabi Bridge.':'Obito’s rescue remains unconfirmed. You need to win the fight and answer the signal.';
     if(def.storyActor==='char_tobirama_senju'&&def.step===10)
@@ -537,6 +543,10 @@
       const n=actorInfo(def.storyActor,s);
       if(def.storyActor==='char_obito_uchiha'&&def.step===1&&!n.teammate&&s.team?.sensei?.id!=='char_minato_namikaze'){
         sc={...sc,prompt:'The Hokage opens the dispatch. “You know the squad. They need someone they trust on the withdrawal route. Will you go?” '+sc.prompt,choices:[{id:'dispatch',label:'Accept reinforcement orders',flags:{kannabiDispatch:true},nextScene:'route',passText:'The mission office registers you with the support unit.'}]};
+      }
+      if(def.storyActor==='char_minato_namikaze'&&def.step===6){
+        const note=s.quests.flags['world.bridge_rescue']||s.arc?.f?.obitoSaved?'Minato opens the confirmed rescue report. ':s.quests.resolved['canon-obito_uchiha-7']?'Minato recognizes your signature on the mission report. ':'Minato asks you to review the records before adding a statement. ';
+        sc={...sc,prompt:note+sc.prompt};
       }
       if(def.storyActor==='char_kakashi_hatake'&&def.step===7){
         const seen=s.quests.resolved['canon-obito_uchiha-7'];

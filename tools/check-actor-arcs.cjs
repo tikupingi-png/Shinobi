@@ -47,6 +47,13 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     delete q.flags['world.bridge_rescue'];delete q.resolved['canon-obito_uchiha-7'];
   }
   for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
+   if(key==='study'&&id==='canon-minato_namikaze-10'){
+     const denied=JSON.parse(JSON.stringify(s));
+     denied.rank='genin';
+     const result=api.choose(id,key,denied);
+     assert(result.ok&&result.completed);
+     assert(!denied.learned?.sg_ftg_core);
+   }
    if(key==='study'){
      for(const result of ['win','lose']){
        const copy=JSON.parse(JSON.stringify(s)),active=copy.quests.active[id];
@@ -66,6 +73,13 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
      }
    }
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
+  }
+  if(id==='canon-minato_namikaze-10'){
+    assert.equal(s.learned.sg_ftg_mark,1);
+    assert.equal(s.learned.sg_ftg_core,1);
+    const reloaded=JSON.parse(JSON.stringify(s));
+    assert(!api.choose(id,'study',reloaded).ok);
+    assert.equal(reloaded.learned.sg_ftg_core,1);
   }
   assert(q.resolved[id]);if(data.fights[id])assert.equal(q.resolved[id].battles.length,1);
  }

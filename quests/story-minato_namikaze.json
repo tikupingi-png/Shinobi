@@ -1,0 +1,121 @@
+{
+  "book": [
+    {
+      "key": "canon-minato_namikaze",
+      "actorId": "char_minato_namikaze",
+      "name": "Minato Namikaze",
+      "era": "war3",
+      "village": "village_konoha",
+      "from": 54,
+      "to": 62,
+      "years": [
+        54,
+        54,
+        55,
+        56,
+        57,
+        59,
+        59,
+        60,
+        61,
+        61
+      ],
+      "title": "A Route Home",
+      "role": "Leaf mentor",
+      "place": "Konoha training grounds",
+      "principle": "Bring the whole team home.",
+      "chapters": [
+        [
+          "The First Mark",
+          "Minato sends two squads through a timed exercise. The slower squad returns with its wounded teammate. He asks which time should go on the board.",
+          "Score the full team's return",
+          "Record both times and explain the gap",
+          "He asks you to lead the slower squad's next run.",
+          "He keeps both figures and writes a question beneath them."
+        ],
+        [
+          "A Route Home",
+          "A courier map gets every distance right but leaves out the shelter halfway back. Minato hands you a pencil.",
+          "Add the shelter to the main route",
+          "Mark the shelter only on the fallback map",
+          "The next courier knows where to stop when the road closes.",
+          "The backup map reaches the team before the original does."
+        ],
+        [
+          "The Spare Marker",
+          "Minato sets three marked practice tiles around the yard. One tile is missing from the count. He asks you to find the mistake before the spar.",
+          "Pause the drill to account for every tile",
+          "Ask the observer to call out the missing tile",
+          "The squad finds it under a practice mat.",
+          "The observer catches that one tile was counted twice."
+        ],
+        [
+          "Two Reports",
+          "A patrol says the bridge route is clear. A runner from the same road says the crossing has closed. Minato has both in front of him.",
+          "Interview both witnesses together",
+          "Send a second observer to the road",
+          "They agree they saw different crossings.",
+          "The observer returns with a route correction for both patrols."
+        ],
+        [
+          "Team Minato",
+          "A relief officer expects Minato's team to pass through the same gate together. The written orders allow them to split. Minato asks which part of the plan the relief officer needs to know.",
+          "Brief the officer on both possible routes",
+          "Give the team a shared fallback point",
+          "The officer arranges a second head count.",
+          "Every runner leaves knowing where to meet again."
+        ],
+        [
+          "The Kannabi Dispatch",
+          "The Kannabi operation is under review. Minato leaves room for one more statement and asks what you can personally stand behind.",
+          "Sign only your firsthand account",
+          "Attach a separate note for unverified reports",
+          "The clerk files your statement under your name.",
+          "The clerk keeps the unverified note out of the casualty ledger."
+        ],
+        [
+          "The Next Watch",
+          "A relief squad asks for a new assignment before its previous watch has been handed over. Minato asks you to resolve the conflict before dawn.",
+          "Stay through the handover",
+          "Find a replacement and brief them",
+          "The watch changes with both groups present.",
+          "The replacement repeats every name on the roster before leaving."
+        ],
+        [
+          "The Hokage's Desk",
+          "The same proposal arrives twice, once from the border squad and once from the village office. Minato asks whose concerns the other version missed.",
+          "Invite both teams to the review",
+          "Ask each team for one written correction",
+          "They agree on a single route with a shared head count.",
+          "Two small corrections save the proposal from another delay."
+        ],
+        [
+          "A Mark in Trust",
+          "Minato offers a supervised practice session with the markings used for Flying Raijin. He asks how you would handle a mark whose destination you cannot confirm.",
+          "Stop and verify the destination",
+          "Log the unknown mark for later review",
+          "He lets you check the practice board again.",
+          "He opens a record so the next team can follow up safely."
+        ],
+        [
+          "The Lesson You Keep",
+          "Minato reviews your fieldwork and asks what you want to carry forward. Advanced instruction depends on your rank and the trust you earned.",
+          "Ask Minato for Flying Raijin instruction",
+          "Take responsibility for teaching the return drill",
+          "Minato opens your training record and weighs your request.",
+          "He hands you the drill roster and asks you to start with the quietest squad."
+        ]
+      ]
+    }
+  ],
+  "fights": {
+    "canon-minato_namikaze-3": {
+      "name": "Minato Namikaze",
+      "rank": "A",
+      "spar": true,
+      "label": "Spar with Minato",
+      "win": "You reach the agreed marker first.",
+      "loss": "Minato reaches the agreed marker first."
+    }
+  }
+}
