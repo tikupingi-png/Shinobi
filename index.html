@@ -1382,6 +1382,8 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 
 /* ---------- Jutsu and bloodlines (roadmap stage 5) ---------- */
 
+/* ---------- Travel and exploration ---------- */
+
 /* Shindai v0.5.151 — appearance is independent from life/save state. */
 :root[data-shindai-theme="navy"]{
  color-scheme:dark;--bg:#101722;--surface:#172434;--card:#1c2a3a;--text:#f1f5fb;--muted:#a9b8cb;--border:#34495e;--accent:#65b5f2;--accent2:#61bce9;--gold:#e5be67;--gold2:#547d9d;--good:#67d8a1;--bad:#fa8492;
@@ -33110,6 +33112,10 @@ window.CRISIS=CRISIS;
   CRISIS.install();
 })();
 
+/* ---------- crisis-massacre.js: the Uchiha crisis of year 70 on the event engine (roadmap stage 11) ---------- */
+
+/* ---------- crisis-crush.js: the Konoha Crush of year 75 on the event engine (roadmap stage 11) ---------- */
+
 /* ---------- npcsim.js: NPC simulation (roadmap stage 6) ----------
    One record of the lives of the named people around the player. Most of it is computed, not stored:
      canon people    birth, death and career come from TL, the CAREER table and CA (canonage.js)
@@ -33506,6 +33512,8 @@ NPCSIM.install();
 /* ---------- clanfolk.js: Academy, family and clans (roadmap stage 7) ---------- */
 
 /* ---------- upgrades.js: Jutsu and bloodlines (roadmap stage 5) ---------- */
+
+/* ---------- travel.js: travel and exploration (roadmap stage 8) ---------- */
 
 /* ---------- rendering ---------- */
 function bar(label,v,color){return '<div class="bar">'+label+' <b style="color:var(--text)">'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+clamp(v,0,100)+'%;background:'+color+'"></div></div></div>';}
