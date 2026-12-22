@@ -1,3 +1,7 @@
+## v0.5.190 — Honest story labels
+- ⌛ Quest Journal: a character story that can never open in this life no longer says "Locked". It says "Missed" when its years are over or the character has died, and "Other village" or "Other clan" when it belongs to a different kind of life. The opened page explains why. Stories you can still unlock come first.
+- 🪦 The page of a dead character says when they died instead of counting their age on.
+
 ## v0.5.189 — All ten story characters have artwork
 - 🖼️ Fugaku, Obito, Tobirama, Hanzō and Kitsuchi now have full-height artwork on their Quest Journal cards too. Hanzō's picture is fan art by g-matoshi (DeviantArt), who is named in the opened story.
 

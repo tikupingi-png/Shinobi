@@ -1440,6 +1440,20 @@
     return typeof cname==='function'?cname(id):id.replace(/^clan_/,'').replace(/^./,letter=>letter.toUpperCase());
   }
 
+  function storyActorGone(id,s){ // dead in this life, whether canon or this save decided it
+    const y=curYear(s);
+    return !!id&&(actorInfo(id,s).dead||(!s.saved?.[id]&&typeof TL!=='undefined'&&!!TL[id]&&y>TL[id][1]&&typeof canonAlive==='function'&&!canonAlive(id,y)));
+  }
+  /* why a chapter can never open again in this life: [short label, sentence], or null while it still can */
+  function storyClosed(def,s){
+    const y=curYear(s),id=chapterActor(def),name=def.storyName||'This character',age=questCharacterAge(id,y),clan=def.clan?[def.clan]:def.gating?.clanIds||[];
+    if(def.village&&def.village!==s.village)return ['Other village','This story belongs to '+(typeof vname==='function'?vname(def.village):'another village')+'. Start a life there to play it.'];
+    if(clan.length&&!clan.includes(s.clan))return ['Other clan','This story belongs to the '+clan.map(questClanName).join(' or ')+' clan.'];
+    if(storyActorGone(id,s))return ['Missed','You are too late: this character has died.'];
+    if(def.yearMax!=null&&y>def.yearMax)return ['Missed','You are too late: this chapter ended in year '+def.yearMax+'.'];
+    if(def.targetAge&&age!=null&&age>def.targetAge[1])return ['Missed','You are too late: the time for this chapter has passed.'];
+    return null;
+  }
   function characterRequirements(def,s,act){
     const labels={
       ws:'Warring States',found:'Founding era',ww1:'First War era',ww2:'Second War era',
@@ -1501,17 +1515,17 @@
     const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
     const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
-    const locked=o.info==='Locked',state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
-    return '<button type="button" class="qs qs-'+o.info.toLowerCase()+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
+    const locked=!['Ready','Continue','Complete'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
+    return '<button type="button" class="qs qs-'+(locked?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
       '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
       '<span class="qs-tx"><b>'+esc(o.name)+'</b><i class="qs-div"></i>'+
-      (locked&&!o.done?'<span class="qs-lock">🔒</span><small>Locked</small>':
-        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked?'Locked':state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
+      (locked&&!o.done?'<span class="qs-lock">'+(o.info==='Missed'?'⌛':'🔒')+'</span><small>'+esc(o.info)+'</small>':
+        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
       (o.info==='Ready'||o.info==='Continue'?'<em>'+esc(o.info)+'</em>':'')+'</span></button>';
   }
   function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
-    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Locked:'🔒'}[o.info]||'';
-    return '<'+tag+' class="qp qp-'+o.info.toLowerCase()+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
+    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
+    return '<'+tag+' class="qp qp-'+look+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
       '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
       (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
       '<span class="qp-pr" aria-hidden="true"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span></span></'+tag+'>';
@@ -1534,7 +1548,8 @@
       const activeLock=active?liveScene(next,active,S)?.reason||blocked(next,S,active):'';
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-      const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'Locked';
+      const open=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'',closed=open||active?null:storyClosed(next,S);
+      const info=open||(closed?closed[0]:'Locked');
       const art=profile?portraitMarkup(profile):'<span>📜</span>';
       const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
       if(Q_UI.character===key){
@@ -1542,8 +1557,9 @@
         const place=first.landmark||first.region;
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
-          characterBar({...bar,note:relationship+(age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
-        if(info==='Locked')h+=characterRequirements(next,S,active);
+          characterBar({...bar,note:relationship+(storyActorGone(profile,S)?' · Died'+(TL[profile]&&!contact?.dead?' in year '+TL[profile][1]:''):age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
+        if(closed)h+='<div class="card"><b>'+esc(closed[0])+'</b><br>'+esc(closed[1])+'</div>';
+        if(!open)h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
           if(record){
@@ -1561,7 +1577,7 @@
         }
         return h;
       }
-      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?3:2,name,characterCard({...bar,key})]);
+      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
