@@ -34,6 +34,10 @@ var _stYE=yearEvents;yearEvents=function(){if(!S||!S.arc||!S.arc.prev)return _st
    y:[from,to] canon year window · pre():prerequisites · p:chance per eligible year (0-1) · run() */
 var ST_EV=[
 /* LIST 1 */
+// Resolve the invasion before the two-event limit can fill with incidental stories.
+{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
+ pre:function(){var p=CRISIS.plan();return !!p&&(p.def.id==='crush'||p.def.id==='crush_suna');},
+ run:function(){CRISIS.start(S.village==='village_suna'?'crush_suna':'crush');}},
 // An established clan head can settle the dispute before the Year 70 crisis.
 {id:'district_agreement',t:'A shared watch',y:[66,69],p:1,
  pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&S.clanStanding>=50&&S.rep>=40&&
@@ -74,12 +78,6 @@ var ST_EV=[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
   {text:'📜 Tell the Hokage',fn:function(){S.rep+=8;stAddRel('char_hiruzen_sarutobi',12);stAddRel('char_danzo_shimura',-25);stOk('🌑 The Hokage thanks you. Danzō now sees you as a problem.');}}]);}},
-{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
- pre:function(){return stKonoha()&&S.age>=12&&stAlive('char_hiruzen_sarutobi');},
- run:function(){var strong=stRk()>=5&&S.level>=55;stModal('🍂 The Chūnin Exam invasion','Sand and Sound ninja flood the arena. On the roof, Orochimaru has trapped the Hokage in a barrier.',[
-  strong?{text:'⚔️ Break the barrier and help the Third',fn:function(){stFight('🍂 Orochimaru',stEnemy('Orochimaru','char_orochimaru','S'),'S',function(){S.arc.prev[74]=1;stSave('char_hiruzen_sarutobi');S.rep+=30;gainXP(900,'story');stOk('🍂 You and the Third drive Orochimaru off. The Hokage lives, though he will step down.');},function(){stOk('🍂 You cannot break through. The Third falls.','bad');});}}:null,
-  {text:'🛡️ Defend the stands',fn:function(){stFight('🍂 Sound ninja',stEnemy('Sound Jōnin',null,'B'),'B',function(){S.rep+=10;stOk('🍂 You protect the civilians in the stands.');});}},
-  {text:'🏠 Evacuate the Academy',fn:function(){S.rep+=6;stOk('🍂 Every Academy child gets out safely.');}}]);}},
 {id:'pain',t:'Pain’s assault',y:[77,77],p:1,
  pre:function(){return stKonoha()&&S.age>=14;},
  run:function(){var strong=S.level>=65;stModal('🌧️ Pain','Six bodies with the same ringed eyes walk into Konoha looking for the Nine-Tails.',[
