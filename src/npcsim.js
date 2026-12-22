@@ -374,7 +374,7 @@ var NPCSIM=(function(){
     if(o.head!==false)h+='<div class="ns-top"><b>'+esc(line(id))+'</b>'+(g.alive&&!a.ok&&/captive|missing|injured/.test(a.st||'')?' <span class="ns-f bad">'+esc(a.why)+'</span>':'')+'</div>';
     if(st.length)h+='<div class="ns-h">How they stand with you</div><div class="ns-row">'+st.map(function(x){return '<span class="ns-f '+x.c+'">'+x.n+' '+x.v+'</span>';}).join('')+'</div>';
     if(M.length)h+='<div class="ns-h">What they remember</div><ul class="ns-l">'+M.map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
-    if(H.length)h+='<div class="ns-h">Recent years</div><ul class="ns-l">'+H.reverse().map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
+    if(H.length)h+='<div class="ns-h">What they did</div><ul class="ns-l">'+H.reverse().map(function(x){return '<li><i>'+esc(x.y)+'</i><span>'+esc(x.t)+'</span></li>';}).join('')+'</ul>';
     if(T.length)h+='<div class="ns-h">People</div><div class="ns-row">'+T.map(function(t){return '<span class="ns-f'+(t.kind==='rival'?' gold':'')+'">'+KINDS[t.kind]+': '+esc(t.name)+'</span>';}).join('')+'</div>';
     return h+'</div>';}
 

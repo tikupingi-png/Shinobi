@@ -361,6 +361,11 @@ function sqGetUnit() {
     if (S.team.sensei && sqIsAlive(S.team.sensei)) {
       addMember(S.team.sensei, { sensei: true, role: 'Sensei', rank: 'jonin' });
     }
+    // two of three out hurt or gone: the village lends somebody until they are back
+    if (members.length === 1 && window.NPCSIM) {
+      var sub = NPCSIM.pool(S.village, { min: 14, max: 24, talent: 0.2 })[0];
+      if (sub) addMember({ id: sub.id, name: sub.name, rank: S.rank, bond: 25 }, { role: 'Substitute', rank: S.rank });
+    }
     if (members.length > 0) return { kind: kind, label: label, members: members };
   }
 
