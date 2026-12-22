@@ -28,6 +28,15 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  for(let i=1;i<=10;i++){
   s.age=a.years[i-1]-s.by;
   const id=k+'-'+i,gate=api.accept(id,s);assert(gate.ok,id+' '+gate.reason);
+  const lead=a.actorId;
+  for(const change of [{captives:[{id:lead}]},{killed:{[lead]:s.by+s.age}},{village:'village_kiri'}]){
+    const resumed=JSON.parse(JSON.stringify({...s,...change}));
+    const before=JSON.stringify(resumed.quests.active[id]);
+    const result=api.choose(id,'self',resumed);
+    assert.equal(result.ok,false,id+' should stop after '+Object.keys(change)[0]);
+    assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
+    assert(!resumed.quests.resolved[id]);
+  }
   for(const key of ['self',data.fights[id]?'battle':'wait','a','private','study']){
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
   }
