@@ -38,7 +38,6 @@ var SQ_CLAN_FALLBACK = {
   village_kusa: ['Grass Guard', 'Kusa Striker'],
   village_uzushio: ['Uzumaki Seal Corps', 'Whirlpool Guard']
 };
-var SQ_ANBU_CALLSIGNS = ['Karasu', 'Kitsune', 'Ōkami', 'Taka', 'Hebi', 'Kuma', 'Tora', 'Washi'];
 var SQ_MISSIONS = [
   {
     id: 'border_clash', rank: 'B', minR: 2, minLv: 10,
@@ -83,6 +82,7 @@ function sqS() {
   q.wins = Math.max(0, Number(q.wins) || 0);
   q.retreats = Math.max(0, Number(q.retreats) || 0);
   if (!Array.isArray(q.anbuCell)) q.anbuCell = [];
+  q.anbuCell = q.anbuCell.filter(function(a) { return typeof a === 'string'; }); // ids of real ANBU members; old saves kept invented callsigns here
   if (!Array.isArray(q.strike)) q.strike = [];
   return q;
 }
@@ -96,12 +96,25 @@ function sqCanonAlive(cid) {
   return true;
 }
 
+/* Fit for duty this year? One answer for everybody: the shared world memory (npcsim.js + world-ledger.js). */
+function sqFree(id) {
+  if (!id || !window.NPCSIM || !NPCSIM.who(id)) return true;
+  return NPCSIM.can(id).ok;
+}
+
 function sqIsAlive(p) {
   if (!p) return false;
   if (p.dead || p.alive === false || p.retired) return false;
   var cid = p.cid || (p.canon ? p.id : null);
   if (cid && !sqCanonAlive(cid)) return false;
-  return true;
+  return sqFree(cid || p.id);
+}
+
+/* people who must not turn up on either side of a fight: captives, the missing, the injured, and those who walked out on their village */
+function sqBusy(own) {
+  var L = window.WLEDGER && WLEDGER.away ? WLEDGER.away() : [];
+  if (own) D.chars.forEach(function(c) { if (c.village === own && L.indexOf(c.id) < 0 && ((typeof hxAway === 'function' && hxAway(c.id)) || !sqFree(c.id))) L.push(c.id); });
+  return L;
 }
 
 function sqNormalizeEye(raw, gifted) {
@@ -223,29 +236,20 @@ function sqMemberBond(p) {
   if (!p || !S) return 25;
   if (p.cid && S.npc && S.npc[p.cid] && typeof S.npc[p.cid].rel === 'number') return clamp(S.npc[p.cid].rel, 0, 100);
   if (S.team && S.team.bonds && p.id && typeof S.team.bonds[p.id] === 'number') return clamp(S.team.bonds[p.id], 0, 100);
+  if (p.anbu && window.WLEDGER) return clamp(35 + WLEDGER.relation(p.id).friendship, 0, 100); // you do not know the face, but you trust the mask
   if (typeof p.bond === 'number') return clamp(p.bond, 0, 100);
   if (typeof p.rel === 'number') return clamp(p.rel, 0, 100);
   return 30;
 }
 
-function sqAddBond(member, delta) {
+/* Shared danger goes into the same relationship everything else reads: friendship, trust, and now and then a memory. */
+function sqAddBond(member, delta, memory) {
   if (!member || !S || !delta) return;
-  if (member.cid) {
-    var n = typeof npc === 'function' ? npc(member.cid) : (S.npc[member.cid] = S.npc[member.cid] || { rel: 25, met: 1 });
-    n.met = 1;
-    n.rel = clamp((n.rel || 0) + delta, -100, 100);
-  }
-  if (S.team && member.id && (member.mate || member.sensei)) {
-    S.team.bonds = S.team.bonds || {};
-    var cur = S.team.bonds[member.id] != null ? S.team.bonds[member.id] : 30;
-    S.team.bonds[member.id] = clamp(cur + delta, 0, 100);
-  }
-  if (member.raw && typeof member.raw.rel === 'number') {
-    member.raw.rel = clamp(member.raw.rel + delta, -100, 100);
-  }
-  if (member.raw && typeof member.raw.bond === 'number') {
-    member.raw.bond = clamp(member.raw.bond + delta, 0, 100);
-  }
+  var id = member.cid || member.id, fam = member.raw && !member.mate && !member.sensei && !member.anbu && typeof member.raw.rel === 'number' ? member.raw : null;
+  if (fam) fam.rel = clamp(fam.rel + delta, -100, 100);
+  if (!window.WLEDGER || !id || (!member.cid && !member.mate && !member.sensei && !member.anbu)) return;
+  if (member.cid) { var n = npc(member.cid); n.met = 1; if (!n.mt) n.mt = { how: 'Served in the same squad', y: curYear() }; }
+  WLEDGER.relate(id, { friendship: delta, trust: Math.max(1, Math.round(Math.abs(delta) / 3)) * (delta > 0 ? 1 : -1) }, memory);
 }
 
 function sqMemberPL(m) {
@@ -258,7 +262,7 @@ function sqMemberPL(m) {
   } else {
     var rk = m.rank || (m.sensei ? 'jonin' : (S && S.rank === 'kage' ? 'jonin' : (S ? S.rank : 'chunin')));
     var rBase = (typeof TM_RANK !== 'undefined' && TM_RANK[rk]) || 45;
-    var lvScale = 0.68 + ((S && S.level) || 10) / 110;
+    var lvScale = 0.68 + Math.max((S && S.level) || 10, m.anbu && m.raw && m.raw.lv || 0) / 110;
     base = Math.round(rBase * lvScale + bond * 0.2);
   }
   var eye = sqGetEye(m);
@@ -334,23 +338,16 @@ function sqGetUnit() {
     if (S.team && Array.isArray(S.team.mates)) {
       S.team.mates.forEach(function(m) { addMember(m, { mate: true, anbu: true, role: 'ANBU Teammate', rank: 'anbu' }); });
     }
-    // Pull living village canon shinobi (B+ tier) into ANBU cell
-    if (members.length < 2 && typeof pickCanon === 'function') {
-      var ex = Object.keys(seenId);
-      var picks = pickCanon({ village: S.village, minTier: 'B', minAge: 15, preferAlive: true, allowKage: false, excludeIds: ex, count: 3 });
-      (Array.isArray(picks) ? picks : picks ? [picks] : []).forEach(function(c) {
-        addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { anbu: true, role: 'ANBU Operative', rank: 'anbu' });
+    // The rest of the cell comes from the real corps (S.anbuCmd): people with a name, a rank and a life. The same faces return while they are fit for duty.
+    if (members.length < 2 && window.ANBU4) {
+      var corps = (ANBU4.corps() || []).filter(function(g) { return g && !g.me && !g.task && g.status === 'active'; });
+      q.anbuCell = q.anbuCell.filter(function(id) { return corps.some(function(g) { return g.id === id; }); });
+      corps.sort(function(a, b) { return b.lv - a.lv || (a.id < b.id ? -1 : 1); }).slice(0, 8).forEach(function(g) { if (q.anbuCell.length < 2) { if (q.anbuCell.indexOf(g.id) < 0) q.anbuCell.push(g.id); } });
+      q.anbuCell.forEach(function(id) {
+        var g = corps.filter(function(x) { return x.id === id; })[0];
+        if (members.length < 2 && g) addMember({ id: g.cid || g.pid || 'anb:' + g.id, cid: g.cid || null, name: g.name + ' “' + g.code + '”', lv: g.lv, canon: g.cid ? 1 : 0 }, { anbu: true, role: 'ANBU ' + (g.rank || 'Agent'), rank: 'anbu' });
       });
     }
-    // Persistent named ANBU cellmates if still under 2
-    q.anbuCell = q.anbuCell.filter(function(a) { return a && !a.dead; });
-    while (q.anbuCell.length < 2) {
-      var cs = SQ_ANBU_CALLSIGNS[(q.anbuCell.length + (S.age || 0)) % SQ_ANBU_CALLSIGNS.length];
-      q.anbuCell.push({ id: 'anbu_' + cs.toLowerCase(), name: 'ANBU “' + cs + '”', rank: 'anbu', bond: 35 });
-    }
-    q.anbuCell.forEach(function(a) {
-      if (members.length < 2) addMember(a, { anbu: true, role: 'ANBU Cellmate', rank: 'anbu' });
-    });
     return { kind: kind, label: label, members: members };
   }
 
@@ -398,12 +395,12 @@ function sqGetUnit() {
   }
   // Persistent canon strike-squad comrades from village via pickCanon
   if (members.length < 2) {
-    q.strike = q.strike.filter(function(id) { return CHAR && CHAR[id] && CHAR[id].village === S.village && sqCanonAlive(id); });
-    q.strike.forEach(function(cid) {
+    q.strike = q.strike.filter(function(id) { return /^sim:/.test(id) || (CHAR && CHAR[id] && CHAR[id].village === S.village && sqCanonAlive(id)); });
+    q.strike.filter(function(id) { return CHAR[id]; }).forEach(function(cid) {
       addMember({ id: cid, cid: cid, name: CHAR[cid].name, canon: 1 }, { role: 'Squadmate' });
     });
     if (members.length < 2 && typeof pickCanon === 'function') {
-      var picks2 = pickCanon({ village: S.village, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId), count: 3 });
+      var picks2 = pickCanon({ village: S.village, minAge: 14, preferAlive: true, allowKage: false, excludeIds: Object.keys(seenId).concat(sqBusy(S.village)), count: 3 });
       (Array.isArray(picks2) ? picks2 : picks2 ? [picks2] : []).forEach(function(c) {
         if (addMember({ id: c.id, cid: c.id, name: c.name, canon: 1 }, { role: 'Squadmate' })) {
           if (q.strike.indexOf(c.id) < 0) q.strike.push(c.id);
@@ -411,7 +408,13 @@ function sqGetUnit() {
       });
     }
   }
-  // Clan-named fallback ONLY if every canon shinobi in the village is dead
+  // No canon shinobi free: somebody from the village register, who will be the same person next year
+  if (members.length < 2 && window.NPCSIM) {
+    var known = q.strike.filter(function(id) { return /^sim:/.test(id) && sqFree(id); });
+    if (known.length < 2) NPCSIM.pool(S.village, { min: 16, max: 42 }).slice(0, 2 - known.length).forEach(function(g) { known.push(g.id); q.strike.push(g.id); });
+    known.forEach(function(id) { var g = NPCSIM.get(id); if (g) addMember({ id: g.id, name: g.name, rank: g.rank, bond: 30 }, { anbu: false, role: 'Squadmate' }); });
+  }
+  // Clan-named fallback ONLY if nobody at all is left in the village
   var fIdx = 0;
   while (members.length < 2 && fIdx < 4) {
     var cn = sqVillageClanName(S.village, fIdx);
@@ -435,6 +438,7 @@ function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
   var L = [], seenId = {}, seenName = {};
   if (S && S.canonId) seenId[S.canonId] = 1;
   if (S && S.name) seenName[S.name] = 1;
+  sqBusy().forEach(function(id) { if (!leadOpt || leadOpt.cid !== id) seenId[id] = 1; });
 
   function pushEnemy(e) {
     if (!e || L.length >= want) return false;
@@ -638,7 +642,7 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
     S.rep = (S.rep || 0) + extraRep;
     if (typeof S.villageStanding === 'number') S.villageStanding = clamp(S.villageStanding + 5, 0, 100);
     if (window.FM && typeof FM.add === 'function') { try { FM.add(6, 'Solo-carried your squad'); } catch (e) {} }
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 12); });
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 12, 'You stood alone between them and ' + (defeated.length === 1 ? defeated[0].n : defeated.length + ' enemies') + '.'); });
     var carryLog = '🔥 CLUTCH CARRY! Your squad went down, so ' + S.name + ' stepped forward and soloed the remaining ' + defeated.length + ' enemy shinobi (' + names + ') to win ' + opts.title + '! (+' + extraRep + ' rep, +12 squad bond)';
     log(carryLog, 'good');
     var finalR = Object.assign({}, r, {
@@ -717,7 +721,7 @@ function sqTriggerClutch(opts, r, rem, hp, ch, maxHp, maxCh) {
   function doRetreat() {
     var q = sqS();
     if (q) q.retreats++;
-    (opts.us || []).forEach(function(m) { sqAddBond(m, 6); });
+    (opts.us || []).forEach(function(m) { sqAddBond(m, 6, r.downedAllies && r.downedAllies.indexOf(m) >= 0 ? 'You carried them out when the fight was lost.' : ''); });
     var partialXp = opts.mission ? Math.round((opts.mission.xp || 100) * 0.25) : 35;
     if (typeof gainXP === 'function') gainXP(partialXp, 'tactical squad extraction');
     log('💨 Tactical retreat: you grabbed your wounded teammates and pulled out of ' + opts.title + ' safely. (+6 squad bond, +' + partialXp + ' XP)', 'info');
@@ -1029,6 +1033,7 @@ if (typeof tmTheirTeam === 'function') {
         var ex = [];
         L.forEach(function(o) { if (o && o.cid) ex.push(o.cid); });
         if (S && S.canonId) ex.push(S.canonId);
+        ex = ex.concat(sqBusy());
         var need = L.filter(function(o) { return o && o.gen; }).length;
         if (need > 0) {
           var picks = pickCanon({ village: v, minAge: 14, preferAlive: true, allowKage: lvl >= 3, excludeIds: ex, count: need });
