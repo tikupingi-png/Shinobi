@@ -12,7 +12,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
     arcs_shisui:'quests/arcs-shisui.json',extended_family:'quests/extended-family.json'
@@ -375,10 +375,22 @@
     if(lead==='adapt')rw.xp+=40;
     if(trust>=35&&def.step===10)rw.qc+=4;
     const flags={...ch.flags};
+    if(def.storyActor==='char_itachi_uchiha'&&def.step===9){
+      if(act.contextRoute==='accord'){
+        rw.qc+=2;
+        rw.rep+=1;
+      }else if(aligned&&trust>=55&&s.villageStanding>=65){
+        flags['world.uchiha_accord']=true;
+        rw.qc+=4;
+      }
+    }
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10&&decision==='a'&&trust>=50&&s.villageStanding>=60)flags['world.uchiha_accord']=true;
     if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
     if(def.storyActor==='char_tobirama_senju'&&def.step===10&&act.battles?.some(b=>b.result==='win'))flags['world.escort_saved']=true;
     let outcome='';
+    if(def.storyActor==='char_itachi_uchiha'&&def.step===9&&act.contextRoute!=='accord'){
+      outcome=flags['world.uchiha_accord']?'The joint stand-down succeeds. The coup has been prevented.':'This mission ends without a joint stand-down.';
+    }
     if(def.storyActor==='char_minato_namikaze'&&def.step===10&&aligned){
       const teamMentor=s.team?.sensei?.id==='char_minato_namikaze';
       const approved=RANK_IDX[s.rank]>=3&&trust>=55&&(teamMentor||s.villageStanding>=65);
@@ -499,6 +511,27 @@
     const hit=obj.variants?.find(v=>v.when&&matches(v.when,s));
     return hit?{...obj,...hit.set,id:obj.id}:obj;
   }
+  const arcEntry = {
+    'canon-obito_uchiha': {
+      chapters:['canon-minato_namikaze-5'],
+      reason:'Complete Minato’s Team Minato briefing.'
+    },
+    'canon-kakashi_hatake': {
+      chapters:['canon-obito_uchiha-7','canon-minato_namikaze-6'],
+      reason:'Complete Obito’s Kannabi Bridge or Minato’s Kannabi Dispatch.'
+    },
+    'canon-itachi_uchiha': {
+      chapters:['ARC-SHS-05','canon-fugaku_uchiha-4'],
+      reason:'Complete Shisui’s Whispers at the Seventh Tatami or Fugaku’s Eyes on the Windows.'
+    }
+  };
+
+  function arcEntryReason(def,s,act){
+    const gate=arcEntry[def.arcId];
+    if(def.step!==1||!gate||act||s.quests.pausedBattles?.[def.id])return '';
+    return gate.chapters.some(id=>s.quests.resolved[id]?.status==='completed')?'':gate.reason;
+  }
+
   function blocked(def,s,act){
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
@@ -508,7 +541,9 @@
     const n=actorInfo(who,s);
     if(!n.met)return 'Meet this character first.';
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
-    if(def.yearMin>y||def.minAge>s.age)return 'Too early for this chapter.';
+    const entryLock=arcEntryReason(def,s,act);
+    if(entryLock)return entryLock;
+    if((def.yearMin>y&&!(act?.startedYear<=y))||def.minAge>s.age)return 'Too early for this chapter.';
     if((isSH||who==='char_fugaku_uchiha')&&(s.arc?.prev?.[70]||s.arc?.f?.uchihaSafe||s.quests?.flags?.['world.uchiha_accord']))return 'The conflict was prevented.';
     if(def.war&&['prevented','peace','ended'].includes(s.wars?.[def.war]?.out))return 'This war is over.';
     if(def.storyActor&&def.storyActor==='char_obito_uchiha'){
@@ -522,7 +557,7 @@
       if(['char_a_yotsuki','char_minato_namikaze'].some(k=>actorInfo(k,s).dead||actorInfo(k,s).away))return 'The two forces cannot meet.';
     }
     if(def.storyActor==='char_tobirama_senju'&&s.saved?.[who]!=null)return 'The ambush has already been resolved.';
-    if(def.storyActor&&!(RANK_IDX[s.rank]>=2))return 'Graduate first.';
+    if(def.storyActor&&!(RANK_IDX[s.rank]>=(def.storyActor==='char_itachi_uchiha'&&def.step===1?1:2)))return 'Graduate first.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
     if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
@@ -559,7 +594,13 @@
       }
     }
     if(!def.requiresQuest)return sc;
-    const battle=s.quests.resolved[def.requiresQuest]?.battles?.[0];
+    const previous=s.quests.resolved[def.requiresQuest];
+    const previousRoute=previous?.contextRoute&&getQuest(def.requiresQuest)?.contextRoutes?.find(route=>route.id===previous.contextRoute);
+    if(previousRoute&&['a','b'].includes(previous.endingId)){
+      const outcome=previousRoute.outcomes[previous.endingId==='a'?0:1];
+      sc={...sc,prompt:sc.prompt.replace(/Last time — [^\n]*/,()=> 'Last time — '+outcome)};
+    }
+    const battle=previous?.battles?.[0];
     if(!battle)return sc;
     const routes={
       win:['vouch','earned the initiative','Lead the next move · +1 reputation'],
@@ -757,7 +798,7 @@
     function linked(r){
       return r?.after?.id===id||['all','any'].some(k=>Array.isArray(r?.[k])&&r[k].some(linked));
     }
-    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id)&&questEligibility(d,s).ok);
+    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id||(d.step===1&&arcEntry[d.arcId]?.chapters.includes(id)))&&questEligibility(d,s).ok);
   }
   function statusOf(def, s){
     s = s || S;
@@ -1054,6 +1095,7 @@
         endingId: ch.id,
         year: y,
         age: s.age || 0,
+        contextRoute: act.contextRoute,
         summary: (def.title + ' — ' + narrative).slice(0, 140),
         count: prevCount + 1
       };
@@ -1321,21 +1363,25 @@
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id])||arc.at(-1);
       const active=!!q.active[next.id],e=questEligibility(next,S);
-      if((!active&&!e.ok)||(active&&blocked(next,S,q.active[next.id])))continue;
-      if(!done&&!active&&!e.ok&&((first.timeline&&normTl(first.timeline)!==normTl(era))||
+      const activeLock=active?blocked(next,S,q.active[next.id]):'';
+      const lead=first.storyActor||first.portrait;
+      const seen=lead&&actorInfo(lead,S).met;
+      if(!done&&!seen&&!active&&!e.ok)continue;
+      if(((first.timeline&&normTl(first.timeline)!==normTl(era))||
         (first.timelines&&!first.timelines.map(normTl).includes(normTl(era)))||(first.village&&first.village!==S.village)))continue;
       const id=first.storyActor||first.portrait, name=first.storyName||first.arcTitle||(id||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
       const hue=(Number(key.slice(2))*137||42)%360;
       const art=first.portrait?portraitMarkup(first.portrait):'<span style="display:grid;place-items:center;width:58px;height:58px;border:3px double currentColor;border-radius:50%;font:italic bold 27px Georgia;background:hsl('+hue+',34%,23%);color:#fff2c6">'+esc(name.split(' ').map(x=>x[0]).join('').slice(0,2))+'</span>';
       const due=Math.max(year,year+(next.minAge||0)-S.age,next.yearMin??year,(q.resolved[next.requiresQuest]?.year??year)+(next.when?.after?.min||0));
-      const info=active?'Continue':done===arc.length?'Complete':e.ok?'Ready':next.yearMax!=null&&due>next.yearMax?'Window closed':due>year?'Earliest year '+due+' · Age '+(S.age+due-year):'Locked';
-      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>';
+      const info=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':next.yearMax!=null&&due>next.yearMax?'Window closed':due>year?'Earliest year '+due+' · Age '+(S.age+due-year):'Locked';
+      const title='<b>'+esc(name)+'</b><br><span style="font-size:12px">'+done+'/'+arc.length+' chapters · '+esc(info)+'</span>'+(!active&&!done&&!e.ok&&arcEntryReason(first,S)?'<span class="q-lock-why">'+esc(arcEntryReason(first,S))+'</span>':'');
       if(Q_UI.character===key){
         let h='<button class="q-btn" data-arc="">‹ All characters</button><div class="card">'+title+'<p>Bond '+(id?actorInfo(id,S).bond:0)+' · '+esc(first.landmark||first.region||'')+'</p></div>';
         for(const d of arc){
           const r=q.resolved[d.id];
           if(r)h+='<details class="card"><summary>✓ '+esc(d.title)+' · Year '+r.year+'</summary>'+esc(r.summary||r.status)+'</details>';
-          else if(d===next&&info==='Window closed')h+='<div class="card">'+esc(d.title)+' · This chapter closes in Year '+d.yearMax+' before you can enter.</div>';else if(d===next||q.active[d.id]||questEligibility(d,S).ok)h+=cardHTML(d,statusOf(d,S),questEligibility(d,S));
+          else if(d===next&&info==='Window closed')h+='<div class="card">'+esc(d.title)+' · This chapter closes in Year '+d.yearMax+' before you can enter.</div>';else if(d===next&&activeLock)h+=cardHTML(d,'locked',{reason:activeLock});
+          else if(d===next||q.active[d.id]||questEligibility(d,S).ok)h+=cardHTML(d,statusOf(d,S),questEligibility(d,S));
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
         return h;

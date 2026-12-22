@@ -5,7 +5,7 @@
       "actorId": "char_obito_uchiha",
       "era": "war3",
       "village": "village_konoha",
-      "from": 55,
+      "from": 57,
       "to": 60,
       "name": "Obito Uchiha",
       "role": "Team Minato member",
@@ -95,9 +95,9 @@
         ]
       ],
       "years": [
-        55,
-        56,
         57,
+        57,
+        58,
         59,
         59,
         59,

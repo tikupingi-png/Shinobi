@@ -24,6 +24,24 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  const data=JSON.parse(fs.readFileSync(api.PACK_URLS[k]));api.registerPack(k,data);
  const a=data.book[0],s=life('clan_senju',a.from,12,16);s.village=a.village;s.rank='chunin';s.villageStanding=80;s.npc[a.actorId]={mt:1,rel:60};s.team={sensei:{id:'char_minato_namikaze'},mates:[]};
  const q=api.ensure(s);
+ const entryRules={
+   'canon-obito_uchiha':['canon-minato_namikaze-5'],
+   'canon-kakashi_hatake':['canon-obito_uchiha-7','canon-minato_namikaze-6'],
+   'canon-itachi_uchiha':['ARC-SHS-05','canon-fugaku_uchiha-4']
+ };
+ if(entryRules[k]){
+   const entry=api.allQuests().find(quest=>quest.id===k+'-1');
+   const blocked=api.eligibility(entry,s);
+   assert.equal(blocked.ok,false);
+   assert.match(blocked.reason,/Complete/);
+   for(const chapter of entryRules[k]){
+     q.resolved[chapter]={status:'completed',year:a.from};
+     assert(api.eligibility(entry,s).ok,k+' '+chapter);
+     assert(api.followUps(chapter,s).some(quest=>quest.id===entry.id));
+     delete q.resolved[chapter];
+   }
+   q.resolved[entryRules[k].at(-1)]={status:'completed',year:a.from};
+ }
  const stranger=JSON.parse(JSON.stringify(s));stranger.npc={[a.actorId]:{rel:95}};stranger.family=[];stranger.team=null;stranger.early={};assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
  for(let i=1;i<=10;i++){
   s.age=a.years[i-1]-s.by;
@@ -36,6 +54,23 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(result.ok,false,id+' should stop after '+Object.keys(change)[0]);
     assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
     assert(!resumed.quests.resolved[id]);
+  }
+  if(k==='canon-itachi_uchiha'&&[7,9,10].includes(i)){
+    const def=api.allQuests().find(quest=>quest.id===id);
+    const copy=JSON.parse(JSON.stringify(s));
+    if(i===7){
+      copy.npc.char_shisui_uchiha={dead:1};
+      copy.quests.flags['arc.shisui.eye_entrusted']=true;
+    }else copy.quests.flags['world.uchiha_accord']=true;
+    for(const choice of ['self','wait'])assert(api.choose(id,choice,copy).ok);
+    const scene=api.liveScene(def,copy.quests.active[id],copy);
+    assert.equal(scene.contextRoute,i===7?'entrusted':'accord');
+    assert(api.choose(id,'a',copy).ok);
+    const reload=JSON.parse(JSON.stringify(copy));
+    assert(api.choose(id,'private',reload).ok);
+    const result=api.choose(id,'study',reload);
+    assert(result.ok&&result.completed);
+    assert.equal(reload.quests.resolved[id].contextRoute,i===7?'entrusted':'accord');
   }
   if(id==='canon-minato_namikaze-6'){
     const def=api.allQuests().find(entry=>entry.id===id);
@@ -107,6 +142,8 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
    }
    const out=api.choose(id,key,s);assert(out.ok,id+' '+key+' '+out.reason);
   }
+  if(id==='canon-itachi_uchiha-9')assert.equal(s.arc.f.uchihaSafe,1);
+  if(id==='canon-itachi_uchiha-10')assert.equal(q.resolved[id].contextRoute,'accord');
   if(id==='canon-minato_namikaze-10'){
     assert.equal(s.learned.sg_ftg_mark,1);
     assert.equal(s.learned.sg_ftg_core,1);

@@ -1,0 +1,272 @@
+{
+  "book": [
+    {
+      "key": "canon-itachi_uchiha",
+      "actorId": "char_itachi_uchiha",
+      "name": "Itachi Uchiha",
+      "era": "mass",
+      "village": "village_konoha",
+      "from": 65,
+      "to": 72,
+      "years": [
+        65,
+        65,
+        66,
+        66,
+        67,
+        67,
+        68,
+        68,
+        69,
+        69
+      ],
+      "title": "What the Record Keeps",
+      "role": "Leaf shinobi",
+      "place": "Konoha training grounds",
+      "principle": "Keep witnesses safe and put firsthand accounts on the record.",
+      "chapters": [
+        [
+          "The Unanswered Roll",
+          "Itachi waits while the class clears the training yard. Someone has left a notebook with a name crossed out. He asks whether you recognize it.",
+          "Find its owner before the gate shuts",
+          "Leave it with the instructor and give your account",
+          "You return the notebook in person. Itachi asks what you learned.",
+          "The instructor restores the name without making a public accusation."
+        ],
+        [
+          "A Quiet Measure",
+          "Itachi sets a bell at each end of the yard. He wants to see whether you can finish a round without forgetting your partner.",
+          "Signal your partner before moving",
+          "Hold your side until Itachi calls the round",
+          "You compare the timing after the exercise.",
+          "Itachi points out the moment when both sides waited."
+        ],
+        [
+          "A Friend's Introduction",
+          "There is a second cup beside Itachi at the river. He asks what Shisui or the police briefing told you about the growing divide.",
+          "Share only what you personally know",
+          "Ask Itachi for his account first",
+          "Itachi puts your statement in his own words to be sure he understood.",
+          "Itachi describes what he saw and what he still doubts."
+        ],
+        [
+          "Orders Under Seal",
+          "A sealed assignment lists a family courtyard as a meeting point. Itachi asks who should be told about the change.",
+          "Ask for written authority before proceeding",
+          "Keep the patrol outside and send word to the office",
+          "The village office gives you a named point of contact.",
+          "The courtyard stays clear while the office checks the order."
+        ],
+        [
+          "Who Watched the Gate",
+          "Two guards disagree about the same visitor. Itachi gives you a chance to resolve their accounts before either one is blamed.",
+          "Ask both guards to reconstruct the shift",
+          "Separate observations from guesses in writing",
+          "They agree which shift saw the visitor.",
+          "The review keeps the uncertain claim off the record."
+        ],
+        [
+          "Fugaku's Terms",
+          "A council messenger carries a draft agreement. Itachi asks you to check whether the clan can honor the proposed deadline.",
+          "Ask the police delegation what they can commit to",
+          "Request a public date with private terms",
+          "A named delegate takes responsibility for the deadline.",
+          "The council gets a date without publishing the witness list."
+        ],
+        [
+          "One Cup by the River",
+          "Itachi brings a small envelope to the river. He asks what you can confirm about Shisui and what you only heard from others.",
+          "Record your firsthand knowledge",
+          "Seal the accounts until witnesses can be checked",
+          "Itachi writes down where your knowledge ends.",
+          "The sealed account preserves the difference between fact and rumor."
+        ],
+        [
+          "The Report",
+          "Itachi asks you to review his report before it goes to the Hokage. A name appears even though no witness saw that person at the meeting.",
+          "Remove the unsupported identification",
+          "Attach a second account with the uncertainty marked",
+          "The identifying line is removed from the official copy.",
+          "The second account goes with the report under seal."
+        ],
+        [
+          "Before the Order",
+          "The council and clan are both waiting for a signal. Itachi asks whether to put your name on a joint stand-down proposal.",
+          "Sponsor the joint stand-down",
+          "Protect the witness handoff",
+          "Your signature reaches the council with Itachi's account.",
+          "The witnesses are handed over with their names protected."
+        ],
+        [
+          "What the Record Keeps",
+          "Itachi returns the notebook from the training yard. He asks what the village should keep in its public account of the crisis.",
+          "Publish the verified sequence of events",
+          "Preserve a sealed copy for those involved",
+          "The public record cites verified events.",
+          "The archive protects the witnesses and keeps the record intact."
+        ]
+      ],
+      "routes": {
+        "1": [
+          {
+            "id": "academy",
+            "when": {
+              "path": "$actor.char_itachi_uchiha.classmate",
+              "eq": true
+            },
+            "prompt": "Itachi recognizes your old Academy notebook. A classmate has asked him to return it quietly.",
+            "choices": [
+              "Leave a note for the classmate",
+              "Return it together after class"
+            ],
+            "outcomes": [
+              "Your classmate finds the notebook with his name restored.",
+              "You and Itachi return it together."
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "police",
+            "when": {
+              "after": {
+                "id": "canon-fugaku_uchiha-4"
+              }
+            },
+            "prompt": "Itachi has the police briefing you signed. He asks how to verify the surveillance report.",
+            "choices": [
+              "Cross-check the patrol log",
+              "Request a separate interview"
+            ],
+            "outcomes": [
+              "The patrol log confirms the route.",
+              "The second interview is filed under seal."
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "entrusted",
+            "when": {
+              "all": [
+                {
+                  "flag": "arc.shisui.eye_entrusted"
+                },
+                {
+                  "path": "$actor.char_shisui_uchiha.dead",
+                  "eq": true
+                }
+              ]
+            },
+            "prompt": "Itachi knows you were there when Shisui entrusted you with his eye. He asks how the handoff should be recorded.",
+            "choices": [
+              "Keep the handoff sealed",
+              "Tell the Hokage that Shisui entrusted you"
+            ],
+            "outcomes": [
+              "Itachi seals your statement and leaves the decision about the eye with you.",
+              "The Hokage receives your statement in confidence."
+            ]
+          },
+          {
+            "id": "loss",
+            "when": {
+              "path": "$actor.char_shisui_uchiha.dead",
+              "eq": true
+            },
+            "prompt": "Shisui is gone. Itachi asks you to help verify who last heard from him.",
+            "choices": [
+              "Confirm the last known contact",
+              "Preserve witness accounts separately"
+            ],
+            "outcomes": [
+              "The archive has one verified last contact.",
+              "The accounts are preserved without treating rumor as fact."
+            ]
+          },
+          {
+            "id": "saved",
+            "when": {
+              "flag": "arc.shisui.shisui_alive"
+            },
+            "prompt": "Shisui survived and remains in hiding. Itachi asks whether the council needs to know where he is.",
+            "choices": [
+              "Pass along proof of life under seal",
+              "Arrange a private message without revealing his location"
+            ],
+            "outcomes": [
+              "The council receives proof under seal.",
+              "Shisui’s message reaches Itachi without exposing his location."
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "accord",
+            "when": {
+              "any": [
+                {
+                  "flag": "world.uchiha_accord"
+                },
+                {
+                  "path": "arc.f.uchihaSafe",
+                  "in": [
+                    true,
+                    1
+                  ]
+                }
+              ]
+            },
+            "prompt": "The coup was prevented. A replacement patrol schedule now threatens to break the accord. Itachi asks you to mediate.",
+            "choices": [
+              "Bring both sides to a review of the schedule",
+              "Protect the witnesses and request a sealed review"
+            ],
+            "outcomes": [
+              "Both sides sign a shared review of the schedule.",
+              "You preserve the testimony for a sealed review."
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "accord",
+            "when": {
+              "any": [
+                {
+                  "flag": "world.uchiha_accord"
+                },
+                {
+                  "path": "arc.f.uchihaSafe",
+                  "in": [
+                    true,
+                    1
+                  ]
+                }
+              ]
+            },
+            "prompt": "The accord held. Itachi asks who should monitor the promises made to the clan next year.",
+            "choices": [
+              "Publish a joint review calendar",
+              "Leave both sides copies of the signed commitments"
+            ],
+            "outcomes": [
+              "Both sides name a delegate for the first review.",
+              "Both sides leave with the same signed commitments."
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fights": {
+    "canon-itachi_uchiha-2": {
+      "name": "Itachi Uchiha",
+      "rank": "B",
+      "spar": true,
+      "label": "Spar with Itachi",
+      "win": "You hold your side of the exercise.",
+      "loss": "Itachi catches the missed signal."
+    }
+  }
+}
