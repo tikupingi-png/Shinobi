@@ -21,12 +21,12 @@ function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.ao
   wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;if(p&&!mine)return;
     var fresh=(mine?[mine]:war.fronts).filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)?(mine||pickA(war.fronts)):null);
     if(!v)return;t.aoP={k:war.k,v:v,y:curYear()};aoOffer();});}
-function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});
+function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});L.sort(function(a,b){return b.pl-a.pl;});
   tmCanon(v,Math.max(0,4-L.length),L.map(function(f){return f.cid;})).forEach(function(c){L.push(c);});
   var V=VILLAGES[v]||{};[['battle captain','A'],['ANBU commander','A'],['vanguard Jōnin','B']].forEach(function(c){if(L.length<4)L.push({n:(V.s||vname(v))+' '+c[0],tier:c[1],pl:Math.round(TM_TIER[c[1]]*(0.85+R()*0.3))});});
   return L.slice(0,4);}
 function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)return;var v=war.fronts.indexOf(p.v)>=0?p.v:war.fronts[0];var foes=aoFoes(war,v);
-  var ch=foes.map(function(f){return {text:'⚔️ Fight '+f.n+' ('+f.tier+' · ⚡'+f.pl+')',fn:function(){aoFight(war,v,foes,f);}};});
+  var ch=foes.map(function(f){return {text:'⚔️ Fight '+(window.FRONTLINE?FRONTLINE.icon(war.k,v,f):'')+f.n+' ('+f.tier+' · ⚡'+f.pl+')',fn:function(){aoFight(war,v,foes,f);}};});
   ch.push({text:'🛡️ Hold the line at the rear (no duel)',fn:function(){aoFight(war,v,foes,null);}});
   ch.push({text:'⏳ Not yet (it waits in the War tab this year)',fn:function(){}});
   wtQ({title:'🔥 The all-out battle',tag:war.n,text:'Both armies meet at the '+wtFrontName(war,v)+'. Everyone fights. Choose your opponent: the battle is decided by both whole armies, matched by power, and your own duel counts the most. Your power: ⚡'+tmMyPL()+'.\nAwakenings happen in battles like this one.',choices:ch});}

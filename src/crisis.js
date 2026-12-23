@@ -16,6 +16,8 @@
      def.tells village of the CANON_EV headline this event replaces (default def.village), def.fates people whose end is decided here,
      def.news(line,mode): the headline for a life in which nobody played the event
      def.after(X,rec) runs once when it is over
+     def.dyn: no fixed year; its own module calls start(id,1), and it may come back in a later year. def.pay scales the reward, def.tag names the opening,
+     an actor {sim:1,out:why} is somebody without a record in the books
    State: S.crisis={active:A|null,past:{id:record}}
      A={id,y,t,rng,m,f,st:{actor:{hurt}},prog:{route:n},cur,pts,log,pend,took:{group:choice}}
    All rolls use the event's own saved random state, so reloading cannot reroll a result. */
@@ -74,8 +76,8 @@ var CRISIS=(function(){
     var past=store().past,y=curYear();
     for(var k in DEFS){var d=DEFS[k];if(d.year!==y||past[k]||d.village!==S.village)continue;var c=d.check();if(c)return {def:d,c:c};}
     return null;}
-  function start(id){
-    var p=plan();if(!p||(id&&p.def.id!==id))return false;
+  function start(id,own){ // own: an event that is called by its own module, not by the calendar (def.dyn)
+    var p=own&&DEFS[id]&&DEFS[id].dyn&&S&&S.alive&&!active()?{def:DEFS[id],c:{run:1}}:plan();if(!p||(id&&p.def.id!==id))return false;
     var def=p.def,A={id:def.id,y:curYear(),t:0,rng:Math.floor(R()*2147483647)|0,m:{},f:{},st:{},prog:{},took:{},cur:null,pts:0,log:[],pend:null};
     Object.keys(def.meters).forEach(function(k){A.m[k]=def.meters[k].v;});
     var X=ctx(def,A);
@@ -86,7 +88,7 @@ var CRISIS=(function(){
       seat();save();return true;}
     store().active=A;def.begin(X);
     log(def.logStart,'info');
-    if(manual()){if(!HEADLESS)queueModal({crIntro:1,title:def.title,tag:'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:word(def,'open')}]});save();}
+    if(manual()){if(!HEADLESS)queueModal({crIntro:1,title:def.title,tag:def.tag||'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:word(def,'open')}]});save();}
     else autoplay();
     return true;}
   var WORDS={open:'Face the night',aid:'Help where you stand',aidLog:'You help where you stand: carrying the wounded, passing messages, digging.',log:'The night so far',late:'The night was decided before you arrived.'};
@@ -106,7 +108,7 @@ var CRISIS=(function(){
     var rec={y:A.y,end:o.id,title:o.title,text:o.text,pts:A.pts,routes:Object.keys(A.prog)};c.past[def.id]=rec;
     if(S.alive&&!A.absent){rec.rw=reward(def,A);}
     o.text.forEach(function(t){log(t,'info');});
-    WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id,meta:{end:o.id,contribution:A.pts}},{silent:true});
+    WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id+(def.dyn?'_'+A.y:''),meta:{end:o.id,contribution:A.pts}},{silent:true});
     if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
     save();
     if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
@@ -116,6 +118,7 @@ var CRISIS=(function(){
   function reward(def,A){ // paid for contribution, not attendance; the past record makes it once per life
     var p=A.pts,r={xp:80+p*45,rep:Math.round(p*1.5),qc:Math.min(12,Math.floor(p/2)),ryo:p*120};
     if(p<=0)r={xp:40,rep:0,qc:0,ryo:0};
+    if(def.pay)Object.keys(r).forEach(function(k){r[k]=Math.round(r[k]*def.pay);});
     S.rep=(S.rep||0)+r.rep;S.ryo=(S.ryo||0)+r.ryo;S.qCredits=(S.qCredits||0)+r.qc;
     if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+Math.min(12,p),0,100);
     if(p>=12&&def.honor){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(def.honor)<0)S.titles.push(def.honor);r.honor=def.honor;}
@@ -199,8 +202,8 @@ var CRISIS=(function(){
     return '<div class="cr-m"><span>'+esc(d.n)+'</span><b>'+Math.round(v)+'%</b><div class="tr"><div class="fi" style="width:'+Math.round(v)+'%;background:'+c+'"></div></div></div>';}
   function face(id){var u=null;try{u=window._portraitFor?window._portraitFor(id,curYear()):null;}catch(e){}return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<i>忍</i>';}
   function actorsHTML(def,A,X){
-    return def.actors.filter(function(a){return WLEDGER.actorStatus(a.id).exists;}).map(function(a){
-      var ws=WLEDGER.actorStatus(a.id),hurt=A.st[a.id],up=!hurt&&ws.available;
+    return def.actors.filter(function(a){return a.sim||WLEDGER.actorStatus(a.id).exists;}).map(function(a){
+      var ws=a.sim?{available:!a.out,reason:a.out}:WLEDGER.actorStatus(a.id),hurt=A.st[a.id],up=!hurt&&ws.available;
       return '<div class="cr-a'+(up?'':' out')+'">'+face(a.look?a.look(X):a.id)+'<div><b>'+esc(call(a.n,X))+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
   function html(){
     var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();

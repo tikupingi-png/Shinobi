@@ -1008,6 +1008,7 @@ function afterModalChoice(){
 /*__DUO__*/
 /*__BOARD__*/
 /*__INTENT__*/
+/*__FRONTLINE__*/
 /*__ERAJUMP__*/
 /*__DYNASTY__*/
 /*__CLANEXPANSION-MAP__*/
@@ -1044,6 +1045,7 @@ function afterModalChoice(){
 /*__CRISIS-SANNIN__*/
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
+/*__CRISIS-FRONT__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
 /*__UPGRADES__*/

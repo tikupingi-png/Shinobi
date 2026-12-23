@@ -201,10 +201,13 @@ function ttfYear(){if(!S||!S.alive||!S.ttf)return;var t=ttfEnsure(),sc=t.scroll;
   if(R()<0.3){sc.rec=1;ttfFlag('scroll_recovered');S.rep+=3;wStanding(3);log('📜 Your agents recovered the forbidden scroll. The theft is undone.','good');}
   else if(curYear()-sc.y>=6){sc.rec=-1;log('📜 The forbidden scroll was never recovered. Its secrets are out in the world.','bad');}}
 function wmTaker(w,y){var out=[];if(wfIsLeader()!=='Kage')return out;var m=wmEnsure(w);if(!m)return out;wfFronts(w).forEach(function(v){if(m.s[v]<20)out.push(v);});return out;}
+/* who commands there on both sides, as in the War tab */
+function wfCmd(w,v,nm){var r=null;try{r=window.FRONTLINE&&FRONTLINE.roster('c:'+w.id,v);}catch(e){if(window.SL_DEBUG)throw e;}
+  if(!r||!r.us.cmd||!r.them.cmd)return nm?'; led by '+nm:'';return '\n   👑 '+r.us.cmd.n+' against '+r.them.cmd.n+(nm&&nm!==r.them.cmd.n?', and '+nm+' is there too':'');}
 function wfFrontBuild(w,y,ps){
   wfEnsure();wmStep(w,y);var fr=wfFronts(w),lead=wfIsLeader(),ch=[],lines=[];
   fr.forEach(function(v){var k=wfKageFoe(w,v,y),rk=wfRisk(w,v),nm=k?k.f.n.replace(/ Gengetsu Hōzuki/,'').replace(/, the boy with the Three-Tails/,''):'';
-    lines.push('• '+WF_FR[v][0]+': '+WF_FR[v][1]+(nm?'; led by '+nm:'')+(rk>1?' (risky)':''));});
+    lines.push('• '+WF_FR[v][0]+': '+WF_FR[v][1]+wfCmd(w,v,nm)+(rk>1?' (risky)':''));});
   var al=wfAllies(w,y),rum=[];fr.forEach(function(v){rum=rum.concat(wfRumours(w,y,v));});
   var txt='Year '+y+' of the '+w.n+'. '+(lead?'As '+(lead==='Kage'?'Kage':'ANBU Commander')+' you may deploy yourself or direct the war from the war room. ':'Command wants to know where you will serve. ')+'Riskier fronts pay more merit.\n'+lines.join('\n')+
     (al.length?'\nOn our side: '+al.map(function(a){return a.f.n+' ('+a.p.title+')';}).join(', ')+'.':'')+(rum.length?'\nRumour: '+rum[0]:'');

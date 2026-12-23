@@ -12,7 +12,7 @@ function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='villag
   var p=window.AO&&AO.pending(),post=wtPost();
   if(p){var w=wtWar(p.k);if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
   if(!post)return [{i:'⚔️',t:W[0].n,d:'You have not reported to a front yet.',b:'Choose a front',p:60,g:'tab|war'}];
-  var ap=wtS().ap;return ap>0?[{i:'⚔️',t:'You serve at the '+wtFrontName(post.war,post.v),d:ap+' war action'+(ap===1?'':'s')+' left',b:'To the front',p:55,g:'tab|war'}]:[];}
+  var ap=wtS().ap;return ap>0?[{i:'⚔️',t:'You serve at the '+wtFrontName(post.war,post.v),d:bdCmd(post)+ap+' war action'+(ap===1?'':'s')+' left',b:'To the front',p:55,g:'tab|war'}]:[];}
 function bdFriend(){if(!window.DUO)return [];var w=DUO.friends().filter(function(f){return !DUO.block(f.k);})[0];if(!w)return [];
   return [{i:'🤝',t:w.name.split(' ')[0]+' would try something with you',d:'Learn a combo jutsu together',b:'Go along',p:48,g:'duo|'+w.k}];}
 function bdRank(){var n=nextRankInfo();if(!n)return [];var o=n.parts.filter(function(p){return !p.ok;});
@@ -35,3 +35,5 @@ function bdApply(m){if(!S||!m||m.querySelector('.bd,.bd-full'))return;var ev=Arr
     var top=document.createElement('div');top.innerHTML=bdHTML()+(n?'<h3 class="bd-h">What happened</h3>':'');while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
   Array.prototype.forEach.call(m.querySelectorAll('[data-bd]'),function(b){b.onclick=function(){bdGo(b.getAttribute('data-bd'));if(!modalOn&&typeof nextModal==='function')nextModal();};});}
 window.BOARD={cards:bdCards,free:bdFree,html:bdHTML,go:bdGo};
+
+function bdCmd(p){try{var r=window.FRONTLINE&&FRONTLINE.roster(p.war.k,p.v);return r&&r.us.cmd?'👑 '+(r.us.cmd.me?'You command':r.us.cmd.n+' commands')+' · ':'';}catch(e){if(window.SL_DEBUG)throw e;return '';}}
