@@ -2,6 +2,9 @@
 - ⚔️ Clan feuds no longer send you a "Young -100 fighter". Every challenger has a first name and the name of their clan, in the fight and in your life story.
 - 🌀 Izanagi no longer has an on/off switch and never spends an eye on its own. When you are killed, the game asks: use Izanagi, or let it end.
 - 👁️ Shisui's cedar glade only awakens a Sharingan if you don't have one yet. Before, it announced an awakening to everybody.
+- 🕊️ Nobody thinks any more that you killed Shisui, Yahiko or Hanzō just because you were there. In lives where it already happened, the vendettas end and the friendships come back.
+- 👁️ If you are Shisui's brother or sister, his whole story now knows it, whether you are the younger or the older one. Itachi knows it on the night of the Uchiha, too.
+- 🌙 When Itachi beats you that night, you can now tell why he let you live.
 
 ## v0.5.197 — Sorry I'm Late
 - 🕗 Kakashi's story is completely new: ten chapters from year 63 to 84. A boy who has never been late slowly becomes the man who always is, and every silly excuse comes true one day.

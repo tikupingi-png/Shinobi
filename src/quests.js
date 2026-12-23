@@ -36,6 +36,27 @@
     return 'naruto';
   }
 
+  // Whoever a story kills has a killer of their own. It is never the player just because the player was there.
+  const STORY_KILLER={char_shisui_uchiha:['char_danzo_shimura','Danzō Shimura'],char_yahiko:['char_hanzo_ame','Hanzō of the Salamander'],char_hanzo_ame:['char_nagato_uzumaki','Pain']};
+  function storyDeath(id){const k=STORY_KILLER[id]||['unknown','Unknown'];return {killer:k[0],killerName:k[1]};}
+  // Lives in which the player was wrongly blamed: put the name right, end the vendettas, give the friendships back.
+  function clearFalseBlame(s){
+    const L=s.ledger;if(!L?.deaths)return;
+    for(const id of Object.keys(STORY_KILLER)){
+      const d=L.deaths[id];if(!d||d.killer!=='player'||d.cause!=='quest_outcome')continue;
+      Object.assign(d,storyDeath(id));
+      if(s.passed?.[id]&&typeof s.passed[id]==='object')s.passed[id].killer=d.killer;
+      for(const ev of L.events||[])if(ev?.type==='death'&&ev.target===id&&ev.actor==='player'){ev.actor=d.killer;if(ev.meta)ev.meta.killer=d.killer;}
+      for(const [who,v] of Object.entries(L.vendettas||{}))if(v?.victimId===id)delete L.vendettas[who];
+      for(const [who,list] of Object.entries(L.reactions||{}))for(const r of Array.isArray(list)?list:[]){
+        if(r?.victimId!==id||r.type==='grief')continue;
+        const n=s.npc?.[who];
+        if(n){n.rel=Math.max(-100,Math.min(100,(n.rel||0)-(r.relDelta||0)));if(n.st==='enemy'||n.st==='rival')n.st=n.rel>=50?'friend':'';}
+        Object.assign(r,{type:'grief',relDelta:0,line:'Still mourning the loss of '+d.name+'.'});
+      }
+    }
+  }
+
   function reconcileLegacy(s,q){
     const id='char_shisui_uchiha', f=q.flags;
     if(f['arc.shisui.shisui_alive']!==false)return;
@@ -85,6 +106,7 @@
     if(!q.boardDoneThisYear || typeof q.boardDoneThisYear !== 'object') q.boardDoneThisYear = {};
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
+    clearFalseBlame(s);
     reconcileLegacy(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
@@ -195,7 +217,7 @@
     if([2,8,9].includes(step))for(const actor of d.actors)actor.required=true;
     const lead=step===2||step>=9?ally:friend;
     const intro=(when,txt)=>({when,set:{prompt:txt+' '+scene.prompt}});
-    scene.variants=[
+    scene.variants=[...(scene.variants||[]), // family first
       intro(bonded(lead,50),'Your friend gives you the signal you agreed on.'),
       intro({path:'$actor.'+lead+'.classmate',eq:true},'A familiar Academy hand sign brings you back to your first class together.'),
       intro(knows(lead),'You recognize each other immediately.')
@@ -773,7 +795,7 @@
     const seen=ids.some(k=>{const p=s.npc?.[k];return p?.mt? p.mt.how!=='your village'&&(p.mt.y==null||p.mt.y<=year):!!p?.met});
     const wl=window.WLEDGER,status=wl?.actorStatus&&typeof S!=='undefined'&&s===S?wl.actorStatus(id,s).state:'';
     const facets=wl?.relation?wl.relation(key,s):{};
-    return {...facets,key,age:questCharacterAge(id,year),teammate,classmate,family:!!kin,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
+    return {...facets,key,age:questCharacterAge(id,year),teammate,classmate,family:!!kin,sibling:/^((older|younger|elder|little|big|half|twin)[ -]?)*(brother|sister|sibling|twin)$/i.test(kin?.role||''),olderSibling:/(brother|sister|sibling)$/i.test(kin?.role||'')&&kin.age!=null&&kin.age<s.age,met:!!(kin||teammate||classmate||seen||ids.includes(s.partner?.charId)),bond:Number(kin?.rel??n.rel??n.bond??s.team?.bonds?.[key]??0),
       dead:kin?.alive===false||ids.some(k=>s.hx?.dead?.[k]!=null||isActorDead(k,s)||s.passed?.[k]!=null||!!s.npc?.[k]?.died||s.killed?.[k]!=null||s.quests?.deadActors?.[k]),
       away:status==='captive'||status==='missing'||ids.some(k=>flags['captive.'+k]||flags['missing.'+k]||s.npc?.[k]?.captive||s.npc?.[k]?.missing||
         (Array.isArray(s.captives)&&s.captives.some(p=>p&&!p.gone&&(p.id===k||p.cid===k))))};
@@ -1415,10 +1437,10 @@
       s.npc[ch.markNpcDead].dead = 1;
       q.flags['dead.' + ch.markNpcDead] = true;
       if(typeof window !== 'undefined' && window.WLEDGER && typeof window.WLEDGER.recordDeath === 'function'){
-        try { window.WLEDGER.recordDeath(ch.markNpcDead, { cause: 'quest_outcome', questId: questId, year: y, killer: 'player' }); } catch(e){}
+        try { window.WLEDGER.recordDeath(ch.markNpcDead, Object.assign({ cause: 'quest_outcome', questId: questId, year: y }, storyDeath(ch.markNpcDead))); } catch(e){}
       }
       if(typeof window !== 'undefined' && window.QBRIDGE && typeof window.QBRIDGE.onQuestEvent === 'function'){
-        try { window.QBRIDGE.onQuestEvent(s, { type: 'quest_kill', targetId: ch.markNpcDead, questId: questId, year: y }); } catch(e){}
+        try { window.QBRIDGE.onQuestEvent(s, Object.assign({ type: 'quest_kill', targetId: ch.markNpcDead, questId: questId, year: y }, storyDeath(ch.markNpcDead))); } catch(e){}
       }
       q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: ch.markNpcDead.replace(/^char_/, '').replace(/_/g, ' ') + ' fell during ' + def.title + '.' });
     }
@@ -1426,7 +1448,7 @@
     if(flagsToSet?.['arc.shisui.eye_entrusted']){
       reconcileLegacy(s,q);
       if(typeof window!=='undefined'&&window.WLEDGER?.recordDeath&&s===S)
-        window.WLEDGER.recordDeath('char_shisui_uchiha',{cause:'quest_outcome',questId,year:y});
+        window.WLEDGER.recordDeath('char_shisui_uchiha',{cause:'quest_outcome',questId,year:y,...storyDeath('char_shisui_uchiha')});
     }
     var awkRes = null;
     if(ch.triggersAwakening){

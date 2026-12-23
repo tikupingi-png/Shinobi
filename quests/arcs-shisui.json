@@ -67,7 +67,27 @@
                 "xp": 210,
                 "ryo": 280,
                 "tech": "shunshin_afterimage_feint"
-              }
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.olderSibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "You graze his sleeve with white chalk. He stares at it. “Again,” says Shisui, exactly as he said it when he was four. You could never say no to it then, either. “Tomorrow. And the day after.”"
+                  }
+                },
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "You graze his sleeve with white chalk. He stares at it. Then he picks you up, although you’re far too big for that, and carries you once round the shrine. “Tomorrow again,” he says. “And the day after.”"
+                  }
+                }
+              ]
             },
             {
               "id": "honest_talk",
@@ -88,7 +108,27 @@
                 "qc": 3,
                 "xp": 190,
                 "ryo": 240
-              }
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.olderSibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "Shisui lowers his tantō. “You always knew when I was lying,” he says. “I’ve been so careful at dinner.” He sits down on the steps, and you sit down beside him, and he tells you everything."
+                  }
+                },
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "Shisui lowers his tantō. “At home I’d have said: eat up and go to bed,” he says. “You’re not small any more, are you?” He sits down on the steps and tells you the truth, for the first time."
+                  }
+                }
+              ]
             },
             {
               "id": "spotted_watchers",
@@ -109,6 +149,37 @@
                 "qc": 3,
                 "xp": 220,
                 "ryo": 280
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "His smile stays exactly where it is. “I know. Third week,” he murmurs. “I didn’t want you to see them.” He puts himself between you and the roof, quite casually, and stays there all the way home."
+                  }
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.olderSibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Six afterimages of your little brother blur between the cedar trunks. All six are grinning. “You always let me win,” calls one of them. “Until I was seven,” calls another. “Then you had to stop letting me.”"
+              }
+            },
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Six afterimages of your brother blur between the cedar trunks. All six are grinning. “You used to hold on to my belt so I couldn’t do this,” says one of them. “We have to be home by dark,” says another. “So hurry up.”"
               }
             }
           ]
@@ -196,6 +267,17 @@
                 "ryo": 320
               }
             }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Mist thickens around the bamboo. Shisui has introduced you to Itachi as “my family, be careful, bites”. Now he puts two fingers to his ear: the old signal from home, for when there were steps on the stairs. Kirigakure scouts, on your flank. What’s your move?"
+              }
+            }
           ]
         }
       ],
@@ -264,6 +346,28 @@
                 "qc": 4,
                 "xp": 240,
                 "ryo": 300
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "You barely slip the poisoned edge. What your brother does then is too fast to see. When you look up, two masks lie broken in the grass, and Shisui is counting your fingers, aloud, twice."
+                  }
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "A blank-masked Root assassin pins you against a cedar root with poisoned steel an inch from your throat! You have never heard your brother scream before. He is screaming your name."
               }
             }
           ]
@@ -377,7 +481,18 @@
                 "qc": 4,
                 "xp": 260,
                 "ryo": 300
-              }
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "Three skewers click together. “If anything happens to me,” he starts. “No,” you say. He laughs, and pulls your head against his shoulder, and doesn’t finish the sentence."
+                  }
+                }
+              ]
             },
             {
               "id": "warn_danzo",
@@ -394,6 +509,46 @@
                 "qc": 4,
                 "xp": 270,
                 "ryo": 300
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.olderSibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "His jaw tightens. “He had a blade at YOUR throat,” says Shisui. “I haven’t forgotten that for one minute.” He promises never to go to Danzō alone. “Little finger?” you ask. He actually gives it to you."
+                  }
+                },
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "His jaw tightens. “He had a blade at YOUR throat,” says Shisui. “I haven’t forgotten that for one minute.” He promises never to go to Danzō alone. He promises it the way he promised you things when you were five."
+                  }
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.olderSibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "There are three sticks of dango. Shisui gives you his. He used to do that when he had broken something of yours. “I’m spying on our own people,” he says. “On people who’ve eaten at our table. I wanted you to hear it from me.” What will you stand for when clan and village collide?"
+              }
+            },
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "There are three sticks of dango. Shisui gives you his. He did that when you were small as well, whenever there was something bad to tell. “I’m spying on our own people,” he says. “On people who’ve eaten at our table. I wanted you to hear it from me.” What will you stand for when clan and village collide?"
               }
             }
           ]
@@ -468,6 +623,17 @@
                 "qc": 4,
                 "xp": 260,
                 "ryo": 300
+              }
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Torchlight flickers over the stone tablet. “Ask Shisui’s own family!” shouts Yashiro, and all the heads turn to you. Your brother doesn’t look round. Only his hand, behind his back, opens and closes once: I’m here."
               }
             }
           ]
@@ -545,6 +711,17 @@
                 "qc": 5,
                 "xp": 300,
                 "ryo": 360
+              }
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Hiruzen sets down his pipe and turns to you. “You’re the other one,” he says. “He talks about you more than about the mission.” Shisui goes red to the ears. Danzō’s cane taps softly against the floorboards. He has just learned what your brother is afraid of losing."
               }
             }
           ]
@@ -626,6 +803,17 @@
                 "ryo": 420
               }
             }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Danzō’s hand lunges through the fog toward your brother’s eye while venom insects swarm the clearing! Shisui has seen you. He is shaking his head: go home, go home, go home."
+              }
+            }
           ]
         }
       ],
@@ -679,7 +867,18 @@
                 "qc": 7,
                 "xp": 420,
                 "ryo": 480
-              }
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "His cloak goes into the rapids. “You’ll have to cry,” says Shisui. “At the funeral. Really cry. Can you do that?” You’re already doing it. He puts his headband in your hand, and then there is only the forest, with somebody in it who is alive."
+                  }
+                }
+              ]
             },
             {
               "id": "accept_legacy",
@@ -697,6 +896,46 @@
                 "qc": 7,
                 "xp": 420,
                 "ryo": 450
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.olderSibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "“You taught me to walk,” he says. “Did you know I remember that?” He is smiling through the crimson rain. He lays it in your hand and closes your fingers over it, one by one. “Go home. Somebody has to.” Then the mist below is only mist."
+                  }
+                },
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "“You always wanted my eyes,” he says. “When you were four. You told everybody.” He is smiling through the crimson rain. He lays it in your hand and closes your fingers over it, one by one. “Go home,” he says. “Somebody has to.” Then the mist below is only mist."
+                  }
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.olderSibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "The roar of the gorge echoes beneath your boots. Shisui has sat down on the stone and moved up to make room, as he did when there was thunder and he came to your bed and claimed that it was for your sake. What future do you choose on the Naka Cliff?"
+              }
+            },
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "The roar of the gorge echoes beneath your boots. Shisui has sat down and is patting the stone beside him, as he used to pat the edge of his bed when there was thunder. What future do you choose on the Naka Cliff?"
               }
             }
           ]
@@ -720,6 +959,28 @@
                 "qc": 6,
                 "xp": 360,
                 "ryo": 380
+              },
+              "variants": [
+                {
+                  "when": {
+                    "path": "$actor.char_shisui_uchiha.sibling",
+                    "eq": true
+                  },
+                  "set": {
+                    "passText": "“He asked me to look after you,” says Itachi. “I told him it would be the other way round.” You stand there until it’s dark. The oath of the Naka Cliff passes to the two of you."
+                  }
+                }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Word reaches the cliff that your brother has fallen. Itachi stands alone in the mist, holding a single crow feather. He doesn’t say that he’s sorry. He holds it out to you with both hands, because it belongs to you."
               }
             }
           ]
@@ -789,6 +1050,17 @@
                 "qc": 6,
                 "xp": 380,
                 "ryo": 450
+              }
+            }
+          ],
+          "variants": [
+            {
+              "when": {
+                "path": "$actor.char_shisui_uchiha.sibling",
+                "eq": true
+              },
+              "set": {
+                "prompt": "Rain drums on the shrine eaves. At home the table has been laid for one too many again, and nobody has cleared it away. The Uchiha crisis nears its final night."
               }
             }
           ]
