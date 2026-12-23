@@ -94,18 +94,8 @@
           "The students draw a second route on the map. Nobody is left to search alone."
         ]
       ],
-      "years": [
-        57,
-        57,
-        58,
-        59,
-        59,
-        59,
-        59,
-        59,
-        59,
-        59
-      ],
+      "years": [57, 57, 58, 59, 59, 59, 59, 59, 59, 59],
+      "eventFrom": 4,
       "war": "ww3",
       "targetAges": [
         [

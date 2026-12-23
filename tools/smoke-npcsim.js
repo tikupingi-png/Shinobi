@@ -64,7 +64,7 @@ t('Genin team: a captive teammate cannot train, an injured one comes back, bonds
   W.setStatus(m.id,'captive',{});const x=JSON.stringify([b(),S.tb]);T.act('spar','m:'+m.id);assert.equal(JSON.stringify([b(),S.tb]),x,'a captive trained');assert(/is held captive/.test(ev('earlyCard()')),'the card says why');
   W.setStatus(m.id,'available');assert(N.can(m.id).ok);W.setStatus(m.id,'injured',{until:Y()});assert(!N.can(m.id).ok);S.age++;assert(N.can(m.id).ok,'recovered');});
 t('the same world after a reload, every year, without using the random numbers of the game',()=>{
-  const run=rl=>{life({by:40,seed:33});real(14);S.alive=true;const start=JSON.stringify(S);load(start);const s0=sd;for(let i=0;i<40;i++){only(1);if(rl)load(JSON.stringify(S));}assert.equal(sd,s0,'the simulation used the random numbers');return JSON.stringify([S.sim,S.ledger.folk||{},S.ledger.status||{}]);};
+  life({by:40,seed:33});real(14);S.alive=true;const start=JSON.stringify(S);const run=rl=>{load(start);const s0=sd;for(let i=0;i<40;i++){only(1);if(rl)load(JSON.stringify(S));}assert.equal(sd,s0,'the simulation used the random numbers');return JSON.stringify([S.sim,S.ledger.folk||{},S.ledger.status||{}]);};
   const a=run(0);assert.equal(run(1),a);assert.equal(run(0),a);});
 t('old saves: no record, fake ANBU cell, plain agents',()=>{
   life({by:50,seed:12});real(25);S.alive=true;const L=N.list({post:true}).length;assert(L>10);

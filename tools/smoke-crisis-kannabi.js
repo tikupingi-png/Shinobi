@@ -52,7 +52,7 @@ T('no other prompt, quest or list tells the bridge',()=>{
   for(const f of ['saveable-deaths','village-quests','war3']){const t=fs.readFileSync(path.join(APP,'quests',f+'.json'),'utf8');assert(!/"(SCD-W3-01|VQ-IWA-09)"/.test(t),f);assert(!/Defense of Kannabi|"landmark": "Kannabi Bridge"/.test(t),f);}
   assert(!/t:'Kannabi Bridge',[a-z]*:?\s*x:/.test(fs.readFileSync(path.join(APP,'src/wars.js'),'utf8')));
   assert.equal(ev("ST_EV.filter(function(e){return e.id==='kannabi';}).length"),1);assert.equal(ev("WARS.filter(function(w){return /^Third/.test(w.n);})[0].e"),61);
-  assert.deepEqual(JSON.parse(ev("JSON.stringify(KAGE_TERMS.village_konoha.slice(2,5).map(function(k){return [k[1],k[2]];}))")),[[33,60],[61,62],[63,74]]);
+  assert.deepEqual(JSON.parse(ev("JSON.stringify(KAGE_TERMS.village_konoha.slice(2,5).map(function(k){return [k[1],k[2]];}))")),[[33,60],[61,62],[63,75]]);
   assert.equal(ev("TL.char_obito_uchiha[1]"),61);assert.equal(ev("TL.char_rin_nohara[1]"),61);
 });
 

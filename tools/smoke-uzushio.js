@@ -9,12 +9,12 @@ ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.c
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA;const fail=m=>{console.error('SMOKE-UZUSHIO FAIL: '+m);process.exit(1);};
 const FALL=/fall|survivor|fallen|burn Uzushio|homeland|memorial/i;
 const fy=G.uzFallYear();const ww2=ctx.SLWars&&ctx.SLWars.list?ctx.SLWars.list[1]:null;
-if(!(fy===39&&(!ww2||ww2.s+3===fy)))fail('fall year '+fy+' vs WW2 start+3 '+(ww2&&ww2.s)); // v0.3.8: Uzushio falls during the Second War
+if(!(fy===47&&(!ww2||ww2.s+3===fy)))fail('fall year '+fy+' vs WW2 start+3 '+(ww2&&ww2.s)); // v0.3.8: Uzushio falls during the Second War
 const uz=D.clans.find(c=>c.id==='clan_uzumaki');const orig=uz.events.find(e=>e.id==='ev_uzumaki_02_whirlpool_oath');
 if(!/Uzushio's fall/.test(orig.desc))fail('data.js oath text changed?');
 // 1. founding-era Uzushio Uzumaki child: every year before the fall, no post-fall text in any picked event
 let seenPre=0,picks=0;
-for(let life=0;life<40;life++){G.newLife({name:'U'+life,clan:'clan_uzumaki',village:'village_uzushio',by:life%6,sex:life%2?'m':'f'});const S=G.state();
+for(let life=0;life<40;life++){G.newLife({name:'U'+life,clan:'clan_uzumaki',village:'village_uzushio',by:8+life%6,sex:life%2?'m':'f'});const S=G.state();
   for(let age=S.age;age<=fy;age++){S.age=age;const y=G.curYear();S.done={};
     for(let k=0;k<30;k++){const e=G.pickClanEvent();if(!e)continue;picks++;const txt=e.name+' '+e.desc;
       if(y<=fy&&FALL.test(txt))fail('year '+y+' (before/at the fall '+fy+') shows post-fall text: '+e.id+': '+e.desc);

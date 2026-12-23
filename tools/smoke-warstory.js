@@ -7,7 +7,7 @@ ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.c
 ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT,WY=ctx.WY;const fail=m=>{console.error('SMOKE-WARSTORY FAIL: '+m);process.exit(1);};
 if(!WY)fail('no WY api');const pops=[];WY.spy(m=>pops.push(m));
 // 1. canon war: a Konoha Chūnin lives through the Second War
-G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});let S=G.state();S.age=15;S.rank='chunin';S.level=40;
+G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});let S=G.state();S.age=15;S.rank='chunin';S.level=40;
 for(let i=0;i<12&&S.alive;i++){G.ageUp();S.alive=true;S.health=100;}
 let t=S.wy;if(!t)fail('no S.wy');const ww2=t.past.find(a=>a.k==='c:ww2');if(!ww2)fail('Second War did not end into Past wars: '+JSON.stringify(Object.keys(t.a))+' past '+t.past.map(a=>a.k));
 const op=pops.find(m=>/War begins/.test(m.tag||''));if(!op||!/Why:/.test(op.text))fail('no opening pop-up with a reason');if(op.choices.length<3)fail('no vow choices for a Chūnin');
@@ -20,7 +20,7 @@ console.log('  pop-ups: '+pops.map(m=>m.title).join(' | '));S.alive=true;let h=W
  console.log('chapters: '+chs.map(m=>m.title.replace('📖 ','')+' ['+m.tag.split('· ')[1]+']').join(' | '));if(process.env.V)console.log(chs[chs.length-1].text);}
 // 2d. v0.5.44 turning points: at least one per war for a Chūnin; every turning point builds and its choices run
 {const tps=pops.filter(m=>/turning point/.test(m.tag||''));console.log('turning points: '+tps.map(m=>m.title).join(' | ')+' → '+(ww2.tp||[]).map(x=>x.t).join(' / '));if(!tps.length||!(ww2.tp||[]).length)fail('no turning point in the Second War');if(!/Turning points/.test(en.text))fail('ending has no turning points');}
-{G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s2=G.state();s2.age=17;s2.rank='jonin';s2.level=45;G.ageUp();G.ageUp();const war=WT.wars()[0],a2=WY.arc(war.k);if(!a2)fail('no arc for turning-point test');
+{G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});const s2=G.state();s2.age=17;s2.rank='jonin';s2.level=45;G.ageUp();G.ageUp();const war=WT.wars()[0],a2=WY.arc(war.k);if(!a2)fail('no arc for turning-point test');
  WY.turns.forEach(tp=>{if(!tp.ok(war,a2))return;const m=tp.go(war,a2);if(!m||m.choices.length<2)fail('turning point '+tp.id+' has no choices');m.choices.forEach(c=>{if(s2.alive)c.fn();});});console.log('all turning points ran: '+(a2.tp||[]).length+' choices recorded, crimes '+(a2.crime||0));}
 // 2. a world-map war declared by the Kage: opens at once, 8 kills end it in victory with a title
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=30;S.rank='kage';S.ryo=1e6;S.level=60;S.alive=true;G.world.ensure().ap=3;pops.length=0;
@@ -41,7 +41,7 @@ for(let i=0;i<40;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.ne
 console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.stringify(outs)+', '+kids+' lived through as children');console.log('fates '+JSON.stringify(fates));if(!opened||!ended)fail('no war stories in 40 lives');
 // v0.5.46 war boost: 1 in peace, up to 1.5 in Act III
 {G.newLife({name:'P',clan:'clan_senju',village:'village_konoha',sex:'m',by:60});const s3=G.state();s3.age=5;if(WY.boost()!==1)fail('boost in peace '+WY.boost());
- G.newLife({name:'B',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s4=G.state();s4.age=15;s4.rank='chunin';s4.level=90;const bs=[];for(let i=0;i<8&&s4.alive;i++){s4.health=100;G.ageUp();bs.push(WY.boost());}
+ G.newLife({name:'B',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});const s4=G.state();s4.age=15;s4.rank='chunin';s4.level=90;const bs=[];for(let i=0;i<8&&s4.alive;i++){s4.health=100;G.ageUp();bs.push(WY.boost());}
  console.log('boost by war year: '+bs.join(', '));if(Math.max(...bs)>1.5||Math.min(...bs.slice(1))<1.2)fail('boost range');}
 // v0.5.193: nobody famous calls the name of a stranger
 {const setup=(rank,age,rep,known,bounty)=>{G.newLife({name:'D',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s=G.state();s.age=age-2;s.by=46-s.age;s.rank=rank;s.level=30;s.rep=rep;s.health=100;s.posts=[];G.ageUp();G.ageUp();s.alive=true;s.rank=rank;s.health=100;s.rep=rep;s.npc={};s.wf={met:{}};s.bb={b:{}};

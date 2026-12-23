@@ -93,7 +93,7 @@ const marks={1:true,4:true,5:true,6:true};
 for(const dan of [false,true])for(const nawaki of [false,true]){
  const s=copy(base),q=s.quests;
  q.savedDeaths={'SCD-W2-02':{outcome:dan?'alive_saved':'dead_canon'},'SCD-W2-01':{outcome:nawaki?'alive_saved':'dead_canon'}};
- if(dan)s.saved.char_dan_kato=43;
+ if(dan)s.saved.char_dan_kato=48;
  if(nawaki)s.saved.char_nawaki_senju=46;
  const d=chapters[9];
  const end=start(10,s);
@@ -109,7 +109,7 @@ for(const dan of [false,true])for(const nawaki of [false,true]){
    state.stats.ninjutsu=rich?60:1;
    state.learned=rich?{sg_heal_palm:1,sg_heal_str:1,sg_heal_reb:1}:{};
    state.npc[lead].classmateYear=rich?38:null;
-   state.wars.ww2=rich?{e:50,out:'fighting'}:{e:39,out:'peace'};
+   state.wars.ww2=rich?{e:52,out:'fighting'}:{e:39,out:'peace'};
    for(const d of chapters)walk(d,start(d.step,state));
  }
 }
@@ -155,6 +155,6 @@ assert(!scene(chapters[5],council).choices.some(c=>c.fact==='filed'));
 const unavailable=use(copy(base));unavailable.npc[lead].dead=true;
 assert(!api.eligibility(one,unavailable).ok);
 const pending=use(copy(base));pending.quests.active['SCD-W2-02']={};
-pending.age=43-pending.by;pending.quests.resolved[chapters[3].id]={status:'completed',year:43};
+pending.age=50-pending.by;pending.quests.resolved[chapters[3].id]={status:'completed',year:50};
 assert.match(api.eligibility(chapters[4],pending).reason,/rescue/);
 console.log('Passed:',seen.size,'scenes,',covered.size,'choices,',paths,'routes,',failures.size,'failure edges,',fights.size,'combat chapters.');

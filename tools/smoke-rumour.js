@@ -9,8 +9,8 @@ if(!RU)fail('no RU api');
 // 1. a canon-death rumour resolves true, and false when the person was saved
 G.newLife({name:'Ear',clan:'clan_hatake',village:'village_konoha',sex:'m',by:60});let S=G.state();S.age=15;
 const y=ev('curYear()');const s=RU.S();s.l.push({k:'death',id:'char_jiraiya',due:y,t:'test',y:y});
-ev('curYear')(); // jiraiya alive at 75, dies 76
-S.by=76-S.age+1;RU.year();if(s.l.find(r=>r.t==='test').res!==1)fail('death rumour should be true after Jiraiya\'s death year (res '+s.l[0].res+')');
+ev('curYear')(); // jiraiya alive at 75, dies 78
+S.by=78-S.age+1;RU.year();if(s.l.find(r=>r.t==='test').res!==1)fail('death rumour should be true after Jiraiya\'s death year (res '+s.l[0].res+')');
 s.l.push({k:'death',id:'char_jiraiya',due:ev('curYear()'),t:'test2',y:0});S.saved={char_jiraiya:70};RU.year();const t2=s.l.find(r=>r.t==='test2');if(t2.res!==0)fail('saved Jiraiya should make the rumour false');
 if(!/because you changed/.test(RU.line(t2,false)))fail('saved line missing');
 // 2. random years: rumours appear, resolve, never more than 2 open

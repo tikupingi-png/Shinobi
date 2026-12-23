@@ -8,7 +8,7 @@ ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT,WY=ctx.WY,BB=ctx.BB;const fa
 if(!BB)fail('no BB api');const TABS=['me','war','s','side','dead'];
 function allTabs(){TABS.forEach(t=>{const h=BB.html(t);if(!h||/undefined|NaN/.test(h.replace(/data-[a-z]+="[^"]*"/g,'')))fail('tab '+t+' renders undefined/NaN: '+(h.match(/.{60}(undefined|NaN).{40}/)||[''])[0]);});}
 // 1. a Konoha Chūnin in the Second War: every key of every front, the enemy Kage, the nemesis are in the book
-G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});let S=G.state();S.age=15;S.rank='chunin';S.level=40;
+G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});let S=G.state();S.age=15;S.rank='chunin';S.level=40;
 let checked=0;
 for(let i=0;i<10&&S.alive;i++){G.ageUp();S.alive=true;S.health=100;const wars=WT.wars();if(!wars.length)continue;
   const E=BB.entries(),ids=new Set(E.map(e=>e.id));
@@ -36,7 +36,7 @@ let deeds=0,ents=0;for(let i=0;i<30;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D
 console.log('30 lives: '+deeds+' deeds, '+ents+' entries');
 console.log('SMOKE-BINGO OK');
 // v0.5.60 part 2: hunts pay the bounty dead or alive; bounty hunters come
-{G.newLife({name:'H',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=15;S.rank='jonin';S.level=70;
+{G.newLife({name:'H',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=15;S.rank='jonin';S.level=70;
  for(let i=0;i<4;i++){G.ageUp();S.alive=true;S.health=100;}const pops=[];BB.spy(m=>pops.push(m));
  const E=BB.entries().filter(e=>BB.huntable(e)&&e.kind==='key'&&e.g==='B');if(E.length<2)fail('no huntable keys');
  // kill path straight from the win pop-up

@@ -5,8 +5,8 @@
       "actorId": "char_hanzo_ame",
       "era": "ww2",
       "village": "village_ame",
-      "from": 42,
-      "to": 43,
+      "from": 49,
+      "to": 50,
       "name": "Hanzō of the Salamander",
       "role": "Rain commander",
       "place": "Rain frontier",
@@ -94,61 +94,9 @@
           "A shout of relief rises before anyone asks what Hanzō called them."
         ]
       ],
-      "years": [
-        42,
-        42,
-        42,
-        42,
-        42,
-        43,
-        43,
-        43,
-        43,
-        43
-      ],
+      "years": [49, 49, 49, 49, 49, 50, 50, 50, 50, 50],
       "war": "ww2",
-      "targetAges": [
-        [
-          37,
-          38
-        ],
-        [
-          37,
-          38
-        ],
-        [
-          37,
-          38
-        ],
-        [
-          37,
-          38
-        ],
-        [
-          37,
-          38
-        ],
-        [
-          38,
-          38
-        ],
-        [
-          38,
-          38
-        ],
-        [
-          38,
-          38
-        ],
-        [
-          38,
-          38
-        ],
-        [
-          38,
-          38
-        ]
-      ],
+      "targetAges": [[44, 45], [44, 45], [44, 45], [44, 45], [44, 45], [45, 45], [45, 45], [45, 45], [45, 45], [45, 45]],
       "authored": {
         "1": [
           {

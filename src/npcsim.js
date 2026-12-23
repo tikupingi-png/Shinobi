@@ -34,10 +34,10 @@ var NPCSIM=(function(){
     deidara:{g:67,c:70,nin:[72,999]},kurotsuchi:{g:73,c:77,j:82},akatsuchi:{g:70,c:75,j:80},kakuzu:{nin:[15,999]},hidan:{nin:[72,999]},
     nagato_uzumaki:{nin:[58,999],cap:'student',free:'Leader of the Akatsuki'},konan:{nin:[58,999],cap:'student',free:'Akatsuki'},yahiko:{nin:[58,999],cap:'student',free:'Founder of the Akatsuki'}};
   /* posts canon gives to somebody: [village, post, from, to, person] */
-  var CPOST=[['village_konoha','jonin_cmdr',68,79,'shikaku_nara'],['village_konoha','intel_head',74,94,'ibiki_morino'],['village_konoha','elder1',33,90,'homura_mitokado'],['village_konoha','elder2',33,90,'koharu_utatane'],
-    ['village_suna','jonin_cmdr',70,94,'baki'],['village_suna','elder1',57,78,'chiyo'],['village_suna','elder2',57,90,'ebizo'],['village_kiri','anbu_cmdr',66,79,'ao'],['village_kumo','elder1',66,95,'dodai'],['village_iwa','jonin_cmdr',62,90,'kitsuchi']];
+  var CPOST=[['village_konoha','jonin_cmdr',68,79,'shikaku_nara'],['village_konoha','intel_head',74,94,'ibiki_morino'],['village_konoha','elder1',51,90,'homura_mitokado'],['village_konoha','elder2',51,90,'koharu_utatane'],
+    ['village_suna','jonin_cmdr',70,94,'baki'],['village_suna','elder1',57,78,'chiyo'],['village_suna','elder2',57,90,'ebizo'],['village_kiri','anbu_cmdr',66,79,'ao'],['village_kumo','elder1',71,95,'dodai'],['village_iwa','jonin_cmdr',62,90,'kitsuchi']];
   /* titles outside the common posts */
-  var CTITLE=[['fugaku_uchiha',55,70,'Chief of the Konoha Police'],['danzo_shimura',49,79,'Head of the Root'],['inoichi_yamanaka',62,79,'Yamanaka clan head and interrogator'],['kakashi_hatake',74,80,'jōnin instructor'],['asuma_sarutobi',74,78,'jōnin instructor'],
+  var CTITLE=[['homura_mitokado',33,50,'Adviser to the Hokage'],['koharu_utatane',33,50,'Adviser to the Hokage'],['fugaku_uchiha',55,70,'Chief of the Konoha Police'],['danzo_shimura',49,79,'Head of the Root'],['inoichi_yamanaka',62,79,'Yamanaka clan head and interrogator'],['kakashi_hatake',74,80,'jōnin instructor'],['asuma_sarutobi',74,78,'jōnin instructor'],
     ['kurenai_yuhi',74,79,'jōnin instructor'],['might_guy',73,79,'jōnin instructor'],['iruka_umino',71,94,'Academy instructor'],['mabui',66,79,'secretary to the Raikage'],['yashamaru',60,68,'ANBU medic']];
   /* canon people whose record leaves room for a post (never against it): they compete with the cast */
   var OPEN={sakumo_hatake:['jonin_cmdr',40,54],toka_senju:['anbu_cmdr',2,28],naori_uchiha:['intel_head',2,33],kagami_uchiha:['anbu_cmdr',30,35],dan_kato:['jonin_cmdr',46,47],shibi_aburame:['intel_head',60,73],choza_akimichi:['jonin_cmdr',80,95],

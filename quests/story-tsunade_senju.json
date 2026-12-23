@@ -5,20 +5,9 @@
       "actorId": "char_tsunade_senju",
       "name": "Tsunade Senju",
       "village": "village_konoha",
-      "fromYear": 40,
+      "fromYear": 44,
       "to": 52,
-      "years": [
-        40,
-        41,
-        42,
-        43,
-        43,
-        44,
-        46,
-        48,
-        50,
-        52
-      ],
+      "years": [44, 45, 47, 50, 50, 50, 51, 51, 51, 52],
       "chapters": [
         [
           "Two Hands Too Few",

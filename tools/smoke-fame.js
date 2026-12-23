@@ -33,7 +33,7 @@ console.log('30 lives, tags seen: '+JSON.stringify(seen));if(Object.keys(seen).l
  // all types build without errors
  Object.keys(FM.lines).forEach(t=>{pops.length=0;FM.react({t,rank:'Jōnin',age:12,war:'the Rice War',k:30});const m=pops[pops.length-1];if(!m||/\{|undefined/.test(m.html+m.tag))fail('bad reaction '+t+': '+(m&&m.html));});
  // a war ending gives a reaction
- G.newLife({name:'War',clan:'clan_senju',village:'village_konoha',sex:'f',by:20});S=G.state();S.age=15;S.rank='chunin';S.level=40;pops.length=0;
+ G.newLife({name:'War',clan:'clan_senju',village:'village_konoha',sex:'f',by:28});S=G.state();S.age=15;S.rank='chunin';S.level=40;pops.length=0;
  for(let i=0;i<12&&S.alive;i++){G.ageUp();S.alive=true;S.health=100;}const wr=pops.filter(m=>/Word spreads/.test(m.title||'')).map(m=>m.tag);console.log('war life reactions: '+wr.join(' | '));
  if(!wr.some(t=>/war|War/.test(t)))fail('no war reaction');}
 // 7. part 3: gossip, kids, family, enemies who know your name

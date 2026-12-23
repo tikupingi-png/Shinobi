@@ -6,8 +6,8 @@ const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 ctx.SL_DEBUG=true;const G=ctx.ShinobiLife,WT=ctx.WT;const fail=m=>{console.error('SMOKE-WARFRONT FAIL: '+m);process.exit(1);};
 if(!WT)fail('no WT api');
-// 1. canon war: Konoha in the Second War (year 40)
-G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});let S=G.state();S.age=20;S.rank='jonin';S.level=50;
+// 1. canon war: Konoha in the Second War (year 48)
+G.newLife({name:'W',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});let S=G.state();S.age=20;S.rank='jonin';S.level=50;
 let wars=WT.wars();let cw=wars.find(w=>w.kind==='c');if(!cw)fail('no canon war in year '+(20+20)+': '+JSON.stringify(wars.map(w=>w.k)));
 if(cw.fronts.length<2)fail('canon fronts '+cw.fronts);
 let keys=WT.keys(cw);if(keys.length!==8*cw.fronts.length)fail('want 8 keys per front, got '+keys.length);{const nm=keys.map(q=>q.n+q.ep);if(new Set(nm).size!==nm.length)fail('duplicate key names');const ep=keys.filter(q=>q.ep).map(q=>q.ep);if(new Set(ep).size!==ep.length)fail('duplicate epithets');}if(keys.some(q=>q.v==='village_konoha'))fail('own village key');
@@ -27,7 +27,7 @@ WT.ensure().ap=3;const rs2=WT.regions('village_kumo');WT.setPost(cw.k,'village_k
 if(WT.ensure().ap!==2)fail('attack did not use an action');const q0=WT.keys(cw).find(q=>!q.dead);WT.hunt(cw.k,q0.id);if(WT.ensure().ap!==1)fail('hunt did not use an action');
 // 4. kill all 8: forced victory
 for(let g=0;g<6;g++){const w2=WT.war(cw.k);if(!w2)break;WT.keys(w2).forEach(q=>{if(!q.dead)WT.keyDown(cw.k+'|'+q.id);});}if(false)fail('killed '+WT.killed(cw)+' '+JSON.stringify(WT.keys(cw).map(q=>[q.n,q.v,q.dead]))+' fronts '+WT.war(cw.k).fronts);
-if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==40)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
+if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==48)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
 console.log('8 keys killed -> '+cw.n+' ends in '+S.wars.ww2.e+' ('+S.wars.ww2.out+')');
 // 5. world-map war: Kage declares war on Kusa, kills 8 keys, war is over
 G.newLife({name:'K',clan:'clan_senju',village:'village_konoha',sex:'m',by:0});S=G.state();S.age=40;S.rank='kage';S.ryo=1e6;S.alive=true;G.world.ensure().ap=3;ctx.CV.direct(()=>G.world.act('war','village_kusa'));
@@ -41,7 +41,7 @@ for(let i=0;i<50;i++){const D=ctx.SHINOBI_DATA,cl=D.clans[i%D.clans.length];G.ne
   if(S.wt)Object.values(S.wt.keys).forEach(L=>L.forEach(q=>{if(q.dead)kills++;}));}
 console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+kills+' key shinobi killed',JSON.stringify(byR));if(!seen)fail('no war years in 50 lives');
 // 7. v0.5.7 team battles: a strong team wins even when you lose your duel; a weak one loses even when you win
-{const TM=ctx.TM;if(!TM)fail('no TM');G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;
+{const TM=ctx.TM;if(!TM)fail('no TM');G.newLife({name:'T',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='jonin';S.level=45;
  const strong=[{n:'a',pl:300},{n:'b',pl:300},{n:'c',pl:300}],weak=[{n:'x',pl:30},{n:'y',pl:30},{n:'z',pl:30},{n:'w',pl:30}];let w1=0,w2=0;
  for(let i=0;i<100;i++){if(TM.resolve(strong.map(o=>({...o})),weak.map(o=>({...o})),'lose',weak[0]).win)w1++;if(TM.resolve(weak.map(o=>({...o})),strong.map(o=>({...o})),'win',strong[0]).win)w2++;}
  console.log('strong team, lost duel: won '+w1+'/100; weak team, won duel: won '+w2+'/100');if(w1<80||w2>30)fail('team battle balance');
@@ -51,12 +51,12 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  const h=WT.html();if(!/⚡/.test(h))fail('no PL in War tab');}
 // 8. v0.5.8 all-out battle: one per war, offered by the second war year at the latest; awakenings and rewards
 {const AO=ctx.AO;if(!AO)fail('no AO');let n=0,aw=0,wp=0,ry=0,lives=0;
- for(let i=0;i<30;i++){G.newLife({name:'A'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=19;S.rank='chunin';S.level=35;
+ for(let i=0;i<30;i++){G.newLife({name:'A'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=19;S.rank='chunin';S.level=35;
    const r0=S.ryo,w0=JSON.stringify(S.inv&&S.inv.gear&&S.inv.gear.weapon);G.ageUp();if(!S.alive)continue;G.ageUp();if(!S.alive)continue;lives++;
    const t=S.wt;if(t&&t.ao&&Object.keys(t.ao).length)n++;if(S.ryo>r0)ry++;if(JSON.stringify(S.inv.gear.weapon)!==w0)wp++;if(S.log.some(l=>/all-out battle/.test(l.t)&&/✨/.test(l.t)))aw++;}
  console.log('all-out battles: '+n+'/'+lives+' lives fought one in 2 war years, '+aw+' awakenings, '+wp+' new weapons, '+ry+' got ryō');
  if(n<lives*0.7)fail('too few all-out battles');if(!aw)fail('no awakenings');
- G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};
+ G.newLife({name:'U',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='jonin';S.level=45;S.kg.kg_sharingan={stage:1,mastery:30};
  const a=AO.awaken({fallen:[]});if(!/tomoe/.test(a||''))fail('sharingan awakening: '+a);}
 // 9. v0.5.11: Uzushio in the First War has no Konoha front; Ōnoki is not a child in year 16
 {G.newLife({name:'U',clan:'clan_uzumaki',village:'village_uzushio',sex:'f',by:0});S=G.state();S.age=16;S.rank='jonin';S.level=36;
@@ -83,7 +83,7 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  const L=WT.other(w.w);const x=L[0];m.o[x.a+'|'+x.b]=99;let tries=0;const n0=G.world.regions(x.a).length+G.world.regions(x.b).length;while(!(m.od&&m.od[x.a+'|'+x.b])&&tries++<30){m.o[x.a+'|'+x.b]=100;m.oy=0;WT.otherStep(w.w);}
  if(!(m.ods&&m.ods[x.a+'|'+x.b]))fail('other front spoils not given '+tries+' '+JSON.stringify(m.od)+' '+JSON.stringify(m.ods));console.log('spoils: '+S.log.slice(-3).map(l=>l.t).join(' / '));}
 // 13. v0.5.19: a village that loses all its land is conquered and leaves the war; capital falls last; unclaimed land can be claimed
-{G.newLife({name:'C',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});S=G.state();S.age=20;S.rank='kage';S.level=60;S.ryo=1e6;
+{G.newLife({name:'C',clan:'clan_senju',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=20;S.rank='kage';S.level=60;S.ryo=1e6;
  const wd=G.world.ensure();let w=WT.wars().find(q=>q.kind==='c');if(!w.fronts.includes('village_suna'))fail('no Suna front');
  G.world.regions('village_suna').forEach(r=>{if(r[0]!=='suna')wd.own[r[0]]='village_konoha';});S.wmap.s.village_suna=100;WT.decideMine(w.w);
  if(wd.own.suna!=='village_konoha')fail('capital not taken when it was the last land: '+wd.own.suna);if(!WT.conq().village_suna)fail('Suna not conquered');

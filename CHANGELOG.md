@@ -1,3 +1,10 @@
+## v0.5.194 — The bridge, the yellow flash and the right years
+- ⚡ Minato has a new ten-chapter story, "The Other End of the Mark". It follows him from the Second War (Year 50) to the night of the Nine-Tails (Year 62) and remembers what you did together.
+- 🌉 Kannabi Bridge (Year 61) is a playable event, seen from Konoha or from Iwa, with follow-ups for Kakashi, Rin and Obito.
+- 🩸 The Uchiha night and the Konoha Crush are reworked, with more people to talk to and choices that depend on your life.
+- 📅 Dates follow the canon timeline: the Second War runs 44–50, the Third War 52–61, the Konoha Crush is in Year 75, Pain attacks in Year 79, and the Fourth War is in Year 79. Births, deaths, ranks and Kage terms were corrected to match.
+- 🚧 The old chapters of Obito (4–10) and Kitsuchi (5–10) that told Kannabi Bridge a second time are closed until those stories are rewritten.
+
 ## v0.5.193 — Who are you, kid?
 - ⚔️ Famous enemies no longer call out somebody they have never heard of. Your name is only called when you have fought before, when they remember you, when you are in their bingo book, when you are a well-known Jōnin, or when you lead the army.
 - 🌫️ New: the first meeting. A famous enemy breaks through your line and does not even look at you. Hold the gap, carry somebody out or fall back. Years later they may remember what you did.

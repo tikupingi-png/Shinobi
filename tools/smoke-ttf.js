@@ -24,51 +24,51 @@ function strong(S){Object.keys(S.stats).forEach(k=>S.stats[k]=100);S.level=70;S.
 function kage(y){const S=life('village_konoha','jonin',y,70);strong(S);S.rank='kage';if(ctx.P4&&P4.ensure)try{P4.ensure(S);}catch(e){}S.villageStanding=60;S.rep=50;return S;}
 function collapse(S,w,v,n){WM.ensure(w);S.wmap.y=0;WM.step(w,w.s+4);S.wmap.y=w.s+4;S.wmap.s[v]=n;S.wmap.base[v]=n;}
 // 1. option shows only for a Kage with a collapsing front
-{let S=kage(40);collapse(S,w2,'village_suna',10);let b=WF.build(w2,40,[]);const tf=b.choices.filter(c=>/TAKE THE FIELD/.test(c.text));
+{let S=kage(48);collapse(S,w2,'village_suna',10);let b=WF.build(w2,48,[]);const tf=b.choices.filter(c=>/TAKE THE FIELD/.test(c.text));
   if(tf.length!==1||b.choices[0]!==tf[0])fail('Take the field must be the first, single option, got '+tf.length);if(!/Suna/.test(tf[0].text)||!/wm-tf/.test(b.html)||!/\+15/.test(b.html))fail('banner/label missing');
-  collapse(S,w2,'village_suna',20);if(WF.build(w2,40,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('20 is not collapsing');
-  collapse(S,w2,'village_suna',10);S.rank='chunin';if(WF.build(w2,40,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('non-Kage sees the option');
-  S.rank='jonin';S.anbu={rank:3};if(WF.build(w2,40,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('ANBU Commander sees the option');
-  S=kage(40);collapse(S,w2,'village_suna',10);for(const v of FR(w2))if(v!=='village_suna'){S.wmap.s[v]=60;}
-  if(WF.build(w2,40,[]).choices.filter(c=>/TAKE THE FIELD/.test(c.text)).length!==1)fail('only the collapsing front');
-  S.wmap.s.village_kiri=5;if(WF.build(w2,40,[]).choices.filter(c=>/TAKE THE FIELD/.test(c.text)).length!==2)fail('two collapsing fronts, two options');
+  collapse(S,w2,'village_suna',20);if(WF.build(w2,48,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('20 is not collapsing');
+  collapse(S,w2,'village_suna',10);S.rank='chunin';if(WF.build(w2,48,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('non-Kage sees the option');
+  S.rank='jonin';S.anbu={rank:3};if(WF.build(w2,48,[]).choices.some(c=>/TAKE THE FIELD/.test(c.text)))fail('ANBU Commander sees the option');
+  S=kage(48);collapse(S,w2,'village_suna',10);for(const v of FR(w2))if(v!=='village_suna'){S.wmap.s[v]=60;}
+  if(WF.build(w2,48,[]).choices.filter(c=>/TAKE THE FIELD/.test(c.text)).length!==1)fail('only the collapsing front');
+  S.wmap.s.village_kiri=5;if(WF.build(w2,48,[]).choices.filter(c=>/TAKE THE FIELD/.test(c.text)).length!==2)fail('two collapsing fronts, two options');
   console.log('ttf 1: option only for a Kage, first in the list, one per collapsing front (<20), with a banner: OK');}
 // 2. swing +15 win / -10 loss in a real fight; village events roll only afterwards
-{let S=kage(40);const v='village_suna';let w=0,l=0;
-  const run=weak=>{S=kage(40);if(weak){Object.keys(S.stats).forEach(k=>S.stats[k]=1);S.level=1;}collapse(S,w2,v,12);const b=WF.build(w2,40,[]);const tf=b.choices[0];S.wmap.s[v]=12;S.wmap.base[v]=12;const n0=S.ttf?S.ttf.n:0;
+{let S=kage(48);const v='village_suna';let w=0,l=0;
+  const run=weak=>{S=kage(48);if(weak){Object.keys(S.stats).forEach(k=>S.stats[k]=1);S.level=1;}collapse(S,w2,v,12);const b=WF.build(w2,48,[]);const tf=b.choices[0];S.wmap.s[v]=12;S.wmap.base[v]=12;const n0=S.ttf?S.ttf.n:0;
     spied(()=>tf.fn());const rec=S.wmap.s[v]-12;return {d:rec,ttf:S.ttf&&S.ttf.n>n0,why:S.wmap.why[v].slice(),alive:S.alive};};
   for(let t=0;t<80&&!(w&&l);t++){if(!w){const r=run(false);if(/took the field and won/.test(r.why.join())){if(r.d<15||r.d>19)fail('win swing must be +15 (+kill/spare 2-4), got '+r.d);if(!r.ttf)fail('S.ttf.n not counted');w=1;}}
     if(!l){const r=run(true);if(/took the field and lost/.test(r.why.join())){if(r.d>-10&&S.wmap.s[v]>2)fail('loss swing must be -10, got '+r.d);if(r.d!==-10&&r.d!==-12)fail('loss swing '+r.d);l=1;}}}
   if(!(w&&l))fail('could not observe a win ('+w+') and a loss ('+l+')');
   console.log('ttf 2: taking the field: win +15, loss -10 (real fights), counted in S.ttf.n: OK');}
 // 3. village events: ~50%, one at a time, each logged with its effect; hooks behind guards
-{const S=kage(40);const logs=()=>JSON.stringify(S.log||[]);const kp=[];ctx.KP={onDecision:(c,d,r)=>kp.push([c,d,r])};
+{const S=kage(48);const logs=()=>JSON.stringify(S.log||[]);const kp=[];ctx.KP={onDecision:(c,d,r)=>kp.push([c,d,r])};
   const cnt={none:0,sneak:0,council:0,defect:0,scroll:0};let st=S.villageStanding;
-  for(let i=0;i<400;i++){S.alive=true;S.health=100;S.rank='kage';const s0=S.villageStanding,r0=S.rep,l0=S.lc||0,c0=kp.length;const ev=TT.away(w2,40,'village_suna','win');
+  for(let i=0;i<400;i++){S.alive=true;S.health=100;S.rank='kage';const s0=S.villageStanding,r0=S.rep,l0=S.lc||0,c0=kp.length;const ev=TT.away(w2,48,'village_suna','win');
     if(!S.alive)fail('a win must never kill the Kage');cnt[ev||'none']++;const added=(S.lc||0)>l0?S.log.slice(-((S.lc||0)-l0)).map(e=>e.t).join(' '):'';if(!added)fail('event '+ev+' left no log line');
     if(ev==='sneak'&&!(S.villageStanding<s0)&&s0>6)fail('sneak attack did not hit standing');if(ev==='council'&&!(S.rep<r0)&&r0>4)fail('power grab did not cost influence');
     if(ev==='council'&&!kp.slice(c0).some(k=>/power grab/.test(k[2])&&k[1]<0))fail('KP not called for the grab');if(ev==='defect'&&!kp.slice(c0).some(k=>/resented/.test(k[2])&&k[1]<0))fail('KP not called for the defection');
     if(ev==='scroll'&&!(S.ttf.scroll&&S.story.flags.scroll_stolen!=null&&S.ttf.scroll.rec===0))fail('scroll theft not recorded');
     S.villageStanding=60;S.rep=50;}
   for(const k of ['sneak','council','defect','scroll'])if(!cnt[k])fail('event never rolled: '+k);const rate=1-cnt.none/400;if(rate<0.4||rate>0.6)fail('vulnerability rate '+rate);
-  ctx.KP=undefined;for(let i=0;i<60;i++){S.alive=true;TT.away(w2,40,'village_suna','win');}ctx.KP={};for(let i=0;i<60;i++){S.alive=true;TT.away(w2,40,'village_suna','win');}ctx.KP=undefined;
+  ctx.KP=undefined;for(let i=0;i<60;i++){S.alive=true;TT.away(w2,48,'village_suna','win');}ctx.KP={};for(let i=0;i<60;i++){S.alive=true;TT.away(w2,48,'village_suna','win');}ctx.KP=undefined;
   console.log('ttf 3: vulnerability rolls ~'+Math.round(rate*100)+'% (sneak '+cnt.sneak+', council '+cnt.council+', defect '+cnt.defect+', scroll '+cnt.scroll+'), each logged; KP hooks only when present: OK');}
 // 4. scroll recovery
-{const S=kage(40);const R0=Math.random;let rec=0,lost=0;
+{const S=kage(48);const R0=Math.random;let rec=0,lost=0;
   for(let t=0;t<40;t++){S.alive=true;S.ttf=null;S.story=null;S.ttf=TT.ensure();S.ttf.scroll={y:40,rec:0};for(let y=41;y<=48&&S.ttf.scroll.rec===0;y++){S.by=y-20;TT.year();}
     if(S.ttf.scroll.rec===1){rec++;if(S.story.flags.scroll_recovered==null)fail('no recovered flag');}else if(S.ttf.scroll.rec===-1)lost++;else fail('scroll left unresolved after 8 years');}
   if(!rec||!lost)fail('recover '+rec+' lost '+lost);S.by=40-20;S.ttf.scroll={y:40,rec:0};TT.year();if(S.ttf.scroll.rec!==0)fail('recovered in the year of the theft');
   console.log('ttf 4: stolen scroll is recovered ('+rec+'/40) or written off after 6 years ('+lost+'/40), never in the same year: OK');}
 // 5. death on the field: only after a loss, succession is logged, life ends
-{let died=0,survived=0;for(let i=0;i<60;i++){const S=kage(40);S.health=100;withR(0,()=>{TT.away(w2,40,'village_suna','lose');});
+{let died=0,survived=0;for(let i=0;i<60;i++){const S=kage(48);S.health=100;withR(0,()=>{TT.away(w2,48,'village_suna','lose');});
     if(S.alive)fail('forced roll should have killed the Kage');if(!/Fell on the field/.test(S.cause||''))fail('cause '+S.cause);const lg=JSON.stringify(S.log);if(!/Fell on the field|falls on the field/.test(lg))fail('no field-death line');if(!/voted in|succeed|dies in office/.test(lg))fail('no succession line: '+lg.slice(-400));died++;
     if(i<2&&!/Kage|Hokage/.test(lg))fail('no Kage title in the log');}
-  for(let i=0;i<300;i++){const S=kage(40);S.health=100;TT.away(w2,40,'village_suna','flee');if(!S.alive)fail('only a lost fight can kill');survived++;}
-  let loseDeaths=0;for(let i=0;i<400;i++){const S=kage(40);S.health=100;TT.away(w2,40,'village_suna','lose');if(!S.alive)loseDeaths++;}if(loseDeaths<20||loseDeaths>90)fail('lose death rate '+loseDeaths+'/400');
+  for(let i=0;i<300;i++){const S=kage(48);S.health=100;TT.away(w2,48,'village_suna','flee');if(!S.alive)fail('only a lost fight can kill');survived++;}
+  let loseDeaths=0;for(let i=0;i<400;i++){const S=kage(48);S.health=100;TT.away(w2,48,'village_suna','lose');if(!S.alive)loseDeaths++;}if(loseDeaths<20||loseDeaths>90)fail('lose death rate '+loseDeaths+'/400');
   console.log('ttf 5: Kage death only after a lost fight ('+loseDeaths+'/400), succession logged by the council vote, life ends: OK');}
 // 6. old saves / junk state
-{const S=kage(40);for(const junk of [null,'x',[],{n:'a',away:'q',scroll:5},{v:1,n:-4,away:[1,2],scroll:{y:'z',rec:9}}]){S.ttf=junk;const t=TT.ensure();if(!(t.n>=0)||!Array.isArray(t.away)||(t.scroll&&![0,1,-1].includes(t.scroll.rec)))fail('junk not repaired '+JSON.stringify(junk));}
-  delete S.ttf;TT.year();ctx.warsYear();const t2=life('village_konoha','chunin',40);delete t2.wmap;WF.build(w2,40,[]);
+{const S=kage(48);for(const junk of [null,'x',[],{n:'a',away:'q',scroll:5},{v:1,n:-4,away:[1,2],scroll:{y:'z',rec:9}}]){S.ttf=junk;const t=TT.ensure();if(!(t.n>=0)||!Array.isArray(t.away)||(t.scroll&&![0,1,-1].includes(t.scroll.rec)))fail('junk not repaired '+JSON.stringify(junk));}
+  delete S.ttf;TT.year();ctx.warsYear();const t2=life('village_konoha','chunin',48);delete t2.wmap;WF.build(w2,48,[]);
   console.log('ttf 6: missing/junk S.ttf repaired, no crash without it: OK');}
 // 7. random Kage lives through wars: no errors
 {let opts=0,evs=0;W.spy(m=>{if(/Choose your front/.test(m.title||'')&&m.choices.some(c=>/TAKE THE FIELD/.test(c.text)))opts++;});
