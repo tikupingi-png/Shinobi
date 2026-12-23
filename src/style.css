@@ -934,8 +934,19 @@ header{gap:8px}
 .bd-b::after{content:" ›"}
 #main .bd-f{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:4px 2px 0}
 #main .journal-links.bd-l{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-top:10px}
+#main .journal-links.bd-l:has(button:nth-child(4)){grid-template-columns:1fr 1fr}
 #main .journal-links.bd-l:not(.bd-full){position:static}
 @media(min-width:740px){#main .bd,#main .bd-h{max-width:740px;margin-inline:auto}}
+/* an episode of your own (episode.js) */
+#mbox .ep p{margin:0 0 11px;font-size:16px;line-height:1.55}
+#mbox .ep p.say{padding-inline-start:12px;border-inline-start:2px solid var(--gold)}
+#mbox .ep-p{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;color:var(--muted);font-size:13px}
+#mbox .ep-x{flex:none;width:auto;margin:0;padding:8px 12px;min-height:36px;font-size:13px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:999px}
+#mbox .ep-r{margin:0 0 14px;padding:0 0 3px;border-bottom:1px solid var(--border)}
+#mbox .ep-c{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 11px}
+#mbox .ep-c span{padding:3px 9px;font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px}
+#mbox .ep-w{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#mbox .ep-w img{width:52px;height:52px;border-radius:12px;object-fit:cover}
 /* what the enemy is about to do */
 .it-box{margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--surface)}
 .it-t{display:flex;gap:10px;align-items:center}

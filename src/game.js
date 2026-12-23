@@ -1007,6 +1007,10 @@ function afterModalChoice(){
 /*__COMBO__*/
 /*__DUO__*/
 /*__BOARD__*/
+/*__EPISODE__*/
+/*__EPISODE-ARCS__*/
+/*__EPISODE-PEOPLE__*/
+/*__EPISODE-TRIPS__*/
 /*__INTENT__*/
 /*__ERAJUMP__*/
 /*__DYNASTY__*/
