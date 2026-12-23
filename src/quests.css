@@ -135,3 +135,8 @@ div.qp .qp-note{white-space:normal}
 .qp-by{margin:-4px 0 8px;font-size:12px;color:var(--muted);text-align:right}
 @media(hover:hover){.qs-row{scrollbar-width:thin;scrollbar-color:var(--gold2) transparent}.qs-row::-webkit-scrollbar{display:block;height:8px}.qs:hover{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.qs{transition:none}.qs:hover,.qs:active{transform:none}}
+
+/* The ward register and its longer choices on narrow phones. */
+.q-medical { overflow-wrap:anywhere; min-width:0; max-width:100%; box-sizing:border-box }
+.q-medical button { min-height:44px; max-width:100%; white-space:normal; box-sizing:border-box }
+.q-medical .q-meta { color:inherit; line-height:1.55 }

@@ -1,1 +1,12 @@
-/* ---------- NPC simulation (roadmap stage 6) ---------- */
+/* ---------- npcsim.css: what a person did, holds and feels (roadmap stage 6) ---------- */
+.ns-box{margin-top:8px;font-size:13px;line-height:1.4;color:var(--text);text-align:left}
+.ns-top b{font-size:14px}
+.ns-h{margin:10px 0 4px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.ns-row{display:flex;flex-wrap:wrap;gap:6px}
+.ns-f{padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;overflow-wrap:anywhere}
+.ns-f.good{border-color:var(--good)}.ns-f.bad{border-color:var(--bad)}.ns-f.gold{border-color:var(--gold)}
+.ns-l{list-style:none;margin:0;padding:0}
+.ns-l li{display:flex;gap:9px;padding:3px 0;border-top:1px solid var(--border)}
+.ns-l li:first-child{border-top:0}
+.ns-l i{flex:none;min-width:22px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ns-l span{min-width:0;overflow-wrap:anywhere}

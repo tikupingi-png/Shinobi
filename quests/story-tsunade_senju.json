@@ -1,0 +1,1883 @@
+{
+  "book": [
+    {
+      "key": "canon-tsunade_senju",
+      "actorId": "char_tsunade_senju",
+      "name": "Tsunade Senju",
+      "village": "village_konoha",
+      "fromYear": 40,
+      "to": 52,
+      "years": [
+        40,
+        41,
+        42,
+        43,
+        43,
+        44,
+        46,
+        48,
+        50,
+        52
+      ],
+      "chapters": [
+        [
+          "Two Hands Too Few",
+          "Fire Country border hospital",
+          "Field hospital"
+        ],
+        [
+          "The Colour of Rain",
+          "River customs house",
+          "Hunting a poisoner"
+        ],
+        [
+          "Don't Break the Bell",
+          "Konoha training yard",
+          "Training duel"
+        ],
+        [
+          "Three Names in the Rain",
+          "Rain Country, the old cart road",
+          "Retreat with the wounded"
+        ],
+        [
+          "The Empty Chair",
+          "Konoha, assembly hall",
+          "A personal request"
+        ],
+        [
+          "One Medic per Squad",
+          "Konoha council chamber",
+          "Public hearing"
+        ],
+        [
+          "A Necklace Returned",
+          "Senju home, Konoha",
+          "A family confidence"
+        ],
+        [
+          "The Hundredth Thread",
+          "Konoha teaching ward",
+          "Apprenticeship"
+        ],
+        [
+          "The Last Crossing",
+          "Fire Country, East Ferry Bridge",
+          "Holding a crossing"
+        ],
+        [
+          "Before the Gates Open",
+          "Konoha, hospital kitchen and east gate",
+          "A quiet day"
+        ]
+      ],
+      "authored": {
+        "1": [
+          {
+            "id": "story_1_1",
+            "title": "A sleeve full of pins",
+            "prompt": "“You still fold blankets the wrong way.” Tsunade pins a duty slip to your sleeve, just as she used to pin notes to your training bag. “One relief medic. Two wards. Pick.”",
+            "choices": [
+              {
+                "id": "story_1_1_1",
+                "label": "Send relief to the recovery ward.",
+                "nextScene": "story_1_2",
+                "trust": 0,
+                "memory": "recovery covered",
+                "passText": "Recovery covered.",
+                "fact": "ward"
+              },
+              {
+                "id": "story_1_1_2",
+                "label": "Send relief to intake.",
+                "nextScene": "story_1_3",
+                "trust": 1,
+                "memory": "intake covered",
+                "passText": "Intake covered.",
+                "fact": "intake"
+              },
+              {
+                "id": "story_1_1_3",
+                "label": "We used to trade shifts. Let's do it again.",
+                "nextScene": "story_1_4",
+                "trust": 1,
+                "memory": "shared shift and fatigue",
+                "passText": "Shared shift and fatigue.",
+                "fact": "shared",
+                "requires": "childhood"
+              }
+            ],
+            "alternates": [
+              "Tsunade recognizes your unit badge before she looks up. “Last time we worked together, you said you'd take the next bad shift.” She pins two duty slips to your sleeve.",
+              "Someone pins two duty slips to your sleeve. “Tsunade. I'm the one who's been awake since yesterday.” She points to the only relief medic in the tent."
+            ]
+          },
+          {
+            "id": "story_1_2",
+            "title": "The third copy",
+            "prompt": "Two carts arrive carrying patients with the same admission numbers. Tsunade has already sent one cart away once. “Please tell me there aren't three of them.”",
+            "choices": [
+              {
+                "id": "story_1_2_1",
+                "label": "Match the names to the dispatch book.",
+                "nextScene": "story_1_5",
+                "trust": 1,
+                "memory": "corrected register",
+                "failScene": "story_1_4",
+                "failTrust": -1,
+                "failMemory": "disputed register",
+                "check": {
+                  "stat": "intelligence",
+                  "dc": 30
+                },
+                "failText": "Disputed register.",
+                "passText": "Corrected register.",
+                "fact": "corrected",
+                "failFact": "disputed"
+              },
+              {
+                "id": "story_1_2_2",
+                "label": "Keep both carts here until morning.",
+                "nextScene": "story_1_4",
+                "trust": 0,
+                "memory": "carts held",
+                "passText": "Carts held.",
+                "fact": "carts"
+              }
+            ]
+          },
+          {
+            "id": "story_1_3",
+            "title": "The man in the doorway",
+            "prompt": "A courier refuses to leave until somebody checks his teammate's discharge slip. Behind him, a dozen people have started unfolding their own papers. The relief medic looks at you through the canvas partition.",
+            "choices": [
+              {
+                "id": "story_1_3_1",
+                "label": "Give him my seat. I'll hear them all.",
+                "nextScene": "story_1_5",
+                "trust": 1,
+                "memory": "courier heard and convoy missed",
+                "passText": "Courier heard and convoy missed.",
+                "fact": "courier"
+              },
+              {
+                "id": "story_1_3_2",
+                "label": "Call the medic back.",
+                "nextScene": "story_1_4",
+                "trust": -1,
+                "memory": "intake closed",
+                "passText": "Intake closed.",
+                "fact": "recalled"
+              },
+              {
+                "id": "story_1_3_3",
+                "label": "Let the courier read the names aloud.",
+                "nextScene": "story_1_5",
+                "trust": 0,
+                "memory": "public roll call and courier uneasy",
+                "passText": "Public roll call and courier uneasy.",
+                "fact": "publicRoll"
+              }
+            ]
+          },
+          {
+            "id": "story_1_4",
+            "title": "A name on the board",
+            "prompt": "The duty officer draws a line through one ward on tomorrow's board. “That's what we can staff.” Tsunade takes the chalk, then hands it to you.",
+            "choices": [
+              {
+                "id": "story_1_4_1",
+                "label": "Put my name beside yours on the shortage report.",
+                "mark": true,
+                "nextScene": "story_1_5",
+                "trust": 1,
+                "memory": "signed report and review pending",
+                "passText": "Signed report and review pending.",
+                "fact": "signed"
+              },
+              {
+                "id": "story_1_4_2",
+                "label": "Leave the board as it is.",
+                "nextScene": "story_1_5",
+                "trust": 0,
+                "memory": "morning clinic closed",
+                "passText": "Morning clinic closed.",
+                "fact": "closed"
+              }
+            ]
+          },
+          {
+            "id": "story_1_5",
+            "title": "Breakfast",
+            "prompt": "A cook slides two bowls under the flap. Tsunade falls asleep before she can put down her spoon. The duty officer arrives with a clean copy of the night's register.",
+            "choices": [
+              {
+                "id": "story_1_5_1",
+                "label": "Sign for every decision I made.",
+                "mark": true,
+                "trust": 1,
+                "memory": "accepted responsibility and report available",
+                "passText": "Accepted responsibility and report available.",
+                "fact": "accepted"
+              },
+              {
+                "id": "story_1_5_2",
+                "label": "Ask for a confidential review.",
+                "trust": 0,
+                "memory": "sealed report",
+                "passText": "Sealed report.",
+                "fact": "sealed"
+              }
+            ]
+          }
+        ],
+        "2": [
+          {
+            "id": "story_2_1",
+            "title": "A rumour",
+            "prompt": "By noon, everyone at the ferry has heard that a hospital courier poisoned a shipment. By one, three different men have been named. Tsunade sets an unopened parcel between you. “Which one of them can be in two places at once?”",
+            "choices": [
+              {
+                "id": "story_2_1_1",
+                "label": "Start with the dispatch book.",
+                "nextScene": "story_2_2",
+                "trust": 0,
+                "memory": "official inquiry",
+                "passText": "Official inquiry.",
+                "fact": "official"
+              },
+              {
+                "id": "story_2_1_2",
+                "label": "Find the courier away from the crowd.",
+                "nextScene": "story_2_3",
+                "trust": 0,
+                "memory": "private inquiry",
+                "passText": "Private inquiry.",
+                "fact": "private"
+              },
+              {
+                "id": "story_2_1_3",
+                "label": "Ask the courier who waited in our ward.",
+                "nextScene": "story_2_4",
+                "trust": 1,
+                "memory": "porter identified and courier vouched",
+                "passText": "Porter identified and courier vouched.",
+                "fact": "vouched",
+                "requires": "courier"
+              }
+            ]
+          },
+          {
+            "id": "story_2_2",
+            "title": "A ferry that never sailed",
+            "prompt": "Two deliveries bear the same boatman's mark. The ferry log shows a broken rudder that afternoon. One delivery had to come by road.",
+            "choices": [
+              {
+                "id": "story_2_2_1",
+                "label": "Check the road ledger against the ferry log.",
+                "nextScene": "story_2_4",
+                "trust": 1,
+                "memory": "forged receipt and porter identified",
+                "failScene": "story_2_3",
+                "failTrust": -1,
+                "failMemory": "clerk warned suspect",
+                "check": {
+                  "stat": "intelligence",
+                  "dc": 45
+                },
+                "failText": "Clerk warned suspect.",
+                "passText": "Forged receipt and porter identified.",
+                "fact": "forged",
+                "failFact": "warned"
+              },
+              {
+                "id": "story_2_2_2",
+                "label": "File the discrepancy now.",
+                "nextScene": "story_2_3",
+                "trust": 0,
+                "memory": "supplies held and suspension",
+                "passText": "Supplies held and suspension.",
+                "fact": "suspended"
+              }
+            ]
+          },
+          {
+            "id": "story_2_3",
+            "title": "The price of a name",
+            "prompt": "“Everyone in town knew my teammate's business by supper,” the courier says. “This time, I want your word in writing.”",
+            "choices": [
+              {
+                "id": "story_2_3_1",
+                "label": "I can keep her name out.",
+                "nextScene": "story_2_4",
+                "trust": 1,
+                "memory": "confidentiality promised and porter identified",
+                "passText": "Confidentiality promised and porter identified.",
+                "fact": "promise"
+              },
+              {
+                "id": "story_2_3_2",
+                "label": "I can't promise that.",
+                "nextScene": "story_2_7",
+                "trust": 0,
+                "memory": "witness withheld and unresolved case",
+                "passText": "Witness withheld and unresolved case.",
+                "fact": "withheld"
+              },
+              {
+                "id": "story_2_3_3",
+                "label": "Use my name as the guarantor.",
+                "nextScene": "story_2_4",
+                "trust": 1,
+                "memory": "personal guarantee and porter identified",
+                "passText": "Personal guarantee and porter identified.",
+                "fact": "guarantee",
+                "requires": "signature"
+              }
+            ],
+            "alternates": [
+              "The courier has already cleared his desk. “I can tell you who collected the parcel. Can you keep my sister out of the report?”"
+            ]
+          },
+          {
+            "id": "story_2_4",
+            "title": "The wrong coat",
+            "prompt": "The porter points to a customs examiner wearing a courier's coat. The examiner sees him and reaches for the parcel. Tsunade catches the porter by the collar and pulls him clear.",
+            "choices": [
+              {
+                "id": "story_2_4_1",
+                "label": "Take the examiner into custody.",
+                "nextScene": "story_2_5",
+                "trust": 1,
+                "memory": "examiner detained",
+                "lossScene": "story_2_6",
+                "failTrust": 0,
+                "failMemory": "examiner escaped",
+                "battle": {
+                  "name": "Customs examiner",
+                  "rank": "B",
+                  "spar": false,
+                  "win": "Examiner detained.",
+                  "loss": "Examiner escaped."
+                },
+                "passText": "Examiner detained.",
+                "fact": "detained",
+                "failFact": "escapedExaminer"
+              },
+              {
+                "id": "story_2_4_2",
+                "label": "Seal the cargo and let the examiner go.",
+                "nextScene": "story_2_6",
+                "trust": 1,
+                "memory": "cargo sealed and examiner escaped",
+                "passText": "Cargo sealed and examiner escaped.",
+                "fact": "cargo"
+              }
+            ]
+          },
+          {
+            "id": "story_2_5",
+            "title": "Under oath",
+            "prompt": "The examiner admits changing the labels and denies knowing what was inside. The clerk wants a witness on the record. The courier's sister is waiting just outside.",
+            "choices": [
+              {
+                "id": "story_2_5_1",
+                "label": "Submit the forged receipt alone.",
+                "trust": 1,
+                "memory": "courier cleared and sponsor unknown",
+                "passText": "Courier cleared and sponsor unknown.",
+                "fact": "cleared",
+                "requires": "forged"
+              },
+              {
+                "id": "story_2_5_2",
+                "label": "Call the witness.",
+                "trust": -1,
+                "memory": "witness named and inquiry opened",
+                "passText": "Witness named and inquiry opened.",
+                "fact": "named"
+              },
+              {
+                "id": "story_2_5_3",
+                "label": "Keep the witness out of it.",
+                "trust": 1,
+                "memory": "disputed courier and protected witness",
+                "passText": "Disputed courier and protected witness.",
+                "fact": "protected"
+              }
+            ]
+          },
+          {
+            "id": "story_2_6",
+            "title": "An empty hook",
+            "prompt": "The examiner's coat hangs on a hook beside the ferry. A junior clerk finds a pay slip in the pocket. The same office that hired the examiner will hear the complaint.",
+            "choices": [
+              {
+                "id": "story_2_6_1",
+                "label": "Send the slip to an independent reviewer.",
+                "nextScene": "story_2_7",
+                "trust": 1,
+                "memory": "outside review",
+                "passText": "Outside review.",
+                "fact": "review"
+              },
+              {
+                "id": "story_2_6_2",
+                "label": "Give the slip to the courier.",
+                "trust": 0,
+                "memory": "courier holds evidence",
+                "passText": "Courier holds evidence.",
+                "fact": "paySlip"
+              }
+            ]
+          },
+          {
+            "id": "story_2_7",
+            "title": "The noticeboard",
+            "prompt": "By morning, the courier's name is on a public notice. Someone has pinned his daughter's school drawing over it. The clerk offers you a pen.",
+            "choices": [
+              {
+                "id": "story_2_7_1",
+                "label": "Write ‘responsibility disputed’ under my own name.",
+                "trust": 1,
+                "memory": "appeal backed and customs friction",
+                "passText": "Appeal backed and customs friction.",
+                "fact": "appeal"
+              },
+              {
+                "id": "story_2_7_2",
+                "label": "Leave it for the hearing.",
+                "trust": -1,
+                "memory": "route lost",
+                "passText": "Route lost.",
+                "fact": "lostRoute"
+              }
+            ]
+          }
+        ],
+        "3": [
+          {
+            "id": "story_3_1",
+            "title": "The terms",
+            "prompt": "A brass bell sits on a clay stand in the middle of the yard. Tsunade tosses you a pair of padded gloves. “You can beat me, or you can keep that thing standing. I want to see which you think I asked for.”",
+            "choices": [
+              {
+                "id": "story_3_1_1",
+                "label": "I'll take the match.",
+                "nextScene": "story_3_2",
+                "trust": 0,
+                "memory": "open bout won",
+                "lossScene": "story_3_3",
+                "failTrust": 0,
+                "failMemory": "open bout lost",
+                "battle": {
+                  "name": "Tsunade Senju",
+                  "rank": "A",
+                  "spar": true,
+                  "win": "Open bout won.",
+                  "loss": "Open bout lost."
+                },
+                "passText": "Open bout won.",
+                "fact": "openWin",
+                "failFact": "openLoss"
+              },
+              {
+                "id": "story_3_1_2",
+                "label": "I'll be responsible for the bell.",
+                "nextScene": "story_3_2",
+                "trust": 1,
+                "memory": "guarded win",
+                "lossScene": "story_3_3",
+                "failTrust": 0,
+                "failMemory": "guarded loss",
+                "battle": {
+                  "name": "Tsunade Senju",
+                  "rank": "A",
+                  "spar": true,
+                  "win": "Guarded win.",
+                  "loss": "Guarded loss."
+                },
+                "passText": "Guarded win.",
+                "fact": "guardWin",
+                "failFact": "guardLoss"
+              },
+              {
+                "id": "story_3_1_3",
+                "label": "Switch places. You guard it.",
+                "nextScene": "story_3_2",
+                "trust": 1,
+                "memory": "reversed win and class owed",
+                "lossScene": "story_3_3",
+                "failTrust": 0,
+                "failMemory": "reversed loss",
+                "battle": {
+                  "name": "Tsunade Senju",
+                  "rank": "A",
+                  "spar": true,
+                  "win": "Reversed win and class owed.",
+                  "loss": "Reversed loss."
+                },
+                "passText": "Reversed win and class owed.",
+                "fact": "reverseWin",
+                "failFact": "reverseLoss",
+                "requires": "close"
+              }
+            ]
+          },
+          {
+            "id": "story_3_2",
+            "title": "The last inch",
+            "prompt": "Tsunade calls the match. The bell still stands, but your glove is wedged under the cracked base. The class wants to see you let go.",
+            "choices": [
+              {
+                "id": "story_3_2_1",
+                "label": "Show them exactly what held it up.",
+                "nextScene": "story_3_4",
+                "trust": 1,
+                "memory": "honest demonstration and intact bell",
+                "passText": "Honest demonstration and intact bell.",
+                "fact": "honest",
+                "requires": "guardWin"
+              },
+              {
+                "id": "story_3_2_2",
+                "label": "Let the students inspect the stand.",
+                "nextScene": "story_3_4",
+                "trust": 1,
+                "memory": "class taught and intact bell",
+                "passText": "Class taught and intact bell.",
+                "fact": "taught",
+                "requires": "reverseWin"
+              },
+              {
+                "id": "story_3_2_3",
+                "label": "Take the win on the board.",
+                "trust": 0,
+                "memory": "victory recorded and precision unproven",
+                "passText": "Victory recorded and precision unproven.",
+                "fact": "score"
+              },
+              {
+                "id": "story_3_2_4",
+                "label": "Give up the result and rebuild the stand.",
+                "nextScene": "story_3_4",
+                "trust": 1,
+                "memory": "repaired stand and result withdrawn",
+                "passText": "Repaired stand and result withdrawn.",
+                "fact": "repaired",
+                "requires": "openWin"
+              }
+            ],
+            "alternates": [
+              "Tsunade loses the bout with two fingers still resting on the stand. “Your class, then.” The students drag their benches closer.",
+              "You win cleanly. The bell rolls past your foot, leaving a little groove in the dirt. Nobody claps."
+            ]
+          },
+          {
+            "id": "story_3_3",
+            "title": "From the dirt",
+            "prompt": "From the ground you can see straight under the stand. The bell is still there. Tsunade kneels down to see what you're looking at.",
+            "choices": [
+              {
+                "id": "story_3_3_1",
+                "label": "Show her where the weight shifted.",
+                "nextScene": "story_3_4",
+                "trust": 1,
+                "memory": "balance understood",
+                "failScene": "story_3_4",
+                "failTrust": 0,
+                "failMemory": "balance missed",
+                "check": {
+                  "stat": "perception",
+                  "dc": 30
+                },
+                "failText": "Balance missed.",
+                "passText": "Balance understood.",
+                "fact": "balance",
+                "failFact": "missedBalance"
+              },
+              {
+                "id": "story_3_3_2",
+                "label": "Ask to observe the next student.",
+                "trust": 0,
+                "memory": "observer place",
+                "passText": "Observer place.",
+                "fact": "observer"
+              },
+              {
+                "id": "story_3_3_3",
+                "label": "Point out that the bell never fell.",
+                "nextScene": "story_3_4",
+                "trust": 1,
+                "memory": "intact bell and precision shown",
+                "passText": "Intact bell and precision shown.",
+                "fact": "intact",
+                "requires": "guardLoss"
+              }
+            ],
+            "alternates": [
+              "Tsunade sets the bell beside you. “You watched my hands the whole time.” She tips the stand over with her heel.",
+              "Dust settles on the bell where it fell. Tsunade offers you a glove full of broken clay. “Anything in there worth keeping?”"
+            ]
+          },
+          {
+            "id": "story_3_4",
+            "title": "A different lesson",
+            "prompt": "Tsunade puts a cup on the ground and fills it to the rim. “Carry that to the gate.” She goes back to teaching while you find a level patch of ground.",
+            "choices": [
+              {
+                "id": "story_3_4_1",
+                "label": "Come back before morning duty.",
+                "trust": 1,
+                "memory": "lesson invitation",
+                "passText": "Your next lesson is reserved.",
+                "fact": "invite"
+              },
+              {
+                "id": "story_3_4_2",
+                "label": "Give my place to the ward trainee.",
+                "trust": 1,
+                "memory": "trainee sponsored",
+                "passText": "Trainee sponsored.",
+                "fact": "sponsored"
+              },
+              {
+                "id": "story_3_4_3",
+                "label": "Keep the afternoon for my own team.",
+                "trust": 0,
+                "memory": "team priority",
+                "passText": "Team priority.",
+                "fact": "team"
+              }
+            ],
+            "alternates": [
+              "Tsunade puts a thumbprint in a block of clay without disturbing the chalk dust on top. She sets a fresh block in front of you. “Tomorrow, bring your own.”"
+            ]
+          }
+        ],
+        "4": [
+          {
+            "id": "story_4_1",
+            "title": "A voice through the rain",
+            "prompt": "“Get that cart out of the rut!” Tsunade catches the wheel before it slips. Behind her, Jiraiya and Orochimaru disappear into the rain. She throws you the roll book and goes back to them.",
+            "choices": [
+              {
+                "id": "story_4_1_1",
+                "label": "Give the junior medic the front half.",
+                "mark": true,
+                "nextScene": "story_4_2",
+                "trust": 1,
+                "memory": "junior led and lead posting surrendered",
+                "passText": "Junior led and lead posting surrendered.",
+                "fact": "junior"
+              },
+              {
+                "id": "story_4_1_2",
+                "label": "Keep everyone together under my command.",
+                "nextScene": "story_4_3",
+                "trust": 0,
+                "memory": "baggage lost and single command",
+                "passText": "Baggage lost and single command.",
+                "fact": "baggage"
+              },
+              {
+                "id": "story_4_1_3",
+                "label": "Use the return convoy's side road.",
+                "nextScene": "story_4_3",
+                "trust": 0,
+                "memory": "side road and supplies saved",
+                "passText": "Side road and supplies saved.",
+                "fact": "road",
+                "requires": "knowsRoad"
+              }
+            ],
+            "alternates": [
+              "“Get that cart off the ruts!” Water eats through the cart road. Tsunade throws you the roll book and climbs aboard the last wagon to keep it level."
+            ]
+          },
+          {
+            "id": "story_4_2",
+            "title": "A second order",
+            "prompt": "The junior sends back a slip in a child's neat handwriting. “Two people on my list are walking beside your cart. Am I allowed to change the list?” The paper is already going soft.",
+            "choices": [
+              {
+                "id": "story_4_2_1",
+                "label": "Yes. Sign it yourself.",
+                "nextScene": "story_4_3",
+                "trust": 1,
+                "memory": "junior certified",
+                "passText": "Junior certified.",
+                "fact": "certified"
+              },
+              {
+                "id": "story_4_2_2",
+                "label": "Send me the changes first.",
+                "nextScene": "story_4_3",
+                "trust": 0,
+                "memory": "verified roll",
+                "passText": "Verified roll.",
+                "fact": "verified"
+              }
+            ]
+          },
+          {
+            "id": "story_4_3",
+            "title": "The cutting",
+            "prompt": "The last wagon clears the bend. A Rain patrol steps between your escort and the road home. The driver shouts that he cannot turn the wagon around.",
+            "choices": [
+              {
+                "id": "story_4_3_1",
+                "label": "Get the escort out.",
+                "nextScene": "story_4_4",
+                "trust": 1,
+                "memory": "escort together",
+                "lossScene": "story_4_5",
+                "failTrust": 0,
+                "failMemory": "escort separated",
+                "battle": {
+                  "name": "Rain patrol",
+                  "rank": "A",
+                  "spar": false,
+                  "win": "Escort together.",
+                  "loss": "Escort separated."
+                },
+                "passText": "Escort together.",
+                "fact": "escaped",
+                "failFact": "separated",
+                "requires": "battle"
+              },
+              {
+                "id": "story_4_3_2",
+                "label": "Pull the wagon up the bank.",
+                "nextScene": "story_4_4",
+                "trust": 1,
+                "memory": "wagon recovered",
+                "failScene": "story_4_5",
+                "failTrust": 0,
+                "failMemory": "wagon stranded",
+                "check": {
+                  "stat": "strength",
+                  "dc": 45
+                },
+                "failText": "Wagon stranded.",
+                "passText": "Wagon recovered.",
+                "fact": "recovered",
+                "failFact": "stranded",
+                "requires": "flood"
+              }
+            ],
+            "alternates": [
+              "The last wagon clears the bend. A sheet of brown water has swallowed the cutting. The driver looks at the slope above it."
+            ]
+          },
+          {
+            "id": "story_4_4",
+            "title": "The dry page",
+            "prompt": "The cook has tucked one dry sheet inside his shirt. You can fit the names of the evacuees on it, or a full account of the people who got them here. The ink is running out.",
+            "choices": [
+              {
+                "id": "story_4_4_1",
+                "label": "Write the names.",
+                "nextScene": "story_4_6",
+                "trust": 1,
+                "memory": "family list",
+                "passText": "Family list.",
+                "fact": "familyList"
+              },
+              {
+                "id": "story_4_4_2",
+                "label": "Document the relief team's work.",
+                "nextScene": "story_4_6",
+                "trust": 0,
+                "memory": "field testimony",
+                "passText": "Field testimony.",
+                "fact": "testimony"
+              }
+            ]
+          },
+          {
+            "id": "story_4_5",
+            "title": "Far bank",
+            "prompt": "You reach a charcoal shed with half the escort. A lantern flashes from the opposite bank. The signal asks which group should carry the official account.",
+            "choices": [
+              {
+                "id": "story_4_5_1",
+                "label": "Let the junior send her own account.",
+                "nextScene": "story_4_6",
+                "trust": 1,
+                "memory": "field testimony and separation disclosed",
+                "passText": "Field testimony and separation disclosed.",
+                "fact": "juniorReport",
+                "requires": "certified"
+              },
+              {
+                "id": "story_4_5_2",
+                "label": "Send a list of the missing first.",
+                "nextScene": "story_4_6",
+                "trust": 0,
+                "memory": "search pending",
+                "passText": "Search pending.",
+                "fact": "search"
+              }
+            ]
+          },
+          {
+            "id": "story_4_6",
+            "title": "Three names",
+            "prompt": "The runner says Hanzō gave the survivors a name. “The Sannin,” he repeats, testing the sound of it. Tsunade turns the paper over and starts writing the names of the cart drivers on the back.",
+            "choices": [
+              {
+                "id": "story_4_6_1",
+                "label": "Pass the page down the line.",
+                "trust": 1,
+                "memory": "crew copy",
+                "passText": "Crew copy.",
+                "fact": "crew"
+              },
+              {
+                "id": "story_4_6_2",
+                "label": "Keep it in the official file.",
+                "trust": 0,
+                "memory": "archive copy",
+                "passText": "Archive copy.",
+                "fact": "archive"
+              }
+            ],
+            "alternates": [
+              "The runner brings a blank commendation form. Tsunade turns it over and starts writing the names of the cart drivers on the back."
+            ]
+          }
+        ],
+        "5": [
+          {
+            "id": "story_5_1",
+            "title": "A folded letter",
+            "prompt": "A letter arrives with two signatures and one sentence crossed out twice. Dan wants the village to hear what happened in the wards. Tsunade wants the patients to decide which parts anyone hears.",
+            "choices": [
+              {
+                "id": "story_5_1_1",
+                "label": "Go through the pages together.",
+                "nextScene": "story_5_2",
+                "trust": 1,
+                "memory": "speaking slot lost",
+                "passText": "Speaking slot lost.",
+                "fact": "slot"
+              },
+              {
+                "id": "story_5_1_2",
+                "label": "Withdraw the entire reading.",
+                "nextScene": "story_5_3",
+                "trust": 0,
+                "memory": "reading withdrawn",
+                "passText": "Reading withdrawn.",
+                "fact": "withdrawn"
+              },
+              {
+                "id": "story_5_1_3",
+                "label": "Let the hall hear only the duty totals.",
+                "nextScene": "story_5_3",
+                "trust": 1,
+                "memory": "totals substituted",
+                "passText": "Totals substituted.",
+                "fact": "totals",
+                "requires": "totalsAvailable"
+              }
+            ],
+            "alternates": [
+              "An usher sets Dan's field notes on an empty chair. Tsunade finds a page of private remarks among the readings. “He trusted our unit with that page.”"
+            ]
+          },
+          {
+            "id": "story_5_2",
+            "title": "What can be said",
+            "prompt": "Dan has marked a passage about a night without relief. Tsunade has marked the same passage. His margin says “Read first.” Hers says “Ask first.”",
+            "choices": [
+              {
+                "id": "story_5_2_1",
+                "label": "Carry both signed statements separately.",
+                "mark": true,
+                "nextScene": "story_5_3",
+                "trust": 1,
+                "memory": "separate statements and authorized evidence",
+                "passText": "Separate statements and authorized evidence.",
+                "fact": "statements",
+                "requires": "dan"
+              },
+              {
+                "id": "story_5_2_2",
+                "label": "Strike the private passage. Leave the gap.",
+                "mark": true,
+                "nextScene": "story_5_3",
+                "trust": 1,
+                "memory": "private passage protected",
+                "passText": "Private passage protected.",
+                "fact": "protectedPage",
+                "requires": "noDan"
+              },
+              {
+                "id": "story_5_2_3",
+                "label": "Wait until every family answers.",
+                "nextScene": "story_5_3",
+                "trust": 0,
+                "memory": "permission pending",
+                "passText": "Permission pending.",
+                "fact": "pending"
+              }
+            ],
+            "alternates": [
+              "The usher holds out a pencil. The line Tsunade wants removed is the only one that explains why the hospital sent a cart away."
+            ]
+          },
+          {
+            "id": "story_5_3",
+            "title": "The spare chair",
+            "prompt": "A porter stacks the chairs while the last speaker finishes. Tsunade drags one back down. “Leave a place for whoever works that shift next.”",
+            "choices": [
+              {
+                "id": "story_5_3_1",
+                "label": "Stay and put the hall back in order.",
+                "trust": 1,
+                "memory": "stayed behind",
+                "passText": "Stayed behind.",
+                "fact": "stayed"
+              },
+              {
+                "id": "story_5_3_2",
+                "label": "Take the public papers to the records office.",
+                "trust": 0,
+                "memory": "filing receipt",
+                "passText": "Filing receipt.",
+                "fact": "receipt"
+              }
+            ],
+            "alternates": [
+              "A porter reaches for the empty chair. Tsunade keeps one hand on its back until the last guest has gone."
+            ]
+          }
+        ],
+        "6": [
+          {
+            "id": "story_6_1",
+            "title": "An objection",
+            "prompt": "“Which ward do you intend to empty?” the treasurer asks. Tsunade has barely finished saying “one medic per squad.” He slides the village payroll across the table.",
+            "choices": [
+              {
+                "id": "story_6_1_1",
+                "label": "Enter the ward register.",
+                "nextScene": "story_6_2",
+                "trust": 0,
+                "memory": "register filed",
+                "passText": "Register filed.",
+                "fact": "filed",
+                "requires": "report"
+              },
+              {
+                "id": "story_6_1_2",
+                "label": "Call the courier.",
+                "nextScene": "story_6_3",
+                "trust": 1,
+                "memory": "courier present",
+                "passText": "Courier present.",
+                "fact": "witness",
+                "requires": "willing"
+              },
+              {
+                "id": "story_6_1_3",
+                "label": "Read the field statements.",
+                "nextScene": "story_6_4",
+                "trust": 0,
+                "memory": "evidence admitted",
+                "passText": "Evidence admitted.",
+                "fact": "evidence",
+                "requires": "testimonyAvailable"
+              },
+              {
+                "id": "story_6_1_4",
+                "label": "Ask the treasurer to price one empty shift.",
+                "nextScene": "story_6_4",
+                "trust": 0,
+                "memory": "cost challenge",
+                "passText": "Cost challenge.",
+                "fact": "price"
+              }
+            ]
+          },
+          {
+            "id": "story_6_2",
+            "title": "Your signature",
+            "prompt": "The treasurer taps your name. “You accepted this arrangement.” From the gallery, Tsunade lifts the sleeve where she once pinned your duty slips.",
+            "choices": [
+              {
+                "id": "story_6_2_1",
+                "label": "I accepted responsibility for that night.",
+                "nextScene": "story_6_5",
+                "trust": 1,
+                "memory": "register accepted",
+                "failScene": "story_6_6",
+                "failTrust": 0,
+                "failMemory": "register challenged",
+                "check": {
+                  "stat": "willpower",
+                  "dc": 30
+                },
+                "failText": "Register challenged.",
+                "passText": "Register accepted.",
+                "fact": "register",
+                "failFact": "challenged"
+              },
+              {
+                "id": "story_6_2_2",
+                "label": "Withdraw my testimony before they name the patients.",
+                "nextScene": "story_6_6",
+                "trust": 1,
+                "memory": "register withdrawn",
+                "passText": "Register withdrawn.",
+                "fact": "withdraw"
+              }
+            ]
+          },
+          {
+            "id": "story_6_3",
+            "title": "A day's wages",
+            "prompt": "The courier unfolds a creased copy of the inquiry report. “I'll answer your questions. Who pays me for today?” Nobody looks at him.",
+            "choices": [
+              {
+                "id": "story_6_3_1",
+                "label": "Give him my hearing allowance.",
+                "nextScene": "story_6_5",
+                "trust": 1,
+                "memory": "witness heard and allowance waived",
+                "passText": "Witness heard and allowance waived.",
+                "fact": "heard"
+              },
+              {
+                "id": "story_6_3_2",
+                "label": "Ask the council to pay every witness.",
+                "nextScene": "story_6_6",
+                "trust": 0,
+                "memory": "witness policy pending",
+                "passText": "Witness policy pending.",
+                "fact": "policy"
+              }
+            ]
+          },
+          {
+            "id": "story_6_4",
+            "title": "The arithmetic",
+            "prompt": "Tsunade lays out seven duty cards. “Someone gets sick on the eighth day. Whose name comes off the board?” The treasurer pushes his pencil toward you.",
+            "choices": [
+              {
+                "id": "story_6_4_1",
+                "label": "Show what the replacement costs.",
+                "nextScene": "story_6_5",
+                "trust": 1,
+                "memory": "cost accepted",
+                "failScene": "story_6_6",
+                "failTrust": 0,
+                "failMemory": "funding gap",
+                "check": {
+                  "stat": "intelligence",
+                  "dc": 45
+                },
+                "failText": "Funding gap.",
+                "passText": "Cost accepted.",
+                "fact": "cost",
+                "failFact": "gap"
+              },
+              {
+                "id": "story_6_4_2",
+                "label": "Let the treasurer draft the limit.",
+                "nextScene": "story_6_6",
+                "trust": -1,
+                "memory": "budget cap",
+                "passText": "Budget cap.",
+                "fact": "cap"
+              }
+            ]
+          },
+          {
+            "id": "story_6_5",
+            "title": "The amendment",
+            "prompt": "The swing vote belongs to the civilian clinic. Its director offers a paid relief rotation if Tsunade cuts the first class in half. The rejected trainees are sitting in the gallery.",
+            "choices": [
+              {
+                "id": "story_6_5_1",
+                "label": "Fund relief and cut the first class in half.",
+                "mark": true,
+                "nextScene": "story_6_7",
+                "trust": 1,
+                "memory": "funded rotation and smaller class",
+                "passText": "Funded rotation and smaller class.",
+                "fact": "funded"
+              },
+              {
+                "id": "story_6_5_2",
+                "label": "Keep every place without relief funding.",
+                "nextScene": "story_6_7",
+                "trust": 0,
+                "memory": "full class and unfunded relief",
+                "passText": "Full class and unfunded relief.",
+                "fact": "full"
+              }
+            ]
+          },
+          {
+            "id": "story_6_6",
+            "title": "The side door",
+            "prompt": "The motion falls short. Outside, a district representative offers one room over the laundry for a pilot class. The village will pay no salaries.",
+            "choices": [
+              {
+                "id": "story_6_6_1",
+                "label": "Give the pilot my next training block.",
+                "nextScene": "story_6_7",
+                "trust": 1,
+                "memory": "pilot opened and training owed",
+                "passText": "Pilot opened and training owed.",
+                "fact": "pilot"
+              },
+              {
+                "id": "story_6_6_2",
+                "label": "Keep the district out of debt.",
+                "nextScene": "story_6_7",
+                "trust": 0,
+                "memory": "reform deferred",
+                "passText": "Reform deferred.",
+                "fact": "deferred"
+              }
+            ]
+          },
+          {
+            "id": "story_6_7",
+            "title": "The board",
+            "prompt": "The duty clerk draws a new column for relief. For the first time, Tsunade's name fits on the board just once.",
+            "choices": [
+              {
+                "id": "story_6_7_1",
+                "label": "Copy the board into the village record.",
+                "trust": 0,
+                "memory": "public staffing record",
+                "passText": "Public staffing record.",
+                "fact": "published"
+              },
+              {
+                "id": "story_6_7_2",
+                "label": "Take a copy to the people left waiting.",
+                "trust": 1,
+                "memory": "families briefed",
+                "passText": "Families briefed.",
+                "fact": "families"
+              }
+            ],
+            "alternates": [
+              "The first students crowd around the board. The space beside “relief” is empty.",
+              "The clerk wipes the proposal off the slate. A few white letters remain in the grain."
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_7_1",
+            "title": "Silence",
+            "prompt": "Nobody speaks during breakfast. A little parcel travels around the table until it reaches you. Nawaki's note reads, “Please tell her why I applied for the posting.”",
+            "choices": [
+              {
+                "id": "story_7_1_1",
+                "label": "Ask Tsunade to take a walk.",
+                "nextScene": "story_7_2",
+                "trust": 1,
+                "memory": "private walk",
+                "passText": "You take a private walk.",
+                "fact": "walk"
+              },
+              {
+                "id": "story_7_1_2",
+                "label": "Give her the parcel unopened.",
+                "nextScene": "story_7_4",
+                "trust": 0,
+                "memory": "parcel returned privately",
+                "passText": "Parcel returned privately.",
+                "fact": "parcel"
+              },
+              {
+                "id": "story_7_1_3",
+                "label": "Ask Dan to sit in.",
+                "nextScene": "story_7_3",
+                "trust": 0,
+                "memory": "Dan invited",
+                "passText": "Dan invited.",
+                "fact": "danInvited",
+                "requires": "danHere"
+              }
+            ],
+            "alternates": [
+              "Nobody speaks during breakfast. A little parcel travels around the table until it reaches you. Inside the wrapping is a request from the memorial committee to display a family keepsake."
+            ]
+          },
+          {
+            "id": "story_7_2",
+            "title": "At the clothesline",
+            "prompt": "“He thinks I'll have his orders changed.” Tsunade takes a shirt off the line and folds it twice. “I could, you know.”",
+            "choices": [
+              {
+                "id": "story_7_2_1",
+                "label": "Tell the posting office to hear him out.",
+                "mark": true,
+                "nextScene": "story_7_4",
+                "trust": -1,
+                "memory": "independent posting request",
+                "passText": "Independent posting request.",
+                "fact": "posting",
+                "requires": "nawaki"
+              },
+              {
+                "id": "story_7_2_2",
+                "label": "Return the case and decline the display.",
+                "mark": true,
+                "nextScene": "story_7_4",
+                "trust": 1,
+                "memory": "private keepsake",
+                "passText": "Private keepsake.",
+                "fact": "case",
+                "requires": "noNawaki"
+              },
+              {
+                "id": "story_7_2_3",
+                "label": "Ask for a family meeting first.",
+                "nextScene": "story_7_3",
+                "trust": 0,
+                "memory": "family meeting",
+                "passText": "Family meeting.",
+                "fact": "meeting"
+              }
+            ],
+            "alternates": [
+              "“They can have the photograph,” Tsunade says. “I want the case back in the drawer before supper.”"
+            ]
+          },
+          {
+            "id": "story_7_3",
+            "title": "One envelope",
+            "prompt": "The application includes a space for a senior relative's recommendation. Tsunade has left it blank. A recommendation could secure him a post near home.",
+            "choices": [
+              {
+                "id": "story_7_3_1",
+                "label": "Forward his application without an endorsement.",
+                "mark": true,
+                "nextScene": "story_7_4",
+                "trust": 0,
+                "memory": "independent posting request",
+                "passText": "Independent posting request.",
+                "fact": "independent",
+                "requires": "nawaki"
+              },
+              {
+                "id": "story_7_3_2",
+                "label": "Offer a copy of the photograph only.",
+                "mark": true,
+                "nextScene": "story_7_4",
+                "trust": 1,
+                "memory": "private keepsake and photo permitted",
+                "passText": "Private keepsake and photo permitted.",
+                "fact": "photo",
+                "requires": "noNawaki"
+              },
+              {
+                "id": "story_7_3_3",
+                "label": "Let Tsunade answer in her own time.",
+                "nextScene": "story_7_4",
+                "trust": 0,
+                "memory": "deadline missed",
+                "passText": "Deadline missed.",
+                "fact": "missed"
+              }
+            ],
+            "alternates": [
+              "The committee can reserve a place in the exhibition until evening. Tsunade sets a photograph beside the envelope. “They'll ask for the original next.”"
+            ]
+          },
+          {
+            "id": "story_7_4",
+            "title": "The place at supper",
+            "prompt": "A folded map lies beside the spare bowl. Tsunade has marked the places where the road passes a clinic. She leaves the last stretch blank.",
+            "choices": [
+              {
+                "id": "story_7_4_1",
+                "label": "Wash up before I go.",
+                "trust": 1,
+                "memory": "family supper",
+                "passText": "Family supper.",
+                "fact": "supper"
+              },
+              {
+                "id": "story_7_4_2",
+                "label": "Take the late shift for her.",
+                "trust": 0,
+                "memory": "shift covered",
+                "passText": "Shift covered.",
+                "fact": "cover"
+              }
+            ],
+            "alternates": [
+              "The drawer slides shut. In the kitchen, the rice has caught on the bottom of the pot. Tsunade scrapes off the crisp part and puts it in a separate bowl."
+            ]
+          }
+        ],
+        "8": [
+          {
+            "id": "story_8_1",
+            "title": "A lesson in the laundry",
+            "prompt": "Ninety-nine ink dots form a square on a strip of cotton. Tsunade has left the last corner bare. “You're going to put a little chakra there and leave the other ninety-nine alone.”",
+            "choices": [
+              {
+                "id": "story_8_1_1",
+                "label": "Take the precision assessment.",
+                "nextScene": "story_8_2",
+                "trust": 0,
+                "memory": "precision assessment",
+                "passText": "Precision assessment.",
+                "fact": "assessment",
+                "requires": "ready"
+              },
+              {
+                "id": "story_8_1_2",
+                "label": "Join the foundation class.",
+                "nextScene": "story_8_3",
+                "trust": 0,
+                "memory": "group place",
+                "passText": "Group place.",
+                "fact": "group"
+              },
+              {
+                "id": "story_8_1_3",
+                "label": "Work off my teaching obligation.",
+                "nextScene": "story_8_5",
+                "trust": 1,
+                "memory": "debt served",
+                "passText": "Debt served.",
+                "fact": "debt",
+                "requires": "owed"
+              }
+            ],
+            "alternates": [
+              "A cup filled to the rim sits on a stack of linen. “Remember how far you got last time?” Tsunade points to the far door.",
+              "A class is practising on cotton strips above the laundry. Tsunade moves her bag off the last stool. “You can sit here until the ward calls.”"
+            ]
+          },
+          {
+            "id": "story_8_2",
+            "title": "The last dot",
+            "prompt": "The first mark begins to darken before you touch the cloth. Tsunade moves the lamp so you can see the spread. “Now decide how much is enough.”",
+            "choices": [
+              {
+                "id": "story_8_2_1",
+                "label": "Hold the mark steady.",
+                "nextScene": "story_8_4",
+                "trust": 1,
+                "memory": "precision passed",
+                "failScene": "story_8_3",
+                "failTrust": 0,
+                "failMemory": "cloth spoiled",
+                "check": {
+                  "stat": "ninjutsu",
+                  "dc": 45
+                },
+                "failText": "Cloth spoiled.",
+                "passText": "Precision passed.",
+                "fact": "precision",
+                "failFact": "spoiled"
+              },
+              {
+                "id": "story_8_2_2",
+                "label": "Stop before the ink spreads.",
+                "nextScene": "story_8_3",
+                "trust": 1,
+                "memory": "practice strip saved",
+                "passText": "Practice strip saved.",
+                "fact": "strip"
+              }
+            ]
+          },
+          {
+            "id": "story_8_3",
+            "title": "Too much",
+            "prompt": "A trainee squeezes a sponge until the whole bench is wet. Tsunade gives everyone a dry sleeve except you. “Show them how you can tell before the first drop falls.”",
+            "choices": [
+              {
+                "id": "story_8_3_1",
+                "label": "Demonstrate the change in pressure.",
+                "nextScene": "story_8_4",
+                "trust": 1,
+                "memory": "foundations passed",
+                "failScene": "story_8_5",
+                "failTrust": 0,
+                "failMemory": "repeat lesson needed",
+                "check": {
+                  "stat": "perception",
+                  "dc": 30
+                },
+                "failText": "Repeat lesson needed.",
+                "passText": "Foundations passed.",
+                "fact": "foundation",
+                "failFact": "repeat"
+              },
+              {
+                "id": "story_8_3_2",
+                "label": "Give the trainee the rest of my turn.",
+                "nextScene": "story_8_5",
+                "trust": 1,
+                "memory": "extra practice given",
+                "passText": "Extra practice given.",
+                "fact": "extra"
+              }
+            ]
+          },
+          {
+            "id": "story_8_4",
+            "title": "A knock from downstairs",
+            "prompt": "The ward clerk has come for a substitute. Tsunade lays two lesson cards on the bench. “I have enough time to teach one of these before rounds.”",
+            "choices": [
+              {
+                "id": "story_8_4_1",
+                "label": "Study Mystical Palm.",
+                "nextScene": "story_8_6",
+                "trust": 1,
+                "memory": "medical lesson",
+                "passText": "Medical lesson.",
+                "fact": "palm",
+                "requires": "canPalm"
+              },
+              {
+                "id": "story_8_4_2",
+                "label": "Learn chakra-enhanced strength.",
+                "nextScene": "story_8_6",
+                "trust": 0,
+                "memory": "strength lesson",
+                "passText": "Strength lesson.",
+                "fact": "strength",
+                "requires": "canStrength"
+              },
+              {
+                "id": "story_8_4_3",
+                "label": "Begin supervised seal research.",
+                "nextScene": "story_8_6",
+                "trust": 1,
+                "memory": "seal study permitted",
+                "passText": "Seal study permitted.",
+                "fact": "seal",
+                "requires": "canSeal"
+              },
+              {
+                "id": "story_8_4_4",
+                "label": "Take the ward call.",
+                "nextScene": "story_8_5",
+                "trust": 1,
+                "memory": "personal lesson deferred",
+                "passText": "Personal lesson deferred.",
+                "fact": "duty"
+              }
+            ]
+          },
+          {
+            "id": "story_8_5",
+            "title": "Someone else holds the keys",
+            "prompt": "A key ring lands on the duty desk. The clerk has written Tsunade's name beside every question on the handover sheet. A blank line waits beside “deputy.”",
+            "choices": [
+              {
+                "id": "story_8_5_1",
+                "label": "Let the sponsored trainee run the handover.",
+                "nextScene": "story_8_6",
+                "trust": 1,
+                "memory": "trainee qualified as deputy",
+                "passText": "Trainee qualified as deputy.",
+                "fact": "traineeDeputy",
+                "requires": "traineeHere"
+              },
+              {
+                "id": "story_8_5_2",
+                "label": "Ask the column medic to take the keys.",
+                "nextScene": "story_8_6",
+                "trust": 1,
+                "memory": "column medic qualified as deputy",
+                "passText": "Column medic qualified as deputy.",
+                "fact": "juniorDeputy",
+                "requires": "juniorHere"
+              },
+              {
+                "id": "story_8_5_3",
+                "label": "Carry the keys myself.",
+                "nextScene": "story_8_6",
+                "trust": 0,
+                "memory": "player covered",
+                "passText": "Player covered.",
+                "fact": "self"
+              }
+            ]
+          },
+          {
+            "id": "story_8_6",
+            "title": "Chalk on the cuff",
+            "prompt": "The bell rings while Tsunade is correcting your grip. She marks the next exercise on your cuff in chalk. “Try to keep that sleeve dry.”",
+            "choices": [
+              {
+                "id": "story_8_6_1",
+                "label": "Keep the next session for hospital work.",
+                "trust": 1,
+                "memory": "ward priority",
+                "passText": "Ward priority.",
+                "fact": "priority"
+              },
+              {
+                "id": "story_8_6_2",
+                "label": "Request an introduction to the slugs.",
+                "trust": 0,
+                "memory": "slug trial referral",
+                "passText": "Slug trial referral.",
+                "fact": "referral",
+                "requires": "unsigned"
+              },
+              {
+                "id": "story_8_6_3",
+                "label": "Finish the lesson I started.",
+                "trust": 0,
+                "memory": "continued study",
+                "passText": "Continued study.",
+                "fact": "study",
+                "requires": "lesson"
+              }
+            ],
+            "alternates": [
+              "At closing time the clerk calls for Tsunade once. Somebody else answers. The clerk crosses her name off the last line."
+            ]
+          }
+        ],
+        "9": [
+          {
+            "id": "story_9_1",
+            "title": "The bell rope",
+            "prompt": "The bridge bell rings three times. Across the river, Tsunade waves the last carts onto the boards. A messenger catches your sleeve. “The home clinic wants to know who's in charge while she's out here.”",
+            "choices": [
+              {
+                "id": "story_9_1_1",
+                "label": "Give the deputy full authority.",
+                "mark": true,
+                "nextScene": "story_9_2",
+                "trust": 1,
+                "memory": "deputy took command",
+                "passText": "Deputy took command.",
+                "fact": "delegate",
+                "requires": "deputy"
+              },
+              {
+                "id": "story_9_1_2",
+                "label": "Request relief. Give up the next posting.",
+                "mark": true,
+                "nextScene": "story_9_2",
+                "trust": 1,
+                "memory": "emergency relief arranged",
+                "passText": "Emergency relief arranged.",
+                "fact": "relief",
+                "requires": "reliefAvailable"
+              },
+              {
+                "id": "story_9_1_3",
+                "label": "Send Tsunade back with the first cart.",
+                "nextScene": "story_9_2",
+                "trust": -1,
+                "memory": "early return and clinic dependent",
+                "passText": "Early return and clinic dependent.",
+                "fact": "early"
+              },
+              {
+                "id": "story_9_1_4",
+                "label": "Close the clinic and divert arrivals.",
+                "nextScene": "story_9_2",
+                "trust": 0,
+                "memory": "clinic diverted and teaching cancelled",
+                "passText": "Clinic diverted and teaching cancelled.",
+                "fact": "divert"
+              }
+            ]
+          },
+          {
+            "id": "story_9_2",
+            "title": "The last length of timber",
+            "prompt": "A hostile unit reaches the ridge while three carts are still on the bridge. The ferryman has already cut loose his empty boats. All you need is enough ground for the last wheels to clear.",
+            "choices": [
+              {
+                "id": "story_9_2_1",
+                "label": "Hold until the last cart clears.",
+                "nextScene": "story_9_3",
+                "trust": 1,
+                "memory": "crossing held",
+                "lossScene": "story_9_4",
+                "failTrust": 0,
+                "failMemory": "forced detour",
+                "battle": {
+                  "name": "Pursuing unit",
+                  "rank": "S",
+                  "spar": false,
+                  "win": "Crossing held.",
+                  "loss": "Forced detour."
+                },
+                "passText": "Crossing held.",
+                "fact": "held",
+                "failFact": "forced",
+                "requires": "pursuit"
+              },
+              {
+                "id": "story_9_2_2",
+                "label": "Keep the crossing steady for the carts.",
+                "nextScene": "story_9_3",
+                "trust": 1,
+                "memory": "crossing held",
+                "failScene": "story_9_4",
+                "failTrust": 0,
+                "failMemory": "forced detour",
+                "check": {
+                  "stat": "stamina",
+                  "dc": 45
+                },
+                "failText": "Forced detour.",
+                "passText": "Crossing held.",
+                "fact": "steady",
+                "failFact": "flooded",
+                "requires": "storm"
+              },
+              {
+                "id": "story_9_2_3",
+                "label": "Order the detour now.",
+                "nextScene": "story_9_4",
+                "trust": 0,
+                "memory": "voluntary detour and equipment lost",
+                "passText": "Voluntary detour and equipment lost.",
+                "fact": "detour"
+              }
+            ],
+            "alternates": [
+              "A tree strikes the upstream pier while three carts are still on the bridge. The ferryman has already cut loose his empty boats. Each gust shifts the boards a little farther apart."
+            ]
+          },
+          {
+            "id": "story_9_3",
+            "title": "One free wagon",
+            "prompt": "The last wheels touch dry ground. The ferryman has found room on the return trip for one load. The clinic's teaching trunks and the village's winter blankets sit side by side.",
+            "choices": [
+              {
+                "id": "story_9_3_1",
+                "label": "Bring the teaching trunks.",
+                "nextScene": "story_9_5",
+                "trust": 0,
+                "memory": "school equipped",
+                "passText": "School equipped.",
+                "fact": "equipment"
+              },
+              {
+                "id": "story_9_3_2",
+                "label": "Bring the blankets.",
+                "nextScene": "story_9_5",
+                "trust": 1,
+                "memory": "shelters supplied",
+                "passText": "Shelters supplied.",
+                "fact": "blankets"
+              }
+            ]
+          },
+          {
+            "id": "story_9_4",
+            "title": "The orchard road",
+            "prompt": "The orchard road adds a night to the trip. The wagon drivers are already spreading straw beneath the trees. A messenger asks whether to extend the home clinic's current orders.",
+            "choices": [
+              {
+                "id": "story_9_4_1",
+                "label": "Extend the deputy's authority.",
+                "nextScene": "story_9_5",
+                "trust": 1,
+                "memory": "extra shift covered and reserve used",
+                "passText": "Extra shift covered and reserve used.",
+                "fact": "extended",
+                "requires": "shift"
+              },
+              {
+                "id": "story_9_4_2",
+                "label": "Call in the village relief rotation.",
+                "nextScene": "story_9_5",
+                "trust": 1,
+                "memory": "extra shift covered and lesson cancelled",
+                "passText": "Extra shift covered and lesson cancelled.",
+                "fact": "rotation",
+                "requires": "funded"
+              },
+              {
+                "id": "story_9_4_3",
+                "label": "Close the home desk for the night.",
+                "nextScene": "story_9_5",
+                "trust": 0,
+                "memory": "overnight closure",
+                "passText": "Overnight closure.",
+                "fact": "overnight"
+              }
+            ]
+          },
+          {
+            "id": "story_9_5",
+            "title": "The second signature",
+            "prompt": "The register comes back with a different signature in Tsunade's usual square. She holds it up to the light. “I didn't know anyone else knew where we kept this book.”",
+            "choices": [
+              {
+                "id": "story_9_5_1",
+                "label": "File the register exactly as it stands.",
+                "trust": 1,
+                "memory": "staffing report published",
+                "passText": "Staffing report published.",
+                "fact": "audit"
+              },
+              {
+                "id": "story_9_5_2",
+                "label": "Keep the review inside the ward.",
+                "trust": 0,
+                "memory": "confidential staffing review",
+                "passText": "Confidential staffing review.",
+                "fact": "internal"
+              }
+            ],
+            "alternates": [
+              "Tsunade finds her name in the register again, written in the clerk's tidy hand. She draws a box around it. “What would he have written if I'd been away?”"
+            ]
+          }
+        ],
+        "10": [
+          {
+            "id": "story_10_1",
+            "title": "Two bowls",
+            "prompt": "The kitchen smells of rice just starting to catch. Tsunade has packed one bag and put out two bowls. “Before you say anything, I ate breakfast this time.”",
+            "choices": [
+              {
+                "id": "story_10_1_1",
+                "label": "Bring the duty book.",
+                "nextScene": "story_10_2",
+                "trust": 0,
+                "memory": "work discussed first",
+                "passText": "Work discussed first.",
+                "fact": "work",
+                "requires": "book"
+              },
+              {
+                "id": "story_10_1_2",
+                "label": "Leave the papers outside.",
+                "nextScene": "story_10_2",
+                "trust": 1,
+                "memory": "private answer",
+                "passText": "Private answer.",
+                "fact": "personal"
+              },
+              {
+                "id": "story_10_1_3",
+                "label": "I'll see that your plans are respected.",
+                "nextScene": "story_10_3",
+                "trust": 1,
+                "memory": "departure respected",
+                "passText": "Departure respected.",
+                "fact": "respect"
+              }
+            ]
+          },
+          {
+            "id": "story_10_2",
+            "title": "A question of her own",
+            "prompt": "She turns to the relief column. “Who's on duty the morning after I say yes?”",
+            "choices": [
+              {
+                "id": "story_10_2_1",
+                "label": "Offer a teaching post. Give up a field training place.",
+                "nextScene": "story_10_3",
+                "trust": 1,
+                "memory": "teaching agreed",
+                "passText": "Teaching agreed.",
+                "fact": "teaching",
+                "requires": "canTeach"
+              },
+              {
+                "id": "story_10_2_2",
+                "label": "Cover her first leave. Give up my next duty block.",
+                "nextScene": "story_10_3",
+                "trust": 1,
+                "memory": "shared rota agreed",
+                "passText": "Shared rota agreed.",
+                "fact": "sharedRota",
+                "requires": "canShare"
+              },
+              {
+                "id": "story_10_2_3",
+                "label": "Offer part-time teaching with a smaller class.",
+                "nextScene": "story_10_3",
+                "trust": 1,
+                "memory": "school agreed",
+                "passText": "School agreed.",
+                "fact": "school",
+                "requires": "canSchool"
+              },
+              {
+                "id": "story_10_2_4",
+                "label": "Yes. Breakfast is still breakfast.",
+                "nextScene": "story_10_3",
+                "trust": 1,
+                "memory": "no counteroffer",
+                "passText": "No counteroffer.",
+                "fact": "decline"
+              }
+            ],
+            "alternates": [
+              "“Suppose I turn down the job. Would you still come by for breakfast?”"
+            ]
+          },
+          {
+            "id": "story_10_3",
+            "title": "The last duty slip",
+            "prompt": "Tsunade tears tomorrow's slip from the board. She writes the relief lead's name on it and pins it to the correct sleeve. “There. Now nobody can pretend they missed it.”",
+            "choices": [
+              {
+                "id": "story_10_3_1",
+                "label": "Put the new arrangement in the register.",
+                "trust": 0,
+                "memory": "stay agreed",
+                "passText": "The next morning, somebody opens the hospital before sunrise. Across town, Tsunade turns her pillow over and goes back to sleep. At noon she appears in the kitchen carrying two warm bowls.",
+                "fact": "stay",
+                "requires": "agreement"
+              },
+              {
+                "id": "story_10_3_2",
+                "label": "Walk with her as far as the gate.",
+                "trust": 1,
+                "memory": "farewell at gate",
+                "passText": "The gate clerk asks how long she'll be away. Tsunade borrows his pen and crosses out the little box for a date. The next morning, someone has washed both bowls.",
+                "fact": "farewell",
+                "requires": "company"
+              },
+              {
+                "id": "story_10_3_3",
+                "label": "Leave the morning free.",
+                "trust": 0,
+                "memory": "quiet handover",
+                "passText": "The gate clerk asks how long she'll be away. Tsunade borrows his pen and crosses out the little box for a date. The next morning, someone has washed both bowls.",
+                "fact": "quiet",
+                "requires": "leave"
+              }
+            ],
+            "alternates": [
+              "Tsunade takes one last pin from the board and fastens the strap of her bag. On the way out, she stops to straighten a crooked notice."
+            ]
+          }
+        ]
+      },
+      "from": 40,
+      "family": [
+        "“Dan wants me teaching. Nawaki wants me at supper once a week. Funny how the second one sounds harder.”",
+        "“Dan knows why I want to go. I want to know whether anyone here can let me have a bad day.”",
+        "“Nawaki got to choose his own road. I'd like that much room for myself.”",
+        "“I can work a whole ward without thinking about either of them. Then I come home and find three cups.”",
+        "“Everybody's been kind enough to tell me where I'm needed. I have a question of my own.”"
+      ]
+    }
+  ],
+  "fights": {}
+}

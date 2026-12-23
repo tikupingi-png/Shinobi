@@ -5,8 +5,7 @@ function r154Peer(a){
 }
 function r154Free(x){
   return x&&x.id!==S.canonId&&sexOf(x)!==S.sex&&x.clan!=='clan_otsutsuki'&&
-    charMeetable(x)&&!rmIsFamily(x.id)&&!(S.killed&&S.killed[x.id]!=null)&&
-    !(S.captives||[]).some(function(p){return p.cid===x.id&&!p.gone;});
+    charMeetable(x)&&!rmIsFamily(x.id)&&/available|injured/.test(WLEDGER.actorStatus(x.id).state);
 }
 function r154Eligible(p){
   return !!(p&&p.alive&&r154Peer(p.age)&&(!p.charId||
