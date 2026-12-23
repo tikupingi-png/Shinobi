@@ -1,3 +1,12 @@
+## v0.5.212 — The one with the fox inside
+- 🦊 A whole new jinchūriki system, starting with the Nine-Tails. Tick “Born as a host” when creating a life, take it in on the night of the attack, or find your own way to it. There is a small chance that it happens without you choosing it.
+- 👁️ If you were chosen as a child, the game doesn't tell you. Watch how people look at you.
+- 📖 Ten chapters with Kurama, who lies, tests and mocks you, and four ways it can end. If it goes to your child, you can play on as them.
+- 🐾 Its power comes from the story: healing, cloak, tails, partial form, full form, Tailed Beast Bomb.
+- 🩸 When you lose control there is now a fight inside, while the battle outside goes on. What you do there decides who gets hurt.
+- 🔔 The Akatsuki come for you in the right years. Losing the beast means death, unless somebody or something prevents it.
+- 🎲 The yearly dice roll for becoming a host is gone. The other eight beasts still follow the old rules for now.
+
 ## v0.5.211 — Not everybody likes you
 - 💔 In all 11 character stories you can now say and do things that really hurt somebody. They react, and they remember it chapters later.
 - ✂️ If it goes too far, the character breaks with you in a scene of their own and the story stops there. The journal tells you why.
