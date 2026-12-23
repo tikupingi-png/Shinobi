@@ -441,7 +441,8 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
     '.a3-btn{min-height:44px;margin:6px 0 0}.a3-st{font-weight:700}.a3-active{color:#8fe0ae}.a3-injured{color:#f2c14e}.a3-missing{color:#c9a0ff}.a3-dead{color:#ff6b7a}.anbu-a3 .btn,.anbu-panel .a3-btn{min-height:50px}';
     document.head.appendChild(a3st);}}
 /* hooked in last of all (end of game.js), so that nothing that happens later in the year is missed */
-function a3Last(){var last=ageUp;ageUp=function(){var r=last.apply(this,arguments);try{a3Bury();}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+function a3Last(){function late(f){return function(){var r=f.apply(this,arguments);try{a3Bury();}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
+  var same=window.ShinobiLife&&ShinobiLife.ageUp===ageUp;ageUp=late(ageUp);if(window.ShinobiLife&&ShinobiLife.ageUp)ShinobiLife.ageUp=same?ageUp:late(ShinobiLife.ageUp);}
 window.ANBU3={ensure:a3Ensure,bury:a3Bury,sync:function(){return a3Sync();},boss:a3IsBoss,roster:function(){return a3Ensure().roster;},candidates:a3Candidates,recruit:a3Recruit,negotiate:a3Negotiate,refuseP:a3RefuseP,assign:a3Assign,pick:a3PickMission,year:function(){return a3Year();},report:a3Report,winP:a3WinP,events:a3Events,open:a3OpenRoster,panel:a3PanelBlock,gen:a3GenAgent};
 
 /* ---------- anbu4: the village ANBU corps (about 30 members) ----------
