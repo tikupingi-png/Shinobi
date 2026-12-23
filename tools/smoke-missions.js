@@ -13,10 +13,10 @@ if(!pw)fail('playwright not found');
     let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}
     if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(120);}return seen;};
   await dismiss();
-  for(let a=0;a<12;a++){await pg.click('#age-btn');await pg.waitForTimeout(150);await dismiss();}
+  for(let a=0;a<60&&await pg.evaluate(()=>window.ShinobiLife.state().age<12);a++){/* an event stops the year: play on with its own button */const cr=await pg.$('[data-cr="wait"]');if(cr)await cr.click();else await pg.click('#age-btn');await pg.waitForTimeout(150);await dismiss();}
   const st=()=>pg.evaluate(()=>{const S=window.ShinobiLife.state();return {age:S.age,rank:S.rank,level:S.level,actions:S.actions,alive:S.alive,missions:Object.assign({},S.missions),total:Object.values(S.missions).reduce((x,y)=>x+y,0)};});
   let s=await st();if(s.rank!=='genin')fail('fresh life is not a Genin at age '+s.age+': '+s.rank);
-  const openNinja=async()=>{await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(200);};
+  const openNinja=async()=>{for(let i=0;i<40;i++){const cr=await pg.$('[data-cr="wait"]');if(!cr)break;await cr.click();await pg.waitForTimeout(60);await dismiss();}/* finish an open event first */await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(200);};
   const unbound=()=>pg.evaluate(()=>[...document.querySelectorAll('#main [data-a]')].filter(x=>typeof x.onclick!=='function').map(x=>x.dataset.a+':'+x.dataset.g));
   await openNinja();
   let u=await unbound();if(u.length)fail('Ninja tab buttons without a handler: '+u.join(', '));
@@ -62,8 +62,8 @@ if(!pw)fail('playwright not found');
     let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}
     if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(120);}};
   await dismiss();
-  for(let a=0;a<12;a++){await pg.click('#age-btn');await pg.waitForTimeout(150);await dismiss();}
-  const openNinja=async()=>{await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(250);};
+  for(let a=0;a<60&&await pg.evaluate(()=>window.ShinobiLife.state().age<12);a++){/* an event stops the year: play on with its own button */const cr=await pg.$('[data-cr="wait"]');if(cr)await cr.click();else await pg.click('#age-btn');await pg.waitForTimeout(150);await dismiss();}
+  const openNinja=async()=>{for(let i=0;i<40;i++){const cr=await pg.$('[data-cr="wait"]');if(!cr)break;await cr.click();await pg.waitForTimeout(60);await dismiss();}/* finish an open event first */await pg.click('.tab[data-t="ninja"]');await pg.waitForTimeout(250);};
   const unbound=()=>pg.evaluate(()=>[...document.querySelectorAll('#main [data-a]')].filter(x=>typeof x.onclick!=='function').map(x=>x.dataset.a+':'+x.dataset.g));
   const topAt=sel=>pg.evaluate(sel=>{const el=document.querySelector(sel);if(!el)return 'missing';el.scrollIntoView({block:'center'});const q=el.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return e&&(e===el||el.contains(e))?'top':(e?e.tagName+'.'+e.className:'none');},sel);
   const subTab=async ng=>{const b=await pg.$('#main .mn-sub button[data-ng="'+ng+'"]');if(b){await b.click();await pg.waitForTimeout(150);}};

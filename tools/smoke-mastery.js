@@ -40,7 +40,7 @@ if(!pw){console.log('SMOKE-MASTERY OK (no browser)');process.exit(0);}
   await pg.goto('file://'+path.join(APP,'index.html'));await pg.evaluate(()=>localStorage.clear());await pg.reload();
   await pg.fill('#c-name','Aoi');await pg.selectOption('#c-clan','clan_uchiha');await pg.click('#c-go');await pg.waitForTimeout(200);
   const dismiss=async()=>{for(let i=0;i<40;i++){if(!(await pg.$('#modal.on')))break;let btn=await pg.$('#modal.on #cb-auto');if(!btn)btn=await pg.$('#modal.on #cb-done');if(!btn){const bs=await pg.$$('#modal.on button');btn=bs[bs.length-1];}if(!btn)break;await btn.click().catch(()=>{});await pg.waitForTimeout(60);}};
-  await dismiss();for(let i=0;i<13;i++){await pg.click('#age-btn');await pg.waitForTimeout(40);await dismiss();}
+  await dismiss();for(let i=0;i<60&&await pg.evaluate(()=>window.ShinobiLife.state().age<13||!!document.querySelector('.cr'));i++){/* an event stops the year: play on with its own button */const cr=await pg.$('[data-cr="wait"]');if(cr)await cr.click();else await pg.click('#age-btn');await pg.waitForTimeout(40);await dismiss();}
   // pick a learnable non-taijutsu technique and run the seal game through the real Learn button
   const pick=await pg.evaluate(()=>{const G=window.ShinobiLife,S=G.state();const ns=G.clanNodes(S.clan).filter(n=>n.type==='technique'&&G.nodeVisible(n)&&!G.nodeBlock(n));
     const D=window.SHINOBI_DATA;const n=ns.find(n=>{const t=D.techs[(n.technique_ids||[])[0]];return t&&t.t!=='taijutsu';});const t=ns.find(n=>{const t=D.techs[(n.technique_ids||[])[0]];return t&&t.t==='taijutsu';});
