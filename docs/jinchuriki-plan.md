@@ -24,3 +24,12 @@ Warn when saving fails; export and import; automatic backups with a bounded size
 - A canon host whose beast you carry grows up without it, and later events change to match.
 - Extraction means death, but it can be prevented.
 - Endings: true partners, set free, open war, passed on to a child or student (the heir goes on with it).
+
+## 5. Related to major characters (second interview)
+- Ways to be related: child, sibling, cousin/nephew/niece, taken in. Chosen at the start on a "Family" page (families, birth years, one line on what to expect).
+- After Minato and Kushina: the Senju. Four lives, in this order: Hashirama's (and Tobirama's) sibling; then child of Hashirama and Mito, sibling of Tsunade and Nawaki, taken in by Tobirama.
+- Everything can change. A saved person lives on for decades: offices, children, who becomes Kage. Where a known event no longer fits, a new one takes its place.
+- About ten chapters per life, plus a small family moment most years, which the relatives remember.
+- Things can go wrong: a break with the family, standing on the wrong side, the weight of the name. The worst is possible (betrayal, desertion, a fight to the death with a sibling), never quick or cool, and it stays for life.
+- Inheritance is a chance, not a gift: talent is not certain; the family's jutsu are learned in scenes with relatives, who can refuse.
+- The line goes on: the heir is really related to these people, and the family remembers.
