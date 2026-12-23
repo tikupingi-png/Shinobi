@@ -66,7 +66,7 @@ const lives={friend:{},stranger:{o:{stranger:1}},tsuchikage:{o:{age:40,rank:'kag
  relative:{f:s=>{s.family=[{charId:lead,name:'Kitsuchi',role:'Uncle',rel:70,alive:true,age:20}];}},classmate:{f:s=>{s.npc[lead]={met:true,rel:20,classmateYear:45};}},
  spouse:{o:{age:30},f:s=>{s.partner={charId:lead,name:'Kitsuchi',alive:true,rel:80};}},late:{o:{late:1}},
  remembers:{f:s=>mem(s,...[...kept.keys()].filter(k=>kept.get(k)<s.quests.step))},alone:{f:s=>wl.setStatus(AK,'missing',{until:99},s)}};
-const skips={tsuchikage:[2,6,7],spouse:[3]}; // the hat, or his heart, is somewhere else in these lives: that page never comes to pass
+const skips={tsuchikage:[2],spouse:[3]}; // the hat, or his heart, is somewhere else in these lives: that page never comes to pass
 for(const d of chapters.slice(0,9)){
  const shape=JSON.stringify(d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(id=>d.scenes.findIndex(t=>t.id===id)))));assert(!shapes.has(shape),d.id+' has a shape of its own');shapes.add(shape);
  for(const [name,L] of Object.entries(lives)){const s=setup(d.step,{...L.o,year:L.o?.late?d.yearMax:undefined});s.quests.step=d.step;if(L.f)L.f(s);
@@ -82,17 +82,24 @@ for(const a of [8,13,16,17,40])assert.equal(asks(a),false,'age '+a);for(const a 
 assert.equal(asks(22,s=>s.partner={charId:'other',alive:true}),false);assert.equal(asks(22,s=>s.family=[{charId:lead,role:'Brother',rel:60,alive:true}]),false);assert(/keep it carefully/.test(talk(3,null,{age:22})));
 // 5. A stranger is met as a stranger, in every chapter; nobody pretends to know him.
 for(const [step,w] of [[1,/never seen him before/],[3,/never spoken to him/],[5,/I don’t know you/],[6,/I don’t know you/],[7,/although you don’t know each other/],[9,/wouldn’t happen to be going/]]){const s=setup(step,{stranger:1});s.quests.resolved[key+'-'+(step-1)]={status:'completed',year:53};assert(api.accept(chapters[step-1].id,s).ok);assert.match(view(s,chapters[step-1]).prompt,w);}
+// A Tsuchikage has lent her own chair in chapter six, and waits outside in chapter seven while they talk about her successor.
+{const o={age:40,rank:'kage'},six=talk(6,null,o),seven=talk(7,null,o);assert(/You’d bet her/.test(six)&&/to you, “is it Dad’s turn/.test(six)&&!/The old man had bet her|wants his hat/.test(six));
+ assert(/if something happens to you/.test(seven)&&/You’ve got the hat/.test(seven)&&!/happens to the old man/.test(seven));
+ const s=setup(7,o);s.village='village_kiri';assert(!api.accept(chapters[6].id,s).ok);}
+// Every chapter is long enough: count the words of every way through, with the plainest version of each line.
+for(const [k,list] of Object.entries(B.authored)){if(+k===10)continue;const m=Object.fromEntries(list.map(v=>[v.id,v])),n=t=>t.replace(/\{(\w+)\}/g,(x,y)=>B.rules.lines[y]?.at(-1)[1]||'').split(/\s+/).length;
+ const least=id=>Math.min(...m[id].choices.map(c=>n(m[id].prompt)+m[id].choices.reduce((a,x)=>a+n(x.label),0)+n(c.passText)+(c.nextScene?least(c.nextScene):0)));const w=least(list[0].id);assert(w>=900&&w<=1300,'chapter '+k+': '+w+' words');}
 // 6. Whoever is born too late still gets the rest of the book, but nobody skips a page that is still open.
 {const s=setup(8,{age:7,rank:'student',stranger:1,year:69});for(const i of [1,2,3,4,5,6])assert(!api.accept(chapters[i-1].id,s).ok);assert(!api.accept(chapters[7].id,s).ok,'chapter seven is still open in 69');assert(api.accept(chapters[6].id,s).ok);}
 {const s=setup(8,{age:7,rank:'student',stranger:1,year:70});assert(api.accept(chapters[7].id,s).ok);assert.match(view(s,chapters[7]).prompt,/eleven/);}
 // 7. Whoever isn't there isn't on stage.
-for(const [step,who] of [[1,ON],[2,ON],[4,KU],[4,ON],[5,ON],[6,DE],[6,KU],[7,ON],[8,DE],[9,ON]]){const s=setup(step);kill(who)(s);const r=api.accept(chapters[step-1].id,s);assert(!r.ok,step+' '+who);assert.match(r.reason,/isn’t here/);}
+for(const [step,who] of [[1,ON],[2,ON],[4,KU],[4,ON],[5,ON],[6,DE],[6,KU],[7,ON],[7,KU],[8,DE],[9,ON]]){const s=setup(step);kill(who)(s);const r=api.accept(chapters[step-1].id,s);assert(!r.ok,step+' '+who);assert.match(r.reason,/isn’t here/);}
 assert(!/Akatsuchi/.test(talk(6,kill(AK))));assert(/Akatsuchi/.test(talk(6)));
 {const s=setup(2);s.wars={ww3:{out:'prevented'}};assert(!api.accept(chapters[1].id,s).ok,'without the war nobody blows up the tunnel');}
 {const s=setup(3);kill(lead)(s);assert(!api.accept(chapters[2].id,s).ok);}
 // 8. The secret of the hill stays a secret until the old man tells it. Before that there are only a sheep, wet grass and a page nobody can explain.
 said.clear();done.clear();for(const d of chapters.slice(0,8)){const s=setup(d.step);assert(api.accept(d.id,s).ok);walk(s,d,'s'+d.id);}
-assert(![...said].some(t=>/turned left|lying on top|It was YOU/i.test(t)));assert([...said].some(t=>/A sheep doesn’t mutter/.test(t)));assert(/turned left/.test(talk(9)));
+assert(![...said].some(t=>/turned left|lying on top|It was YOU\b/i.test(t)));assert([...said].some(t=>/A sheep doesn’t mutter/.test(t)));assert(/turned left/.test(talk(9)));
 assert(/You’ve been underneath it/.test(talk(9,s=>mem(s,'sheep'))));assert(!/You’ve been underneath it/.test(talk(9)));
 // 9. It is a story of Iwa. Others are told so, and meet him elsewhere: see smoke-crisis-clay.js.
 for(const v of ['village_kiri','village_konoha']){const s=setup(1);s.village=v;const r=api.accept(chapters[0].id,s);assert(!r.ok);assert.match(r.reason,/takes place in Iwa/);}

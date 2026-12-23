@@ -43,6 +43,7 @@ life();start();clear();until(7);go('cliff','shoulder');go('cliff','truth');go('c
 // 5. His father comes: with the secret it is certain, without it it has to be won, and lost it still helps the street.
 life({bond:50,read:9,mem:'hill promised'});start();until(7);go('sky','line');go('sky','left');assert.equal(A().m.hold,100);assert.equal(route('cliff').st,'locked');finish();assert.equal(past().end,'open');assert(flag('truth')&&flag('asked')&&!flag('street_gone'));
 for(const v of ['win','lose']){life();start();until(7);go('sky','line','lose');assert(!C.choices('sky').find(c=>c.id==='left').ok);go('sky','alone',v);finish();assert.equal(!!flag('truth'),v==='win');}
+life({mem:'forehead shard stones'});start();assert(/clay shoulder/.test(JSON.stringify((go('stove','notch'),C.defs.clay.routes.find(r=>r.id==='stove').stages[1].x(C.ctx())))));until(3);assert.match(go('temple','hurt').text,/trick/);assert.match(go('temple','where').text,/rain barrel/);finish();assert(/nearly calls out/.test(text()));
 // 6. The secret told under the mountain, with or without a broken promise.
 life({bond:50,mem:'hill promised',read:9});start();until(7);go('cliff','beams');const x6=go('cliff','hill');assert(/given your hand/.test(x6.text)&&/MUTTERED/.test(x6.text));go('cliff','mine');finish();assert.equal(past().end,'said');assert(flag('truth')&&flag('asked'));
 life();start();until(7);go('cliff','beams');assert(!C.choices('cliff').find(c=>c.id==='hill').ok);go('cliff','fine');finish();assert.equal(past().end,flag('street_gone')?'slide':'held');assert(!flag('asked'));
@@ -74,7 +75,7 @@ function playAll(id){const snap=JSON.stringify(S),bad=/undefined|\[object|\{\w+\
  (function rec(depth){assert(depth<6);const here=JSON.stringify(S),sc=Q.liveScene(d,S.quests.active[id],S);assert(sc.choices.length,id);assert(!bad.test(sc.prompt));
   for(const ch of sc.choices){ev('S=JSON.parse('+JSON.stringify(here)+')');S=G.state();const r=Q.choose(id,ch.id,S);assert(r.ok,id+' '+ch.id+' '+r.reason);assert(!bad.test(r.narrative));replies.add(id+'/'+sc.id+'/'+ch.id);if(!r.completed)rec(depth+1);}})(0);
  ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();}
-life({bond:60,read:9,mem:'letfall wantsasked kneltback'});start();clear();until(7);go('cliff','shoulder');go('cliff','truth');go('cliff','letgo');S.age++;assert.equal(ready(),'AFT-CLAY-CEILING');playAll('AFT-CLAY-CEILING');
+life({bond:60,read:9,mem:'letfall wantsasked kneltback paperhat hook stones'});start();clear();until(7);go('cliff','shoulder');go('cliff','truth');go('cliff','letgo');assert(/lamp hook/.test(text())&&/And it was you/.test(text()));S.age++;assert.equal(ready(),'AFT-CLAY-CEILING');playAll('AFT-CLAY-CEILING');
 S.age=79-S.by;assert.equal(ready(),'AFT-CLAY-DIVISION');playAll('AFT-CLAY-DIVISION');S.age=94-S.by;assert.equal(ready(),'AFT-CLAY-HAT');playAll('AFT-CLAY-HAT');
 W.recordDeath(ON,{year:90,cause:'x',killer:'world'});assert(Q.accept('AFT-CLAY-HAT',S).ok);S.quests.active['AFT-CLAY-HAT'].sceneId='story_door';assert(/From old Ōnoki/.test(Q.liveScene(Q.getQuest('AFT-CLAY-HAT'),S.quests.active['AFT-CLAY-HAT'],S).prompt));
 S.rank='kage';delete S.quests.active['AFT-CLAY-HAT'];assert.equal(ready(),'','whoever wears the hat isn’t waiting on the bench');
