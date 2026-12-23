@@ -51,7 +51,8 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   var ds=Object.keys(S.destiny||{}).filter(function(id){return !hasKG(id)&&D.kgs[id]&&id.indexOf('mangekyo')<0&&id.indexOf('eternal')<0&&!(KG_REQ[id]&&!KG_REQ[id]());});
   if(ds.length){var id=pickA(ds);if(awaken(id,why))return 'Awakening: '+D.kgs[id].name;}
   if(hasKG('kg_sharingan')&&kgStage('kg_sharingan')<3){var st=D.kgs.kg_sharingan.stages,nx=st[kgStage('kg_sharingan')+1];addMastery('kg_sharingan',Math.max(5,(nx?nx.th:0)-S.kg.kg_sharingan.mastery));return 'Your Sharingan gains a tomoe';}
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+r.fallen[0].n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
+  var near=S.mkC||{},dear=(r.fallen||[]).filter(function(f){return Object.keys(near).some(function(k){return near[k]===f.n;});})[0]; // somebody close, not just anybody
+  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&dear&&R()<0.5){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+dear.n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
   /* v0.5.92 (Tiku): war awakens your clan's bloodline. A clan bloodline you were not destined for can still wake (30%), otherwise

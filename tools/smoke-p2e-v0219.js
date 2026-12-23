@@ -13,16 +13,18 @@ if(!W)fail('wars missing');
 // A. war casualties raise trauma (clamped 0-100) and the next yearly awakening can give the Mangekyō + a unique power
 {let woke=0,rolls=0,maxT=0;const N=300;
   for(let i=0;i<N;i++){G.newLife({name:'War',clan:'clan_uchiha',village:'village_konoha',by:12});const S=G.state();
-    S.age=16;S.kg.kg_sharingan={stage:3,mastery:90};S.trauma=0;
+    S.age=16;S.kg.kg_sharingan={stage:3,mastery:90};S.trauma=0;S.family.forEach(f=>{f.rel=90;});
+    if(i<60){S.trauma=95;S.mkC={};S.family.forEach(f=>{f.rel=20;});for(let k=0;k<1;k++)G.ageUp();if(S.mk&&!/eyes/i.test(S.mkWhy&&S.mkWhy.t||'')&&!(S.log||[]).some(e=>/You lost|fell beside you/.test(JSON.stringify(e))))fail('stress alone opened the Mangekyō');continue;}
+    S.mkC={};S.family.forEach(f=>{if(f.alive)S.mkC['f:'+f.id]=f.name;});
     const fam=S.family.filter(f=>f.alive&&f.age>=16&&f.age<=60);fam.forEach(f=>{f.alive=false;});
     // simulate war casualties directly through the wars helper if exposed, else set trauma the way wHurt does
     S.trauma=Math.min(100,60+i%40);maxT=Math.max(maxT,S.trauma);
     if(S.trauma<0||S.trauma>100)fail('trauma out of range');
     G.ageUp();const T=G.state();
-    if(T.mk){woke++;if(T.mk.u&&M.pool.indexOf(T.mk.u.id)>=0)rolls++;else fail('awakened without a valid unique power');}
+    if(T.mk){woke++;if(T.mk.u&&M.ab[T.mk.u.id]&&M.pool.indexOf(M.ab[T.mk.u.id].set)>=0)rolls++;else fail('awakened without a valid unique power');}
     if(T.trauma<0||T.trauma>100)fail('trauma out of range after ageUp');}
-  if(woke<N*0.2)fail('war trauma did not awaken Mangekyō often enough: '+woke+'/'+N);
-  console.log('p2e wars: OK (trauma from war-style loss -> Mangekyō awakened '+woke+'/'+N+', every one rolled a unique power '+rolls+'/'+woke+')');}
+  if(woke<(N-60)*0.2)fail('war trauma did not awaken Mangekyō often enough: '+woke+'/'+N);
+  console.log('p2e wars: OK (trauma from war-style loss -> Mangekyō awakened '+woke+'/'+(N-60)+', every one rolled a unique power '+rolls+'/'+woke+')');}
 // A2. real wars casualties path
 {let cas=0,woke=0;
   for(let i=0;i<200;i++){G.newLife({name:'War2',clan:'clan_uchiha',village:'village_konoha',by:12});const S=G.state();
@@ -40,7 +42,7 @@ function parent(){G.newLife({name:'Par',clan:'clan_uchiha',village:'village_kono
 function checkKid(N,label){if(N.mk)fail(label+': child has mk');if(Object.keys(N.learned).some(k=>/^st_mku_/.test(k)))fail(label+': child has unique-power nodes');
   // later awakening rolls its own
   if(N.clan!=='clan_uchiha')return false;N.level=60;N.kg.kg_sharingan={stage:3,mastery:90};G.awaken('kg_mangekyo_sharingan','t');
-  if(!N.mk||!N.mk.u||M.pool.indexOf(N.mk.u.id)<0)fail(label+': child did not roll');return true;}
+  if(!N.mk||!N.mk.u||!M.ab[N.mk.u.id]||M.pool.indexOf(M.ab[N.mk.u.id].set)<0)fail(label+': child did not roll');return true;}
 {let n=0,uch=0;
   for(let i=0;i<40;i++){const S=parent();const k=S.kids[0];const CS=ctx.ChildSwitch;if(!CS)fail('no ChildSwitch');const r=CS.switchTo(k.id);if(!r)continue;const N=G.state();if(N===S)fail('switch failed');
     if(checkKid(N,'switch'))uch++;n++;}

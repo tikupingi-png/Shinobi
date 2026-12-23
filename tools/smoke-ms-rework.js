@@ -86,7 +86,7 @@ for(const abId of allAbs){
   const act=abId==='susanoo'?'eye:sus':'eye:L';
   CB.step(c,act);
   if(Number.isNaN(c.p.hp)||Number.isNaN(c.p.ch)||Number.isNaN(c.e.hp)||Number.isNaN(c.p.strain))fail('NaN in combat for '+abId);
-  if(c.e.hp>=c.e.maxhp&&!c.over)fail('no damage/impact for '+abId);
+  if(!/^jikan_/.test(abId)&&c.e.hp>=c.e.maxhp&&!c.over)fail('no damage/impact for '+abId); // the Jikan eyes read and rewind, they don't hit
   if(c.p.strain<=0)fail('no strain for '+abId);
 }
 console.log('4. All '+allAbs.length+' MS abilities combat execution (no NaN, damage/effects, strain): OK');

@@ -91,7 +91,7 @@ var WS_REL0=[['clan_senju','clan_uchiha',-70],['clan_uchiha','clan_hagoromo',40]
  ['clan_kaguya','clan_yuki',-40],['clan_kaguya','clan_hozuki',-40],['clan_yuki','clan_hozuki',-15],['clan_senju','clan_namikaze',10],['clan_uchiha','clan_namikaze',-15],['clan_hatake','clan_senju',15]];
 var WS_LAND={village_konoha:'Land of Fire',village_suna:'Land of Wind',village_kiri:'Land of Water',village_iwa:'Land of Earth',village_kumo:'Land of Lightning',village_ame:'Land of Rain',village_oto:'Land of Rice Fields',village_taki:'Land of Waterfalls',village_kusa:'Land of Grass',village_yuki_country:'Land of Snow',village_uzushio:'Land of Whirlpools',village_none:'the wild borderlands'};
 
-function wsName(cl){return WS_CL[cl]?WS_CL[cl][0]:cname(cl);}
+function wsName(cl){var n=WS_CL[cl]?WS_CL[cl][0]:cname(cl);return /^clan_/.test(n)?n.slice(5,6).toUpperCase()+n.slice(6).replace(/_/g,' '):n;}
 function wsAliveP(id,y){y=y==null?curYear():y;return canonAlive(id,y)&&!(S&&S.killed&&S.killed[id]!=null);}
 function wsHeadId(cl,y){var e=WS_CL[cl];if(!e)return null;y=y==null?curYear():y;var id=null;e[4].forEach(function(h){if(y>=h[1]&&wsAliveP(h[0],y))id=h[0];});
   if(!id)e[5].forEach(function(r){if(!id&&wsAliveP(r,y)&&charAgeIn(r,y)>=16)id=r;});return id;}

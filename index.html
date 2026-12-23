@@ -2402,8 +2402,16 @@ var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_
 var KG_RARE_YEAR=0.35;
 var KG_EVENT={kg_magnet_release:0.12,kg_rinnegan:0.0006,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006,kg_tenseigan:0.0006}; // v0.2.27: pre-v0.2.27 KG_LIFE values
 var KG_RARE={kg_mokuton:1,kg_tsunami_release:1,kg_vitality_release:1,kg_magnet_release:1,kg_gold_dust:1,kg_rinnegan:1,kg_tenseigan:1};
-var MK_TRIGGER_BASE=0.60; // v0.2.27 (was 0.50): per qualifying trauma (close death) for 3-tomoe Uchiha — Mangekyō less rare
-var MK_TRIGGER_MILD=0.20; // v0.2.27 (was 0.12): lesser trauma (mission injury, trauma < 50)
+var MK_TRIGGER=0.35; // the chance when somebody close to a 3-tomoe Uchiha dies
+/* Only losing somebody close opens the Mangekyō (or a scene that is about it), never a lost mission or a dead beast.
+   S.mkC: the people close to you who were alive last time. */
+function mkClose(){var o={},fam=(S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]);
+  fam.forEach(function(f){if(f&&f.id&&f.alive!==false&&(f.rel||0)>=50)o['f:'+f.id]=f.name;});
+  Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],c=CHAR[id];if(n&&c&&(n.rel||0)>=60&&!mkGone('c:'+id))o['c:'+id]=c.name;});return o;}
+function mkGone(k){var id=k.slice(2);
+  if(k[0]==='f'){var f=(S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]).filter(function(x){return x&&x.id===id;})[0];return !!f&&f.alive===false;}
+  return typeof TL!=='undefined'&&!!TL[id]&&curYear()>=TL[id][0]&&!canonAlive(id,curYear());}
+function mkGrief(){var was=S.mkC||{},lost=null;Object.keys(was).forEach(function(k){if(mkGone(k))lost=was[k];});S.mkC=mkClose();return lost;}
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -2473,11 +2481,10 @@ function yearlyAwakening(){
     if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
-  // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&S.trauma>0){
-    var p=S.trauma>=50?MK_TRIGGER_BASE:MK_TRIGGER_MILD;
-    if(R()<p){var mw=typeof msWhyText==='function'?msWhyText():null;awaken('kg_mangekyo_sharingan',mw?'This broke something open behind your eyes: "'+mw+'"':'Grief tears something open behind your eyes.');} // v0.5.39: names the cause
-  }
+  var lost=S.destiny.kg_sharingan||hasKG('kg_sharingan')?mkGrief():null,sure=S.mkWhy&&S.mkWhy.sure&&S.age-S.mkWhy.age<=1;
+  if((lost||sure)&&hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&R()<(sure?0.6:MK_TRIGGER))
+    awaken('kg_mangekyo_sharingan',sure?'This broke something open behind your eyes: "'+msWhyText()+'"':'You lost '+lost+'. The grief tears something open behind your eyes.');
+  if(sure)S.mkWhy.sure=0;
   S.trauma=Math.max(0,S.trauma-30);
 }
 function assignMangekyo(why){
@@ -2773,7 +2780,7 @@ function applyFx(fx,label){
     var mode=fx.kg_roll[id];
     if(mode==='hint'){log('A strange warmth in your chakra… ('+(D.kgs[id]?D.kgs[id].name:id)+')','kg');return;}
     if(id==='kg_eternal_mangekyo_sharingan'){var d=S.family.filter(function(f){return f.mk&&!f.alive;})[0];if(d)emsOffer(d);return;}
-    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);S.mkWhy={t:label||'what just happened',age:S.age};S._trS=S.trauma;}return;}
+    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);S.mkWhy={t:label||'what just happened',age:S.age,sure:1};S._trS=S.trauma;}return;}
     if(KG_REQ[id]&&!KG_REQ[id]())return;
     if(id==='kg_sharingan'&&S.age<8)return;
     if(S.destiny[id]||R()<kgTriggerChance(id))awaken(id);
@@ -8406,7 +8413,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.214';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.215';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -12252,7 +12259,8 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
   var ds=Object.keys(S.destiny||{}).filter(function(id){return !hasKG(id)&&D.kgs[id]&&id.indexOf('mangekyo')<0&&id.indexOf('eternal')<0&&!(KG_REQ[id]&&!KG_REQ[id]());});
   if(ds.length){var id=pickA(ds);if(awaken(id,why))return 'Awakening: '+D.kgs[id].name;}
   if(hasKG('kg_sharingan')&&kgStage('kg_sharingan')<3){var st=D.kgs.kg_sharingan.stages,nx=st[kgStage('kg_sharingan')+1];addMastery('kg_sharingan',Math.max(5,(nx?nx.th:0)-S.kg.kg_sharingan.mastery));return 'Your Sharingan gains a tomoe';}
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&r.fallen&&r.fallen.length){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+r.fallen[0].n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
+  var near=S.mkC||{},dear=(r.fallen||[]).filter(function(f){return Object.keys(near).some(function(k){return near[k]===f.n;});})[0]; // somebody close, not just anybody
+  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&!S.mk&&dear&&R()<0.5){S.trauma=clamp((S.trauma||0)+15,0,100);if(awaken('kg_mangekyo_sharingan','Your comrade '+dear.n+' fell beside you in the all-out battle, and the grief broke something open behind your eyes.'))return 'Mangekyō Sharingan';}
   var ks=Object.keys(S.kg||{}).filter(function(id){var k=D.kgs[id];return k&&k.stages&&S.kg[id].stage<k.stages.length-1&&id!=='kg_sharingan'&&id.indexOf('mangekyo')<0;});
   if(ks.length){var k=pickA(ks),s2=D.kgs[k].stages[S.kg[k].stage+1];addMastery(k,Math.max(5,(s2?s2.th:0)-S.kg[k].mastery));return D.kgs[k].name+' awakens further';}
   /* v0.5.92 (Tiku): war awakens your clan's bloodline. A clan bloodline you were not destined for can still wake (30%), otherwise
@@ -19736,7 +19744,7 @@ var WS_REL0=[['clan_senju','clan_uchiha',-70],['clan_uchiha','clan_hagoromo',40]
  ['clan_kaguya','clan_yuki',-40],['clan_kaguya','clan_hozuki',-40],['clan_yuki','clan_hozuki',-15],['clan_senju','clan_namikaze',10],['clan_uchiha','clan_namikaze',-15],['clan_hatake','clan_senju',15]];
 var WS_LAND={village_konoha:'Land of Fire',village_suna:'Land of Wind',village_kiri:'Land of Water',village_iwa:'Land of Earth',village_kumo:'Land of Lightning',village_ame:'Land of Rain',village_oto:'Land of Rice Fields',village_taki:'Land of Waterfalls',village_kusa:'Land of Grass',village_yuki_country:'Land of Snow',village_uzushio:'Land of Whirlpools',village_none:'the wild borderlands'};
 
-function wsName(cl){return WS_CL[cl]?WS_CL[cl][0]:cname(cl);}
+function wsName(cl){var n=WS_CL[cl]?WS_CL[cl][0]:cname(cl);return /^clan_/.test(n)?n.slice(5,6).toUpperCase()+n.slice(6).replace(/_/g,' '):n;}
 function wsAliveP(id,y){y=y==null?curYear():y;return canonAlive(id,y)&&!(S&&S.killed&&S.killed[id]!=null);}
 function wsHeadId(cl,y){var e=WS_CL[cl];if(!e)return null;y=y==null?curYear():y;var id=null;e[4].forEach(function(h){if(y>=h[1]&&wsAliveP(h[0],y))id=h[0];});
   if(!id)e[5].forEach(function(r){if(!id&&wsAliveP(r,y)&&charAgeIn(r,y)>=16)id=r;});return id;}
@@ -43514,7 +43522,7 @@ window.CRISIS=CRISIS;
           '🐟 The report says “accident”. In the Uchiha district they don’t believe it, and they’re looking at '+(it?'Itachi, and at ':'')+'the village. Tamae leaves a barrel standing outside her stall for weeks, with a cushion on the lid.');
         if(M('promise')){T.push('🫘 You’ve still got the jar. You said no. You said it as well as anybody could have. That he didn’t hear it was because of the wound and the night and six men in the wood, and not because of you.');}
         else if(dear(X))T.push('🫘 You go over it again and again, all the things you could’ve said. Nearly everybody who liked him is doing that tonight, in forty different kitchens. None of you is to blame.');
-        S.trauma=Math.max(S.trauma||0,dear(X)?(clan()?75:50):10);if(dear(X)){S.happiness=clamp((S.happiness||50)-10,0,100);if(clan())S.mkWhy={t:'the night you lost Shisui',age:S.age};}
+        S.trauma=Math.max(S.trauma||0,dear(X)?(clan()?75:50):10);if(dear(X)){S.happiness=clamp((S.happiness||50)-10,0,100);if(clan())S.mkWhy={t:'the night you lost Shisui',age:S.age,sure:1};}
         S._trS=S.trauma; // the reason is told here, not taken from the next line of the log
       }
       if(id==='named'||f.caught){if(X.alive(DA)){WLEDGER.setStatus(DA,'captive',{until:X.year+2,why:'Under arrest for what he did at the Naka'});T.push('🚪 Danzō Shimura is sitting in a room with a window. '+(took?'What he took has been taken away from him. ':'')+'“I would do it again,” he says to everyone who asks. Fewer and fewer people ask.');}}

@@ -253,8 +253,16 @@ var KG_LIFE={kg_sharingan:0.9,kg_sand_release:0.95,kg_gold_dust:0.012,kg_magnet_
 var KG_RARE_YEAR=0.35;
 var KG_EVENT={kg_magnet_release:0.12,kg_rinnegan:0.0006,kg_mokuton:0.002,kg_tsunami_release:0.005,kg_vitality_release:0.006,kg_tenseigan:0.0006}; // v0.2.27: pre-v0.2.27 KG_LIFE values
 var KG_RARE={kg_mokuton:1,kg_tsunami_release:1,kg_vitality_release:1,kg_magnet_release:1,kg_gold_dust:1,kg_rinnegan:1,kg_tenseigan:1};
-var MK_TRIGGER_BASE=0.60; // v0.2.27 (was 0.50): per qualifying trauma (close death) for 3-tomoe Uchiha — Mangekyō less rare
-var MK_TRIGGER_MILD=0.20; // v0.2.27 (was 0.12): lesser trauma (mission injury, trauma < 50)
+var MK_TRIGGER=0.35; // the chance when somebody close to a 3-tomoe Uchiha dies
+/* Only losing somebody close opens the Mangekyō (or a scene that is about it), never a lost mission or a dead beast.
+   S.mkC: the people close to you who were alive last time. */
+function mkClose(){var o={},fam=(S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]);
+  fam.forEach(function(f){if(f&&f.id&&f.alive!==false&&(f.rel||0)>=50)o['f:'+f.id]=f.name;});
+  Object.keys(S.npc||{}).forEach(function(id){var n=S.npc[id],c=CHAR[id];if(n&&c&&(n.rel||0)>=60&&!mkGone('c:'+id))o['c:'+id]=c.name;});return o;}
+function mkGone(k){var id=k.slice(2);
+  if(k[0]==='f'){var f=(S.family||[]).concat(S.kids||[],S.partner?[S.partner]:[]).filter(function(x){return x&&x.id===id;})[0];return !!f&&f.alive===false;}
+  return typeof TL!=='undefined'&&!!TL[id]&&curYear()>=TL[id][0]&&!canonAlive(id,curYear());}
+function mkGrief(){var was=S.mkC||{},lost=null;Object.keys(was).forEach(function(k){if(mkGone(k))lost=was[k];});S.mkC=mkClose();return lost;}
 /* roll which Kekkei Genkai this person may awaken, from every bloodline they carry (purity >= 20) */
 function rollDestinyFor(blood,eligible){
   var out={};
@@ -324,11 +332,10 @@ function yearlyAwakening(){
     if(KG_RARE[id]){if(S.age>=10&&R()<KG_RARE_YEAR)awaken(id,'After years of training, your bloodline stirs:');return;} // v0.2.27
     if(S.age>=10&&condOK(d.cond)&&R()<Math.max(d.per*8,0.15))awaken(id,'After years of training,');
   });
-  // Mangekyō: ~50% per qualifying trauma (trauma>=50: close friend/family death, killing someone close); milder trauma ~12%. Needs 3 tomoe. EMS odds unchanged.
-  if(hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&S.trauma>0){
-    var p=S.trauma>=50?MK_TRIGGER_BASE:MK_TRIGGER_MILD;
-    if(R()<p){var mw=typeof msWhyText==='function'?msWhyText():null;awaken('kg_mangekyo_sharingan',mw?'This broke something open behind your eyes: "'+mw+'"':'Grief tears something open behind your eyes.');} // v0.5.39: names the cause
-  }
+  var lost=S.destiny.kg_sharingan||hasKG('kg_sharingan')?mkGrief():null,sure=S.mkWhy&&S.mkWhy.sure&&S.age-S.mkWhy.age<=1;
+  if((lost||sure)&&hasKG('kg_sharingan')&&!hasKG('kg_mangekyo_sharingan')&&kgStage('kg_sharingan')>=3&&R()<(sure?0.6:MK_TRIGGER))
+    awaken('kg_mangekyo_sharingan',sure?'This broke something open behind your eyes: "'+msWhyText()+'"':'You lost '+lost+'. The grief tears something open behind your eyes.');
+  if(sure)S.mkWhy.sure=0;
   S.trauma=Math.max(0,S.trauma-30);
 }
 function assignMangekyo(why){
@@ -624,7 +631,7 @@ function applyFx(fx,label){
     var mode=fx.kg_roll[id];
     if(mode==='hint'){log('A strange warmth in your chakra… ('+(D.kgs[id]?D.kgs[id].name:id)+')','kg');return;}
     if(id==='kg_eternal_mangekyo_sharingan'){var d=S.family.filter(function(f){return f.mk&&!f.alive;})[0];if(d)emsOffer(d);return;}
-    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);S.mkWhy={t:label||'what just happened',age:S.age};S._trS=S.trauma;}return;}
+    if(id==='kg_mangekyo_sharingan'){if(kgStage('kg_sharingan')>=3){S.trauma=Math.max(S.trauma,90);S.mkWhy={t:label||'what just happened',age:S.age,sure:1};S._trS=S.trauma;}return;}
     if(KG_REQ[id]&&!KG_REQ[id]())return;
     if(id==='kg_sharingan'&&S.age<8)return;
     if(S.destiny[id]||R()<kgTriggerChance(id))awaken(id);

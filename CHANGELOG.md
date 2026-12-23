@@ -1,3 +1,8 @@
+## v0.5.215 — Bug fixes
+- 👁️ The Mangekyō is rare again. Only losing somebody close to you can open it, or a scene that is about it. A lost mission or a dead giant centipede doesn't do it any more.
+- 🔥 In an all-out battle it takes a fallen comrade who was close to you, and even then it isn't certain.
+- 🏷️ Raiders of some old clans had a broken name (“clan_chinoike raider”).
+
 ## v0.5.214 — The engine
 - ⚙️ A new engine for everything that comes next: scenes that find the right people in your life, reasons why somebody likes or hates you, deeds and rumours that the world and your heirs remember.
 - 🎭 A storyteller keeps an eye on the tension. You can set it to Calm, Classic or Merciless.

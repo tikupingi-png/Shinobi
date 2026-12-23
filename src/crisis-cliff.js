@@ -248,7 +248,7 @@
           '🐟 The report says “accident”. In the Uchiha district they don’t believe it, and they’re looking at '+(it?'Itachi, and at ':'')+'the village. Tamae leaves a barrel standing outside her stall for weeks, with a cushion on the lid.');
         if(M('promise')){T.push('🫘 You’ve still got the jar. You said no. You said it as well as anybody could have. That he didn’t hear it was because of the wound and the night and six men in the wood, and not because of you.');}
         else if(dear(X))T.push('🫘 You go over it again and again, all the things you could’ve said. Nearly everybody who liked him is doing that tonight, in forty different kitchens. None of you is to blame.');
-        S.trauma=Math.max(S.trauma||0,dear(X)?(clan()?75:50):10);if(dear(X)){S.happiness=clamp((S.happiness||50)-10,0,100);if(clan())S.mkWhy={t:'the night you lost Shisui',age:S.age};}
+        S.trauma=Math.max(S.trauma||0,dear(X)?(clan()?75:50):10);if(dear(X)){S.happiness=clamp((S.happiness||50)-10,0,100);if(clan())S.mkWhy={t:'the night you lost Shisui',age:S.age,sure:1};}
         S._trS=S.trauma; // the reason is told here, not taken from the next line of the log
       }
       if(id==='named'||f.caught){if(X.alive(DA)){WLEDGER.setStatus(DA,'captive',{until:X.year+2,why:'Under arrest for what he did at the Naka'});T.push('🚪 Danzō Shimura is sitting in a room with a window. '+(took?'What he took has been taken away from him. ':'')+'“I would do it again,” he says to everyone who asks. Fewer and fewer people ask.');}}
