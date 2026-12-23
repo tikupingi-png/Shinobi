@@ -5,6 +5,7 @@
 - 🗓️ The Life screen now starts with "This year": up to five cards with what is waiting for you (the next story chapter, the battle at your front, a friend with an idea, what is missing for the next rank). One tap and you are there. Below that is what happened this year, and your whole life is behind a button.
 - 👀 Fights: you now see what the enemy is about to do, and you can react. Interrupt their seals, slip away from a blow and hit back, guard, or strike hard while they catch their breath. Once you have seen a jutsu, you recognise it. Whoever always does the same thing gets read, and strong enemies sometimes feint.
 - 🎭 Fixed: ANBU members who died late in the year could still stand on your list.
+- ⚔️ Fixed: nameless enemies at a front were sometimes really somebody from another village.
 
 ## v0.5.206 — On what charge?
 - 🚓 Fugaku's story is completely new. A young policeman arrests people for "obstructing a snowfall", because it's warm in the cells. It takes the others a long time to understand him, and it takes him even longer.
