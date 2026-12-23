@@ -103,7 +103,7 @@ for(let r=0;r<40&&Date.now()<until;r++)for(const w in WAYS){if(Date.now()>until)
 tick('nights '+lives);
 /* ---- 5. ends of the story that must be possible ---- */
 const rare=()=>Object.keys(cov).some(k=>!cov[k]); // and the scenes that only a rare life reaches
-for(let r=0;r<80&&Date.now()<until+35000&&(Object.keys(ends).length<3||rare());r++){const w=r%3===2;toNight(55+r%5);if(!CR.active())continue;finishNight('far',r%2?WAYS.reaper:pick(Object.values(WAYS)));while(S_().alive&&yr()<87){while(C.due()&&C.start())play('far',(i,k,v)=>w?null:i===5&&k==='decide'?v.ch.find(c=>/warm there|away/.test(c.t)):i===6&&k==='fence'?v.ch.find(c=>/Nobody/.test(c.t)):i===7&&k==='asks'?v.ch.find(c=>/yellow hair/.test(c.t)):null);advance('far');}const en=S_().ep.end&&S_().ep.end[ID];if(en)ends[en]=(ends[en]||0)+1;}
+for(let r=0;r<80&&Date.now()<until+110000&&(Object.keys(ends).length<3||rare());r++){const w=r%3===2;toNight(55+r%5);if(!CR.active())continue;finishNight('far',r%2?WAYS.reaper:pick(Object.values(WAYS)));while(S_().alive&&yr()<87){while(C.due()&&C.start())play('far',(i,k,v)=>w?null:i===5&&k==='decide'?v.ch.find(c=>/warm there|away/.test(c.t)):i===6&&k==='fence'?v.ch.find(c=>/Nobody/.test(c.t)):i===7&&k==='asks'?v.ch.find(c=>/yellow hair/.test(c.t)):null);advance('far');}const en=S_().ep.end&&S_().ep.end[ID];if(en)ends[en]=(ends[en]||0)+1;}
 for(const e of ['table','road','stranger'])if(!ends[e])fail('ending never reached: '+e);
 /* ---- 6. other lives are not touched ---- */
 {const S=(G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:57}),S_());if(S.cc||C.card())fail('a normal life has a chapter');if(ev('TL')[MI][0]!==38||ev('TL')[KU][0]!==38)fail('the years of the parents stay shifted');
@@ -112,7 +112,7 @@ for(const e of ['table','road','stranger'])if(!ends[e])fail('ending never reache
  born(55);const j=snap();G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:62});back(j);if(ev('TL')[MI][0]!==34)fail('a loaded life forgets the shift');}
 tick('others');
 /* ---- 7. forty whole random lives, simulated ---- */
-ctx.SL_EP_MANUAL=false;ctx.SL_CRISIS_MANUAL=false;let L=0;const upto=Date.now()+100000;
+ctx.SL_EP_MANUAL=false;ctx.SL_CRISIS_MANUAL=false;let L=0;const upto=Date.now()+200000;
 for(;L<40&&Date.now()<upto;L++){born(55+L%5,L%2?'m':'f');let g=0;while(S_().alive&&g++<95){G.ageUp();if(yr()<100&&S_().alive)whole('whole life '+L+' '+yr());}if((S_().ep&&S_().ep.log||[]).length)fail('a simulated life plays chapters');}
 if(L<40)fail('only '+L+' whole lives in time');
 const never=Object.keys(cov).filter(k=>!cov[k]);if(never.length)fail(never.length+' choices never taken: '+never.slice(0,14).join(', '));

@@ -263,10 +263,10 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
 }
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
-  var c=p4canon(v,y);
+  var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
   if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
-  p4people(S,Object.keys(names),n,y).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   return cands;
 }
 function whVote(cands){
