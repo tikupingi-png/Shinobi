@@ -577,13 +577,13 @@
       landmark,premise,historyV2:true,timelines:actorBooks[b.key],minAge:b.minAge,
       yearMin:b.years[i],yearMax:b.ends[i],requiresQuest:i?b.key+'-'+i:undefined,
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
-      contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],epilogue:i+1===b.chapters.length
+      contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],epilogue:i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
     const rules=d.written,id=d.storyActor,y=curYear(s),n=actorInfo(id,s),npc=s.npc?.[id]||{};
     const past=k=>s===S&&window.CRISIS?.past?CRISIS.past(k):s.crisis?.past?.[k];
-    const event=past(rules.finale),mem=s.quests?.stories?.[d.arcId]||{};
+    const event=past(rules.finale)||past(rules.events.stoneSide||rules.finale),mem=s.quests?.stories?.[d.arcId]||{};
     const tags=new Set(Object.keys(mem).filter(k=>mem[k]));
     const flag=(k,yes)=>{if(yes)tags.add(k);};
     const available=k=>{
@@ -607,11 +607,15 @@
     flag('present',available(id)&&!tags.has('fallen'));flag('knownArt',s.learned?.[rules.art.node]);
     flag('qualified',!away&&!enemy&&rank>=3&&n.bond>=55&&(teacher||s.villageStanding>=65));
     const role=['enemy','relative','student','squadmate','rival','classmate','friend','authority','met'].find(k=>tags.has(k))||'stranger';
+    if(rules.after){
+      const lost=s.ledger?.status?.[id]?.lost||s.ledger?.flags?.['kannabi.obito_lost']||event?.end==='stone';
+      flag('returned',!lost&&tags.has('present')&&(s.saved?.[id]!=null||['home','friend'].includes(event?.end)||s.arc?.f?.obitoSaved));
+    }
     const age=n.age,other=s.partner,paired=other?.charId===id&&other.alive!==false;
     const single=(!other||other.alive===false||paired)&&!npc.spouse&&!npc.spouseId&&!npc.partner&&!npc.married&&npc.status!=='married';
     flag('date',!away&&!enemy&&!teacher&&!n.family&&single&&y<=rules.courtThrough&&
       ((age>=13&&age<18&&s.age>=13&&s.age<18&&Math.abs(age-s.age)<=2)||
-       (age>=18&&s.age>=18&&Math.abs(age-s.age)<=rules.adultGap)));
+       (!rules.teenOnly&&age>=18&&s.age>=18&&Math.abs(age-s.age)<=rules.adultGap)));
     flag('reciprocal',paired||trusted&&!tags.has('rival')&&n.trust>=10);
     for(const [key,person] of Object.entries(rules.cast)){
       flag(key,available(person));flag(key+'Gone',dead(person));
@@ -634,6 +638,13 @@
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
+    if(d.written.after){
+      if(!d.epilogue&&x.event)return 'The campaign has ended.';
+      if(d.epilogue&&!x.event&&curYear(s)===61&&!s.arc?.done?.[d.written.finale])return 'Finish the historical event first.';
+      if(d.epilogue&&!x.has('returned')&&x.has('present')&&!x.event&&curYear(s)<62)return 'Await news from Grass.';
+      if(d.epilogue&&!x.has('present')&&!['missing','dead'].includes(window.WLEDGER?.actorStatus(d.storyActor,s,curYear(s))?.state))return 'This shinobi is unavailable.';
+      const gate=arcEntryReason(d,s,s.quests.active[d.id]);if(gate)return gate;
+    }
     if(d.epilogue){
       if(!x.event&&!x.away&&window.CRISIS?.defs?.[d.written.finale]&&curYear(s)===d.yearMin&&
           !s.arc?.done?.[d.written.finale]&&s===S&&window.CRISIS.plan()?.def?.id===d.written.finale)
@@ -650,7 +661,7 @@
   function writtenScene(d,a,s,base){
     const x=writtenState(d,s),reason=writtenLock(d,s,x);
     if(reason)return {id:base.id,reason,choices:[]};
-    if(base.needs&&!x.has(base.needs))base=d.scenes[0];
+    if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
     const choices=base.choices.filter(c=>x.has(c.if)).map(c=>{
       const out={...c,label:x.render(c.label),passText:x.render(c.passText),failText:x.render(c.failText)};
@@ -668,7 +679,7 @@
       mem[k]=true;
       window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
     }
-    if(d.epilogue&&!writtenState(d,s).has('present'))return;
+    if(d.epilogue&&!writtenState(d,s).has(d.written.after?'returned':'present'))return;
     const n=(s.npc??={})[id]??={rel:0};
     if(!n.mt||n.mt?.how==='your village')n.mt={how:d.landmark,y:curYear(s)};
     n.met=true;n.storyId=d.id;mem.introduced=true;
@@ -811,7 +822,7 @@
     },
     'canon-kakashi_hatake': {
       chapters:['canon-obito_uchiha-7','canon-minato_namikaze-6'],
-      reason:'Complete Obito’s Kannabi Bridge or Minato’s chapter 6.'
+      reason:'Complete Obito’s The Price of Admission or Minato’s chapter 6.'
     },
     'canon-itachi_uchiha': {
       chapters:['ARC-SHS-05','canon-fugaku_uchiha-4'],

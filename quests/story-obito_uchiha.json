@@ -1,876 +1,2895 @@
 {
   "book": [
     {
+      "theme": "Obito keeps trying to squeeze the whole village into one photograph. Who gets left outside the frame?",
+      "bond": "Catch a runaway Hokage face. Become his accomplice, critic or the keeper of a joke nobody else understood.",
+      "beats": "Parade crash, shadow theatre, chalk duel, smoke rescue, portrait, stolen applause. Then a living boy fights his own legend or a community learns how to tell the truth about a dead one.",
       "key": "canon-obito_uchiha",
       "actorId": "char_obito_uchiha",
       "era": "war3",
       "village": "village_konoha",
       "from": 57,
-      "to": 60,
       "name": "Obito Uchiha",
       "role": "Team Minato member",
-      "place": "Grass frontier",
-      "title": "The Road to Kannabi",
-      "principle": "Never leave a teammate behind.",
+      "title": "Everybody Squeeze In",
+      "place": "Fire Country",
+      "principle": "Who gets left outside the frame?",
+      "to": 67,
+      "minAge": 6,
+      "years": [
+        57,
+        57,
+        58,
+        59,
+        60,
+        60,
+        61,
+        62,
+        64,
+        65
+      ],
+      "ends": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        63,
+        64,
+        65,
+        67
+      ],
       "chapters": [
         [
-          "The Empty Place",
-          "At the briefing, Obito saves you a seat. The instructor asks why you should train together before the Grass offensive.",
-          "Tell them you know his signals",
-          "Ask to prove it in a drill",
-          "Obito taps twice beneath the bench. You answer without looking.",
-          "The instructor splits you up for the first round. Obito grins at the challenge."
+          "The Third Goes Swimming",
+          "Canal steps",
+          "A nine-year-old has lost control of the village parade."
         ],
         [
-          "The Blind Side",
-          "During a spar, Obito leaves his flank open to cover a teammate. Your instructor wants to see whether you noticed.",
-          "Cover the gap beside him",
-          "Exploit the opening, then show him",
-          "You lose the point together. Nobody reaches the teammate.",
-          "Obito studies the mark on his sleeve and asks you to repeat the exchange."
+          "Bad Rabbit",
+          "Tea house shutters",
+          "The youngest audience member refuses to go to sleep."
         ],
         [
-          "Two Taps",
-          "The map shows Kannabi Bridge carrying supplies to the front. Obito asks what two taps should mean if the squad gets separated.",
-          "Promise to search for each other",
-          "Agree to mark the last safe position",
-          "He presses two fingers against your wrist. You both know the promise could cost time.",
-          "He draws the mark on your glove so neither of you can mistake it."
+          "One White Thumb",
+          "Kiln yard",
+          "A duel where the winner has to leave a mark."
         ],
         [
-          "Orders for Grass",
-          "Your assignment puts you on the bridge operation. The briefing officer asks which duty you can carry if the unit splits.",
-          "Volunteer to recover missing comrades",
-          "Take responsibility for the withdrawal",
-          "Obito checks your rescue cord and knots the loose end.",
-          "Your map now carries the rally point in your own hand."
+          "Breathe on the Glass",
+          "Fireworks shed",
+          "Find the person inside a building nobody can enter."
         ],
         [
-          "Off the Route",
-          "A teammate is taken before the crossing. Obito breaks from the route. He looks back just once.",
-          "Join him immediately",
-          "Signal the squad before following",
-          "He holds a branch aside until you pass.",
-          "The answer comes from the ridge. Someone knows where you went."
+          "Hold Still, Idiot",
+          "Portrait booth",
+          "Four exposures. One strip of film. Decide what survives."
         ],
         [
-          "The Falling Cave",
-          "Stone cracks above the rescue party. Through the dust you see a hand and hear a warning from the tunnel mouth.",
-          "Reach for the hand",
-          "Brace the opening for the others",
-          "Your fingers close around a torn glove as the floor drops.",
-          "Two figures clear the opening before the dust swallows the passage."
+          "Boo the Fire",
+          "Summer stage",
+          "A trick goes public on the eve of the last campaign."
         ],
         [
-          "Kannabi Bridge",
-          "The crossing is exposed. A final search signal comes from the rubble just as the demolition squad calls for cover.",
-          "Hand off your post and answer the signal",
-          "Cover the squad and relay the exact location",
-          "You follow the sound until the ground shakes. You report only what you saw.",
-          "You hold the approach until the search party confirms your bearings."
+          "The Price of Admission",
+          "Backstage",
+          "The curtain rises again after Grass."
         ],
         [
-          "After the Dust",
-          "At the field station, the clerk asks you to account for Obito’s movements. Parts of the official timeline are guesses.",
-          "Describe his decision to turn back",
-          "Correct the times using the squad signals",
-          "The rescue appears in the record beside the bridge objective.",
-          "The clerk leaves a gap where nobody could see inside the cave."
+          "After the Sirens",
+          "Potters’ quarter",
+          "What do you save when the walls come down?"
         ],
         [
-          "The Cost of a Command",
-          "The review board asks whether breaking formation for a captured teammate was justified. Your own conduct is under review too.",
-          "Defend the rescue openly",
-          "Ask why no rescue team was assigned",
-          "Your statement goes on record with your name beside Obito’s.",
-          "The board requests the original orders before giving its verdict."
+          "A Bench for Two",
+          "Lantern fair",
+          "Choose who gets to sit beside you."
         ],
         [
-          "What Two Taps Mean",
-          "A new squad studies your account of Kannabi Bridge. One student asks why you kept a torn glove with the map.",
-          "Teach the signal you shared with Obito",
-          "Let the students plan a rescue of their own",
-          "Two taps travel down the bench. This time every student answers.",
-          "The students draw a second route on the map. Nobody is left to search alone."
-        ]
-      ],
-      "years": [57, 57, 58, 59, 59, 59, 59, 59, 59, 59],
-      "eventFrom": 4,
-      "war": "ww3",
-      "targetAges": [
-        [
-          9,
-          11
-        ],
-        [
-          9,
-          11
-        ],
-        [
-          10,
-          11
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          11,
-          12
+          "The Fifth Face",
+          "Old open-air theatre",
+          "Decide what the next children will inherit."
         ]
       ],
       "authored": {
         "1": [
           {
-            "id": "story_brief",
-            "prompt": "The mission office asks how you know Obito before it authorizes you as a reinforcement.",
+            "id": "story_nose",
+            "prompt": "A head the size of a bathhouse bounces off the canal wall. A boy in orange goggles comes skidding down the bank inside the jaw.\n\n“Grab him by the nostrils!”\n\n{hello}",
             "choices": [
               {
-                "id": "dispatch",
-                "label": "Accept the written reinforcement orders",
-                "nextScene": "story_confirm",
-                "flags": {
-                  "kannabiDispatch": true
-                }
-              }
-            ],
-            "variants": [
+                "id": "c0",
+                "label": "Hook two fingers through the paper nose.",
+                "passText": "The nose comes away. So does half a magnificent moustache.",
+                "bond": 4,
+                "nextScene": "paste",
+                "keep": [
+                  "nose"
+                ]
+              },
               {
-                "when": {
-                  "any": [
-                    {
-                      "path": "$actor.char_obito_uchiha.teammate",
-                      "eq": true
-                    },
-                    {
-                      "path": "team.sensei.id",
-                      "eq": "char_minato_namikaze"
-                    }
-                  ]
-                },
-                "set": {
-                  "prompt": "At the briefing, Obito saves you a seat. The instructor asks why you should train together before the Grass offensive.",
-                  "choices": [
-                    {
-                      "id": "train",
-                      "label": "Ask Obito to pair with you",
-                      "passText": "Obito saves the drill map for your first practice.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_obito_uchiha": 4
-                      }
-                    },
-                    {
-                      "id": "record",
-                      "label": "Give the instructor your team assignment",
-                      "passText": "The training roster records your assignment.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_obito_uchiha": 4
-                      }
-                    }
-                  ]
-                }
+                "id": "c1",
+                "label": "Throw the Hokage hat over him like a net.",
+                "passText": "His feet kick twice. “Air would be good!”",
+                "bond": 0,
+                "nextScene": "hat",
+                "keep": [
+                  "crown"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Let the head sail. Pull the boy out by his collar.",
+                "passText": "He spits a goldfish into your hands. It looks offended.",
+                "bond": 2,
+                "nextScene": "bank",
+                "keep": [
+                  "fish"
+                ]
               }
             ]
           },
           {
-            "id": "story_confirm",
-            "prompt": "The office gives you a copy of the reinforcement orders. Obito asks where you should meet if the relief unit is called in.",
+            "id": "paste",
+            "prompt": "“That took me six nights.” He turns the nose over. A little door swings open in it. There are seats inside.\n\n“The kids at the back never see anything. I was going to give them the best view in the parade.”",
             "choices": [
               {
-                "id": "confirm",
-                "label": "Confirm the fallback with Obito",
-                "passText": "The relief orders now have a fallback contact.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "“How many did you put in there?”",
+                "passText": "“None yet. This was the safety test.” He looks downstream. “We should probably do another.” ",
+                "bond": 0,
+                "nextScene": "bank"
               },
               {
-                "id": "return",
-                "label": "Return the signed copy to the office",
-                "passText": "The office lists you on the signed support roster.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c1",
+                "label": "“What if the nose went by itself?”",
+                "passText": "He turns it upside down. It floats. His expression changes so fast you start laughing.",
+                "bond": 5,
+                "nextScene": "raft",
+                "keep": [
+                  "boat"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hat",
+            "prompt": "Under the hat he has tied a string to each eyebrow. A pull makes the Third look furious. Another makes him look worried.\n\n“Which one do you reckon he’ll do when he finds out?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Pull both.",
+                "passText": "Obito goes very still. “Oh. That’s exactly the face.” ",
+                "bond": 0,
+                "nextScene": "bank"
+              },
+              {
+                "id": "c1",
+                "label": "Cut the strings for a tow line.",
+                "passText": "The eyebrows slump. For once the Third looks well rested.",
+                "bond": 0,
+                "nextScene": "raft",
+                "keep": [
+                  "boat"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bank",
+            "prompt": "A little girl waits on the bottom step with a ticket going soft in her fist. It says FRONT ROW in enormous letters.\n\n“I told her being short wouldn’t matter today.” His goggles are filling up from the inside.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Sit down on the wet step. “Then we bring the parade down here.”",
+                "passText": "He wipes the lenses on his shirt. “You know any instruments?”",
+                "bond": 5,
+                "nextScene": "show",
+                "keep": [
+                  "street"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Offer her a ride on your shoulders instead.",
+                "passText": "She points to the boy. “Him too.” He is already taking off his sandals.",
+                "bond": 0,
+                "nextScene": "raft"
+              }
+            ]
+          },
+          {
+            "id": "raft",
+            "prompt": "Three more children come running. Obito counts them twice. “Any chance you know the Shadow Clone Jutsu?”\n\nThe first drum sounds up on the street. He looks at the ruin of his work.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Forget the street. We’ve got our own crowd.”",
+                "passText": "He climbs back inside the jaw. The mouth opens with a terrible wet noise.",
+                "bond": 0,
+                "nextScene": "show"
+              },
+              {
+                "id": "c1",
+                "label": "Give up your own place in the parade. Take them up one by one.",
+                "passText": "By the last trip you’ve missed every float. A paper moustache has been pinned to your back. It says FIRST PRIZE.",
+                "bond": 4,
+                "keep": [
+                  "prize"
+                ],
+                "nextScene": "badge"
+              }
+            ]
+          },
+          {
+            "id": "show",
+            "prompt": "“Citizens!” The voice comes out high and thin. A small heckler demands to know what the Hokage is going to do about bedtime.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Abolish it!”",
+                "passText": "The canal erupts. Three parents come down the steps at a run.",
+                "bond": 3,
+                "keep": [
+                  "riot"
+                ],
+                "nextScene": "badge"
+              },
+              {
+                "id": "c1",
+                "label": "“The Hokage will personally check every bedroom for monsters.”",
+                "passText": "At dusk you find Obito outside the first house with a frying pan and a very serious face.",
+                "bond": 5,
+                "keep": [
+                  "guard"
+                ],
+                "nextScene": "badge"
+              }
+            ]
+          },
+          {
+            "id": "badge",
+            "prompt": "A policeman with the Uchiha fan on his sleeve wades out and fishes a little tin badge from the canal. Obito stops smiling.\n\n“I thought we talked about this,” the man says. “You can’t give orders wearing one of these.”\n\nThe badge says HOKAGE. Underneath, in much smaller letters, it says FOR TODAY.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“What orders did he give?”",
+                "passText": "The man opens his mouth. A child beats him to it. “Tall people to the back.”",
+                "bond": 0,
+                "nextScene": "case",
+                "keep": [
+                  "rule"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“I’ll take responsibility.”",
+                "passText": "Obito rounds on you. “What part of my name is hard to read?” He jabs the badge. The ink comes off on his finger.",
+                "bond": -2,
+                "nextScene": "case",
+                "keep": [
+                  "cover"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Ask the children whether they elected him.",
+                "passText": "Four hands go up. A fifth holds out for a sweet. “You can’t just buy a vote!” Obito says. He checks his pockets.",
+                "bond": 0,
+                "nextScene": "stamp",
+                "keep": [
+                  "vote"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "case",
+            "prompt": "“The trouble,” says the policeman, “is he’s good at it. Yesterday he stopped a whole street to let a beetle cross.”\n\n“A boy was looking for it,” Obito mutters. “He’d had it since it was an egg.”\n\nThe man holds out his palm for the badge.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“What if the badge said something true?”",
+                "passText": "The policeman takes out a nail. “You have room for about five letters.” ",
+                "bond": 0,
+                "nextScene": "stamp"
+              },
+              {
+                "id": "c1",
+                "label": "Let Obito give it up himself.",
+                "passText": "He presses it into the man’s palm, then quietly moves the tallest spectator to the back. The man watches him do it. He lets it stand.",
+                "bond": 5,
+                "keep": [
+                  "badgeLess"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stamp",
+            "prompt": "The children crowd in. Someone suggests KING. Someone else suggests BEETLE. The policeman scratches out the old letters.\n\n“Your call,” Obito says. “I’m obviously biased.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“USHER.”",
+                "passText": "He spends the rest of the parade finding good places for strangers. At the end he polishes the tin on his sleeve.",
+                "bond": 6,
+                "keep": [
+                  "usher"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“OBITO.”",
+                "passText": "He looks down. “Five. Huh.” Years later the letters will still be legible under the dents.",
+                "bond": 5,
+                "keep": [
+                  "tin"
+                ]
               }
             ]
           }
         ],
         "2": [
           {
-            "id": "story_opening",
-            "prompt": "During a spar, Obito leaves his flank open to cover a teammate. Your instructor wants to see whether you noticed.",
+            "id": "story_dark",
+            "prompt": "“That rabbit is dead.”\n\nBehind the lamp Obito looks down at his fingers. “It’s crouching.”\n\n“Its neck goes all the way round.”\n\n{face}",
             "choices": [
               {
-                "id": "look",
-                "label": "Ask Obito why he broke formation in the spar",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "Show him a wolf instead.",
+                "passText": "Your thumb becomes a lower jaw. A toddler in the front row sits bolt upright.",
+                "bond": 0,
+                "nextScene": "teeth",
+                "keep": [
+                  "wolf"
+                ]
               },
               {
-                "id": "b",
-                "label": "Exploit the opening, then show him",
-                "passText": "Obito studies the mark on his sleeve and asks you to repeat the exchange.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Whisper, “Let her tell it.”",
+                "passText": "The small critic climbs behind the sheet and takes possession of his left hand.",
+                "bond": 4,
+                "nextScene": "ear",
+                "keep": [
+                  "director"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Make the rabbit fly.",
+                "passText": "“Good,” says the girl. “Now it can get over the mountains to my dad.” ",
+                "bond": 0,
+                "nextScene": "storm"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The teammate he covered had counted on another signal. The instructor asks you to rehearse the handoff.",
+            "id": "teeth",
+            "prompt": "The wolf eats the rabbit. Nobody screams. The little girl asks if there’s room in there for her father too.\n\nObito lets the ears droop. “Where is he?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Test a new signal from the flank",
-                "passText": "Your teammate calls the move before Obito has to turn.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "Leave a gap between the teeth.",
+                "passText": "“At the front,” she says. “He might need to hide.” ",
+                "bond": 0,
+                "nextScene": "storm"
               },
               {
-                "id": "b",
-                "label": "Repeat the drill with positions swapped",
-                "passText": "Obito sees what the flank looks like from the other side.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Fold your palms into a shelter.",
+                "passText": "Obito crawls under your elbows to see the shape from her side.",
+                "bond": 3,
+                "nextScene": "den",
+                "keep": [
+                  "den"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ear",
+            "prompt": "“He needs a forehead protector. He’s going to the war.” She ties a thread round Obito’s finger so tightly it turns purple.\n\n“Does he get to come back?” he asks her.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Wait for her answer.",
+                "passText": "“Only if he wants to.” She loosens the thread herself.",
+                "bond": 0,
+                "nextScene": "den"
+              }
+            ]
+          },
+          {
+            "id": "storm",
+            "prompt": "The shutters bang. The lamp gutters. The rabbit stretches from the floor to the rafters.\n\n“I can make him get there,” Obito whispers. “I can’t make her dad come back. What do I say?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Ask what her dad does when he’s scared.”",
+                "passText": "“He sings really badly.” Obito draws a formidable breath.",
+                "bond": 4,
+                "nextScene": "den",
+                "keep": [
+                  "song"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Blow out the lamp and leave the end to her.",
+                "passText": "In the dark she invents a tunnel under the war. Halfway through, Obito asks if there’s room for a whole team.",
+                "bond": 0,
+                "keep": [
+                  "tunnel"
+                ],
+                "nextScene": "backlit"
+              }
+            ]
+          },
+          {
+            "id": "den",
+            "prompt": "Obito sings one note. A dog answers outside. The little girl laughs until she has to lean against the screen.\n\n“Do we do an encore?” His voice is already going.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Do the dog’s part.",
+                "passText": "By morning the tea house has acquired two strays and a standing engagement on rainy nights.",
+                "bond": 5,
+                "keep": [
+                  "howl"
+                ],
+                "nextScene": "backlit"
+              },
+              {
+                "id": "c1",
+                "label": "Let the rabbit curl up in the den.",
+                "passText": "The girl puts her coat over the lamp after you put it out. Nobody moves until she’s asleep.",
+                "bond": 0,
+                "keep": [
+                  "sleep"
+                ],
+                "nextScene": "backlit"
+              }
+            ]
+          },
+          {
+            "id": "backlit",
+            "prompt": "The last family has gone. Obito holds his fingers up to the light and tries to make the fan on the back of his shirt. He can’t get the handle to join.\n\n“My aunt says the Sharingan remembers everything you see. Even really fast things.” He watches the shadow come apart. “What if I’ve already seen the thing I wanted to keep?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Which thing?”",
+                "passText": "“Her face when she figured out she could change the ending.” He tries to make the rabbit again.",
+                "bond": 4,
+                "nextScene": "freeze",
+                "keep": [
+                  "girl"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Remembering everything sounds awful.”",
+                "passText": "“You mean like every time I’ve walked into a door?” He pauses. “Glass doors shouldn’t count.”",
+                "bond": 0,
+                "nextScene": "blur",
+                "keep": [
+                  "glass"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "freeze",
+            "prompt": "You hold the screen steady while he traces the ears with a burnt match. The wick is almost gone. He has just enough light to finish one side.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Put your hand against his to finish the fan.",
+                "passText": "The two shadows meet. He lets the wick burn out before moving a finger.",
+                "bond": 5,
+                "keep": [
+                  "fan"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Tear the paper round the rabbit.",
+                "passText": "The hole throws a rabbit of light onto the ceiling. Obito lies on the floor beneath it.",
+                "bond": 0,
+                "nextScene": "blur",
+                "keep": [
+                  "cutout"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "blur",
+            "prompt": "“If I ever get those eyes, I’m going to learn one stupid trick first. Before the clan gets any ideas.” He waits for a suggestion.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“The dog’s singing voice.”",
+                "passText": "He tries it. Three houses light up at once.",
+                "bond": 4,
+                "keep": [
+                  "dog"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Remember how to make a kid laugh in a blackout.”",
+                "passText": "He pockets the spent match. “I think I can do that one now.”",
+                "bond": 5,
+                "keep": [
+                  "light"
+                ]
               }
             ]
           }
         ],
         "3": [
           {
-            "id": "story_opening",
-            "prompt": "The map shows Kannabi Bridge carrying supplies to the front. Obito asks what two taps should mean if the squad gets separated.",
+            "id": "story_chalk",
+            "prompt": "A chalk thumbprint appears on your shoulder. Obito jumps off the kiln. “You’re dead.”\n\nThe wind turns. White fingerprints run up his own back. He twists round trying to count them.\n\n“Those were there when I bought it.”",
             "choices": [
               {
-                "id": "look",
-                "label": "Try the signal with Obito out of sight",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "“One clean print. Front of the vest. Both of us ready.”",
+                "passText": "He tips the chalk into his palm. “You’re going to wish you’d kept the first score.”",
+                "bond": 3,
+                "nextScene": "rules",
+                "keep": [
+                  "fair"
+                ]
               },
               {
-                "id": "b",
-                "label": "Agree to mark the last safe position",
-                "passText": "He draws the mark on your glove so neither of you can mistake it.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“Why do you keep looking up at the chimney?”",
+                "passText": "He looks up at the chimney. A second Obito ducks out of sight.",
+                "bond": 0,
+                "nextScene": "trick"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "Two taps sound like the regular recall from the far post. He asks whether to change their meaning.",
+            "id": "trick",
+            "prompt": "The clone is holding a sack. A fine white stream leaks through the stitching.\n\n“All right,” says the one on the ground. “How long did you know?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Make two taps a request to stop and check",
-                "passText": "Obito repeats the signal back to you before deployment.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                },
-                "flags": {
-                  "obito.tap_signal": true
-                }
+                "id": "c0",
+                "label": "“Since you looked up just now.”",
+                "passText": "He laughs so hard the clone pops. Half the yard disappears in chalk.",
+                "bond": 4,
+                "nextScene": "rules",
+                "keep": [
+                  "laugh"
+                ]
               },
               {
-                "id": "b",
-                "label": "Reserve two taps for a confirmed rendezvous",
-                "passText": "Obito writes the rendezvous next to the signal on the map.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                "id": "c1",
+                "label": "Pull him under the sack with you.",
+                "passText": "Two white ghosts come coughing out of the cloud.",
+                "bond": 0,
+                "nextScene": "tie",
+                "keep": [
+                  "draw"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rules",
+            "prompt": "He slides his goggles down. “Everybody at home keeps asking when my eyes will change. Just once I’d like to win while they’re still these ones.”\n\nHis weight shifts onto his toes.",
+            "choices": [
+              {
+                "id": "chalk",
+                "label": "Spar with Obito. First clean touch wins.",
+                "passText": "",
+                "bond": 0,
+                "nextScene": "win",
+                "keep": [
+                  "spar"
+                ],
+                "battle": {
+                  "name": "Obito Uchiha",
+                  "rank": "C",
+                  "spar": true,
+                  "actor": "char_obito_uchiha",
+                  "win": "You slip inside his reach.",
+                  "loss": "He catches you turning."
                 },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "lossScene": "lose"
+              },
+              {
+                "id": "c1",
+                "label": "Offer your unguarded chest and hold out your chalked hand.",
+                "passText": "He sees what you mean. You strike at the same instant.",
+                "bond": -2,
+                "nextScene": "tie",
+                "keep": [
+                  "draw"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "win",
+            "prompt": "Your thumb lands over his heart. He looks at the print for a long time. “Did you see my hand coming?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“No. Your goggles reflected my vest.”",
+                "passText": "He angles the lens. There you are, small and upside down.",
+                "bond": 6,
+                "nextScene": "lesson",
+                "keep": [
+                  "clean"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“I’m keeping that one for the rematch.”",
+                "passText": "He starts walking backwards so you can’t see him practising your footwork.",
+                "bond": 0,
+                "keep": [
+                  "clean"
+                ],
+                "nextScene": "dust"
+              }
+            ]
+          },
+          {
+            "id": "lose",
+            "prompt": "He’s left a bright white spiral in the middle of your chest. He could have stopped at one dot. He had time for a spiral.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Again. Slow enough for me to see.”",
+                "passText": "He looks behind him to check who you’re asking. “Me? Teach you?”",
+                "bond": 6,
+                "nextScene": "lesson",
+                "keep": [
+                  "pupil"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Show him the dust on his own collar.",
+                "passText": "“That’s a smudge. A smudge isn’t a thumb.” He fetches a magnifying glass.",
+                "bond": 0,
+                "nextScene": "tie"
+              }
+            ]
+          },
+          {
+            "id": "lesson",
+            "prompt": "He makes you stand on his sandals. You shuffle around the yard together until the old potter threatens to charge for the floor tiles.\n\n“I could teach a whole class,” he says. “What would you call it?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“How to beat somebody who thinks they’re faster.”",
+                "passText": "He scratches it into a wet tile. The potter fires it for him.",
+                "bond": 5,
+                "keep": [
+                  "class"
+                ],
+                "nextScene": "dust"
+              },
+              {
+                "id": "c1",
+                "label": "“Take Your Feet Off Mine.”",
+                "passText": "The potter laughs. Obito bows. Your toes pay for it.",
+                "bond": 0,
+                "nextScene": "dust"
+              }
+            ]
+          },
+          {
+            "id": "tie",
+            "prompt": "The potter declares a draw. Obito demands a second opinion. The potter turns a clay bust round to face you both.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask the bust.",
+                "passText": "Its nose falls off. Obito finally concedes.",
+                "bond": 3,
+                "keep": [
+                  "draw"
+                ],
+                "nextScene": "dust"
+              }
+            ]
+          },
+          {
+            "id": "dust",
+            "prompt": "The potter brings out a chipped bowl. Inside is rainwater, white with chalk. “Wash up before you leave.”\n\nObito puts both hands in. When he takes them out there’s a red smear on the rim. He checks his knuckles. Then he checks yours.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Show him the cut under his goggle strap.",
+                "passText": "“No, that’s old.” He feels it again. “Oh.” He tries to use the water as a mirror.",
+                "bond": 0,
+                "nextScene": "mirror2",
+                "keep": [
+                  "strap"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“How long have you been wearing those without taking them off?”",
+                "passText": "“I take them off plenty. To sleep. Usually.” He slips the strap over his head.",
+                "bond": 3,
+                "nextScene": "mirror2",
+                "keep": [
+                  "off"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "mirror2",
+            "prompt": "There’s a pale band across his face where the sun hasn’t touched him. He looks younger without the glass.\n\n“When people see the fan they look straight at my eyes. I like getting a second to look back before they start.”\n\nHe offers you the goggles. “Try it.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Put them on and look at the potter.",
+                "passText": "The old man is making ridiculous faces. Obito nearly falls over. “He does that every time.”",
+                "bond": 6,
+                "nextScene": "lens2",
+                "keep": [
+                  "faces"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Give him a second. Look down at the bowl.",
+                "passText": "He washes the cut. When you look up he’s left the goggles round his neck.",
+                "bond": 5,
+                "keep": [
+                  "waited"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "lens2",
+            "prompt": "Everything at the edges bends sharply inward. The yard feels twice as crowded. “You can see why I missed that chimney once,” he says.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Once?”",
+                "passText": "“Two chimneys. Once each.” He snatches them back before you can count the scratches.",
+                "bond": 4,
+                "keep": [
+                  "chimney"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Offer to polish out the scratches.",
+                "passText": "He lets you do the left lens. The right has a mark he uses to line up his throws.",
+                "bond": 3,
+                "keep": [
+                  "polish"
+                ]
               }
             ]
           }
         ],
         "4": [
           {
-            "id": "story_opening",
-            "prompt": "Your assignment puts you on the bridge operation. The briefing officer asks which duty you can carry if the unit splits.",
+            "id": "story_smoke",
+            "prompt": "Something whistles past your ear and bursts into pink chrysanthemums. It’s noon. The fireworks shed is burning.\n\nA fist beats against frosted glass. Obito grabs the door. His glove sticks to the iron.",
             "choices": [
               {
-                "id": "look",
-                "label": "Check which team has relief at the crossing",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "Drag him back. Look for the paper skylight.",
+                "passText": "“There’s powder under that roof!” He pulls off the ruined glove with his teeth.",
+                "bond": 0,
+                "nextScene": "roof"
               },
               {
-                "id": "b",
-                "label": "Take responsibility for the withdrawal",
-                "passText": "Your map now carries the rally point in your own hand.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Press your sleeve to the window. Look for breath.",
+                "passText": "A patch of mist blooms against the bottom pane. Then another, a foot higher.",
+                "bond": 4,
+                "nextScene": "pane",
+                "keep": [
+                  "two"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Ring the fire bell until the street clears.",
+                "passText": "The pump crew comes at a run. Another rocket punches through their hose.",
+                "bond": 0,
+                "nextScene": "alarm"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The main squad can continue only if someone sends the second count back. The officer offers to name you in the order.",
+            "id": "alarm",
+            "prompt": "Water spills uselessly into the gutter. Obito rips the band off his goggles. “Can you hold the ends together?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Accept the relief assignment",
-                "passText": "The clerk adds you to the authorized support roster.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "Bind the hose. Let him aim.",
+                "passText": "A jet knocks the shutters off. For a second you can see straight inside.",
+                "bond": 5,
+                "nextScene": "pane",
+                "keep": [
+                  "pump"
+                ]
               },
               {
-                "id": "b",
-                "label": "Take the foldout map to the primary squad",
-                "passText": "The squad marks its contact point on your copy.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Turn the leak into a curtain over the door.",
+                "passText": "The metal hisses. The frame has swollen shut.",
+                "bond": 0,
+                "nextScene": "roof"
+              }
+            ]
+          },
+          {
+            "id": "roof",
+            "prompt": "Through a tear you see a painted dragon hanging from the rafters. The head jerks each time the fist hits the glass.\n\n“Someone’s inside the costume. If we drop it they’ll be buried.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Cut only the tail loose.",
+                "passText": "Silk unrolls over the sill. Someone inside grabs hold.",
+                "bond": 0,
+                "nextScene": "cut",
+                "keep": [
+                  "tail"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Punch a vent above the head.",
+                "passText": "Black smoke climbs out. A little hand wipes soot off the glass.",
+                "bond": 0,
+                "nextScene": "pane"
+              }
+            ]
+          },
+          {
+            "id": "pane",
+            "prompt": "The mouth of the dragon opens. A small boy is holding up a much smaller boy. “Take him first!”\n\nObito crouches with his back to the wall. “Step on me. Hurry.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Lift the little one through the frame.",
+                "passText": "His brother disappears back into the smoke. The dragon starts to crawl.",
+                "bond": 3,
+                "nextScene": "cut",
+                "keep": [
+                  "small"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Pull the whole head through sideways.",
+                "passText": "The paper horns snap. One catches your sleeve and pins you to the sill.",
+                "bond": 0,
+                "nextScene": "drag"
+              }
+            ]
+          },
+          {
+            "id": "cut",
+            "prompt": "The silk goes tight. Something underneath it is pulling against you. Obito takes a mouthful of air and dives under the cloth.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Follow the pull. Free the snag by touch.",
+                "passText": "Your fingers find a belt buckle caught in a wheel. It opens with a tiny click.",
+                "bond": 0,
+                "nextScene": "drag",
+                "keep": [
+                  "buckle"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Rip the costume down the spine.",
+                "passText": "Both boys tumble out. The dragon burns from the inside, every painted scale lighting up. Their father sits down in the street. That was his winter’s pay.",
+                "bond": 2,
+                "keep": [
+                  "ash"
+                ],
+                "nextScene": "air"
+              }
+            ]
+          },
+          {
+            "id": "drag",
+            "prompt": "You can’t move your arm. Through a split in the paper you see Obito trying to hold the jaws apart with his shoulders. “On three,” he wheezes. He’s already counting.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Roll into the gutter together.",
+                "passText": "The pump crew hauls the last child clear. Pink sparks die in the water around your ears.",
+                "bond": 6,
+                "keep": [
+                  "gutter"
+                ],
+                "nextScene": "air"
+              },
+              {
+                "id": "c1",
+                "label": "Brace the jaw with your forearm. Push the boys out first.",
+                "passText": "You leave a strip of sleeve in a wooden tooth. The boys keep it for the new dragon’s tongue.",
+                "bond": 5,
+                "keep": [
+                  "tongue"
+                ],
+                "nextScene": "air"
+              }
+            ]
+          },
+          {
+            "id": "air",
+            "prompt": "The fire crew orders everyone behind the well. Obito obeys. Then he tries to go back in. You catch him on the second step.\n\n“I heard someone counting in there. I counted two kids. Who was counting to three?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask the older boy what he heard.",
+                "passText": "He shakes his head. His brother holds up three fingers. The pump captain turns the water back on.",
+                "bond": 0,
+                "nextScene": "voices"
+              },
+              {
+                "id": "c1",
+                "label": "Stay quiet through the next burst of sparks.",
+                "passText": "One. Two. Three. You hear it too. Always the same spaces between the words.",
+                "bond": 0,
+                "nextScene": "hiss",
+                "keep": [
+                  "heard"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "voices",
+            "prompt": "“We do it when we’re scared,” says the boy. “On three we both shout.”\n\n“But I heard it after you got out.” Obito’s voice cracks in the middle. “I can still hear it.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Take him to the far side of the well.",
+                "passText": "The counting follows you. His fingers open and close against your wrist.",
+                "bond": 0,
+                "nextScene": "hiss",
+                "keep": [
+                  "pulse"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Get the captain to search the shed with you.",
+                "passText": "There’s nobody left inside. Outside, the two boys teach Obito the second half of the game. On four, you breathe out.",
+                "bond": 5,
+                "keep": [
+                  "four"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hiss",
+            "prompt": "A valve on the pump clicks three times. Obito flinches. When the handle stops moving, so does the sound.\n\n“Don’t tell the kids. I want them to think at least one of us knew what we were doing.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Let him keep that much.",
+                "passText": "The little boy gives him a solemn salute. Obito manages to return it with the wrong hand.",
+                "bond": 4,
+                "keep": [
+                  "secret"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“They know. They came over to help you.”",
+                "passText": "Two small hands take his. All three of them shout so loudly the captain drops his helmet.",
+                "bond": 6,
+                "keep": [
+                  "shout"
+                ]
               }
             ]
           }
         ],
         "5": [
           {
-            "id": "story_opening",
-            "prompt": "A teammate is taken before the crossing. Obito breaks from the route. He looks back just once.",
+            "id": "story_flash",
+            "prompt": "FLASH.\n\nThe first picture is entirely nostril. Obito backs away from the lens. “It said look here.”\n\n{score} He’s spent a week’s pay on four pictures. A little brass number turns over to three.",
             "choices": [
               {
-                "id": "look",
-                "label": "Follow Obito as far as the rendezvous",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "Trade places. Let him direct you.",
+                "passText": "“Chin up. No, your other chin.” He makes it halfway to a straight face.",
+                "bond": 0,
+                "nextScene": "second",
+                "keep": [
+                  "director2"
+                ]
               },
               {
-                "id": "b",
-                "label": "Signal the squad before following",
-                "passText": "The answer comes from the ridge. Someone knows where you went.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Pull the curtain wider. Invite the street in.",
+                "passText": "A baker squeezes in with a tray. Someone brings a dog.",
+                "bond": 5,
+                "nextScene": "jam",
+                "keep": [
+                  "edge"
+                ]
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "Obito stops at a fork and asks who is covering the teammate’s last known position.",
+            "id": "second",
+            "prompt": "“Do the face you’d make if they put my head on the mountain.” He watches you in the mirror instead of looking at the lens.",
             "choices": [
               {
-                "id": "a",
-                "label": "Keep the two of you together while you report back",
-                "passText": "The rendezvous remains staffed while your report reaches Kakashi.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "Look up in awe.",
+                "passText": "FLASH. For a fraction of a second he believes you.",
+                "bond": 6,
+                "nextScene": "third",
+                "keep": [
+                  "believe"
+                ]
               },
               {
-                "id": "b",
-                "label": "Agree on the signal before looking for the teammate",
-                "passText": "Both of you know where to regroup if the route closes.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Cross your eyes and stick out your tongue.",
+                "passText": "FLASH. He challenges you to do it with the goggles on.",
+                "bond": 0,
+                "nextScene": "jam",
+                "keep": [
+                  "silly"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "“Would you still have time to come here?”",
+                "passText": "FLASH. “I’d move the office here. Much nicer curtains.”",
+                "bond": 0,
+                "nextScene": "third",
+                "keep": [
+                  "office"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "jam",
+            "prompt": "The stool buckles. The little brass number sticks halfway. A voice from under the bench says, “If I come out you have to promise not to tell my boss.”\n\nIt’s the photographer’s apprentice. He’s been making the flash by hand.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Make room for him too.",
+                "passText": "Obito volunteers to work the flash. Now he’s the one missing from the picture.",
+                "bond": 4,
+                "nextScene": "third",
+                "keep": [
+                  "edge"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Give us whatever you’ve got.”",
+                "passText": "A wet strip slides under the curtain. Somebody’s thumb has left a white moon across it.",
+                "bond": 0,
+                "nextScene": "tear"
+              }
+            ]
+          },
+          {
+            "id": "third",
+            "prompt": "Only one exposure left. Obito has been trying to get everyone inside the frame. Every time he sits down someone else gets cut off.\n\n“How do Hokage do this?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Tilt the mirror until it catches him.",
+                "passText": "In the print he’s hanging upside down over everybody like a small, delighted bat.",
+                "bond": 5,
+                "nextScene": "tear",
+                "keep": [
+                  "mirror"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Get out of the picture yourself.",
+                "passText": "He snatches your wrist. FLASH. Your hands are the only part in focus.",
+                "bond": 0,
+                "nextScene": "tear",
+                "keep": [
+                  "wrist"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tear",
+            "prompt": "The boy at the counter offers scissors. Obito wants the whole strip. So do you.\n\n“If we cut it, we won’t remember which happened first.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Leave it in the booth for the next person.",
+                "passText": "The apprentice pins it above the stool as a warning. Business doubles.",
+                "bond": 3,
+                "keep": [
+                  "public"
+                ],
+                "nextScene": "develop"
+              },
+              {
+                "id": "c1",
+                "label": "Keep it whole. Take turns keeping it.",
+                "passText": "Obito folds a little envelope out of his last pay slip. Your name goes on one side and his on the other.",
+                "bond": 6,
+                "keep": [
+                  "print"
+                ],
+                "nextScene": "develop"
+              },
+              {
+                "id": "c2",
+                "label": "Cut it lengthwise.",
+                "passText": "Every picture now contains half a very surprised person. The edges fit only one way.",
+                "bond": 2,
+                "keep": [
+                  "half"
+                ],
+                "nextScene": "develop"
+              }
+            ]
+          },
+          {
+            "id": "develop",
+            "prompt": "The apprentice blows out the front lamp. In the red light of the darkroom a second image rises out of the tray. It’s a test print from before you arrived.\n\nObito is sitting very straight, practising a smile. Beside him he’s propped up a mop with a grey rag tied round the top.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“That’s a remarkably good Kakashi.”",
+                "passText": "“The mop was more cooperative.” He tries to fish the print out with his sleeve.",
+                "bond": 0,
+                "nextScene": "grey",
+                "keep": [
+                  "mop"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Pass him the tongs without looking.",
+                "passText": "“You’re allowed to laugh. I did both voices.” He demonstrates the most disapproving silence you’ve ever heard.",
+                "bond": 4,
+                "nextScene": "grey",
+                "keep": [
+                  "voices"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "grey",
+            "prompt": "There’s a folded towel on the other side. “That one was meant to be Rin. I couldn’t get the knots right.”\n\nHe rubs a spot on the tray. “I wanted to know where I should sit so I wouldn’t be between them. And then I got mad at myself for caring.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“You wanted to be next to her.”",
+                "passText": "“Yeah.” He rinses the tongs. “And next to him. Which is embarrassing in a whole different way.”",
+                "bond": 6,
+                "nextScene": "space",
+                "keep": [
+                  "both"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Where did you put your teacher?”",
+                "passText": "“Behind the camera. Where he always stands.” He studies the picture again. “That’s terrible. He’ll never be in one.”",
+                "bond": 4,
+                "nextScene": "space",
+                "keep": [
+                  "sensei"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Let him destroy the test print.",
+                "passText": "The paper comes apart in the water. He dries the mop before putting it back.",
+                "bond": 5,
+                "keep": [
+                  "private"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "space",
+            "prompt": "The apprentice offers a fresh plate if you can work out how to get the photographer into a picture. Obito turns the mop upside down. “We could tie the shutter cord to his foot.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask for a longer cord.",
+                "passText": "Obito measures it all the way to the back row. He keeps the string wound round his wrist.",
+                "bond": 4,
+                "keep": [
+                  "cord"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Take two pictures. Tape them together.”",
+                "passText": "He carefully leaves a person-sized gap in the next shot. The apprentice steps into it for the second.",
+                "bond": 5,
+                "keep": [
+                  "join"
+                ]
               }
             ]
           }
         ],
         "6": [
           {
-            "id": "story_opening",
-            "prompt": "Stone cracks above the rescue party. Through the dust you see a hand and hear a warning from the tunnel mouth.",
+            "id": "story_boo",
+            "prompt": "“BOOO!”\n\nThe front row is throwing peach stones. Obito is trapped in a paper dragon with a damp fuse. {light}\n\nHe had promised the neighbourhood a proper Uchiha fireball.",
             "choices": [
               {
-                "id": "look",
-                "label": "Check the opening with the rescue party",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "perception",
-                  "dc": 21
-                },
-                "failScene": "story_uncertain",
-                "passText": "You find where the returning pair can reach the approach.",
-                "failText": "The dust hides the returning pair. Obito calls once and waits for you to identify the voice."
+                "id": "c0",
+                "label": "“You can’t breathe fire under a paper roof.”",
+                "passText": "“I know! That’s why I put the fuse in!” A peach hits the snout.",
+                "bond": 0,
+                "nextScene": "wick",
+                "keep": [
+                  "safe"
+                ]
               },
               {
-                "id": "b",
-                "label": "Brace the opening for the others",
-                "passText": "Two figures clear the opening before the dust swallows the passage.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Walk out and ask for a louder boo.",
+                "passText": "The children oblige. The floorboards vibrate.",
+                "bond": 3,
+                "nextScene": "crowd",
+                "keep": [
+                  "loud"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Pull the curtain on the whole thing.",
+                "passText": "A stone hits the curtain from the inside. “I’m still in here!” ",
+                "bond": 0,
+                "nextScene": "fold"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The opening is narrowing. Obito calls the signal and asks which team still has room to turn.",
+            "id": "wick",
+            "prompt": "He shows you the trick. Red silk on a wheel. A candle behind a bowl of water. From the front it looks like a flame big enough to swallow a house.\n\n“Dad in the second row told his kid all Uchiha can do it. I heard him.”",
             "choices": [
               {
-                "id": "a",
-                "label": "Send the nearest teammate back for help",
-                "passText": "The signal passes to the waiting team before the path closes.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "“So show them how you built it.”",
+                "passText": "He looks down at the little wheel. “That took longer than learning the jutsu.”",
+                "bond": 5,
+                "nextScene": "spin",
+                "keep": [
+                  "honest"
+                ]
               },
               {
-                "id": "b",
-                "label": "Keep the approach clear for the returning pair",
-                "passText": "The relief team reaches the approach without losing time to the column.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“Stay inside. I’ll take the heat.”",
+                "passText": "He gives you the head. It smells of peaches and panic.",
+                "bond": 0,
+                "nextScene": "crowd",
+                "keep": [
+                  "shield"
+                ]
               }
             ]
           },
           {
-            "id": "story_uncertain",
-            "prompt": "The dust hides the returning pair. Obito calls once and waits for you to identify the voice.",
+            "id": "crowd",
+            "prompt": "A little boy has climbed onto the stage. He thinks the dragon is crying. Obito has been trying to dry the fuse with his breath.\n\n“Is he sick?” the boy asks.",
             "choices": [
               {
-                "id": "safe_first",
-                "label": "Ask the relief team to repeat your agreed signal",
-                "passText": "The pair answers from a different place and the relief team sets a new rally.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "“He eats noise. Feed him.”",
+                "passText": "One tremendous boo sets the wheel spinning in its socket.",
+                "bond": 4,
+                "nextScene": "spin",
+                "keep": [
+                  "noise"
+                ]
               },
               {
-                "id": "safe_second",
-                "label": "Back away together and brief the search party",
-                "passText": "The search party gets both accounts before moving forward.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“He’s scared you won’t like him.”",
+                "passText": "The boy crawls inside. A moment later the dragon has four visible feet.",
+                "bond": 0,
+                "nextScene": "fold",
+                "keep": [
+                  "feet"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "spin",
+            "prompt": "The silk streams out over the audience. A hundred hands reach up. Obito is standing in plain sight turning the crank.\n\nThe father in the second row starts clapping. Obito slows down to listen.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Call his full name.",
+                "passText": "The cheer catches him with his mouth open.",
+                "bond": 6,
+                "nextScene": "bow",
+                "keep": [
+                  "name"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Take over the crank. Give him a turn in the audience.",
+                "passText": "He runs down the aisle. For the first time he sees what he made.",
+                "bond": 5,
+                "nextScene": "fold",
+                "keep": [
+                  "outside"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fold",
+            "prompt": "The paper folds around you both. Under the ribs, the sound of the crowd is very far away.\n\n“When I get back from Grass, can we do one where the dragon wins?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Only if I get to be the tail.”",
+                "passText": "He tears a scale in half and gives you your ticket.",
+                "bond": 5,
+                "nextScene": "bow",
+                "keep": [
+                  "scale"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“I don’t make promises before people leave.”",
+                "passText": "He nods. You sit there until somebody comes to sweep under the seats.",
+                "bond": 0,
+                "keep": [
+                  "quiet"
+                ],
+                "nextScene": "empty"
+              }
+            ]
+          },
+          {
+            "id": "bow",
+            "prompt": "They call for a bow. He takes yours too, then turns back in alarm. “I did it again, didn’t I?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Steal the next three.",
+                "passText": "By the third he’s flat on the boards laughing. The curtain lands on both of you.",
+                "bond": 4,
+                "keep": [
+                  "bows"
+                ],
+                "nextScene": "empty"
+              },
+              {
+                "id": "c1",
+                "label": "Step on his sandal and bow together.",
+                "passText": "The photograph in the tea house catches you both halfway down.",
+                "bond": 5,
+                "keep": [
+                  "pair"
+                ],
+                "nextScene": "empty"
+              }
+            ]
+          },
+          {
+            "id": "empty",
+            "prompt": "A single sandal comes flying through the curtain after the audience has gone. Obito catches it before it hits the lamp.\n\n“That’s mine. I lost that in the first act.” He tips it up. A handful of coins spills out, and a little tin badge. {badge}",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Count out enough for another sheet of silk.",
+                "passText": "He nudges the money back together. “I thought you might want your share.” ",
+                "bond": 0,
+                "nextScene": "coin"
+              },
+              {
+                "id": "c1",
+                "label": "“Have you packed for tomorrow?”",
+                "passText": "He turns the sandal over as if the answer might be written underneath. “Twice. I keep finding things I can leave behind.”",
+                "bond": 0,
+                "nextScene": "keep",
+                "keep": [
+                  "pack"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "coin",
+            "prompt": "“When somebody sees a fireball they say, there goes an Uchiha. When somebody sees a dragon made out of laundry they say, there goes Obito.” He rolls a coin across the boards.\n\n“Which one do you reckon they’re sending to Grass?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“The one who heard a third child.”",
+                "passText": "He catches the coin under his heel. “I was wrong about that.” His foot stays planted. “I’d still go back.”",
+                "bond": 6,
+                "nextScene": "keep",
+                "keep": [
+                  "third"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“The one who can make a whole street look the wrong way.”",
+                "passText": "“A diversion.” He grins. “Wait till I tell them the costume is essential equipment.”",
+                "bond": 4,
+                "nextScene": "keep",
+                "keep": [
+                  "diversion"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "keep",
+            "prompt": "There’s room for one more thing in his pouch. He weighs the badge against a little roll of orange silk. The metal will make noise. The silk will show for miles.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Sew the badge into the lining.",
+                "passText": "He taps his chest. No sound. He taps it twice more just to feel it there.",
+                "bond": 5,
+                "keep": [
+                  "lining"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Wrap the silk round the badge and keep both here.",
+                "passText": "“You’ll know where to find them,” he says. He leaves the bundle under the loose board that always spoils his entrance.",
+                "bond": 4,
+                "keep": [
+                  "bundle"
+                ]
               }
             ]
           }
         ],
         "7": [
           {
-            "id": "story_bridge",
-            "prompt": "A last signal comes from the bridge approach while the main squad waits for the relief team. You can try to make room for a rescue or cover their withdrawal.",
+            "id": "story_ticket",
+            "prompt": "{news}\n\n“How much would you pay to see the boy who got out?” Obito shows you a poster. Somebody has drawn him twice his size, breathing fire over a mountain of Stone shinobi.\n\nThere’s a queue outside.",
             "choices": [
               {
-                "id": "fight",
-                "label": "Engage the Iwa ambush squad",
-                "nextScene": "story_rescue",
-                "lossScene": "story_fallback",
-                "battle": {
-                  "name": "Iwa ambush squad",
-                  "rank": "A",
-                  "spar": false,
-                  "label": "Engage the Iwa ambush squad",
-                  "win": "You hold your ground against Iwa ambush squad.",
-                  "loss": "You fall back and regroup."
-                }
+                "id": "c0",
+                "label": "“Do you want me to tear it down?”",
+                "passText": "“I want to know who gets the money.”",
+                "bond": 0,
+                "nextScene": "ink",
+                "keep": [
+                  "furious"
+                ]
               },
               {
-                "id": "withdraw",
-                "label": "Cover the squad and relay the last position",
-                "passText": "The relief team records the signal. Obito’s rescue remains unconfirmed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c1",
+                "label": "Join the line and buy two tickets.",
+                "passText": "The seller charges Obito half price. He stares at the change.",
+                "bond": 0,
+                "nextScene": "queue",
+                "keep": [
+                  "tickets"
+                ]
               }
             ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "obito.tap_signal"
-                },
-                "set": {
-                  "prompt": "You hear the two taps you agreed on. Obito is calling for the squad to stop and check.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Acknowledge the two taps before giving orders",
-                      "nextScene": "story_rescue",
-                      "lossScene": "story_fallback",
-                      "battle": {
-                        "name": "Iwa ambush squad",
-                        "rank": "A",
-                        "spar": false,
-                        "label": "Engage the Iwa ambush squad",
-                        "win": "You hold your ground against Iwa ambush squad.",
-                        "loss": "You fall back and regroup."
-                      }
-                    },
-                    {
-                      "id": "fight",
-                      "label": "Engage the Iwa ambush squad",
-                      "nextScene": "story_rescue",
-                      "lossScene": "story_fallback",
-                      "battle": {
-                        "name": "Iwa ambush squad",
-                        "rank": "A",
-                        "spar": false,
-                        "label": "Engage the Iwa ambush squad",
-                        "win": "You hold your ground against Iwa ambush squad.",
-                        "loss": "You fall back and regroup."
-                      }
-                    },
-                    {
-                      "id": "withdraw",
-                      "label": "Cover the squad and relay the last position",
-                      "passText": "The relief team records the signal. Obito’s rescue remains unconfirmed.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_obito_uchiha": 4
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
+            "needs": "returned",
+            "entry": "returned"
           },
           {
-            "id": "story_rescue",
-            "prompt": "The raiding squad pulls back. You can reach the source of the signal before the near approach closes.",
+            "id": "ink",
+            "prompt": "The printer points at a row of new shoes under the bench. “For the children who came back barefoot.”\n\nObito turns one over. It’s exactly his size.",
             "choices": [
               {
-                "id": "rescue",
-                "label": "Answer Obito’s signal and bring him out",
-                "passText": "Obito is rescued and his return goes into the field report.",
-                "rewards": {
-                  "qc": 6,
-                  "xp": 175
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                },
-                "flags": {
-                  "world.bridge_rescue": true
-                }
+                "id": "c0",
+                "label": "Offer a different show for the same price.",
+                "passText": "“You’re going to need one hell of a dragon,” the printer says.",
+                "bond": 4,
+                "nextScene": "queue",
+                "keep": [
+                  "benefit"
+                ]
               },
               {
-                "id": "relay",
-                "label": "Keep the route open for the search party",
-                "passText": "The search team takes your report. It cannot confirm Obito’s return yet.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c1",
+                "label": "Pull the posters. Leave your sandals.",
+                "passText": "Obito walks home barefoot beside you. A hot paving stone makes him hop. He starts doing it on purpose.",
+                "bond": 5,
+                "keep": [
+                  "bare"
+                ],
+                "nextScene": "board"
               }
-            ]
+            ],
+            "needs": "returned"
           },
           {
-            "id": "story_fallback",
-            "prompt": "You cannot clear the crossing. The relief team asks where the last signal came from.",
+            "id": "queue",
+            "prompt": "A child at the door asks if he was scared. The printer puts a finger to his lips.\n\n{echo}\n\nObito waits for you to go first.",
             "choices": [
               {
-                "id": "mark",
-                "label": "Give the relief team the last known position",
-                "passText": "The note goes with the relief team. Obito’s rescue remains unconfirmed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "“I once saw him lose a fight with a peach.”",
+                "passText": "“Several peaches,” Obito corrects. The child wants details.",
+                "bond": 5,
+                "nextScene": "stage",
+                "keep": [
+                  "peach"
+                ]
               },
               {
-                "id": "squad",
-                "label": "Retreat with the squad and brief the clerk",
-                "passText": "Everyone at the rally point gives a separate account.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c1",
+                "label": "Give him both tickets. Let him decide.",
+                "passText": "He tears them up. “You can all come in. I’m changing the ending.”",
+                "bond": 3,
+                "nextScene": "stage",
+                "keep": [
+                  "free"
+                ]
               }
-            ]
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "stage",
+            "prompt": "He gets as far as the footlights. “I wanted to go home,” he says. A man at the back calls for his money. A small hand goes up beside him. “Did you get to?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Open the door onto the familiar street.",
+                "passText": "“Yeah.” Obito steps off the stage into the daylight. The children follow him out.",
+                "bond": 5,
+                "keep": [
+                  "door"
+                ],
+                "nextScene": "board"
+              },
+              {
+                "id": "c1",
+                "label": "Pass the hat for shoes.",
+                "passText": "The man takes his money back. His daughter puts her own coin in twice.",
+                "bond": 0,
+                "keep": [
+                  "shoes"
+                ],
+                "nextScene": "board"
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "story_paper",
+            "prompt": "{loss}\n\nThe theatre has painted a heroic last stand on the shutters. The boy has no goggles. He has perfect teeth. You know the artist. He’s never met Obito.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask to borrow his brush.",
+                "passText": "“Which bit did I get wrong?” He offers you a ladder.",
+                "bond": 0,
+                "nextScene": "paint"
+              },
+              {
+                "id": "c1",
+                "label": "Stand in the crowd and listen.",
+                "passText": "A child says the boy killed a hundred men. By the time the tale reaches the back it’s a thousand.",
+                "bond": 0,
+                "nextScene": "listen"
+              }
+            ],
+            "needs": "!returned",
+            "entry": "!returned"
+          },
+          {
+            "id": "listen",
+            "prompt": "A woman wants to know whether her son was one of them. Her accent is from Earth Country. The crowd falls quiet around her.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Nobody here saw that happen.”",
+                "passText": "She lets out a breath. The painter steps down off his ladder.",
+                "bond": 0,
+                "nextScene": "paint",
+                "keep": [
+                  "truth"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Walk her out of the crowd.",
+                "passText": "At the corner she asks what he was like. You spend a long time trying to explain the rabbit.",
+                "bond": 0,
+                "keep": [
+                  "kind"
+                ],
+                "nextScene": "plank"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "paint",
+            "prompt": "{echo}\n\nThe painter offers enough orange for one change before the rain. The woman holding the ladder says the whole wall belongs to the bereaved.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Put the goggles back. Leave a fingerprint on the lens.",
+                "passText": "A child reaches up to rub the mark away. Now there are two.",
+                "bond": 0,
+                "keep": [
+                  "lens"
+                ],
+                "nextScene": "plank"
+              },
+              {
+                "id": "c1",
+                "label": "Paint over the battle. Leave room for other names.",
+                "passText": "The first name goes up in wet charcoal. It belongs to a boy from Stone.",
+                "bond": 0,
+                "keep": [
+                  "names"
+                ],
+                "nextScene": "plank"
+              },
+              {
+                "id": "c2",
+                "label": "Give the brush to the woman below.",
+                "passText": "She draws a kitchen table. By dark it stretches the length of the wall.",
+                "bond": 0,
+                "keep": [
+                  "table"
+                ],
+                "nextScene": "plank"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "board",
+            "prompt": "Obito steps on the loose board by the wings. It shrieks. {board}\n\n“I thought I’d be better at coming home,” he says. “There’s a bit I can’t do. Everybody keeps telling me I’m lucky and then they wait for me to agree.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Do you wish they’d picked somebody else?”",
+                "passText": "“No!” It comes out so loud the printer looks in. Obito waits for him to leave. “That’s the bit I can’t say.”",
+                "bond": 6,
+                "nextScene": "cost",
+                "keep": [
+                  "admit"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“I’m glad. You don’t have to be.”",
+                "passText": "He leans his forehead on the scenery. The painted mountains wobble.",
+                "bond": 5,
+                "nextScene": "cost",
+                "keep": [
+                  "rest"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "cost",
+            "prompt": "He finds a peach stone in the crack. “I was scared the last thing I’d ever do was ask for help.” He flicks it into the seats. “Can I ask you for something really selfish?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Try me.”",
+                "passText": "“When we go out there, can we argue about something stupid? Really loudly?” You start with the price of admission. By the corner he’s winning.",
+                "bond": 6,
+                "keep": [
+                  "argue"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“I’m worn out too. Can we sit here first?”",
+                "passText": "He pulls down the painted sky and spreads it on the boards. You lie on your backs on the wrong side of the clouds.",
+                "bond": 4,
+                "keep": [
+                  "sky"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "plank",
+            "prompt": "The printer offers you a box of things nobody claimed from the old show. {board}\n\nAt the bottom is a roll of tickets for next summer. Every single one says FRONT ROW. You start to laugh. It hurts your ribs.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Stand on the stage and work out how he meant to do it.",
+                "passText": "On the underside of the lid there’s a spiral in orange chalk. The stage was supposed to move.",
+                "bond": 0,
+                "nextScene": "row",
+                "keep": [
+                  "spiral"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Take the tickets to the families outside.",
+                "passText": "A father turns one over. “My daughter said he promised. I thought she’d made it up.”",
+                "bond": 0,
+                "nextScene": "row",
+                "keep": [
+                  "tickets2"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "row",
+            "prompt": "The printer offers to put a black band across every ticket. Above his shoulder the last of the wet paint runs down the wall.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Keep the dates. Honour every ticket.",
+                "passText": "Next summer you spend an afternoon dragging the stage round in circles. Half the crowd helps push.",
+                "bond": 0,
+                "keep": [
+                  "push"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Leave them blank on the back. Let people write what they miss.",
+                "passText": "Nobody writes about a battle. One ticket just says HE ALWAYS LET ME WIN.",
+                "bond": 0,
+                "keep": [
+                  "miss"
+                ]
+              }
+            ],
+            "needs": "!returned"
           }
         ],
         "8": [
           {
-            "id": "story_opening",
-            "prompt": "At the field station, the clerk asks you to account for Obito’s movements. Parts of the official timeline are guesses.",
+            "id": "story_clay",
+            "prompt": "“Don’t step there!”\n\nObito is flat on his stomach in the rubble of the old kiln. His arm is down a hole to the shoulder. A tiny voice underneath him is giving very precise instructions.\n\n“Left. Your other left.”",
             "choices": [
               {
-                "id": "look",
-                "label": "Ask the clerk to open the field account",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "Lift the slab off his elbow.",
+                "passText": "“Easy. There’s a whole village under here.” ",
+                "bond": 0,
+                "nextScene": "dig"
               },
               {
-                "id": "b",
-                "label": "Correct the times using the squad signals",
-                "passText": "The clerk leaves a gap where nobody could see inside the cave.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Look through the drain.",
+                "passText": "A little girl is passing him clay houses from the cellar. The last one has a mountain with four faces.",
+                "bond": 0,
+                "nextScene": "pipe",
+                "keep": [
+                  "peek"
+                ]
               }
-            ]
+            ],
+            "needs": "returned",
+            "entry": "returned"
           },
           {
-            "id": "story_follow",
-            "prompt": "The clerk has drawn one line across everybody’s movements. Obito’s route and the relief route need separate witnesses.",
+            "id": "dig",
+            "prompt": "A roof tile comes up in his palm. Then a bathhouse. Then a very small version of the canal.\n\n“She won’t come out till everyone’s safe.” He shows you a street of thumb-sized people.",
             "choices": [
               {
-                "id": "a",
-                "label": "Separate the routes in the official account",
-                "passText": "The main report identifies who can verify each crossing.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "Send a shadow puppet down to evacuate them.",
+                "passText": "She recognizes the rabbit. “He knows the tunnel!”",
+                "bond": 6,
+                "nextScene": "pipe",
+                "keep": [
+                  "rabbit"
+                ]
               },
               {
-                "id": "b",
-                "label": "Give the rescue party a separate sealed record",
-                "passText": "The sealed witness list stays with the field station.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“We have to widen the hole.”",
+                "passText": "He draws a circle with a stone. It cuts straight through the miniature Academy.",
+                "bond": 0,
+                "nextScene": "break"
               }
-            ]
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "pipe",
+            "prompt": "The child has built a fifth head out of clay. Big round goggles. A mouth wide enough to fit a bean.\n\n“I never told her,” he whispers. “How did she know?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“You told pretty much everybody.”",
+                "passText": "His laugh brings down a shower of grit. She squeals.",
+                "bond": 4,
+                "nextScene": "break",
+                "keep": [
+                  "everybody"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Ask her to bring him up herself.”",
+                "passText": "She climbs out cupping the head in her hands. Obito gives it the first ride on his shoulders.",
+                "bond": 6,
+                "keep": [
+                  "fifth"
+                ],
+                "nextScene": "model"
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "break",
+            "prompt": "The beam groans. The girl holds her model against her chest. Obito braces his back against the ceiling.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Smash the little school and pull her through.",
+                "passText": "For weeks he goes back after dark to rebuild it. This time there are two exits.",
+                "bond": 2,
+                "keep": [
+                  "exit"
+                ],
+                "nextScene": "model"
+              },
+              {
+                "id": "c1",
+                "label": "Slide your jacket under the whole street and drag.",
+                "passText": "The street comes out in pieces. The child comes out furious. She spends the afternoon directing reconstruction.",
+                "bond": 4,
+                "keep": [
+                  "repair"
+                ],
+                "nextScene": "model"
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "story_kiln",
+            "prompt": "You hear the dog before you see the broken kiln. He’s digging at a bright orange scrap under the bricks. For a sick second you’re nine years old again.\n\nIt’s the old dragon’s tongue.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Let him pull it free.",
+                "passText": "He runs into the bathhouse. There are families sleeping on every mat.",
+                "bond": 0,
+                "nextScene": "track"
+              },
+              {
+                "id": "c1",
+                "label": "Take the silk to the shelter.",
+                "passText": "A girl recognizes the scales. “Does it still work?” ",
+                "bond": 0,
+                "nextScene": "sew"
+              }
+            ],
+            "needs": "!returned",
+            "entry": "!returned"
+          },
+          {
+            "id": "track",
+            "prompt": "A child has tied six bits of silk to six different dogs. “They find the houses where people used to feed them. I follow.”\n\nShe shows you a door with scratches on the inside.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Knock and wait for an answer.",
+                "passText": "Three knocks come back. The pump crew hears them too.",
+                "bond": 0,
+                "nextScene": "open",
+                "keep": [
+                  "found"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Mark the door with silk for the rescue crew.",
+                "passText": "A crowbar comes down. Light spills through the crack.",
+                "bond": 0,
+                "nextScene": "sew",
+                "keep": [
+                  "mark"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "open",
+            "prompt": "An old voice asks whether the dog is all right. The dog hears it and ruins a perfectly good door getting in.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Leave them together and follow the next dog.",
+                "passText": "Before dawn you have found two more occupied cellars and an extremely angry cat.",
+                "bond": 0,
+                "keep": [
+                  "pack"
+                ],
+                "nextScene": "line"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "sew",
+            "prompt": "You have just enough cloth to mend one thing. The stage dragon has a hole in its throat. The shelter curtains don’t quite meet.\n\n{echo}",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Mend the curtains.",
+                "passText": "An exhausted parent gets to cry in private. A little paper claw sticks out beneath the hem.",
+                "bond": 0,
+                "keep": [
+                  "privacy"
+                ],
+                "nextScene": "line"
+              },
+              {
+                "id": "c1",
+                "label": "Give the dragon its voice back.",
+                "passText": "The children put on a play in which a dog eats an earthquake. The whole shelter boos on cue.",
+                "bond": 0,
+                "keep": [
+                  "play"
+                ],
+                "nextScene": "line"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "model",
+            "prompt": "An old potter arrives to claim the child. He looks at Obito, then at the heap of clay, then at Obito again.\n\n“You owe me a roof.”\n\nObito’s mouth opens. The potter presses a lump of red clay into it before he can argue. “Hold that. I need my hands.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Find the old tile with the lettering.",
+                "passText": "{tile} Obito brushes it clean with his good sleeve.",
+                "bond": 0,
+                "nextScene": "tile"
+              },
+              {
+                "id": "c1",
+                "label": "Sit beside the child and start shaping tiles.",
+                "passText": "She rejects the first three. Obito gets his fourth one right and promptly ruins it by signing his name.",
+                "bond": 3,
+                "nextScene": "tile",
+                "keep": [
+                  "sign"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "tile",
+            "prompt": "“I’m opening a class,” says the potter. “For children who want to make something after school. What can you teach?”\n\nObito looks down at his hands. There’s clay in every crease.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“How to build a village with two ways out.”",
+                "passText": "His first pupils knock holes in every wall. The potter complains about the draught and signs up for a second term.",
+                "bond": 5,
+                "keep": [
+                  "school"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Ask him about shadows.”",
+                "passText": "The next time you pass, a rabbit as tall as the chimney is dancing on the kiln wall.",
+                "bond": 4,
+                "keep": [
+                  "giant"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "line",
+            "prompt": "At daybreak the shelter runs out of bowls. The potter brings a basket of cracked ones from the kiln. {tile}\n\nHe sees you turning it over. “The boy with the goggles. I used to chase him off with a stick.” He sits down on the basket. “I wish I hadn’t.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“He did break a lot of things.”",
+                "passText": "“Yes,” he says with feeling. “I’d just finished a set of twelve.” For the first time this morning he sounds like himself.",
+                "bond": 0,
+                "nextScene": "bowls",
+                "keep": [
+                  "twelve"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Show him the little mark the boy left in the clay.",
+                "passText": "The old man presses his own thumb beside it. “So small.”",
+                "bond": 0,
+                "nextScene": "bowls",
+                "keep": [
+                  "thumb"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "bowls",
+            "prompt": "The bowls leak. The soup is getting cold. A small girl suggests everybody drink straight from the ladle. The potter looks horrified.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Pair the bowls so the cracks don’t line up.",
+                "passText": "You get six good bowls. A girl holds the seventh pair together long enough for the potter to finish his breakfast.",
+                "bond": 0,
+                "keep": [
+                  "pairBowls"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Hand him the ladle first.",
+                "passText": "He makes a tremendous slurping sound. A line forms for a turn. Nobody manages to beat him.",
+                "bond": 0,
+                "keep": [
+                  "ladle"
+                ]
+              }
+            ],
+            "needs": "!returned"
           }
         ],
         "9": [
           {
-            "id": "story_opening",
-            "prompt": "The review board asks whether breaking formation for a captured teammate was justified. Your own conduct is under review too.",
+            "id": "story_bench",
+            "prompt": "Obito has been walking past the same bench for twenty minutes. Every time someone sits down he looks relieved.\n\n“You know when you’ve rehearsed something so many times that now even saying hello sounds weird?”",
             "choices": [
               {
-                "id": "look",
-                "label": "Answer the review board’s question about the split",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "“Are you trying to ask me out? Because I’d say yes.”",
+                "passText": "He sits on the arm of the bench and nearly tips it over.",
+                "bond": 0,
+                "nextScene": "ask",
+                "if": "date"
               },
               {
-                "id": "b",
-                "label": "Ask why no rescue team was assigned",
-                "passText": "The board requests the original orders before giving its verdict.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“Hello, Obito. There. Your turn.”",
+                "passText": "“Hello.” His shoulders come down an inch.",
+                "bond": 3,
+                "nextScene": "pal",
+                "keep": [
+                  "hello2"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Take the bench before somebody else does.",
+                "passText": "He sits as far away as the wood permits. Then a little nearer.",
+                "bond": 0,
+                "nextScene": "pal"
               }
-            ]
+            ],
+            "needs": "returned",
+            "entry": "returned"
           },
           {
-            "id": "story_follow",
-            "prompt": "The board reads the original order and asks who was still responsible for the captured teammate.",
+            "id": "ask",
+            "prompt": "“I like being around you. But sometimes I think people are nice to me because they thought I was gone.”\n\nHe looks straight at you. “What did you like about me before?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Submit the revised rescue protocol",
-                "passText": "The board adds a named rescue contact to the next dispatch.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "“You wanted the short kids to see the parade.”",
+                "passText": "“You remember the seats?” He’s smiling now.",
+                "bond": 0,
+                "nextScene": "walk",
+                "if": "date&reciprocal"
               },
               {
-                "id": "b",
-                "label": "Ask the board to hear every survivor",
-                "passText": "The board schedules the full squad before it issues a conclusion.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“I don’t really know.”",
+                "passText": "“Then let’s be friends. I want that to be enough.”",
+                "bond": 0,
+                "nextScene": "pal",
+                "keep": [
+                  "declined"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "“We could just sit here.”",
+                "passText": "“I’d rather keep this a friendship.” He offers half his roasted corn.",
+                "bond": 0,
+                "nextScene": "pal",
+                "if": "!reciprocal"
               }
-            ]
+            ],
+            "needs": "returned&date"
+          },
+          {
+            "id": "walk",
+            "prompt": "“One lap of the pond. Just us. And if it’s horrible we can go back to throwing things at each other.”\n\nHe wipes his hand twice on his trousers.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Offer your hand.",
+                "passText": "He takes it. You do three laps. Neither of you mentions the extra two.",
+                "bond": 7,
+                "keep": [
+                  "walked"
+                ],
+                "if": "date&reciprocal"
+              },
+              {
+                "id": "c1",
+                "label": "Race him to the last lantern instead.",
+                "passText": "He wins by a nose. You demand a second lap.",
+                "bond": 4,
+                "keep": [
+                  "race"
+                ]
+              }
+            ],
+            "needs": "returned&date&reciprocal"
+          },
+          {
+            "id": "pal",
+            "prompt": "“I used to think being Hokage meant there’d always be someone next to you.” He indicates the empty end of the bench. “What if they only sit there because it’s their job?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Put up a sign saying FREE SEAT.",
+                "passText": "The first taker is a man carrying a tuba.",
+                "bond": 0,
+                "nextScene": "crowded",
+                "keep": [
+                  "seat"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Then I’m quitting my job.” Stay where you are.",
+                "passText": "He gets up to buy corn. He leaves his goggles in your lap to keep his place.",
+                "bond": 6,
+                "keep": [
+                  "friendship"
+                ],
+                "nextScene": "lantern"
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "crowded",
+            "prompt": "The man offers a tune in exchange for his seat. Obito whispers, “Do you think he knows anything quiet?”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask for the loudest march he knows.",
+                "passText": "The entire bench vibrates halfway across the square.",
+                "bond": 4,
+                "keep": [
+                  "march"
+                ],
+                "nextScene": "lantern"
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "story_fair",
+            "prompt": "Somebody has entered Obito’s name in the lantern race. The paper boat is already halfway across the pond. A furious old woman is trying to catch it with a broom.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Wade in and catch it.",
+                "passText": "The hull is a strip of photographs folded shiny side in.",
+                "bond": 0,
+                "nextScene": "boat",
+                "keep": [
+                  "print"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Go to the judges before it wins.",
+                "passText": "“The winner gets a seat at the winter feast,” says the judge. “His entry fee was paid years ago.”",
+                "bond": 0,
+                "nextScene": "judge"
+              }
+            ],
+            "needs": "!returned",
+            "entry": "!returned"
+          },
+          {
+            "id": "boat",
+            "prompt": "The old woman takes the boat from you. “I promised him I’d stop him cheating.” Underneath is a little paddle driven by a twisted rubber band.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Hand over the evidence.",
+                "passText": "The judge turns the paddle. It sprays water into his eye.",
+                "bond": 0,
+                "nextScene": "judge",
+                "keep": [
+                  "paddle"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Let her wind it up one last time.",
+                "passText": "It shoots past the finish and sinks at her feet. She laughs so suddenly it frightens the ducks.",
+                "bond": 0,
+                "keep": [
+                  "duck"
+                ],
+                "nextScene": "wax"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "judge",
+            "prompt": "They offer you his place at the feast. The old woman looks at the empty chair beside the brazier. “He used to change seats between courses. Three desserts.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Keep the seat open to anyone who comes alone.",
+                "passText": "By midnight it has held eleven people and a sleeping dog.",
+                "bond": 0,
+                "keep": [
+                  "seat"
+                ],
+                "nextScene": "wax"
+              },
+              {
+                "id": "c1",
+                "label": "Try the trick.",
+                "passText": "You manage two desserts before the cook catches you. She wraps the third to take home.",
+                "bond": 0,
+                "keep": [
+                  "sweet"
+                ],
+                "nextScene": "wax"
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "lantern",
+            "prompt": "The lantern seller asks Obito to write a wish for the pond. He writes three words, scratches them out and writes the same three again.\n\n“If I put down ‘I become Hokage’ it’s going to sink. I’ve done that every year since I could spell it.”\n\nHe shows you this year’s wish. I GET OLD.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“How old?”",
+                "passText": "“Ancient. Thirty at least.” He thinks. “No, old enough to have to sit down halfway up the tower.”",
+                "bond": 4,
+                "nextScene": "old",
+                "keep": [
+                  "stairs"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Write your own wish beside it.",
+                "passText": "The paper lists to one side. He folds a little counterweight out of the corner.",
+                "bond": 0,
+                "nextScene": "old",
+                "keep": [
+                  "paper2"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "old",
+            "prompt": "The lantern bumps against a stone. Obito starts to reach for it and stops. A second lantern nudges it free.\n\n“You saw that, right? Independent witnesses are important when a wish comes true.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“I’ll testify at your thirtieth birthday.”",
+                "passText": "He makes you practise sounding surprised that he made it.",
+                "bond": 6,
+                "keep": [
+                  "birthday"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Watch until it’s out of sight.",
+                "passText": "He stays quiet for nearly a minute. Then he starts describing the moustache he’s going to grow.",
+                "bond": 3,
+                "keep": [
+                  "moustache"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "wax",
+            "prompt": "The old woman fishes a little tin out of her apron. Inside are the stubs of birthday candles. “He kept these here. Said if he used a fresh one every year he’d run out of wishes.”\n\nThere’s a dent in the wax where a small thumb pressed too hard.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask her what he wished for.",
+                "passText": "“He’d never say. But he always checked the mountain the morning after.”",
+                "bond": 0,
+                "nextScene": "float",
+                "keep": [
+                  "wish"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Offer to carry the tin home.",
+                "passText": "“No. I’m old. I get to keep a few things.” She gives you a single stub.",
+                "bond": 0,
+                "nextScene": "float",
+                "keep": [
+                  "stub"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "float",
+            "prompt": "A dozen lanterns are stuck in the reeds. The woman rolls her trousers up. For a moment she looks alarmingly like a boy about to cheat in a boat race.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Distract the judges.",
+                "passText": "Every last lantern gets a push. The woman maintains it was a highly localised breeze.",
+                "bond": 0,
+                "keep": [
+                  "wind"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Make her wait for the wind with you.",
+                "passText": "It takes most of the night. By dawn you know how Obito got banned from the fair twice in one afternoon.",
+                "bond": 0,
+                "keep": [
+                  "banned"
+                ]
+              }
+            ],
+            "needs": "!returned"
           }
         ],
         "10": [
           {
-            "id": "story_opening",
-            "prompt": "A new squad studies your account of Kannabi Bridge. One student asks why you kept a torn glove with the map.",
+            "id": "story_fifth",
+            "prompt": "The mountain has grown a face overnight. It’s crooked. It has goggles. It’s made of bedsheets stretched across scaffolding.\n\nObito stands beside you holding the end of a rope. “Before you say anything, I voted against the ears.”\n\n{hands}",
             "choices": [
               {
-                "id": "look",
-                "label": "Bring the glove to the squad’s drill",
-                "nextScene": "story_follow"
+                "id": "c0",
+                "label": "“How many children are up there?”",
+                "passText": "“Depends. Are you counting me?” He hands you the rope.",
+                "bond": 0,
+                "nextScene": "ladder"
               },
               {
-                "id": "b",
-                "label": "Let the students plan a rescue of their own",
-                "passText": "The students draw a second route on the map. Nobody is left to search alone.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "“Who voted for you?”",
+                "passText": "He pulls a charcoal ballot out of his pocket. It says THE ONE WHO COMES BACK.",
+                "bond": 0,
+                "nextScene": "vote",
+                "keep": [
+                  "voted"
+                ]
               }
-            ]
+            ],
+            "needs": "returned",
+            "entry": "returned"
           },
           {
-            "id": "story_follow",
-            "prompt": "A trainee asks why it matters who gave the signal. Obito’s decision can be explained without guessing what he felt.",
+            "id": "ladder",
+            "prompt": "Above you, a child in a paper hat is trying to undo a knot with her teeth. The whole face is about to sneeze itself off the cliff.",
             "choices": [
               {
-                "id": "a",
-                "label": "Let the trainee run the rescue handoff",
-                "passText": "The squad finishes with every runner accounted for.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 4
-                }
+                "id": "c0",
+                "label": "Give the rope slack. Let her climb down.",
+                "passText": "Obito catches her. The face collapses into an enormous white tent.",
+                "bond": 0,
+                "nextScene": "lower",
+                "keep": [
+                  "tent"
+                ]
               },
               {
-                "id": "b",
-                "label": "Leave the glove with the map and your statement",
-                "passText": "The training room keeps both the object and a verified account.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_obito_uchiha": 3
-                }
+                "id": "c1",
+                "label": "Climb up and teach her the knot.",
+                "passText": "From up here the audience looks impossibly small. Obito cups his hands to shout. “Can you see everybody?”",
+                "bond": 0,
+                "nextScene": "vote",
+                "keep": [
+                  "height"
+                ]
               }
-            ]
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "vote",
+            "prompt": "{pose}\n\nThe children want a speech. Obito takes a breath. “When I was little I wanted you all to look up and see me.” He stops. “That sounded better in my head.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“Tell them what you can see from up there.”",
+                "passText": "He names the people at the very back first. One by one they wave.",
+                "bond": 6,
+                "nextScene": "lower",
+                "keep": [
+                  "back"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Ask him what he’ll do about bedtime.",
+                "passText": "He breaks halfway through a solemn promise to inspect every bedroom personally.",
+                "bond": 5,
+                "nextScene": "lower",
+                "keep": [
+                  "bed"
+                ]
+              },
+              {
+                "id": "c2",
+                "label": "Give him the stage alone.",
+                "passText": "He talks for an hour. At the end he kneels down to hear a question. He stays down for every one after that.",
+                "bond": 4,
+                "keep": [
+                  "listen"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "lower",
+            "prompt": "A breeze lifts the sheet. For a moment every shadow underneath it wears the Hokage hat.\n\n“You know what I’m afraid of?” he asks. “One day I’ll have to pick who gets out first. And somebody will be last.”",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "“I’ll take the back. You take the front.”",
+                "passText": "“You always get the better end of the dragon.” He knots the cloth round his waist.",
+                "bond": 6,
+                "nextScene": "last",
+                "keep": [
+                  "tail2"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "“Then teach every kid here how to get somebody out.”",
+                "passText": "He calls the smallest child over. “Can you show me that knot?”",
+                "bond": 5,
+                "nextScene": "last",
+                "keep": [
+                  "teach"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "last",
+            "prompt": "The photographer asks everyone to stand still. {answer}\n\nObito sees a late arrival running down the steps. His foot is already off the platform.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Hold the shutter open.",
+                "passText": "The print shows a golden blur where he ought to be. At the very edge, perfectly clear, is a child being lifted high enough to see.",
+                "bond": 6,
+                "keep": [
+                  "blur"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Run with him.",
+                "passText": "The platform empties behind you. The photographer gets one perfect picture of an empty stage and sells it as a landscape.",
+                "bond": 5,
+                "keep": [
+                  "run"
+                ]
+              }
+            ],
+            "needs": "returned"
+          },
+          {
+            "id": "story_empty",
+            "prompt": "A child wearing round orange goggles walks onstage to play Obito. He plants his feet and declares he was never frightened of anything.\n\nThe audience stands. You stay seated. Under your chair a small hand has pushed a folded note. WAS HE REALLY LIKE THAT?",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Write back, “He was afraid of a bad review.”",
+                "passText": "The note comes back. WHAT’S A REVIEW?",
+                "bond": 0,
+                "nextScene": "note",
+                "keep": [
+                  "review"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Slip behind the curtain.",
+                "passText": "There are six more Obitos waiting for their turn. Each has a different idea of how a hero walks.",
+                "bond": 0,
+                "nextScene": "back"
+              },
+              {
+                "id": "c2",
+                "label": "Step outside before the last act.",
+                "passText": "The apprentice from the portrait booth is setting up a camera in the street.",
+                "bond": 0,
+                "nextScene": "exit"
+              }
+            ],
+            "needs": "!returned",
+            "entry": "!returned"
+          },
+          {
+            "id": "note",
+            "prompt": "You draw a peach stone. The child draws a whole peach. By the time the curtain falls you’ve drawn the entire dragon between you.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Show the actors.",
+                "passText": "The youngest wants to know who got to play the tail.",
+                "bond": 0,
+                "nextScene": "back",
+                "keep": [
+                  "tail3"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Fold the drawing into a ticket for next summer.",
+                "passText": "The child asks for another one. “My brother’s short. He can’t see from the back.”",
+                "bond": 0,
+                "nextScene": "exit",
+                "keep": [
+                  "ticket"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "back",
+            "prompt": "“They said we can’t do the funny bits,” the tallest boy says. “It would be disrespectful.”\n\n{echo}\n\nThe little one puts the goggles on upside down.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Give them permission to make a mess of it.",
+                "passText": "Seven boys charge through the curtain inside a single sheet.",
+                "bond": 0,
+                "nextScene": "again",
+                "keep": [
+                  "mess"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Let the youngest decide.",
+                "passText": "He takes off the goggles. He plays a boy trying to dry a fuse with his breath. Someone in the front row starts to cry.",
+                "bond": 0,
+                "keep": [
+                  "breath"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "again",
+            "prompt": "The dragon gets stuck halfway through the mouth of the paper Hokage. The audience is very quiet. A small voice behind you asks if it’s all right to laugh.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Start the booing.",
+                "passText": "The roof shakes. For the first time in years the theatre sells out a second night.",
+                "bond": 0,
+                "keep": [
+                  "boo"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Laugh until you have to go outside.",
+                "passText": "Somebody else takes up the noise. It follows you through the door.",
+                "bond": 0,
+                "nextScene": "exit",
+                "keep": [
+                  "laugh2"
+                ]
+              }
+            ],
+            "needs": "!returned"
+          },
+          {
+            "id": "exit",
+            "prompt": "{answer}\n\nThe apprentice holds up the old strip against the sky. “There’s a bit I never printed. Right at the edge.”\n\nA small boy in goggles has his back to the camera. He’s lifting a child above the crowd.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Ask for the whole picture, edges and all.",
+                "passText": "It hangs low enough for the shortest child in the theatre to see. In summer the frame gets sticky with peach juice.",
+                "bond": 0,
+                "keep": [
+                  "whole"
+                ]
+              },
+              {
+                "id": "c1",
+                "label": "Give the negative to the children.",
+                "passText": "Next year the play starts with a giant nose floating down the canal.",
+                "bond": 0,
+                "keep": [
+                  "circle"
+                ]
+              }
+            ],
+            "needs": "!returned"
           }
         ]
+      },
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 3,
+        "finale": "kannabi",
+        "events": {
+          "bridge": "kannabi",
+          "stoneSide": "kannabi_iwa"
+        },
+        "cast": {
+          "rin": "char_rin_nohara"
+        },
+        "conditions": {},
+        "art": {},
+        "fatal": [],
+        "courtThrough": 65,
+        "teenOnly": true,
+        "after": 7,
+        "lines": {
+          "hello": [
+            [
+              "enemy",
+              "His fingers go to his kunai. “Truce until we get the Third’s nose out of the river?”"
+            ],
+            [
+              "relative",
+              "“You’re family. You have to say it looks like him.”"
+            ],
+            [
+              "classmate",
+              "“If you tell the class, I’ll tell them you helped.”"
+            ],
+            [
+              "squadmate",
+              "“If Sensei asks, this counts as teamwork.”"
+            ],
+            [
+              "rival",
+              "“First one to get his nose wins.”"
+            ],
+            [
+              "friend",
+              "“Oh good. Somebody who knows how bad this can get.”"
+            ],
+            [
+              "met",
+              "“You remember me? Obito. Different goggles.”"
+            ],
+            [
+              "",
+              "“Obito Uchiha,” he pants. “I usually introduce myself before I ask people to grab a nose.”"
+            ]
+          ],
+          "face": [
+            [
+              "nose",
+              "There’s still a crescent of paste under your nail from saving the Third’s nose."
+            ],
+            [
+              "crown",
+              "He has patched the Hokage hat you tore out of the current."
+            ],
+            [
+              "",
+              "The paper face has dried into a permanent sneeze."
+            ]
+          ],
+          "light": [
+            [
+              "wolf",
+              "“You made a wolf with two fingers. How many fingers for a fire dragon?”"
+            ],
+            [
+              "",
+              "“I need your hands. Mine keep making rabbits.”"
+            ]
+          ],
+          "score": [
+            [
+              "clean",
+              "Your chalk print is still on his vest."
+            ],
+            [
+              "draw",
+              "He still insists a draw is half a victory."
+            ],
+            [
+              "",
+              "He has drawn a tiny trophy on his wrist."
+            ]
+          ],
+          "pose": [
+            [
+              "edge",
+              "He keeps the end of the bench free for latecomers."
+            ],
+            [
+              "silly",
+              "Everybody has been told to cross their eyes."
+            ],
+            [
+              "",
+              "The stool in the middle is empty."
+            ]
+          ],
+          "news": [
+            [
+              "bridge.friend",
+              "The span still stands. The boy they chose over it has a question."
+            ],
+            [
+              "bridge.home",
+              "The span fell. Obito came home."
+            ],
+            [
+              "stoneSide",
+              "Word crosses the border in a prisoner exchange."
+            ],
+            [
+              "",
+              "The fighting in Grass is over."
+            ]
+          ],
+          "loss": [
+            [
+              "bridge.stone",
+              "The bridge fell. Obito’s name came back without him."
+            ],
+            [
+              "stoneSide",
+              "On the other side of the border a family has set out incense."
+            ],
+            [
+              "",
+              "They say Obito died in Grass."
+            ]
+          ],
+          "echo": [
+            [
+              "honest",
+              "You told the audience whose hands made the flames."
+            ],
+            [
+              "shield",
+              "You once took a whole audience’s boos for him."
+            ],
+            [
+              "",
+              "You remember how long it took the applause to stop."
+            ]
+          ],
+          "answer": [
+            [
+              "seat",
+              "One seat is still warm from the last stranger who took it."
+            ],
+            [
+              "print",
+              "The crooked print has faded to the colour of tea."
+            ],
+            [
+              "",
+              "There is a little square of clean wood where the picture used to hang."
+            ]
+          ],
+          "hands": [
+            [
+              "walked",
+              "He holds his hand out in the space between you, just as he did on the way home."
+            ],
+            [
+              "",
+              "He pats the pavement beside him."
+            ]
+          ],
+          "badge": [
+            [
+              "usher",
+              "It still says USHER."
+            ],
+            [
+              "tin",
+              "Five crooked letters spell his name."
+            ],
+            [
+              "",
+              "Someone has scratched a fan into the tin."
+            ]
+          ],
+          "board": [
+            [
+              "bundle",
+              "The orange bundle is still there beneath the loose board."
+            ],
+            [
+              "lining",
+              "You remember sewing the badge into his clothes so it wouldn’t rattle."
+            ],
+            [
+              "",
+              "You remember the tin badge in his hand."
+            ]
+          ],
+          "tile": [
+            [
+              "class",
+              "It still says HOW TO BEAT SOMEBODY WHO THINKS THEY’RE FASTER."
+            ],
+            [
+              "",
+              "The old man has kept a tile with two chalky thumbprints on it."
+            ]
+          ]
+        }
       }
     }
   ],
-  "fights": {
-    "canon-obito_uchiha-7": {
-      "name": "Iwa ambush squad",
-      "rank": "A",
-      "spar": false,
-      "label": "Engage the Iwa ambush squad",
-      "win": "You hold your ground against Iwa ambush squad.",
-      "loss": "You fall back and regroup."
-    }
-  }
+  "fights": {}
 }

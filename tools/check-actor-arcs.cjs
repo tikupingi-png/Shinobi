@@ -71,8 +71,11 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
  for(let i=1;i<=10;i++){
   s.age=a.years[i-1]-s.by;
-  if(a.rules&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
-  if(a.rules&&i===10){assert(!api.accept(k+"-10",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kyuubi"));assert(ctx.CRISIS.past("kyuubi"));}
+  if(a.rules?.after===i){
+    assert(!api.accept(k+'-'+i,s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start('kannabi'));assert(ctx.CRISIS.past('kannabi'));
+  }
+  if(k==='canon-minato_namikaze'&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
+  if(k==='canon-minato_namikaze'&&i===10){assert(!api.accept(k+"-10",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kyuubi"));assert(ctx.CRISIS.past("kyuubi"));}
   const id=k+'-'+i,gate=api.accept(id,s);
   if(i>=a.eventFrom){assert(!gate.ok);assert.match(gate.reason,i===a.eventFrom?/historical event in year 61/:/^Complete .* first/);continue;} // told by crisis-kannabi.js
   assert(gate.ok,id+' '+gate.reason);
@@ -205,11 +208,26 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
   if(id==='canon-obito_uchiha-1'){
     const support=JSON.parse(JSON.stringify(s));
     support.team=null;
-    pick('dispatch',support);
-    assert(pick('confirm',support).completed);
-    assert(support.quests.flags.kannabiDispatch);
+    pick('c0',support);
+    pick('c1',support);
+    pick('c1',support);pick('c2',support);assert(pick('c1',support).completed);
+    assert(support.quests.stories[k].boat);
+    assert(!support.quests.flags.kannabiDispatch,'a childhood meeting cannot grant military orders');
   }
-  if(id==='canon-obito_uchiha-7'||id==='canon-tobirama_senju-10'){
+  if(id==='canon-obito_uchiha-7'){
+    for(const won of [true,false]){
+      const copy=JSON.parse(JSON.stringify(s)),actor=a.actorId;
+      copy.crisis.past.kannabi={end:won?'home':'stone'};
+      copy.ledger.status={};copy.ledger.flags['kannabi.obito_lost']=!won;
+      copy.saved={};copy.passed={};copy.killed={};
+      if(won)copy.saved[actor]=61;
+      else ctx.WLEDGER.setStatus(actor,'missing',{lost:1,until:79},copy);
+      assert.equal(current(copy).id,won?'story_ticket':'story_paper');
+      while(copy.quests.active[id])pick(current(copy).choices[0].id,copy);
+      assert.equal(copy.saved[actor]!=null,won);
+    }
+  }
+  if(id==='canon-tobirama_senju-10'){
     for(const won of [true,false]){
       const copy=JSON.parse(JSON.stringify(s));
       const battle=current(copy).choices.find(option=>option.battle);
