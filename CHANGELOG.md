@@ -1,3 +1,9 @@
+## v0.5.205 — An honest no
+- 🫘 Shisui's story is completely new. A boy who can start but can't stop lands in a barrel of mackerel. With one look he could make anybody want anything, so he collects honest "no"s, as beans in a jar.
+- 🌙 It ends in a new event (Year 69), the night above the Naka. Danzō's men are hunting him, and he thinks that there's no way out any more. Everybody who likes him can help him not to be alone that night. There are five endings.
+- 🏮 What happens to him, to his eye and to Danzō is remembered, also in the night of the Uchiha a year later.
+- 🐦 Two short stories afterwards.
+
 ## v0.5.204 — One step behind
 - 🦎 Hanzō's story is completely new. It begins with a man who mustn't sneeze in a spice market, and with the friend who holds his umbrella one step behind him. Then it's three steps, and then ten.
 - 🌂 It ends on the road in Year 50, seen from Amegakure's side. That side of the event is much bigger now: you stand behind Hanzō and can influence whether he opens the road, and what he takes home.

@@ -421,7 +421,7 @@
     if(s.crisis?.active)return 'Finish the historical event first.';
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
-    if(d.written.homeOnly&&x.away)return 'This story takes place in '+vname(d.written.home).replace(/gakure$/,'')+'.';
+    if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
       if(d.epilogue&&!x.event&&curYear(s)===61&&!s.arc?.done?.[d.written.finale])return 'Finish the historical event first.';
