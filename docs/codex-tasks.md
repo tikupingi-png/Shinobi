@@ -1,67 +1,32 @@
-# Tasks for Codex
+# Tasks for Codex (round 2)
 
-You are the second builder of this game. Claude is the lead: it reviews, tests, merges and releases your work.
-Do the first task whose status is **open** and whose start condition is met. When it is finished, go on to the next one. Stop when none is left.
+Round 1 (Tsunade, Uchiha crisis, Konoha Crush) is merged. Thank you. Read this whole file before you start.
 
-## The project
+## Ground rules
+- Start from the newest `claude/epic-faraday-eeyokp`. One new branch per task, pushed when done. No pull request, no push to `main` or to the `claude/` branch, no force-push.
+- Do not commit `index.html`. Never skip or weaken a test. Report real results in `docs/codex-reports/<task>.md`, under 300 words.
+- Claude is working on these right now, so do not edit them: `src/quests.js`, all `quests/*.json`, `src/story.js`, `src/crisis-kannabi.js`, `src/crisis-kyuubi.js`, `src/crisis-massacre.js`, `src/crisis-crush.js`, and the dating and marriage code (`src/family.js`, `src/romance*.js`, `src/relationships154mod.js`, `src/kin.js`, `src/social.js`, `src/cleanup.js`).
 
-A Naruto life-sim in plain JavaScript, without a framework. Year 0 is the founding of Konoha.
-- `src/*.js` and `src/*.css` are the source. `tools/bundle.py` puts them into one `index.html`.
-- Build: `bash tools/build.sh`. Never edit `index.html` by hand.
-- One test: `node -r ./tools/smoke-shim.js tools/<name>.js`. Some tests want the page as an argument: add `index.html`.
-- About 40 old tests already fail, and some fail at random. If a test fails, run it on the untouched branch before you blame your change.
-- Read first: `src/world-ledger.js` (who is alive, captive or missing, and relationships) and `docs/development-roadmap.md`.
+## Task 1: write four character stories as scripts (start now)
+Branch `codex/story-scripts`. Text only, no code. One file each, committed one by one, in this order:
+1. `docs/stories/tobirama.md` (ends with his last mission in the First War)
+2. `docs/stories/killer-b.md`
+3. `docs/stories/hanzo.md`
+4. `docs/stories/kitsuchi.md`
 
-## Rules
+Use the shape of `docs/tsunade-story.md`: 10 chapters, several scenes per chapter, every line of dialogue, every reply the player can pick, what each reply leads to, what the character remembers later, fights and checks, and the variants for the player's role. Claude builds them into the game.
 
-1. Start from the newest `claude/epic-faraday-eeyokp`, not from `main`. Work on a new branch `codex/<task-name>` and push only that one. Never push to `main` or to any `claude/` branch.
-2. Change only the files your task lists. Claude's agents are working in the others.
-3. Do not commit `index.html`. Do not change `CHANGELOG.md`, the version in `src/qol.js` or the roadmap. Claude does that at release.
-4. Never skip, weaken or delete a test to make it pass.
-5. Use the systems that exist: `WLEDGER` for people and relationships, `CRISIS` for big events, the quest code for stories. Do not build a second version of any of them.
-6. Dead, captive, missing or unborn people never appear. Strangers do not act as if they know the player. A famous enemy does not call out a genin they have never met.
-7. Text is short, plain and original. No filler, no copied manga lines, nothing from Boruto.
-8. Every mission plays differently. Do not reuse one scheme.
-9. Old saves do not matter. New saves must survive a reload without double rewards or rerolled results.
-10. Check on a phone width of 390 px: no sideways scrolling, buttons at least 40 px high, all five themes readable.
-11. If a fact about Naruto is uncertain, write it in your report. Do not guess.
+## Task 2: Pain's attack as a playable event (after task 1)
+Branch `codex/pain-crisis`. New files `src/crisis-pain.js` and `tools/smoke-crisis-pain.js`, built like `src/crisis-kyuubi.js`. Year 79. Put the year in one constant. For the one-line hookups in `src/story.js`, `src/game.js` and `tools/bundle.py`, write the exact lines into your report instead of editing; Claude adds them. Test with those lines applied locally.
+Canon shape: six Pains search Konoha for Naruto; Kakashi and others fall; Tsunade shields the village through Katsuyu; the village is destroyed; Naruto returns in Sage Mode; Hinata steps in; Naruto talks with Nagato, who gives his life to revive the dead. The player has a role that fits their life. The revived must not stay dead in the world memory. The event must be told exactly once.
 
-## Task 1: Tsunade's story
-
-- **Status:** open. **Start:** now. **Branch:** `codex/tsunade-story`
-- **Script:** `docs/tsunade-story.md`. It is on `main`: `git show origin/main:docs/tsunade-story.md`
-- **Files:** `quests/story-tsunade_senju.json` (new), `src/quests.js`, `src/quests.css`, `tools/check-tsunade-story.cjs` (new). Change the lists in existing quest tests only where a new, eleventh story makes them wrong.
-- **Example:** `quests/story-kitsuchi.json`, and `actorBooks`, `characterPacks`, `chronicleChapters` and `normalizePack` in `src/quests.js`.
-
-Build all 10 chapters with their real scene structure. Do not press them into the usual two scenes with two choices, and do not add the generic opening and closing scenes. Extend the quest code where it cannot do something the script needs, and leave the other ten stories as they are.
-
-Decisions already made:
-- No romance in this story. Leave out the "Mutual adult partner" column and every partner variant.
-- She stays only with at least four marked chapters. Leave out the three-mark shortcut.
-- Leave out the cases where Tsunade is already Hokage or already away before year 52. If she is not available, the chapter is closed and says why.
-- Dan and Nawaki are saved, or not, in the existing quests `SCD-W2-02` and `SCD-W2-01` in `quests/saveable-deaths.json`. Read the result, never repeat the rescue.
-- Chapter 4: use a cart road instead of tram rails.
-- If she stays, she must really stay in the game afterwards. `HX_AWAY` in `src/history.js` sends her away in year 52, so you may add one condition there.
-
-Done when a test proves: every scene can be reached, no path gets stuck, every lost fight and failed skill check leads on, all four Dan/Nawaki combinations show the right text, three marks are not enough and four are, and a reload before and after a fight changes nothing.
-
-## Task 2: The Uchiha crisis (year 70)
-
-- **Status:** open. **Start:** when `CHANGELOG.md` on `claude/epic-faraday-eeyokp` begins with v0.5.191 or later. **Branch:** `codex/uchiha-crisis`
-- **Files:** `src/crisis-massacre.js` (empty and already wired in), `tools/smoke-crisis-massacre.js` (new), and in `src/story.js` only the old `massacre` and `massacre_head` events, which this replaces.
-- **Example:** `src/crisis-kyuubi.js` and its test `tools/smoke-crisis.js`. The engine is explained at the top of `src/crisis.js`.
-
-A playable event in Konoha with several routes: the clan, the police, the ANBU, Shisui, Itachi, the council, or a normal shinobi who notices something. Canon happens unless the player changes it with real effort. If it was already prevented, for example by the flag `world.uchiha_accord` or `S.arc.prev[70]`, say so and do not run it. Keep the violence restrained and off-screen, above all where children are involved.
-
-## Task 3: The Konoha Crush
-
-- **Status:** open. **Start:** after task 2. **Branch:** `codex/konoha-crush`
-- **Files:** `src/crisis-crush.js` (empty and already wired in), `tools/smoke-crisis-crush.js` (new), and in `src/story.js` only the old `invasion` event, which this replaces.
-
-Same quality as task 2. Routes for different ranks: evacuation, the walls, the arena, the Hokage's roof, the hospital. The old event is in year 74, but the comment in the empty file says 75. Use 74 and mention it in your report. A Suna player should not fight for Konoha automatically; if the engine only supports one village, write that down as a limit.
-
-## When a task is finished
-
-1. Build, then run your new test and every quest, crisis and story test.
-2. Write `docs/codex-reports/<task-name>.md` on your branch, one page at most: what works, what is missing, which files you changed, which tests you ran with their real results, and what you are unsure about.
-3. Push your branch and tell the user its name. Do not merge it.
+## What the owner wants from every story and event
+- "A real playable anime": real conversations, a real storyline. You meet the person, a relationship grows, they remember what you said and did and bring it up years later.
+- The old stories are office errands (which time goes on the board, which report to sign). That is exactly what is wrong. No clicking and hoping: choices follow from the scene, show who you are, and have visible results.
+- Every chapter unique in shape: talk, spar, chase, stealth, siege, funeral, dinner, rescue, betrayal... never one template with swapped names. No filler.
+- About 10 chapters per character, 5-10 minutes each: several scenes with back-and-forth dialogue. The end is the character's own turning point (Minato: the Nine-Tails night), not "they teach you a technique". Techniques may be learned on the way.
+- Role depends on the player's life: classmate, student, squadmate, friend, rival, enemy, by age, village, rank and earlier history. Never treat a stranger as a friend; first meetings are first meetings.
+- Close to canon. Fate can change, but it is hard and earned. Dead or unavailable people never appear alive (WLEDGER).
+- Romance is possible but optional, and the character can say no. Teens only with teens of about the same age, and innocent: a crush, a walk, a date, holding hands, at most a kiss. Never anything sexual with or about anyone under 18, and never an adult with a minor. Adults: romantic, fade to black, never explicit. Respect existing marriages.
+- Tone sample the owner liked: Minato sits on the training post eating a sandwich he clearly made himself. "You were watching my feet, not my hands. Nobody does that." Replies: "Your feet moved before you decided." / "I was looking for a way to beat you." / "Honestly? I was looking at the sandwich."
+- Plain, vivid English, short lines, humour and warmth. Works at 390px width in all five themes.
