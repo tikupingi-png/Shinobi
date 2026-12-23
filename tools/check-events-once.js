@@ -43,7 +43,7 @@ life(69,'kiri',{prep:()=>ev("stSave('char_shisui_uchiha')")});assert(!/Shisui/.t
 // No second telling as a rescue quest or an old one-screen event.
 const packs=fs.readdirSync(path.join(APP,'quests')).filter(f=>f.endsWith('.json')).map(f=>JSON.parse(fs.readFileSync(path.join(APP,'quests',f),'utf8')));
 const all=[];(function walk(o){if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if(o.id&&(o.steps||o.scenes)&&o.title)all.push(o);Object.values(o).forEach(walk);}})(packs);assert(all.length>100);
-const key={62:['char_minato_namikaze','char_kushina_uzumaki'],70:['char_fugaku_uchiha','char_mikoto_uchiha','char_izumi_uchiha'],75:['char_hiruzen_sarutobi']};
+const key={62:['char_minato_namikaze','char_kushina_uzumaki'],69:['char_shisui_uchiha'],70:['char_fugaku_uchiha','char_mikoto_uchiha','char_izumi_uchiha'],75:['char_hiruzen_sarutobi']};
 for(const q of all)for(const y in key)if(q.canonDeathYear==y)assert(!(q.targetNpcIds||[]).some(id=>key[y].includes(id)),q.id+' tells year '+y+' again');
 for(const id of ['massacre_night','kyuubi','invasion'])assert.equal(ev("ST_EV.filter(e=>e.id==='"+id+"').length"),1);
 assert(!/modal|stModal/.test(ev("ST_EV.filter(e=>['massacre_night','kyuubi','invasion'].includes(e.id)).map(e=>String(e.run)).join()")));

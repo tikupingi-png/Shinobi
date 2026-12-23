@@ -93,51 +93,41 @@ function startServer() {
     });
     assert.strictEqual(s1.missingFallback, 0, 'All 7 timeline packs must load cleanly over HTTP');
     assert.ok(s1.totalQuests >= 20, 'Expected >= 20 loaded quests, got ' + s1.totalQuests);
-    assert.ok(reqLog.some(p => p.includes('/quests/arcs-shisui.json')), 'Expected HTTP fetch of quests/arcs-shisui.json');
+    assert.ok(reqLog.some(p => p.includes('/quests/story-shisui_uchiha.json')), 'Expected HTTP fetch of quests/story-shisui_uchiha.json');
     assert.ok(reqLog.some(p => p.includes('/quests/pinnacles.json')), 'Expected HTTP fetch of quests/pinnacles.json');
     assert.ok(reqLog.some(p => p.includes('/quests/board.json')), 'Expected HTTP fetch of quests/board.json');
     console.log('Suite 1 (Init, Legacy Migration & HTTP Lazy Packs): OK (' + s1.totalQuests + ' quests loaded)');
 
-    // Suite 2: Full playable Shisui 10-step Arc + AWK-01 Sharingan Awakening
+    // Suite 2: Full playable Shisui book + AWK-01 Sharingan Awakening
     const s2 = await page.evaluate(() => {
       const G = window.ShinobiLife;
       const Q = G.quests;
       const S = G.state();
-      S.age = 13; // Year 71 (mass era)
+      S.by = 52; S.rank = 'genin';
       delete S.kg.kg_sharingan;
 
-      const steps = [
-        ['ARC-SHS-01', ['chalk_hit']],
-        ['ARC-SHS-02', ['flank_with_itachi']],
-        ['ARC-SHS-03', ['first_kill_awk', '1C_crimson_flicker']],
-        ['ARC-SHS-04', ['swear_peace']],
-        ['ARC-SHS-05', ['flip_moderates']],
-        ['ARC-SHS-06', ['back_shisui_and_expose']],
-        ['ARC-SHS-07', ['intercept_danzo']],
-        ['ARC-SHS-08', ['hide_shisui_alive']],
-        ['ARC-SHS-09', ['rally_for_dawn']],
-        ['ARC-SHS-10', ['crimson_dawn_peace']]
-      ];
+      const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'canon-shisui_uchiha-' + n); // the tenth is the event of year 69
 
       let awkProse = '';
       let sharinganAfterAwk = 0;
-      for (const [qid, choices] of steps) {
+      for (const qid of steps) {
+        const def = Q.getQuest(qid);
+        S.age = def.yearMin - S.by;
         const acc = Q.accept(qid, S);
         if (!acc.ok) throw new Error('Failed to accept ' + qid + ': ' + acc.reason);
-        for (const cid of choices) {
-          const res = Q.choose(qid, cid, S);
-          if (!res.ok) throw new Error('Failed choice ' + qid + ':' + cid + ': ' + res.reason);
-          if (cid === 'first_kill_awk') {
-            awkProse = res.awakening ? res.awakening.prose : '';
-            sharinganAfterAwk = S.kg.kg_sharingan ? S.kg.kg_sharingan.stage : 0;
-          }
+        for (let n = 0, done = false; !done; n++) {
+          if (n > 12) throw new Error(qid + ' does not end');
+          const choices = Q.liveScene(def, S.quests.active[qid], S).choices.filter(c => !c.battle);
+          const awk = choices.find(c => c.triggersAwakening), res = Q.choose(qid, (awk || choices[0]).id, S);
+          if (!res.ok) throw new Error('Failed choice in ' + qid + ': ' + res.reason);
+          if (awk) { awkProse = res.narrative; sharinganAfterAwk = S.kg.kg_sharingan ? S.kg.kg_sharingan.stage : 0; }
+          done = res.completed;
         }
       }
       return {
         awkProse,
         sharinganAfterAwk,
-        completed: !!S.quests.flags['arc.shisui.completed'],
-        techUnlocked: !!S.learned.shisui_crow_legacy,
+        completed: steps.every(id => S.quests.resolved[id] && S.quests.resolved[id].status === 'completed'),
         qc: S.qCredits,
         shisuiBond: S.npc.char_shisui_uchiha ? S.npc.char_shisui_uchiha.rel : 0,
         resolvedCount: Object.keys(S.quests.resolved).length
@@ -145,11 +135,10 @@ function startServer() {
     });
     assert.ok(s2.awkProse.includes('thousands of small animals crawling behind your eyes'), 'AWK-01 sensory prose must include Tiku exact hook');
     assert.strictEqual(s2.sharinganAfterAwk, 1, 'AWK-01 must awaken 1-Tomoe Sharingan on unawakened Uchiha');
-    assert.strictEqual(s2.completed, true, 'Shisui 10-step arc must complete');
-    assert.strictEqual(s2.techUnlocked, true, 'Shisui arc completion must unlock shisui_crow_legacy');
+    assert.strictEqual(s2.completed, true, 'Shisui book must complete');
     assert.ok(s2.qc >= 50, 'Expected >= 50 QC from full Shisui arc, got ' + s2.qc);
     assert.ok(s2.shisuiBond >= 80, 'Expected high Shisui bond, got ' + s2.shisuiBond);
-    console.log('Suite 2 (Shisui 10-step Arc + AWK-01 Sharingan Awakening): OK (QC=' + s2.qc + ', Shisui bond=' + s2.shisuiBond + ')');
+    console.log('Suite 2 (Shisui book + AWK-01 Sharingan Awakening): OK (QC=' + s2.qc + ', Shisui bond=' + s2.shisuiBond + ')');
 
     // Suite 3: Pinnacle Technique Trials (PTQ-01 Flying Thunder God + PTQ-07 Totsuka Blade)
     const s3 = await page.evaluate(() => {
@@ -207,28 +196,28 @@ function startServer() {
     const s5 = await page.evaluate(() => {
       const G = window.ShinobiLife;
       const Q = G.quests;
-      G.newLife({ name: 'TestGuard', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 58 });
+      G.newLife({ name: 'TestGuard', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 52 });
       const S = G.state();
       S.age = 12;
 
       // 5a: NPC death archives active quest cleanly
-      Q.accept('ARC-SHS-01', S);
+      Q.accept('canon-shisui_uchiha-1', S);
       S.npc.char_shisui_uchiha = { rel: 20, alive: false, met: true };
       const resDead = Q.checkSoftlocks(S);
       const activeAfterDead = Object.keys(S.quests.active).length;
 
       // 5b: Era shift archives active quest cleanly
       S.npc.char_shisui_uchiha.alive = true;
-      delete S.quests.resolved['ARC-SHS-01'];
-      Q.accept('ARC-SHS-01', S);
-      S.age = 30; // Year 88 > yearMax 74 + 5
+      delete S.quests.resolved['canon-shisui_uchiha-1'];
+      Q.accept('canon-shisui_uchiha-1', S);
+      S.age = 30; // Year 82 > yearMax 68 + 5
       const resEra = Q.checkSoftlocks(S);
       const activeAfterEra = Object.keys(S.quests.active).length;
 
       // 5c: Rogue defection closes requiresLoyal quest cleanly
       S.age = 12;
-      delete S.quests.resolved['ARC-SHS-01'];
-      Q.accept('ARC-SHS-01', S);
+      delete S.quests.resolved['canon-shisui_uchiha-1'];
+      Q.accept('canon-shisui_uchiha-1', S);
       S.rogue = true;
       const resRogue = Q.checkSoftlocks(S);
       const activeAfterRogue = Object.keys(S.quests.active).length;
@@ -238,7 +227,7 @@ function startServer() {
       S.quests.lastModalYear = null;
       S.quests.pendingBeats = [];
       const b1 = Q.queueStoryBeat('MASS-001', S);
-      const b2 = Q.queueStoryBeat('ARC-SHS-01', S);
+      const b2 = Q.queueStoryBeat('canon-shisui_uchiha-1', S);
 
       // 5e: Active slot cap enforcement (board cap = 3)
       Q.accept('job_acad_01', S);
@@ -272,12 +261,12 @@ function startServer() {
     await page.evaluate(async () => {
       const G = window.ShinobiLife;
       const Q = G.quests;
-      G.newLife({ name: 'Kaito', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 58 });
+      G.newLife({ name: 'Kaito', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 52 });
       const S = G.state();
       S.age = 12; S.level = 26;
       S.stats.speed = 45; S.stats.intelligence = 45; S.stats.genjutsu = 48; S.stats.chakra = 45;
       await Q.loadAllForCurrentEra(S);
-      Q.accept('ARC-SHS-01', S);
+      Q.accept('canon-shisui_uchiha-1', S);
       // Close any open modal before testing header tap
       const m = document.getElementById('modal');
       if (m) m.classList.remove('on');

@@ -5,7 +5,7 @@
 (function(){
   var Q_VER = 2;
   // Consequence stories: authored follow-ups that exist only when a recorded world fact calls for them.
-  const retired=id=>!/^AFT-/.test(id)&&!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|1[01])$/.test(id.slice(k.length+1)));
+  const retired=id=>!/^AFT-/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|1[01])$/.test(id.slice(k.length+1)));
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -13,11 +13,11 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
-  const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
-    arcs_shisui:'quests/arcs-shisui.json',extended_family:'quests/extended-family.json'
+    extended_family:'quests/extended-family.json'
   };
   var PACK_CACHE = {};
   var PACK_INFLIGHT = {};
@@ -57,29 +57,8 @@
     }
   }
 
-  function reconcileLegacy(s,q){
-    const id='char_shisui_uchiha', f=q.flags;
-    if(f['arc.shisui.shisui_alive']!==false)return;
-    const year=q.resolved['ARC-SHS-08']?.year??((s.by??62)+(s.age||0));
-    const npc=((s.npc??={})[id]??={});
-    npc.alive=false;npc.dead=1;f['dead.'+id]=true;
-    (s.passed??={})[id]??=year;
-    if(s.saved)delete s.saved[id];
-    for(const key of ['ARC-SHS-09','ARC-SHS-10']){
-      delete q.active[key];
-      q.pendingBeats=q.pendingBeats.filter(x=>x!==key);
-    }
-    if(!f['arc.shisui.eye_entrusted']||q.claimedRewards.shisuiLeftEye)return;
-    const jar=((s.ey??={}).jar??=[]);
-    if(!jar.some(j=>j.source==='ARC-SHS-08'||(j.cid===id&&j.mkSet==='shisui'&&j.side==='L'))){
-      jar.push({source:'ARC-SHS-08',cid:id,from:'Shisui Uchiha',side:'L',kg:'kg_sharingan',
-        kgs:['kg_sharingan','kg_mangekyo_sharingan'],mkSet:'shisui',mkAb:['koto_subtle'],stage:3,lv:1,y:year});
-      q.consequences.push({year,age:s.age,questId:'ARC-SHS-08',text:'Shisui’s left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.'});
-    }
-    q.claimedRewards.shisuiLeftEye=true;
-  }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-itachi_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha'];
@@ -128,7 +107,6 @@
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
     clearFalseBlame(s);
-    reconcileLegacy(s,q);
     settleEventChapters(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
@@ -219,70 +197,6 @@
     }
     return 'Learn from a formula master (70 bond, or 40 with your instructor). Leaf clearance requires 75 standing plus either 10 war merit, 50 merit, or 60 Hokage bond as a special jōnin, jōnin or ANBU.';
   }
-  // Adapt the saved arc without renumbering scenes, flags or completion IDs.
-  function adaptHistory(d){
-    if(!d||!/^ARC-SHS-\d\d$/.test(d.id)||d.historyV2)return d;
-    const step=Number(d.id.slice(-2)),scene=d.scenes[0];
-    const friend='char_shisui_uchiha',ally='char_itachi_uchiha';
-    const bonded=(id,n)=>({path:'$actor.'+id+'.bond',gte:n});
-    const knows=id=>({path:'$actor.'+id+'.met',eq:true});
-    d.historyV2=true;
-    d.village='village_konoha';
-    d.yearMin=Math.max(d.yearMin,[0,62,62,63,63,65,66,67,67,68,69][step]);
-    d.yearMax=70;
-    const born=step>=9?57:52;
-    d.targetAge=[d.yearMin-born,(step>=9?70:69)-born];
-    if([3,5].includes(step)){
-      d.when={after:{id:d.requiresQuest,min:1}};
-      d.waitReason='Let one year pass after the previous chapter.';
-    }
-    if([2,8,9].includes(step))for(const actor of d.actors)actor.required=true;
-    const lead=step===2||step>=9?ally:friend;
-    const intro=(when,txt)=>({when,set:{prompt:txt+' '+scene.prompt}});
-    scene.variants=[...(scene.variants||[]), // family first
-      intro(bonded(lead,50),'Your friend gives you the signal you agreed on.'),
-      intro({path:'$actor.'+lead+'.classmate',eq:true},'A familiar Academy hand sign brings you back to your first class together.'),
-      intro(knows(lead),'You recognize each other immediately.')
-    ];
-    if(step===1){
-      const original=scene.choices.find(c=>c.id==='chalk_hit');
-      if(original){
-        scene.choices.unshift({id:'challenge',label:'Accept a training duel',nextScene:'spar_win',lossScene:'spar_loss',
-          battle:{name:'Shisui Uchiha',rank:'C',spar:true,win:original.passText,loss:original.failText}});
-        for(const won of [true,false]){
-          d.scenes.push({id:won?'spar_win':'spar_loss',prompt:won?'You took the point. How will you finish practice?':'You missed the landing. What do you work on next?',choices:[
-            {id:'practice',label:'Repeat the footwork together',passText:'The next exchange is slower. You can finally read the landing.',relDelta:{[friend]:won?20:13},flags:{'arc.shisui.training':true},rewards:won?original.rewards:{xp:110,qc:1}},
-            {id:'review',label:'Trade notes on the feint',passText:'Your partner points out a tell in your stance. You return the favor.',relDelta:{[friend]:won?16:18},flags:{'arc.shisui.review':true},rewards:{xp:150,qc:2}}
-          ]});
-        }
-      }
-    }
-    if(step===7){
-      const save=scene.choices.find(c=>c.id==='intercept_danzo');
-      if(save)save.failFlags={'arc.shisui.saved_shisui':false,'arc.shisui.shisui_poisoned':true};
-    }
-    if(step===10){
-      for(const c of scene.choices){
-        if(c.id==='shadow_guardian')c.requiresFlag='arc.shisui.eye_entrusted';
-        if(c.id==='crimson_dawn_peace'){
-          c.failFlags={'arc.shisui.completed':true,'arc.shisui.partial':true};
-          c.variants=[{when:{all:[bonded(ally,40),{flag:'arc.shisui.hokage_writ'}]},set:{check:{stat:'intelligence',dc:19}}}];
-        }
-      }
-    }
-    if(step>=3){
-      // A settled dispute ends the crisis track, including on an already-open chapter.
-      const peace={any:[{path:'arc.f.uchihaSafe',in:[true,1]},{path:'arc.prev.70',in:[true,1]},{flag:'world.uchiha_accord'}]};
-      d.prerequisites={...d.prerequisites,worldLedgerNot:[...(d.prerequisites?.worldLedgerNot||[]),'arc.shisui.peace_epilogue']};
-      for(const sc of d.scenes){
-        sc.variants=[{when:peace,set:{prompt:'Council minutes confirm the settlement. The patrols have stood down. What should the district remember?',choices:[
-          {id:'open_record',label:'Publish the agreement',passText:'The terms are read aloud in the market. Families return home.',flags:{'arc.shisui.peace_epilogue':true},rewards:{rep:6,qc:5,xp:220}},
-          {id:'private_record',label:'Keep the witnesses anonymous',passText:'The public copy protects everyone who spoke in confidence.',flags:{'arc.shisui.peace_epilogue':true},rewards:{qc:7,xp:240}}
-        ]}},...(sc.variants||[])];
-      }
-    }
-    return d;
-  }
   // Combat owns the modal until its results and any post-fight choices close.
   // Commit the quest result immediately so reloading cannot replay combat XP.
   let storyFight = null;
@@ -344,7 +258,7 @@
         });
       }
     }
-    return adaptHistory(q);
+    return q;
   }
 
   function syncBridgeFromCache(){
@@ -567,15 +481,14 @@
     questIndex=null;
     if(key==='extended_family')return {...data,quests:[]};
     if(data?._fallback)return data;
-    const sh=key==='arcs_shisui';
-    if(!sh&&!Object.hasOwn(actorBooks,key))return {quests:[]};
-    if(!sh){
+    if(!Object.hasOwn(actorBooks,key))return {quests:[]};
+    {
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
-      data={quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
+      data={awakenings:data.awakenings,quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
-    if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
+    if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==key+'-'+(i+1)))return {quests:[]};
     data={...data,quests:rows.map(normalizeQuestDef)};
     return data;
   }
@@ -585,7 +498,6 @@
     for(const key of Object.keys(actorBooks)){
       if(actorBooks[key].includes(tl)||Object.keys(s?.quests?.active||{}).some(id=>id.startsWith(key+'-')))keys.push(key);
     }
-    if(tl === 'mass'||Object.keys(s?.quests?.active||{}).some(k=>k.startsWith('ARC-SHS-'))) keys.push('arcs_shisui');
     return Promise.all(keys.map(loadPack)).then(function(packs){
       return { timeline: tl, loaded: keys, count: allQuests().length };
     });
@@ -700,7 +612,6 @@
   }
 
   function chapterActor(def){
-    if(def.arcId==='shisui')return def.step>8?'char_itachi_uchiha':'char_shisui_uchiha';
     return def.storyActor||def.portrait;
   }
 
@@ -712,9 +623,8 @@
     if(def.clan&&def.clan!==s.clan)return 'Requires the '+questClanName(def.clan)+' clan.';
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
-    const isSH=def.arcId==='shisui', who=isSH?chapterActor(def):def.storyActor;
+    const who=def.storyActor;
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
-    if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
     const n=actorInfo(who,s);
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
@@ -729,7 +639,7 @@
     const entryLock=arcEntryReason(def,s,act);
     if(entryLock)return entryLock;
     if((def.yearMin>y&&!(act?.startedYear<=y))||def.minAge>s.age)return 'Too early for this chapter.';
-    if((isSH||who==='char_fugaku_uchiha')&&(s.arc?.prev?.[70]||s.arc?.f?.uchihaSafe||s.quests?.flags?.['world.uchiha_accord']))return 'The conflict was prevented.';
+    if(who==='char_fugaku_uchiha'&&(s.arc?.prev?.[70]||s.arc?.f?.uchihaSafe||s.quests?.flags?.['world.uchiha_accord']))return 'The conflict was prevented.';
     if(def.war&&['prevented','peace','ended'].includes(s.wars?.[def.war]?.out))return 'This war is over.';
     if(def.storyActor&&def.storyActor==='char_obito_uchiha'){
       const team=s.team?.sensei?.id==='char_minato_namikaze'||s.team?.mates?.some?.(m=>m.id===who);
@@ -814,18 +724,6 @@
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
     if(def.written)return writtenScene(def,act,s,base);
-    if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
-      const saved=s.quests?.awakenings?.['AWK-01'];
-      const kg=saved?.mode==='bloodline'&&saved.kgKey&&s.kg?.[saved.kgKey]?saved.name:null;
-      const takeCover={id:'cover_shisui',label:'Cover Shisui while the squad regroups',passText:'You give the squad time to regroup behind the cedar line.',rewards:{qc:5,xp:300},flags:{'arc.shisui.awk_branch':'cover'}};
-      const withdraw={id:'rally_team',label:'Return to the agreed rally point',passText:'The squad returns to the rally point together and calls the roll.',rewards:{qc:4,xp:260},flags:{'arc.shisui.awk_branch':'rally'}};
-      const bloodline=kg?{id:'use_inheritance',label:'Use '+kg+' to support the squad',passText:'Shisui takes your signal and brings the squad through the opening.',rewards:{qc:6,xp:340},flags:{'arc.shisui.awk_branch':'inherited'}}:null;
-      base={...base,prompt:kg?'Shisui waits for your signal as your bloodline responds. Choose how to support the squad.':'Shisui points out a clear way back to the rally point. How will you help the squad regroup?',choices:[...(bloodline?[bloodline]:[]),takeCover,withdraw]};
-    }
-    if(base.id==='shs03_awakened_counter'&&naturalSharingan(s)&&/evolved|already/.test(s.quests?.awakenings?.['AWK-01']?.mode||''))
-      base={...base,prompt:'Your eyes follow every motion in the glade. “You take the captain!” Shisui calls from your right. How do you counter?'};
-    if(base.id==='shs03_ambush'&&hasSharingan(s))
-      base={...base,choices:base.choices.map(c=>c.triggersAwakening?{...c,passText:'Your blade strikes home. You had seen the opening before there was one.'}:c)};
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -1087,17 +985,17 @@
   // Any Sharingan or an eye that grew out of one: there is nothing left to awaken.
   function hasSharingan(s){return !!(s.kg?.kg_sharingan?.stage||['kg_mangekyo_sharingan','kg_eternal_mangekyo_sharingan','kg_rinnegan','kg_rinne_sharingan'].some(k=>s.kg?.[k]));}
 
-  function triggerAwakening(awkId,questId,s,{repair=false}={}){
+  function triggerAwakening(awkId,questId,s){
     s=s||S;
     const q=ensureQuests(s);
     if(!getAwakeningDef(awkId)||!q||awkId!=='AWK-01')return null;
     const previous=q.awakenings[awkId];
-    if(previous&&(!repair||previous.mode!=='non_clan'))return null;
+    if(previous)return null;
     const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
     s.kg=s.kg||{};
     let outcome={id:awkId,mode:'non_clan',name:'Combat-Sharpened Reflexes',
-      prose:'You settle your footing and focus on getting everyone to cover.',
-      reaction:'Shisui signals you toward the clear path.',
+      prose:'You’re still on your feet. You hadn’t expected that.',
+      reaction:'Shisui’s looking at your hands, not at your face.',
       effectText:'+3 Speed and +3 Taijutsu'};
     if(naturalSharingan(s)){
       const current=s.kg.kg_sharingan;
@@ -1110,27 +1008,25 @@
         Object.assign(outcome,{name:'Sharingan (2-Tomoe)',title:'YOUR SHARINGAN GROWS',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
       }else{
         Object.assign(outcome,{name:'You see it coming',title:'YOUR EYES',mode:'already_owned_bonus',effectText:'+3 Genjutsu and +3 Speed'});
-        if(!repair){
-          s.stats.genjutsu=(s.stats.genjutsu||10)+3;
-          s.stats.speed=(s.stats.speed||10)+3;
-        }
+        s.stats.genjutsu=(s.stats.genjutsu||10)+3;
+        s.stats.speed=(s.stats.speed||10)+3;
       }
-      outcome.prose='Your Sharingan catches the movement at the edge of the clearing.';
-      outcome.reaction='Shisui sees your eyes and leaves the next signal to you.';
+      outcome.prose='The snow in the air is standing still. You could count the flakes.';
+      outcome.reaction='Shisui knows what that costs. He’s the only one in the room who does.';
     }else{
       const bloodline=battleBloodline(s);
       if(bloodline){
-        if(s===S&&typeof awaken==='function')awaken(bloodline,'Under pressure in the Cedar Glade,');
+        if(s===S&&typeof awaken==='function')awaken(bloodline,'In the snowed-in inn, with a knife at your throat,');
         if(!s.kg[bloodline])s.kg[bloodline]={stage:0,mastery:0};
         const name=D.kgs[bloodline].name;
         outcome={...outcome,mode:'bloodline',name,kgKey:bloodline,
           prose:'Your inherited '+name+' responds under pressure.',
-          reaction:'Shisui adjusts the formation to give you room to use it.',
+          reaction:'Shisui steps back to give you room.',
           effectText:name+' awakened.'};
-      }else if(!repair){
+      }else{
         s.stats.speed=(s.stats.speed||10)+3;
         s.stats.taijutsu=(s.stats.taijutsu||10)+3;
-      }else return null;
+      }
     }
     q.awakenings[awkId]={year,age:s.age||0,questId,...outcome};
     q.consequences.push({year,age:s.age||0,questId,text:outcome.effectText});
@@ -1257,14 +1153,13 @@
       (s.saved??={})[id]=y;
     }
     if(flagsToSet?.['world.bridge_rescue']){((s.arc??={}).f??={}).obitoSaved=1;rememberSurvivor('char_obito_uchiha');}
-    if(flagsToSet?.['arc.shisui.shisui_alive'])rememberSurvivor('char_shisui_uchiha');
     if(flagsToSet?.['world.uchiha_accord']){
       ['char_fugaku_uchiha','char_shisui_uchiha','char_mikoto_uchiha'].forEach(rememberSurvivor);
       s.arc=s.arc||{};s.arc.prev=s.arc.prev||{};s.arc.prev[70]=1;
       s.arc.f=s.arc.f||{};s.arc.f.uchihaSafe=1;
     }
     if(ch.relDelta) applyRelDeltas(ch.relDelta, s);
-    if(ch.markNpcDead && !flagsToSet?.['arc.shisui.eye_entrusted']){
+    if(ch.markNpcDead){
       if(!s.npc) s.npc = {};
       if(!s.npc[ch.markNpcDead]) s.npc[ch.markNpcDead] = { rel: 0, alive: false, met: true };
       else s.npc[ch.markNpcDead].alive = false;
@@ -1279,11 +1174,6 @@
       q.consequences.push({ year: y, age: s.age || 0, questId: questId, text: ch.markNpcDead.replace(/^char_/, '').replace(/_/g, ' ') + ' fell during ' + def.title + '.' });
     }
 
-    if(flagsToSet?.['arc.shisui.eye_entrusted']){
-      reconcileLegacy(s,q);
-      if(typeof window!=='undefined'&&window.WLEDGER?.recordDeath&&s===S)
-        window.WLEDGER.recordDeath('char_shisui_uchiha',{cause:'quest_outcome',questId,year:y,...storyDeath('char_shisui_uchiha')});
-    }
     var awkRes = null;
     if(ch.triggersAwakening){
       awkRes = triggerAwakening(ch.triggersAwakening, questId, s);
@@ -1310,9 +1200,6 @@
 
     var narrative = passed ? (ch.passText || '') : (ch.failText || ch.passText || '');
     var completed = false;
-    if(ch.triggersAwakening==='AWK-01'&&!naturalSharingan(s))
-      narrative=awkRes?.mode==='bloodline'?'Your own bloodline answers as the squad regroups.':'You steady your footing and signal Shisui to regroup.';
-    if(flagsToSet?.['arc.shisui.eye_entrusted'])narrative+=' Shisui’s story ends here. His left Mangekyō Sharingan is in Clan → Bloodline → Eye jars.';
     const nextScene=passed?ch.nextScene:(ch.failScene||ch.nextScene);
     if(nextScene){
       act.sceneId = nextScene;
@@ -1481,7 +1368,7 @@
     allQuests().forEach(function(def){
       if(!def.region) return;
       if(def.timelines && def.timelines.indexOf(tl) < 0) return;
-      if(def.timeline && def.timeline !== tl && !(def.timeline === 'mass' && tl === 'naruto' && def.arcId === 'shisui')) return;
+      if(def.timeline && def.timeline !== tl) return;
       var st = statusOf(def, s);
       if(st!=='ready'&&!(st==='active'&&!blocked(def,s,q.active[def.id])))return;
       if(!byReg[def.region]) byReg[def.region] = { region: def.region, tier: 'gray', quests: [] };
@@ -1877,13 +1764,6 @@
       }
     }
     var act = q.active[questId];
-    if(act?.sceneId==='shs03_awakened_counter'&&!outcomeObj){
-      const repaired=triggerAwakening('AWK-01',questId,S,{repair:true});
-      if(repaired){
-        outcomeObj={awakening:repaired};
-        if(typeof save==='function')save();
-      }
-    }
     var h = '<div class="q-wrap'+(def.written?' q-written':'')+'">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +

@@ -1,48 +1,35 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const root=fs.existsSync('quests/arcs-shisui.json')?'':'engine/';
-const ctx={window:{},S:null,setTimeout(){},RANK_IDX:{child:0,genin:2,chunin:3,jonin:5}};
+const root=fs.existsSync('quests/story-shisui_uchiha.json')?'':'engine/';
+const curYear=s=>s.by+s.age,ctx={window:{},S:null,setTimeout(){},curYear,charAgeIn:(id,y)=>y-({char_shisui_uchiha:52,char_itachi_uchiha:57}[id]??0),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),RANK_IDX:{child:0,student:1,genin:2,chunin:3,jonin:5}};
 vm.runInNewContext(fs.readFileSync(root+'src/quests.js','utf8'),ctx);
-const api=ctx.window._QUESTS_API;
-api.registerPack('arcs_shisui',JSON.parse(fs.readFileSync(root+'quests/arcs-shisui.json')));
-const choices=['honest_talk','flank_with_itachi','defensive_roll','swear_peace','flip_moderates','back_shisui_and_expose','intercept_danzo','hide_shisui_alive','rally_for_dawn','crimson_dawn_peace'];
-let s=ctx.S={by:52,age:10,village:'village_konoha',clan:'clan_uchiha',level:35,rank:'chunin',stats:{speed:50,intelligence:50,taijutsu:50},npc:{char_shisui_uchiha:{mt:1,rel:25}}};
-for(const key of ['board','chronicles','pinnacles','saveable_deaths','village_quests','ws'])api.registerPack(key,{quests:[{id:'CH41-1'}]});
-assert.equal(api.allQuests().length,10);
-for(const invalid of [{npc:{}},{npc:{char_shisui_uchiha:{rel:90}}},{npc:{char_shisui_uchiha:{mt:{how:'your village'}}}},{captives:[{id:'char_shisui_uchiha'}]},{killed:{char_shisui_uchiha:61}},{arc:{f:{uchihaSafe:true}}},{village:'village_kiri'}]){
- const copy=JSON.parse(JSON.stringify({...s,...invalid}));assert(!api.accept('ARC-SHS-01',copy).ok);
- assert(!api.accept('CH41-1',copy).ok);
+const api=ctx.window._QUESTS_API,key='canon-shisui_uchiha',lead='char_shisui_uchiha';
+api.registerPack(key,JSON.parse(fs.readFileSync(root+'quests/story-shisui_uchiha.json')));
+let s=ctx.S={by:52,age:11,village:'village_konoha',clan:'clan_uchiha',level:35,rank:'chunin',stats:{speed:50,intelligence:50,taijutsu:50},npc:{[lead]:{mt:1,rel:25}}};
+for(const k of ['board','chronicles','pinnacles','saveable_deaths','village_quests','ws','arcs_shisui'])api.registerPack(k,{quests:[{id:'CH41-1'},{id:'ARC-SHS-01'}]});
+assert.equal(api.allQuests().length,10,'only the book is loaded: no retired pack, no old arc');
+for(const invalid of [{npc:{[lead]:{alive:false}}},{captives:[{id:lead}]},{killed:{[lead]:61}},{rank:'child'},{age:5},{rogue:{active:true}},{village:'village_kiri'}]){
+ const copy=JSON.parse(JSON.stringify({...s,...invalid}));assert(!api.accept(key+'-1',copy).ok,JSON.stringify(invalid));
+ for(const old of ['CH41-1','ARC-SHS-01'])assert(!api.accept(old,copy).ok);
 }
-for(let i=0;i<10;i++){
- const id='ARC-SHS-'+String(i+1).padStart(2,'0');
- s.age=[10,10,11,11,13,14,15,15,16,17][i];
+for(let i=1;i<=9;i++){
+ const id=key+'-'+i,def=api.getQuest(id);
+ if(i>1){const early=JSON.parse(JSON.stringify(s));delete early.quests.resolved[key+'-'+(i-1)];assert(!api.accept(id,early).ok,id+' needs the chapter before it');}
+ s.age=def.yearMin-s.by-1;if(def.yearMin>63)assert(!api.accept(id,s).ok,id+' waits for its year');
+ s.age=def.yearMin-s.by;
  const gate=api.accept(id,s);assert(gate.ok,id+' '+gate.reason);
-  const lead=(i<8?'char_shisui_uchiha':'char_itachi_uchiha');
-  for(const change of [{captives:[{id:lead}]},{killed:{[lead]:s.by+s.age}},{village:'village_kiri'}]){
-    const resumed=JSON.parse(JSON.stringify({...s,...change}));
-    const before=JSON.stringify(resumed.quests.active[id]);
-    const result=api.choose(id,choices[i],resumed);
-    assert.equal(result.ok,false,id+' should stop after '+Object.keys(change)[0]);
-    assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
-    assert(!resumed.quests.resolved[id]);
-  }
- if(i===7){
-   const alt=JSON.parse(JSON.stringify(s));
-   const end=api.choose(id,'accept_legacy',alt);
-   assert(end.ok&&end.completed&&end.narrative.includes('Eye jars'));
-   assert.equal(alt.ey.jar[0].mkSet,'shisui');
-   assert.equal(alt.ey.jar[0].side,'L');
-   alt.age=16;
-   assert(!api.accept('ARC-SHS-09',alt).ok);
-   alt.ey.jar=[];api.ensure(alt);assert.equal(alt.ey.jar.length,0);
-   delete alt.quests.claimedRewards.shisuiLeftEye;
-   alt.quests.active['ARC-SHS-09']={};
-   api.ensure(alt);api.ensure(alt);
-   assert.equal(alt.ey.jar.length,1);assert(!alt.quests.active['ARC-SHS-09']);
+ const live=()=>api.liveScene(def,s.quests.active[id],s);
+ for(const change of [{captives:[{id:lead}]},{killed:{[lead]:curYear(s)}},{village:'village_kiri'}]){
+   const resumed=JSON.parse(JSON.stringify({...s,...change})),before=JSON.stringify(resumed.quests.active[id]);
+   assert.equal(api.choose(id,live().choices[0].id,resumed).ok,false,id+' should stop after '+Object.keys(change)[0]);
+   assert.equal(JSON.stringify(resumed.quests.active[id]),before,id+' moved while blocked');
+   assert(!resumed.quests.resolved[id]);
  }
- const res=api.choose(id,choices[i],s);assert(res.ok&&res.passed&&res.completed,id+' '+res.reason);
- s=ctx.S=JSON.parse(JSON.stringify(s));
+ let r,n=0;do{const c=live().choices.find(c=>!c.battle&&!c.triggersAwakening);assert(c,id+' '+live().id+' has a peaceful way');r=api.choose(id,c.id,s);assert(r.ok,id+' '+r.reason);s=ctx.S=JSON.parse(JSON.stringify(s));}while(!r.completed&&++n<12);
+ assert(r.completed&&s.quests.resolved[id].status==='completed',id);assert(!api.accept(id,s).ok,id+' only once');
 }
-assert.equal(Object.keys(s.quests.resolved).length,10);
-assert(s.quests.flags['world.uchiha_accord']);assert(s.arc.prev[70]);assert(s.arc.f.uchihaSafe);console.log('Shisui 10/10 and diplomacy passed');
-
-assert(!s.ey?.jar?.length);
+// The tenth chapter is the event. It cannot be opened by hand, and the event's record closes it, once.
+s.age=17;const last=key+'-10',gate=api.accept(last,s);assert(!gate.ok);assert.match(gate.reason,/event of year 69/);
+s.crisis={past:{cliff:{y:69,end:'river',title:'The Naka',text:['x']}}};api.ensure(s);const n=s.quests.consequences.length;api.ensure(s);
+assert.equal(s.quests.resolved[last].endingId,'river');assert.equal(s.quests.consequences.length,n);assert.equal(Object.keys(s.quests.resolved).length,10);
+assert(!s.ey?.jar?.length,'nobody is handed an eye by a book');assert(s.npc[lead].met&&Object.keys(s.quests.stories[key]).length>8,'he remembers');
+console.log('Shisui 10/10 passed: gates, blocked chapters, reloads, and the event as the last chapter');

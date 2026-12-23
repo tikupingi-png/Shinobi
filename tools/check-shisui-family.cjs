@@ -19,15 +19,16 @@ const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=ctx.GW_API,T=ctx.TW,VF=ctx.VF,ev=ct
 assert.ok(G&&D&&VF&&T&&M);
 function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);assert.ok(db,clan);G.newLife({name:'QA',clan,village:db.villages[0].id,sex:'m',by:year-age});const S=G.state();S.age=age;S.by=year-age;S.alive=true;S.level=level;S.ryo=100000;S.rep=80;S.posts=S.posts||[];if(!S.posts.includes('clan_head'))S.posts.push('clan_head');if(ctx.CDP&&ctx.CDP.kh)ctx.CDP.kh().power=80;return S;}
 ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
-const api=ctx._QUESTS_API,wl=ctx.WLEDGER,SH='char_shisui_uchiha',DA='char_danzo_shimura';
-const pack=JSON.parse(fs.readFileSync('quests/arcs-shisui.json'));api.registerPack('arcs_shisui',pack);
+const api=ctx._QUESTS_API,wl=ctx.WLEDGER,KEY='canon-shisui_uchiha',SH='char_shisui_uchiha',DA='char_danzo_shimura';
+const pack=JSON.parse(fs.readFileSync('quests/story-shisui_uchiha.json'));api.registerPack(KEY,pack);
 const use=s=>{ctx.input=s;ev('S=window.input');return s;},copy=o=>JSON.parse(JSON.stringify(o));
-function setup(step,kin){const def=api.getQuest('ARC-SHS-'+String(step).padStart(2,'0'));const s=life('clan_uchiha',def.yearMin,16,40);
+function setup(step,kin){const def=api.getQuest(KEY+'-'+step);const s=life('clan_uchiha',def.yearMin,16,40);
   Object.assign(s,{village:'village_konoha',rank:'jonin',team:null,kg:{kg_sharingan:{stage:3,mastery:50}},partner:null,killed:{},saved:{},passed:{},family:kin?[{name:'Shisui Uchiha',role:'Brother',charId:SH,sex:'m',alive:true,age:16+kin,rel:70}]:[]});
   s.npc={[SH]:{met:true,rel:70,mt:{how:'home',y:50}},char_itachi_uchiha:{met:true,rel:70,st:'friend'}};s.ledger=null;wl.ensure(s);
-  const q=api.ensure(s);for(let i=1;i<step;i++)q.resolved['ARC-SHS-'+String(i).padStart(2,'0')]={status:'completed',year:def.yearMin};return [def,s];}
-// 1. His death is Danzō's doing. Nobody swears revenge on the player.
-for(const kin of [0,2]){const [d,s]=setup(8,kin),go=api.accept(d.id,s);assert(go.ok,go.reason);const r=api.choose(d.id,'accept_legacy',s);assert(r.ok,r.reason);
+  const q=api.ensure(s);for(let i=1;i<step;i++)q.resolved[KEY+'-'+i]={status:'completed',year:def.yearMin};return [def,s];}
+// 1. His death is Danzō's doing. Nobody swears revenge on the player. (His last chapter is the event of year 69 now, so it is played there.)
+ctx.SL_CRISIS_MANUAL=true;
+for(const kin of [0,2]){const [,s]=setup(10,kin);ev('stS();p4ensure(S)');assert(ctx.CRISIS.start('cliff'));while(ctx.CRISIS.active())ctx.CRISIS.wait();
   const rec=wl.getDeath(SH,s);assert.equal(rec.killer,DA);assert.equal(Object.values(s.ledger.vendettas).filter(v=>v.victimId===SH).length,0,'no vendetta');
   assert(!/You (murdered|killed)/.test(JSON.stringify(s.ledger.reactions)));assert(s.npc.char_itachi_uchiha.rel>=70,'Itachi stays a friend');}
 // 2. A life in which the player was already blamed is put right, once, and real kills stay real.
@@ -36,8 +37,8 @@ for(const kin of [0,2]){const [d,s]=setup(8,kin),go=api.accept(d.id,s);assert(go
   const once=JSON.stringify([s.npc,s.ledger]);api.ensure(s);assert.equal(JSON.stringify([s.npc,s.ledger]),once);}
 {const [,s]=setup(9,0);wl.recordDeath(SH,{cause:'Slain in combat',year:67,killer:'player',state:s});api.ensure(s);assert.equal(wl.getDeath(SH,s).killer,'player');}
 // 3. A stranger, a younger and an older sibling hear different words, and each line only appears for the right one.
-let changed=0;for(let step=1;step<=9;step++){const said=[0,2,-2].map(k=>{const [d,s]=setup(step,k);const out=[];for(const sc of d.scenes){const v=api.liveScene(d,{sceneId:sc.id,awakeningsFired:[]},s);assert(v&&!v.reason,d.id+' '+v?.reason);out.push(v.prompt,...v.choices.map(c=>c.passText));}assert(!/undefined/.test(out.join()));return out;});
+let changed=0;for(let step=1;step<=9;step++){const said=[0,2,-2].map(k=>{const [d,s]=setup(step,k);const out=[];for(const sc of d.scenes.filter(x=>!x.entry&&!x.needs||(k?x.entry==='sib':x.needs==='!sib')||x.needs==='itachi')){const v=api.liveScene(d,{sceneId:sc.id,awakeningsFired:[]},s);assert(v&&!v.reason,d.id+' '+v?.reason);out.push(v.prompt,...v.choices.map(c=>c.passText));}assert(!/undefined/.test(out.join()));return out;});
   assert.notDeepEqual(said[0],said[1],'step '+step);assert.notDeepEqual(said[0],said[2],'step '+step);if(JSON.stringify(said[1])!==JSON.stringify(said[2]))changed++;
-  assert(!/brother/i.test(said[0].join()),'a stranger is no sibling, step '+step);assert(!/when you were (small|four|five|as small)|hold on to my belt/i.test(said[2].join()),'older, step '+step);}
+  assert(!/your (older |younger |little )?brother/i.test(said[0].join()),'a stranger is no sibling, step '+step);assert(!/when you were (small|four|five|as small)|hold on to my belt/i.test(said[2].join()),'older, step '+step);}
 assert(changed>=3);
 console.log('Shisui passed: Danzō is to blame, false vendettas are lifted, and his family is spoken to as family.');

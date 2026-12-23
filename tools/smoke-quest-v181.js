@@ -118,17 +118,17 @@ function startServer() {
       const G = window.ShinobiLife;
       const QB = G.questBridge;
       const WL = G.ledger;
-      // Scenario A: Stranger blocked vs close bond unlocked for Shisui (SCD-MS-02, mass era, Year 68)
-      G.newLife({ name: 'Stranger', clan: 'clanless', village: 'village_suna', sex: 'm', by: 53 });
+      // Scenario A: Stranger blocked vs close bond unlocked for Hizashi (SCD-MS-01, mass era, Year 63; Shisui's night is an event now)
+      G.newLife({ name: 'Stranger', clan: 'clanless', village: 'village_suna', sex: 'm', by: 48 });
       const S1 = G.state();
-      S1.age = 15; // Year 68 (within SCD-MS-02 window 62..70)
+      S1.age = 15; // Year 63 (within SCD-MS-01 window 59..65)
       S1.npc = {};
       S1.family = [];
-      const rStranger = QB.canTriggerSaveableDeath(S1, 'SCD-MS-02');
-      S1.npc.char_shisui_uchiha = { rel: 85, alive: true, met: true };
-      const rBond = QB.canTriggerSaveableDeath(S1, 'SCD-MS-02');
-      const rSave = QB.resolveSaveableDeath(S1, 'SCD-MS-02', 'alive_saved', { year: 68 });
-      const stAfterSave = QB.evaluateQuestActorState(S1, 'char_shisui_uchiha', 75);
+      const rStranger = QB.canTriggerSaveableDeath(S1, 'SCD-MS-01');
+      S1.npc['gen:hizashi_hyuga'] = { rel: 85, alive: true, met: true };
+      const rBond = QB.canTriggerSaveableDeath(S1, 'SCD-MS-01');
+      const rSave = QB.resolveSaveableDeath(S1, 'SCD-MS-01', 'alive_saved', { year: 63 });
+      const stAfterSave = QB.evaluateQuestActorState(S1, 'gen:hizashi_hyuga', 75);
       // Save for reload persistence test
       if (typeof G.save === 'function') G.save(); else if (typeof G.save === 'function') G.save(); else if (typeof save === 'function') save();
 
@@ -185,11 +185,11 @@ function startServer() {
     // 7. Full save() + hard reload persistence
     await page.evaluate(() => {
       const G = window.ShinobiLife;
-      G.newLife({ name: 'PersistTest', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 53 });
+      G.newLife({ name: 'PersistTest', clan: 'clan_uchiha', village: 'village_konoha', sex: 'm', by: 48 });
       const S = G.state();
       S.age = 15;
-      S.npc.char_shisui_uchiha = { rel: 85, alive: true, met: true };
-      G.questBridge.resolveSaveableDeath(S, 'SCD-MS-02', 'alive_saved', { year: 68 });
+      S.npc['gen:hizashi_hyuga'] = { rel: 85, alive: true, met: true };
+      G.questBridge.resolveSaveableDeath(S, 'SCD-MS-01', 'alive_saved', { year: 63 });
       if (typeof save === 'function') save();
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -198,7 +198,7 @@ function startServer() {
       const G = window.ShinobiLife;
       await G.quests.loadAllPacks();
       const S = G.state();
-      const savedRec = S.ledger && S.ledger.savedCanon && Object.values(S.ledger.savedCanon).find(r => r && r.questId === 'SCD-MS-02');
+      const savedRec = S.ledger && S.ledger.savedCanon && Object.values(S.ledger.savedCanon).find(r => r && r.questId === 'SCD-MS-01');
       return { name: S.name, savedState: savedRec && savedRec.worldLedgerState, overflow: document.documentElement.scrollWidth > window.innerWidth };
     });
     assert(t7.name && t7.name.includes('PersistTest') && t7.savedState === 'alive_saved' && !t7.overflow, 'Hard reload persistence failed: ' + JSON.stringify(t7));

@@ -1,7 +1,6 @@
 {
   "version": "0.5.181",
   "packs": {
-    "arcs_shisui": "quests/arcs-shisui.json",
     "pinnacles": "quests/pinnacles.json",
     "board": "quests/board.json",
     "ws": "quests/ws.json",

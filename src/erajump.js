@@ -17,7 +17,7 @@ var EJ_CM=[
   [61,'char_obito_uchiha','🪨 Kannabi Bridge','A cave falls on Obito while he saves his team. He gives his Sharingan to Kakashi and is believed dead.'],
   [61,'char_rin_nohara','💧 Rin','Rin throws herself onto Kakashi’s Chidori so the Three-Tails inside her cannot be unleashed on Konoha.'],
   [62,'char_minato_namikaze','🦊 The Nine-Tails night','Minato and Kushina give their lives to seal the Nine-Tails into their newborn son.'],
-  [69,'char_shisui_uchiha','👁️ Shisui’s eye','Shisui gives one eye to Itachi and vanishes into the river before Danzō can take the other.'],
+  [69,'char_shisui_uchiha','👁️ Shisui’s eye','Danzō takes Shisui’s right eye and has him hunted through the night. Itachi Uchiha loses his best friend at the Naka.'],
   [70,'char_fugaku_uchiha','🌑 The Uchiha massacre','In one night Itachi kills his clan, sparing only his little brother Sasuke.'],
   [75,'char_zabuza_momochi','🌉 The bridge in the Land of Waves','Haku dies shielding Zabuza; Zabuza dies avenging him.'],
   [75,'char_hiruzen_sarutobi','🐍 The Third Hokage’s last stand','During the invasion, Hiruzen seals Orochimaru’s arms with the Reaper Death Seal and dies.'],

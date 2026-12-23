@@ -21,39 +21,40 @@ function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);a
 ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
 const api=ctx._QUESTS_API;
 
-api.registerPack('arcs_shisui',JSON.parse(fs.readFileSync('quests/arcs-shisui.json')));
-const id='ARC-SHS-03',def=api.getQuest(id);
+const key='canon-shisui_uchiha';api.registerPack(key,JSON.parse(fs.readFileSync('quests/story-shisui_uchiha.json')));
+const id=key+'-4',def=api.getQuest(id); // the snowed-in inn, with a knife at your throat
+const before=s=>{for(let i=1;i<4;i++)api.ensure(s).resolved[key+'-'+i]={status:'completed',year:63};};
+const strike=s=>{s.quests.active[id].sceneId='pinned';const c=api.liveScene(def,s.quests.active[id],s).choices.filter(c=>c.triggersAwakening);assert.equal(c.length,1,'one such moment');return api.choose(id,c[0].id,s);};
 for(const [clan,expected,mode] of [
   ['clan_uzumaki','kg_adamantine_chains','bloodline'],
   ['clan_uzumaki',null,'non_clan'],
   ['clan_uchiha','kg_sharingan','awakened_1tomoe']
 ]){
-  const s=life(clan,63,14,24);
+  const s=life(clan,64,14,24);
   s.village='village_konoha';s.rank='chunin';s.team=null;s.family=[];s.kg={};s.eligible={};
   s.blood={[clan]:100};
   s.npc={char_shisui_uchiha:{met:true,rel:60}};
   s.destiny=expected==='kg_adamantine_chains'?{[expected]:{per:0.35,cond:[]}}:{};
-  const q=api.ensure(s);
-  q.resolved['ARC-SHS-02']={status:'completed',year:62};
+  before(s);
   const start=api.accept(id,s);assert(start.ok,start.reason);
-  const out=api.choose(id,'first_kill_awk',s);assert(out.ok,out.reason);
+  const out=strike(s);assert(out.ok,out.reason);
   assert.equal(out.awakening.mode,mode);
   if(expected)assert(s.kg[expected]);
   assert.equal(!!s.kg.kg_sharingan,clan==='clan_uchiha');
   const reload=JSON.parse(JSON.stringify(s)),scene=api.liveScene(def,reload.quests.active[id],reload);
   if(clan==='clan_uzumaki'){
     assert(!/Sharingan/i.test(out.awakening.name+' '+scene.prompt));
-    assert(!api.choose(id,'1A_sever_wires',reload).ok);
-    assert(api.choose(id,expected?'use_inheritance':'cover_shisui',reload).ok);
-  }else assert(scene.choices.some(c=>c.id==='1A_sever_wires'));
+    assert(!/small animals|Sharingan/i.test(out.narrative));
+  }else{assert(/thousands of small animals crawling behind your eyes/.test(out.narrative),'the first eyes are told in the scene itself');assert.equal(s.kg.kg_sharingan.stage,1);}
+  assert(scene.choices.length&&api.choose(id,scene.choices[0].id,reload).ok,'the chapter goes on after a reload');
 }
 // Whoever already has the eye doesn't awaken it a second time, and never gets a weaker one back.
 for(const [kg,mode] of [[{kg_sharingan:{stage:3,mastery:80}},'already_owned_bonus'],[{kg_sharingan:{stage:1,mastery:20}},'evolved_2tomoe'],[{kg_rinnegan:{stage:1,mastery:5}},'already_owned_bonus'],[{kg_eternal_mangekyo_sharingan:{stage:1,mastery:5}},'already_owned_bonus']]){
-  const s=life('clan_uchiha',63,14,24);Object.assign(s,{village:'village_konoha',rank:'chunin',team:null,family:[],kg:JSON.parse(JSON.stringify(kg)),eligible:{},blood:{clan_uchiha:100},npc:{char_shisui_uchiha:{met:true,rel:60}},destiny:{}});
-  api.ensure(s).resolved['ARC-SHS-02']={status:'completed',year:62};assert(api.accept(id,s).ok);
-  const out=api.choose(id,'first_kill_awk',s);assert(out.ok,out.reason);assert.equal(out.awakening.mode,mode);
+  const s=life('clan_uchiha',64,14,24);Object.assign(s,{village:'village_konoha',rank:'chunin',team:null,family:[],kg:JSON.parse(JSON.stringify(kg)),eligible:{},blood:{clan_uchiha:100},npc:{char_shisui_uchiha:{met:true,rel:60}},destiny:{}});
+  before(s);assert(api.accept(id,s).ok);
+  const out=strike(s);assert(out.ok,out.reason);assert.equal(out.awakening.mode,mode);
   const scene=api.liveScene(def,s.quests.active[id],s),said=[out.narrative,out.awakening.title,out.awakening.name,out.awakening.prose,out.awakening.effectText,scene.prompt].join(' ');
   assert(out.awakening.title&&!/awaken/i.test(said),said);if(!kg.kg_sharingan)assert(!s.kg.kg_sharingan,'no second, weaker eye');
-  assert(api.choose(id,'1C_crimson_flicker',s).ok);
+  assert(api.choose(id,scene.choices[0].id,s).ok);
 }
 console.log('Shisui awakening checks passed for eligible Uzumaki, non-eligible Uzumaki, and Uchiha.');

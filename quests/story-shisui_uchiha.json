@@ -1,0 +1,2770 @@
+{
+ "awakenings": {
+  "AWK-01": {
+   "id": "AWK-01",
+   "name": "Sharingan (1-Tomoe) Awakening",
+   "clanReq": "clan_uchiha",
+   "kgKey": "kg_sharingan"
+  }
+ },
+ "book": [
+  {
+   "theme": "He can change what people want with one look, so he never knows who really likes him. He collects honest noes in a jam jar.",
+   "bond": "From the one who pulls him out of a barrel to the one who is allowed to tell him no.",
+   "beats": "A barrel of mackerel, an attack of hiccups, a boy who doesn’t laugh, a snowed-in inn, a list of complaints, ninety minutes of soup, a fight with closed eyes, a day at the sea, a night on a roof, the cliff.",
+   "key": "canon-shisui_uchiha",
+   "actorId": "char_shisui_uchiha",
+   "era": "mass",
+   "village": "village_konoha",
+   "from": 63,
+   "name": "Shisui Uchiha",
+   "role": "Shisui of the Body Flicker",
+   "title": "A Jar of Noes",
+   "place": "Konoha",
+   "principle": "How do you know that somebody really likes you?",
+   "to": 69,
+   "minAge": 6,
+   "years": [
+    63,
+    63,
+    64,
+    64,
+    65,
+    66,
+    66,
+    67,
+    68,
+    69
+   ],
+   "ends": [
+    68,
+    68,
+    68,
+    68,
+    68,
+    68,
+    68,
+    68,
+    68,
+    69
+   ],
+   "eventId": "cliff",
+   "chapters": [
+    [
+     "The Boy in the Barrel",
+     "The fish market",
+     "Starting is easy. He’s still working on the stopping."
+    ],
+    [
+     "Hiccups",
+     "All over Konoha",
+     "At three they’re going to pin a medal on him. If they can find him."
+    ],
+    [
+     "Nine Days",
+     "The landing stage on the Naka",
+     "There’s a boy who doesn’t laugh. Shisui takes it personally."
+    ],
+    [
+     "Six Guests",
+     "An inn in the snow",
+     "The scroll’s gone, nobody’s gone out, and he doesn’t want to look."
+    ],
+    [
+     "What’s Wrong with Shisui",
+     "A roof full of washing",
+     "He wants you to ask three people whether they like him. He’s afraid of the answer."
+    ],
+    [
+     "Ninety Minutes",
+     "A very small kitchen",
+     "Two people who hate each other, one table, and a soup that’s foaming."
+    ],
+    [
+     "Good Morning, Chin",
+     "The training ground",
+     "Nobody looks him in the eyes any more."
+    ],
+    [
+     "The Day That Didn’t Count",
+     "The sea",
+     "He’s got a sack, a rope and a watermelon."
+    ],
+    [
+     "Five Bells",
+     "The roof of the grain store",
+     "One night, one blanket, and one question at the fourth bell."
+    ],
+    [
+     "The Cliff",
+     "Above the Naka",
+     "He’s paying back his debts, and he’s whistling."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_barrel",
+      "prompt": "It’s Tuesday, the market is full, and somewhere above the roofs somebody shouts, “MIND OUT!”\n\nThere’s nobody there. Then there’s a bang. Then there’s a boy, upside down, in a barrel of mackerel.\n\n“Starting’s easy,” says the barrel. “I’m still working on the stopping.”\n\n{hello}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pull him out by the ankles.",
+        "passText": "He comes out with a sound like a cork. There’s a mackerel in his collar. He bows to you, and the mackerel bows as well.",
+        "bond": 5,
+        "nextScene": "stall",
+        "keep": [
+         "ankles"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Who’s chasing you?”",
+        "passText": "“Nobody!” he says happily. “I was racing the bell. I won. Then there was a barrel.” He thinks. “So it was more of a draw.”",
+        "bond": 4,
+        "nextScene": "stall"
+       },
+       {
+        "id": "c2",
+        "label": "Hold up your fingers. “Six out of ten.”",
+        "passText": "A head comes up over the rim, with scales in its eyebrows. “Six?” he says. “I went through a CURTAIN.”",
+        "bond": 6,
+        "nextScene": "stall",
+        "keep": [
+         "six"
+        ]
+       }
+      ],
+      "needs": "!sib"
+     },
+     {
+      "id": "home_hall",
+      "prompt": "Six in the morning. There’s a bang in the hall at home, then a second one, and then a slow, sad sliding noise.\n\nThat’s your brother. He’s learning to run so fast that nobody can see him. The running already works. The wall is where he stops.\n\n{homeline}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put a pillow against the wall.",
+        "passText": "You hear him start. You hear nothing. You hear: whump. “THAT’S GOOD!” shouts the pillow. By breakfast you’ve hung up all the bedding in the house.",
+        "bond": 7,
+        "nextScene": "home_table",
+        "keep": [
+         "pillow"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Open the front door, very quietly.",
+        "passText": "He starts. He doesn’t hit the wall. After quite a while there’s a bang from the other end of the street, and somebody’s rooster gives notice. “Sorry!” calls your brother.",
+        "bond": 7,
+        "nextScene": "home_table",
+        "keep": [
+         "door"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’ll break your head. And then who’ll carry you?”",
+        "passText": "“You,” he says at once. He doesn’t even need to think about it. There’s a dent in the plaster next to him, exactly as big as he is, with its arms out.",
+        "bond": 6,
+        "nextScene": "home_table",
+        "keep": [
+         "carry"
+        ]
+       }
+      ],
+      "entry": "sib"
+     },
+     {
+      "id": "home_table",
+      "prompt": "He’s eating standing up. He eats everything standing up now, in case it takes too long.\n\n“I’ll take you with me,” Shisui says with his mouth full. “To the market. You hold on to me, I run, we’re back before the rice is cold.” {homegrip}\n\nYou don’t see the street at all. You see your door, then something grey, then the inside of a barrel of mackerel. It’s very full in there, with two of you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You said you could stop!”",
+        "passText": "“I said I could RUN,” says your brother. He’s got a tail in his ear. He looks so happy that you can’t manage to be angry before you’re out of the barrel again.",
+        "bond": 7,
+        "nextScene": "stall"
+       },
+       {
+        "id": "c1",
+        "label": "Laugh until you swallow scales.",
+        "passText": "He joins in. The barrel’s shaking. People are standing around it, and one of them asks quite seriously whether mackerel can do that.",
+        "bond": 9,
+        "nextScene": "stall",
+        "keep": [
+         "laughed"
+        ]
+       }
+      ],
+      "needs": "sib"
+     },
+     {
+      "id": "stall",
+      "prompt": "The barrel belongs to Tamae. Tamae has arms like a blacksmith, and she’s been selling fish here since before there was a street. Forty mackerel are lying on the cobbles. She counts them. She breathes in.\n\nAll round you people are remembering that they’ve got something to do elsewhere.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stand next to him.",
+        "passText": "“It was me,” he says. “And {them},” he adds, very pleased, “are only standing here because they’re nice.”",
+        "bond": 7,
+        "nextScene": "wrath",
+        "keep": [
+         "stood"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Start picking up the fish.",
+        "passText": "“You put them belly down,” Tamae tells you icily. You turn them round. He’s picked up thirty before you’ve got to six, and thrown away his sandal by mistake.",
+        "bond": 5,
+        "nextScene": "wrath",
+        "keep": [
+         "picked"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“It was the wind.”",
+        "passText": "Tamae looks at the wind. It’s eleven and it’s got a fish in its collar. “The WIND,” she says.",
+        "bond": 4,
+        "nextScene": "wrath",
+        "keep": [
+         "wind"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wrath",
+      "prompt": "It takes her five minutes. It’s about the barrel, and today’s young people, and where he thinks he’s running to, and that one day he’ll run past his own dinner. You’ve never heard anybody be told off so thoroughly. Shisui stands there with shining eyes, as if it were a present.\n\nThen he looks up at her. And Tamae stops, right in the middle of a word.\n\n“Oh, well,” she says. All of a sudden her voice is quite soft. “Take a couple with you, love. Take four.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Four! We’re rich!”",
+        "passText": "You turn round to him, beaming. He isn’t beaming. He’s looking at the ground, quickly, as if he’d dropped something hot.",
+        "bond": 4,
+        "nextScene": "alley"
+       },
+       {
+        "id": "c1",
+        "label": "Say thank you, and watch him.",
+        "passText": "He says thank you as well. He says it to his feet. He’s gone white under the scales.",
+        "bond": 6,
+        "nextScene": "alley",
+        "keep": [
+         "saw"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "alley",
+      "prompt": "In the next alley he puts the parcel down very carefully, as if it were ticking.\n\n“Did I look at her?” he asks. “Just then, before she got nice. Did you see it? Did I LOOK at her?”\n\n{eyes}\n\n“People like me,” says Shisui. “It’s always been like that. And I never know whether it was their idea.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“She yelled at you for five minutes first. That was her idea.”",
+        "passText": "He thinks about it. You can see him holding on to the five minutes with both hands. “She did say ‘plague’,” he says hopefully. “Twice.”",
+        "bond": 8,
+        "nextScene": "no_game",
+        "keep": [
+         "plague"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Go back and ask her.”",
+        "passText": "“And what do I look at while I’m asking?” he says. It isn’t a joke. You’d like it to be one.",
+        "bond": 6,
+        "nextScene": "no_game"
+       },
+       {
+        "id": "c2",
+        "label": "“Ask me something. I’ll say no.”",
+        "passText": "He blinks. He looks at you as though you’d opened a window in a room that he’s been sitting in for years.",
+        "bond": 9,
+        "nextScene": "no_game",
+        "keep": [
+         "window"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "no_game",
+      "prompt": "“All right,” he says. He gets himself into position. He looks you straight in the face, and you notice that he doesn’t usually do that, that he usually looks a bit past people’s ears.\n\n{ask}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“No.”",
+        "passText": "For a second there’s silence. Then he starts to laugh. He laughs so hard that he has to sit down on the fish. “You mean that!” he says. “You really mean that!” He digs in his pocket and holds a dried bean up to the light. “That’s the first one,” says Shisui. “I’m going to get a jar for these.”",
+        "bond": 10,
+        "keep": [
+         "no1"
+        ],
+        "rewards": {
+         "xp": 62,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“Not until you’ve washed.”",
+        "passText": "He sniffs at himself. “That’s fair,” he says, deeply moved. “That’s an HONEST no.” There’s an old bean in his trouser pocket. He wraps it in his handkerchief like a pearl. “I’m going to collect them,” he tells you. “Say it again tomorrow.”",
+        "bond": 9,
+        "keep": [
+         "washed"
+        ],
+        "rewards": {
+         "xp": 62,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“Yes. And I decided that when you were still in the barrel.”",
+        "passText": "“I was upside down in the barrel,” Shisui says slowly. “You couldn’t see my eyes at all.” Something in his shoulders lets go that you’d taken for good posture. He gives you all four mackerel. The next morning there’s a coin on Tamae’s counter for each one of them, and nobody saw who put it there.",
+        "bond": 10,
+        "keep": [
+         "barrel"
+        ],
+        "rewards": {
+         "xp": 62,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_window",
+      "prompt": "There’s a knock at your window. You live on the second floor.\n\nShisui’s sitting on the sill in his best clothes, with his hair combed flat. “You’ve got to help me,” he says. “At three o’clock the Hok-HIC”\n\nThe window’s empty. A bit of wind is still going round the room.\n\nFrom somewhere across the street, quite a long way off, you hear, “…-age wants to pin something on me!”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run in the direction of the voice.",
+        "passText": "He’s standing in somebody’s vegetable patch, up to the knees in leeks. “Every time I hiccup, I g-HIC”. Two leeks are still swaying.",
+        "bond": 5,
+        "nextScene": "chase",
+        "keep": [
+         "ran"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Stay where you are and wait.",
+        "passText": "Eleven seconds later your wardrobe opens from the inside. “That was clever of you,” says Shisui, between your coats. “Most people run aft-HIC”. The coats fall down.",
+        "bond": 7,
+        "nextScene": "chase",
+        "keep": [
+         "waited"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Shout, “HOLD YOUR BREATH!”",
+        "passText": "“I AAAM!” comes the answer, from three different streets.",
+        "bond": 5,
+        "nextScene": "chase"
+       }
+      ],
+      "needs": "!sib"
+     },
+     {
+      "id": "home_bed",
+      "prompt": "Something hiccups under your bed.\n\nYou know that sound. {hicold}\n\n“Don’t tell anybody,” says your brother. All you can see of him is his nose and his best collar. “At three the Hokage’s going to pin something on me, in front of everyone, and I c-HIC”\n\nThere’s nobody under the bed any more. In the kitchen a pot falls down.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Fetch the big wooden spoon. You know what to do.",
+        "passText": "For this family a hiccup is treated with a wooden spoon: you hold it out, he bites on it, he hums the song about the frog. He bites. He hums. He’s got as far as the second verse when the spoon falls on to the floor all by itself.",
+        "bond": 8,
+        "nextScene": "chase",
+        "keep": [
+         "spoon"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Sit down on the kitchen floor and wait for him.",
+        "passText": "He always comes back to you first. It’s only a question of how. This time it’s through the cupboard. There’s flour on his eyelashes. “I’m not nervous,” your brother says before you’ve asked.",
+        "bond": 8,
+        "nextScene": "chase",
+        "keep": [
+         "waited"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tie a piece of string to him.",
+        "passText": "You’ve just finished the knot when he hiccups. You’re left standing there with one very hot piece of string. On the other end there’s a shoe.",
+        "bond": 7,
+        "nextScene": "chase",
+        "keep": [
+         "string"
+        ]
+       }
+      ],
+      "entry": "sib"
+     },
+     {
+      "id": "chase",
+      "prompt": "It’s twenty to three. By now you know how it works: each time he hiccups he’s off, and he can’t choose where to.\n\nHe’s been in a cake shop. He’s been on a horse. Somebody’s getting married at the shrine by the bridge, and there’s a young man standing beside the bride who’s got his hair combed flat and is looking for the way out.\n\n“Do you take this—” says the priest.\n\n“HIC,” says Shisui.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That counts as a no!”",
+        "passText": "The whole wedding breathes again. The real bridegroom’s crying. As you’re running off, the bride’s grandmother puts a bean cake in your hand and says that it was the best part so far.",
+        "bond": 7,
+        "nextScene": "frighten",
+        "keep": [
+         "wedding"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Throw a bucket of holy water over him.",
+        "passText": "Now he’s wet, and he’s still got the hiccups, and he’s in the next tree. “That’s the THIRD bucket today!” he complains. “I didn’t even tell anyone that I w-HIC”",
+        "bond": 5,
+        "nextScene": "frighten",
+        "keep": [
+         "bucket"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Bow to the bride and lead him out by the sleeve.",
+        "passText": "“It’d never have worked,” he explains to you on the steps. “I’m never at home.” He hiccups and proves it.",
+        "bond": 6,
+        "nextScene": "frighten",
+        "keep": [
+         "sleeve"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "frighten",
+      "prompt": "Ten to three. He’s holding on to the edge of the fountain with both hands, as if there were a storm.\n\n“Somebody’s got to give me a fright,” says Shisui. “That always works. But nobody can. I see everything coming. That’s the st-hh-” He clenches his teeth. It passes. “That’s the stupid thing about these eyes.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What are you really afraid of?”",
+        "passText": "He opens his mouth, and you can see the joke arriving. It’s already standing in the doorway. Then he looks at you, and it goes away again.",
+        "bond": 6,
+        "nextScene": "truth"
+       },
+       {
+        "id": "c1",
+        "label": "“BOO!”",
+        "passText": "He looks at you, full of pity. “I saw that in your shoulder,” he says. “Yesterday.” Then he looks into the water for a while. “There is one thing that’d work,” he says.",
+        "bond": 4,
+        "nextScene": "truth",
+        "keep": [
+         "boo"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“{spooky}”",
+        "passText": "He goes quite pale. For a moment you both hope. Then: “HIC”, and he comes back with a duck. “That was really good,” he says. “It just wasn’t the right one.” He puts the duck in the fountain. “I know which one would be right.”",
+        "bond": 6,
+        "nextScene": "truth",
+        "keep": [
+         "duck"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "truth",
+      "prompt": "“That I’ll want something so badly one day,” Shisui says, “that I do it without noticing. With the eyes. I’d ask someone, will you stay, and they’d say yes. And I’d be happy. I’d be happy for YEARS.” He’s talking to the duck, or to the water. “And they’d be standing there and it wouldn’t be them at all.”\n\nThe clock on the tower creaks. In a moment it’s going to strike three.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And what if you’ve done it already? To me?”",
+        "passText": "He jumps as though you’d hit him. He stares at you. One second. Five seconds. The clock strikes three, and he’s still there.\n\n“It’s gone,” he whispers. He doesn’t look like somebody who’s been cured. “Don’t ever do that again,” says Shisui. And then, “Thank you.” And then, “Did I?”",
+        "bond": 7,
+        "nextScene": "stage",
+        "keep": [
+         "fright"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then I’d be livid. And I’d come and tell you.”",
+        "passText": "“You’d come and tell me,” he repeats. He thinks it through, right to the end, the way you try a bridge with one foot. The clock strikes. He doesn’t hiccup. “You would, too,” he says, amazed. It turns out that you can also frighten somebody out of a fear.",
+        "bond": 10,
+        "nextScene": "stage",
+        "keep": [
+         "livid"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Take his arm and hold on tight.",
+        "passText": "“That’s not going to h-HIC” he says, and then there isn’t any fountain any more. There’s wind and a great deal of sky, and your stomach’s still in the market square. But he’s got you by the hand, and this time he stops. On the dot.",
+        "bond": 9,
+        "nextScene": "stage",
+        "keep": [
+         "heldon"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stage",
+      "prompt": "Three o’clock. {arrival}\n\n{pin}\n\nHe says something about the youth of the village. Shisui’s standing up straight. He’s got a duck feather in his hair, and he’s looking a little past the ears of everybody there.\n\nThen he finds you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Shake your head at him, very slightly: no.",
+        "passText": "Nobody else understands why the boy with the medal starts to beam like that. In his pocket he’s turning something small round and round. It’s a bean.",
+        "bond": 8,
+        "keep": [
+         "headshake"
+        ],
+        "rewards": {
+         "xp": 74,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Hiccup. Quite quietly.",
+        "passText": "He bites his lip. His shoulders are shaking. The whole ceremony goes down in history as “the one where the little Uchiha cried with emotion”.",
+        "bond": 9,
+        "keep": [
+         "hicjoke"
+        ],
+        "rewards": {
+         "xp": 74,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Clap before everybody else does.",
+        "passText": "You’re much too early. It’s dreadfully embarrassing. It’s one pair of hands in a silent square. He tells you years later that he’s forgotten the speech, and the medal as well, but not that.",
+        "bond": 8,
+        "keep": [
+         "clapped"
+        ],
+        "rewards": {
+         "xp": 74,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_bet",
+      "prompt": "“Nine days,” says Shisui. “I’ve been trying for nine DAYS.”\n\nHe’s lying in the grass by the Naka and pointing with his chin. A little boy’s sitting on the landing stage. He’s feeding a crow, and he breaks each crumb in half first, so that it’s fair.\n\n“That’s Itachi. {itage} Yesterday I fell off a roof for him. He asked me if I’d like some ice for it.” Shisui rolls on to his back. “I’m going to make that boy laugh if it kills me.”\n\n{itknow}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Let me try.”",
+        "passText": "“Everybody thinks that,” says Shisui darkly. He makes an inviting movement with his hand, like somebody opening a cage.",
+        "bond": 4,
+        "nextScene": "tries"
+       },
+       {
+        "id": "c1",
+        "label": "“Perhaps he just doesn’t think you’re funny.”",
+        "passText": "Shisui puts a hand on his heart. “That’s a no,” he says faintly. “That’s a very big no. That’s two beans.”",
+        "bond": 7,
+        "nextScene": "tries",
+        "keep": [
+         "twobeans"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Why does it matter so much to you?”",
+        "passText": "He doesn’t answer for a moment. “Have you ever seen a child who says ‘Excuse me’ to a crow?” he asks then. “Somebody’s got to do something.”",
+        "bond": 7,
+        "nextScene": "tries",
+        "keep": [
+         "matters"
+        ]
+       }
+      ],
+      "needs": "itachi"
+     },
+     {
+      "id": "story_crow",
+      "prompt": "“Say NO,” says Shisui.\n\nThe crow’s sitting on the landing stage with a splint on its wing. It tilts its head. “Yes,” it says.\n\n“It’s been at it for nine days,” Shisui tells you despairingly. “I found it by the river. I wanted to have somebody who always says no to me. And I get THIS.” He bends down to it. “Do you want to go back into the cold river?”\n\n“Yes,” says the crow lovingly.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It’s doing it on purpose.”",
+        "passText": "You all look at one another. “Do you do that on purpose?” asks Shisui. The crow takes its time. It looks you up and down. “No,” it says.",
+        "bond": 7,
+        "nextScene": "crow_end",
+        "keep": [
+         "crowno"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Show it a piece of dango. “This is not for you.”",
+        "passText": "“NO!” the crow screams, beside itself, and has got the dango, the stick and half your sleeve. Shisui’s jumping up and down on the landing stage. “It MEANT that!”",
+        "bond": 8,
+        "nextScene": "crow_end",
+        "keep": [
+         "crowno"
+        ]
+       }
+      ],
+      "entry": "!itachi"
+     },
+     {
+      "id": "crow_end",
+      "prompt": "When its wing has healed, he carries it to the end of the landing stage. He’s got a speech ready. It’s about freedom, and it’s quite long.\n\n“You can stay if you like,” he says at the end, not as carelessly as he’d meant to.\n\n“No,” says the crow, and is gone.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re crying.”",
+        "passText": "“I’m HAPPY,” he says, with his nose running. “Did you hear that? It could’ve stayed. It had fish here.” He wipes his face with his sleeve. “That was the best no of my life.” In the evening there’s something black sitting on his window sill, and it wants fish.",
+        "bond": 9,
+        "keep": [
+         "crowback"
+        ],
+        "rewards": {
+         "xp": 86,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Wave after it with him.",
+        "passText": "You wave until it’s a dot. “It’ll come back,” you say. “No,” says Shisui, blissfully. In the evening there’s something black sitting on his window sill. “Yes,” it says.",
+        "bond": 9,
+        "keep": [
+         "crowback"
+        ],
+        "rewards": {
+         "xp": 86,
+         "qc": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "tries",
+      "prompt": "Itachi gets up and bows when you come on to the landing stage. He’s got crumbs on his fingers.\n\n“Good morning,” he says. “Shisui will probably fall in in a moment. He’s left his shoes over there, so that they stay dry.”\n\nBehind you Shisui, who’s just started running, slows down.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pull your most terrible face.",
+        "passText": "He looks at it from the front. He goes round and looks at it from the side. “Does that hurt?” asks Itachi. He really wants to know. He’d fetch someone.",
+        "bond": 5,
+        "nextScene": "why",
+        "keep": [
+         "face"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Fall in instead of Shisui.",
+        "passText": "It’s cold. When you come up, a small hand’s holding out a towel to you. “I brought two today,” says Itachi. “I thought it was going to be Shisui and then Shisui again.”",
+        "bond": 7,
+        "nextScene": "why",
+        "keep": [
+         "fellin"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Sit down and ask him what the crow’s called.",
+        "passText": "“I haven’t asked him if he wants to be called something,” says Itachi. He gives you half a crumb. Behind you Shisui’s sitting down too, very quietly, as you do when a deer’s come out of the wood.",
+        "bond": 8,
+        "nextScene": "why",
+        "keep": [
+         "askedcrow"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "why",
+      "prompt": "For a while there’s only the river.\n\n“I’ve got a question,” Itachi says. “I’ve asked my father. I’ve asked my teacher as well.” He’s looking at the crow. “Nobody wants there to be war. I’ve asked eleven people. So who is it who does it?”\n\nYou look at Shisui. He’s always got something ready. He’s opened his mouth.\n\nHe closes it again. He sits down on the wet boards beside the boy.\n\n“I don’t know,” says Shisui. “I make jokes so that I don’t have to think about it.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“People who were too frightened to ask that question out loud.”",
+        "passText": "Itachi looks at you for a long time. You get the feeling that you’re being put away somewhere, very carefully, in a drawer with a label. “Thank you,” he says. “That’s the first answer that wasn’t about how old I am.”",
+        "bond": 8,
+        "nextScene": "stage",
+        "keep": [
+         "answer"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“I don’t know either. But I’d like to be there when you find out.”",
+        "passText": "“That could take a long time,” Itachi warns you. “I’ve got time,” you say. “Me too,” says Shisui, much too quickly.",
+        "bond": 8,
+        "nextScene": "stage",
+        "keep": [
+         "timeforhim"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Say nothing. Give the crow your crumb.",
+        "passText": "The three of you sit there. It’s not a sad silence. It’s one of those in which somebody’s moved up a bit.",
+        "bond": 7,
+        "nextScene": "stage"
+       }
+      ]
+     },
+     {
+      "id": "stage",
+      "prompt": "“Right,” says Shisui, and jumps up. “I’m going to show you something now. Without any jokes. I’ve been practising for {brakes}. The stopping.”\n\nHe goes back to the willow. He isn’t there any more. He’s here: at the very end of the landing stage, on one leg, arms out, half a hand’s width from the edge. He hasn’t slid a finger’s breadth. It’s perfect.\n\n“HA!” says Shisui.\n\nThe landing stage says: crrrk.\n\nIt takes a remarkably long time. It leans over quite gently. Shisui’s still standing on one leg, with an expression of the greatest dignity, as he goes down into the river like the sun.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Look at Itachi.",
+        "passText": "He’s got both hands over his mouth. There’s a noise coming out from behind them, something like a hiccup, and he looks so startled that you’re afraid he’ll give it back. Then there’s another one. He’s seven kinds of helpless. He’s LAUGHING.",
+        "bond": 9,
+        "nextScene": "brother",
+        "keep": [
+         "laugh"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Look at Shisui.",
+        "passText": "There’s only his head sticking out of the water. He’s got weed on it. He isn’t looking at you, he’s looking past you, and you’ve never seen such a face on anybody. “Be quiet,” whispers Shisui, although you haven’t said a word. “Listen.” Behind you somebody very small is laughing.",
+        "bond": 9,
+        "nextScene": "brother",
+        "keep": [
+         "laugh"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "brother",
+      "prompt": "“Again,” says Itachi. He’s out of breath. He seems to be surprised at himself. “Please.”\n\n“There’s no landing stage left,” says Shisui, dripping.\n\nHe wades ashore. He puts a wet hand on the boy’s head, and the boy lets him.\n\n“That’s my little brother now,” he informs you. “I’ve decided it. You can’t give him back, I’ve lost the receipt.”\n\n{chosen}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And who’s going to ask him?”",
+        "passText": "Shisui stops. He goes down on his knees so that he isn’t looking down at him, and he looks a little past his ear. “You can say no,” he says. “That’d be all right. I’d even be pleased. I’ve got a jar.” Itachi thinks about it for a terribly long time. “I’d rather say yes,” he says. “If you’ve got a jar for that as well.”",
+        "bond": 10,
+        "keep": [
+         "yesjar"
+        ],
+        "rewards": {
+         "xp": 86,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“Then I’m going to teach him how to push you in.”",
+        "passText": "“He doesn’t need me to teach him,” you realize a moment later. Itachi’s wiping his palms on his trousers. He’s standing exactly where Shisui was standing before he went back into the river. “Excuse me,” says Itachi politely to the bubbles.",
+        "bond": 9,
+        "keep": [
+         "pushed"
+        ],
+        "rewards": {
+         "xp": 86,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“{jealous}”",
+        "passText": "He looks at you with water running out of his hair. He isn’t making a joke. “I had to choose him because nobody else noticed,” he says. “With you there was never anything to decide.”",
+        "bond": 10,
+        "keep": [
+         "neverdecide"
+        ],
+        "if": "sib|friend",
+        "rewards": {
+         "xp": 86,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_inn",
+      "prompt": "The pass has been closed since noon. The snow’s up to the window sill, and there’s one inn, and there are six guests.\n\nYou and Shisui were supposed to carry a scroll over the mountain. It was under his pillow. He went to clean his teeth. Now there’s a hollow under the pillow, still warm.\n\n“Nobody’s gone out,” says Shisui. He’s looked at the snow. “So somebody down there has got it.”\n\nHe sits down on the bed. “I could look at each of them,” he says. “Quite briefly. It’d take a minute.” He makes it sound like something that he’s found in his soup.\n\n{innsib}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then do it. It’s important.”",
+        "passText": "“Yes,” he says. He doesn’t get up. “And after that I know it, and nobody’s TOLD me. Do you see? I’d be sitting at a table with six people, and I’d be the only one there.” He looks up. “Give me until midnight.”",
+        "bond": 5,
+        "nextScene": "table",
+        "keep": [
+         "pushhim"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Or we have dinner with them.”",
+        "passText": "His whole face lights up. “An interrogation with dumplings,” says Shisui. He’s already on the stairs.",
+        "bond": 8,
+        "nextScene": "table",
+        "keep": [
+         "dumplings"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“How would you do it if you had normal eyes?”",
+        "passText": "He thinks about it in earnest. “I’d ask,” he says after a while, as if he’d never seen the word before. “And I’d listen to what they say about the food.”",
+        "bond": 7,
+        "nextScene": "table",
+        "keep": [
+         "asknormal"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "table",
+      "prompt": "Everybody’s round the one big table, because it’s only warm there. A pedlar with a case full of combs. A mother with a little boy who’s sleeping in the soup. A wrestler as broad as the door, who’s crocheting. And a monk.\n\nOutside the cedars are groaning. Shisui’s doing the ladle. He knows everyone’s name by the second helping.\n\n“Bad night,” he says cheerfully. “Can anybody sleep in this?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit beside the pedlar.",
+        "passText": "He sells you a comb. He sells you a second one. “I’ve been in my room the whole evening,” he says. “With thin walls. The wrestler’s been crying. And somebody’s been walking up and down in the corridor in WET sandals.” He says it quite proudly: he’s seen the puddles.",
+        "bond": 6,
+        "nextScene": "dark_ask",
+        "keep": [
+         "puddles"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Admire the wrestler’s crochet work.",
+        "passText": "It’s going to be a hat, for a very small head. “She’s due any day now,” he says, “and I’m stuck up here.” A tear runs into his beard. Then he says, “That one over there never prays before he eats,” and he goes on crocheting.",
+        "bond": 7,
+        "nextScene": "dark_ask",
+        "keep": [
+         "hat"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Lift the boy’s head out of the soup.",
+        "passText": "He opens one eye. “The man’s got TWO knives,” he tells you, as one tells an important secret. “Under his skirt.” Then he goes on sleeping, on your arm.",
+        "bond": 7,
+        "nextScene": "dark_ask",
+        "keep": [
+         "knives"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dark_ask",
+      "prompt": "{clue}\n\nShisui’s looked across at you. He’s understood. But he’s still pouring out tea, for everyone, in a circle, and he puts the last cup down in front of the monk.\n\n“You must be cold,” says Shisui, very kindly. “Your sandals are wet. Where was it you were, in the snow?”\n\nThe monk looks at him. He’s got a face that you forget while you’re looking at it.\n\n“It’s true what they say about you,” he says. “You really don’t use them.”\n\nThen somebody puts the lamp out from outside, through the window, with a stone.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pull the mother and the boy under the table.",
+        "passText": "You’ve got a small, warm, very wet head under your chin. Over you there’s wood breaking. The wrestler has lifted the bench. He’s still got the wool round his little finger.",
+        "bond": 7,
+        "nextScene": "pinned",
+        "keep": [
+         "table"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go for the monk.",
+        "passText": "He isn’t a monk. It takes you exactly one second to find that out, and it hurts.",
+        "bond": 5,
+        "nextScene": "pinned",
+        "keep": [
+         "monk"
+        ],
+        "battle": {
+         "name": "The monk without a face",
+         "rank": "B",
+         "spar": false,
+         "win": "He’s lying across the soup. There are more of them coming in through the window.",
+         "loss": "You go over the table and take the soup with you. There are more of them coming in through the window."
+        },
+        "lossScene": "pinned"
+       }
+      ]
+     },
+     {
+      "id": "pinned",
+      "prompt": "There are five of them. White masks, no eyes, no sound. Snow blows in, and cedar needles.\n\nOne of them’s got you against the beam. His knife is at your throat, and he’s leaning on it with his whole weight, and he’s not angry at all. That’s the worst thing about it. He’s working.\n\n“NO!” screams Shisui, from the other side of the room. You’ve never heard him scream before.{scream}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Your own knife. Now, or never.",
+        "passText": "His weight goes off you, all at once. There’s something hot running over your hand.\n\nAnd then, behind your forehead: it feels like thousands of small animals crawling behind your eyes. You want to close them, and you can’t. Every cedar needle is standing still in the air. You see where the next one of them is going to step before he knows it himself.\n\nShisui’s looking at you. “Oh no,” he says softly. “Not like that. I didn’t want you to get them like that.”",
+        "bond": 6,
+        "nextScene": "snow",
+        "keep": [
+         "killed",
+         "redeyes"
+        ],
+        "if": "uchiha&!eyes",
+        "triggersAwakening": "AWK-01"
+       },
+       {
+        "id": "c1",
+        "label": "Strike. Now, or never.",
+        "passText": "His weight goes off you, all at once. There’s something hot running over your hand. You’ll be washing it for days. But you’re breathing.",
+        "bond": 6,
+        "nextScene": "snow",
+        "keep": [
+         "killed"
+        ],
+        "if": "!uchiha|eyes",
+        "triggersAwakening": "AWK-01"
+       },
+       {
+        "id": "c2",
+        "label": "Drop. Let him lean on nothing.",
+        "passText": "He falls past you with the knife first and gets stuck in the beam. The wrestler puts the bench down on top of him, quite gently, and sits on it.",
+        "bond": 7,
+        "nextScene": "snow",
+        "keep": [
+         "spared"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 24
+        },
+        "failText": "You’re almost quick enough. He gets you across the shoulder. Then he’s hanging in the air: the wrestler’s got him by the collar, at arm’s length, like a kitten.",
+        "failScene": "snow",
+        "miss": [
+         "scar"
+        ],
+        "failBond": 5
+       },
+       {
+        "id": "c3",
+        "label": "“SHISUI!”",
+        "passText": "He looks up. He looks at all of them, one time round. You see it only from the side, and it’s like when the wind drops.\n\nFive men put their knives down on the floor. They lie down beside them. They pull up their knees, like children.",
+        "bond": 7,
+        "nextScene": "snow",
+        "keep": [
+         "called"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "snow",
+      "prompt": "Later it’s stopped snowing. {aftermath} In the room behind you five masks are lying in a row. He’s covered the men up with the inn’s blankets.\n\nShisui’s kneeling outside washing his hands in the snow, although there’s nothing on them.\n\n“I told them they were tired,” he says. “That’s all. They were, too.” He goes on washing. “One of them sat behind me at the Academy. He always wanted my rubber.”\n\nThe scroll’s lying next to him, unrolled. There’s nothing on it. There never was.\n\n“They wanted to see what I’d do,” says Shisui. “When somebody I like has got a knife at their throat.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Kneel down and hold his hands still.",
+        "passText": "They’re ice cold. He lets you. It takes quite a time until he notices that he’s stopped. “I haven’t got a joke,” he says, almost frightened. “I’ve been looking for one the whole time.” “Then we’ll wait,” you say.",
+        "bond": 9,
+        "nextScene": "inn_end",
+        "keep": [
+         "hands"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Now you know. You put them to sleep. And covered them up.”",
+        "passText": "He looks through the window at the row of blankets. “The little one’s feet were sticking out,” he says after a while. You don’t say anything. He gets up and goes back in, and does something about it.",
+        "bond": 8,
+        "nextScene": "inn_end",
+        "keep": [
+         "feet"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Who are ‘they’?”",
+        "passText": "He looks over to the black wood. “Somebody who sends boys without names up a mountain,” he says. “I’ve got an idea. I’d like not to have it.”",
+        "bond": 6,
+        "nextScene": "inn_end",
+        "keep": [
+         "whoroot"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "inn_end",
+      "prompt": "When it gets light the wrestler’s standing in the doorway. He’s finished the hat. It’s turned out much too big.\n\n“That’s for you,” he says to Shisui, and puts it on his head, right down over his eyes. “So that you’ve got a rest sometimes.”\n\nShisui stands there with a pink wool hat over his eyes and says nothing for a very long time.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It suits you.”",
+        "passText": "“It doesn’t,” says Shisui, in a thick voice. “No,” you admit. He starts to laugh, and it’s crooked, and it breaks in the middle, and you’ve never been so glad to hear anything. He wears the hat all the way home.",
+        "bond": 9,
+        "keep": [
+         "hatno"
+        ],
+        "rewards": {
+         "xp": 98,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Lead him down the mountain by the sleeve, with the hat over his eyes.",
+        "passText": "He could take it off. He doesn’t. “Left,” you say. “Stone,” you say. He doesn’t run into anything the whole morning. It’s the slowest you’ve ever seen him go anywhere.",
+        "bond": 10,
+        "keep": [
+         "ledhim"
+        ],
+        "rewards": {
+         "xp": 98,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_two",
+      "prompt": "There are two eyes in his face, and today he’s asked you to talk about them.\n\nYou’re sitting among the washing lines on a roof. He’s got a sheet between you, so that you only see his feet.\n\n“There was a boy in my year,” says the sheet. “Ren. We ran everywhere together. On a bridge somebody was faster than us. I could have been in front of him. I was thinking about how to do it well.” The feet aren’t moving. “Since then there’s been more in my eyes. In the right one there’s something that’s so quiet that nobody ever notices it. You’d get up in the morning and want what I want. And you’d think that it was yours.”\n\n{gulp}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Have you ever used it?”",
+        "passText": "“No,” says the sheet. Then, after a while: “I think.” Then: “That’s the thing, you see.”",
+        "bond": 6,
+        "nextScene": "plan",
+        "keep": [
+         "askused"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It wasn’t your fault about Ren.”",
+        "passText": "“You weren’t there,” he says. It isn’t unfriendly. The wind lifts the sheet for a moment, and you see that he’s got his knees drawn up. “But say it again some time. In a year or so.”",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "ren"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Push the sheet aside.",
+        "passText": "He looks up. Two quite ordinary dark eyes, a bit red. He forgets to look past your ear. “Hello,” says Shisui.",
+        "bond": 9,
+        "nextScene": "plan",
+        "keep": [
+         "sheet"
+        ]
+       }
+      ],
+      "needs": "!sib"
+     },
+     {
+      "id": "home_two",
+      "prompt": "It’s the middle of the night. Someone’s sitting on the end of your bed, and it isn’t thunder this time.\n\n“You remember Ren,” says your brother.\n\nOf course you do. Ren used to eat with you. He always put his sandals the wrong way round.\n\n“On that bridge I could’ve been in front of him,” says Shisui in the dark. “I was thinking about how to do it well. I told you all that I’d come too late. I didn’t come too late.” He’s breathing very carefully. “Since then there’s been more in my eyes. One look, and you’d want what I want. And you’d think that it was yours.”\n\n{homenight}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Lift up the blanket.",
+        "passText": "He gets in, with his ice-cold feet, {coldfeet}. After a while he says to the ceiling, “Have I ever done it to you?” You say, “If you had, I wouldn’t have told on you about the vase.” He laughs so hard that he has to bite into the pillow.",
+        "bond": 11,
+        "nextScene": "plan",
+        "keep": [
+         "blanket"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why are you only telling me now?”",
+        "passText": "“Because you’ve known me the longest,” he says. “If you’re not real, then nothing is.” You’ve never been so frightened by a compliment.",
+        "bond": 9,
+        "nextScene": "plan",
+        "keep": [
+         "longest"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Ren would have thumped you for that. And then shared his lunch with you.”",
+        "passText": "It’s quiet. Then you hear that he’s crying, very softly, so as not to wake the house, as he learned to do when he was five. You put your hand on his back. You both know what Ren’s lunches were like.",
+        "bond": 10,
+        "nextScene": "plan",
+        "keep": [
+         "ren"
+        ]
+       }
+      ],
+      "entry": "sib"
+     },
+     {
+      "id": "plan",
+      "prompt": "In the morning he’s got a plan. He’s always got a plan in the morning.\n\n“You’re going to ask them,” says Shisui. “Tamae. Old Kenta from the police. The little ones from the Academy. Whether they like me, and since when, and whether it felt… normal. I can’t do it. They’d see my face.”\n\nHe’s written it all down on his arm. He’s hopping from one foot to the other.\n\n“If it’s the same with all of them,” he says, “the same day, the same words, then I know.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And if it is the same?”",
+        "passText": "He stops hopping. “Then I’ll buy a very dark pair of glasses,” he says, “and move to an island. With a goat that hates me.” He grins. You could count his teeth, but there’s nothing behind it.",
+        "bond": 6,
+        "nextScene": "tamae",
+        "keep": [
+         "island"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“This is the silliest mission I’ve ever had.”",
+        "passText": "“That’s nearly a no,” says Shisui, full of hope. “It’s a yes,” you say. “It’s a yes with complaints.” He looks at you as if you’d said something very important. You don’t notice it until the evening.",
+        "bond": 8,
+        "nextScene": "tamae",
+        "keep": [
+         "complaints"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tamae",
+      "prompt": "Tamae’s gutting a salmon.\n\n“Whether I LIKE him?” she says. The knife stops. “He owes me a barrel. He comes at six in the morning and carries the ice in for me, and when I turn round to say thank you, there’s nobody there. I’ve been wanting to say thank you to that boy for TWO YEARS.” She points at you with the knife. “It’s RUDE. You tell him that. From me.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Write it down word for word.",
+        "passText": "“R-U-D-E,” Tamae dictates. She looks over your shoulder and underlines it herself, with salmon.",
+        "bond": 6,
+        "nextScene": "kenta",
+        "keep": [
+         "tamae"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“So you do like him.”",
+        "passText": "“I’ve just been telling you for five minutes how much he gets on my nerves,” says Tamae. “What do you think I’ve got nerves for?”",
+        "bond": 8,
+        "nextScene": "kenta",
+        "keep": [
+         "tamae",
+         "nerves"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "kenta",
+      "prompt": "Old Kenta’s sitting outside the police station in the sun.\n\n“Shisui?” he says. “He tells the worst jokes in Konoha. He leaves wet tea leaves in the pot. He’s taken my night shift eleven times and says each time that he mixed up the days.” He scratches his ear. “I’ve got a bad knee, you know. He thinks I haven’t noticed.”\n\nBehind him five children are sitting on the wall. They’ve been listening.\n\n“He always lets us win,” says the smallest, very bitterly. “We’re not STUPID.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What should he do instead?”",
+        "passText": "They put their heads together. “He should win,” the smallest one announces. “Once. And then he has to say how he did it.” The other four nod like a court of law.",
+        "bond": 7,
+        "nextScene": "answer",
+        "keep": [
+         "letwin"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And if he went away?”",
+        "passText": "They all look at you at the same moment. The old man’s put down his cup. “Why?” asks the smallest. “Where’s he going?” It takes you ten minutes and all your sweets to calm them down.",
+        "bond": 8,
+        "nextScene": "answer",
+        "keep": [
+         "whereto"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "answer",
+      "prompt": "In the evening he’s sitting on the roof again. He’s chewed his thumbnail right down.\n\n“Well?” says Shisui. “The same day? The same words?”\n\nYou unroll it. It’s got quite long.\n\n“‘Rude,’” you read out. “‘Always gone when you want to thank him. Terrible jokes. Tea leaves in the pot. Thinks I haven’t noticed about the knee. Lets us win, as if we were stupid.’”{itsays}\n\nHe’s sitting there with his mouth open.\n\n“That’s… nobody said that I’m NICE,” says Shisui.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“If you’d done it to them, there wouldn’t be any complaints.”",
+        "passText": "You can see it going in. It takes a moment, because it’s got such a long way to go. Then he puts his forehead down on his knees, and his shoulders are shaking, and you think for one dreadful second that he’s crying. “RUDE,” he gasps. “With SALMON.” He is crying. He’s doing both.",
+        "bond": 10,
+        "nextScene": "mine",
+        "keep": [
+         "proof"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“This is what it looks like when somebody really means you.”",
+        "passText": "He takes the list out of your hand and reads it himself, slowly, from top to bottom, with his lips moving. He keeps it. You see it again years later. It’s been folded so often that it’s coming apart.",
+        "bond": 10,
+        "nextScene": "mine",
+        "keep": [
+         "proof"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mine",
+      "prompt": "The lamps are going on down in the streets. He’s smoothed the paper out on his knee. He’s holding the pencil.\n\n“There’s a line free,” Shisui says, not quite as lightly as he’d like. “What’s wrong with me? According to you.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You never say when you’re not all right.”",
+        "passText": "The pencil stops above the paper for a long time. “I say it,” he says. “I say it as a joke.” “That’s what I mean.” He writes it down. He presses so hard that it goes through on to the next page.",
+        "bond": 10,
+        "keep": [
+         "notright"
+        ],
+        "rewards": {
+         "xp": 110,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“You’re always gone before I’ve finished my s—”",
+        "passText": "He’s standing on the next roof. He’s got a hand over his mouth. “I DIDN’T MEAN TO!” he shouts. “SAY IT TO THE END!” You say it to the end. He stays put for the whole of it. You can see that it’s hard work.",
+        "bond": 9,
+        "keep": [
+         "sentence"
+        ],
+        "rewards": {
+         "xp": 110,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“You ask everybody except yourself.”",
+        "passText": "“Ask what?” “Whether they like you.” He looks at you, then at the pencil. “That’s mean,” he says. He writes it down. Next to it he puts a very small question mark.",
+        "bond": 10,
+        "keep": [
+         "yourself"
+        ],
+        "rewards": {
+         "xp": 110,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_soup",
+      "prompt": "“It’s only dinner,” says Shisui.\n\nHe’s wearing an apron. Something’s boiling over behind him. In ten minutes there’ll be two people sitting at this table. One is Aunt Fuki, who’s seventy and has been offended on behalf of the Uchiha since before you were born. The other is Inspector Goro from the tower, who counts the windows in the Uchiha district and writes the number down.\n\n“They’ve never spoken to each other,” says Shisui. “Not once. They’ve only ever written ABOUT each other. So I thought: ninety minutes. One soup. How bad can it get?”\n\n{soupsib}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Taste the soup.",
+        "passText": "It’s sweet. It’s very sweet. It’s also foaming a little. “That white tin,” you say slowly. “Was that the salt?” You both look at the tin. It says SOAP FLAKES on the back.",
+        "bond": 7,
+        "nextScene": "seats",
+        "keep": [
+         "soap"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hide all the knives.",
+        "passText": "He watches you. “The forks as well?” he asks. You look at each other. You eat with spoons that evening.",
+        "bond": 6,
+        "nextScene": "seats",
+        "keep": [
+         "knivesaway"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Who else knows about this?”",
+        "passText": "“You, me, and the soup,” says Shisui. “If it goes well, I’ll tell everyone. If it goes badly, we were never here.” There’s a knock at the door. There’s another knock at the other door.",
+        "bond": 6,
+        "nextScene": "seats",
+        "keep": [
+         "secret"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "seats",
+      "prompt": "They’re both early. They’re standing on opposite sides of a very small kitchen, and each of them’s looking at the other’s feet.\n\nThere are four chairs. One of them wobbles.\n\n“I shall stand,” says Aunt Fuki.\n\n“Then so shall I,” says Inspector Goro.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down on the wobbly one yourself and fall over.",
+        "passText": "You do it thoroughly. You take the tablecloth with you. When you come up again they’re both holding you, one on each side, and each notices it at the same moment, and lets go. You go down again. But then they do sit down.",
+        "bond": 8,
+        "nextScene": "talk",
+        "keep": [
+         "fell"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The one who’s older gets the good chair.”",
+        "passText": "“Seventy,” says Aunt Fuki. “Seventy-one,” says Goro, before he can stop himself. She looks him up and down. “You’ve kept badly,” she says. He sits down. He looks almost flattered.",
+        "bond": 8,
+        "nextScene": "talk",
+        "keep": [
+         "goodchair"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look at Shisui for help.",
+        "passText": "He’s standing behind them, making a movement with both hands that means either “sit” or “duck”. The aunt turns round. He turns it into the washing-up.",
+        "bond": 5,
+        "nextScene": "talk"
+       }
+      ]
+     },
+     {
+      "id": "talk",
+      "prompt": "Minute eleven. They’ve talked about the weather. The weather’s been used up.\n\n“Quiet, in your district,” says the inspector.\n\n“It would be,” says Aunt Fuki, “with somebody sitting in every tree.”\n\nShisui’s ladle has stopped moving. {eyetempt} He puts the ladle down, and closes his eyes, and shakes his head very slightly, at himself.\n\nHe looks at you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Inspector, what do you do when you’re not counting windows?”",
+        "passText": "It’s so quiet that you can hear the foam. “Pickles,” says Goro at last. He’s gone red. “I make pickles.” Aunt Fuki puts down her spoon. “With or without the skin?” she asks sharply. It’s the first question that anybody’s ever asked him in this district.",
+        "bond": 9,
+        "nextScene": "quarrel",
+        "keep": [
+         "pickles"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Aunt Fuki, tell the one about Shisui and the bathtub.”",
+        "passText": "“NOT the bathtub,” says Shisui. She tells the one about the bathtub. She does it with voices. The inspector’s got his hand in front of his mouth, and his shoulders are moving. Shisui’s sacrificing himself for the peace of the village, and suffering.",
+        "bond": 9,
+        "nextScene": "quarrel",
+        "keep": [
+         "bathtub"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Knock the salt over.",
+        "passText": "They both reach for it. They both throw a pinch over their left shoulder. They look at each other. “My grandmother did that,” says Goro. “So did mine,” says Aunt Fuki, as if he’d stolen it from her.",
+        "bond": 8,
+        "nextScene": "quarrel",
+        "keep": [
+         "salt"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "quarrel",
+      "prompt": "Minute forty. It’s gone wrong. You couldn’t say afterwards how. There was a word, and then another word, and now they’re both on their feet.\n\n“After the fox YOU people put a wall round us!” cries Aunt Fuki.\n\n“My wife was in that street!” shouts the inspector. “I dug for two days! And all I wanted was for somebody to tell me who—” He breaks off.\n\nNobody says anything. The foam’s running down the side of the pot.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stay quiet. Let it be quiet.",
+        "passText": "It takes so long. Then Aunt Fuki sits down. “Mine was on duty that night,” she says to the table. “My boy. He was carrying somebody out of a house in the baker’s street.” The inspector’s holding on to the back of his chair. “That was our street,” he says.",
+        "bond": 10,
+        "nextScene": "eat",
+        "keep": [
+         "quiet"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Who did you both lose?”",
+        "passText": "They look at you, both quite outraged. Then they say it. One name, and another name. That’s all. Shisui’s put two more bowls on the table without a word, and they stay empty, and nobody asks what they’re for.",
+        "bond": 10,
+        "nextScene": "eat",
+        "keep": [
+         "names"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Put the soup on the table, loudly.",
+        "passText": "“EAT,” you say. It’s what your grandmother would’ve done. They’re both so used to that sort of voice that they sit down and pick up their spoons.",
+        "bond": 7,
+        "nextScene": "eat",
+        "keep": [
+         "eatnow"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "eat",
+      "prompt": "They eat.\n\nYou see it happen. Aunt Fuki’s chewing on something that you can’t chew. A bubble comes out of the inspector’s nose. It’s quite a big one. It’s shimmering. It floats across the table between them, and all four of you watch it go.\n\n“That,” says Aunt Fuki slowly, “is the worst soup of my life.”\n\n“In THIRTY YEARS of canteen,” says Goro, deeply shaken.\n\nThey look at each other. For the first time this evening they’re of the same opinion.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It’s his. I only watched.”",
+        "passText": "“Traitor,” says Shisui. He’s beaming. The two of them have already got their heads together over the pot, and are discussing who’s going to teach that boy to cook, and that it’d have to be weekly.",
+        "bond": 9,
+        "nextScene": "steps",
+        "keep": [
+         "weekly"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Ask for a second helping.",
+        "passText": "You’re a hero. You get it down. The aunt pats your hand and the inspector fills up your water, and you spend the night on the bathroom floor, with Shisui reading aloud to you through the door.",
+        "bond": 9,
+        "nextScene": "steps",
+        "keep": [
+         "second"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "steps",
+      "prompt": "It’s got late. The two of you are sitting on the back steps. Out in the lane Aunt Fuki’s explaining to the inspector what he does wrong with his cucumbers. She’s still got hold of his sleeve.\n\n“If they did that once a week,” says Shisui, “for forty years. Then nobody’d need to do anything at all. They’d know who’s got a bad stomach.” He works it out on his fingers. “That’s two thousand and eighty soups.”\n\nAt the end of the lane there’s somebody standing in the dark. {cane}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then we’ve got two thousand and seventy-nine to go.”",
+        "passText": "He laughs, and then he doesn’t. “You said ‘we’,” says Shisui. He knocks a bean against the step, gets ready, and asks: “You really want to eat that two thousand and seventy-nine times?” “No,” you say. Clink, goes the jar.",
+        "bond": 10,
+        "keep": [
+         "soups"
+        ],
+        "rewards": {
+         "xp": 122,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Walk straight up to whoever’s standing there.",
+        "passText": "When you get there the lane’s empty. There’s only a small round hole in the snowmelt, as if from a stick. When you come back Shisui’s washed up everything. He’s even washed the two empty bowls.",
+        "bond": 7,
+        "keep": [
+         "lane"
+        ],
+        "rewards": {
+         "xp": 122,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“You could have done that with one look.”",
+        "passText": "“Yes,” he says. “And then they’d have been nice to each other for an evening, and neither of them would ever have found out about the baker’s street.” He’s looking at his hands. They smell of soap flakes. “This one’s real,” says Shisui. “It tastes dreadful. But it’s real.”",
+        "bond": 10,
+        "keep": [
+         "realsoup"
+        ],
+        "rewards": {
+         "xp": 122,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_chin",
+      "prompt": "It’s been going on for weeks now. They’re polite to him. They say good morning. They say it to his chin.\n\nSomebody’s told somebody what Shisui Uchiha can do with a look. Now the whole of Konoha’s learned his chin by heart.\n\nToday he comes round the corner with two eyes painted on it. Big ones, with lashes.\n\n“Good MORNING, Shisui!” he says, in a deep chin voice. “What beautiful eyes you’ve got!”\n\n{chinlook}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Laugh.",
+        "passText": "He takes a bow. He does it for the whole street, and two people even smile. But they do it in the direction of his chin. It’s only when you’re round the corner that he wipes it off, and he’s wiping rather hard.",
+        "bond": 5,
+        "nextScene": "field",
+        "keep": [
+         "chinjoke"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Don’t laugh. Look him in the eyes. The real ones.",
+        "passText": "He stops in the middle of a word. “You’re doing it wrong,” says the chin in its deep voice. “I’m doww-” He gives up. “Hello,” he says, normally.",
+        "bond": 9,
+        "nextScene": "field",
+        "keep": [
+         "reallook"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Paint two on your own chin.",
+        "passText": "You go through the market like that, the two of you. Tamae drops a whole crab. It’s the best morning in weeks, and it only hurts a little bit.",
+        "bond": 8,
+        "nextScene": "field",
+        "keep": [
+         "chinpair"
+        ]
+       }
+      ],
+      "needs": "!sib"
+     },
+     {
+      "id": "home_chin",
+      "prompt": "They say it to his chin now, everybody does. Somebody’s told somebody what your brother can do with a look. This morning it was the postman.\n\nAt home he’s sitting at the table eating, with his eyes shut.\n\n“What are you doing?” you ask.\n\n“Practising,” says Shisui. He misses his mouth with the rice. “It’s easier for people. If I just walk around like this.” {chinsib}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Open your eyes. In this house we look at each other.”",
+        "passText": "He opens them. You look at each other across the rice. You know that brown better than your own; you’ve seen it with measles, and with chickenpox, and when the cat died. “You’ve got rice in your eyebrow,” you say. He breathes out.",
+        "bond": 10,
+        "nextScene": "field",
+        "keep": [
+         "reallook"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Close yours as well and go on eating.",
+        "passText": "You have breakfast in the dark together. You put your hand in the jam. He pours tea on to the cat. When you open your eyes again the kitchen looks as if there’s been a war, and he’s laughing for the first time in a week.",
+        "bond": 9,
+        "nextScene": "field",
+        "keep": [
+         "darkbreakfast"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Go out and have a word with the postman.",
+        "passText": "You don’t shout. You only tell him who it was that carried him to the hospital the winter before last. The next morning the postman comes up the path, and he’s sweating, and he looks up. “Good morning, Shisui,” he says. In the eyes. It takes your brother until noon to recover.",
+        "bond": 10,
+        "nextScene": "field",
+        "keep": [
+         "postman"
+        ]
+       }
+      ],
+      "entry": "sib"
+     },
+     {
+      "id": "field",
+      "prompt": "On the training ground the grass is wet. Nobody else is there; since the rumour they always happen to have finished when he comes.\n\nHe’s taking something out of his pocket. {blindfold}\n\n“I want to fight you,” Shisui says. “Properly. But I want you to know that it’s ME you’re fighting and not…” He draws a circle in front of his face. He ties the thing over his eyes. “So. Now you can look wherever you like.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’ll run into the tree.”",
+        "passText": "“I was born in that tr—” Bang. “I’ve moved it,” says Shisui to the tree.",
+        "bond": 7,
+        "nextScene": "duel",
+        "keep": [
+         "tree"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Tie the knot tighter for him.",
+        "passText": "He holds still. His hair’s wet from the grass. You’ve got both hands at the back of his head, and he, who sees everything coming, is standing there and doesn’t see anything at all, and he isn’t the least bit afraid.",
+        "bond": 9,
+        "nextScene": "duel",
+        "keep": [
+         "knot"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "duel",
+      "prompt": "“I can hear your knees,” he says. He’s turning his head like an owl. “And you had onions.”\n\nHe’s gone. There’s only the grass, lying down in a line, and the line’s coming towards you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Fight him.",
+        "passText": "There’s no time to think.",
+        "bond": 8,
+        "nextScene": "after",
+        "keep": [
+         "fought"
+        ],
+        "battle": {
+         "name": "Shisui Uchiha",
+         "actor": "char_shisui_uchiha",
+         "rank": "B",
+         "spar": true,
+         "win": "You don’t aim at where he is. You aim at where he’s going to stop. He still brakes with the left foot. He lies in the wet grass and says, “OW. That was REALLY good.”",
+         "loss": "You’ve got the sky in front of you, and a hand that’s lying quite lightly on your collarbone. “Knees,” says Shisui from somewhere above. “I’m telling you, it’s the knees.”"
+        },
+        "lossScene": "after",
+        "failBond": 8
+       },
+       {
+        "id": "c1",
+        "label": "Stand quite still. Hold your breath.",
+        "passText": "The line in the grass stops, two steps in front of you. He tilts his head. “{name}?” he asks. You don’t answer. “That isn’t funny,” he says, and he puts out a hand into the air, like a child on a dark staircase. You take it.",
+        "bond": 9,
+        "nextScene": "after",
+        "keep": [
+         "stoodstill"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Throw your sandal to the left and go right.",
+        "passText": "He catches the sandal. He sniffs at it. “Onions as well?” he asks, bewildered, and by then you’ve already got him round the waist, and you both go down into the ditch.",
+        "bond": 8,
+        "nextScene": "after",
+        "keep": [
+         "sandal"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "after",
+      "prompt": "You’re lying side by side on your backs. He’s still got it over his eyes. You can see his breath.\n\n“Can I take it off?” Shisui asks. He’s never asked anybody that. “I’d like to look at you. Just look. But you’ve got to say if you don’t want me to. And you’ve got to say it the way you say it. With the voice for soup.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“No.” Wait. “You’ve got to say please.”",
+        "passText": "It’s very quiet. Then there’s a snort. “PLEASE,” says Shisui, and pulls it off, and he’s laughing already, and in the middle of laughing he looks at you.",
+        "bond": 9,
+        "nextScene": "look",
+        "keep": [
+         "please"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Yes.”",
+        "passText": "He takes it off quite slowly. He keeps his eyes closed for a moment longer. You can see that he’s counting.",
+        "bond": 8,
+        "nextScene": "look"
+       },
+       {
+        "id": "c2",
+        "label": "Take it off him yourself.",
+        "passText": "Your fingers are stiff with cold, and the knot’s got wet. He holds still for you. He’s closed his eyes under it, tight, like somebody before a splinter’s pulled out. “Now,” you say.",
+        "bond": 10,
+        "nextScene": "look",
+        "keep": [
+         "tookoff"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "look",
+      "prompt": "Brown. Quite ordinary. There’s a lash in one of them.\n\nYou’re waiting for something. A pull, or a voice. He’s waiting as well. He’s looking at you as if you were a glass that he’s got to carry across a room.\n\nThere’s a cloud going over. Somewhere someone’s beating a carpet.\n\n“That’s all,” Shisui says at last. He can’t quite believe it. “That’s just me, looking.”{lookdate}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I know. I can tell. It’s got onions in it.”",
+        "passText": "He laughs until the tears come. He still doesn’t look away. You go home through the market, and he says good morning to everyone, quite loudly, and looks at each one of them. The third one looks back. It’s Tamae’s husband. You could kiss him.",
+        "bond": 10,
+        "keep": [
+         "onions"
+        ],
+        "rewards": {
+         "xp": 134,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“You’ve got a lash in your eye. Wait.”",
+        "passText": "You take it off with your fingertip. He blows it away, as one does, for a wish. He doesn’t say what it was. But he blushes, and after that he does the thing with the chin once more, so that you won’t notice.",
+        "bond": 9,
+        "keep": [
+         "lash"
+        ],
+        "rewards": {
+         "xp": 134,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Hold his gaze. Move closer.",
+        "passText": "He knows what you’re doing. He sees everything coming, and he could be on the other side of the river. He isn’t. “You’re… that’s YOU, isn’t it?” he whispers. “That’s your idea?” “All mine,” you say. It’s a very short kiss, and your noses are cold. Afterwards he hiccups, just once, and he’s back a second later with leaves in his hair. “I’m still here!” he says. “I only — sorry — I’m still here!”",
+        "bond": 12,
+        "keep": [
+         "kiss"
+        ],
+        "if": "date&reciprocal",
+        "rewards": {
+         "xp": 134,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c3",
+        "label": "“{sibeyes}”",
+        "passText": "He throws a tuft of grass at you. Then he puts his head on your shoulder, quite heavily, for as long as it takes for the cloud to go over. “You’re the only one,” he says into your sleeve, “who’s never even tried to look away.”",
+        "bond": 11,
+        "keep": [
+         "neveraway"
+        ],
+        "if": "sib",
+        "rewards": {
+         "xp": 134,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_sack",
+      "prompt": "“We’re kidnapping him,” whispers Shisui.\n\nIt’s five in the morning. He’s got a sack, a rope and a watermelon.\n\n“Who?”\n\n“Itachi! He’s got a mission every day. Yesterday I asked him what he does on Sundays, and he said, ‘Sharpening.’” Shisui’s quite beside himself. “I’ve put a clone of me in his bed. It snores. We’ve got until supper.”\n\n{itageb}{sackfam}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s the watermelon for?”",
+        "passText": "“I’m improvising,” he says with dignity.",
+        "bond": 6,
+        "nextScene": "road",
+        "keep": [
+         "melon"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“I’ll hold the sack.”",
+        "passText": "You don’t need it. Itachi’s standing at the garden gate with his shoes on and a small bag. “I heard you when you were still at the bakery,” he says. He looks at the sack. “Shall I get in, or would that be too much?”",
+        "bond": 8,
+        "nextScene": "road",
+        "keep": [
+         "sack"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Have you asked him?”",
+        "passText": "“You can’t ASK somebody whether they want to be kidnapped,” says Shisui. He stops. He turns the rope round in his hands. Then he throws a pebble at the window. “Do you want to be kidnapped?” he calls up softly. There’s a long pause. “Where to?” asks a serious voice. “To the sea.” The window’s empty. The door opens.",
+        "bond": 9,
+        "nextScene": "road",
+        "keep": [
+         "askedhim"
+        ]
+       }
+      ],
+      "needs": "itachi"
+     },
+     {
+      "id": "story_alone",
+      "prompt": "“I need a day that doesn’t count,” says Shisui.\n\nIt’s five in the morning. He’s got a rope, a sack and a watermelon, and hasn’t slept. “No missions, no clan, no tower. One day that isn’t written down anywhere.” He holds the sack open for you, inviting. “I’m kidnapping you. If that’s all right.”{sackfam}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Get in.",
+        "passText": "He carries you as far as the first corner. Then he has to put you down because he’s laughing so much. You’re at the sea before the sun is.",
+        "bond": 9,
+        "nextScene": "alone_sea",
+        "keep": [
+         "sack"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“No. I’m kidnapping YOU.”",
+        "passText": "He’s in the sack before you’ve finished speaking. You drag him to the edge of the village. He sings. An old lady asks you what you’ve got in there. “Potatoes,” says the sack.",
+        "bond": 9,
+        "nextScene": "alone_sea",
+        "keep": [
+         "potatoes"
+        ]
+       }
+      ],
+      "entry": "!itachi"
+     },
+     {
+      "id": "alone_sea",
+      "prompt": "The sea’s doing what it does. You’ve eaten the watermelon. You’ve had a competition with the seeds, and he’s lost it, and not on purpose. You checked.\n\nHe’s lying in the sand with his eyes closed. “If I had a hundred of these,” he says, “I wouldn’t need anything else.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What would you be, if you weren’t a shinobi?”",
+        "passText": "“A postman,” he says at once. “I’d be there before the letter had been written.” Then he thinks. “No. A bad cook. With four tables. Everybody’d come and complain.” You can see the four tables. He’s got them all furnished.",
+        "bond": 10,
+        "keep": [
+         "tables"
+        ],
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Bury him in the sand.",
+        "passText": "He lets it happen. In the end only his head’s showing. “Now I can’t run away,” says the head thoughtfully. He says it as if he were trying on a coat. He stays in there until the tide comes in.",
+        "bond": 10,
+        "keep": [
+         "buried"
+        ],
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "road",
+      "prompt": "The cart belongs to a man who sells hay. You’re lying on top of it, the three of you, and there’s nothing above you but sky. It smells of summer.\n\n“What am I supposed to do now?” asks Itachi.\n\n“Nothing,” says Shisui.\n\nA pause. “For how long?”\n\nHe really is holding on to the edge with both hands. He’s looking at the horizon as if it might attack.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Teach him how to chew a stalk of hay.",
+        "passText": "He does it very thoroughly. “And what’s it for?” “Nothing.” “Ah,” says Itachi. A while later he moves it from the left-hand corner of his mouth to the right. He’s got the hang of it.",
+        "bond": 8,
+        "nextScene": "sea",
+        "keep": [
+         "hay"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“What’s that cloud?”",
+        "passText": "“Cumulus,” says Itachi. “A fat dog,” says Shisui. They look at each other. “A cumulus,” says Itachi slowly, “with… legs?” Shisui’s so moved that he has to look the other way.",
+        "bond": 9,
+        "nextScene": "sea",
+        "keep": [
+         "clouddog"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sea",
+      "prompt": "He’s never seen the sea. He stands in front of it with his trousers rolled up neatly, and says nothing for so long that Shisui gets nervous.\n\n“It doesn’t stop,” Itachi says finally.\n\n“No,” says Shisui.\n\n“And nobody’s guarding it.”\n\nFive minutes later he’s building a sandcastle. It’s got a double wall, drainage, and an escape route for the crabs.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Build the dragon that attacks it.",
+        "passText": "“From the south?” Itachi asks. “Dragons come from the north.” He looks at you kindly and gives you time to think about it again. In the end it’s an hour-long siege, and somebody’s eaten the drawbridge, and it was Shisui.",
+        "bond": 8,
+        "nextScene": "bury",
+        "keep": [
+         "dragon"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Ask him who lives in it.",
+        "passText": "“Everybody,” says Itachi. He’s pointing with a shell. “That’s where Father’s sitting. That’s the Hokage. They’ve got one kitchen.” He straightens the tower. “I thought, if there’s only one kitchen, they’ll have to.” Shisui’s suddenly very busy with the watermelon.",
+        "bond": 10,
+        "nextScene": "bury",
+        "keep": [
+         "onekitchen"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Run into the water and shout.",
+        "passText": "“Is something wrong?” calls Itachi. “NO!” you shout. “THAT’S THE POINT!” He watches you. He puts his shell down. He walks into the water up to his knees, stands up straight, takes a breath, and says, at about the volume of a librarian, “Aaah.”",
+        "bond": 9,
+        "nextScene": "bury",
+        "keep": [
+         "shout"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bury",
+      "prompt": "You’ve buried Shisui. He’d asked for it. There’s only his head sticking out, and Itachi’s put a crab next to it, as company.\n\n“Tell me something that nobody knows,” says the head.\n\nItachi thinks. The crab thinks as well.\n\n“When I grow up,” he says, “I’d like to be somebody who’s allowed to be late.”\n\n{later}\n\nThe head doesn’t say anything. There’s something running down its cheeks into the sand, and it can’t wipe it away, because its arms are buried.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Wipe the head’s face, without a word.",
+        "passText": "“Sand,” says the head. “Yes,” you say. “It’s the sand.” Itachi’s looking tactfully at the crab.",
+        "bond": 10,
+        "nextScene": "dusk",
+        "keep": [
+         "wiped"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then we’ll be late today.”",
+        "passText": "Itachi’s eyes grow quite round. “On purpose?” “On purpose.” He looks at the sun. He looks at the road. He sits down again, very slowly, like somebody jumping off a high wall. You miss supper by three hours. It’s the only time in his whole life.",
+        "bond": 10,
+        "nextScene": "dusk",
+        "keep": [
+         "lateon"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And what does the head want to be?”",
+        "passText": "“Buried,” says the head. It sniffs. “No. I’d like to be the one who’s standing outside when he’s late, moaning.” Itachi nods. “That would be nice,” he says.",
+        "bond": 9,
+        "nextScene": "dusk",
+        "keep": [
+         "moaning"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dusk",
+      "prompt": "The sun’s going down. Itachi’s bought dango with his own money. Three sticks. He counts. He’s bought one too many.\n\n“I made a mistake,” he says, shocked. He looks as if he’d like to hand himself in.\n\n“Give it here,” says Shisui at once. “I like your mistakes. You make too few.”\n\nThere’s a shell in Itachi’s hand. It’s for his little brother, he says. {sasu}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“So buy one too many every time.”",
+        "passText": "Itachi weighs that up. “On purpose, it wouldn’t be a mistake.” “It’d be a tradition,” says Shisui with his mouth full. You can see how the word’s being taken home, wrapped up, and put in the drawer.",
+        "bond": 9,
+        "keep": [
+         "tradition"
+        ],
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Carry him home when he falls asleep.",
+        "passText": "He weighs nothing. His head’s on your shoulder, and he’s got the shell in his fist. Shisui’s walking beside you, at a perfectly normal pace, one step after the other, like everybody else. “If anything ever happens to me,” he says, “then—” “No,” you say. “I haven’t said it yet.” “No,” you say again. He walks on beside you for a while. Clink.",
+        "bond": 11,
+        "keep": [
+         "noanything"
+        ],
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“When we were little you promised me the sea.”",
+        "passText": "Shisui stops chewing. {seapromise}\n\n“I’m late,” he says. “Nine years,” you say. Itachi’s looking from one of you to the other. He moves up, so that you can sit next to each other. “You’re both late,” he says, full of respect.",
+        "bond": 11,
+        "keep": [
+         "seapromise"
+        ],
+        "if": "sib",
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c3",
+        "label": "Put your feet in the sea one more time, all three of you.",
+        "passText": "Six feet. “This day doesn’t count,” says Shisui. “It’s not written down anywhere.” “I’ve written it down,” says Itachi. He taps against his forehead. Not hard. “In here. I’m not going to lose it.”",
+        "bond": 10,
+        "keep": [
+         "sixfeet"
+        ],
+        "rewards": {
+         "xp": 146,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_first",
+      "prompt": "The first bell. It’s dark now.\n\nSomebody’s got to be on fire watch on the roof of the grain store until morning. Officially it’s old Kenta. But old Kenta’s got a bad knee.\n\n{roofhello}\n\n“Five bells,” says Shisui. “I’ve got rice balls, a blanket, and one question. The question’s for the fourth bell. Until then I’m going to be unbearable.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You always are.”",
+        "passText": "“I’ll be MORE so,” he promises. He gets out a cup and ball. He’s dreadful at it. The fastest man in the village, and he hits himself on the nose nine times in a row.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "cupball"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Ask it now.”",
+        "passText": "“No,” says Shisui. He’s surprised himself. Then he grins. “You see? I can do it as well.”",
+        "bond": 8,
+        "nextScene": "second",
+        "keep": [
+         "hisno"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Take the blanket. All of it.",
+        "passText": "You negotiate for half an hour. He gets one corner. He says that it’s the best corner. He says it with chattering teeth.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "corner"
+        ]
+       }
+      ],
+      "needs": "!sib"
+     },
+     {
+      "id": "home_first",
+      "prompt": "The first bell. He’s standing in the door of your room with a blanket under his arm.\n\n“Come up on to the roof,” your brother says. “Like we used to.”\n\n{roofsib}\n\nThere’s still the same loose tile. There’s still the box under it, with the two marbles, and the tooth, and the map of the island that you both wanted to move to.\n\n“Five bells until morning,” says Shisui. “I’ve got a question. But not until the fourth. First I’d like to just sit here.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take out the map.",
+        "passText": "Your writing’s on it, and his. There’s a harbour, and a volcano, and a house with two front doors, so that neither of you would ever have to knock. “That’s a good house,” he says. He’s got his finger on the second door.",
+        "bond": 10,
+        "nextScene": "second",
+        "keep": [
+         "map"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Give him the marble that he’s been wanting since then.",
+        "passText": "“The BLUE one?” He holds it up against the moon. “You said over your dead body.” “Don’t lose it.” He puts it in the inside pocket, the one with the button.",
+        "bond": 10,
+        "nextScene": "second",
+        "keep": [
+         "marble"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’re frightening me.”",
+        "passText": "“Yes,” he says. He sits down very close to you. You used to be the same height, up here. “Me too,” says your brother. That’s the thing about him: all other people he makes laugh.",
+        "bond": 10,
+        "nextScene": "second",
+        "keep": [
+         "metoo"
+        ]
+       }
+      ],
+      "entry": "sib"
+     },
+     {
+      "id": "second",
+      "prompt": "The second bell. The market’s asleep. A cat walks across the square as if it owned it.\n\n{jarline}\n\nIt’s nearly full. He tips it so that the beans run from one side to the other. It sounds like rain.\n\n“That one’s from Tamae,” he says. “This is Kenta. The one with the crack’s from you.” He knows every single one.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What happens when it’s full?”",
+        "passText": "“I wanted to make soup,” says Shisui. “For everybody who’s ever said no to me. With salt this time.”",
+        "bond": 9,
+        "nextScene": "third",
+        "keep": [
+         "beansoup"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And how many yeses have you got?”",
+        "passText": "He looks at the jar. “I don’t count those,” he says. “I should, shouldn’t I?” You look at each other. You can see it trickling through. “All the time you’ve got to be really NICE,” you say, “and you don’t even believe it.” “No,” he says quietly. He fishes out a bean and puts it back in on his own behalf.",
+        "bond": 10,
+        "nextScene": "third",
+        "keep": [
+         "yeses"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Shake it as loudly as you can.",
+        "passText": "Six windows go up. “IT’S RAINING!” calls Shisui down. Six windows shut again, satisfied.",
+        "bond": 7,
+        "nextScene": "third",
+        "keep": [
+         "rain"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "third",
+      "prompt": "The third bell. He isn’t being unbearable any more. You notice it by the fact that it’s nice.\n\n{thirdlead}\n\nThe village is lying there with all its roofs. On the right there’s the tower. On the left the lamps of the Uchiha. Between them there’s a dark strip in which nobody lives.\n\nHe’s looking at the strip.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Lean against his shoulder.",
+        "passText": "He holds still. You’ve never known anybody who could hold so still when it matters. “If you fall asleep,” says Shisui after a while, “I’ll tell everyone that you snore.” You don’t snore. You close your eyes, only for a moment.",
+        "bond": 9,
+        "nextScene": "asleep",
+        "keep": [
+         "shoulder"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take his hand.",
+        "passText": "He looks at it: his hand, and yours in it. “That’s your idea as well?” he asks. He asks it every time. “Every time,” you say. He holds on to it until the fourth bell. He’s got very warm hands for somebody with such cold feet.",
+        "bond": 11,
+        "nextScene": "fourth",
+        "keep": [
+         "hand"
+        ],
+        "if": "date&kiss"
+       },
+       {
+        "id": "c2",
+        "label": "“What’s over there?”",
+        "passText": "“That’s where they’d fight,” he says. “First there. Then everywhere.” It’s the first time that you’ve heard him say it without a joke to follow. You wait for the joke. It isn’t coming.",
+        "bond": 7,
+        "nextScene": "fourth",
+        "keep": [
+         "strip"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "asleep",
+      "prompt": "He thinks that you’re asleep. You notice it because he’s stopped being funny.\n\nHe’s pulling the blanket over you, a finger’s breadth at a time, so that you won’t wake up. Now he’s got no blanket left at all.\n\n“I’m so tired,” Shisui says very quietly, to the chimney, or to the moon. “I’m really so tired. Everyone thinks it’s easy because it looks easy.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Don’t move. Just move closer, as if in your sleep.",
+        "passText": "He falls silent. After a while he breathes out, a long, long breath. You decide never to tell him that you heard. You decide as well never to forget it.",
+        "bond": 9,
+        "nextScene": "fourth",
+        "keep": [
+         "heardtired"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Open your eyes. “Then lie down. I’ll watch.”",
+        "passText": "He’s so shocked that he hiccups. You wait until he’s back. “You heard that,” he says. “Yes.” He looks at the blanket. He lies down. He’s asleep before you’ve tucked his feet in, and for one whole bell nobody in Konoha is being looked after by Shisui Uchiha, and nothing bad happens at all.",
+        "bond": 11,
+        "nextScene": "fourth",
+        "keep": [
+         "heardtired",
+         "rested"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fourth",
+      "prompt": "The fourth bell.\n\n“They’ve made up their minds,” Shisui says. “The clan. Not this month. But soon. And the tower knows it, and somebody in the tower’s looking forward to it.” He’s pulled up his knees. “I could stop it. One look at the right man, one evening, and he’d stand up in the morning and say: we’ll wait. And nobody would die. Not ONE. And he’d believe all his life that it was his own idea.”\n\nHe turns his face to you. He doesn’t look past your ear.\n\n“That’s the question,” says Shisui. “Am I allowed to?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“No.”",
+        "passText": "He nods. He nods for quite a long time. “That’s the most expensive one so far,” he says, and he doesn’t put a bean into the jar, he puts it into your hand and closes your fingers round it. “Tell me again on the day. I’ll need it.”",
+        "bond": 10,
+        "nextScene": "morning",
+        "keep": [
+         "against"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“If nobody has to die? Yes.”",
+        "passText": "“Yes,” he repeats. He looks relieved, and then he looks as if the relief had a pip in it. “I asked you with my eyes shut,” he says. “Did you notice? Just in case.” You hadn’t noticed.",
+        "bond": 8,
+        "nextScene": "morning",
+        "keep": [
+         "forit"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Have you ever just ASKED him?”",
+        "passText": "“Whom?” “The right man.” Shisui opens his mouth. In all those months, with all those plans, you can see that this one thing’s simply never occurred to him. “He’d say no,” he says at last. “Then you’ll have a bean,” you say.",
+        "bond": 12,
+        "nextScene": "morning",
+        "keep": [
+         "askhim"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "morning",
+      "prompt": "The fifth bell. It’s getting light at the edges. Down in the square Tamae’s putting out her barrels. There are three, now. She’s put a cushion on one of them.\n\nHe gets up, and he’s stiff, and he looks very young. He presses the jar into your arms.\n\n“You keep it,” says Shisui. “It makes me nervous. And…” He’s rubbing the back of his neck. “If I ever stop being funny. If I want something quite stupid, and I ask you nicely. Then you’ve got to do it. The thing with the voice.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I promise. No.”",
+        "passText": "“No, you promise, or, promise, no?” “Both.” He’s laughing as he goes. He takes the stairs, for once. You can hear him on every single one, right down to the bottom.",
+        "bond": 12,
+        "keep": [
+         "promise"
+        ],
+        "rewards": {
+         "xp": 158,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“And you’ve got to promise to listen.”",
+        "passText": "He’s already got one foot in the air. He puts it down again. “That’s harder,” he says. “I know.” He looks at Tamae and her cushion, and at the lamps going out in the Uchiha street, one by one, quite peacefully, because it’s morning. “All right,” says Shisui. “I’ll try. That’s an honest one.”",
+        "bond": 12,
+        "keep": [
+         "promise",
+         "listen"
+        ],
+        "rewards": {
+         "xp": 158,
+         "qc": 6
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Hug him before he can be gone.",
+        "passText": "It’s difficult to catch the fastest man in the village. He could be anywhere. He puts his chin down on the top of your head, or your shoulder, or wherever there’s room, and stays. You count to thirty. He counts as well. You can feel it.",
+        "bond": 12,
+        "keep": [
+         "promise",
+         "hugged"
+        ],
+        "rewards": {
+         "xp": 158,
+         "qc": 6
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "He’s paying back his debts, and he’s whistling. This chapter is the event of the year 69. It begins by itself: “The Cliff”.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go and find him.",
+        "passText": "You go and find him.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 4,
+    "finale": "cliff",
+    "events": {
+     "river": "cliff"
+    },
+    "cast": {
+     "itachi": "char_itachi_uchiha",
+     "danzo": "char_danzo_shimura",
+     "hiruzen": "char_hiruzen_sarutobi",
+     "sasuke": "char_sasuke_uchiha"
+    },
+    "conditions": {
+     "sib": {
+      "path": "$actor.char_shisui_uchiha.sibling",
+      "eq": true
+     },
+     "older": {
+      "path": "$actor.char_shisui_uchiha.olderSibling",
+      "eq": true
+     },
+     "itachiknown": {
+      "path": "$actor.char_itachi_uchiha.met",
+      "eq": true
+     },
+     "early": {
+      "path": "$year",
+      "lte": 65
+     },
+     "lategov": {
+      "path": "$year",
+      "gte": 75
+     },
+     "uchiha": {
+      "path": "clan",
+      "eq": "clan_uchiha"
+     },
+     "eyes": {
+      "any": [
+       {
+        "path": "kg.kg_sharingan.stage",
+        "gte": 1
+       },
+       {
+        "path": "kg.kg_mangekyo_sharingan.stage",
+        "gte": 0
+       },
+       {
+        "path": "kg.kg_eternal_mangekyo_sharingan.stage",
+        "gte": 0
+       },
+       {
+        "path": "kg.kg_rinnegan.stage",
+        "gte": 0
+       }
+      ]
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "teenOnly": true,
+    "courtThrough": 69,
+    "adultGap": 0,
+    "homeOnly": true,
+    "lines": {
+     "hello": [
+      [
+       "relative",
+       "“Oh,” he says when he sees you. “Somebody from the family. Please don’t tell anyone.”"
+      ],
+      [
+       "classmate",
+       "“You know him,” says somebody next to you accusingly. You do. He sits by the window, when he’s there."
+      ],
+      [
+       "friend|squadmate",
+       "“Oh, it’s you!” he says, delighted. “Did you see that? Almost!”"
+      ],
+      [
+       "authority",
+       "He sees who’s standing in front of him. “Lord Hokage,” he says. He tries to bow. He’s upside down."
+      ],
+      [
+       "met",
+       "You’ve seen him before. Never for longer than a second."
+      ],
+      [
+       "",
+       "You’ve never seen him before. “Shisui,” says the boy, and holds out a hand to you, from below. “Uchiha. Pleased to meet you. Is my head bleeding?”"
+      ]
+     ],
+     "homeline": [
+      [
+       "older",
+       "You taught him to walk, once, in this very hall. Even then the walls were the problem."
+      ],
+      [
+       "",
+       "You’ve got used to it. When you were small you thought that all brothers sounded like that."
+      ]
+     ],
+     "homegrip": [
+      [
+       "older",
+       "You used to be the one who carried him. He’s been waiting for this for years, you can see it."
+      ],
+      [
+       "",
+       "He pats his belt. That’s where you used to hold on when you were as small as a bag of rice."
+      ]
+     ],
+     "them": [
+      [
+       "sib",
+       "the one with my nose here"
+      ],
+      [
+       "",
+       "the others"
+      ]
+     ],
+     "eyes": [
+      [
+       "uchiha",
+       "You know what he means. It’s in the family. In your clan it’s mostly spoken about as if it were a prize."
+      ],
+      [
+       "",
+       "You’ve heard about it. Some of the Uchiha have eyes that turn red, and if one of them looks at you, you see what he wants you to see."
+      ]
+     ],
+     "ask": [
+      [
+       "sib",
+       "“Will you do the washing-up for me tonight?” asks your brother. “Please?” It’s his very best face. It’s got you to do it four hundred times."
+      ],
+      [
+       "junior",
+       "“Will you be friends with me?” asks Shisui. He asks it the way others jump into cold water."
+      ],
+      [
+       "",
+       "“Would you lend me fifty ryō?” asks Shisui. “And will you be friends with me?” He says the second part a bit more quickly."
+      ]
+     ],
+     "hicold": [
+      [
+       "older",
+       "He first had it when he was five, before the Academy’s school play. He was a tree. He was a tree in four different places."
+      ],
+      [
+       "",
+       "He’s had it once before, before his first exam. You were small then, and you thought that all exams were like that, and were terribly frightened of school."
+      ]
+     ],
+     "spooky": [
+      [
+       "sib",
+       "I read your diary."
+      ],
+      [
+       "",
+       "Tamae’s behind you."
+      ]
+     ],
+     "arrival": [
+      [
+       "heldon",
+       "You’re both standing in the middle of the platform. The wind arrives a moment later and takes somebody’s hat with it. “On time,” somebody says, impressed."
+      ],
+      [
+       "",
+       "He’s made it. He came on foot, on tiptoe, so as not to wake anything."
+      ]
+     ],
+     "pin": [
+      [
+       "authority",
+       "You pin the medal on him yourself. You are the Hokage, after all. Your hands are still wet from the fountain."
+      ],
+      [
+       "hiruzen&!lategov",
+       "The Hokage pins the medal on him."
+      ],
+      [
+       "",
+       "They pin the medal on him."
+      ]
+     ],
+     "itage": [
+      [
+       "early",
+       "He’s seven, or eight at the most."
+      ],
+      [
+       "",
+       "He’s the clan head’s eldest. He looks like a child who’s been told that there are only so many words, and that he has to make them last."
+      ]
+     ],
+     "itknow": [
+      [
+       "itachiknown",
+       "You know him, of course. He once held a door open for you and apologised to it."
+      ],
+      [
+       "",
+       "You’ve never spoken to him. He nods to you from over there, very politely, like somebody much older."
+      ]
+     ],
+     "brakes": [
+      [
+       "early",
+       "a year"
+      ],
+      [
+       "",
+       "YEARS"
+      ]
+     ],
+     "chosen": [
+      [
+       "sib",
+       "He looks across at you, and he’s suddenly unsure. “We’ve got room,” says your brother. “Haven’t we?”"
+      ],
+      [
+       "",
+       "Itachi looks at the hand on his head, as far as one can do that."
+      ]
+     ],
+     "jealous": [
+      [
+       "sib",
+       "And me? Did you choose me as well?"
+      ],
+      [
+       "",
+       "And what am I? The neighbour?"
+      ]
+     ],
+     "innsib": [
+      [
+       "sib",
+       "He hadn’t wanted to take you along. He stood in the door at home and said that it was too dangerous, and you said that you’d tell about the vase."
+      ],
+      [
+       "",
+       "He hasn’t made a single joke since the pillow."
+      ]
+     ],
+     "clue": [
+      [
+       "puddles",
+       "You’re looking under the table. Eleven dry sandals. One pair is dark with water, and there’s a puddle under it. It belongs to the monk."
+      ],
+      [
+       "hat",
+       "Everybody murmurs something before they eat. The monk already has his mouth full."
+      ],
+      [
+       "",
+       "A knife under a monk’s robe makes a certain fold when you sit down. There are two folds."
+      ]
+     ],
+     "scream": [
+      [
+       "sib",
+       " He’s screaming your name. It’s the name that only he calls you."
+      ],
+      [
+       "",
+       " It’s your name."
+      ]
+     ],
+     "aftermath": [
+      [
+       "killed",
+       "Somebody’s put a blanket over the one that you—. Over him as well."
+      ],
+      [
+       "scar",
+       "The mother’s sewn up your shoulder. She did it with crochet thread. It’s pink."
+      ],
+      [
+       "",
+       "The little boy’s asleep again, in the soup bowl this time, quite dry."
+      ]
+     ],
+     "gulp": [
+      [
+       "uchiha",
+       "You know the word for it. In the clan it’s only whispered: the Mangekyō. They always say who has it. They never say why."
+      ],
+      [
+       "",
+       "A shirt’s dripping on to your knee. You don’t dare to move it."
+      ]
+     ],
+     "homenight": [
+      [
+       "older",
+       "You’re the older one. You’re supposed to know what one says now."
+      ],
+      [
+       "",
+       "He’s always been the one who knew what to say when it was dark. Now he’s waiting for you."
+      ]
+     ],
+     "coldfeet": [
+      [
+       "older",
+       "as he did after bad dreams, right up to the day when he was much too old for it"
+      ],
+      [
+       "",
+       "and for the first time it’s him who’s got too little room, and not you"
+      ]
+     ],
+     "itsays": [
+      [
+       "itachi",
+       "\n\nThere’s one more line at the bottom. That’s from Itachi. You hadn’t asked him; he’d heard that there was a list. “‘He eats the second dango,’” you read, “‘and THEN asks if I wanted it. He’s afraid of something. He thinks that I don’t know.’”"
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "soupsib": [
+      [
+       "sib",
+       "“You’re family,” he says. “Aunt Fuki’s only hit you once.”"
+      ],
+      [
+       "uchiha",
+       "“You’re one of us,” he says. “She’s only hit you once.”"
+      ],
+      [
+       "authority",
+       "“And with the Hokage in the kitchen nobody will dare to throw anything,” he says. “I think.”"
+      ],
+      [
+       "",
+       "“And you’re neither one nor the other,” he says, “so they can both be rude to you.”"
+      ]
+     ],
+     "eyetempt": [
+      [
+       "",
+       "You know what he’s thinking. It’d be so easy. One look across the table, and they’d like each other."
+      ]
+     ],
+     "cane": [
+      [
+       "danzo",
+       "You can only see the end of a stick, and a bandage. He’s been standing there for quite some time. When you look again he’s gone."
+      ],
+      [
+       "",
+       "You can’t see who it is. When you look again, there’s nobody there."
+      ]
+     ],
+     "chinlook": [
+      [
+       "uchiha",
+       "You know this too, from the other side. Since the fox they’ve been looking at your chin as well."
+      ],
+      [
+       "",
+       "You hadn’t noticed that you were doing it yourself. This morning you said hello to his collar."
+      ]
+     ],
+     "chinsib": [
+      [
+       "older",
+       "You taught him to eat with a spoon at this table. You didn’t do it so that he’d end up like this."
+      ],
+      [
+       "",
+       "He was the one who taught you: when somebody’s frightened, look at them. He seems to have forgotten that."
+      ]
+     ],
+     "blindfold": [
+      [
+       "hatno|ledhim",
+       "It’s a pink wool hat, much too big, a bit felted. You know it."
+      ],
+      [
+       "",
+       "It’s his forehead protector. He turns it so that the metal’s on the inside."
+      ]
+     ],
+     "name": [
+      [
+       "sib",
+       "Hey, you"
+      ],
+      [
+       "",
+       "Hello"
+      ]
+     ],
+     "lookdate": [
+      [
+       "date&reciprocal",
+       " He could stop now. He doesn’t. The tips of his ears have turned red."
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "sibeyes": [
+      [
+       "older",
+       "I knew those eyes when they couldn’t even find your own foot."
+      ],
+      [
+       "",
+       "Those are the eyes that checked under my bed for monsters. What do you think I’d be frightened of?"
+      ]
+     ],
+     "itageb": [
+      [
+       "early",
+       "“He’s only little,” he says. “He’s got a favourite WHETSTONE.”"
+      ],
+      [
+       "",
+       "“He isn’t even twelve,” he says. “He’s got a favourite WHETSTONE.”"
+      ]
+     ],
+     "sackfam": [
+      [
+       "older",
+       "\n\nIt’s the same sack that you once carried him home in, when he’d sprained his ankle and didn’t want anyone to see that he was crying."
+      ],
+      [
+       "sib",
+       "\n\nYou know that sack. He used to carry you round the yard in it, and you had to guess where you were. You always guessed “the moon”."
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "seapromise": [
+      [
+       "older",
+       "He was five, and he’d promised it for when he’d be big and strong enough to carry you there on his back."
+      ],
+      [
+       "",
+       "You’d been ill, and he’d sat on your bed and described it to you: blue, and wet, and with no edge. He’d never seen it either."
+      ]
+     ],
+     "later": [
+      [
+       "",
+       "He says it to the crab. It sounds like something big. It sounds as though he knew that he was asking for too much."
+      ]
+     ],
+     "sasu": [
+      [
+       "sasuke",
+       "“He’ll put it in his mouth,” Itachi says, “but he’ll be pleased.”"
+      ],
+      [
+       "",
+       "You can hear the sea in it, if you’re very quiet. The three of you listen, one after the other."
+      ]
+     ],
+     "roofhello": [
+      [
+       "authority",
+       "“The Hokage on fire watch,” says Shisui. “They’ll think there’s a war on. Sit down.”"
+      ],
+      [
+       "kiss",
+       "He’s brought the good blanket, and he’s brushed his hair. He denies both."
+      ],
+      [
+       "friend",
+       "You’ve brought tea. He’s brought a teapot. Neither of you is surprised."
+      ],
+      [
+       "",
+       "“You came,” he says, and he sounds as if he’d had a bet with himself about it."
+      ]
+     ],
+     "roofsib": [
+      [
+       "older",
+       "You used to have to push him up from below, because his legs were too short. Now he’s up there before you’ve got to the window, and holds out a hand to you."
+      ],
+      [
+       "",
+       "He used to push you up from below, because your legs were too short. He still stands under you today, out of habit, with his hands ready."
+      ]
+     ],
+     "jarline": [
+      [
+       "",
+       "He’s taken something out from under his jacket. It’s a big jam jar, full of dried beans. It’s all the times somebody has said no to him and meant it. He’s been collecting since the day of the mackerel."
+      ]
+     ],
+     "thirdlead": [
+      [
+       "sixfeet|tradition|noanything|lateon",
+       "“Do you remember the sea?” he asks. “I do. When I can’t sleep. I start with the hay cart.”"
+      ],
+      [
+       "tables|buried",
+       "“Do you remember the sea?” he asks. “I still find sand in my shoes. I leave it in.”"
+      ],
+      [
+       "",
+       "“It’s nice up here,” he says. “Isn’t it? You can’t hear anybody whispering.”"
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "fights": {}
+}

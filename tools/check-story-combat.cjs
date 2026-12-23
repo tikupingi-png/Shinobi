@@ -51,9 +51,11 @@ for(const id of Object.keys(pack.fights)){
  }
 }
 console.log(outcomes);
-api.registerPack('arcs_shisui',JSON.parse(fs.readFileSync('quests/arcs-shisui.json')));
-let s=life('clan_uchiha',63,11,15);s.rank='genin';s.village='village_konoha';
-let id='ARC-SHS-01';assert(api.accept(id,s).ok);
-assert(api.choose(id,'challenge',s).battle);
-assert(api.choose(id,'review',s).completed);
+api.registerPack('canon-shisui_uchiha',JSON.parse(fs.readFileSync('quests/story-shisui_uchiha.json')));
+let s=life('clan_uchiha',66,14,15);s.rank='genin';s.village='village_konoha';
+for(let i=1;i<7;i++)api.ensure(s).resolved['canon-shisui_uchiha-'+i]={status:'completed',year:63};s.npc.char_shisui_uchiha={met:true,rel:60};
+let id='canon-shisui_uchiha-7',r;assert(api.accept(id,s).ok);
+assert(api.choose(id,'c0',s).ok&&api.choose(id,'c0',s).ok);
+assert(api.choose(id,'c0',s).battle);
+assert(api.choose(id,'c1',s).ok&&api.choose(id,'c0',s).completed);
 console.log('Story spar passed');

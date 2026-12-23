@@ -2,9 +2,6 @@
   "packId": "mass",
   "timeline": "mass",
   "title": "Uchiha Massacre Era",
-  "includes": [
-    "arcs_shisui"
-  ],
   "quests": [
     {
       "id": "MASS-001",
