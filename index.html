@@ -33045,6 +33045,7 @@ var CRISIS=(function(){
         WLEDGER.recordDeath(id,{year:A.y,cause:cause,source:'crisis',killer:killer||'unknown',killerName:killerName||'Unknown'});
         if(X.bond(id)>=40||X.kin(id)){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}},
       hurtActor:function(id,why){if(!X.up(id))return false;A.st[id]={hurt:1,why:why};X.say('🩹 '+why,'bad');return true;},
+      kill:function(cause){A.slain=cause;}, // the player falls once the scene has been told; Izanagi still gets its say
       wound:function(n){S.health=clamp(S.health-n,1,100);},
       pts:function(n){A.pts+=n;},
       relate:function(id,d,mem){if(X.alive(id)){met(id,def);WLEDGER.relate(id,d,mem);}}
@@ -33120,7 +33121,7 @@ var CRISIS=(function(){
       if(done){st='done';why=A.prog[r.id]?'You have done what you could here.':'There is nobody here any more.';}
       else if(A.t+tr>=r.to){st='missed';why=A.t<r.to?'You could not get there in time.':'Too late. This moment has passed.';}
       else if(A.t<r.from){st='later';why='From '+def.clock(r.from)+'.';}
-      else {why=r.why?r.why(X)||'':'';if(why)st='locked';}
+      else {var hold=def.hold&&def.hold(X);why=hold&&hold!==r.id?'Somebody is standing in your way.':r.why?r.why(X)||'':'';if(why)st='locked';}
       return {r:r,id:r.id,st:st,why:why,stage:i,travel:tr,left:r.to-A.t};});}
   function choices(id){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!e)return [];
@@ -33141,7 +33142,7 @@ var CRISIS=(function(){
       A.log.push({t:A.t,x:'You run for '+e.r.place+'.',c:'you'});A.cur=rid;spend(def,A,e.travel);
       if(store().active!==A)return {ok:true,over:true,text:word(def,'late')};
       e=routes().filter(function(x){return x.id===rid;})[0];c=choices(rid).filter(function(x){return x.id===cid;})[0];
-      if(e.st!=='open'||!c||!c.ok){save();return {ok:true,moved:true,text:'By the time you arrive the situation has changed. '+(e.why||(c&&c.why)||'')};}
+      if(!e||e.st!=='open'||!c||!c.ok){save();return {ok:true,moved:true,text:'By the time you arrive the situation has changed. '+(e.why||(c&&c.why)||'')};}
     }
     A.cur=rid;
     if(c.c.fight){
@@ -33167,8 +33168,9 @@ var CRISIS=(function(){
     var text=call(pass?c.ok:(c.bad||c.ok),X);
     A.prog[r.id]=c.final?r.stages.length:from+1;
     A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
+    var slain=A.slain;if(slain){A.slain=null;die(slain);if(!S.alive)return {ok:true,pass:pass,text:text,r:r.id,route:r.id,over:true};}
     if(c.free)save();else tick(def,A);
-    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:store().active!==A};}
+    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:!!slain||store().active!==A};}
   function autoplay(){ // headless lives: wander through the night with random but legal choices
     var g=0,A=active();
     while(A&&active()===A&&g++<160){
@@ -33278,7 +33280,7 @@ var CRISIS=(function(){
     useAction=function(){return active()?(toast('Not during the crisis.'),false):gates.useAction.apply(this,arguments);};
     useTrain=function(){return active()?(toast('Not during the crisis.'),false):gates.useTrain.apply(this,arguments);};
     useRel=function(){return active()?(toast('Not during the crisis.'),false):gates.useRel.apply(this,arguments);};
-    var dd=die;die=function(){if(S&&S.alive&&S.crisis&&S.crisis.active)abandon();return dd.apply(this,arguments);};
+    var dd=die;die=function(){var r=dd.apply(this,arguments);if(S&&!S.alive&&S.crisis&&S.crisis.active)abandon();return r;}; // after it: Izanagi may have stopped this death
     var rn=render;render=function(){
       var m0=HEADLESS||!document.body||!document.body.classList?null:$('main'),at=m0&&document.body.classList.contains('cr-on')?m0.scrollTop:0;
       var r=rn.apply(this,arguments);if(HEADLESS||!S)return r;var on=!!active();
@@ -34229,6 +34231,10 @@ window.CRISIS=CRISIS;
       :S.age<14?' “Not the children,” you heard him say. It didn’t sound like a rule. It sounded like begging.'
       :X.knows(IT)?' He knows your name. You think that was the reason. You will never be able to ask him.'
       :' You don’t know why you are alive. “Somebody has to tell it,” he said, and that wasn’t kindness.';}
+  /* his order names every Uchiha. Only those he loves are not on the list in his own head */
+  function listed(X){return clan()&&blade(X)&&!sib()&&!house(X)&&!close(X,IT);}
+  function slain(X){X.kill('Killed by Itachi Uchiha on the night the clan died');return ' He stays with you until it’s over. “Forgive me,” says Itachi, to one more of his own. The last thing you see is the red of his eyes, and that they’re wet.';}
+  function risk(X){return listed(X)?' (if you lose, you die)':'';}
   function start(X){return X.f.delay?START+1:START;}
   function begun(X){return X.A.t>=start(X);}
   function masked(){return !(S.arc&&S.arc.f&&S.arc.f.obitoSaved);}
@@ -34247,7 +34253,7 @@ window.CRISIS=CRISIS;
   CRISIS.register({
     id:'massacre',title:'🌑 The night of the Uchiha',village:KON,year:70,len:10,honor:'Keeper of the Lamps',met:'the night of the Uchiha',
     logStart:'🌑 The lamps on the Uchiha street are lit early tonight.',fates:[FU,MI,IZ],
-    words:{open:'Walk down the Uchiha street',aid:'Stay close and watch the street',log:'The evening so far',late:'It was over before you arrived.',
+    words:{open:'Walk down the Uchiha street',aid:function(X){return X.f.mark&&!X.f.faced?'Stand quite still (he won’t go away)':'Stay close and watch the street';},log:'The evening so far',late:'It was over before you arrived.',
       aidLog:function(X){return begun(X)?'You carry a stranger’s child as far as the river and go back.':'You walk the street from end to end. You learn which doors have children behind them.';}},
     news:function(line){return peace()?null:line;},
     clock:function(t){var m=17*60+30+t*30;return Math.floor(m/60)+':'+('0'+m%60).slice(-2);},
@@ -34301,9 +34307,15 @@ window.CRISIS=CRISIS;
       if(t>=start(X)){
         if(f.open)X.add('safe',7);
         if(f.police){X.add('safe',6);if(t===start(X))X.say('The officers you asked for are on the street in twos. They do not stop him. They get people out of his way.');}}
-      if(t===8&&clan())X.say(blade(X)?'A shadow stops at the end of your street and looks at you for the length of one breath. Then it goes the other way. He will never tell you why.':'They reach your street last. By then the wall behind you is open, and you are not where they expected you to be.','bad');
+      if(t===start(X)&&listed(X)&&!f.away)X.say('You are an Uchiha. Your name is on his list too. Until '+CRISIS.defs.massacre.clock(8)+' the way to the river is open. After that he will be in your street.','bad');
+      if(t===8&&clan()){
+        if(f.away)X.say(blade(X)?'From the other bank you see a shadow stop in front of your door. It waits. Then it moves on.':'From the other bank you see men in front of your door. They come out again much too soon.','bad');
+        else if(listed(X)){f.mark=1;X.say('A shadow stops at the end of your street. It has come for you.','bad');}
+        else X.say(blade(X)?'A shadow stops at the end of your street and looks at you for the length of one breath. Then it goes the other way. You were on his list. He has crossed you off himself.':'They reach your street last. By then the wall behind you is open, and you are not where they expected you to be.','bad');}
+      if(t===10&&f.mark&&!f.faced){f.faced=1;X.A.slain=null;die('Killed by Itachi Uchiha on the night the clan died');}
       if(t===8&&X.up(SA)&&!f.sa_out&&!f.sa_spared)X.say('Small sandals slap on the stone, fast and happy and late. Then they stop.','bad');},
     over:function(X){return !!X.f.truce;},
+    hold:function(X){return X.f.mark&&!X.f.faced?'mark':'';},
 
     routes:[
       {id:'fan',i:'🍅',t:'Talk to the boy on the step',place:'The Uchiha main street',from:0,to:4,stages:[
@@ -34364,7 +34376,7 @@ window.CRISIS=CRISIS;
           {id:'nine',t:'“Give me until nine. I’ll bring you a third choice.”',stat:'willpower',dc:42,why:function(X){return X.f.asked||close(X,IT)||house(X)?'':'He has stopped listening to you';},ok:function(X){X.f.delay=1;X.f.know=1;X.pts(5);X.relate(IT,{trust:15},'You asked him for time and he gave you some.');return '“Nine,” he says. “After that somebody else will do it, and he will enjoy it.” He gives you the untouched stick of dango, as if it were a receipt. “They have it in writing. Without something in writing I can’t stop.”';},bad:function(X){X.f.know=1;X.pts(1);return '“You would need two signatures from two men who haven’t agreed in ten years,” he says. “It’s all right. It was kind of you to walk out here.” When you look again, there is only the napkin.';}},
           {id:'order',t:'“Who gave you the order?”',why:function(X){return X.f.asked&&(S.anbu||clan()||X.rank>=5)||close(X,IT)||house(X)?'':'He does not know you well enough to answer that';},ok:function(X){X.f.know=1;X.pts(3);X.relate(IT,{trust:10},'He told you there was an order.');return '“I have an order, and I have a brother,” says Itachi. “Someone was thoughtful enough to put them both into the same sentence.” He gets up. “You will want to repeat that. Think first about who would be listening.”';}},
           {id:'eat',t:'“It’s getting cold. Go home and eat with them, at least.”',ok:function(X){X.pts(1);X.relate(IT,{friendship:6},'You told him to go home and eat.');return '“Yes,” says Itachi. “I would have liked that.” It takes you half the way back to hear what was wrong with the sentence.';}},
-          {id:'draw',t:'Draw your blade. He is not leaving this cliff',why:function(X){return X.rank<3?'Needs Chūnin rank or higher':'';},fight:{name:'Itachi Uchiha',cid:IT,tier:'S',adj:0,lv:72,title:'🌊 The cliff above the Naka'},ok:function(X){X.f.it_down=1;X.f.know=1;X.pts(8);X.hurtActor(IT,'Itachi lies on the river bank with a broken wrist, looking at the sky.');X.relate(IT,{respect:15,resentment:5},'You stopped him at the river.');return 'He could have done something with his eyes at the end. You both know it. He lies in the grass and breathes. “They’ll send the others,” he says. “They won’t leave anyone.” And then, very quietly: “They won’t leave Sasuke.”';},bad:function(X){X.wound(15);X.pts(1);return 'You wake with your cheek in the grass. Your blade has been cleaned and laid beside you. Crows sit in the tree, and there are a great many of them.'+mercy(X);}}]}]},
+          {id:'draw',t:function(X){return 'Draw your blade. He is not leaving this cliff'+risk(X);},why:function(X){return X.rank<3?'Needs Chūnin rank or higher':'';},fight:{name:'Itachi Uchiha',cid:IT,tier:'S',adj:0,lv:72,title:'🌊 The cliff above the Naka'},ok:function(X){X.f.it_down=1;X.f.know=1;X.pts(8);X.hurtActor(IT,'Itachi lies on the river bank with a broken wrist, looking at the sky.');X.relate(IT,{respect:15,resentment:5},'You stopped him at the river.');return 'He could have done something with his eyes at the end. You both know it. He lies in the grass and breathes. “They’ll send the others,” he says. “They won’t leave anyone.” And then, very quietly: “They won’t leave Sasuke.”';},bad:function(X){X.pts(1);if(listed(X))return 'You never see the blade. You only see that he has turned his face away.'+slain(X);X.wound(15);return 'You wake with your cheek in the grass. Your blade has been cleaned and laid beside you. Crows sit in the tree, and there are a great many of them.'+mercy(X);}}]}]},
 
       {id:'office',i:'📜',t:'Go to the Hokage’s office',place:'The Hokage’s tower',from:1,to:7,
         why:function(X){return !hasSchemer(X)&&X.rank<6?'The office is dark. Whoever decided this is not here tonight.':X.rank>=5||S.anbu||X.f.letter||['council','advisor','elder','clan_head','anbu_cmdr'].some(X.post)?'':'The guards will not let you up without a reason. Fugaku’s word would be a reason.';},stages:[
@@ -34412,6 +34424,18 @@ window.CRISIS=CRISIS;
           {id:'still',t:'Cover the lamp. Hold the baby. Do not breathe',stat:'willpower',dc:34,ok:function(X){out(X,18,3);return 'You see a pair of sandals through the gap under the door. They stop. You count: one, two, three, four, five. They go on. He knew. You will never be able to decide what to do with that.';},bad:function(X){out(X,5,2);X.wound(10);return 'Somebody runs. They all run. You get in the way of the thing that follows them, for exactly as long as you can.';}},
           {id:'lure',t:'Step into the street and make a noise',stat:'speed',dc:42,ok:function(X){out(X,22,5);return 'You kick a bucket down the whole length of the lane, and it is the loudest thing that has ever happened. Behind you nine people cross the open ground. Nobody comes after you. He looks at you, and then at the bucket, and turns into another street.';},bad:function(X){out(X,10,3);X.wound(22);return 'You are fast. It does not matter. You are lying on your back, and the nine have crossed, and he has already gone.';}}]}]},
 
+      {id:'away',i:'⛵',t:'Cross the river yourself',place:'The far bank',from:4,to:8,secret:1,why:function(X){return !clan()?'Nobody is looking for you.':'';},stages:[
+        {x:'The ferryman’s boat is lying where it always lies. He’s asleep, or pretending to be. Behind you is the street in which you learned to walk.',ch:[
+          {id:'row',t:'Get in and row',ok:function(X){X.f.away=1;X.pts(1);return 'You count the strokes so that you don’t have to count anything else. In the middle of the river you stop and look back. The lamps are reflected in the water, all in a row. While you are looking, there is one fewer.';}},
+          {id:'turn',t:'Knock at the last three houses first, and row them over with you',ok:function(X){X.f.away=1;out(X,6,3);return 'Seven people get into a boat that’s meant for four. Nobody asks you how you know. An old man bails with his hat, all the way across, and apologises to the ferryman for the noise.';}}]}]},
+
+      {id:'mark',i:'⚔️',t:'Itachi is standing in front of you',place:'Your street',from:8,to:10,at:'*',secret:1,why:function(X){return X.f.mark&&!X.f.faced?'':'He is not looking for you.';},stages:[
+        {who:IT,x:function(X){return 'He makes no sound. The street is empty, and then it isn’t.\n\n'+(X.knows(IT)?'“'+S.name.split(' ')[0]+',” he says. You had hoped he wouldn’t say it.':'He looks at the fan on your back. That’s all he needs to know about you.')+'\n\n“Everyone who bears the name,” says Itachi. It sounds like something he has learned by heart so as not to have to think it. His sword is already drawn. There are tears on his face, and his hand is perfectly steady.';},ch:[
+          {id:'fight',t:'Fight him (if you lose, you die)',fight:{name:'Itachi Uchiha',cid:IT,tier:'S',adj:0,lv:72,title:'⚔️ The last lamp in your street'},ok:function(X){X.f.faced=1;X.f.it_down=1;X.pts(9);X.hurtActor(IT,'Itachi is sitting against a wall in your street, holding his arm.');X.relate(IT,{respect:25,trust:5},'He came for you that night, and you were still standing afterwards.');return 'When it’s over, he’s the one sitting against the wall. He looks at his empty hand, and then at you, and something in his face lets go. “Good,” says Itachi. You think he means it more than anything he’s said all night. “Then somebody was better than the order.”';},bad:function(X){X.f.faced=1;X.pts(2);return 'You were good. He’ll remember that you were good.'+slain(X);}},
+          {id:'run',t:'Run. Over the wall and into the river (if he catches you, you die)',stat:'speed',dc:24,ok:function(X){X.f.faced=1;X.f.away=1;X.pts(3);return 'You don’t feel the wall. You don’t feel the cold. You swim under water until there are lights behind your eyes. When you come up, there’s a crow sitting on the bank you came from. It watches you for a while. It doesn’t call anyone.';},bad:function(X){X.f.faced=1;return 'He was the fastest of you even when he was seven. You get as far as the wall.'+slain(X);}},
+          {id:'hide',t:'Under the floor, in the dark, without breathing (if he hears you, you die)',hide:function(){return S.age>=14;},stat:'perception',dc:8,ok:function(X){X.f.faced=1;X.pts(3);return 'The board above you bends. He’s standing exactly over your face. A drop falls through the crack on to your cheek, and it’s warm, and it is salt. Then the board straightens. “Nobody here,” says Itachi, very clearly, to an empty room.';},bad:function(X){X.f.faced=1;return 'The third board has always creaked. Everybody in the family knows that.'+slain(X);}},
+          {id:'order',t:'“I know who signed it. I’ll keep their children alive, and your secret.”',why:function(X){return X.f.know?'':'You don’t know why he is doing this';},stat:'willpower',dc:36,ok:function(X){X.f.faced=1;X.pts(6);X.relate(IT,{trust:20},'You knew about the order, and you offered to carry some of it.');return 'The point of the sword sinks until it touches the ground. “Then run,” he says hoarsely, “and be dead by morning. Be so dead that even I believe it.” He turns his back on you. It’s the only present he has left.';},bad:function(X){X.f.faced=1;return '“I know that you would,” says Itachi. “That’s why it’s so hard.”'+slain(X);}}]}]},
+
       {id:'gate',i:'🌀',t:'Deal with whoever is closing the gate',place:'The east gate',from:5,to:9,
         why:function(X){return X.rank<3?'Needs Chūnin rank or higher.':S.level<35?'Needs level 35. He would not even notice you.':X.f.open?'The gate is open.':'';},stages:[
         {who:function(){return masked()?['','The masked man']:null;},x:function(){return masked()?'A man leans against the gatepost with his arms crossed. His mask has one hole. “I remember this street,” he says. “It used to be shorter.” Your kunai goes through his chest and rings on the stone behind him.\n\n“You’re not on tonight’s list,” he says. “Would you like to be?”':
@@ -34443,7 +34467,7 @@ window.CRISIS=CRISIS;
         {who:function(X){return X.up(MI)?MI:FU;},x:function(X){return blade(X)?'A step on the porch. It is a step that has come home ten thousand times. It stops outside.':'Steps in the garden. Several, and none of them know where the loose board is.';},ch:[
           {id:'go',t:'“A dead father can’t be forgiven. Get up.”',excl:'house',stat:'willpower',dc:52,why:function(X){return !X.up(FU)?'Fugaku is not here':X.f.fu_father?'':'You do not know him well enough to say that';},ok:function(X){X.f.parents=1;out(X,5,9);X.relate(FU,{friendship:10,trust:25},'You made him stand up.');X.relate(MI,{friendship:10,trust:25},'You got them both out of that house.');return 'He gets up like a very old man. Mikoto is already at the hatch; she had tied her sandals before she knelt down. '+(blade(X)?'The door opens behind you, and nobody comes in. You hear somebody standing in an empty room. You hear him breathe out.':'Behind you the door comes off its rail, and they find two warm cushions.');},bad:function(X){X.f.words=1;X.pts(2);return (blade(X)?'“He has asked himself that all year,” says Fugaku. “I won’t make him ask it again.”':'“Thirty people followed me down those stairs,” says Fugaku. “I won’t be found on the road.”')+' '+(X.up(MI)?'Mikoto takes your hand and squeezes it hard. “Tell Sasuke he never had to be his brother,” she says, and puts you out':'“Tell Sasuke he never had to be his brother,” he says, and puts you out')+' through the garden door.';}},
           {id:'mother',t:'“Then she walks out. Sasuke needs one of you.”',excl:'house',stat:'willpower',dc:42,why:function(X){return !X.up(MI)||!X.up(FU)?'They are not both here':X.f.mikoto||close(X,MI)||house(X)?'':'She does not know you';},ok:function(X){X.f.mi_out=1;out(X,3,7);X.relate(MI,{friendship:8,trust:20},'You took her away from her husband’s side, for Sasuke.');return '“Go,” says Fugaku. “I’ll tell him you were at the market.” She puts her forehead against his for the length of one breath. Then she goes with you, and does not cry until the river, and then does it like a person who has only a minute for it.';},bad:function(X){X.f.words=1;X.pts(2);return '“Fifteen years,” says Mikoto, “and I have never once let him eat alone.” She smooths her apron over her knees. “Tell Sasuke there are tomatoes in the cold box. Tell him he can have all of them.”';}},
-          {id:'stand',t:'Stand in the doorway',excl:'house',why:function(X){return blade(X)?X.rank<3?'Needs Chūnin rank or higher':'':'It is not one man who is coming';},fight:{name:'Itachi Uchiha',cid:IT,tier:'S',adj:4,lv:78,title:'🕯️ The last house'},ok:function(X){X.f.parents=1;X.f.stood=1;out(X,5,10);X.relate(IT,{respect:25,trust:10},'You stood in his parents’ door and he could not get past.');X.relate(FU,{trust:25,respect:20},'You held the door of his house.');X.relate(MI,{trust:25},'You held the door of her house.');return 'You hold it. You do not know how. At the end his sword is on the floor, and he is looking over your shoulder at two people, and at the pencil marks on the post. “Tell Sasuke it was only me,” Itachi says. “Tell him to be very angry.” Then there are only crows, and they take a long time to go.';},bad:function(X){X.wound(25);X.pts(4);X.f.stood=1;return 'He is sorry. You can see it, and it does not slow him down at all. When you can see again, the light in the house is out, and somebody has put a folded cloak under your head.'+mercy(X);}},
+          {id:'stand',t:function(X){return 'Stand in the doorway'+risk(X);},excl:'house',why:function(X){return blade(X)?X.rank<3?'Needs Chūnin rank or higher':'':'It is not one man who is coming';},fight:{name:'Itachi Uchiha',cid:IT,tier:'S',adj:4,lv:78,title:'🕯️ The last house'},ok:function(X){X.f.parents=1;X.f.stood=1;out(X,5,10);X.relate(IT,{respect:25,trust:10},'You stood in his parents’ door and he could not get past.');X.relate(FU,{trust:25,respect:20},'You held the door of his house.');X.relate(MI,{trust:25},'You held the door of her house.');return 'You hold it. You do not know how. At the end his sword is on the floor, and he is looking over your shoulder at two people, and at the pencil marks on the post. “Tell Sasuke it was only me,” Itachi says. “Tell him to be very angry.” Then there are only crows, and they take a long time to go.';},bad:function(X){X.pts(4);X.f.stood=1;if(listed(X))return 'You hold the door for the length of eleven breaths. Behind you somebody says your name, as one says thank you.'+slain(X);X.wound(25);return 'He is sorry. You can see it, and it does not slow him down at all. When you can see again, the light in the house is out, and somebody has put a folded cloak under your head.'+mercy(X);}},
           {id:'words',t:'“What should your sons know?”',excl:'house',ok:function(X){X.f.words=1;X.pts(4);X.relate(FU,{trust:10});X.relate(MI,{trust:10});
             return (X.up(FU)?'“Tell Sasuke he never had to be his brother,” says Fugaku. “I should have said it at dinner. I thought there would be another dinner.” ':'')+(X.up(MI)?'“And that there are tomatoes,” says Mikoto, “in the cold box.” Her voice is quite steady. “And Itachi… no. I’ll tell him that myself.” ':'')+'You go out through the garden. You are on the wall when the light goes out.';}}]}]},
 

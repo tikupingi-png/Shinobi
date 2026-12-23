@@ -60,6 +60,7 @@ var CRISIS=(function(){
         WLEDGER.recordDeath(id,{year:A.y,cause:cause,source:'crisis',killer:killer||'unknown',killerName:killerName||'Unknown'});
         if(X.bond(id)>=40||X.kin(id)){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}},
       hurtActor:function(id,why){if(!X.up(id))return false;A.st[id]={hurt:1,why:why};X.say('🩹 '+why,'bad');return true;},
+      kill:function(cause){A.slain=cause;}, // the player falls once the scene has been told; Izanagi still gets its say
       wound:function(n){S.health=clamp(S.health-n,1,100);},
       pts:function(n){A.pts+=n;},
       relate:function(id,d,mem){if(X.alive(id)){met(id,def);WLEDGER.relate(id,d,mem);}}
@@ -135,7 +136,7 @@ var CRISIS=(function(){
       if(done){st='done';why=A.prog[r.id]?'You have done what you could here.':'There is nobody here any more.';}
       else if(A.t+tr>=r.to){st='missed';why=A.t<r.to?'You could not get there in time.':'Too late. This moment has passed.';}
       else if(A.t<r.from){st='later';why='From '+def.clock(r.from)+'.';}
-      else {why=r.why?r.why(X)||'':'';if(why)st='locked';}
+      else {var hold=def.hold&&def.hold(X);why=hold&&hold!==r.id?'Somebody is standing in your way.':r.why?r.why(X)||'':'';if(why)st='locked';}
       return {r:r,id:r.id,st:st,why:why,stage:i,travel:tr,left:r.to-A.t};});}
   function choices(id){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!e)return [];
@@ -156,7 +157,7 @@ var CRISIS=(function(){
       A.log.push({t:A.t,x:'You run for '+e.r.place+'.',c:'you'});A.cur=rid;spend(def,A,e.travel);
       if(store().active!==A)return {ok:true,over:true,text:word(def,'late')};
       e=routes().filter(function(x){return x.id===rid;})[0];c=choices(rid).filter(function(x){return x.id===cid;})[0];
-      if(e.st!=='open'||!c||!c.ok){save();return {ok:true,moved:true,text:'By the time you arrive the situation has changed. '+(e.why||(c&&c.why)||'')};}
+      if(!e||e.st!=='open'||!c||!c.ok){save();return {ok:true,moved:true,text:'By the time you arrive the situation has changed. '+(e.why||(c&&c.why)||'')};}
     }
     A.cur=rid;
     if(c.c.fight){
@@ -182,8 +183,9 @@ var CRISIS=(function(){
     var text=call(pass?c.ok:(c.bad||c.ok),X);
     A.prog[r.id]=c.final?r.stages.length:from+1;
     A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
+    var slain=A.slain;if(slain){A.slain=null;die(slain);if(!S.alive)return {ok:true,pass:pass,text:text,r:r.id,route:r.id,over:true};}
     if(c.free)save();else tick(def,A);
-    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:store().active!==A};}
+    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:!!slain||store().active!==A};}
   function autoplay(){ // headless lives: wander through the night with random but legal choices
     var g=0,A=active();
     while(A&&active()===A&&g++<160){
@@ -293,7 +295,7 @@ var CRISIS=(function(){
     useAction=function(){return active()?(toast('Not during the crisis.'),false):gates.useAction.apply(this,arguments);};
     useTrain=function(){return active()?(toast('Not during the crisis.'),false):gates.useTrain.apply(this,arguments);};
     useRel=function(){return active()?(toast('Not during the crisis.'),false):gates.useRel.apply(this,arguments);};
-    var dd=die;die=function(){if(S&&S.alive&&S.crisis&&S.crisis.active)abandon();return dd.apply(this,arguments);};
+    var dd=die;die=function(){var r=dd.apply(this,arguments);if(S&&!S.alive&&S.crisis&&S.crisis.active)abandon();return r;}; // after it: Izanagi may have stopped this death
     var rn=render;render=function(){
       var m0=HEADLESS||!document.body||!document.body.classList?null:$('main'),at=m0&&document.body.classList.contains('cr-on')?m0.scrollTop:0;
       var r=rn.apply(this,arguments);if(HEADLESS||!S)return r;var on=!!active();

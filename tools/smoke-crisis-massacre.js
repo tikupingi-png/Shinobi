@@ -71,6 +71,7 @@ life();start();go('fan','show');until(7);go('sasuke','again');go('sasuke','care'
 life();start();go('fan','show');go('fan','photos');until(3);go('homes','mikoto');go('homes','hatch');go('homes','lure');finish();assert.equal(past().end,'refuge');assert(flag('survivors'));
 // 11. Missing people are not on stage.
 for(const st of ['missing','captive','injured']){life();W.setStatus(IT,st,{until:71});start();assert.equal(route('cliff').st,'locked');finish();assert(!text().includes('Itachi'),text());assert.notEqual(W.getDeath(FU)?.killer,IT);}
+life();W.setStatus(IT,'missing',{until:71});start();until(5);go('izumi','mother');go('izumi','live');finish();assert(!dead(IZ),'she can be stopped when others come');
 life();ev("stSave('"+SH+"')");start();finish();assert(!dead(SH));
 life();S.arc.f.obitoSaved=1;start();finish();assert(!text().includes('gatepost'));
 life({clan:'uchiha'});W.setFlag('kyuubi.uchiha_cleared',true);start();go('shrine','fox');finish();
@@ -86,5 +87,23 @@ function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQues
 life();start();finish();assert.equal(ready(),'AFT-UCH-TABLE');playAll('AFT-UCH-TABLE');
 life();start();go('fan','show');go('fan','photos');until(3);go('homes','mikoto');go('homes','hatch');finish();assert.equal(ready(),'AFT-UCH-RIVER,AFT-UCH-TABLE');playAll('AFT-UCH-RIVER');
 life({clan:'uchiha',rank:'kage'});start();go('fan','wait');go('fan','eat');go('fan','night');go('office','say');go('office','letter');go('word','home');assert.equal(ready(),'AFT-UCH-BENCH');playAll('AFT-UCH-BENCH');
-{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],200,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
+// 14. His order names every Uchiha, and only them. You can fight it, flee it, or leave in time; those he loves he crosses off himself.
+const uch=o=>{life(Object.assign({clan:'uchiha'},o));S.kg={};S.family=[];S.npc={};start();};
+for(const c of ['fight','run'])for(const v of ['win','lose']){uch();until(8);assert.equal(route('mark').st,'open');assert(C.routes().every(r=>r.id==='mark'||r.st!=='open'),'he does not let you past');
+  go('mark',c,v);assert.equal(S.alive,v==='win',c+' '+v);if(S.alive)finish();else{assert(/^Killed by Itachi Uchiha/.test(S.cause),S.cause);assert(past(),'the night ends without you');}}
+uch();until(8);C.wait();C.wait();assert(!S.alive,'he does not go away by himself');
+for(const c of ['turn','row']){uch();until(4);go('away',c);finish();assert(S.alive);}
+for(const v of ['win','lose']){uch();until(8);assert(!C.choices('mark').find(c=>c.id==='order').ok,'only if you know why');C.active().f.know=1;go('mark','order',v);assert.equal(S.alive,v==='win');}
+uch({by:58,rank:'genin',level:5});until(8);go('mark','hide');finish();assert(S.alive);
+uch();S.npc[IT]={met:1,rel:60};until(8);assert.notEqual(route('mark').st,'open','a friend is not on his list');finish();assert(S.alive);
+uch();go('cliff','sit');go('cliff','wake');go('cliff','draw','lose');assert(!S.alive);
+uch();go('cliff','sit');go('cliff','wake');C.choose('cliff','draw','win');until(8);assert.notEqual(route('mark').st,'open','a beaten man does not come');finish();assert(S.alive);
+life({clan:'nara'});start();until(8);assert.notEqual(route('mark').st,'open','nobody else is on it');finish();assert(S.alive);
+life({clan:'nara'});start();go('cliff','sit');go('cliff','wake');go('cliff','draw','lose');assert(S.alive);finish();
+uch();ev('eyS()').arm=1;until(8);C.choose('mark','fight','lose');assert(S.alive,'Izanagi turns this death into a dream');assert(C.active(),'and the night goes on');finish();
+// 15. The two deeds that need a craft.
+const learn=k=>assert(ev("D.clans.some(function(c){return clanNodes(c.id).some(function(n){S.learned[n.id]=1;if(CRISIS.skill('"+k+"'))return true;delete S.learned[n.id];});})"),k);
+life();learn('medic');start();until(6);C.active().m.safe=50;go('landing','heal');finish();
+life();learn('seal');start();until(5);go('gate','seal');finish();
+{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');
