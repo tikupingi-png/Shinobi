@@ -1394,6 +1394,10 @@ div.qp .qp-note{white-space:normal}
 .q-written button {white-space:normal;min-height:44px;max-width:100%;box-sizing:border-box}
 .q-written button.choice {text-align:left;font-size:15px;line-height:1.4;padding:12px}
 
+/* friction.js: a wrong word, and how somebody stands to you */
+.q-res-box.q-sour{border-color:rgba(208,112,96,.55);background:rgba(208,112,96,.1)}
+.q-mood{font-style:italic;border-left:3px solid var(--qa,#c98f2b)}
+
 /* ---------- Historical crisis dashboard (v0.5.186) ---------- */
 body.cr-on #tabs,body.cr-on #tabs2{visibility:hidden}
 body.cr-on #hd-quests,body.cr-on #hd-map,body.cr-on #xpbox,body.cr-on .journal-links{display:none}
@@ -8360,7 +8364,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.210';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.211';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -22686,8 +22690,9 @@ function bdName(id){return CHAR[id]?CHAR[id].name.split(' ')[0]:'';}
 function bdQuests(){var A=window._QUESTS_API,L=[],s;if(!A||!S.quests)return L;
   Object.keys(S.quests.active||{}).forEach(function(id){var d=A.getQuest(id);if(d)L.push({i:'▶️',t:d.title,d:(bdName(d.storyActor)?bdName(d.storyActor)+' · ':'')+'you are in the middle of it',b:'Continue',p:90,g:'q|'+id});});
   try{s=A.allQuests();}catch(e){s=[];}
-  var R0=s.filter(function(d){return d.written&&!d.eventId&&A.statusOf(d,S)==='ready';}).map(function(d){var n=S.npc&&S.npc[d.storyActor],r=n&&n.rel||0;return {i:'📖',t:d.title,d:(bdName(d.storyActor)||'Story')+(d.step?' · chapter '+d.step:'')+(d.yearMax===curYear()?' · only this year':''),b:'Play',p:(d.step>1?70:50)+Math.min(9,r/12)+(d.yearMax===curYear()?12:0),g:'q|'+d.id};});
-  R0.sort(function(a,b){return b.p-a.p;});return L.concat(R0.slice(0,3));}
+  var R0=s.filter(function(d){return d.written&&!d.eventId&&A.statusOf(d,S)==='ready';}).map(function(d){var n=S.npc&&S.npc[d.storyActor],r=n&&n.rel||0;return {i:d.friction==='break'?'✂':'📖',t:d.title,d:(bdName(d.storyActor)||'Story')+(d.step?' · chapter '+d.step:'')+(d.yearMax===curYear()?' · only this year':''),b:'Play',p:(d.friction==='break'?84:d.step>1||d.friction?70:50)+Math.min(9,r/12)+(d.yearMax===curYear()?12:0),g:'q|'+d.id};});
+  R0.sort(function(a,b){return b.p-a.p;});L=L.concat(R0.slice(0,3));
+  if(window.FRICTION)Object.keys(S.quests.friction||{}).forEach(function(k){var c=S.quests.friction[k],b=FRICTION.book(k);if(b&&c.broken&&c.broken.y===curYear())L.push({i:'✂',t:b.name+' · Broken off',d:FRICTION.reason(k,S),b:'Journal',p:75,g:'j|characters'});});return L;}
 function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='village_none')return [];var W=wtWars();if(!W.length)return [];
   var p=window.AO&&AO.pending(),post=wtPost();
   if(p){var w=wtWar(p.k);if(w&&post&&window.WARROAD&&window.FRONTB&&!HEADLESS&&WARROAD.step()<3)return [{i:'📜',t:'War mission '+(WARROAD.step()+1)+' of 3',d:wtFrontName(post.war,post.v)+' · '+bdCmd(post)+'then the big battle',b:'To your orders',p:95,g:'battle'}];if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
@@ -32304,6 +32309,197 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   if (window.ShinobiLife) window.ShinobiLife.ledger = WL_API;
 })();
 
+/* ---------- Friction: not everybody likes everybody ----------
+   How a book character stands to THIS player (chemistry), what a wrong word costs, when they have had enough
+   (the break), and what comes after it: an attempt to mend it, or an ending as rivals.
+   The words are in quests/story-*.json under `friction`; quests.js asks here at six places. */
+(function(){
+  const LIMIT={slow:32,normal:40,quick:48,never:30},GAIN={slow:.6,normal:1,quick:1.25,never:.3},HURT={slow:1.25,normal:1,quick:.85,never:1.25};
+  const books={}; // key -> {fr, name, id, rules}
+  const Q=()=>window._QUESTS_API;
+  const year=s=>curYear(s);
+  function register(b){if(b?.friction)books[b.key]={key:b.key,fr:b.friction,name:b.name,id:b.actorId,rules:b.rules,village:b.village};}
+  const book=k=>books[k];
+  const blank=()=>({strain:0,heard:0,flat:0,hurt:0,said:{},tries:0});
+  const peek=(k,s)=>s?.quests?.friction?.[k]||blank();
+  const state=(k,s)=>((s.quests.friction??={})[k]??=blank());
+  /* A small fixed personal part per life. Lives without a seed (older saves, tests) have none: 0.5 means nothing special. */
+  function luck(s,key,salt){
+    const seed=s.quests?.chem;if(seed==null)return .5;
+    let h=2166136261;for(const c of seed+'|'+key+'|'+salt){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+    h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;
+    return (h>>>0)/4294967296;
+  }
+  /* ---- what this person can know about you ---- */
+  const LOVED=/^(family|friend|best_friend|spouse|lover|brother|sister|sibling|father|mother|parent|son|daughter|child|cousin|student|teacher|sensei|mentor|teammate|team|partner|love|wife|husband)/;
+  function loved(id){const c=typeof CHAR!=='undefined'&&CHAR[id],own=Object.values(books).find(b=>b.id===id)?.fr.loved||[];return [...new Set([...(c?.rels||[]).filter(r=>LOVED.test(String(r.type).toLowerCase())).map(r=>r.t),...own])];}
+  function slain(id,s){ // somebody they loved, dead by your hand
+    const by=k=>s.killed?.[k]!=null||s.ledger?.deaths?.[k]?.killer==='player';
+    return loved(id).find(by)||null;
+  }
+  function facts(k,s){
+    const b=books[k],n=Q().actorInfo(b.id,s),t=new Set([s.clan,s.village]),c=peek(k,s);
+    const add=(x,yes)=>{if(yes)t.add(x);};
+    const age=s.age||0,his=n.age??age,L=s.ledger||{};
+    const away=s.village!==b.rules.home,rogue=!!((s.rogue&&(s.rogue===true||s.rogue.on||s.rogue.active))||s.flags?.rogue||s.rank==='missing'||s.village==='rogue');
+    add('foreign',away);add('rogue',rogue);add('kage',s.rank==='kage');add('officer',(RANK_IDX[s.rank]??0)>=4);add('anbu',!!s.anbu||s.rank==='anbu');
+    add('war',away&&s===S&&typeof wtWars==='function'&&wtWars().some(w=>w.fronts?.includes(b.rules.home)&&w.fronts?.includes(s.village)));
+    add('child',age<11);add('younger',age<=his-6);add('older',age>=his+6);add('peer',Math.abs(age-his)<=3);
+    add('kin',n.family||s.partner?.charId===b.id&&s.partner.alive!==false);add('team',n.teammate||n.classmate);
+    add('killer',Object.keys(s.killed||{}).length>=3);add('blood',!!slain(b.id,s));
+    add('admired',(s.rep||0)>=60);add('shady',(s.rep||0)<0);add('head',!!s.posts?.includes?.('clan_head'));
+    add('prodigy',age<=15&&(RANK_IDX[s.rank]??0)>=4||age<=11&&RANK_IDX[s.rank]===3);
+    const pr=Object.values(L.promises||{});add('oathbreaker',pr.some(p=>p?.state==='broken'));add('trueword',pr.filter(p=>p?.state==='kept').length>1&&!pr.some(p=>p?.state==='broken'));
+    // whom they talk to: somebody close to them has broken with you, or stands by you
+    const near=new Set([...loved(b.id),...Object.values(b.rules.cast||{})]);
+    add('warned',!!warner(k,s,near));
+    add('vouched',[...near].some(id=>{const m=s.npc?.[id];return m?.met&&(m.rel||0)>=60;}));
+    const all=c.heard+c.flat+c.hurt;add('heard',all>=8&&c.heard/all>=.66);add('deaf',all>=8&&c.heard/all<=.25);
+    return t;
+  }
+  function warner(k,s,near=new Set([...loved(books[k].id),...Object.values(books[k].rules.cast||{})])){
+    const o=Object.keys(books).find(o=>o!==k&&near.has(books[o].id)&&peek(o,s).broken&&peek(o,s).broken.cause!=='never'&&!peek(o,s).mended);return o?books[o].name:'';
+  }
+  /* What counts with everybody, on top of what the book itself says about its hero. */
+  const COMMON=[
+    {if:'blood',by:-4,never:.3,say:(k,s)=>books[k].name+' knows whose blood is on your hands. Somebody told it with a name and a date.'},
+    {if:'warned',by:-2,never:.04,say:(k,s)=>warner(k,s)+' has broken with you, and people talk. '+books[k].name+' has heard one side of it, and it wasn’t yours.'},
+    {if:'vouched&!blood&!warned',by:1}];
+  const holds=(expr,t)=>!expr||expr.split('|').some(g=>g.split('&').every(k=>k[0]==='!'?!t.has(k.slice(1)):t.has(k)));
+  function of(k,s){
+    const b=books[k];if(!b||!s?.quests)return {pace:'normal',line:''};
+    const t=facts(k,s),c=peek(k,s),f=b.fr,kin=t.has('kin');
+    const hits=[...COMMON,...(f.traits||[])].filter(r=>holds(r.if,t));
+    const own=luck(s,k,'warm'),seeded=s.quests.chem!=null;
+    let score=hits.reduce((a,r)=>a+(r.by||0),0)+(own<.18?-1.5:own>.82?1.5:0)+(kin?1.5:t.has('team')?.5:0)+(t.has('heard')?1:0)-(t.has('deaf')?1:0);
+    const odds=Math.min(.5,Math.max(.04,f.never+hits.reduce((a,r)=>a+(r.never||0),0))*(t.has('team')?.6:1));
+    const never=!kin&&!c.mended&&(c.never??(seeded&&luck(s,k,'never')<odds));
+    const pace=never?'never':score<=-1.5?'slow':score>=1.5?'quick':'normal';
+    const top=hits.filter(r=>r.say&&(pace==='quick'?r.by>0:r.by<0)).sort((a,b)=>Math.abs(b.by)-Math.abs(a.by))[0];
+    const said=top&&(typeof top.say==='function'?top.say(k,s):top.say);
+    let line='';
+    if(c.mended)line=f.line.mended;
+    else if(pace==='never')line=((said?said+' ':'')+f.line.never).trim();
+    else if(pace!=='normal')line=said||(pace==='slow'&&t.has('deaf')?f.line.deaf:'')||f.line[pace];
+    return {pace,line,never,odds,score,family:kin,facts:t};
+  }
+  /* ---- during a chapter ---- */
+  function limit(k,s,o=of(k,s)){return LIMIT[o.pace]+(o.family?24:0)+(o.facts?.has('team')?6:0);}
+  function gain(d,s,ch,raw){
+    if(!books[d.arcId]||d.friction||!raw)return raw;
+    const o=of(d.arcId,s),c=state(d.arcId,s);
+    if(raw<0){
+      const cost=Math.max(1,Math.round(-raw*HURT[o.pace]*(o.family?.8:1)));
+      c.strain+=cost;c.fresh=true;
+      if(raw<=-6)(c.log??=[]).push({k:ch.keep?.[0]||'',step:d.step,y:year(s)});
+      for(const id of ch.tell||[]){
+        const n=s.npc?.[id];if(!n?.met||n.dead||n.alive===false)continue;
+        window.WLEDGER?.relate(id,{friendship:-4,trust:-4},'Heard from '+d.storyName+' what you did',s);
+      }
+      return -cost;
+    }
+    const up=Math.max(1,Math.round(raw*GAIN[o.pace]));
+    return o.never?Math.max(0,Math.min(up,30-Q().actorInfo(d.storyActor,s).bond)):up;
+  }
+  function spoke(d,s,ch,scene){ // whether you hear each other
+    if(!books[d.arcId]||d.friction||!ch.bond)return;
+    const c=state(d.arcId,s),best=Math.max(...(scene?.choices||[ch]).map(x=>x.bond||0));
+    if((scene?.choices||[]).length<2)return;
+    c[ch.bond<=-6?'hurt':ch.bond===best?'heard':'flat']++;
+  }
+  function opening(d,s,x){ // said once, when a chapter opens: what they have not forgotten, or how they look at you
+    const b=books[d.arcId];if(!b||d.friction||!x.has('present'))return '';
+    const c=state(d.arcId,s),f=b.fr,out=[];
+    const e=(f.echo||[]).find(([k,from,,when])=>x.has(k)&&x.has(when)&&!c.said[k]&&d.step>=from&&!(c.log||[]).some(l=>l.k===k&&l.step===d.step));
+    if(e){c.said[e[0]]=d.step;out.push(e[2]);}
+    else{
+      const o=of(d.arcId,s),t=o.pace==='quick'?f.warm:o.pace==='normal'?null:f.cool,hit=t?.[d.step];
+      if(hit)out.push(hit);
+    }
+    return out.map(x.render).join('\n\n');
+  }
+  function doors(d,s,x,sceneId){return (books[d.arcId]?.fr.doors||[]).filter(r=>r.step===d.step&&r.scene===sceneId&&!d.friction&&x.has(r.if));}
+  /* ---- the break ---- */
+  function after(d,s,ch,present){
+    const b=books[d.arcId];if(!b)return;
+    const c=state(d.arcId,s),y=year(s);
+    if(d.friction==='break'){
+      const cause=c.due?.cause||'sore';delete c.due;c.broken={y,cause,step:c.at||0,how:ch.id};settle(d.arcId,s,cause);return;
+    }
+    if(d.friction==='mend'){
+      if(ch.mend){c.mended=y;delete c.broken;delete c.never;c.strain=Math.round(LIMIT.normal/3);c.never=false;lift(b.id,s,30);}
+      else{c.tries++;c.broken.next=y+2;if(c.tries<(b.fr.mend.tries||1))delete s.quests.resolved[d.id];}
+      return;
+    }
+    if(d.friction==='rival'){c.rival=y;return;}
+    const o=of(d.arcId,s);
+    if(c.never==null)c.never=!!o.never;
+    c.at=d.step;
+    if(c.fresh)delete c.fresh;else c.strain=Math.max(0,c.strain-4);
+    if(!present||c.due||c.broken)return;
+    const bond=Q().actorInfo(b.id,s).bond;
+    const cause=o.facts.has('blood')?'blood':ch.breaks&&!o.family?'breaks':c.strain>=limit(d.arcId,s,o)?'sore':bond<=-25&&s.village===b.rules.home?'sore':o.never&&d.step>=(b.fr.at||4)?'never':'';
+    if(cause)c.due={cause,y};
+  }
+  function lift(id,s,to){const b=Q().actorInfo(id,s).bond;if(b<to)window.WLEDGER?.relate(id,{friendship:to-b,trust:8},'You made up',s);for(const f of s.family||[])if(f.charId===id&&f.alive!==false)f.rel=Math.max(f.rel||0,to);}
+  function settle(k,s,cause){ // events read the bond: whoever broke with you will not come running any more
+    const b=books[k],n=Q().actorInfo(b.id,s),to=n.family?15:cause==='blood'?-40:cause==='never'?12:4;
+    if(n.bond>to)window.WLEDGER?.relate(b.id,{friendship:to-n.bond,trust:-40,resentment:cause==='never'?4:20},'It’s over between you',s);
+    for(const f of s.family||[])if(f.charId===b.id&&f.alive!==false)f.rel=Math.min(f.rel||0,to);
+    const rec=s.npc?.[n.key];if(rec&&!n.family&&s.partner?.charId!==b.id)rec.st=cause==='blood'?'enemy':'rival';
+    for(const id of new Set(Object.values(b.rules.cast||{}))){const m=s.npc?.[id];if(m?.met&&!m.dead&&m.alive!==false&&cause!=='never')window.WLEDGER?.relate(id,{friendship:-3},'Heard that '+b.name+' has broken with you',s);}
+  }
+  function mendable(k,s){const c=peek(k,s),b=books[k];return !!(c.broken&&b.fr.mend&&!['never','blood'].includes(c.broken.cause)&&c.tries<(b.fr.mend.tries||1));}
+  /* Why one of the extra scenes is not open. '' means that it is. */
+  function sceneLock(d,s){
+    const k=d.arcId,c=peek(k,s),b=books[k],y=year(s);
+    if(!b)return 'Unavailable.';
+    if(d.friction==='break')return c.due?'':'There is nothing to settle.';
+    if(!c.broken)return 'You are on speaking terms.';
+    if(d.friction==='mend'){
+      if(!mendable(k,s))return 'It can’t be mended.';
+      const at=c.broken.next||c.broken.y+(b.fr.mend.after||1);
+      return y<at?'Too soon. Give it time, at least until year '+at+'.':'';
+    }
+    if(mendable(k,s))return 'It isn’t settled yet.';
+    return y<=c.broken.y?'Too soon.':'';
+  }
+  /* Why the chapters of the book are shut. */
+  function lock(d,s){
+    if(d.friction||!books[d.arcId])return '';
+    const c=peek(d.arcId,s),b=books[d.arcId];
+    if(c.due)return b.name+' wants a word with you. Read “'+b.fr.break.title+'” first.';
+    if(c.broken)return reason(d.arcId,s);
+    return '';
+  }
+  const gone=(b,s)=>!!(Q().actorInfo(b.id,s).dead||['missing','dead'].includes(window.WLEDGER?.actorStatus(b.id,s,year(s))?.state));
+  function reason(k,s){
+    const c=peek(k,s),b=books[k],f=b.fr;if(!c.broken)return '';
+    const why=c.broken.cause==='blood'?b.name+' knows whose blood is on your hands. There’s nothing left to say.':c.broken.cause==='never'?f.gone.never:f.gone.sore;
+    const dead=gone(b,s);
+    return 'Broken off in year '+c.broken.y+'. '+why+(c.rival||dead?'':mendable(k,s)?' Perhaps it can be mended, in time.':b.fr.rival&&c.broken.cause!=='blood'?' You’ll run into each other again.':'');
+  }
+  const broken=(k,s)=>!!peek(k,s).broken,due=(k,s)=>!!peek(k,s).due,mended=(k,s)=>!!peek(k,s).mended;
+  function tidy(s){ // a last word that nobody can say any more
+    if(!s?.quests?.friction)return;
+    for(const k of Object.keys(s.quests.friction)){
+      const c=s.quests.friction[k],b=books[k];if(!b)continue;
+      if(c.due&&gone(b,s)){c.broken={y:year(s),cause:c.due.cause,step:c.at||0,how:'unsaid'};delete c.due;for(const x of ['break','mend','rival'])delete s.quests.active['AFT-FRI-'+k.slice(6)+'-'+x];}
+    }
+  }
+  function scenes(b){ // the extra scenes of a book, as written chapters without a number
+    const f=b.friction;if(!f)return [];
+    return ['break','mend','rival'].filter(k=>f[k]).map(k=>({id:'AFT-FRI-'+b.key.slice(6)+'-'+k,arcId:b.key,category:'character_arc',friction:k,
+      title:b.name+' · '+f[k].title,storyName:b.name,storyActor:b.actorId,portrait:b.actorId,landmark:f[k].landmark,premise:f[k].premise,
+      historyV2:true,minAge:6,written:b.rules,scenes:f[k].scenes}));
+  }
+  if(typeof newLife==='function'){
+    const make=newLife;
+    newLife=function(){const r=make.apply(this,arguments);if(S?.quests&&!HEADLESS)S.quests.chem??=Math.floor(Math.random()*1e9);return r;};
+  }
+  window.FRICTION={register,book,books,of,facts,state,peek,limit,gain,spoke,opening,doors,after,sceneLock,lock,reason,broken,due,mended,mendable,tidy,scenes,luck,slain};
+})();
+
 /* ---------- Shindai Quest Engine Phase 1 (v0.5.176) ----------
    Lazy-loaded timeline packs (quests/*.json), save-safe S.quests & S.qCredits,
    once-only reward ledger, anti-softlock guard, clean pacing caps,
@@ -32368,7 +32564,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b'];
-  function chapterMissed(d,s){return OPEN_BOOKS.includes(d?.arcId)&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
+  const F=()=>window.FRICTION;
+  // After a break that was mended, the pages of the lost years count as missed too.
+  function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
@@ -32376,7 +32574,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
-      if(!r||q.resolved[id]||!read)continue;
+      if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=[].concat(r.text||[])[0]||r.title;
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
       delete q.active[id];
@@ -32413,6 +32611,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
     clearFalseBlame(s);
+    F()?.tidy(s);
     settleEventChapters(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
@@ -32696,6 +32895,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const lost=s.ledger?.status?.[id]?.lost||s.ledger?.flags?.['kannabi.obito_lost']||event?.end==='stone';
       flag('returned',!lost&&tags.has('present')&&(s.saved?.[id]!=null||['home','friend'].includes(event?.end)||s.arc?.f?.obitoSaved));
     }
+    const fr=F()?.peek(d.arcId,s);
+    if(fr)for(const k of ['never','blood','sore','breaks'])flag('by_'+k,(fr.due||fr.broken)?.cause===k);
+    flag('retry',fr?.tries>0);flag('mended',!!fr?.mended);
     const age=n.age,other=s.partner,paired=other?.charId===id&&other.alive!==false;
     const single=(!other||other.alive===false||paired)&&!npc.spouse&&!npc.spouseId&&!npc.partner&&!npc.married&&npc.status!=='married';
     flag('date',!away&&!enemy&&!teacher&&!n.family&&single&&y<=rules.courtThrough&&
@@ -32717,13 +32919,18 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
-      const row=rules.lines[k]?.find(([cond])=>has(cond));
+      const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
       return row?.[1]??'';
     });
     return {role,has,render,event,rank,away,teacher};
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
+    if(d.friction){
+      if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+      return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
+    }
+    if(F()?.lock(d,s))return F().lock(d,s);
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
@@ -32753,7 +32960,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(reason)return {id:base.id,reason,choices:[]};
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
-    const choices=base.choices.filter(c=>x.has(c.if)).map(c=>{
+    const shut=F()?.doors(d,s,x,base.id)||[];
+    const choices=base.choices.filter(c=>x.has(c.if)&&!shut.some(r=>r.choice===c.id)).map(c=>{
       const out={...c,label:x.render(c.label),passText:x.render(c.passText),failText:x.render(c.failText)};
 
       if(opening&&c===base.choices[0]){
@@ -32761,7 +32969,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       }
       return out;
     });
-    return {...base,contextRoute:opening?.id||a.contextRoute||x.role,prompt:x.render(base.prompt),choices};
+    return {...base,contextRoute:opening?.id||a.contextRoute||x.role,prompt:[!a.branchLog?.length&&a.opening,x.render(base.prompt),...shut.map(r=>x.render(r.say))].filter(Boolean).join('\n\n'),choices};
   }
   function rememberWritten(d,s,ch,ok){
     const q=s.quests,mem=((q.stories??={})[d.arcId]??={}),id=d.storyActor;
@@ -32774,9 +32982,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!n.mt||n.mt?.how==='your village')n.mt={how:d.landmark,y:curYear(s)};
     n.met=true;n.storyId=d.id;mem.introduced=true;
     if(s.team?.sensei?.id===id)mem.pupil=true;
-    const gain=(ok?ch.bond:ch.failBond)||0;
+    const raw=(ok?ch.bond:ch.failBond)||0,gain=F()?.gain(d,s,ch,raw)??raw;
     if(gain||ch.memory){
-      window.WLEDGER?.relate(id,{friendship:gain,trust:gain,respect:ch.respect||0},ch.memory||ch.label,s);
+      window.WLEDGER?.relate(id,{friendship:gain,trust:gain,respect:ch.respect||0,resentment:gain<0?-gain:0},ch.memory||ch.label,s);
       for(const kin of s.family||[])if(kin.charId===id&&kin.alive!==false)kin.rel=clamp((kin.rel||0)+gain,0,100);
       if(s.partner?.charId===id&&s.partner.alive!==false)s.partner.rel=clamp((s.partner.rel||0)+gain,0,100);
     }
@@ -32790,6 +32998,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     {
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
+      F()?.register(book);
+      const extra=F()?.scenes(book)||[];
+      if(extra.length)PACK_CACHE['friction_'+key]={quests:extra};
       data={awakenings:data.awakenings,quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
@@ -32913,6 +33124,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
   function arcEntryReason(def,s,act){
     const gate=arcEntry[def.arcId];
     if(def.step!==1||!gate||act||s.quests.pausedBattles?.[def.id])return '';
+    if(gate.chapters.some(id=>F()?.broken(id.replace(/-\d+$/,''),s)))return ''; // that book will never get there; this one mustn't wait for it
     return gate.chapters.some(id=>s.quests.resolved[id]?.status==='completed')?'':gate.reason;
   }
 
@@ -33061,7 +33273,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!q) return c;
     Object.keys(q.active).forEach(function(id){
       var def = getQuest(id);
-      if(def&&blocked(def,s,q.active[id]))return;
+      if(def&&(def.friction||blocked(def,s,q.active[id])))return;
       var cat = (def && def.category) || q.active[id].category || 'board';
       if(c[cat] != null) c[cat]++;
     });
@@ -33081,6 +33293,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     var isBoard = def.category === 'board';
     if(!isBoard && q.resolved[def.id]) return { ok: false, status: 'resolved', reason: 'Already completed.' };
+    if(def.written&&!def.friction&&F()?.broken(def.arcId,s))return {ok:false,status:'broken',reason:F().reason(def.arcId,s)};
     var tl = timelineIdFor(s);
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
     var ntl = normTl(tl);
@@ -33178,7 +33391,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!opening||opening.reason)return {ok:false,status:'locked',reason:opening?.reason||'Opening unavailable.'};
     var counts = activeSlotCounts(s);
     var cat = def.category || 'board';
-    if(Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
+    if(!def.friction && Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
       return { ok: false, status: 'capped', reason: 'Active ' + cat.replace('_', ' ') + ' slot full (' + counts[cat] + '/' + Q_CAPS[cat] + ').' };
     }
     return { ok: true, status: 'ready', reason: '' };
@@ -33189,7 +33402,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     function linked(r){
       return r?.after?.id===id||['all','any'].some(k=>Array.isArray(r?.[k])&&r[k].some(linked));
     }
-    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id||(d.step===1&&arcEntry[d.arcId]?.chapters.includes(id)))&&questEligibility(d,s).ok);
+    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id||(d.step===1&&arcEntry[d.arcId]?.chapters.includes(id))||d.friction==='break'&&d.arcId===source?.arcId)&&questEligibility(d,s).ok);
   }
   function statusOf(def, s){
     s = s || S;
@@ -33371,6 +33584,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       aftermathRouted: aftermathRouted,
       aftermathReason: aftermathReason
     };
+    if(def.written&&!resume)q.active[questId].opening=F()?.opening(def,s,writtenState(def,s))||undefined;
     // remove from pendingBeats if present
     q.pendingBeats = q.pendingBeats.filter(function(id){ return id !== questId; });
     if(typeof save === 'function') save();
@@ -33420,7 +33634,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
-        if(def.written)rememberWritten(def,s,ch,win);
+        if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,win);}
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
         act.sceneId=win?ch.nextScene:ch.lossScene;
@@ -33437,7 +33651,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    if(def.written)rememberWritten(def,s,ch,passed);
+    if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,passed);}
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
@@ -33523,6 +33737,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         summary: (def.title + ' — ' + narrative).slice(0, 140),
         count: prevCount + 1
       };
+      if(def.written)F()?.after(def,s,ch,writtenState(def,s).has('present'));
       if(def.category === 'board'){
         q.boardDoneThisYear[questId] = (q.boardDoneThisYear[questId] || 0) + 1;
       } else {
@@ -33539,7 +33754,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     if(typeof save === 'function') save();
     updateQuestBadge();
-    return { ok: true, passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
+    return { ok: true, sour: !!def.written&&(def.friction==='break'||def.friction==='mend'&&completed&&!ch.mend||((passed?ch.bond:ch.failBond)||0)<=-6), passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
   }
 
   function abandonQuest(questId, s){
@@ -33751,8 +33966,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
   function cardHTML(def, st, elig){
     var chipCls = st === 'active' ? 'active' : (st === 'ready' ? (def.category === 'board' ? 'gray' : 'gold') : (st === 'resolved' ? 'done' : 'gray'));
-    var chipTxt = st === 'active' ? '▶ Active' : (st === 'ready' ? (def.category === 'board' ? '📌 Board' : '📜 Ready') : (st === 'resolved' ? '✓ Resolved' : '🔒 Locked'));
-    var cardCls = st === 'active' ? 'q-active' : (st === 'ready' && def.category !== 'board' ? 'q-gold' : (st === 'locked' ? 'q-locked' : ''));
+    var chipTxt = st === 'active' ? '▶ Active' : (st === 'ready' ? (def.category === 'board' ? '📌 Board' : '📜 Ready') : (st === 'resolved' ? '✓ Resolved' : st === 'broken' ? '✂ Broken off' : '🔒 Locked'));
+    var cardCls = st === 'active' ? 'q-active' : (st === 'ready' && def.category !== 'board' ? 'q-gold' : (st === 'locked' || st === 'broken' ? 'q-locked' : ''));
     var stepTxt = def.step ? ('Step ' + def.step + '/' + def.totalSteps + ' · ') : (def.rankTier ? ('Rank ' + def.rankTier + ' · ') : '');
     var h = '<div class="q-card ' + cardCls + '">' +
       '<div class="q-port-box">' + portraitMarkup(def.portrait) + '</div>' +
@@ -33760,8 +33975,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         '<div class="q-top"><div class="q-title">' + esc(def.title) + '</div><span class="q-chip ' + chipCls + '">' + chipTxt + '</span></div>' +
         '<div class="q-meta">' + esc(stepTxt + (def.landmark || def.region || '')) + (def.techniqueName ? ' · <b>' + esc(def.techniqueName) + '</b>' : '') + '</div>' +
         '<div class="q-desc">' + esc(def.premise || '') + '</div>';
-    if(st === 'locked' || st === 'capped'){
-      h += '<div class="q-lock-why">🔒 ' + esc(elig && elig.reason ? elig.reason : 'Requirements not met.') + '</div>';
+    if(st === 'locked' || st === 'capped' || st === 'broken'){
+      h += '<div class="q-lock-why">'+(st==='broken'?'✂ ':'🔒 ') + esc(elig && elig.reason ? elig.reason : 'Requirements not met.') + '</div>';
     }
     h += '<div class="q-acts">';
     if(st === 'active'){
@@ -33856,16 +34071,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
     const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
-    const locked=!['Ready','Continue','Complete'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
-    return '<button type="button" class="qs qs-'+(locked?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
+    const off=o.info==='Broken off'||o.info==='Rivals',locked=!['Ready','Continue','Complete','Broken off','Rivals'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
+    return '<button type="button" class="qs qs-'+(locked||off?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
       '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
       '<span class="qs-tx"><b>'+esc(o.name)+'</b><i class="qs-div"></i>'+
       (locked&&!o.done?'<span class="qs-lock">'+(o.info==='Missed'?'⌛':'🔒')+'</span><small>'+esc(o.info)+'</small>':
-        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
+        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked||off?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
       (o.info==='Ready'||o.info==='Continue'?'<em>'+esc(o.info)+'</em>':'')+'</span></button>';
   }
   function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
-    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
+    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛','Broken off':'✂',Rivals:'✂'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
     return '<'+tag+' class="qp qp-'+look+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
       '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
       (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
@@ -33882,14 +34097,18 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
     const cards=[];
     for(const [key,arc] of groups){
+      const extra=arc.filter(d=>d.friction);
+      for(const d of extra)arc.splice(arc.indexOf(d),1);
+      if(!arc.length)continue;
       arc.sort((a,b)=>a.step-b.step);
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id]&&!chapterMissed(d,S))||arc.at(-1);
+      const off=!!F()?.broken(key,S)&&done<arc.length,talk=extra.find(d=>q.active[d.id]||questEligibility(d,S).ok);
       const active=q.active[next.id],e=questEligibility(next,S);
       const activeLock=active?liveScene(next,active,S)?.reason||blocked(next,S,active):'';
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-      const open=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'',closed=open||active?null:storyClosed(next,S);
+      const open=active&&!activeLock?'Continue':done===arc.length?'Complete':talk?'Ready':e.ok?'Ready':'',closed=open||active?null:off?[F().peek(key,S).rival?'Rivals':'Broken off',F().reason(key,S)]:storyClosed(next,S);
       const info=open||(closed?closed[0]:'Locked');
       const art=profile?portraitMarkup(profile):'<span>📜</span>';
       const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
@@ -33899,8 +34118,16 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
           characterBar({...bar,note:relationship+(storyActorGone(profile,S)?' · Died'+(TL[profile]&&!contact?.dead?' in year '+TL[profile][1]:''):age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
+        const mood=off||F()?.due(key,S)||!contact||contact.dead?'':(contact.met||F()?.of(key,S).facts?.has('foreign'))&&F()?.of(key,S).line;
+        if(mood)h+='<div class="card q-mood">'+esc(mood)+'</div>';
+        for(const d of extra){
+          const record=q.resolved[d.id];
+          if(record)h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.outcome||record.summary)+'</details>';
+          else if(d===talk)h+=cardHTML(d,q.active[d.id]?'active':'ready',{ok:true});
+        }
+        if(off&&talk)h+='<div class="card"><b>Broken off</b><br>'+esc(F().reason(key,S))+'</div>';
         if(closed)h+='<div class="card"><b>'+esc(closed[0])+'</b><br>'+esc(closed[1])+'</div>';
-        if(!open)h+=characterRequirements(next,S,active);
+        if(!open&&!off)h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
           if(record){
@@ -33913,13 +34140,14 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
             continue;
           }
           const eligible=d===next?e:questEligibility(d,S);
+          if(off){h+='<div class="card muted">✂ '+esc(d.title)+(d.eventId?'<br>The year will come all the same. You won’t live it at each other’s side.':'<br>Broken off.')+'</div>';continue;}
           if(eligible.ok||d===next)h+=cardHTML(d,eligible.ok?'ready':eligible.status||'locked',eligible);
           else if(chapterMissed(d,S))h+='<div class="card muted">'+esc(d.title)+'<br>This page is missing from your life. The story goes on without it.</div>';
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
         return h;
       }
-      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
+      cards.push([active&&!activeLock?0:e.ok||talk?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
@@ -34085,7 +34313,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       '</div>';
     }
     if(outcomeObj && outcomeObj.narrative){
-      h += '<div class="q-res-box">' + esc(outcomeObj.narrative);
+      h += '<div class="q-res-box'+(outcomeObj.sour?' q-sour':'')+'">' + esc(outcomeObj.narrative);
       if(outcomeObj.rewards && !outcomeObj.rewards.duplicate){
         var rw = outcomeObj.rewards, parts = [];
         if(rw.qc) parts.push('+' + rw.qc + ' QC');
@@ -34101,7 +34329,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(act){
       if(def.storyActor)h+='<div class="q-meta">Bond '+actorInfo(def.storyActor,S).bond+' / 100</div>';
       var scene=liveScene(def,act,S);
-      if(def.written&&scene&&!scene.reason&&!def.epilogue)
+      if(def.written&&scene&&!scene.reason&&!def.epilogue&&!def.friction)
         h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
       if(scene){
         if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
@@ -34237,7 +34465,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           '<div class="muted">'+esc(info.dead?'Deceased':info.away?'Unavailable':d?d.title:n.storyId)+'</div></div>';
       }).join('');
     },
-    matches, liveScene, followUps, eligibility: questEligibility,
+    matches, actorInfo, liveScene, followUps, eligibility: questEligibility,
     statusOf: statusOf,
     accept: acceptQuest,
     choose: chooseOption,
