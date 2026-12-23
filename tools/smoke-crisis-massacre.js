@@ -81,5 +81,10 @@ life({anbu:1,level:55});start();snap=JSON.stringify(S);
 function replay(){load(snap);go('cliff','sit');go('cliff','wake');go('cliff','draw');until(6);C.choose('homes','truth');finish();return JSON.stringify([past(),S.ryo,S.health]);}
 assert.equal(replay(),replay());load(snap);go('cliff','sit');go('cliff','wake');go('cliff','draw','lose');assert.equal(S.health,85);assert(!C.settle('win').ok);finish();
 // 13. The stories afterwards belong to the history that really happened.
+const Q=g.quests||g._QUESTS_API,ready=()=>Q.allQuests().filter(d=>/^AFT-UCH-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
+function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQuests().find(q=>q.id===id),p=(S.quests.active||{})[id],sc=d.scenes.find(x=>x.id===(p&&(p.scene||p.sceneId)))||d.scenes[n];r=null;for(const ch of sc.choices){r=Q.choose(id,ch.id,S);if(r.ok)break;}assert(r&&r.ok,id+' can be played: '+JSON.stringify(r));n++;}while(!r.completed&&n<6);assert(r.completed,id);assert(!ready().includes(id),'once');}
+life();start();finish();assert.equal(ready(),'AFT-UCH-TABLE');playAll('AFT-UCH-TABLE');
+life();start();go('fan','show');go('fan','photos');until(3);go('homes','mikoto');go('homes','hatch');finish();assert.equal(ready(),'AFT-UCH-RIVER,AFT-UCH-TABLE');playAll('AFT-UCH-RIVER');
+life({clan:'uchiha',rank:'kage'});start();go('fan','wait');go('fan','eat');go('fan','night');go('office','say');go('office','letter');go('word','home');assert.equal(ready(),'AFT-UCH-BENCH');playAll('AFT-UCH-BENCH');
 {const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],200,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

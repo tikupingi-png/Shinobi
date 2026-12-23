@@ -5,7 +5,7 @@
    An event is registered with CRISIS.register(def); see crisis-kyuubi.js for a full one.
      def.id, title, village, year, len (ticks), phases [{from,n,x}], clock(t)
      def.check()              null | {run:1} | {title,prevented:text,apply(X)}
-     def.actors [{id,n,role,doing(X)}], def.meters {key:{n,v,good,hide(X)}}
+     def.actors [{id,n,role,doing(X),look(X)}] (look: whose face is shown, '' for somebody in disguise), def.meters {key:{n,v,good,hide(X)}}
      def.begin(X), def.tick(t,X), def.over(X) (settled early?), def.resolve(X) -> {id,title,text[]}
      def.routes [{id,i,t,place,from,to,why(X),stages:[{x,ch:[choice]}]}]
        stage {who:id|[id,label],when(X),x,ch}; a stage whose when() is false is passed over
@@ -83,7 +83,7 @@ var CRISIS=(function(){
       seat();save();return true;}
     store().active=A;def.begin(X);
     log(def.logStart,'info');
-    if(manual()){if(!HEADLESS)queueModal({title:def.title,tag:'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:word(def,'open')}]});save();}
+    if(manual()){if(!HEADLESS)queueModal({crIntro:1,title:def.title,tag:'Historical crisis · time is frozen',text:def.intro(X),choices:[{text:word(def,'open')}]});save();}
     else autoplay();
     return true;}
   var WORDS={open:'Face the night',aid:'Help where you stand',aidLog:'You help where you stand: carrying the wounded, passing messages, digging.',log:'The night so far',late:'The night was decided before you arrived.'};
@@ -102,11 +102,12 @@ var CRISIS=(function(){
     Object.keys(A.st).forEach(function(id){WLEDGER.setStatus(id,'injured',{until:A.y,why:A.st[id].why});});
     var rec={y:A.y,end:o.id,title:o.title,text:o.text,pts:A.pts,routes:Object.keys(A.prog)};c.past[def.id]=rec;
     if(S.alive&&!A.absent){rec.rw=reward(def,A);}
-    o.text.forEach(function(t){log(t,'info');});if(!A.absent)seat();
+    o.text.forEach(function(t){log(t,'info');});
     WLEDGER.recordEvent({type:'crisis',summary:o.title+'. '+o.text[0],village:def.village,dedupKey:'crisis_'+def.id,meta:{end:o.id,contribution:A.pts}},{silent:true});
     if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
     save();
     if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
+    if(!A.absent){seat();save();} // first what happened, then who follows
   }
   function reward(def,A){ // paid for contribution, not attendance; the past record makes it once per life
     var p=A.pts,r={xp:80+p*45,rep:Math.round(p*1.5),qc:Math.min(12,Math.floor(p/2)),ryo:p*120};
@@ -163,7 +164,7 @@ var CRISIS=(function(){
   function fightNow(){
     var A=active(),p=A&&A.pend;if(!p)return {ok:false};
     var c=findChoice(p),f=c.fight,en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
-    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,onEnd:function(r){var o=settle(r);if(o.ok)queueResult(o);}}});
+    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok)queueResult(o);}}});
     return {ok:true,fight:true};}
   function findChoice(p){var r=DEFS[active().id].routes.filter(function(x){return x.id===p.r;})[0],out=null;
     r.stages.forEach(function(s){s.ch.forEach(function(c){if(c.id===p.c)out=c;});});return out;}
@@ -193,7 +194,7 @@ var CRISIS=(function(){
   function actorsHTML(def,A,X){
     return def.actors.filter(function(a){return WLEDGER.actorStatus(a.id).exists;}).map(function(a){
       var ws=WLEDGER.actorStatus(a.id),hurt=A.st[a.id],up=!hurt&&ws.available;
-      return '<div class="cr-a'+(up?'':' out')+'">'+face(a.id)+'<div><b>'+esc(a.n)+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
+      return '<div class="cr-a'+(up?'':' out')+'">'+face(a.look?a.look(X):a.id)+'<div><b>'+esc(call(a.n,X))+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
   function html(){
     var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();
     var h='<section class="cr" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
@@ -272,6 +273,10 @@ var CRISIS=(function(){
         var m=/^🗡️ (.*) was killed by you\.$/.exec(t);if(!m)return true; // the ledger knows who really did it
         var hit=Object.keys(S.killed||{}).filter(function(id){return CHAR[id]&&CHAR[id].name===m[1];})[0],dth=hit&&WLEDGER.getDeath(hit);
         return !dth||!dth.killer||dth.killer==='player';});};}
+    // the ordinary news of the year is dealt with first; after the opening scene the event has the player to itself
+    var nm=nextModal;nextModal=function(){
+      if(modalQ.length>1&&modalQ[0]&&modalQ[0].crIntro)modalQ.push(modalQ.shift());
+      return nm.apply(this,arguments);};
     // a relative whose fate the coming event decides does not die off stage in the same week
     var fd=famDeath;famDeath=function(f){var p=f&&f.charId&&plan();if(p&&(p.def.fates||[]).indexOf(f.charId)>=0)return;return fd.apply(this,arguments);};
     yearEvents=told(yearEvents,'log');

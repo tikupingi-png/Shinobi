@@ -56,7 +56,13 @@ sand();start('crush_suna');go('stands','never');go('stands','stay');until(4);go(
 sand({rank:'kage'});start('crush_suna');go('orders','why');go('orders','face');assert(A().f.proof);finish('crush_suna');
 // 10. Same save, same day.
 life();start();const snap=JSON.stringify(S);function replay(){ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('stands','bet');C.choose('stands','count');until(4);C.choose('gate','eye');finish();return JSON.stringify([past(),S.ryo,S.health]);}assert.equal(replay(),replay());
-// 11. Random lives on both sides.
+// 11. The stories afterwards.
+const Q=g.quests||g._QUESTS_API,ready=()=>Q.allQuests().filter(d=>/^AFT-CRU-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
+function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQuests().find(q=>q.id===id),p=(S.quests.active||{})[id],sc=d.scenes.find(x=>x.id===(p&&(p.scene||p.sceneId)))||d.scenes[n];r=null;for(const ch of sc.choices){r=Q.choose(id,ch.id,S);if(r.ok)break;}assert(r&&r.ok,id+' can be played: '+JSON.stringify(r));n++;}while(!r.completed&&n<6);assert(r.completed,id);assert(!ready().includes(id),'once');}
+life();start();finish();assert.equal(ready(),'AFT-CRU-RAIN');playAll('AFT-CRU-RAIN');
+life();start();go('box','teach');go('box','eyes');until(4);go('roof','slip');go('roof','duel');finish();assert.equal(ready(),'AFT-CRU-PIPE');playAll('AFT-CRU-PIPE');
+sand();start('crush_suna');finish('crush_suna');assert.equal(ready(),'AFT-CRU-GAARA');playAll('AFT-CRU-GAARA');
+// 12. Random lives on both sides.
 {const w=WALK('crush',o=>life(o),['nara','uchiha','sarutobi'],['konoha'],200,deeds);assert.deepEqual(w.never,[],'every choice in Konoha can be reached');for(const e of ['last_seal','breakthrough'])assert(w.ends.includes(e),e);}
 {const w=WALK('crush_suna',o=>life(o),['sabaku'],['suna'],200,{});assert.deepEqual(w.never,[],'every choice in Suna can be reached');for(const e of ['last_seal','withdrawal'])assert(w.ends.includes(e),e);}
 console.log('Year 74 passed: both sides, prevention, the Third, the forest, absent people, replay and '+count()+' random days.');

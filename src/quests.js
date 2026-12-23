@@ -737,7 +737,7 @@
       const lock=medicalLock(s,def);
       if(lock)return lock;
     }
-    if(!n.met)return 'Meet this character first.';
+    if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
     if(age!=null&&age<0)return 'This character has not been born yet.';
@@ -1166,6 +1166,7 @@
     var elig = questEligibility(def, s);
     if(!elig.ok) return elig;
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
+    if(def.firstMeeting && !actorInfo(def.storyActor,s).met && typeof npc==='function'){var fm=npc(def.storyActor);fm.met=1;fm.mt={how:def.title,y:y};}
     var startScene = def.scenes && def.scenes[0] ? def.scenes[0].id : null;
     var aftermathRouted = false, aftermathReason = null;
     if(def.aftermathBranch && Array.isArray(def.actors)){

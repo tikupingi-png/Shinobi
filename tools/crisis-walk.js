@@ -8,6 +8,7 @@ function WALK(id,life,clans,villages,n,also){
   for(const k of ['seal','medic','earth'])assert(skills[k],'a node teaches '+k);
   const seen=Object.assign({},also),ends={};
   const all=[];D.routes.forEach(r=>r.stages.forEach(s=>s.ch.forEach(c=>all.push(r.id+'/'+c.id))));
+  assert.equal(new Set(all).size,all.length,'every choice of a route has its own name');
   const left=()=>all.filter(k=>!seen[k]);
   const ranks=['student','genin','chunin','jonin','anbu','kage'];
   for(let i=0;i<n*4&&(i<n||left().length);i++){
