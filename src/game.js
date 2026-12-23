@@ -1006,6 +1006,7 @@ function afterModalChoice(){
 /*__RUMOUR__*/
 /*__COMBO__*/
 /*__DUO__*/
+/*__BOARD__*/
 /*__ERAJUMP__*/
 /*__DYNASTY__*/
 /*__CLANEXPANSION-MAP__*/
@@ -1362,5 +1363,6 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   save();render();
 });
 
+if(typeof a3Last==='function')a3Last();
 boot();
 })();

@@ -1,0 +1,37 @@
+/* ---------- "This year" (board.js, v0.5.207): the Life screen starts with what you can do now, not with old news ----------
+   Up to five cards, most important first; a tap takes you straight there. Below them what happened this year. The whole life is one tap away.
+   Nothing is stored in the save: everything is read from the game each time. Prefix bd*, api window.BOARD. */
+var BD={full:false,y:null};
+function bdName(id){return CHAR[id]?CHAR[id].name.split(' ')[0]:'';}
+function bdQuests(){var A=window._QUESTS_API,L=[],s;if(!A||!S.quests)return L;
+  Object.keys(S.quests.active||{}).forEach(function(id){var d=A.getQuest(id);if(d)L.push({i:'▶️',t:d.title,d:(bdName(d.storyActor)?bdName(d.storyActor)+' · ':'')+'you are in the middle of it',b:'Continue',p:90,g:'q|'+id});});
+  try{s=A.allQuests();}catch(e){s=[];}
+  var R0=s.filter(function(d){return d.written&&!d.eventId&&A.statusOf(d,S)==='ready';}).map(function(d){var n=S.npc&&S.npc[d.storyActor],r=n&&n.rel||0;return {i:'📖',t:d.title,d:(bdName(d.storyActor)||'Story')+(d.step?' · chapter '+d.step:'')+(d.yearMax===curYear()?' · only this year':''),b:'Play',p:(d.step>1?70:50)+Math.min(9,r/12)+(d.yearMax===curYear()?12:0),g:'q|'+d.id};});
+  R0.sort(function(a,b){return b.p-a.p;});return L.concat(R0.slice(0,3));}
+function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='village_none')return [];var W=wtWars();if(!W.length)return [];
+  var p=window.AO&&AO.pending(),post=wtPost();
+  if(p){var w=wtWar(p.k);if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
+  if(!post)return [{i:'⚔️',t:W[0].n,d:'You have not reported to a front yet.',b:'Choose a front',p:60,g:'tab|war'}];
+  var ap=wtS().ap;return ap>0?[{i:'⚔️',t:'You serve at the '+wtFrontName(post.war,post.v),d:ap+' war action'+(ap===1?'':'s')+' left',b:'To the front',p:55,g:'tab|war'}]:[];}
+function bdFriend(){if(!window.DUO)return [];var w=DUO.friends().filter(function(f){return !DUO.block(f.k);})[0];if(!w)return [];
+  return [{i:'🤝',t:w.name.split(' ')[0]+' would try something with you',d:'Learn a combo jutsu together',b:'Go along',p:48,g:'duo|'+w.k}];}
+function bdRank(){var n=nextRankInfo();if(!n)return [];var o=n.parts.filter(function(p){return !p.ok;});
+  if(S.rank==='child'||S.rank==='student')return [{i:'🏫',t:S.rank==='child'?'Childhood':'The Academy',d:n.text,b:S.rank==='child'?'Your family':'To class',p:40,g:S.rank==='child'?'tab|people':'tab|ninja'}];
+  return o.length?[{i:'⭐',t:n.text.split(':')[0],d:'Still missing: '+o.map(function(p){return p.t;}).join(' · '),b:'Missions',p:30,g:'tab|ninja'}]:[];}
+function bdFree(){var L=[];if((S.actions||0)>0&&(RANK_IDX[S.rank]||0)>=2)L.push(['📜 '+S.actions+' mission'+(S.actions===1?'':'s'),'tab|ninja']);if(trainLeft()>0&&S.age>=6)L.push(['🏋 '+trainLeft()+' training','tab|ninja']);if(relLeft()>0)L.push(['💬 '+relLeft()+' visits','tab|people']);return L;}
+function bdCards(){var L=[];[bdQuests,bdWar,bdFriend,bdRank].forEach(function(f){try{L=L.concat(f());}catch(e){if(window.SL_DEBUG)throw e;}});return L.sort(function(a,b){return b.p-a.p;}).slice(0,5);}
+function bdGo(g){var p=String(g).split('|');if(modalOn)return;
+  if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
+  else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
+function bdHTML(){var C=bdCards(),F=bdFree();
+  return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
+    (F.length?'<div class="bd-f"><span class="muted">Still free:</span>'+F.map(function(f){return '<button class="chip actchip" data-bd="'+f[1]+'">'+f[0]+'</button>';}).join('')+'</div>':'')+'</div>';}
+/* called after the Life tab has drawn its log */
+function bdApply(m){if(!S||!m||m.querySelector('.bd,.bd-full'))return;var ev=Array.prototype.slice.call(m.querySelectorAll('.ev')),bar=document.createElement('div');bar.className='journal-links bd-l';
+  var alive=S.alive&&!BD.full;
+  bar.innerHTML='<button data-bd="j|active">Active quests</button><button data-bd="j|available">Available quests</button>'+(S.alive?'<button data-bd="full">'+(BD.full?'This year':'My whole life')+'</button>':'');
+  if(!alive){bar.classList.add('bd-full');m.prepend(bar);m.scrollTop=m.scrollHeight;}
+  else{var n=S.log.slice(-120).filter(function(e){return e.a===S.age;}).length;ev.forEach(function(e,i){if(i<ev.length-n)e.remove();});
+    var top=document.createElement('div');top.innerHTML=bdHTML()+(n?'<h3 class="bd-h">What happened</h3>':'');while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}
+  Array.prototype.forEach.call(m.querySelectorAll('[data-bd]'),function(b){b.onclick=function(){bdGo(b.getAttribute('data-bd'));if(!modalOn&&typeof nextModal==='function')nextModal();};});}
+window.BOARD={cards:bdCards,free:bdFree,html:bdHTML,go:bdGo};

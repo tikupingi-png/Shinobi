@@ -273,11 +273,9 @@ function deskPeople(){
   if(keys.length){m.insertBefore(nav,all[0]);show(keys.includes(MN.people)?MN.people:keys.includes('family')?'family':keys[0]);}
 }
 function mnApply(){if(HEADLESS)return;try{var m=$('main');if(m&&MN.lt!==tab&&tab!=='life'&&tab!=='skills')m.scrollTop=0;MN.lt=tab;mnClanTabBtn();mnHeader();mnNinja();mnClan();mnPeople();deskPeople();
+  if(tab!=='life')BD.full=false;
   if(tab==='life'&&m&&!(window.CRISIS&&CRISIS.active())&&!m.querySelector('.journal-links')&&window._QUESTS_API){
-    var bar=document.createElement('div');bar.className='journal-links';
-    ['Active quests','Available quests'].forEach(function(label,i){
-      var b=document.createElement('button');b.textContent=label;b.onclick=function(){if(!modalOn)window._QUESTS_API.openJournal(i?'available':'active');};bar.appendChild(b);
-    });m.prepend(bar);m.scrollTop=m.scrollHeight;
+    bdApply(m);
   }}catch(e){if(window.SL_DEBUG)throw e;}}
 setTimeout(function(){if(HEADLESS)return;
   var _mnRender=render;render=function(){var r=_mnRender.apply(this,arguments);mnApply();return r;};

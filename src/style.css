@@ -920,3 +920,19 @@ header{gap:8px}
 #mbox .q-wrap button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 @media(min-width:530px){#mbox:not(.mn-world) .q-wrap .q-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#mbox .q-wrap .q-tabs .q-tab{grid-column:span 1}}
 @media(max-width:350px){#mbox .q-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* This year */
+#main .bd-h{margin:14px 2px 8px;font-size:17px}
+#main .bd .bd-h{margin-top:4px}
+#main .bd-c{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:12px;min-height:60px;text-align:left;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;font:inherit}
+#main .bd-c:first-of-type{border-color:var(--gold)}
+#main .bd-c:active{transform:scale(.985)}
+.bd-i{font-size:24px;flex:none;width:30px;text-align:center}
+.bd-t{flex:1;min-width:0}
+.bd-t b{display:block;font-size:16px;line-height:1.3}
+.bd-t small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+.bd-b{flex:none;font-size:13px;font-weight:700;color:var(--accent2)}
+.bd-b::after{content:" ›"}
+#main .bd-f{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:4px 2px 0}
+#main .journal-links.bd-l{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-top:10px}
+#main .journal-links.bd-l:not(.bd-full){position:static}
+@media(min-width:740px){#main .bd,#main .bd-h{max-width:740px;margin-inline:auto}}

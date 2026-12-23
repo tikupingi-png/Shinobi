@@ -250,9 +250,9 @@ function a3Ensure(s){s=s||S;if(!s)return null;var a=s.anbuCmd;if(!a||typeof a!==
   a.roster.forEach(function(g){g.lv=Math.max(1,a3N(g.lv,15));if(s===S)a3Bind(g);else{g.loyalty=clamp(a3N(g.loyalty,55),0,100);if(!A3_STATUS[g.status])g.status='active';}if(!A3_SPEC[g.spec])g.spec='scout';g.wins=Math.max(0,a3N(g.wins,0));g.fails=Math.max(0,a3N(g.fails,0));g.injY=a3N(g.injY,0);g.name=String(g.name||'Agent');g.code=String(g.code||'Kitsune');});
   if(a.neg&&typeof a.neg!=='object')a.neg=null;return a;}
 /* People die in the middle of a year too (events, wars, the village's own life): their mask goes to the memorial wall at once, and a mission they were on ends with them. */
-function a3Bury(){if(!S||!S.alive||!S.anbuCmd)return;var A=S.anbuCmd,y=curYear(),dead=function(g){return !!g&&!g.me&&g.status==='dead';};
+function a3Bury(){if(!S||!S.anbuCmd)return;var A=S.anbuCmd,y=curYear(),dead=function(g){return !!g&&!g.me&&g.status==='dead';};
   var ro=Array.isArray(A.roster)?A.roster:[],co=Array.isArray(A.corps)?A.corps:[];if(!ro.some(dead)&&!co.some(dead))return;
-  if(a3IsBoss())ro.filter(dead).forEach(function(g){if(g.deadY!=null)return;g.deadY=y;log('🕯️ '+g.name+(g.task?', one of your ANBU, died before “'+g.task.t+'” was finished.':', one of your ANBU, has died.'),'bad');g.task=null;});
+  if(S.alive&&a3IsBoss())ro.filter(dead).forEach(function(g){if(g.deadY!=null)return;g.deadY=y;log('🕯️ '+g.name+(g.task?', one of your ANBU, died before “'+g.task.t+'” was finished.':', one of your ANBU, has died.'),'bad');g.task=null;});
   var same=A.corps===A.roster;A.roster=ro.filter(function(g){return !dead(g);});if(Array.isArray(A.corps))A.corps=same?A.roster:co.filter(function(g){return !dead(g);});}
 /* seeds the roster the first time the player is Commander/Kage in this life (or takes over an inherited dormant roster) */
 function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
@@ -440,7 +440,8 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
     '.a3-wrap{border-top:1px solid var(--border);padding:8px 0}.a3-ag{display:flex;gap:10px;align-items:flex-start}.a3-mk{width:44px;height:44px;border-radius:50%;background:#f3eff7;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;border:2px solid #b3122a}.a3-in{flex:1;min-width:0}.a3-sm{font-size:12px;line-height:1.4}'+
     '.a3-btn{min-height:44px;margin:6px 0 0}.a3-st{font-weight:700}.a3-active{color:#8fe0ae}.a3-injured{color:#f2c14e}.a3-missing{color:#c9a0ff}.a3-dead{color:#ff6b7a}.anbu-a3 .btn,.anbu-panel .a3-btn{min-height:50px}';
     document.head.appendChild(a3st);}}
-if(typeof ageUp==='function'&&!ageUp.a3b){var a3bAge=ageUp;ageUp=function(){var r=a3bAge.apply(this,arguments);try{a3Bury();}catch(e){}return r;};ageUp.a3b=1;}
+/* hooked in last of all (end of game.js), so that nothing that happens later in the year is missed */
+function a3Last(){var last=ageUp;ageUp=function(){var r=last.apply(this,arguments);try{a3Bury();}catch(e){if(window.SL_DEBUG)throw e;}return r;};}
 window.ANBU3={ensure:a3Ensure,bury:a3Bury,sync:function(){return a3Sync();},boss:a3IsBoss,roster:function(){return a3Ensure().roster;},candidates:a3Candidates,recruit:a3Recruit,negotiate:a3Negotiate,refuseP:a3RefuseP,assign:a3Assign,pick:a3PickMission,year:function(){return a3Year();},report:a3Report,winP:a3WinP,events:a3Events,open:a3OpenRoster,panel:a3PanelBlock,gen:a3GenAgent};
 
 /* ---------- anbu4: the village ANBU corps (about 30 members) ----------
