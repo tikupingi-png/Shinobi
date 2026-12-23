@@ -1039,6 +1039,7 @@ function afterModalChoice(){
 /*__CRISIS-KINKAKU__*/
 /*__CRISIS-SANNIN__*/
 /*__CRISIS-CLIFF__*/
+/*__CRISIS-HARBOUR__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
 /*__UPGRADES__*/

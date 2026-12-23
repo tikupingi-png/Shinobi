@@ -1,795 +1,2488 @@
 {
-  "book": [
-    {
-      "key": "canon-killer_b",
-      "actorId": "char_killer_b",
-      "era": "war3",
-      "village": "village_kumo",
-      "from": 55,
-      "to": 60,
-      "name": "Killer B",
-      "role": "Cloud training partner",
-      "place": "Lightning Pass",
-      "title": "Against the Yellow Flash",
-      "principle": "Move together with your partner.",
-      "chapters": [
-        [
-          "The Third Place",
-          "A and B are drilling their handoff before the Cloud deployment. B leaves a gap in his rhythm and points at you. Where do you fit?",
-          "Cover B’s blind side",
-          "Call out A’s changes of pace",
-          "B turns his back to you on the next pass. He trusts you to guard it.",
-          "A changes direction twice. Your second warning reaches B in time."
-        ],
-        [
-          "A Beat Behind",
-          "B challenges you to a spar. Every time you match the beat of his blades he changes the verse. A watches from the rail.",
-          "Ask B to fight at full speed",
-          "Ask to practice breaking contact",
-          "You learn how quickly B can turn a missed swing into a guard.",
-          "B gives you a two-beat signal for pulling a partner clear."
-        ],
-        [
-          "Orders from Cloud",
-          "The Third War reaches your sector. Command assigns you to record how Leaf shinobi keep appearing behind Cloud lines. B wants you close enough to hear his signal.",
-          "Join B on the forward line",
-          "Observe from the ridge",
-          "You catch B humming to steady his breathing before the advance.",
-          "From above you see the same three-pronged kunai at two abandoned positions."
-        ],
-        [
-          "The Mark in the Mud",
-          "A Leaf patrol pulls back. B spots a seal on a kunai buried beside the Cloud rally point. The wounded are already gathering there.",
-          "Move the rally point",
-          "Halt the column and show A the seal",
-          "The wounded reach cover before a flash lights up the empty clearing.",
-          "A stops the advance. A Leaf shinobi appears beside the kunai and vanishes again."
-        ],
-        [
-          "Before the Charge",
-          "A insists he can catch the Leaf shinobi on his next appearance. B asks you quietly whether to follow A or stay with the squad.",
-          "Keep the pair together and take the squad",
-          "Keep B beside you until A signals",
-          "A and B take the lead. The squad looks to you for orders.",
-          "B holds beside you, counting every breath until A lifts his hand."
-        ],
-        [
-          "Yellow on the Ridge",
-          "A launches himself at the Yellow Flash. Minato disappears as a marked kunai spins past A’s shoulder. B is already moving. You have time for one warning.",
-          "Call the landing behind A",
-          "Warn B to guard his own back",
-          "B reaches across A’s blind side. The blade meant for A meets a guard instead.",
-          "B twists as he covers A. He catches sight of the seal on his own tentacle."
-        ],
-        [
-          "The Second Landing",
-          "Minato reappears behind B. B has a blade ready, but the Cloud line mistakes the sudden silence for an order to charge.",
-          "Signal the squad to hold",
-          "Move beside B and offer him a way out",
-          "The charge stops. B and Minato can hear each other over the wind.",
-          "B sees the gap you leave him. He holds his ground by choice."
-        ],
-        [
-          "Two Blades Still",
-          "Neither fighter can move without exposing himself. A looks ready to break the standoff. B meets your eye and gives the smallest shake of his head.",
-          "Back B and call for separation",
-          "Ask A to secure the wounded first",
-          "B lowers his blade as the Leaf withdraws. He finishes the verse under his breath.",
-          "A turns to the injured. By the time he looks back, the Yellow Flash is gone."
-        ],
-        [
-          "The Report",
-          "Cloud command asks how B anticipated the second landing. B lets you answer. Naming the mark could help other squads, but the report will circulate beyond your unit.",
-          "Demonstrate the marked landing to the captains",
-          "Give the details to A and B in confidence",
-          "The captains order every rally point checked for seals. B asks to teach the next drill.",
-          "A seals the report. B admits he had been waiting to see who you would trust."
-        ],
-        [
-          "The Missing Beat",
-          "Back at the training rail, B starts the verse from your first drill. This time he leaves the final line to you. The next Cloud squad is listening.",
-          "Teach the squad to cover one another",
-          "Ask B to keep you as his sparring partner",
-          "Every pair on the rail turns to check the other’s blind side. B lets them finish the verse.",
-          "B clears a place beside him. When A charges, you hear the opening before you see it."
-        ]
+ "book": [
+  {
+   "key": "canon-killer_b",
+   "actorId": "char_killer_b",
+   "name": "Killer B",
+   "title": "The Word in the Middle",
+   "era": "war3",
+   "village": "village_kumo",
+   "role": "Jinchūriki of the Eight-Tails",
+   "place": "Kumo",
+   "from": 48,
+   "to": 73,
+   "minAge": 6,
+   "theme": "Everybody says “A and B” and nobody hears the word in the middle. He’s been so loud all his life that nobody can say they didn’t notice him. Later on they clap for him, but only for half of him.",
+   "bond": "From the one who’s standing in the same queue to the AND between him, his brother and the one who lives inside him.",
+   "beats": "A queue of flying children, a street that beats time, a night at an iron door, three people in a tent for two, four seconds, a staircase with visitors, a battle against oneself with a jury, two sacks and two grandmothers, a dare, a whole harbour.",
+   "principle": "Who claps for the one who has to stay in?",
+   "years": [
+    48,
+    55,
+    56,
+    57,
+    58,
+    60,
+    62,
+    64,
+    68,
+    73
+   ],
+   "ends": [
+    51,
+    57,
+    58,
+    59,
+    61,
+    62,
+    66,
+    69,
+    72,
+    73
+   ],
+   "eventId": "harbour",
+   "chapters": [
+    [
+     "Number a Hundred and Twelve",
+     "The yard of the Raikage’s tower",
+     "Two hundred children are waiting to be thrown over a wall."
+    ],
+    [
+     "Clack",
+     "Harbour Street",
+     "He’s got his first pay, and he wants to buy a notebook. Nobody’s open."
+    ],
+    [
+     "Rhymes with Door",
+     "The cellar under the training hall",
+     "You mustn’t open up, whatever it says. It says it in his voice."
+    ],
+    [
+     "A Tent for Two",
+     "The pass above the clouds",
+     "Three people are sleeping in it. None of them is asleep."
+    ],
+    [
+     "Four Seconds",
+     "A ravine beyond the border",
+     "It’s over before you’ve blinked. It takes a very long time."
+    ],
+    [
+     "Mind the Stairs",
+     "The tower",
+     "Nobody’s to see the strongest man in Kumo today."
+    ],
+    [
+     "The Better Rapper",
+     "The Falls of Truth",
+     "He’s been losing for nine days, against himself. He needs a jury."
+    ],
+    [
+     "The Raikage Has a Cold",
+     "The hot springs at Yuda",
+     "He doesn’t know yet. They’ve got him in the wardrobe."
+    ],
+    [
+     "I Dare You",
+     "The harbour wall",
+     "Touch his nose. If he wakes up, run."
+    ],
+    [
+     "The Whole of Him",
+     "The harbour",
+     "Tonight he’s going to sing on a real stage."
+    ]
+   ],
+   "rules": {
+    "home": "village_kumo",
+    "fieldFrom": 99,
+    "finale": "harbour",
+    "events": {},
+    "cast": {
+     "brother": "char_a_yotsuki",
+     "third": "char_third_raikage",
+     "minato": "char_minato_namikaze",
+     "dodai": "char_dodai",
+     "yugito": "char_yugito_nii",
+     "mabui": "char_mabui",
+     "omoi": "char_omoi",
+     "karui": "char_karui"
+    },
+    "with": {
+     "1": "brother&third&!authority",
+     "2": "!host",
+     "3": "brother&!host",
+     "4": "!host",
+     "5": "brother&minato&!host",
+     "6": "brother&thirdGone&!authority&!host",
+     "7": "brother&!host",
+     "8": "brother&brotherLeads&!host",
+     "9": "omoi&karui&!host"
+    },
+    "conditions": {
+     "from49": {
+      "path": "$year",
+      "gte": 49
+     },
+     "from50": {
+      "path": "$year",
+      "gte": 50
+     },
+     "from51": {
+      "path": "$year",
+      "gte": 51
+     },
+     "from55": {
+      "path": "$year",
+      "gte": 55
+     },
+     "from56": {
+      "path": "$year",
+      "gte": 56
+     },
+     "from57": {
+      "path": "$year",
+      "gte": 57
+     },
+     "from63": {
+      "path": "$year",
+      "gte": 63
+     },
+     "from64": {
+      "path": "$year",
+      "gte": 64
+     },
+     "from65": {
+      "path": "$year",
+      "gte": 65
+     },
+     "from66": {
+      "path": "$year",
+      "gte": 66
+     },
+     "from69": {
+      "path": "$year",
+      "gte": 69
+     },
+     "from70": {
+      "path": "$year",
+      "gte": 70
+     },
+     "from71": {
+      "path": "$year",
+      "gte": 71
+     },
+     "from72": {
+      "path": "$year",
+      "gte": 72
+     },
+     "small": {
+      "path": "age",
+      "lte": 12
+     },
+     "child": {
+      "path": "rank",
+      "in": [
+       "child",
+       "student"
+      ]
+     },
+     "grown": {
+      "path": "age",
+      "gte": 18
+     },
+     "host": {
+      "path": "jin.k",
+      "eq": "gyuki"
+     },
+     "nowar": {
+      "path": "wars.ww3.out",
+      "eq": "prevented"
+     },
+     "trauma": {
+      "path": "trauma",
+      "gte": 40
+     },
+     "wed": {
+      "path": "partner.charId",
+      "eq": "char_killer_b"
+     }
+    },
+    "combine": {
+     "longtime": "theand|gyuki|manners|genbu|brotherfirst|ointment|showed|bucket|threefists|wentout|saidno"
+    },
+    "art": {},
+    "fatal": [],
+    "courtThrough": 72,
+    "adultGap": 8,
+    "homeOnly": true,
+    "lines": {
+     "bage": [
+      [
+       "from57",
+       "fourteen"
       ],
-      "years": [
-        55,
-        55,
-        56,
-        56,
-        57,
-        58,
-        58,
-        58,
-        58,
-        58
+      [
+       "from56",
+       "thirteen"
       ],
-      "war": "ww3",
-      "targetAges": [[12, 14], [12, 14], [13, 15], [13, 17], [14, 17], [15, 17], [15, 17], [15, 17], [15, 17], [15, 17]],
-      "authored": {
-        "1": [
-          {
-            "id": "story_opening",
-            "prompt": "A and B are drilling their handoff before the Cloud deployment. B leaves a gap in his rhythm and points at you. Where do you fit?",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Try the handoff with A and B",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Call out A’s changes of pace",
-                "passText": "A changes direction twice. Your second warning reaches B in time.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "B stops the drill and asks you to leave space for A’s reply in the rhythm.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Give A a distinct answer signal",
-                "passText": "The three of you can hear whose move comes next.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                },
-                "flags": {
-                  "bee.handoff_signal": true
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have B lead the count and answer at the empty beat",
-                "passText": "B repeats the beat until the whole squad hears its place.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_verse",
-            "prompt": "B challenges you to keep count as he changes the verse and the movement drill. A watches from the rail.",
-            "choices": [
-              {
-                "id": "fight",
-                "label": "Spar with B",
-                "nextScene": "story_match",
-                "lossScene": "story_miss",
-                "battle": {
-                  "name": "Killer B",
-                  "rank": "B",
-                  "spar": true,
-                  "label": "Spar with B",
-                  "win": "You hold your ground against Killer B.",
-                  "loss": "You fall back and regroup."
-                }
-              },
-              {
-                "id": "watch",
-                "label": "Stand beside A and call the count",
-                "passText": "A corrects your count and B gives you the next practice verse.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_match",
-            "prompt": "You keep the verse through the final exchange. B asks which line warned you of the change.",
-            "choices": [
-              {
-                "id": "explain",
-                "label": "Explain the moment you heard the change",
-                "passText": "B agrees to let you call that signal on the next drill.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "reverse",
-                "label": "Trade roles for a slow round",
-                "passText": "You write your own drill and B follows it.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_miss",
-            "prompt": "The rhythm shifts before you notice. B restarts the phrase slowly enough for you to hear the break.",
-            "choices": [
-              {
-                "id": "repeat",
-                "label": "Repeat the missed line with him",
-                "passText": "You catch the break on the next slow round.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "ask",
-                "label": "Ask A to call the beat from the rail",
-                "passText": "A calls the count while you watch B’s footwork.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_opening",
-            "prompt": "The Third War reaches your sector. Command assigns you to record how Leaf shinobi keep appearing behind Cloud lines. B wants you close enough to hear his signal.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Read the arrival reports aloud with B",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Observe from the ridge",
-                "passText": "From above you see the same three-pronged kunai at two abandoned positions.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Two squads describe the same Leaf shinobi at stations too far apart for the reports to fit the march schedule.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Keep the exact time beside each witness",
-                "passText": "B gives the commander a timeline with the disputed gap marked.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Send a messenger to confirm both times",
-                "passText": "The messenger brings two signed times back instead of an estimate.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_opening",
-            "prompt": "A Leaf patrol pulls back. B spots a seal on a kunai buried beside the Cloud rally point. The wounded are already gathering there.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Tell the wounded escort what B spotted",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "chakra_control",
-                  "dc": 23
-                },
-                "failScene": "story_uncertain",
-                "passText": "You identify a marking without disturbing the rally point.",
-                "failText": "The marking is unfamiliar. B asks you to decide what to tell the wounded escort before it reaches the post."
-              },
-              {
-                "id": "b",
-                "label": "Halt the column and show A the seal",
-                "passText": "A stops the advance. A Leaf shinobi appears beside the kunai and vanishes again.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The rally marker has a foreign seal beside it. One medic still expects a late returning squad there.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Move the rally post and warn the late squad",
-                "passText": "The medics relocate and the late team has the updated signal.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Hold the wounded back while the guard checks the marker",
-                "passText": "The guard confirms which marker the escort should use.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_uncertain",
-            "prompt": "The marking is unfamiliar. B asks you to decide what to tell the wounded escort before it reaches the post.",
-            "choices": [
-              {
-                "id": "safe_first",
-                "label": "Move the rally point and log the marker as unverified",
-                "passText": "B confirms a fresh signal for the new post.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "safe_second",
-                "label": "Send a second shinobi to verify the marker before the escort moves",
-                "passText": "The escort waits in a cleared staging area until the scout checks in.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_opening",
-            "prompt": "A insists he can catch the Leaf shinobi on his next appearance. B asks you quietly whether to follow A or stay with the squad.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask B what A expects on the next appearance",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Keep B beside you until A signals",
-                "passText": "B holds beside you, counting every breath until A lifts his hand.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A has ordered a charge. B needs one person to relay orders if the charge leaves the squad waiting.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Volunteer to stay on the relay",
-                "passText": "B agrees how to reach you if he has to break off.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have A designate a relief caller before leaving",
-                "passText": "A names a caller the squad can hear from the ridge.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_opening",
-            "prompt": "A launches himself at the Yellow Flash. Minato disappears as a marked kunai spins past A’s shoulder. B is already moving. You have time for one warning.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Wait for B’s warning before passing the order",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Warn B to guard his own back",
-                "passText": "B twists as he covers A. He catches sight of the seal on his own tentacle.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A moves past the marker as Minato vanishes. B sees a second point that the Cloud line cannot see.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Order the line to hold for B’s signal",
-                "passText": "The line hears a clear hold instead of guessing at B’s movement.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Call A back to the rally point",
-                "passText": "A hears the recall and knows where the squad can regroup.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_opening",
-            "prompt": "Minato reappears behind B. B has a blade ready, but the Cloud line mistakes the sudden silence for an order to charge.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Watch B’s signal from the front of the line",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Move beside B and offer him a way out",
-                "passText": "B sees the gap you leave him. He holds his ground by choice.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "bee.handoff_signal"
-                },
-                "set": {
-                  "prompt": "A gives the answer signal you established in the first drill. You can relay it to the Cloud line before the standoff breaks.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Relay A’s answer signal to the line",
-                      "passText": "The line recognizes the hold without needing B to look away.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_killer_b": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Watch B’s signal from the front of the line",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Move beside B and offer him a way out",
-                      "passText": "B sees the gap you leave him. He holds his ground by choice.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_killer_b": 3
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "B and Minato have stopped at close range. The line behind you has already started to move.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Call the hold using B’s rhythm",
-                "passText": "The front two squads repeat the hold until everyone hears.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask the relay to confirm before anyone advances",
-                "passText": "A second officer calls the order and the squads stay in place.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_opening",
-            "prompt": "Neither fighter can move without exposing himself. A looks ready to break the standoff. B meets your eye and gives the smallest shake of his head.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Repeat B’s signal back to A",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Ask A to secure the wounded first",
-                "passText": "A turns to the injured. By the time he looks back, the Yellow Flash is gone.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A wants to move before the standoff breaks. B is asking for enough space to retreat without forcing the issue.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Make an opening for both Cloud fighters to withdraw",
-                "passText": "A reaches the ridge with B and the squad remains together.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask A to signal a mutual pause",
-                "passText": "Both sides get time to separate without a new charge.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_opening",
-            "prompt": "Cloud command asks how B anticipated the second landing. B lets you answer. Naming the mark could help other squads, but the report will circulate beyond your unit.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Bring B the two versions of the encounter report",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Give the details to A and B in confidence",
-                "passText": "A seals the report. B admits he had been waiting to see who you would trust.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The short version explains the second landing. The long version names every witness and their role.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Circulate the short version to the other squads",
-                "passText": "Other squads can learn from the encounter without exposing the witnesses.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Seal the full version with the unit commander",
-                "passText": "Cloud keeps the exact account for authorized review.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_opening",
-            "prompt": "Back at the training rail, B starts the verse from your first drill. This time he leaves the final line to you. The next Cloud squad is listening.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Let the next squad try the final beat",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Ask B to keep you as his sparring partner",
-                "passText": "B clears a place beside him. When A charges, you hear the opening before you see it.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The new runners wait for B to call the ending. He gestures for your answer instead.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Hand the last beat to the new relay runner",
-                "passText": "The next squad learns how to take over the signal.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_killer_b": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Add the hold signal from the ridge",
-                "passText": "The drill now teaches the squad when to stop as well as when to move.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_killer_b": 3
-                }
-              }
-            ]
-          }
+      [
+       "from55",
+       "twelve"
+      ],
+      [
+       "from51",
+       "eight"
+      ],
+      [
+       "from50",
+       "seven"
+      ],
+      [
+       "from49",
+       "six"
+      ],
+      [
+       "",
+       "five"
+      ]
+     ],
+     "aage": [
+      [
+       "from51",
+       "nineteen"
+      ],
+      [
+       "from50",
+       "eighteen"
+      ],
+      [
+       "from49",
+       "seventeen"
+      ],
+      [
+       "",
+       "sixteen"
+      ]
+     ],
+     "gyears": [
+      [
+       "from66",
+       "ELEVEN"
+      ],
+      [
+       "from65",
+       "TEN"
+      ],
+      [
+       "from64",
+       "NINE"
+      ],
+      [
+       "from63",
+       "EIGHT"
+      ],
+      [
+       "",
+       "SEVEN"
+      ]
+     ],
+     "gyears9": [
+      [
+       "from72",
+       "Seventeen"
+      ],
+      [
+       "from71",
+       "Sixteen"
+      ],
+      [
+       "from70",
+       "Fifteen"
+      ],
+      [
+       "from69",
+       "Fourteen"
+      ],
+      [
+       "",
+       "Thirteen"
+      ]
+     ],
+     "myplace": [
+      [
+       "small",
+       "You’re number a hundred and eleven. He’s number a hundred and twelve."
+      ],
+      [
+       "",
+       "You’re on blanket duty. You’ve been catching children behind the wall since seven o’clock this morning, and you’ve just come round to the front for a rest. You’ve got a hundred and ten of them behind you. He’s number a hundred and twelve."
+      ]
+     ],
+     "yourturn": [
+      [
+       "small",
+       "That’s you."
+      ],
+      [
+       "",
+       "But number a hundred and eleven has remembered that he’s got to go home. “YOU, then!” roars A, and he means you. “The one with the blanket! You look as if you’d stay put!”"
+      ]
+     ],
+     "hello2": [
+      [
+       "enemy",
+       "He sees you, and he pulls his head in. From you he’s expecting something worse than a shutter."
+      ],
+      [
+       "relative",
+       "He sees you. He’s so relieved that it hurts to look at. There’s one person in this street who’s got to talk to him, because you’re family."
+      ],
+      [
+       "oldname",
+       "He sees you. For a moment you think that he’s going to ask for his name back. But he only lifts his hand, half-way, in case you’d rather not have seen him."
+      ],
+      [
+       "riceball",
+       "He sees you. “Half a rice ball,” he says, as other people say ‘good morning’. He’s remembered."
+      ],
+      [
+       "met|classmate|squadmate",
+       "He sees you, and lifts his hand, half-way. That way he can still turn it into scratching his head, if you’d rather not have seen him."
+      ],
+      [
+       "",
+       "You only know him by sight. Everybody does. Everybody knows him by sight, and nobody by anything else."
+      ]
+     ],
+     "turn3": [
+      [
+       "child",
+       "They draw straws for it. You’re not even on the list. You only brought him his supper, and then the man with the short straw remembered an urgent appointment, and you were the only one left in the corridor."
+      ],
+      [
+       "",
+       "They draw straws for it. There were eleven people round the table and one short straw, and ten of them breathed out."
+      ]
+     ],
+     "hello3": [
+      [
+       "firstpage",
+       "“It’s you!” it says, before you’ve said a word. “You breathe like somebody who knows how to spell Tetsuo.”"
+      ],
+      [
+       "friend",
+       "“It’s YOU!” it says, when you answer. “I was hoping. I mean, I’m sorry. But I was hoping.”"
+      ],
+      [
+       "met|classmate|squadmate|relative",
+       "“Oh,” it says, when you answer. “I know you. That’s good. The last one was called ‘You there’, too.”"
+      ],
+      [
+       "",
+       "You tell him your name. “I’m B,” says the door. “But you can’t miss me. I’m the one in here.”"
+      ]
+     ],
+     "dumpl": [
+      [
+       "dumplings",
+       "It even smells of dumplings."
+      ],
+      [
+       "",
+       "He’s even sighing the way he does."
+      ]
+     ],
+     "supper": [
+      [
+       "dumplings",
+       "It’s quiet for a moment. “RICE,” says the voice, not quite in B’s key. Six dumplings are lying cold in your lap. You don’t say anything. “…FISH?” says the voice. And then it’s suddenly a great deal deeper: “IT IS UNWORTHY OF ME TO GUESS.”"
+      ],
+      [
+       "",
+       "It’s quiet for a moment. “RICE,” says the voice, not quite in B’s key. You passed the dish through the flap yourself this evening. You don’t say anything. “…FISH?” says the voice. And then it’s suddenly a great deal deeper: “IT IS UNWORTHY OF ME TO GUESS.”"
+      ]
+     ],
+     "corrected": [
+      [
+       "floor",
+       "FLOOR. After it there’s a little tick, as teachers make them."
+      ],
+      [
+       "",
+       "FLOOR."
+      ]
+     ],
+     "role4": [
+      [
+       "small",
+       "Everybody in Kumo has to go over the pass once before they’re thirteen, in threes, and the threes are drawn from a hat. When the slip with B’s name on it came up, the whole class looked at the floor. Then came your slip. Then came Motoi’s."
+      ],
+      [
+       "junior",
+       "The watch-house on the pass needs salt and lamp oil before the winter. They’ve sent three people whom nobody would miss for a week."
+      ],
+      [
+       "",
+       "You’re taking two lads over the pass to the watch-house, with salt and lamp oil. “Easy trip,” they told you down there. “It’s only those two.” And then nobody could look you in the face."
+      ]
+     ],
+     "gust": [
+      [
+       "inbetween",
+       "He doesn’t look at you. He slept beside you for a night and didn’t do it. That was a tent, though. This would be an accident."
+      ],
+      [
+       "",
+       "He doesn’t look at you. It would be an accident. Nobody would ever ask."
+      ]
+     ],
+     "war5": [
+      [
+       "nowar",
+       "There’s no war on. There’s only a border, and a ravine that both sides would like to have, and two patrols that weren’t supposed to meet."
+      ],
+      [
+       "",
+       "It’s the war. It’s a ravine beyond the border, and there’s a rumour going about that Konoha has got somebody whom you mustn’t blink at."
+      ]
+     ],
+     "role5": [
+      [
+       "child",
+       "You’re not supposed to be here at all. You’re supposed to be with the water carts. You only wanted to bring B the lunch box he’d forgotten."
+      ],
+      [
+       "squadmate",
+       "You’re the third in the squad. Your job is to be there for whatever’s left over. There’s never been anything left over."
+      ],
+      [
+       "",
+       "You’re standing up above with the rest of the squad. You’re there for whatever’s left over. There’s never been anything left over."
+      ]
+     ],
+     "minato5": [
+      [
+       "clink",
+       "“That was a really good stone,” he says."
+      ],
+      [
+       "oneleg",
+       "“You can put your foot down now,” he says."
+      ],
+      [
+       "child",
+       "“You’ve got somebody’s lunch in your hand,” he says, puzzled."
+      ],
+      [
+       "",
+       "He nods to you as though you’d both been invited to the wrong party."
+      ]
+     ],
+     "hello6": [
+      [
+       "brotherfirst|ointment",
+       "You were there in the ravine. That’s why B has come to you and not to the guard."
+      ],
+      [
+       "friend",
+       "B sent for you. He didn’t say what for. He only said ‘please’, and that isn’t a word that goes with a beat."
+      ],
+      [
+       "met|relative|classmate|squadmate",
+       "B stopped you on the square. He could have asked anybody. But most of them walk faster when they see him."
+      ],
+      [
+       "",
+       "You were only crossing the hall. “You there,” said somebody. “Have you got a minute? Or a night?” You’ve never spoken to him before. He’s got a kind voice, and his nose is bleeding."
+      ]
+     ],
+     "firstguest": [
+      [
+       "dodai",
+       "It’s old Dodai, who’s been with every army since before you were born."
+      ],
+      [
+       "",
+       "It’s an old captain, one of those who’ve been everywhere and don’t talk about it."
+      ]
+     ],
+     "grinline": [
+      [
+       "grin",
+       "You tell him about the grin. Then you show him. You do it as well as you can. A looks at you for a long time, and then he puts his hands over his face, and his shoulders shake, and it might be anything."
+      ],
+      [
+       "letup",
+       "The soldier with the crutches is sitting on a chimney pot, a little to one side, and grinning for him once more, exactly the way it was. A can’t get enough of it. “Again,” he says."
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "laces6": [
+      [
+       "laces|firstfist",
+       "You remember a yard, and a big boy without laces. So does he. A opens his mouth to deny it. For the first time in his life he doesn’t. “You SAW that?” says B, beside himself. “EVERYBODY saw it,” you say. A puts the hat on, crooked. “Nobody waits for the Raikage,” he says. “I will,” says B. “I’ll be the one sitting down there, tying my sandals.”"
+      ],
+      [
+       "",
+       "“Mine haven’t got any laces,” says A. “Exactly,” says B. It takes him a moment. Then he’s red up to his ears. All those years he thought that nobody had noticed. He puts the hat on, crooked. “Nobody waits for the Raikage,” he says. “I will,” says B. “I’ll be the one sitting down there, tying my sandals.”"
+      ]
+     ],
+     "hello7": [
+      [
+       "threefists|wentout",
+       "“You KNOW each other,” B says to you and Motoi, enormously pleased, as if he’d just invented it. “Sit DOWN. There’s soup. It’s salty.”"
+      ],
+      [
+       "friend|theand",
+       "He sees you, and for a moment he looks as he did when he was a boy. “I didn’t send for you,” he says. “I only thought it very loudly.”"
+      ],
+      [
+       "met|relative|classmate|squadmate",
+       "“Oh, good, somebody!” says B. “Say something. Anything. It only has to not be about me.”"
+      ],
+      [
+       "",
+       "They only sent you across with the supply boat. “Hello,” says a big, tired young man on a stone. “I’m Killer B. Don’t be scared, I’m not. Well, I am, but not of you.”"
+      ]
+     ],
+     "mirrorsays": [
+      [
+       "trauma",
+       "“You still hear them at night,” it says. “You think that that’s because you’ve got such a good heart. It’s because you’re still alive and they aren’t, and there wasn’t any reason for it.”"
+      ],
+      [
+       "authority",
+       "“They all bow,” it says. “And you’ve started to think that it’s because of you. Take the hat off some time and see who’s still standing there.”"
+      ],
+      [
+       "small",
+       "“You’re only here because at home nobody had any time today,” it says. “And you told them that you didn’t mind. You’re good at that.”"
+      ],
+      [
+       "",
+       "“You just came along,” it says. “You always just come along. One day somebody’s going to ask you what YOU want, and you’ll look round to see who’s standing behind you.”"
+      ]
+     ],
+     "yugi7": [
+      [
+       "yugito",
+       "Yugito’s there as well. A sent her along, “for the air”. She’s eaten nothing and she’s sitting where she’s got everybody in front of her, and she hasn’t so much as glanced at the waterfall."
+      ],
+      [
+       "",
+       "B’s asleep before his soup’s cooled down, for the first time in nine days, with his mouth open. He’s snoring in two voices."
+      ]
+     ],
+     "hello8": [
+      [
+       "friend|theand",
+       "He could have knocked. He’s got a key to your front door, and you’ve no idea how he came by it."
+      ],
+      [
+       "met|relative|classmate|squadmate",
+       "You know the sunglasses. You’ve never seen them from this side."
+      ],
+      [
+       "",
+       "You’ve never spoken to him in your life. “They say that you’re reliable,” whispers the head. “Who says so?” “Nobody,” it admits. “But you’re on the ground floor.”"
+      ]
+     ],
+     "mabui8": [
+      [
+       "mabui",
+       "That’s Mabui. She runs the Raikage’s office. Some people say that she runs the Raikage."
+      ],
+      [
+       "",
+       "It’s the woman who runs the Raikage’s office. Some people say that she runs the Raikage."
+      ]
+     ],
+     "pig8": [
+      [
+       "thirdsack",
+       "The pig walks behind you and is called Princess."
+      ],
+      [
+       "",
+       "Somewhere behind you the Kettles are singing."
+      ]
+     ],
+     "gang9": [
+      [
+       "small",
+       "You belong to them. Well, almost. You’ve only got to do a dare first."
+      ],
+      [
+       "child",
+       "You’re supposed to be bringing them home from the Academy. You’ve been standing behind the barrel for a quarter of an hour. You’ve started enjoying yourself."
+      ],
+      [
+       "",
+       "You’re supposed to be bringing them home from the Academy. The teacher said that it would be quite easy. The teacher was in tears."
+      ]
+     ],
+     "hello9": [
+      [
+       "gyuki|manners",
+       "You’ve known him for a long time. You know that he never sleeps with both eyes."
+      ],
+      [
+       "met|relative",
+       "You know him. You ought to say something. You don’t. You want to see how it ends."
+      ],
+      [
+       "",
+       "You’ve never been this close to him. He’s even bigger from here. He smells of the sea and fried fish."
+      ]
+     ],
+     "setsu9": [
+      [
+       "firstpage",
+       "Her eyes stop at his belt. There’s an old notebook there, a small one, quite worn. She’s often wondered why he never throws it away. You know what’s on the first page. She doesn’t."
+      ],
+      [
+       "met",
+       "You see his hand on his stomach. He keeps it there quite often when people are being nice to him."
+      ],
+      [
+       "",
+       "The children have gone very quiet. They don’t understand it. They only notice that a big man’s got smaller."
+      ]
+     ]
+    }
+   },
+   "authored": {
+    "1": [
+     {
+      "id": "story_queue",
+      "prompt": "Two hundred children are standing in a queue. At the front of the queue something goes WHUMP.\n\nEvery time it goes WHUMP, a child flies over the wall.\n\n“It doesn’t hurt,” says a boy. He’s {bage}. He’s got a loose tooth and he hasn’t stopped talking since breakfast. “I asked one. He said that it didn’t hurt. He said it in a very high voice.”\n\n{myplace}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s it for?”",
+        "passText": "“He’s the Raikage’s son,” says the boy, and points at the arm. There’s somebody attached to it, but you see the arm first. “He hits from the front, and his partner hits from the back, and whoever’s in the middle has had it. Only he hasn’t got a partner. They keep going over the wall.”",
+        "bond": 5,
+        "nextScene": "front"
+       },
+       {
+        "id": "c1",
+        "label": "“Aren’t you scared?”",
+        "passText": "He thinks about it with his whole face. “I’m hungry,” he says. “It feels exactly the same. So I’ve decided that it’s that.”",
+        "bond": 6,
+        "nextScene": "front",
+        "keep": [
+         "hungry"
         ]
-      }
-    }
-  ],
-  "fights": {
-    "canon-killer_b-2": {
-      "name": "Killer B",
-      "rank": "B",
-      "spar": true,
-      "label": "Spar with B",
-      "win": "You hold your ground against Killer B.",
-      "loss": "You fall back and regroup."
-    }
+       },
+       {
+        "id": "c2",
+        "label": "Give him half of your rice ball.",
+        "passText": "For the first time since breakfast it’s quiet. He chews. He looks at you as if you’d given him half of a horse. “I’ll remember that,” he says with his mouth full, and you’ve no idea yet how good he is at remembering.",
+        "bond": 8,
+        "nextScene": "front",
+        "keep": [
+         "riceball"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "front",
+      "prompt": "The arm belongs to A. He’s {aage}, he’s as wide as a cupboard, and he’s bored to death.\n\nOn the tower steps sits the Third Raikage with his chin on his fist, looking at two hundred children the way a farmer looks at the sky.\n\n“NEXT,” says A.\n\n{yourturn}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Dig your heels in and take it.",
+        "passText": "WHUMP. The world gets very loud and then very long. You slide eleven paces backwards and stop, and you’re standing. One. Two. Three. Then you fall over. “Three seconds,” says A, and for the first time that day he isn’t bored. “That’s the record.”",
+        "bond": 6,
+        "nextScene": "boy",
+        "keep": [
+         "record"
+        ],
+        "check": {
+         "stat": "strength",
+         "dc": 16
+        },
+        "failText": "WHUMP. It’s a beautiful view from up here. You can see the whole of Kumo, and the sea behind it, and the blanket, which is quite a long way to the left of where you’re going to come down.",
+        "failScene": "wall"
+       },
+       {
+        "id": "c1",
+        "label": "Duck.",
+        "passText": "The arm goes over you with a noise like a flock of geese. A turns once right round and has to hold on to a post. Nobody’s thought of ducking. A hundred and ten children, and nobody’s thought of it! “Disqualified,” says the Third Raikage. His shoulders are shaking. “Very clever. Stand over there.”",
+        "bond": 6,
+        "nextScene": "boy",
+        "keep": [
+         "ducked"
+        ],
+        "if": "small"
+       },
+       {
+        "id": "c2",
+        "label": "“They’re SIX! Hit them a bit less!”",
+        "passText": "“THE ENEMY WON’T ASK HOW OLD THEY ARE!” shouts A. “No,” says the Third Raikage from the steps, quite mildly, “but YOU could, boy. It’s a good question to have ready.” A goes red up to his hair. The next WHUMP is only a whump.",
+        "bond": 6,
+        "nextScene": "boy",
+        "keep": [
+         "shouted"
+        ],
+        "if": "!small"
+       }
+      ]
+     },
+     {
+      "id": "wall",
+      "prompt": "On the other side of the wall there’s a blanket, and in the blanket there are nine children, and all of them want to go again.\n\nA small head comes over the wall. He must be standing on somebody. “You were GREAT,” says the boy with the loose tooth. “You went like THIS.” He shows you. He falls off whoever he’s standing on.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Go home while you still can.”",
+        "passText": "“I can’t,” says his voice from the other side. “I’m next.” Then you hear him walk away. He’s humming.",
+        "bond": 5,
+        "nextScene": "boy"
+       },
+       {
+        "id": "c1",
+        "label": "“Bend your knees and scream. It helps.”",
+        "passText": "“What should I scream?” he asks, really interested. You haven’t thought that far. “I’ll think of something,” says the voice.",
+        "bond": 7,
+        "nextScene": "boy",
+        "keep": [
+         "screamtip"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "boy",
+      "prompt": "The boy with the loose tooth goes to the front. He comes up to about A’s belt.\n\nHe’s still talking. “—and that’s why I can’t stand beetroot,” he’s saying to nobody, and he sticks out one arm, sideways, like somebody hailing a cart.\n\nWHUMP doesn’t come.\n\nWhat comes is a crack, as though somebody had slammed two very big doors against each other. Then there’s a lot of dust, and the whole yard’s holding its breath.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run into the dust.",
+        "passText": "You find them by the noise. “—and it makes your teeth red,” says the boy. His sandals have dug two ditches right across the yard. At the end of the ditches he’s standing, with his arm hooked into A’s arm like two links of a chain, and his loose tooth’s gone.",
+        "bond": 6,
+        "nextScene": "letter"
+       },
+       {
+        "id": "c1",
+        "label": "Look at A’s face, not at the boy.",
+        "passText": "He’s staring at his own arm. Somebody’s hanging on it who hasn’t let go. In {aage} years, you think, that hasn’t happened to him once. He’s so happy that he looks round quickly to see whether anybody’s noticed. You have.",
+        "bond": 7,
+        "nextScene": "letter",
+        "keep": [
+         "aface"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "letter",
+      "prompt": "The Third Raikage gets up. That takes a while, because there’s a lot of him.\n\n“Every one of us who’s sat up there has been called A,” he says to the boy. “And whoever runs beside him is called B. My own B’s getting tired.” He holds out a hand like a shovel. “You won’t need the other name any more. You can leave it here.”\n\nThe boy looks round the yard. There’s a post, a bucket and two hundred children.\n\n“Where do I PUT it?” he asks.\n\nYou can see that nobody’s ever asked that before.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Give it to me. I’ll look after it.”",
+        "passText": "He considers you for a long time. Then he stands on tiptoe, puts both hands round your ear, and whispers it. It’s a small, ordinary, rather pretty name. “Don’t lose it,” he says sternly. “And don’t tell anybody. And don’t use it.” You’re the only person in the world who has it now.",
+        "bond": 12,
+        "nextScene": "run",
+        "keep": [
+         "oldname"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Keep it in your pocket. Nobody will look.”",
+        "passText": "He looks at the Raikage. He looks at his pocket. Very slowly he puts an invisible something inside and buttons it up. “It doesn’t show, does it?” he whispers. No. It doesn’t show at all.",
+        "bond": 8,
+        "nextScene": "run",
+        "keep": [
+         "pocketname"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Throw it over the wall with the others!”",
+        "passText": "He laughs so much that you can see the hole where the tooth was. He takes a run-up and hurls it. You both hear it land. That’s to say, it’s only a bird. But he keeps looking at that wall for a while.",
+        "bond": 6,
+        "nextScene": "run",
+        "keep": [
+         "thrownname"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "run",
+      "prompt": "In the evening they try it out. A in front, B beside him, once round the yard.\n\nA runs like a storm. After ten steps B is ten steps behind. After twenty steps he’s forty behind, and still talking.\n\nThen A stops. He kneels down and ties his sandal very thoroughly.\n\nA’s sandals haven’t got any laces.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Say nothing. Enjoy it.",
+        "passText": "He takes exactly as long over it as a boy with short legs needs for forty steps. “WHAT ARE YOU GRINNING AT?” A roars at you when he gets up. B’s arrived. “Nice sandals,” says B. They run on. It’s a bit slower this time, and nobody will ever mention it.",
+        "bond": 8,
+        "keep": [
+         "laces"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“B! He’s waiting for you!”",
+        "passText": "“I AM NOT!” shouts A. “He IS!” yells B, beside himself with joy, and puts his head down and runs. When he passes you, he sticks out his fist, sideways, without slowing down. You haven’t got time to think. You stick yours out too. Tock. It’s the first time that he does it, and it was with you.",
+        "bond": 10,
+        "keep": [
+         "firstfist"
+        ]
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_street",
+      "prompt": "Clack.\n\nThat’s the baker. Clack: that’s the shoemaker. The shutters are coming down, one after another, from the top of Harbour Street to the bottom, as if somebody were shutting a very long fan.\n\nIn the middle of the empty street walks a boy of {bage}. He’s got his fist in his pocket, and it jingles.\n\nIt’s been a while since they put the Eight-Tails into him. You can see nothing. That’s what people hold against him most.\n\n{hello2}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Walk beside him.",
+        "passText": "He looks at your feet, and then at his. They’re both going the same way. “You’ve got the wrong side of the street,” says B. “This is the side that’s empty.” You stay on it.",
+        "bond": 8,
+        "nextScene": "slot",
+        "keep": [
+         "beside"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Stay in your own doorway. Leave the door open.",
+        "passText": "Clack on the left. Clack on the right. You stand there with your hand on the frame and don’t do anything. It’s amazing how loud that is.",
+        "bond": 7,
+        "nextScene": "door",
+        "keep": [
+         "opendoor"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Ask the shoemaker what he’s doing.",
+        "passText": "“Lunch,” says the shoemaker through the crack. It’s half past nine. “Early lunch.” His fingers are shaking so much that the bolt won’t go in, and for one moment you’re angry, and then you’re only sorry, and you like that even less.",
+        "bond": 4,
+        "nextScene": "slot"
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "prompt": "He stops in front of you.\n\n“Your shutter’s broken,” says B politely.\n\n“No.”\n\n“It’s open.”\n\n“Yes.”\n\nHe thinks about it. He doesn’t come any closer. “If I come in,” he says, “the others won’t come any more afterwards. It takes about a week. I’ve worked it out.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then I’ll come out.”",
+        "passText": "You come out. You pull the door shut behind you. Clack. He flinches. And then he sees which side of it you’re on.",
+        "bond": 10,
+        "nextScene": "slot",
+        "keep": [
+         "cameout"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then I’ll have a week’s holiday. Come in.”",
+        "passText": "He wipes his feet for so long that you think he’s going to stay on the mat for good. He drinks his tea standing up. He puts the cup exactly where it was. “I’ve really only got one thing to buy,” he says. “Will you come with me? They might not notice if there’s two.”",
+        "bond": 10,
+        "nextScene": "slot",
+        "keep": [
+         "teacup"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "slot",
+      "prompt": "“I only want a notebook,” says B. “I’ve got money. It’s real, I bit it.”\n\nThere’s a lamp burning at the stationer’s, behind the shutter. You can see it through the slats. You can also see two feet in felt slippers, standing perfectly still.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Push the coins through the letter slot.",
+        "passText": "They go in, one at a time, plink, plink, plink. It’s quiet. Then they come out again, one at a time. He’s wiped them.",
+        "bond": 5,
+        "nextScene": "turn",
+        "keep": [
+         "coins"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“WE CAN SEE YOUR FEET!”",
+        "passText": "The feet think it over. The left one goes away. After a while the right one follows it. “Leave him,” says B. “He’s got a bad heart. If I’d got a bad heart, I wouldn’t open either.” He’s got no idea how good a rhyme that would make.",
+        "bond": 5,
+        "nextScene": "turn",
+        "keep": [
+         "feet"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Slip round the back and buy one yourself.",
+        "passText": "“Who’s it for?” asks the stationer. You say, “For me.” He looks at you for a long time over his glasses. “It’s the last one,” he says quickly, and doesn’t sell it to you, and takes off his glasses, and he can’t look at you any more.",
+        "bond": 6,
+        "nextScene": "turn",
+        "keep": [
+         "back"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turn",
+      "prompt": "At the bottom of the street the sea begins. So he’s got to go back the same way.\n\nUp there they’ve opened again, a finger’s breadth, to see if he’s gone. B takes one step.\n\nClack.\n\nHe stops. He takes another one.\n\nClack.\n\nSomething happens in his face. “Did you HEAR that?” he whispers. He takes two quick little steps. Clack-clack. He hops. CLACK. “It’s in TIME,” says B.\n\nAnd then he runs, and jumps, and skids, and forty frightened shopkeepers are beating time for him without knowing it, and he opens his mouth, and what comes out has never been heard in Kumo before:\n\n“Clack goes the baker and clack goes the shoe,\nclack goes the lady who’s selling the glue!\nYou’ve shut all your fronts and I don’t even mind,\nI’ll come round tomorrow and knock from behind!”\n\nIt’s terrible. He’s radiant.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stamp along.",
+        "passText": "You’ve got no feeling for it at all. Neither has he. Together you make a noise like a cart full of pans falling down a staircase, and somewhere behind a shutter a child begins to laugh and gets shushed.",
+        "bond": 10,
+        "nextScene": "woman",
+        "keep": [
+         "stamped"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“That was TERRIBLE.”",
+        "passText": "“I KNOW!” B shouts, overjoyed. “I didn’t think of it at ALL! It just came OUT!” He grabs your arm. He’s forgotten that people don’t like that. “Which bit was the worst?”",
+        "bond": 9,
+        "nextScene": "woman",
+        "keep": [
+         "critic"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look up at the windows.",
+        "passText": "Behind the baker’s curtain there’s a foot going up and down. It’s doing it by itself. When the baker sees it, he looks at his foot as if it had betrayed the village.",
+        "bond": 7,
+        "nextScene": "woman",
+        "keep": [
+         "bakerfoot"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "woman",
+      "prompt": "The last shutter in the street goes up instead of down.\n\nA woman’s standing there. She isn’t shaking at all. “My husband beat the fog drum out at the lighthouse,” she says. “He was on duty the night that THING broke loose. It was in somebody else then.” She looks at B. “And you’re singing.”\n\nIt’s completely silent. There’s only the sea.\n\nHer name’s Setsu, and B’s got nothing to say. That’s the first time since you’ve known him.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He’s only {bage}. He wasn’t even there.”",
+        "passText": "“No,” says Setsu. “But it was.” She says it without anger. That’s what makes it so hard. B nods. He nods as though he’d been asked to carry something and had picked it up.",
+        "bond": 6,
+        "nextScene": "book",
+        "keep": [
+         "spokeup"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Whisper to B: “Ask her what his name was.”",
+        "passText": "B looks at you. He swallows. “What was he called?” he asks. Nobody’s asked her that since. They all just look at the ground. “Tetsuo,” says Setsu. She’s got to say it again, because it’s so long since she’s said it aloud. “He couldn’t keep time either.” Then she pulls the shutter down, but slowly, and it doesn’t clack.",
+        "bond": 12,
+        "nextScene": "book",
+        "keep": [
+         "tetsuo"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Bow to her. Low.",
+        "passText": "B sees you do it and does it too. He bows for so long that Setsu says at last, “That’ll do, child. You’ll get a headache.” Then she’s startled at having said “child”.",
+        "bond": 8,
+        "nextScene": "book",
+        "keep": [
+         "bowed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "book",
+      "prompt": "In the evening there’s a parcel lying on the stationer’s step, wrapped in brown paper. There’s nobody about. Next to it, in a neat row, lies the change.\n\nAs you bend down, something goes clack behind the shutter. Very softly.\n\nB unwraps it as if it might fly away. It’s a notebook. All its pages are empty.\n\n“What goes on the first page?” he asks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tetsuo.”",
+        "passText": "He writes it down. He needs three goes. The brush is too big for his hand, or the name is. “So that nobody has to ask again,” says B. He carries that book in his belt from then on. Later there’ll be a hundred of them. This is the only one that he never tears a page out of.",
+        "bond": 12,
+        "keep": [
+         "firstpage"
+        ],
+        "if": "tetsuo"
+       },
+       {
+        "id": "c1",
+        "label": "“Clack.”",
+        "passText": "He writes: CLACK. He looks at it. He puts a line under it. “It’s got no rhyme,” he says, worried. “Attack,” you say. “Snack.” “SNACK!” says B, and he’s lost to the world for the rest of the evening.",
+        "bond": 8,
+        "keep": [
+         "clackpage"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Nothing. Leave it free for somebody.”",
+        "passText": "“For who?” You don’t know either. He leaves it free. At night, he tells you later, he sometimes opens it and holds it out into the dark on the inside, to whoever’s in there with him. Just in case he should want to say something.",
+        "bond": 10,
+        "keep": [
+         "emptypage"
+        ]
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_door",
+      "prompt": "The door’s made of iron and has a flap at the bottom, for food. Behind it there’s a cellar, and in the cellar there’s B. It’s a new moon. Once a month the thing inside him pushes harder than usual, and then somebody has to sit out here until morning.\n\n{turn3}\n\nThere are three rules. Don’t open it. Don’t fall asleep. After midnight don’t believe anything.\n\n“Hello?” says the door. “Is that you breathing, or me?”\n\n{hello3}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Push his supper through the flap.",
+        "passText": "“DUMPLINGS!” says the door. For a while you hear nothing but happiness. Then six dumplings come back out, on the lid. “Half,” says the door. “It’s a long night. And you’ve got to stay awake, all I’ve got to do is hold on.”",
+        "bond": 9,
+        "nextScene": "night",
+        "keep": [
+         "dumplings"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Who locked you in?”",
+        "passText": "“Me,” says B. “My brother wanted to take the door off. He bent the hinge. I had to shout at him.” A little pause. “I’ve never shouted at him before. It worked REALLY well.” You run your finger down the hinge. It’s bent like a spoon.",
+        "bond": 7,
+        "nextScene": "night",
+        "keep": [
+         "hinge"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What do you do in there all night?”",
+        "passText": "“Rhymes,” says the door. “I’ve got one here, but it’s stuck.” He clears his throat. Then he doesn’t say it after all. “When it’s finished,” says B. You’re almost relieved.",
+        "bond": 6,
+        "nextScene": "night"
+       }
+      ]
+     },
+     {
+      "id": "night",
+      "prompt": "It’s long past midnight. First there was banging, then scratching, and then something was breathing that was much too big for the cellar. Now it’s quiet.\n\n“Phew,” says B’s voice. “It’s over. You can open up now.”\n\nIt’s his voice. It’s got the little scratch in it, and the yawn at the end. {dumpl}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What did you have for supper?”",
+        "passText": "{supper}",
+        "bond": 9,
+        "nextScene": "beast",
+        "keep": [
+         "supperq"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Say something that rhymes.”",
+        "passText": "It’s quiet for a very long time.\n\n“I WILL NOT,” says the door.\n\nThat isn’t B’s voice any more. It comes up through the soles of your feet.",
+        "bond": 10,
+        "nextScene": "beast",
+        "keep": [
+         "nowill"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Lift the bar, just a crack.",
+        "passText": "It’s warm in the crack, and it smells of low tide. Then something comes round the edge that’s got suckers on it. “NO!” screams B, from very far behind it, and the door’s torn shut from the INSIDE, so hard that dust comes down from the ceiling. There’s a red ring round your wrist, like a bracelet.",
+        "bond": 2,
+        "nextScene": "sorry",
+        "keep": [
+         "suckered"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sorry",
+      "prompt": "For a long time there’s just panting.\n\n“Did he hurt you?” asks the door. It’s B. You can tell now. The other one had never asked anything.\n\n“He’s really good at me,” he says. “He’s even got the yawn. I practised that yawn.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I should have known.”",
+        "passText": "“How?” asks B. “I don’t always know myself.” He says it as if it were about a coat. Then there’s a scraping, and four fingertips appear in the flap down at the bottom, just the tips. You lay your own on them. It’s only for a moment, and then he pulls them back in, because the banging’s starting again.",
+        "bond": 10,
+        "nextScene": "beast",
+        "keep": [
+         "fingertips"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Laugh. “You PRACTISED it?”",
+        "passText": "“It’s supposed to make people feel safe,” says the door, offended. Then it laughs as well. Something behind it growls because it doesn’t get the joke. That makes you both laugh even more, and it’s not a nice night for anybody who’s trying to be terrible.",
+        "bond": 9,
+        "nextScene": "beast",
+        "keep": [
+         "yawn"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "beast",
+      "prompt": "“ELEVEN,” says the voice from under the floor. “ELEVEN OF YOU HAVE SAT THERE. THE BOY COUNTS THE ONES WHO COME BACK. I COUNT THE ONES WHO CRY.”\n\nYou can hear eight of something moving slowly through deep water. There’s no water in that cellar.\n\n“YOU ARE NOT CRYING,” it says. It almost sounds put out.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s it like in there?”",
+        "passText": "You can hear that it wasn’t expecting that. “DAMP,” it says at last. And then, after a good while: “HE HUMS.” There’s a thousand years of suffering in it.",
+        "bond": 10,
+        "nextScene": "rhyme",
+        "keep": [
+         "damp"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why do you hate him?”",
+        "passText": "“I HAVE HATED BETTER THAN HIM. I HATED THE ONE WHO TOOK MY HORN. I HATED THE ONE WHO DRANK. THIS ONE—” It stops. “THIS ONE SAYS GOOD MORNING TO ME,” says the Eight-Tails. “EVERY DAY.” It doesn’t seem to know where to put that.",
+        "bond": 10,
+        "nextScene": "rhyme",
+        "keep": [
+         "goodmorning"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Eat a dumpling and say nothing.",
+        "passText": "Chewing, it turns out, is a perfectly good answer. After a time the voice says: “WHAT IS IN THEM.” “Cabbage,” you say. “Pork.” “HM,” says the dark.",
+        "bond": 8,
+        "nextScene": "rhyme",
+        "keep": [
+         "chewed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "rhyme",
+      "prompt": "Towards four o’clock B’s back. He sounds as if he’d carried a piano upstairs.\n\n“I’ve finished it,” he says. “It helps me hold on. Listen:\n\nI’m down in the dark with a beast and a door,\nand outside the wind’s getting up to a storm—”\n\n“‘STORM’,” says the same mouth, two octaves lower, “DOES NOT RHYME WITH ‘DOOR’.”\n\nYou could hear a pin drop.\n\n“It’s a slant rhyme,” says B in a very small voice.\n\n“IT IS A CRIME.”\n\nSilence.\n\n“…That rhymed,” says B.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I heard it too. Rhyme, crime.”",
+        "passText": "“I DID NOT RHYME.” “You DID!” B shouts. He’s banging on the door, but from sheer joy. “I’ve got a WITNESS!” “THE WITNESS WILL BE EATEN.” But it doesn’t come. All that comes is a long, deep, wet sigh, like a harbour at low tide. It’s the first time that they’ve ever spoken to each other and not just screamed.",
+        "bond": 13,
+        "nextScene": "dawn",
+        "keep": [
+         "witness"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“‘Floor’ would work.”",
+        "passText": "“‘Floor’,” B says, tasting it. “‘FLOOR’,” says the other one. It’s so quiet that you can hear both of them thinking. “‘The wind’s getting in and it’s cold on the floor’,” says B. “…BETTER,” says the Eight-Tails, as if somebody had drawn it like a tooth.",
+        "bond": 13,
+        "nextScene": "dawn",
+        "keep": [
+         "floor"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Put your hand over your mouth. Don’t wake this.",
+        "passText": "You hardly breathe. They argue till dawn about whether “liver” rhymes with “for ever”. Neither of them notices that nobody’s been banging on the door for an hour.",
+        "bond": 11,
+        "nextScene": "dawn",
+        "keep": [
+         "eavesdrop"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dawn",
+      "prompt": "In the morning you’re allowed to draw back the bolt. B’s sitting against the wall with his mouth open, asleep.\n\nIt’s damp in here. Somebody has written on the wet floor, with a finger as thick as a tree trunk. The verse is there, all of it. The word STORM has been crossed out. Above it, in letters like fallen beams, it says:\n\n{corrected}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Wake B and show him.",
+        "passText": "He looks at it. He looks at it for so long that the sun moves on to the next flagstone. “He was AWAKE,” whispers B. “I was asleep, and he was awake, and he had my hands, and the door was only on a bolt. And he did THAT.” He wipes his nose on his sleeve. “Good morning,” he says inwards. Nobody answers. But it’s a different sort of nobody.",
+        "bond": 14,
+        "keep": [
+         "showed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put something heavy on the spot so that nobody treads on it.",
+        "passText": "When the others come to fetch him, you’re standing on the edge of a flagstone and you won’t get off. “What’s under that bucket?” asks the captain. “A crime,” you say. Behind you B begins to giggle, and he giggles all the way up the stairs.",
+        "bond": 12,
+        "keep": [
+         "bucket"
+        ]
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_tent",
+      "prompt": "It’s a tent for two. There are three of you in it. Outside it’s been snowing since the day before yesterday.\n\n{role4}\n\nB’s asleep in the middle. He snores in four-four time. On his other side lies Motoi, on his back, with his eyes open. They used to be friends, he and B, best friends, with a dam and a secret whistle and everything. Then Motoi’s father didn’t come home from the harbour on the night when the Eight-Tails broke loose.\n\nMotoi’s sharpening a stick.\n\nIt takes you a while to see that it isn’t a stick.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit up. “Can’t you sleep either?”",
+        "passText": "The blade’s gone so quickly that you might have dreamed it. “It’s the cold,” says Motoi. There’s sweat on his forehead.",
+        "bond": 5,
+        "nextScene": "whisper"
+       },
+       {
+        "id": "c1",
+        "label": "Shut your eyes. Keep listening.",
+        "passText": "Scrape. Scrape. Then nothing. Then you hear him sit up. You hear the cloth. You count your own heart: eleven, twelve, thirteen. And then you hear him lie down again, and he’s breathing through his teeth like somebody who’s set down something heavy. A bit later he sits up again.",
+        "bond": 6,
+        "nextScene": "counted",
+        "keep": [
+         "listened"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Climb over B and lie down between the two of them.",
+        "passText": "“There’s no room here,” whispers Motoi. “No,” you say, and you make yourself wide. B turns over in his sleep, puts an arm round your head, and drools into your ear. It’s the worst night of your life, and nobody dies in it.",
+        "bond": 9,
+        "nextScene": "between",
+        "keep": [
+         "inbetween"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "counted",
+      "prompt": "He does it four times that night. Up. The cloth. The breath. Down.\n\nThe fourth time you open your eyes, and he’s looking straight at you.\n\nNeither of you moves. B snores. One, two, three, four.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Shake your head, very slowly.",
+        "passText": "He looks at his hand as though somebody had left it with him. Then he begins to shiver. You push your blanket across, over B, who’s lying there like a hill between two countries.",
+        "bond": 7,
+        "nextScene": "whisper",
+        "keep": [
+         "blanket"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell me about the dam.”",
+        "passText": "You’ve no idea why you’ve said that. His mouth twists. “It never held,” he whispers. “He always built the left side. He can’t build. He TALKS all the time.” He’s crying without making a sound. “We had a frog in it. It was called Raikage.”",
+        "bond": 9,
+        "nextScene": "whisper",
+        "keep": [
+         "dam"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "between",
+      "prompt": "“You don’t know what’s in him,” whispers Motoi behind your back.\n\n“I do. Two bowls of bean soup.”\n\nIt’s quiet for a while. Then a sound comes out of him that would very much like to be a laugh, and it goes wrong halfway.\n\n“My father didn’t even have a sword with him,” he says. “He was mending a net.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What was he like?”",
+        "passText": "He talks till the lamp’s burned down. About the soup that was always too salty. About the way he whistled through the gap in his teeth. B isn’t snoring any more, you notice at some point. He’s lying quite still. You don’t say anything, and neither does he.",
+        "bond": 10,
+        "nextScene": "soup",
+        "keep": [
+         "fatherstory"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold out your hand behind you, palm up.",
+        "passText": "You lie there with your arm twisted for ages. Then something cold is laid in it. It’s the handle. It isn’t the blade. “Only for tonight,” whispers Motoi. “I want it back tomorrow.”",
+        "bond": 9,
+        "nextScene": "soup",
+        "keep": [
+         "handle"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "whisper",
+      "prompt": "“That thing’s in there,” whispers Motoi. “It’s lying there and SNORING.”\n\n“It’s B who’s snoring.”\n\n“How do you know?”\n\nIt’s a fair question. The Eight-Tails has never been known to do it in four-four time.\n\n“I’ve only got to do it once,” says Motoi. “Then it’s over.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And then who’ll sit in your boat and talk?”",
+        "passText": "He opens his mouth. He shuts it again. You can see him looking for the answer and finding only a boat with one person in it.",
+        "bond": 8,
+        "nextScene": "soup",
+        "keep": [
+         "boat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Give me the knife.”",
+        "passText": "You say it very calmly, as if you were asking for the salt. It’s that which does it. He gives it to you, and you lie on it for the rest of the night, and it digs into your ribs.",
+        "bond": 9,
+        "nextScene": "soup",
+        "keep": [
+         "gaveknife"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 18
+        },
+        "failText": "“What knife?” says Motoi. He holds up his hand, and there’s a tent peg in it. You’re almost sure that it was a knife."
+       },
+       {
+        "id": "c2",
+        "label": "Say nothing. Stay awake with him.",
+        "passText": "You sit there, all three of you, two awake and one asleep, and the snow makes no noise at all. At some point he says, “You could call somebody.” “Yes,” you say. Neither of you moves until it gets light.",
+        "bond": 7,
+        "nextScene": "soup",
+        "keep": [
+         "vigil"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "soup",
+      "prompt": "In the morning B makes soup. He’s in an excellent mood. He raps about a turnip.\n\nThere’s plenty of room round the fire. He could sit with his back to the rock. He sits with his back to Motoi.\n\nHe did that yesterday as well, you think. And the day before.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down quietly behind him. “He’s got a knife.”",
+        "passText": "“Mm,” says B. He stirs. “I know. He holds it wrong, he’s left-handed.” And he goes on rapping about the turnip, just a tiny bit louder.",
+        "bond": 9,
+        "nextScene": "ledge",
+        "keep": [
+         "told"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why do you always sit like that?”",
+        "passText": "“The fire warms you from the front,” says B. “So I put my back where it’s cold.” He looks at you. Now and again people notice, right in the middle of the nonsense, how clever he is. He’s already holding out a bowl. “Turnip?”",
+        "bond": 10,
+        "nextScene": "ledge",
+        "keep": [
+         "askedback"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look away. It isn’t your secret.",
+        "passText": "You drink your soup. So does Motoi. He’s holding the bowl with both hands, so that you can both see that there’s nothing else in them.",
+        "bond": 6,
+        "nextScene": "ledge"
+       }
+      ]
+     },
+     {
+      "id": "ledge",
+      "prompt": "At midday the path’s gone. There’s only a gap, with wind in it. B goes first, on the rope.\n\nHe slips. It’s quick and there’s nothing funny about it. He’s hanging over nothing, turning, and the rope goes up over the edge and is tied to one person’s belt.\n\nTo Motoi’s.\n\nYou’re six paces away. In one hand Motoi’s got the rope. In the other one he’s got the knife.\n\n{gust}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stay where you are. Look at Motoi.",
+        "passText": "It’s the longest breath of your life. The knife falls into the gap. You never hear it land. And Motoi pulls, with both hands, and he roars as he does it, not at the rope and not at you, and he goes on pulling when B’s been lying on the path for a long time already.",
+        "bond": 13,
+        "nextScene": "salt",
+        "keep": [
+         "trusted"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Throw yourself on the rope.",
+        "passText": "You’ve got it! It burns right through your gloves. Then you notice that it’s much too light. Motoi’s pulling as well. He’s been pulling the whole time. “I had him,” he pants, when all three of you are lying in the snow. He looks at you, white in the face. “I HAD him.” You wish that you’d waited one breath longer.",
+        "bond": 8,
+        "nextScene": "salt",
+        "keep": [
+         "grabbed"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“MOTOI! THE FROG!”",
+        "passText": "He doesn’t understand at first. Then he does. He makes a noise that’s half “Raikage” and half something else, and the knife goes sailing out into the snow, and he pulls so hard that B comes over the edge like a salmon.",
+        "bond": 12,
+        "nextScene": "salt",
+        "keep": [
+         "frog"
+        ],
+        "if": "dam"
+       }
+      ]
+     },
+     {
+      "id": "salt",
+      "prompt": "In the watch-house there’s a stove, and soup. Motoi’s made it. B tastes it. He puts the spoon down.\n\n“Your father always put too much salt in as well,” he says.\n\nMotoi turns to stone.\n\n“I’ve known since the first night,” says B. For once there’s no beat in it. “I put my back there on purpose. I thought: if somebody’s got to decide, it ought to be somebody who knows me.” He holds out his fist across the table. It isn’t quite steady. “You’re slow. I nearly froze to death with my back to you.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go outside and shut the door behind you.",
+        "passText": "You stand in the snow and look at the stars and freeze. Behind the door it’s quiet at first. Then someone’s howling like a dog, and then two people are. Much later somebody says, quite clearly, “It NEVER held. YOU built the left side.” When you go back in, they’ve left you some soup. It’s so salty that it makes your eyes water. That’s why.",
+        "bond": 12,
+        "keep": [
+         "wentout"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put your own fist down beside his, and wait with him.",
+        "passText": "Two fists on a table. The soup’s getting cold. Motoi looks at them. He looks for as long as it takes. Then a third one comes, so slowly that you could count the freckles on it. Tock. In spring he goes to live on the island, where there’s nobody except animals. “Somebody’s got to feed them,” he says. Every week there’s a letter for B in the post. It says what the frogs are doing.",
+        "bond": 14,
+        "keep": [
+         "threefists"
+        ]
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_one",
+      "prompt": "THE FIRST SECOND\n\n{war5}\n\nA is the fastest man you know. He mentioned it again at breakfast.\n\nThere’s nobody in the ravine. Then there’s somebody in it, a man with yellow hair, quite friendly to look at. Between his feet a knife with three points is sticking in the ground.\n\nA’s already running. B’s already running too, the other way round. That’s how they do it: one from the front, one from behind, and whatever’s in the middle has had it. It’s always worked.\n\n{role5}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Look at the knife, not at the man.",
+        "passText": "There’s writing on the handle. It’s the same writing that’s on another knife, over there by the rock. And on another one, right behind the place where A will be standing in half a second. The man’s hardly here at all. He’s everywhere that he’s been.",
+        "bond": 7,
+        "nextScene": "two",
+        "keep": [
+         "sawknives"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 20
+        },
+        "failText": "You look at the man. That’s a mistake. He’s got a nice face and it isn’t there any more."
+       },
+       {
+        "id": "c1",
+        "label": "Run after B.",
+        "passText": "You’ll never catch him up. But you’ve made up your mind that nobody comes at B from behind today, and so you run at the back of the back.",
+        "bond": 8,
+        "nextScene": "two",
+        "keep": [
+         "behindb"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“IT’S HIM! THE YELLOW ONE!”",
+        "passText": "A hears you. He’s delighted. He’s been waiting for this man for three years, and he puts on speed.",
+        "bond": 5,
+        "nextScene": "two"
+       }
+      ]
+     },
+     {
+      "id": "two",
+      "prompt": "THE SECOND SECOND\n\nA’s fist has hit something. It’s the ravine. A piece of it falls down.\n\nThe man’s standing behind him. He’s got one hand on A’s shoulder, almost politely, and the other one’s holding a blade against A’s neck.\n\nB’s sword is touching the man’s chest. It arrived at exactly the same moment.\n\nSo there they stand, and none of them is breathing. If one goes, they all go. It’s very quiet. A pebble’s rolling down the slope.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Throw a stone at the knife behind A’s heel.",
+        "passText": "Clink. It falls over. It’s only a finger’s breadth. The man’s eyes jump across to you, just for a moment, and they’re amazed, and blue. “Oh, that’s good,” says his face. The blade’s got half an inch further away from A’s neck.",
+        "bond": 9,
+        "nextScene": "three",
+        "keep": [
+         "clink"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 24
+        },
+        "failText": "You throw. The stone’s still in the air when something else moves, over there where B is, and nobody’s interested in your stone any more."
+       },
+       {
+        "id": "c1",
+        "label": "Put your hands up where he can see them. Take one step.",
+        "passText": "“One more,” says the man, “would be too many.” He says it kindly. You believe him. So you stand there in the middle of three men with your hands in the air, on one leg, as it happens, and you mustn’t put the other one down.",
+        "bond": 8,
+        "nextScene": "three",
+        "keep": [
+         "oneleg"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look at B.",
+        "passText": "He isn’t looking at the man. He’s looking at the red line on his brother’s neck, where a drop’s running down. His eyes have got the wrong colour.",
+        "bond": 8,
+        "nextScene": "three",
+        "keep": [
+         "wrongeyes"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "three",
+      "prompt": "THE THIRD SECOND\n\nIt’s by far the longest.\n\nSomething’s growing out of B’s back, as thick as a tree and as red as the inside of a stove. It rises over the three men and it blots out the sun. There are going to be more of them.\n\n“LET ME,” says B’s mouth. “HE IS FAST. BUT I AM MANY.”\n\nB’s shaking from head to foot. “No,” he says, with the same mouth. “A’s in the WAY.”\n\n“THEN HE SHOULD NOT STAND THERE.”\n\nThe yellow man’s looking up. He could disappear. He doesn’t. He’s looking at B, not at the arm.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“B! WHAT RHYMES WITH ‘BROTHER’?”",
+        "passText": "You can SEE it go in. “…Other,” says B, his teeth chattering. “Another. Bother.” The arm hangs in the air. “…MOTHER,” says the deep voice, against its will. “…Smother,” says B. “THAT IS IN POOR TASTE,” says the Eight-Tails, “AT PRESENT.” And the sun comes out again, because there’s no arm there any more. Only B, on his knees, laughing or crying.",
+        "bond": 14,
+        "nextScene": "four",
+        "keep": [
+         "brotherrhyme"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put your hand on his back. Right there.",
+        "passText": "It’s like laying your hand on a stove. You leave it there. You haven’t got anything to say, you just want something to be there that isn’t him and isn’t THAT. “Ow,” says B after a while, astonished. “Ow. That’s YOUR hand.” The arm sinks together like a tent.",
+        "bond": 13,
+        "nextScene": "four",
+        "keep": [
+         "burnthand"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 24
+        },
+        "failText": "You last for half a second. Then your hand’s gone from there without asking you. But he felt it. He turns his head, and in one of his eyes there’s B, and B says “no” once more, properly this time."
+       },
+       {
+        "id": "c2",
+        "label": "“A! TELL HIM!”",
+        "passText": "A can’t turn his head, there’s a knife there. “LITTLE BROTHER,” he says. He’s got a voice that breaks windows, and he’s whispering. “I’M ALL RIGHT. LOOK. I’M ALL RIGHT.” It takes a very long time to be true. Then the shadow’s gone.",
+        "bond": 11,
+        "nextScene": "four",
+        "keep": [
+         "whispered"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "four",
+      "prompt": "THE FOURTH SECOND\n\nThe blade’s no longer on A’s neck. The yellow man has taken two steps back. He’s got his hands down.\n\n“He’s called you two things since I got here,” he says to B. “He shouted ‘weapon’ once, to me. And he shouted ‘brother’ once, to you.” He thinks. “I’d want to know which one he uses when nobody’s trying to frighten anybody.”\n\nThen he looks at you as well. {minato5}\n\nAnd then there are three knives’ worth of nothing in the ravine. It’s been four seconds. Your breakfast’s still warm.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What was THAT?”",
+        "passText": "“SLOW!” roars A into the empty ravine. “HE WAS SLOW! COME BACK HERE AND BE SLOW!” He shouts for a quarter of an hour. Nobody comes. The echo thinks that he’s right.",
+        "bond": 5,
+        "nextScene": "fire"
+       },
+       {
+        "id": "c1",
+        "label": "Go to B. He’s still kneeling there.",
+        "passText": "He’s holding his own arm tight, like somebody else’s child. “I said no,” says B, “and he stopped.” He looks up. “He’s never stopped before. He’s only ever been STOPPED.”",
+        "bond": 11,
+        "nextScene": "fire",
+        "keep": [
+         "saidno"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fire",
+      "prompt": "In the evening there’s a fire, and on the far side of it sits a large man with a small plaster on his neck, not saying anything. That’s so unusual that the birds have gone.\n\nB’s sitting next to you. The skin on his back’s come off in strips. He’s poking at the embers.\n\n“Did he say weapon?” he asks quietly.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He said it to the enemy. He said ‘brother’ to you.”",
+        "passText": "B pokes. “I know,” he says. “I heard it. I only wanted to hear it from somebody who isn’t him and isn’t me.” After a time he adds: “Or HIM.” Something inside him rumbles. It isn’t disagreeing.",
+        "bond": 11,
+        "keep": [
+         "brotherfirst"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Yes. Go over there and ask him why.”",
+        "passText": "He goes. You hear nothing for a long time. Then: “BECAUSE I WANTED HIM TO BE AFRAID OF YOU! SO THAT HE’D GO AWAY! BECAUSE I WASN’T FAST ENOUGH, ALL RIGHT?!” It’s the last bit that costs him something. A tree falls over. When you look again, A’s sitting behind B with a pot of ointment that looks like a thimble in his hand, dabbing, terribly clumsily, and swearing at every strip of skin as if it had started it.",
+        "bond": 13,
+        "keep": [
+         "ointment"
+        ]
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_stairs",
+      "prompt": "WHUMP. Dust comes down from the ceiling.\n\nFor three days the Third Raikage held a pass all by himself, against more people than you can count, so that the others could get home. The others got home. He came home on a door.\n\nThat was a week ago. Since then his son’s been up on the roof of the tower.\n\n{hello6}\n\nB’s sitting on the bottom step with a split lip. “He says that he’s training,” he says. “But he hasn’t got anybody to hit. So I’m going back up.” He stands up and does his jacket straight. “Will you mind the stairs? Nobody’s to see him like this. NOBODY.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“How long for?”",
+        "passText": "“Till it’s out,” says B. He goes up. He takes the stairs like somebody who’s going to work. WHUMP.",
+        "bond": 7,
+        "nextScene": "dodai",
+        "keep": [
+         "tillout"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He’ll break your ribs.”",
+        "passText": "“Only the little ones,” says B. “Who else is he supposed to hit? Everyone else would break.” It isn’t boasting. It’s simply how it is. When he passes you, he taps you on the shoulder with his fist, and you notice that his whole hand’s swollen.",
+        "bond": 8,
+        "nextScene": "dodai",
+        "keep": [
+         "ribs"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Give him a bandage and a dumpling.",
+        "passText": "He puts the bandage in his mouth and winds the dumpling round his hand. You both look at it. For a moment you’re both close to laughing, and it’s dreadful, and it helps. Then he swaps them over.",
+        "bond": 9,
+        "nextScene": "dodai",
+        "keep": [
+         "swapped"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dodai",
+      "prompt": "The first one comes soon. {firstguest} He’s holding a hat in both hands. It’s white and gold, and he’s carrying it like something that could spill.\n\n“The village needs a Raikage by sunset,” he says.\n\nWHUMP.\n\nHe looks at the ceiling. He looks at you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He’s having his lunch.”",
+        "passText": "WHUMP. “It’s a very tough bit of meat,” you say. He nods slowly. He sits down on the second step, with the hat on his knees. “Then we’ll wait,” he says, “till he’s chewed it.”",
+        "bond": 8,
+        "nextScene": "council",
+        "keep": [
+         "lunch"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He’s crying. He just doesn’t know any other way.”",
+        "passText": "“No,” says the old man. “His father didn’t either.” He was one of those who carried the door. You see it now, by his shoulders. He sits down on the second step, and you do as well, and for a while the hat lies between you.",
+        "bond": 9,
+        "nextScene": "council",
+        "keep": [
+         "nootherway"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Do you want to give it to him with your right hand or your left?”",
+        "passText": "He looks at his hands. He imagines going up there. “I’ve got two grandchildren,” he says, and sits down on the second step.",
+        "bond": 8,
+        "nextScene": "council"
+       }
+      ]
+     },
+     {
+      "id": "council",
+      "prompt": "The next two don’t sit down. They’re wearing good coats, and they lower their voices, as people do who’ve got something to say that they’re ashamed of.\n\n“It’s about the younger one,” says the first coat. “While his brother’s not himself. It would be a favour to him. A stronger lock.”\n\n“An island,” says the second coat, “perhaps.”\n\n“He won’t even notice,” says the first.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“B’s upstairs. Tell him yourselves.”",
+        "passText": "You step aside. You even make a little bow. WHUMP, goes the ceiling. Something that was once a chimney falls past the window. The two coats look at the staircase, and then they remember, both at the same time, that they’ve left something on the stove.",
+        "bond": 10,
+        "nextScene": "crutches",
+        "keep": [
+         "tellhim"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Send them to the back stairs. They lead to the laundry.",
+        "passText": "“Quite confidential,” you whisper. “Through there. It’s dark. Don’t mind the steam.” You hear the door fall shut, and then a scream, and then Mrs Hanae, who’s been in charge of the laundry for forty years and has never let anybody out who hadn’t done some folding.",
+        "bond": 11,
+        "nextScene": "crutches",
+        "keep": [
+         "laundry"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 18
+        },
+        "failText": "“We know the back stairs,” says the first coat coldly. “We grew up here.” And they’re already going up them, and you’re running after them two steps at a time.",
+        "failScene": "caught"
+       },
+       {
+        "id": "c2",
+        "label": "Don’t say anything. Just get wider.",
+        "passText": "You stand there. They look at you. You wouldn’t have thought that you had it in you to be a wall. It’s not a question of muscles. “This will be remembered,” says the second coat. “Yes,” you say. “I should hope so.”",
+        "bond": 9,
+        "nextScene": "crutches",
+        "keep": [
+         "wall"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "prompt": "The back stairs come out under the roof. There’s a hatch. The two coats are kneeling in front of it, one behind the other, and looking through the crack.\n\nThey aren’t saying anything any more.\n\nOut there a man the size of a barn door is hitting, and a boy’s standing there and taking it. Every time, he goes back three steps. Every time, he comes back three steps. “ANOTHER,” he says. “I’m still here. ANOTHER.”\n\nHe could finish it. He’s got something in him that would finish anything. There’s not a trace of it to be seen.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That’s the weapon that you want to lock up.”",
+        "passText": "The first coat shuts the hatch again, very quietly. He’s forgotten to put his hat back on. “I had a brother,” he says to nobody. They go down without holding on to the banister, and the matter of the island is never brought up again. Not by those two, anyway.",
+        "bond": 12,
+        "nextScene": "crutches",
+        "keep": [
+         "weaponseen"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Shut the hatch. Point to the stairs.",
+        "passText": "They go. On the last landing the second coat stops. “How many of those does he take?” “As many as there are,” you say.",
+        "bond": 9,
+        "nextScene": "crutches"
+       }
+      ]
+     },
+     {
+      "id": "crutches",
+      "prompt": "Towards evening there’s a tapping on the stairs. Tap, step. Tap, step. A soldier, not much older than B. He’s only got the one leg, and it’s quite new, his having only one.\n\n“I don’t want anything,” he says quickly. “I was at the pass. He turned round to us once. He shouted ‘RUN!’, and he was GRINNING.” He’s out of breath. “I only thought that maybe nobody had told his son. That he was grinning.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Up you go. I’ll help you.”",
+        "passText": "NOBODY, B said. You know that. It’s forty-one steps, and you carry the crutches. You hear the soldier say something out there on the roof, quite quietly. And then it’s quiet, and it stays quiet, for the first time in a week.",
+        "bond": 12,
+        "nextScene": "roof",
+        "keep": [
+         "letup"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell me. I’ll take it up to him, word for word.”",
+        "passText": "He tells you, and he shows you the grin as well, so that you can take that up with you. You practise it. It’s a mad, broad, happy grin, and it doesn’t suit either of you, and you both have to look away.",
+        "bond": 10,
+        "nextScene": "roof",
+        "keep": [
+         "grin"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "roof",
+      "prompt": "There’s not much left of the roof. The two of them are sitting in the middle of it back to back, because neither can sit up without the other.\n\n“He never told me that he was tired,” says A. It’s the first thing that he’s said for days. “Not ONCE.”\n\n“I’m tired,” says B.\n\nA thinks about it. “I’m tired,” he says. It comes out as if it were a foreign word.\n\n{grinline}\n\n“A and B,” murmurs B, and squints up at you. One of his eyes has swollen shut. “Everybody always says it as if it were two words. There’s one in the middle. If it wasn’t there, we’d just be the alphabet.” He pats the tiles beside him. “That’s you, by the way. You’re the AND.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down between them.",
+        "passText": "There isn’t any room. They make some. You’ve got a shoulder like a rock on your left, and on your right one that’s humming. The sun goes down. Down below there’s an old man sitting on the second step with a hat, and he can wait a bit longer.",
+        "bond": 14,
+        "nextScene": "hat",
+        "keep": [
+         "theand"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“‘And’ is a very small word.”",
+        "passText": "“So’s ‘me’,” says B. “So’s ‘B’. It’s what you hang on it.” A snorts. It’s the first cousin of a laugh. “Sit DOWN,” he says to you, “you’re blocking the sun.” So you sit down in the middle.",
+        "bond": 13,
+        "nextScene": "hat",
+        "keep": [
+         "theand"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hat",
+      "prompt": "The old man’s come up after all. He holds out the hat and doesn’t say a word.\n\nA looks at it as if it were a very heavy door.\n\n“If I put that on,” he says, “who’ll hit back?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“B will.”",
+        "passText": "“EVERY day,” says B. “Before breakfast. It’ll be a pleasure.” A takes the hat. He puts it on. Then he goes down to his village, not by the stairs, but because he’s in a hurry now, straight through the wall. The old man looks at the hole. “Just like his father,” he says, and at last he can cry.",
+        "bond": 11,
+        "keep": [
+         "hitsback"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Ask him who’ll wait for you when your sandals come undone.”",
+        "passText": "{laces6}",
+        "bond": 12,
+        "keep": [
+         "sandals"
+        ]
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_falls",
+      "prompt": "The island isn’t on any map. Yesterday it was further to the left.\n\n“It drifts,” says Motoi, who looks after the animals here. He won’t look at you while he’s saying it.\n\nIn the middle there’s a waterfall. You sit down on a flat stone in front of it, you shut your eyes, and somebody comes out of the water. It’s you. It’s everything about you that you’d rather not know. It’s called the Falls of Truth, and nobody’s ever sat there twice of their own free will.\n\nB’s been sitting there for nine days.\n\n{hello7}\n\n“I keep losing,” he says. “He’s better than me.”\n\n“At what?”\n\n“At being ME.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’ll go first. Move over.”",
+        "passText": "He moves over. The stone’s warm where he’s been sitting. You shut your eyes. The water stops making a noise, and somebody clears their throat.",
+        "bond": 10,
+        "nextScene": "mirror",
+        "keep": [
+         "wentfirst"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Let me hear him.”",
+        "passText": "“You’ll be the judge,” says B. It’s occurred to him this very minute, and you can see how it cheers him up. “A proper battle! With a JUDGE! Whoever’s got the better verse gets the stone.” He wriggles into position. “You mustn’t vote for me because you like me,” he says.",
+        "bond": 8,
+        "nextScene": "one",
+        "keep": [
+         "judge"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What does he say?”",
+        "passText": "“The truth,” says B. “Only without the nice bits.” He pushes his sunglasses up. He’s had these sunglasses since last year, and he never takes them off, and now you can see why. He hasn’t slept for a week.",
+        "bond": 7,
+        "nextScene": "one",
+        "keep": [
+         "nosleep"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mirror",
+      "prompt": "It’s got your face. It’s smiling as you never smile. It sits down in front of you on the water, crosses its legs, and has all the time in the world.\n\n{mirrorsays}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Yes. And?”",
+        "passText": "It waits. You wait too. “You’re supposed to be upset,” it says at last. “I am,” you say. “And then I’ll get up and have breakfast.” It opens its mouth. It hasn’t prepared anything for breakfast. When you open your eyes, your face is wet, and B’s holding a towel. “TWO MINUTES!” he says. “I’ve been here for NINE DAYS!”",
+        "bond": 12,
+        "nextScene": "one",
+        "keep": [
+         "yesand"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hit it.",
+        "passText": "It hits you back at exactly the same moment, in exactly the same place. You fall off the stone. B fishes you out. “Yep,” he says. “Did that on day one. And day two. On day three I tried it with the left.”",
+        "bond": 8,
+        "nextScene": "one",
+        "keep": [
+         "hitmirror"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“You sound tired as well.”",
+        "passText": "That’s not what it had expected. It looks at its hands. They’re your hands. “Somebody’s got to remember it all,” it says, “so that you can sleep.” You’ve never looked at it that way. When you say thank you, it’s so embarrassed that it dissolves.",
+        "bond": 13,
+        "nextScene": "one",
+        "keep": [
+         "thanked"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "one",
+      "prompt": "The water opens. The other B steps out. He’s got the same sunglasses, but his eyes are the wrong way round behind them: black where they ought to be white. He’s not carrying a notebook. He doesn’t need one.\n\n“They gave you a letter for want of a name,\nthey gave you a monster and told you it’s fame.\nThey slide down the bench when you come and sit down.\nYou’re not the town’s champion. You’re chained to the town.”\n\nHe bows. It was perfect. It was so perfect that you could be sick.\n\nB swallows. “I, uh,” he says.\n\n“They slide down the bench, and the bench is all mine,\nthere’s room for my elbows. My elbows are fine.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Point to the other one. Honesty’s honesty.",
+        "passText": "“That’s fair,” says B. He nods several times. “It’s REALLY good, isn’t it? ‘Chained to the town’. I wish I’d thought of that.” “You did,” says the other one. And for the first time he looks a little less sure of himself.",
+        "bond": 9,
+        "nextScene": "two",
+        "keep": [
+         "votedark"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Point to B.",
+        "passText": "“For ELBOWS?” says the other one. “He made me laugh,” you say. “You made me want to go home.” The other one thinks about it. There seems to be no rule against it.",
+        "bond": 11,
+        "nextScene": "two",
+        "keep": [
+         "voteelbow"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Draw. Second round.”",
+        "passText": "They both nod at you with exactly the same nod. It’s uncanny. B gives the other one a sip from his water bottle without thinking, and the other one drinks, without thinking.",
+        "bond": 10,
+        "nextScene": "two",
+        "keep": [
+         "sharedwater"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "two",
+      "prompt": "“Your brother says ‘brother’ and reaches for locks,”\n\nsays the other one. He says it almost kindly.\n\n“The present you love is still kept in a box.\nHe’d howl if you died, he would howl like the sea,\nfor the sword that he’d lost. He’s not howling for thee.”\n\nIt’s quiet at the falls. Even the monkeys have stopped.\n\nB hasn’t got anything. You can see him looking. He turns out all his pockets on the inside, and there’s nothing there.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What does he cook for you when you’re ill?”",
+        "passText": "B stares at you. And then a grin goes across his face like a sunrise over a rubbish dump.\n\n“My brother makes soup and it tastes like a shoe.\nYou don’t cook that badly for weapons. HE DO.”\n\n“That isn’t even GRAMMAR,” says the other one. But he’s sat down. He knows that soup as well. He’s had to eat it too.",
+        "bond": 13,
+        "nextScene": "three",
+        "keep": [
+         "shoesoup"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He asked me on the way here whether you’d packed enough socks.”",
+        "passText": "It’s true. Three times. “He told me not to tell you.” B says nothing for a while. Then he sticks his foot out at the other one. It’s got a sock on it, and it’s darned, and it’s darned so horribly that only one man in the world can have done it. “I haven’t got a rhyme,” says B. “I’ve got a SOCK.” The other one looks at his own foot. He’s barefoot.",
+        "bond": 13,
+        "nextScene": "three",
+        "keep": [
+         "sock"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Let him look. Say nothing.",
+        "passText": "It takes a long time. It takes so long that the sun comes round the rock. “I don’t know,” says B at last. “Maybe. I’ll ask him.” It doesn’t rhyme, and it hasn’t got a beat. The other one opens his mouth to answer, and finds that he’s got nothing prepared for “maybe”.",
+        "bond": 11,
+        "nextScene": "three",
+        "keep": [
+         "maybe"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "three",
+      "prompt": "“Last round,” says the other one. His voice isn’t quite so smooth any more.\n\n“And him that you carry, that drags at your chest,\nhe hates you the hardest, he hates you the best—”\n\n“NO,” says somebody.\n\nIt wasn’t B. It wasn’t the other one either. It came from far below, and the pool’s shivering with it.\n\n“I HATE THE RHYMES,” says the Eight-Tails. “LET US BE EXACT.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Would you like to be a judge as well?”",
+        "passText": "You’ve never heard anything so old be so taken aback. “…I HAVE LISTENED TO THIS FOR {gyears} YEARS,” it says. “IF I MAY. THE ONE IN THE WATER IS BETTER.” B’s head droops. “BUT I WOULD NOT CARE,” says the voice, slowly, as if every word had to be hauled up from the bottom, “TO SHARE A CELLAR WITH HIM.”",
+        "bond": 14,
+        "nextScene": "cage",
+        "keep": [
+         "gyujudge"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Laugh. You can’t help it.",
+        "passText": "First you, then B. And then the other one. It gets him in the stomach, he’s bent double, the perfect, smooth, black-eyed other one, and while he’s laughing he’s getting thinner, and now he’s only water, and then he isn’t there, and B’s sitting there with wet shoulders and saying to the empty air: “You were GOOD, though.”",
+        "bond": 12,
+        "nextScene": "cage",
+        "keep": [
+         "laughedout"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cage",
+      "prompt": "After that B sits on the stone for three hours and doesn’t move. Once his nose bleeds. Once he says “ouch”.\n\nThen he opens his eyes. He’s grinning, and he’s got a black eye that nobody’s given him.\n\n“I’ve let him out,” says B.\n\nYou take three steps back.\n\n“Not HERE. In THERE. There was a door. It’s got a bolt on my side. All these years there’s been a bolt on MY side.” He wipes his nose. “He came out and hit me. Then he looked round for a bit. Then he said that it was draughty, and went back in. But he left it open.”\n\nHe holds out his fist to you. “He told me what he’s called. I’m not allowed to say. You’ll have to ask him yourself.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put your fist against his.",
+        "passText": "Tock. And then you’re standing in water up to your ankles, and it’s dark, and above you, very high up, there’s an eye as big as a cartwheel.\n\n“GYŪKI,” it says. “DO NOT WEAR IT OUT.”\n\nThere’s a horn missing on the left. He sees you looking at it. He turns his head so that you’ve got the better side. Then you’re back in the sun.",
+        "bond": 14,
+        "nextScene": "eye",
+        "keep": [
+         "gyuki"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell him, only when he wants to.”",
+        "passText": "B listens inwards. His eyebrows go up. “He says, ‘HM’,” he reports. “He says, ‘THIS ONE HAS MANNERS.’” He leans over to you. “He’s NEVER said that. He’s never said that about ANYBODY. He once said I was ‘less wet than the last one’.”",
+        "bond": 13,
+        "nextScene": "eye",
+        "keep": [
+         "manners"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "eye",
+      "prompt": "In the evening you’re all sitting on the beach. {yugi7}\n\nThe shore’s got a funny edge here. It’s smooth and round and as long as a street. You lean against it. It’s warm.\n\nIt blinks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Get up very, very slowly.",
+        "passText": "“Ah,” says Motoi. “Yes. That’s Genbu.” It’s a turtle. The island’s a turtle, with a wood on its back, and the wood’s got monkeys in it. “It’s a secret,” says Motoi unhappily. “He’s a thousand years old and he’s the only one there is. In the evenings he always looks out to sea, for hours. I don’t know what he’s waiting for.”",
+        "bond": 9,
+        "keep": [
+         "genbu"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Good evening,” you say.",
+        "passText": "The eye looks at you. It’s golden and older than the village. Then a breath goes through the whole island, so that the monkeys fall out of the trees. “He likes that,” says Motoi. “Nobody ever says good evening to him.” B’s already got his notebook out. “What rhymes with ‘turtle’?” “FERTILE,” says something in him, bored, and then, horrified: “DO NOT WRITE THAT DOWN.”",
+        "bond": 11,
+        "keep": [
+         "genbu"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Yugito. Do you want to have a go at the stone?”",
+        "passText": "“No,” says Yugito. She’s got the Two-Tails, she’s had it since she was a tiny child, and she never talks about it. She puts her arms round her knees. “Does it get quiet in there?” she asks B. “Afterwards?” “No,” says B. “It gets COMPANY.” She doesn’t answer. But the next morning there are two hollows in the sand in front of the waterfall, side by side, and one of them’s from a rather small behind.",
+        "bond": 12,
+        "keep": [
+         "genbu",
+         "catstone"
+        ],
+        "if": "yugito"
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_window",
+      "prompt": "It’s five in the morning, and there’s a head in your window. It’s upside down and it’s wearing sunglasses.\n\n{hello8}\n\n“My brother’s ill,” whispers B.\n\n“What’s he got?”\n\n“A cold. He doesn’t know yet.” He looks round. “He’s been sitting at that desk for four years. Last night he fell asleep with his eyes open and signed the lamp. I need somebody who can lie. I can’t. It always comes out in rhyme.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’m an excellent liar.”",
+        "passText": "“Really?” “No.” B thinks about it. His whole face lights up. “That was GOOD!”",
+        "bond": 8,
+        "nextScene": "sickbed",
+        "keep": [
+         "liar"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And if he says no?”",
+        "passText": "“He’s already said no,” says B. “Twice. I’ve got him in the wardrobe.” From somewhere under your window there comes a dull thud, and a voice like a landslide says: “IT’S DARK IN HERE.”",
+        "bond": 9,
+        "nextScene": "sickbed",
+        "keep": [
+         "wardrobe"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Shut the shutter.",
+        "passText": "Clack. It’s quiet. Then somebody outside begins to rap, softly, with great feeling, about a person who shuts their shutter on a friend. It’s got eleven verses. You open it again after the second one.",
+        "bond": 7,
+        "nextScene": "sickbed",
+        "keep": [
+         "verses"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sickbed",
+      "prompt": "In the bed of A of Kumo there are now four pillows, a pumpkin and a nightcap. From a distance it’s quite good.\n\nThere’s a knock. “It’s seven o’clock,” says a cool voice outside. {mabui8} “There are nineteen people in the anteroom. Is he up?”\n\nB’s halfway out of the window already with a man in a sack. He makes desperate signs to you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Cough. As loud and as deep as you can.",
+        "passText": "“RRRRUHHHH!” The window panes rattle. Outside it’s silent. “Good heavens,” says the voice. B gives you a thumbs-up out of the window. Then he rubs his throat, impressed.",
+        "bond": 9,
+        "nextScene": "ring",
+        "keep": [
+         "cough"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It’s catching. You swell up.”",
+        "passText": "“Where?” asks the voice. You hadn’t got that far. “Everywhere,” you say. You hear nineteen chairs being pushed back. You hear the footsteps on the stairs, first walking, then not walking any more.",
+        "bond": 9,
+        "nextScene": "ring",
+        "keep": [
+         "swelling"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tell the truth through the keyhole. “He hasn’t slept for four years.”",
+        "passText": "It’s quiet for a while. “I know,” says the voice, and it isn’t cool any more. “I’m the one who puts the blanket round him.” A key turns, from the outside. “I’ve just locked this door,” she says. “I’ll lose the key until this evening. He likes the hot springs at Yuda. Make him eat something GREEN.”",
+        "bond": 12,
+        "nextScene": "ring",
+        "keep": [
+         "keylost"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "prompt": "In Yuda it’s market day. There’s a hot spring, and in front of the hot spring there’s a wrestling ring, and first prize is a pig.\n\nThey go in with flour sacks over their heads, with holes cut out. It would be a good disguise if one of the sacks didn’t reach up to the first floor.\n\n“And what are the gentlemen called?” calls the announcer.\n\n“A,” says A.\n\n“BE QUIET!” hisses B.\n\n“Mr A and Mr Bequiet!” shouts the announcer. The crowd goes wild. “Against our champions, five years undefeated: THE KETTLES!”\n\nOut of the other corner come two grandmothers.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“A! That thing with the arm!”",
+        "passText": "“I CAN’T HIT A GRANDMOTHER!” roars the sack. The bigger grandmother’s already got him by the ankles. He flies in a very beautiful arc, and there’s something on his face that you can only see because the sack’s slipped: he’s having the time of his life.",
+        "bond": 9,
+        "nextScene": "bath",
+        "keep": [
+         "grandma"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Pull on a sack yourself and climb in.",
+        "passText": "It lasts for eleven minutes, and it’s the hardest fight of your career. The smaller grandmother smells of peppermint.",
+        "bond": 11,
+        "nextScene": "bath",
+        "keep": [
+         "thirdsack"
+        ],
+        "battle": {
+         "name": "The smaller Kettle",
+         "rank": "C",
+         "spar": true,
+         "win": "She taps on the mat, gets up, and kisses you on the sack. “You’ve got good hips, child,” she says. A and B are lying in the corner in a knot. The pig’s yours. It’s called Princess, and it bites.",
+         "loss": "She puts you down on the mat like a baby in a cradle and pins you there with one knee, while she tells the first row about her grandson. A and B are lying in the corner in a knot. The pig stays in the family."
+        },
+        "lossScene": "bath"
+       },
+       {
+        "id": "c2",
+        "label": "Put all your money on the Kettles.",
+        "passText": "“That’s TREASON,” says the smaller sack. “That’s ARITHMETIC,” you say. You double your money. You buy three portions of eel with it, and something green, and later on, when they’re both counting their bruises, nobody mentions treason any more.",
+        "bond": 8,
+        "nextScene": "bath",
+        "keep": [
+         "betkettles"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bath",
+      "prompt": "In the evening the three of you are sitting in the hot water. A’s got a towel on his head and a black eye. He’s laughed today. You’d forgotten that it sounds like a rockfall in a good mood.\n\n“I’d like to sing at the harbour,” says B, just like that, to the steam. “On a stage. Out loud. And I’d like to go and see what’s behind the mountains some time.”\n\nA’s face closes like a gate.\n\n“No,” he says.\n\n“You always say no.”\n\n“THERE ARE MEN WHO COLLECT PEOPLE LIKE YOU!”\n\n“You lock me in because you like me,” says B. “The others locked me in because they didn’t. The door looks just the same.”\n\nNow they’re both looking at the water. And then they’re both looking at you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“A. Tell him what you dream about.”",
+        "passText": "You’re only guessing. You’ve seen how he sleeps: with his fists closed. A goes red, and not from the water. “They’re bringing the door in,” he says at last. “As they did then, with father. Only it isn’t father on it.” He can’t go any further. He doesn’t have to. B wades across, and it makes waves, and he puts his forehead against the big thick skull with the towel on it.",
+        "bond": 14,
+        "nextScene": "promise",
+        "keep": [
+         "dream"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“B’s right. A door’s a door.”",
+        "passText": "“HE’S THE ONLY ONE I’VE GOT!” It echoes off the mountain. An avalanche goes down somewhere. After that it’s very quiet. “Well, then,” says B softly. “Then say THAT. That’s much better than ‘no’. You can put a tune to that.”",
+        "bond": 12,
+        "nextScene": "promise",
+        "keep": [
+         "doorisdoor"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“B. He’s right about the men.”",
+        "passText": "“I know,” says B. He’s known for a long time. He’s cleverer than all three of you, and he hides it, so that people don’t get even more afraid of him. “I sleep with one eye open. The left one’s HIS.” A lifts his head. “You never told me that.” “You never asked,” says B, “you only ever said no.”",
+        "bond": 11,
+        "nextScene": "promise",
+        "keep": [
+         "oneeye"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "promise",
+      "prompt": "“ONE evening,” says A in the end. “At the harbour. I’ll have to square it with the council, and it may take years.” He holds up a finger like a rolling pin. “And HE stays in. Not a tentacle. Not one sucker. Nothing of him inside the walls. That’s been the law since they put him into you, and people will only come if they can be sure of it.”\n\nB’s so happy that he goes under.\n\nWhen he comes up again, he’s still smiling. But he’s got one hand on his stomach, like somebody who’s heard that he’s invited to a party, but his friend isn’t.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Say it. “And what does HE think about it?”",
+        "passText": "“He says that he isn’t interested in parties,” says B. He listens. “He’s said it three times now.” A looks at the steam. He’s never thought about it like that, either. He doesn’t say so. But on the way home he asks, very gruffly: “Does he like eel?”",
+        "bond": 13,
+        "keep": [
+         "askedgyu"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Don’t say anything. It’s such a nice evening.",
+        "passText": "You walk home along the ridge, with a sack over your shoulder each. {pig8} The next day all you hear is that the Raikage’s office was struck by lightning in the night, and that by a stroke of luck it only hit the papers.",
+        "bond": 9,
+        "keep": [
+         "niceevening"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Walk home slowly with him. “Do you ever go out with anybody? Without a sack?”",
+        "passText": "He takes his sunglasses off. He doesn’t do that often. His eyes are brown and quite shy.\n\n“I’ve got a bad reputation and room for just one.\nI snore, and he comments. It isn’t much fun.\nBut if you want Thursday, then Thursday is free,\nand Friday, and always. It’s him, you and me.”\n\nIt’s the worst love poem in the Land of Lightning. He holds out his fist, and you open it, finger by finger, and put your hand in. “OH, FOR HEAVEN’S SAKE,” says somebody. “I SHALL LOOK AT THE SEA.”",
+        "bond": 14,
+        "keep": [
+         "love"
+        ],
+        "if": "date&reciprocal&longtime&!wed"
+       },
+       {
+        "id": "c3",
+        "label": "“Do you ever go out with anybody? Without a sack?”",
+        "passText": "He takes his sunglasses off, so you know that he means it. “You’re all right, you are,” says B. “I like you a lot. But not like that. And if I said yes just because somebody’s asked at last, that wouldn’t be fair to you.” He puts them on again. “I’ll write you a song about it.” “Please don’t,” you say. “It’s already finished,” says B. You both laugh, and it only hurts a little.",
+        "bond": 9,
+        "keep": [
+         "keptfriends"
+        ],
+        "if": "date&!reciprocal&!wed|date&!longtime&!wed"
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_dare",
+      "prompt": "On the harbour wall a very large man’s lying asleep in the sun, with seven swords and an open mouth.\n\nBehind a barrel crouch two children. {gang9}\n\n“Dare you,” hisses the girl. That’s Karui. “Touch his nose.”\n\n“What if he wakes up?” whispers the boy. That’s Omoi. “What if he wakes up and he’s hungry? What if he ISN’T hungry, and then he smells us, and he GETS hungry?”\n\n{hello9}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Creep up and touch his nose.",
+        "passText": "It’s a warm, ordinary, rather broad nose. You’ve got your finger on it. One of the eyes behind the sunglasses is open. It’s been open the whole time.",
+        "bond": 10,
+        "nextScene": "boo",
+        "keep": [
+         "nose"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He isn’t asleep. Look at his foot.”",
+        "passText": "The foot’s going up and down, in four-four time. “Aw,” says the sleeping man, without moving his lips. “And I was doing it so well.”",
+        "bond": 9,
+        "nextScene": "boo",
+        "keep": [
+         "footbeat"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 12
+        },
+        "failText": "“He’s asleep,” you say with great authority. “You can see that. He’s practically dead.” The practically dead man’s stomach is shaking a bit."
+       },
+       {
+        "id": "c2",
+        "label": "“I dare you BOTH. Together.”",
+        "passText": "They look at each other with loathing. They take hold of each other’s hands. It’s seven steps to the nose, and Omoi manages to imagine nineteen different ways of dying.",
+        "bond": 9,
+        "nextScene": "boo",
+        "keep": [
+         "both"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "boo",
+      "prompt": "“The barrel’s got whispers, the barrel’s got feet,\nthe barrel looks tasty, the barrel’s MY TREAT!”\n\nHe’s up. Everyone screams. Karui screams loudest, and goes backwards over the edge of the wall, and down there are eleven metres of air, and then rocks.\n\nShe doesn’t arrive.\n\nHe’s got Omoi by the collar with his left hand. He’s got you by the sleeve with his right. And Karui’s hanging in the air in front of the wall, upside down, quite safe, and what’s holding her by the ankle is dark red, and as thick as a leg, and it’s got suckers.\n\nFor a moment the only thing that moves is Karui’s plait.\n\n“AGAIN!” shouts Karui.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“B. Put it away. Somebody’s looking.”",
+        "passText": "He’s pulled it in before you’ve finished. Karui’s sitting on the wall, and he’s looking round, and he’s frightened. You’ve seen this man laugh at a landslide. He’s looking up at the lighthouse.",
+        "bond": 8,
+        "nextScene": "setsu",
+        "keep": [
+         "putaway"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Stand so that nobody can see it from the lighthouse.",
+        "passText": "You make yourself as broad as you can. You’ve got a coat, that helps. Behind you there’s a wet noise, and then he’s got only two arms again. “Thanks,” says B quietly. “It’s the law. Nothing of him inside the walls. He was just quicker than me.”",
+        "bond": 11,
+        "nextScene": "setsu",
+        "keep": [
+         "coatscreen"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Thank you,” you say. To the arm.",
+        "passText": "The arm stops moving. It turns its tip towards you, a little to one side, like a dog that’s heard its name. Then it’s gone, much too fast. “He says ‘DON’T MENTION IT’,” says B. He’s swallowing. “No, he really means it. We’re not ALLOWED to mention it.”",
+        "bond": 13,
+        "nextScene": "setsu",
+        "keep": [
+         "thankedarm"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "setsu",
+      "prompt": "An elderly woman’s coming down from the lighthouse, with a bucket of oil. She beats the fog drum up there. Since she’s been doing it, no boat that could hear it has ever been lost.\n\n“Good morning, Mr B,” she says. She smiles. “I heard you in the baker’s last week. I liked that one about the herring.”\n\n“Good morning, Mrs Setsu,” says B.\n\nHer eyes go past his shoulder, to the place where there’s nothing any more. “You’ll keep that in, won’t you?” she says. She doesn’t say it nastily. She says it as you’d ask somebody to keep their dog on a lead.\n\n“Yes, Mrs Setsu,” says B.\n\n{setsu9}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He saved that girl’s life just now.”",
+        "passText": "“Mr B did,” says Setsu. “I saw it. That was very nice of Mr B.” She looks at you steadily. She’s got light, friendly, tired eyes. “I’ve got nothing against you, Mr B,” she says. “I’ve never had anything against YOU.” It’s meant so kindly. He says “Thank you”. You wish that he hadn’t.",
+        "bond": 9,
+        "nextScene": "drum",
+        "keep": [
+         "onlyb"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take the bucket from her. “May we have a look at the drum?”",
+        "passText": "“There are a hundred and twelve steps,” she says. The children are already on the twentieth. She looks at B for a moment. “You as well,” she says, “if you wipe your feet.”",
+        "bond": 10,
+        "nextScene": "drum",
+        "keep": [
+         "bucketup"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "drum",
+      "prompt": "The drum’s as big as a room. The skin’s been patched, again and again, in small tidy stitches.\n\n“Three beats,” says Setsu. “BOOM, boom-boom. That means: here’s home, a bit further to the left. My Tetsuo made it up. He couldn’t keep time.” She pats the wood as if it were a cow.\n\nB’s allowed to have a go. He does it very carefully.\n\nBOOM, boom-boom.\n\nYou all listen. And far out at sea, long after the echo should have been over, something comes back. It’s deep. It’s so deep that you feel it rather than hear it.\n\nmmmMMMmm.\n\n“That’s only the echo,” says Setsu. “It’s been getting stronger lately.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Learn the three beats properly.",
+        "passText": "She takes your hands and does it with you. BOOM, boom-boom. You’re late, and too loud. She shuts her eyes. “Yes,” says Setsu, “just like that. That’s EXACTLY how he did it.” She lets you go on for much longer than you need to learn it.",
+        "bond": 12,
+        "nextScene": "ask",
+        "keep": [
+         "beat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“That echo’s got the wrong rhythm.”",
+        "passText": "Everybody listens. BOOM, boom-boom. … mmmMMMmm. “It’s late,” says Karui. “It’s ANSWERING,” says Omoi, and goes pale. “What if it’s answering?” B laughs. But he looks out to sea for a while, to where the island is.",
+        "bond": 11,
+        "nextScene": "ask",
+        "keep": [
+         "echo"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 16
+        },
+        "failText": "“It’s a funny echo,” you say. “Echoes ARE funny,” says Setsu. That seems to settle it."
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "prompt": "The sun’s going down. You’re all sitting on the wall with your legs dangling. B’s done them the one about the herring, and they’ve clapped, and three fishermen who happened to be there have clapped as well.\n\n“Can we see him?” asks Karui. “The other one?”\n\n“He’s shy,” says B. They giggle.\n\nOmoi isn’t giggling. He’s thinking. You can always see it with him, it makes him sweat. “Doesn’t he mind?” he asks. “When they’re all clapping, and he can hear it, and he’s not allowed to come out?”\n\nB opens his mouth. You’ve never known a question for which he didn’t have a rhyme. He’s got none for this.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Ask HIM.”",
+        "passText": "B listens inwards. It takes a while. “I AM NOT INTERESTED IN CLAPPING,” says a voice that comes from much further down than B’s stomach. The children freeze. Waves slap against the wall. “…HOW MANY WERE THERE,” says the voice. “Seven!” says Omoi. “HM,” says Gyūki. After a while: “SEVEN.”",
+        "bond": 15,
+        "nextScene": "fist",
+        "keep": [
+         "seven"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Yes. I think he minds.”",
+        "passText": "B looks at you from the side. He doesn’t make a joke. He doesn’t say anything at all until the sun’s gone. “{gyears9} years,” he says then. “I’ve told everybody that he doesn’t. HE’S told everybody that he doesn’t. You’re the first two who haven’t believed it.”",
+        "bond": 13,
+        "nextScene": "fist",
+        "keep": [
+         "minds"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“One day we’ll have them clapping for him, too.”",
+        "passText": "“You’re mad,” says B. Then he hears something, and he has to grin. “He says that you’re mad as well,” he says. “He says, which day.”",
+        "bond": 13,
+        "nextScene": "fist",
+        "keep": [
+         "whichday"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fist",
+      "prompt": "It’s time to go home. Omoi’s got his chin up. He sticks his fist out, just like the big ones do, and B puts his own against it. Tock.\n\nThen nothing happens for a moment. And then something comes out of B’s left sleeve, no further than a hand, dark red, very cautiously. It’s only the tip. It’s curled up. It’s curled up as small as it’ll go.\n\nIt’s a fist.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold yours out to it.",
+        "passText": "It’s cool, and a bit damp, and it’s trembling. Tock. Then Karui, then Omoi, who shuts his eyes, but he does it. It’s back in the sleeve before the lighthouse comes round. All the way home nobody says a word. In front of her door Karui looks at her hand. “I’m never washing that again,” she says. Her mother says other things, but that’s another story.",
+        "bond": 15,
+        "keep": [
+         "gyufist"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold your coat out so that nobody can see. The children first.",
+        "passText": "Tock. Tock. You stand there with your coat spread like a fat bat and don’t get your own turn, because the light’s coming round. “Next time,” says B. His voice is a bit hoarse. “He says, you’re down for next time. He says that he keeps lists.”",
+        "bond": 14,
+        "keep": [
+         "nexttime"
+        ]
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "The whole harbour’s hung with paper lanterns. Tonight Killer B’s going to sing, on a real stage. This chapter is the event of the year 73. It begins by itself: “The Whole of Him”.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go down to the harbour.",
+        "passText": "You go down to the harbour.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   }
   }
+ ],
+ "fights": {}
 }
