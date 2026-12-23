@@ -73,10 +73,8 @@ var ST_EV=[
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
   {text:'📜 Tell the Hokage',fn:function(){S.rep+=8;stAddRel('char_hiruzen_sarutobi',12);stAddRel('char_danzo_shimura',-25);stOk('🌑 The Hokage thanks you. Danzō now sees you as a problem.');}}]);}},
 {id:'pain',t:'Pain’s assault',y:[79,79],p:1,
- pre:function(){return stKonoha()&&S.age>=14;},
- run:function(){var strong=S.level>=65;stModal('🌧️ Pain','Six bodies with the same ringed eyes walk into Konoha looking for the Nine-Tails.',[
-  strong?{text:'⚔️ Fight the Deva Path',fn:function(){stFight('🌧️ Pain (Deva Path)',stEnemy('Pain (Deva Path)','char_nagato_uzumaki','S',4),'S',function(){S.arc.prev.pain=1;S.rep+=35;gainXP(1200,'story');stOk('🌧️ You break the Deva Path before Almighty Push. Konoha stands.');},function(){S.health=clamp(S.health-40,1,100);stOk('🌧️ Pain throws you through three walls.','bad');});}}:null,
-  {text:'🛡️ Protect the civilians',fn:function(){S.rep+=10;S.health=clamp(S.health-15,1,100);stOk('🌧️ You dig families out of the rubble.');}}]);}},
+ pre:function(){var p=CRISIS.plan();return !!p&&p.def.id==='pain';},
+ run:function(){CRISIS.start('pain');}},
 {id:'summit',t:'The Five Kage Summit',y:[79,79],p:1,
  pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
  run:function(){var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.',[

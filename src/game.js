@@ -1030,6 +1030,7 @@ function afterModalChoice(){
 /*__CRISIS-KANNABI__*/
 /*__CRISIS-MASSACRE__*/
 /*__CRISIS-CRUSH__*/
+/*__CRISIS-PAIN__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
 /*__UPGRADES__*/

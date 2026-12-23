@@ -1,3 +1,9 @@
+## v0.5.196 — The man who asks
+- 🌧️ Pain's attack (Year 79, Konoha, age 6 and up) is a playable event. A polite stranger asks everybody the same question. Every silence buys the village time; every answer costs it some.
+- ☄️ Then the village is gone, and with it half of the places you could go to. Whoever stood too close wakes up at a fire, next to somebody they have lost.
+- 🌳 It is decided by a conversation, not by a fight. There are five endings, from three days of names to the first dry summer in Ame. If your choices earlier in life changed history, he never comes.
+- 📖 Four follow-up stories with Konohamaru, Hinata, Konan and Nagato, depending on what happened.
+
 ## v0.5.195 — Everybody has a name
 - 🎭 Obito has a new ten-chapter story, "Everybody Squeeze In". It starts in Year 57 after Minato's chapter 5. The last four chapters are completely different depending on whether he came home from Kannabi Bridge.
 - 🏷️ Nameless enemies have real names. "Rebel jōnin Lv 99" is now somebody like "Ryōta Honda (rebel jōnin)", with more than 900 possible names.
