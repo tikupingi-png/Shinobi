@@ -1335,9 +1335,6 @@ div.qp .qp-note{white-space:normal}
 @media(prefers-reduced-motion:reduce){.qs{transition:none}.qs:hover,.qs:active{transform:none}}
 
 /* The ward register and its longer choices on narrow phones. */
-.q-medical { overflow-wrap:anywhere; min-width:0; max-width:100%; box-sizing:border-box }
-.q-medical button { min-height:44px; max-width:100%; white-space:normal; box-sizing:border-box }
-.q-medical .q-meta { color:inherit; line-height:1.55 }
 
 /* Written conversations use the active theme's own text and button colors. */
 .q-written {min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
@@ -8297,7 +8294,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.201';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.202';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -28762,7 +28759,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     q.claimedRewards.shisuiLeftEye=true;
   }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
@@ -28973,7 +28970,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return {ok:false,reason:'This battle is no longer available.'};
     const rank=/^[DCBAS]$/.test(b.rank)?b.rank:'C', spar=!!b.spar;
     const token={}, sceneId=act.sceneId;
-    const enemy=stEnemy(b.name,def.written&&b.actor?b.actor:def.arcId===medicalBook&&spar?medic:null,rank);
+    const enemy=stEnemy(b.name,def.written&&b.actor?b.actor:null,rank);
     const spec={kind:spar?'spar':'mission',title:def.title+' · '+b.name,
       enemy,rank,spar,lethal:false,noKS:spar,
       onEnd(result,combat){
@@ -29124,169 +29121,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       passText:(outcome?outcome+' ':'')+ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   // Fully authored scene lists go straight to the normal journal and battle engine.
-  const medicalBook='canon-tsunade_senju', medic='char_tsunade_senju';
-  function medicalChapters(book){
-    return book.chapters.map(([title,landmark,premise],i)=>{
-      const step=i+1,year=book.years[i];
-      return {id:book.key+'-'+step,arcId:book.key,category:'character_arc',step,totalSteps:10,
-        title:book.name+' · '+title,landmark,premise,storyName:book.name,storyActor:medic,
-        actors:[{charId:medic,required:true}],portrait:medic,village:book.village,
-        timelines:actorBooks[book.key],historyV2:true,minAge:7,yearMin:year,yearMax:year,
-        targetAge:[year-24,year-24],requiresQuest:i?book.key+'-'+i:undefined,
-        nextQuestId:step<10?book.key+'-'+(step+1):undefined,
-        scenes:book.authored[step],familyLines:book.family};
-    });
-  }
-
-  function medicalLock(s,def){
-    const status=window.WLEDGER?.actorStatus(medic,s);
-    if(status&&!status.available)return 'Tsunade is unavailable: '+status.reason+'.';
-    if(typeof kageOf==='function'&&kageOf('village_konoha',curYear(s))?.c?.id===medic)
-      return 'Tsunade is already Hokage.';
-    if(s.npc?.[medic]?.away)return 'Tsunade is away from Konoha.';
-    if([5,7].includes(def.step)){
-      const id=def.step===5?'SCD-W2-02':'SCD-W2-01';
-      if(s.quests.active[id]||s.quests.pausedBattles?.[id])return 'Finish the existing rescue first: '+id+'.';
-    }
-    return '';
-  }
-
-  // The rescue result owns survival. A later death overrides a previous rescue.
-  function medicalFamily(s,id,rescue){
-    const q=s.quests, person=actorInfo(id,s);
-    const record=q.savedDeaths?.[rescue]||q.resolved?.[rescue];
-    if(person.dead||record?.outcome==='dead_canon')return 'dead';
-    const saved=record?.outcome==='alive_saved'||!!s.saved?.[id]||
-      s.ledger?.savedCanon?.['canon_death_'+id.slice(5)]?.saved;
-    if(!saved)return curYear(s)>=(rescue==='SCD-W2-02'?43:46)?'dead':'unresolved';
-    const st=window.WLEDGER?.actorStatus(id,s);
-    return person.away||st&&!st.available&&st.state!=='dead'?'absent':'alive';
-  }
-
-  function medicalScene(def,act,s,base){
-    const f=s.quests.tsunade||{},n=actorInfo(medic,s);
-    const trusted=Math.max(n.trust||0,n.bond)>=50;
-    const dan=def.step>=5&&medicalFamily(s,'char_dan_kato','SCD-W2-02');
-    const nawaki=def.step>=7&&medicalFamily(s,'char_nawaki_senju','SCD-W2-01');
-    const battle=(s.wars?.ww2?.e??50)>=curYear(s)&&!['ended','peace','prevented'].includes(s.wars?.ww2?.out)&&
-      ['char_jiraiya','char_orochimaru','char_hanzo_ame'].every(id=>{
-        const a=actorInfo(id,s);
-        return !a.away&&!a.dead&&window.WLEDGER?.actorStatus(id,s)?.available!==false;
-      });
-    const pursuit=!!(s.war?.on||s.wars?.ww2?.e>=curYear(s)||
-      (typeof wWarAt==='function'&&wWarAt(curYear(s))));
-    const report=(f.accepted||f.signed)&&!f.sealed, field=f.testimony||f.juniorReport;
-    const learned=s.learned||{}, palm=!!learned.sg_heal_palm;
-    const ready=f.invite&&!f.missedBalance||s.stats?.ninjutsu>=45;
-    const lesson=f.palm||f.strength||f.seal;
-    const available=id=>!id||window.WLEDGER?.actorStatus(id,s)?.available!==false;
-    const deputy=f.traineeDeputy||f.juniorDeputy;
-    const shift=f.delegate&&available(f.deputyId)||f.relief&&available(f.reliefId);
-    const independent=!!(shift&&!f.overnight);
-    const marks=[1,4,5,6,7,9].filter(step=>f.marks?.[step]).length;
-    const offer=marks>=4&&!f.respect&&!f.decline;
-    const agreement=offer&&(f.teaching||f.sharedRota||f.school);
-    const need={
-      childhood:n.classmate,close:n.classmate||trusted,courier:f.courier,signature:f.accepted||f.signed,
-      forged:f.forged,guardWin:f.guardWin,reverseWin:f.reverseWin,openWin:f.openWin,guardLoss:f.guardLoss,
-      knowsRoad:f.courier&&f.vouched,battle,flood:!battle,certified:f.certified,
-      totalsAvailable:report||field,dan:dan==='alive',noDan:dan==='dead',report,
-      willing:(f.cleared||f.appeal)&&!(f.promise&&f.named),testimonyAvailable:field||f.statements,
-      danHere:dan==='alive'&&trusted,nawaki:nawaki==='alive',noNawaki:nawaki==='dead',
-      ready,owed:f.pilot||f.reverseWin&&!f.taught,canPalm:!palm,canStrength:palm&&!learned.sg_heal_str,
-      canSeal:trusted&&f.precision&&learned.sg_heal_str&&learned.sg_heal_reb&&!learned.sg_heal_100,
-      traineeHere:f.sponsored&&available('ward_trainee'),juniorHere:f.certified&&available('column_medic'),
-      unsigned:trusted&&!s.modes?.path154?.key&&!s.modes?.sage,lesson,
-      deputy:deputy&&available(f.deputyId),reliefAvailable:f.funded||f.pilot||f.full||f.certified,
-      pursuit,storm:!pursuit,shift,funded:f.funded,book:f.funded||f.independent,
-      canTeach:offer&&f.funded&&deputy&&available(f.deputyId),
-      canShare:offer,canSchool:offer&&(f.pilot||f.equipment),
-      agreement,company:!agreement&&trusted,leave:!agreement
-    };
-    const alt=base.alternates||[];
-    let prompt=base.prompt;
-    switch(base.id){
-      case 'story_1_1': if(!n.classmate)prompt=n.teammate||s.npc?.[medic]?.mt?.how==='shared mission'?alt[0]:alt[1];break;
-      case 'story_2_3': if(!f.publicRoll)prompt=alt[0];break;
-      case 'story_3_2': if(!f.guardWin)prompt=alt[f.reverseWin?0:1];break;
-      case 'story_3_3': if(!f.guardLoss)prompt=alt[f.reverseLoss?0:1];break;
-      case 'story_3_4': if(!f.missedBalance)prompt=alt[0];break;
-      case 'story_4_1': case 'story_4_3': if(!battle)prompt=alt[0];break;
-      case 'story_4_6': if(!battle||!f.escaped&&!f.separated)prompt=alt[0];break;
-      case 'story_5_1': case 'story_5_2': case 'story_5_3':
-        if(dan==='dead')prompt=alt[0];
-        if(dan==='absent')prompt={
-          story_5_1:'Dan is absent. The clerk asks which public records can go forward.',
-          story_5_2:'The second signature line is empty. Tsunade puts her pen away.',
-          story_5_3:'The meeting ends without word from Dan. The porter leaves his chair beside the door.'
-        }[base.id];
-        break;
-      case 'story_6_7': if(!f.funded)prompt=alt[f.full||f.pilot?0:1];break;
-      case 'story_7_1': case 'story_7_2': case 'story_7_3': case 'story_7_4':
-        if(nawaki==='dead')prompt=alt[0];
-        if(nawaki==='absent')prompt={
-          story_7_1:'A sealed parcel has come back undelivered. There is still no word from Nawaki.',
-          story_7_2:'Tsunade folds another shirt. “Keep his application here until we hear from him.”',
-          story_7_3:'The clerk needs a reply. Neither of you can sign in his place.',
-          story_7_4:'The envelope goes back in the drawer. An extra bowl stays in the cupboard.'
-        }[base.id];
-        break;
-      case 'story_8_1': if(!ready)prompt=alt[f.invite||f.observer?0:1];break;
-      case 'story_8_6': if(!lesson)prompt=alt[0];break;
-      case 'story_9_2': if(!pursuit)prompt=alt[0];break;
-      case 'story_9_5': if(!independent)prompt=alt[0];break;
-      case 'story_10_2': {
-        const family=[dan,nawaki].includes('absent')?4:(dan==='dead'?2:0)+(nawaki==='dead'?1:0);
-        prompt=def.familyLines[family]+' '+(f.work?prompt:alt[0]);
-        if(!offer)prompt+=' ('+marks+'/4 chapters of support. She has decided to leave.)';
-        break;
-      }
-      case 'story_10_3': if(!agreement)prompt=alt[0];break;
-    }
-    if(base.needs&&!x.has(base.needs))base=d.scenes[0];
-    const choices=base.choices.filter(c=>!c.requires||need[c.requires]).map(c=>{
-      const ch={...c};
-      if(c.fact==='internal'||c.fact==='audit')ch.independent=independent;
-      if(c.fact==='forged'&&f.corrected)ch.check={...c.check,dc:30};
-      if(c.fact==='cost'&&f.evidence)ch.check={...c.check,dc:15};
-      if(c.fact==='named'&&f.promise)ch.trust=-1;
-      if(c.fact==='protected'&&!f.promise)ch.trust=0;
-      if(c.fact==='decline'&&f.work)ch.label='Keep the job open for someone else.';
-      if(c.fact==='referral')ch.passText='Tsunade writes your introduction. Visit Skills → Sage paths for the slug contract and its trials.';
-      if(c.fact==='invite')ch.passText=f.missedBalance?'Start with the fundamentals.':'Precision training opens.';
-      return ch;
-    });
-    const reason=blocked(def,s,act);
-    return {...base,prompt,reason,choices:reason?[]:choices};
-  }
-
-  function rememberMedical(s,def,ch,passed){
-    const f=s.quests.tsunade??={}, fact=passed?ch.fact:ch.failFact;
-    const delta=passed?ch.trust:ch.failTrust;
-    f[fact]=true;
-    if(ch.mark)(f.marks??={})[def.step]=true;
-    window.WLEDGER.relate(medic,{friendship:delta,trust:delta},def.title+' · '+(passed?ch.memory:ch.failMemory),s);
-    const rel=s.npc[medic].rel,kin=s.family?.find?.(a=>a.charId===medic);
-    if(kin)kin.rel=rel;
-    if(s.team?.bonds&&Object.hasOwn(s.team.bonds,medic))s.team.bonds[medic]=rel;
-    if(fact==='traineeDeputy')f.deputyId='ward_trainee';
-    if(fact==='juniorDeputy')f.deputyId='column_medic';
-    if(fact==='relief')f.reliefId='relief_medic';
-    if(fact==='internal'||fact==='audit')f.independent=ch.independent;
-    if(fact==='palm'||fact==='strength'){
-      const id=fact==='palm'?'sg_heal_palm':'sg_heal_str';
-      (s.learned??={})[id]=1;
-      if(s===S&&typeof sgSync==='function')sgSync();
-    }
-    if(['sharedRota','teaching','relief','pilot'].includes(fact)&&s.actions>0)s.actions--;
-    if(fact==='seal')(s.lib??={}).sg_heal_100=1;
-    if(fact==='stay'||fact==='farewell'||fact==='quiet'){
-      window.WLEDGER.setFlag('world.tsunade_stays',fact==='stay',s);
-      window.WLEDGER.recordEvent({type:'quest',year:curYear(s),charId:medic,
-        text:fact==='stay'?'Tsunade stayed in Konoha.':'Tsunade left Konoha.'},{state:s});
-    }
-  }
-
   // Written books supply their entire scene graph. The journal, combat and rewards
   // still run through the same entry points as every other quest.
   function writtenChapters(b){
@@ -29424,7 +29258,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(!sh){
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
-      data={quests:book.rules?writtenChapters(book):key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
+      data={quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
     if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
@@ -29572,11 +29406,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
     if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
+    if((def.id==='VQ-AME-01'||def.arcId==='canon-hanzo_ame'&&def.step>5)&&s.crisis?.past?.sannin_ame)return 'You were there yourself. That day has already been told.';
     const n=actorInfo(who,s);
-    if(def.arcId===medicalBook){
-      const lock=medicalLock(s,def);
-      if(lock)return lock;
-    }
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
@@ -29675,7 +29506,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
     if(def.written)return writtenScene(def,act,s,base);
-    if(def.arcId===medicalBook)return medicalScene(def,act,s,base);
     if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
       const saved=s.quests?.awakenings?.['AWK-01'];
       const kg=saved?.mode==='bloodline'&&saved.kgKey&&s.kg?.[saved.kgKey]?saved.name:null;
@@ -30085,7 +29915,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
-        if(def.arcId===medicalBook)rememberMedical(s,def,ch,win);
         if(def.written)rememberWritten(def,s,ch,win);
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
@@ -30103,7 +29932,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    if(def.arcId===medicalBook)rememberMedical(s,def,ch,passed);
     if(def.written)rememberWritten(def,s,ch,passed);
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
@@ -30222,7 +30050,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     s = s || S;
     var q = ensureQuests(s);
     if(!q || !q.active[questId]||storyFight) return false;
-    if(getQuest(questId)?.written||q.active[questId].battles?.length||getQuest(questId)?.arcId===medicalBook)(q.pausedBattles??={})[questId]=q.active[questId];
+    if(getQuest(questId)?.written||q.active[questId].battles?.length)(q.pausedBattles??={})[questId]=q.active[questId];
     delete q.active[questId];
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -30748,7 +30576,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
         if(typeof save==='function')save();
       }
     }
-    var h = '<div class="q-wrap'+(def.written?' q-written':def.arcId===medicalBook?' q-medical':'')+'">' +
+    var h = '<div class="q-wrap'+(def.written?' q-written':'')+'">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
         '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
@@ -30786,8 +30614,6 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       var scene=liveScene(def,act,S);
       if(def.written&&scene&&!scene.reason&&!def.epilogue)
         h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
-      if(def.arcId===medicalBook&&scene&&!scene.reason)
-        h+='<div class="q-meta">'+esc(scene.title)+' · Trust '+actorInfo(medic,S).trust+' · Support '+Object.keys(q.tsunade?.marks||{}).length+'/4</div>';
       if(scene){
         if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
         h += '<div class="q-dialogue" style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
@@ -35926,6 +35752,372 @@ window.CRISIS=CRISIS;
         {id:'story_kin',prompt:'In the doorway Kinkaku’s standing, in his socks. He still sleeps badly in beds.\n\nHe’s looking at his brother among the jars. “I haven’t got it,” he says. “With me it’s still nothing.” He says it in an offhand way. “It doesn’t matter. It was always him who asked.”\n\nGinkaku’s spoon stops in the air. It’s the first time in their lives that one of them’s had something the other one hasn’t.',choices:[
           c('tell','“Then tell him, Ginkaku.”',null,'He gets up. He’s got flour all down the front. He goes over to his brother and thinks, with his forehead all creased, and nobody helps him. “Sour first,” says Ginkaku slowly. “And then like when the thunder stops.” Kinkaku shuts his eyes. He’s leaning against the door frame. “Again,” he says. You leave them to it. When you come down in the morning, they’ve got as far as cinnamon.',{relDelta:{[GIN]:22,[KIN]:12},rewards:{xp:460,qc:7}}),
           c('hot','Warm up some soup for him. “It needn’t taste. It’s hot.”',null,'He holds the bowl in both hands. He doesn’t drink. He just holds it. “It was always standing there,” says Kinkaku, “and it was always cold. I thought that was the message.” The steam’s settling on his whiskers. “If you’d come in ONCE,” you say, “it would have been hot.” He thinks about that for a very long time. Then he drinks it in one go and holds out the bowl. “There’s something,” he says suspiciously. “At the back. Very small.”',{relDelta:{[KIN]:22,[GIN]:12},rewards:{xp:460,qc:7}})]}]}
+  ]);
+})();
+
+/* ---------- crisis-sannin.js: still standing (Year 50) on the event engine ----------
+   The third day of rain in Ame. A Konoha unit is bringing its wounded home on the old cart road when Hanzō of the Salamander comes down it.
+   In the old story only Jiraiya, Tsunade and Orochimaru are left in the end; he lets them live because they are still standing, and calls
+   them the Sannin. This is the last chapter of Tsunade's book ("Ten Ryō", quests/story-tsunade_senju.json). The three always live. The
+   carter, the runner, the commander and the player's own friend are the ones who may not. Those who are too young wait in Konoha, with a
+   very polite slug. A second, shorter event (sannin_ame) tells the same day from Hanzō's side of the road. Scenes are original to Shindai. */
+(function(){
+  'use strict';
+  var LEAF='village_konoha',AME='village_ame',TSU='char_tsunade_senju',JIR='char_jiraiya',ORO='char_orochimaru',HAN='char_hanzo_ame',
+    HIR='char_hiruzen_sarutobi',YAH='char_yahiko',KON='char_konan',NAG='char_nagato_uzumaki',BOOK='canon-tsunade_senju',THREE=[TSU,JIR,ORO];
+  function fact(k,v){WLEDGER.setFlag('sannin.'+k,v);}
+  function M(k){var q=S.quests&&S.quests.stories&&S.quests.stories[BOOK];return k.split('|').some(function(x){return !!(q&&q[x]);});}
+  function done(n){return !!(S.quests&&S.quests.resolved&&S.quests.resolved[BOOK+'-'+n]);}
+  function away(X){return X.rank>=2&&S.age>=12;} // on the cart road, or at home
+  function boss(){return S.rank==='kage';}
+  function dear(X){return X.bond(TSU)>=45||X.kin(TSU)||done(8);}
+  function near(X){return X.rank>=3||dear(X)||X.bond(JIR)>=45||X.bond(ORO)>=45;}
+  function pair(){return !!(S.partner&&S.partner.charId===TSU);}
+  function you(){return String(S.name).split(' ')[0];}
+  function debt(){return done(1);}
+  function road(X,why){return why||(away(X)?'':'You are in Konoha.');}
+  function home(X,why){return away(X)?'You are on the cart road in Ame.':why||'';}
+  function cart(X,n,p){X.add('carts',n);X.pts(p==null?3:p);}
+  function keep(X,n,p){X.add('three',n);X.pts(p==null?3:p);}
+  function warOff(){var w=wWarAt(50);return wpPrevented('ww2')||!w||w.id!=='ww2';}
+  function kids(X){return [YAH,KON,NAG].every(X.up);}
+  function clock(t){var m=10*60+t*50;return Math.floor(m/60)+':'+('0'+m%60).slice(-2);}
+  /* somebody of your own on that road: never a face from the history books */
+  function friend(){
+    var L=Object.keys(S.npc||{}).filter(function(id){if(CHAR[id]||!((S.npc[id].rel||0)>=40)||!window.NPCSIM)return false;
+      var p=NPCSIM.get(id);return !!p&&!p.canon&&p.alive&&!p.nin&&!p.retired&&p.village===LEAF&&p.age>=12&&p.rank!=='student'&&p.rank!=='civilian'&&p.rank!=='kage'&&NPCSIM.can(id).ok&&WLEDGER.actorStatus(id).state!=='dead';});
+    L.sort(function(a,b){return S.npc[b].rel-S.npc[a].rel||(a<b?-1:1);});return L[0]||null;}
+  function pal(X){return X.f.pal?NPCSIM.get(X.f.pal).name.split(' ')[0]:'';}
+  function lostPal(X){return !!X.f.pal&&!X.f.palsafe;}
+
+  var ok4=function(){return [HAN].concat(THREE).every(function(id){return WLEDGER.actorStatus(id).available;});};
+  CRISIS.register({
+    id:'sannin',title:'🌧️ Still standing',village:LEAF,year:50,len:12,honor:'Still standing',met:'the cart road in Ame',clock:clock,
+    logStart:'🌧️ In Ame it’s been raining for three days. The last carts are on their way home.',fates:[],
+    check:function(){
+      if(wsDiverged()||S.rogue&&S.rogue.active||S.age<6||S.village!==LEAF||WLEDGER.actorStatus(TSU).state==='dead')return null;
+      if(warOff()||!ok4())return {title:'🌧️ The carts come home',prevented:warOff()?'🌧️ In this world nobody needs a cart road through Ame. Tsunade, Jiraiya and Orochimaru spend the third day of rain under the same umbrella outside the dumpling shop, quarrelling over who’s getting wet. Nobody ever gives them a name.':
+        '🌧️ It rains for three days in Ame, and the last carts come home along the old road, wet, late and complete. The man with the salamander and the three from Konoha never meet there. Nobody ever gives them a name.',apply:function(){fact('prevented',true);}};
+      return {run:1};},
+    words:{open:function(){return 'Begin';},log:'The day so far',late:'It was over before you got there.',
+      aid:function(X){return !away(X)?'Fetch and carry':X.t<9?'Push a cart':'Put wood on the fire';},
+      aidLog:function(X){return !away(X)?'You carry water up the hospital stairs. Then you carry other water down again.':X.t<9?'You put your shoulder to a cart. It says “eek”. It moves by the length of a hand.':'The wood’s wet. You blow on it until you see stars. One of them turns out to be a spark.';}},
+    phases:[{from:0,n:'The third day of rain',x:'Eleven carts, thirty wounded, and three people who haven’t spoken to each other since breakfast.'},
+      {from:3,n:'No birds',x:'It’s got quiet. Something violet’s creeping along the ditch.'},
+      {from:6,n:'The man in the mask',x:'He’s walking down the middle of the road. He isn’t in any hurry.'},
+      {from:10,n:'What you call them',x:'The rain’s stopped. It takes everyone a while to notice.'}],
+    meters:{carts:{n:'🛒 The carts, on their way to the river',v:5,good:1,hide:function(X){return !away(X);}},
+      three:{n:'🔥 What the three have still got in them',v:60,good:1,hide:function(X){return !away(X);}}},
+    intro:function(X){return away(X)?
+      (boss()?'You’re the Hokage. You came to bring them home yourself, and nobody’s been able to talk you out of it. Tsunade tried it with a chair.':'You’re with the last unit out of Ame. '+(X.rank<3?'You’re there to push. Nobody’s said so, but you’ve noticed.':'You’re there because somebody has to walk at the back.'))+
+        '\n\nThere are eleven carts with thirty wounded in them. In front walk Tsunade, Jiraiya and Orochimaru, side by side, each of them looking in a different direction.'+(M('turnipday|voices|thirtyyears')?'\n\n“Yours.” “YOURS.” “It was the weather.” You’d know those three voices anywhere.':'')+
+        (M('holdsstone')?'\n\nUnder your shirt there’s a green stone. It’s the only warm thing for miles.':''):
+      'You’re at home. The war’s nearly over, they say. They’ve been saying it since you could walk.\n\nThey need everybody at the hospital, even you. You’re allowed to carry water.'+(done(1)?' Tsunade went with the last carts. She ruffled your hair. “Ten ryō says it’ll be sunny,” she said.':'');},
+    begin:function(X){
+      X.f.pal=away(X)?friend():null;
+      X.say(away(X)?'The third cart has got a squeak. By now it’s in everybody’s dreams.'+(X.f.pal?' '+pal(X)+' is pushing it, and waves at you with one elbow.':''):'In the hospital a window box falls over. Somebody inside it says, “Oh, I do beg your pardon.”');},
+    over:function(){return false;},
+    actors:[
+      {id:TSU,n:'Tsunade',doing:function(X){return !away(X)?'On the road in Ame':X.t<3?'At the front, in a temper':X.t<6?'Shouting at something the size of a house':X.t<10?(X.f.frozen?'Standing there, looking at her hands':'Standing'):'By the fire, with her hands in her sleeves';}},
+      {id:JIR,n:'Jiraiya',doing:function(X){return !away(X)?'On the road in Ame':X.t<3?'Telling the wounded a story in which they all get home':X.t<6?'On top of a toad':X.t<10?'Standing, with one eye shut':'By the hut, taking his boots off';}},
+      {id:ORO,n:'Orochimaru',doing:function(X){return !away(X)?'On the road in Ame':X.t<3?'Counting something. He won’t say what':X.t<6?'Wherever the thing isn’t looking':X.t<10?'Standing, very straight':'At the edge of the light';}},
+      {id:HAN,n:function(X){return X.t<6?'Somebody on the ridge':'Hanzō';},look:function(X){return X.t<6?'':HAN;},doing:function(X){return !away(X)?'Nobody at home knows where he is':X.t<3?'Not a tree, now that you look at it':X.t<6?'Watching':X.f.ended?'Gone, up the road, on foot':X.t<10?'On the road. All of it':'Gone, up the road, on foot';}}],
+    tick:function(t,X){
+      var f=X.f;t++;
+      if(!away(X)){
+        if(t===2)X.say('It’s started raining here as well.');
+        if(t===5)X.say('Nobody’s heard anything from the cart road. That’s normal, they say. They’re saying it to everyone, without being asked.','bad');
+        if(t===9)X.say('The matron has the beds counted. Nobody says what for.');
+        return;}
+      if(t<=6)X.add('carts',4);
+      if(t===2)X.say('Far up on the ridge there’s a tree without any leaves. When you look again, it isn’t there.');
+      if(t===3){X.add('three',-5);X.say('A crow falls out of the sky, straight onto Hachi’s cart. Then another one. It isn’t the rain that’s got them.','bad');}
+      if(t===4){X.add('three',-8);X.say('The hill’s moving. It’s got eyes. IBUSE, somebody’s screaming, that’s IBUSE, that’s HIS!','bad');}
+      if(t===5)X.say(f.vinegar&&f.cloths?'Thirty wounded with vinegar rags on their faces are swearing like coachmen. It’s the finest sound in the world.':'The carts are coughing. First one, then all of them.',f.cloths?'good':'bad');
+      if(t===6){if(!f.team)X.add('three',-15);
+        X.say('The mist opens, as a curtain does. A man comes down the road with a mask over his mouth. The rain makes way for him.','bad');
+        X.say(f.sagara?'Commander Sagara’s at the last cart, swearing, with somebody else’s boots on.':'Commander Sagara has turned round, with nineteen others, so that the carts will get a little further. “I’m awake now,” he says.','bad');}
+      if(t===6&&lostPal(X)&&!f.palnear)X.say('The third cart’s rolling past you. Eek. Eek. Somebody else is pushing it. Where’s '+pal(X)+'?','bad');
+      if(t===7&&!f.shield&&!f.ended){f.frozen=1;X.add('three',-20);X.say('Jiraiya’s taken a blow that was meant for Tsunade. It isn’t deep. It bleeds all over her hands. She’s stopped moving.','bad');}
+      if(t===8&&!f.ended)X.say(X.m.three>=40?'They’re still standing. The three of them, back to back, and all three are talking at the same time.':'They’re still standing. Nobody could tell you how.');
+      if(t===10&&!f.ended){f.ended='three';X.say('“You’re still standing,” says the man in the mask at last. It’s nearly a question. “All right. Then live. When people ask, tell them it was Hanzō who let you go. And tell them what you are: the three from Konoha. The SANNIN.”');}
+      if(t===10&&X.m.carts>=60)X.say('Down at the river somebody’s singing. It’s Hachi. He’s got no voice at all. They’re across.','good');},
+
+    routes:[
+      {id:'three',i:'🌂',t:'Walk at the front with the three',place:'The old cart road',at:'road',from:0,to:3,why:function(X){return road(X);},stages:[
+        {who:JIR,x:function(X){return '“Say something to HER for me,” says Jiraiya to you. “Tell her that the ford is quicker.”\n\n“Tell HIM,” says Tsunade, one step further on, “that the ford is under water, and so is his brain.”\n\n“Perhaps you would inform them both,” says Orochimaru, “that I can hear them.”'+(boss()?'\n\nYou’re the Hokage. You’re being used as a letterbox.':'');},ch:[
+          {id:'turnip',free:1,t:'Take a turnip out of your bag. “Who’s got it?”',hide:function(){return !M('turnipday|turniprule|horrible|thirtyyears|voices');},ok:function(X){X.f.turnip=1;keep(X,15,2);THREE.forEach(function(i){X.relate(i,{friendship:6},'You had a turnip with you on the cart road in Ame.');});return 'All three stop dead.\n\n“You’ve been carrying that about with you,” says Tsunade. “For THREE DAYS.”\n\n“It’s nearly the day,” you say. Orochimaru holds out his hand first. He bites off a very small, neat piece. “I am glad,” he says, chewing, “that it is raining on all of us.” It’s true. It has to be. Those are the rules.';}},
+          {id:'letter',free:1,t:'Deliver it all, word for word, in their voices',ok:function(X){keep(X,8,1);return '“The ford is quicker,” you growl. “Your brain’s under water,” you snap. “I can HEAR you,” you breathe. There’s a silence. Then somebody on the first cart, with both legs in splints, starts to laugh, and it goes from cart to cart right to the back. “I don’t talk like that,” says Jiraiya. “You do,” say the other two, both at once. They look at each other in horror.';}},
+          {id:'bridge',free:1,t:'“And what about the drovers’ crossing? Below the hut?”',ok:function(X){X.f.crossing=1;X.add('carts',6);X.pts(1);return 'They look at the map. They look at you. “That’s a good idea,” says Tsunade. “That was MY good idea,” says Jiraiya, “I just hadn’t had it yet.” The carts turn left.';}}]},
+        {who:TSU,x:function(X){return 'On the fourth cart a bandage has come undone. It’s dripping onto the road.\n\nTsunade is standing next to it. She’s giving orders, loud and clear, all of them right. She’s doing it with her back to the cart.'+(M('secret')?'\n\nYou’re the only one who knows why.':M('toldthem')?'\n\nJiraiya has already looked round. So have you.':'\n\nIt strikes you as odd. She’s the best medic in the world, and she isn’t looking.');},ch:[
+          {id:'stand',t:'Step into the light. Do the bandage yourself',ok:function(X){X.f.shield=1;keep(X,10,4);X.relate(TSU,{trust:12},'You stood in front of her on the cart road.');return M('secret')?'You’re one second ahead of her, quite by accident. By now you’re very good at accidents. “Two fingers,” says the voice behind you. “Don’t look away.” When you’ve finished, something touches your back, just for a moment. It’s her forehead.':'“Two fingers,” says the voice behind you. “Higher. There. Don’t look away.” When you’ve finished and turn round, she’s holding on to the wheel. “Thanks,” says Tsunade. “Stay close to me today.” She doesn’t say why.';}},
+          {id:'jir',t:'Give Jiraiya a sign',ok:function(X){X.f.shield=1;X.f.jir=1;keep(X,8,3);X.relate(JIR,{trust:8},'You gave him a sign on the cart road.');return M('toldthem')?'He nods. He’s there at once, far too loud, with a story about a frog, and while he’s waving his arms about he ties the bandage behind his back. “Everybody thinks he’s an idiot,” says Tsunade very quietly. “It’s the best disguise I’ve ever seen.”':'He looks at Tsunade’s back. He stops joking. “How long has she been like that?” he asks. You don’t know. From then on he walks between her and the carts, and tells everyone that it’s because of the wind.';}},
+          {id:'ask',t:'“What’s the matter with you?”',ok:function(X){X.pts(1);X.relate(TSU,{trust:4});return '“It’s raining,” says Tsunade. She walks on, a bit too fast. On the way she puts her hands in her sleeves, one after the other, like somebody putting away two knives.';}}]}]},
+
+      {id:'carts',i:'🛒',t:'Go along the carts',place:'The end of the column',at:'road',from:0,to:4,why:function(X){return road(X);},stages:[
+        {who:['','Hachi'],x:function(X){return (done(5)?'“It’s YOU!” says the carter on the last cart. He’s got ears like two saucepan lids. “Tent Four! Look!” He stamps on the footboard with both feet. “I can do steps now! As many as I like!”':'The carter on the last cart has got ears like two saucepan lids. “Hachi,” he introduces himself. “Tent Four. I was dead. Then she came along.” He points to the front, at Tsunade, the way other people point to the sun.');},ch:[
+          {id:'ears',free:1,t:'“How did you come by those ears?”',ok:function(X){return '“From my mother,” says Hachi proudly. “She could hear the soup boiling two villages off.” He listens. His face changes a little. “Funny,” he says. “I can’t hear any birds.”';}},
+          {id:'steps',free:1,t:'“Show me how many steps you can do.”',ok:function(X){return 'He climbs down and does eleven, next to the ox, with his tongue between his teeth. Then he looks to the front to see if Tsunade was watching. She was. She’s holding up both thumbs behind her back, so that the other two won’t see.';}}]},
+        {who:['','Hachi'],x:function(X){return 'Hachi lowers his voice. The commander wants everything heavy thrown out, so that they’ll go faster. Hachi’s got a barrel under his blanket.\n\n“Vinegar,” he whispers. “I don’t like the water here.”';},ch:[
+          {id:'keepit',t:'Sit down on the barrel. “What barrel?”',ok:function(X){X.f.vinegar=1;X.f.hachi=1;X.pts(3);return 'Commander Sagara comes along the column. He looks at you. He looks at the barrel. '+(M('vinegar')||done(5)?'“Isn’t that …” he says. He was there, that Sunday. “I haven’t seen anything,” says Sagara. “I’m asleep.”':'“That’s a very round chair,” he says. He’s too tired for more.')+' Hachi’s ears are glowing with happiness.';}},
+          {id:'throw',t:'“Throw it out, Hachi. Your people weigh more.”',ok:function(X){cart(X,14,3);return 'He understands. He strokes the lid once. Then it rolls down the slope and bursts, and the whole valley smells of salad. The cart’s a good deal faster. Hachi drives on and doesn’t turn round.';}}]},
+        {who:['','Suzu'],x:function(X){return 'The runner’s name is Suzu. She’s twelve. She tells everybody twelve and a half.\n\nShe’s always thirty steps ahead, on every bend, round every corner, and comes back with her cheeks glowing. “ROAD’S CLEAR!” Every time she does it, you see Tsunade up at the front counting under her breath until she’s back.'+(done(6)||done(7)?'\n\nYou know what she’s counting. You know what she’s afraid she’ll hear.':'');},ch:[
+          {id:'look',t:'“You’ve got to look WHILE you’re running. Somebody once taught that to somebody.”',hide:function(){return !M('lookrunning');},ok:function(X){X.f.suzu=1;X.f.taught=1;X.pts(4);return 'She tries it out on the spot, and runs into a cow. “Who was it?” asks Suzu, rubbing her nose. “A boy on a stone nose,” you say. “He was twelve too.” She does it again. She does it all morning, with her head going round like an owl’s. Up at the front, somebody’s stopped counting.';}},
+          {id:'top',t:'“Up on the first cart. You can see further from there.”',ok:function(X){X.f.suzu=1;X.pts(3);return 'It’s a fine post. She’s got the best eyes in the unit and now she’s got a throne as well. Tsunade looks round once, and sees where the child is sitting. She doesn’t say anything. She pulls her own hat off, and throws it up to her.';}},
+          {id:'race',t:'Race her to the next bend',ok:function(X){cart(X,6,2);S.happiness=clamp((S.happiness||50)+3,0,100);return 'You lose. You lose by a long way. “TWELVE AND A HALF!” she’s shouting from the bend, with both fists in the air, and for a moment nobody on that road is tired.';}}]},
+        {when:function(X){return !!X.f.pal;},who:function(X){return [X.f.pal,pal(X)];},x:function(X){return pal(X)+' is pushing the third cart, the one with the squeak. “I’ve worked out what it’s saying,” you’re told. “Listen. Eek. Eek. That’s ‘sup-per’.”\n\nYou listen. It really is.\n\n“If anything happens,” says '+pal(X)+' after a while, looking straight ahead, “you’re not to do anything stupid. I mean stupid like last time.”';},ch:[
+          {id:'same',t:'“Same goes for you. Stay with this cart, whatever you hear.”',ok:function(X){X.f.palsafe=1;X.pts(3);X.relate(X.f.pal,{trust:8},'You told each other not to do anything stupid.');return '“Whatever I hear,” says '+pal(X)+'. You shake on it, with your left hands, because the right ones are pushing. Eek. Eek.';}},
+          {id:'both',t:'“Only if we do it together.”',ok:function(X){X.f.palnear=1;keep(X,10,3);X.relate(X.f.pal,{friendship:8},'You said: only if we do it together.');return pal(X)+' laughs. From then on you’re never more than ten steps apart. It’s a good feeling. Only later do you think that you were the one who said it.';}}]}]},
+
+      {id:'mist',i:'🐦',t:'Get the carts out of the valley',place:'The ditch by the road',at:'road',from:3,to:6,why:function(X){return road(X);},stages:[
+        {x:function(X){return 'It’s violet, and it smells of nothing at all. It’s creeping along the ditch, and where it’s been, the frogs have stopped.\n\n“Poison!” shouts Tsunade from the front. “Don’t breathe it in! Get them UP! Get them UP out of there!”\n\nThere are eleven carts with thirty people who can’t run.';},ch:[
+          {id:'cloths',t:'The vinegar! A rag for every mouth!',why:function(X){return X.f.vinegar?'':'The barrel’s been left behind';},ok:function(X){X.f.cloths=1;cart(X,26,6);return 'You tear up shirts, blankets, a flag. Hachi’s ladling it out like soup. Thirty men curse and weep and BREATHE. The violet stuff licks at the wheels and doesn’t get any further.\n\n“I said so,” says Hachi through his rag. “I’ve ALWAYS said so. Nobody ever listens to a man about water.”';}},
+          {id:'push',t:'Push. Up the hill, one after another',stat:'strength',dc:26,ok:function(X){cart(X,20,5);return 'You push the first one up. Then you run down again. You push the second one up. At the fourth you can’t feel your arms any more, and at the seventh you notice that there are people pushing next to you who’ve got only one leg.';},bad:function(X){cart(X,8,2);X.wound(10);return 'The fifth one rolls back. You throw yourself behind the wheel, and it holds, but you’ve had to breathe in. Everything’s violet at the edges. Somebody pulls you up by the collar and goes on pushing with your body in between.';}},
+          {id:'wall',t:'Pull up a wall of earth along the ditch',why:function(X){return X.skill('earth')?'':'You know no earth techniques';},ok:function(X){cart(X,24,5);return 'The road puts up its collar. The mist runs along the wall, feeling for a gap, like a blind man with a stick. You have to keep mending it with your fingers. But the carts are rolling.';}}]},
+        {x:function(X){return 'Now you can see where it’s coming from. The salamander’s lying across the valley like a landslide with a mouth. Each time it breathes out, everything goes violet.\n\nAnd down there in the ditch lies the hat. It’s Tsunade’s hat. '+(X.f.suzu?'The wind’s taken it. Suzu, the runner, is sitting on the first cart, holding on with both hands, and looking at you. She hasn’t run after it. She LOOKED first.':'Suzu, the runner, has been wearing it since this morning. She’s twelve. She’d run ahead to see whether the road was clear.');},ch:[
+          {id:'breath',t:'Count its breaths. Run in between',stat:'perception',dc:24,ok:function(X){var safe=X.f.suzu;X.f.breath=1;X.f.suzu=1;cart(X,18,6);return 'Out. Nine heartbeats. IN. When it breathes in, the air’s as clear as glass, for exactly as long as it takes to run forty steps. “It’s got to breathe in as well!” you shout. “It’s only an animal! NOW!”\n\n'+(safe?'Suzu does the counting, up on her cart, louder than a drum.':'You come back with the girl under your arm. She’s grey, but she’s swearing.')+' Three carts at a time. Now. Wait. Now.';},bad:function(X){var safe=X.f.suzu;X.f.suzu=1;X.wound(16);cart(X,5,3);return 'Nine heartbeats, you think. It’s eight. You get to the '+(safe?'last cart':'child')+' and the violet wave gets to you. You hold your breath until there are drums in your ears, and then a bit longer. Somebody drags you both out by the feet. Your lips stay blue until next day.';}},
+          {id:'girl',t:'Fetch what’s lying in the ditch, and don’t think about it',ok:function(X){var safe=X.f.suzu;X.f.suzu=1;X.pts(5);X.wound(14);return safe?'It’s a hat, and it’s a man. He fell off the ninth cart and nobody noticed. You throw him over your shoulder and put the hat on. Your lungs are on fire. “That’s MY hat,” says Tsunade as you go by. She’s crying a little. It’ll be the poison.':'There’s someone lying under it. You throw them over your shoulder, and the hat too, and run, with your lungs on fire. “Twelve and a half,” murmurs whoever’s hanging over your shoulder. “I know,” you say. “I KNOW. Keep your mouth shut.”';}},
+          {id:'go',t:'Get the carts away. The carts come first',ok:function(X){cart(X,16,3);return 'You do the sum. It’s a correct sum. Thirty on this side, a hat on the other. You push, and you don’t turn round, and the hat’s in front of your eyes the whole way.';}}]}]},
+
+      {id:'ibuse',i:'🐸',t:'Help the three against the thing in the valley',place:'The valley floor',at:'road',from:3,to:6,why:function(X){return road(X)||(near(X)?'':'“You’re with the carts!” Tsunade shouts at you. “GO!”');},stages:[
+        {who:JIR,x:function(X){return 'Jiraiya’s called a toad. Tsunade’s called a slug. Orochimaru’s called a snake. All three animals are as big as temples, and all three have come down on the same spot.\n\n“GET YOUR SNAKE OFF MY TOAD!”\n\n“Your toad is sitting on my snake.”\n\n“I’m so sorry,” says the slug, “but would somebody mind awfully moving their foot?”\n\nThe salamander’s watching. You’d swear that it’s never seen anything like it.';},ch:[
+          {id:'three',t:'“ONE AFTER THE OTHER! Toad! Slug! Snake!”',stat:'intelligence',dc:24,ok:function(X){X.f.team=1;keep(X,20,6);return 'It’s so quiet for a moment that you’re afraid of your own voice. Then the toad jumps, and the salamander looks up. The slug spits, and it shuts its eyes. And when it opens them again, there’s a snake round its neck.\n\n“That worked,” says Orochimaru. He’s genuinely astonished.\n\n“Because somebody SAID it,” says Tsunade. “Why does nobody ever say it?”';},bad:function(X){keep(X,6,2);X.wound(8);return '“WHO SAID SLUG?” All three jump at the same time. It’s quite a sight. The good thing is that a toad, a slug and a snake have landed on a salamander. The bad thing is that you were standing rather close.';}},
+          {id:'dark',t:'“It’s only a cellar! Who’s got the candle?”',hide:function(){return !done(3);},ok:function(X){X.f.team=1;keep(X,24,6);THREE.forEach(function(i){X.relate(i,{trust:6},'You reminded them of the cellar, in front of Ibuse.');});return 'All three heads come round.\n\n“He knows where the weight lies,” says Jiraiya slowly.\n\n“You prop up the corner,” says Orochimaru.\n\n“And I,” says Tsunade, and cracks her knuckles, “only hit the one stone.”\n\nYou’ve never seen anything like it. Nobody has. They’re like one animal with six hands. It lasts for eleven seconds. You’ll be telling people about it when you’re old.';}},
+          {id:'bait',t:'Run right past its nose',stat:'speed',dc:28,ok:function(X){X.f.team=1;keep(X,16,5);return 'It’s got a tongue. Nobody mentioned that. You run as you’ve never run before, and behind you it goes SMACK, and SMACK, and on the third time the tongue gets hold of a toad’s foot. The toad takes it very personally.';},bad:function(X){keep(X,6,2);X.wound(18);return 'It’s got a tongue. You find that out when you’re already hanging upside down. Then a fist comes along. You land in the mud, covered in slime from head to foot, and Tsunade picks you up by the belt. “CARTS,” she says. “Or behind me. Choose.”';}}]},
+        {who:TSU,x:function(X){return 'The salamander dives. Where it was, there’s only churned-up mud, and a boulder as big as a house that’s started to roll. Towards the road. Towards the ninth cart.\n\nTsunade’s already there. She lifts her fist, and doesn’t strike. Behind the stone there’s a cart with four people in it.\n\n“I can’t see them,” she says. “I can’t see where they ARE!”';},ch:[
+          {id:'bell',t:'Stand on the other side, right up against the stone. “HERE! DING!”',hide:function(){return !M('stoodthere|pumpkin|stopped|onlytheend|thinkbell|holdon|ladybird');},ok:function(X){X.f.team=1;X.f.bell=1;keep(X,14,3);cart(X,12,4);X.relate(TSU,{friendship:12,trust:14},'You went “ding” behind a boulder in Ame.');return 'You feel the cold stone against your back. You hear her breathe in.\n\n“DING!” you shout. You don’t know what else to say. “DING! DING!”\n\nHalf the boulder sinks down to the left. The other half sinks to the right, like a door. In the middle stand you, a cart, and four people with their mouths open.\n\n“Not a scratch,” whispers Tsunade. She’s laughing. She’s got tears running down her face. “The bell never even rang!”';}},
+          {id:'cart',t:'Pull the cart away!',stat:'strength',dc:26,ok:function(X){cart(X,14,4);return 'You haven’t got the strength for that. You do it all the same. The boulder goes past behind you, and it takes your hood with it.';},bad:function(X){cart(X,4,2);X.wound(14);return 'You get the people out. The cart’s gone. One of the wounded looks at the splinters for a while. “It squeaked anyway,” he says.';}},
+          {id:'call',t:'“Two steps to the LEFT of the middle! Hit it!”',ok:function(X){keep(X,8,4);return 'She doesn’t ask how you know. She hits it. It rains gravel. When the dust’s settled, she’s standing there and still has her eyes shut. “Anybody?” she asks. “All four,” you say. She opens them one at a time.';}}]}]},
+
+      {id:'river',i:'🌊',t:'Get the carts across the river',place:'The drovers’ crossing',at:'river',from:6,to:10,why:function(X){return road(X);},stages:[
+        {who:['','Hachi'],x:function(X){return 'The river’s as brown as tea, and as wide as a village square. Yesterday, there was a bridge here.\n\n'+(X.f.hachi?'“I’ll go in front,” says Hachi. “She’s a good ox. She can swim. I can’t, but SHE can.”':'Hachi’s standing up to his knees in the water and has got the rope round his belly. His lips are blue. The vinegar was thrown out this morning. It weighed too much.')+'\n\nBehind you there’s a noise that isn’t thunder. The three are back there. Nobody’s talking about it.';},ch:[
+          {id:'rope',t:'Take the rope across',stat:'strength',dc:28,ok:function(X){X.f.across=1;X.f.hachi=1;cart(X,30,6);return 'The water’s got hands. You go under twice. Then there’s a root, and round it goes, and on the other bank you pull until the rope’s singing. The ox comes first. She’s got an expression as if she’d never been asked. Behind her come the carts, bobbing like ducks.';},bad:function(X){X.f.hachi=1;cart(X,14,3);X.wound(14);return 'You go under. Something enormous gets hold of your sleeve with its teeth. It’s the ox. She drags you over to the other side like a wet sack, and then she looks at you. You tie the rope to her. It was her idea.';}},
+          {id:'chain',t:'“Everybody who can stand! Hold hands!”',ok:function(X){X.f.hachi=1;cart(X,M('mudline')?28:20,5);return (M('mudline')?'It’s Tent Four that goes in first. They lay down in the mud with you once, beside a line that nobody could cross. “We know how this goes,” says the big man with the spoon. ':'They look at the river. They look at each other. Then a man with a bandage over both eyes says, “Somebody’ll have to tell me where it is.” ')+'And then there’s a chain of people right across the water, with splints and slings and crutches, and the ones who can’t walk are passed along from hand to hand like buckets at a fire.';}},
+          {id:'slab',t:'Raise the riverbed',why:function(X){return X.skill('earth')?'':'You know no earth techniques';},ok:function(X){X.f.hachi=1;cart(X,30,6);return 'A back comes up out of the water, brown and broad, like a whale that’s doing you a favour. “Quick,” you say through your teeth. “It’s ticklish.”';}}]},
+        {who:['','Hachi'],x:function(X){return 'You’re counting. You’re short of some.\n\nCommander Sagara’s still up there with his nineteen, so that nobody will come after you.'+(X.f.suzu?'':' And nobody’s seen Suzu since the birds fell.')+(X.f.pal&&!X.f.palsafe?' And the third cart’s come across without '+pal(X)+'. Eek, it goes. Eek.':X.f.pal?' '+pal(X)+' is standing beside the third cart, soaked to the skin, with one hand on it. Whatever anyone heard.':'');},ch:[
+          {id:'back',t:'Go back. Get them ALL',stat:'speed',dc:function(X){return X.f.breath?22:32;},ok:function(X){X.f.sagara=1;X.f.suzu=1;X.f.palsafe=1;X.pts(9);X.wound(10);return 'You run up the road that everybody else has just run down. '+(X.f.breath?'Out, nine heartbeats, IN: you know how to run here. ':'')+'You find them behind an overturned cart.\n\n“That’s an order,” says Sagara. “Leave us here.”\n\n“You’re asleep,” you say. “You haven’t seen anything.” He looks at you. He begins to laugh, and he can’t stop, and that’s how you bring them down, twenty people, holding each other up and roaring with laughter, with death behind them on the hill, quite confused.';},bad:function(X){if(lostPal(X))X.f.palsafe=1;else X.f.suzu=1;X.pts(5);X.wound(22);return 'You get as far as the overturned cart. You can carry one person. One.\n\nSagara pushes them into your arms before you can start to choose. “Quick,” he says. “I’m wide awake.” Then he turns round. You run. You hear him giving orders for quite a long time. They’re good orders.';}},
+          {id:'shout',t:'Stay at the rope. Shout, until they’ve got a direction',ok:function(X){X.f.palsafe=1;X.pts(4);return 'You shout until there isn’t anything left of your voice. Then the wounded shout. Then Hachi sings. They come out of the mist one by one, following it: '+(X.f.pal?pal(X)+' first, and then ':'')+'two men, and a third. Not twenty. You go on shouting anyway.';}},
+          {id:'cut',t:'Cut the rope, before anyone else gets across',ok:function(X){cart(X,16,2);return 'It’s right. Thirty people are safe. The rope whips over the water and is gone. Nobody says anything to you. Hachi puts a blanket round your shoulders. He puts it on very carefully.';}}]}]},
+
+      {id:'hanzo',i:'🦎',t:'Stand beside them',place:'The middle of the road',at:'road',from:6,to:10,why:function(X){return road(X)||(near(X)?'':'You get within thirty steps. Your knees simply won’t go any further. It isn’t cowardice. It’s him.');},stages:[
+        {who:HAN,x:function(X){return '“I’m looking for whoever’s in charge,” says Hanzō of the Salamander.\n\nHis voice comes through the mask, quite tired and quite polite. The rain’s running off his cloak. Behind him, there’s nobody left standing.\n\nThree people from Konoha and you are standing in front of him in the mud.'+(boss()?' “I’m in charge,” you say. He looks at your hat. “They send the Hokage,” he says. “For thirty wounded.” He’s silent for a bit. “I used to do that.”':' “Me,” say Tsunade, Jiraiya and Orochimaru at the same time.');},ch:[
+          {id:'tired',free:1,t:'“When did you last sleep?”',ok:function(X){X.f.soft=(X.f.soft||0)+1;X.relate(HAN,{respect:8},'You asked him when he had last slept.');return 'It’s a stupid question. It’s simply the first thing you thought when you saw him.\n\nHe’s about to raise the blade. He doesn’t.\n\n“When I still knew who was standing behind me,” says Hanzō.';}},
+          {id:'whose',free:1,t:'“This is your country. Why does it look like this?”',ok:function(X){X.f.soft=(X.f.soft||0)+1;X.relate(HAN,{respect:5});return '“Because you’re all walking through it,” he says. “Konoha from there. Suna from there. Iwa from there. You always say, ‘Only this once.’” He points with his blade at a field. There’s a stove standing in it. There isn’t a house. “There was a baker there. I liked his bread.”';}},
+          {id:'joke',free:1,t:'“One of you say something. I’ve run out.”',ok:function(X){keep(X,8,1);return '“His mask’s on crooked,” whispers Jiraiya. “It is NOT,” says Hanzō of the Salamander, and his hand goes up to it. All four of you see it. Nobody’s able to laugh. But something in your knees comes back.';}}]},
+        {who:HAN,x:function(X){return 'Then he moves, and it’s as if the rain itself had an edge.\n\n'+(X.f.shield?'Jiraiya goes down on one knee. It’s bleeding, all over his sleeve. You’re already standing in between. Tsunade sees your back, and nothing else. She stays on her feet.':'Jiraiya’s bleeding. Tsunade’s got it on her hands. She’s looking at them as if they belonged to somebody else, and Hanzō can see it. He’s got eyes for that kind of thing.')+'\n\nOrochimaru has stopped calculating. That’s the worst of it. He’s got to the end of the sum.';},ch:[
+          {id:'fight',excl:'way',t:'Attack',fight:{name:'Hanzō',cid:HAN,tier:'S',adj:3,lv:78,title:'🦎 Hanzō of the Salamander'},ok:function(X){X.f.ended='four';X.pts(12);keep(X,10,0);X.relate(HAN,{respect:30},'You made him take a step back in the rain.');return 'Nobody’s ever going to believe you. You don’t win. Nobody wins against him. But there’s a moment when the four of you are everywhere at once, and Hanzō of the Salamander takes a step back.\n\nOne step. He looks at his foot. He looks at it as you’d look at a dog that’s suddenly begun to speak.\n\n“Four,” he says. “I was going to say three.”';},bad:function(X){X.wound(28);X.pts(5);X.relate(HAN,{respect:12},'You attacked him in the rain, and got up again.');return 'You see the blade, and you see that it’s going to be too late, and then you’re lying in the mud with your mouth full of rain.\n\nYou get up. You don’t know why. It’s just that the other three are standing.';}},
+          {id:'bet',excl:'way',t:'“TSUNADE! BET!”',hide:function(){return !done(8);},stat:'willpower',dc:function(X){return 40-(X.f.soft||0)*5-(X.f.shield?6:0)-(X.f.turnip?4:0)-(M('againstme|betwrong')?6:0)-(X.m.three>=60?6:0);},ok:function(X){X.f.ended='mask';X.f.bet=1;X.pts(12);X.relate(TSU,{friendship:20,trust:20},'You shouted “BET!” in front of Hanzō.');X.relate(HAN,{respect:18},'You made him laugh, once.');
+            return 'She doesn’t understand. And then she does. You can see it going up her face like a sunrise.\n\nTsunade steps forward, past the blade. She puts her hand in your pocket and takes out ten ryō. She slaps them into the hand of Hanzō of the Salamander.\n\n“TEN RYŌ,” she bellows, “SAYS THAT YOU’LL KILL US ALL!”\n\nIt’s very quiet.\n\n“What’s she doing?” asks Hanzō.\n\n“She always loses,” you say. “Every bet. All her life. Ask anyone.” “It is statistically remarkable,” says Orochimaru. “She lost to a horse,” says Jiraiya, from below.\n\nHanzō looks at the coins in his hand. A sound comes out of the mask. It’s rusty. It takes you all a moment to realise what it is. He’s got to hold on to his own blade, he’s laughing so hard.';},
+            bad:function(X){X.pts(4);X.wound(10);return '“What?” says Tsunade. “NOW?” And the blade comes down, and you all jump. “Later,” she pants, somewhere beside you, “later, all right, I’ll bet whatever you like, but LATER!” It was a good idea. You’ll always think that. It just needed one more second.';}},
+          {id:'stand',excl:'way',t:'Stay on your feet. Just that',stat:'willpower',dc:24,ok:function(X){X.f.stood=1;keep(X,20,7);return 'He knocks you down. You get up. He knocks Jiraiya down. You pull him up. He knocks Orochimaru down, and it’s Tsunade’s hand that comes out of the rain, and Orochimaru looks at it before he takes it.\n\nAfter the seventh time Hanzō stops. He’s breathing hard. “Why do you keep DOING that?” he asks. He honestly wants to know.';},bad:function(X){X.f.stood=1;X.wound(18);keep(X,8,4);return 'The third time, your legs simply won’t. Then there’s a shoulder under your left arm, and another one under your right. “Nobody said you had to do it ALONE,” says Tsunade.';}}]},
+        {who:HAN,x:function(X){return (X.f.ended==='mask'?'He’s stopped laughing. He weighs the ten ryō in his hand.':X.f.ended==='four'?'The blade’s pointing at the ground.':'He’s stopped. The blade’s still up. He looks at you, one after another, the way you look for a word that you used to know.')+
+            '\n\n“I believed in something once,” he says. “I was going to end it. All of it. I thought: if I’m strong enough, they’ll have to stop.” The rain’s drumming on his mask. “I’m strong enough. Look about you.”';},ch:[
+          {id:'mask',t:'“Take the mask off. Just for one breath.”',why:function(X){return (X.f.soft||0)>0?'':'You haven’t said one word to him so far';},ok:function(X){X.f.face=1;X.pts(5);X.relate(HAN,{friendship:10,respect:10},'You asked him to take off his mask.');return 'Nobody’s ever asked him that. You hold your breath. All four of you do.\n\nHe lifts his hand to the strap. He turns his face away as he does it, up into the rain, and takes one breath, only one. You see a grey beard and a chin with a scar on it. He looks like somebody’s father.\n\n“It smells of wet grass,” says Hanzō. Then he puts it on again, and it clicks.';}},
+          {id:'names',t:'“They’ve got names. Do you want to hear them?”',ok:function(X){X.f.names=1;X.pts(4);X.relate(HAN,{respect:8},'You told him their names.');return '“Tsunade,” you say. “She loses every bet. Jiraiya. He wants to write a book in which they all get home. Orochimaru. He’d like to have enough time.”\n\nHanzō says all three names over to himself, slowly. “I’ll remember those,” he says. “I’ve stopped asking, you know. It makes it easier. It doesn’t make it better.”';}},
+          {id:'baker',t:'“Then stop being strong. Bake bread.”',ok:function(X){X.f.bread=1;X.pts(3);X.relate(HAN,{friendship:6},'You told him to bake bread.');return '“Bread,” says Hanzō of the Salamander.\n\nHe looks across at the stove in the field. He looks at it for so long that Jiraiya starts to sway. “I wouldn’t know how to begin,” he says. You think that it’s the saddest thing that anyone’s said today.';}}]}]},
+
+      {id:'hut',i:'🥖',t:'See who’s in the hut',place:'The hut by the crossing',at:'fire',from:10,to:12,why:function(X){return road(X)||(kids(X)?'':'There’s nobody in the hut.');},stages:[
+        {who:YAH,x:function(X){return 'Three children come out from under the table. The one in front has orange hair and a stick. He’s six. Behind him there’s a girl with a paper flower, and behind her there’s a boy who only consists of hair.\n\n“Are you shinobi?” asks the one with the stick. “Then you owe us a house.”\n\nJiraiya’s got one eye shut and can hardly stand. He looks at them for a long time.\n\n“It would be kinder to end it quickly,” says Orochimaru from the door. He says it quite softly. He means it. That’s what’s so awful.';},ch:[
+          {id:'bread',t:'Divide your bread into three',ok:function(X){X.pts(3);[YAH,KON,NAG].forEach(function(i){X.relate(i,{friendship:15},'You shared your bread with them after the battle.');});return 'The girl breaks hers in half and gives it back to you. “You haven’t got any,” she says. It turns out later that the wrapping paper’s missing as well. She’s made you a flower out of it.';}},
+          {id:'oro',t:'“Nobody ended it quickly for YOU just now, Orochimaru.”',ok:function(X){X.f.orohut=1;X.pts(4);X.relate(ORO,{trust:8,respect:8},'You reminded him that he had been let live as well.');return 'He opens his mouth. He shuts it again. He looks at the boy with the hair, and the boy looks at him, with both eyes, and doesn’t look away.\n\n“No,” says Orochimaru after a while. “That is so.” Then he goes out into the rain, although it isn’t raining any more.';}},
+          {id:'jir',t:'Look at Jiraiya. You already know',ok:function(X){X.f.stays=1;X.pts(3);X.relate(JIR,{friendship:12},'You knew before he did that he would stay with the three children.');return '“Only until they can catch a fish,” says Jiraiya. He’s already taking his boots off. “They all get home at the end,” you say. “Even the stupid ones,” says Jiraiya. He says it to the boy with the stick, who kicks his shin.';}}]}]},
+
+      {id:'fire',i:'🔥',t:'Sit down by the fire',place:'The fire by the crossing',at:'fire',from:9,to:12,why:function(X){return road(X)||(X.t<10&&!X.f.ended?'Nobody’s lit a fire yet.':'');},stages:[
+        {who:ORO,x:function(X){return '“Sannin,” somebody says by the carts. Then somebody else. It’s going round. By tomorrow the whole world will know it.\n\nThe fire’s big enough for all of them. They’re sitting as far apart as it lets them: Tsunade with her hands in her sleeves, Jiraiya over by the hut. Orochimaru’s the only one who’s standing.\n\n“He could have killed me,” he says to you. “He looked at me and thought about it, and he decided not to. As one decides about a dish.” He turns his hand over in the light. “I shall never again be in a position where somebody else decides that.”';},ch:[
+          {id:'thirty',t:'“And who was standing to the left and right of you?”',ok:function(X){X.pts(3);X.relate(ORO,{friendship:10,trust:6},'You asked him who had been standing beside him.');return 'He says nothing. He looks across the fire at the other two.\n\n“That,” says Orochimaru slowly, “is also something that one can lose.” He sits down after all. Not close. But on this side.';}},
+          {id:'turn',t:'Pass him what’s left of the turnip',hide:function(X){return !X.f.turnip;},ok:function(X){X.f.oroturnip=1;X.pts(4);X.relate(ORO,{friendship:16,trust:10},'You passed him the last of the turnip.');return 'He holds it. The rule’s still in force. He bites.\n\n“I was afraid,” says Orochimaru.\n\nHe’s never said that to anybody, before or since. He wraps up the rest in a handkerchief and puts it in his pocket. “For next year,” he says.';}},
+          {id:'let',t:'Leave him in peace',ok:function(X){X.pts(1);return 'You nod. He nods. He goes on standing at the edge of the light, exactly where it stops. You think: he’s not looking into the dark. He’s listening to it.';}}]},
+        {who:TSU,x:function(X){return 'Tsunade moves over a bit, so that there’s room on the log. She doesn’t say anything for a long time.\n\n'+(X.f.frozen?'“I stood there,” she says. “I just STOOD there. He was bleeding, and I looked at my hands.” She takes them out of her sleeves. She’s washed them so often that they’re raw. “Now everybody’s seen it. And they’re calling me a legend.”':'“You stood in front of me,” she says. “All day long. Nobody noticed.” She takes her hands out of her sleeves and looks at them. “But I noticed. I can’t do it any more. They’re calling me a legend, and I can’t look at a nosebleed.”')+
+            (M('holdsstone')?'\n\nThen she looks at your collar. “Have you still got it?”':'');},ch:[
+          {id:'stone',t:'Take out the green stone. “You bet I’d lose it.”',hide:function(){return !M('holdsstone');},ok:function(X){X.f.stone=1;X.pts(5);X.relate(TSU,{friendship:18,trust:18},'You still had the necklace after Hanzō.');return 'It swings between you in the firelight. Three people have worn it. You’re the first who’s ever brought it back.\n\nShe doesn’t take it. She puts her hand round it, and round your hand, and holds on.\n\n“Lost again,” says Tsunade. She’s laughing and sobbing at once. “Oh, thank God. I’ve lost AGAIN.”\n\n“That makes twenty,” you say.';}},
+          {id:'note',t:'Give her Dan’s note',hide:function(){return !M('dansnote');},ok:function(X){X.f.note=1;X.pts(5);X.relate(TSU,{friendship:16,trust:20},'You gave her Dan’s last note by the fire.');return 'It’s dry. It’s the only thing on you that is.\n\n“It was a very good bet,” she reads. “I would make it again.”\n\nShe reads it out twice. The second time she does his voice, those terribly good manners. Then she folds it up as small as it’ll go. “You’ve been carrying that all this time,” says Tsunade. “You were waiting till I could.” She leans against you, with all her weight. “I can’t. But I’m glad you didn’t wait any longer.”';}},
+          {id:'debt',t:'“You still owe me ten ryō.”',ok:function(X){X.f.owes=1;X.pts(3);X.relate(TSU,{friendship:12,trust:8},'You reminded her of ten ryō after Hanzō.');return X.f.bet?'“I PAID them!” “You paid HANZŌ,” you say. “Out of MY pocket.” She thinks about it. You can see her lips moving. “Then that’s twenty,” says Tsunade, and it nearly makes her fall off the log laughing. Jiraiya looks across. He’s smiling. He doesn’t come over.':
+            debt()?'She stares at you. Then she laughs. It hurts her somewhere, and she goes on all the same. “After all that,” she says. “Ten RYŌ.” “With interest it’s eleven.” She wipes her nose on your sleeve. “Don’t ever let me pay you,” says Tsunade. “Do you hear?”':'“I don’t owe you anything,” she says, “I hardly KNOW you.” “You bet me this morning that it would stop raining by noon.” She looks up. It’s evening. It’s only just stopped. “Damn,” says Tsunade, and the corner of her mouth twitches. “Then I do.”';}},
+          {id:'hands',t:'Take her hands and hold them near the fire',ok:function(X){X.pts(3);X.relate(TSU,{friendship:10,trust:14},'You warmed her hands after Hanzō.');return pair()?'You blow on them, one after the other. She watches you do it. “You’ve married a broken medic,” she says. “I’ve married a terrible gambler,” you say. “The rest I hadn’t noticed.” She puts her head down on your shoulder, and it stays there until the fire’s gone out.':'They’re ice cold. After a time they aren’t any more. “They’re perfectly good hands,” you say. “They just don’t want to be alone with it.” She doesn’t answer. But she leaves them there until the fire’s gone out.';}}]}]},
+
+      /* ---- those who stayed at home ---- */
+      {id:'slug',i:'🐌',t:'See who’s in the window box',place:'The hospital, second floor',at:'hosp',from:0,to:5,why:function(X){return home(X);},stages:[
+        {who:['','Katsuyu'],x:function(X){return 'It’s a slug. It’s as big as your thumb, white with blue stripes, and it’s sitting among the parsley.\n\n“Good morning,” it says. “Please don’t scream. The matron screamed. I’m Katsuyu. Well, a very small part of me. The rest of me’s in Ame with Lady Tsunade.” It pulls in one eye, embarrassed. “We’re all connected, you see. I’d only like to ask whether anyone has a moment.”';},ch:[
+          {id:'hello',free:1,t:'“Hello. Would you like some parsley?”',ok:function(X){X.f.kind=1;return '“Oh, how KIND,” says the slug. It eats a leaf, with great concentration, and somewhere in Ame a slug as big as a temple sighs with pleasure, and three people there turn round and stare at it.';}},
+          {id:'tsu',free:1,t:'“What’s she doing? Is she all right?”',ok:function(X){X.f.kind=1;return 'The slug listens. “She’s quarrelling,” it says. “About a ford.” It listens again. “She’s winning. No. No, she isn’t.” You let out a breath that you hadn’t noticed you were holding.';}},
+          {id:'scream',free:1,t:'Scream, just a little',ok:function(X){return '“Quite all right,” says the slug. “Take your time.” When you’ve finished, it’s still there. It’s offering you a leaf.';}}]},
+        {who:['','Katsuyu'],x:function(X){return 'Suddenly it curls up. “Oh,” says Katsuyu. “Oh dear. That’s not nice at all. It’s violet, and I’ve got rather a lot of it in me.”\n\nIts little voice is trembling. “The birds are falling down. Thirty people are coughing. Lady Tsunade’s asking … she’s shouting, I’m afraid … whether anybody here knows what helps against salamander poison. Quickly, if it isn’t too much trouble.”';},ch:[
+          {id:'four',t:'“VINEGAR! Ask the man with the ears! Tent Four!”',hide:function(){return !done(5);},ok:function(X){X.f.cure=1;X.pts(6);return '“The man with the ears,” the slug repeats obediently. It’s quiet. You bite your nails.\n\n“He’s got a barrel of it,” says Katsuyu. “He’d been told to throw it away. He says to tell you … oh, he’s crying … he says to tell you that he’s ALWAYS said so.”';}},
+          {id:'old',t:'Run through the wards. Ask EVERYBODY',stat:'speed',dc:12,ok:function(X){X.f.cure=1;X.pts(6);return 'You run up three flights of stairs shouting “SALAMANDER!”. In Ward Six an old man sits up who hasn’t spoken for a month. “Vinegar,” he says. “We put it on our scarves. In my war.” You’re already on your way down. Behind you, he’s telling the whole ward about his war, and he doesn’t stop until supper.';},bad:function(X){X.f.cure=X.f.kind?1:0;X.pts(3);return 'You fall down the stairs with the answer in your mouth. “VIN,” you shout, with a bleeding knee, “EGAR!” '+(X.f.kind?'“Did you say vinegar?” asks a tiny voice from your pocket. It had climbed in, to be on the safe side. “That was very clear, dear. Thank you.”':'When you get to the window box, the slug’s rolled up. It takes a long time before it hears you.');}},
+          {id:'book',t:'Look in her books. The ones with soup stains',stat:'intelligence',dc:14,ok:function(X){X.f.cure=1;X.pts(6);return 'Her handwriting looks as if she’d been hitting the paper. But in the margin of page ninety, there’s a drawing of a man with enormous ears, and next to it: HE’S RIGHT!!! VINEGAR!!! You hold the page up to the slug. “I’m so sorry,” it says, “I can’t read.” So you read it out, in her voice.';},bad:function(X){X.pts(2);return 'You can’t read a word of it. Is that an S? Is that soup? You read out everything that might be a word, and the slug passes it all on, very politely. In Ame, somebody shouts, “SOUP?!”';}}]}]},
+
+      {id:'gate',i:'🐂',t:'Get somebody to go and meet them',place:'The main street',at:'street',from:3,to:9,why:function(X){return home(X);},stages:[
+        {who:function(X){return X.up(HIR)?HIR:null;},x:function(X){return (X.up(HIR)?'Hiruzen Sarutobi’s standing in the street with a pipe that’s gone out. They were his pupils, all three of them. He’s sent them out himself.\n\n“There’s nobody left whom I could send,” he says. He isn’t saying it to you. “They’re all at the front, or in bed.”':'“There’s nobody left to send,” they’re saying at the tower. “They’re all at the front, or in bed.” They’ve said it so often that it sounds like a rhyme.')+'\n\nAcross the road a baker’s loading his handcart. Behind him there’s a tinker, and a woman with a donkey.';},ch:[
+          {id:'street',t:'“And what about THEM?”',ok:function(X){X.f.relief=1;X.pts(6);if(X.up(HIR))X.relate(HIR,{respect:10},'You pointed at a baker.');return 'He looks at the baker. The baker looks round to see who’s behind him.\n\n“I’ve only got a handcart,” says the baker.\n\n“They’ve got wounded who can’t walk,” you say. “YOU’VE got wheels.”\n\nWithin the hour everything with wheels has set out: bakers, tinkers, the donkey, two prams and a hearse. “I’ve never driven anybody BACK before,” says the undertaker. He’s quite excited.';}},
+          {id:'alone',t:'Set off by yourself, with a wheelbarrow',ok:function(X){X.f.relief=1;X.pts(5);return 'You’ve got as far as the bridge when you hear somebody behind you. It’s the baker, with his handcart. “You’ve forgotten the bread,” he says. Behind him there’s the tinker. At the border stone you turn round and count, and stop at sixty.';}},
+          {id:'wait',t:'Sit down on the kerb and wait with the others',ok:function(X){X.pts(1);return 'There are a lot of people sitting there. Someone’s knitting. It’s a very long scarf. “When did you start it?” you ask. “This morning,” she says.';}}]}]},
+
+      {id:'beds',i:'🛏️',t:'Look for beds',place:'The hospital yard',at:'hosp',from:6,to:12,why:function(X){return home(X);},stages:[
+        {x:'“If they come,” says the matron. “IF they come. There are thirty of them. I’ve got four beds.” She’s got her sleeves rolled up, and she’s furious, the way people are when they’d rather be crying.\n\nIt’s getting dark. You’re standing in the yard, and there’s a mattress in every window all along the street.',ch:[
+          {id:'yours',t:'Fetch your own bed',ok:function(X){X.f.beds=1;X.pts(5);return 'You can’t get it round the corner of the stairs. So you go on pushing, and shouting, until the neighbours come out to see. One of them picks up the other end. He looks at the bed. He looks at the hospital. He puts it down again and goes to fetch his own.\n\nBy nightfall there’s a whole street of beds, in the open air, all of them different, with quilts and hot bottles, and one with a teddy bear in it.';}},
+          {id:'ring',t:'Ring at every door',ok:function(X){X.f.beds=1;X.pts(5);return '“Have you got a bed?” you ask. “Yes,” they say. “We need it,” you say. It’s quite simple. You wonder why nobody does it more often. At the last house, there’s an old couple standing in the doorway with their double bed already between them. “We heard you coming,” she says. “From about number nine.”';}},
+          {id:'sit',t:'Bring the matron a chair',ok:function(X){X.pts(2);return '“I can’t sit down,” she says. She sits down. She cries for exactly one minute. Then she gets up, and hangs the sheets straight on the four beds she’s got, with corners as sharp as knives.';}}]},
+        {x:function(X){return 'You sleep on the hospital steps, one night, two nights, three. On the third something wakes you.\n\nEek. It’s a long way off. Eek. Eek.';},ch:[
+          {id:'run',t:'Run towards it, in your socks',ok:function(X){X.pts(3);X.f.met=1;return 'It’s a cart with a wheel that squeaks. A man with enormous ears is walking in front of it. “Is this Konoha?” he asks. “YES!” you shout. “That’s good,” says the man. He sits down in the road, just like that, and pats the ground, as you’d pat a horse.';}},
+          {id:'wake',t:'Wake EVERYBODY',ok:function(X){X.pts(3);X.f.met=1;return '“THEY’RE HERE!” Every window lights up, from the bottom of the street to the top, one after another. It looks as if somebody were running along it with a match.';}}]}]}
+    ],
+
+    resolve:function(X){
+      var f=X.f,T=[],at=away(X),id,all;
+      if(at){
+        id=f.ended==='mask'?'mask':f.ended==='four'?'four':X.m.carts>=60?'carts':'three';
+        if(id==='mask'){f.hachi=f.suzu=f.sagara=f.palsafe=1;}
+        else if(X.m.carts>=60){f.hachi=1;if(f.palsafe!==1&&!f.palnear)f.palsafe=1;}
+      }else id=f.cure&&f.relief&&f.beds?'carts':'three';
+      all=at?id==='mask'||X.m.carts>=60:id==='carts';
+      fact('played',true);fact('home',!at);fact('end',id);fact('bet',!!f.bet);fact('frozen',at?!!f.frozen:true);fact('face',!!f.face);fact('suzu',at?!!f.suzu:id==='carts');fact('hachi',at?!!f.hachi:id==='carts'||!!f.met);
+      fact('turnip',!!(f.turnip||done(3)));fact('stone',!!f.stone);
+      if(WLEDGER.ensure(S).flags['world.tsunade_stays']==null)WLEDGER.setFlag('world.tsunade_stays',false); // the breakfast decides it
+      stS();S.arc.done.hanzo=50;if(id==='four')S.arc.f.beatHanzo=1;
+      T.push(id==='mask'?'🌧️ “I’ll have to keep these,” says Hanzō of the Salamander, and closes his hand round ten ryō. “She’s lost.” He steps off the road and holds the mist back with one arm, like a man holding a door open. “Three of you were still standing before you opened your mouths,” he says. “They’ll call you the Sannin. And YOU,” he says to you, “are the one who does the talking.” Commander Sagara and his nineteen are lying in the ditch, stiff as boards and very cross. “It wears off,” says Hanzō. The whole unit goes past him, on foot, on wheels and over shoulders, on tiptoe.':
+        id==='four'?'🌧️ “Four from Konoha,” says Hanzō of the Salamander. “Go home. Tell them that I let you go.” The world only ever remembers three of them, because three makes a better song. But in Ame, they still count up to four.':
+        at?'🌧️ Hanzō of the Salamander let them live, because they were still standing. By the evening Tsunade, Jiraiya and Orochimaru have got a name that they’ll never be rid of: the Sannin.':
+        '🌧️ They hear it at the gate before the carts are even in sight: Hanzō of the Salamander had them in front of him, Tsunade, Jiraiya and Orochimaru, and he let them live, because they were still standing. He calls them the Sannin.');
+      if(at){
+        T.push(all?'🛒 Eleven carts come home. The third one can be heard from a long way off. When they stop at the gate, thirty people are lying in them, and all thirty want to get out by themselves.':'🛒 Four carts come home out of eleven. The people at the gate count them. Then they stay where they are, and go on looking at the road.');
+        T.push(f.hachi?'👂 Hachi lives to be a very old man. He opens a shop. It only sells vinegar. '+(done(5)?'Over the door hangs a crooked board: ONE MORE STEP.':'Nobody understands how he makes a living, but everybody goes there.'):'👂 Hachi the carter stayed in the river. He’d got the rope across. '+(done(5)?'“He could do steps,” says Tsunade. “As many as he liked.”':'They found his cap.'));
+        T.push(f.suzu?'🏃 Suzu turns thirteen in the spring. '+(f.taught?'She still looks round while she’s running. She teaches it to everyone who’s smaller than she is.':'Tsunade’s baked a cake with four layers. She doesn’t say why four.'):'🏃 Suzu had run ahead. Tsunade carries the hat home herself. She doesn’t let anyone else touch it.');
+        T.push(f.sagara?'💤 Commander Sagara sleeps for two days. Somebody’s hung a sign on his door: HE HASN’T SEEN ANYTHING.':'🕯️ Commander Sagara and his men held the road for as long as it takes for thirty wounded to cross a river. It’s written on the stone just like that. '+(done(5)?(f.hachi?'Hachi':'Tent Four'):'The wounded')+' asked for it.');
+        if(f.pal){
+          if(lostPal(X)){var nm=NPCSIM.get(f.pal).name;S.happiness=clamp((S.happiness||50)-12,0,100);S.trauma=(S.trauma||0)+18;
+            WLEDGER.recordDeath(f.pal,{year:50,name:nm,cause:'Fell on the cart road in Ame',source:'crisis',killer:HAN,killerName:'Hanzō'});
+            T.push('🕯️ '+nm+' stayed behind on the cart road. '+(f.palnear?'“Only if we do it together,” you’d said. ':'')+'You oil every cart in the village after that. Except for the third one.');}
+          else T.push('🛞 '+pal(X)+' refuses to oil the wheel. “It’s got me home,” is all that anyone can get out of '+pal(X)+'. Eek. Sup-per.');}
+      }else{
+        T.push(id==='carts'?'🛒 They come home on the third night, at three in the morning: eleven carts, two prams and a hearse. Thirty wounded people lie down in thirty strange beds in the open street. The matron walks along the row and counts, and then she starts again from the beginning, because it’s so nice.':
+          '🛒 Four carts come home out of eleven. '+(f.beds?'There are far too many beds. Nobody takes them in again that night.':'They only need the four beds.')+' You carry water. Nobody has to tell you where to.');
+        if(f.cure)T.push('🐌 Next morning there’s a very small slug sitting on your window sill. “I only wanted to say thank you,” it says. “From all of me.”');}
+      T.push(f.turnip?'🥕 The three of them never fight side by side again. Each one of them is afraid of something different now. But one evening they’d all bitten into the same turnip.':'🌂 Nobody notices it at the time: that was the last day on which the three of them walked side by side. They came home with one name and in three different directions.');
+      if(kids(X))T.push('🥖 Jiraiya’s stayed behind in Ame, in a hut with a leaking roof and three hungry children. '+(f.stays?'“Only until they can catch a fish,” he’d told you. They could do it after a week. He just didn’t tell anybody.':'He writes that he’ll come home as soon as they can catch a fish. They don’t seem to be learning it very fast.')+' Every few months he turns up at the gate with wet boots, and then he’s off again.');
+      if(f.face)T.push('😷 They say that Hanzō never took off his mask in front of anybody. You don’t contradict them. But when it rains, and it smells of wet grass, you think of him.');
+      if(f.owes||f.stone||f.bet)T.push(f.bet||f.stone?'🪙 Tsunade owes you twenty ryō. She’s written it down somewhere, she says. She’s lost the piece of paper.':'🪙 Tsunade still owes you ten ryō.');
+      if(!at||f.frozen)T.push('🩸 In the hospital Tsunade signs every list and lays her hand on every forehead. She never goes into the operating room. At first nobody mentions it.');
+      return {id:id,title:{mask:'🪙 Ten ryō on the salamander',four:'🌧️ Four from Konoha',carts:'🛒 Eleven carts',three:'🌧️ Still standing'}[id],text:T};}
+  });
+
+  /* ---------- the same day from the other side of the road ---------- */
+  function ameBook(){var r=S.quests&&S.quests.resolved||{};return !!(r['canon-hanzo_ame-5']||r['VQ-AME-01']);} // that life reads it in his book instead
+  function sold(X){return X.rank>=2&&S.age>=12;}
+  CRISIS.register({
+    id:'sannin_ame',title:'🦎 Who’s walking through our rain',village:AME,year:50,len:8,honor:'The one who asked',met:'the ridge over the cart road',clock:function(t){return clock(t+2);},
+    logStart:'🦎 Konoha’s last carts are on the old road through Ame. Hanzō has gone up to the ridge.',fates:[],
+    check:function(){return wsDiverged()||S.rogue&&S.rogue.active||S.age<6||ameBook()||warOff()||!ok4()?null:{run:1};},
+    words:{open:function(){return 'Begin';},log:'The day so far',late:'It was over before you got there.',aid:'Lend a hand',aidLog:'You carry somebody’s stove out of the rain. There isn’t a house to go with it.'},
+    phases:[{from:0,n:'The ridge',x:'Down there somebody’s cart is squeaking.'},{from:2,n:'The mist',x:'It’s meant for the carts. The wind doesn’t know that.'},{from:5,n:'The three',x:'He ought to have been finished long ago.'},{from:7,n:'After the rain',x:'He’s coming back up the road, alone and on foot.'}],
+    meters:{own:{n:'🏚️ Your own people, out of the mist',v:20,good:1}},
+    intro:function(X){return 'Everybody’s wars go through Ame. They come from three sides, and they always say that it’s only this once.\n\n'+(sold(X)?(boss()?'You carry the title now. But when Hanzō goes up to the ridge, everyone still looks at him. So do you.':'You’ve been posted on the ridge, ten steps behind Hanzō. Nobody stands any closer. Nobody ever has, as far as you know.'):'You live down by the drovers’ crossing. Everybody your age can tell from the sound whether it’s thunder.')+'\n\nWhen you were small, they told you he’d be the one to end it all. He used to believe it too.';},
+    begin:function(X){X.say('Hanzō’s standing in the rain and looking down at the road. The salamander’s lying behind him like a second hill.');},
+    over:function(){return false;},
+    actors:[{id:HAN,n:'Hanzō',doing:function(X){return X.t<2?'On the ridge, with his back to everybody':X.t<5?'Going down the road':X.t<7?'In front of three people who won’t lie down':'Coming home on foot';}},
+      {id:YAH,n:'A boy with a stick',doing:function(X){return X.t<5?'Under a table, with two others':'Eating somebody’s bread';}}],
+    tick:function(t,X){t++;
+      if(t===2)X.say('Ibuse breathes out. It’s for the carts. Then the wind changes.','bad');
+      if(t===4&&!X.f.warn)X.say('Down at the crossing there are still people in their houses. Your people.','bad');
+      if(t===5)X.say('Three of them are still on their feet. A blonde woman, a big one with white hair, a pale one. They’re quarrelling.');
+      if(t===7)X.say('“The SANNIN,” you hear him say. Then nothing more. The rain stops.');},
+    routes:[
+      {id:'ridge',i:'🌧️',t:'Speak to Hanzō',place:'The ridge',at:'ridge',from:0,to:2,why:function(X){return sold(X)?'':'They don’t let you up there.';},stages:[
+        {who:HAN,x:'He doesn’t turn round. “Eleven carts,” he says. “Wounded. I can hear it from the wheels.”\n\nThe mask clicks when he breathes. “I used to let the wounded through,” says Hanzō. “Then they came back healthy.”',ch:[
+          {id:'wind',t:'“The wind’s going to change. There are houses down at the crossing.”',ok:function(X){X.f.warn=1;X.add('own',25);X.pts(4);X.relate(HAN,{trust:8,respect:8},'You told him that the wind was going to change.');return 'He holds up a wet finger, like any farmer. He’s silent.\n\n“Go down,” he says. “Get them out. I’ll give you as long as it takes me to walk there.” He walks slowly. You’ve never seen him walk slowly.';}},
+          {id:'let',t:'“Then let them through this once. And be somebody who did.”',ok:function(X){X.f.asked=1;X.pts(3);X.relate(HAN,{friendship:6,respect:6},'You asked him to let the wounded through.');return 'You hear nothing but the rain. You’ve probably just died, you think. “How old are you?” asks Hanzō at last. He doesn’t wait for an answer. He goes down the hill. But he leaves the salamander behind for a while, and only whistles for it when he gets to the bottom.';}},
+          {id:'yes',t:'Say nothing. Stand up straight',ok:function(X){X.pts(1);return 'You stand up very straight. He goes. On the spot where he was standing, the grass has turned yellow, in the shape of two boots.';}}]}]},
+      {id:'cross',i:'🏚️',t:'Get your own people out of the mist',place:'The houses at the crossing',at:'cross',from:0,to:5,stages:[
+        {x:'There are six houses, and an old woman in the third of them won’t come out. “I’ve seen Konoha here,” she says, “and Suna, and Iwa. I’m not getting up for a bit of weather.”\n\nBehind the hill it’s turning violet.',ch:[
+          {id:'pot',t:'Carry her soup outside. She’ll follow it',ok:function(X){X.add('own',30);X.pts(4);return '“THIEF!” she shouts, and is out of the door quicker than a young girl. She follows her soup up the whole hill, scolding. At the top she sees the valley. She stops scolding. She hands you a spoon.';}},
+          {id:'carry',t:'Pick her up, chair and all',stat:'strength',dc:16,ok:function(X){X.add('own',30);X.pts(4);return 'She sits there like a queen, giving directions. “Left. Mind the hens. MIND the hens.” You’re carrying an old woman, a chair and, by the end of it, four hens.';},bad:function(X){X.add('own',15);X.wound(8);X.pts(2);return 'You get as far as the garden gate. Then you both sit there, and she gives you a slap on the back of the head, and gets up, and pulls YOU up the hill.';}}]},
+        {who:function(X){return kids(X)?YAH:null;},x:function(X){return kids(X)?'In the last hut there are three children under a table. The one with orange hair is pointing a stick at you.\n\n“Are you one of Hanzō’s?” he asks. “Everybody’s somebody’s,” you say. “Not us,” says the boy.':'In the last hut there’s nobody. There are three bowls on the floor, and they’re still warm. You call. Nobody comes.';},ch:[
+          {id:'cloth',t:'Wet cloths over mouths. “Hold on to my belt!”',ok:function(X){X.add('own',30);X.f.kids=1;X.pts(5);if(kids(X))[YAH,KON,NAG].forEach(function(i){X.relate(i,{friendship:14,trust:10},'You brought them out of the mist on your belt.');});return kids(X)?'A chain of three, like ducklings. The one at the back can’t see anything for hair. You’ve never been so afraid of stumbling. Up on the hill the girl gives you a flower made of paper. It’s wet through. It’s still a flower.':'You find an old man behind the hut who’s looking for his goat. He takes hold of your belt, and the goat takes hold of his. That’s how you go up the hill.';}},
+          {id:'door',t:'Stuff up the cracks in the door from outside, and stay there',ok:function(X){X.add('own',22);X.f.kids=1;X.pts(4);X.wound(12);return 'You lean against the planks with your back and hold your breath, and let a little bit in, and hold it again. The violet stuff feels its way along your sleeve. Then the wind turns. '+(kids(X)?'“Are you still there?” asks a voice from inside. “Yes,” you say. It’s the longest word you’ve ever said.':'You slide down into the mud, and laugh, because you can.');}}]}]},
+      {id:'watch',i:'👁️',t:'See what’s keeping him',place:'The bend in the cart road',at:'ridge',from:4,to:7,stages:[
+        {who:TSU,x:'You’re lying behind a wall. You can see his back, and in front of it there are three people from Konoha. They’ve got mud up to their ears.\n\nHe knocks them down. They pull each other up. He knocks them down. “That was YOUR foot,” the woman’s saying to the big one. They’re QUARRELLING.\n\nYou ought to hate them. You’ve practised it.',ch:[
+          {id:'look',t:'Look closely. Remember all three of them',ok:function(X){X.f.saw=1;X.pts(3);THREE.forEach(function(i){X.relate(i,{respect:8},'You saw them get up again and again on the cart road.');});return 'The big one’s got a story on his lips even now. The pale one’s counting. And the woman’s got blood on her hands, and is looking past them, and she’s STANDING. You think: they’re not much different from us. It’s a very uncomfortable thought. It doesn’t go away again.';}},
+          {id:'cough',t:'There’s a child coughing in the ditch. Between you and them',ok:function(X){X.f.ditch=1;X.add('own',12);X.pts(6);X.wound(8);X.relate(TSU,{trust:10,respect:10},'You both went for the same child in the ditch.');return 'You run. Somebody else is running, from the other side. Your hands and the blonde woman’s get there at the same moment.\n\nYou stare at each other. She’s the enemy. You’re the enemy.\n\n“Vinegar,” she says hoarsely. “On a cloth. Go!” She pushes the child into your arms. Behind her, Hanzō has let his blade sink. He’s seen it. He’s seen both of you.';}}]}]},
+      {id:'back',i:'🌾',t:'Go to meet him',place:'The road, after the rain',at:'*',from:7,to:8,stages:[
+        {who:HAN,x:function(X){return 'He’s coming up the road by himself. He’s dragging his blade behind him like a plough.\n\n“I let them go,” says Hanzō. He sounds as if he’d like somebody to explain it to him. “They were still standing.”'+(X.f.ditch?' He looks at you. “So were you.”':X.f.asked?' He looks at you. “This once,” he says.':'');},ch:[
+          {id:'before',t:'“You’d have been standing too. Before.”',ok:function(X){X.f.asked=1;X.pts(4);X.relate(HAN,{friendship:10,trust:6},'You reminded him of who he used to be.');return '“Before,” says Hanzō. He says it as if it were a village he’d once lived in. He walks beside you the whole way. Not in front. Not one step in front.';}},
+          {id:'bread',t:'Give him half of your bread',ok:function(X){X.f.bread=1;X.pts(3);X.relate(HAN,{friendship:12},'You gave him half of your bread.');return 'He holds it in his hand. He can’t eat it with the mask on. You’ve both only just thought of that. “I’ll have it later,” says Hanzō. He puts it inside his cloak, very carefully, the side with the crust outwards.';}},
+          {id:'count',t:'“We’re missing some. Do you want to hear the names?”',ok:function(X){X.pts(4);X.relate(HAN,{respect:12},'You read him the names.');return 'He doesn’t want to. You can see it. He stands there and listens to them, down to the last one, with his head bent. “The baker too?” he asks. “The baker too.” “I liked his bread,” says Hanzō.';}}]}]}
+    ],
+    resolve:function(X){
+      var f=X.f,ok=X.m.own>=75,T=[];
+      fact('played',true);fact('ame',true);fact('end','three');fact('asked',!!(f.asked||f.ditch));
+      if(WLEDGER.ensure(S).flags['world.tsunade_stays']==null)WLEDGER.setFlag('world.tsunade_stays',false);
+      T.push('🌧️ Hanzō let three people from Konoha live that day, because they were still standing. He gave them a name as well: the Sannin. Nobody on the ridge ever dared to ask him why.');
+      T.push(ok?'🏚️ Everyone from the crossing was up on the hill when the mist came. In the evening they go down again, and air the houses. The old woman counts her hens, and then the people, in that order.':'🏚️ The mist had been meant for the carts. In the evening, there’s no light in some of the houses at the crossing. It isn’t in any story about Hanzō and the three.');
+      if(f.ditch)T.push('🧒 The child from the ditch coughs for a week. Then it asks who the blonde lady was. “Somebody from over there,” you say. “She was nice,” says the child. You leave it at that.');
+      if(f.kids&&kids(X))T.push('🥖 One of the three from Konoha has stayed behind in the hut by the crossing, the big one, with the three children. You know about it. You don’t report it. You put a sack of rice outside the door now and then.');
+      if(f.bread)T.push('🍞 A week later there’s smoke coming from the stove in the field. Nobody’s seen who lit it. The bread’s as hard as stone. The whole crossing eats it, to the last crumb, and nobody says a word.');
+      return {id:ok?'hill':'dark',title:ok?'🏚️ Everyone up on the hill':'🌧️ He let three of them go',text:T};}
+  });
+
+  /* ---------- the doorway: the old pop-up of the year 50 opens the event ---------- */
+  var ev=ST_EV.filter(function(e){return e.id==='hanzo';})[0];
+  ev.t='Still standing';
+  ev.pre=function(){var p=CRISIS.plan();return !!p&&/^sannin/.test(p.def.id);};
+  ev.run=function(){var p=CRISIS.plan();stS();delete S.arc.done.hanzo;if(p&&/^sannin/.test(p.def.id))CRISIS.start(p.def.id);};
+
+  /* ---------- the papers: nothing before it has happened, and afterwards what really happened ---------- */
+  function rec(){return S&&(CRISIS.past('sannin')||CRISIS.past('sannin_ame'));}
+  function due(){var p=S&&S.alive&&curYear()===50&&(CRISIS.active()?{def:{id:CRISIS.active().id}}:CRISIS.plan());return !!p&&/^sannin/.test(p.def.id);}
+  var OLD=/^📰 Hanzō (spares three|of the Salamander faces)|(let|lets) them live|called the Sannin/;
+  var news=erNewsYear;erNewsYear=function(y){
+    if(y!==50||!S)return news.apply(this,arguments);
+    if(due())return null;
+    var r=rec();if(!r)return news.apply(this,arguments);
+    return r.end==='prevented'?'Hanzō closes the borders of Amegakure. Nobody has asked him to open them.':
+      r.end==='mask'?'Hanzō of the Salamander lets a whole Konoha unit go. Nobody can explain it. People say that money changed hands: ten ryō.':
+      r.end==='four'?'Hanzō of the Salamander lets four people from Konoha live. The songs only have room for three: the Sannin.':
+      'Hanzō of the Salamander lets three people from Konoha live, because they were still standing. From now on they’re called the Sannin.';};
+  var wl=worldLines;worldLines=function(y){
+    var L=wl.apply(this,arguments);if(y!==50||!S||!Array.isArray(L))return L;
+    var r=rec(),d=due();if(!r&&!d)return L;
+    return L.filter(function(x){return !OLD.test(x);}).concat(r?['📰 '+r.title.replace(/^\S+ /,'')+': '+erNewsYear(50)]:[]);};
+
+  /* ---------- afterwards ---------- */
+  function c(id,label,next,text,o){return Object.assign({id:id,label:label,nextScene:next,passText:text},o||{});}
+  function F(k){return {flag:'sannin.'+k};}
+  function B(id,n){return {path:'$actor.'+id+'.bond',gte:n};}
+  var NOT='This story belongs to another history.',STAY={'world.tsunade_stays':true},GO={'world.tsunade_stays':false};
+  if(window._QUESTS_API&&window._QUESTS_API.registerConsequences)window._QUESTS_API.registerConsequences('after_sannin',[
+    {id:'AFT-SAN-BREAKFAST',firstMeeting:true,title:'Breakfast Before She Leaves',storyActor:TSU,storyName:'Tsunade Senju',village:LEAF,landmark:'The Senju kitchen',yearMin:51,yearMax:51,when:{all:[F('played')]},waitReason:NOT,
+      premise:'It’s five in the morning. There’s a light on in her kitchen, and a bag by the door.',scenes:[
+        {id:'story_rice',prompt:'She’s got every pot in the house out. The rice is black at the bottom and hard on the top.\n\n“You weren’t meant to wake up,” says Tsunade. She’s got her travelling cloak on, and a wooden spoon in her hand. Next to the bag a very small girl’s sitting on a very small suitcase, with a piglet on her lap. “This is Shizune. Dan’s niece. The pig’s called Tonton. She came with the suitcase.”\n\n“Good morning,” whispers the girl. The pig says it too.',choices:[
+          c('middle','Dig for the good bit in the middle. Put it in HER bowl','story_why','She looks at it. She swallows. “That’s how it goes, is it,” she says. You eat the black part. It cracks when you bite it. It still doesn’t taste bad at all.',{relDelta:{[TSU]:14}}),
+          c('bag','Sit down on her bag','story_why','“That’s my bag.” “I know.” “You’re sitting on my hats.” “I know.” She puts a bowl in your hand. So you’re having breakfast on it. It’s a start.',{relDelta:{[TSU]:12}}),
+          c('girl','Ask the girl whether the pig takes sugar','story_why','“Two,” whispers Shizune. She’s five, and she’s lost everybody that she could lose. She watches the pig drink its tea. Then she laughs. Tsunade stops stirring, and shuts her eyes, just for a moment.',{relDelta:{[TSU]:13}})]},
+        {id:'story_why',prompt:'“I can’t stay,” says Tsunade into the pot. “I walk down the street and they say ‘Lady Tsunade’, and ‘the Sannin’, and then they hold out something that’s bleeding. And I smile, and I tell them to wait a moment, and I go round the corner and hold on to a wall.”\n\nShe puts the spoon down.\n\n“There isn’t a corner in this village where somebody isn’t missing. And I can’t bet against everyone.”',choices:[
+          c('go','“Then go. But eat something first.”','story_debt','She laughs, with her mouth full, and then she isn’t laughing. “Nobody else has said that,” she says. “They’ve all given me REASONS.”',{relDelta:{[TSU]:14}}),
+          c('teach','“You don’t need your hands to teach. You need somebody who’ll stand in the light.”','story_stay','She’s stopped chewing. “Who’d stand there all day long?” she asks. The very small girl puts up her hand. So does the pig, more or less. And you’ve had yours up for some time.',{when:B(TSU,60),relDelta:{[TSU]:18}}),
+          c('hold','“Stay.”','story_debt','You just say it. It’s quiet for a long time. “You’re the only one who hasn’t told me why I should,” says Tsunade. “I wish that were enough.” She puts her hand on your cheek, very quickly, as one touches a hot plate.',{relDelta:{[TSU]:12}})]},
+        {id:'story_stay',prompt:'She walks once round the table. She looks at her hands. She looks at the bag.\n\n“I’d be horrible,” she says. “I’d shout. I’d run out of the room three times a day. I’d drink.” She stops in front of you. “And I still can’t do it. Maybe I’ll never be able to do it again.”\n\nOutside it’s getting light.',choices:[
+          c('bet','“Ten ryō says you don’t last a week.”',null,'You see it hit her. You see her begin to grin, slowly, on one side.\n\n“You’re betting AGAINST me,” says Tsunade. “You rotten …” She takes the bag and empties it out on the floor: eleven hats, a dice cup, a wooden sword. “DONE.”\n\nShe does run out of the room three times a day. Somebody’s always standing in the light. In the spring there are twenty young medics who know the place, two fingers, don’t look away.\n\nThe week’s been over for ages. You pay her the ten ryō. She looks at them in alarm. “I’ve WON,” she says. Nothing happens. You both wait quite a while. Nothing happens at all.',{relDelta:{[TSU]:25},rewards:{xp:520,qc:8,rep:3},flags:STAY}),
+          c('free','“Go, if you’ve got to. I only wanted you to know that you could.”','story_debt','She stands there with one hand on the bag. “That’s the meanest thing you’ve ever done to me,” says Tsunade. She hugs you so tightly that two of your ribs remember something.',{relDelta:{[TSU]:16}})]},
+        {id:'story_debt',prompt:'At the gate it’s cold and pink. The girl’s got the pig on a string.\n\nTsunade’s rummaging in her purse. She takes out ten ryō. You’d almost forgotten whose they were. She looks at them. She holds them out to you, and her hand isn’t quite steady.\n\n“Here,” she says. “I always pay.”',choices:[
+          c('refuse','Close her fingers over them. “As long as you owe me, you’ve got to come back.”',null,'She looks at her fist. Then she presses it against her chest as if she’d hurt herself there.\n\n“If I paid you, we’d be quits,” says Tsunade. “I don’t want to be quits.”\n\nShe walks backwards as far as the bend, so that she can go on looking at you. She falls over the pig. You can hear her swearing for a long time, and then you can hear her laughing.\n\nLater, when you pass the dumpling shop, there’s fresh charcoal on the wall, in letters as tall as a child: STILL OWES.',{relDelta:{[TSU]:22},rewards:{xp:480,qc:7},flags:GO}),
+          c('toss','“Double or quits?”',null,'Her eyes light up like two lanterns. For one moment she’s sixteen, with a playing card in her hair.\n\nShe throws. It’s odd. She said even. Of course she did.\n\n“TWENTY!” shouts Tsunade, beaming, and picks up her bag. “I owe you TWENTY! You’ll never be rid of me!” The very small girl waves until the road swallows her up. You wave back. You go on standing there. You’ve got all the time in the world. She owes you money.',{relDelta:{[TSU]:22},rewards:{xp:480,qc:7},flags:GO})]}]},
+    {id:'AFT-SAN-TURNIP',firstMeeting:true,title:'One Turnip, Four Pieces',storyActor:ORO,storyName:'Orochimaru',village:LEAF,landmark:'The edge of the training ground',yearMin:51,yearMax:54,when:{all:[F('played')]},waitReason:NOT,
+      premise:'A man in very clean clothes is sitting in the grass with a turnip and four plates.',scenes:[
+        {id:'story_plates',prompt:'“You are the only one who has come,” says Orochimaru.\n\nHe’s put out four plates, at equal distances. “We were once buried under a hill,” he explains. “There was a turnip. It was agreed that we should do this every year.” He straightens a plate that was already straight. “One of them is in Ame, teaching children to fish. The other is wherever there are dice. I did not really expect anyone.”\n\nHe’s cut the turnip into four. Nobody’s ever divided anything so exactly.',choices:[
+          c('sit','Sit down. Take a piece','story_truth','It’s a horrible turnip. You eat it. He watches you do it as one watches somebody post a letter. “Whoever bites into it,” says Orochimaru, “has to say something true.”',{relDelta:{[ORO]:12}}),
+          c('late','“They’ll come. They’re only late.”','story_truth','“That is a kind thing to say,” says Orochimaru. “It is not a true one. It would not count.” But he does look up at the road, once, when a cart goes by.',{relDelta:{[ORO]:10}}),
+          c('move','Push the plates together, until they’re touching','story_truth','He looks at it. It’s completely crooked. His fingers twitch. He leaves it like that. You suspect that it’s costing him more than Hanzō did.',{relDelta:{[ORO]:14}})]},
+        {id:'story_truth',prompt:'He bites off a very small, very neat piece.\n\n“I have calculated how many years a person has,” he says. “It is absurdly few. One learns to walk, one learns to speak, one finds two people whom one can stand, and then it is already over.” He turns the plate a little. “Somebody ought to do something about it.”\n\nHe says it quite calmly. It’s a warm evening. You don’t know why you’re cold.',choices:[
+          c('years','“It isn’t about how many. It’s about who’s at the table.”',null,'He looks at the four plates. He looks at them for a long time.\n\n“That is what someone says who has not yet counted,” says Orochimaru. But he wraps up the two pieces that are left over, each in its own handkerchief, and writes a name on both of them, in beautiful handwriting. “Next year, then,” he says. “You will come?” He tries to make it sound as though it didn’t matter.',{relDelta:{[ORO]:18},rewards:{xp:420,qc:6}}),
+          c('what','“What do you mean by ‘something’?”',null,'He smiles. It’s a friendly smile, and there’s a door behind it, and you hear it being shut very quietly. “Nothing that need concern you,” says Orochimaru. “You ask good questions. You always look at people’s hands.” When he’s gone you notice that he’s left all four plates behind. You take them home with you. You couldn’t say why. Somebody ought to have them.',{relDelta:{[ORO]:10},rewards:{xp:420,qc:6,rep:2}})]}]},
+    {id:'AFT-SAN-STOVE',firstMeeting:true,title:'The Stove in the Field',storyActor:HAN,storyName:'Hanzō of the Salamander',village:AME,landmark:'A field without a house',yearMin:51,yearMax:55,when:{all:[F('ame')]},waitReason:NOT,
+      premise:'There’s smoke coming from a stove that hasn’t got a house. Nobody dares to go near it.',scenes:[
+        {id:'story_dough',prompt:'Hanzō of the Salamander is kneeling in the mud in front of the stove. He’s got flour on his mask.\n\nHe hears you. The whole of Ame knows what happens to people who surprise him.\n\n“It won’t rise,” says Hanzō.',choices:[
+          c('yeast','“Did you put any yeast in?”','story_loaf','It’s quiet. “What,” says the most feared man in the world, “is yeast?”',{relDelta:{[HAN]:14}}),
+          c('kneel','Kneel down beside him and put your hands in the dough','story_loaf','It’s like clay. You knead for a while, side by side, four fists. “You’re killing it,” you say. “I know,” says Hanzō. “It’s the only thing I’m good at.” You show him how to do it with the heel of your hand.',{relDelta:{[HAN]:16}}),
+          c('smell','“You can’t even smell whether it’s burning.”','story_loaf','His hand goes to the mask, and stays there. “No,” he says. “I’ve been asking the birds.” There are three crows sitting on the fence. They look as if they’d seen a great deal.',{relDelta:{[HAN]:13}})]},
+        {id:'story_loaf',prompt:'The loaf comes out. It’s small and grey and lopsided. He holds it in both hands.\n\n“There were three of them,” he says. “I knocked them down, and they got up. And all that time they were QUARRELLING. About a foot.” He turns the loaf round. “I used to have people who quarrelled with me. I can’t remember when they stopped.”',choices:[
+          c('quarrel','“That’s because you’re wrong about the oven. It’s much too hot.”',null,'He turns his head slowly. You can hear the mask click. You think: that was that, then.\n\n“It is NOT too hot,” says Hanzō.\n\n“It’s black underneath.”\n\n“That’s the CRUST.”\n\nYou quarrel until it gets dark. The crows have flown away. When you leave, he calls after you, across the whole field: “TOMORROW I’LL PROVE IT TO YOU!” It sounds like a threat. He’s never sounded so happy.',{relDelta:{[HAN]:22},rewards:{xp:440,qc:6}}),
+          c('door','“Let’s put it outside somebody’s door.”',null,'You leave it on a step down by the crossing, and hide behind a wall, you and Hanzō of the Salamander, with your knees in the nettles. A small boy comes out. He looks round. He knocks on the bread. He bites into it, and hurts himself, and bites again.\n\n“He’s eating it,” whispers Hanzō. You’ve never been so careful not to look at somebody.',{relDelta:{[HAN]:20},rewards:{xp:440,qc:6,rep:2}})]}]}
   ]);
 })();
 

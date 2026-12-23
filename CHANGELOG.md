@@ -1,3 +1,10 @@
+## v0.5.202 — Ten ryō
+- 🎲 Tsunade's story is completely new. She bets that the next person round the corner will lend her ten ryō, and that's you. Nine chapters about a woman who loses every bet and bets on people anyway.
+- 🌧️ The tenth is a new event (Year 50): eleven carts full of wounded, three days of rain, and Hanzō on the road. The three who are still standing in the end are called the Sannin from then on. Not everybody else has to be left behind.
+- 🐌 Children and people who aren't shinobi play that night in Konoha's hospital, with a very polite slug.
+- ☔ Amegakure sees the same day from its own side.
+- 🥐 Afterwards: a breakfast before she leaves, a turnip once a year, and a man who bakes bread.
+
 ## v0.5.201 — Two bowls
 - 🍲 The night of the signing (Year 32) can now be played from Kumo as well, as an event of its own. Guard the Raikage, find out why his chair is afraid of two bowls of soup, go down to Kinkaku and Ginkaku in the cellar: go along with them, go along as a spy, or say no to their faces.
 - 🌲 Whoever goes along ends up standing opposite Tobirama in the wood. That is never forgotten, neither by the village nor by you.
