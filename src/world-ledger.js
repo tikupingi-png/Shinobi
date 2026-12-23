@@ -1068,7 +1068,7 @@
 
   /* ---------- World Engine (v0.5.186): one answer for "who is this person, and where do we stand?" ----------
      L.flags     world facts quests can read with {flag:'world.x'}
-     L.status    {actorId:{st:'captive'|'missing'|'injured',until,why}}; an expired entry no longer applies
+     L.status    {actorId:{st:'captive'|'missing'|'injured',until,why,lost}}; lost = believed dead; an expired entry no longer applies
      L.promises  {key:{to,text,year,state:'open'|'kept'|'broken'}}
      S.npc[id].bf  relationship facets beside the existing rel (friendship); S.npc[id].mem  shared memories
      L.folk[id]  {rel,bf,mem} the same record for people without a canon id (the world's own cast, ANBU agents, rivals);
@@ -1090,7 +1090,14 @@
     if (!st || st === 'available'){ delete L.status[id]; return true; }
     if (!WL_AWAY[st] || wlIsDead(id, null, s)) return false;
     L.status[id] = { st: st, until: opts.until != null ? opts.until : null, why: opts.why || '', year: wlCurYear(s) };
+    if (opts.lost) L.status[id].lost = 1;
     return true;
+  }
+
+  /* believed dead: to everybody the person is gone, but the world still counts them as missing until the recorded year */
+  function wlLost(id, y, s){
+    var r = s && s.ledger && s.ledger.status && s.ledger.status[id];
+    return r && r.lost && (r.year == null || r.year <= y) && (r.until == null || r.until >= y) ? r : null;
   }
 
   function wlActorStatus(id, s, year){
@@ -1101,6 +1108,7 @@
     var out = { id: id, exists: !!life, age: life ? y - life[0] : null, state: 'available', reason: '' };
     function is(st, reason){ out.state = st; out.reason = reason; }
     if (life && y < life[0]) is('unborn', 'Not born yet');
+    else if (!wlIsDead(id, y, s) && wlLost(id, y, s)) is('missing', wlLost(id, y, s).why || WL_AWAY.missing);
     else if (wlIsDead(id, y, s) || (canon && typeof canonAlive === 'function' && s === S && !canonAlive(id, y)) || (life && !canon && y > life[1])) is('dead', 'Deceased');
     else {
       var rec = L && L.status && L.status[id];
@@ -1229,7 +1237,7 @@
     var _wlCanonAlive = canonAlive;
     canonAlive = function(id, y){
       var yr = y == null ? wlCurYear(S) : y;
-      if (wlIsDead(id, yr, S)) return false;
+      if (wlIsDead(id, yr, S) || wlLost(id && id.id ? id.id : id, yr, S)) return false;
       return _wlCanonAlive(id, y);
     };
   }
@@ -1238,7 +1246,7 @@
     charMeetable = function(c, y){
       var yr = y == null ? wlCurYear(S) : y;
       var cid = c && c.id ? c.id : c;
-      if (wlIsDead(cid, yr, S)) return false;
+      if (wlIsDead(cid, yr, S) || wlLost(cid, yr, S)) return false;
       return _wlCharMeetable(c, y);
     };
   }

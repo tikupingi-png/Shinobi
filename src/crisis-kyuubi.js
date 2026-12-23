@@ -32,7 +32,7 @@
         prevented:'🌙 The tenth of October passes without an attack. The Nine-Tails is not where a masked man was told to look for it, and Konoha never learns how close he came.',
         apply:function(X){settleHost(who);if(X.alive(MI))X.spare(MI,'The night of the Nine-Tails ended differently.');if(X.alive(KU))X.spare(KU,'The night of the Nine-Tails ended differently.');facts({attack:false,minato_alive:X.alive(MI),kushina_alive:X.alive(KU)});if(X.alive(MI))keepHokage(X);}};
       if(S.arc&&S.arc.f&&S.arc.f.obitoSaved)return {title:'🌙 A quiet night in October',
-        prevented:'🌙 Because Obito came home from Kannabi Bridge, no masked man waits outside the birth chamber. Kushina holds her son until sunrise. Minato falls asleep in a chair with his cloak on.',
+        prevented:'🌙 '+(S.ledger&&S.ledger.flags&&S.ledger.flags['kannabi.no_war']?'Because nobody was ever sent to Kannabi Bridge':'Because Obito came home from Kannabi Bridge')+', no masked man waits outside the birth chamber. Kushina holds her son until sunrise. Minato falls asleep in a chair with his cloak on.',
         apply:function(X){settleHost({host:'Kushina Uzumaki',cid:KU,vil:KON});X.spare(KU,'The night of the Nine-Tails ended differently.');if(X.alive(MI)){X.spare(MI,'The night of the Nine-Tails ended differently.');keepHokage(X);}facts({attack:false,minato_alive:X.alive(MI),kushina_alive:true});}};
       return {run:1};},
 

@@ -49,9 +49,9 @@ var ER_NEWS={
  55:['Sakumo Hatake, Konoha’s White Fang, abandons a mission to save his team. The village turns on him.','Without a war, Sakumo Hatake trains Konoha’s next generation.','ww3'],
  56:['Kiri’s Bloody Mist graduation makes students kill each other to graduate.','In Kirigakure, the graduation exam is still a fight to the death.','ww3'],
  58:['Suna’s Sasori vanishes. Some say he killed the Third Kazekage.','Rumours say a Suna puppeteer is collecting human puppets.','ww3'],
- 59:['At Kannabi Bridge, Team Minato destroys Iwa’s supply line. Minato’s Flying Thunder God wipes out an Iwa army.','Konoha’s Minato Namikaze becomes famous for a technique no one can follow.','ww3'],
- 60:['Rin Nohara dies in the Land of Water. Kakashi Hatake’s hand did it.','Kakashi, Obito and Rin come home from another mission.','ww3'],
- 61:'Konoha rebuilds after the Third War. The Fourth Hokage’s students become Jōnin and ANBU.',
+ 59:['Iwa posters in every border inn: a yellow-haired man, a very large number, and the advice not to try.','Konoha’s Minato Namikaze becomes famous for a technique no one can follow.','ww3'],
+ 60:['The Third War enters its ninth year. Academies on every side graduate children who still need help with the headband.','Traders say the roads through the Land of Grass have never been so quiet.','ww3'],
+ 61:['Kannabi Bridge falls and Iwa’s supply line falls with it. Obito Uchiha of Konoha does not come home. By winter the Third War is over.','No army ever crosses Kannabi Bridge. Farmers use it, mostly on market days.','ww3'],
  63:'The Uchiha are moved to the edge of Konoha. Many blame them for the Nine-Tails.',64:'In Kiri, Yagura’s rule turns bloody. Kekkei genkai users are hunted.',
  65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha is nine and takes missions that older Genin turn down. The ANBU have begun to watch him.',
  68:'The Wind daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
@@ -114,7 +114,7 @@ var ER_CH=[
   {text:'📢 Report it to the Hokage',fn:function(){erGood('The lab is shut down. Orochimaru disappears before ANBU arrive.',15,250);}},
   erFightC('⚔️ Free the children yourself','Orochimaru’s lab guard','A',function(){erGood('You carry three children out of the lab. One of them will be a famous ninja one day.',18,350);})];}]),
  // ---- Third War ----
- erCh(['w3_front',52,60,13,60,FIVE,2,0.5,'🩸 The Third War','The Third Shinobi World War needs everyone. Your squad is sent to the front, and half of you are under fifteen.',function(){return [
+ erCh(['w3_front',52,61,13,60,FIVE,2,0.5,'🩸 The Third War','The Third Shinobi World War needs everyone. Your squad is sent to the front, and half of you are under fifteen.',function(){return [
   erFightC('⚔️ Take the front line','Enemy war squad','A',function(){erGood('You survive your first real battle, and so does most of your squad.',12,350);S.warMerit=(S.warMerit||0)+1;}),
   {text:'🛰️ Scout behind enemy lines',fn:function(){if(R()<0.6)erGood('You map the enemy camps. The attack the next morning is a success.',10,300);else erBad('You are spotted and barely escape.',20);}}];},function(){return erWar('ww3');}]),
  erCh(['w3_sakumo',55,55,14,60,KON,2,1,'🐺 The White Fang’s choice','You are on Sakumo Hatake’s team. A teammate is captured, and the mission will fail if you go back for them.',function(){return [
@@ -130,7 +130,7 @@ var ER_CH=[
   {text:'🗡️ Fight to graduate',fn:function(){erGood('You graduate. You do not sleep for a week.',0,250);S.trauma=Math.min(100,(S.trauma||0)+20);}},
   {text:'🤝 Refuse to kill your friend',fn:function(){if(R()<0.5)erGood('Your friend refuses too. The instructors let you both pass, to save face.',5,150);else erBad('The instructors punish you both.',25);}}];}]),
  // ---- post-war and the years before the Massacre ----
- erCh(['m_fourth',60,60,8,80,KON,0,1,'⚡ The Fourth Hokage','Minato Namikaze is named the Fourth Hokage. The whole village cheers, and so do you.',function(){return [
+ erCh(['m_fourth',61,61,8,80,KON,0,1,'⚡ The Fourth Hokage','Minato Namikaze is named the Fourth Hokage. The whole village cheers, and so do you.',function(){return [
   {text:'🎉 Join the celebration',fn:function(){stAddRel('char_minato_namikaze',10);erGood('Minato shakes your hand in the crowd and remembers your name.',3,60);}},
   {text:'📜 Ask to serve on his guard',fn:function(){if(erRank()>=3){stAddRel('char_minato_namikaze',15);erGood('Minato accepts you into his guard.',8,200);}else erInfo('"Come back when you are a Chūnin," says the guard captain.');}}];}]),
  erCh(['m_uchiha',63,69,14,80,KON,2,0.3,'👁️ The Uchiha district','Since the Nine-Tails, the Uchiha live at the edge of the village. People whisper about them.',function(){return S.clan==='clan_uchiha'?[
@@ -170,7 +170,8 @@ var ER_CH=[
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
 function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
 function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c.x,ch);}
-function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;var e=erS(),y=curYear();
+function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;if(window.CRISIS&&CRISIS.active()&&/^kannabi/.test(CRISIS.active().id))return; /* this year's news waits for the outcome; the crisis calls back */
+  var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}
   var list=ER_CH.filter(function(c){return !e.done[c.id]&&erOK(c,y);});if(!list.length)return;
   for(var i=0;i<list.length;i++){var c=list[i];if(c.p>=1||R()<c.p*(typeof wyBoost==='function'?wyBoost():1)){erPlay(c);return;}}}

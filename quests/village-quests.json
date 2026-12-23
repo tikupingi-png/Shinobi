@@ -3667,9 +3667,9 @@
       "id": "VQ-IWA-07",
       "village": "village_iwa",
       "arcId": "iwa_kannabi",
-      "arcTitle": "Kannabi Bridge Front",
+      "arcTitle": "The Grass Road",
       "step": 1,
-      "totalSteps": 3,
+      "totalSteps": 2,
       "category": "main",
       "title": "Iron Line Through Kusagakure",
       "region": "kusa",
@@ -3680,7 +3680,7 @@
         "war3"
       ],
       "yearMin": 52,
-      "yearMax": 61,
+      "yearMax": 60,
       "minAge": 14,
       "actors": [
         {
@@ -3733,7 +3733,7 @@
                   "village": "village_iwa",
                   "region": "kusa",
                   "questId": "VQ-IWA-07",
-                  "summary": "Secured Iwagakure's Kusagakure supply road ahead of the Battle of Kannabi Bridge.",
+                  "summary": "Secured Iwagakure's supply road through Kusagakure.",
                   "severity": 2,
                   "tags": [
                     "iwa",
@@ -3795,9 +3795,9 @@
       "id": "VQ-IWA-08",
       "village": "village_iwa",
       "arcId": "iwa_kannabi",
-      "arcTitle": "Kannabi Bridge Front",
+      "arcTitle": "The Grass Road",
       "step": 2,
-      "totalSteps": 3,
+      "totalSteps": 2,
       "category": "main",
       "title": "The Yellow Flash on the Ridge",
       "region": "kusa",
@@ -3810,7 +3810,7 @@
         "war3"
       ],
       "yearMin": 52,
-      "yearMax": 61,
+      "yearMax": 60,
       "minAge": 15,
       "actors": [
         {
@@ -3921,155 +3921,7 @@
         }
       ],
       "minLevel": 18,
-      "nextQuestId": "VQ-IWA-09",
       "requiresQuest": "VQ-IWA-07"
-    },
-    {
-      "id": "VQ-IWA-09",
-      "village": "village_iwa",
-      "arcId": "iwa_kannabi",
-      "arcTitle": "Kannabi Bridge Front",
-      "step": 3,
-      "totalSteps": 3,
-      "category": "pinnacle",
-      "title": "Defense of Kannabi Bridge",
-      "region": "kusa",
-      "landmark": "Kannabi Bridge",
-      "portrait": "char_kakashi_hatake",
-      "supportingPortraits": [
-        "char_obito_uchiha",
-        "char_rin_nohara",
-        "char_minato_namikaze"
-      ],
-      "timelines": [
-        "war3"
-      ],
-      "yearMin": 52,
-      "yearMax": 61,
-      "minAge": 16,
-      "actors": [
-        {
-          "charId": "char_kakashi_hatake",
-          "role": "antagonist",
-          "required": true
-        },
-        {
-          "charId": "char_obito_uchiha",
-          "role": "antagonist",
-          "required": false
-        },
-        {
-          "charId": "char_rin_nohara",
-          "role": "antagonist",
-          "required": false
-        }
-      ],
-      "aftermathBranch": "vq_iwa_09_aftermath",
-      "fallback": {
-        "onActorDead": "route_aftermath",
-        "onRogue": "continue_independent",
-        "onEraShift": "archive_era_grace_5y",
-        "compensation": {
-          "qc": 2,
-          "xp": 60
-        }
-      },
-      "premise": "A lone Konoha squad led by newly minted Jōnin Kakashi Hatake slips behind Iwa lines to blow Kannabi Bridge. If the span falls, Iwagakure loses the Third Great Shinobi War!",
-      "scenes": [
-        {
-          "id": "vq_iwa09_s1",
-          "prompt": "Chidori shrieks like a thousand birds across the stone arches while explosive tags flare along the central piers. Stand and rewrite the war, or execute a disciplined retreat!",
-          "choices": [
-            {
-              "id": "hold_kannabi_bridge",
-              "label": "Shatter the Leaf sabotage charges and hold Kannabi Bridge against Kakashi's squad",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 38
-              },
-              "passText": "Your fortified Earth Pillars absorb the detonations and force Kakashi's squad to break off! Kannabi Bridge stands—giving Iwagakure decisive leverage at the Third War peace table!",
-              "failText": "The bridge groans and splits under Konoha's relentless assault, yet your rear-guard saves Iwa's trapped supply corps from annihilation.",
-              "flags": {
-                "iwa.kannabi_bridge_held": true
-              },
-              "failFlags": {
-                "iwa.kannabi_bridge_fell": true
-              },
-              "relDelta": {
-                "char_onoki_tsuchikage": 35,
-                "char_kakashi_hatake": -20
-              },
-              "rewards": {
-                "qc": 9,
-                "xp": 640,
-                "ryo": 920,
-                "rep": 20,
-                "title": "Warden of Kannabi Bridge"
-              },
-              "wledger": {
-                "method": "recordEvent",
-                "event": {
-                  "type": "historical_divergence",
-                  "village": "village_iwa",
-                  "region": "kusa",
-                  "questId": "VQ-IWA-09",
-                  "summary": "Fought on Iwagakure's side in the decisive Battle of Kannabi Bridge.",
-                  "severity": 3,
-                  "tags": [
-                    "iwa",
-                    "konoha",
-                    "kannabi",
-                    "war3"
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "vq_iwa_09_aftermath",
-          "prompt": "Word reaches you that a key figure tied to \"Defense of Kannabi Bridge\" has already fallen. Their sealed notes and unfinished duty now rest in your hands at Kannabi Bridge.",
-          "choices": [
-            {
-              "id": "honor_legacy",
-              "label": "Recover their field notes and carry the duty forward",
-              "check": {
-                "stat": "intelligence",
-                "dc": 29
-              },
-              "passText": "You piece together their final orders and preserve their legacy for the village archives.",
-              "failText": "Though much was lost with their passing, you salvage enough to keep the mission from dying in vain.",
-              "flags": {
-                "aftermath.vq-iwa-09": true
-              },
-              "rewards": {
-                "qc": 3,
-                "xp": 180,
-                "ryo": 220,
-                "rep": 4
-              },
-              "wledger": {
-                "method": "recordEvent",
-                "event": {
-                  "type": "quest_aftermath",
-                  "village": "village_iwa",
-                  "region": "kusa",
-                  "questId": "VQ-IWA-09",
-                  "summary": "Preserved the legacy of Defense of Kannabi Bridge after a key figure fell.",
-                  "severity": 1,
-                  "tags": [
-                    "village_iwa",
-                    "iwa_kannabi",
-                    "aftermath"
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "minLevel": 21,
-      "requiresQuest": "VQ-IWA-08"
     },
     {
       "id": "VQ-AME-01",

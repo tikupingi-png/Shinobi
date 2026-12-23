@@ -22,13 +22,13 @@ if(!S.alive)console.log('(head died early, skipping check)');else{
  if(S.log.some(l=>/Uchiha Massacre/.test(l.t||l)))fail('massacre still logged');
  if(!ST.alive('char_fugaku_uchiha',75))fail('Fugaku not alive after prevention');
  console.log('Uchiha head prevents massacre, Fugaku alive in 75: OK');}
-// 3. Rin event only for her team (strict)
+// 3. Rin's death (year 62, after Kannabi Bridge) is only told to people who knew her: her team, or somebody who met her at the bridge
 let rinOther=0,rinTeam=0;
 for(let i=0;i<50;i++){G.newLife({name:'R'+i,clan:'clan_nara',village:'village_konoha',sex:i%2?'m':'f',by:47});S=G.state();S.age=12;S.rank='genin';S.level=30;
   if(i<25)S.team={sensei:{id:'char_minato_namikaze',name:'Minato',canon:1},mates:[{id:'char_rin_nohara',name:'Rin',canon:1,rel:50},{id:'char_obito_uchiha',name:'Obito',canon:1,rel:50}],y:59};
   else S.team={sensei:{id:'g_sensei',name:'X',canon:0},mates:[{id:'g_mate0',name:'A',canon:0},{id:'g_mate1',name:'B',canon:0}],y:59};
-  for(let y=0;y<2&&S.alive;y++)G.ageUp();if(S.arc&&S.arc.done.rin){if(i<25)rinTeam++;else rinOther++;}}
-if(rinOther)fail('Rin event fired for '+rinOther+' players not on her team');if(rinTeam<15)fail('Rin event too rare for her team: '+rinTeam+'/25');
+  for(let y=0;y<3&&S.alive;y++)G.ageUp();if(S.arc&&S.arc.done.rin){if(i<25)rinTeam++;else if(!(S.npc&&S.npc.char_rin_nohara)&&!(S.passed&&S.passed.char_rin_nohara))rinOther++;}}
+if(rinOther)fail('Rin event fired for '+rinOther+' players who never met her');if(rinTeam<15)fail('Rin event too rare for her team: '+rinTeam+'/25');
 console.log('Rin event: team '+rinTeam+'/25, others '+rinOther+'/25: OK');
 // 4. 50 random lives to 70: no crash, events fire
 const cnt={};const D=G.data||ctx.SHINOBI_DATA;

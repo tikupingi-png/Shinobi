@@ -88,14 +88,14 @@ function checkHeir(tag,s,news,playerName){
    for(let i=0;i<40;i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=100;});const s=await year(pg);s.log.forEach(t=>news.push(t));s.world.forEach(t=>news.push(t));s.modal.forEach(t=>news.push(t));
      if(s.line)diverged=true;if(s.y>=63)break;}
    sawHiruzen=news.some(t=>/Hiruzen Sarutobi is voted in as Third Hokage|Hiruzen Sarutobi becomes the Third Hokage/.test(t=>t)) || news.some(t=>/Hiruzen Sarutobi (is voted in as|becomes the) Third Hokage/.test(t));
-   const y60=news.some(t=>/Third Hokage Hiruzen Sarutobi stepped down|Minato Namikaze becomes the Fourth Hokage/.test(t));
+   const y61=news.some(t=>/Third Hokage Hiruzen Sarutobi stepped down|Minato Namikaze becomes the Fourth Hokage/.test(t));
    // v0.5.186: a life that hosts the Nine-Tails or saves Obito prevents the attack, so Minato stays. Nothing else may change the line.
    const kept=diverged&&await pg.evaluate(()=>{const S=ShinobiLife.state(),p=CRISIS.past('kyuubi'),L=S.wh.vil[S.village].line,ids=['char_hashirama_senju','char_tobirama_senju','char_hiruzen_sarutobi','char_minato_namikaze'];
      return !!(p&&p.end==='prevented'&&S.saved&&S.saved.char_minato_namikaze!=null&&L.length===4&&L.every((e,i)=>e.id===ids[i]&&!e.player)&&L[3].to==null);});
    if(diverged&&!kept)fail('non-Kage life got a diverged history record');
    if(!sawHiruzen)fail('non-Kage life: canon news "Hiruzen Sarutobi ... Third Hokage" missing');
-   if(!y60)fail('non-Kage life: canon handover at year 60 (Hiruzen stepped down / Minato Fourth) missing');
-   console.log('non-Kage life: canon news present — Hiruzen Third: '+sawHiruzen+', year-60 handover: '+y60+'; diverged: '+diverged);
+   if(!y61)fail('non-Kage life: canon handover at year 61 (Hiruzen stepped down / Minato Fourth) missing');
+   console.log('non-Kage life: canon news present — Hiruzen Third: '+sawHiruzen+', year-61 handover: '+y61+'; diverged: '+diverged);
    if(errs.length)fail('page errors (non-Kage): '+errs.join('; '));
    await pg.close();}
   // ---- 4) v0.2.27: an existing v0.2.26 save/heir that already has the duplicate Third Hokage is cleaned on load ----

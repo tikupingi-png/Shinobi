@@ -82,7 +82,7 @@ TL_EXTRA_CHARS.forEach(function(c){if(!D.chars.some(function(x){return x.id===c.
 var CHAR = {}; D.chars.forEach(function(c){CHAR[c.id]=c;});
 /* ---------- canon timeline (v0.2.8): one calendar, year 0 = founding of Konoha ("KY") ---------- */
 var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
-var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
+var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[62,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:24},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];window.ERA_PICK=ERA_PICK;
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
 var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
@@ -90,7 +90,7 @@ var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:
  char_hiruzen_sarutobi:[6,75],char_asuma_sarutobi:[47,78],char_konohamaru_sarutobi:[66,999],char_sakumo_hatake:[20,55],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[38,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[43,79],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[6,79],
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
- char_jiraiya:[24,78],char_orochimaru:[24,999],char_hanzo_ame:[5,63],char_kitsuchi:[35,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
+ char_jiraiya:[24,78],char_orochimaru:[24,999],char_hanzo_ame:[5,63],char_kitsuchi:[35,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,61],char_rin_nohara:[48,61], // tl3: World War cast
  char_ishikawa_tsuchikage:[-48,20],char_mu_tsuchikage:[-16,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[61,999], // p2d: Iwa Tsuchikage
  char_kisame_hoshigaki:[46,79],char_neji_hyuga:[61,79],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[33,999],
  char_a_yotsuki:[32,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,79],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
@@ -815,19 +815,21 @@ function pickCanon(opts){
 }
 window.pickCanon=pickCanon;
 var KAGE_TERMS={
-  village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze'],['Third Hokage',62,75,'char_hiruzen_sarutobi'],['Fifth Hokage',76,79,'char_tsunade_senju'],['Sixth Hokage',80,94,'char_kakashi_hatake'],['Seventh Hokage',95,999,'char_naruto_uzumaki']],
+  village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,60,'char_hiruzen_sarutobi'],['Fourth Hokage',61,62,'char_minato_namikaze'],['Third Hokage',63,75,'char_hiruzen_sarutobi'],['Fifth Hokage',76,79,'char_tsunade_senju'],['Sixth Hokage',80,94,'char_kakashi_hatake'],['Seventh Hokage',95,999,'char_naruto_uzumaki']],
   village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,57,'char_third_kazekage'],['Fourth Kazekage',58,75,'char_rasa_kazekage'],['Fifth Kazekage',76,999,'char_gaara_kazekage']],
   village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',30,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
-var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:60},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
+var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:61},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
   if(!whDiv(v))return undefined;var L=P4.wh.line(v)||[],hit=null;
   L.forEach(function(e){if(y>=e.from&&(e.to==null||y<=e.to))hit=e;});
   if(!hit)return null;var c=hit.id&&hit.id!=='player'?CHAR[hit.id]:null;
   return {title:hit.num?P4.wh.title(v,hit.num):hit.t,start:hit.from,c:c||{id:hit.player?'player':(hit.id||null),name:hit.n},player:!!hit.player,npc:!c};}
-function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit||kageHeir(v,y);}
+/* a Kage who died in the last year of his term: the next one takes the hat that same year */
+function kageHeir(v,y){var L=KAGE_TERMS[v]||[],i=L.findIndex(function(k){return k[1]===y+1;});if(i<1||L[i-1][2]!==y||!CHAR[L[i][3]]||!canonAlive(L[i][3],y))return null;return {title:L[i][0],start:y,c:CHAR[L[i][3]]};}
 function isVillageKage(x){var k=kageOf(S.village,curYear());return !!(k&&k.c.id===(x.id||x));}
 /* what happened in the world this year: Kage changes, notable deaths, wars, canon events (only people alive that year or dying in it) */
 function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.e)war=w;});
@@ -835,7 +837,7 @@ function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.
   if(war&&y!==war.s&&y!==war.e)L.push('⚔️ '+war.n+': ongoing.'); if(!war)L.push('☮️ No great war is being fought.');return L;}
 function worldLines(y){
   var L=[];
-  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
+  Object.keys(KAGE_TERMS).forEach(function(v){var k=kageOf(v,y);if(k&&k.start===y&&y>0&&!whDiv(v)&&!(kageHeir(v,y-1)&&(kageOf(v,y-1)||{c:{}}).c.id===k.c.id))L.push((v===S.village?'🏛️ ':'🌍 ')+k.c.name+' becomes the '+k.title+' of '+vname(v)+'.');});
   D.chars.forEach(function(x){var t=TL[x.id];if(!t||t[1]!==y||t[1]>=999)return;if(S.saved&&S.saved[x.id]!=null)return;if(S.killed&&S.killed[x.id]!=null&&S.killed[x.id]<y)return;if(x.village===S.village||x.clan===S.clan||x.tier==='S'||(S.npc[x.id]&&S.npc[x.id].mt))L.push('🕯️ '+x.name+' ('+x.role.split(',')[0]+') dies.');});
   warLines(y).forEach(function(t){L.push(t);}); // tl3: wars.js replaces warLines (Hokage-changed outcomes, canon cast)
   CANON_EV.forEach(function(e){if(e.y===y&&!/ War (begins|breaks)|War begins/.test(e.t)&&!/begins\./.test(e.t)&&whCanonEvOK(e))L.push('📰 '+e.t);});
@@ -1025,6 +1027,7 @@ function afterModalChoice(){
 /*__QUEST-BRIDGE__*/
 /*__CRISIS__*/
 /*__CRISIS-KYUUBI__*/
+/*__CRISIS-KANNABI__*/
 /*__CRISIS-MASSACRE__*/
 /*__CRISIS-CRUSH__*/
 /*__NPCSIM__*/

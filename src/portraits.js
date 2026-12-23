@@ -170,8 +170,8 @@
     char_jiraiya: [[65, 'jiraiya-war'], [Infinity, 'jiraiya-sage']],
     char_tsunade_senju: [[74, 'tsunade-war'], [Infinity, 'tsunade-kage']],
     char_orochimaru: [[60, 'orochimaru-konoha'], [Infinity, 'orochimaru-rogue']],
-    char_kakashi_hatake: [[61, 'kakashi-kid'], [71, 'kakashi-anbu'], [Infinity, 'kakashi-jonin']],
-    char_obito_uchiha: [[61, 'obito-genin'], [Infinity, 'obito-masked']],
+    char_kakashi_hatake: [[62, 'kakashi-kid'], [71, 'kakashi-anbu'], [Infinity, 'kakashi-jonin']],
+    char_obito_uchiha: [[62, 'obito-genin'], [Infinity, 'obito-masked']],
     char_shisui_uchiha: [[65, 'shisui-young'], [Infinity, 'shisui-anbu']],
     char_itachi_uchiha: [[68, 'itachi-kid'], [71, 'itachi-anbu'], [Infinity, 'itachi-akatsuki']],
     char_naruto_uzumaki: [[77, 'naruto-genin'], [Infinity, 'naruto-sage']],
@@ -434,7 +434,9 @@
 
   function portraitFor(charOrId, yearOpt){
     if(!charOrId) return null;
-    var y = pCurrentYear(yearOpt);
+    var y = pCurrentYear(yearOpt), who = typeof charOrId === 'string' ? charOrId : charOrId.cid || charOrId.charId || charOrId.canonId || charOrId.id;
+    var st = window.ShinobiLife && window.ShinobiLife.state && window.ShinobiLife.state();
+    if(who === 'char_obito_uchiha' && st && st.arc && st.arc.f && st.arc.f.obitoSaved) y = Math.min(y, 60); // he came home: no mask
     if(typeof charOrId === 'string'){
       var s = charOrId.trim();
       var slug = pSlugForId(s, y);

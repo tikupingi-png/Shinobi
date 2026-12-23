@@ -27,7 +27,7 @@ console.log('tl3 1: one Warring States start at -30, labels, newLife clamp: OK')
 if(W.list.length!==3||![w1,w2,w3].every((w,i)=>w.n===['First','Second','Third'][i]+' Shinobi World War'))fail('war list '+JSON.stringify(W.list));
 if(!(w1.s>=0&&w1.e<=32&&w1.s<w1.e))fail('WW1 outside Hashirama-Tobirama era '+w1.s+'-'+w1.e);
 if(!(w2.s>=33&&w2.e<=48&&w2.s<w2.e))fail('WW2 not in Hiruzen early reign '+w2.s+'-'+w2.e);
-if(!(w3.s>=48&&w3.e>=59&&w3.e<=60&&w3.e<w3.s+20))fail('WW3 years '+w3.s+'-'+w3.e);
+if(!(w3.s>=48&&w3.e>=59&&w3.e<=61&&w3.e<w3.s+20))fail('WW3 years '+w3.s+'-'+w3.e);
 if(w1.e>=w2.s||w2.e>=w3.s)fail('wars overlap or are out of order');
 for(let y=0;y<=62;y++){const w=W.at(y),want=[w1,w2,w3].find(x=>y>=x.s&&y<=x.e);if((w?w.n:0)!==(want?want.n:0))fail('war at '+y);
   const lab=G.eraName(y);if(want){if(lab!==want.n)fail('era label in war year '+y+': '+lab);const wl=G.worldLines(y).join(' | ');if(wl.indexOf(want.n)<0)fail('World this year lacks '+want.n+' in '+y+': '+wl);}
@@ -39,7 +39,7 @@ const names=D.chars.map(c=>[c.id,c.name]);const esc=x=>x.replace(/[.*+?^${}()|[\
 const modals=[];W.spy(m=>modals.push(m));
 function life(v,rank,by,age){G.newLife({name:'Z',clan:v==='village_iwa'?'clanless':'clan_senju',village:v,by:0});const S=G.state();S.by=by;S.age=age;S.rank=rank;S.level=20;W.ensure(S);return S;}
 const seenNames={};let foeFights=0;
-for(const [w,yrs] of [[w1,[16,17,18,19,20,21]],[w2,[36,38,40,42,43,44]],[w3,[52,54,56,58,59,60]]])
+for(const [w,yrs] of [[w1,[16,17,18,19,20,21]],[w2,[36,38,40,42,43,44]],[w3,[52,54,56,58,59,60,61]]])
   for(const v of ['village_konoha','village_iwa','village_kumo'])for(const y of yrs){
     const S=life(v,'chunin',y-20,20);
     for(let i=0;i<25;i++){modals.length=0;W.event(w,y,W.participants(y,v));

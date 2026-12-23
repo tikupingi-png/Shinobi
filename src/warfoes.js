@@ -12,7 +12,7 @@ var WF_FR={village_konoha:['Konoha front','the forests of Fire Country'],village
 var WF_RISK={ww1:{village_kumo:2,village_konoha:2},ww2:{village_iwa:2,village_konoha:2},ww3:{village_iwa:2,village_konoha:2}};
 var WF_WARS={ww1:['village_iwa','village_kumo','village_kiri','village_suna','village_ame'],ww2:['village_iwa','village_kumo','village_kiri','village_suna','village_ame'],ww3:['village_iwa','village_kumo','village_kiri','village_suna','village_ame']};
 /* Kage / leader terms on the year scale: [title, from, to, id] */
-var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze']],
+var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,60,'char_hiruzen_sarutobi'],['Fourth Hokage',61,62,'char_minato_namikaze']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,98,'char_onoki_tsuchikage']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',32,59,'char_third_raikage'],['Fourth Raikage',60,999,'char_a_yotsuki']],
   village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,57,'char_third_kazekage'],['Fourth Kazekage',58,75,'char_rasa_kazekage']],
@@ -71,7 +71,7 @@ function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wf
 function wfProf(f,y){y=y==null?curYear():y;var a=y-wfBorn(f),rt=wfRaw(f),st=wfStageOf(a,rt),idx=Math.min(Math.max(0,'DCBAS'.indexOf(rt)),WF_CAP[st]),tier='DCBAS'.charAt(idx),
   pw=f.cid&&window.CA&&CA.power?CA.power(f.cid,y):wfCurve(a),kg=null;
   for(var v in WF_KAGE){(WF_KAGE[v]||[]).forEach(function(k){if(k[3]===f.id){if(y>=k[1]&&y<=k[2]&&wfKageAt(v,y))kg=k[0];}});}
-  var ex=null;for(var v2 in WF_KAGE){(WF_KAGE[v2]||[]).forEach(function(k){if(k[3]===f.id&&y>k[2]&&!kg)ex=k[0];});}
+  var ex=null;for(var v2 in WF_KAGE){(WF_KAGE[v2]||[]).forEach(function(k){if(k[3]===f.id&&y>k[2]&&!kg){if(S&&S.pol&&S.pol.seat&&S.pol.seat.id===f.id&&v2===S.village&&y===curYear())kg=k[0];else ex=k[0];}});}
   var title=kg||(ex&&a>=20?'Former '+ex:(st==='child'?'Child':st==='student'?'Academy student':st==='genin'?'Genin':st==='chunin'?'Chūnin':'Jōnin'));
   var m=Math.max(0.4,Math.min(1.35,WF_PRES[tier]*(0.6+0.4*pw)*(kg?1.05:1)));
   return {age:a,stage:st,tier:tier,power:pw,title:title,kage:kg,m:m,fight:a>=12&&y>=wfBorn(f)&&y<=wfDied(f)};}

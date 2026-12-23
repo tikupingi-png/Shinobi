@@ -8,12 +8,14 @@
      def.actors [{id,n,role,doing(X),look(X)}] (look: whose face is shown, '' for somebody in disguise), def.meters {key:{n,v,good,hide(X)}}
      def.begin(X), def.tick(t,X), def.over(X) (settled early?), def.resolve(X) -> {id,title,text[]}
      def.routes [{id,i,t,place,from,to,why(X),stages:[{x,ch:[choice]}]}]
+       route.at: routes with the same `at` are next to each other and cost no travel; '*' is on everybody's way
        stage {who:id|[id,label],when(X),x,ch}; a stage whose when() is false is passed over
-     choice {id,t,why(X),hide(X),stat,dc,fight,ok(X)->text,bad(X)->text,final,excl,free}
+     choice {id,t|t(X),why(X),hide(X),stat,dc,fight,ok(X)->text,bad(X)->text,final,excl,free,who}; who = the person it is about: not offered without them
        free: a line of conversation; it costs no time and the talk goes straight on
      def.words {open,aid,aidLog,log,late}: how this event names its own moments
      def.tells village of the CANON_EV headline this event replaces (default def.village), def.fates people whose end is decided here,
      def.news(line,mode): the headline for a life in which nobody played the event
+     def.after(X,rec) runs once when it is over
    State: S.crisis={active:A|null,past:{id:record}}
      A={id,y,t,rng,m,f,st:{actor:{hurt}},prog:{route:n},cur,pts,log,pend,took:{group:choice}}
    All rolls use the event's own saved random state, so reloading cannot reroll a result. */
@@ -107,6 +109,7 @@ var CRISIS=(function(){
     if(window._QUESTS_API&&window._QUESTS_API.ensure){var q=window._QUESTS_API.ensure(S);if(q)q.consequences.push({year:A.y,age:S.age,questId:'crisis-'+def.id,text:o.title});}
     save();
     if(!HEADLESS&&S.alive)queueModal({title:o.title,tag:'Aftermath',html:aftermathHTML(rec),choices:[{text:'Let the year go on'}]});
+    if(def.after&&S.alive&&!A.absent)def.after(X,rec);
     if(!A.absent){seat();save();} // first what happened, then who follows
   }
   function reward(def,A){ // paid for contribution, not attendance; the past record makes it once per life
@@ -121,7 +124,9 @@ var CRISIS=(function(){
     while(c.active===A&&g++<50)tick(def,A);}
 
   /* ---- routes ---- */
-  function travel(A,r){return A.cur&&A.cur!==r.id&&!(skill('swift')||skill('space'))?1:0;}
+  function travel(A,r){
+    var c=A.cur&&DEFS[A.id].routes.filter(function(x){return x.id===A.cur;})[0];
+    return c&&c!==r&&!(r.at&&(r.at===c.at||r.at==='*'))&&!(skill('swift')||skill('space'))?1:0;}
   function at(A,r,X){var i=A.prog[r.id]||0;while(i<r.stages.length&&r.stages[i].when&&!r.stages[i].when(X))i++;return i;} // the stage that is really next
   function routes(){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A);
@@ -134,10 +139,10 @@ var CRISIS=(function(){
       return {r:r,id:r.id,st:st,why:why,stage:i,travel:tr,left:r.to-A.t};});}
   function choices(id){
     var A=active();if(!A)return [];var def=DEFS[A.id],X=ctx(def,A),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!e)return [];
-    return e.r.stages[e.stage].ch.filter(function(c){return !(c.hide&&c.hide(X));}).map(function(c){
+    return e.r.stages[e.stage].ch.filter(function(c){return !(c.hide&&c.hide(X))&&(!c.who||X.up(c.who));}).map(function(c){
       var why=c.excl&&A.took[c.excl]?'You already chose another way.':c.why?c.why(X)||'':'';
-      return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c):null};});}
-  function odds(c){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-call(c.dc,ctx(DEFS[active().id],active())))/60,0.08,0.95);}
+      return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c,X):null};});}
+  function odds(c,X){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-call(c.dc,X))/60,0.08,0.95);}
   function oddsWord(p){return p>=0.8?'very likely':p>=0.6?'likely':p>=0.4?'even odds':p>=0.2?'risky':'desperate';}
   function wait(){var A=active();if(!A||A.pend)return false;var def=DEFS[A.id];A.log.push({t:A.t,x:word(def,'aidLog',ctx(def,A)),c:'you'});
     A.aid=(A.aid||0)+1;if(A.aid<=2)A.pts++;tick(def,A);return true;}
@@ -178,10 +183,10 @@ var CRISIS=(function(){
     A.prog[r.id]=c.final?r.stages.length:from+1;
     A.log.push({t:A.t,x:r.i+' '+text,c:'you'});
     if(c.free)save();else tick(def,A);
-    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,over:store().active!==A};}
+    return {ok:true,pass:pass,text:text,free:!!c.free,r:r.id,route:r.id,over:store().active!==A};}
   function autoplay(){ // headless lives: wander through the night with random but legal choices
     var g=0,A=active();
-    while(A&&active()===A&&g++<120){
+    while(A&&active()===A&&g++<160){
       var open=routes().filter(function(x){return x.st==='open';}),r=open.length&&R()<0.85?pickA(open):null;
       var ch=r?choices(r.id).filter(function(c){return c.ok;}):[];
       if(ch.length)choose(r.id,pickA(ch).id);else wait();
@@ -206,7 +211,7 @@ var CRISIS=(function(){
       h+='<h3>What will you do?</h3>'+L.filter(function(x){return x.st==='open';}).map(function(x){
         return '<button class="btn cr-r" data-cr="go" data-r="'+x.id+'"><span class="cr-i">'+x.r.i+'</span><div class="grow">'+esc(x.r.t)+(A.cur===x.id?' <span class="chip ok">You are here</span>':'')+'<small>'+esc(x.r.place)+' · '+(1+x.travel)+' moment'+(x.travel?'s, including the road':'')+(x.left<=2?' · closing soon':'')+'</small></div></button>';}).join('')+
         '<button class="btn cr-r" data-cr="wait"><span class="cr-i">🤲</span><div class="grow">'+esc(word(def,'aid',X))+'<small>1 moment · small but useful</small></div></button>';
-      var rest=L.filter(function(x){return x.st!=='open'&&!(x.r.secret&&x.st==='locked');});
+      var rest=L.filter(function(x){return x.st!=='open'&&!(x.r.secret&&x.st!=='done'&&(x.st==='locked'||x.r.why&&x.r.why(X)));});
       if(rest.length)h+='<details class="card cr-x"><summary>Other objectives ('+rest.length+')</summary>'+rest.map(function(x){return '<div><b>'+x.r.i+' '+esc(x.r.t)+'</b><small>'+esc(x.why)+'</small></div>';}).join('')+'</details>';
     }
     h+='<h3>Meanwhile</h3><div class="cr-as">'+actorsHTML(def,A,X)+'</div>';
@@ -226,7 +231,7 @@ var CRISIS=(function(){
     var A=active(),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!A||!e)return;
     var st=e.r.stages[e.stage],X=ctx(DEFS[A.id],A);
     var ch=choices(id).map(function(c){
-      return {text:(c.ok?'':'🔒 ')+c.c.t+(c.ok?(c.odds!=null?' ('+oddsWord(c.odds)+')':c.c.fight?' (fight)':''):' · '+c.why)+(c.ok&&(c.c.excl||c.c.final)?' · cannot be undone':''),
+      return {text:(c.ok?'':'🔒 ')+call(c.c.t,X)+(c.ok?(c.odds!=null?' ('+oddsWord(c.odds)+')':c.c.fight?' (fight)':''):' · '+c.why)+(c.ok&&(c.c.excl||c.c.final)?' · cannot be undone':''),
         fn:function(){if(!c.ok){toast(c.why);openRoute(id);return;}var o=choose(id,c.id);if(!o.ok)return toast(o.reason);if(o.fight)return;
           if(o.free&&routes().some(function(x){return x.id===id&&x.st==='open';}))openRoute(id,o.text);else queueResult(o);}};});
     ch.push({text:lead?'← Break off':'← Decide otherwise'});
@@ -306,6 +311,7 @@ var CRISIS=(function(){
         S.saved=Object.assign({},o.saved,S.saved);
         var L=WLEDGER.ensure(S),P=o.ledger||{};
         L.flags=Object.assign({},P.flags,L.flags);L.deaths=Object.assign({},P.deaths,L.deaths);L.deadNames=Object.assign({},P.deadNames,L.deadNames);
+        Object.keys(P.status||{}).forEach(function(k){if(P.status[k].lost)L.status[k]=Object.assign({},P.status[k]);});
         if(o.arc&&o.arc.prev){stS();S.arc.prev=Object.assign({},o.arc.prev,S.arc.prev);}
         if(o.bj&&o.bj.st&&S.bj!==o.bj){var b=bjS();b.st=Object.assign({},JSON.parse(JSON.stringify(o.bj.st)),b.st);}
         save();render();}
@@ -316,7 +322,7 @@ var CRISIS=(function(){
   // who stands in front of you on this route now, and what is said (also used by the checks)
   function scene(id){var A=active();if(!A)return null;var X=ctx(DEFS[A.id],A),e=routes().filter(function(x){return x.id===id;})[0],st=e&&e.r.stages[e.stage],w=st&&call(st.who,X);
     return st?{who:Array.isArray(w)?w[0]:w||null,text:call(st.x,X)}:null;}
-  return {register:function(d){DEFS[d.id]=d;},defs:DEFS,scene:scene,ensure:store,active:active,plan:plan,start:start,routes:routes,choices:choices,choose:choose,wait:wait,
+  return {register:function(d){DEFS[d.id]=d;},defs:DEFS,scene:scene,ctx:function(){var A=active();return A?ctx(DEFS[A.id],A):null;},ensure:store,active:active,plan:plan,start:start,routes:routes,choices:choices,choose:choose,wait:wait,
     settle:settle,skill:skill,html:html,chronicle:chronicle,abandon:abandon,autoplay:autoplay,install:install,past:function(id){return S?store().past[id]||null:null;}};
 })();
 window.CRISIS=CRISIS;
