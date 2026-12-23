@@ -10,6 +10,8 @@ const RK=['child','student','genin','chunin','spjonin','jonin','kage'];
 let runs=0;E.ch.forEach(c=>{const v=c.v?c.v[0]:'village_konoha';const cl=D.clans.find(x=>x.villages.some(q=>q.id===v))||D.clans[0];
   G.newLife({name:'C',clan:cl.id,village:v,sex:'m',by:Math.max(0,c.y[0]-Math.max(c.age[0],16))});const S=G.state();S.village=v;S.age=c.y[0]-S.by;if(S.age<c.age[0]||S.age>c.age[1])S.age=c.age[0],S.by=c.y[0]-S.age;
   S.rank=RK[Math.max(c.rk,S.age>=16?3:0)]||'chunin';S.level=40;S.wars={};S.uz=null;
+  if(c.id==='m_fourth'){ // the hat changes hands after Kannabi Bridge, not before
+    ctx.P4.ensure(S);if(E.ok(c,61))fail('the Fourth is named before the bridge is decided');ctx.CRISIS.start('kannabi');S.pol.seat.id==='char_minato_namikaze'||fail('Minato did not take the seat after the bridge');}
   if(!E.ok(c,c.y[0]))fail('chapter '+c.id+' not eligible in its own window (age '+S.age+', y '+(S.by+S.age)+')');
   c.c().forEach(ch=>{if(ch.fn){ch.fn();runs++;}});});
 console.log(E.ch.length+' chapters eligible in their window, '+runs+' choices run: OK');

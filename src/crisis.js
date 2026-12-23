@@ -195,7 +195,7 @@ var CRISIS=(function(){
       h+='<h3>What will you do?</h3>'+L.filter(function(x){return x.st==='open';}).map(function(x){
         return '<button class="btn cr-r" data-cr="go" data-r="'+x.id+'"><span class="cr-i">'+x.r.i+'</span><div class="grow">'+esc(x.r.t)+(A.cur===x.id?' <span class="chip ok">You are here</span>':'')+'<small>'+esc(x.r.place)+' · '+(1+x.travel)+' moment'+(x.travel?'s, including the road':'')+(x.left<=2?' · closing soon':'')+'</small></div></button>';}).join('')+
         '<button class="btn cr-r" data-cr="wait"><span class="cr-i">🤲</span><div class="grow">Help where you stand<small>1 moment · small but useful</small></div></button>';
-      var rest=L.filter(function(x){return x.st!=='open'&&!(x.r.secret&&x.st==='locked');});
+      var rest=L.filter(function(x){return x.st!=='open'&&!(x.r.secret&&x.st!=='done'&&x.r.why&&x.r.why(X));});
       if(rest.length)h+='<details class="card cr-x"><summary>Other objectives ('+rest.length+')</summary>'+rest.map(function(x){return '<div><b>'+x.r.i+' '+esc(x.r.t)+'</b><small>'+esc(x.why)+'</small></div>';}).join('')+'</details>';
     }
     h+='<h3>Meanwhile</h3><div class="cr-as">'+actorsHTML(def,A,X)+'</div>';
@@ -206,7 +206,8 @@ var CRISIS=(function(){
     return rec.text.map(function(t){return '<p class="cr-p">'+esc(t)+'</p>';}).join('')+(rec.rw?'<div class="card"><b>Your part in it: '+rec.pts+'</b><div class="muted">+'+r.xp+' XP'+(r.rep?' · +'+r.rep+' reputation':'')+(r.ryo?' · +'+fmt(r.ryo)+' ryō':'')+(r.qc?' · +'+r.qc+' quest credits':'')+(r.honor?' · title: '+esc(r.honor):'')+'</div></div>':'');}
   function queueResult(o){ // talk goes straight on to the next line; anything else returns to the board
     var more=o.free&&!o.over&&routes().filter(function(x){return x.id===o.route&&x.st==='open';})[0];
-    queueModal({title:o.moved?'Too late':o.pass===false?'It goes wrong':o.free?DEFS[active().id].routes.filter(function(x){return x.id===o.route;})[0].t:'It is done',text:o.text,choices:[{text:'Continue',fn:function(){if(more&&active())openRoute(o.route);}}]});}
+    var m={title:o.moved?'Too late':o.pass===false?'It goes wrong':o.free?DEFS[active().id].routes.filter(function(x){return x.id===o.route;})[0].t:'It is done',text:o.text,choices:[{text:'Continue',fn:function(){if(more&&active())openRoute(o.route);}}]};
+    if(o.over&&modalOn)modalQ.unshift(m);else queueModal(m);} // the last scene is read before the aftermath
   function openRoute(id){
     var A=active(),e=routes().filter(function(x){return x.id===id&&x.st==='open';})[0];if(!A||!e)return;
     var st=e.r.stages[e.stage],X=ctx(DEFS[A.id],A);

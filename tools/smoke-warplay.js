@@ -23,7 +23,7 @@ while(G.curYear()<50)G.ageUp();S.wp.ww3=S.wp.ww3||{p:0,foe:'village_konoha',why:
 if(S.alive&&!WP.prevented('ww3'))fail('peace 100 did not prevent ww3');if(S.alive&&SW.at(55))fail('ww3 active after prevention');
 if(S.alive&&(S.arc&&S.arc.done.kannabi))fail('Kannabi fired without a war');console.log('peace 100 prevents the war, no Kannabi: OK');
 G.newLife({name:'Q',clan:'clan_nara',village:'village_iwa',sex:'f',by:20});S=G.state();S.age=30;S.rank='jonin';S.level=60;WP.ensure();while(G.curYear()<50)G.ageUp();S.wp.ww3=S.wp.ww3||{p:0,foe:'village_konoha',why:'x'};S.wp.ww3.p=40;while(S.alive&&G.curYear()<53)G.ageUp();
-if(S.alive){const w=SW.at(53);if(!w||w.e>=60)fail('peace 40 should shorten ww3: '+JSON.stringify(w));console.log('peace 40 shortens the war (ends '+w.e+' instead of 60): OK');}
+if(S.alive){const w=SW.at(53);if(!w||w.e>=61)fail('peace 40 should shorten ww3: '+JSON.stringify(w));console.log('peace 40 shortens the war (ends '+w.e+' instead of 61): OK');}
 // 4. 50 random lives, no crash
 const D=ctx.SHINOBI_DATA;for(let i=0;i<50;i++){const cl=D.clans[i%D.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[10,25,30,40][i%4]});S=G.state();for(let y=0;y<60&&S.alive;y++){if(S.age===25){S.rank='jonin';S.level=Math.max(S.level,40);}G.ageUp();}}
 console.log('50 random lives: OK');console.log('SMOKE-WARPLAY OK');

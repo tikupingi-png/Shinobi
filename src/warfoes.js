@@ -71,7 +71,7 @@ function wfAlive(f,y){var b=wfBorn(f),d=wfDied(f);if(y<b||y>d)return false;if(wf
 function wfProf(f,y){y=y==null?curYear():y;var a=y-wfBorn(f),rt=wfRaw(f),st=wfStageOf(a,rt),idx=Math.min(Math.max(0,'DCBAS'.indexOf(rt)),WF_CAP[st]),tier='DCBAS'.charAt(idx),
   pw=f.cid&&window.CA&&CA.power?CA.power(f.cid,y):wfCurve(a),kg=null;
   for(var v in WF_KAGE){(WF_KAGE[v]||[]).forEach(function(k){if(k[3]===f.id){if(y>=k[1]&&y<=k[2]&&wfKageAt(v,y))kg=k[0];}});}
-  var ex=null;for(var v2 in WF_KAGE){(WF_KAGE[v2]||[]).forEach(function(k){if(k[3]===f.id&&y>k[2]&&!kg)ex=k[0];});}
+  var ex=null;for(var v2 in WF_KAGE){(WF_KAGE[v2]||[]).forEach(function(k){if(k[3]===f.id&&y>k[2]&&!kg){if(S&&S.pol&&S.pol.seat&&S.pol.seat.id===f.id&&v2===S.village&&y===curYear())kg=k[0];else ex=k[0];}});}
   var title=kg||(ex&&a>=20?'Former '+ex:(st==='child'?'Child':st==='student'?'Academy student':st==='genin'?'Genin':st==='chunin'?'Chūnin':'Jōnin'));
   var m=Math.max(0.4,Math.min(1.35,WF_PRES[tier]*(0.6+0.4*pw)*(kg?1.05:1)));
   return {age:a,stage:st,tier:tier,power:pw,title:title,kage:kg,m:m,fight:a>=12&&y>=wfBorn(f)&&y<=wfDied(f)};}

@@ -3,7 +3,7 @@
    falls, Obito gives his eye away and is believed dead, and Minato arrives in time for the bridge and too late for the boy.
    The player's part (X.f.role) follows from age, rank, skills and who they know. Saving Obito needs several things done right in a row.
    Iwa: nine moments guarding the bridge. Kakkō, the cave and the gift are canon; every conversation is original to Shindai.
-   Flags: kannabi.told/open/bridge_down/obito_saved/obito_lost/eye_given/rin_home/kakashi_home/promise/goggles/fought/no_war. */
+   Flags: kannabi.told/open/bridge_down/obito_saved/obito_lost/eye_given/rin_home/kakashi_home/promise/goggles/fought/no_war, rin_saved/rin_gone. */
 (function(){
   'use strict';
   var OB='char_obito_uchiha',KA='char_kakashi_hatake',RI='char_rin_nohara',MI='char_minato_namikaze',KU='char_kushina_uzumaki',GU='char_might_guy',
@@ -32,7 +32,8 @@
   function settle(o){
     stS();S.arc.done.kannabi=61;flag('told');WLEDGER.setFlag('kannabi.open',false);
     flag('bridge_down',!!o.down);flag('obito_saved',!!o.saved);flag('obito_lost',!!o.lost);flag('eye_given',!!o.eye);flag('fought',!!o.fought);
-    flag('rin_home',WLEDGER.actorStatus(RI).available);flag('kakashi_home',WLEDGER.actorStatus(KA).available);
+    flag('rin_home',WLEDGER.actorStatus(RI).available);flag('kakashi_home',WLEDGER.actorStatus(KA).available);flag('kushina_home',WLEDGER.actorStatus(KU).available);
+    flag('rin_saved',false);flag('rin_gone',false); // decided later this year, by the chapter on the coast road
     if(o.saved){
       S.arc.f.obitoSaved=1;
       if(o.fought){WLEDGER.setFlag('world.bridge_rescue',true);if(S.quests&&S.quests.flags)S.quests.flags['world.bridge_rescue']=true;}
@@ -188,7 +189,7 @@
           {id:'east',final:1,excl:'side',t:'Go on to the bridge with Kakashi',ok:function(X){X.f.tags=1;X.pts(2);X.relate(KA,{friendship:6,trust:10},'You walked east with him, for an hour.');good(X,OB,-4,-6);return 'For an hour he does not say a word. Then he stops on the path. “My father would have turned round at the first tree,” he says. He puts the bundle of explosive tags in your arms. “Can you do the bridge without me?” He is gone before you answer.';}}]}]},
 
       /* ===== the cave: open to anybody in the field who gets there ===== */
-      {id:'cave',i:'🕳️',t:'Go after the prisoner',place:'A cave in the western woods',at:'grass',from:5,to:9,
+      {id:'cave',i:'🕳️',t:'Go after the prisoner',place:'A cave in the western woods',at:'grass',from:5,to:9,secret:1,
         why:function(X){return field(X)||(X.f.role==='commander'&&!X.skill('space')?'The front is yours to hold. You would never reach it in time.':!X.f.taken?'Nobody has been taken.':X.f.crushed||X.f.saved?'There is no cave any more.':!X.up(OB)?'Kakashi has gone alone and left no trail.':'');},stages:[
         {x:function(X){return 'A crack in the rock behind a curtain of roots. Obito is crouched in front of it'+(X.f.united?' with Kakashi next to him, shoulder to shoulder, by accident':'')+'. '+(X.f.role==='squad'?'':knows(X,OB)?'“You came!” he whispers, much too loudly. ':'“Are you the rescue?” he whispers. “I thought I was the rescue.” ')+'Two sets of footprints go in. A third stops in the middle of the clearing, and there is nobody standing in it.';},ch:[
           {id:'sense',t:'Close your eyes and look for him that way',why:function(X){return X.skill('sense')?'':'Needs a sensory technique or eye bloodline';},ok:function(X){add(X,'read');return 'He is holding his breath four steps to your right. You point, and Obito’s fire makes a very surprised outline.';}},
@@ -481,17 +482,18 @@
   /* ---- doorway: the old one-screen event starts the crisis ---- */
   var ev=ST_EV.filter(function(e){return e.id==='kannabi';})[0];
   ev.pre=function(){var p=CRISIS.plan();return !!p&&/^kannabi/.test(p.def.id);};
-  ev.run=function(){delete S.arc.done.kannabi;CRISIS.start(CRISIS.plan().def.id);};
+  ev.run=function(){var p=CRISIS.plan();delete S.arc.done.kannabi;if(p)CRISIS.start(p.def.id);};
   /* Rin's death belongs to the winter after the bridge. Whoever knew her hears of it once, when the year turns. */
   var rin=ST_EV.filter(function(e){return e.id==='rin';})[0];
-  rin.pre=function(){return stKonoha()&&isFlag('obito_lost')&&!stAlive(RI)&&S.saved[RI]==null&&!WLEDGER.getDeath(RI);};
+  rin.pre=function(){return stKonoha()&&isFlag('obito_lost')&&!stAlive(RI)&&S.saved[RI]==null&&!WLEDGER.getDeath(RI)&&!!(stTeam(RI)||S.npc&&S.npc[RI]||S.passed&&S.passed[RI]);};
   rin.run=function(){
     var p=S.passed&&S.passed[RI],rel=p?p.rel||0:stRel(RI);
-    log('💧 Rin Nohara died in the winter after Kannabi. Mist shinobi had sealed a tailed beast inside her and let her run for home, and she understood why. She stepped in front of Kakashi’s lightning before she reached the gate.','bad');
+    log('💧 Rin Nohara died in the winter after Kannabi. Mist shinobi had sealed a tailed beast inside her and let her run for home, and she understood why. '+(isFlag('kakashi_home')?'She stepped in front of Kakashi’s lightning before she reached the gate.':'She stopped running a mile before the gate, and let them catch her.'),'bad');
     if(rel>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+20;}};
 
   /* ---- news, lists and losses follow what really happened ---- */
   function waits(){return !!(S&&S.alive&&curYear()===61&&!told()&&(CRISIS.active()||CRISIS.plan()));}
+  var ko=kageOf;kageOf=function(v,y){return ko.call(this,v,v===LEAF&&y===61&&waits()?60:y);}; // nobody is called the Fourth before the bridge
   var news=erNewsYear;erNewsYear=function(y){
     if(y!==61||!told())return news(y);
     if(isFlag('no_war'))return ER_NEWS[61][1];
@@ -512,6 +514,17 @@
     try{return loss.apply(this,arguments);}finally{Object.keys(kept).forEach(function(id){S.npc[id]=kept[id];});}};
   /* the hat: the ceremony is only told if Minato really got it, and not before the bridge */
   ER_CH.forEach(function(c){if(c.id!=='m_fourth')return;var p=c.pre;c.pre=function(){return !waits()&&!!(S.pol&&S.pol.seat&&S.pol.seat.id===MI)&&(!p||p());};});
+
+  /* the coast road is a quest and quests only write flags: here the flag becomes a life or a death */
+  function rinSync(){
+    if(!S||!S.alive||!S.ledger)return;
+    if(isFlag('rin_saved')&&(!S.saved||S.saved[RI]==null)&&!WLEDGER.isDead(RI))stSave(RI);
+    if(isFlag('rin_gone')&&!WLEDGER.getDeath(RI)&&(!S.saved||S.saved[RI]==null))WLEDGER.recordDeath(RI,{year:61,cause:'she chose it, on the road home'});}
+  var rn=render;render=function(){rinSync();return rn.apply(this,arguments);};
+  var au=ageUp;ageUp=function(){
+    rinSync();var r=au.apply(this,arguments);
+    if(S&&S.alive&&curYear()===62&&!stS().done.rin&&rin.pre()){S.arc.done.rin=62;rin.run();} // a year has room for two big events; this is not one of them
+    return r;};
 
   /* ---- consequence stories ---- */
   var F=function(k){return {flag:'kannabi.'+k};};
@@ -560,8 +573,25 @@
           c('yes','“I’ve been training for that all my life.”',null,'She goes off down the road with her bag on her back, walking backwards for the first bit, so that she can wave. She is expected home before the snow.',end(RI,16,'rin_promise',{xp:260,qc:4})),
           c('kite','“I’ll bring a kite.”',null,'“There’s no wind here,” she calls. “There will be,” you call back. You buy the kite that afternoon. She is expected home before the snow.',end(RI,18,'rin_kite',{xp:260,qc:4}))]}]},
 
-    {id:'AFT-KAN-HOME',title:'Obito Uchiha Is on Time',storyActor:OB,storyName:'Obito Uchiha',village:LEAF,landmark:'Konoha hospital',yearMin:61,yearMax:66,when:{all:[F('obito_saved'),F('fought')]},waitReason:WAIT,
-      premise:'Obito has been told to rest. The hospital would like to be told how one makes him.',scenes:[
+    {id:'AFT-KAN-SEA',title:'Two Short and a Long',storyActor:RI,storyName:'Rin Nohara',village:LEAF,landmark:'The east road',yearMin:61,yearMax:61,minAge:9,when:{all:[F('obito_lost'),F('rin_home'),F('kakashi_home'),{any:[F('rin_promise'),F('rin_kite')]}]},waitReason:'Rin has not left for the coast yet.',
+      premise:'The first snow has come, and Rin has not.',scenes:[
+        {id:'story_whistle',prompt:'You are on the wall when you hear it. Two short and a long, a great way off, and the long one stops in the middle. The guard beside you says that it was a bird. It is snowing, and there are no birds.',choices:[
+          c('run','Go over the wall. Hold no meeting about it','story_snow','Behind you somebody shouts for a pass. You are already a line of footprints.',rel(RI,6)),
+          c('tell','“Wake Kushina Uzumaki. Tell her east.” Then go','story_snow','You could not have said why her. Only that Rin had gone to the sea, and that the sea is where people lose things that ought to be kept in jars.',Object.assign({when:F('kushina_home')},rel(RI,6)))]},
+        {id:'story_snow',prompt:'Kakashi has her by the wrist and they are running, and she is trying not to. “Don’t take me home!” There are masks among the trees behind them, the masks of the Mist, and they are not hurrying. “They put something in me,” says Rin. “It’s so big. It’s waiting for a wall to be inside of. They WANT you to take me home.”',choices:[
+          c('fight','Stop, turn round, and meet the masks','story_step','',{battle:{name:'Mist hunter captain',rank:'A',win:'The captain’s mask comes apart along an old crack. He is quite young. The others look at him, and at you, and go back into the snow.',loss:'He is far better than you are. But you have cost him a minute, and in the snow a minute is a long way.'},lossScene:'story_late'}),
+          c('ice','Lead them all across the frozen pond','story_step','You know this pond. You know where the spring comes up. Behind you four hunters find out, one after another.',{check:{stat:'speed',dc:46},failText:'It holds for them, too. You all come off the far side in one long string, with you at the back of it, bleeding.'})]},
+        {id:'story_late',prompt:'You catch up with them where the road turns, and from there you can see the gate. Rin has stopped walking. Kakashi’s hand is full of lightning, because the masks are close; he is looking past her, at them. She is looking at his hand. “He wouldn’t have to do anything,” she says to you, very low. “It’s only one step.”',choices:[
+          c('kushina','“There’s a woman in there who has carried one since she was a girl. Ask her first.”',null,'The step does not come. You watch it not come. Then there is somebody on the road in slippers, with red hair full of snow. “Budge up,” says Kushina to the thing in the seal. It takes until morning. At the end of it Rin is asleep with her mouth open, and there is a seal on her like a well-made knot.',{when:F('kushina_home'),check:{stat:'willpower',dc:62},failText:'You say it well. She even smiles. “There isn’t time, though,” says Rin, and she is right, and she is quick. Afterwards the snow is very quiet. Kakashi does not make any sound at all.',flags:{'kannabi.rin_saved':true},failFlags:{'kannabi.rin_gone':true},relDelta:{[RI]:25},rewards:{xp:600,qc:7,rep:6}}),
+          c('stand','Stand between her and the lightning',null,'So that if she takes one step, she will have to take it through you. It is a very long minute. “That’s cheating,” says Rin at last, and sits down in the snow, and lets Kakashi go for help. The seal is changed that night, by six people, on a kitchen table a mile outside the wall.',{check:{stat:'speed',dc:66},failText:'You are one step short. It has been that kind of a year.',flags:{'kannabi.rin_saved':true},failFlags:{'kannabi.rin_gone':true},relDelta:{[RI]:20},rewards:{xp:600,qc:7,rep:6}}),
+          c('let','Take her other hand, and do not tell her what to do',null,'She thinks about it with her whole face, the way she used to think about bandages. She asks you to look after the two of them. You do not correct the number. Then she lets go of your hand.',{flags:{'kannabi.rin_gone':true},relDelta:{[RI]:10,[KA]:8},rewards:{xp:300,qc:3}})]},
+        {id:'story_step',prompt:'For the moment nobody is following. From here you can see the gate. Rin has stopped walking. Kakashi’s hand is still full of lightning; he has forgotten that it is there. She has not. “He wouldn’t have to do anything,” she says to you, very low. “It’s only one step.”',choices:[
+          c('kushina','“There’s a woman in there who has carried one since she was a girl. Ask her first.”',null,'The step does not come. You watch it not come. Then there is somebody on the road in slippers, with red hair full of snow. “Budge up,” says Kushina to the thing in the seal. It takes until morning. At the end of it Rin is asleep with her mouth open, and there is a seal on her like a well-made knot.',{when:F('kushina_home'),check:{stat:'willpower',dc:44},failText:'You say it well. She even smiles. “I’d be inside the wall, though,” says Rin, and she is quick. Afterwards the snow is very quiet. Kakashi does not make any sound at all.',flags:{'kannabi.rin_saved':true},failFlags:{'kannabi.rin_gone':true},relDelta:{[RI]:25},rewards:{xp:600,qc:7,rep:6}}),
+          c('useless','“You owe me one completely useless day.”',null,'She laughs. It is so much the wrong moment that she cannot stop. She sits down in the road and laughs until she cries, and Kakashi closes his hand, and the light goes out. The seal is changed that night, by six people, on a kitchen table a mile outside the wall. In the spring there is a kite.',{check:{stat:'intelligence',dc:48},failText:'“I know,” says Rin. “I’m sorry. I was looking forward to it.” And then she is quick. Afterwards the snow is very quiet.',flags:{'kannabi.rin_saved':true},failFlags:{'kannabi.rin_gone':true},relDelta:{[RI]:30},rewards:{xp:600,qc:7,rep:6}}),
+          c('let','Take her other hand, and do not tell her what to do',null,'She thinks about it with her whole face, the way she used to think about bandages. She asks you to look after the two of them. You do not correct the number. Then she lets go of your hand.',{flags:{'kannabi.rin_gone':true},relDelta:{[RI]:10,[KA]:8},rewards:{xp:300,qc:3}})]}]},
+
+    {id:'AFT-KAN-HOME',title:'Obito Uchiha Is on Time',storyActor:KA,storyName:'Kakashi Hatake',village:LEAF,landmark:'Konoha hospital',yearMin:61,yearMax:66,when:{all:[F('obito_saved'),F('fought'),F('kakashi_home')]},waitReason:WAIT,
+      premise:'Kakashi has asked you to look in on Obito. The hospital would like to be told how one makes him rest.',scenes:[
         {id:'story_bed',prompt:'Obito is not in his bed. He is halfway along the corridor on one crutch, in a hospital gown, being passed by an old man with a walking frame. “It’s a race,” he explains. “He doesn’t know.”',choices:[
           c('bet','Put your money on the old man','story_night','“Traitor!” The old man wins by a clear length and does a small bow. He knew all along.',rel(OB,9)),
           c('arm','Give him your shoulder','story_night','He takes it as if he were doing you a favour. He weighs almost nothing. You had not expected that, and he sees that you had not. “Hospital food,” he says.',rel(OB,11))]},

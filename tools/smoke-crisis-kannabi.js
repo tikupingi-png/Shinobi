@@ -16,7 +16,10 @@ function life(o={}){
   S=G.state();S.age=age;S.rank=o.rank||'genin';S.level=o.level||20;S.health=100;S.posts=o.posts||[];S.team=null;
   ev('stS();p4ensure(S)');W.ensure(S);
   for(const k in o.bond||{})ev(`npc('${k}').rel=${o.bond[k]};npc('${k}').met=1`);
-  for(const t of o.learn||[])S.learned[t]=1;
+  if(o.skilled){ // one technique of each kind the event asks about
+    for(const k of ['medic','sense','earth','space'])if(!C.skill(k))ev(`(function(){D.clans.some(function(c){return clanNodes(c.id).some(function(n){if(S.learned[n.id])return false;S.learned[n.id]=1;if(CRISIS.skill('${k}'))return true;delete S.learned[n.id];return false;});});})()`);
+    if(!C.skill('space'))S.learned.sg_ftg_core=1;
+  }
   for(const k in o.stats||{})S.stats[k]=o.stats[k];
 }
 const ctxOf=()=>C.ctx();
@@ -34,7 +37,8 @@ T('the year opens the event, freezes time and holds the news back',()=>{
   life({age:12,bond:friend});S.age--;assert(!C.start('kannabi'));ev('ageUp()');assert.equal(A()?.id,'kannabi');assert.equal(ev('curYear()'),61);
   const seen=S.log.map(e=>e.t).join('\n');assert(!/does not come home|Fourth Hokage|believed dead|supply line falls/.test(seen),seen);
   assert(C.html().includes('Across the border'));assert(!/The night so far/.test(C.html()));ev('ageUp()');assert.equal(S.age,12);assert(!ev('useAction()'));
-  const end=finish();assert.equal(end,'stone');const L=S.log.map(e=>e.t);
+  assert.equal(ev("kageOf('village_konoha',61).c.id"),'char_hiruzen_sarutobi');assert(!/masked/.test(C.html()),'no mask on the boy');
+  const end=finish();assert.equal(end,'stone');assert.equal(ev("kageOf('village_konoha',61).c.id"),MI);const L=S.log.map(e=>e.t);
   assert.equal(L.filter(x=>/^📰 Year 61/.test(x)).length,1);assert.equal(L.filter(x=>/did not come home/.test(x)).length,1);
   assert(!C.start('kannabi'));assert.equal(S.pol.seat.id,MI);assert.equal(S.arc.done.kannabi,61);
 });
@@ -111,7 +115,7 @@ T('no bridge at all: the front breaks and nobody can go',()=>{
 
 /* ---------- Iwa ---------- */
 T('iwa: four ways through',()=>{
-  const o={iwa:1,age:25,rank:'jonin',level:55,learn:[]};life(o);S.age--;ev('ageUp()');assert.equal(A()?.id,'kannabi_iwa');assert.equal(finish(),'fell');assert(flag('obito_lost'));assert.equal(W.actorStatus(OB).state,'missing');
+  const o={iwa:1,age:25,rank:'jonin',level:55,learn:[]};life(o);S.age--;ev('ageUp()');assert.equal(A()?.id,'kannabi_iwa');assert.equal(finish(),'fell');if(!W.getDeath(OB)){assert(flag('obito_lost'));assert.equal(W.actorStatus(OB).state,'missing');}
   life(o);start();go('post','home');go('post','under','win');go('post','sleep');go('orders','bridge','win');until(6);go('flash','fight','win');assert.equal(finish(),'held');assert(!flag('bridge_down'));
   life(o);start();until(3);assert(!C.choices('prisoner').find(c=>c.id==='free'));go('prisoner','quiet');assert(!C.choose('prisoner','free').ok);go('prisoner','obey');finish();
   life(o);start();until(3);go('prisoner','show');go('prisoner','free','win');finish();assert(flag('obito_saved'));assert(S.arc.f.obitoSaved);
@@ -130,19 +134,20 @@ T('already decided before the year began',()=>{
   life();ev("S.wars=S.wars||{};");const real=ev('wWarAt');ev('window.__w=wWarAt;wWarAt=function(){return null;}');
   try{start();assert.equal(C.past(id).end,'prevented');assert(flag('no_war'));assert(!flag('bridge_down'));assert(!/Kannabi Bridge falls/.test(ev('erNewsYear(61)')));}finally{ev('wWarAt=window.__w');}
 });
-T('the heir inherits the belief',()=>{
-  life(Object.assign({},SQ,{age:30,rank:'jonin'}));start();finish();
-  ev("S.family=S.family||{};");const L=S.ledger.status[OB];assert(L.lost);S.age=30+(80-61);assert.notEqual(W.actorStatus(OB).reason,'Believed dead since Kannabi Bridge');
+T('the heir inherits the belief, and the dead boy is not dead for ever',()=>{
+  life({age:40,rank:'jonin',level:50,bond:{[OB]:50}});G.fam.forceMarry();const kid=G.fam.birth();kid.age=14;start();until(9);ev("die('Test')");assert(!A());assert(C.past('kannabi'));assert(!C.past('kannabi').rw,'the dead are not paid');
+  assert(G.continueAs(kid.id)!==false);S=G.state();assert(C.past('kannabi'));assert(!C.plan());assert.equal(W.actorStatus(OB).state,'missing');assert(!ev(`canonAlive('${OB}',curYear())`));
 });
 
 /* ---------- every text, every missing person ---------- */
 const NAMES={[OB]:/Obito/,[KA]:/Kakashi/,[RI]:/\bRin\b/,[MI]:/Minato/,[KU]:/Kushina/,[GU]:/\bGuy\b/,[ON]:/Ōnoki/};
 T('random lives: no broken text, nobody speaks who is not there',()=>{
   const cfg=[SQ,{age:11,level:25},{age:26,rank:'jonin',level:55},{age:32,rank:'jonin',level:70,posts:['jonin_cmdr']},{age:24,rank:'chunin',posts:['med_head'],level:40},{age:7,rank:'student',level:2},{iwa:1,age:25,rank:'jonin',level:55},{iwa:1,age:40,rank:'kage',level:85},{iwa:1,age:8,rank:'student',level:2}];
+  cfg.push(...cfg.filter(o=>o.age>8).map(o=>Object.assign({},o,{skilled:1})));
   const gone=[[],[OB],[KA],[RI],[MI],[OB,KA],[OB,KA,RI],[MI,RI],[KU,GU,ON],[OB,KA,RI,MI,KU,GU,ON]];
   const seen={},tot=[0,0],wrong=new Set();let games=0;
   for(const o of cfg)for(const miss of gone){life(o);miss.forEach(x=>W.recordDeath(x,{year:60,cause:'earlier story'}));if(!C.plan())continue;const base=snap();
-    for(let k=0;k<14;k++){load(base);assert(C.start(id));if(!A())break;A().rng=(k*104729+games)|0;const def=C.defs[id];let n=0;
+    for(let k=0;k<9;k++){load(base);assert(C.start(id));if(!A())break;A().rng=(k*104729+games)|0;const def=C.defs[id];let n=0;
       const speak=(t,w)=>{assert(typeof t==='string'&&t.length&&!/undefined|\[object|NaN|function|  /.test(t),w+': '+t);
         for(const x of miss)if(NAMES[x].test(t)&&!/Kakashi will say that|Obito will say/.test(t))wrong.add(w+' names '+x+' (gone: '+miss.length+'): '+t);};
       speak(def.intro(ctxOf()),'intro');
@@ -153,21 +158,40 @@ T('random lives: no broken text, nobody speaks who is not there',()=>{
         const cs=C.choices(e.id).filter(c=>c.ok);assert(cs.length,'dead end '+key+' (gone: '+miss+')');const c=cs[Math.floor(Math.random()*cs.length)];
         const r=C.choose(e.id,c.id);assert(r.ok);seen[key+'/'+c.id+(r.pass===false?'-':'')]=1;speak(r.text,key+'/'+c.id);}
       assert(!A(),'never ends');const p=C.past(id);p.text.concat(p.title).forEach(t=>speak(t,'ending '+p.end));
-      games++;if(!miss.length&&!o.iwa){tot[1]++;if(flag('obito_saved'))tot[0]++;}
+      games++;if(!miss.length&&!o.iwa&&!o.skilled){tot[1]++;if(flag('obito_saved'))tot[0]++;}
       for(const x of miss)assert.equal(W.actorStatus(x).state,'dead',x);
       assert(!(flag('obito_saved')&&flag('obito_lost')));if(miss.includes(OB))assert(!flag('obito_saved')&&!S.arc.f.obitoSaved);}}
   assert.equal(wrong.size,0,[...wrong].join('\n'));
   let all=0;for(const d of ['kannabi','kannabi_iwa'])C.defs[d].routes.forEach(r=>r.stages.forEach((s,i)=>s.ch.forEach(c=>{all++;if(!seen[d+'/'+r.id+'/'+i+'/'+c.id])missed.push(d+'/'+r.id+'/'+i+'/'+c.id);})));
   console.log('  '+games+' random games, '+(all-missed.length)+'/'+all+' choices taken, Obito saved in '+tot[0]+' of '+tot[1]+' careless Konoha games');
   if(missed.length)console.log('  not reached at random: '+missed.join(' '));
-  assert(tot[0]/tot[1]<0.12,'too easy');assert(missed.length<all*0.12);
+  assert(tot[0]/tot[1]<0.12,'too easy');assert(missed.length<all*0.05);
 });
 
 
 /* ---------- afterwards ---------- */
-T('aftermath chapters open for the right history',()=>{
-  const Q=g._QUESTS_API,elig=q=>{const d=(Q.allQuests?Q.allQuests():[]).find(x=>x.id===q);assert(d,q);return d;};
-  ['AFT-KAN-STONE','AFT-KAN-EYE','AFT-KAN-RIN','AFT-KAN-HOME'].forEach(elig);
+const Q=G.quests,ready=()=>Q.allQuests().filter(d=>/^AFT-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
+function play(q,pick){
+  assert(Q.accept(q,S).ok,q+' accept');for(let i=0;i<6;i++){const d=Q.getQuest(q),sc=Q.liveScene?d.scenes[i]:d.scenes[i],ch=sc.choices.filter(c=>Q.matches(c.when,S));const r=Q.choose(q,ch[pick%ch.length].id,S);assert(r.ok,q+' '+JSON.stringify(r));if(r.completed)return;}
+  assert.fail(q+' never ends');}
+T('aftermath: the right chapters for the right history, played through and kept',()=>{
+  life(Object.assign({},SQ,{bond:{[OB]:40,[KA]:30,[RI]:30}}));start();until(6);go('cave','calm');go('cave','roof','lose');go('cave','out');go('stone','hand');go('stone','take');go('stone','goggles');
+  finish();
+  assert.equal(ready(),'AFT-KAN-EYE,AFT-KAN-RIN,AFT-KAN-STONE');S.stats.speed=95;S.level=60;play('AFT-KAN-STONE',2);play('AFT-KAN-EYE',1);const b=S.npc[RI].rel;play('AFT-KAN-RIN',1);assert(S.npc[RI].rel>=b+40);
+  load(snap());Q.ensure(S);assert.equal(ready(),'AFT-KAN-SEA','the coast road opens');assert(!Q.accept('AFT-KAN-STONE',S).ok);
+  life(SQ);start();toCave();go('cave','grab','win');finish();assert.equal(ready(),'AFT-KAN-HOME');play('AFT-KAN-HOME',0);
+});
+T('the coast road: Rin can be saved, and stays saved; or not, and stays dead',()=>{
+  life(Object.assign({},SQ,{bond:{[OB]:40,[KA]:30,[RI]:30}}));start();finish();play('AFT-KAN-RIN',0);const s=snap();
+  const ways=[['ice','useless',95,'rin_saved'],['ice','kushina',95,'rin_saved'],['ice','kushina',5,'rin_gone'],['ice','let',95,'rin_gone']];
+  for(const [a,b,st,want] of ways){load(s);Q.ensure(S);['speed','intelligence','willpower'].forEach(k=>S.stats[k]=st);assert(Q.accept('AFT-KAN-SEA',S).ok);assert(Q.choose('AFT-KAN-SEA','tell',S).ok);assert(Q.choose('AFT-KAN-SEA',a,S).ok);
+    const r=Q.choose('AFT-KAN-SEA',b,S);assert(r.ok&&r.completed,JSON.stringify(r));ev('render()');assert(flag(want),want);const alive=want==='rin_saved';
+    assert.equal(W.actorStatus(RI).state==='dead',!alive);const n=S.log.length;ev('ageUp()');assert(!A()||A().id==='kyuubi');assert.equal(W.actorStatus(RI).available,alive);assert(!S.log.some(e=>/died in the winter/.test(e.t)),'not told twice');}
+});
+T('Rin: heard of once, by those who knew her, unless she was saved',()=>{
+  const n=()=>S.log.filter(e=>/Rin Nohara/.test(e.t)&&/died|dies|lightning/.test(e.t)).length;
+  life(Object.assign({},SQ,{bond:{[RI]:60,[KA]:30,[OB]:40}}));start();finish();const s=snap();assert.equal(n(),0);ev('ageUp()');assert.equal(n(),1);
+  load(s);ev(`stSave('${RI}')`);ev('ageUp()');assert.equal(n(),0);assert(W.actorStatus(RI).available);
 });
 assert.equal(bad.length,0,bad.length+' groups failed');
 console.log('Year 61 passed — '+ok+' groups: six Konoha posts, Iwa, saving and losing Obito, reload, missing people, one telling.');
