@@ -1,3 +1,8 @@
+## v0.5.214 — The engine
+- ⚙️ A new engine for everything that comes next: scenes that find the right people in your life, reasons why somebody likes or hates you, deeds and rumours that the world and your heirs remember.
+- 🎭 A storyteller keeps an eye on the tension. You can set it to Calm, Classic or Merciless.
+- 🧰 Broken content is left out instead of breaking your life.
+
 ## v0.5.213 — A child of the house
 - ⚡ New when creating a life: “Your parents”. You can be the child of Minato and Kushina, born between year 55 and 59.
 - 📖 Ten chapters from the kitchen table to the grown-up years: a father who is never home on time, a loud and warm mother, a secret, and a little brother.
