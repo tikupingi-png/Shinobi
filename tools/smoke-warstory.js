@@ -43,4 +43,18 @@ console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.str
 {G.newLife({name:'P',clan:'clan_senju',village:'village_konoha',sex:'m',by:60});const s3=G.state();s3.age=5;if(WY.boost()!==1)fail('boost in peace '+WY.boost());
  G.newLife({name:'B',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s4=G.state();s4.age=15;s4.rank='chunin';s4.level=90;const bs=[];for(let i=0;i<8&&s4.alive;i++){s4.health=100;G.ageUp();bs.push(WY.boost());}
  console.log('boost by war year: '+bs.join(', '));if(Math.max(...bs)>1.5||Math.min(...bs.slice(1))<1.2)fail('boost range');}
+// v0.5.193: nobody famous calls the name of a stranger
+{const setup=(rank,age,rep,known,bounty)=>{G.newLife({name:'D',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s=G.state();s.age=age-2;s.by=40-s.age;s.rank=rank;s.level=30;s.rep=rep;s.health=100;s.posts=[];G.ageUp();G.ageUp();s.alive=true;s.rank=rank;s.health=100;s.rep=rep;s.npc={};s.wf={met:{}};s.bb={b:{}};
+   const war=WT.wars()[0];if(!war)fail('no war for the duel test');const a=WY.arc(war.k);a.cast=null;WY.cast(war,a);a.duel=0;a.first=0;a.cduel=0;a.act=3;a.cast.foe.st='ok';WY.known();s.wy.known={};
+   if(known)s.wy.known[a.cast.foe.cid||a.cast.foe.n]={y:G.curYear()-(known.ago||0),how:known.how};if(bounty)s.bb.b[a.cast.foe.v]=bounty;return {s,war,a,f:a.cast.foe};};
+ const why=(...x)=>{const q=setup(...x);return WY.knows(q.f);};
+ if(why('genin',13,5))fail('a genin nobody knows is known: '+why('genin',13,5));if(why('chunin',16,40))fail('a chunin nobody knows is known');
+ if(!why('jonin',25,80))fail('a famous jonin is unknown');if(!/bingo book/.test(why('genin',14,5,null,90000)))fail('a wanted genin is unknown');if(why('genin',14,5,null,500))fail('a tiny bounty makes nobody famous');
+ if(!/gap in the line/.test(why('chunin',17,10,{how:'gap',ago:3})))fail('the first meeting is not remembered');if(why('chunin',17,10,{how:'gap',ago:0}))fail('recognised in the same year');if(why('chunin',17,10,{how:'ran',ago:5}))fail('somebody who ran is remembered');
+ let calls=0,first=0,other=0;for(let i=0;i<60;i++){const q=setup('genin',13,5),n0=pops.length;q.s.wt&&(q.s.wt.post=null);WY.castYear(q.war,q.a);const p=pops.slice(n0);if(p.some(m=>/calls your name/.test(m.text||'')))calls++;if(p.some(m=>/The line breaks/.test(m.title||'')))first++;}
+ if(calls)fail('a genin was called out by name '+calls+' times');if(!first)fail('the first meeting never happens');
+ for(const k of [0,1,2]){for(let i=0;i<8;i++){const q=setup('genin',13,5),n0=pops.length;q.a.cast.cm.st='ok';WY.first(q.war,q.a);const m=pops[n0];if(m.choices.length!==3)fail('first meeting choices');m.choices[k].fn();if(!WY.known()[q.f.cid||q.f.n])fail('first meeting not recorded');}}
+ {const q=setup('genin',13,5),n0=pops.length;WY.other(q.war,q.a);if(pops[n0].choices.length!==1)fail('an unknown genin may step out');const r=setup('jonin',25,10),n1=pops.length;WY.other(r.war,r.a);if(pops[n1].choices.length!==2)fail('a jonin may not step out');pops[n0].choices[0].fn();}
+ const D=ctx.SHINOBI_DATA,K='char_kitsuchi';if(G.TL[K][0]!==35)fail('Kitsuchi birth year');
+ console.log('strangers: 60 genin, 0 called by name, '+first+' first meetings');}
 console.log('SMOKE-WARSTORY OK');

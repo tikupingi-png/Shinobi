@@ -161,6 +161,7 @@ function wyFight(war,a,title,foe,rk,onEnd){var en;if(foe&&foe.kid){var q=null;wt
   if(!en){var fv=(foe&&foe.v)||war.fronts[0];en=typeof canonEnemy==='function'?canonEnemy(rk||wtRank(),{village:fv,minAge:16,allowKage:false}):genEnemy(rk||wtRank());if(!en.canon)en.name=(VILLAGES[fv]||{}).s+' '+en.name.replace(/^Tough /,'');}
   wtFight({kind:'mission',rank:en.tier||rk||wtRank(),title:title,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed in '+wyThe(a,1),onEnd:function(res){try{onEnd&&onEnd(res);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 var WY_BEATS=[
+ {id:'first',w:function(a,war){var f=a.cast.foe;return !a.first&&wtCanAct()&&wyRk()>=2&&f.st!=='dead'&&f.st!=='spared'&&war.fronts.indexOf(f.v)>=0&&!wyKnown()[wyKey(f)]&&!wyKnows(f)?2:0;},go:function(war,a){wyFirst(war,a);}},
  {id:'raid',w:function(a,war){var f=a.cast.foe;return f.st!=='dead'&&f.st!=='spared'&&(f.rd||0)<2&&war.fronts.indexOf(f.v)>=0?2:0;},go:function(war,a){var f=a.cast.foe,c=a.cast.cm,n=ri(2,6);f.rd=(f.rd||0)+1;wtNudge(war,f.v,-3,f.n+'’s night raid');
    var txt=f.n+' hit '+(wyRk()<2?'the supply camp at the border':'your camp')+' at night. '+n+' shinobi of '+vname(S.village)+' died before the alarm was raised.';wyAdd(a,'🌙 '+f.n+' raided the camp at night. '+n+' dead.');
    if(wyRk()<2||!wtCanAct()){if(c.st==='ok'&&R()<0.3){c.st='hurt';txt+=' '+c.n+' was among the wounded.';}wyQ({title:'🌙 Night raid',tag:a.n,text:txt,choices:[{text:'Continue'}]});return;}
@@ -192,26 +193,65 @@ function wyBeat(war,a){if(!a.cast)wyCast(war,a);var L=WY_BEATS.filter(function(b
   for(var i=0;i<L.length;i++){x-=L[i].w(a,war);if(x<0){b=L[i];break;}}b.go(war,a);}
 /* the final duel: once a front is close to being decided, or from the war's third year */
 function wyDuelDue(war,a){var f=a.cast&&a.cast.foe;if(!f||f.st==='dead'||a.duel||!wtCanAct()||wyRk()<2||wyFoeDead(a))return false;if(war.fronts.indexOf(f.v)<0)return false;var s=wtStr(war,f.v);return s>=80||s<=20||(a.act===3||!a.act&&curYear()-a.s>=3)&&R()<0.6*wyBoost();}
-function wyDuel(war,a){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();var pers=c.st==='dead'&&/Killed by/.test(JSON.stringify(a.ch.slice(-12)))?' This is for '+c.n+'.':'';
-  wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.'+pers+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
-    {text:'⚔️ Answer the challenge',fn:function(){wyFight(war,a,'⚔️ Final duel — '+f.n,f,f.t,function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,10,'you beat '+f.n+' in the duel');S.rep=(S.rep||0)+5;
-        if(!wyFoeDead(a)){f.st='spared';f.y=curYear();wyAdd(a,'⚔️ You beat '+f.n+' in front of both armies and let them walk away.');}else wyAdd(a,'⚔️ You won the final duel with '+f.n+' in front of both armies.');}
-      else{if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,-10,f.n+' won the duel');wyAdd(a,'⚔️ '+f.n+' beat you in front of both armies.');}});}},
-    {text:'🚶 Refuse: let the army deal with them',fn:function(){S.rep=Math.max(0,(S.rep||0)-2);wyAdd(a,'🚶 You refused '+f.n+'’s challenge.');}}]});}
+/* v0.5.193: a famous enemy only calls your name when there is a reason to know it. Memory: S.wy.known[foe]={y,how} */
+function wyKey(f){return f.cid||f.n;}
+function wyKnown(){var t=wyS();return t.known=t.known||{};}
+function wySee(f){var F=f.cid&&CHAR[f.cid]&&sexOf(CHAR[f.cid])==='f';return {he:F?'she':'he',He:F?'She':'He',him:F?'her':'him',his:F?'her':'his'};}
+function wyMeetFoe(f,how){wyKnown()[wyKey(f)]={y:curYear(),how:how};
+  if(f.cid&&CHAR[f.cid]){var n=npc(f.cid);n.met=1;if(!n.mt)n.mt={how:'met on the battlefield',y:curYear()};}}
+function wyKnows(f){
+  var y=curYear(),k=wyKnown()[wyKey(f)],w=null,m=S.wf&&S.wf.met||{};
+  if(S.rank==='kage'||(S.posts||[]).indexOf('jonin_cmdr')>=0)return 'You lead this army. '+f.n+' has come for its head.';
+  Object.keys(m).forEach(function(id){var q=m[id];if(q.out!=='ally'&&q.fights>0&&(q.n===f.n||WF_BY[id]&&WF_BY[id].cid&&WF_BY[id].cid===f.cid))w=q;});
+  if(w&&w.y<y)return '“You again. I remember year '+w.y+'.”';
+  if(k&&k.how!=='ran'&&y-k.y>=2&&wyRk()>=3)return {gap:'“The one from the gap in the line. You have grown.”',fell:'“You. I thought I had killed you.”',carry:'“You carried somebody past me once. I let you go. I will not do it twice.”'}[k.how];
+  if(S.bb&&S.bb.b&&S.bb.b[f.v]>=60000)return 'Your face is in the bingo book of '+vname(f.v)+'.';
+  if(wyRk()>=4&&(S.rep||0)>=60)return 'Your name has crossed the border before you.';
+  return '';}
+function wyDuelFight(war,a){var f=a.cast.foe;a.duel=curYear();wyMeetFoe(f,'duel');wyFight(war,a,'⚔️ Final duel — '+f.n,f,f.t,function(res){var w2=wtWar(war.k);
+  if(res==='win'){if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,10,'you beat '+f.n+' in the duel');S.rep=(S.rep||0)+5;
+    if(!wyFoeDead(a)){f.st='spared';f.y=curYear();wyAdd(a,'⚔️ You beat '+f.n+' in front of both armies and let '+wySee(f).him+' walk away.');}else wyAdd(a,'⚔️ You won the final duel with '+f.n+' in front of both armies.');}
+  else{if(w2&&w2.fronts.indexOf(f.v)>=0)wtNudge(w2,f.v,-10,f.n+' won the duel');wyAdd(a,'⚔️ '+f.n+' beat you in front of both armies.');}});}
+function wyGrudge(a){var c=a.cast.cm;return c.st==='dead'&&a.ch.some(function(x){return x.t.indexOf('Killed by '+a.cast.foe.n)>=0;});}
+function wyDuel(war,a,why){var f=a.cast.foe,c=a.cast.cm;a.duel=curYear();why=why||wyKnows(f);
+  wyQ({title:'⚔️ '+f.n,tag:a.n+' · the final duel',text:'The armies stop to watch. '+f.n+' walks out alone between the lines and calls your name.\n\n'+why+(wyGrudge(a)?' This is for '+c.n+'.':'')+'\n\nWin, and the '+wtFrontName(war,f.v)+' breaks. Lose, and it is your side that breaks.',choices:[
+    {text:'⚔️ Answer the challenge',fn:function(){wyDuelFight(war,a);}},
+    {text:'🚶 Refuse: let the army deal with '+wySee(f).him,fn:function(){S.rep=Math.max(0,(S.rep||0)-2);wyAdd(a,'🚶 You refused '+f.n+'’s challenge.');}}]});}
+/* the first time: you are nobody to them. Surviving is the win, and what you did is what they remember */
+function wyFirst(war,a){var f=a.cast.foe,c=a.cast.cm,p=wySee(f),kid=S.age<18?', kid':'',with_=c.st==='ok'||c.st==='hurt';a.first=curYear();
+  wyQ({title:'🌫️ The line breaks',tag:a.n,text:'Shouting on your left, then nothing. '+f.n+' of '+vname(f.v)+' comes through the gap, and nobody near '+p.him+' stays standing.\n\n'+p.He+' does not know you. '+p.He+' does not even look at you. Behind you, the medics are still loading the wounded.',choices:[
+    {text:'🛡️ Stand in the gap until the carts are gone',fn:function(){
+      if(R()<clamp(0.35+(S.level||1)/120,0.35,0.85)){wyMeetFoe(f,'gap');S.rep=(S.rep||0)+3;addMerit(1);wyAdd(a,'🛡️ You held the gap against '+f.n+' until the wounded were out.');
+        wyQ({title:'🌫️ '+f.n,tag:a.n,text:'You do not win. You last eleven breaths, and that is enough for the last cart.\n\n'+f.n+' lowers '+p.his+' hands and looks at you for the first time.\n\n“What is your name'+kid+'?”\n\nThen a horn sounds, and '+p.he+' is gone.',choices:[{text:'Continue'}]});}
+      else{wyMeetFoe(f,'fell');injure('cracked ribs',1,ri(8,18));wyAdd(a,'🩹 '+f.n+' threw you aside like a door. The carts got away.');
+        wyQ({title:'🩹 You wake up in a tent',tag:a.n,text:'You remember one blow. The medic says the last cart got out while '+f.n+' was busy with you. “'+p.He+' stepped over you,” the medic says. “'+p.He+' thought you were dead.”',choices:[{text:'Continue'}]});}}},
+    {text:'🤝 Get '+(with_?c.n:'a wounded shinobi')+' out of there',fn:function(){wyMeetFoe(f,'carry');if(with_)c.bond=clamp((c.bond||40)+12,0,100);wyAdd(a,'🤝 You carried '+(with_?c.n:'a wounded shinobi')+' out past '+f.n+'.');
+      wyQ({title:'🤝 Don’t look back',tag:a.n,text:'You run with somebody else’s weight on your shoulders. You pass close enough to '+f.n+' to hear '+p.him+' breathe.\n\nThe blow never comes. When you turn around at the trees, '+p.he+' is still watching you.',choices:[{text:'Continue'}]});}},
+    {text:'🏃 Fall back with the others',fn:function(){wyMeetFoe(f,'ran');wyAdd(a,'🏃 '+f.n+' broke the line. You fell back with the others.');}}]});}
+/* a stranger is never called by name: the challenge goes to the commander, or to anyone at all */
+function wyOther(war,a){var f=a.cast.foe,d=a.cast.cmd,p=wySee(f),up=d.st==='ok'||d.st==='hero',c=a.cast.cm,can=wyRk()>=4||wyRk()>=3&&wyGrudge(a);a.cduel=curYear();
+  function rest(){var w=wtWar(war.k),on=w&&w.fronts.indexOf(f.v)>=0;
+    if(up&&R()<0.45){d.st='hero';if(on)wtNudge(w,f.v,5,d.n+' beat '+f.n);wyAdd(a,'⚔️ Commander '+d.n+' met '+f.n+' between the lines and drove '+p.him+' back.');}
+    else if(up){d.st='hurt';if(on)wtNudge(w,f.v,-5,f.n+' beat '+d.n);wyAdd(a,'⚔️ Commander '+d.n+' lost to '+f.n+' between the lines and was carried off the field.');}
+    else{if(on)wtNudge(w,f.v,-4,'nobody answered '+f.n);wyAdd(a,'⚔️ '+f.n+' called for a duel. Nobody answered.');}}
+  var ch=[{text:up?'👀 Watch with the others':'👀 Stay in line with the others',fn:rest}];
+  if(can)ch.push({text:'⚔️ Step out yourself',fn:function(){wyAdd(a,'⚔️ You stepped out in front of '+f.n+'. “And who are you?”');wyDuelFight(war,a);}});
+  wyQ({title:'⚔️ '+f.n,tag:a.n,text:'The armies stop. '+f.n+' walks out alone between the lines'+(up?' and calls for Commander '+d.n+'.':'. “Is there nobody left to send?”')+'\n\n'+(wyGrudge(a)?'This is the one who killed '+c.n+'. '+p.He+' does not know your name. ':'Nobody is looking at you. ')+(can?'You could change that.':'All you can do is watch.'),choices:ch});}
+function wyStranger(war,a){if(!a.first){wyFirst(war,a);return true;}if(!a.cduel){wyOther(war,a);return true;}return false;}
 /* each war year: one cast moment, a canon commander's death, maybe the final duel */
 function wyCastYear(war,a){if(!a.cast)wyCast(war,a);var cmd=a.cast.cmd;wyFoeDead(a);
   if(cmd.cid&&cmd.st!=='dead'&&!canonAlive(cmd.cid,curYear()))wyCmdDie(a,'The war claimed '+cmd.n.split(' ')[0]+' this year.');
-  if(wyDuelDue(war,a)){wyDuel(war,a);return;}wyBeat(war,a);}
+  if(wyDuelDue(war,a)){var why=wyKnows(a.cast.foe);if(why){wyDuel(war,a,why);return;}if(wyStranger(war,a))return;}wyBeat(war,a);}
 var _wyCheck=wyCheck;wyCheck=function(yearly){var t=wyS(),before={};if(t)Object.keys(t.a).forEach(function(k){before[k]=t.a[k].ly;});_wyCheck.apply(this,arguments);
   try{if(!yearly||!S||!S.alive)return;Object.keys(wyS().a).forEach(function(k){var a=wyS().a[k];if(a.s>=curYear()||a.cy===curYear())return;var war=wtWar(k);if(!war)return;a.cy=curYear();wyCastYear(war,a);});}catch(e){if(window.SL_DEBUG)throw e;}};
 /* the ending tells everyone's fate */
 function wyFates(a){var c=a.cast;if(!c)return '';wyFoeDead(a);var f=c.foe,cm=c.cm,cd=c.cmd,L=[];
-  L.push('🎯 '+f.n+': '+(f.st==='dead'?(f.by==='you'?'killed by you in '+f.y:'dead, killed in '+f.y):f.st==='spared'?'beaten by you in the final duel, and spared':'survived the war. Somewhere, they still remember your name.'));
+  L.push('🎯 '+f.n+': '+(f.st==='dead'?(f.by==='you'?'killed by you in '+f.y:'dead, killed in '+f.y):f.st==='spared'?'beaten by you in the final duel, and spared':'survived the war.'+(wyKnown()[wyKey(f)]&&wyKnown()[wyKey(f)].how!=='ran'||wyKnows(f)?' Somewhere, '+wySee(f).he+' still remembers you.':' You never learned whether '+wySee(f).he+' noticed you at all.')));
   L.push('🎖️ Commander '+cd.n+': '+(cd.st==='dead'?'fell in '+cd.y:cd.st==='captured'?'still a prisoner when the war ended; sent home in the exchange':cd.st==='hero'?'came home a hero':cd.st==='hurt'?'came home with scars':'came home'));
   L.push('👤 '+cm.n+': '+(cm.st==='dead'?'fell in '+cm.y:cm.st==='captured'?'came home in the prisoner exchange, thin and quiet':cm.st==='home'?'deserted in '+cm.y+' and was never seen in the village again':cm.st==='jail'?'released from the cells when the war ended. '+(cm.sx==='f'?'She':'He')+' does not speak to you':
     (cm.bond||40)>=70?'came home. You are friends for life':'came home'));
     return '\n\n'+L.join('\n');}
-WY.cast=wyCast;WY.castYear=wyCastYear;WY.beat=wyBeat;WY.duel=wyDuel;WY.fates=wyFates;WY.open=wyOpen;WY.end=wyEnd;WY.check=wyCheck;
+WY.cast=wyCast;WY.castYear=wyCastYear;WY.beat=wyBeat;WY.duel=wyDuel;WY.knows=wyKnows;WY.first=wyFirst;WY.other=wyOther;WY.known=wyKnown;WY.fates=wyFates;WY.open=wyOpen;WY.end=wyEnd;WY.check=wyCheck;
 
 /* v0.5.43 (Tiku: wars need a whole story) — chapters in three acts. Every war year after the first opens with a chapter pop-up
    (📖 Chapter N: title) before the year's cast moment: what the last year brought, how the fronts stand, where your people are,

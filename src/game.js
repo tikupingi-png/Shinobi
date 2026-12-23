@@ -90,7 +90,7 @@ var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,2],char_naori_uchiha:[
  char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
  char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[8,78],
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
- char_jiraiya:[25,76],char_orochimaru:[25,999],char_hanzo_ame:[5,63],char_kitsuchi:[29,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
+ char_jiraiya:[25,76],char_orochimaru:[25,999],char_hanzo_ame:[5,63],char_kitsuchi:[35,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
  char_ishikawa_tsuchikage:[-48,20],char_mu_tsuchikage:[-16,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[68,999], // p2d: Iwa Tsuchikage
  char_kisame_hoshigaki:[48,77],char_neji_hyuga:[61,78],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[38,999],
  char_a_yotsuki:[28,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,78],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],

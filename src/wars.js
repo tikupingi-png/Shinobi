@@ -7,7 +7,7 @@
    once a player Hokage decided something, so every other life keeps the canon years). */
 var WW_LIST=(function(){var ids={'First Shinobi World War':'ww1','Second Shinobi World War':'ww2','Third Shinobi World War':'ww3'},L=[];
   WARS.forEach(function(w){if(ids[w.n])L.push({id:ids[w.n],n:w.n,s:w.s,e:w.e,ce:w.e});});return L;})();
-var WW_CAST={ww2:['char_onoki_tsuchikage','char_kitsuchi','char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru','char_sakumo_hatake'],
+var WW_CAST={ww2:['char_onoki_tsuchikage','char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru','char_sakumo_hatake'],
   ww3:['char_minato_namikaze','char_onoki_tsuchikage','char_kitsuchi','char_third_raikage','char_a_yotsuki','char_sakumo_hatake','char_kakashi_hatake','char_obito_uchiha','char_rin_nohara']};
 var WW1_FOES=['Kumo battalion commander','Iwa raider','Kiri hunter-nin','Suna scout captain','Raider band leader','Kusa saboteur','Rain-country mercenary','Mist swordsman'];
 var WW_FOES={ww2:['Iwa vanguard soldier','Kumo lightning raider','Ame partisan','Kiri marauder'],ww3:['Iwa bridge-guard','Kumo lightning raider','Iwa explosives specialist','Kumo assault ninja']};
@@ -19,7 +19,6 @@ var WW_YLINES=[
  {w:'ww2',y:36,t:'Konoha under the Third Hokage is attacked from several sides.'},
  {w:'ww2',y:38,ids:['char_onoki_tsuchikage'],t:'Ōnoki’s Iwagakure presses against Konoha’s border.'},
  {w:'ww2',y:39,ids:['char_sakumo_hatake'],t:'Sakumo Hatake, the White Fang, is already a name enemy scouts fear.'},
- {w:'ww2',y:41,ids:['char_kitsuchi','char_onoki_tsuchikage'],t:'Kitsuchi takes the field beside his father Ōnoki.'},
  {w:'ww2',y:42,ids:['char_hanzo_ame'],t:'Hanzō of the Salamander holds Amegakure against all comers.'},
  {w:'ww2',y:43,ids:['char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru'],t:'Hanzō spares three young Konoha fighters and names them the Sannin: Jiraiya, Tsunade and Orochimaru.'},
  {w:'ww3',y:53,ids:['char_third_raikage'],t:'The Third Raikage’s Kumo sends lightning-fast raiders across the border.'},

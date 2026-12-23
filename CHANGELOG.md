@@ -1,3 +1,9 @@
+## v0.5.193 — Who are you, kid?
+- ⚔️ Famous enemies no longer call out somebody they have never heard of. Your name is only called when you have fought before, when they remember you, when you are in their bingo book, when you are a well-known Jōnin, or when you lead the army.
+- 🌫️ New: the first meeting. A famous enemy breaks through your line and does not even look at you. Hold the gap, carry somebody out or fall back. Years later they may remember what you did.
+- 👀 If nobody knows you, the challenge goes to your commander. You watch, unless you are strong enough to step out yourself.
+- 📅 Kitsuchi is born in year 35 and no longer fights in the Second War.
+
 ## v0.5.192 — Love in the right order, and two dark days in Konoha
 - 💞 Dating now goes step by step: dating, then engaged, then a wedding (small or big), then married. Nobody is called your wife or husband before the wedding, and asking somebody out never marries you on the spot.
 - ❤️ Adult couples can spend the night and have children while dating, engaged or married. Both must be 18 or older. All steps sit together on the partner card and in Interact.

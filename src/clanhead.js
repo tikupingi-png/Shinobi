@@ -299,7 +299,7 @@ var KH_COUP_ROSTER=[
   ['kc_roshi','Rōshi','village_iwa',22,79,'c','Four-Tails Jinchūriki (Lava Release)','S',['earth','fire'],'clanless','Son Gokū’s lava will melt your clan’s ambition into slag.'],
   ['kc_han','Han','village_iwa',28,78,'g','Five-Tails Jinchūriki (Boil Release)','S',['water','fire'],'clanless','Steam-forged strength — try to break my armor.'],
   ['kc_gari','Gari','village_iwa',32,75,'g','Explosion Corps Captain','A',['earth','lightning'],'clanless','One punch from the Explosion Corps ends this coup right here.'],
-  ['kc_kitsuchi','Kitsuchi','village_iwa',36,98,'c','Iwa Division Commander','S',['earth'],'clanless','The stone of Iwagakure does not crack for a rebel clan.'],
+  ['kc_kitsuchi','Kitsuchi','village_iwa',35,98,'c','Iwa Division Commander','S',['earth'],'clanless','The stone of Iwagakure does not crack for a rebel clan.'],
   ['kc_akatsuchi','Akatsuchi','village_iwa',56,115,'g','Tsuchikage’s Personal Guard','A',['earth'],'clanless','Nobody gets past my stone golem to reach the Old Man!'],
   ['kc_deidara','Deidara','village_iwa',57,75,'g','Explosion Corps Prodigy','A',['earth','lightning'],'clanless','A coup? Let me show you real art, un!'],
   ['char_kamizuru_hivemother','Kamizuru Queen-Keeper Ōba','village_iwa',-5,65,'c','Kamizuru Clan Matriarch','A',['earth'],'clan_kamizuru','The First Tsuchikage’s bloodline guards this hall.'],
