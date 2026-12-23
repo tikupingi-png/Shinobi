@@ -8301,7 +8301,7 @@ function wmYear(){if(!S||!S.alive)return;wmoEnsure(S);var y=curYear(),w=wmWar(y)
     wmQ({title:'👑 The enemy Kage takes the field',tag:w.n,text:(wmIsKage()?'Your scouts report '+b.name+' leading '+vname(vs)+'’s main force in person. As Kage you could meet them yourself.':b.name+', '+b.title+' of '+vname(vs)+', has broken through the front. Only someone of your rank can stop them.'),choices:[
       {text:'⚔️ Challenge '+b.name,fn:function(){S.wm.by=-999;wmBoss(vs);}},{text:'🛡️ Hold your position',fn:function(){log('🛡️ You let '+b.name+' pass and hold your sector.','info');}}]});return;}
   var rv=Object.keys(S.wm.rev).filter(function(v){return y-S.wm.rev[v]>=1&&y-S.wm.rev[v]<=12;});
-  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof canonEnemy==='function'?canonEnemy('A',{village:v,minTier:'A',minAge:18,allowKage:false}):(typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50});S.wm.revY=y;WM_STAT.revenge++;
+  if(rv.length&&S.wm.revY!==y&&S.age>=14&&R()<0.12){var v=pickA(rv),en=typeof canonEnemy==='function'?canonEnemy('A',{strict:1,village:v,minTier:'A',minAge:18,allowKage:false}):(typeof genEnemy==='function'?genEnemy('A'):{name:'Assassin',lv:S.level,base:50});S.wm.revY=y;WM_STAT.revenge++;
     en.name=en.canon?(en.name+' ('+vname(v)+')'):(vname(v)+' avenger: '+en.name);var sp={kind:'mission',title:'🗡️ Revenge raid from '+vname(v),enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed by '+vname(v)+' avengers',noKS:true,
       onEnd:function(res){if(!S.alive)return;if(res==='win'){S.rep=wmN(S.rep,0)+2;log('🗡️ You cut down the '+vname(v)+' avengers sent for the Kage-slayer.','good');}else log('🗡️ '+vname(v)+' avengers nearly had you. They will be back.','bad');}};
     wmQ({title:'🗡️ '+vname(v)+' wants revenge',text:'Shinobi from '+vname(v)+' have come for the one who killed their Kage.',choices:[{text:'Fight them',fn:function(){if(wmSpy)wmSpy({combatSpec:sp});fight(sp);}},{text:'Go into hiding for a while',fn:function(){S.happiness=clamp(wmN(S.happiness,50)-5,0,100);log('🗡️ You lie low until the '+vname(v)+' hunters move on.','info');}}]});return;}
@@ -9181,7 +9181,7 @@ function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
 function wdMyFront(){var w=wdEnsure(),r=null;w.wars.forEach(function(x){Object.keys(x.fronts).forEach(function(v){if(x.fronts[v].me&&x.fronts[v].meY===curYear())r=[x,v];});});return r;}
 var _wdAct0=wdAct;wdAct=function(a,v,arg){if(a==='front'){var w=wdEnsure(),x=w.wars.filter(function(q){return q.id===arg;})[0];if(!x||wdMyFront())return;var fr=x.fronts[v];fr.me=1;fr.meY=curYear();
   wdLog((wdIsKage()?'👑 You take the field':'🎒 You are posted')+' at the '+vname(v)+' front for the year.','info');save();modalOn=false;nextModal();wdFrontFight(x,v);return;}return _wdAct0(a,v,arg);};
-function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minAge:16,allowKage:false}):genEnemy(rk);if(!en.canon)en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
+function wdFrontFight(x,v){var fr=x.fronts[v],rk=RANK_IDX[S.rank]>=5?'A':RANK_IDX[S.rank]>=3?'B':'C',en=typeof canonEnemy==='function'?canonEnemy(rk,{strict:1,village:v,minAge:16,allowKage:false}):genEnemy(rk);if(!en.canon)en.name=(VILLAGES[v]||{}).s+' '+en.name.replace(/^Tough /,'');
   fight({kind:'mission',rank:rk,title:'⚔️ War front — '+en.name,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed at the '+vname(v)+' front',onEnd:function(res){if(fr.done)return;fr.s=clamp(fr.s+(res==='win'?7:res==='lose'?-5:0),0,100);}});}
 /* ----- yearly world ----- */
 function wdYear(){
@@ -11730,7 +11730,7 @@ function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if
   log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
 function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
   var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),V=VILLAGES[v]||{};
-  var en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
+  var en=typeof canonEnemy==='function'?canonEnemy(rk,{strict:1,village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
   if(!en.canon)en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
   wtFight({kind:'mission',rank:rk,title:'⚔️ War mission — attack on '+r[1]+' '+(WR_TER[r[4]]||''),enemy:en,lethal:true,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
     onEnd:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res);save();}});
@@ -14017,7 +14017,7 @@ function wyCmDie(a,how){var c=a.cast.cm;if(c.st==='dead')return;c.st='dead';c.y=
 function wyCmdDie(a,how){var c=a.cast.cmd;if(c.st==='dead')return;c.st='dead';c.y=curYear();log('🕯️ Commander '+c.n+' fell in '+wyThe(a,1)+'. '+how,'bad');wyAdd(a,'🕯️ Commander '+c.n+' fell. '+how);}
 /* a war fight in the story: the nemesis (their key shinobi entry, so a kill counts) or a generic foe */
 function wyFight(war,a,title,foe,rk,onEnd){var en;if(foe&&foe.kid){var q=null;wtKeys(war).forEach(function(x){if(x.id===foe.kid)q=x;});if(q&&!q.dead){en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;en.wtKey=war.k+'|'+q.id;en.tough=false;if(!q.cid)wtTitled(en,q.t);}}
-  if(!en){var fv=(foe&&foe.v)||war.fronts[0];en=typeof canonEnemy==='function'?canonEnemy(rk||wtRank(),{village:fv,minAge:16,allowKage:false}):genEnemy(rk||wtRank());if(!en.canon)en.name=(VILLAGES[fv]||{}).s+' '+en.name.replace(/^Tough /,'');}
+  if(!en){var fv=(foe&&foe.v)||war.fronts[0];en=typeof canonEnemy==='function'?canonEnemy(rk||wtRank(),{strict:1,village:fv,minAge:16,allowKage:false}):genEnemy(rk||wtRank());if(!en.canon)en.name=(VILLAGES[fv]||{}).s+' '+en.name.replace(/^Tough /,'');}
   wtFight({kind:'mission',rank:en.tier||rk||wtRank(),title:title,enemy:en,lethal:true,deathChance:0.05,deathCause:'Killed in '+wyThe(a,1),onEnd:function(res){try{onEnd&&onEnd(res);}catch(e){if(window.SL_DEBUG)throw e;}save();}});}
 var WY_BEATS=[
  {id:'first',w:function(a,war){var f=a.cast.foe;return !a.first&&wtCanAct()&&wyRk()>=2&&f.st!=='dead'&&f.st!=='spared'&&war.fronts.indexOf(f.v)>=0&&!wyKnown()[wyKey(f)]&&!wyKnows(f)?2:0;},go:function(war,a){wyFirst(war,a);}},
@@ -14186,7 +14186,7 @@ var WY_TP=[
     {text:'☠️ Drive the sick toward the enemy lines (+14, a war crime)',fn:function(){wtNudge(war,v,14,'the fever spread to them');S.rep=Math.max(0,(S.rep||0)-6);wyTP(a,'plague','You drove the sick toward the enemy lines. The fever did what your army could not.',true);}}]};}},
  {id:'spy',ok:function(){return wyRk()>=2;},go:function(war,a){var v=wyFrontV(war,a);
    return {title:'🕵️ A spy among you',text:'Every attack on the '+wtFrontName(war,v).replace(/^the /,'')+' fails: the enemy knows your plans before you move. Someone in your unit is talking to '+vname(v)+'.',choices:[
-    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=typeof canonEnemy==='function'?canonEnemy(wtRank(),{village:v,minAge:16,allowKage:false},'The spy in your unit'):genEnemy(wtRank());if(!en.canon)en.name='The spy in your unit';
+    {text:'🔦 Hunt the spy down'+(wtCanAct()?' (a deadly fight)':''),fn:function(){if(!wtCanAct()){wtNudge(war,v,4,'spy caught');wyTP(a,'spy','The spy in your unit was caught.');return;}var en=typeof canonEnemy==='function'?canonEnemy(wtRank(),{strict:1,village:v,minAge:16,allowKage:false},'The spy in your unit'):genEnemy(wtRank());if(!en.canon)en.name='The spy in your unit';
       wtFight({kind:'mission',rank:wtRank(),title:'🔦 Catch the spy',enemy:en,lethal:true,deathChance:0.03,deathCause:'Killed by a spy in '+wyThe(a,1),onEnd:function(res){var w2=wtWar(war.k);if(res==='win'){if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,7,'the spy was caught');S.rep=(S.rep||0)+2;wyTP(a,'spy','You caught the spy in your unit yourself.');}else wyTP(a,'spy','The spy in your unit got away.');save();}});}},
     {text:'🎭 Leave the spy in place and feed them false plans',fn:function(){if(R()<0.6){wtNudge(war,v,12,'false plans');wyTP(a,'spy','You fed the spy false plans. The enemy walked into your trap: +12.');}else{wtNudge(war,v,-6,'the spy saw through it');wyTP(a,'spy','You tried to feed the spy false plans. They saw through it.');}}}]};}},
  {id:'truce',ok:function(war){return wyRk()>=5||S.rank==='kage';},go:function(war,a){var v=wyFrontV(war,a),K=S.rank==='kage',n=war.kind==='c'?wyThe(a,1):'the war';
@@ -18887,7 +18887,7 @@ function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
 
 function sqMakeEnemyFighter(foe, rank, scaleCap) {
   var rk = rank || foe.tier || 'B';
-  var en = foe.cid && typeof stEnemy === 'function' ? stEnemy(foe.n, foe.cid, rk) : genEnemy(rk);
+  var en = foe.cid && typeof stEnemy === 'function' ? stEnemy(foe.n, foe.cid, rk) : genEnemy(rk, { generic: 1 }); // a nameless foe never borrows a real person's identity
   en.name = foe.n;
   en.tier = rk;
   if (scaleCap && S && en.lv > S.level + scaleCap) en.lv = S.level + scaleCap;
@@ -19049,6 +19049,7 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
     deathChance: Math.min(opts.deathChance || 0.03, 0.03),
     deathCause: opts.deathCause || ('Fell carrying your squad in ' + opts.title),
     noKS: opts.noKS,
+    allies: [], // your squad is down: nobody left for a combo jutsu
     carryHp: hp,
     carryCh: ch,
     introNote: intro,
@@ -19427,7 +19428,7 @@ if (typeof tmBattle === 'function') {
     var foe = o.foe || (o.them && o.them[0]);
     var en = o.enemy;
     if (!en && foe) {
-      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B');
+      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B', { generic: 1 });
       en.name = foe.n;
       if (!foe.gen && typeof wtTitled === 'function') wtTitled(en, o.rank || foe.tier || 'B');
     }
@@ -19440,6 +19441,7 @@ if (typeof tmBattle === 'function') {
       deathChance: o.deathChance || 0.04,
       deathCause: o.deathCause || 'Killed in battle',
       noKS: o.noKS,
+      allies: (o.us || []).map(function(a) { return { cid: a.cid, id: a.id, n: a.n }; }), // who can join a combo jutsu
       onEnd: function(res, c) {
         if (!S || !S.alive) return;
         var r = tmResolve(o.us, o.them, res, foe);

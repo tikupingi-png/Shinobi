@@ -38,4 +38,9 @@ if(learned<90)fail('only '+learned+' scenes played; skipped: '+skipped);
 {const id='char_tobirama_senju',out=[];for(const lv of [15,40,70]){const S=life(id);S.level=lv;Object.keys(S.stats).forEach(k=>S.stats[k]={15:30,40:55,70:78}[lv]);DUO.learn(id,1);let s=0,n=40;for(let i=0;i<n;i++){const c=ev('newCombat')({kind:'mission',title:'B',enemy:ev("genEnemy('B',{generic:1})"),allies:[id]}),h=c.e.hp;ev('doAction')(c,c.p,c.e,c.p.moves.find(x=>x.duo).id);s+=(h-c.e.hp)/c.e.maxhp;}out.push('level '+lv+': '+Math.round(s/n*100)+'%');if(s/n<0.3||s/n>0.8)fail('power out of range at level '+lv+': '+(s/n));}console.log('Tobirama combo takes '+out.join(', ')+' of an equal enemy');}
 // 5. your friends stand on your side of a battle
 {const id='char_tobirama_senju';life(id);let k=0;for(let i=0;i<20;i++)if(ctx.TM.our('village_iwa',7).some(o=>o.cid===id))k++;if(k<18)fail('a close friend is missing from the battle: '+k+'/20');}
+// 6. the real battle hands your side to the fight, and a nameless enemy stays nameless
+{const id='char_tobirama_senju';life(id);DUO.learn(id,1);ctx.__b={title:'Battle',v:'village_iwa',rank:'A',noReport:true,us:[{n:CH[id].name,cid:id,pl:50},{n:'Leaf Genin',gen:1,pl:20}],them:[{n:'Stone Jōnin',gen:1,tier:'A',pl:40}]};
+ const seen=[];ctx.__see=x=>seen.push(x);ev('window.__wf=wtFight;wtFight=function(x){__see(x);}');for(let i=0;i<20;i++)ev('tmBattle(__b)');ev('wtFight=window.__wf');
+ if(seen.length!==20)fail('battle did not start: '+seen.length);if(!ev('newCombat')(seen[0]).cj)fail('your friend is in the battle, but the combo is missing');
+ const w=seen.find(x=>x.enemy.cid);if(w)fail('a nameless enemy is really '+w.enemy.cid);}
 console.log('scenes played '+learned+(skipped.length?', skipped '+[...new Set(skipped)].join(', '):''));console.log('SMOKE-DUO OK');

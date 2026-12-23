@@ -525,7 +525,7 @@ function sqBuildEnemySquad(enemyVillage, rank, size, leadOpt) {
 
 function sqMakeEnemyFighter(foe, rank, scaleCap) {
   var rk = rank || foe.tier || 'B';
-  var en = foe.cid && typeof stEnemy === 'function' ? stEnemy(foe.n, foe.cid, rk) : genEnemy(rk);
+  var en = foe.cid && typeof stEnemy === 'function' ? stEnemy(foe.n, foe.cid, rk) : genEnemy(rk, { generic: 1 }); // a nameless foe never borrows a real person's identity
   en.name = foe.n;
   en.tier = rk;
   if (scaleCap && S && en.lv > S.level + scaleCap) en.lv = S.level + scaleCap;
@@ -687,6 +687,7 @@ function sqRunCarryChain(opts, r, rem, idx, hp, ch, maxHp, maxCh, defeated) {
     deathChance: Math.min(opts.deathChance || 0.03, 0.03),
     deathCause: opts.deathCause || ('Fell carrying your squad in ' + opts.title),
     noKS: opts.noKS,
+    allies: [], // your squad is down: nobody left for a combo jutsu
     carryHp: hp,
     carryCh: ch,
     introNote: intro,
@@ -1065,7 +1066,7 @@ if (typeof tmBattle === 'function') {
     var foe = o.foe || (o.them && o.them[0]);
     var en = o.enemy;
     if (!en && foe) {
-      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B');
+      en = foe.cid ? stEnemy(foe.n, foe.cid, foe.tier || 'A') : genEnemy(o.rank || 'B', { generic: 1 });
       en.name = foe.n;
       if (!foe.gen && typeof wtTitled === 'function') wtTitled(en, o.rank || foe.tier || 'B');
     }
@@ -1078,6 +1079,7 @@ if (typeof tmBattle === 'function') {
       deathChance: o.deathChance || 0.04,
       deathCause: o.deathCause || 'Killed in battle',
       noKS: o.noKS,
+      allies: (o.us || []).map(function(a) { return { cid: a.cid, id: a.id, n: a.n }; }), // who can join a combo jutsu
       onEnd: function(res, c) {
         if (!S || !S.alive) return;
         var r = tmResolve(o.us, o.them, res, foe);
