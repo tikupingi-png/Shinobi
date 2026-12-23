@@ -13,7 +13,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -251,7 +251,7 @@
       return {ok:false,reason:'This battle is no longer available.'};
     const rank=/^[DCBAS]$/.test(b.rank)?b.rank:'C', spar=!!b.spar;
     const token={}, sceneId=act.sceneId;
-    const enemy=stEnemy(b.name,def.arcId===medicalBook&&spar?medic:null,rank);
+    const enemy=stEnemy(b.name,def.written&&b.actor?b.actor:def.arcId===medicalBook&&spar?medic:null,rank);
     const spec={kind:spar?'spar':'mission',title:def.title+' · '+b.name,
       enemy,rank,spar,lethal:false,noKS:spar,
       onEnd(result,combat){
@@ -395,12 +395,6 @@
     if(def.storyActor==='char_itachi_uchiha'&&def.step===9&&act.contextRoute!=='accord'){
       outcome=flags['world.uchiha_accord']?'The joint stand-down succeeds. The coup has been prevented.':'This mission ends without a joint stand-down.';
     }
-    if(def.storyActor==='char_minato_namikaze'&&def.step===10&&aligned){
-      const teamMentor=s.team?.sensei?.id==='char_minato_namikaze';
-      const approved=RANK_IDX[s.rank]>=3&&trust>=55&&(teamMentor||s.villageStanding>=65);
-      if(approved)rw.tech='ptq_hiraishin';
-      outcome=approved?'Minato approves your Flying Raijin training.':'Minato defers advanced instruction. His requirements are chūnin or higher, bond 55, and either a Team Minato assignment or village standing 65.';
-    }
     if(def.storyActor==='char_obito_uchiha'&&def.step===7)
       outcome=flags['world.bridge_rescue']?'Obito was rescued at Kannabi Bridge.':'Obito’s rescue remains unconfirmed. You need to win the fight and answer the signal.';
     if(def.storyActor==='char_tobirama_senju'&&def.step===10)
@@ -530,6 +524,7 @@
       }
       case 'story_10_3': if(!agreement)prompt=alt[0];break;
     }
+    if(base.needs&&!x.has(base.needs))base=d.scenes[0];
     const choices=base.choices.filter(c=>!c.requires||need[c.requires]).map(c=>{
       const ch={...c};
       if(c.fact==='internal'||c.fact==='audit')ch.independent=independent;
@@ -573,6 +568,118 @@
     }
   }
 
+  // Written books supply their entire scene graph. The journal, combat and rewards
+  // still run through the same entry points as every other quest.
+  function writtenChapters(b){
+    return b.chapters.map(([title,landmark,premise],i)=>({
+      id:b.key+'-'+(i+1),arcId:b.key,category:'character_arc',step:i+1,totalSteps:b.chapters.length,
+      title:b.name+' · '+title,storyName:b.name,storyActor:b.actorId,portrait:b.actorId,
+      landmark,premise,historyV2:true,timelines:actorBooks[b.key],minAge:b.minAge,
+      yearMin:b.years[i],yearMax:b.ends[i],requiresQuest:i?b.key+'-'+i:undefined,
+      nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
+      contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],epilogue:i+1===b.chapters.length
+    }));
+  }
+  function writtenState(d,s){
+    const rules=d.written,id=d.storyActor,y=curYear(s),n=actorInfo(id,s),npc=s.npc?.[id]||{};
+    const past=k=>s===S&&window.CRISIS?.past?CRISIS.past(k):s.crisis?.past?.[k];
+    const event=past(rules.finale),mem=s.quests?.stories?.[d.arcId]||{};
+    const tags=new Set(Object.keys(mem).filter(k=>mem[k]));
+    const flag=(k,yes)=>{if(yes)tags.add(k);};
+    const available=k=>{
+      const a=actorInfo(k,s),w=window.WLEDGER?.actorStatus(k,s,y);
+      return !a.dead&&!a.away&&(!w||w.exists&&w.available)&&a.age>=0;
+    };
+    const away=s.village!==rules.home||isPlayerRogue(s);
+    const enemy=!!(isPlayerRogue(s)||npc.enemy||n.bond<0||away&&s===S&&typeof wtWars==='function'&&
+      wtWars().some(w=>w.fronts?.includes(rules.home)));
+    const teacher=s.team?.sensei?.id===id||mem.pupil;
+    const rank=RANK_IDX[s.rank]??0;
+    const familiar=n.met||mem.introduced;
+    const trusted=familiar&&(n.bond>=45||n.trust>=25);
+    flag('met',familiar);flag('visitor',away);flag('home',!away);
+    flag('friend',trusted);flag('enemy',enemy);flag('junior',rank<3);
+    flag('student',teacher);flag('squadmate',n.teammate&&!teacher);flag('classmate',n.classmate);
+    flag('relative',n.family);flag('authority',s.rank==='kage');flag('dispatch',s.villageStanding>=65);
+    flag('rival',npc.rival||s.rival?.id===id||away&&!enemy);
+    const dead=k=>actorInfo(k,s).dead||window.WLEDGER?.actorStatus(k,s,y)?.state==='dead';
+    flag('fallen',dead(id)||rules.fatal.includes(event?.end)&&!s.saved?.[id]);
+    flag('present',available(id)&&!tags.has('fallen'));flag('knownArt',s.learned?.[rules.art.node]);
+    flag('qualified',!away&&!enemy&&rank>=3&&n.bond>=55&&(teacher||s.villageStanding>=65));
+    const role=['enemy','relative','student','squadmate','rival','classmate','friend','authority','met'].find(k=>tags.has(k))||'stranger';
+    const age=n.age,other=s.partner,paired=other?.charId===id&&other.alive!==false;
+    const single=(!other||other.alive===false||paired)&&!npc.spouse&&!npc.spouseId&&!npc.partner&&!npc.married&&npc.status!=='married';
+    flag('date',!away&&!enemy&&!teacher&&!n.family&&single&&y<=rules.courtThrough&&
+      ((age>=13&&age<18&&s.age>=13&&s.age<18&&Math.abs(age-s.age)<=2)||
+       (age>=18&&s.age>=18&&Math.abs(age-s.age)<=rules.adultGap)));
+    flag('reciprocal',paired||trusted&&!tags.has('rival')&&n.trust>=10);
+    for(const [key,person] of Object.entries(rules.cast)){
+      flag(key,available(person));flag(key+'Gone',dead(person));
+    }
+    for(const [key,k] of Object.entries(rules.events)){
+      const r=past(k);
+      if(r){tags.add(key);tags.add(key+'.'+r.end);}
+    }
+    for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
+    if(typeof kageOf==='function')flag('leader',kageOf(rules.home,y)?.c?.id===id);
+    for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
+    function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
+    const has=testTags;
+    const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
+      const row=rules.lines[k]?.find(([cond])=>has(cond));
+      return row?.[1]??'';
+    });
+    return {role,has,render,event,rank,away,teacher};
+  }
+  function writtenLock(d,s,x=writtenState(d,s)){
+    if(s.crisis?.active)return 'Finish the historical event first.';
+    if(curYear(s)>d.yearMax)return 'This moment has passed.';
+    if(d.epilogue){
+      if(!x.event&&!x.away&&window.CRISIS?.defs?.[d.written.finale]&&curYear(s)===d.yearMin&&
+          !s.arc?.done?.[d.written.finale]&&s===S&&window.CRISIS.plan()?.def?.id===d.written.finale)
+        return 'Finish the historical event first.';
+      return '';
+    }
+    if(!x.has('present'))return d.storyName+' is unavailable.';
+    if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
+    if(d.step===1&&x.away&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
+    if(d.step>1&&!x.has('met'))return 'Meet this shinobi first.';
+    return '';
+  }
+  function writtenScene(d,a,s,base){
+    const x=writtenState(d,s),reason=writtenLock(d,s,x);
+    if(reason)return {id:base.id,reason,choices:[]};
+    if(base.needs&&!x.has(base.needs))base=d.scenes[0];
+    const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
+    const choices=base.choices.filter(c=>x.has(c.if)).map(c=>{
+      const out={...c,label:x.render(c.label),passText:x.render(c.passText),failText:x.render(c.failText)};
+
+      if(opening&&c===base.choices[0]){
+        out.label=opening.choices[0];out.passText=opening.outcomes[0];
+      }
+      return out;
+    });
+    return {...base,contextRoute:opening?.id||a.contextRoute||x.role,prompt:x.render(base.prompt),choices};
+  }
+  function rememberWritten(d,s,ch,ok){
+    const q=s.quests,mem=((q.stories??={})[d.arcId]??={}),id=d.storyActor;
+    for(const k of (ok?ch.keep:ch.miss)||[]){
+      mem[k]=true;
+      window.WLEDGER?.setFlag('story.'+d.arcId+'.'+k,true,s);
+    }
+    if(d.epilogue&&!writtenState(d,s).has('present'))return;
+    const n=(s.npc??={})[id]??={rel:0};
+    if(!n.mt||n.mt?.how==='your village')n.mt={how:d.landmark,y:curYear(s)};
+    n.met=true;n.storyId=d.id;mem.introduced=true;
+    if(s.team?.sensei?.id===id)mem.pupil=true;
+    const gain=(ok?ch.bond:ch.failBond)||0;
+    if(gain||ch.memory){
+      window.WLEDGER?.relate(id,{friendship:gain,trust:gain,respect:ch.respect||0},ch.memory||ch.label,s);
+      for(const kin of s.family||[])if(kin.charId===id&&kin.alive!==false)kin.rel=clamp((kin.rel||0)+gain,0,100);
+      if(s.partner?.charId===id&&s.partner.alive!==false)s.partner.rel=clamp((s.partner.rel||0)+gain,0,100);
+    }
+  }
+
   function normalizePack(key, data){
     questIndex=null;
     if(key==='extended_family')return {...data,quests:[]};
@@ -582,7 +689,7 @@
     if(!sh){
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||book.chapters?.length!==10)return {quests:[]};
-      data={quests:key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
+      data={quests:book.rules?writtenChapters(book):key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
     if(rows.length!==10||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
@@ -699,11 +806,11 @@
   const arcEntry = {
     'canon-obito_uchiha': {
       chapters:['canon-minato_namikaze-5'],
-      reason:'Complete Minato’s Team Minato briefing.'
+      reason:'Complete Minato’s chapter 5.'
     },
     'canon-kakashi_hatake': {
       chapters:['canon-obito_uchiha-7','canon-minato_namikaze-6'],
-      reason:'Complete Obito’s Kannabi Bridge or Minato’s Kannabi Dispatch.'
+      reason:'Complete Obito’s Kannabi Bridge or Minato’s chapter 6.'
     },
     'canon-itachi_uchiha': {
       chapters:['ARC-SHS-05','canon-fugaku_uchiha-4'],
@@ -726,6 +833,7 @@
     return id&&typeof charAgeIn==='function'?charAgeIn(id,year):null;
   }
   function blocked(def,s,act){
+    if(def.written)return writtenLock(def,s);
     if(def.clan&&def.clan!==s.clan)return 'Requires the '+questClanName(def.clan)+' clan.';
     if(def.storyActor&&def.portrait&&def.village!==s.village)return 'This assignment requires your original village.';
     const y=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
@@ -840,6 +948,7 @@
   function liveScene(def,act,s){
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
+    if(def.written)return writtenScene(def,act,s,base);
     if(def.arcId===medicalBook)return medicalScene(def,act,s,base);
     if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
       const saved=s.quests?.awakenings?.['AWK-01'];
@@ -1218,8 +1327,8 @@
       if(scene.choices[j].id === choiceId){ ch = scene.choices[j]; break; }
     }
     if(!ch) return { ok: false, reason: 'Choice not found.' };
-    if(def.storyActor&&ch.rewards&&!scene.id.startsWith('story_'))ch=chapterOutcome(def,act,ch,s);
-    if(def.storyActor){
+    if(!def.written&&def.storyActor&&ch.rewards&&!scene.id.startsWith('story_'))ch=chapterOutcome(def,act,ch,s);
+    if(def.storyActor&&!def.written){
       s.npc=s.npc||{};
       const friend=s.npc[def.storyActor]||(s.npc[def.storyActor]={rel:0,alive:true});
       friend.met=true;friend.storyId=questId;
@@ -1243,6 +1352,7 @@
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
         if(def.arcId===medicalBook)rememberMedical(s,def,ch,win);
+        if(def.written)rememberWritten(def,s,ch,win);
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
         act.sceneId=win?ch.nextScene:ch.lossScene;
@@ -1260,6 +1370,7 @@
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
     if(def.arcId===medicalBook)rememberMedical(s,def,ch,passed);
+    if(def.written)rememberWritten(def,s,ch,passed);
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
@@ -1378,7 +1489,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(!q || !q.active[questId]||storyFight) return false;
-    if(q.active[questId].battles?.length||getQuest(questId)?.arcId===medicalBook)(q.pausedBattles??={})[questId]=q.active[questId];
+    if(getQuest(questId)?.written||q.active[questId].battles?.length||getQuest(questId)?.arcId===medicalBook)(q.pausedBattles??={})[questId]=q.active[questId];
     delete q.active[questId];
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -1619,7 +1730,7 @@
     const y=curYear(s),id=chapterActor(def),name=def.storyName||'This character',age=questCharacterAge(id,y),clan=def.clan?[def.clan]:def.gating?.clanIds||[];
     if(def.village&&def.village!==s.village)return ['Other village','This story belongs to '+(typeof vname==='function'?vname(def.village):'another village')+'. Start a life there to play it.'];
     if(clan.length&&!clan.includes(s.clan))return ['Other clan','This story belongs to the '+clan.map(questClanName).join(' or ')+' clan.'];
-    if(storyActorGone(id,s))return ['Missed','You are too late: this character has died.'];
+    if(!def.epilogue&&storyActorGone(id,s))return ['Missed','You are too late: this character has died.'];
     if(def.yearMax!=null&&y>def.yearMax)return ['Missed','You are too late: this chapter ended in year '+def.yearMax+'.'];
     if(def.targetAge&&age!=null&&age>def.targetAge[1])return ['Missed','You are too late: the time for this chapter has passed.'];
     return null;
@@ -1631,6 +1742,10 @@
     };
     const timelines=def.timelines||(def.timeline?[def.timeline]:[]);
     const details=[];
+    if(def.written){
+      const lock=act?blocked(def,s,act):questEligibility(def,s).reason;
+      return '<div class="card">'+esc(lock||def.premise)+' · Years '+def.yearMin+'–'+def.yearMax+'</div>';
+    }
     if(timelines.length)details.push('Era: '+timelines.map(t=>labels[normTl(t)]||t).join(' or ')+'.');
     if(def.village){
       const village=typeof vname==='function'?vname(def.village):def.village.replace(/^village_/,'');
@@ -1900,7 +2015,7 @@
         if(typeof save==='function')save();
       }
     }
-    var h = '<div class="q-wrap'+(def.arcId===medicalBook?' q-medical':'')+'">' +
+    var h = '<div class="q-wrap'+(def.written?' q-written':def.arcId===medicalBook?' q-medical':'')+'">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
         '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
@@ -1936,11 +2051,13 @@
     if(act){
       if(def.storyActor)h+='<div class="q-meta">Bond '+actorInfo(def.storyActor,S).bond+' / 100</div>';
       var scene=liveScene(def,act,S);
+      if(def.written&&scene&&!scene.reason&&!def.epilogue)
+        h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
       if(def.arcId===medicalBook&&scene&&!scene.reason)
         h+='<div class="q-meta">'+esc(scene.title)+' · Trust '+actorInfo(medic,S).trust+' · Support '+Object.keys(q.tsunade?.marks||{}).length+'/4</div>';
       if(scene){
-        if(!outcomeObj) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
-        h += '<div style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
+        if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
+        h += '<div class="q-dialogue" style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
         (scene.choices || []).forEach(function(ch){
           if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
@@ -1959,6 +2076,7 @@
 
     h += '<button class="btn" id="q-scene-x" style="margin-top:8px">Close</button></div>';
     $('mbox').innerHTML = h;
+    if(def.written)$('mbox').scrollTop=0;
     $('modal').classList.add('on');
     modalOn = true;
 

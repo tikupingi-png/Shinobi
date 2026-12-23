@@ -60,9 +60,18 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
    }
    q.resolved[entryRules[k].at(-1)]={status:'completed',year:a.from};
  }
- const stranger=JSON.parse(JSON.stringify(s));stranger.npc={[a.actorId]:{rel:95}};stranger.family=[];stranger.team=null;stranger.early={};assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
+ const stranger=JSON.parse(JSON.stringify(s));stranger.npc={[a.actorId]:{rel:95}};stranger.family=[];stranger.team=null;stranger.early={};
+ if(a.rules){
+   // A local first encounter is now playable. An unrelated foreign stranger still cannot start.
+   const meeting=JSON.parse(JSON.stringify(stranger));
+   assert(api.accept(k+'-1',meeting).ok);
+   assert.equal(api.liveScene(api.getQuest(k+'-1'),meeting.quests.active[k+'-1'],meeting).contextRoute,'stranger');
+   stranger.village='village_kiri';
+ }
+ assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
  for(let i=1;i<=10;i++){
   s.age=a.years[i-1]-s.by;
+  if(a.rules&&i===10){assert(!api.accept(k+"-10",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kyuubi"));assert(ctx.CRISIS.past("kyuubi"));}
   const id=k+'-'+i,gate=api.accept(id,s);assert(gate.ok,id+' '+gate.reason);
   const lead=a.actorId;
   for(const change of [{captives:[{id:lead}]},{killed:{[lead]:s.by+s.age}},{village:'village_kiri'}]){
@@ -158,12 +167,15 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     for(const [name,arrange] of Object.entries(cases)){
       const copy=JSON.parse(JSON.stringify(s));
       Object.assign(copy,{team:null,family:[],early:{},villageStanding:40,npc:{[actor]:{mt:1,rel:10}}});
+      delete copy.quests.stories[k].pupil;
       arrange(copy);
       const expected=def.contextRoutes.find(route=>route.id===name);
       assert.equal(current(copy).contextRoute,name);
       assert.equal(current(copy).choices[0].label,expected.choices[0]);
-      const result=pick('a',copy);
-      assert(result.completed&&result.narrative.startsWith(expected.outcomes[0]));
+      const result=pick('enemy',copy);
+      assert(result.narrative.startsWith(expected.outcomes[0]));
+      pick('need',copy);pick('haul',copy);pick('turn',copy);pick('rope',copy);
+      assert(pick('red',copy).completed);
       assert.equal(copy.quests.resolved[id].contextRoute,name);
     }
   }
@@ -175,11 +187,16 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.match(current().prompt,/Obito made it home/);
     delete q.flags['world.bridge_rescue'];delete q.resolved['canon-obito_uchiha-7'];
   }
-  if(id==='canon-minato_namikaze-10'){
+  if(id==='canon-minato_namikaze-5'){
+    for(const choice of ['short','dare','towel','askHer'])pick(choice);
     const denied=JSON.parse(JSON.stringify(s));
     denied.rank='genin';
     assert(!api.choose(id,'request',denied).ok);
-    assert(pick('teach',denied).completed);
+    assert(pick('teach',denied).ok);
+    assert(pick('break',denied).completed);
+    assert(pick('request').ok);assert(pick('askMe').ok);
+    assert(pick('heel').completed);
+    assert.equal(s.learned.sg_ftg_core,1);
     assert(!denied.learned?.sg_ftg_core);
   }
   if(id==='canon-obito_uchiha-1'){
@@ -198,7 +215,7 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
       assert.equal(copy.saved?.[a.actorId]!=null,won,id);
     }
   }
-  const openingCheck=current().choices.find(choice=>choice.check&&choice.failScene);
+  const openingCheck=q.active[id]&&current().choices.find(choice=>choice.check&&choice.failScene);
   if(openingCheck){
     const lower=JSON.parse(JSON.stringify(s)),higher=JSON.parse(JSON.stringify(s));
     lower.stats[openingCheck.check.stat]=0;

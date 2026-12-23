@@ -1,1018 +1,3700 @@
 {
   "book": [
     {
+      "about": "Minato can cross any distance to a mark. Who gets to decide where he’s needed, and what happens to the person left holding the other end?",
+      "meeting": "Catch his lunch at a practice post or face him across a truce line. By the night of the fox you can be a pupil, a confidant, a former crush, a rival or an enemy who kept a promise.",
+      "shape": "Read his footwork • impersonate the Hokage • untangle a red thread • spar against a mark • test a spinning sphere • call the Yellow Flash • pack a gift • sit with an empty seat • rehearse a lullaby • answer the actual night.",
       "key": "canon-minato_namikaze",
       "actorId": "char_minato_namikaze",
       "name": "Minato Namikaze",
-      "era": "war3",
+      "title": "The Other End of the Mark",
       "village": "village_konoha",
-      "from": 54,
-      "to": 62,
+      "era": "war3",
       "years": [
-        54,
-        54,
+        50,
+        51,
+        53,
         55,
-        56,
         57,
-        59,
         59,
         60,
         61,
-        61
+        61,
+        62
       ],
-      "title": "A Route Home",
-      "role": "Leaf mentor",
-      "place": "Konoha training grounds",
-      "principle": "Bring the whole team home.",
+      "ends": [
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        61,
+        61,
+        74
+      ],
       "chapters": [
         [
-          "The First Mark",
-          "Minato sends two squads through a timed exercise. The slower squad returns with its wounded teammate. He asks which time should go on the board.",
-          "Score the full team's return",
-          "Record both times and explain the gap",
-          "He asks you to lead the slower squad's next run.",
-          "He keeps both figures and writes a question beneath them."
+          "Mustard on the Kunai",
+          "Practice yard",
+          "What gives away the fastest boy in the yard?"
         ],
         [
-          "A Route Home",
-          "A courier map gets every distance right but leaves out the shelter halfway back. Minato hands you a pencil.",
-          "Add the shelter to the main route",
-          "Mark the shelter only on the fallback map",
-          "The next courier knows where to stop when the road closes.",
-          "The backup map reaches the team before the original does."
+          "A Hat Made of Steam",
+          "Bathhouse steps",
+          "Try being the Hokage for the length of one bath."
         ],
         [
-          "The Spare Marker",
-          "Minato sets three marked practice tiles around the yard. One tile is missing from the count. He asks you to find the mistake before the spar.",
-          "Pause the drill to account for every tile",
-          "Ask the observer to call out the missing tile",
-          "The squad finds it under a practice mat.",
-          "The observer catches that one tile was counted twice."
+          "The Red Thread",
+          "Lantern festival",
+          "Kushina has a question about the night Minato followed her hair."
         ],
         [
-          "Two Reports",
-          "A patrol says the bridge route is clear. A runner from the same road says the crossing has closed. Minato has both in front of him.",
-          "Interview both witnesses together",
-          "Send a second observer to the road",
-          "They agree they saw different crossings.",
-          "The observer returns with a route correction for both patrols."
+          "Three Prongs, Two Shadows",
+          "Stone skipping pool",
+          "Make one prediction before the marked kunai lands."
         ],
         [
-          "Team Minato",
-          "A relief officer expects Minato's team to pass through the same gate together. The written orders allow them to split. Minato asks which part of the plan the relief officer needs to know.",
-          "Brief the officer on both possible routes",
-          "Give the team a shared fallback point",
-          "The officer arranges a second head count.",
-          "Every runner leaves knowing where to meet again."
+          "A Terrible Name",
+          "Water tower",
+          "Help Minato explain two very different kinds of motion."
         ],
         [
-          "The Kannabi Dispatch",
-          "The Kannabi operation is under review. Minato leaves room for one more statement and asks what you can personally stand behind.",
-          "Sign only your firsthand account",
-          "Attach a separate note for unverified reports",
-          "The clerk files your statement under your name.",
-          "The clerk keeps the unverified note out of the casualty ledger."
+          "The Enemy Knows His Color",
+          "Third War front",
+          "Find out who gets a warning when the Yellow Flash appears."
         ],
         [
-          "The Next Watch",
-          "A relief squad asks for a new assignment before its previous watch has been handed over. Minato asks you to resolve the conflict before dawn.",
-          "Stay through the handover",
-          "Find a replacement and brief them",
-          "The watch changes with both groups present.",
-          "The replacement repeats every name on the roster before leaving."
+          "The Gift He Can’t Wrap",
+          "A roadside inn",
+          "Decide what a teacher can promise a new captain."
         ],
         [
-          "The Hokage's Desk",
-          "The same proposal arrives twice, once from the border squad and once from the village office. Minato asks whose concerns the other version missed.",
-          "Invite both teams to the review",
-          "Ask each team for one written correction",
-          "They agree on a single route with a shared head count.",
-          "Two small corrections save the proposal from another delay."
+          "The Fourth Place",
+          "After Kannabi Bridge",
+          "The bridge is behind you. Let Minato decide what he can bear to hear."
         ],
         [
-          "A Mark in Trust",
-          "Minato offers a supervised practice session with the markings used for Flying Raijin. He asks how you would handle a mark whose destination you cannot confirm.",
-          "Stop and verify the destination",
-          "Log the unknown mark for later review",
-          "He lets you check the practice board again.",
-          "He opens a record so the next team can follow up safely."
+          "The Hem of the Cloak",
+          "On the eve of the birth",
+          "Minato can hold a seal together. He needs help finding the words to say at home."
         ],
         [
-          "The Lesson You Keep",
-          "Minato reviews your fieldwork and asks what you want to carry forward. Advanced instruction depends on your rank and the trust you earned.",
-          "Ask Minato for Flying Raijin instruction",
-          "Take responsibility for teaching the return drill",
-          "Minato opens your training record and weighs your request.",
-          "He hands you the drill roster and asks you to start with the quietest squad."
-        ]
-      ],
-      "routes": {
-        "6": [
-          {
-            "id": "rescue",
-            "when": {
-              "any": [
-                {
-                  "flag": "world.bridge_rescue"
-                },
-                {
-                  "path": "arc.f.obitoSaved",
-                  "in": [
-                    true,
-                    1
-                  ]
-                }
-              ]
-            },
-            "prompt": "Obito made it home. Minato asks you to prevent a false missing-person report from reaching his family.",
-            "choices": [
-              "Correct the roster with the recovery record",
-              "Send the verified report privately"
-            ],
-            "outcomes": [
-              "The roster now records Obito’s return.",
-              "The family receives the verified report first."
-            ]
-          },
-          {
-            "id": "witness",
-            "when": {
-              "after": {
-                "id": "canon-obito_uchiha-7"
-              }
-            },
-            "prompt": "Minato has your Kannabi dispatch. The final signal remains disputed. He asks for your firsthand account.",
-            "choices": [
-              "Enter what you personally witnessed",
-              "Give a sealed account to Minato"
-            ],
-            "outcomes": [
-              "The archive separates testimony from rumor.",
-              "Minato seals your statement for the review."
-            ]
-          },
-          {
-            "id": "student",
-            "when": {
-              "path": "team.sensei.id",
-              "eq": "char_minato_namikaze"
-            },
-            "prompt": "As your sensei, Minato asks you to reconstruct the team’s handoff from the assignment board.",
-            "choices": [
-              "Trace the squad’s handoff",
-              "Run a rehearsal with the team"
-            ],
-            "outcomes": [
-              "The board now records who held each assignment.",
-              "The squad identifies where the handoff broke down."
-            ]
-          },
-          {
-            "id": "authority",
-            "when": {
-              "path": "rank",
-              "eq": "kage"
-            },
-            "prompt": "Minato presents two conflicting reports for the Hokage’s review. You have authority to open a formal inquiry.",
-            "choices": [
-              "Convene the mission review",
-              "Order an independent account"
-            ],
-            "outcomes": [
-              "The council hears both witnesses.",
-              "The mission office opens an independent record."
-            ]
-          },
-          {
-            "id": "relative",
-            "when": {
-              "path": "$actor.char_minato_namikaze.family",
-              "eq": true
-            },
-            "prompt": "Minato asks you to help the families receive one clear account before the public briefing.",
-            "choices": [
-              "Arrange a private family briefing",
-              "Nominate a neutral liaison"
-            ],
-            "outcomes": [
-              "The families can ask questions before the briefing.",
-              "A liaison takes responsibility for the updates."
-            ]
-          },
-          {
-            "id": "teammate",
-            "when": {
-              "path": "$actor.char_minato_namikaze.teammate",
-              "eq": true
-            },
-            "prompt": "Your squad needs to reconcile two rosters. Minato gives you the board and asks you to account for the difference.",
-            "choices": [
-              "Compare the team rosters",
-              "Ask the relief squad for its roll call"
-            ],
-            "outcomes": [
-              "The roster discrepancy is traced to the handoff.",
-              "The relief squad confirms who reached the gate."
-            ]
-          },
-          {
-            "id": "classmate",
-            "when": {
-              "path": "$actor.char_minato_namikaze.classmate",
-              "eq": true
-            },
-            "prompt": "Minato remembers your Academy drills. He asks you to use one to show how the reports disagree.",
-            "choices": [
-              "Replay the recall drill",
-              "Draw the sequence for the review"
-            ],
-            "outcomes": [
-              "The drill exposes the disputed signal.",
-              "The review can see the gap on paper."
-            ]
-          },
-          {
-            "id": "friend",
-            "when": {
-              "path": "$actor.char_minato_namikaze.bond",
-              "gte": 50
-            },
-            "prompt": "Minato trusts you with the names of two witnesses who disagree. He asks you to mediate privately.",
-            "choices": [
-              "Hear the witnesses together",
-              "Interview them independently"
-            ],
-            "outcomes": [
-              "Both witnesses agree where their accounts diverge.",
-              "The two accounts remain separate in the file."
-            ]
-          },
-          {
-            "id": "dispatch",
-            "when": {
-              "path": "villageStanding",
-              "gte": 65
-            },
-            "prompt": "The mission office sends you to collect the signed documents before they leave the village.",
-            "choices": [
-              "Retrieve the duty roster",
-              "Retrieve the dispatch copy"
-            ],
-            "outcomes": [
-              "The office recovers the signed roster.",
-              "The review has a signed copy of the dispatch."
-            ]
-          },
-          {
-            "id": "records",
-            "prompt": "You have no first-hand mission report here. Minato asks you to review the records and flag unsupported claims.",
-            "choices": [
-              "Cross-check the archive dates",
-              "List claims that lack a witness"
-            ],
-            "outcomes": [
-              "The archive corrects its sequence.",
-              "The review sets the unsupported claims aside."
-            ]
-          }
-        ]
-      },
-      "targetAges": [
-        [
-          17,
-          20
-        ],
-        [
-          17,
-          21
-        ],
-        [
-          18,
-          21
-        ],
-        [
-          19,
-          22
-        ],
-        [
-          20,
-          22
-        ],
-        [
-          22,
-          25
-        ],
-        [
-          22,
-          25
-        ],
-        [
-          23,
-          25
-        ],
-        [
-          24,
-          25
-        ],
-        [
-          24,
-          25
+          "The Sixth Note",
+          "The night of the Nine-Tails",
+          "When the night is over, find the other end of the mark."
         ]
       ],
       "authored": {
         "1": [
           {
-            "id": "story_opening",
-            "prompt": "Minato sends two squads through a timed exercise. The slower squad returns with its wounded teammate. He asks which time should go on the board.",
+            "id": "story_lunch",
+            "prompt": "{arrival}\n\nHe sits on the post. Mustard leaks out between his fingers. “You watched my feet the whole time. Everyone else watches the hand with the blade.”",
             "choices": [
               {
-                "id": "look",
-                "label": "Replay the drill with the timing observer",
-                "nextScene": "story_follow"
+                "id": "feet",
+                "label": "“Your heel moved before you made up your mind.”",
+                "passText": "He looks down at his sandals.",
+                "nextScene": "heel",
+                "bond": 5,
+                "keep": [
+                  "feet"
+                ]
               },
               {
-                "id": "b",
-                "label": "Record both times and explain the gap",
-                "passText": "He keeps both figures and writes a question beneath them.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "beat",
+                "label": "“I was working out how to beat you.”",
+                "passText": "He puts lunch down very carefully.",
+                "respect": 5,
+                "nextScene": "race",
+                "bond": 2,
+                "keep": [
+                  "rival"
+                ]
+              },
+              {
+                "id": "bread",
+                "label": "“Honestly? I was watching the sandwich.”",
+                "passText": "He checks the damage. “It was taller this morning.”",
+                "nextScene": "bread",
+                "bond": 6,
+                "keep": [
+                  "sandwich"
+                ]
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The observer stopped the clock when one runner reached the gate. The medic was still helping the last runner past the line.",
+            "id": "heel",
+            "prompt": "“Before I decided?” He tries a step. Stops. Tries again.\n\n“Call it. Tell me which way I’m going.”",
             "choices": [
               {
-                "id": "a",
-                "label": "Measure when the entire squad is ready",
-                "passText": "Minato changes the drill’s scoring so the last runner counts.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "left",
+                "label": "“Left. You’re guarding the food.”",
+                "passText": "He starts left, laughs, and loses his balance.",
+                "nextScene": "catch",
+                "bond": 3
               },
               {
-                "id": "b",
-                "label": "Keep the times and add a medical handoff check",
-                "passText": "The next medic reports when every runner is accounted for.",
+                "id": "still",
+                "label": "“Nowhere. You want me to guess wrong.”",
+                "passText": "His foot hovers in the air. “That was going to be very impressive.”",
+                "nextScene": "wait",
+                "bond": 4,
+                "keep": [
+                  "patience"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "race",
+            "prompt": "“You get a head start. First one to touch the post wins.” He’s sitting on it.\n\nHe follows your eyes. “Oh. Right. That’s embarrassing.”",
+            "choices": [
+              {
+                "id": "tag",
+                "label": "Tap the post while he’s talking.",
+                "passText": "“One to you.” His smile says he intends to count every point.",
+                "nextScene": "catch",
+                "bond": 4,
+                "keep": [
+                  "point"
+                ]
+              },
+              {
+                "id": "race",
+                "label": "“Run for the shadow instead.”",
+                "passText": "He leaps. A cloud covers the sun. You both have to wait for the finish line.",
+                "nextScene": "wait",
+                "bond": 3,
+                "keep": [
+                  "patience"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bread",
+            "prompt": "He offers the less crushed half. There are whole boiled eggs in it.\n\n“I needed breakfast and lunch. I thought I could save time.”",
+            "choices": [
+              {
+                "id": "half",
+                "label": "Trade half your rice for half his experiment.",
+                "passText": "The eggs roll out together.",
+                "nextScene": "catch",
+                "bond": 5,
+                "keep": [
+                  "share"
+                ]
+              },
+              {
+                "id": "wrap",
+                "label": "Show him how to fold the paper into a pocket.",
+                "passText": "He draws the fold on his wrist. “A containment technique.”",
+                "nextScene": "wait",
+                "bond": 3,
+                "keep": [
+                  "fold"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "catch",
+            "prompt": "His kunai catches the falling paper by one corner. A yellow smear runs down the blade.\n\n“Please tell me you weren’t watching that hand.”",
+            "choices": [
+              {
+                "id": "laugh",
+                "label": "“I saw enough. You owe me a rematch.”",
+                "passText": "He wipes the blade with his sleeve.",
+                "nextScene": "call",
+                "bond": 3,
+                "keep": [
+                  "rematch"
+                ]
+              },
+              {
+                "id": "lesson",
+                "label": "“Teach me how you did that.”",
+                "passText": "He flicks it again, slow enough for you to see the turn.",
+                "nextScene": "wind",
+                "bond": 4,
+                "keep": [
+                  "curious"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "wait",
+            "prompt": "For once he sits perfectly still. A sparrow hops onto his knee and steals a crumb.\n\n“Maybe I should have waited before throwing the kunai, too.”",
+            "choices": [
+              {
+                "id": "crumb",
+                "label": "Leave a crumb on your knee.",
+                "passText": "You sit until the sparrow changes sides.",
+                "nextScene": "call",
+                "bond": 4,
+                "keep": [
+                  "quiet"
+                ]
+              },
+              {
+                "id": "time",
+                "label": "“How long can you stand doing nothing?”",
+                "passText": "“About as long as it took you to say that.”",
+                "nextScene": "wind",
+                "bond": 2
+              }
+            ]
+          },
+          {
+            "id": "call",
+            "prompt": "A bell sounds. He starts off, then turns back.\n\n“Next time I move too early, how will I know?”",
+            "choices": [
+              {
+                "id": "tap",
+                "label": "Tap twice on the wood. “That means wait.”",
+                "passText": "He answers with two taps on the ring of his kunai. You can still hear them after he’s gone.",
+                "memory": "Two taps meant wait.",
                 "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                  "xp": 52,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 5,
+                "keep": [
+                  "tap"
+                ]
+              },
+              {
+                "id": "name",
+                "label": "“I’ll call you Minato. You’ll know by my voice.”",
+                "passText": "“Say it once.” You do. He turns on the first syllable.",
+                "memory": "You promised to call him by name.",
+                "rewards": {
+                  "xp": 52,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "name"
+                ]
+              },
+              {
+                "id": "none",
+                "label": "“If we’re opponents, I’ll use it.”",
+                "passText": "“Fair.” He switches his leading foot as he walks away.",
+                "respect": 6,
+                "rewards": {
+                  "xp": 52,
+                  "qc": 2
+                },
+                "bond": 1,
+                "keep": [
+                  "rival"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "wind",
+            "prompt": "“Look at the paper. It falls flat until I turn my wrist. That little gust tells me where the corner will be.”\n\nHe gives you the paper. “What gives you away?”",
+            "choices": [
+              {
+                "id": "eyes",
+                "label": "“My eyes. I look at the place I’m going.”",
+                "passText": "He covers his eyes. “All right. You get one practice run.”",
+                "nextScene": "call",
+                "bond": 5,
+                "keep": [
+                  "eyes"
+                ]
+              },
+              {
+                "id": "breath",
+                "label": "“I stop breathing just before I move.”",
+                "passText": "He steps close enough to listen. “You did it when I asked, too.”",
+                "nextScene": "call",
+                "bond": 4,
+                "keep": [
+                  "breathTell"
+                ]
+              },
+              {
+                "id": "hide",
+                "label": "“You’ll have to find out for yourself.”",
+                "passText": "He grins. “I was hoping you’d say that.”",
+                "nextScene": "call",
+                "bond": 3,
+                "keep": [
+                  "rival"
+                ]
               }
             ]
           }
         ],
         "2": [
           {
-            "id": "story_opening",
-            "prompt": "A courier map gets every distance right but leaves out the shelter halfway back. Minato hands you a pencil.",
+            "id": "story_hat",
+            "prompt": "A white towel sails over the bathhouse screen. Minato comes out with another folded into a pointed hat.\n\n{lunch}\n\n{hat}",
             "choices": [
               {
-                "id": "look",
-                "label": "Visit the shelter with the courier",
-                "nextScene": "story_follow"
+                "id": "why",
+                "label": "“What would you actually do on your first day?”",
+                "passText": "The towel slips over one eye.",
+                "nextScene": "first"
               },
               {
-                "id": "b",
-                "label": "Mark the shelter only on the fallback map",
-                "passText": "The backup map reaches the team before the original does.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "try",
+                "label": "“Give me the hat. I’ll show you what you’re in for.”",
+                "passText": "He bows low enough to hide a grin.",
+                "nextScene": "chair",
+                "bond": 4,
+                "keep": [
+                  "honest"
+                ]
+              },
+              {
+                "id": "speed",
+                "label": "“Being fast won’t make people trust you.”",
+                "passText": "He sits down two steps below you.",
+                "nextScene": "steps",
+                "bond": 3,
+                "keep": [
+                  "plain"
+                ]
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The shelter has room for only one patrol. A second patrol is already due at sundown.",
+            "id": "first",
+            "prompt": "“I’d go to the hospital first. My teacher says people there tell you the truth because they can’t stand up to bow.”\n\nHe adjusts the point of his hat. “Would that work?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Stagger the departures",
-                "passText": "The courier posts separate arrival times and confirms who has the key.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "patient",
+                "label": "“Only if you stay long enough to hear the answer.”",
+                "passText": "He offers you the towel. “Your turn, then.”",
+                "nextScene": "chair",
+                "bond": 4,
+                "keep": [
+                  "patient"
+                ]
               },
               {
-                "id": "b",
-                "label": "Mark a second meeting point on the fallback map",
-                "passText": "The relief patrol tests the backup route and reports it clear.",
+                "id": "scared",
+                "label": "“What truth are you afraid of?”",
+                "passText": "His smile goes a little crooked.",
+                "nextScene": "steps",
+                "bond": 5
+              }
+            ]
+          },
+          {
+            "id": "chair",
+            "prompt": "“Lord Hokage.” Minato kneels on the pavement. “My partner went missing. Everyone says it would cost too much to go back.”\n\nHis voice has changed. People are starting to stare.",
+            "choices": [
+              {
+                "id": "go",
+                "label": "“I’ll go myself.”",
+                "passText": "“Of course you would.” He says it almost sadly.",
+                "nextScene": "cost",
+                "bond": 2,
+                "keep": [
+                  "go"
+                ]
+              },
+              {
+                "id": "stay",
+                "label": "“I’ll stay with you while someone better at tracking goes.”",
+                "passText": "He looks up. “Am I allowed to be angry at you?”",
+                "nextScene": "sit",
+                "bond": 5,
+                "keep": [
+                  "stay"
+                ]
+              },
+              {
+                "id": "where",
+                "label": "“What was the last thing your partner said?”",
+                "passText": "He pulls a loose thread from the towel.",
+                "nextScene": "steps",
+                "bond": 4,
+                "keep": [
+                  "listen"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cost",
+            "prompt": "“Now I’ve lost the Hokage as well. If you can be anywhere, how do you choose who has to wait?”\n\nThe hat is getting damp.",
+            "choices": [
+              {
+                "id": "ask",
+                "label": "“You tell me. It’s your dream.”",
+                "passText": "He takes it back with both hands.",
+                "nextScene": "steps"
+              },
+              {
+                "id": "promise",
+                "label": "“I’d tell them exactly when to stop waiting for me.”",
+                "passText": "“A deadline. I’d hate to give one.”",
+                "nextScene": "bell",
+                "bond": 4,
+                "keep": [
+                  "limit"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sit",
+            "prompt": "A little girl drops her bath token down a grate. Minato is halfway up before he remembers he’s playing the petitioner.\n\n“May I?”",
+            "choices": [
+              {
+                "id": "kneel",
+                "label": "Get down beside him and lift the grate.",
+                "passText": "“Two Hokage,” he tells the girl. “For a very big job.”",
+                "nextScene": "bell",
+                "bond": 5,
+                "keep": [
+                  "together"
+                ]
+              },
+              {
+                "id": "nod",
+                "label": "Let him solve it without you.",
+                "passText": "He fishes it out with a bent pin. He stays to straighten the pin.",
+                "nextScene": "steps",
+                "bond": 2
+              }
+            ]
+          },
+          {
+            "id": "steps",
+            "prompt": "“When I can’t get there, I think they’ll know how fast I am. They’ll think I chose someone else.”\n\nFor the first time, he doesn’t look at you for an answer.",
+            "choices": [
+              {
+                "id": "owe",
+                "label": "“Then give us a way to call you.”",
+                "passText": "He draws a spiral on the wet stone. “A call I could feel.”",
+                "nextScene": "bell",
+                "bond": 6,
+                "keep": [
+                  "call"
+                ]
+              },
+              {
+                "id": "hard",
+                "label": "“Sometimes you will choose someone else.”",
+                "passText": "He rubs the point out of the towel. “I needed to hear that.”",
+                "nextScene": "bell",
+                "bond": 4,
+                "keep": [
+                  "plain"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bell",
+            "prompt": "The owner comes out with a basket. “Which of you is paying for the towel?”\n\nMinato turns to you with the solemn face of a village leader.",
+            "choices": [
+              {
+                "id": "return",
+                "label": "“His first official act will be laundry.”",
+                "passText": "You leave him elbow deep in soap. He salutes you with a wet sock.",
                 "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                  "xp": 64,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 4,
+                "keep": [
+                  "laundry"
+                ]
+              },
+              {
+                "id": "split",
+                "label": "Pick up the other end of the basket.",
+                "passText": "He tries to match your pace all the way to the washing line.",
+                "rewards": {
+                  "xp": 64,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "basket"
+                ]
               }
             ]
           }
         ],
         "3": [
           {
-            "id": "story_yard",
-            "prompt": "Minato puts a marked tile beside the finish line. The objective is to reach it with your partner still in the drill.",
+            "id": "story_red",
+            "prompt": "{red}\n\nMinato holds the silk against the glow of a lantern. “Try to see it from over there.”",
             "choices": [
               {
-                "id": "fight",
-                "label": "Spar with Minato",
-                "nextScene": "story_fast",
-                "lossScene": "story_late",
-                "battle": {
-                  "name": "Minato Namikaze",
-                  "rank": "A",
-                  "spar": true,
-                  "label": "Spar with Minato",
-                  "win": "You reach the agreed marker first.",
-                  "loss": "Minato reaches the agreed marker first."
-                }
+                "id": "back",
+                "label": "Walk backward until the color disappears.",
+                "passText": "Three steps. That’s all it takes.",
+                "nextScene": "dark",
+                "bond": 3
               },
               {
-                "id": "count",
-                "label": "Count tiles for the practice pair",
-                "passText": "You catch a tile the runners missed before Minato resets the exercise.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "turn",
+                "label": "Turn your back to the lantern.",
+                "passText": "The thread glows along its whole length.",
+                "nextScene": "shine",
+                "bond": 5,
+                "keep": [
+                  "light"
+                ]
               }
             ]
           },
           {
-            "id": "story_fast",
-            "prompt": "You reach the tile first. Minato asks whether the rest of the squad also made it.",
+            "id": "dark",
+            "prompt": "“That’s how it looked under the trees. I thought I’d lost her.” His hand still holds the thread.\n\n“Then I realized I was looking where I’d have run.”",
             "choices": [
               {
-                "id": "reset",
-                "label": "Restart the round with a shared signal",
-                "passText": "The squad reaches the marker together on the second run.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "ask",
+                "label": "“Where did she want you to look?”",
+                "passText": "“At the thorns. She knew what would catch.”",
+                "nextScene": "shine",
+                "bond": 4,
+                "keep": [
+                  "listen"
+                ]
               },
               {
-                "id": "report",
-                "label": "Read the result back to the observer",
-                "passText": "The observer adds both arrival times to the scorecard.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "fear",
+                "label": "“Did you think you’d be too late?”",
+                "passText": "“All the way there.” He winds the silk around his finger.",
+                "nextScene": "answer",
+                "bond": 5,
+                "keep": [
+                  "fear"
+                ]
               }
             ]
           },
           {
-            "id": "story_late",
-            "prompt": "Minato reaches the tile first. He asks where your attention went when he changed direction.",
+            "id": "shine",
+            "prompt": "“Kushina made sure there was a glint of red every time the moon came out. She got herself most of the way home.”\n\nHe offers you the loose end.",
             "choices": [
               {
-                "id": "review",
-                "label": "Walk through the missed signal",
-                "passText": "You trace the turn and practice calling it early.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "credit",
+                "label": "“Tell it that way when people ask.”",
+                "passText": "He mouths the words once, trying them out.",
+                "nextScene": "answer",
+                "bond": 5,
+                "keep": [
+                  "credit"
+                ]
               },
               {
-                "id": "follow",
-                "label": "Ask the second runner what they saw",
-                "passText": "The runner describes the gap you could not see from the front.",
+                "id": "secret",
+                "label": "“Does she even want that story told?”",
+                "passText": "He lets the thread go slack. “I should ask.”",
+                "nextScene": "answer",
+                "bond": 6,
+                "keep": [
+                  "discreet"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "answer",
+            "prompt": "{answer}\n\nA drumroll sends the lanterns bobbing. The thread has knotted around your wrist.",
+            "choices": [
+              {
+                "id": "cut",
+                "label": "“Cut it. I’ll remember without it.”",
+                "passText": "He unties it instead. “It might come in handy.”",
+                "nextScene": "walk",
+                "bond": 2,
+                "keep": [
+                  "cut"
+                ]
+              },
+              {
+                "id": "keep",
+                "label": "Wind the thread around a kunai ring.",
+                "passText": "He gives you enough silk for a double knot.",
+                "nextScene": "walk",
+                "bond": 5,
+                "keep": [
+                  "thread"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "walk",
+            "prompt": "The festival crowd thins. Minato points at two stalls on opposite banks.\n\n“One sells dumplings. The other claims it sells the best dumplings. I think we have a duty to investigate.”",
+            "choices": [
+              {
+                "id": "date",
+                "label": "“Could we call this a date?”",
+                "passText": "He stops under the paper lanterns.",
+                "nextScene": "ask",
+                "if": "date"
+              },
+              {
+                "id": "food",
+                "label": "“We each buy one and trade halves.”",
+                "passText": "He takes the claim of culinary superiority very seriously.",
+                "nextScene": "pan",
+                "bond": 4
+              },
+              {
+                "id": "part",
+                "label": "“Next time. I’ve got to get back.”",
+                "passText": "He buys two anyway. One travels home in your pocket.",
                 "rewards": {
-                  "qc": 1,
-                  "xp": 75
+                  "xp": 76,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "bond": 2,
+                "keep": [
+                  "parcel"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ask",
+            "prompt": "{dateReply}",
+            "choices": [
+              {
+                "id": "hands",
+                "label": "Offer your hand.",
+                "passText": "He takes it, then realizes the coins are in that hand too.",
+                "nextScene": "hand",
+                "bond": 5,
+                "keep": [
+                  "dateYes"
+                ],
+                "if": "date&reciprocal"
+              },
+              {
+                "id": "slow",
+                "label": "“Let’s just walk together.”",
+                "passText": "Shoulder to shoulder, you let the crowd pass.",
+                "nextScene": "pan",
+                "bond": 3,
+                "keep": [
+                  "walked"
+                ]
+              },
+              {
+                "id": "respect",
+                "label": "“Thanks for telling me. Friends?”",
+                "passText": "“Friends.” His shoulders finally drop.",
+                "nextScene": "trade",
+                "bond": 4,
+                "keep": [
+                  "declined"
+                ],
+                "if": "!reciprocal|!date"
+              }
+            ]
+          },
+          {
+            "id": "hand",
+            "prompt": "At the water he pauses. “Can I ask you something ridiculous? If we race back, is the date over sooner?”\n\nThe last lantern floats past.",
+            "choices": [
+              {
+                "id": "no",
+                "label": "“Only if you let go.”",
+                "passText": "For one summer evening, the fastest shinobi you know walks very slowly.",
+                "rewards": {
+                  "xp": 76,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "longWay"
+                ],
+                "if": "date"
+              },
+              {
+                "id": "river",
+                "label": "Sit on the steps until the river goes dark.",
+                "passText": "A vendor brings the last dumplings down to the steps. They’ve gone cold.",
+                "rewards": {
+                  "xp": 76,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "river"
+                ]
+              }
+            ],
+            "needs": "date"
+          },
+          {
+            "id": "trade",
+            "prompt": "He bites into both halves and makes a grave announcement. “Same cook.”\n\nThrough the gap between the stalls you can see one man working two pans.",
+            "choices": [
+              {
+                "id": "laugh",
+                "label": "“That’s how he keeps up with you.”",
+                "passText": "Minato asks the cook to teach him. The cook hands him an apron.",
+                "rewards": {
+                  "xp": 76,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "cook"
+                ]
+              },
+              {
+                "id": "eat",
+                "label": "Steal the last dumpling while he’s looking.",
+                "passText": "It takes him until the bridge to notice. He demands a rematch.",
+                "rewards": {
+                  "xp": 76,
+                  "qc": 2
+                },
+                "bond": 3,
+                "keep": [
+                  "stole"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pan",
+            "prompt": "The cook slides a blistered dumpling toward you. “He’s been here before. Tried to pay me with a leaf with a squiggle on it.”\n\nMinato turns scarlet. “I asked him to keep it. I was trying to get back before the filling went cold.”",
+            "choices": [
+              {
+                "id": "leaf",
+                "label": "“Did it work?”",
+                "passText": "“I came back in the middle of the dinner rush. Landed in the flour.”",
+                "nextScene": "trade",
+                "bond": 4,
+                "keep": [
+                  "flour"
+                ]
+              },
+              {
+                "id": "tease",
+                "label": "“A whole new jutsu. Just to have dinner?”",
+                "passText": "“Just to have dinner with someone.” This time he doesn’t laugh.",
+                "nextScene": "trade",
+                "bond": 5,
+                "keep": [
+                  "dinner"
+                ]
               }
             ]
           }
         ],
         "4": [
           {
-            "id": "story_opening",
-            "prompt": "A patrol says the bridge route is clear. A runner from the same road says the crossing has closed. Minato has both in front of him.",
+            "id": "story_mud",
+            "prompt": "A three-pronged kunai spins out over a shallow pool. Minato catches it by the ring and hands it to you.\n\n{riddle}",
             "choices": [
               {
-                "id": "look",
-                "label": "Compare the two reports yourself",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "intelligence",
-                  "dc": 24
-                },
-                "failScene": "story_uncertain",
-                "passText": "You find that the clerk copied two crossings as one.",
-                "failText": "The field notes disagree and neither refers to a named crossing."
+                "id": "spar",
+                "label": "“Keep the kunai. I’ll take you on properly.”",
+                "passText": "He wraps the prongs in cloth.",
+                "nextScene": "bout",
+                "bond": 3
               },
               {
-                "id": "b",
-                "label": "Send a second observer to the road",
-                "passText": "The observer returns with a route correction for both patrols.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "inspect",
+                "label": "Study the writing around the grip.",
+                "passText": "Four strokes turn back toward the center.",
+                "nextScene": "print",
+                "bond": 2
+              },
+              {
+                "id": "throw",
+                "label": "Throw it straight up. Watch the reflection.",
+                "passText": "Two yellow heads appear in the pool.",
+                "nextScene": "mirror",
+                "bond": 2,
+                "keep": [
+                  "mirror"
+                ]
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "One witness marked the old ford and the other marked the temporary bridge. The clerk copied both as the same crossing.",
+            "id": "bout",
+            "prompt": "“Blades down when either of us calls it.” He holds out two fingers for the seal of confrontation.\n\nHis other hand is already empty.\n\n{tell}",
             "choices": [
               {
-                "id": "a",
-                "label": "Issue a correction naming both crossings",
-                "passText": "Both patrols get a correction before deployment.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
+                "id": "duel",
+                "label": "Make the seal and spar.",
+                "passText": "",
+                "battle": {
+                  "name": "Minato Namikaze",
+                  "rank": "A",
+                  "win": "Your muddy palm catches his cuff.",
+                  "loss": "His fingers stop a hair from your collar.",
+                  "spar": true,
+                  "actor": "char_minato_namikaze"
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "lossScene": "lost",
+                "nextScene": "won"
               },
               {
-                "id": "b",
-                "label": "Mark both crossings uncertain until scouted",
-                "passText": "The mission office pauses the dispatch pending a patrol check.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "trick",
+                "label": "“Wait. Where did the kunai go?”",
+                "passText": "“Good question.” He lifts one foot.",
+                "nextScene": "print"
               }
             ]
           },
           {
-            "id": "story_uncertain",
-            "prompt": "The field notes disagree and neither refers to a named crossing.",
+            "id": "won",
+            "prompt": "Minato studies the print. “I could wash it. Or I could tell my teacher you got me.”\n\nHe turns the sleeve so the handprint faces out.",
             "choices": [
               {
-                "id": "safe_first",
-                "label": "Send a relief observer to identify both",
-                "passText": "The observer supplies the missing crossing names after both patrols hold.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "boast",
+                "label": "“Tell him twice.”",
+                "passText": "“Once for each shadow.” He offers the seal of reconciliation.",
+                "respect": 8,
+                "nextScene": "cost",
+                "bond": 5,
+                "keep": [
+                  "won"
+                ]
               },
               {
-                "id": "safe_second",
-                "label": "Recall both patrols for a signed briefing",
-                "passText": "Minato approves a joint briefing before the routes are opened.",
+                "id": "quiet",
+                "label": "“Show me where you meant to land.”",
+                "passText": "He points straight at your reflection.",
+                "nextScene": "mirror",
+                "bond": 4,
+                "keep": [
+                  "won"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "lost",
+            "prompt": "“I was behind you before the cloth came loose.” He rubs a spot on his elbow. “You still nearly got me.”\n\nA small fleck of mud sits on the seam.",
+            "choices": [
+              {
+                "id": "own",
+                "label": "“Nearly isn’t a point. Show me.”",
+                "passText": "Minato puts the kunai between you.",
+                "nextScene": "print",
+                "bond": 5,
+                "keep": [
+                  "lost"
+                ]
+              },
+              {
+                "id": "mud",
+                "label": "“You said mud. You didn’t say how much.”",
+                "passText": "He squints at the fleck. “I’m going to regret knowing you.”",
+                "nextScene": "cost",
+                "bond": 4,
+                "keep": [
+                  "fleck"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "print",
+            "prompt": "The ink on the grip is dry. There’s an identical mark under the stone where he stood.\n\n“Which one do I need to touch to get back?”",
+            "choices": [
+              {
+                "id": "stone",
+                "label": "“Neither. You already touched them.”",
+                "passText": "He vanishes. The stone clicks under his sandal.",
+                "nextScene": "cost",
+                "bond": 6,
+                "keep": [
+                  "formula"
+                ]
+              },
+              {
+                "id": "grip",
+                "label": "Pick up the kunai and take it out of reach.",
+                "passText": "He arrives beside it anyway. “That was very kind of you.”",
+                "nextScene": "mirror",
+                "bond": 2
+              }
+            ]
+          },
+          {
+            "id": "mirror",
+            "prompt": "The reflection moves before the blade falls. The mark on the stone was under him the whole time.\n\n“Flying Raijin. Now you know where I can go. What did that cost me?”",
+            "choices": [
+              {
+                "id": "secret",
+                "label": "“You showed me how to find you.”",
+                "passText": "“Exactly.” He looks at the kunai in your hand.",
+                "nextScene": "swap",
+                "bond": 5,
+                "keep": [
+                  "formula"
+                ]
+              },
+              {
+                "id": "fear",
+                "label": "“Someone could put that mark somewhere you shouldn’t go.”",
+                "passText": "His expression changes. “Show me.”",
+                "nextScene": "trap",
+                "bond": 5
+              }
+            ]
+          },
+          {
+            "id": "trap",
+            "prompt": "You set the marked stone under a ledge. He can arrive there, but he can’t stand up.\n\nHe crawls out with mud in his hair.",
+            "choices": [
+              {
+                "id": "laugh",
+                "label": "“I think that counts as a win.”",
+                "passText": "He concedes the point and makes you carry the stone home.",
+                "respect": 6,
                 "rewards": {
-                  "qc": 1,
-                  "xp": 95
+                  "xp": 88,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 4,
+                "keep": [
+                  "ledge"
+                ]
+              },
+              {
+                "id": "warn",
+                "label": "“Promise you’ll look before you jump.”",
+                "passText": "“Sometimes I can’t. That’s why I need the other end.”",
+                "nextScene": "cost",
+                "bond": 5,
+                "keep": [
+                  "formula"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cost",
+            "prompt": "He holds out the wrapped kunai. “If I leave this with someone, they can put me anywhere. That’s rather a lot of trust.”",
+            "choices": [
+              {
+                "id": "return",
+                "label": "Put it back in his open hand.",
+                "passText": "“You asked before you kept it.” Next time, he says, he’ll ask before he marks anything of yours.",
+                "rewards": {
+                  "xp": 88,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "permission"
+                ]
+              },
+              {
+                "id": "carry",
+                "label": "“Then I’ll guard the other end.”",
+                "passText": "He makes a small mark on the inside of your wrist guard. It feels like the tap of a finger.",
+                "rewards": {
+                  "xp": 88,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "guard"
+                ],
+                "if": "home&!enemy"
+              },
+              {
+                "id": "stone",
+                "label": "“Keep your trick. I’ll keep the stone.”",
+                "passText": "He gives you an unmarked stone. You check both sides. He checks them too.",
+                "rewards": {
+                  "xp": 88,
+                  "qc": 2
+                },
+                "bond": 3,
+                "keep": [
+                  "stone"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "swap",
+            "prompt": "“What happens if I change places with the blade?”\n\nHe waits until you’ve pictured it. “Careful. I never said I could make the blade go anywhere.”",
+            "choices": [
+              {
+                "id": "two",
+                "label": "“You both end up in the same place.”",
+                "passText": "He appears beside the blade. It hasn’t moved an inch.",
+                "nextScene": "cost",
+                "bond": 5,
+                "keep": [
+                  "samePlace"
+                ]
+              },
+              {
+                "id": "move",
+                "label": "“Then I should move the blade while you’re gone.”",
+                "passText": "He takes a long look at the ledge. “I suppose you should.”",
+                "nextScene": "trap",
+                "bond": 4
               }
             ]
           }
         ],
         "5": [
           {
-            "id": "story_opening",
-            "prompt": "A relief officer expects Minato's team to pass through the same gate together. The written orders allow them to split. Minato asks which part of the plan the relief officer needs to know.",
+            "id": "story_spin",
+            "prompt": "“Frozen Dessert Twin Rotation Sphere, variant six.”\n\nMinato waits. {nameTest}\n\nA little globe of chakra whines in his palm. The water in your cup climbs the sides.",
             "choices": [
               {
-                "id": "look",
-                "label": "Open the duty roster with Minato",
-                "nextScene": "story_follow"
+                "id": "short",
+                "label": "“By the time you say it, I’ll be home.”",
+                "passText": "“You haven’t heard the short version.”",
+                "nextScene": "short",
+                "bond": 4,
+                "keep": [
+                  "short"
+                ]
               },
               {
-                "id": "b",
-                "label": "Give the team a shared fallback point",
-                "passText": "Every runner leaves knowing where to meet again.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "cup",
+                "label": "Hold your cup underneath his hand.",
+                "passText": "The tea spins in two directions at once.",
+                "nextScene": "cup",
+                "bond": 3
+              },
+              {
+                "id": "ask",
+                "label": "“Who did you make it for?”",
+                "passText": "The globe winks out.",
+                "nextScene": "why",
+                "bond": 5
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "The relief officer has no name down for the second count. Minato asks who can take responsibility for knowing when the whole team returns.",
+            "id": "short",
+            "prompt": "“Rasengan.” He tests the word. “Kushina has a better ear for names than I do.”\n\nHe rolls two tiny water balloons across the table. “What do you think happens if I try both?”",
             "choices": [
               {
-                "id": "a",
-                "label": "Volunteer to check the second roster",
-                "passText": "The relief officer adds your name and sends you the return signal.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                },
-                "flags": {
-                  "minato.return_roster": true
-                }
+                "id": "dare",
+                "label": "“One in each hand. Go on.”",
+                "passText": "“I was hoping you’d say that.”",
+                "nextScene": "burst",
+                "bond": 3
               },
               {
-                "id": "b",
-                "label": "Have the departing squad name a runner",
-                "passText": "The squad nominates a runner and repeats the fallback signal before leaving.",
+                "id": "stop",
+                "label": "Slide your cup out of the way first.",
+                "passText": "“You know me too well.”",
+                "nextScene": "cup",
+                "bond": 4
+              }
+            ]
+          },
+          {
+            "id": "cup",
+            "prompt": "A tea leaf circles the rim. A second leaf cuts through the center. Neither spills.\n\n“The difficult part is giving it a skin. Try it without chakra first.”",
+            "choices": [
+              {
+                "id": "bowl",
+                "label": "Swirl the cup, then reverse your wrist.",
+                "passText": "The leaves collide. Tea hits his nose.",
+                "nextScene": "burst",
+                "bond": 4,
+                "keep": [
+                  "spin"
+                ]
+              },
+              {
+                "id": "lid",
+                "label": "Cover the cup with your palm.",
+                "passText": "“A boundary. That’s it.” He leaves the cup in your hands.",
+                "nextScene": "why",
+                "bond": 6,
+                "keep": [
+                  "skin"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "burst",
+            "prompt": "Both balloons go off at once. For a moment two perfect spheres float above the table.\n\nThen the ceiling starts dripping. Minato looks absurdly pleased.",
+            "choices": [
+              {
+                "id": "towel",
+                "label": "“A magnificent breakthrough in indoor rain.”",
+                "passText": "He laughs into a towel.",
+                "nextScene": "why",
+                "bond": 5,
+                "keep": [
+                  "rain"
+                ]
+              },
+              {
+                "id": "sphere",
+                "label": "“I saw the edge hold. How?”",
+                "passText": "He cups his hands as though the water were still there.",
+                "nextScene": "lesson",
+                "bond": 4,
+                "keep": [
+                  "skin"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "why",
+            "prompt": "“I wanted Kushina to have something of her own when the fighting came close. A technique she could carry in one hand.”\n\nHe looks at his wet fingers. “I never asked if she wanted another reason to fight.”",
+            "choices": [
+              {
+                "id": "askHer",
+                "label": "“Give her the choice.”",
+                "passText": "“You’d think that part would be easy.”",
+                "nextScene": "lesson",
+                "bond": 6,
+                "keep": [
+                  "choice"
+                ]
+              },
+              {
+                "id": "own",
+                "label": "“Why do you keep making things for people who might leave?”",
+                "passText": "His hands go still.",
+                "nextScene": "room",
+                "bond": 3
+              }
+            ]
+          },
+          {
+            "id": "room",
+            "prompt": "“My teacher leaves me books. Kushina leaves hair ties everywhere. I thought I’d leave something useful.”\n\n“What would you leave?”",
+            "choices": [
+              {
+                "id": "food",
+                "label": "“A sandwich. You forget to eat.”",
+                "passText": "“It might go bad.” He is taking this very seriously.",
+                "nextScene": "lesson",
+                "bond": 6,
+                "keep": [
+                  "food"
+                ]
+              },
+              {
+                "id": "space",
+                "label": "“A way back.”",
+                "passText": "He turns the marked grip toward you.",
+                "nextScene": "lesson",
+                "bond": 6,
+                "keep": [
+                  "way"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "lesson",
+            "prompt": "“A sphere keeps moving in one place. A mark stays in one place while I move. Which would you rather understand?”\n\n{lesson}",
+            "choices": [
+              {
+                "id": "request",
+                "label": "“Teach me to return to a mark.”",
+                "passText": "He draws a practice seal on the floor, well away from the open window.",
+                "nextScene": "consent",
+                "bond": 3,
+                "if": "qualified&!knownArt"
+              },
+              {
+                "id": "teach",
+                "label": "“I want to understand the sphere.”",
+                "passText": "He offers a dry balloon. It’s the last one.",
+                "nextScene": "sphere",
+                "bond": 3
+              },
+              {
+                "id": "known",
+                "label": "“I know the jump. Test my landing.”",
+                "passText": "He clears the floor.",
+                "nextScene": "jump",
+                "bond": 3,
+                "if": "knownArt"
+              },
+              {
+                "id": "decline",
+                "label": "“I’d rather help you fix the ceiling.”",
+                "passText": "You spend an hour plastering over a hole the exact size of his palm.",
                 "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                  "xp": 100,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 4,
+                "keep": [
+                  "plaster"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sphere",
+            "prompt": "He taps the balloon once for each change of direction. “Keep your breathing separate from the rhythm.”\n\nThe water pulls at your wrist.",
+            "choices": [
+              {
+                "id": "steady",
+                "label": "Maintain the shell.",
+                "passText": "The surface goes smooth.",
+                "check": {
+                  "stat": "ninjutsu",
+                  "dc": 32
+                },
+                "failScene": "wet",
+                "failText": "The knot slips. A jet of water catches him in the ear.",
+                "nextScene": "held",
+                "bond": 3,
+                "keep": [
+                  "skin"
+                ]
+              },
+              {
+                "id": "break",
+                "label": "Let it burst before it twists your fingers.",
+                "passText": "“Good. I once spent a week eating with the wrong hand.” He shows you how to stretch your wrist.",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "careful"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "held",
+            "prompt": "A dimple runs around the balloon. Minato hardly dares to breathe.\n\nThen he sneezes.",
+            "choices": [
+              {
+                "id": "show",
+                "label": "Hand him the unbroken balloon.",
+                "passText": "He writes your name on it. It stays on his windowsill until the water evaporates.",
+                "rewards": {
+                  "xp": 165,
+                  "qc": 4
+                },
+                "bond": 5,
+                "keep": [
+                  "held"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "wet",
+            "prompt": "Minato tips his head sideways. “I can hear the sea.”\n\nHe shakes a drop out of his ear.",
+            "choices": [
+              {
+                "id": "laugh",
+                "label": "“Next time we practice outside.”",
+                "passText": "He knots a spare string around your wrist to remind you where your grip slipped.",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 3,
+                "keep": [
+                  "wet"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "jump",
+            "prompt": "“My mark is beside the window. Yours is under your left heel. You can only use a formula you placed yourself.”\n\nHe turns you around twice. “Which one?”",
+            "choices": [
+              {
+                "id": "heel",
+                "label": "Feel for your own ink underfoot.",
+                "passText": "The floor drops away and returns. Minato catches your elbows. “There you are.” Flying Raijin is yours.",
+                "rewards": {
+                  "tech": "ptq_hiraishin",
+                  "xp": 180,
+                  "qc": 4
+                },
+                "bond": 6,
+                "keep": [
+                  "jump"
+                ],
+                "if": "qualified&!knownArt"
+              },
+              {
+                "id": "test",
+                "label": "Land on your own formula.",
+                "passText": "Your heel lands exactly where the dust is missing. He claps once, delighted.",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "jump"
+                ],
+                "if": "knownArt"
+              },
+              {
+                "id": "window",
+                "label": "Reach for the window mark.",
+                "passText": "Nothing moves. “That one only knows me.” He lifts the paper and shows you the difference.",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 2,
+                "keep": [
+                  "window"
+                ]
+              },
+              {
+                "id": "wait",
+                "label": "“Give me more time. I won’t risk it.”",
+                "passText": "He helps you rub the ink off the floor. “Your decision. Every time.”",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "careful"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "consent",
+            "prompt": "“You’re asking to learn the one thing that lets me reach someone who can’t call for help.”\n\nHe lays a blank strip of cloth on your knee. “Suppose I put my formula here without asking. You’d be safer. Would that make it all right?”",
+            "choices": [
+              {
+                "id": "askMe",
+                "label": "“Ask me. I might say yes.”",
+                "passText": "“May I?” He waits until you nod before he draws the first stroke. You copy it onto a second strip.",
+                "nextScene": "jump",
+                "bond": 5,
+                "keep": [
+                  "askFirst"
+                ]
+              },
+              {
+                "id": "myInk",
+                "label": "“I decide where you can reach me.”",
+                "passText": "You mark your own strip. He leaves his blank. “Keep them both.”",
+                "nextScene": "jump",
+                "bond": 4,
+                "keep": [
+                  "ownInk"
+                ]
+              },
+              {
+                "id": "stop",
+                "label": "“I need to think about it.”",
+                "passText": "He puts the brush away. That evening you find a clean strip of cloth in your pocket.",
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "careful"
+                ]
               }
             ]
           }
         ],
         "6": [
           {
-            "id": "story_dispatch",
-            "prompt": "The Kannabi operation is under review. Minato leaves room for one more statement and asks what you can personally stand behind.",
+            "id": "story_front",
+            "prompt": "{front}\n\nA kunai lands between two wounded shinobi wearing different headbands. Both reach for it. Minato can take one passenger safely.",
             "choices": [
               {
-                "id": "a",
-                "label": "Enter your account in the log",
-                "passText": "Minato signs the account.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "enemy",
+                "label": "Slide the ring to the shinobi wearing the other headband.",
+                "passText": "The one on your side sees exactly what you did.",
+                "nextScene": "other",
+                "bond": 4,
+                "keep": [
+                  "other"
+                ]
               },
               {
-                "id": "b",
-                "label": "Leave a sealed copy",
-                "passText": "The office attaches your copy to the file.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 80
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
-              }
-            ],
-            "useContextRoutes": true
-          }
-        ],
-        "7": [
-          {
-            "id": "story_opening",
-            "prompt": "A relief squad asks for a new assignment before its previous watch has been handed over. Minato asks you to resolve the conflict before dawn.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Inspect the watch log before reassigning the relief squad",
-                "nextScene": "story_follow"
+                "id": "ours",
+                "label": "Give your own side the first jump.",
+                "passText": "The second shinobi closes a fist around empty air.",
+                "nextScene": "ours",
+                "bond": 1,
+                "keep": [
+                  "ours"
+                ]
               },
               {
-                "id": "b",
-                "label": "Find a replacement and brief them",
-                "passText": "The replacement repeats every name on the roster before leaving.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "minato.return_roster"
-                },
-                "set": {
-                  "prompt": "Minato asks you to reuse the double roster you signed for his team. The relief officer has left one watch blank.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Match the new relief crew against your roster",
-                      "passText": "The double count exposes a missing handoff before the next watch moves.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_minato_namikaze": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Inspect the watch log before reassigning the relief squad",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Find a replacement and brief them",
-                      "passText": "The replacement repeats every name on the roster before leaving.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_minato_namikaze": 3
-                      }
-                    }
-                  ]
-                }
+                "id": "jump",
+                "label": "“Take both. I can make the second jump.”",
+                "passText": "Minato looks at your heel. “Your own mark. Remember?”",
+                "nextScene": "double",
+                "bond": 6,
+                "keep": [
+                  "double"
+                ],
+                "if": "knownArt"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "Someone signed for a watch that was never handed over. The next team asks whether to honor the shift schedule.",
+            "id": "other",
+            "prompt": "“You picked me?” The stranger can barely get the words out. Minato reaches down.\n\n“Tell me why,” he asks you. “I’ll tell them when we land.”",
             "choices": [
               {
-                "id": "a",
-                "label": "Have the incoming captain verify every post",
-                "passText": "The watch changes one post at a time until the captain signs.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "need",
+                "label": "“They couldn’t crawl. The other one can.”",
+                "passText": "He repeats it word for word before they vanish.",
+                "nextScene": "carry",
+                "bond": 5,
+                "keep": [
+                  "need"
+                ]
               },
               {
-                "id": "b",
-                "label": "Hold the shift change until the missing account arrives",
-                "passText": "The captain keeps the current watch in place until the log is corrected.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                "id": "color",
+                "label": "“Someone should live to tell them what yellow looks like.”",
+                "passText": "He takes a long look at you. Then the dust folds inward.",
+                "nextScene": "carry",
+                "bond": 6,
+                "keep": [
+                  "yellow"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ours",
+            "prompt": "The one left behind grabs your ankle. “I saw him come back for a blade once. Does he come back for people?”\n\nA second kunai hums in the dirt.",
+            "choices": [
+              {
+                "id": "faith",
+                "label": "“He will if I’m still here.”",
+                "passText": "You kneel beside the stranger.",
+                "nextScene": "carry",
+                "bond": 5,
+                "keep": [
+                  "faith"
+                ]
+              },
+              {
+                "id": "doubt",
+                "label": "“I don’t know. I’m here.”",
+                "passText": "The fist on your ankle loosens.",
+                "nextScene": "carry",
+                "bond": 4,
+                "keep": [
+                  "plain"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "double",
+            "prompt": "You and Minato arrive on opposite sides of the same tree. Your passengers open their eyes and start arguing.\n\n“Next time,” Minato says, “different trees.”",
+            "choices": [
+              {
+                "id": "swap",
+                "label": "Exchange headbands so each can tie the other’s bandage.",
+                "passText": "The argument stops for exactly the length of one knot.",
+                "nextScene": "return",
+                "bond": 6,
+                "keep": [
+                  "knot"
+                ]
+              },
+              {
+                "id": "sit",
+                "label": "Make them laugh by telling them about the window mark.",
+                "passText": "Minato groans. Both patients try to sit up.",
+                "nextScene": "return",
+                "bond": 4
+              }
+            ]
+          },
+          {
+            "id": "carry",
+            "prompt": "A blast knocks the marker into a ditch. A shinobi in a torn mask reaches for the injured fighter’s collar.\n\nYou can hold the ground or give it up and carry the wounded out.",
+            "choices": [
+              {
+                "id": "stand",
+                "label": "Fight to hold the mark.",
+                "passText": "",
+                "battle": {
+                  "name": "Masked skirmisher",
+                  "rank": "B",
+                  "win": "The attacker backs away from the ring.",
+                  "loss": "Your shoulder hits the bank. The mark goes under.",
+                  "spar": false
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "lossScene": "ditch",
+                "nextScene": "heldMark"
+              },
+              {
+                "id": "haul",
+                "label": "Lift the wounded fighter and leave the mark.",
+                "passText": "You take the weight across your shoulders.",
+                "nextScene": "weight",
+                "bond": 4,
+                "keep": [
+                  "haul"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "heldMark",
+            "prompt": "The mark stays dry. Minato comes through low, one hand already reaching for a pulse.\n\n“You trusted me to come back.”",
+            "choices": [
+              {
+                "id": "admit",
+                "label": "“For about half a second.”",
+                "passText": "“Plenty of time.” His voice cracks on the last word.",
+                "nextScene": "return",
+                "bond": 5,
+                "keep": [
+                  "half"
+                ]
+              },
+              {
+                "id": "scold",
+                "label": "“You could have warned me it was going to be close.”",
+                "passText": "“I didn’t know.” He sits down hard.",
+                "nextScene": "return",
+                "bond": 4,
+                "keep": [
+                  "plain"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ditch",
+            "prompt": "The water carries the blade toward a culvert. You hear Minato land inside it, followed by a very human shout.\n\n“Which one of you put a river here?”",
+            "choices": [
+              {
+                "id": "rope",
+                "label": "Pull him out by his flak jacket.",
+                "passText": "Three of you crawl up the bank together.",
+                "nextScene": "return",
+                "bond": 5,
+                "keep": [
+                  "riverRescue"
+                ]
+              },
+              {
+                "id": "call",
+                "label": "Call out exactly where the injured fighter is.",
+                "passText": "He finds the wounded shinobi by your voice alone.",
+                "nextScene": "return",
+                "bond": 4,
+                "keep": [
+                  "voice"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "return",
+            "prompt": "A field medic takes both patients. From the ridge someone shouts the order to retreat at the sight of him.\n\nMinato looks down at his hair. “I used to like this color.”",
+            "choices": [
+              {
+                "id": "red",
+                "label": "“Someone followed red through a forest once. I think she’d understand.”",
+                "passText": "He touches the top of his head. “I should ask her how she does it.”",
+                "rewards": {
+                  "xp": 112,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "red"
+                ]
+              },
+              {
+                "id": "yellow",
+                "label": "“That order means some of them get home.”",
+                "passText": "He sits with that thought until the distant footsteps fade.",
+                "rewards": {
+                  "xp": 112,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "mercy"
+                ]
+              },
+              {
+                "id": "enemy",
+                "label": "“I’m still under that order.”",
+                "passText": "He gives you a head start. This time you both know it.",
+                "rewards": {
+                  "xp": 112,
+                  "qc": 2
+                },
+                "bond": 2,
+                "keep": [
+                  "truce"
+                ],
+                "if": "visitor|enemy"
+              }
+            ]
+          },
+          {
+            "id": "weight",
+            "prompt": "The fighter on your back presses a cold ring into your hand. “He gave me this before the fighting. I was afraid to use it.”\n\nYou recognize the formula. Someone has tried to scrape it off.",
+            "choices": [
+              {
+                "id": "turn",
+                "label": "Turn the scratched side toward the light.",
+                "passText": "The last stroke is still intact. The blade slips from a trembling hand.",
+                "nextScene": "ditch",
+                "bond": 4,
+                "keep": [
+                  "scar"
+                ]
+              },
+              {
+                "id": "name",
+                "label": "“Why were you afraid?”",
+                "passText": "“What if he came and saw me running away?”",
+                "nextScene": "waited",
+                "bond": 5,
+                "keep": [
+                  "fearJump"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "waited",
+            "prompt": "Minato arrives with one knee in the mud. The fighter starts apologizing.\n\n“I marked that blade because I wanted you to run,” he says. “How else were we both going to get out?”",
+            "choices": [
+              {
+                "id": "keep",
+                "label": "Help the fighter close a hand around the ring.",
+                "passText": "The grip holds this time.",
+                "nextScene": "return",
+                "bond": 4,
+                "keep": [
+                  "grip"
+                ]
+              },
+              {
+                "id": "speak",
+                "label": "“You should tell people that before you disappear.”",
+                "passText": "“I will.” He looks at you. “Starting with you.”",
+                "nextScene": "return",
+                "bond": 5,
+                "keep": [
+                  "plain"
+                ]
+              }
+            ]
+          }
+        ],
+        "7": [
+          {
+            "id": "story_puppy",
+            "prompt": "{gift}\n\n{boy}",
+            "choices": [
+              {
+                "id": "cover",
+                "label": "Fold the paper around the ring instead.",
+                "passText": "“Leave the blade bare?” He turns it over.",
+                "nextScene": "ring",
+                "bond": 3
+              },
+              {
+                "id": "teacher",
+                "label": "“You’re the one who needs a gift.”",
+                "passText": "“I’d settle for thicker paper.”",
+                "nextScene": "gift",
+                "bond": 4
+              },
+              {
+                "id": "role",
+                "label": "“I’ll be your student. Practice giving it to me.”",
+                "passText": "He straightens his jacket.",
+                "nextScene": "play",
+                "bond": 5,
+                "keep": [
+                  "play"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ring",
+            "prompt": "“If he throws it away from himself, I’ll arrive in the wrong place.” He stares at the ring.\n\n“How do I explain that without giving him one more thing to get right?”",
+            "choices": [
+              {
+                "id": "fist",
+                "label": "“Make him put it in your hand.”",
+                "passText": "He closes your fingers over the ring.",
+                "nextScene": "play",
+                "bond": 3
+              },
+              {
+                "id": "carry",
+                "label": "“Tell him he’s allowed to keep it.”",
+                "passText": "“Even if the best throw is right there?”",
+                "nextScene": "pocket",
+                "bond": 5,
+                "keep": [
+                  "keep"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gift",
+            "prompt": "You find a scrap of the dog paper with one intact puppy. He watches you fold it into a tiny envelope.\n\n“What goes in there?”",
+            "choices": [
+              {
+                "id": "time",
+                "label": "“Permission to go home before the work is finished.”",
+                "passText": "He takes it as carefully as a live ember.",
+                "nextScene": "pocket",
+                "bond": 5,
+                "keep": [
+                  "goHome"
+                ]
+              },
+              {
+                "id": "silence",
+                "label": "“One whole minute in which nobody needs you.”",
+                "passText": "You set the envelope between the cups.",
+                "nextScene": "minute",
+                "bond": 5,
+                "keep": [
+                  "minute"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "minute",
+            "prompt": "Half a minute goes by. Minato reaches for the paper. You sit on it.\n\n“Is this how my students feel when I make them sit still?”",
+            "choices": [
+              {
+                "id": "yes",
+                "label": "“You usually make us balance something too.”",
+                "passText": "He balances the empty cup on his head until the minute is up.",
+                "nextScene": "pocket",
+                "bond": 5,
+                "keep": [
+                  "cup"
+                ]
+              },
+              {
+                "id": "stop",
+                "label": "Let the quiet last.",
+                "passText": "He falls asleep with his cheek on the table. You finish wrapping the gift.",
+                "rewards": {
+                  "xp": 124,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "slept"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "play",
+            "prompt": "“Congratulations, Captain. If you ever need me, all you have to do is…”\n\nHe stops. {taps}\n\n{students}",
+            "choices": [
+              {
+                "id": "question",
+                "label": "“Sensei, what if you’re busy saving somebody else?”",
+                "passText": "Minato puts down the gift.",
+                "nextScene": "two",
+                "bond": 6,
+                "keep": [
+                  "asked"
+                ]
+              },
+              {
+                "id": "promise",
+                "label": "“Will you always come?”",
+                "passText": "His first answer comes too quickly. “Of course.”",
+                "nextScene": "promise",
+                "bond": 3
+              },
+              {
+                "id": "refuse",
+                "label": "“I won’t carry a promise you can’t keep.”",
+                "passText": "He starts to argue. Then he nods.",
+                "nextScene": "promise",
+                "bond": 4,
+                "keep": [
+                  "plain"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "promise",
+            "prompt": "A little dog disappears under his thumb. “I can promise to try. It sounds so small next to what I’m asking of them.”\n\nOutside, a cart rattles over the stones.",
+            "choices": [
+              {
+                "id": "small",
+                "label": "“Small enough to fit in the wrapping.”",
+                "passText": "He writes “I’ll try” on the inside. For once his handwriting is terrible.",
+                "rewards": {
+                  "xp": 124,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "try"
+                ]
+              },
+              {
+                "id": "practice",
+                "label": "“Try saying it one more time.”",
+                "passText": "He says it without looking away.",
+                "nextScene": "pocket",
+                "bond": 4,
+                "keep": [
+                  "try"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pocket",
+            "prompt": "“I don’t want any of them to think I picked the other side of a battlefield over them.”\n\nHe slips the torn puppy into his pocket. “Keep this for me?”",
+            "choices": [
+              {
+                "id": "hold",
+                "label": "Take the scrap from his hand.",
+                "passText": "You fold it behind your forehead protector. The ink leaves a tiny paw on your skin.",
+                "rewards": {
+                  "xp": 124,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "puppy"
+                ]
+              },
+              {
+                "id": "him",
+                "label": "“Keep it. Give it back when everyone’s home.”",
+                "passText": "He puts it under the lining of his glove, right against his palm.",
+                "rewards": {
+                  "xp": 124,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "glove"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "two",
+            "prompt": "“Tell me which one you’d pick.” He sets down two cups. One bears his mark. The other has a crack along the rim.\n\n“The one with the mark is calling. The other can’t.”",
+            "choices": [
+              {
+                "id": "crack",
+                "label": "“Reach the cracked one. The other knows you heard.”",
+                "passText": "“How would they know?” He turns the marked cup over. There’s nothing underneath.",
+                "nextScene": "pocket",
+                "bond": 5,
+                "keep": [
+                  "crack"
+                ]
+              },
+              {
+                "id": "marked",
+                "label": "“Answer the call you can hear.”",
+                "passText": "“Then someone has to go the long way.” He slides the cracked cup to you.",
+                "nextScene": "pocket",
+                "bond": 5,
+                "keep": [
+                  "long"
+                ]
+              },
+              {
+                "id": "both",
+                "label": "Put the marked cup inside the cracked one.",
+                "passText": "He stares at the stacked cups. “You sound like one of my students.”",
+                "nextScene": "promise",
+                "bond": 4,
+                "keep": [
+                  "cups"
+                ]
               }
             ]
           }
         ],
         "8": [
           {
-            "id": "story_opening",
-            "prompt": "The same proposal arrives twice, once from the border squad and once from the village office. Minato asks whose concerns the other version missed.",
+            "id": "story_four",
+            "prompt": "{where}\n\n{bridgeResult}\n\n{scrap}\n\n{fourth}",
             "choices": [
               {
-                "id": "look",
-                "label": "Ask the desk clerk for the original requests",
-                "nextScene": "story_follow"
+                "id": "empty",
+                "label": "Sit beside the empty place.",
+                "passText": "Minato uses both hands to pour.",
+                "nextScene": "missing",
+                "bond": 4,
+                "keep": [
+                  "sat"
+                ],
+                "if": "lost"
               },
               {
-                "id": "b",
-                "label": "Ask each team for one written correction",
-                "passText": "Two small corrections save the proposal from another delay.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "alive",
+                "label": "“Why are you still counting?”",
+                "passText": "He starts again at one.",
+                "nextScene": "alive",
+                "bond": 4,
+                "keep": [
+                  "counted"
+                ],
+                "if": "obito"
+              },
+              {
+                "id": "uncertain",
+                "label": "Keep the fire going until there’s word.",
+                "passText": "You put a fresh stick on the stove.",
+                "nextScene": "absent",
+                "bond": 3,
+                "keep": [
+                  "waiting"
+                ],
+                "if": "!obito&!lost"
+              },
+              {
+                "id": "wash",
+                "label": "Wash the cups with him.",
+                "passText": "He gives you the towel. The two of you work in silence.",
+                "nextScene": "wash",
+                "bond": 4,
+                "keep": [
+                  "wash"
+                ]
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "Both teams agree on the route. One needs relief on the first night and the other can spare its relief only on the second.",
+            "id": "missing",
+            "prompt": "“It’s a ridiculous thing to remember. He always blew across his tea so hard he got it all over Kakashi.”\n\nMinato tries a smile. “I can’t remember the last thing I said to him.”",
             "choices": [
               {
-                "id": "a",
-                "label": "Work out a two-stage handoff",
-                "passText": "The office mails one schedule with two confirmed handoff times.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "listen",
+                "label": "“Tell me the first thing you said.”",
+                "passText": "He puts his cup down.",
+                "nextScene": "first",
+                "bond": 6,
+                "keep": [
+                  "firstWords"
+                ]
               },
               {
-                "id": "b",
-                "label": "Delay the march until both groups can commit",
-                "passText": "The office assigns the teams on the next shared start date.",
+                "id": "quiet",
+                "label": "Don’t fill the silence.",
+                "passText": "After a long while, he brings the basin closer.",
+                "nextScene": "late",
+                "bond": 5,
+                "keep": [
+                  "quiet"
+                ]
+              },
+              {
+                "id": "anger",
+                "label": "“I’m angry you weren’t there.”",
+                "passText": "“So am I.” He meets your eyes.",
+                "nextScene": "anger",
+                "bond": 1,
+                "keep": [
+                  "anger"
+                ]
+              }
+            ],
+            "needs": "lost"
+          },
+          {
+            "id": "alive",
+            "prompt": "“I keep seeing the distance between that gift and the place I was standing. We were that close to bringing home one less.”\n\nA spoon hits the outside of the window. Obito has locked himself out.",
+            "choices": [
+              {
+                "id": "open",
+                "label": "Open the window instead of the door.",
+                "passText": "Obito climbs in. Minato grabs him by the collar before he can step in the tea.",
+                "nextScene": "window",
+                "bond": 5,
+                "keep": [
+                  "windowSeat"
+                ]
+              },
+              {
+                "id": "send",
+                "label": "“You let him in. I’ll put more water on.”",
+                "passText": "Minato opens the door. For a long time all you hear is Obito complaining that he can’t breathe in a hug that tight.",
                 "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                  "xp": 136,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 6,
+                "keep": [
+                  "hug"
+                ]
+              }
+            ],
+            "needs": "obito"
+          },
+          {
+            "id": "window",
+            "prompt": "{windowBoy}\n\nMinato looks at you over the cups.",
+            "choices": [
+              {
+                "id": "four",
+                "label": "Pour the fourth cup again.",
+                "passText": "This time he lets the tea cool on its own.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "four"
+                ]
+              },
+              {
+                "id": "joke",
+                "label": "“The next gift should be a key.”",
+                "passText": "The first real laugh startles him. It takes him a second to realize it was his.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "key"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "absent",
+            "prompt": "“Don’t tell me it’ll be fine. Everybody who says it watches my face to see if I believe them.”\n\nHis hands are cold.",
+            "choices": [
+              {
+                "id": "stay",
+                "label": "“I can give you until the kettle boils.”",
+                "passText": "“I could use a little longer.”",
+                "nextScene": "wash",
+                "bond": 4,
+                "keep": [
+                  "honest"
+                ]
+              },
+              {
+                "id": "door",
+                "label": "Leave the door unlatched.",
+                "passText": "The fire goes low. The fourth place stays set.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "door"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "first",
+            "prompt": "“I said, ‘You’re late.’ He said he’d stopped to help somebody. I didn’t ask who.”\n\nHe rubs a thumb along the lip of the cup. “I wish I had.”",
+            "choices": [
+              {
+                "id": "tell",
+                "label": "“Who would you stop for now?”",
+                "passText": "“Anyone. That’s the problem.”",
+                "nextScene": "anger",
+                "bond": 4
+              },
+              {
+                "id": "keep",
+                "label": "“That’s the story I want to keep.”",
+                "passText": "He empties the fourth cup under a sapling. He takes the cup home.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "sapling"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "anger",
+            "prompt": "“If I’d put a mark on every one of them, would that have been care? Or would I have been afraid to let them out of my sight?”",
+            "choices": [
+              {
+                "id": "ask",
+                "label": "“Next time, ask them first.”",
+                "passText": "“Even if they say no?” You nod.",
+                "nextScene": "wash",
+                "bond": 6,
+                "keep": [
+                  "askFirst"
+                ]
+              },
+              {
+                "id": "no",
+                "label": "“A mark can’t choose for you.”",
+                "passText": "He scrubs an old practice formula off the table until the wood shows through.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "wood"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "wash",
+            "prompt": "Water runs off his elbows. He turns the last cup over.\n\n“Could you come back tomorrow? I don’t want the first sound in here to be the kettle.”",
+            "choices": [
+              {
+                "id": "yes",
+                "label": "“I’ll knock before the water boils.”",
+                "passText": "You arrive early. He’s already outside with two bowls of rice.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 7,
+                "keep": [
+                  "tomorrow"
+                ]
+              },
+              {
+                "id": "no",
+                "label": "“I can stay now. I can’t promise tomorrow.”",
+                "passText": "He puts another stick on the fire. You stay until it burns through.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 4,
+                "keep": [
+                  "tonight"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "late",
+            "prompt": "He draws a small circle in spilled tea. “There’s a place I can still go in an instant. Where I gave him his first lesson.”\n\n“I went there four times this morning. It was still empty the fourth time.”",
+            "choices": [
+              {
+                "id": "stay",
+                "label": "Move your cup into the circle.",
+                "passText": "He draws a second circle around it. The lines touch.",
+                "nextScene": "wash",
+                "bond": 6,
+                "keep": [
+                  "circles"
+                ]
+              },
+              {
+                "id": "go",
+                "label": "“Walk there with me.”",
+                "passText": "It takes half an hour on foot. He takes off his sandals and sits in the grass until sunset.",
+                "rewards": {
+                  "xp": 136,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "walkThere"
+                ]
               }
             ]
           }
         ],
         "9": [
           {
-            "id": "story_opening",
-            "prompt": "Minato offers a supervised practice session with the markings used for Flying Raijin. He asks how you would handle a mark whose destination you cannot confirm.",
+            "id": "story_hem",
+            "prompt": "{cloak}\n\n{echo}",
             "choices": [
               {
-                "id": "look",
-                "label": "Ask to inspect the practice seal before attempting it",
-                "nextScene": "story_follow"
+                "id": "pin",
+                "label": "“Stand still. You’re bleeding on the flames.”",
+                "passText": "He takes a pin out of his thumb.",
+                "nextScene": "needle",
+                "bond": 3
               },
               {
-                "id": "b",
-                "label": "Log the unknown mark for later review",
-                "passText": "He opens a record so the next team can follow up safely.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "id": "dream",
+                "label": "“Is this what you wanted on those steps?”",
+                "passText": "He looks for his reflection in the window.",
+                "nextScene": "dream",
+                "bond": 5
+              },
+              {
+                "id": "leave",
+                "label": "“I shouldn’t be seen here with you.”",
+                "passText": "He waves his escort out of earshot.",
+                "nextScene": "distance",
+                "bond": 2,
+                "if": "visitor|enemy"
               }
             ]
           },
           {
-            "id": "story_follow",
-            "prompt": "One marking has faded between checks. Minato asks you to state where your chakra would take you before applying any.",
+            "id": "dream",
+            "prompt": "“I wanted to be the person everybody could call. Lately I’ve wanted one evening when nobody calls.”\n\nHe looks almost relieved to have said it.\n\n{twist}",
             "choices": [
               {
-                "id": "a",
-                "label": "Stop the drill and verify with the observer",
-                "passText": "The observer confirms that the exercise board was turned between rounds.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "promise",
+                "label": "“Who do you want to spend it with?”",
+                "passText": "He unfolds a square of cloth small enough for a newborn.",
+                "nextScene": "needle",
+                "bond": 4
               },
               {
-                "id": "b",
-                "label": "Set the board aside and trace an approved mark",
-                "passText": "You trace a known practice mark and add the damaged one to the inspection log.",
+                "id": "hold",
+                "label": "“I can give you another minute.”",
+                "passText": "He gets down from the stool.",
+                "nextScene": "minute",
+                "bond": 5,
+                "if": "minute"
+              },
+              {
+                "id": "honest",
+                "label": "“You can’t ask me to cover for you.”",
+                "passText": "“I know. I shouldn’t even have hinted.”",
+                "nextScene": "distance",
+                "bond": 3
+              }
+            ]
+          },
+          {
+            "id": "minute",
+            "prompt": "He sits. You count sixty breaths. Halfway through, he starts quietly humming a tune that never resolves.\n\nHe looks embarrassed when you join in.",
+            "choices": [
+              {
+                "id": "song",
+                "label": "“You need a last note.”",
+                "passText": "“I’m saving it for somebody.”",
+                "nextScene": "needle",
+                "bond": 4,
+                "keep": [
+                  "song"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "needle",
+            "prompt": "{child}\n\n“Some things aren’t mine to tell. What would you do if I asked you to carry one anyway?”",
+            "choices": [
+              {
+                "id": "consent",
+                "label": "“Ask her before you ask me.”",
+                "passText": "He opens the folded cloth. A second hand has stitched a tiny spiral into it.",
+                "nextScene": "seal",
+                "bond": 6,
+                "keep": [
+                  "consent"
+                ],
+                "if": "canTell"
+              },
+              {
+                "id": "no",
+                "label": "“Keep it between you. Teach me that tune instead.”",
+                "passText": "“That I can do.”",
+                "nextScene": "hum",
+                "bond": 4,
+                "keep": [
+                  "privacy"
+                ]
+              },
+              {
+                "id": "pry",
+                "label": "“If you trust me, prove it.”",
+                "passText": "He folds the cloth shut. “That’s a hard way to ask.”",
+                "nextScene": "distance",
+                "bond": -4,
+                "keep": [
+                  "pry"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "seal",
+            "prompt": "{sealLine}",
+            "choices": [
+              {
+                "id": "guard",
+                "label": "“If the seal weakens, what should I do?”",
+                "passText": "He puts your palm against the table.",
+                "nextScene": "rehearse",
+                "bond": 5,
+                "keep": [
+                  "secret"
+                ],
+                "if": "canTell"
+              },
+              {
+                "id": "boundary",
+                "label": "“That’s enough. I don’t need to know where.”",
+                "passText": "He puts away the folded cloth. “Thank you.”",
+                "nextScene": "hum",
+                "bond": 6,
+                "keep": [
+                  "secret"
+                ],
+                "if": "canTell"
+              },
+              {
+                "id": "back",
+                "label": "Let him choose how much to say.",
+                "passText": "He settles for the tune.",
+                "nextScene": "hum",
+                "bond": 3,
+                "keep": [
+                  "privacy"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "beat",
+            "prompt": "“If I start counting seals out loud, remind me to say her name.” He drums a quick rhythm against your palm.\n\n“Try to interrupt me.”",
+            "choices": [
+              {
+                "id": "tap",
+                "label": "Tap twice.",
+                "passText": "He stops at once. “Wait. I know.”",
+                "nextScene": "hum",
+                "bond": 6,
+                "keep": [
+                  "twoAgain"
+                ],
+                "if": "tap"
+              },
+              {
+                "id": "say",
+                "label": "“Kushina.”",
+                "passText": "He repeats her name. For the first time that evening his hands are steady.\n\nAdvance to Year 62. Return here after the night of the Nine-Tails.",
                 "rewards": {
-                  "qc": 2,
-                  "xp": 60
+                  "xp": 148,
+                  "qc": 2
                 },
-                "relDelta": {
-                  "char_minato_namikaze": 3
-                }
+                "bond": 6,
+                "keep": [
+                  "herName"
+                ]
+              }
+            ],
+            "needs": "canTell"
+          },
+          {
+            "id": "distance",
+            "prompt": "“I can’t tell you where I’ll be. Or who’ll be there.” He takes a pin out of the hem. “You can still have this.”",
+            "choices": [
+              {
+                "id": "pin",
+                "label": "Take the bent pin.",
+                "passText": "There’s no formula on it. You check twice.",
+                "nextScene": "hum",
+                "bond": 3,
+                "keep": [
+                  "pin"
+                ]
+              },
+              {
+                "id": "go",
+                "label": "“I’d rather leave empty-handed.”",
+                "passText": "He lets you go without sending anyone after you.\n\nAdvance to Year 62. Return here after the night of the Nine-Tails.",
+                "rewards": {
+                  "xp": 148,
+                  "qc": 2
+                },
+                "bond": 2,
+                "keep": [
+                  "empty"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hum",
+            "prompt": "He hums five notes. On the sixth, he goes quiet.\n\n“I keep trying to give it a proper ending. What would you put there?”",
+            "choices": [
+              {
+                "id": "low",
+                "label": "Hum the lowest note again.",
+                "passText": "He hums it back, low enough to feel in your ribs.\n\nAdvance to Year 62. Return here after the night of the Nine-Tails.",
+                "rewards": {
+                  "xp": 148,
+                  "qc": 2
+                },
+                "bond": 5,
+                "keep": [
+                  "low"
+                ]
+              },
+              {
+                "id": "open",
+                "label": "“Leave room for someone to answer.”",
+                "passText": "He tries it. In the gap you hear the soft rattle of the pin against the window.\n\nAdvance to Year 62. Return here after the night of the Nine-Tails.",
+                "rewards": {
+                  "xp": 148,
+                  "qc": 2
+                },
+                "bond": 6,
+                "keep": [
+                  "gap"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rehearse",
+            "prompt": "{rehearsal}",
+            "choices": [
+              {
+                "id": "mother",
+                "label": "“What does Kushina want to hear?”",
+                "passText": "“Her name. The first time I tried to explain the seal, she made me start again with her name.”",
+                "nextScene": "beat",
+                "bond": 6,
+                "keep": [
+                  "mother"
+                ],
+                "if": "canTell"
+              },
+              {
+                "id": "fear",
+                "label": "“Tell her you’re scared too.”",
+                "passText": "“She knows. She’d like to hear it from me, though.”",
+                "nextScene": "beat",
+                "bond": 5,
+                "keep": [
+                  "admit"
+                ],
+                "if": "canTell"
+              },
+              {
+                "id": "quiet",
+                "label": "Give him a moment.",
+                "passText": "He takes a slow breath.",
+                "nextScene": "hum",
+                "bond": 3
               }
             ]
           }
         ],
         "10": [
           {
-            "id": "story_mentor",
-            "prompt": "Minato brings your training record to the marking board. He is willing to teach you if you have the rank and trust to take responsibility for the technique.",
+            "id": "story_after",
+            "prompt": "{night}\n\n{sound}\n\n{trace}\n\n{last}",
             "choices": [
               {
-                "id": "request",
-                "label": "Request Flying Raijin mentorship",
-                "nextScene": "story_lesson",
-                "when": {
-                  "all": [
-                    {
-                      "path": "$actor.char_minato_namikaze.bond",
-                      "gte": 55
-                    },
-                    {
-                      "path": "rank",
-                      "in": [
-                        "chunin",
-                        "spjonin",
-                        "jonin",
-                        "anbu",
-                        "kage"
-                      ]
-                    },
-                    {
-                      "any": [
-                        {
-                          "path": "team.sensei.id",
-                          "eq": "char_minato_namikaze"
-                        },
-                        {
-                          "path": "villageStanding",
-                          "gte": 65
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "id": "find",
+                "label": "Follow the sound of sandals.",
+                "passText": "You know that uneven first step.",
+                "nextScene": "dawn",
+                "if": "present&home"
               },
               {
-                "id": "teach",
-                "label": "Teach the return drill to new squads",
-                "passText": "Minato gives you the next practice roster and asks you to supervise the drill.",
-                "rewards": {
-                  "qc": 6,
-                  "xp": 175
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "call",
+                "label": "Stay at the truce spring.",
+                "passText": "The water goes on running.",
+                "nextScene": "spring",
+                "if": "visitor&present"
+              },
+              {
+                "id": "gone",
+                "label": "Go back to the place you first met.",
+                "passText": "The wood has split where the kunai went in.",
+                "nextScene": "gone",
+                "if": "fallen"
+              },
+              {
+                "id": "away",
+                "label": "Leave a light in the window.",
+                "passText": "Dawn comes before any word of him.",
+                "nextScene": "window",
+                "if": "!present&!fallen"
+              },
+              {
+                "id": "host",
+                "label": "Listen to the second breath.",
+                "passText": "It stops when you hold yours.",
+                "nextScene": "fox",
+                "if": "fox.vessel"
               }
             ]
           },
           {
-            "id": "story_lesson",
-            "prompt": "Minato checks both marks with you. He asks you to call out the verified destination before committing chakra.",
+            "id": "dawn",
+            "prompt": "Minato is trying to fasten a sandal with one hand. He misses the buckle twice.\n\n{dawnLine}",
             "choices": [
               {
-                "id": "confirm",
-                "label": "Confirm the destination and complete the lesson",
-                "passText": "Minato signs the record. You learned Flying Raijin.",
-                "rewards": {
-                  "qc": 8,
-                  "xp": 220,
-                  "tech": "ptq_hiraishin"
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                },
-                "flags": {
-                  "minato.taught_raijin": true
-                }
+                "id": "kneel",
+                "label": "Kneel and fix the strap.",
+                "passText": "He puts his weight on your shoulder.",
+                "nextScene": "sit",
+                "keep": [
+                  "fixed"
+                ]
               },
               {
-                "id": "observe",
-                "label": "Observe the demonstration and leave the technique for later",
-                "passText": "You record the demonstration and return to leading the drills.",
-                "rewards": {
-                  "qc": 6,
-                  "xp": 150
-                },
-                "relDelta": {
-                  "char_minato_namikaze": 4
-                }
+                "id": "sit",
+                "label": "“You’re allowed to sit down.”",
+                "passText": "It takes him a moment to understand you mean now.",
+                "nextScene": "sit",
+                "keep": [
+                  "rest"
+                ]
+              },
+              {
+                "id": "answer",
+                "label": "Tap twice against the post.",
+                "passText": "He answers before you finish the second tap.",
+                "nextScene": "reply",
+                "keep": [
+                  "answered"
+                ],
+                "if": "tap"
               }
+            ],
+            "needs": "present"
+          },
+          {
+            "id": "reply",
+            "prompt": "“I waited,” he says. “For once I actually waited.”\n\nHis fingers keep making the signal against his leg.",
+            "choices": [
+              {
+                "id": "stop",
+                "label": "Put your hand over his fingers.",
+                "passText": "The tapping stops.",
+                "nextScene": "sit",
+                "keep": [
+                  "still"
+                ]
+              },
+              {
+                "id": "listen",
+                "label": "Wait for the rest of the sentence.",
+                "passText": "“I thought if I stopped moving, I’d hear who was missing.”",
+                "nextScene": "sit"
+              }
+            ],
+            "needs": "present"
+          },
+          {
+            "id": "sit",
+            "prompt": "{remember}\n\n“Could you stay until I finish it?” He hums the five notes from the night before.",
+            "choices": [
+              {
+                "id": "sing",
+                "label": "Give him the sixth note.",
+                "passText": "He gets the last note wrong. You start over. The sun comes up somewhere in the middle of the third try.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "bond": 5,
+                "keep": [
+                  "sing"
+                ]
+              },
+              {
+                "id": "quiet",
+                "label": "Leave the gap open.",
+                "passText": "A sparrow lands on his sandal and fills the silence. Minato laughs so hard he has to sit back down.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "bond": 5,
+                "keep": [
+                  "silence"
+                ]
+              }
+            ],
+            "needs": "present"
+          },
+          {
+            "id": "spring",
+            "prompt": "Minato arrives on foot at the next truce. He stops on his side of the water.\n\n“Did they tell you I’d died?”",
+            "choices": [
+              {
+                "id": "truth",
+                "label": "“I waited to see who turned up.”",
+                "passText": "He picks up a flat stone.",
+                "nextScene": "stone",
+                "bond": 3
+              },
+              {
+                "id": "enemy",
+                "label": "“Some of them hoped you had.”",
+                "passText": "“Did you?” For once you make him wait.",
+                "nextScene": "stone",
+                "bond": 1
+              }
+            ],
+            "needs": "present"
+          },
+          {
+            "id": "stone",
+            "prompt": "He skips the stone once. It stops against your boot.\n\nThere’s no formula underneath.",
+            "choices": [
+              {
+                "id": "back",
+                "label": "Send it back on the next bounce.",
+                "passText": "It skips twice. Neither of you calls it a signal for the benefit of the guards.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "bond": 4,
+                "keep": [
+                  "truceAgain"
+                ]
+              },
+              {
+                "id": "keep",
+                "label": "Pocket the stone. End the truce.",
+                "passText": "The next time your side speaks of the Yellow Flash, you know exactly how slowly he walked away.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "bond": 1,
+                "keep": [
+                  "distance"
+                ]
+              }
+            ],
+            "needs": "present"
+          },
+          {
+            "id": "fox",
+            "prompt": "The sound comes again, huge and slow. The cup beside you trembles.\n\nYou can hear the space where a sixth note would fit.",
+            "choices": [
+              {
+                "id": "breathe",
+                "label": "Hum against the second breath.",
+                "passText": "The cup goes still. For the length of one song, the breath belongs to you.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "breath"
+                ]
+              },
+              {
+                "id": "name",
+                "label": "Say your own name aloud.",
+                "passText": "The echo comes back in your own voice.",
+                "nextScene": "window"
+              }
+            ]
+          },
+          {
+            "id": "window",
+            "prompt": "You leave the latch open. There is no knock.\n\nYou remember a folded towel and a boy who thought he could be everywhere.",
+            "choices": [
+              {
+                "id": "lamp",
+                "label": "Keep the lamp burning.",
+                "passText": "You trim the wick at dawn. Whatever happened on the other end of the mark, you kept your end.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "lamp"
+                ]
+              },
+              {
+                "id": "open",
+                "label": "Open the shutters.",
+                "passText": "The paper trembles in the morning air. You let the village wake up around you.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "shutters"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gone",
+            "prompt": "{absence}\n\nYou sit down where he used to sit. From here you can see exactly what he saw the first time you moved.",
+            "choices": [
+              {
+                "id": "sandwich",
+                "label": "Unwrap breakfast.",
+                "passText": "You cut it into two uneven pieces.",
+                "nextScene": "bread"
+              },
+              {
+                "id": "feet",
+                "label": "Put your heel where his used to be.",
+                "passText": "The grain of the wood has worn smooth.",
+                "nextScene": "foot"
+              },
+              {
+                "id": "hands",
+                "label": "Put down the kunai. Just for a minute.",
+                "passText": "You set it where the sun will find it.",
+                "nextScene": "minute"
+              }
+            ]
+          },
+          {
+            "id": "bread",
+            "prompt": "The whole egg rolls out. You catch it before it hits the ground.\n\nYou’re laughing, which is the last thing you expected to be doing here.",
+            "choices": [
+              {
+                "id": "eat",
+                "label": "Eat both halves while they’re warm.",
+                "passText": "There is mustard on your sleeve when you stand up. You leave it there until evening.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "both"
+                ]
+              },
+              {
+                "id": "share",
+                "label": "Leave the bigger half for the sparrows.",
+                "passText": "One lands on your knee. It stays there through all six notes.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "sparrow"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "foot",
+            "prompt": "You lean forward. Your heel lifts before you decide where to go.\n\nSo that’s what he’d seen in you.",
+            "choices": [
+              {
+                "id": "wait",
+                "label": "Set your heel down. Wait.",
+                "passText": "For one more minute there’s a person at each end of the mark, if only in your memory.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "waited"
+                ]
+              },
+              {
+                "id": "step",
+                "label": "Take the next step.",
+                "passText": "You go home on foot. Halfway there you find yourself humming the last note.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "step"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "minute",
+            "prompt": "For sixty breaths, nobody asks anything of either of you.\n\nThe sun reaches the ring of the kunai.",
+            "choices": [
+              {
+                "id": "leave",
+                "label": "Let the minute run over.",
+                "passText": "A second minute passes. Then another. The fastest boy in the yard can have the whole morning.",
+                "rewards": {
+                  "xp": 160,
+                  "qc": 6
+                },
+                "keep": [
+                  "morning"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "from": 50,
+      "to": 62,
+      "minAge": 7,
+      "rules": {
+        "home": "village_konoha",
+        "fieldFrom": 4,
+        "finale": "kyuubi",
+        "courtThrough": 56,
+        "adultGap": 5,
+        "art": {
+          "node": "sg_ftg_core"
+        },
+        "events": {
+          "bridge": "kannabi",
+          "fox": "kyuubi"
+        },
+        "cast": {
+          "kushina": "char_kushina_uzumaki",
+          "obito": "char_obito_uchiha",
+          "kakashi": "char_kakashi_hatake",
+          "rin": "char_rin_nohara"
+        },
+        "conditions": {
+          "rescued": {
+            "any": [
+              {
+                "flag": "world.bridge_rescue"
+              },
+              {
+                "path": "arc.f.obitoSaved",
+                "in": [
+                  1,
+                  true
+                ]
+              },
+              {
+                "path": "saved.char_obito_uchiha",
+                "gte": 0
+              }
+            ]
+          },
+          "witness": {
+            "after": {
+              "id": "canon-obito_uchiha-7"
+            }
+          },
+          "late": {
+            "path": "$year",
+            "gte": 57
+          },
+          "teen": {
+            "path": "$year",
+            "lte": 54
+          },
+          "thirdWar": {
+            "path": "$year",
+            "lte": 60
+          },
+          "survivor": {
+            "flag": "kyuubi.minato_alive"
+          },
+          "parent": {
+            "path": "partner.charId",
+            "eq": "char_minato_namikaze"
+          }
+        },
+        "lines": {
+          "arrival": [
+            [
+              "student",
+              "Your sensei is balancing his lunch on a training post. “No, this isn’t a test. Please catch it.”"
+            ],
+            [
+              "enemy&!met",
+              "At the truce spring a Leaf shinobi lays his kunai down first. “Minato Namikaze. Until the bell, we’re both here for water.”"
+            ],
+            [
+              "!met&home",
+              "A sandwich drops out of a tree. You catch it. A blond shinobi lands beside you. “Good catch. Minato Namikaze. That was going to be lunch.”"
+            ],
+            [
+              "!met&visitor",
+              "A blond shinobi shares the practice yard at the border inn. “Minato Namikaze. You have the post after me.”"
+            ],
+            [
+              "enemy",
+              "Minato recognizes you across the truce line. He sets his kunai down. “Just until the bell.”"
+            ],
+            [
+              "classmate",
+              "Minato taps the seat beside him. “Remember how the Academy made us sit apart? I still think it was your turn to get caught.”"
+            ],
+            [
+              "relative",
+              "Minato sees you coming and hides half his lunch. “Last time you said you only wanted a bite.”"
+            ],
+            [
+              "squadmate",
+              "Minato passes you his canteen. “Your turn on watch. My turn to eat. Try to make it last.”"
+            ],
+            [
+              "friend",
+              "Minato saves you the sunny side of the post. He has made a sandwich big enough to split."
+            ],
+            [
+              "",
+              "Minato waves from the post. “You again. Did you come to practice?”"
+            ]
+          ],
+          "lunch": [
+            [
+              "sandwich",
+              "“I cut the crusts off this time. For structural reasons.”"
+            ],
+            [
+              "feet",
+              "He tucks his heels out of sight. “One advantage. Let me keep one.”"
+            ],
+            [
+              "",
+              "“I’ve been thinking about how you’d beat me.”"
+            ]
+          ],
+          "hat": [
+            [
+              "leader",
+              "“I used to do this with a towel. Now the real hat’s in the next room. Tell me the truth. Am I any good at it?”"
+            ],
+            [
+              "visitor",
+              "“If I became Hokage, would your village ever take my word for anything?”"
+            ],
+            [
+              "student",
+              "“If your sensei became Hokage, would you still tell him when he was wrong?”"
+            ],
+            [
+              "",
+              "“I’m going to be Hokage. Do you think I’d be any good?”"
+            ]
+          ],
+          "red": [
+            [
+              "kushina&home&!enemy",
+              "Kushina ties a red thread around your wrist. “He told you he came to save me, didn’t he? Ask him who left the trail.”"
+            ],
+            [
+              "visitor",
+              "At a festival truce, Minato catches a strand of red silk on his sleeve. “I once followed something like that through a forest.”"
+            ],
+            [
+              "",
+              "A red thread catches on Minato’s thumb. He studies it. “Someone once left me a trail so fine I could barely see it.”"
+            ]
+          ],
+          "answer": [
+            [
+              "kushina&home&!enemy",
+              "Kushina leans over his shoulder. “I was terrified you’d bring the whole class.”\n\n“I nearly did.”\n\n“You nearly did WHAT?”"
+            ],
+            [
+              "",
+              "“She’d pulled out her own hair, strand by strand. She had more faith in my eyes than I did.”"
+            ]
+          ],
+          "dateReply": [
+            [
+              "date&reciprocal",
+              "“Yes.” He says it so fast you both laugh. “Could we go the long way? I don’t want to get there yet.”"
+            ],
+            [
+              "",
+              "“I like being with you. But I can’t promise you that kind of evening.” He waits for your answer."
+            ]
+          ],
+          "riddle": [
+            [
+              "student",
+              "“Your assignment is to get my sleeve dirty. You may tell the others that was the entire lesson.”"
+            ],
+            [
+              "enemy",
+              "“We could spend the whole ceasefire staring at one another. Or you could try to touch my sleeve. Blunt edges.”"
+            ],
+            [
+              "point",
+              "“You’re still one up. I’ve had a long time to think about that post.”"
+            ],
+            [
+              "rival",
+              "“You wanted to beat me. I brought a clean shirt in case you do.”"
+            ],
+            [
+              "",
+              "“You get one try. Put mud on my sleeve before the kunai hits the water.”"
+            ]
+          ],
+          "nameTest": [
+            [
+              "kushina&home",
+              "Kushina has already crossed out three of his suggestions. The last one runs off the paper and onto the table."
+            ],
+            [
+              "",
+              "He has written the name along his sleeve. To read the ending he has to turn his arm over."
+            ]
+          ],
+          "lesson": [
+            [
+              "knownArt",
+              "He remembers you already know Flying Raijin."
+            ],
+            [
+              "qualified",
+              "“I’ll supervise one jump. You’ve earned that.”"
+            ],
+            [
+              "visitor",
+              "“The formula stays with the Leaf. The water is free.”"
+            ],
+            [
+              "",
+              "“For a jump, I need a Chūnin I know well. Bond 55 and either my student or village standing 65.”"
+            ]
+          ],
+          "front": [
+            [
+              "enemy",
+              "Your orders are to flee on sight of the Yellow Flash. You know the shape of the hand that holds the kunai. He’s already seen you."
+            ],
+            [
+              "visitor",
+              "At a prisoner exchange a sentry calls out “Yellow Flash!” Both sides duck. You see the blond head first."
+            ],
+            [
+              "rival&!friend",
+              "He lands on the wrong side of your guard just to prove he still can. “Race you to the wounded,” he says."
+            ],
+            [
+              "rescued",
+              "Minato catches a familiar rescue signal through the smoke. You know he watches for it ever since Obito came home."
+            ],
+            [
+              "witness",
+              "Minato knows you have already been through a fight beside Obito. He needs someone who knows when to pull a friend back."
+            ],
+            [
+              "student",
+              "“Sensei!” You start toward the flash. Minato points at your feet. Your first lesson on the front is to stay put."
+            ],
+            [
+              "authority",
+              "Minato waits for your signal. Even the Yellow Flash has to obey his Hokage."
+            ],
+            [
+              "relative",
+              "You know the flash by now. You also know how much his hand shakes after a long string of jumps."
+            ],
+            [
+              "squadmate",
+              "Minato drops into the gap your squad always leaves for him. “Still keeping my place.”"
+            ],
+            [
+              "classmate",
+              "The Yellow Flash lands in the same crouch he used to practice behind the Academy."
+            ],
+            [
+              "friend",
+              "Minato lands beside you. “I was hoping you’d be somewhere safer.”"
+            ],
+            [
+              "dispatch",
+              "Your captain sends you to cover the Yellow Flash. You have to ask how anyone is supposed to keep up."
+            ],
+            [
+              "",
+              "A yellow blur touches down. For a moment you see what the other side sees when he arrives."
+            ]
+          ],
+          "gift": [
+            [
+              "visitor",
+              "At the inn on neutral ground Minato is trying to wrap a three-pronged kunai without piercing the paper. He has turned the formula face down."
+            ],
+            [
+              "student",
+              "Your sensei asks you to sit on one end of a roll of wrapping paper. “Team business. You are sworn to secrecy.”"
+            ],
+            [
+              "",
+              "Minato has bought a roll of paper printed with little dogs. Three steel points stick through the first puppy."
+            ]
+          ],
+          "boy": [
+            [
+              "kakashi",
+              "“Kakashi’s promotion gift. He’s going to carry my mark. What do you give a boy who thinks being a captain means he can’t ask for help?”"
+            ],
+            [
+              "",
+              "“It was meant for a student. I can’t give it to him now.” He smooths the torn paper. “What do you give someone who thinks a captain can’t ask for help?”"
+            ]
+          ],
+          "taps": [
+            [
+              "tap",
+              "He taps twice on the table. “Wait. That’s what you taught me.”"
+            ],
+            [
+              "name",
+              "He tries your name instead of a rank. “I still turn when you say mine.”"
+            ],
+            [
+              "",
+              "He says “captain” out loud. It sounds too big for the room."
+            ]
+          ],
+          "where": [
+            [
+              "bridge&visitor",
+              "After Kannabi, the two of you meet at the truce spring. Minato has brought a travel stove and four cups."
+            ],
+            [
+              "bridge",
+              "The fighting at Kannabi is over. A field stove hisses in the hut. Minato has set four cups beside it."
+            ],
+            [
+              "visitor",
+              "The fighting has moved on. At the truce spring you find Minato with a travel stove and four cups."
+            ],
+            [
+              "",
+              "The stove in the training hut has burned through a month’s worth of charcoal. Minato has set out four cups."
+            ]
+          ],
+          "bridgeResult": [
+            [
+              "bridge&obito",
+              "The fighting at Kannabi is over. Obito is home. His teacher has still set his cup down with both hands."
+            ],
+            [
+              "obito",
+              "Obito survived. Minato leaves the tea to cool, just the way his student likes it."
+            ],
+            [
+              "lost",
+              "Obito is gone. Minato has been keeping his tea warm."
+            ],
+            [
+              "",
+              "No one can say when Obito will return. His place is untouched."
+            ]
+          ],
+          "scrap": [
+            [
+              "puppy",
+              "You lay the dog paper beside him. He recognizes the missing corner."
+            ],
+            [
+              "try",
+              "“I told them I’d try. I remember saying it to you first.”"
+            ],
+            [
+              "slept",
+              "“That minute you gave me. I used to be able to sleep.”"
+            ],
+            [
+              "",
+              "He eases the lining out of his glove. The little dog has nearly worn away."
+            ]
+          ],
+          "windowBoy": [
+            [
+              "obito",
+              "“Sensei, if you keep staring at me, I’m going to start charging.” Obito blows tea across the table."
+            ],
+            [
+              "",
+              "Cold air moves the curtain. The fourth place is quiet again."
+            ]
+          ],
+          "cloak": [
+            [
+              "leader&home",
+              "The Fourth Hokage is on a stool in his socks. His new cloak is a finger too long. “If I trip in front of the village, I’m blaming the tailor.”"
+            ],
+            [
+              "visitor",
+              "At the border inn a familiar blond head bends over a white cloak. The man who once wore a towel for a hat has company now."
+            ],
+            [
+              "",
+              "Minato is on a stool, pinning the hem of a white cloak. “I used to think the hat would be the difficult part.”"
+            ]
+          ],
+          "echo": [
+            [
+              "tomorrow",
+              "“I heard you knocking before the kettle boiled. I don’t think I ever thanked you.”"
+            ],
+            [
+              "sapling",
+              "“The sapling has two new leaves.” He doesn’t have to say which one."
+            ],
+            [
+              "longWay",
+              "“I still take the long way by the river. It’s a good place to think.”"
+            ],
+            [
+              "laundry",
+              "“I’ve washed this thing twice already. Nobody told me white was such hard work.”"
+            ],
+            [
+              "",
+              "He folds the cloth into the same point he once made with a bath towel."
+            ]
+          ],
+          "child": [
+            [
+              "kushina&home&!enemy&!parent",
+              "“Kushina made this. She says the stitching looks like a fish cake.” He’s smiling so hard the pin slips again."
+            ],
+            [
+              "",
+              "Minato folds the little square gently. One corner carries a spiral of red thread."
+            ]
+          ],
+          "sealLine": [
+            [
+              "canTell",
+              "“She asked me to tell you. Kushina carries the Nine-Tails. When she gives birth, the seal will weaken. I’ll be holding it together.”\n\nHe takes a breath. “I’m frightened I’ll be watching the seal when I should be looking at her.”"
+            ],
+            [
+              "",
+              "He falls silent. Whatever he meant to say, he has changed his mind."
+            ]
+          ],
+          "night": [
+            [
+              "fox.prevented",
+              "The night passes without an attack. At dawn you hear somebody complaining that the village bells never rang."
+            ],
+            [
+              "fox.foiled",
+              "The fox never broke free. The first sounds at dawn are shutters opening and a market vendor asking why the street is empty."
+            ],
+            [
+              "fox.shared",
+              "Two people held the seal together. The village hears the baby cry and, little by little, starts breathing again."
+            ],
+            [
+              "fox.returned",
+              "The Nine-Tails is back inside Kushina. The hospital has pulled the blinds so she can sleep."
+            ],
+            [
+              "fox.vessel",
+              "You wake with the Nine-Tails inside you. When you inhale, a second breath fills the silence."
+            ],
+            [
+              "fox.reaper",
+              "The Fourth gave his life to seal the Nine-Tails. Someone outside is still calling for the Hokage."
+            ],
+            [
+              "fox.professor",
+              "The Third gave his life to seal the fox. At dawn a white hat rests on the hospital steps."
+            ],
+            [
+              "fox.loose",
+              "Beyond the broken wall, nine tails disappear into the morning mist. The wind brings dust all the way to your teeth."
+            ],
+            [
+              "visitor",
+              "News of the night reaches you far from the Leaf. Nobody who tells it agrees about the last few minutes."
+            ],
+            [
+              "!fox&fallen",
+              "Word reaches you of Minato’s death. The room is full of people who know the name Yellow Flash and almost nothing else about him."
+            ],
+            [
+              "",
+              "October passes into morning. You have only the pieces of the night that reached you."
+            ]
+          ],
+          "sound": [
+            [
+              "tap",
+              "Two taps. You make the sound against your own wrist before you realize you’re waiting for an answer."
+            ],
+            [
+              "name",
+              "You say his name the way you promised, with the whole weight of it on the first syllable."
+            ],
+            [
+              "yellow",
+              "You remember asking someone to live long enough to tell the world what yellow looked like."
+            ],
+            [
+              "",
+              "Somewhere in your pocket, metal rings against metal."
+            ]
+          ],
+          "trace": [
+            [
+              "guard",
+              "A familiar formula still curls around the inside of your wrist guard."
+            ],
+            [
+              "thread",
+              "The red thread has worn down to a single strand."
+            ],
+            [
+              "puppy",
+              "A faded paper dog slips out from behind your forehead protector."
+            ],
+            [
+              "pin",
+              "You find the bent pin from the hem of his cloak."
+            ],
+            [
+              "",
+              "A wet stone presses into the arch of your foot. You remember a pool with two shadows."
+            ]
+          ],
+          "dawnLine": [
+            [
+              "parent",
+              "“I wanted to be the one who came home to you. I didn’t realize I’d need help with the last few steps.”"
+            ],
+            [
+              "secret&kushina",
+              "“I remembered what you said. I looked at her. I said her name.”"
+            ],
+            [
+              "kushina",
+              "“Kushina’s alive.” It takes another breath for the rest. “I wanted you to hear that first.”"
+            ],
+            [
+              "widowed",
+              "“I know how to get home. I don’t know how to go inside without her.”"
+            ],
+            [
+              "",
+              "“I don’t know how long I’ve been standing here.”"
+            ]
+          ],
+          "remember": [
+            [
+              "sandwich",
+              "“I’m hungry.” He sounds surprised. “Please don’t let me make breakfast.”"
+            ],
+            [
+              "student",
+              "“You’re off duty,” your teacher says. “I’m asking you to stay because I want you here.”"
+            ],
+            [
+              "longWay",
+              "“I remember the lanterns. I thought I was clever, taking the long way.”"
+            ],
+            [
+              "plain",
+              "“You told me I’d have to choose. You were right.”"
+            ],
+            [
+              "",
+              "“I used to think being fast meant nobody would ever have to wait for me.”"
+            ]
+          ],
+          "absence": [
+            [
+              "tomorrow",
+              "You came before the kettle boiled. This time nobody was waiting outside."
+            ],
+            [
+              "try",
+              "He’d once written “I’ll try” in terrible handwriting. You can still see the wobble in the last letter."
+            ],
+            [
+              "rival",
+              "You never agreed on the score. You can think of three arguments you’d like to have with him right now."
+            ],
+            [
+              "dateYes",
+              "You still know the long way to the dumpling stalls. You don’t know who to tell about that evening."
+            ],
+            [
+              "",
+              "Minato is dead. For a moment the sound of the wind in the leaves makes you turn anyway."
+            ]
+          ],
+          "tell": [
+            [
+              "eyes",
+              "“Keep looking where you mean to go. I’ve promised myself I won’t use it against you more than once.”"
+            ],
+            [
+              "breathTell",
+              "“You’ve stopped breathing.” He grins. “I was listening.”"
+            ],
+            [
+              "flour",
+              "He dusts his hands off. “No flour this time.”"
+            ],
+            [
+              "",
+              "“You’ll have to decide which hand to watch.”"
+            ]
+          ],
+          "students": [
+            [
+              "obito&rin&kakashi&home",
+              "Outside, Obito demands to know why Kakashi gets a present. Rin tells him, quite loudly, that he’s ruining the surprise."
+            ],
+            [
+              "student",
+              "“Your turn. If I vanished during a fight, what would you tell the youngest member of the team?”"
+            ],
+            [
+              "",
+              "The wind catches the puppy paper. He pins it down with the ring of the kunai."
+            ]
+          ],
+          "fourth": [
+            [
+              "crack",
+              "There’s a crack along one rim. You could pick out that cup in the dark."
+            ],
+            [
+              "long",
+              "You remember which cup he slid across the table to you. The one that couldn’t call."
+            ],
+            [
+              "cups",
+              "Only yesterday it seemed so easy to stack two cups together."
+            ],
+            [
+              "",
+              "The last cup has a chip at the lip."
+            ]
+          ],
+          "twist": [
+            [
+              "circles",
+              "He draws two circles on the table. You remember them in spilled tea."
+            ],
+            [
+              "walkThere",
+              "“Half an hour on foot. That was the last time I got to choose how fast I went.”"
+            ],
+            [
+              "dateYes",
+              "“That summer we walked by the river, I kept wishing the stalls were farther apart.”"
+            ],
+            [
+              "",
+              "His thumb traces a spiral in the grain of the wood."
+            ]
+          ],
+          "rehearsal": [
+            [
+              "canTell&kushina",
+              "Kushina calls from the next room. “Minato, if you explain the seal one more time I’m naming the baby after the first person who brings me tea.”\n\nHe lowers his voice. “I’ve explained it six times.”"
+            ],
+            [
+              "",
+              "Neither of you says anything for a while."
+            ]
+          ],
+          "last": [
+            [
+              "fallen&student",
+              "There is no one left to dismiss you. For the first time, you decide when the lesson ends."
+            ],
+            [
+              "fallen&enemy",
+              "Your orders still say to run on sight. You fold them once and put them away."
+            ],
+            [
+              "fallen&friend",
+              "Everyone keeps asking you what the Fourth was like. You keep wanting to say his first name."
+            ],
+            [
+              "present&enemy",
+              "The old terms of the truce still hold."
+            ],
+            [
+              "",
+              ""
+            ]
+          ]
+        },
+        "fatal": [
+          "reaper",
+          "vessel"
+        ],
+        "combine": {
+          "lost": "obitoGone&!rescued",
+          "widowed": "kushinaGone",
+          "canTell": "friend&home&kushina&!enemy&!pry&!parent&leader"
+        }
+      },
+      "contexts": {
+        "6": [
+          {
+            "id": "enemy",
+            "test": "enemy",
+            "choices": [
+              "Lower your blade and give a Leaf shinobi the ring."
+            ],
+            "outcomes": [
+              "Your own sentry sees you help the enemy. Minato turns his back to give you time to leave."
+            ]
+          },
+          {
+            "id": "visitor",
+            "test": "visitor",
+            "choices": [
+              "Send the stranger back across the line."
+            ],
+            "outcomes": [
+              "The sentry looks from your headband to his. The exchange goes ahead."
+            ]
+          },
+          {
+            "id": "rescue",
+            "test": "rescued",
+            "choices": [
+              "Use the same signal that brought Obito home."
+            ],
+            "outcomes": [
+              "Minato catches the signal immediately. He reaches for the other headband."
+            ]
+          },
+          {
+            "id": "witness",
+            "test": "witness",
+            "choices": [
+              "Point to the hand still reaching, as you did beside Obito."
+            ],
+            "outcomes": [
+              "He follows your hand this time. The stranger gets the ring."
+            ]
+          },
+          {
+            "id": "student",
+            "test": "student",
+            "choices": [
+              "“Sensei, take the one who can’t move.”"
+            ],
+            "outcomes": [
+              "He repeats your words so the other fighter understands why."
+            ]
+          },
+          {
+            "id": "authority",
+            "test": "authority",
+            "choices": [
+              "Order him to give the other side the first jump."
+            ],
+            "outcomes": [
+              "“Understood.” He makes sure both sides hear the order."
+            ]
+          },
+          {
+            "id": "relative",
+            "test": "relative",
+            "choices": [
+              "Call him the way you do at home. Point to the stranger."
+            ],
+            "outcomes": [
+              "He hears family in your voice and answers at once."
+            ]
+          },
+          {
+            "id": "teammate",
+            "test": "squadmate",
+            "choices": [
+              "Give your squad’s signal for the far side."
+            ],
+            "outcomes": [
+              "He reads it before you finish the last sign."
+            ]
+          },
+          {
+            "id": "classmate",
+            "test": "classmate",
+            "choices": [
+              "Use the old Academy rescue grip on the stranger."
+            ],
+            "outcomes": [
+              "“Thumb inside,” he reminds you, exactly as he did in class."
+            ]
+          },
+          {
+            "id": "friend",
+            "test": "friend",
+            "choices": [
+              "Look him in the eye and slide the ring across."
+            ],
+            "outcomes": [
+              "He nods before you have to explain yourself."
+            ]
+          },
+          {
+            "id": "dispatch",
+            "test": "dispatch",
+            "choices": [
+              "Spend your escort privilege on the stranger."
+            ],
+            "outcomes": [
+              "The captain protests, but the jump is yours to give."
+            ]
+          },
+          {
+            "id": "records",
+            "test": "",
+            "choices": [
+              "Push the ring to the opposite headband."
+            ],
+            "outcomes": [
+              "You put your hand under the stranger’s fingers and close them around the steel."
             ]
           }
         ]
       }
     }
   ],
-  "fights": {
-    "canon-minato_namikaze-3": {
-      "name": "Minato Namikaze",
-      "rank": "A",
-      "spar": true,
-      "label": "Spar with Minato",
-      "win": "You reach the agreed marker first.",
-      "loss": "Minato reaches the agreed marker first."
-    }
-  }
+  "fights": {}
 }
