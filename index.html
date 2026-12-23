@@ -2712,7 +2712,7 @@ function feudEncounter(){
   var near=typeof hxClanIn!=='function'||hxClanIn(c.rival.clan,S.village); // v0.5.31: a rival clan from another village is met abroad, rarely
   if(!near&&(R()<0.85||RANK_IDX[S.rank]<2))return; addMerit(1); var rv=cname(c.rival.clan);
   queueModal({title:'Feud: '+rv,text:(near?'A young '+rv+' shinobi blocks your path and insults the '+c.name+'. People are watching.':'On a mission abroad you run into a young '+rv+' shinobi who knows your clan name. Insults fly; people are watching.'),tag:'Rival clan',choices:[
-    {text:'Fight for your clan',fn:function(){feudFight(c.rival.clan,rv);}},
+    {text:'Fight for your clan',fn:function(){feudFight(c.rival.clan);}},
     {text:'Walk away',fn:function(){S.rel[S.clan]=clamp((S.rel[S.clan]||0)-4,-100,100);S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+4,-100,100);log('You walked away from the '+rv+' provocation.','info');}},
     {text:'Offer a truce',fn:function(){if(R()<0.4){S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+15,-100,100);S.rel[S.clan]=clamp((S.rel[S.clan]||0)-8,-100,100);S.flags.reconciler=1;log('Against all odds, the '+rv+' youth accepts your hand.','good');}else{log('They laugh at your offer.','bad');S.happiness=clamp(S.happiness-3,0,100);}}}
   ]});
@@ -3354,19 +3354,21 @@ function foeName(en,spec){if(!en||en.canon||en.cid||en.npc||!foeNameless(en.name
   var role=old.replace(/^Tough /,'').replace(/^(An?|The) /i,'');role=/^(Genin|Ch[uū]nin|J[oō]nin|Missing|Hunter-nin|Mercenary|Assassin|Rogue|Rebel|Elite|Veteran|Cult|Bandit|Stray|Legendary|Hunted|Traitor|Defector)/.test(role)?role.charAt(0).toLowerCase()+role.slice(1):role;
   en.name=n+' ('+role+')';en.role0=old;if(spec&&spec.title)spec.title=String(spec.title).split(old).join(n);}
 function fight(spec){if(spec)foeName(spec.enemy,spec);queueModal({combatSpec:spec});}
-function feudFight(rid,rv){
+function feudFight(rid){
+  var rv=cname(rid),sn=rv.replace(/^The /i,'').replace(/ (clan|family)$/i,''),nm,i=0; // always the clan's own name, never what a caller passes along
+  do nm=pickA(R()<0.5?FOE_F:FOE_M)+' '+sn;while(++i<9&&D.chars.some(function(c){return c.name===nm;}));
   var rc=CLAN[rid], rk=rankOfLevel(S.level), ids=[];
-  var order='DCBAS';rc.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
+  var order='DCBAS';(rc.nodes||[]).forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
   var techs=[];for(var i=0;i<3&&ids.length;i++)techs.push(pickA(ids));
   var avg=0;STATS.forEach(function(k){avg+=S.stats[k];});avg/=STATS.length;
   var kid=S.age<16;
-  var en={name:'Young '+rv+' fighter',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
-  fight({kind:'feud',rank:rankOfLevel(en.lv),title:'Clan feud: '+en.name,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
+  var en={name:nm+' ('+sn+' shinobi)',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
+  fight({kind:'feud',rank:rankOfLevel(en.lv),title:'Clan feud: '+nm,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
     onEnd:function(res){
       S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(res==='win'?10:res==='flee'?-6:4),-100,100);
       S.rel[rid]=clamp((S.rel[rid]||0)+(res==='win'?-12:res==='flee'?3:-6),-100,100);
-      if(res==='win')log('You beat the '+rv+' challenger. Your clan cheers.','good');
-      else if(res==='lose')log('The '+rv+' fighter put you down.','bad');
+      if(res==='win')log('You beat '+nm+' in the feud with the '+rv+'. Your clan cheers.','good');
+      else if(res==='lose')log(nm+' put you down in the feud with the '+rv+'.','bad');
     }});
 }
 function charFight(c,n){
@@ -8291,7 +8293,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.197';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.198';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -9542,7 +9544,7 @@ function khAct(a,arg){var c=khEnsure();khFac();if(!khIsHead()||!khOk(a))return;v
   if(a==='peace'||a==='feud'||a==='absorb'){var rs=khRivals();var t2=arg&&rs.indexOf(arg)>=0?arg:(a==='peace'?rs.sort(function(x,y){return (S.rel[x]||0)-(S.rel[y]||0);})[0]:a==='absorb'?rs.filter(function(x){return (S.rel[x]||0)>=40;})[0]:pickA(rs));if(!t2){c.ap++;return;}
     if(a==='absorb'&&(S.rel[t2]||0)<40){c.ap++;return;}
     if(a==='peace'){S.rel[t2]=clamp((S.rel[t2]||0)+30,-100,100);cs(2);F('el',3);line='You make peace with the '+cname(t2)+'.';}
-    if(a==='feud'){S.rel[t2]=clamp((S.rel[t2]||0)-35,-100,100);cs(4);pw(2);F('yt',5);F('el',-3);line='You declare a feud against the '+cname(t2)+'.';if(typeof feudFight==='function'&&CLAN[t2]){try{feudFight(t2,S.rel[t2]);}catch(e){}}}
+    if(a==='feud'){S.rel[t2]=clamp((S.rel[t2]||0)-35,-100,100);cs(4);pw(2);F('yt',5);F('el',-3);line='You declare a feud against the '+cname(t2)+'.';if(typeof feudFight==='function'&&CLAN[t2]){try{feudFight(t2);}catch(e){}}}
     if(a==='absorb'){var ok=R()<0.55+(S.rel[t2]-40)/100;if(ok){c.absorbed.push(t2);pw(18);cs(6);mb(ri(15,25));F('el',-4);line='The '+cname(t2)+' joins your clan. Its members now answer to you.';}else{S.rel[t2]=clamp(S.rel[t2]-10,-100,100);line='The '+cname(t2)+' refuses to give up its name.';}}}
   if(a==='coup'){c.coupY=curYear()+5;khCoup();save();return khModal();}
   if(a==='sealbranch'){c.sealed=1;pw(10);cs(-8);F('br',-25);F('el',8);line='The branch family is branded with the seal. The bloodline is safe; the branch will never forgive you.';}
@@ -16194,9 +16196,9 @@ EY.treat=eyTreat;EY.stay=eyStay;EY.healers=eyHealers;EY.cureHTML=eyCureHTML;
 
 /* 12. Izanagi and Izanami: forbidden Uchiha genjutsu paid for with a Sharingan eye. The eye goes dark for good.
    Izanagi: when you would die in a fight or on a mission, a ready Sharingan rewrites reality and you live (health 40). It is paid with an arm Sharingan first,
-   otherwise one of your own 3-tomoe Sharingan eyes. On by default; the Bloodline tab can switch it off. Not for old age, illness or the Reaper's price.
+   otherwise one of your own 3-tomoe Sharingan eyes. You are asked at the moment of death. Not for old age, illness or the Reaper's price.
    Izanami: a combat move with a 3-tomoe Sharingan you can see with. Traps the foe in a loop and ends the fight (90%, extremely powerful foes resist), and costs the eye. */
-var IZ_CAUSE=/^(Killed|Died of wounds after|Fell on the field)/;
+var IZ_CAUSE=/^(Killed|Died of wounds|Fell on the field)/;
 function izEyes(){if(S.blind||kgStage('kg_sharingan')<3)return 0;var sk=eySock();return (sk.L==='kg_sharingan'?1:0)+(sk.R==='kg_sharingan'?1:0)||(hasKG('kg_sharingan')?1:0);}
 function izUses(){return ((S.ey&&S.ey.arm)||0)+izEyes();}
 function izSpendOwn(why){var e=eyS(),sk=eySock(),both=sk.L==='kg_sharingan'&&sk.R==='kg_sharingan';e.dark=(e.dark||0)+1;
@@ -16205,13 +16207,22 @@ function izSpendOwn(why){var e=eyS(),sk=eySock(),both=sk.L==='kg_sharingan'&&sk.
   if(!sk.L&&!sk.R)S.blind=true;log('🌑 Your Sharingan went dark for good ('+why+')'+(S.blind?'. You cannot see.':'. Your other eye remains.'),'kg');}
 function izPay(why){var e=eyS();if(e.arm>0){e.arm--;e.dark=(e.dark||0)+1;log('🦾 One Sharingan in your arm closed for good ('+why+'). '+e.arm+' left.','kg');return 'arm';}
   if(izEyes()){izSpendOwn(why);return 'eye';}return null;}
+/* death stops and asks: spend an eye, or let it end. The question survives a reload (S.ey.izAsk). */
+function izUse(cause){var e=eyS(),how=izPay('Izanagi');e.izAsk=null;if(!how)return false;
+  S.health=40;e.iz=(e.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
+  log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
+  queueModal({title:'🌀 Izanagi',text:(how==='arm'?'A Sharingan in your arm':'Your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});return true;}
+function izDecline(cause){var e=eyS();e.izAsk=null;e.izNo=1;try{die(cause);}finally{e.izNo=0;}}
+function izAskModal(cause){var e=eyS(),arm=e.arm>0,last=!arm&&izEyes()===1&&!eySock()[eySock().L==='kg_sharingan'?'R':'L'];
+  return {title:'⚰️ You are dead',text:cause+'.\n\nBut one eye is still open. With Izanagi you can turn your death into a dream. The price is '+(arm?'one Sharingan in your arm':'one of your own Sharingan eyes')+', for good.'+(last?' It is your last eye: you will be blind.':'')+'\n\nIzanagi uses left: '+izUses()+'.',
+    choices:[{text:'🌀 Use Izanagi · '+(arm?'an arm eye':'one of your eyes')+' goes dark',fn:function(){izUse(cause);}},{text:'⚰️ Let it end',fn:function(){izDecline(cause);}}]};}
 var _izDie=die;die=function(cause){
-  try{var e=S&&S.alive&&eyS();if(e&&!e.izOff&&IZ_CAUSE.test(String(cause||''))&&izUses()){var how=izPay('Izanagi');
-    if(how){S.health=40;S.ey.iz=(S.ey.iz||0)+1;S.injuries=[];if(typeof tlAdd==='function')tlAdd('🌀 Izanagi undid your death ('+cause+').','kg');
-      log('🌀 Izanagi! You were dead ('+cause+'), and then you were not. Health 40.','good');
-      queueModal({title:'🌀 Izanagi',text:'How it happened: '+cause+'. As you fell, '+(how==='arm'?'a Sharingan in your arm':'your Sharingan')+' turned what happened into a dream. You stand up unhurt (health 40). '+(how==='arm'?'That arm eye is closed for good.':'That eye is dark for good.')+'\n\nIzanagi uses left: '+izUses()+'.',choices:[{text:'Continue'}]});
-      return;}}}catch(x){}
+  try{var e=S&&S.alive&&eyS();if(e&&!e.izNo){if(e.izAsk)return;if(IZ_CAUSE.test(String(cause||''))&&izUses()){
+    if(HEADLESS||window.SL_AUTO){if(izUse(cause))return;}
+    else{e.izAsk=String(cause);S.health=1;modalQ.unshift(izAskModal(e.izAsk));if(!modalOn)nextModal();else save();return;}}}}catch(x){if(window.SL_DEBUG)throw x;}
   return _izDie.apply(this,arguments);};
+var _izRender=render;render=function(){var r=_izRender.apply(this,arguments);
+  if(S&&S.alive&&S.ey&&S.ey.izAsk&&!modalOn&&!modalQ.length&&!HEADLESS&&!window.SL_AUTO)queueModal(izAskModal(S.ey.izAsk));return r;};
 if(!D.techs.tq_izanami)D.techs.tq_izanami={n:'Izanami',r:'S',t:'genjutsu',na:null,c:0,cd:99,e:[{k:'t',s:'genjutsu',c:1,t:2}],p:0,g:'deb',cl:'canon',o:0,x:1,
   d:'Forbidden Uchiha genjutsu: traps the foe in an endless loop. Costs one of your Sharingan eyes for good.'};
 FIGHT_END.tq_izanami=0.9;try{if(typeof SL_KIND!=='undefined')SL_KIND.tq_izanami='mind';}catch(x){}
@@ -16225,12 +16236,10 @@ var _izAI=aiPick;aiPick=function(c,f){var a=_izAI.apply(this,arguments);if(a==='
 try{combatAPI.aiPick=aiPick;}catch(x){}
 var _izNT=techPool;techPool=function(){return _izNT.apply(this,arguments).filter(function(id){return id!=='tq_izanami';});};
 var _izHTML=eyHTML;eyHTML=function(){var h=_izHTML(),e=eyS(),n=izUses();if(!n&&!e.iz&&!e.izm)return h;
-  var t='<div class="muted">🌀 <b>Izanagi</b>: '+(n?n+' use'+(n>1?'s':'')+' left ('+(e.arm||0)+' arm eye'+((e.arm||0)===1?'':'s')+', '+izEyes()+' of your own). Undoes a death in a fight or on a mission.':'no Sharingan left to pay with.')+(e.iz?' Used '+e.iz+'×.':'')+'</div>'+
-    (n?act('eyiz','x',e.izOff?'🌀 Izanagi is OFF: turn it on':'🌀 Izanagi is ON: turn it off',e.izOff?'You will die like anyone else':'Spends an eye when you would die'):'')+
+  var t='<div class="muted">🌀 <b>Izanagi</b>: '+(n?n+' use'+(n>1?'s':'')+' left ('+(e.arm||0)+' arm eye'+((e.arm||0)===1?'':'s')+', '+izEyes()+' of your own). If you are killed in a fight or on a mission, you are asked whether to use it.':'no Sharingan left to pay with.')+(e.iz?' Used '+e.iz+'×.':'')+'</div>'+
     (izEyes()?'<div class="muted">🌑 <b>Izanami</b> is in your fight moves: ends the fight, costs one Sharingan eye.</div>':'');
   return h?h.replace(/<\/div>$/,t+'</div>'):'<h3>👁️ Eyes</h3><div class="card">'+t+'</div>';};
-if(typeof treeAction==='function'){var _izTA=treeAction;treeAction=function(a,g){if(a==='eyiz'){var e=eyS();e.izOff=!e.izOff;save();render();return;}return _izTA.apply(this,arguments);};}
-EY.izUses=izUses;EY.izEyes=izEyes;EY.izPay=izPay;
+EY.izDecline=izDecline;EY.izUses=izUses;EY.izEyes=izEyes;EY.izPay=izPay;
 /* 13. the Rinne Sharingan can be taken too (a third eye on the brow, no socket). Kill someone who carries it and you get the choice, one button per eye.
    A strong foe (level 60+) with both a Rinnegan and a Sharingan has opened it, like Madara. Its transplant is harder (+15% rejection, not for Ōtsutsuki or with Hashirama cells).
    The Ketsuryūgan stays out: it is Boruto-only and was removed in v0.3.6 (Tiku: no Boruto content). */
@@ -20846,7 +20855,7 @@ function ocYear(){var o=ocS();if(!o||!S.alive)return;var inc=(o.ban||0)*150+ocTB
     if(S.age>=16&&R()<0.08+rv.gr/600){var t=pickA(['raid','insult','duel']),rn=cname(rv.clan);
       if(t==='raid'){var lost=Math.min(o.ban,ri(1,3));o.ban-=lost;rv.gr=clamp(rv.gr+5,0,100);log('⚔️ The '+rn+' raided a '+o.n+' camp'+(lost?' and killed '+lost+' banner recruits':'')+'. The old grudge grows.','bad');}
       else if(t==='insult'){S.rel[rv.clan]=clamp((S.rel[rv.clan]||0)-8,-100,100);log('😤 The '+rn+' mocked the '+o.n+' as a clan of nobodies.','bad');}
-      else{log('⚔️ A '+rn+' champion challenges the '+o.n+' founder line.','info');try{if(typeof feudFight==='function')feudFight(rv.clan,S.rel[rv.clan]||-40);}catch(e){if(window.SL_DEBUG)throw e;}}}}
+      else{log('⚔️ A '+rn+' champion challenges the '+o.n+' founder line.','info');try{if(typeof feudFight==='function')feudFight(rv.clan);}catch(e){if(window.SL_DEBUG)throw e;}}}}
   save();}
 var _ocAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_ocAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{ocYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* playing on as a child of the clan */
@@ -20954,7 +20963,7 @@ function cdpWhy(a,c){var st=cdpState(c),v=cdpRel(c),r=cdpS().r[c]||{};if(!cdpCan
 function cdpKidFor(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=18&&!k.spouse;})[0]||null;}
 function cdpAct(a,c,quiet){var why=cdpWhy(a,c);if(why){if(!quiet)toast(why);return false;}var nm=cname(c),line='',v,s=cdpS();
   if(a!=='break'&&!cdpUseAp())return false;
-  if(a==='feud'){cdpRel(c,-35);cdpSet(c,cdpRel(c)<=-80?'war':'feud',{oath:false});line='You declare a blood feud against the '+nm+'.';try{if(typeof feudFight==='function'&&CLAN[c])feudFight(c,S.rel[c]);}catch(e){if(window.SL_DEBUG)throw e;}}
+  if(a==='feud'){cdpRel(c,-35);cdpSet(c,cdpRel(c)<=-80?'war':'feud',{oath:false});line='You declare a blood feud against the '+nm+'.';try{if(typeof feudFight==='function'&&CLAN[c])feudFight(c);}catch(e){if(window.SL_DEBUG)throw e;}}
   if(a==='truce'){v=cdpRel(c);var p=clamp(0.45+(v+40)/200+(cdpMyPow()-cdpPow(c))/200,0.1,0.95);if(R()<p||s.forceOk){cdpSet(c,'truce',{oath:true});cdpRel(c,25);line='You and the '+nm+' swear a blood-oath truce. Breaking it would be treason.';}
     else{cdpRel(c,-5);line='The '+nm+' spat on the truce offer.';}}
   if(a==='marry'){var who='';if(r154Alliance(c)&&typeof socAllianceSpouse==='function'){var w=socAllianceSpouse(c);who='you marry '+(typeof w==='string'?w:(S.partner&&S.partner.name)||'their heir');}
@@ -20992,7 +21001,7 @@ function cdpYear(){if(!S||!S.alive||!S.cdp)return;var s=cdpS(),y=curYear();
   Object.keys(s.r).forEach(function(c){var r=s.r[c],nm=cname(c);if(!CLAN[c])return;
     if(r.st==='vassal'){var t=cdpPow(c)*80;S.ryo+=t;if(R()<0.4)log('🏳️ The '+nm+' sent '+fmt(t)+' ryō in tribute.','info');if(cdpRel(c)<-30&&R()<0.25){r.st='feud';r.oath=false;log('🔥 The '+nm+' rose up against your rule and threw off vassalage.','bad');}}
     if(r.st==='lord'){var p=Math.round(S.ryo*0.1);S.ryo-=p;cdpRel(c,1);}
-    if(r.st==='war'&&S.age>=12&&R()<0.3){log('⚔️ The '+nm+' raid your clan’s lands.','bad');cdpPw(-2);try{if(typeof feudFight==='function')feudFight(c,S.rel[c]);}catch(e){if(window.SL_DEBUG)throw e;}}
+    if(r.st==='war'&&S.age>=12&&R()<0.3){log('⚔️ The '+nm+' raid your clan’s lands.','bad');cdpPw(-2);try{if(typeof feudFight==='function')feudFight(c);}catch(e){if(window.SL_DEBUG)throw e;}}
     if(r.st==='feud'&&cdpRel(c)<=-85&&R()<0.2){r.st='war';log('⚔️ The feud with the '+nm+' boils over into total war.','bad');}
     if(r.st==='truce'&&!r.oath&&y-r.y>=5)r.st='auto';});
   if(Object.keys(s.r).some(function(c){return s.r[c].st==='lord';}))Object.keys(s.r).forEach(function(c){if(s.r[c].st==='feud'&&R()<0.3)cdpRel(c,4);});}
@@ -21105,7 +21114,7 @@ function vfFree(){var b=vfBlock();if(b){toast(b);return false;}var v=vfS();v.k='
 function vfYear(){var v=S&&S.vf;if(!v||!v.done||!S.alive)return;
   if(v.k==='own'){var inc=2000+v.cl.length*1500;S.ryo+=inc;
     if(v.seats.length&&R()<0.25){var c=pickA(v.seats);queueModal({title:'🏛️ '+v.n+' council',text:'The '+cname(c)+' use their council seat to demand more say in the village.',choices:[{text:'Give them a bigger voice',fn:function(){S.rel[c]=clamp((S.rel[c]||0)+10,-100,100);S.rep=(S.rep||0)-1;}},{text:'Remind them who leads',fn:function(){S.rel[c]=clamp((S.rel[c]||0)-12,-100,100);if((S.rel[c]||0)<0&&R()<0.4){v.cl=v.cl.filter(function(x){return x!==c;});v.seats=v.seats.filter(function(x){return x!==c;});log('🚪 The '+cname(c)+' left '+v.n+'.','bad');}}}]});}
-    if(v.refused.length&&R()<0.12){var r=pickA(v.refused);log('⚔️ The '+cname(r)+', who refused to join '+v.n+', raid its border.','bad');try{if(typeof feudFight==='function')feudFight(r,S.rel[r]||-30);}catch(e){if(window.SL_DEBUG)throw e;}}
+    if(v.refused.length&&R()<0.12){var r=pickA(v.refused);log('⚔️ The '+cname(r)+', who refused to join '+v.n+', raid its border.','bad');try{if(typeof feudFight==='function')feudFight(r);}catch(e){if(window.SL_DEBUG)throw e;}}
     if(R()<0.15){var c2=vfInvite().filter(function(x){return v.cl.indexOf(x[0])<0&&x[1]==='yes';})[0];if(c2){v.cl.push(c2[0]);v.refused=v.refused.filter(function(x){return x!==c2[0];});log('🏯 The '+cname(c2[0])+' ask to join '+v.n+'.','good');}}}
   if(v.k==='free'){S.ryo+=1500;if(R()<0.08)log('🗡️ With no village to shelter it, your free clan fights off bandits alone.','info');}}
 var _vfAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_vfAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{vfYear();vfWSEnd();vfNudge();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
@@ -29637,6 +29646,10 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const bloodline=kg?{id:'use_inheritance',label:'Use '+kg+' to support the squad',passText:'Shisui takes your signal and brings the squad through the opening.',rewards:{qc:6,xp:340},flags:{'arc.shisui.awk_branch':'inherited'}}:null;
       base={...base,prompt:kg?'Shisui waits for your signal as your bloodline responds. Choose how to support the squad.':'Shisui points out a clear way back to the rally point. How will you help the squad regroup?',choices:[...(bloodline?[bloodline]:[]),takeCover,withdraw]};
     }
+    if(base.id==='shs03_awakened_counter'&&naturalSharingan(s)&&/evolved|already/.test(s.quests?.awakenings?.['AWK-01']?.mode||''))
+      base={...base,prompt:'Your eyes follow every motion in the glade. “You take the captain!” Shisui calls from your right. How do you counter?'};
+    if(base.id==='shs03_ambush'&&hasSharingan(s))
+      base={...base,choices:base.choices.map(c=>c.triggersAwakening?{...c,passText:'Your blade strikes home. You had seen the opening before there was one.'}:c)};
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -29895,6 +29908,9 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       (s.clan==='clan_uchiha'||(s.blood?.clan_uchiha>0&&!!s.destiny?.kg_sharingan));
   }
 
+  // Any Sharingan or an eye that grew out of one: there is nothing left to awaken.
+  function hasSharingan(s){return !!(s.kg?.kg_sharingan?.stage||['kg_mangekyo_sharingan','kg_eternal_mangekyo_sharingan','kg_rinnegan','kg_rinne_sharingan'].some(k=>s.kg?.[k]));}
+
   function triggerAwakening(awkId,questId,s,{repair=false}={}){
     s=s||S;
     const q=ensureQuests(s);
@@ -29909,15 +29925,15 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       effectText:'+3 Speed and +3 Taijutsu'};
     if(naturalSharingan(s)){
       const current=s.kg.kg_sharingan;
-      if(!current||!current.stage){
+      if(!hasSharingan(s)){
         s.kg.kg_sharingan={stage:1,mastery:10};
         Object.assign(outcome,{name:'Sharingan (1-Tomoe)',mode:'awakened_1tomoe',effectText:'Sharingan awakened.'});
-      }else if(current.stage===1){
+      }else if(current?.stage===1){
         current.stage=2;
         current.mastery=Math.max(current.mastery||0,30);
-        Object.assign(outcome,{name:'Sharingan (2-Tomoe)',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
+        Object.assign(outcome,{name:'Sharingan (2-Tomoe)',title:'YOUR SHARINGAN GROWS',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
       }else{
-        Object.assign(outcome,{name:'Sharingan Focus',mode:'already_owned_bonus',effectText:'Your existing Sharingan reads the feint.'});
+        Object.assign(outcome,{name:'You see it coming',title:'YOUR EYES',mode:'already_owned_bonus',effectText:'+3 Genjutsu and +3 Speed'});
         if(!repair){
           s.stats.genjutsu=(s.stats.genjutsu||10)+3;
           s.stats.speed=(s.stats.speed||10)+3;
@@ -30708,7 +30724,7 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     if(outcomeObj && outcomeObj.awakening){
       var aw = outcomeObj.awakening;
       h += '<div class="q-awk-box">' +
-        '<div class="q-awk-t">👁️ MID-QUEST AWAKENING · ' + esc(aw.name) + '</div>' +
+        '<div class="q-awk-t">👁️ '+esc(aw.title||'MID-QUEST AWAKENING')+' · ' + esc(aw.name) + '</div>' +
         '<p>' + esc(aw.prose) + '</p>' +
         (aw.reaction ? '<div class="q-awk-re">' + esc(aw.reaction) + '</div>' : '') +
         '<div style="margin-top:6px;font-weight:700;font-size:12px;color:#86efac">✓ ' + esc(aw.effectText) + '</div>' +

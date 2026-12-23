@@ -1,3 +1,8 @@
+## v0.5.198 — Feuds with a name
+- ⚔️ Clan feuds no longer send you a "Young -100 fighter". Every challenger has a first name and the name of their clan, in the fight and in your life story.
+- 🌀 Izanagi no longer has an on/off switch and never spends an eye on its own. When you are killed, the game asks: use Izanagi, or let it end.
+- 👁️ Shisui's cedar glade only awakens a Sharingan if you don't have one yet. Before, it announced an awakening to everybody.
+
 ## v0.5.197 — Sorry I'm Late
 - 🕗 Kakashi's story is completely new: ten chapters from year 63 to 84. A boy who has never been late slowly becomes the man who always is, and every silly excuse comes true one day.
 - 🐕 A dog who says nothing, a burnt dinner, an ANBU who isn't there, three days in the snow with somebody from Stone, a page nobody is allowed to read. He remembers what you did years ago.

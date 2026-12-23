@@ -357,19 +357,21 @@ function foeName(en,spec){if(!en||en.canon||en.cid||en.npc||!foeNameless(en.name
   var role=old.replace(/^Tough /,'').replace(/^(An?|The) /i,'');role=/^(Genin|Ch[uū]nin|J[oō]nin|Missing|Hunter-nin|Mercenary|Assassin|Rogue|Rebel|Elite|Veteran|Cult|Bandit|Stray|Legendary|Hunted|Traitor|Defector)/.test(role)?role.charAt(0).toLowerCase()+role.slice(1):role;
   en.name=n+' ('+role+')';en.role0=old;if(spec&&spec.title)spec.title=String(spec.title).split(old).join(n);}
 function fight(spec){if(spec)foeName(spec.enemy,spec);queueModal({combatSpec:spec});}
-function feudFight(rid,rv){
+function feudFight(rid){
+  var rv=cname(rid),sn=rv.replace(/^The /i,'').replace(/ (clan|family)$/i,''),nm,i=0; // always the clan's own name, never what a caller passes along
+  do nm=pickA(R()<0.5?FOE_F:FOE_M)+' '+sn;while(++i<9&&D.chars.some(function(c){return c.name===nm;}));
   var rc=CLAN[rid], rk=rankOfLevel(S.level), ids=[];
-  var order='DCBAS';rc.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
+  var order='DCBAS';(rc.nodes||[]).forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
   var techs=[];for(var i=0;i<3&&ids.length;i++)techs.push(pickA(ids));
   var avg=0;STATS.forEach(function(k){avg+=S.stats[k];});avg/=STATS.length;
   var kid=S.age<16;
-  var en={name:'Young '+rv+' fighter',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
-  fight({kind:'feud',rank:rankOfLevel(en.lv),title:'Clan feud: '+en.name,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
+  var en={name:nm+' ('+sn+' shinobi)',lv:Math.max(1,S.level+ri(-4,6)),base:avg+ri(-6,6),techs:techs,kg:[],dmgBonus:-0.1};
+  fight({kind:'feud',rank:rankOfLevel(en.lv),title:'Clan feud: '+nm,enemy:en,lethal:!kid,spar:kid,deathChance:0.03,deathCause:'Killed in the '+rv+' feud',
     onEnd:function(res){
       S.rel[S.clan]=clamp((S.rel[S.clan]||0)+(res==='win'?10:res==='flee'?-6:4),-100,100);
       S.rel[rid]=clamp((S.rel[rid]||0)+(res==='win'?-12:res==='flee'?3:-6),-100,100);
-      if(res==='win')log('You beat the '+rv+' challenger. Your clan cheers.','good');
-      else if(res==='lose')log('The '+rv+' fighter put you down.','bad');
+      if(res==='win')log('You beat '+nm+' in the feud with the '+rv+'. Your clan cheers.','good');
+      else if(res==='lose')log(nm+' put you down in the feud with the '+rv+'.','bad');
     }});
 }
 function charFight(c,n){

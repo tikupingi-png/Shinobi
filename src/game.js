@@ -644,7 +644,7 @@ function feudEncounter(){
   var near=typeof hxClanIn!=='function'||hxClanIn(c.rival.clan,S.village); // v0.5.31: a rival clan from another village is met abroad, rarely
   if(!near&&(R()<0.85||RANK_IDX[S.rank]<2))return; addMerit(1); var rv=cname(c.rival.clan);
   queueModal({title:'Feud: '+rv,text:(near?'A young '+rv+' shinobi blocks your path and insults the '+c.name+'. People are watching.':'On a mission abroad you run into a young '+rv+' shinobi who knows your clan name. Insults fly; people are watching.'),tag:'Rival clan',choices:[
-    {text:'Fight for your clan',fn:function(){feudFight(c.rival.clan,rv);}},
+    {text:'Fight for your clan',fn:function(){feudFight(c.rival.clan);}},
     {text:'Walk away',fn:function(){S.rel[S.clan]=clamp((S.rel[S.clan]||0)-4,-100,100);S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+4,-100,100);log('You walked away from the '+rv+' provocation.','info');}},
     {text:'Offer a truce',fn:function(){if(R()<0.4){S.rel[c.rival.clan]=clamp((S.rel[c.rival.clan]||0)+15,-100,100);S.rel[S.clan]=clamp((S.rel[S.clan]||0)-8,-100,100);S.flags.reconciler=1;log('Against all odds, the '+rv+' youth accepts your hand.','good');}else{log('They laugh at your offer.','bad');S.happiness=clamp(S.happiness-3,0,100);}}}
   ]});

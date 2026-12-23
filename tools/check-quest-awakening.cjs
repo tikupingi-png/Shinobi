@@ -47,4 +47,13 @@ for(const [clan,expected,mode] of [
     assert(api.choose(id,expected?'use_inheritance':'cover_shisui',reload).ok);
   }else assert(scene.choices.some(c=>c.id==='1A_sever_wires'));
 }
+// Whoever already has the eye doesn't awaken it a second time, and never gets a weaker one back.
+for(const [kg,mode] of [[{kg_sharingan:{stage:3,mastery:80}},'already_owned_bonus'],[{kg_sharingan:{stage:1,mastery:20}},'evolved_2tomoe'],[{kg_rinnegan:{stage:1,mastery:5}},'already_owned_bonus'],[{kg_eternal_mangekyo_sharingan:{stage:1,mastery:5}},'already_owned_bonus']]){
+  const s=life('clan_uchiha',63,14,24);Object.assign(s,{village:'village_konoha',rank:'chunin',team:null,family:[],kg:JSON.parse(JSON.stringify(kg)),eligible:{},blood:{clan_uchiha:100},npc:{char_shisui_uchiha:{met:true,rel:60}},destiny:{}});
+  api.ensure(s).resolved['ARC-SHS-02']={status:'completed',year:62};assert(api.accept(id,s).ok);
+  const out=api.choose(id,'first_kill_awk',s);assert(out.ok,out.reason);assert.equal(out.awakening.mode,mode);
+  const scene=api.liveScene(def,s.quests.active[id],s),said=[out.narrative,out.awakening.title,out.awakening.name,out.awakening.prose,out.awakening.effectText,scene.prompt].join(' ');
+  assert(out.awakening.title&&!/awaken/i.test(said),said);if(!kg.kg_sharingan)assert(!s.kg.kg_sharingan,'no second, weaker eye');
+  assert(api.choose(id,'1C_crimson_flicker',s).ok);
+}
 console.log('Shisui awakening checks passed for eligible Uzumaki, non-eligible Uzumaki, and Uchiha.');

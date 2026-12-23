@@ -963,6 +963,10 @@
       const bloodline=kg?{id:'use_inheritance',label:'Use '+kg+' to support the squad',passText:'Shisui takes your signal and brings the squad through the opening.',rewards:{qc:6,xp:340},flags:{'arc.shisui.awk_branch':'inherited'}}:null;
       base={...base,prompt:kg?'Shisui waits for your signal as your bloodline responds. Choose how to support the squad.':'Shisui points out a clear way back to the rally point. How will you help the squad regroup?',choices:[...(bloodline?[bloodline]:[]),takeCover,withdraw]};
     }
+    if(base.id==='shs03_awakened_counter'&&naturalSharingan(s)&&/evolved|already/.test(s.quests?.awakenings?.['AWK-01']?.mode||''))
+      base={...base,prompt:'Your eyes follow every motion in the glade. “You take the captain!” Shisui calls from your right. How do you counter?'};
+    if(base.id==='shs03_ambush'&&hasSharingan(s))
+      base={...base,choices:base.choices.map(c=>c.triggersAwakening?{...c,passText:'Your blade strikes home. You had seen the opening before there was one.'}:c)};
     const sc=adaptChapterScene(def,act,s,encounterMemory(def,act,s,variant(base,s)));
     const reason=blocked(def,s,act)||(!matches(sc.when,s)&&(sc.waitReason||'Waiting for story conditions.'));
     const choices=reason?[]:(sc.choices||[]).filter(c=>matches(c.when,s)).map(c=>variant(c,s));
@@ -1221,6 +1225,9 @@
       (s.clan==='clan_uchiha'||(s.blood?.clan_uchiha>0&&!!s.destiny?.kg_sharingan));
   }
 
+  // Any Sharingan or an eye that grew out of one: there is nothing left to awaken.
+  function hasSharingan(s){return !!(s.kg?.kg_sharingan?.stage||['kg_mangekyo_sharingan','kg_eternal_mangekyo_sharingan','kg_rinnegan','kg_rinne_sharingan'].some(k=>s.kg?.[k]));}
+
   function triggerAwakening(awkId,questId,s,{repair=false}={}){
     s=s||S;
     const q=ensureQuests(s);
@@ -1235,15 +1242,15 @@
       effectText:'+3 Speed and +3 Taijutsu'};
     if(naturalSharingan(s)){
       const current=s.kg.kg_sharingan;
-      if(!current||!current.stage){
+      if(!hasSharingan(s)){
         s.kg.kg_sharingan={stage:1,mastery:10};
         Object.assign(outcome,{name:'Sharingan (1-Tomoe)',mode:'awakened_1tomoe',effectText:'Sharingan awakened.'});
-      }else if(current.stage===1){
+      }else if(current?.stage===1){
         current.stage=2;
         current.mastery=Math.max(current.mastery||0,30);
-        Object.assign(outcome,{name:'Sharingan (2-Tomoe)',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
+        Object.assign(outcome,{name:'Sharingan (2-Tomoe)',title:'YOUR SHARINGAN GROWS',mode:'evolved_2tomoe',effectText:'Sharingan advanced to 2-Tomoe.'});
       }else{
-        Object.assign(outcome,{name:'Sharingan Focus',mode:'already_owned_bonus',effectText:'Your existing Sharingan reads the feint.'});
+        Object.assign(outcome,{name:'You see it coming',title:'YOUR EYES',mode:'already_owned_bonus',effectText:'+3 Genjutsu and +3 Speed'});
         if(!repair){
           s.stats.genjutsu=(s.stats.genjutsu||10)+3;
           s.stats.speed=(s.stats.speed||10)+3;
@@ -2034,7 +2041,7 @@
     if(outcomeObj && outcomeObj.awakening){
       var aw = outcomeObj.awakening;
       h += '<div class="q-awk-box">' +
-        '<div class="q-awk-t">👁️ MID-QUEST AWAKENING · ' + esc(aw.name) + '</div>' +
+        '<div class="q-awk-t">👁️ '+esc(aw.title||'MID-QUEST AWAKENING')+' · ' + esc(aw.name) + '</div>' +
         '<p>' + esc(aw.prose) + '</p>' +
         (aw.reaction ? '<div class="q-awk-re">' + esc(aw.reaction) + '</div>' : '') +
         '<div style="margin-top:6px;font-weight:700;font-size:12px;color:#86efac">✓ ' + esc(aw.effectText) + '</div>' +

@@ -71,7 +71,7 @@ console.log('16 random lives: OK');
  if(X.izUses()!==3)fail('izanagi uses '+X.izUses());E("die('Killed by a test foe')");if(!S.alive||S.ey.arm!==0||S.health!==40)fail('Izanagi did not use the arm eye');
  E("die('Killed by a test foe')");if(!S.alive||X.sock().R!==null||!S.kg.kg_sharingan)fail('Izanagi own eye '+JSON.stringify(X.sock()));
  E("die('Died peacefully of old age')");if(S.alive)fail('Izanagi undid old age');
- const T=life('clan_uchiha');T.kg.kg_sharingan={stage:3,mastery:80};X.sock();T.ey.izOff=1;E("die('Killed by a test foe')");if(T.alive)fail('Izanagi ran while off');
+ const T=life('clan_uchiha');T.kg.kg_sharingan={stage:3,mastery:80};X.sock();X.izDecline('Killed by a test foe');if(T.alive||T.ey.iz)fail('Izanagi ran although the player said no');
  const U=life('clan_uchiha');U.kg.kg_sharingan={stage:3,mastery:80};X.sock();const f=CB.playerFighter();if(!f.moves.some(m=>m.tid==='tq_izanami'))fail('no Izanami move');
  let ends=0;for(let i=0;i<20;i++){const V=life('clan_uchiha');V.kg.kg_sharingan={stage:3,mastery:80};X.sock();const c=CB.newCombat({kind:'test',rank:'B',title:'t',enemy:E("genEnemy('B')"),lethal:false});
    CB.step(c,'t:tq_izanami');if(c.e.hp<=0)ends++;if(X.sock().R!==null)fail('Izanami did not cost an eye '+JSON.stringify(X.sock()));}

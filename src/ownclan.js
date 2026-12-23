@@ -86,7 +86,7 @@ function ocYear(){var o=ocS();if(!o||!S.alive)return;var inc=(o.ban||0)*150+ocTB
     if(S.age>=16&&R()<0.08+rv.gr/600){var t=pickA(['raid','insult','duel']),rn=cname(rv.clan);
       if(t==='raid'){var lost=Math.min(o.ban,ri(1,3));o.ban-=lost;rv.gr=clamp(rv.gr+5,0,100);log('⚔️ The '+rn+' raided a '+o.n+' camp'+(lost?' and killed '+lost+' banner recruits':'')+'. The old grudge grows.','bad');}
       else if(t==='insult'){S.rel[rv.clan]=clamp((S.rel[rv.clan]||0)-8,-100,100);log('😤 The '+rn+' mocked the '+o.n+' as a clan of nobodies.','bad');}
-      else{log('⚔️ A '+rn+' champion challenges the '+o.n+' founder line.','info');try{if(typeof feudFight==='function')feudFight(rv.clan,S.rel[rv.clan]||-40);}catch(e){if(window.SL_DEBUG)throw e;}}}}
+      else{log('⚔️ A '+rn+' champion challenges the '+o.n+' founder line.','info');try{if(typeof feudFight==='function')feudFight(rv.clan);}catch(e){if(window.SL_DEBUG)throw e;}}}}
   save();}
 var _ocAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_ocAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{ocYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
 /* playing on as a child of the clan */

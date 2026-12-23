@@ -57,7 +57,7 @@ function cdpWhy(a,c){var st=cdpState(c),v=cdpRel(c),r=cdpS().r[c]||{};if(!cdpCan
 function cdpKidFor(){return (S.kids||[]).filter(function(k){return k.alive&&!k.defected&&k.age>=18&&!k.spouse;})[0]||null;}
 function cdpAct(a,c,quiet){var why=cdpWhy(a,c);if(why){if(!quiet)toast(why);return false;}var nm=cname(c),line='',v,s=cdpS();
   if(a!=='break'&&!cdpUseAp())return false;
-  if(a==='feud'){cdpRel(c,-35);cdpSet(c,cdpRel(c)<=-80?'war':'feud',{oath:false});line='You declare a blood feud against the '+nm+'.';try{if(typeof feudFight==='function'&&CLAN[c])feudFight(c,S.rel[c]);}catch(e){if(window.SL_DEBUG)throw e;}}
+  if(a==='feud'){cdpRel(c,-35);cdpSet(c,cdpRel(c)<=-80?'war':'feud',{oath:false});line='You declare a blood feud against the '+nm+'.';try{if(typeof feudFight==='function'&&CLAN[c])feudFight(c);}catch(e){if(window.SL_DEBUG)throw e;}}
   if(a==='truce'){v=cdpRel(c);var p=clamp(0.45+(v+40)/200+(cdpMyPow()-cdpPow(c))/200,0.1,0.95);if(R()<p||s.forceOk){cdpSet(c,'truce',{oath:true});cdpRel(c,25);line='You and the '+nm+' swear a blood-oath truce. Breaking it would be treason.';}
     else{cdpRel(c,-5);line='The '+nm+' spat on the truce offer.';}}
   if(a==='marry'){var who='';if(r154Alliance(c)&&typeof socAllianceSpouse==='function'){var w=socAllianceSpouse(c);who='you marry '+(typeof w==='string'?w:(S.partner&&S.partner.name)||'their heir');}
@@ -95,7 +95,7 @@ function cdpYear(){if(!S||!S.alive||!S.cdp)return;var s=cdpS(),y=curYear();
   Object.keys(s.r).forEach(function(c){var r=s.r[c],nm=cname(c);if(!CLAN[c])return;
     if(r.st==='vassal'){var t=cdpPow(c)*80;S.ryo+=t;if(R()<0.4)log('🏳️ The '+nm+' sent '+fmt(t)+' ryō in tribute.','info');if(cdpRel(c)<-30&&R()<0.25){r.st='feud';r.oath=false;log('🔥 The '+nm+' rose up against your rule and threw off vassalage.','bad');}}
     if(r.st==='lord'){var p=Math.round(S.ryo*0.1);S.ryo-=p;cdpRel(c,1);}
-    if(r.st==='war'&&S.age>=12&&R()<0.3){log('⚔️ The '+nm+' raid your clan’s lands.','bad');cdpPw(-2);try{if(typeof feudFight==='function')feudFight(c,S.rel[c]);}catch(e){if(window.SL_DEBUG)throw e;}}
+    if(r.st==='war'&&S.age>=12&&R()<0.3){log('⚔️ The '+nm+' raid your clan’s lands.','bad');cdpPw(-2);try{if(typeof feudFight==='function')feudFight(c);}catch(e){if(window.SL_DEBUG)throw e;}}
     if(r.st==='feud'&&cdpRel(c)<=-85&&R()<0.2){r.st='war';log('⚔️ The feud with the '+nm+' boils over into total war.','bad');}
     if(r.st==='truce'&&!r.oath&&y-r.y>=5)r.st='auto';});
   if(Object.keys(s.r).some(function(c){return s.r[c].st==='lord';}))Object.keys(s.r).forEach(function(c){if(s.r[c].st==='feud'&&R()<0.3)cdpRel(c,4);});}

@@ -146,7 +146,7 @@ function khAct(a,arg){var c=khEnsure();khFac();if(!khIsHead()||!khOk(a))return;v
   if(a==='peace'||a==='feud'||a==='absorb'){var rs=khRivals();var t2=arg&&rs.indexOf(arg)>=0?arg:(a==='peace'?rs.sort(function(x,y){return (S.rel[x]||0)-(S.rel[y]||0);})[0]:a==='absorb'?rs.filter(function(x){return (S.rel[x]||0)>=40;})[0]:pickA(rs));if(!t2){c.ap++;return;}
     if(a==='absorb'&&(S.rel[t2]||0)<40){c.ap++;return;}
     if(a==='peace'){S.rel[t2]=clamp((S.rel[t2]||0)+30,-100,100);cs(2);F('el',3);line='You make peace with the '+cname(t2)+'.';}
-    if(a==='feud'){S.rel[t2]=clamp((S.rel[t2]||0)-35,-100,100);cs(4);pw(2);F('yt',5);F('el',-3);line='You declare a feud against the '+cname(t2)+'.';if(typeof feudFight==='function'&&CLAN[t2]){try{feudFight(t2,S.rel[t2]);}catch(e){}}}
+    if(a==='feud'){S.rel[t2]=clamp((S.rel[t2]||0)-35,-100,100);cs(4);pw(2);F('yt',5);F('el',-3);line='You declare a feud against the '+cname(t2)+'.';if(typeof feudFight==='function'&&CLAN[t2]){try{feudFight(t2);}catch(e){}}}
     if(a==='absorb'){var ok=R()<0.55+(S.rel[t2]-40)/100;if(ok){c.absorbed.push(t2);pw(18);cs(6);mb(ri(15,25));F('el',-4);line='The '+cname(t2)+' joins your clan. Its members now answer to you.';}else{S.rel[t2]=clamp(S.rel[t2]-10,-100,100);line='The '+cname(t2)+' refuses to give up its name.';}}}
   if(a==='coup'){c.coupY=curYear()+5;khCoup();save();return khModal();}
   if(a==='sealbranch'){c.sealed=1;pw(10);cs(-8);F('br',-25);F('el',8);line='The branch family is branded with the seal. The bloodline is safe; the branch will never forgive you.';}
