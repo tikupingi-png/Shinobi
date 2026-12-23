@@ -21,14 +21,15 @@ function fmS(){if(!S)return null;var f=S.fm;if(!f||typeof f!=='object'||Array.is
 function fmRaFromLog(f){try{(S.log||[]).forEach(function(e){var m=/You are now (Genin|Chūnin|Special Jōnin|Jōnin)!/.exec(e.t||'');if(!m)return;var r={'Genin':'genin','Chūnin':'chunin','Special Jōnin':'spjonin','Jōnin':'jonin'}[m[1]];if(f.ra[r]==null)f.ra[r]=e.a;});
   if(S.rank==='kage'&&f.ra.kage==null&&(S.log||[]).some(function(e){return /You are now/.test(e.t||'')&&e.a===S.age;}))f.ra.kage=S.age;}catch(e){}}
 function fmSnap(){var k=S.ks||{};return {rank:S.rank,anbu:!!S.anbu,lv:S.level||1,kills:(k.kills||0),mercy:k.mercy||0,crimes:k.crimes||0,mk:!!S.mk,
-  titles:(S.titles||[]).slice(),past:(S.wy&&S.wy.past||[]).length,head:fmHead(),sw:!!(S.sw&&S.sw.have),grief:S.griefY||0,wars:S.wy?Object.keys(S.wy.a||{}).length:0,jin:!!S.jin};}
+  titles:(S.titles||[]).slice(),past:(S.wy&&S.wy.past||[]).length,head:fmHead(),sw:!!(S.sw&&S.sw.have),grief:S.griefY||0,wars:S.wy?Object.keys(S.wy.a||{}).length:0,jin:fmJin()};}
+function fmJin(){return !!(S.jin&&!(window.BEAST&&BEAST.hidden()));}
 function fmHead(){try{return typeof khIsHead==='function'&&khIsHead();}catch(e){return false;}}
 function fmHas(re){return (S.titles||[]).some(function(t){return re.test(t);});}
 function fmPast(){return S.wy&&Array.isArray(S.wy.past)?S.wy.past:[];}
 function fmProdigy(){var f=fmS(),best=null;Object.keys(FM_RAGE).forEach(function(r){var a=f.ra[r];if(a!=null&&a<=FM_RAGE[r]&&(!best||FM_NORM[r]-a>best.gap))best={r:r,a:a,gap:FM_NORM[r]-a};});return best;}
 function fmParents(){return (S.family||[]).filter(function(x){return /Mother|Father/.test(x.role)&&!x.sib;});}
 /* ----- respect and fear (0-100) ----- */
-function fmFear(){var k=S.ks||{},v=(k.kills||0)*2+(k.crimes||0)*12-(k.mercy||0)+(S.mk?10:0)+(S.jin?10:0);
+function fmFear(){var k=S.ks||{},v=(k.kills||0)*2+(k.crimes||0)*12-(k.mercy||0)+(S.mk?10:0)+(fmJin()?10:0);
   if(fmHas(/^Kage-slayer/))v+=20;if(fmHas(/cruelty/))v+=20;if(S.rank==='anbu'||S.anbu)v+=5;return clamp(Math.round(v),0,100);}
 function fmRespect(){var v=(S.rep||0)*0.5+(RANK_IDX[S.rank]||0)*4+(S.level||1)/5;fmPast().forEach(function(a){if(a.medal)v+=8;});if(fmProdigy())v+=8;if(fmHas(/^Kage-slayer/))v+=10;
   if((S.ks&&S.ks.crimes)>=2)v-=15;return clamp(Math.round(v),0,100);}
@@ -47,7 +48,7 @@ var FM_TAGS=[
  {id:'legend',e:'🐉',n:'Legend',d:'Among the strongest shinobi alive.',t:function(){return (S.level||1)>=80;}},
  {id:'head',e:'🏯',n:'Clan Head',d:function(){return 'You lead the '+(CLAN[S.clan]||{}).name+' clan.';},t:fmHead},
  {id:'sword',e:'🗡️',n:'Swordsman of the Mist',d:'One of the Seven.',t:function(){return !!(S.sw&&S.sw.have);}},
- {id:'jin',e:'🦊',n:'Jinchūriki',d:'A tailed beast lives inside you. People whisper.',t:function(){return !!S.jin;}},
+ {id:'jin',e:'🦊',n:'Jinchūriki',d:'A tailed beast lives inside you. People whisper.',t:fmJin},
  {id:'eyes',e:'👁️',n:'Cursed Eyes',d:'Your Mangekyō makes people nervous.',t:function(){return !!S.mk;}},
  {id:'monster',e:'👹',n:'Monster',d:'Too much blood. People fear you more than they respect you.',t:function(){return fmFear()>=70||((S.ks&&S.ks.crimes)||0)>=2||fmHas(/cruelty/);}},
  {id:'merciful',e:'🕊️',n:'Merciful',d:'You spare those you beat. Even enemies know it.',t:function(){var k=S.ks||{};return (k.mercy||0)>=5&&(k.mercy||0)>(k.kills||0);}},

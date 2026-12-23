@@ -1011,6 +1011,9 @@ function afterModalChoice(){
 /*__EPISODE-ARCS__*/
 /*__EPISODE-PEOPLE__*/
 /*__EPISODE-TRIPS__*/
+/*__BEAST__*/
+/*__BEAST-KURAMA__*/
+/*__BEAST-WORLD__*/
 /*__INTENT__*/
 /*__FRONTLINE__*/
 /*__ERAJUMP__*/

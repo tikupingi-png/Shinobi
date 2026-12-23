@@ -65,7 +65,7 @@ var RG_OLD={st_namikaze_spiralling_sphere:'st_rasengan',st_namikaze_great_spiral
   [['tq_namikaze_spiralling_sphere','tq_rasengan'],['tq_namikaze_great_spiralling_sphere','tq_big_ball_rasengan']].forEach(function(p){if(D.techs[p[0]]){D.techs[p[0]]=Object.assign({},D.techs[p[1]]);delete D.techs[p[0]].x;}});
   var c=CLAN.clan_namikaze;if(c){c.nodes=c.nodes.filter(function(n){return !RG_OLD[n.id];});c.nodes.forEach(function(n){if(n.id==='st_namikaze_chakra_master')n.requires=['st_namikaze_chakra_sphere','st_namikaze_lightning_instinct'];
     n.requires=(n.requires||[]).map(function(r){return r==='st_namikaze_great_spiralling_sphere'||r==='st_namikaze_spiralling_sphere'?'st_namikaze_chakra_sphere':r;}).filter(function(r,i,L){return L.indexOf(r)===i;});});}})();
-function rgJin(){return !!(S&&S.jin);}
+function rgJin(){return !!(S&&S.jin&&(!S.jin.bk||S.jin.bk.know&&S.jin.bk.pw>=2));}
 function rgGateMsg(g){if(g.indexOf('sg')>=0&&!rgHasSage())return 'Needs Sage Mode';if(g.indexOf('jn')>=0&&!rgJin())return 'Jinchūriki only';return null;}
 var _rgBlock2=nodeBlock;nodeBlock=function(n){if(n&&n.rg&&RG_GATE[n.id]&&!S.learned[n.id]&&libOwned(n)){var m=rgGateMsg(RG_GATE[n.id]);if(m)return m;}return _rgBlock2.apply(this,arguments);};
 /* in a fight: Sage variants only while Sage Mode is on, jinchūriki variants only in Tailed Beast Mode (the player; enemies keep theirs) */

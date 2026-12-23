@@ -28,7 +28,7 @@
       var kush=S&&WLEDGER.actorStatus(KU,S,61),f=S&&S.arc&&S.arc.f;
       return !S||!f?line:f.obitoSaved||kush&&kush.state==='dead'?null:line;},
     check:function(){
-      if(S.age<6||wsDiverged()||(S.rogue&&S.rogue.active)||(S.arc&&S.arc.done&&S.arc.done.kyuubi))return null;
+      if(S.age<6&&!bjWho('kurama',61).you||wsDiverged()||(S.rogue&&S.rogue.active)||(S.arc&&S.arc.done&&S.arc.done.kyuubi))return null;
       var kush=WLEDGER.actorStatus(KU).available,who=bjWho('kurama',61);
       if(!kush||who.cid!==KU)return {title:'🌙 A quiet night in October',
         prevented:'🌙 The tenth of October passes without an attack. The Nine-Tails is not where a masked man was told to look for it, and Konoha never learns how close he came.',
