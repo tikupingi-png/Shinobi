@@ -13,7 +13,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["ww2","war3","mass"],"canon-shisui_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["ww2","war3","mass"]};
   const characterPacks = Object.keys(actorBooks);
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -58,10 +58,10 @@
   }
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
+  const EVENT_CHAPTERS={'canon-killer_b-10':['harbour',73],'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi'];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b'];
   function chapterMissed(d,s){return OPEN_BOOKS.includes(d?.arcId)&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
@@ -406,6 +406,7 @@
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
     if(typeof kageOf==='function')flag('leader',kageOf(rules.home,y)?.c?.id===id);
     for(const [key,who] of Object.entries(rules.seats||{}))flag(key,typeof kageOf==='function'&&kageOf(rules.home,y)?.c?.id===who); // who wears the hat this year
+    if(typeof kageOf==='function')for(const [key,person] of Object.entries(rules.cast))flag(key+'Leads',kageOf(rules.home,y)?.c?.id===person);
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     const has=testTags;
@@ -644,9 +645,6 @@
         if(def.step>3||!(s.villageStanding>=50&&(n.classmate||n.bond>=35||RANK_IDX[s.rank]>=3)))return 'Team assignment or authorized reinforcement required.';
       }
       if(def.step<=7&&s.arc?.f?.obitoSaved)return 'The rescue has already happened.';
-    }
-    if(def.storyActor==='char_killer_b'&&def.step>=6&&def.step<=8){
-      if(['char_a_yotsuki','char_minato_namikaze'].some(k=>actorInfo(k,s).dead||actorInfo(k,s).away))return 'The two forces cannot meet.';
     }
     if(def.storyActor&&!(RANK_IDX[s.rank]>=2))return 'Graduate first.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
@@ -1801,7 +1799,7 @@
         h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
       if(scene){
         if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
-        h += '<div class="q-dialogue" style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';
+        h += '<div class="q-dialogue" style="font-weight:700;font-size:13px;margin-bottom:8px;white-space:pre-line">' + esc(scene.reason||scene.prompt) + '</div>';
         (scene.choices || []).forEach(function(ch){
           if(ch.requiresFlag && !q.flags[ch.requiresFlag]) return;
           if(ch.requiresAwakening && act.awakeningsFired.indexOf(ch.requiresAwakening) < 0 && !q.awakenings[ch.requiresAwakening]) return;
