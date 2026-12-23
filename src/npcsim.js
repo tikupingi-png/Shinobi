@@ -146,7 +146,7 @@ var NPCSIM=(function(){
     if(o.cap){var ci=IDX[o.cap];if(ci<2)k.g=9999;if(ci<3)k.c=9999;if(ci<4)k.s=9999;if(ci<5)k.j=9999;}
     k.an=o.an;k.nin=o.nin;k.free=o.free;if(P.canon||P.id.slice(0,4)==='sim:')P.k=k;return k;}
   function delta(id){return S&&S.sim&&S.sim.p&&S.sim.p[id]||null;}
-  function nin(P,y){var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;return true;}
+  function nin(P,y){var n=P.canon&&career(P).nin;if(!n||y<n[0]||y>n[1])return false;if((P.id==='char_itachi_uchiha'||P.id==='char_sasuke_uchiha')&&!massacre())return false;if(P.id==='char_deidara'&&S&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])return false;return true;}
   function rankOf(P,y){
     var a=y-P.born,r,k,d;if(a<6)return 'child';
     if(P.peer)r=P.peer.rank||'student';

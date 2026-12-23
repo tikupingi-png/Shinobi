@@ -294,7 +294,7 @@ function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.ind
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
 function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
-  var pr=BJ_AKA_P.filter(function(p){return canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
+  var pr=BJ_AKA_P.filter(function(p){return !(p[1]==='char_deidara'&&S.ledger&&S.ledger.flags&&S.ledger.flags['clay.home'])&&canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
   var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}
     else if(r<0.8||S.jin.tn){bjLoseBeast(k,{aka:1,until:79});S.health=clamp(S.health-50,1,100);log('🌧️ Akatsuki rips the '+d.n+' out of you over three days. Somehow you survive, empty and cold.','bad');}

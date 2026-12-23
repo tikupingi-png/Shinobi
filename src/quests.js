@@ -58,10 +58,10 @@
   }
 
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-shisui_uchiha-10':['cliff',69],'canon-itachi_uchiha-10':['massacre',70],'canon-fugaku_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79],'canon-kitsuchi-10':['clay',72]};
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
-  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha'];
+  const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi'];
   function chapterMissed(d,s){return OPEN_BOOKS.includes(d?.arcId)&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
@@ -405,6 +405,7 @@
     }
     for(const [key,rule] of Object.entries(rules.conditions))flag(key,matches(rule,s));
     if(typeof kageOf==='function')flag('leader',kageOf(rules.home,y)?.c?.id===id);
+    for(const [key,who] of Object.entries(rules.seats||{}))flag(key,typeof kageOf==='function'&&kageOf(rules.home,y)?.c?.id===who); // who wears the hat this year
     for(const [key,expr] of Object.entries(rules.combine||{}))flag(key,testTags(expr));
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     const has=testTags;

@@ -1039,6 +1039,7 @@ function afterModalChoice(){
 /*__CRISIS-CRUSH__*/
 /*__CRISIS-PAIN__*/
 /*__CRISIS-DECOY__*/
+/*__CRISIS-CLAY__*/
 /*__CRISIS-KINKAKU__*/
 /*__CRISIS-SANNIN__*/
 /*__CRISIS-CLIFF__*/

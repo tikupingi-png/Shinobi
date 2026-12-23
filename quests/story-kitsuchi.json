@@ -1,787 +1,2622 @@
 {
-  "book": [
-    {
-      "key": "canon-kitsuchi",
-      "actorId": "char_kitsuchi",
-      "era": "war3",
-      "village": "village_iwa",
-      "from": 56,
-      "to": 60,
-      "name": "Kitsuchi",
-      "role": "Stone field commander",
-      "place": "Grass frontier",
-      "title": "The Stone Supply Line",
-      "principle": "Keep the supply route open.",
-      "chapters": [
-        [
-          "The Push into Grass",
-          "Ōnoki and Kitsuchi have ordered the advance on Kannabi. Kitsuchi asks you where the first Stone squads should stop.",
-          "Secure the mountain passes",
-          "March straight to the bridge approach",
-          "The supply column has a guarded road through the mountains.",
-          "The vanguard reaches the gorge before the supply column catches up."
-        ],
-        [
-          "A Thousand Shinobi",
-          "Kitsuchi studies the marching column from the ridge. A thousand shinobi depend on one crossing, and the rear of the column is still out of sight.",
-          "Hold the vanguard for the rear guard",
-          "Send the first supplies across",
-          "The squads close ranks, but the advance loses daylight.",
-          "The far bank gets its supplies. The escort is split across the gorge."
-        ],
-        [
-          "The Earth-Style Raid",
-          "Leaf shinobi contest the heights above the road. Kitsuchi takes the field and signals for your squad to move.",
-          "Join his Earth Release assault",
-          "Stay below to cover the column",
-          "The ridge shakes. You reach Kitsuchi as the Leaf line gives ground.",
-          "Your squad takes the brunt of the barrage. The column keeps moving."
-        ],
-        [
-          "The Yellow Flash",
-          "Word reaches the pass that Minato has broken through another Stone formation. Kitsuchi wants to know how much of the reserve you can spare.",
-          "Reinforce the threatened front",
-          "Keep the reserve at Kannabi",
-          "The front gains another squad. You take a second watch at the bridge.",
-          "The crossing stays guarded. A request for relief goes unanswered."
-        ],
-        [
-          "Behind Our Lines",
-          "Scouts report a Leaf team moving behind Iwa’s front. Kitsuchi draws a line between their last position and Kannabi Bridge.",
-          "Follow the Leaf team into Grass",
-          "Warn the bridge guard immediately",
-          "The tracks turn toward the gorge. You signal the change of course.",
-          "The bridge guard closes the approach, trapping the supply column on the road."
-        ],
-        [
-          "The Captive",
-          "Stone shinobi have taken Rin. The patrol expects her teammates to come for her. Kitsuchi asks how many defenders should leave the crossing.",
-          "Keep the guard at the bridge",
-          "Reinforce the patrol holding Rin",
-          "The patrol must hold alone. You hear fighting beyond the ridge.",
-          "The patrol gains an escort, but the bridge watch loses its relief."
-        ],
-        [
-          "The Rescue",
-          "The fighting around the captive draws more Stone shinobi off the road. Kitsuchi points to the gap opening beside the supply column.",
-          "Recall the pursuing squads",
-          "Cover the gap with your own squad",
-          "Some pursuers turn back. The Leaf team gains room to move.",
-          "You hold the road while the pursuit continues out of sight."
-        ],
-        [
-          "Twilight Crossing",
-          "The supply column reaches the approach at twilight. A Leaf attack stalls the vanguard, and Kitsuchi can no longer see the far bank.",
-          "Fight through to the vanguard",
-          "Turn the trailing column back",
-          "You reach the front rank as Earth Release volleys sweep the ridge.",
-          "The rear clears the approach. The vanguard is still pinned at the bridge."
-        ],
-        [
-          "The Gorge Falls Silent",
-          "A flash cuts through the gorge. The bridge guard stops answering. Kitsuchi must decide whether to risk the reserve before he knows if the crossing still stands.",
-          "Search for the bridge guard",
-          "Keep the reserve on the near bank",
-          "You bring back survivors from the approach. Their last signal was a warning to withdraw.",
-          "The reserve holds its ground. No supplies reach the far bank."
-        ],
-        [
-          "The Last Banner",
-          "Both armies stop as Kitsuchi steps between the lines to challenge the Leaf champion. He leaves you in command of the Stone column. Whatever happens in the duel, your orders will decide who stays.",
-          "Withdraw while the armies watch",
-          "Hold the approach until Kitsuchi returns",
-          "The column clears the gorge. You wait at the pass for news of the duel.",
-          "The Stone banner stays above the road. The column waits for the signal to move."
-        ]
+ "book": [
+  {
+   "theme": "A man who has held everything up all his life, and lives bent double under a ceiling that nobody has ever raised. Who tells him that he may let go?",
+   "bond": "From the only passer-by who asks whether he’s part of the stall to the one whose word he’d drop a mountain for.",
+   "beats": "A dumpling stall with a man for a post, a hill on two hands, a love letter of four words, a seal that falls through a whole village, a Kage on a string, nine decrees, an ironed shirt, a statue for three seconds, an old man on foot, the white bird.",
+   "key": "canon-kitsuchi",
+   "actorId": "char_kitsuchi",
+   "era": "war3",
+   "village": "village_iwa",
+   "from": 53,
+   "name": "Kitsuchi",
+   "role": "Ōnoki’s son, Kurotsuchi’s father",
+   "title": "Low Ceilings",
+   "place": "Iwagakure",
+   "principle": "Who catches the one who’s always at the bottom?",
+   "to": 72,
+   "minAge": 6,
+   "years": [
+    53,
+    54,
+    57,
+    61,
+    63,
+    65,
+    68,
+    69,
+    70,
+    72
+   ],
+   "ends": [
+    56,
+    59,
+    60,
+    62,
+    64,
+    67,
+    69,
+    70,
+    71,
+    72
+   ],
+   "eventId": "clay",
+   "chapters": [
+    [
+     "Part of the Stall",
+     "The market square",
+     "The awning isn’t resting on a post any more. It’s resting on a man."
+    ],
+    [
+     "Larch Hill",
+     "A supply tunnel",
+     "Forty people, one hill, and somebody holding it up."
+    ],
+    [
+     "The Slates Are Straight",
+     "A roof without a roof",
+     "He’s been working on one sentence since April."
+    ],
+    [
+     "Things That Fall",
+     "From the top of Iwa to the bottom",
+     "He catches everything. She’s only just begun."
+    ],
+    [
+     "The Prawn on the Ceiling",
+     "Ōnoki’s house",
+     "The most dangerous man in the Land of Earth is on a string."
+    ],
+    [
+     "Decree Number Nine",
+     "The Tsuchikage’s chair",
+     "She’s in office until sunset. Kneel."
+    ],
+    [
+     "Not Him",
+     "The bench outside the council",
+     "He’s ironed his shirt three times."
+    ],
+    [
+     "Hold Still",
+     "A shed full of clay",
+     "A boy who loves a bang wants to make a statue of a wall."
+    ],
+    [
+     "The Old Man on Foot",
+     "The path up Larch Hill",
+     "He could fly. He’s walking, and he’s holding his back."
+    ],
+    [
+     "The White Bird",
+     "Iwagakure",
+     "He’s got two hands. Tonight three things are falling."
+    ]
+   ],
+   "rules": {
+    "home": "village_iwa",
+    "fieldFrom": 99,
+    "finale": "clay",
+    "events": {
+     "night": "clay"
+    },
+    "cast": {
+     "onoki": "char_onoki_tsuchikage",
+     "kuro": "char_kurotsuchi",
+     "deidara": "char_deidara",
+     "aka": "char_akatsuchi"
+    },
+    "with": {
+     "1": "onoki",
+     "2": "onoki&seat&!nowar",
+     "3": "!spouse",
+     "4": "onoki&kuro",
+     "5": "onoki",
+     "6": "onoki&kuro&deidara&seat",
+     "7": "onoki&seat",
+     "8": "deidara&onoki",
+     "9": "onoki"
+    },
+    "seats": {
+     "seat": "char_onoki_tsuchikage"
+    },
+    "conditions": {
+     "child": {
+      "path": "rank",
+      "in": [
+       "child",
+       "student"
+      ]
+     },
+     "spouse": {
+      "path": "partner.charId",
+      "eq": "char_kitsuchi"
+     },
+     "nowar": {
+      "path": "wars.ww3.out",
+      "in": [
+       "prevented",
+       "peace",
+       "ended"
+      ]
+     },
+     "y66": {
+      "path": "$year",
+      "gte": 66
+     },
+     "y67": {
+      "path": "$year",
+      "gte": 67
+     },
+     "y70": {
+      "path": "$year",
+      "gte": 70
+     }
+    },
+    "combine": {},
+    "art": {},
+    "fatal": [],
+    "courtThrough": 60,
+    "adultGap": 10,
+    "homeOnly": true,
+    "lines": {
+     "hi1": [
+      [
+       "relative",
+       "It’s Kitsuchi. You’re family. He nods at you, carefully, because of the canvas."
       ],
-      "years": [
-        56,
-        56,
-        56,
-        58,
-        58,
-        59,
-        59,
-        59,
-        59,
-        59
+      [
+       "classmate|squadmate|friend|met",
+       "You know him. It’s Kitsuchi. He nods at you, carefully, because of the canvas."
       ],
-      "war": "ww3",
-      "targetAges": [[21, 23], [21, 23], [21, 23], [23, 25], [23, 25], [24, 25], [24, 25], [24, 25], [24, 25], [24, 25]],
-      "eventFrom": 5,
-      "authored": {
-        "1": [
-          {
-            "id": "story_opening",
-            "prompt": "Ōnoki and Kitsuchi have ordered the advance on Kannabi. Kitsuchi asks you where the first Stone squads should stop.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Scout two stopping points with Kitsuchi",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "March straight to the bridge approach",
-                "passText": "The vanguard reaches the gorge before the supply column catches up.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The ridge has room for a guard and the lower camp has room for the column. Only the ridge can see both sides arriving.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Place a signal post on the ridge",
-                "passText": "The first squad confirms arrival without halting the column.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Stop the column at the camp and send one runner",
-                "passText": "The rear keeps moving while the runner reports to the ridge.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_opening",
-            "prompt": "Kitsuchi studies the marching column from the ridge. A thousand shinobi depend on one crossing, and the rear of the column is still out of sight.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Count the rear platoons before the road turns",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Send the first supplies across",
-                "passText": "The far bank gets its supplies. The escort is split across the gorge.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Two supply parties have the same roster mark. Kitsuchi wants a count that cannot double them.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Read the counts back to each party",
-                "passText": "A duplicate disappears from the ledger.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                },
-                "flags": {
-                  "kitsuchi.verified_column": true
-                }
-              },
-              {
-                "id": "b",
-                "label": "Assign a rear officer to make the handoff",
-                "passText": "The column proceeds at the rear officer’s signal.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_opening",
-            "prompt": "Leaf shinobi contest the heights above the road. Kitsuchi takes the field and signals for your squad to move.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Check where Kitsuchi’s signal can be seen",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Stay below to cover the column",
-                "passText": "Your squad takes the brunt of the barrage. The column keeps moving.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The forward party is hidden from the supply road. The signal will reach the heights or the road unaided, but not both.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Relay it through a guard post",
-                "passText": "Both parties acknowledge the order before moving.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have the column hold while the forward team checks in",
-                "passText": "The road remains clear while the heights report back.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_opening",
-            "prompt": "Word reaches the pass that Minato has broken through another Stone formation. Kitsuchi wants to know how much of the reserve you can spare.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask who witnessed the Yellow Flash’s arrival",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Keep the reserve at Kannabi",
-                "passText": "The crossing stays guarded. A request for relief goes unanswered.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Two scouts describe different positions. Kitsuchi needs to decide whether the reserve should keep moving.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Keep the reserve behind the verified line",
-                "passText": "The reserve holds while a scout checks the gap.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Send a messenger to correct the old position",
-                "passText": "Command sees the disagreement and delays its order.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_opening",
-            "prompt": "Scouts report a Leaf team moving behind Iwa’s front. Kitsuchi draws a line between their last position and Kannabi Bridge.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Compare the scout reports with the supply ledger",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Warn the bridge guard immediately",
-                "passText": "The bridge guard closes the approach, trapping the supply column on the road.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "One sighting predates the last verified crossing by an hour. Kitsuchi has two areas to check with one relief squad.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Keep the relief squad on the supply route",
-                "passText": "The column gets a reliable escort while scouts check the sighting.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Request a fresh scout report before moving the squad",
-                "passText": "The scout confirms a new position before anyone is withdrawn.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_opening",
-            "prompt": "Stone shinobi have taken Rin. The patrol expects her teammates to come for her. Kitsuchi asks how many defenders should leave the crossing.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask who is responsible for Rin’s custody",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Reinforce the patrol holding Rin",
-                "passText": "The patrol gains an escort, but the bridge watch loses its relief.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The patrol has not named a relief team at the crossing. Kitsuchi asks you to leave a written custody record if he sends defenders away.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Leave the crossing guard in place and record the custody handoff",
-                "passText": "The guard stays on the road and command learns who holds the captive.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Put a courier in charge of the custody record",
-                "passText": "The courier delivers the report before the defenders change posts.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_opening",
-            "prompt": "The fighting around the captive draws more Stone shinobi off the road. Kitsuchi points to the gap opening beside the supply column.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Check which supply wagons still have a guard",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Cover the gap with your own squad",
-                "passText": "You hold the road while the pursuit continues out of sight.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The rear wagons are closer to the rescue fight than their own guard. The leading team can cover one position.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Move the wagons back from the split",
-                "passText": "The rear joins the main column before the guard moves.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask the leading team to wait for relief",
-                "passText": "The full column reaches the road together.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_crossing",
-            "prompt": "The vanguard stalls at the twilight crossing. Kitsuchi needs to know whether the rest of the column can safely follow.",
-            "choices": [
-              {
-                "id": "fight",
-                "label": "Engage the Leaf raiding party",
-                "nextScene": "story_reach",
-                "lossScene": "story_fall_back",
-                "battle": {
-                  "name": "Leaf raiding party",
-                  "rank": "A",
-                  "spar": false,
-                  "label": "Engage the Leaf raiding party",
-                  "win": "You hold your ground against Leaf raiding party.",
-                  "loss": "You fall back and regroup."
-                }
-              },
-              {
-                "id": "halt",
-                "label": "Halt the column and mark the last confirmed position",
-                "passText": "The main column keeps its route home while the scouts check the vanguard.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_reach",
-            "prompt": "The opposing patrol gives way. The vanguard can report from the far bank before the column commits.",
-            "choices": [
-              {
-                "id": "count",
-                "label": "Hold the column until the vanguard calls its count",
-                "passText": "Both banks report before moving the supplies.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                },
-                "flags": {
-                  "kitsuchi.crossing_count": true
-                }
-              },
-              {
-                "id": "resupply",
-                "label": "Move the medical wagons up first",
-                "passText": "The vanguard receives supplies and the rest of the wagons hold.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_fall_back",
-            "prompt": "The vanguard loses the approach. Kitsuchi needs the reserve to know where to regroup.",
-            "choices": [
-              {
-                "id": "send",
-                "label": "Send the fallback signal through the relief officer",
-                "passText": "The reserve reaches the rendezvous without committing to the far bank.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_opening",
-            "prompt": "A flash cuts through the gorge. The bridge guard stops answering. Kitsuchi must decide whether to risk the reserve before he knows if the crossing still stands.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Check which signals the far bank can still answer",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "perception",
-                  "dc": 24
-                },
-                "failScene": "story_uncertain",
-                "passText": "You confirm which scheduled bridge signal failed.",
-                "failText": "The far bank is out of sight and two commands arrive under the reserve’s name. Kitsuchi needs the correct recipient verified."
-              },
-              {
-                "id": "b",
-                "label": "Keep the reserve on the near bank",
-                "passText": "The reserve holds its ground. No supplies reach the far bank.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A scout brings back a broken roster board. You know only that the last scheduled contact did not answer.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Send a witness to confirm the bridge’s condition",
-                "passText": "The witness’s report decides which routes the column can use.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Withdraw the reserve before confirming the crossing",
-                "passText": "The reserve returns on the known road and the crossing stays unconfirmed.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_uncertain",
-            "prompt": "The far bank is out of sight and two commands arrive under the reserve’s name. Kitsuchi needs the correct recipient verified.",
-            "choices": [
-              {
-                "id": "safe_first",
-                "label": "Hold the reserve and get the command office to countersign",
-                "passText": "Command corrects one recipient before the reserve moves.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "safe_second",
-                "label": "Send a relay to report the bridge as unverified",
-                "passText": "The column keeps a marked withdrawal route while the scouts check.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_opening",
-            "prompt": "Both armies stop as Kitsuchi steps between the lines to challenge the Leaf champion. He leaves you in command of the Stone column. Whatever happens in the duel, your orders will decide who stays.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Call the roster before accepting command",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Hold the approach until Kitsuchi returns",
-                "passText": "The Stone banner stays above the road. The column waits for the signal to move.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "kitsuchi.verified_column"
-                },
-                "set": {
-                  "prompt": "You have the checked roster from the advance. Kitsuchi asks you to call each party by its route as he prepares to leave his post.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Hand the verified roster to the reserve and confirm the groups",
-                      "passText": "Every counted party gets a designated rally point before Kitsuchi leaves.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_kitsuchi": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Call the roster before accepting command",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Hold the approach until Kitsuchi returns",
-                      "passText": "The Stone banner stays above the road. The column waits for the signal to move.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_kitsuchi": 3
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Kitsuchi has stepped out to face the opposing champion. Some squads want to follow. Others need a route home.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Order the column to withdraw in counted groups",
-                "passText": "Kitsuchi returns to an organized column and a complete roster.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kitsuchi": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Hold at the agreed rendezvous until both leaders return",
-                "passText": "The column keeps its position without crossing into the duel.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kitsuchi": 3
-                }
-              }
-            ]
-          }
+      [
+       "authority",
+       "He sees who you are and tries to bow. Forty bowls of soup go dark under the canvas. He stops bowing."
+      ],
+      [
+       "",
+       "You’ve never seen him before. He nods at you, carefully, because of the canvas."
+      ]
+     ],
+     "speech": [
+      [
+       "seat",
+       "Up in the air the Tsuchikage has got to the good part. “The will of stone!” he’s calling. “And there, beside the platform, stands my own son, who embodies it!”"
+      ],
+      [
+       "",
+       "Up in the air old Ōnoki has got to the good part. “The will of stone!” he’s calling. “And there, beside the platform, stands my own son, who embodies it!”"
+      ]
+     ],
+     "role2": [
+      [
+       "child",
+       "You’re here because the Academy classes carry the water. That’s what the war’s come to."
+      ],
+      [
+       "",
+       "You were only supposed to take a crate of rice to the pass."
+      ]
+     ],
+     "hi2": [
+      [
+       "relative|friend",
+       "You’d know that voice anywhere."
+      ],
+      [
+       "met",
+       "You know that voice."
+      ],
+      [
+       "",
+       "You don’t know the voice. You’re glad that it’s there."
+      ]
+     ],
+     "hi3": [
+      [
+       "relative",
+       "“You’re family,” says Kitsuchi, relieved. “You won’t laugh.”"
+      ],
+      [
+       "friend|met|classmate|squadmate",
+       "“It’s you,” says Kitsuchi, relieved. “You won’t laugh.”"
+      ],
+      [
+       "",
+       "“You’ve got a kind face,” says the ladder. He’s called Kitsuchi. You’ve never spoken to him before. “You won’t laugh, will you?”"
+      ]
+     ],
+     "last3": [
+      [
+       "ducks",
+       "“You’re ducking,” you say. “There’s only sky up there.” “I know,” says Kitsuchi. “But you never know.”"
+      ],
+      [
+       "",
+       "He’s got his head pulled in, although there’s only sky up there."
+      ]
+     ],
+     "hi4": [
+      [
+       "relative",
+       "You’re family, so you’ve been given the chair next to the baby. It’s the dangerous one."
+      ],
+      [
+       "authority",
+       "You’re the Tsuchikage, and this is your peace. The old man has only asked to be allowed to make the speech. You’ve been given the chair next to the baby all the same. It’s the dangerous one."
+      ],
+      [
+       "friend|met",
+       "Kitsuchi has asked you to come. You’ve got the chair next to the baby. It’s the dangerous one."
+      ],
+      [
+       "",
+       "You were only bringing the ink. Somebody pushed you on to the chair next to the baby. It’s the dangerous one. The big man beside her nods at you. “Kitsuchi,” he says. “That’s Kurotsuchi. Mind your cup.”"
+      ]
+     ],
+     "mum": [
+      [
+       "spouse",
+       "“She gets that from YOU,” he says to you."
+      ],
+      [
+       "",
+       "“Her mother’s on a roof,” he says. “She’s got nothing to throw up there. I hope.”"
+      ]
+     ],
+     "mokuknows": [
+      [
+       "moku|dumpling|awninghold",
+       "“You’re the one from the awning!” She gives you a dumpling before you can say a word. “And?”"
+      ],
+      [
+       "",
+       "“And who are you?” She gives you a dumpling before you can answer. “And?”"
+      ]
+     ],
+     "hi5": [
+      [
+       "authority",
+       "“Lord Tsuchikage,” whispers Kitsuchi. He means you. “It’s my father. He’s got the envoy from the rice office coming tonight, he’s always done the rice, he won’t let anybody else have it. And now he’s stuck.”"
+      ],
+      [
+       "relative",
+       "“You’re family,” whispers Kitsuchi. “You’ve got to help. He’s stuck.”"
+      ],
+      [
+       "friend|met",
+       "“It’s you. Good,” whispers Kitsuchi. “He’s stuck.”"
+      ],
+      [
+       "",
+       "“I don’t know you,” whispers the big man in the doorway. “That’s good. Then you won’t have told anybody yet. I’m Kitsuchi. Can you keep a secret? He’s stuck.”"
+      ]
+     ],
+     "reason5": [
+      [
+       "authority",
+       "“If she sees that, she’ll say he’s too old, and she’ll do the rice with somebody who can’t do sums.”"
+      ],
+      [
+       "",
+       "“If she sees that, she’ll tell the lord of the land that Iwa’s got a Tsuchikage who can’t get off his own ceiling.”"
+      ]
+     ],
+     "larchline": [
+      [
+       "heard|sheep|folded|shielded|shouldhave",
+       "You think of a meadow, squashed flat. Then somebody knocks, and you forget it again."
+      ],
+      [
+       "",
+       "“What larch?” you ask. “There isn’t any larch,” snaps Ōnoki. Somebody knocks."
+      ]
+     ],
+     "hi6": [
+      [
+       "relative",
+       "“You’re family,” she says. “That doesn’t help you. Kneel.”"
+      ],
+      [
+       "friend|met",
+       "“I know you,” she says. “You’re Dad’s friend. Kneel.”"
+      ],
+      [
+       "",
+       "“I don’t know you,” she says. “Kneel.”"
+      ]
+     ],
+     "age6": [
+      [
+       "y67",
+       "six"
+      ],
+      [
+       "y66",
+       "five"
+      ],
+      [
+       "",
+       "four"
+      ]
+     ],
+     "job6": [
+      [
+       "child",
+       "“You’re small,” she says approvingly. “You can be a general.”"
+      ],
+      [
+       "",
+       "“You’re too big for a general,” she says. “You can be my legs.”"
+      ]
+     ],
+     "aka6": [
+      [
+       "aka",
+       "A round boy’s sitting next to it, eating. That’s Akatsuchi. He’s the Minister of Lunch."
+      ],
+      [
+       "",
+       "The Ministry of Lunch is vacant."
+      ]
+     ],
+     "hi7": [
+      [
+       "relative|friend|met",
+       "“Sit down,” he says. “If you can find a corner.”"
+      ],
+      [
+       "",
+       "“Sit down, if you can find a corner,” he says, although you don’t know each other. “I’m Kitsuchi. I’m waiting too.”"
+      ]
+     ],
+     "tallseen": [
+      [
+       "sawtall",
+       "“I saw him once, on the well,” she says. “Standing up. I had a turnip in my hand. I SALUTED, dear. With the turnip.”"
+      ],
+      [
+       "",
+       "“They say he once stood up straight in the square,” she says. “I missed it. I had my nose in the turnips.”"
+      ]
+     ],
+     "asked7": [
+      [
+       "noanswer|furniture",
+       "So there it is, the answer to a question that a little girl once asked from a very big chair."
+      ],
+      [
+       "",
+       "So that’s what he was waiting for."
+      ]
+     ],
+     "child7": [
+      [
+       "child",
+       "“You’re small,” he says. “Stand over there. Splinters.” So you stand over there and hand him the stones that you can lift."
+      ],
+      [
+       "",
+       "He doesn’t send you away."
+      ]
+     ],
+     "hi8": [
+      [
+       "relative|friend|met",
+       "Kitsuchi’s been standing there for two hours, on a crate. He’s glad to see you. You can tell by his eyebrows. He’s not allowed to move the rest."
+      ],
+      [
+       "",
+       "A very big man’s standing there on a crate, for two hours by now. “Kitsuchi,” he says through his teeth. “Pleased to meet you. I’m not allowed to move.”"
+      ]
+     ],
+     "dei8": [
+      [
+       "hop",
+       "He knows you. You’re the one who asked about the hopping. He pulls up a bucket for you to sit on, and he doesn’t do that for anybody."
+      ],
+      [
+       "kneltback|defied|bedtime",
+       "He knows you from the day of the decrees. “You can stay,” he says. “But don’t cough, hm.”"
+      ],
+      [
+       "",
+       "“Who’s THAT?” says the boy. “Never mind. Sit. Don’t cough, hm.”"
+      ]
+     ],
+     "age8": [
+      [
+       "y70",
+       "eleven"
+      ],
+      [
+       "",
+       "ten"
+      ]
+     ],
+     "hi9": [
+      [
+       "authority",
+       "“Lord Tsuchikage.” Kitsuchi’s standing at the bottom of the path with a lamp. He tries to bow and stand in the light at the same time. “It isn’t anything official. It’s only my father.”"
+      ],
+      [
+       "relative|friend|met",
+       "Kitsuchi’s standing at the bottom of the path with a lamp. He isn’t surprised to see you. He looks as if he’d been hoping for it."
+      ],
+      [
+       "",
+       "A big man’s standing at the bottom of the path with a lamp. “Good evening,” he says. “I’m Kitsuchi. You wouldn’t happen to be going up there, would you?”"
+      ]
+     ],
+     "know9": [
+      [
+       "sheep|folded|shielded|shouldhave",
+       "You know this hill. You’ve been underneath it."
+      ],
+      [
+       "",
+       "They say the hill fell in once, in the war, with forty people inside it. This is the man who held it up."
+      ]
+     ],
+     "larch9": [
+      [
+       "heard",
+       "A meadow, squashed flat. Something that scraped and sighed up there like an old bed. A sheep doesn’t mutter."
+      ],
+      [
+       "sheep|folded|shielded|shouldhave",
+       "“It’s got lighter,” he’d said. “It’s as if somebody had picked up the other end.”"
+      ],
+      [
+       "",
+       "They say that the man down there with the lamp held it up for a whole night. And that at midnight it got lighter. He tells everybody that. He’s never understood it."
+      ]
+     ],
+     "slip9": [
+      [
+       "readslip|liedslip|pocket",
+       "“I’d sent him a slip of paper,” he says. “One word.” “I know,” you say. “I’ve had it in my hand.”"
+      ],
+      [
+       "",
+       "“I’d sent him a slip of paper,” he says. “One word: hold. That was the right order.”"
+      ]
+     ],
+     "back9": [
+      [
+       "damp",
+       "So that’s the damp from the larch. That’s eight hours on wet grass."
+      ],
+      [
+       "",
+       "“My back,” he adds. “Since you’re wondering. Wet grass. I couldn’t get up in the morning.”"
+      ]
+     ]
+    }
+   },
+   "authored": {
+    "1": [
+     {
+      "id": "story_awning",
+      "prompt": "It’s market day in Iwa, and everybody’s looking up. A very small old man is floating over the square and making a speech about stone.\n\nYou’re looking down, because you’re hungry. So you’re the only one who notices that the awning over Granny Moku’s dumpling stall isn’t resting on a post any more.\n\nIt’s resting on a man. He’s young, he’s about as big as a cupboard, and he’s holding the whole thing up with one hand. Somebody has hung three shopping bags on his elbow.\n\n{hi1}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Excuse me. Are you part of the stall?”",
+        "passText": "He thinks about it. He seems to be somebody who thinks about things. “Since half past eight,” he says.",
+        "bond": 5,
+        "nextScene": "why",
+        "keep": [
+         "stallman"
         ]
-      }
-    }
-  ],
-  "fights": {
-    "canon-kitsuchi-8": {
-      "name": "Leaf raiding party",
-      "rank": "A",
-      "spar": false,
-      "label": "Engage the Leaf raiding party",
-      "win": "You hold your ground against Leaf raiding party.",
-      "loss": "You fall back and regroup."
-    }
+       },
+       {
+        "id": "c1",
+        "label": "Hang your bag on his other elbow.",
+        "passText": "He moves the elbow out a bit, so that it doesn’t slip off. That makes you feel so ashamed that you take it down again.",
+        "bond": 5,
+        "nextScene": "why",
+        "keep": [
+         "bag"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Crawl under the counter and look for the post.",
+        "passText": "It’s there. It’s snapped clean through. There’s a cat asleep on one half and a small boy fishing with the other.",
+        "bond": 4,
+        "nextScene": "post"
+       }
+      ]
+     },
+     {
+      "id": "why",
+      "prompt": "“The post broke,” he says. “I was just walking past.”\n\nIt’s nearly noon.\n\n“I was going to tell somebody,” he says. “But she had customers. And then there was a queue.” He looks over the heads of forty people, all eating soup in the shade. “Now it would be rude.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold a dumpling up to his mouth.",
+        "passText": "He looks at it for a while, as if nobody had ever thought of that. Then he eats it in one go. His eyes go damp. “Leek,” he says. “I’ve been smelling them for three and a half hours.”",
+        "bond": 8,
+        "nextScene": "up",
+        "keep": [
+         "dumpling"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why don’t you just let go?”",
+        "passText": "“Yes,” he says politely. He looks at the forty people again. “Which of them should I tell first?”",
+        "bond": 6,
+        "nextScene": "up",
+        "keep": [
+         "letgo"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Doesn’t your arm hurt?”",
+        "passText": "“That one stopped at ten o’clock,” he says. “This one’s a new one.”",
+        "bond": 5,
+        "nextScene": "up"
+       }
+      ]
+     },
+     {
+      "id": "post",
+      "prompt": "The boy won’t give his half back. He’s got a bite, he says.\n\nFrom down here you can see the big man’s shoes. They’ve left two dents in the paving. A line of ants has already started to walk round them, as if they’d always been there.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Swap your lunch for the stick.",
+        "passText": "The boy looks into your bag, and then at you, with pity. It’s a bad swap, and it isn’t you who’s made it. But now you’ve got half a post.",
+        "bond": 4,
+        "nextScene": "why",
+        "keep": [
+         "stick"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Tie the cat’s half to your belt and leave the cat on it.",
+        "passText": "She opens one eye. She’s coming with you, she decides, for the time being.",
+        "bond": 6,
+        "nextScene": "why",
+        "keep": [
+         "cat"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Knock on his shin. “Can you hold out?”",
+        "passText": "“I think so,” says a deep voice from above. “It isn’t heavy. It’s only long.”",
+        "bond": 5,
+        "nextScene": "why"
+       }
+      ]
+     },
+     {
+      "id": "up",
+      "prompt": "{speech}\n\nEverybody cheers. Everybody looks at the platform. There’s nobody standing beside it.\n\n“That’s you,” you say slowly.\n\n“Yes,” says Kitsuchi. “I’m late.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Run! I’ll hold it!”",
+        "passText": "You take over. It’s like catching a wet cow. But it stays up, and he’s off, and the crowd makes way for him like water for a barge.",
+        "bond": 7,
+        "nextScene": "land",
+        "keep": [
+         "awninghold"
+        ],
+        "check": {
+         "stat": "strength",
+         "dc": 20
+        },
+        "failScene": "canvas",
+        "failText": "You take over. For about four seconds you’re a post. Then everything goes dark, and it smells of leek."
+       },
+       {
+        "id": "c1",
+        "label": "Shout: “HE’S HERE! HE’S HOLDING UP THE DUMPLINGS!”",
+        "passText": "Four hundred heads turn round. It gets so quiet that you can hear the soup. He’s gone red right down to his collar. In the air the old man has lost his place.",
+        "bond": 5,
+        "nextScene": "land",
+        "keep": [
+         "shouted"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Say nothing, and take the shopping bags off his arm.",
+        "passText": "One, two, three. He breathes out. “Thank you,” he says. “The one with the turnips was the worst.” He doesn’t try to get to the platform. Neither of you mentions it.",
+        "bond": 7,
+        "nextScene": "land",
+        "keep": [
+         "turnips"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "canvas",
+      "prompt": "Forty people are sitting under the canvas in the dark. Nobody’s hurt. Somebody has got an elbow in his soup.\n\nThen it gets light again in the middle. He’s come back. He’s holding it up from the inside now, with his head, and he looks like a tent with a face.\n\n“Please go on eating,” says Kitsuchi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go on eating.",
+        "passText": "So everybody does. It turns into rather a good lunch. An old stonecutter starts telling a story about a ghost, because of the light. When you all crawl out, half of them have made friends.",
+        "bond": 6,
+        "nextScene": "land",
+        "keep": [
+         "tent"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It slipped.”",
+        "passText": "“It always does, the first time,” he says. He sounds as if he’s been the post under all sorts of things.",
+        "bond": 5,
+        "nextScene": "land"
+       }
+      ]
+     },
+     {
+      "id": "land",
+      "prompt": "The old man comes down to have a look.\n\nHe’s Ōnoki, and standing up he’d reach to your belt. So he doesn’t stand. He floats. He floats in front of Granny Moku until he can look her in the eye. He floats in front of you. He even floats in front of the milk cart, and looks the donkey in the eye.\n\nThen he comes to his son, and there he lands. He stands on the paving in his little boots and talks to a belt buckle.\n\n“You’re late.”\n\n“The post broke.”\n\n“There are carpenters,” says Ōnoki. And off he flies.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He looked the DONKEY in the eye.”",
+        "passText": "Kitsuchi watches the small figure getting smaller. “He thinks a lot of that donkey,” he says at last. It isn’t a joke. You’d been hoping that it was one.",
+        "bond": 8,
+        "nextScene": "arch",
+        "keep": [
+         "donkey"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He could have said thank you.”",
+        "passText": "“To whom?” asks Kitsuchi, honestly puzzled. “It was only an awning.”",
+        "bond": 5,
+        "nextScene": "arch"
+       },
+       {
+        "id": "c2",
+        "label": "Tell Granny Moku how long he’s been standing there.",
+        "passText": "“SINCE HALF PAST EIGHT?” She hits him with the ladle. Then she starts to cry, and gives him eleven dumplings, and tells him that he’ll never pay for another one as long as she lives. She keeps her word, too.",
+        "bond": 7,
+        "nextScene": "arch",
+        "keep": [
+         "moku"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "arch",
+      "prompt": "In the evening the two of you walk up the steps together. You’re going the same way for a bit.\n\nThe gate to the upper terraces is an arch as high as three men. An ox cart could go through it with a second ox cart on top. Kitsuchi bends his neck and ducks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Why are you ducking?”",
+        "passText": "He stops. He looks up at the arch. He looks for quite a long time. “Am I?” says Kitsuchi.",
+        "bond": 9,
+        "keep": [
+         "ducks"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Duck as well.",
+        "passText": "You go through bent double, side by side, under two yards of empty air. A guard salutes, a bit uncertainly. From then on, whenever you meet him, you see it: doors, branches, clouds. He ducks.",
+        "bond": 8,
+        "keep": [
+         "ducks"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“Same time tomorrow?”",
+        "passText": "“She’s got a new post,” he says. You wait. It takes a moment, but then something happens in that big face, like a cart starting to move. “But I could be hungry,” says Kitsuchi.",
+        "bond": 9,
+        "keep": [
+         "lunch"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_dark",
+      "prompt": "When it’s quiet again, you can’t see your own hand.\n\n{role2} The supply tunnel goes right under Larch Hill. A minute ago somebody blew it up, at both ends. Someone’s coughing. Someone’s calling for his mother, very politely.\n\n“Is anybody hurt?” asks a deep, slow voice. “One after the other, please. I’ve got time.”\n\n{hi2} Then somebody strikes a match.\n\nIt’s Kitsuchi. He’s standing in the middle with both arms up, and the hill is lying on his hands.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold the match up to the ceiling.",
+        "passText": "There are cracks as wide as your arm, running from one end to the other. They all meet above him. There’s nothing else holding it. There’s only him. You blow out the match, so that the others don’t see.",
+        "bond": 6,
+        "nextScene": "larch",
+        "keep": [
+         "match"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“How long can you do that?”",
+        "passText": "“I don’t know,” he says. “I’ve never done it before.” Forty people hold their breath. “It’s going quite well,” he adds, because he’s noticed.",
+        "bond": 5,
+        "nextScene": "larch"
+       },
+       {
+        "id": "c2",
+        "label": "Wipe the sweat out of his eyes.",
+        "passText": "“Thank you,” he says. “It was running into the left one.” That’s all. But after that he looks for you whenever there’s a light.",
+        "bond": 8,
+        "nextScene": "larch",
+        "keep": [
+         "sweat"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "larch",
+      "prompt": "The first hour. Somebody’s sharing out water. Somebody’s praying. The hill creaks.\n\n“I know this one,” says Kitsuchi into the dark. “I used to come here when I was small. There’s a meadow on top. There’s one larch. She’s standing on my left shoulder.” He listens. “And there are sheep. One of them’s walking across me at the moment.”\n\nSomeone laughs. It’s the first time.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s the sheep doing?”",
+        "passText": "“She’s stopped,” he reports. “She’s eating.” He goes on reporting. By the third hour the sheep has got a name, and enemies.",
+        "bond": 7,
+        "nextScene": "dig",
+        "keep": [
+         "sheep"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Is it heavy?”",
+        "passText": "He’s silent for so long that you’re sorry you asked. “It’s a very nice hill,” says Kitsuchi.",
+        "bond": 6,
+        "nextScene": "dig"
+       },
+       {
+        "id": "c2",
+        "label": "Feel along the wall for a draught.",
+        "passText": "There. It’s as thin as a thread, and it smells of snow. You start to scrape with a rice spoon.",
+        "bond": 5,
+        "nextScene": "dig",
+        "keep": [
+         "spoon"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dig",
+      "prompt": "By the evening there’s a hole. It’s as wide as an arm, and as long as three.\n\nThere’s a voice on the other side. A messenger. He can’t dig, he says, or the whole slope will come down. But he’s got an order from the Tsuchikage. He pushes it through on the end of a stick.\n\nIt gets stuck half-way.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Work it loose with two fingers.",
+        "passText": "You’ve got it. It’s a tiny strip of paper, folded once.",
+        "bond": 5,
+        "nextScene": "slip",
+        "check": {
+         "stat": "chakra_control",
+         "dc": 18
+        },
+        "failScene": "stuck",
+        "failText": "Your arm’s in up to the shoulder. The paper’s in your hand. Your hand isn’t coming out again."
+       },
+       {
+        "id": "c1",
+        "label": "Send the smallest one in.",
+        "passText": "She’s eight, and she’s been carrying water since dawn. She goes in like an eel. “It’s not much of a letter,” she says when she comes back.",
+        "bond": 6,
+        "nextScene": "slip",
+        "keep": [
+         "eel"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stuck",
+      "prompt": "There you are, with one arm in a hill.\n\n“That makes two of us,” says Kitsuchi from behind you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Laugh until your arm comes out.",
+        "passText": "It really does help. You go soft all over, and out it comes, with the paper, and half a yard of skin missing.",
+        "bond": 7,
+        "nextScene": "slip",
+        "keep": [
+         "laughed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Ask him to breathe in.",
+        "passText": "He breathes in. The hill goes up by the width of a finger. You didn’t know that anybody could do that. By the sound of it, he didn’t either.",
+        "bond": 7,
+        "nextScene": "slip",
+        "keep": [
+         "breathed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "slip",
+      "prompt": "There’s one word on it. You’d know that small, spiky writing from every wall in the village.\n\nHOLD.\n\nThat’s all. It doesn’t say how long. It doesn’t say: we’re coming.\n\n“What’s he written?” asks Kitsuchi. Forty faces turn to you in the dark. You can hear them turning.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Read it out as it is.",
+        "passText": "Nobody speaks. “Well,” says Kitsuchi after a while. “I was going to do that anyway.” His voice is just as usual. You’re the only one close enough to see his face.",
+        "bond": 7,
+        "nextScene": "midnight",
+        "keep": [
+         "readslip"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He says: hold on, I’m coming.”",
+        "passText": "A sigh goes through the tunnel. Somebody starts to cry with relief. Kitsuchi doesn’t say anything. He knows how his father writes. “Thank you,” he says, very quietly, when the others are asleep.",
+        "bond": 8,
+        "nextScene": "midnight",
+        "keep": [
+         "liedslip"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Put it in his breast pocket without a word.",
+        "passText": "He asks you what it says. “It’s for you,” you say. “Read it when you’ve got a hand free.” He thinks about that. “That’s the best kind of letter,” he says.",
+        "bond": 7,
+        "nextScene": "midnight",
+        "keep": [
+         "pocket"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "midnight",
+      "prompt": "Towards midnight his knees begin to shake. You can hear it: it’s the gravel. Nobody’s asking about the sheep any more.\n\nAnd then it stops.\n\n“Oh,” says Kitsuchi.\n\n“What?”\n\n“It’s got lighter.”\n\n“The tunnel?”\n\n“The hill,” he says. He sounds quite confused. “It’s as if somebody had picked up the other end.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put your ear to the rock.",
+        "passText": "You hear your own blood. And then, a long way up, something else: a scraping and a sigh, like an old bed when somebody’s turning over. You think: the sheep. But it isn’t a sheep. A sheep doesn’t mutter.",
+        "bond": 7,
+        "nextScene": "out",
+        "keep": [
+         "heard"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“That’s called getting your second wind.”",
+        "passText": "“Is it?” he says. “It’s very good.” He holds out till morning with a face like somebody who’s been given a present by mistake and is waiting for it to be fetched back.",
+        "bond": 6,
+        "nextScene": "out",
+        "keep": [
+         "secondwind"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Don’t think about it. Just take it.”",
+        "passText": "He takes it. He even sleeps for a bit, standing up, with a hill in his arms. You stay awake so that somebody is.",
+        "bond": 7,
+        "nextScene": "out",
+        "keep": [
+         "watched"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "out",
+      "prompt": "At dawn the hole’s big enough. They crawl out one by one into the snow. The little one goes first, and the man who called for his mother goes last.\n\nThere’s only you left, and him.\n\n“You next,” says Kitsuchi. “When I let go, I’ll have to be quick. I’m not very quick.” And after a moment, uneasily: “It’s getting heavy again.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Tie the mule rope round his middle and pull from outside.",
+        "passText": "Thirty-nine people pull with you. He comes out of the hill like a cork, and the whole tunnel comes down behind him with a sigh, and he’s sitting in the snow with one shoe on.",
+        "bond": 8,
+        "nextScene": "morning",
+        "keep": [
+         "cork"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“We’ll go together. On three.”",
+        "passText": "“On three, or after three?” It’s a good question. You never get to the answer, because it’s started already. You both fly the last bit.",
+        "bond": 9,
+        "nextScene": "morning",
+        "keep": [
+         "three"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tell him exactly where to put his feet.",
+        "passText": "“Left. Left. Duck.” He’s good at ducking. He gets out with a hand’s width to spare, and then he turns round and says thank you to the hill.",
+        "bond": 7,
+        "nextScene": "morning",
+        "keep": [
+         "feet"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "morning",
+      "prompt": "Where there was a hill, there’s a hollow. The larch is lying on her side in the snow. Up there the grass is squashed flat, in one spot, as if something had been lying on it. The sheep are standing round it, looking offended.\n\nThe messenger’s back. The pass has been lost, he says. Two hundred men. There were no orders after midnight. He’s got no idea why. He doesn’t look at anybody.\n\nKitsuchi can’t get his arms down. They’ve stayed up there by themselves. He’s looking along the road for somebody small.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Fold his arms down for him, one after the other.",
+        "passText": "It takes a quarter of an hour. He lets you do it like a child being undressed. “He’ll have been needed at the pass,” he says. “It was the right order.” He says it several times on the way home. He’s still got that slip of paper today.",
+        "bond": 10,
+        "keep": [
+         "folded"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“He should have come.”",
+        "passText": "“There were two hundred of them there,” he says, “and only forty of us.” He’s done the sum, all night long. It’s a perfectly correct sum. You’ve never hated a sum so much.",
+        "bond": 8,
+        "keep": [
+         "shouldhave"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“Forty people are alive because of you.”",
+        "passText": "“And a mule,” says Kitsuchi. Then he sits down on the fallen larch, with his arms in the air, and shakes, and forty people stand round him, close together, so that nobody can see it from the road.",
+        "bond": 9,
+        "keep": [
+         "shielded"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_ladder",
+      "prompt": "It’s Roof Day. Once a year, before the snow comes, a whole street in Iwa gives one house a new roof. You start at sunrise and you’ve got to be done by sunset. If you aren’t, it’s bad luck, and also it snows into the soup.\n\nYou’re carrying slates. The scaffolding is a plank with six people on it. Under the plank, instead of a trestle, stands a man.\n\n{hi3}\n\nHe looks up through the crack. On the ridge sits a young woman with a pencil behind her ear, swearing at a chimney.\n\n“That’s Hisa,” says Kitsuchi. “I’ve got to tell her something. But I can’t get away.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’m going up anyway. Shall I take it with me?”",
+        "passText": "He goes pale. Then he nods, like a man handing over his purse. “It’s got to be exactly right,” he says. “I’ve been working on it since April.”",
+        "bond": 7,
+        "nextScene": "sentence",
+        "keep": [
+         "courier"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Just shout.”",
+        "passText": "He takes a breath. The whole street looks at him. “IT’S A NICE CHIMNEY,” shouts Kitsuchi. Then he wants to die, but he’s got six people on his head.",
+        "bond": 6,
+        "nextScene": "sentence",
+        "keep": [
+         "chimney"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Since April? It’s November.”",
+        "passText": "“It was longer in April,” he says.",
+        "bond": 6,
+        "nextScene": "sentence"
+       }
+      ]
+     },
+     {
+      "id": "sentence",
+      "prompt": "He’s learnt it by heart. He says it with his eyes shut.\n\n“The slates are straight.”\n\nYou wait. That’s it. There isn’t any more.\n\n“Is it too much?” asks Kitsuchi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“No. No, that’s… I’ll tell her.”",
+        "passText": "You climb up with eight slates and four words. The four words are heavier.",
+        "bond": 6,
+        "nextScene": "ridge",
+        "keep": [
+         "exact"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And what do you REALLY want to say?”",
+        "passText": "It takes three slates and a cloud. “When I’m holding something up, I’m never afraid that it’ll fall on me,” he says. “Since I’ve known her, I’m afraid all the time. That SHE’LL fall.” He opens his eyes. “But you can’t say that to anybody.”",
+        "bond": 9,
+        "nextScene": "ridge",
+        "keep": [
+         "afraid"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“I’ll make it a bit nicer for you.”",
+        "passText": "“But it IS nice,” he says, worried.",
+        "bond": 4,
+        "nextScene": "ridge",
+        "keep": [
+         "nicer"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ridge",
+      "prompt": "Up on the ridge there’s a wind. Hisa has got four nails in her mouth. She’s small and quick, and she’s looking at your slates as if they owed her money.\n\n“What does he want?” she says round the nails. “He’s been looking up through that crack since seven o’clock.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He says the slates are straight.”",
+        "passText": "“Of COURSE they’re straight!” She spits out a nail. “What does he think they are?” Then she looks at the slates. Then she looks down through the crack, for longer than you need for slates. “They ARE straight,” she says. “Nobody ever notices.”",
+        "bond": 7,
+        "nextScene": "reply",
+        "keep": [
+         "said4"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He says that you’re the loveliest roofer in the Land of Earth.”",
+        "passText": "She laughs so loudly that a pigeon falls off the chimney. “He did not. That’s nine words. I’ve known him for two years, and I’ve had six.” But her ears have gone red.",
+        "bond": 5,
+        "nextScene": "reply",
+        "keep": [
+         "made"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He’s afraid that you’ll fall.”",
+        "passText": "She stops chewing on the nail. She’s been walking about on roofs since she was five, and everybody’s always said: hurry up. “Tell him,” she says, and then she can’t think of anything either. It’s catching.",
+        "bond": 9,
+        "nextScene": "reply",
+        "keep": [
+         "told3"
+        ],
+        "if": "afraid"
+       }
+      ]
+     },
+     {
+      "id": "reply",
+      "prompt": "“I’ve got a message for him too,” she says in the end. “Tell him he’s crooked.”\n\n“Crooked?”\n\n“He stands crooked. He always pulls his head in, look at him, like a tortoise in the rain. And then the plank’s crooked, and then I am.” She’s got the pencil out and is drawing on the slate: a man like a tower, quite straight. She rubs it out with her sleeve before you’ve had a proper look. “A man like that,” mutters Hisa. “And he goes about apologising to the sky.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take it down to him word for word.",
+        "passText": "“Crooked,” he repeats. He tries it. He pushes his head up by about an inch. Six people on the plank go “whoa”. {last3}",
+        "bond": 7,
+        "nextScene": "snow",
+        "keep": [
+         "crooked"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“She likes you.”",
+        "passText": "“What did she say?” “That you’re like a tortoise in the rain.” He thinks it over for a long time. “They live to be very old,” says Kitsuchi happily.",
+        "bond": 8,
+        "nextScene": "snow",
+        "keep": [
+         "tortoise"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "snow",
+      "prompt": "At four o’clock the first flake comes. There are thirty slates to go, and it’s an hour till sunset. Everyone’s running.\n\nHisa’s running too, along the ridge, with an armful of slates. It’s wet up there.\n\nYou hear it before you see it: a scrape, and a very small word. She’s hanging from the gutter by one hand, three storeys up. Kitsuchi’s standing directly underneath. All he’d have to do is stretch out his arms.\n\nBut his arms have got six people on them.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run along the plank and grab her.",
+        "passText": "You’ve got a wrist. You’ve got a belt. You’re lying on your stomach in the snow, and she’s swearing like a quarryman, so she’s all right.",
+        "bond": 8,
+        "nextScene": "sunset",
+        "keep": [
+         "caughther"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 22
+        },
+        "failScene": "gutter",
+        "failText": "You’re too late by a yard. The gutter comes off the wall with a long squeak."
+       },
+       {
+        "id": "c1",
+        "label": "“EVERYBODY OFF THE PLANK! JUMP!”",
+        "passText": "They jump. That’s neighbours for you. He’s got both hands free for the first time since sunrise, and into them, from above, falls a roofer.",
+        "bond": 9,
+        "nextScene": "sunset",
+        "keep": [
+         "plankoff"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Shove a hay cart underneath with your shoulder.",
+        "passText": "She lands in the hay with a gutter in her hand. “That was a good gutter,” she says, furious.",
+        "bond": 6,
+        "nextScene": "sunset",
+        "keep": [
+         "hay"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "gutter",
+      "prompt": "But the gutter’s long, and it bends slowly. It lets her down in a big curve, like a fishing rod with a very angry fish on it, right in front of his nose.\n\nThere she hangs. They look at each other. He can’t move, and nor can she.\n\n“The slates,” says Kitsuchi hoarsely, “are straight.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold your hands over the eyes of the boy next to you.",
+        "passText": "“What are they DOING?” he complains. “Nothing,” you say. It’s true. They’re only looking. It’s been going on for quite some time.",
+        "bond": 8,
+        "nextScene": "sunset",
+        "keep": [
+         "looking"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Would you two mind? The gutter’s giving way.”",
+        "passText": "She lets go. It’s only half a yard. She lands on his boots and stays standing there, a moment longer than she needs to.",
+        "bond": 7,
+        "nextScene": "sunset",
+        "keep": [
+         "boots"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sunset",
+      "prompt": "The last slate goes on as the sun touches the mountain. The whole street’s sitting on the ridge with hot plum wine. Down below stands Kitsuchi, and doesn’t know what to do with his arms.\n\n“I couldn’t let go,” he says to you. His voice isn’t steady. “I saw it all. I knew exactly where she’d land. And I had six people on my hands, and I just stood there.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give him a push towards the ladder.",
+        "passText": "It takes a shove with your shoulder, and then two more people to help. He climbs up. The roof creaks. She moves over by exactly his width. “Your slates,” he begins. “Shut up,” says Hisa, and gives him her cup. They’re married in the spring. She builds the altar herself. It’s straight.",
+        "bond": 10,
+        "keep": [
+         "matched"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“Then she’ll have to come down to you.”",
+        "passText": "You only say it loudly enough. A shadow drops off the roof into the snow. “Bend down,” says Hisa. He bends down. It’s the one time when it’s really worth it. They’re married in the spring, and the whole street claims that it was their idea.",
+        "bond": 10,
+        "keep": [
+         "matched"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Tell him, before it’s too late, that you’re the one who’s in love with him.",
+        "passText": "He listens to all of it, right to the end. He doesn’t laugh, and he doesn’t look away. “Nobody’s ever said that to me,” says Kitsuchi. “I’ll keep it carefully.” Then he looks up at the ridge, and you know the answer. “I’m sorry. I’ve already got my arms full.” He walks you home that evening. In the spring, at his wedding, he comes across the whole hall to dance the first dance with you, badly.",
+        "bond": 8,
+        "keep": [
+         "matched",
+         "confessed"
+        ],
+        "if": "date",
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_spoon",
+      "prompt": "The war’s over. There’s one more paper to sign, at noon, and the envoys from four countries are sitting round old Ōnoki’s table with their knees up to their ears, because the ceiling’s so low.\n\n{hi4}\n\nShe can’t walk yet. She’s sitting on her father’s arm, looking at a spoon. She lets go of it.\n\nA big hand is already there. He hasn’t even looked. He puts the spoon back on the table. She takes a cup.\n\n“Thirty-seven,” murmurs Kitsuchi. “Since breakfast.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“How do you DO that?”",
+        "passText": "“I always know where things will land,” he says. “In every room. That vase, for instance. Or him.” He means a rather fat envoy who’s tipping his chair. “It isn’t a talent. I just can’t stop.”",
+        "bond": 8,
+        "nextScene": "seal",
+        "keep": [
+         "lands"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hand her something soft.",
+        "passText": "She looks at the bun. She looks at you. She throws it at the envoy from Kumo. That one doesn’t get caught, and you’ve got the feeling that it was on purpose.",
+        "bond": 6,
+        "nextScene": "seal",
+        "keep": [
+         "bun"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Who does she get it from?”",
+        "passText": "{mum}",
+        "bond": 5,
+        "nextScene": "seal"
+       }
+      ]
+     },
+     {
+      "id": "seal",
+      "prompt": "Ōnoki’s speaking. “…and so I set the seal of Iwa under this peace, the oldest stone in the village, which…”\n\nHe feels about on the table. He feels about under the table.\n\nKurotsuchi’s sitting by the window. She’s got something square in her fist, and she’s holding it outside, very interested.\n\n“No,” says Kitsuchi softly.\n\nShe looks him in the eye. She opens her hand.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Dive for it.",
+        "passText": "You’re half out of the window, and he’s got you by the belt. Four terraces down something goes: tock. Tock. Tock, tock, tock.",
+        "bond": 6,
+        "nextScene": "stairs",
+        "keep": [
+         "dive"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He’s just fetching his glasses!”",
+        "passText": "“I don’t wear glasses,” says Ōnoki. Then he sees your face, and then the window. “I’m just fetching my glasses,” he says. You’ve got till noon.",
+        "bond": 7,
+        "nextScene": "stairs",
+        "keep": [
+         "glasses"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stairs",
+      "prompt": "Iwa’s built like a flight of stairs. Right at the top lives Ōnoki. Then come the temple, the school, the market. Right at the bottom, under the cliff, are the oldest houses.\n\nEverything that falls in Iwa gets there in the end.\n\nKitsuchi’s running. He’s got his daughter under one arm. She’s shrieking with joy. “It’ll have bounced off the school roof,” he calls. “Then the goats. Then left!”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Down the rubble chute, on a tray.",
+        "passText": "It’s the fastest way there is. You overtake two pigeons. A teacher takes off his hat to you.",
+        "bond": 7,
+        "nextScene": "dough",
+        "keep": [
+         "tray"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 18
+        },
+        "failScene": "goats",
+        "failText": "You nearly make it round the bend. Then there are goats."
+       },
+       {
+        "id": "c1",
+        "label": "Follow him. He knows where it’s landing.",
+        "passText": "He runs without looking, and mutters: “Gutter. Bench. The dog’ll wake up.” The dog wakes up. It’s uncanny.",
+        "bond": 7,
+        "nextScene": "dough",
+        "keep": [
+         "follow"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Take the baby, so that he’s got his hands free.",
+        "passText": "She examines you. Then she pulls off your headband and drops it down the shaft. “Thirty-eight,” calls Kitsuchi without turning round.",
+        "bond": 8,
+        "nextScene": "goats",
+        "keep": [
+         "heldkuro"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "goats",
+      "prompt": "There are eleven goats and one path. They’re standing in it. They’ve got all day.\n\nThe oldest one’s chewing on something. It’s cracking.\n\n“That’ll be it,” says Kitsuchi bleakly.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Prise her mouth open.",
+        "passText": "It’s a pebble. It’s an ordinary pebble, and now it’s a wet one. She bites you, but only for form’s sake.",
+        "bond": 5,
+        "nextScene": "dough",
+        "keep": [
+         "bitten"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Let Kurotsuchi have a word with her.",
+        "passText": "They look at each other, baby and goat. Something passes between them. The goat steps aside, and ten goats step aside after her. “I hope she’ll always use that for good,” says Kitsuchi.",
+        "bond": 8,
+        "nextScene": "dough",
+        "keep": [
+         "goatqueen"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dough",
+      "prompt": "The market. Granny Moku’s up to her elbows in dough. {mokuknows}\n\nYou ask whether anything’s fallen from the sky.\n\n“Something always falls from the sky here,” she says. She looks at the bowl. She looks at sixty finished dumplings, all the same, steaming away in five baskets.\n\n“Oh dear,” says Granny Moku.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Bite into them, one after the other.",
+        "passText": "You take the left side, he takes the right. At nineteen you can’t any more. At thirty-one he stops and looks sad. “That one was the best,” he says. “And it isn’t in there. She’s sold one.”",
+        "bond": 8,
+        "nextScene": "lowest",
+        "keep": [
+         "eaten"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Let the baby choose.",
+        "passText": "She looks along the baskets like a general. She points past them, down the steps, at an old man who’s just walking off with a paper bag.",
+        "bond": 7,
+        "nextScene": "lowest",
+        "keep": [
+         "pointed"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tap on them.",
+        "passText": "“Not on MY dumplings,” says Granny Moku. “If there’s a stone in one, it was in number forty-four. That one was heavy. I thought: well, he’ll enjoy that. I sold it to old Tetsu.”",
+        "bond": 5,
+        "nextScene": "lowest"
+       }
+      ]
+     },
+     {
+      "id": "lowest",
+      "prompt": "The lowest house in the village. The cliff hangs over the roof like a big grey forehead. You can touch it from the doorstep.\n\nOld Tetsu has spent sixty years hammering stone out of that wall. He’s got three teeth left, and he’s holding one of them in his hand.\n\n“There was something in my lunch,” he says. He’s got no idea what it is. He’s never seen it from close up. He’s pressed it on to his front door with a bit of beetroot, because it makes such a pretty pattern.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That’s the seal of Iwa. It belongs under the peace.”",
+        "passText": "“Under what peace?” asks Tetsu. Nobody’s told them down here. Kitsuchi sits down on the step and tells him, slowly, and one after the other the doors open. There are eleven names on those doors that won’t be coming home. It’s ten to twelve. He doesn’t hurry.",
+        "bond": 9,
+        "nextScene": "noon",
+        "keep": [
+         "toldlower"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Come up with us. Bring it yourself.”",
+        "passText": "He puts his jacket on. He’s never been higher than the market in all his life. Kitsuchi carries him the last three terraces, with the baby on top.",
+        "bond": 9,
+        "nextScene": "noon",
+        "keep": [
+         "tetsu"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Buy it back off him.",
+        "passText": "He wants another dumpling for it. One without a stone. It’s the cheapest peace that Iwa’s ever had.",
+        "bond": 6,
+        "nextScene": "noon"
+       }
+      ]
+     },
+     {
+      "id": "noon",
+      "prompt": "It’s one minute to twelve. The seal goes down on the paper. It leaves a slightly pink mark that smells of beetroot. Nobody says anything about it. The war’s over.\n\nIn the evening Kitsuchi’s sitting on the step with his daughter. She’s got a cup. She holds it out over the stones and looks at him, to see whether he’s ready.\n\nHe’s ready. He’s always ready. He’s got circles under his eyes like saucers.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold his hand back. “Let it fall.”",
+        "passText": "It takes all your strength. The cup falls. It breaks. It’s only a cup. Kurotsuchi looks at the pieces with her mouth open. Nobody’s ever shown her that before. Then she looks at her father, and for the first time in her life she’s careful with the next thing. “Oh,” says Kitsuchi. He looks at his empty hand for a long time.",
+        "bond": 11,
+        "keep": [
+         "letfall"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“And who catches you?”",
+        "passText": "“Me?” He really has to think. “I’m always at the bottom,” he says. “I can’t fall anywhere.” She drops the cup. Thirty-nine.",
+        "bond": 8,
+        "keep": [
+         "whocatches"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Catch it yourself.",
+        "passText": "You’ve got it. It’s hot, there was still tea in it. He looks at you as if you’d just moved a mountain a bit to one side. “You can take the evenings,” says Kitsuchi.",
+        "bond": 9,
+        "keep": [
+         "evenings"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_stuck",
+      "prompt": "{hi5}\n\nYou look into the room. It’s a very low room. Kitsuchi has to go in on his knees.\n\nYou can’t see anybody.\n\n“Up here,” says a furious little voice.\n\nOld Ōnoki is hanging under the ceiling, bent over like a boiled prawn. His back’s gone. It went while he was flying. He can’t get up, he can’t get down, and he’s drifting slowly towards the stove.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Catch him by the bootlace.",
+        "passText": "Now you’ve got the most dangerous man in the Land of Earth on a string. He bobs. “Not a word,” says Ōnoki.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "string"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Good evening. Lovely view?”",
+        "passText": "“I am INSPECTING THE BEAMS,” says Ōnoki. He drifts past you and hits his head on one. “This one’s good.”",
+        "bond": 6,
+        "nextScene": "plan",
+        "keep": [
+         "beams"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Close the stove door.",
+        "passText": "“At last, somebody who thinks,” says Ōnoki. Kitsuchi looks at you with great warmth. He’s been trying to say that for ten minutes, but he’s been interrupted.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "stove"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plan",
+      "prompt": "“In half an hour the lady from the rice office is coming,” whispers Kitsuchi. {reason5}\n\n“I’ll receive her,” says the prawn on the string. “In a commanding manner. Turn me round.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Tie him to the chair, with a cushion behind him.",
+        "passText": "It takes eleven knots and all of his dignity. From the front he looks quite good. From the side he looks like a parcel.",
+        "bond": 6,
+        "nextScene": "knock",
+        "keep": [
+         "parcel"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put Kitsuchi behind the curtain, and Ōnoki on his hands.",
+        "passText": "He puts two hands through the gap in the curtain and takes hold of his father round the waist, very carefully, the way you hold a bird. “Up a bit,” says Ōnoki. “Left. Not so WARM.” It looks astonishingly real.",
+        "bond": 9,
+        "nextScene": "knock",
+        "keep": [
+         "puppet"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Tell her the truth. Backs happen.”",
+        "passText": "They both look at you: the big one hopefully, the small one like thunder. “I’ve told FOUR enemy armies that I haven’t got a back,” hisses Ōnoki. So that’s that.",
+        "bond": 7,
+        "nextScene": "knock",
+        "keep": [
+         "truthtold"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "knock",
+      "prompt": "While you’re pulling the last knot tight, he suddenly goes quiet. He’s got his eyes shut.\n\n“It’s the damp,” he mutters. “It’s been in there ever since that accursed larch. Eight hours on wet grass.”\n\nKitsuchi’s in the kitchen getting the tea. He hasn’t heard.\n\n{larchline}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Open the door.",
+        "passText": "A tall lady ducks under the lintel, with a ledger under her arm and a face like a locked cupboard. She has got one hand pressed to her side. You notice that, but you don’t think about it until later.",
+        "bond": 5,
+        "nextScene": "lady",
+        "keep": [
+         "damp"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“One moment!” Straighten his hat.",
+        "passText": "He lets you. For the length of a breath he’s only an old man who’s in pain and doesn’t want anybody to see. “Thank you,” says Ōnoki, so quietly that it might have been the stove.",
+        "bond": 8,
+        "nextScene": "lady",
+        "keep": [
+         "hat",
+         "damp"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lady",
+      "prompt": "“They say that you’re getting old,” says the lady from the rice office. She doesn’t sit down. “They say that you don’t even fly any more.”\n\nIt’s very quiet. The tea’s steaming.\n\n“Fly for me,” she says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give Kitsuchi the sign: up!",
+        "passText": "Ōnoki rises. He rises majestically, with folded arms, up to just under the ceiling, and hangs there without a tremor. Behind the curtain somebody’s holding him up at arm’s length and not breathing. “Well?” says Ōnoki from above. “Shall I do a loop?” “PLEASE DON’T,” says the curtain.",
+        "bond": 9,
+        "nextScene": "sneeze",
+        "keep": [
+         "flown"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Snuff out the lamp.",
+        "passText": "In the dark you hear bumping, whispering, and “NOT the ear!” When it’s light again, he’s floating. His boots are on the wrong feet. You swear to this day that he took them off himself.",
+        "bond": 7,
+        "nextScene": "sneeze",
+        "keep": [
+         "darkness"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He flies for armies. Not for rice.”",
+        "passText": "The lady raises an eyebrow. Ōnoki raises one too. For a moment they look like brother and sister. “Not bad,” she says to you. “But he’s going to, all the same.”",
+        "bond": 7,
+        "nextScene": "sneeze",
+        "keep": [
+         "armies"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sneeze",
+      "prompt": "It goes well for nearly a minute.\n\nThen the lady bends forward to put her ledger down. There’s a crack. It isn’t him, this time.\n\nShe stays exactly like that, bent over the table with her nose in the biscuits.\n\n“Oh no,” says the lady from the rice office. “Not here.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Push a cushion under her chin.",
+        "passText": "“How long have you had it?” asks Ōnoki from above, in a completely different voice. “Since the flood,” she says into the biscuits. “I was carrying sacks. And you?” He doesn’t answer straight away. “I was lying awkwardly,” says Ōnoki.",
+        "bond": 8,
+        "nextScene": "two",
+        "keep": [
+         "cushion"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Pull the curtain back.",
+        "passText": "There stands Kitsuchi with his father in the air like a trophy. “Good evening,” he says. He’s bright red. The lady from the rice office starts to laugh. It hurts her terribly. It hurts the old man as well. Neither of them can stop.",
+        "bond": 9,
+        "nextScene": "two",
+        "keep": [
+         "curtain"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "two",
+      "prompt": "By midnight they’re lying side by side on the floor, on hot bricks, arguing about ointments. Iwa’s got its rice. It’s got more than it asked for, because she’s lost a bet about goose fat.\n\nKitsuchi’s sitting out on the step. He’s so tall that he’s got his chin on his knees.\n\n“He was so light,” he says. “I’d thought he’d be heavier.” He looks at his hands. “I’ve never held him before.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Never?”",
+        "passText": "“He doesn’t like it if you help him.” He thinks. “When I was six, I once wanted to carry him across the stream. He was so angry that he flew home without me.” He’s smiling, but only just. “I expect I’d looked down at him.”",
+        "bond": 10,
+        "keep": [
+         "neverheld"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Tell him what the old man said to you about the hat.",
+        "passText": "“He said thank you?” asks Kitsuchi. “To you?” You wish that you hadn’t told him. Then he says, “That’s nice,” and he means it, and that makes it worse.",
+        "bond": 7,
+        "keep": [
+         "hatthanks"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Look at the doorpost with him.",
+        "passText": "There are notches in it, with dates. That was him at four, at six, at nine. The top one says: thirteen. That’s where the ceiling is. “Then there wasn’t any more room,” says Kitsuchi. “He could have raised the roof,” you say. “Oh no,” says Kitsuchi, shocked. “It’s a good roof.”",
+        "bond": 11,
+        "keep": [
+         "notches"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_throne",
+      "prompt": "There’s a girl on the Tsuchikage’s chair. She’s {age6}. She’s wearing the hat, and it comes down to her nose.\n\n“Decree number one,” she says from inside it. “Everybody’s got to walk backwards.”\n\nBehind her stands her father, with a cushion on his head. He’s the furniture, he explains to you quietly. The old man had bet her that he could get through a whole day without saying “my back”. He lost it before breakfast. So she’s the Tsuchikage till sunset. It’s all in writing.\n\n{hi6}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Kneel. Backwards.",
+        "passText": "She pushes the hat up and looks at you with one eye. “That one’s good,” she says to the furniture. “We’ll keep that one.” {job6}",
+        "bond": 7,
+        "nextScene": "cabinet",
+        "keep": [
+         "kneltback"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And if I don’t?”",
+        "passText": "“Then you’ll go to the Minister,” she says darkly. There’s a bang behind the chair, and a bit of smoke. {job6}",
+        "bond": 6,
+        "nextScene": "cabinet",
+        "keep": [
+         "defied"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What’s decree number two?”",
+        "passText": "“Bedtime’s been arrested,” says Kurotsuchi. {job6}",
+        "bond": 7,
+        "nextScene": "cabinet",
+        "keep": [
+         "bedtime"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cabinet",
+      "prompt": "The cabinet meets under the desk. {aka6}\n\nThe boy with the yellow hair is the Minister of Bangs. He’s called Deidara, he’s the old man’s youngest pupil, and he’s got clay under every single fingernail. He holds something out to you on his flat hand. It’s a tiny bird. You can see every feather.\n\n“Watch, hm,” he says. The bird hops. It spreads its wings. Then it goes bang, and there’s only a smell.\n\n“I showed him that one yesterday,” says Deidara. He jerks his chin at the old man’s empty hook. “He said: too loud.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It hopped! How did you make it HOP?”",
+        "passText": "He tells you. He tells you for eleven minutes, faster and faster, waving his arms about, and his whole face is alight. It occurs to you that nobody’s ever asked him before. They’ve only ever asked him to stop.",
+        "bond": 9,
+        "nextScene": "court",
+        "keep": [
+         "hop"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It’s a pity that it’s gone.”",
+        "passText": "“That’s the POINT, hm!” He’s quite beside himself. “If it stays, nobody looks at it properly!” You think about that for a while. The annoying thing is that you’d looked very properly.",
+        "bond": 8,
+        "nextScene": "court",
+        "keep": [
+         "pity"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He’s right. It IS loud.”",
+        "passText": "“Everybody says that,” says Deidara. He wipes his hand on his trousers. He doesn’t show you another one.",
+        "bond": 3,
+        "nextScene": "court"
+       }
+      ]
+     },
+     {
+      "id": "court",
+      "prompt": "At eleven it gets serious. Two stonecutters are standing in the doorway, real ones, with real black eyes. They’ve come about a wall. It’s been going on for three years.\n\n“It’s on MY land!” “It’s HIS wall!” “My grandfather—”\n\nThey see who’s sitting on the chair. They want to go home again.\n\n“Stop,” says the hat. “Whose wall is it?”\n\n“His!” they both say.\n\nShe leans over to you. “They BOTH don’t want it,” whispers Kurotsuchi. “What do I do?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Ask what’s behind it.”",
+        "passText": "Behind it there’s a pear tree. The pears fall on the left, and the tree belongs to the right. That’s all it is, and it’s been that for three years. “Then make a HOLE in it,” says the Tsuchikage, “and roll them.” The two men look at each other. One of them begins to grin. There’s nothing to be done about it.",
+        "bond": 9,
+        "nextScene": "square",
+        "keep": [
+         "pears"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Ask your dad. He knows about walls.”",
+        "passText": "She looks up at the furniture. The furniture clears its throat. “I’ve been past there,” says Kitsuchi. “It’s leaning. In a year it’ll fall down by itself, on the side where the children play.” Now it’s quiet. The two of them take it down together, that same afternoon. Nobody had asked him. He’d thought that it wasn’t his business.",
+        "bond": 9,
+        "nextScene": "square",
+        "keep": [
+         "leaning"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Say something nobody expects.”",
+        "passText": "“You’ve got to swap houses,” says Kurotsuchi. There’s a dreadful silence. “She means it,” says the furniture. By noon the wall’s gone. They’re both still a bit pale.",
+        "bond": 7,
+        "nextScene": "square",
+        "keep": [
+         "swap"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "square",
+      "prompt": "In the afternoon she governs on foot. You’re walking backwards through the village behind her, and so’s the village. In the square she climbs on to the well.\n\n“Decree number nine,” calls Kurotsuchi. “Dad’s got to stand up straight.”\n\nPeople laugh. Kitsuchi laughs too, and pulls his head in even further.\n\n“It’s the LAW,” she says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You heard her. It’s the law.”",
+        "passText": "He looks at you for help. You don’t help him. So he takes a breath.",
+        "bond": 8,
+        "nextScene": "tall",
+        "keep": [
+         "thelaw"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Lay your hand on his back, between the shoulder blades.",
+        "passText": "It’s as hard as a door in there. Something gives way under your hand, with a small click, and then another one.",
+        "bond": 10,
+        "nextScene": "tall",
+        "keep": [
+         "click"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Leave him alone, Kurotsuchi.”",
+        "passText": "“No,” she says. She isn’t playing any more. “He’s bigger than that. I’ve SEEN him. When he thinks we’re asleep, he goes outside.”",
+        "bond": 5,
+        "nextScene": "tall"
+       }
+      ]
+     },
+     {
+      "id": "tall",
+      "prompt": "Kitsuchi stands up straight.\n\nIt takes a while, there’s a lot of him. The laughing stops. The awnings are below his chest. The pigeons on the shop signs are looking him in the eye. Nobody in Iwa had known that he’s as tall as that. By the look of him, nor had he.\n\nFor the length of a breath it’s so quiet in the square that you can hear the flags.\n\n“You can see right into the next valley,” says Kitsuchi in surprise.\n\nThen he notices that everybody’s staring. And he folds up again, a bit at a time, until he’s got his usual size.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Why did you stop?”",
+        "passText": "“It was in people’s light,” he says. He’s quite serious. But that evening, when he thinks that nobody’s looking, he touches the back of his own neck, as if he’d lost something there.",
+        "bond": 9,
+        "nextScene": "question",
+        "keep": [
+         "sawtall"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Salute.",
+        "passText": "You don’t know why you do it. A guard does it too. Then an old woman with a turnip. It lasts for one second. He’s so embarrassed that he goes home by the back streets.",
+        "bond": 8,
+        "nextScene": "question",
+        "keep": [
+         "sawtall",
+         "saluted"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "question",
+      "prompt": "Sunset. Ōnoki’s back, and he wants his hat.\n\nShe doesn’t give it to him. She’s sitting on the chair with her legs dangling, and she’s thinking.\n\n“When you stop,” says Kurotsuchi, “is it Dad’s turn?”\n\nThe Minister of Bangs stops breathing. Behind the chair the furniture stands quite still, with the cushion on its head.\n\nŌnoki looks at his granddaughter. He doesn’t look past her. He opens his mouth.\n\n“Bed,” says Ōnoki.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That wasn’t an answer.”",
+        "passText": "“No,” says the old man. He takes the hat. His hand isn’t quite steady. “It wasn’t.” That’s the only time you’ve ever heard him admit something. He’s gone before you can do anything with it.",
+        "bond": 9,
+        "keep": [
+         "noanswer"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Take the cushion off Kitsuchi’s head.",
+        "passText": "He’s still holding perfectly still. “It’s all right,” he says to you softly. “I’m the furniture.” He says it as a joke. He really does try.",
+        "bond": 10,
+        "keep": [
+         "furniture"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“Bedtime’s been arrested!”",
+        "passText": "For one more hour, that’s how it is. The Tsuchikage puts her hat over the lamp and declares the night illegal. Later Kitsuchi carries all of them home: two on his arms, one on his back. The one on his back is you. You’d only sat down for a moment.",
+        "bond": 9,
+        "keep": [
+         "carried"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_bench",
+      "prompt": "Behind this door the council’s sitting. They’re writing a name on a slip of paper today: who’s to be the next Tsuchikage, if something happens to the old man. Everybody in Iwa knows about it. That’s why it’s secret.\n\nIn front of the door is a bench. It’s been made for somebody about as big as Ōnoki. Kitsuchi’s sitting on it, with his knees beside his ears and a clean shirt on.\n\n{hi7}\n\nHe isn’t nervous, he says. He’s ironed the shirt himself. He’s ironed it three times.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down on the floor beside him.",
+        "passText": "“The floor’s better,” he admits, and comes down as well. The bench stays up there on its own, looking important.",
+        "bond": 7,
+        "nextScene": "theories",
+        "keep": [
+         "floor"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“What are you going to say if it’s you?”",
+        "passText": "“That I’ll think it over,” says Kitsuchi. “And then no.” He strokes the crease out of his sleeve. “I think no. I’d just like to hear it first.”",
+        "bond": 9,
+        "nextScene": "theories",
+        "keep": [
+         "hearit"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“It’ll be you. Who else?”",
+        "passText": "“Yes,” he says. “Everybody says that.” He doesn’t look like a man who’s being congratulated. He looks like a man who’s being loaded.",
+        "bond": 5,
+        "nextScene": "theories",
+        "keep": [
+         "whoelse"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "theories",
+      "prompt": "It takes a long time. People go past, and everybody’s got something to say.\n\n“Too slow,” says the postman, not unkindly. “By the time he’s said good morning, it’s war.”\n\n“Too kind,” says a jōnin with a scar. “I like him. That’s the trouble.”\n\nGranny Moku’s come up all those steps with a basket. “It’s the chair,” she says. “He won’t FIT.” {tallseen}\n\nKitsuchi’s sitting right next to you. They’re all talking as if he were a mountain, and couldn’t hear.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He’s sitting HERE.”",
+        "passText": "They jump. They really do jump. “Good heavens,” says the postman, “so he is.” Kitsuchi says it doesn’t matter. He gives Granny Moku his place on the bench. When they’ve gone he says, “Nobody’s ever done that before.”",
+        "bond": 9,
+        "nextScene": "door",
+        "keep": [
+         "heishere"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Ask him what HE thinks.",
+        "passText": "He eats a dumpling first. “I think that he knows something about me,” says Kitsuchi. “Something that I don’t know. He’s been looking at me like that for years. Ever since the hill.”",
+        "bond": 9,
+        "nextScene": "door",
+        "keep": [
+         "knowssomething"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Bet the postman ten ryō.",
+        "passText": "“On what?” “That he can hear you.” The postman turns round very slowly. You’re ten ryō richer, and the corridor’s empty.",
+        "bond": 6,
+        "nextScene": "door",
+        "keep": [
+         "tenryo"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "prompt": "Inside, somebody’s raised his voice. The door’s thick. It’s made of stone, like everything here. You could put your ear to it. It wouldn’t be right.\n\nKitsuchi’s looking hard in the other direction. He’s even turned his head away. He’s whistling, quite out of tune.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put your ear to it.",
+        "passText": "“…strongest man that we’ve got…” “…the only one the WHOLE village…” And then the old man’s voice, tired, like a drawer that sticks: “I know what he can carry. That’s just it. I know it better than any of you.”",
+        "bond": 7,
+        "nextScene": "verdict",
+        "keep": [
+         "overheard"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 20
+        },
+        "failScene": "fallin",
+        "failText": "You’ve got your ear on it. You’ve got all your weight on it. It wasn’t locked."
+       },
+       {
+        "id": "c1",
+        "label": "Whistle along with him.",
+        "passText": "Between you there’s nearly a tune. When the door opens, you both stop at the same moment, like boys.",
+        "bond": 7,
+        "nextScene": "verdict",
+        "keep": [
+         "whistled"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fallin",
+      "prompt": "You’re lying on a carpet. Nine old people are looking down at you.\n\n“That’s my friend,” says Kitsuchi from the corridor. He’s gone bright red, and he’s stood up. “We were just… there’s a draught.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“The hinge is loose.”",
+        "passText": "“It is,” says Ōnoki after a while. He’s looking past you at his son, who’s standing there in his ironed shirt. He looks as if he wanted to say something quite different. “Then somebody ought to mend it.”",
+        "bond": 6,
+        "nextScene": "verdict",
+        "keep": [
+         "hinge"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Is it him?”",
+        "passText": "You’ve never heard such a silence. The old man takes a pen, writes, folds the slip and puts it in his sleeve. “Out,” he says, and it doesn’t sound angry. It only sounds old.",
+        "bond": 6,
+        "nextScene": "verdict",
+        "keep": [
+         "askeddirect"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "verdict",
+      "prompt": "The old people come out one by one. Each of them finds something interesting on the floor.\n\nŌnoki’s the last. He’s walking today, he isn’t flying. He stops in front of his son. He looks at the shirt. He can see how often it’s been ironed.\n\n“Not him,” he says. He isn’t even saying it to Kitsuchi. He’s saying it to the doorframe, over his shoulder, to whoever’s still in there. “I’ve told you. Not him.”\n\nAnd he goes. The hinge squeaks.\n\n{asked7}\n\n“Right,” says Kitsuchi. He gets a screwdriver out of his pocket and mends the hinge.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold the door for him.",
+        "passText": "He does it thoroughly. He oils it. He opens it and shuts it, eleven times, and there’s nothing left to hear. “Good,” he says. Then he walks off, and he isn’t going home. You go after him.",
+        "bond": 8,
+        "nextScene": "quarry",
+        "keep": [
+         "heldhinge"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Aren’t you even ANGRY?”",
+        "passText": "“I don’t know,” he says. He’s looking at the screwdriver. It’s bent. It’s bent right round, like a ring. He hadn’t noticed. “I think I’ll just go out for a bit,” says Kitsuchi.",
+        "bond": 8,
+        "nextScene": "quarry",
+        "keep": [
+         "bent"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "quarry",
+      "prompt": "You hear it before you’re out of the village. It sounds like thunder that’s practising.\n\nThe old quarry, by moonlight. He’s hung his shirt over a branch, so that it won’t get dirty. He’s hitting the wall. He’s not using any technique. He’s just hitting it. Pieces as big as carts are falling off.\n\n{child7} After a while he stops, breathing hard. “I need something that hits back,” says Kitsuchi. “Would you mind?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put your fists up.",
+        "passText": "He’s a mountain that’s been wronged. He apologises before every single blow.",
+        "bond": 10,
+        "nextScene": "stars",
+        "keep": [
+         "fought"
+        ],
+        "if": "!child",
+        "battle": {
+         "name": "Kitsuchi",
+         "actor": "char_kitsuchi",
+         "rank": "A",
+         "spar": true,
+         "win": "He’s sitting on the ground, quite astonished. “Oh,” says Kitsuchi. “That was good.” He means it. He spits out some gravel and laughs, for the first time that day.",
+         "loss": "You’re lying on your back. There are more stars than there were. A big, worried face pushes in front of them. “I’m so sorry,” says Kitsuchi. “Are you all right? That was very good. Thank you.”"
+        },
+        "lossScene": "stars"
+       },
+       {
+        "id": "c1",
+        "label": "Hit the wall with him.",
+        "passText": "It’s stupid, and it hurts, and it’s the best thing you’ve done for weeks. By midnight there’s a hole in the mountain that you could stable a cow in.",
+        "bond": 8,
+        "nextScene": "stars",
+        "keep": [
+         "cowhole"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“SHOUT. It’s only me here.”",
+        "passText": "He looks round. He clears his throat. “I IRONED IT THREE TIMES!” roars Kitsuchi, and all the mountains say it after him: three times, three times. An owl moves house.",
+        "bond": 10,
+        "nextScene": "stars",
+        "keep": [
+         "roared"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stars",
+      "prompt": "Later you’re lying on the rubble, and the stones are still warm.\n\n“I would have said no,” he says up into the dark. “I’m not a Tsuchikage. I know that. I’d stop for every broken awning.”\n\nA long time passes.\n\n“But I’d have liked to be asked,” says Kitsuchi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tell him that.”",
+        "passText": "“Then he’d ask me because I’d said so,” he says. “That isn’t the same.” No. It isn’t.",
+        "bond": 9,
+        "keep": [
+         "wantsasked"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“I’m asking you. Would you like to be Tsuchikage?”",
+        "passText": "He turns his head. He looks at you to see whether you’re laughing. You aren’t. “No, thank you,” says Kitsuchi with great dignity. Then he puts his arm over his eyes. “Thank you,” he says from underneath it.",
+        "bond": 12,
+        "keep": [
+         "wantsasked",
+         "iasked"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Say nothing. Pass him his shirt.",
+        "passText": "It’s still quite smooth. He puts it on. On the way home you go under eleven branches, and he ducks under every one, much too low.",
+        "bond": 8,
+        "keep": [
+         "wantsasked"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_model",
+      "prompt": "“DON’T MOVE!”\n\nYou stop dead, with one foot in the air. But he didn’t mean you.\n\nIt’s a shed behind the kilns, full of clay up to the windows. The boy with the yellow hair is running round and round a big wet cloth with something under it. He’s {age8}. He’s the most gifted pupil that Ōnoki’s ever had. He’s also the one who’s broken the most windows.\n\n{hi8}\n\n“He’s the only one in the village who can keep STILL,” says Deidara. {dei8}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down and don’t cough.",
+        "passText": "You sit. It’s nice in here. It smells of rain. After a while you notice that you’re breathing at the same speed as the big man on the crate, in and out, like something that’s been here for a thousand years.",
+        "bond": 7,
+        "nextScene": "talk",
+        "keep": [
+         "satstill"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“What’s under the cloth?”",
+        "passText": "“HIM, hm,” says Deidara. “Only right.”",
+        "bond": 6,
+        "nextScene": "talk",
+        "keep": [
+         "onlyright"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Feed the model a biscuit.",
+        "passText": "“His CHEEK moved!” There’s a great deal of shouting. Kitsuchi chews as slowly as a glacier. It’s worth it, say the eyebrows.",
+        "bond": 7,
+        "nextScene": "talk",
+        "keep": [
+         "biscuit"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "talk",
+      "prompt": "While he’s working, they quarrel. It’s obviously not the first time.\n\n“Art’s a BANG,” says the boy. “It’s there, everybody looks, and it’s gone. That’s what’s beautiful, hm. Whatever stays gets dusty.”\n\n“A wall’s beautiful,” says Kitsuchi through his teeth. “When you come back after ten years, and it’s still there. And somebody’s sitting on it and eating a pear.”\n\n“Nobody LOOKS at a wall!”\n\n“No,” says Kitsuchi. “That’s how you know it’s a good one.”\n\nThey both look at you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“The bang. You remember a bang.”",
+        "passText": "“HA!” Deidara throws a lump of clay at the ceiling. It sticks. “I do remember a lot of walls, though,” says the model thoughtfully, and the boy groans.",
+        "bond": 7,
+        "nextScene": "hands",
+        "keep": [
+         "forbang"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The wall. You can’t come home to a bang.”",
+        "passText": "The boy goes on kneading. His ears are red. “I don’t come home to anything anyway,” he says after a while, very quickly, so that it sounds like a joke. Kitsuchi’s eyebrows look at you. You’ve both heard it.",
+        "bond": 9,
+        "nextScene": "hands",
+        "keep": [
+         "forwall"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And if somebody does both?”",
+        "passText": "They’re both insulted. It’s the first thing they’ve agreed on all day.",
+        "bond": 6,
+        "nextScene": "hands",
+        "keep": [
+         "forboth"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hands",
+      "prompt": "“The old man’s got a scroll,” says Deidara suddenly. He doesn’t look up. “Down in the temple, behind the third door. It lets you put your chakra INTO the clay. Really right into it. Then it wouldn’t hop, hm. It would LIVE.” He’s stopped kneading. “It’s forbidden. It does something to your hands, he says.”\n\nHe looks at his hands. They’re small and cracked and grey.\n\n“I showed him the big owl. I’d worked on it for six weeks. Do you know what he said?”\n\n“Too loud,” says Kitsuchi softly.\n\n“He hadn’t even let it GO off yet.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And what did you want him to say?”",
+        "passText": "The boy opens his mouth. For once there’s nothing in it, no art and no bang. “That it’s good,” he says. “Just once. Then I wouldn’t even NEED his stupid scroll.” Then he throws a wet rag at you, so that you’ll forget it. You don’t forget it.",
+        "bond": 10,
+        "nextScene": "cloth",
+        "keep": [
+         "wantsgood"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Leave the scroll alone. What’s it do to your hands?”",
+        "passText": "“Dunno,” says Deidara. “It’s secret. That’s what’s so good about it.” He smiles at you. It’s a nice smile. You’ll think about it a good deal, later on.",
+        "bond": 6,
+        "nextScene": "cloth",
+        "keep": [
+         "warnedscroll"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tell him about the time when Ōnoki said thank you to your hat.",
+        "passText": "“To a HAT?” He laughs until he gets hiccups. “He’s mad,” says Deidara, almost fondly. “They’re all mad up there, hm.”",
+        "bond": 7,
+        "nextScene": "cloth",
+        "keep": [
+         "hatstory"
+        ],
+        "if": "hat"
+       }
+      ]
+     },
+     {
+      "id": "cloth",
+      "prompt": "“Finished,” says the boy, and pulls the cloth away.\n\nIt’s Kitsuchi. It’s him down to the last crease. But he’s standing upright. His neck’s long, his shoulders are open, and his head’s right up among the rafters. He’s looking a long way off.\n\nThe real one has climbed down from his crate. He’s got clay dust in his hair, and he’s standing there with his head pulled in.\n\n“That isn’t me,” he says.\n\n“It is,” says Deidara. “I’ve MEASURED you, hm. You’re two hands taller than you are.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put the two of them side by side.",
+        "passText": "“Stand up,” you say. He really tries. For a moment there are two of them, clay and flesh, exactly the same height, and they look each other in the eye. The boy watches with his mouth open. He’s made a lot of things. None of them has ever worked before.",
+        "bond": 10,
+        "nextScene": "bang",
+        "keep": [
+         "sidebyside"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Deidara. That’s GOOD.”",
+        "passText": "He goes red to the roots of his hair. He looks for something to say, and wipes his nose, and now he’s got a clay moustache. “It’s only the first version, hm,” he mumbles. He’ll keep it all his life, that one word. You can see him putting it away.",
+        "bond": 12,
+        "nextScene": "bang",
+        "keep": [
+         "saidgood"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Who shall we show it to?”",
+        "passText": "“Nobody,” they both say at once, one because he’s ashamed, the other because it’s nearly time.",
+        "bond": 6,
+        "nextScene": "bang",
+        "keep": [
+         "nobodysees"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bang",
+      "prompt": "“And now?” asks Kitsuchi.\n\nDeidara looks at him as if he’d asked what comes after Tuesday. He raises two fingers.\n\nThere are perhaps three seconds left. Three people in the whole world have seen it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Look at it. Just look, as hard as you can.",
+        "passText": "You take in everything: the neck, the shoulders, how calm he is. Then it’s white, and very loud, and then it’s raining clay. The boy’s eyes are shining. You could draw it today, with your eyes closed. You hate it when he’s right.",
+        "bond": 10,
+        "keep": [
+         "statue"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“Not that one! Leave it!”",
+        "passText": "He hesitates. He really does hesitate, for two whole heartbeats. “It’s got to,” he says, nearly pleading. Bang. Afterwards all three of you pick clay out of your ears. Kitsuchi’s found one eyebrow, still whole. He puts it in his pocket. He says it’s for his wall.",
+        "bond": 9,
+        "keep": [
+         "statue",
+         "eyebrow"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Pull them both out through the door.",
+        "passText": "The shed isn’t there any more. “That was the BEST ONE!” yells Deidara, and dances about in the rain of tiles. Kitsuchi’s holding him by the collar, so that he doesn’t dance into the kiln. “Come and eat with us,” he says to him. “There’s always enough.” The boy says that he’s got no time. He stands there for a bit longer than you need to have no time.",
+        "bond": 10,
+        "keep": [
+         "statue",
+         "supper"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_path",
+      "prompt": "It’s the coldest night of the year. {hi9}\n\n“He goes up there every year,” he says. “On this day. On foot.” Far up the slope a tiny light is moving. It stops. It moves on. “He thinks I don’t know about it. I always wait down here with the lamp until he’s back. Then I run home the short way, so that I’m in bed.”\n\n{know9}\n\n“This year he’s stopped nine times already,” says Kitsuchi. “I can’t go after him. He’d never forgive me. But if it were somebody else…”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’m just going for a walk.”",
+        "passText": "“At this time of night?” asks Kitsuchi. Then he understands, and puts his own scarf round your neck. It goes round four times.",
+        "bond": 9,
+        "nextScene": "climb",
+        "keep": [
+         "scarf9"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why does he go up there?”",
+        "passText": "“He lost the pass that night,” says Kitsuchi. “Two hundred men. I think he goes up there and looks across.” He turns the lamp down a bit. “I’ve never asked. He’s never asked about my side of it, either.”",
+        "bond": 8,
+        "nextScene": "climb",
+        "keep": [
+         "neverasked"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And if he falls?”",
+        "passText": "“Then I’ll hear it,” he says. He says it so simply that you know: he’s been standing here listening every winter since the war.",
+        "bond": 8,
+        "nextScene": "climb",
+        "keep": [
+         "listens"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "climb",
+      "prompt": "You catch up with him at the fourth bend. Ōnoki’s sitting on a stone, holding his back. He’s over seventy, and he’s about as big as a rucksack.\n\nHe could fly. It would take him a minute.\n\n“I’m admiring the view,” he snaps. It’s pitch dark. There’s fog.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Me too.”",
+        "passText": "You both admire the fog. After a while he moves over a bit on his stone. “That bit over there’s particularly good,” says Ōnoki grimly.",
+        "bond": 9,
+        "nextScene": "walk",
+        "keep": [
+         "fogview"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Offer him your arm.",
+        "passText": "He looks at it as if it were a dead fish. “I’ve been climbing this hill since before you could spell it.” Three bends later there’s a hand on your sleeve. Neither of you mentions it.",
+        "bond": 7,
+        "nextScene": "walk",
+        "keep": [
+         "arm9"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Why aren’t you flying?”",
+        "passText": "“Because then it wouldn’t hurt,” says Ōnoki. And he shuts his mouth, as if somebody else had said it.",
+        "bond": 8,
+        "nextScene": "walk",
+        "keep": [
+         "hurts"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "walk",
+      "prompt": "You walk slowly. With each step he says a number under his breath. At two hundred he stops.\n\n“They all had names,” he says. “I can do a hundred and sixty-three. It used to be all of them.”\n\nThere’s ice on the next bit. He’s got small boots on, and they’re very worn.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go ahead and kick steps into the ice.",
+        "passText": "You kick them close together. He notices. “I haven’t got legs like a STORK,” he says, and uses every one of them.",
+        "bond": 8,
+        "nextScene": "top",
+        "keep": [
+         "steps9"
+        ],
+        "check": {
+         "stat": "strength",
+         "dc": 18
+        },
+        "failScene": "ice",
+        "failText": "You kick. The ice kicks back. You’re both sliding, quite slowly, holding hands, back down to the third bend."
+       },
+       {
+        "id": "c1",
+        "label": "Ask him to tell you a few of the names.",
+        "passText": "He tells you eleven. One could whistle through his nose. One owed him four ryō. One had come up to him the evening before and asked whether it’d be over by lambing. By the time he’s finished, you’re over the ice.",
+        "bond": 11,
+        "nextScene": "top",
+        "keep": [
+         "names9"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ice",
+      "prompt": "“Well,” says Ōnoki, when you’ve both stopped sliding. He’s sitting in your lap. “That was undignified.”\n\nBelow you, a long way off, the lamp gives a jump. Somebody’s heard it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“ALL WELL!” you shout down.",
+        "passText": "“Who are you shouting to?” asks Ōnoki suspiciously. “The sheep,” you say. He looks down at the lamp for a long time. You think: he knows. He’s always known.",
+        "bond": 9,
+        "nextScene": "top",
+        "keep": [
+         "heknows"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Carry him the rest of the way.",
+        "passText": "“If you tell ANYBODY,” he says into your collar. He doesn’t weigh anything at all. It’s like carrying a coat. “I make myself light,” he mumbles. “Out of politeness.”",
+        "bond": 10,
+        "nextScene": "top",
+        "keep": [
+         "light9"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "top",
+      "prompt": "The meadow. The larch is still lying there. Half of her’s green again, she’s simply gone on growing sideways.\n\nŌnoki lets go of you. He walks to a certain spot. He lies down on his stomach in the frozen grass, flat, with his arms spread out, and puts his cheek on the ground.\n\nHe lies like that for a long time, a little old man, holding a hill.\n\n{larch9}\n\nAnd then you see it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It was YOU.”",
+        "passText": "“Be quiet,” says Ōnoki into the grass. “He’s got ears like a bat.”",
+        "bond": 9,
+        "nextScene": "truth"
+       },
+       {
+        "id": "c1",
+        "label": "Lie down next to him.",
+        "passText": "It’s so cold that it burns. From here you can feel how big it is, the whole hill, under your chest. “If you touch it, you can make it light,” he says. “If you can do it. And as long as you don’t let go.”",
+        "bond": 11,
+        "nextScene": "truth",
+        "keep": [
+         "laydown"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "truth",
+      "prompt": "“I was the Tsuchikage,” he says. “I had a pass to hold and two hundred men in it. {slip9} And then I flew off to have a look at the pass, and I turned left.”\n\nHe’s talking to the grass.\n\n“I lay here like a hen on an egg until it got light. I could hear him talking down there. About a sheep. At four in the morning they came over the pass, and there was nobody there to give an order.” He gets his breath. “I’d do it again. That’s the worst thing about it. I’d do it again every single night.”\n\n{back9}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That’s why. ‘Not him.’”",
+        "passText": "“He’d stop for an awning,” says Ōnoki. “He’s like me. Only he’s never learnt to hide it. One day he’d be lying on some hill, and the bells would be ringing, and he’d have to live with it for the rest of his life. I know what he can carry. I’m not putting THAT on him.” “Have you told him?” you ask. He laughs. It isn’t a nice sound.",
+        "bond": 11,
+        "nextScene": "promise",
+        "keep": [
+         "why9"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He thinks that you didn’t come.”",
+        "passText": "“Good,” says the old man fiercely. “Let him. Do you know what he’d do if he knew? He’d THANK me.” He sits up. His face is wet, and there’s a blade of grass stuck to it. “Two hundred men. And he’d thank me.”",
+        "bond": 11,
+        "nextScene": "promise",
+        "keep": [
+         "why9"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "promise",
+      "prompt": "On the way down he gets hold of your sleeve. The lamp’s standing at the bottom, quite still.\n\n“Not a word to him,” says Ōnoki. “Your hand on it.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give him your hand.",
+        "passText": "His is tiny and as rough as a grater. At the bottom the lamp’s standing on a stone, all alone. You can still hear the footsteps: somebody very big, running home the short way. Ōnoki picks up the lamp. “How odd,” he says loudly to the dark. “Somebody must have left it here.”",
+        "bond": 10,
+        "keep": [
+         "hill",
+         "promised"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“I can’t promise you that.”",
+        "passText": "He looks at you for a long time. “No,” he says. “You’re not the type.” He doesn’t ask again. For the rest of the way he holds on to your arm, and you’ve got a feeling that he’s almost relieved. At the bottom there’s a lamp standing on a stone, and nobody beside it.",
+        "bond": 10,
+        "keep": [
+         "hill",
+         "nopromise"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“Tell him yourself. As long as you’ve still got time.”",
+        "passText": "“Tomorrow,” says Ōnoki. He says it like somebody who’s been saying it since the war. He picks up the lamp that’s standing there on its own, still warm. He holds it up, towards the short cut. “Good night,” he says, quite softly. Something in the dark walks into a branch.",
+        "bond": 12,
+        "keep": [
+         "hill",
+         "tellhim"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_night",
+      "prompt": "It’s the last Roof Day of the year.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go outside.",
+        "passText": "It’s beginning to get dark.",
+        "bond": 0,
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       }
+      ]
+     }
+    ]
+   }
   }
+ ],
+ "fights": []
 }
