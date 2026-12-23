@@ -1252,7 +1252,7 @@
     }
     if(typeof save === 'function') save();
     updateQuestBadge();
-    return { ok: true, sour: !!def.written&&((passed?ch.bond:ch.failBond)||0)<=-6, passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
+    return { ok: true, sour: !!def.written&&(def.friction==='break'||def.friction==='mend'&&completed&&!ch.mend||((passed?ch.bond:ch.failBond)||0)<=-6), passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
   }
 
   function abandonQuest(questId, s){
