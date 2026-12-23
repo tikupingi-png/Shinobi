@@ -100,7 +100,7 @@ function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war
     {text:e.a+' (war mission)',fn:function(){wMission(w,pk.foe);}},
     {text:e.b,fn:function(){S.rep+=1;if(typeof S.villageStanding==='number')S.villageStanding=clamp(S.villageStanding+1,0,100);log('🛡️ '+e.t+': you did your part away from the fighting.','info');}}]});}
 function wCasualties(w,y){var mu=S.war.mu&&S.war.mu.y===y?S.war.mu.m:1,pc=0.05*mu; // Hokage choices scale this year's losses
-  S.family.forEach(function(f){if(!f.alive||f.age<16||f.age>60||R()>=pc)return;f.alive=false;wHurt(Math.max(35,Math.round((f.rel||50)*0.6)));
+  S.family.forEach(function(f){if(!f.alive||f.cc||f.age<16||f.age>60||R()>=pc)return;f.alive=false;wHurt(Math.max(35,Math.round((f.rel||50)*0.6)));
     log('🕯️ Your '+String(f.role||'relative').toLowerCase()+' '+f.name+' fell in the '+w.n+'.','bad');if(f.mk&&S.mk&&typeof emsOffer==='function')emsOffer(f);});
   if(RANK_IDX[S.rank]>=2){S.war.squad=S.war.squad.filter(function(m){return m.alive;});
     var sqEx=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean).concat(S.war.squad.map(function(m){return m.cid;}).filter(Boolean));

@@ -1014,6 +1014,9 @@ function afterModalChoice(){
 /*__BEAST__*/
 /*__BEAST-KURAMA__*/
 /*__BEAST-WORLD__*/
+/*__CANONCHILD__*/
+/*__CANONCHILD-MINATO__*/
+/*__CANONCHILD-MINATO2__*/
 /*__INTENT__*/
 /*__FRONTLINE__*/
 /*__ERAJUMP__*/

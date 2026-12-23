@@ -305,7 +305,7 @@ var BEAST=(function(){
     return r;};
   try{famAPI.continueAs=continueAs;}catch(x){}
   var _nl=newLife;newLife=function(o){
-    var box=!HEADLESS&&$('c-host'),want=o&&o.host||box&&box.checked&&o&&!o.noHost,r=_nl.apply(this,arguments);if(box)box.checked=false;
+    var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost),r=_nl.apply(this,arguments);if(box)box.checked=false;
     if(want&&S&&!S.jin)try{var L=vb(S.village,curYear()),k=typeof want==='string'?want:L.indexOf('kurama')>=0?'kurama':L[0];if(k&&!bjWS()){mdS().jinRoll=1;begin(k,{how:'birth'});save();render();}}catch(x){if(window.SL_DEBUG)throw x;}
     syncNames();return r;};
   function vb(v,y){return y<0?[]:BJ_K.filter(function(k){var L=BJ_HOST[k],h=null;L.forEach(function(q){if(y>=q[0])h=q;});return h&&h[3]===v&&!(BJ_AKA[k]&&y>=BJ_AKA[k]);});}
@@ -317,7 +317,7 @@ var BEAST=(function(){
     ['c-era','c-generation','c-vil','c-clan'].forEach(function(id){var el=$(id),f=el.onchange;el.onchange=function(){if(f)f.apply(this,arguments);up1();};});up1();}catch(x){if(window.SL_DEBUG)throw x;}return r;};
   /* a small chance for everybody else: the year, the village and the family have to fit */
   function bornRoll(){
-    if(!S||S.jin||S.age>1||bjWS())return;var m=mdS();if(m.jinRoll)return;m.jinRoll=1;var L=bjVilBeasts(S.village,curYear());if(!L.length)return;
+    if(!S||S.jin||S.cc||S.age>1||bjWS())return;var m=mdS();if(m.jinRoll)return;m.jinRoll=1;var L=bjVilBeasts(S.village,curYear());if(!L.length)return;
     var p=0.03;if(S.clan==='clan_uzumaki')p+=0.05;if((S.family||[]).some(function(f){return f.charId;}))p+=0.02;if(!(S.family||[]).some(function(f){return f.alive&&/Mother|Father/.test(f.role);}))p+=0.02;if(R()<p)begin(pickA(L),{how:'birth'});}
 
   /* ---- the famous ones whose place you took are described the way they live now ---- */

@@ -62,5 +62,9 @@ life({level:80});start();go('gate','watch');go('gate','west');until(3);go('deva'
 const mem=m=>{const q=g._QUESTS_API.ensure(S);(q.stories??={})['canon-kakashi_hatake']=Object.fromEntries(m.split(' ').map(k=>[k,true]));S.npc[KAK]={met:1,rel:70,mt:{how:'x',y:60}};};
 life();mem('witness paws envelope breakfasts');start();until(2);assert(/You’re late/.test(C.scene('kak').text));assert(/eight/.test(go('kak','dogs').text));assert(/DON’T tell me/.test(C.scene('kak').text));go('kak','let');finish();assert(/eight o’clock/.test(text()));
 life();start();until(2);assert(!/You’re late/.test(C.scene('kak').text));assert(!C.choose('kak','dogs').ok,'they do not come to strangers');finish();assert(!/eight o’clock/.test(text()));
+// Naruto's own brother or sister may say so.
+{const NAR='char_naruto_uzumaki',kin=()=>S.family.push({id:'f_nar',name:'Naruto Uzumaki',role:'Younger brother',sib:1,sex:'m',age:17,alive:true,rel:80,charId:NAR});
+life();start();go('street','eat');assert(!C.choose('street','brother').ok,'only for his family');
+life();kin();start();go('street','eat');assert(/Not by blood/.test(go('street','brother').text));finish();}
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));
