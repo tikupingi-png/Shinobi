@@ -27,7 +27,7 @@ for(const id of ids.filter(i=>CH[i]&&TL[i]))for(const pick of [0,1,2]){const S=l
  if(ev('newCombat')(sp([])).cj)fail(CH[id].name+' is not there, but the combo is');
  const c=ev('newCombat')(sp([{cid:id,n:CH[id].name}])),mv=c.p.moves.find(x=>x.duo===id);if(!mv)fail('friend is there, combo is missing: '+id);
  const hp=c.e.maxhp,d=mv.fx.find(e=>e.k==='d').p;if(d/hp<0.14)fail('too weak '+id+' '+(d/hp).toFixed(2));
- ctx.FRONTB={ally:()=>[id]};if(!ev('newCombat')(sp([])).cj)fail('front ally does not count');delete ctx.FRONTB;
+ const fa=ev('FRONTB').ally;ev('FRONTB').ally=()=>[id];if(!ev('newCombat')(sp([])).cj)fail('front ally does not count');ev('FRONTB').ally=fa;
  if(!DUO.block(id))fail('can be learned twice');}
 if(learned<90)fail('only '+learned+' scenes played; skipped: '+skipped);
 // 3. what stands in the way

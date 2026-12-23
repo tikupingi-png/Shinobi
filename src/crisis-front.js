@@ -79,7 +79,8 @@ var FRONTB=(function(){
       E.forEach(function(p){['e','g'].some(function(k){return !C[k]&&take(k,p);});});
       ['a','b','c','e','g'].concat(fell.d?['d']:[]).forEach(function(k){if(C[k])return;if(!take(k,fell[k]))take(k,made(k==='e'||k==='g'?v:S.village,R()<0.5?'f':'m',used));if(k==='c'&&!C.c.id)C.c.tier='C';});}
     if(!C.d)C.d=made(S.village,R()<0.4?'f':'m',used); // there is always somebody with a name who gives the orders
-    var twice={};['a','b','d','e','g','c'].forEach(function(k){if(C[k]){if(twice[C[k].s])C[k].s=C[k].n;twice[C[k].s]=1;}});
+    var twice={},all=['a','b','d','e','g','c'].filter(function(k){return C[k];});all.forEach(function(k){twice[C[k].s]=(twice[C[k].s]||0)+1;}); // two people with one first name: both get their full name
+    all.forEach(function(k){if(twice[C[k].s]>1)C[k].s=C[k].n;});
     return C;}
   /* who commands and who the strong ones are, on both sides: told in the first scene */
   function lineup(war,v,home,C){var ro=roster(war,v),y=curYear();
@@ -316,7 +317,7 @@ var FRONTB=(function(){
       begin:function(X){var n=next||{},f=X.f;next=null;f.k=n.k;f.v=n.v;f.home=n.home?1:0;f.wn=n.n;f.cast=n.cast||castFor(wtWar(n.k)||{k:n.k},n.v,n.home);f.line=lineup(wtWar(n.k)||{k:n.k},n.v,n.home,f.cast);f.me=f.line.me;f.st={};f.why={};
         f.hz=f.cast.e.id==='char_hanzo_ame'||f.cast.e.id&&CHAR[f.cast.e.id]&&seat(f.cast.e.id,f.v)?1:0;f.prot=f.cast.e.id&&(ksProt(f.cast.e.id)||KEEP.test(f.cast.e.id))?1:0;f.luck=Math.floor(X.roll()*12);['earth','sense','swift'].forEach(function(k){f[k]=X.skill(k)?1:0;});
         ['a','b','d'].forEach(function(k){var p=f.cast[k];if(p&&p.id)X.relate(p.id,{friendship:1});});
-        if(b.begin)b.begin(X);X.say(T(X,b.first));},
+        if(b.begin)b.begin(X);X.say(T(X,b.first));if(window.WARROAD)WARROAD.apply(X,f);},
       intro:function(X){return T(X,b.intro)+lineText(X)+'\n\n'+T(X,ROLE[role(X)][X.year%2])+remember(X);},
       over:function(X){return !!X.f.over;},
       tick:function(t,X){t++;var pr=b.press||[0,-5];if(pr[0])X.add('goal',pr[0]);if(pr[1])X.add('line',pr[1]);var k=b.tk&&b.tk[t];if(typeof k==='string')X.say(T(X,k));else if(k)k(X);},
@@ -388,6 +389,7 @@ var FRONTB=(function(){
   function ask(){ // built when it is really shown: by then the front of this year has been chosen
     if(!S||!S.alive||!wtCanAct()||busy()||fought())return null;var t=aoS(),p=wtPost();if(!t||!t.aoP||t.aoP.y!==curYear())return null;
     var war=p?p.war:wtWar(t.aoP.k)||wtWars()[0];if(!war)return null;var later={text:'⏳ Not yet (it waits in the War tab this year)',fn:function(){}};
+    if(p&&window.WARROAD){var wr=WARROAD.offer(p.war,p.v);if(wr)return wr;}
     if(p)return {title:'🔥 The battle of the year',tag:war.n,text:'Something’s coming at the '+wtFrontName(war,p.v)+'. The cooks have made too much food, and nobody’s said why.\n\nThe year stops here, and the days are told one by one. You choose where you go. Not everybody has to come home, and not everybody has to be lost. (Five to ten minutes.)',
       choices:[{text:'🔥 Go to the line',fn:function(){begin(war.k,p.v,0);}},later]};
     return {title:'🔥 Where will you stand?',tag:war.n,text:'You’ve got no post this year, and the big battle’s coming. They need people everywhere: at the front, and on the walls at home.',
@@ -404,7 +406,7 @@ var FRONTB=(function(){
   function install(){
     var y0=aoYear,o0=aoOffer;aoYear=function(){return live()?year():y0.apply(this,arguments);};aoOffer=function(){return live()?offer():o0.apply(this,arguments);};
     AO.year=aoYear;AO.offer=aoOffer;
-    var h0=wtHTML;wtHTML=function(){var h=h0.apply(this,arguments);if(live())h=h.replace('🔥 The all-out battle is coming','🔥 The battle of the year').replace(/Both armies meet at the [^<]* this year\./,wtPost()?'It’s coming at your own front. The year will stop for it.':'It’s coming. At a front, or at home on the walls: you choose.').replace('⚔️ Join the all-out battle','🔥 Go');return h;};WT.html=wtHTML;}
+    var h0=wtHTML;wtHTML=function(){var h=h0.apply(this,arguments);if(live())h=h.replace('🔥 The all-out battle is coming','🔥 The battle of the year').replace(/Both armies meet at the [^<]* this year\./,wtPost()?'It’s coming at your own front. '+(window.WARROAD&&WARROAD.step()<3?'Before that: war mission '+(WARROAD.step()+1)+' of 3.':'All three missions are done.'):'It’s coming. At a front, or at home on the walls: you choose.').replace('⚔️ Join the all-out battle',wtPost()&&window.WARROAD&&WARROAD.step()<3?'📜 To your orders':'🔥 Go');return h;};WT.html=wtHTML;}
 
   /* =====================================================  SUNA  ===================================================== */
   bat({id:'front_wells',i:'🏜️',t:'Three wells',at:'village_suna',goal:['💧 Water for the company',15],line:['🛡️ The line',70],clock:[5,75],press:[-1,-5],open:'Go and find water',

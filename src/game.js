@@ -1050,6 +1050,7 @@ function afterModalChoice(){
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
 /*__CRISIS-FRONT__*/
+/*__WARROAD__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
 /*__UPGRADES__*/

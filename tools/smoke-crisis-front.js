@@ -27,7 +27,7 @@ assert(F.ids.length>=5);
 function castOK(X,tag){const f=X.f,c=f.cast;for(const k in c){const p=c[k],foe=k==='e'||k==='g';ok(p.n,tag);ok(p.s,tag);assert.equal(p.v,foe?f.v:S.village,tag+': '+p.n+' stands on the wrong side');
     if(p.id){const w=ev("CHAR['"+p.id+"']")?null:ev('NPCSIM').who(p.id),r=w||ev("CHAR['"+p.id+"']");assert.equal(r.village,foe?f.v:S.village,tag+': '+p.n);const t=w?[w.born,w.dies]:ev("TL['"+p.id+"']");assert(X.year-t[0]>=15,p.n+' is a child');
       if(!f.checked)assert(W.actorStatus(p.id).available,p.n+' cannot be here');}
-    else if(foe){const sn=p.n.split(' ')[1];if(sn){const o=ev("D.chars.filter(function(c){return c.name.split(' ')[1]==="+JSON.stringify(sn)+";}).map(function(c){return c.village;})");assert(!o.length||o.includes(f.v),tag+': '+p.n+' has the name of another village');}}}
+    else if(foe){const sn=p.n.split(' ')[1];if(sn){const o=ev("D.chars.filter(function(c){return c.name.split(' ')[1]==="+JSON.stringify(sn)+";}).map(function(c){return c.village;})");assert(!o.length||o.includes(f.v)||sn==='Uzumaki'&&['village_ame','village_kusa'].includes(f.v)/* scattered after the fall of Uzushio */,tag+': '+p.n+' has the name of another village');}}}
   assert.equal(new Set(Object.values(c).map(p=>p.n)).size,Object.keys(c).length,'nobody is there twice');f.checked=1;}
 /* one battle from beginning to end; choices nobody has made yet are taken first */
 function play(id,opt){opt=opt||{};const D=C.defs[id],X0=C.ctx(),lines=[],chase=rnd(3),want=new Set(all.filter(k=>k.startsWith(id+'/')&&!seen[k]).map(k=>k.split('/').slice(0,2).join('/')));castOK(X0,id);

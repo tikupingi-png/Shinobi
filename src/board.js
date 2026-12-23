@@ -10,7 +10,7 @@ function bdQuests(){var A=window._QUESTS_API,L=[],s;if(!A||!S.quests)return L;
   R0.sort(function(a,b){return b.p-a.p;});return L.concat(R0.slice(0,3));}
 function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='village_none')return [];var W=wtWars();if(!W.length)return [];
   var p=window.AO&&AO.pending(),post=wtPost();
-  if(p){var w=wtWar(p.k);if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
+  if(p){var w=wtWar(p.k);if(w&&post&&window.WARROAD&&window.FRONTB&&!HEADLESS&&WARROAD.step()<3)return [{i:'📜',t:'War mission '+(WARROAD.step()+1)+' of 3',d:wtFrontName(post.war,post.v)+' · '+bdCmd(post)+'then the big battle',b:'To your orders',p:95,g:'battle'}];if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
   if(!post)return [{i:'⚔️',t:W[0].n,d:'You have not reported to a front yet.',b:'Choose a front',p:60,g:'tab|war'}];
   var ap=wtS().ap;return ap>0?[{i:'⚔️',t:'You serve at the '+wtFrontName(post.war,post.v),d:bdCmd(post)+ap+' war action'+(ap===1?'':'s')+' left',b:'To the front',p:55,g:'tab|war'}]:[];}
 function bdFriend(){if(!window.DUO)return [];var w=DUO.friends().filter(function(f){return !DUO.block(f.k);})[0];if(!w)return [];

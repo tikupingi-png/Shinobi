@@ -1,6 +1,7 @@
 ## v0.5.209 — Who stands where
 - 👥 War tab: every front now shows who stands there, on both sides: 👑 the commander, ⭐ the powerhouses and 🥷 the shinobi stationed there. Nobody serves at two fronts, the dead are replaced, and the same people stand in your battles.
 - 🔥 The battle of the year: once each war year you play one big battle at your own front, with a camp, people to save and an enemy with a face. There are 17 of them.
+- 📜 War missions lead up to that battle: three a year from your commander, twelve different ones, with the same comrade beside you and an enemy commander who remembers you. How they go decides how the battle starts.
 - 🌱 Quiet years: "This year" now has a playable episode with your own family, team and friends, a story of your own that runs through your life, and trips to other places with people you meet again.
 
 ## v0.5.208 — Low ceilings and loud drums
