@@ -79,18 +79,18 @@ function p4gone(id,y){return !!(id&&!TL[id]&&window.NPCSIM&&NPCSIM.who(id)&&!NPC
 /* tl2 detection: KAGE_TERMS + canonAlive exist in v0.2.15+. On v0.2.14 there is no canon list, so seats are internal NPCs with a lifespan. */
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
-  if(!p4tl2())return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;
+  if(!p4tl2())return null;var t=kageTerms(v);if(!t)return null;var hit=null;
   t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit||kageHeir(v,y);}
 var p4heir=null; // successor voted in when the player dies in office; the heir's new life picks it up
 function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successor not yet in office), or null
   if(!p4tl2()||!KAGE_TERMS[v])return null;var best=null;
-  KAGE_TERMS[v].forEach(function(k){if(k[1]>y&&(!best||k[1]<best[1]))best=k;});if(!best)return null;
+  kageTerms(v).forEach(function(k){if(k[1]>y&&(!best||k[1]<best[1]))best=k;});if(!best)return null;
   if(best[1]>y+2)return null; // v0.5.31: a canon Kage years away (Mei in year 60) does not take the seat early; the gap gets an NPC Kage
   for(var yy=best[1];yy<=best[1]+3;yy++){var c=D.chars.filter(function(x){return x.village===v&&(best[3]?x.id===best[3]:String(x.role).indexOf(best[0])>=0)&&canonAlive(x,yy);})[0];if(c)return {c:c,title:best[0],start:best[1]};}
   return null;}
 function p4mkSeat(s,y,cur,cand){
   if(cur)return {id:cur.c.id,n:cur.c.name,t:cur.title,until:null,c:1,since:(cur.start!=null?cur.start:y)};
-  var nx=null,t=p4tl2()&&KAGE_TERMS[s.village];if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
+  var nx=null,t=p4tl2()&&kageTerms(s.village);if(t)t.forEach(function(k){if(k[1]>y&&(nx==null||k[1]<nx))nx=k[1];});
   var until=(nx!=null&&nx-y<=25)?nx-1:y+ri(10,22);
   cand=cand||p4people(s,[],1,y)[0]||{id:null,n:p4npc(s)};                   // a stand-in is a real person too, but c stays 0: only canon terms carry c:1
   return {id:cand.id||null,n:cand.n,t:(VILLAGES[s.village]||{}).kage||'Kage',until:until,c:0,since:y};}
@@ -140,7 +140,7 @@ function whGet(s,v){s=s||S;v=v||(s&&s.village);return s&&s.wh&&s.wh.vil&&s.wh.vi
 function whDiverged(v,s){var w=whGet(s,v);return !!(w&&w.div);}
 function whCanonLine(v,upto){ // canon terms that began before year 'upto' (entries: {id,n,t,num,from,to,canon:1})
   var out=[],L=null;
-  if(p4tl2()&&KAGE_TERMS[v])L=KAGE_TERMS[v].map(function(k){var c=null;for(var yy=k[1];yy<=Math.min(k[2],k[1]+3)&&!c;yy++)c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,yy);})[0];
+  if(p4tl2()&&KAGE_TERMS[v])L=kageTerms(v).map(function(k){var c=null;for(var yy=k[1];yy<=Math.min(k[2],k[1]+3)&&!c;yy++)c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,yy);})[0];
     return [k[0],k[1],k[2],c?c.name:k[0],c?c.id:null];});
   else L=(P4_STATIC_KAGE[v]||[]).map(function(r){return r.slice();});
   L.forEach(function(r){if(r[1]<upto)out.push({id:r[4]||null,n:r[3],t:r[0],num:whOrdNum(r[0]),from:r[1],to:r[2],canon:1});});
@@ -404,7 +404,7 @@ function p4tallyText(cands){return 'Council vote: '+cands.slice().sort(function(
 function p4succeed(y,cur,old,forced){
   if(old&&(old.player||whDiverged(S.village)))return whSucceed(y,old,forced);
   var p=S.pol,v=S.village,K=VILLAGES[v].kage,tl=typeof TL!=='undefined'&&old.id&&TL[old.id];
-  var verb=forced||(whDead(old,y)||(old.c&&tl&&tl[1]<y)?'died':old.id||old.c?'stepped down':(R()<0.5?'died':'stepped down'));
+  var verb=forced||(whDead(old,y)||(old.c&&tl&&tl[1]<y&&!canonAlive(old.id,y))?'died':old.id||old.c?'stepped down':(R()<0.5?'died':'stepped down'));
   var target=cur?{c:cur.c,title:cur.title}:p4canonNext(v,y);      // canon successor (incl. one who takes office after a gap year)
   var pre=null;if(!p4tl2()){pre=p4mkSeat(S,y,null);target={c:{id:null,name:pre.n},title:pre.t,pre:1};} // v0.2.14: internal designated successor
   var cands=[];

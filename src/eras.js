@@ -62,7 +62,7 @@ var ER_NEWS={
  78:'Akatsuki comes out of the dark and begins hunting the tailed beasts, one village after another.',
  79:'The Fourth Great Ninja War ends. Madara and Kaguya are sealed away, and the villages become allies at last.',
  80:'The five villages sign a lasting alliance. A new peace begins.'};
-function erNewsYear(y){var n=ER_NEWS[y];if(y===32&&S.saved&&S.saved.char_tobirama_senju!=null)return 'The Second Hokage survives the Kinkaku Force ambush and names Hiruzen Sarutobi his heir.';if(!n)return null;if(typeof n==='string')return n;return erWar(n[2])?n[0]:n[1];}
+function erNewsYear(y){var n=ER_NEWS[y],cr=S.crisis||{},cp=cr.past||{};if(y===32&&(cp.decoy||cp.decoy_kumo||cr.active&&/^decoy/.test(cr.active.id)))return null; /* this life was there: the event tells it */if(y===32&&S.saved&&S.saved.char_tobirama_senju!=null)return 'The Second Hokage survives the Kinkaku Force ambush and names Hiruzen Sarutobi his heir.';if(!n)return null;if(typeof n==='string')return n;return erWar(n[2])?n[0]:n[1];}
 
 /* era chapters: [id, yFrom, yTo, minAge, maxAge, villages|null, minRank, chance, title, text, choices(fn), pre(fn)|null] */
 function erCh(a){return {id:a[0],y:[a[1],a[2]],age:[a[3],a[4]],v:a[5],rk:a[6],p:a[7],t:a[8],x:a[9],c:a[10],pre:a[11]||null};}
@@ -87,10 +87,7 @@ var ER_CH=[
  erCh(['f_hashirama',26,26,6,80,KON,0,1,'🌳 The First Hokage is dead','Hashirama Senju, the God of Shinobi, has died. The whole village stands in the rain at his funeral. Tobirama Senju is named the Second Hokage.',function(){return [
   {text:'🌳 Lay a leaf on his grave',fn:function(){erInfo('Tobirama notices you and nods. "My brother believed in children like you."');}},
   {text:'💪 Swear to protect his village',fn:function(){erGood('You swear on the Will of Fire.',5,60);}}];}]),
- // Konoha lives play this night as an event (crisis-decoy.js)
- erCh(['f_kinkaku',30,32,12,80,'village_kumo',2,1,'⚡ The Kumo peace talks','Konoha and Kumogakure meet for peace talks. But the Kinkaku Force, Kumo soldiers who want war, are hiding in the hills.',function(){return [
-  {text:'🛑 Report the Kinkaku Force to the Raikage',fn:function(){stSave('char_tobirama_senju');erGood('The Kinkaku brothers are arrested before the ambush. The peace talks go on, and the Second Hokage survives.',12,300);}},
-  {text:'⚡ Join the coup',fn:function(){erBad('The coup fails. Kinkaku and Ginkaku are imprisoned, and you with them for a year.',0,15);}}];}]),
+ // the night of 32 is an event on both sides (crisis-decoy.js, crisis-kinkaku.js); Kumo's years before it are in crisis-kinkaku.js
  // ---- Second War ----
  erCh(['w2_front',44,50,14,60,FIVE,2,0.5,'🔥 The Second War front','The Second Shinobi World War has reached the small countries. Your village needs a squad to hold the line in the Land of Rain.',function(){return [
   erFightC('⚔️ Fight in the rain','Enemy jōnin squad','A',function(){erGood('Your squad breaks the enemy line. Your Kage hears about it.',12,300);S.warMerit=(S.warMerit||0)+1;}),
@@ -168,7 +165,7 @@ var ER_CH=[
   {text:'🏡 Rest at home',fn:function(){erInfo('You finally have time to rest.');S.health=clamp(S.health+10,1,100);}}];}])];
 var ER_BY={};ER_CH.forEach(function(c){ER_BY[c.id]=c;});
 function erOK(c,y){if(y<c.y[0]||y>c.y[1])return false;if(S.age<c.age[0]||S.age>c.age[1])return false;if(c.v&&(c.v.indexOf(S.village)<0||(typeof stVilFresh==='function'&&stVilFresh())))return false;if(erRank()<c.rk)return false;if(c.pre&&!c.pre())return false;return true;}
-function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,c.x,ch);}
+function erPlay(c){var e=erS();e.done[c.id]=curYear();var ch=c.c();stModal(c.t,typeof c.x==='function'?c.x():c.x,ch);}
 function erYear(){if(wsDiverged()&&curYear()>=0)return;if(!S||!S.alive)return;if(window.CRISIS&&CRISIS.active()&&/^kannabi/.test(CRISIS.active().id))return; /* this year's news waits for the outcome; the crisis calls back */
   var e=erS(),y=curYear();
   e.news=e.news||{};var n=erNewsYear(y);if(n&&!e.news[y]){e.news[y]=1;log('📰 Year '+y+': '+n,'info');}

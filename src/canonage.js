@@ -39,7 +39,7 @@ function caTitle(c,y){
   if(st==='child')return 'Child';if(st==='student')return 'Academy student';if(st==='genin')return 'Genin';if(st==='chunin')return 'Chūnin';
   var held=null,former=null;
   try{var k=kageOf(c.village,yy);if(k&&k.c&&k.c.id===c.id)held=k.title;}catch(e){}
-  try{(KAGE_TERMS[c.village]||[]).forEach(function(t){if(role.indexOf(t[0])>=0&&yy>t[2]&&!held)former=t[0];});}catch(e){}
+  try{(kageTerms(c.village)||[]).forEach(function(t){if(role.indexOf(t[0])>=0&&yy>t[2]&&!held)former=t[0];});}catch(e){}
   if(held)return held;
   if(st==='jonin')return /J[ōo]nin|ANBU/.test(role)&&!CA_KRX.test(role)?role:'Jōnin';
   var parts=role.split(/,\s*/).filter(function(p){return !CA_KRX.test(p)&&!/^later\b/.test(p);}),base=parts.join(', ');

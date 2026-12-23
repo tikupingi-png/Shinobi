@@ -820,6 +820,10 @@ var KAGE_TERMS={
   village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,32,'char_second_raikage'],['Third Raikage',33,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
+/* The Second Raikage dies in 32. If he outlives the night of the signing (crisis-decoy.js, crisis-kinkaku.js) he keeps his chair to 40 or until he dies, and the Third follows him. */
+function kageTerms(v){var T=KAGE_TERMS[v],id='char_second_raikage',end=32;if(v!=='village_kumo'||!S)return T;
+  if(S.saved&&S.saved[id]!=null)end=40;else{var d=S.ledger&&S.ledger.deaths&&S.ledger.deaths[id];if(d&&d.year>32)end=Math.min(40,d.year);}
+  return end===32?T:T.map(function(k){return k[3]===id?[k[0],k[1],end,k[3]]:k[3]==='char_third_raikage'?[k[0],end+1,k[2],k[3]]:k;});}
 var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:61},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
@@ -827,9 +831,9 @@ function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in yea
   L.forEach(function(e){if(y>=e.from&&(e.to==null||y<=e.to))hit=e;});
   if(!hit)return null;var c=hit.id&&hit.id!=='player'?CHAR[hit.id]:null;
   return {title:hit.num?P4.wh.title(v,hit.num):hit.t,start:hit.from,c:c||{id:hit.player?'player':(hit.id||null),name:hit.n},player:!!hit.player,npc:!c};}
-function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit||kageHeir(v,y);}
+function kageOf(v,y){var wh=whHolderAt(v,y);if(wh!==undefined)return wh&&!wh.player?wh:null;if(window.P4&&P4.playerKage&&P4.playerKage(v))return null;var t=kageTerms(v);if(!t)return null;var hit=null;t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit||kageHeir(v,y);}
 /* a Kage who died in the last year of his term: the next one takes the hat that same year */
-function kageHeir(v,y){var L=KAGE_TERMS[v]||[],i=L.findIndex(function(k){return k[1]===y+1;});if(i<1||L[i-1][2]!==y||!CHAR[L[i][3]]||!canonAlive(L[i][3],y))return null;return {title:L[i][0],start:y,c:CHAR[L[i][3]]};}
+function kageHeir(v,y){var L=kageTerms(v)||[],i=L.findIndex(function(k){return k[1]===y+1;});if(i<1||L[i-1][2]!==y||!CHAR[L[i][3]]||!canonAlive(L[i][3],y))return null;return {title:L[i][0],start:y,c:CHAR[L[i][3]]};}
 function isVillageKage(x){var k=kageOf(S.village,curYear());return !!(k&&k.c.id===(x.id||x));}
 /* what happened in the world this year: Kage changes, notable deaths, wars, canon events (only people alive that year or dying in it) */
 function warLines(y){var L=[],war=null;WARS.forEach(function(w){if(y>=w.s&&y<=w.e)war=w;});
@@ -1032,6 +1036,7 @@ function afterModalChoice(){
 /*__CRISIS-CRUSH__*/
 /*__CRISIS-PAIN__*/
 /*__CRISIS-DECOY__*/
+/*__CRISIS-KINKAKU__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
 /*__UPGRADES__*/
