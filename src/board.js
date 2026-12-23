@@ -8,7 +8,7 @@ function bdQuests(){var A=window._QUESTS_API,L=[],s;if(!A||!S.quests)return L;
   try{s=A.allQuests();}catch(e){s=[];}
   var R0=s.filter(function(d){return d.written&&!d.eventId&&A.statusOf(d,S)==='ready';}).map(function(d){var n=S.npc&&S.npc[d.storyActor],r=n&&n.rel||0;return {i:d.friction==='break'?'✂':'📖',t:d.title,d:(bdName(d.storyActor)||'Story')+(d.step?' · chapter '+d.step:'')+(d.yearMax===curYear()?' · only this year':''),b:'Play',p:(d.friction==='break'?84:d.step>1||d.friction?70:50)+Math.min(9,r/12)+(d.yearMax===curYear()?12:0),g:'q|'+d.id};});
   R0.sort(function(a,b){return b.p-a.p;});L=L.concat(R0.slice(0,3));
-  if(window.FRICTION)Object.keys(S.quests.friction||{}).forEach(function(k){var c=S.quests.friction[k],b=FRICTION.book(k);if(b&&c.broken&&c.broken.y===curYear())L.push({i:'✂',t:b.name+' · Broken off',d:FRICTION.reason(k,S),b:'Journal',p:45,g:'j|characters'});});return L;}
+  if(window.FRICTION)Object.keys(S.quests.friction||{}).forEach(function(k){var c=S.quests.friction[k],b=FRICTION.book(k);if(b&&c.broken&&c.broken.y===curYear())L.push({i:'✂',t:b.name+' · Broken off',d:FRICTION.reason(k,S),b:'Journal',p:75,g:'j|characters'});});return L;}
 function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='village_none')return [];var W=wtWars();if(!W.length)return [];
   var p=window.AO&&AO.pending(),post=wtPost();
   if(p){var w=wtWar(p.k);if(w&&post&&window.WARROAD&&window.FRONTB&&!HEADLESS&&WARROAD.step()<3)return [{i:'📜',t:'War mission '+(WARROAD.step()+1)+' of 3',d:wtFrontName(post.war,post.v)+' · '+bdCmd(post)+'then the big battle',b:'To your orders',p:95,g:'battle'}];if(w)return [{i:'🔥',t:'Battle at the '+wtFrontName(w,p.v),d:'Both armies are waiting. It’s this year or never.',b:'Go there',p:95,g:'battle'}];}
