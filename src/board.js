@@ -15,13 +15,16 @@ function bdWar(){if(typeof wtWars!=='function'||!wtCanAct()||S.village==='villag
   var ap=wtS().ap;return ap>0?[{i:'⚔️',t:'You serve at the '+wtFrontName(post.war,post.v),d:bdCmd(post)+ap+' war action'+(ap===1?'':'s')+' left',b:'To the front',p:55,g:'tab|war'}]:[];}
 function bdFriend(){if(!window.DUO)return [];var w=DUO.friends().filter(function(f){return !DUO.block(f.k);})[0];if(!w)return [];
   return [{i:'🤝',t:w.name.split(' ')[0]+' would try something with you',d:'Learn a combo jutsu together',b:'Go along',p:48,g:'duo|'+w.k}];}
+/* a quiet year has one episode of your own (episode.js); it waits here */
+function bdEpisode(){var c=window.EPISODE&&EPISODE.card();return c?[c]:[];}
 function bdRank(){var n=nextRankInfo();if(!n)return [];var o=n.parts.filter(function(p){return !p.ok;});
   if(S.rank==='child'||S.rank==='student')return [{i:'🏫',t:S.rank==='child'?'Childhood':'The Academy',d:n.text,b:S.rank==='child'?'Your family':'To class',p:40,g:S.rank==='child'?'tab|people':'tab|ninja'}];
   return o.length?[{i:'⭐',t:n.text.split(':')[0],d:'Still missing: '+o.map(function(p){return p.t;}).join(' · '),b:'Missions',p:30,g:'tab|ninja'}]:[];}
 function bdFree(){var L=[];if((S.actions||0)>0&&(RANK_IDX[S.rank]||0)>=2)L.push(['📜 '+S.actions+' mission'+(S.actions===1?'':'s'),'tab|ninja']);if(trainLeft()>0&&S.age>=6)L.push(['🏋 '+trainLeft()+' training','tab|ninja']);if(relLeft()>0)L.push(['💬 '+relLeft()+' visits','tab|people']);return L;}
-function bdCards(){var L=[];[bdQuests,bdWar,bdFriend,bdRank].forEach(function(f){try{L=L.concat(f());}catch(e){if(window.SL_DEBUG)throw e;}});return L.sort(function(a,b){return b.p-a.p;}).slice(0,5);}
+function bdCards(){var L=[];[bdQuests,bdWar,bdEpisode,bdFriend,bdRank].forEach(function(f){try{L=L.concat(f());}catch(e){if(window.SL_DEBUG)throw e;}});return L.sort(function(a,b){return b.p-a.p;}).slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
+  else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
@@ -29,7 +32,7 @@ function bdHTML(){var C=bdCards(),F=bdFree();
 /* called after the Life tab has drawn its log */
 function bdApply(m){if(!S||!m||m.querySelector('.bd,.bd-full'))return;var ev=Array.prototype.slice.call(m.querySelectorAll('.ev')),bar=document.createElement('div');bar.className='journal-links bd-l';
   var alive=S.alive&&!BD.full;
-  bar.innerHTML='<button data-bd="j|active">Active quests</button><button data-bd="j|available">Available quests</button>'+(S.alive?'<button data-bd="full">'+(BD.full?'This year':'My whole life')+'</button>':'');
+  bar.innerHTML='<button data-bd="j|active">Active quests</button><button data-bd="j|available">Available quests</button>'+(S.alive?'<button data-bd="full">'+(BD.full?'This year':'My whole life')+'</button>':'')+(window.EPISODE&&EPISODE.state().log.length?'<button data-bd="ep|album">🎬 My episodes</button>':'');
   if(!alive){bar.classList.add('bd-full');m.prepend(bar);m.scrollTop=m.scrollHeight;}
   else{var n=S.log.slice(-120).filter(function(e){return e.a===S.age;}).length;ev.forEach(function(e,i){if(i<ev.length-n)e.remove();});
     var top=document.createElement('div');top.innerHTML=bdHTML()+(n?'<h3 class="bd-h">What happened</h3>':'');while(top.lastChild)m.prepend(top.lastChild);m.appendChild(bar);m.scrollTop=0;}

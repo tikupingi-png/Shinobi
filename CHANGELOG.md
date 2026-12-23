@@ -1,3 +1,8 @@
+## v0.5.209 — Who stands where
+- 👥 War tab: every front now shows who stands there, on both sides: 👑 the commander, ⭐ the powerhouses and 🥷 the shinobi stationed there. Nobody serves at two fronts, the dead are replaced, and the same people stand in your battles.
+- 🔥 The battle of the year: once each war year you play one big battle at your own front, with a camp, people to save and an enemy with a face. There are 17 of them.
+- 🌱 Quiet years: "This year" now has a playable episode with your own family, team and friends, a story of your own that runs through your life, and trips to other places with people you meet again.
+
 ## v0.5.208 — Low ceilings and loud drums
 - 🐙 Killer B's story is completely new. A boy gives up his name to stand beside a Raikage's son, and shares his head with a very large beast who corrects his rhymes.
 - 🥁 It ends in a new event (Year 73), the night an island turtle falls in love with the lighthouse drum. 31 boats are out in the storm, and all of Kumo would clap for B, as long as nobody sees who he really is. There are five endings.
