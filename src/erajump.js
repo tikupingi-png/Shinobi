@@ -7,24 +7,24 @@
      scene to watch. Changing them still happens through the existing story events, era chapters and quests (no second copy here).
    Prefix ej*, api window.EJ. Epilogue stored on the hall of fame record (r.ep). */
 var EJ_CM=[
+  [-3,'char_izuna_uchiha','🗡️ Izuna’s last battle','Tobirama’s blade strikes Izuna down. Dying, he gives his eyes to his brother Madara.'],
   [1,'char_madara_uchiha','🌊 The Valley of the End','Hashirama and Madara fight until the valley is carved in two. Madara falls, and the village believes he is dead.'],
-  [2,'char_izuna_uchiha','🗡️ Izuna’s last battle','Tobirama’s blade strikes Izuna down. Dying, he gives his eyes to his brother Madara.'],
   [26,'char_hashirama_senju','🌳 The First Hokage’s passing','Hashirama Senju dies, leaving his village, his wood and his dream of peace to those who come after.'],
   [32,'char_tobirama_senju','⚡ Tobirama stays behind','Ambushed by the Kinkaku Force, Tobirama names Hiruzen his heir and runs back alone as the decoy.'],
-  [43,'char_dan_kato','🩸 Dan’s death','Dan dies in the Second War in front of Tsunade, who can do nothing to save him.'],
   [46,'char_nawaki_senju','🪨 Nawaki’s death','Tsunade’s little brother, who dreamt of being Hokage, is killed by a trap on the front.'],
-  [53,'char_sakumo_hatake','🗡️ The White Fang','Sakumo Hatake saves his comrades instead of finishing a mission. Shamed by the village, he takes his own life.'],
+  [48,'char_dan_kato','🩸 Dan’s death','Dan dies in the Second War in front of Tsunade, who can do nothing to save him.'],
+  [55,'char_sakumo_hatake','🗡️ The White Fang','Sakumo Hatake saves his comrades instead of finishing a mission. Shamed by the village, he takes his own life.'],
   [60,'char_obito_uchiha','🪨 Kannabi Bridge','Obito is crushed under the rocks. He gives his Sharingan to Kakashi and is believed dead.'],
   [60,'char_rin_nohara','💧 Rin','Rin throws herself onto Kakashi’s Chidori so the Three-Tails inside her cannot be unleashed on Konoha.'],
   [62,'char_minato_namikaze','🦊 The Nine-Tails night','Minato and Kushina give their lives to seal the Nine-Tails into their newborn son.'],
   [69,'char_shisui_uchiha','👁️ Shisui’s eye','Shisui gives one eye to Itachi and vanishes into the river before Danzō can take the other.'],
   [70,'char_fugaku_uchiha','🌑 The Uchiha massacre','In one night Itachi kills his clan, sparing only his little brother Sasuke.'],
-  [74,'char_hiruzen_sarutobi','🐍 The Third Hokage’s last stand','During the invasion, Hiruzen seals Orochimaru’s arms with the Reaper Death Seal and dies.'],
-  [74,'char_zabuza_momochi','🌉 The bridge in the Land of Waves','Haku dies shielding Zabuza; Zabuza dies avenging him.'],
-  [76,'char_jiraiya','🐸 Jiraiya and Pain','Jiraiya faces the six Paths of Pain alone in Amegakure and sends one last message home.'],
-  [77,'char_asuma_sarutobi','🚬 Asuma and Hidan','Asuma falls to Hidan’s curse; Shikamaru swears to finish his teacher’s fight.'],
+  [75,'char_zabuza_momochi','🌉 The bridge in the Land of Waves','Haku dies shielding Zabuza; Zabuza dies avenging him.'],
+  [75,'char_hiruzen_sarutobi','🐍 The Third Hokage’s last stand','During the invasion, Hiruzen seals Orochimaru’s arms with the Reaper Death Seal and dies.'],
+  [78,'char_asuma_sarutobi','🚬 Asuma and Hidan','Asuma falls to Hidan’s curse; Shikamaru swears to finish his teacher’s fight.'],
   [78,'char_itachi_uchiha','🔥 Itachi and Sasuke','Brother fights brother. Itachi dies smiling, his last touch a tap on Sasuke’s forehead.'],
-  [78,'char_neji_hyuga','🕊️ Neji in the Fourth War','Neji throws himself in front of the wood spikes meant for Naruto and Hinata.']
+  [78,'char_jiraiya','🐸 Jiraiya and Pain','Jiraiya faces the six Paths of Pain alone in Amegakure and sends one last message home.'],
+  [79,'char_neji_hyuga','🕊️ Neji in the Fourth War','Neji throws himself in front of the wood spikes meant for Naruto and Hinata.']
 ];
 function ejStatus(m){var y=curYear(),id=m[1],end=(TL[id]||[m[0],m[0]])[1];
   if(y<=end)return 'soon';

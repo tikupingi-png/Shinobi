@@ -63,7 +63,7 @@ var BJ_HOST={
  chomei:[[7,'','','village_taki'],[64,'Fū','','village_taki']],
  gyuki:[[7,'','','village_kumo'],[20,'Blue B','','village_kumo'],[55,'Killer B','char_killer_b','village_kumo']]};
 /* Akatsuki takes most beasts in 76-78; after the Fourth War (80+) the freed beasts roam wild again */
-var BJ_AKA={shukaku:77,matatabi:76,isobu:77,songoku:76,kokuo:76,saiken:77,chomei:77};
+var BJ_AKA={shukaku:78,matatabi:78,isobu:78,songoku:78,kokuo:78,saiken:78,chomei:78};
 
 function bjS(){if(!S)return null;var b=S.bj;if(!b||typeof b!=='object'||Array.isArray(b))b=S.bj={};
   ['loc','nx','st','mem','seen','cal'].forEach(function(k){if(!b[k]||typeof b[k]!=='object')b[k]={};});return b;}
@@ -293,7 +293,7 @@ var BJ_AKA_P=[['Itachi Uchiha','char_itachi_uchiha','Kisame Hoshigaki','char_kis
 function bjTitle(t){S.titles=Array.isArray(S.titles)?S.titles:[];if(S.titles.indexOf(t)<0)S.titles.push(t);}
 function bjLoseBeast(k,to){var b=bjS(),d=BJ_D[k];if(S.jin&&S.jin.k===k){var ex=S.jin.ex||[];if(ex.length){var nk=ex.shift();S.jin.k=nk;S.jin.bond=Math.round(S.jin.bond/2);S.jin.tn=0;S.jin.ten=0;bjFixJin();}else S.jin=null;}
   else if(S.jin)S.jin.ex=(S.jin.ex||[]).filter(function(x){return x!==k;});b.st[k]=to;bjNote(k,'lost');}
-function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||y<70||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
+function bjAkatsuki(){var b=bjS(),y=bjY();if(!S.jin||y<77||y>79||b.akaY===y)return;if(R()>(b.akaN?0.35:0.5))return;
   var pr=BJ_AKA_P.filter(function(p){return canonAlive(p[1],y)&&canonAlive(p[3],y)&&!(S.killed&&(S.killed[p[1]]!=null||S.killed[p[3]]!=null));});if(!pr.length)return;
   var p=pickA(pr),k=S.jin.k,d=BJ_D[k];b.akaY=y;b.akaN=(b.akaN||0)+1;
   var lost=function(){var r=R();if(r<0.5){S.health=clamp(S.health-30,1,100);log('🌧️ Your friends crash into the Akatsuki lair just before the extraction starts. You are carried home, alive and still a jinchūriki.','info');}

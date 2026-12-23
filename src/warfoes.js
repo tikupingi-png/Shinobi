@@ -15,8 +15,8 @@ var WF_WARS={ww1:['village_iwa','village_kumo','village_kiri','village_suna','vi
 var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,98,'char_onoki_tsuchikage']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',32,59,'char_third_raikage'],['Fourth Raikage',60,999,'char_a_yotsuki']],
-  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage']],
-  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,40,'char_gengetsu_hozuki'],['Third Mizukage',41,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi']],
+  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,57,'char_third_kazekage'],['Fourth Kazekage',58,75,'char_rasa_kazekage']],
+  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi']],
   village_ame:[['Leader of Amegakure',35,63,'char_hanzo_ame']]};
 var WF_CLANS={village_konoha:['Hyūga','Uchiha','Nara','Akimichi','Yamanaka','Aburame'],village_iwa:['Kamizuru','Akatsuchi'],village_kumo:['Yotsuki','Nii'],
   village_kiri:['Yuki','Kaguya','Hōzuki','Hoshigaki'],village_suna:['Sabaku','Akasuna'],village_ame:['Fūma','Kurosuki']};

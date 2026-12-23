@@ -455,7 +455,7 @@
     const trusted=Math.max(n.trust||0,n.bond)>=50;
     const dan=def.step>=5&&medicalFamily(s,'char_dan_kato','SCD-W2-02');
     const nawaki=def.step>=7&&medicalFamily(s,'char_nawaki_senju','SCD-W2-01');
-    const battle=(s.wars?.ww2?.e??43)>=43&&!['ended','peace','prevented'].includes(s.wars?.ww2?.out)&&
+    const battle=(s.wars?.ww2?.e??50)>=50&&!['ended','peace','prevented'].includes(s.wars?.ww2?.out)&&
       ['char_jiraiya','char_orochimaru','char_hanzo_ame'].every(id=>{
         const a=actorInfo(id,s);
         return !a.away&&!a.dead&&window.WLEDGER?.actorStatus(id,s)?.available!==false;
@@ -737,7 +737,7 @@
       const lock=medicalLock(s,def);
       if(lock)return lock;
     }
-    if(!n.met)return 'Meet this character first.';
+    if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
     if(age!=null&&age<0)return 'This character has not been born yet.';
@@ -1166,6 +1166,7 @@
     var elig = questEligibility(def, s);
     if(!elig.ok) return elig;
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
+    if(def.firstMeeting && !actorInfo(def.storyActor,s).met && typeof npc==='function'){var fm=npc(def.storyActor);fm.met=1;fm.mt={how:def.title,y:y};}
     var startScene = def.scenes && def.scenes[0] ? def.scenes[0].id : null;
     var aftermathRouted = false, aftermathReason = null;
     if(def.aftermathBranch && Array.isArray(def.actors)){

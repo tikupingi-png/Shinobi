@@ -1,26 +1,27 @@
-/* ---------- Shinobi World Wars (tl3): First (16–21), Second (36–44), Third (52–60) ----------
+/* ---------- Shinobi World Wars (tl3): First (16–21), Second (44–50), Third (52–60) ----------
    Inlined into game.js by the bundler (WARS placeholder). Shares S, log, queueModal, promote, fight, genEnemy, missionSuccess, injure,
    curYear, eraName, warLines, fixTimeline, WARS/TL/canonAlive/CHAR/D (game.js). Does not touch combat.js, tree.js, politics.js, the library or merit rules.
-   Year scale (Konoha): First Hokage 0–26, Second 27–32, Third 33–59, Fourth 60–61. First War 16–21 (Hashirama/Tobirama era), Second War 36–44
+   Year scale (Konoha): First Hokage 0–26, Second 27–32, Third 33–59, Fourth 60–61. First War 16–21 (Hashirama/Tobirama era), Second War 44–50
    (Hiruzen's early reign; the Sannin earn their name), Third War 52–60 (Kannabi Bridge, Minato's rise). No pre-founding era.
    State: S.war {on, squad, ev, offer, early, cas, mu}; S.trauma (0–100, clamped); S.wars[id] = Hokage-changed outcome {e,out,dy,d[],lines{}} (only exists
    once a player Hokage decided something, so every other life keeps the canon years). */
 var WW_LIST=(function(){var ids={'First Shinobi World War':'ww1','Second Shinobi World War':'ww2','Third Shinobi World War':'ww3'},L=[];
   WARS.forEach(function(w){if(ids[w.n])L.push({id:ids[w.n],n:w.n,s:w.s,e:w.e,ce:w.e});});return L;})();
-var WW_CAST={ww2:['char_onoki_tsuchikage','char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru','char_sakumo_hatake'],
+var WW_CAST={ww2:['char_onoki_tsuchikage','char_chiyo','char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru','char_sakumo_hatake'],
   ww3:['char_minato_namikaze','char_onoki_tsuchikage','char_kitsuchi','char_third_raikage','char_a_yotsuki','char_sakumo_hatake','char_kakashi_hatake','char_obito_uchiha','char_rin_nohara']};
-var WW1_FOES=['Kumo battalion commander','Iwa raider','Kiri hunter-nin','Suna scout captain','Raider band leader','Kusa saboteur','Rain-country mercenary','Mist swordsman'];
-var WW_FOES={ww2:['Iwa vanguard soldier','Kumo lightning raider','Ame partisan','Kiri marauder'],ww3:['Iwa bridge-guard','Kumo lightning raider','Iwa explosives specialist','Kumo assault ninja']};
+var WW1_FOES=['Kumo battalion commander','Iwa raider','Kiri raider','Suna scout captain','Raider band leader','Kusa saboteur','Rain-country mercenary','Mist swordsman'];
+var WW_FOES={ww2:['Suna puppeteer','Iwa vanguard soldier','Kumo lightning raider','Ame partisan','Kiri marauder'],ww3:['Iwa bridge-guard','Kumo lightning raider','Iwa explosives specialist','Kumo assault ninja']};
 /* flavour for "World this year": only while the war is on and every named person is alive */
 var WW_YLINES=[
- {w:'ww1',y:16,t:'Raiders from Iwa, a Kumo battalion and Kiri hunter-nin test the young villages. Nobody is sure who started it.'},
+ {w:'ww1',y:16,t:'Raiders from Iwa, a Kumo battalion and Kiri raiders test the young villages. Nobody is sure who started it.'},
  {w:'ww1',y:19,t:'Leaderless raider bands and unnamed commanders keep the borders burning.'},
  {w:'ww1',y:21,t:'Exhausted villages count their dead and eye each other warily.'},
- {w:'ww2',y:36,t:'Konoha under the Third Hokage is attacked from several sides.'},
- {w:'ww2',y:38,ids:['char_onoki_tsuchikage'],t:'Ōnoki’s Iwagakure presses against Konoha’s border.'},
- {w:'ww2',y:39,ids:['char_sakumo_hatake'],t:'Sakumo Hatake, the White Fang, is already a name enemy scouts fear.'},
- {w:'ww2',y:42,ids:['char_hanzo_ame'],t:'Hanzō of the Salamander holds Amegakure against all comers.'},
- {w:'ww2',y:43,ids:['char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru'],t:'Hanzō spares three young Konoha fighters and names them the Sannin: Jiraiya, Tsunade and Orochimaru.'},
+ {w:'ww2',y:44,t:'Konoha under the Third Hokage is attacked from several sides.'},
+ {w:'ww2',y:45,ids:['char_onoki_tsuchikage'],t:'Ōnoki’s Iwagakure presses against Konoha’s border.'},
+ {w:'ww2',y:46,ids:['char_chiyo'],t:'Chiyo of Suna answers every new Konoha antidote with a new poison.'},
+ {w:'ww2',y:47,ids:['char_sakumo_hatake'],t:'Sakumo Hatake, the White Fang, is already a name enemy scouts fear.'},
+ {w:'ww2',y:49,ids:['char_hanzo_ame'],t:'Hanzō of the Salamander holds Amegakure against all comers.'},
+ {w:'ww2',y:50,ids:['char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru'],t:'Hanzō spares three young Konoha fighters and names them the Sannin: Jiraiya, Tsunade and Orochimaru.'},
  {w:'ww3',y:53,ids:['char_third_raikage'],t:'The Third Raikage’s Kumo sends lightning-fast raiders across the border.'},
  {w:'ww3',y:56,ids:['char_onoki_tsuchikage','char_kitsuchi'],t:'Ōnoki and Kitsuchi lead Iwa’s push toward Kannabi Bridge.'},
  {w:'ww3',y:58,ids:['char_minato_namikaze'],t:'Minato Namikaze’s speed earns him the name the Yellow Flash.'},

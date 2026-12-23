@@ -12,7 +12,7 @@ var RM_FEMALE=['char_tsunade_senju','char_hinata_hyuga','char_kushina_uzumaki','
 var RM_NEW=[
  {id:'char_mikoto_uchiha',name:'Mikoto Uchiha',clan:'clan_uchiha',village:'village_konoha',gen:'parent generation',role:'Uchiha Jōnin, wife of the clan head',tier:'A',cls:'canon',traits:['gentle','proud','warm'],kg:['kg_sharingan'],
   hooks:{greeting:'You look tired. Come in, there is tea.',ask_favour:'I was a Jōnin once, you know. Let me show you.',conflict:'Do not underestimate a mother of the Uchiha.',praise:'Well done. Truly.'},rels:[{t:'char_fugaku_uchiha',type:'family'},{t:'char_itachi_uchiha',type:'family'},{t:'char_sasuke_uchiha',type:'family'},{t:'char_kushina_uzumaki',type:'friend'}],
-  bio:'Uchiha kunoichi and Jōnin, wife of Fugaku and mother of Itachi and Sasuke. Close friend of Kushina.',techs:[],tl:[37,70]},
+  bio:'Uchiha kunoichi and Jōnin, wife of Fugaku and mother of Itachi and Sasuke. Close friend of Kushina.',techs:[],tl:[35,70]},
  {id:'char_konan',name:'Konan',clan:null,village:'village_ame',gen:'parent generation',role:'Paper angel of Amegakure',tier:'S',cls:'canon',traits:['calm','loyal','quiet'],kg:[],
   hooks:{greeting:'The rain is quiet today. Speak.',ask_favour:'Paper can be a blade or a flower. Watch.',conflict:'I will scatter you like paper.',praise:'You remind me of Yahiko.'},rels:[{t:'char_nagato_uzumaki',type:'friend'}],
   bio:'War orphan of Amegakure, trained by Jiraiya with Nagato and Yahiko. The paper angel of the Akatsuki.',techs:[],tl:[46,77]}];

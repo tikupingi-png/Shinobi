@@ -76,7 +76,7 @@ if(typeof rankTitle==='function'&&typeof SW_LIST!=='undefined'){var _hxRT=rankTi
 /* ----- S-rank storylines: not against allies, and not against the five villages during the alliance after the Fourth War ----- */
 if(typeof srkIsEnemy==='function'){var _hxSE=srkIsEnemy;srkIsEnemy=function(c){if(!_hxSE.apply(this,arguments))return false;if(!c||c.village===S.village||c.village==='village_none')return true;
   try{var w=S.world;if(w&&w.ally&&w.ally[c.village])return false;if(typeof wtAllied==='function'&&wtAllied(c.village))return false;}catch(e){}
-  var five=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];if(curYear()>=78&&five.indexOf(c.village)>=0&&five.indexOf(S.village)>=0&&!(typeof wdAtWar==='function'&&wdAtWar(c.village))){var k=null;try{k=kageOf(c.village,curYear());}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;}
+  var five=['village_konoha','village_suna','village_kiri','village_kumo','village_iwa'];if(curYear()>=79&&five.indexOf(c.village)>=0&&five.indexOf(S.village)>=0&&!(typeof wdAtWar==='function'&&wdAtWar(c.village))){var k=null;try{k=kageOf(c.village,curYear());}catch(e){}if(k&&k.c&&k.c.id===c.id)return false;}
   if(c.clan==='clan_uzumaki'&&!hxUzuFoeOK())return false;return true;};}
 /* canon roles name titles people only get later (e.g. "Fifth Mizukage" while they are 17): describe them as they are this year */
 function hxRole(c,y){var r=String((c&&(c.bio||c.role))||'');y=y==null?curYear():y;var m=r.match(/(First|Second|Third|Fourth|Fifth|Sixth) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)( of \w+)?/);if(!m)return r;
@@ -86,7 +86,7 @@ if(typeof srkVars==='function'){var _hxSV=srkVars;srkVars=function(c){var V=_hxS
 /* arranged matches come from your own village's clans */
 if(typeof genCandidate==='function'){var _hxGC=genCandidate;genCandidate=function(){var p=null;for(var i=0;i<12;i++){p=_hxGC.apply(this,arguments);if(!p||!p.clan||p.clan==='clanless'||!S||hxClanIn(p.clan,S.village))return p;}if(p&&S){p.clan=S.clan!=='clanless'&&R()<0.3?S.clan:'clanless';}return p;};}
 /* ----- powerhouses: alive in this world, in the village this year, not away ----- */
-var HX_AWAY={char_tsunade_senju:[52,74],char_jiraiya:[50,76],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[75,78],char_kabuto_yakushi:[63,999]};
+var HX_AWAY={char_tsunade_senju:[52,75],char_jiraiya:[63,74],char_naruto_uzumaki:[76,77],char_orochimaru:[63,999],char_itachi_uchiha:[70,999],char_sasuke_uchiha:[76,79],char_kabuto_yakushi:[75,999]};
 function hxAway(id,y){var a=HX_AWAY[id];y=y==null?curYear():y;
   if(id==='char_tsunade_senju'&&S?.ledger?.flags?.['world.tsunade_stays'])return false;
   if((id==='char_itachi_uchiha'||id==='char_sasuke_uchiha')&&S&&S.arc&&S.arc.prev&&S.arc.prev[70])return false; // no massacre: neither brother has a reason to leave

@@ -28,3 +28,5 @@ html:root #main .cr-h h2{margin:2px 0 6px;padding:0;border:0;background:none;fon
 .cr-l p{margin:0;padding:6px 0;border-top:1px solid var(--border);line-height:1.45;font-size:14px}
 .cr-l .bad{color:var(--bad)}.cr-l .you{font-weight:600}.cr-l .ph{color:var(--gold)}
 .cr-p{line-height:1.5;margin:0 0 10px}
+.cr-w{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.cr-w img,.cr-w>i{flex:0 0 46px;width:46px;height:54px;border-radius:8px;object-fit:cover;object-position:top;display:grid;place-items:center;font-style:normal;background:var(--surface)}

@@ -176,16 +176,16 @@ var KH_COUP_KAGE={
     ['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju',['water']],
     ['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
-    ['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Third Hokage',62,75,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju',['earth','lightning']],
     ['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake',['lightning','earth']]
   ],
   village_suna:[
     ['First Kazekage',-10,12,'Reto','kc_reto',['wind']],
     ['Second Kazekage',13,24,'Shamon','kc_shamon',['wind','earth']],
-    ['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage',['earth','lightning']],
-    ['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage',['earth']],
-    ['Fifth Kazekage',75,999,'Gaara','char_gaara_kazekage',['wind','earth']]
+    ['Third Kazekage',25,57,'The Third Kazekage','char_third_kazekage',['earth','lightning']],
+    ['Fourth Kazekage',58,75,'Rasa','char_rasa_kazekage',['earth']],
+    ['Fifth Kazekage',76,999,'Gaara','char_gaara_kazekage',['wind','earth']]
   ],
   village_kumo:[
     ['First Raikage',-10,12,'A (First Raikage)','kc_raikage1',['lightning']],
@@ -195,8 +195,8 @@ var KH_COUP_KAGE={
   ],
   village_kiri:[
     ['First Mizukage',-10,15,'Byakuren','kc_byakuren',['water']],
-    ['Second Mizukage',16,42,'Gengetsu Hōzuki','kc_gengetsu',['water']],
-    ['Third Mizukage',43,60,'Third Mizukage','kc_mizu3',['water']],
+    ['Second Mizukage',16,32,'Gengetsu Hōzuki','kc_gengetsu',['water']],
+    ['Third Mizukage',33,60,'Third Mizukage','kc_mizu3',['water']],
     ['Fourth Mizukage',61,76,'Yagura Karatachi','kc_yagura',['water']],
     ['Fifth Mizukage',77,999,'Mei Terumī','char_mei_terumi',['fire','water']]
   ],

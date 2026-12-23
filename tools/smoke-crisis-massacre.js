@@ -1,4 +1,4 @@
-// Year 70 crisis. Use the same headless game harness as smoke-crisis.js.
+// Year 70, the night of the Uchiha: every role, every end, and what it leaves behind. Same headless harness as smoke-crisis.js.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');const APP=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(APP,'index.html'),'utf8');const sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){},remove(){}};}
@@ -8,43 +8,83 @@ function game(){
   for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
   return ctx;}
 const g=game(),G=g.ShinobiLife,C=g.CRISIS,ev=g.__ev,W=g.WLEDGER;
-const FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',SH='char_shisui_uchiha',IT='char_itachi_uchiha';
-let S;
-function life(clan='nara',village='konoha'){
-  G.newLife({name:'Test',by:45,clan:'clan_'+clan,village:'village_'+village,sex:'f'});
-  S=G.state();S.age=25;S.rank='jonin';S.health=100;S.level=50;S.rep=80;S.anbu=null;S.posts=[];
-  ev('stS(); p4ensure(S)');W.ensure(S);
-}
-const start=()=>assert(C.start('massacre')),past=()=>C.past('massacre');
-function go(r,c,v){let x=C.choose(r,c,v);assert(x.ok,r+'/'+c+' '+x.reason);return x;}
-function finish(){for(let i=0;i<9&&C.active();i++)assert(C.wait());assert(past());}
+const FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',SH='char_shisui_uchiha',IT='char_itachi_uchiha',IZ='char_izumi_uchiha',SA='char_sasuke_uchiha',DA='char_danzo_shimura',HO='char_homura_mitokado';
+const {WALK,count}=require('./crisis-walk.js')(C,W,ev);
+let S;const deeds={};
+
+function life(o){o=o||{};
+  G.newLife({name:'Test',by:o.by||45,clan:'clan_'+(o.clan||'nara'),village:'village_'+(o.village||'konoha'),sex:o.sex||'f'});
+  S=G.state();S.age=70-(o.by||45);S.rank=o.rank||'jonin';S.health=100;S.level=o.level||50;S.rep=o.rep==null?80:o.rep;S.anbu=o.anbu?{rank:1}:null;S.posts=[];S.ledger=null;
+  ev('stS(); p4ensure(S)');W.ensure(S);return S;}
+const start=()=>assert(C.start('massacre'),'the event starts'),past=()=>C.past('massacre');
+function go(r,c,v){const x=C.choose(r,c,v||'win');assert(x.ok,r+'/'+c+': '+x.reason);deeds[r+'/'+c]=1;return x;}
+function until(t){while(C.active()&&C.active().t<t)assert(C.wait());}
+function finish(){until(99);assert(past(),'the night is recorded');}
 function load(s){ev('S=JSON.parse('+JSON.stringify(s)+')');S=G.state();}
-const route=r=>C.routes().find(x=>x.id===r).st;
-life('uchiha');S.age--;ev('ageUp()');assert.equal(C.active()?.id,'massacre');assert(C.html().includes('The last patrol'));
-ev('ageUp()');assert.equal(S.age,25);assert(!ev('useAction()'));finish();assert.equal(past().end,'massacre');
-for(const id of [FU,MI])assert.equal(W.actorStatus(id).state,'dead');
-assert(!C.start('massacre'));assert(!ev("ST_EV.some(e=>['massacre','massacre_head'].includes(e.id))"));
-life('nara','suna');assert(!C.start('massacre'));
-life();S.age=24;assert(!C.start('massacre'));
+const route=r=>C.routes().find(x=>x.id===r),dead=id=>W.actorStatus(id).state==='dead',flag=k=>S.ledger.flags['massacre.'+k];
+const text=()=>past().text.join(' ');
+
+// 1. The event replaces the ordinary year, freezes the clock and runs once.
+life({clan:'uchiha',by:45});S.age--;ev('ageUp()');assert.equal(C.active()?.id,'massacre');assert(C.html().includes('The last ordinary evening'));
+{const a=S.age;ev('ageUp()');assert.equal(S.age,a,'the year stands still');assert(!ev('useAction()'));}
+finish();assert.equal(past().end,'massacre');assert(!C.start('massacre'),'never twice');
+// 2. Left alone it ends as history tells it, and nobody blames the player.
+for(const id of [FU,MI,IZ]){assert(dead(id),id);assert.equal(W.getDeath(id).killer,IT,JSON.stringify(W.getDeath(id)));}
+assert(!dead(SA)&&!dead(IT));assert(S.trauma>=90,'an Uchiha carries that night');assert.equal(flag('occurred'),true);
+// 3. An Uchiha player's parents die with the clan, unless somebody gets them out.
+life({clan:'uchiha'});S.family=[{role:'Father',name:'Ren Uchiha',rel:60,alive:true,age:50},{role:'Mother',name:'Emi Uchiha',rel:60,alive:true,age:48}];start();
+let snap=JSON.stringify(S);finish();assert(S.family.every(f=>!f.alive));assert(text().includes('Ren and Emi'));
+load(snap);until(1);go('own','now');finish();assert(S.family.every(f=>f.alive),'warned in time');assert(S.trauma<90);
+// 4. Who may take part.
+life({village:'suna'});assert(!C.start('massacre'));life({by:66});assert(!C.start('massacre'));
+life({by:62,rank:'student',level:3,rep:0});start();for(const r of ['shrine','office','gate','own'])assert.notEqual((until(1),route(r).st),'open',r);assert.equal(route('fan').st,'open');
+go('fan','tease');go('fan','eat');assert(!C.choices('fan').some(c=>c.id==='night'),'a child does not negotiate a coup');go('fan','small');until(3);go('homes','mikoto');finish();
+// 5. History already changed: an ordinary night, and people live on.
 for(const set of [()=>S.arc.prev[70]=1,()=>W.setFlag('world.uchiha_accord',true),()=>S.arc.f.uchihaSafe=1]){
-  life();set();start();assert(!C.active());assert.equal(past().end,'prevented');assert(S.arc.prev[70]);assert.equal(W.actorStatus(SH).state,'dead');
-  S.age++;assert(W.actorStatus(FU).available);assert(W.actorStatus(MI).available);
-}
-life();S.rank='genin';S.rep=0;start();assert.equal(route('police'),'locked');assert.equal(route('clan'),'locked');assert.equal(route('anbu'),'locked');
-go('street','knock');go('street','cart');finish();assert.equal(past().end,'refuge');assert.equal(S.ledger.flags['massacre.homes_warned'],60);
-life('uchiha');S.clanStanding=70;start();go('clan','vote');go('clan','escort');assert(!C.choose('council','inquiry').ok);go('police','trace','win');
-go('council','inquiry');go('council','accord');assert.equal(past().end,'accord');assert(S.arc.prev[70]);assert(S.ledger.flags['world.uchiha_accord']);
-const paid=S.ryo;load(JSON.stringify(S));assert(!C.start('massacre'));assert.equal(S.ryo,paid);S.age++;assert(W.actorStatus(FU).available);
-life();start();assert.equal(route('shisui'),'locked');C.wait();assert.equal(route('itachi'),'open');assert(!C.choose('itachi','hold').ok);finish();
-life();S.rep=0;ev("stSave('char_shisui_uchiha')");for(const id of [SH,IT])S.npc[id]={met:1,rel:60};
-start();go('shisui','witness');go('itachi','hold');go('council','inquiry');go('council','accord');assert.equal(past().end,'accord');
-for(const state of ['missing','captive','injured']){
-  life();W.setStatus(IT,state,{until:71});start();C.wait();assert.equal(route('itachi'),'locked');finish();assert(!past().text.join(' ').includes('Itachi'));
-}
-life();S.anbu={rank:1};start();const snap=JSON.stringify(S);
-function replay(){load(snap);go('anbu','duel');finish();return JSON.stringify([past(),S.ryo,S.health]);}
-assert.equal(replay(),replay());load(snap);go('anbu','duel','lose');assert.equal(S.health,82);assert(!C.settle('win').ok);finish();
-life();start();go('police','trace','lose');assert(!C.choose('police','trace').ok);finish();assert.equal(past().end,'massacre');
-life();W.recordDeath(FU,{year:69,cause:'prior event'});W.setFlag('world.uchiha_accord',true);start();assert.equal(W.actorStatus(FU).state,'dead');
-life();S.rank='anbu';start();go('anbu','shadow','win');go('itachi','hold');go('council','inquiry');go('council','appeal','lose');finish();assert.equal(past().end,'massacre');
-console.log('Year 70 passed — seven routes, prevention, availability, travel, failure, replay and rewards.');
+  life();set();start();assert(!C.active());assert.equal(past().end,'prevented');assert(S.arc.prev[70]);S.age++;for(const id of [FU,MI,IZ])assert(W.actorStatus(id).available,id);assert(dead(SH),'Shisui is not brought back by it');}
+life();W.setStatus(IT,'missing',{until:75});W.setStatus(DA,'missing',{until:75});start();assert.equal(past().end,'prevented','nobody left to carry it out');
+life();W.recordDeath(FU,{year:69,cause:'prior event',killer:'x'});W.setFlag('world.uchiha_accord',true);start();assert(dead(FU),'the dead stay dead');
+// 6. The hard way to peace: Fugaku's word, the Hokage's word, and Itachi in time.
+life({clan:'uchiha'});start();go('fan','wait');go('fan','eat');go('fan','night');assert.notEqual(route('word').st,'open','not without the second paper');
+go('office','kids');go('office','letter');
+assert(C.active().f.recall);go('word','home');assert.equal(past().end,'accord');assert(S.arc.prev[70]&&S.arc.f.uchihaSafe&&S.ledger.flags['world.uchiha_accord']);
+{const p=S.ryo;load(JSON.stringify(S));assert(!C.start('massacre'));assert.equal(S.ryo,p);S.age++;for(const id of [FU,MI,IZ,IT])assert(W.actorStatus(id).available);}
+// paper does not stop it once it has begun
+life({clan:'uchiha'});start();go('fan','wait');go('fan','eat');go('fan','night');until(4);go('office','kids');go('office','letter');until(6);assert.equal(route('word').st,'locked');finish();assert(dead(FU));
+life({clan:'uchiha'});start();go('shrine','names');go('shrine','cold');go('shrine','sign');assert(C.active().f.letter,'the clan can be won over under the shrine');finish();
+// 7. The Hokage has the pen.
+life({rank:'kage'});start();until(1);go('office','say');go('office','sign');finish();assert(flag('signed')&&flag('truth'));assert(text().includes('drawer'));
+life({rank:'kage'});start();until(1);go('office','sorry');go('office','burn');assert(C.active().f.recall);finish();
+// 8. A stranger is a stranger; a friend is not.
+life({rep:0,rank:'chunin'});start();
+go('cliff','sit');assert(!C.choices('cliff').find(c=>c.id==='nine'),'he does not open with a promise');go('cliff','street');assert(!C.choose('cliff','nine').ok,'no trust, no time');
+until(6);assert(!C.choose('homes','face').ok);finish();
+life();S.npc[IT]={met:1,rel:60};start();go('cliff','dango');go('cliff','who');go('cliff','nine');assert(C.active().f.delay);until(6);assert(!C.active().log.some(l=>/first lamp goes out/.test(l.x)),'he waits until nine');until(7);assert(C.active().log.some(l=>/first lamp goes out/.test(l.x)));finish();
+// 9. Individual people can be saved, each by a deed of their own.
+life();start();go('fan','show');go('fan','photos');go('fan','father');until(5);go('izumi','what');go('izumi','true');go('house','kneel');go('house','go');finish();
+for(const id of [FU,MI,IZ]){assert(!dead(id),id);assert(S.ledger.savedCanon['canon_death_'+id.slice(5)].saved);}
+S.age+=3;for(const id of [FU,MI,IZ])assert(W.actorStatus(id).available,'still alive later: '+id);
+life();start();go('fan','show');go('fan','eat');go('fan','father');until(6);go('house','sasuke');go('house','mother');finish();assert(dead(FU)&&!dead(MI));
+life();start();go('fan','show');go('fan','eat');until(6);go('house','sasuke');go('house','words');finish();assert(dead(FU)&&dead(MI)&&flag('words'));
+life();start();go('fan','show');until(7);go('sasuke','again');go('sasuke','care');finish();assert(flag('sasuke_spared')&&flag('care'));
+// 10. Evacuation makes another ending.
+life();start();go('fan','show');go('fan','photos');until(3);go('homes','mikoto');go('homes','hatch');go('homes','lure');finish();assert.equal(past().end,'refuge');assert(flag('survivors'));
+// 11. Missing people are not on stage.
+for(const st of ['missing','captive','injured']){life();W.setStatus(IT,st,{until:71});start();assert.equal(route('cliff').st,'locked');finish();assert(!text().includes('Itachi'),text());assert.notEqual(W.getDeath(FU)?.killer,IT);}
+life();ev("stSave('"+SH+"')");start();finish();assert(!dead(SH));
+life();S.arc.f.obitoSaved=1;start();finish();assert(!text().includes('gatepost'));
+life({clan:'uchiha'});W.setFlag('kyuubi.uchiha_cleared',true);start();go('shrine','fox');finish();
+life({level:60});S.arc.f.obitoSaved=1;start();until(5);go('gate','root');finish();
+life({clan:'uchiha',rank:'kage'});start();go('fan','wait');go('fan','eat');go('fan','night');go('office','say');go('office','letter');go('word','both');assert.equal(past().end,'accord');
+// 12. Same save, same night. Failure has its price.
+life({anbu:1,level:55});start();snap=JSON.stringify(S);
+function replay(){load(snap);go('cliff','sit');go('cliff','wake');go('cliff','draw');until(6);C.choose('homes','truth');finish();return JSON.stringify([past(),S.ryo,S.health]);}
+assert.equal(replay(),replay());load(snap);go('cliff','sit');go('cliff','wake');go('cliff','draw','lose');assert.equal(S.health,85);assert(!C.settle('win').ok);finish();
+// 13. The stories afterwards belong to the history that really happened.
+const Q=g.quests||g._QUESTS_API,ready=()=>Q.allQuests().filter(d=>/^AFT-UCH-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
+function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQuests().find(q=>q.id===id),p=(S.quests.active||{})[id],sc=d.scenes.find(x=>x.id===(p&&(p.scene||p.sceneId)))||d.scenes[n];r=null;for(const ch of sc.choices){r=Q.choose(id,ch.id,S);if(r.ok)break;}assert(r&&r.ok,id+' can be played: '+JSON.stringify(r));n++;}while(!r.completed&&n<6);assert(r.completed,id);assert(!ready().includes(id),'once');}
+life();start();finish();assert.equal(ready(),'AFT-UCH-TABLE');playAll('AFT-UCH-TABLE');
+life();start();go('fan','show');go('fan','photos');until(3);go('homes','mikoto');go('homes','hatch');finish();assert.equal(ready(),'AFT-UCH-RIVER,AFT-UCH-TABLE');playAll('AFT-UCH-RIVER');
+life({clan:'uchiha',rank:'kage'});start();go('fan','wait');go('fan','eat');go('fan','night');go('office','say');go('office','letter');go('word','home');assert.equal(ready(),'AFT-UCH-BENCH');playAll('AFT-UCH-BENCH');
+{const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],200,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
+console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

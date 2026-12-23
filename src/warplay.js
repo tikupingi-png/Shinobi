@@ -6,7 +6,7 @@
    State: S.wp={ww2:{p,y,why},ww3:{...}}; prevented wars are saved in S.wars[id].out='prevented'. */
 var WP_CANON={
  ww1:'The young villages fight over borders and the farmland of the old clan lands. Nobody trusts anybody yet.',
- ww2:'The Land of Fire is the most fertile land in the world. Iwa, Kumo and Kiri want its rice fields and rivers, and Amegakure is trampled between them.',
+ ww2:'The Land of Fire is the most fertile land in the world. Suna and Iwa want its rice fields and rivers, and Amegakure is trampled between them.',
  ww3:'After years of hunger the great villages are weak. Iwa wants the rich borderlands of Grass and Fire, Kumo hunts for bloodlines, and old grudges from the last war are still open.'};
 var WP_WHY=[
  {k:'fertile',w:function(a,b){return b==='village_konoha'?10:0;},t:function(a,b){return vname(a)+' wants the fertile rice fields and rivers of the Land of Fire.';}},

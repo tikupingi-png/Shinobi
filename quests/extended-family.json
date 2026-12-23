@@ -1973,7 +1973,7 @@
       },
       {
         "targetCharId": "char_izuna_uchiha",
-        "canonDeathYear": 2,
+        "canonDeathYear": -3,
         "timeline": "warring",
         "eligibleRelations": [
           "sibling",
@@ -2013,7 +2013,7 @@
       },
       {
         "targetCharId": "char_sakumo_hatake",
-        "canonDeathYear": 53,
+        "canonDeathYear": 55,
         "timeline": "war3",
         "eligibleRelations": [
           "child",
@@ -2085,7 +2085,7 @@
       },
       {
         "targetCharId": "char_asuma_sarutobi",
-        "canonDeathYear": 77,
+        "canonDeathYear": 78,
         "timeline": "naruto",
         "eligibleRelations": [
           "spouse",
@@ -2100,7 +2100,7 @@
       },
       {
         "targetCharId": "char_neji_hyuga",
-        "canonDeathYear": 78,
+        "canonDeathYear": 79,
         "timeline": "naruto",
         "eligibleRelations": [
           "cousin",

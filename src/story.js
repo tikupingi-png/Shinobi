@@ -28,14 +28,14 @@ function stModal(title,text,ch){queueModal({title:title,text:text,choices:ch.fil
 (function(){var _ca=canonAlive;canonAlive=function(id,y){var r=_ca(id,y);if(r||!S||!S.saved)return r;var i=id&&id.id?id.id:id;if(S.saved[i]==null||!TL[i])return r;
   if(S.killed&&S.killed[i]!=null)return r;y=y==null?curYear():y;return y>=TL[i][0]&&y<=TL[i][0]+85;};})();
 /* canon disasters you prevented do not happen */
-var _stYE=yearEvents;yearEvents=function(){if(!S||!S.arc||!S.arc.prev)return _stYE();var all=CANON_EV;CANON_EV=all.filter(function(e){return !S.arc.prev[e.y];});try{return _stYE();}finally{CANON_EV=all;}};
+var _stYE=yearEvents;yearEvents=function(){if(!S||!S.arc||!S.arc.prev)return _stYE();var all=CANON_EV;CANON_EV=all.filter(function(e){return !S.arc.prev[e.k||e.y];});try{return _stYE();}finally{CANON_EV=all;}};
 
 /* ---------- the events ----------
    y:[from,to] canon year window · pre():prerequisites · p:chance per eligible year (0-1) · run() */
 var ST_EV=[
 /* LIST 1 */
 // Resolve the invasion before the two-event limit can fill with incidental stories.
-{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
+{id:'invasion',t:'The Konoha Crush',y:[75,75],p:1,
  pre:function(){var p=CRISIS.plan();return !!p&&(p.def.id==='crush'||p.def.id==='crush_suna');},
  run:function(){CRISIS.start(S.village==='village_suna'?'crush_suna':'crush');}},
 // An established clan head can settle the dispute before the Year 70 crisis.
@@ -43,24 +43,18 @@ var ST_EV=[
  pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&S.clanStanding>=50&&S.rep>=40&&
    !wsDiverged()&&!S.rogue?.active&&!S.arc.prev[70]&&!S.arc.f.uchihaSafe&&!S.ledger?.flags?.['world.uchiha_accord']&&!S.quests?.flags?.['world.uchiha_accord'];},
  run:function(){
-   S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
-   ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){
-     if(WLEDGER.actorStatus(id).available)stSave(id);
-   });
-   log('As clan head you secure a joint patrol agreement. The elders accept a police seat at the council table.','good');
+   function seal(how){
+     S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
+     ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){if(WLEDGER.actorStatus(id).available)stSave(id);});
+     stOk('🏮 '+how+' The joint patrol agreement is signed.','good');}
+   var fu=WLEDGER.actorStatus('char_fugaku_uchiha').available;
+   stModal('🏮 A shared watch',(fu?'Fugaku puts two cups on the table in the police station and fills only one.':'The elders have put two cups on the table in the police station and filled only one.')+' “The other one is for the Hokage,” '+(fu?'he says':'they say')+'. “No Hokage has ever sat here. You’re the head of this clan. Do we go to them, or do we wait until it goes cold?”',[
+     {text:'“Bring the cup. We’ll go to the tower.”',fn:function(){S.rep+=4;seal('You walk through the whole village with a full cup of tea. By the time you reach the tower, a third of it is left, and half the street is walking behind you. It is drunk cold, to the last drop.');}},
+     {text:'“I’ve already asked. There’s somebody at the door.”',fn:function(){S.clanStanding=clamp(S.clanStanding+4,0,100);seal('The door opens. The Hokage takes off a pair of sandals and looks for somewhere to put them. Nobody in the room breathes. “I’m late,” says the Hokage. “By about ten years.”');}}]);
  }},
-{id:'massacre_night',t:'The Uchiha massacre',y:[70,70],p:1,
- pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&!S.arc.prev[70];},
- run:function(){stModal('🩸 The Uchiha massacre','Screams in the Uchiha district. Itachi moves through the streets with his sword drawn.',[
-  {text:'⚔️ Face Itachi',fn:function(){stFight('🩸 Itachi Uchiha',stEnemy('Itachi Uchiha','char_itachi_uchiha','S'),'S',function(){S.rep+=15;S.arc.f.beatItachi=1;stOk('🩸 You hold Itachi off. He vanishes into the night, leaving you alive among the ruins.');},function(){S.health=clamp(S.health-40,1,100);stOk('🩸 Itachi beats you and, for reasons he never says, leaves you alive.','bad');});}},
-  {text:'🏃 Run with the children',fn:function(){S.happiness=clamp(S.happiness-15,0,100);S.rep+=5;stOk('🩸 You carry two children out of the district. You are among the few survivors.','bad');}}]);}},
-{id:'kyuubi',t:'The Nine-Tails attack',y:[62,62],p:1,
- pre:function(){return stKonoha()&&S.age>=12;},
- run:function(){var strong=S.level>=40;stModal('🦊 The Nine-Tails attack','A masked man has torn the Nine-Tails out of Kushina. The fox is smashing the village.',[
-  strong?{text:'⚔️ Hunt the masked man',fn:function(){stFight('🦊 The masked man',stEnemy('Masked man','char_obito_uchiha','S',4),'S',function(){S.arc.prev.k62=1;stSave('char_kushina_uzumaki');S.rep+=25;gainXP(800,'story');stOk('🦊 You drive the masked man off before he can finish Kushina. Minato still seals the fox, but Kushina survives.');},function(){stOk('🦊 The masked man slips through space and away.','bad');});}}:null,
-  {text:'🏠 Evacuate the civilians',fn:function(){S.rep+=8;gainXP(200,'story');stOk('🦊 You lead dozens of families to the shelters.');}},
-  {text:'🛡️ Hold the line against the fox',fn:function(){S.health=clamp(S.health-25,1,100);S.rep+=12;gainXP(350,'story');stOk('🦊 You stand with the Jōnin against the fox until the Fourth arrives.');}}]);}},
-{id:'akatsuki',t:'Akatsuki comes knocking',y:[68,77],p:0.3,
+{id:'massacre_night',t:'The night of the Uchiha',y:[70,70],p:1,pre:function(){return false;},run:function(){}}, // told by crisis-massacre.js
+{id:'kyuubi',t:'The Nine-Tails attack',y:[62,62],p:1,pre:function(){return false;},run:function(){}}, // told by crisis-kyuubi.js
+{id:'akatsuki',t:'Akatsuki comes knocking',y:[68,78],p:0.3,
  pre:function(){return S.age>=18&&S.level>=45&&(S.village==='village_none'||S.rep<15||S.trauma>=60);},
  run:function(){stModal('☁️ A red-clouded cloak','Two figures in black cloaks with red clouds find you. “Our leader wants strong people. Join Akatsuki.”',[
   {text:'☁️ Join Akatsuki',fn:function(){S.arc.f.akatsuki=1;S.ryo+=20000;S.rep-=10;stOk('☁️ You take the cloak and the ring. Akatsuki pays well.','info');}},
@@ -78,12 +72,18 @@ var ST_EV=[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
   {text:'📜 Tell the Hokage',fn:function(){S.rep+=8;stAddRel('char_hiruzen_sarutobi',12);stAddRel('char_danzo_shimura',-25);stOk('🌑 The Hokage thanks you. Danzō now sees you as a problem.');}}]);}},
-{id:'pain',t:'Pain’s assault',y:[77,77],p:1,
+{id:'pain',t:'Pain’s assault',y:[79,79],p:1,
  pre:function(){return stKonoha()&&S.age>=14;},
  run:function(){var strong=S.level>=65;stModal('🌧️ Pain','Six bodies with the same ringed eyes walk into Konoha looking for the Nine-Tails.',[
-  strong?{text:'⚔️ Fight the Deva Path',fn:function(){stFight('🌧️ Pain (Deva Path)',stEnemy('Pain (Deva Path)','char_nagato_uzumaki','S',4),'S',function(){S.arc.prev[77]=1;S.rep+=35;gainXP(1200,'story');stOk('🌧️ You break the Deva Path before Almighty Push. Konoha stands.');},function(){S.health=clamp(S.health-40,1,100);stOk('🌧️ Pain throws you through three walls.','bad');});}}:null,
+  strong?{text:'⚔️ Fight the Deva Path',fn:function(){stFight('🌧️ Pain (Deva Path)',stEnemy('Pain (Deva Path)','char_nagato_uzumaki','S',4),'S',function(){S.arc.prev.pain=1;S.rep+=35;gainXP(1200,'story');stOk('🌧️ You break the Deva Path before Almighty Push. Konoha stands.');},function(){S.health=clamp(S.health-40,1,100);stOk('🌧️ Pain throws you through three walls.','bad');});}}:null,
   {text:'🛡️ Protect the civilians',fn:function(){S.rep+=10;S.health=clamp(S.health-15,1,100);stOk('🌧️ You dig families out of the rubble.');}}]);}},
-{id:'ww4_edo',t:'The reanimated dead',y:[78,79],p:0.9,
+{id:'summit',t:'The Five Kage Summit',y:[79,79],p:1,
+ pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
+ run:function(){var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.',[
+  {text:'🤝 Push for an alliance',fn:function(){S.rep+=15;S.arc.f.alliance=1;stOk('🏔️ The Allied Shinobi Forces are born.');}},
+  stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
+  {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
+{id:'ww4_edo',t:'The reanimated dead',y:[79,79],p:0.9,
  pre:function(){return S.village!=='village_none'&&S.age>=16&&stRk()>=2;},
  run:function(){var dead=(S.family||[]).filter(function(f){return f.alive===false;}),f=dead.length?pickA(dead):null;
   var edoC=null;
@@ -149,12 +149,12 @@ var ST_EV=[
      {text:'🌀 Ask Kushina to seal the beast safely',fn:function(){stSave('char_rin_nohara');stAddRel('char_rin_nohara',30);S.rep+=20;gainXP(800,'story');stOk('🐢 Kushina’s seals hold the Three-Tails. Rin lives.');}},
      {text:'🕯️ You cannot stop her',fn:function(){S.trauma=Math.max(S.trauma,70);stOk('🐢 Rin throws herself onto Kakashi’s Chidori.','bad');}}]);},function(){S.trauma=Math.max(S.trauma,60);stOk('🐢 Kiri catches you. Rin dies in the fighting.','bad');});}},
   {text:'🕯️ Leave it to Kakashi',fn:function(){S.trauma=Math.max(S.trauma,50);stOk('🐢 Rin dies. Kakashi never talks about it.','bad');}}]);}},
-{id:'hanzo',t:'The Sannin and Hanzō',y:[43,43],p:1,
+{id:'hanzo',t:'The Sannin and Hanzō',y:[50,50],p:1,
  pre:function(){return stKonoha()&&S.age>=14&&stRk()>=2&&stAlive('char_hanzo_ame');},
  run:function(){var strong=S.level>=35;stModal('🦎 Hanzō of the Salamander','In the rain, three young Konoha ninja, Jiraiya, Tsunade and Orochimaru, stand against Hanzō alone.',[
   strong?{text:'⚔️ Fight beside them',fn:function(){stFight('🦎 Hanzō of the Salamander',stEnemy('Hanzō','char_hanzo_ame','S'),'S',function(){S.arc.f.beatHanzo=1;S.rep+=30;['char_jiraiya','char_tsunade_senju','char_orochimaru'].forEach(function(id){stAddRel(id,25);});gainXP(1000,'story');stOk('🦎 Together you beat Hanzō. He names four Legendary Ninja that day, and you are one of them.');},function(){stOk('🦎 Hanzō throws you aside. He spares the Sannin and names them anyway.','bad');});}}:null,
   {text:'👀 Watch from the ranks',fn:function(){stOk('🦎 Hanzō spares the three and names them the Sannin.','info');}}]);}},
-{id:'waves',t:'The Land of Waves',y:[73,75],p:1,
+{id:'waves',t:'The Land of Waves',y:[75,75],p:1,
  pre:function(){return stKonoha()&&S.age>=12&&stRk()>=2&&stRk()<=3&&(stSensei('char_kakashi_hatake')?R()<0.9:R()<0.12);},
  run:function(){stModal('🌊 The Land of Waves','An escort mission for a bridge builder turns into an ambush by Zabuza Momochi, the Demon of the Mist, and his masked apprentice Haku.',[
   {text:'⚔️ Fight Zabuza',fn:function(){stFight('🌊 Zabuza Momochi',stEnemy('Zabuza Momochi',null,'A'),'A',function(){gainXP(600,'story');S.rep+=12;
@@ -162,34 +162,28 @@ var ST_EV=[
      {text:'🤲 Spare Haku',fn:function(){stSave('char_haku_yuki');stAddRel('char_haku_yuki',30);stOk('🌊 Haku lives. He and Zabuza leave Gatō’s service.');}},
      {text:'⚔️ Finish it',fn:function(){stOk('🌊 The mission is over. The bridge is built.','info');}}]);});}},
   {text:'🛡️ Guard the bridge builder',fn:function(){S.rep+=6;stOk('🌊 The client survives. The bridge is named after a Konoha ninja.');}}]);}},
-{id:'retrieval',t:'The Sasuke Retrieval',y:[75,75],p:0.6,
+{id:'retrieval',t:'The Sasuke Retrieval',y:[76,76],p:0.6,
  pre:function(){return stKonoha()&&S.age>=12&&S.age<=20&&stRk()>=2&&stRk()<=3&&stAlive('char_sasuke_uchiha')&&!S.arc.f.uchihaSafe;},
  run:function(){stModal('🎴 Sasuke leaves','Sasuke Uchiha is leaving for Orochimaru with the Sound Four. A team of Genin is sent after him.',[
   {text:'⚔️ Chase him to the Valley of the End',fn:function(){stFight('🎴 The Sound Four',stEnemy('Sound Four',null,'B',3),'B',function(){stFight('🎴 Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A'),'A',function(){S.arc.f.sasukeHome=1;stAddRel('char_sasuke_uchiha',20);S.rep+=20;stOk('🎴 You bring Sasuke back. He is angry, but home.');},function(){stOk('🎴 Sasuke gets away.','bad');});});}},
   {text:'🏥 Stay behind with the wounded',fn:function(){stOk('🎴 Sasuke leaves the village.','info');}}]);}},
-{id:'summit',t:'The Five Kage Summit',y:[77,77],p:1,
- pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
- run:function(){var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught using Shisui’s eye on the Mizukage’s guard.',[
-  {text:'🤝 Push for an alliance',fn:function(){S.rep+=15;S.arc.f.alliance=1;stOk('🏔️ The Allied Shinobi Forces are born.');}},
-  stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
-  {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
-{id:'bijuu_hunt',t:'The tailed-beast hunt',y:[75,77],p:0.25,
+{id:'bijuu_hunt',t:'The tailed-beast hunt',y:[78,78],p:0.25,
  pre:function(){return S.village!=='village_none'&&stRk()>=5&&S.age>=18&&!S.jin;}, // a jinchūriki player gets bijuu.js's own Akatsuki hunt
  run:function(){var pair=pickA([['Deidara','Sasori'],['Hidan','Kakuzu'],['Itachi Uchiha','Kisame Hoshigaki']]);
   stModal('🐾 Akatsuki hunts the jinchūriki',pair.join(' and ')+' are after your village’s jinchūriki.',[
   {text:'⚔️ Intercept them',fn:function(){stFight('🐾 '+pair[0],stEnemy(pair[0],pair[0]==='Itachi Uchiha'?'char_itachi_uchiha':null,'S'),'S',function(){S.rep+=25;gainXP(900,'story');stOk('🐾 You beat '+pair[0]+'. The jinchūriki is safe for now.');},function(){stOk('🐾 Akatsuki takes the jinchūriki.','bad');});}},
   {text:'🛡️ Hide the jinchūriki',fn:function(){if(R()<0.5){S.rep+=8;stOk('🐾 Akatsuki searches in vain.');}else stOk('🐾 They find the hideout anyway.','bad');}}]);}},
-{id:'ame_war',t:'The Rain civil war',y:[55,63],p:0.3,
+{id:'ame_war',t:'The Rain civil war',y:[55,61],p:0.3,
  pre:function(){return S.age>=15&&(S.village==='village_ame'||(S.level>=40&&R()<0.3));},
  run:function(){stModal('☔ Hanzō and the young Akatsuki','Yahiko’s young Akatsuki preach peace and grow popular. Hanzō, with Danzō’s Root, sets a trap for them.',[
   {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
   {text:'💰 Side with Hanzō',fn:function(){S.ryo+=8000;S.rep-=5;stOk('☔ Hanzō pays you well.','info');}},
   {text:'🚶 Stay out of it',fn:function(){stOk('☔ The rain keeps falling.','info');}}]);}},
-{id:'suna_betrayal',t:'The false Kazekage',y:[73,74],p:1,
+{id:'suna_betrayal',t:'The false Kazekage',y:[74,74],p:1,
  pre:function(){return S.village==='village_suna'&&S.age>=14&&stRk()>=2&&stAlive('char_rasa_kazekage');},
- run:function(){var strong=stRk()>=5&&S.level>=45;stModal('🏜️ The Kazekage acts strangely','The Kazekage has agreed to invade Konoha with Sound. Something about him is wrong.',[
-  strong?{text:'🔎 Search the desert for the truth',fn:function(){stFight('🏜️ Orochimaru’s agents',stEnemy('Sound Jōnin',null,'A'),'A',function(){S.arc.f.sunaNoInvasion=1;stSave('char_rasa_kazekage');S.rep+=25;stOk('🏜️ You find the real Kazekage held prisoner and free him. Suna calls off the invasion.');},function(){stOk('🏜️ You find only sand. Suna marches on Konoha.','bad');});}}:null,
-  {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ Suna marches with Sound. It ends in disaster.','info');}}]);}},
+ run:function(){var strong=stRk()>=5&&S.level>=45;stModal('🏜️ The Kazekage acts strangely','The Kazekage has made a secret agreement with the new village of Sound. He wears his veil indoors now, and he has asked twice where his own office is.',[
+  strong?{text:'🔎 Search the desert for the truth',fn:function(){stFight('🏜️ Orochimaru’s agents',stEnemy('Sound Jōnin',null,'A'),'A',function(){S.arc.f.sunaNoInvasion=1;stSave('char_rasa_kazekage');S.rep+=25;stOk('🏜️ You find the real Kazekage held prisoner and free him. Suna calls off the invasion.');},function(){stOk('🏜️ You find only sand. The plans for the finals in Konoha go ahead.','bad');});}}:null,
+  {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ You say nothing. The plans for the finals in Konoha go ahead.','info');}}]);}},
 {id:'rival',t:'An Academy rival',y:[0,200],p:1,
  pre:function(){return S.age>=8&&S.age<=11&&stRk()>=1&&!S.arc.f.rival;},
  run:function(){var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
@@ -207,7 +201,7 @@ function stRivalYear(){var r=S.arc.f.rival;if(!r||r.end||r.dead||S.age<13||S.age
    {text:'🚶 Walk away',fn:function(){stOk('🥊 '+r.n+' calls you a coward.','info');}}]);}
 
 function stYear(){if(!S||!S.alive)return;var s=stS(),y=curYear(),n=0;
-  ST_EV.forEach(function(e){if(n>=2||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
+  ST_EV.forEach(function(e){if(n>=(y===79?3:2)||s.done[e.id])return;if(y<e.y[0]||y>e.y[1])return;var ok=false;try{ok=e.pre();}catch(x){ok=false;}if(!ok||R()>=e.p*(typeof wyBoost==='function'?wyBoost():1))return;
     s.done[e.id]=y;n++;try{e.run();}catch(x){if(window.SL_DEBUG)throw x;}});
   if(!n){try{stRivalYear();}catch(x){if(window.SL_DEBUG)throw x;}}}
 var _stAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_stAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){try{stYear();}catch(e){if(window.SL_DEBUG)throw e;}}return r;};
@@ -225,7 +219,7 @@ var ST_VE=[
 /* Suna */
 ['village_suna','s_water','The water ration',0,200,8,0,0.35,'The wells run low. Every family gets one cup a day. Your neighbour’s child is sick from thirst.',[{t:'💧 Share your water',r:4,h:4,hp:-6,m:'The child recovers. You are thirsty for a month.'},{t:'🏜️ Lead a search for the old oasis',lv:12,f:['Desert scorpion swarm','C','You find the oasis. Suna will not go thirsty this year.','The sand beats you back.'],r:10,x:200}]],
 ['village_suna','s_puppet','Chiyo’s puppet test',0,200,12,2,0.3,'The Puppet Brigade is testing Genin for chakra threads. Old Chiyo watches with narrowed eyes.',[{t:'🎎 Try the test',x:250,m:'Your threads are clumsy, but Chiyo nods. “There is something there.”'},{t:'🗡️ Show her your own style',x:150,r:2,m:'Chiyo snorts. “Fine. Do it your way.”'}]],
-['village_suna','s_daimyo','The Daimyō cuts the funds',58,74,16,3,0.3,'The Wind Daimyō sends his missions to Konoha instead of Suna. The village is going hungry.',[{t:'📜 Take extra missions',y:6000,hp:-8,m:'You work yourself to the bone to keep Suna fed.'},{t:'🗣️ Propose a trade deal with Konoha’s farmers',lv:30,r:8,m:'Grain from the Land of Fire reaches Suna. Some elders call it shameful.'}]],
+['village_suna','s_daimyo','The Daimyō cuts the funds',58,75,16,3,0.3,'The Wind Daimyō sends his missions to Konoha instead of Suna. The village is going hungry.',[{t:'📜 Take extra missions',y:6000,hp:-8,m:'You work yourself to the bone to keep Suna fed.'},{t:'🗣️ Propose a trade deal with Konoha’s farmers',lv:30,r:8,m:'Grain from the Land of Fire reaches Suna. Some elders call it shameful.'}]],
 ['village_suna','s_storm','Buried caravan',0,200,12,2,0.3,'A sandstorm has buried a merchant caravan just outside the walls.',[{t:'⛏️ Dig them out',r:5,y:1500,m:'You save the merchants. They pay you in silk.'},{t:'🌪️ Use your jutsu to part the sand',lv:20,r:7,x:150,m:'The sand lifts away at your command.'}]],
 ['village_suna','s_gaara','The lonely boy',67,76,8,0,0.35,'A small boy with a gourd sits alone on a swing. Everyone fears the One-Tail inside him.',[{t:'🤝 Sit with him',rel:['char_gaara_kazekage',25],h:3,m:'Gaara does not speak, but he does not leave either.'},{t:'🏃 Keep your distance',m:'The boy watches you go.'}]],
 /* Kiri */

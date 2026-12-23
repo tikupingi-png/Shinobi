@@ -8,15 +8,15 @@
     "worldLedgerIntegration": "On successOutcome (saved: true), record canon_death_averted in WLEDGER.recordEvent() and mark worldLedgerState='alive_saved' so keepAliveNpcIds remain alive past canonDeathYear. On failureOutcome (saved: false), call WLEDGER.recordDeath() for each ID in permanentDeathNpcIds so they stay permanently dead across Relationships, Bingo Book, Rogue System, World Map, and Quests.",
     "connectionPolicy": "REAL CONNECTIONS ONLY (allowStranger: false on every quest). Complete strangers can NEVER trigger a save-quest. Player must satisfy at least one entry in requiresConnection (immediate or extended family, same clan where applicable, or close bond >= 60).",
     "counts": {
-      "totalQuests": 37,
+      "totalQuests": 33,
       "timelinesCovered": 7,
       "byEra": {
         "warring": 5,
         "found": 2,
         "ww1": 4,
         "ww2": 5,
-        "war3": 5,
-        "mass": 7,
+        "war3": 4,
+        "mass": 4,
         "naruto": 9
       }
     }
@@ -937,8 +937,8 @@
         "warring"
       ],
       "yearMin": -12,
-      "yearMax": 3,
-      "canonDeathYear": 2,
+      "yearMax": -2,
+      "canonDeathYear": -3,
       "minAge": 14,
       "region": "fire_n",
       "landmark": "Smoldering Plateau",
@@ -1800,8 +1800,8 @@
         "ww1"
       ],
       "yearMin": 18,
-      "yearMax": 43,
-      "canonDeathYear": 42,
+      "yearMax": 33,
+      "canonDeathYear": 32,
       "minAge": 15,
       "region": "earth_e",
       "landmark": "Shattered Badlands",
@@ -2642,9 +2642,9 @@
       "timelines": [
         "ww2"
       ],
-      "yearMin": 34,
-      "yearMax": 44,
-      "canonDeathYear": 43,
+      "yearMin": 40,
+      "yearMax": 49,
+      "canonDeathYear": 48,
       "minAge": 13,
       "region": "ame",
       "landmark": "Western Rain Field Hospital Line",
@@ -2850,9 +2850,9 @@
       "timelines": [
         "ww2"
       ],
-      "yearMin": 42,
-      "yearMax": 54,
-      "canonDeathYear": 53,
+      "yearMin": 44,
+      "yearMax": 56,
+      "canonDeathYear": 55,
       "minAge": 10,
       "region": "konoha",
       "landmark": "Hatake Estate & Konoha Council Hall",
@@ -3068,8 +3068,8 @@
         "war3"
       ],
       "yearMin": 44,
-      "yearMax": 63,
-      "canonDeathYear": 62,
+      "yearMax": 59,
+      "canonDeathYear": 58,
       "minAge": 15,
       "region": "suna",
       "landmark": "Sunagakure Kazekage Tower & Desert Gorge",
@@ -3890,259 +3890,6 @@
       }
     },
     {
-      "id": "SCD-W3-03",
-      "category": "saveable_canon_death",
-      "title": "Night of the Nine-Tails: Save Minato Namikaze & Kushina Uzumaki",
-      "targetName": "Minato Namikaze & Kushina Uzumaki",
-      "targetNpcIds": [
-        "char_minato_namikaze",
-        "char_kushina_uzumaki"
-      ],
-      "portraitId": "char_minato_namikaze",
-      "supportingPortraits": [
-        "char_kushina_uzumaki",
-        "char_naruto_uzumaki",
-        "char_hiruzen_sarutobi"
-      ],
-      "era": "war3",
-      "timelines": [
-        "war3",
-        "mass"
-      ],
-      "yearMin": 57,
-      "yearMax": 63,
-      "canonDeathYear": 62,
-      "minAge": 14,
-      "region": "konoha",
-      "landmark": "Konoha Outskirts Sealing Barrier",
-      "allowStranger": false,
-      "requiresConnection": [
-        {
-          "type": "family",
-          "targetNpcId": "char_minato_namikaze",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Namikaze or Uzumaki family member"
-        },
-        {
-          "type": "family",
-          "targetNpcId": "char_kushina_uzumaki",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Uzumaki or Namikaze family member"
-        },
-        {
-          "type": "sameClan",
-          "clanIds": [
-            "clan_namikaze",
-            "clan_uzumaki"
-          ],
-          "note": "Namikaze or Uzumaki clan kin"
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_minato_namikaze",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_kushina_uzumaki",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        }
-      ],
-      "worldLedgerKey": "canon_death_minato_and_kushina",
-      "premise": "October 10. The Masked Man has torn Kurama from Kushina Uzumaki's exhausted body after Naruto's birth. Outside Konoha's burning walls, Minato is preparing the suicidal Reaper Death Seal while Kushina's crimson chains barely hold the Nine-Tails' giant claw back from infant Naruto's crib.",
-      "steps": [
-        {
-          "id": "minakushi_s1",
-          "title": "Break the Masked Man & Halt the Reaper",
-          "prompt": "Minato's hands form the Snake seal of the Shiki Fūjin—a forbidden seal that guarantees his own death—while Kurama lunges toward newborn Naruto.",
-          "choices": [
-            {
-              "id": "sealing_alternative_uzumaki",
-              "tactic": "sealing",
-              "label": "Unroll an Uzumaki Eight-Trigrams Twin-Anchor scroll so Minato can reseal Kurama cleanly WITHOUT invoking the Reaper Death Seal",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 34
-              },
-              "passText": "Golden fūinjutsu rings expand across the clearing, letting Minato divide and bind Kurama using pure Uzumaki sealing—sparing his soul from the Shinigami!",
-              "failText": "Kurama's roaring hatred cracks the outer scroll ring unless stabilized immediately.",
-              "relDelta": {
-                "char_minato_namikaze": 30,
-                "char_kushina_uzumaki": 28
-              },
-              "flags": {
-                "scd.minakushi.reaper_avoided": true
-              }
-            },
-            {
-              "id": "fight_block_claw",
-              "tactic": "fight",
-              "label": "Intercept Kurama's colossal downward claw strike before it can impale Minato and Kushina above Naruto's altar",
-              "check": {
-                "stat": "strength",
-                "dc": 35
-              },
-              "passText": "With a thunderous shockwave you deflect the Nine-Tails' giant talon sideways into the crater, keeping both parents unpierced!",
-              "failText": "The massive talon shears straight toward the altar.",
-              "relDelta": {
-                "char_minato_namikaze": 28,
-                "char_kushina_uzumaki": 30
-              },
-              "flags": {
-                "scd.minakushi.claw_blocked": true
-              }
-            },
-            {
-              "id": "intel_hiruzen_reinforce",
-              "tactic": "intel",
-              "label": "Crack Kushina's violet barrier gate just enough to bring Hiruzen, Enma, and Konoha's elite sealing squad inside",
-              "check": {
-                "stat": "intelligence",
-                "dc": 32
-              },
-              "passText": "Hiruzen and Enma's Adamantine Staff slam Kurama backward as Konoha's sealing unit reinforces Kushina's golden chains!",
-              "failText": "The barrier rejects outside entry while Kurama surges forward.",
-              "relDelta": {
-                "char_minato_namikaze": 24,
-                "char_hiruzen_sarutobi": 20
-              },
-              "flags": {
-                "scd.minakushi.hiruzen_inside": true
-              }
-            }
-          ]
-        },
-        {
-          "id": "minakushi_s2",
-          "title": "Save Kushina from Extraction Collapse",
-          "prompt": "Even with Kurama subdued, Tailed Beast extraction is normally fatal—Kushina's golden chains are flickering as her pulse weakens.",
-          "choices": [
-            {
-              "id": "medical_uzumaki_stabilize",
-              "tactic": "medical",
-              "label": "Channel concentrated Yang/Medical chakra into Kushina's Uzumaki life-force while resealing Kurama's Yin half back into her",
-              "check": {
-                "stat": "chakra_control",
-                "dc": 34
-              },
-              "passText": "Restoring Kurama's Yin half stabilizes Kushina's fading chakra network—her eyes flutter open beside Minato and baby Naruto!",
-              "failText": "Her vital signs drop sharply before the seal settles.",
-              "relDelta": {
-                "char_kushina_uzumaki": 35,
-                "char_minato_namikaze": 30
-              },
-              "flags": {
-                "scd.minakushi.kushina_saved": true
-              }
-            },
-            {
-              "id": "sacrifice_life_anchor",
-              "tactic": "sacrifice",
-              "label": "Pour your own chakra reserves into the Eight-Trigrams array so neither Minato nor Kushina collapses from exhaustion",
-              "check": {
-                "stat": "chakra_reserve",
-                "dc": 33
-              },
-              "passText": "Your vision goes dark from total chakra burn, but when you wake in Konoha Hospital, the Fourth Hokage and Kushina are standing over you smiling with baby Naruto!",
-              "failText": "Your chakra runs dry before the final seal locks.",
-              "relDelta": {
-                "char_minato_namikaze": 35,
-                "char_kushina_uzumaki": 35
-              },
-              "flags": {
-                "scd.minakushi.both_saved": true
-              }
-            },
-            {
-              "id": "evacuation_altar",
-              "tactic": "evacuation",
-              "label": "Snatch infant Naruto clear of the claw zone so Minato can flash Kushina directly to Konoha's emergency medical unit",
-              "check": {
-                "stat": "speed",
-                "dc": 33
-              },
-              "passText": "Freed from shielding the crib, Minato's Flying Thunder God saves Kushina in a golden blink as Konoha's sealing barrier snaps shut.",
-              "failText": "Kurama's shockwave catches the altar before the flash completes.",
-              "relDelta": {
-                "char_minato_namikaze": 30,
-                "char_kushina_uzumaki": 30
-              },
-              "flags": {
-                "scd.minakushi.altar_cleared": true
-              }
-            }
-          ]
-        }
-      ],
-      "successOutcome": {
-        "saved": true,
-        "worldLedgerState": "alive_saved",
-        "keepAliveNpcIds": [
-          "char_minato_namikaze",
-          "char_kushina_uzumaki"
-        ],
-        "rippleEffect": "Minato Namikaze and Kushina Uzumaki survive the Nine-Tails Attack! Naruto grows up loved by his parents, Minato remains Fourth Hokage, and the Uchiha Clan is never falsely blamed or pushed toward a coup.",
-        "followUpBondBonus": 35,
-        "rewards": {
-          "qc": 20,
-          "xp": 1100,
-          "ryo": 2000,
-          "rep": 35
-        },
-        "chronicleLog": "On the Night of the Nine-Tails, you prevented the Reaper Death Seal, deflected Kurama's fatal claw, and saved both Minato Namikaze and Kushina Uzumaki."
-      },
-      "failureOutcome": {
-        "saved": false,
-        "worldLedgerState": "dead_canon",
-        "permanentDeathNpcIds": [
-          "char_minato_namikaze",
-          "char_kushina_uzumaki"
-        ],
-        "chronicleLog": "Fourth Hokage Minato Namikaze and Kushina Uzumaki gave their lives shielding infant Naruto from Kurama's claw and sealing the Nine-Tails.",
-        "aftermath": "Hiruzen resumes the Hokage hat, Naruto grows up an orphan, and village suspicion falls heavily on the Uchiha."
-      }
-    },
-    {
       "id": "SCD-W3-04",
       "category": "saveable_canon_death",
       "title": "Bridge of Peace Under Iron Rain: Save Yahiko",
@@ -4163,8 +3910,8 @@
         "mass"
       ],
       "yearMin": 54,
-      "yearMax": 63,
-      "canonDeathYear": 62,
+      "yearMax": 62,
+      "canonDeathYear": 61,
       "minAge": 14,
       "region": "ame",
       "landmark": "Amegakure Rain-Canyon Parley Ledge",
@@ -5004,473 +4751,6 @@
       }
     },
     {
-      "id": "SCD-MS-03",
-      "category": "saveable_canon_death",
-      "title": "Blood Moon Over the District: Save Fugaku & Mikoto Uchiha",
-      "targetName": "Fugaku & Mikoto Uchiha",
-      "targetNpcIds": [
-        "char_fugaku_uchiha",
-        "char_mikoto_uchiha"
-      ],
-      "portraitId": "char_fugaku_uchiha",
-      "supportingPortraits": [
-        "char_mikoto_uchiha",
-        "char_itachi_uchiha",
-        "char_sasuke_uchiha",
-        "char_hiruzen_sarutobi"
-      ],
-      "era": "mass",
-      "timelines": [
-        "mass"
-      ],
-      "yearMin": 64,
-      "yearMax": 71,
-      "canonDeathYear": 70,
-      "minAge": 14,
-      "region": "konoha",
-      "landmark": "Uchiha Clan Head Residence",
-      "allowStranger": false,
-      "requiresConnection": [
-        {
-          "type": "family",
-          "targetNpcId": "char_fugaku_uchiha",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Uchiha family member"
-        },
-        {
-          "type": "family",
-          "targetNpcId": "char_mikoto_uchiha",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Uchiha family member"
-        },
-        {
-          "type": "sameClan",
-          "clanIds": [
-            "clan_uchiha"
-          ],
-          "note": "Uchiha clan member"
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_fugaku_uchiha",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_mikoto_uchiha",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        }
-      ],
-      "worldLedgerKey": "canon_death_fugaku_and_mikoto_uchiha",
-      "premise": "The Night of the Uchiha Massacre has arrived. Danzō has forced Itachi's hand with an impossible ultimatum, and the Masked Man stalks the district shadows. Inside the silent clan-head house, Fugaku and Mikoto kneel with their backs turned, refusing to fight their own son.",
-      "steps": [
-        {
-          "id": "fugaku_s1",
-          "title": "Halt the Massacre Order",
-          "prompt": "Root squads seal the Uchiha perimeter while Itachi approaches his parents' darkened hallway with trembling hands.",
-          "choices": [
-            {
-              "id": "diplomacy_hiruzen_decree",
-              "tactic": "diplomacy",
-              "label": "Storm into the Hokage Tower with proof of Danzō's illegal bypass and bring Hiruzen's emergency peace decree directly to Fugaku before midnight",
-              "check": {
-                "stat": "intelligence",
-                "dc": 32
-              },
-              "passText": "Hiruzen revokes Root's authority on the spot and walks into the Uchiha compound beside you—Fugaku calls off the coup in stunned relief!",
-              "failText": "Danzō's Root barrier delays your entry until blood is already spilling in the district.",
-              "relDelta": {
-                "char_fugaku_uchiha": 28,
-                "char_mikoto_uchiha": 28,
-                "char_itachi_uchiha": 26
-              },
-              "flags": {
-                "scd.fugaku.decree_delivered": true
-              }
-            },
-            {
-              "id": "ambush_intercept_masked",
-              "tactic": "ambush",
-              "label": "Intercept the Masked Man at the Naka Shrine to stop him from slaughtering the Uchiha Police Force while you get word to Itachi",
-              "check": {
-                "stat": "speed",
-                "dc": 34
-              },
-              "passText": "You disrupt the Masked Man's raid with sealing tags and flares, exposing the outside instigator and giving Itachi the leverage to stay his blade!",
-              "failText": "Your strike phases straight through the Masked Man's Kamui.",
-              "relDelta": {
-                "char_fugaku_uchiha": 26,
-                "char_itachi_uchiha": 24
-              },
-              "flags": {
-                "scd.fugaku.masked_disrupted": true
-              }
-            },
-            {
-              "id": "fight_step_between",
-              "tactic": "fight",
-              "label": "Step into the clan-head hall between Itachi and his kneeling parents, forcing Itachi to face another way out",
-              "check": {
-                "stat": "willpower",
-                "dc": 32
-              },
-              "passText": "Tears stream down Itachi's face as he lowers his katana—choosing to help you smuggle Fugaku, Mikoto, and Sasuke out of Danzō's killbox!",
-              "failText": "Tsukuyomi slams into your mind unless your willpower holds.",
-              "relDelta": {
-                "char_fugaku_uchiha": 26,
-                "char_mikoto_uchiha": 30,
-                "char_itachi_uchiha": 28
-              },
-              "flags": {
-                "scd.fugaku.itachi_stayed": true
-              }
-            }
-          ]
-        },
-        {
-          "id": "fugaku_s2",
-          "title": "Secure Their Survival",
-          "prompt": "Root sweepers move house-to-house to confirm Fugaku and Mikoto's deaths before dawn.",
-          "choices": [
-            {
-              "id": "evacuation_underground",
-              "tactic": "evacuation",
-              "label": "Lead Fugaku and Mikoto out through the secret Naka Shrine tunnel to a loyal Fire-border safehouse",
-              "check": {
-                "stat": "speed",
-                "dc": 30
-              },
-              "passText": "Under cover of an Uchiha genjutsu decoy, Fugaku and Mikoto vanish safely beyond Root's reach.",
-              "failText": "Root sensors seal the tunnel mouth before you clear the river.",
-              "relDelta": {
-                "char_fugaku_uchiha": 28,
-                "char_mikoto_uchiha": 28
-              },
-              "flags": {
-                "scd.fugaku.escaped_tunnel": true
-              }
-            },
-            {
-              "id": "fight_root_sweepers",
-              "tactic": "fight",
-              "label": "Shatter the Root verification squad at the compound gate alongside Fugaku's Wicked Eye Mangekyō",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 33
-              },
-              "passText": "Fugaku unleashes his hidden Mangekyō beside you, routing Root completely until Hiruzen's Anbu lock down the district!",
-              "failText": "Overwhelming numbers close in on the residence.",
-              "relDelta": {
-                "char_fugaku_uchiha": 30,
-                "char_mikoto_uchiha": 26
-              },
-              "flags": {
-                "scd.fugaku.root_routed": true
-              }
-            },
-            {
-              "id": "diplomacy_truce",
-              "tactic": "diplomacy",
-              "label": "Broker an immediate midnight truce between Hiruzen, Fugaku, and Itachi granting Uchiha council representation in exchange for disarming the coup",
-              "check": {
-                "stat": "willpower",
-                "dc": 31
-              },
-              "passText": "The blood moon passes without a blade touching Fugaku or Mikoto; Sasuke sleeps safely upstairs, unaware how close darkness came.",
-              "failText": "Hardliners on both sides shatter the truce.",
-              "relDelta": {
-                "char_fugaku_uchiha": 32,
-                "char_mikoto_uchiha": 32,
-                "char_sasuke_uchiha": 20
-              },
-              "flags": {
-                "scd.fugaku.truce_signed": true
-              }
-            }
-          ]
-        }
-      ],
-      "successOutcome": {
-        "saved": true,
-        "worldLedgerState": "alive_saved",
-        "keepAliveNpcIds": [
-          "char_fugaku_uchiha",
-          "char_mikoto_uchiha"
-        ],
-        "rippleEffect": "Fugaku and Mikoto Uchiha survive the Blood Moon night! Sasuke is spared the trauma that drove him to Orochimaru, and Itachi never has to become a branded clan-slayer.",
-        "followUpBondBonus": 34,
-        "rewards": {
-          "qc": 20,
-          "xp": 1050,
-          "ryo": 1900,
-          "rep": 32
-        },
-        "chronicleLog": "On the night of the Uchiha Massacre, you halted Danzō's purge and saved both Fugaku and Mikoto Uchiha alive."
-      },
-      "failureOutcome": {
-        "saved": false,
-        "worldLedgerState": "dead_canon",
-        "permanentDeathNpcIds": [
-          "char_fugaku_uchiha",
-          "char_mikoto_uchiha"
-        ],
-        "chronicleLog": "Fugaku and Mikoto Uchiha knelt peacefully before Itachi's blade on the night of the Uchiha Massacre, asking only that he take care of Sasuke.",
-        "aftermath": "Sasuke becomes the sole survivor of the district and swears his life to vengeance against Itachi."
-      }
-    },
-    {
-      "id": "SCD-MS-04",
-      "category": "saveable_canon_death",
-      "title": "Waking from the Dream: Save Izumi Uchiha",
-      "targetName": "Izumi Uchiha",
-      "targetNpcIds": [
-        "char_izumi_uchiha"
-      ],
-      "portraitId": "char_izumi_uchiha",
-      "supportingPortraits": [
-        "char_itachi_uchiha",
-        "char_fugaku_uchiha",
-        "char_mikoto_uchiha"
-      ],
-      "era": "mass",
-      "timelines": [
-        "mass"
-      ],
-      "yearMin": 64,
-      "yearMax": 71,
-      "canonDeathYear": 70,
-      "minAge": 12,
-      "region": "konoha",
-      "landmark": "Uchiha District Courtyard",
-      "allowStranger": false,
-      "requiresConnection": [
-        {
-          "type": "family",
-          "targetNpcId": "char_izumi_uchiha",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Uchiha family member"
-        },
-        {
-          "type": "sameClan",
-          "clanIds": [
-            "clan_uchiha"
-          ],
-          "note": "Uchiha clan member"
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_izumi_uchiha",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        }
-      ],
-      "worldLedgerKey": "canon_death_izumi_uchiha",
-      "premise": "Screams echo from the outer lanes of the Uchiha district as the Massacre begins. Young Izumi Uchiha rushes toward the courtyard gates—straight into the path of Itachi's tearful Tsukuyomi and the Masked Man's sweeping ambush.",
-      "steps": [
-        {
-          "id": "izumi_s1",
-          "title": "Reach Izumi Before the Courtyard Falls",
-          "prompt": "Shadows flicker across the Uchiha rooftops as Izumi searches desperately for her mother and Itachi.",
-          "choices": [
-            {
-              "id": "intel_warn_early",
-              "tactic": "intel",
-              "label": "Slip a coded warning to Izumi an hour before curfew and pull her out of the district before the barrier locks",
-              "check": {
-                "stat": "perception",
-                "dc": 26
-              },
-              "passText": "You catch Izumi before she returns to the compound and steer her straight away from the Root cordon!",
-              "failText": "She insists on running back for her family, pulling you into the burning district.",
-              "relDelta": {
-                "char_izumi_uchiha": 24
-              },
-              "flags": {
-                "scd.izumi.warned_early": true
-              }
-            },
-            {
-              "id": "ambush_distract_masked",
-              "tactic": "ambush",
-              "label": "Draw the Masked Man's attention away from Izumi's lane with a Fire-and-Flash barrage",
-              "check": {
-                "stat": "speed",
-                "dc": 29
-              },
-              "passText": "Your barrage forces the Masked Man to phase, giving Izumi the vital ten-second window to sprint into the cedar alley!",
-              "failText": "Chains whip through the smoke, cutting off the alley exit.",
-              "relDelta": {
-                "char_izumi_uchiha": 26
-              },
-              "flags": {
-                "scd.izumi.masked_drawn": true
-              }
-            },
-            {
-              "id": "diplomacy_itachi_mercy",
-              "tactic": "diplomacy",
-              "label": "Confront Itachi in the courtyard and beg him to let you smuggle Izumi out alive instead of ending her in a Tsukuyomi dream",
-              "check": {
-                "stat": "willpower",
-                "dc": 28
-              },
-              "passText": "Itachi's Sharingan trembles; he casts a harmless sleep-genjutsu instead and whispers, 'Take her past the river. Never bring her back.'",
-              "failText": "Itachi's Tsukuyomi overwhelms her mind in a thousandth of a second.",
-              "relDelta": {
-                "char_izumi_uchiha": 30,
-                "char_itachi_uchiha": 22
-              },
-              "flags": {
-                "scd.izumi.itachi_spared": true
-              }
-            }
-          ]
-        },
-        {
-          "id": "izumi_s2",
-          "title": "Cross the Naka River Alive",
-          "prompt": "Root perimeter guards patrol the Naka River bridge with chakra-tracking hounds.",
-          "choices": [
-            {
-              "id": "stealth_river_crossing",
-              "tactic": "stealth",
-              "label": "Suppress both chakra signatures and ferry Izumi beneath the bridge pilings out of Konoha's sensor net",
-              "check": {
-                "stat": "chakra_control",
-                "dc": 27
-              },
-              "passText": "You slip silently into the southern Fire woods, giving Izumi a second chance at life beyond the slaughter.",
-              "failText": "A Root hound catches your scent on the riverbank.",
-              "relDelta": {
-                "char_izumi_uchiha": 28
-              },
-              "flags": {
-                "scd.izumi.crossed_river": true
-              }
-            },
-            {
-              "id": "fight_root_bridge",
-              "tactic": "fight",
-              "label": "Break the two Root sentries at the side-culvert in one clean strike and sprint into the mist with Izumi",
-              "check": {
-                "stat": "taijutsu",
-                "dc": 28
-              },
-              "passText": "Both sentries drop before raising alarm; Izumi survives the Blood Moon night intact!",
-              "failText": "A flare brings Root reinforcements swarming to the bridge.",
-              "relDelta": {
-                "char_izumi_uchiha": 26
-              },
-              "flags": {
-                "scd.izumi.bridge_broken": true
-              }
-            },
-            {
-              "id": "medical_wake_tsukuyomi",
-              "tactic": "medical",
-              "label": "Disrupt the lingering genjutsu shock on Izumi's nervous system with rapid medical chakra so her heart doesn't stop",
-              "check": {
-                "stat": "chakra_control",
-                "dc": 29
-              },
-              "passText": "You jolt her chakra pathways back into rhythm—Izumi gasps awake in your arms, alive!",
-              "failText": "The psychic shock overwhelms her fragile pulse.",
-              "relDelta": {
-                "char_izumi_uchiha": 32
-              },
-              "flags": {
-                "scd.izumi.awakened": true
-              }
-            }
-          ]
-        }
-      ],
-      "successOutcome": {
-        "saved": true,
-        "worldLedgerState": "alive_saved",
-        "keepAliveNpcIds": [
-          "char_izumi_uchiha"
-        ],
-        "rippleEffect": "Izumi Uchiha survives the Uchiha Massacre, preserving another living Uchiha heart who knows Itachi's true gentleness.",
-        "followUpBondBonus": 30,
-        "rewards": {
-          "qc": 16,
-          "xp": 840,
-          "ryo": 1350,
-          "rep": 24
-        },
-        "chronicleLog": "You pulled Izumi Uchiha clear of the Blood Moon slaughter and guided her safely across the Naka River alive."
-      },
-      "failureOutcome": {
-        "saved": false,
-        "worldLedgerState": "dead_canon",
-        "permanentDeathNpcIds": [
-          "char_izumi_uchiha"
-        ],
-        "chronicleLog": "Izumi Uchiha perished on the night of the Uchiha Massacre, passing peacefully inside Itachi's lifelong Tsukuyomi dream.",
-        "aftermath": "Another gentle Uchiha voice is silenced forever on the night the clan fell."
-      }
-    },
-    {
       "id": "SCD-MS-05",
       "category": "saveable_canon_death",
       "title": "Moonlight Over Kikyo Castle: Save Hayate Gekkō",
@@ -5489,9 +4769,9 @@
         "mass",
         "naruto"
       ],
-      "yearMin": 68,
+      "yearMin": 70,
       "yearMax": 74,
-      "canonDeathYear": 71,
+      "canonDeathYear": 75,
       "minAge": 12,
       "region": "konoha",
       "landmark": "Kikyo Castle Rooftop",
@@ -5676,221 +4956,6 @@
       }
     },
     {
-      "id": "SCD-MS-06",
-      "category": "saveable_canon_death",
-      "title": "Shatter the Violet Barrier: Save Third Hokage Hiruzen Sarutobi",
-      "targetName": "Hiruzen Sarutobi (Third Hokage)",
-      "targetNpcIds": [
-        "char_hiruzen_sarutobi"
-      ],
-      "portraitId": "char_hiruzen_sarutobi",
-      "supportingPortraits": [
-        "char_orochimaru",
-        "char_asuma_sarutobi",
-        "char_hashirama_senju",
-        "char_tobirama_senju"
-      ],
-      "era": "mass",
-      "timelines": [
-        "mass",
-        "naruto"
-      ],
-      "yearMin": 70,
-      "yearMax": 75,
-      "canonDeathYear": 74,
-      "minAge": 14,
-      "region": "konoha",
-      "landmark": "Chūnin Finals Arena Rooftop",
-      "allowStranger": false,
-      "requiresConnection": [
-        {
-          "type": "family",
-          "targetNpcId": "char_hiruzen_sarutobi",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Sarutobi family (e.g., child Asuma, grandchild Konohamaru, sibling, nephew/niece, cousin)"
-        },
-        {
-          "type": "sameClan",
-          "clanIds": [
-            "clan_sarutobi"
-          ],
-          "note": "Sarutobi clan shinobi defending the Third Hokage"
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_hiruzen_sarutobi",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        }
-      ],
-      "worldLedgerKey": "canon_death_hiruzen_sarutobi",
-      "premise": "During the Konoha Crush, the Sound Four have sealed Hiruzen Sarutobi inside the Four Violet Flames Barrier with Orochimaru and the Edo Tensei First and Second Hokage. Exhausted at age sixty-nine, Hiruzen is about to invoke the suicidal Reaper Death Seal.",
-      "steps": [
-        {
-          "id": "hiruzen_s1",
-          "title": "Break the Four Violet Flames Barrier",
-          "prompt": "Anbu watch helplessly from outside the searing purple barrier as Orochimaru's Sword of Kusanagi hovers toward Hiruzen's back.",
-          "choices": [
-            {
-              "id": "ambush_sound_four",
-              "tactic": "ambush",
-              "label": "Drop onto the rooftop corner and assassinate one of the Sound Four barrier-casters to collapse the violet dome",
-              "check": {
-                "stat": "speed",
-                "dc": 31
-              },
-              "passText": "Your sudden strike knocks Sakon off the roof corner—the Four Violet Flames Barrier shatters instantly, letting Konoha's Anbu and Jonin storm the roof!",
-              "failText": "The Sound Four's Curse Mark barrier deflects your first lunge.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 26,
-                "char_asuma_sarutobi": 22
-              },
-              "flags": {
-                "scd.hiruzen.barrier_broken": true
-              }
-            },
-            {
-              "id": "sealing_edo_tags",
-              "tactic": "sealing",
-              "label": "Slip inside before the dome locks and slap sealing talismans onto the Edo Tensei coffins so Hiruzen doesn't have to burn his soul on the Shinigami",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 33
-              },
-              "passText": "Your fūinjutsu immobilizes the reanimated Hokage long enough for Hiruzen and Enma to focus 100% on Orochimaru—canceling the Reaper Death Seal!",
-              "failText": "Tobirama's Water Shockwave washes away your outer seals.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 28
-              },
-              "flags": {
-                "scd.hiruzen.edo_sealed": true
-              }
-            },
-            {
-              "id": "intel_reverse_summon",
-              "tactic": "intel",
-              "label": "Channel chakra through Enma's Adamantine Staff resonance to breach a narrow portal straight into the barrier",
-              "check": {
-                "stat": "intelligence",
-                "dc": 30
-              },
-              "passText": "You phase through the barrier seam beside Monkey King Enma just as Orochimaru lunges!",
-              "failText": "Violet flames sear your cloak and throw you back across the tiles.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 24
-              },
-              "flags": {
-                "scd.hiruzen.breached_inside": true
-              }
-            }
-          ]
-        },
-        {
-          "id": "hiruzen_s2",
-          "title": "Deflect the Sword of Kusanagi",
-          "prompt": "Orochimaru drives his telekinetic Sword of Kusanagi straight toward Hiruzen's chest as the Third Hokage's stamina falters.",
-          "choices": [
-            {
-              "id": "fight_parry_kusanagi",
-              "tactic": "fight",
-              "label": "Parry the Sword of Kusanagi alongside Enma's Adamantine Staff and force Orochimaru to retreat before the Reaper claims Hiruzen",
-              "check": {
-                "stat": "taijutsu",
-                "dc": 33
-              },
-              "passText": "Sparks rain across the arena roof as you knock Kusanagi skyward; surrounded by breaching Konoha Jonin, Orochimaru flees in fury!",
-              "failText": "The cursed blade pierces through Hiruzen's back.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 32,
-                "char_asuma_sarutobi": 26
-              },
-              "flags": {
-                "scd.hiruzen.kusanagi_parried": true
-              }
-            },
-            {
-              "id": "sacrifice_block_blade",
-              "tactic": "sacrifice",
-              "label": "Throw yourself into Kusanagi's path to stop it from impaling the Third Hokage while Hiruzen seals Orochimaru's arms non-lethally",
-              "check": {
-                "stat": "willpower",
-                "dc": 31
-              },
-              "passText": "The blade clips your flank instead of Hiruzen's heart; Konoha's medical corps swarms the roof as Orochimaru retreats empty-handed.",
-              "failText": "Kusanagi drives straight through both of you.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 35,
-                "char_asuma_sarutobi": 30
-              },
-              "flags": {
-                "scd.hiruzen.shielded": true
-              }
-            },
-            {
-              "id": "medical_revive",
-              "tactic": "medical",
-              "label": "Stabilize Hiruzen's collapsing chakra network the moment the barrier drops so he survives the battle's toll",
-              "check": {
-                "stat": "chakra_control",
-                "dc": 30
-              },
-              "passText": "The Professor breathes steady again—weary, battered, yet alive to see Konoha stand unbroken!",
-              "failText": "His exhausted heart gives out on the bloodstained tiles.",
-              "relDelta": {
-                "char_hiruzen_sarutobi": 30
-              },
-              "flags": {
-                "scd.hiruzen.stabilized": true
-              }
-            }
-          ]
-        }
-      ],
-      "successOutcome": {
-        "saved": true,
-        "worldLedgerState": "alive_saved",
-        "keepAliveNpcIds": [
-          "char_hiruzen_sarutobi"
-        ],
-        "rippleEffect": "Third Hokage Hiruzen Sarutobi survives the Konoha Crush! He oversees Konoha's smooth transition to the Fifth Hokage, checks Danzō's rise, and lives to see Konohamaru and Asuma grow.",
-        "followUpBondBonus": 32,
-        "rewards": {
-          "qc": 19,
-          "xp": 980,
-          "ryo": 1750,
-          "rep": 30
-        },
-        "chronicleLog": "Atop the Chūnin Finals arena, you shattered the Four Violet Flames Barrier, turned aside the Sword of Kusanagi, and saved Third Hokage Hiruzen Sarutobi."
-      },
-      "failureOutcome": {
-        "saved": false,
-        "worldLedgerState": "dead_canon",
-        "permanentDeathNpcIds": [
-          "char_hiruzen_sarutobi"
-        ],
-        "chronicleLog": "Third Hokage Hiruzen Sarutobi gave his life invoking the Reaper Death Seal to strip Orochimaru of his jutsu during the Konoha Crush.",
-        "aftermath": "Konoha mourns the Professor in pouring rain and dispatches Jiraiya and Naruto to find Tsunade."
-      }
-    },
-    {
       "id": "SCD-MS-07",
       "category": "saveable_canon_death",
       "title": "Serpent in the Dunes: Save Fourth Kazekage Rasa",
@@ -5911,8 +4976,8 @@
         "naruto"
       ],
       "yearMin": 69,
-      "yearMax": 75,
-      "canonDeathYear": 74,
+      "yearMax": 74,
+      "canonDeathYear": 75,
       "minAge": 14,
       "region": "wind_e",
       "landmark": "Rōran Desert Secret Rendezvous",
@@ -6124,8 +5189,8 @@
         "naruto"
       ],
       "yearMin": 71,
-      "yearMax": 75,
-      "canonDeathYear": 74,
+      "yearMax": 76,
+      "canonDeathYear": 75,
       "minAge": 13,
       "region": "fire_n",
       "landmark": "Northern Fire Grasslands (Bracken Forest)",
@@ -6336,9 +5401,9 @@
       "timelines": [
         "naruto"
       ],
-      "yearMin": 74,
-      "yearMax": 78,
-      "canonDeathYear": 76,
+      "yearMin": 75,
+      "yearMax": 79,
+      "canonDeathYear": 78,
       "minAge": 14,
       "region": "rivers",
       "landmark": "Land of Rivers Meadow",
@@ -6547,9 +5612,9 @@
       "timelines": [
         "naruto"
       ],
-      "yearMin": 74,
-      "yearMax": 78,
-      "canonDeathYear": 77,
+      "yearMin": 75,
+      "yearMax": 79,
+      "canonDeathYear": 78,
       "minAge": 14,
       "region": "fire_n",
       "landmark": "Fire Temple Bounty Exchange Border",
@@ -6765,9 +5830,9 @@
       "timelines": [
         "naruto"
       ],
-      "yearMin": 75,
+      "yearMin": 76,
       "yearMax": 79,
-      "canonDeathYear": 76,
+      "canonDeathYear": 78,
       "minAge": 15,
       "region": "ame",
       "landmark": "Amegakure Rain-Spire Industrial Bay",
@@ -7189,9 +6254,9 @@
       "timelines": [
         "naruto"
       ],
-      "yearMin": 76,
+      "yearMin": 77,
       "yearMax": 80,
-      "canonDeathYear": 77,
+      "canonDeathYear": 79,
       "minAge": 15,
       "region": "konoha",
       "landmark": "Paper-Tree Hill Outside Konoha",
@@ -7407,9 +6472,9 @@
       "timelines": [
         "naruto"
       ],
-      "yearMin": 76,
+      "yearMin": 77,
       "yearMax": 80,
-      "canonDeathYear": 77,
+      "canonDeathYear": 79,
       "minAge": 15,
       "region": "ame",
       "landmark": "Amegakure Paper Ocean",
@@ -7614,7 +6679,7 @@
       ],
       "yearMin": 77,
       "yearMax": 82,
-      "canonDeathYear": 78,
+      "canonDeathYear": 79,
       "minAge": 14,
       "region": "frost",
       "landmark": "Fourth Shinobi War Crater",
@@ -7834,7 +6899,7 @@
       ],
       "yearMin": 77,
       "yearMax": 82,
-      "canonDeathYear": 78,
+      "canonDeathYear": 79,
       "minAge": 14,
       "region": "kumo",
       "landmark": "Allied Shinobi Forces Intelligence HQ",

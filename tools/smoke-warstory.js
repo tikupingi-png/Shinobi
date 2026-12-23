@@ -44,7 +44,7 @@ console.log('40 lives: '+opened+' war stories opened, '+ended+' ended '+JSON.str
  G.newLife({name:'B',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s4=G.state();s4.age=15;s4.rank='chunin';s4.level=90;const bs=[];for(let i=0;i<8&&s4.alive;i++){s4.health=100;G.ageUp();bs.push(WY.boost());}
  console.log('boost by war year: '+bs.join(', '));if(Math.max(...bs)>1.5||Math.min(...bs.slice(1))<1.2)fail('boost range');}
 // v0.5.193: nobody famous calls the name of a stranger
-{const setup=(rank,age,rep,known,bounty)=>{G.newLife({name:'D',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s=G.state();s.age=age-2;s.by=40-s.age;s.rank=rank;s.level=30;s.rep=rep;s.health=100;s.posts=[];G.ageUp();G.ageUp();s.alive=true;s.rank=rank;s.health=100;s.rep=rep;s.npc={};s.wf={met:{}};s.bb={b:{}};
+{const setup=(rank,age,rep,known,bounty)=>{G.newLife({name:'D',clan:'clan_senju',village:'village_konoha',sex:'m',by:20});const s=G.state();s.age=age-2;s.by=46-s.age;s.rank=rank;s.level=30;s.rep=rep;s.health=100;s.posts=[];G.ageUp();G.ageUp();s.alive=true;s.rank=rank;s.health=100;s.rep=rep;s.npc={};s.wf={met:{}};s.bb={b:{}};
    const war=WT.wars()[0];if(!war)fail('no war for the duel test');const a=WY.arc(war.k);a.cast=null;WY.cast(war,a);a.duel=0;a.first=0;a.cduel=0;a.act=3;a.cast.foe.st='ok';WY.known();s.wy.known={};
    if(known)s.wy.known[a.cast.foe.cid||a.cast.foe.n]={y:G.curYear()-(known.ago||0),how:known.how};if(bounty)s.bb.b[a.cast.foe.v]=bounty;return {s,war,a,f:a.cast.foe};};
  const why=(...x)=>{const q=setup(...x);return WY.knows(q.f);};

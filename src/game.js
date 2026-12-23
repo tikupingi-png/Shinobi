@@ -82,28 +82,28 @@ TL_EXTRA_CHARS.forEach(function(c){if(!D.chars.some(function(x){return x.id===c.
 var CHAR = {}; D.chars.forEach(function(c){CHAR[c.id]=c;});
 /* ---------- canon timeline (v0.2.8): one calendar, year 0 = founding of Konoha ("KY") ---------- */
 var BIRTH_DEFAULT=62; // Naruto era: born the year of the Nine-Tails attack
-var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[36,'Second Shinobi World War'],[45,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
+var ERAS=[[0,'Founding era'],[16,'First Shinobi World War'],[22,'Interwar peace'],[44,'Second Shinobi World War'],[51,'Interwar peace'],[52,'Third Shinobi World War'],[61,'Post-war era'],[70,'Uchiha Massacre era'],[74,'Naruto era']];
 var ERA_PICK=[{id:'found',n:'Founding of Konoha',by:0},{id:'ww1',n:'First Shinobi World War',by:16},{id:'ww2',n:'Second Shinobi World War',by:24},{id:'war3',n:'Third Shinobi World War',by:52},{id:'mass',n:'Uchiha Massacre',by:58},{id:'naruto',n:'Naruto era (default)',by:62}];window.ERA_PICK=ERA_PICK;
 /* id:[birth year, death year (999 = alive to the end of the calendar)] — approximate, canon-consistent */
-var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,2],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
- char_third_kazekage:[10,62],char_rasa_kazekage:[38,74],char_gaara_kazekage:[62,999],char_temari_kazekage:[58,999],char_kankuro_kazekage:[59,999],
- char_hiruzen_sarutobi:[5,74],char_asuma_sarutobi:[51,77],char_konohamaru_sarutobi:[68,999],char_sakumo_hatake:[20,53],char_kakashi_hatake:[48,999],
- char_minato_namikaze:[37,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[45,77],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[8,78],
+var TL={char_madara_uchiha:[-30,1],char_izuna_uchiha:[-27,-3],char_naori_uchiha:[-22,35],char_naka_uchiha:[-23,30],char_hashirama_senju:[-30,26],char_tobirama_senju:[-26,32],char_hagoromo_otsutsuki:[-1000,-900],char_kaguya_otsutsuki:[-1100,-900],
+ char_third_kazekage:[10,58],char_rasa_kazekage:[35,75],char_gaara_kazekage:[63,999],char_temari_kazekage:[59,999],char_kankuro_kazekage:[59,999],
+ char_hiruzen_sarutobi:[6,75],char_asuma_sarutobi:[47,78],char_konohamaru_sarutobi:[66,999],char_sakumo_hatake:[20,55],char_kakashi_hatake:[48,999],
+ char_minato_namikaze:[38,62],char_kushina_uzumaki:[38,62],char_nagato_uzumaki:[43,79],char_karin_uzumaki:[61,999],char_tsunade_senju:[24,999],char_nawaki_senju:[34,46],char_mito_uzumaki:[-29,48],char_danzo_shimura:[6,79],
  char_fugaku_uchiha:[30,70],char_itachi_uchiha:[57,78],char_shisui_uchiha:[52,69],char_sasuke_uchiha:[62,999],
- char_jiraiya:[25,76],char_orochimaru:[25,999],char_hanzo_ame:[5,63],char_kitsuchi:[35,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
- char_ishikawa_tsuchikage:[-48,20],char_mu_tsuchikage:[-16,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[68,999], // p2d: Iwa Tsuchikage
- char_kisame_hoshigaki:[48,77],char_neji_hyuga:[61,78],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[38,999],
- char_a_yotsuki:[28,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,78],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
- char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,78],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[35,999],char_hana_inuzuka:[55,999],
- char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[55,74],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[59,74],
- char_mei_terumi:[40,999],char_kurenai_yuhi:[53,999],
- char_araumi_funato:[62,999],char_kiyoi_yotsuki:[62,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999],
- char_ebizo:[10,90],char_kurobachi_kamizuru:[20,90],char_arashi_fuma:[15,85],char_en_oyashiro:[40,95],char_isari_funato:[40,95],char_first_raikage:[-46,17],char_second_raikage:[-26,31],char_darui:[53,999],char_kinkaku:[-2,33],char_ginkaku:[-2,33],char_killer_b:[40,999],char_dodai:[18,95],char_yugito_nii:[47,76],char_mabui:[48,78],char_c_kumo:[51,999],char_samui:[48,999],char_omoi:[60,999],char_karui:[60,999],char_toroi:[24,62],char_byakuren_mizukage:[-48,20],char_gengetsu_hozuki:[-26,42],char_third_mizukage:[2,62],char_yagura_karatachi:[42,77],char_chojuro:[61,999],char_jinin_akebino:[30,72],char_fuguki_suikazan:[28,70],char_kushimaru_kuriarare:[38,76],char_jinpachi_munashi:[28,64],char_ameyuri_ringo:[41,78],char_ao:[32,78],char_zabuza_momochi:[48,74],char_juzo_biwa:[34,68],char_utakata:[54,77],char_reto_kazekage:[-46,14],char_shamon_kazekage:[-28,28],char_chiyo:[7,76],char_sasori:[42,76],char_pakura:[14,56],char_baki:[42,999],char_maki_suna:[52,999],char_yashamaru:[42,68],char_deidara:[57,76],char_roshi:[26,76],char_han_iwa:[32,76],char_akatsuchi:[56,999],char_gari:[30,68],char_naruto_uzumaki:[62,999],char_butsuma_senju:[-56,6],char_tajima_uchiha:[-56,6],char_kagami_uchiha:[6,36],char_homura_mitokado:[5,98],char_koharu_utatane:[5,98],char_might_guy:[48,999],char_sakura_haruno:[62,999],char_rock_lee:[61,999],char_yamato:[50,999],char_anko_mitarashi:[50,999],char_ibiki_morino:[47,999],char_iruka_umino:[51,999],char_izumi_uchiha:[57,70],char_dan_kato:[22,43],char_yahiko:[45,62],char_konan:[46,77],char_kabuto_yakushi:[54,999],char_kakuzu:[-34,76],char_hidan:[52,76],char_ashina_uzumaki:[-54,42]};
+ char_jiraiya:[24,78],char_orochimaru:[24,999],char_hanzo_ame:[5,63],char_kitsuchi:[35,999],char_third_raikage:[-5,59],char_obito_uchiha:[48,60],char_rin_nohara:[48,60], // tl3: World War cast
+ char_ishikawa_tsuchikage:[-48,20],char_mu_tsuchikage:[-16,32],char_onoki_tsuchikage:[0,105],char_kurotsuchi:[61,999], // p2d: Iwa Tsuchikage
+ char_kisame_hoshigaki:[46,79],char_neji_hyuga:[61,79],char_hinata_hyuga:[62,999],char_hiashi_hyuga:[33,999],
+ char_a_yotsuki:[32,999],char_yukimi_iburi:[64,999],char_shikamaru_nara:[62,999],char_shikaku_nara:[37,79],char_choji_akimichi:[62,999],char_choza_akimichi:[37,999],
+ char_ino_yamanaka:[62,999],char_inoichi_yamanaka:[37,79],char_shino_aburame:[62,999],char_shibi_aburame:[37,999],char_kiba_inuzuka:[62,999],char_tsume_inuzuka:[39,999],char_hana_inuzuka:[57,999],
+ char_yakumo_kurama:[60,999],char_kimimaro_kaguya:[60,75],char_suigetsu_hozuki:[61,999],char_mangetsu_hozuki:[41,64],char_haku_yuki:[60,75],
+ char_mei_terumi:[48,999],char_kurenai_yuhi:[47,999],
+ char_araumi_funato:[62,999],char_kiyoi_yotsuki:[49,999],char_suzumebachi_kamizuru:[40,999],char_chino_chinoike:[70,999],
+ char_ebizo:[6,90],char_kurobachi_kamizuru:[20,90],char_arashi_fuma:[15,85],char_en_oyashiro:[40,95],char_isari_funato:[40,95],char_first_raikage:[-46,17],char_second_raikage:[-26,31],char_darui:[53,999],char_kinkaku:[-2,33],char_ginkaku:[-2,33],char_killer_b:[43,999],char_dodai:[25,999],char_yugito_nii:[49,78],char_mabui:[50,79],char_c_kumo:[51,999],char_samui:[50,999],char_omoi:[62,999],char_karui:[62,999],char_toroi:[24,62],char_byakuren_mizukage:[-48,20],char_gengetsu_hozuki:[-26,32],char_third_mizukage:[2,62],char_yagura_karatachi:[42,77],char_chojuro:[59,999],char_jinin_akebino:[30,72],char_fuguki_suikazan:[28,70],char_kushimaru_kuriarare:[38,76],char_jinpachi_munashi:[28,64],char_ameyuri_ringo:[41,78],char_ao:[32,79],char_zabuza_momochi:[48,75],char_juzo_biwa:[34,68],char_utakata:[52,78],char_reto_kazekage:[-46,14],char_shamon_kazekage:[-28,28],char_chiyo:[4,78],char_sasori:[42,78],char_pakura:[14,56],char_baki:[45,999],char_maki_suna:[52,999],char_yashamaru:[42,68],char_deidara:[59,78],char_roshi:[26,78],char_han_iwa:[32,78],char_akatsuchi:[59,999],char_gari:[30,68],char_naruto_uzumaki:[62,999],char_butsuma_senju:[-56,6],char_tajima_uchiha:[-56,6],char_kagami_uchiha:[6,36],char_homura_mitokado:[6,98],char_koharu_utatane:[6,98],char_might_guy:[48,999],char_sakura_haruno:[62,999],char_rock_lee:[61,999],char_yamato:[52,999],char_anko_mitarashi:[50,999],char_ibiki_morino:[47,999],char_iruka_umino:[51,999],char_izumi_uchiha:[57,70],char_dan_kato:[21,48],char_yahiko:[44,61],char_konan:[44,79],char_kabuto_yakushi:[55,999],char_kakuzu:[-13,78],char_hidan:[56,78],char_ashina_uzumaki:[-54,42]};
 var CANON_EV=[{y:62,t:'The Nine-Tails attacks Konoha. The Fourth Hokage seals the beast at the cost of his life.',v:'village_konoha',tr:30},
  {y:70,t:'The Uchiha Massacre: the Uchiha clan is struck down in a single night. Konoha is shaken.',v:'village_konoha',cl:'clan_uchiha',tr:90},
- {y:74,t:'The Chūnin Exams end in Orochimaru’s invasion; the Third Hokage falls defending Konoha.',v:'village_konoha',tr:20},
- {y:77,t:'Pain’s assault levels Konoha.',v:'village_konoha',tr:40},{y:78,t:'The Fourth Great Ninja War begins. Every nation sends its shinobi to the front.',tr:25},
- {y:36,t:'The Second Shinobi World War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi World War begins. Soldiers are young and the villages are desperate.',tr:15}];
+ {y:75,t:'The Chūnin Exams end in Orochimaru’s invasion; the Third Hokage falls defending Konoha.',v:'village_konoha',tr:20},
+ {y:79,k:'pain',t:'Pain’s assault levels Konoha.',v:'village_konoha',tr:40},{y:79,k:'ww4',t:'The Fourth Great Ninja War begins. Every nation sends its shinobi to the front.',tr:25},
+ {y:44,t:'The Second Shinobi World War breaks out between the great villages.',tr:15},{y:52,t:'The Third Shinobi World War begins. Soldiers are young and the villages are desperate.',tr:15}];
 function curYear(s){s=s||S;return (s.by!=null?s.by:BIRTH_DEFAULT)+s.age;}
 function eraName(y){if(y>=0&&wsDiverged())return 'Warring States · Unbroken clans';var n=ERAS[0][1];ERAS.forEach(function(e){if(y>=e[0])n=e[1];});return n;}
 function charAliveIn(c,y){return canonAlive(c,y);}
@@ -113,7 +113,7 @@ function charMeetable(c,y){y=y==null?curYear():y;var id=c&&c.id?c.id:c,t=TL[id];
 function whCanonEvOK(e){ // canon events naming a Kage hold only while the saved history agrees (e.g. Minato as Fourth, Hiruzen as Third)
   if(!e.v||!whDiv(e.v))return true;var m=String(e.t).match(/(First|Second|Third|Fourth|Fifth|Sixth|Seventh) (Hokage|Kazekage|Mizukage|Raikage|Tsuchikage)/);if(!m)return true;
   var L=(P4.wh.line(e.v)||[]).filter(function(x){return x.t&&x.t.indexOf(m[1]+' '+m[2])===0;});
-  if(!L.length)return false;var want={62:'char_minato_namikaze',74:'char_hiruzen_sarutobi'}[e.y];
+  if(!L.length)return false;var want={62:'char_minato_namikaze',75:'char_hiruzen_sarutobi'}[e.y];
   return L.some(function(x){return want?x.id===want:(x.canon&&e.y>=x.from&&(x.to==null||e.y<=x.to));});}
 function yearEvents(){
   if(!S)return;var y=curYear();
@@ -573,7 +573,7 @@ var EV_MIN_YEAR={ev_senju_05_founder_memorial:27}; // memorial for the founders 
 /* v0.2.28: Uzushio falls at the end of the First Shinobi World War (tl3 WW1 end, or the Hokage-changed end saved in S.wars.ww1).
    Uzumaki events that assume the fall only fire after that year; before it, a pre-fall variant is shown instead (same id, choices and effects). */
 // v0.3.8 (Tiku): Uzushiogakure stands until the Second Shinobi World War and falls 3 years into it, unless its leaders save it (uzu.js).
-function uzFallYear(){var w=WARS[1]||{s:36},st=w.s;try{if(S&&S.wars&&S.wars.ww2&&isFinite(+S.wars.ww2.s))st=+S.wars.ww2.s;}catch(x){}return st+3;}
+function uzFallYear(){var w=WARS[1]||{s:44},st=w.s;try{if(S&&S.wars&&S.wars.ww2&&isFinite(+S.wars.ww2.s))st=+S.wars.ww2.s;}catch(x){}return st+3;}
 function uzFallen(y){if(S&&S.uz&&S.uz.saved)return false;return (y==null?curYear():y)>uzFallYear();}
 var EV_POSTFALL={ev_uzumaki_02_whirlpool_oath:1,ev_uzumaki_03_fallen_homeland_envoy:1,ev_uzumaki_04_terumi_overture:1,ev_uzumaki_08_survivors_quarter:1};
 var EV_PREFALL={ev_uzumaki_02_whirlpool_oath:{name:'The Whirlpool Oath',desc:'Once a year the clan gathers at the great whirlpool off Uzushio’s shore.\nThe elders speak of the village’s seals and of the allies who stand with it, and the youngest step forward one by one.\nYou are asked whether you will swear to protect Uzushio.'}};
@@ -815,12 +815,12 @@ function pickCanon(opts){
 }
 window.pickCanon=pickCanon;
 var KAGE_TERMS={
-  village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze'],['Third Hokage',62,74,'char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'char_tsunade_senju'],['Sixth Hokage',81,94,'char_kakashi_hatake'],['Seventh Hokage',95,999,'char_naruto_uzumaki']],
-  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage'],['Fifth Kazekage',75,999,'char_gaara_kazekage']],
-  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,40,'char_gengetsu_hozuki'],['Third Mizukage',41,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
+  village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze'],['Third Hokage',62,75,'char_hiruzen_sarutobi'],['Fifth Hokage',76,79,'char_tsunade_senju'],['Sixth Hokage',80,94,'char_kakashi_hatake'],['Seventh Hokage',95,999,'char_naruto_uzumaki']],
+  village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,57,'char_third_kazekage'],['Fourth Kazekage',58,75,'char_rasa_kazekage'],['Fifth Kazekage',76,999,'char_gaara_kazekage']],
+  village_kiri:[['First Mizukage',0,15,'char_byakuren_mizukage'],['Second Mizukage',16,32,'char_gengetsu_hozuki'],['Third Mizukage',33,60,'char_third_mizukage'],['Fourth Mizukage',61,76,'char_yagura_karatachi'],['Fifth Mizukage',77,94,'char_mei_terumi'],['Sixth Mizukage',95,999,'char_chojuro']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',30,59,'char_third_raikage'],['Fourth Raikage',60,94,'char_a_yotsuki'],['Fifth Raikage',95,999,'char_darui']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,95,'char_onoki_tsuchikage'],['Fourth Tsuchikage',96,999,'char_kurotsuchi']]}; // gapless canon Kage terms
-var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:36,e:44},{n:'Third Shinobi World War',s:52,e:60},{n:'Fourth Great Ninja War',s:78,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
+var WARS=[{n:'First Shinobi World War',s:16,e:21},{n:'Second Shinobi World War',s:44,e:50},{n:'Third Shinobi World War',s:52,e:60},{n:'Fourth Great Ninja War',s:79,e:79}]; // tl3: Konoha years 0 = founding; wars.js reads these
 function whDiv(v){return !!(window.P4&&P4.wh&&S&&P4.wh.diverged(v,S));}
 function whHolderAt(v,y){ // v0.2.26: holder of a diverged village's seat in year y, from the saved history; undefined = not diverged
   if(!whDiv(v))return undefined;var L=P4.wh.line(v)||[],hit=null;
@@ -1140,12 +1140,12 @@ function bindMain(){
 /* ---------- creation UI ---------- */
 var birthGroups = {
   warring: [[-30,'Hashirama, Madara & Mito'],[-56,'Butsuma & Tajima'],[-26,'Tobirama & Izuna']],
-  found: [[0,'Founding children · Ōnoki'],[5,'Hiruzen'],[8,'Danzō']],
-  ww1: [[16,'War children'],[5,'Hiruzen'],[20,'Sakumo'],[24,'Tsunade, Jiraiya & Orochimaru']],
-  ww2: [[24,'Tsunade, Jiraiya & Orochimaru'],[30,'Fugaku'],[37,'Minato & Kushina']],
-  war3: [[52,'Shisui'],[37,'Minato & Kushina'],[48,'Kakashi, Obito & Rin']],
+  found: [[0,'Founding children · Ōnoki'],[6,'Hiruzen & Danzō']],
+  ww1: [[16,'War children'],[6,'Hiruzen & Danzō'],[20,'Sakumo'],[24,'Tsunade, Jiraiya & Orochimaru']],
+  ww2: [[24,'Tsunade, Jiraiya & Orochimaru'],[30,'Fugaku'],[38,'Minato & Kushina']],
+  war3: [[52,'Shisui'],[38,'Minato & Kushina'],[48,'Kakashi, Obito & Rin']],
   mass: [[57,'Itachi'],[61,'Neji'],[52,'Shisui'],[62,'Sasuke & Naruto']],
-  naruto: [[62,'Naruto, Sasuke & Hinata'],[61,'Neji'],[59,'Haku'],[68,'Konohamaru']]
+  naruto: [[62,'Naruto, Sasuke & Hinata'],[61,'Neji'],[60,'Haku'],[66,'Konohamaru']]
 };
 function configureBirthGroup(){
   var era=$('c-era'), group=$('c-generation'), note=$('c-generation-note');
