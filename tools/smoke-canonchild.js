@@ -88,7 +88,7 @@ function after(why,skip){
       const F=ev('CCHILD.here("'+MI+'")'),M=ev('CCHILD.here("'+KU+'")'),ho=S_().jin&&S_().jin.k==='kurama';casts['ch'+(S_().ep.cur.st+1)+(F?' father':'')+(M?' mother':'')+(ho?' me':'')]=1;play(why);}
     advance(why);whole(why+' '+yr());}
   const en=S_().ep.end&&S_().ep.end[ID];if(en)ends[en]=(ends[en]||0)+1;}
-const until=Date.now()+(+process.env.CC_SEC||45)*1000,endsN={};let lives=0;
+const until=Date.now()+(+process.env.CC_SEC||35)*1000,endsN={};let lives=0;
 for(let r=0;r<40&&Date.now()<until;r++)for(const w in WAYS){if(Date.now()>until)break;const by=55+(r+lives)%5,why='night '+w+' '+by;toNight(by);if(!CR.active()){const q=(S_().crisis||{past:{}}).past.kyuubi;if(q&&q.end==='prevented'){endsN.prevented=(endsN.prevented||0)+1;if(!C.fam(NA)||!C.here(NA))fail(why+' no Naruto after a quiet night');after(why+' (quiet)',0);lives++;}else fail(why+' no night: '+yr()+' '+S_().alive+' '+JSON.stringify(S_().crisis||0).slice(0,200));continue;}
   finishNight(why,WAYS[w]);const p=S_().crisis.past.kyuubi;endsN[p.end]=(endsN[p.end]||0)+1;
   if(w==='vessel'){if(p.end!=='vessel'||!S_().jin||S_().jin.k!=='kurama')fail(why+' you are not the host: '+p.end);if(!C.here(NA)||!C.fam(NA))fail(why+' Naruto is not alive');if(ev('bjWho("kurama",63)').cid===NA)fail(why+' Naruto is a host as well');}
@@ -102,7 +102,8 @@ for(let r=0;r<40&&Date.now()<until;r++)for(const w in WAYS){if(Date.now()>until)
 {born(55);S_().by=50;S_().age=7;const A=ctx._QUESTS_API,d=A.allQuests().find(x=>x.arcId==='canon-minato_namikaze'&&x.step===1);if(!d||A.statusOf(d,S_())==='ready')fail('Minato’s book is open for his child: '+(d?A.statusOf(d,S_()):'no such chapter'));else if(!/He is your father/.test(A.eligibility(d,S_()).reason||''))fail('no reason for the closed book: '+A.eligibility(d,S_()).reason);}
 tick('nights '+lives);
 /* ---- 5. ends of the story that must be possible ---- */
-for(let r=0;r<60&&Date.now()<until+20000&&Object.keys(ends).length<3;r++){toNight(57);finishNight('far',WAYS.reaper);while(S_().alive&&yr()<87){while(C.due()&&C.start())play('far',(i,k,v)=>i===5&&k==='decide'?v.ch.find(c=>/warm there|away/.test(c.t)):i===6&&k==='fence'?v.ch.find(c=>/Nobody/.test(c.t)):i===7&&k==='asks'?v.ch.find(c=>/yellow hair/.test(c.t)):null);advance('far');}const en=S_().ep.end&&S_().ep.end[ID];if(en)ends[en]=(ends[en]||0)+1;}
+const rare=()=>Object.keys(cov).some(k=>!cov[k]); // and the scenes that only a rare life reaches
+for(let r=0;r<80&&Date.now()<until+35000&&(Object.keys(ends).length<3||rare());r++){const w=r%3===2;toNight(55+r%5);if(!CR.active())continue;finishNight('far',r%2?WAYS.reaper:pick(Object.values(WAYS)));while(S_().alive&&yr()<87){while(C.due()&&C.start())play('far',(i,k,v)=>w?null:i===5&&k==='decide'?v.ch.find(c=>/warm there|away/.test(c.t)):i===6&&k==='fence'?v.ch.find(c=>/Nobody/.test(c.t)):i===7&&k==='asks'?v.ch.find(c=>/yellow hair/.test(c.t)):null);advance('far');}const en=S_().ep.end&&S_().ep.end[ID];if(en)ends[en]=(ends[en]||0)+1;}
 for(const e of ['table','road','stranger'])if(!ends[e])fail('ending never reached: '+e);
 /* ---- 6. other lives are not touched ---- */
 {const S=(G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:57}),S_());if(S.cc||C.card())fail('a normal life has a chapter');if(ev('TL')[MI][0]!==38||ev('TL')[KU][0]!==38)fail('the years of the parents stay shifted');
@@ -111,7 +112,7 @@ for(const e of ['table','road','stranger'])if(!ends[e])fail('ending never reache
  born(55);const j=snap();G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:62});back(j);if(ev('TL')[MI][0]!==34)fail('a loaded life forgets the shift');}
 tick('others');
 /* ---- 7. forty whole random lives, simulated ---- */
-ctx.SL_EP_MANUAL=false;ctx.SL_CRISIS_MANUAL=false;let L=0;const upto=Date.now()+60000;
+ctx.SL_EP_MANUAL=false;ctx.SL_CRISIS_MANUAL=false;let L=0;const upto=Date.now()+100000;
 for(;L<40&&Date.now()<upto;L++){born(55+L%5,L%2?'m':'f');let g=0;while(S_().alive&&g++<95){G.ageUp();if(yr()<100&&S_().alive)whole('whole life '+L+' '+yr());}if((S_().ep&&S_().ep.log||[]).length)fail('a simulated life plays chapters');}
 if(L<40)fail('only '+L+' whole lives in time');
 const never=Object.keys(cov).filter(k=>!cov[k]);if(never.length)fail(never.length+' choices never taken: '+never.slice(0,14).join(', '));

@@ -399,7 +399,7 @@ You’re {age} years old. The war’s over, and everybody in Konoha’s having s
 There’s a bowl on the table with a plate on top of it, to keep it warm.
 It’s seven. It’s eight. [M:“Give him time, ya know,” says your mother. She’s gone to bed, so that you won’t have to put on a brave face for her.|You think about how many evenings a small boy can have bought two bowls.]
 > Wait => You’re good at that. You’ve been taught by the best. -> years10 ; keep:waited10
-> Go down and look for him => You don’t need to look for footprints. He’s standing down in the street under the lamp, with his hands in his pockets, and he’s obviously been there for ages. “I was just passing,” says Naruto. -> step ; keep:fetched10 ; bond:N+3
+> Go down and look for him => You don’t need to look for footprints. He’s standing down in the street under the lamp, with his hands in his pockets, and he’s obviously been there for ages. “I was just passing,” says Naruto. -> lamp10 ; keep:fetched10 ; bond:N+3
 # years10
 While it gets later, you’ve got time to think. That isn’t always an advantage.
 You’ve seen him now and then in all those years. He was polite. That’s the worst thing you can say about Naruto. He shouts at his friends, he hangs round their necks, he steals their dumplings. To you he said “Good morning.”
@@ -409,15 +409,34 @@ You’ve still got it in front of you. For one second it was meant for you.
 > Put a second plate on top of the first => So that it keeps warm longer. It’s nonsense, of course. A plate doesn’t get any warmer by having company. But it’s something to do with your hands. -> step ; keep:twoplates ; heal+2
 > Practise what you’re going to say => “Hello. I’m {S}. That’s your bowl.” You stop. You’ve said that before, to somebody without any teeth, or you’d wanted to. Nothing better’s occurred to you since. -> step ; keep:practise ; heal+3
 > Blow out one of the two candles, so that it doesn’t look as if you’d been hoping => It looks exactly as if you’d been hoping, and then blown out a candle. You light it again. -> step ; keep:candle ; happy+1
+# lamp10 @N
+You stand next to each other under the lamp and look up at your window. From down here it looks like anybody’s window. There’s a candle in it.
+“Are you expecting somebody?” he asks.
+“Yes.”
+“Is he late?”
+“Three hours. Or eighteen years. It depends on where you start counting.”
+He laughs, only a little, and quite against his will. Then he scrapes at the pavement with his shoe. You both watch the shoe. A moth’s flying round the lamp, bumping into it again and again and not learning anything.
+“I’ve been round the block,” says Naruto. “Eleven times. The man at the corner thinks I’m a burglar. He told me your lock’s no good.”
+> “Ten times would have been enough. The rice was warm then.” => “There’s RICE?” he says, much too fast. He pulls himself together. “I mean, I’ve eaten.” His stomach says something else, loud enough for the moth to hear. You go ahead. You don’t turn round. After a while there are footsteps on the stairs behind you. -> step ; keep:elevenrounds ; bond:N+4
+> Walk round the block with him, a twelfth time => Neither of you says anything. The burglar man salutes. It’s a short block, and you both walk as if it were made of eggs. When you’re back at the door, he holds it open for you, and then he can’t think of a reason not to come up. -> step ; keep:twelfth ; bond:N+5 ; heal+3
+> “You could have knocked at six.” => “I know,” he says. He says it to the lamp. “I had my hand up. I just didn’t know how one knocks at your place. Everybody’s got their own knock. I never had one here.” -> step ; keep:noknock ; happy-2
 # step @N
 ?waited10| At ten past nine the door squeaks.
 He’s so tall. You’ve seen him from a long way off, on people’s shoulders, when they were all shouting his name. He was right, in the end. They did all have to look.
 He stops in the doorway. He looks at the bowl. He looks at the plate.
 He’s got his good jacket on. It’s buttoned up wrong. He notices that you’ve seen it, and leaves it like that on purpose.
 “Iruka said I should come,” says Naruto. “I’m not here because I’m not angry any more. Just so you know.” He says it in a friendly way. He’s become somebody who can say a thing like that in a friendly way. “I’ve forgiven people who did much worse things. I don’t know why it won’t work with you. I think it’s because you were the only one I was waiting for.”
-> “You don’t have to.” => “I know,” he says. He comes in. He sits down, not on the chair that you’d pulled out, but on the one beside it. He lifts the plate. “It’s cold,” he says, and he eats it all up. -> pot10 ; keep:cameIn ; bond:N+5
-> Tell him about the second plate. The button. All of it => You tell him about the table on the tenth of October, with four places. He listens with his arms folded. At the button his arms come undone. “For ME?” he asks. “I wasn’t even there yet.” “You were expected,” you say. -> pot10 ; keep:button ; bond:N+10 ; heal+4
+> “You don’t have to.” => “I know,” he says. He comes in. He sits down, not on the chair that you’d pulled out, but on the one beside it. He lifts the plate. “It’s cold,” he says, and he eats it all up. -> eat10 ; keep:cameIn ; bond:N+5
+> Tell him about the second plate. The button. All of it => You tell him about the table on the tenth of October, with four places. He listens with his arms folded. At the button his arms come undone. “For ME?” he asks. “I wasn’t even there yet.” “You were expected,” you say. -> eat10 ; keep:button ; bond:N+10 ; heal+4
 > “I was a child too, you know!” => “Yes,” says Naruto. “At first.” It’s quite true. The rest of it was ten years long. He looks at the plate once more, and you can see him not sitting down. -> bill10 ; bond:N-6 ; trauma+4
+# eat10 @N
+He sits down on the edge of the chair, like at the doctor’s. You take the plate off the bowl. It isn’t warm any more. It hasn’t been warm for a long time.
+“It’s cold,” you say.
+“I like it cold,” says Naruto. It’s a lie, and a very friendly one.
+He eats. He looks round while he does it, when he thinks that you won’t notice. He looks at the hook by the door, and at the four nails in the wall, and at the marks on the door frame, where somebody’s been measured every year until there’s suddenly no more pencil. There’s only one name there. He looks at that for a long time.
+“How tall was I?” he asks. “At four?”
+> Show him with your hand => You don’t have to think about it. Your hand goes to the place by itself, a bit above the table. “How do you know that?” he asks. “I was always on the other side of the road,” you say. “You can see very well from there.” He puts his own hand underneath yours and measures the air. -> pot10 ; keep:airmark ; bond:N+7 ; heal+3
+> “I don’t know. I’m sorry.” => He nods. He gets up, stands against the door frame, and holds out the pencil to you over his shoulder. “Then start now,” he says. You have to get a chair. He’s cheating. He’s on tiptoe. -> pot10 ; keep:doorframe ; bond:N+8 ; heal+4
 # pot10 @N
 Afterwards he stands in front of the shelf and looks at the rice pot. He’s got his hands behind his back, like in a museum.
 “What does it say on the bottom?” he asks.
