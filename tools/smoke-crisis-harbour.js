@@ -37,6 +37,13 @@ kid();start();assert.equal(route('boats').st==='open'||route('gun').st==='open',
 go('drum','keep');go('drum','give');assert.equal(A().t,8);assert(A().f.out);assert(/drum/.test(C.scene('fist').text));go('fist','kids');go('shutters','fists');go('shutters','gang');finish();
 assert.equal(past().end,'whole',text());assert(flag('setsu')&&flag('kids')&&flag('shutters')&&flag('fleet'));
 for(const r of ['boats','post','gun','head']){kid();start();until({boats:5,post:5,gun:7,head:8}[r]);assert.equal(route(r).st,'locked',r);}
+// 4b. Somebody who missed the whole beginning can still work it out: each step is named by the scene, the night's log or a reason before it is needed.
+life();start();until(4);{const seen=()=>A().log.map(l=>l.x||l.t||l).join(' ');assert.match(seen(),/HE HAS HEARD THE DRUM/);until(5);assert.match(C.scene('drum').text,/If I stop, there’ll be thirty-one boats/);
+ assert.match(go('drum','keep').text,/Tetsuo.*gone to MEET them with this thing/s);assert.match(C.scene('drum').text,/then it ought to go to sea/);assert.match(C.scene('drum').text,/only one who could carry that/);
+ assert.match(go('drum','give').text,/any fool can do that with two bits of wood/i);until(8);assert.match(seen(),/loose shutter’s banging/);assert.equal(route('shutters').st,'open');go('shutters','fists');go('shutters','run');finish();assert.equal(past().end,'whole');}
+life();start();until(5);assert.match(C.choices('drum').map(c=>c.why||'').join(),/beats/);
+// 4c. The screen doesn't tell the night in advance.
+life();start();{const h=C.html();for(const r of C.defs.harbour.routes.filter(r=>r.from))assert(!h.includes(r.t.replace(/&/g,'&amp;')),'not listed yet: '+r.id);}kid();start();until(5);assert(C.html().includes('too young for this bit'),'but a locked door says why');
 // 5. The drum alone saves the town, but nobody calls the boats.
 life();start();go('setsu','learn');until(5);go('drum','left','lose');go('drum','give');finish();assert.equal(past().end,'quiet');assert(!flag('fleet')&&flag('setsu'));
 life();start();until(5);go('drum','keep');go('drum','plead','lose');assert(!A().f.drum);finish();assert(!flag('setsu'),'she stayed');
