@@ -3,7 +3,7 @@
 - 🧥 It ends in the night of the Uchiha (Year 70), which now remembers him and Mikoto as well. There's a hard way to peace before that.
 - 📖 If you are born too late for his first chapters, you simply step in later.
 - 🎭 Fixed: ANBU members who died during a year stayed on your list until the next one.
-- **War, your own front.** If you serve at a front, all-out battles and hunts for key enemies only happen there. Enemies now belong to the village you fight: at the Suna front you meet Suna shinobi, never somebody from Kiri. More people you know from the series stand on both sides of a battle.
+- ⚔️ War on your own front: If you serve at a front, all-out battles and hunts for key enemies only happen there. Enemies now belong to the village you fight: at the Suna front you meet Suna shinobi, never somebody from Kiri. More people you know from the series stand on both sides of a battle.
 
 ## v0.5.205 — An honest no
 - 🫘 Shisui's story is completely new. A boy who can start but can't stop lands in a barrel of mackerel. With one look he could make anybody want anything, so he collects honest "no"s, as beans in a jar.
