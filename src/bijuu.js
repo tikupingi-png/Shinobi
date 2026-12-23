@@ -124,9 +124,9 @@ function bjWhere(k){var w=bjWho(k),b=bjS();
   if(w.wild)return b.loc[k]?'Wild, roaming '+BJ_REG[b.loc[k]]:'Wild, whereabouts unknown';
   return 'Sealed in '+(w.host||'a host')+' ('+vname(w.vil)+')';}
 function bjScreen(){var b0=bjS();BJ_K.forEach(function(k){if(!b0.loc[k]&&bjWild(k))b0.loc[k]=BJ_D[k].reg[Math.floor(R()*BJ_D[k].reg.length)];});var y=bjY(),h='<div class="muted">Year '+y+(bjWS()?' · Warring States: all nine roam free, nobody can hold one.':'')+'</div>';
-  BJ_K.forEach(function(k){var d=BJ_D[k],m=bjMem(k),rem=m>=30?' · 💚 remembers you kindly':m<=-30?' · 💢 remembers you with hate':'';
-    if(bjHid()&&S.jin.k===k)h+='<div class="card"><b>❔ ???</b><br><span class="muted">'+bjWhere(k)+'.</span></div>';
-    else h+='<div class="card"><b>'+d.e+' '+esc(d.n)+'</b> · '+esc(S.bj.legend&&S.bj.legend.names||S.jin&&S.jin.k===k&&(S.jin.tn||S.jin.bk&&S.jin.bk.name)?d.tn:(S.bj.seen[k]?d.tn:'???'))+'<br><span class="muted">'+esc(bjWhere(k))+' · '+esc(d.pw)+rem+'</span></div>';});
+  if(bjHid())h+='<div class="card"><b>❔ ???</b><br><span class="muted">You’ve asked about the tailed beasts. People change the subject. All of them, at the same time.</span></div>'; // a list with one gap would give it away
+  else BJ_K.forEach(function(k){var d=BJ_D[k],m=bjMem(k),rem=m>=30?' · 💚 remembers you kindly':m<=-30?' · 💢 remembers you with hate':'';
+    h+='<div class="card"><b>'+d.e+' '+esc(d.n)+'</b> · '+esc(S.bj.legend&&S.bj.legend.names||S.jin&&S.jin.k===k&&(S.jin.tn||S.jin.bk&&S.jin.bk.name)?d.tn:(S.bj.seen[k]?d.tn:'???'))+'<br><span class="muted">'+esc(bjWhere(k))+' · '+esc(d.pw)+rem+'</span></div>';});
   var ch=(typeof bjActs==='function'?bjActs():[]).concat([{text:'Close'}]);
   queueModal({title:'🐾 The nine tailed beasts',html:h,choices:ch});}
 var _bjMenu=menu;menu=function(){_bjMenu();var cl=$('m-close');if(!cl||!S)return;

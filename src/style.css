@@ -972,7 +972,7 @@ header{gap:8px}
 .fl-x{margin-top:8px;font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
 /* hosts (beast.js) */
 .bk-born{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
-.bk-born input{flex:none;width:20px;height:20px;margin:2px 0 0}.bk-born small{display:block;color:var(--muted);margin-top:2px}
+#create .bk-born input{appearance:auto;-webkit-appearance:checkbox;flex:none;width:20px;height:20px;min-height:0;padding:0;margin:2px 0 0;accent-color:#e8892f}.bk-born small{display:block;color:var(--muted);margin-top:2px}
 #mbox .bk-in .bk-g{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;color:var(--muted)}
 #mbox .bk-in .bk-g .tr{flex:1;height:8px;border-radius:6px;background:linear-gradient(90deg,#b8322a,#5a2320);overflow:hidden}
 #mbox .bk-in .bk-g .fi{height:100%;background:#5fb58a;transition:width .3s}

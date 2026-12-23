@@ -256,7 +256,7 @@ var BEAST=(function(){
   function auto(c){var g=0;while(c.bkI.on&&g++<6){var L=acts(c),b=L.slice().sort(function(x,y){return odds(c,y)-odds(c,x);});turn(c,R()<0.7&&b[0]!=='out'?(R()<0.5?'hold':'argue'):pickA(L));}}
   var IA={argue:['🗣️','Argue with it'],hold:['⛓️','Hold the chains'],deal:['🤝','Bargain'],call:['💭','Think of somebody'],out:['🔥','Let it out']};
   function innerHTML(c){
-    var I=c.bkI,e=bk(),T=DEF[e.k].inner,w=by(I),h='<h3>'+(e.know?BJ_D[e.k].e+' ':'🩸 ')+'Inside</h3><div class="ep bk-in"><div class="bk-g"><span>Outside</span><div class="tr"><div class="fi" style="width:'+I.grip+'%"></div></div><span>You</span></div>';
+    var I=c.bkI,e=bk(),T=DEF[e.k].inner,w=by(I),h='<h3>'+(e.know?BJ_D[e.k].e+' ':'🩸 ')+'Inside</h3><div class="ep bk-in"><div class="bk-g"><span>You</span><div class="tr"><div class="fi" style="width:'+I.grip+'%"></div></div><span>'+(e.know?esc(cap(nm())):'It')+'</span></div>';
     if(I.last)h+=EPISODE.paras([I.last[0]])+'<p class="bk-o">'+esc(I.last[1])+'</p>';else h+=EPISODE.paras(T.fall[v0(e)].map(function(s){return fill(s,w);}))+(w?'<p class="bk-o">'+esc(fill('Outside, {n} is shouting your name.',w))+'</p>':'<p class="bk-o">Outside, the fight goes on without you.</p>');
     if(I.end)return h+EPISODE.paras(I.end)+'</div><button class="btn pri" id="bk-back">Open your eyes</button>';
     h+='</div>'+acts(c).map(function(a){var p=odds(c,a),s=a==='argue'||a==='hold'?(p>0.7?'that should work':p>0.45?'it could work':'it probably won’t listen'):a==='deal'?'it always says yes. It never forgets, either':a==='call'?(w?w.n+' is out there':'only once'):'it wins faster than you would. Whoever is standing near won’t thank you';
