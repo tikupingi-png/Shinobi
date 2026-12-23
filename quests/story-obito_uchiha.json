@@ -112,7 +112,7 @@
                 "id": "c1",
                 "label": "Throw the Hokage hat over him like a net.",
                 "passText": "His feet kick twice. “Air would be good!”",
-                "bond": 0,
+                "bond": -2,
                 "nextScene": "hat",
                 "keep": [
                   "crown"
@@ -161,7 +161,7 @@
                 "id": "c0",
                 "label": "Pull both.",
                 "passText": "Obito goes very still. “Oh. That’s exactly the face.” ",
-                "bond": 0,
+                "bond": -1,
                 "nextScene": "bank"
               },
               {
@@ -243,6 +243,16 @@
                 "bond": 5,
                 "keep": [
                   "guard"
+                ],
+                "nextScene": "badge"
+              },
+              {
+                "id": "c2",
+                "label": "“You’ve got a head on back to front, and you want to be HOKAGE?”",
+                "passText": "The children fall about laughing. It’s the biggest laugh of the day. Obito laughs too. He turns the head round. He turns it round twice more, to get another laugh, and he gets one. Afterwards, when nobody’s there, he’s wringing out his sleeves. “It wasn’t on back to front,” he says. “I’d built it like that. So they could see out of the BACK.”",
+                "bond": -8,
+                "keep": [
+                  "backtofront"
                 ],
                 "nextScene": "badge"
               }
@@ -476,6 +486,16 @@
                 "keep": [
                   "glass"
                 ]
+              },
+              {
+                "id": "c2",
+                "label": "“Maybe you’ll never get them. Some people just don’t.”",
+                "passText": "You mean it kindly. You mean: you’d still be you. “Yeah,” says Obito. “My aunt says that. She says it to the neighbours.” He bends his thumb round, and there’s nearly a fan. Then he takes his hands down, and there’s just a wall with some light on it. He laughs a bit. It’s the laugh that he keeps for relatives.",
+                "bond": -12,
+                "keep": [
+                  "neverget"
+                ],
+                "nextScene": "blur"
               }
             ]
           },
@@ -717,6 +737,16 @@
                 ]
               },
               {
+                "id": "c2",
+                "label": "Rub out his score behind his back. Yours looks better that way.",
+                "passText": "It’s only chalk. He sees it straight away. “There was one there,” says Obito. “There. That was a good one.” He looks at his thumb, then at the wall, then at you. He never says that it was you. He just draws the line in again, very small. He asks the potter to be a witness. The whole way home he’s got his hand over his pocket as if there were something in there to steal.",
+                "bond": -10,
+                "keep": [
+                  "chalkcheat"
+                ],
+                "nextScene": "mirror2"
+              },
+              {
                 "id": "c1",
                 "label": "“How long have you been wearing those without taking them off?”",
                 "passText": "“I take them off plenty. To sleep. Usually.” He slips the strap over his head.",
@@ -942,6 +972,16 @@
                 "nextScene": "voices"
               },
               {
+                "id": "c2",
+                "label": "“There’s nobody there! You always hear something!”",
+                "passText": "“I don’t ALWAYS,” says Obito. “I heard an old lady last week. She WAS there. I’d been late because of her.” He looks from the shed to you. He’s got soot in his eyelashes. “Say it properly,” he says. “Say you think I made it up.” You didn’t say that. You think about it a moment too long. He goes and stands on the other side of the well.",
+                "bond": -13,
+                "keep": [
+                  "youalways"
+                ],
+                "nextScene": "hiss"
+              },
+              {
                 "id": "c1",
                 "label": "Stay quiet through the next burst of sparks.",
                 "passText": "One. Two. Three. You hear it too. Always the same spaces between the words.",
@@ -1084,7 +1124,7 @@
                 "id": "c1",
                 "label": "“Give us whatever you’ve got.”",
                 "passText": "A wet strip slides under the curtain. Somebody’s thumb has left a white moon across it.",
-                "bond": 0,
+                "bond": -1,
                 "nextScene": "tear"
               }
             ]
@@ -1189,6 +1229,15 @@
                 "nextScene": "space",
                 "keep": [
                   "both"
+                ]
+              },
+              {
+                "id": "c3",
+                "label": "Tell Rin about the towel. She’ll think it’s sweet.",
+                "passText": "She does think it’s sweet. She thinks it’s so sweet that she tells somebody. By Thursday there’s a mop standing at Obito’s desk with a grey rag round it, and somebody’s tied a ribbon to the towel. He laughs louder than anybody. He carries them both out to the shed. In the evening the booth’s number is on zero, and on the bench there’s an envelope with your half of the strip in it.",
+                "bond": -15,
+                "keep": [
+                  "toldrin"
                 ]
               },
               {
@@ -1367,7 +1416,7 @@
                 "id": "c1",
                 "label": "“I don’t make promises before people leave.”",
                 "passText": "He nods. You sit there until somebody comes to sweep under the seats.",
-                "bond": 0,
+                "bond": -3,
                 "keep": [
                   "quiet"
                 ],
@@ -1396,6 +1445,16 @@
                 "bond": 5,
                 "keep": [
                   "pair"
+                ],
+                "nextScene": "empty"
+              },
+              {
+                "id": "c2",
+                "label": "“You should thank me. Without me it’d have been a flop.”",
+                "passText": "“Yeah,” says Obito. “True.” He turns to the audience and points at you with both hands, and he calls out your name, twice, till they’re all shouting it. He’s really good at that. It’s only when the curtain’s down that you notice he’s stopped bowing. He’s sweeping up the peach stones. “I built the wheel,” he says to the broom. “I just wanted to say that once.”",
+                "bond": -11,
+                "keep": [
+                  "thankme"
                 ],
                 "nextScene": "empty"
               }
@@ -1544,6 +1603,16 @@
                 "keep": [
                   "peach"
                 ]
+              },
+              {
+                "id": "c2",
+                "label": "“You did get out, though. Others didn’t. Be glad.”",
+                "passText": "“I am glad,” says Obito. He says it as you’d say it to a teacher. The child at the door looks from one of you to the other. “I’m glad every morning,” he says. “I wake up, and I’m glad, and then I count who’s there. There’s a bloke from Stone who I had hold of by the sleeve.” He looks at his hand. “I’ve still got the button.” He goes in without you.",
+                "bond": -10,
+                "keep": [
+                  "begladnow"
+                ],
+                "nextScene": "stage"
               },
               {
                 "id": "c1",
@@ -2887,6 +2956,258 @@
               "The old man has kept a tile with two chalky thumbprints on it."
             ]
           ]
+        }
+      },
+      "friction": {
+        "loved": [
+          "char_rin_nohara",
+          "char_kakashi_hatake",
+          "char_minato_namikaze",
+          "char_kushina_uzumaki"
+        ],
+        "never": 0.09,
+        "at": 4,
+        "traits": [
+          {
+            "if": "prodigy",
+            "by": -2,
+            "never": 0.06,
+            "say": "You’re one of those who can do everything straight away. Obito’s got one of them at home already. He’s got one on his team as well."
+          },
+          {
+            "if": "killer",
+            "by": -2.5,
+            "never": 0.08,
+            "say": "You’ve killed people, and you tell it like a fishing story. Obito’s goggles are steamed up. He doesn’t wipe them."
+          },
+          {
+            "if": "rogue",
+            "by": -3,
+            "never": 0.15,
+            "say": "You’ve left your own people in the lurch. There’s hardly anything that Obito can’t forgive. That’s it."
+          },
+          {
+            "if": "oathbreaker",
+            "by": -2.5,
+            "never": 0.08,
+            "say": "You promised somebody something, and you didn’t do it. Obito’s always late. But he always comes."
+          },
+          {
+            "if": "shady",
+            "by": 1.5,
+            "say": "People roll their eyes when they talk about you. Obito knows that sound. He’s moved up for you."
+          },
+          {
+            "if": "child",
+            "by": 1.5
+          },
+          {
+            "if": "peer",
+            "by": 0.5
+          }
+        ],
+        "line": {
+          "never": "Obito’s got a place for everybody. You’ve got one too. It’s somehow always the one behind the pillar, and neither of you knows how that happens.",
+          "slow": "Obito talks to you a bit too loudly. He does that with people who he thinks are about to laugh at him.",
+          "quick": "Obito’s been two hours late because of you. He’d gone back to fetch you.",
+          "deaf": "He told you a secret, and you said something clever. He’s pulled his goggles down.",
+          "mended": "Obito’s drawn you back into the picture. He had to do it with chalk. You’ve got a moustache."
+        },
+        "cool": {
+          "2": "“Oh, you’re here,” says Obito. “There’s a place. At the back. It’s a bit draughty.”",
+          "4": "He’d been on his way to somebody else. The fire’s between you and there.",
+          "6": "He’d meant to ask Rin to help. You can see it by the ribbon that’s tied to the broom."
+        },
+        "warm": {
+          "2": "“I’VE KEPT YOU ONE!” yells Obito across forty people. It’s the best seat. He’s sat on it himself, so that it’s warm.",
+          "4": "He’s been waiting for you at the corner for an hour. He says that he’s only just got there. He’s got sunburn.",
+          "6": "Your name’s on the poster. It’s spelt wrong, and it’s bigger than his."
+        },
+        "echo": [
+          [
+            "backtofront",
+            2,
+            "“This one’s the right way round,” Obito tells you before you’ve sat down. He’s holding up the lamp. “I checked.”"
+          ],
+          [
+            "neverget",
+            4,
+            "He pushed the goggles up this morning to look in a shop window. He does that a lot lately. When he saw you, he pretended that it was about the cakes."
+          ],
+          [
+            "chalkcheat",
+            5,
+            "He’s got a piece of chalk behind his ear and he’s counting out loud. “So that there are witnesses,” says Obito. He’s looking at nobody in particular."
+          ],
+          [
+            "toldrin",
+            6,
+            "There’s a ribbon tied to the broom. Somebody thinks that’s still funny. Obito sweeps with it. He hasn’t told you anything since the photo booth that you couldn’t shout across a market."
+          ],
+          [
+            "thankme",
+            7,
+            "“You’d better go on first,” says Obito when he sees you. “People ought to know who they’ve got to thank.” He isn’t even being sarcastic. He’s got it written down.",
+            "returned"
+          ],
+          [
+            "youalways",
+            6,
+            "“Do you hear that?” he asks the boy in the first row, not you. “No? All right. Sometimes I hear something.”"
+          ]
+        ],
+        "doors": [
+          {
+            "if": "youalways",
+            "step": 6,
+            "scene": "coin",
+            "choice": "c0",
+            "say": "You’d like to say something about the third child in the shed. You’re the one who told him that there wasn’t anybody there."
+          },
+          {
+            "if": "neverget|chalkcheat",
+            "step": 5,
+            "scene": "grey",
+            "choice": "c0",
+            "say": "You think you know what he wanted. You’ve thought that you knew something about him before, though."
+          }
+        ],
+        "lines": {
+          "why": [
+            [
+              "by_blood",
+              "“You killed them,” says Obito. “I knew them. I carried their shopping.” He’s got his goggles on, and they’re full to the brim. “I keep trying to think of a reason. I’m really good at finding reasons for people. I was up all night.”"
+            ],
+            [
+              "by_never",
+              "“I always make room for people,” says Obito. “I’m good at it. I’ve tried it with you. I’ve tried front row, and back row, and on my shoulders.” He shrugs. “It’s like having a chair that’s got the wrong number of legs. It’s not the chair’s fault.”"
+            ],
+            [
+              "toldrin",
+              "“It was in a DARKROOM,” says Obito. “I thought that’d be enough of a hint.” He tries to grin. “She’s still nice to me. She’s so careful about it. You know how she used to just hit me on the arm? She doesn’t do that any more.”"
+            ],
+            [
+              "youalways",
+              "“You said I always hear something,” says Obito. “I’ve been listening whether I do. I lay there all night, listening. Now I don’t trust it any more. And what if there IS somebody, next time?”"
+            ],
+            [
+              "neverget|chalkcheat",
+              "“I get enough of that at home,” says Obito. “How I’m not quite. I thought, with you, I’m just… I don’t know. With you I’m just there.”"
+            ],
+            [
+              "",
+              "“I laughed every time,” says Obito. “Did you notice? I always laugh first, so it’s not so bad. I’ve just worked out that I do it with you too.”"
+            ]
+          ],
+          "seat": [
+            [
+              "by_never",
+              "“I just don’t know where to PUT you,” he says miserably."
+            ],
+            [
+              "",
+              "“I kept your seat till today,” he says. “I sat next to it the whole time, like an idiot.”"
+            ]
+          ]
+        },
+        "break": {
+          "title": "One Seat Too Many",
+          "landmark": "The canal steps",
+          "premise": "He’s carrying a chair down the canal steps.",
+          "scenes": [
+            {
+              "id": "story_chair",
+              "prompt": "Obito’s coming down the canal steps with a chair. He’s carrying it on his head, with the legs pointing up. For the first time in his life he’s early.\n\nIt’s a perfectly ordinary folding chair. Your name’s painted on the back in letters of different sizes.\n\nHe puts it down between you. It wobbles. He pushes a stone under one of the legs, and tries it, and pushes it in a bit further.\n\n{why}\n\nThe paper nose is still stuck in the reeds over there, quite grey by now. A duck’s living in it.\n\n{seat}\n\n“I’m not mad at you,” Obito says. “I wanted to be. I practised it on the way.” He pulls the goggles down over his eyes, and then you can only see yourself in them, twice, and quite small. “You can have it. It’s yours, it’s got your name on it. I just don’t think it goes next to mine any more.”",
+              "choices": [
+                {
+                  "id": "c0",
+                  "label": "Sit down on it. Say nothing.",
+                  "passText": "It holds. He’s built it well. The two of you look at the duck, one of you sitting and one of you standing, till the sun’s gone. “Well,” says Obito. He starts to go up the steps. Halfway up he turns round, comes back, and moves the stone under the leg a tiny bit to the left. “It’d have wobbled,” he says. And then he does go.",
+                  "bond": 0,
+                  "keep": [
+                    "duckchair"
+                  ]
+                },
+                {
+                  "id": "c1",
+                  "label": "“You’re early.”",
+                  "passText": "“Yeah,” says Obito. He sniffs. “Nobody needed anything on the way. No old lady. No cat. I looked, too. I thought: if there’s somebody, then I needn’t go.” He gives the chair a pat, as if it were a horse. “There wasn’t anybody.” When he’s at the top of the steps, somebody calls for help, two streets away, and you’ve never seen him run so gladly.",
+                  "bond": 0,
+                  "keep": [
+                    "obitoearly"
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "label": "Give him the chair back. “Give it to somebody at the back who can’t see.”",
+                  "passText": "He pushes his goggles up. His eyes are quite red, the ordinary way. “That’s what I’d have said,” says Obito. He takes it on his head again, slowly. “That’s EXACTLY what I’d have said. Why couldn’t you be like that when it…” He doesn’t finish. At the next parade a very small girl’s sitting on it, right at the front. She can’t read yet.",
+                  "bond": 0,
+                  "keep": [
+                    "frontgirl"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mend": {
+          "after": 1,
+          "tries": 2,
+          "title": "Mind the Duck",
+          "landmark": "The reeds by the canal",
+          "premise": "He’s stuck, he’s late, and you’re the only one going past.",
+          "scenes": [
+            {
+              "id": "story_reeds",
+              "prompt": "“Don’t laugh,” says somebody in the reeds.\n\nIt’s Obito. He’s up to his chest in the canal, with his head in the paper nose. He’s stuck. There’s a duck sitting on top, and it’s taking the whole thing personally.\n\n“She’s got eggs in here,” says the nose. “The bank’s giving way. I wanted to carry it over to the island.” Water’s running out of one of the nostrils. “I heard them cheeping. Honestly. I really did hear them.”",
+              "choices": [
+                {
+                  "id": "c0",
+                  "label": "“I believe you.” Wade in.",
+                  "passText": "It’s dreadfully cold. The nose has gone quiet. “You believe me?” it asks after a while. You put your ear against the paper. Peep. Peep. Peep. “Three,” you say. “THREE!” yells Obito, and it echoes.",
+                  "bond": 5,
+                  "nextScene": "island2"
+                },
+                {
+                  "id": "c1",
+                  "label": "“I’m not laughing.” You’re laughing. Wade in anyway.",
+                  "passText": "“You ARE laughing!” “It’s the duck.” The nose shakes. He’s laughing as well, in there, and it’s dangerous, because of the eggs. “Take the left side,” he orders. “And stop it. She’s looking at me.”",
+                  "bond": 5,
+                  "nextScene": "island2"
+                }
+              ]
+            },
+            {
+              "id": "island2",
+              "prompt": "You’ve done it. The nose is standing on the island, the right way up. The duck’s walking round it once, like a landlady.\n\nYou’re sitting in the mud. Obito’s emptying his goggles. He’s doing it very thoroughly.\n\n“I’m still a bit sad about it,” he says to the goggles. “I thought it’d go away. It’s there every time I set out chairs.”",
+              "choices": [
+                {
+                  "id": "c0",
+                  "label": "“I was unfair to you. I wanted to look good, and I used you for it.”",
+                  "passText": "He doesn’t say anything for so long that the duck’s sat down. “That’s a really good apology,” says Obito. “I’ve never had one like that. People always say: don’t be like that.” He wipes his nose on his sleeve and smears mud right across his face. “I’m going to be sad for one more day,” he decides. “Till tomorrow. And then you’re coming to help me set out chairs.”",
+                  "bond": 12,
+                  "mend": true
+                },
+                {
+                  "id": "c1",
+                  "label": "Fetch the chair. It’s been in your hall the whole time.",
+                  "passText": "You carry it through half of Konoha, dripping. He’s still sitting there when you get back. You put it into the mud next to him, and it sinks in up to the seat, very slowly. You both watch it. “It goes there,” says Obito finally. He’s got a frog in his voice. “It looks stupid. But it goes there.” He sits down in the mud beside it. “You can’t give it back again. I’ve painted your NAME on it.”",
+                  "bond": 12,
+                  "mend": true
+                },
+                {
+                  "id": "c2",
+                  "label": "“Oh, come on. It was only a bit of fun.”",
+                  "passText": "He puts the goggles on. They aren’t even empty yet. “Yeah,” says Obito, and laughs, and it’s the first one, the quick one, the one so that it isn’t so bad. He wades back by himself. On the other bank he stops and calls, “Thanks for the duck!” He means it, too. He’s like that. He just doesn’t wait for you.",
+                  "bond": -4
+                }
+              ]
+            }
+          ]
+        },
+        "gone": {
+          "sore": "Obito’s brought you your chair back. It’s still got your name on it, in letters of different sizes.",
+          "never": "Obito tried you in every seat in the house. He’s sorry about it. He doesn’t know where you go."
         }
       }
     }

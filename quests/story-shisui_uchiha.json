@@ -272,6 +272,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“Then look at the baker next. I’d like a cream puff.”",
+        "passText": "He laughs. He’s very quick with that. You really do go to the baker’s, and the baker gives you two, just like that, with a smile. Shisui’s looking at the ground the whole time. He gives you both of them. “I’m not hungry,” he says. It’s Shisui. He’s ALWAYS hungry. “Did you see?” he asks. “I looked at my feet. Did you see that?”",
+        "bond": -9,
+        "keep": [
+         "creampuff"
+        ],
+        "nextScene": "no_game"
+       },
+       {
         "id": "c1",
         "label": "“Go back and ask her.”",
         "passText": "“And what do I look at while I’m asking?” he says. It isn’t a joke. You’d like it to be one.",
@@ -459,7 +469,7 @@
         "id": "c1",
         "label": "“BOO!”",
         "passText": "He looks at you, full of pity. “I saw that in your shoulder,” he says. “Yesterday.” Then he looks into the water for a while. “There is one thing that’d work,” he says.",
-        "bond": 4,
+        "bond": 1,
         "nextScene": "truth",
         "keep": [
          "boo"
@@ -490,6 +500,16 @@
         "keep": [
          "fright"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "Tell the others afterwards. Someone ought to know that he’s scared.",
+        "passText": "You only tell two people. You tell them to be nice to him. By a quarter past three, three rows in the square are being nice. They nod at him with their heads on one side. He’s standing up there with a medal and he knows at once; he knows YOU. “I’m not afraid of anything!” he shouts into the crowd. Everybody claps.",
+        "bond": -12,
+        "keep": [
+         "toldfear"
+        ],
+        "nextScene": "stage"
        },
        {
         "id": "c1",
@@ -804,7 +824,7 @@
         "id": "c0",
         "label": "“Then do it. It’s important.”",
         "passText": "“Yes,” he says. He doesn’t get up. “And after that I know it, and nobody’s TOLD me. Do you see? I’d be sitting at a table with six people, and I’d be the only one there.” He looks up. “Give me until midnight.”",
-        "bond": 5,
+        "bond": -2,
         "nextScene": "table",
         "keep": [
          "pushhim"
@@ -996,6 +1016,16 @@
         "keep": [
          "whoroot"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Why didn’t you do that at once? I nearly died.”",
+        "passText": "He takes a handful of snow and rubs his eyes with it. “Because I promised,” says Shisui. “I promised nobody. Only myself.” He’s rubbing much too hard. “You’re right. I waited. I counted to four, and you had a knife at your throat, and I was thinking about ME.” You reach for his hands. He’s already standing on the other side of the yard.",
+        "bond": -14,
+        "keep": [
+         "whywait"
+        ],
+        "nextScene": "inn_end"
        }
       ]
      },
@@ -1115,7 +1145,7 @@
         "id": "c0",
         "label": "“And if it is the same?”",
         "passText": "He stops hopping. “Then I’ll buy a very dark pair of glasses,” he says, “and move to an island. With a goat that hates me.” He grins. You could count his teeth, but there’s nothing behind it.",
-        "bond": 6,
+        "bond": 2,
         "nextScene": "tamae",
         "keep": [
          "island"
@@ -1199,6 +1229,16 @@
         "keep": [
          "proof"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“They all like you.” Keep the list in your pocket.",
+        "passText": "You wanted to give him a nice evening. “All of them?” asks Shisui. “Yes.” “What did they say?” “That you’re nice.” It gets quiet on the roof. “The same day,” he says slowly. “The same words.” He’s gone as white as the sheets. You pull out the list, quickly, but he’s reading it like a man who’s looking for the place where you wrote it yourself.",
+        "bond": -15,
+        "keep": [
+         "nicelie"
+        ],
+        "nextScene": "mine"
        },
        {
         "id": "c1",
@@ -1356,7 +1396,7 @@
         "id": "c2",
         "label": "Knock the salt over.",
         "passText": "They both reach for it. They both throw a pinch over their left shoulder. They look at each other. “My grandmother did that,” says Goro. “So did mine,” says Aunt Fuki, as if he’d stolen it from her.",
-        "bond": 8,
+        "bond": 1,
         "nextScene": "quarrel",
         "keep": [
          "salt"
@@ -1397,6 +1437,16 @@
         "keep": [
          "eatnow"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Shisui, do something! Just LOOK at them!”",
+        "passText": "It’s only a second. You’re all frightened. He’s got the pot in his hands, and he puts it down, very gently. He goes to the window and stands there with his back to all of you. “Please don’t ask me that,” he tells the window. The two of them have stopped. They’re both staring at the back of his neck. It’s the first time that they’ve known what he could have done.",
+        "bond": -14,
+        "keep": [
+         "lookatthem"
+        ],
+        "nextScene": "steps"
        }
       ]
      },
@@ -1641,6 +1691,16 @@
         "nextScene": "look"
        },
        {
+        "id": "c3",
+        "label": "“Maybe keep it on a bit longer. To be on the safe side.”",
+        "passText": "“Yes,” says Shisui. “Sure. To be on the safe side.” He goes on lying there. He tells you a joke about an owl. It’s a good one. When you laugh, he turns his head towards you, and he’s got that thing over his eyes, and underneath it the cloth’s getting darker, in two places. “Onions,” he says.",
+        "bond": -13,
+        "keep": [
+         "keepiton"
+        ],
+        "nextScene": "look"
+       },
+       {
         "id": "c2",
         "label": "Take it off him yourself.",
         "passText": "Your fingers are stiff with cold, and the knot’s got wet. He holds still for you. He’s closed his eyes under it, tight, like somebody before a splinter’s pulled out. “Now,” you say.",
@@ -1739,6 +1799,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“We can’t. He’s got a mission. They’ll be angry with me.”",
+        "passText": "“With YOU,” repeats Shisui. He lets go of the sack. You go all the same, in the end. The sea’s there, and the melon. But there’s one of you who keeps looking at the sun to see how late it is. Itachi notices, of course. He starts to look at it as well. “It was meant to be a day that doesn’t count,” says Shisui. “You were counting.”",
+        "bond": -10,
+        "keep": [
+         "countedday"
+        ],
+        "nextScene": "road"
+       },
+       {
         "id": "c2",
         "label": "“Have you asked him?”",
         "passText": "“You can’t ASK somebody whether they want to be kidnapped,” says Shisui. He stops. He turns the rope round in his hands. Then he throws a pebble at the window. “Do you want to be kidnapped?” he calls up softly. There’s a long pause. “Where to?” asks a serious voice. “To the sea.” The window’s empty. The door opens.",
@@ -1774,6 +1844,16 @@
         "keep": [
          "potatoes"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“I can’t. I’ve got training at nine.”",
+        "passText": "“Right,” says Shisui. “Training. Important.” He’s already folding up the sack. You do go with him, because of his face. The sea’s there. But all day you’ve got half an eye on the sun, and he sees it. “It was meant to be a day that doesn’t count,” he says, and he isn’t being funny. “You were counting.”",
+        "bond": -10,
+        "keep": [
+         "countedday"
+        ],
+        "nextScene": "alone_sea"
        }
       ],
       "entry": "!itachi"
@@ -2056,6 +2136,16 @@
         "keep": [
          "beansoup"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“It’s only a jar of beans, Shisui.”",
+        "passText": "“Yes,” he says at once. “Of course it is.” He puts the lid on. He screws it on tightly, and then he screws it on again. “Tamae’s in there,” says Shisui. “And the crow. You’re in there as well, near the bottom.” He holds it against his stomach until the third bell. It doesn’t rattle once. You’d never have thought that anybody could hold beans so still.",
+        "bond": -12,
+        "keep": [
+         "onlybeans"
+        ],
+        "nextScene": "third"
        },
        {
         "id": "c1",
@@ -2762,6 +2852,249 @@
        "“It’s nice up here,” he says. “Isn’t it? You can’t hear anybody whispering.”"
       ]
      ]
+    }
+   },
+   "friction": {
+    "loved": [
+     "char_sasuke_uchiha",
+     "char_mikoto_uchiha"
+    ],
+    "never": 0.09,
+    "at": 5,
+    "traits": [
+     {
+      "if": "kin",
+      "by": 2
+     },
+     {
+      "if": "killer",
+      "by": -2,
+      "never": 0.08,
+      "say": "You kill easily, people say. Shisui covers up his enemies with blankets. He’s wondering which of you is doing it wrong."
+     },
+     {
+      "if": "shady",
+      "by": 1,
+      "say": "Half the village has got something against you. Shisui likes that. Nobody can’ve looked at you and made you popular."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2,
+      "say": "You say yes easily, and it doesn’t mean a thing. Of all people, he’s the one who can’t do with that."
+     },
+     {
+      "if": "head|kage",
+      "by": -2,
+      "never": 0.06,
+      "say": "Somebody who gives orders always finds a use for a pair of eyes like his. Shisui’s waiting to see when you’ll ask."
+     }
+    ],
+    "line": {
+     "never": "Shisui makes you laugh. He does it every time, he’s good at it. He’s gone again before you’ve stopped, and he’s never once stayed for the quiet bit.",
+     "slow": "Shisui’s looking past your ear. He does that with people until he knows.",
+     "quick": "Shisui’s jar rattles when you come round the corner. He says that it’s excited.",
+     "deaf": "You agree with him much too often. He’s begun to look at you as if you were something that he’d done.",
+     "mended": "There’s a cracked bean in Shisui’s jar. He’s put it in back to front, he says, so that it can start again."
+    },
+    "cool": {
+     "2": "He knocked at three other windows first. All the way up the wall there are small wet footprints.",
+     "4": "He’s telling jokes. He’s been telling them since the bridge. He only does that when he’d rather be alone.",
+     "6": "He’s laid the table for four. When you come in, he looks as if he’d been counting on five minutes more."
+    },
+    "warm": {
+     "2": "“I need a no!” somebody shouted up at your window yesterday, at midnight. You shouted one down. “THANKS!”",
+     "4": "He’s carrying your pack as well. He says that it’s for the balance.",
+     "6": "He’s saved you the chair that doesn’t wobble. There’s a sign on it: RESERVED FOR AN HONEST PERSON."
+    },
+    "echo": [
+     [
+      "creampuff",
+      2,
+      "He’s brought you a cream puff. He paid for it. He shows you the receipt. “I stood with my back to him,” he says."
+     ],
+     [
+      "toldfear",
+      4,
+      "“Whatever I say up here,” says Shisui on the way, “stays on this mountain. Right?” He says it lightly. He’s looking at you while he says it."
+     ],
+     [
+      "whywait",
+      5,
+      "There’s a small red line on your throat, from the inn. He’s never mentioned it. He always knows exactly where it is."
+     ],
+     [
+      "nicelie",
+      7,
+      "“Now you say something,” says Shisui to you. “And no list this time.” He’s smiling. He doesn’t quite believe a thing that you tell him, not since the roof."
+     ],
+     [
+      "lookatthem",
+      7,
+      "Aunt Fuki crosses the road when she sees him. She was sitting at that table when somebody shouted what he could do. It was you who shouted."
+     ],
+     [
+      "countedday",
+      9,
+      "“You don’t have to look at the sun tonight,” says Shisui. “There isn’t one. I chose it for you specially.” He’s joking. He’s still got sand in his pocket, from the day that counted."
+     ],
+     [
+      "keepiton",
+      9,
+      "He’s got a strip of cloth in his pocket. A corner’s hanging out. “To be on the safe side,” he says when he sees you looking."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "nicelie|lookatthem",
+      "step": 7,
+      "scene": "after",
+      "choice": "c2",
+      "say": "You’d like to take it off him yourself. He’s got hold of the knot with both hands, and it isn’t the grass that he’s afraid of."
+     },
+     {
+      "if": "toldfear",
+      "step": 9,
+      "scene": "third",
+      "choice": "c2",
+      "say": "You’d like to ask him what’s over there. “You’d be so worried about me,” he says before you’ve opened your mouth. “In front of everybody.”"
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“You killed somebody that I know,” says Shisui. He doesn’t make a joke of it. You wait for it, out of habit. “I put a blanket over my dead. I went back to have a look at yours. There wasn’t any blanket.”"
+      ],
+      [
+       "by_never",
+       "“You laugh in the right places,” says Shisui. “Always. I tried a really bad one on you last week. It hadn’t even got an ending.” He rubs his eyes. “It’s not your fault. It’s only that I keep wondering whether I DID something.”"
+      ],
+      [
+       "nicelie",
+       "“You said that they’d all said nice,” says Shisui. “You meant well. That’s the worst sort, do you know that? I can’t see it coming. And ever since then I’ve been hearing it in everything you say.”"
+      ],
+      [
+       "lookatthem",
+       "“LOOK at them, you said.” He says it quite softly. “Everybody thinks it. I know that. You were just the one of whom I’d have sworn that it’d never even occur to you.”"
+      ],
+      [
+       "toldfear|whywait",
+       "“I showed you where it hurts,” says Shisui, “and you’ve got very good aim. I don’t think you even notice.”"
+      ],
+      [
+       "",
+       "“You always want me to be easier,” says Shisui. “Just a bit. To be on the safe side. I’ve tried. There was hardly anything left.”"
+      ]
+     ],
+     "bean": [
+      [
+       "by_never",
+       "“I haven’t got a bean for you,” he says. “I’ve looked. There’s one for the crow.”"
+      ],
+      [
+       "",
+       "“It’s got a crack in it,” he says. “I tried to glue it. I used rice.”"
+      ]
+     ]
+    },
+    "break": {
+     "title": "One Bean",
+     "landmark": "The bridge over the Naka",
+     "premise": "He’s coming down the road. He’s walking.",
+     "scenes": [
+      {
+       "id": "story_bean",
+       "prompt": "Shisui’s coming down the road towards you. He’s walking. You can see him from a long way off, step by step, like other people. You’ve never seen that before.\n\n“Hello,” he says. He’s got the jar under his arm.\n\nHe sits down on the railing of the bridge. He starts a joke, about a carp and a tax collector. In the middle of it he stops, and doesn’t disappear.\n\n{why}\n\nHe unscrews the lid. He rummages about with two fingers for a long time, right at the bottom, and then he holds something out to you on the palm of his hand.\n\n{bean}\n\n“I’m going to stop coming to your window,” Shisui says. “I wanted to come and say it. On foot. So that you could still say something.” He’s looking you straight in the face, and it’s two quite ordinary brown eyes. “I won’t be gone before you’ve finished the sentence. Not this time.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“No.”",
+         "passText": "He closes his eyes. He’s been collecting those for years, and you’re giving him one now. “That was an honest one,” says Shisui. His voice isn’t quite right. He puts it into the jar, and it goes clink. Then he walks. You can watch him all the way to the willow. He keeps his promise: he doesn’t vanish. It’d have been so much easier.",
+         "bond": 0,
+         "keep": [
+          "lastno"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Finish the sentence. All of it.",
+         "passText": "It’s a long one. It’s got mistakes in it, and you start again twice, and he doesn’t hiccup or grin or look at the roofs. When you’ve finished, he nods. “Thank you,” he says. “That was the whole of it, wasn’t it?” He gets down from the railing. “I still think I’m right,” says Shisui. “I’d so hoped that I wouldn’t.”",
+         "bond": 0,
+         "keep": [
+          "wholesentence"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "“And how does it end? With the carp?”",
+         "passText": "“The carp says: I’m only passing through.” It isn’t funny. You both know that. All the same there’s a noise, and it’s you, and then it’s him too, and for a moment you’re just two idiots on a bridge. Then it’s over. He wipes his face with his sleeve. “It never had a good ending, that one,” says Shisui.",
+         "bond": 0,
+         "keep": [
+          "carp"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 1,
+     "tries": 2,
+     "title": "A Man in a Barrel",
+     "landmark": "The fish market",
+     "premise": "There’s a bang above the roofs. You know that bang.",
+     "scenes": [
+      {
+       "id": "story_barrel2",
+       "prompt": "“MIND OUT!”\n\nThere’s nobody there. Then there’s a bang. Then two feet are sticking out of Tamae’s mackerel.\n\nIt hasn’t happened to him for years. The whole market’s staring. The feet keep perfectly still, as if one might take them for fish.\n\n“Who’s there?” asks the barrel after a time. “Somebody’s standing there. I can hear them not laughing.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Pull him out by the ankles.",
+         "passText": "He comes out like a cork. He sees who it is, and he’s got a mackerel in his collar, and there’s no way in the world to look dignified. “I wasn’t coming to see you,” says Shisui. “I was coming PAST. Eleven times.”",
+         "bond": 4,
+         "nextScene": "scales"
+        },
+        {
+         "id": "c1",
+         "label": "Hold your fingers over the rim. “Four out of ten.”",
+         "passText": "A head comes up. There are scales in his hair. “FOUR?” says Shisui, and then he remembers that you two don’t do that any more. You can see him remember.",
+         "bond": 4,
+         "nextScene": "scales"
+        }
+       ]
+      },
+      {
+       "id": "scales",
+       "prompt": "You’re sitting on the kerb. He’s fishing scales out of his sleeves and laying them in a row.\n\n“I’ve got to ask you something,” he says. “And you’ve got to say what’s true. Not what’s nice. If you say what’s nice, I’ll know.” He swallows. “Did you miss me?”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“Yes. And I was livid with you. For weeks.”",
+         "passText": "“Livid,” repeats Shisui. It goes over his whole face like the sun over a roof. “Really livid?” “I wrote you a letter. It’s only got swear words in it.” “Can I HAVE it?” he asks. He carries it home inside his shirt. That night there’s a clink at your window. There’s a bean lying on the sill, with a crack in it and some rice.",
+         "bond": 12,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "“On Tuesdays. The rest of the week it was quite restful.”",
+         "passText": "There’s silence. Then he falls over sideways, slowly, right into the gutter, he’s laughing so much. “RESTFUL!” he howls. Tamae throws a cloth at him. “Do you know how long nobody’s been rude to me?” he asks from down there. He’s crying a bit. It’s the scales, he says. “Tuesdays. I’ll come on Tuesdays. I’ll knock.”",
+         "bond": 12,
+         "mend": true
+        },
+        {
+         "id": "c2",
+         "label": "“Every day. Every hour. I did everything wrong, you’re perfect.”",
+         "passText": "He listens to it to the end. He gets sadder with every word. “That was the nice one,” says Shisui. He stands up and shakes the last scales out. He looks past your ear, very carefully, like someone who’s carrying a full cup. “I’d have been so pleased with the other one,” he says, and then there’s only the kerb.",
+         "bond": -4
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Shisui took a bean out of his jar and gave it back to you. He came on foot to do it.",
+     "never": "Shisui was funny with you for years. He never once stayed until it was quiet. He says that he kept wondering whether you meant it."
     }
    }
   }

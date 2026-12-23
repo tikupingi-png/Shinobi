@@ -895,6 +895,19 @@
         }
        },
        {
+        "id": "c3",
+        "label": "“Your father didn’t even notice. If I were you, I’d have dropped it on him.”",
+        "passText": "“It was only an awning,” says Kitsuchi. He says it in the same voice as at noon. Then he walks on, and there’s a little more room between you than before. “He had a speech,” he says at the next corner. “He’d been practising it. I heard it through the ceiling.” After that he doesn’t say anything else, all the way up to the top.",
+        "bond": -7,
+        "keep": [
+         "dropit"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
         "id": "c1",
         "label": "Duck as well.",
         "passText": "You go through bent double, side by side, under two yards of empty air. A guard salutes, a bit uncertainly. From then on, whenever you meet him, you see it: doors, branches, clouds. He ducks.",
@@ -1156,6 +1169,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“If you can’t do it any more, say so. Then we’ll all know at least.”",
+        "passText": "You wanted to help. But there are forty people listening in the dark. Somebody starts to sob. “I can do it,” says Kitsuchi at once. His knees are knocking together so hard that you can feel it in the floor. After that he doesn’t tell anybody how he’s doing any more. Towards morning he’s got a cracked rib. You only hear about it weeks later, from the healer.",
+        "bond": -12,
+        "keep": [
+         "saycant"
+        ],
+        "nextScene": "out"
+       },
+       {
         "id": "c2",
         "label": "“Don’t think about it. Just take it.”",
         "passText": "He takes it. He even sleeps for a bit, standing up, with a hill in his arms. You stay awake so that somebody is.",
@@ -1308,10 +1331,20 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“The slates are STRAIGHT?” Laugh. Then do it for the others on the plank.",
+        "passText": "It’s really funny. The plank laughs. The whole street laughs, one house after the other. He’s got a roof on his hands, so he can’t walk away. He laughs along too, as well as he can, with a red neck. “It was longer in April,” says Kitsuchi. He’s closed his eyes. He goes over it again, without moving his lips, to see where the funny bit is.",
+        "bond": -14,
+        "keep": [
+         "laughedat"
+        ],
+        "nextScene": "ridge"
+       },
+       {
         "id": "c2",
         "label": "“I’ll make it a bit nicer for you.”",
         "passText": "“But it IS nice,” he says, worried.",
-        "bond": 4,
+        "bond": 2,
         "nextScene": "ridge",
         "keep": [
          "nicer"
@@ -1774,7 +1807,7 @@
         "id": "c2",
         "label": "Buy it back off him.",
         "passText": "He wants another dumpling for it. One without a stone. It’s the cheapest peace that Iwa’s ever had.",
-        "bond": 6,
+        "bond": 3,
         "nextScene": "lift"
        }
       ]
@@ -1817,6 +1850,19 @@
         "bond": 11,
         "keep": [
          "letfall"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c3",
+        "label": "“If you catch everything, she’ll never learn. You’re doing it wrong.”",
+        "passText": "He takes his hand away at once. He puts it under his knee and sits on it. The cup falls. The splinters fly quite a long way, and one of them flies into her shin. It isn’t bad. She’s only frightened. Kitsuchi’s got her on his arm before the first yell. “I thought I was allowed to,” he says to you over her head. He doesn’t ask you anything about her again for a long time.",
+        "bond": -12,
+        "keep": [
+         "doingwrong"
         ],
         "rewards": {
          "xp": 160,
@@ -2186,7 +2232,7 @@
         "id": "c2",
         "label": "“He’s right. It IS loud.”",
         "passText": "“Everybody says that,” says Deidara. He wipes his hand on his trousers. He doesn’t show you another one.",
-        "bond": 3,
+        "bond": -3,
         "nextScene": "court"
        }
       ]
@@ -2282,7 +2328,7 @@
         "id": "c2",
         "label": "“Leave him alone, Kurotsuchi.”",
         "passText": "“No,” she says. She isn’t playing any more. “He’s bigger than that. I’ve SEEN him. When he thinks we’re asleep, he goes outside.”",
-        "bond": 5,
+        "bond": 2,
         "nextScene": "tall"
        }
       ]
@@ -2299,6 +2345,19 @@
         "nextScene": "forehead",
         "keep": [
          "sawtall"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’re the biggest coward I know. In the biggest body.”",
+        "passText": "It’s quiet in the square. You wanted him to straighten up again. You’d heard that it works like that, with anger. He looks for the anger, you can see it, he really does look. He doesn’t find any. “Yes,” says Kitsuchi. The girl in the hat’s climbed down from the well. She stands in front of you, and she reaches up to your belt. “Decree,” she says, and her chin’s trembling. She can’t think of a number.",
+        "bond": -15,
+        "keep": [
+         "coward"
+        ],
+        "nextScene": "forehead",
+        "tell": [
+         "char_kurotsuchi"
         ]
        },
        {
@@ -2443,6 +2502,16 @@
         "keep": [
          "heishere"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“They’ve got a point, though. You ARE slow.”",
+        "passText": "You say it kindly. You think that he likes it when people are honest. “I know,” says Kitsuchi. He smooths down his shirt, where it doesn’t need smoothing. “I only didn’t know that you thought so too.” He makes some room for you on the bench. You sit there next to each other like two people waiting for different doctors.",
+        "bond": -12,
+        "keep": [
+         "slowtoo"
+        ],
+        "nextScene": "gorobei"
        },
        {
         "id": "c1",
@@ -2851,7 +2920,7 @@
         "id": "c1",
         "label": "“Leave the scroll alone. What’s it do to your hands?”",
         "passText": "“Dunno,” says Deidara. “It’s secret. That’s what’s so good about it.” He smiles at you. It’s a nice smile. You’ll think about it a good deal, later on.",
-        "bond": 6,
+        "bond": 4,
         "nextScene": "cloth",
         "keep": [
          "warnedscroll"
@@ -2939,6 +3008,16 @@
         "keep": [
          "statue",
          "supper"
+        ],
+        "nextScene": "crater"
+       },
+       {
+        "id": "c3",
+        "label": "“May I have it? I know somebody who’d pay a fortune.”",
+        "passText": "“PAY?” says Deidara. The hand with the two raised fingers sinks. He looks at the neck, and at the shoulders, and suddenly he’s looking at it as if somebody had stuck a label on it. “It’s not even dry, hm,” he mutters. Kitsuchi’s standing next to himself. “I would’ve given it to you,” he says to you quietly. “If you’d liked it.” Then there’s a bang, and it’s the saddest bang in the whole Land of Earth.",
+        "bond": -13,
+        "keep": [
+         "whatworth"
         ],
         "nextScene": "crater"
        }
@@ -3200,6 +3279,16 @@
         "keep": [
          "why9"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“You let him hold it up on his own? He almost DIED. I’m telling him.”",
+        "passText": "“Yes,” says Ōnoki. “I did. No, you’re not.” But he knows that you are. At the bottom of the hill you say it, before you’ve even got your breath back. Every word’s true. Kitsuchi listens. He holds the lamp quite still. “I didn’t want to know that,” he says. “I knew it. But I didn’t want to KNOW it.” His father’s standing behind you in the snow. For the first time in your life you see somebody look at him and not look up.",
+        "bond": -16,
+        "keep": [
+         "toldhill"
+        ],
+        "nextScene": "lamps"
        }
       ]
      },
@@ -3297,6 +3386,254 @@
       ]
      }
     ]
+   },
+   "friction": {
+    "loved": [
+     "char_onoki_tsuchikage",
+     "char_kurotsuchi"
+    ],
+    "never": 0.09,
+    "at": 4,
+    "traits": [
+     {
+      "if": "head|kage",
+      "by": -1.5,
+      "say": "You’re somebody important. Kitsuchi stands up when you come in, and bumps his head, and then neither of you knows what to do next."
+     },
+     {
+      "if": "killer",
+      "by": -1.5,
+      "never": 0.06,
+      "say": "Kitsuchi’s seen what you leave behind you. He walked round it twice, looking for somebody he could still pick up."
+     },
+     {
+      "if": "prodigy|admired",
+      "by": -1,
+      "never": 0.04,
+      "say": "Everybody looks at you when you come in. Kitsuchi’s had a lifetime of standing next to that."
+     },
+     {
+      "if": "child",
+      "by": 1.5,
+      "say": "Kitsuchi’s got a hand free for children. He always has, whatever’s in the other one."
+     },
+     {
+      "if": "trueword",
+      "by": 1.5,
+      "say": "You do what you’ve said. Kitsuchi has leant on you once, only a little, to try it out. It held."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -1.5,
+      "say": "You’ve let people down before. Kitsuchi would never mention it. He just doesn’t put any weight on you."
+     }
+    ],
+    "line": {
+     "never": "Kitsuchi always holds the door for you. He doesn’t come through it with you. He’s far too polite to say so, and it’ll stay that way.",
+     "slow": "Kitsuchi says “no trouble at all” to you. He says that when it’s trouble.",
+     "quick": "Kitsuchi has asked you for something. It was only the salt. He’s never asked anybody for anything before.",
+     "deaf": "You talk faster than he does. By the time Kitsuchi has got to the answer, you’re already somewhere else.",
+     "mended": "Kitsuchi has leant on you again. You didn’t give by a hair, and neither of you mentioned it."
+    },
+    "cool": {
+     "2": "“I didn’t know that you’d be here,” Kitsuchi said this morning. He moved a whole crate of rice so that you’d have more room, further away.",
+     "3": "Kitsuchi nods to you as one nods to somebody whose name one ought to know.",
+     "4": "“You needn’t have come,” says Kitsuchi. He means it kindly. That’s what’s bad about it."
+    },
+    "warm": {
+     "2": "He put his bag down next to yours this morning. For Kitsuchi that’s an embrace.",
+     "4": "He’s been looking out for you. He’d never admit it. But he’s bumped his head on the window frame, on the side by the road.",
+     "5": "He told his daughter that somebody nice was coming. She’s inspecting you."
+    },
+    "echo": [
+     [
+      "dropit",
+      2,
+      "“Whatever it is,” Kitsuchi said to you at the entrance this morning, “please don’t drop it on anybody.” It was meant as a joke. He’d been working on it since the market."
+     ],
+     [
+      "saycant",
+      3,
+      "“It isn’t heavy at all,” says Kitsuchi before you’ve asked. He says that to you every time now, since Larch Hill, whatever he’s got on his head."
+     ],
+     [
+      "laughedat",
+      5,
+      "People on Iwa’s building sites say “The slates are straight” to each other now, and laugh themselves silly. Kitsuchi laughs too. He knows where they got it from."
+     ],
+     [
+      "doingwrong",
+      6,
+      "“I’ve left it to her,” Kitsuchi whispers to you at once. “All of it. I haven’t interfered.” It takes you a moment to remember the cup."
+     ],
+     [
+      "coward",
+      7,
+      "He’s sitting on his shoes, so to speak. “I’m not frightened,” he says when he sees you. “I only wanted to say that. In case you were wondering.”"
+     ],
+     [
+      "slowtoo",
+      8,
+      "“I’ll be quick,” Kitsuchi promises you. He’s supposed to be standing still. He tries to do it faster."
+     ],
+     [
+      "whatworth",
+      9,
+      "“It isn’t worth anything,” says Kitsuchi, and holds out an old scarf to you. He looks at you a moment too long as he says it. “It’s only warm.”"
+     ]
+    ],
+    "doors": [
+     {
+      "if": "laughedat",
+      "step": 3,
+      "scene": "sunset",
+      "choice": "c2",
+      "say": "There’s something that you’d have liked to tell him. But this morning you made a whole street laugh at four words of his."
+     },
+     {
+      "if": "coward|slowtoo",
+      "step": 7,
+      "scene": "stars",
+      "choice": "c1",
+      "say": "There’s one question that you’d like to ask him. From you, today, it would sound like a joke."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I carried them home,” says Kitsuchi. “They weren’t heavy. I’d have liked them to be heavy.” He doesn’t say who did it. He looks at your hands, and then quickly somewhere else, as if it were impolite."
+      ],
+      [
+       "by_never",
+       "“You haven’t done anything,” says Kitsuchi. “I’ve looked. It’s only that when you’re here, I stand up straighter than I can. And then in the evening my back hurts.”"
+      ],
+      [
+       "coward",
+       "“In the square, that time,” says Kitsuchi. “She asked me at bedtime what a coward is. I said that I’d look it up.”"
+      ],
+      [
+       "toldhill",
+       "“You were right,” says Kitsuchi. “He ought to have told me. But it was the only thing he had that was his own. And now he comes down to breakfast and apologises to the bread.”"
+      ],
+      [
+       "laughedat",
+       "“I’ve only ever learnt one sentence by heart,” says Kitsuchi. “I still say it. I only don’t say it aloud any more.”"
+      ],
+      [
+       "",
+       "“They’re all such small things,” says Kitsuchi. “I held them up. One can hold up a lot of small things. But they never get put down.”"
+      ]
+     ],
+     "arms": [
+      [
+       "by_never",
+       "“I think I’ll stop now,” he says. “If you don’t mind.”"
+      ],
+      [
+       "",
+       "“I’ve never done this before,” he says. “Letting go. I don’t know how one starts.”"
+      ]
+     ]
+    },
+    "break": {
+     "title": "Let Go",
+     "landmark": "The dumpling stall",
+     "premise": "He’s been standing in front of your door since six. He didn’t want to wake you.",
+     "scenes": [
+      {
+       "id": "story_letgo",
+       "prompt": "He must have been standing there for hours. There’s snow on his shoulders, and a sparrow on one of them.\n\n“I didn’t want to wake you,” says Kitsuchi.\n\nYou walk to the market together, because he can’t say it standing still. He opens his mouth at the well. He opens it at the baker’s. He holds up a branch so that you can get underneath it. At the dumpling stall he finally stops, beside the post, and lays his hand on it.\n\n{why}\n\n{arms}\n\nHe looks up at the canvas, as if there were something written on it. His ears are scarlet. You can see him going through it once more from the beginning, that sentence, in case there might be a nicer one hidden in it somewhere. There isn’t.\n\n“I’d rather not come to lunch any more,” says Kitsuchi. And straight afterwards, terrified: “It isn’t because of the dumplings.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“You’re allowed to be angry with me, you know.”",
+         "passText": "He tries it. He frowns. He breathes in, right down to his belt. Then it all comes out of him again as a sigh, and Granny Moku’s awning gives a jump. “I’m not angry,” he says unhappily. “I’m only tired.” He takes his hand off the post. He goes. When you look up, the canvas is hanging a finger’s breadth lower than it was.",
+         "bond": 0,
+         "keep": [
+          "tired2"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Don’t make it any harder for him. “All right, Kitsuchi.”",
+         "passText": "“Thank you,” he says at once. He’s so relieved that it hurts. He shakes your hand, very carefully, with two fingers. He goes three steps, and comes back, and brushes the snow off your shoulder as well. Then he really goes. He ducks under the arch, much too low, and this time nobody asks him why.",
+         "bond": 0,
+         "keep": [
+          "madeeasy"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "“And who’s going to tell you the truth, then?”",
+         "passText": "“My daughter,” says Kitsuchi. It comes so fast that it surprises you both. He thinks it over, and he nods. “She says it so that afterwards I’m bigger,” he says slowly. “With you I was always smaller.” It’s the longest true sentence that you’ve ever heard from him. He looks as if he’d like to apologise for it. He doesn’t.",
+         "bond": 0,
+         "keep": [
+          "smaller"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 2,
+     "tries": 1,
+     "title": "One Post Too Few",
+     "landmark": "The bridge at the mill",
+     "premise": "The mill bridge is going down. Somebody’s underneath it.",
+     "scenes": [
+      {
+       "id": "story_bridge",
+       "prompt": "It’s been raining for nine days. The mill bridge has given way, and there’s a cart on it with a family inside, and underneath stands a man up to his chest in brown water. He’s got the middle on his back.\n\nBut a bridge has two ends. One of them’s sinking.\n\n“There ought to be another one of me,” says Kitsuchi. Then he sees who it is that’s come running along the bank. He swallows some river. “Good morning,” he says.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Jump in and get underneath the other end.",
+         "passText": "It’s so heavy that you see white. It’s so cold that you can’t shout. How has he done this, you think. How’s he been doing this ALL HIS LIFE. “From the knees,” says Kitsuchi beside you. “Not from the back.” Above you the wheels roll, one, two, three, four.",
+         "bond": 4,
+         "nextScene": "bank"
+        },
+        {
+         "id": "c1",
+         "label": "“Tell me what to do!”",
+         "passText": "“The beam by the willow,” he says straight away. “Upright. Then a stone. Then you.” You’ve never seen him be so quick. You drag, you wedge, you lean your whole self against it. It holds. It holds for exactly as long as a cart needs.",
+         "bond": 4,
+         "nextScene": "bank"
+        }
+       ]
+      },
+      {
+       "id": "bank",
+       "prompt": "You’re both sitting on the bank, steaming. The bridge has gone. The family’s arguing about whose idea it was. Your arms are standing up in the air all by themselves, and they won’t come down.\n\nKitsuchi looks at them. He knows about that.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“I never knew what it’s like. I only ever talked about it. I’m sorry, Kitsuchi.”",
+         "passText": "He doesn’t say anything for quite a while. Then he shuffles over, and takes your arms, first one and then the other, and folds them down for you, very slowly, as if you were a child being undressed. “It’s the shoulders,” he says. “They think it’s still going on.” He stays sitting there. “I could be hungry,” says Kitsuchi to the river.",
+         "bond": 12,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "“There. Now we’re even.”",
+         "passText": "He adds it up. You can see that he really adds it up, the cart and the cups and all the rest of it. “I didn’t know that we were counting,” says Kitsuchi. He gives you his jacket, because you’re shivering. He doesn’t want it back. That’s worse than if he did.",
+         "bond": -3
+        },
+        {
+         "id": "c2",
+         "label": "“You see? You CAN be quick.”",
+         "passText": "“Yes,” says Kitsuchi. He looks at his hands. You’d meant it as praise. He gets up, and says goodbye to the family, to the mule and to you, in that order, and goes home along the river in the rain.",
+         "bond": -3
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Kitsuchi’s let go. It took him longer than it takes anybody else, and that’s why it isn’t a small thing.",
+     "never": "You and Kitsuchi stayed polite until there was nothing left but politeness. He still holds up branches for you."
+    }
    }
   }
  ],

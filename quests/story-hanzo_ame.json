@@ -319,6 +319,15 @@
         ]
        },
        {
+        "id": "name_4",
+        "label": "“Mine’s Goro.” That’s the baker’s name. One never knows.",
+        "passText": "He looks at you for a moment. Click, goes the mask. “Goro,” says Hanzō. “Good.” He hands you your shoe. The next day somebody comes to your door with a small bag of pepper. On it is written, in careful letters: for Goro, who isn’t. Kanta’s holding the umbrella. “He doesn’t mind,” says Kanta. “He’s only got to take it out again now. He’d already learnt it.”",
+        "bond": -10,
+        "keep": [
+         "falsename"
+        ]
+       },
+       {
         "id": "name_2",
         "label": "“You could simply have sent Kanta.”",
         "passText": "“Then I’d never have found out who doesn’t run away,” he says. You point out again that your foot was stuck. “I know,” says Hanzō. “Stick to that version. I prefer it.” He goes. The umbrella goes with him, one step behind.",
@@ -558,6 +567,15 @@
         ]
        },
        {
+        "id": "morning_3",
+        "label": "“May I tell it at the tavern? The bit with ‘Mum’?”",
+        "passText": "“You may,” says Hanzō after a while. He doesn’t say that you should. That evening the whole tavern’s crying with laughter. One of them does the salamander, one of them does Hanzō. You’re bought four drinks. On your way home you see him standing outside under the awning, with Kanta. He’d come to fetch his cloak from the tailor’s. “It’s very good,” he says. “You do my voice much too deep.”",
+        "bond": -11,
+        "keep": [
+         "tavern"
+        ]
+       },
+       {
         "id": "morning_2",
         "label": "Take Mogi home. He’s going to tell EVERYBODY.",
         "passText": "“Should I tell him not to?” you ask. Hanzō thinks about it. “No,” he says. “A country whose biggest monster has got a mother sleeps better.” By lunchtime, it’s got as far as the harbour. By evening somebody’s painted it on a wall, with an apron on.",
@@ -698,7 +716,7 @@
         "id": "doctor_3",
         "label": "Don’t say anything. Let him.",
         "passText": "The first buckle’s open. Renzō has stopped smiling. Then a small voice says, from behind the glass: “Please don’t. He’s the only one who knows how to make it stop hurting.”\n\nHanzō does the buckle up again. He’s looking at you. He knows that he’d have done it. He knows that you’d have let him. Neither of you ever mentions it.",
-        "bond": 6,
+        "bond": -6,
         "nextScene": "wait",
         "keep": [
          "letstrap"
@@ -729,6 +747,16 @@
         "keep": [
          "goldfish"
         ]
+       },
+       {
+        "id": "wait_3",
+        "label": "“You can’t let him go. Kill him. He’d do it again.”",
+        "passText": "“Yes,” says Hanzō, “he would.” The hand with the blade comes up a little, as if it had only been waiting for somebody. Then a small voice comes through the glass: “Who’s being killed?” He puts the blade away so fast that he cuts his own thumb. “Never tell me that again,” he says to you. He’s wrapped his cloak round the thumb. “Not you. I’ve got that in here already, day and night. I don’t need it standing next to me as well.”",
+        "bond": -13,
+        "keep": [
+         "killhim"
+        ],
+        "nextScene": "girl2"
        }
       ]
      },
@@ -979,6 +1007,16 @@
         ]
        },
        {
+        "id": "sign_4",
+        "label": "“Of course not. As soon as it suits one of them, they’ll come.”",
+        "passText": "You’re probably right. He goes on holding the cloth up against the lamp, but he’s stopped looking at it. “You might have told me tomorrow,” says Hanzō. He folds it up, very small, with the cherry stone inside. Kanta blows out the lamps, one after the other, and you hear him saying quietly: “It was such a nice evening.”",
+        "bond": -10,
+        "keep": [
+         "theyllcome",
+         "treaty"
+        ]
+       },
+       {
         "id": "sign_3",
         "label": "“I think that they’ll stick to Goro’s bread.”",
         "passText": "“Don’t tell him that,” says Hanzō in alarm. “He’ll want to be a minister.” Goro’s standing in the doorway. He’s heard it. “MINISTER,” says Goro. He’s unbearable until spring.",
@@ -1119,6 +1157,16 @@
          "natsuo",
          "collar"
         ]
+       },
+       {
+        "id": "seventeen_3",
+        "label": "“Leave him. We’ll put him down as unknown. The others are freezing.”",
+        "passText": "“Unknown,” says Hanzō. He says it like something that he’s got between his teeth. He takes off his cloak and gives it to the ones who are freezing. Then he sends you on ahead with them. He goes down on his knees in the wet. It’s broad daylight before he catches you up. “Natsuo,” he says when he goes past. “It was sewn into his collar. In red. You’d only have had to look.”",
+        "bond": -15,
+        "keep": [
+         "unknown"
+        ],
+        "nextScene": "stone5"
        }
       ]
      },
@@ -1360,6 +1408,16 @@
         "keep": [
          "orangetree"
         ]
+       },
+       {
+        "id": "isao6_4",
+        "label": "“You did the right thing. He’d shown them the way.”",
+        "passText": "You say it because you think that he needs it. He takes hold of it at once, like a man who’s drowning. “Yes,” he says. “Wasn’t it? He’d shown them the way.” He nods several times. Kanta’s standing behind him, shaking his head at you, more and more slowly. In the reeds one of the oranges is still going round and round. Weeks later you hear Hanzō saying it to somebody else, in your voice, word for word: “I did the right thing.”",
+        "bond": -9,
+        "keep": [
+         "rightthing"
+        ],
+        "nextScene": "look6"
        }
       ]
      },
@@ -1380,7 +1438,7 @@
         "id": "look6_2",
         "label": "Look away.",
         "passText": "You look at the river. When you look up again, they’re both walking. It’s just like always, one in front and one behind. Only that it looks as if somebody could fit in between them now.",
-        "bond": 6,
+        "bond": -3,
         "keep": [
          "lookedaway"
         ]
@@ -1412,6 +1470,16 @@
         "keep": [
          "ateroll"
         ]
+       },
+       {
+        "id": "rolls_4",
+        "label": "“Perhaps it was Otsu. She talks a lot.”",
+        "passText": "You only want to get him away from Heita. He writes it down. You hadn’t even seen that he’d got a pencil. In the night they fetch the old woman out of bed. They let her go again at noon. She’s lost a tooth, and four of her nine hens. “You said it,” Hanzō tells you. He doesn’t sound angry. He sounds disappointed. “You didn’t even KNOW it. You only said it.” The twelfth bread roll’s got your name on it.",
+        "bond": -16,
+        "keep": [
+         "otsuname"
+        ],
+        "nextScene": "cellar"
        },
        {
         "id": "rolls_3",
@@ -1612,7 +1680,7 @@
         "id": "song8_3",
         "label": "“The two of you are getting wet.”",
         "passText": "“Then we’re getting wet,” says Hanzō. He doesn’t turn round. He can see you both in the window pane. You realise that he’s moved the lamp, so that he can.",
-        "bond": 7,
+        "bond": 2,
         "keep": [
          "windowpane"
         ]
@@ -1774,6 +1842,17 @@
         "failText": "He doesn’t look. If he looked, he couldn’t do it. He knows that, and so do you. He turns the blade round and knocks on the wood of the door with the handle, twice, and four guards come in. “The cellar,” says Hanzō. “Not the morning. Just the cellar.” It’s all that’s left of thirty years: that he said “not the morning”."
        },
        {
+        "id": "verdict_3",
+        "label": "“I didn’t know anything about it! I came with YOU!”",
+        "passText": "It’s even true. But you say it so loudly that nineteen people turn their heads in the straw. Shizuku’s looking at you. Hanzō’s looking at you too. “At least Kanta’s standing there,” he says. “Do you see that? He’s shaking, and he’s standing there.” He lets the blade sink. He hasn’t forgiven Kanta. He’s only realised what he’s got left instead. They take Kanta down to the cellar. “Ten steps,” says Hanzō. “You: twenty.”",
+        "bond": -14,
+        "keep": [
+         "withyou",
+         "kantacell"
+        ],
+        "nextScene": "after8"
+       },
+       {
         "id": "verdict_2",
         "label": "Put your hand round the blade.",
         "passText": "It cuts you. Not badly. It’s only that he can see it now, somebody’s blood, on his sword, in the lamplight, and that it’s yours. “Let go,” he says hoarsely. “You first,” you say.\n\nHe has Kanta taken to the cellar. Not for the morning. “Just the cellar,” says Hanzō. It’s a sort of mercy. You’ve got to look for it quite hard. Your hand gets bandaged by Doctor Renzō. He asks you your name.",
@@ -1880,6 +1959,16 @@
         "keep": [
          "onchalk"
         ]
+       },
+       {
+        "id": "top9_3",
+        "label": "“Everybody’s laughing at you. You ought to hear them.”",
+        "passText": "You wanted to shake him. He doesn’t move at all. “I do hear them,” says Hanzō. “I hear them through nine doors.” He pulls the chair a bit closer to the wall, although there isn’t any more room. “You used to laugh as well,” he says. “I never minded with you.” Then he doesn’t say anything for so long that the hammering outside gets quite loud.",
+        "bond": -10,
+        "keep": [
+         "alllaugh"
+        ],
+        "nextScene": "tell9"
        },
        {
         "id": "top9_2",
@@ -2286,6 +2375,239 @@
        "There’s an orange pip on her window sill, in a cup of earth. She waters it every day."
       ]
      ]
+    }
+   },
+   "friction": {
+    "never": 0.12,
+    "at": 4,
+    "traits": [
+     {
+      "if": "killer",
+      "by": 1.5,
+      "say": "You’ve got a few dead behind you. Hanzō thinks that he can stop explaining things to you. You’re not sure whether that’s good."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2.5,
+      "never": 0.08,
+      "say": "Hanzō knows four thousand names. Next to yours it says that you break your word."
+     },
+     {
+      "if": "trueword",
+      "by": 1.5,
+      "say": "You keep your word. Hanzō’s got a room full of treaties from people who don’t."
+     },
+     {
+      "if": "child",
+      "by": 1.5,
+      "say": "He gets quite clumsy around children. He keeps wanting to give them something, and all he ever has on him is poison."
+     },
+     {
+      "if": "head|kage",
+      "by": -1.5,
+      "say": "You sit at tables where maps are lying. Hanzō’s looking to see where your hand is on them."
+     },
+     {
+      "if": "shady",
+      "by": -1,
+      "never": 0.03,
+      "say": "People tell each other things about you. Hanzō’s had them told to him, all of them, twice."
+     }
+    ],
+    "line": {
+     "never": "Hanzō looks at you, and something clicks behind the mask. He doesn’t know himself why he’d never turn his back to you. He won’t.",
+     "slow": "Hanzō asked you your name. He asks you again now and then, as if it might have changed.",
+     "quick": "Hanzō’s shown you where he’s hidden the cake. In the whole country only two people know that.",
+     "deaf": "You say true things to him at the wrong moment. The mask clicks, and he changes the subject.",
+     "mended": "Hanzō’s moved the line two steps closer, only for you. He measured it at night, so that nobody would see."
+    },
+    "cool": {
+     "2": "“It’s the one with the shoe,” Hanzō says to Kanta. Not to you.",
+     "3": "He only knocked at your place because your light was on. He says so, too.",
+     "4": "He’s put you at the far end of the table, beside the pillar. “The view’s good there,” says Hanzō. There’s a pillar.",
+     "5": "He counts everybody who’s holding the rope. When he gets to you, he counts once more."
+    },
+    "warm": {
+     "2": "“There you are,” says Hanzō. Kanta moves the umbrella a hand’s breadth to one side. There’s room for you under it.",
+     "4": "He’s asked three people this week what you like to eat. It’s all on the table. It doesn’t go together.",
+     "6": "Hanzō’s laid a slice of cake on your doorstep this morning. It was wrapped in a declaration of war."
+    },
+    "echo": [
+     [
+      "falsename",
+      3,
+      "“Good evening, Goro,” says a voice in front of your shutter before you’ve got it open. “Or have you got your own one with you today?”"
+     ],
+     [
+      "tavern",
+      4,
+      "At the door the General of Iwa grins at you. “Are you the one who does ‘Mum’?” he asks. He’s heard about it as far away as Iwa. Hanzō’s standing next to him, straightening a napkin."
+     ],
+     [
+      "killhim",
+      5,
+      "“Don’t advise me today,” Hanzō says to you quietly before you set off. “Only hold the rope.” He’s got a small white scar on his thumb."
+     ],
+     [
+      "theyllcome",
+      6,
+      "You said it that evening, in the tower, with cake in your mouth. You said that they’d come. You’ve never told anybody how much you’d like to be wrong."
+     ],
+     [
+      "unknown",
+      8,
+      "“When you’re looking for somebody,” Hanzō whispers to you, “you’ve got to look in the collar.” He’s been saying that to you ever since the river. He doesn’t say it to anybody else."
+     ],
+     [
+      "rightthing",
+      8,
+      "“I did the right thing, that time,” says Hanzō suddenly, without anybody’s having asked. He looks at you from the side. He’s waiting for you to say it again. You don’t."
+     ],
+     [
+      "withyou",
+      9,
+      "There’s a chalk mark on the floor, twenty steps from his chair. Next to it he’s written what you’re called. After that it says: came with me."
+     ],
+     [
+      "otsuname",
+      9,
+      "Old Otsu’s got five hens left, and a gap in her teeth. She greets everybody on the dyke. When you come, she calls the hens in."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "otsuname",
+      "step": 8,
+      "scene": "dyke",
+      "choice": "dyke_2",
+      "say": "You used to know a way through the reeds. It goes past old Otsu’s yard. She’s put a gate across it since that night."
+     },
+     {
+      "if": "theyllcome|unknown",
+      "step": 6,
+      "scene": "violet",
+      "choice": "violet_3",
+      "say": "You’d like to stop him. He’s seen your hand coming. “Not you,” he says."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I know her name,” says Hanzō. “Or his. I know all of them. I asked yours too, that time, and wrote it down beside it. I didn’t want to believe that they belonged together.”"
+      ],
+      [
+       "by_never",
+       "“It isn’t anything that you’ve done,” says Hanzō. “I’ve had it looked into.” He really has. There’s a file. “It’s only that I count when you’re in the room. The doors. The windows. I’m tired of counting.”"
+      ],
+      [
+       "otsuname",
+       "“She’d done nothing,” says Hanzō. “I asked her for eleven hours. She offered me an egg.” The mask clicks. “You said her name as if it cost nothing. I’m the one who had to spend it.”"
+      ],
+      [
+       "withyou",
+       "“You came with me,” says Hanzō. “You said that. Nice and loud. I’ve thought about it. If somebody else had been standing there, you’d have come with HIM.”"
+      ],
+      [
+       "unknown",
+       "“Natsuo,” says Hanzō. “You’d have put ‘unknown’. I’ve been wondering what you’ll put for me.”"
+      ],
+      [
+       "tavern",
+       "“You gave away the only funny thing I had,” he says. “At the tavern. I laughed about it. I want you to know that. I really did laugh.”"
+      ],
+      [
+       "",
+       "“You always say what I’m afraid of,” says Hanzō. “Before I’ve finished being afraid of it. It isn’t your fault. But I can’t have two of them in here.”"
+      ]
+     ],
+     "steps": [
+      [
+       "by_never",
+       "“It’ll be easier for both of us,” he says."
+      ],
+      [
+       "",
+       "“I’d like to have been wrong about it,” he says. “I waited until spring.”"
+      ]
+     ]
+    },
+    "break": {
+     "title": "The Four Thousand and First",
+     "landmark": "The spice market",
+     "premise": "He’s asking you what you’re called.",
+     "scenes": [
+      {
+       "id": "story_ask",
+       "prompt": "It’s raining. The spice market’s full, and then, all at once, there’s a gap in it, and Hanzō’s standing in the gap.\n\nHe’s looking at you as you’d look at a house in which you used to live.\n\n“What’s your name?” asks Hanzō.\n\nYou laugh, because it must be a joke. He doesn’t laugh. The people round you have begun to pack up their pepper.\n\n“I ask everybody,” he says. “I ask, so that I can shout who it’s coming at. That’s what I always tell people. It’s true, too. But I only ask people once.” Click, goes the mask. “I’ve forgotten yours. I’ve done it on purpose. It took me the whole winter.”\n\n{why}\n\n{steps}\n\nBetween your feet there’s the drain. It’s the same one. Somebody’s put a new grating over it.\n\n“So I’m asking you again,” says Hanzō. “You can say one. Then you’re one of four thousand. I’ll be polite. You’ll be told in time when something’s coming down the street.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Tell him your name.",
+         "passText": "He repeats it. He says it quite correctly, and there’s nothing in it. “Pleased to meet you,” says Hanzō of the Salamander. He bows, exactly as low as one does to somebody one doesn’t know. Then he goes on, through the gap that keeps opening in front of him, and two streets further on you can hear him asking somebody else.",
+         "bond": 0,
+         "keep": [
+          "namegiven"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“You know what I’m called.”",
+         "passText": "“Yes,” he says. It slips out. You both hear it. For the length of a breath he’s standing there again with his finger in the air, three streets from the river, and you’ve got one shoe on. Then he shakes his head, slowly, as if he were getting water out of his ears. “No,” says Hanzō. He goes. He looks round twice. That wasn’t a thing he used to do.",
+         "bond": 0,
+         "keep": [
+          "heknew"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "Take off one shoe. Put it in front of him.",
+         "passText": "He looks at it for a long time. The rain’s collecting inside it. “That’s mean,” says Hanzō very softly. He picks it up, and dries it with the inside of his cloak, and puts it back in front of you, the right way round, as you do for a child. “Put it on,” he says. “You’ll catch cold.” And that’s the last thing he says to you.",
+         "bond": 0,
+         "keep": [
+          "shoeback"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "rival": {
+     "title": "One Honest Enemy",
+     "landmark": "The bridge at the border stone",
+     "premise": "He’s sent for the only person in the country who isn’t nice to him.",
+     "scenes": [
+      {
+       "id": "story_honest",
+       "prompt": "“They agree with me,” says Hanzō.\n\nHe’s standing on the bridge in the rain. You’re standing at the other end. In between there’s a letter that says you should come, and it’s signed with four different titles.\n\n“If I say it’s raining, they say it’s raining. If I say it isn’t raining, they fold up their umbrellas.” Click. “I can’t stand you. You can’t stand me. I’ve been thinking about it. You’re the only one of whom I know that for certain.” He seems to find it almost restful. “Is it raining?”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“It’s pouring. And you’re standing in a puddle, you old fool.”",
+         "passText": "He looks down. He really is standing in a puddle. The mask begins to click, faster and faster, and it takes you a while to understand that he’s laughing. “In a puddle,” says Hanzō. He doesn’t come any closer, and nor do you. But every year, on the first day of the rains, there’s a letter lying on your doorstep. There’s always just one question in it. You always write back that he’s wrong.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "honestenemy"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“You know that yourself. What do you really want to ask?”",
+         "passText": "He’s silent for a long time. The water runs down his mask. “Whether I used to be different,” says Hanzō. You could lie. All the others would. “Yes,” you say. He nods. It’s what he thought. He gives you a small bag across the railing, at arm’s length, as one feeds a dog that bites. It’s pepper. “You’re not nice,” he says. “Stay like that.” You’ve never had a stranger present.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "honestenemy"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Hanzō has asked you your name a second time. Whoever knows him knows that there’s no way back from that.",
+     "never": "Hanzō never found out why he couldn’t turn his back to you. He looked for a reason for a long time. In the end he took the doubt instead."
     }
    }
   }

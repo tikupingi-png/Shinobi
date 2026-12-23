@@ -417,7 +417,7 @@
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
-      const row=rules.lines[k]?.find(([cond])=>has(cond));
+      const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
       return row?.[1]??'';
     });
     return {role,has,render,event,rank,away,teacher};

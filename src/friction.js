@@ -21,7 +21,7 @@
   }
   /* ---- what this person can know about you ---- */
   const LOVED=/^(family|friend|best_friend|spouse|lover|brother|sister|sibling|father|mother|parent|son|daughter|child|cousin|student|teacher|sensei|mentor|teammate|team|partner|love|wife|husband)/;
-  function loved(id){const c=typeof CHAR!=='undefined'&&CHAR[id];return (c?.rels||[]).filter(r=>LOVED.test(String(r.type).toLowerCase())).map(r=>r.t);}
+  function loved(id){const c=typeof CHAR!=='undefined'&&CHAR[id],own=Object.values(books).find(b=>b.id===id)?.fr.loved||[];return [...new Set([...(c?.rels||[]).filter(r=>LOVED.test(String(r.type).toLowerCase())).map(r=>r.t),...own])];}
   function slain(id,s){ // somebody they loved, dead by your hand
     const by=k=>s.killed?.[k]!=null||s.ledger?.deaths?.[k]?.killer==='player';
     return loved(id).find(by)||null;
@@ -41,26 +41,35 @@
     const pr=Object.values(L.promises||{});add('oathbreaker',pr.some(p=>p?.state==='broken'));add('trueword',pr.filter(p=>p?.state==='kept').length>1&&!pr.some(p=>p?.state==='broken'));
     // whom they talk to: somebody close to them has broken with you, or stands by you
     const near=new Set([...loved(b.id),...Object.values(b.rules.cast||{})]);
-    add('warned',Object.keys(books).some(o=>o!==k&&near.has(books[o].id)&&peek(o,s).broken&&!peek(o,s).mended));
+    add('warned',!!warner(k,s,near));
     add('vouched',[...near].some(id=>{const m=s.npc?.[id];return m?.met&&(m.rel||0)>=60;}));
     const all=c.heard+c.flat+c.hurt;add('heard',all>=8&&c.heard/all>=.66);add('deaf',all>=8&&c.heard/all<=.25);
     return t;
   }
+  function warner(k,s,near=new Set([...loved(books[k].id),...Object.values(books[k].rules.cast||{})])){
+    const o=Object.keys(books).find(o=>o!==k&&near.has(books[o].id)&&peek(o,s).broken&&peek(o,s).broken.cause!=='never'&&!peek(o,s).mended);return o?books[o].name:'';
+  }
+  /* What counts with everybody, on top of what the book itself says about its hero. */
+  const COMMON=[
+    {if:'blood',by:-4,never:.3,say:(k,s)=>books[k].name+' knows whose blood is on your hands. Somebody told it with a name and a date.'},
+    {if:'warned',by:-2,never:.04,say:(k,s)=>warner(k,s)+' has broken with you, and people talk. '+books[k].name+' has heard one side of it, and it wasn’t yours.'},
+    {if:'vouched&!blood&!warned',by:1}];
   const holds=(expr,t)=>!expr||expr.split('|').some(g=>g.split('&').every(k=>k[0]==='!'?!t.has(k.slice(1)):t.has(k)));
   function of(k,s){
     const b=books[k];if(!b||!s?.quests)return {pace:'normal',line:''};
     const t=facts(k,s),c=peek(k,s),f=b.fr,kin=t.has('kin');
-    const hits=(f.traits||[]).filter(r=>holds(r.if,t));
+    const hits=[...COMMON,...(f.traits||[])].filter(r=>holds(r.if,t));
     const own=luck(s,k,'warm'),seeded=s.quests.chem!=null;
     let score=hits.reduce((a,r)=>a+(r.by||0),0)+(own<.18?-1.5:own>.82?1.5:0)+(kin?1.5:t.has('team')?.5:0)+(t.has('heard')?1:0)-(t.has('deaf')?1:0);
     const odds=Math.min(.5,Math.max(.04,f.never+hits.reduce((a,r)=>a+(r.never||0),0))*(t.has('team')?.6:1));
     const never=!kin&&!c.mended&&(c.never??(seeded&&luck(s,k,'never')<odds));
     const pace=never?'never':score<=-1.5?'slow':score>=1.5?'quick':'normal';
     const top=hits.filter(r=>r.say&&(pace==='quick'?r.by>0:r.by<0)).sort((a,b)=>Math.abs(b.by)-Math.abs(a.by))[0];
+    const said=top&&(typeof top.say==='function'?top.say(k,s):top.say);
     let line='';
     if(c.mended)line=f.line.mended;
-    else if(pace==='never')line=((top?.say?top.say+' ':'')+f.line.never).trim();
-    else if(pace!=='normal')line=top?.say||(pace==='slow'&&t.has('deaf')?f.line.deaf:'')||f.line[pace];
+    else if(pace==='never')line=((said?said+' ':'')+f.line.never).trim();
+    else if(pace!=='normal')line=said||(pace==='slow'&&t.has('deaf')?f.line.deaf:'')||f.line[pace];
     return {pace,line,never,odds,score,family:kin,facts:t};
   }
   /* ---- during a chapter ---- */
@@ -90,7 +99,7 @@
   function opening(d,s,x){ // said once, when a chapter opens: what they have not forgotten, or how they look at you
     const b=books[d.arcId];if(!b||d.friction||!x.has('present'))return '';
     const c=state(d.arcId,s),f=b.fr,out=[];
-    const e=(f.echo||[]).find(([k,from])=>x.has(k)&&!c.said[k]&&d.step>=from&&!(c.log||[]).some(l=>l.k===k&&l.step===d.step));
+    const e=(f.echo||[]).find(([k,from,,when])=>x.has(k)&&x.has(when)&&!c.said[k]&&d.step>=from&&!(c.log||[]).some(l=>l.k===k&&l.step===d.step));
     if(e){c.said[e[0]]=d.step;out.push(e[2]);}
     else{
       const o=of(d.arcId,s),t=o.pace==='quick'?f.warm:o.pace==='normal'?null:f.cool,hit=t?.[d.step];
@@ -170,7 +179,7 @@
     const f=b.friction;if(!f)return [];
     return ['break','mend','rival'].filter(k=>f[k]).map(k=>({id:'AFT-FRI-'+b.key.slice(6)+'-'+k,arcId:b.key,category:'character_arc',friction:k,
       title:b.name+' · '+f[k].title,storyName:b.name,storyActor:b.actorId,portrait:b.actorId,landmark:f[k].landmark,premise:f[k].premise,
-      historyV2:true,minAge:6,written:{...b.rules,lines:{...b.rules.lines,...f.lines}},scenes:f[k].scenes}));
+      historyV2:true,minAge:6,written:b.rules,scenes:f[k].scenes}));
   }
   if(typeof newLife==='function'){
     const make=newLife;

@@ -119,7 +119,7 @@
         "id": "c1",
         "label": "Shout up to the boy to come and help.",
         "passText": "He looks at the plums. He looks at the watch.",
-        "bond": 0,
+        "bond": -1,
         "nextScene": "shout"
        },
        {
@@ -231,6 +231,15 @@
         ]
        },
        {
+        "id": "c2",
+        "label": "“Two minutes? Honestly? What’s wrong with you?”",
+        "passText": "“Nothing,” says Kakashi. He enters it. NAME, MINUTES. At REASON he hesitates, and then he writes down exactly what you’ve just said, word for word, and dots the question mark. “You can go in at the next bell,” he says through the bars. He stays outside with the watch. It strikes you only later that he was on the wrong side of the gate all the time as well.",
+        "bond": -7,
+        "keep": [
+         "whatswrong"
+        ]
+       },
+       {
         "id": "c1",
         "label": "“Give my excuse a mark. Out of ten.”",
         "passText": "“Two,” he says at once. He thinks about it. “Three. It had a beginning.” You have the feeling that nobody has made him do anything so silly for a long time, and that he’ll be thinking about it all day.",
@@ -292,7 +301,7 @@
         "id": "c2",
         "label": "Grab him by the headband.",
         "passText": "It’s like holding a cushion full of cats. He leaves you the headband. It says: IF FOUND, HE KNOWS THE WAY.",
-        "bond": 0,
+        "bond": -2,
         "nextScene": "chase",
         "keep": [
          "band"
@@ -468,6 +477,15 @@
         ]
        },
        {
+        "id": "c2",
+        "label": "“Is it true, what they say about your friend?”",
+        "passText": "All eight dogs lift their heads. “What do they say?” asks Kakashi. He asks it quite politely, and you notice too late that he’d like to know how much of it has got about. You tell him. He nods at each bit. “Yes,” he says. Then he goes into the washroom. The tap runs for a very long time. The small dog looks at you. “It was a THURSDAY,” he says, and doesn’t even bother to say woof.",
+        "bond": -14,
+        "keep": [
+         "askedfriend"
+        ]
+       },
+       {
         "id": "c1",
         "label": "“Long enough to have a nice talk with the little one.”",
         "passText": "“He doesn’t talk,” says Kakashi. “Woof,” says the little one. Something happens to Kakashi’s eyes. It takes you a moment to work out that he is laughing. “Saturday, six o’clock,” he says. “I owe you a lunch.”",
@@ -550,7 +568,7 @@
         "id": "c0",
         "label": "“What’s behind that?”",
         "passText": "He puts his chopsticks down side by side. It takes him three tries until they’re straight.",
-        "bond": 3,
+        "bond": -3,
         "nextScene": "door"
        },
        {
@@ -588,6 +606,16 @@
         "keep": [
          "side"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“If he’d finished the mission, he’d still be here.”",
+        "passText": "You’ve only done the sum. He’s good at sums, you’d thought he’d like it. “Yes,” says Kakashi. “I worked that out when I was seven.” He picks up your plate, although you haven’t finished. He washes it, and dries it, and puts it away, and stands there with the cloth in his hand. “And then I believed it for six years,” he says to the cupboard. “It’s how people get killed.”",
+        "bond": -16,
+        "keep": [
+         "didthesum"
+        ],
+        "nextScene": "night"
        },
        {
         "id": "c2",
@@ -645,7 +673,7 @@
         "id": "c1",
         "label": "“Take that thing off. It’s me.”",
         "passText": "“There is nobody under here,” he says. It’s meant to sound like the rule book. It sounds like something else.",
-        "bond": 2,
+        "bond": -2,
         "nextScene": "wound",
         "keep": [
          "nobody"
@@ -781,6 +809,15 @@
         "keep": [
          "cupsill"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’ve got to stop this. I’ll have a word with the Hokage.”",
+        "passText": "“You haven’t seen me,” says the ANBU. “I’ve seen you bleeding on my roof.” You do have a word. You mean well. For three weeks he’s taken off duty, “to rest”. He spends them on a kitchen chair, with his back to the wall and his eyes open, because he’s got nothing to put on that lets him sleep. When the mask’s on your roof again after that, it’s on somebody else’s roof ridge. Three houses further along.",
+        "bond": -15,
+        "keep": [
+         "toldhokage"
+        ]
        }
       ]
      }
@@ -880,7 +917,7 @@
         "id": "c2",
         "label": "“Your deal,” you say to Suzu.",
         "passText": "She deals. She deals four hands. All of you look at the fourth one. Nobody clears it away.",
-        "bond": 3,
+        "bond": 2,
         "nextScene": "fourth",
         "keep": [
          "fourth"
@@ -937,6 +974,16 @@
         "keep": [
          "wood"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“It was war. You mustn’t keep raking it all up, either of you.”",
+        "passText": "They both look at you. It’s the first time in three days that they’ve agreed on anything. “He had a name,” says Suzu. “What was it?” asks Kakashi. She tells him. She tells HIM. For the rest of the evening they talk quietly across the stove, and whenever you put in a word, they stop, and wait very politely until you’ve finished.",
+        "bond": -11,
+        "keep": [
+         "rakeup"
+        ],
+        "nextScene": "morning"
        }
       ]
      },
@@ -984,7 +1031,7 @@
         "id": "c1",
         "label": "Shout: “GOOD MORNING, KAKASHI!”",
         "passText": "Forty people turn round. He sinks so far into the scarf that only the hat is left. “I hope,” says the hat, “that your rice goes hard.”",
-        "bond": 3,
+        "bond": -2,
         "nextScene": "queue",
         "keep": [
          "shouted"
@@ -1069,7 +1116,7 @@
         "id": "c1",
         "label": "“And if you’re run over by a cart tomorrow?”",
         "passText": "“Then I won’t have missed anything bad,” he says. “Or anything good,” you say. He opens his mouth. He shuts it again. It’s a very long page, for something that nobody’s reading.",
-        "bond": 6,
+        "bond": -3,
         "nextScene": "cut",
         "keep": [
          "cartjoke"
@@ -1097,6 +1144,15 @@
         "bond": 8,
         "keep": [
          "lunchbox"
+        ]
+       },
+       {
+        "id": "c3",
+        "label": "Read it out loud. Now. “You can’t be afraid of a PAGE.”",
+        "passText": "You’ve got as far as “And so”. Then you’ve got nothing in your hand any more. He’s standing two yards away with the page, and you didn’t see him move. “I can,” says Kakashi. He isn’t angry. He puts it in his pocket, on the inside. “I thought I’d said why.” He walks along the river, and he puts the lanterns out as he goes, so that nobody can read there.",
+        "bond": -13,
+        "keep": [
+         "readaloud6"
         ]
        },
        {
@@ -1258,6 +1314,16 @@
         "keep": [
          "girlhand"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“You only fail them because you’re scared they’ll die on you.”",
+        "passText": "It’s true, that’s the trouble. He goes on looking down at the three posts. “Twelve children,” says Kakashi. “They’ve all gone back. They’re all alive.” He turns over a page of the book without having read it. “I could have done without hearing that today. Up here. From somebody who’s eaten.” The girl on the left lifts her head. She’s heard it. She pushes her lunch box away.",
+        "bond": -12,
+        "keep": [
+         "scaredforthem"
+        ],
+        "nextScene": "fail"
        }
       ]
      },
@@ -1405,6 +1471,18 @@
         ]
        },
        {
+        "id": "c2",
+        "label": "“He overslept! I had to drag him out of bed!”",
+        "passText": "The whole bridge howls. You get a clap on the back. It’s a much better story than the true one, and everybody believes it at once. Kakashi has just opened his mouth to begin with the black cat. He shuts it again. He scratches his head. “Well,” he says. “You know me.” In the photograph he’s smiling with his eye. He’s got a kitten in his jacket, and nobody’s ever asked him about it.",
+        "bond": -12,
+        "keep": [
+         "overslept"
+        ],
+        "tell": [
+         "char_might_guy"
+        ]
+       },
+       {
         "id": "c1",
         "label": "Say nothing. Eat a plum.",
         "passText": "He looks at you for help. You chew. You watch him understand it: that the most wonderful morning of his life will never be believed by anybody, and that there are two of you who know. “Ah well,” says Kakashi happily. He has never looked less like a man with an empty page in his notebook.",
@@ -1484,6 +1562,16 @@
         "keep": [
          "ownhands"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Won’t it get you into trouble? I’d rather wait at the bottom.”",
+        "passText": "“Of course,” says Kakashi at once. “That’s sensible.” He gives you the lantern to take with you, so that you won’t fall. So you’re standing at the bottom with the light, and he’s up there in the dark with a hammer that he doesn’t know how to hold. Tock. Pause. Tock. When you finally do go up again after all, he’s got a bleeding thumb and half a letter. “You’re late,” he says. It’s the only time that he’s ever meant it.",
+        "bond": -13,
+        "keep": [
+         "waitbelow"
+        ],
+        "nextScene": "mason"
        }
       ]
      },
@@ -2076,7 +2164,303 @@
     }
    },
    "eventId": "pain",
-   "eventStep": 10
+   "eventStep": 10,
+   "friction": {
+    "loved": [
+     "char_rin_nohara",
+     "char_obito_uchiha",
+     "char_minato_namikaze",
+     "char_kushina_uzumaki",
+     "char_might_guy"
+    ],
+    "never": 0.12,
+    "at": 4,
+    "traits": [
+     {
+      "if": "rogue",
+      "by": -3,
+      "never": 0.2,
+      "say": "You left your people behind. Kakashi has a sentence for that. You know it. Everybody knows it."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2,
+      "never": 0.05,
+      "say": "You’ve let somebody down. Kakashi knows how that sounds. He listens to you like someone counting the seconds."
+     },
+     {
+      "if": "clan_uchiha",
+      "by": -1.5,
+      "never": 0.05,
+      "say": "In your family some people look at his left eye before they say good morning. He’s noticed that you’re an Uchiha. He’s waiting."
+     },
+     {
+      "if": "killer",
+      "by": -1.5,
+      "say": "You talk about it lightly. Kakashi washes his hands when he hears it."
+     },
+     {
+      "if": "child",
+      "by": 1,
+      "say": "He has no idea what to do with somebody your age. He holds things out to you, and hopes."
+     },
+     {
+      "if": "trueword",
+      "by": 1.5,
+      "say": "You’re somebody who comes back. Kakashi has told that to eight dogs, and nobody else."
+     }
+    ],
+    "line": {
+     "never": "Kakashi’s eye makes a crease when he sees you. That’s what he does with everybody. You’ll never find out what he does when he doesn’t do that.",
+     "slow": "Kakashi is always on time for you. If you knew him, you’d be worried.",
+     "quick": "Kakashi was forty minutes late for you on Tuesday. You didn’t know then what an honour that is.",
+     "deaf": "You answer, and he nods, and the eye makes its crease. He stopped listening one sentence ago.",
+     "mended": "Kakashi is late for you again. An hour, last time. It’s going really well."
+    },
+    "cool": {
+     "2": "“You’re the one with the two minutes,” somebody says behind you. That’s all you ever were to him, until today.",
+     "3": "He had you written down for six o’clock. In ink. Behind it there’s a small “(debt)”.",
+     "4": "You weren’t the first roof that he tried. There’s blood on the neighbours’ as well.",
+     "5": "He’d asked for somebody else for this. It was in the marching orders. He’d not noticed that you could see it."
+    },
+    "warm": {
+     "2": "The boy from the gate waved to you this morning. It was a very small wave. He looked at his hand afterwards.",
+     "4": "Yours isn’t the nearest roof. You’ve measured it since.",
+     "6": "He nodded to you across half the village today. Then he walked into a post."
+    },
+    "echo": [
+     [
+      "whatswrong",
+      3,
+      "“You asked me what was wrong with me,” says Kakashi, before you’ve got your shoes off. “At the gate. I’ve thought about it. I haven’t finished yet.”"
+     ],
+     [
+      "askedfriend",
+      5,
+      "Nobody’s said a word for two hours. You know why. The last time that you asked him about it, the tap ran until evening."
+     ],
+     [
+      "didthesum",
+      4,
+      "You haven’t been to his house since that evening. He has never said that you shouldn’t come. On Saturdays he simply isn’t in."
+     ],
+     [
+      "toldhokage",
+      6,
+      "He’s gone to the bookshop alone. He hadn’t told you about it. “You’d have reported it,” he says. It’s nearly a joke."
+     ],
+     [
+      "rakeup",
+      7,
+      "There’s a playing card stuck in his book, as a bookmark. A queen. When he sees that you’re looking, he turns the page over it."
+     ],
+     [
+      "readaloud6",
+      8,
+      "A corner of paper is sticking out of the pocket over his heart. It’s been folded so often that it’s quite soft. When you come close, he buttons it up."
+     ],
+     [
+      "overslept",
+      9,
+      "“I overslept,” says Kakashi before anybody’s asked. It’s his third good excuse this week, and none of them is about a cat. He’s started using yours."
+     ],
+     [
+      "scaredforthem",
+      9,
+      "“You said something, up in that tree,” says Kakashi. “That I was afraid they’d die on me.” He’s looking at the stone. “I still am. I only wanted to report that.”"
+     ]
+    ],
+    "doors": [
+     {
+      "if": "readaloud6",
+      "step": 9,
+      "scene": "story_early",
+      "choice": "c2",
+      "say": "Behind the next tree, Pakkun is sitting. He could come over. He looks at you, and stays where he is."
+     },
+     {
+      "if": "askedfriend|didthesum",
+      "step": 7,
+      "scene": "fail",
+      "choice": "c1",
+      "say": "You’d know what he could tell the three of them. You think of a shut door, and keep it to yourself."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I was there half an hour afterwards,” says Kakashi. “Half an hour. I’m always there half an hour afterwards. It had your handwriting.”"
+      ],
+      [
+       "by_never",
+       "“There’s nothing in it,” he says. “I thought there’d be something. I always write everything down. With you it only says when you came and when you left.”"
+      ],
+      [
+       "didthesum",
+       "“You worked it out for me,” says Kakashi. “My father. At my own table. I’d nearly stopped. Now I hear it doing the sum again at night.”"
+      ],
+      [
+       "toldhokage",
+       "“You had a word with the Hokage,” says Kakashi. “I’d gone to one single roof where I didn’t have to be anybody. It was that one.”"
+      ],
+      [
+       "askedfriend",
+       "“You asked me whether it was true,” says Kakashi. “About him. Everybody asks. I’d hoped that you were the one who wouldn’t.”"
+      ],
+      [
+       "readaloud6|overslept",
+       "“You always want to get to the end,” says Kakashi. “Of the page. Of the story. You’d rather have a good one than mine.”"
+      ],
+      [
+       "",
+       "“They’re very small things,” says Kakashi. “Two minutes here. Three there. I used to think that one couldn’t add those up.”"
+      ]
+     ],
+     "col": [
+      [
+       "by_never",
+       "The third column is empty, all the way down. REASON. He’s ruled a line under it anyway."
+      ],
+      [
+       "",
+       "In the third column, at REASON, there’s something written every time. He’s always found an excuse for you. In the last few lines he’s run out of them."
+      ]
+     ]
+    },
+    "break": {
+     "title": "A Page with Your Name on It",
+     "landmark": "The training ground gate",
+     "premise": "He’s asked you to come at eight. He’s on time.",
+     "scenes": [
+      {
+       "id": "story_page",
+       "prompt": "Eight o’clock in the morning, at the old gate. You’re early. Kakashi’s there already. He isn’t reading. He hasn’t got a cat, or an old woman, or a road of life. He says, “Good morning.”\n\nIt’s then that you know.\n\nHe’s holding the notebook, the one from that time, with the three columns. The cover’s gone soft at the corners. He opens it at a page with your name at the top.\n\n{why}\n\n{col}\n\n“I’d like to have been late today,” says Kakashi. “I went round the block twice. There wasn’t anything. No cat. Nothing.” He tears the page out along the fold, so cleanly that nobody would ever notice. He doesn’t seem to know what to do with it now. It’s two minutes past eight.\n\n“We’ll see each other on missions,” he says. “I’ll look after you. I look after everybody. You needn’t worry about that.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“Two minutes past. You’re late.”",
+         "passText": "Something twitches under the mask. It’s so close. It really is only a hair’s breadth. “No,” says Kakashi quietly. “That was you.” He holds the gate open for you, and you go out, and he stays inside. The bell rings for the first lesson. Behind you he pulls it to. It doesn’t bang. You’d have preferred it to bang.",
+         "bond": 0,
+         "keep": [
+          "twolate"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Hold out your hand for the page.",
+         "passText": "He gives it to you. He’s glad to be rid of it, and he hates giving it away, and you can see both at once in one single eye. You read it when he’s gone. There’s one line that he’s crossed out, with a ruler. Underneath it you can still make out: breakfast?",
+         "bond": 0,
+         "keep": [
+          "pagekept"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "“And who’s going to look after YOU?”",
+         "passText": "“Eight dogs,” says Kakashi. He says it straight away. Nobody behind the hedge says woof. He looks across at it, and waits, and then his shoulders sink a little. “Well,” he says. He puts his hands in his pockets, and walks off, and forgets to be slow about it.",
+         "bond": 0,
+         "keep": [
+          "eightdogs"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 1,
+     "tries": 2,
+     "title": "Kidnapped by a Dog",
+     "landmark": "Your own kitchen",
+     "premise": "Somebody’s sitting on your lunch.",
+     "scenes": [
+      {
+       "id": "story_kidnap",
+       "prompt": "A small brown dog is sitting on your lunch.\n\n“I’m not here,” says Pakkun. “If he asks, you found me in the laundry.” He’s wearing his headband crooked. “He’s got a fever. He’s lying in the yard, and says he’s fine. He says it to the washing line. Seven of us are lying on him, and it’s not doing any good.”\n\nHe looks at the wall while he’s saying the next bit.\n\n“He says your name sometimes. In between. It’s embarrassing for everybody.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Pick up the pot. And the dog.",
+         "passText": "“I can WALK,” says Pakkun. He doesn’t do it. He’s heavy, and he’s shaking a bit. At the gate he says, into your sleeve: “If you’re loud in there, I’ll bite you. I’ve told you that before.”",
+         "bond": 3,
+         "nextScene": "yard2"
+        },
+        {
+         "id": "c1",
+         "label": "“He threw me out, you know.”",
+         "passText": "“He threw you out to be on the safe side,” says Pakkun. “He does it before anybody can go. It’s a very stupid trick. I know dogs that are too clever for it.”",
+         "bond": 3,
+         "nextScene": "yard2"
+        }
+       ]
+      },
+      {
+       "id": "yard2",
+       "prompt": "He’s lying in the middle of the yard, in a heap of dogs, exactly like the first time. Only now he’s looking at you. The eye’s much too bright.\n\n“You’re not real,” says Kakashi. “You’re always the one who isn’t.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Sit down. Say nothing. Take over one of the shifts.",
+         "passText": "The dogs move up. It gets dark. Some time after midnight he puts out two fingers and touches your sleeve, to see. The sleeve’s there. “Oh,” says Kakashi. In the morning he’s asleep. On Thursday there’s a cup standing on your roof ridge, and you go up, and nobody comes, for an hour and a half. Then: “Sorry I’m late.”",
+         "bond": 11,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "“I am, though. I’m only late. There was an old woman with a cart…”",
+         "passText": "He starts to laugh, and it turns into coughing, and seven dogs give you a dirty look. “That’s mine,” he croaks. “I’ve borrowed it.” He considers that with great seriousness, with a temperature of a hundred and three. “How many minutes?” “Four hundred thousand.” “Put it down,” says Kakashi. He’s got hold of your sleeve. “Reason: plums.”",
+         "bond": 12,
+         "mend": true
+        },
+        {
+         "id": "c2",
+         "label": "“So you do need somebody after all.”",
+         "passText": "He shuts the eye. It’s as if somebody had closed a gate. “Pakkun,” says Kakashi, quite clearly. “There’s a stranger in the yard.” Eight dogs look at the ground. The small one walks you to the corner. “That was the wrong one,” he says. “There were at least forty right ones.”",
+         "bond": -4
+        }
+       ]
+      }
+     ]
+    },
+    "rival": {
+     "title": "Every Second Thursday",
+     "landmark": "The memorial",
+     "premise": "There are two people who come here at the same time and don’t know what to say.",
+     "scenes": [
+      {
+       "id": "story_thursday",
+       "prompt": "You come here every second Thursday, early, before anybody’s about. So does he. It’s stupid. In a village with ten thousand people, two who don’t talk to each other have got the same stone and the same hour.\n\nFor months you’ve been doing it like this: you stand on the left, and he stands on the right. Nobody says anything. After a while one of you goes.\n\nToday there’s a frost. He’s got no gloves on. He’s been there for a long time, you can tell by the grass.\n\n“We don’t have to like each other,” says Kakashi to the stone.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“No.” Put your gloves down on the grass between you.",
+         "passText": "He looks at them. You look at the stone. After a time there’s only one lying there. You each put on one glove, and each keep the other hand in your pocket. It’s the most ridiculous thing in the whole Land of Fire. Next time he’s brought a flask with two cups. It stands in the middle, exactly in the middle, he’s measured it. You never do become friends. You never miss a Thursday either.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "thursdays"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“Whom do you come for?” And then tell him yours.",
+         "passText": "He tells you a name. You tell him one. That’s all. But the next time he says yours as well, after his own, quite quietly, as if he were calling a register, and you do the same with his. You don’t like each other any more than before. There are only now two people who know them, in case one of you should ever be late.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "thursdays"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Kakashi has torn out the page with your name on it. He’s on time for you now. That’s how you can tell.",
+     "never": "Kakashi was always friendly to you, and it never got any more than that. There’s a page about you with nothing in the last column."
+    }
+   }
   }
  ],
  "fights": {}

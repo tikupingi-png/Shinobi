@@ -123,7 +123,7 @@
         "id": "corner_3",
         "label": "Go back round the corner.",
         "passText": "You get two steps. Then you’re moving backwards through the air, quite gently, by the collar. She’s doing it with one hand. “That was a practice run,” she tells the others. “NOW comes the next person round the corner.”",
-        "bond": 4,
+        "bond": -2,
         "nextScene": "dice",
         "keep": [
          "corner"
@@ -304,6 +304,15 @@
         ]
        },
        {
+        "id": "wall_4",
+        "label": "“Why don’t you ask your family? Everybody knows the Senju are rich.”",
+        "passText": "She stops counting. “Everybody,” says Tsunade. She jumps down from the wall. In the evening there’s a purse outside your door with a crest on it, and ten ryō in it, brand new, and a servant who’d like a receipt. She’s crossed out something on the back. You can still read it. It says: I was going to win it for you.",
+        "bond": -9,
+        "keep": [
+         "richgirl"
+        ]
+       },
+       {
         "id": "wall_3",
         "label": "“Double or quits?”",
         "passText": "Her eyes light up like two lanterns. “NO!” shouts {J}. He puts her over his shoulder and carries her away. “You must NEVER say that to her!” you hear him from the bridge. “DOUBLE!” she’s shouting. “I TAKE IT! DOUBLE!”",
@@ -375,7 +384,7 @@
         "id": "won_1",
         "label": "“Me. It’s only a bell.”",
         "passText": "She stops laughing. She picks it up and wipes it on her shirt. “It isn’t, though,” she says. “It’s whoever is standing next to the one I’m hitting.”",
-        "bond": 5,
+        "bond": -4,
         "nextScene": "egg",
         "keep": [
          "bellperson"
@@ -515,6 +524,15 @@
         "keep": [
          "ricenose"
         ]
+       },
+       {
+        "id": "cook_3",
+        "label": "“My mother’s rice doesn’t need digging for.”",
+        "passText": "It’s only a joke. She looks into the pot. “Mine always said she’d show me one day,” says Tsunade. “When I’m older.” She puts the lid on, and she’s very cheerful for the rest of the evening, and she doesn’t cook for anybody for years.",
+        "bond": -8,
+        "keep": [
+         "motherrice"
+        ]
        }
       ]
      }
@@ -620,7 +638,7 @@
         "id": "turnip_3",
         "label": "“This turnip’s horrible.”",
         "passText": "“That’s TRUE,” says {J}. They laugh until the candle nearly goes out. Later, when you can’t sleep, you think that you’ve probably never heard {O} laugh before. It sounds like somebody opening a drawer that’s been stuck.",
-        "bond": 7,
+        "bond": 2,
         "nextScene": "plan",
         "keep": [
          "horrible"
@@ -697,6 +715,19 @@
         "bond": 10,
         "keep": [
          "turnipday"
+        ]
+       },
+       {
+        "id": "up_3",
+        "label": "“That was close. Next time I’m going with a team that wins.”",
+        "passText": "You’re all still breathing hard. You think that they’ll laugh. Tsunade is lying on her back, looking at the sky. “We can all count,” she says. “It was me who hit the stone.” She gets up and helps the others up, one after the other. You get up by yourself.",
+        "bond": -12,
+        "keep": [
+         "winningteam"
+        ],
+        "tell": [
+         "char_jiraiya",
+         "char_orochimaru"
         ]
        },
        {
@@ -822,6 +853,16 @@
         "keep": [
          "pond"
         ]
+       },
+       {
+        "id": "necklace_3",
+        "label": "“You could pay off all your debts with that.”",
+        "passText": "You meant it as a joke. Or half. She closes her hand round the stone. “It’s my grandfather,” says Tsunade. She doesn’t say, “It was his.” At the other end of the table somebody clears the cards away, very quietly, although the round isn’t over.",
+        "bond": -9,
+        "keep": [
+         "soldstone"
+        ],
+        "nextScene": "roof"
        },
        {
         "id": "necklace_2",
@@ -1099,6 +1140,15 @@
         "keep": [
          "dontlookaway"
         ]
+       },
+       {
+        "id": "squads_3",
+        "label": "“Take only the officers’ squads. They’ve got the money for medicine.”",
+        "passText": "It’s clever. It might even be right. She reads the list again from the top, all those names with a number behind them. “Hachi’s a carter,” she says. She says yes to every squad except the commander’s. In the evening she’s sitting next to the big man with the spoon. There isn’t any room.",
+        "bond": -13,
+        "keep": [
+         "onlyofficers"
+        ]
        }
       ]
      }
@@ -1238,6 +1288,16 @@
         "keep": [
          "betnawaki"
         ]
+       },
+       {
+        "id": "nose_4",
+        "label": "“A Hokage? He can’t even count the candles.”",
+        "passText": "Nawaki laughs. He laughs a moment too long. Then he counts the candles, under his breath, and gets it right, and looks at you to see whether you’ve noticed. Tsunade has. “Say that again,” she tells you, “and I’ll throw you off my great-uncle’s nose.” She isn’t smiling, and it’s her grandfather’s.",
+        "bond": -12,
+        "keep": [
+         "candlecount"
+        ],
+        "nextScene": "stone"
        }
       ]
      },
@@ -1465,6 +1525,16 @@
         "keep": [
          "sock"
         ]
+       },
+       {
+        "id": "rain_3",
+        "label": "“You shouldn’t have made that bet. I did tell you to stop.”",
+        "passText": "You didn’t mean the bet. You don’t know what you meant. She turns round to you, quite slowly, and for a moment you see that she believes it. That she’s believed it for the last hour. That she’d been waiting for one single person to say that it’s nonsense. “Yes,” says Tsunade. “You did.” She goes on walking.",
+        "bond": -18,
+        "keep": [
+         "saidit"
+        ],
+        "nextScene": "night2"
        }
       ]
      },
@@ -1631,6 +1701,17 @@
         "keep": [
          "sentdan"
         ]
+       },
+       {
+        "id": "talk_3",
+        "label": "“Your sister’s been dead for years. Can’t we have a nice evening?”",
+        "passText": "Dan nods at once. “Of course,” he says. “I’m sorry.” He really means it, that’s the bad part. Tsunade looks at you as if you’d taken his chair away while he was sitting down. “I’d like to hear how old she was,” she says. She takes him by the sleeve and goes outside with him. You’ve got to run after them.",
+        "bond": -13,
+        "keep": [
+         "niceevening"
+        ],
+        "nextScene": "bridge",
+        "if": "dan"
        }
       ]
      },
@@ -1913,6 +1994,16 @@
         "keep": [
          "toldthem"
         ]
+       },
+       {
+        "id": "promise_3",
+        "label": "“The Hokage has got to know. I’ll tell him tonight.”",
+        "passText": "“Please,” says Tsunade. She’s never said that word to you before. You go all the same. You tell him everything, with the best of intentions. He takes her off the list the same night. In the morning a nineteen-year-old goes out in her place, with her bag, and that evening the bag comes back by itself. She doesn’t shout. She only asks what the girl was called.",
+        "bond": -18,
+        "keep": [
+         "reported"
+        ],
+        "nextScene": "stone9"
        }
       ]
      },
@@ -2399,6 +2490,275 @@
        "Then my brother. Then Dan."
       ]
      ]
+    }
+   },
+   "friction": {
+    "loved": [
+     "char_nawaki_senju",
+     "char_dan_kato",
+     "char_jiraiya",
+     "char_mito_uzumaki"
+    ],
+    "never": 0.11,
+    "at": 4,
+    "traits": [
+     {
+      "if": "clan_senju",
+      "by": 1.5,
+      "never": -0.05,
+      "say": "You’re a Senju too. She’s already told you which uncle one mustn’t sit next to."
+     },
+     {
+      "if": "clan_uchiha",
+      "by": -1.5,
+      "never": 0.08,
+      "say": "Tsunade grew up on stories about Uchiha. In none of them does somebody like you come round the corner."
+     },
+     {
+      "if": "rogue",
+      "by": -3,
+      "never": 0.2,
+      "say": "You walked out on people who’d have come to fetch you. Tsunade can’t get over that."
+     },
+     {
+      "if": "killer",
+      "by": -1.5,
+      "never": 0.05,
+      "say": "Tsunade spends her nights sewing people together. She’s heard what you do with yours."
+     },
+     {
+      "if": "head|kage",
+      "by": -1,
+      "say": "Tsunade can’t stand important people. She was born into a houseful of them."
+     },
+     {
+      "if": "child",
+      "by": 1.5,
+      "say": "She’s got a weakness for small ones who don’t give up. Ask her brother."
+     },
+     {
+      "if": "shady",
+      "by": 1.5,
+      "say": "People talk badly about you. Tsunade has never let that put her off a game."
+     }
+    ],
+    "line": {
+     "never": "With you she plays properly, and she doesn’t laugh when she loses. That’s how one plays with strangers. It’ll stay that way.",
+     "slow": "Tsunade is loud with people she likes. With you she’s nice.",
+     "quick": "Tsunade boxed you on the arm the first time you met. The bruise means that you’re in.",
+     "deaf": "You always say something sensible when Tsunade wants something true. She’s stopped asking twice.",
+     "mended": "She still owes you ten ryō, and now you owe her something too. Tsunade thinks that this is the best foundation there is."
+    },
+    "cool": {
+     "2": "“Oh. It’s you,” says Tsunade. She’d been looking past you, as if somebody else ought to be coming.",
+     "3": "There were three of them, and they’d been telling a story. It stopped when you came. {J} says that it wasn’t important.",
+     "4": "“Grandmother said we needed a fourth,” says Tsunade. She’s quite honest about it. “The fourth’s got a cold.”",
+     "5": "She nods to you. She’s already hugged two orderlies, a cook and a mule."
+    },
+    "warm": {
+     "2": "“THERE you are!” shouts Tsunade across the whole street, although you’re early.",
+     "4": "She’s kept a place for you. There’s a tangerine on it, and a slip of paper: TAKEN.",
+     "6": "She’s sent for you before she’d even decided what for."
+    },
+    "echo": [
+     [
+      "richgirl",
+      3,
+      "“The rich girl’s paying,” Tsunade said at the inn this morning, before you could get your purse out. She was looking at you. She slapped the coins down rather hard."
+     ],
+     [
+      "motherrice",
+      4,
+      "She hasn’t cooked. She mentions it at the door. “You needn’t worry,” she says. “It’s all from the shop.”"
+     ],
+     [
+      "winningteam",
+      5,
+      "“You can stand over there,” says Tsunade when she sees you coming. “We’re probably losing.” She’s been carrying that sentence about with her since the root cellar."
+     ],
+     [
+      "soldstone",
+      6,
+      "She’s turned the necklace so that the stone hangs down her back. She does that whenever you’re about."
+     ],
+     [
+      "onlyofficers",
+      7,
+      "The big man with the spoon still doesn’t greet you. Somebody’s told him who gets the medicine first, if it’s up to you."
+     ],
+     [
+      "candlecount",
+      8,
+      "On the table in front of her there are four matches in a row. She counts them, and puts them back into the box. “He could,” says Tsunade, to nobody. “He could count.”",
+      "nawakiGone"
+     ],
+     [
+      "saidit",
+      8,
+      "You haven’t talked about it since. But when somebody at the next table says “bet”, she looks at you quickly, and then away again."
+     ],
+     [
+      "niceevening",
+      9,
+      "“If anybody gets sentimental in here,” Tsunade says to you, “you may wait outside.” She hasn’t forgiven you that evening at the noodle bar."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "winningteam",
+      "step": 5,
+      "scene": "step",
+      "choice": "step_2",
+      "say": "You take a step forward too. Tsunade shakes her head at you, only slightly. She doesn’t want YOU in there."
+     },
+     {
+      "if": "saidit",
+      "step": 8,
+      "scene": "walk",
+      "choice": "walk_2",
+      "say": "There’s something you’d like to ask her. You don’t. She’d think of the last thing that you said about a bet."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I washed him,” says Tsunade. “Or I would have, if you’d left enough. I know how you hit. I’d know it anywhere. I was so proud of you for it.”"
+      ],
+      [
+       "by_never",
+       "“I like you,” says Tsunade. “I DON’T like you. I don’t know. I sit here with you, and I think the whole time: who’s going to tell the first joke? It’s never either of us.”"
+      ],
+      [
+       "reported",
+       "“She was nineteen,” says Tsunade. “She had MY bag. I asked you one thing. In my whole life I’ve asked you for one single thing.”"
+      ],
+      [
+       "saidit",
+       "“‘I did tell you to stop,’” says Tsunade. “I hear that. In the evenings. In your voice. I’ve tried to hear it in somebody else’s, but nobody else said it.”"
+      ],
+      [
+       "candlecount",
+       "“He could count,” says Tsunade. “He counted those candles, and he looked at you. He wanted you to have seen it. I’ve thought about it every spring.”"
+      ],
+      [
+       "winningteam|onlyofficers",
+       "“You always know who’s worth it,” says Tsunade. “Who wins. Who can pay. You’re even right, mostly. And I’m one who loses. I’ve never lost as badly as I do next to you.”"
+      ],
+      [
+       "",
+       "“It’s nothing big,” says Tsunade. “It’s always only a sentence. And then I lie awake with it. I’ve got enough to lie awake with.”"
+      ]
+     ],
+     "stake": [
+      [
+       "by_never",
+       "“So we’ll stop,” she says. “Before we get polite.”"
+      ],
+      [
+       "",
+       "She isn’t shouting. You’d give a good deal for her to shout."
+      ]
+     ]
+    },
+    "break": {
+     "title": "Paid in Full",
+     "landmark": "Behind the dumpling shop",
+     "premise": "She’s got the money. All of it.",
+     "scenes": [
+      {
+       "id": "story_paid",
+       "prompt": "She’s sitting on the crate behind the dumpling shop. The barrel’s there. The dice cup is there. There aren’t any people.\n\n“Sit down,” says Tsunade.\n\nShe puts a coin on the barrel. Then another one. She puts them down one by one, next to each other, in a dead straight row, and you count along without wanting to. At ten she stops.\n\nIn all these years she’s never paid you back. She’s run away from you across roofs. She’s offered you a pig instead. As long as she owed you something, you’d have to go on talking to each other. That was the whole joke. You both knew it.\n\n{why}\n\n“There,” she says. “Now we’re quits.”\n\n{stake}\n\nThe ten coins are lying there between you. They’re quite clean. She must have washed them.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Leave them there. “I’m not taking that.”",
+         "passText": "“Then they’ll stay there,” says Tsunade. She gets up, dusts off her trousers, and goes round the corner. She doesn’t look back, but her hand comes up to her face once. Next morning the coins are still lying on the barrel. And the morning after. Nobody in the whole street touches them. In this street people know what that is.",
+         "bond": 0,
+         "keep": [
+          "coinsleft"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Take them. One after the other.",
+         "passText": "It takes a long time. The last one won’t come off the wood, and she has to help you with her thumbnail. For a moment you’ve both got hold of it. “Right,” says Tsunade in a small, rough voice. Then she lets go. You’ve got ten ryō. You’ve never been so poor.",
+         "bond": 0,
+         "keep": [
+          "coinstaken"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "“Double or quits?”",
+         "passText": "Her head goes up. For one breath the two lanterns light up in her eyes, the old ones. You can see her wanting to. Then she lays her hand on the cup and presses it down on to the barrel, until it cracks. “No,” says Tsunade. It’s the first bet of her life that she’s turned down.",
+         "bond": 0,
+         "keep": [
+          "nobet2"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 1,
+     "tries": 2,
+     "title": "A Very Bad Loan",
+     "landmark": "A gambling den on the road",
+     "premise": "She’s down to her sandals, and nobody will lend her anything.",
+     "scenes": [
+      {
+       "id": "story_den",
+       "prompt": "You only wanted to get out of the rain. Behind the curtain there’s a table, eleven strangers and a voice that you’d know anywhere.\n\n“I’m good for it!” shouts Tsunade. “Ask anybody!”\n\nNobody wants to ask anybody. She’s got one sandal left. The man with the dice yawns. Then she sees you. She shuts her mouth. You can see her working out whether it’s worse to lose the second sandal or to have you see it.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Sit down at the table. Say nothing at all.",
+         "passText": "You play one round. You lose. She loses more. After the third round she pushes her cup over to you with one finger, because yours has got a hole in it. “It’s not a present,” she growls.",
+         "bond": 3,
+         "nextScene": "rain2"
+        },
+        {
+         "id": "c1",
+         "label": "“She’s good for it.”",
+         "passText": "“And who are you?” asks the man. You think about it. “Somebody she’s paid back,” you say. The whole table groans with respect. Nobody here has ever met one of those.",
+         "bond": 4,
+         "nextScene": "rain2"
+        }
+       ]
+      },
+      {
+       "id": "rain2",
+       "prompt": "Then it’s two in the morning, and you’re standing under the porch. It’s still raining. She’s got no sandals at all now, and she’s wriggling her toes.\n\n“I was angry with you for a long time,” says Tsunade. “I’m very good at it.” She’s looking at the rain. “Well?”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“I was wrong. I knew it while I was saying it. Will you lend me ten ryō?”",
+         "passText": "She stares at you. “YOU want to owe ME?” “A lot. For a long time.” She starts to laugh, and it goes wrong once in the middle, and then it goes right. She hasn’t got ten ryō. She’s got one button. She gives you that. “With interest,” says Tsunade.",
+         "bond": 10,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "Give her your sandals.",
+         "passText": "She looks at them, and then at you, and then she puts them on. They’re much too big. “That doesn’t make it all right,” she says. “No,” you say. She gets as far as the lane and stops. “Are you coming? You’ve got to show me the way. You’re barefoot, I can’t let you walk about alone like that.”",
+         "bond": 10,
+         "mend": true
+        },
+        {
+         "id": "c2",
+         "label": "“Shall we just forget it? I hardly remember what it was about.”",
+         "passText": "“I do,” says Tsunade. She nods a few times. “I remember it word for word.” She walks out into the rain, barefoot, quite upright. You could have said almost anything else.",
+         "bond": -5
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Tsunade has paid you back your ten ryō. If you know her, you know what that means.",
+     "never": "You and Tsunade never found the joke that belongs to the two of you. She’s stopped looking for it."
     }
    }
   }
