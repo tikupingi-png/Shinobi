@@ -1,871 +1,2060 @@
 {
-  "book": [
-    {
-      "key": "canon-kakashi_hatake",
-      "actorId": "char_kakashi_hatake",
-      "name": "Kakashi Hatake",
-      "era": "war3",
-      "village": "village_konoha",
-      "from": 59,
-      "to": 69,
-      "years": [
-        59,
-        59,
-        59,
-        60,
-        60,
-        60,
-        61,
-        61,
-        62,
-        63
-      ],
-      "title": "The Missing Minute",
-      "role": "Leaf shinobi",
-      "place": "Leaf training grounds",
-      "principle": "Account for everyone before you sign.",
-      "chapters": [
-        [
-          "The Missing Minute",
-          "Kakashi returns your field report. One minute is missing between the recall and the head count. He has circled it twice.",
-          "Admit you waited for a runner",
-          "Reconstruct the gap with the sentry",
-          "He writes your name beside the delay. He leaves the runner’s name out.",
-          "The sentry remembers a second whistle. Kakashi asks who blew it."
-        ],
-        [
-          "Two Whistles",
-          "A second squad uses the same recall. Kakashi gives you until sunset to prove the signals can be confused.",
-          "Swap patrols for a blind drill",
-          "Compare the written orders",
-          "Both squads turn down the wrong road. He orders a new signal.",
-          "The orders match down to a blot of ink. Someone copied the wrong sheet."
-        ],
-        [
-          "The Blind Side",
-          "During practice Kakashi crosses the yard too quickly to see a marker on his flank. He wants another round.",
-          "Take the flank in a spar",
-          "Mark the blind spot in chalk",
-          "He asks you to repeat the angle at half speed.",
-          "He stands inside the line and watches the marker disappear."
-        ],
-        [
-          "Three Names",
-          "A patrol roster lists three people. The supply clerk packed four meals. Kakashi stops you at the gate.",
-          "Find the unlisted courier",
-          "Ask the clerk to account for the ration",
-          "A courier has been walking alone behind the squad.",
-          "The spare meal belongs to a relief guard nobody briefed."
-        ],
-        [
-          "Orders in Pencil",
-          "Kakashi hands you a route map. A pencil line cuts across the inked route and ends at an empty shelter.",
-          "Keep the shelter as a fallback",
-          "Move the rally point uphill",
-          "He folds the map with the shelter facing out.",
-          "The hill gives both teams a view of the road."
-        ],
-        [
-          "The Return Signal",
-          "A training squad misses the recall. Kakashi puts away his watch and asks how long you intend to wait.",
-          "Send a pair back together",
-          "Hold the rally point and repeat the signal",
-          "The pair finds a trainee carrying a teammate’s pack.",
-          "A weak reply comes from beyond the ridge."
-        ],
-        [
-          "The Bridge File",
-          "Kakashi opens the Kannabi file. A clerk wants a single account of what happened. How much can you personally confirm?",
-          "Separate witness accounts from rumors",
-          "Ask for a sealed review",
-          "He crosses out a line nobody witnessed.",
-          "The sealed copy goes to the mission office under both your names."
-        ],
-        [
-          "A Blank Line",
-          "The office wants someone to sign for a disputed order. Kakashi has already put his name down.",
-          "Add your own account",
-          "Ask him to record the uncertainty",
-          "He makes room for your handwriting.",
-          "He adds two words to the margin. Time unknown."
-        ],
-        [
-          "The Second Attempt",
-          "A squad completes the course with one member still outside the gate. Kakashi offers you the scoring sheet.",
-          "Make the whole squad repeat it",
-          "Let the last runner lead the review",
-          "This time four people reach the gate together.",
-          "The quietest runner spots the flaw in the route."
-        ],
-        [
-          "The Last Name",
-          "Kakashi brings back your first report. The missing minute is still circled. He asks what the next class should learn from it.",
-          "Teach the return drill together",
-          "Give the class the unsigned report",
-          "He hands you the whistle and takes the slowest position.",
-          "The class debates the delay until someone finally asks who came home."
+ "book": [
+  {
+   "theme": "The boy who was never late becomes the man who always is. Every silly excuse he makes up comes true one day, because you were there.",
+   "bond": "From a name in a notebook to the person who keeps the last page for him.",
+   "beats": "A shut gate, a talking dog, a burnt dinner, a night on the roof, three days of snow, a queue for a novel, a failed test, one glorious morning, a name on the back of a stone, a page.",
+   "key": "canon-kakashi_hatake",
+   "actorId": "char_kakashi_hatake",
+   "era": "mass",
+   "village": "village_konoha",
+   "from": 63,
+   "name": "Kakashi Hatake",
+   "role": "Leaf shinobi",
+   "title": "Sorry I’m Late",
+   "place": "Konoha",
+   "principle": "What do you say when you are late for the people you love?",
+   "to": 84,
+   "minAge": 6,
+   "years": [
+    63,
+    63,
+    64,
+    65,
+    66,
+    68,
+    71,
+    74,
+    76,
+    80
+   ],
+   "ends": [
+    66,
+    67,
+    69,
+    71,
+    73,
+    75,
+    75,
+    76,
+    79,
+    84
+   ],
+   "chapters": [
+    [
+     "Eight O’Clock",
+     "The training ground gate",
+     "A boy with a pocket watch is about to shut a gate."
+    ],
+    [
+     "A Dog Who Says Nothing",
+     "A back yard",
+     "Somebody is sitting on your lunch."
+    ],
+    [
+     "Saury with Salt",
+     "The Hatake house",
+     "He owes you a meal. One door in his house is shut."
+    ],
+    [
+     "Nobody in a Mask",
+     "Your own roof",
+     "An ANBU is bleeding on your tiles. He says you haven’t seen him."
+    ],
+    [
+     "Fifty-One Cards",
+     "A hut in the snow",
+     "Three people, two blankets, one stove. One of them is from Stone."
+    ],
+    [
+     "The Second-to-Last Page",
+     "The bookshop",
+     "He is only here for a cookery book."
+    ],
+    [
+     "Two Lunch Boxes",
+     "Training ground three",
+     "He has sent back every team they ever gave him."
+    ],
+    [
+     "Everything Is True",
+     "The way to the bridge",
+     "For once in his life he wants to be on time."
+    ],
+    [
+     "The Back of the Stone",
+     "The memorial",
+     "He has bought a hammer."
+    ],
+    [
+     "The Last Page",
+     "Wherever he is",
+     "You have been keeping something for him."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_cart",
+      "prompt": "The cart loses its wheel at six minutes to eight. Three hundred plums roll down the hill, and an old woman watches them go.\n\n“Don’t mind me,” she says. “You’ll be late.”\n\nAt the top is the gate of the training ground. In front of it stands a boy with grey hair and a mask over his nose. He is holding a pocket watch and looking at the second hand.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run after the plums.",
+        "passText": "You catch most of them. Some have already started new lives in the ditch.",
+        "bond": 4,
+        "nextScene": "gate",
+        "keep": [
+         "plums"
         ]
-      ],
-      "targetAges": [
-        [
-          11,
-          13
-        ],
-        [
-          11,
-          13
-        ],
-        [
-          11,
-          13
-        ],
-        [
-          12,
-          14
-        ],
-        [
-          12,
-          14
-        ],
-        [
-          12,
-          14
-        ],
-        [
-          13,
-          21
-        ],
-        [
-          13,
-          21
-        ],
-        [
-          14,
-          21
-        ],
-        [
-          15,
-          21
+       },
+       {
+        "id": "c1",
+        "label": "Shout up to the boy to come and help.",
+        "passText": "He looks at the plums. He looks at the watch.",
+        "bond": 0,
+        "nextScene": "shout"
+       },
+       {
+        "id": "c2",
+        "label": "Run for the gate.",
+        "passText": "You get through with eleven seconds to spare.",
+        "bond": 0,
+        "nextScene": "ontime"
+       }
+      ]
+     },
+     {
+      "id": "shout",
+      "prompt": "“It’s four minutes to eight!” the boy calls down. He says it as if somebody had asked him to jump into a volcano.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then you’ve got four minutes!”",
+        "passText": "He comes down two steps. He stops. You can see the watch winning.",
+        "bond": 2,
+        "nextScene": "gate",
+        "keep": [
+         "asked"
         ]
-      ],
-      "authored": {
-        "1": [
-          {
-            "id": "story_opening",
-            "prompt": "Kakashi returns your field report. One minute is missing between the recall and the head count. He has circled it twice.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Read the shift record with the runner",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Reconstruct the gap with the sentry",
-                "passText": "The sentry remembers a second whistle. Kakashi asks who blew it.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The shift record has a relief mark without a time. Kakashi asks whether the report should distinguish the rescue wait from the administrative delay.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Record the reasons separately",
-                "passText": "The clerk can tell what was deliberate and what was missed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Find a second witness to the handoff",
-                "passText": "The gate sentry verifies the gap before you sign.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_opening",
-            "prompt": "A second squad uses the same recall. Kakashi gives you until sunset to prove the signals can be confused.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Try both whistles from the far post",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "perception",
-                  "dc": 23
-                },
-                "failScene": "story_uncertain",
-                "passText": "From the far post, you hear the two signals overlap.",
-                "failText": "You cannot reliably tell the calls apart from this end of the wall. Kakashi asks you to set up a better test."
-              },
-              {
-                "id": "b",
-                "label": "Compare the written orders",
-                "passText": "The orders match down to a blot of ink. Someone copied the wrong sheet.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The sound changes against the wall. The two signals are clear near the yard and nearly identical where relief waits.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Move the relief post",
-                "passText": "The next drill reaches the guard without confusing the signals.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Change one signal for everyone",
-                "passText": "The squad replaces the call and tests it from both positions.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_uncertain",
-            "prompt": "You cannot reliably tell the calls apart from this end of the wall. Kakashi asks you to set up a better test.",
-            "choices": [
-              {
-                "id": "safe_first",
-                "label": "Have the second caller repeat the signal from the relief post",
-                "passText": "The relief team recognizes the source rather than counting on the echo.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "safe_second",
-                "label": "Replace the sound call with a hand signal while the yard is clear",
-                "passText": "Both squads memorize the visible signal before resuming the drill.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_blind",
-            "prompt": "Kakashi has placed a marker just outside his first line of sight. He asks you to test what happens once the drill moves.",
-            "choices": [
-              {
-                "id": "fight",
-                "label": "Spar with Kakashi",
-                "nextScene": "story_read",
-                "lossScene": "story_miss",
-                "battle": {
-                  "name": "Kakashi Hatake",
-                  "rank": "B",
-                  "spar": true,
-                  "label": "Spar with Kakashi",
-                  "win": "You reach his flank first.",
-                  "loss": "He reads your approach."
-                }
-              },
-              {
-                "id": "mark",
-                "label": "Chalk the position without sparring",
-                "passText": "Kakashi tests the marker from the chalk line.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_read",
-            "prompt": "You reach the marker. Kakashi wants to know which turn made the opening.",
-            "choices": [
-              {
-                "id": "show",
-                "label": "Walk him through the turn",
-                "passText": "The two of you mark the blind spot for the next drill.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_miss",
-            "prompt": "Kakashi reads your flank and stops the drill. You notice his eyes moved before his feet.",
-            "choices": [
-              {
-                "id": "diagram",
-                "label": "Draw where he was looking",
-                "passText": "The diagram explains why your first approach failed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "try_again",
-                "label": "Rehearse the opening without contact",
-                "passText": "You find the moment where your approach became visible.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_opening",
-            "prompt": "A patrol roster lists three people. The supply clerk packed four meals. Kakashi stops you at the gate.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Trace the fourth meal before escort leaves",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Ask the clerk to account for the ration",
-                "passText": "The spare meal belongs to a relief guard nobody briefed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The courier was never added to the manifest. Nobody can confirm whether the courier has a return escort.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Pair the courier with the relief runner",
-                "passText": "Both names appear on the return roster.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                },
-                "flags": {
-                  "kakashi.courier_escorted": true
-                }
-              },
-              {
-                "id": "b",
-                "label": "Delay the departure until the manifest is signed",
-                "passText": "The clerk issues a corrected manifest before the gate opens.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_opening",
-            "prompt": "Kakashi hands you a route map. A pencil line cuts across the inked route and ends at an empty shelter.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Walk to the relief shelter",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Move the rally point uphill",
-                "passText": "The hill gives both teams a view of the road.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A previous patrol has written a second fallback in pencil. That shelter no longer has a working signal.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Verify the original shelter and mark the correction",
-                "passText": "Both teams get an updated rally location.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Send a runner to test the hill point",
-                "passText": "The runner confirms the hill signal reaches both roads.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_opening",
-            "prompt": "A training squad misses the recall. Kakashi puts away his watch and asks how long you intend to wait.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Follow the interrupted recall to the edge of the yard",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Hold the rally point and repeat the signal",
-                "passText": "A weak reply comes from beyond the ridge.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "kakashi.courier_escorted"
-                },
-                "set": {
-                  "prompt": "The courier you paired with a relief runner is overdue. The relief contact can tell you where they last checked in.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Check in with the courier’s relief contact",
-                      "passText": "The contact confirms that the courier is already accompanying the last trainee.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Follow the interrupted recall to the edge of the yard",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Hold the rally point and repeat the signal",
-                      "passText": "A weak reply comes from beyond the ridge.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 3
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A trainee reaches the gate carrying a second pack. They explain that the previous order put another runner on watch.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Call the missing runner directly",
-                "passText": "Kakashi hears the reply and marks the roster complete.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have the sentry escort the trainee to the checkpoint",
-                "passText": "The pair returns with an account of the last order.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_bridge_file",
-            "prompt": "Kakashi opens the Kannabi file. A clerk wants a single account of what happened. How much can you personally confirm?",
-            "choices": [
-              {
-                "id": "records",
-                "label": "Separate the reports you actually read",
-                "passText": "Kakashi adds a source beside each claim.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "any": [
-                    {
-                      "flag": "world.bridge_rescue"
-                    },
-                    {
-                      "path": "arc.f.obitoSaved",
-                      "in": [
-                        true,
-                        1
-                      ]
-                    }
-                  ]
-                },
-                "set": {
-                  "prompt": "Obito made it home. Kakashi asks whether the false casualty entry or the witness list should be corrected first.",
-                  "choices": [
-                    {
-                      "id": "correct",
-                      "label": "Correct Obito’s entry in the roster",
-                      "passText": "The master roster records Obito’s return.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 4
-                      }
-                    },
-                    {
-                      "id": "witness",
-                      "label": "Start with the rescue witnesses",
-                      "passText": "The attached recovery report explains who brought him in.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 4
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "when": {
-                  "after": {
-                    "id": "canon-obito_uchiha-7"
-                  }
-                },
-                "set": {
-                  "prompt": "Kakashi has your Kannabi report. He asks you to identify the last contact you can confirm rather than endorse a disputed conclusion.",
-                  "choices": [
-                    {
-                      "id": "confirm",
-                      "label": "Sign the last contact you can verify",
-                      "passText": "The casualty file separates contact from assumption.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 4
-                      }
-                    },
-                    {
-                      "id": "seal",
-                      "label": "Submit your testimony under seal",
-                      "passText": "The mission office retains your statement for the inquiry.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 75
-                      },
-                      "relDelta": {
-                        "char_kakashi_hatake": 4
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_opening",
-            "prompt": "The office wants someone to sign for a disputed order. Kakashi has already put his name down.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask which part of the order Kakashi actually gave",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Ask him to record the uncertainty",
-                "passText": "He adds two words to the margin. Time unknown.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "His name appears beside an instruction issued by the relief office. He can confirm the result but wasn’t there when the order was written.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Attach his eyewitness statement separately",
-                "passText": "The report separates command and result.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Find the officer who issued the order",
-                "passText": "A clerk tracks down the signed copy and adds it to the record.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_opening",
-            "prompt": "A squad completes the course with one member still outside the gate. Kakashi offers you the scoring sheet.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Give the runner who arrived last the score sheet",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Let the last runner lead the review",
-                "passText": "The quietest runner spots the flaw in the route.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The runner notices a checkpoint without a return time. The course rewards the first arrival.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Record the last arrival as the finish",
-                "passText": "The next squad must cross together to complete the course.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Add a check-in at the missed checkpoint",
-                "passText": "The course now requires every pair to acknowledge the signal.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_opening",
-            "prompt": "Kakashi brings back your first report. The missing minute is still circled. He asks what the next class should learn from it.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask what to teach the next class from the missing minute",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Give the class the unsigned report",
-                "passText": "The class debates the delay until someone finally asks who came home.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Kakashi gives the class your first report with one name covered. He asks which responsibility the class should assign before running the drill.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Have the class name a roster lead",
-                "passText": "The roster lead checks every runner at the finish.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have each pair report for the other",
-                "passText": "The drill ends with every pair speaking for its partner.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_kakashi_hatake": 3
-                }
-              }
-            ]
-          }
+       },
+       {
+        "id": "c1",
+        "label": "Roll a plum up the hill at his foot.",
+        "passText": "It stops against his sandal. He picks it up, wipes it, and puts it on the gatepost, exactly in the middle.",
+        "bond": 4,
+        "nextScene": "gate",
+        "keep": [
+         "post"
         ]
-      }
+       }
+      ]
+     },
+     {
+      "id": "ontime",
+      "prompt": "Behind you plums are still thudding into the ditch. The boy hasn’t closed the gate yet. He is looking past you, down the hill.\n\n“You’re on time,” he says. It doesn’t sound like praise.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Turn round and go back down.",
+        "passText": "“You’ll be LATE,” he says behind you, quite shaken.",
+        "bond": 5,
+        "nextScene": "gate",
+        "keep": [
+         "back",
+         "plums"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Stay. You made it, after all.",
+        "passText": "The gate shuts at eight. Not a second after. Not a second before.",
+        "bond": 0,
+        "nextScene": "inside"
+       }
+      ]
+     },
+     {
+      "id": "gate",
+      "prompt": "The gate is shut. He looks at you through the bars.\n\n{hello}\n\n“Two minutes past,” he says. He takes out a small notebook. “Reason?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“An old woman lost her plums.”",
+        "passText": "“That’s not a reason,” he says. “That’s just something that happened.” He writes it down all the same.",
+        "bond": 2,
+        "nextScene": "book",
+        "keep": [
+         "honest"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“A black cat crossed my path. I had to go the long way round.”",
+        "passText": "His pencil stops. “Which cat?” he asks. He really wants to know.",
+        "bond": 5,
+        "nextScene": "book",
+        "keep": [
+         "cat"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Pass a plum through the bars.",
+        "passText": "He takes it with two fingers, as evidence. A little later you notice that there is only a stone left in his hand. You never saw his mask move.",
+        "bond": 5,
+        "nextScene": "book",
+        "keep": [
+         "stone"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "book",
+      "prompt": "The notebook has three columns: NAME, MINUTES, REASON. The handwriting is so neat that it hurts to look at.\n\nThere is one page with his own name on it. KAKASHI HATAKE. The columns underneath are empty.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What will you put if it’s you who’s late?”",
+        "passText": "“I’m not,” says Kakashi. Then, after a while, to the notebook: “I was late once. That was enough.” He opens the gate. It is six minutes past eight, and he hasn’t looked at the watch.",
+        "bond": 5,
+        "keep": [
+         "empty"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Give my excuse a mark. Out of ten.”",
+        "passText": "“Two,” he says at once. He thinks about it. “Three. It had a beginning.” You have the feeling that nobody has made him do anything so silly for a long time, and that he’ll be thinking about it all day.",
+        "bond": 6,
+        "keep": [
+         "marks"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "inside",
+      "prompt": "The exercise is excellent. The boy with the mask does everything right, and nobody talks to him. At noon he has gone.\n\nThe gate is standing open by a hand’s breadth. Somebody has wedged it with a plum.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go and look for him in the ditch.",
+        "passText": "He is squatting among the nettles, sorting plums by size into his headband. When he sees you he goes red above the mask. “This isn’t happening,” he says. You sit down and hand him the small ones.",
+        "bond": 7,
+        "keep": [
+         "secret"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Leave the plum where it is. Put a second one next to it.",
+        "passText": "The next morning there are three. Nobody ever says a word about it. The old woman gets her cart mended by “some boy who corrected my wheel”.",
+        "bond": 5,
+        "keep": [
+         "wedge"
+        ]
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_lunch",
+      "prompt": "A small brown dog is sitting on your lunch. He is wearing a headband and has the face of a tax collector.\n\n“Shoo,” you say.\n\n“Make me,” says the dog. Then he looks round, horrified.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You can TALK.”",
+        "passText": "“Woof,” says the dog, very badly, and runs for it with your rice ball in his mouth.",
+        "bond": 0,
+        "nextScene": "chase"
+       },
+       {
+        "id": "c1",
+        "label": "Give him half.",
+        "passText": "He chews. “Needs salt,” he says. “I mean woof.” He walks off and looks back at every corner to see whether you’re coming.",
+        "bond": 5,
+        "nextScene": "follow",
+        "keep": [
+         "half"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Grab him by the headband.",
+        "passText": "It’s like holding a cushion full of cats. He leaves you the headband. It says: IF FOUND, HE KNOWS THE WAY.",
+        "bond": 0,
+        "nextScene": "chase",
+        "keep": [
+         "band"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "chase",
+      "prompt": "He is going through the laundry yard. White sheets everywhere, and under every one of them the tip of a tail.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Dive under the sheets after him.",
+        "passText": "You come up with a pillowcase on your head, but on the right side. The alley in front of him is a dead end.",
+        "bond": 3,
+        "nextScene": "corner",
+        "check": {
+         "stat": "speed",
+         "dc": 24
+        },
+        "failText": "You dive. The sheet dives with you. So does the line, and so does the baker’s flour, which was standing at the end of it.",
+        "failScene": "flour"
+       },
+       {
+        "id": "c1",
+        "label": "Stand still. Say loudly: “I’ve got sausage.”",
+        "passText": "All the tails go up at once. There are eight.",
+        "bond": 4,
+        "nextScene": "corner",
+        "keep": [
+         "sausage"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "flour",
+      "prompt": "You are white from head to foot. So is the dog. He sneezes. A small cloud rises above him.\n\n“Truce?” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You talk.”",
+        "passText": "“You’re imagining it. It’s the flour,” says the dog. He shakes himself, sighs, and jerks his head for you to follow.",
+        "bond": 4,
+        "nextScene": "yard",
+        "keep": [
+         "flour"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Sneeze back.",
+        "passText": "“Bless you,” says the dog. He shuts his eyes. “Damn.”",
+        "bond": 5,
+        "nextScene": "yard",
+        "keep": [
+         "flour"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "corner",
+      "prompt": "Seven more dogs are waiting at the end of the alley. One wears sunglasses. One is as big as a wardrobe. Nobody growls. It is more like a job interview.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down on the ground.",
+        "passText": "The wardrobe comes over, sniffs your ear for a very long time, and sits down next to you. The alley gets considerably smaller.",
+        "bond": 5,
+        "nextScene": "yard",
+        "keep": [
+         "sat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Introduce yourself to each of them.",
+        "passText": "You shake seven paws. The one with the sunglasses won’t look at you. “He’s shy,” says somebody, and all of them stare at the sky.",
+        "bond": 5,
+        "nextScene": "yard",
+        "keep": [
+         "paws"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "follow",
+      "prompt": "He leads you through three back yards and under a fence. He pretends that you have met by chance. At the last corner he stops.\n\n“If you’re loud in there,” says the small dog, “I’ll bite you. I’ve got a mouthful of rice, and I’ll still do it.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’ll be quiet.”",
+        "passText": "He studies you with his head tilted. Then he pushes the gate open with his behind.",
+        "bond": 4,
+        "nextScene": "yard",
+        "keep": [
+         "quiet"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take off your sandals.",
+        "passText": "“Hm,” says the dog. It’s plain that this has gone in a file somewhere.",
+        "bond": 6,
+        "nextScene": "yard",
+        "keep": [
+         "quiet"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "yard",
+      "prompt": "Kakashi Hatake is lying in the middle of the yard in a heap of dogs, fast asleep. One hand is on the wardrobe’s neck. He looks his age. You notice only now that he never does.\n\n“First time since Tuesday,” says the small dog, very quietly.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down. Say nothing.",
+        "passText": "The dogs move up. Somebody puts his chin on your knee.",
+        "bond": 5,
+        "nextScene": "asleep"
+       },
+       {
+        "id": "c1",
+        "label": "Whisper: “What was on Tuesday?”",
+        "passText": "The dog looks at you for as long as a dog can look at anything.",
+        "bond": 3,
+        "nextScene": "truth"
+       }
+      ]
+     },
+     {
+      "id": "truth",
+      "prompt": "“He dreams,” says the dog. “Then he gets up and washes his hands. They’re clean, but you can’t tell him. So we take turns lying on them.” He scratches his ear. “He thinks we don’t notice. We’re dogs. We notice everything.”\n\n{mourns}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Which turn is free?”",
+        "passText": "“Thursdays are bad,” says the dog. He clears his throat gruffly. “I’m Pakkun. If you tell anybody I told you that, I’ll deny it. I’ll say woof.”",
+        "bond": 7,
+        "nextScene": "asleep",
+        "keep": [
+         "thursday",
+         "pakkun"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Scratch him behind the ear he can’t reach.",
+        "passText": "His back leg begins to beat on the ground. He looks utterly furious about it. “Pakkun,” he says between two beats. “That’s. My. Name.”",
+        "bond": 6,
+        "nextScene": "asleep",
+        "keep": [
+         "pakkun"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "asleep",
+      "prompt": "Kakashi opens his eyes when the sun has got as far as the gate. He is on his feet in the same second. “How long have you been there?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“A dog stole my lunch.”",
+        "passText": "He looks at the dogs. Eight dogs look at the sky. “I’ll pay you back,” says Kakashi, deeply embarrassed. “Saturday. Six o’clock.” And because he is still half asleep, he adds: “You can be two minutes late.”",
+        "bond": 7,
+        "keep": [
+         "invited"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Long enough to have a nice talk with the little one.”",
+        "passText": "“He doesn’t talk,” says Kakashi. “Woof,” says the little one. Something happens to Kakashi’s eyes. It takes you a moment to work out that he is laughing. “Saturday, six o’clock,” he says. “I owe you a lunch.”",
+        "bond": 8,
+        "keep": [
+         "laughed"
+        ]
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_saury",
+      "prompt": "Six o’clock. The door opens before you have knocked.\n\n“You’re on time,” says Kakashi. He is wearing an apron over his mask. Behind him something is burning.\n\nThe house is big and very clean. On the shelf stand two cups. One of them has dust in it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Save the fish.",
+        "passText": "You scrape off the black bits. Underneath there is a fish, and it isn’t bad. “I followed the instructions,” he says. “It said ten minutes. I did ten minutes.” It was a different stove.",
+        "bond": 4,
+        "nextScene": "table",
+        "keep": [
+         "fish"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“How long have you been standing behind the door?”",
+        "passText": "“Not long,” says Kakashi. The floorboard where he stood has two warm spots. The clock in the hall has been turned to face it.",
+        "bond": 4,
+        "nextScene": "table",
+        "keep": [
+         "waited"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Wash the dusty cup.",
+        "passText": "He sees it and says nothing. He takes a step towards you, and then he doesn’t take the second one. When you put it on the table, he moves it to the place at the head, very carefully.",
+        "bond": 5,
+        "nextScene": "cup",
+        "keep": [
+         "cup"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cup",
+      "prompt": "“That’s my father’s,” he says. “He took his tea too hot. Every evening he burnt his tongue, and every evening he was surprised.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pour tea into it.",
+        "passText": "It steams at the head of the table, in front of nobody. Kakashi watches it until it no longer steams. “Now it would have been all right,” he says.",
+        "bond": 7,
+        "nextScene": "door",
+        "keep": [
+         "tea"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Was he a good cook?”",
+        "passText": "“Terrible,” says Kakashi, so quickly that he startles himself. “He put salt in everything. Everybody ate it. They’d have eaten the table if he’d put it on a plate for them.”",
+        "bond": 5,
+        "nextScene": "table",
+        "keep": [
+         "salt"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "table",
+      "prompt": "You eat. He eats too, you suppose. Every time you look up his plate is a little emptier and his mask is where it was.\n\nThere is a door at the end of the corridor. It’s the only one that is shut. While you’re talking he never once looks in its direction.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s behind that?”",
+        "passText": "He puts his chopsticks down side by side. It takes him three tries until they’re straight.",
+        "bond": 3,
+        "nextScene": "door"
+       },
+       {
+        "id": "c1",
+        "label": "Talk about something else. Aubergines.",
+        "passText": "He knows an amazing amount about aubergines. After a quarter of an hour he stops in the middle of a sentence and looks at the door by himself.",
+        "bond": 5,
+        "nextScene": "door",
+        "keep": [
+         "aubergine"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "prompt": "“My father once had a mission,” says Kakashi. He says it to his plate. “He could finish it, or he could go back for his people. He went back. They all lived.”\n\nIt has got dark outside. Neither of you has lit the lamp.\n\n“Nobody forgave him. Not even the ones he had carried home. In the end he didn’t either. I came in from training. I was seven. It was very quiet.” He looks up. “I was late.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You were seven.”",
+        "passText": "“I know how old I was,” he says. But he looks at you as if you had said it in a foreign language and he had understood one word of it.",
+        "bond": 8,
+        "nextScene": "night",
+        "keep": [
+         "seven"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Say nothing. Move over to his side of the table.",
+        "passText": "You sit shoulder to shoulder and look at the door together. It’s only a door. After a while he breathes out, and it sounds as if he had been holding that breath for some years.",
+        "bond": 8,
+        "nextScene": "night",
+        "keep": [
+         "side"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He was right to go back.”",
+        "passText": "“That’s what I can’t work out,” says Kakashi. “If he was right, then all the others were wrong. And if he was wrong, I needn’t miss him so much.” He has never said that aloud before. You can tell, because he looks round to see who it was.",
+        "bond": 8,
+        "nextScene": "night",
+        "keep": [
+         "right"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "night",
+      "prompt": "He walks to the end of the corridor and puts his hand on the wood. “I dust the handle,” he says. “Saturdays.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Shall we open a window in there?”",
+        "passText": "It smells of old paper. Moonlight falls on a coat on a hook. Kakashi goes past it on tiptoe and opens the window as wide as it will go, and somewhere outside a cricket begins, as if it had only been waiting for permission. He leaves the door open that night.",
+        "bond": 9,
+        "keep": [
+         "window"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It doesn’t have to be today.”",
+        "passText": "“No,” he says. He takes his hand away. Then he fetches the dusty cup, now clean, puts it back on the shelf, and moves the other one right up against it. At the front door he says: “Next Saturday I’ll set the clock for eight minutes.”",
+        "bond": 7,
+        "keep": [
+         "cups"
+        ]
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_roof",
+      "prompt": "There is an ANBU on your roof. He is wearing a dog mask, he is bleeding on your tiles, and he has grey hair that stands up to the left.\n\n“You haven’t seen me,” he says.\n\n“Kakashi?”\n\n“Who?” says the ANBU.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“My mistake. Would you like a bandage, stranger?”",
+        "passText": "“That would be against regulations,” says the ANBU. He is already holding out his arm.",
+        "bond": 5,
+        "nextScene": "wound",
+        "keep": [
+         "game"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Take that thing off. It’s me.”",
+        "passText": "“There is nobody under here,” he says. It’s meant to sound like the rule book. It sounds like something else.",
+        "bond": 2,
+        "nextScene": "wound",
+        "keep": [
+         "nobody"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look for whoever he’s running from.",
+        "passText": "Two gardens away a cat jumps off a wall that it had been sitting on quite comfortably.",
+        "bond": 3,
+        "nextScene": "shadow",
+        "keep": [
+         "watch"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wound",
+      "prompt": "The cut is long and not deep. He doesn’t twitch once. That is what worries you.\n\n“This Kakashi,” says the mask. “What’s he like?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Punctual. Dreadful. He burns fish.”",
+        "passText": "“Once,” says the ANBU sharply. There is a pause. “I imagine.”",
+        "bond": 6,
+        "nextScene": "shadow",
+        "keep": [
+         "fishjoke"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“I haven’t seen him laugh for a long time. I miss it.”",
+        "passText": "He is silent for so long that you have finished the bandage. “I’ll tell him,” he says finally, “if I run into him.”",
+        "bond": 8,
+        "nextScene": "shadow",
+        "keep": [
+         "missed"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He thinks if he’s on time for everybody he can’t lose anybody.”",
+        "passText": "The arm in your hand goes stiff. “And?” asks the mask. “He’s losing himself,” you say. “He’s terribly punctual about that too.”",
+        "bond": 8,
+        "nextScene": "shadow",
+        "keep": [
+         "mirror"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "shadow",
+      "prompt": "Something black is climbing over the gutter. It has followed the blood. It has no village on its forehead and two knives in its hands, and it hasn’t reckoned with there being two of you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Step in front of him.",
+        "passText": "",
+        "bond": 5,
+        "nextScene": "caught",
+        "keep": [
+         "front"
+        ],
+        "battle": {
+         "name": "Silent tracker",
+         "rank": "B",
+         "win": "Your heel finds the loose tile, his doesn’t.",
+         "loss": "The knife is faster. You feel the cold before the pain.",
+         "spar": false
+        },
+        "lossScene": "hurt"
+       },
+       {
+        "id": "c1",
+        "label": "Kick the loose tile.",
+        "passText": "The tile goes, the tracker goes, the gutter goes. There is a splash. You have been meaning to clean out that rain barrel anyway.",
+        "bond": 4,
+        "nextScene": "caught",
+        "keep": [
+         "tile"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hurt",
+      "prompt": "You are lying on your back. Above you there is a sound as if a thousand birds were taking off, and a white light, and then nobody is standing on the gutter any more.\n\nThe dog mask bends over you. His hands are pressing on your ribs, and they’re shaking. “Not you,” he says. “Not you as well. Look at me. LOOK at me.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Kakashi. I’m fine.”",
+        "passText": "He doesn’t say “who?” this time.",
+        "bond": 9,
+        "nextScene": "caught",
+        "keep": [
+         "saw"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Who’s Kakashi?”",
+        "passText": "It takes him a moment. Then he makes a noise that is half a laugh and half something quite different, and sits down on the tiles because his knees have had enough.",
+        "bond": 10,
+        "nextScene": "caught",
+        "keep": [
+         "saw",
+         "joke"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "caught",
+      "prompt": "It’s getting light. Down in the street the baker is lifting his shutters. The ANBU has to be gone before anybody sees him.\n\nHe stays sitting on the ridge. “When I’m wearing it,” he says, “I don’t dream.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And when you take it off?”",
+        "passText": "He takes it off. Under it is the other mask, and above that a very tired boy with one eye shut. “Then I notice I’m hungry,” says Kakashi. You share a roll that is still too hot. He burns his tongue. He looks surprised.",
+        "bond": 9,
+        "keep": [
+         "tongue"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then wear it. But come here afterwards.”",
+        "passText": "He nods. After that, on some mornings, there’s a grey hair on your roof ridge and an empty cup on your windowsill. Once there is a note under it. NOBODY SAYS THANK YOU, it says.",
+        "bond": 8,
+        "keep": [
+         "cupsill"
+        ]
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_snow",
+      "prompt": "The avalanche took the path at noon. Now there’s a hut, one stove, two blankets and three people: you, Kakashi, and a young woman with a rock on her headband who was here first.\n\nShe has a knife. Kakashi has a knife. The kettle begins to whistle.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take the kettle off.",
+        "passText": "Both of them watch your hands. You pour three cups. It’s hard to threaten anybody with a hot cup in your hand. They both try.",
+        "bond": 5,
+        "nextScene": "cards",
+        "keep": [
+         "kettle"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put your own knife on the table.",
+        "passText": "It’s a small sound. After a time there’s a second one. After a much longer time there’s a third.",
+        "bond": 5,
+        "nextScene": "cards",
+        "keep": [
+         "knives"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look at what she is hiding behind her back.",
+        "passText": "It isn’t a weapon. It’s her left hand. Two fingers are blue.",
+        "bond": 3,
+        "nextScene": "fingers",
+        "check": {
+         "stat": "perception",
+         "dc": 28
+        },
+        "failText": "You lean to the side. So does she. So does Kakashi. For a moment all three of you are leaning, and nobody knows why.",
+        "failScene": "cards"
+       }
+      ]
+     },
+     {
+      "id": "fingers",
+      "prompt": "“It’s nothing,” she says. It’s frostbite, and she knows it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold out your hands. “Give them here.”",
+        "passText": "She hesitates until it hurts to watch. Then she puts her blue fingers in yours. “My name’s Suzu,” she says angrily. “I just want you to know who you’re holding hands with.”",
+        "bond": 6,
+        "nextScene": "cards",
+        "keep": [
+         "suzu"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Kakashi. You’ve got the warm gloves.”",
+        "passText": "He looks at his gloves. He pulls them off and throws them to her. She puts them on. They’re too big. “Thanks,” says Suzu, as if she had bitten on a stone.",
+        "bond": 6,
+        "nextScene": "cards",
+        "keep": [
+         "suzu",
+         "gloves"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cards",
+      "prompt": "On the second day somebody finds a pack of cards. It has fifty-one.\n\nSuzu cheats. Kakashi cheats. They do it so well that it’s almost polite. Outside the snow has reached the window.\n\n“My brother taught me that one,” says Suzu. She has stopped smiling. “He guarded a bridge once. In Grass.”\n\nKakashi’s cards don’t move. Nothing on him moves.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Wait. It’s for him to say or not to say.",
+        "passText": "The stove cracks. It cracks four times.",
+        "bond": 4,
+        "nextScene": "bridge",
+        "keep": [
+         "waitsay"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put your foot on his under the table.",
+        "passText": "His foot presses back, just once, like somebody making sure of the bottom before he dives.",
+        "bond": 7,
+        "nextScene": "bridge",
+        "keep": [
+         "foot"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Your deal,” you say to Suzu.",
+        "passText": "She deals. She deals four hands. All of you look at the fourth one. Nobody clears it away.",
+        "bond": 3,
+        "nextScene": "fourth",
+        "keep": [
+         "fourth"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fourth",
+      "prompt": "“He’d have won,” says Suzu to the four cards that nobody is holding. “He always did. It was unbearable.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Turn the cards over.",
+        "passText": "Four queens. It’s quite impossible. Even with cheating. Suzu begins to laugh, and then she’s crying, and Kakashi holds out his own blanket to her at arm’s length, like somebody feeding a horse.",
+        "bond": 6,
+        "nextScene": "bridge",
+        "keep": [
+         "queens"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Play his hand for him.",
+        "passText": "You lose badly. “That’s not how he’d have played it,” says Suzu. “Give it here.” She plays both hands until midnight, and argues with herself in two voices.",
+        "bond": 5,
+        "nextScene": "bridge",
+        "keep": [
+         "twohands"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bridge",
+      "prompt": "“I was there,” says Kakashi. {bridge} It has become so quiet that you can hear it snowing. “I don’t know which one he was. I’ve tried to remember their faces. I’ve got some of them. I haven’t got all of them.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stay between them, just in case.",
+        "passText": "Nobody gets up. “He had a gap in his teeth,” says Suzu at last. She points at her own. “Here.” Kakashi shuts his eye. It takes a long time. “He whistled,” he says. “Through the gap.” Suzu puts both hands over her mouth.",
+        "bond": 9,
+        "nextScene": "morning",
+        "keep": [
+         "gap"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put more wood on the fire.",
+        "passText": "You hear them behind you. Not everything. “…only seventeen…” and “…I was thirteen…” When you turn round, they’re both looking into the fire, and neither has got a knife anywhere near.",
+        "bond": 7,
+        "nextScene": "morning",
+        "keep": [
+         "wood"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "morning",
+      "prompt": "On the fourth morning the sky is blue. There are two ways down from the hut. Suzu ties her boots. She is still wearing Kakashi’s blanket, and nobody mentions it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give her the cards.",
+        "passText": "She takes one out and gives you back the rest. “Then neither of us can play without the other,” she says. It’s the queen of hearts. Kakashi watches her until she’s a dot. “I’ve got one more face now,” he says.",
+        "bond": 8,
+        "keep": [
+         "queen"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“How long do we say we were snowed in?”",
+        "passText": "“Two days,” says Suzu. “Four,” says Kakashi at the same moment. They look at each other. “Three,” you say. It’s the first time in his life that Kakashi Hatake has handed in a wrong number. He’s in a remarkably good mood all the way home.",
+        "bond": 8,
+        "keep": [
+         "three"
+        ]
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_queue",
+      "prompt": "There’s a queue in front of the bookshop, right round the corner. At the end of it stands a man in a big hat, a scarf and dark glasses. His grey hair is sticking out of the hat to the left.\n\n“I’m buying a cookery book,” says Kakashi before you can open your mouth.\n\nIn the window hang forty posters of a couple in the sunset. MAKE-OUT PARADISE. THE NOVEL THAT MADE THE DAIMYO CRY.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Of course. I’m after the cookery book too.”",
+        "passText": "You stand in the queue side by side, two people with a serious interest in soup.",
+        "bond": 6,
+        "nextScene": "queue",
+        "keep": [
+         "soupfans"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Shout: “GOOD MORNING, KAKASHI!”",
+        "passText": "Forty people turn round. He sinks so far into the scarf that only the hat is left. “I hope,” says the hat, “that your rice goes hard.”",
+        "bond": 3,
+        "nextScene": "queue",
+        "keep": [
+         "shouted"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Lend him your collar as well.",
+        "passText": "“Thank you,” he says with dignity. He now looks like a coat stand that somebody is looking for.",
+        "bond": 5,
+        "nextScene": "queue",
+        "keep": [
+         "collar"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "queue",
+      "prompt": "{rival}\n\nIt’s your turn. {author}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Who’s it for? Say something.”",
+        "passText": "“For a friend,” Kakashi croaks. The pen writes: FOR A FRIEND WHO IS STANDING IN FRONT OF ME IN A SILLY HAT.",
+        "bond": 5,
+        "nextScene": "bench",
+        "keep": [
+         "signed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Buy two. Give him one, quite openly.",
+        "passText": "He takes off the dark glasses. It’s a big moment for him. “It got excellent reviews,” he tells the queue. The queue agrees. An old man is already on his third time through.",
+        "bond": 7,
+        "nextScene": "bench",
+        "keep": [
+         "openly"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bench",
+      "prompt": "On the bench by the river he reads. You’ve never seen him like this. He forgets to look round. He forgets the time. On page fifty he says “Oh no,” and on page ninety he says “Tell her, you idiot.”\n\nIt gets dark. He moves with the book from one lantern to the next. And then, on the second-to-last page, he shuts it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“There’s still a page to go.”",
+        "passText": "“I know.”",
+        "bond": 3,
+        "nextScene": "last"
+       },
+       {
+        "id": "c1",
+        "label": "“What happened? Did somebody die?”",
+        "passText": "“No,” says Kakashi. “They’re having breakfast. It’s all going well.” He holds the book shut with both hands, as if something might get out.",
+        "bond": 4,
+        "nextScene": "last",
+        "keep": [
+         "breakfast"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "last",
+      "prompt": "“Something always happens on the last page,” he says. “So long as I don’t read it, they’re sitting there. They’ve got tea. It’s Sunday.” He says it lightly. He’s got quite good at that. “I do it with all of them. I’ve got a whole shelf of people having breakfast.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You could at least let me have a look.”",
+        "passText": "You read it. He watches your face the whole time, like somebody waiting outside an operating theatre. You fold your face up and put it away. “Well?” he asks hoarsely. “Do you want to know?” you ask. He thinks about it for one whole lantern. “No. Not yet.”",
+        "bond": 7,
+        "nextScene": "cut",
+        "keep": [
+         "knowsend"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And if you’re run over by a cart tomorrow?”",
+        "passText": "“Then I won’t have missed anything bad,” he says. “Or anything good,” you say. He opens his mouth. He shuts it again. It’s a very long page, for something that nobody’s reading.",
+        "bond": 6,
+        "nextScene": "cut",
+        "keep": [
+         "cartjoke"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cut",
+      "prompt": "He takes out a kunai. He cuts the last page out of the book, along the fold, so cleanly that you’d never notice. He folds it twice and holds it out to you without looking. “You keep it,” says Kakashi. “Until I ask.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put it in an envelope. Write the date on it.",
+        "passText": "He signs across the flap so that you can’t cheat. Then he adds, very small: PLEASE STAY ALIVE AS WELL. OTHERWISE I’LL NEVER KNOW.",
+        "bond": 9,
+        "keep": [
+         "envelope"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put it under the lid of your lunch box.",
+        "passText": "“It’ll smell of pickles,” he says. “Then you’ll know it’s the right one,” you say. He seems oddly comforted.",
+        "bond": 8,
+        "keep": [
+         "lunchbox"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Sew it into your sleeve.",
+        "passText": "He threads the needle for you, because your hands are cold. He makes very small, very even stitches. “It’s only a page,” says Kakashi, and sews it on with a double knot.",
+        "bond": 9,
+        "keep": [
+         "sleeve"
+        ]
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_bells",
+      "prompt": "Three children are sitting tied to three posts. It’s noon. In front of them stand two lunch boxes.\n\n“Whoever feeds the one in the middle fails,” Kakashi has told them. Now he’s sitting beside you up in the tree, eating nothing.\n\n“That’s the fourth team,” you say. “You’ve sent all the others back.”\n\n“Yes,” says Kakashi. {wait}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What are you waiting for?”",
+        "passText": "“For one of them to break the rule.” He says it so quietly that the leaves are louder.",
+        "bond": 4,
+        "nextScene": "why",
+        "keep": [
+         "asked7"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Listen to the children’s stomachs.",
+        "passText": "You can hear them up here. The one in the middle is saying that he isn’t hungry. He’s said it six times.",
+        "bond": 4,
+        "nextScene": "why",
+        "keep": [
+         "stomach"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“I could get one of those bells off you.”",
+        "passText": "He looks at you from the side. The eye creases. “Ah,” says Kakashi. “Could you?”",
+        "bond": 5,
+        "nextScene": "spar",
+        "keep": [
+         "dare"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "spar",
+      "prompt": "He jumps down behind the hedge, where the children can’t see. Two little bells are hanging on his belt. He takes out his book. He has actually opened it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go for the bells.",
+        "passText": "",
+        "bond": 4,
+        "nextScene": "rung",
+        "keep": [
+         "fought"
+        ],
+        "battle": {
+         "name": "Kakashi Hatake",
+         "rank": "A",
+         "win": "The book is in the air for one second. That’s your second.",
+         "loss": "He turns a page while you’re flying past.",
+         "spar": true,
+         "actor": "char_kakashi_hatake"
+        },
+        "lossScene": "page"
+       },
+       {
+        "id": "c1",
+        "label": "Go for the book.",
+        "passText": "He pulls the book out of reach, with both hands, in genuine panic. Ting. Ting. You look at the two bells in your palm. So does he. “That,” says Kakashi, “was beneath you.”",
+        "bond": 7,
+        "nextScene": "rung",
+        "keep": [
+         "bookgrab"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "page",
+      "prompt": "You’re lying in the hedge. He’s holding a hand down to you. Both bells are on his belt, and he hasn’t lost his place.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Nobody can do that alone.”",
+        "passText": "“No,” says Kakashi. He pulls you up and doesn’t let go straight away. “Nobody can.”",
+        "bond": 7,
+        "nextScene": "why",
+        "keep": [
+         "alone"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Pull him into the hedge.",
+        "passText": "For a moment there are only legs. Ting. It’s one bell, and it’s in your hair. The most famous copy ninja in the world has a leaf in his mask and says: “I’ll have to dock you a point for that.”",
+        "bond": 8,
+        "nextScene": "rung",
+        "keep": [
+         "hedge"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "rung",
+      "prompt": "“And now?” asks Kakashi. “You’ve got them. There are two. There are three of us, if you count the dog.” Under the hedge somebody says “woof”.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give one of them back to him.",
+        "passText": "He holds it up by its string and looks at it as if he had never seen it from this side. “So that’s what it feels like,” he says.",
+        "bond": 8,
+        "nextScene": "why",
+        "keep": [
+         "bellback"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hang them round the dog’s neck.",
+        "passText": "“I sound like a cow,” says Pakkun. Nobody contradicts him.",
+        "bond": 6,
+        "nextScene": "why",
+        "keep": [
+         "cow"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "why",
+      "prompt": "“In the rules it says the mission comes first,” says Kakashi. “I always knew the rules better than anybody. My father knew them too. He just knew something else as well.” Down below the girl on the left has pushed her box away. She’s staring straight ahead. She doesn’t give the boy anything. She only stops eating herself.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re examining them on something nobody’s taught them.”",
+        "passText": "He opens his mouth. For a long while nothing comes out. “Nobody taught him either,” he says. “No,” you say. “But he taught you.” Below the bell rings for one o’clock. That’s the end of the test.",
+        "bond": 8,
+        "nextScene": "fail",
+        "keep": [
+         "taught"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Look at the girl. She’s nearly there.”",
+        "passText": "He leans so far forward that the branch creaks. Her hand moves. It moves a finger’s breadth. Then the bell rings for one o’clock, and all four of you breathe out.",
+        "bond": 7,
+        "nextScene": "fail",
+        "keep": [
+         "girlhand"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fail",
+      "prompt": "They have failed. They have to go back to the Academy for a year. The boy in the middle doesn’t cry until he’s been untied. Kakashi stands there with his hands in his pockets. It’s the pose he does when he doesn’t know what to do with them.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Now the test’s over. Now it’s only three hungry children.”",
+        "passText": "He looks at the boxes. Then he sits down on the grass, cross-legged, between them, and holds out a rice ball to the one in the middle. “I burnt it a bit,” he says. A year later all three of them pass with another teacher. The girl sends him a rice ball by post. It’s in a shocking state. He keeps the string.",
+        "bond": 10,
+        "keep": [
+         "riceball"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell them what your father did.”",
+        "passText": "He tells it. Not very well, and too fast, with his face to the river. But he tells it to the end, and for the first time it isn’t a story about somebody who made a mistake. “And they all lived?” asks the girl. “Yes,” says Kakashi slowly. “They all lived.” He sounds as though it had only just occurred to him.",
+        "bond": 11,
+        "keep": [
+         "told"
+        ]
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_morning",
+      "prompt": "Seven o’clock in the morning, and Kakashi is standing at your door, washed and combed. “I need a witness,” he says.\n\nAt eight the photographer is coming to the bridge. {kids} “They’ve bet that I’ll be late. All three of them bet the same thing. I’m going to be there at five to.” He hesitates. “I’ve never wanted to be so punctual. Would you make sure that I am?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“An hour for a ten-minute walk. What could happen?”",
+        "passText": "You both hear it. Neither of you says anything. You set off at a brisk pace.",
+        "bond": 5,
+        "nextScene": "cat",
+        "keep": [
+         "jinx"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take him by the sleeve and run.",
+        "passText": "You make splendid progress as far as the first corner.",
+        "bond": 5,
+        "nextScene": "cat",
+        "keep": [
+         "ran"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cat",
+      "prompt": "In the middle of the narrow lane sits a black cat. She looks at Kakashi. Kakashi looks at her.\n\n{catline}\n\nBehind her, in a broken flowerpot, four kittens are squeaking. Water is coming down the gutter, quite a lot of water.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pick up the flowerpot.",
+        "passText": "The cat walks ahead of you with her tail in the air and leads you the long way round. The very long way round. Kakashi carries the smallest one inside his jacket. It has fallen asleep on the book.",
+        "bond": 7,
+        "nextScene": "fork",
+        "keep": [
+         "kittens"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“You take the cat, I’ll build a dam.”",
+        "passText": "He wades. You pile up roof tiles. The cat gives instructions. By the time the pot’s dry, it’s twenty to eight, and the photographer’s bridge is still just as far away as before.",
+        "bond": 6,
+        "nextScene": "fork",
+        "keep": [
+         "dam"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fork",
+      "prompt": "There used to be a crossroads here. There still is, but the road menders have taken down the signs and leaned them against the wall. A small man with a huge rucksack is turning round and round on the spot.\n\n“Excuse me,” he says. “I seem to have lost my way. I’m looking for the Road of Life.”\n\nKakashi makes a tiny noise.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“There’s really a road called that?”",
+        "passText": "“Since Monday,” says the man. “It used to be Turnip Lane.” Kakashi is holding on to the wall. His shoulders are shaking. You take the man there. It’s at the other end of the village.",
+        "bond": 7,
+        "nextScene": "plum",
+        "keep": [
+         "life"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put the signs back up first.",
+        "passText": "Otherwise everybody will get lost all day long. Kakashi holds, you hammer. When you’ve finished, he’s standing under a post with ROAD OF LIFE on it, pointing in two directions. “I shall never be believed again,” he says reverently.",
+        "bond": 7,
+        "nextScene": "plum",
+        "keep": [
+         "signs"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plum",
+      "prompt": "Five past eight. If you run now, it’s only ten minutes. You run. You come round the corner by the hill. And there stands an old woman with a cart, and the cart has three wheels.\n\n“Oh,” she says. “It’s you two.” {plumline} A single plum starts to roll.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stop it with your foot.",
+        "passText": "It’s no use. The other two hundred and ninety-nine have been waiting for that. Kakashi looks at them rolling away. Then he looks at the pocket watch. He puts it in his pocket, turns up his sleeves, and runs down the hill with his arms wide open, laughing.",
+        "bond": 9,
+        "nextScene": "late",
+        "keep": [
+         "laughplum"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Look at Kakashi.",
+        "passText": "He has already taken off his headband to put the plums in. “Small ones on the left,” he says. He has even got a system.",
+        "bond": 9,
+        "nextScene": "late",
+        "keep": [
+         "system"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "late",
+      "prompt": "It’s eleven o’clock when you get to the bridge. Kakashi has a scratch on his nose, wet trousers, a kitten in his jacket and plum juice up to his elbows. He’s beaming.\n\n{crowd}\n\n“Sorry I’m late,” says Kakashi. “First there was a black cat. Then I got lost on the road of life. And then an old woman…”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It’s true. Every word of it.”",
+        "passText": "“LIAR!” roars the whole bridge, and now it means you as well. The photographer presses the shutter at that very moment. In the picture everybody’s got their mouth open, except for one man with his eye creased shut. The kitten is looking straight into the camera.",
+        "bond": 10,
+        "keep": [
+         "witness"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Say nothing. Eat a plum.",
+        "passText": "He looks at you for help. You chew. You watch him understand it: that the most wonderful morning of his life will never be believed by anybody, and that there are two of you who know. “Ah well,” says Kakashi happily. He has never looked less like a man with an empty page in his notebook.",
+        "bond": 10,
+        "keep": [
+         "onlywe"
+        ]
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_early",
+      "prompt": "“Have you got time this evening?” Kakashi asked. “At nine. At the stone.”\n\nYou’re early. It’s half past eight. He’s sitting there already, and the grass round him is quite flat.\n\n“I’ve been here since six,” he says. “I wanted to be on time.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What are you nervous about?”",
+        "passText": "“Two things,” says Kakashi. He points to a cloth that is lying in the grass. Something of iron is in it. “That’s the first.”",
+        "bond": 5,
+        "nextScene": "names"
+       },
+       {
+        "id": "c1",
+        "label": "Sit down next to him in the flat grass.",
+        "passText": "It’s still warm. He’s been moving up and down, to and fro, for two hours and a half. A whole circle, like a dog before it lies down.",
+        "bond": 6,
+        "nextScene": "names",
+        "keep": [
+         "flatgrass"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Is it all right if I bring somebody?”",
+        "passText": "Pakkun looks out from behind your legs. “I told them,” says Pakkun. “About the chisel.” “Traitor,” says Kakashi. “Woof,” says Pakkun.",
+        "bond": 5,
+        "nextScene": "names",
+        "keep": [
+         "brought"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "names",
+      "prompt": "The stone is black. The names are close together. {stone}\n\n“Everybody thinks I come because of the names,” says Kakashi. “I come because of one that isn’t there. You only get on to it if you die on a mission. My father died of one. They said that doesn’t count.”\n\nHe unfolds the cloth. A hammer. A chisel. He bought them, you can see from the price tag.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“As Hokage I could order it.”",
+        "passText": "“I know,” he says. “I’d rather it wasn’t an order. He got too many of those.” But he leans against you for a moment, and it’s almost an embrace. “Say it again anyway,” he says.",
+        "bond": 8,
+        "nextScene": "mason",
+        "keep": [
+         "order"
+        ],
+        "if": "authority"
+       },
+       {
+        "id": "c1",
+        "label": "“On the back. At the bottom, where the grass is.”",
+        "passText": "He looks at you as if you had just moved the moon. “Where he’d have stood himself,” says Kakashi. “Right at the back, holding everybody’s coats.”",
+        "bond": 8,
+        "nextScene": "mason",
+        "keep": [
+         "backside"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Have you ever held a chisel before?”",
+        "passText": "“I’ve watched it being done for eleven seconds,” says Kakashi, and pushes up his headband. Then he pushes it back down. “No,” he says. “Not with that. With my own hands.”",
+        "bond": 7,
+        "nextScene": "mason",
+        "keep": [
+         "ownhands"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mason",
+      "prompt": "A lantern is swinging up the path. It’s the old stonemason, who looks after the memorial. He sees the hammer. He sees you both.\n\n“I’m deaf on Thursdays,” he says after a while. “And I always go for a cup of tea now. Takes about an hour.” He sets his lantern down next to the stone. In passing he turns Kakashi’s chisel round. He’d been holding it the wrong way.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "One letter each, turn and turn about.",
+        "passText": "Yours are crooked. His are terribly straight. Together they look like handwriting. SAKUMO, it says when the hour is nearly over. You blow the dust away, and it hangs in the light of the lantern like breath in winter.",
+        "bond": 9,
+        "nextScene": "done",
+        "keep": [
+         "letters"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold the lantern. Let him do it.",
+        "passText": "You hold it until your arm goes numb. He does every blow with his tongue between his teeth; you can see it through the mask. When it’s done, he puts his palm on it. “He’s cold,” says Kakashi. Then he laughs at himself, and it turns into something else, and you put the lantern down and take care of that first.",
+        "bond": 10,
+        "nextScene": "done",
+        "keep": [
+         "lamp"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "done",
+      "prompt": "From the front you can’t see a thing. You have to know about it.\n\n“Now I’ve got no reason left to be late,” says Kakashi. He sounds quite lost. “What do I do in the mornings?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You said two things. What’s the second?”",
+        "passText": "He gets up. He sits down again. He’s stopped hundreds of enemies with that one eye, and now it’s looking at your shoes.",
+        "bond": 6,
+        "nextScene": "ask",
+        "if": "date"
+       },
+       {
+        "id": "c1",
+        "label": "“Sleep in. Like everybody else.”",
+        "passText": "He thinks it over like a foreign custom. “And what do I tell people?” “Tell them the truth.” “Which one?” asks Kakashi. “I’ve used them all up.”",
+        "bond": 8,
+        "keep": [
+         "sleepin"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Breakfast. At my place. Bring the dogs.”",
+        "passText": "“All eight?” Behind the stone seven more tails begin to beat on the grass. From then on you buy bread for ten. He’s late every single time, and he’s always got a reason, and you’ve started to write them down in a small notebook with three columns.",
+        "bond": 9,
+        "keep": [
+         "breakfasts"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "prompt": "“I’m happier when you’re there,” says Kakashi. It has come out in one go, without a comma. “I’ve practised that. It was longer. There was a bit about aubergines.” He takes a breath. “You needn’t say anything. I’d just like to have been on time with it, for once.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re years late.”",
+        "passText": "He looks up. He sees your face. “I got lost,” says Kakashi softly, “on the road of…” He doesn’t get any further, because you’ve taken his hand. After a time he pulls the mask down, all by himself. You never tell anybody what’s under it. He kisses you by the light of a borrowed lantern, and somewhere in the grass a small voice says: “Finally.”",
+        "bond": 14,
+        "keep": [
+         "love"
+        ],
+        "if": "date&reciprocal"
+       },
+       {
+        "id": "c1",
+        "label": "“I like you too much to say yes just because it’s a beautiful evening.”",
+        "passText": "He nods. He nods several times. “That’s a good answer,” he says, and it’s to his credit that he means it. “Can I tell you the bit about the aubergines anyway?” You walk home together by the long road. It’s a very good bit.",
+        "bond": 6,
+        "keep": [
+         "friends"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What was the bit about the aubergines?”",
+        "passText": "He tells you. It lasts until midnight, it’s a comparison, and it goes wrong on several levels. At the end you’re both lying in the grass with tears in your eyes. Nothing has been decided. He’s got colour in his face. “Same time tomorrow?” asks Kakashi. “I’ll be late,” you say.",
+        "bond": 9,
+        "keep": [
+         "aubergines"
+        ]
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_page",
+      "prompt": "You still have the page. {page}\n\nYears have gone by. You’ve never told anyone what it is. {day}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go and look for him. You know where he is.",
+        "passText": "Everybody else is searching the tower.",
+        "bond": 4,
+        "nextScene": "hill",
+        "if": "present"
+       },
+       {
+        "id": "c1",
+        "label": "Take the page to the stone.",
+        "passText": "You know the way without looking. There is a new name at the front.",
+        "bond": 0,
+        "nextScene": "grave",
+        "if": "fallen"
+       },
+       {
+        "id": "c2",
+        "label": "Walk to the gate of the training ground.",
+        "passText": "The gatepost is mossy now. Exactly in the middle there’s a pale round spot.",
+        "bond": 0,
+        "nextScene": "gatepost",
+        "if": "!present&!fallen"
+       }
+      ]
+     },
+     {
+      "id": "hill",
+      "prompt": "He’s sitting on the hill where the plums used to roll, with his back against an old cartwheel. Eight dogs are lying round him. Some of them have gone grey too.\n\n“I was just coming,” says Kakashi.\n\n{back}\n\nHe has got the book on his knee. It’s nearly falling apart. “I’d like to know now,” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give him the page.",
+        "passText": "He doesn’t take it. “You,” he says. “You do the voices better.” He pulls the smallest dog on to his lap and holds on to him, just to be on the safe side.",
+        "bond": 7,
+        "nextScene": "read"
+       },
+       {
+        "id": "c1",
+        "label": "“Are you sure?”",
+        "passText": "“No,” says Kakashi cheerfully. “I’ve got a stomach ache. Read it to me.”",
+        "bond": 8,
+        "nextScene": "read",
+        "keep": [
+         "sure"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Make up another ending. A splendid one.",
+        "passText": "You get as far as the second sentence. “That isn’t his,” says Kakashi. “He’d never have used the word ‘forthwith’.” He smiles. “But it’s kind of you. What does it really say?”",
+        "bond": 7,
+        "nextScene": "read",
+        "keep": [
+         "madeup"
+        ]
+       }
+      ],
+      "needs": "present"
+     },
+     {
+      "id": "read",
+      "prompt": "You unfold it. It’s only half a page.\n\n“‘It had rained all night,’” you read. “‘She had set the table for two, as she did every morning. At some point the door opened.\n\n‘You’re late,’ she said.\n\n‘I know,’ he said. He was wet through, and he had no excuse at all.\n\n‘Sit down,’ she said. ‘It’s still warm.’\n\nTHE END.’”\n\nIt is quite quiet on the hill.\n\n“That’s all?” asks Kakashi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That’s all.”",
+        "passText": "“Nothing happens.” “No.” “They just go on having breakfast.” “Yes.” He leans his head back against the wheel. Something runs down into his mask, from both eyes. “I could have read that YEARS ago,” says Kakashi, and he’s laughing so much that all the dogs wake up.",
+        "bond": 10,
+        "nextScene": "noon",
+        "keep": [
+         "theend"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put the page back into the book, where it belongs.",
+        "passText": "He strokes it flat with his thumb. It fits exactly. You can’t even see the cut. “He knew,” says Kakashi. “The old rascal. He wrote it for people like me.” Then he turns back to page one.",
+        "bond": 10,
+        "nextScene": "noon",
+        "keep": [
+         "mended"
+        ]
+       }
+      ],
+      "needs": "present"
+     },
+     {
+      "id": "noon",
+      "prompt": "Down in the village a bell is striking. It strikes twelve. Then somebody starts calling his name. Then a great many people do.\n\nKakashi stands up and brushes the grass from his trousers. He gives you his hand and pulls you up. “What shall we tell them?” he asks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“A black cat crossed our path.”",
+        "passText": "“That gets three out of ten,” says Kakashi. “It’s got a beginning.” You go down together, not very fast. {finish}",
+        "bond": 10,
+        "keep": [
+         "endcat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The truth. That we were reading.”",
+        "passText": "He thinks it over for the length of the whole hill. “They won’t believe a word of it,” he says contentedly. {finish}",
+        "bond": 10,
+        "keep": [
+         "endtruth"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Have you still got the notebook?”",
+        "passText": "He has. It’s been in his pocket the whole time. NAME, it says. MINUTES. REASON. He turns to the page with his own name at the top. The columns have been empty for all these years. He writes: 26 minutes. And after that, in terribly neat handwriting: BREAKFAST. {finish}",
+        "bond": 12,
+        "keep": [
+         "endbook"
+        ]
+       }
+      ],
+      "needs": "present"
+     },
+     {
+      "id": "grave",
+      "prompt": "Someone has got here before you. Eight dogs are sitting in front of the stone in a row, sorted by size.\n\n“He’s late,” says Pakkun. He doesn’t bother with “woof” any more. “We thought we’d wait for a bit.”\n\nHis nose is quite dry. You sit down at the end of the row, next to the wardrobe.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He asked me to keep something for him.”",
+        "passText": "“The page,” says Pakkun. “I know. He told us about it every Thursday.” He moves up until he’s leaning against your leg. “Is it bad?”",
+        "bond": 6,
+        "nextScene": "aloud",
+        "keep": [
+         "pagedogs"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go round to the back of the stone first.",
+        "passText": "The grass has been trodden down. Under SAKUMO somebody has laid a plum. It’s quite fresh. When you come back, the old stonemason is just walking away. “Deaf,” he calls, without turning round. “On all the other days too.”",
+        "bond": 7,
+        "nextScene": "aloud",
+        "keep": [
+         "masonplum"
+        ]
+       }
+      ],
+      "needs": "fallen"
+     },
+     {
+      "id": "aloud",
+      "prompt": "You read it aloud. There’s a table laid for two. It’s raining. A door opens. “‘You’re late,’ she said. ‘I know,’ he said. ‘Sit down,’ she said. ‘It’s still warm.’”\n\nThe dogs listen with their heads on one side.\n\n“And then?” asks Pakkun.\n\n“That’s the end.”\n\n“So he got there,” says Pakkun.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Yes. He got there.”",
+        "passText": "Pakkun thinks about that for a long time. Then he gets up, shakes himself, and trots off towards your street. After ten steps he looks round. “Well?” he says gruffly. “It’s Saturday. Six o’clock. We’re eight. You’re a terrible cook, I’m told.” That evening you put out two cups. You burn the fish. Everybody eats it.",
+        "bond": 8,
+        "keep": [
+         "dogs"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Leave the page there, under the plum stone.",
+        "passText": "The wind turns it over once and leaves it alone. On the way home it starts to rain. At the corner by the hill there’s a black cat sitting in the road, and you stop, and wish her a good evening, and go the long way round.",
+        "bond": 8,
+        "keep": [
+         "longway"
+        ]
+       }
+      ],
+      "needs": "fallen"
+     },
+     {
+      "id": "gatepost",
+      "prompt": "He isn’t here. Nobody can tell you when he is coming. It’s eight o’clock in the morning, and the gate is standing open.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Put a plum on the gatepost, exactly in the middle.",
+        "passText": "You slip the page underneath it. He knows the place. And he’s bound to come. He’s only late.",
+        "bond": 5,
+        "keep": [
+         "plumpost"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Wait two minutes longer than you need to.",
+        "passText": "Then you write it down in a small notebook with three columns. NAME: KAKASHI HATAKE. MINUTES: you leave that open. REASON: STILL ON HIS WAY.",
+        "bond": 5,
+        "keep": [
+         "openline"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 4,
+    "finale": "pain",
+    "events": {
+     "bridge": "kannabi",
+     "fox": "kyuubi",
+     "rain": "pain"
+    },
+    "cast": {
+     "obito": "char_obito_uchiha",
+     "rin": "char_rin_nohara",
+     "minato": "char_minato_namikaze",
+     "guy": "char_might_guy",
+     "jiraiya": "char_jiraiya",
+     "naruto": "char_naruto_uzumaki",
+     "sakura": "char_sakura_haruno",
+     "sasuke": "char_sasuke_uchiha"
+    },
+    "conditions": {
+     "fell": {
+      "flag": "pain.kakashi_fell"
+     },
+     "flat": {
+      "flag": "pain.flat"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "courtThrough": 79,
+    "adultGap": 4,
+    "homeOnly": true,
+    "lines": {
+     "hello": [
+      [
+       "enemy",
+       "“You’re from the other side,” he says. “The time’s the same there.”"
+      ],
+      [
+       "relative",
+       "“Being family doesn’t make it any earlier,” he says."
+      ],
+      [
+       "student",
+       "“Even my pupils have to ring the bell,” he says."
+      ],
+      [
+       "classmate",
+       "“You were late at the Academy as well,” he says. “Four times.”"
+      ],
+      [
+       "squadmate",
+       "“We’re on the same squad,” he says. “That makes it worse.”"
+      ],
+      [
+       "rival",
+       "“That’s one to me,” he says."
+      ],
+      [
+       "friend",
+       "“I thought it would be you,” he says. He sounds almost worried."
+      ],
+      [
+       "met",
+       "“We’ve met,” he says. “You were on time then.”"
+      ],
+      [
+       "",
+       "He doesn’t know you. He doesn’t say so. He just waits with his pencil raised. “Hatake,” he says after a while. “Kakashi. And you are late.”"
+      ]
+     ],
+     "mourns": [
+      [
+       "obitoGone&rinGone",
+       "“There were three of them once, and a teacher,” says the dog. “Now there’s him.”"
+      ],
+      [
+       "obitoGone",
+       "“He used to have a friend who was always late,” says the dog. “He told him off for it every day. He’d give his teeth now to do it once more.”"
+      ],
+      [
+       "rinGone",
+       "“He made a promise about a girl,” says the dog. “He couldn’t keep it. He counts that among the things he’s been late for.”"
+      ],
+      [
+       "",
+       "“It started with his father,” says the dog. “It goes on with everybody he hasn’t lost yet.”"
+      ]
+     ],
+     "bridge": [
+      [
+       "bridge.stone",
+       "“We lost somebody there as well.”"
+      ],
+      [
+       "bridge.home|bridge.friend",
+       "“We got our own people out. I never asked how many of yours did.”"
+      ],
+      [
+       "",
+       "He says it like somebody opening a window in a warm room."
+      ]
+     ],
+     "rival": [
+      [
+       "guy",
+       "In front of you stands a man in green, holding eleven copies. “FOR MY WRISTS!” Guy explains to everybody. “I SHALL READ THEM WHILE STANDING ON MY HANDS! Kakashi, is that YOU in that magnificent hat?”"
+      ],
+      [
+       "",
+       "In front of you somebody is asking whether there’s a version without the feelings. There isn’t."
+      ]
+     ],
+     "author": [
+      [
+       "jiraiya",
+       "Behind the table sits a huge man with white hair and ink on his nose. “Ah!” says Jiraiya. “Young people! My favourite kind of sad.”"
+      ],
+      [
+       "",
+       "The bookseller is stamping copies with the author’s frog. He himself hasn’t turned up. “Research,” she says and rolls her eyes."
+      ]
+     ],
+     "wait": [
+      [
+       "window",
+       "You’ve seen the coat behind the door. You think you know why."
+      ],
+      [
+       "cups",
+       "He takes the pocket watch out, and puts it away again without looking at it."
+      ],
+      [
+       "",
+       "He doesn’t seem to be proud of it."
+      ]
+     ],
+     "kids": [
+      [
+       "naruto&sakura&sasuke",
+       "He has three pupils now: a loud one, a clever one and an angry one."
+      ],
+      [
+       "naruto&sakura",
+       "He has pupils now. One of them is loud enough for three."
+      ],
+      [
+       "",
+       "He has three pupils now, and all of them can count."
+      ]
+     ],
+     "catline": [
+      [
+       "cat",
+       "“You told me about her,” he says slowly. “At the gate. I didn’t believe a word of it.”"
+      ],
+      [
+       "",
+       "“I’ve told people about you,” Kakashi says to her. “Hundreds of times. I thought I’d made you up.”"
+      ]
+     ],
+     "plumline": [
+      [
+       "secret",
+       "“The one who sorts them,” she says to Kakashi. She’s got a very good memory for backs."
+      ],
+      [
+       "plums|stone|post",
+       "She looks from one of you to the other and begins to smile."
+      ],
+      [
+       "",
+       "“You were in a hurry the last time, too,” she says."
+      ]
+     ],
+     "crowd": [
+      [
+       "naruto&sakura",
+       "“YOU’RE THREE HOURS LATE!” shout Naruto and Sakura with one voice. The photographer has fallen asleep under his black cloth."
+      ],
+      [
+       "",
+       "Three children are sitting on the railing with their arms folded. The photographer has fallen asleep under his black cloth."
+      ]
+     ],
+     "stone": [
+      [
+       "obitoGone&rinGone",
+       "Two of them he touches with his fingertips as he passes, without looking, as you touch a door frame at home."
+      ],
+      [
+       "obitoGone",
+       "On one of them the edges of the letters have been worn quite round."
+      ],
+      [
+       "rinGone",
+       "Beside one of them there’s a small flower, today’s."
+      ],
+      [
+       "minatoGone",
+       "He nods to one of them, as you nod to a teacher."
+      ],
+      [
+       "",
+       "He knows them all by heart."
+      ]
+     ],
+     "page": [
+      [
+       "envelope",
+       "The envelope has gone yellow. His signature still runs across the flap."
+      ],
+      [
+       "lunchbox",
+       "It smells of pickles."
+      ],
+      [
+       "sleeve",
+       "You’ve had three new coats since then. You unpicked the double knot three times, and sewed it up again."
+      ],
+      [
+       "",
+       "It’s been folded twice."
+      ]
+     ],
+     "day": [
+      [
+       "fallen",
+       "Nobody is ever going to ask for it now."
+      ],
+      [
+       "!present",
+       "Nobody knows where he is."
+      ],
+      [
+       "leader",
+       "Today at noon Kakashi Hatake is to become Hokage. The whole village is standing in the square in its best clothes. There’s only one person missing."
+      ],
+      [
+       "authority",
+       "Today at noon you’re supposed to hang a medal round his neck. The whole village is there. There’s only one person missing."
+      ],
+      [
+       "",
+       "Today at noon he is to be given a medal. The whole village is standing in the square. There’s only one person missing."
+      ]
+     ],
+     "back": [
+      [
+       "fell",
+       "“I was dead for a while, you know,” he says. “I met my father. I told him everything. He asked what happens at the end of the book, and I didn’t know.”"
+      ],
+      [
+       "flat",
+       "“When the village was gone, I went to look for my shelf,” he says. “All those people having breakfast. It’s the only book that was left. I’d had it with me.”"
+      ],
+      [
+       "love",
+       "He moves up. You know the place. It’s been yours for a long time."
+      ],
+      [
+       "",
+       "“I’ve read all the others again,” he says. “They’re all still having breakfast.”"
+      ]
+     ],
+     "finish": [
+      [
+       "leader",
+       "He gets the hat. It’s too big, and it slips down over his eye, and he has never been so late for anything, and nobody in the whole square has ever seen him smile like that."
+      ],
+      [
+       "",
+       "He gets his medal. He hangs it round the neck of the smallest dog. “Heavy,” says Pakkun, in front of the whole village. Then he remembers. “Woof,” he says."
+      ]
+     ]
     }
-  ],
-  "fights": {
-    "canon-kakashi_hatake-3": {
-      "name": "Kakashi Hatake",
-      "rank": "B",
-      "spar": true,
-      "label": "Spar with Kakashi",
-      "win": "You reach his flank first.",
-      "loss": "He reads your approach."
-    }
+   }
   }
+ ],
+ "fights": {}
 }

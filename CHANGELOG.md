@@ -1,3 +1,9 @@
+## v0.5.197 — Sorry I'm Late
+- 🕗 Kakashi's story is completely new: ten chapters from year 63 to 84. A boy who has never been late slowly becomes the man who always is, and every silly excuse comes true one day.
+- 🐕 A dog who says nothing, a burnt dinner, an ANBU who isn't there, three days in the snow with somebody from Stone, a page nobody is allowed to read. He remembers what you did years ago.
+- 🌧️ The last chapter knows how Pain's attack ended, and whether he is still alive.
+- 🔓 You no longer have to finish Obito's or Minato's story first.
+
 ## v0.5.196 — The man who asks
 - 🌧️ Pain's attack (Year 79, Konoha, age 6 and up) is a playable event. A polite stranger asks everybody the same question. Every silence buys the village time; every answer costs it some.
 - ☄️ Then the village is gone, and with it half of the places you could go to. Whoever stood too close wakes up at a fire, next to somebody they have lost.

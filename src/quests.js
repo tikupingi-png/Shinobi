@@ -13,7 +13,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -638,6 +638,7 @@
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
+    if(d.written.homeOnly&&x.away)return 'This story takes place in Konoha.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
       if(d.epilogue&&!x.event&&curYear(s)===61&&!s.arc?.done?.[d.written.finale])return 'Finish the historical event first.';
@@ -820,10 +821,6 @@
       chapters:['canon-minato_namikaze-5'],
       reason:'Complete Minato’s chapter 5.'
     },
-    'canon-kakashi_hatake': {
-      chapters:['canon-obito_uchiha-7','canon-minato_namikaze-6'],
-      reason:'Complete Obito’s The Price of Admission or Minato’s chapter 6.'
-    },
     'canon-itachi_uchiha': {
       chapters:['ARC-SHS-05','canon-fugaku_uchiha-4'],
       reason:'Complete Shisui’s Whispers at the Seventh Tatami or Fugaku’s Eyes on the Windows.'
@@ -904,11 +901,6 @@
       const n=actorInfo(def.storyActor,s);
       if(def.storyActor==='char_obito_uchiha'&&def.step===1&&!n.teammate&&s.team?.sensei?.id!=='char_minato_namikaze'){
         sc={...sc,prompt:'The Hokage opens the dispatch. “You know the squad. They need someone they trust on the withdrawal route. Will you go?” '+sc.prompt,choices:[{id:'dispatch',label:'Accept reinforcement orders',flags:{kannabiDispatch:true},nextScene:'route',passText:'The mission office registers you with the support unit.'}]};
-      }
-      if(def.storyActor==='char_kakashi_hatake'&&def.step===7){
-        const seen=s.quests.resolved['canon-obito_uchiha-7'];
-        const note=s.quests.flags['world.bridge_rescue']||s.arc?.f?.obitoSaved?'The rescue is confirmed. Kakashi sets the recovery report on the table. ':seen?'Your mission report is already in the file. The rescue was never confirmed. ':'You have no first-hand mission report here. Kakashi asks you to review the records. ';
-        sc={...sc,prompt:note+sc.prompt};
       }
       if(def.storyActor==='char_hanzo_ame'&&def.step===10&&s.arc?.f?.beatHanzo)sc={...sc,prompt:'The report names a fourth survivor. The account of three lone shinobi no longer fits what happened.'};
       const intro=f?'Your '+f.role+' asks for a private word. ':n.teammate?'Your squad already knows the signal. ':n.classmate?'You remember this drill from the Academy. ':n.bond>=50?'Your friend waves you past the guard. ':'';

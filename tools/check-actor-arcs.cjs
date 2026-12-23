@@ -44,7 +44,6 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
  }
  const entryRules={
    'canon-obito_uchiha':['canon-minato_namikaze-5'],
-   'canon-kakashi_hatake':['canon-obito_uchiha-7','canon-minato_namikaze-6'],
    'canon-itachi_uchiha':['ARC-SHS-05','canon-fugaku_uchiha-4']
  };
  if(entryRules[k]){
@@ -185,14 +184,6 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
       assert.equal(copy.quests.resolved[id].contextRoute,name);
     }
   }
-  if(id==='canon-kakashi_hatake-7'){
-    assert.match(current().prompt,/Kakashi opens/);
-    q.resolved['canon-obito_uchiha-7']={status:'completed',year:59};
-    assert.match(current().prompt,/has your Kannabi report/);
-    q.flags['world.bridge_rescue']=true;
-    assert.match(current().prompt,/Obito made it home/);
-    delete q.flags['world.bridge_rescue'];delete q.resolved['canon-obito_uchiha-7'];
-  }
   if(id==='canon-minato_namikaze-5'){
     for(const choice of ['short','dare','towel','askHer'])pick(choice);
     const denied=JSON.parse(JSON.stringify(s));
@@ -244,7 +235,8 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(pick(openingCheck.id,lower).nextScene,openingCheck.failScene);
     assert.equal(pick(openingCheck.id,higher).nextScene,openingCheck.nextScene);
     assert.notEqual(current(lower).prompt,current(higher).prompt);
-    assert(pick(current(lower).choices[0].id,lower).completed);
+    let more=0,last;do last=pick(current(lower).choices[0].id,lower);while(!last.completed&&++more<12);
+    assert(last.completed,id+' a failed check still leads to an ending');
   }
   let moves=0;
   while(q.active[id]&&moves++<12){

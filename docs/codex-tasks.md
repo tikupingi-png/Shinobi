@@ -23,7 +23,8 @@ If you already started one of the four scripts from round 2, keep it and use it 
 ## Order
 1. Minato: done, released in v0.5.194, and the owner likes it. It is the bar for quality, not a template for plot or structure.
 2. **Now: Obito. Push it, then stop so the owner can play it.**
-3. After that, one at a time: Kakashi, Itachi, Fugaku, Shisui, Tsunade, Tobirama, Killer B, Hanzo, Kitsuchi.
+3. Kakashi: done by Claude in v0.5.197 (`tools/check-kakashi-story.cjs`). Do not reuse its running jokes, shapes or structure.
+4. After that, one at a time: Itachi, Fugaku, Shisui, Tsunade, Tobirama, Killer B, Hanzo, Kitsuchi.
 
 ## The dates since v0.5.194 (use these, the old ones are wrong)
 - Second War 44-50, the Sannin and Hanzo 50, Third War 52-61, Kannabi 61, Nine-Tails 62, Uchiha night 70, Konoha Crush 75, Pain and the Fourth War 79. Births and deaths: `TL` in `src/game.js`. Wars: `WARS`. Read them from there, never from memory.
