@@ -1,3 +1,9 @@
+## v0.5.208 — Low ceilings
+- 🥟 Kitsuchi's story is completely new. It begins with a man who holds up a dumpling stall because the post is broken, and he's been holding things up ever since: a hill, a famous father who floats, and a daughter who's afraid of nothing.
+- 🕊️ It ends in a new event (Year 72), the night Deidara leaves Iwagakure on a white bird. Three things are falling at once, and Kitsuchi has only two hands. There are seven endings.
+- ⚔️ You're not from Iwa? Then you may meet him as an enemy in a snowed-in hut.
+- 📖 If you are born too late for his first chapters, you simply step in later.
+
 ## v0.5.207 — Something the two of us can do
 - 🤝 Combo jutsu are new. You work one out with a close friend (from 60 bond, one a year) in a short training scene, and you can only use it when that friend is really in the fight with you. Once per fight, nobody dodges it, and it hits very hard.
 - ⚡ 44 people from the series have one of their own, with their own scene: Tobirama's Flying Thunder Swap, Killer B's Eight-Beat Drop, Kushina's Red Chain Whirlpool, Haku's Two Faces in the Ice and many more. With everybody else it comes from both your natures.
