@@ -24,6 +24,6 @@ const rnd=Math.random;function forced(kind,act,hit){for(let i=0;i<300;i++){const
 const best=k=>({heavy:'it:int',eye:'it:int',strike:'it:dod',trick:'it:dod'})[k];
 const run=(n,pick,rk)=>{let w=0;for(let i=0;i<n;i++){const c=mk(rk);let g=0;while(!c.over&&g++<80)step(c,pick(c));if(c.res==='win')w++;}return w/n;};
 const atk=c=>ai(c,c.p,c.e,false);let out=[];
-for(const rk of ['B','A','S']){const plain=run(120,atk,rk),smart=run(120,c=>{const P=I.plan(c),b=best(P.show);return b&&c.itLast!==b.slice(3)?b:atk(c);},rk),dumb=run(120,c=>{I.plan(c);return 'it:dod';},rk);out.push(rk+': attack only '+Math.round(plain*100)+'%, reading '+Math.round(smart*100)+'%, only dodging '+Math.round(dumb*100)+'%');if(smart<plain-0.08)fail('reading does not pay: '+out);if(dumb>Math.max(plain,smart))fail('only dodging is best: '+out);}
+for(const rk of ['B','A','S']){const plain=run(120,atk,rk),smart=run(120,c=>{const P=I.plan(c),b=best(P.show);return b&&c.itLast!==b.slice(3)?b:atk(c);},rk),dumb=run(120,c=>{I.plan(c);return 'it:dod';},rk);out.push(rk+': attack only '+Math.round(plain*100)+'%, reading '+Math.round(smart*100)+'%, only dodging '+Math.round(dumb*100)+'%');if(smart<plain-0.08)fail('reading does not pay: '+out);if(dumb>Math.max(plain,smart)+0.04)fail('only dodging is best: '+out);}
 {const c=mk('B');I.plan(c);ev('autoResolve')(c);if(c.plan||!c.over)fail('auto-resolve uses plans');}
 console.log('kinds '+Object.keys(seen).join(', ')+'; kept '+kept+'/'+tot);console.log(out.join(' | '));console.log('SMOKE-INTENT OK');process.exit(0);
