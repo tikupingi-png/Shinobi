@@ -81,18 +81,58 @@ const breakfast=(ids)=>{assert(Q.accept('AFT-SAN-BREAKFAST',S).ok);for(const k o
 life({bond:80});start();finish();S.age++;assert.equal(ready(),'AFT-SAN-BREAKFAST,AFT-SAN-TURNIP');playAll('AFT-SAN-TURNIP');breakfast(['girl','teach','bet']);S.age++;assert.equal(ev("hxAway('"+TSU+"')"),false,'she has stayed');
 life({bond:80});start();finish();S.age++;playAll('AFT-SAN-TURNIP',1);breakfast(['bag','teach','free','toss']);S.age++;assert.equal(ev("hxAway('"+TSU+"')"),true,'she has gone, and owes twenty');
 life();start();finish();S.age++;S.npc[TSU]={met:1,rel:10};assert(Q.accept('AFT-SAN-BREAKFAST',S).ok);assert(Q.choose('AFT-SAN-BREAKFAST','middle',S).ok);assert(!Q.choose('AFT-SAN-BREAKFAST','teach',S).ok,'nobody stays for a stranger');
-// 12. The same day from the other side of the road, once per life: here or in Hanzō's book, never both.
-const ame=o=>life(Object.assign({village:'ame',clan:'uzumaki'},o));
-ame();start('sannin_ame');go('ridge','wind');go('cross','pot');go('cross','cloth');until(5);go('watch','cough');until(7);go('back','bread');assert.equal(past('sannin_ame').end,'hill');alive();assert.equal(ev('worldLines(50)').filter(x=>/Sannin/.test(x)).length,1);
-{S.quests.resolved['canon-hanzo_ame-5']={status:'completed',year:49};const d=Q.getQuest('canon-hanzo_ame-6');if(d)assert.match(Q.eligibility(d,S).reason,/already been told/);S.age++;assert.equal(ready(),'AFT-SAN-STOVE');playAll('AFT-SAN-STOVE');}
-ame();start('sannin_ame');finish('sannin_ame');assert.equal(past('sannin_ame').end,'dark');alive();
-ame();S.quests.resolved['canon-hanzo_ame-5']={status:'completed',year:49};assert(!C.start('sannin_ame'),'whoever reads it in his book reads it there');
-ame();S.quests.resolved['VQ-AME-01']={status:'completed',year:48};assert(!C.start('sannin_ame'));
-ame({by:40,rank:'student'});start('sannin_ame');assert.equal(route('ridge').st,'locked');go('cross','carry');finish('sannin_ame');
+// 12. The same day from the other side of the road is the last chapter of Hanzō's book, and it exists once: the old book chapter and the village quest that told it as well are gone.
+const RAIN='canon-hanzo_ame',ame=o=>{o=Object.assign({village:'ame',clan:'uzumaki'},o);life(o);const q=S.quests;q.stories[RAIN]=Object.fromEntries((o.hmem||'').split(' ').filter(Boolean).map(k=>[k,true]));
+  for(const k in q.stories[RAIN])W.setFlag('story.'+RAIN+'.'+k,true);for(let i=1;i<=(o.hread||0);i++)q.resolved[RAIN+'-'+i]={status:'completed',year:49};return S;};
+const amego=o=>{ame(o);start('sannin_ame');return S;},him=()=>A().m.him,aend=()=>{if(C.active())finish('sannin_ame');return past('sannin_ame').end;},atext=()=>text('sannin_ame');
+amego();go('ridge','wind');go('cross','pot');go('cross','cloth');until(5);go('watch','cough');until(7);go('back','bread');assert.equal(aend(),'hill');alive();assert.equal(ev('worldLines(50)').filter(x=>/Sannin/.test(x)).length,1);
+S.age++;assert.equal(ready(),'AFT-SAN-STOVE');playAll('AFT-SAN-STOVE');
+amego();assert.equal(aend(),'dark','left alone it goes the way it always went');alive();
+{const vq=JSON.parse(fs.readFileSync(path.join(APP,'quests/village-quests.json'),'utf8')).quests.filter(q=>q.arcId==='ame_hanzo');assert.deepEqual(vq.map(q=>[q.id,q.step,q.totalSteps,q.requiresQuest||'']),[['VQ-AME-02',1,2,''],['VQ-AME-03',2,2,'VQ-AME-02']],'the village quest of the same day is gone');}
+for(const n of [0,5,9]){ame({hread:n});assert(C.start('sannin_ame'),'the book never takes the day away');aend();}
+amego({hread:9});aend();Q.ensure(S);assert.equal(S.quests.resolved[RAIN+'-10'].endingId,'dark');
+ame({hread:4});C.start('sannin_ame');aend();Q.ensure(S);assert(!S.quests.resolved[RAIN+'-10']);
+amego({by:40,rank:'student'});assert.equal(route('ridge').st,'locked');go('cross','carry');until(2);assert.equal(route('behind').st,'locked');aend();
+amego({rank:'kage'});assert(/You carry the title now/.test(C.defs.sannin_ame.intro({rank:5})));aend();
+// 12a. What the book left behind can be felt: each of these is offered to the one who has it and to nobody else.
+const ALL='pepper bless oath balcony napkins natsuo saidisao hisface counted';
+for(const [mem,n,at,rt,pre,ch,word] of [
+ ['breathed',9,0,'beast',[],'breathe',/puts one toe on top of you/],['quarrel',9,0,'cross',['pot'],'salt',/It’s been YEARS/],
+ ['umbrella',9,2,'behind',[],'umbrella',/He always held it too far to the left/],['saidisao',9,3,'behind',['tenback'],'handsup',/said it by himself this time/]]){
+ amego({hread:n,hmem:mem});until(at);for(const x of pre)go(rt,x);assert(word.test(go(rt,ch).text),mem);
+ amego({hread:rt==='behind'&&ch==='handsup'?5:n});until(at);for(const x of pre)go(rt,x);assert(!has(rt,ch),'without '+mem+' it is not offered');}
+amego({hread:9,hmem:'mogidead'});assert(/He did the voice better/.test(go('ridge','pepper').text));amego({hread:9,hmem:'mogifree'});assert(/Thirty-eight/.test(go('ridge','pepper').text));
+amego({hread:9,hmem:'oath'});go('ridge','nod');assert(/little finger/.test(go('ridge','send').text));aend();assert(/seven times/.test(atext()));
+amego({hread:9});aend();assert(/Shizuku breathed out once/.test(atext()));amego({hread:9,hmem:'shizukusafe'});go('ridge','nod');assert(!has('ridge','send'));go('ridge','wind');aend();assert(!/breathed out once/.test(atext()));
+amego({hread:9,hmem:'verse shizukusafe'});go('cross','pot');go('cross','minutes');go('cross','cloth');{const b=him();assert(/for your own people/.test(go('cross','sing').text));assert(him()>b,'he hears the song');}aend();assert(/humming it/.test(atext()));
+amego();go('cross','pot');go('cross','cloth');assert(!C.choices('cross').some(x=>x.id==='sing')||route('cross').st!=='open','nobody without the book knows the song');aend();assert(!/Goro|Kanta|Shizuku|Otsu|Nao/.test(atext()),'nobody is named who was never met');
+amego({hread:9,hmem:ALL});assert(him()>=50);amego({hread:9,hmem:'mogidead letstrap'});assert(him()<=20,'cruelty is not forgotten either');
+ame();S.learned.st_lib_earth_mud_wall=1;start('sannin_ame');assert(/It’s a better wall/.test(go('beast','wall').text));aend();amego();assert(!has('beast','wall'));aend();
+// 12b. He opens the road only to somebody who has kept something of him.
+amego();until(2);go('behind','name');go('behind','away');assert(!has('behind','enough'));aend();
+const openRoad=v=>{amego({hread:9,hmem:ALL+' umbrella kantaout'});go('ridge','pepper');go('ridge','send');until(2);go('behind','umbrella');go('behind','handsup');go('behind','enough',v);};
+openRoad('win');go('behind','askthem');until(7);go('back','proud');assert(/lamp/.test(go('back','lamp').text));assert.equal(aend(),'open');alive();assert(flag('kantaback'));assert(/opens the road/.test(ev('erNewsYear(50)')));
+openRoad('lose');assert.notEqual(aend(),'open');alive();
+// 12c. One of the three can only die if the player wins that fight and then nods. It is Hanzō's hand, and the world knows it.
+for(const [k,id] of [['tsu',TSU],['jir',JIR],['oro',ORO]])for(const how of ['lose','spare','nodded']){
+ amego();until(2);go('behind','tenback');go('behind','away');go('behind','side');go('behind',k,how==='lose'?'lose':'win');if(how!=='lose')go('behind',how);
+ if(how==='nodded'){assert(dead(id));assert.equal(W.getDeath(id).killer,HAN);for(const o of THREE)if(o!==id)assert(!dead(o));}else alive();
+ const e=aend();assert.equal(e==='two',how==='nodded');assert.equal(/One of the three from Konoha has stayed/.test(atext())&&dead(JIR),false);if(how==='nodded')assert(!/calls the Sannin/.test(ev('erNewsYear(50)')));}
+// 12d. Who takes him home, and what he finds there.
+for(const [mem,ch,word] of [['kantacell','cellar',/You’re soaked/],['kantaout','lamp',/moves to the left/],['','nao',/doesn’t forgive him/]]){amego({hread:9,hmem:ALL+' '+mem});go('ridge','pepper');until(7);go('back','before');assert(word.test(go('back',ch).text),ch);aend();}
+amego({hread:9,hmem:ALL+' heitafree'});until(7);go('back','before');assert(!has('back','nao'),'Heita is alive');aend();
+ame();W.recordDeath(YAH,{year:49,cause:'x',killer:'world'});start('sannin_ame');until(7);assert.equal(route('hut').st,'locked');aend();assert(!/three children/.test(atext()));
+// 12e. Afterwards, in Ame.
+const later=()=>Q.allQuests().filter(d=>/^AFT-HAN-/.test(d.id)&&Q.eligibility(d,S).ok).map(d=>d.id).sort().join();
+for(const last of [0,1]){amego({hread:9,hmem:'treaty kantaout pepper saidisao'});aend();S.age=53-S.by;assert.equal(later(),'AFT-HAN-RIVER,AFT-HAN-TEA');playAll('AFT-HAN-TEA',last);playAll('AFT-HAN-RIVER',last);
+ S.age=65-S.by;assert(!W.actorStatus(HAN).available,'he does not outlive his time');W.recordDeath(HAN,{year:63,cause:'x',killer:NAG});assert.equal(later(),'AFT-HAN-WHO');playAll('AFT-HAN-WHO',last);}
+amego();aend();S.age=53-S.by;assert.equal(later(),'AFT-HAN-TEA','without the book nobody knows Kanta');
+life();start();finish();S.age=53-S.by;assert.equal(later(),'','nothing of it in Konoha');
 // 13. Same save, same day.
 life({pal:1});start();const snap=JSON.stringify(S),run=()=>{ev('S=JSON.parse('+JSON.stringify(snap)+')');S=G.state();C.choose('three','letter');C.choose('carts','ears');C.choose('carts','keepit');until(3);C.choose('mist','push');finish();return JSON.stringify([past(),S.ryo,S.health]);};assert.equal(run(),run());
 // 14. Random days on both sides.
 {let i=0;const mems=['','turnipday stoodthere lookrunning vinegar secret holdsstone againstme palmed','voices pumpkin toldthem dansnote mudline'];
  const w=WALK('sannin',o=>life(Object.assign(o,{read:[0,9,9][i++%3],mem:mems[i%3],bond:[0,60,70][i%3],pal:i%2})),['nara','uchiha','senju'],['konoha'],220,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');
- const a=WALK('sannin_ame',o=>ame(o),['uzumaki'],['ame'],80);assert.deepEqual(a.never,[]);
+ let h=0;const hm=['',ALL+' breathed quarrel umbrella verse kantaout pepper','mogidead kantacell oath bless saidisao counted natsuo','shizukusafe saidaloud heitafree breathed umbrella hisface kantaout bless oath napkins'];
+ const a=WALK('sannin_ame',o=>{h++;return ame(Object.assign(o,{hread:[0,9,9,9,5][h%5],hmem:hm[h%4]}));},['uzumaki'],['ame'],200,deeds);for(const e of ['open','two','hill','dark'])assert(a.ends.includes(e),e+' can happen');assert.deepEqual(a.never,[]);
  console.log('Year 50 passed: cart road, home, Hanzō, absent people, last chapter, breakfast, Ame, replay and '+count()+' random days. Endings: '+w.ends.join(', ')+' / '+a.ends.join(', '));}

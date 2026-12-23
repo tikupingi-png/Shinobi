@@ -3924,150 +3924,12 @@
       "requiresQuest": "VQ-IWA-07"
     },
     {
-      "id": "VQ-AME-01",
-      "village": "village_ame",
-      "arcId": "ame_hanzo",
-      "arcTitle": "Hanzō's Reign",
-      "step": 1,
-      "totalSteps": 3,
-      "category": "main",
-      "title": "Iron Rain of the Second War",
-      "region": "ame",
-      "landmark": "Ame Rain Front",
-      "portrait": "char_hanzo_ame",
-      "supportingPortraits": [
-        "char_jiraiya",
-        "char_tsunade_senju",
-        "char_orochimaru"
-      ],
-      "timelines": [
-        "ww2"
-      ],
-      "yearMin": 24,
-      "yearMax": 51,
-      "minAge": 14,
-      "actors": [
-        {
-          "charId": "char_hanzo_ame",
-          "role": "leader",
-          "required": true
-        },
-        {
-          "charId": "char_jiraiya",
-          "role": "antagonist",
-          "required": false
-        }
-      ],
-      "aftermathBranch": "vq_ame_01_aftermath",
-      "fallback": {
-        "onActorDead": "route_aftermath",
-        "onRogue": "archive_rogue_comp",
-        "onEraShift": "archive_era_grace_5y",
-        "compensation": {
-          "qc": 2,
-          "xp": 60
-        }
-      },
-      "premise": "Great Nations turn the Land of Rain into a slaughterhouse. Riding atop his giant salamander Ibuse, Hanzō leads Amegakure's desperate counterattack against Konoha's finest.",
-      "scenes": [
-        {
-          "id": "vq_ame01_s1",
-          "prompt": "Purple venom-fog rolls across the flooded trenches as Hanzō faces three bloodied Konoha prodigies—Jiraiya, Tsunade, and Orochimaru—who refuse to fall.",
-          "choices": [
-            {
-              "id": "hold_rain_trench",
-              "label": "Seal the flooded flank with Water Release and guard Hanzō's blind side during the Sannin clash",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 28
-              },
-              "passText": "Hanzō names the three Leaf survivors the Sannin and spares them—then turns to commend your unyielding nerve in defending Rain's soil.",
-              "failText": "Konoha's summons batter your trench line, yet you hold the dike until the ceasefire horn blows.",
-              "flags": {
-                "ame.hanzo.rain_front_veteran": true
-              },
-              "relDelta": {
-                "char_hanzo_ame": 22,
-                "char_jiraiya": -5
-              },
-              "rewards": {
-                "qc": 6,
-                "xp": 390,
-                "ryo": 500,
-                "rep": 12
-              },
-              "wledger": {
-                "method": "recordEvent",
-                "event": {
-                  "type": "war_operation",
-                  "village": "village_ame",
-                  "region": "ame",
-                  "questId": "VQ-AME-01",
-                  "summary": "Fought beside Hanzō of the Salamander on the Second War Rain Front.",
-                  "severity": 2,
-                  "tags": [
-                    "ame",
-                    "hanzo",
-                    "ww2"
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "vq_ame_01_aftermath",
-          "prompt": "Word reaches you that a key figure tied to \"Iron Rain of the Second War\" has already fallen. Their sealed notes and unfinished duty now rest in your hands at Ame Rain Front.",
-          "choices": [
-            {
-              "id": "honor_legacy",
-              "label": "Recover their field notes and carry the duty forward",
-              "check": {
-                "stat": "intelligence",
-                "dc": 22
-              },
-              "passText": "You piece together their final orders and preserve their legacy for the village archives.",
-              "failText": "Though much was lost with their passing, you salvage enough to keep the mission from dying in vain.",
-              "flags": {
-                "aftermath.vq-ame-01": true
-              },
-              "rewards": {
-                "qc": 3,
-                "xp": 180,
-                "ryo": 220,
-                "rep": 4
-              },
-              "wledger": {
-                "method": "recordEvent",
-                "event": {
-                  "type": "quest_aftermath",
-                  "village": "village_ame",
-                  "region": "ame",
-                  "questId": "VQ-AME-01",
-                  "summary": "Preserved the legacy of Iron Rain of the Second War after a key figure fell.",
-                  "severity": 1,
-                  "tags": [
-                    "village_ame",
-                    "ame_hanzo",
-                    "aftermath"
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "minLevel": 14,
-      "requiresLoyal": true,
-      "nextQuestId": "VQ-AME-02"
-    },
-    {
       "id": "VQ-AME-02",
       "village": "village_ame",
       "arcId": "ame_hanzo",
       "arcTitle": "Hanzō's Reign",
-      "step": 2,
-      "totalSteps": 3,
+      "step": 1,
+      "totalSteps": 2,
       "category": "character_arc",
       "title": "Mask of the Salamander",
       "region": "ame",
@@ -4188,16 +4050,15 @@
       ],
       "minLevel": 15,
       "requiresLoyal": true,
-      "nextQuestId": "VQ-AME-03",
-      "requiresQuest": "VQ-AME-01"
+      "nextQuestId": "VQ-AME-03"
     },
     {
       "id": "VQ-AME-03",
       "village": "village_ame",
       "arcId": "ame_hanzo",
       "arcTitle": "Hanzō's Reign",
-      "step": 3,
-      "totalSteps": 3,
+      "step": 2,
+      "totalSteps": 2,
       "category": "character_arc",
       "title": "Purge of the Paranoia Towers",
       "region": "ame",

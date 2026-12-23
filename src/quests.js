@@ -79,7 +79,7 @@
     q.claimedRewards.shisuiLeftEye=true;
   }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-itachi_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-hanzo_ame-10':['sannin_ame',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-itachi_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha'];
@@ -507,7 +507,7 @@
     if(s.crisis?.active)return 'Finish the historical event first.';
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
-    if(d.written.homeOnly&&x.away)return 'This story takes place in Konoha.';
+    if(d.written.homeOnly&&x.away)return 'This story takes place in '+vname(d.written.home).replace(/gakure$/,'')+'.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
       if(d.epilogue&&!x.event&&curYear(s)===61&&!s.arc?.done?.[d.written.finale])return 'Finish the historical event first.';
@@ -716,7 +716,6 @@
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
     if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
-    if((def.id==='VQ-AME-01'||def.arcId==='canon-hanzo_ame'&&def.step>5)&&s.crisis?.past?.sannin_ame)return 'You were there yourself. That day has already been told.';
     const n=actorInfo(who,s);
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
@@ -764,7 +763,6 @@
       if(def.storyActor==='char_obito_uchiha'&&def.step===1&&!n.teammate&&s.team?.sensei?.id!=='char_minato_namikaze'){
         sc={...sc,prompt:'The Hokage opens the dispatch. “You know the squad. They need someone they trust on the withdrawal route. Will you go?” '+sc.prompt,choices:[{id:'dispatch',label:'Accept reinforcement orders',flags:{kannabiDispatch:true},nextScene:'route',passText:'The mission office registers you with the support unit.'}]};
       }
-      if(def.storyActor==='char_hanzo_ame'&&def.step===10&&s.arc?.f?.beatHanzo)sc={...sc,prompt:'The report names a fourth survivor. The account of three lone shinobi no longer fits what happened.'};
       const intro=f?'Your '+f.role+' asks for a private word. ':n.teammate?'Your squad already knows the signal. ':n.classmate?'You remember this drill from the Academy. ':n.bond>=50?'Your friend waves you past the guard. ':'';
       sc={...sc,prompt:intro+sc.prompt};
       if(def.step===10){

@@ -1,763 +1,2294 @@
 {
-  "book": [
-    {
-      "key": "canon-hanzo_ame",
-      "actorId": "char_hanzo_ame",
-      "era": "ww2",
-      "village": "village_ame",
-      "from": 49,
-      "to": 50,
-      "name": "Hanzō of the Salamander",
-      "role": "Rain commander",
-      "place": "Rain frontier",
-      "title": "Three Left Standing",
-      "principle": "Keep the fighting outside the city.",
-      "chapters": [
-        [
-          "Rain Country",
-          "The Second War has reached the road to Amegakure. From the ranks you see the front of the column stop.",
-          "Move up to see why",
-          "Wait for the front rank’s signal",
-          "A single masked figure holds the road.",
-          "The signal comes back. Hanzō is ahead."
-        ],
-        [
-          "The Salamander",
-          "The name moves down the line faster than the order to halt. The fighters beside you start to pull back.",
-          "Hold your position",
-          "Fall back with the line",
-          "You have a clear view of Hanzō.",
-          "You can see how far his presence has pushed the line back."
-        ],
-        [
-          "The Poison Line",
-          "A haze spreads across the Rain-country road. Hanzō has closed the approach without crossing it.",
-          "Signal the edge of the poison",
-          "Watch the ground Hanzō leaves clear",
-          "The next rank stops short of the haze.",
-          "You spot a narrow strip where the rain still falls clear."
-        ],
-        [
-          "A Road Held",
-          "The advance breaks against Hanzō again. Through the rain you can see fighters stranded ahead of the line.",
-          "Cover their withdrawal",
-          "Call them toward the clear ground",
-          "The last pair retreats under cover.",
-          "The fighters rejoin the ranks through the gap."
-        ],
-        [
-          "The Price of Ground",
-          "The front settles where it began. Someone asks how many troops it took to hold the road.",
-          "Tell them one man stopped the advance",
-          "Describe how the poison divided the line",
-          "Nobody laughs when you say his name.",
-          "The next rank opens its formation."
-        ],
-        [
-          "Three in the Rain",
-          "At the next clash, three young Leaf fighters hold their ground as the ranks give way. Hanzō turns toward them.",
-          "Keep the three in sight",
-          "Watch Hanzō’s hands",
-          "They close the gaps between them.",
-          "His attention has shifted entirely to the three."
-        ],
-        [
-          "Alone at the Front",
-          "The gap widens until nobody else stands within reach of the three. Hanzō blocks the road behind them.",
-          "Move to the edge of the ranks",
-          "Stay where the wounded can see you",
-          "You are close enough to hear the clash.",
-          "You call out that all three are still standing."
-        ],
-        [
-          "The Opening",
-          "For an instant Hanzō gives ground. The three could break away. Instead they turn together.",
-          "Signal a path back",
-          "Keep the line from rushing forward",
-          "They see the opening and choose to stay.",
-          "The ranks hold as the three face him again."
-        ],
-        [
-          "The Last Exchange",
-          "The clash ends. Hanzō stands over the three survivors. The rain is loud enough to drown out an order.",
-          "Listen for his verdict",
-          "Watch the three for a signal",
-          "You hear Hanzō address them directly.",
-          "All three look up as Hanzō lowers his weapon."
-        ],
-        [
-          "The Name That Stayed",
-          "Hanzō spares the three and names them the Sannin. Behind you, the ranks ask what happened on the road.",
-          "Repeat the title exactly",
-          "Tell them first that all three survived",
-          "The name Sannin passes from rank to rank.",
-          "A shout of relief rises before anyone asks what Hanzō called them."
+ "book": [
+  {
+   "theme": "A man asks everybody their name, so that he can shout who it’s coming at. One day he stops asking.",
+   "bond": "From the one whose foot was stuck to the only one who’s still standing there.",
+   "beats": "A sneeze, a sulking salamander, a mask in size small, a dinner that nobody dares to eat, a song for thirty, a basket of oranges, eleven bread rolls, a barn on a Tuesday, an old joke before sunrise, a road.",
+   "key": "canon-hanzo_ame",
+   "actorId": "char_hanzo_ame",
+   "era": "ww2",
+   "village": "village_ame",
+   "from": 36,
+   "name": "Hanzō of the Salamander",
+   "role": "Leader of Amegakure",
+   "title": "One Step Behind",
+   "place": "Amegakure",
+   "principle": "What’s left of somebody when nobody contradicts him any more?",
+   "to": 50,
+   "minAge": 6,
+   "years": [
+    36,
+    37,
+    38,
+    40,
+    42,
+    45,
+    46,
+    47,
+    48,
+    50
+   ],
+   "ends": [
+    44,
+    44,
+    44,
+    45,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+   ],
+   "eventId": "sannin_ame",
+   "chapters": [
+    [
+     "The Man Who Mustn’t Sneeze",
+     "The spice market",
+     "It’s eleven in the morning, and two hundred people have just gone home."
+    ],
+    [
+     "It Won’t Come Out of the Drinking Water",
+     "The reservoir",
+     "Something as big as a temple is sulking, and nobody knows why."
+    ],
+    [
+     "Size Small",
+     "A tidy house by the canal",
+     "He’s hanging outside your window. “Can you climb?” he asks."
+    ],
+    [
+     "Nobody’s Touched the Soup",
+     "The long table in the tower",
+     "Three countries, eleven courses, and a host with a mask on."
+    ],
+    [
+     "Thirty on One Rope",
+     "The old cart road at night",
+     "If you can’t see the way, you’ll have to sing it."
+    ],
+    [
+     "Oranges",
+     "The drovers’ crossing",
+     "Somebody’s kept his promise and brought you something."
+    ],
+    [
+     "Eleven Bread Rolls",
+     "Hanzō’s kitchen, two in the morning",
+     "He’s looking for the one who told. You already know who it was."
+    ],
+    [
+     "What Kanta Does on Tuesdays",
+     "A bush behind the third dyke",
+     "You’re not very well hidden. One of you is clicking."
+    ],
+    [
+     "The Pepper Story",
+     "The room behind nine doors",
+     "You’ve got until sunrise to make him laugh."
+    ],
+    [
+     "Who’s Walking Through Our Rain",
+     "The ridge over the cart road",
+     "Ten steps in front of you stands a man you used to know."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_market",
+      "prompt": "The spice market of Amegakure is empty, at eleven in the morning.\n\nA minute ago there were two hundred people here. Then somebody shouted “HIS NOSE!”, and now there are two hundred hats rolling about in the rain.\n\nYou’re still here, because your foot’s stuck in a drain.\n\nOn the other side of the pepper stall stands a man with a mask over his mouth and nose. He’s holding quite still, with one finger in the air. One step behind him stands another man, who’s holding an umbrella over him and has shut his eyes.\n\n“Nobody move,” says the one with the umbrella. {hello}",
+      "choices": [
+       {
+        "id": "market_1",
+        "label": "“What happens if he sneezes?”",
+        "passText": "“Do you remember the fishmonger’s dog?” asks the man with the umbrella. “What dog?” you ask. “Exactly,” he says.",
+        "bond": 5,
+        "nextScene": "plum"
+       },
+       {
+        "id": "market_2",
+        "label": "“I’d love to run. My foot’s stuck.”",
+        "passText": "The man in the mask opens one eye. “That,” he says, very carefully, through his nose, “is the most honest reason anybody’s ever given me for staying.”",
+        "bond": 7,
+        "nextScene": "plum",
+        "keep": [
+         "drain"
         ]
+       },
+       {
+        "id": "market_3",
+        "label": "Put your finger in the air as well.",
+        "passText": "Nobody knows what it’s good for. But he looks at your finger, and then at his own, and something behind the mask goes click. You find out later that this is what it sounds like when he’s amused.",
+        "bond": 6,
+        "nextScene": "plum",
+        "keep": [
+         "finger"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plum",
+      "prompt": "“I’m Kanta,” says the man with the umbrella. “I hold the umbrella. That’s Hanzō. He’s got a sac inside him, here, about as big as a plum. It comes from a black salamander. When he breathes, the mask keeps it in.” He looks at the straps. “When he sneezes, the mask MOSTLY keeps it in.”\n\nThe finger is trembling.\n\n“The river,” says Kanta. “In the river it only bothers the carp. It’s four streets.”\n\n“I’ve got two,” says Hanzō.",
+      "choices": [
+       {
+        "id": "plum_1",
+        "label": "Pull your foot out and run ahead. “CLEAR THE STREET!”",
+        "passText": "Your shoe stays in the drain. You’ve got one shoe and a very loud voice, and behind you comes Hanzō of the Salamander at a brisk walk, with his finger in the air. Shutters bang. A cat climbs up a priest.",
+        "bond": 7,
+        "nextScene": "wedding",
+        "keep": [
+         "ranahead"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 12
+        },
+        "failText": "The drain lets go of your foot much too suddenly. You land in the pepper. Now there are two of you.",
+        "failScene": "both"
+       },
+       {
+        "id": "plum_2",
+        "label": "Lean across the stall and hold his nose.",
+        "passText": "You’ve got hold of the nose of the most dangerous man in the country, through the mask, with two fingers. It gets extremely quiet. “Hm,” he says. It sounds like a duck. “It’s helping.” So the three of you set off like that, sideways, like an animal with six legs that’s been put together wrong.",
+        "bond": 9,
+        "nextScene": "wedding",
+        "keep": [
+         "nose"
+        ]
+       },
+       {
+        "id": "plum_3",
+        "label": "Tell him something boring. Quickly.",
+        "passText": "You tell him about your aunt’s curtains. All of them. By the second street his finger has stopped trembling. “Go on,” he says. “This is dreadful. What colour was the lining?”",
+        "bond": 7,
+        "nextScene": "wedding",
+        "keep": [
+         "curtains"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "both",
+      "prompt": "Your eyes are streaming. Your nose is the size of a tomato. You’ve put one finger in the air, and so has he.\n\nYou look at each other.\n\n“Don’t,” says Hanzō. “If you go, I’ll go.”",
+      "choices": [
+       {
+        "id": "both_1",
+        "label": "Hold your breath. Look at him. Walk.",
+        "passText": "You walk through Amegakure side by side, with one finger up each, not taking your eyes off each other, like two people carrying a very large sheet of glass. Kanta walks behind you both. He’s begun to pray.",
+        "bond": 10,
+        "nextScene": "wedding",
+        "keep": [
+         "twofingers"
+        ]
+       },
+       {
+        "id": "both_2",
+        "label": "Sneeze.",
+        "passText": "You sneeze so hard that your hat comes off. He shuts his eyes. You see it go up his nose, and wait there, and think about it, and go down again. “Bless you,” says Hanzō of the Salamander, quite hoarse. “That was the bravest thing I’ve ever done.”",
+        "bond": 10,
+        "nextScene": "wedding",
+        "keep": [
+         "yousneezed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wedding",
+      "prompt": "The third street is full. It’s a wedding: sixty guests, a flute, and a bride with a hat as big as a table.\n\nThey see the finger. Everybody in Ame knows the finger.\n\nNobody can get out. There’s a wall on the left and a wall on the right, and the musicians are standing in the only gate.",
+      "choices": [
+       {
+        "id": "wedding_1",
+        "label": "“EVERYBODY DOWN! HATS OVER YOUR FACES!”",
+        "passText": "Sixty people lie down in the mud in their best clothes. He climbs over them with long legs. “I’m so sorry,” he says through his nose at every step. “Congratulations. I’m so sorry. Congratulations.”",
+        "bond": 7,
+        "nextScene": "river",
+        "keep": [
+         "hats"
+        ]
+       },
+       {
+        "id": "wedding_2",
+        "label": "Pick up the bride and carry her in front. People make way for a bride.",
+        "passText": "She weighs about as much as a wet cat, and she’s in a splendid mood. “MAKE WAY!” she shouts from your arms, and points with her bouquet. “MAKE WAY FOR THE NOSE!” The crowd opens like a zip that somebody’s pulled in a hurry.",
+        "bond": 9,
+        "nextScene": "river",
+        "keep": [
+         "bride"
+        ]
+       },
+       {
+        "id": "wedding_3",
+        "label": "Send him over the roofs.",
+        "passText": "“I could have thought of that,” says Hanzō, and is gone, straight up the wall. You see him running along the ridge with his finger in the air, against the sky. Kanta’s running along below, holding the umbrella as high as he can. “It’s the principle,” he pants.",
+        "bond": 7,
+        "nextScene": "river",
+        "keep": [
+         "roofs"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "river",
+      "prompt": "At the river he walks in up to his chest. He turns his back on you. He looks round to make sure you can’t see his face. Then he undoes one strap and puts his head under water.\n\nIt isn’t loud. It goes “tss”, like a candle.\n\nAfter a while a carp comes up, with an expression of mild surprise. Then another one. In the end there are thirty-eight.\n\n“A small one,” says Kanta.",
+      "choices": [
+       {
+        "id": "river_1",
+        "label": "“Bless you!”",
+        "passText": "He’s already done up the strap. He turns round, dripping, and looks at you for a long time. “What does one say to that?” he asks Kanta in a low voice. “Thank you,” Kanta whispers. “Thank you,” says Hanzō. Kanta tells you later that nobody’s ever been close enough to say it.",
+        "bond": 11,
+        "nextScene": "six",
+        "keep": [
+         "bless"
+        ]
+       },
+       {
+        "id": "river_2",
+        "label": "Laugh.",
+        "passText": "You can’t help it. It’s the carp. Kanta starts too. Hanzō stands in the river, up to his chest, and looks at you both severely, and then the mask starts clicking, click, click, click, and he has to hold on to a post.",
+        "bond": 10,
+        "nextScene": "six",
+        "keep": [
+         "laughed"
+        ]
+       },
+       {
+        "id": "river_3",
+        "label": "“Can one eat those?”",
+        "passText": "“Once,” says Hanzō.",
+        "bond": 8,
+        "nextScene": "six",
+        "keep": [
+         "carp"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "six",
+      "prompt": "He sits down on the bank and wrings out his cloak. The rain runs down his mask.\n\n“I was six,” he says. “There was a salamander lying dead behind our house, and a clever man who thought it would be a pity to waste it. Afterwards they gave me rules. Don’t cry. Don’t bleed. Don’t sneeze.” He tips a small fish out of his boot. “It’s good advice. Everybody ought to try it.”\n\nKanta’s holding the umbrella over him. The man has just been standing in a river.",
+      "choices": [
+       {
+        "id": "six_1",
+        "label": "“And when you had to cry?”",
+        "passText": "“I went outside,” says Hanzō. “It always rains here. Nobody can tell.” He says it as if it were a trick with a coin. Kanta moves the umbrella a little bit to the left, although there’s nothing on the left.",
+        "bond": 10,
+        "nextScene": "name",
+        "keep": [
+         "outside"
+        ]
+       },
+       {
+        "id": "six_2",
+        "label": "“What would you do if you could breathe in, just once?”",
+        "passText": "He doesn’t have to think about it. “I’d stand outside the baker’s,” he says. “At five in the morning. With my mouth open. Like an idiot.”",
+        "bond": 10,
+        "nextScene": "name",
+        "keep": [
+         "baker1"
+        ]
+       },
+       {
+        "id": "six_3",
+        "label": "“Who was the clever man?”",
+        "passText": "“He’s still alive,” says Hanzō. “He sends me a card every New Year. He’s very proud of me.” Kanta’s looking at the river. You don’t ask any more.",
+        "bond": 8,
+        "nextScene": "name",
+        "keep": [
+         "cleverman"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "name",
+      "prompt": "“What’s your name?” asks Hanzō. {asked}\n\n“He asks everybody,” says Kanta. “He knows four thousand.”\n\n“If something’s coming down the street,” says Hanzō, “I’d like to be able to shout who it’s coming at.” He gets up. He’s holding something out to you. It’s your shoe. You’ve no idea when he fetched it.\n\n“I came to buy pepper,” he says. “Kanta says that my cooking’s dull.”",
+      "choices": [
+       {
+        "id": "name_1",
+        "label": "Give him the paper bag. You’ve been holding it the whole time.",
+        "passText": "He opens it. He looks inside. He shuts it again very quickly. “You keep it,” says Hanzō. “As a precaution.” Whenever anybody in Ame tells the story from now on, you’re in it, with one shoe.",
+        "bond": 9,
+        "keep": [
+         "pepperbag",
+         "pepper"
+        ]
+       },
+       {
+        "id": "name_2",
+        "label": "“You could simply have sent Kanta.”",
+        "passText": "“Then I’d never have found out who doesn’t run away,” he says. You point out again that your foot was stuck. “I know,” says Hanzō. “Stick to that version. I prefer it.” He goes. The umbrella goes with him, one step behind.",
+        "bond": 9,
+        "keep": [
+         "version",
+         "pepper"
+        ]
+       },
+       {
+        "id": "name_3",
+        "label": "Tell him your name. Then ask for his.",
+        "passText": "It takes him a moment. “Hanzō,” he says. “But everybody knows that.” “I’m asking all the same,” you say. The mask clicks. “Hanzō,” he says again, a bit more slowly, as if he’d found it in a pocket. “Pleased to meet you.”",
+        "bond": 10,
+        "keep": [
+         "askedname",
+         "pepper"
+        ]
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_newt",
+      "prompt": "“It tastes of NEWT!” shouts Goro the baker.\n\n“It’s a salamander,” says Hanzō.\n\n“Then it tastes of SALAMANDER!”\n\nGoro’s broad, he’s got flour up to his eyebrows, and he’s the only person in Ame who shouts at Hanzō. He does it on Thursdays as a rule. Today’s an exception.\n\nYou’re standing by the reservoir with half the village and a lot of empty buckets. Something’s lying in the drinking water. It’s as big as a temple. Only its eyes are sticking out. It’s called Ibuse, it belongs to Hanzō, and it’s been sulking for nine days.\n\n“I’m open to suggestions,” says Hanzō. “We’ve tried a sheep, a gong and a brass band. The band was Kanta’s idea.”",
+      "choices": [
+       {
+        "id": "newt_1",
+        "label": "Watch what it’s looking at.",
+        "passText": "It isn’t looking at anybody. It’s got its eyes on the reeds at the far end, and every time someone gets near them, the water rises by a hand. There’s something in there that it doesn’t want you to see.",
+        "bond": 7,
+        "nextScene": "reeds",
+        "keep": [
+         "watched"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 14
+        },
+        "failText": "You go right down to the edge to see better. That’s a mistake. Something closes over your collar, very gently, from behind.",
+        "failScene": "carried"
+       },
+       {
+        "id": "newt_2",
+        "label": "Climb up on it and ask.",
+        "passText": "You get as far as the neck. Then the neck bends round. Two enormous yellow eyes look at you, first the one, then the other. Then you’re hanging in the air by your collar.",
+        "bond": 8,
+        "nextScene": "carried",
+        "keep": [
+         "climbed"
+        ]
+       },
+       {
+        "id": "newt_3",
+        "label": "Taste the water.",
+        "passText": "“Newt,” you say. “THANK YOU!” shouts Goro. While everybody’s arguing about whether that’s an expert opinion, a tongue as long as a rowing boat comes out of the reservoir and takes you along.",
+        "bond": 7,
+        "nextScene": "carried",
+        "keep": [
+         "newt"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "carried",
+      "prompt": "It’s carrying you across the reservoir the way a cat carries a kitten. It isn’t biting. It’s only a bit damp.\n\n“DON’T KICK!” Hanzō calls from the bank. “IT DOESN’T LIKE THAT!”\n\n“Has it eaten people before?” you shout.\n\nThere’s a pause. It’s longer than you’d like. “NOT IN THE SPRING,” he shouts back.",
+      "choices": [
+       {
+        "id": "carried_1",
+        "label": "Hang quite still, like a kitten.",
+        "passText": "It puts you down in the reeds. It turns you round with its nose, twice. It pushes some hay over you. You’ve been tidied away.",
+        "bond": 8,
+        "nextScene": "reeds",
+        "keep": [
+         "kitten"
+        ]
+       },
+       {
+        "id": "carried_2",
+        "label": "Stroke its chin.",
+        "passText": "It’s like stroking a wet boat. Something inside it starts to hum, so low that you can feel it in your teeth. On the bank Goro’s buckets are dancing.",
+        "bond": 9,
+        "nextScene": "reeds",
+        "keep": [
+         "chin"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "reeds",
+      "prompt": "In the reeds there’s a nest.\n\nIt’s as big as a threshing floor, made out of hay, a washing line, half a fence and a brass band’s tuba. In it are sitting two goats, a goose, and a small boy with a pudding-basin haircut.\n\n“I’m Mogi,” says the boy. “I’ve been here since yesterday. It’s MARVELLOUS.”\n\nRight in the middle, spread out neatly, lies Hanzō’s second-best cloak.\n\nThere’s a splash. He’s waded across. He sees the cloak, and he stops.\n\n“Ah,” says Hanzō. “It’s spring.”",
+      "choices": [
+       {
+        "id": "reeds_1",
+        "label": "“Is that a nest? Is it having a baby?”",
+        "passText": "“No,” says Hanzō. “It’s worse.” He looks round to see who else can hear him. There’s only you, Mogi and the goose.",
+        "bond": 7,
+        "nextScene": "mother"
+       },
+       {
+        "id": "reeds_2",
+        "label": "“That’s your cloak.”",
+        "passText": "“I’ve been looking for that since autumn,” he says. He doesn’t pick it up. He strokes a crease out of it, and leaves his hand there.",
+        "bond": 8,
+        "nextScene": "mother",
+        "keep": [
+         "cloak"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mother",
+      "prompt": "He sits down on the edge of the nest. It takes him three attempts to begin.\n\n“What I’ve got inside me,” says Hanzō, “didn’t belong to nobody. She was a black salamander. She had an egg.” The big yellow eye has come up out of the water, right beside him. “When I was seven, something climbed in at my window. It was as long as my arm. It lay down on my chest and went to sleep. I smell of her, you see. I’ve always smelled of her. It thinks …”\n\nHe can’t say it.\n\n“It thinks you’re its MUM!” shouts Mogi.\n\nYou can hear it echoing across the water. Mum. Mum. Mum. On the bank, half the village has gone very quiet.",
+      "choices": [
+       {
+        "id": "mother_1",
+        "label": "Don’t laugh. Whatever happens, don’t laugh.",
+        "passText": "You bite your sleeve. You think of funerals. Hanzō of the Salamander is looking at you closely. “You’re turning purple,” he says. “Thank you. I’ll remember that.”",
+        "bond": 10,
+        "nextScene": "call",
+        "keep": [
+         "straightface"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 14
+        },
+        "failText": "It gets out through your nose. Then Mogi starts, and the goose. Hanzō waits until you’ve all finished, with great dignity, in a nest. “It isn’t FUNNY,” he says, and the mask goes click, click, click."
+       },
+       {
+        "id": "mother_2",
+        "label": "“And you? What do you think it is?”",
+        "passText": "He scratches the thing behind the eye. It pushes its head against him, and he slides a yard through the mud. “I think that we both got a rotten bargain,” says Hanzō, “and made the best of it.”",
+        "bond": 11,
+        "nextScene": "call",
+        "keep": [
+         "bargain"
+        ]
+       },
+       {
+        "id": "mother_3",
+        "label": "“Then why’s it sulking?”",
+        "passText": "“Because I’ve been at the border since autumn,” he says. “I sent word. I don’t think that it can read.”",
+        "bond": 8,
+        "nextScene": "call",
+        "keep": [
+         "border"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "call",
+      "prompt": "Ibuse opens its mouth. The sound that comes out is so low that it makes rings on the water. It stops, and listens. Then it does it again.\n\n“That’s been going on for nine nights,” says Hanzō. “It’s calling. One’s supposed to answer. I don’t know how.” He turns his blade round in his hands. “Mine was told not to hold me. After the business with the salamander. It was safer.”\n\nHe says it exactly the way he said that it was spring.",
+      "choices": [
+       {
+        "id": "call_1",
+        "label": "“Lie down beside it.”",
+        "passText": "“In front of everybody?” “It’s getting dark,” you say. He looks at the reeds, the goats and the hay. He takes off his sword. You’d never seen him without it. He looks smaller, and a good deal more comfortable.",
+        "bond": 11,
+        "nextScene": "night",
+        "keep": [
+         "liedown"
+        ]
+       },
+       {
+        "id": "call_2",
+        "label": "“Hum. As low as you can.”",
+        "passText": "He hums. It’s a terrible noise. It sounds like a cart going over a bridge. The salamander lifts its head out of the water, streaming, and answers, and the windows all over the village hum along with them.",
+        "bond": 10,
+        "nextScene": "night",
+        "keep": [
+         "hummed"
+        ]
+       },
+       {
+        "id": "call_3",
+        "label": "“Tell it where you’ve been.”",
+        "passText": "So he tells it. He tells it about the border, about mud, about a man in Iwa who sneezed in the middle of a parley and what he, Hanzō, had felt about that. It listens with its whole face. It’s the longest speech that you ever hear him make.",
+        "bond": 10,
+        "nextScene": "night",
+        "keep": [
+         "toldit"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "night",
+      "prompt": "Later it’s dark. He’s lying against that wet black side with the cloak over him. Mogi’s asleep on the goose.\n\n“Somebody’s got to stay awake,” murmurs Hanzō. “It breathes out for nine heartbeats. That’s when it’s poison. Then it breathes in. If you breathe the other way round from it, nothing can happen to you.” He yawns behind the mask. “I learned that before I could read.”",
+      "choices": [
+       {
+        "id": "night_1",
+        "label": "Breathe with it. All night long.",
+        "passText": "Out, nine heartbeats. In. When it breathes out, you hold still, and when it breathes in, so do you. After an hour you don’t have to count any more. After two you can feel its heart, slow as footsteps on a stair. Towards morning it puts one toe on top of you, so that you won’t get cold.",
+        "bond": 12,
+        "nextScene": "morning",
+        "keep": [
+         "breathed"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 16
+        },
+        "miss": [
+         "licked"
+        ],
+        "failText": "You count to nine a hundred times, and then you wake up because somebody’s licking you from your knees to your hair. You’re alive. You’re also stuck to the hay. “It’s decided that you’re one of us,” says Hanzō. “My condolences.”"
+       },
+       {
+        "id": "night_2",
+        "label": "Keep Kanta company on the bank.",
+        "passText": "He’s still standing there with the umbrella, facing the reeds. “He doesn’t need it tonight,” you say. “I know,” says Kanta. “But if he looks round and there’s nobody there, he’ll think he’s imagined me.” You bring him a crate to sit on. He goes on standing.",
+        "bond": 9,
+        "nextScene": "morning",
+        "keep": [
+         "kantabank"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "morning",
+      "prompt": "In the morning the water’s clear. Goro comes with a loaf under his arm, still steaming. He puts it down in front of the salamander. “I may have been a bit loud,” he tells it.\n\n“It’s too salty,” says Hanzō.\n\n“HOW WOULD YOU KNOW?” shouts Goro. “You never eat when anyone’s looking! You could be feeding it to the DUCKS!”\n\n“The ducks think that it’s too salty.”\n\nIt goes on for a quarter of an hour. You’ve never seen two people enjoy themselves so much. At the end Hanzō puts what’s left of the loaf inside his cloak, very carefully, with the crust outwards.",
+      "choices": [
+       {
+        "id": "morning_1",
+        "label": "“Why do you let him shout at you?”",
+        "passText": "“Because he was right about the water,” says Hanzō. He watches Goro stamp off along the dyke. “Everybody else said that it was delicious.” Then he says: “If he ever stops, one of us is ill.”",
+        "bond": 11,
+        "keep": [
+         "quarrel"
+        ]
+       },
+       {
+        "id": "morning_2",
+        "label": "Take Mogi home. He’s going to tell EVERYBODY.",
+        "passText": "“Should I tell him not to?” you ask. Hanzō thinks about it. “No,” he says. “A country whose biggest monster has got a mother sleeps better.” By lunchtime, it’s got as far as the harbour. By evening somebody’s painted it on a wall, with an apron on.",
+        "bond": 10,
+        "keep": [
+         "mogihome"
+        ]
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_climb",
+      "prompt": "Somebody’s knocking on your shutter. It’s two in the morning. You live on the third floor.\n\n“Good evening,” says Hanzō of the Salamander. He’s hanging outside by one hand. Kanta’s hanging beside him, with the umbrella between his teeth.\n\n“Good evening,” you say.\n\n“Can you climb?”\n\nBetween two words the mask clicks. It’s never done that so fast before.\n\n“Doctor Renzō has ordered a mask,” says Hanzō. “From the coppersmith. I’ve GOT a mask.” Click. “He’s ordered it in small.”",
+      "choices": [
+       {
+        "id": "climb_1",
+        "label": "“I’ll get my shoes.”",
+        "passText": "“Both of them, this time,” says Hanzō. It’s a joke. His voice hasn’t noticed.",
+        "bond": 7,
+        "nextScene": "roof",
+        "keep": [
+         "bothshoes"
+        ]
+       },
+       {
+        "id": "climb_2",
+        "label": "“What are you going to do to him?”",
+        "passText": "He doesn’t say anything for a while. The rain’s running off his elbow. “I was hoping that you’d come along,” says Hanzō, “so that it doesn’t turn out to be what I’m thinking.”",
+        "bond": 10,
+        "nextScene": "roof",
+        "keep": [
+         "comealong"
+        ]
+       },
+       {
+        "id": "climb_3",
+        "label": "“Who’s Doctor Renzō?”",
+        "passText": "{renzo}",
+        "bond": 7,
+        "nextScene": "roof"
+       }
+      ]
+     },
+     {
+      "id": "roof",
+      "prompt": "It’s a very tidy house by the canal. You’re lying on the roof, side by side, looking down through a skylight.\n\nOn the left there’s a study. An old man with white hair and clean hands is writing something, and humming.\n\nOn the right there’s a room made of glass. In it there’s a stool, and on the stool sits a small girl. She’s sitting terribly straight. She’s got both hands pressed over her mouth. Beside her stands a goldfish bowl, and the goldfish is floating the wrong way up.\n\nYou feel Hanzō stop breathing beside you.\n\n“I had that stool,” he says.",
+      "choices": [
+       {
+        "id": "roof_1",
+        "label": "Go down to the girl.",
+        "passText": "You take the drainpipe. When you look round, he’s right behind you. He could have gone to the left. You saw him look to the left.",
+        "bond": 10,
+        "nextScene": "girl",
+        "keep": [
+         "girlfirst"
+        ]
+       },
+       {
+        "id": "roof_2",
+        "label": "Go down to the doctor.",
+        "passText": "He goes through the skylight without breaking anything, and lands on the desk, in the middle of the page. It doesn’t make a sound. That’s what frightens you.",
+        "bond": 7,
+        "nextScene": "doctor",
+        "keep": [
+         "doctorfirst"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "girl",
+      "prompt": "“Don’t come in,” says the girl from behind her hands. “I’m not allowed to cry, and I think that I’m going to.”\n\nHanzō sits down on the floor outside, with his back against the glass, so that he isn’t looking at her.\n\n“I’m not allowed to either,” he says. “How do you do it?”\n\nIt’s quiet. “I count the tiles,” she says.\n\n“How many are there?”\n\n“Sixty-four.”\n\n“That’s never enough,” says Hanzō. She thinks about that. One can see that nobody’s ever admitted it to her before.",
+      "choices": [
+       {
+        "id": "girl_1",
+        "label": "Fetch the biggest bucket of water you can find.",
+        "passText": "He shows her through the glass: head in, eyes shut, and then as loud as you like. “The water doesn’t mind,” says Hanzō. “I’ve asked it.” She puts her head in. The whole bucket shakes. It takes a long time. When she comes up again she’s got her hair in her eyes and she’s taking the deepest breath in the world.",
+        "bond": 12,
+        "nextScene": "after",
+        "keep": [
+         "bucket"
+        ]
+       },
+       {
+        "id": "girl_2",
+        "label": "Tell her about the pepper, the finger and the thirty-eight carp.",
+        "passText": "She holds her mouth shut with both hands. Her shoulders are shaking. The glass steams up. “With a BRIDE?” she squeaks. “Sixty people in the mud,” says Hanzō gloomily. “I apologised to every single one.” She has to put her head in the washbasin, she’s laughing so much. She didn’t know that one could do that in there.",
+        "bond": 12,
+        "nextScene": "after",
+        "keep": [
+         "toldpepper"
+        ]
+       },
+       {
+        "id": "girl_3",
+        "label": "Hold your breath, go in and take her hand.",
+        "passText": "Nobody’s touched her for four weeks. She looks at your hand as if it were an animal that might run away. You hold on until there are drums in your ears, and then a little bit longer. Outside, Hanzō has turned round after all. He’s got one hand flat against the glass.",
+        "bond": 14,
+        "nextScene": "after",
+        "keep": [
+         "tookhand"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 16
+        },
+        "failText": "You get as far as the hand. Then you’ve got to breathe. Your lips go numb and the floor comes up, and somebody pulls you out by the feet. “He held my HAND,” the girl tells Hanzō, thunderstruck. “She held mine,” you say with a thick tongue. “It was worth it.”"
+       }
+      ]
+     },
+     {
+      "id": "doctor",
+      "prompt": "“Hanzō!” says Doctor Renzō. He’s really pleased. “You’ve got mud on my notes. Have you seen her? The scar’s half the size of yours. I’ve learned such a lot from you.”\n\n“Did you ask her?” says Hanzō.\n\n“Did I ask YOU?” says the old man kindly. “And look what’s become of you. One like you holds the border. Think what four could do.”\n\nClick. Click. Hanzō has raised his hand to the strap of his mask. He’s undoing it, quite slowly.\n\nThere’s no rain in this room, and no wind. The window’s shut.",
+      "choices": [
+       {
+        "id": "doctor_1",
+        "label": "Put your hand over his, on the buckle.",
+        "passText": "It’s ice cold. You feel him go on pulling, and you go on holding. “She can see us through the door,” you say. He looks round. Two very big eyes are watching to find out what one does with it. The buckle clicks shut.",
+        "bond": 12,
+        "nextScene": "wait",
+        "keep": [
+         "strap"
+        ]
+       },
+       {
+        "id": "doctor_2",
+        "label": "Get in between.",
+        "passText": "“I didn’t say that I wanted to breathe on YOU,” says Hanzō. “You’d have to,” you say. Your knees are knocking together. You count four clicks. Then he lets go of the strap. “That’s very inconvenient of you,” he says.",
+        "bond": 12,
+        "nextScene": "wait",
+        "keep": [
+         "strap"
+        ]
+       },
+       {
+        "id": "doctor_3",
+        "label": "Don’t say anything. Let him.",
+        "passText": "The first buckle’s open. Renzō has stopped smiling. Then a small voice says, from behind the glass: “Please don’t. He’s the only one who knows how to make it stop hurting.”\n\nHanzō does the buckle up again. He’s looking at you. He knows that he’d have done it. He knows that you’d have let him. Neither of you ever mentions it.",
+        "bond": 6,
+        "nextScene": "wait",
+        "keep": [
+         "letstrap"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wait",
+      "prompt": "“You’re moving house,” Hanzō tells the doctor. “To the drovers’ crossing. You’ll look after her lungs, every day, for as long as she lives. She’s got a cough: you’ll come. She’s got a nightmare: you’ll come. And you’ll never pick up a knife again. Not even for bread.”\n\n“But my WORK …” says Renzō.\n\n“That’s her,” says Hanzō. “She’s over there. Go and learn her name.”",
+      "choices": [
+       {
+        "id": "wait_1",
+        "label": "Take the notebooks and put them in the canal.",
+        "passText": "They float for a while. The ink comes out in long blue ribbons. The old man makes a sound as if you were drowning a cat. You notice that he didn’t make it about the goldfish.",
+        "bond": 10,
+        "nextScene": "girl2",
+        "keep": [
+         "notebooks"
+        ]
+       },
+       {
+        "id": "wait_2",
+        "label": "Bring the goldfish. It ought to have a proper funeral.",
+        "passText": "You carry the bowl past them both. The old man looks at it. You don’t think that he’d noticed it until now. “What was it called?” asks Hanzō. The doctor doesn’t know. “Then find out,” says Hanzō.",
+        "bond": 10,
+        "nextScene": "girl2",
+        "keep": [
+         "goldfish"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "girl2",
+      "prompt": "{girlagain}\n\nHer name’s Shizuku. That means “drop”.\n\nShe’s sitting on Hanzō’s kitchen table with a wet head, and she’s watching him. He’s making her a mask. He’s using a tea strainer, two straps and the lid of his best teapot. Kanta’s holding the lamp.\n\n“Does it have to look like yours?” asks Shizuku.\n\n“What’s wrong with mine?”\n\n“It’s frightening.”\n\nHanzō looks at Kanta. Kanta looks at the ceiling.",
+      "choices": [
+       {
+        "id": "girl2_1",
+        "label": "“Give it a smile.”",
+        "passText": "He’s never drawn a mouth before. It takes him four attempts and it’s crooked. “Now I look like someone who’s just had an idea,” says Shizuku from behind it, delighted. She never lets anybody straighten it.",
+        "bond": 11,
+        "nextScene": "finger3",
+        "keep": [
+         "masksmile"
+        ]
+       },
+       {
+        "id": "girl2_2",
+        "label": "“Give it a frog’s mouth.”",
+        "passText": "“Frogs are the enemy of the salamander,” says Hanzō stiffly. “CROAK,” says Shizuku. He gives in. It’s the first time you’ve seen anybody beat him, and it took one word.",
+        "bond": 11,
+        "nextScene": "finger3",
+        "keep": [
+         "maskfrog"
+        ]
+       },
+       {
+        "id": "girl2_3",
+        "label": "“Ask HER what she wants.”",
+        "passText": "She thinks about it for a long time. Nobody’s asked her that for quite a while. “Dots,” she says. “Yellow ones. Like Ibuse.” Then she’s got yellow paint on her nose, and so has Hanzō, and so has the best teapot.",
+        "bond": 11,
+        "nextScene": "finger3",
+        "keep": [
+         "maskdots"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "after",
+      "prompt": "She’s standing in the doorway of the glass room with a blanket round her. {doorstep}\n\n“Are you going to be angry with him?” she asks. “I can wait outside. I’m good at waiting outside.”\n\nHanzō looks along the passage. At the far end there’s a light on, and somebody’s humming.",
+      "choices": [
+       {
+        "id": "after_1",
+        "label": "“We’ll be angry together. You can tell him what to do.”",
+        "passText": "You go in, all four of you. The old man looks up, very friendly. “Hanzō! Have you seen? The scar’s half the size of yours.” Shizuku steps forward in her blanket. “I want a cat,” she tells him. “And you’re never to do that again. And you’re to say sorry to the fish.” It’s the best sentence that anyone’s ever passed in Ame. Hanzō has it carried out word for word.",
+        "bond": 12,
+        "nextScene": "girl2",
+        "keep": [
+         "sentence"
+        ]
+       },
+       {
+        "id": "after_2",
+        "label": "Stay with her. Let him go in alone.",
+        "passText": "You hear two voices. Then only one. Then nothing at all, for as long as it takes to undo a strap. You look at Shizuku. She’s holding your sleeve. “Hanzō!” you call. “She’s cold!”\n\nIt’s quiet. Click. He comes out. His hands are shaking. “He’s moving to the crossing,” he says. “He’s going to look after her lungs. Until one of them dies.” He doesn’t say what he’d nearly done. You don’t ask.",
+        "bond": 10,
+        "nextScene": "girl2",
+        "keep": [
+         "shescold"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "finger3",
+      "prompt": "It’s getting light. She’s allowed to live at the crossing, with old Otsu, who’s got nine hens and isn’t afraid of anything.\n\nAt the door she turns round.\n\n“Do I have to hold the border as well?” asks Shizuku. “When I’m big?”\n\nHanzō goes down on one knee. The mask with the teapot lid and the other one are at the same height.\n\n“No,” he says. “Never. You’ll never have to breathe on anybody. By then there won’t be a border that needs holding.” She puts out her little finger. He doesn’t know what that’s for. Kanta shows him.",
+      "choices": [
+       {
+        "id": "finger3_1",
+        "label": "Hook your little finger in as well.",
+        "passText": "Now there are four of you, hooked together like a very small fence. “Whoever breaks it has to eat the goose,” says Shizuku. “With the feathers on.” “Agreed,” says Hanzō of the Salamander. You’ve seen him sign treaties with less ceremony.",
+        "bond": 13,
+        "keep": [
+         "oath"
+        ]
+       },
+       {
+        "id": "finger3_2",
+        "label": "“How are you going to do that?” you ask him later.",
+        "passText": "“I’ll be so strong that it isn’t worth coming,” he says. “And then?” “Then nobody’ll come.” He says it as one says that two and two make four. It’s a beautiful morning. You don’t find the mistake in it. You only notice that you’re looking for one.",
+        "bond": 11,
+        "keep": [
+         "sostrong"
+        ]
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_soup",
+      "prompt": "Nobody’s touched the soup.\n\nIt’s the big table in the tower. {seat} On the right sits Konoha, on the left Suna, and opposite sits Iwa. Goro’s bread is lying in the middle. Hanzō’s been looking forward to this evening for weeks. He folded the napkins himself.\n\n“Are those swans?” somebody whispers.\n\n“Salamanders,” whispers Kanta.\n\nAt the head of the table sits Hanzō, with a mask on his face and an empty plate in front of him. He’s the most poisonous man in the world.\n\n“Please,” he says warmly. “Do start.”\n\nNobody starts.",
+      "choices": [
+       {
+        "id": "soup_1",
+        "label": "Start eating. Loudly.",
+        "passText": "You slurp. In the silence it sounds like a cow in a bog. Everybody’s watching you with great interest to see whether you’ll fall over. You have another spoonful. It could do with pepper.",
+        "bond": 7,
+        "nextScene": "tell4",
+        "keep": [
+         "slurped"
+        ]
+       },
+       {
+        "id": "soup_2",
+        "label": "Whisper to him: “They think that you’ve poisoned it.”",
+        "passText": "He’s silent. You can see him look at the soup, and at the mask in the back of his spoon, and put the two together. “But I’d never use SOUP,” says Hanzō. He’s really hurt.",
+        "bond": 9,
+        "nextScene": "tell4",
+        "keep": [
+         "neversoup"
+        ]
+       },
+       {
+        "id": "soup_3",
+        "label": "Look at {suna}.",
+        "passText": "She’s got her nose in her bowl, and she’s sniffing. She does it the way other people read a letter. “Not poisoned,” she announces at last. She’s plainly disappointed. “Not even a bit.” Nobody believes her. She’s the second most poisonous person in the world.",
+        "bond": 7,
+        "nextScene": "tell4",
+        "keep": [
+         "sniffed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tell4",
+      "prompt": "It isn’t enough. Master Udagawa of Konoha smiles politely and doesn’t pick up his spoon. General Dosan of Iwa has folded his arms. He’s as big as a wardrobe, and he hasn’t said a word since yesterday.\n\nThere are ten more courses coming.\n\n“If they won’t eat with me,” says Hanzō very quietly, “they won’t sign anything either.”",
+      "choices": [
+       {
+        "id": "tell4_1",
+        "label": "Take a spoonful from every plate. All the way round.",
+        "passText": "You eat a spoonful from Konoha, a spoonful from Suna and a spoonful from Iwa, eleven times over. At the fish they’re laughing. At the seventh course you undo your belt. At the dumplings General Dosan reaches out and holds your head up. “Eat something,” he growls at the others, “before the child bursts.”",
+        "bond": 11,
+        "nextScene": "shoe",
+        "keep": [
+         "ateall"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 18
+        },
+        "failText": "You hold out until the eel. Then you slide under the table quite slowly, with a spoon in your hand. For one terrible moment nobody moves. “Poison?” breathes Master Udagawa. From below comes a mighty burp. General Dosan starts to laugh, and it’s like a landslide, and it takes everyone with it."
+       },
+       {
+        "id": "tell4_2",
+        "label": "“Everybody push your plate one place to the left!”",
+        "passText": "They stare at you. Then you can see it going round in their heads. Now Iwa’s got Konoha’s soup, Konoha’s got Suna’s, and Hanzō’s got nobody’s. “If one of them’s poisoned,” says {suna} slowly, “it’s hit the wrong person.” “It’s EVERYBODY’S fault now,” you say. It’s remarkable how that calms people down.",
+        "bond": 11,
+        "nextScene": "shoe",
+        "keep": [
+         "leftplates"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 16
+        },
+        "failText": "“Which left?” asks General Dosan. Those are his first words. Four plates meet in the middle. When the soup’s been wiped off everybody’s medals, there’s nothing left that anyone could be poisoned with, and they fall on the bread like wolves."
+       }
+      ]
+     },
+     {
+      "id": "shoe",
+      "prompt": "Now they’re eating. They’re even passing each other the salt.\n\nHanzō waits until the cake. Then he puts something on the table beside the bread. It’s a child’s shoe. It’s for a left foot, and it’s got a button missing.\n\n“I found it on our cart road,” he says. “After somebody had marched through. I’ve taken it to all your villages. I thought that perhaps somebody would recognise it.”\n\nIt’s got very quiet.\n\n“No soldiers through Ame,” says Hanzō. “That’s all I want. You can fight wherever you like, but not in our kitchens. And the wounded may always pass. Everybody’s wounded. I’ll take them through myself.”",
+      "choices": [
+       {
+        "id": "shoe_1",
+        "label": "“What’s it worth to you, if you don’t have to be afraid of the shortest way?”",
+        "passText": "Master Udagawa puts down his fork. “Through Ame it’s two days to our border,” he says slowly. “For us as well. But also for them.” He nods at Iwa. Iwa nods at him. It’s the first thing that they’ve ever agreed on, and it’s that they’re scared stiff of each other.",
+        "bond": 9,
+        "nextScene": "bowl",
+        "keep": [
+         "shortest"
+        ]
+       },
+       {
+        "id": "shoe_2",
+        "label": "Put your own shoe down beside it.",
+        "passText": "It looks enormous. Then Kanta puts his down. Then, after a while, there’s a crash, and General Dosan’s boot is standing on the tablecloth like a tower. “I’ve got a girl,” he says. “She’s always losing the left one.”",
+        "bond": 11,
+        "nextScene": "bowl",
+        "keep": [
+         "shoes"
+        ]
+       },
+       {
+        "id": "shoe_3",
+        "label": "Ask {suna}: “How many of your wounded got home last year?”",
+        "passText": "She stops chewing. She’s old and she’s got a sharp tongue, and for a moment she doesn’t use it. “I’m a medic too,” she says. “People forget that. It was eleven. Eleven, out of two hundred.”",
+        "bond": 10,
+        "nextScene": "bowl",
+        "keep": [
+         "eleven"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bowl",
+      "prompt": "“And what are you putting up?” asks {suna}.\n\n“Myself,” says Hanzō. “Anybody who breaks it has me to deal with.”\n\n“That’s a threat,” growls General Dosan.\n\n“It’s a very friendly one,” says Hanzō.\n\n{suna_cap} pushes a full bowl across the table to him. “I don’t sign with a mask,” she says. “I sign with people I’ve eaten with. Go on.”\n\nHe looks at the soup. It’s steaming. He can’t. He’d like to so much that you can see it from here.",
+      "choices": [
+       {
+        "id": "bowl_1",
+        "label": "Get up. “Come on. We’ll eat on the balcony.”",
+        "passText": "You stand out there in the rain, you and he, with your backs to the hall. You hold your breath while he lifts the mask by the width of a spoon. They can’t see anything but his back. They can hear him, though. He slurps. “It could do with pepper,” says Hanzō of the Salamander, choking a little.\n\nWhen you come in again, General Dosan has stood up. He’s got his napkin in his hand. He’s been crying into a salamander.",
+        "bond": 13,
+        "nextScene": "sign",
+        "keep": [
+         "balcony"
+        ]
+       },
+       {
+        "id": "bowl_2",
+        "label": "“He folded the napkins himself. They’re salamanders.”",
+        "passText": "“He’s never eaten at a table with other people,” you say. “Not since he was six. He’s been folding for three weeks. Kanta’s had to stand there and say, ‘It looks like a salamander.’”\n\nGeneral Dosan takes the thing out of his collar and looks at it from all sides. “It’s a good salamander,” he says hoarsely. {suna_cap} takes her bowl back. She pours half of it into Hanzō’s empty plate, right to the edge, and lets it stand there in front of him, steaming, all evening. “Now you’ve eaten with us,” she says.",
+        "bond": 13,
+        "nextScene": "sign",
+        "keep": [
+         "napkins"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sign",
+      "prompt": "They sign on the tablecloth, between the gravy and the crumbs, because nobody wants to go and look for paper. Konoha signs, and Suna, and Iwa.\n\nThen they’ve gone. Hanzō’s holding the cloth up against the lamp. There’s a cherry stone stuck to it.\n\nThe mask is clicking so fast that it sounds like rain.\n\n“It works,” he says. “Kanta. It WORKS.” He turns round to you. “Do you think that they’ll stick to it?”",
+      "choices": [
+       {
+        "id": "sign_1",
+        "label": "“Yes.”",
+        "passText": "You’re full of cake and it’s one in the morning, and you mean it. He takes hold of Kanta round the waist and lifts him up, umbrella and all. You often think of this evening later. You think: we weren’t stupid. It really did look like that.",
+        "bond": 12,
+        "keep": [
+         "believed",
+         "treaty"
+        ]
+       },
+       {
+        "id": "sign_2",
+        "label": "“As long as they remember the shoe.”",
+        "passText": "He takes the small shoe and puts it on the window sill, with its toe pointing at the road. “Then it’ll have to stay where one can see it,” says Hanzō. It’s still there the next year, and the year after that. Somebody always dusts it.",
+        "bond": 11,
+        "keep": [
+         "sill",
+         "treaty"
+        ]
+       },
+       {
+        "id": "sign_3",
+        "label": "“I think that they’ll stick to Goro’s bread.”",
+        "passText": "“Don’t tell him that,” says Hanzō in alarm. “He’ll want to be a minister.” Goro’s standing in the doorway. He’s heard it. “MINISTER,” says Goro. He’s unbearable until spring.",
+        "bond": 11,
+        "keep": [
+         "minister",
+         "treaty"
+        ]
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_rope",
+      "prompt": "Thirty people are walking along one rope.\n\nThey come from three countries that spent all summer shooting at each other. One can’t see, one can’t hear, and most of them can’t walk very well. It’s the middle of the night. There’s bog on the left and bog on the right, and the path through it is as wide as a door.\n\nIn front walks Hanzō, with a lamp no bigger than an egg. One step behind him walks Kanta with the umbrella. It isn’t raining tonight. It’s just a habit.\n\nYou’re at the back. The last one on the rope is a sergeant from Suna, with a splint on his leg.\n\n“You’d better leave me here,” he pants. “I weigh as much as a cupboard.”",
+      "choices": [
+       {
+        "id": "rope_1",
+        "label": "Take him on your back.",
+        "passText": "He weighs as much as TWO cupboards. “I’m so sorry,” he says in your ear at every step. “What’s your name?” you groan, so that he’ll say something else for a change. “Isao,” he says. “I’m so sorry.”",
+        "bond": 10,
+        "nextScene": "wrong",
+        "keep": [
+         "piggyback"
+        ]
+       },
+       {
+        "id": "rope_2",
+        "label": "“Lean on me. What’s your name?”",
+        "passText": "“You don’t want to know that,” he says. “You’ll have to hate me again in the spring.” You go on for a bit, on three legs. “Isao,” says the sergeant. “It’s Isao. Hang it all.”",
+        "bond": 10,
+        "nextScene": "wrong",
+        "keep": [
+         "threelegs"
+        ]
+       },
+       {
+        "id": "rope_3",
+        "label": "“He carries every one of you home himself. Do you think that he’d leave a cupboard?”",
+        "passText": "The sergeant looks along the rope to the front, where the tiny light is. “Is that really HIM?” he asks. “I’d imagined him with horns.” His name’s Isao. He’s got a little daughter, and he talks about her until his teeth stop chattering.",
+        "bond": 9,
+        "nextScene": "wrong",
+        "keep": [
+         "horns"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wrong",
+      "prompt": "Then there’s a splash.\n\nSomebody in the middle has taken a wrong step. The rope jerks. The next one falls, and the next. “I can’t SEE!” somebody’s screaming. “Where does it GO?”\n\n“LEFT!” Hanzō calls from the front.\n\n“Left!” says the next one, and the one after that. By the time it gets to you, it’s “Loft”.\n\nGoro’s in the middle with the bread cart. He does what he always does when he’s frightened. He bellows a song. It’s about a goose.",
+      "choices": [
+       {
+        "id": "wrong_1",
+        "label": "Sing along. But put the PATH in it.",
+        "passText": "“Left at the willow that’s lost its head,” you sing to the tune of the goose, “and nine steps on to the stony bed.” It’s quiet for a moment. Then Goro sings it. Then thirty voices, in three accents, limping: LEFT at the willow. And they all go left.",
+        "bond": 12,
+        "nextScene": "second",
+        "keep": [
+         "verse"
+        ]
+       },
+       {
+        "id": "wrong_2",
+        "label": "“Goro! Not the goose! Sing the WAY!”",
+        "passText": "You can hear him thinking. It sounds like a millstone. Then he throws back his head: “LEFT at the willow that’s lost its head! And NINE steps on to the stony bed!” He’s so surprised that he sings it three times. You’ve all been past the willow for ages by then.",
+        "bond": 11,
+        "nextScene": "second",
+        "keep": [
+         "goroverse"
+        ]
+       },
+       {
+        "id": "wrong_3",
+        "label": "Wade in and pull them out. Sing later.",
+        "passText": "You’re up to your chest in it. You get hold of a collar, and an arm, and something that turns out to be a bread basket. When everybody’s back on the path, there’s one man left who’s shaking so badly that he can’t go on. “Sing the thing with the goose,” he begs. So Goro sings it, and as he doesn’t know any more verses, he sings what he sees: left at the willow, nine steps on.",
+        "bond": 11,
+        "nextScene": "second",
+        "keep": [
+         "waded"
+        ],
+        "check": {
+         "stat": "strength",
+         "dc": 18
+        },
+        "failText": "You’re up to your chest in it. Then you’re up to your chin. In the end it’s the wounded who pull YOU out, eleven of them, with nine good arms. They’re so proud of themselves that they’ve forgotten to be afraid. “We’ll have to sing about that,” says Goro. He does. He puts the willow in too, and the nine steps."
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "prompt": "It’s got four verses by midnight. The whole rope’s singing. You could walk along it with your eyes shut, and most of them are doing just that.\n\nIn front there’s a noise that doesn’t belong to the tune. Click. Click-click. It takes you a while to realise that Hanzō’s beating time.\n\nNow you’re coming to the river. The bridge has gone, but there’s a shallow place. Only a few people know where it is. It’s right behind old Otsu’s henhouse.\n\n“And what rhymes with THAT?” Goro calls back to you.",
+      "choices": [
+       {
+        "id": "second_1",
+        "label": "“Where the hens are asleep, the river’s not deep!”",
+        "passText": "They love it. They sing it six times. On the other side old Otsu puts her head out of the window with a broom in her hand. “If one egg’s missing in the morning,” she shouts, “I’ll start a war MYSELF!”",
+        "bond": 10,
+        "nextScene": "seventeen",
+        "keep": [
+         "henverse"
+        ]
+       },
+       {
+        "id": "second_2",
+        "label": "“Where Granny snores, the river’s got doors!”",
+        "passText": "You can really hear her. All thirty of them stop singing and listen with respect. Isao’s shaking with laughter on the splint side. “I’m going to teach that to my little girl,” he says.",
+        "bond": 10,
+        "nextScene": "seventeen",
+        "keep": [
+         "snoreverse"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "seventeen",
+      "prompt": "On the other bank they call out their numbers. One. Two. It goes along the rope.\n\n“Sixteen.”\n\nThen there’s nothing.\n\nIt’s a boy from Konoha. He’s sitting against a tree, with the rope still round his wrist, and he looks as if he were listening to the song. He isn’t any more.\n\nHanzō comes back all the way from the front. He puts the lamp down on the ground. “What was he called?” he asks.\n\nNobody knows. “I can’t send him home without a name,” says Hanzō.",
+      "choices": [
+       {
+        "id": "seventeen_1",
+        "label": "Ask along the rope, one after the other.",
+        "passText": "Nobody from Konoha knows. Then Isao says, behind you: “Natsuo. He was called Natsuo. He gave me his water at the willow.” He’s from Suna. He’s holding the empty flask. “Natsuo,” Hanzō says aloud, so that it can be heard right to the end of the rope. “Natsuo,” say twenty-nine people.",
+        "bond": 11,
+        "nextScene": "stone5",
+        "keep": [
+         "natsuo"
+        ]
+       },
+       {
+        "id": "seventeen_2",
+        "label": "Look in his collar.",
+        "passText": "His mother’s sewn it in, in red: NATSUO, and underneath: IF FOUND, PLEASE FEED. Hanzō reads it out. He gets as far as the comma. Then he turns his face up to the sky, but tonight of all nights it isn’t raining. Kanta opens the umbrella and holds it in front of him.",
+        "bond": 12,
+        "nextScene": "stone5",
+        "keep": [
+         "natsuo",
+         "collar"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stone5",
+      "prompt": "It’s getting light when you reach the border stone. From here, there are three roads. They untie themselves from the rope, one after the other, and suddenly they don’t know what to do with their hands.\n\nA man from Iwa gives a woman from Konoha back her glasses. He’s been carrying them for her all night, because she couldn’t see anyway.\n\nIsao’s standing on one leg. “I’ll bring you oranges,” he says. “We’ve got a tree. You’ve never eaten oranges like that.” He hums. “How did the bit with the river go again?”",
+      "choices": [
+       {
+        "id": "stone5_1",
+        "label": "Sing it to him once more, all of it.",
+        "passText": "He repeats every line. He’s got a good ear. “Left at the willow,” he sings under his breath, and hops off, and turns round, and waves, and falls over, and waves from below.",
+        "bond": 11,
+        "nextScene": "home5",
+        "keep": [
+         "taughtisao"
+        ]
+       },
+       {
+        "id": "stone5_2",
+        "label": "“Stay at home, Isao. That’ll be enough for me.”",
+        "passText": "“I’d like to,” he says. For a moment he isn’t smiling. “They’ll look at my leg in the spring.” Then he shakes your hand with both of his. He’s humming as he goes. It’s one of those tunes that one can’t get rid of.",
+        "bond": 11,
+        "nextScene": "home5",
+        "keep": [
+         "stayhome"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "home5",
+      "prompt": "“Thirty,” says Hanzō. “Twenty-nine, and one with a name.”\n\nYou walk home, all four of you side by side: he, you, Goro and Kanta. The bog’s steaming in the sun. It’s even quite pretty, if one’s prepared to be generous.\n\n“I always thought that I’d have to be strong enough,” says Hanzō. “So strong that they’d stop.” Click, click. He’s still got the tune in his mask. “Perhaps it only needs a song.”\n\nGoro clears his throat. “It was in the wrong key,” he says.\n\n“It was NOT in the wrong key!”",
+      "choices": [
+       {
+        "id": "home5_1",
+        "label": "Walk on ahead and leave them to their quarrel.",
+        "passText": "You can still hear them at the willow. You think: remember this. The sun, and the bog, and two grown men who can’t sing. You’re quite sure that it’ll always be like this from now on. That’s how you know afterwards that you were happy.",
+        "bond": 12,
+        "keep": [
+         "happy"
+        ]
+       },
+       {
+        "id": "home5_2",
+        "label": "“It WAS in the wrong key.”",
+        "passText": "Hanzō stops. He looks from one to the other. “Kanta?” he says. Kanta looks up at his umbrella. “I only hold this,” says Kanta. “TRAITORS,” says Hanzō of the Salamander, “the whole lot of you,” and he walks home in front, in the sunshine, deeply offended, beating time.",
+        "bond": 12,
+        "keep": [
+         "traitors"
+        ]
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_oranges",
+      "prompt": "“Left at the willow that’s lost its head,” somebody’s singing outside old Otsu’s henhouse.\n\nIt’s Isao. He’s standing on two legs. He’s got a basket on his arm, with a cloth over it, and under the cloth it’s orange.\n\n“I told you so!” he calls. “I TOLD you I’d bring some!”\n\nIt’s a mild grey afternoon at the drovers’ crossing. Six houses, nine hens. Shizuku gets the first one. She turns her back on you all to eat it, as she’s learned to, and you can hear her saying “Oh”. Then “OH”. Goro’s smelling his from every side.\n\nIsao’s laughing. He keeps looking at the hill.",
+      "choices": [
+       {
+        "id": "oranges_1",
+        "label": "“You’re walking well.”",
+        "passText": "“Yes,” says Isao. He stops laughing. He looks down at his leg as if it had told on him. “That’s just it.”",
+        "bond": 7,
+        "nextScene": "tell6",
+        "keep": [
+         "walkswell"
+        ]
+       },
+       {
+        "id": "oranges_2",
+        "label": "“How’s your little girl?”",
+        "passText": "“She can sing it,” he says. “All four verses. She sings it all day long.” He puts the basket down on the wall. His hands are shaking, and an orange rolls off and all the way down to the water. “The whole street sings it,” says Isao.",
+        "bond": 8,
+        "nextScene": "tell6",
+        "keep": [
+         "daughter"
+        ]
+       },
+       {
+        "id": "oranges_3",
+        "label": "Look at the hill as well.",
+        "passText": "There’s nothing there. A bit of mist. No birds. “How many of you are there?” you ask quietly. He shuts his eyes. He’s been trying to say it since he got here, and he’s so grateful to you that it hurts to watch.",
+        "bond": 9,
+        "nextScene": "tell6",
+        "keep": [
+         "sawhill"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tell6",
+      "prompt": "“There are four hundred of us,” says Isao. “Behind the hill. They looked at my leg, and it was good again. They looked at all our legs.\n\n“They asked us who knew a way through the bog. I didn’t say anything. I swear I didn’t. But we were marching, and somebody started singing it. From behind. And then everybody was.” He wipes his face. “And the captain listened. All four verses.\n\n“It’s tonight. I ran on ahead. You’ve got an hour. Maybe you haven’t.”",
+      "choices": [
+       {
+        "id": "tell6_1",
+        "label": "Get the people out. Six houses, one hour.",
+        "passText": "You run from door to door. Goro carries a grandfather under each arm. Otsu refuses to go without the hens, so Shizuku stuffs them into her coat, all nine. She looks like a pillow with a mask. When it gets dark, there’s nobody left in the houses.",
+        "bond": 10,
+        "nextScene": "reeds6",
+        "keep": [
+         "gotout"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 20
+        },
+        "miss": [
+         "heisuke"
+        ],
+        "failText": "You manage five houses. In the sixth an old man’s hidden himself in the cupboard, because he thought that you were the soldiers. You don’t find that out until later. His name was Heisuke. He mended umbrellas."
+       },
+       {
+        "id": "tell6_2",
+        "label": "Send Kanta for Hanzō. “RUN!”",
+        "passText": "You’ve never seen Kanta run without looking to see if the umbrella was straight. He throws it to you. “Hold it,” he says, “till I’m back.” Then you carry the old ones up the hill, with the umbrella under your arm, and it keeps opening.",
+        "bond": 9,
+        "nextScene": "reeds6",
+        "keep": [
+         "sentkanta"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "reeds6",
+      "prompt": "It’s dark. You’re lying in the reeds by the river, you, Isao and Goro with a rolling pin.\n\nThen you hear them. They’re coming through the fog, four hundred of them, one hand on the shoulder of the man in front. They’re singing very quietly, so that nobody will go wrong.\n\n“Left at the willow that’s lost its head …”\n\nYou know every word. Some of them are yours.",
+      "choices": [
+       {
+        "id": "reeds6_1",
+        "label": "Sing along. Louder than they do. And sing it WRONG.",
+        "passText": "“RIGHT at the willow!” you sing out of the dark. “And TWENTY steps till you’re warm in bed!” There’s a pause. You can hear a great many people thinking. Then the fog goes splash. And splash. And splash, splash, splash. “I said LEFT!” somebody’s yelling. “It’s always been LEFT!” Half an army’s standing up to its neck in the bog, arguing about a song.",
+        "bond": 12,
+        "nextScene": "violet",
+        "keep": [
+         "wrongverse"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 20
+        },
+        "failText": "You sing. But a few of them stop, and one says, quite calmly, “That’s the wrong key.” Then they’re in the reeds, and Goro gives a roar and swings his rolling pin, and you just hold on, side by side, at the place where the water isn’t deep."
+       },
+       {
+        "id": "reeds6_2",
+        "label": "Hold the ford.",
+        "passText": "You step out into the water. It comes up to your knees. You think of the hens, and how stupid that is, and then you don’t think any more.",
+        "bond": 8,
+        "nextScene": "violet",
+        "keep": [
+         "heldford"
+        ],
+        "battle": {
+         "name": "Suna vanguard",
+         "rank": "B",
+         "spar": false,
+         "win": "You hold the ford for as long as it takes. When you look up, they’ve stopped. They aren’t looking at you. They’re looking past you.",
+         "loss": "They get past you. You’re on your knees in the shallow water, with an orange bobbing up and down in front of your nose. Then everybody stands still. They’re all looking over your head."
+        },
+        "lossScene": "violet"
+       }
+      ]
+     },
+     {
+      "id": "violet",
+      "prompt": "There’s a second hill behind you, and it’s got yellow eyes.\n\nHanzō’s standing in front of it. Kanta’s got the umbrella over him again. Both of them are out of breath.\n\n“Get out of the water,” says Hanzō to you.\n\nThen Ibuse breathes out. You’ve breathed with it. You’ve hung from its mouth. You’ve never seen it used on people. It’s violet, and it’s very quiet.\n\n“STOP!” somebody shouts. Isao’s run out into the middle of the ford, between the mist and the men. He’s holding up both hands. There’s still an orange in one of them. “They’ll turn round! I’ll tell them! They’ll listen to me! Only give me a MINUTE!”\n\nHanzō recognises him. You can see it.\n\n“You had a broken leg,” he says.",
+      "choices": [
+       {
+        "id": "violet_1",
+        "label": "Go and stand beside Isao.",
+        "passText": "The water’s cold. Now there are two of you with your hands up. “TURN ROUND!” you both roar into the fog. “GO HOME! GO HOME TO YOUR ORANGES!” And they do. You can hear them running, dozens of them, hundreds, falling over one another. It lasts exactly as long as Hanzō’s holding his breath.\n\nThen he pushes you aside with one hand. It isn’t rough. The blade’s in the other.",
+        "bond": 10,
+        "nextScene": "isao6",
+        "keep": [
+         "besideisao",
+         "minute"
+        ]
+       },
+       {
+        "id": "violet_2",
+        "label": "“He came to WARN us!”",
+        "passText": "“Yes,” says Hanzō. He’s heard you. For one whole minute nobody moves, and behind Isao they’re running, back the way they came, as fast as they can go. “You mended me too well,” says Isao to you. He’s nearly smiling. Then the minute’s over.",
+        "bond": 9,
+        "nextScene": "isao6",
+        "keep": [
+         "warned",
+         "minute"
+        ]
+       },
+       {
+        "id": "violet_3",
+        "label": "Hang on to Hanzō’s arm.",
+        "passText": "Kanta’s got hold of the other one. Neither of you had planned it. He stands there between you for a moment like a man whose friends are taking him home from the tavern. You can hear them running away behind Isao. “Let go,” says Hanzō. “That’s an order.” And Kanta, who’s never disobeyed an order, holds on for three heartbeats more.",
+        "bond": 10,
+        "nextScene": "isao6",
+        "keep": [
+         "heldarm",
+         "minute"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "isao6",
+      "prompt": "In the morning there are oranges floating on the river.\n\nIsao’s lying by the henhouse. You’ve laid him there. It wasn’t the mist. It was one blow, and it was quite clean, and he had both hands up.\n\n“He’d surrendered,” says Kanta.\n\n“He knew the way,” says Hanzō.\n\nHe’s standing with his back to you. Otsu’s roof has gone. There’s a rolling pin lying in the ashes. “I let the wounded through,” he says. “And they came back healthy.”",
+      "choices": [
+       {
+        "id": "isao6_1",
+        "label": "“What was he called? You always ask. Say it.”",
+        "passText": "It’s quiet for a very long time. The mask doesn’t click. “Isao,” says Hanzō at last. He says it as you’d pick up something that was too hot. Then he takes off his cloak, his second-best one, and lays it over him. He’s holding himself very straight. It’s the last time that you hear him ask for one.",
+        "bond": 11,
+        "nextScene": "look6",
+        "keep": [
+         "saidisao"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 20
+        },
+        "failText": "“I don’t know,” says Hanzō. He does know. He carried his water for him. Click. “They’ve all got names,” he says. “That’s just the trouble.” He goes off to look at the ford. It’s Shizuku who writes it on a piece of wood, ISAO, and draws an orange beside it."
+       },
+       {
+        "id": "isao6_2",
+        "label": "“That was wrong. You KNOW that was wrong.”",
+        "passText": "He turns round. You’ve never seen anybody look so tired. “Yes,” says Hanzō. You weren’t expecting that. “And if he’d gone home and taught somebody the fifth verse? Would it have been right then?” You haven’t got an answer. Later you find one: yes. It would still have been wrong. But you only find it on the way home.",
+        "bond": 9,
+        "nextScene": "look6",
+        "keep": [
+         "saidwrong"
+        ]
+       },
+       {
+        "id": "isao6_3",
+        "label": "Fish the oranges out. Give Shizuku the best one.",
+        "passText": "She doesn’t eat it. She plants it. Behind the henhouse, where he’s lying, with yellow dots painted on the stick. “It’ll take ten years,” says old Otsu, “and they don’t grow here anyway.” “It’ll grow,” says Shizuku. Hanzō watches from the road. He doesn’t come any closer.",
+        "bond": 10,
+        "nextScene": "look6",
+        "keep": [
+         "orangetree"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "look6",
+      "prompt": "The road’s closed. For everybody. For the wounded too.\n\nHe says it in three sentences. Then he walks back to the village along the dyke, and Kanta walks one step behind him with the umbrella, as he has for thirty years.\n\nAfter a hundred yards Hanzō stops. He looks round.\n\nHe’s never done that before. He’s always known who was there.",
+      "choices": [
+       {
+        "id": "look6_1",
+        "label": "Wave.",
+        "passText": "He looks at your hand as if he had to translate it first. Then he nods and walks on. Kanta’s looked round as well now, to see what there was behind him. There wasn’t anything. There was only Kanta.",
+        "bond": 8,
+        "keep": [
+         "waved"
+        ]
+       },
+       {
+        "id": "look6_2",
+        "label": "Look away.",
+        "passText": "You look at the river. When you look up again, they’re both walking. It’s just like always, one in front and one behind. Only that it looks as if somebody could fit in between them now.",
+        "bond": 6,
+        "keep": [
+         "lookedaway"
+        ]
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_rolls",
+      "prompt": "Hanzō’s sitting at his kitchen table. There are eleven bread rolls lying in front of him. He hasn’t eaten any of them.\n\n“Eleven people knew where the river isn’t deep,” he says. “One of them told.” He pushes a roll a little to the left. “That’s Kanta.”\n\n“That’s a roll,” you say.\n\n“It’s Kanta.”\n\n“Kanta’s standing behind you.”\n\n“I KNOW where he’s standing,” says Hanzō.\n\nIt’s two in the morning. The funny thing is that it would have been funny, once. {bossline}",
+      "choices": [
+       {
+        "id": "rolls_1",
+        "label": "“It was the song.”",
+        "passText": "{whose}",
+        "bond": 9,
+        "nextScene": "song7",
+        "keep": [
+         "toldsong"
+        ]
+       },
+       {
+        "id": "rolls_2",
+        "label": "Eat one of the rolls.",
+        "passText": "It’s a bit stale. He watches you do it. “That was you,” says Hanzō. You go on chewing. Click. Just one click. You think: he’s still there. “Ten,” he says then, and moves the others closer together.",
+        "bond": 10,
+        "nextScene": "cellar",
+        "keep": [
+         "ateroll"
+        ]
+       },
+       {
+        "id": "rolls_3",
+        "label": "“Why’s there one lying in the basket?”",
+        "passText": "“That’s Heita,” says Hanzō. “He’s in the cellar already.”",
+        "bond": 7,
+        "nextScene": "cellar",
+        "keep": [
+         "askedheita"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "song7",
+      "prompt": "He has you sing it to him. All four verses. You’ve never sung so badly.\n\n“Thirty people,” you say. “Twenty-nine. They were GRATEFUL to us. They sang it at home. That’s all it was. Nobody told.”\n\nHe thinks about it. He thinks about it properly, you can see that. He was always clever.\n\n“If it was somebody,” says Hanzō slowly, “I can find him, and then it’s over. If it was nobody …” He looks at the rolls. “If it was nobody, it can happen again every night.”",
+      "choices": [
+       {
+        "id": "song7_1",
+        "label": "“Yes. That’s how it is.”",
+        "passText": "“How do you SLEEP?” he asks. He really wants to know. You tell him that you’ve got somebody who’d wake you. He looks at the door. It’s shut. You’re both looking at it now.",
+        "bond": 10,
+        "nextScene": "cellar",
+        "keep": [
+         "sleep7"
+        ]
+       },
+       {
+        "id": "song7_2",
+        "label": "“Then let Heita go. Right now.”",
+        "passText": "“Tomorrow,” says Hanzō. “When I’ve been through the others.” He says it quite reasonably. That’s what you keep thinking about afterwards: that he said it like somebody talking about the washing up.",
+        "bond": 8,
+        "nextScene": "cellar",
+        "keep": [
+         "tomorrow7"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cellar",
+      "prompt": "Heita’s the ferryman. He’s got hands like two paddles, and he’s in an excellent mood.\n\n“It’s a misunderstanding,” he says through the bars. “He’ll think it over. I taught him to row, you know! He was nine. He kept going round in circles.” He laughs. “Tell my daughter that I’ll be late for supper. Her name’s Nao. Tell her she’s not to give mine to the cat.”\n\nThe guard’s looking at the floor. He knows what’s been ordered for the morning. You know it too.",
+      "choices": [
+       {
+        "id": "cellar_1",
+        "label": "Open the lock.",
+        "passText": "It’s an old lock, and your fingers are quick. “But I haven’t DONE anything,” says Heita. “I know,” you say. “Run.” He doesn’t understand it until he’s sitting in his own boat, in the dark, with his daughter in it, and the cat. You push them off. He doesn’t row in circles.",
+        "bond": 12,
+        "nextScene": "empty7",
+        "keep": [
+         "heitafree"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 26
+        },
+        "failText": "It’s an old lock. It screams. Then there are six men on the stairs. They let you go, because it’s you. They look at you the way one looks at somebody whose roll has just been moved. “Go and eat with Nao,” says Heita quickly. “Go on. Please. So that she’s not alone.”",
+        "failScene": "supper"
+       },
+       {
+        "id": "cellar_2",
+        "label": "Take his message to Nao.",
+        "passText": "It’s only three streets away. You can smell the fish soup from the corner.",
+        "bond": 9,
+        "nextScene": "supper",
+        "keep": [
+         "message7"
+        ]
+       },
+       {
+        "id": "cellar_3",
+        "label": "Go in and sit down beside him.",
+        "passText": "“That’s nice,” says Heita. He moves over. He tells you about the river the whole night long, every bend. Towards four he stops, and he’s understood. “Nine years old,” he says. “Round and round in circles.” He asks you to stay. When they come, you’re still holding one of the paddles.",
+        "bond": 12,
+        "nextScene": "landing",
+        "keep": [
+         "satheita"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "supper",
+      "prompt": "Nao’s put out three bowls. She’s got the same hands as he has.\n\n“Late,” she says. “He’s been late since I was born. He says that it’s the current.” She blows on her soup. “They’ve only asked him something, haven’t they? He knows Hanzō from when he was little.”\n\nThere’s a knock. It’s Kanta. It’s pouring with rain, and the umbrella’s shut. He’s holding it in both hands like a hat.\n\nHe doesn’t say anything. He’s looking at the third bowl.",
+      "choices": [
+       {
+        "id": "supper_1",
+        "label": "Get up and stand beside her.",
+        "passText": "She goes on blowing on her soup for quite a while. It’s been cold for ages. Then she says to Kanta, very politely: “You’re wet. Sit down. There’s one left over.” And Kanta sits down and eats it, down to the last spoonful, with the tears running into it, because she’s asked him to.",
+        "bond": 11,
+        "nextScene": "landing",
+        "keep": [
+         "thirdbowl"
+        ]
+       },
+       {
+        "id": "supper_2",
+        "label": "“Why? WHY?” you shout at Kanta.",
+        "passText": "“Because he was next to the basket,” says Kanta. He hears himself say it. “Because the roll fell down, and he said …” He stops. The rain’s coming in through the open door. “I’ve known him for thirty years,” says Kanta. “I held the umbrella.”",
+        "bond": 9,
+        "nextScene": "landing",
+        "keep": [
+         "askedwhy"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "landing",
+      "prompt": "In the morning, Hanzō’s standing on the landing stage. The ferry’s tied up there, and nobody’s sitting in it.\n\n“They’ve questioned a captain from Suna,” he says. “The whole army can sing it. They sing it in their kitchens.” He’s got his back to you. “It wasn’t Heita.”\n\n“No,” you say.\n\n“He was innocent.”\n\n“Yes.”\n\nClick. Click.\n\n“If I tell them that,” says Hanzō, “they’ll know that I make mistakes.”",
+      "choices": [
+       {
+        "id": "landing_1",
+        "label": "“You’ll go to Nao and tell her. NOW. I’m coming with you.”",
+        "passText": "He walks as if he were wading. He stands outside her door, and he says it: “Your father was innocent. I had him killed. It was me.” You hadn’t thought that he’d say the last part.\n\nNao looks at him. She doesn’t say anything. She doesn’t shut the door, either. She only goes back to her soup, and leaves it open, and he stands there in the rain in front of an open door for a whole hour, and doesn’t go in.",
+        "bond": 13,
+        "nextScene": "song8",
+        "keep": [
+         "saidaloud"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 22
+        },
+        "failText": "He comes with you as far as the corner. He can smell the fish soup from there. “I can’t,” says Hanzō of the Salamander, who’s stood alone against an army. He turns round. You go on by yourself. She opens the door before you’ve knocked."
+       },
+       {
+        "id": "landing_2",
+        "label": "“Then I’ll tell them.”",
+        "passText": "He doesn’t stop you. You tell it in the market place, in a loud voice, next to the pepper stall: Heita was innocent. People look at their shoes. When you look up, he’s standing at the window of the tower. He’s heard you. He doesn’t do anything to you. That evening there’s a roll lying outside your door.",
+        "bond": 11,
+        "nextScene": "song8",
+        "keep": [
+         "itold"
+        ]
+       },
+       {
+        "id": "landing_3",
+        "label": "Untie the ferry. Somebody’s got to row.",
+        "passText": "You’re not good at it. You go round in circles. After the third circle someone jumps in and takes the oars out of your hands, without a word. It’s Nao. She rows like her father. From now on it’s her ferry. She never takes money from you. She’s never taken anybody from the tower across, either.",
+        "bond": 11,
+        "nextScene": "song8",
+        "keep": [
+         "oars7"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "empty7",
+      "prompt": "In the morning the cellar’s empty, and the ferry’s gone.\n\n“Somebody’s let him out,” says Hanzō. He’s standing on the landing stage.\n\n“Yes,” you say. “Me.”\n\n“They’ve questioned a captain from Suna. The whole army can sing it.” He’s looking at the water. “It wasn’t Heita. I’d have found that out today.”\n\n“He’d have been dead today.”\n\nClick.\n\n“Yes,” says Hanzō.",
+      "choices": [
+       {
+        "id": "empty7_1",
+        "label": "“You ought to say thank you.”",
+        "passText": "It’s very quiet. A carp jumps. “Thank you,” says Hanzō of the Salamander. He means it. And then you see something you’d rather not have seen: how he’s looking at your hands, and working out what else they can open.",
+        "bond": 12,
+        "nextScene": "song8",
+        "keep": [
+         "saidthanks"
+        ]
+       },
+       {
+        "id": "empty7_2",
+        "label": "“He taught you to row.”",
+        "passText": "“I went round in circles,” he says. For a moment you can see it, a boy of nine with a mask that’s too big for him, and a man with hands like paddles laughing himself sick on the bank. Hanzō can see it too. He takes a step back from the water, as if it were deep.",
+        "bond": 11,
+        "nextScene": "song8",
+        "keep": [
+         "circles7"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "song8",
+      "prompt": "Nobody’s to sing the song any more. He’s had it announced.\n\nOn Thursday Goro puts himself in the middle of the market, with flour up to his eyebrows, and sings it. All four verses. As loud as he can. Then he folds his arms and waits for Hanzō to come and shout at him.\n\nHanzō doesn’t come. Two guards come. They’re very polite. They take Goro home, to his stove out in the fields, and tell him that he’d better stay there.\n\nIt’s the first Thursday without a quarrel.\n\n“Kanta,” says Hanzō at the window. “Stand further back.”",
+      "choices": [
+       {
+        "id": "song8_1",
+        "label": "Go out to Goro. Tell him that his bread’s too salty.",
+        "passText": "He stares at you. His lip’s trembling. “How would YOU know?” he says. “I’ve got a TONGUE!” you shout. “It’s an INSULT!” You quarrel till it gets dark, and he’s crying the whole time, and at the door he gives you two loaves. “One’s for him,” says Goro. “Say it’s from the ducks.”",
+        "bond": 12,
+        "keep": [
+         "goroquarrel"
+        ]
+       },
+       {
+        "id": "song8_2",
+        "label": "Pace it out with Kanta.",
+        "passText": "One step was always enough. Now he takes two more. He holds out the umbrella at arm’s length, and still the rain gets Hanzō on the left shoulder. “I’ll get a longer one made,” Kanta says to you, softly. “It’s only the handle.”",
+        "bond": 10,
+        "keep": [
+         "threesteps"
+        ]
+       },
+       {
+        "id": "song8_3",
+        "label": "“The two of you are getting wet.”",
+        "passText": "“Then we’re getting wet,” says Hanzō. He doesn’t turn round. He can see you both in the window pane. You realise that he’s moved the lamp, so that he can.",
+        "bond": 7,
+        "keep": [
+         "windowpane"
+        ]
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_bush",
+      "prompt": "You’re sitting in a bush with the most feared man in the world, and he’s clicking.\n\n“Every Tuesday he goes out,” whispers Hanzō. “With a covered basket. He says that he’s visiting his aunt.”\n\n“Perhaps he’s visiting his aunt.”\n\n“I’ve made enquiries about his aunt. She drowned. In the year of the big flood.” Click. Click.\n\n“You’re clicking,” you whisper.\n\n“I’m BREATHING.”\n\nOut on the dyke, Kanta’s walking along with a basket. He’s taken the umbrella with him. He’s holding it over the basket.",
+      "choices": [
+       {
+        "id": "bush_1",
+        "label": "Wrap your scarf round the mask.",
+        "passText": "Now he sounds like a clock in a drawer. He’s got a scarf with bobbles on up to his eyes. “If anybody sees me like this,” says Hanzō, muffled, “I’ll have to have them arrested.” It’s a joke. You’re almost sure of it.",
+        "bond": 9,
+        "nextScene": "dyke",
+        "keep": [
+         "bobbles"
+        ]
+       },
+       {
+        "id": "bush_2",
+        "label": "“Perhaps he’s got a sweetheart.”",
+        "passText": "He’s completely stunned. “KANTA?” he says. You can see him thinking about it, and how much he’d like it to be that. “One could congratulate him,” whispers Hanzō. “I’d have to get a present.” For a hundred yards you’re following somebody who’s in love.",
+        "bond": 10,
+        "nextScene": "dyke",
+        "keep": [
+         "sweetheart"
+        ]
+       },
+       {
+        "id": "bush_3",
+        "label": "“You could ask him.”",
+        "passText": "“I did ask him,” says Hanzō. “He said that he was visiting his aunt.” He says it so sadly that you’d like to pat him on the back. You don’t. Nobody pats him on the back any more. You wonder when that stopped.",
+        "bond": 8,
+        "nextScene": "dyke",
+        "keep": [
+         "couldask"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dyke",
+      "prompt": "Behind the third dyke, somebody’s waiting for Kanta. It’s a man with an Iwa headband. They’re shaking hands.\n\nThe clicking stops.\n\nYou turn your head. Hanzō’s got his hand on the blade. There’s nothing left in his eyes of the man who’d wanted to get a present.",
+      "choices": [
+       {
+        "id": "dyke_1",
+        "label": "“Look at the basket. Look what he’s got in the BASKET.”",
+        "passText": "The cloth’s slipped. It’s bandages. And bread. A lot of bread. The man from Iwa’s got one arm, and he’s holding a lantern for Kanta, and Kanta’s holding the umbrella over them both. The hand on the blade doesn’t move. But it doesn’t draw it.",
+        "bond": 11,
+        "nextScene": "barn",
+        "keep": [
+         "basket8"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 20
+        },
+        "failText": "“The basket …” you begin. He’s not there any more. He’s ten yards ahead, without one leaf having moved. You run after him with a bobble in your mouth. By the time you catch up, Kanta and the man with the lantern have gone into the old barn, and there’s a light in every crack."
+       },
+       {
+        "id": "dyke_2",
+        "label": "Get to the barn before him.",
+        "passText": "You know the reeds. You used to play here. You crawl through the ditch and come up at the back, covered in duckweed, and put your eye to a knothole.",
+        "bond": 9,
+        "nextScene": "barn",
+        "keep": [
+         "knothole"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "barn",
+      "prompt": "There are nineteen people lying in the straw. They come from three countries, and there’s something missing from each of them.\n\nAnd all the others are there.\n\nOld Otsu’s stirring a pot. Goro’s cutting bread. Doctor Renzō is washing somebody’s feet. {naobarn} Shizuku’s going along the row with her mask on, and tucking people in. {masklook}\n\nYou know all of them. It’s everyone who used to sit in his kitchen.\n\nThey’re walking the road again. They only haven’t told him.\n\nKanta looks up. He sees you. He sees who’s behind you.",
+      "choices": [
+       {
+        "id": "barn_1",
+        "label": "Go in. Shut the door behind you, with him outside.",
+        "passText": "It only gives you a moment. You use it. “He’s here,” you say. Nobody screams. Otsu puts the lid on the pot. Kanta straightens his collar. “Well,” he says. “It’s about time.” You’ve never heard anybody say it so bravely. Then the door’s open again.",
+        "bond": 12,
+        "nextScene": "door8",
+        "keep": [
+         "shutdoor"
+        ]
+       },
+       {
+        "id": "barn_2",
+        "label": "Hold the door open for Hanzō.",
+        "passText": "“You ought to see this,” you say. He steps over the threshold. It drips off him. He looks along the row, from one end to the other, and you can see him counting. He can’t help it. Nineteen.",
+        "bond": 10,
+        "nextScene": "door8",
+        "keep": [
+         "openeddoor"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "door8",
+      "prompt": "Nobody’s breathing. There’s no rain in here either.\n\n“How long?” asks Hanzō.\n\n“Since the oranges,” says Kanta. “I wanted to tell you. I’d have told the one from before.” He’s got a roll of bandage in his hand, and he goes on winding it up, neatly. “I’ve been standing behind you for thirty years. I know your neck. It’s a different neck now.”\n\nShizuku’s got in front of the row of beds. She’s spread her arms out wide. She only comes up to his shoulder.\n\n“You said there wouldn’t BE a border,” says Shizuku.",
+      "choices": [
+       {
+        "id": "door8_1",
+        "label": "Go and stand next to them.",
+        "passText": "It’s only four steps across the straw. You’ve never walked so far. Goro moves up to make room for you, and he’s got the bread knife in his hand and doesn’t know where to put it. Now everybody who’s ever loved Hanzō is standing on the one side, and he’s standing on the other. He notices. You can see him notice.",
+        "bond": 12,
+        "nextScene": "verdict",
+        "keep": [
+         "stoodwith"
+        ]
+       },
+       {
+        "id": "door8_2",
+        "label": "“How many of them are there? You always count.”",
+        "passText": "“Nineteen,” says Hanzō at once. Then nobody says anything. A man on the straw clears his throat. “One,” he says. “Two,” says the woman next to him. It goes along the row. There’s nobody missing tonight. At nineteen Hanzō’s shut his eyes.",
+        "bond": 12,
+        "nextScene": "verdict",
+        "keep": [
+         "counted"
+        ]
+       },
+       {
+        "id": "door8_3",
+        "label": "“Whose idea was it, then, that the wounded may always pass?”",
+        "passText": "It takes a long time to arrive. “Mine,” says Hanzō. He sounds like somebody who’s found his own coat on a stranger. “It was a GOOD idea,” growls Goro. “It was the only good one that you’ve ever had, you … you SALTED HERRING!” It’s Tuesday. But still.",
+        "bond": 12,
+        "nextScene": "verdict",
+        "keep": [
+         "yours"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "verdict",
+      "prompt": "“These people can go,” says Hanzō. “Tonight. Over the river. All nineteen.” He isn’t looking at anybody. “After that there won’t be any more.”\n\nThen he looks at Kanta.\n\n“You’ve been lying to me. Every single Tuesday.”\n\n“Yes,” says Kanta. He’s held out the umbrella to him, handle first, like someone returning a key.\n\nThe blade’s out. You didn’t see it happen. You never do.",
+      "choices": [
+       {
+        "id": "verdict_1",
+        "label": "“Look at his FACE! You’ve never looked. He’s always BEHIND you!”",
+        "passText": "Hanzō looks. He looks properly. Kanta’s got grey eyebrows. He’s got a scar on his chin that he didn’t have when they were nine, and a drop of rain on the end of his nose.\n\n“You’ve got old,” says Hanzō. He sounds appalled.\n\n“It’s the damp,” says Kanta.\n\nThe blade goes back. “Go across with them,” says Hanzō. “Tonight. Don’t come back. I couldn’t do that a second time.”",
+        "bond": 14,
+        "nextScene": "after8",
+        "keep": [
+         "hisface",
+         "kantaout"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 24
+        },
+        "miss": [
+         "kantacell"
+        ],
+        "failText": "He doesn’t look. If he looked, he couldn’t do it. He knows that, and so do you. He turns the blade round and knocks on the wood of the door with the handle, twice, and four guards come in. “The cellar,” says Hanzō. “Not the morning. Just the cellar.” It’s all that’s left of thirty years: that he said “not the morning”."
+       },
+       {
+        "id": "verdict_2",
+        "label": "Put your hand round the blade.",
+        "passText": "It cuts you. Not badly. It’s only that he can see it now, somebody’s blood, on his sword, in the lamplight, and that it’s yours. “Let go,” he says hoarsely. “You first,” you say.\n\nHe has Kanta taken to the cellar. Not for the morning. “Just the cellar,” says Hanzō. It’s a sort of mercy. You’ve got to look for it quite hard. Your hand gets bandaged by Doctor Renzō. He asks you your name.",
+        "bond": 11,
+        "nextScene": "after8",
+        "keep": [
+         "handblade",
+         "kantacell"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "after8",
+      "prompt": "Then they’ve all gone. The straw’s still warm.\n\nIt’s raining cats and dogs outside. Hanzō’s standing in the doorway. He takes a step out, and stops, and the rain runs down inside his collar. You can see him waiting for it to stop. It’s always stopped, for thirty years.\n\nThe umbrella’s lying in the straw.\n\n“Nobody stands behind me any more,” he says. “Ten steps. That goes for you too.”",
+      "choices": [
+       {
+        "id": "after8_1",
+        "label": "Pick up the umbrella. Follow him at ten steps.",
+        "passText": "He gets wet the whole way home. So do you. You’re holding it over nobody. At the gate of the tower he stops, with his back to you. “Keep it dry,” says Hanzō. You keep it in your cupboard. It opens by itself sometimes, at night, with a sound like a large bird.",
+        "bond": 11,
+        "keep": [
+         "umbrella"
+        ]
+       },
+       {
+        "id": "after8_2",
+        "label": "Take the umbrella to where Kanta is.",
+        "passText": "{kantaplace}",
+        "bond": 11,
+        "keep": [
+         "kantaumbrella"
+        ]
+       },
+       {
+        "id": "after8_3",
+        "label": "Stay, and help the nineteen over the river.",
+        "passText": "You carry them across, you and Goro, one after the other. They’re humming. They don’t even notice. LEFT at the willow. When you come back at dawn, he’s sitting on the dyke, soaked to the skin. He’s been watching the whole time. He’s been counting. “Nineteen,” says Hanzō. He stands up and goes, and you don’t know whether you’ve just seen the last of him or the first of somebody else.",
+        "bond": 12,
+        "keep": [
+         "nineteen"
+        ]
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_doors",
+      "prompt": "Nowadays there are nine doors in front of Hanzō’s room. There’s a guard at every one of them.\n\n“Password?” asks the seventh.\n\n“There isn’t one,” you say.\n\n“Correct,” says the guard. He’s sweating. “Yesterday somebody guessed.”\n\nYou haven’t come because of Hanzō. You’ve come because of Mogi. He was in the tavern the day before yesterday, and he told the pepper story. The drain, the finger, the carp. The whole room lay under the tables laughing. One man didn’t laugh. He wrote it down.\n\nIt’s called “making the leader’s breath ridiculous” now. It costs you your life. It’s to be at sunrise.",
+      "choices": [
+       {
+        "id": "doors_1",
+        "label": "Go down to Mogi first.",
+        "passText": "They let you through. One of the guards says without moving his lips: “I was under the table too.”",
+        "bond": 9,
+        "nextScene": "mogi"
+       },
+       {
+        "id": "doors_2",
+        "label": "Go straight up to him.",
+        "passText": "It’s a long staircase. You think of what you’re going to say on each step, and on the next one you know that it’s wrong.",
+        "bond": 7,
+        "nextScene": "top9"
+       }
+      ]
+     },
+     {
+      "id": "mogi",
+      "prompt": "Mogi’s grown. He’s got a moustache now that consists of eleven hairs. He’s sitting on a bucket, and he’s as white as cheese.\n\n“I did the voice,” he says. “The voice is really GOOD.” He puts a hand over his mouth. “‘Once,’” says Mogi, exactly like Hanzō of the Salamander, and you’ve got to laugh, and then you’re both quiet.\n\n“I only tell it because I like it,” he says. “It’s the only one where he’s nice.”",
+      "choices": [
+       {
+        "id": "mogi_1",
+        "label": "“Which bit do people laugh at most?”",
+        "passText": "He thinks about it. He’s a professional. “When he says sorry to the wedding guests,” says Mogi. “They always laugh there. And then they look so … I don’t know. As if they’d remembered something.” You take that with you up the stairs. It weighs hardly anything.",
+        "bond": 11,
+        "nextScene": "top9",
+        "keep": [
+         "bestbit"
+        ]
+       },
+       {
+        "id": "mogi_2",
+        "label": "“I was there. It was my foot.”",
+        "passText": "His mouth drops open. “That was YOU? With the SHOE?” For a moment he’s forgotten where he is. He wants to know everything. Was it really thirty-eight? You sit down on the floor and tell him, and a guard comes closer, and then another one, and nobody writes anything down.",
+        "bond": 11,
+        "nextScene": "top9",
+        "keep": [
+         "myfoot"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "top9",
+      "prompt": "The room’s round, and it hasn’t got a corner in it that he can’t see. His chair’s against the wall. There’s a white line on the floor, in chalk, ten steps in front of it.\n\n“From there,” says Hanzō. “I can hear you quite well from there.”\n\nHe’s got thin. He’s got a roll on the table in front of him, and he’s cut it open to see what’s inside.\n\n“You’ve come because of the boy,” he says. “Don’t bother.”",
+      "choices": [
+       {
+        "id": "top9_1",
+        "label": "Sit down on the line. Exactly on it.",
+        "passText": "He looks at it for a while. It isn’t in front of the line, and it isn’t behind it. There’s no rule for that. “You were always very inconvenient,” says Hanzō. It sounds nearly like a greeting.",
+        "bond": 9,
+        "nextScene": "tell9",
+        "keep": [
+         "onchalk"
+        ]
+       },
+       {
+        "id": "top9_2",
+        "label": "Rub out a piece of the line with your foot. Leave a gap, as wide as a door.",
+        "passText": "His hand goes to the blade. It stays there. You don’t go through. You only leave it open. He keeps looking at it the whole night long, as if there were a draught.",
+        "bond": 10,
+        "nextScene": "tell9",
+        "keep": [
+         "gap9"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tell9",
+      "prompt": "“I’m only here to tell you a story,” you say. “About a man who wanted to buy pepper.”\n\n“I know that one.”\n\n“You don’t. You were only in it.”\n\nOutside, somebody’s hammering something together. You can hear it right up here. He’s heard it too.\n\nYou begin with the drain. You’ve told it a hundred times. It’s never been as hard as this.",
+      "choices": [
+       {
+        "id": "tell9_1",
+        "label": "Tell him about the wedding.",
+        "passText": "“And at every step he said: ‘I’m so sorry. Congratulations.’” You do the walk, with long legs, over sixty people who aren’t there. You do it right along the chalk line. You’re sweating. Then you hear it, very faint. Click. You look up. His shoulders are shaking.",
+        "bond": 11,
+        "nextScene": "laugh",
+        "keep": [
+         "didwalk"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 26
+        },
+        "failText": "You do the walk. You do the finger. You do the carp. When you’ve finished, it’s very quiet. The hammering’s stopped as well. “I don’t remember that,” says Hanzō.",
+        "failScene": "silence"
+       },
+       {
+        "id": "tell9_2",
+        "label": "Tell him it wrong. “And then up came FIFTY carp.”",
+        "passText": "“Thirty-eight,” says Hanzō.\n\nIt just slipped out. You both hear it. You go on, quite calmly, with your heart in your mouth. “And it was in the second street that they met the wedding.” “The THIRD,” he says. “And she was wearing a hat like a table.” Click. “It had a bird on it,” says Hanzō. “A stuffed one. I apologised to it.” Click, click, click.",
+        "bond": 13,
+        "nextScene": "laugh",
+        "keep": [
+         "thirtyeight"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 24
+        },
+        "failText": "“Fifty,” you say. You wait. You wait for a long time. His lips are moving behind the mask, you can see it. You’d swear that he’s saying a number. But what he says aloud is: “I don’t remember that.”",
+        "failScene": "silence"
+       },
+       {
+        "id": "tell9_3",
+        "label": "Say it the way it was said then. “Bless you.”",
+        "passText": "You don’t tell him anything. You just say it. Two words, across ten steps.\n\nHe looks at you. He looks at you as he did in the river, up to his chest, with water running out of his hair. It takes him a long time.\n\n“What does one say to that?” asks Hanzō. There’s nobody behind him to whisper it to him.\n\n“Thank you,” you say. And then the mask begins to click.",
+        "bond": 14,
+        "nextScene": "laugh",
+        "keep": [
+         "blessagain"
+        ],
+        "if": "bless"
+       }
+      ]
+     },
+     {
+      "id": "laugh",
+      "prompt": "He’s laughing. It’s rusty. He’s holding on to the table, and the roll falls down, and he can’t stop, “with a stuffed BIRD …”, and he’s wiping his eyes with the back of his hand, and for as long as it lasts he’s sitting on a river bank, and he’s thirty, and a fish is falling out of his boot.\n\nThen there’s a creak outside the door.\n\nHe stops as if somebody had cut a string. He’s listening. He’s ashamed, you can see that. Not of the hammering. Of the laughing.\n\n“They heard that,” says Hanzō.",
+      "choices": [
+       {
+        "id": "laugh_1",
+        "label": "“Good. Let the boy go.”",
+        "passText": "It takes until the candle’s burned down. “He’s to leave the country,” says Hanzō at last. “Tonight. And he’s never to tell it again.” You run down the stairs, nine doors, three steps at a time.\n\nMogi tells it again in every port from here to the sea. They say that he does the voice better every year.",
+        "bond": 13,
+        "nextScene": "ward",
+        "keep": [
+         "mogifree"
+        ]
+       },
+       {
+        "id": "laugh_2",
+        "label": "“Come down with me. Open the door for him yourself.”",
+        "passText": "He gets as far as the chalk. He puts one foot over it. You can see how much he’d like to, and that there’s nobody left in him who can do it. “You go,” he says. He gives you the key. It’s warm. He must have been holding it in his hand all night. “Tell him … tell him it was thirty-eight.”",
+        "bond": 14,
+        "nextScene": "ward",
+        "keep": [
+         "mogifree",
+         "keyhand"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "silence",
+      "prompt": "He does remember it. You can see that he does. It’s gone across his face like a bird across a window.\n\n“The boy’s made them laugh,” says Hanzō. “If they laugh at me, they won’t be afraid of me. If they’re not afraid, they’ll come.” He’s worked it out. It’s a correct sum. There isn’t anybody in it.\n\nOutside it’s getting light.",
+      "choices": [
+       {
+        "id": "silence_1",
+        "label": "Go down. Mogi shouldn’t be alone.",
+        "passText": "You go with him. He’s shaking so much that he can’t do up his jacket, so you do it. “Was it really thirty-eight?” he asks. “Thirty-eight,” you say. “With an expression of mild surprise.” He laughs. It’s the last thing he does, and it’s quite a real laugh, and all along the wall the guards are looking at the ground.",
+        "bond": 10,
+        "nextScene": "ward",
+        "keep": [
+         "mogidead",
+         "withmogi"
+        ]
+       },
+       {
+        "id": "silence_2",
+        "label": "Stay on the line, and make him listen to it.",
+        "passText": "You don’t say anything, and you don’t let him look away. A bell rings. Then nothing. “He was sitting in the nest,” you say. “With a goose. He said that it was marvellous.” Hanzō takes the roll and lays it in the basket. His hand’s so unsteady that he needs two attempts.",
+        "bond": 10,
+        "nextScene": "ward",
+        "keep": [
+         "mogidead",
+         "madelisten"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ward",
+      "prompt": "When you look round, Shizuku’s standing in the doorway. She’s come up all nine flights. {wardlook}\n\n“I heard,” she says.\n\n“Good that you’re here,” says Hanzō. He’s quite businesslike again. “In the spring they’ll be coming through with everything they’ve got. I need you on the ridge, beside Ibuse. You’ve got the same thing in you as I have.”\n\nIt’s so quiet that you can hear both masks. Click. Click.\n\nShe holds up her hand. She’s holding up one finger. The little one.",
+      "choices": [
+       {
+        "id": "ward_1",
+        "label": "“You promised her. {oathline}”",
+        "passText": "“That was somebody else,” says Hanzō. He says it without any malice. He says it as one says, he doesn’t live here any more. Shizuku lowers her hand. “I know,” she says. “I miss him.” She turns round, and you can hear her going down, nine doors, quite slowly. Hanzō’s looking at his own little finger as though it belonged to him.",
+        "bond": 12,
+        "nextScene": "stay9",
+        "keep": [
+         "promised9"
+        ]
+       },
+       {
+        "id": "ward_2",
+        "label": "Take her by the hand and go. To the crossing. Tonight.",
+        "passText": "Nobody stops you. You don’t know why. Perhaps he’s seen you in the window pane, and hasn’t said anything. She goes back to living behind Otsu’s henhouse. {tree} “I’d have done it, you know,” says Shizuku on the way. “If he’d asked. The one from before, he’d have asked.”",
+        "bond": 12,
+        "nextScene": "stay9",
+        "keep": [
+         "shizukusafe"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stay9",
+      "prompt": "He asks you the next time you’re standing at the line. It’s raining. It’s been raining for days.\n\n“They’ve all gone,” says Hanzō. “Everybody who ever contradicted me. Except you.” He really doesn’t understand it. “Why are you still here?”",
+      "choices": [
+       {
+        "id": "stay9_1",
+        "label": "“I’m waiting for the man from the pepper stall.”",
+        "passText": "He’s silent for so long that the guard at the first door puts his head in. “He isn’t coming,” says Hanzō. “I’ve got time,” you say. You hear it when you’re already on the stairs. Click. You don’t know what it means. You decide to count it.",
+        "bond": 14,
+        "keep": [
+         "waiting"
+        ]
+       },
+       {
+        "id": "stay9_2",
+        "label": "“Because somebody ought to know who you were.”",
+        "passText": "“Who was I?” asks Hanzō. He isn’t being clever. He’d like to be told. So you tell him: he asked everybody’s name. He folded salamanders. He couldn’t sing. He listens to it like someone who’s being read a letter that’s got to the wrong address, and is sorry that it isn’t for him.",
+        "bond": 13,
+        "keep": [
+         "whoyouwere"
+        ]
+       },
+       {
+        "id": "stay9_3",
+        "label": "“Because I’m afraid of you.”",
+        "passText": "“Good,” he says. Then he says: “No.” He looks at the roll, and at the chalk, and at you. It’s the only time that you’ve ever seen him look for a word and not find it. “That’s … no,” says Hanzō. He turns his chair round to the window. It takes you a moment to realise what he’s done. He’s got his back to you.",
+        "bond": 11,
+        "keep": [
+         "afraid"
+        ]
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "The third day of rain, and Konoha’s last carts are on the old road through Ame. This chapter is the event of the year 50. It begins by itself: “Who’s walking through our rain”.",
+      "choices": [
+       {
+        "id": "event_1",
+        "label": "Go up to the ridge.",
+        "passText": "You go up to the ridge.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_ame",
+    "fieldFrom": 3,
+    "finale": "sannin_ame",
+    "events": {
+     "rain": "sannin_ame"
+    },
+    "cast": {
+     "chiyo": "char_chiyo"
+    },
+    "conditions": {},
+    "combine": {},
+    "art": {},
+    "fatal": [],
+    "courtThrough": 0,
+    "adultGap": 0,
+    "homeOnly": true,
+    "lines": {
+     "hello": [
+      [
+       "enemy",
+       "You know who that is. You can’t stand each other. He nods at you all the same, very slightly, so as not to shake anything loose."
       ],
-      "years": [49, 49, 49, 49, 49, 50, 50, 50, 50, 50],
-      "war": "ww2",
-      "targetAges": [[44, 45], [44, 45], [44, 45], [44, 45], [44, 45], [45, 45], [45, 45], [45, 45], [45, 45], [45, 45]],
-      "authored": {
-        "1": [
-          {
-            "id": "story_opening",
-            "prompt": "The Second War has reached the road to Amegakure. From the ranks you see the front of the column stop.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Check where the road has stopped",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Wait for the front rank’s signal",
-                "passText": "The signal comes back. Hanzō is ahead.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Hanzō’s runner says the hospital wagons and the advancing squad are using the same entrance.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Open a lane for the hospital ward",
-                "passText": "The wagons clear the gate before the next order.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask the commander to stagger movement",
-                "passText": "The road opens in separate windows for the squads and wagons.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_opening",
-            "prompt": "The name moves down the line faster than the order to halt. The fighters beside you start to pull back.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Find which unit started pulling back",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Fall back with the line",
-                "passText": "You can see how far his presence has pushed the line back.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The outer guard heard Hanzō’s name but never heard a recall. It asks which order to follow.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Relay the signed order from the captain",
-                "passText": "The guard hears an official signal and reports its count.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Send the guard to the agreed fallback post",
-                "passText": "The road stays open and the guard reports from cover.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_opening",
-            "prompt": "A haze spreads across the Rain-country road. Hanzō has closed the approach without crossing it.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Mark the road as closed and check the relief route",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "perception",
-                  "dc": 23
-                },
-                "failScene": "story_uncertain",
-                "passText": "You find the road marker that the approaching patrol can see.",
-                "failText": "You cannot verify where the stranded patrol went. The ward needs one verified route before anyone moves."
-              },
-              {
-                "id": "b",
-                "label": "Watch the ground Hanzō leaves clear",
-                "passText": "You spot a narrow strip where the rain still falls clear.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "A rain inlet runs along the approach. One patrol is waiting for orders near the closed line.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Send a runner to bring the patrol away from the closed road",
-                "passText": "The patrol reaches the relief route before the next advance.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Keep the approach closed while establishing a new check-in point",
-                "passText": "The road stays closed and the rest of the squads receive the new location.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_uncertain",
-            "prompt": "You cannot verify where the stranded patrol went. The ward needs one verified route before anyone moves.",
-            "choices": [
-              {
-                "id": "safe_first",
-                "label": "Have the ward hold its wagons until a scout checks the relief road",
-                "passText": "The scout opens the route before the wagons leave.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "safe_second",
-                "label": "Send a Rain runner to call the patrol back",
-                "passText": "The runner relays a verified rally point back to the ward.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_opening",
-            "prompt": "The advance breaks against Hanzō again. Through the rain you can see fighters stranded ahead of the line.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Set up an account of who is stranded",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Call them toward the clear ground",
-                "passText": "The fighters rejoin the ranks through the gap.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The medic can receive evacuees but nobody has a complete list. Hanzō wants separate figures for both sides.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Record the wounded by station",
-                "passText": "The stations can start reuniting people with their units.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                },
-                "flags": {
-                  "hanzo.ward_record": true
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask both scouts to verify who is still out there",
-                "passText": "The scouts return with an account the ward can use.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_opening",
-            "prompt": "The front settles where it began. Someone asks how many troops it took to hold the road.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Bring Hanzō a breakdown instead of a single total",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Describe how the poison divided the line",
-                "passText": "The next rank opens its formation.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The quartermaster’s count includes runners and reserves who never reached the road.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Report each role separately",
-                "passText": "The next relief call accounts for the reserves and those already at the front.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Ask the ward and the gate to sign separate counts",
-                "passText": "The command ledger keeps both sources.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_opening",
-            "prompt": "At the next clash, three young Leaf fighters hold their ground as the ranks give way. Hanzō turns toward them.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Stay with the Rain line and watch the three Leaf fighters",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Watch Hanzō’s hands",
-                "passText": "His attention has shifted entirely to the three.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The other squads are falling back. Hanzō gestures for the Rain reserve to wait while he approaches them.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Pass the hold along the reserve",
-                "passText": "The reserve holds its position while he speaks.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Move the medical crew to the rally point",
-                "passText": "The crews can receive anyone returning without entering the clash.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_opening",
-            "prompt": "The gap widens until nobody else stands within reach of the three. Hanzō blocks the road behind them.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask who has authority to recover the wounded",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Stay where the wounded can see you",
-                "passText": "You call out that all three are still standing.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The Rain reserve wants to move before Hanzō gives the signal. You can keep attention on the road or use a separate contact.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Request a pause for both relief parties",
-                "passText": "Both sides hear the request before committing anyone.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have the reserve mark a waiting point for medics",
-                "passText": "The medics establish a place clear of the main approach.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_opening",
-            "prompt": "The three Leaf fighters turn together. A Leaf vanguard moves up while Hanzō is still on the road. You can keep it away from the Rain relief teams or withdraw the crews.",
-            "choices": [
-              {
-                "id": "fight",
-                "label": "Engage the Leaf vanguard",
-                "nextScene": "story_held",
-                "lossScene": "story_withdrawn",
-                "battle": {
-                  "name": "Leaf vanguard",
-                  "rank": "A",
-                  "spar": false,
-                  "label": "Engage the Leaf vanguard",
-                  "win": "You hold your ground against Leaf vanguard.",
-                  "loss": "You fall back and regroup."
-                }
-              },
-              {
-                "id": "recall",
-                "label": "Recall the relief crews and send word to Hanzō",
-                "passText": "The crews fall back and Hanzō receives the warning.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_held",
-            "prompt": "The Leaf vanguard backs away. Hanzō can speak to the three without a second fight breaking out around him.",
-            "choices": [
-              {
-                "id": "clear",
-                "label": "Keep the relief road open for both sides",
-                "passText": "The crews can collect the wounded while the three hear Hanzō’s order.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                },
-                "flags": {
-                  "hanzo.relief_road": true
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_withdrawn",
-            "prompt": "The relief crews reach the rally point. The field report still needs a witness for what Hanzō tells the three.",
-            "choices": [
-              {
-                "id": "station",
-                "label": "Name an observer at the Rain line",
-                "passText": "The observer gives the field office a firsthand account.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_opening",
-            "prompt": "The clash ends. Hanzō stands over the three survivors. The rain is loud enough to drown out an order.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Listen for Hanzō’s order while the Rain line holds",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Watch the three for a signal",
-                "passText": "All three look up as Hanzō lowers his weapon.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "hanzo.ward_record"
-                },
-                "set": {
-                  "prompt": "You already have the ward figures by station. The Rain captain asks where to record the three Leaf survivors without giving them a status you cannot verify.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Add the three as witnessed survivors only",
-                      "passText": "The record keeps verified survivors separate from prisoners and surrendered fighters.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_hanzo_ame": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Listen for Hanzō’s order while the Rain line holds",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Watch the three for a signal",
-                      "passText": "All three look up as Hanzō lowers his weapon.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_hanzo_ame": 3
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Three Leaf survivors are still standing. A Rain captain asks whether he should record a surrender or a pause.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Record only the pause you witnessed",
-                "passText": "The report leaves the three’s fate open until Hanzō speaks.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Have the captain receive Hanzō’s order directly",
-                "passText": "The captain knows exactly what the commander authorized.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_opening",
-            "prompt": "Hanzō spares the three and names them the Sannin. Behind you, the ranks ask what happened on the road.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Take the aftermath record back to Amegakure",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Tell them first that all three survived",
-                "passText": "A shout of relief rises before anyone asks what Hanzō called them.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The road has stopped fighting. Residents want to know whether the crossings are open and what happened to the three.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Publish the order sparing the three and the road status",
-                "passText": "The account records the Sannin title and the verified reopening.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Keep the ward roster separate from the field account",
-                "passText": "The ward receives its own record. The field account records what Hanzō said.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_hanzo_ame": 3
-                }
-              }
-            ]
-          }
-        ]
-      }
+      [
+       "relative",
+       "“It’s only family,” says the man in the mask through his nose. “They’re used to it.”"
+      ],
+      [
+       "authority",
+       "You’re the leader of Amegakure. Nobody’s told you about this. You’ll have to have a word with somebody about it, if you live."
+      ],
+      [
+       "friend",
+       "“Oh, it’s you,” says the man in the mask through his nose. “How awkward.”"
+      ],
+      [
+       "met",
+       "You’ve met him before. Not like this."
+      ],
+      [
+       "leader",
+       "You know that mask. It’s on the coins. That’s Hanzō of the Salamander. He leads this village, and you’ve never seen him from so close up."
+      ],
+      [
+       "",
+       "You know that mask. Everybody does. That’s Hanzō of the Salamander, and you’ve never seen him from so close up."
+      ]
+     ],
+     "asked": [
+      [
+       "relative|friend|squadmate",
+       "You tell him that he knows perfectly well. “Of course I do,” he says. “But I like it when people say it.”"
+      ],
+      [
+       "",
+       "You tell him."
+      ]
+     ],
+     "renzo": [
+      [
+       "cleverman",
+       "“The clever man,” says Hanzō. “The one with the New Year cards.” Behind him, Kanta’s stopped chewing on the umbrella."
+      ],
+      [
+       "",
+       "“When I was six,” says Hanzō, “he found a dead salamander behind our house, and thought it would be a pity to waste it.” Behind him, Kanta’s stopped chewing on the umbrella."
+      ]
+     ],
+     "girlagain": [
+      [
+       "girlfirst",
+       "The old man’s packing. The rest of the night belongs to her."
+      ],
+      [
+       "",
+       "You get her out of the glass room. She doesn’t want to come at first, because she’s afraid that she’ll cry on somebody. Hanzō shows her how one does it: with your head in a bucket of water, as loud as you like. She does it for a quarter of an hour. Then she’s hungry."
+      ]
+     ],
+     "doorstep": [
+      [
+       "tookhand",
+       "She’s still holding your hand."
+      ],
+      [
+       "toldpepper",
+       "Every now and then she still has to giggle."
+      ],
+      [
+       "bucket",
+       "Her hair’s dripping."
+      ],
+      [
+       "",
+       "She’s standing very straight."
+      ]
+     ],
+     "seat": [
+      [
+       "authority",
+       "You’re the leader, and it’s your table. But the evening was his idea, and you’ve never seen him so nervous."
+      ],
+      [
+       "",
+       "You’ve been asked to pour the wine. “Somebody who doesn’t run away,” said Hanzō."
+      ]
+     ],
+     "suna": [
+      [
+       "chiyo",
+       "Chiyo of Suna"
+      ],
+      [
+       "",
+       "old Granny Ebi of Suna"
+      ]
+     ],
+     "suna_cap": [
+      [
+       "chiyo",
+       "Chiyo"
+      ],
+      [
+       "",
+       "Granny Ebi"
+      ]
+     ],
+     "bossline": [
+      [
+       "authority",
+       "You lead this village. You could forbid it. But the guard obeyed him before you were ever asked, and tonight you find out that it still does."
+      ],
+      [
+       "",
+       ""
+      ]
+     ],
+     "whose": [
+      [
+       "verse",
+       "He looks at you. “MY song,” you say. “I put the path in it. With the willow and the nine steps. If you’re looking for somebody, it was me.” It’s out now. Your heart’s going like a drum."
+      ],
+      [
+       "",
+       "He looks at you. “We put the way in it,” you say. “The willow, and the nine steps, and the river. We sang it to them ourselves. All night long.”"
+      ]
+     ],
+     "naobarn": [
+      [
+       "heitafree",
+       "Outside in the reeds lies a ferry that everybody thinks is long gone, and in it sits Heita, with hands like paddles, keeping watch. He’s come back for this. Every Tuesday."
+      ],
+      [
+       "",
+       "Nao the ferrywoman’s standing by the back door with her oars. She’s lost her father to him. She’s come all the same."
+      ]
+     ],
+     "masklook": [
+      [
+       "masksmile",
+       "The mask’s got a crooked smile on it. It’s smiling at each of them, one after the other."
+      ],
+      [
+       "maskfrog",
+       "“Croak,” she says to a boy with no hands, and he laughs."
+      ],
+      [
+       "",
+       "The mask’s got yellow dots on it. They’ve been touched up quite recently."
+      ]
+     ],
+     "kantaplace": [
+      [
+       "kantaout",
+       "You catch up with him at the border stone. He takes it. He opens it. He holds it up, quite automatically, a little bit in front of him and to the left, where somebody’s head ought to be. Then he sees it. He moves it back, slowly, until it’s over himself. “It’s quite dry under here,” says Kanta, surprised. He’s had it for more than thirty years."
+      ],
+      [
+       "",
+       "They won’t let you into the cellar. You push it through the bars, handle first. It doesn’t rain in cellars. But in the evening, when you walk past, it’s standing open in the corner, and he’s standing beside it, one step behind, out of habit."
+      ]
+     ],
+     "wardlook": [
+      [
+       "masksmile",
+       "The mask’s smiling. The rest of her isn’t."
+      ],
+      [
+       "maskfrog",
+       "She isn’t saying “croak”."
+      ],
+      [
+       "",
+       "There’s hardly any yellow left on the mask."
+      ]
+     ],
+     "oathline": [
+      [
+       "oath",
+       "We ALL did. Whoever breaks it has to eat the goose."
+      ],
+      [
+       "",
+       "On your knees. In your kitchen."
+      ]
+     ],
+     "tree": [
+      [
+       "orangetree",
+       "The little stick with the yellow dots has got a leaf."
+      ],
+      [
+       "",
+       "There’s an orange pip on her window sill, in a cup of earth. She waters it every day."
+      ]
+     ]
     }
-  ],
-  "fights": {
-    "canon-hanzo_ame-8": {
-      "name": "Leaf vanguard",
-      "rank": "A",
-      "spar": false,
-      "label": "Engage the Leaf vanguard",
-      "win": "You hold your ground against Leaf vanguard.",
-      "loss": "You fall back and regroup."
-    }
+   }
   }
+ ],
+ "fights": {}
 }
