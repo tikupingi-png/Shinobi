@@ -3343,7 +3343,17 @@ function showCombat(c){
   var dn=$('cb-done');if(dn)dn.onclick=function(){save();nextModal();};
 }
 /* fight entry points */
-function fight(spec){queueModal({combatSpec:spec});}
+/* nobody fights "Rebel jōnin Lv 99": a nameless shinobi gets a name of their own, with the old words behind it */
+var FOE_M=['Daichi','Gorō','Hayato','Isamu','Jin','Katsuo','Kenta','Makoto','Masaru','Noboru','Osamu','Ryōta','Satoru','Shigeru','Shōta','Tadashi','Takumi','Toshi','Yasuo','Yūji'],
+ FOE_F=['Asuka','Chiyoko','Fumiko','Harumi','Hitomi','Junko','Kaori','Keiko','Machi','Mariko','Megumi','Michiko','Naomi','Reiko','Sachiko','Setsuko','Tamaki','Tomoe','Yoshiko','Yumi'],
+ FOE_L=['Amano','Doi','Endō','Fujita','Hayashi','Honda','Ikeda','Ishida','Kojima','Kubo','Maeda','Matsuda','Miura','Mori','Nakajima','Nishida','Ogawa','Okada','Ōno','Sakai','Shibata','Tachibana','Ueda','Wada','Yoshida'];
+var FOE_ROLE=/(genin|ch[uū]nin|j[oō]nin|missing-nin|hunter-nin|mercenary|assassin|enforcer|criminal|renegade|veteran|thug|dog-handler|apprentice|runt|deserter|defector|captain|commander|informant|spy|swordsman|shinobi|clan guard)$/i;
+function foeNameless(n){n=String(n||'');return !/[(,“"]| and |squad|party|team/i.test(n)&&(FOE_ROLE.test(n)||/^(Tough |Veteran )?(Genin|Ch[uū]nin|J[oō]nin) of /.test(n));}
+function foeName(en,spec){if(!en||en.canon||en.cid||en.npc||!foeNameless(en.name))return;var old=en.name,f=R()<0.5,n='',i=0;
+  do n=pickA(f?FOE_F:FOE_M)+' '+pickA(FOE_L);while(++i<9&&D.chars.some(function(c){return c.name===n;}));
+  var role=old.replace(/^Tough /,'').replace(/^(An?|The) /i,'');role=/^(Genin|Ch[uū]nin|J[oō]nin|Missing|Hunter-nin|Mercenary|Assassin|Rogue|Rebel|Elite|Veteran|Cult|Bandit|Stray|Legendary|Hunted|Traitor|Defector)/.test(role)?role.charAt(0).toLowerCase()+role.slice(1):role;
+  en.name=n+' ('+role+')';en.role0=old;if(spec&&spec.title)spec.title=String(spec.title).split(old).join(n);}
+function fight(spec){if(spec)foeName(spec.enemy,spec);queueModal({combatSpec:spec});}
 function feudFight(rid,rv){
   var rc=CLAN[rid], rk=rankOfLevel(S.level), ids=[];
   var order='DCBAS';rc.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
@@ -8281,7 +8291,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.194';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.195';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -14525,7 +14535,8 @@ try{combatAPI.enemyFighter=enemyFighter;}catch(e){}
    items: .b battles, .k kills, .h [{y,t}] notable moments (max 6). S.wn.lost=[{it,by,y,rk}]; family members/kids may hold a gift in .wpn. */
 function wnHist(it,t){if(!it)return;it.h=it.h||[];it.h.push({y:curYear(),t:t});if(it.h.length>6)it.h.splice(1,1);}
 var WN_GENERIC=(function(){var o={};Object.keys(ENEMY_NAMES).forEach(function(k){ENEMY_NAMES[k].forEach(function(n){o[n]=1;});});return o;})();
-function wnNamedFoe(n){n=String(n||'').replace(/^Tough /,'');return !!n&&!WN_GENERIC[n]&&!/^Young |fighter$|^Training|dummy|bandit|thug|mercenar|rogue|missing-nin|Sparring/i.test(n);}
+function wnNamedFoe(n){n=String(n||'').replace(/^Tough /,'');var rl=/\(([^)]+)\)$/.exec(n);if(rl&&foeNameless(rl[1]))n=rl[1].charAt(0).toUpperCase()+rl[1].slice(1); // a named nobody still carries ordinary gear
+  return !!n&&!WN_GENERIC[n]&&!/^Young |fighter$|^Training|dummy|bandit|thug|mercenar|rogue|missing-nin|Sparring/i.test(n);}
 /* 17: named foes drop their own weapon, which keeps their name */
 var _wnRR=rollRewards;rollRewards=function(c){var r=_wnRR.apply(this,arguments);try{if(c&&c.res==='win'&&!c.spar&&S&&S.alive&&wnNamedFoe(c.e&&c.e.name)){var rk=(c.spec&&c.spec.rank)||rankOfLevel(c.e.lv);
   if(R()<({D:0.05,C:0.1,B:0.18,A:0.28,S:0.4}[rk]||0.1)){var g={D:0,C:0,B:1,A:2,S:R()<0.1?3:2}[rk]||0,t=pickA(WN_TK),fn=c.e.name.replace(/^Tough /,'');var it=wnMake(t,g,{n:fn+'’s '+WN_T[t].n.toLowerCase(),from:'taken from '+fn});wnHist(it,'Taken from '+fn+' after you beat them');
@@ -14553,7 +14564,7 @@ function wnRivalYear(){var w=S.wn,e=wnEq();if(!e||e.sw||e.g<3||(RANK_IDX[S.rank]
   var rk=e.g>=4?'S':'A',en=typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk,minAge:16,maxAge:68,allowKage:false,role:/sword|blade|samurai|duel|kiri|anbu|j[ōo]nin/i}):genEnemy(rk);
   en.lv=Math.max(en.lv,S.level+ri(0,4));
   if(!en.canon)en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
-  queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:en.name+' has heard of your '+WN_G[e.g].n+' weapon and challenges you for it. Win and your name grows. Lose and they take it.',choices:[
+  queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:((S.rep||0)>=50?'Your name and your '+e.n+' are talked about together now, and '+en.name+' has come to see if the talk is true.':en.name+' does not know your name. But one look at the '+e.n+' you carry is enough to know a '+WN_G[e.g].n.toLowerCase()+' weapon.')+' They challenge you for it. Win and your name grows. Lose and they take it.',choices:[
    {text:'Accept the duel',fn:function(){fight({kind:'duel',rank:rk,title:'Duel for the '+e.n,enemy:en,lethal:false,onEnd:function(res){if(res==='win'){S.rep+=4;wnHist(e,'Defended against '+en.name);log('⚔️ You beat '+en.name+' and kept your '+e.n+'.','good');}
      else if(res==='lose')wnLoseIt(e,en.name,rk,'won from you in a duel by '+en.name);}});}},
    {text:'Refuse (your reputation suffers)',fn:function(){S.rep=Math.max(0,(S.rep||0)-3);log('You refused '+en.name+'’s challenge. People talk.','info');}}]});}
@@ -15742,7 +15753,7 @@ function tcStOffer(){if(!S||!S.alive||!tcStrong()||tcStS().length>=TC_ST_MAX||S.
   var st=c?{cid:c.id,name:c.name,age:charAgeIn(c,y),clan:c.clan||'clanless',lv:Math.max(3,Math.round(8+(c.tier==='S'?6:c.tier==='A'?3:0))),bond:20,js:[],y:y,tal:c.tier==='S'?3:c.tier==='A'?2:1}
     :{name:nameFor(sx)+' '+pickA(['Hayashi','Mori','Kobayashi','Ishida','Nakamura','Fujita','Ogawa','Sakai','Endo','Kudo']),sex:sx,age:ri(10,15),clan:'clanless',lv:ri(4,12),bond:10,js:[],y:y,tal:ri(1,3)};
   var tag=st.tal>=3?'a rare talent':st.tal===2?'gifted':'hard-working';
-  queueModal({title:'🎓 '+st.name+' wants to learn from you',text:st.name+' (age '+st.age+', '+tag+') has heard of you and asks to become your student.',choices:[
+  queueModal({title:'🎓 '+st.name+' wants to learn from you',text:((S.rep||0)>=50?'Everybody in the village knows what you can do. '+st.name+' (age '+st.age+', '+tag+') has finally found the courage to ask you for lessons.':st.name+' (age '+st.age+', '+tag+') has been watching you train for weeks, badly hidden behind a fence. Today they climb over it and ask you to teach them.'),choices:[
     {text:'🎓 Take them on',fn:function(){tcStS().push(st);if(st.cid){var n=npc(st.cid);n.rel=Math.max(n.rel||0,30);n.met=1;n.mt=n.mt||{how:'your student',y:y};}S.rep=(S.rep||0)+2;log('🎓 '+st.name+' is now your student.','good');save();render();}},
     {text:'Not now',fn:function(){log('🎓 You turned '+st.name+' away.','info');}}]});}
 function tcStGet(i){return tcStS()[i];}
@@ -16047,17 +16058,26 @@ function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div cla
 /* 6. eye hunters: famous eyes draw hunters. Lose a lethal fight to them and they take your eyes (you go blind if those were both your eyes),
    then you escape, wait for rescue, or fight your way out; later a lead lets you hunt them down and take your eyes back. */
 function eyBest(){var o=['kg_rinnegan','kg_sharingan','kg_tenseigan','kg_byakugan','kg_ketsuryugan'];for(var i=0;i<o.length;i++)if(hasKG(o[i]))return o[i];return null;}
-function eyHuntChance(){var b=eyBest();if(!b||S.age<16)return 0;var p=0.03;if(hasKG('kg_mangekyo_sharingan')||b==='kg_rinnegan')p+=0.03;if(RANK_IDX[S.rank]>=4)p+=0.01;return p;}
+function eyMissions(){return Object.keys(S.missions||{}).reduce(function(n,k){return n+(S.missions[k]||0);},0);}
+/* how the hunter knows: nobody comes for eyes that nobody has seen */
+function eyKnown(cid){
+  if(cid==='char_danzo_shimura'&&S.village==='village_konoha')return 'Danzō reads every medical file in Konoha. Yours has been on his desk for a while.';
+  if(S.bb&&S.bb.b&&Object.keys(S.bb.b).some(function(v){return S.bb.b[v]>=20000;}))return 'Your page in the bingo book mentions your eyes.';
+  if((S.rep||0)>=50)return 'You are well known, and so are your eyes.';
+  if(eyMissions()>=5)return 'Someone you fought on a mission lived, and talked about your eyes.';
+  return '';}
+function eyHuntChance(){var b=eyBest();if(!b||S.age<16||!eyKnown())return 0;var p=0.03;if(hasKG('kg_mangekyo_sharingan')||b==='kg_rinnegan')p+=0.03;if(RANK_IDX[S.rank]>=4)p+=0.01;return p;}
 function eyHunt(){var e=eyS(),rk=rankOfLevel(Math.min(99,S.level+5)),kg=eyBest(),y=curYear();
   var hunters=['char_danzo_shimura','char_orochimaru','char_ao','char_kakuzu','char_obito_uchiha'].filter(function(id){
     var c=CHAR[id];return c&&id!==S.canonId&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null)&&(id==='char_danzo_shimura'||id==='char_orochimaru'||c.village!==S.village);});
   var hc=hunters.length?CHAR[pickA(hunters)]:null;
   var en=hc&&typeof stEnemy==='function'?stEnemy(hc.name,hc.id,rk):(typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk==='S'?'S':'A',minAge:18,allowKage:false}):genEnemy(rk));
   if(!en.canon)en.name='Eye hunter '+en.name;
-  log('👁️ '+en.name+' came for your '+eyNm(kg)+'.','bad');
-  fight({kind:'hunt',rank:rk,title:'👁️ '+en.name+' wants your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
+  var why=eyKnown(hc&&hc.id);
+  log('👁️ '+en.name+' came for your '+eyNm(kg)+'. '+why,'bad');
+  queueModal({title:'👁️ '+en.name+' wants your '+eyNm(kg),tag:'Eye hunter',text:why+' Now '+en.name+' is standing in your way, and has not come to talk.',choices:[{text:'⚔️ Fight for your eyes',fn:function(){fight({kind:'hunt',rank:rk,title:'👁️ '+en.name+' wants your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
     onEnd:function(res){if(!S.alive)return;if(res==='win'){log('👁️ You drove off '+en.name+'. Your '+eyNm(kg)+' stays yours.','good');S.rep+=2;}
-      else if(res==='lose')eyCaptured(kg,en.name,en.cid||null);else log('👁️ You escaped '+en.name+'.','info');}});}
+      else if(res==='lose')eyCaptured(kg,en.name,en.cid||null);else log('👁️ You escaped '+en.name+'.','info');}});}}]});}
 function eyCaptured(kg,who,whoCid){if(!hasKG(kg))return;var e=eyS(),sk=eySock(),both=sk.L===kg&&sk.R===kg||!(sk.L||sk.R);
   eyRemove(kg);var j=e.jar.pop();j.from='Stolen';e.stolen=j;e.thief=who;e.thiefCid=whoCid||null;if(sk.L===kg)sk.L=null;if(sk.R===kg)sk.R=null;if(both)S.blind=true;
   S.trauma=clamp((S.trauma||0)+20,0,100);S.health=clamp(S.health-20,0,100);if(typeof tlAdd==='function')tlAdd('👁️ Eye hunters took your '+eyNm(kg)+'.','bad');

@@ -1,0 +1,22 @@
+// Pop-ups where a stranger comes to the player must say how they know them. Usage: node -r ./tools/smoke-shim.js tools/smoke-whoknows.js index.html
+const fs=require('fs'),path=require('path');let pw=require('playwright');
+(async()=>{const b=await pw.chromium.launch(),pg=await b.newPage({viewport:{width:390,height:844}}),errs=[];pg.on('pageerror',e=>errs.push(e.message));
+let html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const hook='var _eyY0=eyYear;';if(html.split(hook).length!==2)throw new Error('hook');
+html=html.replace(hook,'window.__K={ch:eyHuntChance,hunt:eyHunt,known:eyKnown};'+hook);
+const tmp=path.join(require('os').tmpdir(),'whoknows-'+process.pid+'.html');fs.writeFileSync(tmp,html);
+try{await pg.goto('file://'+tmp);const bad=[];const ok=(c,m)=>{if(!c)bad.push(m);};
+ const r=await pg.evaluate(()=>{const G=ShinobiLife;const life=(o)=>{G.newLife({name:'Aoi',clan:'clan_uchiha',village:'village_konoha',sex:'f',by:40});return Object.assign(G.state(),{age:20,level:30,rank:'chunin',rep:5,missions:{}},o);};
+  const kg=S=>{S.kg=S.kg||[];if(Array.isArray(S.kg)){if(S.kg.indexOf('kg_sharingan')<0)S.kg.push('kg_sharingan');}else S.kg.kg_sharingan=1;};
+  const out={};let S=life();kg(S);out.unseen=__K.ch();S=life({missions:{D:6}});kg(S);out.seen=__K.ch();out.seenWhy=__K.known();S=life({rep:70});kg(S);out.famous=__K.ch();
+  out.danzo=__K.known('char_danzo_shimura');__K.hunt();out.keys=Object.keys(S).filter(k=>/kg|kekkei/i.test(k));return out;});
+ await pg.waitForTimeout(300);const box=await pg.$eval('#mbox',e=>e.innerText).catch(()=>'');
+ console.log(JSON.stringify(r));console.log(box.slice(0,260).replace(/\n/g,' | '));
+ ok(r.unseen===0,'unseen eyes are hunted');ok(r.seen>0,'seen eyes are never hunted');ok(r.famous>0,'famous eyes are never hunted');ok(/mission/.test(r.seenWhy),'no reason given');ok(/Danz/.test(r.danzo),'no reason for Danzo');
+ ok(/wants your/.test(box)&&/Fight for your eyes/.test(box),'no pop-up before the fight');
+ await pg.evaluate(()=>[...document.querySelectorAll('#mbox button')].find(x=>/Fight for/.test(x.innerText))?.click());await pg.waitForTimeout(400);
+ const f=await pg.evaluate(()=>document.body.innerText);ok(/HP|Attack|Auto|Escape|Flee/i.test(f),'the fight does not open');
+ ok(!errs.length,'page errors '+errs.join(' | '));
+ for(const f2 of ['eyes','weapons','teach'])ok(!/has heard of you/.test(fs.readFileSync(path.join(__dirname,'..','src',f2+'.js'),'utf8')),f2+' still says "has heard of you"');
+ if(bad.length){console.log('SMOKE-WHOKNOWS FAIL: '+bad.join('; '));process.exitCode=1;}else console.log('SMOKE-WHOKNOWS OK');
+}finally{fs.unlinkSync(tmp);await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

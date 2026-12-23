@@ -1,3 +1,8 @@
+## v0.5.195 — Everybody has a name
+- 🏷️ Nameless enemies have real names. "Rebel jōnin Lv 99" is now somebody like "Ryōta Honda (rebel jōnin)", with more than 900 possible names.
+- 👁️ Eye hunters only come when somebody has seen or read about your eyes, and the game tells you how they know. You see who it is before the fight starts.
+- ⚔️ Duellists who want your weapon and children who ask you for lessons no longer act as if everybody knows you. If you are not famous, they noticed the blade, or watched you train.
+
 ## v0.5.194 — The bridge, the yellow flash and the right years
 - ⚡ Minato has a new ten-chapter story, "The Other End of the Mark". It follows him from the Second War (Year 50) to the night of the Nine-Tails (Year 62) and remembers what you did together.
 - 🌉 Kannabi Bridge (Year 61) is a playable event, seen from Konoha or from Iwa, with follow-ups for Kakashi, Rin and Obito.

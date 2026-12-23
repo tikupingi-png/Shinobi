@@ -441,7 +441,7 @@ function tcStOffer(){if(!S||!S.alive||!tcStrong()||tcStS().length>=TC_ST_MAX||S.
   var st=c?{cid:c.id,name:c.name,age:charAgeIn(c,y),clan:c.clan||'clanless',lv:Math.max(3,Math.round(8+(c.tier==='S'?6:c.tier==='A'?3:0))),bond:20,js:[],y:y,tal:c.tier==='S'?3:c.tier==='A'?2:1}
     :{name:nameFor(sx)+' '+pickA(['Hayashi','Mori','Kobayashi','Ishida','Nakamura','Fujita','Ogawa','Sakai','Endo','Kudo']),sex:sx,age:ri(10,15),clan:'clanless',lv:ri(4,12),bond:10,js:[],y:y,tal:ri(1,3)};
   var tag=st.tal>=3?'a rare talent':st.tal===2?'gifted':'hard-working';
-  queueModal({title:'🎓 '+st.name+' wants to learn from you',text:st.name+' (age '+st.age+', '+tag+') has heard of you and asks to become your student.',choices:[
+  queueModal({title:'🎓 '+st.name+' wants to learn from you',text:((S.rep||0)>=50?'Everybody in the village knows what you can do. '+st.name+' (age '+st.age+', '+tag+') has finally found the courage to ask you for lessons.':st.name+' (age '+st.age+', '+tag+') has been watching you train for weeks, badly hidden behind a fence. Today they climb over it and ask you to teach them.'),choices:[
     {text:'🎓 Take them on',fn:function(){tcStS().push(st);if(st.cid){var n=npc(st.cid);n.rel=Math.max(n.rel||0,30);n.met=1;n.mt=n.mt||{how:'your student',y:y};}S.rep=(S.rep||0)+2;log('🎓 '+st.name+' is now your student.','good');save();render();}},
     {text:'Not now',fn:function(){log('🎓 You turned '+st.name+' away.','info');}}]});}
 function tcStGet(i){return tcStS()[i];}

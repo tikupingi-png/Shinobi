@@ -354,7 +354,8 @@ try{combatAPI.enemyFighter=enemyFighter;}catch(e){}
    items: .b battles, .k kills, .h [{y,t}] notable moments (max 6). S.wn.lost=[{it,by,y,rk}]; family members/kids may hold a gift in .wpn. */
 function wnHist(it,t){if(!it)return;it.h=it.h||[];it.h.push({y:curYear(),t:t});if(it.h.length>6)it.h.splice(1,1);}
 var WN_GENERIC=(function(){var o={};Object.keys(ENEMY_NAMES).forEach(function(k){ENEMY_NAMES[k].forEach(function(n){o[n]=1;});});return o;})();
-function wnNamedFoe(n){n=String(n||'').replace(/^Tough /,'');return !!n&&!WN_GENERIC[n]&&!/^Young |fighter$|^Training|dummy|bandit|thug|mercenar|rogue|missing-nin|Sparring/i.test(n);}
+function wnNamedFoe(n){n=String(n||'').replace(/^Tough /,'');var rl=/\(([^)]+)\)$/.exec(n);if(rl&&foeNameless(rl[1]))n=rl[1].charAt(0).toUpperCase()+rl[1].slice(1); // a named nobody still carries ordinary gear
+  return !!n&&!WN_GENERIC[n]&&!/^Young |fighter$|^Training|dummy|bandit|thug|mercenar|rogue|missing-nin|Sparring/i.test(n);}
 /* 17: named foes drop their own weapon, which keeps their name */
 var _wnRR=rollRewards;rollRewards=function(c){var r=_wnRR.apply(this,arguments);try{if(c&&c.res==='win'&&!c.spar&&S&&S.alive&&wnNamedFoe(c.e&&c.e.name)){var rk=(c.spec&&c.spec.rank)||rankOfLevel(c.e.lv);
   if(R()<({D:0.05,C:0.1,B:0.18,A:0.28,S:0.4}[rk]||0.1)){var g={D:0,C:0,B:1,A:2,S:R()<0.1?3:2}[rk]||0,t=pickA(WN_TK),fn=c.e.name.replace(/^Tough /,'');var it=wnMake(t,g,{n:fn+'’s '+WN_T[t].n.toLowerCase(),from:'taken from '+fn});wnHist(it,'Taken from '+fn+' after you beat them');
@@ -382,7 +383,7 @@ function wnRivalYear(){var w=S.wn,e=wnEq();if(!e||e.sw||e.g<3||(RANK_IDX[S.rank]
   var rk=e.g>=4?'S':'A',en=typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk,minAge:16,maxAge:68,allowKage:false,role:/sword|blade|samurai|duel|kiri|anbu|j[ōo]nin/i}):genEnemy(rk);
   en.lv=Math.max(en.lv,S.level+ri(0,4));
   if(!en.canon)en.name=pickA(['A wandering swordsman','A blade collector','A missing-nin duellist','A Samurai of the Land of Iron'])+' ('+pickA(['Raizen','Kōga','Tsubaki','Hayate','Ginji','Akane','Mitsuki-no-Ken'])+')';
-  queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:en.name+' has heard of your '+WN_G[e.g].n+' weapon and challenges you for it. Win and your name grows. Lose and they take it.',choices:[
+  queueModal({title:'⚔️ Someone wants your '+e.n,tag:'Challenge',text:((S.rep||0)>=50?'Your name and your '+e.n+' are talked about together now, and '+en.name+' has come to see if the talk is true.':en.name+' does not know your name. But one look at the '+e.n+' you carry is enough to know a '+WN_G[e.g].n.toLowerCase()+' weapon.')+' They challenge you for it. Win and your name grows. Lose and they take it.',choices:[
    {text:'Accept the duel',fn:function(){fight({kind:'duel',rank:rk,title:'Duel for the '+e.n,enemy:en,lethal:false,onEnd:function(res){if(res==='win'){S.rep+=4;wnHist(e,'Defended against '+en.name);log('⚔️ You beat '+en.name+' and kept your '+e.n+'.','good');}
      else if(res==='lose')wnLoseIt(e,en.name,rk,'won from you in a duel by '+en.name);}});}},
    {text:'Refuse (your reputation suffers)',fn:function(){S.rep=Math.max(0,(S.rep||0)-3);log('You refused '+en.name+'’s challenge. People talk.','info');}}]});}

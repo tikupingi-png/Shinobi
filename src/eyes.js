@@ -121,17 +121,26 @@ function eySockHTML(){var sk=eySock();if(!sk.L&&!sk.R)return '';return '<div cla
 /* 6. eye hunters: famous eyes draw hunters. Lose a lethal fight to them and they take your eyes (you go blind if those were both your eyes),
    then you escape, wait for rescue, or fight your way out; later a lead lets you hunt them down and take your eyes back. */
 function eyBest(){var o=['kg_rinnegan','kg_sharingan','kg_tenseigan','kg_byakugan','kg_ketsuryugan'];for(var i=0;i<o.length;i++)if(hasKG(o[i]))return o[i];return null;}
-function eyHuntChance(){var b=eyBest();if(!b||S.age<16)return 0;var p=0.03;if(hasKG('kg_mangekyo_sharingan')||b==='kg_rinnegan')p+=0.03;if(RANK_IDX[S.rank]>=4)p+=0.01;return p;}
+function eyMissions(){return Object.keys(S.missions||{}).reduce(function(n,k){return n+(S.missions[k]||0);},0);}
+/* how the hunter knows: nobody comes for eyes that nobody has seen */
+function eyKnown(cid){
+  if(cid==='char_danzo_shimura'&&S.village==='village_konoha')return 'Danzō reads every medical file in Konoha. Yours has been on his desk for a while.';
+  if(S.bb&&S.bb.b&&Object.keys(S.bb.b).some(function(v){return S.bb.b[v]>=20000;}))return 'Your page in the bingo book mentions your eyes.';
+  if((S.rep||0)>=50)return 'You are well known, and so are your eyes.';
+  if(eyMissions()>=5)return 'Someone you fought on a mission lived, and talked about your eyes.';
+  return '';}
+function eyHuntChance(){var b=eyBest();if(!b||S.age<16||!eyKnown())return 0;var p=0.03;if(hasKG('kg_mangekyo_sharingan')||b==='kg_rinnegan')p+=0.03;if(RANK_IDX[S.rank]>=4)p+=0.01;return p;}
 function eyHunt(){var e=eyS(),rk=rankOfLevel(Math.min(99,S.level+5)),kg=eyBest(),y=curYear();
   var hunters=['char_danzo_shimura','char_orochimaru','char_ao','char_kakuzu','char_obito_uchiha'].filter(function(id){
     var c=CHAR[id];return c&&id!==S.canonId&&canonAlive(id,y)&&!(S.killed&&S.killed[id]!=null)&&(id==='char_danzo_shimura'||id==='char_orochimaru'||c.village!==S.village);});
   var hc=hunters.length?CHAR[pickA(hunters)]:null;
   var en=hc&&typeof stEnemy==='function'?stEnemy(hc.name,hc.id,rk):(typeof canonEnemy==='function'?canonEnemy(rk,{excludeVillage:S.village!=='village_none'?S.village:undefined,minTier:rk==='S'?'S':'A',minAge:18,allowKage:false}):genEnemy(rk));
   if(!en.canon)en.name='Eye hunter '+en.name;
-  log('👁️ '+en.name+' came for your '+eyNm(kg)+'.','bad');
-  fight({kind:'hunt',rank:rk,title:'👁️ '+en.name+' wants your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
+  var why=eyKnown(hc&&hc.id);
+  log('👁️ '+en.name+' came for your '+eyNm(kg)+'. '+why,'bad');
+  queueModal({title:'👁️ '+en.name+' wants your '+eyNm(kg),tag:'Eye hunter',text:why+' Now '+en.name+' is standing in your way, and has not come to talk.',choices:[{text:'⚔️ Fight for your eyes',fn:function(){fight({kind:'hunt',rank:rk,title:'👁️ '+en.name+' wants your '+eyNm(kg),enemy:en,lethal:true,deathChance:0.10,deathCause:'Killed by eye hunters',
     onEnd:function(res){if(!S.alive)return;if(res==='win'){log('👁️ You drove off '+en.name+'. Your '+eyNm(kg)+' stays yours.','good');S.rep+=2;}
-      else if(res==='lose')eyCaptured(kg,en.name,en.cid||null);else log('👁️ You escaped '+en.name+'.','info');}});}
+      else if(res==='lose')eyCaptured(kg,en.name,en.cid||null);else log('👁️ You escaped '+en.name+'.','info');}});}}]});}
 function eyCaptured(kg,who,whoCid){if(!hasKG(kg))return;var e=eyS(),sk=eySock(),both=sk.L===kg&&sk.R===kg||!(sk.L||sk.R);
   eyRemove(kg);var j=e.jar.pop();j.from='Stolen';e.stolen=j;e.thief=who;e.thiefCid=whoCid||null;if(sk.L===kg)sk.L=null;if(sk.R===kg)sk.R=null;if(both)S.blind=true;
   S.trauma=clamp((S.trauma||0)+20,0,100);S.health=clamp(S.health-20,0,100);if(typeof tlAdd==='function')tlAdd('👁️ Eye hunters took your '+eyNm(kg)+'.','bad');

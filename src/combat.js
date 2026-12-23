@@ -346,7 +346,17 @@ function showCombat(c){
   var dn=$('cb-done');if(dn)dn.onclick=function(){save();nextModal();};
 }
 /* fight entry points */
-function fight(spec){queueModal({combatSpec:spec});}
+/* nobody fights "Rebel jōnin Lv 99": a nameless shinobi gets a name of their own, with the old words behind it */
+var FOE_M=['Daichi','Gorō','Hayato','Isamu','Jin','Katsuo','Kenta','Makoto','Masaru','Noboru','Osamu','Ryōta','Satoru','Shigeru','Shōta','Tadashi','Takumi','Toshi','Yasuo','Yūji'],
+ FOE_F=['Asuka','Chiyoko','Fumiko','Harumi','Hitomi','Junko','Kaori','Keiko','Machi','Mariko','Megumi','Michiko','Naomi','Reiko','Sachiko','Setsuko','Tamaki','Tomoe','Yoshiko','Yumi'],
+ FOE_L=['Amano','Doi','Endō','Fujita','Hayashi','Honda','Ikeda','Ishida','Kojima','Kubo','Maeda','Matsuda','Miura','Mori','Nakajima','Nishida','Ogawa','Okada','Ōno','Sakai','Shibata','Tachibana','Ueda','Wada','Yoshida'];
+var FOE_ROLE=/(genin|ch[uū]nin|j[oō]nin|missing-nin|hunter-nin|mercenary|assassin|enforcer|criminal|renegade|veteran|thug|dog-handler|apprentice|runt|deserter|defector|captain|commander|informant|spy|swordsman|shinobi|clan guard)$/i;
+function foeNameless(n){n=String(n||'');return !/[(,“"]| and |squad|party|team/i.test(n)&&(FOE_ROLE.test(n)||/^(Tough |Veteran )?(Genin|Ch[uū]nin|J[oō]nin) of /.test(n));}
+function foeName(en,spec){if(!en||en.canon||en.cid||en.npc||!foeNameless(en.name))return;var old=en.name,f=R()<0.5,n='',i=0;
+  do n=pickA(f?FOE_F:FOE_M)+' '+pickA(FOE_L);while(++i<9&&D.chars.some(function(c){return c.name===n;}));
+  var role=old.replace(/^Tough /,'').replace(/^(An?|The) /i,'');role=/^(Genin|Ch[uū]nin|J[oō]nin|Missing|Hunter-nin|Mercenary|Assassin|Rogue|Rebel|Elite|Veteran|Cult|Bandit|Stray|Legendary|Hunted|Traitor|Defector)/.test(role)?role.charAt(0).toLowerCase()+role.slice(1):role;
+  en.name=n+' ('+role+')';en.role0=old;if(spec&&spec.title)spec.title=String(spec.title).split(old).join(n);}
+function fight(spec){if(spec)foeName(spec.enemy,spec);queueModal({combatSpec:spec});}
 function feudFight(rid,rv){
   var rc=CLAN[rid], rk=rankOfLevel(S.level), ids=[];
   var order='DCBAS';rc.nodes.forEach(function(n){if(n.type==='passive'||(n.branch||'').indexOf('mangekyo')===0)return;if(order.indexOf(n.rank)<=order.indexOf(rk))(n.technique_ids||[]).forEach(function(t){var T=D.techs[t];if(T&&(T.e||[]).some(function(e){return e.k==='d';}))ids.push(t);});});
