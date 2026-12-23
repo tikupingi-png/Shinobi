@@ -1,3 +1,9 @@
+## v0.5.203 — Next time
+- 🦆 Itachi's story is completely new. It begins with a boy of six, a screaming baby and a wooden duck, and it ends in the event of Year 70, the night of the Uchiha.
+- 🐈 Teach him the word "no" with the help of a cat. Look for him in the wood after everybody else has gone home. Go to a shoe shop with him on his day off, and count the boxes.
+- 🌑 The night remembers it: what you taught him, where he hides, which eye gets tired first, and whether you noticed that he was saying goodbye.
+- 📖 If you are born too late for his first chapters, you simply step in later.
+
 ## v0.5.202 — Ten ryō
 - 🎲 Tsunade's story is completely new. She bets that the next person round the corner will lend her ten ryō, and that's you. Nine chapters about a woman who loses every bet and bets on people anyway.
 - 🌧️ The tenth is a new event (Year 50): eleven carts full of wounded, three days of rain, and Hanzō on the road. The three who are still standing in the end are called the Sannin from then on. Not everybody else has to be left behind.
