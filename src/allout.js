@@ -11,15 +11,18 @@
 var AO_WEAP={A:['Chakra-metal tantō','Chakra-metal war fan','Chakra-blade kunai set'],S:['Chakra-metal greatsword','Thunder-forged chakra blade','Chakra-metal twin swords']};
 var AO_ART={A:['Battle-standard of the fallen captain','Cracked forehead protector of a hero','War scroll case'],S:['Ancient sealing urn','Sage’s prayer beads','Commander’s chakra-metal seal']};
 function aoS(){var t=wtS();if(!t)return null;if(!t.ao||typeof t.ao!=='object'||Array.isArray(t.ao))t.ao={};if(t.aoP&&(typeof t.aoP!=='object'||!wtWar(t.aoP.k)))t.aoP=null;return t;}
-function aoPending(){var t=aoS();return t&&t.aoP&&t.aoP.y===curYear()?t.aoP:null;}
+/* you fight where you serve: a battle at another front is not yours */
+function aoMine(p){var m=wtPost();return !m||m.war.k===p.k&&m.v===p.v;}
+function aoPending(){var t=aoS();return t&&t.aoP&&t.aoP.y===curYear()&&aoMine(t.aoP)?t.aoP:null;}
 /* yearly roll: one battle per war, 50% each year, certain by the second year */
 function aoYear(){if(!S||!S.alive||!wtCanAct())return;var t=aoS();if(t.aoP&&t.aoP.y!==curYear())t.aoP=null;if(t.aoP)return;
   /* v0.5.24 (Tiku: more all-out war): every war year brings one all-out battle, on a front that has not had one yet (your own front first);
      once every front has had one, your front can have another (50%). */
-  wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;
-    var fresh=war.fronts.filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)?(mine||pickA(war.fronts)):null);
+  wtWars().forEach(function(war){if(t.aoP)return;var p=wtPost(),mine=p&&p.war.k===war.k?p.v:null;if(p&&!mine)return;
+    var fresh=(mine?[mine]:war.fronts).filter(function(v){return !t.ao[war.k+'#'+v];});var v=mine&&fresh.indexOf(mine)>=0?mine:fresh.length?pickA(fresh):(R()<0.5*(typeof wyBoost==='function'?wyBoost():1)?(mine||pickA(war.fronts)):null);
     if(!v)return;t.aoP={k:war.k,v:v,y:curYear()};aoOffer();});}
 function aoFoes(war,v){var L=[];wtKeys(war).forEach(function(q){if(!q.dead&&q.v===v)L.push({n:wtKeyName(q),cid:q.cid,tier:q.t,key:q,pl:q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})});});
+  tmCanon(v,Math.max(0,4-L.length),L.map(function(f){return f.cid;})).forEach(function(c){L.push(c);});
   var V=VILLAGES[v]||{};[['battle captain','A'],['ANBU commander','A'],['vanguard Jōnin','B']].forEach(function(c){if(L.length<4)L.push({n:(V.s||vname(v))+' '+c[0],tier:c[1],pl:Math.round(TM_TIER[c[1]]*(0.85+R()*0.3))});});
   return L.slice(0,4);}
 function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)return;var v=war.fronts.indexOf(p.v)>=0?p.v:war.fronts[0];var foes=aoFoes(war,v);
@@ -28,9 +31,9 @@ function aoOffer(){var p=aoPending();if(!p)return;var war=wtWar(p.k);if(!war)ret
   ch.push({text:'⏳ Not yet (it waits in the War tab this year)',fn:function(){}});
   wtQ({title:'🔥 The all-out battle',tag:war.n,text:'Both armies meet at the '+wtFrontName(war,v)+'. Everyone fights. Choose your opponent: the battle is decided by both whole armies, matched by power, and your own duel counts the most. Your power: ⚡'+tmMyPL()+'.\nAwakenings happen in battles like this one.',choices:ch});}
 function aoFight(war,v,foes,f){var t=aoS();if(t.aoD===curYear()+'#'+war.k+'#'+v)return;t.aoD=curYear()+'#'+war.k+'#'+v;t.ao[war.k+'#'+v]=curYear();t.ao[war.k]=curYear();t.aoP=null;
-  var us=tmOurTeam(v,7),them=foes.slice();while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
+  var us=tmOurTeam(v,7),them=foes.slice();tmCanon(v,2,foes.map(function(o){return o.cid;})).forEach(function(o){them.push(o);});while(them.length<8)them.push(tmGeneric(v,R()<0.4?2:1));them.forEach(function(o){o.pl=o.pl||tmPL(o);});
   if(!f){var r=tmResolve(us,them,'none',them[0]);r.lines[0]='🛡️ You held the line at the rear';aoAfter(war,v,r,false);return;}
-  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier);en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
+  var en=null;if(f.key){en=f.cid?stEnemy(f.key.n,f.cid,f.tier):genEnemy(f.tier,{generic:1});en.name=f.n;en.tier=f.tier;en.wtKey=war.k+'|'+f.key.id;en.tough=false;en.lv=Math.max(1,S.level+(f.tier==='S'?4:1));if(!f.cid)wtTitled(en,f.tier);}
   tmBattle({title:'🔥 All-out battle — '+wtFrontName(war,v),v:v,us:us,them:them,foe:f,enemy:en,rank:f.tier,deathChance:0.07,deathCause:'Fell in the all-out battle of the '+war.n,noKS:!f.key,noReport:true,
     onDone:function(r){aoAfter(war,v,r,true);}});}
 function aoAfter(war,v,r,duel){if(!S||!S.alive)return;var w2=wtWar(war.k);if(w2&&w2.fronts.indexOf(v)>=0)wtNudge(w2,v,r.win?15:-10,r.win?'the all-out battle was won':'the all-out battle was lost');

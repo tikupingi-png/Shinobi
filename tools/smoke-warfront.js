@@ -24,7 +24,7 @@ WT.attackEnd(cw,'village_iwa',cap,'win');if(m.s.village_iwa!==100)fail('capital 
 cw=WT.war(cw.k);console.log('attack/territory OK ('+nonCap[1]+' taken, '+cap[1]+' stormed)');
 // 3. a real attack and a real hunt resolve (fights auto-resolve headless), war actions spent
 WT.ensure().ap=3;const rs2=WT.regions('village_kumo');WT.setPost(cw.k,'village_kumo');WT.attack(cw.k,'village_kumo',rs2.find(r=>!WT.isCap('village_kumo',r))[0]);
-if(WT.ensure().ap!==2)fail('attack did not use an action');const q0=WT.keys(cw).find(q=>!q.dead);WT.hunt(cw.k,q0.id);if(WT.ensure().ap!==1)fail('hunt did not use an action');
+if(WT.ensure().ap!==2)fail('attack did not use an action');const far=WT.keys(cw).find(q=>!q.dead&&q.v!=='village_kumo');WT.hunt(cw.k,far.id);if(WT.ensure().ap!==2)fail('hunted somebody at another front');const q0=WT.keys(cw).find(q=>!q.dead&&q.v==='village_kumo');WT.hunt(cw.k,q0.id);if(WT.ensure().ap!==1)fail('hunt did not use an action');
 // 4. kill all 8: forced victory
 for(let g=0;g<6;g++){const w2=WT.war(cw.k);if(!w2)break;WT.keys(w2).forEach(q=>{if(!q.dead)WT.keyDown(cw.k+'|'+q.id);});}if(false)fail('killed '+WT.killed(cw)+' '+JSON.stringify(WT.keys(cw).map(q=>[q.n,q.v,q.dead]))+' fronts '+WT.war(cw.k).fronts);
 if(!S.wars||!S.wars.ww2||S.wars.ww2.out!=='victory'||S.wars.ww2.e!==48)fail('no forced victory: '+JSON.stringify(S.wars&&S.wars.ww2));
@@ -49,6 +49,17 @@ console.log('50 lives: '+seen+' war years seen, '+hunts+' hunts, '+hw+' won, '+k
  let war=WT.wars().find(w=>w.kind==='c');WT.setPost(war.k,'village_iwa');WT.ensure().ap=3;let hit=0;const ae=ctx.WT.attackEnd;
  const r=WT.regions('village_iwa').find(q=>!WT.isCap('village_iwa',q));WT.attack(war.k,'village_iwa',r[0]);if(WT.ensure().ap!==2)fail('team attack did not run');
  const h=WT.html();if(!/⚡/.test(h))fail('no PL in War tab');}
+// 7b. you fight where you serve, against the people of that village
+{const AO=ctx.AO,vil=id=>(ctx.SHINOBI_DATA.chars.find(c=>c.id===id)||{}).village;let canon=0,n=0,foesN=0;
+ for(const v of ['village_suna','village_iwa','village_kumo','village_kiri'])for(let i=0;i<12;i++){G.newLife({name:'F'+i,clan:'clan_nara',village:'village_konoha',sex:'f',by:22});S=G.state();S.age=25+i%3;S.rank='jonin';S.level=45;
+  const war=WT.wars().find(w=>w.fronts.includes(v));if(!war)continue;WT.setPost(war.k,v);const others=war.fronts.filter(f=>f!==v);
+  S.wt.aoP=null;S.wt.ao={};AO.year();const done=Object.keys(S.wt.ao).filter(k=>k.includes('#'));if(done.some(k=>!k.endsWith('#'+v))||S.wt.aoP&&S.wt.aoP.v!==v)fail('all-out battle at another front: '+done);
+  if(others.length){S.wt.aoP={k:war.k,v:others[0],y:G.curYear()};if(AO.pending())fail('a battle at another front is offered');S.wt.aoP=null;}
+  const specs=[];WT.spy(m=>{if(m&&m.combatSpec)specs.push(m.combatSpec);});WT.ensure().ap=3;const r=WT.regions(v).find(q=>!WT.isCap(v,q));if(r)WT.attack(war.k,v,r[0]);WT.spy(null);
+  const L=AO.foes(war,v).concat(ctx.TM.canon(v,3));L.forEach(f=>{foesN++;if(f.cid){canon++;if(vil(f.cid)&&vil(f.cid)!==v)fail(f.n+' does not belong to '+v);}});
+  specs.forEach(q=>{n++;const e=q.enemy;if(e.cid&&vil(e.cid)&&vil(e.cid)!==v)fail(e.name+' ('+vil(e.cid)+') fights at the front of '+v);});
+  if(ctx.TM.our(v,7).some(o=>o.cid&&vil(o.cid)&&vil(o.cid)!=='village_konoha'))fail('a stranger on your side');}
+ if(!n||!canon)fail('front check saw nobody: '+n+' '+canon);if(!vil('char_hiruzen_sarutobi'))fail('front check cannot see the villages');console.log('own front only: '+n+' attacks, '+canon+' of '+foesN+' enemies are canon people of that village');}
 // 8. v0.5.8 all-out battle: one per war, offered by the second war year at the latest; awakenings and rewards
 {const AO=ctx.AO;if(!AO)fail('no AO');let n=0,aw=0,wp=0,ry=0,lives=0;
  for(let i=0;i<30;i++){G.newLife({name:'A'+i,clan:i%2?'clan_uchiha':'clan_hyuga',village:'village_konoha',sex:'m',by:28});S=G.state();S.age=19;S.rank='chunin';S.level=35;

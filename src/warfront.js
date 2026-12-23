@@ -74,8 +74,10 @@ function wtKeys(war){var t=wtS();if(t.keys[war.k])return t.keys[war.k];var y=cur
   t.keys[war.k]=L;return L;}
 function wtKeyName(q){return q.n+(q.ep?' '+q.ep:'');}
 function wtKilled(war){return wtKeys(war).filter(function(q){return q.dead;}).length;}
-function wtHunt(k,id){var war=wtWar(k),t=wtS();if(!war||!wtCanAct()||t.ap<=0)return;var q=wtKeys(war).filter(function(x){return x.id===id;})[0];if(!q||q.dead)return;t.ap--;
-  var en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t);en.name=wtKeyName(q);en.tier=q.t;en.wtKey=k+'|'+q.id;en.tough=false;en.lv=Math.max(1,S.level+(q.t==='S'?4:1));
+/* you serve at one front: the enemy's people on the others are out of reach this year */
+function wtHuntBlock(war,q){var p=wtPost();return p&&war.fronts.indexOf(q.v)>=0&&(p.war.k!==war.k||p.v!==q.v)?'At the '+wtFrontName(war,q.v):null;}
+function wtHunt(k,id){var war=wtWar(k),t=wtS();if(!war||!wtCanAct()||t.ap<=0)return;var q=wtKeys(war).filter(function(x){return x.id===id;})[0];if(!q||q.dead||wtHuntBlock(war,q))return;t.ap--;
+  var en=q.cid?stEnemy(q.n,q.cid,q.t):genEnemy(q.t,{generic:1});en.name=wtKeyName(q);en.tier=q.t;en.wtKey=k+'|'+q.id;en.tough=false;en.lv=Math.max(1,S.level+(q.t==='S'?4:1));
   wtFight({kind:'mission',rank:q.t,title:'⚔️ War mission — hunt '+wtKeyName(q)+' ('+vname(q.v)+')',enemy:en,lethal:true,deathChance:0.06,deathCause:'Killed hunting '+wtKeyName(q),
     onEnd:function(res){if(res!=='win'){var w2=wtWar(k);if(w2&&w2.fronts.indexOf(q.v)>=0)wtNudge(w2,q.v,-2,wtKeyName(q)+' got away');log('🎯 '+wtKeyName(q)+' got away.','bad');}save();}});
   save();}

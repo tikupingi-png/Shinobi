@@ -101,8 +101,8 @@ function wfTweak(en,r){if(!r||r.out==='killed'||r.out==='ally')return;
   else if(r.rel==='rival'){en.lv=Math.max(1,Math.ceil(en.lv*1.03));en.statBias={taijutsu:2,speed:2};en.wfMood='rival';}
   else if(r.rel==='respect'){en.dmgBonus=(en.dmgBonus||0)-0.03;en.wfMood='respect';}}
 /* ---- building the enemy ---- */
-function wfEnemy(F,w,fv,y,risk){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C',g=genEnemy(rk),f=F.f;
-  if(F.generic){g.name=(g.tough?'Veteran ':'')+f.n;return g;}
+function wfEnemy(F,w,fv,y,risk){var rk=RANK_IDX[S.rank]>=4?'A':RANK_IDX[S.rank]>=3?'B':'C',g=genEnemy(rk,F.generic?{village:fv,strict:1}:{generic:1}),f=F.f;
+  if(F.generic){if(!g.canon)g.name=(g.tough?'Veteran ':'')+f.n;return g;}
   var p=F.p,m=p.m*(risk>1?1.05:1),en=g;en.name=f.n+' ('+vname(f.v).replace(/gakure/,'')+', '+p.title+')';en.tough=false;
   en.lv=Math.max(1,Math.round(g.lv*m));en.base=Math.max(8,Math.round(g.base*(0.75+0.25*m)));en.tier=p.tier;en.wf=f.id;en.wfm=Math.round(m*100)/100;en.__ca=1; // __ca: strength is already age-scaled here, skip canonage's second pass
   /* no canon tech lists: they out-damage the game's own enemy tiers (a canon Hiruzen won 0/100), so moves come from the tier pool; strength = player-scaled enemy x age/tier factor */

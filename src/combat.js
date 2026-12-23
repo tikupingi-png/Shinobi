@@ -101,7 +101,7 @@ function genEnemy(rk,opts){
     }
     if(!c&&opts.role){var oNoRole=Object.assign({},baseO);delete oNoRole.role;c=pickCanon(oNoRole);}
     if(!c)c=pickCanon(baseO);
-    if(!c&&(baseO.village||baseO.clan)){
+    if(!c&&!opts.strict&&(baseO.village||baseO.clan)){ // strict: at a front only that village's own people
       var oWide={minAge:14,maxAge:75,allowKage:false,excludeIds:baseO.excludeIds};
       if(S&&S.village&&S.village!=='village_none')oWide.excludeVillage=S.village;
       c=pickCanon(oWide);

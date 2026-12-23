@@ -91,6 +91,10 @@ function esc0(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;'
 {const S=life({rank:1});A4.ensure();let seen=0;for(let i=0;i<10;i++){const off=ctx.ANBU2.offer({});const h=ctx.ANBU2.modal(off).html;if(/Your squad: /.test(h))seen++;}
   ok(seen>=8,'squadmates not named in mission briefings ('+seen+'/10)');
   console.log('7 Commander mission briefings name squadmates from the corps: OK');}
+// 7b. an agent who dies in the middle of a year is off the roster at once, mission included
+{const S=life({rank:3});S.health=100;A3.sync();const g=S.anbuCmd.roster.find(x=>!x.me&&!x.cid);ok(g,'no agent to test');const m=A3.pick('B',null);ok(A3.assign(g.id,m.id).ok,'assign failed');
+  g.status='dead';A3.bury();ok(!S.anbuCmd.roster.some(x=>x.id===g.id)&&!S.anbuCmd.corps.some(x=>x.id===g.id),'dead agent still on the roster');
+  ok(S.log.some(l=>l.t.includes(g.name)&&/died before/.test(l.t)),'nobody was told');const n=S.log.length;A3.bury();ok(S.log.length===n,'told twice');console.log('7b dead agent leaves the roster at once: OK');}
 // 8. twelve random lives
 {let sizes=[];for(let L=0;L<12;L++){let S=life({rank:[1,2,3,1][L%4],by:L%2?0:30});if(L%4===3)S.rank='kage';
   for(let i=0;i<25&&G.state().alive;i++){const T=G.state();T.health=100;if(A3.boss()){A3.sync();const c=A3.candidates();if(c.length&&i%3===0){const r=A3.recruit(c[0].id);if(r.refused)A3.negotiate(c[0].id,['favour','money','duty','threat'][i%4]);}

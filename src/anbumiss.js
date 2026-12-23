@@ -249,6 +249,11 @@ function a3Ensure(s){s=s||S;if(!s)return null;var a=s.anbuCmd;if(!a||typeof a!==
   if(!Array.isArray(a.roster))a.roster=[];if(!a.flags||typeof a.flags!=='object'||Array.isArray(a.flags))a.flags={};
   a.roster.forEach(function(g){g.lv=Math.max(1,a3N(g.lv,15));if(s===S)a3Bind(g);else{g.loyalty=clamp(a3N(g.loyalty,55),0,100);if(!A3_STATUS[g.status])g.status='active';}if(!A3_SPEC[g.spec])g.spec='scout';g.wins=Math.max(0,a3N(g.wins,0));g.fails=Math.max(0,a3N(g.fails,0));g.injY=a3N(g.injY,0);g.name=String(g.name||'Agent');g.code=String(g.code||'Kitsune');});
   if(a.neg&&typeof a.neg!=='object')a.neg=null;return a;}
+/* People die in the middle of a year too (events, wars, the village's own life): their mask goes to the memorial wall at once, and a mission they were on ends with them. */
+function a3Bury(){if(!S||!S.alive||!S.anbuCmd)return;var A=S.anbuCmd,y=curYear(),dead=function(g){return !!g&&!g.me&&g.status==='dead';};
+  var ro=Array.isArray(A.roster)?A.roster:[],co=Array.isArray(A.corps)?A.corps:[];if(!ro.some(dead)&&!co.some(dead))return;
+  if(a3IsBoss())ro.filter(dead).forEach(function(g){if(g.deadY!=null)return;g.deadY=y;log('🕯️ '+g.name+(g.task?', one of your ANBU, died before “'+g.task.t+'” was finished.':', one of your ANBU, has died.'),'bad');g.task=null;});
+  var same=A.corps===A.roster;A.roster=ro.filter(function(g){return !dead(g);});if(Array.isArray(A.corps))A.corps=same?A.roster:co.filter(function(g){return !dead(g);});}
 /* seeds the roster the first time the player is Commander/Kage in this life (or takes over an inherited dormant roster) */
 function a3Sync(){if(!S||!S.alive)return null;var A=a3Ensure(),gen=a3N(S.gen,1);
   if(A.gen!==gen){A.gen=gen;if(a3IsBoss()){A.dor=0;if(!A.roster.length)A.seeded=0;}else if(A.roster.length){A.dor=1;}}
@@ -274,7 +279,7 @@ function a3Card(g){var m=a3MaskOf(g.mask),st=g.status,busy=!!g.task;
     '<div class="muted a3-sm">Loyalty '+Math.round(g.loyalty)+' ('+a3LoyWord(g.loyalty)+') · <span class="a3-st a3-'+st+'">'+A3_STATUS[st]+'</span>'+(busy?' · 📨 on “'+esc(g.task.t)+'”':'')+'</div></div></div>';
   if(!busy&&st==='active')h+='<button class="btn a3-btn" data-a3="assign" data-g="'+g.id+'"><span>📋 Assign a mission</span></button>';
   return '<div class="a3-wrap">'+h+'</div>';}
-function a3RosterModal(){a3Sync();var A=a3Ensure(),ro=A.roster,h='<div class="muted a3-sm">'+(a3IsBoss()?(S.rank==='kage'?'You are the Kage. The ANBU answer to you.':'You command the ANBU.')+(A.flags.owe?' · 🤝 You owe '+(A.flags.owe===1?'a favour':A.flags.owe+' favours')+'.':''):'Dormant: you are not Commander or Kage.')+'</div>';
+function a3RosterModal(){a3Bury();a3Sync();var A=a3Ensure(),ro=A.roster,h='<div class="muted a3-sm">'+(a3IsBoss()?(S.rank==='kage'?'You are the Kage. The ANBU answer to you.':'You command the ANBU.')+(A.flags.owe?' · 🤝 You owe '+(A.flags.owe===1?'a favour':A.flags.owe+' favours')+'.':''):'Dormant: you are not Commander or Kage.')+'</div>';
   if(!ro.length)h+='<div class="muted">The roster is empty.</div>';
   ro.forEach(function(g){h+=a3Card(g);});
   var ch=[];if(a3IsBoss())ch.push({text:'➕ Recruit to ANBU',k:'recruit',fn:function(){queueModal(a3RecruitModal());}});
@@ -362,7 +367,7 @@ function a3Assign(gid,mid){var g=a3Agent(gid);if(!g||!a3IsBoss())return {ok:fals
 /* resolves finished tasks; force = 'success'|'fail'|'injury'|'death'|'missing' for tests */
 function a3Report(g,force){var A=a3Ensure(),t=g.task,rk=t.rk,rw=A2_REW[rk],out,g2=Object.create(g);g2._ty=t.ty;var p=a3WinP(g2,rk);
   if(force)out=force;else if(R()<p)out='success';else{var r=R(),dr={D:0.02,C:0.03,B:0.06,A:0.12,S:0.22}[rk];if(r<dr)out='death';else if(r<dr+0.08)out='missing';else if(r<dr+0.08+0.4)out='injury';else out='fail';}
-  g.task=null;var res={agent:g.id,name:g.name,outcome:out,t:t.t,rk:rk,lines:[]};
+  g.task=null;g.repY=curYear();var res={agent:g.id,name:g.name,outcome:out,t:t.t,rk:rk,lines:[]};
   if(out==='success'){g.wins++;g.lv+=ri(1,2);g.loyalty=clamp(g.loyalty+ri(2,5),0,100);a3Feel(g,{trust:2,respect:1},rk==='S'||(rk==='A'&&g.wins===1)?'You trusted them with “'+t.t+'”, and they brought it home.':'');a2StSub(Math.max(1,Math.round(rw.st/2)));if(rw.mer)addMerit(rw.mer);S.rep+=Math.max(1,Math.round(rw.rep/2));S.ryo+=Math.round(rw.ry[0]*(0.3));gainXP(Math.round(rw.xp/3),'ANBU command');
     res.lines.push('Standing up, merit and XP for a clean job.');log('✅ '+g.name+' reports: “'+t.t+'” succeeded. '+t.ok,'good');if(g.wins>=3&&!g.promoted&&R()<0.5){A.flags.promo={id:g.id,n:g.name};}}
   else if(out==='fail'){g.fails++;g.loyalty=clamp(g.loyalty-ri(3,7),0,100);a2StSub(-1);log('❌ '+g.name+' reports: “'+t.t+'” failed. '+t.bad,'bad');A.flags.fail=(a3N(A.flags.fail,0))+1;}
@@ -435,7 +440,8 @@ if(!HEADLESS&&typeof document!=='undefined'&&document.addEventListener){
     '.a3-wrap{border-top:1px solid var(--border);padding:8px 0}.a3-ag{display:flex;gap:10px;align-items:flex-start}.a3-mk{width:44px;height:44px;border-radius:50%;background:#f3eff7;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;border:2px solid #b3122a}.a3-in{flex:1;min-width:0}.a3-sm{font-size:12px;line-height:1.4}'+
     '.a3-btn{min-height:44px;margin:6px 0 0}.a3-st{font-weight:700}.a3-active{color:#8fe0ae}.a3-injured{color:#f2c14e}.a3-missing{color:#c9a0ff}.a3-dead{color:#ff6b7a}.anbu-a3 .btn,.anbu-panel .a3-btn{min-height:50px}';
     document.head.appendChild(a3st);}}
-window.ANBU3={ensure:a3Ensure,sync:function(){return a3Sync();},boss:a3IsBoss,roster:function(){return a3Ensure().roster;},candidates:a3Candidates,recruit:a3Recruit,negotiate:a3Negotiate,refuseP:a3RefuseP,assign:a3Assign,pick:a3PickMission,year:function(){return a3Year();},report:a3Report,winP:a3WinP,events:a3Events,open:a3OpenRoster,panel:a3PanelBlock,gen:a3GenAgent};
+if(typeof ageUp==='function'&&!ageUp.a3b){var a3bAge=ageUp;ageUp=function(){var r=a3bAge.apply(this,arguments);try{a3Bury();}catch(e){}return r;};ageUp.a3b=1;}
+window.ANBU3={ensure:a3Ensure,bury:a3Bury,sync:function(){return a3Sync();},boss:a3IsBoss,roster:function(){return a3Ensure().roster;},candidates:a3Candidates,recruit:a3Recruit,negotiate:a3Negotiate,refuseP:a3RefuseP,assign:a3Assign,pick:a3PickMission,year:function(){return a3Year();},report:a3Report,winP:a3WinP,events:a3Events,open:a3OpenRoster,panel:a3PanelBlock,gen:a3GenAgent};
 
 /* ---------- anbu4: the village ANBU corps (about 30 members) ----------
    Appended to anbumiss.js. The corps lives in S.anbuCmd.corps (save-safe, built lazily) and exists even before the player is Commander.
@@ -493,7 +499,7 @@ function a4Churn(){if(!S||!S.alive)return;var A=a4Ensure();if(!A||!Array.isArray
     if(g.cn!=null&&y>=g.cn){gone.push(['left',g]);return false;}
     if(g.age>=46&&R()<0.12+(g.age-46)*0.06){gone.push(['retired',g]);return false;}
     if(g.age>=60){gone.push(['retired',g]);return false;}
-    if(!g.cid&&R()<0.009){g.status='dead';gone.push(['died',g]);return false;}
+    if(!g.cid&&g.repY!==y&&R()<0.009){g.status='dead';gone.push(['died',g]);return false;}
     return true;});
   gone.forEach(function(x){if(x[0]!=='died'&&window.NPCSIM&&NPCSIM.setLevel)NPCSIM.setLevel(a3Pid(x[1]),x[1].lv);});   // what they learned in the corps stays with them
   a4Canon(A);
@@ -514,7 +520,7 @@ function a4Card(g){var h=a3Card(g);
   h=h.replace('<div class="muted a3-sm">'+esc(a3ClanName(g.clan)),extra+'<div class="muted a3-sm">'+esc(a3ClanName(g.clan)));
   if(g.me)h=h.replace(/<button class="btn a3-btn" data-a3="assign"[\s\S]*?<\/button>/,'');
   return h;}
-function a4RosterModal(){a3Sync();var A=a4Ensure(),ro=A.corps,key=a4SortKey(),boss=a3IsBoss();
+function a4RosterModal(){a3Bury();a3Sync();var A=a4Ensure(),ro=A.corps,key=a4SortKey(),boss=a3IsBoss();
   var h='<div class="muted a3-sm">'+(boss?(S.rank==='kage'?'You are the Kage. The ANBU answer to you.':'You command the ANBU.'):'Dormant: you are not Commander or Kage.')+(A.flags.owe?' · 🤝 You owe '+(A.flags.owe===1?'a favour':A.flags.owe+' favours')+'.':'')+'</div>';
   var cnt={};ro.forEach(function(g){cnt[g.status]=(cnt[g.status]||0)+1;});
   h+='<div class="a4-sum">'+ro.length+' members · '+(cnt.active||0)+' active'+(cnt.injured?' · '+cnt.injured+' injured':'')+(cnt.missing?' · '+cnt.missing+' missing':'')+'</div>';
