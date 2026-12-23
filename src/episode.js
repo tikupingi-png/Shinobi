@@ -104,10 +104,10 @@ var EPISODE=(function(){
     hot:function(p){return p.voice==='fierce'||p.voice==='proud';},soft:function(p){return p.voice==='gentle'||p.voice==='shy';},light:function(p){return p.voice==='sunny'||p.voice==='dry';}};
   VOICES.forEach(function(v){PROP[v]=function(p){return p.voice===v;};});
   function tag(k,C){
-    var m;if((m=/^a(\d+)$/.exec(k)))return S.age>=+m[1];if((m=/^v_(\w+)$/.exec(k)))return S.village==='village_'+m[1];if((m=/^q\.(\w+)$/.exec(k)))return st().q[C.th.id+'.'+m[1]]!=null;
+    var m;if(C.tag&&(m=C.tag(k))!=null)return !!m;if((m=/^a(\d+)$/.exec(k)))return S.age>=+m[1];if((m=/^v_(\w+)$/.exec(k)))return S.village==='village_'+m[1];if((m=/^q\.(\w+)$/.exec(k)))return (C.E||st()).q[C.th.id+'.'+m[1]]!=null;
     if((m=/^o_(\w+)$/.exec(k)))return hooks().indexOf(m[1])>=0;if(BASE[k])return !!BASE[k](C);if(C.P[k])return true;
     m=k.indexOf('.');if(m>0){var a=k.slice(0,m),b=k.slice(m+1);if(PROP[b]&&(C.P[a]||T[a]==null))return !!(C.P[a]&&PROP[b](C.P[a]));return st().f[k]!=null;}
-    return st().f[C.th.id+'.'+k]!=null;}
+    return (C.E||st()).f[C.th.id+'.'+k]!=null;}
   function has(x,C){return !x||x.split('/').some(function(g){return g.split('&').every(function(k){return k.charAt(0)==='!'?!tag(k.slice(1),C):tag(k,C);});});}
 
   /* ---- words ---- */
@@ -121,11 +121,11 @@ var EPISODE=(function(){
   function ago(y){var d=Math.max(0,curYear()-y);return d===0?'this year':d===1?'a year ago':(NUM[d]||d)+' years ago';}
   function vshort(){return S.village==='village_none'?'the camp':vname(S.village).replace(/gakure$/,'');}
   function token(k,C){
-    var up=k.charAt(0)==='^',m,p,q;if(up)return cap(token(k.slice(1),C));
+    var up=k.charAt(0)==='^',m,p,q;if(up)return cap(token(k.slice(1),C));if(C.tok&&(q=C.tok(k))!=null)return q;
     if(k==='S')return S.name;if(k==='V')return vshort();if(k==='v')return S.village==='village_none'?'the camp':'the village';if(k==='kagename')return (VILLAGES[S.village]||{kage:'leader'}).kage;
     if(k==='kid')return S.sex==='f'?'girl':'boy';if(k==='son')return S.sex==='f'?'daughter':'son';if(k==='bro')return S.sex==='f'?'sister':'brother';if(k==='nature')return S.nature||'wind';if(k==='clan')return cname(S.clan);if(k==='age')return NUM[S.age]||String(S.age);
-    if((m=/^ago:([\w.]+)$/.exec(k))){q=st().f[m[1].indexOf('.')>0?m[1]:C.th.id+'.'+m[1]];return q==null?'long ago':ago(q);}
-    if((m=/^q:(\w+)$/.exec(k))){q=st().q[C.th.id+'.'+m[1]];if(q==null)throw Error('nothing said: '+k+' in '+C.th.id);return q;}
+    if((m=/^ago:([\w.]+)$/.exec(k))){q=(C.E||st()).f[m[1].indexOf('.')>0?m[1]:C.th.id+'.'+m[1]];return q==null?'long ago':ago(q);}
+    if((m=/^q:(\w+)$/.exec(k))){q=(C.E||st()).q[C.th.id+'.'+m[1]];if(q==null)throw Error('nothing said: '+k+' in '+C.th.id);return q;}
     if((m=/^(\w+)~(\w+)$/.exec(k))){p=C.P[m[1]];if(!p||!VOICE[m[2]])throw Error('no voice '+k+' in '+C.th.id);return VOICE[m[2]][p.voice].replace(/\{S\}/g,S.name);}
     m=k.split('.');p=C.P[m[0]];if(!p||!p.name)throw Error('nobody for {'+k+'} in '+C.th.id+'.'+(C.i+1)+' '+(C.scene||''));
     if(!m[1])return p.d;var g=PN(p),up1=/^[A-Z]/.test(m[1]),w=m[1].toLowerCase();
@@ -204,15 +204,15 @@ var EPISODE=(function(){
       x:s.p.filter(function(l){return has(l[0],C);}).map(function(l){return text(l[1],C);}).filter(Boolean),
       ch:s.c.map(function(k,i){return {i:i,k:k};}).filter(function(o){return has(o.k.if,C);}).map(function(o){return {i:o.i,t:text(o.k.t,C),fight:!!o.k.lose};})};}
   function bondTo(k,v,C,chips){
-    if(k.charAt(0)==='@'){var e=st(),np=NP[k.slice(1)];if(!np)throw Error('unknown person '+k);e.n[k.slice(1)]=clamp((e.n[k.slice(1)]||0)+v,-100,100);WLEDGER.relate('ep:'+k.slice(1),{friendship:v},'');chips.push(np.n+' '+(v>0?'+':'')+v);return;}
+    if(k.charAt(0)==='@'){var e=C.E||st(),np=NP[k.slice(1)];if(!np)throw Error('unknown person '+k);e.n[k.slice(1)]=clamp((e.n[k.slice(1)]||0)+v,-100,100);WLEDGER.relate('ep:'+k.slice(1),{friendship:v},'');chips.push(np.n+' '+(v>0?'+':'')+v);return;}
     var p=C.P[k];if(!p||!p.alive)return;
     if(p.raw&&(p.kind==='parent'||p.kind==='sib'||p.kind==='kid'||p.kind==='partner'))p.raw.rel=clamp((p.raw.rel||0)+v,0,100);
     if(p.cid&&S.npc&&(S.npc[p.cid]||p.kind==='friend'||p.kind==='mate'||p.kind==='sensei')||!p.cid&&(p.kind==='mate'||p.kind==='sensei'))WLEDGER.relate(p.id,{friendship:v,trust:v>0?Math.ceil(v/2):0},'');
     chips.push(cap(p.d)+' '+(v>0?'+':'')+v);}
   function apply(fx,C,c){
-    var e=st(),chips=[];
+    var e=C.E||st(),chips=[],bag=st().items;                       // another module may bring its own store (C.E), conditions, words and effects
     fx.forEach(function(x){
-      var m;
+      var m;if(C.fx&&(m=C.fx(x,c))!=null){if(m)chips.push(m);return;}
       if((m=/^bond:(@?\w+)([+-]\d+)$/.exec(x)))return bondTo(m[1],+m[2],C,chips);
       if((m=/^happy([+-]\d+)$/.exec(x))){S.happiness=clamp(S.happiness+ +m[1],0,100);chips.push('😊 '+m[1]);return;}
       if((m=/^trauma\+(\d+)$/.exec(x))){S.trauma=Math.min(100,(S.trauma||0)+ +m[1]);chips.push('💧 That one stays with you');return;}
@@ -225,8 +225,8 @@ var EPISODE=(function(){
       if((m=/^keep:([\w ]+)$/.exec(x))){m[1].split(' ').forEach(function(k){e.f[C.th.id+'.'+k]=curYear();if(window.WLEDGER)WLEDGER.setFlag('ep.'+C.th.id+'.'+k,true);});return;}
       if((m=/^q:(\w+)=(.+)$/.exec(x))){e.q[C.th.id+'.'+m[1]]=text(m[2],C);return;}
       if((m=/^mem:(@?\w+)=(.+)$/.exec(x))){var id=m[1].charAt(0)==='@'?'ep:'+m[1].slice(1):C.P[m[1]]&&C.P[m[1]].alive?C.P[m[1]].id:null;if(id)WLEDGER.relate(id,{},text(m[2],C));return;}
-      if((m=/^item:([^=]+)=(.+)$/.exec(x))){var nm=text(m[1],C);if(!e.items.some(function(i){return i.n===nm;}))e.items.push({n:nm,d:text(m[2],C),y:curYear()});chips.push('🎒 '+nm);return;}
-      if((m=/^drop:(.+)$/.exec(x))){e.items=e.items.filter(function(i){return i.n!==m[1];});return;}
+      if((m=/^item:([^=]+)=(.+)$/.exec(x))){var nm=text(m[1],C);if(!bag.some(function(i){return i.n===nm;}))bag.push({n:nm,d:text(m[2],C),y:curYear()});chips.push('🎒 '+nm);return;}
+      if((m=/^drop:(.+)$/.exec(x))){st().items=bag=bag.filter(function(i){return i.n!==m[1];});return;}
       if((m=/^log:(.+)$/.exec(x))){c.lg=text(m[1],C);return;}
       if((m=/^end:(\w+)$/.exec(x))){e.end=e.end||{};e.end[C.th.id]=m[1];e.f[C.th.id+'.end_'+m[1]]=curYear();WLEDGER.setFlag('ep.'+C.th.id+'.end',m[1]);return;}
       if((m=/^do:(\w+)$/.exec(x))){if(!HOOKS[m[1]])throw Error('unknown hook '+m[1]);var h=HOOKS[m[1]](C,e);if(h)chips.push(h);return;}
@@ -285,6 +285,6 @@ var EPISODE=(function(){
     var L=e.log.slice().reverse();h+=L.length?'<h3>Your episodes</h3>'+L.map(function(x){return '<div class="card"><b>'+x.i+' '+esc(x.t)+'</b> <span class="muted">age '+x.a+'</span>'+(x.s?'<div class="muted">'+esc(x.s)+'</div>':'')+'</div>';}).join(''):'<div class="muted">Nothing yet. In quiet years an episode of your own waits on the “This year” board.</div>';
     queueModal({title:'🎬 My story so far',html:h,choices:[{text:'Close'}]});}
 
-  return {add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash};
+  return {add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash,text:text,has:has,apply:apply,people:people,paras:paras,chips:chipsHTML,face:face};
 })();
 window.EPISODE=EPISODE;
