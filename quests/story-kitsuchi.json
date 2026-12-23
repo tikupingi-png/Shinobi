@@ -112,8 +112,8 @@
      "3": "!spouse",
      "4": "onoki&kuro",
      "5": "onoki",
-     "6": "onoki&kuro&deidara&seat",
-     "7": "onoki&seat",
+     "6": "onoki&kuro&deidara&chair",
+     "7": "onoki&kuro&chair",
      "8": "deidara&onoki",
      "9": "onoki"
     },
@@ -153,7 +153,9 @@
       "gte": 70
      }
     },
-    "combine": {},
+    "combine": {
+     "chair": "seat|authority"
+    },
     "art": {},
     "fatal": [],
     "courtThrough": 60,
@@ -314,6 +316,10 @@
      ],
      "hi6": [
       [
+       "authority",
+       "“You’re the one who lost,” she says. “Kneel.”"
+      ],
+      [
        "relative",
        "“You’re family,” she says. “That doesn’t help you. Kneel.”"
       ],
@@ -361,6 +367,10 @@
       ]
      ],
      "hi7": [
+      [
+       "authority",
+       "“Have they thrown you out as well?” he says. “Sit down, Lord Tsuchikage. If you can find a corner.”"
+      ],
       [
        "relative|friend|met",
        "“Sit down,” he says. “If you can find a corner.”"
@@ -491,6 +501,96 @@
        "",
        "“My back,” he adds. “Since you’re wondering. Wet grass. I couldn’t get up in the morning.”"
       ]
+     ],
+     "climb3": [
+      [
+       "rungs",
+       "He climbs up, exactly the way you showed him at noon, and everybody holds his breath, and it holds."
+      ],
+      [
+       "",
+       "He climbs up. The roof creaks."
+      ]
+     ],
+     "post4": [
+      [
+       "postmark",
+       "The post’s still standing. Low down on it there’s a small man with big arms, and somebody’s given him a moustache."
+      ],
+      [
+       "",
+       "The awning’s hanging there nice and straight."
+      ]
+     ],
+     "bet6": [
+      [
+       "authority",
+       "He’s the furniture, he explains to you quietly. It’s your chair, by the way, and your hat. You’d bet her that you could get through a whole day without saying “we’ll see”. You lost it before breakfast. So she’s the Tsuchikage till sunset. It’s all in writing, and you’ve signed it."
+      ],
+      [
+       "",
+       "He’s the furniture, he explains to you quietly. The old man had bet her that he could get through a whole day without saying “my back”. He lost it before breakfast. So she’s the Tsuchikage till sunset. It’s all in writing."
+      ]
+     ],
+     "back6": [
+      [
+       "authority",
+       "Sunset. You’d like your hat back. Ōnoki’s come to fetch the children.\n\nShe doesn’t give it to you."
+      ],
+      [
+       "",
+       "Sunset. Ōnoki’s back, and he wants his hat.\n\nShe doesn’t give it to him."
+      ]
+     ],
+     "stop6": [
+      [
+       "authority",
+       "“When you stop,” she says to you, “is it Dad’s turn?”"
+      ],
+      [
+       "",
+       "“When you stop,” says Kurotsuchi, “is it Dad’s turn?”"
+      ]
+     ],
+     "look6": [
+      [
+       "authority",
+       "You’ve got an answer to that. You don’t get round to it. She isn’t looking at you any more. She’s looking at her grandfather, because when he goes quiet, it’s always something.\n\nŌnoki looks at her. He doesn’t look past her. He opens his mouth."
+      ],
+      [
+       "",
+       "Ōnoki looks at his granddaughter. He doesn’t look past her. He opens his mouth."
+      ]
+     ],
+     "takes6": [
+      [
+       "authority",
+       "He takes the hat off her and hands it to you."
+      ],
+      [
+       "",
+       "He takes the hat."
+      ]
+     ],
+     "who7": [
+      [
+       "authority",
+       "They’re writing a name on a slip of paper today: who’s to be the next Tsuchikage, if something happens to you. You aren’t allowed in. It’s an old custom: nobody likes discussing a funeral in front of the body. Old Ōnoki’s got the last word in there, because he’s done it for longest."
+      ],
+      [
+       "",
+       "They’re writing a name on a slip of paper today: who’s to be the next Tsuchikage, if something happens to the old man."
+      ]
+     ],
+     "ask7": [
+      [
+       "authority",
+       "“You could still do it,” he says after a while. “You’ve got the hat. You could just say it.” He shakes his head before you can answer. “Then I’d be there because you were kind. Please don’t.”"
+      ],
+      [
+       "",
+       "A long time passes."
+      ]
      ]
     }
    },
@@ -538,7 +638,7 @@
         "label": "Hold a dumpling up to his mouth.",
         "passText": "He looks at it for a while, as if nobody had ever thought of that. Then he eats it in one go. His eyes go damp. “Leek,” he says. “I’ve been smelling them for three and a half hours.”",
         "bond": 8,
-        "nextScene": "up",
+        "nextScene": "belly",
         "keep": [
          "dumpling"
         ]
@@ -548,7 +648,7 @@
         "label": "“Why don’t you just let go?”",
         "passText": "“Yes,” he says politely. He looks at the forty people again. “Which of them should I tell first?”",
         "bond": 6,
-        "nextScene": "up",
+        "nextScene": "belly",
         "keep": [
          "letgo"
         ]
@@ -558,6 +658,33 @@
         "label": "“Doesn’t your arm hurt?”",
         "passText": "“That one stopped at ten o’clock,” he says. “This one’s a new one.”",
         "bond": 5,
+        "nextScene": "belly"
+       }
+      ]
+     },
+     {
+      "id": "belly",
+      "prompt": "Then something cold drips down your neck.\n\nYou look up. It rained last night. All of it’s still there, in the middle of the canvas, in a big round belly, right above the table with the six grandmothers. Because he’s been getting tired, a little bit at a time, the belly’s been getting rounder.\n\n“I’ve been watching that since ten,” says Kitsuchi. “If I go up, it runs to the left. That’s the soup. If I go down, it runs to the right. That’s the grandmothers.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then tip it backwards. On to nobody.”",
+        "passText": "Behind the stall there’s only a wall. He bends one knee, very slowly, like a ship going down. The belly wobbles, thinks it over, and goes. There’s a splash, and a scream. On the other side of the wall somebody had been sunbathing.",
+        "bond": 7,
+        "nextScene": "up"
+       },
+       {
+        "id": "c1",
+        "label": "Stick a chopstick through the canvas and hold a pot under it.",
+        "passText": "A thin, clean stream runs into the pot. Granny Moku tastes it. She puts it on the fire. “You don’t waste a thing like that,” she says. For the rest of the day it’s the special.",
+        "bond": 7,
+        "nextScene": "up"
+       },
+       {
+        "id": "c2",
+        "label": "Warn the grandmothers.",
+        "passText": "They look up. They move their stools a bit closer together, put up one umbrella between the six of them, and go on talking about a wedding. “We were in the last war, dear,” says one of them. When it does come down, not one of them stops chewing.",
+        "bond": 8,
         "nextScene": "up"
        }
       ]
@@ -669,7 +796,7 @@
         "label": "“He looked the DONKEY in the eye.”",
         "passText": "Kitsuchi watches the small figure getting smaller. “He thinks a lot of that donkey,” he says at last. It isn’t a joke. You’d been hoping that it was one.",
         "bond": 8,
-        "nextScene": "arch",
+        "nextScene": "post2",
         "keep": [
          "donkey"
         ]
@@ -679,17 +806,74 @@
         "label": "“He could have said thank you.”",
         "passText": "“To whom?” asks Kitsuchi, honestly puzzled. “It was only an awning.”",
         "bond": 5,
-        "nextScene": "arch"
+        "nextScene": "post2"
        },
        {
         "id": "c2",
         "label": "Tell Granny Moku how long he’s been standing there.",
         "passText": "“SINCE HALF PAST EIGHT?” She hits him with the ladle. Then she starts to cry, and gives him eleven dumplings, and tells him that he’ll never pay for another one as long as she lives. She keeps her word, too.",
         "bond": 7,
-        "nextScene": "arch",
+        "nextScene": "post2",
         "keep": [
          "moku"
         ]
+       }
+      ]
+     },
+     {
+      "id": "post2",
+      "prompt": "So you go to a carpenter. He’s got exactly one post left. It’s four yards long, and the lane back to the market has got a bend in it.\n\nHalf-way round, it jams. The front end’s in a baker’s window. The back end’s in somebody’s bathroom. Kitsuchi’s in the middle, with the post on his shoulder, saying sorry in both directions.\n\nA woman leans out above you, sees a nice straight pole, and starts hanging out her washing on it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“UP! We’ve got to stand it on end!”",
+        "passText": "He just stands it up. Four yards of oak, with one hand, and eleven wet shirts on top. It looks like a victory. A few people clap. The woman wants to know who’s going to fetch her trousers down.",
+        "bond": 7,
+        "nextScene": "plant"
+       },
+       {
+        "id": "c1",
+        "label": "Help her with the washing. Then it goes faster.",
+        "passText": "You hand her the pegs, Kitsuchi holds still. It’s the quickest load of washing in the history of Iwa. In return she tells you about the cellar: in through the coal hatch, out by the fishmonger’s. The post fits through as if it had been measured.",
+        "bond": 8,
+        "nextScene": "plant"
+       },
+       {
+        "id": "c2",
+        "label": "Go round and calm the man in the bathroom.",
+        "passText": "He’s sitting in the tub with a post across his stomach. “Is that oak?” he asks. He used to be a carpenter himself. He talks you through it, inch by inch, from the bath, and he only gets really excited once.",
+        "bond": 8,
+        "nextScene": "plant"
+       }
+      ]
+     },
+     {
+      "id": "plant",
+      "prompt": "The new post’s standing. The canvas is lying on it. It’s holding.\n\nKitsuchi’s still got his hand up there, a finger’s breadth below.\n\n“You can go now,” says Granny Moku.\n\n“Yes,” he says. He doesn’t go. “It’s only that I don’t know him yet,” he says to you, very quietly. He means the post.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Scratch a small man with big arms into the wood, at the bottom.",
+        "passText": "“What’s that?” “So that he knows whose job he’s got.” Kitsuchi crouches down to look at it. He looks at it for a long time. Nobody’s ever drawn him before. Then he gives the post a pat, the way you do with somebody on their first day, and takes his hand away.",
+        "bond": 9,
+        "nextScene": "arch",
+        "keep": [
+         "postmark"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Lean on it with all your weight. “See?”",
+        "passText": "It doesn’t give by a hair. He nods. He pushes it once himself, with one finger, only to be sure, and Granny Moku says that if he breaks this one too, she’ll hang the canvas on his ears.",
+        "bond": 6,
+        "nextScene": "arch"
+       },
+       {
+        "id": "c2",
+        "label": "“And if it falls, it falls.”",
+        "passText": "He looks at you as if you’d said something in a foreign language. A rather beautiful one. He says it over to himself, moving his lips, right across the market square.",
+        "bond": 7,
+        "nextScene": "arch"
        }
       ]
      },
@@ -870,7 +1054,7 @@
         "label": "Read it out as it is.",
         "passText": "Nobody speaks. “Well,” says Kitsuchi after a while. “I was going to do that anyway.” His voice is just as usual. You’re the only one close enough to see his face.",
         "bond": 7,
-        "nextScene": "midnight",
+        "nextScene": "mule",
         "keep": [
          "readslip"
         ]
@@ -880,7 +1064,7 @@
         "label": "“He says: hold on, I’m coming.”",
         "passText": "A sigh goes through the tunnel. Somebody starts to cry with relief. Kitsuchi doesn’t say anything. He knows how his father writes. “Thank you,” he says, very quietly, when the others are asleep.",
         "bond": 8,
-        "nextScene": "midnight",
+        "nextScene": "mule",
         "keep": [
          "liedslip"
         ]
@@ -890,10 +1074,60 @@
         "label": "Put it in his breast pocket without a word.",
         "passText": "He asks you what it says. “It’s for you,” you say. “Read it when you’ve got a hand free.” He thinks about that. “That’s the best kind of letter,” he says.",
         "bond": 7,
-        "nextScene": "midnight",
+        "nextScene": "mule",
         "keep": [
          "pocket"
         ]
+       }
+      ]
+     },
+     {
+      "id": "mule",
+      "prompt": "At nine o’clock the mule’s had enough.\n\nThere’s a mule. She came in with the rice. Until now she’s been standing there in the dark as good as gold. Now she starts kicking, and what she’s kicking is the hill. With every kick there’s a rattle overhead, and Kitsuchi says “oof”.\n\n“Somebody talk to her,” he says. “Please. She’s right behind me. I can feel that she’s got something against me.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give her your own rice, out of your hand.",
+        "passText": "It’s all you’ve got till tomorrow, or for good. She’s got a soft mouth and no manners. When it’s gone, she leaves her head lying on your shoulder. It weighs as much as a sack of coal. “Thank you both,” says Kitsuchi.",
+        "bond": 7,
+        "nextScene": "whom"
+       },
+       {
+        "id": "c1",
+        "label": "Get the polite man to sing out his mother’s name for her.",
+        "passText": "“Harue,” he says, a bit ashamed, into one long ear. “Harue, Harue.” The ear turns round. The mule stops. For the rest of the night she’s called Harue, and she listens to it better than most mothers’ daughters.",
+        "bond": 8,
+        "nextScene": "whom"
+       },
+       {
+        "id": "c2",
+        "label": "Turn her round, so that she’s kicking the other way.",
+        "passText": "It takes six people, in the dark, with a mule. Afterwards two of them are engaged and one’s lost a tooth. But she’s kicking at the rubble now, and she’s good at it. The hole gets bigger by a hand’s width.",
+        "bond": 8,
+        "nextScene": "whom"
+       }
+      ]
+     },
+     {
+      "id": "whom",
+      "prompt": "After that it’s very quiet. “Whom would you call for?” the polite man asks in the dark. “If you were allowed to.”\n\nEverybody says somebody. A sister. A dog.\n\n“My mother was tall,” says Kitsuchi, when it’s his turn. “I was four. I don’t remember her face, only that it was a long way up. She screwed a hook into the kitchen ceiling, for the lamp. My father can’t reach it. He’s never taken it down.” He shifts his feet. “I hit my head on it every morning. I wouldn’t like to be without it.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And your father? Would you call for him?”",
+        "passText": "The gravel trickles. “He’s got a pass to hold,” says Kitsuchi. That isn’t what you’d asked. You both notice.",
+        "bond": 8,
+        "nextScene": "midnight",
+        "keep": [
+         "hook"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Tell him whom you’d call for.",
+        "passText": "You say the name out loud. It’s funny how big it is in the dark. Nobody laughs. “That’s a good one,” says Kitsuchi, and he shifts the hill a bit, as if he were making room for one more.",
+        "bond": 9,
+        "nextScene": "midnight"
        }
       ]
      },
@@ -1131,7 +1365,7 @@
         "label": "Take it down to him word for word.",
         "passText": "“Crooked,” he repeats. He tries it. He pushes his head up by about an inch. Six people on the plank go “whoa”. {last3}",
         "bond": 7,
-        "nextScene": "snow",
+        "nextScene": "noon3",
         "keep": [
          "crooked"
         ]
@@ -1141,10 +1375,70 @@
         "label": "“She likes you.”",
         "passText": "“What did she say?” “That you’re like a tortoise in the rain.” He thinks it over for a long time. “They live to be very old,” says Kitsuchi happily.",
         "bond": 8,
-        "nextScene": "snow",
+        "nextScene": "noon3",
         "keep": [
          "tortoise"
         ]
+       }
+      ]
+     },
+     {
+      "id": "noon3",
+      "prompt": "Noon. Everybody climbs down to eat. For a quarter of an hour there’s nothing on Kitsuchi’s head.\n\nYou find him in the house, what there is of it. He’s sitting on the kitchen floor with his back against a wall. On the other side of the same wall, in the parlour, sits Hisa, with her back against it as well. They each think that the other one’s outside.\n\nYou’re standing in the doorway in between. You can see both of them.\n\n“Has she said anything else?” whispers Kitsuchi.\n\n“Has he always been that quiet?” whispers Hisa.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Pass their lunches across. The wrong way round.",
+        "passText": "He unwraps a rice ball with a pencil mark on it, dead straight, to show where to bite. She unwraps one as big as a brick, with a note: I HOPE THIS IS ENOUGH. It wasn’t meant for her. She eats all of it, down to the last grain.",
+        "bond": 9,
+        "nextScene": "rung"
+       },
+       {
+        "id": "c1",
+        "label": "Answer both of them with the same sentence.",
+        "passText": "“You could just ask,” you say. “I COULDN’T,” say the kitchen and the parlour, at exactly the same moment. Then there’s a silence, and you can hear two people going red.",
+        "bond": 8,
+        "nextScene": "rung"
+       },
+       {
+        "id": "c2",
+        "label": "Knock on the wall, once.",
+        "passText": "He thinks it’s the wall. He knocks back, politely. On the other side Hisa stops chewing. She raises her knuckles. It goes on until the soup’s cold: one knock here, one knock there. It’s the longest conversation that they’ve ever had.",
+        "bond": 10,
+        "nextScene": "rung"
+       }
+      ]
+     },
+     {
+      "id": "rung",
+      "prompt": "“I’ve never been up there,” says Kitsuchi afterwards. He’s looking at the ladder. “I hold roofs up. But they don’t hold me.”\n\nHe puts his foot on the bottom rung to show you. Crack. He puts his foot on the second one. Crack. He picks up both of them and leans them tidily against the wall.\n\nThere are fourteen left, and at the top there’s somebody hammering.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Nail a second rung under every single one.",
+        "passText": "You use up half your lunch hour, and nails that you’ve had to sign for. “But it isn’t broken,” says a neighbour. “Not yet,” you say. Kitsuchi doesn’t say anything. He’s holding the nails for you, on his flat hand, and you can see that he’s working out how many steps it is.",
+        "bond": 9,
+        "nextScene": "snow",
+        "keep": [
+         "rungs"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then walk where the beam is. Look, there.”",
+        "passText": "You draw it for him in the dust: the wall, the main beam, the ridge. One single line that would carry him. He learns it by heart. He’s good at that. He’s had practice since April.",
+        "bond": 8,
+        "nextScene": "snow",
+        "keep": [
+         "rungs"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Have you ever told HER that?”",
+        "passText": "“That I break ladders?” “That you’d like to come up.” He goes on looking at the ladder. Then a voice from above says, “I’ve HEARD that,” and the hammering starts again, twice as fast and not very accurate.",
+        "bond": 8,
+        "nextScene": "snow"
        }
       ]
      },
@@ -1223,7 +1517,7 @@
        {
         "id": "c0",
         "label": "Give him a push towards the ladder.",
-        "passText": "It takes a shove with your shoulder, and then two more people to help. He climbs up. The roof creaks. She moves over by exactly his width. “Your slates,” he begins. “Shut up,” says Hisa, and gives him her cup. They’re married in the spring. She builds the altar herself. It’s straight.",
+        "passText": "It takes a shove with your shoulder, and then two more people to help. {climb3} She moves over by exactly his width. “Your slates,” he begins. “Shut up,” says Hisa, and gives him her cup. They’re married in the spring. She builds the altar herself. It’s straight.",
         "bond": 10,
         "keep": [
          "matched"
@@ -1333,7 +1627,7 @@
         "label": "Down the rubble chute, on a tray.",
         "passText": "It’s the fastest way there is. You overtake two pigeons. A teacher takes off his hat to you.",
         "bond": 7,
-        "nextScene": "dough",
+        "nextScene": "school",
         "keep": [
          "tray"
         ],
@@ -1349,7 +1643,7 @@
         "label": "Follow him. He knows where it’s landing.",
         "passText": "He runs without looking, and mutters: “Gutter. Bench. The dog’ll wake up.” The dog wakes up. It’s uncanny.",
         "bond": 7,
-        "nextScene": "dough",
+        "nextScene": "school",
         "keep": [
          "follow"
         ]
@@ -1375,7 +1669,7 @@
         "label": "Prise her mouth open.",
         "passText": "It’s a pebble. It’s an ordinary pebble, and now it’s a wet one. She bites you, but only for form’s sake.",
         "bond": 5,
-        "nextScene": "dough",
+        "nextScene": "school",
         "keep": [
          "bitten"
         ]
@@ -1385,7 +1679,7 @@
         "label": "Let Kurotsuchi have a word with her.",
         "passText": "They look at each other, baby and goat. Something passes between them. The goat steps aside, and ten goats step aside after her. “I hope she’ll always use that for good,” says Kitsuchi.",
         "bond": 8,
-        "nextScene": "dough",
+        "nextScene": "school",
         "keep": [
          "goatqueen"
         ]
@@ -1393,8 +1687,35 @@
       ]
      },
      {
+      "id": "school",
+      "prompt": "There’s a hole in the skylight of the Academy. Underneath it sits a class of thirty, with shining eyes. On the blackboard it says: THE THING FROM SPACE.\n\n“It came through THERE,” says a girl with plaits. “It bounced off Mr Goro, and then off the globe, and then it was gone.” Mr Goro’s sitting in the corner with a wet cloth on his head. He says that he’s fine, and that it’s Wednesday. It’s Friday.\n\nEvery single child is pointing out of a different window.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Who was looking at the THING, and not at Mr Goro?”",
+        "passText": "Twenty-nine arms go down. One stays up, right at the back. It belongs to a boy who never says anything. “It was square,” he says. “It smelt of ink. It went to the dumplings.” Kitsuchi shakes his hand. The boy grows by an inch, before your very eyes.",
+        "bond": 8,
+        "nextScene": "dough"
+       },
+       {
+        "id": "c1",
+        "label": "Drop an ink pot from the same spot, and see.",
+        "passText": "It bounces off Mr Goro, and then off the globe. “That’s SCIENCE!” shouts the class. The ink pot flies out of the third window on the left, and down below somebody swears. It’s Granny Moku’s voice.",
+        "bond": 7,
+        "nextScene": "dough"
+       },
+       {
+        "id": "c2",
+        "label": "Let Kurotsuchi show you.",
+        "passText": "She’s been here for ten seconds, and she’s already got a piece of chalk. She throws it. It takes the very same way: Goro, globe, window. The class gives her a standing ovation. Kitsuchi writes something on a small piece of paper and pins it to the teacher: an apology, in advance, for the year sixty-seven.",
+        "bond": 8,
+        "nextScene": "dough"
+       }
+      ]
+     },
+     {
       "id": "dough",
-      "prompt": "The market. Granny Moku’s up to her elbows in dough. {mokuknows}\n\nYou ask whether anything’s fallen from the sky.\n\n“Something always falls from the sky here,” she says. She looks at the bowl. She looks at sixty finished dumplings, all the same, steaming away in five baskets.\n\n“Oh dear,” says Granny Moku.",
+      "prompt": "The market. {post4} Granny Moku’s up to her elbows in dough. {mokuknows}\n\nYou ask whether anything’s fallen from the sky.\n\n“Something always falls from the sky here,” she says. She looks at the bowl. She looks at sixty finished dumplings, all the same, steaming away in five baskets.\n\n“Oh dear,” says Granny Moku.",
       "choices": [
        {
         "id": "c0",
@@ -1434,7 +1755,7 @@
         "label": "“That’s the seal of Iwa. It belongs under the peace.”",
         "passText": "“Under what peace?” asks Tetsu. Nobody’s told them down here. Kitsuchi sits down on the step and tells him, slowly, and one after the other the doors open. There are eleven names on those doors that won’t be coming home. It’s ten to twelve. He doesn’t hurry.",
         "bond": 9,
-        "nextScene": "noon",
+        "nextScene": "lift",
         "keep": [
          "toldlower"
         ]
@@ -1442,9 +1763,9 @@
        {
         "id": "c1",
         "label": "“Come up with us. Bring it yourself.”",
-        "passText": "He puts his jacket on. He’s never been higher than the market in all his life. Kitsuchi carries him the last three terraces, with the baby on top.",
+        "passText": "He puts his jacket on. He’s never been higher than the market in all his life. Kitsuchi offers him his free arm, and the two of them walk off like a wedding.",
         "bond": 9,
-        "nextScene": "noon",
+        "nextScene": "lift",
         "keep": [
          "tetsu"
         ]
@@ -1454,6 +1775,33 @@
         "label": "Buy it back off him.",
         "passText": "He wants another dumpling for it. One without a stone. It’s the cheapest peace that Iwa’s ever had.",
         "bond": 6,
+        "nextScene": "lift"
+       }
+      ]
+     },
+     {
+      "id": "lift",
+      "prompt": "Seven terraces up, and eight minutes left. The steps are full: word’s got round that there’s a peace on, and everybody wants to see it.\n\nBut there’s the stone lift. Two big baskets on one rope, over a wheel at the top. If one goes down, the other one goes up. Kitsuchi climbs in, with his daughter and the seal.\n\nNothing happens. The other basket’s hanging up there in the sun, quite empty.\n\n“We’d need somebody as heavy as me,” he says.\n\nAt the top, a fat envoy is leaning over the railing, looking for the smell of dumplings.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“SIR! THEY’VE GOT LEEK DOWN HERE!”",
+        "passText": "He’s in the basket before you’ve finished. You meet half-way. He bows, Kitsuchi bows, the baby takes his hat. It’s the first time since the war that Kumo and Iwa have done anything together, and it goes up and down like clockwork.",
+        "bond": 9,
+        "nextScene": "noon"
+       },
+       {
+        "id": "c1",
+        "label": "Fill the other one with children.",
+        "passText": "It takes thirty of them, and Mr Goro. They come down shrieking, you go up like a cork. “AGAIN!” yells the class. On the way past, Kitsuchi catches two caps and one shoe and takes them back in the evening, house by house.",
+        "bond": 8,
+        "nextScene": "noon"
+       },
+       {
+        "id": "c2",
+        "label": "Climb up the rope and jump in yourself.",
+        "passText": "You aren’t heavy enough. You’re hanging in the air, exactly level with him, eye to eye. “Hello,” says Kitsuchi. Then you remember your pockets. Granny Moku has stuffed them full again. You hold on to the last dumpling, take a big bite, and down you go.",
+        "bond": 8,
         "nextScene": "noon"
        }
       ]
@@ -1514,7 +1862,7 @@
         "label": "Catch him by the bootlace.",
         "passText": "Now you’ve got the most dangerous man in the Land of Earth on a string. He bobs. “Not a word,” says Ōnoki.",
         "bond": 7,
-        "nextScene": "plan",
+        "nextScene": "healer",
         "keep": [
          "string"
         ]
@@ -1524,7 +1872,7 @@
         "label": "“Good evening. Lovely view?”",
         "passText": "“I am INSPECTING THE BEAMS,” says Ōnoki. He drifts past you and hits his head on one. “This one’s good.”",
         "bond": 6,
-        "nextScene": "plan",
+        "nextScene": "healer",
         "keep": [
          "beams"
         ]
@@ -1534,10 +1882,37 @@
         "label": "Close the stove door.",
         "passText": "“At last, somebody who thinks,” says Ōnoki. Kitsuchi looks at you with great warmth. He’s been trying to say that for ten minutes, but he’s been interrupted.",
         "bond": 7,
-        "nextScene": "plan",
+        "nextScene": "healer",
         "keep": [
          "stove"
         ]
+       }
+      ]
+     },
+     {
+      "id": "healer",
+      "prompt": "First you need ointment. There’s a healer two doors along, and she never sleeps, and she never keeps anything to herself either.\n\n“For a back,” says Kitsuchi. He’s standing in the shop with his head between the bunches of herbs.\n\n“Whose?”\n\nYou can see that he’s never told a lie before. It’s painful to watch. He’s looking for one on the ceiling, on the shelves, in his sleeve.\n\n“A goat’s,” says Kitsuchi.\n\nThe healer gets out her notebook. “What’s she called?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“She’s called Ōnoko. She fell off a wall.”",
+        "passText": "“Ōnoko,” writes the healer. “Age?” “Over sixty,” says Kitsuchi miserably. She looks at him over her glasses for a long time. Then she packs up a very big pot. “That’s a tough old goat,” she says. “Tell her she’s got to stop climbing about.”",
+        "bond": 9,
+        "nextScene": "plan"
+       },
+       {
+        "id": "c1",
+        "label": "“It’s mine! OW!”",
+        "passText": "You throw yourself on the counter. You’re good. You’re so good that she rubs it in then and there: goose fat, pepper, and something that used to be a frog. For three days your back’s as warm as a stove and nobody sits next to you. But you’ve got the pot.",
+        "bond": 8,
+        "nextScene": "plan"
+       },
+       {
+        "id": "c2",
+        "label": "Buy eleven other things at the same time.",
+        "passText": "Cough syrup, foot powder, a truss, something for worms. The ointment’s at number seven. She isn’t suspicious of the ointment at all. She’s only very sorry for Kitsuchi. The next day three women bring him soup.",
+        "bond": 8,
+        "nextScene": "plan"
        }
       ]
      },
@@ -1649,7 +2024,7 @@
         "label": "Push a cushion under her chin.",
         "passText": "“How long have you had it?” asks Ōnoki from above, in a completely different voice. “Since the flood,” she says into the biscuits. “I was carrying sacks. And you?” He doesn’t answer straight away. “I was lying awkwardly,” says Ōnoki.",
         "bond": 8,
-        "nextScene": "two",
+        "nextScene": "kneel",
         "keep": [
          "cushion"
         ]
@@ -1659,10 +2034,44 @@
         "label": "Pull the curtain back.",
         "passText": "There stands Kitsuchi with his father in the air like a trophy. “Good evening,” he says. He’s bright red. The lady from the rice office starts to laugh. It hurts her terribly. It hurts the old man as well. Neither of them can stop.",
         "bond": 9,
-        "nextScene": "two",
+        "nextScene": "kneel",
         "keep": [
          "curtain"
         ]
+       }
+      ]
+     },
+     {
+      "id": "kneel",
+      "prompt": "They get the two of them down on the floor. From there you see a room quite differently.\n\n“Tell me,” says the lady from the rice office. She’s lying on her back, looking up. “Does your son always go about on his knees in here?”\n\n“Where?” says Ōnoki.\n\nKitsuchi’s just come in with the hot bricks. He’s on his knees. He’s got one shoulder against the ceiling. He pushes the door shut with his foot, he turns round between the table and the lamp without touching either, he’s been doing it for fifteen years.\n\n“He’s always done that,” says Ōnoki slowly. He says it as if he’d only just heard it himself.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Since he was thirteen. It’s on your doorpost.”",
+        "passText": "Ōnoki turns his head. It hurts, and he does it all the same. He looks at the doorpost, and then at the ceiling, from one end to the other. “I built that myself,” he says. Nobody had asked him. “It was high enough for US.” He doesn’t say another word till the bricks are cold.",
+        "bond": 10,
+        "nextScene": "two",
+        "keep": [
+         "askedceiling"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“What’s that hook up there for?”",
+        "passText": "It’s empty. The lamp’s standing on the table. All the same, there’s a small dent in the hook, at the height of somebody’s forehead. “That was his mother’s,” says Ōnoki. “She was tall.” For a while there’s only the stove. Then he says, very gruffly, “The boy’s got her neck.”",
+        "bond": 11,
+        "nextScene": "two",
+        "keep": [
+         "askedceiling"
+        ],
+        "if": "hook"
+       },
+       {
+        "id": "c2",
+        "label": "Help Kitsuchi with the bricks.",
+        "passText": "You get down on your knees too. It’s hard on the back, and after five minutes you’ve hit everything there is to hit. “You get used to it,” says Kitsuchi kindly. From the floor two old people are watching you. One of them looks away first.",
+        "bond": 8,
+        "nextScene": "two"
        }
       ]
      },
@@ -1715,7 +2124,7 @@
     "6": [
      {
       "id": "story_throne",
-      "prompt": "There’s a girl on the Tsuchikage’s chair. She’s {age6}. She’s wearing the hat, and it comes down to her nose.\n\n“Decree number one,” she says from inside it. “Everybody’s got to walk backwards.”\n\nBehind her stands her father, with a cushion on his head. He’s the furniture, he explains to you quietly. The old man had bet her that he could get through a whole day without saying “my back”. He lost it before breakfast. So she’s the Tsuchikage till sunset. It’s all in writing.\n\n{hi6}",
+      "prompt": "There’s a girl on the Tsuchikage’s chair. She’s {age6}. She’s wearing the hat, and it comes down to her nose.\n\n“Decree number one,” she says from inside it. “Everybody’s got to walk backwards.”\n\nBehind her stands her father, with a cushion on his head. {bet6}\n\n{hi6}",
       "choices": [
        {
         "id": "c0",
@@ -1751,7 +2160,7 @@
      },
      {
       "id": "cabinet",
-      "prompt": "The cabinet meets under the desk. {aka6}\n\nThe boy with the yellow hair is the Minister of Bangs. He’s called Deidara, he’s the old man’s youngest pupil, and he’s got clay under every single fingernail. He holds something out to you on his flat hand. It’s a tiny bird. You can see every feather.\n\n“Watch, hm,” he says. The bird hops. It spreads its wings. Then it goes bang, and there’s only a smell.\n\n“I showed him that one yesterday,” says Deidara. He jerks his chin at the old man’s empty hook. “He said: too loud.”",
+      "prompt": "The cabinet meets under the desk. {aka6}\n\nThe boy with the yellow hair is the Minister of Bangs. He’s called Deidara, he’s the old man’s youngest pupil, and he’s got clay under every single fingernail. He holds something out to you on his flat hand. It’s a tiny bird. You can see every feather.\n\n“Watch, hm,” he says. The bird hops. It spreads its wings. Then it goes bang, and there’s only a smell.\n\n“I showed him that one yesterday,” says Deidara. He jerks his chin at the door, and you know that he means the old man. “He said: too loud.”",
       "choices": [
        {
         "id": "c0",
@@ -1791,7 +2200,7 @@
         "label": "“Ask what’s behind it.”",
         "passText": "Behind it there’s a pear tree. The pears fall on the left, and the tree belongs to the right. That’s all it is, and it’s been that for three years. “Then make a HOLE in it,” says the Tsuchikage, “and roll them.” The two men look at each other. One of them begins to grin. There’s nothing to be done about it.",
         "bond": 9,
-        "nextScene": "square",
+        "nextScene": "envoy",
         "keep": [
          "pears"
         ]
@@ -1801,7 +2210,7 @@
         "label": "“Ask your dad. He knows about walls.”",
         "passText": "She looks up at the furniture. The furniture clears its throat. “I’ve been past there,” says Kitsuchi. “It’s leaning. In a year it’ll fall down by itself, on the side where the children play.” Now it’s quiet. The two of them take it down together, that same afternoon. Nobody had asked him. He’d thought that it wasn’t his business.",
         "bond": 9,
-        "nextScene": "square",
+        "nextScene": "envoy",
         "keep": [
          "leaning"
         ]
@@ -1811,10 +2220,37 @@
         "label": "“Say something nobody expects.”",
         "passText": "“You’ve got to swap houses,” says Kurotsuchi. There’s a dreadful silence. “She means it,” says the furniture. By noon the wall’s gone. They’re both still a bit pale.",
         "bond": 7,
-        "nextScene": "square",
+        "nextScene": "envoy",
         "keep": [
          "swap"
         ]
+       }
+      ]
+     },
+     {
+      "id": "envoy",
+      "prompt": "Nobody’s told the messenger.\n\nHe’s come from the Land of Wind, he’s been running for six days, and he’s got sand in his ears. He throws himself on the floor in front of the chair without looking up. “Honoured Tsuchikage! My lord asks: does Iwa want peace this winter, or trouble?”\n\nThere’s an awful silence. The furniture has stopped breathing.\n\n“What sort of trouble?” asks the hat, interested.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Whisper: “Say peace. And ask whether he’s thirsty.”",
+        "passText": "“Peace,” says Kurotsuchi. “Are you thirsty?” Now he does look up. He sees a hat, and two feet that don’t reach the floor. He sees the glass of water that a man with a cushion on his head is holding out to him. “In thirty years,” says the messenger, “nobody’s ever asked me that.” He takes it back to his lord word for word.",
+        "bond": 9,
+        "nextScene": "square"
+       },
+       {
+        "id": "c1",
+        "label": "“Decree number seven: whoever’s been running gets a bath.”",
+        "passText": "They carry him off before he can protest. Three hours later he’s sitting on a stool, pink and clean, with a bun in each hand, and he can’t remember any trouble. “It was something about goats,” he says. “I’ll tell him that you’ve got nice ones.”",
+        "bond": 8,
+        "nextScene": "square"
+       },
+       {
+        "id": "c2",
+        "label": "“It’s a game. It’s a long story.”",
+        "passText": "You tell him all of it. He listens with his mouth open. Then he bows again, deeper than before. “Ours is a grown man,” he says, “and he’d have thrown something by now.”",
+        "bond": 7,
+        "nextScene": "square"
        }
       ]
      },
@@ -1860,7 +2296,7 @@
         "label": "“Why did you stop?”",
         "passText": "“It was in people’s light,” he says. He’s quite serious. But that evening, when he thinks that nobody’s looking, he touches the back of his own neck, as if he’d lost something there.",
         "bond": 9,
-        "nextScene": "question",
+        "nextScene": "forehead",
         "keep": [
          "sawtall"
         ]
@@ -1870,7 +2306,7 @@
         "label": "Salute.",
         "passText": "You don’t know why you do it. A guard does it too. Then an old woman with a turnip. It lasts for one second. He’s so embarrassed that he goes home by the back streets.",
         "bond": 8,
-        "nextScene": "question",
+        "nextScene": "forehead",
         "keep": [
          "sawtall",
          "saluted"
@@ -1879,13 +2315,46 @@
       ]
      },
      {
+      "id": "forehead",
+      "prompt": "At five o’clock the Minister of Bangs is missing.\n\nYou find him right at the bottom, behind the last houses, sitting on a rain barrel. He’s got his head tipped back, and he’s looking at the cliff that hangs over the roofs there like a big grey forehead.\n\n“They all go past it, hm,” says Deidara. He isn’t playing. “Every day. Biggest thing in Iwa, and nobody looks up. You’d have to do something to it.” He measures it between his thumb and one finger. “THEN they’d look.”\n\n“MINISTER!” calls somebody from the steps. “Decree ten! Ministers aren’t allowed to sit by themselves!”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’m looking.”",
+        "passText": "You sit down on the next barrel. You look at it with him: the cracks, the moss, a swallow’s nest up in the left eyebrow. It really is something. “See?” says Deidara. After a while he moves his barrel over, so that it’s touching yours.",
+        "bond": 10,
+        "nextScene": "question",
+        "keep": [
+         "forehead"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“There are people living under it.”",
+        "passText": "He looks down, at the doors and the bean poles and an old man asleep on a step. You’d think that he’d never seen them till now. “They don’t look up either,” says Deidara. But he puts the clay back in his pocket.",
+        "bond": 9,
+        "nextScene": "question",
+        "keep": [
+         "forehead"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Come on. She’ll arrest you.”",
+        "passText": "“She’d have to catch me, hm.” She does. She’s got him by the ankle in less than a minute, and she’s half his size. He shouts the whole way up. You’ve never seen him so happy.",
+        "bond": 7,
+        "nextScene": "question"
+       }
+      ]
+     },
+     {
       "id": "question",
-      "prompt": "Sunset. Ōnoki’s back, and he wants his hat.\n\nShe doesn’t give it to him. She’s sitting on the chair with her legs dangling, and she’s thinking.\n\n“When you stop,” says Kurotsuchi, “is it Dad’s turn?”\n\nThe Minister of Bangs stops breathing. Behind the chair the furniture stands quite still, with the cushion on its head.\n\nŌnoki looks at his granddaughter. He doesn’t look past her. He opens his mouth.\n\n“Bed,” says Ōnoki.",
+      "prompt": "{back6} She’s sitting on the chair with her legs dangling, and she’s thinking.\n\n{stop6}\n\nThe Minister of Bangs stops breathing. Behind the chair the furniture stands quite still, with the cushion on its head.\n\n{look6}\n\n“Bed,” says Ōnoki.",
       "choices": [
        {
         "id": "c0",
         "label": "“That wasn’t an answer.”",
-        "passText": "“No,” says the old man. He takes the hat. His hand isn’t quite steady. “It wasn’t.” That’s the only time you’ve ever heard him admit something. He’s gone before you can do anything with it.",
+        "passText": "“No,” says the old man. {takes6} His hand isn’t quite steady. “It wasn’t.” That’s the only time you’ve ever heard him admit something. He’s gone before you can do anything with it.",
         "bond": 9,
         "keep": [
          "noanswer"
@@ -1927,7 +2396,7 @@
     "7": [
      {
       "id": "story_bench",
-      "prompt": "Behind this door the council’s sitting. They’re writing a name on a slip of paper today: who’s to be the next Tsuchikage, if something happens to the old man. Everybody in Iwa knows about it. That’s why it’s secret.\n\nIn front of the door is a bench. It’s been made for somebody about as big as Ōnoki. Kitsuchi’s sitting on it, with his knees beside his ears and a clean shirt on.\n\n{hi7}\n\nHe isn’t nervous, he says. He’s ironed the shirt himself. He’s ironed it three times.",
+      "prompt": "Behind this door the council’s sitting. {who7} Everybody in Iwa knows about it. That’s why it’s secret.\n\nIn front of the door is a bench. It’s been made for somebody about as big as Ōnoki. Kitsuchi’s sitting on it, with his knees beside his ears and a clean shirt on.\n\n{hi7}\n\nHe isn’t nervous, he says. He’s ironed the shirt himself. He’s ironed it three times.",
       "choices": [
        {
         "id": "c0",
@@ -1970,7 +2439,7 @@
         "label": "“He’s sitting HERE.”",
         "passText": "They jump. They really do jump. “Good heavens,” says the postman, “so he is.” Kitsuchi says it doesn’t matter. He gives Granny Moku his place on the bench. When they’ve gone he says, “Nobody’s ever done that before.”",
         "bond": 9,
-        "nextScene": "door",
+        "nextScene": "gorobei",
         "keep": [
          "heishere"
         ]
@@ -1980,7 +2449,7 @@
         "label": "Ask him what HE thinks.",
         "passText": "He eats a dumpling first. “I think that he knows something about me,” says Kitsuchi. “Something that I don’t know. He’s been looking at me like that for years. Ever since the hill.”",
         "bond": 9,
-        "nextScene": "door",
+        "nextScene": "gorobei",
         "keep": [
          "knowssomething"
         ]
@@ -1990,10 +2459,37 @@
         "label": "Bet the postman ten ryō.",
         "passText": "“On what?” “That he can hear you.” The postman turns round very slowly. You’re ten ryō richer, and the corridor’s empty.",
         "bond": 6,
-        "nextScene": "door",
+        "nextScene": "gorobei",
         "keep": [
          "tenryo"
         ]
+       }
+      ]
+     },
+     {
+      "id": "gorobei",
+      "prompt": "There’s one more. He comes round the corner in new boots, stops, and turns pale.\n\nHe’s called Gorobei. He’s a jōnin, he’s got a very good chin, and he’d like to be Tsuchikage more than anything else in the world. He’s got a speech with him, eleven pages, just in case.\n\n“I suppose you’ve got one too,” he says to Kitsuchi, like a man asking about somebody’s dog.\n\n“No,” says Kitsuchi. “May I hear yours?”\n\nSo Gorobei reads it out. It’s got the word “I” in it forty times. Kitsuchi listens with his whole face.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Watch what Kitsuchi does.",
+        "passText": "“The bit about your grandmother’s good,” he says. “I’d start with that. And stop there.” Gorobei crosses something out. In the end there’s half a page left, and it’s about a woman who carried water up to the wall for two years. Gorobei has to blow his nose. “Damn,” he says. “Now I’d vote for you.”",
+        "bond": 10,
+        "nextScene": "door"
+       },
+       {
+        "id": "c1",
+        "label": "Clap at the wrong place.",
+        "passText": "You clap after the first sentence. You go on clapping. Gorobei bows, gets confused, bows again, and loses page four. Kitsuchi finds it for him under the bench. “It’s the best one,” he says, and he isn’t even lying.",
+        "bond": 7,
+        "nextScene": "door"
+       },
+       {
+        "id": "c2",
+        "label": "“What would you do on the first day?”",
+        "passText": "“Have my portrait painted,” says Gorobei. “And you?” Kitsuchi thinks about it for so long that a clock strikes somewhere. “The step by the well’s loose,” he says. Gorobei opens his mouth, and shuts it again, and looks at his boots.",
+        "bond": 9,
+        "nextScene": "door"
        }
       ]
      },
@@ -2064,7 +2560,7 @@
         "label": "Hold the door for him.",
         "passText": "He does it thoroughly. He oils it. He opens it and shuts it, eleven times, and there’s nothing left to hear. “Good,” he says. Then he walks off, and he isn’t going home. You go after him.",
         "bond": 8,
-        "nextScene": "quarry",
+        "nextScene": "paperhat",
         "keep": [
          "heldhinge"
         ]
@@ -2074,9 +2570,45 @@
         "label": "“Aren’t you even ANGRY?”",
         "passText": "“I don’t know,” he says. He’s looking at the screwdriver. It’s bent. It’s bent right round, like a ring. He hadn’t noticed. “I think I’ll just go out for a bit,” says Kitsuchi.",
         "bond": 8,
-        "nextScene": "quarry",
+        "nextScene": "paperhat",
         "keep": [
          "bent"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "paperhat",
+      "prompt": "The way out of the village goes past his own house.\n\nThere’s a sheet hanging out of the window. Somebody’s painted HURRAH on it, with the last H going round the corner. The gate’s been swept. On the step sits Kurotsuchi with a hat on her knees. It’s made of newspaper, and it’s very big, because she’s measured his head while he was asleep.\n\nShe hasn’t seen you yet.\n\nKitsuchi’s stopped behind a cart of cabbages. It’s the first time that you’ve ever seen him try to be small on purpose.\n\n“She’s been up since five,” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Go to her. She made it for you, not for the Tsuchikage.”",
+        "passText": "He goes. He kneels down, and she puts it on him. It fits. “Did they say yes?” she asks. “No,” says Kitsuchi. She looks at him hard. “But it FITS,” she says. She decides that he’s got to keep it on until bedtime. He’s still wearing it when he goes on to the quarry, later, when she’s asleep.",
+        "bond": 11,
+        "nextScene": "quarry",
+        "keep": [
+         "paperhat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go ahead and tell her yourself.",
+        "passText": "You sit down on the step. You say it as it is. She doesn’t cry. She takes a pencil and writes something on the inside of the hat, breathing hard. Then she calls, straight at the cabbages: “DAD! I CAN SEE YOU!” It says in there: STUPID COUNCIL. He carries that hat out of the village like a full glass.",
+        "bond": 10,
+        "nextScene": "quarry",
+        "keep": [
+         "paperhat"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Wait with him until he can do it.",
+        "passText": "You stand behind the cabbages, side by side. It takes as long as it takes. The cabbage man buys himself a bun and doesn’t ask. “Right,” says Kitsuchi at last. He walks up to the gate and lets her put it on him, and says how well the H has turned out.",
+        "bond": 9,
+        "nextScene": "quarry",
+        "keep": [
+         "paperhat"
         ]
        }
       ]
@@ -2129,7 +2661,7 @@
      },
      {
       "id": "stars",
-      "prompt": "Later you’re lying on the rubble, and the stones are still warm.\n\n“I would have said no,” he says up into the dark. “I’m not a Tsuchikage. I know that. I’d stop for every broken awning.”\n\nA long time passes.\n\n“But I’d have liked to be asked,” says Kitsuchi.",
+      "prompt": "Later you’re lying on the rubble, and the stones are still warm.\n\n“I would have said no,” he says up into the dark. “I’m not a Tsuchikage. I know that. I’d stop for every broken awning.”\n\n{ask7}\n\n“But I’d have liked to be asked,” says Kitsuchi.",
       "choices": [
        {
         "id": "c0",
@@ -2220,7 +2752,7 @@
         "label": "“The bang. You remember a bang.”",
         "passText": "“HA!” Deidara throws a lump of clay at the ceiling. It sticks. “I do remember a lot of walls, though,” says the model thoughtfully, and the boy groans.",
         "bond": 7,
-        "nextScene": "hands",
+        "nextScene": "pit",
         "keep": [
          "forbang"
         ]
@@ -2230,7 +2762,7 @@
         "label": "“The wall. You can’t come home to a bang.”",
         "passText": "The boy goes on kneading. His ears are red. “I don’t come home to anything anyway,” he says after a while, very quickly, so that it sounds like a joke. Kitsuchi’s eyebrows look at you. You’ve both heard it.",
         "bond": 9,
-        "nextScene": "hands",
+        "nextScene": "pit",
         "keep": [
          "forwall"
         ]
@@ -2240,10 +2772,64 @@
         "label": "“And if somebody does both?”",
         "passText": "They’re both insulted. It’s the first thing they’ve agreed on all day.",
         "bond": 6,
-        "nextScene": "hands",
+        "nextScene": "pit",
         "keep": [
          "forboth"
         ]
+       }
+      ]
+     },
+     {
+      "id": "pit",
+      "prompt": "Then the clay runs out. There’s only the neck left to do.\n\n“Get the grey stuff,” orders the boy. “No. You’ll get the wrong one. I’m coming with you. YOU stay standing there!” That’s for the crate.\n\nThe pit’s down by the river. You dig, he tastes. He really does put it in his mouth. He spits most of it out. On the way back you carry two buckets each, and he shows you a short cut, through a hole in the back wall of the shed.\n\nBehind the sacks there’s a blanket. There’s a bowl, a toothbrush, and a row of little owls standing guard.\n\n“That’s only the store,” says Deidara very fast.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Nice store. Isn’t it cold at night?”",
+        "passText": "“The kiln’s on the other side,” he says. He shows you: you’ve got to lie with your back against the bricks. It really is warm. You both lie there for a bit. “Up there they’ve given me a room,” he says. “With a bed. It’s so QUIET, hm.”",
+        "bond": 10,
+        "nextScene": "neck"
+       },
+       {
+        "id": "c1",
+        "label": "Don’t say anything. Put your lunch down beside the bowl.",
+        "passText": "He looks at it. He looks at you. “I’m not hungry,” says Deidara. When you come past again a quarter of an hour later, even the paper’s gone, and one of the owls is facing the other way. It’s looking at you.",
+        "bond": 9,
+        "nextScene": "neck"
+       },
+       {
+        "id": "c2",
+        "label": "“Which owl’s the boss?”",
+        "passText": "“Her.” There’s no hesitation. She’s the smallest one, with one ear. “She’s from my first week. She didn’t go off.” He pushes her further back, behind the others. “That’s a MISTAKE, that one,” he says. He’s kept it for three years.",
+        "bond": 10,
+        "nextScene": "neck"
+       }
+      ]
+     },
+     {
+      "id": "neck",
+      "prompt": "The neck won’t hold.\n\nHe sets the head on, he takes his hands away, and the head sinks slowly forward on to the chest. He does it three times. The third time it falls off altogether, and Kitsuchi, up on his crate, says “ouch” out of sympathy.\n\n“It’s too LONG!” yells the boy. “Your stupid neck’s too long! It wants to go DOWN! It’s used to it!”\n\nHe kicks a bucket. Then he sits down on the floor with the head in his lap.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then he needs something inside. Give him a backbone.”",
+        "passText": "You break the handle off a broom. Deidara says that’s cheating. Then he takes it, wraps it in wet clay, and pushes it down through the neck, slowly, right into the stomach. The head stays up. “Everybody’s got one of those, hm,” he says, surprised. “Yes,” says Kitsuchi through his teeth. “One forgets.”",
+        "bond": 10,
+        "nextScene": "hands"
+       },
+       {
+        "id": "c1",
+        "label": "Hold the head up until it’s dry.",
+        "passText": "That’s an hour. Your arms fall asleep, and then your shoulders. It’s a heavy head. From up on the crate the real one’s watching you, and he’s got an odd look on his face. It takes you a while to work it out. It’s the first time that he’s ever seen it from outside.",
+        "bond": 11,
+        "nextScene": "hands"
+       },
+       {
+        "id": "c2",
+        "label": "“Do it the other way round. Start at the top.”",
+        "passText": "He hangs the head from the rafter on a string. Then he builds the man up to it from underneath, quite fast, humming. When the shoulders get there, they fit. He cuts the string. Nothing falls. “HA!” says Deidara to the bucket.",
+        "bond": 9,
+        "nextScene": "hands"
        }
       ]
      },
@@ -2332,10 +2918,7 @@
         "keep": [
          "statue"
         ],
-        "rewards": {
-         "xp": 160,
-         "qc": 2
-        }
+        "nextScene": "crater"
        },
        {
         "id": "c1",
@@ -2346,6 +2929,46 @@
          "statue",
          "eyebrow"
         ],
+        "nextScene": "crater"
+       },
+       {
+        "id": "c2",
+        "label": "Pull them both out through the door.",
+        "passText": "The shed isn’t there any more. “That was the BEST ONE!” yells Deidara, and dances about in the rain of tiles. Kitsuchi’s holding him by the collar, so that he doesn’t dance into the kiln. “Come and eat with us tonight,” he says to him. “There’s always enough.” The boy says that he’s got no time. He says it a bit later than you’d say it if it were true.",
+        "bond": 10,
+        "keep": [
+         "statue",
+         "supper"
+        ],
+        "nextScene": "crater"
+       }
+      ]
+     },
+     {
+      "id": "crater",
+      "prompt": "When the dust’s settled, there’s somebody standing in the yard. He’s got his hands behind his back, and he doesn’t come up to the window sill.\n\n“That was the third shed,” says Ōnoki.\n\nNobody says anything. He pokes about in the rubble with his foot. He turns something over. It’s a piece of clay shoulder, as big as a loaf. You can see every fold in the cloth. He looks at it, and then across at his son. He looks at it again.\n\n“What was it?” he asks.\n\n“You missed it, hm,” says Deidara. His chin’s sticking out. His eyes are enormous.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It was the best thing I’ve ever seen.”",
+        "passText": "“Hm,” says Ōnoki. He opens his mouth. All three of you lean forward a bit. “The shed’s coming out of your pocket money,” he says. But when he goes, he’s got one hand under his coat, and there’s a piece of shoulder missing from the rubble. Deidara hasn’t noticed. You have.",
+        "bond": 10,
+        "keep": [
+         "shard"
+        ],
+        "rewards": {
+         "xp": 160,
+         "qc": 2
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“It was your son. Standing up straight.”",
+        "passText": "The old man stands there with the thing in his hands. The wind’s blowing dust across the yard. “Was it like him?” he asks. He isn’t asking the boy. He’s asking you. “To the last crease,” you say. He nods, for much too long. He forgets to be angry. He forgets to give the shoulder back, too.",
+        "bond": 11,
+        "keep": [
+         "shard"
+        ],
         "rewards": {
          "xp": 160,
          "qc": 2
@@ -2353,13 +2976,9 @@
        },
        {
         "id": "c2",
-        "label": "Pull them both out through the door.",
-        "passText": "The shed isn’t there any more. “That was the BEST ONE!” yells Deidara, and dances about in the rain of tiles. Kitsuchi’s holding him by the collar, so that he doesn’t dance into the kiln. “Come and eat with us,” he says to him. “There’s always enough.” The boy says that he’s got no time. He stands there for a bit longer than you need to have no time.",
-        "bond": 10,
-        "keep": [
-         "statue",
-         "supper"
-        ],
+        "label": "Give the boy a push in the back.",
+        "passText": "“It was—” says Deidara. “I made—” Then his chin goes down. “It was only a test, hm.” “Then clear it up,” says Ōnoki. You clear it up, all three of you, until it’s dark. Kitsuchi carries the big bits. Now and then he stops and looks at one, before he puts it on the cart.",
+        "bond": 8,
         "rewards": {
          "xp": 160,
          "qc": 2
@@ -2450,7 +3069,7 @@
         "label": "Go ahead and kick steps into the ice.",
         "passText": "You kick them close together. He notices. “I haven’t got legs like a STORK,” he says, and uses every one of them.",
         "bond": 8,
-        "nextScene": "top",
+        "nextScene": "stones",
         "keep": [
          "steps9"
         ],
@@ -2466,7 +3085,7 @@
         "label": "Ask him to tell you a few of the names.",
         "passText": "He tells you eleven. One could whistle through his nose. One owed him four ryō. One had come up to him the evening before and asked whether it’d be over by lambing. By the time he’s finished, you’re over the ice.",
         "bond": 11,
-        "nextScene": "top",
+        "nextScene": "stones",
         "keep": [
          "names9"
         ]
@@ -2482,7 +3101,7 @@
         "label": "“ALL WELL!” you shout down.",
         "passText": "“Who are you shouting to?” asks Ōnoki suspiciously. “The sheep,” you say. He looks down at the lamp for a long time. You think: he knows. He’s always known.",
         "bond": 9,
-        "nextScene": "top",
+        "nextScene": "stones",
         "keep": [
          "heknows"
         ]
@@ -2492,9 +3111,45 @@
         "label": "Carry him the rest of the way.",
         "passText": "“If you tell ANYBODY,” he says into your collar. He doesn’t weigh anything at all. It’s like carrying a coat. “I make myself light,” he mumbles. “Out of politeness.”",
         "bond": 10,
-        "nextScene": "top",
+        "nextScene": "stones",
         "keep": [
          "light9"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stones",
+      "prompt": "At the next bend there’s another stone, flat on top, just off the path. Ōnoki sits down on it. His feet touch the ground. He’s so small that they never do that anywhere.\n\n“Handy, these stones,” he says when he’s got his breath back. “There’s one at every bend. There are more of them each year.”\n\nYou feel along the edge. There isn’t any moss on it. Somebody’s turned it so that you’ve got your back to the wind. And in the snow behind it, half blown over, there’s a footprint as long as your arm.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“They grow, do they?”",
+        "passText": "“It’s a very fertile hill,” says Ōnoki. He isn’t looking at you. He’s stroking the stone with one glove, along the edge, as you might stroke a dog that belongs to somebody else. “That one’s new,” he says. “That one wasn’t here last year. Last year I had to stop here standing up.”",
+        "bond": 11,
+        "nextScene": "top",
+        "keep": [
+         "stones"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Sweep the footprint away before he sees it.",
+        "passText": "You do it with your sleeve, quite casually. “Leave it,” says Ōnoki. He’s got his eyes shut. “I leave them too.” So the footprint stays where it is. When you go on, he walks round it.",
+        "bond": 11,
+        "nextScene": "top",
+        "keep": [
+         "stones"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Try it out. It’s much too low for you.",
+        "passText": "Your knees are up beside your ears. You know somebody who sits like that everywhere, on every bench in Iwa. And he’s carried nine stones up here, and not one of them’s for him. “Comfortable?” asks Ōnoki. “No,” you say. “It’s a very good stone.”",
+        "bond": 10,
+        "nextScene": "top",
+        "keep": [
+         "stones"
         ]
        }
       ]
@@ -2531,7 +3186,7 @@
         "label": "“That’s why. ‘Not him.’”",
         "passText": "“He’d stop for an awning,” says Ōnoki. “He’s like me. Only he’s never learnt to hide it. One day he’d be lying on some hill, and the bells would be ringing, and he’d have to live with it for the rest of his life. I know what he can carry. I’m not putting THAT on him.” “Have you told him?” you ask. He laughs. It isn’t a nice sound.",
         "bond": 11,
-        "nextScene": "promise",
+        "nextScene": "lamps",
         "keep": [
          "why9"
         ]
@@ -2541,10 +3196,37 @@
         "label": "“He thinks that you didn’t come.”",
         "passText": "“Good,” says the old man fiercely. “Let him. Do you know what he’d do if he knew? He’d THANK me.” He sits up. His face is wet, and there’s a blade of grass stuck to it. “Two hundred men. And he’d thank me.”",
         "bond": 11,
-        "nextScene": "promise",
+        "nextScene": "lamps",
         "keep": [
          "why9"
         ]
+       }
+      ]
+     },
+     {
+      "id": "lamps",
+      "prompt": "There’s somebody on the path when you go down. It’s a woman with a lamp, not young, wrapped up to the eyes. She’s on her way across to the pass.\n\nShe sees him, and stops, and bows.\n\n“My brother was over there,” she says. “I go every year. I always see your light up on this side, sir. I’ve often thought: he hasn’t forgotten them either.” She’s smiling. “That’s been a help to me.”\n\nŌnoki’s standing in the snow. He isn’t floating. He’s got to look up at her.\n\n“What was he called?” he asks.\n\n“Tamaki.”\n\nHe shuts his eyes. You can see him looking. It’s one of the thirty-seven.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take his hand and wait.",
+        "passText": "“He couldn’t cook,” says Ōnoki slowly. “He burnt the rice. He burnt it every time, and he always ate the black bit himself.” The woman puts her hand over her mouth. She laughs, and it’s running down her face. “Yes,” she says. “YES. That was him.” A hundred and sixty-four.",
+        "bond": 12,
+        "nextScene": "promise"
+       },
+       {
+        "id": "c1",
+        "label": "“Tell us about him.”",
+        "passText": "She tells you, there in the wind, with her lamp swinging. He’d burnt the rice. He’d been afraid of geese. Ōnoki listens as if somebody were reading out a sentence. At the end he says, “I wasn’t there. That night. I ought to have been there, and I wasn’t.” She looks at him for a long time. “I know,” she says. “Everybody knows that, sir. You come all the same.”",
+        "bond": 12,
+        "nextScene": "promise"
+       },
+       {
+        "id": "c2",
+        "label": "Go with her as far as the fork.",
+        "passText": "You carry her lamp for her over the icy bit. When you look back, he’s still standing there, tiny, with his hat in his hand. His lips are moving. By the time you’re beside him again, he’s got it by heart: Tamaki. He says it all the way down, so that it can’t get out again.",
+        "bond": 10,
+        "nextScene": "promise"
        }
       ]
      },
