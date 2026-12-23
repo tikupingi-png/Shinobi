@@ -3,6 +3,7 @@
 - 🐈 Teach him the word "no" with the help of a cat. Look for him in the wood after everybody else has gone home. Go to a shoe shop with him on his day off, and count the boxes.
 - 🌑 The night remembers it: what you taught him, where he hides, which eye gets tired first, and whether you noticed that he was saying goodbye.
 - 📖 If you are born too late for his first chapters, you simply step in later.
+- 🏯 Fixed: if the council had picked an unexpected Hokage before you, the history counted the same number twice.
 
 ## v0.5.202 — Ten ryō
 - 🎲 Tsunade's story is completely new. She bets that the next person round the corner will lend her ten ryō, and that's you. Nine chapters about a woman who loses every bet and bets on people anyway.

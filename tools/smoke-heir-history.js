@@ -19,9 +19,11 @@ const snap=pg=>pg.evaluate(()=>{const S=ShinobiLife.state(),w=S.wh&&S.wh.vil&&S.
 async function year(pg){await pg.evaluate(()=>{const S=ShinobiLife.state();if(S.alive)ShinobiLife.ageUp();});await pg.waitForTimeout(60);const m=await dismiss(pg);
   if(await pg.evaluate(()=>{let on=0;while(window.CRISIS&&CRISIS.active()){on=1;CRISIS.wait();}return on;}))m.push(...await dismiss(pg)); // v0.5.186: a crisis freezes the year; sit the night out so later years are still covered
   const s=await snap(pg);s.modal=m;return s;}
-async function growToKage(pg){ // Jōnin with children, then Third Hokage at year 40
+async function growToKage(pg,diverged){ // Jōnin with children, then Third Hokage at year 40
   await pg.evaluate(()=>{const S=ShinobiLife.state();S.age=30;S.rank='jonin';S.level=40;S.rep=200;S.villageStanding=90;P4.ensure(S);ShinobiLife.fam.forceMarry(0);ShinobiLife.fam.birth();ShinobiLife.fam.birth();});
   for(let i=0;i<20;i++){await year(pg);const y=await pg.evaluate(()=>ShinobiLife.curYear());
+    // now and then the council picks somebody else in year 32; these parts test the player as Third, part 6 tests that case
+    if(y===40&&!diverged&&await pg.evaluate(()=>{const w=ShinobiLife.state().wh?.vil?.[ShinobiLife.state().village];return !!(w&&w.div);})){await newLife(pg,'Hiashi');return growToKage(pg);}
     if(y===40){await pg.evaluate(()=>{const S=ShinobiLife.state();S.rank='kage';S.pol.seat={id:'player',n:S.name,t:'Hokage',until:null,c:0,player:1};S.pol.kage=S.name;S.pol.kageFrom=ShinobiLife.curYear();S.pol.override=1;if(S.posts.indexOf('kage')<0)S.posts.push('kage');P4.ensure(S);});return snap(pg);}
     if(y>40)break;}
   return snap(pg);}
@@ -50,7 +52,7 @@ function checkHeir(tag,s,news,playerName){
    await pg.evaluate(()=>{const S=ShinobiLife.state();Object.keys(S.npc).length;});
    for(let i=0;i<6;i++){s=await year(pg);if(s.kids.some(k=>k.age>=6)){} }
    const metBefore=await pg.evaluate(()=>{const S=ShinobiLife.state();return Object.keys(S.npc).filter(k=>S.npc[k].mt);});
-   for(let i=0;i<8&&(await pg.evaluate(()=>ShinobiLife.state().alive));i++){await pg.evaluate(()=>{const S=ShinobiLife.state();S.health=-20;});await year(pg);}
+   for(let i=0;i<8&&(await pg.evaluate(()=>ShinobiLife.state().alive));i++){await pg.evaluate(()=>{const S=ShinobiLife.state();/* no lucky recovery this year */Object.defineProperty(S,'health',{get:()=>0,set(){},enumerable:true,configurable:true});});await year(pg);}
    s=await snap(pg);if(s.alive)fail('parent did not die');
    const deathLog=s.log.filter(t=>/dies in office/.test(t)).slice(-1)[0]||'';
    console.log('death in office: '+deathLog);
@@ -113,6 +115,18 @@ function checkHeir(tag,s,news,playerName){
    if(L&&!L.some(e=>e.player&&e.num===3))fail('player Third Hokage missing after migration');
    console.log('loaded v0.2.26-style save: '+(L||[]).map(e=>e.t+' '+e.n).join('; '));
    if(errs.length)fail('page errors (migration): '+errs.join('; '));
+   await pg.close();}
+  // ---- 6) the council had already picked other holders before the player: the player counts on from them ----
+  {const {pg,errs}=await open(b);await newLife(pg,'Hiashi');
+   await pg.evaluate(()=>{const S=ShinobiLife.state(),v=S.village;S.wh={v:1,vil:{[v]:{div:1,since:32,line:[
+     {id:'char_hashirama_senju',n:'Hashirama Senju',t:'First Hokage',num:1,from:0,to:26,canon:1},{id:'char_tobirama_senju',n:'Tobirama Senju',t:'Second Hokage',num:2,from:27,to:32,canon:1},
+     {id:null,n:'Naori Uchiha',t:'Third Hokage',num:3,from:32,to:36,npc:1},{id:'char_hiruzen_sarutobi',n:'Hiruzen Sarutobi',t:'Fourth Hokage',num:4,from:36,to:null}],
+     seat:{id:'char_hiruzen_sarutobi',n:'Hiruzen Sarutobi',t:'Fourth Hokage',num:4,since:36,c:1,wh:1}}}};});
+   await growToKage(pg,true);await year(pg);
+   const L=(await snap(pg)).line||[],me=L.filter(e=>e.player),nums=L.map(e=>e.num);
+   if(me.length!==1||me[0].num!==Math.max(...nums.slice(0,L.indexOf(me[0])))+1||new Set(nums).size!==nums.length)fail('diverged before the player: wrong numbers: '+L.map(e=>e.t+' '+e.n).join('; '));
+   else console.log('diverged before the player: '+L.map(e=>e.t+' '+e.n).join('; '));
+   if(errs.length)fail('page errors (diverged): '+errs.join('; '));
    await pg.close();}
   // ---- 5) v0.5.186: the attack is prevented; the canon handover vote must not replace the living Hokage afterwards ----
   {const {pg,errs}=await open(b);await newLife(pg,'Hinata');

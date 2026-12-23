@@ -5080,7 +5080,12 @@ function whSync(s){ // keep S.wh in step with the player's village seat
   }
   if(!w||!w.div)return;
   if(st.player&&s.rank==='kage'){
-    if(!st.num)st.num=w.playerNum||whCanonNum(v,p.kageFrom!=null?p.kageFrom:y)||1;
+    if(!st.num){
+      // history had already left the canon line before the player took the seat: count on from the last holder in the save
+      var before=w.line.length?w.line[w.line.length-1]:null;
+      if(before&&before.num&&!before.canon&&!before.player)w.playerNum=before.num+1;
+      st.num=w.playerNum||whCanonNum(v,p.kageFrom!=null?p.kageFrom:y)||1;
+    }
     st.t=whTitle(v,st.num);
   }else if(!st.player&&!st.num){
     // a holder installed without a number (e.g. voted in after the player died): one above the last recorded holder
