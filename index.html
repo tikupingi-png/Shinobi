@@ -5230,10 +5230,10 @@ function whSeatTick(y){ // diverged village: the holder leaves only by death or 
 }
 function whPick(v,y,num,exclude){ // successor pool after history diverged: the canon Kage of this year only if they are alive and not the one leaving, plus village Jōnin
   var K=whTitle(v,num),cands=[],names={};(exclude||[]).forEach(function(n){names[n]=1;});
-  var c=p4canon(v,y);
+  var c=p4canon(v,y);if(c&&(names[c.c.name]||!canonAlive(c.c,y)))c=p4canon(v,y+1); // the holder died in office: whoever history calls next is asked first
   if(c&&!names[c.c.name]&&canonAlive(c.c,y)){cands.push({id:c.c.id,n:c.c.name,t:K,canon:1,v:0});names[c.c.name]=1;}
   var n=cands.length?1:2;
-  p4people(S,Object.keys(names),n,y).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
+  p4people(S,Object.keys(names),n+2,y).filter(function(x){return !x.id||typeof hxAway!=='function'||!hxAway(x.id,y+2);}).slice(0,n).forEach(function(x){cands.push({id:x.id,n:x.n,t:K,v:0});});
   return cands;
 }
 function whVote(cands){
@@ -8374,7 +8374,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.212';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.213';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10671,18 +10671,22 @@ function rmIsFamily(id){return (S.family||[]).some(function(f){return f.charId==
 courtable=function(x){if(!x||!S)return false;var a=charAgeIn(x,curYear());return sexOf(x)!==S.sex&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&a>=16&&Math.abs(a-S.age)<=12&&!rmIsFamily(x.id)&&!(S.killed&&S.killed[x.id]!=null);};
 var _rmCourt=courtChar;courtChar=function(id){var r=_rmCourt.apply(this,arguments);try{if(S.partner&&S.partner.charId===id){var a=charAgeIn(CHAR[id],curYear());if(a!=null)S.partner.age=a;S.partner.sex=sexOf(CHAR[id]);}}catch(e){}return r;};
 
+/* father, mother, their children in the series */
+var RM_CANON=0.5,RM_COUPLES=[['char_fugaku_uchiha','char_mikoto_uchiha',['char_itachi_uchiha','char_sasuke_uchiha']],['char_hashirama_senju','char_mito_uzumaki',[]],
+  ['char_rasa_kazekage','char_karura',['char_temari_kazekage','char_kankuro_kazekage','char_gaara_kazekage']],['char_shikaku_nara','char_yoshino_nara',['char_shikamaru_nara']],['char_asuma_sarutobi','char_kurenai_yuhi',[]]];
 socCanonFamily=function(){
   if(!S||S.clan==='clanless'||S.flags.canonFam!=null)return;S.flags.canonFam=0;var by=S.by,pool=D.chars.filter(function(c){return c.clan===S.clan&&c.cls==='canon'&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null);});
   function age(c){return charAgeIn(c,by);}
-  var dads=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'m',minAge:20,maxAge:48,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=48;});
-  var moms=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'f',minAge:19,maxAge:45,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=45;});
-  var sibs=typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:1,maxAge:12,year:by,count:20}):pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
+  /* Most people have ordinary parents. Now and then they are people of the series: then always the real couple, never one of them with
+     a stranger, and only their own children are your brothers and sisters. Minato and Kushina have a story of their own (canonchild.js). */
+  var pairs=RM_COUPLES.filter(function(q){var d=CHAR[q[0]],m=CHAR[q[1]];return d&&m&&(d.clan===S.clan||m.clan===S.clan)&&[d,m].every(function(c){var a=age(c);return a!=null&&a>=19&&a<=46&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null)&&(!TL[c.id]||TL[c.id][1]==null||TL[c.id][1]>by+1);});});
+  var cp=pairs.length&&R()<RM_CANON?pickA(pairs):null,dads=cp?[CHAR[cp[0]]]:[],moms=cp?[CHAR[cp[1]]]:[];
+  var sibs=cp?cp[2].map(function(i){return CHAR[i];}).filter(function(c){var a=c&&age(c);return c&&a>=1&&a<=14&&!(S.killed&&S.killed[c.id]!=null);}):[];
   var used=0,old={};S.family.forEach(function(f){old[f.id]=f.name;});
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
-  // canon couples stay together: if one parent is canon, prefer their canon partner (100% deterministic, no coin flips)
   var d=null,m=null;if(dads.length){d=dads[0];var fa=socFam('f_father');if(fa)put(fa,d);}
-  if(moms.length){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
+  if(moms.length){m=moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
   if(sibs.length){var s=sibs[0],sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var nf={id:'f_sibc',sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};
@@ -11787,7 +11791,8 @@ function wtNudge(war,v,d,why){if(war.kind==='c'){wmNudge(v,d,why);return;}var fr
 function wtPost(){var t=wtS();if(!t)return null;if(t.post){var war=wtWar(t.post.k);if(war&&war.fronts.indexOf(t.post.v)>=0)return {war:war,v:t.post.v};}
   if(typeof wdMyFront==='function'){var mf=wdMyFront();if(mf){var w2=wtWar(mf[0].id);if(w2&&w2.fronts.indexOf(mf[1])>=0)return {war:w2,v:mf[1]};}}return null;}
 function wtSetPost(k,v){var t=wtS();if(t)t.post={y:curYear(),k:k,v:v};}
-function wtCanAct(){return !!(S&&S.alive&&((RANK_IDX[S.rank]||0)>=2||S.rank==='kage'));}
+/* children stay at home: nobody is sent to a front before the age of ten, whatever their rank */
+function wtCanAct(){return !!(S&&S.alive&&(S.age==null||S.age>=10)&&((RANK_IDX[S.rank]||0)>=2||S.rank==='kage'));}
 function wtRank(){return RANK_IDX[S.rank]>=5||S.rank==='kage'?'A':RANK_IDX[S.rank]>=3?'B':'C';}
 /* report to a front for the year (same posting the yearly front choice gives) */
 function wtReport(k,v){var war=wtWar(k);if(!war||wtPost()||!wtCanAct())return;
@@ -11797,7 +11802,7 @@ function wtReport(k,v){var war=wtWar(k);if(!war||wtPost()||!wtCanAct())return;
 /* ----- territory ----- */
 function wtRegions(v){if(typeof wdRegionsOf!=='function')return [];return wdRegionsOf(v).slice().sort(function(a,b){return (a[0]===WT_CAPR[v]?1:0)-(b[0]===WT_CAPR[v]?1:0);});}
 function wtIsCap(v,r){return r[0]===WT_CAPR[v];}
-function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
+function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin aged 10 and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
   if(wtIsCap(v,r)&&wtStr(war,v)<85)return 'Push the front to 85 first';return null;}
 function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;wdPeace(war.x,v,'land');wdLog('🏆 '+why,'good');}
   else{var m=wmEnsure(war.w);if(!m)return;m.s[v]=100;if(m.why[v]&&m.why[v].length<3)m.why[v].push('their capital fell');log('🏆 '+why,'good');}}
@@ -12073,7 +12078,7 @@ function wtKeysHTML(war){var t=wtS(),p=wtPost(),h='',fv=p&&p.war.k===war.k?p.v:w
   h+='<div class="card">'+war.fronts.map(function(v){var n=wtKilled(war,v),won=t.won[war.k+'#'+v];return '<div'+(v===fv?' style="font-weight:700"':'')+'>'+((VILLAGES[v]||{}).e||'')+' '+esc(wtFrontName(war,v))+': '+(won?(n>=8?'all 8 dead, surrendered':'this front is over'):n+'/8 killed')+(v===fv?' ← shown below':'')+'</div>';}).join('')+'</div>';
   wtFrontKeys(war,fv).forEach(function(q){if(q.dead){h+='<div class="card muted">☠️ <s>'+esc(wtKeyName(q))+'</s> · killed in '+q.dead+'</div>';return;}
     var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k+'#'+fv];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>'+(typeof tmPL==='function'?' '+tmChip(q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})):''),
-      esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});
+      esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin aged 10 and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});
   if(!p||p.war.k!==war.k)h+='<div class="muted">Report to a front to see its own key shinobi.</div>';return h;}
 /* annex no longer adds the conquered village's shinobi to yours (Tiku): it gives income; its shinobi resent you, some go missing-nin */
 var _wtFate=wtConqFate;wtConqFate=function(v,how,quiet){if(how!=='annex')return _wtFate.apply(this,arguments);var c=wtConq()[v];if(!c)return;c.how='annex';var mine=c.by===S.village,K=mine&&S.rank==='kage';
@@ -20529,10 +20534,14 @@ var KN={love:knLove,block:knLoveBlock,chance:knChance,rename:knRename,pers:knPer
 /* v0.5.137 half-bloods (Tiku: "make halfbloods get both trees"): a new life born to only one parent of the clan (purity 60) usually has
    the other parent from another clan of the village. That parent carries the clan name, your blood is 60/40, and playerClans gives you
    both clans' skill trees (needs 25%+). */
-function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||R()>0.75)return;var vs=S.village;
-  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length)return;
-  var o=pickA(L).id,par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&!f.canon;});if(!par.length)return;var f=pickA(par);
-  f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
+function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||S.cc)return;var vs=S.village;
+  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length){S.purity=100;S.blood[S.clan]=100;return;}
+  var last=[];try{last=JSON.parse(localStorage.getItem('shindaiHalf')||'[]');}catch(e){}var F=L.filter(function(c){return last.indexOf(c.id)<0;}); // not the same clan again and again: the last six lives count
+  var both=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&f.canon;}),own=both.map(function(f){return (CHAR[f.charId]||{}).clan;}).filter(function(c){return c&&c!==S.clan&&CLAN[c];})[0];
+  if(both.length===2&&!own){S.purity=100;S.blood[S.clan]=100;return;} // two real parents of one clan: no half blood
+  var o=own||pickA(F.length?F:L).id;if(!own)try{localStorage.setItem('shindaiHalf',JSON.stringify([o].concat(last).slice(0,Math.min(6,L.length-1))));}catch(e){}
+  var par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&(own?(CHAR[f.charId]||{}).clan===own:!f.canon);});if(!par.length)return;var f=pickA(par);
+  if(!own)f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
   S.blood[o]=Math.max(25,100-(S.blood[S.clan]||60));try{S.blood=normalizeBlood(S.blood);}catch(e){}var fm=CLAN[o].fam,el=fm&&fm.elig?R()<fm.elig.one:true;S.eligible=S.eligible||{};S.eligible[o]=el;
   try{var d=rollDestinyFor((function(b){var x={};x[o]=b[o];return x;})(S.blood),S.eligible);Object.keys(d).forEach(function(k){if(!S.destiny[k])S.destiny[k]=d[k];});}catch(e){}
   log('🩸 Your '+(f.id==='f_mother'?'mother':'father')+' is from the '+CLAN[o].name+' clan. You are a half-blood: you can learn both the '+cname(S.clan)+' and the '+CLAN[o].name+' skill trees.','kg');}
@@ -27706,7 +27715,7 @@ var CCHILD=(function(){
     return L[0]||null;}
   var _nl=newLife;newLife=function(o){
     var p=fits(o);pend=p;if(!p){shift(null);return _nl.apply(this,arguments);}
-    o=Object.assign({},o,{clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
+    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
     try{return _nl.call(this,o);}finally{pend=null;}};
   var _mf=makeFamily;makeFamily=function(){
     if(!pend)return _mf.apply(this,arguments);
@@ -28073,7 +28082,7 @@ It strikes six. It strikes seven. It strikes eight. Mrs. Okubo’s asleep in the
 > Climb on the chair and look out of the window => There’s a light over the hills, where there isn’t a street. It’s red. It’s a very pretty red, and it’s getting bigger. -> end ; keep:window10 ; log:The tenth of October. I laid the table for four.`}
 ];
 window.CC_MK=eps;
-CCHILD.couple('minato_kushina',{title:'Minato and Kushina',icon:'⚡',village:KON,clan:'clan_namikaze',clans:['clan_uzumaki'],blood:{clan_namikaze:50,clan_uzumaki:50},by:[55,59],chance:0,
+CCHILD.couple('minato_kushina',{title:'Minato and Kushina',icon:'⚡',village:KON,clan:'clan_namikaze',clans:['clan_uzumaki'],blood:{clan_namikaze:50,clan_uzumaki:50},by:[55,59],chance:0.5,
   blurb:'A legendary father who is never home on time, and a loud, warm mother with a secret. You are born in Konoha as a Namikaze, with Uzumaki blood, a few years before your little brother Naruto. You may take after either of them. In this life your parents are four years older than history says. The night of the tenth of October is still coming.',
   year:function(y){return 'Year '+y+' · you are '+['zero','one','two','three','four','five','six','seven'][62-y]+' on the night of the Nine-Tails';},
   tl:{char_minato_namikaze:[34,62],char_kushina_uzumaki:[34,62]},father:{id:MI,rel:75},mother:{id:KU,rel:82},gifts:{speed:6,chakra_reserve:8},

@@ -1,3 +1,13 @@
+## v0.5.213 — A child of the house
+- ⚡ New when creating a life: “Your parents”. You can be the child of Minato and Kushina, born between year 55 and 59.
+- 📖 Ten chapters from the kitchen table to the grown-up years: a father who is never home on time, a loud and warm mother, a secret, and a little brother.
+- 🌙 The night of the Nine-Tails happens in your own house. You can save your parents, lose them, or take in the fox yourself. Then Naruto lives and grows up without it.
+- 👨‍👩‍👦 They are the real people: Minato and Kushina are your parents everywhere in the game, and Naruto is your brother, also when Pain comes.
+- 💔 It can go wrong. You can grow up as strangers.
+- 👪 Parents make sense now. Most people have ordinary parents. If they are people of the series, it's always the real couple (Kushina with Minato, Fugaku with Mikoto, Hashirama with Mito), and only their own children are your brothers and sisters.
+- 🧒 Nobody is sent to a front before the age of ten any more, whatever their rank.
+- 🩸 Half blood: the second clan is always there, and it's not the same one again and again.
+
 ## v0.5.212 — The one with the fox inside
 - 🦊 A whole new jinchūriki system, starting with the Nine-Tails. Tick “Born as a host” when creating a life, take it in on the night of the attack, or find your own way to it. There is a small chance that it happens without you choosing it.
 - 👁️ If you were chosen as a child, the game doesn't tell you. Watch how people look at you.
