@@ -143,5 +143,35 @@ book({},'almost');assert(C.active().m.wait>=30);finish();
 // the event closes the book, and one box waits for the autumn
 book({},'shoes');S.quests.resolved[BOOK+'-9']={status:'completed',year:69,age:24};finish();(g._QUESTS_API||g.quests).ensure(S);assert.equal(S.quests.resolved[BOOK+'-10'].endingId,'massacre');assert(!ready().includes('SHOES'),'not before autumn');
 S.age++;assert(ready().includes('AFT-UCH-SHOES'));playAll('AFT-UCH-SHOES');
+// 17. The night remembers Fugaku's book as well: "You're under arrest", said to the people he never managed to say it to.
+const FBOOK='canon-fugaku_uchiha',fbook=(o,...k)=>{life(o);S.quests=S.quests||{};(g._QUESTS_API||g.quests).ensure(S);(S.quests.stories??={})[FBOOK]=Object.fromEntries(k.map(x=>[x,true]));k.forEach(x=>W.setFlag('story.'+FBOOK+'.'+x,true));start();};
+{ // without the book none of it is there
+  life();start();assert(!C.active().f.hatch&&!logs(/well-polished|good evening to a policeman/));go('fan','show');go('fan','eat');assert(!offered('fan','statement'));go('cliff','sit');go('cliff','street');assert(!offered('cliff','arrest'));until(3);
+  for(const c of ['voice'])assert(!offered('homes',c));go('homes','drill');assert(!offered('homes','sparrow'));until(6);assert(!offered('house','eyes'));go('house','kneel');assert(!offered('house','arrest'));until(7);C.active().f.sasuke=1;assert(!offered('sasuke','order'));finish();assert(!/handcuffs/.test(text()));}
+// his own confession, kept for a year, is the clan's word; his failure does not close the other ways
+fbook({},'statement');go('fan','show');go('fan','eat');go('fan','statement');assert(C.active().f.letter&&C.active().m.wait>=50);go('office','kids');go('office','letter');go('word','both');assert.equal(past().end,'accord');
+fbook({},'statement');go('fan','show');go('fan','eat');go('fan','statement','lose');assert(!C.active().f.letter&&C.active().f.fu_father);finish();
+fbook({},'nearlypeace');assert(C.active().m.wait>=30&&logs(/good evening to a policeman/));finish();
+// Itachi has always known what was behind his father's back
+fbook({},'lightson');go('cliff','sit');go('cliff','street');{const m=C.active().m.safe;go('cliff','arrest');assert(C.active().f.delay&&C.active().f.know&&C.active().m.safe>=m+10);}until(6);assert(!logs(/first lamp goes out/));finish();
+fbook({},'lightson');go('cliff','sit');go('cliff','street');go('cliff','arrest','lose');assert(!C.active().f.delay);finish();
+// the voice empties a street, the boy from the roof finds the loose board, and you know the third lamp
+fbook({},'bellow','sparrow','hatch');assert(C.active().f.hatch&&logs(/well-polished/));until(3);{const m=C.active().m.safe;go('homes','voice');assert(C.active().m.safe>=m+34);go('homes','sparrow');assert(C.active().f.open);}finish();assert.equal(past().end,'refuge');
+fbook({clan:'nara'},'hatch');until(3);go('homes','drill');go('homes','hatch');finish();
+// he has never resisted an arrest
+for(const [k,dead2] of [[['warmcuffs'],0],[['warmcuffs','rightcharge'],0],[['suspect','lightson'],1]]){fbook({},...k,'blackwheel');S.npc[FU]={met:1,rel:60};until(6);go('house','eyes');assert(C.active().f.fu_father);
+  assert(odds('house','arrest')>odds('house','go')+0.1,'he listens to his own language');go('house','arrest',dead2?'lose':'win');finish();assert.equal(dead(FU),!!dead2);assert.equal(dead(MI),!!dead2);
+  assert.equal(/still warm/.test(text()),!!dead2);assert.equal(/arrested twice/.test(text()),!dead2);}
+fbook({},'warmcuffs','rightcharge');S.npc[FU]={met:1,rel:60};until(6);go('house','kneel');assert.equal(ev("CRISIS.defs.massacre.routes.find(r=>r.id==='house').stages[1].ch.find(c=>c.id==='arrest').dc()"),22);finish();
+fbook({},'warmcuffs');W.setStatus(IT,'missing',{until:75});finish();assert(!/still warm/.test(text()),'no step on the porch, no handcuffs');
+// Sasuke has been waiting for that sentence all his life
+fbook({rep:0,rank:'chunin'},'wanted');until(7);go('sasuke','order');assert(C.active().f.sa_spared);finish();assert(flag('sasuke_spared')&&/Cell Four/.test(text()));
+assert(!ready().includes('CHARGES'),'not in the same year');S.age++;assert(ready().includes('AFT-UCH-CHARGES'));playAll('AFT-UCH-CHARGES');
+fbook({},'wanted');W.setStatus(FU,'missing',{until:75});until(7);C.active().f.sasuke=1;assert(!offered('sasuke','order'),'not in the name of a man who is not there');finish();
+// both books at once: neither hides the other, and one event closes both
+life();S.quests=S.quests||{};(g._QUESTS_API||g.quests).ensure(S);S.quests.stories={[BOOK]:{word:true,laugh:true,tap:true,shoes:true},[FBOOK]:{lightson:true,statement:true,wanted:true,warmcuffs:true}};S.quests.resolved[BOOK+'-9']={status:'completed',year:69,age:24};S.quests.resolved[FBOOK+'-8']={status:'completed',year:68,age:23};start();
+go('fan','show');go('fan','eat');for(const c of ['thief','statement'])assert(offered('fan',c).ok,c);go('cliff','sit');go('cliff','street');for(const c of ['saved','arrest'])assert(offered('cliff',c).ok,c);until(7);for(const c of ['tap','order'])assert(offered('sasuke',c).ok,c);finish();
+(g._QUESTS_API||g.quests).ensure(S);for(const b of [BOOK,FBOOK])assert.equal(S.quests.resolved[b+'-10'].status,'completed',b);
+fbook({},'lightson','statement');go('fan','show');go('fan','eat');go('fan','statement');go('office','kids');go('office','letter');go('word','both');assert(/furious/i.test(text()));
 {const w=WALK('massacre',o=>life(o),['nara','uchiha'],['konoha'],300,deeds);assert.deepEqual(w.never,[],'every choice can really be reached');for(const e of ['massacre','refuge'])assert(w.ends.includes(e),e);}
 console.log('Year 70 passed: roles, availability, peace, single rescues, refuge, blame, replay and '+count()+' random nights.');

@@ -73,6 +73,8 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert(!api.accept(k+'-'+i,s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start('kannabi'));assert(ctx.CRISIS.past('kannabi'));
   }
   if(k==='canon-minato_namikaze'&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
+  if(k==='canon-fugaku_uchiha'&&i===5){ // the morning after the fox: the night itself comes first, however it ends for this life
+    assert(!api.accept(k+'-5',s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start('kyuubi'));s.crisis.past.kyuubi.end='fourth';}
   const id=k+'-'+i,gate=api.accept(id,s);
   if(a.eventId&&i===(a.eventStep||a.chapters.length)){ // told by the event itself, which also closes the book
     assert(!gate.ok);assert.match(gate.reason,/^This chapter is the event of year/);
@@ -189,7 +191,6 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
     assert.equal(s.learned.sg_ftg_mark,1);
     assert.equal(s.learned.sg_ftg_core,1);
   }
-  if(id==='canon-fugaku_uchiha-10')assert.equal(s.arc.f.uchihaSafe,1);
   const loaded=JSON.parse(JSON.stringify(s)),credits=loaded.qCredits;
   assert(!api.accept(id,loaded).ok,id+' should not repeat');
   assert.equal(loaded.qCredits,credits);

@@ -1,3 +1,8 @@
+## v0.5.206 — On what charge?
+- 🚓 Fugaku's story is completely new. A young policeman arrests people for "obstructing a snowfall", because it's warm in the cells. It takes the others a long time to understand him, and it takes him even longer.
+- 🧥 It ends in the night of the Uchiha (Year 70), which now remembers him and Mikoto as well. There's a hard way to peace before that.
+- 📖 If you are born too late for his first chapters, you simply step in later.
+
 ## v0.5.205 — An honest no
 - 🫘 Shisui's story is completely new. A boy who can start but can't stop lands in a barrel of mackerel. With one look he could make anybody want anything, so he collects honest "no"s, as beans in a jar.
 - 🌙 It ends in a new event (Year 69), the night above the Naka. Danzō's men are hunting him, and he thinks that there's no way out any more. Everybody who likes him can help him not to be alone that night. There are five endings.

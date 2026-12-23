@@ -60,10 +60,11 @@ async function checkJournal(){
   assert.match(box.innerHTML,/data-qstart="canon-itachi_uchiha-3"/);
   box.controls['data-arc='].onclick();
   box.controls['data-arc=canon-fugaku_uchiha'].onclick();
-  s.npc.char_fugaku_uchiha={met:true,rel:25};
-  assert.match(box.innerHTML,/Requires the Uchiha clan/);
-  assert.match(api.accept('canon-fugaku_uchiha-1',s).reason,/Uchiha clan/);
-  assert(!/data-qstart="canon-fugaku_uchiha-1"/.test(box.innerHTML));
+  // Another open book, for every clan: in year 65 five chapters are over, and the sixth can be the first meeting.
+  assert(!/Requires the Uchiha clan/.test(box.innerHTML));
+  assert.equal((box.innerHTML.match(/This page is missing/g)||[]).length,5);
+  assert(!/data-qstart="canon-fugaku_uchiha-[157]"/.test(box.innerHTML));
+  assert.match(box.innerHTML,/data-qstart="canon-fugaku_uchiha-6"/);
   box.controls['data-qtab=available'].onclick();
   s.npc.char_itachi_uchiha={met:true,rel:25};
   box.controls['data-qtab=available'].onclick();
