@@ -622,6 +622,7 @@
   function arcEntryReason(def,s,act){
     const gate=arcEntry[def.arcId];
     if(def.step!==1||!gate||act||s.quests.pausedBattles?.[def.id])return '';
+    if(gate.chapters.some(id=>F()?.broken(id.replace(/-\d+$/,''),s)))return ''; // that book will never get there; this one mustn't wait for it
     return gate.chapters.some(id=>s.quests.resolved[id]?.status==='completed')?'':gate.reason;
   }
 

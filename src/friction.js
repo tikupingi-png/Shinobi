@@ -37,7 +37,7 @@
     add('kin',n.family||s.partner?.charId===b.id&&s.partner.alive!==false);add('team',n.teammate||n.classmate);
     add('killer',Object.keys(s.killed||{}).length>=3);add('blood',!!slain(b.id,s));
     add('admired',(s.rep||0)>=60);add('shady',(s.rep||0)<0);add('head',!!s.posts?.includes?.('clan_head'));
-    add('prodigy',age<=15&&(RANK_IDX[s.rank]??0)>=3);
+    add('prodigy',age<=15&&(RANK_IDX[s.rank]??0)>=4||age<=11&&RANK_IDX[s.rank]===3);
     const pr=Object.values(L.promises||{});add('oathbreaker',pr.some(p=>p?.state==='broken'));add('trueword',pr.filter(p=>p?.state==='kept').length>1&&!pr.some(p=>p?.state==='broken'));
     // whom they talk to: somebody close to them has broken with you, or stands by you
     const near=new Set([...loved(b.id),...Object.values(b.rules.cast||{})]);
@@ -161,10 +161,11 @@
     if(c.broken)return reason(d.arcId,s);
     return '';
   }
+  const gone=(b,s)=>!!(Q().actorInfo(b.id,s).dead||['missing','dead'].includes(window.WLEDGER?.actorStatus(b.id,s,year(s))?.state));
   function reason(k,s){
     const c=peek(k,s),b=books[k],f=b.fr;if(!c.broken)return '';
     const why=c.broken.cause==='blood'?b.name+' knows whose blood is on your hands. There’s nothing left to say.':c.broken.cause==='never'?f.gone.never:f.gone.sore;
-    const dead=Q().actorInfo(b.id,s).dead;
+    const dead=gone(b,s);
     return 'Broken off in year '+c.broken.y+'. '+why+(c.rival||dead?'':mendable(k,s)?' Perhaps it can be mended, in time.':b.fr.rival&&c.broken.cause!=='blood'?' You’ll run into each other again.':'');
   }
   const broken=(k,s)=>!!peek(k,s).broken,due=(k,s)=>!!peek(k,s).due,mended=(k,s)=>!!peek(k,s).mended;
@@ -172,7 +173,7 @@
     if(!s?.quests?.friction)return;
     for(const k of Object.keys(s.quests.friction)){
       const c=s.quests.friction[k],b=books[k];if(!b)continue;
-      if(c.due&&Q().actorInfo(b.id,s).dead){c.broken={y:year(s),cause:c.due.cause,step:c.at||0,how:'unsaid'};delete c.due;for(const x of ['break','mend','rival'])delete s.quests.active['AFT-FRI-'+k.slice(6)+'-'+x];}
+      if(c.due&&gone(b,s)){c.broken={y:year(s),cause:c.due.cause,step:c.at||0,how:'unsaid'};delete c.due;for(const x of ['break','mend','rival'])delete s.quests.active['AFT-FRI-'+k.slice(6)+'-'+x];}
     }
   }
   function scenes(b){ // the extra scenes of a book, as written chapters without a number

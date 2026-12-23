@@ -716,7 +716,7 @@
         "id": "doctor_3",
         "label": "Don’t say anything. Let him.",
         "passText": "The first buckle’s open. Renzō has stopped smiling. Then a small voice says, from behind the glass: “Please don’t. He’s the only one who knows how to make it stop hurting.”\n\nHanzō does the buckle up again. He’s looking at you. He knows that he’d have done it. He knows that you’d have let him. Neither of you ever mentions it.",
-        "bond": -6,
+        "bond": -5,
         "nextScene": "wait",
         "keep": [
          "letstrap"
@@ -2378,7 +2378,7 @@
     }
    },
    "friction": {
-    "never": 0.12,
+    "never": 0.175,
     "at": 4,
     "traits": [
      {

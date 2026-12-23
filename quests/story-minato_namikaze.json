@@ -3817,7 +3817,7 @@
           "char_obito_uchiha",
           "char_jiraiya"
         ],
-        "never": 0.09,
+        "never": 0.145,
         "at": 5,
         "traits": [
           {
@@ -3879,7 +3879,8 @@
           [
             "onlyhair",
             5,
-            "“Kushina says hello,” says Minato, and then, “no. She doesn’t. She heard what you said about the hair.”"
+            "“Kushina says hello,” says Minato, and then, “no. She doesn’t. She heard what you said about the hair.”",
+            "kushina"
           ],
           [
             "soldanswer",

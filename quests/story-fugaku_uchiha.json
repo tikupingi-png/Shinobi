@@ -3223,7 +3223,7 @@
     "loved": [
      "char_mikoto_uchiha"
     ],
-    "never": 0.12,
+    "never": 0.175,
     "at": 4,
     "traits": [
      {
@@ -3312,6 +3312,11 @@
       "onlyfooling",
       9,
       "There’s a chicken feather stuck to his cap. He’s put it there himself. “It was a crime,” says Fugaku. “I looked it up afterwards. You’d told me that it was a game.”"
+     ],
+     [
+      "saidbarrel",
+      8,
+      "“You told them about the barrel,” says Fugaku. “It was the truth. I’d have had to do the same.” He’s scrubbing at a brine stain on the floor that hasn’t been there for months."
      ],
      [
       "dictated",
