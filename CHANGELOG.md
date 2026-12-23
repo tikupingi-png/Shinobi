@@ -1,3 +1,10 @@
+## v0.5.201 — Two bowls
+- 🍲 The night of the signing (Year 32) can now be played from Kumo as well, as an event of its own. Guard the Raikage, find out why his chair is afraid of two bowls of soup, go down to Kinkaku and Ginkaku in the cellar: go along with them, go along as a spy, or say no to their faces.
+- 🌲 Whoever goes along ends up standing opposite Tobirama in the wood. That is never forgotten, neither by the village nor by you.
+- 🥄 Kitchen helpers and students can change more that night than the generals.
+- 🍑 Three evenings with the brothers in the years before, and five short stories afterwards.
+- ⚡ If the Second Raikage survives the night, on either side, he now really stays in office.
+
 ## v0.5.200 — Two nights that remember
 - 🦊 Minato's tenth chapter is now the night of the Nine-Tails itself. The night remembers what you two have lived through: whether he told you where the chamber is, two taps that mean "wait", and a tune that is missing its last note.
 - 📖 Kakashi's tenth chapter is now Pain's attack. He remembers who was late, and his dogs may come to you too.
