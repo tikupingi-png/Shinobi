@@ -243,7 +243,7 @@ var CRISIS=(function(){
     queueModal({title:e.r.i+' '+e.r.t,tag:e.r.place+(e.travel?' · the road costs 1 moment':''),html:whoHTML(call(st.who,X)),text:(lead?lead+'\n\n':'')+call(st.x,X),choices:ch});}
 
   /* ---- world chronicle: what the world remembers, beside the personal life log ---- */
-  var CHRON={crisis:'⛩️',death:'🕯️',canon_death_averted:'✨',war_massacre:'🔥',territory_claim:'🗺️',defection:'🩸',amnesty:'🕊️',treaty:'📜',leadership:'🏛️'};
+  var CHRON={crisis:'⛩️',death:'🕯️',canon_death_averted:'✨',war_massacre:'🔥',territory_claim:'🗺️',defection:'🩸',amnesty:'🕊️',treaty:'📜',leadership:'🏛️',worldchange:'🌍'};
   function chronicle(){
     var L=WLEDGER.eventsFor({}).filter(function(e){return CHRON[e.type]&&e.summary;}).slice().sort(function(a,b){return b.year-a.year||b.seq-a.seq;}).slice(0,120),y=null;
     var h=L.map(function(e){var hd=e.year!==y?'<h3>Year '+esc(e.year)+'</h3>':'';y=e.year;return hd+'<div class="card">'+CHRON[e.type]+' '+esc(e.summary)+'</div>';}).join('');

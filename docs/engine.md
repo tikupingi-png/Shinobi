@@ -1,0 +1,474 @@
+# The engine: how to add content
+
+Everything new is data. You register it, the engine checks it, the yearly planner brings it, heirs inherit it. You never touch the engine for it.
+Every `js` block below is registered and checked by `tools/smoke-engine.js`, so it works as it stands. A whole small clan in under 60 lines: `tools/engine-example.js`.
+
+1 Where it goes · 2 A scene · 3 Conditions · 4 Effects · 5 People, roles, reasons · 6 Deeds and rumours · 7 When a scene comes · 8 The kinds · 9 Building blocks · 10 Heirs · 11 New words and kinds · 12 Tools · 13 Before you hand it in
+
+## 1. Where it goes
+
+1. Write `src/NAME.js` with `ENGINE.pack('NAME', {kind: {id: data}})`, or `ENGINE.define(kind, id, data)` for a single entry.
+2. Put `"NAME"` after `"engine-inspect"` in `tools/bundle.py`, and `/*__NAME__*/` after `/*__ENGINE-INSPECT__*/` in `src/game.js`.
+3. `bash tools/build.sh`, then `node tools/engine-play.js`: it checks everything, plays every scene hundreds of times and lives whole lives. Mistakes name the entry, the scene, the line and the reason.
+4. Open the game with `?debug=1`: all content, why each scene comes or doesn't, a look inside, the time line, swallowed errors.
+
+In the game a broken entry is left out, and so is everything that points at it. The life goes on. Content may be added or taken away while lives are running.
+
+**Names.** An id has small letters, digits and `_`. Names are written short: `uchiha`, `kakashi_hatake`, `sharingan`, `konoha`. The engine adds `clan_`, `char_`, `kg_`, `village_`. Entries may point at each other in any order. Nothing that exists already can be defined again.
+
+**Years** are the game's own: they come from `TL`, `CANON_EV`, `WARS` in `src/game.js` and from `src/eras.js`. Look them up, never guess.
+
+## 2. A scene
+
+```js
+ENGINE.define('story', 'kite', {
+  title: 'The Kite', when: 'village.konoha', w: {M: 'mate'},
+  chapters: [
+    {id: 'roof', t: 'On the Academy Roof', i: '🪁', a: [7, 11], d: 'It is stuck. So is {M}.', p: 'Up high', b: `
+# roof @M
+// the kite is the same one as in the second chapter
+{^M} is up on the roof, and so is the kite. “I’ve got it!” {M.he} shouts. “I can’t get down!”
+?M.close| You’d know that shout anywhere.
+> Climb up => You get there. Now you’re both up. -> both ; bond:M+4
+> ?stat.speed.20| Run up the wall => Three steps, and gravity remembers you. -> both / lawn ; test:speed|25
+>* Fetch a ladder => There is no ladder. There has never been a ladder. -> roof
+# both
+You sit there until the sun goes down. It’s [M.close:the best evening of the year|not bad at all].
+> Jump together => One, two. {^M} jumps on two. -> end ; keep:jumped ; log:You jumped off the Academy roof with {M}.
+# lawn
+The grass is softer than it looks. Not by much.
+> Wave at the roof -> end ; hp-5 ; log:You fell off the Academy.`},
+    {id: 'years', t: 'The Same Roof', a: [14, 60], gap: 3, d: 'Somebody left a kite up there.', b: `
+# roof @M
+[jumped:“On three this time,” says {M}.|“You never came up,” says {M}.]
+> Climb up => It’s lower than you remember. -> end ; bond:M+5 ; line:roof={S} and {M} have a roof of their own.`}]});
+```
+
+**Script (`b`)**. The scripts of the episodes are written the same way.
+
+| line | meaning |
+|---|---|
+| `# name @SLOT` | a scene begins; `@SLOT` shows this person's face. The first one is the start |
+| `text` | a paragraph |
+| `?cond\| text` | a paragraph that is only there when the condition holds |
+| `> label => reaction -> next ; effect ; effect` | a choice. `next` is a scene, or `end`. The reaction may be left out |
+| `> label => reaction` | without `->` it goes on with the next scene below |
+| `> ?cond\| label …` | a choice that is only there when the condition holds. One choice must always be there |
+| `>* label …` | a choice that is gone once you have taken it |
+| `-> won / lost ; test:speed\|30` | a try. Stat 30 is an even chance. The button says how likely it is |
+| `-> won / lost ; fight:Name` | a real fight. `fight:Name\|spar` for a friendly one, `fight:Name\|\|B` for a rank |
+| `; ?cond? effect` `; ?0.3? effect` | an effect with a condition, or with a chance |
+| `+ part M` | a reusable part stands here (section 9) |
+| `// words` | a note for yourself |
+
+**Text**
+
+| write | get |
+|---|---|
+| `{S}` `{V}` `{clan}` `{age}` `{nature}` | you, your village, your clan, your age, your nature |
+| `{kid}` `{son}` `{bro}` `{kagename}` | boy/girl, son/daughter, brother/sister, today's Kage |
+| `{M}` `{M.n}` | “your friend Ren”, just “Ren” |
+| `{M.he}` `{M.him}` `{M.his}` `{M.hers}` `{M.himself}` `{M.son}` `{M.bro}` `{M.boy}` `{M.call}` | words for this person |
+| `{M~greet}` | a line in this person's own voice (list: `EPISODE.VOICE`) |
+| `{^M}` | with a capital. Needed at the start of a sentence |
+| `[cond:this\|that]` `[a:x\|b:y\|z]` | one of them |
+| `[seq:one\|two\|three]` | a step further each time you come here; stays with the last |
+| `[cycle:one\|two]` `[mix:one\|two\|three]` | round and round; shuffled, and none twice before all were there |
+| `{q:word}` `{ago:flag}` | something said earlier (`q:word=…`), how long ago a flag was set |
+| `{line:key}` `{lineby:key}` | what the family remembers, and whose memory it is |
+| `{who:kakashi_hatake}` `{parent}` | how you speak of a person, your father's or mother's first name |
+| `{why:M}` `{nameof:saver}` | the strongest reason M has about you, the name of somebody with a name (section 5) |
+| `{deed:me.saved.M}` `{since:…}` `{reason:…}` `{rumour}` | history as a sentence, how long ago, why, what people say about you (section 6) |
+
+**Fields of a scene**
+
+| field | meaning |
+|---|---|
+| `id` `t` `i` `d` `p` `b` | name, title, icon, one line for the card, the place, the script |
+| `a` `yr` | from and to: your age, the year |
+| `when` | condition |
+| `w` | who is in it: `{M: 'mate'}` (section 5) |
+| `ages` | how old they have to be: `{M: [6, 12]}` |
+| `chance` | share per year, 0 to 1 |
+| `gap` | story: years after the chapter before |
+| `again` | may come again after so many years (otherwise once in a life) |
+| `asks` | how often the card is offered before it goes for good (3) |
+| `pr` `weight` | more weight against other scenes: a number, and a list that depends on the life, `[['hurt', 20], ['war', 'x0.5']]` |
+| `mood` | `hard` or `soft`: the storyteller decides when it is time for it (section 7) |
+| `big` | counts as the big thing of its year. Stories, trials and awakenings do |
+| `now` | big, but too urgent to wait for a quiet year |
+| `call` | comes only when another scene calls it with `soon:` |
+| `auto` | effects for lives nobody watches |
+| `miss` | effects when you let it go by |
+
+## 3. Conditions
+
+`&` and, `/` or, `!` not. No brackets: `a&b/c` is (a and b) or c. Numbers below zero get an `m`: `year.m10`.
+
+| condition | true when |
+|---|---|
+| `age.13` `age.13.17` `year.60` `year.60.62` | from, or from and to |
+| `village.konoha` `clan.uchiha` `blood.uchiha` `blood.uchiha.50` | where you live, your clan, blood share in percent (20) |
+| `kg.sharingan` `kg.sharingan.2` | bloodline is awake, at least at this stage (0 is the first) |
+| `rank.chunin` `level.20` `stat.speed.40` `money.500` `rep.50` `standing.60` | at least. Ranks: see `RANK_IDX` |
+| `bond.kakashi_hatake.40` `met.kakashi_hatake` `kin.kakashi_hatake` | bond, you know them, they are family |
+| `alive.x` `here.x` `dead.x` | alive; alive, free and well; dead |
+| `knows.TECH` `path.ID` `path.ID.2` | a technique, steps taken on a path |
+| `trial.ID` `trial.ID.fail` `price.ID` `price.ID.2` | passed or failed, being paid, how far |
+| `world.ID` `world.ID.10` | the world has changed like this, for so many years |
+| `played.STORY.SCENE` `saw.both` `saw.SCENE.both` | a scene was played; you have been in this part of a script of this entry, in any life-year |
+| `jumped` `kite.jumped` | flag of this story, flag of another story |
+| `memory.KEY` `knew.kakashi_hatake` | the family remembers it, this person knew your parent |
+| `did.me.saved.M` `aware.M.me.robbed.any` `rumour` `lost.saver` | history (section 6), a name whose person is dead |
+| `event.kyuubi` `event.kyuubi.ENDING` `fact.a.b` | historical event lived through, fact in the world ledger |
+| `kids.2` `gen.2` `partner` `head` `host` `host.kurama` `hurt` | living children, generation, partner, clan head, carrying a beast, injured |
+| `tense.60` | tension from 60 up (section 7) |
+| `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
+| `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
+
+Wherever a person of the series can stand in a condition or an effect, a slot (`M`) or a name (`father`, `saver`) can stand, too: `alive.father`, `rel:saver+5`.
+
+## 4. Effects
+
+| effect | does |
+|---|---|
+| `bond:M+5` `mem:M=text` | bond with somebody in the scene, what they remember |
+| `because:M=REASON` `forgive:M=REASON` | a reason to like or hate you, and taking it back (section 5) |
+| `rel:kakashi_hatake+5` `trust:kakashi_hatake+5` `tell:kakashi_hatake=text` | bond, trust, memory of people who need not be in the scene |
+| `deed:me saved M=why` `secret:me robbed M=why` `spread:robbed` | history, history nobody saw, and letting it out (section 6) |
+| `as:M=saver` | from now on this person can be called `saver` everywhere |
+| `happy+5` `trauma+5` `heal+5` `hp-10` `wound:burned hands\|2\|15` | mood, a scar on the mind, healing one, health, injury (what, years, health) |
+| `xp+30` `ryo-200` `rep+3` `standing+5` `stat:speed+2` `nature:fire` | experience, money, reputation, clan standing, a stat, a nature |
+| `learn:TECH` `awaken:BLOOD` `master:BLOOD+10` `step:PATH` | technique, bloodline, its mastery, next step of a path |
+| `price:ID` `ease:ID+3` `cure:ID` | begin to pay, push the next step back by years, end it |
+| `trial:pass` `trial:fail` | inside a trial |
+| `world:ID` `fact:a.b` | change the world, set a fact in the ledger |
+| `rank:chunin` `post:clan_head` `title:Kite King` | promotion, lead your clan, title |
+| `kill:x=cause` `save:x=why` `away:x=missing\|3\|why` | death, saved from the death that was written, `captive`, `missing` or `injured` for some years |
+| `keep:flag` `q:word=text` `log:text` `item:Name=text` `drop:Name` | flag, a saying, the line for the life's log, a thing to keep, lose it |
+| `line:key=text` | the family remembers it, for all heirs |
+| `soon:story\|kite\|years` | this scene comes first as soon as it can, with the same people |
+| `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
+| `act:NAME M` | an effect of your own (section 9) |
+| `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
+| `die:cause` | you die |
+
+A technique, a death, a rank or an awakening given twice does nothing the second time.
+
+## 5. People, roles, reasons
+
+**Who is in a scene** (`w`). A role: `parent` `mother` `father` `sib` `partner` `kid` `sensei` `mate` `friend` `foe` `lost`. A person: `kakashi_hatake`. A name somebody has got: `saver`. Or a description. `~mate`: if there is one, and then every text about M needs `[M:…]`. The dead, the captive and the missing are never cast. If somebody is gone in the middle of a scene, it ends quietly. If nobody fits, the scene doesn't come.
+
+**By description**: `{from, where, best, ages, maybe}`. `from`: `family` `known` `village` `clan` `anybody`, a role from above, or names. In `where` and `best` the candidate is `X`. The highest `best` wins; otherwise the closest to you. Describe it once as a `role`, and use it like any other:
+
+```js
+ENGINE.define('role', 'jealous_friend', {title: 'likes you and can’t stand it', from: 'known', where: 'X.peer&X.bond.20&X.rivalry.30', best: [['X.reason.stole_the_show', 30], ['X.loves', 20], ['X.trust.40', -15]]});
+```
+
+**Names that work everywhere** in these scripts: `me` `father` `mother` `partner` `sensei` `friend` `rival` `eldest` (your eldest child) `leader` (today's Kage of your village), every `role`, and every name given with `as:`. All but `me` may be nobody: write `[father:…]`.
+
+**Asking about somebody**: `M.bond.40` `M.trust.30` `M.respect.30` `M.loyalty.30` `M.fear.30` `M.rivalry.30` `M.resentment.30` `M.age.12` `M.age.12.20` `M.peer` (same age, nobody under 18 with somebody over) `M.clan.uchiha` `M.village.suna` `M.tier.A` `M.knows.TECH` `M.loves` `M.jealous` `M.reason.ID` `M.did.robbed` (to you) `M.owes` (you saved or helped).
+
+**Reasons**: a value that stays, or fades over `fade` years. It moves the real bond, so the whole game feels it. The same reason twice is only fresh again. `inherit`: the share your heirs find.
+
+```js
+ENGINE.pack('reasons', {reason: {
+  stole_the_show: {title: 'You stood where {X.he} wanted to stand', value: -12, fade: 6},
+  pulled_out: {title: 'You pulled {X.him} out of the river', value: 25, inherit: 0.5}}});
+```
+
+## 6. Deeds and rumours
+
+`deed:me saved M=the ice was thin` writes down who, what, to whom, when, where and why. Everybody in the scene knows it, then your village, then others: `fame` is the share per year that it travels on. `secret:` nobody saw it, but it may come out. When it reaches the village, `rep` counts, and people tell it as `rumour`. `reason`: what it means to the one it was done to.
+Who: `me` `forebear` (you in an earlier generation) `any`, a slot, a name, a person, a village. Deaths and historical events of the whole game are in there, too: `did.any.killed.father`, `did.me.lived_through`.
+Ready to use: `saved` `helped` `taught` `beat` `killed` `betrayed` `robbed` `lied_to` `forgave` `insulted`.
+
+```js
+ENGINE.define('deed', 'fished_out', {text: '{A} pulled {B} out of the river', rumour: '{A} jumped into the winter river after {B}, in full armour, they say. There was no armour', fame: 0.6, rep: 3, reason: 'pulled_out'});
+ENGINE.define('event', 'river', {title: 'The river', scenes: [
+  {id: 'ice', t: 'Thin Ice', a: [8, 60], w: {M: 'mate'}, chance: 0.3, mood: 'hard', d: 'It holds. It holds. It doesn’t.', b: `
+# ice
+{^M} goes through the ice without a sound.
+> Jump in => It’s so cold that you forget your name. You don’t forget {M.his}. -> end ; deed:me fished_out M=the ice was thin ; as:M=drowned ; later:2-6=soon:event|river|thanks ; log:You pulled {M} out of the river.
+> Run for a rope => You’re back in a minute. A long one. -> end ; bond:M+3 ; ?0.3? wound:frozen fingers|1|5`},
+  {id: 'thanks', t: 'About the River', call: true, w: {D: 'drowned'}, mood: 'soft', d: '{^D} has thought about it.', b: `
+# door
+{^D} stands in the door. “{deed:me.fished_out.D},” people say. {^since:me.fished_out.D}. [rumour:The version with the armour has reached {D.him}, too.]
+> Make tea => You don’t talk about it. That’s how you know. -> end ; bond:D+6
+> “{^reason:me.fished_out.D}.” => {^D} laughs, for the first time since. -> end ; bond:D+4 ; heal+3`}]});
+```
+
+## 7. When a scene comes
+
+One planner decides once a year. A scene has to fit (age, year, condition, people, chance); then the weightiest one gets the card on “This year”.
+One engine scene a year. After a big one, quiet years for big ones. No big scene in a year in which a historical event, a chapter with famous parents or a chapter with the beast is due. Nothing during a crisis, on the run, or while a battle waits.
+A card that nobody taps comes back until `asks` is used up. Everything random hangs on the life and the year: the same life makes the same choices, and loading again changes nothing. Leaving a scene and loading a save goes on where you were.
+
+**The storyteller** measures tension from 0 to 100: deaths, injuries, bad health, war, hard scenes push it up, and it falls by about a quarter a year. `mood: 'hard'` scenes wait while it is high, and prefer lives that are doing well. `mood: 'soft'` scenes come when it is high, and to lives that are struggling. Players set it in the menu:
+
+| | big scenes | hard scenes wait above | in the older systems |
+|---|---|---|---|
+| Calm | every 3 years | 45 | injuries 30 % milder, sudden deaths in the family rarer |
+| Classic | every 2 years | 75 | nothing changes |
+| Merciless | every year | 92 | injuries 30 % worse, sudden deaths likelier while things go well |
+
+## 8. The kinds
+
+### person
+Somebody new. Lives from `born` to `dies`; can be parent, teacher, opponent, and turns up in the village.
+
+```js
+ENGINE.define('person', 'riku_tanuma', {name: 'Riku Tanuma', sex: 'm', village: 'konoha', clan: 'tanuma', born: 18, dies: 81, tier: 'B',
+  role: 'Kite maker', text: 'Has been on every roof in Konoha. Has paid for most of them.', traits: ['patient'], techs: ['updraft'], hello: 'Mind the string.'});
+ENGINE.define('person', 'sayo_tanuma', {name: 'Sayo Tanuma', sex: 'f', village: 'konoha', clan: 'tanuma', born: 20, tier: 'A', role: 'Jōnin', text: 'Lands without a sound. Laughs without a break.'});
+```
+Also: `blood` (list of bloodlines).
+
+### clan
+A new clan gets a place in the creation screen, a tree and a surname. An entry for an existing clan can only add `events`: scenes for everybody in that clan.
+
+```js
+ENGINE.define('clan', 'tanuma', {name: 'Tanuma', jp: '田沼', villages: ['village_konoha', 'village_suna'], text: 'Kite makers. They know every wind by its first name.',
+  history: 'Their first kite carried a letter over a siege. The second one carried the postman.', mods: {speed: 4, strength: -2}, natures: {wind: 0.8, fire: 0.2}, rival: 'uchiha',
+  events: [{id: 'string', t: 'Four Hundred Metres of String', a: [6, 80], again: 9, chance: 0.2, d: 'It has to be untangled by tonight.', b: `
+# yard
+Four hundred metres of string, and a kitten that has already found it.
+> Start at the kitten => You find the end. It’s inside the kitten’s bed. -> end ; standing+2
+> Start at the other end => There is no other end. -> end ; happy+3`}]});
+```
+
+### bloodline
+Never awakens by itself: write an `awakening` for it. `bonus` in fights: `atk` `crit` `hp` `regen` as shares, `dodge` in points.
+
+```js
+ENGINE.define('bloodline', 'wind_ear', {name: 'Wind Ear', jp: '風耳', clan: 'tanuma', text: 'You hear a blade before it is drawn.', stages: ['A draught', 'A breeze', 'A storm'], bonus: {dodge: 6, crit: 0.04}});
+```
+
+### technique
+`use` is one of `attack` `wall` `bind` `illusion` `move` `sense` `heal`. Give it at least one of `power`, `shield`, `heal`, `status`, `buff`. `how: 'taught'` (default) means that somebody has to do `learn:` it; `how: 'tree'` puts it up for skill points. Without `clan` it is open to everybody.
+
+```js
+ENGINE.pack('tanuma techniques', {technique: {
+  updraft: {name: 'Updraft', rank: 'D', use: 'move', clan: 'tanuma', nature: 'wind', buff: {stat: 'speed', pct: 15, turns: 3}, cost: 10, text: 'One step up where there is no step.'},
+  tangle: {name: 'Tangle', rank: 'C', use: 'bind', clan: 'tanuma', power: 30, scale: 'speed', status: {is: 'bound', chance: 0.6, turns: 1}, wait: 3, text: 'Forty metres of string, and all of it round you.'},
+  lee: {name: 'In the Lee', rank: 'B', use: 'wall', clan: 'tanuma', blood: 'wind_ear', shield: 90, text: 'There is one spot in every storm where a candle burns.'},
+  tea: {name: 'Tea First', rank: 'D', use: 'heal', heal: 25, how: 'tree', text: 'Not really a jutsu. Works all the same.'}}});
+```
+`status.is`: bound slowed burning poisoned bleeding stagger confused paralysed.
+
+### path
+A row of big steps. A step is taken when you know everything in `learn`, or with `step:ID`, which teaches it (if `need` holds). Ask with `path.ID.n`.
+
+```js
+ENGINE.define('path', 'kites', {title: 'The Way of the Kite', icon: '🪁', clan: 'tanuma', text: 'Be where the wind already is.', steps: [
+  {t: 'Off the ground', x: 'You stand on air for the length of a breath.', learn: ['updraft']},
+  {t: 'On the string', x: 'Whatever you catch stays caught.', learn: ['tangle'], need: 'age.10'},
+  {t: 'In the storm', x: 'You hear where it is quiet.', learn: ['lee'], need: 'kg.wind_ear&rank.chunin'}]});
+```
+
+### story
+Chapters in order; `gap` years between them. `w` counts for all chapters. A chapter whose time is over goes by without you: later ones can ask for `miss1`, `miss2`. See section 2. Here a teacher who doesn't take everybody:
+
+```js
+ENGINE.define('story', 'tanuma_lesson', {title: 'Riku’s Roof', icon: '🪁', when: 'clan.tanuma', gap: 2, w: {R: 'riku_tanuma'}, chapters: [
+  {id: 'no', t: 'No', a: [6, 40], d: 'You ask Riku to teach you.', b: `
+# roof @R
+“No,” says {R}. He hasn’t turned round.
+> Ask why => “Because you came up the stairs.” -> end ; keep:stairs ; tell:riku_tanuma={S} came up the stairs.
+> Sit down next to him => He gives you the string to hold. That’s all, for four hours. -> end ; step:kites ; rel:riku_tanuma+5`},
+  {id: 'yes', t: 'By the Wall', a: [8, 50], d: 'This time not by the stairs.', b: `
+# roof @R
+[stairs:“That’s better,” says {R}. You’ve come up the outside.|“You again,” says {R}, and he moves over.]
+> Hold out your hand for the string => He gives you the other end. It has a sparrow on it, wondering how that happened. -> end ; learn:updraft ; learn:tangle`},
+  {id: 'storm', t: 'Weather', a: [12, 60], when: 'kg.wind_ear', d: 'Everybody goes inside. Riku goes up.', b: `
+# roof @R
+Rain from the side. {^R} lights a candle, looks at you and waits.
+> Find the quiet spot => You step half a pace to the left. The flame stands still. -> end ; learn:lee`}]});
+```
+
+### awakening
+Scenes in which the blood may stir. `luck` is decided once per life: whether it can happen at all. `who`: a condition for who has it in the blood (otherwise: anybody with a fifth of the clan's blood). At least one choice must do `awaken:`.
+
+```js
+ENGINE.define('awakening', 'wind_ear', {blood: 'wind_ear', luck: 0.8, title: 'The wind says something', scenes: [
+  {id: 'arrow', t: 'Before the Arrow', a: [9, 60], chance: 0.3, d: 'The forest is much too quiet.', b: `
+# path
+Somebody breathes in, forty metres away. You shouldn’t be able to hear that.
+> Drop => The arrow goes through the place where your hat was. -> end ; awaken:wind_ear ; ryo-20
+> Turn round and look => Nothing. Then an arrow. -> end ; wound:a graze on the arm|1|8`}]});
+```
+
+### price
+What a power costs, year after year. Begins by itself when you have `blood` or `tech`, or `when` holds; or with `price:ID`. `type`: `body` `hunt` `clan`. Steps come `after` years and only once. `scenes` come while you pay. `cure` is a condition that ends it.
+
+```js
+ENGINE.define('price', 'wind_ear', {title: 'Too Much Wind', type: 'body', blood: 'wind_ear', starts: 'You sleep badly when it blows.', cure: 'world.quiet_quarter', steps: [
+  {after: 3, x: 'You hear the neighbours. All of them.', fx: ['happy-3']},
+  {after: 8, x: 'A storm puts you to bed for a week.', fx: ['wound:a splitting head|1|10']}],
+  scenes: [{id: 'wool', t: 'Wool', a: [10, 90], d: 'Somebody has knitted you something.', b: `
+# hat
+It covers both ears. It’s orange. It helps.
+> Wear it => People look. You don’t hear what they say, and that’s the point. -> end ; ease:wind_ear+4
+> Keep it in your pocket => It helps a little there, too. -> end ; ease:wind_ear+1`}]});
+```
+
+### trial
+A big scene with `trial:pass` and `trial:fail`. Comes again after `again` years (2) until it is passed. `reward` is a list of effects.
+
+```js
+ENGINE.define('trial', 'tanuma_letter', {title: 'The Letter', clan: 'tanuma', when: 'age.12&path.kites.2', again: 3, reward: ['standing+10', 'title:Postman'], scenes: [
+  {t: 'The Letter', d: 'It has to get over the wall. You don’t.', b: `
+# wall
+A kite, a letter, and a guard who has been told about this.
+> Wait for the right wind => It comes at four in the morning. -> over / tree ; test:perception|25
+> Talk to the guard => He used to have a kite. -> over ; happy+3
+# over
+The string goes slack. On the other side somebody reads.
+> Wind it up => It takes the rest of the night, and you don’t mind. -> end ; trial:pass ; log:Your letter went over the wall.
+# tree
+The letter is in a tree. The guard reads it. He’s touched.
+> Ask for it back => He’d like to finish it first. -> end ; trial:fail`}]});
+```
+
+### family
+Born to two people who exist. `father` and `mother` must be alive and at least 18 in all `years`. Each chapter needs `yr`. `F` and `M` are the parents, more people in `cast` (they are there while they live, so write `[K:…]` or `?K|`). `chance`: share of ordinary births in this clan and time that turn out to be this one. The family stands in the creation screen by itself. For now only children; brothers, nephews and children taken in come with the Senju family.
+
+```js
+ENGINE.define('family', 'tanuma_roof', {title: 'Riku and Sayo', icon: '🪁', village: 'konoha', clan: 'tanuma', years: [44, 58], father: 'riku_tanuma', mother: 'sayo_tanuma', close: 75, chance: 0.1,
+  text: 'You grow up on a roof. There is a flat under it, but nobody is ever there.', gifts: {speed: 3}, cast: {K: 'kakashi_hatake'}, born: 'You were born in a storm. Your mother says that it stopped to look.', chapters: [
+  {id: 'fly', t: 'Your First Flight', a: [4, 10], yr: [48, 68], d: 'Dad says it’s safe. Mum says it isn’t. Both of them are holding the string.', b: `
+# roof @F
+You’re tied to the biggest kite in Konoha. Your father counts. Your mother holds his collar.
+?K| A boy with a mask is leaning on the chimney. He isn’t watching at all.
+> Jump => Four metres. For one breath you see the whole village. -> end ; bond:F+5 ; bond:M+3 ; log:You flew. Four metres.
+> Ask Mum to come, too => She ties herself on. Your father stops smiling. -> end ; bond:M+6 ; log:You flew with your mother.`}],
+  yearly: [{id: 'soup', t: 'Soup on the Roof', a: [5, 60], again: 5, d: 'Somebody has carried the pot up.', b: `
+# pot
+The soup has leaves in it. Nobody knows whether they belong there.
+> Eat them => They do. -> end ; happy+3
+> Ask => Now everybody is unsure. -> end ; happy+2`}]});
+```
+`siblings`: `[{id, close, born}]`, people who exist and are born into the family in their year. `blood`: shares per clan, otherwise all from `clan`.
+
+### beast
+A story for hosts of one of the nine. `order` are the chapters, `heir` those for somebody who inherits the beast, `fork` the chapter in which it can turn to war, `naming` the one in which it says its name. Kinds of scenes: `ch` chapter, `clue` and `find` (a child host isn't told), `world` a year as a host, `hunt`, `after` (it's gone), `pass`. More words in these scripts: the head of `src/beast.js`. The full model: `src/beast-kurama.js`.
+
+```js
+ENGINE.define('beast', 'matatabi', {order: ['c1', 'c2'], heir: ['c2'], fork: 'c2', naming: 'c2',
+  pow: ['', 'Scratches close by themselves.', 'Blue fire. It is polite, it asks first.', 'Two tails. You keep knocking things over.', 'Claws.', 'All of it.', 'A ball of blue light and no more hill.'],
+  place: {cold: 'A dark house. Two eyes on top of the cupboard.', warm: 'The same house. Somebody has lit the lamps.', war: 'A house with all doors shut.', partner: 'A house with one chair too many. It’s yours.'},
+  mood: {cold: 'It watches you. It has time.', warm: 'It sleeps with one eye open. The other one trusts you.', war: 'It doesn’t look at you.', partner: 'It pretends that this was its idea.'},
+  talk: {cold: ['“You may sit there,” it says. “Not there. There.”'], warm: ['It tells you about a mouse. It takes three hours. It’s a very good mouse.'], war: ['A door shuts.'], partner: ['“We,” it says, and it looks as surprised as you are.']},
+  warYear: ['Everything you touch this year is a little singed.'],
+  inner: {fall: {dark: ['Something warm lies down on your chest. It’s very heavy.'], cold: ['“My turn,” says the cat.'], warm: ['“Let me,” it says. “You’re tired.”'], war: ['It doesn’t ask.']},
+    argueY: {cold: ['“Good point,” it says, annoyed.']}, argueN: {cold: ['It washes a paw while you talk.']}, holdY: {cold: ['You hold the door shut with your back.']}, holdN: {cold: ['The door opens inwards. You had forgotten that.']},
+    deal: {cold: ['“One minute,” it says. “A cat’s minute.”']}, out: {cold: ['You open the door yourself.']},
+    callP: ['You think of {n}. The lamp goes on.'], callM: ['You think of {P}. The lamp goes on.'], callN: ['You think of a kitchen with the light on.'],
+    outBad: ['Outside something of yours is burning, blue.'], outGood: ['Outside you’re still standing.'],
+    back: {dark: 'You wake up with soot on your hands.', cold: '“Next time,” it says and jumps off the cupboard.', warm: 'It makes room for you.', war: 'You push it back, one door at a time.'},
+    cost: {dark: 'Your arms hurt, and you don’t know why.', cold: 'It lets go. Its claws do so last.', warm: '“Sorry,” it says. It means it.', war: 'You get out with half your skin.'},
+    lost: {dark: 'You wake up in a black circle.', cold: 'You wake up. It purrs.', warm: 'You wake up. It has turned to the wall.', war: 'You wake up, and nobody comes near you.'}},
+  scenes: [
+    {id: 'f1', kind: 'find', t: 'The Lamp', i: '🕯️', a: [6, 90], d: 'It burns blue when you hold it.', b: `
+# lamp
+Your mother puts the lamp down very carefully. “We wanted to tell you when you were older,” she says.
+> Ask what is in you => “A cat,” she says. “A big one.” -> end ; know:lamp ; log:You learned what you carry.`},
+    {id: 'c1', kind: 'ch', t: 'On Top of the Cupboard', i: '🐈', a: [7, 90], pw: 1, d: 'Two eyes, one green and one yellow.', b: `
+# house
+{^B} looks down at you. “You’re small,” it says. “The one before was taller.”
+> Say hello => It blinks, slowly. Cats mean something by that. -> end ; tr+5 ; log:You said hello to {B}.`},
+    {id: 'c2', kind: 'ch', t: 'What It’s Called', i: '🐈', a: [12, 90], pw: 2, d: 'It has come down.', b: `
+# house
+It’s sitting on the floor. That has never happened before.
+> Ask for its name => It tells you. Nobody has asked for eighty years. -> end ; name ; tr+15 ; log:You know its name.
+> Pull the chain tighter => It climbs back up. -> end ; ch+10 ; log:You pulled the chain.`}]});
+```
+
+### worldchange
+A lasting fact with consequences years later. Happens with `world:ID`, or by itself as soon as `if` holds. `replaces` silences an event of the calendar (`y` the year, `k` its key in `CANON_EV`) and may tell something else instead. `cancels` calls off historical events (ids in `CRISIS.defs`). `later`: each consequence is decided once. `after` years, `until` how long it waits for `when`, `chance`; it can bring a line `x`, effects `fx` or a whole `scene`. It goes on for your heirs.
+
+```js
+ENGINE.define('worldchange', 'quiet_quarter', {title: 'The Quiet Quarter', text: 'One quarter of Konoha has no bells, no dogs and no brass band. {S} asked for it, very quietly.', if: 'price.wind_ear.2&standing.70',
+  fx: ['rep+3', 'line:quiet={S} gave Konoha a quarter where you can hear the wind.'], cancels: [], later: [
+  {id: 'rent', after: 4, x: 'The Quiet Quarter is so popular that it has become rather loud.', fx: ['ryo+300']},
+  {id: 'raid', after: 12, until: 40, when: 'village.konoha', chance: 0.7, x: 'Somebody in the Quiet Quarter heard them coming. Nobody was hurt.', fx: ['rep+5']},
+  {id: 'child', after: 25, scene: {t: 'The Girl Who Whispers', d: 'She was born in the Quiet Quarter.', b: `
+# lane
+“Are you the one with the wind?” she whispers. She has never spoken any louder.
+> Teach her to shout => It takes all afternoon. The whole quarter complains. -> end ; happy+6
+> Whisper back => You two have a long talk that nobody else ever hears about. -> end ; happy+4`}}]});
+```
+
+### event
+Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.
+
+## 9. Building blocks
+
+`rule`: a condition with a name. `act`: effects with a name. `part`: lines of script with a name. `$1` `$2` are what you hand over: `rule` after dots, `act` and `part` after spaces.
+
+```js
+ENGINE.pack('blocks', {
+  rule: {respected: {if: 'rep.40/rank.jonin/head', say: 'being respected'}, old_friend: {if: '$1.bond.60&$1.age.18&age.18'}},
+  act: {thank: {fx: ['bond:$1+5', '?respected? rep+1', 'mem:$1={S} said thank you, and it sounded real.']}},
+  part: {weather: {b: `
+[mix:It’s raining.|The wind is up to something.|The sun is out, and nobody trusts it.]
+> Talk about the weather => {^$1} looks at the sky, then at you. “Yes,” says {$1}. “Weather.” -> end ; happy+1`}},
+  event: {bench: {title: 'On the bench', scenes: [{t: 'The Bench', w: {M: 'mate'}, a: [10, 90], again: 4, chance: 0.3, mood: 'soft', weight: [['hurt', 20], ['old_friend.M', 'x1.5']], d: 'There is room for two.', b: `
+# bench @M
+{^M} moves over. [seq:The bench creaks.|The bench creaks, as always.|You both know which end creaks.]
+> Say thank you => It was overdue. -> end ; act:thank M
++ weather M`}]}}});
+```
+
+## 10. Heirs
+
+`line:key=text`, changes of the world and deeds go on for ever: the parent of today is `forebear` tomorrow (`did.forebear.robbed.any`), and the village still talks. Whoever remembered your parent (`mem:`, `tell:`) can be asked for with `knew.PERSON`. Reasons with `inherit` pass on, and names given with `as:` if they belong to a person of the series.
+
+```js
+ENGINE.define('story', 'kite_heir', {title: 'The Old String', when: 'gen.2&memory.quiet', w: {R: 'riku_tanuma'}, chapters: [
+  {id: 'string', t: 'The Old String', a: [8, 30], d: 'Riku has kept something for you.', b: `
+# roof @R
+[knew.riku_tanuma:“You’ve got {lineby:quiet}’s ears,” says {R}.|“I knew your people,” says {R}.] “Do you know what they say about them? {line:quiet}”
+> Take the string => It still smells of rain. -> end ; item:Old string=It has been over the wall. ; happy+5`}]});
+```
+
+## 11. New words and new kinds
+
+Only when no existing word will do. These need code, a few lines each.
+
+```js
+ENGINE.condition('rainy', {args: 'int', say: a => 'rain in at least ' + a[0] + ' of 10 years', fn: a => ENGINE.roll('rain' + curYear()) * 10 < +a[0]});
+ENGINE.effect('soak', {args: 'int', fn: a => { S.health = Math.max(1, S.health - a); return '🌧️ Wet through'; }});
+ENGINE.word('weather', {fn: () => ENGINE.test('rainy.5') ? 'rain' : 'sun'});
+ENGINE.PERSON.elder = {args: '', fn: p => p.age >= 60};
+ENGINE.kind('festival', {title: 'A festival', icon: '🏮', order: 90, chance: 1,
+  fields: {title: 'str!', year: 'int!', fx: 'fx', scenes: 'scenes!'},
+  scenes: en => en.data.scenes, label: m => m.en.data.title,
+  block: en => curYear() === en.data.year ? '' : 'only in year ' + en.data.year,
+  year: (en, e, y) => { if (y === en.data.year) log('🏮 ' + en.data.title + '.', 'info'); }});
+ENGINE.define('festival', 'lanterns', {title: 'The Night of the Lanterns', year: 70, scenes: [{t: 'Lanterns', w: {K: 'leader'}, when: 'rainy.10', d: 'There is {weather}, of course.', b: `
+# street @K
+{^K} is holding an umbrella over a lantern, and not over {K.himself}. [K.elder:At that age, too.]
+> Hold another one => Two dry lanterns. Two wet people. -> end ; soak:2 ; happy+4`}]});
+```
+
+- **Arguments** (`args`), after dots or the colon: `int` `word` `rest`, and names: `clan` `village` `person` `blood` `tech` `stat` `rank` `crisis` `beast` `world` or any kind. `?` means may be left out. In effects also `person=text`, `blood+int`.
+- **Fields**: `str` `text` `int` `num` `share` `bool` `map` `list` `years` `ages` `cond` `fx` `weights` `scene` `scenes` `any` `enum:a|b`, all names from above, `list:` in front of any of them, `!` for needed, `{t: type, d: default}` for a default. Your own with `ENGINE.type(name, fn(value, c))`; `c.bad(text)` reports.
+- **What a kind can have**: `title` `icon` `order` (set up and asked in this order) `fields` `scene` (more fields for its scenes) `env(en, env)` (more words its scripts know) `check(en, bad, env)` `setup(en)` `scenes(en)` `skip(m, e)` (a quick no for the planner) `block(en, m, e)` (reason why not, or `''`) `label(m)` `chance` `pr` `big` `played(m, e, y)` `missed(m, e, y)` `year(en, e, y)` `heir(en, old, new)`.
+- **Asking from code**: `ENGINE.test(cond)` `ENGINE.run([effects])` `ENGINE.deeds.find({a, v, b, since, until, p, known, limit})` `ENGINE.whys(person)` `ENGINE.fate.tension()` `ENGINE.roll(key)`: always the same number for the same life and key. Never use `Math.random` for a decision of the engine.
+- **State**: `ENGINE.state()` is `S.en`. Keep small things there under a name of your own.
+- **Another system that wants something from the year**: `ENGINE.source(id, {title, cards(), big(year), rows()})`. See `src/engine-inspect.js`: episodes, Kurama, the Minato family, the written books, wars and historical events are connected like this.
+- **Errors**: never swallow one in silence. In `src/`, `catch(e)` reports to the inspector by itself; `catch(_)` stays quiet on purpose.
+
+## 12. Tools
+
+- `node tools/engine-play.js` checks everything, plays each scene in many lives through every choice, and lives whole lives. It reports: entries left out, scenes nobody can get to, choices nobody ever sees, tries that nearly always or never work, scenes that crowd out others, scenes that never come and why, repetition. `--with FILE` adds a file that isn't built in yet, `--lives 200` `--plays 100` for more, `--clan uchiha`. Ends with 1 when something is broken.
+- `?debug=1`: “This year” (what the planner has), “Time line” (tension, what was drawn, what almost was), “Content” (tap a scene: every reason for and against, and “Look inside”, which plays it on a copy of this life), “World”, “Errors”.
+- `node -r ./tools/smoke-shim.js tools/smoke-engine.js index.html`: the engine's own tests, this guide included.
+
+## 13. Before you hand it in
+
+- Funny, warm, exact, plain English, short lines. Nothing copied from the source material. Nothing from Boruto.
+- Children stay children. Teens only with teens, and innocent. Never an adult with a minor. Adults: fade to black.
+- Every scene can be survived and finished; every choice gets an answer.
+- Play it once with `?debug=1` on a narrow screen.

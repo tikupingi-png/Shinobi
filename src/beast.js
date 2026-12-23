@@ -151,11 +151,13 @@ var BEAST=(function(){
     var e=store(),c=e&&e.cur;if(!c)return null;var d=sc(e,c.id),s=script(d).s[c.n],C=ctx(e,c.id,c.w,c.n);if(!s)throw Error('no scene '+c.n+' in '+c.id);
     return {id:c.id,n:c.n,kind:d.kind,t:EPISODE.text(d.t,C),i:d.i,p:EPISODE.text(d.p||'',C),r:c.r,c:c.c||[],
       x:s.p.filter(function(l){return EPISODE.has(l[0],C);}).map(function(l){return EPISODE.text(l[1],C);}).filter(Boolean),
-      ch:s.c.map(function(k,i){return {i:i,k:k};}).filter(function(q){return EPISODE.has(q.k.if,C);}).map(function(q){return {i:q.i,t:EPISODE.text(q.k.t,C),fight:!!q.k.lose};})};}
+      ch:s.c.map(function(k,i){return {i:i,k:k};}).filter(function(q){return EPISODE.has(q.k.if,C)&&!(q.k.once&&(c.o||[]).indexOf(c.n+'.'+q.i)>=0);}).map(function(q){return {i:q.i,t:EPISODE.text(q.k.t,C)+EPISODE.EXT.hint(q.k),fight:!!q.k.lose&&!EPISODE.EXT.hint(q.k)};})};}
   function choose(i,res){
     var e=store(),c=e&&e.cur;if(!c)return {ok:false};var d=sc(e,c.id),s=script(d).s[c.n],C=ctx(e,c.id,c.w,c.n),k=s&&s.c[i];
     if(!k||!EPISODE.has(k.if,C))return {ok:false};
+    if(k.lose&&!res&&EPISODE.EXT.test)res=EPISODE.EXT.test(k,C)||res;
     if(k.lose&&!res)return {ok:true,fight:k.fx.filter(function(x){return /^fight:/.test(x);})[0].slice(6).split('|'),i:i};
+    if(k.once)(c.o=c.o||[]).push(c.n+'.'+i);
     var r=EPISODE.text(k.r,C),chips=EPISODE.apply(k.fx,C,c),to=EPISODE.text(k.lose&&res!=='win'?k.lose:k.to,ctx(e,c.id,c.w,c.n));
     if(to==='end'){if(S.age>=6)chips=chips.concat(EPISODE.apply([d.kind==='ch'||d.kind==='pass'?'xp+45':'xp+20'],C,c));var t=EPISODE.text(d.t,C);close(e,c,d,t,chips);save();return {ok:true,end:true,x:r,c:chips,t:t,dead:!S.alive};}
     if(!script(d).s[to])throw Error('no scene '+to+' in '+c.id);c.n=to;c.r=r;c.c=chips;save();return {ok:true};}

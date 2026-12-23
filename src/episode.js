@@ -8,6 +8,7 @@
      ?cond| text                a paragraph only when cond holds
      > label => reaction -> scene ; effect ; effect          a choice ( >?cond| label ... )
      ... -> scene1 / scene2 ; fight:Name|spar                a fight: won / not won
+     ... -> scene1 / scene2 ; test:speed|40                  a try: it works / it doesn’t (engine.js)
      -> end                     closes the episode
      [cond:text|cond:text|else] inside a line (may be nested); cond: & and, / or, ! not
      {x} the person in slot x, {^x} with a capital, {x.n} first name, {x.he} {x.him} {x.his}, {x.call} how you call them, {x~greet} a line in their own voice, {ago:flag} "six years ago", {q:key} something you said
@@ -18,6 +19,8 @@
    Everything is computed when the board asks for it, with a hash instead of dice: simulated lives (HEADLESS) cost nothing and a reload gives the same episode. */
 var EPISODE=(function(){
   'use strict';
+  /* the script knows more since engine.js: // comments, + part, >* a choice that is there once, a choice without -> goes on with the next scene, [seq:a|b] [cycle:a|b] [mix:a|b] */
+  var EXT={hint:function(){return '';}}; // engine.js adds its conditions, effects, words, people and stat tests here: {cond, fx, tok, person, test, hint}
   var T={},ORDER=[],HOOKS={},NP={},AUTO=['PAR','SIB','MATE','SEN','LOVE','KID'],VOICES=['gentle','fierce','sunny','dry','shy','proud'];
   var NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 
@@ -48,7 +51,7 @@ var EPISODE=(function(){
     Object.keys(x||{}).forEach(function(k){P[k]=x[k];});
     P.d=kind==='parent'?'your '+(P.sex==='f'?'mother':'father'):P.n;P.call=kind==='parent'?(P.sex==='f'?'Mum':'Dad'):P.n;return P;}
   function person(ref){
-    var i=ref.indexOf(':'),k=ref.slice(0,i),id=ref.slice(i+1),o,tm=S.team;
+    var i=ref.indexOf(':'),k=ref.slice(0,i),id=ref.slice(i+1),o,tm=S.team;if(EXT.person&&(o=EXT.person(k,id,mk)))return o;
     if(k==='fam'){o=(S.family||[]).filter(function(f){return f.id===id;})[0];return o?mk(ref,o,/^(Father|Mother)$/.test(o.role)?'parent':'sib',{bond:o.rel,older:/^Older/.test(o.role)||o.age>S.age}):null;}
     if(k==='kid'){o=(S.kids||[]).filter(function(f){return f.id===id;})[0];return o?mk(ref,o,'kid',{bond:o.rel}):null;}
     if(k==='par'){o=S.partner;return o&&(o.id||o.charId||o.name)===id?mk(ref,o,'partner',{bond:o.rel,married:o.status==='married'}):null;}
@@ -105,10 +108,11 @@ var EPISODE=(function(){
   VOICES.forEach(function(v){PROP[v]=function(p){return p.voice===v;};});
   function tag(k,C){
     var m;if(C.tag&&(m=C.tag(k))!=null)return !!m;if((m=/^a(\d+)$/.exec(k)))return S.age>=+m[1];if((m=/^v_(\w+)$/.exec(k)))return S.village==='village_'+m[1];if((m=/^q\.(\w+)$/.exec(k)))return (C.E||st()).q[C.th.id+'.'+m[1]]!=null;
-    if((m=/^o_(\w+)$/.exec(k)))return hooks().indexOf(m[1])>=0;if(BASE[k])return !!BASE[k](C);if(C.P[k])return true;
+    if((m=/^o_(\w+)$/.exec(k)))return hooks().indexOf(m[1])>=0;if(BASE[k])return !!BASE[k](C);if(C.P[k])return true;if(EXT.cond&&(m=EXT.cond(k,C))!=null)return !!m;
     m=k.indexOf('.');if(m>0){var a=k.slice(0,m),b=k.slice(m+1);if(PROP[b]&&(C.P[a]||T[a]==null))return !!(C.P[a]&&PROP[b](C.P[a]));return st().f[k]!=null;}
     return (C.E||st()).f[C.th.id+'.'+k]!=null;}
-  function has(x,C){return !x||x.split('/').some(function(g){return g.split('&').every(function(k){return k.charAt(0)==='!'?!tag(k.slice(1),C):tag(k,C);});});}
+  var HC={};function cut(x){return HC[x]||(HC[x]=x.split('/').map(function(g){return g.split('&');}));}
+  function has(x,C){return !x||cut(x).some(function(g){return g.every(function(k){return k.charAt(0)==='!'?!tag(k.slice(1),C):tag(k,C);});});}
 
   /* ---- words ---- */
   var VOICE={
@@ -127,28 +131,36 @@ var EPISODE=(function(){
     if((m=/^ago:([\w.]+)$/.exec(k))){q=(C.E||st()).f[m[1].indexOf('.')>0?m[1]:C.th.id+'.'+m[1]];return q==null?'long ago':ago(q);}
     if((m=/^q:(\w+)$/.exec(k))){q=(C.E||st()).q[C.th.id+'.'+m[1]];if(q==null)throw Error('nothing said: '+k+' in '+C.th.id);return q;}
     if((m=/^(\w+)~(\w+)$/.exec(k))){p=C.P[m[1]];if(!p||!VOICE[m[2]])throw Error('no voice '+k+' in '+C.th.id);return VOICE[m[2]][p.voice].replace(/\{S\}/g,S.name);}
+    if(EXT.tok&&(q=EXT.tok(k,C))!=null)return q;
     m=k.split('.');p=C.P[m[0]];if(!p||!p.name)throw Error('nobody for {'+k+'} in '+C.th.id+'.'+(C.i+1)+' '+(C.scene||''));
     if(!m[1])return p.d;var g=PN(p),up1=/^[A-Z]/.test(m[1]),w=m[1].toLowerCase();
     q=w==='n'?p.n:w==='call'?p.call:w==='he'?g.he:w==='him'?g.him:w==='his'?g.his:w==='son'?g.son:w==='bro'?g.bro:w==='boy'?g.boy:w==='hers'?(p.sex==='f'?'hers':'his'):w==='himself'?(p.sex==='f'?'herself':'himself'):null;
     if(q==null)throw Error('unknown token {'+k+'}');return up1?cap(q):q;}
   function text(s,C){
     if(!s)return '';
-    var inner=function(_,b){var a=b.split('|');for(var i=0;i<a.length;i++){var m=/^([!\w.&\/]+):(?!\/)/.exec(a[i]);if(!m)return a[i];if(has(m[1],C))return a[i].slice(m[0].length);}return '';};
+    var inner=function(_,b){var a=b.split('|');for(var i=0;i<a.length;i++){var m=/^([!\w.&\/]+):(?!\/)/.exec(a[i]);if(!m)return a[i];if(!i&&EXT.seq&&/^(seq|cycle|mix)$/.test(m[1])){a[0]=a[0].slice(m[0].length);return EXT.seq(m[1],a,C);}if(has(m[1],C))return a[i].slice(m[0].length);}return '';};
     while(/\[[^\[\]]*\]/.test(s))s=s.replace(/\[([^\[\]]*)\]/g,inner);   // the innermost brackets first
     return s.replace(/\{([^}]+)\}/g,function(_,k){return token(k,C);}).replace(/ {2,}/g,' ').trim();}
 
   /* ---- the script ---- */
-  function parse(b){
-    var L={},O=[],cur=null;
-    b.split('\n').forEach(function(l){
-      l=l.trim();if(!l)return;var m;
-      if((m=/^# (\w+)(?: @(\w+))?$/.exec(l))){cur=L[m[1]]={id:m[1],who:m[2]||null,p:[],c:[]};O.push(m[1]);return;}
-      if(!cur)throw Error('text before the first scene: '+l);
+  /* errs: a list that collects {ln, m}; without it the first mistake is thrown. Line 1 is the line in which the script begins */
+  function parse(b,errs){
+    var L={},O=[],cur=null,open=[];
+    function bad(n,m){if(errs)errs.push({ln:n,m:m});else throw Error(m+' (line '+n+')');}
+    function read(b,from,deep){b.split('\n').forEach(function(l,n){
+      l=l.trim();if(!l||/^\/\/ /.test(l))return;var m,ln=from||n+1;
+      if((m=/^# (\w+)(?: @(\w+))?$/.exec(l))){if(L[m[1]])bad(ln,'two scenes are called '+m[1]);cur=L[m[1]]={id:m[1],who:m[2]||null,p:[],c:[],ln:ln};O.push(m[1]);return;}
+      if(!cur)return bad(ln,'text before the first scene: '+l);
+      if((m=/^\+ (\w+)((?: \S+)*)$/.exec(l))){                          // a reusable part (engine.js): its lines stand here
+        var pt=EXT.part&&EXT.part(m[1]),ar=m[2].trim().split(' ');if(!pt)return bad(ln,'there is no part "'+m[1]+'"');if(deep>5)return bad(ln,'the part "'+m[1]+'" uses itself');
+        return read(pt.replace(/\$(\d)/g,function(_,i){return ar[i-1]||'';}),ln,(deep||0)+1);}
       if(l.charAt(0)==='>'){
-        var c={};l=l.slice(1).trim();if((m=/^\?([^| ]+)\| */.exec(l))){c.if=m[1];l=l.slice(m[0].length);}
-        var i=l.lastIndexOf(' -> ');if(i<0)throw Error('choice without target: '+l);var tail=l.slice(i+4).split(' ; '),h=l.slice(0,i),j=h.indexOf(' => ');
-        c.t=(j<0?h:h.slice(0,j)).trim();c.r=j<0?'':h.slice(j+4).trim();m=tail.shift().trim().split(' / ');c.to=m[0];if(m.length>1)c.lose=m[1];c.fx=tail.map(function(x){return x.trim();}).filter(Boolean);cur.c.push(c);return;}
-      if((m=/^\?([^| ]+)\| */.exec(l)))cur.p.push([m[1],l.slice(m[0].length)]);else cur.p.push(['',l]);});
+        var c={ln:ln};l=l.slice(1);if(l.charAt(0)==='*'){c.once=1;l=l.slice(1);}l=l.trim();if((m=/^\?([^| ]+)\| */.exec(l))){c.if=m[1];l=l.slice(m[0].length);}
+        var i=l.lastIndexOf(' -> '),tail=i<0?[]:l.slice(i+4).split(' ; '),h=i<0?l:l.slice(0,i),j=h.indexOf(' => ');if(i<0)open.push([c,O.length,ln]); // without a target it goes on with the next scene
+        c.t=(j<0?h:h.slice(0,j)).trim();c.r=j<0?'':h.slice(j+4).trim();m=i<0?['']:tail.shift().trim().split(' / ');c.to=m[0];if(m.length>1)c.lose=m[1];c.fx=tail.map(function(x){return x.trim();}).filter(Boolean);cur.c.push(c);return;}
+      if((m=/^\?([^| ]+)\| */.exec(l)))cur.p.push([m[1],l.slice(m[0].length),ln]);else cur.p.push(['',l,ln]);});}
+    read(b,0,0);
+    open.forEach(function(o){if(O[o[1]])o[0].to=O[o[1]];else{o[0].to='end';bad(o[2],'choice without target, and no scene comes after it: '+o[0].t);}});
     return {s:L,start:O[0],order:O};}
   function script(ep){return ep._s||(ep._s=parse(ep.b));}
   function add(id,o,eps){T[id]=Object.assign({id:id,kind:'people',gap:2},o,{eps:eps});ORDER.push(id);}
@@ -202,7 +214,7 @@ var EPISODE=(function(){
     if(!s)throw Error('no scene '+c.n+' in '+c.id);
     return {id:c.id,st:c.st,n:c.n,t:text(ep.t,C),i:ep.i||T[c.id].i,p:text(ep.p||'',C),kind:T[c.id].kind,who:s.who&&C.P[s.who]||null,r:c.r,c:c.c||[],
       x:s.p.filter(function(l){return has(l[0],C);}).map(function(l){return text(l[1],C);}).filter(Boolean),
-      ch:s.c.map(function(k,i){return {i:i,k:k};}).filter(function(o){return has(o.k.if,C);}).map(function(o){return {i:o.i,t:text(o.k.t,C),fight:!!o.k.lose};})};}
+      ch:s.c.map(function(k,i){return {i:i,k:k};}).filter(function(o){return has(o.k.if,C)&&!(o.k.once&&(c.o||[]).indexOf(c.n+'.'+o.i)>=0);}).map(function(o){return {i:o.i,t:text(o.k.t,C)+EXT.hint(o.k),fight:!!o.k.lose&&!EXT.hint(o.k)};})};}
   function bondTo(k,v,C,chips){
     if(k.charAt(0)==='@'){var e=C.E||st(),np=NP[k.slice(1)];if(!np)throw Error('unknown person '+k);e.n[k.slice(1)]=clamp((e.n[k.slice(1)]||0)+v,-100,100);WLEDGER.relate('ep:'+k.slice(1),{friendship:v},'');chips.push(np.n+' '+(v>0?'+':'')+v);return;}
     var p=C.P[k];if(!p||!p.alive)return;
@@ -230,7 +242,8 @@ var EPISODE=(function(){
       if((m=/^log:(.+)$/.exec(x))){c.lg=text(m[1],C);return;}
       if((m=/^end:(\w+)$/.exec(x))){e.end=e.end||{};e.end[C.th.id]=m[1];e.f[C.th.id+'.end_'+m[1]]=curYear();WLEDGER.setFlag('ep.'+C.th.id+'.end',m[1]);return;}
       if((m=/^do:(\w+)$/.exec(x))){if(!HOOKS[m[1]])throw Error('unknown hook '+m[1]);var h=HOOKS[m[1]](C,e);if(h)chips.push(h);return;}
-      if((m=/^fight:/.exec(x)))return;
+      if(/^(fight|test):/.test(x))return;
+      if(EXT.fx&&(m=EXT.fx(x,C,c))!=null){if(m)chips.push(m);return;}
       throw Error('unknown effect "'+x+'" in '+C.th.id);});
     return chips;}
   function close(e,c,half){
@@ -246,7 +259,9 @@ var EPISODE=(function(){
     var e=st(),c=e&&e.cur;if(!c)return {ok:false};
     if(gone(c)){close(e,c,true);save();return {ok:true,end:true,x:'It doesn’t come to that any more. Somebody who belonged in this story isn’t here.',c:[]};}
     var ep=T[c.id].eps[c.st],s=script(ep).s[c.n],k=s&&s.c[i],C=ctx(c.id,c.st,c.w,c.n);if(!k||!has(k.if,C))return {ok:false};
+    if(k.lose&&!res&&EXT.test)res=EXT.test(k,C)||res;
     if(k.lose&&!res)return {ok:true,fight:k.fx.filter(function(x){return /^fight:/.test(x);})[0].slice(6).split('|'),i:i};
+    if(k.once)(c.o=c.o||[]).push(c.n+'.'+i);
     var r=text(k.r,C),chips=apply(k.fx,C,c),to=k.lose&&res!=='win'?k.lose:k.to;
     if(to==='end'){
       if(S.age>=6)chips=chips.concat(apply(['xp+25'],C,c));var out={ok:true,end:true,x:r,c:chips,t:text(ep.t,C)};close(e,c,false);save();return out;}
@@ -281,10 +296,11 @@ var EPISODE=(function(){
     return {i:ep.i||th.i,t:text(ep.t,C),d:o.go?'You are in the middle of it.':text(ep.d,C),b:o.go?'Continue':th.kind==='trip'?'Set off':'Play',p:o.go?92:th.kind==='arc'||th.kind==='start'?82:78,g:'ep'};}
   function album(){
     var e=st(),h='';if(!e)return;
+    if(window.ENGINE)h+=ENGINE.lineHTML();
     if(e.items.length)h+='<h3>Things you kept</h3>'+e.items.map(function(i){return '<div class="card"><b>'+esc(i.n)+'</b><div class="muted">'+esc(i.d)+'</div></div>';}).join('');
     var L=e.log.slice().reverse();h+=L.length?'<h3>Your episodes</h3>'+L.map(function(x){return '<div class="card"><b>'+x.i+' '+esc(x.t)+'</b> <span class="muted">age '+x.a+'</span>'+(x.s?'<div class="muted">'+esc(x.s)+'</div>':'')+'</div>';}).join(''):'<div class="muted">Nothing yet. In quiet years an episode of your own waits on the “This year” board.</div>';
     queueModal({title:'🎬 My story so far',html:h,choices:[{text:'Close'}]});}
 
-  return {add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,show:show,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash,text:text,has:has,apply:apply,people:people,paras:paras,chips:chipsHTML,face:face};
+  return {EXT:EXT,add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,show:show,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash,text:text,has:has,apply:apply,people:people,paras:paras,chips:chipsHTML,face:face};
 })();
 window.EPISODE=EPISODE;

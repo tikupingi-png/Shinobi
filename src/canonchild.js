@@ -129,6 +129,6 @@ var CCHILD=(function(){
       newLife({name:nm,sex:$('c-sex').value,cc:v,clan:p.clan,village:p.village,by:+$('c-cc-by').value});};
     return r;};
 
-  return {couple:couple,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
+  return {couple:couple,cast:cast,PAIRS:PAIRS,ORDER:ORDER,on:on,pair:pair,is:is,mark:mark,fam:fam,here:here,sync:sync,shift:shift,sibling:sibling,due:due,start:start,open:open,card:card,night:night,begin:begin,running:running,tid:function(){return on()?tid():null;},prog:prog,manual:manual};
 })();
 window.CCHILD=CCHILD;

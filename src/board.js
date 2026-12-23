@@ -26,11 +26,13 @@ function bdRank(){var n=nextRankInfo();if(!n)return [];var o=n.parts.filter(func
   if(S.rank==='child'||S.rank==='student')return [{i:'🏫',t:S.rank==='child'?'Childhood':'The Academy',d:n.text,b:S.rank==='child'?'Your family':'To class',p:40,g:S.rank==='child'?'tab|people':'tab|ninja'}];
   return o.length?[{i:'⭐',t:n.text.split(':')[0],d:'Still missing: '+o.map(function(p){return p.t;}).join(' · '),b:'Missions',p:30,g:'tab|ninja'}]:[];}
 function bdFree(){var L=[];if((S.actions||0)>0&&(RANK_IDX[S.rank]||0)>=2)L.push(['📜 '+S.actions+' mission'+(S.actions===1?'':'s'),'tab|ninja']);if(trainLeft()>0&&S.age>=6)L.push(['🏋 '+trainLeft()+' training','tab|ninja']);if(relLeft()>0)L.push(['💬 '+relLeft()+' visits','tab|people']);return L;}
-function bdCards(){var L=[];[bdQuests,bdWar,bdChild,bdBeast,bdEpisode,bdFriend,bdRank].forEach(function(f){try{L=L.concat(f());}catch(e){if(window.SL_DEBUG)throw e;}});return L.sort(function(a,b){return b.p-a.p;}).slice(0,5);}
+/* everything that wants something from this year; the planner of the engine asks these, one after the other, and sorts the cards */
+var BD_SRC=[['book',bdQuests],['war',bdWar],['child',bdChild],['beast',bdBeast],['episode',bdEpisode],['friend',bdFriend],['rank',bdRank]];
+function bdCards(){return ENGINE.plan().cards.slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
   else if(p[0]==='cc')CCHILD.open();else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
-  else if(p[0]==='bk')BEAST.open();
+  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+

@@ -24,10 +24,11 @@ var CA_CAP={child:0,student:0,genin:1,chunin:2,jonin:3,peak:4,elder:4},CA_FR={ch
 function caTier(c,y){var r=CA_RAW[c.id];if(!r||!CA_ON)return c.tier;var a=caAge(c.id,y);if(a==null)return r.tier;var st=caStageAt(a,r.tier);return CA_TIERS.charAt(Math.min(Math.max(0,CA_TIERS.indexOf(r.tier)),CA_CAP[st]));}
 function caTechs(c){var r=CA_RAW[c.id],t=r.techs;if(!t||!t.length||!CA_ON||!S)return t;var fr=CA_FR[caStage(c.id)];return fr>=1?t:t.slice(0,Math.max(0,Math.ceil(t.length*fr-0.0001)));}
 function caKg(c){var r=CA_RAW[c.id],k=r.kg;if(!k||!k.length||!CA_ON||!S)return k;var a=caAge(c.id);if(a==null||a>=18)return k;if(a<10)return [];return k.filter(function(x){return !/mangekyo|rinnegan|tenseigan|eternal/.test(x);});}
-D.chars.forEach(function(c){if(!c||!TL[c.id]||CA_RAW[c.id])return;CA_RAW[c.id]={tier:c.tier,techs:c.techs,kg:c.kg};
+function caAdopt(){D.chars.forEach(function(c){if(!c||!TL[c.id]||CA_RAW[c.id])return;CA_RAW[c.id]={tier:c.tier,techs:c.techs,kg:c.kg};
   Object.defineProperty(c,'tier',{configurable:true,enumerable:true,get:function(){return caTier(c);},set:function(v){CA_RAW[c.id].tier=v;}});
   Object.defineProperty(c,'techs',{configurable:true,enumerable:true,get:function(){return caTechs(c);},set:function(v){CA_RAW[c.id].techs=v;}});
-  Object.defineProperty(c,'kg',{configurable:true,enumerable:true,get:function(){return caKg(c);},set:function(v){CA_RAW[c.id].kg=v;}});});
+  Object.defineProperty(c,'kg',{configurable:true,enumerable:true,get:function(){return caKg(c);},set:function(v){CA_RAW[c.id].kg=v;}});});}
+caAdopt(); // again for people who are added later (engine-kinds.js)
 /* displayed rank/title: the canon role only once they reach it; Kage titles only while held (or "Former" after the term) */
 function caTitle(c,y){
   c=typeof c==='string'?CHAR[c]:c;if(!c)return '';var yy=caYr(y),role=String(c.role||''),r=CA_RAW[c.id];if(!r||yy==null)return role;

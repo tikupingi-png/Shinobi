@@ -150,6 +150,11 @@ def load_existing_data():
     meta = {'counts': '(existing data.js)'}
     return js, meta
 
+def js_src(name):
+    # every catch block first tells window.SLERR (game.js) what went wrong; the hidden page ?debug=1 lists it. catch(_) stays silent on purpose.
+    s = open(os.path.join(APP, 'src', name), encoding='utf-8').read()
+    return re.sub(r"\bcatch\s*\((?!_\))(\w+)\)\s*\{", lambda m: "catch(%s){SLERR(%s,'%s');" % (m.group(1), m.group(1), name[:-3]), s)
+
 def write_index(js, meta):
     src = os.path.join(APP, 'src')
     html = open(os.path.join(src, 'app.html'), encoding='utf-8').read()
@@ -157,14 +162,14 @@ def write_index(js, meta):
     _th = os.path.join(src, 'theme.css')
     if os.path.exists(_th): css += '\n' + open(_th, encoding='utf-8').read()
     for _n in ['quests.css', 'crisis.css', 'npcsim.css', 'clanfolk.css', 'upgrades.css','travel.css']: css += '\n' + open(os.path.join(src, _n), encoding='utf-8').read()
-    game = open(os.path.join(src, 'game.js'), encoding='utf-8').read()
-    game = game.replace('/*__COMBAT__*/', open(os.path.join(src, 'combat.js'), encoding='utf-8').read()).replace('/*__FAMILY__*/', open(os.path.join(src, 'family.js'), encoding='utf-8').read()).replace('/*__TREE__*/', open(os.path.join(src, 'tree.js'), encoding='utf-8').read()).replace('/*__GALLERY__*/', open(os.path.join(src, 'gallery.js'), encoding='utf-8').read()).replace('/*__POLITICS__*/', open(os.path.join(src, 'politics.js'), encoding='utf-8').read()).replace('/*__CHILD__*/', open(os.path.join(src, 'child.js'), encoding='utf-8').read()).replace('/*__WARS__*/', open(os.path.join(src, 'wars.js'), encoding='utf-8').read()).replace('/*__MKU__*/', open(os.path.join(src, 'mkuniq.js'), encoding='utf-8').read()).replace('/*__KS__*/', open(os.path.join(src, 'killspare.js'), encoding='utf-8').read()).replace('/*__ANBU2__*/', open(os.path.join(src, 'anbumiss.js'), encoding='utf-8').read()).replace('/*__SPY__*/', open(os.path.join(src, 'spy.js'), encoding='utf-8').read()).replace('/*__EARLY__*/', open(os.path.join(src, 'early.js'), encoding='utf-8').read()).replace('/*__TEAMBOND__*/', open(os.path.join(src, 'teambond.js'), encoding='utf-8').read()).replace('/*__KAGEPOL__*/', open(os.path.join(src, 'kagepol.js'), encoding='utf-8').read()).replace('/*__CANONAGE__*/', open(os.path.join(src, 'canonage.js'), encoding='utf-8').read()).replace('/*__WFOE__*/', open(os.path.join(src, 'warfoes.js'), encoding='utf-8').read()).replace('/*__WARMODE__*/', open(os.path.join(src, 'warmode.js'), encoding='utf-8').read())
+    game = js_src('game.js')
+    game = game.replace('/*__COMBAT__*/', js_src('combat.js')).replace('/*__FAMILY__*/', js_src('family.js')).replace('/*__TREE__*/', js_src('tree.js')).replace('/*__GALLERY__*/', js_src('gallery.js')).replace('/*__POLITICS__*/', js_src('politics.js')).replace('/*__CHILD__*/', js_src('child.js')).replace('/*__WARS__*/', js_src('wars.js')).replace('/*__MKU__*/', js_src('mkuniq.js')).replace('/*__KS__*/', js_src('killspare.js')).replace('/*__ANBU2__*/', js_src('anbumiss.js')).replace('/*__SPY__*/', js_src('spy.js')).replace('/*__EARLY__*/', js_src('early.js')).replace('/*__TEAMBOND__*/', js_src('teambond.js')).replace('/*__KAGEPOL__*/', js_src('kagepol.js')).replace('/*__CANONAGE__*/', js_src('canonage.js')).replace('/*__WFOE__*/', js_src('warfoes.js')).replace('/*__WARMODE__*/', js_src('warmode.js'))
     for _m in ['faces', 'qol', 'mastery', 'combat2', 'social', 'progress', 'worldmap', 'srank', 'uzu', 'clanhead', 'story', 'warplay', 'romance', 'dmgrank', 'mkboost', 'rasengan', 'modes', 'cleanup', 'newkg', 'trees', 'libplus', 'swords', 'eras', 'seals', 'warfront', 'teamwar', 'allout', 'dialog', 'council', 'romance2', 'history', 'heirs', 'menus', 'msys', 'warstory', 'weapons', 'fame', 'bingo', 'teach', 'clanlife', 'eyes', 'dedup', 'senju', 'allycard', 'squad', 'sengoku', 'gmap', 'kin', 'bijuu', 'ownclan', 'clandip', 'founding', 'tilewar', 'wslife', 'legacy', 'dynasty', 'rumour', 'combo', 'duo', 'board', 'episode', 'episode-arcs', 'episode-people', 'episode-trips', 'beast', 'beast-kurama', 'beast-world', 'canonchild', 'canonchild-minato', 'canonchild-minato2', 'intent', 'frontline', 'erajump']:
         _f = os.path.join(src, _m + '.js')
-        if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', open(_f, encoding='utf-8').read())
-    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","inventor154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-massacre","crisis-crush","crisis-pain","crisis-decoy","crisis-clay","crisis-harbour","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","warroad","npcsim","clanfolk","upgrades","travel"]:
+        if os.path.exists(_f): game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
+    for _m in ["clanexpansion","clanexpansion-map","village-negotiation","territory","sharedbloodline","vista","clanmemory","chronicle","academy154mod","sage154mod","combat154mod","story154154mod","relationships154mod","councilvote154mod","inventor154mod","brush","navart","skillart","portraits","rogue","world-ledger","friction","quests","quest-bridge","crisis","crisis-kyuubi","crisis-kannabi","crisis-massacre","crisis-crush","crisis-pain","crisis-decoy","crisis-clay","crisis-harbour","crisis-kinkaku","crisis-sannin","crisis-cliff","crisis-front","engine","engine-world","engine-kinds","engine-inspect","warroad","npcsim","clanfolk","upgrades","travel"]:
         _f = os.path.join(src, _m + '.js')
-        game = game.replace('/*__' + _m.upper() + '__*/', open(_f, encoding='utf-8').read())
+        game = game.replace('/*__' + _m.upper() + '__*/', js_src(_m + '.js'))
     html = html.replace('/*__CSS__*/', css)
     html = html.replace('/*__APPEARANCE_CSS__*/', open(os.path.join(src, 'appearance.css'), encoding='utf-8').read())
     html = html.replace('<!--__APPEARANCE_JS__-->', '<script data-shindai-appearance>\n' + open(os.path.join(src, 'appearance.js'), encoding='utf-8').read() + '\n</script>')

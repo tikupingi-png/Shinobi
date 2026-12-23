@@ -2,6 +2,16 @@
 (function(){
 'use strict';
 var D = window.SHINOBI_DATA;
+/* Errors that a catch block swallows. tools/bundle.py calls this at the start of every catch block of the game; the hidden page (?debug=1) shows the list.
+   Kept in the browser, so that it survives a reload; the same mistake is counted, not repeated. */
+var ERR_KEY='shindaiErrors',ERR_LIST=null;
+function errList(){if(!ERR_LIST){ERR_LIST=[];try{var x=JSON.parse(localStorage.getItem(ERR_KEY)||'[]');if(Array.isArray(x))ERR_LIST=x;}catch(_){}}return ERR_LIST;}
+function errKeep(){if(window.SL_HEADLESS)return;try{localStorage.setItem(ERR_KEY,JSON.stringify(errList()));}catch(_){}}
+window.SLERR=function(e,where){
+  if(!e||e.__sl||e.name==='QuotaExceededError'||e.name==='SecurityError')return;try{Object.defineProperty(e,'__sl',{value:1});}catch(_){}
+  var L=errList(),m=String(e.message||e).slice(0,300),x=L.filter(function(q){return q.w===where&&q.m===m;})[0];if(x){x.n++;return;}
+  L.push({w:where,m:m,n:1,s:String(e.stack||'').split('\n').slice(1,4).map(function(l){return l.trim();}).join(' < ').slice(0,400),y:S&&S.by!=null?S.by+S.age:null,a:S?S.age:null,t:Date.now()});if(L.length>50)L.shift();errKeep();};
+if(!window.SL_HEADLESS&&window.addEventListener){window.addEventListener('error',function(ev){window.SLERR(ev.error||{message:ev.message},'page');});window.addEventListener('unhandledrejection',function(ev){window.SLERR(ev.reason||{message:'promise'},'promise');});}
 /* v0.3.6: Boruto is not canon for Shindai. Remove the Boruto-only clans (Chinoike, Funato, Iburi), their kekkei genkai (Ketsuryūgan,
    Smoke Transformation), their characters and every event that mentions them, before anything else reads the data. */
 var NOBORUTO_CLANS=['clan_chinoike','clan_funato','clan_iburi'],NOBORUTO_KG=['kg_ketsuryugan','kg_smoke'],NOBORUTO_RX=/clan_(chinoike|funato|iburi)\b|kg_(ketsuryugan|smoke)\b|char_[a-z_]*(chinoike|funato|iburi)\b/;
@@ -500,6 +510,7 @@ function ageUp(){
   S.family.forEach(function(f){if(!f.alive)return;f.age++;if(f.age===0)log('👶 Your '+f.role.toLowerCase().replace('younger ','')+' '+f.name+' was born.','info');
     if(f.age>0){var p=f.age>70?0.12:f.age>55?0.03:0.004; if(S.age>12&&!f.sib&&R()<0.008)p+=0.06; // shinobi parents die on missions
       if(f.charId&&TL[f.charId])p=canonAlive(f.charId,curYear()+1)?0:1; // v0.3.0: canon family follow the canon timeline
+      if(!(f.charId&&TL[f.charId])&&window.ENGINE)p=ENGINE.fate.risk(p);
       if(R()<p)famDeath(f);}
     if(f.sib&&S.clan==='clan_uchiha'&&S.mk&&!f.mk&&f.age>=14&&R()<0.03){f.mk=true;MKU.famTag(f);log('👁️ '+f.name+' has awakened a Mangekyō too.','kg');}
   });
@@ -1057,6 +1068,10 @@ function afterModalChoice(){
 /*__CRISIS-CLIFF__*/
 /*__CRISIS-HARBOUR__*/
 /*__CRISIS-FRONT__*/
+/*__ENGINE__*/
+/*__ENGINE-WORLD__*/
+/*__ENGINE-KINDS__*/
+/*__ENGINE-INSPECT__*/
 /*__WARROAD__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
@@ -1382,5 +1397,6 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 });
 
 if(typeof a3Last==='function')a3Last();
+ENGINE.seal(); // all content is registered: check it together
 boot();
 })();

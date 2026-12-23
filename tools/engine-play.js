@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+/* Checks the content of the engine and plays it (docs/engine.md, section 12).
+   node tools/engine-play.js [index.html] [--with file.js] [--plays 40] [--lives 60] [--clan uchiha] [--quiet]
+   A file for --with either exports a function (ENGINE) => …, or is a plain src/ file that calls ENGINE.define and ENGINE.pack.
+   Ends with 1 when an entry is broken, a scene throws, or something can never be seen. Weak spots are only reported. */
+require('./smoke-shim.js');
+const fs=require('fs'),path=require('path'),vm=require('vm'),APP=path.join(__dirname,'..');
+function load(file){
+  const html=fs.readFileSync(file,'utf8'),sc=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  const mkEl=()=>({innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){},toggle(){}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},insertAdjacentHTML(){},appendChild(){}});
+  const els={},store={},ctx={console,Math:Object.create(Math),JSON,Date,setTimeout,clearTimeout,confirm:()=>true,document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},removeEventListener(){},createElement:()=>mkEl(),body:mkEl(),head:mkEl()},
+    localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
+  ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_EN_QUIET=true;vm.createContext(ctx);
+  for(let s of sc){if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
+  return ctx;}
+/* a small generator of its own, so that two runs report the same */
+function dice(n){let a=n|0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+/* files registered together, so that they may point at each other */
+function add(ctx,file){
+  const src=fs.readFileSync(file,'utf8');if(/module\.exports/.test(src))return require(path.resolve(file))(ctx.ENGINE);
+  const map={},E=ctx.ENGINE;ctx.__E=new Proxy(E,{get(t,k){if(k==='define')return (a,b,d)=>{(map[a]=map[a]||{})[b]=d;};if(k==='pack')return (n,m)=>{for(const a in m)for(const b in m[a])(map[a]=map[a]||{})[b]=m[a][b];};return t[k];}});
+  ctx.__ev('(function(ENGINE){'+src+'\n})(window.__E)');return E.pack(path.basename(file),map);}
+
+function play(ctx,o){
+  o=Object.assign({plays:40,lives:60},o);const E=ctx.ENGINE,EP=ctx.EPISODE,ev=ctx.__ev,G=ctx.ShinobiLife,bad=[],weak=[],R=dice(o.seed||7),pick=a=>a[Math.floor(R()*a.length)];ctx.Math.random=dice(o.seed||7);
+  const M=E.moments().filter(m=>m.kind!=='beast'),S=()=>G.state(),clans=[...new Set(E.list('clan').map(x=>'clan_'+x.id).concat(JSON.stringify(M.map(m=>m.en.data)).match(/clan[._][a-z]+/g)||[]).map(c=>c.replace('clan.','clan_')))].filter(c=>ev('!!CLAN['+JSON.stringify(c)+']'));
+  E.problems().forEach(p=>bad.push('left out: '+E.say(p)));E.inspect.notes().forEach(n=>weak.push(n));
+  const fams=E.list('family').map(f=>f.pair);
+  function birth(i){const cl=o.clan?'clan_'+o.clan.replace(/^clan_/,''):i%4===3||!clans.length?pick(['clanless','clan_uchiha','clan_nara','clan_hyuga','clan_senju','clan_uzumaki']):clans[i%clans.length],vs=cl==='clanless'?['village_konoha','village_suna']:ev('CLAN['+JSON.stringify(cl)+'].villages.map(function(v){return v.id})');
+    if(fams.length&&i%5===4)G.newLife({name:'Kin'+i,sex:i%2?'f':'m',cc:fams[i%fams.length]});else G.newLife({name:'Kin'+i,sex:i%2?'f':'m',clan:cl,village:vs[0],by:30+Math.floor(R()*32)});return S();}
+  function older(){ctx.__h=1;ev('S.health=Math.max(S.health,70);ageUp();if(modalQ.length)modalQ=[]');}
+
+  /* 1. every scene on its own, in many lives, by every way through it: does it hold, is everything seen, do the tries work? */
+  const seen={},tries={},words={};ctx.SL_EN_MANUAL=false;
+  const bases=[];for(let i=0;i<Math.min(16,Math.max(4,o.plays/3|0));i++){birth(i);const n=6+Math.floor(R()*40);for(let a=0;a<n&&S().alive;a++)older();if(S().alive)bases.push(JSON.stringify(S()));}
+  M.forEach(m=>{const s=EP.script(m.d);seen[m.k]={};s.order.forEach(n=>s.s[n].c.forEach((c,i)=>seen[m.k][n+'.'+i]=0));
+    for(let t=0;t<o.plays;t++){try{
+      ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
+      for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
+        v.x.concat(v.r).forEach(x=>{if(x&&/undefined|null|NaN|\[object/.test(x))bad.push(m.k+' #'+v.n+': broken text: '+x.slice(0,80));});
+        const few=Math.min(...v.ch.map(c=>seen[m.k][v.n+'.'+c.i])),L=v.ch.filter(c=>seen[m.k][v.n+'.'+c.i]===few),c=R()<.75?pick(L):pick(v.ch),q=s.s[v.n].c[c.i];seen[m.k][v.n+'.'+c.i]++;
+        const real=c.fight?(R()<.5?'win':'lose'):undefined;let r=E.preview.choose(c.i,real);if(!r.ok){bad.push(m.k+' #'+v.n+': the choice “'+c.t+'” does nothing');break;}
+        if(q.lose&&!c.fight){const k=m.k+' #'+v.n+' “'+q.t+'”',won=r.c?r.c[0]==='It works':(E.preview.scene()||{c:[]}).c[0]==='It works';(tries[k]=tries[k]||[0,0])[0]++;if(won)tries[k][1]++;}
+        if(r.end)break;if(g===59)bad.push(m.k+': goes on for ever');}
+    }catch(x){bad.push(m.k+': '+x.message);break;}}E.preview.stop();
+    Object.keys(seen[m.k]).forEach(c=>{if(!seen[m.k][c])weak.push(m.k+': choice '+c.replace('.',' ')+' was never offered in '+o.plays+' plays (its condition is rare or impossible)');});});
+  Object.keys(tries).forEach(k=>{const [n,w]=tries[k];if(n>=10&&(w/n<.1||w/n>.95))weak.push('try works '+Math.round(w/n*100)+' times in 100: '+k);});
+
+  /* 2. whole lives, everything played: what comes, what never comes and why, what crowds out the rest, what repeats */
+  const came={},why={},again={};let scenes=0,years=0,quiet=0;ctx.SL_EN_MANUAL=true;
+  for(let i=0;i<o.lives;i++){birth(i);const mine={};let last='';
+    for(let a=0;a<75&&S().alive;a++){older();if(!S().alive)break;if(S().crisis&&S().crisis.active)continue;years++;
+      try{const c=E.card();if(!c)quiet++;else if(E.start()){const k=S().en.cur.k;came[k]=(came[k]||0)+1;mine[k]=(mine[k]||0)+1;scenes++;let g=0,v;
+        while((v=E.scene())&&g++<60){const t=v.x.join(' ');if(g===1&&t&&t===last)again[k+' #'+v.n]=(again[k+' #'+v.n]||0)+1;if(g===1)last=t;const c=pick(v.ch);E.choose(c.i,c.fight?(R()<.5?'win':'lose'):undefined);if(!S().alive)break;}}
+        if(a%6===5&&S().alive)M.forEach(m=>{if(!came[m.k]){const w=E.why(m,undefined,true)||'was ready, but something else came first';(why[m.k]=why[m.k]||{})[w]=(why[m.k][w]||0)+1;}});
+      }catch(x){bad.push('in a life ('+(S().en&&S().en.cur&&S().en.cur.k||'planner')+'): '+x.message);const k=S().en&&S().en.cur&&S().en.cur.k;if(!k)break;S().en.d[k]=S().by+S().age;S().en.cur=null;}}
+    Object.keys(mine).forEach(k=>{if(mine[k]>4)again[k]=Math.max(again[k]||0,mine[k]);});}
+  M.forEach(m=>{if(!came[m.k]){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
+  if(M.length>7)Object.keys(came).forEach(k=>{if(came[k]/scenes>.25)weak.push('crowds out the rest, '+Math.round(came[k]/scenes*100)+' of 100 scenes: '+k);});
+  Object.keys(again).forEach(k=>weak.push('the same again, '+again[k]+' times: '+k));ctx.SL_EN_MANUAL=false;
+  return {bad:[...new Set(bad)],weak:[...new Set(weak)],came,tries,n:M.length,scenes,years,quiet,lives:o.lives};}
+module.exports={load,play,add};
+
+if(require.main===module){
+  const a=process.argv.slice(2),opt=k=>{const i=a.indexOf('--'+k);return i<0?undefined:a[i+1];},ctx=load(path.resolve(a.find(x=>/\.html$/.test(x))||path.join(APP,'index.html')));
+  a.forEach((x,i)=>{if(x==='--with')add(ctx,a[i+1]);});const r=play(ctx,{plays:+opt('plays')||40,lives:+opt('lives')||60,clan:opt('clan'),seed:+opt('seed')||7});
+  console.log(`${r.n} scenes. ${r.lives} lives, ${r.years} years: ${r.scenes} scenes came, ${r.years?Math.round(r.scenes/r.years*100):0} in 100 years.`);
+  if(!a.includes('--quiet')){Object.entries(r.came).sort((x,y)=>y[1]-x[1]).forEach(([k,n])=>console.log(String(n).padStart(5)+'  '+k));Object.entries(r.tries).forEach(([k,t])=>console.log('  try '+Math.round(t[1]/t[0]*100)+'%  '+k));}
+  r.weak.forEach(x=>console.log('worth a look: '+x));r.bad.forEach(x=>console.error('BROKEN: '+x));console.log(r.bad.length?'ENGINE-PLAY: '+r.bad.length+' broken':'ENGINE-PLAY OK');process.exit(r.bad.length?1:0);}
