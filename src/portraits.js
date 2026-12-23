@@ -434,7 +434,9 @@
 
   function portraitFor(charOrId, yearOpt){
     if(!charOrId) return null;
-    var y = pCurrentYear(yearOpt);
+    var y = pCurrentYear(yearOpt), who = typeof charOrId === 'string' ? charOrId : charOrId.cid || charOrId.charId || charOrId.canonId || charOrId.id;
+    var st = window.ShinobiLife && window.ShinobiLife.state && window.ShinobiLife.state();
+    if(who === 'char_obito_uchiha' && st && st.arc && st.arc.f && st.arc.f.obitoSaved) y = Math.min(y, 60); // he came home: no mask
     if(typeof charOrId === 'string'){
       var s = charOrId.trim();
       var slug = pSlugForId(s, y);

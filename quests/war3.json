@@ -6,32 +6,51 @@
     {
       "id": "W3-001",
       "category": "main",
-      "title": "Bridge of Lightning and Stone",
+      "title": "The Ferry at Reed Bend",
       "region": "kusa",
-      "landmark": "Kannabi Bridge",
+      "landmark": "Reed Bend",
       "portrait": "char_minato_namikaze",
       "timeline": "war3",
       "yearMin": 52,
-      "yearMax": 61,
+      "yearMax": 60,
       "minAge": 10,
       "actors": [],
-      "premise": "Iwagakure's thousand-shinobi advance depends on Kannabi Bridge. Every courier and saboteur in Grass Country is racing the clock.",
+      "premise": "Two armies want the same river crossing in the Land of Grass. The ferryman wants neither of them on his boat.",
       "scenes": [
         {
           "id": "w3_s1",
-          "prompt": "An Iwa supply column marches toward the bridge approach at twilight.",
+          "prompt": "The ferryman has tied his boat to his own ankle. “Your lot came yesterday,” he says. “The others came the day before. Everybody pays in promises.” An Iwa patrol is ten minutes up the bank, and eleven villagers are hiding under his nets.",
           "choices": [
             {
               "id": "cut_bridge_lines",
-              "label": "Delay the vanguard long enough for Minato's strike to land",
+              "label": "Row the villagers over before the patrol arrives",
               "check": {
-                "stat": "speed",
+                "stat": "strength",
                 "dc": 22
               },
-              "passText": "Yellow lightning flashes down the gorge—the bridge collapses behind the vanguard!",
-              "failText": "You hold the ridge against heavy earth-style volleys until reinforcements arrive.",
+              "passText": "Three trips, and your hands are raw. On the last one the ferryman unties his ankle and takes an oar himself.",
+              "failText": "The patrol reaches the bank during the second trip. You drift under the willows with a hand over a child’s mouth until they have gone.",
               "flags": {
-                "war3.kannabi_aided": true
+                "war3.reed_bend": true
+              },
+              "rewards": {
+                "qc": 6,
+                "xp": 300,
+                "ryo": 420,
+                "rep": 9
+              }
+            },
+            {
+              "id": "talk_patrol",
+              "label": "Put on the ferryman’s hat and meet the patrol yourself",
+              "check": {
+                "stat": "intelligence",
+                "dc": 24
+              },
+              "passText": "You complain about the water level until the Iwa sergeant begs you to stop. They look for another crossing.",
+              "failText": "The sergeant asks what the river is called. You run, they follow you, and nobody looks under the nets.",
+              "flags": {
+                "war3.reed_bend": true
               },
               "rewards": {
                 "qc": 6,

@@ -3461,225 +3461,6 @@
       }
     },
     {
-      "id": "SCD-W3-01",
-      "category": "saveable_canon_death",
-      "title": "Before the Sky Falls: Save Obito Uchiha",
-      "targetName": "Obito Uchiha",
-      "targetNpcIds": [
-        "char_obito_uchiha"
-      ],
-      "portraitId": "char_obito_uchiha",
-      "supportingPortraits": [
-        "char_kakashi_hatake",
-        "char_rin_nohara",
-        "char_minato_namikaze"
-      ],
-      "era": "war3",
-      "timelines": [
-        "war3"
-      ],
-      "yearMin": 52,
-      "yearMax": 61,
-      "canonDeathYear": 60,
-      "minAge": 11,
-      "region": "kusa",
-      "landmark": "Kannabi Bridge Limestone Cavern",
-      "allowStranger": false,
-      "requiresConnection": [
-        {
-          "type": "family",
-          "targetNpcId": "char_obito_uchiha",
-          "relations": [
-            "parent",
-            "child",
-            "sibling",
-            "spouse",
-            "uncle",
-            "aunt",
-            "nephew",
-            "niece",
-            "cousin",
-            "grandparent",
-            "grandchild"
-          ],
-          "note": "Uchiha family member (parent, sibling, cousin, uncle/aunt, grandparent)"
-        },
-        {
-          "type": "sameClan",
-          "clanIds": [
-            "clan_uchiha"
-          ],
-          "note": "Uchiha clan shinobi deployed to the Grass front"
-        },
-        {
-          "type": "closeBond",
-          "targetNpcId": "char_obito_uchiha",
-          "roles": [
-            "sensei",
-            "student",
-            "teammate",
-            "lover",
-            "friend",
-            "rival"
-          ],
-          "minBond": 60
-        }
-      ],
-      "worldLedgerKey": "canon_death_obito_uchiha",
-      "premise": "Inside the Iwagakure cave near Kannabi Bridge, Obito Uchiha has just awakened his Sharingan to rescue Rin alongside Kakashi—and Iwa jōnin Kakkō is weaving Earth-Style: Rock-Shattering Collapse to bring the entire ceiling down on them.",
-      "steps": [
-        {
-          "id": "obito_s1",
-          "title": "Stop Kakkō's Cave-In",
-          "prompt": "Kakkō slams his palms into the limestone floor; cracks spiderweb overhead directly above Kakashi's blind side and Obito's sprint.",
-          "choices": [
-            {
-              "id": "ambush_interrupt_kakko",
-              "tactic": "ambush",
-              "label": "Blitz Kakkō mid-hand-seal to break his Earth Release before the massive ceiling boulder shears loose",
-              "check": {
-                "stat": "speed",
-                "dc": 26
-              },
-              "passText": "Your kunai pins Kakkō's wrist mid-seal—the cavern rumbles, but the killing boulder never breaks free!",
-              "failText": "Kakkō completes the seal just before falling; the ceiling begins to crash down!",
-              "relDelta": {
-                "char_obito_uchiha": 22,
-                "char_kakashi_hatake": 18,
-                "char_rin_nohara": 16
-              },
-              "flags": {
-                "scd.obito.kakko_interrupted": true
-              }
-            },
-            {
-              "id": "fight_shatter_boulder",
-              "tactic": "fight",
-              "label": "Leap beneath the falling slab and shatter the boulder mid-air with Chakra-Enhanced Strength or Lightning/Earth ninjutsu",
-              "check": {
-                "stat": "strength",
-                "dc": 28
-              },
-              "passText": "The giant limestone slab splits into harmless gravel above Obito's head as you push both him and Kakashi toward the daylight!",
-              "failText": "The weight cracks your guard and forces Obito to shove Kakashi clear alone.",
-              "relDelta": {
-                "char_obito_uchiha": 26,
-                "char_kakashi_hatake": 20
-              },
-              "flags": {
-                "scd.obito.boulder_shattered": true
-              }
-            },
-            {
-              "id": "intel_ftg_kunai",
-              "tactic": "intel",
-              "label": "Trigger Minato's marked Flying Thunder God kunai the instant Kakkō appears, summoning the Yellow Flash inside the cave",
-              "check": {
-                "stat": "intelligence",
-                "dc": 25
-              },
-              "passText": "Golden light flashes inside the cavern—Minato arrives before the rockfall, snatching Obito, Kakashi, and Rin clean outside!",
-              "failText": "The cave walls muffle the chakra pulse until the ceiling is already dropping.",
-              "relDelta": {
-                "char_obito_uchiha": 24,
-                "char_minato_namikaze": 18
-              },
-              "flags": {
-                "scd.obito.minato_summoned": true
-              }
-            }
-          ]
-        },
-        {
-          "id": "obito_s2",
-          "title": "Clear the Collapse & Iwa Pursuit",
-          "prompt": "Dust chokes the cave mouth while twenty Iwa reinforcements rush the ridge.",
-          "choices": [
-            {
-              "id": "evacuation_out",
-              "tactic": "evacuation",
-              "label": "Haul Obito and Rin out of the collapsing tunnel mouth before the second shockwave seals it forever",
-              "check": {
-                "stat": "speed",
-                "dc": 26
-              },
-              "passText": "You burst into the Grass forest sunlight together with all of Team Minato intact and alive!",
-              "failText": "A secondary collapse pins Obito's right side beneath tons of stone.",
-              "relDelta": {
-                "char_obito_uchiha": 28,
-                "char_rin_nohara": 22,
-                "char_kakashi_hatake": 20
-              },
-              "flags": {
-                "scd.obito.escaped_intact": true
-              }
-            },
-            {
-              "id": "sacrifice_brace",
-              "tactic": "sacrifice",
-              "label": "Brace an Earth-Pillar arch with your own body until Obito, Kakashi, and Rin scramble past",
-              "check": {
-                "stat": "stamina",
-                "dc": 27
-              },
-              "passText": "Your shoulders scream under the limestone, then Obito grabs your hand and yanks you free the instant the tunnel folds.",
-              "failText": "The pillar buckles before Obito clears the arch.",
-              "relDelta": {
-                "char_obito_uchiha": 32,
-                "char_kakashi_hatake": 24
-              },
-              "flags": {
-                "scd.obito.arch_held": true
-              }
-            },
-            {
-              "id": "fight_hold_iwa",
-              "tactic": "fight",
-              "label": "Hold the cave mouth against the Iwa relief squad while Rin stabilizes everyone's cuts",
-              "check": {
-                "stat": "ninjutsu",
-                "dc": 27
-              },
-              "passText": "Fire and dust keep the Iwa vanguard pinned until Minato's golden flash sweeps the field clean.",
-              "failText": "Iwa earth-quakers collapse the exit behind you.",
-              "relDelta": {
-                "char_obito_uchiha": 24,
-                "char_minato_namikaze": 20
-              },
-              "flags": {
-                "scd.obito.iwa_held": true
-              }
-            }
-          ]
-        }
-      ],
-      "successOutcome": {
-        "saved": true,
-        "worldLedgerState": "alive_saved",
-        "keepAliveNpcIds": [
-          "char_obito_uchiha"
-        ],
-        "rippleEffect": "Obito Uchiha never falls into Madara's underground cavern! He returns to Konoha alongside Kakashi and Rin, preventing the Masked Man's Nine-Tails Attack and Akatsuki corruption.",
-        "followUpBondBonus": 32,
-        "rewards": {
-          "qc": 18,
-          "xp": 940,
-          "ryo": 1500,
-          "rep": 28
-        },
-        "chronicleLog": "At Kannabi Bridge, you stopped Kakkō's cave-in and pulled Obito Uchiha out alive, rewriting the fate of the entire shinobi world."
-      },
-      "failureOutcome": {
-        "saved": false,
-        "worldLedgerState": "dead_canon",
-        "permanentDeathNpcIds": [
-          "char_obito_uchiha"
-        ],
-        "chronicleLog": "Obito Uchiha was crushed beneath the Kannabi Bridge cave-in after gifting his left Sharingan to Kakashi Hatake.",
-        "aftermath": "The world believes Obito dead—and in the shadows beneath the mountains, Madara's pawn begins to wake."
-      }
-    },
-    {
       "id": "SCD-W3-02",
       "category": "saveable_canon_death",
       "title": "Sever the Lightning, Seal the Beast: Save Rin Nohara",
@@ -3695,11 +3476,18 @@
       ],
       "era": "war3",
       "timelines": [
-        "war3"
+        "war3",
+        "mass"
       ],
-      "yearMin": 54,
+      "yearMin": 61,
       "yearMax": 61,
-      "canonDeathYear": 60,
+      "canonDeathYear": 61,
+      "prerequisites": {
+        "worldLedgerNot": [
+          "kannabi.open",
+          "kannabi.obito_saved"
+        ]
+      },
       "minAge": 12,
       "region": "fire_s",
       "landmark": "Blood-Mist Forest Clearing",

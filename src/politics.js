@@ -80,7 +80,7 @@ function p4gone(id,y){return !!(id&&!TL[id]&&window.NPCSIM&&NPCSIM.who(id)&&!NPC
 function p4tl2(){return typeof KAGE_TERMS!=='undefined'&&typeof canonAlive==='function';}
 function p4canon(v,y){ // same lookup as tl2's kageOf, but immune to the player-term override hook
   if(!p4tl2())return null;var t=KAGE_TERMS[v];if(!t)return null;var hit=null;
-  t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit;}
+  t.forEach(function(k){if(y>=k[1]&&y<=k[2]){var c=D.chars.filter(function(x){return x.village===v&&(k[3]?x.id===k[3]:String(x.role).indexOf(k[0])>=0)&&canonAlive(x,y);})[0];if(c)hit={title:k[0],start:k[1],c:c};}});return hit||kageHeir(v,y);}
 var p4heir=null; // successor voted in when the player dies in office; the heir's new life picks it up
 function p4canonNext(v,y){ // {c,title} of the next canon Kage after y (successor not yet in office), or null
   if(!p4tl2()||!KAGE_TERMS[v])return null;var best=null;
@@ -551,8 +551,8 @@ function politicsCard(){
 var P4_FIVE=[['village_konoha','Hokage'],['village_suna','Kazekage'],['village_kiri','Mizukage'],['village_kumo','Raikage'],['village_iwa','Tsuchikage']];
 /* static canon list for v0.2.14 (no tl2) and for villages tl2 has no terms for (Iwa): [title, from, to, name, char id or null] */
 var P4_STATIC_KAGE={
-  village_konoha:[['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju'],['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju'],['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],
-    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju'],
+  village_konoha:[['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju'],['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju'],['Third Hokage',33,60,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],
+    ['Fourth Hokage',61,62,'Minato Namikaze','char_minato_namikaze'],['Third Hokage',63,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi'],['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju'],
     ['Sixth Hokage',81,94,'Kakashi Hatake','char_kakashi_hatake'],['Seventh Hokage',95,999,'Naruto Uzumaki','char_naruto_uzumaki']],
   village_suna:[['First Kazekage',0,12,'Reto','char_reto_kazekage'],['Second Kazekage',13,24,'Shamon','char_shamon_kazekage'],['Third Kazekage',25,61,'The Third Kazekage','char_third_kazekage'],['Fourth Kazekage',62,74,'Rasa','char_rasa_kazekage'],['Fifth Kazekage',75,999,'Gaara','char_gaara_kazekage']],
   village_kiri:[['First Mizukage',0,15,'Byakuren','char_byakuren_mizukage'],['Second Mizukage',16,40,'Gengetsu Hōzuki','char_gengetsu_hozuki'],['Third Mizukage',41,60,'Third Mizukage','char_third_mizukage'],['Fourth Mizukage',61,76,'Yagura Karatachi','char_yagura_karatachi'],['Fifth Mizukage',77,94,'Mei Terumī','char_mei_terumi'],['Sixth Mizukage',95,999,'Chōjūrō','char_chojuro']],

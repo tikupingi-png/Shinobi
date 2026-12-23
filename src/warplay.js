@@ -27,7 +27,7 @@ var _wpEff=wEff;wEff=function(w){if(wpPrevented(w.id))return {id:w.id,n:w.n,s:w.
 var _wpLines=warLines;warLines=function(y){var L=_wpLines(y);if(!S||!S.wars)return L;WW_LIST.forEach(function(w){if(!wpPrevented(w.id))return;L=L.filter(function(t){return String(t).indexOf(w.n)<0;});});return L;};
 var _wpYE=yearEvents;yearEvents=function(){if(!S||!S.wars)return _wpYE();var all=CANON_EV;CANON_EV=all.filter(function(e){return !WW_LIST.some(function(w){return wpPrevented(w.id)&&e.y===w.s&&/World War/.test(e.t);});});try{return _wpYE();}finally{CANON_EV=all;}};
 /* story events that need the war */
-(function(){var need={hanzo:'ww2',kannabi:'ww3',rin:'ww3'};ST_EV.forEach(function(e){if(!need[e.id])return;var p=e.pre;e.pre=function(){return !wpPrevented(need[e.id])&&p();};});})();
+(function(){var need={hanzo:'ww2'};ST_EV.forEach(function(e){if(!need[e.id])return;var p=e.pre;e.pre=function(){return !wpPrevented(need[e.id])&&p();};});})();
 
 function wpCanAct(){if(!S||!S.alive||S.village==='village_none'||S.age<16)return false;
   return S.rank==='kage'||(RANK_IDX[S.rank]||0)>=5||!!S.anbu||(S.posts||[]).indexOf('clan_head')>=0;}

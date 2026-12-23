@@ -135,20 +135,9 @@ var ST_EV=[
      {text:'🏛️ Argue in council with the evidence you saw',fn:function(){if(S.rep>=50){S.arc.f.hizashi=1;S.rep+=10;stOk('⚡ Your testimony shames Kumo. Hizashi Hyūga lives.');}else stOk('⚡ Nobody listens to someone of your standing. Hizashi dies.','bad');}},
      {text:'🕯️ Let it happen',fn:function(){stOk('⚡ Hizashi Hyūga gives his life for his brother.','bad');}}]);});}},
   {text:'🔔 Sound the alarm',fn:function(){S.rep+=4;stOk('⚡ Hiashi catches the kidnapper himself.','info');}}]);}},
-{id:'kannabi',t:'Kannabi Bridge',y:[59,59],p:1,
- pre:function(){var tm=stSensei('char_minato_namikaze')||stTeam('char_obito_uchiha')||stTeam('char_rin_nohara')||stTeam('char_kakashi_hatake');return stKonoha()&&S.age>=11&&(tm?R()<0.9:(stRk()>=3&&R()<0.3));},
- run:function(){var tm=stSensei('char_minato_namikaze')||stTeam('char_obito_uchiha')||stTeam('char_rin_nohara');
-  stModal('🌉 Kannabi Bridge',(tm?'Team Minato is sent behind Iwa lines to destroy Kannabi Bridge. ':'You are with the support unit near Kannabi Bridge. ')+'Iwa ninja take Rin. Kakashi wants to finish the mission; Obito refuses to leave her.',[
-  {text:'🏃 Go with Obito to save Rin',fn:function(){stFight('🌉 Iwa ambush squad',stEnemy('Iwa Jōnin',null,'A',2),'A',function(){S.arc.f.obitoSaved=1;stSave('char_obito_uchiha');stAddRel('char_obito_uchiha',25);stAddRel('char_rin_nohara',20);S.rep+=15;gainXP(700,'story');stOk('🌉 You pull Obito out from under the falling rocks. He lives, and stays in Konoha.');},function(){stOk('🌉 The cave collapses on Obito. You could not reach him.','bad');});}},
-  {text:'📜 Finish the mission',fn:function(){gainXP(300,'story');stOk('🌉 The bridge falls. So does Obito.','bad');}}]);}},
-{id:'rin',t:'Rin and the Three-Tails',y:[60,60],p:0.9,
- pre:function(){return stKonoha()&&(stTeam('char_rin_nohara')||stSensei('char_minato_namikaze')||S.arc.f.obitoSaved)&&stAlive('char_rin_nohara');},
- run:function(){stModal('🐢 Rin','Kiri has kidnapped Rin and sealed the Three-Tails inside her. They plan to let it loose in Konoha.',[
-  {text:'⚔️ Rescue her before Kiri catches up',fn:function(){stFight('🐢 Kiri ANBU squad',stEnemy('Kiri ANBU captain',null,'A',3),'A',function(){
-    stModal('🐢 Rin’s choice','Rin wants to die rather than become a weapon against Konoha.',[
-     {text:'🌀 Ask Kushina to seal the beast safely',fn:function(){stSave('char_rin_nohara');stAddRel('char_rin_nohara',30);S.rep+=20;gainXP(800,'story');stOk('🐢 Kushina’s seals hold the Three-Tails. Rin lives.');}},
-     {text:'🕯️ You cannot stop her',fn:function(){S.trauma=Math.max(S.trauma,70);stOk('🐢 Rin throws herself onto Kakashi’s Chidori.','bad');}}]);},function(){S.trauma=Math.max(S.trauma,60);stOk('🐢 Kiri catches you. Rin dies in the fighting.','bad');});}},
-  {text:'🕯️ Leave it to Kakashi',fn:function(){S.trauma=Math.max(S.trauma,50);stOk('🐢 Rin dies. Kakashi never talks about it.','bad');}}]);}},
+// Year 61 is told by crisis-kannabi.js, which fills in both entries.
+{id:'kannabi',t:'Kannabi Bridge',y:[61,61],p:1,pre:function(){return false;},run:function(){}},
+{id:'rin',t:'Rin',y:[62,62],p:1,pre:function(){return false;},run:function(){}},
 {id:'hanzo',t:'The Sannin and Hanzō',y:[43,43],p:1,
  pre:function(){return stKonoha()&&S.age>=14&&stRk()>=2&&stAlive('char_hanzo_ame');},
  run:function(){var strong=S.level>=35;stModal('🦎 Hanzō of the Salamander','In the rain, three young Konoha ninja, Jiraiya, Tsunade and Orochimaru, stand against Hanzō alone.',[

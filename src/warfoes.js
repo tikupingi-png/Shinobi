@@ -12,7 +12,7 @@ var WF_FR={village_konoha:['Konoha front','the forests of Fire Country'],village
 var WF_RISK={ww1:{village_kumo:2,village_konoha:2},ww2:{village_iwa:2,village_konoha:2},ww3:{village_iwa:2,village_konoha:2}};
 var WF_WARS={ww1:['village_iwa','village_kumo','village_kiri','village_suna','village_ame'],ww2:['village_iwa','village_kumo','village_kiri','village_suna','village_ame'],ww3:['village_iwa','village_kumo','village_kiri','village_suna','village_ame']};
 /* Kage / leader terms on the year scale: [title, from, to, id] */
-var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,59,'char_hiruzen_sarutobi'],['Fourth Hokage',60,61,'char_minato_namikaze']],
+var WF_KAGE={village_konoha:[['First Hokage',0,26,'char_hashirama_senju'],['Second Hokage',27,32,'char_tobirama_senju'],['Third Hokage',33,60,'char_hiruzen_sarutobi'],['Fourth Hokage',61,62,'char_minato_namikaze']],
   village_iwa:[['First Tsuchikage',0,16,'char_ishikawa_tsuchikage'],['Second Tsuchikage',17,32,'char_mu_tsuchikage'],['Third Tsuchikage',33,98,'char_onoki_tsuchikage']],
   village_kumo:[['First Raikage',0,15,'char_first_raikage'],['Second Raikage',16,29,'char_second_raikage'],['Third Raikage',32,59,'char_third_raikage'],['Fourth Raikage',60,999,'char_a_yotsuki']],
   village_suna:[['First Kazekage',0,12,'char_reto_kazekage'],['Second Kazekage',13,24,'char_shamon_kazekage'],['Third Kazekage',25,61,'char_third_kazekage'],['Fourth Kazekage',62,74,'char_rasa_kazekage']],

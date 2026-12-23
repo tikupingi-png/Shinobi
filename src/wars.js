@@ -1,8 +1,8 @@
-/* ---------- Shinobi World Wars (tl3): First (16–21), Second (36–44), Third (52–60) ----------
+/* ---------- Shinobi World Wars (tl3): First (16–21), Second (36–44), Third (52–61) ----------
    Inlined into game.js by the bundler (WARS placeholder). Shares S, log, queueModal, promote, fight, genEnemy, missionSuccess, injure,
    curYear, eraName, warLines, fixTimeline, WARS/TL/canonAlive/CHAR/D (game.js). Does not touch combat.js, tree.js, politics.js, the library or merit rules.
-   Year scale (Konoha): First Hokage 0–26, Second 27–32, Third 33–59, Fourth 60–61. First War 16–21 (Hashirama/Tobirama era), Second War 36–44
-   (Hiruzen's early reign; the Sannin earn their name), Third War 52–60 (Kannabi Bridge, Minato's rise). No pre-founding era.
+   Year scale (Konoha): First Hokage 0–26, Second 27–32, Third 33–60, Fourth 61–62. First War 16–21 (Hashirama/Tobirama era), Second War 36–44
+   (Hiruzen's early reign; the Sannin earn their name), Third War 52–61 (Kannabi Bridge, Minato's rise). No pre-founding era.
    State: S.war {on, squad, ev, offer, early, cas, mu}; S.trauma (0–100, clamped); S.wars[id] = Hokage-changed outcome {e,out,dy,d[],lines{}} (only exists
    once a player Hokage decided something, so every other life keeps the canon years). */
 var WW_LIST=(function(){var ids={'First Shinobi World War':'ww1','Second Shinobi World War':'ww2','Third Shinobi World War':'ww3'},L=[];
@@ -23,10 +23,10 @@ var WW_YLINES=[
  {w:'ww2',y:42,ids:['char_hanzo_ame'],t:'Hanzō of the Salamander holds Amegakure against all comers.'},
  {w:'ww2',y:43,ids:['char_hanzo_ame','char_jiraiya','char_tsunade_senju','char_orochimaru'],t:'Hanzō spares three young Konoha fighters and names them the Sannin: Jiraiya, Tsunade and Orochimaru.'},
  {w:'ww3',y:53,ids:['char_third_raikage'],t:'The Third Raikage’s Kumo sends lightning-fast raiders across the border.'},
- {w:'ww3',y:56,ids:['char_onoki_tsuchikage','char_kitsuchi'],t:'Ōnoki and Kitsuchi lead Iwa’s push toward Kannabi Bridge.'},
+ {w:'ww3',y:56,ids:['char_onoki_tsuchikage'],t:'Ōnoki’s Iwagakure sends column after column through the Land of Grass.'},
  {w:'ww3',y:58,ids:['char_minato_namikaze'],t:'Minato Namikaze’s speed earns him the name the Yellow Flash.'},
- {w:'ww3',y:59,ids:['char_minato_namikaze','char_obito_uchiha','char_rin_nohara','char_kakashi_hatake'],t:'Kannabi Bridge: Minato’s team — Kakashi, Obito and Rin — is sent to cut off Iwa’s route.'},
- {w:'ww3',y:60,ids:['char_minato_namikaze'],t:'Minato’s Flying Thunder God breaks the Iwa advance. The war winds down.'}];
+ {w:'ww3',y:60,ids:['char_minato_namikaze'],t:'Iwa’s field orders gain a line: if you see the Yellow Flash, run.'},
+ {w:'ww3',y:61,ids:['char_minato_namikaze','char_obito_uchiha','char_rin_nohara','char_kakashi_hatake'],t:'Minato’s team, Kakashi, Obito and Rin, is sent to cut Iwa’s supply route at Kannabi Bridge.'}];
 function wOv(id,s){s=s||S;var o=s&&s.wars&&typeof s.wars==='object'?s.wars[id]:null;return o&&typeof o==='object'&&isFinite(o.e)?o:null;}
 function wBase(id){var r=null;WW_LIST.forEach(function(w){if(w.id===id)r=w;});return r;}
 function wCap(w){var n=null;WW_LIST.forEach(function(x){if(x.s>w.s&&(!n||x.s<n.s))n=x;});var c=w.ce+2;if(n)c=Math.min(c,n.s-1);return c;}
@@ -93,7 +93,6 @@ function wPickEvent(w,y){var v=S.village,fs=wFoes(w,y,v),al=wAllies(w,y,v);
   if(w.id==='ww1'){var e1=pickA(W_EV1.concat(W_EV));return {e:e1,foe:e1.foe||null,who:''};}
   var named=fs.length&&R()<0.6?pickA(fs):null;
   if(named)return {e:{t:'Facing '+named.name,x:wFoeText(named,y),a:'Meet them head-on',b:'Guard the supply line'},foe:named,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};
-  if(w.id==='ww3'&&y>=58&&wFighter('char_minato_namikaze',y)&&R()<0.5)return {e:{t:'Kannabi Bridge',x:'The fight for Kannabi Bridge decides the war’s next move. '+(v==='village_konoha'?'Minato’s team needs support.':'Konoha’s Yellow Flash is somewhere on the bridge.'),a:'Join the bridge assault',b:'Hold the rear camp'},foe:null,who:''};
   var e2=pickA(W_EV);return {e:e2,foe:null,who:al.length?' On our side: '+al.map(function(c){return c.name;}).join(', ')+'.':''};}
 function wEvent(w,y,ps){if(typeof addMerit==='function')addMerit(1); // p2d: war events give merit
   var pk=wPickEvent(w,y),e=pk.e,who=pk.who||'';if(ps&&ps.length&&!pk.who&&w.id!=='ww1')who=' At the front: '+ps.map(function(c){return c.name;}).join(', ')+'.';

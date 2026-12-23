@@ -174,9 +174,9 @@ var KH_COUP_KAGE={
   village_konoha:[
     ['First Hokage',0,26,'Hashirama Senju','char_hashirama_senju',['water','earth']],
     ['Second Hokage',27,32,'Tobirama Senju','char_tobirama_senju',['water']],
-    ['Third Hokage',33,59,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
-    ['Fourth Hokage',60,61,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
-    ['Third Hokage',62,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Third Hokage',33,60,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
+    ['Fourth Hokage',61,62,'Minato Namikaze','char_minato_namikaze',['wind','lightning']],
+    ['Third Hokage',63,74,'Hiruzen Sarutobi','char_hiruzen_sarutobi',['fire','earth']],
     ['Fifth Hokage',75,80,'Tsunade','char_tsunade_senju',['earth','lightning']],
     ['Sixth Hokage',81,95,'Kakashi Hatake','char_kakashi_hatake',['lightning','earth']]
   ],
