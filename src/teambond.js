@@ -11,15 +11,19 @@ function tbAlive(p,sensei){ // {ok, why}
   if(p.dead)return {ok:false,why:'has died'};
   if(p.canon&&typeof canonAlive==='function'&&!canonAlive(p.id))return {ok:false,why:'has died'};
   if(sensei&&p.retired)return {ok:false,why:'has retired'};
+  var st=window.WLEDGER?WLEDGER.actorStatus(p.id):null;             // v0.5.187: captive, missing and injured people cannot train with you
+  if(st&&st.exists&&!st.available)return {ok:false,why:{dead:'has died',captive:'is held captive',missing:'is missing',injured:'is recovering from injuries'}[st.state]||'is away'};
   if(sensei&&p.canon&&TL[p.id]&&curYear()-TL[p.id][0]>=60)return {ok:false,why:'has retired'};
   return {ok:true};
 }
-function tbBond(p){var v;if(p.canon){var n=S.npc[p.id];v=n&&typeof n.rel==='number'?n.rel:0;}else v=S.team.bonds[p.id];if(typeof v!=='number'||!isFinite(v))v=0;return clamp(Math.round(v),0,100);}
-function tbAdd(p,d){var v=clamp(tbBond(p)+d,0,100);if(p.canon){var n=npc(p.id);n.rel=v;}else S.team.bonds[p.id]=v;tbMilestone(p);return v;}
+/* the bond is the friendship of the shared relationship (WLEDGER): S.npc[id].rel for canon people, S.team.bonds[id] for the others. Every step also builds a little trust. */
+function tbBond(p){return clamp(Math.round(WLEDGER.relation(p.id).friendship)||0,0,100);}
+function tbAdd(p,d){var b=tbBond(p),v=clamp(b+d,0,100),f=WLEDGER.relation(p.id).friendship;if(p.canon)npc(p.id);
+  WLEDGER.relate(p.id,{friendship:v-f,trust:Math.max(1,Math.round(d/3))});tbMilestone(p);return tbBond(p);}
 function tbLabel(b){return b>=80?'best friends':b>=60?'close':b>=35?'friendly':b>=15?'getting along':'distant';}
 function tbMilestone(p){var t=tbS(),b=tbBond(p);if(t.mile[p.id]||b<80)return;t.mile[p.id]=1;
-  if(p.sensei){var st=pickA(STATS);S.stats[st]=clamp(S.stats[st]+2,0,100);S.happiness=clamp(S.happiness+5,0,100);log('🎁 '+p.name+' sees you as a true student and gives you a keepsake. +2 '+STAT_LABEL[st]+'.','good');}
-  else{S.happiness=clamp(S.happiness+6,0,100);log('💛 '+p.name+' is your best friend now. You would trust them with your life.','good');}}
+  if(p.sensei){var st=pickA(STATS);S.stats[st]=clamp(S.stats[st]+2,0,100);S.happiness=clamp(S.happiness+5,0,100);WLEDGER.relate(p.id,{respect:10,loyalty:10},'You were the student they gave a keepsake to.');log('🎁 '+p.name+' sees you as a true student and gives you a keepsake. +2 '+STAT_LABEL[st]+'.','good');}
+  else{WLEDGER.relate(p.id,{loyalty:15},'You became best friends.');S.happiness=clamp(S.happiness+6,0,100);log('💛 '+p.name+' is your best friend now. You would trust them with your life.','good');}}
 function tbUsed(key){var t=tbS();return t.used[key]||0;}
 function tbSpend(key){var t=tbS();if(tbUsed(key)>=TB_PER_PERSON){toast('You have spent enough time with them this year.');return false;}t.used[key]=(t.used[key]||0)+1;return true;}
 function tbFind(id){var t=S.team;if(!t)return null;if(t.sensei&&('s:'+t.sensei.id)===id){var s={id:t.sensei.id,name:t.sensei.name,canon:t.sensei.canon,sensei:1,dead:t.sensei.dead,retired:t.sensei.retired};return s;}

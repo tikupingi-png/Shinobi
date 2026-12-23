@@ -34,20 +34,21 @@ var _stYE=yearEvents;yearEvents=function(){if(!S||!S.arc||!S.arc.prev)return _st
    y:[from,to] canon year window · pre():prerequisites · p:chance per eligible year (0-1) · run() */
 var ST_EV=[
 /* LIST 1 */
-{id:'massacre_head',t:'The Uchiha coup is averted',y:[66,69],p:1,
- pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&(S.clanStanding||0)>=50&&S.rep>=40;},
- run:function(){S.arc.prev[70]=1;['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);S.arc.f.uchihaSafe=1;
-  stModal('🔥 The Uchiha question','As clan head you sit with the Hokage and the elders. Your standing in the clan and your good name in the village let you defuse the coup talk before it turns to blood.',[{text:'🤝 Seal the agreement',fn:function(){S.rep+=10;S.clanStanding=clamp(S.clanStanding+8,0,100);gainXP(400,'story');stOk('🔥 You negotiated a new place for the Uchiha in Konoha. The massacre will not happen.');}}]);}},
-{id:'massacre',t:'The night of the Uchiha',y:[68,69],p:1,
- pre:function(){return stKonoha()&&S.age>=12&&!S.arc.prev[70]&&(S.clan==='clan_uchiha'||stRk()>=5||S.anbu);},
- run:function(){var uch=S.clan==='clan_uchiha',sh=stAlive('char_shisui_uchiha'),itr=stRel('char_itachi_uchiha'),shr=stRel('char_shisui_uchiha');
-  var talk=(S.level>=40&&(itr>=55||shr>=55))||(S.rep>=70&&stRk()>=5)||(stRk()>=3&&!!(S.ledger&&S.ledger.flags&&S.ledger.flags['kyuubi.uchiha_cleared']));
-  stModal('🌙 Whispers of a coup',(uch?'Your clan is planning a coup. ':'The Uchiha are planning a coup, and the elders are planning an answer. ')+'Itachi looks like a man carrying a terrible order.',[
-   {text:'🗣️ Mediate between the clan and the Hokage'+(talk?'':' (needs Lv 40 + a close bond with Itachi or Shisui, great renown as Jōnin, or a clan cleared of blame for the Nine-Tails)'),fn:function(){
-     if(talk&&R()<0.8){S.arc.prev[70]=1;['char_fugaku_uchiha','char_shisui_uchiha'].forEach(stSave);S.arc.f.uchihaSafe=1;S.rep+=12;stAddRel('char_itachi_uchiha',15);gainXP(500,'story');stOk('🌙 Your mediation works. The coup is called off and the Uchiha massacre never happens.');}
-     else stOk('🌙 Nobody listens to you. The plans go on.','bad');}},
-   sh?{text:'👁️ Help Shisui use Kotoamatsukami on the clan',fn:function(){stFight('👁️ Protect Shisui from Danzō',stEnemy('Danzō Shimura','char_danzo_shimura','S',-6),'S',function(){stSave('char_shisui_uchiha');stAddRel('char_shisui_uchiha',25);if(R()<0.6){S.arc.prev[70]=1;stSave('char_fugaku_uchiha');S.arc.f.uchihaSafe=1;stOk('👁️ Shisui keeps both eyes. His genjutsu turns the clan from the coup. The massacre never happens.');}else stOk('👁️ Shisui lives, but the clan cannot be turned.','info');},function(){stOk('👁️ Danzō takes Shisui’s eye. Shisui is lost.','bad');});}}:null,
-   {text:'🚶 Stay out of it',fn:function(){stOk('🌙 You keep your head down.','info');}}]);}},
+// Resolve the invasion before the two-event limit can fill with incidental stories.
+{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
+ pre:function(){var p=CRISIS.plan();return !!p&&(p.def.id==='crush'||p.def.id==='crush_suna');},
+ run:function(){CRISIS.start(S.village==='village_suna'?'crush_suna':'crush');}},
+// An established clan head can settle the dispute before the Year 70 crisis.
+{id:'district_agreement',t:'A shared watch',y:[66,69],p:1,
+ pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&S.clanStanding>=50&&S.rep>=40&&
+   !wsDiverged()&&!S.rogue?.active&&!S.arc.prev[70]&&!S.arc.f.uchihaSafe&&!S.ledger?.flags?.['world.uchiha_accord']&&!S.quests?.flags?.['world.uchiha_accord'];},
+ run:function(){
+   S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
+   ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){
+     if(WLEDGER.actorStatus(id).available)stSave(id);
+   });
+   log('As clan head you secure a joint patrol agreement. The elders accept a police seat at the council table.','good');
+ }},
 {id:'massacre_night',t:'The Uchiha massacre',y:[70,70],p:1,
  pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&!S.arc.prev[70];},
  run:function(){stModal('🩸 The Uchiha massacre','Screams in the Uchiha district. Itachi moves through the streets with his sword drawn.',[
@@ -77,12 +78,6 @@ var ST_EV=[
   {text:'🌑 Join Root',fn:function(){S.arc.f.root=1;gainXP(600,'story');S.happiness=clamp(S.happiness-12,0,100);stAddRel('char_danzo_shimura',20);stOk('🌑 You take the cursed tongue seal and vanish into Root.','info');}},
   {text:'✋ Refuse',fn:function(){stAddRel('char_danzo_shimura',-15);stOk('🌑 Danzō says nothing. Root agents follow you for a while.','info');}},
   {text:'📜 Tell the Hokage',fn:function(){S.rep+=8;stAddRel('char_hiruzen_sarutobi',12);stAddRel('char_danzo_shimura',-25);stOk('🌑 The Hokage thanks you. Danzō now sees you as a problem.');}}]);}},
-{id:'invasion',t:'The Konoha Crush',y:[74,74],p:1,
- pre:function(){return stKonoha()&&S.age>=12&&stAlive('char_hiruzen_sarutobi');},
- run:function(){var strong=stRk()>=5&&S.level>=55;stModal('🍂 The Chūnin Exam invasion','Sand and Sound ninja flood the arena. On the roof, Orochimaru has trapped the Hokage in a barrier.',[
-  strong?{text:'⚔️ Break the barrier and help the Third',fn:function(){stFight('🍂 Orochimaru',stEnemy('Orochimaru','char_orochimaru','S'),'S',function(){S.arc.prev[74]=1;stSave('char_hiruzen_sarutobi');S.rep+=30;gainXP(900,'story');stOk('🍂 You and the Third drive Orochimaru off. The Hokage lives, though he will step down.');},function(){stOk('🍂 You cannot break through. The Third falls.','bad');});}}:null,
-  {text:'🛡️ Defend the stands',fn:function(){stFight('🍂 Sound ninja',stEnemy('Sound Jōnin',null,'B'),'B',function(){S.rep+=10;stOk('🍂 You protect the civilians in the stands.');});}},
-  {text:'🏠 Evacuate the Academy',fn:function(){S.rep+=6;stOk('🍂 Every Academy child gets out safely.');}}]);}},
 {id:'pain',t:'Pain’s assault',y:[77,77],p:1,
  pre:function(){return stKonoha()&&S.age>=14;},
  run:function(){var strong=S.level>=65;stModal('🌧️ Pain','Six bodies with the same ringed eyes walk into Konoha looking for the Nine-Tails.',[

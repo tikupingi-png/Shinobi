@@ -29,7 +29,7 @@ function spAvg(st,ks){var a=0;ks.forEach(function(k){a+=spN(st&&st[k],30);});ret
 function spTarget(key){if(!S||!key)return null;
   if(key==='p'){var p=S.partner;if(!p||!p.alive)return null;return {key:key,name:p.name,rec:p,clan:p.clan,lv:Math.round(spAvg(p.stats,['speed','perception','intelligence'])*0.7),sense:(p.kg||[]).indexOf('kg_byakugan')>=0?16:0,canon:0,prot:0,tier:'C',own:1,role:'partner'};}
   if(key.indexOf('f:')===0){var f=S.family.filter(function(x){return 'f:'+x.id===key;})[0];if(!f||!f.alive||f.age<12)return null;return {key:key,name:f.name,rec:f,clan:S.clan,lv:Math.round(8+f.age/3),sense:0,canon:0,prot:0,tier:'C',own:1,role:f.role};}
-  if(key.indexOf('c:')===0){var id=key.slice(2),c=CHAR[id];if(!c||!canonAlive(id)||!isMet(c)||(S.story&&S.story.exl&&S.story.exl[id]!=null))return null;
+  if(key.indexOf('c:')===0){var id=key.slice(2),c=CHAR[id];if(!c||!canonAlive(id)||!isMet(c)||(window.WLEDGER&&/captive|missing|dead/.test(WLEDGER.actorStatus(id).state))||(S.story&&S.story.exl&&S.story.exl[id]!=null))return null;
     var sn=0,kg=c.kg||[];if(kg.indexOf('kg_byakugan')>=0||kg.indexOf('kg_tenseigan')>=0)sn+=16;if(kg.indexOf('kg_sharingan')>=0)sn+=10;if(c.clan==='clan_inuzuka'||c.clan==='clan_aburame')sn+=8;
     (c.traits||[]).forEach(function(t){if(/perceptive|observant|suspicious|guarded|sharp|secretive/.test(t))sn+=4;});
     var pr=false;try{pr=!!(window.KS&&KS.protectedId(id))||isVillageKage(c);}catch(e){}
