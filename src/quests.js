@@ -13,7 +13,7 @@
     { id: 'qc_sp_manual', name: 'Forbidden Training Manual', cost: 15, desc: '+2 Skill Points (SP)', apply: function(s){ s.sp=(s.sp||0)+2; } }
   ];
 
-  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
+  const actorBooks={"canon-tsunade_senju":["ww2","war3"],"canon-itachi_uchiha":["mass","naruto"],"canon-minato_namikaze":["ww2","war3","mass"],"canon-kakashi_hatake":["war3","mass","naruto"],"canon-tobirama_senju":["ww1","ww2"],"canon-obito_uchiha":["war3","mass"],"canon-fugaku_uchiha":["mass"],"canon-kitsuchi":["war3","mass"],"canon-hanzo_ame":["ww2"],"canon-killer_b":["war3","mass"]};
   const characterPacks = [...Object.keys(actorBooks), 'arcs_shisui'];
   var PACK_URLS={
     ...Object.fromEntries(Object.keys(actorBooks).map(k=>[k,'quests/story-'+k.slice(6)+'.json'])),
@@ -78,6 +78,19 @@
     }
     q.claimedRewards.shisuiLeftEye=true;
   }
+  // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
+  const EVENT_CHAPTERS={decoy:'canon-tobirama_senju-10'};
+  function settleEventChapters(s,q){
+    for(const [event,id] of Object.entries(EVENT_CHAPTERS)){
+      const r=s.crisis?.past?.[event],before=id.replace(/\d+$/,n=>n-1);
+      if(!r||q.resolved[id]||q.resolved[before]?.status!=='completed')continue;
+      const text=[].concat(r.text||[])[0]||r.title;
+      q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
+      delete q.active[id];
+      q.consequences.push({year:r.y,age:r.y-(s.by??0),questId:id,text:'The story ended with: '+r.title});
+    }
+  }
+
   function ensureQuests(s){
     s = s || S;
     if(!s) return null;
@@ -108,6 +121,7 @@
     if(!Array.isArray(q.consequences)) q.consequences = [];
     clearFalseBlame(s);
     reconcileLegacy(s,q);
+    settleEventChapters(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
       q.consequences=q.consequences.filter(c=>c.questId&&!retired(c.questId));
@@ -412,15 +426,12 @@
     }
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10&&decision==='a'&&trust>=50&&s.villageStanding>=60)flags['world.uchiha_accord']=true;
     if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
-    if(def.storyActor==='char_tobirama_senju'&&def.step===10&&act.battles?.some(b=>b.result==='win'))flags['world.escort_saved']=true;
     let outcome='';
     if(def.storyActor==='char_itachi_uchiha'&&def.step===9&&act.contextRoute!=='accord'){
       outcome=flags['world.uchiha_accord']?'The joint stand-down succeeds. The coup has been prevented.':'This mission ends without a joint stand-down.';
     }
     if(def.storyActor==='char_obito_uchiha'&&def.step===7)
       outcome=flags['world.bridge_rescue']?'Obito was rescued at Kannabi Bridge.':'Obito’s rescue remains unconfirmed. You need to win the fight and answer the signal.';
-    if(def.storyActor==='char_tobirama_senju'&&def.step===10)
-      outcome=flags['world.escort_saved']?'Tobirama survived the ambush.':'The escort could not confirm Tobirama’s safety.';
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10)
       outcome=flags['world.uchiha_accord']?'The accord passed. The coup has been prevented.':'No accord was reached. The conflict remains unresolved.';
     return {...ch,flags,id:decision,relDelta:{[def.storyActor]:gain},rewards:rw,
@@ -599,7 +610,8 @@
       landmark,premise,historyV2:true,timelines:actorBooks[b.key],minAge:b.minAge,
       yearMin:b.years[i],yearMax:b.ends[i],requiresQuest:i?b.key+'-'+i:undefined,
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
-      contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],epilogue:i+1>=(b.rules.after||b.chapters.length)
+      contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
+      eventId:b.eventId&&i+1===b.chapters.length?b.eventId:undefined,epilogue:!b.eventId&&i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -660,6 +672,7 @@
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
+    if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in Konoha.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
@@ -901,7 +914,6 @@
     if(def.storyActor==='char_killer_b'&&def.step>=6&&def.step<=8){
       if(['char_a_yotsuki','char_minato_namikaze'].some(k=>actorInfo(k,s).dead||actorInfo(k,s).away))return 'The two forces cannot meet.';
     }
-    if(def.storyActor==='char_tobirama_senju'&&s.saved?.[who]!=null)return 'The ambush has already been resolved.';
     if(def.storyActor&&!(RANK_IDX[s.rank]>=(def.storyActor==='char_itachi_uchiha'&&def.step===1?1:2)))return 'Graduate first.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
@@ -1422,7 +1434,6 @@
       (s.saved??={})[id]=y;
     }
     if(flagsToSet?.['world.bridge_rescue']){((s.arc??={}).f??={}).obitoSaved=1;rememberSurvivor('char_obito_uchiha');}
-    if(flagsToSet?.['world.escort_saved'])rememberSurvivor('char_tobirama_senju');
     if(flagsToSet?.['arc.shisui.shisui_alive'])rememberSurvivor('char_shisui_uchiha');
     if(flagsToSet?.['world.uchiha_accord']){
       ['char_fugaku_uchiha','char_shisui_uchiha','char_mikoto_uchiha'].forEach(rememberSurvivor);

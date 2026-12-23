@@ -36,7 +36,7 @@ var ER_NEWS={
  20:['The war wears on. Whole clans are wiped out on the borders.','Villages swap students and scrolls.','ww1'],
  22:'A peace treaty ends the war. Hashirama’s dream of peace is badly scarred.',24:'The Uzumaki seal masters strengthen Konoha’s barriers.',
  26:'The First Hokage, Hashirama Senju, dies. Tobirama Senju becomes the Second Hokage.',28:'Tobirama founds the Konoha Military Police and gives it to the Uchiha.',
- 30:'Kumogakure offers peace talks to Konoha. The Kinkaku Force does not like it.',32:'The Second Hokage dies covering his students’ escape from the Kinkaku Force. Hiruzen Sarutobi becomes the Third Hokage.',
+ 30:'Kumogakure offers peace talks to Konoha. The Kinkaku Force does not like it.',32:'The Gold and Silver Brothers kill the Second Raikage at the signing of the peace. The Second Hokage stays behind so that his students can escape, and takes the brothers with him. Hiruzen Sarutobi becomes the Third Hokage.',
  34:'The Fire daimyō grows rich, and the other nations look at the Land of Fire’s fields with envy.',
  38:'Kumo and Iwa build new armies. The peace is thin.',
  45:['The Second War spreads to the small countries. Ame is a battlefield for everyone.','Uneasy peace: armies march to the borders and back.','ww2'],
@@ -87,9 +87,8 @@ var ER_CH=[
  erCh(['f_hashirama',26,26,6,80,KON,0,1,'🌳 The First Hokage is dead','Hashirama Senju, the God of Shinobi, has died. The whole village stands in the rain at his funeral. Tobirama Senju is named the Second Hokage.',function(){return [
   {text:'🌳 Lay a leaf on his grave',fn:function(){erInfo('Tobirama notices you and nods. "My brother believed in children like you."');}},
   {text:'💪 Swear to protect his village',fn:function(){erGood('You swear on the Will of Fire.',5,60);}}];}]),
- erCh(['f_kinkaku',30,32,12,80,['village_konoha','village_kumo'],2,1,'⚡ The Kumo peace talks','Konoha and Kumogakure meet for peace talks. But the Kinkaku Force, Kumo soldiers who want war, are hiding in the hills.',function(){return erV()==='village_konoha'?[
-  erFightC('⚔️ Stay as Tobirama’s decoy','Kinkaku Force','S',function(){stSave('char_tobirama_senju');erGood('You hold off the Kinkaku Force long enough for the Second Hokage to escape alive. History has changed.',25,600);},function(){erBad('The Kinkaku Force is too strong. Tobirama sends you away and stays behind himself.',25);}),
-  {text:'🏃 Escape with Hiruzen',fn:function(){erInfo('You run. Behind you, the Second Hokage stays to fight alone.');}}]:[
+ // Konoha lives play this night as an event (crisis-decoy.js)
+ erCh(['f_kinkaku',30,32,12,80,'village_kumo',2,1,'⚡ The Kumo peace talks','Konoha and Kumogakure meet for peace talks. But the Kinkaku Force, Kumo soldiers who want war, are hiding in the hills.',function(){return [
   {text:'🛑 Report the Kinkaku Force to the Raikage',fn:function(){stSave('char_tobirama_senju');erGood('The Kinkaku brothers are arrested before the ambush. The peace talks go on, and the Second Hokage survives.',12,300);}},
   {text:'⚡ Join the coup',fn:function(){erBad('The coup fails. Kinkaku and Ginkaku are imprisoned, and you with them for a year.',0,15);}}];}]),
  // ---- Second War ----

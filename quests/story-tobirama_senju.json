@@ -1,827 +1,2142 @@
 {
-  "book": [
-    {
-      "key": "canon-tobirama_senju",
-      "actorId": "char_tobirama_senju",
-      "era": "ww2",
-      "village": "village_konoha",
-      "from": 30,
-      "to": 32,
-      "name": "Tobirama Senju",
-      "role": "Second Hokage",
-      "place": "Land of Lightning",
-      "title": "The Decoy",
-      "principle": "Bring the escort home.",
-      "chapters": [
-        [
-          "A Seat at the Table",
-          "The Second Hokage opens the First War briefing. He wants your honest estimate of what the Leaf can promise the Cloud.",
-          "Admit the border line is exhausted",
-          "Commit the reserve to a ceasefire",
-          "Tobirama strikes a boast from the draft.",
-          "He makes you answer for the reserve."
-        ],
-        [
-          "Two Seals",
-          "Both villages demand the right to withdraw last. Tobirama slides the treaty toward you.",
-          "Propose a simultaneous withdrawal",
-          "Offer the first withdrawal under observation",
-          "The delegations agree to a single signal.",
-          "The Cloud agrees to send observers."
-        ],
-        [
-          "The Escort",
-          "At the alliance ceremony you can stand beside the Second Hokage or cover the Raikage's approach.",
-          "Guard the Raikage's flank",
-          "Stay within reach of Tobirama",
-          "The Cloud guards make room for you.",
-          "Tobirama tells you to watch the gallery."
-        ],
-        [
-          "An Uninvited Signature",
-          "A chakra signature flickers above the hall just before the seals touch paper. Tobirama looks straight at you.",
-          "Warn both leaders openly",
-          "Give the escort a silent warning",
-          "Both guards turn as the ceiling cracks.",
-          "The escort closes ranks before the first blow."
-        ],
-        [
-          "The Brothers' Coup",
-          "The Gold and Silver Brothers strike at the two leaders. The treaty table splits between you.",
-          "Shield the wounded Hokage",
-          "Keep the exit open for both villages",
-          "You catch his arm before he falls.",
-          "The delegations escape through the same doorway."
-        ],
-        [
-          "No Declaration",
-          "Survivors call the attack a declaration of war. Tobirama asks what you actually witnessed.",
-          "Identify the brothers as the attackers",
-          "Withhold judgment until both escorts testify",
-          "The Leaf suspends its retaliation order.",
-          "Two statements place the same attackers in the hall."
-        ],
-        [
-          "Back in the Field",
-          "Later in the war, you rejoin Tobirama's escort behind enemy lines. He stops mid-stride and signals for silence.",
-          "Check the rear for pursuers",
-          "Stay with the squad and listen",
-          "You find tracks crossing your own.",
-          "You feel distant chakra closing from two sides."
-        ],
-        [
-          "Twenty Signatures",
-          "Tobirama counts twenty elite pursuers. The Kinkaku Force is closing faster than the squad can move.",
-          "Ask him to confirm the gap in their line",
-          "Report how far the wounded can travel",
-          "He points out a narrow opening to the east.",
-          "He shortens the planned retreat."
-        ],
-        [
-          "One Decoy",
-          "The squad falls quiet when Tobirama says someone has to draw the pursuit away. You have a moment to speak.",
-          "Volunteer to stay behind",
-          "Offer to lead the others out",
-          "He asks if you understand what you offered.",
-          "He asks you to memorize every face in the squad."
-        ],
-        [
-          "The Last Order You Heard",
-          "The Second Hokage orders you to keep the squad together. He turns back toward the approaching chakra. There is still time for one answer.",
-          "Promise to bring everyone home",
-          "Ask what to tell the village",
-          "He nods. You take the first step away from him.",
-          "“Tell them what you saw.” You lead the squad into the trees."
+ "book": [
+  {
+   "theme": "A man who invents everything so that nobody will ever be lost in the mist again, and cannot say why. Two notes: Where are you? Here.",
+   "bond": "From the stranger who copies your exam to the one who always answers when he whistles.",
+   "beats": "An exam with a false moustache, a clone who goes fishing, a village made of lamps, a duel over a dry collar, a prisoner’s soup, a coffin in the cellar, a mud battle, a house without a door, a speech at midnight, the last one out.",
+   "key": "canon-tobirama_senju",
+   "actorId": "char_tobirama_senju",
+   "era": "ww2",
+   "village": "village_konoha",
+   "from": 17,
+   "name": "Tobirama Senju",
+   "role": "Founder’s brother",
+   "title": "Two Notes",
+   "place": "Konoha",
+   "principle": "Who whistles for the one who always counts the others?",
+   "to": 32,
+   "minAge": 6,
+   "years": [
+    17,
+    17,
+    18,
+    19,
+    20,
+    26,
+    27,
+    28,
+    30,
+    32
+   ],
+   "ends": [
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    32
+   ],
+   "eventId": "decoy",
+   "chapters": [
+    [
+     "Question Nine",
+     "The Academy",
+     "The man beside you has a paper moustache, and he’s copying from you."
+    ],
+    [
+     "The Fourth One Went Fishing",
+     "The river",
+     "There were four of him this morning. One has taken the rod."
+    ],
+    [
+     "A Village Made of Lamps",
+     "The black marsh",
+     "Three hundred people, one hour, sixty lamps."
+    ],
+    [
+     "The Dry Collar",
+     "The lake",
+     "Whoever gets his collar wet has won."
+    ],
+    [
+     "The Prisoner’s Soup",
+     "The guardhouse",
+     "He showed the boy a list of poisons to calm him down."
+    ],
+    [
+     "The Seventh Seal",
+     "Under the workshop",
+     "Everybody is looking for him. There’s a light under the floor."
+    ],
+    [
+     "The Battle of the Rice Field",
+     "A flooded field",
+     "One ribbon, a lot of mud, and the question of who goes first."
+    ],
+    [
+     "The House Without a Door",
+     "The new police station",
+     "He has given somebody a present, and it’s flying out of the window."
+    ],
+    [
+     "From the Heart",
+     "The Hokage’s study",
+     "He has to make a speech. It’s got a table in it."
+    ],
+    [
+     "The Last One Out",
+     "The road back from Kumo",
+     "Twenty men are coming through the wood."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_desk",
+      "prompt": "The great examination of the Academy. Everybody has to take it this year: children, genin, two bakers and a man of sixty with a wooden leg.\n\nThe desks are made for six-year-olds. On your left sits a grown man with his knees beside his ears. He has white hair, a fur collar and a paper moustache.\n\nHe is copying from you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Cover your sheet with your arm.",
+        "passText": "“Hm,” says the man. He writes something on a small slip of paper. Then he takes out a mirror.",
+        "bond": 4,
+        "nextScene": "mirror",
+        "keep": [
+         "cover"
         ]
-      ],
-      "years": [
-        30,
-        30,
-        30,
-        30,
-        30,
-        31,
-        31,
-        32,
-        32,
-        32
-      ],
-      "war": "ww1",
-      "targetAges": [
-        [
-          56,
-          57
-        ],
-        [
-          56,
-          57
-        ],
-        [
-          56,
-          57
-        ],
-        [
-          56,
-          57
-        ],
-        [
-          56,
-          57
-        ],
-        [
-          57,
-          58
-        ],
-        [
-          57,
-          58
-        ],
-        [
-          58,
-          58
-        ],
-        [
-          58,
-          58
-        ],
-        [
-          58,
-          58
+       },
+       {
+        "id": "c1",
+        "label": "Push the sheet over so that he can see better.",
+        "passText": "He looks at your sheet. He looks at you. “You are helping the enemy,” he whispers, deeply shocked, and copies question four.",
+        "bond": 4,
+        "nextScene": "copy",
+        "keep": [
+         "share"
         ]
-      ],
-      "authored": {
-        "1": [
-          {
-            "id": "story_opening",
-            "prompt": "The Second Hokage opens the First War briefing. He wants your honest estimate of what the Leaf can promise the Cloud.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask what the Cloud must be able to verify",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Commit the reserve to a ceasefire",
-                "passText": "He makes you answer for the reserve.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "Tobirama crosses out a promise nobody has authority to guarantee. He needs a term both leaders can check.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Propose a joint roll call at the exchange",
-                "passText": "The treaty draft names a witness from each side.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Put the authority question before both leaders",
-                "passText": "The unresolved promise is removed before the draft goes out.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_opening",
-            "prompt": "Both villages demand the right to withdraw last. Tobirama slides the treaty toward you.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Bring both versions of the withdrawal clause",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Offer the first withdrawal under observation",
-                "passText": "The Cloud agrees to send observers.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "In one version the host goes first. In the other neither side will move until the guest has left.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Stagger the departures with observers",
-                "passText": "The treaty details who checks each departing party.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                },
-                "flags": {
-                  "tobirama.joint_observers": true
-                }
-              },
-              {
-                "id": "b",
-                "label": "Require both parties to sign the same timetable",
-                "passText": "The two delegations agree to read back the same times.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_opening",
-            "prompt": "At the alliance ceremony you can stand beside the Second Hokage or cover the Raikage's approach.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Walk the escort positions with Tobirama",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Stay within reach of Tobirama",
-                "passText": "Tobirama tells you to watch the gallery.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The host’s path and the visitor’s path share a single exit. A guard asks who gives the signal if either delegation turns back.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Assign one signal to both escorts",
-                "passText": "Both escorts rehearse it before the ceremony.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Name a guard from each side at the exit",
-                "passText": "Two witnesses take responsibility for opening the route.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_opening",
-            "prompt": "A chakra signature flickers above the hall just before the seals touch paper. Tobirama looks straight at you.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Tell Tobirama exactly what changed above the hall",
-                "nextScene": "story_follow",
-                "check": {
-                  "stat": "perception",
-                  "dc": 25
-                },
-                "failScene": "story_uncertain",
-                "passText": "You identify the point where the signature disappeared.",
-                "failText": "Several signatures overlap above the treaty hall. Tobirama asks you to coordinate the escorts while he checks the report."
-              },
-              {
-                "id": "b",
-                "label": "Give the escort a silent warning",
-                "passText": "The escort closes ranks before the first blow.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The signature disappears before the guard can confirm it. He gives you time to have one person check.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Ask the hall guard for a fresh count",
-                "passText": "The guard confirms there is an unaccounted position overlooking the signing.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Notify both escorts of the uncertainty",
-                "passText": "Both escorts stop rearranging and report their locations.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_uncertain",
-            "prompt": "Several signatures overlap above the treaty hall. Tobirama asks you to coordinate the escorts while he checks the report.",
-            "choices": [
-              {
-                "id": "safe_first",
-                "label": "Move the clerks away from the signing room",
-                "passText": "Both treaty copies leave with their clerks before the hall is sealed.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "safe_second",
-                "label": "Stop the signing and call both escort captains",
-                "passText": "Both leaders get the same warning while their captains check in.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 95
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_opening",
-            "prompt": "The Gold and Silver Brothers strike at the two leaders. The treaty table splits between you.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Help the escort account for both delegations after the strike",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Keep the exit open for both villages",
-                "passText": "The delegations escape through the same doorway.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The table is scattered. Each side is calling for a different exit, and a clerk wants the signed agreement recovered.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Escalate the evacuation to the escort captain",
-                "passText": "The captain moves both delegations before recovering the papers.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Secure the unsigned copy with the clerk",
-                "passText": "The clerk can prove where talks stopped without holding the escort up.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_opening",
-            "prompt": "Survivors call the attack a declaration of war. Tobirama asks what you actually witnessed.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Identify who issued an order to advance",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Withhold judgment until both escorts testify",
-                "passText": "Two statements place the same attackers in the hall.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "flag": "tobirama.joint_observers"
-                },
-                "set": {
-                  "prompt": "The two treaty observers you appointed give separate accounts of the attack on the ceremony.",
-                  "choices": [
-                    {
-                      "id": "recall_prior",
-                      "label": "Deliver both observers’ reports together",
-                      "passText": "The delegations receive the same accounts and can see where they agree.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 110
-                      },
-                      "relDelta": {
-                        "char_tobirama_senju": 6
-                      }
-                    },
-                    {
-                      "id": "look",
-                      "label": "Identify who issued an order to advance",
-                      "nextScene": "story_follow"
-                    },
-                    {
-                      "id": "b",
-                      "label": "Withhold judgment until both escorts testify",
-                      "passText": "Two statements place the same attackers in the hall.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 60
-                      },
-                      "relDelta": {
-                        "char_tobirama_senju": 3
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The order has no signature from either delegation. Tobirama asks whether to share it with Cloud before responding.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Send the document with a neutral witness",
-                "passText": "Both sides receive a copy of the disputed order.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Hold the accusation until the courier is found",
-                "passText": "The office keeps the warrant in evidence while the escorts return.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_opening",
-            "prompt": "Later in the war, you rejoin Tobirama's escort behind enemy lines. He stops mid-stride and signals for silence.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask Tobirama where he stopped sensing the escort",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Stay with the squad and listen",
-                "passText": "You feel distant chakra closing from two sides.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The trail of signatures splits near a ridge. The scouts cannot tell which group changed course first.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Confirm every escort member’s last contact",
-                "passText": "The escort closes the gap before it moves again.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Give Tobirama separate reports for each track",
-                "passText": "He keeps both reports until the scouts can verify which was followed.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_opening",
-            "prompt": "Tobirama counts twenty elite pursuers. The Kinkaku Force is closing faster than the squad can move.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Compare the escort roster against the approaching signatures",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Report how far the wounded can travel",
-                "passText": "He shortens the planned retreat.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The count is clear but the distances keep changing. The youngest courier has a report that must reach the Leaf.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Assign a separate runner for the report",
-                "passText": "Tobirama confirms who carries the message before the squad moves.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Keep the report with the escort",
-                "passText": "The escort agrees who will take it if the column splits.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_opening",
-            "prompt": "The squad falls quiet when Tobirama says someone has to draw the pursuit away. You have a moment to speak.",
-            "choices": [
-              {
-                "id": "look",
-                "label": "Ask who will take command if Tobirama stays behind",
-                "nextScene": "story_follow"
-              },
-              {
-                "id": "b",
-                "label": "Offer to lead the others out",
-                "passText": "He asks you to memorize every face in the squad.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_follow",
-            "prompt": "The squad goes silent before the Second Hokage speaks. The next order needs one person to answer for everyone.",
-            "choices": [
-              {
-                "id": "a",
-                "label": "Ask Hiruzen to confirm the rally command",
-                "passText": "The escort repeats Hiruzen’s position and its next objective.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "b",
-                "label": "Offer to carry Tobirama’s order to the squad",
-                "passText": "Everyone hears the same version before the escort separates.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 60
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 3
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_last_order",
-            "prompt": "Tobirama turns back toward the Kinkaku Force so the escort can leave. Your squad can try to buy him time or carry his orders home.",
-            "choices": [
-              {
-                "id": "fight",
-                "label": "Engage the Kinkaku Force",
-                "nextScene": "story_break",
-                "lossScene": "story_retreat",
-                "battle": {
-                  "name": "Kinkaku Force",
-                  "rank": "A",
-                  "spar": false,
-                  "label": "Engage the Kinkaku Force",
-                  "win": "You hold your ground against Kinkaku Force.",
-                  "loss": "You fall back and regroup."
-                }
-              },
-              {
-                "id": "escort",
-                "label": "Get the escort out under his final order",
-                "passText": "You get the escort away. Tobirama’s survival remains unconfirmed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_break",
-            "prompt": "The opposing unit breaks away from the escort. Tobirama still has a route to rejoin you.",
-            "choices": [
-              {
-                "id": "rejoin",
-                "label": "Signal Tobirama to rejoin the column",
-                "passText": "Tobirama rejoins the escort and survives the ambush.",
-                "rewards": {
-                  "qc": 8,
-                  "xp": 220
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                },
-                "flags": {
-                  "world.escort_saved": true
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_retreat",
-            "prompt": "The escort makes it to the rally point. Tobirama has not answered the signal.",
-            "choices": [
-              {
-                "id": "record",
-                "label": "Record the last confirmed contact for the Leaf",
-                "passText": "The escort returns with its account. Tobirama’s safety remains unconfirmed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              },
-              {
-                "id": "carry_order",
-                "label": "Deliver his order to the command office",
-                "passText": "You fulfill his last instruction without claiming an outcome you didn’t witness.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_tobirama_senju": 4
-                }
-              }
-            ]
-          }
+       },
+       {
+        "id": "c2",
+        "label": "Write complete nonsense and let him have it.",
+        "passText": "He copies “The capital of the Land of Fire is a duck”. His pencil slows down in the middle of “duck”.",
+        "bond": 5,
+        "nextScene": "copy",
+        "keep": [
+         "duck"
         ]
-      }
+       }
+      ]
+     },
+     {
+      "id": "mirror",
+      "prompt": "The mirror is on a stick. He pushes it slowly past your elbow. It’s about as inconspicuous as a horse.\n\n{hello}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Breathe on the mirror.",
+        "passText": "It steams up. He wipes it on his fur collar and nods, as if you had passed something.",
+        "bond": 5,
+        "nextScene": "nine",
+        "keep": [
+         "breath"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Write in the smallest letters in the world: I CAN SEE YOU.",
+        "passText": "He bends so far forward that the moustache comes off on one side. “That,” he murmurs, “is the correct answer.” You hadn’t got to a question yet.",
+        "bond": 6,
+        "nextScene": "nine",
+        "keep": [
+         "small"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "copy",
+      "prompt": "His handwriting is better than yours. He even copies your crossings-out.\n\n{hello}\n\nThen he stops. “You have left out number nine,” he whispers.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“So have you.”",
+        "passText": "“I am copying from you,” he says patiently. “I cannot have it if you do not have it. That is the weakness of the system.”",
+        "bond": 4,
+        "nextScene": "nine"
+       },
+       {
+        "id": "c1",
+        "label": "“Your moustache is in the ink.”",
+        "passText": "He looks down. It’s swimming. He fishes it out with two fingers and puts it back on, and now it’s a blue moustache.",
+        "bond": 6,
+        "nextScene": "nine",
+        "keep": [
+         "blue"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "nine",
+      "prompt": "Question nine: WHAT IS WRONG IN THIS ROOM?\n\nThere are two hundred people in the hall, and two hundred pencils are scratching. Nobody has looked up for an hour. At the front, behind the high desk, sits the invigilator. He has white hair and a fur collar.\n\nSo has the man at the window. So has the man at the door.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stand up. “There are four of you.”",
+        "passText": "Two hundred pencils stop. “Time?” asks the one beside you. “Sixty-one minutes,” says the one at the door. They sound equally disappointed.",
+        "bond": 6,
+        "nextScene": "stand",
+        "keep": [
+         "loud"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Write it on a slip and push it over to your neighbour.",
+        "passText": "He reads it. He turns the slip over and writes: WHY DO YOU NOT SAY SO?",
+        "bond": 5,
+        "nextScene": "slip"
+       },
+       {
+        "id": "c2",
+        "label": "Pull off the moustache.",
+        "passText": "It comes off with a small sad sound. Nobody has touched this man’s face for about thirty years, and you can see it.",
+        "bond": 7,
+        "nextScene": "stand",
+        "keep": [
+         "pulled"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "slip",
+      "prompt": "He is waiting for an answer, with his pencil ready. He really wants to know. It’s as if the whole examination had been about this one slip of paper.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Because the others are still writing.”",
+        "passText": "“You did not want to disturb them,” he says slowly. He writes that down word for word. “I had not planned for that. I will need a tenth question.”",
+        "bond": 8,
+        "keep": [
+         "kind"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Because I thought you’d get into trouble.”",
+        "passText": "Something happens to his face. It’s very small, and it’s over at once. “I am the one who makes the trouble here,” he says. Then he shakes your hand, much too firmly, and disappears in a puff of smoke, and the moustache floats down on to your desk.",
+        "bond": 9,
+        "keep": [
+         "kind"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stand",
+      "prompt": "Three of the four men vanish in a puff of smoke. The one beside you tries to get up. The desk gets up with him.\n\n“Tobirama Senju,” he says, with a desk round his hips. “I built this school. In the war I have seen people walk into a trap because each one thought that somebody else would have noticed.” He looks round the hall. “One,” he says. “Out of two hundred.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What do I get?”",
+        "passText": "He thinks about it seriously. Obviously nobody has worked that out. “You may help me out of this desk,” says Tobirama.",
+        "bond": 7,
+        "keep": [
+         "desk"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The questions were too hard. They were frightened.”",
+        "passText": "He opens his mouth to contradict you. Then he looks at the smallest child in the front row, who has been crying on to question two for an hour without making a sound. “How does one see that?” he asks quietly. “Whether they are frightened?” It isn’t a rhetorical question. The next day there’s a bowl of sweets on the high desk, sorted by size.",
+        "bond": 9,
+        "keep": [
+         "sweets"
+        ]
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_three",
+      "prompt": "Three Tobiramas are standing in the yard of the Hokage’s house, blaming one another.\n\n“There were four,” says the first.\n\n“I have counted,” says the second.\n\n“Obviously he has counted. I am he,” says the third.\n\nIt’s a new technique. It makes a second you out of nothing, with everything that’s in your head. One of them has gone, and he has taken the fishing rod.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Which one of you is the real one?”",
+        "passText": "All three raise a hand. Then all three look at one another with exactly the same annoyance.",
+        "bond": 4,
+        "nextScene": "which"
+       },
+       {
+        "id": "c1",
+        "label": "“Let him fish. What’s the harm?”",
+        "passText": "“If he dissolves, everything he has thought comes back to me,” says the one in the middle. He doesn’t look at you. “I would prefer to know what he is thinking. Before I know it.”",
+        "bond": 5,
+        "nextScene": "river",
+        "keep": [
+         "worried"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Follow the wet footprints.",
+        "passText": "They are going to the river. They’re in no hurry at all. You’ve never seen his footprints not in a hurry.",
+        "bond": 4,
+        "nextScene": "river"
+       }
+      ]
+     },
+     {
+      "id": "which",
+      "prompt": "The three of them stand in a row. Same collar, same frown. One of them has got a leaf in his hair.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“The one with the leaf.”",
+        "passText": "“Incorrect,” says the leaf, and bursts. The other two write it down.",
+        "bond": 3,
+        "nextScene": "river",
+        "keep": [
+         "leaf"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The one who’s worried.”",
+        "passText": "Two of them look at the third. The third one looks at the gate. “He has gone to the river,” he says. “He always wanted to go to the river. Bring him back. Please.” The other two are surprised at the last word.",
+        "bond": 7,
+        "nextScene": "river",
+        "keep": [
+         "worried"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "river",
+      "prompt": "He is sitting on the bank with his sandals off. The armour is hanging on a branch. His feet are in the water, and he is moving his toes.\n\n“I am not coming back,” says the fourth Tobirama without turning round.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Sit down beside him and take your shoes off.",
+        "passText": "The water’s ice cold. “It gets better,” he says. It doesn’t. After a while you both know that, and neither of you takes his feet out.",
+        "bond": 7,
+        "nextScene": "toes",
+        "keep": [
+         "feet"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“You’re made of chakra. You’ll be gone by this evening.”",
+        "passText": "“By about half past six,” he says. “I have worked it out. I have not told the others.” He pulls the line in a little. “It is a very nice day.”",
+        "bond": 5,
+        "nextScene": "toes",
+        "keep": [
+         "halfpast"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Snatch the rod.",
+        "passText": "He has got hold of your wrist before you have even thought about it properly. Then he lets go, and is ashamed of himself, and gives you the rod.",
+        "bond": 4,
+        "nextScene": "toes",
+        "keep": [
+         "rod"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "toes",
+      "prompt": "Somewhere behind the reeds a boy is whistling for his dog. Two notes, a low one and a high one. The fourth Tobirama goes quite stiff.\n\n“That is ours,” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Whose?”",
+        "passText": "“There were four of us. Hashirama. Me. Kawarama. Itama.” He counts them on his toes. “If one got lost in the mist, he would whistle. Low, high. It means: where are you? And the others whistle back. That means: here.”",
+        "bond": 6,
+        "nextScene": "brothers"
+       },
+       {
+        "id": "c1",
+        "label": "Whistle back.",
+        "passText": "The boy on the other side answers, delighted. The dog barks. The man beside you has put his hand over his eyes. “It means: where are you?” he says from behind it. “And the other one means: here.”",
+        "bond": 8,
+        "nextScene": "brothers",
+        "keep": [
+         "whistled"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "brothers",
+      "prompt": "“Kawarama was seven,” he says. “They told us in the evening. I went out all the same, and whistled. It was not logical.”\n\nThe float bobs. He doesn’t notice.\n\n“He never talks about it,” he says. He means the man in the yard. “He invents things. He thinks that if he invents enough of them, there will be no more mist.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Why are you telling me?”",
+        "passText": "“Because I shall be gone at half past six. It is remarkably easy to talk if one is gone at half past six.” He smiles. You didn’t know that this face could do that.",
+        "bond": 7,
+        "nextScene": "catch",
+        "keep": [
+         "smile"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And Itama?”",
+        "passText": "He shakes his head. After a while he holds two fingers over the water, as far apart as a small boy’s hand is wide. That’s all he can say about Itama, even today.",
+        "bond": 8,
+        "nextScene": "catch",
+        "keep": [
+         "itama"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Teach me the whistle.”",
+        "passText": "He is very strict about it. The first note has to be lower. No, lower than that. By the time you’ve got it the sun is standing in the trees, and three herons have left.",
+        "bond": 8,
+        "nextScene": "catch",
+        "keep": [
+         "whistled"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "catch",
+      "prompt": "The rod bends. Whatever is hanging on it is about as big as a dog.\n\n“Oh,” says the fourth Tobirama, and he has jumped to his feet, and he’s seven years old.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Help him pull.",
+        "passText": "You are both lying in the river when it’s done. The fish is looking at you from the bank with contempt. “FOUR HANDS!” he shouts, quite beside himself. “One needs FOUR HANDS!” And then it’s half past six, and there’s only a little smoke over the water, and it smells of summer.",
+        "bond": 9,
+        "nextScene": "home",
+        "keep": [
+         "fish"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Let him do it alone.",
+        "passText": "He gets it to within an arm’s length. Then the line breaks. He stands up to his chest in water and laughs until he can’t breathe. “Tell him it was THIS big!” he calls. Then it’s half past six.",
+        "bond": 7,
+        "nextScene": "home",
+        "keep": [
+         "thisbig"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "home",
+      "prompt": "The real one is standing in the yard exactly where you left him. But he has got one hand pressed to his chest, and his eyes are red.\n\n“He was in the water,” says Tobirama hoarsely. “With his clothes on.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold your hands apart. “This big.”",
+        "passText": "He looks at your hands. He moves them a finger’s width further apart. “I was there,” he says. Then he goes into the house, quite fast. The next day the technique is declared dangerous and may only be used by jōnin. Nobody knows the reason. You do.",
+        "bond": 8,
+        "keep": [
+         "size"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Say nothing. Whistle: low, high.",
+        "passText": "He stands there with his back to you. It takes so long that you think he hasn’t heard. Then, very quietly, so that nobody in the house can hear it, he whistles back.",
+        "bond": 10,
+        "keep": [
+         "answered"
+        ]
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_marsh",
+      "prompt": "“How many lamps can you carry?” asks Tobirama.\n\nIt’s the middle of the night, and it’s raining. Behind you lies a village with three hundred people in it, and most of them are asleep. {front} In an hour’s time two hundred men with torches will be coming down that hill, and there are four of you.\n\n“I am going to move the village,” says Tobirama.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You can’t move a village.”",
+        "passText": "“Not the houses,” he says. “Only the lights.” He points at the marsh, which is lying there black and flat, half a mile further on. You’re beginning to like him.",
+        "bond": 5,
+        "nextScene": "lamps",
+        "keep": [
+         "marsh"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take twenty lamps on a pole.",
+        "passText": "You look like a festival. He takes sixty. “Do not fall over,” he says. He means it kindly.",
+        "bond": 5,
+        "nextScene": "lamps",
+        "keep": [
+         "pole"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“I’ll wake the people.”",
+        "passText": "“Without a sound,” says Tobirama. “Begin with the grandmothers. If the grandmothers are quiet, everybody is quiet.” That is the wisest thing you’ve ever heard a general say.",
+        "bond": 5,
+        "nextScene": "wake",
+        "keep": [
+         "grans"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wake",
+      "prompt": "The first grandmother opens the door with a frying pan in her hand. She listens. She nods. Then she goes from house to house, and wherever she’s been, people come out with their shoes in their hands.\n\nOnly one lies on the floor and won’t get up. He is four. He wants his goat.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go back for the goat.",
+        "passText": "It’s a very large goat. It’s got opinions. You’re carrying it over your shoulders when the first torch comes over the hill.",
+        "bond": 7,
+        "nextScene": "hill",
+        "keep": [
+         "goat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“The goat’s gone on ahead. She’s waiting for you.”",
+        "passText": "He looks at you. “She never waits,” he says. But he gets up and takes your hand. At the edge of the wood you hear him explaining to somebody that you’re not very good at lying.",
+        "bond": 5,
+        "nextScene": "hill",
+        "keep": [
+         "lied"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lamps",
+      "prompt": "A lamp on every tussock. From a distance it really does look like a village: windows, a street, a square. Tobirama goes along behind you and puts out every third one.\n\n“Nobody has all their lamps burning,” he says. “Somebody is always asleep.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hang one very low, for a child who’s afraid of the dark.",
+        "passText": "He stops in front of it. He stays there for much longer than he has time for. “Yes,” he says. “There is always one of those.”",
+        "bond": 8,
+        "nextScene": "hill",
+        "keep": [
+         "child"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hang two so close together that they’re touching.",
+        "passText": "“What is that?” “Those are two who’ve had a quarrel and made it up.” He looks as if he’d like to write that down. It’s raining too hard.",
+        "bond": 6,
+        "nextScene": "hill",
+        "keep": [
+         "couple"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hill",
+      "prompt": "The torches come down the hill in a long line. They turn off. They’re heading for the marsh.\n\nThen the fog comes in. You can’t see your own hand. Somewhere on the left men are cursing up to their hips in mud. Somewhere on the right three hundred people are holding their breath. And you’ve no idea any more which way you’re facing.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Stand still and listen.",
+        "passText": "Low, high. Quite quietly, behind you on the right.",
+        "bond": 5,
+        "nextScene": "whistle",
+        "check": {
+         "stat": "perception",
+         "dc": 22
+        },
+        "failText": "You hear something and walk towards it. It’s a frog. The next step is under water.",
+        "failScene": "mud"
+       },
+       {
+        "id": "c1",
+        "label": "Whistle.",
+        "passText": "{signal}",
+        "bond": 7,
+        "nextScene": "whistle",
+        "keep": [
+         "called"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mud",
+      "prompt": "You’re in it up to your chest. Two paces away somebody else is stuck. He’s wearing the wrong headband. He’s about sixteen, and he’s losing his sandals and his nerve.\n\n“Don’t move,” he whispers. “If you move, it gets worse.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give him the end of your pole.",
+        "passText": "You pull each other out, turn and turn about. Then you stand facing one another, brown from head to foot. Nobody could say whose side anybody’s on. “You didn’t see me,” he says. “I can’t see anything at all,” you say. It’s the truth.",
+        "bond": 6,
+        "nextScene": "whistle",
+        "keep": [
+         "mudboy"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then don’t shout.”",
+        "passText": "He doesn’t shout. He cries a little. When the hand in the fur-trimmed sleeve comes out of the fog and takes you by the collar, you point at the other one as well. Tobirama hesitates. He pulls him out too.",
+        "bond": 7,
+        "nextScene": "whistle",
+        "keep": [
+         "mudboy"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "whistle",
+      "prompt": "He is standing in front of you, up to his knees in the reeds. He isn’t looking at you. He’s looking at your arms and legs, one after the other, and his lips are moving. He’s counting.\n\n“Complete,” says Tobirama.\n\nHe puts both hands on the ground, and the marsh begins to rise.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Watch.",
+        "passText": "The water comes up slowly, as in a bathtub. It lifts the lamps off the tussocks. Two hundred men are standing up to their necks in a village that’s floating away, all the windows still alight. Nobody drowns. He’s worked it out to the width of a hand. “Tomorrow they will say that we have a village that can swim,” he says. “That is worth more than two hundred dead.”",
+        "bond": 7,
+        "nextScene": "dawn",
+        "keep": [
+         "swim"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold him up. He’s swaying.",
+        "passText": "He doesn’t say thank you. He says: “You are standing on my foot.” But he puts his weight on you, all of it, until the water has got to where he wants it.",
+        "bond": 9,
+        "nextScene": "dawn",
+        "keep": [
+         "held"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dawn",
+      "prompt": "In the morning three hundred people are sitting in the wood eating cold rice. Tobirama walks up and down between them. His lips are moving again.\n\n“Three hundred and two,” he says. “It ought to be three hundred and one.” He’s as white as a sheet.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Did you count yourself?”",
+        "passText": "He stands still. “I never count myself,” he says slowly. He goes through it again with one finger. Then he sits down on a tree stump, quite suddenly, like somebody whose strings have been cut, and the grandmother with the frying pan gives him an egg.",
+        "bond": 9,
+        "keep": [
+         "counted"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Point at the goat. {goatline}",
+        "passText": "He bends down. The goat eats a corner of his fur collar. “Three hundred and one,” says Tobirama, “and a goat.” He sounds as if somebody had given him a present.",
+        "bond": 7,
+        "keep": [
+         "goatcount"
+        ]
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_pool",
+      "prompt": "“You may choose the weapon,” says Tobirama. “You may choose the place. The rule is: whoever gets my collar wet has won.”\n\nYou’re standing on a lake. The collar is white, thick and dry. It’s been dry since before there was a Konoha, people say, and he has fought in every war there was.\n\n{reason}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And if I lose?”",
+        "passText": "“Then you will be wet,” he says. That’s all he’s got to say on that point.",
+        "bond": 4,
+        "nextScene": "duel"
+       },
+       {
+        "id": "c1",
+        "label": "Splash him at once.",
+        "passText": "The water hangs in the air in front of his face, thinks it over, and falls back. “Good,” says Tobirama. “No politeness.”",
+        "bond": 6,
+        "nextScene": "duel",
+        "keep": [
+         "rude"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Who got it wet the last time?”",
+        "passText": "The lake is suddenly very smooth. “We will begin now,” he says.",
+        "bond": 5,
+        "nextScene": "duel",
+        "keep": [
+         "asked"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "duel",
+      "prompt": "He takes his sword off and lays it on the water. It doesn’t sink. It wouldn’t dare.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go for him with everything you’ve got.",
+        "passText": "You don’t get his collar. But you get his attention. His hair is hanging in his face, and he’s breathing.",
+        "bond": 9,
+        "nextScene": "wet",
+        "keep": [
+         "fought"
+        ],
+        "battle": {
+         "name": "Tobirama Senju",
+         "rank": "A",
+         "spar": true,
+         "actor": "char_tobirama_senju"
+        },
+        "lossScene": "under",
+        "failText": "It lasts for four breaths. Then you see the sky, and then a lot of fish."
+       },
+       {
+        "id": "c1",
+        "label": "Don’t attack. Walk round him in a circle until the sun’s in his eyes.",
+        "passText": "He turns with you. He knows what you’re doing. You can see that he’s enjoying it, by one corner of his mouth.",
+        "bond": 5,
+        "nextScene": "sun",
+        "check": {
+         "stat": "intelligence",
+         "dc": 28
+        },
+        "failText": "He shuts his eyes. “I do not need them,” he says, and sweeps your feet away with a wave.",
+        "failScene": "under"
+       },
+       {
+        "id": "c2",
+        "label": "Look over his shoulder. “Is that Hashirama up that tree?”",
+        "passText": "He doesn’t turn round. But he sighs, and while somebody’s sighing he can’t dodge.",
+        "bond": 7,
+        "nextScene": "sun",
+        "keep": [
+         "tree"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "under",
+      "prompt": "It’s green and quiet down here. From below you can see the soles of his sandals. He’s standing there waiting.\n\nAfter a time he crouches down. After a bit more time he puts one arm into the water, up to the elbow. He’s looking for you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take his hand and PULL.",
+        "passText": "There’s a moment in which the most dangerous man in the Land of Fire is in the air with an expression of pure astonishment. Then he’s beside you, among the fish, with his hair standing on end.",
+        "bond": 10,
+        "nextScene": "wet",
+        "keep": [
+         "pulledin"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Let him pull you out.",
+        "passText": "He holds you by the collar like a wet cat and looks you over. Arms. Legs. “Complete,” he murmurs. Then the wave comes that you left lying there earlier. It’s a small one. It’s enough.",
+        "bond": 8,
+        "nextScene": "wet",
+        "keep": [
+         "patient"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sun",
+      "prompt": "He is standing on the only spot on the lake with the sun straight ahead. He blinks. It’s the first time you’ve seen him do that.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Throw your sandal.",
+        "passText": "He catches the sandal. He doesn’t catch the water that was in it.",
+        "bond": 8,
+        "nextScene": "wet",
+        "keep": [
+         "sandal"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Whistle.",
+        "passText": "{signal2} It’s mean, and you know it. His head goes round. The wave gets him from the side.",
+        "bond": 4,
+        "nextScene": "wet",
+        "keep": [
+         "mean"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wet",
+      "prompt": "Drops are falling from the collar. He takes it off and wrings it out. Without the fur he looks like somebody who’s cold.\n\nOn his neck, where the collar usually sits, there’s a scar.\n\n“Izuna Uchiha,” says Tobirama. “Before there was a village. He got it wet, and I killed him for it. He was good. He was somebody’s little brother.” {clan}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Is that why you’re afraid of them?”",
+        "passText": "He wrings the collar for a long time. “I am afraid of what I did to them,” he says. “It is easier to say it the other way round.” He looks at you as if you’d dragged that out of the lake as well.",
+        "bond": 10,
+        "keep": [
+         "afraid"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then you know what it’s like. To be somebody’s big brother.”",
+        "passText": "“That is precisely what I knew,” says Tobirama, “when I did it.” You sit on the bank until the collar’s dry. He doesn’t put it on again straight away.",
+        "bond": 9,
+        "keep": [
+         "bigbrother"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Put your own dry scarf round his neck.",
+        "passText": "He lets you. He sits there, stiff as a post, with a scarf that has little radishes on it. “This is not regulation,” he says. He wears it as far as the gate. The guards look the other way as hard as they can.",
+        "bond": 10,
+        "keep": [
+         "scarf"
+        ]
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_soup",
+      "prompt": "“He will not eat,” says Tobirama.\n\nIn the cell there’s a boy in the colours of Kumo, a courier. {seroage} He has got his arms folded, and in front of him there’s a bowl of soup that somebody has carried in three times and carried out three times.\n\n“I have explained to him that it is not poisoned,” says Tobirama. “I have shown him a table with all the poisons that are not in it.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You read him a list of POISONS?”",
+        "passText": "“A complete one,” says Tobirama. You can see him beginning to suspect something.",
+        "bond": 5,
+        "nextScene": "cell",
+        "keep": [
+         "list"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go in and eat half the soup.",
+        "passText": "It’s cold, and it needs salt. The boy watches every spoonful. “The big one said eating poisoned soup takes four hours,” he says. “I can wait.”",
+        "bond": 5,
+        "nextScene": "cell",
+        "keep": [
+         "half"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What does he know?”",
+        "passText": "“The pass over which they will come. When. How many.” He pauses. “He has a hole in his left shoe,” he says then. He hadn’t meant to say that at all.",
+        "bond": 5,
+        "nextScene": "cell",
+        "keep": [
+         "shoe"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cell",
+      "prompt": "“I’m not telling you anything,” says the boy. “My name’s Sero. I’m not telling you that either.”\n\nHe has noticed. He shuts his eyes in despair.\n\nOutside the door somebody in armour clears his throat. He believes that he can’t be heard.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then I’ll tell you something. About the man out there.”",
+        "passText": "You tell him about the moustache, or the fish, or the swimming village, whatever you’ve got. You tell it well. Outside it has gone awfully quiet. The boy’s mouth is twitching. He picks up the spoon.",
+        "bond": 8,
+        "nextScene": "laugh",
+        "keep": [
+         "told"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Ask him nothing. Mend his shoe.",
+        "passText": "You sit on the floor with a needle. It takes a while. “My brother does it with two threads,” says Sero in the end. “Show me,” you say.",
+        "bond": 8,
+        "nextScene": "brother",
+        "keep": [
+         "mended"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“If you don’t talk, he’ll come in with another table.”",
+        "passText": "Sero turns pale. “With COLUMNS?” he asks.",
+        "bond": 5,
+        "nextScene": "laugh",
+        "keep": [
+         "columns"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "laugh",
+      "prompt": "Sero laughs, and then he’s eating, and then he’s crying into the soup, all in the same minute. He’s been awake for three days.\n\n“They told us you eat prisoners’ hearts,” he says with his mouth full. “The white one most of all.”\n\nThe door opens. The white one is standing in it. He’s holding a salt cellar.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Let him come in.",
+        "passText": "He puts the salt down on the floor, exactly halfway. He goes back two steps. “I do not eat hearts,” says Tobirama. “I prefer fish.” It’s possible that this is a joke. All three of you think about it.",
+        "bond": 8,
+        "nextScene": "brother",
+        "keep": [
+         "salt"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He was just going.”",
+        "passText": "He was not just going. But he goes. The salt cellar stays there. Sero looks at it for a long time. “Is he always like that?” “Yes,” you say. “You get used to it. And then you miss it.”",
+        "bond": 5,
+        "nextScene": "brother"
+       }
+      ]
+     },
+     {
+      "id": "brother",
+      "prompt": "“My brother’s in the other column,” says Sero. It’s dark now. “If I tell you the pass, you’ll be waiting for him there. If I don’t tell you, he’ll come down here, and he’ll be killed here.”\n\nHe looks at you. He really hopes that you know of a third thing.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Whistle for Tobirama. Low, high.",
+        "passText": "He’s there so quickly that he can only have been standing behind the door. You tell him about the brother. He doesn’t say anything for a while. “What is he called?” he asks Sero then. Not: how many. Not: when.",
+        "bond": 9,
+        "nextScene": "third",
+        "keep": [
+         "askedname"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell me the pass, and I’ll go there myself. Without a weapon.”",
+        "passText": "“You’re mad,” says Sero with great respect. “Yes,” says a voice from behind the door.",
+        "bond": 7,
+        "nextScene": "third",
+        "keep": [
+         "unarmed"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“There isn’t a third thing.”",
+        "passText": "He nods. He’s known that for three days. That’s why he wasn’t eating. Outside, a man who knows it as well, and has known it since he was a boy, puts his forehead against the door.",
+        "bond": 3,
+        "nextScene": "third",
+        "keep": [
+         "hard"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "third",
+      "prompt": "Tobirama kneels down in the straw. He takes a sheet of paper and draws the pass, from memory, much better than Sero could have done it. He’s known it the whole time.\n\n“I already had the place,” he says. “I wanted to know whether somebody would tell us. I have lost my reason for asking.” He draws a cross. “If a rock lies here, nobody gets through. Not them. Not us. Nobody finds anybody there.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And Sero?”",
+        "passText": "“He is a courier,” says Tobirama. “Somebody must bring them the news about the rock.” He holds out the second shoe to him. He’s mended it himself, with two threads. It’s dreadful work.",
+        "bond": 10,
+        "nextScene": "gate",
+        "keep": [
+         "freed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“They’ll say you let a prisoner go.”",
+        "passText": "“I shall write that he escaped,” says Tobirama. “I shall write that he was very good.” Sero sits up a little straighter in the straw.",
+        "bond": 9,
+        "nextScene": "gate",
+        "keep": [
+         "freed",
+         "escaped"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Keep him here. He’ll be safe until it’s over.”",
+        "passText": "“Yes,” says Tobirama. “That is the correct answer.” Neither of them looks happy about it. But Sero gets a blanket, and a table with no poisons on it, and learns in the course of that winter to play an extremely mean game of shōgi.",
+        "bond": 5,
+        "keep": [
+         "kept"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "gate",
+      "prompt": "Sero runs without turning round. Then he does turn round.\n\n“THE SOUP WAS HORRIBLE!” he shouts across the whole valley. He’s beaming.\n\nTobirama raises his hand to the height of his belt. For him that’s waving.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Wave with both arms.",
+        "passText": "“What are you doing?” asks Tobirama. “Waving.” He looks at you, then at the small dot on the path. He raises his hand another hand’s breadth. “Like this?” “Nearly,” you say.",
+        "bond": 8,
+        "keep": [
+         "wave"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Will we see him again?”",
+        "passText": "“I hope not,” says Tobirama. “He is a courier. If we see him, somebody has started again.” He stands there until the dot has gone over the ridge. His lips are moving. He’s counting to one.",
+        "bond": 8,
+        "keep": [
+         "dot"
+        ]
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_cellar",
+      "prompt": "The whole village is looking for him.\n\n{loss}\n\nHe isn’t in the tower. He isn’t at the grave. You find him because there’s a light burning under the floor of his workshop. The stairs go down a very long way.\n\nAt the bottom Tobirama is sitting on the floor in front of a circle of signs, and in the middle of the circle stands a coffin. It’s empty. The lid is leaning against the wall.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’s that?”",
+        "passText": "“An answer,” says Tobirama. He hasn’t slept, you can hear it. “I have been working on it for eleven years. I never knew what the question was. Now I do.”",
+        "bond": 4,
+        "nextScene": "circle"
+       },
+       {
+        "id": "c1",
+        "label": "Sit down on the bottom step and don’t ask.",
+        "passText": "He knows that you’re there. After half an hour he says, “You are breathing too loudly.” You go on breathing. After a while he seems to be glad of it.",
+        "bond": 7,
+        "nextScene": "circle",
+        "keep": [
+         "satby"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Whistle, low and high, before you go in.",
+        "passText": "The answer comes after a long time, and only half of it. Only the first note.",
+        "bond": 8,
+        "nextScene": "circle",
+        "keep": [
+         "halfnote"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "circle",
+      "prompt": "“I can bring him back,” says Tobirama. “{who}. He would stand here. He would talk. It would be his voice.”\n\nHe has got a small paper bag in his hand. {relic}\n\n“It does not cost much,” he says. “Only somebody.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Somebody.”",
+        "passText": "“One life for one life. There is a man in the prison who will be hanged on Friday in any case.” He says it as one reads out a sum. But the hand with the bag is shaking.",
+        "bond": 5,
+        "nextScene": "ask",
+        "keep": [
+         "sum"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take the bag out of his hand.",
+        "passText": "He could stop you. He could stop anybody in the world. He lets it happen. The bag weighs nothing at all.",
+        "bond": 7,
+        "nextScene": "bag",
+        "keep": [
+         "tookbag"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What would you say to him?”",
+        "passText": "He opens his mouth. It’s the first time you’ve seen Tobirama Senju without an answer ready.",
+        "bond": 8,
+        "nextScene": "ask",
+        "keep": [
+         "whatsay"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bag",
+      "prompt": "“Give it back to me,” he says. He doesn’t say it like an order.\n\n“Please.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give it back.",
+        "passText": "He takes it with both hands. “You trust me,” he says, disconcerted. You don’t know if you do. But somebody has got to be the first.",
+        "bond": 9,
+        "nextScene": "ask",
+        "keep": [
+         "trustedhim"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“First tell me something about him that only you know.”",
+        "passText": "It’s quiet for a long time. {secret} And now he’s covering his eyes with his arm, and his shoulders are shaking, and you look at the wall, because he would do that for you too.",
+        "bond": 10,
+        "nextScene": "ask",
+        "keep": [
+         "onlyyou"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "prompt": "“I wanted to tell him that it works,” says Tobirama at last. “The village. The school. That the bakers can write now. He always asked, ‘Is it working, Tobi?’ And I always said, ‘It is too early to say.’”\n\nHe looks at the coffin.\n\n“It was not too early. I just wanted him to ask me again.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tell him all the same. Without the coffin.”",
+        "passText": "He looks at you as if you had said something in a foreign language. Then he clears his throat. He says it to the empty cellar, very stiffly, like a report. In the middle his voice breaks, and he finishes the report nevertheless, down to the last baker.",
+        "bond": 10,
+        "nextScene": "burn",
+        "keep": [
+         "report"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He knew.”",
+        "passText": "“That cannot be proved.” “No,” you say. He nods slowly. For the first time that’s enough for him.",
+        "bond": 8,
+        "nextScene": "burn",
+        "keep": [
+         "knew"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And the man in the prison? Who’s going to whistle for him?”",
+        "passText": "He turns his head. You can see it arriving. He gets up, he sways, he holds on to the coffin. “He has a sister,” he says hoarsely. “She comes on Tuesdays.” Three weeks later the hanging in Konoha is abolished. He gives no reasons.",
+        "bond": 9,
+        "nextScene": "burn",
+        "keep": [
+         "sister"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "burn",
+      "prompt": "He rolls up the scroll with the signs. It’s as thick as an arm. Eleven years.\n\nThere’s a stove in the corner.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Burn it.”",
+        "passText": "He holds it over the fire until the edge goes brown. Then he draws it back. “I cannot,” says Tobirama. “I have never been able to throw anything away that works.” He seals it in the deepest chest. He knows that this is a mistake. He writes it on the lid: THIS IS A MISTAKE. T.S.",
+        "bond": 6,
+        "nextScene": "stairs",
+        "keep": [
+         "mistake"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“It’s your decision.”",
+        "passText": "He seals it away. Seven seals. “If I am ever stupid enough,” he says, “remind me of today.” Then he hands you the seventh. It’s a small piece of paper. You’ve still got it.",
+        "bond": 9,
+        "nextScene": "stairs",
+        "keep": [
+         "seventh"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stairs",
+      "prompt": "Outside it’s raining, softly and evenly. On the steps of the workshop there are about forty people under umbrellas. None of them has knocked. Someone has brought a pot. Someone has brought a chair.\n\nHe stops in the doorway. He counts them. You can see him losing count and beginning again.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Push him gently in the back.",
+        "passText": "“They are blocking the path,” says Tobirama. His voice doesn’t sound right. Then somebody gives him a bowl, and he sits down on the chair, in the rain, in the middle of them, and stays there until it gets light.",
+        "bond": 9,
+        "keep": [
+         "pushed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“They only want to hear that it’s working.”",
+        "passText": "He straightens his collar. He looks at forty wet faces. “It is working,” says Tobirama Senju. It’s the shortest speech in the history of Konoha. It’s the only one that everybody knows by heart.",
+        "bond": 10,
+        "keep": [
+         "speech"
+        ]
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_field",
+      "prompt": "A flooded rice field in autumn. On one side is a scarecrow with a red ribbon round its neck. On the other side stand Tobirama’s pupils, up to their ankles in mud.\n\n“Whoever brings me the ribbon has won,” says Tobirama. “I shall defend it. I shall use only one hand.” He puts the other one behind his back. “Everything is allowed except complaining.”\n\n{squad}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Join the pupils.",
+        "passText": "“Finally!” whispers somebody. “We’ve been losing since breakfast.”",
+        "bond": 5,
+        "nextScene": "plan",
+        "keep": [
+         "pupils"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And who’s on your side?”",
+        "passText": "He looks to the left and to the right of him. Nobody has ever asked that before. “You may stand there,” he says, and points at the place beside him, and goes a little bit red.",
+        "bond": 9,
+        "nextScene": "side",
+        "keep": [
+         "beside"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plan",
+      "prompt": "Six heads together behind a dyke. The plan is simple and terrible. One of you has to go straight at him, from the front, shouting. While Tobirama’s burying that one in the mud, the others will get the ribbon.\n\n“And who’s the one at the front?” somebody asks.\n\nNobody says anything.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Wait and see who puts their hand up.",
+        "passText": "{hands}",
+        "bond": 5,
+        "nextScene": "bait",
+        "keep": [
+         "watched"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Me.”",
+        "passText": "You’re surprised yourself how quickly that came out. {volunteer}",
+        "bond": 8,
+        "nextScene": "front",
+        "keep": [
+         "volunteer"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Nobody. We’ll all shout.”",
+        "passText": "They look at one another. A grin goes round behind the dyke like a cold.",
+        "bond": 7,
+        "nextScene": "front",
+        "keep": [
+         "allshout"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bait",
+      "prompt": "{baiter}\n\nOn the other side of the field Tobirama’s got his head on one side. He can’t hear you. But he has stopped smiling, and he’s looking at the dyke as if something more important than a ribbon was being decided there.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run along beside him.",
+        "passText": "“This is MY heroic deed!” he gasps. “Then run faster!” Two of you go under. It’s much nicer with two.",
+        "bond": 8,
+        "nextScene": "front",
+        "keep": [
+         "besidehim"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Creep round the outside to the scarecrow.",
+        "passText": "The mud’s in your ears. In front of you is the ribbon, red as a tomato. Behind you somebody is shouting a poem at the top of his voice.",
+        "bond": 6,
+        "nextScene": "ribbon",
+        "keep": [
+         "crept"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "side",
+      "prompt": "“They are up to something,” you say.\n\n“They are asking themselves who is to go first,” says Tobirama quietly. He isn’t looking at the ribbon at all. “That is the only thing I wanted to know. The ribbon is a ribbon.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And who ought to?”",
+        "passText": "“Nobody,” he says. “That is the point. Whoever says ‘I will’ at once has not thought about it. Whoever says nothing has thought about it too much.” He wipes the mud off his face. “I was always the second kind,” he says. “Hashirama was the first.”",
+        "bond": 10,
+        "nextScene": "ribbon",
+        "keep": [
+         "secondkind"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Throw a ball of mud at the dyke.",
+        "passText": "It hits somebody. The scream is wonderful. Tobirama looks at your hand, and then at the mud, and bends down slowly. He’s forty years younger when he straightens up again.",
+        "bond": 9,
+        "nextScene": "ribbon",
+        "keep": [
+         "mudball"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "front",
+      "prompt": "You run. You shout. He raises one hand, just one, and the entire rice field gets up and falls on you.\n\nIt’s dark and warm and tastes of autumn. Somewhere above, somebody’s laughing. You’ve never heard the voice before. It’s deep and rusty, like a gate that hasn’t been opened for a long time.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold on to his leg.",
+        "passText": "“Let go,” says Tobirama. “No!” “That is an order.” “NO!” He falls over like a tree. He lies in the mud on his back, fur collar and all, and looks at the sky, and he’s laughing, and all of the pupils stand round him and don’t know if they’re allowed to look.",
+        "bond": 10,
+        "nextScene": "ribbon",
+        "keep": [
+         "laughed"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Stick one hand out of the mud and wave.",
+        "passText": "“Complete,” you hear him say to himself. Then: “That one there is still waving. Deduct one point from me.”",
+        "bond": 7,
+        "nextScene": "ribbon",
+        "keep": [
+         "waving"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ribbon",
+      "prompt": "It’s evening. The ribbon has gone, and everybody claims to have got it. They’re all sitting on the dyke, brown as clay figures, eating rice balls that crunch.\n\nTobirama goes along the row and wipes each face with a cloth, roughly, as one cleans boots. When he comes to you, he stops.\n\n“One day it will not be a rice field,” he says. “Then one of them will put his hand up. I am afraid of that every day.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And if you put yours up first?”",
+        "passText": "He goes on wiping, although there isn’t any mud left. “Then I would have taught them well,” he says. You remember that later. You remember it word for word.",
+        "bond": 10,
+        "keep": [
+         "handup"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then we’ll all shout again.”",
+        "passText": "He looks along the row. At the end somebody’s asleep with their mouth open. “Yes,” says Tobirama. “I would like that better.” He folds the cloth. “Tell nobody that I laughed.” There are seven witnesses. It’s in the village chronicle.",
+        "bond": 9,
+        "keep": [
+         "shoutagain"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Whistle, low and high, along the dyke.",
+        "passText": "One after the other they answer. They all know it. He’s taught it to every one of them, and told each of them it was a military signal. He turns away rather quickly and looks for something in the mud.",
+        "bond": 10,
+        "keep": [
+         "chorus"
+        ]
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_window",
+      "prompt": "A new house at the edge of the village, right beside the prison. Over the door there’s a fan, red and white, still wet. In front of it lies the window. It was thrown out ten minutes ago, from the inside, with a chair.\n\n“I have given the Uchiha the police,” says Tobirama. “It is an honour.”\n\nA second chair comes flying out.\n\n“They do not seem to see it that way,” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You built it beside the PRISON.”",
+        "passText": "“That is practical.” “It’s as far away from the tower as it can be.” He’s silent. “It is ALSO practical,” he says, more quietly.",
+        "bond": 6,
+        "nextScene": "kagami",
+        "keep": [
+         "prison"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go in through the hole where the window was.",
+        "passText": "Inside there are thirty people, all with black hair, and all of them turn round to you at the same time. {clanlook}",
+        "bond": 6,
+        "nextScene": "inside",
+        "keep": [
+         "climbed"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Pick up the chair and sit down on it.",
+        "passText": "You sit in the street and wait. After a while a small Uchiha boy comes out and sits on the other half. “Are you police now as well?” he asks. “No idea,” you say. “Me neither,” he says.",
+        "bond": 5,
+        "nextScene": "kagami",
+        "keep": [
+         "chair"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "kagami",
+      "prompt": "{mediator}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tell him what you’ve just told me. To his face.”",
+        "passText": "“He’ll look at me like a sum that doesn’t come out,” is the answer. “Then don’t come out,” you say.",
+        "bond": 7,
+        "nextScene": "inside",
+        "keep": [
+         "toface"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“What do they want, then?”",
+        "passText": "“To be asked,” is the answer. “Just once. Not given something. Asked.”",
+        "bond": 7,
+        "nextScene": "inside",
+        "keep": [
+         "tobeasked"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "inside",
+      "prompt": "An old woman is sitting on the only chair that’s left. She’s small, and she’s got a stick, and she’s looking past you at the door.\n\n“Is he out there?” she says. “The white one? My son fought beside Izuna. You won’t know his name. HE doesn’t know it either. He’s going to come in here and tell me it’s an honour.”\n\nTobirama is standing on the threshold. He’s got to bend his head because of the new fan.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What was your son called?”",
+        "passText": "“Hikari,” she says. “It means light. Everybody laughed at him for it.” She’s speaking to you. But she’s saying it loudly enough for the threshold.",
+        "bond": 8,
+        "nextScene": "threshold",
+        "keep": [
+         "hikari"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take Tobirama by the sleeve and pull him in.",
+        "passText": "A sigh goes through thirty people, as if somebody had led a bear into a kitchen. He stands there. He’s holding the salt cellar that he always carries in his sleeve, and he doesn’t know where to put it.",
+        "bond": 7,
+        "nextScene": "threshold",
+        "keep": [
+         "pulledsleeve"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“It isn’t an honour. It’s a fence.”",
+        "passText": "It goes as quiet as snow. The old woman nods to you slowly. “That one can stay,” she says. On the threshold somebody breathes in as if he’d been hit.",
+        "bond": 9,
+        "nextScene": "threshold",
+        "keep": [
+         "fence"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "threshold",
+      "prompt": "“I am afraid of you,” says Tobirama.\n\nIt’s so quiet that you can hear the paint dripping from the fan.\n\n“I have seen what happens when one of you loses somebody. Then he becomes so strong that no one can stop him, and so sad that he does not want to be stopped. No one loves like you do. I have looked for a wall that is high enough for that.” He swallows. “I believe I have built it round the wrong people.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Say nothing. Look at the old woman.",
+        "passText": "She gets up. It takes her a long time. She goes up to him until her stick is touching his armour. “And whom did YOU lose,” she says, “that you’re so good at walls?” He tells her their names. Both of them. Out loud, in front of thirty people.",
+        "bond": 10,
+        "nextScene": "stone",
+        "keep": [
+         "names"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Then open the door.”",
+        "passText": "“Which one?” “All of them.” He turns round, takes hold of the new front door, and lifts it off its hinges. He stands there with the door in his arms and doesn’t know where to put that either.",
+        "bond": 9,
+        "nextScene": "stone",
+        "keep": [
+         "opendoor"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "{uchihatalk}",
+        "passText": "He looks at you for a long time. “That is the first complaint this month,” he says, “that I shall not file.”",
+        "bond": 8,
+        "nextScene": "stone",
+        "keep": [
+         "complaint"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stone",
+      "prompt": "A stone hits him on the temple.\n\nIt came from the street, and it wasn’t a big one. A girl’s standing there, perhaps eight years old, black plaits, with her arm still in the air. There’s no blood in her face. Thirty people have stopped breathing.\n\nThere’s a red line running down Tobirama’s cheek. He bends down. He picks up the stone.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Step between them.",
+        "passText": "“That is not necessary,” he says over your shoulder. But he puts a hand on your shoulder, for a moment, as one touches a railing.",
+        "bond": 7,
+        "nextScene": "girl",
+        "keep": [
+         "between"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Wait.",
+        "passText": "You’d like to know what he’ll do. You’re not the only one. You’ve got the feeling that he’s waiting to find out as well.",
+        "bond": 6,
+        "nextScene": "girl",
+        "keep": [
+         "waited"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "girl",
+      "prompt": "He goes down on one knee in front of the girl. His knee cracks. He looks at the stone from all sides, and then he looks at the distance to the door.\n\n“Twenty-two metres,” says Tobirama. “Against the wind. Left arm?”\n\nShe nods. Her chin’s trembling.\n\n“We begin on Monday,” he says. “At eight. Bring your grandmother’s written permission.” And he gives her the stone back.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re bleeding, by the way.”",
+        "passText": "“Yes,” he says. “She is very good.” He sounds happy. The old woman puts her handkerchief round his head, much too tight, and calls him an idiot, and thirty Uchiha hear it, and one of them begins to laugh.",
+        "bond": 9,
+        "keep": [
+         "handkerchief"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Fetch the chairs back in.",
+        "passText": "There are two missing. He sits down on the floor. After a while the others are sitting on the floor as well. It gets late. When you leave, the front door is leaning against the wall outside. It was never hung again. Years later people still say: in Konoha the police have no door.",
+        "bond": 10,
+        "keep": [
+         "nodoor"
+        ]
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_mirror",
+      "prompt": "Midnight. There’s still a light burning in the Hokage’s study. Tobirama is standing in front of the mirror in full armour, talking to it.\n\n“Honoured Raikage,” he says. “War is inefficient.”\n\nThe mirror says nothing. He crosses something out on his sheet of paper.\n\nHe’s leaving for Kumo soon, to sign the peace. He has to make a speech there. It’s got to be, someone told him, “from the heart”. He says it like the name of a village that he can’t find on the map.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’ll be the Raikage.”",
+        "passText": "You climb on to the desk, put a cushion under your shirt, and frown. He bows to you, quite seriously. “You are shorter than I expected,” says Tobirama. You’re almost certain that he’s joking.",
+        "bond": 7,
+        "nextScene": "raikage",
+        "keep": [
+         "cushion"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take the paper away from him.",
+        "passText": "There are eleven pages. There’s a table on page four. “It is a very good table,” he says.",
+        "bond": 6,
+        "nextScene": "raikage",
+        "keep": [
+         "table"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“When did you last sleep?”",
+        "passText": "He has to think about it. That’s an answer. You push a chair behind his knees, and he sits down as if somebody had cut a string.",
+        "bond": 8,
+        "nextScene": "tired",
+        "keep": [
+         "chairknees"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "raikage",
+      "prompt": "“Try it without paper,” you say.\n\nHe puts his hands behind his back. He breathes in.\n\n“I would like there to be fewer dead,” says Tobirama. He waits. “That is all. It is a bit short.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It’s perfect.”",
+        "passText": "“It lacks a table.” “It lacks nothing.” He writes the one sentence on a clean sheet. It looks lost there. He looks at it like a man who’s found out that he can swim.",
+        "bond": 8,
+        "nextScene": "tired",
+        "keep": [
+         "onesentence"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "(as the Raikage) “AND WHY SHOULD I BELIEVE YOU, SENJU?”",
+        "passText": "He looks at you with your cushion. “Because I have buried two brothers,” he says, “and I imagine that you have as well.” You take the cushion out. You can’t play that any more.",
+        "bond": 9,
+        "nextScene": "tired",
+        "keep": [
+         "twobrothers"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Tell him about the goat.”",
+        "passText": "“The goat is not relevant.” He thinks. “She was the three hundred and second,” he says slowly. “One could begin with that.” He begins with that.",
+        "bond": 8,
+        "nextScene": "tired",
+        "keep": [
+         "goatspeech"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tired",
+      "prompt": "The candle’s burning low. He has taken off the armour, piece by piece, and put it on its stand, and now it looks as if there were two of him again.\n\n“I have made a list,” he says. “In case I do not come back.”\n\nHe pushes it over to you. It’s long. It says who gets the school. Who’s to feed the herons. That the third step in the tower creaks. {listline}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Tear it up.",
+        "passText": "He looks at the pieces. “I have a copy,” says Tobirama. “I know,” you say. You both wait a moment. Then he takes the copy out of his sleeve and gives it to you, and you tear that up too.",
+        "bond": 8,
+        "nextScene": "window",
+        "keep": [
+         "torn"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Add something at the bottom: COME BACK.",
+        "passText": "He reads it. He takes the pencil and puts a tick beside it, the way he does with things that are to be done. Then he looks at the tick for a long time.",
+        "bond": 10,
+        "nextScene": "window",
+        "keep": [
+         "comeback"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Your own name isn’t on it. What do YOU get?”",
+        "passText": "“I am the one who writes the list,” he says. “I never count myself. You know that.” You do know that. That’s the trouble.",
+        "bond": 9,
+        "nextScene": "window",
+        "keep": [
+         "notcounted"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "window",
+      "prompt": "He opens the window. The village is lying down there, hundreds of lights, and here and there a dark one.\n\n“Somebody is always asleep,” says Tobirama. And then: “If I had not had to invent all this, I would have become a fisherman. A bad one.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You still can.”",
+        "passText": "“I am {hisage},” he says. “That is exactly the age for bad fishermen,” you say. He laughs. It’s the second time you’ve heard it, or the first, and it’s still rusty. “When I get back,” says Tobirama. He says it to try it out. “When I get back.”",
+        "bond": 9,
+        "nextScene": "last",
+        "keep": [
+         "fisherman"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take his hand.",
+        "passText": "He looks at your hand as if it were a very difficult sign. He knows ten thousand signs. He doesn’t know this one.",
+        "bond": 8,
+        "nextScene": "hand",
+        "keep": [
+         "tookhand"
+        ],
+        "if": "date"
+       },
+       {
+        "id": "c2",
+        "label": "“You did do it from the heart, you know. All of it. The school. The doors. The lamps.”",
+        "passText": "He holds on to the window frame. “I had hoped that nobody would notice,” he says.",
+        "bond": 10,
+        "nextScene": "last",
+        "keep": [
+         "noticed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "prompt": "“I am not good at this,” says Tobirama.\n\n“I know.”\n\n“I have read about it. The books contradict one another.”\n\nHe hasn’t pulled his hand away. {feels}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Kiss him.",
+        "passText": "{kiss}",
+        "bond": 8,
+        "nextScene": "last",
+        "keep": [
+         "love"
+        ],
+        "if": "reciprocal"
+       },
+       {
+        "id": "c1",
+        "label": "“You don’t have to be good at it.”",
+        "passText": "He nods. You stand at the window until the candle goes out, two grown people with cold feet, and count lights. He gets a different number from you every time. He says that’s never happened to him before.",
+        "bond": 8,
+        "nextScene": "last",
+        "keep": [
+         "counting"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Let go. “Good night, Tobirama.”",
+        "passText": "“Good night,” he says. He goes on holding out his hand for a moment, in case you want it back.",
+        "bond": 3,
+        "nextScene": "last",
+        "keep": [
+         "letgo"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "last",
+      "prompt": "At the door he calls you back. He’s holding a knife in his hand, a perfectly ordinary one. There’s a strip of paper wound round the handle, with a sign on it in very small writing.\n\n“This is for you,” he says. “It is not a present. It is a tool.”\n\n“What’s it for?”\n\n“So that I know where you are,” says Tobirama.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“That’s the whistle. Only as a knife.”",
+        "passText": "He opens his mouth and shuts it again. “Yes,” he says. “That is exactly what it is.” He seems not to have known it himself until now.",
+        "bond": 10,
+        "keep": [
+         "knife",
+         "whistleknife"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put it in your belt. Give him something of yours.",
+        "passText": "{gift} He puts it in his sleeve with the salt cellar. The next morning he sets off in full armour, very straight, with a stern face, and only you know what he’s got up his sleeve.",
+        "bond": 10,
+        "keep": [
+         "knife",
+         "token"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And how do I know where YOU are?”",
+        "passText": "He thinks about that for so long that it begins to get light. “You whistle,” says Tobirama. “I shall always answer.” It’s the only thing he ever promised anybody without having worked it out first.",
+        "bond": 10,
+        "keep": [
+         "knife",
+         "promise"
+        ]
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "The treaty with Kumo is lying on the table, and the ink is still wet. This chapter is the event of the year 32. It begins by itself: “The Last One Out”.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go with him.",
+        "passText": "You go with him.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 3,
+    "finale": "decoy",
+    "events": {
+     "wood": "decoy"
+    },
+    "cast": {
+     "hashirama": "char_hashirama_senju",
+     "hiruzen": "char_hiruzen_sarutobi",
+     "danzo": "char_danzo_shimura",
+     "koharu": "char_koharu_utatane",
+     "homura": "char_homura_mitokado",
+     "kagami": "char_kagami_uchiha"
+    },
+    "conditions": {
+     "war": {
+      "path": "$year",
+      "lte": 21
+     },
+     "late": {
+      "path": "$year",
+      "gte": 30
+     },
+     "uchiha": {
+      "path": "clan",
+      "eq": "clan_uchiha"
+     },
+     "senju": {
+      "path": "clan",
+      "eq": "clan_senju"
+     }
+    },
+    "art": {},
+    "fatal": [],
+    "courtThrough": 31,
+    "adultGap": 12,
+    "homeOnly": true,
+    "lines": {
+     "hello": [
+      [
+       "enemy",
+       "“You are from the other side,” he murmurs. “We examine everybody.”"
+      ],
+      [
+       "relative",
+       "“Family is not exempt,” he murmurs out of the corner of his mouth."
+      ],
+      [
+       "student",
+       "“You do not know me,” he murmurs. He’s been your teacher since spring."
+      ],
+      [
+       "classmate|squadmate",
+       "“We do not know each other,” he murmurs."
+      ],
+      [
+       "friend",
+       "“You do not know me,” he murmurs. You know him very well."
+      ],
+      [
+       "met",
+       "You’ve seen him somewhere before. Without the moustache."
+      ],
+      [
+       "",
+       "You’ve never seen him before in your life. You’d have remembered."
+      ]
+     ],
+     "front": [
+      [
+       "war",
+       "The war has been coming closer for days."
+      ],
+      [
+       "",
+       "The war is supposed to be over. Nobody has told the men behind that hill."
+      ]
+     ],
+     "signal": [
+      [
+       "whistled",
+       "Low, high. You hold your breath. And then, from the right, quite close by: low, high. HERE."
+      ],
+      [
+       "",
+       "You whistle the first thing that comes into your head. It’s the wrong tune. But it’s answered all the same: two notes, a low one and a high one, again and again, until you’re standing in front of him. “It means: where are you,” he says curtly. “And also: here.”"
+      ]
+     ],
+     "signal2": [
+      [
+       "whistled|called",
+       "Low, high."
+      ],
+      [
+       "",
+       "You don’t know why. It’s only the two notes he always hums when he thinks he’s alone."
+      ]
+     ],
+     "goatline": [
+      [
+       "goat",
+       "She’s lying across your feet and chewing."
+      ],
+      [
+       "lied",
+       "Nobody knows how she got here. She really must have gone on ahead."
+      ],
+      [
+       "",
+       "She must have come along behind you in the dark."
+      ]
+     ],
+     "reason": [
+      [
+       "enemy",
+       "“You have been wanting to kill me for years,” he says. “I thought we might get it over with.”"
+      ],
+      [
+       "student",
+       "“My pupils may each try once,” he says. “Nobody has ever asked for a second time.”"
+      ],
+      [
+       "rival",
+       "“You have told eleven people that you would win,” he says. “I have counted.”"
+      ],
+      [
+       "relative",
+       "“They say in the family that you are getting too big for your boots,” he says."
+      ],
+      [
+       "friend",
+       "“You said that I never let anybody see me lose,” he says. “That is unfair. No one has ever given me the opportunity.”"
+      ],
+      [
+       "",
+       "“You have looked at my collar three times this week,” he says. “I assume that you have a plan.”"
+      ]
+     ],
+     "clan": [
+      [
+       "uchiha",
+       "His eyes go to the fan on your back, and he doesn’t look away. It takes courage. You can see how much."
+      ],
+      [
+       "senju",
+       "You know the story. In the family it’s told as a victory."
+      ],
+      [
+       "",
+       "He says it to the collar, not to you."
+      ]
+     ],
+     "seroage": [
+      [
+       "",
+       "He’s perhaps thirteen."
+      ]
+     ],
+     "loss": [
+      [
+       "hashiramaGone",
+       "Hashirama is dead. They buried him this morning, and it seemed as if every tree in the Land of Fire had come. The only one missing was his brother."
+      ],
+      [
+       "",
+       "It’s the day in autumn on which the bells are rung for those who fell as children. Every year he stands in the front row. This year his place was empty."
+      ]
+     ],
+     "who": [
+      [
+       "hashiramaGone",
+       "Hashirama"
+      ],
+      [
+       "",
+       "Itama"
+      ]
+     ],
+     "relic": [
+      [
+       "hashiramaGone",
+       "“From his hairbrush,” he says. “He lost so much hair. He always blamed the wind.”"
+      ],
+      [
+       "",
+       "“A milk tooth,” he says. “He wanted to have it kept. I am the only one who still knows where it was.”"
+      ]
+     ],
+     "secret": [
+      [
+       "hashiramaGone",
+       "“He was afraid of moths,” says Tobirama. “The God of Shinobi. I had to carry them outside. In a glass. EVERY evening.” He laughs, and it goes wrong in the middle."
+      ],
+      [
+       "",
+       "“He slept on my arm,” says Tobirama. “When there was thunder. He was so light that my arm did not even go to sleep.”"
+      ]
+     ],
+     "squad": [
+      [
+       "hiruzen&danzo&koharu&homura&kagami",
+       "Hiruzen is grinning. Danzō is looking at Hiruzen to see whether he’s grinning. Koharu has tied up her hair for war. Homura is cleaning his glasses, and it’s making them worse. Kagami Uchiha is apologising to a frog."
+      ],
+      [
+       "hiruzen&danzo",
+       "Hiruzen is grinning. Danzō is looking at Hiruzen to see whether he’s grinning. The others are pushing up their sleeves."
+      ],
+      [
+       "",
+       "They look like people who have been losing since breakfast."
+      ]
+     ],
+     "hands": [
+      [
+       "hiruzen&danzo",
+       "Danzō’s hand is lying on his knee. You can see it wanting to go up. You can see it trembling. And then Hiruzen says, “Me, then!”, as if there were cake, and Danzō’s hand closes round nothing at all."
+      ],
+      [
+       "",
+       "A hand is lying on a knee and wants to go up, and trembles. Somebody else’s is quicker."
+      ]
+     ],
+     "volunteer": [
+      [
+       "danzo",
+       "Danzō looks at you as if you’d taken something from his plate."
+      ],
+      [
+       "",
+       "They look at you with great relief, and then slightly ashamed."
+      ]
+     ],
+     "baiter": [
+      [
+       "hiruzen",
+       "Hiruzen is hopping from one foot to the other. “What does one shout?” he whispers. “Something heroic?” “Something loud,” says somebody."
+      ],
+      [
+       "",
+       "The one at the front is hopping from one foot to the other. “What does one shout?” he whispers. “Something loud,” says somebody."
+      ]
+     ],
+     "clanlook": [
+      [
+       "uchiha",
+       "They know you. You used to be carried past here on somebody’s shoulders. “So whose side are you standing on?” says an uncle. You’re standing on broken glass."
+      ],
+      [
+       "senju",
+       "They see your face, and then your surname. Somebody laughs, not nicely. “They’re sending us another one.”"
+      ],
+      [
+       "",
+       "“That was the window,” somebody says. “The door’s over there.”"
+      ]
+     ],
+     "mediator": [
+      [
+       "kagami",
+       "Kagami Uchiha is leaning against the wall beside the hole. He’s got both hands over his face. “I love that man,” he says through his fingers. “I’d go through fire for him. And if he says ‘honour’ one more time, I’ll push him into it.”"
+      ],
+      [
+       "",
+       "A young officer with a fan on his back is sitting on the kerb. His uniform’s brand new, and he’s already torn it. “I wanted to be police since I was five,” he says. “I just didn’t want it to be a punishment.”"
+      ]
+     ],
+     "uchihatalk": [
+      [
+       "uchiha",
+       "“I’m one of them. Have you ever been afraid of ME?”"
+      ],
+      [
+       "",
+       "“You could have said that ten years ago.”"
+      ]
+     ],
+     "listline": [
+      [
+       "seventh",
+       "Right at the bottom it says: THE SEVENTH SEAL STAYS WHERE IT IS. And your name."
+      ],
+      [
+       "scarf",
+       "That the scarf with the radishes is to go back to you, washed."
+      ],
+      [
+       "",
+       "Right at the bottom it says: TELL THE PUPILS THAT IT WAS NOT A MILITARY SIGNAL."
+      ]
+     ],
+     "hisage": [
+      [
+       "late",
+       "almost sixty"
+      ],
+      [
+       "",
+       "past fifty"
+      ]
+     ],
+     "feels": [
+      [
+       "reciprocal",
+       "“I have been counting,” he says to the window. “The days on which I have seen you. I do not know what one does with the result.”"
+      ],
+      [
+       "",
+       "“You are very important to me,” he says carefully. “I do not think it is what is in the books. I would not like to tell you anything incorrect.”"
+      ]
+     ],
+     "kiss": [
+      [
+       "",
+       "He holds quite still, as one does when a bird has landed on one’s sleeve. Then he isn’t holding still any more. He takes the candle out of your hand and puts it down on page four, right on the table. A little later it’s dark in the study, and the guard down in the yard decides to do his round on the other side today."
+      ]
+     ],
+     "gift": [
+      [
+       "duck",
+       "You write on a slip: THE CAPITAL IS A DUCK. He reads it, and has to turn round for a moment."
+      ],
+      [
+       "fish|thisbig",
+       "It’s the old hook from the river. He knows at once which one."
+      ],
+      [
+       "mended|shoe",
+       "It’s a needle with two threads."
+      ],
+      [
+       "",
+       "It’s only a button. It’s the only thing you’ve got on you."
+      ]
+     ]
     }
-  ],
-  "fights": {
-    "canon-tobirama_senju-10": {
-      "name": "Kinkaku Force",
-      "rank": "A",
-      "spar": false,
-      "label": "Engage the Kinkaku Force",
-      "win": "You hold your ground against Kinkaku Force.",
-      "loss": "You fall back and regroup."
-    }
+   }
   }
+ ],
+ "fights": {}
 }

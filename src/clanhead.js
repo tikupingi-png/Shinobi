@@ -189,7 +189,7 @@ var KH_COUP_KAGE={
   ],
   village_kumo:[
     ['First Raikage',-10,12,'A (First Raikage)','kc_raikage1',['lightning']],
-    ['Second Raikage',13,31,'A (Second Raikage)','kc_raikage2',['lightning']],
+    ['Second Raikage',13,32,'A (Second Raikage)','kc_raikage2',['lightning']],
     ['Third Raikage',32,59,'A (Third Raikage)','kc_raikage3',['lightning']],
     ['Fourth Raikage',60,999,'A (Fourth Raikage)','char_a_yotsuki',['lightning']]
   ],
@@ -273,8 +273,8 @@ var KH_COUP_ROSTER=[
   ['char_temari_kazekage','Temari','village_suna',60,115,'g','Suna Wind Commander','A',['wind'],'clan_sabaku','My fan will sweep your whole clan back into the dunes!'],
   ['char_kankuro_kazekage','Kankurō','village_suna',61,115,'g','Puppet Brigade Commander','A',['wind','earth'],'clan_sabaku','Karasu, Kuroari, Sanshōuo — show these rebels out!'],
   // Kumo
-  ['kc_kinkaku','Kinkaku','village_kumo',-2,33,'g','Gold Brother of Kumo','S',['lightning','fire'],'clanless','A coup without the Gold and Silver Brothers? Laughable!'],
-  ['kc_ginkaku','Ginkaku','village_kumo',-2,33,'c','Silver Brother of Kumo','A',['lightning','water'],'clanless','Watch your tongue — one wrong word and the gourd takes you.'],
+  ['kc_kinkaku','Kinkaku','village_kumo',-2,32,'g','Gold Brother of Kumo','S',['lightning','fire'],'clanless','A coup without the Gold and Silver Brothers? Laughable!'],
+  ['kc_ginkaku','Ginkaku','village_kumo',-2,32,'c','Silver Brother of Kumo','A',['lightning','water'],'clanless','Watch your tongue — one wrong word and the gourd takes you.'],
   ['kc_dodai','Dodai','village_kumo',22,92,'c','Kumo Elder & Raikage’s Advisor','A',['earth','fire'],'clanless','Lava Release walls have held off armies. They will hold off you.'],
   ['kc_blue_b','Blue B','village_kumo',18,52,'g','Eight-Tails Jinchūriki','S',['lightning','water'],'clanless','The Raikage’s tower is under my watch. Back off.'],
   ['kc_toroi','Toroi','village_kumo',25,68,'c','Magnet Release Master','A',['earth','lightning'],'clanless','Every blade your clan carries will turn back against you.'],

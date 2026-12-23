@@ -1,3 +1,11 @@
+## v0.5.199 — Two Notes
+- 🎐 Tobirama's story is completely new. Nine chapters from year 17 to 31, and the tenth is an event of its own: his last stand in the wood behind Kumo, in year 32.
+- 🎓 The man beside you in the exam wears a paper moustache and copies from you. One of his clones goes fishing and won't come back. A village made of lamps, a duel over a dry collar, a coffin in a cellar, a battle in a rice field.
+- 🌲 "The last one out" (Year 32, Konoha, age 6 and up): twenty men are after you, and somebody has to stay behind. In the old story it is him. There are four different ways to bring him home, and none of them is easy.
+- 🏮 If you are too young to go along, you wait at the gate, and can do more there than you think.
+- 🕯️ Three short stories afterwards, with Hiruzen, Danzō, or a really bad fisherman.
+- 📖 From now on a character's story can end inside a historical event.
+
 ## v0.5.198 — Feuds with a name
 - ⚔️ Clan feuds no longer send you a "Young -100 fighter". Every challenger has a first name and the name of their clan, in the fight and in your life story.
 - 🌀 Izanagi no longer has an on/off switch and never spends an eye on its own. When you are killed, the game asks: use Izanagi, or let it end.

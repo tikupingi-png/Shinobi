@@ -76,6 +76,9 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
   if(k==='canon-minato_namikaze'&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
   if(k==='canon-minato_namikaze'&&i===10){assert(!api.accept(k+"-10",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kyuubi"));assert(ctx.CRISIS.past("kyuubi"));}
   const id=k+'-'+i,gate=api.accept(id,s);
+  if(a.eventId&&i===10){ // told by the event itself, which also closes the book
+    assert(!gate.ok);assert.match(gate.reason,/^This chapter is the event of year/);
+    ev('p4ensure(S)');assert(ctx.CRISIS.start(a.eventId));assert(ctx.CRISIS.past(a.eventId));api.ensure(s);assert.equal(s.quests.resolved[id].status,'completed');continue;}
   if(i>=a.eventFrom){assert(!gate.ok);assert.match(gate.reason,i===a.eventFrom?/historical event in year 61/:/^Complete .* first/);continue;} // told by crisis-kannabi.js
   assert(gate.ok,id+' '+gate.reason);
   const lead=a.actorId;
@@ -216,15 +219,6 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
       assert.equal(current(copy).id,won?'story_ticket':'story_paper');
       while(copy.quests.active[id])pick(current(copy).choices[0].id,copy);
       assert.equal(copy.saved[actor]!=null,won);
-    }
-  }
-  if(id==='canon-tobirama_senju-10'){
-    for(const won of [true,false]){
-      const copy=JSON.parse(JSON.stringify(s));
-      const battle=current(copy).choices.find(option=>option.battle);
-      copy.quests.active[id].sceneId=won?battle.nextScene:battle.lossScene;
-      assert(pick(current(copy).choices[0].id,copy).completed);
-      assert.equal(copy.saved?.[a.actorId]!=null,won,id);
     }
   }
   const openingCheck=q.active[id]&&current().choices.find(choice=>choice.check&&choice.failScene);
