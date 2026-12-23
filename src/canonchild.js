@@ -58,7 +58,7 @@ var CCHILD=(function(){
     return L[0]||null;}
   var _nl=newLife;newLife=function(o){
     var p=fits(o);pend=p;if(!p){shift(null);return _nl.apply(this,arguments);}
-    o=Object.assign({},o,{clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
+    o=Object.assign({},o,{clan:!o.cc&&(p.clans||[]).indexOf(o.clan)>=0?o.clan:p.clan,village:p.village,by:clamp(o.by==null?p.by[0]:o.by,p.by[0],p.by[1])});delete o.generation;
     try{return _nl.call(this,o);}finally{pend=null;}};
   var _mf=makeFamily;makeFamily=function(){
     if(!pend)return _mf.apply(this,arguments);

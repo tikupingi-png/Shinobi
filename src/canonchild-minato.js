@@ -290,7 +290,7 @@ It strikes six. It strikes seven. It strikes eight. Mrs. Okubo’s asleep in the
 > Climb on the chair and look out of the window => There’s a light over the hills, where there isn’t a street. It’s red. It’s a very pretty red, and it’s getting bigger. -> end ; keep:window10 ; log:The tenth of October. I laid the table for four.`}
 ];
 window.CC_MK=eps;
-CCHILD.couple('minato_kushina',{title:'Minato and Kushina',icon:'⚡',village:KON,clan:'clan_namikaze',clans:['clan_uzumaki'],blood:{clan_namikaze:50,clan_uzumaki:50},by:[55,59],chance:0,
+CCHILD.couple('minato_kushina',{title:'Minato and Kushina',icon:'⚡',village:KON,clan:'clan_namikaze',clans:['clan_uzumaki'],blood:{clan_namikaze:50,clan_uzumaki:50},by:[55,59],chance:0.5,
   blurb:'A legendary father who is never home on time, and a loud, warm mother with a secret. You are born in Konoha as a Namikaze, with Uzumaki blood, a few years before your little brother Naruto. You may take after either of them. In this life your parents are four years older than history says. The night of the tenth of October is still coming.',
   year:function(y){return 'Year '+y+' · you are '+['zero','one','two','three','four','five','six','seven'][62-y]+' on the night of the Nine-Tails';},
   tl:{char_minato_namikaze:[34,62],char_kushina_uzumaki:[34,62]},father:{id:MI,rel:75},mother:{id:KU,rel:82},gifts:{speed:6,chakra_reserve:8},

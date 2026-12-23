@@ -31,7 +31,8 @@ function wtNudge(war,v,d,why){if(war.kind==='c'){wmNudge(v,d,why);return;}var fr
 function wtPost(){var t=wtS();if(!t)return null;if(t.post){var war=wtWar(t.post.k);if(war&&war.fronts.indexOf(t.post.v)>=0)return {war:war,v:t.post.v};}
   if(typeof wdMyFront==='function'){var mf=wdMyFront();if(mf){var w2=wtWar(mf[0].id);if(w2&&w2.fronts.indexOf(mf[1])>=0)return {war:w2,v:mf[1]};}}return null;}
 function wtSetPost(k,v){var t=wtS();if(t)t.post={y:curYear(),k:k,v:v};}
-function wtCanAct(){return !!(S&&S.alive&&((RANK_IDX[S.rank]||0)>=2||S.rank==='kage'));}
+/* children stay at home: nobody is sent to a front before the age of ten, whatever their rank */
+function wtCanAct(){return !!(S&&S.alive&&(S.age==null||S.age>=10)&&((RANK_IDX[S.rank]||0)>=2||S.rank==='kage'));}
 function wtRank(){return RANK_IDX[S.rank]>=5||S.rank==='kage'?'A':RANK_IDX[S.rank]>=3?'B':'C';}
 /* report to a front for the year (same posting the yearly front choice gives) */
 function wtReport(k,v){var war=wtWar(k);if(!war||wtPost()||!wtCanAct())return;
@@ -41,7 +42,7 @@ function wtReport(k,v){var war=wtWar(k);if(!war||wtPost()||!wtCanAct())return;
 /* ----- territory ----- */
 function wtRegions(v){if(typeof wdRegionsOf!=='function')return [];return wdRegionsOf(v).slice().sort(function(a,b){return (a[0]===WT_CAPR[v]?1:0)-(b[0]===WT_CAPR[v]?1:0);});}
 function wtIsCap(v,r){return r[0]===WT_CAPR[v];}
-function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
+function wtAttackBlock(war,v,r){var t=wtS();if(!wtCanAct())return 'Genin aged 10 and up only';if(t.ap<=0)return 'No war actions left this year';var p=wtPost();if(!p||p.war.k!==war.k||p.v!==v)return 'Only on your own front';
   if(wtIsCap(v,r)&&wtStr(war,v)<85)return 'Push the front to 85 first';return null;}
 function wtWinFront(war,v,why){if(war.kind==='w'){var fr=war.x.fronts[v];if(!fr||fr.done)return;wdPeace(war.x,v,'land');wdLog('🏆 '+why,'good');}
   else{var m=wmEnsure(war.w);if(!m)return;m.s[v]=100;if(m.why[v]&&m.why[v].length<3)m.why[v].push('their capital fell');log('🏆 '+why,'good');}}
@@ -317,7 +318,7 @@ function wtKeysHTML(war){var t=wtS(),p=wtPost(),h='',fv=p&&p.war.k===war.k?p.v:w
   h+='<div class="card">'+war.fronts.map(function(v){var n=wtKilled(war,v),won=t.won[war.k+'#'+v];return '<div'+(v===fv?' style="font-weight:700"':'')+'>'+((VILLAGES[v]||{}).e||'')+' '+esc(wtFrontName(war,v))+': '+(won?(n>=8?'all 8 dead, surrendered':'this front is over'):n+'/8 killed')+(v===fv?' ← shown below':'')+'</div>';}).join('')+'</div>';
   wtFrontKeys(war,fv).forEach(function(q){if(q.dead){h+='<div class="card muted">☠️ <s>'+esc(wtKeyName(q))+'</s> · killed in '+q.dead+'</div>';return;}
     var dis=!wtCanAct()||t.ap<=0||!!t.won[war.k+'#'+fv];h+=act('wt','hunt|'+war.k+'|'+q.id,'🎯 '+esc(wtKeyName(q))+' <span class="rk '+q.t+'">'+q.t+'</span>'+(typeof tmPL==='function'?' '+tmChip(q.cid?tmPL({cid:q.cid}):tmPL({tier:q.t})):''),
-      esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});
+      esc(vname(q.v))+(q.cid?' · canon':'')+(dis?(wtCanAct()?' · no war actions left':' · Genin aged 10 and up only'):' · Hunt: a deadly fight · 1 war action'),dis);});
   if(!p||p.war.k!==war.k)h+='<div class="muted">Report to a front to see its own key shinobi.</div>';return h;}
 /* annex no longer adds the conquered village's shinobi to yours (Tiku): it gives income; its shinobi resent you, some go missing-nin */
 var _wtFate=wtConqFate;wtConqFate=function(v,how,quiet){if(how!=='annex')return _wtFate.apply(this,arguments);var c=wtConq()[v];if(!c)return;c.how='annex';var mine=c.by===S.village,K=mine&&S.rank==='kage';

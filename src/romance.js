@@ -30,18 +30,22 @@ function rmIsFamily(id){return (S.family||[]).some(function(f){return f.charId==
 courtable=function(x){if(!x||!S)return false;var a=charAgeIn(x,curYear());return sexOf(x)!==S.sex&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&a>=16&&Math.abs(a-S.age)<=12&&!rmIsFamily(x.id)&&!(S.killed&&S.killed[x.id]!=null);};
 var _rmCourt=courtChar;courtChar=function(id){var r=_rmCourt.apply(this,arguments);try{if(S.partner&&S.partner.charId===id){var a=charAgeIn(CHAR[id],curYear());if(a!=null)S.partner.age=a;S.partner.sex=sexOf(CHAR[id]);}}catch(e){}return r;};
 
+/* father, mother, their children in the series */
+var RM_CANON=0.5,RM_COUPLES=[['char_fugaku_uchiha','char_mikoto_uchiha',['char_itachi_uchiha','char_sasuke_uchiha']],['char_hashirama_senju','char_mito_uzumaki',[]],
+  ['char_rasa_kazekage','char_karura',['char_temari_kazekage','char_kankuro_kazekage','char_gaara_kazekage']],['char_shikaku_nara','char_yoshino_nara',['char_shikamaru_nara']],['char_asuma_sarutobi','char_kurenai_yuhi',[]]];
 socCanonFamily=function(){
   if(!S||S.clan==='clanless'||S.flags.canonFam!=null)return;S.flags.canonFam=0;var by=S.by,pool=D.chars.filter(function(c){return c.clan===S.clan&&c.cls==='canon'&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null);});
   function age(c){return charAgeIn(c,by);}
-  var dads=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'m',minAge:20,maxAge:48,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='m'&&age(c)>=20&&age(c)<=48;});
-  var moms=typeof pickCanon==='function'?pickCanon({clan:S.clan,sex:'f',minAge:19,maxAge:45,year:by,count:20}):pool.filter(function(c){return sexOf(c)==='f'&&age(c)>=19&&age(c)<=45;});
-  var sibs=typeof pickCanon==='function'?pickCanon({clan:S.clan,minAge:1,maxAge:12,year:by,count:20}):pool.filter(function(c){var a=age(c);return a>=1&&a<=12;});
+  /* Most people have ordinary parents. Now and then they are people of the series: then always the real couple, never one of them with
+     a stranger, and only their own children are your brothers and sisters. Minato and Kushina have a story of their own (canonchild.js). */
+  var pairs=RM_COUPLES.filter(function(q){var d=CHAR[q[0]],m=CHAR[q[1]];return d&&m&&(d.clan===S.clan||m.clan===S.clan)&&[d,m].every(function(c){var a=age(c);return a!=null&&a>=19&&a<=46&&charMeetable(c,by)&&!(S.killed&&S.killed[c.id]!=null)&&(!TL[c.id]||TL[c.id][1]==null||TL[c.id][1]>by+1);});});
+  var cp=pairs.length&&R()<RM_CANON?pickA(pairs):null,dads=cp?[CHAR[cp[0]]]:[],moms=cp?[CHAR[cp[1]]]:[];
+  var sibs=cp?cp[2].map(function(i){return CHAR[i];}).filter(function(c){var a=c&&age(c);return c&&a>=1&&a<=14&&!(S.killed&&S.killed[c.id]!=null);}):[];
   var used=0,old={};S.family.forEach(function(f){old[f.id]=f.name;});
   function put(f,c,role){f.charId=c.id;f.name=c.name;f.sex=sexOf(c);f.age=age(c);if(f.born){delete f.born;}f.canon=1;if(role)f.role=role;var nd=f.node&&S.tree[f.node];if(nd){nd.name=c.name;nd.age=f.age;}
     var n=npc(c.id);n.met=1;n.st='family';n.rel=Math.max(n.rel||0,60);n.mt={how:'family',y:by};used++;}
-  // canon couples stay together: if one parent is canon, prefer their canon partner (100% deterministic, no coin flips)
   var d=null,m=null;if(dads.length){d=dads[0];var fa=socFam('f_father');if(fa)put(fa,d);}
-  if(moms.length){var pm=d?moms.filter(function(x){return (x.rels||[]).some(function(r){return r.t===d.id&&r.type==='family';})||(d.rels||[]).some(function(r){return r.t===x.id&&r.type==='family';});}):[];m=pm.length?pm[0]:moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
+  if(moms.length){m=moms[0];var mo=socFam('f_mother');if(mo)put(mo,m);}
   if(sibs.length){var s=sibs[0],sx=sexOf(s),ex=S.family.filter(function(f){return f.sib&&f.age>0&&!f.canon;})[0];
     if(ex)put(ex,s,'Older '+PN({sex:sx}).bro);else{var nf={id:'f_sibc',sex:sx,name:s.name,role:'Older '+PN({sex:sx}).bro,age:age(s),alive:true,rel:ri(50,85),sib:true};S.family.push(nf);
       var nid='n_'+uid();nf.node=nid;S.tree[nid]={id:nid,name:s.name,clan:S.clan,gen:S.gen,parents:(S.tree[S.myNode].parents||[]).slice(),spouse:null,kids:[],alive:true,age:nf.age};

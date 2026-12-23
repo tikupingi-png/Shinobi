@@ -92,10 +92,14 @@ var KN={love:knLove,block:knLoveBlock,chance:knChance,rename:knRename,pers:knPer
 /* v0.5.137 half-bloods (Tiku: "make halfbloods get both trees"): a new life born to only one parent of the clan (purity 60) usually has
    the other parent from another clan of the village. That parent carries the clan name, your blood is 60/40, and playerClans gives you
    both clans' skill trees (needs 25%+). */
-function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||R()>0.75)return;var vs=S.village;
-  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length)return;
-  var o=pickA(L).id,par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&!f.canon;});if(!par.length)return;var f=pickA(par);
-  f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
+function knHalfBlood(){if(!S||S.clan==='clanless'||!CLAN[S.clan]||(S.purity||0)>=100||S.cc)return;var vs=S.village;
+  var L=D.clans.filter(function(c){return c.id!==S.clan&&c.id!=='clanless'&&c.id!=='clan_otsutsuki'&&c.villages&&c.villages.some(function(v){return v.id===vs;});});if(!L.length){S.purity=100;S.blood[S.clan]=100;return;}
+  var last=[];try{last=JSON.parse(localStorage.getItem('shindaiHalf')||'[]');}catch(e){}var F=L.filter(function(c){return last.indexOf(c.id)<0;}); // not the same clan again and again: the last six lives count
+  var both=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&f.canon;}),own=both.map(function(f){return (CHAR[f.charId]||{}).clan;}).filter(function(c){return c&&c!==S.clan&&CLAN[c];})[0];
+  if(both.length===2&&!own){S.purity=100;S.blood[S.clan]=100;return;} // two real parents of one clan: no half blood
+  var o=own||pickA(F.length?F:L).id;if(!own)try{localStorage.setItem('shindaiHalf',JSON.stringify([o].concat(last).slice(0,Math.min(6,L.length-1))));}catch(e){}
+  var par=['f_mother','f_father'].map(function(id){return socFam(id);}).filter(function(f){return f&&(own?(CHAR[f.charId]||{}).clan===own:!f.canon);});if(!par.length)return;var f=pickA(par);
+  if(!own)f.name=f.name.split(' ')[0]+' '+CLAN[o].name;f.clan=o;if(f.node&&S.tree[f.node]){S.tree[f.node].name=f.name;S.tree[f.node].clan=o;}
   S.blood[o]=Math.max(25,100-(S.blood[S.clan]||60));try{S.blood=normalizeBlood(S.blood);}catch(e){}var fm=CLAN[o].fam,el=fm&&fm.elig?R()<fm.elig.one:true;S.eligible=S.eligible||{};S.eligible[o]=el;
   try{var d=rollDestinyFor((function(b){var x={};x[o]=b[o];return x;})(S.blood),S.eligible);Object.keys(d).forEach(function(k){if(!S.destiny[k])S.destiny[k]=d[k];});}catch(e){}
   log('🩸 Your '+(f.id==='f_mother'?'mother':'father')+' is from the '+CLAN[o].name+' clan. You are a half-blood: you can learn both the '+cname(S.clan)+' and the '+CLAN[o].name+' skill trees.','kg');}

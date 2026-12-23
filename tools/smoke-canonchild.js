@@ -71,7 +71,7 @@ for(let by=P.by[0];by<=P.by[1];by++)for(const sx of ['m','f'])for(let rep=0;rep<
   if(S_().clan!=='clan_namikaze'||S_().village!=='village_konoha'||S_().by!==by)fail(why+' wrong start');
   if(!S_().blood.clan_uzumaki||!S_().blood.clan_namikaze)fail(why+' no blood of both');
   while(yr()<62&&S_().alive){advance(why);whole(why+' '+yr());let c;while((c=C.card())&&S_().ep){if(c.g!=='cc')break;if(C.night()&&!C.due())break;if(!C.start()){fail(why+' '+c.t+' does not start');break;}play(why);n++;if(n>5)break;}}
-  if(n!==PRE)fail(why+' played '+n+' chapters before the night');if(yr()!==62||!C.night())fail(why+' the night does not wait');
+  if(n!==PRE)fail(why+' played '+n+' chapters before the night, year '+yr()+(S_().alive?'':', dead: '+S_().cause)+': '+S_().log.slice(0,4).map(l=>l.t).join(' / '));if(yr()!==62||!C.night())fail(why+' the night does not wait');
   const c=BD.cards()[0];if(!c||c.g!=='cc'||c.t!==P.night.t)fail(why+' no card for the night');
   if(!S_().family.every(f=>f.alive))fail(why+' somebody died before the night: '+S_().family.filter(f=>!f.alive).map(f=>f.name+' '+f.deadYear+' '+f.deadCause+' '+JSON.stringify(ev('WLEDGER.getDeath("'+f.charId+'")')||0).slice(0,200)));const a=S_().age;G.ageUp();if(S_().age!==a||!CR.active()&&((S_().crisis||{past:{}}).past.kyuubi||{}).end!=='prevented')fail(why+' growing older does not begin the night');
 }
@@ -107,7 +107,7 @@ for(let r=0;r<80&&Date.now()<until+35000&&(Object.keys(ends).length<3||rare());r
 for(const e of ['table','road','stranger'])if(!ends[e])fail('ending never reached: '+e);
 /* ---- 6. other lives are not touched ---- */
 {const S=(G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:57}),S_());if(S.cc||C.card())fail('a normal life has a chapter');if(ev('TL')[MI][0]!==38||ev('TL')[KU][0]!==38)fail('the years of the parents stay shifted');
- let hit=0;for(let i=0;i<400;i++){G.newLife({name:'Bo',clan:'clan_namikaze',village:'village_konoha',by:57});if(S_().cc)hit++;}if(!hit||hit>80)fail('rare chance is '+hit+' of 400');
+ let hit=0;for(let i=0;i<400;i++){G.newLife({name:'Bo',clan:'clan_namikaze',village:'village_konoha',by:57});if(S_().cc)hit++;}if(hit<140||hit>260)fail('born to them by chance '+hit+' of 400');
  for(let i=0;i<60;i++){G.newLife({name:'Bo',clan:'clan_namikaze',village:'village_konoha',by:62});if(S_().cc)fail('child of the house in the wrong year');}
  born(55);const j=snap();G.newLife({name:'Bo',clan:'clanless',village:'village_konoha',by:62});back(j);if(ev('TL')[MI][0]!==34)fail('a loaded life forgets the shift');}
 tick('others');
