@@ -29,12 +29,14 @@ life({by:3,clan:'clan_senju'});S.age=20;B.host('shukaku','capture',10);if(!S.jin
 life({by:0});S.age=9;B.ensure().st.isobu={jar:1};B.ensure().summit=0;B.summit();if(B.who('isobu').jar)fail('summit did not hand out jar');ok('capture, seal choices, summit');
 const acts=B.acts();console.log('screen actions: '+acts.length);
 // 6. mindscape paths + tree
-life({by:62});S.age=12;B.host('kurama','birth',5);const J=S.jin;const vis=id=>G.combat&&ctx.eval?0:0;
-for(let i=0;i<4;i++){J.ty=-1;B.talk();}if(J.bond<25)fail('talk too weak '+J.bond);J.bond=45;B.path();if(!S.learned.st_jin_v2||!S.learned.st_jin_kurama)fail('V2 / Chakra Arms not unlocked at bond 45');if(B.ver()!==2)fail('ver should be 2');
+// Kurama has a story of its own now (beast.js, smoke-beast.js): talk, force and berserk are checked with a beast that keeps the old rules
+life({by:62});S.age=12;B.host('kurama','capture',5);S.jin.bond=90;B.path();if(S.learned.st_jin_v2||S.learned.st_jin_full)fail('bond points still unlock powers for a beast with a story');
+life({by:62});S.age=12;B.host('gyuki','birth',5);const J=S.jin;const vis=id=>G.combat&&ctx.eval?0:0;
+for(let i=0;i<4;i++){J.ty=-1;B.talk();}if(J.bond<25)fail('talk too weak '+J.bond);J.bond=45;B.path();if(!S.learned.st_jin_v2||!S.learned.st_jin_gyuki)fail('V2 / Chakra Arms not unlocked at bond 45');if(B.ver()!==2)fail('ver should be 2');
 J.bond=90;for(let i=0;i<4&&!J.tn;i++){J.ty=-1;B.talk();}if(!J.tn||!S.learned.st_jin_full||!S.learned.st_bijuu_bomb)fail('true name path');if(B.ver()!==3||B.lose(1)!==0)fail('full mode / no loss of control');
 life({by:62});S.age=20;S.level=80;B.host('gyuki','chosen',10);let fw=0;for(let i=0;i<6;i++){S.jin.fy=-1;B.force();}console.log('force wins: '+S.jin.fw+'/6, path '+S.jin.path);if(S.jin.fw>=1&&!S.learned.st_jin_v2)fail('force win gives no V2');
 // combat: host passives, berserk, genjutsu immunity, partial
-life({by:62});S.age=20;S.level=50;B.host('kurama','chosen',10);let c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});if(!c.p.bjHost||!(c.p.regen>0))fail('no host passive');
+life({by:62});S.age=20;S.level=50;B.host('gyuki','chosen',10);let c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});if(!c.p.bjHost||!(c.p.regen>0))fail('no host passive');
 let bers=0;for(let i=0;i<30;i++){c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.p.hp=Math.round(c.p.maxhp*0.2);c.e.hp=c.e.maxhp=999999;for(let t=0;t<3&&!c.over;t++)CB.step(c,'guard');if(c.p.bjBers)bers++;}
 console.log('berserk cloak in '+bers+'/30 low-HP fights');if(bers<5)fail('berserk too rare');
 S.jin.tn=1;c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});const n1=c.log.length;ctx.applyStatus?0:0;
@@ -45,7 +47,7 @@ let hunted=0,lostB=0,died=0;for(let i=0;i<30;i++){life({by:50,village:'village_k
 console.log('Akatsuki hunted '+hunted+'/30 hosts, '+lostB+' lost the beast, '+died+' died');if(hunted<10)fail('Akatsuki too rare');if(died>8)fail('Akatsuki too deadly');
 life({by:62});S.age=20;S.level=50;B.ensure().mem.chomei=60;B.ensure().st.chomei={wild:1};let helped=0;for(let i=0;i<40;i++){B.ensure().helpY=-1;const c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.p.hp=Math.round(c.p.maxhp*0.2);c.e.hp=c.e.maxhp=50000;CB.step(c,'guard');if(c.bjHelp)helped++;}
 console.log('remembered beast helped in '+helped+'/40');if(helped<5)fail('beast help too rare');
-life({by:62});S.age=12;S.level=60;B.host('kurama','birth',20);const L=B.ensure().legend={ch:0};for(let i=0;i<60&&L.ch<4;i++){L.y=-1;S.age++;B.legend();}if(L.ch<4||!L.names)fail('legend quest stuck at '+L.ch);if(S.titles.indexOf('Heir to the Sage’s Legend')<0)fail('no legend title');
+life({by:62});S.age=12;S.level=60;B.host('kurama','capture',20);const L=B.ensure().legend={ch:0};for(let i=0;i<60&&L.ch<4;i++){L.y=-1;S.age++;B.legend();}if(L.ch<4||!L.names)fail('legend quest stuck at '+L.ch);if(S.titles.indexOf('Heir to the Sage’s Legend')<0)fail('no legend title');
 life({by:62});S.age=30;S.level=90;B.host('kurama','chosen',90);S.jin.tn=1;S.jin.ex=B.K.filter(k=>k!=='kurama');B.ten();if(!S.jin.ten||!S.learned.st_jin_ten)fail('no Ten-Tails with all nine');
 ok('hunts, remembered help, legend quest, Ten-Tails');
 // 7. 30 random lives
