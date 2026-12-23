@@ -1,3 +1,9 @@
+## v0.5.211 — Not everybody likes you
+- 💔 In all 11 character stories you can now say and do things that really hurt somebody. They react, and they remember it chapters later.
+- ✂️ If it goes too far, the character breaks with you in a scene of their own and the story stops there. The journal tells you why.
+- 🩹 Eight characters can be won back a year or more later, if you find the right words. Six stories can end as rivals instead.
+- 🧊 Clan, village, rank, age, your deeds and what others say about you decide how quickly somebody warms to you. In some lives a certain person never will.
+
 ## v0.5.210 — Nothing gets lost
 - 💾 The game now keeps automatic backups: the last three states of a slot, about one an hour, and one before an import. You find them under ☰ → Save slots.
 - 🛟 If a save can't be opened, you get a rescue screen instead of an empty new life.
