@@ -348,7 +348,7 @@ function fmCanonCands(){var f=fmS(),y=curYear(),me=fmMyLv();if((RANK_IDX[S.rank]
   return Object.keys(CHAR).filter(function(id){var c=CHAR[id];if(f.sp[id]!=null||!fmAlive(id)||!/S|A/.test(c.tier||''))return false;var a=charAgeIn(c,y);if(a==null||a<16)return false;
     var n=S.npc&&S.npc[id];if(!((n&&(n.mt||n.met))||c.village===S.village))return false;return me>fmCanonLv(id);})
     .sort(function(a,b){return (FM_CANON[b]?100:0)+fmCanonLv(b)-((FM_CANON[a]?100:0)+fmCanonLv(a));});}
-function fmCanonSay(id){var f=fmS(),c=CHAR[id],line=FM_CANON[id]||FM_CANON_P[typeof dgPers==='function'?dgPers(id):'warm'],y=curYear();f.sp[id]=y;
+function fmCanonSay(id){var f=fmS(),c=CHAR[id],line=(S.cc&&(S.family||[]).some(function(x){return x.charId===id;})?{char_minato_namikaze:'You’re faster than me now? Ha! Your mother is going to love this.',char_kushina_uzumaki:'You’re stronger than me?! …Fine. I MADE you, ya know. It counts for me.',char_naruto_uzumaki:'Hey! You weren’t supposed to get THAT strong! Now I have to train all night!'}[id]:null)||FM_CANON[id]||FM_CANON_P[typeof dgPers==='function'?dgPers(id):'warm'],y=curYear();f.sp[id]=y;
   var n=npc(id);if(!n.mt){n.met=1;n.mt={how:'noticed your strength',y:y};}n.rel=clamp((n.rel||0)+(c.village===S.village?5:0),-100,100);S.rep=(S.rep||0)+2;
   var th=fmFill(pickA(FM_CANON_T),{canon:c.name.split(' ')[0]});f.rx.push({y:y,k:'canon',t:c.name+': “'+line+'”'});f.yn=f.yn||[];f.yn.push({y:y,t:'canon',canon:c.name});
   log('🗣️ '+c.name+' notices how strong you have become: “'+line+'” '+th,'good');

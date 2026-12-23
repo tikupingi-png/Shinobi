@@ -421,6 +421,8 @@
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+    // his own child has lived all of this at home; the friend's book would be about somebody else
+    if(d.arcId==='canon-minato_namikaze'&&s.cc&&(s.family||[]).some(f=>f.charId===d.storyActor))return 'He is your father. Your story with him is told in “Child of Minato and Kushina”, on the “This year” board.';
     if(d.written.after){
       if(!d.epilogue&&x.event)return 'The campaign has ended.';
       if(d.epilogue&&!x.event&&curYear(s)===61&&!s.arc?.done?.[d.written.finale])return 'Finish the historical event first.';
