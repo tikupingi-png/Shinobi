@@ -1,3 +1,9 @@
+## v0.5.204 — One step behind
+- 🦎 Hanzō's story is completely new. It begins with a man who mustn't sneeze in a spice market, and with the friend who holds his umbrella one step behind him. Then it's three steps, and then ten.
+- 🌂 It ends on the road in Year 50, seen from Amegakure's side. That side of the event is much bigger now: you stand behind Hanzō and can influence whether he opens the road, and what he takes home.
+- 🍵 Three short stories afterwards show what became of him.
+- 🎨 New app icon.
+
 ## v0.5.203 — Next time
 - 🦆 Itachi's story is completely new. It begins with a boy of six, a screaming baby and a wooden duck, and it ends in the event of Year 70, the night of the Uchiha.
 - 🐈 Teach him the word "no" with the help of a cat. Look for him in the wood after everybody else has gone home. Go to a shoe shop with him on his day off, and count the boxes.
