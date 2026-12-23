@@ -1,4 +1,5 @@
 ## v0.5.195 — Everybody has a name
+- 🎭 Obito has a new ten-chapter story, "Everybody Squeeze In". It starts in Year 57 after Minato's chapter 5. The last four chapters are completely different depending on whether he came home from Kannabi Bridge.
 - 🏷️ Nameless enemies have real names. "Rebel jōnin Lv 99" is now somebody like "Ryōta Honda (rebel jōnin)", with more than 900 possible names.
 - 👁️ Eye hunters only come when somebody has seen or read about your eyes, and the game tells you how they know. You see who it is before the fight starts.
 - ⚔️ Duellists who want your weapon and children who ask you for lessons no longer act as if everybody knows you. If you are not famous, they noticed the blade, or watched you train.
