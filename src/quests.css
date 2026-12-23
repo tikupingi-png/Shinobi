@@ -137,9 +137,6 @@ div.qp .qp-note{white-space:normal}
 @media(prefers-reduced-motion:reduce){.qs{transition:none}.qs:hover,.qs:active{transform:none}}
 
 /* The ward register and its longer choices on narrow phones. */
-.q-medical { overflow-wrap:anywhere; min-width:0; max-width:100%; box-sizing:border-box }
-.q-medical button { min-height:44px; max-width:100%; white-space:normal; box-sizing:border-box }
-.q-medical .q-meta { color:inherit; line-height:1.55 }
 
 /* Written conversations use the active theme's own text and button colors. */
 .q-written {min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}

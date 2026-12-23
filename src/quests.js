@@ -79,7 +79,7 @@
     q.claimedRewards.shisuiLeftEye=true;
   }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
@@ -290,7 +290,7 @@
       return {ok:false,reason:'This battle is no longer available.'};
     const rank=/^[DCBAS]$/.test(b.rank)?b.rank:'C', spar=!!b.spar;
     const token={}, sceneId=act.sceneId;
-    const enemy=stEnemy(b.name,def.written&&b.actor?b.actor:def.arcId===medicalBook&&spar?medic:null,rank);
+    const enemy=stEnemy(b.name,def.written&&b.actor?b.actor:null,rank);
     const spec={kind:spar?'spar':'mission',title:def.title+' · '+b.name,
       enemy,rank,spar,lethal:false,noKS:spar,
       onEnd(result,combat){
@@ -441,169 +441,6 @@
       passText:(outcome?outcome+' ':'')+ch.passText+' · '+def.storyName+' bond '+(gain>=0?'+':'')+gain+(bonus?' · Initiative bonus':'')};
   }
   // Fully authored scene lists go straight to the normal journal and battle engine.
-  const medicalBook='canon-tsunade_senju', medic='char_tsunade_senju';
-  function medicalChapters(book){
-    return book.chapters.map(([title,landmark,premise],i)=>{
-      const step=i+1,year=book.years[i];
-      return {id:book.key+'-'+step,arcId:book.key,category:'character_arc',step,totalSteps:10,
-        title:book.name+' · '+title,landmark,premise,storyName:book.name,storyActor:medic,
-        actors:[{charId:medic,required:true}],portrait:medic,village:book.village,
-        timelines:actorBooks[book.key],historyV2:true,minAge:7,yearMin:year,yearMax:year,
-        targetAge:[year-24,year-24],requiresQuest:i?book.key+'-'+i:undefined,
-        nextQuestId:step<10?book.key+'-'+(step+1):undefined,
-        scenes:book.authored[step],familyLines:book.family};
-    });
-  }
-
-  function medicalLock(s,def){
-    const status=window.WLEDGER?.actorStatus(medic,s);
-    if(status&&!status.available)return 'Tsunade is unavailable: '+status.reason+'.';
-    if(typeof kageOf==='function'&&kageOf('village_konoha',curYear(s))?.c?.id===medic)
-      return 'Tsunade is already Hokage.';
-    if(s.npc?.[medic]?.away)return 'Tsunade is away from Konoha.';
-    if([5,7].includes(def.step)){
-      const id=def.step===5?'SCD-W2-02':'SCD-W2-01';
-      if(s.quests.active[id]||s.quests.pausedBattles?.[id])return 'Finish the existing rescue first: '+id+'.';
-    }
-    return '';
-  }
-
-  // The rescue result owns survival. A later death overrides a previous rescue.
-  function medicalFamily(s,id,rescue){
-    const q=s.quests, person=actorInfo(id,s);
-    const record=q.savedDeaths?.[rescue]||q.resolved?.[rescue];
-    if(person.dead||record?.outcome==='dead_canon')return 'dead';
-    const saved=record?.outcome==='alive_saved'||!!s.saved?.[id]||
-      s.ledger?.savedCanon?.['canon_death_'+id.slice(5)]?.saved;
-    if(!saved)return curYear(s)>=(rescue==='SCD-W2-02'?43:46)?'dead':'unresolved';
-    const st=window.WLEDGER?.actorStatus(id,s);
-    return person.away||st&&!st.available&&st.state!=='dead'?'absent':'alive';
-  }
-
-  function medicalScene(def,act,s,base){
-    const f=s.quests.tsunade||{},n=actorInfo(medic,s);
-    const trusted=Math.max(n.trust||0,n.bond)>=50;
-    const dan=def.step>=5&&medicalFamily(s,'char_dan_kato','SCD-W2-02');
-    const nawaki=def.step>=7&&medicalFamily(s,'char_nawaki_senju','SCD-W2-01');
-    const battle=(s.wars?.ww2?.e??50)>=curYear(s)&&!['ended','peace','prevented'].includes(s.wars?.ww2?.out)&&
-      ['char_jiraiya','char_orochimaru','char_hanzo_ame'].every(id=>{
-        const a=actorInfo(id,s);
-        return !a.away&&!a.dead&&window.WLEDGER?.actorStatus(id,s)?.available!==false;
-      });
-    const pursuit=!!(s.war?.on||s.wars?.ww2?.e>=curYear(s)||
-      (typeof wWarAt==='function'&&wWarAt(curYear(s))));
-    const report=(f.accepted||f.signed)&&!f.sealed, field=f.testimony||f.juniorReport;
-    const learned=s.learned||{}, palm=!!learned.sg_heal_palm;
-    const ready=f.invite&&!f.missedBalance||s.stats?.ninjutsu>=45;
-    const lesson=f.palm||f.strength||f.seal;
-    const available=id=>!id||window.WLEDGER?.actorStatus(id,s)?.available!==false;
-    const deputy=f.traineeDeputy||f.juniorDeputy;
-    const shift=f.delegate&&available(f.deputyId)||f.relief&&available(f.reliefId);
-    const independent=!!(shift&&!f.overnight);
-    const marks=[1,4,5,6,7,9].filter(step=>f.marks?.[step]).length;
-    const offer=marks>=4&&!f.respect&&!f.decline;
-    const agreement=offer&&(f.teaching||f.sharedRota||f.school);
-    const need={
-      childhood:n.classmate,close:n.classmate||trusted,courier:f.courier,signature:f.accepted||f.signed,
-      forged:f.forged,guardWin:f.guardWin,reverseWin:f.reverseWin,openWin:f.openWin,guardLoss:f.guardLoss,
-      knowsRoad:f.courier&&f.vouched,battle,flood:!battle,certified:f.certified,
-      totalsAvailable:report||field,dan:dan==='alive',noDan:dan==='dead',report,
-      willing:(f.cleared||f.appeal)&&!(f.promise&&f.named),testimonyAvailable:field||f.statements,
-      danHere:dan==='alive'&&trusted,nawaki:nawaki==='alive',noNawaki:nawaki==='dead',
-      ready,owed:f.pilot||f.reverseWin&&!f.taught,canPalm:!palm,canStrength:palm&&!learned.sg_heal_str,
-      canSeal:trusted&&f.precision&&learned.sg_heal_str&&learned.sg_heal_reb&&!learned.sg_heal_100,
-      traineeHere:f.sponsored&&available('ward_trainee'),juniorHere:f.certified&&available('column_medic'),
-      unsigned:trusted&&!s.modes?.path154?.key&&!s.modes?.sage,lesson,
-      deputy:deputy&&available(f.deputyId),reliefAvailable:f.funded||f.pilot||f.full||f.certified,
-      pursuit,storm:!pursuit,shift,funded:f.funded,book:f.funded||f.independent,
-      canTeach:offer&&f.funded&&deputy&&available(f.deputyId),
-      canShare:offer,canSchool:offer&&(f.pilot||f.equipment),
-      agreement,company:!agreement&&trusted,leave:!agreement
-    };
-    const alt=base.alternates||[];
-    let prompt=base.prompt;
-    switch(base.id){
-      case 'story_1_1': if(!n.classmate)prompt=n.teammate||s.npc?.[medic]?.mt?.how==='shared mission'?alt[0]:alt[1];break;
-      case 'story_2_3': if(!f.publicRoll)prompt=alt[0];break;
-      case 'story_3_2': if(!f.guardWin)prompt=alt[f.reverseWin?0:1];break;
-      case 'story_3_3': if(!f.guardLoss)prompt=alt[f.reverseLoss?0:1];break;
-      case 'story_3_4': if(!f.missedBalance)prompt=alt[0];break;
-      case 'story_4_1': case 'story_4_3': if(!battle)prompt=alt[0];break;
-      case 'story_4_6': if(!battle||!f.escaped&&!f.separated)prompt=alt[0];break;
-      case 'story_5_1': case 'story_5_2': case 'story_5_3':
-        if(dan==='dead')prompt=alt[0];
-        if(dan==='absent')prompt={
-          story_5_1:'Dan is absent. The clerk asks which public records can go forward.',
-          story_5_2:'The second signature line is empty. Tsunade puts her pen away.',
-          story_5_3:'The meeting ends without word from Dan. The porter leaves his chair beside the door.'
-        }[base.id];
-        break;
-      case 'story_6_7': if(!f.funded)prompt=alt[f.full||f.pilot?0:1];break;
-      case 'story_7_1': case 'story_7_2': case 'story_7_3': case 'story_7_4':
-        if(nawaki==='dead')prompt=alt[0];
-        if(nawaki==='absent')prompt={
-          story_7_1:'A sealed parcel has come back undelivered. There is still no word from Nawaki.',
-          story_7_2:'Tsunade folds another shirt. “Keep his application here until we hear from him.”',
-          story_7_3:'The clerk needs a reply. Neither of you can sign in his place.',
-          story_7_4:'The envelope goes back in the drawer. An extra bowl stays in the cupboard.'
-        }[base.id];
-        break;
-      case 'story_8_1': if(!ready)prompt=alt[f.invite||f.observer?0:1];break;
-      case 'story_8_6': if(!lesson)prompt=alt[0];break;
-      case 'story_9_2': if(!pursuit)prompt=alt[0];break;
-      case 'story_9_5': if(!independent)prompt=alt[0];break;
-      case 'story_10_2': {
-        const family=[dan,nawaki].includes('absent')?4:(dan==='dead'?2:0)+(nawaki==='dead'?1:0);
-        prompt=def.familyLines[family]+' '+(f.work?prompt:alt[0]);
-        if(!offer)prompt+=' ('+marks+'/4 chapters of support. She has decided to leave.)';
-        break;
-      }
-      case 'story_10_3': if(!agreement)prompt=alt[0];break;
-    }
-    if(base.needs&&!x.has(base.needs))base=d.scenes[0];
-    const choices=base.choices.filter(c=>!c.requires||need[c.requires]).map(c=>{
-      const ch={...c};
-      if(c.fact==='internal'||c.fact==='audit')ch.independent=independent;
-      if(c.fact==='forged'&&f.corrected)ch.check={...c.check,dc:30};
-      if(c.fact==='cost'&&f.evidence)ch.check={...c.check,dc:15};
-      if(c.fact==='named'&&f.promise)ch.trust=-1;
-      if(c.fact==='protected'&&!f.promise)ch.trust=0;
-      if(c.fact==='decline'&&f.work)ch.label='Keep the job open for someone else.';
-      if(c.fact==='referral')ch.passText='Tsunade writes your introduction. Visit Skills → Sage paths for the slug contract and its trials.';
-      if(c.fact==='invite')ch.passText=f.missedBalance?'Start with the fundamentals.':'Precision training opens.';
-      return ch;
-    });
-    const reason=blocked(def,s,act);
-    return {...base,prompt,reason,choices:reason?[]:choices};
-  }
-
-  function rememberMedical(s,def,ch,passed){
-    const f=s.quests.tsunade??={}, fact=passed?ch.fact:ch.failFact;
-    const delta=passed?ch.trust:ch.failTrust;
-    f[fact]=true;
-    if(ch.mark)(f.marks??={})[def.step]=true;
-    window.WLEDGER.relate(medic,{friendship:delta,trust:delta},def.title+' · '+(passed?ch.memory:ch.failMemory),s);
-    const rel=s.npc[medic].rel,kin=s.family?.find?.(a=>a.charId===medic);
-    if(kin)kin.rel=rel;
-    if(s.team?.bonds&&Object.hasOwn(s.team.bonds,medic))s.team.bonds[medic]=rel;
-    if(fact==='traineeDeputy')f.deputyId='ward_trainee';
-    if(fact==='juniorDeputy')f.deputyId='column_medic';
-    if(fact==='relief')f.reliefId='relief_medic';
-    if(fact==='internal'||fact==='audit')f.independent=ch.independent;
-    if(fact==='palm'||fact==='strength'){
-      const id=fact==='palm'?'sg_heal_palm':'sg_heal_str';
-      (s.learned??={})[id]=1;
-      if(s===S&&typeof sgSync==='function')sgSync();
-    }
-    if(['sharedRota','teaching','relief','pilot'].includes(fact)&&s.actions>0)s.actions--;
-    if(fact==='seal')(s.lib??={}).sg_heal_100=1;
-    if(fact==='stay'||fact==='farewell'||fact==='quiet'){
-      window.WLEDGER.setFlag('world.tsunade_stays',fact==='stay',s);
-      window.WLEDGER.recordEvent({type:'quest',year:curYear(s),charId:medic,
-        text:fact==='stay'?'Tsunade stayed in Konoha.':'Tsunade left Konoha.'},{state:s});
-    }
-  }
-
   // Written books supply their entire scene graph. The journal, combat and rewards
   // still run through the same entry points as every other quest.
   function writtenChapters(b){
@@ -741,7 +578,7 @@
     if(!sh){
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
-      data={quests:book.rules?writtenChapters(book):key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
+      data={quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
     if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
@@ -889,11 +726,8 @@
     if(def.toldByEvent)return 'Kannabi Bridge is now a historical event in year 61. This chapter is being rewritten to follow it.';
     if(isSH&&(s.quests?.flags?.['arc.shisui.shisui_alive']===false||actorInfo('char_shisui_uchiha',s).dead))return 'Shisui has died. His questline has ended.';
     if(retired(def.id)||!who||def.village!==s.village||isPlayerRogue(s))return 'Unavailable for this life.';
+    if((def.id==='VQ-AME-01'||def.arcId==='canon-hanzo_ame'&&def.step>5)&&s.crisis?.past?.sannin_ame)return 'You were there yourself. That day has already been told.';
     const n=actorInfo(who,s);
-    if(def.arcId===medicalBook){
-      const lock=medicalLock(s,def);
-      if(lock)return lock;
-    }
     if(!n.met&&!def.firstMeeting)return 'Meet this character first.'; // some stories are the first meeting
     if(n.away||n.dead||(!s.saved?.[who]&&typeof canonAlive==='function'&&!canonAlive(who,y)))return 'This character is unavailable.';
     const age=n.age;
@@ -992,7 +826,6 @@
     let base=def.scenes.find(sc=>sc.id===act.sceneId);
     if(!base)return null;
     if(def.written)return writtenScene(def,act,s,base);
-    if(def.arcId===medicalBook)return medicalScene(def,act,s,base);
     if(base.id==='shs03_awakened_counter'&&!naturalSharingan(s)){
       const saved=s.quests?.awakenings?.['AWK-01'];
       const kg=saved?.mode==='bloodline'&&saved.kgKey&&s.kg?.[saved.kgKey]?saved.name:null;
@@ -1402,7 +1235,6 @@
       return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
-        if(def.arcId===medicalBook)rememberMedical(s,def,ch,win);
         if(def.written)rememberWritten(def,s,ch,win);
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
@@ -1420,7 +1252,6 @@
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    if(def.arcId===medicalBook)rememberMedical(s,def,ch,passed);
     if(def.written)rememberWritten(def,s,ch,passed);
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
@@ -1539,7 +1370,7 @@
     s = s || S;
     var q = ensureQuests(s);
     if(!q || !q.active[questId]||storyFight) return false;
-    if(getQuest(questId)?.written||q.active[questId].battles?.length||getQuest(questId)?.arcId===medicalBook)(q.pausedBattles??={})[questId]=q.active[questId];
+    if(getQuest(questId)?.written||q.active[questId].battles?.length)(q.pausedBattles??={})[questId]=q.active[questId];
     delete q.active[questId];
     if(typeof save === 'function') save();
     updateQuestBadge();
@@ -2065,7 +1896,7 @@
         if(typeof save==='function')save();
       }
     }
-    var h = '<div class="q-wrap'+(def.written?' q-written':def.arcId===medicalBook?' q-medical':'')+'">' +
+    var h = '<div class="q-wrap'+(def.written?' q-written':'')+'">' +
       (def.storyName==='Hotaru Namikaze'&&S.clan==='clan_namikaze'?'<div class="q-meta">Family relay training · Speed routes earn the initiative bonus.</div>':'')+
       '<div class="q-scene-hdr">' +
         '<div class="q-scene-port">' + portraitMarkup(def.portrait) + '</div>' +
@@ -2103,8 +1934,6 @@
       var scene=liveScene(def,act,S);
       if(def.written&&scene&&!scene.reason&&!def.epilogue)
         h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
-      if(def.arcId===medicalBook&&scene&&!scene.reason)
-        h+='<div class="q-meta">'+esc(scene.title)+' · Trust '+actorInfo(medic,S).trust+' · Support '+Object.keys(q.tsunade?.marks||{}).length+'/4</div>';
       if(scene){
         if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
         h += '<div class="q-dialogue" style="font-weight:700;font-size:13px;margin-bottom:8px">' + esc(scene.reason||scene.prompt) + '</div>';

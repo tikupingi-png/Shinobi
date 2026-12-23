@@ -1,1872 +1,2407 @@
 {
-  "book": [
-    {
-      "key": "canon-tsunade_senju",
-      "actorId": "char_tsunade_senju",
-      "name": "Tsunade Senju",
-      "village": "village_konoha",
-      "fromYear": 44,
-      "to": 52,
-      "years": [44, 45, 47, 50, 50, 50, 51, 51, 51, 52],
-      "chapters": [
-        [
-          "Two Hands Too Few",
-          "Fire Country border hospital",
-          "Field hospital"
-        ],
-        [
-          "The Colour of Rain",
-          "River customs house",
-          "Hunting a poisoner"
-        ],
-        [
-          "Don't Break the Bell",
-          "Konoha training yard",
-          "Training duel"
-        ],
-        [
-          "Three Names in the Rain",
-          "Rain Country, the old cart road",
-          "Retreat with the wounded"
-        ],
-        [
-          "The Empty Chair",
-          "Konoha, assembly hall",
-          "A personal request"
-        ],
-        [
-          "One Medic per Squad",
-          "Konoha council chamber",
-          "Public hearing"
-        ],
-        [
-          "A Necklace Returned",
-          "Senju home, Konoha",
-          "A family confidence"
-        ],
-        [
-          "The Hundredth Thread",
-          "Konoha teaching ward",
-          "Apprenticeship"
-        ],
-        [
-          "The Last Crossing",
-          "Fire Country, East Ferry Bridge",
-          "Holding a crossing"
-        ],
-        [
-          "Before the Gates Open",
-          "Konoha, hospital kitchen and east gate",
-          "A quiet day"
+ "book": [
+  {
+   "theme": "A woman who loses every bet, and bets on people anyway. As long as she owes you something, neither of you is quits with the other.",
+   "bond": "From the stranger who lends her ten ryō to the one she bets against, so that they’ll come home.",
+   "beats": "A corner, a bell on a head, a turnip in the dark, a card in a grandmother’s sleeve, twenty men out of forty, a cake on a stone nose, a winning streak, a head in the soup, two fingers in the right place, the ones still standing.",
+   "key": "canon-tsunade_senju",
+   "actorId": "char_tsunade_senju",
+   "era": "ww2",
+   "village": "village_konoha",
+   "from": 40,
+   "name": "Tsunade Senju",
+   "role": "Granddaughter of the First Hokage",
+   "title": "Ten Ryō",
+   "place": "Konoha",
+   "principle": "Who still lends money to somebody who has never won?",
+   "to": 50,
+   "minAge": 6,
+   "years": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    50
+   ],
+   "ends": [
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    47,
+    47,
+    49,
+    50
+   ],
+   "eventId": "sannin",
+   "chapters": [
+    [
+     "The Next Person Round the Corner",
+     "Behind the dumpling shop",
+     "A girl without shoes has just bet on you."
+    ],
+    [
+     "Don’t Break the Bell",
+     "The Senju yard",
+     "You can beat her, or you can keep that thing standing."
+    ],
+    [
+     "Four People and a Turnip",
+     "A root cellar",
+     "It’s completely dark, and somebody’s sitting on somebody."
+    ],
+    [
+     "The Only Bet He Ever Won",
+     "New Year’s Eve at the Senju house",
+     "They don’t play for money in this house. Not any more."
+    ],
+    [
+     "Tent Four",
+     "A camp on the border of Ame",
+     "Forty men, one pot, and a bet that nobody would take."
+    ],
+    [
+     "Twelve Already",
+     "The First Hokage’s nose",
+     "He won’t be twelve until spring. She’s decided otherwise."
+    ],
+    [
+     "Eleven Times in a Row",
+     "Behind the dumpling shop",
+     "She’s winning. Nobody’s cheering."
+    ],
+    [
+     "Dan’s Head Is in the Soup",
+     "The noodle bar",
+     "“Would you do me a favour?” asks the man next to you."
+    ],
+    [
+     "Press Here",
+     "A tent in the rain",
+     "She knows the place. She’s shown it to everybody."
+    ],
+    [
+     "Still Standing",
+     "The old cart road through Ame",
+     "The third day of rain."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_corner",
+      "prompt": "You come round the corner behind the dumpling shop, and eleven people cheer.\n\nThey’re standing around a barrel with a dice cup on it. On a crate sits a girl with two blonde pigtails. She’s got no shoes on, no belt, and a playing card stuck in her hair. Next to her stands {jlook} in his underpants, holding a cooking pot in front of them.\n\n“HA!” she shouts, and points at you. “I bet that the next person round that corner would lend me ten ryō!”\n\n{hello}",
+      "choices": [
+       {
+        "id": "corner_1",
+        "label": "Give her ten ryō.",
+        "passText": "Eleven people groan. Money changes hands. She bites your coin to be on the safe side. “You’ve got no idea what it’s for,” she says, delighted, “and you just DID it.”",
+        "bond": 7,
+        "nextScene": "dice",
+        "keep": [
+         "lent"
         ]
-      ],
-      "authored": {
-        "1": [
-          {
-            "id": "story_1_1",
-            "title": "A sleeve full of pins",
-            "prompt": "“You still fold blankets the wrong way.” Tsunade pins a duty slip to your sleeve, just as she used to pin notes to your training bag. “One relief medic. Two wards. Pick.”",
-            "choices": [
-              {
-                "id": "story_1_1_1",
-                "label": "Send relief to the recovery ward.",
-                "nextScene": "story_1_2",
-                "trust": 0,
-                "memory": "recovery covered",
-                "passText": "Recovery covered.",
-                "fact": "ward"
-              },
-              {
-                "id": "story_1_1_2",
-                "label": "Send relief to intake.",
-                "nextScene": "story_1_3",
-                "trust": 1,
-                "memory": "intake covered",
-                "passText": "Intake covered.",
-                "fact": "intake"
-              },
-              {
-                "id": "story_1_1_3",
-                "label": "We used to trade shifts. Let's do it again.",
-                "nextScene": "story_1_4",
-                "trust": 1,
-                "memory": "shared shift and fatigue",
-                "passText": "Shared shift and fatigue.",
-                "fact": "shared",
-                "requires": "childhood"
-              }
-            ],
-            "alternates": [
-              "Tsunade recognizes your unit badge before she looks up. “Last time we worked together, you said you'd take the next bad shift.” She pins two duty slips to your sleeve.",
-              "Someone pins two duty slips to your sleeve. “Tsunade. I'm the one who's been awake since yesterday.” She points to the only relief medic in the tent."
-            ]
-          },
-          {
-            "id": "story_1_2",
-            "title": "The third copy",
-            "prompt": "Two carts arrive carrying patients with the same admission numbers. Tsunade has already sent one cart away once. “Please tell me there aren't three of them.”",
-            "choices": [
-              {
-                "id": "story_1_2_1",
-                "label": "Match the names to the dispatch book.",
-                "nextScene": "story_1_5",
-                "trust": 1,
-                "memory": "corrected register",
-                "failScene": "story_1_4",
-                "failTrust": -1,
-                "failMemory": "disputed register",
-                "check": {
-                  "stat": "intelligence",
-                  "dc": 30
-                },
-                "failText": "Disputed register.",
-                "passText": "Corrected register.",
-                "fact": "corrected",
-                "failFact": "disputed"
-              },
-              {
-                "id": "story_1_2_2",
-                "label": "Keep both carts here until morning.",
-                "nextScene": "story_1_4",
-                "trust": 0,
-                "memory": "carts held",
-                "passText": "Carts held.",
-                "fact": "carts"
-              }
-            ]
-          },
-          {
-            "id": "story_1_3",
-            "title": "The man in the doorway",
-            "prompt": "A courier refuses to leave until somebody checks his teammate's discharge slip. Behind him, a dozen people have started unfolding their own papers. The relief medic looks at you through the canvas partition.",
-            "choices": [
-              {
-                "id": "story_1_3_1",
-                "label": "Give him my seat. I'll hear them all.",
-                "nextScene": "story_1_5",
-                "trust": 1,
-                "memory": "courier heard and convoy missed",
-                "passText": "Courier heard and convoy missed.",
-                "fact": "courier"
-              },
-              {
-                "id": "story_1_3_2",
-                "label": "Call the medic back.",
-                "nextScene": "story_1_4",
-                "trust": -1,
-                "memory": "intake closed",
-                "passText": "Intake closed.",
-                "fact": "recalled"
-              },
-              {
-                "id": "story_1_3_3",
-                "label": "Let the courier read the names aloud.",
-                "nextScene": "story_1_5",
-                "trust": 0,
-                "memory": "public roll call and courier uneasy",
-                "passText": "Public roll call and courier uneasy.",
-                "fact": "publicRoll"
-              }
-            ]
-          },
-          {
-            "id": "story_1_4",
-            "title": "A name on the board",
-            "prompt": "The duty officer draws a line through one ward on tomorrow's board. “That's what we can staff.” Tsunade takes the chalk, then hands it to you.",
-            "choices": [
-              {
-                "id": "story_1_4_1",
-                "label": "Put my name beside yours on the shortage report.",
-                "mark": true,
-                "nextScene": "story_1_5",
-                "trust": 1,
-                "memory": "signed report and review pending",
-                "passText": "Signed report and review pending.",
-                "fact": "signed"
-              },
-              {
-                "id": "story_1_4_2",
-                "label": "Leave the board as it is.",
-                "nextScene": "story_1_5",
-                "trust": 0,
-                "memory": "morning clinic closed",
-                "passText": "Morning clinic closed.",
-                "fact": "closed"
-              }
-            ]
-          },
-          {
-            "id": "story_1_5",
-            "title": "Breakfast",
-            "prompt": "A cook slides two bowls under the flap. Tsunade falls asleep before she can put down her spoon. The duty officer arrives with a clean copy of the night's register.",
-            "choices": [
-              {
-                "id": "story_1_5_1",
-                "label": "Sign for every decision I made.",
-                "mark": true,
-                "trust": 1,
-                "memory": "accepted responsibility and report available",
-                "passText": "Accepted responsibility and report available.",
-                "fact": "accepted"
-              },
-              {
-                "id": "story_1_5_2",
-                "label": "Ask for a confidential review.",
-                "trust": 0,
-                "memory": "sealed report",
-                "passText": "Sealed report.",
-                "fact": "sealed"
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_2_1",
-            "title": "A rumour",
-            "prompt": "By noon, everyone at the ferry has heard that a hospital courier poisoned a shipment. By one, three different men have been named. Tsunade sets an unopened parcel between you. “Which one of them can be in two places at once?”",
-            "choices": [
-              {
-                "id": "story_2_1_1",
-                "label": "Start with the dispatch book.",
-                "nextScene": "story_2_2",
-                "trust": 0,
-                "memory": "official inquiry",
-                "passText": "Official inquiry.",
-                "fact": "official"
-              },
-              {
-                "id": "story_2_1_2",
-                "label": "Find the courier away from the crowd.",
-                "nextScene": "story_2_3",
-                "trust": 0,
-                "memory": "private inquiry",
-                "passText": "Private inquiry.",
-                "fact": "private"
-              },
-              {
-                "id": "story_2_1_3",
-                "label": "Ask the courier who waited in our ward.",
-                "nextScene": "story_2_4",
-                "trust": 1,
-                "memory": "porter identified and courier vouched",
-                "passText": "Porter identified and courier vouched.",
-                "fact": "vouched",
-                "requires": "courier"
-              }
-            ]
-          },
-          {
-            "id": "story_2_2",
-            "title": "A ferry that never sailed",
-            "prompt": "Two deliveries bear the same boatman's mark. The ferry log shows a broken rudder that afternoon. One delivery had to come by road.",
-            "choices": [
-              {
-                "id": "story_2_2_1",
-                "label": "Check the road ledger against the ferry log.",
-                "nextScene": "story_2_4",
-                "trust": 1,
-                "memory": "forged receipt and porter identified",
-                "failScene": "story_2_3",
-                "failTrust": -1,
-                "failMemory": "clerk warned suspect",
-                "check": {
-                  "stat": "intelligence",
-                  "dc": 45
-                },
-                "failText": "Clerk warned suspect.",
-                "passText": "Forged receipt and porter identified.",
-                "fact": "forged",
-                "failFact": "warned"
-              },
-              {
-                "id": "story_2_2_2",
-                "label": "File the discrepancy now.",
-                "nextScene": "story_2_3",
-                "trust": 0,
-                "memory": "supplies held and suspension",
-                "passText": "Supplies held and suspension.",
-                "fact": "suspended"
-              }
-            ]
-          },
-          {
-            "id": "story_2_3",
-            "title": "The price of a name",
-            "prompt": "“Everyone in town knew my teammate's business by supper,” the courier says. “This time, I want your word in writing.”",
-            "choices": [
-              {
-                "id": "story_2_3_1",
-                "label": "I can keep her name out.",
-                "nextScene": "story_2_4",
-                "trust": 1,
-                "memory": "confidentiality promised and porter identified",
-                "passText": "Confidentiality promised and porter identified.",
-                "fact": "promise"
-              },
-              {
-                "id": "story_2_3_2",
-                "label": "I can't promise that.",
-                "nextScene": "story_2_7",
-                "trust": 0,
-                "memory": "witness withheld and unresolved case",
-                "passText": "Witness withheld and unresolved case.",
-                "fact": "withheld"
-              },
-              {
-                "id": "story_2_3_3",
-                "label": "Use my name as the guarantor.",
-                "nextScene": "story_2_4",
-                "trust": 1,
-                "memory": "personal guarantee and porter identified",
-                "passText": "Personal guarantee and porter identified.",
-                "fact": "guarantee",
-                "requires": "signature"
-              }
-            ],
-            "alternates": [
-              "The courier has already cleared his desk. “I can tell you who collected the parcel. Can you keep my sister out of the report?”"
-            ]
-          },
-          {
-            "id": "story_2_4",
-            "title": "The wrong coat",
-            "prompt": "The porter points to a customs examiner wearing a courier's coat. The examiner sees him and reaches for the parcel. Tsunade catches the porter by the collar and pulls him clear.",
-            "choices": [
-              {
-                "id": "story_2_4_1",
-                "label": "Take the examiner into custody.",
-                "nextScene": "story_2_5",
-                "trust": 1,
-                "memory": "examiner detained",
-                "lossScene": "story_2_6",
-                "failTrust": 0,
-                "failMemory": "examiner escaped",
-                "battle": {
-                  "name": "Customs examiner",
-                  "rank": "B",
-                  "spar": false,
-                  "win": "Examiner detained.",
-                  "loss": "Examiner escaped."
-                },
-                "passText": "Examiner detained.",
-                "fact": "detained",
-                "failFact": "escapedExaminer"
-              },
-              {
-                "id": "story_2_4_2",
-                "label": "Seal the cargo and let the examiner go.",
-                "nextScene": "story_2_6",
-                "trust": 1,
-                "memory": "cargo sealed and examiner escaped",
-                "passText": "Cargo sealed and examiner escaped.",
-                "fact": "cargo"
-              }
-            ]
-          },
-          {
-            "id": "story_2_5",
-            "title": "Under oath",
-            "prompt": "The examiner admits changing the labels and denies knowing what was inside. The clerk wants a witness on the record. The courier's sister is waiting just outside.",
-            "choices": [
-              {
-                "id": "story_2_5_1",
-                "label": "Submit the forged receipt alone.",
-                "trust": 1,
-                "memory": "courier cleared and sponsor unknown",
-                "passText": "Courier cleared and sponsor unknown.",
-                "fact": "cleared",
-                "requires": "forged"
-              },
-              {
-                "id": "story_2_5_2",
-                "label": "Call the witness.",
-                "trust": -1,
-                "memory": "witness named and inquiry opened",
-                "passText": "Witness named and inquiry opened.",
-                "fact": "named"
-              },
-              {
-                "id": "story_2_5_3",
-                "label": "Keep the witness out of it.",
-                "trust": 1,
-                "memory": "disputed courier and protected witness",
-                "passText": "Disputed courier and protected witness.",
-                "fact": "protected"
-              }
-            ]
-          },
-          {
-            "id": "story_2_6",
-            "title": "An empty hook",
-            "prompt": "The examiner's coat hangs on a hook beside the ferry. A junior clerk finds a pay slip in the pocket. The same office that hired the examiner will hear the complaint.",
-            "choices": [
-              {
-                "id": "story_2_6_1",
-                "label": "Send the slip to an independent reviewer.",
-                "nextScene": "story_2_7",
-                "trust": 1,
-                "memory": "outside review",
-                "passText": "Outside review.",
-                "fact": "review"
-              },
-              {
-                "id": "story_2_6_2",
-                "label": "Give the slip to the courier.",
-                "trust": 0,
-                "memory": "courier holds evidence",
-                "passText": "Courier holds evidence.",
-                "fact": "paySlip"
-              }
-            ]
-          },
-          {
-            "id": "story_2_7",
-            "title": "The noticeboard",
-            "prompt": "By morning, the courier's name is on a public notice. Someone has pinned his daughter's school drawing over it. The clerk offers you a pen.",
-            "choices": [
-              {
-                "id": "story_2_7_1",
-                "label": "Write ‘responsibility disputed’ under my own name.",
-                "trust": 1,
-                "memory": "appeal backed and customs friction",
-                "passText": "Appeal backed and customs friction.",
-                "fact": "appeal"
-              },
-              {
-                "id": "story_2_7_2",
-                "label": "Leave it for the hearing.",
-                "trust": -1,
-                "memory": "route lost",
-                "passText": "Route lost.",
-                "fact": "lostRoute"
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_3_1",
-            "title": "The terms",
-            "prompt": "A brass bell sits on a clay stand in the middle of the yard. Tsunade tosses you a pair of padded gloves. “You can beat me, or you can keep that thing standing. I want to see which you think I asked for.”",
-            "choices": [
-              {
-                "id": "story_3_1_1",
-                "label": "I'll take the match.",
-                "nextScene": "story_3_2",
-                "trust": 0,
-                "memory": "open bout won",
-                "lossScene": "story_3_3",
-                "failTrust": 0,
-                "failMemory": "open bout lost",
-                "battle": {
-                  "name": "Tsunade Senju",
-                  "rank": "A",
-                  "spar": true,
-                  "win": "Open bout won.",
-                  "loss": "Open bout lost."
-                },
-                "passText": "Open bout won.",
-                "fact": "openWin",
-                "failFact": "openLoss"
-              },
-              {
-                "id": "story_3_1_2",
-                "label": "I'll be responsible for the bell.",
-                "nextScene": "story_3_2",
-                "trust": 1,
-                "memory": "guarded win",
-                "lossScene": "story_3_3",
-                "failTrust": 0,
-                "failMemory": "guarded loss",
-                "battle": {
-                  "name": "Tsunade Senju",
-                  "rank": "A",
-                  "spar": true,
-                  "win": "Guarded win.",
-                  "loss": "Guarded loss."
-                },
-                "passText": "Guarded win.",
-                "fact": "guardWin",
-                "failFact": "guardLoss"
-              },
-              {
-                "id": "story_3_1_3",
-                "label": "Switch places. You guard it.",
-                "nextScene": "story_3_2",
-                "trust": 1,
-                "memory": "reversed win and class owed",
-                "lossScene": "story_3_3",
-                "failTrust": 0,
-                "failMemory": "reversed loss",
-                "battle": {
-                  "name": "Tsunade Senju",
-                  "rank": "A",
-                  "spar": true,
-                  "win": "Reversed win and class owed.",
-                  "loss": "Reversed loss."
-                },
-                "passText": "Reversed win and class owed.",
-                "fact": "reverseWin",
-                "failFact": "reverseLoss",
-                "requires": "close"
-              }
-            ]
-          },
-          {
-            "id": "story_3_2",
-            "title": "The last inch",
-            "prompt": "Tsunade calls the match. The bell still stands, but your glove is wedged under the cracked base. The class wants to see you let go.",
-            "choices": [
-              {
-                "id": "story_3_2_1",
-                "label": "Show them exactly what held it up.",
-                "nextScene": "story_3_4",
-                "trust": 1,
-                "memory": "honest demonstration and intact bell",
-                "passText": "Honest demonstration and intact bell.",
-                "fact": "honest",
-                "requires": "guardWin"
-              },
-              {
-                "id": "story_3_2_2",
-                "label": "Let the students inspect the stand.",
-                "nextScene": "story_3_4",
-                "trust": 1,
-                "memory": "class taught and intact bell",
-                "passText": "Class taught and intact bell.",
-                "fact": "taught",
-                "requires": "reverseWin"
-              },
-              {
-                "id": "story_3_2_3",
-                "label": "Take the win on the board.",
-                "trust": 0,
-                "memory": "victory recorded and precision unproven",
-                "passText": "Victory recorded and precision unproven.",
-                "fact": "score"
-              },
-              {
-                "id": "story_3_2_4",
-                "label": "Give up the result and rebuild the stand.",
-                "nextScene": "story_3_4",
-                "trust": 1,
-                "memory": "repaired stand and result withdrawn",
-                "passText": "Repaired stand and result withdrawn.",
-                "fact": "repaired",
-                "requires": "openWin"
-              }
-            ],
-            "alternates": [
-              "Tsunade loses the bout with two fingers still resting on the stand. “Your class, then.” The students drag their benches closer.",
-              "You win cleanly. The bell rolls past your foot, leaving a little groove in the dirt. Nobody claps."
-            ]
-          },
-          {
-            "id": "story_3_3",
-            "title": "From the dirt",
-            "prompt": "From the ground you can see straight under the stand. The bell is still there. Tsunade kneels down to see what you're looking at.",
-            "choices": [
-              {
-                "id": "story_3_3_1",
-                "label": "Show her where the weight shifted.",
-                "nextScene": "story_3_4",
-                "trust": 1,
-                "memory": "balance understood",
-                "failScene": "story_3_4",
-                "failTrust": 0,
-                "failMemory": "balance missed",
-                "check": {
-                  "stat": "perception",
-                  "dc": 30
-                },
-                "failText": "Balance missed.",
-                "passText": "Balance understood.",
-                "fact": "balance",
-                "failFact": "missedBalance"
-              },
-              {
-                "id": "story_3_3_2",
-                "label": "Ask to observe the next student.",
-                "trust": 0,
-                "memory": "observer place",
-                "passText": "Observer place.",
-                "fact": "observer"
-              },
-              {
-                "id": "story_3_3_3",
-                "label": "Point out that the bell never fell.",
-                "nextScene": "story_3_4",
-                "trust": 1,
-                "memory": "intact bell and precision shown",
-                "passText": "Intact bell and precision shown.",
-                "fact": "intact",
-                "requires": "guardLoss"
-              }
-            ],
-            "alternates": [
-              "Tsunade sets the bell beside you. “You watched my hands the whole time.” She tips the stand over with her heel.",
-              "Dust settles on the bell where it fell. Tsunade offers you a glove full of broken clay. “Anything in there worth keeping?”"
-            ]
-          },
-          {
-            "id": "story_3_4",
-            "title": "A different lesson",
-            "prompt": "Tsunade puts a cup on the ground and fills it to the rim. “Carry that to the gate.” She goes back to teaching while you find a level patch of ground.",
-            "choices": [
-              {
-                "id": "story_3_4_1",
-                "label": "Come back before morning duty.",
-                "trust": 1,
-                "memory": "lesson invitation",
-                "passText": "Your next lesson is reserved.",
-                "fact": "invite"
-              },
-              {
-                "id": "story_3_4_2",
-                "label": "Give my place to the ward trainee.",
-                "trust": 1,
-                "memory": "trainee sponsored",
-                "passText": "Trainee sponsored.",
-                "fact": "sponsored"
-              },
-              {
-                "id": "story_3_4_3",
-                "label": "Keep the afternoon for my own team.",
-                "trust": 0,
-                "memory": "team priority",
-                "passText": "Team priority.",
-                "fact": "team"
-              }
-            ],
-            "alternates": [
-              "Tsunade puts a thumbprint in a block of clay without disturbing the chalk dust on top. She sets a fresh block in front of you. “Tomorrow, bring your own.”"
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_4_1",
-            "title": "A voice through the rain",
-            "prompt": "“Get that cart out of the rut!” Tsunade catches the wheel before it slips. Behind her, Jiraiya and Orochimaru disappear into the rain. She throws you the roll book and goes back to them.",
-            "choices": [
-              {
-                "id": "story_4_1_1",
-                "label": "Give the junior medic the front half.",
-                "mark": true,
-                "nextScene": "story_4_2",
-                "trust": 1,
-                "memory": "junior led and lead posting surrendered",
-                "passText": "Junior led and lead posting surrendered.",
-                "fact": "junior"
-              },
-              {
-                "id": "story_4_1_2",
-                "label": "Keep everyone together under my command.",
-                "nextScene": "story_4_3",
-                "trust": 0,
-                "memory": "baggage lost and single command",
-                "passText": "Baggage lost and single command.",
-                "fact": "baggage"
-              },
-              {
-                "id": "story_4_1_3",
-                "label": "Use the return convoy's side road.",
-                "nextScene": "story_4_3",
-                "trust": 0,
-                "memory": "side road and supplies saved",
-                "passText": "Side road and supplies saved.",
-                "fact": "road",
-                "requires": "knowsRoad"
-              }
-            ],
-            "alternates": [
-              "“Get that cart off the ruts!” Water eats through the cart road. Tsunade throws you the roll book and climbs aboard the last wagon to keep it level."
-            ]
-          },
-          {
-            "id": "story_4_2",
-            "title": "A second order",
-            "prompt": "The junior sends back a slip in a child's neat handwriting. “Two people on my list are walking beside your cart. Am I allowed to change the list?” The paper is already going soft.",
-            "choices": [
-              {
-                "id": "story_4_2_1",
-                "label": "Yes. Sign it yourself.",
-                "nextScene": "story_4_3",
-                "trust": 1,
-                "memory": "junior certified",
-                "passText": "Junior certified.",
-                "fact": "certified"
-              },
-              {
-                "id": "story_4_2_2",
-                "label": "Send me the changes first.",
-                "nextScene": "story_4_3",
-                "trust": 0,
-                "memory": "verified roll",
-                "passText": "Verified roll.",
-                "fact": "verified"
-              }
-            ]
-          },
-          {
-            "id": "story_4_3",
-            "title": "The cutting",
-            "prompt": "The last wagon clears the bend. A Rain patrol steps between your escort and the road home. The driver shouts that he cannot turn the wagon around.",
-            "choices": [
-              {
-                "id": "story_4_3_1",
-                "label": "Get the escort out.",
-                "nextScene": "story_4_4",
-                "trust": 1,
-                "memory": "escort together",
-                "lossScene": "story_4_5",
-                "failTrust": 0,
-                "failMemory": "escort separated",
-                "battle": {
-                  "name": "Rain patrol",
-                  "rank": "A",
-                  "spar": false,
-                  "win": "Escort together.",
-                  "loss": "Escort separated."
-                },
-                "passText": "Escort together.",
-                "fact": "escaped",
-                "failFact": "separated",
-                "requires": "battle"
-              },
-              {
-                "id": "story_4_3_2",
-                "label": "Pull the wagon up the bank.",
-                "nextScene": "story_4_4",
-                "trust": 1,
-                "memory": "wagon recovered",
-                "failScene": "story_4_5",
-                "failTrust": 0,
-                "failMemory": "wagon stranded",
-                "check": {
-                  "stat": "strength",
-                  "dc": 45
-                },
-                "failText": "Wagon stranded.",
-                "passText": "Wagon recovered.",
-                "fact": "recovered",
-                "failFact": "stranded",
-                "requires": "flood"
-              }
-            ],
-            "alternates": [
-              "The last wagon clears the bend. A sheet of brown water has swallowed the cutting. The driver looks at the slope above it."
-            ]
-          },
-          {
-            "id": "story_4_4",
-            "title": "The dry page",
-            "prompt": "The cook has tucked one dry sheet inside his shirt. You can fit the names of the evacuees on it, or a full account of the people who got them here. The ink is running out.",
-            "choices": [
-              {
-                "id": "story_4_4_1",
-                "label": "Write the names.",
-                "nextScene": "story_4_6",
-                "trust": 1,
-                "memory": "family list",
-                "passText": "Family list.",
-                "fact": "familyList"
-              },
-              {
-                "id": "story_4_4_2",
-                "label": "Document the relief team's work.",
-                "nextScene": "story_4_6",
-                "trust": 0,
-                "memory": "field testimony",
-                "passText": "Field testimony.",
-                "fact": "testimony"
-              }
-            ]
-          },
-          {
-            "id": "story_4_5",
-            "title": "Far bank",
-            "prompt": "You reach a charcoal shed with half the escort. A lantern flashes from the opposite bank. The signal asks which group should carry the official account.",
-            "choices": [
-              {
-                "id": "story_4_5_1",
-                "label": "Let the junior send her own account.",
-                "nextScene": "story_4_6",
-                "trust": 1,
-                "memory": "field testimony and separation disclosed",
-                "passText": "Field testimony and separation disclosed.",
-                "fact": "juniorReport",
-                "requires": "certified"
-              },
-              {
-                "id": "story_4_5_2",
-                "label": "Send a list of the missing first.",
-                "nextScene": "story_4_6",
-                "trust": 0,
-                "memory": "search pending",
-                "passText": "Search pending.",
-                "fact": "search"
-              }
-            ]
-          },
-          {
-            "id": "story_4_6",
-            "title": "Three names",
-            "prompt": "The runner says Hanzō gave the survivors a name. “The Sannin,” he repeats, testing the sound of it. Tsunade turns the paper over and starts writing the names of the cart drivers on the back.",
-            "choices": [
-              {
-                "id": "story_4_6_1",
-                "label": "Pass the page down the line.",
-                "trust": 1,
-                "memory": "crew copy",
-                "passText": "Crew copy.",
-                "fact": "crew"
-              },
-              {
-                "id": "story_4_6_2",
-                "label": "Keep it in the official file.",
-                "trust": 0,
-                "memory": "archive copy",
-                "passText": "Archive copy.",
-                "fact": "archive"
-              }
-            ],
-            "alternates": [
-              "The runner brings a blank commendation form. Tsunade turns it over and starts writing the names of the cart drivers on the back."
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_5_1",
-            "title": "A folded letter",
-            "prompt": "A letter arrives with two signatures and one sentence crossed out twice. Dan wants the village to hear what happened in the wards. Tsunade wants the patients to decide which parts anyone hears.",
-            "choices": [
-              {
-                "id": "story_5_1_1",
-                "label": "Go through the pages together.",
-                "nextScene": "story_5_2",
-                "trust": 1,
-                "memory": "speaking slot lost",
-                "passText": "Speaking slot lost.",
-                "fact": "slot"
-              },
-              {
-                "id": "story_5_1_2",
-                "label": "Withdraw the entire reading.",
-                "nextScene": "story_5_3",
-                "trust": 0,
-                "memory": "reading withdrawn",
-                "passText": "Reading withdrawn.",
-                "fact": "withdrawn"
-              },
-              {
-                "id": "story_5_1_3",
-                "label": "Let the hall hear only the duty totals.",
-                "nextScene": "story_5_3",
-                "trust": 1,
-                "memory": "totals substituted",
-                "passText": "Totals substituted.",
-                "fact": "totals",
-                "requires": "totalsAvailable"
-              }
-            ],
-            "alternates": [
-              "An usher sets Dan's field notes on an empty chair. Tsunade finds a page of private remarks among the readings. “He trusted our unit with that page.”"
-            ]
-          },
-          {
-            "id": "story_5_2",
-            "title": "What can be said",
-            "prompt": "Dan has marked a passage about a night without relief. Tsunade has marked the same passage. His margin says “Read first.” Hers says “Ask first.”",
-            "choices": [
-              {
-                "id": "story_5_2_1",
-                "label": "Carry both signed statements separately.",
-                "mark": true,
-                "nextScene": "story_5_3",
-                "trust": 1,
-                "memory": "separate statements and authorized evidence",
-                "passText": "Separate statements and authorized evidence.",
-                "fact": "statements",
-                "requires": "dan"
-              },
-              {
-                "id": "story_5_2_2",
-                "label": "Strike the private passage. Leave the gap.",
-                "mark": true,
-                "nextScene": "story_5_3",
-                "trust": 1,
-                "memory": "private passage protected",
-                "passText": "Private passage protected.",
-                "fact": "protectedPage",
-                "requires": "noDan"
-              },
-              {
-                "id": "story_5_2_3",
-                "label": "Wait until every family answers.",
-                "nextScene": "story_5_3",
-                "trust": 0,
-                "memory": "permission pending",
-                "passText": "Permission pending.",
-                "fact": "pending"
-              }
-            ],
-            "alternates": [
-              "The usher holds out a pencil. The line Tsunade wants removed is the only one that explains why the hospital sent a cart away."
-            ]
-          },
-          {
-            "id": "story_5_3",
-            "title": "The spare chair",
-            "prompt": "A porter stacks the chairs while the last speaker finishes. Tsunade drags one back down. “Leave a place for whoever works that shift next.”",
-            "choices": [
-              {
-                "id": "story_5_3_1",
-                "label": "Stay and put the hall back in order.",
-                "trust": 1,
-                "memory": "stayed behind",
-                "passText": "Stayed behind.",
-                "fact": "stayed"
-              },
-              {
-                "id": "story_5_3_2",
-                "label": "Take the public papers to the records office.",
-                "trust": 0,
-                "memory": "filing receipt",
-                "passText": "Filing receipt.",
-                "fact": "receipt"
-              }
-            ],
-            "alternates": [
-              "A porter reaches for the empty chair. Tsunade keeps one hand on its back until the last guest has gone."
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_6_1",
-            "title": "An objection",
-            "prompt": "“Which ward do you intend to empty?” the treasurer asks. Tsunade has barely finished saying “one medic per squad.” He slides the village payroll across the table.",
-            "choices": [
-              {
-                "id": "story_6_1_1",
-                "label": "Enter the ward register.",
-                "nextScene": "story_6_2",
-                "trust": 0,
-                "memory": "register filed",
-                "passText": "Register filed.",
-                "fact": "filed",
-                "requires": "report"
-              },
-              {
-                "id": "story_6_1_2",
-                "label": "Call the courier.",
-                "nextScene": "story_6_3",
-                "trust": 1,
-                "memory": "courier present",
-                "passText": "Courier present.",
-                "fact": "witness",
-                "requires": "willing"
-              },
-              {
-                "id": "story_6_1_3",
-                "label": "Read the field statements.",
-                "nextScene": "story_6_4",
-                "trust": 0,
-                "memory": "evidence admitted",
-                "passText": "Evidence admitted.",
-                "fact": "evidence",
-                "requires": "testimonyAvailable"
-              },
-              {
-                "id": "story_6_1_4",
-                "label": "Ask the treasurer to price one empty shift.",
-                "nextScene": "story_6_4",
-                "trust": 0,
-                "memory": "cost challenge",
-                "passText": "Cost challenge.",
-                "fact": "price"
-              }
-            ]
-          },
-          {
-            "id": "story_6_2",
-            "title": "Your signature",
-            "prompt": "The treasurer taps your name. “You accepted this arrangement.” From the gallery, Tsunade lifts the sleeve where she once pinned your duty slips.",
-            "choices": [
-              {
-                "id": "story_6_2_1",
-                "label": "I accepted responsibility for that night.",
-                "nextScene": "story_6_5",
-                "trust": 1,
-                "memory": "register accepted",
-                "failScene": "story_6_6",
-                "failTrust": 0,
-                "failMemory": "register challenged",
-                "check": {
-                  "stat": "willpower",
-                  "dc": 30
-                },
-                "failText": "Register challenged.",
-                "passText": "Register accepted.",
-                "fact": "register",
-                "failFact": "challenged"
-              },
-              {
-                "id": "story_6_2_2",
-                "label": "Withdraw my testimony before they name the patients.",
-                "nextScene": "story_6_6",
-                "trust": 1,
-                "memory": "register withdrawn",
-                "passText": "Register withdrawn.",
-                "fact": "withdraw"
-              }
-            ]
-          },
-          {
-            "id": "story_6_3",
-            "title": "A day's wages",
-            "prompt": "The courier unfolds a creased copy of the inquiry report. “I'll answer your questions. Who pays me for today?” Nobody looks at him.",
-            "choices": [
-              {
-                "id": "story_6_3_1",
-                "label": "Give him my hearing allowance.",
-                "nextScene": "story_6_5",
-                "trust": 1,
-                "memory": "witness heard and allowance waived",
-                "passText": "Witness heard and allowance waived.",
-                "fact": "heard"
-              },
-              {
-                "id": "story_6_3_2",
-                "label": "Ask the council to pay every witness.",
-                "nextScene": "story_6_6",
-                "trust": 0,
-                "memory": "witness policy pending",
-                "passText": "Witness policy pending.",
-                "fact": "policy"
-              }
-            ]
-          },
-          {
-            "id": "story_6_4",
-            "title": "The arithmetic",
-            "prompt": "Tsunade lays out seven duty cards. “Someone gets sick on the eighth day. Whose name comes off the board?” The treasurer pushes his pencil toward you.",
-            "choices": [
-              {
-                "id": "story_6_4_1",
-                "label": "Show what the replacement costs.",
-                "nextScene": "story_6_5",
-                "trust": 1,
-                "memory": "cost accepted",
-                "failScene": "story_6_6",
-                "failTrust": 0,
-                "failMemory": "funding gap",
-                "check": {
-                  "stat": "intelligence",
-                  "dc": 45
-                },
-                "failText": "Funding gap.",
-                "passText": "Cost accepted.",
-                "fact": "cost",
-                "failFact": "gap"
-              },
-              {
-                "id": "story_6_4_2",
-                "label": "Let the treasurer draft the limit.",
-                "nextScene": "story_6_6",
-                "trust": -1,
-                "memory": "budget cap",
-                "passText": "Budget cap.",
-                "fact": "cap"
-              }
-            ]
-          },
-          {
-            "id": "story_6_5",
-            "title": "The amendment",
-            "prompt": "The swing vote belongs to the civilian clinic. Its director offers a paid relief rotation if Tsunade cuts the first class in half. The rejected trainees are sitting in the gallery.",
-            "choices": [
-              {
-                "id": "story_6_5_1",
-                "label": "Fund relief and cut the first class in half.",
-                "mark": true,
-                "nextScene": "story_6_7",
-                "trust": 1,
-                "memory": "funded rotation and smaller class",
-                "passText": "Funded rotation and smaller class.",
-                "fact": "funded"
-              },
-              {
-                "id": "story_6_5_2",
-                "label": "Keep every place without relief funding.",
-                "nextScene": "story_6_7",
-                "trust": 0,
-                "memory": "full class and unfunded relief",
-                "passText": "Full class and unfunded relief.",
-                "fact": "full"
-              }
-            ]
-          },
-          {
-            "id": "story_6_6",
-            "title": "The side door",
-            "prompt": "The motion falls short. Outside, a district representative offers one room over the laundry for a pilot class. The village will pay no salaries.",
-            "choices": [
-              {
-                "id": "story_6_6_1",
-                "label": "Give the pilot my next training block.",
-                "nextScene": "story_6_7",
-                "trust": 1,
-                "memory": "pilot opened and training owed",
-                "passText": "Pilot opened and training owed.",
-                "fact": "pilot"
-              },
-              {
-                "id": "story_6_6_2",
-                "label": "Keep the district out of debt.",
-                "nextScene": "story_6_7",
-                "trust": 0,
-                "memory": "reform deferred",
-                "passText": "Reform deferred.",
-                "fact": "deferred"
-              }
-            ]
-          },
-          {
-            "id": "story_6_7",
-            "title": "The board",
-            "prompt": "The duty clerk draws a new column for relief. For the first time, Tsunade's name fits on the board just once.",
-            "choices": [
-              {
-                "id": "story_6_7_1",
-                "label": "Copy the board into the village record.",
-                "trust": 0,
-                "memory": "public staffing record",
-                "passText": "Public staffing record.",
-                "fact": "published"
-              },
-              {
-                "id": "story_6_7_2",
-                "label": "Take a copy to the people left waiting.",
-                "trust": 1,
-                "memory": "families briefed",
-                "passText": "Families briefed.",
-                "fact": "families"
-              }
-            ],
-            "alternates": [
-              "The first students crowd around the board. The space beside “relief” is empty.",
-              "The clerk wipes the proposal off the slate. A few white letters remain in the grain."
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_7_1",
-            "title": "Silence",
-            "prompt": "Nobody speaks during breakfast. A little parcel travels around the table until it reaches you. Nawaki's note reads, “Please tell her why I applied for the posting.”",
-            "choices": [
-              {
-                "id": "story_7_1_1",
-                "label": "Ask Tsunade to take a walk.",
-                "nextScene": "story_7_2",
-                "trust": 1,
-                "memory": "private walk",
-                "passText": "You take a private walk.",
-                "fact": "walk"
-              },
-              {
-                "id": "story_7_1_2",
-                "label": "Give her the parcel unopened.",
-                "nextScene": "story_7_4",
-                "trust": 0,
-                "memory": "parcel returned privately",
-                "passText": "Parcel returned privately.",
-                "fact": "parcel"
-              },
-              {
-                "id": "story_7_1_3",
-                "label": "Ask Dan to sit in.",
-                "nextScene": "story_7_3",
-                "trust": 0,
-                "memory": "Dan invited",
-                "passText": "Dan invited.",
-                "fact": "danInvited",
-                "requires": "danHere"
-              }
-            ],
-            "alternates": [
-              "Nobody speaks during breakfast. A little parcel travels around the table until it reaches you. Inside the wrapping is a request from the memorial committee to display a family keepsake."
-            ]
-          },
-          {
-            "id": "story_7_2",
-            "title": "At the clothesline",
-            "prompt": "“He thinks I'll have his orders changed.” Tsunade takes a shirt off the line and folds it twice. “I could, you know.”",
-            "choices": [
-              {
-                "id": "story_7_2_1",
-                "label": "Tell the posting office to hear him out.",
-                "mark": true,
-                "nextScene": "story_7_4",
-                "trust": -1,
-                "memory": "independent posting request",
-                "passText": "Independent posting request.",
-                "fact": "posting",
-                "requires": "nawaki"
-              },
-              {
-                "id": "story_7_2_2",
-                "label": "Return the case and decline the display.",
-                "mark": true,
-                "nextScene": "story_7_4",
-                "trust": 1,
-                "memory": "private keepsake",
-                "passText": "Private keepsake.",
-                "fact": "case",
-                "requires": "noNawaki"
-              },
-              {
-                "id": "story_7_2_3",
-                "label": "Ask for a family meeting first.",
-                "nextScene": "story_7_3",
-                "trust": 0,
-                "memory": "family meeting",
-                "passText": "Family meeting.",
-                "fact": "meeting"
-              }
-            ],
-            "alternates": [
-              "“They can have the photograph,” Tsunade says. “I want the case back in the drawer before supper.”"
-            ]
-          },
-          {
-            "id": "story_7_3",
-            "title": "One envelope",
-            "prompt": "The application includes a space for a senior relative's recommendation. Tsunade has left it blank. A recommendation could secure him a post near home.",
-            "choices": [
-              {
-                "id": "story_7_3_1",
-                "label": "Forward his application without an endorsement.",
-                "mark": true,
-                "nextScene": "story_7_4",
-                "trust": 0,
-                "memory": "independent posting request",
-                "passText": "Independent posting request.",
-                "fact": "independent",
-                "requires": "nawaki"
-              },
-              {
-                "id": "story_7_3_2",
-                "label": "Offer a copy of the photograph only.",
-                "mark": true,
-                "nextScene": "story_7_4",
-                "trust": 1,
-                "memory": "private keepsake and photo permitted",
-                "passText": "Private keepsake and photo permitted.",
-                "fact": "photo",
-                "requires": "noNawaki"
-              },
-              {
-                "id": "story_7_3_3",
-                "label": "Let Tsunade answer in her own time.",
-                "nextScene": "story_7_4",
-                "trust": 0,
-                "memory": "deadline missed",
-                "passText": "Deadline missed.",
-                "fact": "missed"
-              }
-            ],
-            "alternates": [
-              "The committee can reserve a place in the exhibition until evening. Tsunade sets a photograph beside the envelope. “They'll ask for the original next.”"
-            ]
-          },
-          {
-            "id": "story_7_4",
-            "title": "The place at supper",
-            "prompt": "A folded map lies beside the spare bowl. Tsunade has marked the places where the road passes a clinic. She leaves the last stretch blank.",
-            "choices": [
-              {
-                "id": "story_7_4_1",
-                "label": "Wash up before I go.",
-                "trust": 1,
-                "memory": "family supper",
-                "passText": "Family supper.",
-                "fact": "supper"
-              },
-              {
-                "id": "story_7_4_2",
-                "label": "Take the late shift for her.",
-                "trust": 0,
-                "memory": "shift covered",
-                "passText": "Shift covered.",
-                "fact": "cover"
-              }
-            ],
-            "alternates": [
-              "The drawer slides shut. In the kitchen, the rice has caught on the bottom of the pot. Tsunade scrapes off the crisp part and puts it in a separate bowl."
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_8_1",
-            "title": "A lesson in the laundry",
-            "prompt": "Ninety-nine ink dots form a square on a strip of cotton. Tsunade has left the last corner bare. “You're going to put a little chakra there and leave the other ninety-nine alone.”",
-            "choices": [
-              {
-                "id": "story_8_1_1",
-                "label": "Take the precision assessment.",
-                "nextScene": "story_8_2",
-                "trust": 0,
-                "memory": "precision assessment",
-                "passText": "Precision assessment.",
-                "fact": "assessment",
-                "requires": "ready"
-              },
-              {
-                "id": "story_8_1_2",
-                "label": "Join the foundation class.",
-                "nextScene": "story_8_3",
-                "trust": 0,
-                "memory": "group place",
-                "passText": "Group place.",
-                "fact": "group"
-              },
-              {
-                "id": "story_8_1_3",
-                "label": "Work off my teaching obligation.",
-                "nextScene": "story_8_5",
-                "trust": 1,
-                "memory": "debt served",
-                "passText": "Debt served.",
-                "fact": "debt",
-                "requires": "owed"
-              }
-            ],
-            "alternates": [
-              "A cup filled to the rim sits on a stack of linen. “Remember how far you got last time?” Tsunade points to the far door.",
-              "A class is practising on cotton strips above the laundry. Tsunade moves her bag off the last stool. “You can sit here until the ward calls.”"
-            ]
-          },
-          {
-            "id": "story_8_2",
-            "title": "The last dot",
-            "prompt": "The first mark begins to darken before you touch the cloth. Tsunade moves the lamp so you can see the spread. “Now decide how much is enough.”",
-            "choices": [
-              {
-                "id": "story_8_2_1",
-                "label": "Hold the mark steady.",
-                "nextScene": "story_8_4",
-                "trust": 1,
-                "memory": "precision passed",
-                "failScene": "story_8_3",
-                "failTrust": 0,
-                "failMemory": "cloth spoiled",
-                "check": {
-                  "stat": "ninjutsu",
-                  "dc": 45
-                },
-                "failText": "Cloth spoiled.",
-                "passText": "Precision passed.",
-                "fact": "precision",
-                "failFact": "spoiled"
-              },
-              {
-                "id": "story_8_2_2",
-                "label": "Stop before the ink spreads.",
-                "nextScene": "story_8_3",
-                "trust": 1,
-                "memory": "practice strip saved",
-                "passText": "Practice strip saved.",
-                "fact": "strip"
-              }
-            ]
-          },
-          {
-            "id": "story_8_3",
-            "title": "Too much",
-            "prompt": "A trainee squeezes a sponge until the whole bench is wet. Tsunade gives everyone a dry sleeve except you. “Show them how you can tell before the first drop falls.”",
-            "choices": [
-              {
-                "id": "story_8_3_1",
-                "label": "Demonstrate the change in pressure.",
-                "nextScene": "story_8_4",
-                "trust": 1,
-                "memory": "foundations passed",
-                "failScene": "story_8_5",
-                "failTrust": 0,
-                "failMemory": "repeat lesson needed",
-                "check": {
-                  "stat": "perception",
-                  "dc": 30
-                },
-                "failText": "Repeat lesson needed.",
-                "passText": "Foundations passed.",
-                "fact": "foundation",
-                "failFact": "repeat"
-              },
-              {
-                "id": "story_8_3_2",
-                "label": "Give the trainee the rest of my turn.",
-                "nextScene": "story_8_5",
-                "trust": 1,
-                "memory": "extra practice given",
-                "passText": "Extra practice given.",
-                "fact": "extra"
-              }
-            ]
-          },
-          {
-            "id": "story_8_4",
-            "title": "A knock from downstairs",
-            "prompt": "The ward clerk has come for a substitute. Tsunade lays two lesson cards on the bench. “I have enough time to teach one of these before rounds.”",
-            "choices": [
-              {
-                "id": "story_8_4_1",
-                "label": "Study Mystical Palm.",
-                "nextScene": "story_8_6",
-                "trust": 1,
-                "memory": "medical lesson",
-                "passText": "Medical lesson.",
-                "fact": "palm",
-                "requires": "canPalm"
-              },
-              {
-                "id": "story_8_4_2",
-                "label": "Learn chakra-enhanced strength.",
-                "nextScene": "story_8_6",
-                "trust": 0,
-                "memory": "strength lesson",
-                "passText": "Strength lesson.",
-                "fact": "strength",
-                "requires": "canStrength"
-              },
-              {
-                "id": "story_8_4_3",
-                "label": "Begin supervised seal research.",
-                "nextScene": "story_8_6",
-                "trust": 1,
-                "memory": "seal study permitted",
-                "passText": "Seal study permitted.",
-                "fact": "seal",
-                "requires": "canSeal"
-              },
-              {
-                "id": "story_8_4_4",
-                "label": "Take the ward call.",
-                "nextScene": "story_8_5",
-                "trust": 1,
-                "memory": "personal lesson deferred",
-                "passText": "Personal lesson deferred.",
-                "fact": "duty"
-              }
-            ]
-          },
-          {
-            "id": "story_8_5",
-            "title": "Someone else holds the keys",
-            "prompt": "A key ring lands on the duty desk. The clerk has written Tsunade's name beside every question on the handover sheet. A blank line waits beside “deputy.”",
-            "choices": [
-              {
-                "id": "story_8_5_1",
-                "label": "Let the sponsored trainee run the handover.",
-                "nextScene": "story_8_6",
-                "trust": 1,
-                "memory": "trainee qualified as deputy",
-                "passText": "Trainee qualified as deputy.",
-                "fact": "traineeDeputy",
-                "requires": "traineeHere"
-              },
-              {
-                "id": "story_8_5_2",
-                "label": "Ask the column medic to take the keys.",
-                "nextScene": "story_8_6",
-                "trust": 1,
-                "memory": "column medic qualified as deputy",
-                "passText": "Column medic qualified as deputy.",
-                "fact": "juniorDeputy",
-                "requires": "juniorHere"
-              },
-              {
-                "id": "story_8_5_3",
-                "label": "Carry the keys myself.",
-                "nextScene": "story_8_6",
-                "trust": 0,
-                "memory": "player covered",
-                "passText": "Player covered.",
-                "fact": "self"
-              }
-            ]
-          },
-          {
-            "id": "story_8_6",
-            "title": "Chalk on the cuff",
-            "prompt": "The bell rings while Tsunade is correcting your grip. She marks the next exercise on your cuff in chalk. “Try to keep that sleeve dry.”",
-            "choices": [
-              {
-                "id": "story_8_6_1",
-                "label": "Keep the next session for hospital work.",
-                "trust": 1,
-                "memory": "ward priority",
-                "passText": "Ward priority.",
-                "fact": "priority"
-              },
-              {
-                "id": "story_8_6_2",
-                "label": "Request an introduction to the slugs.",
-                "trust": 0,
-                "memory": "slug trial referral",
-                "passText": "Slug trial referral.",
-                "fact": "referral",
-                "requires": "unsigned"
-              },
-              {
-                "id": "story_8_6_3",
-                "label": "Finish the lesson I started.",
-                "trust": 0,
-                "memory": "continued study",
-                "passText": "Continued study.",
-                "fact": "study",
-                "requires": "lesson"
-              }
-            ],
-            "alternates": [
-              "At closing time the clerk calls for Tsunade once. Somebody else answers. The clerk crosses her name off the last line."
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_9_1",
-            "title": "The bell rope",
-            "prompt": "The bridge bell rings three times. Across the river, Tsunade waves the last carts onto the boards. A messenger catches your sleeve. “The home clinic wants to know who's in charge while she's out here.”",
-            "choices": [
-              {
-                "id": "story_9_1_1",
-                "label": "Give the deputy full authority.",
-                "mark": true,
-                "nextScene": "story_9_2",
-                "trust": 1,
-                "memory": "deputy took command",
-                "passText": "Deputy took command.",
-                "fact": "delegate",
-                "requires": "deputy"
-              },
-              {
-                "id": "story_9_1_2",
-                "label": "Request relief. Give up the next posting.",
-                "mark": true,
-                "nextScene": "story_9_2",
-                "trust": 1,
-                "memory": "emergency relief arranged",
-                "passText": "Emergency relief arranged.",
-                "fact": "relief",
-                "requires": "reliefAvailable"
-              },
-              {
-                "id": "story_9_1_3",
-                "label": "Send Tsunade back with the first cart.",
-                "nextScene": "story_9_2",
-                "trust": -1,
-                "memory": "early return and clinic dependent",
-                "passText": "Early return and clinic dependent.",
-                "fact": "early"
-              },
-              {
-                "id": "story_9_1_4",
-                "label": "Close the clinic and divert arrivals.",
-                "nextScene": "story_9_2",
-                "trust": 0,
-                "memory": "clinic diverted and teaching cancelled",
-                "passText": "Clinic diverted and teaching cancelled.",
-                "fact": "divert"
-              }
-            ]
-          },
-          {
-            "id": "story_9_2",
-            "title": "The last length of timber",
-            "prompt": "A hostile unit reaches the ridge while three carts are still on the bridge. The ferryman has already cut loose his empty boats. All you need is enough ground for the last wheels to clear.",
-            "choices": [
-              {
-                "id": "story_9_2_1",
-                "label": "Hold until the last cart clears.",
-                "nextScene": "story_9_3",
-                "trust": 1,
-                "memory": "crossing held",
-                "lossScene": "story_9_4",
-                "failTrust": 0,
-                "failMemory": "forced detour",
-                "battle": {
-                  "name": "Pursuing unit",
-                  "rank": "S",
-                  "spar": false,
-                  "win": "Crossing held.",
-                  "loss": "Forced detour."
-                },
-                "passText": "Crossing held.",
-                "fact": "held",
-                "failFact": "forced",
-                "requires": "pursuit"
-              },
-              {
-                "id": "story_9_2_2",
-                "label": "Keep the crossing steady for the carts.",
-                "nextScene": "story_9_3",
-                "trust": 1,
-                "memory": "crossing held",
-                "failScene": "story_9_4",
-                "failTrust": 0,
-                "failMemory": "forced detour",
-                "check": {
-                  "stat": "stamina",
-                  "dc": 45
-                },
-                "failText": "Forced detour.",
-                "passText": "Crossing held.",
-                "fact": "steady",
-                "failFact": "flooded",
-                "requires": "storm"
-              },
-              {
-                "id": "story_9_2_3",
-                "label": "Order the detour now.",
-                "nextScene": "story_9_4",
-                "trust": 0,
-                "memory": "voluntary detour and equipment lost",
-                "passText": "Voluntary detour and equipment lost.",
-                "fact": "detour"
-              }
-            ],
-            "alternates": [
-              "A tree strikes the upstream pier while three carts are still on the bridge. The ferryman has already cut loose his empty boats. Each gust shifts the boards a little farther apart."
-            ]
-          },
-          {
-            "id": "story_9_3",
-            "title": "One free wagon",
-            "prompt": "The last wheels touch dry ground. The ferryman has found room on the return trip for one load. The clinic's teaching trunks and the village's winter blankets sit side by side.",
-            "choices": [
-              {
-                "id": "story_9_3_1",
-                "label": "Bring the teaching trunks.",
-                "nextScene": "story_9_5",
-                "trust": 0,
-                "memory": "school equipped",
-                "passText": "School equipped.",
-                "fact": "equipment"
-              },
-              {
-                "id": "story_9_3_2",
-                "label": "Bring the blankets.",
-                "nextScene": "story_9_5",
-                "trust": 1,
-                "memory": "shelters supplied",
-                "passText": "Shelters supplied.",
-                "fact": "blankets"
-              }
-            ]
-          },
-          {
-            "id": "story_9_4",
-            "title": "The orchard road",
-            "prompt": "The orchard road adds a night to the trip. The wagon drivers are already spreading straw beneath the trees. A messenger asks whether to extend the home clinic's current orders.",
-            "choices": [
-              {
-                "id": "story_9_4_1",
-                "label": "Extend the deputy's authority.",
-                "nextScene": "story_9_5",
-                "trust": 1,
-                "memory": "extra shift covered and reserve used",
-                "passText": "Extra shift covered and reserve used.",
-                "fact": "extended",
-                "requires": "shift"
-              },
-              {
-                "id": "story_9_4_2",
-                "label": "Call in the village relief rotation.",
-                "nextScene": "story_9_5",
-                "trust": 1,
-                "memory": "extra shift covered and lesson cancelled",
-                "passText": "Extra shift covered and lesson cancelled.",
-                "fact": "rotation",
-                "requires": "funded"
-              },
-              {
-                "id": "story_9_4_3",
-                "label": "Close the home desk for the night.",
-                "nextScene": "story_9_5",
-                "trust": 0,
-                "memory": "overnight closure",
-                "passText": "Overnight closure.",
-                "fact": "overnight"
-              }
-            ]
-          },
-          {
-            "id": "story_9_5",
-            "title": "The second signature",
-            "prompt": "The register comes back with a different signature in Tsunade's usual square. She holds it up to the light. “I didn't know anyone else knew where we kept this book.”",
-            "choices": [
-              {
-                "id": "story_9_5_1",
-                "label": "File the register exactly as it stands.",
-                "trust": 1,
-                "memory": "staffing report published",
-                "passText": "Staffing report published.",
-                "fact": "audit"
-              },
-              {
-                "id": "story_9_5_2",
-                "label": "Keep the review inside the ward.",
-                "trust": 0,
-                "memory": "confidential staffing review",
-                "passText": "Confidential staffing review.",
-                "fact": "internal"
-              }
-            ],
-            "alternates": [
-              "Tsunade finds her name in the register again, written in the clerk's tidy hand. She draws a box around it. “What would he have written if I'd been away?”"
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_10_1",
-            "title": "Two bowls",
-            "prompt": "The kitchen smells of rice just starting to catch. Tsunade has packed one bag and put out two bowls. “Before you say anything, I ate breakfast this time.”",
-            "choices": [
-              {
-                "id": "story_10_1_1",
-                "label": "Bring the duty book.",
-                "nextScene": "story_10_2",
-                "trust": 0,
-                "memory": "work discussed first",
-                "passText": "Work discussed first.",
-                "fact": "work",
-                "requires": "book"
-              },
-              {
-                "id": "story_10_1_2",
-                "label": "Leave the papers outside.",
-                "nextScene": "story_10_2",
-                "trust": 1,
-                "memory": "private answer",
-                "passText": "Private answer.",
-                "fact": "personal"
-              },
-              {
-                "id": "story_10_1_3",
-                "label": "I'll see that your plans are respected.",
-                "nextScene": "story_10_3",
-                "trust": 1,
-                "memory": "departure respected",
-                "passText": "Departure respected.",
-                "fact": "respect"
-              }
-            ]
-          },
-          {
-            "id": "story_10_2",
-            "title": "A question of her own",
-            "prompt": "She turns to the relief column. “Who's on duty the morning after I say yes?”",
-            "choices": [
-              {
-                "id": "story_10_2_1",
-                "label": "Offer a teaching post. Give up a field training place.",
-                "nextScene": "story_10_3",
-                "trust": 1,
-                "memory": "teaching agreed",
-                "passText": "Teaching agreed.",
-                "fact": "teaching",
-                "requires": "canTeach"
-              },
-              {
-                "id": "story_10_2_2",
-                "label": "Cover her first leave. Give up my next duty block.",
-                "nextScene": "story_10_3",
-                "trust": 1,
-                "memory": "shared rota agreed",
-                "passText": "Shared rota agreed.",
-                "fact": "sharedRota",
-                "requires": "canShare"
-              },
-              {
-                "id": "story_10_2_3",
-                "label": "Offer part-time teaching with a smaller class.",
-                "nextScene": "story_10_3",
-                "trust": 1,
-                "memory": "school agreed",
-                "passText": "School agreed.",
-                "fact": "school",
-                "requires": "canSchool"
-              },
-              {
-                "id": "story_10_2_4",
-                "label": "Yes. Breakfast is still breakfast.",
-                "nextScene": "story_10_3",
-                "trust": 1,
-                "memory": "no counteroffer",
-                "passText": "No counteroffer.",
-                "fact": "decline"
-              }
-            ],
-            "alternates": [
-              "“Suppose I turn down the job. Would you still come by for breakfast?”"
-            ]
-          },
-          {
-            "id": "story_10_3",
-            "title": "The last duty slip",
-            "prompt": "Tsunade tears tomorrow's slip from the board. She writes the relief lead's name on it and pins it to the correct sleeve. “There. Now nobody can pretend they missed it.”",
-            "choices": [
-              {
-                "id": "story_10_3_1",
-                "label": "Put the new arrangement in the register.",
-                "trust": 0,
-                "memory": "stay agreed",
-                "passText": "The next morning, somebody opens the hospital before sunrise. Across town, Tsunade turns her pillow over and goes back to sleep. At noon she appears in the kitchen carrying two warm bowls.",
-                "fact": "stay",
-                "requires": "agreement"
-              },
-              {
-                "id": "story_10_3_2",
-                "label": "Walk with her as far as the gate.",
-                "trust": 1,
-                "memory": "farewell at gate",
-                "passText": "The gate clerk asks how long she'll be away. Tsunade borrows his pen and crosses out the little box for a date. The next morning, someone has washed both bowls.",
-                "fact": "farewell",
-                "requires": "company"
-              },
-              {
-                "id": "story_10_3_3",
-                "label": "Leave the morning free.",
-                "trust": 0,
-                "memory": "quiet handover",
-                "passText": "The gate clerk asks how long she'll be away. Tsunade borrows his pen and crosses out the little box for a date. The next morning, someone has washed both bowls.",
-                "fact": "quiet",
-                "requires": "leave"
-              }
-            ],
-            "alternates": [
-              "Tsunade takes one last pin from the board and fastens the strap of her bag. On the way out, she stops to straighten a crooked notice."
-            ]
-          }
+       },
+       {
+        "id": "corner_2",
+        "label": "“And if I don’t?”",
+        "passText": "“Then I owe him my shoes,” she says. “He’s already got my shoes,” says {J}. “Then I owe him somebody else’s shoes.” Everybody looks at your feet. Handing over the money seems the cheaper way out.",
+        "bond": 5,
+        "nextScene": "dice",
+        "keep": [
+         "shoes"
         ]
-      },
-      "from": 40,
-      "family": [
-        "“Dan wants me teaching. Nawaki wants me at supper once a week. Funny how the second one sounds harder.”",
-        "“Dan knows why I want to go. I want to know whether anyone here can let me have a bad day.”",
-        "“Nawaki got to choose his own road. I'd like that much room for myself.”",
-        "“I can work a whole ward without thinking about either of them. Then I come home and find three cups.”",
-        "“Everybody's been kind enough to tell me where I'm needed. I have a question of my own.”"
+       },
+       {
+        "id": "corner_3",
+        "label": "Go back round the corner.",
+        "passText": "You get two steps. Then you’re moving backwards through the air, quite gently, by the collar. She’s doing it with one hand. “That was a practice run,” she tells the others. “NOW comes the next person round the corner.”",
+        "bond": 4,
+        "nextScene": "dice",
+        "keep": [
+         "corner"
+        ]
+       }
       ]
+     },
+     {
+      "id": "dice",
+      "prompt": "However it happened, ten of your ryō are now lying on the barrel.\n\nThe man with the dice has a gold tooth and very clean cuffs. She shakes the cup next to her ear as if it were telling her a secret. “Even,” she says.\n\nIt’s odd.\n\n“It’s been odd for an hour,” whispers {J}. “She’s never won. Not once. Not in her LIFE. She got it from her grandfather. He was the God of Shinobi, and he lost to his own horse.”",
+      "choices": [
+       {
+        "id": "dice_1",
+        "label": "Watch the dice instead of her.",
+        "passText": "One of them doesn’t rattle. It knocks. There’s lead in it. You look up, and the gold tooth stops shining.",
+        "bond": 6,
+        "nextScene": "lead",
+        "keep": [
+         "lead"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 14
+        },
+        "failText": "The man holds the dice under your nose so that you can see how honest they are. They’re very honest. It’s only later that you wonder why he had four of them.",
+        "failScene": "gone"
+       },
+       {
+        "id": "dice_2",
+        "label": "“Let me throw for you.”",
+        "passText": "You throw. EVEN! She stares at the dice. She stares at you as if you’d come down on a cloud. Then she puts everything on your next throw, including the pot. It’s odd.",
+        "bond": 6,
+        "nextScene": "gone",
+        "keep": [
+         "threw"
+        ]
+       },
+       {
+        "id": "dice_3",
+        "label": "“Stop while you’ve still got socks.”",
+        "passText": "“I haven’t got socks,” she says. “He’s wearing them.” The man with the gold tooth is wearing them. They’ve got little snails on them.",
+        "bond": 5,
+        "nextScene": "gone"
+       }
+      ]
+     },
+     {
+      "id": "lead",
+      "prompt": "He’s seen that you’ve seen. He shakes his head at you, very slightly. Under the barrel he’s holding out a coin to you.\n\nShe hasn’t noticed a thing. She’s breathing on her fist for luck.",
+      "choices": [
+       {
+        "id": "lead_1",
+        "label": "Say it out loud. “They’re loaded.”",
+        "passText": "It goes quiet. Somebody puts his dumpling down. The man with the gold tooth says, “Now, now,” and that’s the last thing he says for some time.",
+        "bond": 6,
+        "nextScene": "table",
+        "keep": [
+         "honest"
+        ]
+       },
+       {
+        "id": "lead_2",
+        "label": "Knock into the barrel, and put two honest dice in the cup.",
+        "passText": "Nobody sees it. Now it’s a fair game. She throws. Odd. She throws. Odd. Odd. Odd. After the seventh time the man with the gold tooth is quite pale. “That isn’t ME,” he whispers to you. He gives her back her shoes, puts the barrel on his shoulder and leaves town.",
+        "bond": 8,
+        "nextScene": "wall",
+        "keep": [
+         "fairdice"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 16
+        },
+        "failText": "Four dice roll across the yard, and two of them stop with a knock. It goes quiet. “Now, now,” says the man with the gold tooth.",
+        "failScene": "table"
+       }
+      ]
+     },
+     {
+      "id": "gone",
+      "prompt": "It takes four seconds, and your ten ryō have gone.\n\n“What rotten luck,” says the man with the gold tooth, and stretches out his arm for the coins. A die falls out of his sleeve. Then another one.\n\nIt gets very quiet behind the dumpling shop. The girl looks at the dice. She’s stopped smiling. It strikes you that she’s got quite small fists.",
+      "choices": [
+       {
+        "id": "gone_1",
+        "label": "“Run,” you advise the man.",
+        "passText": "You mean it kindly. He thinks it’s funny.",
+        "bond": 5,
+        "nextScene": "table"
+       },
+       {
+        "id": "gone_2",
+        "label": "Hold on to her arm.",
+        "passText": "It’s like holding on to a cart that’s already rolling down the hill. But she did notice. “Thanks,” she says. “Let go now.”",
+        "bond": 7,
+        "nextScene": "table",
+        "keep": [
+         "arm"
+        ]
+       },
+       {
+        "id": "gone_3",
+        "label": "Take a step back.",
+        "passText": "{J} is already behind the wall, with his pot on his head. “Fast learner,” he says approvingly.",
+        "bond": 5,
+        "nextScene": "table"
+       }
+      ]
+     },
+     {
+      "id": "table",
+      "prompt": "She lays one finger on the barrel. Only the one.\n\nThen there isn’t a barrel any more. There isn’t a fence behind it either. There’s a hole in the wall behind that, and through the hole you can see a family having supper. The father’s holding his chopsticks in the air. He hasn’t got a table.\n\n“Good evening,” says the girl.\n\nAt the other end of the lane six men appear. They’ve all got the same gold tooth.",
+      "choices": [
+       {
+        "id": "table_1",
+        "label": "“RUN!”",
+        "passText": "You run. She runs beside you, barefoot, with her shoes in her hand, roaring with laughter. {J} is slower. It’s the pot.",
+        "bond": 6,
+        "nextScene": "roofs"
+       },
+       {
+        "id": "table_2",
+        "label": "Put the family’s table back first.",
+        "passText": "You find most of it. The grandmother puts the soup back on it as if this happened every Thursday. “It does,” she says. “That’s Tsunade.” By now the six are really quite close.",
+        "bond": 8,
+        "nextScene": "roofs",
+        "keep": [
+         "supper"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "roofs",
+      "prompt": "Over the washing lines, along a gutter, across the roof of the bathhouse. Behind you six gold teeth are flashing.\n\n“I could just hit them,” she pants. “But then it’s the whole street again.”",
+      "choices": [
+       {
+        "id": "roofs_1",
+        "label": "Drop down behind the dumpling counter.",
+        "passText": "The four of you sit there, you, she, {J} and the dumpling man, with your knees up to your ears. The six run past. “Eight portions,” says the dumpling man. It wasn’t a question.",
+        "bond": 6,
+        "nextScene": "wall",
+        "keep": [
+         "counter"
+        ]
+       },
+       {
+        "id": "roofs_2",
+        "label": "“Show them. Only once. Something small.”",
+        "passText": "She thinks it over. Then she flicks a chimney. It leaves. You all watch it get smaller. Six men look at each other and remember an appointment.",
+        "bond": 7,
+        "nextScene": "wall",
+        "keep": [
+         "chimney"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wall",
+      "prompt": "In the evening you’re sitting on a wall by the river. She’s counting what she’s lost: a belt, a lunch, eleven bets.\n\n“And ten ryō,” she says. “I owe you ten ryō. I’m Tsunade. I always pay.”\n\nBehind her back, {J} is shaking his head very, very slowly.",
+      "choices": [
+       {
+        "id": "wall_1",
+        "label": "“Take your time. As long as you owe me something, you’ll have to talk to me.”",
+        "passText": "She laughs. Then she looks at you from the side, a bit longer than necessary. “That’s how my grandfather made all his friends,” she says. “He owed the whole country money.”",
+        "bond": 9,
+        "keep": [
+         "nohurry"
+        ]
+       },
+       {
+        "id": "wall_2",
+        "label": "“I want that in writing.”",
+        "passText": "She takes a piece of charcoal and writes on the wall, in letters as tall as a child: TSUNADE OWES TEN RYŌ. She steps back and is satisfied. Somebody has added underneath, by the next morning: ME TOO.",
+        "bond": 9,
+        "keep": [
+         "wallwriting"
+        ]
+       },
+       {
+        "id": "wall_3",
+        "label": "“Double or quits?”",
+        "passText": "Her eyes light up like two lanterns. “NO!” shouts {J}. He puts her over his shoulder and carries her away. “You must NEVER say that to her!” you hear him from the bridge. “DOUBLE!” she’s shouting. “I TAKE IT! DOUBLE!”",
+        "bond": 8,
+        "keep": [
+         "double"
+        ]
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_bell",
+      "prompt": "Something’s been thundering behind the Senju house since breakfast. The neighbours have taken their pictures off the walls.\n\nThe yard looks as if somebody’s been dropping hills on it. In the middle, on a clay stand no thicker than a wrist, there’s a small brass bell. It’s the only thing that’s still in one piece.\n\n“I can split a rock with one finger,” says Tsunade. She’s got clay in her eyebrows. “I just can’t split ONLY the rock. {teacher} says I’m to hit what’s in front of me and nothing else.” She throws you a pair of padded gloves. “You can beat me, or you can keep that thing standing. Nobody can do both. The loser cooks.”",
+      "choices": [
+       {
+        "id": "bell_1",
+        "label": "“Then I’ll beat you.”",
+        "passText": "“That’s what I hoped you’d say,” says Tsunade, and the ground jumps.",
+        "bond": 4,
+        "nextScene": "won",
+        "keep": [
+         "fought"
+        ],
+        "battle": {
+         "name": "Tsunade",
+         "rank": "B",
+         "spar": true,
+         "actor": "char_tsunade_senju",
+         "win": "She misses you by a finger’s width. The wall behind you is less lucky. Then you sweep her feet away.",
+         "loss": "You never see it. You only hear the wind, and then you’re lying in a hole that has got exactly your shape."
+        },
+        "lossScene": "under"
+       },
+       {
+        "id": "bell_2",
+        "label": "“Then I’ll look after the bell.”",
+        "passText": "You stand in front of it with your arms out. She comes like weather. You don’t hit her once. You only turn the bell, and yourself, and the stand, half a step at a time.",
+        "bond": 7,
+        "nextScene": "guard",
+        "keep": [
+         "guarded"
+        ],
+        "check": {
+         "stat": "speed",
+         "dc": 18
+        },
+        "failText": "You catch her fist. You catch the stand. The bell’s the third thing, and you’ve only got two hands.",
+        "failScene": "under"
+       },
+       {
+        "id": "bell_3",
+        "label": "“Swap. YOU look after it, and I’ll attack.”",
+        "passText": "She opens her mouth and shuts it again. Nobody’s ever suggested that. She puts two fingers on the stand and looks at it as if you’d handed her somebody’s baby.",
+        "bond": 7,
+        "nextScene": "swap",
+        "keep": [
+         "swapped"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "won",
+      "prompt": "She’s lying on her back in the dust and is absolutely delighted. “Again!” she says.\n\nThen you both hear it. Ding. It isn’t loud. The bell comes rolling past your foot and leaves a little groove in the dirt.\n\n“So who’s won?” asks Tsunade.",
+      "choices": [
+       {
+        "id": "won_1",
+        "label": "“Me. It’s only a bell.”",
+        "passText": "She stops laughing. She picks it up and wipes it on her shirt. “It isn’t, though,” she says. “It’s whoever is standing next to the one I’m hitting.”",
+        "bond": 5,
+        "nextScene": "egg",
+        "keep": [
+         "bellperson"
+        ]
+       },
+       {
+        "id": "won_2",
+        "label": "“The one who doesn’t have to eat what the other one cooks.”",
+        "passText": "She laughs so hard that a roof tile slides off the house. She hasn’t touched it. You both look at it. “You see?” she says. “I can’t even laugh properly.”",
+        "bond": 7,
+        "nextScene": "egg"
+       }
+      ]
+     },
+     {
+      "id": "under",
+      "prompt": "From down here you can see right under the stand. There’s a crack in it as fine as a hair.\n\nTsunade gets down on her stomach beside you to find out what you’re looking at. You lie there like two people watching ants.\n\n“That’s from my very first blow,” she says. “I never even noticed.”",
+      "choices": [
+       {
+        "id": "under_1",
+        "label": "“You hit with your whole arm. Try hitting with only the end.”",
+        "passText": "She looks at her hand as if there were something written on it. “Only the end,” she murmurs. She tries it on a pebble. The pebble vanishes. The one beside it stays where it is. She gives a small shriek.",
+        "bond": 8,
+        "nextScene": "egg",
+        "keep": [
+         "onlytheend"
+        ]
+       },
+       {
+        "id": "under_2",
+        "label": "“Who do you think about when you hit?”",
+        "passText": "“Nobody. The rock.” She’s quiet. “I ought to think about the bell,” she says slowly. You didn’t say that. But you’ll take the credit.",
+        "bond": 8,
+        "nextScene": "egg",
+        "keep": [
+         "thinkbell"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "guard",
+      "prompt": "After ten minutes the bell’s still standing. Your left hand is wedged under the stand, which has cracked. If you let go, it’ll fall. If you don’t let go, she’ll win.\n\nShe’s standing over you with her fist in the air. “Your hand or the bell,” she says. “Last chance.”",
+      "choices": [
+       {
+        "id": "guard_1",
+        "label": "Don’t let go. Look at her.",
+        "passText": "The fist comes down. The wind of it blows your hair back. It stops so close to your nose that you’re squinting at it. Tsunade is squinting at it too. “I stopped,” she whispers. “Did you see that? I’ve NEVER stopped.”",
+        "bond": 10,
+        "nextScene": "egg",
+        "keep": [
+         "stopped"
+        ]
+       },
+       {
+        "id": "guard_2",
+        "label": "“Your grandmother’s watching.”",
+        "passText": "She spins round. Nobody’s there. You’ve got time to put a stone under the stand and stand up. “That was dirty,” says Tsunade with great respect.",
+        "bond": 7,
+        "nextScene": "egg",
+        "keep": [
+         "dirty"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "swap",
+      "prompt": "It’s a different fight. She can’t jump. She can’t roar. She’s got two fingers on a clay stand and one hand left over, and every blow has to end exactly where it’s meant to.\n\nIt’s the first time all day that nothing has fallen down.\n\n“That’s odd,” she says. “When I’m holding on to something, I stop in time.”",
+      "choices": [
+       {
+        "id": "swap_1",
+        "label": "“Then hold on to something.”",
+        "passText": "“To what? I can’t carry a bell about with me all my life.” “It doesn’t have to be a bell,” you say. She thinks about that so long that you’re able to give her a tap on the forehead.",
+        "bond": 9,
+        "nextScene": "egg",
+        "keep": [
+         "holdon"
+        ]
+       },
+       {
+        "id": "swap_2",
+        "label": "Use the moment. Go for the bell!",
+        "passText": "You’re quick. Her finger’s quicker. It touches your chest, no harder than a ladybird, and you sit down. You sit there for quite a while, wondering why.",
+        "bond": 7,
+        "nextScene": "egg",
+        "keep": [
+         "ladybird"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "egg",
+      "prompt": "She’s rolled a boulder into the yard. It’s as high as your chest. She’s set the bell aside.\n\n“Now properly,” says Tsunade. She swallows. “I’ve never tried it with a person. Somebody would have to stand on the other side. Right up against it. And put the bell on their head.”\n\nShe doesn’t say “you”. She looks at a cloud.",
+      "choices": [
+       {
+        "id": "egg_1",
+        "label": "Go round to the other side. Put the bell on your head.",
+        "passText": "You can feel the cold stone against your back. You hear her breathe in. You hear nothing else. Then half the boulder sinks down to the left, and the other half to the right, quite slowly, like a door. You’re standing in the middle.\n\nThe bell hasn’t rung.\n\nShe hugs you so tightly that two of your ribs have something to say about it. THEN it rings.",
+        "bond": 12,
+        "nextScene": "cook",
+        "keep": [
+         "stoodthere"
+        ]
+       },
+       {
+        "id": "egg_2",
+        "label": "“How about a pumpkin first?”",
+        "passText": "The pumpkin stands on the other side with a bell on its head. It looks quite brave. Afterwards you find a bit of it in the neighbour’s teapot. “Good that we asked,” says Tsunade in a small voice.\n\nThe seventh pumpkin lives. She carries it round the yard on her shoulders.",
+        "bond": 8,
+        "nextScene": "cook",
+        "keep": [
+         "pumpkin"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cook",
+      "prompt": "In the end nobody knows any more who’s lost. So you’re both cooking. She’s got every pot in the house out.\n\nThe rice is black at the bottom and hard on the top. “In the middle there’s a good bit,” says Tsunade, and digs for it with great concentration. She puts it in your bowl.",
+      "choices": [
+       {
+        "id": "cook_1",
+        "label": "Give her half of it.",
+        "passText": "That’s two mouthfuls each. Afterwards you scrape the black off the pot and find that it doesn’t taste bad at all. It cracks when you bite it. “That’s going to be my speciality,” she decides.",
+        "bond": 8,
+        "keep": [
+         "burntrice"
+        ]
+       },
+       {
+        "id": "cook_2",
+        "label": "“That’s off the ten ryō.”",
+        "passText": "“NO,” says Tsunade, outraged. “Debts are debts. That’s dinner.” She’s got rice on her nose. You don’t tell her until you’re at the gate.",
+        "bond": 7,
+        "keep": [
+         "ricenose"
+        ]
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_dark",
+      "prompt": "It’s completely dark.\n\n“Nobody move,” says Tsunade’s voice.\n\n“I’m sitting on something soft,” says {J}’s voice.\n\n“That is I,” says a third voice, very politely.\n\n{road} First there was a rumble, and then somebody pushed somebody else down a flight of steps, and then the hill came down on the farmhouse. Now you’re sitting in the farmer’s root cellar: four people, one candle and a turnip.",
+      "choices": [
+       {
+        "id": "dark_1",
+        "label": "Light the candle.",
+        "passText": "Three faces. Tsunade has a scratch on her cheek. {J} has got earth in his ears. {O} is sitting under him with his hands folded, like somebody waiting for a boat.",
+        "bond": 5,
+        "nextScene": "three",
+        "keep": [
+         "candle"
+        ]
+       },
+       {
+        "id": "dark_2",
+        "label": "“Save the candle. How much air have we got?”",
+        "passText": "“A day and a quarter,” says {O} at once. “With four people.” Nobody likes the way he says “with four people”.",
+        "bond": 5,
+        "nextScene": "three",
+        "keep": [
+         "air"
+        ]
+       },
+       {
+        "id": "dark_3",
+        "label": "Feel for the turnip.",
+        "passText": "You’ve got it. It’s quite a big one. Whatever happens now, you’ve got the turnip. It makes you a person of importance.",
+        "bond": 5,
+        "nextScene": "three",
+        "keep": [
+         "turnipfirst"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "three",
+      "prompt": "They’ve been quarrelling for an hour.\n\n“I’ll hit the ceiling,” says Tsunade. “Then the hill will fall in,” says {O}.\n\n“{jplan}” says {J}. “Then we shall be a stain,” says {O}.\n\n“And what do YOU say?” they both shout at him.\n\n“If one of us were to stop breathing,” says {O}, “the others would have nine hours more.” He raises his hands. “I am not suggesting it. I only noticed it.”",
+      "choices": [
+       {
+        "id": "three_1",
+        "label": "“ALL of you stop breathing. For ten seconds. Please.”",
+        "passText": "It really is quiet. You can hear water running. You can hear that it’s running away downwards, to the left, somewhere behind the potatoes. Where water can get out, something else can get out as well. “Hm,” says {O}. From him that’s applause.",
+        "bond": 8,
+        "nextScene": "turnip",
+        "keep": [
+         "water"
+        ]
+       },
+       {
+        "id": "three_2",
+        "label": "“You noticed it, and you told us. Somebody who meant it wouldn’t have told us.”",
+        "passText": "{O} turns his head. In the dark you can only feel that he’s looking at you. “That is correct,” he says after a while. He sounds surprised. {J} moves a little so that he isn’t sitting on him any more.",
+        "bond": 8,
+        "nextScene": "turnip",
+        "keep": [
+         "defended"
+        ]
+       },
+       {
+        "id": "three_3",
+        "label": "Bang the turnip on the floor. “Whoever’s holding the turnip talks. Nobody else.”",
+        "passText": "It works at once. They’re so astonished that they queue up for it.",
+        "bond": 7,
+        "nextScene": "turnip",
+        "keep": [
+         "turniprule"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "turnip",
+      "prompt": "By night-time you’ve run out of things to shout. The turnip goes round. The rule is: whoever bites into it has to say something true.\n\n{J} bites. “I’d like to write a book,” he says, chewing. “One where they all get home at the end. Even the stupid ones.”\n\n{O} bites off a very small, very neat piece. “I would like to have enough time,” he says.\n\nTsunade doesn’t bite. She rolls the turnip backwards and forwards. “I’d like to win,” she says. “Just once. Not money. Once, when it matters.”\n\nNow you’ve got it.",
+      "choices": [
+       {
+        "id": "turnip_1",
+        "label": "“I’m scared.”",
+        "passText": "It’s quiet. Then somebody’s shoulder pushes against yours from the left, and somebody’s from the right. “Me too,” says {J}. “Since the steps,” says Tsunade. “It is a sensible reaction,” says {O}, and moves up as well.",
+        "bond": 9,
+        "nextScene": "plan",
+        "keep": [
+         "scared"
+        ]
+       },
+       {
+        "id": "turnip_2",
+        "label": "“I’d like the four of us to still be quarrelling in thirty years.”",
+        "passText": "“Granted,” says Tsunade straight away. “That’s the easiest thing in the world,” says {J}. {O} says nothing at all. But he passes you the turnip a second time, and it isn’t your turn.",
+        "bond": 9,
+        "nextScene": "plan",
+        "keep": [
+         "thirtyyears"
+        ]
+       },
+       {
+        "id": "turnip_3",
+        "label": "“This turnip’s horrible.”",
+        "passText": "“That’s TRUE,” says {J}. They laugh until the candle nearly goes out. Later, when you can’t sleep, you think that you’ve probably never heard {O} laugh before. It sounds like somebody opening a drawer that’s been stuck.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "horrible"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plan",
+      "prompt": "It’s getting harder to breathe. {J} has stopped making jokes.\n\nBehind the potatoes there’s a gap, as wide as an arm. Above it lies the whole hill. Tsunade has spread her fingers out against the stones. Her hand’s shaking.\n\n“There’s a place where I could,” she says. “If I hit only the one stone. If I hit two, that’s it.” She doesn’t look at anybody. “I LOSE, you know. Every time.”",
+      "choices": [
+       {
+        "id": "plan_1",
+        "label": "“This isn’t a bet. There’s a bell on the other side.”",
+        "passText": "She shuts her eyes. She breathes out. “Whoever is standing next to it,” she says. You hear one single stone jump out of the wall, like a cork.\n\nThe hill thinks about it. It stays where it is.",
+        "bond": 11,
+        "nextScene": "up",
+        "keep": [
+         "bellstone"
+        ]
+       },
+       {
+        "id": "plan_2",
+        "label": "Work out together which stone it is.",
+        "passText": "{O} knows where the weight lies. {J} props up the corner with everything he’s got, including his head. You put her finger on the right spot. They’re all three better at it than they are at talking.",
+        "bond": 9,
+        "nextScene": "up",
+        "keep": [
+         "together"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 20
+        },
+        "failText": "It’s the stone next to it. The hill sinks by the width of a hand, and it takes the potatoes with it. You’re lying on top of one another in what’s left. “Wrong one,” says {O}. “But now I know which is the right one.”",
+        "failScene": "squeezed"
+       },
+       {
+        "id": "plan_3",
+        "label": "“Then I’ll bet on you. Ten ryō.”",
+        "passText": "“You haven’t GOT ten ryō,” she says. “I’ve got them.” She’s nearly laughing. That’s when she hits it. She hadn’t even noticed that her hand was steady.",
+        "bond": 9,
+        "nextScene": "up",
+        "keep": [
+         "betonher"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "squeezed",
+      "prompt": "There’s room for three. You’re four. Everybody’s got somebody’s elbow in the ribs.\n\nThe candle goes out. Nobody says anything about nine hours.",
+      "choices": [
+       {
+        "id": "squeezed_1",
+        "label": "Knock on the stone, three times. “Here. This one.”",
+        "passText": "She hits it with her knuckle, no harder than you’d knock at a neighbour’s door. And the neighbour opens.",
+        "bond": 8,
+        "nextScene": "up",
+        "keep": [
+         "knock"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "up",
+      "prompt": "Air! It smells of cow. That’s because there’s a cow looking down through the hole. She’s chewing, and she isn’t surprised.\n\nYou pull each other out, one after the other. Then you’re all lying in the wet grass, and the sky’s enormous. {J} is kissing the cow. {O} has got a snail on his forehead, and he’s left it there.",
+      "choices": [
+       {
+        "id": "up_1",
+        "label": "Cut what’s left of the turnip into four.",
+        "passText": "Nobody’s ever divided anything so exactly. You eat it as if it were a wedding cake. “We’ll do that every year,” says Tsunade. “Same day. A turnip.” “It’s a horrible turnip,” says {J}, with tears in his eyes.",
+        "bond": 10,
+        "keep": [
+         "turnipday"
+        ]
+       },
+       {
+        "id": "up_2",
+        "label": "Lie there and listen to them quarrelling over whose fault it was.",
+        "passText": "“Yours.” “Yours.” “It was the hill,” says {O}. You keep your eyes shut. You think that you’ll recognise those three voices anywhere, in any dark, for the rest of your life.",
+        "bond": 9,
+        "keep": [
+         "voices"
+        ]
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_cards",
+      "prompt": "“You can count to thirteen?” asks Tsunade at the door. “Good. Then you’re the fourth.”\n\nIt’s New Year’s Eve in the Senju house, and it smells of oranges. At the low table sits {host}, very straight, with a pack of cards in front of her. {boy}\n\n“We don’t play for money in this house,” says {hostname}. “Not since my husband’s time. We play for forfeits.”\n\nShe deals. You’ve never seen anybody deal so fast.",
+      "choices": [
+       {
+        "id": "cards_1",
+        "label": "“What was it like in your husband’s time?”",
+        "passText": "“{oldman} used to own the forest on the south bank,” she says. “All of it. Then he played against a ferryman.” She puts her cards in order. “He came home and said: ‘Darling, it’s a very nice ferryman.’”",
+        "bond": 7,
+        "nextScene": "round",
+        "keep": [
+         "forest"
+        ],
+        "if": "mito"
+       },
+       {
+        "id": "cards_2",
+        "label": "Pick up your cards.",
+        "passText": "You’ve got a really good hand. So has Tsunade. You can tell by the way she’s trying to look as if she hadn’t. You’ve never seen anybody try so hard.",
+        "bond": 5,
+        "nextScene": "round"
+       },
+       {
+        "id": "cards_3",
+        "label": "Look at the hands, not at the cards.",
+        "passText": "A sleeve moves. It’s only a breath of air. And then there’s a card in it that wasn’t there before, or one isn’t there any more. {hostname} notices that you’ve noticed. She raises one eyebrow.",
+        "bond": 7,
+        "nextScene": "round",
+        "keep": [
+         "sleeve"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "round",
+      "prompt": "First round. Tsunade loses. She’s got to stand on one leg until midnight.\n\nSecond round. Tsunade loses. She’s got to stand on one leg with an orange on her head and speak in rhyme.\n\n“It’s perfectly fine,” she says. “The luck will be mine.” She’s radiant. {laugh}\n\nThird round. {hostname} lays an ace on the table. You’ve got the same ace in your hand.",
+      "choices": [
+       {
+        "id": "round_1",
+        "label": "Say nothing. Put your ace back in your sleeve.",
+        "passText": "{hostname} plays on without batting an eyelid. But in the next round you’ve got four aces. You didn’t do that.",
+        "bond": 8,
+        "nextScene": "kitchen",
+        "keep": [
+         "accomplice"
+        ]
+       },
+       {
+        "id": "round_2",
+        "label": "“That’s funny. I’ve got that one too.”",
+        "passText": "It gets very quiet. “GRANDMOTHER?” says Tsunade on one leg. “GRANDMOTHER!!” The orange falls off. {hostname} folds her hands. “It took you fifteen years,” she says. “Your guest needed a quarter of an hour.”",
+        "bond": 8,
+        "nextScene": "kitchen",
+        "keep": [
+         "exposed"
+        ],
+        "if": "mito"
+       },
+       {
+        "id": "round_3",
+        "label": "Cheat as well.",
+        "passText": "You’re not at all good at it. A card falls into the tea. {hostname} fishes it out with two fingers, dries it on her sleeve, and gives it back to you. “Elbow lower,” she murmurs.",
+        "bond": 8,
+        "nextScene": "kitchen",
+        "keep": [
+         "elbow"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "kitchen",
+      "prompt": "You’re helping {hostname} to carry the bowls into the kitchen. She shuts the door.\n\n“I taught her to play when she was four,” she says. “She lost, and she laughed. I thought: good. Somebody who can laugh when she loses can’t be broken.” She turns an orange round in her hand. “I don’t know any more if that was right. She doesn’t know what losing IS yet.”",
+      "choices": [
+       {
+        "id": "kitchen_1",
+        "label": "“Show me how you do it. In case she needs somebody who can cheat for her.”",
+        "passText": "She looks at you for a long time. Then she shows you: three fingers, a breath, the elbow low. By eleven o’clock you can make an orange disappear. She has to laugh. It makes her look about twenty.",
+        "bond": 10,
+        "nextScene": "necklace",
+        "keep": [
+         "palmed"
+        ]
+       },
+       {
+        "id": "kitchen_2",
+        "label": "“She doesn’t laugh because she loses. She laughs because somebody’s playing with her.”",
+        "passText": "The orange stops turning. “Hm,” says {hostname}. She wipes something out of the corner of her eye. It’ll have been the orange.",
+        "bond": 10,
+        "nextScene": "necklace",
+        "keep": [
+         "playedwith"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "necklace",
+      "prompt": "At half past eleven {hostname} puts a small box on the table. There’s a cord in it with a green stone on it. It’s glowing a little, like a leaf with the sun behind it.\n\n“That was his,” she says. “He wore it every time he lost. That’s to say: always.” She puts it round Tsunade’s neck. “He only ever won one bet with it on. He’d bet that I’d laugh before the candle burned down. I’d made up my mind to hate him. He sat there for an hour, and he was so NERVOUS. And then he said something to my mother, very politely, and leaned on a door that wasn’t shut.”\n\nTsunade’s holding the stone in her fist. She isn’t saying anything in rhyme any more.",
+      "choices": [
+       {
+        "id": "necklace_1",
+        "label": "“What did he say as he fell?”",
+        "passText": "“‘Pleased to meet you,’” says {hostname}. “From the pond.” You all have to hold on to the table.",
+        "bond": 8,
+        "nextScene": "roof",
+        "keep": [
+         "pond"
+        ]
+       },
+       {
+        "id": "necklace_2",
+        "label": "“So it brings luck after all.”",
+        "passText": "“No,” says {hostname}. “It only makes the person who’s wearing it worth sitting opposite.” Tsunade looks at you, very quickly, and then at the oranges.",
+        "bond": 8,
+        "nextScene": "roof",
+        "keep": [
+         "opposite"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "roof",
+      "prompt": "A few minutes to midnight. You’re sitting on the roof with her. {below} The whole village is holding its breath.\n\n“I want to bet something,” says Tsunade. The stone’s shining through her fingers. “I bet that next year will be good.”\n\nThen she claps her hand over her mouth. “Damn,” she says from behind it.",
+      "choices": [
+       {
+        "id": "roof_1",
+        "label": "“I’ll take the other side. I bet it’ll be terrible. Then one of us is bound to be right.”",
+        "passText": "“That isn’t how it works,” she says. But she shakes on it. Her hand’s warm and sticky with orange. Then the sky explodes, red and green and gold, and she shouts something that you can’t hear.",
+        "bond": 9,
+        "keep": [
+         "otherside"
+        ]
+       },
+       {
+        "id": "roof_2",
+        "label": "Put your hand down next to hers.",
+        "passText": "She looks at your hand. She doesn’t look away.",
+        "bond": 8,
+        "nextScene": "hand",
+        "keep": [
+         "handroof"
+        ],
+        "if": "date"
+       },
+       {
+        "id": "roof_3",
+        "label": "“It doesn’t count. You weren’t wearing your lucky socks.”",
+        "passText": "“He’s STILL got them,” says Tsunade darkly. Then the sky explodes, and you both shout, the way everybody shouts, like children.",
+        "bond": 7,
+        "keep": [
+         "socks"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "prompt": "The first rocket goes up. In the green light she looks as if she were made of the same stuff as the stone.\n\n“You know what I’m like with bets,” she says. “I wouldn’t bet on me.”\n\n{heart}",
+      "choices": [
+       {
+        "id": "hand_1",
+        "label": "Kiss her.",
+        "passText": "She tastes of orange. It’s quite a short kiss, because she’s got to laugh, and then it’s a longer one. Down in the yard somebody calls that it’s midnight. It’s been midnight for some time.\n\n“That doesn’t mean anything,” says Tsunade afterwards. She’s holding on to your sleeve. “I mean. It means what it means.”",
+        "bond": 10,
+        "keep": [
+         "kissed"
+        ],
+        "if": "reciprocal"
+       },
+       {
+        "id": "hand_2",
+        "label": "“I would.”",
+        "passText": "“Then you’re stupid,” she says, quite tenderly. You sit there until the last rocket. She’s laid her head on your shoulder, with the full weight of it, like somebody putting down a bag.",
+        "bond": 9,
+        "keep": [
+         "wouldbet"
+        ]
+       },
+       {
+        "id": "hand_3",
+        "label": "Squeeze her hand and let it go.",
+        "passText": "“Happy New Year,” she says. “Happy New Year,” you say. It’s all right like that. It’s even rather good.",
+        "bond": 6
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_tent",
+      "prompt": "The war has a tent for everything. Tent One is for officers. Tent Two is for people who’ll be able to fight again. Tent Three is for people who won’t.\n\nTent Four has no lamp.\n\n“Forty men,” says Tsunade. She’s standing in front of the commander in an apron that used to be white. She’s got mud up to her knees. “They’re breathing. And you’ve had the DOOR sewn up!”\n\n“It’s a poison from Suna,” says Commander Sagara. He isn’t a cruel man. He hasn’t slept since autumn. {auth} “Nobody’s ever survived it. And you want me to put a medic in every squad. That’s one fighter fewer in every squad.”\n\nShe looks round. She sees you. You know that look.\n\n“I bet you,” says Tsunade.",
+      "choices": [
+       {
+        "id": "tent_1",
+        "label": "Hold her mouth shut.",
+        "passText": "“MMF BMMF,” she says. The commander waits politely. In the end she bites you. “Forty men,” she says. “If more than half of them WALK out of that tent on Sunday, every squad gets a medic.”",
+        "bond": 6,
+        "nextScene": "lamp",
+        "keep": [
+         "mouth"
+        ]
+       },
+       {
+        "id": "tent_2",
+        "label": "“What are the stakes?”",
+        "passText": "“If more than half of them walk out of there on Sunday, every squad gets a medic,” she says. “If not, I’ll keep my mouth shut until the war’s over.” The commander gives her his hand so quickly that it’s almost rude. Everybody knows how she bets.",
+        "bond": 7,
+        "nextScene": "lamp",
+        "keep": [
+         "stakes"
+        ]
+       },
+       {
+        "id": "tent_3",
+        "label": "Go past them both and cut the tent open.",
+        "passText": "The smell comes out first. Then a voice. “Is it morning?” it asks. The commander has gone grey. “Sunday,” says Tsunade behind you, very quietly. “More than half. On their own two feet. Agreed?”",
+        "bond": 9,
+        "nextScene": "lamp",
+        "keep": [
+         "cutopen"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lamp",
+      "prompt": "Forty men, and all of them have blue lips. She goes from one to the next. She lays her hand on each of them, and it glows green, and when she’s got to the end of the row, the first one is blue again.\n\nIt’s the first night. She’s got a pot on the fire with something brown in it. “That could be the antidote,” says Tsunade. “Or it could be soup. Somebody would have to try it who’s had a bit of the poison.”\n\nShe’s already got the needle in her hand. She’s pointing it at her own arm.",
+      "choices": [
+       {
+        "id": "lamp_1",
+        "label": "Take the needle away from her. Do it yourself.",
+        "passText": "It goes up your arm like ice. Your lips go numb. She pours the brown stuff into you and doesn’t take her eyes off you for a second, and she’s cursing you the whole time, in a whisper, with every word she knows. After an hour you can feel your nose again.\n\n“It isn’t soup,” you say. She’s holding your face with both hands. “Never do that again,” says Tsunade. “NEVER. Did it need more salt?”",
+        "bond": 12,
+        "nextScene": "night",
+        "keep": [
+         "needle"
+        ]
+       },
+       {
+        "id": "lamp_2",
+        "label": "“Ask the one who’s been lying here longest. Why’s HE still alive?”",
+        "passText": "His name’s Hachi. He’s a carter, and he’s got ears like two saucepan lids. “I don’t like the water here,” he says. “I only drink vinegar.” Tsunade looks at him. She looks at the pot. Then she kisses him on the forehead and runs to the kitchen tent.",
+        "bond": 11,
+        "nextScene": "night",
+        "keep": [
+         "vinegar"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 20
+        },
+        "failText": "Thirty-nine of them don’t know. The fortieth, a carter with ears like saucepan lids, wants to tell you something about vinegar, but it sounds so silly that you don’t pass it on. She finds it out herself, towards morning, with a needle in her arm and blue lips."
+       },
+       {
+        "id": "lamp_3",
+        "label": "Hold her other hand while she does it.",
+        "passText": "She squeezes so hard that you see stars. The blue creeps over her lips. She drinks. You both wait. “If I die,” she says with chattering teeth, “you’ll get the ten ryō back.” “I don’t want them,” you say. The blue’s going away.",
+        "bond": 10,
+        "nextScene": "night",
+        "keep": [
+         "heldhand"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "night",
+      "prompt": "Third night. She’s asleep standing up, with her forehead against the tent pole and both hands still glowing.\n\nNineteen can sit. Two can stand. Then the flap opens. There are two men outside with stretchers and orders. Tent Four is wanted. New ones are coming.\n\n“They say that anyone who can’t sit up is to go behind the kitchen,” says the older one. He doesn’t look at you.\n\nBehind the kitchen there’s no tent. Behind the kitchen there are spades.",
+      "choices": [
+       {
+        "id": "night_1",
+        "label": "Sit them ALL up. Now. Quietly.",
+        "passText": "You prop them against each other, back to back, with blankets, boxes and a broom. Forty men are sitting up in the dark. One of them’s snoring. “Well, that’s everybody sitting,” says the older one hoarsely. He leaves you both stretchers, for firewood.",
+        "bond": 10,
+        "nextScene": "sunday",
+        "keep": [
+         "propped"
+        ]
+       },
+       {
+        "id": "night_2",
+        "label": "Stand in the entrance.",
+        "passText": "You don’t say anything. You’re not particularly big. They could just push past you. The older one puts down his end of the stretcher. “My brother’s in Tent Four,” he says. “I wasn’t allowed to say.” “Second from the left,” you say. “He’s got a spoon in his hand.”",
+        "bond": 10,
+        "nextScene": "sunday",
+        "keep": [
+         "entrance"
+        ]
+       },
+       {
+        "id": "night_3",
+        "label": "Wake her.",
+        "passText": "“Behind the KITCHEN?” says Tsunade. She doesn’t hit anybody. She picks up the older one with one hand, very gently, and lays him down in the empty place next to Hachi, and covers him up. “Now you’re a patient,” she says. “How do you like it?”",
+        "bond": 8,
+        "nextScene": "sunday",
+        "keep": [
+         "wokeher"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "sunday",
+      "prompt": "It’s Sunday. The whole camp’s standing there. The commander has got his watch in his hand. Somebody is selling pancakes.\n\nMore than half: that’s twenty-one.\n\nThey come out. The first one’s got a spoon in his hand. The second’s leaning on the third, and the commander opens his mouth, and shuts it again. Fourteen. Seventeen. Nineteen. Twenty.\n\nThen nobody else comes.\n\nYou’re standing at the back of the tent. Beside you, Hachi the carter’s sitting on the edge of his bed. His legs are two sticks. “I could,” he says. “I think I could.”",
+      "choices": [
+       {
+        "id": "sunday_1",
+        "label": "Get into his bed, pull his coat on, and walk out yourself as number twenty-one.",
+        "passText": "You’ve got as far as the light when a hand turns you round by the shoulder and pushes you back into the tent. She’s seen the ears. They weren’t there. “No,” says Tsunade. She’s got tears in her eyes, and she’s nearly laughing. “If I win like that, I’ll have lost for the first time.”",
+        "bond": 9,
+        "nextScene": "step",
+        "keep": [
+         "impostor"
+        ]
+       },
+       {
+        "id": "sunday_2",
+        "label": "Let him try. Walk beside him, and don’t touch him.",
+        "passText": "He walks. It takes as long as a whole winter. He’s got his tongue between his teeth. The pancake woman’s crying into her batter.",
+        "bond": 10,
+        "nextScene": "step",
+        "keep": [
+         "letwalk"
+        ]
+       },
+       {
+        "id": "sunday_3",
+        "label": "“You don’t have to do that, Hachi.”",
+        "passText": "“Don’t have to, no,” says Hachi. He stands up. “But she’s been calling me by my name for three days. Nobody does that. They always say ‘the one with the ears’.”",
+        "bond": 10,
+        "nextScene": "step",
+        "keep": [
+         "hachiname"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "step",
+      "prompt": "One more step to the line that the commander has scratched in the mud. Hachi’s standing there and swaying.\n\nYou can see Tsunade’s face. She’s moving her lips. She isn’t counting. She’s saying his name.\n\nHe lifts his foot.\n\nHe falls. He’s lying there with his arm stretched out, and his fingers are a hand’s breadth from the line. It’s so quiet that you can hear the pancakes burning.\n\n“Twenty,” says the commander at last. He says it quite gently. “You’ve lost.”",
+      "choices": [
+       {
+        "id": "step_1",
+        "label": "“Count the ones he says are dead who are eating pancakes!”",
+        "passText": "Nobody laughs. Then a big man with a spoon starts, and then all twenty of them. The commander looks at them, one after another, the way you look at letters you didn’t expect to get any more.",
+        "bond": 9,
+        "nextScene": "squads",
+        "keep": [
+         "pancakes"
+        ]
+       },
+       {
+        "id": "step_2",
+        "label": "Go and lie down in the mud next to Hachi. Stretch out your arm too.",
+        "passText": "Now there are two of you who haven’t made it. Then somebody lies down on the other side. And then another one. In the end half the camp’s lying in the mud in front of a line. “What’s this supposed to be?” asks the commander. “It’s where we’re standing, sir,” says Hachi.",
+        "bond": 12,
+        "nextScene": "squads",
+        "keep": [
+         "mudline"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "squads",
+      "prompt": "Tsunade keeps her word. She says nothing. She packs her bag without a word, and you’ve never heard anything so loud.\n\nShe’s lost again. By one step.\n\nIn the morning somebody’s standing outside. It’s the big man with the spoon. “Third Squad’s moving out,” he says, and turns his cap in his hands. “We’ve … well. We’ve stolen a medic. From the kitchen tent. She came along of her own free will. We wanted to ask whether that’s all right.”\n\nBehind him stands Fourth Squad. Then the Seventh. The queue goes round the corner.\n\nAt the very end is the commander. “I haven’t seen anything,” says Sagara. “I’m asleep.”",
+      "choices": [
+       {
+        "id": "squads_1",
+        "label": "“She isn’t allowed to say anything. I’ll say it for her: YES!”",
+        "passText": "She nods so hard that her pigtails hit you in the face. In the evening she sits down next to you, and holds up a slip of paper. On it is written: BEST BET I EVER LOST. Then she falls asleep against your arm, in the middle of the war, with her boots on.",
+        "bond": 11,
+        "keep": [
+         "saidyes"
+        ]
+       },
+       {
+        "id": "squads_2",
+        "label": "Hold her bag. Wait until she’s finished crying.",
+        "passText": "She cries the way she does everything else. They can hear it in Tent One. When she’s finished, she shows each squad how to stop bleeding: here, with two fingers, and don’t look away. “Don’t EVER look away,” says Tsunade. “They look at you to find out how bad it is.”",
+        "bond": 11,
+        "keep": [
+         "dontlookaway"
+        ]
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_nose",
+      "prompt": "“How old are you?” asks Tsunade.\n\n“Eleven,” says Nawaki. “TWELVE,” says Tsunade. “Twelve!” says Nawaki.\n\nHe won’t really be twelve until spring. But his squad’s leaving for the front tomorrow at sunrise, and so she’s decided that he’s twelve tonight. When Tsunade decides something, even birthdays keep out of the way.\n\nHe’s allowed one wish. He’s wished for his cake on top of his grandfather’s nose.\n\nSo the three of you are standing in the dark at the foot of the Hokage Rock. You’ve got a rope. She’s got her brother by the collar. The cake’s got four layers.",
+      "choices": [
+       {
+        "id": "nose_1",
+        "label": "“I’ll carry the cake.”",
+        "passText": "You tie it on your back in a hatbox. After ten metres there’s cream running down your neck. “How’s the cake?” he calls down. “Cold,” you say.",
+        "bond": 7,
+        "nextScene": "climb",
+        "keep": [
+         "cake"
+        ]
+       },
+       {
+        "id": "nose_2",
+        "label": "“Nawaki goes first. It’s his mountain.”",
+        "passText": "He grows by a hand’s breadth. “It isn’t yet,” he says with great dignity. “But I’m working on it.” Then he climbs up the First Hokage’s chin like a squirrel.",
+        "bond": 8,
+        "nextScene": "climb",
+        "keep": [
+         "first"
+        ]
+       },
+       {
+        "id": "nose_3",
+        "label": "“Has anybody asked the Hokage?”",
+        "passText": "{hatjoke}",
+        "bond": 6,
+        "nextScene": "climb"
+       }
+      ],
+      "needs": "nawaki"
+     },
+     {
+      "id": "climb",
+      "prompt": "Halfway up there’s a ledge. It’s the First’s lower lip. You sit down to get your breath back.\n\n“Sensei says I rush into things,” says Nawaki with his legs dangling. “He says I run first and look afterwards.” He thinks about it. “But if you look first, somebody else has always got there.”\n\nTsunade wants to say something. You can see it. She swallows it, and looks at you for help.",
+      "choices": [
+       {
+        "id": "climb_1",
+        "label": "“Then look WHILE you’re running. It’s harder, but you can do it.”",
+        "passText": "He tries it out straight away, on a ledge as wide as a tray, two hundred feet up. You and Tsunade each grab a leg.",
+        "bond": 8,
+        "nextScene": "slip",
+        "keep": [
+         "lookrunning"
+        ]
+       },
+       {
+        "id": "climb_2",
+        "label": "“Who’s supposed to laugh at your jokes if you’re always in front?”",
+        "passText": "He hasn’t looked at it like that before. “You could run faster,” he suggests.",
+        "bond": 8,
+        "nextScene": "slip",
+        "keep": [
+         "faster"
+        ]
+       },
+       {
+        "id": "climb_3",
+        "label": "“And your sister? Where’s she when you run?”",
+        "passText": "“Behind me,” he says, as if it were the most obvious thing in the world. “She’s always behind me.” She’s suddenly got something to do with the rope.",
+        "bond": 9,
+        "nextScene": "slip",
+        "keep": [
+         "behindme"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "slip",
+      "prompt": "Then a stone breaks away.\n\nThere isn’t even time for a shout. He was there, and now he isn’t there, and the rope’s running through your hands.",
+      "choices": [
+       {
+        "id": "slip_1",
+        "label": "Hold on!",
+        "passText": "It burns. You hold on. Down below somebody’s swinging to and fro in front of the First’s chin. “I’M ALL RIGHT!” he calls. “I CAN SEE RIGHT UP HIS NOSE!” She’s got her arms round you from behind, and the rope, and she’s breathing as if she’d run ten miles.",
+        "bond": 10,
+        "nextScene": "nose",
+        "keep": [
+         "heldrope"
+        ],
+        "check": {
+         "stat": "strength",
+         "dc": 20
+        },
+        "failText": "It pulls you off your feet and across the lip. Then a hand comes down on the rope behind you, and it stops, as if somebody had nailed it down. She pulls you both up. She doesn’t say a word. She holds him so tightly that he squeaks."
+       },
+       {
+        "id": "slip_2",
+        "label": "Jump after him!",
+        "passText": "You’ve got him round the waist, and then the rope’s got both of you. You turn round slowly in the wind, nose to nose. He’s laughing. You can feel his heart through his jacket, like a bird’s. “You didn’t look first either,” says Nawaki.",
+        "bond": 11,
+        "nextScene": "nose",
+        "keep": [
+         "jumped"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "nose",
+      "prompt": "The First’s nose is broader than you’d think. The three of you fit on it, and so does the cake. It’s got a dent in it now that’s the shape of your shoulder.\n\nDown there lies the village with all its lamps.\n\nHe stands up. He puts his hands to his mouth. “I’M GOING TO BE HOKAGE!” he shouts. “DO YOU HEAR ME? EVERY SINGLE ONE OF YOU! I’LL PROTECT YOU!”\n\nA long way below a window opens. “AND I’M GOING TO BE AT WORK AT FIVE!” somebody bellows back.\n\nHe’s beaming. He turns round to her. “Bet?” asks Nawaki. “Bet that I’ll be Hokage? What’ll you put on it?”",
+      "choices": [
+       {
+        "id": "nose_1",
+        "label": "Look at Tsunade. Say nothing.",
+        "passText": "“No,” she says. It comes much too quickly. “I don’t bet on you. Not on you.” “Why not?” “Because I always LOSE, you idiot!” He doesn’t understand. He pats her on the arm to cheer her up. “You’ve just got to do it more often,” he says.",
+        "bond": 9,
+        "nextScene": "stone",
+        "keep": [
+         "nobet"
+        ]
+       },
+       {
+        "id": "nose_2",
+        "label": "“Go on. Bet on him. If anybody’s worth it, he is.”",
+        "passText": "She looks at you. She looks at him. She’s got cream on her chin. “Everything,” says Tsunade hoarsely. “I bet everything I’ve got.” “DONE!” shouts Nawaki, and shakes her hand up and down like a pump handle.",
+        "bond": 10,
+        "nextScene": "stone",
+        "keep": [
+         "madebet"
+        ]
+       },
+       {
+        "id": "nose_3",
+        "label": "“I’ll bet you. Ten ryō.”",
+        "passText": "“She’s GOT your ten ryō,” he says. “Everybody knows that.” But he shakes on it. He’s got a very small hand, with a lot of plasters on it. “Then I’ll get them from her,” he says. “When I’m Hokage. By decree.”",
+        "bond": 10,
+        "nextScene": "stone",
+        "keep": [
+         "betnawaki"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stone",
+      "prompt": "She’s taken the necklace off. She’s holding it in her hand and doesn’t know how to begin.\n\n“That was his,” she says at last, and knocks on the nose. “He wanted the same as you. {story}”\n\nShe puts it round his neck. It’s much too long. The stone hangs down as far as his belt.\n\n“Twelve,” she says, and kisses him on the forehead, quickly, before he can defend himself. He wipes it off. Then he puts his hand on the place.",
+      "choices": [
+       {
+        "id": "stone_1",
+        "label": "Tie a knot in the cord, so that it fits him.",
+        "passText": "“You can undo it when you’re bigger,” you say. “In spring,” says Nawaki. He keeps looking down at himself the whole way home, and he runs into two walls. He only looks where he’s going when you’re not looking.",
+        "bond": 10,
+        "keep": [
+         "knot"
+        ]
+       },
+       {
+        "id": "stone_2",
+        "label": "“And now blow the candles out.”",
+        "passText": "He takes such a deep breath that one of them goes out in fright. “One’s still burning,” says Tsunade. “That’s for next year,” he says. He leaves it on the nose. When you’re all down at the bottom again you can still see it, tiny, high up in the dark. It burns nearly until morning.",
+        "bond": 10,
+        "keep": [
+         "candleleft"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "story_empty",
+      "prompt": "The table’s laid for three. There’s a cake on it with four layers. Nobody’s cut it.\n\n“He’d be going to the front tomorrow,” says Tsunade. “His whole year’s going. I made it all the same. My hands just did it.” She’s turning the green stone round in her fingers. “I wanted to give it to him when he was twelve. He was always going on about the Hokage. He’d have shouted the whole street awake.”",
+      "choices": [
+       {
+        "id": "empty_1",
+        "label": "Go outside. Shout for him.",
+        "passText": "“HE’D HAVE BEEN HOKAGE!” you shout into the night. A window opens. “WE KNOW!” somebody shouts back. Then another window. “THE BEST ONE!” She comes out to stand next to you in her slippers. In a little while the whole street’s shouting.",
+        "bond": 11,
+        "nextScene": "slice",
+        "keep": [
+         "shouted"
+        ]
+       },
+       {
+        "id": "empty_2",
+        "label": "Cut the cake into three.",
+        "passText": "You eat yours. She eats hers. The third piece stands there. After midnight she eats that as well, very slowly, with her eyes shut, down to the last crumb. “He’d have come back for it,” she says.",
+        "bond": 9,
+        "nextScene": "slice",
+        "keep": [
+         "thirdpiece"
+        ]
+       }
+      ],
+      "entry": "!nawaki"
+     },
+     {
+      "id": "slice",
+      "prompt": "“I never bet on him,” she says much later. “I thought, if I bet on him, I’ll lose him.” She hangs the necklace round her own neck again. It looks heavy. “So that wasn’t it.”",
+      "choices": [
+       {
+        "id": "slice_1",
+        "label": "“It never was.”",
+        "passText": "She nods. She doesn’t believe you yet. But she washes up all three plates, and she hums a bit while she’s doing it.",
+        "bond": 9
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_win",
+      "prompt": "It’s the same barrel. It’s got new hoops. It’s the same cup, and nearly the same people.\n\n“Odd!” says Tsunade. It’s odd.\n\nYou’re not surprised at first. Then somebody whispers, “That’s the fourth time.”\n\nIt’s raining a little. She’s got a small heap of coins in front of her. She’s looking at it as though it were an animal that’s sat down on her lap. She’s never had one before.",
+      "choices": [
+       {
+        "id": "win_1",
+        "label": "“You’re WINNING!”",
+        "passText": "“I’m winning,” she says. She laughs. It’s a funny kind of laugh, with too much air in it. “Even,” she says. It’s even. Nobody claps.",
+        "bond": 6,
+        "nextScene": "streak",
+        "keep": [
+         "cheered"
+        ]
+       },
+       {
+        "id": "win_2",
+        "label": "Look at the dice.",
+        "passText": "They’re good dice. They’re perfectly honest. You turn them this way and that and wish that one of them would knock.",
+        "bond": 7,
+        "nextScene": "streak",
+        "keep": [
+         "honestdice"
+        ]
+       },
+       {
+        "id": "win_3",
+        "label": "Put your hand on the cup. “Let’s go and eat something.”",
+        "passText": "“One more,” she says. She isn’t saying it like somebody who wants to win. She’s saying it like somebody who’s waiting for a noise to stop.",
+        "bond": 8,
+        "nextScene": "streak",
+        "keep": [
+         "cuphand"
+        ]
+       }
+      ],
+      "needs": "!lives"
+     },
+     {
+      "id": "streak",
+      "prompt": "Seven times. Eight. She’s stopped choosing. She says whatever comes into her head, and that’s what the dice do.\n\nThe people have moved back from the barrel. Somebody has put the money he’s lost on the ground, and doesn’t want it back.\n\n“This isn’t how it goes,” says Tsunade in a low voice. “I LOSE. That’s how it goes. I lose with the dice, and the rest stays all right.” She looks up at you. Her face is quite white. “Make it stop.”",
+      "choices": [
+       {
+        "id": "streak_1",
+        "label": "Swap the dice. The way her grandmother does it, elbow low.",
+        "passText": "You put in two that can only fall on odd. “Even,” she says. One of them breaks in two on the wood. A one and a half-buried three. Even. You’ve never seen anything like it. You never want to see it again.",
+        "bond": 9,
+        "nextScene": "ten",
+        "keep": [
+         "swapdice"
+        ],
+        "if": "palmed"
+       },
+       {
+        "id": "streak_2",
+        "label": "“Then bet on something that you don’t want.”",
+        "passText": "She thinks. “I bet that it’s going to stop raining,” she says. It stops raining. A drop falls from the gutter. Then nothing. All the people have got their heads tipped back, and one of them makes a sign against evil.",
+        "bond": 9,
+        "nextScene": "ten",
+        "keep": [
+         "stoprain"
+        ]
+       },
+       {
+        "id": "streak_3",
+        "label": "Kick the barrel over.",
+        "passText": "It rolls all the way across the yard. The dice hop after it over the stones, a long way, right up to the wall. Everybody goes to look. Nobody wants to say it. They’ve fallen the way she said.",
+        "bond": 9,
+        "nextScene": "ten",
+        "keep": [
+         "kickbarrel"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ten",
+      "prompt": "Ten.\n\n“Who?” says Tsunade.\n\nShe’s got up. She’s counting on her fingers. {counting} Her voice is getting higher and higher. “{J}’s in the kitchen eating my lunch. You’re here. You’re HERE. So who …”\n\nShe’s got one finger left.\n\nShe looks at it.\n\nSomebody’s standing at the corner. It’s the corner you came round, that time.",
+      "choices": [
+       {
+        "id": "ten_1",
+        "label": "Stand in front of her, so that she can’t see it.",
+        "passText": "She’s taller than you’re making yourself. She looks over your shoulder. You can feel through your back how she stops breathing.",
+        "bond": 10,
+        "nextScene": "corner",
+        "keep": [
+         "infront"
+        ]
+       },
+       {
+        "id": "ten_2",
+        "label": "Hold that finger.",
+        "passText": "You close your whole hand round it. It’s ice cold. You go on holding it while you both turn round.",
+        "bond": 11,
+        "nextScene": "corner",
+        "keep": [
+         "finger"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "corner",
+      "prompt": "{bringer}\n\nNobody asks anything. The coins are lying about on the ground, a great many of them. She’s won everything that was there.\n\n{words}\n\nIn his open hand is a necklace with a green stone. {knotline}",
+      "choices": [
+       {
+        "id": "corner_1",
+        "label": "“Did somebody look after him? Was he alone?”",
+        "passText": "{alone}",
+        "bond": 9,
+        "nextScene": "rain",
+        "keep": [
+         "notalone"
+        ]
+       },
+       {
+        "id": "corner_2",
+        "label": "Take the necklace, so that she doesn’t have to do it.",
+        "passText": "It’s warm. That’s only from the hand that carried it here. But for a moment you believe something else, and you can see that she’s believing it as well.",
+        "bond": 9,
+        "nextScene": "rain",
+        "keep": [
+         "tookstone"
+        ]
+       },
+       {
+        "id": "corner_3",
+        "label": "Look at the hand that’s holding it.",
+        "passText": "{hand}",
+        "bond": 10,
+        "nextScene": "rain",
+        "keep": [
+         "sawhand"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "rain",
+      "prompt": "She doesn’t scream. That’s the worst of it. You’ve known her for so long, and you’ve never known her quiet.\n\nShe walks through the village. You walk behind her. People say hello. She says hello. At home she goes into his room. There’s a box of pebbles in it, and a wooden sword. {roomline}\n\n{bethurt}",
+      "choices": [
+       {
+        "id": "rain_1",
+        "label": "“You haven’t lost him in a bet. A trap killed him. In a war. It wasn’t you.”",
+        "passText": "“I know,” she says. “I KNOW that.” She hits the wall with the flat of her hand, and nothing happens to the wall. Not a crack. You’ve never seen her so careful. Then she slides down it, and then she does scream.",
+        "bond": 11,
+        "nextScene": "night2",
+        "keep": [
+         "notyou"
+        ]
+       },
+       {
+        "id": "rain_2",
+        "label": "Sit down on the floor. Don’t say anything.",
+        "passText": "There’s a sock under the bed. She sees it at the same moment as you do. It’s got a hole in it. She fetches needle and thread. She darns it, very neatly, by the light of the window, and when she’s finished she doesn’t know what to do with it.",
+        "bond": 12,
+        "nextScene": "night2",
+        "keep": [
+         "sock"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "night2",
+      "prompt": "Late at night there’s a knock. There’s nobody there. But eleven people have been here. On the step lies all the money that she won. Every coin. And the hoop from the barrel, broken in two.\n\n“They don’t want it,” she says.\n\n“Nobody wants it.”",
+      "choices": [
+       {
+        "id": "night2_1",
+        "label": "“Let’s throw it into the river.”",
+        "passText": "You stand on the bridge and throw it in, coin by coin. It takes until it gets light. She keeps ten of them back. She looks at them for a long time. “No,” says Tsunade. “Not with these. I’m not paying you with these.” And she throws them after the others.",
+        "bond": 11,
+        "keep": [
+         "river"
+        ]
+       },
+       {
+        "id": "night2_2",
+        "label": "“Buy cake with it. For his whole squad.”",
+        "passText": "There are only two of them left, a girl and a boy, eleven and twelve. They’re sitting in the hospital yard with their feet not touching the ground. The cake has four layers. The girl tells them how he fell into the soup on the first day. The boy laughs. Then you all do.",
+        "bond": 11,
+        "keep": [
+         "squadcake"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "story_letter",
+      "prompt": "“Even!” says Tsunade. It’s odd. She sighs like somebody getting into a warm bath.\n\nIt’s the same barrel, with new hoops. She’s lost seven times already, and she’s in splendid spirits. “If I ever win,” she tells you, “start running.”\n\n{letter}",
+      "choices": [
+       {
+        "id": "letter_1",
+        "label": "“What happens if you win?”",
+        "passText": "She stops smiling. “I don’t know,” she says. “I’ve just got the feeling that somebody’s keeping count.” Then she loses again, and orders two portions of dumplings on your account.",
+        "bond": 8,
+        "keep": [
+         "askedwin"
+        ]
+       },
+       {
+        "id": "letter_2",
+        "label": "Put a coin on her.",
+        "passText": "She loses it with great care. “Thank you,” says Tsunade. It sounds as if you’d paid for something else.",
+        "bond": 8,
+        "keep": [
+         "coinonher"
+        ]
+       }
+      ],
+      "entry": "lives"
+     }
+    ],
+    "8": [
+     {
+      "id": "story_soup",
+      "prompt": "“Excuse me,” says the man next to you at the noodle bar. He’s got long pale hair and very good manners. “Would you do me a favour, and keep my face out of the soup for five minutes?”\n\n“What?”\n\n“Thank you,” he says. Then his eyes roll up, and he falls forwards.\n\nYou catch him by the hair, a finger’s breadth above the noodles. He isn’t breathing. Through the wall next to you, something pale goes out into the street, and it’s straightening its collar.\n\nThat was Dan Katō. He can leave his body. It’s one of the most dangerous techniques in the village. At the moment he’s using it to see whether somebody’s coming.\n\nThe door opens. Tsunade comes in.",
+      "choices": [
+       {
+        "id": "soup_1",
+        "label": "“It isn’t what it looks like.”",
+        "passText": "She looks at you. She looks at the man you’re holding by the hair over a bowl of soup. “It looks as if you’ve drowned Dan Katō in the number four,” she says.",
+        "bond": 7,
+        "nextScene": "dead",
+        "keep": [
+         "number4"
+        ]
+       },
+       {
+        "id": "soup_2",
+        "label": "Hide him under the counter.",
+        "passText": "He’s longer than the counter. His feet stick out at the end. Tsunade sits down, orders, and hangs her wet coat on one of them. It takes her a moment.",
+        "bond": 8,
+        "nextScene": "dead",
+        "keep": [
+         "feet"
+        ]
+       },
+       {
+        "id": "soup_3",
+        "label": "Move his mouth with your hand. “GOOD EVENING, TSUNADE.”",
+        "passText": "You’ve never been good at voices. She raises one eyebrow. “Good evening, Dan,” she says slowly. “You’ve got a noodle in your ear.”",
+        "bond": 8,
+        "nextScene": "dead",
+        "keep": [
+         "puppet"
+        ]
+       }
+      ],
+      "needs": "dan"
+     },
+     {
+      "id": "dead",
+      "prompt": "She’s got two fingers on his neck.\n\nThen it isn’t funny any more. You can see it happen. All the colour goes out of her face, and at the same moment her hands go green.\n\n“No pulse,” says Tsunade. “How long? HOW LONG?”",
+      "choices": [
+       {
+        "id": "dead_1",
+        "label": "“He’s coming back! He’s just outside!”",
+        "passText": "“They all say that,” she says. She’s already kneeling on him. She’s heard that sentence too often. She brings down both fists on his chest.\n\nIt cracks. Outside, somebody in the street says “Ow”, in a very well-bred way.",
+        "bond": 8,
+        "nextScene": "back",
+        "keep": [
+         "justoutside"
+        ]
+       },
+       {
+        "id": "dead_2",
+        "label": "Run out and fetch him.",
+        "passText": "He’s standing under the lantern, practising to a lamp post. “Tsunade,” he’s saying, “I don’t know whether you’ve noticed …” “She’s noticed,” you say. “She’s breaking your ribs.” You’ve never seen a ghost run before.",
+        "bond": 9,
+        "nextScene": "back",
+        "keep": [
+         "lamppost"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "prompt": "He breathes in. He opens his eyes. She’s sitting on his chest with her fist raised. There’s soup in her hair.\n\n“Good evening,” says Dan Katō. “I think that one’s broken.”\n\nIt’s dead quiet in the noodle bar.\n\n“I’ve practised something,” he says. “{danwant} Now it’s all gone.”",
+      "choices": [
+       {
+        "id": "back_1",
+        "label": "Whisper it to him.",
+        "passText": "“She’s got soup in her hair,” you whisper. “You’ve got soup in your hair,” says Dan, enchanted. It wasn’t meant as a line. But it’s the first time in a very long while that you’ve heard her laugh right down to her boots.",
+        "bond": 9,
+        "nextScene": "talk",
+        "keep": [
+         "souphair"
+        ]
+       },
+       {
+        "id": "back_2",
+        "label": "“She thought you were dead. Say you’re sorry first.”",
+        "passText": "He’s stopped smiling. He sits up, with his hand on his rib. “That was thoughtless of me,” he says to her. “Of all people. I’m very sorry.” She climbs off him. She wipes her eyes with a noodle cloth. “Number four,” she says to the cook. “Two. No, three.”",
+        "bond": 10,
+        "nextScene": "talk",
+        "keep": [
+         "saysorry"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "talk",
+      "prompt": "The soup’s gone cold. Nobody’s noticed.\n\n“My little sister,” says Dan. “It was the leg. Only the leg. Two fingers in the right place, and she’d be sitting here. But there wasn’t anybody who knew the place.” He puts two fingers on the table. “When you bet the commander those forty men, I was standing at the back by the pancakes. I shouted.”\n\n“That was YOU?” says Tsunade.\n\n“I want to be Hokage,” says Dan. “So that there’s always somebody there who knows the place.”\n\nShe gets up. She knocks the stool over. Then she’s outside.",
+      "choices": [
+       {
+        "id": "talk_1",
+        "label": "Go after her.",
+        "passText": "She’s standing on the bridge, in the rain, without her coat.",
+        "bond": 9,
+        "nextScene": "bridge",
+        "keep": [
+         "wentafter"
+        ]
+       },
+       {
+        "id": "talk_2",
+        "label": "“{sendline}”",
+        "passText": "“What did I say?” asks Dan. “Exactly the right thing,” you say. “That’s the trouble.” He takes her coat. He forgets his own. You follow with the umbrella.",
+        "bond": 9,
+        "nextScene": "bridge",
+        "keep": [
+         "sentdan"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bridge",
+      "prompt": "“They all say that,” says Tsunade to the river. “With exactly that face. And then I bet on them. {boyline}” She’s talking to the two of you, and to nobody. “Everybody I bet on, I lose. I won’t do it again. Do you hear? Go AWAY.”\n\nDan doesn’t go away. He’s thinking. The rain’s running out of his hair.\n\nHe looks at you. It’s the kind of look you give somebody when you’ve had an idea and you’re not sure whether it’s a good one.",
+      "choices": [
+       {
+        "id": "bridge_1",
+        "label": "“How do you always bet, Tsunade?”",
+        "passText": "“Wrong,” she says. “I always bet wrong.” Then she’s quiet. You can hear it going round in her head. “Oh,” says Dan softly. “Yes. That was mine too.”",
+        "bond": 10,
+        "nextScene": "against",
+        "keep": [
+         "betwrong"
+        ]
+       },
+       {
+        "id": "bridge_2",
+        "label": "Nod to him.",
+        "passText": "He doesn’t know what you’re nodding at. But it helps him.",
+        "bond": 8,
+        "nextScene": "against",
+        "keep": [
+         "nodded"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "against",
+      "prompt": "“Then bet against me,” says Dan.\n\nShe stares at him.\n\n“Bet that I WON’T come back,” he says. “Every time I go out. Ten ryō. You never win.” He’s smiling. He’s shaking with cold and he’s got a broken rib. “I’ll be the safest man in the whole war.”\n\nIt’s the most stupid and the cleverest thing that you’ve ever heard anybody say.\n\nShe takes a step towards him. {danhand}\n\n“Ten ryō,” says Tsunade in a small, rough voice, “says you don’t come back.”",
+      "choices": [
+       {
+        "id": "against_1",
+        "label": "“I’m the witness.”",
+        "passText": "They both nod at you, quite seriously. “If I come back,” says Dan, “she owes me ten ryō.” “Join the queue,” you say.",
+        "bond": 9,
+        "nextScene": "walk",
+        "keep": [
+         "witness"
+        ]
+       },
+       {
+        "id": "against_2",
+        "label": "Turn round and look at the river.",
+        "passText": "You hear nothing for quite a while. Then you hear Dan say, “Ow. The rib.” There’s a heron standing in the reeds. You both look the other way.",
+        "bond": 9,
+        "nextScene": "walk",
+        "keep": [
+         "heron"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "walk",
+      "prompt": "He came back four times that year. Every time he was standing at the gate with his hand held out. Every time she paid him, and she grumbled, and she shone.\n\nThe evening before he goes north, she gives him the necklace. {lent} She’s forgotten to grumble.\n\nOn the way home she stops. “You heard it,” she says to you. “I bet against him. Loud and clear. That counts, doesn’t it?”",
+      "choices": [
+       {
+        "id": "walk_1",
+        "label": "“That counts.”",
+        "passText": "She nods. She goes on nodding for quite a while. “Good night,” she says. “Ten ryō says you don’t sleep.” You sleep. She must have known.",
+        "bond": 10,
+        "keep": [
+         "counts"
+        ]
+       },
+       {
+        "id": "walk_2",
+        "label": "“And against me?”",
+        "passText": "She stands there. Then she boxes you on the arm, much too hard. “Ten ryō,” says Tsunade, “says that you’ll be the first to go. You nitwit.” It’s the nicest thing that anybody’s said to you all year.",
+        "bond": 11,
+        "keep": [
+         "againstme"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "story_noodles",
+      "prompt": "The stool next to hers is empty. She’s ordered two portions all the same, and pushes one of them over to you.\n\n“They want to make somebody head of medicine who’s never had blood on his cuffs,” says Tsunade. “I said no to dinner with him. And to the one before him. And to the tall one.” She’s drawing on the counter with soup. “I’ve worked it out. I bet on somebody, and then he’s gone. So I’m not betting any more.”",
+      "choices": [
+       {
+        "id": "noodles_1",
+        "label": "“Then bet AGAINST people. You never win.”",
+        "passText": "She puts her chopsticks down. It takes a while. “Ten ryō,” she says slowly, “says you don’t come home from your next mission.” You look at each other. It’s the most stupid and the cleverest thing that you’ve ever thought of. “DONE,” you say.",
+        "bond": 11,
+        "keep": [
+         "againstme",
+         "betwrong"
+        ]
+       },
+       {
+        "id": "noodles_2",
+        "label": "“I’m not gone.”",
+        "passText": "“No,” says Tsunade. She looks at you as if that were something one had to check every day. “Eat your soup.”",
+        "bond": 9,
+        "keep": [
+         "notgone"
+        ]
+       }
+      ],
+      "entry": "!dan"
+     }
+    ],
+    "9": [
+     {
+      "id": "story_table",
+      "prompt": "“Press here,” says Tsunade.\n\nIt’s raining so hard on the tent that she’s got to shout. There’s one lamp. Dan’s lying on the table. {arrive}\n\n“HERE,” she says. She takes your hand and puts it in the right place. It’s warm. You feel something beating against your palm.\n\n“Good,” says Tsunade. “Good, good, good. That’s the place. I know this one. Two fingers. Don’t look away.”\n\nHer hands light up.",
+      "choices": [
+       {
+        "id": "table_1",
+        "label": "Press.",
+        "passText": "You press. You’ve never pressed so hard on anything in your life. She’s working. She’s so quick that your eyes can’t follow. She’s better than anybody in the world has ever been at this.",
+        "bond": 9,
+        "nextScene": "count",
+        "keep": [
+         "pressed"
+        ]
+       },
+       {
+        "id": "table_2",
+        "label": "“I’ve got it. Take your time.”",
+        "passText": "She gives you one look. There’s a whole life in it. “Yes,” she says, and she breathes out, and her hands stop shaking.",
+        "bond": 10,
+        "nextScene": "count",
+        "keep": [
+         "gotit"
+        ]
+       },
+       {
+        "id": "table_3",
+        "label": "Talk to him.",
+        "passText": "“There’s soup,” you tell Dan. “Number four. Three portions.” His mouth moves a little. He’d be smiling, you think, if he had the time.",
+        "bond": 10,
+        "nextScene": "count",
+        "keep": [
+         "talkedtohim"
+        ]
+       }
+      ],
+      "needs": "!elsewhere"
+     },
+     {
+      "id": "count",
+      "prompt": "She closes it. It opens. She closes it again.\n\n“Stay here,” she tells him. “You’re staying HERE, you’re not going for one of your little walks.” She’s got it up to her elbows. It’s on her face, on the lamp, on the green stone that he’s got round his neck.\n\nAgainst your palm there’s one beat. You wait for the next one.\n\nYou wait.\n\nShe’s still working. Her light’s as bright as day. She hasn’t noticed. You’re the only one who knows.",
+      "choices": [
+       {
+        "id": "count_1",
+        "label": "“Tsunade.”",
+        "passText": "“Not now.” “Tsunade.” “NOT NOW!” She works. And then she looks at your face, because they always look at your face to find out how bad it is.\n\nYou didn’t look away. It’s the hardest thing you’ve ever done.",
+        "bond": 11,
+        "nextScene": "won",
+        "keep": [
+         "toldher"
+        ]
+       },
+       {
+        "id": "count_2",
+        "label": "Don’t say it. Go on pressing.",
+        "passText": "You press for another hour. You both know it. Neither of you says so. The lamp goes out first. In the dark you can still see her hands, green, and then paler, and then you can’t see them any more.",
+        "bond": 11,
+        "nextScene": "won",
+        "keep": [
+         "keptpressing"
+        ]
+       },
+       {
+        "id": "count_3",
+        "label": "Take her hands in yours.",
+        "passText": "They go on glowing between your fingers, hot, like something alive that wants to get out. You hold on. It takes a long time. When they’re dark she says quite clearly, “I know the place. I know the place. That WAS the place.”",
+        "bond": 11,
+        "nextScene": "won",
+        "keep": [
+         "heldhands"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "won",
+      "prompt": "It’s light outside. She’s sitting in the mud behind the tent with her arms stretched out in front of her, as if they belonged to somebody else. The rain isn’t washing it off.\n\nThey bring her what he had in his pockets. There’s a stub of pencil, a noodle-bar ticket and an envelope. On it is written, in very good handwriting: “For T. In case you win.”\n\nThere are ten ryō inside.\n\n“I won,” says Tsunade.\n\nShe says it again. “I won.”",
+      "choices": [
+       {
+        "id": "won_1",
+        "label": "Sit down in the mud. Put your arms round her, arms and blood and all.",
+        "passText": "She’s quite stiff. Then she isn’t. She’s holding on to you as you hold on to a tree when the river’s taking everything else. You stay until somebody comes who needs the tent.",
+        "bond": 12,
+        "nextScene": "kitchen",
+        "keep": [
+         "mud"
+        ]
+       },
+       {
+        "id": "won_2",
+        "label": "Take the envelope before she sees what else is in there.",
+        "passText": "There’s a slip of paper. You read it later, alone. “It was a very good bet,” it says. “I would make it again.” You don’t know when you’ll be able to give it to her. You put it in the driest place you have.",
+        "bond": 10,
+        "nextScene": "kitchen",
+        "keep": [
+         "dansnote"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "story_other",
+      "prompt": "“Press here,” says Tsunade.\n\nIt’s raining so hard on the tent that she’s got to shout. The man on the table is nobody you know. They found him at the ford. He’s got long pale hair. {pale}\n\nShe takes your hand and puts it in the right place. You feel something beating against your palm. Then you don’t.\n\nShe works on for a whole hour. She calls him by a name that isn’t his.",
+      "choices": [
+       {
+        "id": "other_1",
+        "label": "“That isn’t him.”",
+        "passText": "“I know,” she says. “I know. I know.” She looks at her hands. They’re red up to the elbow. She looks at them as if somebody had swapped them.",
+        "bond": 10,
+        "nextScene": "kitchen",
+        "keep": [
+         "nothim"
+        ]
+       },
+       {
+        "id": "other_2",
+        "label": "Close the stranger’s eyes. Then wash her hands for her.",
+        "passText": "You need three basins. The water simply won’t stay clear. She lets you do it, like a child, and looks up at the roof of the tent the whole time.",
+        "bond": 11,
+        "nextScene": "kitchen",
+        "keep": [
+         "washed"
+        ]
+       }
+      ],
+      "entry": "elsewhere"
+     },
+     {
+      "id": "kitchen",
+      "prompt": "Months later. You’re in the Senju kitchen, chopping onions. She’s been in a good mood for days. She’s lost at everything there is. She’s even sung.\n\nThe knife slips. It’s nothing. One drop falls on the board.\n\n“Clumsy,” you say, and look round.\n\nTsunade’s standing against the wall. She’s holding on to it with both hands. She’s got her eyes on the drop, and there’s sweat running down her face, and she can’t move, not one finger. The best medic in the world.",
+      "choices": [
+       {
+        "id": "kitchen_1",
+        "label": "Hide your hand behind your back. Wipe it up. Go on talking about onions.",
+        "passText": "You talk about onions for a quarter of an hour. You’d never have thought that you knew so much about onions. Little by little she comes away from the wall. “How long?” you ask at last. “Since the tent,” she says.",
+        "bond": 12,
+        "nextScene": "promise",
+        "keep": [
+         "onions"
+        ]
+       },
+       {
+        "id": "kitchen_2",
+        "label": "Go to her. Put your clean hand over her eyes.",
+        "passText": "You feel her lashes against your palm, like something that’s been caught. “Breathe,” you say. “It’s gone. It’s only a kitchen.” After a while she says from under your hand: “I had blood up to HERE for ten years. And now an onion.”",
+        "bond": 12,
+        "nextScene": "promise",
+        "keep": [
+         "coveredeyes"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "promise",
+      "prompt": "“Nobody must know,” says Tsunade. “There’s still a war on. If they hear that I can’t …” She presses the backs of her hands against her eyes. “There are people who only go out there because they think: Tsunade’s behind me.”\n\nShe takes hold of your sleeve. “{J} mustn’t know. {O} mustn’t. Promise me.”",
+      "choices": [
+       {
+        "id": "promise_1",
+        "label": "“I promise. But then I’m coming too. Wherever they send you.”",
+        "passText": "“That isn’t a promise. That’s blackmail,” she says. She laughs, with a very red nose. From then on, there’s always somebody who gets to the wounded a second before she does, and is standing in the light, quite by accident. That’s you.",
+        "bond": 12,
+        "nextScene": "stone9",
+        "keep": [
+         "secret"
+        ]
+       },
+       {
+        "id": "promise_2",
+        "label": "“No. Somebody who’d carry you has got to know.”",
+        "passText": "She doesn’t speak to you for three days. On the fourth, {J} comes round with a turnip. He puts it on the table. He doesn’t say anything stupid. He doesn’t say anything at all. Then he goes, and at the door he gives you a nod. “Traitor,” says Tsunade to you. She’s holding on to the turnip with both hands.",
+        "bond": 10,
+        "nextScene": "stone9",
+        "keep": [
+         "toldthem"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stone9",
+      "prompt": "In the evening she takes off the necklace. She’s kept it all this time in a drawer, wrapped up in a sock.\n\n“My grandfather,” she says. “{stonelist}” She holds it out over the well by the cord. The green light falls right down to the water. “Whoever wears it, dies. I don’t want it to be the next one.”",
+      "choices": [
+       {
+        "id": "stone9_1",
+        "label": "“It hasn’t killed anybody. It was only there.”",
+        "passText": "She thinks about it for so long that the bucket stops swinging. Then she puts it on again, herself, for the first time. “Then it can be there when I’m there,” says Tsunade. “Let it see whether it can stand me.”",
+        "bond": 10,
+        "keep": [
+         "shewears"
+        ]
+       },
+       {
+        "id": "stone9_2",
+        "label": "“Give it to me.”",
+        "passText": "“NO,” she says at once. You hold your hand out. “I’ve been owed ten ryō for years,” you say. “I’m not going to die before I’ve got them.” It takes a very long time before you can feel the stone in your palm. It’s warm. “Ten ryō,” she whispers, “says you lose it.”",
+        "bond": 13,
+        "keep": [
+         "holdsstone"
+        ]
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_event",
+      "prompt": "The third day of rain, on the old cart road through Ame. This chapter is the event of the year 50. It begins by itself: “Still Standing”.",
+      "choices": [
+       {
+        "id": "event_1",
+        "label": "Go with her.",
+        "passText": "You go with her.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 3,
+    "finale": "sannin",
+    "events": {
+     "rain": "sannin"
+    },
+    "cast": {
+     "jiraiya": "char_jiraiya",
+     "orochimaru": "char_orochimaru",
+     "nawaki": "char_nawaki_senju",
+     "dan": "char_dan_kato",
+     "mito": "char_mito_uzumaki",
+     "hiruzen": "char_hiruzen_sarutobi"
+    },
+    "conditions": {
+     "war": {
+      "path": "$year",
+      "gte": 44
+     },
+     "wed": {
+      "path": "partner.charId",
+      "eq": "char_tsunade_senju"
+     },
+     "nawakiSaved": {
+      "path": "saved.char_nawaki_senju",
+      "gte": 0
+     },
+     "nawakiEarly": {
+      "any": [
+       {
+        "path": "ledger.deaths.char_nawaki_senju.year",
+        "lte": 45
+       },
+       {
+        "path": "killed.char_nawaki_senju",
+        "lte": 45
+       }
+      ]
+     },
+     "danSaved": {
+      "path": "saved.char_dan_kato",
+      "gte": 0
+     },
+     "danEarly": {
+      "any": [
+       {
+        "path": "ledger.deaths.char_dan_kato.year",
+        "lte": 47
+       },
+       {
+        "path": "killed.char_dan_kato",
+        "lte": 47
+       }
+      ]
+     }
+    },
+    "combine": {
+     "lives": "nawakiSaved|nawakiEarly",
+     "elsewhere": "danSaved|danEarly"
+    },
+    "art": {},
+    "fatal": [],
+    "courtThrough": 45,
+    "adultGap": 8,
+    "homeOnly": true,
+    "lines": {
+     "hello": [
+      [
+       "enemy",
+       "“Oh,” she says. “It’s YOU. You can’t stand me.” Then she beams. “That means it counts double.”"
+      ],
+      [
+       "relative",
+       "“Family counts!” she shouts at once. “I never said that family doesn’t count!”"
+      ],
+      [
+       "classmate|squadmate",
+       "“That’s cheating,” somebody says. “You know each other!” “And that’s exactly why nobody’s ever lent me anything,” says Tsunade."
+      ],
+      [
+       "friend",
+       "“That’s cheating,” somebody says. “You’re friends!” “Not since the business with the boat,” she says. “It’s completely open.”"
+      ],
+      [
+       "met",
+       "You’ve seen her before. Everybody in the village has. Usually there’s a wall missing afterwards."
+      ],
+      [
+       "",
+       "You’ve never seen her before in your life."
+      ]
+     ],
+     "jlook": [
+      [
+       "jiraiya",
+       "a tall boy with a white mane"
+      ],
+      [
+       "",
+       "a tall boy with very big ears"
+      ]
+     ],
+     "J": [
+      [
+       "jiraiya",
+       "Jiraiya"
+      ],
+      [
+       "",
+       "Gonta"
+      ]
+     ],
+     "O": [
+      [
+       "orochimaru",
+       "Orochimaru"
+      ],
+      [
+       "",
+       "Sei the mapmaker"
+      ]
+     ],
+     "jplan": [
+      [
+       "jiraiya",
+       "I’ll call a toad!"
+      ],
+      [
+       "",
+       "I’ll push. I’m strong as an ox!"
+      ]
+     ],
+     "teacher": [
+      [
+       "mito",
+       "Grandmother"
+      ],
+      [
+       "",
+       "Our old housekeeper"
+      ]
+     ],
+     "road": [
+      [
+       "war",
+       "You were on your way back from the border, with rain down your necks and a patrol behind you."
+      ],
+      [
+       "",
+       "It was supposed to be a very small mission. Find a farmer’s cow."
+      ]
+     ],
+     "host": [
+      [
+       "mito",
+       "Mito Uzumaki, the First Hokage’s wife,"
+      ],
+      [
+       "",
+       "old Tane, who’s kept house for the Senju for fifty years,"
+      ]
+     ],
+     "hostname": [
+      [
+       "mito",
+       "Mito"
+      ],
+      [
+       "",
+       "Tane"
+      ]
+     ],
+     "boy": [
+      [
+       "nawaki",
+       "Under the table a small boy’s lying on his stomach, building a fort out of nutshells. “That’s Nawaki,” says Tsunade. “He’s going to be Hokage. He’ll tell you all about it. You won’t be able to stop him.”"
+      ],
+      [
+       "",
+       "There’s a fourth cushion under the window. Nobody sits down on it, and nobody puts it away."
+      ]
+     ],
+     "oldman": [
+      [
+       "",
+       "My Hashirama"
+      ]
+     ],
+     "laugh": [
+      [
+       "nawaki",
+       "Nawaki’s laughing so much under the table that the cups are ringing."
+      ],
+      [
+       "",
+       "The cups on the table are ringing, she’s hopping so hard."
+      ]
+     ],
+     "below": [
+      [
+       "nawaki",
+       "Down in the yard Nawaki’s explaining to a rocket where it’s got to fly."
+      ],
+      [
+       "",
+       "Down in the yard the neighbours are quarrelling over a rocket."
+      ]
+     ],
+     "heart": [
+      [
+       "reciprocal",
+       "But she’s moved closer. You can feel the warmth of her shoulder, all down your arm."
+      ],
+      [
+       "",
+       "“You’re the best thing I’ve lost to all year,” she says, very kindly. “And I’d like to keep it like that.”"
+      ]
+     ],
+     "hatjoke": [
+      [
+       "authority",
+       "“I’m the Hokage,” you say. “And I’m asking YOU.” They both look at you as if they’d quite forgotten. “Please may we eat a cake on Grandfather’s nose, Hokage?” asks Nawaki. You give your permission, with dignity. Then they make you carry the cake."
+      ],
+      [
+       "",
+       "“I will,” says Nawaki. “In a few years. I’ll ask myself, and then I’ll say yes.” You can’t find anything wrong with that."
+      ]
+     ],
+     "story": [
+      [
+       "pond",
+       "He once fell into a pond with it on, saying ‘Pleased to meet you.’"
+      ],
+      [
+       "forest",
+       "He lost a whole forest with it on."
+      ],
+      [
+       "",
+       "He lost everything he had with it on. Except the people."
+      ]
+     ],
+     "counting": [
+      [
+       "mito&hiruzen",
+       "“Grandmother’s at home, she’s got a cold. Hiruzen-sensei’s asleep in his chair.”"
+      ],
+      [
+       "mito",
+       "“Grandmother’s at home, she’s got a cold. Uncle’s asleep in his chair.”"
+      ],
+      [
+       "",
+       "“Tane’s at the market. The cook’s asleep in his chair.”"
+      ]
+     ],
+     "bringer": [
+      [
+       "orochimaru",
+       "It’s Orochimaru. He was Nawaki’s teacher. He’s wet through and he hasn’t put his hood up. You’ve never seen him with dirt on his sleeves before."
+      ],
+      [
+       "",
+       "It’s the teacher of Nawaki’s squad. He’s wet through and he hasn’t put his hood up."
+      ]
+     ],
+     "words": [
+      [
+       "orochimaru",
+       "“It was a trap,” says Orochimaru. “Under the leaves. He was running ahead.” His voice is as smooth as always. “It was very quick. One moment he was talking. He had turned twelve the day before.” He looks at the coins. “That is all a life is, evidently.”"
+      ],
+      [
+       "",
+       "“It was a trap,” he says. “Under the leaves. He was running ahead. He’d turned twelve the day before.” He tries to say something else. He can’t."
+      ]
+     ],
+     "knotline": [
+      [
+       "knot",
+       "The knot you tied is still in the cord."
+      ],
+      [
+       "",
+       "The cord’s been washed. Somebody went to a lot of trouble over it."
+      ]
+     ],
+     "alone": [
+      [
+       "orochimaru",
+       "“I was four steps away,” says Orochimaru. It takes him a long time to say anything more. “I have measured it since. Four.”"
+      ],
+      [
+       "",
+       "“I was four steps away,” the teacher says. “I keep counting them. Four.”"
+      ]
+     ],
+     "hand": [
+      [
+       "orochimaru",
+       "It’s perfectly still, the way Orochimaru’s hands always are. But he’s holding the cord so tightly that it’s cut into him, and he hasn’t noticed. You’re the only one who sees it. He sees you seeing it. After that he’s always a little more careful with you, and a little more polite."
+      ],
+      [
+       "",
+       "He’s holding the cord so tightly that it’s cut into his hand. He hasn’t noticed."
+      ]
+     ],
+     "roomline": [
+      [
+       "candleleft",
+       "On the window sill lies the stump of a birthday candle. He must have climbed up again in the morning to fetch it."
+      ],
+      [
+       "",
+       "On the wall he’s marked how tall he is. The last line says: SOON."
+      ]
+     ],
+     "bethurt": [
+      [
+       "madebet",
+       "“I bet everything,” says Tsunade. “You were there. On him. EVERYTHING.” She isn’t accusing you. That would be easier."
+      ],
+      [
+       "nobet",
+       "“I didn’t even bet on him,” says Tsunade. “He asked me. He put his hand out. And I said no.”"
+      ],
+      [
+       "",
+       "“He put his hand out,” says Tsunade. “On the nose. ‘Bet?’ he said. He put his hand out.”"
+      ]
+     ],
+     "letter": [
+      [
+       "nawakiSaved",
+       "There’s a letter sticking out of her pocket. “From Nawaki,” she says. “He’s fallen in the soup again. He’s taller than his sergeant. He writes that he ALWAYS looks first now.” She pats the pocket. “He’s lying. But he’s writing.”"
+      ],
+      [
+       "",
+       "She’s got a wooden sword stuck through her belt. It’s much too small for her. “It’s his birthday today,” she says. “He’d have been thirteen or something. He always wanted to come along here. I always said, when you’re bigger.”"
+      ]
+     ],
+     "danwant": [
+      [
+       "wed",
+       "I need your vote for the medics in every squad. I’ve got eleven arguments. I had put them in order."
+      ],
+      [
+       "kissed",
+       "I wanted to ask you whether you’d walk along the river with me. I’m told that you prefer roofs."
+      ],
+      [
+       "",
+       "I wanted to ask you whether you’d walk along the river with me. I had three versions."
+      ]
+     ],
+     "sendline": [
+      [
+       "wed",
+       "Go and tell her about the leg again. She needs somebody who understands it. I’ll bring the umbrella."
+      ],
+      [
+       "",
+       "Go. Take her coat. And for heaven’s sake stay INSIDE your body."
+      ]
+     ],
+     "boyline": [
+      [
+       "nawakiSaved",
+       "He came home on a stretcher, my brother. It was THAT close."
+      ],
+      [
+       "madebet",
+       "He put his hand out, and I put everything on him. And then he was twelve for one day."
+      ],
+      [
+       "",
+       "“I’m going to be Hokage,” he said. And then he was twelve for one day."
+      ]
+     ],
+     "danhand": [
+      [
+       "wed",
+       "She shakes his hand, hard, like a comrade."
+      ],
+      [
+       "",
+       "She does up the top button of his wet shirt, crooked, and leaves her hand there."
+      ]
+     ],
+     "arrive": [
+      [
+       "againstme",
+       "They brought him in an hour ago. She’d bet against him, just like all the other times."
+      ],
+      [
+       "",
+       "They brought him in an hour ago. He went back for two men. The two men are alive."
+      ]
+     ],
+     "pale": [
+      [
+       "danSaved",
+       "Dan’s safe, he’s at home with a fever. You know that. She knows it too. Her hands don’t seem to know it."
+      ],
+      [
+       "",
+       "You see her see it. You see her counting how long ago it was."
+      ]
+     ],
+     "lent": [
+      [
+       "nawakiSaved",
+       "“Nawaki’s sent it back,” she says. “He writes that you need it more.”"
+      ],
+      [
+       "",
+       "“Only lent,” she says."
+      ]
+     ],
+     "auth": [
+      [
+       "authority",
+       "He bows to you first. You could simply give the order. “They’d leave her behind at the first river,” he says to you. “They’ve got to WANT her.”"
+      ],
+      [
+       "",
+       "He’s got a map in one hand and a cold cup of tea in the other."
+      ]
+     ],
+     "stonelist": [
+      [
+       "nawakiSaved&!elsewhere",
+       "Then Dan. My brother wore it as well. He was only lucky."
+      ],
+      [
+       "elsewhere",
+       "He died with it on. My brother wore it. Everybody I hang it on ends up on a table."
+      ],
+      [
+       "",
+       "Then my brother. Then Dan."
+      ]
+     ]
     }
-  ],
-  "fights": {}
+   }
+  }
+ ],
+ "fights": {}
 }
