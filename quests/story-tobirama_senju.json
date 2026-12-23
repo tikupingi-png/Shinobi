@@ -251,6 +251,15 @@
         ]
        },
        {
+        "id": "c2",
+        "label": "“I saw it an hour ago. I wanted to know how long the others would take.”",
+        "passText": "He still has the desk round his hips, but he has stopped trying to get out of it. “An hour,” he says. “You knew, and you watched two hundred people not knowing.” He writes that down as well. This time he presses so hard that the pencil breaks.",
+        "bond": -8,
+        "keep": [
+         "watchedthem"
+        ]
+       },
+       {
         "id": "c1",
         "label": "“The questions were too hard. They were frightened.”",
         "passText": "He opens his mouth to contradict you. Then he looks at the smallest child in the front row, who has been crying on to question two for an hour without making a sound. “How does one see that?” he asks quietly. “Whether they are frightened?” It isn’t a rhetorical question. The next day there’s a bowl of sweets on the high desk, sorted by size.",
@@ -347,7 +356,7 @@
         "id": "c2",
         "label": "Snatch the rod.",
         "passText": "He has got hold of your wrist before you have even thought about it properly. Then he lets go, and is ashamed of himself, and gives you the rod.",
-        "bond": 4,
+        "bond": -3,
         "nextScene": "toes",
         "keep": [
          "rod"
@@ -460,6 +469,15 @@
         "bond": 10,
         "keep": [
          "answered"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“He told me about Kawarama. You ought to talk about it, you know.”",
+        "passText": "His hand comes away from his chest. “I am aware of what he told you,” says Tobirama. “I was there. I would not have told you.” He says it quite politely. Then he goes into the house, and this time you can hear him turning the key.",
+        "bond": -12,
+        "keep": [
+         "toldhim"
         ]
        }
       ]
@@ -649,6 +667,15 @@
         ]
        },
        {
+        "id": "c2",
+        "label": "“Three hundred and one, three hundred and two. They’re alive. Does it matter?”",
+        "passText": "His lips stop moving. “It matters to the one,” says Tobirama. He begins again at the first grandmother. You offer to do the left-hand side. He says no thank you. When he has finished, he does it once more, and still nobody’s allowed to help.",
+        "bond": -14,
+        "keep": [
+         "whatmatter"
+        ]
+       },
+       {
         "id": "c1",
         "label": "Point at the goat. {goatline}",
         "passText": "He bends down. The goat eats a corner of his fur collar. “Three hundred and one,” says Tobirama, “and a goat.” He sounds as if somebody had given him a present.",
@@ -785,7 +812,7 @@
         "id": "c1",
         "label": "Whistle.",
         "passText": "{signal2} It’s mean, and you know it. His head goes round. The wave gets him from the side.",
-        "bond": 4,
+        "bond": -5,
         "nextScene": "wet",
         "keep": [
          "mean"
@@ -822,6 +849,18 @@
         "bond": 10,
         "keep": [
          "scarf"
+        ]
+       },
+       {
+        "id": "c3",
+        "label": "Run and tell everybody. You got TOBIRAMA SENJU’S COLLAR wet!",
+        "passText": "You’re a sensation at the noodle bar. You do the splash, you do his face. You do the scar as well, because it’s going so well, and the name. In the corner an old man with a fan on his back puts down his chopsticks and leaves without paying. Next day Tobirama walks past you in a new collar, buttoned up to the chin. “I hear that it was very funny,” he says.",
+        "bond": -12,
+        "keep": [
+         "boasted"
+        ],
+        "tell": [
+         "char_kagami_uchiha"
         ]
        }
       ]
@@ -918,7 +957,7 @@
         "id": "c1",
         "label": "“He was just going.”",
         "passText": "He was not just going. But he goes. The salt cellar stays there. Sero looks at it for a long time. “Is he always like that?” “Yes,” you say. “You get used to it. And then you miss it.”",
-        "bond": 5,
+        "bond": -2,
         "nextScene": "brother"
        }
       ]
@@ -948,10 +987,20 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“Tell me the pass. Nothing will happen to your brother. I swear it.”",
+        "passText": "Sero believes you. He tells you everything, very fast, and cries with relief. Behind the door somebody has stopped clearing his throat. “You cannot swear that,” says Tobirama when you come out. “You have never seen the pass. You do not even know what the brother is called.” He goes in past you.",
+        "bond": -13,
+        "keep": [
+         "swore"
+        ],
+        "nextScene": "third"
+       },
+       {
         "id": "c2",
         "label": "“There isn’t a third thing.”",
         "passText": "He nods. He’s known that for three days. That’s why he wasn’t eating. Outside, a man who knows it as well, and has known it since he was a boy, puts his forehead against the door.",
-        "bond": 3,
+        "bond": -3,
         "nextScene": "third",
         "keep": [
          "hard"
@@ -1067,6 +1116,16 @@
         "keep": [
          "sum"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“That man’s a murderer. Nobody would miss him. Do it.”",
+        "passText": "He looks at you for a long time. “I had said that to myself since yesterday morning,” he says. “I thought that it was the grief. I came down here so that somebody would hear how it sounds.” He takes one step away from you, over the edge of the circle. “It sounds like that.”",
+        "bond": -16,
+        "keep": [
+         "doit"
+        ],
+        "nextScene": "ask"
        },
        {
         "id": "c1",
@@ -1367,6 +1426,19 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“Danzō wanted to put his hand up. I saw it. He didn’t dare.”",
+        "passText": "Along the whole dyke they stop chewing. Danzō looks at his rice ball as though it had spoken. Then he gets up and walks home across the field, with mud up to his chest and his back very straight. “I saw it too,” says Tobirama. He folds the cloth. “I had decided not to say so.”",
+        "bond": -12,
+        "keep": [
+         "shamed"
+        ],
+        "if": "danzo&watched",
+        "tell": [
+         "char_danzo_shimura"
+        ]
+       },
+       {
         "id": "c2",
         "label": "Whistle, low and high, along the dyke.",
         "passText": "One after the other they answer. They all know it. He’s taught it to every one of them, and told each of them it was a military signal. He turns away rather quickly and looks for something in the mud.",
@@ -1500,6 +1572,16 @@
         "keep": [
          "opendoor"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“He means it well! You could at least be a bit grateful.”",
+        "passText": "Thirty people turn round to you. It’s the wrong thirty people. “Grateful,” says the old woman. Tobirama has closed his eyes. “Please do not help me,” he says quietly. “I had almost got to the end of the sentence.” He goes out on to the street to get some air. That’s a mistake as well.",
+        "bond": -10,
+        "keep": [
+         "grateful"
+        ],
+        "nextScene": "stone"
        },
        {
         "id": "c2",
@@ -1660,6 +1742,16 @@
         "keep": [
          "comeback"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“You’re too old for this. Send somebody younger.”",
+        "passText": "“I had considered that,” says Tobirama. He pushes the list across to you, and then the pencil. “Whom?” You look at the pencil. You think of Hiruzen, and of the one who always sleeps with his mouth open. “Yes,” he says after a while, and takes it back. “I did not get any further either.”",
+        "bond": -8,
+        "keep": [
+         "younger"
+        ],
+        "nextScene": "window"
        },
        {
         "id": "c2",
@@ -2134,6 +2226,320 @@
        "It’s only a button. It’s the only thing you’ve got on you."
       ]
      ]
+    }
+   },
+   "friction": {
+    "loved": [
+     "char_mito_uzumaki"
+    ],
+    "never": 0.175,
+    "at": 4,
+    "traits": [
+     {
+      "if": "clan_uchiha",
+      "by": -2.5,
+      "never": 0.22,
+      "say": "Tobirama doesn’t trust Uchiha. You’d have to earn every step."
+     },
+     {
+      "if": "clan_senju",
+      "by": 1.5,
+      "never": -0.05,
+      "say": "You’re a Senju. He’d never say so, but he looks round for you when it gets noisy."
+     },
+     {
+      "if": "rogue",
+      "by": -3,
+      "never": 0.25,
+      "say": "You left the village. Tobirama counts you among the missing, and he doesn’t mean it kindly."
+     },
+     {
+      "if": "killer",
+      "by": -1.5,
+      "never": 0.05,
+      "say": "Tobirama keeps a list of your dead. He says it’s only a list."
+     },
+     {
+      "if": "child",
+      "by": 1.5,
+      "say": "He has more patience with children than with anybody else. It’s best not to mention it."
+     },
+     {
+      "if": "trueword",
+      "by": 1.5,
+      "say": "You do what you say. For Tobirama that’s nearly a declaration of love."
+     },
+     {
+      "if": "shady",
+      "by": -1,
+      "never": 0.03,
+      "say": "Tobirama has heard what people say about you. He has it in writing."
+     }
+    ],
+    "line": {
+     "never": "You’ve tried, and he’s tried. But whenever you come in, he stops thinking aloud. That won’t change in this life.",
+     "slow": "Tobirama is polite to you. With him that’s a bad sign.",
+     "quick": "Tobirama has started asking you what you think. Three Hokage councillors are still waiting for that.",
+     "deaf": "You and Tobirama talk past each other. You answer something, and he looks as if he’d asked something else.",
+     "mended": "Tobirama has struck out a line for you. He says that he has never done it before, and he checks now and then whether it’s still struck out."
+    },
+    "cool": {
+     "2": "“You again,” says Tobirama. He writes the time down.",
+     "3": "“You are only here because you were awake,” Tobirama tells you on the way. It’s supposed to be information.",
+     "4": "He’s waiting for you with his collar buttoned up. He looks at your hands before he looks at your face.",
+     "5": "Tobirama has put a guard outside the guardhouse. The guard is for you. “A formality,” he says.",
+     "7": "He’s calling the roll. He leaves a small pause before your name, and there isn’t one before any of the others."
+    },
+    "warm": {
+     "2": "“Good,” says Tobirama when he sees you. He seems surprised that he said it aloud.",
+     "4": "He’s early. So are you. Neither of you says anything about it.",
+     "6": "There has been a second cup standing in his workshop for some weeks. He says that it was there when he moved in."
+    },
+    "echo": [
+     [
+      "watchedthem",
+      3,
+      "Before you set off, Tobirama takes you aside. “If you notice something tonight,” he says, “do not wait to find out how long the others take.”"
+     ],
+     [
+      "toldhim",
+      4,
+      "“Is this between the two of us?” asks Tobirama before anything else. “Or will it be talked through in the yard?”"
+     ],
+     [
+      "whatmatter",
+      5,
+      "“There is one prisoner,” Tobirama tells you. “I mention it because you do not mind if there is one more or one less.”"
+     ],
+     [
+      "boasted",
+      6,
+      "The man at the noodle bar called something after you on your way here. “Do the splash again!” You didn’t do the splash."
+     ],
+     [
+      "swore",
+      7,
+      "“Anybody may promise anything today,” Tobirama tells his pupils, “provided that he can also deliver it.” He doesn’t look at you. That’s how you know."
+     ],
+     [
+      "doit",
+      7,
+      "He’s choosing the sides. “There is nobody on this field whom nobody would miss,” says Tobirama. The pupils don’t understand that. It wasn’t said to them."
+     ],
+     [
+      "shamed",
+      9,
+      "“What you see here stays in this room,” says Tobirama when you come in. He’s never had to tell you that before the rice field."
+     ],
+     [
+      "grateful",
+      9,
+      "He’s practising alone. He’s bolted the door. When you knock, it takes a moment. “You may listen,” he says. “Please do not help.”"
+     ]
+    ],
+    "doors": [
+     {
+      "if": "doit",
+      "step": 7,
+      "scene": "story_field",
+      "choice": "c1",
+      "say": "“You are on the other side today,” Tobirama says to you. The place next to him stays empty."
+     },
+     {
+      "if": "toldhim|shamed",
+      "step": 9,
+      "scene": "tired",
+      "choice": "c1",
+      "say": "He has turned the list face down before you can read it to the end. The pencil is in his sleeve."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I know who did it,” says Tobirama. “I have known since the day itself. I wanted to be wrong. I checked it four times.”"
+      ],
+      [
+       "by_never",
+       "“You have done nothing wrong,” he says. “I looked. There is no entry. And yet I sleep badly on the days on which you have been here, and I do not find the reason, and I am a person who finds reasons.”"
+      ],
+      [
+       "doit",
+       "“‘Nobody would miss him,’” he reads out. “You were very quick with that. I have thought about it often. It was the sentence I was most afraid of, and you had it ready.”"
+      ],
+      [
+       "toldhim&shamed",
+       "“Kawarama,” he reads out. “Danzō’s hand. Those were two things that somebody could not say. You said them for him. Both times there were people listening.”"
+      ],
+      [
+       "boasted",
+       "“The lake,” he reads out. “I told you a name there. There are four people to whom I have told it. The other three did not perform it at the noodle bar.”"
+      ],
+      [
+       "shamed",
+       "“Danzō’s hand,” he reads out. “He has not put it up since. Not even at half past twelve, when there is rice.”"
+      ],
+      [
+       "swore",
+       "“The boy from Kumo,” he reads out. “He believed you. I stood behind the door and heard somebody believe you.”"
+      ],
+      [
+       "",
+       "He reads it out to you, line by line, with the date. None of it is wrong. You’d only never heard it all in one go."
+      ]
+     ],
+     "mis": [
+      [
+       "by_never",
+       "“It isn’t anybody’s fault, then,” you say. “No,” says Tobirama. “I would have preferred that. One can do something about a fault.”"
+      ],
+      [
+       "",
+       "“There’s nothing in the right-hand column that makes it come out even,” says Tobirama. “I have tried. I put in the goat twice.”"
+      ]
+     ],
+     "again": [
+      [
+       "retry",
+       "“You were here once before,” he says to the fog. “It did not go well.”"
+      ],
+      [
+       "",
+       "“You,” he says, without turning round. He’s known your footsteps for years."
+      ]
+     ]
+    },
+    "break": {
+     "title": "Two Columns",
+     "landmark": "The Hokage’s study",
+     "premise": "He has asked you to come, in writing, with the time.",
+     "scenes": [
+      {
+       "id": "story_columns",
+       "prompt": "The note said four o’clock. When you come in, it’s four o’clock, and Tobirama is sitting very straight behind his desk. He has got a sheet of paper in front of him with a line drawn down the middle. At the top is your name.\n\n“I make one of these for everybody whom I let in without an appointment,” he says. “There are not many.”\n\nThe right-hand column is quite long. You can make out the word MOUSTACHE. The left-hand column is longer.\n\n{why}\n\n{mis}\n\nHe turns the sheet round, so that you can see it properly, and squares it up with the edge of the desk.\n\n“I cannot work with somebody when I listen first to who is coming up the stairs,” says Tobirama. “You will be treated correctly. You will get your missions and your pay. You will no longer come up here.” He seems to be looking for another sentence. There isn’t one in his notes.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“You’re right. All of it’s right.”",
+         "passText": "“Yes,” he says. It doesn’t please him at all. He holds the door open for you himself. Halfway down, the third step creaks. You stand still for a moment. Up there somebody’s standing still as well. Then the door closes, softly, the way one closes it on somebody who’s asleep.",
+         "bond": 0,
+         "keep": [
+          "ownedup"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Whistle. Low, high.",
+         "passText": "It hangs in the room for a long time. He’s looking at the window. His jaw is moving, as if he’d got something in his mouth that he could neither swallow nor spit out. He doesn’t answer. It’s the first time that anybody’s whistled that and nobody has answered, and both of you know it. “Good night,” says Tobirama. It’s ten past four.",
+         "bond": 0,
+         "keep": [
+          "unanswered"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "Tear the sheet in two, down the line.",
+         "passText": "You leave him the left half. The right half you take with you. He doesn’t stop you. When you turn round at the door, he’s already drawing a new line on a new sheet, with a ruler, and his hand is not quite steady. “That was the only copy,” he says. For him that’s an outcry.",
+         "bond": 0,
+         "keep": [
+          "righthalf"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 2,
+     "tries": 2,
+     "title": "Three Hundred and One",
+     "landmark": "The black marsh",
+     "premise": "A child has gone missing in the fog. Everybody’s looking. So are you.",
+     "scenes": [
+      {
+       "id": "story_fog",
+       "prompt": "A boy from the edge of the village has run into the marsh after his ball, and then the fog came in. Half of Konoha is standing on the dyke with lamps. You’ve been out here for an hour, up to your knees in it, and you nearly run into a fur collar.\n\n{again}\n\n“Seven years old,” says Tobirama. He doesn’t say anything else. He doesn’t have to. His lips are blue. He has whistled so long that hardly any sound comes out.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Whistle for him. Low, high, until you’ve no breath left.",
+         "passText": "He stands next to you with his eyes shut and listens. Nothing. Again. Nothing. And then, far out on the left, very wrong and very out of tune, somebody has a go at it. Tobirama is running before you’ve even opened your eyes.",
+         "bond": 3,
+         "nextScene": "found"
+        },
+        {
+         "id": "c1",
+         "label": "“You take the left, I’ll take the right.”",
+         "passText": "You go apart until you can’t see each other any more. Every fifty paces he calls a number, and you call the next one. It’s you who finds the ball. It’s him who finds the boy, underneath a willow, in tears because of the ball.",
+         "bond": 3,
+         "nextScene": "found"
+        }
+       ]
+      },
+      {
+       "id": "found",
+       "prompt": "The boy’s on his shoulders, wrapped in the fur collar. He’s asleep. You’re walking behind them, and for a long time there’s nothing but the squelching.\n\n“I still have the sheet,” says Tobirama without turning round. “I keep them all.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“Leave it as it is. It’s correct. I’d only like to go on writing on it.”",
+         "passText": "He walks on for quite a while. “On the right-hand side,” he says. “If possible,” you say. At the dyke he hands the boy down to his mother, and counts everybody who’s there. He goes through them twice. The second time he points at you as well.",
+         "bond": 10,
+         "mend": true,
+         "respect": 6
+        },
+        {
+         "id": "c1",
+         "label": "“And your own left-hand column? How long’s that?”",
+         "passText": "It’s a fair question. It’s only the wrong one, here, with a child on his shoulders. “It does not fit on one sheet,” says Tobirama. He walks faster. When you come out of the fog, he’s already gone, and somebody gives you your lamp back.",
+         "bond": -4
+        },
+        {
+         "id": "c2",
+         "label": "“So we’re quits now. I found the ball.”",
+         "passText": "“That is not how one counts,” he says. He sounds tired, not angry. On the dyke he thanks everybody by name. He thanks you too. He uses your surname.",
+         "bond": -4
+        }
+       ]
+      }
+     ]
+    },
+    "rival": {
+     "title": "The Chair Opposite",
+     "landmark": "The council room",
+     "premise": "He needs somebody who’s against it.",
+     "scenes": [
+      {
+       "id": "story_chair",
+       "prompt": "There’s a chair in the council room in which nobody wants to sit. It stands straight opposite his. Today there’s a card on it, in small upright handwriting, and it’s got your name on it.\n\n“I have asked eleven people what is wrong with the new wall,” says Tobirama. “They like it. They like everything. It has kept me awake.” He pushes the plan across to you. “You do not like me. You would tell me.”\n\nIt’s the longest speech he’s made to you since that afternoon.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“The gate’s on the wrong side. Whoever runs away from the river runs into the wall.”",
+         "passText": "You quarrel until the candles have to be changed. He calls you unreasonable twice. You call him a filing cabinet. At midnight he rubs out the gate and draws it in on the other side. “Thursday,” he says at the door. “There is a bridge.” You’ll never be friends. But on Thursday the card’s back on the chair, and nobody else in the village has got one.",
+         "bond": 8,
+         "respect": 12,
+         "keep": [
+          "opposite"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“It’s a good wall. I looked for something. There isn’t anything.”",
+         "passText": "He looks at you for a long time to see whether you’re being polite. You’re not. You’ve never been that to him. “Then it is good,” says Tobirama, and something in his shoulders lets go. He signs it. “I would not have believed it from anybody else,” he says. He doesn’t shake your hand. He puts your card in his sleeve, for next time.",
+         "bond": 8,
+         "respect": 12,
+         "keep": [
+          "opposite"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Tobirama has a sheet of paper with your name on it, and it didn’t come out even. He’ll greet you. He won’t ask you up any more.",
+     "never": "Tobirama and you never got used to each other. It was nobody’s fault, and he looked very hard for one."
     }
    }
   }

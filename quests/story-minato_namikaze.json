@@ -115,7 +115,7 @@
                 "passText": "He puts lunch down very carefully.",
                 "respect": 5,
                 "nextScene": "race",
-                "bond": 2,
+                "bond": 1,
                 "keep": [
                   "rival"
                 ]
@@ -253,6 +253,16 @@
                 "passText": "“About as long as it took you to say that.”",
                 "nextScene": "wind",
                 "bond": 2
+              },
+              {
+                "id": "x2",
+                "label": "Swipe the last egg while he’s sitting still for you.",
+                "passText": "He watches the egg go. He’s quick enough to stop you three times over, and he doesn’t. “I was sitting still,” says Minato. He isn’t really cross. He gets off the post and brushes away the crumbs. “I thought we were trying something out.” The sparrow’s looking at you as well.",
+                "bond": -7,
+                "keep": [
+                  "tookegg"
+                ],
+                "nextScene": "call"
               }
             ]
           },
@@ -501,6 +511,16 @@
                 "keep": [
                   "plain"
                 ]
+              },
+              {
+                "id": "x2",
+                "label": "“Hokage? You? You can’t even look after your lunch.”",
+                "passText": "It’s a good joke. He laughs. He takes the towel off his head and folds it up, edge to edge, until there’s nothing left of the hat. “My teacher laughed too,” says Minato. “But he laughed afterwards.” You’ve no idea what he means by that. He never puts the hat on again when you’re there.",
+                "bond": -9,
+                "keep": [
+                  "youhokage"
+                ],
+                "nextScene": "bell"
               }
             ]
           },
@@ -626,6 +646,16 @@
                 "keep": [
                   "cut"
                 ]
+              },
+              {
+                "id": "x2",
+                "label": "“Everybody knows YOU rescued her. She only dropped some hair.”",
+                "passText": "He stops winding. “She was seven,” says Minato. “There were three of them, and she was tied up, and she thought of it.” He’s polite, he always is. But he takes the thread off your wrist and puts it away in his own pocket. For the rest of the way he’s walking half a step ahead. You’ve never seen him do that to anybody.",
+                "bond": -10,
+                "keep": [
+                  "onlyhair"
+                ],
+                "nextScene": "walk"
               },
               {
                 "id": "keep",
@@ -957,6 +987,16 @@
                 "passText": "His expression changes. “Show me.”",
                 "nextScene": "trap",
                 "bond": 5
+              },
+              {
+                "id": "x2",
+                "label": "“I’ve worked it out. I’ll sell you the answer for a ryō.”",
+                "passText": "He pays you. He takes it out of his shoe, where he keeps it for emergencies. “It’s a fair price,” says Minato. Then he waits, and you tell him what he’d wanted to tell YOU. It had been a present. You only realise it when you’re holding the coin. He’s already scrubbing the mark off the stone.",
+                "bond": -9,
+                "keep": [
+                  "soldanswer"
+                ],
+                "nextScene": "cost"
               }
             ]
           },
@@ -1182,7 +1222,7 @@
                 "label": "“Why do you keep making things for people who might leave?”",
                 "passText": "His hands go still.",
                 "nextScene": "room",
-                "bond": 3
+                "bond": -2
               }
             ]
           },
@@ -1238,6 +1278,19 @@
                 "nextScene": "jump",
                 "bond": 3,
                 "if": "knownArt"
+              },
+              {
+                "id": "x4",
+                "label": "“Show me the other one as well. The one that you’re not allowed to.”",
+                "passText": "“I’d rather not,” says Minato. You ask again. You’re charming about it, and you keep it up for an hour. In the end he draws you half a seal, because he can’t think of another way to stop you. His hand’s shaking a bit. The next morning he comes back and asks you for the paper. He counts the corners to see whether any are missing.",
+                "bond": -12,
+                "keep": [
+                  "forbiddenask"
+                ],
+                "rewards": {
+                  "xp": 100,
+                  "qc": 2
+                }
               },
               {
                 "id": "decline",
@@ -1444,11 +1497,22 @@
                 ]
               },
               {
+                "id": "x3",
+                "label": "Take the kunai yourself. You’re closer, and it hurts.",
+                "passText": "It’s only a cut on your arm, but there’s a lot of blood, and it’s your arm. Bang: grass, fresh air, a medic. Minato looks at the arm. Then he looks at you. “There were two others,” he says. You hold on to his sleeve and go back with him. It’s taken two breaths. One of them had been holding out a hand all that time. He’ll never hold anything with it again. Minato doesn’t say a word about it.",
+                "bond": -17,
+                "keep": [
+                  "tookjump",
+                  "ours"
+                ],
+                "nextScene": "carry"
+              },
+              {
                 "id": "ours",
                 "label": "Give your own side the first jump.",
                 "passText": "The second shinobi closes a fist around empty air.",
                 "nextScene": "ours",
-                "bond": 1,
+                "bond": -4,
                 "keep": [
                   "ours"
                 ]
@@ -1789,6 +1853,16 @@
                 "keep": [
                   "goHome"
                 ]
+              },
+              {
+                "id": "x2",
+                "label": "“Tell him you’ll always come. He’s a child. He needn’t know.”",
+                "passText": "“He’d know,” says Minato. But he does write it. ALWAYS, it says, on the inside of the dog paper, in his best handwriting. He looks at it for a long time before he folds it up. “If it goes wrong,” he says, “he’ll have it in writing.” He isn’t saying it as a reproach. He just wants somebody else to know what it says in there.",
+                "bond": -11,
+                "keep": [
+                  "wrotealways"
+                ],
+                "nextScene": "pocket"
               },
               {
                 "id": "silence",
@@ -2181,6 +2255,16 @@
                 ]
               },
               {
+                "id": "x2",
+                "label": "“You were a day’s march away. With YOUR jutsu.”",
+                "passText": "He’s got a cup in each hand. He puts them both down before anything can happen to them. “One mark,” says Minato. “If I’d put one mark on that bridge.” He begins to work it out for you, the distances, the times, on the wet table with his finger. He’s done it so often that he doesn’t have to think. You’d like to stop him. He won’t be stopped now until morning.",
+                "bond": -14,
+                "keep": [
+                  "daysmarch"
+                ],
+                "nextScene": "wash"
+              },
+              {
                 "id": "no",
                 "label": "“A mark can’t choose for you.”",
                 "passText": "He scrubs an old practice formula off the table until the wood shows through.",
@@ -2310,7 +2394,7 @@
                 "label": "“You can’t ask me to cover for you.”",
                 "passText": "“I know. I shouldn’t even have hinted.”",
                 "nextScene": "distance",
-                "bond": 3
+                "bond": -3
               }
             ]
           },
@@ -2449,6 +2533,16 @@
                 "keep": [
                   "pin"
                 ]
+              },
+              {
+                "id": "x2",
+                "label": "“Then I’ll find out by myself. I’ve got ways.”",
+                "passText": "He takes the last pin out of his mouth. “I know you have,” says Minato. He’s still friendly. But he’s standing between you and the table now, and you didn’t see how he got there. That night two guards are standing outside your house. They’re very polite too. They’ve got a list, and you’re the only one on it.",
+                "bond": -13,
+                "keep": [
+                  "foundout"
+                ],
+                "nextScene": "hum"
               },
               {
                 "id": "go",
@@ -3716,7 +3810,236 @@
         ]
       },
       "eventId": "kyuubi",
-      "eventStep": 10
+      "eventStep": 10,
+      "friction": {
+        "loved": [
+          "char_rin_nohara",
+          "char_obito_uchiha",
+          "char_jiraiya"
+        ],
+        "never": 0.145,
+        "at": 5,
+        "traits": [
+          {
+            "if": "war",
+            "by": -2.5,
+            "never": 0.08,
+            "say": "There’s a war on between your people and his. Minato likes you. He puts his likings away when the horn sounds, and it takes him a while to find them again."
+          },
+          {
+            "if": "killer",
+            "by": -2,
+            "never": 0.06,
+            "say": "He’s killed more people than you have, he says. He knows that because he’s counted. He’s asking whether you count."
+          },
+          {
+            "if": "oathbreaker",
+            "by": -2,
+            "never": 0.04,
+            "say": "You’ve stood somebody up who was relying on you. Minato would be late for you, by a tiny bit. He’s never late."
+          },
+          {
+            "if": "trueword",
+            "by": 1.5,
+            "say": "You’re where you say you’ll be. For somebody who can jump to any place in the world, that’s worth a great deal."
+          },
+          {
+            "if": "child",
+            "by": 1
+          }
+        ],
+        "line": {
+          "never": "Minato’s nice to you. He’s nice to everybody. You’ve got nothing of his, and he’s got nothing of yours, and he hasn’t even left a mark there.",
+          "slow": "Minato’s got a lot of friends. He’s got you down as somebody he ought to get to know when there’s time.",
+          "quick": "Minato turns round before you’ve called. He says that he can hear it when you’re taking a breath.",
+          "deaf": "He asks you something, and you give him an answer, and he thanks you for it. He used to ask a second time.",
+          "mended": "There’s a freshly painted mark on your door frame. It’s only small. He asked first, twice."
+        },
+        "cool": {
+          "2": "He says good morning to you as he does to the whole of the row behind you.",
+          "4": "He’s wrapped the blades up particularly thickly today. He hasn’t said why.",
+          "6": "He counts the people he’s got to get out of here. You’re on the list. You’re just not at the top of it."
+        },
+        "warm": {
+          "2": "He’s brought two towels. One’s got your name in it, in ink that won’t wash out.",
+          "4": "He’s thrown his shoe at your window this morning. He could have knocked. He says it’s because of the aiming.",
+          "6": "He nods across to you. He’s only got that one nod, but it’s the short one, for people who don’t need the long one."
+        },
+        "echo": [
+          [
+            "tookegg",
+            2,
+            "He’s eating with his back to the wall today. When you sit down he moves the last egg over to the other side. He’s grinning, but he moves it."
+          ],
+          [
+            "youhokage",
+            4,
+            "“I wanted to try something out,” says Minato. “It’s only a silly idea.” He never used to say that beforehand."
+          ],
+          [
+            "onlyhair",
+            5,
+            "“Kushina says hello,” says Minato, and then, “no. She doesn’t. She heard what you said about the hair.”",
+            "kushina"
+          ],
+          [
+            "soldanswer",
+            6,
+            "He throws you a coin before it starts. “For emergencies,” he says. He used to give things to you for nothing."
+          ],
+          [
+            "forbiddenask",
+            7,
+            "All his papers are lying face down on the table. He did that when he heard you on the stairs."
+          ],
+          [
+            "tookjump",
+            8,
+            "He looks at your arm. The scar’s quite small. Every time that he’s looked at it, he goes and checks all his marks."
+          ],
+          [
+            "wrotealways",
+            8,
+            "“ALWAYS,” says Minato to the kettle. That’s all. He’s still got a scrap of dog paper. You know who told him to write it."
+          ],
+          [
+            "daysmarch",
+            9,
+            "He’s hung up a map. There’s a line on it from a hill to a bridge. He’s written the hours beside it, in several colours."
+          ]
+        ],
+        "doors": [
+          {
+            "if": "forbiddenask|soldanswer",
+            "step": 9,
+            "scene": "needle",
+            "choice": "consent",
+            "say": "You’d like to ask how you can help. He’s thinking of a sheet of paper on which he had to count the corners."
+          },
+          {
+            "if": "tookjump",
+            "step": 7,
+            "scene": "play",
+            "choice": "promise",
+            "say": "You could ask him whether he’ll always come. He did come. You were the one who was lying there with a cut on the arm."
+          }
+        ],
+        "lines": {
+          "why": [
+            [
+              "by_blood",
+              "“I was one second too late,” says Minato. “I’m hardly ever that. I saw your back. I’d have known it anywhere.”"
+            ],
+            [
+              "by_never",
+              "“I went through all my marks yesterday,” says Minato. “I do that once a year. There’s one on the oven at the dumpling place. There’s one on Kushina’s laundry basket. I’ve never even thought of putting one where you are. I felt I ought to tell you that.”"
+            ],
+            [
+              "tookjump",
+              "“It was two breaths,” says Minato. “I’ve measured it. It’s exactly as long as a cut on the arm takes.” He isn’t accusing you. It’s much worse. He’s explaining it."
+            ],
+            [
+              "forbiddenask",
+              "“You kept asking,” says Minato. “I said no, and you kept asking, and you were so nice about it. I’ve thought about what you’d do if you had the other half.”"
+            ],
+            [
+              "daysmarch|wrotealways",
+              "“You always know where I should have been,” says Minato. “I know it too. I need somebody who’ll sit with me in the place where I am.”"
+            ],
+            [
+              "",
+              "“You’ve never done anything really bad,” says Minato. “I’ve only noticed that I’ve stopped telling you things. I noticed it when I had something to tell.”"
+            ]
+          ],
+          "mark": [
+            [
+              "by_never",
+              "He holds out his hand. There’s nothing on it. “That’s all I’ve got of yours,” he says."
+            ],
+            [
+              "",
+              "He turns your wrist over. The mark’s still there, very pale. “I’d like to take it off,” says Minato. “May I?” He really is asking. He’d leave it, if you said no."
+            ]
+          ]
+        },
+        "break": {
+          "title": "The Mark Comes Off",
+          "landmark": "The post in the practice yard",
+          "premise": "He could be anywhere. He’s come on foot, with a damp cloth.",
+          "scenes": [
+            {
+              "id": "story_cloth",
+              "prompt": "Minato’s sitting on the post in the practice yard, and he’s got lunch with him. It’s two portions. He hasn’t opened either of them.\n\n“I came on foot,” he says. “It took half an hour. I thought I’d have worked out how to say it by then.”\n\nHe moves over. You sit down. A sparrow comes, and looks at the paper, and goes away again.\n\n{why}\n\nThe wind turns round. He doesn’t turn his wrist, and it’s only wind.\n\n{mark}\n\nHe’s brought a damp cloth. He’s folded it, edge to edge.\n\n“If you’re ever in real trouble, shout,” says Minato. “I’ll come. I’d come for anybody.” He hears it himself, after he’s said it. He used to have one thing that he said only to you.",
+              "choices": [
+                {
+                  "id": "c0",
+                  "label": "“Yes. Take it off.”",
+                  "passText": "He does it very carefully, as though it might hurt. It’s only ink. It’s gone after three strokes, and underneath the skin’s a little bit lighter. “There,” says Minato. He folds the cloth with the stain inside. Then he gives you your lunch, and he walks home. It takes him half an hour. He doesn’t look round, and you can tell from his heels how much he’d like to.",
+                  "bond": 0,
+                  "keep": [
+                    "markoff"
+                  ]
+                },
+                {
+                  "id": "c1",
+                  "label": "Tap twice on the wood.",
+                  "passText": "He stops. He’s got the cloth in the air. Tap, tap: that means wait. For a moment he’s that boy with mustard on his sleeve, and he waits, he really does wait, until the shadow of the post has moved on by a hand’s breadth. “I did wait,” says Minato softly. “I’ve been waiting since spring.” He taps back. Once. That doesn’t mean anything. You never agreed on it.",
+                  "bond": 0,
+                  "keep": [
+                    "tappedtwice"
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "label": "“And if I shout, how will you know that it’s me?”",
+                  "passText": "“I won’t,” says Minato. “I’ll only know that somebody’s shouting.” You’ve got nothing to say to that. He unwraps one of the sandwiches, because he doesn’t know where to look, and there’s a whole boiled egg in it. He breaks it in two. You eat it. Nobody’s ever eaten anything so slowly. When there’s nothing left, there’s nothing left.",
+                  "bond": 0,
+                  "keep": [
+                    "lastegg"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "rival": {
+          "title": "Same Bridge, Eight O’Clock",
+          "landmark": "The bridge by the wash house",
+          "premise": "There’s only one person who’ll tell him that he’s wrong.",
+          "scenes": [
+            {
+              "id": "story_bridge8",
+              "prompt": "“You’re the only one who doesn’t like me,” says Minato.\n\nHe’s standing on the bridge by the wash house. He’s got a sheet of paper in his hand. He looks as if he hadn’t slept.\n\n“I asked eleven people whether this plan’s any good. They all said yes. One of them clapped.” He rubs his eyes. “I don’t need a friend for this. I’ve got friends. I need somebody who’d enjoy finding a mistake in it.”\n\nHe holds it out to you. He’s keeping two steps away. So are you.",
+              "choices": [
+                {
+                  "id": "c0",
+                  "label": "Find the mistake. Enjoy it.",
+                  "passText": "It’s in the third line. You circle it, twice, and write IDIOT beside it. He looks. All the colour goes out of his face, and then it comes back. “That would have been nine people,” says Minato. He bows to you. It’s a proper bow. From then on, every few months, he’s standing on that bridge at eight o’clock with a sheet of paper. You never ask him how he is. You always find something.",
+                  "bond": 9,
+                  "respect": 12,
+                  "keep": [
+                    "ninepeople"
+                  ]
+                },
+                {
+                  "id": "c1",
+                  "label": "“There isn’t one. I’m furious about it.”",
+                  "passText": "He laughs, and he hadn’t meant to. It gets away from him, right across the canal. “Really not?” “I looked four times. It’s disgusting.” He folds up the plan and puts it inside his jacket, on the left. “That’s the first yes I’ve believed,” says Minato. You nod to each other like two people who’ve both been cheated at cards. In spring he comes back with the next one.",
+                  "bond": 9,
+                  "respect": 12,
+                  "keep": [
+                    "ninepeople"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "gone": {
+          "sore": "Minato has taken his mark off you. He asked first. He’d come if you shouted; he’d come for anybody.",
+          "never": "Minato was always kind to you. He’s kind to people the way other people are punctual. It never got to be more than that."
+        }
+      }
     }
   ],
   "fights": {}

@@ -62,7 +62,9 @@
   // An open book lets a life step in later: a chapter is missed when its years have passed or
   // somebody in it is no longer there, and the next one opens without it.
   const OPEN_BOOKS=['canon-itachi_uchiha','canon-fugaku_uchiha','canon-kitsuchi','canon-killer_b'];
-  function chapterMissed(d,s){return OPEN_BOOKS.includes(d?.arcId)&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
+  const F=()=>window.FRICTION;
+  // After a break that was mended, the pages of the lost years count as missed too.
+  function chapterMissed(d,s){return (OPEN_BOOKS.includes(d?.arcId)||F()?.mended(d?.arcId,s))&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
@@ -70,7 +72,7 @@
       const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
-      if(!r||q.resolved[id]||!read)continue;
+      if(!r||q.resolved[id]||!read||F()?.broken(book,s)||F()?.due(book,s))continue;
       const text=[].concat(r.text||[])[0]||r.title;
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
       delete q.active[id];
@@ -107,6 +109,7 @@
     if(!Array.isArray(q.pendingBeats)) q.pendingBeats = [];
     if(!Array.isArray(q.consequences)) q.consequences = [];
     clearFalseBlame(s);
+    F()?.tidy(s);
     settleEventChapters(s,q);
     if(!q.canonOnly){
       for(const field of ['resolved','pausedBattles'])for(const id of Object.keys(q[field]||{}))if(retired(id))delete q[field][id];
@@ -390,6 +393,9 @@
       const lost=s.ledger?.status?.[id]?.lost||s.ledger?.flags?.['kannabi.obito_lost']||event?.end==='stone';
       flag('returned',!lost&&tags.has('present')&&(s.saved?.[id]!=null||['home','friend'].includes(event?.end)||s.arc?.f?.obitoSaved));
     }
+    const fr=F()?.peek(d.arcId,s);
+    if(fr)for(const k of ['never','blood','sore','breaks'])flag('by_'+k,(fr.due||fr.broken)?.cause===k);
+    flag('retry',fr?.tries>0);flag('mended',!!fr?.mended);
     const age=n.age,other=s.partner,paired=other?.charId===id&&other.alive!==false;
     const single=(!other||other.alive===false||paired)&&!npc.spouse&&!npc.spouseId&&!npc.partner&&!npc.married&&npc.status!=='married';
     flag('date',!away&&!enemy&&!teacher&&!n.family&&single&&y<=rules.courtThrough&&
@@ -411,13 +417,18 @@
     function testTags(expr){return !expr||expr.split('|').some(group=>group.split('&').every(k=>k[0]==='!'?!tags.has(k.slice(1)):tags.has(k)))}
     const has=testTags;
     const render=text=>(text||'').replace(/\{(\w+)\}/g,(_,k)=>{
-      const row=rules.lines[k]?.find(([cond])=>has(cond));
+      const row=(rules.lines[k]||F()?.book(d.arcId)?.fr.lines?.[k])?.find(([cond])=>has(cond));
       return row?.[1]??'';
     });
     return {role,has,render,event,rank,away,teacher};
   }
   function writtenLock(d,s,x=writtenState(d,s)){
     if(s.crisis?.active)return 'Finish the historical event first.';
+    if(d.friction){
+      if(d.written.homeOnly&&s.village!==d.written.home)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
+      return x.has('present')?F().sceneLock(d,s):d.storyName+' is unavailable.';
+    }
+    if(F()?.lock(d,s))return F().lock(d,s);
     if(curYear(s)>d.yearMax)return 'This moment has passed.';
     if(d.eventId)return 'This chapter is the event of year '+d.yearMin+'. It begins by itself.';
     if(d.written.homeOnly&&x.away)return 'This story takes place in '+(typeof vname==='function'?vname(d.written.home).replace(/gakure$/,''):'its own village')+'.';
@@ -447,7 +458,8 @@
     if(reason)return {id:base.id,reason,choices:[]};
     if(base.needs&&!x.has(base.needs))base=d.scenes.find(sc=>sc.entry&&x.has(sc.entry))||d.scenes[0];
     const opening=d.contextRoutes&&base===d.scenes[0]?d.contextRoutes.find(r=>x.has(r.test)):null;
-    const choices=base.choices.filter(c=>x.has(c.if)).map(c=>{
+    const shut=F()?.doors(d,s,x,base.id)||[];
+    const choices=base.choices.filter(c=>x.has(c.if)&&!shut.some(r=>r.choice===c.id)).map(c=>{
       const out={...c,label:x.render(c.label),passText:x.render(c.passText),failText:x.render(c.failText)};
 
       if(opening&&c===base.choices[0]){
@@ -455,7 +467,7 @@
       }
       return out;
     });
-    return {...base,contextRoute:opening?.id||a.contextRoute||x.role,prompt:x.render(base.prompt),choices};
+    return {...base,contextRoute:opening?.id||a.contextRoute||x.role,prompt:[!a.branchLog?.length&&a.opening,x.render(base.prompt),...shut.map(r=>x.render(r.say))].filter(Boolean).join('\n\n'),choices};
   }
   function rememberWritten(d,s,ch,ok){
     const q=s.quests,mem=((q.stories??={})[d.arcId]??={}),id=d.storyActor;
@@ -468,9 +480,9 @@
     if(!n.mt||n.mt?.how==='your village')n.mt={how:d.landmark,y:curYear(s)};
     n.met=true;n.storyId=d.id;mem.introduced=true;
     if(s.team?.sensei?.id===id)mem.pupil=true;
-    const gain=(ok?ch.bond:ch.failBond)||0;
+    const raw=(ok?ch.bond:ch.failBond)||0,gain=F()?.gain(d,s,ch,raw)??raw;
     if(gain||ch.memory){
-      window.WLEDGER?.relate(id,{friendship:gain,trust:gain,respect:ch.respect||0},ch.memory||ch.label,s);
+      window.WLEDGER?.relate(id,{friendship:gain,trust:gain,respect:ch.respect||0,resentment:gain<0?-gain:0},ch.memory||ch.label,s);
       for(const kin of s.family||[])if(kin.charId===id&&kin.alive!==false)kin.rel=clamp((kin.rel||0)+gain,0,100);
       if(s.partner?.charId===id&&s.partner.alive!==false)s.partner.rel=clamp((s.partner.rel||0)+gain,0,100);
     }
@@ -484,6 +496,9 @@
     {
       const book=data?.book?.[0];
       if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
+      F()?.register(book);
+      const extra=F()?.scenes(book)||[];
+      if(extra.length)PACK_CACHE['friction_'+key]={quests:extra};
       data={awakenings:data.awakenings,quests:book.rules?writtenChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
@@ -607,6 +622,7 @@
   function arcEntryReason(def,s,act){
     const gate=arcEntry[def.arcId];
     if(def.step!==1||!gate||act||s.quests.pausedBattles?.[def.id])return '';
+    if(gate.chapters.some(id=>F()?.broken(id.replace(/-\d+$/,''),s)))return ''; // that book will never get there; this one mustn't wait for it
     return gate.chapters.some(id=>s.quests.resolved[id]?.status==='completed')?'':gate.reason;
   }
 
@@ -755,7 +771,7 @@
     if(!q) return c;
     Object.keys(q.active).forEach(function(id){
       var def = getQuest(id);
-      if(def&&blocked(def,s,q.active[id]))return;
+      if(def&&(def.friction||blocked(def,s,q.active[id])))return;
       var cat = (def && def.category) || q.active[id].category || 'board';
       if(c[cat] != null) c[cat]++;
     });
@@ -775,6 +791,7 @@
     }
     var isBoard = def.category === 'board';
     if(!isBoard && q.resolved[def.id]) return { ok: false, status: 'resolved', reason: 'Already completed.' };
+    if(def.written&&!def.friction&&F()?.broken(def.arcId,s))return {ok:false,status:'broken',reason:F().reason(def.arcId,s)};
     var tl = timelineIdFor(s);
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by != null ? s.by : 62) + (s.age || 0));
     var ntl = normTl(tl);
@@ -872,7 +889,7 @@
     if(!opening||opening.reason)return {ok:false,status:'locked',reason:opening?.reason||'Opening unavailable.'};
     var counts = activeSlotCounts(s);
     var cat = def.category || 'board';
-    if(Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
+    if(!def.friction && Q_CAPS[cat] != null && counts[cat] >= Q_CAPS[cat]){
       return { ok: false, status: 'capped', reason: 'Active ' + cat.replace('_', ' ') + ' slot full (' + counts[cat] + '/' + Q_CAPS[cat] + ').' };
     }
     return { ok: true, status: 'ready', reason: '' };
@@ -883,7 +900,7 @@
     function linked(r){
       return r?.after?.id===id||['all','any'].some(k=>Array.isArray(r?.[k])&&r[k].some(linked));
     }
-    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id||(d.step===1&&arcEntry[d.arcId]?.chapters.includes(id)))&&questEligibility(d,s).ok);
+    return allQuests().filter(d=>((id==='FORD-2'&&d.id==='CH1-1')||linked(d.when)||d.requiresQuest===id||d.prerequisites?.completedQuests?.includes(id)||source?.nextQuestId===d.id||(d.step===1&&arcEntry[d.arcId]?.chapters.includes(id))||d.friction==='break'&&d.arcId===source?.arcId)&&questEligibility(d,s).ok);
   }
   function statusOf(def, s){
     s = s || S;
@@ -1065,6 +1082,7 @@
       aftermathRouted: aftermathRouted,
       aftermathReason: aftermathReason
     };
+    if(def.written&&!resume)q.active[questId].opening=F()?.opening(def,s,writtenState(def,s))||undefined;
     // remove from pendingBeats if present
     q.pendingBeats = q.pendingBeats.filter(function(id){ return id !== questId; });
     if(typeof save === 'function') save();
@@ -1114,7 +1132,7 @@
       return startStoryBattle(def,act,ch,s,(win,result,combat)=>{
         const year=typeof curYear==='function'?curYear(s):(s.by??62)+(s.age||0);
         const info={result,year,scene:scene.id,opponent:ch.battle.name,spar:!!ch.battle.spar};
-        if(def.written)rememberWritten(def,s,ch,win);
+        if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,win);}
         (act.battles??=[]).push(info);
         act.branchLog.push(scene.id+':'+ch.id+(win?':pass':':fail'));
         act.sceneId=win?ch.nextScene:ch.lossScene;
@@ -1131,7 +1149,7 @@
     }
 
     var y = typeof curYear === 'function' ? curYear(s) : ((s.by ?? 62) + (s.age || 0));
-    if(def.written)rememberWritten(def,s,ch,passed);
+    if(def.written){F()?.spoke(def,s,ch,scene);rememberWritten(def,s,ch,passed);}
     if(scene.contextRoute)act.contextRoute=scene.contextRoute;
     act.branchLog.push(scene.id + ':' + ch.id + (passed ? ':pass' : ':fail'));
 
@@ -1217,6 +1235,7 @@
         summary: (def.title + ' — ' + narrative).slice(0, 140),
         count: prevCount + 1
       };
+      if(def.written)F()?.after(def,s,ch,writtenState(def,s).has('present'));
       if(def.category === 'board'){
         q.boardDoneThisYear[questId] = (q.boardDoneThisYear[questId] || 0) + 1;
       } else {
@@ -1233,7 +1252,7 @@
     }
     if(typeof save === 'function') save();
     updateQuestBadge();
-    return { ok: true, passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
+    return { ok: true, sour: !!def.written&&(def.friction==='break'||def.friction==='mend'&&completed&&!ch.mend||((passed?ch.bond:ch.failBond)||0)<=-6), passed: passed, narrative: narrative, awakening: awkRes, rewards: rewardRes, completed: completed, nextScene: act.sceneId || null };
   }
 
   function abandonQuest(questId, s){
@@ -1445,8 +1464,8 @@
 
   function cardHTML(def, st, elig){
     var chipCls = st === 'active' ? 'active' : (st === 'ready' ? (def.category === 'board' ? 'gray' : 'gold') : (st === 'resolved' ? 'done' : 'gray'));
-    var chipTxt = st === 'active' ? '▶ Active' : (st === 'ready' ? (def.category === 'board' ? '📌 Board' : '📜 Ready') : (st === 'resolved' ? '✓ Resolved' : '🔒 Locked'));
-    var cardCls = st === 'active' ? 'q-active' : (st === 'ready' && def.category !== 'board' ? 'q-gold' : (st === 'locked' ? 'q-locked' : ''));
+    var chipTxt = st === 'active' ? '▶ Active' : (st === 'ready' ? (def.category === 'board' ? '📌 Board' : '📜 Ready') : (st === 'resolved' ? '✓ Resolved' : st === 'broken' ? '✂ Broken off' : '🔒 Locked'));
+    var cardCls = st === 'active' ? 'q-active' : (st === 'ready' && def.category !== 'board' ? 'q-gold' : (st === 'locked' || st === 'broken' ? 'q-locked' : ''));
     var stepTxt = def.step ? ('Step ' + def.step + '/' + def.totalSteps + ' · ') : (def.rankTier ? ('Rank ' + def.rankTier + ' · ') : '');
     var h = '<div class="q-card ' + cardCls + '">' +
       '<div class="q-port-box">' + portraitMarkup(def.portrait) + '</div>' +
@@ -1454,8 +1473,8 @@
         '<div class="q-top"><div class="q-title">' + esc(def.title) + '</div><span class="q-chip ' + chipCls + '">' + chipTxt + '</span></div>' +
         '<div class="q-meta">' + esc(stepTxt + (def.landmark || def.region || '')) + (def.techniqueName ? ' · <b>' + esc(def.techniqueName) + '</b>' : '') + '</div>' +
         '<div class="q-desc">' + esc(def.premise || '') + '</div>';
-    if(st === 'locked' || st === 'capped'){
-      h += '<div class="q-lock-why">🔒 ' + esc(elig && elig.reason ? elig.reason : 'Requirements not met.') + '</div>';
+    if(st === 'locked' || st === 'capped' || st === 'broken'){
+      h += '<div class="q-lock-why">'+(st==='broken'?'✂ ':'🔒 ') + esc(elig && elig.reason ? elig.reason : 'Requirements not met.') + '</div>';
     }
     h += '<div class="q-acts">';
     if(st === 'active'){
@@ -1550,16 +1569,16 @@
     const tall=STORY_ART[o.id],word=Math.max(...String(o.name).split(/[\s-]+/).map(w=>w.length));
     const corner=['tl','tr','bl','br'].map(c=>'<svg class="qs-c '+c+'" viewBox="0 0 24 24" aria-hidden="true"><use href="#qs-corner"/></svg>').join('');
     const art=tall?'<img src="portraits/story/'+tall+'.webp" alt="" loading="lazy">':'<span class="qs-back">'+o.art+'</span><span class="qs-face">'+o.art+'</span>';
-    const locked=!['Ready','Continue','Complete'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
-    return '<button type="button" class="qs qs-'+(locked?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
+    const off=o.info==='Broken off'||o.info==='Rivals',locked=!['Ready','Continue','Complete','Broken off','Rivals'].includes(o.info),state=o.after?'aftermath':o.info==='Complete'?'completed':'chapters';
+    return '<button type="button" class="qs qs-'+(locked||off?'locked':o.info.toLowerCase())+'" data-arc="'+esc(o.key)+'" aria-label="'+esc(o.name+', '+o.done+' of '+o.total+' chapters, '+o.info)+'" style="--qa:'+barAccent(o.id)+';--fs:'+Math.min(13,Math.round(1020/word)/10)+'px">'+
       '<span class="qs-f"><span class="qs-art'+(tall?'':' qs-small')+'">'+art+'</span>'+corner+'</span>'+
       '<span class="qs-tx"><b>'+esc(o.name)+'</b><i class="qs-div"></i>'+
       (locked&&!o.done?'<span class="qs-lock">'+(o.info==='Missed'?'⌛':'🔒')+'</span><small>'+esc(o.info)+'</small>':
-        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
+        '<strong>'+o.done+'/'+o.total+'</strong><small>'+(locked||off?esc(o.info):state)+'</small><span class="qs-pr"><i style="width:'+Math.round(100*o.done/Math.max(1,o.total))+'%"></i></span>')+
       (o.info==='Ready'||o.info==='Continue'?'<em>'+esc(o.info)+'</em>':'')+'</span></button>';
   }
   function characterBar(o){ // o: {key,id,name,done,total,info,note,art}; without a key it is a heading, not a button
-    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
+    const tag=o.key?'button':'div',icon={Continue:'▶',Ready:'!',Complete:'✓',Missed:'⌛','Broken off':'✂',Rivals:'✂'}[o.info]||'🔒',look={Continue:1,Ready:1,Complete:1}[o.info]?o.info.toLowerCase():'locked';
     return '<'+tag+' class="qp qp-'+look+'"'+(o.key?' type="button" data-arc="'+esc(o.key)+'"':'')+' style="--qa:'+barAccent(o.id)+'"><span class="qp-in">'+
       '<span class="qp-art'+(STORY_ART[o.id]?' qp-tall':'')+'">'+(STORY_ART[o.id]?'<img src="portraits/story/'+STORY_ART[o.id]+'.webp" alt="">':o.art)+'</span><span class="qp-tx"><b>'+esc(o.name)+'</b><small>'+o.done+'/'+o.total+' chapters · '+esc(o.info)+'</small>'+
       (o.note?'<small class="qp-note">'+esc(o.note)+'</small>':'')+'</span><span class="qp-st" aria-hidden="true">'+icon+'</span>'+
@@ -1576,14 +1595,18 @@
     }
     const cards=[];
     for(const [key,arc] of groups){
+      const extra=arc.filter(d=>d.friction);
+      for(const d of extra)arc.splice(arc.indexOf(d),1);
+      if(!arc.length)continue;
       arc.sort((a,b)=>a.step-b.step);
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
       const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id]&&!chapterMissed(d,S))||arc.at(-1);
+      const off=!!F()?.broken(key,S)&&done<arc.length,talk=extra.find(d=>q.active[d.id]||questEligibility(d,S).ok);
       const active=q.active[next.id],e=questEligibility(next,S);
       const activeLock=active?liveScene(next,active,S)?.reason||blocked(next,S,active):'';
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-      const open=active&&!activeLock?'Continue':done===arc.length?'Complete':e.ok?'Ready':'',closed=open||active?null:storyClosed(next,S);
+      const open=active&&!activeLock?'Continue':done===arc.length?'Complete':talk?'Ready':e.ok?'Ready':'',closed=open||active?null:off?[F().peek(key,S).rival?'Rivals':'Broken off',F().reason(key,S)]:storyClosed(next,S);
       const info=open||(closed?closed[0]:'Locked');
       const art=profile?portraitMarkup(profile):'<span>📜</span>';
       const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
@@ -1593,8 +1616,16 @@
         const age=questCharacterAge(profile,curYear(S));
         let h='<button class="q-btn" data-arc="">‹ All characters</button>'+
           characterBar({...bar,note:relationship+(storyActorGone(profile,S)?' · Died'+(TL[profile]&&!contact?.dead?' in year '+TL[profile][1]:''):age!=null&&age>=0?' · Age '+age:'')+(place?' · '+place:'')})+(STORY_ARTIST[bar.id]?'<div class="qp-by">Artwork: '+esc(STORY_ARTIST[bar.id])+'</div>':'');
+        const mood=off||F()?.due(key,S)||!contact||contact.dead?'':(contact.met||F()?.of(key,S).facts?.has('foreign'))&&F()?.of(key,S).line;
+        if(mood)h+='<div class="card q-mood">'+esc(mood)+'</div>';
+        for(const d of extra){
+          const record=q.resolved[d.id];
+          if(record)h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.outcome||record.summary)+'</details>';
+          else if(d===talk)h+=cardHTML(d,q.active[d.id]?'active':'ready',{ok:true});
+        }
+        if(off&&talk)h+='<div class="card"><b>Broken off</b><br>'+esc(F().reason(key,S))+'</div>';
         if(closed)h+='<div class="card"><b>'+esc(closed[0])+'</b><br>'+esc(closed[1])+'</div>';
-        if(!open)h+=characterRequirements(next,S,active);
+        if(!open&&!off)h+=characterRequirements(next,S,active);
         for(const d of arc){
           const record=q.resolved[d.id];
           if(record){
@@ -1607,13 +1638,14 @@
             continue;
           }
           const eligible=d===next?e:questEligibility(d,S);
+          if(off){h+='<div class="card muted">✂ '+esc(d.title)+(d.eventId?'<br>The year will come all the same. You won’t live it at each other’s side.':'<br>Broken off.')+'</div>';continue;}
           if(eligible.ok||d===next)h+=cardHTML(d,eligible.ok?'ready':eligible.status||'locked',eligible);
           else if(chapterMissed(d,S))h+='<div class="card muted">'+esc(d.title)+'<br>This page is missing from your life. The story goes on without it.</div>';
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
         return h;
       }
-      cards.push([active&&!activeLock?0:e.ok?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
+      cards.push([active&&!activeLock?0:e.ok||talk?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
@@ -1779,7 +1811,7 @@
       '</div>';
     }
     if(outcomeObj && outcomeObj.narrative){
-      h += '<div class="q-res-box">' + esc(outcomeObj.narrative);
+      h += '<div class="q-res-box'+(outcomeObj.sour?' q-sour':'')+'">' + esc(outcomeObj.narrative);
       if(outcomeObj.rewards && !outcomeObj.rewards.duplicate){
         var rw = outcomeObj.rewards, parts = [];
         if(rw.qc) parts.push('+' + rw.qc + ' QC');
@@ -1795,7 +1827,7 @@
     if(act){
       if(def.storyActor)h+='<div class="q-meta">Bond '+actorInfo(def.storyActor,S).bond+' / 100</div>';
       var scene=liveScene(def,act,S);
-      if(def.written&&scene&&!scene.reason&&!def.epilogue)
+      if(def.written&&scene&&!scene.reason&&!def.epilogue&&!def.friction)
         h+='<div class="q-meta">'+esc(({met:'Acquaintance',stranger:'First meeting',records:'Comrade',dispatch:'Reinforcement',rescue:'Rescuer'})[scene.contextRoute]||scene.contextRoute)+' · Trust '+actorInfo(def.storyActor,S).trust+'</div>';
       if(scene){
         if(!outcomeObj&&!def.written) h += '<div class="q-desc" style="margin-bottom:8px">' + esc(def.premise || '') + '</div>';
@@ -1931,7 +1963,7 @@
           '<div class="muted">'+esc(info.dead?'Deceased':info.away?'Unavailable':d?d.title:n.storyId)+'</div></div>';
       }).join('');
     },
-    matches, liveScene, followUps, eligibility: questEligibility,
+    matches, actorInfo, liveScene, followUps, eligibility: questEligibility,
     statusOf: statusOf,
     accept: acceptQuest,
     choose: chooseOption,

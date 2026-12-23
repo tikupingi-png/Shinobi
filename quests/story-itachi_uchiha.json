@@ -146,7 +146,7 @@
         "id": "c1",
         "label": "The fishmonger: “Take him for a ride in my barrow!”",
         "passText": "It’s downhill. Nobody had thought about that. You pass the Academy at the speed of a messenger hawk, all three of you, with a mackerel. Sasuke shrieks with joy. At the bottom you stop, and he just shrieks.",
-        "bond": 6,
+        "bond": 1,
         "nextScene": "steps",
         "keep": [
          "barrow"
@@ -213,6 +213,16 @@
         "keep": [
          "again"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Give him here. You’re doing it all wrong.”",
+        "passText": "He gives him to you at once. He even says thank you. Sasuke screams until he’s blue. Itachi stands beside you with his empty hands, not knowing where to put them. “I’ve been doing it wrong for seven hours,” he says. He isn’t offended. He’s making a note of it, somewhere very deep down.",
+        "bond": -7,
+        "keep": [
+         "doingwrong"
+        ],
+        "nextScene": "home"
        },
        {
         "id": "c2",
@@ -324,6 +334,16 @@
         "keep": [
          "shoutedwood"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“If you don’t come out now, we’re going!”",
+        "passText": "You only want to lure him out. You wait. You even stamp away quite loudly, Izumi and you, all the way to the gate. When you come back he’s standing under the cedar with moss in his hair. “You did go,” says Itachi. “I counted. It took you eleven minutes to come back.” He bows. “The others take longer.”",
+        "bond": -10,
+        "keep": [
+         "wegoing"
+        ],
+        "nextScene": "down"
        },
        {
         "id": "c2",
@@ -546,6 +566,16 @@
         "keep": [
          "handdid"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“Then say yes to me and no to all the others.”",
+        "passText": "He looks at you. He’s got the pencil in his hand. He really does write it down: you, yes. Below it there are five other people, and at the side of each of them it says the same thing. “That makes six,” says Itachi. He isn’t reproaching you. He’s only working out when he’s supposed to sleep.",
+        "bond": -9,
+        "keep": [
+         "onlyme"
+        ],
+        "nextScene": "gate"
        }
       ]
      },
@@ -680,7 +710,7 @@
         "id": "c0",
         "label": "Go for him.",
         "passText": "You drive him back three steps. That’s three more than he had expected. “How nice,” he says. Then he walks on, straight through your next blow, and he isn’t walking towards you.",
-        "bond": 5,
+        "bond": 1,
         "nextScene": "between",
         "keep": [
          "fought"
@@ -817,6 +847,16 @@
         "keep": [
          "backdoor"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“They mean well. Smile a bit. It’s your party.”",
+        "passText": "He smiles. He does it straight away, for you, and it’s perfect. A whole street breathes out. Somebody puts the drum into his arms. He’s holding it exactly as he held the cat, this afternoon. Later you try to catch his eye, and he smiles at you as well. It’s the same smile. He’s only got the one now.",
+        "bond": -13,
+        "keep": [
+         "smileabit"
+        ],
+        "nextScene": "back"
        }
       ]
      },
@@ -870,7 +910,7 @@
         "id": "c0",
         "label": "“Tell your father!”",
         "passText": "“I can’t,” says Itachi. “He’s so happy. He’s got eleven men looking for the thief. For years people have only come to him to complain about US.” He looks at the spoons. “He’s sure that it’s a mastermind.”",
-        "bond": 6,
+        "bond": -2,
         "nextScene": "plan",
         "keep": [
          "mastermind"
@@ -895,6 +935,16 @@
         "keep": [
          "button"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "Show it to somebody. Just one person. It’s too funny.",
+        "passText": "By noon eleven men with a net are standing in the garden. They get the crow by one leg. She doesn’t scream, she only looks at Itachi. He bites a grown policeman in the thumb. It’s the only time that anybody’s ever seen it. They let her go. “I showed it to one person,” he says to you. “Just one.”",
+        "bond": -13,
+        "keep": [
+         "toldcrow"
+        ],
+        "nextScene": "plan"
        }
       ]
      },
@@ -1154,6 +1204,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“Pull yourself together. There’s one more to go.”",
+        "passText": "“Yes,” says Itachi. He pulls himself together. You can watch it: first the back, then the mouth, and the hands last. He wipes his chin with a leaf, and puts the leaf into his pocket, so that nobody finds it. “Do I look all right?” he asks. He looks wonderful. You’ve never in your life felt so ashamed of a sentence.",
+        "bond": -12,
+        "keep": [
+         "pullyourself"
+        ],
+        "nextScene": "stars"
+       },
+       {
         "id": "c2",
         "label": "“What about the word? The one from the cat?”",
         "passText": "“I tried it out,” he says. “In my head. At both tables.” He picks up the sword. “If I say it at the first one, they all look down at their plates. If I say it at the second one, there’s a war.” He picks up the mask. “It’s a good word. It’s only that somebody always gets hurt by it.”",
@@ -1396,7 +1456,7 @@
         "id": "c1",
         "label": "“That’s enough. Nobody can beat you.”",
         "passText": "“No,” says Itachi. “That’s what they all say.” He puts the swords back against the wall, side by side, very straight. For a moment it isn’t quite so warm.",
-        "bond": 4,
+        "bond": -3,
         "nextScene": "street",
         "keep": [
          "gaveupsword"
@@ -1458,6 +1518,16 @@
         "keep": [
          "doors"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“That’s creepy. You’re counting them like targets.”",
+        "passText": "The summer goes out. There’s no other way of saying it: porch, melon, crickets, out. You’re sitting on a river bank, and the tea’s steaming. “I’m counting how I’d get them out,” says Itachi. He puts on the mask. “I’d only just started. There’s got to be a way for nineteen.” You never find out whether that was the truth.",
+        "bond": -16,
+        "keep": [
+         "creepy"
+        ],
+        "nextScene": "second"
        },
        {
         "id": "c2",
@@ -1621,6 +1691,16 @@
         "keep": [
          "map"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“Leave it. Somebody’ll come and do it properly.”",
+        "passText": "“Yes,” says Itachi. He goes on kneeling there. “Somebody always does. Mostly it’s me.” He puts the trowel down, quite straight, beside the bucket. In the morning a craftsman comes, and it takes him an hour, and it’s perfect. You can’t see anything any more. Itachi walks past it twice a day, and he never looks.",
+        "bond": -11,
+        "keep": [
+         "properly"
+        ],
+        "nextScene": "late"
        }
       ]
      },
@@ -1730,6 +1810,16 @@
          "dc": 22
         },
         "failText": "He looks happy, you think. At last. You’re so glad about it that you don’t look any more closely."
+       },
+       {
+        "id": "c2",
+        "label": "“You can do that another day. You’re not going anywhere.”",
+        "passText": "He looks at you with such naked fear that you laugh, because it can’t have been meant for you. Then it’s gone. “No,” says Itachi. “Of course not.” He lifts Sasuke down from the pig, and he’s holding him a bit too tightly. After that, whatever anybody asks him for, he doesn’t say yes any more. He says: “Quickly, then.”",
+        "bond": -9,
+        "keep": [
+         "anotherday"
+        ],
+        "nextScene": "shop"
        },
        {
         "id": "c1",
@@ -2532,6 +2622,260 @@
        "It’s Fugaku who looks up first. “How long has he been so thin?” he asks. “I wanted to ask you that,” says the Hokage. It isn’t a peace treaty. It goes on until four in the morning, and twice there’s shouting, and the teapot’s filled eleven times. But when the sun comes up, there’s a paper lying on the table with two names on it, and next to it an empty plate. Itachi’s asleep with his head on the table. Nobody dares to get up, because it might wake him."
       ]
      ]
+    }
+   },
+   "friction": {
+    "loved": [
+     "char_mikoto_uchiha",
+     "char_izumi_uchiha"
+    ],
+    "never": 0.185,
+    "at": 4,
+    "traits": [
+     {
+      "if": "killer",
+      "by": -3,
+      "never": 0.12,
+      "say": "People say you’ve killed, and that you don’t mind talking about it. Itachi asks you how many had children. He’s asking quite politely."
+     },
+     {
+      "if": "war",
+      "by": -2,
+      "never": 0.05,
+      "say": "Your village is at war with his. Itachi was four when he learned what that looks like. He counts your weapons, and bows."
+     },
+     {
+      "if": "head|kage",
+      "by": -1.5,
+      "never": 0.05,
+      "say": "You’re somebody who gives orders. Itachi says yes to you before you’ve finished."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2,
+      "say": "You’ve broken your word before. Itachi doesn’t hold it against you. He simply plans for it."
+     },
+     {
+      "if": "child",
+      "by": 1.5,
+      "say": "He forgets now and then that he’s the clever one, when you’re there. It’s because you don’t give him any marks."
+     },
+     {
+      "if": "kin",
+      "by": 2
+     }
+    ],
+    "line": {
+     "never": "Itachi’s polite to you. He’s never been late, he’s never contradicted you, and he’s never told you anything. It took you a long time to notice that that’s a door.",
+     "slow": "Itachi says yes to you. He says that to everybody. You haven’t earned a no yet.",
+     "quick": "Itachi said no to you today, about the last dango. He went quite pink. You could have kissed the cat.",
+     "deaf": "He told you something, and you gave him some good advice. He’s written it down, with all the rest.",
+     "mended": "Itachi’s got a list of things that he hasn’t forgiven himself for. He’s crossed off one. It had your name beside it."
+    },
+    "cool": {
+     "2": "“They’ve sent you?” Izumi’s asking you. She’d hoped for somebody else. So had he, probably.",
+     "4": "He bowed to you this morning. It was a little lower than usual. With Itachi that’s bad news.",
+     "6": "He’d put you down on his list between the captains and the Hokage: people who’ll be pleased if he comes."
+    },
+    "warm": {
+     "2": "On your window sill there’s a pear. He can’t give them to anybody else, he says; you’re the only one who knows.",
+     "4": "He tapped you on the forehead this morning, for no reason. Then he had to go and sit down, he’d been so bold.",
+     "6": "He let you win at shogi yesterday. When you got angry about it, he was so happy that he spilt the tea."
+    },
+    "echo": [
+     [
+      "doingwrong",
+      2,
+      "“They say he’s lost,” says Izumi. “I think he’s only making sure that he does it right.” You think of two empty hands, and look away."
+     ],
+     [
+      "wegoing",
+      3,
+      "“You needn’t wait for me,” Itachi says before you’ve even got your shoes on. “I know the way. I’ve timed it.”"
+     ],
+     [
+      "onlyme",
+      4,
+      "He’d put you on his list, among the ones who get a yes. He’s got a tiny cross beside each of those. It’s for headaches."
+     ],
+     [
+      "smileabit",
+      5,
+      "He smiles when he sees you. You know the smile by now. You ordered it."
+     ],
+     [
+      "toldcrow",
+      6,
+      "There’s a crow on the roof ridge opposite. She’s limping. Itachi’s looking at her, and then at you, and then at his plate."
+     ],
+     [
+      "pullyourself",
+      7,
+      "“Do I look all right?” he asks you. He asks you that now, whenever you meet. He used to ask other people."
+     ],
+     [
+      "creepy",
+      8,
+      "“Nineteen,” says Itachi under his breath as you go past number four in the north lane. Then he sees that you’ve heard. He never counts aloud in front of you again."
+     ],
+     [
+      "properly",
+      9,
+      "You come past the wall. It’s smooth, as if nothing had ever happened. That’s just the trouble with it."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "toldcrow",
+      "step": 7,
+      "scene": "story_bank",
+      "choice": "c2",
+      "say": "You’d like to look him in the eye and wait. The last thing that he showed you, eleven men with a net came to see."
+     },
+     {
+      "if": "creepy|smileabit",
+      "step": 9,
+      "scene": "bench",
+      "choice": "c2",
+      "say": "There’s an answer that you’d like to give him. You can see that he wouldn’t believe it, from you."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I have found out who it was,” says Itachi. “I was asked to look into it. I’m very thorough. I read the last page four times, because it had your name on it, and I thought that I’d made a mistake.”"
+      ],
+      [
+       "by_never",
+       "“You’ve never done me any harm,” says Itachi. “I went through all of it last night. There isn’t anything. I’m only tired, when you’ve been here. I thought that you ought to know. I’d want to.”"
+      ],
+      [
+       "toldcrow",
+       "“She still limps,” says Itachi. “I’ve thought a lot about how it can be that somebody tells just one person. I never found out. I’ve only stopped showing things.”"
+      ],
+      [
+       "creepy",
+       "“You saw me count,” says Itachi. “I was so glad that somebody saw it. Then you told me what you’d seen.”"
+      ],
+      [
+       "smileabit|pullyourself",
+       "“You told me to smile,” says Itachi. “You told me to pull myself together. I did it. I’m good at it. I’d only thought that there was one place where I needn’t be.”"
+      ],
+      [
+       "",
+       "“You’ve given me a great deal of advice,” says Itachi. “I followed all of it. I don’t know any more which bits of me are mine.”"
+      ]
+     ],
+     "again": [
+      [
+       "by_never",
+       "“There won’t be a next time,” he says gently, as if he were taking something out of a small child’s hand."
+      ],
+      [
+       "",
+       "“I used to say, next time,” says Itachi. “I say it to people when I want there to be one.” He doesn’t say it now. He waits until you’ve noticed."
+      ]
+     ]
+    },
+    "break": {
+     "title": "No Next Time",
+     "landmark": "Your own doorstep",
+     "premise": "He’s bringing back everything that you ever lent him.",
+     "scenes": [
+      {
+       "id": "story_bag",
+       "prompt": "It’s a quarter to six in the morning. Itachi’s standing on your doorstep with a parcel. He’s ironed the paper.\n\n“These are yours,” he says. “I’ve made a list.”\n\nIt’s all there. A handkerchief, washed. Four dango sticks, scrubbed clean, tied together. The stub of a pencil. A button that you’d been looking for for two years. He’s written the date beside every one of them.\n\n{why}\n\nHe says it without a mistake. He must have practised it, probably on the cat.\n\nThe street’s still grey. Somewhere a shutter’s going up. It’d be the moment for two fingers on your forehead. You notice that you’ve been leaning forward a little.\n\n{again}\n\n“I wanted to say no to you once,” says Itachi. “Properly. You ought to have one as well.” He takes a breath, all the way down. “No,” he says. It can stand up by itself. It’s the best one that he’s ever done.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“That was a good one.”",
+         "passText": "“Thank you,” he says. He means it, and that makes it worse. He bows. Halfway down the street he stops, and you think: now. But he’s only letting a snail cross. He waits until it’s right over on the other side. Then he goes on.",
+         "bond": 0,
+         "keep": [
+          "goodno"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Tap him on the forehead. Tock.",
+         "passText": "He doesn’t move. He could have got out of the way; you both know that. For one breath he’s got the face that he had with the pear. “Please don’t do that again,” says Itachi very softly. He’s put his hand over the place. He’s still got it there when he turns the corner.",
+         "bond": 0,
+         "keep": [
+          "lasttap"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "Take the parcel. Give him the button back.",
+         "passText": "“It’s yours,” says Itachi. “It’s on the list.” You put it in his hand and close his fingers. He looks at the fist. It’s the only thing all morning that he hadn’t planned for. “Then I’ll have to write it all out again,” he says. He takes it with him, though.",
+         "bond": 0,
+         "keep": [
+          "buttonback"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 1,
+     "tries": 2,
+     "title": "Spoon Number Twelve",
+     "landmark": "The roof above your bed",
+     "premise": "Somebody’s been paying off a debt that isn’t hers.",
+     "scenes": [
+      {
+       "id": "story_spoon",
+       "prompt": "Since Tuesday there’s been a spoon lying on your window sill every morning. Today there are five of them.\n\nThe crow’s sitting on the gutter. Behind the chimney somebody’s trying to be quiet, and he’s so good at it that the crickets have stopped.\n\n“She’s bringing you things,” says Itachi’s voice. “I can’t get her out of the habit. She does that when she thinks that somebody owes somebody something.” A pause. “I’ve come to collect them.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“There’s a foot sticking out.”",
+         "passText": "The foot disappears. After a while, it comes back. It’s only out by a few inches. “I was told once,” says the chimney, “to leave something sticking out. So that the right person can find me.”",
+         "bond": 4,
+         "nextScene": "chimney2"
+        },
+        {
+         "id": "c1",
+         "label": "Put the spoons out in a row. Climb up to him.",
+         "passText": "He makes room. There’s room for one and a half. You sit on the half.",
+         "bond": 4,
+         "nextScene": "chimney2"
+        }
+       ]
+      },
+      {
+       "id": "chimney2",
+       "prompt": "He looks tired. He’s holding a dango stick with nothing on it.\n\n“I said no to you,” says Itachi. “It was correct. I’ve gone over it.” He turns the stick round. “Only nobody ever told me what one does if one misses somebody all the same.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“I was wrong. I kept telling you how to be. How are you?”",
+         "passText": "He opens his mouth to say: very well, thank you. It doesn’t come. You sit there, and the crow walks up and down, and it takes until the lamps are lit. “Tired,” says Itachi. It’s one single word. He looks as if he’d put down a wardrobe. Then two fingers come, and they’re quite cold. Tock. “Next time,” he says, “I’ll say it faster.”",
+         "bond": 11,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "Say nothing. Buy three sticks of dango. Give him the third.",
+         "passText": "“That’s one too many,” says Itachi. “Yes,” you say. He eats it. He’s got sauce on his chin, and nobody tells him. The crow puts a spoon down between you. “Twelve,” says Itachi. He thinks. “I believe that now she thinks it’s paid.” He doesn’t take the spoons home with him. He’ll have to come back for them.",
+         "bond": 11,
+         "mend": true
+        },
+        {
+         "id": "c2",
+         "label": "“So say yes again. It’s easy. You always could.”",
+         "passText": "“Yes,” says Itachi. It’s quick, and friendly, and quite empty. He hears it himself. He gathers up the spoons and wipes each one on his sleeve. “I beg your pardon,” he says. “I thought I’d unlearnt that one.” In the morning there isn’t anything on your window sill.",
+         "bond": -4
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Itachi said no to you, once, and quite clearly. He bows when you meet. You taught him that word.",
+     "never": "Itachi has never said an unkind word to you. He’s never said any other sort either. There was nothing there to break."
     }
    }
   }

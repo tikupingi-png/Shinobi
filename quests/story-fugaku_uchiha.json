@@ -123,7 +123,7 @@
         "id": "c2",
         "label": "Run.",
         "passText": "You get four steps. Then something woollen comes down over your head from behind, and it’s wound round three times and tied. It’s his scarf. “To prevent escape,” he says. He has snow in his collar now, and he doesn’t mention it.",
-        "bond": 5,
+        "bond": 2,
         "nextScene": "walk",
         "keep": [
          "scarfed"
@@ -231,6 +231,16 @@
         "keep": [
          "hm"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“He lets them all in because it’s cold! It was HIS idea!”",
+        "passText": "You only wanted the captain to know how kind he is. The captain has to know it now. It’s in front of witnesses. “Is that so, cadet?” he says. He’s nearly sorry about it. Fugaku has to put thirteen people and a goose back out into the snow, one at a time, and hold the door. The last thing he says that night is to you: “It was correct. You don’t have to apologise for the truth.”",
+        "bond": -10,
+        "keep": [
+         "hisidea"
+        ],
+        "nextScene": "voice"
        }
       ]
      },
@@ -320,7 +330,7 @@
         "id": "c2",
         "label": "Call the police.",
         "passText": "“Oh, very funny,” she says. But she waits to see whether you’ll really do it. When you don’t, she nods, as if you’d come out rather well.",
-        "bond": 4,
+        "bond": 1,
         "nextScene": "why",
         "keep": [
          "nocall"
@@ -459,6 +469,16 @@
         "relDelta": {
          "char_mikoto_uchiha": 10
         }
+       },
+       {
+        "id": "c2",
+        "label": "“She doesn’t want to! Can’t you SEE that?”",
+        "passText": "He lets go of the cuffs as if they’d burned him. “No,” says Fugaku. “I can’t see that sort of thing. I’ve always got to be told.” He looks at Mikoto. She’s looking at you, and she’s furious. “I hadn’t SAID anything yet,” she says. It takes her a quarter of an hour to get him to look up again. He’d have shut up for ever. You could see it.",
+        "bond": -11,
+        "keep": [
+         "cantsee"
+        ],
+        "nextScene": "gate"
        },
        {
         "id": "c1",
@@ -733,6 +753,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“You let him go. You’ll have to live with that.”",
+        "passText": "“Yes,” says Fugaku through the door. He’d been waiting for somebody to say it. All the others had said that it wasn’t his fault, and he couldn’t do anything with that. Now he’s got something. You hear him getting up. You hear the lock. He isn’t unlocking it. He’s turning the key a second time. “Thank you,” he says. “That’s what I’d put, too.”",
+        "bond": -15,
+        "keep": [
+         "letgo"
+        ],
+        "nextScene": "key"
+       },
+       {
         "id": "c2",
         "label": "In through the window. Head first.",
         "passText": "You know how it’s done. You land on the coal box. He doesn’t even look up. “The window’s an escape route,” he says to the floor. “I ought to have had it barred.” That’s how you know that something’s wrong with him: he means it.",
@@ -879,6 +909,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“You did that. You and your orders.”",
+        "passText": "Three hundred people have heard it. He nods. He stands there with his cap straight, quite alone in the middle of a very wide street. “Yes,” says Fugaku. Then there’s a cry from upstairs, thin and cross and alive, and everybody throws their arms round each other. Nobody throws their arms round him. They’d all taken a step back, when you said it.",
+        "bond": -14,
+        "keep": [
+         "yourorders"
+        ],
+        "nextScene": "finger"
+       },
+       {
         "id": "c1",
         "label": "Roar. From the stomach. “MAKE SOME NOISE!”",
         "passText": "He looks at you. Then he roars as well, and he hasn’t got any order left in his voice at all. “MAKE A NOISE! PLEASE!”",
@@ -1019,6 +1059,16 @@
         "keep": [
          "toldthem"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Just say sorry. Then they’ll go home.”",
+        "passText": "“What for?” asks Fugaku. “For anything. It doesn’t matter.” He thinks about it. He can’t lie, but for the three hundred people asleep behind him he’d try. He takes off his cap. “I’m sorry,” he calls out. It’s dead quiet for a moment. “SO IT WAS THEM!” yells somebody at the back. He puts the cap on again. He doesn’t look at you.",
+        "bond": -13,
+        "keep": [
+         "saysorry"
+        ],
+        "nextScene": "stone"
        },
        {
         "id": "c2",
@@ -1345,6 +1395,16 @@
         "keep": [
          "sleevesgrow"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“Tell him what you know about the tower. He can write it down.”",
+        "passText": "You mean well. Sparrow writes down everything, that’s all he can do. He writes it in his best handwriting. A week later two people in grey come for the boy. They want to know who dictated that. “I did,” says Fugaku at once. It’s the first lie of his life, and it’s dreadful, and they don’t believe a word of it. They take Sparrow with them.",
+        "bond": -15,
+        "keep": [
+         "dictated"
+        ],
+        "nextScene": "gone"
        }
       ]
      },
@@ -1549,7 +1609,7 @@
         "id": "c2",
         "label": "“He’s in the barrel.”",
         "passText": "It’s quiet. The visitor gets up, slowly, and lifts the lid. There are pickles in it. Behind it the kitchen window’s open, and there’s a wet trail going over the sill. “How honest of you,” says the visitor to you. Fugaku’s looking at you too. He isn’t angry. He looks like somebody who’s been standing on a bridge, and somebody else has jumped, and he hasn’t.",
-        "bond": 6,
+        "bond": -6,
         "nextScene": "brine",
         "keep": [
          "saidbarrel"
@@ -1594,7 +1654,7 @@
         "id": "c0",
         "label": "Cheer too.",
         "passText": "You can’t help it, he looks so astonished. He sees you down there and raises two fingers from somebody’s head. You’ll often think of that later. You were cheering.",
-        "bond": 7,
+        "bond": -4,
         "nextScene": "wire",
         "keep": [
          "cheered"
@@ -1819,6 +1879,16 @@
         "relDelta": {
          "char_sasuke_uchiha": 8
         }
+       },
+       {
+        "id": "c3",
+        "label": "“He’s only fooling about, Captain. Don’t take it seriously.”",
+        "passText": "“Ah,” says Fugaku, relieved. “A game.” He picks up his pen. Sasuke turns his head and looks at you. He doesn’t say anything. You were his accomplice. “It WAS a crime,” he says, quite quietly, to the edge of the desk. That evening Fugaku asks you what the boy had actually wanted. When you tell him, he puts down his chopsticks. “And you knew that,” he says.",
+        "bond": -12,
+        "keep": [
+         "onlyfooling"
+        ],
+        "nextScene": "both"
        }
       ]
      },
@@ -2054,6 +2124,16 @@
          "dc": 22
         },
         "failText": "You wait. He waits too. He’s better at it than you are. After ten minutes you’re the one who’s confessed to a stolen apple. “We’ll take that separately,” says Fugaku."
+       },
+       {
+        "id": "c3",
+        "label": "“You’re going to get children killed. Your own, perhaps.”",
+        "passText": "It’s true. That’s why you say it. He doesn’t go red, and he doesn’t shout. He turns grey from the collar upwards. He takes a clean sheet, and he writes down what you’ve said, word for word, and signs it underneath as a witness. “I’ve thought of that every night,” says Fugaku. “I’d just never heard it out loud. From somebody I’d let in.”",
+        "bond": -10,
+        "keep": [
+         "childrenkilled"
+        ],
+        "nextScene": "second"
        }
       ]
      },
@@ -3137,6 +3217,243 @@
        "Itachi’s sitting on the kerb. You’ve explained it to him three times.\n\n“I take something that isn’t mine,” he repeats. “And then I run. And if I leave the money?”\n\n“Then it’s shopping,” you say."
       ]
      ]
+    }
+   },
+   "friction": {
+    "loved": [
+     "char_mikoto_uchiha"
+    ],
+    "never": 0.175,
+    "at": 4,
+    "traits": [
+     {
+      "if": "rogue",
+      "by": -3.5,
+      "never": 0.2,
+      "say": "There’s a poster of you hanging in the police station. It’s hanging straight. He sees to that every morning."
+     },
+     {
+      "if": "killer",
+      "by": -2.5,
+      "never": 0.08,
+      "say": "He’s got a file on you. It’s quite thick. He says good evening to you, and he’s got his hand in his shirt."
+     },
+     {
+      "if": "shady",
+      "by": -1.5,
+      "never": 0.04,
+      "say": "Fugaku knows what they say about you. He knows it with dates."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2,
+      "say": "You’ve broken a promise. In his book that’s on page four, just after arson."
+     },
+     {
+      "if": "clan_uchiha",
+      "by": 2,
+      "say": "You’re one of his. He corrects your collar when you go past. That’s love, with him."
+     },
+     {
+      "if": "child",
+      "by": 1.5
+     },
+     {
+      "if": "trueword",
+      "by": 1.5,
+      "say": "You keep your word. He’s told Mikoto so, over supper. It’s the longest sentence that he’s ever said about you."
+     }
+    ],
+    "line": {
+     "never": "Fugaku has never arrested you. You thought for a long time that that was a good sign.",
+     "slow": "“Everything in order,” says Fugaku when you meet. He says it like someone who’s going to check.",
+     "quick": "Fugaku arrested you again today. It was for whistling. There was soup.",
+     "deaf": "He told you something, in his way. You took it literally. So does everybody.",
+     "mended": "Fugaku’s given you a parking ticket. You haven’t got a cart. He’s in a splendid mood."
+    },
+    "cool": {
+     "2": "“Oh,” says Mikoto. “You. He’s got a face for you, did you know that?” She does it for you. It isn’t a nice face.",
+     "4": "He’s posted one policeman more than he needed. The policeman’s standing next to you.",
+     "6": "He looks at you, then at the ladder, then at the three neighbours who’d have done just as well.",
+     "8": "“You’ve got no charges outstanding,” says the officer at the door. He’s looked. He was told to."
+    },
+    "warm": {
+     "2": "There’s a scarf hanging on your door. There’s a note pinned to it: FOUND. PLEASE WEAR.",
+     "4": "He’s arrested you twice this week. Once it was for wet hair.",
+     "6": "You’ve been in his report again. “Suspicious,” it says. “Didn’t eat enough.”"
+    },
+    "echo": [
+     [
+      "hisidea",
+      2,
+      "“You’re the one with the truth,” Mikoto says, and squints at you. “He’s told me about that. He was on snow duty until March.”"
+     ],
+     [
+      "cantsee",
+      4,
+      "“You’ll tell me,” Fugaku says to you quietly, “if I’m not seeing something.” He really means that. He’s been afraid of it since the river."
+     ],
+     [
+      "letgo",
+      5,
+      "He’s got the key on a string round his neck. When he sees you, he feels for it. You were the one who helped him turn it."
+     ],
+     [
+      "yourorders",
+      6,
+      "He doesn’t give any orders when you’re there. He says: “It might be possible to.” It’s dreadful to listen to."
+     ],
+     [
+      "saysorry",
+      7,
+      "“They still say it was him,” an old woman tells you in the lane. “He said sorry, didn’t he? Who says sorry for nothing?”"
+     ],
+     [
+      "onlyfooling",
+      9,
+      "There’s a chicken feather stuck to his cap. He’s put it there himself. “It was a crime,” says Fugaku. “I looked it up afterwards. You’d told me that it was a game.”"
+     ],
+     [
+      "saidbarrel",
+      8,
+      "“You told them about the barrel,” says Fugaku. “It was the truth. I’d have had to do the same.” He’s scrubbing at a brine stain on the floor that hasn’t been there for months."
+     ],
+     [
+      "dictated",
+      8,
+      "There’s a boy’s shirt hanging over the back of the kitchen chair. It’s Sparrow’s size. Nobody’s come for it. Fugaku’s put it so that you can see it."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "letgo|yourorders",
+      "step": 7,
+      "scene": "cushion",
+      "choice": "c1",
+      "say": "You could say something about Kazuo’s hands. The last time you told him something like that, he locked a door for years."
+     },
+     {
+      "if": "dictated|saysorry",
+      "step": 9,
+      "scene": "plea",
+      "choice": "c0",
+      "say": "There’d be something else that he could do tonight. He’d have to trust your advice for it. He’s got two of yours in his files already."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I’ve examined the case,” says Fugaku. “I had the footprints measured. I didn’t want to have it be you. I measured them three times.”"
+      ],
+      [
+       "by_never",
+       "“I’ve got nothing against you,” says Fugaku. He holds up a folder. It’s quite empty. “That’s just it. I’ve been looking for a charge for years. For a reason to make you come in and sit down by the stove. I couldn’t think of one.”"
+      ],
+      [
+       "letgo",
+       "“You said that I let him go,” says Fugaku. “It’s correct. I look at you, and I see the ridge. Every time. I can’t arrest you for that. But I can’t have you in the kitchen any more either.”"
+      ],
+      [
+       "dictated",
+       "“That boy was fifteen,” says Fugaku. “He ate four bowls at our table. You dictated something to him that nobody survives. I’ve been to every gate. Nobody’s seen him.”"
+      ],
+      [
+       "yourorders|saysorry",
+       "“You’ve spoken for me,” says Fugaku, “in front of people. I can’t do that myself. I was grateful for it, each time. And then each time I went home and took off my cap, and there was a bit less underneath.”"
+      ],
+      [
+       "",
+       "“There’s a page about you,” says Fugaku. He turns it round so that you can see. “They’re all minor offences. I’ve let each of them go with a warning. I’ve run out of warnings.”"
+      ]
+     ],
+     "sentence": [
+      [
+       "by_never",
+       "“You’re free to go,” he says. It’s the saddest thing that he can say to anybody."
+      ],
+      [
+       "",
+       "“I’m releasing you,” says Fugaku. He has to say it twice. The first time nothing comes out."
+      ]
+     ]
+    },
+    "break": {
+     "title": "Released",
+     "landmark": "Cell Four",
+     "premise": "He’s summoned you to the police station. The stove’s out.",
+     "scenes": [
+      {
+       "id": "story_released",
+       "prompt": "You’ve been summoned. In writing. With a stamp.\n\nFugaku’s sitting behind his desk with his cap on. The stove’s out. In all these years you’ve never seen it out. There isn’t a sweet potato anywhere.\n\n“Sit down,” he says. And then, “No. You’d better stand.”\n\n{why}\n\nHe gets up. He goes to Cell Four and opens the door as wide as it’ll go, although there’s nobody in there. He stands next to it, to attention. It takes you quite a while to understand whom it’s open for.\n\n{sentence}\n\nThe handcuffs are lying on the desk. You put a finger on them. They’re cold. He’s stopped carrying the pair that’s meant for you in his shirt.\n\n“If it’s ever below zero,” says Fugaku to the wall behind you, “there’s a hostel in the east street. They don’t ask any questions.” He’s written down the address. He’s drawn a little map.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Hold out your wrists.",
+         "passText": "He looks at them. His hand really does go to his shirt, all by itself, after so many years. It stops at the second button. “No charge,” says Fugaku hoarsely. He has to look at the wall for a moment. You stand there with your arms stretched out until it gets silly. Then you go. Behind you he shuts the door of Cell Four, as quietly as one shuts a nursery.",
+         "bond": 0,
+         "keep": [
+          "nocharge4"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Salute. Go out in step.",
+         "passText": "He returns it. It’s perfect, on both sides, there’s nothing to be said against it. On the steps you hear the window open above you. “YOUR SCARF!” roars Fugaku, from the stomach. Two carts stop. You’ve left it behind. It comes sailing down. That’s the last thing that he ever shouts at you.",
+         "bond": 0,
+         "keep": [
+          "scarfthrown"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "Read the map.",
+         "passText": "It’s very exact. He’s put in every street lamp. On one corner it says: ICY. MIND YOUR STEP. You look up. He’s standing there like a wall that people have written on. “You never could say it, could you?” you ask him. “No,” says Fugaku. It’s an official statement. He’d sign it if you asked.",
+         "bond": 0,
+         "keep": [
+          "maplamps"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "rival": {
+     "title": "The Following Is in Order",
+     "landmark": "The corner by the bakery",
+     "premise": "Every evening he walks past your house, and writes something down.",
+     "scenes": [
+      {
+       "id": "story_order",
+       "prompt": "Every evening at half past eight Fugaku Uchiha walks past your house. He doesn’t say hello. He writes something down in his book, and goes on.\n\nIt’s been like that since he let you go. At first you thought that he was collecting something against you.\n\nToday it’s slippery. At the corner by the bakery he loses his footing, very slowly, with all his dignity, and the book slides across the ice until it’s lying at your feet. It’s open.\n\n“Light on,” it says. “Chimney smoking. Alive.” Under that it says the same thing. It goes on like that for eleven pages.\n\nHe’s sitting on the ice. He’s gone red to the tips of his ears. “That’s confidential,” says Fugaku.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Write in it: “Fell over. Twice, probably.” Give it back.",
+         "passText": "He reads it. “Once,” says Fugaku icily. He gets up, and falls over. He corrects it in the book, with the time. You don’t say good evening, either of you, not then and not later. But at half past eight you put the lamp in the window now, and if it’s ever late, somebody’s standing out there looking as if he were about to break the door down.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "halfpasteight"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“I can’t stand you either.” Help him up.",
+         "passText": "“That’s in order,” says Fugaku. He says it with great relief. It’s something that he can file. He lets you pull him up; he’s heavier than he looks. The next evening somebody’s spread sand on your bit of the pavement. It only goes as far as your gate, exactly. He’s measured it. He’s never going to like you. You’ll never slip.",
+         "bond": 9,
+         "respect": 12,
+         "keep": [
+          "halfpasteight"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "Fugaku Uchiha has released you. He held the door open himself. Whoever knows him knows that it’s the worst sentence he’s got.",
+     "never": "Fugaku never found a reason to arrest you. He looked for one for a long time."
     }
    }
   }

@@ -1000,7 +1000,7 @@
         "id": "c2",
         "label": "“Throw it over the wall with the others!”",
         "passText": "He laughs so much that you can see the hole where the tooth was. He takes a run-up and hurls it. You both hear it land. That’s to say, it’s only a bird. But he keeps looking at that wall for a while.",
-        "bond": 6,
+        "bond": 2,
         "nextScene": "oldb",
         "keep": [
          "thrownname"
@@ -1065,6 +1065,15 @@
         "keep": [
          "firstfist"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’re losing.”",
+        "passText": "He stops talking. He looks at the big one, a long way ahead, and then at his own legs. “I know,” says B. He runs on with his mouth shut. When A sticks out his fist, he nearly misses it.",
+        "bond": -8,
+        "keep": [
+         "youlose"
+        ]
        }
       ]
      }
@@ -1098,7 +1107,7 @@
         "id": "c2",
         "label": "Ask the shoemaker what he’s doing.",
         "passText": "“Lunch,” says the shoemaker through the crack. It’s half past nine. “Early lunch.” His fingers are shaking so much that the bolt won’t go in, and for one moment you’re angry, and then you’re only sorry, and you like that even less.",
-        "bond": 4,
+        "bond": -2,
         "nextScene": "slot"
        }
       ]
@@ -1231,6 +1240,16 @@
         "keep": [
          "stamped"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "Cross over to the other side. Just until you’re past the baker’s.",
+        "passText": "It’s only the breadth of a street. You wave across to him. You even sing along, quietly. Nobody goes clack on your side. At the top B’s waiting for you. “It’s all right,” he says. “They do come back when you walk over there. I’ve seen it.” He’s stopped looking at your feet, though. This morning he’d been so pleased that there were four.",
+        "bond": -13,
+        "keep": [
+         "crossedover"
+        ],
+        "nextScene": "woman"
        },
        {
         "id": "c1",
@@ -1496,7 +1515,7 @@
         "id": "c2",
         "label": "Lift the bar, just a crack.",
         "passText": "It’s warm in the crack, and it smells of low tide. Then something comes round the edge that’s got suckers on it. “NO!” screams B, from very far behind it, and the door’s torn shut from the INSIDE, so hard that dust comes down from the ceiling. There’s a red ring round your wrist, like a bracelet.",
-        "bond": 2,
+        "bond": -4,
         "nextScene": "sorry",
         "keep": [
          "suckered"
@@ -1589,6 +1608,16 @@
         "keep": [
          "floor"
         ]
+       },
+       {
+        "id": "c3",
+        "label": "“Could you two be quiet now? Some of us would like to sleep.”",
+        "passText": "It’s quiet at once. Both of them. You hadn’t known that you could do that. You wait. “Sorry,” whispers the door. It’s got no beat in it at all. After that you hear him holding on for three hours without any words, and you know now what the words were for. In the morning he’s bitten through his sleeve.",
+        "bond": -12,
+        "keep": [
+         "bequiet"
+        ],
+        "nextScene": "dawn"
        },
        {
         "id": "c2",
@@ -1782,7 +1811,7 @@
         "id": "c2",
         "label": "Look away. It isn’t your secret.",
         "passText": "You drink your soup. So does Motoi. He’s holding the bowl with both hands, so that you can both see that there’s nothing else in them.",
-        "bond": 6,
+        "bond": -3,
         "nextScene": "circle"
        }
       ]
@@ -1897,6 +1926,15 @@
         "bond": 12,
         "keep": [
          "wentout"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“I knew it too. I didn’t say anything.”",
+        "passText": "“You knew,” says B. He isn’t angry. He looks at his soup. “I turned my back to him because I knew. I turned it to you because I thought you were asleep.” He pushes the bench back a bit, so that he’s got both of you in front of him. For three days he never sits any other way.",
+        "bond": -12,
+        "keep": [
+         "knewtoo"
         ]
        },
        {
@@ -2114,6 +2152,19 @@
         "keep": [
          "sevenpaces"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“You could at least have warned them, B.”",
+        "passText": "You mean well. It’d be fairer. The whole camp breathes out, because somebody’s said it. “Yes,” says B. He goes to every single one of them, with his arm dripping, and says he’s sorry that they got a fright. It takes him half an hour. They’re all very nice to him. Nobody comes closer than seven paces. A was watching you the whole time.",
+        "bond": -13,
+        "keep": [
+         "warnthem"
+        ],
+        "nextScene": "fire",
+        "tell": [
+         "char_a_yotsuki"
+        ]
        }
       ]
      },
@@ -2224,6 +2275,19 @@
         "nextScene": "jacket",
         "keep": [
          "tellhim"
+        ]
+       },
+       {
+        "id": "c3",
+        "label": "“An island? With a proper house? That might even be good for him.”",
+        "passText": "“You see!” says the first coat, relieved. “Even his friends think so.” They write it down. With your name, as somebody who knows him well. WHUMP, it goes upstairs. That evening A reads the sheet aloud on the roof, down to the last line. He stops before the name. B’s read it over his shoulder. “With a proper house,” he says, and tries to laugh.",
+        "bond": -15,
+        "keep": [
+         "island"
+        ],
+        "nextScene": "jacket",
+        "tell": [
+         "char_a_yotsuki"
         ]
        },
        {
@@ -2621,6 +2685,15 @@
          "catstone"
         ],
         "if": "yugito"
+       },
+       {
+        "id": "c3",
+        "label": "“So which of the two of you won? I think the other one was better.”",
+        "passText": "You’re all tired. It’s a joke. The black eye turns to you, and then the other one, that isn’t black. “Which bit did you like best?” B asks politely. You name one. It’s the one with the elbows, that nobody can sit there if they’re in the way. He nods. He pulls them in. All evening he sits there with his elbows pulled in.",
+        "bond": -10,
+        "keep": [
+         "otherbetter"
+        ]
        }
       ]
      }
@@ -2839,6 +2912,16 @@
         ]
        },
        {
+        "id": "c3",
+        "label": "“Nine tails? I know somebody who’s got eight.”",
+        "passText": "It just slips out. You wanted to look important in front of the plaits. The man writes it down, quite fast, and says thank you, and pays for the whole table. Three weeks later the ferryman at Yuda’s lying in the reeds with a broken jaw. Somebody had asked him about a large man who sings. B carries him home on his back. He doesn’t tell you off. He tells you that he won’t be singing at Yuda any more.",
+        "bond": -17,
+        "keep": [
+         "eightsold"
+        ],
+        "nextScene": "bath"
+       },
+       {
         "id": "c2",
         "label": "Look for A.",
         "passText": "A’s standing by the pickles, with a barrel under each arm. He isn’t looking at the pickles. He’s been looking over here the whole time. He sets the barrels down very gently. When you turn round again, the bench beside you’s empty and still warm. “That’s the fourth one this year,” says A. You’d never have thought that a voice as big as his could be so small. “Don’t tell B.” B’s already heard.",
@@ -3032,6 +3115,16 @@
         "keep": [
          "bucketup"
         ]
+       },
+       {
+        "id": "c2",
+        "label": "“She’s right, you know. Rules are rules. Children live here.”",
+        "passText": "“Yes, Mrs Setsu,” says B once more, although she’d already finished. He looks at you, just quickly, the way you’d check whether the door’s still open. Karui’s staring at you as well. “But it CAUGHT me,” she says. You haven’t got an answer to that. Under the sleeve something pulls itself together, very small, right up to the shoulder.",
+        "bond": -11,
+        "keep": [
+         "rulesrules"
+        ],
+        "nextScene": "drum"
        }
       ]
      },
@@ -3141,6 +3234,291 @@
       ]
      }
     ]
+   },
+   "friction": {
+    "loved": [
+     "char_a_yotsuki",
+     "char_yugito_nii"
+    ],
+    "never": 0.155,
+    "at": 5,
+    "traits": [
+     {
+      "if": "killer",
+      "by": -1.5,
+      "never": 0.06,
+      "say": "B rhymes about everybody. He’s stopped in the middle of yours, and nobody’s heard the end."
+     },
+     {
+      "if": "head|kage",
+      "by": -1.5,
+      "say": "People in good coats make B terribly polite. You’re wearing one."
+     },
+     {
+      "if": "shady",
+      "by": 1.5,
+      "say": "They don’t think much of you in the village. B’s been saving you a seat because of it."
+     },
+     {
+      "if": "oathbreaker",
+      "by": -2,
+      "never": 0.05,
+      "say": "B’s heard that you don’t keep promises. He’s lived on two of them for years."
+     },
+     {
+      "if": "peer",
+      "by": 0.5
+     }
+    ],
+    "line": {
+     "never": "B gets on with everybody. With you he gets on as he does with everybody, and he’ll never get any further. He’s noticed that you count the steps to the door.",
+     "slow": "When you come along, B raps more quietly. Either you don’t like it, or he thinks that you don’t.",
+     "quick": "B’s got a rhyme on your name. It’s awful. He won’t part with it.",
+     "deaf": "B says something, and you answer the bit that didn’t matter. He’s started to say less.",
+     "mended": "B moved up without a word, and there was exactly enough room. He says that he’d never measured anybody else for it."
+    },
+    "cool": {
+     "2": "B says hello to you exactly as he says hello to shutters.",
+     "3": "“You don’t have to stay,” says B before he goes in. “The others didn’t either.” He really wants to make it easy for you.",
+     "4": "B’s put your blanket down on the side by the entrance. “In case you want to get out,” he says.",
+     "5": "He holds out his fist to everybody this morning. When he gets to you, he scratches his head with it."
+    },
+    "warm": {
+     "2": "He’s been waving since the corner. He waves with both arms, in case you’ve got one of those days when you only look at one.",
+     "4": "He’s kept half a turnip for you. The bigger half. He tells everybody that it’s the smaller one.",
+     "6": "“THERE’S MY AUDIENCE!” shouts B. There’s only you."
+    },
+    "echo": [
+     [
+      "youlose",
+      2,
+      "B walks a few steps behind you today. “So that nobody has to wait,” he says when you turn round."
+     ],
+     [
+      "crossedover",
+      3,
+      "“They said somebody’d be sitting outside,” B says through the wall before you’ve even introduced yourself. “On this side, or over there?”"
+     ],
+     [
+      "bequiet",
+      4,
+      "B’s humming, very quietly. He sees that you’re awake, and stops at once. “Sorry,” he whispers. “I know. You’d like to sleep.”"
+     ],
+     [
+      "knewtoo",
+      6,
+      "“If YOU find something out,” says B, “tell me, will you? Even if it’s nobody’s secret.” You both know which soup he’s thinking of."
+     ],
+     [
+      "warnthem",
+      7,
+      "“Hello! Don’t be frightened, it’s only me!” B shouts from a long way off. He does that now. He’s done it since the camp at the ravine."
+     ],
+     [
+      "island",
+      7,
+      "“An island,” says B. He points round him with both arms. “Proper house and everything. I thought I’d have a look at it. You said it might even be good for me.”"
+     ],
+     [
+      "otherbetter",
+      8,
+      "“The other one couldn’t come,” B says to you first of all. “The funny one. You’ve got to make do with me.”"
+     ],
+     [
+      "eightsold",
+      9,
+      "A lot of people talk about the ferryman of Yuda, whose jaw never quite grew straight again. When you’re there, B talks about something else."
+     ]
+    ],
+    "doors": [
+     {
+      "if": "island",
+      "step": 7,
+      "scene": "eye",
+      "choice": "c2",
+      "say": "You’d like to say something to Yugito. She’s heard about the sheet with your name on it. She looks at the sea until you’ve let it be."
+     },
+     {
+      "if": "warnthem|crossedover",
+      "step": 9,
+      "scene": "ask",
+      "choice": "c2",
+      "say": "You know what you’d like to promise him. You also know on which side of the street you were standing."
+     }
+    ],
+    "lines": {
+     "why": [
+      [
+       "by_blood",
+       "“I made up a verse for the funeral,” says B. “It was good. I got as far as who did it. Then it didn’t rhyme any more.”"
+      ],
+      [
+       "by_never",
+       "“You’ve never been mean to me,” says B. “I wanted to say that first. You’ve only always been so CAREFUL. Like somebody carrying a pan full of oil. I’m the pan.”"
+      ],
+      [
+       "eightsold",
+       "“The ferryman says hello,” says B. “He can say it again now. He can’t do the S.” He holds the notebook tighter. “You didn’t even want anything for it. That’s what I can’t get into a rhyme.”"
+      ],
+      [
+       "island",
+       "“There’s a sheet of paper in the tower,” says B. “With your name on it. As somebody who knows me well.” He nods. “I was proud of that. Until I got to the rest.”"
+      ],
+      [
+       "crossedover",
+       "“That time in Harbour Street,” says B. “You waved to me. From over there. I’ve thought about it a lot. The others at least went clack.”"
+      ],
+      [
+       "bequiet",
+       "“You know that night by the door?” says B. “He still asks me whether we’re allowed to. HE does. The one who’s bigger than the tower.”"
+      ],
+      [
+       "",
+       "“It’s only small things,” says B. “I’ve got them all in here. I went through them again. I thought there’d be a chorus.”"
+      ]
+     ],
+     "small": [
+      [
+       "by_never",
+       "“You can stop now,” he says. “Being careful.”"
+      ],
+      [
+       "",
+       "“I’m not cross,” he says. “I’ve tried being cross. I’m no good at it. It’s just that I’ve started counting the shutters again, and one of them’s you.”"
+      ]
+     ]
+    },
+    "break": {
+     "title": "Without a Beat",
+     "landmark": "The harbour wall",
+     "premise": "He’s written you a verse. He doesn’t want to rap it.",
+     "scenes": [
+      {
+       "id": "story_verse",
+       "prompt": "B’s sitting on the harbour wall with his legs dangling. He’s got the notebook on his knees, the first one, the one with the empty pages. It’s nearly full by now.\n\n“I’ve written one about you,” he says. “I’ve been at it for a week. I wanted to do it properly.” He opens it. He clears his throat. His foot’s hanging there quite still.\n\nIt isn’t going. The foot. You’ve known him long enough to know what that means.\n\n{why}\n\n{small}\n\nSomething in his stomach is rumbling, a long way down. He puts his hand on it. “HE says you should be thrown into the sea,” B reports. “I said that we don’t do that.”\n\nThen he tears the page out, folds it twice, and holds it out to you. He’s never torn a page out of that one before.\n\n“You don’t have to read it now,” he says. “It doesn’t rhyme anyway.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Hold out your fist to him.",
+         "passText": "He looks at it for a very long time. His own hand comes up a bit from his knee, all by itself, like a dog that’s heard its name. He catches it with the other one. “Not today,” says B, and it’s dreadful for him. He gets up and goes. At every shutter in Harbour Street he says good evening. Nobody goes clack any more. Only you’ve still got that in your ears.",
+         "bond": 0,
+         "keep": [
+          "fistleft"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "Read it now. Aloud.",
+         "passText": "You read. It’s five lines. At first he listens, and then he’s holding his hands over his ears. In the last line it says that he’d have carried you too, that time, wherever it was. “That line’s too long,” he says when you’ve finished. His sunglasses are quite steamed up. He takes his notebook and goes home along the wall. He walks on the side by the sea.",
+         "bond": 0,
+         "keep": [
+          "readaloud"
+         ]
+        },
+        {
+         "id": "c2",
+         "label": "“Then find yourself another audience.”",
+         "passText": "He nods. He even writes it down, he can’t help it, he writes everything down. “Audience,” he murmurs. For half a second you can see him looking for the rhyme. Then he claps the notebook shut. “I’ve already got one,” says B. He pats his stomach. “He was here before you.” It’s the only unkind thing that he’s ever said to anybody, and he apologises for it from the next corner.",
+         "bond": 0,
+         "keep": [
+          "sentaway"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "mend": {
+     "after": 1,
+     "tries": 2,
+     "title": "Four-Four Time",
+     "landmark": "The fog drum",
+     "premise": "Fog on the harbour, nine boats out, and nobody at the drum.",
+     "scenes": [
+      {
+       "id": "story_drum",
+       "prompt": "The fog came in so fast that the gulls are walking. There are nine boats still out. And up in the lighthouse it’s quiet, because the drummer’s in bed with a fever.\n\nYou’ve run up a hundred and twelve steps. So has somebody else. He got there first, he’s holding one of the two sticks, and he’s soaked in sweat.\n\n“It takes two,” says B. He isn’t looking at you. “One for the BOOM and one for the boom-boom.”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Take the other stick.",
+         "passText": "BOOM, says B. Boom-boom, say you. It goes on for three hours. You don’t talk. You can’t. By the second hour your hands are bleeding and you’re breathing in at the same time.",
+         "bond": 4,
+         "nextScene": "boats"
+        },
+        {
+         "id": "c1",
+         "label": "“You do the BOOM. I always come in too early.”",
+         "passText": "“I know,” says B. It slips out. You see him biting on it, so as not to grin. BOOM. You come in too early. He waits for you. Nobody’s ever noticed how good he is at that.",
+         "bond": 5,
+         "nextScene": "boats"
+        }
+       ]
+      },
+      {
+       "id": "boats",
+       "prompt": "The ninth boat’s in. Down on the quay somebody’s crying and laughing. The two of you are lying on the floor beside the drum, and your arms won’t do anything any more.\n\n“Why did you come up?” B asks the ceiling.",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "“Because I thought you’d be up here on your own. And because of that verse. You were right, line for line.”",
+         "passText": "It’s quiet for a while. “The fourth line was a bit mean,” says B. “The fourth one was the truest,” you say. He lies there. Then something knocks against your hand on the floorboards, very softly, without his looking. Tock. “HE says that you play like a goat,” B tells you. “But he says it in time.”",
+         "bond": 11,
+         "mend": true
+        },
+        {
+         "id": "c1",
+         "label": "“Somebody had to. It’d have looked bad otherwise.”",
+         "passText": "“Yes,” says B after a while. “It would.” He gets up and hangs his stick on the nail. He hangs yours up too. “You did it well,” he says, quite honestly, and holds the door for you, and stays up there until he can’t hear your steps any more.",
+         "bond": -4
+        },
+        {
+         "id": "c2",
+         "label": "“So are we friends again now?”",
+         "passText": "He sits up. He really thinks it over, you can see it, he looks into every corner. “I don’t know,” he says in a small voice. “You ask as if it were a bill.” He helps you up. He goes down first, and at the bottom he’s gone.",
+         "bond": -3
+        }
+       ]
+      }
+     ]
+    },
+    "rival": {
+     "title": "Worst Rapper in Kumo",
+     "landmark": "The market square",
+     "premise": "There’s a competition. There are two entrants.",
+     "scenes": [
+      {
+       "id": "story_stage",
+       "prompt": "THE GREAT RHYMING CONTEST OF KUMO, it says on the poster. B’s hung up sixty of them. It’s today. There’s a stage made of herring crates, and there’s a very large audience, and there’s one single entrant.\n\nB’s standing up there, looking at the empty crate opposite. He isn’t grinning quite as widely as usual.\n\nThen he sees you, right at the back. The two of you haven’t said a word to each other for a long time.\n\n“That one there,” says B into the silence, and points. “Doesn’t like my rhymes. Never has. Let’s hear if anybody’s got better ones!”",
+       "choices": [
+        {
+         "id": "c0",
+         "label": "Climb up. Take him apart.",
+         "passText": "You’re dreadful. He’s dreadful. But you’re dreadful in completely different ways, and the market’s lying on its stomach with laughter. You tell him in rhyme everything that’s ever annoyed you about him. He tells you too. It’s astonishing how much fits into four lines. In the end the herring crate decides, by breaking under you. “SAME TIME NEXT YEAR!” shouts B. He doesn’t hold out his fist. He points at you with it. That isn’t friendship. But he’s already looking forward to it.",
+         "bond": 9,
+         "respect": 10,
+         "keep": [
+          "contest"
+         ]
+        },
+        {
+         "id": "c1",
+         "label": "“They’re bad. But nobody else’s are so much yours.”",
+         "passText": "You say it from where you’re standing, quite loudly. It’s quiet. B scratches his head. “That’s the best bad review I’ve ever had,” he says, and writes it down. He won’t sit down next to you. But from then on there’s a line on every one of his posters, right at the bottom: THE HARSHEST CRITIC IN KUMO WILL BE THERE. And a chair, right at the back, that nobody else is allowed to sit on.",
+         "bond": 9,
+         "respect": 10,
+         "keep": [
+          "critic2"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "gone": {
+     "sore": "B’s torn a page out of his notebook, and it had you on it. He’ll always say good morning. He doesn’t shout it any more.",
+     "never": "B gets on with everybody, and he couldn’t get on with you. He was the more surprised of the two of you."
+    }
    }
   }
  ],

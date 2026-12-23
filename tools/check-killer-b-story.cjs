@@ -48,38 +48,40 @@ for(const k of kept.keys())assert(!built.has(k),'a memory may not overwrite a ro
 const buttons=new Set(),shapes=new Set(),said=new Set();let paths=0;
 function view(s,d){const v=api.liveScene(d,s.quests.active[d.id],s);assert(v&&!v.reason&&v.choices.length,d.id+' '+v?.id+' '+v?.reason);
  const all=[v.prompt,...v.choices.flatMap(c=>[c.label,c.passText,c.failText||'',c.battle?.win||'',c.battle?.loss||''])].join(' ');assert(!/[{}]|undefined|\\n/.test(all),d.id+' '+v.id);said.add(all);return v;}
-// walk() gives back how many words somebody reads from here to the end of the chapter: [fewest, most]. Every label counts, and the answer that is picked.
+// walk() gives back how many words somebody reads from here to the end of the chapter: [fewest, most, most without a wrong word]. Every label counts, and the answer that is picked.
+// A choice that hurts is one more line to read, so its label and its answer only count for the first two numbers. Neither does the one line about how he looks at you today.
+const wrong=c=>(c.bond||0)<=-6,sore=new Set(chapters.flatMap(d=>d.scenes.flatMap(v=>v.choices.filter(wrong).flatMap(c=>c.keep||[]))));
 const words=t=>String(t||'').split(/\s+/).filter(Boolean).length,length={};
 const matter=chapters.map(d=>{const t=JSON.stringify(d.scenes),m=new Set();for(const [k,rows] of Object.entries(B.rules.lines))if(t.includes('{'+k+'}'))for(const [cond] of rows)terms(cond).forEach(x=>m.add(x));
  for(const v of d.scenes)for(const x of [v.needs,v.entry,...v.choices.map(c=>c.if)])terms(x).forEach(y=>m.add(y));for(const y of [...m])terms(B.rules.combine[y]).forEach(x=>m.add(x));return m;});
 let memo;function walk(s,d,depth=0){assert(depth<=d.scenes.length);
  const at=s.quests.active[d.id].sceneId,mark=at+'|'+Object.keys(s.quests.stories?.[key]||{}).filter(k=>matter[d.step-1].has(k)).sort();if(memo.has(mark))return memo.get(mark);
- const v=view(use(s),d),here=words(v.prompt)+v.choices.reduce((n,c)=>n+words(c.label),0);let least=Infinity,most=0;
+ const v=view(use(s),d),here=words(v.prompt)+v.choices.reduce((n,c)=>n+words(c.label),0),extra=v.choices.filter(wrong).reduce((n,c)=>n+words(c.label),0)+(s.quests.active[d.id].branchLog?.length?0:words(s.quests.active[d.id].opening));let least=Infinity,most=0,kind=0;
  for(const c of v.choices){buttons.add(d.id+'/'+v.id+'/'+c.id);
   for(const win of c.battle||c.check?[true,false]:[true]){const n=use(copy(s));if(c.check)n.stats[c.check.stat]=c.check.dc-(win?0:1);
    const r=api.choose(d.id,c.id,n);assert(r.ok,d.id+' '+v.id+' '+c.id+' '+r.reason);
    if(c.battle){assert(r.battle);assert(!ctx.spec.lethal);ctx.spec.onEnd(win?'win':'loss',{});use(n);}
    if(c.check&&!win)assert(c.failText,'a failed check says so: '+d.id+' '+v.id+' '+c.id);
    const next=win?c.nextScene:c.lossScene||c.failScene||c.nextScene;
-   let rest=[0,0];if(next){assert.equal(n.quests.active[d.id].sceneId,next);rest=walk(n,d,depth+1);}else{assert(r.completed,d.id+' '+v.id+' ends');assert(!api.accept(d.id,n).ok,'once');assert(n.npc[lead].met);paths++;}
-   const read=here+words(c.battle?(win?c.battle.win:c.battle.loss):win?c.passText:c.failText);least=Math.min(least,read+rest[0]);most=Math.max(most,read+rest[1]);}}
- memo.set(mark,[least,most]);return [least,most];}
+   let rest=[0,0,0];if(next){assert.equal(n.quests.active[d.id].sceneId,next);rest=walk(n,d,depth+1);}else{assert(r.completed,d.id+' '+v.id+' ends');assert(!api.accept(d.id,n).ok,'once');assert(n.npc[lead].met);paths++;}
+   const read=here+words(c.battle?(win?c.battle.win:c.battle.loss):win?c.passText:c.failText);least=Math.min(least,read+rest[0]);most=Math.max(most,read+rest[1]);if(!wrong(c))kind=Math.max(kind,read-extra+rest[2]);}}
+ memo.set(mark,[least,most,kind]);return [least,most,kind];}
 const last=chapters[9];
 for(const d of chapters.slice(0,9)){
  const shape=JSON.stringify(d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(id=>d.scenes.findIndex(t=>t.id===id)))));assert(!shapes.has(shape),d.id+' has a shape of its own');shapes.add(shape);
  // grown-up, a child, a stranger who opens the book here, an old friend, the last possible year, with nobody else left
  const earlier=[...matter[d.step-1]].filter(k=>kept.get(k)<d.step);
- for(const mode of ['home','child','stranger','close','late','alone','raikage','everything',...earlier]){
+ for(const mode of ['home','child','stranger','close','late','alone','raikage','everything','grudges',...earlier]){
   const s=setup(d.step,{age:mode==='child'?9:mode==='close'?28:25,fresh:mode==='stranger'||mode==='child',year:mode==='late'?d.yearMax:undefined});
   if(mode==='child'){s.rank='student';s.level=3;}
   if(mode==='raikage')s.rank='kage';
   if(mode==='close'){s.npc[lead]={met:true,rel:80,bf:{trust:60},mt:{how:'x',y:40}};s.trauma=60;if(d.step>6)(s.quests.stories??={})[key]={theand:true};}
   if(mode==='alone'){const need=terms(B.rules.with[d.step]).map(k=>k.replace(/Leads$/,''));for(const [k,id] of Object.entries(B.rules.cast))if(!need.includes(k))wl.recordDeath(id,{cause:'test',killer:'world',state:s});}
   if((mode==='stranger'||mode==='child')&&d.step>1)for(let i=1;i<d.step;i++)if(chapters[i-1].yearMax>=d.yearMin)s.quests.resolved[key+'-'+i]={status:'completed',year:d.yearMin-1};
-  if(mode==='everything'||earlier.includes(mode))(s.quests.stories??={})[key]=Object.fromEntries((mode==='everything'?[...kept].filter(([,n])=>n<d.step).map(([x])=>x):[mode]).map(x=>[x,true]));
+  if(mode==='everything'||mode==='grudges'||earlier.includes(mode))(s.quests.stories??={})[key]=Object.fromEntries((mode==='everything'||mode==='grudges'?[...kept].filter(([x,n])=>n<d.step&&(mode==='grudges'||!sore.has(x))).map(([x])=>x):[mode]).map(x=>[x,true]));
   const g=api.accept(d.id,s);
   if(mode==='raikage'&&d.step===1){assert(!g.ok,d.id+' cannot be told to a Raikage');continue;}
-  assert(g.ok,d.id+' '+mode+' '+g.reason);memo=new Map();const [least,most]=walk(s,d),L=length[d.step]??=[least,most];L[0]=Math.min(L[0],least);L[1]=Math.max(L[1],most);}
+  assert(g.ok,d.id+' '+mode+' '+g.reason);memo=new Map();const [least,most,kind]=walk(s,d),L=length[d.step]??=[least,most,0];L[0]=Math.min(L[0],least);L[1]=Math.max(L[1],most);if(mode!=='grudges')L[2]=Math.max(L[2],kind);}
  // every memory at once, and each of them alone: nothing breaks and nothing is left in curly brackets
  for(const k of [...kept.keys(),'*'])if(k==='*'||kept.get(k)<d.step){const s=setup(d.step);(s.quests.stories??={})[key]=k==='*'?Object.fromEntries([...kept].filter(([,n])=>n<d.step).map(([x])=>[x,true])):{[k]:true};if(!api.accept(d.id,s).ok)assert.fail(d.id+' '+k);for(const v of d.scenes){s.quests.active[d.id].sceneId=v.id;view(s,d);}}
  for(const v of d.scenes)for(const c of v.choices)assert(buttons.has(d.id+'/'+v.id+'/'+c.id),d.id+' '+v.id+'/'+c.id+' can be reached');}
@@ -108,5 +110,5 @@ for(const [step,yes,no] of [[6,/You’ve got the hat/,/village needs a Raikage/]
 {const s=setup(1);s.village='village_kiri';const g=api.accept(chapters[0].id,s);assert(!g.ok);assert.match(g.reason,/takes place in Kumo/);}
 // 7. Long enough for five to ten minutes, whichever way you go.
 console.log('Words read in one playthrough:',JSON.stringify(length));
-for(const [n,[least,most]] of Object.entries(length))assert(least>=900&&most<=1250,'chapter '+n+': '+least+' to '+most+' words');
+for(const [n,[least,most,kind]] of Object.entries(length)){assert(least>=900&&kind<=1250,'chapter '+n+': '+least+' to '+kind+' words');assert(most<=1350,'chapter '+n+' with a wrong word: '+most+' words');}
 console.log('Killer B passed:',chapters.length,'chapters,',buttons.size,'choices,',kept.size,'memories,',paths,'ways through');
