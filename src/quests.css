@@ -145,3 +145,7 @@ div.qp .qp-note{white-space:normal}
 .q-written .q-meta {text-transform:capitalize;line-height:1.5}
 .q-written button {white-space:normal;min-height:44px;max-width:100%;box-sizing:border-box}
 .q-written button.choice {text-align:left;font-size:15px;line-height:1.4;padding:12px}
+
+/* friction.js: a wrong word, and how somebody stands to you */
+.q-res-box.q-sour{border-color:rgba(208,112,96,.55);background:rgba(208,112,96,.1)}
+.q-mood{font-style:italic;border-left:3px solid var(--qa,#c98f2b)}

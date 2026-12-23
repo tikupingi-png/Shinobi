@@ -1035,6 +1035,7 @@ function afterModalChoice(){
 /*__PORTRAITS__*/
 /*__ROGUE__*/
 /*__WORLD-LEDGER__*/
+/*__FRICTION__*/
 /*__QUESTS__*/
 /*__QUEST-BRIDGE__*/
 /*__CRISIS__*/
