@@ -1,5 +1,5 @@
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.209';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.210';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -15,12 +15,14 @@ function slotsModal(){
       (n!==cur?'<button class="chip actchip" data-slot="use|'+n+'">'+(i?'Load':'New life')+'</button>':'')+(i&&n!==cur?'<button class="chip actchip" data-slot="del|'+n+'">Delete</button>':'')+'</div></div>';}
   h+='<h3 style="margin-top:12px">Export / import</h3><div class="muted">Export saves your active life to a file (or text you can copy). Import replaces the active slot.</div>'+
     '<button class="btn" data-slot="exp|0">📤 Export this life</button><button class="btn" data-slot="imp|0">📥 Import a save</button><div id="slot-io"></div>';
+  h+=backupHTML();
   queueModal({title:'💾 Save slots',html:h,choices:[{text:'Close'}],bind:slotsBind});
 }
 function slotsBind(){
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-slot]'),function(b){b.onclick=function(){
     var p=b.getAttribute('data-slot').split('|'),n=+p[1];
     if(p[0]==='use'){slotUse(n);}
+    if(p[0]==='back'){var r0=backupLoad(b.getAttribute('data-slot').slice(5));if(r0===true){S=null;slotUse(curSlot(),true);}else if(r0)$('slot-io').innerHTML='<div style="color:var(--bad)">'+esc(r0)+'</div>';}
     if(p[0]==='del'){if(confirm('Delete the life in slot '+n+'? This cannot be undone.')){try{localStorage.removeItem(slotKey(n));}catch(e){}modalOn=false;$('modal').classList.remove('on');slotsModal();}}
     if(p[0]==='exp'){if(!S)return;save();var txt=JSON.stringify({shindai:1,ver:QOL_VER,save:S});
       try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='shindai-'+String(S.name).replace(/\W+/g,'_')+'-age'+S.age+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}
@@ -30,11 +32,41 @@ function slotsBind(){
       $('slot-go').onclick=function(){var r=importSave($('slot-txt').value);if(r!==true){$('slot-err').textContent=r;return;}S=null;slotUse(curSlot(),true);};}
   };});
 }
+/* ----- automatic backups: the last three states of a slot, at most one an hour while you play, and one before a save is replaced.
+   They are the first thing to go when the browser's storage is full, so they never stand in the way of the real save. ----- */
+var BK_MAX=3,BK_MS=3600000;
+function backupKey(n,t){return 'shindaiBackup_'+n+'_'+t;}
+function backupList(n){var L=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),m=/^shindaiBackup_(\d+)_(\d+)$/.exec(k||'');if(m&&(n==null||+m[1]===n))L.push({k:k,n:+m[1],t:+m[2]});}}catch(e){}return L.sort(function(a,b){return b.t-a.t;});}
+function backupDrop(list){var c=0;list.forEach(function(b){try{localStorage.removeItem(b.k);c++;}catch(e){}});return c;}
+function backupNow(force){var n=curSlot(),L=backupList(n),t=Date.now(),raw=null;if(!force&&L.length&&t-L[0].t<BK_MS&&t>=L[0].t)return false;
+  try{raw=localStorage.getItem(SAVE_KEY);var s=JSON.parse(raw||'null');if(!s||s.v!==2)return false;if(L.length&&localStorage.getItem(L[0].k)===raw)return false;
+    if(L.length&&L[0].t>=t)t=L[0].t+1;localStorage.setItem(backupKey(n,t),raw);backupDrop(backupList(n).slice(BK_MAX));return true;}
+  catch(e){backupDrop(backupList(n).slice(1));return false;}}
+function backupLoad(k){var raw=null,s=null;if(!backupList(curSlot()).some(function(b){return b.k===k;}))return 'This backup is no longer there.';
+  try{raw=localStorage.getItem(k);s=JSON.parse(raw);}catch(e){}if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'This backup is damaged and can’t be loaded.';
+  if(!confirm('Go back to '+s.name+', age '+s.age+'? Your present state is kept as a backup.'))return '';
+  if(S)save();backupNow(true);try{localStorage.setItem(SAVE_KEY,raw);}catch(e){return 'Could not load it: '+e.message;}return true;}
+function backupAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';}
+function backupHTML(){var L=backupList(curSlot()),h='<h3 style="margin-top:12px">Automatic backups</h3>';if(!L.length)return h+'<div class="muted">The game keeps the last three states of this slot, about one an hour. There is none yet.</div>';
+  h+='<div class="muted">The last states of this slot. Loading one keeps your present state as a backup.</div>';
+  L.forEach(function(b){var s=null;try{s=JSON.parse(localStorage.getItem(b.k));}catch(e){}h+='<button class="btn" data-slot="back|'+b.k+'"'+(s?'':' disabled')+'>↩️ '+(s?esc(s.name)+', age '+s.age:'Damaged')+'<small>'+backupAgo(b.t)+'</small></button>';});return h;}
+/* a full storage: first throw out backups, then try the real save again */
+var _bkSave=save;save=function(){if(!S)return false;var ok;// no life open: never write "nothing" over a save
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));save.bad=0;ok=true;}catch(e){if(backupDrop(backupList()))ok=_bkSave.apply(this,arguments);else return _bkSave.apply(this,arguments);}
+  if(ok&&S&&!HEADLESS)try{backupNow();}catch(e){}return ok;};
+/* a save that can't be opened is never thrown away silently */
+function backupRescue(raw){var L=backupList(curSlot()).filter(function(b){try{var s=JSON.parse(localStorage.getItem(b.k));return s&&s.v===2&&CLAN[s.clan];}catch(e){return false;}});
+  function go(b){try{localStorage.setItem(SAVE_KEY,localStorage.getItem(b.k));}catch(e){toast('⚠️ Could not load it');return;}S=null;slotUse(curSlot(),true);}
+  queueModal({title:'🛟 This life could not be opened',text:'The save in slot '+curSlot()+' is damaged. '+(L.length?'You can go back to an automatic backup.':'There is no backup of it.')+' You can also copy the damaged save, in case it can be repaired. It stays where it is until you start a new life.',
+    html:'<textarea readonly aria-label="Damaged save" style="width:100%;height:70px;font-size:11px">'+esc(String(raw).slice(0,2000000))+'</textarea>',
+    choices:L.map(function(b){var s=JSON.parse(localStorage.getItem(b.k));return {text:'↩️ '+s.name+', age '+s.age+' ('+backupAgo(b.t)+')',fn:function(){go(b);}};}).concat([{text:'Start a new life'}])});
+  if(!modalOn&&typeof nextModal==='function')nextModal();}
+window.BACKUP={rescue:backupRescue,list:backupList,now:backupNow,load:backupLoad,html:backupHTML};
 function importSave(txt){ // returns true or an error message
   var o;try{o=JSON.parse(String(txt||'').trim());}catch(e){return 'That is not a valid save file.';}
   var s=o&&o.save?o.save:o; if(!s||s.v!==2||!CLAN[s.clan]||typeof s.age!=='number')return 'That file is not a Shindai save.';
   if(S&&S.alive&&!confirm('Replace the life in this slot with '+s.name+'?'))return 'Cancelled.';
-  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){return 'Could not save: '+e.message;}
+  try{if(typeof repairAcademyState==='function')repairAcademyState(s);if(typeof ensureRogue==='function')ensureRogue(s);if(window.WLEDGER)window.WLEDGER.syncAllSystems(s);backupNow(true);localStorage.setItem(SAVE_KEY,JSON.stringify(s));if(!S)S=s;}catch(e){return 'Could not save: '+e.message;}
   return true;
 }
 /* ----- life timeline: milestones kept forever (the log keeps only the last 400 lines) ----- */

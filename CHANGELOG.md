@@ -1,3 +1,7 @@
+## v0.5.210 — Nothing gets lost
+- 💾 The game now keeps automatic backups: the last three states of a slot, about one an hour, and one before an import. You find them under ☰ → Save slots.
+- 🛟 If a save can't be opened, you get a rescue screen instead of an empty new life.
+
 ## v0.5.209 — Who stands where
 - 👥 War tab: every front now shows who stands there, on both sides: 👑 the commander, ⭐ the powerhouses and 🥷 the shinobi stationed there. Nobody serves at two fronts, the dead are replaced, and the same people stand in your battles.
 - 🔥 The battle of the year: once each war year you play one big battle at your own front, with a camp, people to save and an enemy with a face. There are 17 of them.
