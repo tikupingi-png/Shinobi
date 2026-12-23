@@ -1007,6 +1007,7 @@ function afterModalChoice(){
 /*__COMBO__*/
 /*__DUO__*/
 /*__BOARD__*/
+/*__INTENT__*/
 /*__ERAJUMP__*/
 /*__DYNASTY__*/
 /*__CLANEXPANSION-MAP__*/

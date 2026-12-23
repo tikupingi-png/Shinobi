@@ -936,3 +936,11 @@ header{gap:8px}
 #main .journal-links.bd-l{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin-top:10px}
 #main .journal-links.bd-l:not(.bd-full){position:static}
 @media(min-width:740px){#main .bd,#main .bd-h{max-width:740px;margin-inline:auto}}
+/* what the enemy is about to do */
+.it-box{margin:10px 0;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--surface)}
+.it-t{display:flex;gap:10px;align-items:center}
+.it-t>span{font-size:24px}
+.it-t b,.it-t small{display:block;line-height:1.35}
+.it-t small{color:var(--muted);font-size:13px}
+#mbox .it-b{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+#mbox .it-b .btn{margin:0;padding:9px 4px;min-height:44px;font-size:13px;text-align:center;justify-content:center}

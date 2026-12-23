@@ -3,6 +3,7 @@
 - ⚡ 44 people from the series have one of their own, with their own scene: Tobirama's Flying Thunder Swap, Killer B's Eight-Beat Drop, Kushina's Red Chain Whirlpool, Haku's Two Faces in the Ice and many more. With everybody else it comes from both your natures.
 - 👥 Close friends from your village now come along to your team battles in the war.
 - 🗓️ The Life screen now starts with "This year": up to five cards with what is waiting for you (the next story chapter, the battle at your front, a friend with an idea, what is missing for the next rank). One tap and you are there. Below that is what happened this year, and your whole life is behind a button.
+- 👀 Fights: you now see what the enemy is about to do, and you can react. Interrupt their seals, slip away from a blow and hit back, guard, or strike hard while they catch their breath. Once you have seen a jutsu, you recognise it. Whoever always does the same thing gets read, and strong enemies sometimes feint.
 - 🎭 Fixed: ANBU members who died late in the year could still stand on your list.
 
 ## v0.5.206 — On what charge?
