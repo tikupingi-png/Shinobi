@@ -1,0 +1,110 @@
+// Cross-feature release checks against the actual bundled index (no browser dependency).
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+assert.equal(scripts.length,2,'two original game scripts expected');
+function mkEl(){return {innerHTML:'',textContent:'',value:'',style:{},clientWidth:390,clientHeight:640,scrollHeight:1200,scrollTop:0,scrollLeft:0,classList:{add(){},remove(){},toggle(){},contains(){return false;}},querySelectorAll(){return [];},querySelector(){return null;},getAttribute(){return null;},setAttribute(){},addEventListener(){},insertAdjacentHTML(){}};}
+const store={},els={},math=Object.create(Math);
+let seed=74000;
+math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const ctx={console,Math:math,JSON,Date,setTimeout,clearTimeout,confirm:()=>true,innerWidth:390,
+ document:{getElementById:id=>els[id]||(els[id]=mkEl()),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){}},
+ localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}}};
+ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;ctx.SL_DEBUG=true;
+vm.createContext(ctx);vm.runInContext(scripts[0],ctx,{timeout:10000});
+const exposed=scripts[1].replace(/boot\(\);(\s*\}\)\(\);\s*)$/,'window.__ev=function(x){return eval(x)};boot();$1');
+assert.notEqual(exposed,scripts[1],'boot hook not found');
+vm.runInContext(exposed,ctx,{timeout:15000});
+const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=ctx.GW_API,T=ctx.TW,VF=ctx.VF,ev=ctx.__ev;
+assert.ok(G&&D&&VF&&T&&M);
+function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);assert.ok(db,clan);G.newLife({name:'QA',clan,village:db.villages[0].id,sex:'m',by:year-age});const S=G.state();S.age=age;S.by=year-age;S.alive=true;S.level=level;S.ryo=100000;S.rep=80;S.posts=S.posts||[];if(!S.posts.includes('clan_head'))S.posts.push('clan_head');if(ctx.CDP&&ctx.CDP.kh)ctx.CDP.kh().power=80;return S;}
+ctx.document.createElement=mkEl;ctx.document.getElementById("hd-quests").appendChild=()=>{};
+const api=ctx._QUESTS_API;
+
+// Itachi's book: every way through chapters 1 to 9 for every kind of life; the tenth is the night itself.
+const key='canon-itachi_uchiha',book=JSON.parse(fs.readFileSync(api.PACK_URLS[key]));api.registerPack(key,book);
+const B=book.book[0],lead=B.actorId,wl=ctx.WLEDGER,chapters=B.chapters.map((_,i)=>api.getQuest(key+'-'+(i+1)));
+const FU='char_fugaku_uchiha',MI='char_mikoto_uchiha',SH='char_shisui_uchiha',SA='char_sasuke_uchiha',IZ='char_izumi_uchiha',DA='char_danzo_shimura';
+const base=life('clan_nara',63,14,60);
+Object.assign(base,{team:null,rank:'jonin',village:'village_konoha',family:[],early:{},npc:{},partner:null,villageStanding:75,killed:{},saved:{},passed:{},crisis:{past:{}},anbu:null});
+api.ensure(base);wl.ensure(base);const clean=JSON.stringify(base);
+const copy=o=>JSON.parse(JSON.stringify(o));function use(s){ctx.input=s;ev('S=window.input');return s;}
+function setup(i,o={}){const s=use(JSON.parse(clean)),y=o.year||chapters[i-1].yearMin;s.by=y-(o.age||14);s.age=o.age||14;if(o.rank)s.rank=o.rank;
+ if(i>1&&!o.stranger){s.npc[lead]={met:true,rel:o.rel??60,mt:{how:'x',y:63},bf:{trust:32}};s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:chapters[i-2].yearMin};}return s;}
+const mem=(s,...k)=>{const m=((s.quests.stories??={})[key]??={});k.forEach(x=>m[x]=true);return s;};
+const peace=s=>{s.arc=s.arc||{};(s.arc.f??={}).uchihaSafe=1;(s.arc.prev??={})[70]=1;};
+ev('nextModal=function(){window.spec=modalQ.shift().combatSpec};save=function(){}');
+// 1. Every memory a line or a choice asks for can already exist by then; every condition names something real.
+const kept=new Map();chapters.forEach((d,i)=>d.scenes.forEach(v=>v.choices.forEach(c=>(c.keep||[]).forEach(k=>kept.set(k,Math.min(kept.get(k)??99,i+1))))));
+const built=new Set(['','met','home','visitor','friend','enemy','junior','student','squadmate','classmate','relative','authority','rival','fallen','present','date','reciprocal','leader',...Object.keys(B.rules.cast),...Object.keys(B.rules.cast).map(k=>k+'Gone'),...Object.keys(B.rules.conditions),...Object.keys(B.rules.combine)]);
+const usedIn=k=>chapters.findIndex(d=>d.scenes.some(v=>v.prompt.includes('{'+k+'}')||v.choices.some(c=>(c.passText+c.label+(c.failText||'')).includes('{'+k+'}'))))+1;
+const real=(expr,at,where)=>{for(const t of (expr||'').split(/[|&]/).map(x=>x.replace('!','')))assert(built.has(t)||kept.get(t)<=at,where+': '+t);};
+for(const [k,rows] of Object.entries(B.rules.lines)){const at=usedIn(k);assert(at,k+' is used');assert.equal(rows.at(-1)[0],'',k+' has a last word');for(const [cond] of rows)real(cond,at,k);}
+chapters.forEach((d,i)=>d.scenes.forEach(v=>{real(v.needs,i+1,v.id);real(v.entry,i+1,v.id);v.choices.forEach(c=>real(c.if,i+1,v.id));}));
+for(const k of kept.keys())assert(!built.has(k),'a memory may not overwrite a role: '+k);
+{const night=fs.readFileSync('src/crisis-massacre.js','utf8'),asked=new Set([...night.matchAll(/mem\('(\w+)'\)/g)].map(m=>m[1]));
+ for(const k of night.match(/function noticed\(\)\{return \[([^\]]*)\]/)[1].match(/\w+/g))asked.add(k);
+ for(const k of asked)assert(kept.has(k),'the night remembers something that can happen: '+k);assert(asked.size>=12);}
+// 2. Walk every choice of every chapter, won and lost, in very different lives.
+const buttons=new Set(),shapes=new Set(),said=new Set(),done=new Set();let paths=0;
+function view(s,d){const v=api.liveScene(d,s.quests.active[d.id],s);assert(v&&!v.reason&&v.choices.length,d.id+' '+v?.id+' '+v?.reason);
+ const all=[v.prompt,...v.choices.flatMap(c=>[c.label,c.passText,c.failText||'',c.battle?.win||'',c.battle?.loss||''])].join(' ');assert(!/[{}]|undefined/.test(all),d.id+' '+v.id);said.add(all);return v;}
+function walk(s,d,tag,depth=0){assert(depth<=d.scenes.length);const v=view(use(s),d);
+ const seen=tag+v.id+Object.keys(s.quests.stories?.[key]||{}).filter(k=>['word','tenmaword','laugh'].includes(k)).join();if(depth&&done.has(seen))return;done.add(seen);
+ for(const c of v.choices){buttons.add(d.id+'/'+v.id+'/'+c.id);
+  for(const win of c.battle||c.check?[true,false]:[true]){const n=use(copy(s));if(c.check)n.stats[c.check.stat]=c.check.dc-(win?0:1);
+   const r=api.choose(d.id,c.id,n);assert(r.ok,d.id+' '+v.id+' '+c.id+' '+r.reason);
+   if(c.battle){assert(r.battle);assert(!ctx.spec.lethal);ctx.spec.onEnd(win?'win':'loss',{});use(n);}
+   for(const k of (win?c.keep:c.miss)||[])assert(n.ledger.flags['story.'+key+'.'+k]);
+   const next=win?c.nextScene:c.lossScene||c.failScene||c.nextScene;
+   if(next){assert.equal(n.quests.active[d.id].sceneId,next);walk(n,d,tag,depth+1);}else{assert(r.completed,d.id+' '+v.id+' ends');assert(!api.accept(d.id,n).ok,'once');paths++;}}}}
+const family=[{charId:lead,name:'Itachi',role:'Older brother',rel:70,alive:true,age:6},{charId:FU,name:'Fugaku',role:'Father',rel:60,alive:true,age:33}];
+const lives={
+ friend:{},stranger:{o:{stranger:1}},hokage:{o:{age:40,rank:'kage'}},child:{o:{age:7,rank:'student'}},childStranger:{o:{age:6,rank:'student',stranger:1}},
+ uchiha:{f:s=>{s.clan='clan_uchiha';}},sibling:{f:s=>{s.clan='clan_uchiha';s.family=copy(family);}},classmate:{f:s=>{s.npc[lead]={met:true,rel:20,classmateYear:63};}},anbu:{f:s=>{s.anbu={rank:1};}},
+ remembers:{f:s=>mem(s,'word','laugh','dango')},old:{o:{late:1}},peace:{f:s=>peace(s)},saved:{f:s=>{(s.arc??={}).f={obitoSaved:1};}},
+ alone:{f:s=>{for(const id of [SH,MI,DA,'char_hiruzen_sarutobi'])wl.recordDeath(id,{cause:'test',killer:'world',state:s});}},
+ captive:{f:s=>{for(const id of [SH,MI,DA])wl.setStatus(id,'captive',{until:80},s);}}};
+for(const d of chapters.slice(0,9)){
+ const shape=JSON.stringify(d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(id=>d.scenes.findIndex(t=>t.id===id)))));assert(!shapes.has(shape),d.id+' has a shape of its own');shapes.add(shape);
+ for(const [name,L] of Object.entries(lives)){const s=setup(d.step,{...L.o,year:L.o?.late?d.yearMax:undefined});if(L.f)L.f(s);
+  if(name==='peace'&&d.step===6){assert(!api.accept(d.id,s).ok);s.age+=2;s.quests.resolved={};assert(api.accept(chapters[6].id,s).ok,'the book goes on after a page that never came to pass');continue;}
+  if(L.o?.stranger&&d.step>1)delete s.quests.resolved[key+'-'+(d.step-1)];
+  let g=api.accept(d.id,s);
+  if(L.o?.stranger&&d.step>1&&s.by+s.age<=chapters[d.step-2].yearMax){assert(!g.ok);assert.match(g.reason,/^Complete/);s.quests.resolved[key+'-'+(d.step-1)]={status:'completed',year:63};g=api.accept(d.id,s);}
+  assert(g.ok,d.id+' '+name+' '+g.reason);walk(s,d,d.id+name);
+ }
+ for(const v of d.scenes)for(const c of v.choices)assert(buttons.has(d.id+'/'+v.id+'/'+c.id),d.id+' '+v.id+'/'+c.id+' can be reached');}
+// 3. Whoever comes too late for a chapter still gets the rest of the book, and is a stranger there first.
+{const s=setup(7,{age:7,rank:'student',stranger:1,year:69});for(const i of [1,2,3,4,5,6])assert(!api.accept(chapters[i-1].id,s).ok);
+ assert(api.accept(chapters[6].id,s).ok);assert.match(view(s,chapters[6]).prompt,/never spoken to him/);delete s.quests.active[chapters[6].id];
+ assert(!api.accept(chapters[7].id,s).ok,'but nobody can skip a chapter that is still open');}
+{const s=setup(4,{age:8,rank:'student'});assert(api.accept(chapters[3].id,s).ok);const v=view(s,chapters[3]);assert.equal(v.id,'story_wait','an Academy pupil waits at the gate');}
+// 4. Whoever isn't there isn't on stage.
+for(const [step,who] of [[1,SA],[2,IZ],[3,FU],[5,FU],[6,FU],[8,SA],[9,SA]]){const s=setup(step);wl.recordDeath(who,{cause:'test',killer:'world',state:s});const r=api.accept(chapters[step-1].id,s);assert(!r.ok,step+' '+who);assert.match(r.reason,/isn’t here/);}
+const talk=(step,f,o={})=>{const s=setup(step,o);f(s);assert(api.accept(chapters[step-1].id,s).ok);said.clear();done.clear();walk(s,chapters[step-1],'t'+step);return [...said].join(' ');};
+const kill=id=>s=>wl.recordDeath(id,{cause:'test',killer:'world',state:s});
+assert(!/Danzō/.test(talk(6,kill(DA))));assert(!/Mikoto/.test(talk(3,kill(MI))));assert(!/Shisui is|Shisui wants/.test(talk(3,kill(SH))));
+{const t=talk(6,kill(SH));assert(/Shisui always cooked/.test(t)&&!/says Shisui|Shisui is sitting/.test(t));}
+{const t=talk(7,kill(SH));assert(/can’t all come any more/.test(t));}
+{const t=talk(8,kill(SH));assert(/the night that Shisui died/.test(t));}assert(/Shisui makes excuses/.test(talk(8,()=>{})));
+assert(!/single hole/.test(talk(4,s=>{(s.arc??={}).f={obitoSaved:1};})));
+// 5. The secret stays a secret: before the night nobody tells the player that there is an order, or what will happen.
+said.clear();done.clear();for(const d of chapters.slice(5,9))for(const n of ['friend','uchiha','hokage','anbu','remembers']){const s=setup(d.step,lives[n].o);lives[n].f?.(s);assert(api.accept(d.id,s).ok);walk(s,d,'s'+d.id+n);}
+assert(![...said].some(t=>/\bthe order\b|I have an order|massacre|kill (them|the clan|my)|coup/i.test(t)));
+// 6. In a life with peace there is no quarrel in the lane and nobody buys shoes for years without him.
+{const t=talk(8,peace)+talk(9,peace);assert(!/Three policemen|six boxes|day off,” says Itachi\.\s+That/.test(t));assert(/Next time/.test(t));}
+// 7. Peace can still be made in chapter nine, by the same friendship and standing as before, and only by letting him speak.
+const last=chapters[8],bench=(f)=>{const s=setup(9);s.quests.stories={};f&&f(s);assert(api.accept(last.id,s).ok);s.quests.active[last.id].sceneId='bench';return s;};
+const table=s=>view(s,last).choices.find(c=>c.nextScene==='table');
+assert(table(bench()));assert(!table(bench(s=>s.villageStanding=64)));assert(!table(bench(s=>s.npc[lead].rel=54)));
+{const s=bench();s.quests.active[last.id].sceneId='no';const r=api.choose(last.id,'c0',s);assert(r.completed);assert(s.quests.flags['world.uchiha_accord']&&s.arc.prev[70]&&s.arc.f.uchihaSafe);
+ for(const id of [FU,SH])assert(s.saved[id]!=null,id);s.crisis.past={};s.age++;ev('stS();p4ensure(S)');assert(ctx.CRISIS.start('massacre'));assert.equal(ctx.CRISIS.past('massacre').end,'prevented');
+ api.ensure(s);assert.equal(s.quests.resolved[key+'-10'].endingId,'prevented','the book closes with an ordinary night');}
+{const s=bench();s.quests.active[last.id].sceneId='table';assert(api.choose(last.id,'c0',s).completed);assert(!s.quests.flags['world.uchiha_accord'],'talking over his head changes nothing');}
+// 8. The tenth chapter is the event of year 70: it cannot be opened by hand, and it closes the book, even one with missing pages.
+{const s=setup(10);const g=api.accept(chapters[9].id,s);assert(!g.ok);assert.match(g.reason,/event of year 70/);
+ for(const [r,want] of [[{},false],[{[key+'-7']:{status:'completed',year:69}},true]]){const n=use(copy(s));n.quests.resolved=r;n.crisis={past:{massacre:{y:70,end:'massacre',title:'The night',text:['It is over.']}}};api.ensure(n);assert.equal(!!n.quests.resolved[key+'-10'],want);}}
+{const s=setup(3);wl.recordDeath(lead,{cause:'test',killer:'world',state:s});assert(!api.accept(chapters[2].id,s).ok);}
+for(const v of ['village_kiri','village_suna']){const s=setup(1);s.village=v;assert(!api.accept(chapters[0].id,s).ok,v);}
+console.log('Itachi passed:',chapters.length,'chapters,',buttons.size,'choices,',paths,'ways through');

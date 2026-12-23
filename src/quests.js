@@ -79,14 +79,19 @@
     q.claimedRewards.shisuiLeftEye=true;
   }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-tsunade_senju-10':['sannin',50],'canon-minato_namikaze-10':['kyuubi',62],'canon-itachi_uchiha-10':['massacre',70],'canon-kakashi_hatake-10':['pain',79]};
+  // An open book lets a life step in later: a chapter is missed when its years have passed or
+  // somebody in it is no longer there, and the next one opens without it.
+  const OPEN_BOOKS=['canon-itachi_uchiha'];
+  function chapterMissed(d,s){return OPEN_BOOKS.includes(d?.arcId)&&s.quests?.resolved?.[d.id]?.status!=='completed'&&(curYear(s)>d.yearMax||!writtenState(d,s).has(d.written.with?.[d.step]));}
   function settleEventChapters(s,q){
     const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
     for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
-      const before=id.replace(/\d+$/,n=>n-1);
+      const before=id.replace(/\d+$/,n=>n-1),book=id.replace(/-\d+$/,'');
+      const read=OPEN_BOOKS.includes(book)?Object.keys(q.resolved).some(k=>k.startsWith(book+'-')&&q.resolved[k].status==='completed'):q.resolved[before]?.status==='completed';
       // whoever was elsewhere that year has still lived past it
       const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
-      if(!r||q.resolved[id]||q.resolved[before]?.status!=='completed')continue;
+      if(!r||q.resolved[id]||!read)continue;
       const text=[].concat(r.text||[])[0]||r.title;
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
       delete q.active[id];
@@ -418,21 +423,9 @@
     if(lead==='adapt')rw.xp+=40;
     if(trust>=35&&def.step===10)rw.qc+=4;
     const flags={...ch.flags};
-    if(def.storyActor==='char_itachi_uchiha'&&def.step===9){
-      if(act.contextRoute==='accord'){
-        rw.qc+=2;
-        rw.rep+=1;
-      }else if(aligned&&trust>=55&&s.villageStanding>=65){
-        flags['world.uchiha_accord']=true;
-        rw.qc+=4;
-      }
-    }
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10&&decision==='a'&&trust>=50&&s.villageStanding>=60)flags['world.uchiha_accord']=true;
     if(def.storyActor==='char_obito_uchiha'&&def.step===7&&decision==='a'&&act.battles?.some(b=>b.result==='win'))flags['world.bridge_rescue']=true;
     let outcome='';
-    if(def.storyActor==='char_itachi_uchiha'&&def.step===9&&act.contextRoute!=='accord'){
-      outcome=flags['world.uchiha_accord']?'The joint stand-down succeeds. The coup has been prevented.':'This mission ends without a joint stand-down.';
-    }
     if(def.storyActor==='char_obito_uchiha'&&def.step===7)
       outcome=flags['world.bridge_rescue']?'Obito was rescued at Kannabi Bridge.':'Obito’s rescue remains unconfirmed. You need to win the fight and answer the signal.';
     if(def.storyActor==='char_fugaku_uchiha'&&def.step===10)
@@ -532,7 +525,8 @@
     if(!x.has('present'))return d.storyName+' is unavailable.';
     if(x.rank<(x.away||d.step>=d.written.fieldFrom?2:1))return x.away||d.step>=d.written.fieldFrom?'Graduate first.':'Enter the Academy first.';
     if(d.step===1&&x.away&&!x.has('met|enemy'))return 'Meet this shinobi first or encounter them across the front.';
-    if(d.step>1&&!x.has('met'))return 'Meet this shinobi first.';
+    if(d.step>1&&!OPEN_BOOKS.includes(d.arcId)&&!x.has('met'))return 'Meet this shinobi first.';
+    if(!x.has(d.written.with?.[d.step]))return 'This chapter belongs to another history: somebody in it isn’t here, or it never came to this.';
     return '';
   }
   function writtenScene(d,a,s,base){
@@ -696,10 +690,6 @@
     'canon-obito_uchiha': {
       chapters:['canon-minato_namikaze-5'],
       reason:'Complete Minato’s chapter 5.'
-    },
-    'canon-itachi_uchiha': {
-      chapters:['ARC-SHS-05','canon-fugaku_uchiha-4'],
-      reason:'Complete Shisui’s Whispers at the Seventh Tatami or Fugaku’s Eyes on the Windows.'
     }
   };
 
@@ -752,7 +742,7 @@
     if(def.storyActor==='char_killer_b'&&def.step>=6&&def.step<=8){
       if(['char_a_yotsuki','char_minato_namikaze'].some(k=>actorInfo(k,s).dead||actorInfo(k,s).away))return 'The two forces cannot meet.';
     }
-    if(def.storyActor&&!(RANK_IDX[s.rank]>=(def.storyActor==='char_itachi_uchiha'&&def.step===1?1:2)))return 'Graduate first.';
+    if(def.storyActor&&!(RANK_IDX[s.rank]>=2))return 'Graduate first.';
     if(def.historyV2&&(typeof curYear==='function'?curYear(s):(s.by??62)+s.age)>def.yearMax)return 'The chapter has closed. Return to the journal.';
     if(def.beforeQuest&&(s.quests.active[def.beforeQuest]||s.quests.resolved[def.beforeQuest]))return 'The next chapter has begun.';
     if(!matches(def.while,s))return def.waitReason||'World conditions have changed.';
@@ -962,7 +952,7 @@
     if(def.minLevel != null && (s.level || 1) < def.minLevel){
       return { ok: false, status: 'locked', reason: 'Requires Level ' + def.minLevel + '+ (now ' + (s.level || 1) + ').' };
     }
-    if(def.requiresQuest && q.resolved[def.requiresQuest]?.status!=='completed'){
+    if(def.requiresQuest && q.resolved[def.requiresQuest]?.status!=='completed' && !chapterMissed(getQuest(def.requiresQuest),s)){
       return { ok: false, status: 'locked', reason: 'Complete ' + def.requiresQuest + ' first.' };
     }
     if(def.requiresLoyal && isPlayerRogue(s)){
@@ -1643,8 +1633,7 @@
     else if(def.yearMax!=null)details.push('Through year '+def.yearMax+'.');
     if(def.minAge!=null)details.push('Age '+def.minAge+' or older.');
     if(def.storyActor){
-      const academy=def.storyActor==='char_itachi_uchiha'&&def.step===1;
-      details.push(academy?'Academy student or higher.':'Genin or higher.');
+      details.push('Genin or higher.');
     }
     const id=chapterActor(def);
     const age=questCharacterAge(id,curYear(s));
@@ -1709,7 +1698,7 @@
     for(const [key,arc] of groups){
       arc.sort((a,b)=>a.step-b.step);
       const first=arc[0], done=arc.filter(d=>q.resolved[d.id]?.status==='completed').length;
-      const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id])||arc.at(-1);
+      const next=arc.find(d=>q.active[d.id])||arc.find(d=>!q.resolved[d.id]&&!chapterMissed(d,S))||arc.at(-1);
       const active=q.active[next.id],e=questEligibility(next,S);
       const activeLock=active?liveScene(next,active,S)?.reason||blocked(next,S,active):'';
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
@@ -1739,6 +1728,7 @@
           }
           const eligible=d===next?e:questEligibility(d,S);
           if(eligible.ok||d===next)h+=cardHTML(d,eligible.ok?'ready':eligible.status||'locked',eligible);
+          else if(chapterMissed(d,S))h+='<div class="card muted">'+esc(d.title)+'<br>This page is missing from your life. The story goes on without it.</div>';
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
         return h;

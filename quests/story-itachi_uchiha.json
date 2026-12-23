@@ -1,1242 +1,2540 @@
 {
-  "book": [
-    {
-      "key": "canon-itachi_uchiha",
-      "actorId": "char_itachi_uchiha",
-      "name": "Itachi Uchiha",
-      "era": "mass",
-      "village": "village_konoha",
-      "from": 65,
-      "to": 72,
-      "years": [
-        65,
-        65,
-        66,
-        66,
-        67,
-        67,
-        68,
-        68,
-        69,
-        69
+ "book": [
+  {
+   "key": "canon-itachi_uchiha",
+   "actorId": "char_itachi_uchiha",
+   "name": "Itachi Uchiha",
+   "title": "Next Time",
+   "era": "mass",
+   "village": "village_konoha",
+   "role": "Leaf shinobi",
+   "place": "Konoha",
+   "from": 63,
+   "to": 70,
+   "minAge": 6,
+   "theme": "A boy who can do everything except say no. You teach him the word. Then the people he loves ask him for more and more.",
+   "bond": "From the stranger who holds the baby to the only person he lets himself be found by.",
+   "beats": "A screaming baby, a game nobody ended, one word and a cat, a party with a drum, a burglary the other way round, three dinners, a holiday that takes one second, a crooked wall, six pairs of shoes, the night.",
+   "principle": "What do you give somebody who never asks for anything?",
+   "years": [
+    63,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    69,
+    70
+   ],
+   "ends": [
+    64,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    69,
+    69,
+    70
+   ],
+   "eventId": "massacre",
+   "chapters": [
+    [
+     "The Loudest Baby in Konoha",
+     "The main street",
+     "A boy is carrying a siren through the village."
+    ],
+    [
+     "Nobody Has Found Itachi",
+     "The wood behind the Academy",
+     "The game ended four hours ago. Nobody told him."
+    ],
+    [
+     "The Word",
+     "The Uchiha street",
+     "He’s promised the same Saturday to five people."
+    ],
+    [
+     "Congratulations",
+     "The road to the capital",
+     "Two boys are carrying a cat. One of them’s coming back."
+    ],
+    [
+     "The Thief of Konoha",
+     "The roofs",
+     "Eleven men are looking for a mastermind. She’s sitting on the window sill."
+    ],
+    [
+     "Three Dinners",
+     "Three tables",
+     "Everybody’s got a present for him. Nobody asks whether he’s hungry."
+    ],
+    [
+     "A Holiday of One Second",
+     "The river bank",
+     "He hasn’t had a day off for a year. He’s found a way round it."
+    ],
+    [
+     "The Crooked Wall",
+     "The corner with the painted fan",
+     "At last there’s something that he can’t do."
+    ],
+    [
+     "The Next Size Up",
+     "The shoe shop",
+     "He’s got the day off, and he’s saying yes to everything."
+    ],
+    [
+     "The Night of the Uchiha",
+     "The Uchiha street",
+     "The lamps are lit early tonight."
+    ]
+   ],
+   "authored": {
+    "1": [
+     {
+      "id": "story_siren",
+      "prompt": "You hear them long before you see them.\n\nA boy of {age} is coming up the main street with a baby tied to his back, and the baby is screaming. Shutters are closing. A dog gets up and moves away. Two policemen are walking in front to clear the road, as if there were a fire.\n\nThe boy isn’t red in the face. He isn’t even cross. He stops in front of you and bows very politely, which tips the baby forward, so that now it’s screaming directly at you.\n\n{hi1}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Is he hungry?”",
+        "passText": "“Rice water, warm. Rice water, cold. My finger,” says Itachi, and shows you the finger. “I’ve done hungry.” He has done wet as well, and tired, and wind. He looks at you full of hope. You’ve no idea what comes after wind.",
+        "bond": 4,
+        "nextScene": "advice"
+       },
+       {
+        "id": "c1",
+        "label": "Scream back at the baby.",
+        "passText": "There’s a pause. Sasuke looks at you with respect. Then he takes a much deeper breath than before. “Interesting,” says Itachi. “He thought you were good.”",
+        "bond": 5,
+        "nextScene": "advice",
+        "keep": [
+         "scream"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Give him to me for a minute.”",
+        "passText": "The strap goes over your head. He’s heavy, and as hot as a small stove. Itachi stands there without him and doesn’t know where to put his arms. After four steps he takes hold of the baby’s foot. Only to be on the safe side.",
+        "bond": 6,
+        "nextScene": "advice",
+        "keep": [
+         "carried"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "advice",
+      "prompt": "“Everybody told me something different,” says Itachi. “So I’ve done all of it.”\n\nThe baker said flour on the forehead. Sasuke has flour on his forehead. The blacksmith said you have to drown it out. That’s why there’s a saucepan. An old hunter swore by a wooden duck.\n\nHe’s got the duck too. “I can’t say no to people,” he explains over the noise. “They all mean it so kindly.”\n\nThere’s still some advice left.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "The midwife: “Hang him upside down, dear.”",
+        "passText": "“No,” you say, before he can start on the knot. The midwife is offended. Itachi looks at you as if you’d pulled a rabbit out of your ear. “You can just do that?” he asks. “Say that?”",
+        "bond": 6,
+        "nextScene": "steps",
+        "keep": [
+         "saidno"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "The fishmonger: “Take him for a ride in my barrow!”",
+        "passText": "It’s downhill. Nobody had thought about that. You pass the Academy at the speed of a messenger hawk, all three of you, with a mackerel. Sasuke shrieks with joy. At the bottom you stop, and he just shrieks.",
+        "bond": 6,
+        "nextScene": "steps",
+        "keep": [
+         "barrow"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "The policeman: “Arrest him.”",
+        "passText": "He’s joking. Itachi isn’t sure, and steps in between. He’s {age}, and all he’s got in his hand is a wooden duck. The policeman takes a step back. Afterwards he can’t say why.",
+        "bond": 5,
+        "nextScene": "steps",
+        "keep": [
+         "duckguard"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "steps",
+      "prompt": "You end up on the steps of the dango shop, because that’s where your legs give out. You take Sasuke on your knee. It’s noon. Itachi has been carrying him since five in the morning.\n\n“Father’s captains are at home,” he says. “They’re talking about the fox, and who’s to blame for it. Then they get loud, and then he gets loud. So I took him for a walk.” He thinks. “I believe he’s the only one of us who says what he thinks.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Buy three sticks of dango.",
+        "passText": "The woman hands them out through a crack in the door and shuts it again at once. Itachi looks at his stick the way other people look at a sunrise. “I’m not allowed any before lunch,” he says. Then, slowly: “But I’ve been up since four.” It’s the first rule you ever see him break. He breaks it in three bites.",
+        "bond": 7,
+        "nextScene": "hands",
+        "keep": [
+         "dango"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“And what do you think?”",
+        "passText": "“Me?” says Itachi. Evidently nobody has ever asked him. He looks at the question from every side. “I think everybody is frightened,” he says at last, “and it comes out as shouting.” You buy him a stick of dango. You don’t know what else to do with a person like that.",
+        "bond": 7,
+        "nextScene": "hands",
+        "keep": [
+         "thinks"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hands",
+      "prompt": "So now he’s got a stick in his left hand. In his right he’s got yours, which he’s minding. The duck is under one arm and the saucepan’s under the other.\n\nAnd on your knee Sasuke fills his lungs. It’s going to be the scream of the day. He stretches out both arms. He doesn’t want you. He wants his brother.\n\nItachi hasn’t got a hand free. All he’s got left is two fingers.\n\nHe leans over and taps the baby on the forehead with them. Tock.\n\nIt’s quiet.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Don’t move.",
+        "passText": "Nobody moves. All along the street the shutters open, one after the other. Sasuke is squinting at the place between his eyebrows, trying to see what that was. Then he begins to laugh, and he’s got four teeth, and he shows you all of them.",
+        "bond": 6,
+        "nextScene": "home",
+        "keep": [
+         "hush"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Do it again.”",
+        "passText": "Tock. Sasuke laughs. Tock. He laughs so much that he gets the hiccups. “It isn’t in any of the books,” says Itachi, quite out of breath. You’ve never seen anybody so proud of two fingers.",
+        "bond": 7,
+        "nextScene": "home",
+        "keep": [
+         "again"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Tap Itachi on the forehead.",
+        "passText": "Tock. He blinks. He’s so surprised that he forgets to chew. “Oh,” says Itachi. “I see. It means: I’m here, and please wait a moment.” He rubs the place all the way home.",
+        "bond": 9,
+        "nextScene": "home",
+        "keep": [
+         "tappedhim"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "home",
+      "prompt": "He walks home beside you, with Sasuke asleep on his shoulder, dribbling down his collar. A woman comes out of her house and gives him a pear. He says thank you. He doesn’t like pears. He says that very quietly, and only to you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What’ll you do when he’s bigger, and your hands are full, and he wants something?”",
+        "passText": "“The same,” says Itachi. He holds up two fingers. “And I’ll say: sorry, Sasuke. Next time.” He thinks it over once more, to see whether it’ll hold. “And then there’ll be a next time. That’s the important part.”",
+        "bond": 9,
+        "keep": [
+         "tap"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Eat the pear for him.",
+        "passText": "“Thank you,” he says from the bottom of his heart. At the corner he turns round again and bows, and it wakes Sasuke up. You can hear them both till late in the evening. But it goes tock, and then it’s quiet, and then you can hear somebody laughing.",
+        "bond": 8,
+        "keep": [
+         "tap",
+         "pear"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "id": "story_bath",
+      "prompt": "The lamps are being lit. At the Academy gate a girl is hopping from one foot to the other. She has a mole under her eye, and her hair is wet.\n\n“We were playing hide-and-seek,” she says. “And then it was time for dinner, and we all went home. And just now, in the bath, I thought: who actually found Itachi?”\n\nShe looks at the wood behind the school. It’s very dark.\n\n{hi2}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Who was supposed to be looking for him?”",
+        "passText": "“Everybody,” says Izumi. “He’s not allowed to be the seeker any more, because he always finds you straight away. So he had to hide.” She looks at her sandals. “I think some people were quite glad when he was gone.”",
+        "bond": 4,
+        "nextScene": "wood",
+        "keep": [
+         "glad"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He’ll have gone home by now.”",
+        "passText": "“That’s what the teacher said.” She shakes her head. “I went past his house. {plate}” She holds up a rice ball. “I brought him this. Do you think it still counts as dinner?”",
+        "bond": 4,
+        "nextScene": "wood"
+       },
+       {
+        "id": "c2",
+        "label": "Take the lantern off its hook and go.",
+        "passText": "She takes hold of your sleeve without asking. After ten steps she says, “I’m not scared.” After twenty she says, “Are you?”",
+        "bond": 6,
+        "nextScene": "wood",
+        "keep": [
+         "lantern"
+        ],
+        "relDelta": {
+         "char_izumi_uchiha": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "wood",
+      "prompt": "It isn’t a big wood. In the daytime.\n\nYou look behind every tree and under every root. There’s no footprint, no broken twig, no breath. He’s {age}, and he has hidden himself as if his life depended on it.\n\nPerhaps nobody has ever told him that it doesn’t.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Listen for the place where it’s too quiet.",
+        "passText": "The crickets are chirping all over the wood. Only around the old cedar they aren’t. Somebody must be sitting there who takes up no room at all, and it bothers them.",
+        "bond": 7,
+        "nextScene": "tree",
+        "keep": [
+         "crickets"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 16
+        },
+        "failText": "You find a hedgehog, somebody’s sandal from last summer, and the Academy teacher, who’s looking too and has got stuck in a bramble bush. No Itachi.",
+        "failScene": "call"
+       },
+       {
+        "id": "c1",
+        "label": "“ITACHI! IT’S OVER! YOU CAN COME OUT!”",
+        "passText": "It’s quiet. Then, from nowhere in particular, comes a polite voice. “That is what a seeker would say.”",
+        "bond": 5,
+        "nextScene": "call",
+        "keep": [
+         "shoutedwood"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Ask the crows.",
+        "passText": "Eleven of them are sitting in the old cedar. They’re all looking very hard in the opposite direction. You’ve never seen birds so bad at keeping a secret.",
+        "bond": 6,
+        "nextScene": "tree",
+        "keep": [
+         "crows"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "call",
+      "prompt": "“Itachi, it’s DARK!” calls Izumi.\n\n“I know,” says the wood. “It got a lot easier after that.”\n\nIt comes from the left. And a little bit from above. And somehow from behind you as well.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What do you get if you win?”",
+        "passText": "The wood is silent for a long time. “I don’t know,” it says. “It’s never gone on so long before.” It doesn’t sound like somebody who’s winning.",
+        "bond": 6,
+        "nextScene": "tree"
+       },
+       {
+        "id": "c1",
+        "label": "“All right. I give up.”",
+        "passText": "“You can’t,” says the wood, and for the first time it sounds alarmed. “Then nobody’s looking.”",
+        "bond": 8,
+        "nextScene": "tree",
+        "keep": [
+         "gaveup"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Sit down on a root and eat Izumi’s rice ball. Loudly.",
+        "passText": "“What’s in it?” asks the wood after a while. “Plum,” you say with your mouth full. There’s a dreadful silence. “I can see the plum from here,” says the wood. So he’s above you.",
+        "bond": 7,
+        "nextScene": "tree",
+        "keep": [
+         "plumtrick"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tree",
+      "prompt": "The old cedar. You’ve walked past it three times.\n\nHe’s lying along a branch that’s hardly thicker than he is, with moss in his hair and bark on his face. A beetle is walking across his hand. He’s been keeping so still for so long that a crow has gone to sleep on his back.\n\nHe looks down at you. His eyes are quite round.\n\n“You found me,” says Itachi. He says it like somebody trying on a coat that belongs to somebody else.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’ve won. By about four hours.”",
+        "passText": "“Have I?” He looks for the feeling. You can watch him looking. “I thought it’d be different,” he says. “It’s exactly the same as being forgotten.”",
+        "bond": 7,
+        "nextScene": "down"
+       },
+       {
+        "id": "c1",
+        "label": "“We were worried about you.”",
+        "passText": "“Why?” he asks. He really wants to know. “I was doing it very well.”",
+        "bond": 7,
+        "nextScene": "down",
+        "keep": [
+         "worried"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Climb up to him.",
+        "passText": "There’s room for one and a half. From up here you can see every window in the village, and in every one of them somebody’s having dinner. “I could see your lantern the whole time,” he says. “You looked behind the same bush four times.” “You could have said something!” “Yes,” says Itachi. “I wanted to know whether you’d stop.”",
+        "bond": 9,
+        "nextScene": "down",
+        "keep": [
+         "climbed"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "down",
+      "prompt": "He can’t get down. His legs went to sleep, both of them, about an hour ago, he thinks.\n\nThe best pupil the Academy has ever had slides down the trunk on his stomach and stays sitting at the bottom like a newborn calf. Izumi laughs so much that she has to hold on to the tree.\n\nItachi watches her closely, as if somebody might ask him about it later. Then one corner of his mouth goes up. It isn’t quite sure of the way.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Next time, hide worse.”",
+        "passText": "“Worse?” “Leave something sticking out. A foot. So that the right person can find you.” He thinks about that all the way home. A week later the whole class walks past the old cedar without looking up. One sandal is sticking out. It’s the most obvious sandal in the Land of Fire. When you stop underneath it, he’s so pleased that he forgets to look surprised.",
+        "bond": 10,
+        "keep": [
+         "foot"
+        ],
+        "relDelta": {
+         "char_izumi_uchiha": 10
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Carry him home on your back.",
+        "passText": "“You may put me down before the corner,” he says into your neck. “They needn’t see.” You put him down before the corner. He walks up to the door as straight as a candle on two legs he can’t feel. The door shuts. Then it opens again by the width of a hand, and one foot comes out and waggles.",
+        "bond": 9,
+        "keep": [
+         "carriedhome"
+        ],
+        "relDelta": {
+         "char_izumi_uchiha": 10
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "id": "story_five",
+      "prompt": "“I’ve made a mistake in my planning,” says Itachi.\n\nHe’s standing on your doorstep with a net of onions, a fishing rod, a bunch of flowers and a brand-new forehead protector. He’s {age}, and he has just become a genin. He looks as though he hasn’t slept.\n\n“They all asked me,” he says. “And they were all so pleased when I said yes. And it’s always the same Saturday.”\n\n{hi3}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Who’s asked you?”",
+        "passText": "Father: stand next to him for the captains’ photograph. The onions: for his aunt, urgent. The flowers: for Izumi’s grandmother, who’s ill. The rod: {rod} “And Sasuke wants to see the heron,” he says. “He can’t tell the time yet. He just stands at the door.” All of it at one o’clock.",
+        "bond": 5,
+        "nextScene": "plan"
+       },
+       {
+        "id": "c1",
+        "label": "“Then say no to four of them.”",
+        "passText": "“How?” asks Itachi. You laugh. He waits politely until you’ve finished. He still wants to know.",
+        "bond": 6,
+        "nextScene": "plan",
+        "keep": [
+         "how"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Come in. Sit down first.”",
+        "passText": "He sits down. He’s asleep at once, bolt upright, with his eyes open and the onions on his lap. You leave him alone. After ten minutes he says, “Thank you, that was very nice,” and gets up again.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "nap"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plan",
+      "prompt": "It’s ten to one.\n\nHe looks at you the way people look at a bridge when the other bridges are gone.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“We can do it. All five. RUN!”",
+        "passText": "You grab the onions. He grabs the rest. It’s a magnificent plan for the first four minutes.",
+        "bond": 5,
+        "nextScene": "run",
+        "keep": [
+         "ran"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“We’re not running anywhere. You’re going to learn a word.”",
+        "passText": "“Which one?” asks Itachi. He gets out a pencil.",
+        "bond": 6,
+        "nextScene": "cat",
+        "keep": [
+         "taught"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "run",
+      "prompt": "Click: he’s standing next to his father, smiling, with a fish hook in his collar. The onions go to Izumi’s grandmother. The aunt gets the flowers and bursts into tears; nobody has brought her flowers for thirty years. {falls}\n\nAt ten past two it’s done. You’re wet to the skin. You’ve actually managed it.\n\nThen you get to his house. Sasuke is standing in the doorway. He’s been standing there since one, with his sandals on the wrong feet. He isn’t crying. He’s only got very small.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You see? That’s a no as well. It only comes too late.”",
+        "passText": "Itachi looks as if you’d hit him. Then he nods slowly, the way he nods at things nobody will ever have to tell him twice. He kneels down and puts the sandals on the right feet. “Teach me the other sort,” he says.",
+        "bond": 7,
+        "nextScene": "cat",
+        "keep": [
+         "toolate"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put Sasuke on his shoulders. The heron might still be there.",
+        "passText": "It isn’t. The three of you look at the place where it was standing. “BIG,” says Sasuke, deeply satisfied. On the way home Itachi says: “He was the only one who didn’t ask me when I’d be finished.”",
+        "bond": 7,
+        "nextScene": "cat",
+        "keep": [
+         "heron"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "cat",
+      "prompt": "“It’s only one word,” you say. “No.”\n\n“N—” says Itachi. “Nnn—naturally.” He shuts his eyes. “I beg your pardon. It turns round in my mouth.”\n\nYou need something to practise on. On the wall sits a large orange cat with one ear, looking at him. It wants something. Everybody wants something from him.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tell the cat.”",
+        "passText": "“No,” says Itachi to the cat. It’s the politest no in the history of the world. The cat eats the bait out of his pocket. “I don’t think it was convinced,” he says.",
+        "bond": 7,
+        "nextScene": "lesson",
+        "keep": [
+         "cat"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Tell me. May I have your dango?”",
+        "passText": "He’s holding it out to you before you’ve finished the sentence. You both look at his hand. “It does that by itself,” says Itachi, rather shaken.",
+        "bond": 7,
+        "nextScene": "lesson",
+        "keep": [
+         "handdid"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lesson",
+      "prompt": "You practise until the sun is lying in the gutters. No to the cat. No to a gatepost. No to a very old policeman, who only wanted to know what time it was.\n\nIn the end he’s got it. It’s small and it’s a bit crooked, but it can stand up by itself.\n\n“And what do I say after it?” he asks.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Nothing. That’s the good thing about it.”",
+        "passText": "“Nothing,” he repeats. He walks round the silence behind that word as though it were a room he’d never been allowed into.",
+        "bond": 7,
+        "nextScene": "gate",
+        "keep": [
+         "word"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“You can say: but I still like you.”",
+        "passText": "“Both?” asks Itachi. “At the same time?” It turns his whole picture of the world upside down. He says it to the cat, to try it out. The cat yawns. “It took it very well,” he says.",
+        "bond": 8,
+        "nextScene": "gate",
+        "keep": [
+         "word",
+         "both"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "gate",
+      "prompt": "In the evening Fugaku Uchiha is standing in front of the gate with his arms folded. He’s a head taller than everybody else, even when he isn’t.\n\n“Next Saturday the captains are coming again,” he says. “You’ll show them the Great Fireball.”\n\nItachi opens his mouth. He looks round for you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Nod.",
+        "passText": "“No,” says Itachi. Somewhere a bird stops singing. The chief of police looks over his shoulder to see who said that. “Next Saturday I’m going to look at a heron,” says his son. His voice is trembling like a clothes line. “But I still like you,” he adds. {kitchen} And on Saturday there’s a heron. There are even two.",
+        "bond": 11,
+        "keep": [
+         "firstno"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 4
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Shake your head. Not yet.",
+        "passText": "“Yes, Father,” says Itachi. Later, by the gatepost, he tugs at your sleeve. “I’ve still got it,” he whispers and lays his hand on his chest, as if there were a pocket there. “I’m saving it. For when it’s really important.”",
+        "bond": 9,
+        "keep": [
+         "savedno"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 4
+        }
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "id": "story_road",
+      "prompt": "The Daimyō is travelling with nine guards, eleven trunks and a cat. The cat has a sedan chair of her own.\n\nIt’s being carried by two genin. In front goes Tenma, who’s eleven and has an opinion about everything. Behind goes Itachi, who’s {age} and hasn’t. “They’ve got a genius,” says Tenma to the whole road. “And what do they use him for? CAT.”\n\nYou’re bringing up the rear. {hi4}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Are you two friends?”",
+        "passText": "“Me? With HIM?” says Tenma. “He gets everything right! It’s disgusting!” He shifts the pole on his shoulder, so that more of the weight is on his side. He thinks nobody has seen it.",
+        "bond": 5,
+        "nextScene": "bend",
+        "keep": [
+         "tenma"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Take a turn with the cat.",
+        "passText": "She bites you. “She only bites people she takes seriously,” Itachi comforts you. Tenma has got eleven plasters and is unbelievably proud of them.",
+        "bond": 5,
+        "nextScene": "bend",
+        "keep": [
+         "catbite"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“You’re quiet, Itachi.”",
+        "passText": "“There’s a bend up there,” he says. “With an oak. There ought to be birds in it.”",
+        "bond": 5,
+        "nextScene": "bend",
+        "keep": [
+         "nobirds"
+        ]
+       }
       ],
-      "title": "What the Record Keeps",
-      "role": "Leaf shinobi",
-      "place": "Konoha training grounds",
-      "principle": "Keep witnesses safe and put firsthand accounts on the record.",
-      "chapters": [
-        [
-          "The Unanswered Roll",
-          "Itachi waits while the class clears the training yard. Someone has left a notebook with a name crossed out. He asks whether you recognize it.",
-          "Find its owner before the gate shuts",
-          "Leave it with the instructor and give your account",
-          "You return the notebook in person. Itachi asks what you learned.",
-          "The instructor restores the name without making a public accusation."
-        ],
-        [
-          "A Quiet Measure",
-          "Itachi sets a bell at each end of the yard. He wants to see whether you can finish a round without forgetting your partner.",
-          "Signal your partner before moving",
-          "Hold your side until Itachi calls the round",
-          "You compare the timing after the exercise.",
-          "Itachi points out the moment when both sides waited."
-        ],
-        [
-          "A Friend's Introduction",
-          "There is a second cup beside Itachi at the river. He asks what Shisui or the police briefing told you about the growing divide.",
-          "Share only what you personally know",
-          "Ask Itachi for his account first",
-          "Itachi puts your statement in his own words to be sure he understood.",
-          "Itachi describes what he saw and what he still doubts."
-        ],
-        [
-          "Orders Under Seal",
-          "A sealed assignment lists a family courtyard as a meeting point. Itachi asks who should be told about the change.",
-          "Ask for written authority before proceeding",
-          "Keep the patrol outside and send word to the office",
-          "The village office gives you a named point of contact.",
-          "The courtyard stays clear while the office checks the order."
-        ],
-        [
-          "Who Watched the Gate",
-          "Two guards disagree about the same visitor. Itachi gives you a chance to resolve their accounts before either one is blamed.",
-          "Ask both guards to reconstruct the shift",
-          "Separate observations from guesses in writing",
-          "They agree which shift saw the visitor.",
-          "The review keeps the uncertain claim off the record."
-        ],
-        [
-          "Fugaku's Terms",
-          "A council messenger carries a draft agreement. Itachi asks you to check whether the clan can honor the proposed deadline.",
-          "Ask the police delegation what they can commit to",
-          "Request a public date with private terms",
-          "A named delegate takes responsibility for the deadline.",
-          "The council gets a date without publishing the witness list."
-        ],
-        [
-          "One Cup by the River",
-          "Itachi brings a small envelope to the river. He asks what you can confirm about Shisui and what you only heard from others.",
-          "Record your firsthand knowledge",
-          "Seal the accounts until witnesses can be checked",
-          "Itachi writes down where your knowledge ends.",
-          "The sealed account preserves the difference between fact and rumor."
-        ],
-        [
-          "The Report",
-          "Itachi asks you to review his report before it goes to the Hokage. A name appears even though no witness saw that person at the meeting.",
-          "Remove the unsupported identification",
-          "Attach a second account with the uncertainty marked",
-          "The identifying line is removed from the official copy.",
-          "The second account goes with the report under seal."
-        ],
-        [
-          "Before the Order",
-          "The council and clan are both waiting for a signal. Itachi asks whether to put your name on a joint stand-down proposal.",
-          "Sponsor the joint stand-down",
-          "Protect the witness handoff",
-          "Your signature reaches the council with Itachi's account.",
-          "The witnesses are handed over with their names protected."
-        ],
-        [
-          "What the Record Keeps",
-          "Itachi returns the notebook from the training yard. He asks what the village should keep in its public account of the crisis.",
-          "Publish the verified sequence of events",
-          "Preserve a sealed copy for those involved",
-          "The public record cites verified events.",
-          "The archive protects the witnesses and keeps the record intact."
+      "needs": "!child"
+     },
+     {
+      "id": "story_wait",
+      "prompt": "“I’ll be back at six,” Itachi said this morning. “Would you mind this for me?” It’s a stick of dango. {hi4b}\n\nHe’s gone off with the Daimyō’s procession, he and a big-mouthed boy called Tenma, who can’t stand him. They were allowed to carry the Daimyō’s cat. Tenma was offended all the way to the corner.\n\nIt’s six. You’re standing at the village gate. Here they come: the flag, the trunks, the sedan chair with the cat in it.\n\nOnly one boy is walking beside it.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Hold the dango out to him.",
+        "passText": "He takes it. He looks at it. Then he puts it down beside the gatepost, very carefully, as if somebody else were coming to fetch it.",
+        "bond": 6,
+        "nextScene": "eyes",
+        "keep": [
+         "gatepost"
         ]
+       },
+       {
+        "id": "c1",
+        "label": "“Where’s Tenma?”",
+        "passText": "“He jumped in front of me,” says Itachi. He looks as if he were doing a sum that won’t come out. “He didn’t even like me.”",
+        "bond": 7,
+        "nextScene": "eyes",
+        "keep": [
+         "jumped"
+        ]
+       }
       ],
-      "routes": {
-        "1": [
-          {
-            "id": "academy",
-            "when": {
-              "path": "$actor.char_itachi_uchiha.classmate",
-              "eq": true
-            },
-            "prompt": "Itachi recognizes your old Academy notebook. A classmate has asked him to return it quietly.",
-            "choices": [
-              "Leave a note for the classmate",
-              "Return it together after class"
-            ],
-            "outcomes": [
-              "Your classmate finds the notebook with his name restored.",
-              "You and Itachi return it together."
-            ]
-          }
+      "entry": "child"
+     },
+     {
+      "id": "bend",
+      "prompt": "There’s nothing in the oak. The road’s quite still.\n\nThen the guards lie down. One after the other, quite gently, as if somebody were blowing out candles. The Daimyō snores in his sedan chair. Of the whole procession there are only three left standing.\n\n{ambush}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go for him.",
+        "passText": "You drive him back three steps. That’s three more than he had expected. “How nice,” he says. Then he walks on, straight through your next blow, and he isn’t walking towards you.",
+        "bond": 5,
+        "nextScene": "between",
+        "keep": [
+         "fought"
         ],
-        "3": [
-          {
-            "id": "police",
-            "when": {
-              "after": {
-                "id": "canon-fugaku_uchiha-4"
-              }
-            },
-            "prompt": "Itachi has the police briefing you signed. He asks how to verify the surveillance report.",
-            "choices": [
-              "Cross-check the patrol log",
-              "Request a separate interview"
-            ],
-            "outcomes": [
-              "The patrol log confirms the route.",
-              "The second interview is filed under seal."
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "entrusted",
-            "when": {
-              "all": [
-                {
-                  "flag": "arc.shisui.eye_entrusted"
-                },
-                {
-                  "path": "$actor.char_shisui_uchiha.dead",
-                  "eq": true
-                }
-              ]
-            },
-            "prompt": "Itachi knows you were there when Shisui entrusted you with his eye. He asks how the handoff should be recorded.",
-            "choices": [
-              "Keep the handoff sealed",
-              "Tell the Hokage that Shisui entrusted you"
-            ],
-            "outcomes": [
-              "Itachi seals your statement and leaves the decision about the eye with you.",
-              "The Hokage receives your statement in confidence."
-            ]
-          },
-          {
-            "id": "loss",
-            "when": {
-              "path": "$actor.char_shisui_uchiha.dead",
-              "eq": true
-            },
-            "prompt": "Shisui is gone. Itachi asks you to help verify who last heard from him.",
-            "choices": [
-              "Confirm the last known contact",
-              "Preserve witness accounts separately"
-            ],
-            "outcomes": [
-              "The archive has one verified last contact.",
-              "The accounts are preserved without treating rumor as fact."
-            ]
-          },
-          {
-            "id": "saved",
-            "when": {
-              "flag": "arc.shisui.shisui_alive"
-            },
-            "prompt": "Shisui survived and remains in hiding. Itachi asks whether the council needs to know where he is.",
-            "choices": [
-              "Pass along proof of life under seal",
-              "Arrange a private message without revealing his location"
-            ],
-            "outcomes": [
-              "The council receives proof under seal.",
-              "Shisui’s message reaches Itachi without exposing his location."
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "accord",
-            "when": {
-              "any": [
-                {
-                  "flag": "world.uchiha_accord"
-                },
-                {
-                  "path": "arc.f.uchihaSafe",
-                  "in": [
-                    true,
-                    1
-                  ]
-                }
-              ]
-            },
-            "prompt": "The coup was prevented. A replacement patrol schedule now threatens to break the accord. Itachi asks you to mediate.",
-            "choices": [
-              "Bring both sides to a review of the schedule",
-              "Protect the witnesses and request a sealed review"
-            ],
-            "outcomes": [
-              "Both sides sign a shared review of the schedule.",
-              "You preserve the testimony for a sealed review."
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "accord",
-            "when": {
-              "any": [
-                {
-                  "flag": "world.uchiha_accord"
-                },
-                {
-                  "path": "arc.f.uchihaSafe",
-                  "in": [
-                    true,
-                    1
-                  ]
-                }
-              ]
-            },
-            "prompt": "The accord held. Itachi asks who should monitor the promises made to the clan next year.",
-            "choices": [
-              "Publish a joint review calendar",
-              "Leave both sides copies of the signed commitments"
-            ],
-            "outcomes": [
-              "Both sides name a delegate for the first review.",
-              "Both sides leave with the same signed commitments."
-            ]
-          }
+        "battle": {
+         "name": "The stranger on the road",
+         "rank": "B",
+         "win": "You drive him back three steps. That’s three more than he had expected. “How nice,” he says. Then he walks on, straight past you, towards the two boys.",
+         "loss": "You’re lying in the ditch, and the sky’s very blue. He hasn’t even hurt you properly. He has only put you to one side, like a chair. Then he walks on towards the two boys."
+        },
+        "lossScene": "between",
+        "failText": "You’re lying in the ditch."
+       },
+       {
+        "id": "c1",
+        "label": "Pull the boys behind you.",
+        "passText": "Tenma comes. Itachi doesn’t. He’s got everything ready, the stance, the hand signs, the breath. Only his legs won’t. It’s the first time that he’s ever been really afraid, and nobody has told him what you do with it.",
+        "bond": 6,
+        "nextScene": "between",
+        "keep": [
+         "shield"
         ]
-      },
-      "targetAges": [
-        [
-          8,
-          10
-        ],
-        [
-          8,
-          11
-        ],
-        [
-          9,
-          12
-        ],
-        [
-          9,
-          13
-        ],
-        [
-          10,
-          13
-        ],
-        [
-          10,
-          14
-        ],
-        [
-          11,
-          14
-        ],
-        [
-          11,
-          14
-        ],
-        [
-          12,
-          15
-        ],
-        [
-          12,
-          15
+       }
+      ]
+     },
+     {
+      "id": "between",
+      "prompt": "What happens now takes about as long as a sneeze.\n\nItachi is standing in the middle of the road and can’t move. The blade’s already on its way. And Tenma, who can’t stand him, who has told absolutely everybody so, jumps in between.\n\n“You IDIOT—” says Tenma. It isn’t clear which of the two of them he means.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Catch Tenma.",
+        "passText": "He’s much lighter than he talks. “Ask him how he does that throw,” he says to you. “The one round the corner. I didn’t want to ask.” He’s still annoyed about it. Then he isn’t anything any more.",
+        "bond": 8,
+        "nextScene": "puddle",
+        "keep": [
+         "tenmaword"
         ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold Itachi.",
+        "passText": "You put your arms round him from behind. You can feel his heart. He doesn’t struggle. He’s looking over your arm with his eyes wide open, as if he’d been told to remember every bit of it.",
+        "bond": 8,
+        "nextScene": "puddle",
+        "keep": [
+         "heldhim"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "puddle",
+      "prompt": "When the others come running, the road’s empty. The Daimyō wakes up and asks for his cat.\n\nItachi has her on his lap. He’s sitting at the edge of the ditch and combing her with his fingers, because Tenma always said that she gets knots.\n\nHe looks up. His eyes are red. In each of them there’s one black comma, turning slowly.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Itachi. Your eyes.”",
+        "passText": "He looks at himself in a puddle for a long time. “Oh,” he says. “So that’s what it costs.” He puts his hand into the water, and the face in it breaks up, and when it’s whole again it still looks the same.",
+        "bond": 9,
+        "nextScene": "drum",
+        "keep": [
+         "cost"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Sit down next to him and hold the cat’s other end.",
+        "passText": "She doesn’t bite. Neither of you, all the way home. “She knows,” says Itachi. It’s the only thing he says until you can see the gate.",
+        "bond": 8,
+        "nextScene": "drum",
+        "keep": [
+         "catend"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "eyes",
+      "prompt": "The sun’s low, and at first you think that’s why. But he turns out of the light, and his eyes are still red. In each of them there’s one black comma, turning slowly.\n\nHe doesn’t know. You can see that he doesn’t know. The gate guards have seen it too. One of them is already running.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Something’s happened to your eyes.”",
+        "passText": "He looks at himself in the horse trough for a long time. “Oh,” he says. “So that’s what it costs.”",
+        "bond": 9,
+        "nextScene": "drum",
+        "keep": [
+         "cost"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Hold a hand in front of his face, so that nobody else sees.",
+        "passText": "You stand there like that at the village gate. His lashes are wet against your palm. “How many people have seen it?” he asks. “Two,” you say. “Then in an hour it’ll be everybody,” says Itachi. He’s wrong. It takes ten minutes.",
+        "bond": 9,
+        "nextScene": "drum",
+        "keep": [
+         "hidden"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "drum",
+      "prompt": "In the evening there’s a light in every window of the Uchiha street. There’s red rice. Somebody’s brought a drum.\n\nNobody has ever had those eyes so young! “Congratulations!” They shake his hand, one after another. “Congratulations!” “Congratulations!”\n\n“That is my son,” says Fugaku. He says it to everybody.\n\nItachi thanks each one of them. He does it perfectly. {party}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Shake his hand too. “I’m sorry.”",
+        "passText": "All the others he has let go of at once. You he holds on to. “Thank you,” says Itachi. For the first time this evening it isn’t politeness.",
+        "bond": 9,
+        "nextScene": "back",
+        "keep": [
+         "sorry"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“A BOY IS DEAD!”",
+        "passText": "The drum stops. “We know, child,” says an old aunt, quite gently. “That’s how you get them.” Then the drum starts again. You look at Itachi. He’d known that already. He’s known it since this afternoon.",
+        "bond": 8,
+        "nextScene": "back",
+        "keep": [
+         "shouted"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Take him by the sleeve and out through the back door.",
+        "passText": "Nobody notices. That’s the worst thing about it. It’s his party, and it goes on just as well without him.",
+        "bond": 9,
+        "nextScene": "back",
+        "keep": [
+         "backdoor"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "prompt": "On the back step sits Sasuke in his pyjamas. The drum has woken him up. He looks at his brother’s eyes for a long time.\n\n“Pretty,” he says.\n\nItachi puts his hand over them.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Come. We’ll go and tell Tenma’s father what he said.”",
+        "passText": "Itachi has practised it the whole way. When the door opens, he’s forgotten all of it. “He was braver than I was,” he says, “and he didn’t like me at all.” The man makes a noise. It’s a laugh; it’s only got lost. He lets you both in, and Itachi shows him the throw round the corner, eleven times, very slowly. Nobody says congratulations.",
+        "bond": 12,
+        "keep": [
+         "tenmahome"
+        ],
+        "if": "tenmaword"
+       },
+       {
+        "id": "c1",
+        "label": "Fetch a bowl of red rice and three pairs of chopsticks.",
+        "passText": "You sit in a row on the step. Behind you the drum is going. “Tonight I’d like not to be anybody,” says Itachi. “You can be my pillow,” says Sasuke, and is asleep. So Itachi’s a pillow. He does it till one in the morning. He does that perfectly as well.",
+        "bond": 9,
+        "keep": [
+         "pillow"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“One day he’ll have them too.”",
+        "passText": "“No,” says Itachi. The word comes out so fast that it surprises you both. “He’ll never need them. I’ll see to that.” He’s {age}. He looks at his little brother like somebody looking at the only dry spot in the whole house.",
+        "bond": 9,
+        "keep": [
+         "neverneed"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "id": "story_mattress",
+      "prompt": "“I have to show you something,” says Itachi. “You mustn’t scream.”\n\n{hi5}\n\nHe lifts up his mattress. Underneath lie eleven spoons, a set of false teeth, four door handles, a wedding ring, the little bell from the temple and a police whistle.\n\nOn the window sill sits a crow. She looks extremely proud.\n\n“She fell out of her nest when I was four,” says Itachi. “I put her back. She’s been paying me for it ever since.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Tell your father!”",
+        "passText": "“I can’t,” says Itachi. “He’s so happy. He’s got eleven men looking for the thief. For years people have only come to him to complain about US.” He looks at the spoons. “He’s sure that it’s a mastermind.”",
+        "bond": 6,
+        "nextScene": "plan",
+        "keep": [
+         "mastermind"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“We’ll take it all back. Tonight.”",
+        "passText": "“That would be burglary,” he says slowly. “But the other way round.” He thinks about it. Something in his face lights up that you’ve never seen there before. It’s mischief. It’s brand new.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "mischief"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Explain to the crow what property is.",
+        "passText": "She listens with her head on one side. Then she gives you a button. It’s yours. You hadn’t missed it yet.",
+        "bond": 7,
+        "nextScene": "plan",
+        "keep": [
+         "button"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "plan",
+      "prompt": "Midnight. You’re crawling over the roofs with a sack that jingles. The crow is walking on ahead like somebody showing visitors round her house.\n\n“We can’t manage everything,” whispers Itachi. “What’s the most urgent?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "The teeth.",
+        "passText": "Their owner’s asleep with his mouth open. Itachi hangs head first from the skylight and puts them back in their glass. He hesitates, then he adds a daisy. “For the inconvenience,” he whispers. Next morning the old man tells the whole street that his late wife has forgiven him.",
+        "bond": 7,
+        "nextScene": "key",
+        "keep": [
+         "teeth"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "The temple bell.",
+        "passText": "There’s no quiet way of carrying a bell. In the next half hour you find out all the ways there are. In the end Itachi puts it in his mouth. A monk looks out of the window. “Good evening,” says Itachi. It goes ding.",
+        "bond": 8,
+        "nextScene": "key",
+        "keep": [
+         "bell"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "The ring.",
+        "passText": "Behind the window two people are quarrelling in whispers about where he’s left it. Itachi thinks. Then he rolls it under the door, and it goes round in a circle and falls over in front of her foot. The whispering stops. “I think we ought to leave now,” says Itachi. Even his ears are red.",
+        "bond": 8,
+        "nextScene": "key",
+        "keep": [
+         "ring"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "key",
+      "prompt": "The sack’s empty, except for one thing. It’s a small black key. It’s as cold as if it had been lying in snow.\n\n“It doesn’t fit anything,” says Itachi. “I’ve tried the whole village.” He turns it round. “She got it from {cane}. That was a month ago. Everybody else has reported their things. People report SPOONS. He hasn’t said a word.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“I’ll look after it.”",
+        "passText": "He puts it into your hand and closes your fingers over it. “Good,” he says. “If it’s at my house, somebody will ask me about it, and then I’ll have to answer.” It never gets warm. Not even in your pocket, not even in summer.",
+        "bond": 8,
+        "nextScene": "ridge",
+        "keep": [
+         "key"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Throw it in the canal.",
+        "passText": "It goes plop. The crow looks after it, deeply offended. Next morning it’s lying on your window sill. It’s still wet. Beside it, as a reproach, there’s a spoon.",
+        "bond": 7,
+        "nextScene": "ridge",
+        "keep": [
+         "key",
+         "spoon"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“We’ll take that back too. Tonight.”",
+        "passText": "You don’t get within fifty paces. The house has no windows. At every corner stands a man with a blank mask, and they’re all looking at the crow. “No,” whispers Itachi. It’s a very good no. You crawl backwards for a quarter of an hour, and he puts the key down a well.",
+        "bond": 7,
+        "nextScene": "ridge",
+        "keep": [
+         "windowless"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ridge",
+      "prompt": "On the last roof somebody opens a lantern in front of your noses.\n\nFugaku Uchiha is sitting on the ridge in full uniform. He must have been there for quite some time. He’s got a flask of tea with him. He looks at his son. He looks at you. He looks at the empty sack.\n\nThe crow lands on his head.\n\n“So that’s the mastermind,” says Fugaku.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“It was me!”",
+        "passText": "“It was me,” says Itachi at the same moment. You’re both holding out your hands for the handcuffs. The crow puts a spoon in them.",
+        "bond": 9,
+        "nextScene": "laugh",
+        "keep": [
+         "tookblame"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 8
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“She’s paying him back. For a nest.”",
+        "passText": "It’s quiet for a while. “The nest,” says Fugaku. “You were four. I told you we hadn’t time. We were on the way back from—” He doesn’t say from where. “You climbed up all the same,” he says.",
+        "bond": 9,
+        "nextScene": "laugh",
+        "keep": [
+         "nest"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 8
+        }
+       },
+       {
+        "id": "c2",
+        "label": "Run.",
+        "passText": "You get as far as the gutter. “There are eleven men down there,” says Fugaku pleasantly. “You’d make them so happy.” You come back.",
+        "bond": 6,
+        "nextScene": "laugh",
+        "keep": [
+         "gutter"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "laugh",
+      "prompt": "Then something happens that you hadn’t expected.\n\nIt starts in his shoulders. You think he’s ill. Then comes a noise like a door that hasn’t been opened for years. Fugaku Uchiha is laughing. He laughs so hard that the crow loses her footing. “ELEVEN MEN,” he gasps. “Since NEW YEAR!”\n\nItachi is staring at him. He’s {age}, and he’s never heard it before.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Laugh too. You can’t help it.",
+        "passText": "Two people and a policeman on a roof at three in the morning, and none of you can stop. Itachi doesn’t laugh. He’s looking at his father, and he’s shining like a lamp. The case of the spoons has never been solved. One of them is hanging in the police station today, in a frame.",
+        "bond": 10,
+        "keep": [
+         "laugh"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 10
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Give Itachi a push. Now, while he’s like this.",
+        "passText": "He moves up until their sleeves are touching. “I don’t think I want to be a captain,” he says to the chimney. Fugaku wipes his eyes. “No,” he says. “Neither did I.” For a moment there’s nothing there but two people who look alike. Then down in the lane somebody shouts, “Captain?”, and he gets up and puts his face on again. But he shines the lantern for you, all the way home.",
+        "bond": 11,
+        "keep": [
+         "laugh",
+         "neither"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 12
+        }
+       }
+      ]
+     }
+    ],
+    "6": [
+     {
+      "id": "story_first",
+      "prompt": "“Eat slowly,” whispers Itachi. “There are two more after this one.”\n\n{hi6}\n\nThe first dinner is at Fugaku’s table. Eight officers, one roast duck, the knives as straight as soldiers. Itachi’s {age}, he’s just made chūnin, and he’s sitting on his father’s right. Next to his plate lies a parcel. There’s a sword in it.\n\n{uncle}\n\n“I’m listening,” says Itachi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And who’ll be HIS eyes?”",
+        "passText": "Chopsticks stop in mid-air. The uncle laughs, because he thinks it’s a joke. Fugaku doesn’t laugh. He looks at his son’s plate, as if he’d only just noticed that there’s somebody sitting behind it.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "whoseeyes"
+        ],
+        "relDelta": {
+         "char_fugaku_uchiha": 4
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Ask for the soy sauce. Very loudly.",
+        "passText": "It has to be passed along the whole table. Every single officer has to put his cup down. By the time it gets to you, nobody can remember where the speech had got to. Under the table Itachi taps your knee: thank you.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "soy"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Keep an eye on his duck.",
+        "passText": "He cuts it up. He moves it about. He says something nice about it. Not one bite goes into his mouth. When the plates are cleared, all of it’s lying under the rice, in a neat little row, like something that’s been buried.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "duckhid"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 20
+        },
+        "failText": "It’s an excellent duck. You have a second helping. Only later do you wonder why there was such a lot left over."
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "prompt": "The second dinner is in the Hokage’s tower. {tower} There’s green tea and biscuits that have been counted. Next to his cup lies a parcel. There’s a white mask in it.\n\n“You live down there among them,” says {elder}. “From there you can see everything. You’ll be our eyes.”\n\n“I’m listening,” says Itachi.\n\nHe bows. It’s exactly the same bow as an hour ago, to the width of a finger.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Has anybody asked him whether he wants to?”",
+        "passText": "“He wants what’s good for the village,” says {elder}. “Don’t you?” “Yes,” says Itachi. It’s true. That’s what’s so terrible about it: it’s always true.",
+        "bond": 7,
+        "nextScene": "bed",
+        "keep": [
+         "askwant"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“He’s {age}.”",
+        "passText": "Somebody stirs his tea, although there’s nothing in it to stir. “So were we,” says {elder}, “in the war.” And for a moment you can see them, all of them, small and cold and with swords that were too long. Then they’re old again, and the mask is still lying there.",
+        "bond": 8,
+        "nextScene": "bed",
+        "keep": [
+         "howold"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Eat his biscuit for him.",
+        "passText": "“Thank you,” he breathes, without moving his lips. “I’ve got three more in my sleeve.”",
+        "bond": 7,
+        "nextScene": "bed",
+        "keep": [
+         "biscuit"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bed",
+      "prompt": "Behind the tower he stops. He puts down the sword, and he puts the mask beside it, so that neither of them is in front. Then he goes behind a bush and is sick, very quietly and tidily.\n\nHe covers it with earth. He even straightens the flower.\n\n“Excuse me,” says Itachi. “It was a lot of food.”\n\nHe hasn’t eaten anything.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Give him water. Hold his forehead.",
+        "passText": "It’s cold and damp. He leans it against your hand. Only for a moment, only by the weight of a bird. Then he remembers whose job it is to hold things up, and stands straight again.",
+        "bond": 9,
+        "nextScene": "third",
+        "keep": [
+         "sick"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“They both said the same thing.”",
+        "passText": "“Word for word,” says Itachi. “Eyes for one lot. Eyes for the other.” He wipes his mouth. “And I’ve only got the two.”",
+        "bond": 9,
+        "nextScene": "third",
+        "keep": [
+         "twoeyes"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“What about the word? The one from the cat?”",
+        "passText": "“I tried it out,” he says. “In my head. At both tables.” He picks up the sword. “If I say it at the first one, they all look down at their plates. If I say it at the second one, there’s a war.” He picks up the mask. “It’s a good word. It’s only that somebody always gets hurt by it.”",
+        "bond": 10,
+        "nextScene": "third",
+        "keep": [
+         "twoeyes",
+         "triedword"
+        ],
+        "if": "word"
+       }
+      ]
+     },
+     {
+      "id": "third",
+      "prompt": "The third dinner hasn’t got a table. Shisui is sitting on the roof of the senbei shop, with a pot between his knees. He’s cooked noodles. They’ve all turned into one noodle.\n\n“I’m supposed to give you something as well, aren’t I?” he says. He pats his pockets. He finds a chestnut. “Here. You don’t have to be anything for it.” Then he looks at Itachi more closely. “Are you hungry?”\n\nIt’s the first time that anybody’s asked him that this evening.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“He’s been sick.”",
+        "passText": "Shisui doesn’t say anything. He puts the pot aside, lies down on his back and holds one arm out to each side, like somebody making room in a bed. So then there are three of you lying on the warm tiles.",
+        "bond": 8,
+        "nextScene": "stars",
+        "keep": [
+         "threeroof"
+        ],
+        "relDelta": {
+         "char_shisui_uchiha": 8
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Cut yourself a slice of noodle.",
+        "passText": "You need a knife for it. Itachi eats three slices. He says it’s the best thing he’s ever tasted. He can’t lie to Shisui. So it must be true.",
+        "bond": 8,
+        "nextScene": "stars",
+        "keep": [
+         "noodle"
+        ],
+        "relDelta": {
+         "char_shisui_uchiha": 8
+        }
+       }
       ],
-      "authored": {
-        "1": [
-          {
-            "id": "story_notebook",
-            "prompt": "An Academy instructor asks two visitors to return a practice notebook. Itachi recognizes the name on the cover and offers to take it after the yard empties.",
-            "choices": [
-              {
-                "id": "ask",
-                "label": "Ask why he wants to wait",
-                "nextScene": "story_gate"
-              },
-              {
-                "id": "teacher",
-                "label": "Return it to the instructor yourself",
-                "passText": "The instructor gives the notebook back quietly. Itachi thanks you for keeping the matter private.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 2
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "path": "$actor.char_itachi_uchiha.classmate",
-                  "eq": true
-                },
-                "set": {
-                  "prompt": "Itachi taps the old mark you both used to tell your Academy notebooks apart. The current owner has crossed out his name.",
-                  "choices": [
-                    {
-                      "id": "stay",
-                      "label": "Wait with your old classmate by the gate",
-                      "nextScene": "story_gate"
-                    },
-                    {
-                      "id": "leave_note",
-                      "label": "Leave the notebook with a private note",
-                      "passText": "The owner collects it after class. Itachi recognizes your old sign-off.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 4
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_gate",
-            "prompt": "The owner returns and says he quit the drill because his partner kept leaving him behind. Itachi turns the notebook to an empty page.",
-            "choices": [
-              {
-                "id": "practice",
-                "label": "Write down a drill they can practice together",
-                "passText": "The two trainees agree to try the drill again. Itachi asks you to join his next practice.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                },
-                "flags": {
-                  "itachi.paired_drill": true
-                }
-              },
-              {
-                "id": "listen",
-                "label": "Let the trainee explain the problem in his own words",
-                "passText": "The trainee asks for a different assignment. He leaves with his notebook and a date for the next drill.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              }
-            ]
-          }
-        ],
-        "2": [
-          {
-            "id": "story_bells",
-            "prompt": "Itachi has tied a bell at each end of the yard. He wants a sparring partner who can finish the drill without losing track of both bells.",
-            "choices": [
-              {
-                "id": "spar",
-                "label": "Spar with Itachi",
-                "nextScene": "story_win",
-                "lossScene": "story_loss",
-                "battle": {
-                  "name": "Itachi Uchiha",
-                  "rank": "B",
-                  "spar": true,
-                  "win": "You keep both bells in view.",
-                  "loss": "Itachi draws you away from the second bell."
-                }
-              },
-              {
-                "id": "observe",
-                "label": "Observe the drill from the sideline",
-                "nextScene": "story_observer"
-              }
-            ]
-          },
-          {
-            "id": "story_win",
-            "prompt": "Itachi checks where you stood when the second bell rang. He wants to know whether the positioning was intentional.",
-            "choices": [
-              {
-                "id": "demonstrate",
-                "label": "Demonstrate the position to the next pair",
-                "passText": "The next pair tries your positioning. Itachi asks you to keep the drill notes.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 105
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                }
-              },
-              {
-                "id": "explain",
-                "label": "Explain how you tracked the other bell",
-                "passText": "Itachi adds a second signal to the drill to make it harder.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 90
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_loss",
-            "prompt": "Itachi stops the round and sets your bell down where you dropped it. You have one chance to explain how he drew you away.",
-            "choices": [
-              {
-                "id": "review",
-                "label": "Replay your first mistake together",
-                "passText": "You find the moment you stopped tracking the other bell.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 80
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                }
-              },
-              {
-                "id": "concede",
-                "label": "Concede the round and ask for the notes",
-                "passText": "Itachi shows you where the second bell left your sight.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 2
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_observer",
-            "prompt": "From the sideline, you can see both bells. One marker is far enough from the path that a sparring partner could miss it.",
-            "choices": [
-              {
-                "id": "move_bell",
-                "label": "Ask Itachi to move the marker back into view",
-                "passText": "Itachi tries the altered drill and keeps your adjustment.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              },
-              {
-                "id": "keep_bell",
-                "label": "Keep the marker and point out the blind spot",
-                "passText": "Itachi makes checking the marker part of the exercise.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 75
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              }
-            ]
-          }
-        ],
-        "3": [
-          {
-            "id": "story_introduction",
-            "prompt": "Itachi invites you to the river after Shisui’s clan briefing. He asks what Shisui trusted you with and what is yours to repeat.",
-            "choices": [
-              {
-                "id": "share",
-                "label": "Share the part you witnessed personally",
-                "passText": "Itachi asks you to leave the other names out of your account.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                },
-                "flags": {
-                  "itachi.private_intro": true
-                }
-              },
-              {
-                "id": "protect",
-                "label": "Keep Shisui’s confidence",
-                "passText": "Itachi accepts your answer and tells you what he is comfortable sharing.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "after": {
-                    "id": "canon-fugaku_uchiha-4"
-                  }
-                },
-                "set": {
-                  "prompt": "Itachi has seen your name on the police briefing. He asks you to confirm who could have signed the patrol log.",
-                  "choices": [
-                    {
-                      "id": "inspect",
-                      "label": "Inspect the log before speaking",
-                      "nextScene": "story_police_log"
-                    },
-                    {
-                      "id": "interview",
-                      "label": "Ask for a separate interview with the guard",
-                      "passText": "The guard answers privately. Itachi keeps the interview with the official report.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 4
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_police_log",
-            "prompt": "The log has a valid signature and the wrong gate. The signer may have been covering a second shift.",
-            "choices": [
-              {
-                "id": "correct",
-                "label": "Add a correction with the signer’s explanation",
-                "passText": "The gate entry is corrected in the signed record.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                },
-                "flags": {
-                  "itachi.police_record": true
-                }
-              },
-              {
-                "id": "mark",
-                "label": "Flag the entry for a shift review",
-                "passText": "Itachi asks the police office to verify the shift before accepting the report.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ]
-          }
-        ],
-        "4": [
-          {
-            "id": "story_seal",
-            "prompt": "Itachi has orders to observe a clan meeting. A second set of orders points to the same courtyard. Each order has a different seal.",
-            "choices": [
-              {
-                "id": "office",
-                "label": "Take both orders to the Hokage’s office",
-                "nextScene": "story_office"
-              },
-              {
-                "id": "courtyard",
-                "label": "Tell the squad to hold outside the courtyard",
-                "nextScene": "story_gate_watch"
-              }
-            ]
-          },
-          {
-            "id": "story_office",
-            "prompt": "A messenger verifies one seal and asks for the other original. Handing it over would tie your name to the inquiry.",
-            "choices": [
-              {
-                "id": "sign",
-                "label": "Sign for the original and request a copy",
-                "passText": "The office keeps the order with your signature and gives Itachi a copy.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                },
-                "flags": {
-                  "itachi.chain_of_custody": true
-                }
-              },
-              {
-                "id": "describe",
-                "label": "Ask the messenger to describe the seal on record",
-                "passText": "A clerk records the discrepancy while both originals stay with you.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_gate_watch",
-            "prompt": "The squad holds. A guard comes out to ask why a sealed village order names a private gathering.",
-            "choices": [
-              {
-                "id": "show",
-                "label": "Ask Itachi to have the order withdrawn",
-                "passText": "The office withdraws the order while it investigates the seal.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                }
-              },
-              {
-                "id": "hold",
-                "label": "Keep the guard informed until a clerk arrives",
-                "passText": "The guard leaves the courtyard open and waits for written guidance.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              }
-            ]
-          }
-        ],
-        "5": [
-          {
-            "id": "story_testimony",
-            "prompt": "Two witnesses remember the same visitor arriving on different shifts. One is afraid of being named in the police report.",
-            "choices": [
-              {
-                "id": "separate",
-                "label": "Record the accounts under separate seals",
-                "passText": "Both accounts reach Itachi without exposing the witnesses to each other.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                },
-                "flags": {
-                  "itachi.witnesses_protected": true
-                }
-              },
-              {
-                "id": "timeline",
-                "label": "Test whether both shifts could have seen the visitor",
-                "nextScene": "story_overlap"
-              }
-            ]
-          },
-          {
-            "id": "story_overlap",
-            "prompt": "The relief rota shows a ten-minute overlap. Each guard may have watched a different entrance.",
-            "choices": [
-              {
-                "id": "revisit",
-                "label": "Take both witnesses back to their own posts",
-                "passText": "Their lines of sight explain the disagreement.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 100
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                }
-              },
-              {
-                "id": "annotate",
-                "label": "Annotate the overlap and leave the question open",
-                "passText": "The report records what the rota proves and what remains uncertain.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ]
-          }
-        ],
-        "6": [
-          {
-            "id": "story_terms",
-            "prompt": "Fugaku sends a proposal through the police office. The council asks for a deadline. Itachi wants a named delegate on each side before anyone signs.",
-            "choices": [
-              {
-                "id": "police",
-                "label": "Find who can commit the police to a stand-down",
-                "nextScene": "story_delegates"
-              },
-              {
-                "id": "calendar",
-                "label": "Propose a review date while delegates are selected",
-                "passText": "The parties agree on a date and retain the draft terms.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                },
-                "flags": {
-                  "itachi.review_date": true
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_delegates",
-            "prompt": "One delegate will sign if the village names an observer acceptable to both sides.",
-            "choices": [
-              {
-                "id": "nominate",
-                "label": "Nominate a neutral observer",
-                "passText": "Both offices approve the observer and sign the procedure.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                },
-                "flags": {
-                  "itachi.observer": true
-                }
-              },
-              {
-                "id": "record",
-                "label": "Record the objection and leave the signature open",
-                "passText": "The clerk puts the unresolved appointment on the agenda.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ]
-          }
-        ],
-        "7": [
-          {
-            "id": "story_river",
-            "prompt": "Itachi waits at the river with Shisui’s last message. He asks how much of it you can verify.",
-            "choices": [
-              {
-                "id": "verify",
-                "label": "Verify the time and place it was delivered",
-                "passText": "The record identifies the delivery and leaves the rest private.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              },
-              {
-                "id": "seal",
-                "label": "Seal the original until the author answers",
-                "passText": "Itachi signs for the message and takes it with him.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "all": [
-                    {
-                      "flag": "arc.shisui.eye_entrusted"
-                    },
-                    {
-                      "path": "$actor.char_shisui_uchiha.dead",
-                      "eq": true
-                    }
-                  ]
-                },
-                "set": {
-                  "prompt": "Itachi knows you were there when Shisui entrusted you with his eye. He asks whether the handoff should stay private.",
-                  "choices": [
-                    {
-                      "id": "seal_handoff",
-                      "label": "Seal your account with Itachi",
-                      "passText": "Itachi records your testimony and leaves the eye in your custody.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 6
-                      },
-                      "flags": {
-                        "itachi.sealed_handoff": true
-                      }
-                    },
-                    {
-                      "id": "inform_hokage",
-                      "label": "Give your account privately to the Hokage",
-                      "passText": "The Hokage hears the account and keeps the inventory record confidential.",
-                      "rewards": {
-                        "qc": 2,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 3
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "when": {
-                  "path": "$actor.char_shisui_uchiha.dead",
-                  "eq": true
-                },
-                "set": {
-                  "prompt": "Shisui is gone. Itachi asks which report of his last movements can be corroborated.",
-                  "choices": [
-                    {
-                      "id": "contact",
-                      "label": "Verify his last known contact",
-                      "passText": "The inquiry now has a verified point of contact.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 6
-                      }
-                    },
-                    {
-                      "id": "archive",
-                      "label": "Preserve the accounts under separate seals",
-                      "passText": "Itachi safeguards both accounts until the witnesses can be checked.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 4
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "when": {
-                  "flag": "arc.shisui.shisui_alive"
-                },
-                "set": {
-                  "prompt": "Shisui is in hiding. Itachi needs a way to send a reply without exposing his location.",
-                  "choices": [
-                    {
-                      "id": "proof",
-                      "label": "Send only proof of life to the Hokage",
-                      "passText": "The message confirms Shisui survived without naming his refuge.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 5
-                      }
-                    },
-                    {
-                      "id": "relay",
-                      "label": "Send a private reply through the agreed contact",
-                      "passText": "Shisui receives the reply. His location stays private.",
-                      "rewards": {
-                        "qc": 1,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 6
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ],
-        "8": [
-          {
-            "id": "story_report",
-            "prompt": "Itachi’s report to the Hokage contains a witness name copied from another file. None of the testimony identifies that person.",
-            "choices": [
-              {
-                "id": "trace",
-                "label": "Find the source of the mistaken identification",
-                "nextScene": "story_source"
-              },
-              {
-                "id": "redact",
-                "label": "Remove the name and explain why in the margin",
-                "passText": "The official copy no longer identifies anyone without evidence.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                },
-                "flags": {
-                  "itachi.clean_report": true
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_source",
-            "prompt": "You trace the name to an entry filed before the alleged meeting. The clerk offers to strike the line from both records.",
-            "choices": [
-              {
-                "id": "audit",
-                "label": "Keep a sealed audit copy of the correction",
-                "passText": "Future reviewers can see when and why the line was struck.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 5
-                },
-                "flags": {
-                  "itachi.clean_report": true
-                }
-              },
-              {
-                "id": "allow",
-                "label": "Correct the active report and preserve the original",
-                "passText": "The disputed identification stays out of the report sent to the Hokage.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              }
-            ]
-          }
-        ],
-        "9": [
-          {
-            "id": "story_order",
-            "prompt": "Itachi has one chance to ask the council and clan to stand down at the same hour. He needs your name on a proposal he can deliver in person.",
-            "choices": [
-              {
-                "id": "sponsor",
-                "label": "Sponsor the joint stand-down",
-                "nextScene": "story_standdown",
-                "when": {
-                  "all": [
-                    {
-                      "path": "$actor.char_itachi_uchiha.bond",
-                      "gte": 55
-                    },
-                    {
-                      "path": "villageStanding",
-                      "gte": 65
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "handoff",
-                "label": "Protect the witnesses while Itachi leaves for the council",
-                "passText": "You escort the witnesses to safety. The dispute remains unresolved.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                }
-              },
-              {
-                "id": "record_order",
-                "label": "Keep a copy of the proposal for the official record",
-                "passText": "The proposal is preserved even though no stand-down was signed.",
-                "rewards": {
-                  "qc": 1,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 3
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "any": [
-                    {
-                      "flag": "world.uchiha_accord"
-                    },
-                    {
-                      "path": "arc.f.uchihaSafe",
-                      "in": [
-                        true,
-                        1
-                      ]
-                    }
-                  ]
-                },
-                "set": {
-                  "prompt": "The coup was prevented. A replacement patrol schedule now threatens to break the accord. Itachi asks you to hear the complaints before the first shift.",
-                  "choices": [
-                    {
-                      "id": "joint_rota",
-                      "label": "Bring both sides together to agree on the new schedule",
-                      "passText": "The delegates sign a shared review of the patrol schedule.",
-                      "rewards": {
-                        "qc": 4,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 5
-                      },
-                      "flags": {
-                        "itachi.accord_review": true
-                      }
-                    },
-                    {
-                      "id": "sealed_review",
-                      "label": "Request a sealed review of the complaints",
-                      "passText": "Both witnesses testify privately and a reviewer suspends the disputed shift.",
-                      "rewards": {
-                        "qc": 3,
-                        "xp": 65
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 4
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "id": "story_standdown",
-            "prompt": "Both delegates have read the same proposal. The police will stand down if the village confirms the same deadline in writing.",
-            "choices": [
-              {
-                "id": "file_accord",
-                "label": "File the signed timetable with both parties",
-                "passText": "Both parties withdraw their orders. The coup has been prevented.",
-                "rewards": {
-                  "qc": 9,
-                  "xp": 220
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 8
-                },
-                "flags": {
-                  "world.uchiha_accord": true
-                }
-              },
-              {
-                "id": "delay_signing",
-                "label": "Delay the signature to verify the village’s deadline",
-                "passText": "Itachi takes the proposal back for review. The orders remain in force.",
-                "rewards": {
-                  "qc": 2,
-                  "xp": 65
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              }
-            ]
-          }
-        ],
-        "10": [
-          {
-            "id": "story_records",
-            "prompt": "Itachi has gathered the testimony that survived the crisis. He asks which parts belong in a public record and which might endanger those involved.",
-            "choices": [
-              {
-                "id": "publish_record",
-                "label": "Open the verified record to the village",
-                "passText": "The archive publishes the confirmed sequence and seals the witnesses’ names.",
-                "rewards": {
-                  "qc": 6,
-                  "xp": 160
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 4
-                }
-              },
-              {
-                "id": "seal_record",
-                "label": "Let the families review the record privately",
-                "passText": "The families get a private review and the testimony stays intact.",
-                "rewards": {
-                  "qc": 5,
-                  "xp": 150
-                },
-                "relDelta": {
-                  "char_itachi_uchiha": 6
-                }
-              }
-            ],
-            "variants": [
-              {
-                "when": {
-                  "any": [
-                    {
-                      "flag": "world.uchiha_accord"
-                    },
-                    {
-                      "path": "arc.f.uchihaSafe",
-                      "in": [
-                        true,
-                        1
-                      ]
-                    }
-                  ]
-                },
-                "set": {
-                  "prompt": "The accord held. Both parties ask Itachi who should check next year’s commitments and hear reports of breaches.",
-                  "choices": [
-                    {
-                      "id": "delegates",
-                      "label": "Give both parties a delegate on the review",
-                      "passText": "The clan and village name delegates and agree on the first review date.",
-                      "rewards": {
-                        "qc": 8,
-                        "xp": 180
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 6
-                      },
-                      "flags": {
-                        "itachi.review_panel": true
-                      }
-                    },
-                    {
-                      "id": "schedule",
-                      "label": "Publish the review dates and keep witness names sealed",
-                      "passText": "The review dates go on the public notice board. The witnesses remain protected.",
-                      "rewards": {
-                        "qc": 7,
-                        "xp": 160
-                      },
-                      "relDelta": {
-                        "char_itachi_uchiha": 5
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
+      "needs": "shisui"
+     },
+     {
+      "id": "empty",
+      "prompt": "The third dinner hasn’t got a table. There’s nobody there, either. There’s only the roof of the senbei shop, still warm from the day, and a pot.\n\n“Shisui always cooked up here,” says Itachi, “when I’d had to be somewhere.” He lifts the lid. The noodles have all turned into one noodle. “I followed his recipe. It took me four goes to get them as bad as his.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Pass me a slice.”",
+        "passText": "You need a knife for it. It tastes of glue and smoke. Itachi eats three slices, slowly, with his eyes shut. It’s the first thing he’s kept down all evening.",
+        "bond": 9,
+        "nextScene": "stars",
+        "keep": [
+         "noodle"
         ]
-      }
+       },
+       {
+        "id": "c1",
+        "label": "“Tell me something about him.”",
+        "passText": "“He said that the opposite of a good noodle isn’t a bad noodle,” says Itachi. “It’s eating alone.” He pushes the second bowl over to you. You only now notice that he’d brought two.",
+        "bond": 9,
+        "nextScene": "stars",
+        "keep": [
+         "twobowls"
+        ]
+       }
+      ],
+      "entry": "!shisui"
+     },
+     {
+      "id": "stars",
+      "prompt": "Down in the street a door is being locked. Up here you can hear the crickets.\n\n“If I had one evening off,” says Itachi to the sky, “just one—” He doesn’t go on.\n\nBeside him lie the sword and the mask. They’re both looking at him.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Then what?”",
+        "passText": "He thinks about it for a long time. You can hear that he’s never got this far before. “Then I’d want this one,” he says.",
+        "bond": 10,
+        "keep": [
+         "thisone"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Put the mask on the chimney.",
+        "passText": "It suits it. “ANBU Chimney,” you say. “Loyal. Silent. Smokes a bit.” It takes a moment. Then Itachi makes a noise like a rusty hinge, and puts his hand over his mouth in fright, and it goes on behind his hand. {rusty}",
+        "bond": 11,
+        "keep": [
+         "chimney"
+        ]
+       }
+      ]
+     }
+    ],
+    "7": [
+     {
+      "id": "story_bank",
+      "prompt": "Itachi is sitting on the river bank with an ANBU mask beside him and a cup of tea in his hand. He’s asleep. His eyes are open.\n\n“I’m not asleep,” he says.\n\nHe’s {age}. There are lines under his eyes that belong to somebody else. {hi7}\n\n“I’m on duty again in one minute,” says Itachi. “Would you like to come on holiday?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“In ONE minute?”",
+        "passText": "“It only takes a second,” he says. “You look into my eyes, and then it’s summer.” He’s a bit embarrassed. “I’ve never taken anybody with me before.”",
+        "bond": 6,
+        "nextScene": "porch",
+        "keep": [
+         "first"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Do you do that often?”",
+        "passText": "“Between the second watch and the third,” he says. “Sometimes I’m away for a week. When I get back, the tea’s still hot.” He smiles. He thinks that’s good news.",
+        "bond": 7,
+        "nextScene": "porch",
+        "keep": [
+         "often"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Look him in the eye and wait.",
+        "passText": "“You’re not even asking what I’ll do to you,” he says. He sounds almost frightened. Then the commas in his eyes begin to turn, and the river stops.",
+        "bond": 8,
+        "nextScene": "porch",
+        "keep": [
+         "trusted"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "porch",
+      "prompt": "It’s summer.\n\nThere’s a porch. The boards are warm. A melon is bobbing about in a bucket. On the grass Shisui is explaining something to Sasuke, and all of it’s wrong. Fugaku’s asleep in the sun with a newspaper over his face. Mikoto has got her feet in the bucket with the melon. {porch}\n\nNobody turns round when Itachi comes. Nobody needs anything. He sits down on the step and breathes out, and it goes on for so long that you begin to worry.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Eat melon.",
+        "passText": "Every bite tastes like the first one. “I can’t remember how it goes on,” Itachi admits. “In real life I always have to leave after the first bite.”",
+        "bond": 7,
+        "nextScene": "swords",
+        "keep": [
+         "melon"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Challenge everybody to spit melon seeds.",
+        "passText": "You win. Shisui’s second and Sasuke third. “I’m FOURTH,” says Itachi. He says it again, more softly. He could have made himself anything he wanted here. He’s made himself fourth.",
+        "bond": 9,
+        "nextScene": "swords",
+        "keep": [
+         "fourth"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "Lift up the newspaper.",
+        "passText": "Underneath Fugaku’s laughing in his sleep. Only a little, only with one corner. “I’m not sure whether that’s right,” says Itachi. “I’ve only got {onelaugh} to go by.”",
+        "bond": 8,
+        "nextScene": "swords",
+        "keep": [
+         "newspaper"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "swords",
+      "prompt": "Two wooden swords are leaning against the wall.\n\n“Nobody can get hurt here,” says Itachi. “I’ve made sure of that. It took me longer than the sky.” He looks at his feet. “I’ve never lost. I’d like to know what it’s like. Would you mind?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Fight him. Properly.",
+        "passText": "Your sword’s lying on his shoulder. He looks at it as if a butterfly had landed there.",
+        "bond": 9,
+        "nextScene": "lost",
+        "keep": [
+         "beat"
+        ],
+        "if": "!child",
+        "battle": {
+         "name": "Itachi Uchiha",
+         "rank": "C",
+         "spar": true,
+         "actor": "char_itachi_uchiha",
+         "win": "Your wooden sword’s lying on his shoulder. He looks at it as if a butterfly had landed there. “Oh,” says Itachi.",
+         "loss": "You’re lying in the grass, and the clouds are very well made. He bends over you. He doesn’t look proud. He looks like somebody who’s knocked at a door and found nobody at home. “Again?” he asks."
+        },
+        "lossScene": "again",
+        "failText": "You’re lying in the grass."
+       },
+       {
+        "id": "c1",
+        "label": "Push him into the bucket with the melon.",
+        "passText": "“That,” says Itachi out of the bucket, “was not swordsmanship.” Water’s running out of his sleeves. “Have I lost?” “Completely.” He looks for the feeling. “It’s rather cold,” he says. “I think I like it.”",
+        "bond": 9,
+        "nextScene": "lost",
+        "keep": [
+         "bucket"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Only if you don’t let me win.”",
+        "passText": "He doesn’t. You can see how hard he’s trying, and that’s how you see it: there’s a gap. It’s only as wide as a blink. Your sword goes through it all by itself.",
+        "bond": 9,
+        "nextScene": "lost",
+        "keep": [
+         "gap"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 26
+        },
+        "failText": "He doesn’t. You’re lying in the grass so fast that you can still see yourself standing. “Again?” he asks. He really hopes that you’ll say yes.",
+        "failScene": "again"
+       }
+      ]
+     },
+     {
+      "id": "again",
+      "prompt": "You’ve been lying in the grass four times now. From down here you’ve got a very good view of his face.\n\nAnd there it is. Just before he strikes, he blinks. Only with one eye. It’s always the same one.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“AGAIN!” And this time wait for the blink.",
+        "passText": "Your sword touches his shoulder. It’s only a touch, like somebody knocking politely. Itachi drops his own. He’s beaming all over his face. “You did it,” he says. “You did it. Somebody can do it.”",
+        "bond": 10,
+        "nextScene": "lost",
+        "keep": [
+         "stubborn"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“That’s enough. Nobody can beat you.”",
+        "passText": "“No,” says Itachi. “That’s what they all say.” He puts the swords back against the wall, side by side, very straight. For a moment it isn’t quite so warm.",
+        "bond": 4,
+        "nextScene": "street",
+        "keep": [
+         "gaveupsword"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "lost",
+      "prompt": "He’s lying on his back beside you, looking at the sky he’s made.\n\n“So that’s what it’s like,” he says. “It’s so quiet.” And after a while: “It’s the left one. My left eye. It gets tired first, and then I can’t see what comes from that side. Nobody knows that except you.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Why are you telling me?”",
+        "passText": "“In case,” says Itachi. “In case of WHAT?” “In case I’m standing in front of somebody one day, and it’s the wrong person, and I don’t stop.” He says it like somebody telling you where the spare key is.",
+        "bond": 9,
+        "nextScene": "street",
+        "keep": [
+         "left"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“I don’t want to know that.”",
+        "passText": "“I know,” he says. “That’s why I’m telling you, and not somebody who’d be pleased to hear it.”",
+        "bond": 9,
+        "nextScene": "street",
+        "keep": [
+         "left"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "street",
+      "prompt": "“Come on,” says Itachi. “I’ll show you the rest.”\n\nBehind the porch lies the whole Uchiha street. He’s built all of it from memory: every house, every step, the sleeping dogs, the gate that sticks. He knows how many people live behind each door. He knows who’s a light sleeper.\n\n“That’s very exact,” you say.\n\n{eyes} He walks on. “North lane, four houses. Nineteen people. Five of those are children.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Why do you count the children separately?”",
+        "passText": "He stands still. “Do I?” says Itachi. The summer flickers, like a lamp in a draught. When it comes back, the washing’s gone from the line and the dogs aren’t breathing. “I hadn’t noticed,” he says. He’s as white as paper.",
+        "bond": 9,
+        "nextScene": "second",
+        "keep": [
+         "children"
+        ],
+        "check": {
+         "stat": "intelligence",
+         "dc": 18
+        },
+        "failText": "You want to ask something. It’s on the tip of your tongue. But it’s so warm, and somewhere Shisui’s laughing, and then it’s gone again. You only remember it at night, in bed, with your eyes open."
+       },
+       {
+        "id": "c1",
+        "label": "Open one of the doors.",
+        "passText": "Behind it there’s nothing. It’s only white. “I’ve never been asked in,” says Itachi. “I only know them from the outside.” He shuts the door again, gently, as if somebody were asleep in there.",
+        "bond": 8,
+        "nextScene": "second",
+        "keep": [
+         "doors"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“Let’s go back to the porch.”",
+        "passText": "“Yes,” he says at once. “Let’s.” He walks quite fast. He doesn’t turn round to look at the street.",
+        "bond": 7,
+        "nextScene": "second",
+        "keep": [
+         "porchback"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "prompt": "One second.\n\nThe tea’s steaming. A leaf that was falling is still falling. On your tongue there’s melon.\n\nItachi picks up the mask. “That was a lovely week,” he says.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“Sleep. Properly. Tonight.”",
+        "passText": "“Next time,” says Itachi, and taps you on the forehead with two fingers. He’s never done that to you before. You rub the place and you’re pleased about it. Only much later do you think about what it means when he says that.",
+        "bond": 9,
+        "keep": [
+         "nexttap"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Keep a place free for me on that porch.”",
+        "passText": "“There’s always been one,” he says. “I just hadn’t known who it was for.” Then he puts the mask on, and nobody’s sitting there any more, only an ANBU who’s drinking up his tea.",
+        "bond": 10,
+        "keep": [
+         "dream"
+        ]
+       }
+      ]
+     }
+    ],
+    "8": [
+     {
+      "id": "story_lane",
+      "prompt": "Three policemen are standing in the lane by the Uchiha gate. Opposite them stands Itachi. He’s {age}. He’s alone. {hi8}\n\n{charge}\n\nItachi says nothing. He’s holding himself very straight.\n\nBehind the gatepost you can see two small feet. Sasuke has heard every word.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Go and stand next to Itachi.",
+        "passText": "You don’t say anything. You’re only there. He doesn’t look at you. But his sleeve moves until it touches yours.",
+        "bond": 8,
+        "nextScene": "fan",
+        "keep": [
+         "beside"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Go to the small feet.",
+        "passText": "Sasuke’s got both hands pressed over his ears, but he’s holding them the wrong way, and he can hear everything. You put your hands over his. “My brother’s never done anything bad in his life,” he says, much too loudly. Out in the lane somebody flinches. It isn’t one of the policemen.",
+        "bond": 8,
+        "nextScene": "fan",
+        "keep": [
+         "ears"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       },
+       {
+        "id": "c2",
+        "label": "“There are three of you, and he’s {age}.”",
+        "passText": "“He isn’t {age},” says the second policeman. “He never was.” He doesn’t mean it nastily. That’s why it goes in so deep.",
+        "bond": 7,
+        "nextScene": "fan",
+        "keep": [
+         "neverwas"
+        ]
+       }
+      ],
+      "needs": "!peace"
+     },
+     {
+      "id": "fan",
+      "prompt": "“The clan,” says the third policeman. “You’ve forgotten what you owe the clan. The clan comes first. The clan—”\n\nYou don’t see the throw. Nobody sees it. There’s only the sound.\n\nThe knife’s sticking in the wall, in the middle of the big painted fan. A crack’s running through it from the top to the bottom.\n\n“It’s so SMALL,” says Itachi. You’ve never heard him shout before. “All of it! It’s so small, and you all want me to fit into it!”\n\nThree hands are lying on three swords.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Take his hand. The empty one.",
+        "passText": "It’s as cold as ice. He looks down at it, as if it belonged to somebody else and had been left with him to look after. Then he bends his knees and touches the ground with his forehead, in front of the three of them. “I beg your pardon,” he says into the dust. It’s much worse than the shouting.",
+        "bond": 10,
+        "nextScene": "plaster",
+        "keep": [
+         "handheld"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Everybody go home. NOW.”",
+        "passText": "You don’t know where you got that voice from. The three look at each other. One after another, the hands come off the swords. “He’s tired,” says the oldest to nobody in particular. “We’re all tired.”",
+        "bond": 9,
+        "nextScene": "plaster",
+        "keep": [
+         "gohome"
+        ],
+        "check": {
+         "stat": "willpower",
+         "dc": 24
+        },
+        "failText": "Nobody moves. Then somebody behind the gatepost begins to cry, quite softly, like somebody who doesn’t want to be a nuisance. The hands come off the swords by themselves. The three men go away without looking at each other."
+       }
+      ]
+     },
+     {
+      "id": "story_wind",
+      "prompt": "There’s a crack in the wall at the corner of the Uchiha street, right through the big painted fan.\n\nUnder it stand two brothers. The smaller one is holding a throwing knife behind his back, extremely badly.\n\n“It was the wind,” says Sasuke.\n\n“It must have been a strong wind,” says Itachi. “It’s scratched your name on the handle.” {hi8}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“The wind’s got a very good aim.”",
+        "passText": "Sasuke can’t help it. He grins. “In the MIDDLE!” he says. Then he hears himself. “The wind did, I mean.”",
+        "bond": 7,
+        "nextScene": "plaster",
+        "keep": [
+         "wind"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“Does your father know?”",
+        "passText": "All three of you look at the police station. “Father’s having tea with the Hokage,” says Itachi. “It can go on till evening. They’ve got ten years to catch up on.” It’s a pity to waste an evening like that.",
+        "bond": 7,
+        "nextScene": "plaster",
+        "keep": [
+         "teatime"
+        ]
+       }
+      ],
+      "entry": "peace"
+     },
+     {
+      "id": "plaster",
+      "prompt": "At night somebody’s scraping about at the corner. Itachi’s kneeling in front of the wall with a bucket and a trowel. He’s got plaster in his hair. He’s got plaster on his back. He’s been at it for two hours, and the crack’s got bigger.\n\n“I don’t understand,” he says. “I read how it’s done.”\n\nA lump the size of a loaf comes off the wall and falls on his foot.\n\nYou only take it in slowly. There’s something that he CAN’T DO.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re TERRIBLE at this.”",
+        "passText": "He stands up. “Am I?” says Itachi. “Really?” He looks at the wall, he looks at the trowel, and over his whole grey face something spreads that you haven’t seen there for a year. “I’m terrible at this,” he says, full of wonder.",
+        "bond": 10,
+        "nextScene": "trio",
+        "keep": [
+         "terrible"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Kneel down and help him.",
+        "passText": "You’re no better at it. After half an hour the wall looks like a map of the Land of Lightning. “There are mountains there now,” says Itachi. He puts his finger on one of them. It falls off.",
+        "bond": 9,
+        "nextScene": "trio",
+        "keep": [
+         "map"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "trio",
+      "prompt": "“You’re doing it WRONG,” says a voice.\n\nSasuke is standing behind you in his pyjamas. In his whole life he’s never been able to say that to his brother. He says it again, for the taste of it.\n\n“Itachi! You’re doing it WRONG!”\n\nHe pushes in between you, puts both arms into the bucket up to the elbows and shows you. “First you press. Then you SPIT.”\n\n“Is the spitting necessary?” asks Itachi.\n\n“YES.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Spit.",
+        "passText": "You all spit. It holds. Nobody can explain that, neither then nor today. “I told you,” says Sasuke. He’s grown by about the length of a hand. Itachi looks at him as if he were the one who’d painted the sky.",
+        "bond": 9,
+        "nextScene": "late",
+        "keep": [
+         "spit"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 10
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Press your hand into the wet plaster.",
+        "passText": "“You’re allowed to do that?” says Sasuke, and he’s already got his in beside it, upside down. They both look at Itachi. He wipes his hand on his trousers first, very thoroughly. Then he lays it next to Sasuke’s, so lightly that it hardly leaves a mark. “Harder,” says Sasuke. He puts both of his on top and pushes.",
+        "bond": 11,
+        "nextScene": "late",
+        "keep": [
+         "hands"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 12
+        }
+       }
+      ]
+     },
+     {
+      "id": "late",
+      "prompt": "It’s crooked. You can still see the crack, if you know where to look. Sasuke’s fallen asleep sitting up, with the trowel in his arms.\n\n{walls}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“You’re {age}. You’ve got time for everything.”",
+        "passText": "{timefor}",
+        "bond": 9,
+        "keep": [
+         "wouldhave"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why won’t it hold?”",
+        "passText": "“Because it’s being pulled from both sides,” says Itachi. He runs his finger down the crack. “You can put as much on top as you like. It isn’t the wall’s fault.” He carries his brother inside. He’s got one arm free, and he waves with it, and he’s still got the bucket on his foot.",
+        "bond": 9,
+        "keep": [
+         "bothsides"
+        ]
+       }
+      ]
+     }
+    ],
+    "9": [
+     {
+      "id": "story_yes",
+      "prompt": "“I’ve got the day off,” says Itachi.\n\nThat’s never happened before. He’s standing at your door, {age} years old, with Sasuke on his shoulders. He’s smiling. It’s a good smile. It hasn’t got a single mistake in it. {hi9}\n\n“Today we’re saying yes to EVERYTHING!” Sasuke announces from above. “He PROMISED! You’re coming too!”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“To everything?”",
+        "passText": "“To everything,” says Itachi. “RIDING A PIG!” shouts Sasuke. He must have had that ready for years.",
+        "bond": 6,
+        "nextScene": "day",
+        "keep": [
+         "pig"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“What are we celebrating?”",
+        "passText": "“It’s Tuesday,” says Itachi. It’s Thursday. He’s never been wrong about anything like that. He doesn’t even notice.",
+        "bond": 7,
+        "nextScene": "day",
+        "keep": [
+         "thursday"
+        ]
+       }
+      ],
+      "needs": "!peace"
+     },
+     {
+      "id": "day",
+      "prompt": "You have ice for breakfast. Sasuke rides a pig, for quite a long way. You find the heron, and it really is big. Two people ask Itachi for a favour, and both times he says, “No, not today.” It comes out like nothing at all.\n\nHe carries his brother around the whole day, although Sasuke got too heavy for that long ago. “I’ll take him for a bit,” you say.\n\n“No, thank you,” says Itachi.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Watch Itachi. Not the heron.",
+        "passText": "He isn’t looking at the heron either. He’s looking at Sasuke. The ears, the plaster on his knee, the way he holds his ice. He’s going over him bit by bit, like somebody who’s packing and can only take what he can carry in his head.",
+        "bond": 9,
+        "nextScene": "shop",
+        "keep": [
+         "packing"
+        ],
+        "check": {
+         "stat": "perception",
+         "dc": 22
+        },
+        "failText": "He looks happy, you think. At last. You’re so glad about it that you don’t look any more closely."
+       },
+       {
+        "id": "c1",
+        "label": "“Sasuke, what do you want to be one day?”",
+        "passText": "“Like him,” says Sasuke with his mouth full, and points straight down. Itachi has stopped in front of a shop window. There’s nothing in it. “Be like Sasuke,” he says to the glass. “Nobody’s doing that yet.”",
+        "bond": 8,
+        "nextScene": "shop",
+        "keep": [
+         "likehim"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "shop",
+      "prompt": "Late in the afternoon you go to the shoe shop. Sasuke’s getting new sandals. He’s allowed to run to the door and back in them, as fast as he can.\n\nWhile he’s running, Itachi talks to the shoemaker in a low voice. There are boxes on the counter. The first pair’s in Sasuke’s size. The second’s a bit bigger. The third’s a bit bigger still.\n\nThere are six boxes. The last pair would fit a grown man.\n\n“One every autumn,” says Itachi. “He grows in autumn. He’ll say that they don’t pinch. They do.” Then he pays. For all of them.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Look at him. Don’t say anything.",
+        "passText": "He looks back. There’s a whole sentence standing behind his teeth. You can see it. Then Sasuke runs into his stomach at full speed. “They’re FAST!” he shouts. And the sentence goes down again to where it came from.",
+        "bond": 9,
+        "nextScene": "bench",
+        "keep": [
+         "shoes"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Why don’t you just come with him every autumn?”",
+        "passText": "The shoemaker suddenly has to look for something under the counter. “In my work you never know where they’ll send you,” says Itachi. He ties the string round the boxes himself. A double bow. He undoes it and ties it again. There was nothing wrong with the first one.",
+        "bond": 9,
+        "nextScene": "bench",
+        "keep": [
+         "shoes"
+        ]
+       },
+       {
+        "id": "c2",
+        "label": "“And what size are YOU?”",
+        "passText": "“Me?” says Itachi. He has to look. His big toe’s sticking out on the left. He hadn’t noticed. “It’s not worth it for me,” he says. You buy them all the same. He puts them on in the shop, and does up the straps, and walks to the door and back. Not fast. But he does it.",
+        "bond": 10,
+        "nextScene": "bench",
+        "keep": [
+         "shoes",
+         "hisshoes"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "bench",
+      "prompt": "Evening. Sasuke’s asleep on the steps of the dango shop with a box in his arms. {steps}\n\nThere are two sticks of dango between you. Itachi has laid them side by side, and he’s pushing one of them straight.\n\n“If somebody asked you for something,” he says. “Somebody you love. And somebody else you love asked you for the exact opposite.” He says it quite lightly. “What would you do?”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“What have they asked you to do?”",
+        "passText": "He looks down the street, right to the end of it, where the first lamps are being lit. “Nothing,” says Itachi. “It was only an example.” He’s the worst liar in the world. You’d just never noticed, because he’d never lied to you before.",
+        "bond": 8,
+        "keep": [
+         "example"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“I’d say the word.”",
+        "passText": "“No,” says Itachi. He tries it out quietly on the empty street. It’s got big since the cat. It’s so big now that you can’t hold it with one hand. “There are people standing at both ends of it,” he says. Then he laughs, a bit. “The cat was easier.”",
+        "bond": 9,
+        "keep": [
+         "bigword"
+        ],
+        "if": "word"
+       },
+       {
+        "id": "c2",
+        "label": "“I’d ask somebody for help.”",
+        "passText": "He’s silent for so long that the lamps are lit all the way up to you. “Look in on him now and then,” says Itachi. “In autumn.” It’s only much later, in bed, that you understand: that was him, asking.",
+        "bond": 10,
+        "keep": [
+         "askedhelp"
+        ]
+       },
+       {
+        "id": "c3",
+        "label": "Get up. “I’m going to fetch them. Both of them. To one table. NOW.”",
+        "passText": "Itachi goes pale. He grabs your sleeve. Then he looks at Sasuke, and lets go of it.",
+        "bond": 9,
+        "nextScene": "table",
+        "keep": [
+         "fetched"
+        ],
+        "if": "bridge"
+       }
+      ]
+     },
+     {
+      "id": "table",
+      "prompt": "Afterwards you don’t know how you did it. {fetch}\n\nNow they’re sitting in the back room of the dango shop. On one side, {chief}. {seat} In between them sits a boy with a full plate.\n\nOutside, two patrols are standing in the same street. They’re both watching the light in the window.\n\nNobody begins. They’re all looking at you.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Explain everything. Somebody’s got to.",
+        "passText": "You do it well. You’ve got every date and every name. When you’ve finished, they nod to one another over his head, as they’ve always done. “We’ll consider it,” they say. They leave by different doors. “That was kind of you,” says Itachi. His plate’s still full. But from then on the two sides greet each other in the street. It’s something.",
+        "bond": 7,
+        "keep": [
+         "almost"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "Don’t say anything. Look at Itachi, and wait.",
+        "passText": "Somebody clears his throat. You shake your head. It gets so quiet that you can hear the lamp.",
+        "bond": 10,
+        "nextScene": "no"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "prompt": "Itachi pushes his plate away. He stands up. He isn’t tall.\n\n“No,” he says.\n\nHe says it to the one side. Then he turns round and says it to the other side as well.\n\n“No. I won’t be your eyes. I won’t be yours either. You’ve been sending me back and forth for years, so that you needn’t look at each other.” His voice cracks. “If you want to know what he’s thinking: he’s sitting THERE.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Get up too, and stand beside him.",
+        "passText": "{accord}",
+        "bond": 12,
+        "keep": [
+         "saidit"
+        ],
+        "flags": {
+         "world.uchiha_accord": true
+        }
+       },
+       {
+        "id": "c1",
+        "label": "Push the dango over to him.",
+        "passText": "He takes it. His hand’s shaking so much that he needs two goes. {accord}",
+        "bond": 12,
+        "keep": [
+         "saidit"
+        ],
+        "flags": {
+         "world.uchiha_accord": true
+        }
+       }
+      ]
+     },
+     {
+      "id": "story_off",
+      "prompt": "“I’ve got the day off,” says Itachi. “I’ve got tomorrow off as well.” He sounds like somebody whose stairs have been taken away.\n\nSince the district and the tower have been drinking tea together, nobody needs his eyes any more. The mask has gone back to the tower. The sword’s hanging over a door, and somebody’s been drying radishes on it.\n\nHe’s got Sasuke on his shoulders. “I’m looking after him,” says Sasuke. {hi9}",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "“And what’s the plan?”",
+        "passText": "“Shoes,” says Sasuke. “He’s got a HOLE.” They both look down. Itachi’s big toe is sticking out on the left. He hadn’t noticed. Nobody had, for a whole year, except for one person who’s closer to the ground than the rest of you.",
+        "bond": 7,
+        "nextScene": "hop",
+        "keep": [
+         "plan"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 6
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“You look taller.”",
+        "passText": "“I am taller,” he says, startled. “By a finger. There’s a new mark on the doorpost.” It hadn’t occurred to him that this was still going on.",
+        "bond": 7,
+        "nextScene": "hop",
+        "keep": [
+         "taller"
+        ]
+       }
+      ],
+      "entry": "peace"
+     },
+     {
+      "id": "hop",
+      "prompt": "In the shoe shop the shoemaker puts a pair of sandals in front of him. Then he fetches another pair, a size bigger. “They grow so fast at that age,” he says. He means Itachi.\n\n“I’m not—” says Itachi. Then he stops, and works it out, and it turns out that he is.\n\n“You have to run to the door and back,” orders Sasuke. “As FAST AS YOU CAN. Otherwise you can’t tell.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Race him to the door.",
+        "passText": "He could be there and back before you’ve lifted a foot. He runs like somebody of {age}. You arrive together, together with the coat stand. “They’re fast,” says Itachi out of breath, from under the coats.",
+        "bond": 9,
+        "nextScene": "forehead",
+        "keep": [
+         "race"
+        ]
+       },
+       {
+        "id": "c1",
+        "label": "“Take the bigger ones.”",
+        "passText": "He puts his foot in. There’s a thumb’s width left in front. He looks at that empty space for a long time. “I’m supposed to fill that?” he asks. “By next autumn,” says the shoemaker. Itachi nods slowly. It’s the first task in years that he can do by eating and sleeping.",
+        "bond": 9,
+        "nextScene": "forehead",
+        "keep": [
+         "roomtogrow"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "forehead",
+      "prompt": "In the evening you’re sitting on the steps of the dango shop. Itachi’s got his feet stretched out in front of him and he’s looking at them.\n\n“Itachi,” says Sasuke, “will you train with me?”\n\n“Yes,” says Itachi. “Now?”\n\nSasuke thinks about it. He’s got a stick of dango in each hand. He climbs up on to the top step, leans over, and taps his big brother on the forehead with two fingers.\n\n“Sorry, Itachi,” he says. “Next time.”",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Laugh.",
+        "passText": "Itachi has put his hand to his forehead. He’s been doing that for years, and he never knew what it feels like from the other side. “It’s annoying,” he says. He’s got tears in his eyes, he’s laughing so much. “It’s REALLY annoying.”",
+        "bond": 10,
+        "keep": [
+         "otherside"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       },
+       {
+        "id": "c1",
+        "label": "“And then there’ll be a next time?”",
+        "passText": "“OF COURSE,” says Sasuke. “Tomorrow.” Itachi looks along the street, where the lamps are being lit, one after the other, right to the end. “Tomorrow,” he says. He says it like a word in a foreign language that he’s going to learn now.",
+        "bond": 10,
+        "keep": [
+         "tomorrow"
+        ],
+        "relDelta": {
+         "char_sasuke_uchiha": 8
+        }
+       }
+      ]
+     }
+    ],
+    "10": [
+     {
+      "id": "story_lamps",
+      "prompt": "The lamps on the Uchiha street are lit early tonight.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Walk down the street.",
+        "passText": "The night will tell the rest.",
+        "bond": 0
+       }
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "home": "village_konoha",
+    "fieldFrom": 99,
+    "finale": "massacre",
+    "events": {
+     "fox": "kyuubi"
+    },
+    "cast": {
+     "sasuke": "char_sasuke_uchiha",
+     "shisui": "char_shisui_uchiha",
+     "izumi": "char_izumi_uchiha",
+     "fugaku": "char_fugaku_uchiha",
+     "mikoto": "char_mikoto_uchiha",
+     "danzo": "char_danzo_shimura",
+     "hiruzen": "char_hiruzen_sarutobi"
+    },
+    "with": {
+     "1": "sasuke&fugaku",
+     "2": "izumi",
+     "3": "sasuke&fugaku",
+     "4": "sasuke&fugaku",
+     "5": "fugaku",
+     "6": "fugaku&!peace",
+     "8": "sasuke",
+     "9": "sasuke"
+    },
+    "conditions": {
+     "from64": {
+      "path": "$year",
+      "gte": 64
+     },
+     "from65": {
+      "path": "$year",
+      "gte": 65
+     },
+     "from66": {
+      "path": "$year",
+      "gte": 66
+     },
+     "from67": {
+      "path": "$year",
+      "gte": 67
+     },
+     "from68": {
+      "path": "$year",
+      "gte": 68
+     },
+     "from69": {
+      "path": "$year",
+      "gte": 69
+     },
+     "uchiha": {
+      "path": "clan",
+      "eq": "clan_uchiha"
+     },
+     "child": {
+      "path": "rank",
+      "in": [
+       "child",
+       "student"
+      ]
+     },
+     "anbu": {
+      "path": "anbu.rank",
+      "gte": 0
+     },
+     "grown": {
+      "path": "age",
+      "gte": 18
+     },
+     "sibling": {
+      "path": "$actor.char_itachi_uchiha.sibling",
+      "eq": true
+     },
+     "unmasked": {
+      "path": "arc.f.obitoSaved",
+      "in": [
+       true,
+       1
+      ]
+     },
+     "peace": {
+      "any": [
+       {
+        "path": "arc.f.uchihaSafe",
+        "in": [
+         true,
+         1
+        ]
+       },
+       {
+        "path": "arc.prev.70",
+        "in": [
+         true,
+         1
+        ]
+       },
+       {
+        "flag": "world.uchiha_accord"
+       }
+      ]
+     },
+     "earned": {
+      "all": [
+       {
+        "path": "$actor.char_itachi_uchiha.bond",
+        "gte": 55
+       },
+       {
+        "path": "villageStanding",
+        "gte": 65
+       }
+      ]
+     }
+    },
+    "combine": {
+     "bridge": "earned&fugaku"
+    },
+    "art": {},
+    "fatal": [],
+    "courtThrough": 0,
+    "adultGap": 0,
+    "homeOnly": true,
+    "lines": {
+     "age": [
+      [
+       "from69",
+       "twelve"
+      ],
+      [
+       "from68",
+       "eleven"
+      ],
+      [
+       "from67",
+       "ten"
+      ],
+      [
+       "from66",
+       "nine"
+      ],
+      [
+       "from65",
+       "eight"
+      ],
+      [
+       "from64",
+       "seven"
+      ],
+      [
+       "",
+       "six"
+      ]
+     ],
+     "hi1": [
+      [
+       "sibling",
+       "“You’re family,” he says over the noise. “You have to help. It’s half yours.”"
+      ],
+      [
+       "relative|uchiha",
+       "“You live in our street,” he says over the noise. “So he’ll be keeping you awake as well. It’s in your own interest.”"
+      ],
+      [
+       "classmate",
+       "“You’re in my class,” he says over the noise. “You got the frog out of the teacher’s teapot. You’re good in an emergency.”"
+      ],
+      [
+       "authority",
+       "“Lord Hokage,” he says over the noise. “They say that you know everything. Do you know anything about babies?”"
+      ],
+      [
+       "met",
+       "“It’s you,” he says over the noise. He sounds relieved. “Do you know anything about babies?”"
+      ],
+      [
+       "",
+       "“Excuse me,” he says over the noise. “My name’s Itachi Uchiha. This is Sasuke. He’s been doing this since five o’clock this morning. Do you happen to know anything about babies?”"
+      ]
+     ],
+     "hi2": [
+      [
+       "sibling",
+       "“You live with him,” she says. “He IS at home, isn’t he?” He isn’t. You’d thought that he was out training."
+      ],
+      [
+       "classmate",
+       "You were one of those who went home. You’d forgotten as well."
+      ],
+      [
+       "friend|met",
+       "“You know him,” she says. “Nobody else does. I’ve asked everybody.”"
+      ],
+      [
+       "",
+       "“You look like somebody who finds things,” she says. “I’m Izumi. Do you know Itachi Uchiha? No? Nobody does. They only know what marks he gets.”"
+      ]
+     ],
+     "plate": [
+      [
+       "mikoto",
+       "His mother’s put his dinner out on the step, with a plate on top."
+      ],
+      [
+       "",
+       "There’s a dinner out on the step, with a plate on top."
+      ]
+     ],
+     "hi3": [
+      [
+       "sibling",
+       "“And you’re the only one at home who hasn’t asked me for anything,” he adds. “I was so grateful for that.”"
+      ],
+      [
+       "friend|met",
+       "“You’re the only person who hasn’t asked me for anything,” he says. “So I thought of you.”"
+      ],
+      [
+       "",
+       "You’ve never spoken to him in your life. “This is the first house where nobody’s expecting me,” he explains. “May I stand here for a moment? I’m Itachi.”"
+      ]
+     ],
+     "kitchen": [
+      [
+       "mikoto",
+       "Mikoto has to go indoors very quickly. You can hear her laughing in the kitchen, with her apron in her mouth."
+      ],
+      [
+       "",
+       "Fugaku says nothing for a remarkably long time. “Two o’clock would do as well,” he says then."
+      ]
+     ],
+     "hi4": [
+      [
+       "sibling|relative",
+       "Itachi walks as he does at home, very upright, and pretends not to know you. You’re on duty, after all."
+      ],
+      [
+       "friend|met",
+       "Itachi looks round at you, and changes the pole to his other shoulder, so that he’s walking next to you."
+      ],
+      [
+       "",
+       "The small one nods to you. “Itachi Uchiha,” he says. “I apologise in advance for the cat.”"
+      ]
+     ],
+     "hi4b": [
+      [
+       "sibling|relative|friend|met",
+       "You know him. He’s never late, and he never forgets a dango."
+      ],
+      [
+       "",
+       "You hardly know him. You were only standing nearest to the gate. But he’d looked at your hands, and then he’d looked at the stick, and decided that you were a person who wouldn’t eat it."
+      ]
+     ],
+     "ambush": [
+      [
+       "!unmasked",
+       "In the middle of the road stands a man in a mask. It’s got a single hole in it. “I only wanted a word with the Daimyō,” he says. “But I see there are still some children up.”"
+      ],
+      [
+       "",
+       "In the middle of the road stands a man with a cloth in front of his face. “I only wanted a word with the Daimyō,” he says. “But I see there are still some children up.”"
+      ]
+     ],
+     "party": [
+      [
+       "uchiha",
+       "The whole street has come, and so have you. You seem to be the only one who’s looking at his hands."
+      ],
+      [
+       "",
+       "You don’t really belong here. He’s asked for you to be let in. It’s the only thing he’s asked for all day."
+      ]
+     ],
+     "hi5": [
+      [
+       "sibling",
+       "He’s waited until the whole house is asleep. He’s even oiled your door."
+      ],
+      [
+       "friend|met",
+       "He’s climbed up to your window to fetch you. He’s got a plaster on his nose, and he’s in a hurry."
+      ],
+      [
+       "",
+       "He’s a boy you only know by sight, and he fetched you out of your own window. “I’m Itachi,” he said. “You’ve got an honest face. I’ve been looking at it for a week.”"
+      ]
+     ],
+     "cane": [
+      [
+       "danzo",
+       "an old man with a stick and a bandage over his eye"
+      ],
+      [
+       "",
+       "a house at the edge of the village that hasn’t got a name on the door"
+      ]
+     ],
+     "hi6": [
+      [
+       "sibling",
+       "You’ve got the same parents, and you’re sitting next to him. He’s asked for that."
+      ],
+      [
+       "authority",
+       "He asked you himself. “I know that it isn’t usual,” he said. Since you sat down, nobody at the table has laughed properly."
+      ],
+      [
+       "friend|met",
+       "He said he’d only come if you did. It’s the first condition that anybody’s ever heard from him."
+      ],
+      [
+       "child&!uchiha",
+       "You’d only come to the house because of your ball. Now you’ve got a bowl in front of you. It’s that kind of house."
+      ],
+      [
+       "",
+       "You don’t know him. You’d only come to deliver something. The boy looked at you as if you were a plank floating past, and said: “This is my guest.”"
+      ]
+     ],
+     "uncle": [
+      [
+       "authority",
+       "“He’ll be going to the ANBU,” an uncle says to you with a friendly smile. “In and out of your tower every day. Then we’ll always know how you are, Lord Hokage.” He raises his cup to Itachi. “You’ll be our eyes.”"
+      ],
+      [
+       "",
+       "“You’ll go to the ANBU,” says an uncle, “right up to the tower. From there you can see everything.” He raises his cup. “You’ll be our eyes.”"
+      ]
+     ],
+     "fetch": [
+      [
+       "authority",
+       "You ran to the district with your hat under your arm and hammered on a door yourself. “He isn’t eating,” you said. “He’s twelve. Come.”"
+      ],
+      [
+       "",
+       "You hammered on a door in the tower and on a door in the district, and you said the same thing at both of them: “He isn’t eating. He’s twelve. Come.”"
+      ]
+     ],
+     "porch": [
+      [
+       "!shisui|!fugaku|!mikoto|!sasuke",
+       "“I know,” he says, before you can ask. “They can’t all come any more. It’s only for the week.”"
+      ],
+      [
+       "",
+       "He’s even remembered the wasp."
+      ]
+     ],
+     "rod": [
+      [
+       "shisui",
+       "Shisui wants to show him something with a waterfall."
+      ],
+      [
+       "",
+       "he’s promised an old policeman a trout."
+      ]
+     ],
+     "falls": [
+      [
+       "shisui",
+       "Behind the waterfall Shisui is waiting with a surprise for Itachi, and it’s you who gets it, because you’ve come round the wrong corner. It’s a bucket."
+      ],
+      [
+       "",
+       "The old policeman gets his trout. You get the river, because the trout didn’t want to come."
+      ]
+     ],
+     "tower": [
+      [
+       "authority",
+       "It’s your tower. You didn’t send out the invitations. Your advisers did that, and they’ve kept a chair free for you."
+      ],
+      [
+       "",
+       "You’re told to wait outside. Itachi says that you’re with him. He says it so politely that nobody finds the place where you could have contradicted it."
+      ]
+     ],
+     "elder": [
+      [
+       "danzo",
+       "Danzō"
+      ],
+      [
+       "",
+       "the oldest of the advisers"
+      ]
+     ],
+     "rusty": [
+      [
+       "laugh",
+       "You’ve heard that noise before. On a roof, from his father."
+      ],
+      [
+       "",
+       "So that’s how he laughs. He seems to be hearing it for the first time himself."
+      ]
+     ],
+     "hi7": [
+      [
+       "sibling",
+       "You live in the same house. You’ve seen him twice this month."
+      ],
+      [
+       "anbu",
+       "You wear the same mask as he does. Last night you were standing two roofs away from him, and you saw him count to three before every step, so as not to fall asleep."
+      ],
+      [
+       "authority",
+       "He tries to stand up when he sees your hat. You push him down again by the shoulder. It’s terribly easy."
+      ],
+      [
+       "friend",
+       "He’s left room for you on the bank. He always does. As if you’d arranged it."
+      ],
+      [
+       "met",
+       "“You walk like somebody who’s got time,” he says. “It’s a nice noise.”"
+      ],
+      [
+       "",
+       "You’ve only come to fill your water bottle. You’ve never spoken to him. “You looked at me first and then at the mask,” he says. “Most people do it the other way round. I’m Itachi.”"
+      ]
+     ],
+     "eyes": [
+      [
+       "peace",
+       "“They used to ask me to look carefully,” says Itachi. “Father did, and the tower did. Nobody asks any more. I can’t find the place where you switch it off.”"
+      ],
+      [
+       "",
+       "“They asked me to look carefully,” says Itachi. “Father did, and the tower did. So I look carefully.”"
+      ]
+     ],
+     "onelaugh": [
+      [
+       "laugh",
+       "that one night on the roof"
+      ],
+      [
+       "",
+       "what my mother’s told me"
+      ]
+     ],
+     "hi8": [
+      [
+       "sibling",
+       "He’s your brother, and he’s made sure that he’s standing between them and your front door."
+      ],
+      [
+       "friend|met",
+       "He’s seen you. He shakes his head very slightly: don’t."
+      ],
+      [
+       "",
+       "You’ve never spoken to him. But you know who he is. Everybody does. You’d imagined him bigger."
+      ]
+     ],
+     "charge": [
+      [
+       "shisuiGone",
+       "“You were his best friend,” says the first one. “You didn’t weep at the grave. People saw that. Where were you, the night that Shisui died?”"
+      ],
+      [
+       "shisui",
+       "“You weren’t at the meeting again,” says the first one. “Shisui makes excuses for you. He’s running out of them. Which side do you actually sleep on?”"
+      ],
+      [
+       "",
+       "“You weren’t at the meeting again,” says the first one. “Which side do you actually sleep on?”"
+      ]
+     ],
+     "walls": [
+      [
+       "peace",
+       "“I’d like to do that,” says Itachi. “Walls. Be bad at it for ten years, and then quite good.” He’s holding the trowel as other people hold a letter with good news in it."
+      ],
+      [
+       "",
+       "“I’d have liked to do that,” says Itachi. “Walls. Be bad at it for ten years, and then quite good.” He’s looking at the crack and not at you."
+      ]
+     ],
+     "timefor": [
+      [
+       "peace",
+       "“That’s what they all say now,” says Itachi. “I still have to get used to it.” Next morning he’s standing in front of the wall again, with two buckets. He makes it a great deal worse. He whistles while he does it."
+      ],
+      [
+       "",
+       "He looks at you as if you’d said something kind in a language that he used to speak. “Yes,” he says. “Of course.” He carries his brother inside. It’s only at your own front door that you notice what was wrong with the sentence. “I’d have liked to,” he said."
+      ]
+     ],
+     "hi9": [
+      [
+       "sibling",
+       "You live in the same house, and still he’s knocked."
+      ],
+      [
+       "friend|met",
+       "“You as well, if you’d like to,” says Itachi. “Especially you.”"
+      ],
+      [
+       "",
+       "You hardly know the two of them. “He liked your door,” says Itachi."
+      ]
+     ],
+     "steps": [
+      [
+       "dango|thinks",
+       "They’re the same steps as in the old days. He used to fit on your knee, with room for a duck."
+      ],
+      [
+       "",
+       "It’s the lowest one. He insisted on that, in case he falls off."
+      ]
+     ],
+     "chief": [
+      [
+       "uchiha",
+       "Fugaku, the head of your clan"
+      ],
+      [
+       "",
+       "Fugaku Uchiha with his arms folded"
+      ]
+     ],
+     "seat": [
+      [
+       "authority",
+       "On the other side there’s an empty chair. It’s yours. You sit down in it, and it’s the most uncomfortable chair you’ve ever sat in."
+      ],
+      [
+       "",
+       "On the other side, the Hokage, who’s forgotten to take off the big hat."
+      ]
+     ],
+     "accord": [
+      [
+       "authority",
+       "It’s Fugaku who looks up first. “How long has he been so thin?” he asks. You’d wanted to ask him the same thing. It isn’t a peace treaty. It goes on until four in the morning, and twice there’s shouting, and the teapot’s filled eleven times. But when the sun comes up, there’s a paper lying on the table with two names on it, and yours is one of them. Itachi’s eaten everything. He’s asleep with his head on your hat."
+      ],
+      [
+       "",
+       "It’s Fugaku who looks up first. “How long has he been so thin?” he asks. “I wanted to ask you that,” says the Hokage. It isn’t a peace treaty. It goes on until four in the morning, and twice there’s shouting, and the teapot’s filled eleven times. But when the sun comes up, there’s a paper lying on the table with two names on it, and next to it an empty plate. Itachi’s asleep with his head on the table. Nobody dares to get up, because it might wake him."
+      ]
+     ]
     }
-  ],
-  "fights": {
-    "canon-itachi_uchiha-2": {
-      "name": "Itachi Uchiha",
-      "rank": "B",
-      "spar": true,
-      "label": "Spar with Itachi",
-      "win": "You hold your side of the exercise.",
-      "loss": "Itachi catches the missed signal."
-    }
+   }
   }
+ ],
+ "fights": {}
 }

@@ -53,9 +53,11 @@ async function checkJournal(){
   assert.equal((box.innerHTML.match(/data-arc="[^"]+"/g)||[]).length,11,box.innerHTML.slice(0,800));
   assert(!requested.some(key=>['board','chronicles','pinnacles'].includes(key)));
   box.controls['data-arc=canon-itachi_uchiha'].onclick();
-  assert.match(box.innerHTML,/Meet .*first|Not yet met/i);
-  assert.match(box.innerHTML,/Whispers at the Seventh Tatami|Eyes on the Windows/);
-  assert(!/data-qstart="canon-itachi_uchiha-1"/.test(box.innerHTML));
+  // An open book: the first two chapters are over by year 65, the third one can be the first meeting.
+  assert.match(box.innerHTML,/Not yet met/i);
+  assert.equal((box.innerHTML.match(/This page is missing/g)||[]).length,2);
+  assert(!/data-qstart="canon-itachi_uchiha-[124]"/.test(box.innerHTML));
+  assert.match(box.innerHTML,/data-qstart="canon-itachi_uchiha-3"/);
   box.controls['data-arc='].onclick();
   box.controls['data-arc=canon-fugaku_uchiha'].onclick();
   s.npc.char_fugaku_uchiha={met:true,rel:25};
@@ -63,11 +65,9 @@ async function checkJournal(){
   assert.match(api.accept('canon-fugaku_uchiha-1',s).reason,/Uchiha clan/);
   assert(!/data-qstart="canon-fugaku_uchiha-1"/.test(box.innerHTML));
   box.controls['data-qtab=available'].onclick();
-  assert(!/data-qstart="canon-itachi_uchiha-1"/.test(box.innerHTML));
   s.npc.char_itachi_uchiha={met:true,rel:25};
-  api.ensure(s).resolved['ARC-SHS-05']={status:'completed',year:65};
   box.controls['data-qtab=available'].onclick();
-  assert.match(box.innerHTML,/data-qstart="canon-itachi_uchiha-1"/);
+  assert.match(box.innerHTML,/data-qstart="canon-itachi_uchiha-3"/);
   console.log('Full roster, locked detail and Available tab passed.');
 }
 checkJournal().catch(err=>{console.error(err);process.exitCode=1;});
