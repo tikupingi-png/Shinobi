@@ -1,3 +1,8 @@
+## v0.5.207 — Something the two of us can do
+- 🤝 Combo jutsu are new. You work one out with a close friend (from 60 bond, one a year) in a short training scene, and you can only use it when that friend is really in the fight with you. Once per fight, nobody dodges it, and it hits very hard.
+- ⚡ 44 people from the series have one of their own, with their own scene: Tobirama's Flying Thunder Swap, Killer B's Eight-Beat Drop, Kushina's Red Chain Whirlpool, Haku's Two Faces in the Ice and many more. With everybody else it comes from both your natures.
+- 👥 Close friends from your village now come along to your team battles in the war.
+
 ## v0.5.206 — On what charge?
 - 🚓 Fugaku's story is completely new. A young policeman arrests people for "obstructing a snowfall", because it's warm in the cells. It takes the others a long time to understand him, and it takes him even longer.
 - 🧥 It ends in the night of the Uchiha (Year 70), which now remembers him and Mikoto as well. There's a hard way to peace before that.

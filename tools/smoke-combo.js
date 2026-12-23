@@ -7,12 +7,14 @@ ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.c
 const last=sc.length-1;for(let i=0;i<sc.length;i++){let s=sc[i];if(s.includes('boot();\n})();'))s=s.replace('boot();\n})();','window.__ev=function(x){return eval(x)};boot();\n})();');vm.runInContext(s,ctx);}
 const G=ctx.ShinobiLife,CJ=ctx.CJ,ev=ctx.__ev;const fail=m=>{console.error('SMOKE-COMBO FAIL: '+m);process.exit(1);};ctx.SL_DEBUG=true;
 if(!CJ||!ev)fail('no CJ api / eval hook');
-let withCombo=0,used=0,solo=0,N=30,keys={};
+let withCombo=0,used=0,solo=0,N=30,keys={};const DUO=ctx.DUO,unit=()=>{const u=ev('sqGetUnit')();return u&&u.members||[];};
 for(let i=0;i<N;i++){G.newLife({name:'Cj'+i,clan:['clan_uchiha','clan_hyuga','clan_nara','clanless'][i%4],village:'village_konoha',sex:'m',by:62});const S=G.state();S.age=13+i%10;S.rank=['genin','chunin','jonin'][i%3];S.level=15+i*2;
-  const b=CJ.pick();const spec={kind:'mission',rank:'B',title:'Test mission '+i,enemy:ev("genEnemy('B')")};
-  const c=ev('newCombat')(spec);if(!b){if(c.cj)fail('combo without squad');continue;}
-  if(!c.cj)fail('squad but no combo in fight');withCombo++;keys[c.cj.k]=1;
-  const mv=c.p.moves.find(m=>m.cj);if(!mv||!(mv.fx.find(e=>e.k==='d').p>0))fail('combo move missing/zero power');
+  const spec=()=>({kind:'mission',rank:'B',title:'Test mission '+i,enemy:ev("genEnemy('B')")});
+  // v0.5.207: a squad alone is no combo any more, you have to have learned one with somebody
+  if(ev('newCombat')(spec()).cj)fail('combo that nobody has learned');
+  const m=unit()[0];if(!m)continue;const k=m.cid||m.id||m.name;if(m.cid)ev('npc')(m.cid).rel=70;if(!DUO.learn(k,false))fail('cannot learn with '+m.name);
+  const c=ev('newCombat')(spec());if(!c.cj)fail('learned, friend in the squad, but no combo in the fight');withCombo++;keys[DUO.S().k[k].n]=1;
+  const mv=c.p.moves.find(m=>m.duo);if(!mv||!(mv.fx.find(e=>e.k==='d').p>0))fail('combo move missing/zero power');
   c.p.ch=c.p.maxch;ev('step')(c,mv.id);if(!c.log.some(l=>/^🤝/.test(l)))fail('no combo log line');used++;
   if(ev('legal')(c,c.p).some(x=>x.id===mv.id))fail('combo usable twice');
   // duel stays solo

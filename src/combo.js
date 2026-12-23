@@ -1,10 +1,6 @@
 /* ---------- Teammate combo jutsu + fight highlights (combo.js, v0.5.150+): coordinator ideas 16 + 17, Tiku said "Build" ----------
-   - 🤝 Combo jutsu: in a fight where your squad is with you (squad.js sqGetUnit: Genin cell, strike squad, ANBU cell, Kage guard), the
-     teammate whose nature fits yours best joins in once per fight with a combo (Fire + Wind = Scorching Typhoon, Water + Lightning =
-     Storm Current, ...; same nature = twin dragons; no nature = a taijutsu pincer). The combo is a real move (synthetic tech tq_cj_<key>,
-     hidden from enemy pools) added to your fighter, so the normal combat code does the damage and status. Power grows with your level
-     and your bond with that teammate; using it raises the bond. Duels, spars and feud fights stay one-on-one.
-     Known combos (S.cj.k) are listed on ☰ → 🤝 Combo jutsu.
+   - 🤝 Combo jutsu: the nature combos (Fire + Wind = Scorching Typhoon, ...) and the hook that puts a learned combo into the fight.
+     Who can do one with you, and when, is in duo.js. Duels, spars and feud fights stay one-on-one.
    - ⭐ Fight highlights: the qol.js battle log now marks the big moments (heavy hits, crits, combos, fight-ending seals, comebacks).
      Each fight gets a star count; the battle log can replay only the highlights; your 5 best fights are kept forever (S.cjBest).
    State S.cj={k:{key:{n,w,y,u}},u}. Prefix cj*, api window.CJ. */
@@ -38,35 +34,15 @@ function cjMateNat(m){var out=[];try{if(m.cid&&window.NPC_CARD&&NPC_CARD.profile
   if(!out.length&&!m.cid)out.push(EL_LIST[cjHash(m.name)%EL_LIST.length]);return out;}
 function cjKey(a,b){return [a,b].sort().join('+');}
 function cjBond(m){if(m.cid&&S.npc&&S.npc[m.cid]&&typeof S.npc[m.cid].rel==='number')return S.npc[m.cid].rel;return typeof m.bond==='number'?m.bond:40;}
-/* best combo for this fight: [{m, key}] — prefers a real two-nature combo, then twins, then taijutsu */
-function cjPick(){var u=null;try{u=typeof sqGetUnit==='function'?sqGetUnit():null;}catch(e){u=null;}if(!u||!u.members||!u.members.length)return null;
-  var mine=[];try{mine=(playerNat()||[]).filter(function(e){return EL_LIST.indexOf(e)>=0;});}catch(e){}var best=null;
-  u.members.forEach(function(m){var th=cjMateNat(m),cand=[];mine.forEach(function(a){th.forEach(function(b){var k=cjKey(a,b);if(CJ_COMBO[k])cand.push({k:k,sc:(a===b?1:2)*CJ_COMBO[k].m});});});
-    if(!cand.length)cand.push({k:'tai',sc:0.5});cand.sort(function(x,y){return y.sc-x.sc;});var c=cand[0],sc=c.sc+cjBond(m)/200;
-    if(!best||sc>best.sc)best={m:m,k:c.k,sc:sc,th:th};});
-  return best;}
 function cjSolo(spec){return !spec||spec.spar||spec.solo||/^(duel|spar|feud|rival)$/.test(spec.kind||'')||/Rival|Duel|Spar|Funeral|Assassin/.test(spec.title||'');}
-function cjPower(lv,bond){return Math.round(basePow(lv)*2.2*(0.85+Math.max(0,Math.min(100,bond))/200));}
+/* the combos themselves are learned with one person and live in duo.js */
 var _cjNC=newCombat;newCombat=function(spec){var c=_cjNC.apply(this,arguments);
-  try{if(S&&S.alive&&!cjSolo(spec)&&!c.spar){var b=cjPick();if(b){var C=CJ_COMBO[b.k],mv=mkMove(cjTid(b.k));if(mv){var bond=cjBond(b.m),p=cjPower(S.level,bond);
-      mv.fx=mv.fx.map(function(e){var x={};for(var q in e)x[q]=e[q];if(x.k==='d')x.p=p;return x;});
-      mv.cost=Math.round(c.p.maxch*0.15);mv.cd=99;mv.name=C.n+' (with '+String(b.m.name).split(' (')[0]+')';mv.cj=b.k;mv.el=b.k==='tai'?null:b.k.split('+')[0];
-      c.p.moves.push(mv);c.cj={m:b.m,k:b.k,p:p};}}}}catch(e){if(window.SL_DEBUG)throw e;}
+  try{if(S&&S.alive&&!cjSolo(spec)&&!c.spar&&typeof duMoves==='function'){var L=duMoves(c,spec);if(L.length){L.forEach(function(m){c.p.moves.push(m);});c.cj={L:L};}}}catch(e){if(window.SL_DEBUG)throw e;}
   return c;};
-var _cjDo=doAction;doAction=function(c,f,o,act){var isCj=f&&f.isP&&c.cj&&act===('t:'+cjTid(c.cj.k));
-  if(isCj){c.log.push('🤝 '+String(c.cj.m.name).split(' (')[0]+' moves with you: '+CJ_COMBO[c.cj.k].i+' '+CJ_COMBO[c.cj.k].n+'!');}
-  var r=_cjDo.apply(this,arguments);
-  if(isCj){try{var s=cjS(),k=c.cj.k,m=c.cj.m,id=k+'|'+(m.cid||m.name),first=!s.k[id];s.u++;s.k[id]=s.k[id]||{k:k,n:CJ_COMBO[k].n,w:String(m.name).split(' (')[0],y:curYear(),u:0};s.k[id].u++;c.cj.used=1;
-    if(m.cid&&S.npc&&S.npc[m.cid]&&typeof S.npc[m.cid].rel==='number')S.npc[m.cid].rel=Math.min(100,S.npc[m.cid].rel+2);
-    if(first)log('🤝 New combo jutsu: '+CJ_COMBO[k].n+' with '+s.k[id].w+'.','good');}catch(e){if(window.SL_DEBUG)throw e;}}
-  return r;};
-function cjModal(){var s=cjS(),L=Object.keys(s.k).map(function(id){return s.k[id];});
-  var b=cjPick(),h='<div class="muted" style="margin-bottom:6px">When your squad fights with you, the teammate whose nature fits yours joins in with a combo, once per fight. Power grows with your level and your bond; each use raises the bond.</div>';
-  if(b)h+='<div class="card"><b>Next fight:</b> '+CJ_COMBO[b.k].i+' '+esc(CJ_COMBO[b.k].n)+' with '+esc(String(b.m.name).split(' (')[0])+'<div class="muted">'+esc(CJ_COMBO[b.k].d)+' · about '+cjPower(S.level,cjBond(b.m))+' power</div></div>';
-  else h+='<div class="card muted">You have no squad right now (Genin cell, strike squad, ANBU cell or Kage guard), so no combos.</div>';
-  h+='<h3>Combos you have done ('+L.length+')</h3>'+(L.length?L.map(function(x){return '<div class="card">'+CJ_COMBO[x.k].i+' <b>'+esc(x.n)+'</b> <span class="muted">with '+esc(x.w)+' · used '+x.u+'× · first in year '+x.y+'</span></div>';}).join(''):'<div class="muted">None yet.</div>');
-  h+='<h3>All combos</h3><div class="muted">'+Object.keys(CJ_COMBO).map(function(k){var C=CJ_COMBO[k];return C.i+' '+C.n+(k==='tai'?' (no nature)':' ('+k.split('+').map(function(e){return EL_NAME[e];}).join(' + ')+')');}).join(' · ')+'</div>';
-  queueModal({title:'🤝 Combo jutsu',html:h,choices:[{text:'Close'}]});}
+var _cjDo=doAction;doAction=function(c,f,o,act){var mv=f&&f.isP&&c.cj?c.cj.L.filter(function(m){return m.id===act;})[0]:null;if(!mv)return _cjDo.apply(this,arguments);
+  c.log.push('🤝 '+duCall(mv.duo));var dg=o.dodge,fo=o.fore,ph=o.phase;o.dodge=-999;o.fore=false;o.phase=0;var r;try{r=_cjDo.apply(this,arguments);}finally{o.dodge=dg;o.fore=fo;o.phase=ph;}   // two people at once: nobody dodges that
+  try{duUsed(mv.duo);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+function cjModal(){return duModal();}
 /* ---------- ⭐ fight highlights (extends qol.js battle log) ---------- */
 function cjHighlights(B){var L=B.L||[],out=[],pm=B.p[1]||1,em=B.e[1]||1,low=false;
   for(var i=0;i<L.length;i++){var t=L[i][0],pr=i?L[i-1]:[null,pm,em],tag=null;
@@ -92,4 +68,4 @@ battlesModal=function(){var b=(S.battles||[]).map(function(x,i){return {B:x,i:i,
 var _cjMenu=menu;menu=function(){var r=_cjMenu.apply(this,arguments);var cl=$('m-close');
   if(S&&cl&&cl.insertAdjacentHTML&&!$('m-cj')){cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-cj">🤝 Combo jutsu</button>');var b=$('m-cj');if(b)b.onclick=function(){$('menu').classList.remove('on');cjModal();};}
   return r;};
-window.CJ={S:cjS,pick:cjPick,power:cjPower,highlights:cjHighlights,modal:cjModal,COMBO:CJ_COMBO,solo:cjSolo,hlReplay:cjHlReplay};
+window.CJ={S:cjS,highlights:cjHighlights,modal:cjModal,COMBO:CJ_COMBO,solo:cjSolo,hlReplay:cjHlReplay};

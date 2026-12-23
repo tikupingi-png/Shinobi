@@ -3,7 +3,7 @@
 var SOC_ACTS=[ // k, label, kinds (c=canon, f=family, r=romance), cost: 'rel' | 'train' | 'none'
   ['talk','💬 Talk','cf'],['meal','🍜 Share a meal','cf'],['gift','🎁 Give a gift','cf'],['train','🏋 Train together','cf'],['fight','⚔️ Spar','c'],['advice','🧠 Ask for advice','cf'],
   ['compliment','🙌 Compliment','cf'],['favour','🆘 Ask a favour','cf'],['prank','😜 Prank','cf'],['apologize','🕊️ Apologize','cf'],['insult','😤 Insult','cf'],
-  ['befriend','🤝 Befriend','c'],['rival','🔥 Declare rival','c'],['flirt','💘 Flirt','r'],['court','💞 Ask out','r'],['kill','🗡️ Duel to the death','c']];
+  ['befriend','🤝 Befriend','c'],['rival','🔥 Declare rival','c'],['flirt','💘 Flirt','r'],['court','💞 Ask out','r'],['kill','🗡️ Duel to the death','c'],['duo','🤝 Combo jutsu','c']];
 var SOC_MEAL=200,SOC_GIFT=1000;
 /* ----- v0.5.181 Extended Family & Character Profile NPC Reactions ----- */
 var SOC_BLOOD_RELS = { parent:1, child:1, sibling:1, half_sibling:1, grandparent:1, grandchild:1, great_grandparent:1, great_grandchild:1, uncle:1, aunt:1, nephew:1, niece:1, cousin:1, cousin_once_removed:1 };
@@ -156,7 +156,7 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
     return;
   }
   var n=kind==='c'?npc(id):who,rel=n.rel||0,e=socEmo(rel,n);
-  var acts=SOC_ACTS.filter(function(a){if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
+  var acts=SOC_ACTS.filter(function(a){if(a[0]==='duo')return kind==='c'&&!!window.DUO&&(!DUO.block(id)||!!DUO.S().k[id]);if(a[2].indexOf(kind)>=0)return true;if(a[2]==='r'&&kind==='c'&&socRomanceOK(who))return true;return false;});
   acts=acts.filter(function(a){if(a[0]==='kill')return !!(window.KS&&KS.canDuel(who));if(a[0]==='apologize')return rel<10;if(a[0]==='befriend')return n.st!=='friend';if(a[0]==='rival')return n.st!=='rival';return true;});
   var _sp=(typeof window._portraitHTML==='function')?window._portraitHTML(who,{size:'md',dead:kind==='f'&&!who.alive}):'';
   var _wlRx=window.WLEDGER?window.WLEDGER.getReactionsFor(kind==='c'?id:(who.charId||who.id)):[];
@@ -173,9 +173,9 @@ function socMenu(kind,id){ // kind 'c' canon char id, 'f' family member id
       return '<button class="btn soc-b" data-soc="'+a[0]+'"'+(dis?' disabled':'')+'>'+a[1]+(a[0]==='gift'?'<small>'+fmt(SOC_GIFT)+' ryō</small>':a[0]==='meal'?'<small>'+SOC_MEAL+' ryō</small>':'')+'</button>';}).join('')+'</div>';
   queueModal({title:'💬 '+who.name,html:h,choices:[{text:'Close'}],bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-soc]'),function(b){b.onclick=function(){var a=b.getAttribute('data-soc');modalOn=false;$('modal').classList.remove('on');modalQ=[];socAct(kind,id,a);};});}});
 }
-function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court')?'none':'rel';}
+function socCost(a){return a==='train'?'train':(a==='fight'||a==='kill'||a==='court'||a==='duo')?'none':'rel';}
 function socAct(kind,id,a){
-  if(!S||!S.alive)return;
+  if(!S||!S.alive)return;if(a==='duo'){if(DUO.block(id))DUO.modal();else DUO.train(id);if(!modalOn&&typeof nextModal==='function')nextModal();return;}
   var _who0=kind==='c'?CHAR[id]:socFam(id);
   if(_who0&&((kind==='f'&&!_who0.alive)||(window.WLEDGER&&window.WLEDGER.isDead(kind==='c'?id:(_who0.charId||_who0.id))))){toast(_who0.name+' is deceased.');return;}
   if(kind==='c'&&['talk','train','fight','kill','befriend','rival'].indexOf(a)>=0){var n0=npc(id);charAct(id,a);if(a==='talk'||a==='befriend'){var _rx0=_npcReaction(_who0);if(_rx0&&_rx0.relMod){n0.rel=clamp((n0.rel||0)+_rx0.relMod,-100,100);}if(_rx0&&(_rx0.tone==='cold'||_rx0.tone==='hostile'||_rx0.tone==='vendetta')){socSet(n0,_rx0.tone==='cold'?'neutral':'angry');if(_rx0.greeting)log('🧭 '+_who0.name+' ('+_rx0.label+'): '+_rx0.greeting.replace(/^“|”$/g,''),'bad');}else{socSet(n0,n0.rel>=30?'happy':'neutral');}}if(a==='rival')socSet(n0,'angry');return;}
