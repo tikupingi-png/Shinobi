@@ -1,3 +1,11 @@
+## v0.5.192 — Love in the right order, and two dark days in Konoha
+- 💞 Dating now goes step by step: dating, then engaged, then a wedding (small or big), then married. Nobody is called your wife or husband before the wedding, and asking somebody out never marries you on the spot.
+- ❤️ Adult couples can spend the night and have children while dating, engaged or married. Both must be 18 or older. All steps sit together on the partner card and in Interact.
+- 🩸 The Uchiha massacre (Year 70) is a playable event with your own decisions through the night.
+- 🍂 The Konoha Crush (Year 74) is a playable event, seen from Konoha or from Suna.
+- 🐌 Tsunade has her own ten-chapter story. A new version is being written.
+- ⚠️ If your browser cannot save the game, it now tells you.
+
 ## v0.5.191 — People with lives of their own
 - 👥 Named people now live on without you: they train, get promoted at believable ages, get hurt and recover, make friends and rivals, retire. Every village also has its own cast of ordinary shinobi who stay the same people year after year. Canon ranks, Kage terms and lifespans are kept; the simulation never kills or replaces a canon character.
 - 🏛️ Village posts (Jōnin Commander, ANBU Commander, heads of medicine and intelligence, elders) are held by real people who can lose them again. Known Naruto characters come first; the village cast fills what is left. As Kage you name them yourself. Council votes and Kage successions choose between real, living, eligible shinobi.

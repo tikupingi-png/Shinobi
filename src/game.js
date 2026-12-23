@@ -178,7 +178,13 @@ function orphanCost(id){
   if(OPEN_BY_ID[id])return OPEN_BY_ID[id].sp_cost||1;
   return 1;
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));save.bad=0;return true;}catch(e){saveFailed(e);return false;}}
+/* a failed save is never silent: say it once, then keep a short reminder until saving works again */
+function saveFailed(e){
+  var first=!save.bad;save.bad=1;if(HEADLESS)return;
+  if(first)queueModal({title:'⚠️ Your game could not be saved',text:'Your browser refused to store this life'+(e&&/quota/i.test(e.name||'')?' because its storage is full':'')+'. Free some space or delete an old save, then play on. Until it works, closing the page loses your latest progress.',choices:[{text:'OK'}]});
+  else toast('⚠️ Not saved');
+}
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
 function log(text,cls){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400);}
 

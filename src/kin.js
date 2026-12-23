@@ -1,6 +1,6 @@
 /* ---------- Family life (kin.js, v0.5.117): BitLife-style ❤ Make Love, Name Your Child, twins, prodigies, kid personalities, family dinner ----------
    Tiku's master spec §4 + approved ideas 15-17.
-   - ❤ Make Love: a button in your spouse's 💬 Interact panel (married, both 18+, uses 1 talk). Chance of a child depends on bond and age;
+   - ❤ Make Love: a button in your partner's 💬 Interact panel (dating, engaged or married, both 18+, bond 40+, uses 1 talk). Chance of a child depends on bond and age;
      at most one pregnancy a year. Natural births from famYear still happen too.
    - 👶 Name Your Child: every birth opens a pop-up where you type the first name (🎲 gives a random Japanese name) and see the child's
      50/50 bloodline, dormant/active bloodlines, hidden potential, traits, personality and any inherited clan art (own clan, kin hooks).
@@ -48,16 +48,16 @@ function knNameModal(L){if(HEADLESS||window.SL_AUTO||!L.length)return;
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-knr]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-knr');$('kn-n'+i).value=knRandName(L[i].sex);};});
     var ok=$('mbox').querySelector('button[data-i="0"]');if(ok){var o=ok.onclick;ok.onclick=function(ev){L.forEach(function(k,i){var el=$('kn-n'+i),old=k.name;if(el&&el.value&&el.value.trim()!==old.split(' ')[0]){knRename(k,el.value);log('👶 You named your '+(k.sex==='f'?'daughter':'son')+' '+k.name+'.','good');}});save();if(o)return o.call(this,ev);};}}});}
 /* ---- ❤ Make Love ---- */
-function knLoveBlock(){var p=S&&S.partner;if(!p||!p.alive||p.status!=='married')return 'You need a spouse.';if(S.age<18||(p.age||0)<18)return 'You both need to be 18+.';
-  var fa=S.sex==='f'?S.age:p.age;if(fa>KN_LOVE_AGE)return 'Too old to have children now.';var k=knS();if(k.preg===curYear())return 'A baby is already on the way this year.';if(relLeft()<=0)return 'No talks left this year.';return '';}
+function knLoveBlock(){var p=S&&S.partner;if(!p||!p.alive)return 'You need a partner.';if(S.age<18||(p.age||0)<18)return 'You both need to be 18+.';if((p.rel||0)<40)return 'Get closer first (bond 40+).';
+  var fa=S.sex==='f'?S.age:p.age;if(fa>KN_LOVE_AGE)return 'Too old to have children now.';var k=knS();if(k.preg===curYear())return 'You already had a baby this year.';if(relLeft()<=0)return 'No talks left this year.';return '';}
 function knChance(){var p=S.partner,fa=S.sex==='f'?S.age:p.age,c=0.35+(p.rel||0)/250;if(fa>35)c-=(fa-35)*0.03;return clamp(c,0.08,0.75);}
 function knLove(){var b=knLoveBlock();if(b){toast(b);return false;}useRel();var p=S.partner,k=knS();k.ml=curYear();p.rel=clamp((p.rel||0)+ri(2,5),0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
   var ok=R()<knChance()||k.forceLove;delete k.forceLove;
-  if(ok){k.preg=curYear();if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' made love. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
+  if(ok){k.preg=curYear();r154Node(p);if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' spent the night together. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
   log('❤ You and '+p.name+' spent the night together.','good');save();render();if(!HEADLESS)queueModal({title:'❤ '+p.name,html:'<div class="mt">A warm night together (bond +). No baby this time. Chance next time: about '+Math.round(knChance()*100)+'%.</div>',choices:[{text:'OK'}]});return false;}
-var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'&&S.partner&&S.partner.status==='married'&&S.age>=18&&S.partner.age>=18))return _knMenu.apply(this,arguments);
+var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'&&S.partner&&S.partner.alive&&S.age>=18&&S.partner.age>=18))return _knMenu.apply(this,arguments);
   var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){var bl=knLoveBlock();
-      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Make Love<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
+      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Spend the night<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
       var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var el=$('mbox').querySelector('[data-kn="love"]');if(el)el.onclick=function(){modalOn=false;$('modal').classList.remove('on');modalQ=[];knLove();};};}
     return q.apply(this,arguments);};
   try{return _knMenu.apply(this,arguments);}finally{queueModal=q;}};

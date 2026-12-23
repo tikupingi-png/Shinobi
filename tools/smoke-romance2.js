@@ -19,7 +19,7 @@ if(!/Romance/.test(RX.romanceHTML(T)))fail('no romance section');
 let n=S.npc[TS];for(let i=0;i<40&&n.rel<RX_PROP_();i++){S.rp=6;if(n.rel>=30)RX.date(TS);else G.charAct(TS,'talk');}
 function RX_PROP_(){return 60;}
 if(n.rel<60)fail('bond stuck at '+n.rel);if(!n.dates)fail('no dates');
-for(let i=0;i<30&&!(S.partner&&S.partner.alive&&S.partner.status==='married');i++){S.rp=6;n.rel=Math.max(n.rel,60);RX.propose(TS);}
+for(let i=0;i<30&&!(S.partner&&S.partner.alive&&S.partner.status==='married');i++){S.rp=6;n.rel=Math.max(n.rel,60);if(S.partner&&S.partner.status==='engaged')RX.wed(false);else{if(!S.partner)RX.date(TS);S.partner.rel=Math.max(S.partner.rel,60);RX.propose(TS);}}
 const p=S.partner;if(!p||p.charId!==TS||p.status!=='married')fail('not married to Tsunade: '+JSON.stringify(p&&{c:p.charId,s:p.status}));
 if(p.role!=='Wife')fail('role '+p.role);if(!S.tree[p.node])fail('spouse not in family tree');
 if(p.age!==G.charAgeIn(T,G.curYear()))fail('spouse age not canon');
@@ -37,7 +37,8 @@ G.newLife({name:'Y',clan:'clan_nara',village:'village_konoha',sex:'m',by:58});S=
 const KU='char_kushina_uzumaki',K=ctx.SHINOBI_DATA.chars.find(c=>c.id===KU),tl=G.TL[KU];
 G.newLife({name:'M',clan:'clan_nara',village:'village_konoha',sex:'m',by:tl[0]});S=G.state();S.age=20;S.partner=null;S.flags.canonFam=1;
 S.npc[KU]=Object.assign(S.npc[KU]||{},{rel:90,met:1,mt:{how:'t',y:G.curYear()}});
-for(let i=0;i<30&&!(S.partner&&S.partner.alive);i++){S.rp=6;RX.propose(KU);}
+for(let i=0;i<30&&!(S.partner&&S.partner.alive);i++){S.rp=6;S.ryo=5000;RX.date(KU);}
+if(!S.partner||S.partner.charId!==KU)fail('could not date Kushina');S.partner.rel=100;
 if(S.partner&&S.partner.charId===KU){for(let y=0;y<80&&S.alive&&S.partner&&S.partner.alive;y++)G.ageUp();if(S.alive&&S.partner&&S.partner.alive&&G.curYear()>tl[1])fail('Kushina outlived her canon life');console.log('canon spouse death sync: OK');}
 // 5. 30 lives
 for(let i=0;i<30;i++){const cl=ctx.SHINOBI_DATA.clans[i%ctx.SHINOBI_DATA.clans.length];G.newLife({name:'L'+i,clan:cl.id,village:cl.villages[0].id,sex:i%2?'m':'f',by:[30,45,55,60][i%4]});S=G.state();

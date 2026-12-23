@@ -2236,7 +2236,13 @@ function orphanCost(id){
   if(OPEN_BY_ID[id])return OPEN_BY_ID[id].sp_cost||1;
   return 1;
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));save.bad=0;return true;}catch(e){saveFailed(e);return false;}}
+/* a failed save is never silent: say it once, then keep a short reminder until saving works again */
+function saveFailed(e){
+  var first=!save.bad;save.bad=1;if(HEADLESS)return;
+  if(first)queueModal({title:'⚠️ Your game could not be saved',text:'Your browser refused to store this life'+(e&&/quota/i.test(e.name||'')?' because its storage is full':'')+'. Free some space or delete an old save, then play on. Until it works, closing the page loses your latest progress.',choices:[{text:'OK'}]});
+  else toast('⚠️ Not saved');
+}
 function toast(t){if(HEADLESS)return;var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display='none';},2200);}
 function log(text,cls){S.lc=(S.lc||0)+1;S.log.push({a:S.age,t:text,c:cls||''});if(S.log.length>400)S.log.splice(0,S.log.length-400);}
 
@@ -3909,20 +3915,23 @@ function dateAct(){
 }
 function breakUp(){if(!S.partner||S.partner.status!=='dating')return;log('💔 You ended things with '+S.partner.name+'.','bad');S.happiness=clamp(S.happiness-6,0,100);S.partner=null;save();render();}
 function marry(free){
-  var p=S.partner; if(!r154Ready(p))return; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
-  var pn='n_'+uid();p.node=pn;S.tree[pn]={id:pn,name:p.name,clan:p.clan,gen:S.gen,parents:[],spouse:S.myNode,kids:[],alive:true,age:p.age};S.tree[S.myNode].spouse=pn;
+  var p=S.partner; if(!r154Ready(p)&&!r154Vow(p))return false; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
+  var pn=r154Node(p);S.tree[pn].spouse=S.myNode;S.tree[S.myNode].spouse=pn;
   var c=CLAN[S.clan],pc=CLAN[p.clan];
   var range=(S.clan!=='clanless'?c.fam.kids:pc.fam.kids)||[1,3]; p.target=ri(range[0],range[1]);
   if(p.clan!=='clanless'){S.rel[p.clan]=clamp((S.rel[p.clan]||0)+10,-100,100);
     if(c.rival&&c.rival.clan===p.clan){S.rel[p.clan]=clamp(S.rel[p.clan]+15,-100,100);S.rel[S.clan]=clamp((S.rel[S.clan]||0)-12,-100,100);log('Your clan is furious that you married into the '+cname(p.clan)+'.','bad');}}
   S.happiness=clamp(S.happiness+12,0,100);S.rep+=2;
-  log('💍 You married '+p.name+' ('+cname(p.clan)+').','good');
+  log('💒 You married '+p.name+' ('+cname(p.clan)+').','good');
+  return true;
 }
 function propose(){
   if(!hasPartner())return; var p=S.partner; if(p.status!=='dating')return;
   if(S.age<18||p.age<18){toast('Both must be 18+');return;}
   if(p.rel<60){toast('Get closer first (bond 60+)');return;} if(!useRel())return;
-  if(R()<clamp(0.35+p.rel/150,0.3,0.95))marry(false);else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
+  if(R()<r154Yes(p)){p.status='engaged';p.engaged=curYear();p.rel=clamp(p.rel+5,0,100);S.happiness=clamp(S.happiness+8,0,100);
+    log('💍 '+p.name+' said yes. You are engaged!','good');}
+  else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
   save();render();
 }
 function courtable(x){return (x.gen==='peer generation'||x.gen==='older sibling generation')&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&charAgeIn(x)>=16&&Math.abs(charAgeIn(x)-S.age)<=10;}
@@ -4024,6 +4033,7 @@ function famYear(){
     p.age++;var dp=p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);
     if(R()<dp){p.alive=false;p.status='widowed';S.happiness=clamp(S.happiness-ri(15,30),0,100);S.trauma=Math.max(S.trauma,Math.max(50,p.rel));log('🕯️ '+p.name+' died'+(p.age>60?' of old age.':' on duty.'),'bad');}
     else if(p.status==='dating'){p.rel=clamp(p.rel-ri(2,6),0,100);if(p.rel<8){log('💔 '+p.name+' drifted away.','bad');S.partner=null;}}
+    else if(p.status==='engaged')p.rel=clamp(p.rel+ri(-2,3),0,100);
     else if(p.status==='married'){p.rel=clamp(p.rel+ri(-3,4),0,100);if(p.rel>60)S.happiness=clamp(S.happiness+2,0,100);
       if(S.age>=18&&S.age<=48&&p.age>=18&&p.age<=48&&S.kids.length<(p.target||0)&&R()<(S.kids.length===0?0.4:0.3))birth();}
   }
@@ -4082,7 +4092,7 @@ function famPeopleHTML(){
   var h='',p=S.partner;
   h+='<h3>💍 Partner</h3>';
   if(p){var _pp=(typeof window._portraitHTML==='function')?window._portraitHTML(p,{dead:!p.alive}):'';h+='<div class="card pcard">'+_pp+'<div class="grow"><b>'+esc(p.name)+'</b> <span class="chip '+(p.status==='married'?'ok':p.status==='widowed'?'no':'')+'">'+p.status+'</span><div class="muted">'+esc(cname(p.clan))+' · age '+p.age+' · '+esc(p.pers||'')+(p.alive?'':' · deceased')+'</div>'+bloodChips(p.blood)+(p.kg&&p.kg.length?p.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''):'')+(p.traits&&p.traits.length?'<div class="muted">'+esc(p.traits.map(traitName).join(', '))+'</div>':'')+relBar(p.rel)+
-    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':'<span class="muted">Target family size: '+(p.target||0)+'</span>')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
+    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':p.status==='married'?'<span class="muted">Target family size: '+(p.target||0)+'</span>':'')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
   if(!hasPartner()){
     if(S.age<16)h+='<div class="muted">Too young to date (16+).</div>';
     else{if(!p||p.status==='widowed'){}
@@ -4090,7 +4100,7 @@ function famPeopleHTML(){
       S.cands.forEach(function(c,i){h+='<div class="card"><b>'+esc(c.name)+'</b> <span class="muted">'+esc(cname(c.clan))+' · age '+c.age+' · '+esc(c.pers)+'</span><div>'+bloodChips(c.blood)+(c.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''))+'</div><button class="chip actchip" style="margin-top:6px" data-a="meet" data-g="'+i+'">start dating</button></div>';});}
   }
   h+='<h3>👶 Children</h3>';
-  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
+  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':S.age>=18?' You can try for a child with an adult partner.':'')+'</div>';
   S.kids.forEach(function(k){var _kp=(typeof window._portraitHTML==='function')?window._portraitHTML(k,{dead:!k.alive}):'';h+='<div class="card pcard">'+_kp+'<div class="grow"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
     (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';
@@ -8260,7 +8270,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.191';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.192';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -8865,7 +8875,7 @@ function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
   if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);if(S.partner.node&&S.tree[S.partner.node]){S.tree[S.partner.node].charId=S.partner.charId;S.tree[S.partner.node].sex=S.partner.sex;}if(typeof rxSync==='function')rxSync();return S.partner.name;}
   if(S.age>=18&&(!hasPartner()||S.partner.status!=='married')){
-    if(S.partner&&S.partner.alive&&S.partner.status==='dating'){r154End('dating');}
+    if(S.partner&&S.partner.alive)breakUp();
     var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var gap=(typeof RX_GAP==='number'?RX_GAP:20);
     var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-gap),maxAge:S.age+gap,excludeIds:famIds})):null;
@@ -12724,8 +12734,8 @@ function rxBlock(x){var s=rxSteps(x);for(var i=0;i<s.length;i++){if(!s[i][0]&&i<
 function rxPropChance(n){return clamp(0.4+(n.rel||0)/150+(n.dates||0)*0.04,0.3,0.97);}
 function rxRomanceHTML(x){var n=npc(x.id),nm=x.name.split(' ')[0];
   if(sexOf(x)===S.sex)return '<div class="card muted" style="margin-top:8px">🤝 With '+esc(nm)+' it can only be friendship (romance is only with the opposite sex here).</div>';
-  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=(datingMe?r154Ready(S.partner):!blk&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&(n.dates||0)>=1)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
-  var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → married (they move in with you).'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
+  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=datingMe&&r154Ready(S.partner)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
+  var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → engaged → 💒 wedding.'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
     st.map(function(q){return '<div>'+(q[0]?'✅':'❌')+' '+esc(q[1])+'</div>';}).join('')+'</div><div class="soc-g">'+
     '<button class="btn soc-b" data-rx="flirt"'+(canFlirt?'':' disabled')+'>💘 Flirt<small>1 talk</small></button>'+
     '<button class="btn soc-b" data-rx="date"'+(canDate?'':' disabled')+'>💞 Go on a date<small>1 talk · '+RX_DATE_COST+' ryō</small></button>'+
@@ -12755,9 +12765,11 @@ var _rxMenu=socMenu;socMenu=function(kind,id){
   var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){
       m.html=m.html.replace(/<button class="btn soc-b" data-soc="(flirt|court)"[^>]*>[^<]*(<small>[^<]*<\/small>)?<\/button>/g,'');
       if(kind==='c'&&CHAR[id])m.html+=rxRomanceHTML(CHAR[id]);
-      if(kind==='f'&&id==='partner')m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-rx="night"'+(relLeft()>0&&S.ryo>=RX_DATE_COST?'':' disabled')+'>💑 Date night<small>1 talk · '+RX_DATE_COST+' ryō</small></button></div>';
+      if(kind==='f'&&id==='partner')m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-rx="night"'+(relLeft()>0&&S.ryo>=RX_DATE_COST?'':' disabled')+'>💑 Date night<small>1 talk · '+RX_DATE_COST+' ryō</small></button>'+
+        (S.partner.status==='dating'?'<button class="btn soc-b" data-rx="ask"'+(r154Ready(S.partner)&&relLeft()>0?'':' disabled')+'>💍 Propose<small>'+(r154Ready(S.partner)?Math.round(r154Yes(S.partner)*100)+'% yes':'bond 60+, both 18+')+'</small></button>':'')+
+        (S.partner.status==='engaged'?'<button class="btn soc-b" data-rx="wed"'+(r154Vow(S.partner)?'':' disabled')+'>💒 Wedding<small>small or big</small></button>':'')+'</div>';
       var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);Array.prototype.forEach.call($('mbox').querySelectorAll('[data-rx]'),function(el){el.onclick=function(){var a=el.getAttribute('data-rx');rxClose();
-        if(a==='flirt')socAct('c',id,'flirt');if(a==='date')rxDate(id);if(a==='propose')rxPropose(id);if(a==='night')rxNight();};});};}
+        if(a==='flirt')socAct('c',id,'flirt');if(a==='date')rxDate(id);if(a==='propose')rxPropose(id);if(a==='night')rxNight();if(a==='ask')propose();if(a==='wed')r154WedMenu();};});};}
     return q.apply(this,arguments);};
   try{return _rxMenu.apply(this,arguments);}finally{queueModal=q;}};
 function rxNight(){var p=S.partner;if(!p||!p.alive||!r154Eligible(p))return;if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return;}if(!useRel())return;S.ryo-=RX_DATE_COST;var g=ri(5,10);p.rel=clamp(p.rel+g,0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
@@ -12766,14 +12778,14 @@ function rxNight(){var p=S.partner;if(!p||!p.alive||!r154Eligible(p))return;if(S
 var _rxAct=socAct;socAct=function(kind,id,a){if((a==='flirt'||a==='court')&&(kind!=='c'||!CHAR[id]||rxBlock(CHAR[id]))){toast('Not available');return;}var r=_rxAct.apply(this,arguments);if(kind==='f'&&id==='partner')rxSync();return r;};
 /* a canon spouse: bond is shared, age follows canon, they die when their canon life ends; a death on duty ends their canon life too */
 function rxSync(){var p=S&&S.partner;if(!p||!p.charId)return;var x=CHAR[p.charId];if(!x)return;var n=npc(p.charId);
-  if(p.alive){n.rel=p.rel;n.st=p.status==='dating'?'dating':'spouse';n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);if(p.status==='dating')p.role='Dating';else if(!p.role)p.role=p.sex==='f'?'Wife':'Husband';}}
+  if(p.alive){n.rel=p.rel;n.st=p.status==='married'?'spouse':p.status;n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);p.role=r154Role(p);}}
 var _rxFY=famYear;famYear=function(){var p=S&&S.partner,cid=p&&p.alive&&p.charId,was=cid&&p.alive;var r=_rxFY.apply(this,arguments);
   try{if(cid&&S.partner===p){var y=curYear();
     if(was&&!p.alive){S.killed=S.killed||{};if(S.killed[cid]==null)S.killed[cid]=y;npc(cid).dead=y;}
     else if(p.alive&&!canonAlive(cid)){p.alive=false;p.status='widowed';S.happiness=clamp(S.happiness-ri(15,30),0,100);S.trauma=Math.max(S.trauma||0,Math.max(50,p.rel));log('🕯️ '+p.name+' died.','bad');try{syncTree();}catch(e){}}
     rxSync();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 /* marriages from any path get a role (Wife/Husband) so the Interact menu reads right */
-var _rxMarry=marry;marry=function(){var r=_rxMarry.apply(this,arguments);try{var p=S.partner;if(p){if(!p.sex)p.sex=S.sex==='f'?'m':'f';p.role=p.sex==='f'?'Wife':'Husband';if(p.charId)rxSync();}}catch(e){}return r;};
+var _rxMarry=marry;marry=function(){var r=_rxMarry.apply(this,arguments);try{var p=S.partner;if(p){if(!p.sex)p.sex=S.sex==='f'?'m':'f';p.role=r154Role(p);if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}if(p.charId)rxSync();}}catch(e){}return r;};
 /* People tab: partner card says they live with you and has Interact; the single text explains the path; 🔍 seek someone out */
 var _rxFam=famPeopleHTML;famPeopleHTML=function(){try{rxSync();}catch(e){}var h=_rxFam.apply(this,arguments),p=S.partner;
   if(p&&p.alive&&p.status==='married'){if(!p.role)p.role=(p.sex==='f'?'Wife':'Husband');
@@ -17596,7 +17608,7 @@ var SJ={
       level=Math.max(10,Math.round(age*1.4));sta=(o.stats&&o.stats.stamina)||pavg;res=(o.stats&&o.stats.chakra_reserve)||pavg;
       basePower=acBasePL({tier:tier});
       bond=typeof o.rel==='number'?o.rel:50;
-      role=(o.status==='married'?'Spouse':'Partner')+(o.pers?' · '+o.pers:'');
+      role=(r154Role(o))+(o.pers?' · '+o.pers:'');
     }else if(kind==='k'){
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
       var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';
@@ -20236,7 +20248,7 @@ window.GW_API=GW_API;window.__gwF=function(n){gwFrame(n);};
 
 /* ---------- Family life (kin.js, v0.5.117): BitLife-style ❤ Make Love, Name Your Child, twins, prodigies, kid personalities, family dinner ----------
    Tiku's master spec §4 + approved ideas 15-17.
-   - ❤ Make Love: a button in your spouse's 💬 Interact panel (married, both 18+, uses 1 talk). Chance of a child depends on bond and age;
+   - ❤ Make Love: a button in your partner's 💬 Interact panel (dating, engaged or married, both 18+, bond 40+, uses 1 talk). Chance of a child depends on bond and age;
      at most one pregnancy a year. Natural births from famYear still happen too.
    - 👶 Name Your Child: every birth opens a pop-up where you type the first name (🎲 gives a random Japanese name) and see the child's
      50/50 bloodline, dormant/active bloodlines, hidden potential, traits, personality and any inherited clan art (own clan, kin hooks).
@@ -20284,16 +20296,16 @@ function knNameModal(L){if(HEADLESS||window.SL_AUTO||!L.length)return;
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-knr]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-knr');$('kn-n'+i).value=knRandName(L[i].sex);};});
     var ok=$('mbox').querySelector('button[data-i="0"]');if(ok){var o=ok.onclick;ok.onclick=function(ev){L.forEach(function(k,i){var el=$('kn-n'+i),old=k.name;if(el&&el.value&&el.value.trim()!==old.split(' ')[0]){knRename(k,el.value);log('👶 You named your '+(k.sex==='f'?'daughter':'son')+' '+k.name+'.','good');}});save();if(o)return o.call(this,ev);};}}});}
 /* ---- ❤ Make Love ---- */
-function knLoveBlock(){var p=S&&S.partner;if(!p||!p.alive||p.status!=='married')return 'You need a spouse.';if(S.age<18||(p.age||0)<18)return 'You both need to be 18+.';
-  var fa=S.sex==='f'?S.age:p.age;if(fa>KN_LOVE_AGE)return 'Too old to have children now.';var k=knS();if(k.preg===curYear())return 'A baby is already on the way this year.';if(relLeft()<=0)return 'No talks left this year.';return '';}
+function knLoveBlock(){var p=S&&S.partner;if(!p||!p.alive)return 'You need a partner.';if(S.age<18||(p.age||0)<18)return 'You both need to be 18+.';if((p.rel||0)<40)return 'Get closer first (bond 40+).';
+  var fa=S.sex==='f'?S.age:p.age;if(fa>KN_LOVE_AGE)return 'Too old to have children now.';var k=knS();if(k.preg===curYear())return 'You already had a baby this year.';if(relLeft()<=0)return 'No talks left this year.';return '';}
 function knChance(){var p=S.partner,fa=S.sex==='f'?S.age:p.age,c=0.35+(p.rel||0)/250;if(fa>35)c-=(fa-35)*0.03;return clamp(c,0.08,0.75);}
 function knLove(){var b=knLoveBlock();if(b){toast(b);return false;}useRel();var p=S.partner,k=knS();k.ml=curYear();p.rel=clamp((p.rel||0)+ri(2,5),0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
   var ok=R()<knChance()||k.forceLove;delete k.forceLove;
-  if(ok){k.preg=curYear();if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' made love. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
+  if(ok){k.preg=curYear();r154Node(p);if(p.target!=null)p.target=Math.max(p.target,(S.kids||[]).length+1);log('❤ You and '+p.name+' spent the night together. Months later, a baby is coming.','good');var kid=birth();save();render();return kid||true;}
   log('❤ You and '+p.name+' spent the night together.','good');save();render();if(!HEADLESS)queueModal({title:'❤ '+p.name,html:'<div class="mt">A warm night together (bond +). No baby this time. Chance next time: about '+Math.round(knChance()*100)+'%.</div>',choices:[{text:'OK'}]});return false;}
-var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'&&S.partner&&S.partner.status==='married'&&S.age>=18&&S.partner.age>=18))return _knMenu.apply(this,arguments);
+var _knMenu=socMenu;socMenu=function(kind,id){if(!(kind==='f'&&id==='partner'&&S.partner&&S.partner.alive&&S.age>=18&&S.partner.age>=18))return _knMenu.apply(this,arguments);
   var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){var bl=knLoveBlock();
-      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Make Love<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
+      m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-kn="love"'+(bl?' disabled':'')+'>❤ Spend the night<small>'+(bl?esc(bl):'1 talk · try for a child ('+Math.round(knChance()*100)+'%)')+'</small></button></div>';
       var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);var el=$('mbox').querySelector('[data-kn="love"]');if(el)el.onclick=function(){modalOn=false;$('modal').classList.remove('on');modalQ=[];knLove();};};}
     return q.apply(this,arguments);};
   try{return _knMenu.apply(this,arguments);}finally{queueModal=q;}};
@@ -24291,7 +24303,22 @@ function r154Eligible(p){
 function r154Ready(p){
   return r154Eligible(p)&&p.status==='dating'&&p.dates>=1&&p.rel>=RX_PROP&&S.age>=18&&p.age>=18;
 }
-function r154Alliance(cl){return r154Ready(S.partner)&&S.partner.clan===cl;}
+// Dating → engaged → married. Only the wedding makes someone your wife or husband.
+function r154Vow(p){return r154Eligible(p)&&p.status==='engaged'&&S.age>=18&&p.age>=18;}
+function r154Role(p){return p.status==='married'?(sexOf(p)==='f'?'Wife':'Husband'):p.status==='engaged'?(sexOf(p)==='f'?'Fiancée':'Fiancé'):'Dating';}
+function r154Yes(p){return clamp(0.35+p.rel/150,0.3,0.95);}
+function r154Node(p){
+  if(!p.node||!S.tree[p.node]){p.node='n_'+uid();S.tree[p.node]={id:p.node,name:p.name,clan:p.clan,gen:S.gen,parents:[],kids:[],spouse:null,alive:true,age:p.age};}
+  S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;return p.node;
+}
+function r154Wed(big){
+  var p=S.partner;if(!r154Vow(p)||big&&S.ryo<3000)return false;
+  if(!marry(!big))return false;
+  if(big){S.happiness=clamp(S.happiness+8,0,100);S.rep+=3;p.rel=clamp(p.rel+5,0,100);}
+  log(big?'Half the village came to the wedding. Someone set off fireworks indoors.':'A small ceremony, two cups of sake and the people who matter.','good');
+  rxSync();save();render();return true;
+}
+function r154Alliance(cl){return (r154Ready(S.partner)||r154Vow(S.partner))&&S.partner.clan===cl;}
 function r154Parent(s,k){
   var node=s.tree[k.node],pid=node&&node.parents&&node.parents.find(function(id){return id!==s.myNode;});
   if(!pid)return s.partner&&k.from&&k.from[1]===s.partner.name?s.partner:null;
@@ -24305,7 +24332,7 @@ rxSteps=function(x){
   return [[!!isMet(x),'You have met'],[!!r154Free(x),'Available and unrelated'],[!hasPartner(),'Single'],
     [r154Peer(a),'Age gap ok (ages '+S.age+' and '+a+' · teens 13–17 within two years, or adults within '+RX_GAP+' years)'],
     [S.alive,'Able to meet'],[n.rel>=RX_DATE,'First date · bond '+n.rel+'/'+RX_DATE],
-    [!!(rxSpouseOf(x.id)&&r154Ready(S.partner)),'Date first. Propose once both are 18+ with bond 60.']];
+    [!!(rxSpouseOf(x.id)&&r154Ready(S.partner)),'Date first. Propose at bond 60, both 18+. Then plan the wedding.']];
 };
 function r154Start(p){
   if(hasPartner()||!r154Eligible(p)||!useRel())return false;
@@ -24331,39 +24358,26 @@ courtChar=function(id){
   var x=CHAR[id],n=x&&npc(id);
   if(!x||!isMet(x)||!r154Free(x)||!r154Peer(rxAge(x))||relLeft()<1)return false;
   if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){
-    if(r154Ready(S.partner)){propose();return !!(S.partner&&S.partner.status==='married');}
     return rxDate(id);
   }
   if(hasPartner())return false;
-  if(S.age>=18&&rxAge(x)>=18&&(n.rel||0)>=RX_PROP){
-    if(R()<clamp(0.35+n.rel/150,0.3,0.95)){
-      _clCourt(id);
-      if(!rxSpouseOf(id))return false;
-      var p=S.partner;p.dates=Math.max(1,p.dates||1);p.rel=Math.max(RX_PROP,n.rel||RX_PROP);
-      marry(true);
-      if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}
-      rxSync();save();render();return p.status==='married';
-    }
-    n.rel=clamp(n.rel-10,0,100);log('💔 '+x.name+' said not yet.','bad');save();render();return false;
-  }
   return rxDate(id);
 };
 rxPropose=function(id){
   if(rxSpouseOf(id)&&S.partner&&S.partner.status==='dating'){S.partner.rel=Math.max(S.partner.rel||0,(npc(id).rel||0));if(r154Ready(S.partner)){propose();return;}}
-  if(!hasPartner()){var x=CHAR[id];if(x&&courtable(x)&&isMet(x)&&S.age>=18&&rxAge(x)>=18&&(npc(id).rel||0)>=RX_PROP)courtChar(id);}
 };
 var r154Propose=propose;
-propose=function(){if(!r154Ready(S.partner))return;var p=S.partner;r154Propose();if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}rxSync();save();render();};
+propose=function(){if(!r154Ready(S.partner))return;r154Propose();rxSync();save();render();};
 function r154End(status){
   var p=S.partner;if(!S.alive||!p||!p.alive||p.status!==status)return false;
   if(p.charId){var n=npc(p.charId);n.st='former partner';n.crush=0;n.dates=0;n.rel=Math.max(0,p.rel-15);}
   if(p.node&&S.tree[p.node]){var t=S.tree[p.node];t.spouse=null;t.charId=p.charId;t.sex=p.sex;t.separated=curYear();}
   if(p.node&&S.tree[S.myNode].spouse===p.node)S.tree[S.myNode].spouse=null;
   if(p.alliance&&S.cdp&&S.cdp.r&&S.cdp.r[p.alliance])S.cdp.r[p.alliance].mb=0;
-  log((status==='married'?'You divorced ':'You broke up with ')+p.name+'.','info');
+  log((status==='married'?'You divorced ':status==='engaged'?'You called off the wedding with ':'You broke up with ')+p.name+'.','info');
   S.partner=null;S.happiness=clamp(S.happiness-6,0,100);save();render();return true;
 }
-breakUp=function(){return r154End('dating');};
+breakUp=function(){return !!S.partner&&S.partner.status!=='married'&&r154End(S.partner.status);};
 var r154FY=famYear;
 famYear=function(){
   var prev=S.partner,r=r154FY.apply(this,arguments);
@@ -24376,12 +24390,18 @@ function r154Brief(){
     p.rel<40||S.age>48||p.age>48||knS().preg===curYear()||!useRel())return false;
   var kid=null;
   if(R()<0.2){
-    p.node='n_'+uid();S.tree[p.node]={id:p.node,name:p.name,sex:p.sex,charId:p.charId,clan:p.clan,
-      age:p.age,gen:S.gen,parents:[],kids:[],spouse:null,alive:true};
+    r154Node(p);
     knS().preg=curYear();kid=birth();
   }
   log('You and '+p.name+' agreed to part ways after a brief romance.'+(kid?' You will raise a child together.':''),'info');
   r154End('dating');return true;
+}
+function r154WedMenu(){
+  var p=S.partner;if(!r154Vow(p))return;
+  queueModal({title:'💒 Your wedding with '+p.name,text:'How do you want to celebrate?',choices:[
+    {text:'A small ceremony · free',fn:function(){if(S.partner===p)r154Wed(false);}},
+    S.ryo>=3000?{text:'A big wedding · 3,000 ryō',fn:function(){if(S.partner===p)r154Wed(true);}}:null,
+    {text:'Not yet'}].filter(Boolean)});
 }
 var r154Fam=famPeopleHTML;
 famPeopleHTML=function(){
@@ -24389,13 +24409,19 @@ famPeopleHTML=function(){
   if(!hasPartner())return h.replace(/Too young to marry\.|Not married\. To marry a canon character[^<]*/,S.age<13?'Dating opens at age 13.':'Meet a peer in People → Interact. Flirt or start dating at bond 30. Marriage requires a date, bond 60 and both adults.');
   if(!S.alive)return h;
   function btn(k,v,ok){return '<button class="chip actchip" data-rel154="'+k+'" '+(ok?'':'disabled')+'>'+v+'</button>';}
-  var b='';
-  if(p.status==='dating'){
-    b='<div class="card"><b>Dating · '+(p.dates||0)+' dates</b><div class="muted">Bond '+p.rel+'/60 · marriage from 18 for both</div>'+
-      btn('date','Date · 300 ryō',r154Eligible(p)&&relLeft()>0&&S.ryo>=300)+btn('propose','Propose',r154Ready(p)&&relLeft()>0)+btn('end','Break up',true);
-    if(S.age>=18&&p.age>=18&&p.rel>=40&&S.age<=48&&p.age<=48)b+=btn('brief','Brief romance & part ways',r154Eligible(p)&&relLeft()>0&&knS().preg!==curYear());
-    b+='</div>';
-  }else if(p.status==='married')b='<div>'+btn('end','Divorce',true)+'</div>';
+  var adult=S.age>=18&&p.age>=18,nb=adult?knLoveBlock():'',b='<div class="card">',ok=r154Eligible(p)&&relLeft()>0;
+  if(p.status==='dating')b+='<b>Dating · '+(p.dates||0)+(p.dates===1?' date':' dates')+'</b><div class="muted">Bond '+p.rel+'/60 · next step: propose'+(adult?'':' (both 18+)')+'</div>';
+  else if(p.status==='engaged')b+='<b>Engaged since year '+p.engaged+'</b><div class="muted">Next step: the wedding</div>';
+  else if(p.status==='married')b+='<b>Married · '+esc(r154Role(p))+'</b><div class="muted">Bond '+p.rel+'/100</div>';
+  else return h;
+  b+=btn('date','💞 Date · 300 ryō',ok&&S.ryo>=300);
+  if(p.status==='dating')b+=btn('propose','💍 Propose'+(r154Ready(p)?' · '+Math.round(r154Yes(p)*100)+'%':''),r154Ready(p)&&relLeft()>0);
+  if(p.status==='engaged')b+=btn('wed','💒 Wedding',r154Vow(p));
+  if(adult)b+=btn('love','❤ Spend the night',!nb);
+  if(p.status==='dating'&&adult&&p.rel>=40&&S.age<=48&&p.age<=48)b+=btn('brief','Brief romance & part ways',ok&&knS().preg!==curYear());
+  b+=btn('end',p.status==='married'?'Divorce':p.status==='engaged'?'Call it off':'Break up',true);
+  if(nb)b+='<div class="muted">❤ '+esc(nb)+'</div>';
+  b+='</div>';
   return h.replace('<h3>👶 Children</h3>',b+'<h3>👶 Children</h3>');
 };
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
@@ -24403,13 +24429,15 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   var p=S.partner,a=el.getAttribute('data-rel154');
   if(a==='date')return rxNight();
   if(a==='propose')return propose();
+  if(a==='love')return knLove();
+  if(a==='wed')return r154WedMenu();
   var brief=a==='brief',status=p.status;
   queueModal({title:brief?'A brief romance':status==='married'?'Divorce '+p.name+'?':'End this relationship?',
     text:brief?'You both agree this will be your last date. The relationship ends, with a 20% chance of a child. Costs one talk.':'Your children keep both parents in their family tree.',
     choices:[{text:'Cancel'},{text:'Confirm',fn:function(){if(S.partner===p){if(brief)r154Brief();else r154End(status);}}}]});
 });
 famAPI.meet=function(i){return r154Start(S.cands[i]);};famAPI.dateAct=rxNight;famAPI.propose=propose;famAPI.breakUp=breakUp;
-famAPI.courtChar=courtChar;famAPI.courtable=courtable;RX.steps=rxSteps;RX.date=rxDate;RX.propose=rxPropose;
+famAPI.courtChar=courtChar;famAPI.courtable=courtable;RX.steps=rxSteps;RX.date=rxDate;RX.propose=rxPropose;RX.wed=r154Wed;
 
 // A saved roll call, with five independent votes and one annual petition.
 function petitionState(){

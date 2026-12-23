@@ -74,20 +74,23 @@ function dateAct(){
 }
 function breakUp(){if(!S.partner||S.partner.status!=='dating')return;log('💔 You ended things with '+S.partner.name+'.','bad');S.happiness=clamp(S.happiness-6,0,100);S.partner=null;save();render();}
 function marry(free){
-  var p=S.partner; if(!r154Ready(p))return; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
-  var pn='n_'+uid();p.node=pn;S.tree[pn]={id:pn,name:p.name,clan:p.clan,gen:S.gen,parents:[],spouse:S.myNode,kids:[],alive:true,age:p.age};S.tree[S.myNode].spouse=pn;
+  var p=S.partner; if(!r154Ready(p)&&!r154Vow(p))return false; p.status='married'; var cost=free?0:Math.min(S.ryo,3000); S.ryo-=cost;
+  var pn=r154Node(p);S.tree[pn].spouse=S.myNode;S.tree[S.myNode].spouse=pn;
   var c=CLAN[S.clan],pc=CLAN[p.clan];
   var range=(S.clan!=='clanless'?c.fam.kids:pc.fam.kids)||[1,3]; p.target=ri(range[0],range[1]);
   if(p.clan!=='clanless'){S.rel[p.clan]=clamp((S.rel[p.clan]||0)+10,-100,100);
     if(c.rival&&c.rival.clan===p.clan){S.rel[p.clan]=clamp(S.rel[p.clan]+15,-100,100);S.rel[S.clan]=clamp((S.rel[S.clan]||0)-12,-100,100);log('Your clan is furious that you married into the '+cname(p.clan)+'.','bad');}}
   S.happiness=clamp(S.happiness+12,0,100);S.rep+=2;
-  log('💍 You married '+p.name+' ('+cname(p.clan)+').','good');
+  log('💒 You married '+p.name+' ('+cname(p.clan)+').','good');
+  return true;
 }
 function propose(){
   if(!hasPartner())return; var p=S.partner; if(p.status!=='dating')return;
   if(S.age<18||p.age<18){toast('Both must be 18+');return;}
   if(p.rel<60){toast('Get closer first (bond 60+)');return;} if(!useRel())return;
-  if(R()<clamp(0.35+p.rel/150,0.3,0.95))marry(false);else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
+  if(R()<r154Yes(p)){p.status='engaged';p.engaged=curYear();p.rel=clamp(p.rel+5,0,100);S.happiness=clamp(S.happiness+8,0,100);
+    log('💍 '+p.name+' said yes. You are engaged!','good');}
+  else{p.rel=clamp(p.rel-12,0,100);log('💔 '+p.name+' said not yet.','bad');}
   save();render();
 }
 function courtable(x){return (x.gen==='peer generation'||x.gen==='older sibling generation')&&S.age>=16&&!hasPartner()&&x.clan!=='clan_otsutsuki'&&charMeetable(x)&&charAgeIn(x)>=16&&Math.abs(charAgeIn(x)-S.age)<=10;}
@@ -189,6 +192,7 @@ function famYear(){
     p.age++;var dp=p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);
     if(R()<dp){p.alive=false;p.status='widowed';S.happiness=clamp(S.happiness-ri(15,30),0,100);S.trauma=Math.max(S.trauma,Math.max(50,p.rel));log('🕯️ '+p.name+' died'+(p.age>60?' of old age.':' on duty.'),'bad');}
     else if(p.status==='dating'){p.rel=clamp(p.rel-ri(2,6),0,100);if(p.rel<8){log('💔 '+p.name+' drifted away.','bad');S.partner=null;}}
+    else if(p.status==='engaged')p.rel=clamp(p.rel+ri(-2,3),0,100);
     else if(p.status==='married'){p.rel=clamp(p.rel+ri(-3,4),0,100);if(p.rel>60)S.happiness=clamp(S.happiness+2,0,100);
       if(S.age>=18&&S.age<=48&&p.age>=18&&p.age<=48&&S.kids.length<(p.target||0)&&R()<(S.kids.length===0?0.4:0.3))birth();}
   }
@@ -247,7 +251,7 @@ function famPeopleHTML(){
   var h='',p=S.partner;
   h+='<h3>💍 Partner</h3>';
   if(p){var _pp=(typeof window._portraitHTML==='function')?window._portraitHTML(p,{dead:!p.alive}):'';h+='<div class="card pcard">'+_pp+'<div class="grow"><b>'+esc(p.name)+'</b> <span class="chip '+(p.status==='married'?'ok':p.status==='widowed'?'no':'')+'">'+p.status+'</span><div class="muted">'+esc(cname(p.clan))+' · age '+p.age+' · '+esc(p.pers||'')+(p.alive?'':' · deceased')+'</div>'+bloodChips(p.blood)+(p.kg&&p.kg.length?p.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''):'')+(p.traits&&p.traits.length?'<div class="muted">'+esc(p.traits.map(traitName).join(', '))+'</div>':'')+relBar(p.rel)+
-    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':'<span class="muted">Target family size: '+(p.target||0)+'</span>')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
+    (S.alive&&p.alive?'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">'+(p.status==='dating'?'<button class="chip actchip" data-a="dateact">date (1⚡)</button><button class="chip actchip" data-a="propose">propose 💍</button><button class="chip actchip" data-a="breakup">break up</button>':p.status==='married'?'<span class="muted">Target family size: '+(p.target||0)+'</span>':'')+'</div>':'')+(p.alliance?'<div class="muted">💍 Marriage alliance with the '+esc(cname(p.alliance))+'</div>':'')+'</div></div>';}
   if(!hasPartner()){
     if(S.age<16)h+='<div class="muted">Too young to date (16+).</div>';
     else{if(!p||p.status==='widowed'){}
@@ -255,7 +259,7 @@ function famPeopleHTML(){
       S.cands.forEach(function(c,i){h+='<div class="card"><b>'+esc(c.name)+'</b> <span class="muted">'+esc(cname(c.clan))+' · age '+c.age+' · '+esc(c.pers)+'</span><div>'+bloodChips(c.blood)+(c.kg.map(function(k){return '<span class="chip d">'+esc(D.kgs[k]?D.kgs[k].name:k)+'</span>';}).join(''))+'</div><button class="chip actchip" style="margin-top:6px" data-a="meet" data-g="'+i+'">start dating</button></div>';});}
   }
   h+='<h3>👶 Children</h3>';
-  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':' Marry to start a family.')+'</div>';
+  if(!S.kids.length)h+='<div class="muted">No children yet.'+(S.partner&&S.partner.alive&&S.partner.status==='married'?' You are married; children may come.':S.age>=18?' You can try for a child with an adult partner.':'')+'</div>';
   S.kids.forEach(function(k){var _kp=(typeof window._portraitHTML==='function')?window._portraitHTML(k,{dead:!k.alive}):'';h+='<div class="card pcard">'+_kp+'<div class="grow"><b>'+esc(k.name)+'</b> <span class="muted">'+PN(k).sym+' '+(k.alive?'age '+k.age:'† '+k.age)+' · with '+esc(k.from[1])+'</span><div>'+bloodChips(k.blood,k.eligible)+'</div>'+(k.traits.length?'<div class="muted">'+esc(k.traits.map(traitName).join(', '))+'</div>':'')+
     (Object.keys(k.destiny).length?'<div class="muted">Potential: '+Object.keys(k.destiny).map(function(x){return esc(D.kgs[x].name);}).join(', ')+' <i>(hidden until it awakens)</i></div>':'')+relBar(k.rel)+(S.alive&&k.alive?'<button class="chip actchip" style="margin-top:6px" data-a="kidtime" data-g="'+k.id+'">spend time (1⚡)</button>':'')+(k.spouse?'<div class="muted">⚭ married to '+esc(k.spouse.name)+'</div>':'')+'</div></div>';});
   h+='<div style="display:flex;gap:6px;margin:8px 0"><button class="btn" data-a="tree" style="margin:0">🌳 Family tree</button><button class="btn" data-a="grave" style="margin:0">🪦 Graveyard</button></div>';
