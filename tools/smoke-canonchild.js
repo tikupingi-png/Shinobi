@@ -9,6 +9,7 @@ const G=ctx.ShinobiLife,E=ctx.EPISODE,C=ctx.CCHILD,CR=ctx.CRISIS,BD=ctx.BOARD,ev
 const QA=ctx._QUESTS_API;Object.keys(QA.PACK_URLS).forEach(k=>{const f=path.join(APP,QA.PACK_URLS[k]);if(/story-/.test(f)&&fs.existsSync(f))QA.registerPack(k,JSON.parse(fs.readFileSync(f,'utf8')));});
 const bad=[];const fail=m=>{if(!bad.includes(m)){bad.push(m);console.error('SMOKE-CANONCHILD FAIL: '+m);}if(bad.length>=(+process.env.CC_MAX||30))process.exit(1);};
 if(!C||!ev){console.error('SMOKE-CANONCHILD FAIL: no CCHILD api');process.exit(1);}
+if(typeof E.show!=='function')fail('the board cannot open a chapter');
 const T0=Date.now(),pick=a=>a[Math.floor(Math.random()*a.length)],S_=()=>G.state(),yr=()=>S_().by+S_().age,snap=()=>JSON.stringify(S_()),back=j=>{ctx.__j=j;ev('S=fixTimeline(JSON.parse(window.__j))');};
 const MI='char_minato_namikaze',KU='char_kushina_uzumaki',NA='char_naruto_uzumaki',P=C.PAIRS.minato_kushina,TH=E.T.cc_minato_kushina,ID='cc_minato_kushina';
 const PRE=5;
