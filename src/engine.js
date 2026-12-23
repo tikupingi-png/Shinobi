@@ -160,6 +160,10 @@ var ENGINE=(function(){
     Object.keys(env.flags).forEach(function(f){if(CONDS[f]||EP.BASE[f]||SLOT_AUTO.indexOf(f)>=0)en.bad.push({f:'keep:'+f,m:'the word already means something else, take another one'});});
     if(KINDS[en.kind].env)KINDS[en.kind].env(en,env);return env;}
   function atoms(s){return s.split('/').map(function(g){return g.split('&');});}
+  /* entries with this name, of any kind, and what they set and hold */
+  function entries(id){id=bare(id);return KORD.map(function(k){return get(k,id)||BATCH&&BATCH[k+'|'+id];}).filter(function(o){return o&&o.data;});}
+  function keeps(o,f){return /^(miss|half)\d+$/.test(f)||new RegExp('keep:[\\w ]*\\b'+f+'\\b'+(/^end_/.test(f)?'|end:'+f.slice(4)+'\\b':'')).test(JSON.stringify(o.data));}
+  function sceneIn(o,id){var K=KINDS[o.kind],L;if(!K.scenes)return false;try{L=K.scenes(o)||[];}catch(_){return false;}return L.some(function(d,i){return d&&(d.id==null?'s'+(i+1):d.id)===id;});}
   function cond(s,env,bad){
     atoms(s).forEach(function(g){g.forEach(function(k){
       var a=k.replace(/^!/,'');if(a.indexOf('$')>=0&&env.open)return;if(!/^\w+(\.\w+)*$/.test(a))return bad('condition "'+s+'" can’t be read near "'+k+'"');
@@ -171,7 +175,8 @@ var ENGINE=(function(){
       if(/^a\d+$/.test(a)||env.flags[a]||env.slots[a]||/^(miss|half)\d+$/.test(a))return;
       if(/^v_\w+$/.test(a)){if(!VILLAGES['village_'+a.slice(2)])bad('there is no village "'+a.slice(2)+'"');return;}
       if(p.length===2&&env.slots[p[0]]&&EP.PROP[p[1]])return;if(p[0]==='q'&&env.q[p[1]])return;
-      if(p.length===2&&(EP.T[p[0]]||KORD.some(function(k){return get(k,p[0]);})))return;    // a flag of another story
+      if(p.length===2&&EP.T[p[0]])return;                                                   // a flag of an episode
+      if(p.length===2&&entries(p[0]).length){if(!entries(p[0]).some(function(o){return keeps(o,p[1]);}))bad('"'+p[0]+'" never does keep:'+p[1]);return;}
       if(env.tag&&env.tag(a))return;
       bad('unknown condition "'+a+'"');});});}
   /* args: 'person int?' says what comes after the dots */
@@ -470,7 +475,7 @@ var ENGINE=(function(){
     condition:condition,effect:effectDef,word:wordDef,role:function(n,f){ROLES[n]=f;},source:source,type:function(n,f){TYPES[n]=f;},
     state:st,test:test,lacks:lacks,run:run,text:text,plain:plain,roll:roll,num:num,bare:bare,full:full,tech:tech,reindex:function(){NIDX=null;},nodes:nodes,ref:refOf,
     moments:moments,find:find,explain:explain,sound:sound,why:why,hold:hold,big:big,frozen:frozen,offer:offer,cast:cast,start:start,scene:scene,choose:choose,open:open,show:show,act:act,card:card,plan:plan,year:year,manual:manual,
-    name:name,NAMES:NAMES,SCOPE:SCOPE,folk:folk,args:args,checkCond:cond,checkEffect:effect,BATCH:function(k,id){return BATCH[k+'|'+id]||null;},called:called,weigh:function(m){return weigh(m,curYear(),st(),yearDice(curYear()));},near:near,seed:seed,SPEC:SPEC,ctx:ctx,
+    name:name,NAMES:NAMES,SCOPE:SCOPE,folk:folk,args:args,entries:entries,sceneIn:sceneIn,checkCond:cond,checkEffect:effect,BATCH:function(k,id){return BATCH[k+'|'+id]||null;},called:called,weigh:function(m){return weigh(m,curYear(),st(),yearDice(curYear()));},near:near,seed:seed,SPEC:SPEC,ctx:ctx,
     remember:remember,line:lineOf,lineHTML:lineHTML,pass:pass,err:err,odds:odds,fields:fields,surely:surely,say:say};
 })();
 window.ENGINE=ENGINE;

@@ -79,7 +79,9 @@ function rows(){var L=[];if(!S)return L;E.SRC.forEach(function(s){if(s.rows)try{
 function notes(){
   var all=E.KORD.map(function(k){return E.list(k).map(function(en){return JSON.stringify(en.data);}).join('\n');}).join('\n'),L=[];
   function said(x){return new RegExp('\\b'+x+'\\b').test(all);}
-  E.list('technique').forEach(function(en){if(en.data.how==='tree'||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});}))return;L.push('technique '+en.id+': nobody teaches it');});
+  function taught(id){var en=E.get('technique',id);return !en||en.data.how==='tree'||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});});}
+  E.list('technique').forEach(function(en){if(!taught(en.id))L.push('technique '+en.id+': nobody teaches it');});
+  E.list('path').forEach(function(p){p.data.steps.some(function(s,i){var t=s.learn.filter(function(x){return !taught(E.bare(x).replace(/^(st|tq)_/,''));})[0];if(t)L.push('path '+p.id+': can never be finished, nobody teaches '+t+' (step '+(i+1)+', '+s.t+')');return t;});});
   E.list('bloodline').forEach(function(en){if(!said('awaken:(kg_)?'+en.id))L.push('bloodline '+en.id+': nothing ever awakens it');});
   E.list('worldchange').forEach(function(en){if(!en.data.if&&!said('world:'+en.id))L.push('worldchange '+en.id+': nothing ever causes it');});return L;}
 function errs(){return typeof errList==='function'?errList():[];}
@@ -127,7 +129,7 @@ function preview(k){
     if(d.a&&(S.age<d.a[0]||S.age>d.a[1])){var y0=curYear();S.age=d.a[0];S.by=y0-S.age;}if(d.yr&&(curYear()<d.yr[0]||curYear()>d.yr[1]))S.by=d.yr[0]-S.age;
     var e=E.state(),w=E.cast(d);if(!w){w={};var used={};Object.keys(d.w||{}).forEach(function(s){var q={w:{}},r;q.w[s]=d.w[s];r=E.cast(q);if(r&&r[s])w[s]=r[s];else{var p=E.pick({from:'anybody'},function(x){return !used[x.ref];})[0];if(p)w[s]=p.ref;}used[w[s]]=1;});}
     e.cur=null;e.off={y:curYear(),k:k,w:w,x:1};e.cur={k:k,y:curYear(),w:w,n:EP.script(d).start,r:'',c:[],lg:'',vn:0};return true;});}
-function pvScene(){return inside(function(){return E.scene();});}
+function pvScene(){return inside(function(){var v=E.scene(),s=v&&EP.script(E.find(PV.k).d).s[v.n];if(v)v.ch.forEach(function(c){var x=s.c[c.i].fx.filter(function(f){return /^test:/.test(f);})[0];if(x)c.p=E.odds(x);});return v;});} // p: the chance the button tells
 function pvChoose(i,res){return inside(function(){var r=E.choose(i,res);PV.r=r;return r;});}
 function pvHTML(){
   var v=null,h='<button class="btn" data-stop="1">Stop looking</button>';try{v=PV.r&&PV.r.end?null:pvScene();}catch(x){PV.bad=x.message;}

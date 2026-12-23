@@ -348,7 +348,7 @@ The soup has leaves in it. Nobody knows whether they belong there.
 > Eat them => They do. -> end ; happy+3
 > Ask => Now everybody is unsure. -> end ; happy+2`}]});
 ```
-`siblings`: `[{id, close, born}]`, people who exist and are born into the family in their year. `blood`: shares per clan, otherwise all from `clan`.
+`chapters`, `yearly` and `born` may be left out: then it is only a couple whose child you can be. `siblings`: `[{id, close, born}]`, people who exist and are born into the family in their year. `blood`: shares per clan, otherwise all from `clan`.
 
 ### beast
 A story for hosts of one of the nine. `order` are the chapters, `heir` those for somebody who inherits the beast, `fork` the chapter in which it can turn to war, `naming` the one in which it says its name. Kinds of scenes: `ch` chapter, `clue` and `find` (a child host isn't told), `world` a year as a host, `hunt`, `after` (it's gone), `pass`. More words in these scripts: the head of `src/beast.js`. The full model: `src/beast-kurama.js`.
@@ -462,7 +462,7 @@ ENGINE.define('festival', 'lanterns', {title: 'The Night of the Lanterns', year:
 
 ## 12. Tools
 
-- `node tools/engine-play.js` checks everything, plays each scene in many lives through every choice, and lives whole lives. It reports: entries left out, scenes nobody can get to, choices nobody ever sees, tries that nearly always or never work, scenes that crowd out others, scenes that never come and why, repetition. `--with FILE` adds a file that isn't built in yet, `--lives 200` `--plays 100` for more, `--clan uchiha`. Ends with 1 when something is broken.
+- `node tools/engine-play.js` checks everything, plays each scene in many lives through every choice, and lives whole lives. It reports: entries left out, scenes nobody can get to, choices nobody ever sees, tries that nearly always or never work (by the real chance, the one on the button), paths nobody can finish, scenes that crowd out others, scenes that never come and why, repetition. `--with FILE` adds a file that isn't built in yet, `--lives 200` `--plays 100` for more, `--clan uchiha`. Ends with 1 when something is broken.
 - `?debug=1`: “This year” (what the planner has), “Time line” (tension, what was drawn, what almost was), “Content” (tap a scene: every reason for and against, and “Look inside”, which plays it on a copy of this life), “World”, “Errors”.
 - `node -r ./tools/smoke-shim.js tools/smoke-engine.js index.html`: the engine's own tests, this guide included.
 

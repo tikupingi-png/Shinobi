@@ -28,28 +28,35 @@ function play(ctx,o){
   const fams=E.list('family').map(f=>f.pair);
   function birth(i){const cl=o.clan?'clan_'+o.clan.replace(/^clan_/,''):i%4===3||!clans.length?pick(['clanless','clan_uchiha','clan_nara','clan_hyuga','clan_senju','clan_uzumaki']):clans[i%clans.length],vs=cl==='clanless'?['village_konoha','village_suna']:ev('CLAN['+JSON.stringify(cl)+'].villages.map(function(v){return v.id})');
     if(fams.length&&i%5===4)G.newLife({name:'Kin'+i,sex:i%2?'f':'m',cc:fams[i%fams.length]});else G.newLife({name:'Kin'+i,sex:i%2?'f':'m',clan:cl,village:vs[0],by:30+Math.floor(R()*32)});return S();}
+  /* half of the lives have company, made with the game's own functions: a friend and a foe, later a partner and a child, and somebody they lost */
+  function company(i){if(i%2)return;ev(`(function(){
+    if(S.age>=8)[['friend',60],['foe',-30]].forEach(function(q){if(EPISODE.cands(q[0]).length)return;D.chars.some(function(c){var a=charAgeIn(c,curYear());if(c.village!==S.village||a==null||a<5||Math.abs(a-S.age)>12||S.npc&&S.npc[c.id])return false;var n=npc(c.id);n.met=1;n.rel=q[1];n.mt=n.mt||{how:'your village',y:curYear()};if(EPISODE.cands(q[0]).length)return true;delete S.npc[c.id];return false;});});
+    if(S.age>=12&&!EPISODE.cands('lost').length){var f=S.family.filter(function(x){return x.alive&&!x.charId&&x.age>=30;})[0];if(f)famDeath(f);}
+    if(S.age>=22&&!hasPartner()&&!S.kids.length){var p=genCandidate([]);if(p&&p.age>=18){p.rel=80;p.status='engaged';S.partner=p;if(marry(true))birth();else S.partner=null;}}
+    modalQ=[];})()`);}
   function older(){ctx.__h=1;ev('S.health=Math.max(S.health,70);ageUp();if(modalQ.length)modalQ=[]');}
 
   /* 1. every scene on its own, in many lives, by every way through it: does it hold, is everything seen, do the tries work? */
   const seen={},tries={},words={};ctx.SL_EN_MANUAL=false;
-  const bases=[];for(let i=0;i<Math.min(16,Math.max(4,o.plays/3|0));i++){birth(i);const n=6+Math.floor(R()*40);for(let a=0;a<n&&S().alive;a++)older();if(S().alive)bases.push(JSON.stringify(S()));}
+  const bases=[];for(let i=0;i<Math.min(16,Math.max(4,o.plays/3|0));i++){birth(i);const n=6+Math.floor(R()*40);for(let a=0;a<n&&S().alive;a++){older();if(S().alive)company(i);}if(S().alive)bases.push(JSON.stringify(S()));}
   M.forEach(m=>{const s=EP.script(m.d);seen[m.k]={};s.order.forEach(n=>s.s[n].c.forEach((c,i)=>seen[m.k][n+'.'+i]=0));
     for(let t=0;t<o.plays;t++){try{
-      ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
+      ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
+      if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
         v.x.concat(v.r).forEach(x=>{if(x&&/undefined|null|NaN|\[object/.test(x))bad.push(m.k+' #'+v.n+': broken text: '+x.slice(0,80));});
-        const few=Math.min(...v.ch.map(c=>seen[m.k][v.n+'.'+c.i])),L=v.ch.filter(c=>seen[m.k][v.n+'.'+c.i]===few),c=R()<.75?pick(L):pick(v.ch),q=s.s[v.n].c[c.i];seen[m.k][v.n+'.'+c.i]++;
+        v.ch.forEach(c=>{if(c.p==null)return;const k=m.k+' #'+v.n+' “'+s.s[v.n].c[c.i].t+'”',q=tries[k]=tries[k]||[0,0];q[0]++;q[1]+=c.p;}); // the real chance in this life, the one on the button
+        const few=Math.min(...v.ch.map(c=>seen[m.k][v.n+'.'+c.i])),L=v.ch.filter(c=>seen[m.k][v.n+'.'+c.i]===few),c=R()<.75?pick(L):pick(v.ch);seen[m.k][v.n+'.'+c.i]++;
         const real=c.fight?(R()<.5?'win':'lose'):undefined;let r=E.preview.choose(c.i,real);if(!r.ok){bad.push(m.k+' #'+v.n+': the choice “'+c.t+'” does nothing');break;}
-        if(q.lose&&!c.fight){const k=m.k+' #'+v.n+' “'+q.t+'”',won=r.c?r.c[0]==='It works':(E.preview.scene()||{c:[]}).c[0]==='It works';(tries[k]=tries[k]||[0,0])[0]++;if(won)tries[k][1]++;}
         if(r.end)break;if(g===59)bad.push(m.k+': goes on for ever');}
     }catch(x){bad.push(m.k+': '+x.message);break;}}E.preview.stop();
-    Object.keys(seen[m.k]).forEach(c=>{if(!seen[m.k][c])weak.push(m.k+': choice '+c.replace('.',' ')+' was never offered in '+o.plays+' plays (its condition is rare or impossible)');});});
-  Object.keys(tries).forEach(k=>{const [n,w]=tries[k];if(n>=10&&(w/n<.1||w/n>.95))weak.push('try works '+Math.round(w/n*100)+' times in 100: '+k);});
+    Object.keys(seen[m.k]).forEach(c=>{if(!seen[m.k][c]){const [a,b]=c.split('.'),q=s.s[a].c[b];weak.push(m.k+': choice '+a+' '+b+' “'+q.t+'” was never offered in '+o.plays+' plays ('+(q.if?'its condition '+q.if+' is rare or impossible':'nobody got there')+')');};});});
+  Object.keys(tries).forEach(k=>{const [n,w]=tries[k];if(w/n<.1||w/n>.94)weak.push('try works '+Math.round(w/n*100)+' times in 100: '+k);});
 
   /* 2. whole lives, everything played: what comes, what never comes and why, what crowds out the rest, what repeats */
   const came={},why={},again={};let scenes=0,years=0,quiet=0;ctx.SL_EN_MANUAL=true;
   for(let i=0;i<o.lives;i++){birth(i);const mine={};let last='';
-    for(let a=0;a<75&&S().alive;a++){older();if(!S().alive)break;if(S().crisis&&S().crisis.active)continue;years++;
+    for(let a=0;a<75&&S().alive;a++){older();if(!S().alive)break;company(i);if(S().crisis&&S().crisis.active)continue;years++;
       try{const c=E.card();if(!c)quiet++;else if(E.start()){const k=S().en.cur.k;came[k]=(came[k]||0)+1;mine[k]=(mine[k]||0)+1;scenes++;let g=0,v;
         while((v=E.scene())&&g++<60){const t=v.x.join(' ');if(g===1&&t&&t===last)again[k+' #'+v.n]=(again[k+' #'+v.n]||0)+1;if(g===1)last=t;const c=pick(v.ch);E.choose(c.i,c.fight?(R()<.5?'win':'lose'):undefined);if(!S().alive)break;}}
         if(a%6===5&&S().alive)M.forEach(m=>{if(!came[m.k]){const w=E.why(m,undefined,true)||'was ready, but something else came first';(why[m.k]=why[m.k]||{})[w]=(why[m.k][w]||0)+1;}});

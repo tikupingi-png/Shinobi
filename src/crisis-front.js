@@ -323,7 +323,7 @@ var FRONTB=(function(){
       tick:function(t,X){t++;var pr=b.press||[0,-5];if(pr[0])X.add('goal',pr[0]);if(pr[1])X.add('line',pr[1]);var k=b.tk&&b.tk[t];if(typeof k==='string')X.say(T(X,k));else if(k)k(X);},
       get actors(){var X=x0();if(!X)return [];return ['a','b','d','c','e','g'].filter(function(k){return X.f.cast[k]&&!(b.act[k]===null)&&!(b.act[k]==null&&k!=='d');}).map(function(k){var p=X.f.cast[k],s=X.f.st[k];
         return {id:p.id,n:p.n,sim:1,out:s?X.f.why[k]:'',look:function(){return p.id;},doing:function(X){return T(X,k==='d'&&b.act.d==null?DOES[X.year%2]:b.act[k]);}};});},
-      resolve:function(X){return settle(b,X);},after:function(X,rec){after(b,X,rec);},routes:routes};
+      resolve:function(X){return settle(b,X);},ends:function(){return String(b.end);},after:function(X,rec){after(b,X,rec);},routes:routes};
     CRISIS.register(def);}
   var DOES=['Holding the main line with everybody who can stand','At the map, with six people talking at once'];
   var ROLE={run:['You’re a Genin. Nobody expects you to beat a Jōnin. They expect you to run: with letters, with water, with one end of a stretcher. People live by that.','Your part in it is legs. Messages, water, wounded. “And if you see somebody famous on the other side,” {a} has told you, “you run past, understood?”'],

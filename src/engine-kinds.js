@@ -14,6 +14,10 @@ function known(ref){var t=E.tech(ref);return !!(t&&tcKnown(t));}
 function add(s,n){return (n>0?'+':'')+n+' '+s;}
 
 /* ==== conditions ==== */
+function span(lo,hi,w){return function(a){return a.map(num).some(function(n){return n<lo||n>hi;})?'there is no such '+w+' (from '+lo+' to '+hi+')':a[1]!=null&&num(a[0])>num(a[1])?'from '+num(a[0])+' to '+num(a[1])+' never comes':'';};}
+var CHK={year:span(-60,400,'year'),age:span(0,200,'age'),
+  event:function(a){return !a[1]||!CRISIS.defs[a[0]]||E.ending(a[0],a[1])?'':'the event "'+a[0]+'" has no ending "'+a[1]+'"';},
+  played:function(a){var L=E.entries(a[0]);return !L.length?'there is no entry "'+a[0]+'"':L.some(function(o){return E.sceneIn(o,a[1]);})?'':'"'+a[0]+'" has no scene "'+a[1]+'"';}};
 [
  ['age','int int?',function(a){return S.age>=num(a[0])&&(a[1]==null||S.age<=num(a[1]));},function(a){return 'age '+a.join(' to ');}],
  ['year','int int?',function(a){var y=curYear();return y>=num(a[0])&&(a[1]==null||y<=num(a[1]));},function(a){return 'year '+a.map(num).join(' to ');}],
@@ -49,7 +53,9 @@ function add(s,n){return (n>0?'+':'')+n+' '+s;}
  ['head','',function(){return (S.posts||[]).indexOf('clan_head')>=0;},function(){return 'leading your clan';}],
  ['host','beast?',function(a){return !!(S.jin&&!(window.BEAST&&BEAST.hidden())&&(!a[0]||S.jin.k===a[0]));},function(a){return 'carrying a tailed beast';}],
  ['hurt','',function(){return S.injuries.length>0;},function(){return 'an injury';}]
-].forEach(function(c){E.condition(c[0],{args:c[1],fn:c[2],say:c[3]});});
+].forEach(function(c){E.condition(c[0],{args:c[1],fn:c[2],say:c[3],check:CHK[c[0]]&&function(a,env){return E.args(c[1],a,env)||CHK[c[0]](a)||'';}});});
+/* the endings of a historical event: resolve() names them */
+E.ending=function(id,end){var d=CRISIS.defs[id];return end==='prevented'||!!d&&new RegExp("['\"]"+end+"['\"]").test(String(d.resolve)+(d.ends?d.ends():''));};
 
 /* ==== effects ==== */
 function eq(a){var i=a.indexOf('=');return [a.slice(0,i),a.slice(i+1)];}
@@ -179,7 +185,7 @@ E.kind('story',{order:60,title:'A story',icon:'📖',big:true,fields:{title:'str
 function skip(en,e,i,y){e.f[en.id+'.miss'+(i+1)]=y;e.t[en.id]={st:i+1,y:y};var d=en.data.chapters[i];if(d.miss)E.run(d.miss,E.plain(en.id));}
 
 /* ---- families: you are born to these two (canonchild.js runs the chapters) ---- */
-E.kind('family',{order:65,title:'A family',icon:'🏠',chance:0.7,fields:{title:'str!',icon:'str',text:'str!',village:'village!',clan:'clan!',blood:'map',years:'years!',father:'person!',mother:'person!',close:{t:'int',d:70},cast:'map',siblings:{t:'list',d:[]},gifts:'map',born:'text!',chance:'share',chapters:'scenes!',yearly:'scenes'},
+E.kind('family',{order:65,title:'A family',icon:'🏠',chance:0.7,fields:{title:'str!',icon:'str',text:'str!',village:'village!',clan:'clan!',blood:'map',years:'years!',father:'person!',mother:'person!',close:{t:'int',d:70},cast:'map',siblings:{t:'list',d:[]},gifts:'map',born:'text',chance:'share',chapters:'scenes',yearly:'scenes'},
   env:function(en,env){env.slots.F=env.slots.M=1;Object.keys(en.data.cast||{}).forEach(function(k){env.slots[k]=1;});(en.data.chapters||[]).forEach(function(_,i){env.flags['miss'+(i+1)]=1;env.flags['half'+(i+1)]=1;});},
   check:function(en,bad,env){var d=en.data;(Array.isArray(d.chapters)?d.chapters:[]).forEach(function(c){if(!c.yr)bad('chapters.'+c.id+'.yr','a chapter of a family needs its years');if(c.w)bad('chapters.'+c.id+'.w','people belong in cast');});
     Object.keys(d.cast||{}).forEach(function(k){en.deps.push({t:'person',id:d.cast[k],f:'cast.'+k});});d.siblings=d.siblings.map(function(s,i){s=Object.assign({},s);E.fields(en,s,{id:'person!',close:'int',born:'str!'},'siblings['+(i+1)+'].',env);return s;});
@@ -190,8 +196,8 @@ E.kind('family',{order:65,title:'A family',icon:'🏠',chance:0.7,fields:{title:
     Object.keys(d.cast||{}).forEach(function(k){cast[k]=P(d.cast[k]);});var bl={};Object.keys(d.blood||{}).forEach(function(k){bl[full('clan',k)]=d.blood[k];});if(!d.blood&&d.clan!=='clanless')bl[d.clan]=60;
     var id='en_'+en.id;en.pair=id;
     CCHILD.couple(id,{title:d.title,icon:d.icon||'🏠',blurb:d.text,village:d.village,clan:d.clan,blood:bl,by:d.years,chance:d.chance||0,father:{id:F,rel:d.close},mother:{id:M,rel:d.close},gifts:d.gifts,cast:cast,
-      sibs:d.siblings.map(function(s){return {id:P(s.id),by:TL[P(s.id)][0],rel:s.close||60,born:s.born};}),birth:function(){return E.text(d.born);},year:function(y){return 'Year '+y;},
-      thread:{i:d.icon||'🏠',eps:d.chapters.map(function(c){return {t:c.t,i:c.i,a:c.a||[0,200],y:c.yr,p:c.p||'',d:c.d||'',b:c.b,wait:1,need:c.when?function(){return EP.has(c.when,{th:EP.T['cc_'+id],i:0,scene:'need',P:EP.people(CCHILD.cast())});}:null};})}});},
+      sibs:d.siblings.map(function(s){return {id:P(s.id),by:TL[P(s.id)][0],rel:s.close||60,born:s.born};}),birth:function(){return d.born?E.text(d.born):'You were born to '+CHAR[F].name+' and '+CHAR[M].name+'.';},year:function(y){return 'Year '+y;},
+      thread:{i:d.icon||'🏠',eps:(d.chapters||[]).map(function(c){return {t:c.t,i:c.i,a:c.a||[0,200],y:c.yr,p:c.p||'',d:c.d||'',b:c.b,wait:1,need:c.when?function(){return EP.has(c.when,{th:EP.T['cc_'+id],i:0,scene:'need',P:EP.people(CCHILD.cast())});}:null};})}});},
   scenes:function(en){return en.data.yearly;},label:function(m){return m.en.data.title;},block:function(en){return S.cc&&S.cc.pair===en.pair?'':'only as their child';}});
 
 /* ---- tailed beasts: a story for hosts (beast.js runs it) ---- */
