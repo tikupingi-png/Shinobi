@@ -49,7 +49,7 @@ function wtCapture(war,v,r){var wd=wdEnsure();wd.own[r[0]]=S.village;S.rep+=2;if
   log('🚩 '+r[1]+' is taken. It now belongs to '+vname(S.village)+' (see the world map).','good');}
 function wtAttack(k,v,rid){var war=wtWar(k);if(!war)return;var r=wtRegions(v).filter(function(q){return q[0]===rid;})[0];if(!r||wtAttackBlock(war,v,r))return;var t=wtS();t.ap--;
   var cap=wtIsCap(v,r),rk=cap?(RANK_IDX[S.rank]>=4||S.rank==='kage'?'S':'A'):wtRank(),V=VILLAGES[v]||{};
-  var en=typeof canonEnemy==='function'?canonEnemy(rk,{village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
+  var en=typeof canonEnemy==='function'?canonEnemy(rk,{strict:1,village:v,minTier:cap?'A':'B',minAge:16,allowKage:false},(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander')):genEnemy(rk);
   if(!en.canon)en.name=(V.s||vname(v))+' '+(cap?'capital guard captain':'garrison commander');
   wtFight({kind:'mission',rank:rk,title:'⚔️ War mission — attack on '+r[1]+' '+(WR_TER[r[4]]||''),enemy:en,lethal:true,deathChance:cap?0.06:0.04,deathCause:'Killed attacking '+r[1],noKS:true,
     onEnd:function(res){var w2=wtWar(k);if(!w2||w2.fronts.indexOf(v)<0)return;wtAttackEnd(w2,v,r,res);save();}});
