@@ -285,6 +285,6 @@ var EPISODE=(function(){
     var L=e.log.slice().reverse();h+=L.length?'<h3>Your episodes</h3>'+L.map(function(x){return '<div class="card"><b>'+x.i+' '+esc(x.t)+'</b> <span class="muted">age '+x.a+'</span>'+(x.s?'<div class="muted">'+esc(x.s)+'</div>':'')+'</div>';}).join(''):'<div class="muted">Nothing yet. In quiet years an episode of your own waits on the “This year” board.</div>';
     queueModal({title:'🎬 My story so far',html:h,choices:[{text:'Close'}]});}
 
-  return {add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash};
+  return {add:add,hook:function(k,f){HOOKS[k]=f;},folk:function(o){Object.assign(NP,o);},T:T,ORDER:ORDER,HOOKS:HOOKS,NP:NP,BASE:BASE,PROP:PROP,VOICE:VOICE,AUTO:AUTO,state:st,quiet:quiet,offer:offer,start:start,scene:scene,choose:choose,open:open,show:show,act:act,card:card,album:album,script:script,arcs:arcs,hooks:hooks,pickArc:pickArc,able:able,person:person,cands:cands,parse:parse,hash:hash};
 })();
 window.EPISODE=EPISODE;

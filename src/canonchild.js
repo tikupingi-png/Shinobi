@@ -69,7 +69,7 @@ var CCHILD=(function(){
     S.cc.look=R()<0.5?'mother':'father';
     log(p.birth(S.cc.look),'good');if(window.WLEDGER)WLEDGER.setFlag('cc.'+p.id,true);};
   var _ft=fixTimeline;fixTimeline=function(s){shift(s);var r=_ft.apply(this,arguments);if(r&&r.cc){var k=S;S=r;try{sync();}finally{S=k;}}return r;};
-  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;shift(S);save();}return r;};
+  var _ca=continueAs;continueAs=function(){var t=S&&(S.cc&&S.cc.pair||S.ccT),old=S,r=_ca.apply(this,arguments);if(t&&S&&S!==old){S.ccT=t;shift(S);save();}return r;};try{famAPI.continueAs=continueAs;}catch(e){}
 
   /* ---- the chapters ---- */
   function T(){return EPISODE.T[tid()];}
