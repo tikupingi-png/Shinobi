@@ -26,6 +26,7 @@
     71,
     74,
     76,
+    79,
     80
    ],
    "ends": [
@@ -37,6 +38,7 @@
     75,
     75,
     76,
+    79,
     79,
     84
    ],
@@ -87,7 +89,12 @@
      "He has bought a hammer."
     ],
     [
-     "The Last Page",
+     "One More, Then a Rest",
+     "The broken street",
+     "Six men with the same eyes are walking into the village."
+    ],
+    [
+     "Epilogue: The Last Page",
      "Wherever he is",
      "You have been keeping something for him."
     ]
@@ -1575,6 +1582,20 @@
     ],
     "10": [
      {
+      "id": "story_event",
+      "prompt": "This chapter is the event of year 79. It begins by itself: Pain’s attack.",
+      "choices": [
+       {
+        "id": "c0",
+        "label": "Run to him.",
+        "passText": "Run to him.",
+        "bond": 0
+       }
+      ]
+     }
+    ],
+    "11": [
+     {
       "id": "story_page",
       "prompt": "You still have the page. {page}\n\nYears have gone by. You’ve never told anyone what it is. {day}",
       "choices": [
@@ -2053,7 +2074,9 @@
       ]
      ]
     }
-   }
+   },
+   "eventId": "pain",
+   "eventStep": 10
   }
  ],
  "fights": {}

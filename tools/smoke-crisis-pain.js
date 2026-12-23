@@ -58,5 +58,9 @@ function playAll(id){assert(Q.accept(id,S).ok,id);let n=0,r;do{const d=Q.allQues
 life();start();go('street','eat');until(3);go('kono','plan');go('kono','both');until(8);finish();assert.equal(ready(),'AFT-PAI-FENCE,AFT-PAI-FLOWERS,AFT-PAI-TENT');for(const q of ['FENCE','FLOWERS'])playAll('AFT-PAI-'+q);S.age++;playAll('AFT-PAI-TENT');
 life({level:80});start();go('gate','watch');go('gate','west');until(3);go('deva','whose');go('deva','duel');until(9);go('tree','talk');go('tree','story');go('tree','carry');finish();S.age++;assert.equal(ready(),'AFT-PAI-BREAD');playAll('AFT-PAI-BREAD');
 // 12. Random lives.
+// The day remembers the story of Kakashi.
+const mem=m=>{const q=g._QUESTS_API.ensure(S);(q.stories??={})['canon-kakashi_hatake']=Object.fromEntries(m.split(' ').map(k=>[k,true]));S.npc[KAK]={met:1,rel:70,mt:{how:'x',y:60}};};
+life();mem('witness paws envelope breakfasts');start();until(2);assert(/You’re late/.test(C.scene('kak').text));assert(/eight/.test(go('kak','dogs').text));assert(/DON’T tell me/.test(C.scene('kak').text));go('kak','let');finish();assert(/eight o’clock/.test(text()));
+life();start();until(2);assert(!/You’re late/.test(C.scene('kak').text));assert(!C.choose('kak','dogs').ok,'they do not come to strangers');finish();assert(!/eight o’clock/.test(text()));
 const w=WALK('pain',o=>life(o),['nara','uchiha','hyuga'],['konoha'],260,deeds);assert.deepEqual(w.never,[],'every choice can be reached');for(const e of ['return','names','struck','rain_stops'])assert(w.ends.includes(e),e+' '+w.ends);
 console.log('Year 79 passed: prevention, time bought by silence, the fire, the paper tree, absent people, replay, follow-ups and '+count()+' random days. Endings: '+w.ends.join(', '));

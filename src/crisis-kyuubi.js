@@ -7,7 +7,9 @@
   var MI='char_minato_namikaze',KU='char_kushina_uzumaki',HI='char_hiruzen_sarutobi',KA='char_kakashi_hatake',FU='char_fugaku_uchiha',SK='char_shikaku_nara',
     IN='char_inoichi_yamanaka',CH='char_choza_akimichi',TS='char_tsume_inuzuka',SH='char_shibi_aburame',HY='char_hiashi_hyuga',DA='char_danzo_shimura',IR='char_iruka_umino',GU='char_might_guy',NA='char_naruto_uzumaki',KON='village_konoha';
   function lead(X){return X.rank>=6?S.name:X.up(MI)?'Minato':X.up(HI)?'Hiruzen':'the council';}
-  function near(X){return X.f.near||X.bond(KU)>=50||X.bond(MI)>=50;}
+  function M(k){var q=S.quests&&S.quests.stories&&S.quests.stories['canon-minato_namikaze'];return !!(q&&q[k]);} // what you two have lived through (his book)
+  function told(){return M('secret')&&(M('consent')||M('mother')||M('admit'));} // he asked her first, and then he told you
+  function near(X){return X.f.near||told()||X.bond(KU)>=50||X.bond(MI)>=50;}
   function sealer(X){return X.up(MI)?MI:X.up(HI)?HI:null;}
   function held(X){return X.up(KU)&&X.m.kushina>0;}
 
@@ -64,7 +66,7 @@
         X.add('civ',X.f.warned?-3:-12);X.add('defence',-10);return;}
       if(!X.f.out)return;
       if(t<7){ // inside the walls
-        if(t===2&&X.up(MI)){X.f.saved_ku=1;X.say('Minato snatches his son and Kushina out of the masked man’s reach.');}
+        if(t===2&&X.up(MI)){X.f.saved_ku=1;X.say('Minato snatches his son and Kushina out of the masked man’s reach.'+(M('thread')?' The kunai he lands on has a red thread wound round its ring.':M('puppy')||M('glove')?' There’s a scrap of wrapping paper with a puppy on it in his sleeve. He hasn’t had time to take it out.':''));}
         if(t===3){
           if(X.up(MI))X.say('The fox gathers a blast at the Hokage monument. Minato makes it vanish and explode far beyond the wall.');
           else{X.add('defence',-22);X.add('civ',-16);X.say('Nobody can stop the blast. The upper terraces are gone.','bad');}}
@@ -90,7 +92,7 @@
 
     routes:[
       {id:'chamber',i:'🕯️',t:'Guard the birth chamber',place:'A cave outside the wall',from:0,to:2,secret:1,
-        why:function(X){return S.age<12?'You are too young to be told.':X.rank>=5||S.anbu||S.clan==='clan_uzumaki'||S.clan==='clan_namikaze'||X.bond(KU)>=40||X.bond(MI)>=40||stTeam(MI)?'':'Only Jōnin, ANBU and people close to Minato or Kushina know where it is.';},
+        why:function(X){return S.age<12?'You are too young to be told.':X.rank>=5||S.anbu||S.clan==='clan_uzumaki'||S.clan==='clan_namikaze'||X.bond(KU)>=40||X.bond(MI)>=40||told()||stTeam(MI)?'':'Only Jōnin, ANBU and people close to Minato or Kushina know where it is.';},
         stages:[
           {x:'The midwife waves you in. The seal on Kushina’s belly crawls like ink in water. Outside, one of the guards has stopped answering.',ch:[
             {id:'sense',t:'Close your eyes and search for who is out there',why:function(X){return X.skill('sense')?'':'Needs a sensory technique or eye bloodline';},ok:function(X){X.f.guard=1;X.pts(3);return 'One presence too many, standing exactly where a wall should be. You shout, and the guards turn in time.';}},
@@ -179,8 +181,13 @@
 
       {id:'rite',i:'🌑',t:'Decide how the fox is sealed',place:'The clearing',from:10,to:12,
         why:function(X){return !X.f.near?'You are not close enough to have a say in this.':'';},stages:[
+        {who:MI,when:function(X){return sealer(X)===MI&&(M('introduced')||X.bond(MI)>=40);},x:function(X){return 'Minato has laid his son in the grass. He’s got one hand on the seal. '+(M('tap')||M('twoAgain')?'With the other one he’s tapping on his knee, without noticing it.':'The other one doesn’t know where to go.')+'\n\nHe’s humming. '+(M('song')||M('low')||M('gap')||M('privacy')?'Five notes. You know where it stops.':'Five notes, and then he stops, as if there were a stair missing.')+'\n\n“I’m the fastest man in the world,” he says without looking up. “I was still too late tonight.”';},ch:[
+          {id:'sixth',free:1,t:'Hum the sixth note',hide:function(){return !(M('low')||M('song')||M('privacy'));},ok:function(X){X.relate(MI,{friendship:14,trust:10},'You gave him the sixth note on the night of the fox.');X.add('kushina',4);return 'The lowest one, once more. The baby stops crying. It’s so quiet for a moment that even the fox pricks up its ears.\n\n“That was it,” says Minato. “It was that EASY?” He laughs, with wet eyes. Then he hums it all the way through, for his son, from the beginning to the end.';}},
+          {id:'tap',free:1,t:'Tap twice on the stone. Wait',hide:function(){return !(M('tap')||M('twoAgain'));},ok:function(X){X.f.waited=1;X.add('fox',-6);X.relate(MI,{trust:16},'Two taps. He waited, that night.');return 'His hand stops. All his life he’s only ever stopped for this.\n\nOne breath. Two. Kushina pulls the chains tight again. The fox goes down on one knee. “If I hadn’t waited,” says Minato slowly, “I’d have started too early.” He looks at you. “You’ve been saving that up since the training ground.”';}},
+          {id:'name',free:1,t:'“Say her name. You asked me to remind you.”',hide:function(X){return !(M('herName')||M('secret'))||!X.alive(KU);},ok:function(X){X.relate(MI,{friendship:12,trust:12},'You reminded him to say her name.');X.relate(KU,{friendship:10},'You reminded him to say her name.');X.add('kushina',6);return '“Kushina,” says Minato.\n\nShe lifts her head. There’s blood on her chin, and she’s beaming. “TOOK you long enough, ya know!” she yells across the clearing. “I thought you were going to count seals at me until I died!”';}},
+          {id:'home',free:1,t:'“You weren’t too late. You’re here.”',ok:function(X){X.relate(MI,{friendship:8,trust:6},'You told him that he wasn’t too late.');return 'He doesn’t answer at once. He pulls the blanket up over the small feet, first one and then the other. “'+(M('goHome')?'You once wished me permission to go home before the work is finished,” he says. “I think about that a lot.”':'I’d have liked to find out how much he eats,” he says.');}}]},
         {x:function(X){return sealer(X)===MI?'Minato has made the first sign of a technique that is always paid for with one life. He sees your face. “If you have a better idea,” he says, “this is the moment.”':sealer(X)===HI?'Hiruzen has made the first sign of a technique that is always paid for with one life. “I am old,” he says. “It is a fair price.”':'Nobody else is left. The fox strains against its last chain.';},ch:[
-          {id:'anchor',t:'Share the weight: split the seal between two anchors',excl:'seal',final:1,why:function(X){return !X.skill('seal')?'Needs a sealing technique':!sealer(X)?'Needs Minato or Hiruzen':X.m.fox>55?'The fox is still too strong (55% or less)':'';},ok:function(X){X.f.plan='anchor';X.pts(9);return 'Two hands on one seal, his and yours. The mark that should have taken a life takes ten years off your handwriting instead.';}},
+          {id:'anchor',t:'Share the weight: split the seal between two anchors',excl:'seal',final:1,why:function(X){return !X.skill('seal')?'Needs a sealing technique':!sealer(X)?'Needs Minato or Hiruzen':X.m.fox>(X.f.waited?60:55)?'The fox is still too strong ('+(X.f.waited?60:55)+'% or less)':'';},ok:function(X){X.f.plan='anchor';X.pts(9);return 'Two hands on one seal, his and yours. The mark that should have taken a life takes ten years off your handwriting instead.';}},
           {id:'home',t:'Return the fox to Kushina',excl:'seal',final:1,why:function(X){return !held(X)||X.m.kushina<45?'Kushina is too weak to survive it (45% or more)':X.m.fox>65?'The fox is still too strong (65% or less)':'';},ok:function(X){X.f.plan='home';X.pts(8);X.relate(KU,{friendship:10,trust:10},'You trusted her to hold the fox again.');return '“It knows the way,” says Kushina through her teeth. The fox goes back into the dark it came from, cursing in a voice only she can hear.';}},
           {id:'me',t:'Offer yourself as the vessel',excl:'seal',final:1,why:function(X){return S.jin?'You already carry a beast':!sealer(X)?'Needs Minato or Hiruzen':X.m.fox>70?'The fox is still too strong (70% or less)':'';},ok:function(X){X.f.plan='me';X.pts(9);return '“You don’t know what you are asking for,” he says. Then he looks at his son, and at you, and draws the seal on your skin instead.';}},
           {id:'let',t:'Let it be done the way it has to be done',excl:'seal',final:1,ok:function(X){X.f.plan='let';X.f.claw=1;X.pts(3);return 'You keep the claw away from the altar while the words are said. Somebody should be there. You are.';}}]}]}
@@ -202,6 +209,10 @@
         if(!lives)dead.push([KU,end==='loose'?'Killed by the Nine-Tails':'Died protecting her son from the Nine-Tails']);
         T.push(lives?'❤️ Kushina lived. The doctors called it impossible, and she told them what she thought of that word.':dead.length>1?'🕯️ Kushina died beside '+(dead[0][0]===MI?'him':'the seal')+', still talking to her son.':'🕯️ Kushina did not live to see the morning. She talked to her son until the end.');}
 
+      if(end!=='foiled'&&(M('window')||M('jump')||M('ownInk')))T.push(gone0(MI)?'🎐 On your windowsill there’s still a mark in blue ink. You put something heavy down there, so that nobody wipes it off. It never lights up again.':mi?'🎐 At four in the morning the mark on your windowsill lights up. He’s got soot on his face and a child on his arm. “We haven’t got any milk,” says the Fourth Hokage.':'');
+      else if(end!=='foiled'&&M('sandwich')&&gone0(MI))T.push('🥪 On the training post there’s a sandwich in a paper pocket, from yesterday. He must have put it down there before he ran. It’s cut in two. He always made too much mustard for one.');
+      T=T.filter(Boolean);
+      function gone0(id){return dead.some(function(d){return d[0]===id;});}
       var gone={};dead.forEach(function(d){gone[d[0]]=1;});
       [MI,KU].forEach(function(id){if(!gone[id]&&X.alive(id))X.spare(id,'The night of the Nine-Tails ended differently.');});
       dead.forEach(function(d){WLEDGER.recordDeath(d[0],{year:X.year,cause:d[1],source:'crisis',killer:'nine_tails',killerName:'The Nine-Tails'});if(X.bond(d[0])>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}});

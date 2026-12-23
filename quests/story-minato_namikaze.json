@@ -20,6 +20,7 @@
         60,
         61,
         61,
+        62,
         62
       ],
       "ends": [
@@ -32,6 +33,7 @@
         60,
         61,
         61,
+        62,
         74
       ],
       "chapters": [
@@ -81,7 +83,12 @@
           "Minato can hold a seal together. He needs help finding the words to say at home."
         ],
         [
-          "The Sixth Note",
+          "The Night of the Fox",
+          "Konoha, in October",
+          "A child is going to be born tonight."
+        ],
+        [
+          "Epilogue: The Sixth Note",
           "The night of the Nine-Tails",
           "When the night is over, find the other end of the mark."
         ]
@@ -2528,6 +2535,20 @@
         ],
         "10": [
           {
+            "id": "story_event",
+            "prompt": "This chapter is the event of year 62. It begins by itself: the night of the Nine-Tails.",
+            "choices": [
+              {
+                "id": "c0",
+                "label": "Run to him.",
+                "passText": "Run to him.",
+                "bond": 0
+              }
+            ]
+          }
+        ],
+        "11": [
+          {
             "id": "story_after",
             "prompt": "{night}\n\n{sound}\n\n{trace}\n\n{last}",
             "choices": [
@@ -3693,7 +3714,9 @@
             ]
           }
         ]
-      }
+      },
+      "eventId": "kyuubi",
+      "eventStep": 10
     }
   ],
   "fights": {}

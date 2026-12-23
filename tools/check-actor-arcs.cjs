@@ -68,15 +68,14 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
    stranger.village='village_kiri';
  }
  assert.equal(api.accept(k+"-1",stranger).ok,false,k+" stranger");
- for(let i=1;i<=10;i++){
+ for(let i=1;i<=(a.chapters?.length||10);i++){
   s.age=a.years[i-1]-s.by;
   if(a.rules?.after===i){
     assert(!api.accept(k+'-'+i,s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start('kannabi'));assert(ctx.CRISIS.past('kannabi'));
   }
   if(k==='canon-minato_namikaze'&&i===8){assert(!api.accept(k+"-8",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kannabi"));assert(ctx.CRISIS.past("kannabi"));}
-  if(k==='canon-minato_namikaze'&&i===10){assert(!api.accept(k+"-10",s).ok);ev('p4ensure(S)');assert(ctx.CRISIS.start("kyuubi"));assert(ctx.CRISIS.past("kyuubi"));}
   const id=k+'-'+i,gate=api.accept(id,s);
-  if(a.eventId&&i===10){ // told by the event itself, which also closes the book
+  if(a.eventId&&i===(a.eventStep||a.chapters.length)){ // told by the event itself, which also closes the book
     assert(!gate.ok);assert.match(gate.reason,/^This chapter is the event of year/);
     ev('p4ensure(S)');assert(ctx.CRISIS.start(a.eventId));assert(ctx.CRISIS.past(a.eventId));api.ensure(s);assert.equal(s.quests.resolved[id].status,'completed');continue;}
   if(i>=a.eventFrom){assert(!gate.ok);assert.match(gate.reason,i===a.eventFrom?/historical event in year 61/:/^Complete .* first/);continue;} // told by crisis-kannabi.js
@@ -242,7 +241,7 @@ for(const k of Object.keys(api.PACK_URLS).filter(k=>k.startsWith('canon-'))){
   }
   assert(q.resolved[id],id+' did not finish');
   if(data.fights[id])assert.equal(q.resolved[id].battles.length,1,id);
-  if(id==='canon-minato_namikaze-10'){
+  if(id==='canon-minato_namikaze-11'){
     assert.equal(s.learned.sg_ftg_mark,1);
     assert.equal(s.learned.sg_ftg_core,1);
   }

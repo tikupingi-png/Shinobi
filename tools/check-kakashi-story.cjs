@@ -46,14 +46,14 @@ function walk(s,d,depth=0){assert(depth<=d.scenes.length);const v=view(use(s),d)
    if(c.battle){assert(r.battle);assert(!ctx.spec.lethal);ctx.spec.onEnd(win?'win':'loss',{});use(n);}
    const next=win?c.nextScene:c.lossScene||c.failScene;
    if(next){assert.equal(n.quests.active[d.id].sceneId,next);walk(n,d,depth+1);}else{assert(r.completed,d.id+' '+v.id+' ends');assert(!api.accept(d.id,n).ok,'once');paths++;}}}}
-for(const d of chapters){
+for(const d of chapters.filter(d=>!d.eventId)){
  const shape=JSON.stringify(d.scenes.map(v=>v.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(id=>d.scenes.findIndex(t=>t.id===id)))));assert(!shapes.has(shape),d.id+' has a shape of its own');shapes.add(shape);
  for(const mode of d.step<10?['home','hokage']:['home','fallen','missing']){const s=setup(d.step);
   if(mode==='hokage')s.rank='kage';
   if(mode==='fallen')wl.recordDeath(lead,{cause:'test',killer:'world',state:s});
   if(mode==='missing')wl.setStatus(lead,'missing',{until:90},s);
   const g=api.accept(d.id,s);assert(g.ok,d.id+' '+mode+' '+g.reason);walk(s,d);
-  if(d.step===10){const v=view(use(s),d);assert.deepEqual(copy(v.choices.map(c=>c.nextScene)),[{home:'hill',fallen:'grave',missing:'gatepost'}[mode]]);}}
+  if(d.step===11){const v=view(use(s),d);assert.deepEqual(copy(v.choices.map(c=>c.nextScene)),[{home:'hill',fallen:'grave',missing:'gatepost'}[mode]]);}}
  for(const v of d.scenes)for(const c of v.choices)assert(buttons.has(d.id+'/'+v.id+'/'+c.id),d.id+' '+v.id+'/'+c.id+' can be reached');}
 // 3. Whom he asks: only a free adult of about his age who isn't his pupil.
 const asks=(age,f)=>{const s=setup(9);s.by=76-age;s.age=age;f&&f(s);assert(api.accept(chapters[8].id,s).ok);for(const id of ['c1',null]){const v=view(s,chapters[8]);const c=id?v.choices.find(x=>x.id===id):v.choices.find(x=>x.label.startsWith('“Have you ever'));assert(api.choose(chapters[8].id,c.id,s).ok);}assert(api.choose(chapters[8].id,'c0',s).ok);return view(s,chapters[8]).choices.some(c=>c.nextScene==='ask');};
@@ -63,4 +63,5 @@ assert.equal(asks(28,s=>s.partner={charId:'other',alive:true}),false);assert.equ
 for(const [id,step,word] of [['char_might_guy',6,/Guy/],['char_jiraiya',6,/Jiraiya/],['char_naruto_uzumaki',8,/Naruto/]]){const s=setup(step);wl.recordDeath(id,{cause:'test',killer:'world',state:s});assert(api.accept(chapters[step-1].id,s).ok);said.clear();walk(s,chapters[step-1]);assert(![...said].some(t=>word.test(t)),id);}
 {const s=setup(3);wl.recordDeath(lead,{cause:'test',killer:'world',state:s});assert(!api.accept(chapters[2].id,s).ok);}
 {const s=setup(1);s.village='village_kiri';assert(!api.accept(chapters[0].id,s).ok);}
+{const s=setup(10);assert.match(api.accept(key+'-10',s).reason,/event of year 79/);s.crisis.past.pain={end:'return',title:'x',text:['y'],y:79};api.ensure(s);assert.equal(s.quests.resolved[key+'-10'].status,'completed');}
 console.log('Kakashi passed:',chapters.length,'chapters,',buttons.size,'choices,',paths,'ways through');

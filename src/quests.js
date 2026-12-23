@@ -5,7 +5,7 @@
 (function(){
   var Q_VER = 2;
   // Consequence stories: authored follow-ups that exist only when a recorded world fact calls for them.
-  const retired=id=>!/^AFT-/.test(id)&&!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|10)$/.test(id.slice(k.length+1)));
+  const retired=id=>!/^AFT-/.test(id)&&!/^ARC-SHS-(0[1-9]|10)$/.test(id)&&!Object.keys(actorBooks).some(k=>id.startsWith(k+'-')&&/^(?:[1-9]|1[01])$/.test(id.slice(k.length+1)));
   var Q_CAPS = { main: 1, character_arc: 2, pinnacle: 1, board: 3, saveable_canon_death: 2, clan_uprising: 1, legendary_hunt: 2 };
   var Q_SHOP = [
     { id: 'qc_scroll_xp', name: 'Tactical Field Scroll', cost: 8, desc: '+250 XP & +2 Intelligence', apply: function(s){ s.xp=(s.xp||0)+250; s.stats.intelligence=(s.stats.intelligence||10)+2; } },
@@ -79,10 +79,13 @@
     q.claimedRewards.shisuiLeftEye=true;
   }
   // Some books end inside a historical event: the event is the last chapter, and closes the book by itself.
-  const EVENT_CHAPTERS={decoy:'canon-tobirama_senju-10'};
+  const EVENT_CHAPTERS={'canon-tobirama_senju-10':['decoy',32],'canon-minato_namikaze-10':['kyuubi',62],'canon-kakashi_hatake-10':['pain',79]};
   function settleEventChapters(s,q){
-    for(const [event,id] of Object.entries(EVENT_CHAPTERS)){
-      const r=s.crisis?.past?.[event],before=id.replace(/\d+$/,n=>n-1);
+    const now=typeof curYear==='function'?curYear(s):(s.by??0)+(s.age||0);
+    for(const [id,[event,year]] of Object.entries(EVENT_CHAPTERS)){
+      const before=id.replace(/\d+$/,n=>n-1);
+      // whoever was elsewhere that year has still lived past it
+      const r=s.crisis?.past?.[event]||(now>year&&!s.crisis?.active?{y:year,end:'elsewhere',title:'Another history',text:'In your life it never came to that night.'}:null);
       if(!r||q.resolved[id]||q.resolved[before]?.status!=='completed')continue;
       const text=[].concat(r.text||[])[0]||r.title;
       q.resolved[id]={status:'completed',branchLog:[],battles:[],passed:true,endingId:r.end,year:r.y,age:r.y-(s.by??0),outcome:text,summary:(r.title+' — '+text).slice(0,140),count:1};
@@ -611,7 +614,8 @@
       yearMin:b.years[i],yearMax:b.ends[i],requiresQuest:i?b.key+'-'+i:undefined,
       nextQuestId:i+1<b.chapters.length?b.key+'-'+(i+2):undefined,
       contextRoutes:b.contexts?.[i+1],written:b.rules,scenes:b.authored[i+1],
-      eventId:b.eventId&&i+1===b.chapters.length?b.eventId:undefined,epilogue:!b.eventId&&i+1>=(b.rules.after||b.chapters.length)
+      eventId:b.eventId&&i+1===(b.eventStep||b.chapters.length)?b.eventId:undefined,
+      epilogue:b.eventId?i+1>(b.eventStep||b.chapters.length):i+1>=(b.rules.after||b.chapters.length)
     }));
   }
   function writtenState(d,s){
@@ -736,11 +740,11 @@
     if(!sh&&!Object.hasOwn(actorBooks,key))return {quests:[]};
     if(!sh){
       const book=data?.book?.[0];
-      if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||book.chapters?.length!==10)return {quests:[]};
+      if(!book||book.key!==key||book.actorId!=='char_'+key.slice(6)||![10,11].includes(book.chapters?.length))return {quests:[]};
       data={quests:book.rules?writtenChapters(book):key===medicalBook?medicalChapters(book):chronicleChapters([book],data.fights)};
     }
     const rows=data.quests||[];
-    if(rows.length!==10||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
+    if(![10,11].includes(rows.length)||rows.some((d,i)=>d.category!=='character_arc'||d.id!==(sh?'ARC-SHS-'+String(i+1).padStart(2,'0'):key+'-'+(i+1))))return {quests:[]};
     data={...data,quests:rows.map(normalizeQuestDef)};
     return data;
   }

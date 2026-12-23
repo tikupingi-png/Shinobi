@@ -104,4 +104,14 @@ t('300 random nights always end, with a consistent world',()=>{
   for(let i=0;i<300;i++){const age=6+i%50;begin({age,clan:K[i%5],rank:age<12?'student':Rk[1+i%3],level:1+(i*7)%95,stat:10+(i*13)%90});assert(!A());const e=past().end;ends[e]=(ends[e]||0)+1;assert(S.alive);
     if(e==='reaper')assert.equal(st(MI),'dead');else assert.equal(st(MI),'available');assert.equal(fl('minato_alive'),st(MI)==='available');assert.equal(fl('kushina_alive'),st(KU)==='available');}
   console.log('    endings of 300 random nights: '+JSON.stringify(ends));});
+t('the night remembers the story of Minato',()=>{g.SL_CRISIS_MANUAL=true;
+  const mem=m=>s=>{const q=g._QUESTS_API.ensure(s);(q.stories??={})['canon-minato_namikaze']=Object.fromEntries(m.split(' ').map(k=>[k,true]));};
+  const rite=C.defs.kyuubi.routes.find(r=>r.id==='rite'),shown=()=>rite.stages[0].ch.filter(c=>!c.hide||!c.hide(C.ctx())).map(c=>c.id).join();
+  begin({rank:'chunin'});assert(!C.choose('chamber','door').ok,'a stranger is not told');
+  begin({rank:'chunin'},mem('introduced secret'));assert(!C.choose('chamber','door').ok,'he never asked her');
+  for(const [m,want,pick] of [['introduced secret consent tap low window','sixth,tap,name,home','tap'],['introduced secret mother sandwich','name,home','name'],['introduced privacy','sixth,home','sixth'],['introduced','home','home']]){
+    begin({rank:'jonin'},mem(m));idle(10);A().f.near=1;assert.equal(shown(),want,m);assert(/humming/.test(C.scene('rite').text));go('rite',pick);assert(/first sign/.test(C.scene('rite').text));go('rite','let');idle();assert.equal(past().end,'reaper');
+    assert.equal(/windowsill/.test(past().text.join()),/window/.test(m));assert.equal(/sandwich/.test(past().text.join()),/sandwich/.test(m));}
+  begin({rank:'chunin'},mem('introduced secret consent'));assert.equal(C.routes().find(r=>r.id==='chamber').st,'open');
+  begin();idle(10);A().f.near=1;assert(!/humming/.test(C.scene('rite').text),'nobody hums for a stranger');});
 console.log('SMOKE-CRISIS OK ('+n+' checks)');

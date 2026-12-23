@@ -33,7 +33,7 @@ function setup(i,year=chapters[i-1].yearMin){
  if(i>1)s.npc[lead]={met:true,rel:60,bf:{trust:32}};
  if(i>1)s.quests.resolved[key+'-'+(i-1)]={status:'completed',year:chapters[i-2].yearMin};
  if(i>=8){s.crisis.past.kannabi={end:'stone'};wl.setStatus('char_obito_uchiha','missing',{until:79,lost:1});} // the bridge comes first
- if(i===10)s.crisis.past.kyuubi={end:'reaper'};
+ if(i>=10)s.crisis.past.kyuubi={end:'reaper'};
  return s;
 }
 ev('nextModal=function(){window.spec=modalQ.shift().combatSpec};save=function(){}');
@@ -74,6 +74,7 @@ function run(i,prepare){
  const gate=api.accept(d.id,s);assert(gate.ok,d.id+' '+gate.reason);walk(s,d);
 }
 for(const d of chapters){
+ if(d.eventId)continue; // the night itself: smoke-crisis.js
  const ids=d.scenes.map(x=>x.id);
  assert.equal(new Set(ids).size,ids.length);
  shapes.add(JSON.stringify(d.scenes.map(x=>x.choices.map(c=>[c.nextScene,c.lossScene,c.failScene].map(z=>ids.indexOf(z))))));
@@ -91,11 +92,11 @@ run(8,s=>{s.saved.char_obito_uchiha=61;wl.setStatus('char_obito_uchiha','missing
 run(9,s=>mark(s,{tap:true,minute:true}));
 run(9,s=>{s.village='village_iwa';s.npc[lead].enemy=true;});
 for(const end of ['vessel','shared','returned','professor','foiled','loose','prevented'])
- run(10,s=>{s.crisis.past.kyuubi={end};mark(s,{tap:true});});
-run(10,s=>{s.village='village_iwa';s.crisis.past={};});
-run(10,s=>{s.crisis.past.kyuubi.end='shared';wl.setStatus(lead,'captive',{until:64});});
+ run(11,s=>{s.crisis.past.kyuubi={end};mark(s,{tap:true});});
+run(11,s=>{s.village='village_iwa';s.crisis.past={};});
+run(11,s=>{s.crisis.past.kyuubi.end='shared';wl.setStatus(lead,'captive',{until:64});});
 assert.deepEqual([...total].filter(x=>!buttons.has(x)),[]);
-assert.equal(seen.size,chapters.reduce((n,d)=>n+d.scenes.length,0));
+assert.equal(seen.size,chapters.reduce((n,d)=>n+(d.eventId?0:d.scenes.length),0));
 assert.equal(results.size,6);
 for(let i=1;i<=9;i++)for(const st of ['dead','missing','captive','injured']){
  const s=setup(i),d=chapters[i-1];assert(api.accept(d.id,s).ok);
@@ -119,4 +120,5 @@ const saved=setup(1);assert(api.accept(key+'-1',saved).ok);
 for(const id of ['bread','wrap','crumb','tap'])assert(api.choose(key+'-1',id,saved).ok);
 assert(saved.npc[lead].met&&wl.relation(lead).trust>0);
 const reload=use(copy(saved));reload.age++;assert(api.accept(key+'-2',reload).ok);assert.match(view(reload,chapters[1]).prompt,/crusts/);
+{const s=setup(10),p=s.crisis.past.kyuubi;delete s.crisis.past.kyuubi;assert.match(api.accept(key+'-10',s).reason,/event of year 62/);s.crisis.past.kyuubi=p;api.ensure(s);assert.equal(s.quests.resolved[key+'-10'].endingId,'reaper');}
 console.log('Minato passed',seen.size,'scenes',buttons.size,'choices',paths,'chapter paths',shapes.size,'structures');
