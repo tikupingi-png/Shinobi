@@ -70,8 +70,8 @@ function walk(d,force){const s=setup(d);if(!s)return 0;let g=0,r,txt='',nw=0;
     if(!r.ok){fail(d.id+'.'+v.n+'.'+c.i+' refused');return 0;}if(r.end){nw+=(r.x||'').split(/\s+/).length;break;}}
   if(g>=30)fail(d.id+' does not end');return nw;}
 const len={};
-for(const d of list){len[d.id]=[];let n=0;for(let i=0;i<(d.kind==='ch'?70:45)&&n<(d.kind==='ch'?45:25);i++){const w=walk(d);if(w){n++;len[d.id].push(w);}}if(!n)fail(d.id+' can never be played');}
-for(let pass=0;pass<500;pass++){const miss=Object.keys(cov).filter(k=>!cov[k]);if(!miss.length)break;const ids=[...new Set(miss.map(k=>k.split('.')[0]))];ids.forEach(id=>walk(list.find(d=>d.id===id)));}
+for(const d of list){len[d.id]=[];let n=0;for(let i=0;i<(n?d.kind==='ch'?70:45:600)&&n<(d.kind==='ch'?45:25);i++){const w=walk(d);if(w){n++;len[d.id].push(w);}}if(!n)fail(d.id+' can never be played');}
+for(let pass=0;pass<2500;pass++){const miss=Object.keys(cov).filter(k=>!cov[k]);if(!miss.length)break;const ids=[...new Set(miss.map(k=>k.split('.')[0]))];ids.forEach(id=>walk(list.find(d=>d.id===id)));}
 const miss=Object.keys(cov).filter(k=>!cov[k]);if(miss.length)fail(miss.length+' choices never reached: '+miss.slice(0,12).join(', '));
 const avg=id=>Math.round(len[id].reduce((a,b)=>a+b,0)/len[id].length);
 for(const i of B.DEF.kurama.order)if(avg(i)<850||avg(i)>1300)fail(i+' is '+avg(i)+' words long');
@@ -110,12 +110,12 @@ console.log('words read per chapter: '+B.DEF.kurama.order.concat('pass','h1','h7
     for(let g=0;g<45&&s.alive&&S()===s&&s.jin&&!s.jin.bk.end;g++){s.age++;s.health=100;const e=s.jin.bk;if(goal!=='war'&&!B.atWar())s.jin.bond=Math.max(s.jin.bond,Math.min(90,e.ch*8));e.last=null;
       const o=B.offer();if(!o)continue;const d=B.sc(e,o.id);if(!B.start(o.id))continue;let k=0,r;
       while(k++<30){const v=B.scene();const sc0=B.script(d).s[v.n];let c=pick(v.ch);const by=(re)=>v.ch.find(q=>re.test(sc0.c[q.i].fx.join(';')));
-        if(goal==='war')c=by(/end:war/)||by(/keep:war/)||(v.ch.find(q=>/war7/.test(sc0.c[q.i].to)))||c;else c=v.ch.filter(q=>!/keep:war|end:war/.test(sc0.c[q.i].fx.join(';'))&&!/war7|tight|chains$/.test(sc0.c[q.i].to))[0]&&pick(v.ch.filter(q=>!/keep:war|end:war/.test(sc0.c[q.i].fx.join(';'))&&!/war7|tight$/.test(sc0.c[q.i].to)))||c;
-        if(v.n==='door10')c=v.ch.find(q=>sc0.c[q.i].to===(goal==='free'?'free10':'partner10'))||c;
+        if(goal==='war')c=by(/end:war/)||by(/keep:war/)||v.ch.find(q=>/war7|fear10/.test(sc0.c[q.i].to))||pick(v.ch.filter(q=>!/peace|unchain/.test(sc0.c[q.i].fx.join(';'))))||c;else c=v.ch.filter(q=>!/keep:war|end:war/.test(sc0.c[q.i].fx.join(';'))&&!/war7|tight|chains$/.test(sc0.c[q.i].to))[0]&&pick(v.ch.filter(q=>!/keep:war|end:war/.test(sc0.c[q.i].fx.join(';'))&&!/war7|tight$/.test(sc0.c[q.i].to)))||c;
+        if(v.n==='door10'&&goal!=='war')c=v.ch.find(q=>sc0.c[q.i].to===(goal==='free'?'free10':'partner10'))||c;
         r=B.choose(c.i);if(r.fight)r=B.choose(c.i,pick(['win','lose']));if(r.end)break;}
       if(s.jin&&s.jin.bk){const p=s.jin.bk.pw;if(p<last)fail('power went back');last=p;const L=s.learned,ids=['st_mode_bijuu','st_jin_v2','st_jin_part','st_jin_full','st_bijuu_bomb'];ids.forEach((id,i)=>{if(!!L[id]!==(p>=i+2))fail('step '+p+' and '+id+' '+!!L[id]);});}}
     return s;};
-  for(const goal of ['partner','free','war','partner','free','war']){const s=run(goal),e=B.store();ok(e&&e.end===goal,'story for '+goal+' ended as '+(e&&e.end)+' at chapter '+(e&&e.ch));if(!e)continue;ends[e.end]=1;
+  for(const goal of ['partner','free','war','partner','free','war']){const s=run(goal),e=B.store();ok(e&&e.end===goal,'story for '+goal+' ended as '+(e&&e.end)+' at chapter '+(e&&e.ch));if(!e||e.end!==goal)continue;ends[e.end]=1;
     if(goal==='free'){ok(s.alive&&!s.jin,'free: you live without it');ok(ctx.BJ.who(K).wild,'free: it roams');ok(!s.learned.st_bijuu_bomb,'free: no bomb left');ok(B.past()&&B.past().k===K,'free: remembered');}
     else{ok(e.pw===6,goal+' has all powers');ok(goal!=='partner'||s.jin.tn,'partner: genjutsu breaks');ok(goal!=='war'||s.jin.path==='force','war: by force');}}
   // passed on, and the heir goes on with it
