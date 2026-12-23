@@ -503,7 +503,7 @@
     var L=wl(y);if(y!==61||!S)return L;
     var lost=isFlag('obito_lost'),t=told();
     return L.filter(function(x){
-      if(waits()&&(/Obito Uchiha|Rin Nohara/.test(x)||/becomes the Fourth Hokage/.test(x)&&S.village===LEAF))return false;
+      if(waits()&&(/Obito Uchiha|Rin Nohara|Third Shinobi World War ends/.test(x)||/becomes the Fourth Hokage/.test(x)&&S.village===LEAF))return false;
       if(t&&/^📰 Minato’s team/.test(x))return false;
       return true;
     }).map(function(x){return /^🕯️ Obito Uchiha/.test(x)?'🕯️ Obito Uchiha is believed dead after Kannabi Bridge.':/^🕯️ Rin Nohara/.test(x)?'🕯️ Rin Nohara dies in the winter.':x;})

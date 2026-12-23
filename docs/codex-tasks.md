@@ -4,7 +4,7 @@
 If you already started one of the four scripts from round 2, keep it and use it when that character's turn comes.
 
 ## Ground rules
-- Start from the newest `claude/epic-faraday-eeyokp`. Branch: `codex/stories`. Push after every finished character, so each can be released separately. No pull request, no push to `main` or to the `claude/` branch, no force-push.
+- Start from the newest `main` (v0.5.194 or later): merge it into your branch first. Branch: `codex/stories`. Push after every finished character, so each can be released separately. No pull request, no push to `main` or to the `claude/` branch, no force-push.
 - Your files: `src/quests.js`, `src/quests.css`, `quests/story-*.json`, `quests/arcs-shisui.json`, `src/story154154mod.js`, story checks in `tools/`, `docs/stories/`.
 - Claude's files, do not edit: every `src/crisis*.js`, `src/story.js`, `src/game.js`, `src/eras.js`, `src/warstory.js`, the other `quests/*.json`, and the dating and marriage code (`src/family.js`, `src/romance*.js`, `src/relationships154mod.js`, `src/kin.js`, `src/social.js`, `src/cleanup.js`). If you need a line there, write it in your report.
 - Do not commit `index.html`. Never skip or weaken a test. Reports: only `docs/codex-reports/stories.md`, a few lines per character. No long reports.
@@ -21,8 +21,20 @@ If you already started one of the four scripts from round 2, keep it and use it 
 - Plain, vivid English, short lines, humour and warmth. Works at 390px width in all five themes.
 
 ## Order
-1. **Minato first, and stop there.** The owner plays it and says what to change. Write and build it completely.
-2. After the owner's go: Obito, Kakashi, Itachi, Fugaku, Shisui, Tsunade, Tobirama, Killer B, Hanzo, Kitsuchi.
+1. Minato: done, released in v0.5.194, and the owner likes it. It is the bar for quality, not a template for plot or structure.
+2. **Now: Obito. Push it, then stop so the owner can play it.**
+3. After that, one at a time: Kakashi, Itachi, Fugaku, Shisui, Tsunade, Tobirama, Killer B, Hanzo, Kitsuchi.
+
+## The dates since v0.5.194 (use these, the old ones are wrong)
+- Second War 44-50, the Sannin and Hanzo 50, Third War 52-61, Kannabi 61, Nine-Tails 62, Uchiha night 70, Konoha Crush 75, Pain and the Fourth War 79. Births and deaths: `TL` in `src/game.js`. Wars: `WARS`. Read them from there, never from memory.
+- The old chapters keep running until you replace them; I only moved their years and ages.
+
+## Obito
+- Born 48, so 9 to 13 years old in his chapters before the bridge. The bridge is the event `kannabi` (Konoha) or `kannabi_iwa` (Iwa) in year 61, in `src/crisis-kannabi.js`. Read that file first. Do not stage the bridge, the cave or Rin's death again.
+- Read `CRISIS.past('kannabi')` and `S.saved.char_obito_uchiha`. If he is lost, the ledger holds him as `missing` with `lost:1` until 79: everybody believes he is dead. He may not speak or be named as alive to anyone in those years.
+- Two different lives must work: Obito came home, or he did not. The chapters after 61 are not the same scenes with another name in them.
+- Five short follow-ups to the bridge exist already (`AFT-KAN-...`). Do not repeat their scenes.
+- In `quests/story-obito_uchiha.json` and `quests/story-kitsuchi.json`, `eventFrom` closes the old chapters that told the bridge a second time. Remove it in the new version, and update `tools/check-actor-arcs.cjs` to match.
 
 **Do not copy a scheme.** Not from Tsunade's story, not from the old stories, not from one of these four to the next. `docs/tsunade-story.md` only shows how to write a script down (headings, choices, results). Its plot, chapter order and scene pattern are not a template.
 
@@ -36,7 +48,7 @@ Then read it back as a player. If a chapter still works after swapping in anothe
 ## Minato
 Meeting him (your role depends on your life) → friendship, his dream of becoming Hokage, Kushina, Flying Raijin along the way → the Third War → Kannabi Bridge and losing Obito → Hokage, he trusts you with the secret of Kushina's seal → the Nine-Tails night. He does not end by teaching you a technique.
 - The Nine-Tails night already exists as a playable event: `src/crisis-kyuubi.js`. Lead into it and react to its result (`CRISIS.past('kyuubi')`). Do not write a second one.
-- Kannabi Bridge is being built by Claude as an event: id `kannabi`, year 61. Do not stage the mission yourself. Write the chapters before and after it, read `CRISIS.past('kannabi')`, and keep the story working while that event is still missing.
+- Kannabi Bridge is an event: id `kannabi`, year 61. Chapters 8 and 9 open after it.
 
 ## Tsunade
 The current version is well written but has too much paperwork and too little of her. Keep the bell duel, the retreat in the rain and the breakfast before she leaves. New arc: a real first meeting → friendship and her gambling → the war beside Jiraiya and Orochimaru → losing Nawaki, then Dan, as the heart of the story → her fear of blood → she leaves the village, and what you are to her decides how the goodbye goes.
