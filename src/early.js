@@ -128,7 +128,7 @@ function earlyBirth(){
 /* 1b. sibling births to living parents while the player is a child/teen (ageUp hook after famYear) */
 function earlyFamily(){
   if(!S||!S.alive||!Array.isArray(S.family))return;var e=eaS();
-  if((S.gen||1)>1||S.age<1||S.age>16)return;
+  if(S.cc||(S.gen||1)>1||S.age<1||S.age>16)return;
   var fa=S.family.filter(function(f){return f.id==='f_father';})[0],mo=S.family.filter(function(f){return f.id==='f_mother';})[0];
   if(!fa||!mo||!fa.alive||!mo.alive||mo.age<19||mo.age>40||fa.age>62)return;
   var n=S.family.filter(function(f){return f.sib;}).length;if(n>=3)return;

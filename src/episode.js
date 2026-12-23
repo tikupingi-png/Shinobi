@@ -257,7 +257,7 @@ var EPISODE=(function(){
   function chipsHTML(c){return c&&c.length?'<div class="ep-c">'+c.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>':'';}
   function paras(L){return L.map(function(l){return '<p'+(/^“/.test(l)?' class="say"':'')+'>'+esc(l)+'</p>';}).join('');}
   function face(p){var u=null;try{u=p&&p.cid&&window._portraitFor?window._portraitFor(p.cid,curYear()):null;}catch(x){}return u?'<div class="ep-w"><img src="'+esc(u)+'" alt=""><b>'+esc(p.name)+'</b></div>':'';}
-  function label(id,i){var th=T[id];return th.kind==='arc'?'Your story · part '+(i+1)+' of '+th.eps.length:th.kind==='trip'?'On the road':th.kind==='start'?'Your story begins':'Your people';}
+  function label(id,i){var th=T[id];return th.label?th.label(i):th.kind==='arc'?'Your story · part '+(i+1)+' of '+th.eps.length:th.kind==='trip'?'On the road':th.kind==='start'?'Your story begins':'Your people';}
   function show(){
     var v=scene();if(!v)return;
     var m={title:v.i+' '+v.t,tag:label(v.id,v.st),html:'<div class="ep">'+'<div class="ep-p"><span>'+esc(v.p)+'</span><button type="button" class="ep-x" id="ep-x">Later</button></div>'+(v.r||v.c.length?'<div class="ep-r">'+paras(v.r?[v.r]:[])+chipsHTML(v.c)+'</div>':'')+face(v.who)+paras(v.x)+'</div>',

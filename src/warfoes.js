@@ -188,7 +188,7 @@ function wmAway(w,y,fv,res){if(!S||!S.alive)return null;var t=ttfEnsure(),fr=WF_
     var k=VILLAGES&&VILLAGES[S.village]?VILLAGES[S.village].kage:'Kage';die('Fell on the field as '+k+' ('+fr+', '+w.n+')');return ev;}
   if(R()>=0.5){log('🏯 While you took the field the village held. No one dared move against it.','good');return null;}
   ev=pickA(['sneak','council','defect','scroll']);t.away.push({y:y,front:fv,ev:ev});
-  if(ev==='sneak'){var lost=null;S.family.forEach(function(f){if(!lost&&f.alive&&f.age>=16&&f.age<=60&&R()<0.3){f.alive=false;lost=f;}});wStanding(-6);wHurt(8);
+  if(ev==='sneak'){var lost=null;S.family.forEach(function(f){if(!lost&&f.alive&&!f.cc&&f.age>=16&&f.age<=60&&R()<0.3){f.alive=false;lost=f;}});wStanding(-6);wHurt(8);
     log('🚨 Sneak attack! With you on the '+fr+', enemy shinobi slipped past the walls and struck the village. Standing falls.'+(lost?' Your '+String(lost.role||'relative').toLowerCase()+' '+lost.name+' was killed.':''),'bad');}
   else if(ev==='council'){S.rep=Math.max(0,S.rep-4);wStanding(-4);try{window.KP&&KP.onDecision&&KP.onDecision(S.clan,-6,'council power grab while the Kage was away');}catch(e){}
     log('🏛️ Power grab! The council seized the reins while you were away on the '+fr+'. Your influence drops.','bad');}
