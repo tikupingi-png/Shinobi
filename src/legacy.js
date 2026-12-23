@@ -44,7 +44,7 @@ function lgCardHTML(){if(!S||!S.alive||S.age<4)return '';var g=lgS();if(!g.g.len
     g.g.map(function(x){var p=lgProg(x),ok=p>=x.t;return '<div class="muted" style="margin-top:3px">'+(ok?'✅':'⬜')+' '+esc(x.n)+' <b>'+(LG_GOALS[x.id]&&LG_GOALS[x.id].big?fmt(p)+'/'+fmt(x.t):p+'/'+x.t)+'</b></div>';}).join('')+'</div>';}
 /* ---------- achievements ---------- */
 function lgSaved(id){return !!(S.saved&&S.saved[id]!=null);}
-function lgJin(k){return !!(S.jin&&(S.jin.k===k||(S.jin.ex||[]).indexOf(k)>=0));}
+function lgJin(k){return !!(S.jin&&!(window.BEAST&&BEAST.hidden()&&S.alive)&&(!k||S.jin.k===k||(S.jin.ex||[]).indexOf(k)>=0));}
 var LG_ACH=[
   ['first_win','⚔️','First victory','Win your first fight.',function(){return S.combats.w>=1;}],
   ['hundred','🗡️','Hundred battles','Win 100 fights in one life.',function(){return S.combats.w>=100;}],
@@ -63,7 +63,7 @@ var LG_ACH=[
   ['ms','👁️','Mangekyō','Awaken the Mangekyō Sharingan.',function(){return !!S.mk;}],
   ['ems','👁️','Eternal','Gain the Eternal Mangekyō.',function(){return hasKG('kg_eternal_mangekyo_sharingan');}],
   ['rinnegan','🌀','Eyes of the Sage','Gain the Rinnegan.',function(){return hasKG('kg_rinnegan');}],
-  ['jin','🐉','Jinchūriki','Become a jinchūriki.',function(){return !!(S.jin&&S.jin.k);}],
+  ['jin','🐉','Jinchūriki','Become a jinchūriki.',function(){return lgJin();}],
   ['nine','🦊','Owned 9 tails','Host the Nine-Tails.',function(){return lgJin('kurama');}],
   ['izuna','🕊️','Saved Izuna','Keep Izuna Uchiha alive past his death.',function(){return lgSaved('char_izuna_uchiha');}],
   ['fate','📖','Rewrote fate','Save a canon character from their death.',function(){return Object.keys(S.saved||{}).length>=1;}],

@@ -178,7 +178,7 @@ function dyDeeds(){var d=[];function add(x){if(x&&d.indexOf(x)<0)d.push(x);}
   try{if(typeof khIsHead==='function'&&khIsHead())add('Led the '+cname(S.clan)+' clan');}catch(e){}
   try{var o=S.oc&&S.oc.n;if(o)add('Founded the '+o+' clan');}catch(e){}
   try{if(S.vf&&S.vf.done)add(S.vf.done==='konoha'||/konoha/i.test(String(S.vf.done))?'Helped found Konoha':'Founded a hidden village');}catch(e){}
-  try{if(S.jin&&S.jin.k&&typeof BJ_D!=='undefined'&&BJ_D[S.jin.k])add('Jinchūriki of the '+BJ_D[S.jin.k].n);}catch(e){}
+  try{if(S.jin&&S.jin.k&&!(window.BEAST&&BEAST.hidden()&&S.alive)&&typeof BJ_D!=='undefined'&&BJ_D[S.jin.k])add('Jinchūriki of the '+BJ_D[S.jin.k].n);}catch(e){}
   try{if(S.dy&&S.dy.mut&&S.dy.mut.aw)add('Woke the '+DY_MUT[S.dy.mut.id].n+' mutation');}catch(e){}
   try{if(S.mk&&S.mk.u&&MKU.ab[S.mk.u.id])add('Mangekyō: '+MKU.ab[S.mk.u.id].n);}catch(e){}
   try{Object.keys(S.kg||{}).forEach(function(k){if(!/mangekyo/.test(k))add('Awakened the '+dyKgN(k));});}catch(e){}

@@ -38,7 +38,7 @@ var _mdAge=ageUp;ageUp=function(){var a=S&&S.age;var r=_mdAge.apply(this,argumen
 /* talk with your tailed beast (menu, once a year) */
 function mdTalk(){if(!S||!S.jin)return;if(S.jin.ty===S.age){toast('You already spoke with the '+S.jin.b+' this year.');return;}S.jin.ty=S.age;var g=ri(6,14);S.jin.bond=clamp(S.jin.bond+g,0,100);
   log('🦊 You sit in the sewer of your mind and talk with the '+S.jin.b+'. Bond '+S.jin.bond+'/100 ('+['','Version 1','Version 2','full mode'][mdVer()]+').','info');save();render();}
-var _mdMenu=menu;menu=function(){_mdMenu();var cl=$('m-close');if(!cl||!S||!S.jin)return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-jin">🦊 Talk with the '+esc(S.jin.b)+' ('+S.jin.bond+'/100)</button>');$('m-jin').onclick=function(){$('menu').classList.remove('on');mdTalk();};};
+var _mdMenu=menu;menu=function(){_mdMenu();var cl=$('m-close');if(!cl||!S||!S.jin||window.BEAST&&BEAST.hidden())return;cl.insertAdjacentHTML('beforebegin','<button class="btn" id="m-jin">'+(S.jin.bk?BJ_D[S.jin.k].e+' You and '+esc(BEAST.name()):'🦊 Talk with the '+esc(S.jin.b)+' ('+S.jin.bond+'/100)')+'</button>');$('m-jin').onclick=function(){$('menu').classList.remove('on');mdTalk();};};
 
 /* ---- combat ---- */
 var MD_ACT={'t:tq_mode_lightning':'lightning','t:tq_mode_sage':'sage','t:tq_mode_bijuu':'bijuu'};
