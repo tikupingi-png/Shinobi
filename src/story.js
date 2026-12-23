@@ -43,23 +43,17 @@ var ST_EV=[
  pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&stHead()&&S.clanStanding>=50&&S.rep>=40&&
    !wsDiverged()&&!S.rogue?.active&&!S.arc.prev[70]&&!S.arc.f.uchihaSafe&&!S.ledger?.flags?.['world.uchiha_accord']&&!S.quests?.flags?.['world.uchiha_accord'];},
  run:function(){
-   S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
-   ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){
-     if(WLEDGER.actorStatus(id).available)stSave(id);
-   });
-   log('As clan head you secure a joint patrol agreement. The elders accept a police seat at the council table.','good');
+   function seal(how){
+     S.arc.prev[70]=1;S.arc.f.uchihaSafe=1;WLEDGER.setFlag('world.uchiha_accord',true);
+     ['char_fugaku_uchiha','char_mikoto_uchiha','char_shisui_uchiha'].forEach(function(id){if(WLEDGER.actorStatus(id).available)stSave(id);});
+     stOk('🏮 '+how+' The joint patrol agreement is signed.','good');}
+   var fu=WLEDGER.actorStatus('char_fugaku_uchiha').available;
+   stModal('🏮 A shared watch',(fu?'Fugaku puts two cups on the table in the police station and fills only one.':'The elders have put two cups on the table in the police station and filled only one.')+' “The other one is for the Hokage,” '+(fu?'he says':'they say')+'. “No Hokage has ever sat here. You’re the head of this clan. Do we go to them, or do we wait until it goes cold?”',[
+     {text:'“Bring the cup. We’ll go to the tower.”',fn:function(){S.rep+=4;seal('You walk through the whole village with a full cup of tea. By the time you reach the tower, a third of it is left, and half the street is walking behind you. It is drunk cold, to the last drop.');}},
+     {text:'“I’ve already asked. There’s somebody at the door.”',fn:function(){S.clanStanding=clamp(S.clanStanding+4,0,100);seal('The door opens. The Hokage takes off a pair of sandals and looks for somewhere to put them. Nobody in the room breathes. “I’m late,” says the Hokage. “By about ten years.”');}}]);
  }},
-{id:'massacre_night',t:'The Uchiha massacre',y:[70,70],p:1,
- pre:function(){return stKonoha()&&S.clan==='clan_uchiha'&&!S.arc.prev[70];},
- run:function(){stModal('🩸 The Uchiha massacre','Screams in the Uchiha district. Itachi moves through the streets with his sword drawn.',[
-  {text:'⚔️ Face Itachi',fn:function(){stFight('🩸 Itachi Uchiha',stEnemy('Itachi Uchiha','char_itachi_uchiha','S'),'S',function(){S.rep+=15;S.arc.f.beatItachi=1;stOk('🩸 You hold Itachi off. He vanishes into the night, leaving you alive among the ruins.');},function(){S.health=clamp(S.health-40,1,100);stOk('🩸 Itachi beats you and, for reasons he never says, leaves you alive.','bad');});}},
-  {text:'🏃 Run with the children',fn:function(){S.happiness=clamp(S.happiness-15,0,100);S.rep+=5;stOk('🩸 You carry two children out of the district. You are among the few survivors.','bad');}}]);}},
-{id:'kyuubi',t:'The Nine-Tails attack',y:[62,62],p:1,
- pre:function(){return stKonoha()&&S.age>=12;},
- run:function(){var strong=S.level>=40;stModal('🦊 The Nine-Tails attack','A masked man has torn the Nine-Tails out of Kushina. The fox is smashing the village.',[
-  strong?{text:'⚔️ Hunt the masked man',fn:function(){stFight('🦊 The masked man',stEnemy('Masked man','char_obito_uchiha','S',4),'S',function(){S.arc.prev.k62=1;stSave('char_kushina_uzumaki');S.rep+=25;gainXP(800,'story');stOk('🦊 You drive the masked man off before he can finish Kushina. Minato still seals the fox, but Kushina survives.');},function(){stOk('🦊 The masked man slips through space and away.','bad');});}}:null,
-  {text:'🏠 Evacuate the civilians',fn:function(){S.rep+=8;gainXP(200,'story');stOk('🦊 You lead dozens of families to the shelters.');}},
-  {text:'🛡️ Hold the line against the fox',fn:function(){S.health=clamp(S.health-25,1,100);S.rep+=12;gainXP(350,'story');stOk('🦊 You stand with the Jōnin against the fox until the Fourth arrives.');}}]);}},
+{id:'massacre_night',t:'The night of the Uchiha',y:[70,70],p:1,pre:function(){return false;},run:function(){}}, // told by crisis-massacre.js
+{id:'kyuubi',t:'The Nine-Tails attack',y:[62,62],p:1,pre:function(){return false;},run:function(){}}, // told by crisis-kyuubi.js
 {id:'akatsuki',t:'Akatsuki comes knocking',y:[68,77],p:0.3,
  pre:function(){return S.age>=18&&S.level>=45&&(S.village==='village_none'||S.rep<15||S.trauma>=60);},
  run:function(){stModal('☁️ A red-clouded cloak','Two figures in black cloaks with red clouds find you. “Our leader wants strong people. Join Akatsuki.”',[
@@ -185,11 +179,11 @@ var ST_EV=[
   {text:'🛡️ Warn Yahiko',fn:function(){stFight('☔ Root ambush',stEnemy('Root agent',null,'B',3),'B',function(){S.arc.f.yahiko=1;S.rep+=10;stOk('☔ You break the trap. Yahiko lives, and Akatsuki stays a peace movement.');},function(){stOk('☔ The trap closes. Yahiko dies, and Nagato becomes Pain.','bad');});}},
   {text:'💰 Side with Hanzō',fn:function(){S.ryo+=8000;S.rep-=5;stOk('☔ Hanzō pays you well.','info');}},
   {text:'🚶 Stay out of it',fn:function(){stOk('☔ The rain keeps falling.','info');}}]);}},
-{id:'suna_betrayal',t:'The false Kazekage',y:[73,74],p:1,
+{id:'suna_betrayal',t:'The false Kazekage',y:[73,73],p:1,
  pre:function(){return S.village==='village_suna'&&S.age>=14&&stRk()>=2&&stAlive('char_rasa_kazekage');},
- run:function(){var strong=stRk()>=5&&S.level>=45;stModal('🏜️ The Kazekage acts strangely','The Kazekage has agreed to invade Konoha with Sound. Something about him is wrong.',[
-  strong?{text:'🔎 Search the desert for the truth',fn:function(){stFight('🏜️ Orochimaru’s agents',stEnemy('Sound Jōnin',null,'A'),'A',function(){S.arc.f.sunaNoInvasion=1;stSave('char_rasa_kazekage');S.rep+=25;stOk('🏜️ You find the real Kazekage held prisoner and free him. Suna calls off the invasion.');},function(){stOk('🏜️ You find only sand. Suna marches on Konoha.','bad');});}}:null,
-  {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ Suna marches with Sound. It ends in disaster.','info');}}]);}},
+ run:function(){var strong=stRk()>=5&&S.level>=45;stModal('🏜️ The Kazekage acts strangely','The Kazekage has made a secret agreement with the new village of Sound. He wears his veil indoors now, and he has asked twice where his own office is.',[
+  strong?{text:'🔎 Search the desert for the truth',fn:function(){stFight('🏜️ Orochimaru’s agents',stEnemy('Sound Jōnin',null,'A'),'A',function(){S.arc.f.sunaNoInvasion=1;stSave('char_rasa_kazekage');S.rep+=25;stOk('🏜️ You find the real Kazekage held prisoner and free him. Suna calls off the invasion.');},function(){stOk('🏜️ You find only sand. The plans for the finals in Konoha go ahead.','bad');});}}:null,
+  {text:'⚔️ Follow orders',fn:function(){S.rep+=4;stOk('🏜️ You say nothing. The plans for the finals in Konoha go ahead.','info');}}]);}},
 {id:'rival',t:'An Academy rival',y:[0,200],p:1,
  pre:function(){return S.age>=8&&S.age<=11&&stRk()>=1&&!S.arc.f.rival;},
  run:function(){var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);

@@ -159,7 +159,7 @@ runSuite('Suite 1: Real Pack Loading, Wiring & NO_BORUTO Filter', ({ ok, eq }) =
   eq(initRes.ok, true, 'init returns ok: true');
   eq(initRes.familyTrees, 12, '12 canon family trees indexed');
   eq(initRes.familyNodes, 77, '77 canon family nodes indexed');
-  eq(initRes.saveableDeaths, 37, '37 saveable canon death quests indexed');
+  eq(initRes.saveableDeaths, 33, '33 saveable canon death quests indexed');
   eq(initRes.borutoStripped.family, 0, '0 Boruto nodes in clean extended-family.json');
   eq(initRes.borutoStripped.saveableDeaths, 0, '0 Boruto quests in clean saveable-deaths.json');
   eq(initRes.wiredLedger, true, 'WLEDGER wired');
@@ -187,7 +187,7 @@ runSuite('Suite 1: Real Pack Loading, Wiring & NO_BORUTO Filter', ({ ok, eq }) =
   eq(poisonInit.borutoStripped.family, 2, 'NO_BORUTO stripped 2 poisoned family nodes');
   eq(poisonInit.borutoStripped.saveableDeaths, 2, 'NO_BORUTO stripped 2 poisoned saveable deaths');
   eq(poisonInit.familyNodes, 77, 'familyNodes remains 77 after Boruto strip');
-  eq(poisonInit.saveableDeaths, 37, 'saveableDeaths remains 37 after Boruto strip');
+  eq(poisonInit.saveableDeaths, 33, 'saveableDeaths remains 33 after Boruto strip');
   eq(sb.QBRIDGE.getSaveableDeath('SCD-BORUTO-01'), null, 'Boruto quest lookup returns null');
   eq(sb.QBRIDGE.NO_BORUTO.test('Momoshiki Karma Baryon'), true, 'NO_BORUTO detects Momoshiki/Karma/Baryon');
 });
@@ -523,7 +523,7 @@ runSuite('Suite 6: onQuestEvent, Reload Round-Trip & CommonJS Parity', ({ ok, eq
   const cjsKeys = Object.keys(cjsBridge).sort();
   eq(JSON.stringify(cjsKeys), JSON.stringify(browserKeys), 'CommonJS exports match browser window.QBRIDGE 1:1');
   const cjsInit = cjsBridge.init({ familyGraph: familyPack, saveableDeaths: saveablePack });
-  eq(cjsInit.saveableDeaths, 37, 'CommonJS init loads all 37 saveable deaths');
+  eq(cjsInit.saveableDeaths, 33, 'CommonJS init loads all 33 saveable deaths');
   eq(cjsInit.familyNodes, 77, 'CommonJS init loads all 77 family nodes');
 });
 

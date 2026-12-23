@@ -22,15 +22,18 @@
     meters:{defence:{n:'🛡️ Defences',v:100,good:1},civ:{n:'🏘️ People safe',v:100,good:1},fox:{n:'🦊 Fox’s strength',v:100},mask:{n:'🌀 Attacker repelled',v:0,good:1},
       kushina:{n:'❤️ Kushina’s strength',v:100,good:1,hide:function(X){return !X.alive(KU)||!X.f.out;}}},
 
+    fates:[MI,KU],news:function(line){ // a life that was not there still lives in its own history
+      var kush=S&&WLEDGER.actorStatus(KU,S,61),f=S&&S.arc&&S.arc.f;
+      return !S||!f?line:f.obitoSaved||kush&&kush.state==='dead'?null:line;},
     check:function(){
       if(S.age<6||wsDiverged()||(S.rogue&&S.rogue.active)||(S.arc&&S.arc.done&&S.arc.done.kyuubi))return null;
       var kush=WLEDGER.actorStatus(KU).available,who=bjWho('kurama',61);
       if(!kush||who.cid!==KU)return {title:'🌙 A quiet night in October',
         prevented:'🌙 The tenth of October passes without an attack. The Nine-Tails is not where a masked man was told to look for it, and Konoha never learns how close he came.',
-        apply:function(X){settleHost(who);if(X.alive(MI))stSave(MI);if(X.alive(KU))stSave(KU);facts({attack:false,minato_alive:X.alive(MI),kushina_alive:X.alive(KU)});if(X.alive(MI))keepHokage(X);}};
+        apply:function(X){settleHost(who);if(X.alive(MI))X.spare(MI,'The night of the Nine-Tails ended differently.');if(X.alive(KU))X.spare(KU,'The night of the Nine-Tails ended differently.');facts({attack:false,minato_alive:X.alive(MI),kushina_alive:X.alive(KU)});if(X.alive(MI))keepHokage(X);}};
       if(S.arc&&S.arc.f&&S.arc.f.obitoSaved)return {title:'🌙 A quiet night in October',
         prevented:'🌙 Because Obito came home from Kannabi Bridge, no masked man waits outside the birth chamber. Kushina holds her son until sunrise. Minato falls asleep in a chair with his cloak on.',
-        apply:function(X){settleHost({host:'Kushina Uzumaki',cid:KU,vil:KON});stSave(KU);if(X.alive(MI)){stSave(MI);keepHokage(X);}facts({attack:false,minato_alive:X.alive(MI),kushina_alive:true});}};
+        apply:function(X){settleHost({host:'Kushina Uzumaki',cid:KU,vil:KON});X.spare(KU,'The night of the Nine-Tails ended differently.');if(X.alive(MI)){X.spare(MI,'The night of the Nine-Tails ended differently.');keepHokage(X);}facts({attack:false,minato_alive:X.alive(MI),kushina_alive:true});}};
       return {run:1};},
 
     intro:function(X){
@@ -200,7 +203,7 @@
         T.push(lives?'❤️ Kushina lived. The doctors called it impossible, and she told them what she thought of that word.':dead.length>1?'🕯️ Kushina died beside '+(dead[0][0]===MI?'him':'the seal')+', still talking to her son.':'🕯️ Kushina did not live to see the morning. She talked to her son until the end.');}
 
       var gone={};dead.forEach(function(d){gone[d[0]]=1;});
-      [MI,KU].forEach(function(id){if(!gone[id]&&X.alive(id))stSave(id);});
+      [MI,KU].forEach(function(id){if(!gone[id]&&X.alive(id))X.spare(id,'The night of the Nine-Tails ended differently.');});
       dead.forEach(function(d){WLEDGER.recordDeath(d[0],{year:X.year,cause:d[1],source:'crisis',killer:'nine_tails',killerName:'The Nine-Tails'});if(X.bond(d[0])>=40){S.happiness=clamp(S.happiness-12,0,100);S.trauma=(S.trauma||0)+15;}});
       if(end==='vessel'){bjMakeHost('kurama','night',15);if(S.bj)S.bj.st.kurama={host:S.name,vil:KON,you:1};}else settleHost(host);
 

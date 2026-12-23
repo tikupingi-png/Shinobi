@@ -1,189 +1,362 @@
-/* Konoha Crush, Year 74. One invasion, two mutually exclusive village viewpoints. */
+/* ---------- crisis-crush.js: the Konoha Crush (Year 74) on the event engine ----------
+   One afternoon, two sides of the same wall. In Konoha it starts in the best seats of the stadium; in Suna it starts between the trees,
+   waiting for a signal nobody likes. A player only ever lives one of the two.
+   The Third's last fight belongs to him: without help he seals his old student's arms and dies of it. He lives only if somebody gets
+   through the violet barrier and beats Orochimaru back, or if Sand brings proof of the false Kazekage and withdraws in time.
+   Rasa has been dead for weeks when it begins, unless an earlier year of this life saved him. Scenes are original to Shindai. */
 (function(){
   'use strict';
-  var LEAF='village_konoha',SAND='village_suna',THIRD='char_hiruzen_sarutobi',
-      ORO='char_orochimaru',KAK='char_kakashi_hatake',BAKI='char_baki';
+  var LEAF='village_konoha',SAND='village_suna',THIRD='char_hiruzen_sarutobi',ORO='char_orochimaru',KAK='char_kakashi_hatake',GUY='char_might_guy',
+    BAKI='char_baki',RASA='char_rasa_kazekage',GA='char_gaara_kazekage',TE='char_temari_kazekage',KA='char_kankuro_kazekage',NA='char_naruto_uzumaki',
+    SI='char_shikamaru_nara',SK='char_sakura_haruno',IR='char_iruka_umino',KO='char_konohamaru_sarutobi',JI='char_jiraiya',LE='char_rock_lee',KB='char_kabuto_yakushi',SA='char_sasuke_uchiha';
+  function lf(k){return !!(S.ledger&&S.ledger.flags&&S.ledger.flags[k]);}
   function fact(k,v){WLEDGER.setFlag('crush.'+k,v);}
-  function spared(){
-    stS().prev[74]=1;
-    if(WLEDGER.actorStatus(THIRD).available&&S.saved[THIRD]==null)stSave(THIRD);
-  }
+  function saved(id){return !!(S.saved&&S.saved[id]!=null);}
+  /* why there is no invasion in this life; '' if it comes */
+  function calm(){
+    if(S.arc&&S.arc.prev&&S.arc.prev[74]||lf('crush.prevented'))return 'before';
+    if(S.arc&&S.arc.f&&S.arc.f.sunaNoInvasion||S.quests&&S.quests.flags&&S.quests.flags['suna.konoha_crush_averted'])return 'sand';
+    if(saved(RASA))return 'rasa';
+    if(!WLEDGER.actorStatus(ORO).available)return 'oro';
+    return '';}
+  function played(){var p=S.crisis&&S.crisis.past||{};return !!(p.crush||p.crush_suna);}
+  CRISIS.crushComes=function(){return !wsDiverged()&&!calm();};
   function check(){
-    if(wsDiverged()||S.rogue?.active||S.crisis?.past?.crush||S.crisis?.past?.crush_suna)return null;
-    var prior=S.arc?.prev?.[74]||S.ledger?.flags?.['crush.prevented'];
-    if(prior||!WLEDGER.actorStatus(ORO).available){
-      return {title:'The finals go ahead',prevented:prior?'Your earlier intervention holds. The signal for an attack never comes.':
-        'The architect of the invasion is unavailable. The two forces never receive a joint signal.',
-        apply:function(){fact('prevented',true);spared();}};
-    }
-    return S.age>=6&&(S.village===LEAF||stRk()>=2)?{run:1}:null;
-  }
-  function clock(t){return '14:'+String(t*5).padStart(2,'0');}
-  function fighter(X){return X.rank>=2?'':'Requires Genin rank.';}
-  function save(X,n){X.add('safe',n);X.pts(2);}
-  function contact(id,name,job){return {id:id,n:name,doing:job};}
-  function thirdOnDuty(){return kageOf(LEAF,74)?.c?.id===THIRD&&WLEDGER.actorStatus(THIRD).available;}
-  function begin(X){
-    X.f.third=thirdOnDuty()&&S.saved?.[THIRD]==null;
-    X.say(X.f.third?'A violet barrier closes around the Third Hokage.':'A barrier cuts the roof guard off from the arena.');
-  }
-  function finish(X,sand){
-    var f=X.f,t=[],rescued=f.breach||f.warning,third=f.third&&X.up(THIRD);
-    fact('prevented',false);
-    fact('homes_safe',X.m.safe);
-    fact('roof_open',!!rescued);
-    if(third&&!rescued&&X.up(ORO)&&S.saved?.[THIRD]==null){
-      WLEDGER.recordDeath(THIRD,{year:74,source:'crisis',cause:'The last seal on the arena roof'});
-      t.push('The Third Hokage dies sealing Orochimaru’s arms. The barrier falls.');
-      fact('arms_sealed',true);
-      if(X.bond(THIRD)>=40)S.happiness=clamp(S.happiness-12,0,100);
-    }else{
-      if(X.up(THIRD))spared();
-      fact('arms_sealed',false);
-      t.push(third?'The guard reaches the Third before he begins his last seal. He lives to step down.':
-        'The roof guard regroups at the stairs. The attackers leave the arena.');
-    }
-    fact('third_alive',X.alive(THIRD));
-    if(sand){
-      fact('withdrawal',!!f.recall);
-      fact('warning',!!f.warning);
-      t.push(f.warning?'The copied orders reach Konoha in time to expose the false command.':
-        f.recall?'The Sand companies return under their own banners.':'The retreat begins without a common signal.');
-      t.push(X.m.safe>=60?'The field station accounts for every squad on your list.':'There are gaps in the muster roll.');
-    }else{
-      fact('wall_held',!!f.wall);
-      fact('ward_open',!!f.ward);
-      t.push(f.wall?'The eastern wall holds. The shops below it reopen in the morning.':'The eastern market closes for repairs.');
-      t.push(X.m.safe>=60?'Everyone on the shelter list answers the roll call.':'A search party goes back to the stands.');
-      if(f.ward)t.push('The hospital keeps its doors open through the night.');
-    }
-    return {id:rescued?'breakthrough':third&&!X.alive(THIRD)?'last_seal':'withdrawal',
-      title:rescued?'The barrier opens':'After the finals',text:t};
-  }
+    if(wsDiverged()||S.rogue&&S.rogue.active||played())return null;
+    var c=calm();
+    if(c)return {title:'🏟️ The finals go ahead',prevented:{
+        before:'🏟️ The Chūnin Exam finals take place under a clear sky. A signal that was arranged a long time ago is never given, because of something you did.',
+        sand:'🏟️ The Kazekage’s box is empty at the finals; Sand has sent its regrets and a basket of cactus fruit. Between the trees outside the wall there is nobody at all.',
+        rasa:'🏟️ The real Kazekage sits in the box of honour, in a bad mood, very much alive. Nobody else is wearing his face. The finals run two hours late, and that is all.',
+        oro:'🏟️ The man who wanted this village burned is not here to give the sign. The finals run two hours late, and that is the worst that can be said of them.'}[c],
+      apply:function(X){fact('prevented',true);stS().prev[74]=1;if(X.up(THIRD)&&!saved(THIRD))X.spare(THIRD,'The invasion of Konoha never came.');}};
+    return S.age>=6&&(S.village===LEAF||S.village===SAND&&stRk()>=2)?{run:1}:null;}
+  function clock(t){var m=13*60+40+t*10;return Math.floor(m/60)+':'+('0'+m%60).slice(-2);}
+  function seat(){var k=S.rank==='kage'&&S.village===LEAF?null:kageOf(LEAF,74);return k&&k.c;}
+  function beast(X){return X.up(GA)&&bjWho('shukaku',74).host==='Gaara';}
+  function out(X,n,p){X.add('safe',n);X.pts(p==null?2:p);}
+  function kid(){return S.age<12;}
+  function first(id){return CHAR[id]?CHAR[id].name.split(' ')[0]:'';}
+  function weak(X){return X.rank<2?'Needs Genin rank or higher.':'';}
+  function news(line){return !S?line:CRISIS.crushComes()?(saved(THIRD)||WLEDGER.actorStatus(THIRD).state==='dead'?'The Chūnin Exams end in Orochimaru’s invasion of Konoha.':line):'The Chūnin Exam finals in Konoha end with applause.';}
+
+  /* what became of the people both sides share */
+  function ends(X,T){
+    var f=X.f,oro=X.up(ORO);
+    if(X.up(THIRD)){
+      if(f.breach||f.truth||!oro){f.lives=1;X.spare(THIRD,'He walked down from the roof of the arena.');
+        T.push(f.truth?'🐒 A Sand jōnin throws a piece of paper through the last gap in the violet wall. The Third reads it, and for the first time that day Orochimaru has two villages against him. He leaves his robe on the tiles. The old man comes down the stairs on his own feet, complaining about his back.':
+          '🐒 The violet barrier goes out like a lamp. The old man had already begun a set of hand signs that nobody else on the roof knew. He looks at his fingers for a while, and then he does not finish it. “I think,” says the Third, “that I should like to sit down.”');}
+      else{X.die(THIRD,'Gave his life on the roof of the arena',ORO,'Orochimaru');fact('arms_sealed',true);
+        T.push('🐒 The violet barrier falls in the evening. The Third Hokage lies on the tiles, and he is smiling a little, as if he had been told something kind. He took his old student’s arms with him. '+(f.words?'You were on the other side of the glass. He knew that somebody was there.':'Nobody was near enough to hear what he said.'));}}
+    else T.push('🐒 The violet barrier goes out in the evening. There is nobody inside it. On the tiles lie the empty robes of a Kazekage.');
+    fact('third_alive',X.alive(THIRD));if(X.alive(THIRD))fact('arms_sealed',false);
+    if(X.alive(RASA)&&!saved(RASA)&&S.rank!=='kage'){X.die(RASA,'Murdered on the desert road before the finals',ORO,'Orochimaru');f.rasa=1;
+      T.push('🏜️ Sand riders find the real Kazekage in a gully on the desert road. He has been dead for three weeks. '+(S.village===SAND?'For three weeks all of you obeyed a man who was wearing his face.':'The village that attacked yours had been following his murderer.'));}
+    else if(X.alive(RASA)&&!saved(RASA)&&S.village!==SAND){X.die(RASA,'Murdered on the desert road before the finals',ORO,'Orochimaru');T.push('🏜️ Sand riders find the real Kazekage in a gully on the desert road. He has been dead for three weeks.');}}
+  function gaaraEnd(X,T){
+    var f=X.f;if(!beast(X))return;
+    if(f.gaara==='talk')T.push('🌰 Gaara of the Sand is carried home by his brother and his sister. On the way he says “I’m sorry,” to both of them. Neither of them knows what one is supposed to answer to that.');
+    else if(f.gaara==='held')T.push('🌰 The sand in the forest stopped moving at about four o’clock. His brother and sister carried him home between them.');
+    else if(X.up(NA))T.push('🌰 In the forest a boy in orange crawled across the ground with his chin, because nothing else on him still worked, to tell another boy that he understood. It was the first time anyone had. Gaara went home.');
+    else T.push('🌰 In the forest the sand raged until it was too tired to go on. There is a clearing there now that was not on the map.');}
 
   CRISIS.register({
-    id:'crush',village:LEAF,year:74,len:9,title:'The Konoha Crush',clock:clock,check:check,
-    logStart:'White feathers drift over the Chūnin Exam finals.',honor:'Defender of the Leaf',
-    phases:[{from:0,n:'Falling feathers',x:'Spectators slump in their seats. A second signal rises beyond the wall.'},
-      {from:3,n:'The breach',x:'The hospital calls for help. The guard needs a way onto the roof.'},
-      {from:7,n:'The last seal',x:'The roof tiles are splitting. The last stretchers are coming in.'}],
-    meters:{safe:{n:'Evacuation',v:0,good:1},wall:{n:'East wall',v:85,good:1}},
-    actors:[contact(KAK,'Kakashi',X=>X.f.awake?'Covering the exits':'Breaking the sleep spell'),
-      contact(ORO,'Orochimaru',X=>X.f.breach?'Withdrawing':'Inside the barrier')],
-    intro:X=>(S.rank==='kage'?'Your guard awaits orders.':X.rank<2?'Your teacher points you toward the shelter.':'Your squad hears the eastern alarm.')+
-      ' Nine moves remain. Changing locations costs a move unless you can travel swiftly.',
-    begin:begin,
+    id:'crush',title:'🏟️ The Konoha Crush',village:LEAF,year:74,len:12,honor:'Defender of the Leaf',met:'the day of the Konoha Crush',clock:clock,check:check,news:news,
+    logStart:'🏟️ Finals day. The whole of Konoha has put on a clean shirt.',fates:[THIRD,RASA],
+    words:{open:'Find your seat',aid:'Give a hand where you stand',log:'The day so far',late:'It was settled before you got there.',
+      aidLog:function(X){return X.t<3?'You buy roasted nuts and watch the crowd instead of the fight.':'You help an old couple down the steps, and then their neighbours, and then somebody’s dog.';}},
+    phases:[{from:0,n:'The finals',x:'Forty thousand people are waiting for two boys to walk out on to the sand.'},
+      {from:3,n:'White feathers',x:'Feathers are falling out of a clear sky. All around you people are going to sleep.'},
+      {from:6,n:'The wall and the forest',x:'Something with three heads is leaning on the eastern wall. Among the trees somebody is screaming who does not sound human any more.'},
+      {from:9,n:'The violet roof',x:'It has grown quieter everywhere. Everyone is looking up at the same roof.'}],
+    meters:{safe:{n:'🏫 People in the shelters',v:15,good:1},wall:{n:'🧱 The eastern wall',v:70,good:1}},
+    intro:function(X){
+      return (S.rank==='kage'?'You are the Hokage, and today that means a chair, a cushion and a view. The Kazekage takes the seat beside yours. He is veiled up to the eyes and smells faintly of medicine.':
+        kid()?'You got a ticket for the finals! You are sitting so far up that the fighters will be as big as your thumb, and it is still the best day of your life.':
+        X.rank>=5?'You are on duty in the stadium, which means you may watch the fights as long as you do not look as if you were watching.':
+        X.rank<2?'You have saved up for this seat. It is behind a pillar.':'It is the day of the finals. '+(S.age<20?'Everybody you went to school with is here, and everybody claims to have known the finalists first.':'You have a seat, a bag of nuts and nothing to do until evening.'))+
+        '\n\nTwelve moments. Nothing is wrong yet, except for a few small things.';},
+    begin:function(X){
+      X.say(X.up(SA)?'Down on the sand Sasuke Uchiha is late. The betting stand is delighted.':'The first pair bows. The betting stand is delighted.');
+      if(lf('canon_death_hayate_gekko')||S.ledger?.savedCanon?.canon_death_hayate_gekko?.saved){X.f.tip=1;X.say('Hayate Gekkō coughs behind his hand as he passes your row. “Look at the masks,” he says. “Count them.”');}},
+    actors:[
+      {id:THIRD,n:'The Third',doing:function(X){return X.f.breach?'Sitting on the tiles, breathing':X.t<3?'In the box of honour, enjoying himself':X.f.words?'Behind the violet wall. He has seen you':'Behind the violet wall, with a student he once loved';}},
+      {id:KAK,n:'Kakashi',doing:function(X){return X.t<3?'Reading. Watching over the edge of the book':X.t<9?'In the upper rows, back to back with Guy':'Standing among sleeping people, looking up';}},
+      {id:NA,n:'Naruto',doing:function(X){return X.t<4?'Shouting advice nobody asked for':X.f.gaara?'Face down in the leaves, grinning':'Running through the forest after Gaara';}},
+      {id:GA,n:'Gaara',doing:function(X){return X.t<3?'Standing in a corridor where nobody else wants to stand':X.f.gaara?'On his brother’s back':beast(X)?'In the forest. Half of him is sand':'Carried away by his team';}},
+      {id:JI,n:'Jiraiya',doing:function(X){return X.t<6?'On a roof near the bath house, for research':'On the head of a toad, on the eastern wall';}},
+      {id:IR,n:'Iruka',doing:function(X){return X.t<3?'Keeping forty children in one row':X.m.safe>=60?'Counting the children for the third time':'Bringing his class through the streets';}},
+      {id:ORO,n:'The Kazekage',doing:function(X){return X.t<3?X.f.eyes?'Not the Kazekage':'Watching politely':X.f.breach?'Gone. He has left his robe':'Orochimaru. He is laughing';}}],
     tick:function(t,X){
-      if(t===1&&X.up(KAK)){X.add('safe',X.f.awake?20:10);X.say(X.f.awake?'Kakashi covers the exits while the ushers move people out.':'Kakashi wakes the front rows.');}
-      if(t===2||t===4||t===6){
-        if(!X.f.wall)X.add('wall',X.f.brace?-10:-30);
-        X.say(X.f.wall?'The east patrol reports a clear road.':X.m.wall?'The gate beam bends.':'The market road is blocked by rubble.');
-      }
-      if(t===5&&!X.f.ward)X.say('The waiting room is full. The porters move beds into the yard.');
-      if(t===7&&!X.f.breach)X.say('The barrier flashes white. The guard has one move left.');
-    },
-    over:()=>false,resolve:X=>finish(X,false),
+      var f=X.f;t++; // the moment that is about to begin
+      if(t===1)X.say('A boy with sand in his eyebrows walks down the corridor, and people step aside without knowing why.');
+      if(t===3){X.say('White feathers sink out of a clear sky. They are beautiful. Whole rows of people lay their heads on one another’s shoulders.','bad');
+        X.say(X.up(THIRD)?'On the roof of the box the Kazekage holds a knife to the Third Hokage’s throat. Four figures throw up a violet wall around them.':'A violet wall shoots up on the roof of the box of honour.','bad');
+        if(f.warned){X.add('safe',20);X.add('wall',10);X.say('Because of you the exits were already open.','good');}}
+      if(t===5){X.add('wall',-10);X.say('A snake as thick as a street comes over the trees in the east. It has three heads, and all of them are looking at the market.','bad');}
+      if(t===6&&X.up(JI)){X.add('wall',20);X.say('A toad the size of a temple lands on one of the heads. “Did somebody order a hero?” shouts Jiraiya. Nobody had. Everybody cheers.','good');}
+      if(t>=6&&t<11)X.add('wall',X.f.wall?2:X.up(JI)?-6:-12);
+      if(t>=4&&X.up(IR))X.add('safe',4);
+      if(t===7&&beast(X)&&!f.gaara)X.say('Above the forest stands a shape made of sand, with one round, golden, merry eye.','bad');
+      if(t===9&&beast(X)&&!f.gaara){f.gaara=X.up(NA)?'naruto':'wild';X.say(X.up(NA)?'Out of the forest comes a sound like two bells. After that the shape made of sand falls to pieces.':'The shape in the forest falls to pieces, long after there was nothing left for it to hit.','good');}
+      if(t===10&&!f.breach&&X.up(THIRD))X.say('Behind the violet wall the old man folds his hands into a sign that is in none of the schoolbooks.','bad');},
+    over:function(X){return !!X.f.breach&&X.t>=9;},
     routes:[
-      {id:'evac',i:'🏮',t:'Empty the Academy',place:'School lane',from:0,to:9,stages:[
-        {x:'The teacher has two class lists. A whole row of names appears on both.',ch:[
-          {id:'count',t:'Check the lists against the shoe racks',stat:'perception',dc:19,
-            ok:X=>{X.f.count=1;save(X,35);return 'Six pairs are still here. You find the class in the music room.';},
-            bad:X=>{save(X,10);return 'The racks are mixed up. You lead the first group out by hand.';}},
-          {id:'pairs',t:'Pair each student with a neighbor',ok:X=>{save(X,25);return 'The line moves slowly. Each pair calls out as it passes.';}}]},
-        {x:X=>X.m.wall?'The market road is open. A porter offers you a shortcut.':'The market road is buried. The porter turns toward the canal.',ch:[
-          {id:'market',t:'Take the signed route',why:X=>X.m.wall?'':'The east wall fell.',ok:X=>{save(X,30);return 'The crossing guard waves your line into the shelter.';}},
-          {id:'canal',t:'Follow the canal',ok:X=>{save(X,X.f.count?40:20);return X.f.count?'Your corrected list gets everyone through the checkpoint.':'The guard stops each group to check its names.';}}]}
-      ]},
-      {id:'arena',i:'🪶',t:'Break the sleep spell',place:'Exam stands',from:0,to:4,why:fighter,stages:[
-        {x:'A feather passes straight through a railing. The whole west stand has gone quiet.',ch:[
-          {id:'release',t:'Disrupt the illusion row by row',stat:'genjutsu',dc:30,
-            ok:X=>{X.f.awake=1;save(X,35);return 'Three ushers wake. One points out a weak corner of the roof barrier.';},
-            bad:X=>{X.wound(5);return 'Your vision swims. A sharp whistle brings you back.';}},
-          {id:'ushers',t:'Locate the ushers by chakra',why:X=>X.skill('sense')?'':'Needs sensory ability.',
-            ok:X=>{X.f.awake=1;save(X,30);return 'You pick out the ushers and wake them. One has seen the barrier form.';}},
-          {id:'shield',t:'Cover the nearest section',ok:X=>{save(X,20);return 'You pull the awning over the seats before the glass comes down.';}}]},
-        {x:'A Sound shinobi blocks the stairs. A service hatch opens beneath the seats.',ch:[
-          {id:'stand',t:'Win back the stairs',fight:{name:'Sound shinobi',tier:'B',lv:32,title:'The west stair'},
-            ok:X=>{save(X,30);if(X.up(KAK))X.relate(KAK,{respect:5},'You held the west stair.');return 'The stairs clear. The last spectators leave in pairs.';},
-            bad:X=>{X.wound(12);return 'You fall back under the benches. The stairs are lost.';}},
-          {id:'hatch',t:'Crawl through with the spectators',ok:X=>{save(X,15);return 'One by one they squeeze through the gap.';}}]}
-      ]},
-      {id:'walls',i:'🛡️',t:'Hold the eastern wall',place:'East gate',from:0,to:7,why:fighter,stages:[
-        {x:'The hinges split under a summoned snake. A squad waits for a signal on the other side.',ch:[
-          {id:'brace',t:'Brace the hinge with earth',why:X=>X.skill('earth')?'':'Requires Earth Style.',
-            ok:X=>{X.f.brace=1;X.add('wall',15);X.pts(2);return 'Stone closes around the hinge. The beam stops moving.';}},
-          {id:'signal',t:'Call the reserve squad',why:X=>X.rank>=3?'':'Requires Chūnin command.',
-            ok:X=>{X.f.brace=1;X.pts(2);return 'The reserve squad takes the strain. No one is left to escort the carts.';}},
-          {id:'cart',t:'Jam a cart under the beam',stat:'strength',dc:30,ok:X=>{X.f.brace=1;X.pts(2);return 'The wheels buckle. The cart holds.';},bad:X=>{X.add('wall',-15);return 'The cart slides into the ditch.';}}]},
-        {x:'The gate captain offers you the bell rope. One pull closes the gate. Two bring the carts inside first.',ch:[
-          {id:'close',t:'Close it now',ok:X=>{X.f.wall=1;X.pts(3);X.add('wall',25);return 'The bar drops. The carts turn toward the long road.';}},
-          {id:'both',t:'Wait for the carts',stat:'speed',dc:39,ok:X=>{X.f.wall=1;save(X,25);X.add('wall',15);return 'The last wheel clears the gate as you drop the bar.';},bad:X=>{save(X,15);X.add('wall',-35);return 'The carts get through. The bar misses its socket.';}}]}
-      ]},
-      {id:'hospital',i:'🩹',t:'Open a second ward',place:'Hospital',from:2,to:9,stages:[
-        {x:'The treatment room has beds but no staff. The courtyard has staff but no cover.',ch:[
-          {id:'clinic',t:'Take a treatment shift',why:X=>X.skill('medic')||X.post('med_head')?'':'Needs medical training.',
-            ok:X=>{X.f.ward=1;save(X,35);return 'A nurse takes your place outside. The first beds fill.';}},
-          {id:'tent',t:'Pitch a canopy in the yard',stat:'stamina',dc:22,ok:X=>{X.f.ward=1;save(X,20);return 'The porters anchor the cloth to two carts.';},
-            bad:X=>{save(X,10);return 'The wind tears the canopy. You clear a corridor instead.';}}]},
-        {x:X=>X.f.ward?'The extra ward can spare two runners.':'There is one runner left at the desk.',ch:[
-          {id:'guard',t:'Send supplies to the roof guard',why:X=>X.f.ward&&!X.f.breach&&X.t<6?'':'Needs an open ward and time to reach the roof.',
-            ok:X=>{X.f.kit=1;X.pts(2);return 'A runner brings the guard enough chakra pills for another attempt.';}},
-          {id:'beds',t:'Organize a stretcher line',ok:X=>{save(X,X.f.ward?30:15);return 'An orderly writes each destination on a strip of cloth.';}}]}
-      ]},
-      {id:'roof',i:'🔥',t:'Reach the roof guard',place:'Arena roof',from:1,to:9,
-        why:X=>!X.up(ORO)?'The attacker is no longer here.':(X.rank>=5&&S.level>=55||S.rank==='kage')?'':'Requires Jōnin rank and level 55 or the Hokage seat.',
-        stages:[
-          {x:X=>X.f.third&&X.up(THIRD)?'The Third signals for the guard to stand back. Four points of violet light pin the barrier in place.':'The roof guard is cut off. A narrow seam flickers above the tiles.',ch:[
-            {id:'seam',t:'Open the seam with a sealing formula',why:X=>X.skill('seal')||X.f.awake?'':'Requires sealing knowledge or an usher’s report.',
-              ok:X=>{X.f.open=1;X.pts(3);return 'One corner lifts. The guards wedge their blades beneath it.';}},
-            {id:'force',t:'Force an opening',stat:'ninjutsu',dc:54,ok:X=>{X.f.open=1;X.pts(3);return 'The tiles lift in a narrow strip. You step through.';},
-              bad:X=>{X.wound(15);return 'The barrier throws you back. The guard checks its supplies.';}}]},
-          {x:X=>X.f.open?'Orochimaru turns as the first guard steps through.':'The seam shuts. The captain asks for another approach.',ch:[
-            {id:'duel',t:'Drive Orochimaru back',why:X=>X.f.open||X.f.kit?'':'Bring supplies from the hospital or open the seam.',
-              fight:{name:'Orochimaru',cid:ORO,tier:'S',lv:72,title:'The violet barrier'},
-              ok:X=>{X.f.breach=1;X.pts(7);if(X.f.third&&X.up(THIRD))X.relate(THIRD,{trust:12,respect:10},'You broke the siege on the arena roof.');return 'The guards rush through. Orochimaru retreats across the ridge.';},
-              bad:X=>{X.wound(25);return 'The guards haul you clear. The barrier closes behind you.';}},
-            {id:'rope',t:'Lower a rope for the stranded guards',ok:X=>{save(X,15);return 'Two guards slide down to the gallery. The barrier still stands.';}}]}
-      ]}
-    ]
+      {id:'stands',i:'🥜',t:'Take your seat and look around',place:'The upper rows',from:0,to:3,stages:[
+        {who:function(X){return X.up(KAK)?KAK:X.up(GUY)?GUY:null;},x:function(X){return X.up(KAK)?'The man in the next seat is holding a small orange book in front of his only visible eye. '+(X.knows(KAK)||X.kin(KAK)?'“You’re blocking the sun,” says Kakashi, and moves over.':'“That seat’s taken,” he says. He looks at you. “By you, I suppose.”')+(X.up(GUY)?' On his other side a man in green is already crying, and nothing has happened yet. “YOUTH!” he explains to you.':''):
+            'The seat next to you is empty. In front of you somebody is explaining the rules to his grandmother, and all of them are wrong.';},ch:[
+          {id:'bet',free:1,t:'“Who’s going to win?”',ok:function(X){X.relate(KAK,{friendship:4});return X.up(KAK)?'“The one who’s awake at the end,” says Kakashi, and turns a page. It strikes you later as an odd thing to have said.':'“The tall one,” says the grandmother. There is no tall one.';}},
+          {id:'book',free:1,t:'“You’re holding it upside down.”',hide:function(X){return !X.up(KAK);},ok:function(X){X.relate(KAK,{friendship:7,respect:4},'You noticed his book was upside down.');return 'He turns it round without any hurry. “Two of the guards on the east stairs are new,” he says to the page. “I can’t remember being told.”';}},
+          {id:'nuts',free:1,t:'Offer the row your bag of nuts',ok:function(X){X.relate(GUY,{friendship:5});return 'It goes from hand to hand and comes back with two nuts in it and one toffee. You will remember later that the row was full, and that every single person in it was happy.';}}]},
+        {who:function(X){return X.up(KB)?['char_kabuto_yakushi','An ANBU with a fox mask']:null;},x:function(X){return (X.f.tip?'Look at the masks, Hayate said. ':'')+'On the stairs stands an ANBU in a mask. He is standing perfectly. His sandals are wrong.\n\nHe notices you noticing. “Enjoying the fights?” he asks pleasantly.';},ch:[
+          {id:'pass',t:'“What’s the word for the evening watch?”',stat:'intelligence',dc:36,why:weak,ok:function(X){X.f.warned=1;X.pts(5);return '“They didn’t give me one,” he says after a moment. He sounds pleased, like a teacher. Then there is only the staircase. You run to the nearest officer and say it, and he goes white and has the exits unlocked, quietly, one after the other.';},bad:function(X){X.pts(1);return '“Dango,” he says at once. It is even correct. It is the word from last week, but that occurs to you only when the feathers are already falling.';}},
+          {id:'count',t:'Count the masks in the stadium',stat:'perception',dc:function(X){return X.f.tip?26:40;},ok:function(X){X.f.warned=1;X.pts(5);return 'There ought to be eight. There are eleven. You tell '+(X.up(KAK)?'Kakashi, who shuts his book. You have a feeling that this does not happen often.':'the officer at the gate, who counts them himself and gets eleven too.')+' When nobody is looking, the exits are unlocked.';},bad:function(X){return 'Eight. Or nine. The crowd stands up to cheer, and you have to start again from the beginning.';}},
+          {id:'child',t:'“Why are your shoes like that?”',hide:function(){return !kid();},ok:function(X){X.f.warned=1;X.pts(3);return 'You are a child, and you say it very loudly. Three rows turn round. A chūnin turns round too, and looks at the shoes, and stops smiling. The man in the mask bends down to you. “Clever,” he says. Then he is gone, and grown-ups start to run about.';}},
+          {id:'leave',t:'It is probably nothing',ok:function(){return 'Down on the sand the referee raises his arm. Everybody shouts. You shout too.';}}]}]},
+
+      {id:'gaara',i:'🌵',t:'Follow the boy with the gourd',place:'The corridor under the stands',from:0,to:3,
+        why:function(X){return !X.up(GA)?'Nobody is standing there.':'';},stages:[
+        {who:[GA,'Gaara'],x:function(X){return 'The boy from Sand is standing in the dark, where the corridor turns. He is twelve, perhaps. There are black rings round his eyes. Two grown men came down this corridor a moment ago; now there is some sand on the floor, and it is moving back to him.\n\n“Do you exist?” he asks you. He really wants to know.';},ch:[
+          {id:'yes',free:1,t:'“Most days.”',ok:function(X){X.f.met=1;X.relate(GA,{respect:6},'You answered his question in the corridor.');return '“I exist when I kill someone,” says Gaara. “Then I can feel it.” He considers you, not at all unfriendly. “How do you do it?”';}},
+          {id:'ask',free:1,t:'“When did you last sleep?”',ok:function(X){X.f.met=1;X.relate(GA,{friendship:4,trust:4},'You asked him when he had last slept.');return 'Something in the gourd scratches. “He eats me if I do,” says Gaara. Nobody has ever asked him that. You can tell, because he answered.';}},
+          {id:'back',free:1,t:'Take one step back',ok:function(X){X.f.met=1;return '“Yes,” says Gaara. “That’s what they do.”';}}]},
+        {who:[GA,'Gaara'],x:'Up above, forty thousand people are shouting a name, and it is not his. The sand has reached the tips of your sandals.',ch:[
+          {id:'name',t:'“People. I’ve got a few who’d notice if I was gone.”',ok:function(X){X.f.word=1;X.pts(3);X.relate(GA,{friendship:6,trust:6},'You told him about the people who would notice.');return 'He turns it over as if it were a coin from another country. “How many does one need?” he asks. Before you can answer, his sister calls from the stairs. She calls him the way you call a dog that has bitten.';}},
+          {id:'sit',t:'Stay there until they call his name',stat:'willpower',dc:32,ok:function(X){X.f.word=1;X.pts(3);X.relate(GA,{trust:10,respect:8},'You stayed when everyone else stepped aside.');return 'You lean against the opposite wall. Neither of you says a word. After a while the sand goes back into the gourd with a sound like somebody putting away the cutlery.';},bad:function(X){X.wound(6);return 'You last almost a minute. Then the sand has you by the ankle, and you hear yourself shout. He lets go. He looks as if he had expected more, for once.';}},
+          {id:'go',t:'Go back up to your seat',ok:function(){return 'You can feel him looking at the place where you were.';}}]}]},
+
+      {id:'box',i:'👘',t:'Go up to the box of honour',place:'The box above the arena',from:0,to:3,
+        why:function(X){return !X.up(THIRD)?'The box is closed.':X.rank>=5||S.anbu||X.bond(THIRD)>=30||X.kin(THIRD)?'':'The guards let only officers up here, and friends of the Third.';},stages:[
+        {who:THIRD,x:function(X){return 'The Third Hokage has pushed his hat back and is eating a rice cracker. '+(S.rank==='kage'?'He has come as your guest, and he likes the seat much better than the chair.':X.knows(THIRD)||X.kin(THIRD)?'“There you are,” he says. “Tell me who I ought to cheer for. I’m not allowed to have an opinion.”':'“Another guard?” he says. “Sit down, you’re making the place look untidy. What’s your name?” He has never met you, and he repeats the name so that he will not forget it.')+'\n\nThe Kazekage turns his veiled head. “How fortunate you are, Lord Third,” he says, “in the young.”';},ch:[
+          {id:'teach',free:1,t:'“Which of your students was the best?”',ok:function(X){X.f.stud=1;X.relate(THIRD,{trust:5});return 'He laughs, and then he does not. “The cleverest one,” he says, “was a boy who found a white snake’s skin beside his parents’ grave. He asked me what it meant. I told him something pretty.” He looks at his cracker. “I ought to have gone on asking him what he meant.” Beside him the Kazekage has stopped moving.';}},
+          {id:'tired',free:1,t:'“You look tired, Lord Third.”',ok:function(X){X.relate(THIRD,{friendship:6});return '“I’m sixty-eight. I’ve been tired since I was forty.” He points down with his pipe. “Look at them, though. Every year I think: this is the last lot I’ll have to learn by name. And every year there they are.”';}},
+          {id:'sand',free:1,t:'“Was it a hard journey, Lord Kazekage?”',ok:function(X){X.f.sand=1;return '“Dusty,” says the Kazekage. His eyes crease politely. They are golden, and the pupils are a little too long. There is not one grain of sand on his robe.';}}]},
+        {who:[ORO,'The Kazekage'],x:'“Tell me,” says the Kazekage softly, “do you never wish, Lord Third, that you had chosen a younger man for the job? Five years ago, say?” The guard behind him has not blinked since you came in.',ch:[
+          {id:'eyes',t:'Look at his eyes. Say quietly: “Lord Third. That isn’t him.”',stat:'perception',dc:function(X){return X.f.sand||X.f.stud?40:52;},ok:function(X){X.f.eyes=1;X.f.warned=1;X.pts(7);X.relate(THIRD,{trust:15,respect:10},'You told him who was sitting next to him.');return 'The old man goes on smiling. He puts down the cracker. “I know,” he says, just as quietly. “I’ve known since he sat down. A teacher does.” Under the table he pushes something into your hand: a slip of paper with a formula, still warm. “In case I should be stubborn,” says the Third. “Now go and wake people up.”';},bad:function(X){X.pts(1);return '“Isn’t who, child?” says the Kazekage pleasantly. The Third looks from one to the other. Then, down on the sand, something explodes, and everybody claps.';}},
+          {id:'stay',t:'“He’s doing fine. Isn’t he?”',ok:function(X){X.pts(1);X.relate(THIRD,{friendship:6},'You stood up for him in the box of honour.');return '“You see?” says the Third to his guest. “They will keep on being kind. It’s a great nuisance. One can’t retire.”';}},
+          {id:'guard',t:'Offer the frozen guard a cup of water',stat:'intelligence',dc:34,ok:function(X){X.f.warned=1;X.pts(4);return 'He does not take it. You tilt the cup. The water runs over his glove, and the glove is empty. You walk out of the box without running. On the stairs you run.';},bad:function(){return 'He takes the cup, drinks it, and thanks you. You are nearly convinced.';}}]}]},
+
+      {id:'feather',i:'🪶',t:'Wake the people in your row',place:'The sleeping stands',from:3,to:7,stages:[
+        {who:function(X){return X.up(SK)?SK:null;},x:function(X){return 'Your head weighs as much as the whole stadium. You bite your lip and taste blood, and the feathers turn back into nothing.\n\nAll round you people are asleep with their mouths open. '+(X.up(SK)?'A girl with pink hair is crawling between the seats. “Release,” she whispers, and presses two fingers to a man’s neck. '+(X.knows(SK)?'“Good, it’s you,” says Sakura. “I’ve done nine. There are about forty thousand.”':'She sees you and nearly screams. “You’re awake! Oh, thank goodness. I’m Sakura. I’ve done nine. There are about forty thousand.”'):'It is so quiet that you can hear somebody snoring.');},ch:[
+          {id:'rel',t:'“Show me how you do it.”',stat:'genjutsu',dc:22,ok:function(X){out(X,18,3);X.relate(SK,{friendship:8},'You woke the stands together.');return 'It is like turning a key in somebody else’s door. The first one you wake says, “I wasn’t asleep.” They all say it. By the fourth row it has become funny, in a terrible way.';},bad:function(X){out(X,8,1);return 'You press, you concentrate, and the man starts to snore louder. In the end you pinch him. That works too.';}},
+          {id:'drum',t:'Take the drum from the bandstand',stat:'strength',dc:24,ok:function(X){out(X,20,3);return 'It is made for victories. You hit it until your arms go numb, and row by row heads come up, and people ask who has won.';},bad:function(X){out(X,8,1);X.wound(4);return 'The skin splits at the third blow. But three blows were enough for the rows in front, and they wake the next ones.';}},
+          {id:'sleep',t:'Leave them asleep. Carry the smallest first',ok:function(X){out(X,14,2);return 'It is easier with nobody screaming. You lay eleven children in the cellar in a row, under one flag. One of them says “Goal,” quite clearly, without waking up.';}}]},
+        {who:function(X){return X.up(GUY)?GUY:X.up(KAK)?KAK:null;},x:function(X){return 'Shinobi with a musical note on their foreheads come over the top row. '+(X.up(GUY)?'“DON’T LOOK BACK!” roars Guy happily, and one of them flies over your head. “THE STAIRS ARE YOURS! '+(kid()?'LITTLE ONE':'COMRADE')+'!”':'Somebody keeps them off you. You never see who.')+(X.f.warned?' The exits are wide open.':' The exit is locked from outside.');},ch:[
+          {id:'stairs',t:'Lead everybody down the stairs',why:function(X){return X.f.warned?'':'The exits are locked';},ok:function(X){out(X,25,4);return 'Four hundred people in single file, holding on to each other’s belts. An old lady insists on bringing her cushion. It is a good cushion. You let her.';}},
+          {id:'fight',t:'Hold the top row',fight:{name:'Oto shinobi',tier:'B',adj:0,lv:28,title:'🪶 The top row'},why:weak,ok:function(X){out(X,18,5);X.relate(GUY,{respect:8},'You held the top row next to him.');return 'You stand there until nobody else comes over the edge. Your knees go on shaking for a while. Your hands do not, and you decide to be proud of that.';},bad:function(X){out(X,8,2);X.wound(15);return 'You are down before you know what hit you. Somebody steps over you and stands there, and does not move until you are up again.';}},
+          {id:'wall',t:'Through the toilet window',stat:'speed',dc:24,ok:function(X){out(X,18,3);return 'It is not the way that songs are written about. You push sixty people through it, one at a time, and the last one is a judge.';},bad:function(X){out(X,8,1);return 'The third man gets stuck. It takes a whole moment and a bar of soap.';}}]}]},
+
+      {id:'kids',i:'🏫',t:'Get the Academy children into the mountain',place:'The road to the shelter',from:3,to:9,stages:[
+        {who:function(X){return X.up(IR)?IR:null;},x:function(X){return (X.up(IR)?'Iruka has forty children on a rope, like laundry. '+(kid()?'“There you are!” He ties you on at the end. “You’re big. You’re my last man. Nobody gets lost behind you. Understood?”':X.knows(IR)?'“I’ve got forty,” says Iruka. “I had forty-one.”':'“You! Whoever you are!” shouts the teacher. “I’ve got forty. I had forty-one!”'):'Forty children are standing on the road in a row, holding on to a rope. At the front there is nobody.')+(X.up(KO)?'\n\nThe forty-first is sitting on a wall in a scarf that is far too long. “I’m not going in a hole,” says Konohamaru. “My grandpa’s fighting up there.”':'\n\nThe smallest one has sat down in the road and says that she lives here now.');},ch:[
+          {id:'job',t:'“Your grandpa’s got the roof. Who’s got this lot?”',hide:function(X){return !X.up(KO);},ok:function(X){out(X,22,3);X.f.kono=1;X.relate(KO,{friendship:12,trust:8},'You gave him a job on the day of the invasion.');return 'He looks at the forty. He winds the scarf round his neck once more. “ALL RIGHT, YOU BABIES,” says Konohamaru, who is '+(X.year-68)+', “FOLLOW ME.” They do. Even the ones who are older than he is.';}},
+          {id:'carry',t:'Put the child under your arm',stat:'strength',dc:18,ok:function(X){out(X,18,2);return 'You are kicked in the ribs the whole way up the hill. It is astonishing how much breath a person that size has.';},bad:function(X){out(X,8,1);X.wound(3);return 'You are bitten. It is a good, honest bite. By the time you have stopped swearing, '+(X.up(IR)?'Iruka has made a game of it, and all forty-one are hopping.':'the others have picked the child up themselves.');}},
+          {id:'song',t:'Start the marching song. The rude one',ok:function(X){out(X,18,2);X.relate(IR,{friendship:4});return (X.up(IR)?'Iruka’s face does several things. Then he joins in.':'They know all the words. You had hoped that they would not.')+' You go through the middle of an invasion with forty-one voices singing about a farmer’s bottom.';}}]},
+        {who:function(X){return X.up(IR)?IR:null;},x:function(X){return 'The steel door in the mountain is a hundred steps away. Between you and it stands a Sand genin. He has a kunai and it is trembling. He is about as old as the oldest one on the rope.\n\n“I’m supposed to stop you,” he says.';},ch:[
+          {id:'talk',t:'“What’s your name?”',stat:'willpower',dc:26,ok:function(X){out(X,25,5);X.f.sandboy=1;return '“Shiro.” “Shiro, they’re six. They need the toilet.” He looks at the rope. He looks at the smallest one, who does need it. “I didn’t see you,” he says, and turns to face a tree, and stands like that until the door has closed.';},bad:function(X){out(X,12,2);X.wound(5);return '“I’m not allowed to say,” he says, and throws. He misses by a good metre. You will never know if he meant to.';}},
+          {id:'fight',t:'Knock the kunai out of his hand',stat:'taijutsu',dc:24,why:weak,ok:function(X){out(X,20,3);return 'It takes one second. He sits down in the road and starts to cry with relief. You put him in the shelter too. Nobody has told you that you mustn’t.';},bad:function(X){out(X,12,2);X.wound(8);return 'He is quicker than he looks. You have a cut on the arm, and he has your bag, and forty-one children have run past both of you.';}},
+          {id:'back',t:'Go the long way, through the bakery',ok:function(X){out(X,15,2);return 'Through the shop, over the counter and out by the oven door. The baker hands every child a roll without a word, as if it were part of the drill.';}}]}]},
+
+      {id:'gate',i:'🐍',t:'Run to the eastern wall',place:'The eastern wall',from:4,to:10,stages:[
+        {who:function(X){return X.t>=6&&X.up(JI)?JI:null;},x:function(X){return 'The snake has laid one of its heads on the market hall and is looking in at the window. The wall is bending like a fence. '+(X.t>=6&&X.up(JI)?'On another head stands a toad, and on the toad a man with white hair is standing on one leg.\n\n“You there!” Jiraiya bellows. “Do you want to be useful or do you want an autograph?”':'The chūnin on the wall have thrown everything that they had. One of them is throwing his lunch.');},ch:[
+          {id:'eye',t:'“The left one can’t see past the tower!”',stat:'perception',dc:30,ok:function(X){X.add('wall',25);X.pts(5);X.relate(JI,{respect:8},'You found the blind side of the three-headed snake.');return (X.t>=6&&X.up(JI)?'“HA!” shouts Jiraiya, and forty tons of toad arrive from exactly there.':'The whole company runs to the blind side and pulls. The head goes down like a felled tree.')+' The market hall is still standing. It has a dent now that tourists will pay to see.';},bad:function(X){X.add('wall',-5);X.wound(8);return 'It can see past the tower very well. You land in a fish stall. This probably saves your life.';}},
+          {id:'earth',t:'Raise the ground in front of it',why:function(X){return X.skill('earth')?'':'Needs an earth technique';},ok:function(X){X.f.wall=1;X.add('wall',30);X.pts(6);return 'You push your hands into the earth, and the street gets up. It is not pretty. It does not need to be pretty. The snake lays its chin on it, looks puzzled, and stays outside.';}},
+          {id:'fight',t:'Hold the breach against the men who follow it',why:weak,fight:{name:'Sand and Sound vanguard',tier:'A',adj:-2,lv:36,title:'🐍 The breach'},ok:function(X){X.f.wall=1;X.add('wall',20);X.pts(6);return 'Three times they come through the gap, and three times they go out again. After the third there is a pause. From the other side somebody calls: “How many of you are there?” “All of us,” you shout. There are five of you.';},bad:function(X){X.add('wall',-10);X.wound(18);X.pts(1);return 'You hold it for as long as it takes to clear the houses behind you. Then somebody drags you backwards by the collar, and the gap is theirs.';}},
+          {id:'line',t:'Join the chain with the sandbags',ok:function(X){X.add('wall',12);X.pts(2);return 'Next to you stands a cook, and next to him the man who owes him money. Bag after bag. It is the least heroic thing you can imagine, and it holds.';}}]},
+        {x:function(X){return 'The snake has burst into smoke. In the dust people sit where they had been standing. '+(X.m.wall>=50?'The wall is holding.':'Where the wall was, one can see right out to the forest.')+' A Sand jōnin lies under a beam. He is looking at you, and does not ask.';},ch:[
+          {id:'lift',t:'Lift the beam',ok:function(X){X.f.mercy=1;out(X,8,4);return 'It takes four of you, and one is wearing his headband. “Why?” he asks, when he can. “Ask me tomorrow,” you say. You both sit there for a time and look at the dent in the market hall.';}},
+          {id:'mend',t:'Close the gap before evening',stat:'stamina',dc:28,ok:function(X){X.f.wall=1;X.add('wall',25);X.pts(3);return 'Carts, doors, the counter of the fish stall. Someone has painted CLOSED on it. When the next ones come out of the forest, they read it, and they actually stop.';},bad:function(X){X.add('wall',8);X.pts(1);return 'It falls over twice. The third time it leans on something, and nobody dares to touch it again.';}},
+          {id:'home',t:'Look for people in the cellars',ok:function(X){out(X,16,3);return 'You knock on the ground and listen. In the ninth cellar somebody knocks back: long, short, long. It is the grocer, his wife, and a goose that he had told her he had sold.';}}]}]},
+
+      {id:'forest',i:'🍃',t:'Go after the boy in the forest',place:'The forest east of the wall',from:4,to:9,
+        why:function(X){return !beast(X)?'Nobody has run that way.':X.f.gaara?'It is quiet in the forest.':X.rank<2?'They would not let you out of the gate.':'';},stages:[
+        {who:function(X){return X.up(SI)?SI:X.up(NA)?NA:null;},x:function(X){return (X.up(SI)?'On the forest path a boy with a ponytail is lying on his back, looking at the clouds. Around him nine Sound shinobi stand perfectly still, because their shadows belong to him.\n\n“'+(X.knows(SI)?'You':'Whoever you are')+'. Good,” says Shikamaru through his teeth. “I’ve got about a minute left. '+(X.up(NA)?'Naruto’s up ahead. He’s got no plan. He’s never got a plan.”':'Somebody has to go after that thing up ahead.”'):'The path is easy to follow. It is as wide as a house, and there are no trees on it any more.');},ch:[
+          {id:'nine',t:'Take the nine off his hands',stat:'taijutsu',dc:34,hide:function(X){return !X.up(SI);},ok:function(X){X.pts(5);X.f.shika=1;X.relate(SI,{friendship:8,respect:10},'You came when his shadow was running out.');return 'It is not very sporting; they cannot move. “Troublesome,” says Shikamaru when it is over, and shuts his eyes. “I had already picked a cloud to die under. It was a good one, too.”';},bad:function(X){X.wound(10);X.pts(2);X.relate(SI,{friendship:5});return 'His shadow gives out while you are at number six. You finish the last three together, badly, with sticks. “We don’t tell anybody about the sticks,” says Shikamaru.';}},
+          {id:'fast',t:'Go straight on',ok:function(X){X.f.fast=1;return X.up(SI)?'“Of course,” he sighs. “Go on, then. I’ll do the boring part.”':'You climb over trunks that were trees this morning.';}}]},
+        {who:function(X){return X.up(TE)?[TE,'Temari']:X.up(KA)?[KA,'Kankurō']:null;},when:function(X){return X.up(TE)||X.up(KA);},x:function(X){return X.up(TE)?'A girl with a giant fan is standing across the path. She is perhaps two years older than she ought to be for this. Her hands are bleeding from holding the fan so tightly.\n\n“Don’t go any further,” says Temari. It takes you a moment to understand that she is not threatening you. “He doesn’t know who anyone is when he’s like that. He doesn’t know me.”':'A boy with paint on his face is standing across the path. There is a crack in his puppet. “You don’t want to go in there,” says Kankurō. “Believe me. I live with him.”';},ch:[
+          {id:'bro',free:1,t:'“He’s your brother?”',ok:function(X){X.f.sib=1;X.relate(TE,{trust:5});return '“He’s our weapon,” she says, very fast, like something learned by heart. Then she hears it. “Yes,” she says. “He’s my little brother.”';}},
+          {id:'help',free:1,t:'“Then help me stop him.”',ok:function(X){X.f.sib=1;X.relate(TE,{respect:6});return '“You can’t stop him. You can only be somewhere else.” But she is looking past you to where the trees are breaking. She shuts the fan. “If he falls asleep, it’s over for everyone,” she says. “Whatever you do, keep him awake.”';}},
+          {id:'fight',t:'Go through her',fight:{name:'Temari',cid:TE,tier:'B',adj:2,lv:30,title:'🍃 The girl with the fan'},hide:function(X){return !X.up(TE);},ok:function(X){X.pts(3);X.relate(TE,{respect:10,rivalry:10},'You beat her on the forest path.');return 'She goes down on one knee. “Fine,” she says, out of breath. “Then go and die, if you’re so good at it.” As you pass her, she says more quietly: “Don’t hurt him.”';},bad:function(X){X.wound(12);X.relate(TE,{rivalry:10});return 'The wind picks you up and sets you down in another part of the forest. It is a surprisingly nice part. It takes you a long time to get back.';}}]},
+        {who:[GA,'Gaara'],x:function(X){return 'One half of him is still a boy. The other half is an arm as big as a house, made of sand, with a grin on it. '+(X.up(NA)?'In front of him, on his hands and knees, is '+(X.knows(NA)?'Naruto':'a boy in orange')+'. He gets up. He is knocked down. He gets up.':'There is nobody else left standing here.')+'\n\n“'+(X.f.met?'You existed,” says Gaara with half a mouth. “In the corridor.':'Who are you?” screams Gaara with half a mouth.')+'”';},ch:[
+          {id:'word',t:'“You asked how many people one needs. It’s one. Your sister’s bleeding back there because of you.”',why:function(X){return X.f.word&&X.f.sib?'':'You would have to know him, and her';},stat:'willpower',dc:40,ok:function(X){X.f.gaara='talk';X.pts(9);X.relate(GA,{friendship:20,trust:25},'You told him that one person is enough.');X.relate(TE,{trust:12},'You brought her brother back.');X.relate(NA,{friendship:10,respect:8},'You stood with him in the forest.');
+            return 'The arm stops above your head. Sand trickles into your collar. “She’s bleeding?” says the half that is a boy.'+(X.up(NA)?'\n\n“I know what it’s like!” yells Naruto from the ground. His voice cracks. “It hurts, right? Being on your own!”':'')+'\n\nIt does not end like a battle. It ends as if someone had finally put down something heavy. Gaara lies on his back among the splinters. He is crying, and he touches his face, to find out what it is.';},bad:function(X){X.f.gaara='held';X.pts(5);X.wound(20);X.relate(GA,{trust:10});return '“One,” says Gaara, and the sand says something else, and it is the sand that has the arm. You wake much later. '+(X.up(NA)?'The boy in orange has done the rest, with his head, by the look of it.':'He has fallen over from exhaustion.')+' But Gaara is looking at you. He is still thinking about it.';}},
+          {id:'with',t:'Get up next to Naruto',hide:function(X){return !X.up(NA);},fight:{name:'Gaara, half transformed',cid:GA,tier:'A',adj:2,lv:44,title:'🍃 The sand with one golden eye'},ok:function(X){X.f.gaara='held';X.pts(8);X.relate(NA,{friendship:18,trust:15},'You got up next to him in the forest.');X.relate(GA,{respect:12},'You and Naruto stood up to him together.');return '“You take the left!” shouts Naruto. “Which one’s the left?” “I DON’T KNOW EITHER!” It is the worst plan that you have ever been part of. At the end three of you are lying in one crater, looking at the same bit of sky. “Same,” says Naruto to Gaara, out of nowhere. “I’m the same.” And Gaara turns his head.';},bad:function(X){X.f.gaara='naruto';X.pts(3);X.wound(22);X.relate(NA,{friendship:10});return 'You go down in the second minute. The last thing you see is an orange back in front of you, with its arms spread out. When you wake up, he is telling you all about it. He tells you all about it four times.';}},
+          {id:'alone',t:'Stop him',hide:function(X){return X.up(NA);},fight:{name:'Gaara, half transformed',cid:GA,tier:'A',adj:4,lv:48,title:'🍃 The sand with one golden eye'},ok:function(X){X.f.gaara='held';X.pts(9);X.relate(GA,{respect:15},'You stopped him in the forest.');return 'You keep him awake. You do nothing else, you only keep him awake, until the thing in him gives up. He looks smaller afterwards. “Why am I still here?” asks Gaara. “Because I’m tired,” you say, and he seems to find that a good answer.';},bad:function(X){X.f.gaara='wild';X.pts(2);X.wound(25);return 'You remember the arm. After that you remember the river, because you are lying in it.';}},
+          {id:'watch',t:'Stay behind the tree. This one is not yours',ok:function(X){X.f.gaara=X.up(NA)?'naruto':'wild';X.pts(1);return X.up(NA)?'You see a boy who cannot use his arms any more crawl towards another boy on his chin. You do not hear all of it. You hear, “…because they saved me from being alone.” You find that you have to wipe your face.':'You stay until it is over. It is a long time.';}}]}]},
+
+      {id:'hospital',i:'🩹',t:'Hold the hospital',place:'Konoha Hospital',from:3,to:10,stages:[
+        {who:function(X){return X.up(LE)?LE:null;},x:function(X){return (X.up(LE)?'In the corridor a boy in green pyjamas stands on one crutch, with his arm in plaster and his fist raised. In front of him is a whole ward of people who cannot walk.\n\n“'+(X.knows(LE)?'Good day!':'Good day! I am Rock Lee!')+'” he says. He is as white as the wall. “I’m guarding this door! I would be grateful for some company!”':'There is one nurse in the corridor. She has a broom, and she looks as though she knew how to use it.');},ch:[
+          {id:'side',free:1,t:'“I’ll take the side with the good leg.”',ok:function(X){X.f.lee=1;X.relate(LE,{friendship:10,respect:6},'You guarded the hospital door with him.');return X.up(LE)?'He thinks it over with great seriousness. “That is the correct tactical decision!” says Lee, and hops one step to the right.':'“Then I’ll take the side with the broom,” says the nurse.';}},
+          {id:'sit',free:1,t:'“You ought to be lying down.”',ok:function(X){X.f.lee=1;X.relate(LE,{friendship:5,trust:5});return X.up(LE)?'“They say I may never be a ninja again,” says Lee cheerfully. His chin is trembling. “So it would be a pity to miss the last day of it.”':'“So should everyone in here,” says the nurse. “They are.”';}}]},
+        {who:function(X){return X.up(LE)?LE:null;},x:'Glass breaks at the far end. Three men with musical notes on their foreheads look into the ward. They count the beds and smile at each other.',ch:[
+          {id:'fight',t:'“You’ve got the wrong floor.”',why:weak,fight:{name:'Oto shinobi',tier:'B',adj:0,lv:28,title:'🩹 The long corridor'},ok:function(X){X.f.ward=1;out(X,24,6);X.relate(LE,{respect:12},'You held the corridor together.');return X.up(LE)?'Two of them are yours. The third is hit by a crutch, thrown with perfect form. Lee falls over directly afterwards. From forty beds comes applause.':'Two of them are yours. The third has not reckoned with the nurse.';},bad:function(X){out(X,10,2);X.wound(14);return 'You go down. Then you hear the sound of forty bedpans being picked up. People who cannot walk can still throw.';}},
+          {id:'fever',t:'Cough. “Mind the red spots. They only started this morning.”',stat:'intelligence',dc:26,ok:function(X){X.f.ward=1;out(X,24,5);return 'You scratch your neck. '+(X.up(LE)?'Lee cannot lie, so he shuts his eyes and goes stiff as a board, which is far more convincing.':'The nurse draws a sheet over somebody’s face, slowly.')+' The three men leave by the window that they came through. One of them is scratching already.';},bad:function(X){out(X,10,2);X.wound(8);return '“Show me,” says the biggest one. You have one mosquito bite, and it does not convince him. But the time was enough: the beds behind you are empty.';}},
+          {id:'heal',t:'Send the others out, and treat whoever cannot be moved',why:function(X){return X.skill('medic')||X.post('med_head')?'':'Needs a healing technique';},ok:function(X){X.f.ward=1;out(X,30,6);return 'You don’t look up. You have your hands in the middle of something, and you say, “One moment, please,” in the voice that every medic learns. And they really do wait. By the time they notice, there are eleven ANBU standing behind them.';}},
+          {id:'beds',t:'Push the beds against the door',ok:function(X){out(X,14,2);return 'They hammer on it for a time. Then they go and look for a hospital that is less trouble.';}}]}]},
+
+      {id:'roof',i:'🟪',t:'Reach the violet roof',place:'The roof of the arena',from:4,to:12,
+        why:function(X){return !X.up(ORO)?'There is nobody up there any more.':X.rank<3?'Needs Chūnin rank or higher.':'';},stages:[
+        {who:function(X){return X.up(THIRD)?THIRD:null;},x:function(X){return 'Four figures stand at the four corners, and between them burns a wall of violet light. An ANBU touched it. He is lying at your feet.\n\n'+(X.up(THIRD)?'Inside, the Third has thrown off his robe. Under it is old black armour. Opposite him stands a young man with a white face, holding the old man’s own dead teachers in front of him like puppets. The First. The Second. They are apologising to him while they fight.':'Inside a white-faced man in a Kazekage’s robe walks up and down. He seems to be disappointed. “He isn’t coming?” he asks.');},ch:[
+          {id:'slip',t:'Lay the Third’s paper against the light',hide:function(X){return !X.f.eyes;},ok:function(X){X.f.open=1;X.pts(5);return 'It burns up in your hand, and in the wall there is a hole the size of a door. Through it comes the smell of smoke and an old man’s voice: “Oh, for goodness’ sake. I had hoped you’d be slower.”';}},
+          {id:'seal',t:'Find the seam where two of the four meet',why:function(X){return X.skill('seal')?'':'Needs a sealing technique';},stat:'chakra_control',dc:44,ok:function(X){X.f.open=1;X.pts(5);return 'The two on the left hate each other. You can feel it in the pattern: there is a finger’s breadth between their chakras. You get your hand into it, and then your shoulder.';},bad:function(X){X.wound(12);X.pts(1);return 'You have found the seam. It has found you, too. When you can see again, your sleeve is on fire.';}},
+          {id:'force',t:'Break one of the four corners',why:function(X){return X.rank<5?'Needs Jōnin rank':'';},stat:'ninjutsu',dc:56,ok:function(X){X.f.open=1;X.pts(6);return 'They have a second wall inside, for themselves. You go through that one as well. The fat one loses his footing for a heartbeat, and the light on this side flickers and goes out.';},bad:function(X){X.wound(18);X.pts(1);return '“Did you hear something?” says the girl at the corner. “No,” says the fat one. “Just dirt.”';}},
+          {id:'anbu',t:'Pull the ANBU out of the light',hide:function(X){return X.up(THIRD);},ok:function(X){out(X,6,3);return 'His mask has melted on one side. Under it is a very young face. “Did we stop them?” he asks. “They’re stuck in there,” you say. It is true, if you look at it that way.';}},
+          {id:'see',t:'Stand where he can see you',hide:function(X){return !X.up(THIRD);},ok:function(X){X.f.words=1;X.pts(2);X.relate(THIRD,{trust:10},'You stood at the violet wall so that he could see you.');return 'You cannot help him. You go right up to the glass and stand there. He looks over, between two breaths. He lifts his chin a little, the way he does in the Academy yard on the first day of term, at the ones who are frightened.';}}]},
+        {who:function(X){return X.up(THIRD)?THIRD:[ORO,'Orochimaru'];},x:function(X){return X.f.open?X.up(THIRD)?'You are inside. It is hot, and very quiet. “Go back,” says the Third, without taking his eyes off Orochimaru. “This one is mine. I let him go once, over a wall, because I couldn’t bring myself to do it.”\n\n“And you still can’t,” says Orochimaru. “Dear old teacher.”':'You are inside. Orochimaru looks at you as if you had been delivered to the wrong address.':
+            X.up(THIRD)?'You are outside, and he is inside. Through the light one hears everything as if under water. “Do you know what the real beauty of this village is?” the old man is saying. “It isn’t jutsu.”':'The wall is as smooth as glass. Behind it somebody laughs.';},ch:[
+          {id:'duel',t:'“Then we’ll do it together.”',why:function(X){return X.f.open?X.rank<5&&S.level<50?'Needs Jōnin rank or level 50':'':'You are on the wrong side of the wall';},fight:{name:'Orochimaru',cid:ORO,tier:'S',adj:0,lv:72,title:'🟪 The violet roof'},ok:function(X){X.f.breach=1;X.pts(12);X.relate(THIRD,{friendship:15,trust:25,respect:20},'You came through the barrier and stood beside him.');return X.up(THIRD)?'There is a moment when Orochimaru has to choose which of you to look at, and he looks at the old man. He always has. It is enough. The monkey king’s staff has him by one arm, and you have him by the other, and he screams, and sheds his skin, and is gone over the edge with his four children behind him.':'He has come here for someone else, and he is angry about it, and that makes him careless. In the end he sheds his skin like a coat and leaves it in your hands.';},bad:function(X){X.wound(28);X.pts(4);X.f.words=1;return 'The sword goes past your heart by the width of a finger, because a staff has struck it aside. Then you are picked up by the collar, and somebody throws you out through the hole in the wall. “I said mine,” says the Third. He sounds just like a teacher.';}},
+          {id:'last',t:'“What do I tell Konohamaru?”',hide:function(X){return !X.up(THIRD)||!X.alive(KO);},ok:function(X){X.f.words=1;X.f.kwords=1;X.pts(4);X.relate(THIRD,{trust:15},'You asked him what to tell his grandson.');return 'For the first time he really turns his head. “That wherever the leaves are dancing, the fire is still burning,” says the Third. “No. He’s '+(X.year-68)+'. Tell him that his grandfather said he was annoying, and that it was the best part of every day.”';}},
+          {id:'names',t:'Shout to the others below: “He’s still standing!”',ok:function(X){out(X,10,3);X.add('wall',10);X.f.words=1;return 'It goes from roof to roof. “He’s still standing.” On the eastern wall a man who had sat down gets up again. You don’t know if it helps the old man. It helps everybody else.';}}]}]}
+    ],
+    resolve:function(X){
+      var f=X.f,T=[];fact('prevented',false);fact('homes_safe',X.m.safe);fact('wall_held',X.m.wall>=40);fact('ward_open',!!f.ward);fact('roof_open',!!f.breach);
+      if(!f.gaara&&beast(X))f.gaara=X.up(NA)?'naruto':'wild';
+      ends(X,T);
+      T.push(X.m.wall>=40?'🧱 The eastern wall is still standing. In the dent in the market hall somebody has already hung a lamp.':'🧱 The eastern wall is gone for the length of three streets. That night people from the western quarter come over with ladders and soup, without having been asked.');
+      T.push(X.m.safe>=70?'🏫 In the mountain Iruka counts his class a fourth time. Everybody is there. He goes round a corner for a moment, to be alone.':X.m.safe>=40?'🏫 By midnight most families have found each other. At some doors a light is left burning.':'🏫 All night people walk through the streets calling names.');
+      gaaraEnd(X,T);
+      if(f.ward)T.push('🩹 The hospital never closed its door for one minute.'+(f.lee&&X.up(LE)?' Rock Lee is given a second crutch, and tells everyone what became of the first.':''));
+      if(X.up(BAKI))T.push('🏜️ Three days later Sand surrenders. Its envoys have the same black rings under their eyes as you do.');
+      fact('gaara_friend',f.gaara==='talk'||X.bond(GA)>=20);fact('kono',!!f.kono);fact('kwords',!!f.kwords);fact('played_leaf',true);
+      return {id:f.lives&&f.breach?'breakthrough':!X.alive(THIRD)?'last_seal':'withdrawal',title:f.lives&&f.breach?'🟪 The barrier breaks':!X.alive(THIRD)?'🍂 The day the Third fell':'🏟️ An empty box of honour',text:T};}
   });
 
-  // Sand has its own chain of command. No hostile action is selected for the player.
+  /* ---- the other side of the wall ---- */
+  function sandKage(){return S.rank==='kage';}
   CRISIS.register({
-    id:'crush_suna',village:SAND,year:74,len:6,title:'Orders in the dust',clock:clock,check:check,
-    logStart:'The Sand relay receives contradictory orders from the finals.',
-    phases:[{from:0,n:'A broken seal',x:'Two orders carry the Kazekage’s seal. Only one has a dispatch number.'},
-      {from:3,n:'The return road',x:'The runners need a rally point before the pass closes.'}],
-    actors:[contact(BAKI,'Baki',X=>X.f.recall?'Counting the returning squads':'Checking the orders')],
-    meters:{safe:{n:'Squads accounted for',v:0,good:1}},
-    intro:X=>S.rank==='kage'?'Someone has issued an order in your name. Your runners await a correction.':
-      'Your duty is to the Sand. You can trace the order, recall your squads or help the wounded.',
-    begin:begin,tick:function(t,X){
-      if(t===2&&X.up(BAKI)){X.add('safe',15);X.say('Baki brings the scouts back from the pass.');}
-      if(t===4)X.say(X.f.recall?'The rally flags rise.':'The companies scatter along the road.');
-    },over:()=>false,resolve:X=>finish(X,true),
+    id:'crush_suna',title:'🏜️ The signal in the trees',village:SAND,tells:LEAF,year:74,len:10,honor:'The one who asked why',met:'the day of the signal',clock:clock,check:check,news:news,
+    logStart:'🏜️ You are lying in a wood outside Konoha with a hundred others, waiting for a sign.',fates:[THIRD,RASA],
+    words:{open:'Wait for the sign',aid:'Stay with your squad',log:'The day so far',late:'It was settled before you got there.',aidLog:'You keep your squad together and in cover. Nobody thanks you for it. All of them are still there, though.'},
+    phases:[{from:0,n:'Between the trees',x:'A hundred Sand shinobi are lying in wet leaves. Hardly any of them have ever seen so many trees.'},
+      {from:3,n:'The sign',x:'White feathers are falling over the stadium. That is the sign.'},
+      {from:6,n:'The wrong side of the wall',x:'It is not going as you were told it would. Among the trees something is roaring, and everyone from Sand knows what it is.'},
+      {from:8,n:'The road home',x:'It is two days to the desert. Someone has to say that you are going.'}],
+    meters:{safe:{n:'🏜️ Sand shinobi accounted for',v:25,good:1},doubt:{n:'❓ Doubt about the order',v:0,good:1}},
+    intro:function(X){return (sandKage()?'You are the Kazekage. At this moment you are also sitting in the box of honour in Konoha, wearing a veil. You are lying on your stomach in the wet leaves, and you are looking at yourself through a spyglass.\n\nSomebody has your robe, your seal and your voice, and a hundred of your people are waiting for his sign.':
+      'The order came with the Kazekage’s own seal: at the sign, over the wall. Konoha is an ally. Nobody has explained that part.\n\nYour village is poor, its best contracts go to the Leaf, and there are good people here who believe that it has to be done. You are '+(S.age<18?'too young to be asked, but old enough to be here.':'not sure that you are one of them.'))+'\n\nTen moments.';},
+    begin:function(X){X.say('Somebody passes round a water bottle. In a wood full of streams everyone still takes only one mouthful.');},
+    actors:[
+      {id:BAKI,n:'Baki',doing:function(X){return X.f.recall?'At the edge of the wood, counting heads':X.t<3?'Checking the order for the fifth time':X.f.proof?'Holding a piece of paper as if it burned':'At the wall, keeping his face still';}},
+      {id:TE,n:'Temari',doing:function(X){return X.t<3?'In the stands, next to her brothers':X.f.home?'Walking beside Gaara':'Running after Gaara';}},
+      {id:KA,n:'Kankurō',doing:function(X){return X.t<3?'Has just given up his match':X.f.home?'Carrying Gaara':'In the forest, buying time';}},
+      {id:GA,n:'Gaara',doing:function(X){return X.t<3?'On the sand':X.f.home?'Asleep. For the first time, and nothing is happening':beast(X)&&X.t>=5?'Half of him is sand':'Wounded, in the forest';}},
+      {id:ORO,n:'The Kazekage',doing:function(X){return X.t<3?'In the box of honour, veiled':X.t<9?'On the roof. It has never been the Kazekage':'Gone';}}],
+    tick:function(t,X){
+      var f=X.f;t++; // the moment that is about to begin
+      if(t===2&&X.up(KA))X.say('From the stadium comes whistling. Kankurō has given up his match without fighting. That was part of the plan as well.');
+      if(t===3){X.say('White feathers. A hundred people get up out of the leaves. For one breath nobody takes the first step.','bad');}
+      if(t===4&&!f.recall)X.say('Over the wall. The first person you see is a woman with a shopping basket.','bad');
+      if(t===6&&!f.recall){X.add('safe',-8);X.say('A toad as big as a temple lands on the snake. Nobody had said anything about a toad.','bad');}
+      if(t===7&&beast(X)&&!f.home)X.say('In the forest stands a shape made of sand. The old ones among you drop everything and run. They were there the last time.','bad');
+      if(t===8&&X.up(BAKI)&&!f.recall){f.late=1;X.add('safe',12);X.say('Baki looks at the roof for a long time. “That isn’t how he fights,” he says. He gives the order to withdraw. It comes late.');}},
+    over:function(){return false;},
     routes:[
-      {id:'relay',i:'📜',t:'Check the dispatch',place:'Relay post',from:0,to:4,stages:[
-        {x:'The clerk recognizes the signature. The paper comes from a different supply chest.',ch:[
-          {id:'ink',t:'Compare the seal to the register',stat:'intelligence',dc:36,
-            ok:X=>{X.f.proof=1;X.pts(3);return 'The stamp covers an older signature. You keep the carbon copy.';},
-            bad:X=>{return 'The copy is too faint. The clerk refuses to certify it.';}},
-          {id:'return',t:'Send a runner to check on your scouts',ok:X=>{save(X,30);return 'Three scouts return along the riverbed.';}}]},
-        {x:'The last courier has room for a single message.',ch:[
-          {id:'warn',t:'Warn the Leaf guard about the false orders',why:X=>X.f.proof?'':'Requires verified orders.',
-            stat:'speed',dc:40,ok:X=>{X.f.warning=1;X.pts(5);return 'The courier reaches the roof guard with the counterseal.';},
-            bad:X=>{return 'The message reaches the outer gate too late.';}},
-          {id:'recall',t:'Redirect Sand squads to the pass',ok:X=>{X.f.recall=1;save(X,35);if(X.up(BAKI))X.relate(BAKI,{trust:5},'You sent the scouts a safe route home.');return 'The courier takes the recall flags to the pass.';}}]}
-      ]},
-      {id:'station',i:'🩹',t:'Staff the field station',place:'Sand camp',from:0,to:6,stages:[
-        {x:'A medic needs a clear tent. The quartermaster has filled it with supply crates.',ch:[
-          {id:'clear',t:'Move the crates yourself',ok:X=>{save(X,25);return 'The first group settles under the canvas.';}},
-          {id:'command',t:'Reassign the supply detail',why:X=>X.rank>=3?'':'Requires Chūnin rank.',ok:X=>{save(X,40);return 'The detail clears the tent and marks the path with flags.';}}]},
-        {x:'An exhausted scout reports a second group on the ridge.',ch:[
-          {id:'guide',t:'Guide them down',stat:'stamina',dc:28,ok:X=>{save(X,35);return 'Every scout makes it down the ridge.';},
-            bad:X=>{save(X,10);X.wound(5);return 'The path crumbles. You bring the nearest pair back.';}},
-          {id:'signals',t:'Signal from camp',ok:X=>{save(X,20);return 'Two signal lamps answer from the ridge.';}}]}
-      ]}
-    ]
+      {id:'orders',i:'📜',t:'Talk to Baki',place:'The edge of the wood',from:0,to:3,why:function(X){return X.up(BAKI)?'':'Baki is not here.';},stages:[
+        {who:BAKI,x:function(X){return 'Baki kneels behind a tree trunk with the order on his knee. Half his face is covered by cloth, and the other half gives nothing away. '+(sandKage()?'He looks up at you. He looks at the stadium. He looks at you again, and he has gone grey. “There are two of you,” he says.':X.knows(BAKI)?'“You ought to be with your squad,” he says. He does not send you back.':'“Name?” he says. You tell him. He knows every file in this wood, yours too. “Your first time over a wall,” he says.');},ch:[
+          {id:'why',free:1,t:'“They’re our allies.”',ok:function(X){X.add('doubt',15);X.relate(BAKI,{respect:4});return '“Our allies’ lord sends his money to the Leaf, and our children eat every second day.” He says it like a man who has practised. “That’s the reason I was given.” The word given stays lying there between you.';}},
+          {id:'who',free:1,t:'“Did you hear it from him? In person?”',ok:function(X){X.f.asked=1;X.add('doubt',20);return '“In writing.” Baki folds the paper along the old crease. “He hasn’t received anyone for three weeks. A cough. He wears the veil indoors.”';}},
+          {id:'kids',free:1,t:'“And Gaara? He’s twelve.”',ok:function(X){X.add('doubt',10);X.relate(BAKI,{trust:4});return '“I trained him,” says Baki. “I taught the three of them to hold chopsticks properly.” After that he does not say anything for a time. “The plan has a line about him. It doesn’t say what happens to him afterwards.”';}}]},
+        {who:BAKI,x:'“If you have something to say,” says Baki, “say it before the feathers.”',ch:[
+          {id:'face',t:'“I’m the Kazekage. I never gave that order.”',hide:function(){return !sandKage();},ok:function(X){X.f.proof=1;X.add('doubt',60);X.pts(5);return 'You tell him what you said to him on the day his brother was buried. Nobody else was there. Baki gets down on one knee in the wet leaves, and when he gets up again, he is a different and much more dangerous man.';}},
+          {id:'seal',t:'Ask to see the seal',stat:'perception',dc:36,hide:function(){return sandKage();},ok:function(X){X.f.odd=1;X.add('doubt',25);X.pts(3);return 'Every one of the Kazekage’s seals has gold dust in the wax. It is a habit of his; he cannot help it. This wax is only yellow. Baki rubs it between two fingers for a long time. “A bad batch,” he says. He does not believe it.';},bad:function(X){X.add('doubt',5);return 'It looks like a seal. You have only ever seen it from below, nailed to a door.';}},
+          {id:'obey',t:'“I’ll bring my squad home. That’s what I have to say.”',ok:function(X){X.add('safe',20);X.pts(2);X.relate(BAKI,{trust:8},'You promised to bring your squad home.');return '“That,” says Baki, “is the first sensible order I’ve heard this month.” He shows you the stream that leads round the wall, in case you should need it.';}}]}]},
+
+      {id:'stands',i:'🪭',t:'Slip into the stands with the siblings',place:'The stadium',from:0,to:3,why:function(X){return X.up(TE)?'':'They are not there.';},stages:[
+        {who:[TE,'Temari'],x:function(X){return 'Temari has kept a place free for you with her fan. '+(X.knows(TE)||X.kin(TE)?'“You look awful,” she says fondly.':'“You’re from the wood,” she says under her breath. “Sit. Look as if you were having fun.”')+' Up in the box the Kazekage bends down politely to the Third Hokage.\n\n“He asked me yesterday how Gaara was sleeping,” says Temari. She is not looking at you. “Father. He asked.”';},ch:[
+          {id:'never',free:1,t:'“And he never asks.”',ok:function(X){X.f.odd=1;X.add('doubt',25);X.relate(TE,{trust:8},'She told you about her father, and you understood.');return '“Gaara doesn’t sleep. If he sleeps, people die. My father knows that better than anybody, because he’s the one who did it to him.” She has turned pale under the freckles of dust. “So who was that?”';}},
+          {id:'nice',free:1,t:'“Perhaps he’s worried.”',ok:function(X){X.add('doubt',10);X.relate(TE,{friendship:4});return 'She laughs, one short breath through her nose. “You’ve never had dinner at our house.”';}},
+          {id:'kan',free:1,t:'“What does Kankurō say?”',ok:function(X){X.add('doubt',10);X.relate(KA,{friendship:4});return '“That he’d rather have a father who asks, even if it isn’t ours,” says Temari. “Then he made a joke. He always makes a joke.”';}}]},
+        {who:[TE,'Temari'],x:'Down on the sand somebody is calling Gaara’s name. The ball of sand in the middle of the arena has a crack in it. Out of it comes a scream that you have only heard once before, at home, at night, through a wall.',ch:[
+          {id:'stay',t:'“When it starts, stay with your brother. Not with the plan.”',ok:function(X){X.f.sib=1;X.add('doubt',10);X.pts(4);X.relate(TE,{trust:12},'You told her to stay with her brother, not with the plan.');return 'It has never been put to her as a choice before. She takes hold of her fan. “I’m scared of him,” she says. “I know,” you say. “Do it anyway.”';}},
+          {id:'look',t:'Look at the Kazekage while he screams',stat:'perception',dc:30,ok:function(X){X.f.odd=1;X.add('doubt',25);X.pts(3);return 'Every person from Sand in this stadium has flinched. The Kazekage is leaning forward. He looks like someone who has ordered a dish and sees it coming.';},bad:function(X){X.add('doubt',5);return 'The veil gives nothing away. That is what it is for.';}}]}]},
+
+      {id:'hawk',i:'🪶',t:'See to the hawk that nobody has opened',place:'The relay post',from:1,to:6,stages:[
+        {x:function(X){return 'At the relay post sits a messenger hawk from home. It has been sitting there since dawn. The clerk has his orders: nothing is opened until it is over.\n\n“It’s got a black ribbon,” he says unhappily. “I don’t like black ribbons.”';},ch:[
+          {id:'open',t:'“Then don’t look.” Open it',ok:function(X){X.f.proof=1;X.add('doubt',50);X.pts(5);return sandKage()?'Your own riders write: “We have found your escort in a gully on the desert road. All dead, three weeks. You are not among them. Where are you?”':'It is from the desert patrol, four lines in a shaking hand. “We have found the Kazekage and his escort in a gully on the road. They have been dead for three weeks. If Lord Rasa is in Konoha, then that is not Lord Rasa.”';}},
+          {id:'ask',t:'“Who gave that order? In which words?”',stat:'intelligence',dc:26,ok:function(X){X.f.proof=1;X.add('doubt',50);X.pts(5);return '“A man from Sound,” says the clerk, and hears himself say it. He cuts the ribbon himself. He reads it. He gives it to you without a word, and then he is sick behind the hut. The Kazekage has been dead for three weeks.';},bad:function(X){X.add('doubt',10);return '“In the usual ones,” says the clerk, and puts his hand on the cage. But he has begun to think. You can come back.';}},
+          {id:'water',t:'Give the bird some water',ok:function(X){X.add('doubt',5);X.pts(1);return 'It drinks for a long time. “Nobody thought of that,” says the clerk. He unties the ribbon so that it can stretch its leg. He leaves the letter on the table and goes for a walk.';}}]},
+        {when:function(X){return !X.f.proof;},x:'The letter is lying on the table. The clerk is looking very hard at a tree.',ch:[
+          {id:'read',t:'Read it',ok:function(X){X.f.proof=1;X.add('doubt',50);X.pts(4);return 'Four lines. The Kazekage and his whole escort lie in a gully on the desert road. They have been dead for three weeks. You read it again, because it has to be wrong, and it isn’t. For three weeks all of you have been obeying his murderer.';}}]}]},
+
+      {id:'recall',i:'🏳️',t:'Stop it',place:'The edge of the wood',from:1,to:8,why:function(X){return X.f.proof?'':'Without proof nobody will disobey the Kazekage’s seal.';},stages:[
+        {who:function(X){return X.up(BAKI)?BAKI:null;},x:function(X){return (X.up(BAKI)?'You put the letter into Baki’s hand. He reads it. Nothing in his face moves. Only the paper is shaking.\n\n“I sent them,” he says. “I read the order aloud and I sent them.”':'You hold the letter up in front of three squad leaders. They read it with their heads together. “And who’s in charge now?” one of them asks. They all look at you.');},ch:[
+          {id:'now',t:'“Then call them back. Now. You can hate yourself on the way home.”',stat:'willpower',dc:function(X){return X.m.doubt>=50?24:42;},ok:function(X){X.f.recall=1;X.add('safe',35);X.pts(8);X.relate(BAKI,{trust:18,respect:12},'You put the truth in his hand and he called them back.');return 'He puts two fingers in his mouth. It is the whistle that every child in Sand learns for a sandstorm: drop everything, come home. All along the wall people lift their heads.';},bad:function(X){X.add('safe',10);X.pts(3);X.f.half=1;return 'Half of them come. The others have friends on the far side of the wall and will not leave without them. You cannot even be angry with them.';}},
+          {id:'gate',t:'“I’ll go up on the wall and say it myself.”',stat:'speed',dc:34,ok:function(X){X.f.recall=1;X.add('safe',30);X.pts(8);return 'You stand on the wall of a strange village with your arms stretched out, a target for two armies, and shout that the Kazekage is dead. It becomes quiet in a circle around you. The circle grows.';},bad:function(X){X.wound(15);X.add('safe',15);X.pts(3);X.f.half=1;return 'You get out “The Kazekage is—” before something hits you in the shoulder. But a few of them have heard, and the sentence is easy to finish.';}}]},
+        {who:function(X){return X.up(BAKI)?BAKI:null;},when:function(X){return X.f.recall&&X.t<9;},x:'“One thing is still missing,” says Baki. Above the arena burns a violet wall, and inside it an old man is fighting your enemy. “They think that’s us up there.”',ch:[
+          {id:'warn',t:'Take the letter to the roof',stat:'speed',dc:44,ok:function(X){X.f.truth=1;X.pts(10);X.relate(THIRD,{respect:15,trust:10},'You ran through a battle to bring him the truth.');return 'You run through the middle of it with your hands up and your headband in your teeth. On the roof stands a ring of ANBU. “Read it!” you shout. “READ it!” The one with the dog mask reads it. He looks at you. Then he makes room for you at the front.';},bad:function(X){X.wound(15);X.pts(3);X.f.told=1;return 'You get as far as the stairs. Two ANBU hold you to the ground while a third reads it. He reads it twice. “Let that one go,” he says. But up above the light has already gone out.';}},
+          {id:'white',t:'Hang a white cloth from the wall, and leave',ok:function(X){X.add('safe',15);X.pts(3);X.f.told=1;return 'It is a bedsheet. Somebody writes on it: NOT OUR KAZEKAGE. As an apology for an invasion it is not much. A Leaf chūnin reads it, lowers his arm, and lets the last eleven of you climb over.';}}]}]},
+
+      {id:'street',i:'🧺',t:'Go over the wall with your squad',place:'A street in Konoha',from:3,to:7,why:function(X){return X.f.recall?'Your people are turning back.':'';},stages:[
+        {x:'Behind the wall there is a street. It has flowerpots. In the middle of it stands a woman with a shopping basket, and in front of her a boy of about nine who has a wooden sword and is holding it the wrong way round.\n\nYour squad looks at you.',ch:[
+          {id:'pass',t:'“There’s nobody here. Next street.”',ok:function(X){X.f.kind=1;X.add('safe',15);X.pts(4);return 'Nobody says anything. As you go past, the youngest of you reaches out and turns the wooden sword round in the boy’s hand, so that the edge is at the front.';}},
+          {id:'cellar',t:'“Get into the cellar. Bar the door. Not everyone here is me.”',ok:function(X){X.f.kind=1;X.pts(4);return 'The woman does not move until you have picked up a tomato that rolled out of her basket and put it back. It is a strange war. Later, when Sound comes down the same street, the door is barred.';}},
+          {id:'order',t:'Follow the order. Take the street',ok:function(X){X.f.hard=1;S.trauma=(S.trauma||0)+6;X.add('safe',5);X.pts(1);return 'You take the street. It takes four minutes. Nobody resists, except for the boy. In the evening you will still have the mark of a wooden sword on your shin, and you will not show it to anybody.';}}]},
+        {x:'At the corner Leaf chūnin are standing behind an overturned cart. There are six of them and seven of you. One of them is crying and fighting at the same time.',ch:[
+          {id:'fight',t:'Break through to your cut-off scouts',fight:{name:'Leaf barricade',tier:'B',adj:0,lv:28,title:'🧺 The overturned cart'},ok:function(X){X.add('safe',25);X.pts(5);return 'You get your three scouts out from behind it. No one is dead on either side. It is pure luck, and everybody present knows that.';},bad:function(X){X.add('safe',5);X.wound(16);X.pts(1);return 'They hold the cart. You would have held it too. Your scouts come out by the roofs in the end, and one of them is carrying another.';}},
+          {id:'lay',t:'Lay your weapon down. “We just want our three.”',stat:'willpower',dc:32,ok:function(X){X.f.kind=1;X.add('safe',25);X.pts(6);return 'It is very quiet. Then somebody pushes the cart half a metre to one side. Your three come out, blinking. “Yours snores,” says one of the Leaf chūnin. It is the first time today that anyone has said something normal.';},bad:function(X){X.add('safe',10);X.wound(8);X.pts(2);return 'A stone hits you on the forehead. You leave the weapon where it is. After the second stone somebody says, “Stop it, Kō,” and they let your three go.';}}]}]},
+
+      {id:'forest',i:'🌵',t:'Go after Gaara',place:'The forest',from:4,to:9,why:function(X){return X.up(GA)?'':'Gaara is not there.';},stages:[
+        {who:function(X){return X.up(KA)?[KA,'Kankurō']:X.up(TE)?[TE,'Temari']:[GA,'Gaara'];},x:function(X){return (X.up(KA)?'Kankurō sits against a tree. His puppet is lying in pieces around him, and he is sorting them by size. '+(X.up(TE)?'Temari is standing next to him with her back to the noise.':'')+'\n\n“You going in there?” he asks. “It’s all right if you aren’t. We aren’t.”':'You follow the trail of broken trees.');},ch:[
+          {id:'three',t:'“Then we’ll go together. He’s your brother.”',stat:'willpower',dc:function(X){return X.f.sib?20:36;},ok:function(X){X.f.fam=1;X.pts(4);X.relate(KA,{trust:10,friendship:8},'You talked him into going after his brother.');X.relate(TE,{trust:8});return '“He’s going to kill us,” says Kankurō and gets up. “I want it written down that I said so.” Temari is already walking. She has been waiting for somebody to say it.';},bad:function(X){X.pts(1);return '“You weren’t there when he was six,” says Kankurō. He goes on sorting. So you go on your own.';}},
+          {id:'alone',t:'Go on alone',ok:function(X){X.pts(1);return 'The trees are lying about like spilled matches. After a while you realise that you are walking on sand.';}}]},
+        {who:[GA,'Gaara'],x:function(X){return beast(X)&&X.t<8?'The thing has his face on one side. '+(X.up(NA)?'In front of it a boy in orange is getting up, for the eleventh or twelfth time.':'Around it everything is flat.')+' “DON’T COME NEAR ME,” screams Gaara, in his own voice, with everything that he has.':'It is over. '+(X.up(NA)?'Two boys are lying in one crater. The one in orange is asleep. ':'')+'Gaara is lying on his back with his eyes open. He is so tired that nothing about him is dangerous any more. “Stay away,” he whispers. You can hear that he means: I don’t know how to do this.';},ch:[
+          {id:'sibs',t:'Let the other two go first',hide:function(X){return !X.f.fam;},ok:function(X){X.f.home=1;X.f.love=1;X.add('safe',20);X.pts(8);X.relate(GA,{friendship:12,trust:15},'You came for him, with his family.');X.relate(TE,{friendship:12,trust:15},'You went into the forest with them.');X.relate(KA,{friendship:12,trust:15});return 'Temari kneels down in the splinters. She has not touched him since he was a baby. She does not know where one puts one’s hands. In the end she wipes the sand off his forehead with her sleeve, as if he had been eating cake. “We’re going home,” she says. Kankurō turns round and squats down. “Get on, then,” he says roughly. “Before I think about it.”';}},
+          {id:'carry',t:'Pick him up',stat:'willpower',dc:30,ok:function(X){X.f.home=1;X.add('safe',15);X.pts(6);X.relate(GA,{trust:14,friendship:8},'You carried him out of the forest.');return 'He weighs almost nothing. That is what frightens you most. The sand crawls up your arm, and stops, and slides down again. “Why?” asks Gaara into your shoulder. “You live on my way,” you say.';},bad:function(X){X.f.home=1;X.wound(12);X.add('safe',10);X.pts(4);X.relate(GA,{trust:6});return 'The sand is quicker than he is. It breaks two of your fingers before he can stop it. You both look at your hand. “I didn’t—” says Gaara. It is the first time you have heard him begin a sentence like that. You carry him with the other arm.';}},
+          {id:'sit',t:'Sit down where he can see you',ok:function(X){X.f.home=1;X.add('safe',10);X.pts(5);X.relate(GA,{trust:12},'You sat with him until he could get up.');return 'You sit there. A real bird sings in a real tree, and both of you listen, because at home there are none. After a long time he gets up by himself and stands beside you, not too near. Neither of you mentions it.';}}]}]},
+
+      {id:'wounded',i:'🩹',t:'See to the wounded',place:'The stream behind the wood',from:4,to:10,stages:[
+        {x:'They have laid them down by the stream. One medic for thirty people. She is nineteen, she has blood up to her elbows, and she is reciting the multiplication table to keep herself calm.\n\n“Seven eights,” she says to you.',ch:[
+          {id:'six',t:'“Fifty-six.” Then do what she tells you',ok:function(X){X.add('safe',20);X.pts(3);return 'You hold what has to be held. You get as far as the thirteens. There is a boy at the end of the row whose hand you are holding when he wakes up. “Did we win?” he asks. “We’re going home,” you say.';}},
+          {id:'heal',t:'Take the other half of the row',why:function(X){return X.skill('medic')?'':'Needs a healing technique';},ok:function(X){X.add('safe',35);X.pts(6);return 'You start from the far end. You meet in the middle, over a man who complains loudly about both of you. He will live. The ones who complain always do.';}}]},
+        {x:'On the opposite bank stands a Leaf medic with a white bag, alone. You all look at each other across the water. It is about three steps wide.',ch:[
+          {id:'over',t:'“We’ve got nothing left for burns.”',ok:function(X){X.f.kind=1;X.add('safe',25);X.pts(5);return 'He thinks about it. He is quite an old man. Then he takes off his shoes and wades across, and grumbles because the water is cold. “Hold that lamp higher,” he tells you. He stays until midnight. He never asks which village anyone is from.';}},
+          {id:'wave',t:'Show him your empty hands',ok:function(X){X.add('safe',12);X.pts(2);return 'He puts his bag down on a flat stone in the middle of the stream and goes away. There is burn ointment in it, and a sandwich, with a bite missing.';}}]}]}
+    ],
+    resolve:function(X){
+      var f=X.f,T=[];fact('prevented',false);fact('withdrawal',!!f.recall);fact('warning',!!(f.truth||f.told));fact('roof_open',!!f.truth);fact('homes_safe',X.m.safe);fact('played_sand',true);
+      ends(X,T);
+      T.push(f.recall?'🏳️ You go home by the same road as you came. '+(X.up(BAKI)?'Baki walks last. He':'The oldest squad leader walks last. He')+' has the letter inside his shirt, and he will read it aloud in front of the whole council, with every name at the bottom of the order, his own first.':f.half?'🏳️ You come home in two halves, and it is weeks before they are talking to each other.':'🏳️ The retreat has no leader until the evening. People simply turn round, one after the other, when they see the violet light go out.');
+      if(f.home)T.push(f.love?'🌰 On the second evening Gaara eats something that Temari has cooked. “It’s burnt,” says Kankurō. “It’s good,” says Gaara. They both stare at him.':'🌰 Gaara walks at the end of the column on his own feet. People leave a space around him. You walk in that space.');
+      else gaaraEnd(X,T);
+      T.push(X.m.safe>=70?'🏜️ When you get to the gate in the cliffs, they call the roll. Nobody has to be called twice.':'🏜️ When you get to the gate in the cliffs, they call the roll. After some names it is quiet for a little while, and then they go on.');
+      T.push('📜 Sand signs a peace that it did not earn. '+(f.kind?'Weeks later a parcel arrives from Konoha with no sender. In it is a wooden sword, and a note in a child’s writing: “I hold it right now.”':f.truth?'Konoha’s copy of it has a line in the margin, in an unknown hand: “We, too, were slow to look under the veil.”':'Konoha accepts it, and does not say thank you.'));
+      fact('gaara_home',!!f.home);fact('siblings',!!f.love);
+      return {id:f.lives&&f.truth?'breakthrough':f.recall?'withdrawal':'last_seal',title:f.truth&&f.lives?'🏳️ The letter on the roof':f.recall?'🏳️ The whistle for a sandstorm':'🏜️ The long way home',text:T};}
   });
+  /* the papers of the following year follow this life */
+  var en=erNewsYear;erNewsYear=function(y){
+    if(y===75&&S&&S.rank==='kage'&&S.village===LEAF)return null;
+    return en.apply(this,arguments);};
+
+  /* ---- consequence stories ---- */
+  function c(id,label,next,text,o){return Object.assign({id:id,label:label,nextScene:next,passText:text},o||{});}
+  function F(k){return {flag:'crush.'+k};}
+  if(window._QUESTS_API&&window._QUESTS_API.registerConsequences)window._QUESTS_API.registerConsequences('after_crush',[
+    {id:'AFT-CRU-RAIN',title:'Rain, and a Long Scarf',storyActor:KO,storyName:'Konohamaru',village:LEAF,landmark:'The Hokage monument',yearMin:74,yearMax:76,when:{all:[F('played_leaf'),{not:F('third_alive')}]},waitReason:'This story belongs to another history.',
+      premise:'They are all wearing black today, and one person has not come.',scenes:[
+        {id:'story_roof',prompt:'It has been raining since morning. The whole village stands in front of one photograph. You find Konohamaru on top of the stone heads, on his grandfather’s, with his feet dangling. He has taken off the scarf and is sitting on it. “If I don’t go down,” he says, “it isn’t finished.”',choices:[
+          c('sit','Sit down next to him in the wet','story_down','From up here you can see everything: the hole in the wall, the dent in the market hall, all the small umbrellas. “He showed me every day,” says Konohamaru. “I never listened. I was always just trying to hit him.”',{relDelta:{[KO]:10}}),
+          c('words','“He gave me a message for you.”','story_down','You tell him. Annoying, and the best part of every day. He makes a sound that is trying to be a laugh and gets lost on the way. Then he puts his wet face against your arm and leaves it there.',{when:F('kwords'),relDelta:{[KO]:20},flags:{'crush.message_given':true}}),
+          c('forty','“Forty children are down there asking where their leader is.”','story_down','“They’re babies,” he says. He wipes his nose. “Are they crying?” “Some of them.” He thinks about that. It seems to help him that there is something to be done.',{when:F('kono'),relDelta:{[KO]:14}})]},
+        {id:'story_down',prompt:'He winds the scarf round his neck, three times, although it is dripping. “What do I say to him?” he asks. “When I put the flower down?”',choices:[
+          c('any','“Whatever you’d have shouted at him from behind a door.”',null,'The crowd makes way for a very small boy. He puts down the flower, steps back, and thinks. “I’LL GET YOU NEXT TIME, OLD MAN!” shouts Konohamaru with all his might. Hundreds of people in black begin to laugh and cry at the same moment. And then the rain stops, as if it had only been waiting for that.',{relDelta:{[KO]:14},rewards:{xp:300,qc:5,rep:2}}),
+          c('no','“You don’t have to say anything. I’ll stand behind you.”',null,'He says nothing at all. He stands there for so long that the line behind him grows to the end of the street, and nobody in it says a word. When he comes back, he puts his cold little hand in yours, and is furious about it.',{relDelta:{[KO]:16},rewards:{xp:300,qc:5}})]}]},
+    {id:'AFT-CRU-PIPE',title:'The Old Man Has a Day Off',storyActor:THIRD,storyName:'Hiruzen Sarutobi',village:LEAF,landmark:'The Sarutobi garden',yearMin:74,yearMax:77,when:{all:[F('played_leaf'),F('third_alive')]},waitReason:'This story belongs to another history.',
+      premise:'The Third Hokage has survived his own last battle. Nobody has told him what to do next.',scenes:[
+        {id:'story_garden',prompt:'Hiruzen is sitting in his garden, looking at a tomato plant as if it were a diplomatic problem. “I had my last words all ready,” he says. “They were rather good. Now I have to have breakfast instead.”',choices:[
+          c('say','“Let’s hear them, then.”','story_student','He takes the pipe out of his mouth, clears his throat, and says something about leaves and fire. It really is rather good. “And then I’d have fallen over,” he adds. “One can’t just stand there afterwards.”',{relDelta:{[THIRD]:8}}),
+          c('weed','Kneel down and pull up the weeds','story_student','“That’s the tomato,” he says after a while.',{relDelta:{[THIRD]:10}})]},
+        {id:'story_student',prompt:'A stone comes flying over the hedge and misses him by a metre. Behind the hedge somebody says a bad word. Hiruzen pretends that he has noticed nothing. “I went up there to kill him,” he says more quietly. “My own student. I was glad when you came. I have been ashamed of that ever since.”',choices:[
+          c('both','“You can be ashamed and have breakfast.”',null,'He looks at you for a long time. “That,” says the old man, “is better than mine.” Then he leans back, takes the lid off the rain barrel without looking, and Konohamaru, who had been creeping up on him from behind, falls in.',{relDelta:{[THIRD]:15},rewards:{xp:320,qc:5}}),
+          c('teach','“You’ve got another student. He’s in the hedge.”',null,'“He’s dreadful,” says Hiruzen. His whole face has changed. “He’s got no patience, he doesn’t listen, and he comes back every single day.” He gets up, with one hand on his back. “KONOHAMARU,” he roars happily. “Your left elbow! I could see it from HERE!”',{relDelta:{[THIRD]:15,[KO]:8},rewards:{xp:320,qc:5,rep:2}})]}]},
+    {id:'AFT-CRU-GAARA',title:'How Does One Apologise?',storyActor:GA,storyName:'Gaara',village:SAND,landmark:'The roof of the Kazekage’s house',yearMin:74,yearMax:76,when:F('played_sand'),waitReason:'This story belongs to another history.',
+      premise:'Gaara of the Sand has a question. He has already asked the wall.',scenes:[
+        {id:'story_night',prompt:'It is after midnight. Gaara is sitting on the roof, where he always sits when the others are asleep. He does not turn round. “I have made a list,” he says. “Of the people I hurt. It has four pages.” He hesitates. “What is the next step?”',choices:[
+          c('one','“You start with the one at the top.”','story_door','He looks at the paper. “They’re both at the top,” he says. “They live downstairs.”',{relDelta:{[GA]:10}}),
+          c('sit','“First you move over.”','story_door','He moves over. It is quite clear that nobody has ever asked him to before. After a while he pushes the list across to you, so that you can see it too. The first two names are his brother’s and his sister’s.',{relDelta:{[GA]:14}}),
+          c('scared','“I’m on it, aren’t I?”','story_door','“Page two,” says Gaara. “I was not sure how one spells your name.” He has spelled it right.',{relDelta:{[GA]:12}})]},
+        {id:'story_door',prompt:'You are standing in front of Kankurō’s door. Gaara has been standing there for ten minutes. In his hand he is holding a small tin of ointment. Someone once gave him one like it, when he was six, and explained to him that there is a kind of hurt it does not help with. “And if he opens it?” asks Gaara.',choices:[
+          c('knock','Knock for him, and take three steps back',null,'The door opens. Kankurō has no paint on; he looks about ten years old. He sees who it is and turns pale. Gaara holds out the tin with a stiff arm, like a sword. “For your hand,” he says. It is dead quiet. “It’s the other hand,” says Kankurō at last, hoarsely. “But… come in. Mind the puppets.”',{relDelta:{[GA]:16,[KA]:10},flags:{'crush.gaara_apology':true},rewards:{xp:320,qc:5}}),
+          c('wait','“Then you’ll have a brother awake at one in the morning.”',null,'He considers the idea from every side. Then he knocks, twice, very softly, as if the door could be hurt. You are already on the stairs. Behind you, you hear a sleepy voice say, “What is it?” And after an endless pause: “I do not know. May I sit here?”',{relDelta:{[GA]:18,[KA]:8},flags:{'crush.gaara_apology':true},rewards:{xp:320,qc:5}})]}]}
+  ]);
 })();

@@ -53,8 +53,8 @@ var ER_NEWS={
  61:'Konoha rebuilds after the Third War. The Fourth Hokage’s students become Jōnin and ANBU.',
  63:'The Uchiha are moved to the edge of Konoha. Many blame them for the Nine-Tails.',64:'In Kiri, Yagura’s rule turns bloody. Kekkei genkai users are hunted.',
  65:'A Kumo envoy tries to kidnap a Hyūga heiress. Hizashi Hyūga gives his life to stop a war.',66:'Itachi Uchiha is nine and takes missions that older Genin turn down. The ANBU have begun to watch him.',
- 67:'Shisui Uchiha dies at the Naka River. The Uchiha say the village did it.',68:'The Fire daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
- 69:'Orochimaru founds Otogakure in the Land of Rice Fields.',71:'Zabuza Momochi fails to kill the Mizukage and flees Kiri.',
+ 68:'The Fire daimyō cuts Suna’s budget. The Fourth Kazekage grows desperate.',
+ 69:'Shisui Uchiha dies at the Naka River. The Uchiha say the village did it. In the Land of Rice Fields, Orochimaru founds Otogakure.',71:'Zabuza Momochi fails to kill the Mizukage and flees Kiri.',
  72:'Akatsuki starts taking contracts as mercenaries. Iwa hires them.',73:'In the Land of Waves, a bridge builder hires Konoha shinobi.',
  75:'Tsunade becomes the Fifth Hokage. Sasuke Uchiha leaves the village.',76:'Gaara becomes the Fifth Kazekage. Akatsuki begins hunting the tailed beasts.',
  79:'The Fourth Great Ninja War ends. Madara and Kaguya are sealed away, and the villages become allies at last.',
@@ -148,9 +148,9 @@ var ER_CH=[
   {text:'🤝 Work with Akatsuki',fn:function(){erGood('The mission goes well, but the man in the orange mask watches you too closely.',5,300);}},
   {text:'🛑 Warn the Tsuchikage',fn:function(){erGood('Ōnoki grumbles but listens. Iwa ends the contract early.',10,150);}}];}]),
  // ---- Naruto era ----
- erCh(['n_exam',73,74,12,18,['village_suna','village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){return [
-  erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood('You make it to the finals. Then the stadium explodes into chaos.',10,350);}),
-  {text:'🚪 Stay home this time',fn:function(){erInfo('You hear later that the exams ended in an invasion.');}}];}]),
+ erCh(['n_exam',74,74,12,18,['village_kiri','village_kumo','village_iwa','village_ame','village_taki','village_kusa'],2,0.6,'📜 The Chūnin Exams in Konoha','Your village sends a team to the Chūnin Exams in Konoha. Rumours say something big is planned for the finals.',function(){var calm=!CRISIS.crushComes();return [
+  erFightC('⚔️ Enter the exams','Exam rival','C',function(){erGood(calm?'You make it to the finals and lose to a boy who talks to shadows. The whole stadium cheers anyway.':'You make it to the finals. Then white feathers begin to fall, and nobody asks for the score any more.',10,350);}),
+  {text:'🚪 Stay home this time',fn:function(){erInfo(calm?'You hear later that it was a good year for the finals.':'You hear later that the exams ended in an invasion.');}}];}]),
  erCh(['n_tsunade',75,75,10,80,KON,0,1,'💊 The Fifth Hokage','Jiraiya and a loud blond boy have brought Tsunade back. She is the new Hokage.',function(){return [
   {text:'💊 Ask Tsunade to teach medical ninjutsu',fn:function(){stAddRel('char_tsunade_senju',12);erGood('Tsunade says yes, if you can survive her training.',5,250);}},
   {text:'🎉 Cheer with the crowd',fn:function(){erGood('The village feels alive again.',2,50);}}];}]),
