@@ -32,8 +32,8 @@ function rxBlock(x){var s=rxSteps(x);for(var i=0;i<s.length;i++){if(!s[i][0]&&i<
 function rxPropChance(n){return clamp(0.4+(n.rel||0)/150+(n.dates||0)*0.04,0.3,0.97);}
 function rxRomanceHTML(x){var n=npc(x.id),nm=x.name.split(' ')[0];
   if(sexOf(x)===S.sex)return '<div class="card muted" style="margin-top:8px">🤝 With '+esc(nm)+' it can only be friendship (romance is only with the opposite sex here).</div>';
-  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=(datingMe?r154Ready(S.partner):!blk&&(n.rel||0)>=RX_PROP&&S.age>=18&&rxAge(x)>=18&&(n.dates||0)>=1)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
-  var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → married (they move in with you).'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
+  var st=rxSteps(x),blk=rxBlock(x),datingMe=rxSpouseOf(x.id)&&S.partner&&S.partner.status==='dating',canDate=(datingMe?r154Eligible(S.partner):!blk&&(n.rel||0)>=RX_DATE)&&relLeft()>0&&S.ryo>=RX_DATE_COST,canProp=datingMe&&r154Ready(S.partner)&&relLeft()>0,canFlirt=(datingMe||!blk)&&relLeft()>0;
+  var h='<h3 style="margin:10px 0 4px">💞 Romance</h3><div class="muted" style="font-size:12.5px">Path: meet → bond '+RX_DATE+' → 💞 dates → bond '+RX_PROP+' → 💍 propose → engaged → 💒 wedding.'+(n.dates?' Dates so far: '+n.dates+'.':'')+'</div><div style="font-size:13px;margin:4px 0">'+
     st.map(function(q){return '<div>'+(q[0]?'✅':'❌')+' '+esc(q[1])+'</div>';}).join('')+'</div><div class="soc-g">'+
     '<button class="btn soc-b" data-rx="flirt"'+(canFlirt?'':' disabled')+'>💘 Flirt<small>1 talk</small></button>'+
     '<button class="btn soc-b" data-rx="date"'+(canDate?'':' disabled')+'>💞 Go on a date<small>1 talk · '+RX_DATE_COST+' ryō</small></button>'+
@@ -63,9 +63,11 @@ var _rxMenu=socMenu;socMenu=function(kind,id){
   var q=queueModal;queueModal=function(m){queueModal=q;if(m&&m.html){
       m.html=m.html.replace(/<button class="btn soc-b" data-soc="(flirt|court)"[^>]*>[^<]*(<small>[^<]*<\/small>)?<\/button>/g,'');
       if(kind==='c'&&CHAR[id])m.html+=rxRomanceHTML(CHAR[id]);
-      if(kind==='f'&&id==='partner')m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-rx="night"'+(relLeft()>0&&S.ryo>=RX_DATE_COST?'':' disabled')+'>💑 Date night<small>1 talk · '+RX_DATE_COST+' ryō</small></button></div>';
+      if(kind==='f'&&id==='partner')m.html+='<div class="soc-g" style="margin-top:6px"><button class="btn soc-b" data-rx="night"'+(relLeft()>0&&S.ryo>=RX_DATE_COST?'':' disabled')+'>💑 Date night<small>1 talk · '+RX_DATE_COST+' ryō</small></button>'+
+        (S.partner.status==='dating'?'<button class="btn soc-b" data-rx="ask"'+(r154Ready(S.partner)&&relLeft()>0?'':' disabled')+'>💍 Propose<small>'+(r154Ready(S.partner)?Math.round(r154Yes(S.partner)*100)+'% yes':'bond 60+, both 18+')+'</small></button>':'')+
+        (S.partner.status==='engaged'?'<button class="btn soc-b" data-rx="wed"'+(r154Vow(S.partner)?'':' disabled')+'>💒 Wedding<small>small or big</small></button>':'')+'</div>';
       var b=m.bind;m.bind=function(){if(b)b.apply(this,arguments);Array.prototype.forEach.call($('mbox').querySelectorAll('[data-rx]'),function(el){el.onclick=function(){var a=el.getAttribute('data-rx');rxClose();
-        if(a==='flirt')socAct('c',id,'flirt');if(a==='date')rxDate(id);if(a==='propose')rxPropose(id);if(a==='night')rxNight();};});};}
+        if(a==='flirt')socAct('c',id,'flirt');if(a==='date')rxDate(id);if(a==='propose')rxPropose(id);if(a==='night')rxNight();if(a==='ask')propose();if(a==='wed')r154WedMenu();};});};}
     return q.apply(this,arguments);};
   try{return _rxMenu.apply(this,arguments);}finally{queueModal=q;}};
 function rxNight(){var p=S.partner;if(!p||!p.alive||!r154Eligible(p))return;if(S.ryo<RX_DATE_COST){toast('Not enough ryō');return;}if(!useRel())return;S.ryo-=RX_DATE_COST;var g=ri(5,10);p.rel=clamp(p.rel+g,0,100);S.happiness=clamp(S.happiness+4,0,100);try{socSet(p,'happy');}catch(e){}
@@ -74,14 +76,14 @@ function rxNight(){var p=S.partner;if(!p||!p.alive||!r154Eligible(p))return;if(S
 var _rxAct=socAct;socAct=function(kind,id,a){if((a==='flirt'||a==='court')&&(kind!=='c'||!CHAR[id]||rxBlock(CHAR[id]))){toast('Not available');return;}var r=_rxAct.apply(this,arguments);if(kind==='f'&&id==='partner')rxSync();return r;};
 /* a canon spouse: bond is shared, age follows canon, they die when their canon life ends; a death on duty ends their canon life too */
 function rxSync(){var p=S&&S.partner;if(!p||!p.charId)return;var x=CHAR[p.charId];if(!x)return;var n=npc(p.charId);
-  if(p.alive){n.rel=p.rel;n.st=p.status==='dating'?'dating':'spouse';n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);if(p.status==='dating')p.role='Dating';else if(!p.role)p.role=p.sex==='f'?'Wife':'Husband';}}
+  if(p.alive){n.rel=p.rel;n.st=p.status==='married'?'spouse':p.status;n.met=1;var a=rxAge(x);if(a!=null)p.age=a;p.sex=sexOf(x);p.role=r154Role(p);}}
 var _rxFY=famYear;famYear=function(){var p=S&&S.partner,cid=p&&p.alive&&p.charId,was=cid&&p.alive;var r=_rxFY.apply(this,arguments);
   try{if(cid&&S.partner===p){var y=curYear();
     if(was&&!p.alive){S.killed=S.killed||{};if(S.killed[cid]==null)S.killed[cid]=y;npc(cid).dead=y;}
     else if(p.alive&&!canonAlive(cid)){p.alive=false;p.status='widowed';S.happiness=clamp(S.happiness-ri(15,30),0,100);S.trauma=Math.max(S.trauma||0,Math.max(50,p.rel));log('🕯️ '+p.name+' died.','bad');try{syncTree();}catch(e){}}
     rxSync();}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 /* marriages from any path get a role (Wife/Husband) so the Interact menu reads right */
-var _rxMarry=marry;marry=function(){var r=_rxMarry.apply(this,arguments);try{var p=S.partner;if(p){if(!p.sex)p.sex=S.sex==='f'?'m':'f';p.role=p.sex==='f'?'Wife':'Husband';if(p.charId)rxSync();}}catch(e){}return r;};
+var _rxMarry=marry;marry=function(){var r=_rxMarry.apply(this,arguments);try{var p=S.partner;if(p){if(!p.sex)p.sex=S.sex==='f'?'m':'f';p.role=r154Role(p);if(p.node&&S.tree[p.node]){S.tree[p.node].charId=p.charId;S.tree[p.node].sex=p.sex;}if(p.charId)rxSync();}}catch(e){}return r;};
 /* People tab: partner card says they live with you and has Interact; the single text explains the path; 🔍 seek someone out */
 var _rxFam=famPeopleHTML;famPeopleHTML=function(){try{rxSync();}catch(e){}var h=_rxFam.apply(this,arguments),p=S.partner;
   if(p&&p.alive&&p.status==='married'){if(!p.role)p.role=(p.sex==='f'?'Wife':'Husband');

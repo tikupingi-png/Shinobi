@@ -396,7 +396,7 @@
       level=Math.max(10,Math.round(age*1.4));sta=(o.stats&&o.stats.stamina)||pavg;res=(o.stats&&o.stats.chakra_reserve)||pavg;
       basePower=acBasePL({tier:tier});
       bond=typeof o.rel==='number'?o.rel:50;
-      role=(o.status==='married'?'Spouse':'Partner')+(o.pers?' · '+o.pers:'');
+      role=(r154Role(o))+(o.pers?' · '+o.pers:'');
     }else if(kind==='k'){
       var kavg=o.stats?Math.round((o.stats.stamina+o.stats.chakra_reserve+o.stats.ninjutsu+o.stats.taijutsu)/4):30;
       var krk=age<6?'student':age<12?'student':age<16?'genin':age<22?'chunin':'jonin';

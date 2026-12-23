@@ -260,7 +260,7 @@ function socAllianceSpouse(cl){
   var c=CLAN[cl];if(!c)return;var sx=S.sex==='f'?'m':'f';
   if(r154Alliance(cl)){S.partner.alliance=cl;marry(true);if(S.partner.node&&S.tree[S.partner.node]){S.tree[S.partner.node].charId=S.partner.charId;S.tree[S.partner.node].sex=S.partner.sex;}if(typeof rxSync==='function')rxSync();return S.partner.name;}
   if(S.age>=18&&(!hasPartner()||S.partner.status!=='married')){
-    if(S.partner&&S.partner.alive&&S.partner.status==='dating'){r154End('dating');}
+    if(S.partner&&S.partner.alive)breakUp();
     var famIds=(S.family||[]).map(function(f){return f.charId;}).filter(Boolean);
     var gap=(typeof RX_GAP==='number'?RX_GAP:20);
     var cc=typeof pickCanon==='function'?(pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-15),maxAge:S.age+15,excludeIds:famIds})||pickCanon({clan:cl,sex:sx,minAge:Math.max(18,S.age-gap),maxAge:S.age+gap,excludeIds:famIds})):null;
