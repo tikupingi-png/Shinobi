@@ -24,9 +24,9 @@ function ampBar154(c){
   var f=c.p;
   if(!f.moves.some(ampEligible154))return '';
   var r=ampRate154(c);
-  return '<div style="display:flex;align-items:center;gap:4px;margin:6px 0;font-size:13px"><b style="flex:1">Chakra</b>'+[1,2,4].map(function(v){
+  return '<div style="display:flex;align-items:center;gap:4px;margin:6px 0;font-size:13px"><span style="flex:1">Chakra per attack</span>'+[1,2,4].map(function(v){
     return '<button class="btn'+(r===v?' pri':'')+'" style="width:auto;padding:9px 10px;font-size:13px" data-spend154="'+v+'" aria-pressed="'+(v===r)+'">'+v+'×'+(v>1?' · +'+Math.round(100*(ampScale154(f,v)-1))+'%':'')+'</button>';
-  }).join('')+'</div><div class="muted" style="font-size:12px">Next damaging jutsu · Power before defenses, gear and critical hits.</div>';
+  }).join('')+'</div>';
 }
 var ampCat154=catItems;
 catItems=function(c){

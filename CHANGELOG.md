@@ -1,3 +1,11 @@
+## v0.5.220 — Everything you know
+- 📜 Every jutsu you know is there in a fight, without a limit. They're sorted by what they are good for: Attack, Wall, Bind, Illusion, Move, Sense, Boost, Heal and Eyes, with one line on when to use each kind.
+- ⭐ Tap the star and a jutsu always stays at the top.
+- ♟️ Jutsu work against each other. A wall stops a big jutsu, a bind catches somebody who runs at you, a fast strike comes before the seals are finished. What fits the enemy's plan gets a gold edge and the reason; bad ideas are marked, too.
+- ⚡ The right answer with a wall, a step aside, a sharp eye or a reaction opens the enemy up: +35% on your next attack.
+- 👁️ Sensing sees through feints for three rounds.
+- 🥷 Enemies play by the same table. Do the same thing twice, and they may have the answer ready.
+
 ## v0.5.219 — Three more pairs of eyes
 - 🩸 Three new Mangekyō. **Fugaku**: Beast Command (a tailed beast stands still and strikes itself) and Foresight (you dodge nearly everything and answer every blow). **Kagami**: Mirror World (your image fights beside you and uses your enemy's last jutsu) and True Face (ends every trick). **Tajima**: Blood Debt (every wound of the fight in one blow) and Father's Shield (blows are halved and count twice for the debt).
 - 👪 Eyes run in families. If a parent or a close relative has a Mangekyō, there's a good chance that you awaken the same pattern.

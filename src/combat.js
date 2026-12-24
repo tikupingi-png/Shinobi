@@ -328,21 +328,16 @@ function catDesc(m){var d=[];(m.fx||[]).forEach(function(e){if(e.k==='d')d.push(
   if(m.cat==='def')d.push('block '+Math.round((GUARD_BY_RANK[m.rank]||0.5)*100)+'%');return d.slice(0,3).join(' · ');}
 function showCombat(c){
   var h='<h3>⚔️ '+esc(c.spec.title)+'</h3>'+(c.spar?'<span class="chip">Spar — enemy pulls punches</span>':c.lethal?'<span class="chip no">Deadly</span>':'')+
-    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(-8).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
+    '<div class="cb-bars">'+sideHTML(c.p)+sideHTML(c.e)+'</div><div class="cb-log">'+c.log.slice(c.over?-8:-6).map(function(l){return '<div'+(/^(🎯|💥)/.test(l)?' class="hl"':'')+'>'+esc(l)+'</div>';}).join('')+'</div>'+((!c.over&&(c.p.skip>0))?'<div class="cb-warn">💫 You are '+esc(stsLabel(c.p)||'stunned')+' — your next action is lost. Pick anything to pass the turn.</div>':'');
   if(c.over){h+='<div class="card"><b>'+(c.res==='win'?'🏆 Victory':c.res==='lose'?'💀 Defeat':c.res==='flee'?'🏃 Escaped':'🤝 Stalemate')+'</b><div class="muted">'+esc(c.summary||'')+'</div></div>'+rewardsHTML(c)+'<button class="btn pri" id="cb-done">Continue</button>';}
   else{
-    var g=catItems(c),tabs=['off','buf','def','deb','hea','eye'].filter(function(k){return g[k].length;});
-    c.ui=c.ui||{cat:'off'}; if(tabs.indexOf(c.ui.cat)<0)c.ui.cat=tabs[0];
-    h+=ampBar154(c)+'<div class="cb-tabs">'+tabs.map(function(k){return '<button class="cb-tab'+(c.ui.cat===k?' on':'')+'" data-ct="'+k+'">'+CAT_ICON[k]+' '+CAT_LABEL[k]+'<i>'+g[k].length+'</i></button>';}).join('')+'</div>';
-    h+='<div class="cb-tech">'+g[c.ui.cat].map(function(it){var x=it.x,m=x.move,base=it.base,eImg=x.eye&&x.eye.img?'<img class="ms-eye-ico ms-eye-btn" src="'+x.eye.img+'" alt="'+esc(x.eye.name)+'">':'';
-      return '<button class="btn cbtn'+(eImg?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+eImg+'<div class="grow">'+({basic:'👊 ',guard:'🛡️ ',charge:'🔵 '}[x.id]||(eImg?'':x.eye?'🌀 ':x.id==='fore'?'👁️ ':''))+esc(x.label)+'<small>'+(m?m.rank+'-rank · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.duo?' · once per fight':m&&m.cd?' · cd '+m.cd:'')+(x.eye&&x.sg?' · strain '+x.sg.vs:'')+(m?' · '+esc(ampDescription154(c,m)):'')+(it.ok?'':' · <b>'+it.why+'</b>')+'</small></div></button>';}).join('')+'</div>';
-    h+='<div class="cb-grid" style="margin-top:8px"><button class="btn cbtn" data-cb="flee">🏃 Flee</button><button class="btn cbtn" id="cb-auto">⏩ Auto-resolve</button></div>';
+    h+=frBody(c); // fightread.js: everything you know, sorted by what it is for
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){step(c,b.getAttribute('data-cb'));showCombat(c);};});
-  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.cat=b.getAttribute('data-ct');showCombat(c);};});
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.fr=b.getAttribute('data-ct');showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-spend154]'),function(b){b.onclick=function(){c.channel154=Number(b.getAttribute('data-spend154'));showCombat(c);};});
-  var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
+  frBind(c);var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
   var dn=$('cb-done');if(dn)dn.onclick=function(){save();nextModal();};
 }
 /* fight entry points */

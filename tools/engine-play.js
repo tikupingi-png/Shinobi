@@ -34,6 +34,12 @@ function play(ctx,o){
     if(S.age>=12&&!EPISODE.cands('lost').length){var f=S.family.filter(function(x){return x.alive&&!x.charId&&x.age>=30;})[0];if(f)famDeath(f);}
     if(S.age>=22&&!hasPartner()&&!S.kids.length){var p=genCandidate([]);if(p&&p.age>=18){p.rel=80;p.status='engaged';S.partner=p;if(marry(true))birth();else S.partner=null;}}
     modalQ=[];})()`);}
+  /* a scene about a quarrel between villages gets one, at the step it asks for, with more or less proof, and somebody who sits in the office */
+  function quarrel(m,t){const w=(m.d.when||'')+' '+m.d.b;if(!/\b(quarrel|proof|culprit|cause|victim)[.:]/.test(w))return;const st=/quarrel\.(\d)/.exec(m.d.when||'');if(!st)return;
+    ev(`(function(){if(!QUARREL.on())return;var v=S.village==='village_iwa'?'village_kumo':'village_iwa',q=S.world.qu;Object.keys(q).forEach(function(k){delete q[k];});QUARREL.start(v);q=q[v];q.s=${st[1]};q.h=60;q.pr=${t%3};q.t=['us','them','third'][${(t/3|0)%3}];if(${/kage/.test(w)&&(!/!kage/.test(m.d.when||'')&&t%2===0||/&kage/.test(m.d.when||''))}&&S.age>=16)S.rank='kage';})()`);}
+  /* every fourth time you've been in the other scenes of this entry already: the flags they leave, one at a time */
+  let nf=0;function before(m,s){const id=m.en.id,all=JSON.stringify(m.en.data),L=[];s.order.forEach(n=>s.s[n].c.forEach(c=>(String(c.if||'').match(/[a-z_]+/g)||[]).forEach(f=>{if(new RegExp('keep:[\\w ]*\\b'+f+'\\b').test(all)&&L.indexOf(f)<0)L.push(f);})));
+    if(L.length){const e=E.state();e.f=e.f||{};e.f[id+'.'+L[nf++%L.length]]=S().by+S().age-1;}}
   function older(){ctx.__h=1;ev('S.health=Math.max(S.health,70);ageUp();if(modalQ.length)modalQ=[]');}
 
   /* 1. every scene on its own, in many lives, by every way through it: does it hold, is everything seen, do the tries work? */
@@ -42,6 +48,8 @@ function play(ctx,o){
   M.forEach(m=>{const s=EP.script(m.d);seen[m.k]={};s.order.forEach(n=>s.s[n].c.forEach((c,i)=>seen[m.k][n+'.'+i]=0));
     for(let t=0;t<o.plays;t++){try{
       ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
+      quarrel(m,t);
+      if(t%4===1)before(m,s);
       if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
         v.x.concat(v.r).forEach(x=>{if(x&&/undefined|null|NaN|\[object/.test(x))bad.push(m.k+' #'+v.n+': broken text: '+x.slice(0,80));});

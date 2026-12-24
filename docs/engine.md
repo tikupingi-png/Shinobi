@@ -122,6 +122,9 @@ The grass is softer than it looks. Not by much.
 | `did.me.saved.M` `aware.M.me.robbed.any` `rumour` `lost.saver` | history (section 6), a name whose person is dead |
 | `event.kyuubi` `event.kyuubi.ENDING` `fact.a.b` | historical event lived through, fact in the world ledger |
 | `kids.2` `gen.2` `partner` `head` `host` `host.kurama` `hurt` | living children, generation, partner, clan head, carrying a beast, injured |
+| `quarrel.2` `quarrel.1.2` | your village has a quarrel at this step (1 incident, 2 accusation, 3 closed border, 4 ultimatum), or from and to (`src/quarrel.js`) |
+| `cause.child` `victim.ours` `culprit.third` `proof.1` `quarrelled` `quarrelled.war` | what it's about, whose victim (`ours` `theirs`), who really did it (`us` `them` `third`), pieces of proof, a quarrel that ended in the last four years (and how) |
+| `eyepow.foresight` `strain.30` | you have this Mangekyō power and can see (`src/msnew.js`, ids in `MKU_AB`), eye strain from 30 |
 | `tense.60` | tension from 60 up (section 7) |
 | `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
 | `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
@@ -148,6 +151,8 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `keep:flag` `q:word=text` `log:text` `item:Name=text` `drop:Name` | flag, a saying, the line for the life's log, a thing to keep, lose it |
 | `line:key=text` | the family remembers it, for all heirs |
 | `soon:story\|kite\|years` | this scene comes first as soon as it can, with the same people |
+| `quarrel:-12` `proof:+1` | cool or heat the quarrel of your village, add a piece of proof |
+| `strain:12` `easeeye:10` | using the eyes costs sight (at 100 you go blind), resting them |
 | `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
 | `act:NAME M` | an effect of your own (section 9) |
 | `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
@@ -165,7 +170,7 @@ A technique, a death, a rank or an awakening given twice does nothing the second
 ENGINE.define('role', 'jealous_friend', {title: 'likes you and can’t stand it', from: 'known', where: 'X.peer&X.bond.20&X.rivalry.30', best: [['X.reason.stole_the_show', 30], ['X.loves', 20], ['X.trust.40', -15]]});
 ```
 
-**Names that work everywhere** in these scripts: `me` `father` `mother` `partner` `sensei` `friend` `rival` `eldest` (your eldest child) `leader` (today's Kage of your village), every `role`, and every name given with `as:`. All but `me` may be nobody: write `[father:…]`.
+**Names that work everywhere** in these scripts: `me` `father` `mother` `partner` `sensei` `friend` `rival` `eldest` (your eldest child) `leader` (today's Kage of your village), every `role`, and every name given with `as:`. During a quarrel also the words `{foe}` (the other village) `{foekage}` (its leader) `{victim}` `{spot}` `{cause}`. All but `me` may be nobody: write `[father:…]`.
 
 **Asking about somebody**: `M.bond.40` `M.trust.30` `M.respect.30` `M.loyalty.30` `M.fear.30` `M.rivalry.30` `M.resentment.30` `M.age.12` `M.age.12.20` `M.peer` (same age, nobody under 18 with somebody over) `M.clan.uchiha` `M.village.suna` `M.tier.A` `M.knows.TECH` `M.loves` `M.jealous` `M.reason.ID` `M.did.robbed` (to you) `M.owes` (you saved or helped).
 

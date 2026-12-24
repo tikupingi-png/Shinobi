@@ -1084,6 +1084,7 @@ function afterModalChoice(){
 /*__MSNEW__*/
 /*__MSNEW-SCENES__*/
 /*__EYEFX__*/
+/*__FIGHTREAD__*/
 /*__WARROAD__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
