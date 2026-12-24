@@ -265,7 +265,7 @@ fx('settle',{fn:function(){var sm=cur();settle(sm);return {treaty:'📜 A treaty
 fx('hush',{fn:function(){cur().lie=1;return '';}});
 fx('blame',{fn:function(){cur().told=1;return '';}});
 fx('foil',{check:function(a){return /^(all|F|L)$/.test(a)?'':'must be all, F or L';},fn:function(a){var sm=cur();calm(sm);table(sm).forEach(function(k){if(a==='all'||sm.K[a]===k){move(k,1);if(!sm.iron)recall(k,'saved');}});return '';}});
-fx('slip',{fn:function(){var sm=cur();if(sm.D)delete sm.K[sm.D];return '';}});
+fx('escapes',{fn:function(){var sm=cur();if(sm.D)delete sm.K[sm.D];return '';}});
 fx('allied',{fn:function(){stS();var sm=cur(),T=table(sm),n=T.filter(function(k){return k.lean>=1;}).length;sm.won=n>=T.length-1?1:0;sm.out=sm.won?'treaty':'thin';if(sm.won){S.arc.f.alliance=1;S.rep+=15;log('🏔️ The Allied Shinobi Forces are born.','good');}else{S.rep+=4;log('🏔️ The five Kage go home without an answer. Madara gives it to them a few weeks later: he declares war on everybody at once. After that they sign.','info');S.arc.f.alliance=1;}return sm.won?'⭐ +15':'⭐ +4';}});
 fx('honour',{fn:function(){var w=W(),p=(w.sp||[]).shift();if(p){recall({id:p.id,n:p.n,v:p.v},'kept');w.rel[p.v]=clamp((w.rel[p.v]||0)+12,-100,100);}return '🤝 A promise kept';}});
 fx('renege',{fn:function(){var w=W(),p=(w.sp||[]).shift();if(p){recall({id:p.id,n:p.n,v:p.v},'broke');w.rel[p.v]=clamp((w.rel[p.v]||0)-15,-100,100);}return '';}});

@@ -1086,6 +1086,14 @@ header{gap:8px}
 .pa-c{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pa-c span{font-size:11.5px;padding:2px 7px;border-radius:8px;background:#ffffff14}
 /* on the skills page a phone gives the room to the tree: the four bars and the next rank are on every other page */
 @media(max-width:700px){body:has(#main.tree) #bars .bar,body:has(#main.tree) #bars .xpnext{display:none}body:has(#main.tree) .st-top{padding-top:2px}}
+/* the table of the five Kage (summit.js) */
+#mbox .su-t{display:flex;gap:4px;margin:0 0 12px;padding:9px 4px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.su-k{flex:1 1 0;min-width:0;text-align:center;font-size:12px;line-height:1.2}.su-k b{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--text)}.su-k small{display:block;font-size:11px;color:var(--muted)}
+.su-p{position:relative;display:inline-block}.su-p img,.su-p i{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--muted);box-sizing:border-box;font-style:normal;font-size:22px;line-height:40px}
+.su-p u{position:absolute;right:-6px;top:-5px;width:19px;height:19px;border-radius:50%;font-size:10px;line-height:19px;text-decoration:none;color:#fff;background:#b3372f}.su-k.up u{background:#2c7d45}
+.su-k.m0 .su-p img,.su-k.m0 .su-p i,.su-k.m1 .su-p img,.su-k.m1 .su-p i{border-color:#c8463c}.su-k.m2 .su-p img,.su-k.m2 .su-p i{border-color:#c98f3a}.su-k.m4 .su-p img,.su-k.m4 .su-p i{border-color:#7fae5a}.su-k.m5 .su-p img,.su-k.m6 .su-p img,.su-k.m5 .su-p i,.su-k.m6 .su-p i{border-color:#3aa35a}
+.su-d{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 12px}.su-d span{padding:4px 9px;font-size:12.5px;border:1px solid var(--gold);border-radius:8px;color:var(--text)}
+.su-b div{margin:3px 0;font-size:13.5px;line-height:1.4}.su-b small{color:var(--muted)}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -8519,7 +8527,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.225';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.226';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -10513,7 +10521,7 @@ var ST_EV=[
  run:function(){CRISIS.start('pain');}},
 {id:'summit',t:'The Five Kage Summit',y:[79,79],p:1,
  pre:function(){return S.village!=='village_none'&&(S.rank==='kage'||((stRk()>=5||S.anbu)&&R()<0.5));},
- run:function(){var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
+ run:function(){if(SUMMIT.iron())return;var me=S.rank==='kage';stModal('🏔️ The Five Kage Summit',(me?'You take your seat with the other four Kage.':'You guard your Kage at the summit.')+' Sasuke attacks, and Danzō is caught '+(S.ledger?.flags?.['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']?'with a hidden seal, trying to force the hand of Mifune, who leads the talks.':'using Shisui’s eye on Mifune, who leads the talks. Ao, the Mizukage’s guard, sees it first.'),[
   {text:'🤝 Push for an alliance',fn:function(){S.rep+=15;S.arc.f.alliance=1;stOk('🏔️ The Allied Shinobi Forces are born.');}},
   stKonoha()?{text:'👁️ Expose Danzō',fn:function(){S.rep+=10;stAddRel('char_danzo_shimura',-30);stOk('🏔️ Danzō’s eye is exposed. He flees the summit.');}}:null,
   {text:'⚔️ Fight Sasuke',fn:function(){stFight('🏔️ Sasuke Uchiha',stEnemy('Sasuke Uchiha','char_sasuke_uchiha','A',4),'A',function(){S.rep+=12;stOk('🏔️ You drive Sasuke out of the hall.');});}}]);}},
@@ -45536,6 +45544,7 @@ var ENGINE=(function(){
     var e=st(),o=k?{k:k}:offer(),y=curYear();if(!o)return null;if(e.cur&&(!k||e.cur.k===k))return e.cur;
     var m=find(o.k),ca=m&&called(e,m.k),w=m&&cast(m.d,o.w||ca&&ca.w);if(!m||!w)return null;
     Object.keys(m.d.w||{}).forEach(function(s){var id=full('person',who(m.d.w[s]));if(w[s]&&CHAR[id]){var n=npc(id);n.met=n.met||1;if(!n.mt||n.mt.how==='your village')n.mt={how:m.d.t.replace(/[\[{][^\]}]*[\]}]/g,'').trim(),y:y};}});
+    if(KINDS[m.kind].enter)KINDS[m.kind].enter(m,e);
     e.cur={k:m.k,y:y,w:w,n:EP.script(m.d).start,r:'',c:[],lg:'',vn:(e.vn=(e.vn||0)+1)};saw(e,m);save();return e.cur;}
   function saw(e,m){var k=m.en.id+'.'+m.d.id+'.'+e.cur.n;if(e.sw[k]==null)e.sw[k]=curYear();}
   function scene(){
@@ -45568,7 +45577,7 @@ var ENGINE=(function(){
   function put(m){if(modalOn)modalQ.unshift(m);else queueModal(m);}
   var show=safe(function(){
     var v=scene();if(!v)return false;
-    put({title:v.i+' '+v.t,tag:v.tag,html:'<div class="ep"><div class="ep-p"><span>'+esc(v.p)+'</span><button type="button" class="ep-x" id="ep-x">Later</button></div>'+(v.r||v.c.length?'<div class="ep-r">'+EP.paras(v.r?[v.r]:[])+EP.chips(v.c)+'</div>':'')+EP.face(v.who)+EP.paras(v.x)+'</div>',
+    put({title:v.i+' '+v.t,tag:v.tag,html:'<div class="ep"><div class="ep-p"><span>'+esc(v.p)+'</span><button type="button" class="ep-x" id="ep-x">Later</button></div>'+(KINDS[v.kind].head?KINDS[v.kind].head(v):'')+(v.r||v.c.length?'<div class="ep-r">'+EP.paras(v.r?[v.r]:[])+EP.chips(v.c)+'</div>':'')+EP.face(v.who)+EP.paras(v.x)+'</div>',
       choices:v.ch.map(function(o){return {text:(o.fight?'⚔️ ':'')+o.t,fn:function(){act(o.i);}};}),
       bind:function(){$('mbox').scrollTop=0;var x=$('ep-x');if(x)x.onclick=function(){modalOn=false;$('modal').classList.remove('on');save();nextModal();render();};}});return true;});
   var act=safe(function(i,res){
@@ -46126,6 +46135,8 @@ E.source('own',{title:'Engine',cards:function(){var c=E.card();return c?[c]:[];}
   ['price','trial','worldchange'].forEach(function(k){E.list(k).forEach(function(en){var s=STATE[k](en);L.push(row(k,en.id,en.data.title,s[0],s[1]));});});
   return L;}});
 var STATE={
+  seat:function(en){var y=curYear(),v=en.data.any?null:SUMMIT.BIG.filter(function(v){return SUMMIT.who(v,y).id==='char_'+en.id;})[0];return v?['now','sits there for '+VILLAGES[v].n]:['wait',en.data.any?'for Kage nobody has written about':'doesn’t wear a hat this year'];},
+  term:function(en){var n=SUMMIT.treaties().filter(function(t){return t.t.indexOf(en.id)>=0;}).length;return n?['now','stands in '+n+(n===1?' treaty':' treaties')]:['wait','in no treaty at the moment'];},
   role:function(en){var p=E.pick(en.data)[0];return p?['now','now it would be '+p.name]:['wait','nobody fits at the moment'];},
   reason:function(en){var L=E.state().rl,n=Object.keys(L).filter(function(i){return L[i].some(function(r){return r.k===en.id;});}).length;return n?['now',n+(n===1?' person has it':' people have it')]:['wait','nobody has this reason'];},
   deed:function(en){var n=E.deeds.find({v:en.id}).length;return n?['done','happened '+n+(n===1?' time':' times')]:['wait','hasn’t happened'];},
@@ -46203,13 +46214,13 @@ function preview(k){
   return inside(function(){
     if(d.a&&(S.age<d.a[0]||S.age>d.a[1])){var y0=curYear();S.age=d.a[0];S.by=y0-S.age;}if(d.yr&&(curYear()<d.yr[0]||curYear()>d.yr[1]))S.by=d.yr[0]-S.age;
     var e=E.state(),w=E.cast(d);if(!w){w={};var used={};Object.keys(d.w||{}).forEach(function(s){var q={w:{}},r;q.w[s]=d.w[s];r=E.cast(q);if(r&&r[s])w[s]=r[s];else{var p=E.pick({from:'anybody'},function(x){return !used[x.ref];})[0];if(p)w[s]=p.ref;}used[w[s]]=1;});}
-    e.cur=null;e.off={y:curYear(),k:k,w:w,x:1};e.cur={k:k,y:curYear(),w:w,n:EP.script(d).start,r:'',c:[],lg:'',vn:0};return true;});}
+    e.cur=null;e.off={y:curYear(),k:k,w:w,x:1};e.cur={k:k,y:curYear(),w:w,n:EP.script(d).start,r:'',c:[],lg:'',vn:0};if(E.KINDS[m.kind].enter)E.KINDS[m.kind].enter(m,e);return true;});}
 function pvScene(){return inside(function(){var v=E.scene(),s=v&&EP.script(E.find(PV.k).d).s[v.n];if(v)v.ch.forEach(function(c){var x=s.c[c.i].fx.filter(function(f){return /^test:/.test(f);})[0];if(x)c.p=E.odds(x);});return v;});} // p: the chance the button tells
 function pvChoose(i,res){return inside(function(){var r=E.choose(i,res);PV.r=r;return r;});}
 function pvHTML(){
   var v=null,h='<button class="btn" data-stop="1">Stop looking</button>';try{v=PV.r&&PV.r.end?null:pvScene();}catch(x){SLERR(x,'engine-inspect');PV.bad=x.message;}
   if(PV.bad)return h+'<p>❌ '+esc(PV.bad)+'</p>';if(!v)return h+EP.paras([PV.r.x||'It ends here.'])+'<p class="muted">'+esc((PV.r.c||[]).join(' · '))+'</p>';
-  return h+'<h3>'+esc(v.i+' '+v.t)+'</h3>'+(v.r?EP.paras([v.r]):'')+(v.c.length?'<p class="muted">'+esc(v.c.join(' · '))+'</p>':'')+EP.paras(v.x)+v.ch.map(function(c){return c.fight?['win','lose'].map(function(r){return '<button class="btn" data-c="'+c.i+'" data-r="'+r+'">⚔️ '+esc(c.t)+' ('+(r==='win'?'you win':'you lose')+')</button>';}).join(''):'<button class="btn" data-c="'+c.i+'">'+esc(c.t)+'</button>';}).join('');}
+  return h+'<h3>'+esc(v.i+' '+v.t)+'</h3>'+(E.KINDS[v.kind].head?inside(function(){return E.KINDS[v.kind].head(v);}):'')+(v.r?EP.paras([v.r]):'')+(v.c.length?'<p class="muted">'+esc(v.c.join(' · '))+'</p>':'')+EP.paras(v.x)+v.ch.map(function(c){return c.fight?['win','lose'].map(function(r){return '<button class="btn" data-c="'+c.i+'" data-r="'+r+'">⚔️ '+esc(c.t)+' ('+(r==='win'?'you win':'you lose')+')</button>';}).join(''):'<button class="btn" data-c="'+c.i+'">'+esc(c.t)+'</button>';}).join('');}
 /* the life year by year: how tense it was, what came, what almost came */
 function timeHTML(){
   if(!S)return '<p class="muted">No life is running.</p>';var e=E.state(),Y={},L=[];function at(y){return Y[y]||(Y[y]={y:y,t:null,w:'',c:[],n:[]});}
@@ -46257,7 +46268,7 @@ var STEP=['','Incident','Accusation','Closed border','Ultimatum','War'],
   patrol:{side:'them',t:[3,1,4],x:'Four shinobi of {them} went into the fog at {p}. One came back. {n} doesn’t talk about it.'},
   couple:{side:'them',t:[4,1,0],x:'{n} of {them} has run away with a potter from {us}. {them} calls it a kidnapping.'},
   rice:{side:'us',t:[0,4,4],w:{village_kiri:2,village_suna:2},x:'Eleven carts of rice for {us} burned at {p}. {n} counted the sacks. There were too few ashes.'}},
- HOW={peace:'It was settled',truth:'It was settled when the truth came out',war:'It ended in a war',faded:'It went to sleep'};
+ HOW={peace:'It was settled',truth:'It was settled when the truth came out',war:'It ended in a war',treaty:'It was settled at the table of the five Kage',faded:'It went to sleep'};
 /* what the first piece of proof shows, for each cause and for whoever did it */
 var SHOWS={
  courier:{them:'The bag was cut open with a blade that’s only forged in {them}.',third:'The letter was sold twice, and neither buyer was a village.'},
@@ -46268,7 +46279,7 @@ var SHOWS={
  patrol:{us:'We had people in that fog who aren’t in any report.',them:'The four had orders that {them} doesn’t want to talk about.',third:'There was a third group in the fog, and nobody had sent them.'},
  couple:{us:'There’s a letter that somebody here held back.',them:'There’s a farewell letter, and {them} has known it all along.'},
  rice:{them:'The sacks turned up again in a storehouse of {them}.',third:'The rice was sold before the carts burned.'}},
- QUIET={peace:6,truth:9,faded:4,war:5};   // years before the same two villages can fall out again
+ QUIET={peace:6,truth:9,faded:4,war:5,treaty:8};   // years before the same two villages can fall out again
 function W(){return wdEnsure();}
 function fill(t,q){return t.replace(/\{n\}/g,q.n).replace(/\{p\}/g,q.p).replace(/\{us\}/g,short(home())).replace(/\{them\}/g,short(q.v));}
 /* the history of a quarrel: every step, every proof and whoever stepped in */
@@ -46306,8 +46317,9 @@ function year(w,y,cw){
   if(!on())return;sync();if(cw)return; // in a great war nobody asks who moved the stone
   var Q=all();
   wdVillages().forEach(function(v){
-    if(wdAtWar(v)||w.ally[v])return;var r=w.rel[v]||0,q=Q[v],hawk=typeof CV_KFAC!=='undefined'&&CV_KFAC[v]==='hawk',rem=old().filter(function(o){return o.v===v&&o.how!=='peace'&&o.how!=='truth'&&y-o.e<40;}).length;
-    if(!q){if(!quiet(v)&&Object.keys(Q).length<2&&R()<(r<=-55?.2:r<=-15?.07:r<25?.03:.008)*(1+rem*.15)*(VSTR[v]>=80?1:.5))start(v);return;}
+    if(wdAtWar(v)||w.ally[v])return;var r=w.rel[v]||0,q=Q[v],hawk=typeof CV_KFAC!=='undefined'&&CV_KFAC[v]==='hawk',rem=old().filter(function(o){return o.v===v&&['peace','truth','treaty'].indexOf(o.how)<0&&y-o.e<40;}).length;
+    if(!q){if(!quiet(v)&&Object.keys(Q).length<2&&R()<(r<=-55?.2:r<=-15?.07:r<25?.03:.008)*1.55*(1+rem*.15)*(VSTR[v]>=80?1:.5)*SUMMIT.calmer(v))start(v);return;}
+    if(SUMMIT.holds(v))return; // the Kage are on their way to the table
     if(q.y===y)return;
     if(q.pr<1&&w.qn&&w.qn[v]){q.pr=1;note(q,'🔎','A letter from '+w.qn[v]+' in '+short(v)+'. '+shows(q,v));wdLog('✉️ '+w.qn[v]+' has written to you from '+short(v)+'. Something about '+q.n+' doesn’t fit.','good');}
     if(q.s===4&&q.h>=74){var x=wdStartWar(v,'ai');x.why=say(Object.assign({v:v},q));w.why=w.why||{};delete w.why[v];end(v,'war');wdLog('⚔️ The time is up. '+vname(v)+' has declared war on '+vname(home())+'.','bad');return;}
@@ -46320,7 +46332,7 @@ function year(w,y,cw){
       :{1:'🕊️ '+short(v)+' and '+short(home())+' have stopped shouting. They have not stopped looking.',2:'🕊️ The border with '+short(v)+' is open again, one gate of three.',3:'🕊️ '+short(v)+' has taken the ultimatum back. The border stays closed.'}[q.s],up?'bad':'good');});}
 /* on the page of the villages: where it stands and how it came to that, for everybody and not only for the Kage */
 function hist(L){return '<ol class="qu-hi">'+L.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+' '+esc(x[2])+'</span></li>';}).join('')+'</ol>';}
-function waiting(){try{if(!ENGINE.card())return '';var e=ENGINE.state(),o=e.cur||e.off;if(!o||String(o.k).indexOf('event|between|')!==0)return '';return ENGINE.card();}catch(x){SLERR(x,'quarrel');return '';}}
+function waiting(){try{if(!ENGINE.card())return '';var e=ENGINE.state(),o=e.cur||e.off;if(!o||!/^(event\|between|summit\|\w+)\|/.test(o.k))return '';return ENGINE.card();}catch(x){SLERR(x,'quarrel');return '';}}
 function bar(v){var q=all()[v],h='',w=W();if(q){q=Object.assign({v:v},q);var T=top(),c=T&&T.v===v&&waiting();
     h='<div class="qu"><div class="qu-l">'+STEP.slice(1).map(function(t,i){return '<span class="'+(i+1===q.s?'on':i+1<q.s?'was':'')+'">'+t+'</span>';}).join('')+'</div><div class="muted">'+esc(say(q))+' <small>(year '+q.y+')</small>'+(q.pr?'<br>🔎 '+(q.pr>1?esc(truth(q,v))+' You can prove it.':esc(shows(q,v))):'')+'</div>'+
       (c?'<button type="button" class="qu-go" data-wd="quscene|'+v+'"><span>'+c.i+'</span><b>'+esc(c.t)+'</b><small>'+esc(c.d||'')+'</small></button>':'')+
@@ -46329,10 +46341,10 @@ function bar(v){var q=all()[v],h='',w=W();if(q){q=Object.assign({v:v},q);var T=t
   else{if(w.fav&&w.fav[v])h+='<div class="muted qu-o">🤝 '+esc('The '+((VILLAGES[v]||{}).kage||'leader'))+' owes you a favour.</div>';}
   if(w.qn&&w.qn[v])h+='<div class="muted qu-o">✉️ '+esc(w.qn[v])+' in '+esc(short(v))+' writes to you when something’s wrong.</div>';
   var L=old().filter(function(o){return o.v===v;}).slice(-3).reverse();
-  if(L.length)h+='<div class="muted qu-o">They remember:</div>'+L.map(function(o){return '<details class="qu-d"><summary>'+esc(o.n)+', '+o.y+(o.e>o.y?'–'+o.e:'')+(o.how==='war'?' ⚔️':o.how==='faded'?'':' 🕊️')+'</summary>'+hist(o.hi||[[o.y,'⚖️',say(o)],[o.e,o.how==='war'?'⚔️':'🕊️',HOW[o.how]+'.']])+'</details>';}).join('');return h;}
+  if(L.length)h+='<div class="muted qu-o">They remember:</div>'+L.map(function(o){return '<details class="qu-d"><summary>'+esc(o.n)+', '+o.y+(o.e>o.y?'–'+o.e:'')+(o.how==='war'?' ⚔️':o.how==='faded'?'':o.how==='treaty'?' 📜':' 🕊️')+'</summary>'+hist(o.hi||[[o.y,'⚖️',say(o)],[o.e,o.how==='war'?'⚔️':'🕊️',HOW[o.how]+'.']])+'</details>';}).join('');return h;}
 function favour(v){var w=W(),q=all()[v];if(!q||!w.fav||!w.fav[v]||q.s<2)return false;delete w.fav[v];var k='The '+((VILLAGES[v]||{}).kage||'leader');q.s=Math.max(1,q.s-2);q.h=Math.min(q.h,q.s===1?30:46);delete w.warn[v];w.rel[v]=clamp((w.rel[v]||0)+12,-60,100);mine(q,12);note(q,'🤝',S.name+' called in a favour. '+k+' kept the promise.');
   wdLog('🤝 You called in the favour. '+k+' of '+short(v)+' kept the promise, and didn’t enjoy it.','good');return true;}
-var _rel=wdRelHTML;wdRelHTML=function(){var h=_rel.apply(this,arguments);if(!on())return h;var P=h.split('<div class="card">'),V=wdVillages();return P.map(function(p,i){var v=V[i-1];if(!i||!v)return p;var b=bar(v);return b?p.replace(/(<div class="wd-b">|<\/div>$)/,function(m){return b+m;}):p;}).join('<div class="card">');};
+var _rel=wdRelHTML;wdRelHTML=function(){var h=_rel.apply(this,arguments);if(!on())return h;var P=h.split('<div class="card">'),V=wdVillages();return P.map(function(p,i){var v=V[i-1];if(!i||!v)return p;var b=QUARREL.bar(v);return b?p.replace(/(<div class="wd-b">|<\/div>$)/,function(m){return b+m;}):p;}).join('<div class="card">');};
 /* envoys and pacts cool it down, and a lost warning takes it down a step at once */
 var _act=wdAct;wdAct=function(a,v){
   if(a==='quscene'){modalOn=false;if($('modal'))$('modal').classList.remove('on');ENGINE.open();return;}
@@ -46697,6 +46709,1229 @@ It was lying in the grass, back then. It was one of yours. You’ve moved house 
 > Take it to the archive => The clerk puts a number on it and asks for the date. It’s the date that makes you sit down. It takes a few weeks. Then {V} writes a letter that it should’ve written much earlier. -> end ; rep-4 ; heal+14 ; later:1-3=quarrel:-10 ; log:You brought back what you’d found, years late.
 > Put it back => It goes back into its old place, and the pocket closes over it. It’s good at that. -> end ; trauma+6`}
 ]});
+
+/* ---------- summit.js: five Kage at one table ----------
+   A summit is called because of a real quarrel (quarrel.js) that has come to a closed border or an ultimatum. While it's called, the ladder stands still.
+   Every Kage has a face, an aim, something they'll never sign, two kinds of arguments that move them and two that shut them up (summit-kage.js), and remembers you.
+   What moves them is what you say. There are no dice at the table: the same words to the same people always have the same effect.
+   You're there as Kage, envoy, guard or spy: four scripts (summit-scenes.js), one table. In a life that nobody watches it's settled in one line.
+   State: S.world.sm = the summit of this year {y,v,me,n,pl,K:{F,A,B,C,L:{v,id,n,lean,…}},deal,say,…}; S.world.sms = [past ones]; S.world.tr = [treaties {v,t:[terms],y,g:[guarantors],lie,…}];
+   S.world.sk = {person: {m:[[year,what,who]]}} what a Kage remembers of you; S.world.sp = [promises {id,n,v,t,y}].
+   window.SUMMIT = API. */
+var SUMMIT=(function(){
+'use strict';
+var E=ENGINE,BIG=['village_konoha','village_suna','village_kiri','village_iwa','village_kumo'],OT=['F','A','B','C'],TAGS=['proof','truth','people','gold','steel','past','joke','quiet'],GAP=8,LIFE=14,
+ MOOD=[[-3,'on the way out'],[-2,'closed'],[-1,'cold'],[0,'listening'],[1,'leaning in'],[2,'with you'],[3,'with you']],
+ PLACE=['monastery','ship','fort'],NAT={courier:'road',envoy:'court',child:'watch',scroll:'arms',well:'ground',patrol:'watch',couple:'road',rice:'blood'};
+E.kind('term',{order:12,title:'A line in a treaty',icon:'📜',fields:{title:'str!',icon:'str!',x:'str!',price:'str!',fx:'fx'}});
+E.kind('seat',{order:13,title:'A Kage at the table',icon:'🪑',fields:{nm:'str',any:'int',x:'str!',likes:'list:str!',hates:'list:str!',aim:'str!',never:'str!',open:'str!',talk:'str!',aimx:'str!',hint:'str!',yes:'map!',no:'map!',shrug:'str!',nope:'str!',out:'str!',sign:'str!',dirt:'str!'},
+ check:function(en,bad){var d=en.data;['likes','hates'].forEach(function(k){var m=k==='likes'?d.yes:d.no;(d[k]||[]).forEach(function(t){if(TAGS.indexOf(t)<0)bad(k,'must be one of '+TAGS.join(', '));if(!m||typeof m[t]!=='string')bad(k==='likes'?'yes':'no','needs a line for "'+t+'"');});});
+  if((d.likes||[]).some(function(t){return (d.hates||[]).indexOf(t)>=0;}))bad('likes','can’t like and hate the same thing');['aim','never'].forEach(function(k){if(d[k]&&!E.get('term',d[k])&&!E.BATCH('term',d[k]))bad(k,'there is no term "'+d[k]+'"');});}});
+
+function W(){return wdEnsure();}
+function cur(){var w=W();return w&&w.sm||null;}
+function short(v){return vname(v).replace(/gakure$/,'');}
+function up(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function who(v,y){ // who sits in the office of a village, also when history has gone its own way
+  var k=null;try{k=kageOf(v,y);}catch(e){SLERR(e,'summit');}if(k&&k.c&&k.c.name)return {id:CHAR[k.c.id]&&k.c.id!=='player'?k.c.id:null,n:k.c.name};
+  var i=EPISODE.hash(v+Math.floor(y/12));return {id:null,n:FOE_L[i%FOE_L.length],sex:i%2?'f':'m'};}
+function prof(k){var p=k.id&&E.get('seat',k.id);if(p&&!p.data.any)return p.data;if(k.id==='char_danzo_shimura')return p.data;var L=['hawk','dove','trader','elder'];return E.get('seat',L[EPISODE.hash(k.n)%4]).data;}
+function sex(k){return k.id&&CHAR[k.id]?CHAR[k.id].sex:k.sex||'m';}
+function nm(k){return prof(k).nm||k.n.replace(/ \(.*/,'').split(' ')[0];}
+function say(k,s,sm){var f=sex(k)==='f',P={n:nm(k),he:f?'she':'he',him:f?'her':'him',his:f?'her':'his',himself:f?'herself':'himself',v:short(k.v),victim:sm&&sm.q?sm.q.n:'somebody',spot:sm&&sm.q?sm.q.p:'the ford'};
+  return s.replace(/\{(\^?)(\w+)\}/g,function(_,c,w){var t=P[w];if(t==null)throw Error('seat: {'+w+'}');return c?up(t):t;});}
+function mem(k){var w=W();w.sk=w.sk||{};var id=k.id||k.v+'|'+k.n;return w.sk[id]=w.sk[id]||{m:[]};}
+function recall(k,what){var m=mem(k).m;m.push([curYear(),what,S.name]);if(m.length>6)m.shift();}
+var FEEL={threat:-1,lie:-2,broke:-2,black:-2,bought:-1,kept:1,truth:1,burnt:2,saved:2,treaty:1};
+var MEMO={
+ threat:['{^n} hasn’t forgotten how loud {me} got the last time.','{^n} has put {his} chair where {he} can see {my} hands. It’s because of the last time.'],
+ lie:['“Before {me} begins,” says {n}: “I still remember what turned out not to be true.”'],broke:['There’s an old paper in front of {n}. It’s got a promise on it, and {he}’s underlined it.'],
+ black:['{^n} looks at you the way one looks at somebody who’s come at night with a folder. That’s because of a night with a folder.'],bought:['“How much is it today?” {n} asks {me} in passing.'],
+ kept:['{^n} nods to you. {^me} kept a promise once. People at this table don’t have many memories of that kind.'],truth:['“I’ll listen to that chair,” says {n} and means yours. “It’s told the truth before.”'],
+ burnt:['{^n} has kept a place free next to {him}. It’s because of a folder that was burnt. Nobody else knows about it.'],saved:['{^n} has got you to thank for the fact that {he}’s sitting here. {^he}’s told the guards to be polite.'],treaty:['{^n} knows {my} signature. It’s held so far.']};
+function feel(k){var m=mem(k).m,s=0;m.forEach(function(x){if(curYear()-x[0]<=40)s+=FEEL[x[1]]||0;});return clamp(s,-2,2);}
+function memo(k){var m=mem(k).m,x=m[m.length-1];if(!x)return '';var L=MEMO[x[1]],mine=x[2]===S.name,t=L[EPISODE.hash(k.n+x[0])%L.length];
+  return say(k,t.replace(/\{me\}/g,mine?'you':x[2]).replace(/\{\^me\}/g,mine?'You':x[2]).replace(/\{my\}/g,mine?'your':x[2]+'’s'));}
+
+/* ==== who is there ==== */
+function seat(v,y){var k=who(v,y);k.v=v;k.lean=0;k.d=0;return k;}
+function table(sm){return OT.map(function(s){return sm.K[s];}).filter(Boolean);}
+/* the part you play: it depends on the life. Whoever found the proof or calmed things down is sent to talk; masks work in the walls; clan heads and clever people carry words; everybody else stands behind a chair */
+function role(q){
+  var r=RANK_IDX[S.rank]||0;if(S.rogue&&S.rogue.active||S.age<15)return '';if(S.rank==='kage')return 'kage';if(r<3)return '';
+  var L=[],I=S.stats.intelligence||0;
+  if(S.anbu||S.arc&&S.arc.f&&S.arc.f.root)L=E.roll('sumask'+curYear())<.7?['spy','guard']:['guard','spy'];
+  if(S.age>=18&&(q&&q.mn===S.name&&(q.me||0)>=10||S.posts&&S.posts.indexOf('clan_head')>=0||I>=60&&I>(S.stats.ninjutsu||0)))L.push('envoy');
+  if(r>=5||E.roll('sugd'+curYear())<.6)L.push('guard');
+  return L.filter(function(x){return !had(x);})[0]||'';}
+/* these three are told once in a life. The next time somebody else goes, and only the Kage has to sit there again */
+function had(me){var d=E.state().d;return E.moments().some(function(m){return m.kind==='summit'&&m.en.data.role===me&&d[m.k]!=null;});}
+function make(v,me){
+  var w=W(),y=curYear(),q=QUARREL.all()[v],sm={y:y,v:v,me:me,n:S.name,pl:PLACE[EPISODE.hash(E.seed()+y)%3],K:{},deal:[],say:[],used:[],hand:[],vis:2,rd:0,q:q?{c:q.c,n:q.n,p:q.p,t:q.t,pr:q.pr,s:q.s}:{c:'courier',n:'the courier',p:'the ford',t:'them',pr:0,s:3}},o=BIG.filter(function(x){return x!==v&&x!==S.village;});
+  sm.K.F=seat(v,y);sm.K.F.lean=(q&&q.s>=4?-2:-1);['A','B','C'].forEach(function(s,i){if(o[i])sm.K[s]=seat(o[i],y);});
+  if(me!=='kage')sm.K.L=seat(S.village,y);
+  table(sm).forEach(function(k){var r=w.rel[k.v]||0;k.lean=clamp(k.lean+(me==='kage'?feel(k):0)+(r>=35?1:r<=-60&&k!==sm.K.F?-1:0),-2,2);});
+  sm.dirt=['A','B','C'].filter(function(s){return sm.K[s];})[EPISODE.hash(E.seed()+y+'dirt')%3]||'A';
+  return sm;}
+function start(v,me,by){
+  var w=W(),q=QUARREL.all()[v];if(w.sm||!q)return null;var sm=w.sm=make(v,me);sm.by=by||'';q.sm=sm.y;
+  if(q.hi)q.hi.push([sm.y,'🪑',(by==='me'?S.name+' called':'The other villages called')+' the five Kage together.']);
+  wdLog('🪑 The five Kage are going to meet because of '+q.n+'. '+(by==='me'?'You’ve called them.':up(nm(sm.K.A))+' of '+short(sm.K.A.v)+' has called them.'),'info');return sm;}
+/* a summit is worth something because it's rare */
+function rested(){var w=W(),L=w.sms||[],l=L[L.length-1];return !w.sm&&(!l||curYear()-l.y>=GAP);}
+function able(v){return QUARREL.on()&&BIG.indexOf(v)>=0&&BIG.indexOf(S.village)>=0&&curYear()>=9&&curYear()!==79&&rested();}
+function call(v){ // the Kage calls it
+  var q=QUARREL.all()[v],w=W();if(!q||q.s<2||S.rank!=='kage'||!able(v))return false;if(!wdUseAP())return false;start(v,'kage','me').y++;return true;}
+/* a year later somebody else may be wearing a hat */
+function again(sm){var n=make(sm.v,role(QUARREL.all()[sm.v])||'');n.by=sm.by;W().sm=n;return n;}
+
+/* ==== what is said ==== */
+function pr(sm){var q=QUARREL.all()[sm.v];if(q&&sm.q)sm.q.pr=q.pr;return sm.q?sm.q.pr:0;}
+function has(sm,t){var k=sm.K.F;return sm.used.indexOf(t)<0&&(t==='proof'?pr(sm)>0:t==='favour'?!!(W().fav&&W().fav[sm.v]):true);}
+/* what you have to hand in this round: not everything at once, and everything only once. It's different at every summit, but something the one opposite would listen to is always among it */
+function hand(sm,t){
+  if(!has(sm,t))return false;if(t==='proof'||t==='favour'||t==='quiet')return true;
+  var L=['truth','people','gold','steel','past','joke'].filter(function(x){return has(sm,x);}).map(function(x){return [x,EPISODE.hash(x+sm.y+'/'+sm.rd+'/'+(sm.q?sm.q.n:''))%997];}).sort(function(a,b){return a[1]-b[1];}).map(function(x){return x[0];}),likes=prof(sm.K.F).likes,good=L.filter(function(x){return likes.indexOf(x)>=0;})[0],R=L.slice(0,3);
+  if(good&&R.indexOf(good)<0)R[2]=good;return R.indexOf(t)>=0;}
+function move(k,d){var a=k.lean;k.lean=clamp(k.lean+d,-3,3);k.d=k.lean-a;return k.d;}
+function calm(sm){table(sm).forEach(function(k){k.d=0;});sm.say=[];}
+function base(sm,k,t){ // what an argument is worth in itself
+  var F=k===sm.K.F,c=sm.q?sm.q.t:'them';
+  if(t==='proof')return pr(sm)>1?(c==='third'?1:c==='them'?(F?-1:1):0):(c==='them'&&F?0:1);
+  if(t==='truth')return c==='us'?1:0;if(t==='steel')return F?-1:0;if(t==='favour')return F?3:0;return 0;}
+function argue(sm,t){
+  calm(sm);sm.used.push(t);sm.rd++;var L=[];
+  table(sm).forEach(function(k){var p=prof(k),d=base(sm,k,t),F=k===sm.K.F,l='shrug';
+    if(p.likes.indexOf(t)>=0){d=Math.max(d,0)+(F?2:1);l='yes';}else if(p.hates.indexOf(t)>=0){d=Math.min(d,0)-(F?2:1);l='no';}
+    if(t==='steel'&&(sm.used.indexOf('truth')>=0||sm.used.indexOf('people')>=0)&&l!=='yes')d-=1;       // first the tears, then the sword
+    if(t==='steel')recall1(sm,k,'threat',l==='no');if(t==='truth'&&l==='yes')recall1(sm,k,'truth',1);
+    move(k,d);L.push({k:k,l:l,w:Math.abs(k.d)*2+(l!=='shrug'?1:0)+(F?9:0)});});
+  if(t==='truth')sm.told=1;if(t==='favour'){delete W().fav[sm.v];sm.say.push('“I’ve come to get something back,” you say, and {F} knows at once what you mean. Nobody else at the table does. {^F} is silent for a moment. Then {he} nods.'.replace(/\{\^F\}/g,up(nm(sm.K.F))).replace(/\{F\}/g,nm(sm.K.F)).replace('{he}',sex(sm.K.F)==='f'?'she':'he'));L.shift();}
+  L.sort(function(a,b){return b.w-a.w;});
+  var quiet=L.slice(t==='favour'?1:0).filter(function(x,i){return x.l==='shrug'&&(i||t==='favour')&&x.k.d;});
+  L.slice(0,t==='favour'?1:3).forEach(function(x,i){if(i&&x.l==='shrug')return;var p=prof(x.k);sm.say.push(say(x.k,x.l==='yes'?p.yes[t]:x.l==='no'?p.no[t]:p.shrug,sm));});
+  [[1,' leans',' lean',' forward to see it better.'],[-1,' looks',' look',' at the table.']].forEach(function(m){var N=quiet.filter(function(x){return x.k.d*m[0]>0;}).map(function(x){return nm(x.k);});
+    if(N.length&&sm.say.length<4)sm.say.push(up(N.length>1?N.slice(0,-1).join(', ')+' and '+N[N.length-1]+m[2]:N[0]+m[1])+m[3]);});}
+function recall1(sm,k,w,on){if(on&&!sm.iron&&sm.me==='kage')recall(k,w);}
+function term(t){return E.get('term',t).data;}
+/* somebody gets a line in the paper: whoever wants it is glad, whoever will never sign it says so */
+function put(sm,t,by){if(sm.deal.indexOf(t)>=0)return;calm(sm);sm.deal.push(t);table(sm).forEach(function(k){var p=prof(k);
+    if(p.aim===t&&k!==by){move(k,k===sm.K.F?2:1);sm.say.push(say(k,'“That one,” says {n}. “Yes. Leave that one in.”'));}
+    if(p.never===t){move(k,k===sm.K.F?-3:-2);sm.say.push(say(k,p.nope,sm));}});}
+function strike(sm,t){var i=sm.deal.indexOf(t);if(i<0)return;sm.deal.splice(i,1);calm(sm);table(sm).forEach(function(k){var p=prof(k);if(p.never===t){move(k,k===sm.K.F?3:2);sm.say.push(say(k,'{^n} watches how the line is crossed out, and sits down again.'));}if(p.aim===t){move(k,k.pr===t?-3:-1);if(k.pr===t){recall(k,'broke');delete k.pr;sm.say.push(say(k,'“You promised me that,” says {n}. {^he} doesn’t say it loudly.'));}}});}
+function offers(sm){var L=[NAT[sm.q?sm.q.c:'courier']].concat(table(sm).map(function(k){return prof(k).aim;}),['road','ground','court']);return L.filter(function(t,i){return t&&L.indexOf(t)===i&&sm.deal.indexOf(t)<0;}).slice(0,4);}
+
+/* ==== the end of it ==== */
+function count(sm){var n=0;table(sm).forEach(function(k){if(k!==sm.K.F&&k.lean>=0)n++;});return n;}
+function settle(sm){
+  if(sm.out)return sm.out;var F=sm.K.F,n=count(sm),o=table(sm).length-1;
+  var r=F.lean>=1&&n>=Math.min(2,o)?'treaty':F.lean>=0||F.lean>=-1&&n>=o&&n>1?'thin':F.lean<=-3?'war':'broken';
+  if(!sm.deal.length&&r==='treaty')sm.deal.push(NAT[sm.q.c]);
+  sm.sig=table(sm).filter(function(k){return r==='treaty'&&(k===F||k.lean>=0)||r==='thin'&&k!==F&&k.lean>=1;}).map(function(k){return k.v;});
+  sm.out=r;after(sm);return r;}
+function treaties(v){var w=W();if(!Array.isArray(w.tr))w.tr=[];return v?w.tr.filter(function(t){return t.v===v;}):w.tr;}
+function outText(sm){return {treaty:'signed a treaty about '+sm.q.n,thin:'agreed to go on talking about '+sm.q.n,broken:'went home without a signature',war:'went home, and somebody slammed the door'}[sm.out];}
+function after(sm){
+  var w=W(),q=QUARREL.all()[sm.v],y=curYear(),r=sm.out,s=short(sm.v),mine=sm.n===S.name&&sm.me;
+  w.sms=w.sms||[];w.sms.push({y:y,v:sm.v,c:sm.q.c,n:sm.q.n,how:r,me:mine||'',nm:mine?S.name:'',t:sm.deal.slice(),g:sm.sig.slice(),k:table(sm).concat(sm.K.L?[sm.K.L]:[]).map(function(k){return k.n;})});if(w.sms.length>12)w.sms.shift();
+  if(q){delete q.sm;q.hi=q.hi||[];q.hi.push([y,'🪑','The five Kage '+outText(sm)+'.']);if(mine)q.me=(q.me||0)+(r==='treaty'?16:4),q.mn=S.name;}
+  if(r==='treaty'){
+    treaties().push({v:sm.v,t:sm.deal.slice(),y:y,g:sm.sig.filter(function(v){return v!==sm.v;}),n:sm.q.n,me:mine||'',nm:S.name,us:sm.q.t==='us'?1:0,lie:sm.lie||sm.q.t==='us'&&sm.q.pr>1&&!sm.told&&mine==='kage'?1:0,k:sm.K.F.id||''});
+    if(q)QUARREL.end(sm.v,'treaty',1);w.rel[sm.v]=clamp((w.rel[sm.v]||0)+14,-40,100);sm.sig.forEach(function(v){if(v!==sm.v)w.rel[v]=clamp((w.rel[v]||0)+6,-100,100);});if(mine==='kage')recall(sm.K.F,'treaty');}
+  else if(q){if(r==='thin'){q.s=Math.max(1,q.s-(sm.me&&mine?2:1));q.h=q.s>1?(sm.me&&mine?52:68):32;delete w.warn[sm.v];w.rel[sm.v]=clamp((w.rel[sm.v]||0)+5,-60,100);}else{q.s=4;q.mx=4;q.h=r==='war'?104:84;w.warn[sm.v]=y;w.rel[sm.v]=Math.min(w.rel[sm.v]||0,r==='war'?-60:-45);}}
+  table(sm).forEach(function(k){if(!k.pr)return;if(sm.deal.indexOf(k.pr)>=0&&r==='treaty')recall(k,'kept');else if(sm.deal.indexOf(k.pr)<0){recall(k,'broke');k.lean--;}else if(mine==='kage'){w.sp=w.sp||[];w.sp.push({id:k.id,v:k.v,n:k.n,t:k.pr,y:y});}});
+  var L={treaty:'📜 The five Kage have signed. '+up(short(S.village))+' and '+s+' have got a treaty: '+sm.deal.map(function(t){return term(t).title.toLowerCase();}).join(', ')+'.',thin:'🪑 The five Kage went home with a half-empty page. '+s+' has stepped back from the border, by one step.',broken:'🪑 The five Kage went home without a signature. Nobody unpacked.',war:'🪑 '+up(nm(sm.K.F))+' of '+s+' left the table. The chair is still lying there.'}[r];
+  wdLog(L,r==='treaty'||r==='thin'?'good':'bad');
+  try{WLEDGER.recordEvent({type:'treaty',year:y,summary:'The five Kage met because of '+sm.q.n+' and '+outText(sm)+'.'+(mine==='kage'?' '+S.name+' spoke for '+short(S.village)+'.':'')});}catch(x){SLERR(x,'summit');E.err(x,'summit chronicle');}
+  if(mine){E.remember('summit',{kage:S.name+' sat at the table of the five Kage.',envoy:S.name+' carried the words from door to door when the five Kage met.',guard:S.name+' stood behind the chair when the five Kage met.',spy:S.name+' was at the summit of the five Kage. It isn’t in any list.'}[sm.me]||S.name+' was there when the five Kage met.');
+    if(sm.K.L&&sm.K.L.id)stAddRel(sm.K.L.id,r==='treaty'?8:3);}
+  QUARREL.sync();}
+/* nobody plays it: the people at the table use the arguments they like themselves */
+function auto(sm){
+  var k=sm.K.L||{v:S.village,n:S.name,id:null},R=function(s){return E.roll('su'+s+sm.y+sm.v);},T=TAGS.filter(function(t){return has(sm,t);}),p=prof(k),f=prof(sm.K.F);
+  if(!sm.K.L)k=null;
+  for(var i=0;i<3&&T.length;i++){T.sort(function(a,b){return val(b)-val(a);});var t=T[R('t'+i)<.62?0:Math.floor(R('u'+i)*T.length)];argue(sm,t);T=T.filter(function(x){return x!==t;});}
+  function val(t){return (f.likes.indexOf(t)>=0?2:f.hates.indexOf(t)>=0?-2:0)+(k&&p.likes.indexOf(t)>=0?1.5:0);}
+  /* without somebody who really wants it, a table like this mostly fails: measured so that a life nobody clicks through stays as warlike as before */
+  if(R('c')<.9)table(sm).forEach(function(x){move(x,x===sm.K.F?-2:-1);});
+  paper(sm);settle(sm);sm.say=[];sm.done=1;W().sm=null;return sm.out;}
+/* what a sensible paper looks like: what the other side wants, unless somebody at the table can't sign it */
+function paper(sm){[prof(sm.K.F).aim,NAT[sm.q.c]].forEach(function(t){if(sm.deal.length<2&&!table(sm).some(function(k){return prof(k).never===t;}))put(sm,t);});}
+
+/* ==== every year ==== */
+function before(y){
+  var w=W(),sm=w.sm;if(sm&&(sm.y<y||sm.n!==S.name)){if(sm.iron){if(!sm.out){stS();S.arc.f.alliance=1;log('🏔️ In the Land of Iron the five Kage put their hands on one table. You heard about it a week later.','info');}}else if(!sm.out){if(sm.n===S.name&&sm.me&&sm.me!=='kage')log('🪑 The five Kage met without you.','info');auto(sm);}w.sm=null;leave();}
+  else if(sm&&sm.by==='me'&&QUARREL.all()[sm.v]){sm=again(sm);if(!sm.me||!E.manual())auto(sm);}
+  var T=treaties();T.slice().forEach(function(t){
+    if(y<=t.y)return;if(y-t.y>=LIFE||wdAtWar(t.v)||t.v===S.village){drop(t);if(y-t.y>=LIFE)wdLog('📜 The treaty with '+short(t.v)+' has run out. Both sides have got used to it.','info');return;}
+    w.rel[t.v]=clamp((w.rel[t.v]||0)+3,-100,60);if(S.rank==='kage')t.t.forEach(function(x){var f=term(x).fx;if(f)E.run(f);});
+    var p=.012+(t.lie?.05:0)-(t.g.length>1?.006:0)+(y-t.y<3?0:.006);if(E.roll('trb'+t.v+y)<p)break1(t,y);});}
+/* a scene that was left lying about till New Year is over: they've gone home */
+function leave(){var e=E.state(),c=e&&e.cur;if(c&&E.moments().some(function(m){return m.k===c.k&&m.kind==='summit';})){e.cur=null;e.off=null;e.d[c.k]=curYear();}}
+function drop(t){var T=W().tr,i=T.indexOf(t);if(i>=0)T.splice(i,1);}
+function break1(t,y){var w=W();drop(t);w.trb={v:t.v,y:y,lie:t.lie,n:t.n,t:t.t[0]};w.rel[t.v]=clamp((w.rel[t.v]||0)-(t.lie?35:20),-100,100);var q=QUARREL.start(t.v,Object.keys(NAT).filter(function(c){return NAT[c]===t.t[0];})[0]);q.s=q.mx=2;q.h=56;
+  if(t.lie&&t.k&&CHAR[t.k]&&t.nm===S.name&&t.me==='kage')recall({id:t.k,n:CHAR[t.k].name,v:t.v},'lie');
+  wdLog(t.lie?'📜 It’s come out '+(t.us?'who really did it back then':'what somebody kept quiet about at the table')+'. '+short(t.v)+' has sent the treaty back, in two halves.':'📜 Somebody has broken the treaty with '+short(t.v)+'. The paper isn’t worth much this morning.','bad');}
+function after1(w,y,cw){
+  if(!QUARREL.on())return;if(cw){if(w.sm){var q0=QUARREL.all()[w.sm.v];if(q0)delete q0.sm;w.sm=null;}return;}
+  if(w.sm&&!QUARREL.all()[w.sm.v]&&!w.sm.iron){w.sm=null;return;}
+  var q=QUARREL.top();if(!q||q.s<3||!able(q.v)||y===q.y||q.s===3&&q.ly===y)return; // a closed border gets a year to think, an ultimatum doesn't have one
+  if(E.roll('sucall'+y+q.v)>=(q.s===4?SUMMIT.P[1]:SUMMIT.P[0]))return;
+  var sm=start(q.v,role(q));if(!sm.me||!E.manual())auto(sm);}
+var _qy=QUARREL.year;QUARREL.year=function(w,y){if(QUARREL.on())before(y);var r=_qy.apply(this,arguments);after1.apply(this,arguments);return r;};
+
+/* ==== a table to practise on: for the inspector, and for tools/engine-play.js ==== */
+function practice(me,n){ // n picks the year, the quarrel and the Kage's mood, so that everything can be seen once
+  n=n||0;var w=W(),v=BIG.filter(function(x){return x!==S.village;})[n%4];if(me==='iron'){iron1();return;}w.sm=null;Object.keys(QUARREL.all()).forEach(function(x){delete QUARREL.all()[x];});
+  var q=QUARREL.start(v,Object.keys(NAT)[n%8]);q.s=3+n%2;q.h=70;q.t=['them','third','us'][n%3];q.pr=(n>>1)%3;w.sm=make(v,me);w.sm.practice=1;
+  if(n%5===4){w.fav=w.fav||{};w.fav[v]=1;}if(n%6===5)['burnt','threat','lie','broke','kept','bought','black','saved','truth','treaty'].forEach(function(m,i){if(i===(n/6|0)%10)recall(w.sm.K.F,m);});}
+
+/* ==== the summit of the year 79: the same table, another question. Will five villages that can't stand each other fight side by side? ==== */
+function iron1(){
+  var w=W(),y=curYear(),o=BIG.filter(function(v){return v!==S.village;}),me=S.rank==='kage',sm=w.sm={y:y,v:'',me:'iron',n:S.name,pl:'fort',K:{},deal:[],say:[],used:[],hand:[],vis:0,rd:0,q:null,iron:1};
+  o.sort(function(a,b){var R=['village_kumo','village_iwa','village_kiri','village_suna','village_konoha'];return R.indexOf(a)-R.indexOf(b);});
+  OT.forEach(function(s,i){sm.K[s]=seat(o[i],79);});var D={id:'char_danzo_shimura',n:'Danzō Shimura',lean:0,d:0,v:'village_konoha'};
+  if(canonAlive(D.id,79)){if(S.village==='village_konoha'){sm.D='L';sm.K.L=D;}else OT.forEach(function(s){if(sm.K[s].v==='village_konoha'){sm.K[s]=D;sm.D=s;}});}
+  if(!me&&!sm.K.L)sm.K.L=seat(S.village,79);
+  table(sm).forEach(function(k){k.lean=k.id==='char_gaara_kazekage'?1:k.id==='char_a_yotsuki'||k.id==='char_onoki_tsuchikage'?-1:0;});return sm;}
+function iron(){if(!E.manual()||!S.village||BIG.indexOf(S.village)<0||W().sm&&!W().sm.iron&&W().sm.y===curYear())return false;iron1();return true;}
+
+/* ==== the table on the screen: five faces, what they think now, and what your last sentence did ==== */
+function pic(k){var u=null;try{u=k.id&&window._portraitFor?window._portraitFor(k.id,curYear()):null;}catch(x){SLERR(x,'summit');}return u?'<img src="'+esc(u)+'" alt="">':'<i>'+esc(VILLAGES[k.v].e)+'</i>';}
+function mood(k){return MOOD.filter(function(m){return m[0]===k.lean;})[0][1];}
+function head(){var sm=cur();if(!sm)return '';return '<div class="su-t">'+table(sm).map(function(k){return '<div class="su-k m'+(k.lean+3)+(k.d>0?' up':k.d<0?' dn':'')+'"><span class="su-p">'+pic(k)+(k.d?'<u>'+(k.d>0?'▲':'▼')+'</u>':'')+'</span><b>'+esc(up(nm(k).replace(/^the /,'')))+'</b><small>'+esc(mood(k))+'</small></div>';}).join('')+'</div>'+
+   (sm.deal.length?'<div class="su-d">'+sm.deal.map(function(t){return '<span>'+term(t).icon+' '+esc(term(t).title)+'</span>';}).join('')+'</div>':'');}
+/* on the page of the villages: a treaty, a called summit, and the button of the Kage */
+var _bar=QUARREL.bar;QUARREL.bar=function(v){
+  var h=_bar.apply(this,arguments),w=W(),q=QUARREL.all()[v];
+  treaties(v).forEach(function(t){h+='<div class="qu su-b"><b>📜 Treaty of the year '+t.y+'</b>'+t.t.map(function(x){return '<div>'+term(x).icon+' '+esc(E.text(term(x).x.replace('{spot}',spotOf(t)),E.plain()))+'</div>';}).join('')+'<small>'+(t.g.length?'Signed by '+esc(t.g.concat(v).map(short).join(', '))+'. ':'')+'Runs until '+(t.y+LIFE)+'.</small></div>';});
+  if(q&&w.sm&&w.sm.v===v&&!w.sm.done)h+='<div class="muted qu-o">🪑 The five Kage are going to meet because of this.</div>';
+  else if(q&&q.s>=2&&S.rank==='kage'&&able(v))h+='<div class="wd-b"><button type="button" class="chip actchip" data-wd="sumcall|'+v+'">🪑 Call the five Kage together</button></div>';
+  var L=(w.sms||[]).filter(function(x){return x.v===v;}).slice(-1)[0];if(L)h+='<details class="qu-d"><summary>🪑 The summit of the year '+L.y+'</summary><div class="muted">'+esc(L.k.join(', '))+(L.me==='kage'?' and '+esc(L.nm):'')+' '+esc(outText({out:L.how,q:{n:L.n}}))+'.</div></details>';
+  return h;};
+function spotOf(t){var o=QUARREL.old().filter(function(x){return x.n===t.n;})[0];return o?o.p:'the place';}
+var _wa=wdAct;wdAct=function(a,v){if(a==='sumcall'){if(call(v)){save();wdDraw();toast('The letters are on their way.');}return;}return _wa.apply(this,arguments);};
+/* while the Kage are travelling, nobody moves, and a treaty makes the next quarrel rarer */
+function holds(v){var w=S&&S.world;return !!(w&&w.sm&&w.sm.v===v&&!w.sm.out);}
+function calmer(v){return treaties(v).length?.6:1;}
+
+/* ==== the kind of scene ==== */
+E.kind('summit',{order:62,title:'The five Kage',icon:'🪑',big:true,pr:4000,fields:{title:'str!',icon:'str',role:'enum:kage|envoy|guard|spy|iron!',scenes:'scenes!'},scenes:function(en){return en.data.scenes;},
+ skip:function(m){var sm=S.world&&S.world.sm;return !sm||sm.me!==m.en.data.role;},
+ block:function(en){var sm=S.world&&S.world.sm;return !sm?'no summit has been called':sm.done?'it’s over':sm.me!==en.data.role?'you’re there as '+(sm.me||'nobody'):sm.y!==curYear()?'it’s next year':'';},
+ enter:function(m){if(!cur()||cur().me!==m.en.data.role)practice(m.en.data.role,Math.floor(E.roll('pr')*48));},head:head,
+ played:function(m,e,y,half){var w=W(),sm=w.sm;if(!sm)return;if(sm.iron)w.sm=null;else{if(half&&!sm.out)auto(sm);else if(!sm.out)settle(sm);w.sm=null;}},
+ label:function(m){return m.en.data.title;}});
+
+/* ==== words, conditions and effects of the scripts ==== */
+var SEATS=['F','A','B','C','L','X'];
+/* the table; without a summit an imagined one, so that a word never falls over */
+function now(){return cur()||make(BIG.filter(function(v){return v!==S.village;})[0],'kage');}
+function K(s){var sm=now(),k=sm.K[s==='X'?sm.x||'A':s==='D'?sm.dirt:s];return k||sm.K.A||sm.K.F;}
+function isSeat(a){return /^(F|A|B|C|L|X|D)$/.test(a)?'':'must be one of F A B C L X D';}
+E.word('seat',{check:function(a){return /^(F|A|B|C|L|X|D)(\.(he|him|his|himself|v|title|addr))?$/.test(a)?'':'must look like {seat:F} or {seat:F.his}';},fn:function(a){var p=a.split('.'),k=K(p[0]);return p[1]==='addr'?(/^the /.test(nm(k))?VILLAGES[k.v].kage:nm(k)):p[1]==='title'?'the '+VILLAGES[k.v].kage:say(k,'{'+(p[1]||'n')+'}');}});
+var LINES={look:'x',opens:'open',talks:'talk',wants:'aimx',hint:'hint',never:'nope',leaves:'out',signs:'sign',dirt:'dirt'};
+Object.keys(LINES).forEach(function(w){E.word(w,{check:isSeat,fn:function(a){var k=K(a);return say(k,prof(k)[LINES[w]],now());}});});
+E.word('memo',{check:isSeat,fn:function(a){return memo(K(a));}});
+E.word('heard',{args:'int',fn:function(a){return now()&&now().say[a-1]||'';}});
+E.word('proofline',{fn:function(){var sm=now(),q=QUARREL.all()[sm.v]||sm.q;return QUARREL.shows(q,sm.v);}});
+E.word('term',{check:function(a){return !a||/^\d$/.test(a)?'':isSeat(a);},fn:function(a){var sm=now(),t=/^\d$/.test(a||'')?offers(sm)[a-1]:prof(K(a||'X')).aim;return t?term(t).title:'';}});
+E.word('termx',{args:'int',fn:function(a,C){var t=offers(now())[a-1];return t?E.text(term(t).x,C):'';}});
+E.word('price',{args:'int',fn:function(a){var t=offers(now())[a-1];return t?term(t).price:'';}});
+E.word('deal',{fn:function(){var L=now().deal.map(function(t){return term(t).title.toLowerCase();});return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'nothing yet';}});
+var NOPE=['{^n} puts the pen back.','{^n} reads it to the end, turns it over, and finds nothing on the back, either.','“Not like that,” says {n}. It doesn’t sound angry. It sounds tired.','{^n} leaves the line empty and draws a small dot at the end of it. For later, perhaps.','{^n} hands the pen on.','“I’d have to explain that at home,” says {n}, “and I can’t.”'];
+E.word('undersign',{args:'word',check:isSeat,fn:function(a){var sm=now(),k=K(a);if(!sm.K[a])return '';return say(k,sm.sig&&sm.sig.indexOf(k.v)>=0?prof(k).sign:sm.out==='war'&&a==='F'||k.lean<=-2?prof(k).out:NOPE[EPISODE.hash(nm(k)+sm.y)%NOPE.length],sm);}});
+E.word('site',{fn:function(){return {monastery:'the monastery above the snow line',ship:'the ship between the islands',fort:'the old samurai fort'}[now().pl];}});
+var cn=function(n,o){E.condition(n,o);};
+cn('site',{args:'word',say:function(a){return 'the summit is at the '+a[0];},fn:function(a){return !!cur()&&cur().pl===a[0];}});
+cn('nightwalk',{say:function(){return 'there’s time for another visit tonight';},fn:function(){return !!cur()&&cur().vis>0;}});
+cn('unseen',{check:function(a){return isSeat(a[0]);},say:function(a){return 'you haven’t been to seat '+a[0];},fn:function(a){var sm=cur(),k=sm&&sm.K[a[0]];return !!k&&!k.seen;}});
+cn('say',{args:'word',check:function(a){return TAGS.concat('favour').indexOf(a[0])>=0?'':'no such argument: '+a[0];},say:function(a){return 'you can still use: '+a[0];},fn:function(a){return !!cur()&&hand(cur(),a[0]);}});
+cn('lean',{check:function(a){return isSeat(a[0])||(/^m?\d$/.test(a[1]||'')?'':'needs a number after the seat');},say:function(a){return 'seat '+a[0]+' is at '+a[1]+' or better';},fn:function(a){var k=cur()&&cur().K[a[0]];return !!k&&k.lean>=E.num(a[1]);}});
+cn('offer',{args:'int',say:function(){return 'there’s another line to offer';},fn:function(a){var sm=cur();return !!sm&&sm.deal.length<3&&!!offers(sm)[+a[0]-1];}});
+cn('dealt',{say:function(){return 'something is in the paper';},fn:function(){return !!cur()&&cur().deal.length>0;}});
+cn('heard',{args:'int',say:function(){return 'somebody answered';},fn:function(a){return !!cur()&&!!cur().say[+a[0]-1];}});
+cn('remembers',{check:function(a){return isSeat(a[0]);},say:function(){return 'this Kage remembers you';},fn:function(a){var k=cur()&&cur().K[a[0]];return !!k&&mem(k).m.length>0;}});
+cn('came',{args:'word',check:function(a){return /^(treaty|thin|broken|war)$/.test(a[0])?'':'must be treaty, thin, broken or war';},say:function(a){return 'the summit ended: '+a[0];},fn:function(a){return !!cur()&&cur().out===a[0];}});
+cn('trouble',{args:'word',check:function(a){return /^(coin|knife|walk|bridge)$/.test(a[0])?'':'must be coin, knife, walk or bridge';},say:function(a){return 'what goes wrong: '+a[0];},fn:function(a){return !!cur()&&trouble(cur())===a[0];}});
+var FACT={danzo:function(m){return m.D&&!(S.ledger&&S.ledger.flags&&S.ledger.flags['cliff.played']&&!S.ledger.flags['cliff.danzo_eye']);},danzo_here:function(m){return m.D;},bought:function(m){return m.bought;},folder:function(m){return m.dirt;},lie:function(m){return m.lie;},talking:function(m){return m.out==='treaty'||m.out==='thin';}};
+cn('facts',{args:'word',check:function(a){return FACT[a[0]]?'':'must be one of '+Object.keys(FACT).join(', ');},say:function(a){return 'at the summit: '+a[0];},fn:function(a){return !!cur()&&!!FACT[a[0]](cur());}});
+cn('treaty',{args:'word?',say:function(a){return 'your village has got a treaty'+(a[0]?' about '+a[0]:'');},fn:function(a){return QUARREL.on()&&treaties().some(function(t){return curYear()>t.y&&(!a[0]||t.t.indexOf(a[0])>=0);});}});
+cn('tornup',{say:function(){return 'a treaty was broken lately';},fn:function(){var b=QUARREL.on()&&W().trb;return !!b&&curYear()-b.y<=1;}});
+cn('owing',{say:function(){return 'you promised a Kage something, and it never got into a paper';},fn:function(){var L=QUARREL.on()&&W().sp;return !!L&&L.some(function(p){return curYear()-p.y>=1&&curYear()-p.y<9;});}});
+/* what goes wrong is something you did, or something that was in the quarrel all along */
+function trouble(sm){if(sm.tr)return sm.tr;var q=sm.q||{};return sm.tr=sm.bought||sm.black?'coin':q.t==='third'?'knife':sm.K.F.lean<=0?'walk':'bridge';}
+var fx=function(n,o){E.effect(n,o);};
+fx('visit',{check:isSeat,fn:function(a){var sm=cur();if(a==='D')a=sm.dirt;sm.x=a;sm.K[a].seen=1;sm.vis--;calm(sm);return '';}});
+fx('argue',{check:function(a){return TAGS.concat('favour','own').indexOf(a)>=0?'':'no such argument: '+a;},fn:function(a){var sm=cur();if(a==='own'){var p=prof(sm.K.L||sm.K.A);a=p.likes.filter(function(t){return has(sm,t);})[0]||'quiet';sm.lt=a;}argue(sm,a);return '';}});
+fx('sway',{check:function(a){return /^(F|A|B|C|L|X|D|all)[+-]\d$/.test(a)?'':'must look like sway:F+1 or sway:all-1';},fn:function(a){var sm=cur(),s=a.slice(0,-2),n=+a.slice(-2);calm(sm);if(s==='all')table(sm).forEach(function(k){move(k,n);});else move(K(s),n);return '';}});
+fx('grant',{check:isSeat,fn:function(a){var sm=cur(),k=K(a),t=prof(k).aim;put(sm,t,k);move(k,k===sm.K.F?2:2);k.pr=t;return '📜 '+term(t).title;}});
+fx('offer',{args:'int',fn:function(a){var sm=cur(),t=offers(sm)[a-1];if(!t)return '';put(sm,t);return '📜 '+term(t).title;}});
+fx('strike',{fn:function(){var sm=cur(),t=sm.deal.filter(function(t){return prof(sm.K.F).never===t;})[0]||sm.deal[sm.deal.length-1];strike(sm,t);return '✒️ Crossed out: '+term(t).title;}});
+fx('bribe',{fn:function(){var sm=cur(),k=K('X'),p=prof(k),n=Math.min(S.ryo,sm.me==='kage'?6000:1500);S.ryo-=n;calm(sm);if(p.likes.indexOf('gold')>=0||p.hates.indexOf('gold')<0&&EPISODE.hash(k.n+'purse')%2){move(k,2);sm.bought=sm.x;k.bt=1;recall(k,'bought');sm.say=[say(k,'The purse stays on the table. When you look again, there’s a cloth over it. “I didn’t see that,” says {n}. “You didn’t, either.”')];}
+  else{move(k,-2);recall(k,'bought');sm.say=[p.no.gold?say(k,p.no.gold,sm):say(k,'{^n} pushes the purse back with one finger, very slowly, all the way across the table.')];}return '💰 -'+fmt(n)+' ryō';}});
+fx('folder',{check:function(a){return /^(use|burn)$/.test(a)?'':'must be folder:use or folder:burn';},fn:function(a){var sm=cur(),k=K('X');calm(sm);if(a==='burn'){move(k,2);recall(k,'burnt');}else{k.lean=1;k.d=1;sm.black=sm.x;recall(k,'black');}delete sm.dirt;return '';}});
+fx('turn',{fn:function(){calm(cur());return '';}});
+fx('paper',{fn:function(){paper(cur());return '';}});
+fx('settle',{fn:function(){var sm=cur();settle(sm);return {treaty:'📜 A treaty',thin:'🪑 Half a page',broken:'🪑 No signature',war:'🪑 An empty chair'}[sm.out];}});
+fx('hush',{fn:function(){cur().lie=1;return '';}});
+fx('blame',{fn:function(){cur().told=1;return '';}});
+fx('foil',{check:function(a){return /^(all|F|L)$/.test(a)?'':'must be all, F or L';},fn:function(a){var sm=cur();calm(sm);table(sm).forEach(function(k){if(a==='all'||sm.K[a]===k){move(k,1);if(!sm.iron)recall(k,'saved');}});return '';}});
+fx('escapes',{fn:function(){var sm=cur();if(sm.D)delete sm.K[sm.D];return '';}});
+fx('allied',{fn:function(){stS();var sm=cur(),T=table(sm),n=T.filter(function(k){return k.lean>=1;}).length;sm.won=n>=T.length-1?1:0;sm.out=sm.won?'treaty':'thin';if(sm.won){S.arc.f.alliance=1;S.rep+=15;log('🏔️ The Allied Shinobi Forces are born.','good');}else{S.rep+=4;log('🏔️ The five Kage go home without an answer. Madara gives it to them a few weeks later: he declares war on everybody at once. After that they sign.','info');S.arc.f.alliance=1;}return sm.won?'⭐ +15':'⭐ +4';}});
+fx('honour',{fn:function(){var w=W(),p=(w.sp||[]).shift();if(p){recall({id:p.id,n:p.n,v:p.v},'kept');w.rel[p.v]=clamp((w.rel[p.v]||0)+12,-100,100);}return '🤝 A promise kept';}});
+fx('renege',{fn:function(){var w=W(),p=(w.sp||[]).shift();if(p){recall({id:p.id,n:p.n,v:p.v},'broke');w.rel[p.v]=clamp((w.rel[p.v]||0)-15,-100,100);}return '';}});
+E.word('debtor',{fn:function(){var p=(W().sp||[])[0];return p?p.n.replace(/ \(.*/,''):'Mei Terumī';}});
+E.word('debt',{fn:function(){var p=(W().sp||[])[0];return p?term(p.t).title.toLowerCase():'the open road';}});
+E.word('partnerv',{fn:function(){var T=treaties(),t=T[T.length-1],b=W().trb;return short(t?t.v:b?b.v:BIG.filter(function(v){return v!==S.village;})[0]);}});
+
+return {P:[.22,.4],BIG:BIG,TAGS:TAGS,NAT:NAT,GAP:GAP,LIFE:LIFE,cur:cur,make:make,start:start,call:call,able:able,role:role,auto:auto,argue:argue,put:put,strike:strike,offers:offers,settle:settle,trouble:trouble,treaties:treaties,prof:prof,name:nm,line:say,who:who,seat:seat,table:table,recall:recall,memo:memo,feel:feel,holds:holds,calmer:calmer,practice:practice,iron:iron,head:head,before:before,hand:hand,breakup:break1};})();
+window.SUMMIT=SUMMIT;
+
+/* How every Kage of the series sits at the table (summit.js, docs/engine.md: "seat"), and what can stand in a treaty ("term").
+   likes / hates: which arguments move them. aim: what they want in the paper. never: what they won't sign.
+   {n} is how people speak of them, {he} {him} {his} as everywhere. */
+ENGINE.pack('the paper',{term:{
+ court:{title:'One court',icon:'⚖️',x:'Whoever did it stands before judges from both villages.',price:'Your own people can be judged by strangers.'},
+ ground:{title:'Common ground',icon:'🪨',x:'No soldiers at {spot} any more, neither theirs nor ours.',price:'You give up half of a place.'},
+ road:{title:'The open road',icon:'🛤️',x:'Letters, carts and lovers pass the border without paying.',price:'Smugglers will use it, too.',fx:['ryo+400']},
+ students:{title:'The exchange',icon:'🎒',x:'Every year two children of each village go to school in the other one.',price:'Somebody has to choose the first two.'},
+ watch:{title:'The shared watch',icon:'🔥',x:'At the border one of theirs and one of ours sit at the same fire.',price:'They’ll see how few you are.'},
+ blood:{title:'Bread for the families',icon:'🍚',x:'Both villages pay for the families, whoever was guilty.',price:'It costs money for years.',fx:['ryo-250']},
+ beasts:{title:'A day’s march',icon:'🐾',x:'No tailed beast comes nearer to a border than a day’s march.',price:'The strongest thing you’ve got stays at home.'},
+ arms:{title:'The locked chest',icon:'🗝️',x:'No forbidden jutsu is used against a village that signed.',price:'You promise not to do what you’d do last of all.'}}});
+ENGINE.pack('the hats',{seat:{
+/* ---- Konoha ---- */
+hashirama_senju:{nm:'Hashirama',likes:['people','truth'],hates:['steel','gold'],aim:'students',never:'court',
+ x:'{^n} has already said hello to everybody, including the samurai at the door and a dog.',
+ open:'“I’ve written a speech,” says {n}, “and lost it on the way here. So: something bad has happened. I’d like it not to happen again. That was more or less the speech.”',
+ talk:'“I once fought a man for twenty years,” says {n}. “Then we had children running around in the same street. I can recommend the second thing.”',
+ aimx:'“Children,” says {n} at once. “Two from every village, in the others’ schools. Nobody burns down a town where his daughter’s got a desk.”',
+ hint:'Talk to {n} about people and {he} melts. {^he} can’t stand it when somebody puts money next to a dead man.',
+ yes:{people:'{^n} blows {his} nose for so long that the samurai look worried. “Go on,” {he} says.',truth:'{^n} gets up, comes round the whole table and shakes your hand. It hurts a bit.'},
+ no:{steel:'{^n} stops smiling. It gets very still in the room, the way it does in a wood. “Please don’t,” {he} says.',gold:'“Put that away,” {n} says quietly. “I knew somebody’s brother once who had a price. It was the wrong one.”'},
+ shrug:'“Hm,” says {n}, and looks out of the window at a tree. You’re fairly sure that the tree looks back.',
+ nope:'“Not my people in front of a stranger’s judge,” says {n}. “I’ve promised every clan that their own would look after them. It’s the only reason they moved in.”',
+ out:'{^n} bows, very low, and goes. That’s worse than if {he}’d shouted.',
+ sign:'{^n} signs so hard that it can be read on the table afterwards.',
+ dirt:'gambling debts, eleven pages of them, all of them in {his} brother’s handwriting'},
+tobirama_senju:{nm:'Tobirama',likes:['proof','quiet'],hates:['joke','people'],aim:'arms',never:'beasts',
+ x:'{^n} has brought {his} own chair, {his} own ink and a list of everybody who’s in the building.',
+ open:'“There are fourteen people in this house who aren’t on the list,” says {n}. “Twelve of them are guards. We’ll begin when I know about the other two.”',
+ talk:'“Feelings start wars. Rules end them,” says {n}, and turns the page. “Paragraph one.”',
+ aimx:'“I’ve invented things that shouldn’t have been invented,” says {n} and looks at the candle. “I want a rule that would have stopped me. For everybody. Forbidden jutsu stay in the chest.”',
+ hint:'{^n} wants to see it in writing. If you joke, or bring in a crying mother, {he} thinks you’ve got nothing better.',
+ yes:{proof:'{^n} pulls it over, reads it twice, and makes a small mark in the margin. From {him} that’s applause.',quiet:'{^n} looks up. It seems to be the first thing today {he} agrees with.'},
+ no:{joke:'“Was that a joke?” asks {n}. “Please say so beforehand next time. Then I can leave.”',people:'“Everybody in this room has buried somebody,” says {n}. “If that were an argument, there’d be no wars.”'},
+ shrug:'{^n} writes it down. {^he} writes everything down.',
+ nope:'“No limits for the beasts,” says {n}. “My brother gave them away like oranges. I’d like at least to be able to use ours.”',
+ out:'{^n} isn’t there any more. {^his} chair isn’t either. Nobody saw either of them go.',
+ sign:'{^n} corrects two commas and signs.',
+ dirt:'the notes for a jutsu that brings back the dead, and a list of whom it was tried on'},
+hiruzen_sarutobi:{nm:'Hiruzen',likes:['people','past'],hates:['steel','proof'],aim:'blood',never:'arms',
+ x:'{^n} has lit {his} pipe next to the sign that says you mustn’t.',
+ open:'“I’ve sat at this kind of table more often than I’d like,” says {n}. “It always begins with somebody who hasn’t slept. Good morning.”',
+ talk:'“When you’re old, you know the names on the stone better than the ones in the street,” says {n}. “I’d like to stop learning new ones there.”',
+ aimx:'“I pay the families out of my own drawer,” says {n}. “It isn’t enough. I want it written down that both sides pay. For everybody, guilty or not.”',
+ hint:'{^n} remembers every name from every war. With accusations on paper {he} only gets tired: {he}’s read too many that were forged.',
+ yes:{people:'The pipe has gone out. {^n} doesn’t notice. “How old?” {he} asks.',past:'{^n} knows all the names. {^he} says them along with you, quietly, a little faster than you do.'},
+ no:{steel:'“I’m sure you’ve got many,” says {n}. “So had the boys at the bridge.” Something behind {him} creaks. It’s only the chair. Everybody looks anyway.',proof:'“Paper,” says {n}. “Danzō brings me some like that every Monday.”'},
+ shrug:'{^n} draws on {his} pipe. A ring of smoke crosses the table and falls apart in front of you.',
+ nope:'“There’s a chest in my cellar that I check every night,” says {n}. “I won’t have anybody else counting what’s in it.”',
+ out:'{^n} knocks out {his} pipe. “I’ll be at home,” {he} says, “writing letters to mothers.”',
+ sign:'{^n} signs, and pats the paper as though it were a child that has to go to school.',
+ dirt:'a report about a laboratory under {his} own village, with “seen” on it in {his} handwriting'},
+minato_namikaze:{nm:'Minato',likes:['truth','people'],hates:['steel','joke'],aim:'watch',never:'beasts',
+ x:'{^n} is standing at the window. You didn’t see {him} walk there. Two of the older Kage have put their chairs against the wall.',
+ open:'“Some of you have lost people because of me,” says {n}. “I know how many. I’d rather start with that than have it stand behind the door all day.”',
+ talk:'“I can be at that border in the time it takes you to blink,” says {n}. “I’d like to be bored there.”',
+ aimx:'“One fire, two guards, one from each side,” says {n}. “They’ll hate it for a month. Then they’ll start sharing their food. I’ve seen it. It works on anybody.”',
+ hint:'{^n} is honest until it hurts and likes it when others are. Threats don’t frighten {him}. They make {him} fast.',
+ yes:{truth:'“Thank you,” says {n}. {^he} means it. You can see that some of the tension goes out of {his} shoulders.',people:'{^n} takes a little notebook from {his} vest and writes down the name. There are many names in it.'},
+ no:{steel:'“Please count again,” {n} says, in a friendly way. {^he}’s standing on the other side of you now. Nobody saw that, either.',joke:'{^n} smiles, but only with the part of {his} face that’s responsible for politeness.'},
+ shrug:'“I understand,” says {n}, and that’s not the same as yes.',
+ nope:'“No,” says {n}, and for the first time {he} isn’t friendly. “Where our beast is, is a family matter.”',
+ out:'“I’m sorry,” says {n}. There’s only {his} chair left, still rocking.',
+ sign:'{^n} signs with a very neat, very small signature, and says thank you to the pen.',
+ dirt:'a letter to {his} wife with the whole route of the night patrols in it, and a drawing of a frog'},
+tsunade_senju:{nm:'Tsunade',likes:['truth','joke'],hates:['past','quiet'],aim:'blood',never:'arms',
+ x:'{^n} has asked for something stronger than tea. {^he}’s got it.',
+ open:'“Good,” says {n}. “Who’s lying today? Raise your hand, then we’ll be home for dinner.”',
+ talk:'“I’ve sewn up both sides,” says {n}. “They’re the same colour inside.”',
+ aimx:'“Doctors and bread,” says {n}. “For the families. On both sides, no questions. I don’t want to hear the word ‘guilty’ in a sentence with the word ‘hungry’.”',
+ hint:'Say it straight, or make {him} laugh. If you begin with the old wars, {he}’ll need another bottle, and then nothing gets done.',
+ yes:{truth:'{^n} hits the table with {his} flat hand. The table has got a crack now. “THAT’S how you do it,” {he} says.',joke:'{^n} laughs so loudly that a guard puts his head in at the door.'},
+ no:{past:'“Leave the dead out of it,” says {n}. “Two of them are mine.” {^he} turns the glass round and round.',quiet:'“If nobody’s going to say anything, I can go and lose money,” says {n}.'},
+ shrug:'{^n} empties the glass and holds it out. It isn’t clear whether that was an answer.',
+ nope:'“My chest stays my chest,” says {n}. “Some of what’s in there is the only reason people in my hospital wake up again.”',
+ out:'{^n} takes the short way, through the wall.',
+ sign:'{^n} signs. “If anybody breaks this,” {he} says kindly, “I’ll come round.”',
+ dirt:'what {he} owes, and to whom, in seven countries'},
+kakashi_hatake:{nm:'Kakashi',likes:['quiet','truth'],hates:['steel','gold'],aim:'students',never:'court',
+ x:'{^n} arrives last and says something about a black cat.',
+ open:'“Sorry I’m late,” says {n}. “I got lost on the path of negotiation.” Nobody laughs. {^he} seems to have expected that.',
+ talk:'“Those who break the rules are scum,” says {n}. “Those who drop their friends because of a rule are worse. Let’s write one down that doesn’t force anybody to choose.”',
+ aimx:'“Let the children do it,” says {n}. “Two from here, two from there, for a year. I once had three who couldn’t stand each other. You wouldn’t believe what became of them.”',
+ hint:'{^n} seems to be asleep. {^he} isn’t. With {him} it helps to say one true sentence and then stop.',
+ yes:{quiet:'{^n} turns a page in {his} book. Then {he} closes it. The others have never seen {him} do that.',truth:'“Hm,” says {n}, and {his} one visible eye turns into a small curve.'},
+ no:{steel:'“That’s a lot of shinobi,” says {n}. “I’ve stood in front of a lot of stones. Shall I tell you which is which?”',gold:'“My father was offered a way out like that,” says {n}. “It cost more than it said on the paper.”'},
+ shrug:'“Mm-hm,” says {n} into {his} book.',
+ nope:'“A court full of strangers,” says {n} slowly. “They’d have been right about my father, by the rules. No.”',
+ out:'There’s a puff of smoke, and on the chair there’s a small dog, who looks embarrassed and then goes, too.',
+ sign:'{^n} signs. Next to it {he} draws a small scarecrow.',
+ dirt:'what {he} really reads during meetings, with the page numbers'},
+naruto_uzumaki:{nm:'Naruto',likes:['people','joke'],hates:['steel','quiet'],aim:'road',never:'arms',
+ x:'{^n} has brought instant noodles for everybody and is looking for hot water.',
+ open:'“Okay! So!” says {n}. “Nobody’s leaving this room until we’re friends. I’ve got time. There are a lot of me.”',
+ talk:'“Everybody hated me when I was a kid,” says {n}, as if {he} were talking about the weather. “Then one person didn’t. That was enough. So: who’s going to be the one?”',
+ aimx:'“Open the road!” says {n}. “I’ve got friends in every one of your villages, and it takes me three stamps to have lunch with them. THREE.”',
+ hint:'With {n} it goes through the stomach or the heart. If you say nothing, {he} thinks that you’re sad.',
+ yes:{people:'{^n} is on {his} feet. “And has anybody BEEN there yet?” {he} asks. “With the family? No? Then what are we doing here?”',joke:'{^n} laughs until the noodles come out of the wrong place.'},
+ no:{steel:'“I could do that, too,” says {n}. {^his} eyes are orange for a moment. “I won’t. See? That’s all there is to it.”',quiet:'“Say something,” says {n}. “I had years of people not saying anything to me.”'},
+ shrug:'{^n} scratches {his} head. “I’ll ask Shikamaru,” {he} says.',
+ nope:'“I’m not signing away a jutsu I might need to save one of you,” says {n}. “Sorry. Believe it.”',
+ out:'{^n} goes out, and after a moment you can hear {him} hitting a tree and saying sorry to it.',
+ sign:'{^n} signs across the whole bottom half of the page. The others squeeze themselves in around it.',
+ dirt:'{his} school reports, complete'},
+/* ---- Suna ---- */
+reto_kazekage:{nm:'Reto',likes:['gold','steel'],hates:['people','joke'],aim:'ground',never:'road',
+ x:'{^n} is the only one who hasn’t sat down. {^he} says that sitting costs water.',
+ open:'“The rest of you live where things grow,” says {n}. “Remember that when you call me greedy.”',
+ talk:'“Show me a treaty that you can drink,” says {n}.',
+ aimx:'“Land,” says {n}. “Green land. A strip so narrow that you wouldn’t even notice it. My people have never seen a wet field. They think I’m making it up.”',
+ hint:'{^n} respects what can be weighed or can hit. Tears are a waste of water.',
+ yes:{gold:'“At last,” says {n}. “Somebody who speaks a language.” {^he} sits down.',steel:'{^n} nods, slowly, like one trader to another. “Good. Now I know what I’m buying.”'},
+ no:{people:'“In my village we bury people at night,” says {n}, “because the ground’s too hot in the day. We don’t talk about it at dinner.”',joke:'“Laughing dries out the mouth,” says {n}.'},
+ shrug:'{^n} lets a handful of sand run through {his} fingers. It takes a while. {^he} watches it to the end.',
+ nope:'“Open the road, and by summer every young man I’ve got will be standing in a green field somewhere else,” says {n}. “No.”',
+ out:'“You had the chance to be cheap,” says {n}, and takes {his} water with {him}.',
+ sign:'{^n} reads every line aloud before {he} signs. It takes an hour. Nobody dares to cough.',
+ dirt:'how much water there really is left in {his} cellars'},
+shamon_kazekage:{nm:'Shamon',likes:['proof','joke'],hates:['past','steel'],aim:'arms',never:'beasts',
+ x:'{^n} has brought a small wooden man, and it’s pouring the tea.',
+ open:'“He’ll be taking notes,” says {n} and nods at the puppet. “He’s got the better memory, and he’s never insulted anybody.”',
+ talk:'“If a joint creaks, you don’t hit it,” says {n}. “You take it apart and look for the grain of sand.”',
+ aimx:'“I build things,” says {n}. “So I know what other people are building. I’d sleep better if the worst of it stayed in the box. Everybody’s box.”',
+ hint:'{^n} wants to see how a thing works. Show {him} the parts. Old battles bore {him}.',
+ yes:{proof:'{^n} holds it up to the light, turns it over and smells it. “Oh, that’s good work,” {he} says. “I mean: that’s terrible.”',joke:'The puppet laughs. {^n} looks at it in surprise.'},
+ no:{past:'“Yes, yes,” says {n}. “The heroes. And who oiled their knees?”',steel:'The puppet puts down the teapot. A blade as long as an arm comes out of its sleeve. “He’s only shy,” says {n}.'},
+ shrug:'{^n} screws at something under the table.',
+ nope:'“We’re just beginning to understand ours,” says {n}. “I’m not chaining it up a day’s march from the interesting places.”',
+ out:'{^n} goes. The puppet stays for a moment longer, bows, and takes the biscuits with it.',
+ sign:'The puppet signs. It has got a beautiful hand. {^n} signs underneath, as a witness.',
+ dirt:'what the first puppets were made from'},
+third_kazekage:{nm:'the Third Kazekage',likes:['steel','quiet'],hates:['gold','joke'],aim:'watch',never:'ground',
+ x:'{^n} is sitting quite still. Every nail in the room has turned a little towards {him}.',
+ open:'“I’m told that we need words,” says {n}. The ink in the inkwells trembles. “Then somebody should begin.”',
+ talk:'“Iron doesn’t get angry,” says {n}. “It’s there, or it isn’t. I’d like to see peace made from the same stuff.”',
+ aimx:'“I want to see the border,” says {n}. “My eyes, your eyes, the same fire. What I can see I don’t have to imagine. I imagine badly.”',
+ hint:'{^n} understands strength and silence. Everything in between sounds like a market to {him}.',
+ yes:{steel:'All the kunai in the room hum, very softly. “Good,” says {n}. “An honest sound.”',quiet:'The nails turn back. You hadn’t noticed how loud they were.'},
+ no:{gold:'The coins on the table stand up on their edges, roll to the end and fall down, one by one. {^n} hasn’t moved.',joke:'{^n} looks at you as one looks at rust.'},
+ shrug:'A little black sand moves on the table and lies still again.',
+ nope:'“Not one step of ground,” says {n}. “We’ve so little that I know all of it.”',
+ out:'{^n} gets up. The door opens for {him}. It’s got iron hinges.',
+ sign:'The pen writes by itself. {^n} watches it.',
+ dirt:'a letter from one of {his} own puppet makers, which says how {he} could be beaten'},
+rasa_kazekage:{nm:'Rasa',likes:['gold','proof'],hates:['people','past'],aim:'road',never:'blood',
+ x:'{^n} has worked out what this meeting costs per hour. The sum is lying in front of {him}.',
+ open:'“My lord has cut our budget again and sends his missions to you,” says {n}. “I mention it so that nobody asks later why I’m not smiling.”',
+ talk:'“A village lives on orders, water and fear,” says {n}. “I’d like to have more of the first two.”',
+ aimx:'“Trade,” says {n}. “No tolls, no stamps. I’ve got gold dust in my sleeves, and my own children eat millet.”',
+ hint:'{^n} thinks in columns. If you come with feelings, {he} thinks of {his} own, and then {he} gets hard.',
+ yes:{gold:'{^n} crosses out a number and writes a better one next to it.',proof:'{^n} checks it, line by line, with a ruler. “It adds up,” {he} says. It seems to surprise {him}.'},
+ no:{people:'“I’ve got three children,” says {n}. “I know exactly what I’ve asked of one of them. Don’t tell me about sacrifice.”',past:'“The past owes us money,” says {n}. “Like everybody else.”'},
+ shrug:'{^n} turns the hourglass over.',
+ nope:'“I won’t pay for their dead,” says {n}. “I can hardly pay for ours.”',
+ out:'“This has cost four thousand ryō,” says {n}, and shuts the book.',
+ sign:'{^n} signs, blots it with gold dust, and then collects the dust again.',
+ dirt:'what {he} ordered done to {his} own youngest son, with dates'},
+gaara_kazekage:{nm:'Gaara',likes:['truth','people'],hates:['steel','joke'],aim:'students',never:'beasts',
+ x:'{^n} is the youngest, and {he}’s the only one who’s holding out a chair for you.',
+ open:'“When I was small, people crossed the street because of me,” says {n}. “So I’ve got some practice in rooms like this one.”',
+ talk:'“I was a weapon,” says {n}. “Somebody asked me what I wanted instead. Nobody had ever tried that. It’s very cheap.”',
+ aimx:'“Somewhere there’s a child who’s eating alone,” says {n}. “In every one of our villages. I’d like to exchange them. Then they’d be guests. Guests get asked things.”',
+ hint:'{^n} says little and forgets nothing. Be honest. {^he}’s been lied to by professionals.',
+ yes:{truth:'{^n} looks at you for a long time. “That was difficult,” {he} says. “I know what it looks like when it’s difficult.”',people:'“What did {victim} have for breakfast that day?” asks {n}. Nobody else has asked that. Nobody else will forget it now, either.'},
+ no:{steel:'Sand is running down over the edge of the table, quite slowly. “I’ve been that,” says {n}. “You wouldn’t like it.”',joke:'“I don’t always notice when something’s funny,” says {n}. “Was it?”'},
+ shrug:'{^n} thinks about it. You can see it. It’s still not a yes.',
+ nope:'“The beasts aren’t cargo,” says {n}. “There’s somebody round each of them. I won’t sign where they’re allowed to walk.”',
+ out:'{^n} goes, and {he} pushes in {his} chair first.',
+ sign:'{^n} signs. Then {he} asks whether {he} may do the first letter again, because it isn’t nice.',
+ dirt:'a list of names from the years when {he} didn’t sleep. {^he} wrote it {himself}'},
+/* ---- Kiri ---- */
+byakuren_mizukage:{nm:'Byakuren',likes:['steel','proof'],hates:['joke','people'],aim:'court',never:'watch',
+ x:'{^n} has got a white fan and no expression at all.',
+ open:'“We’ve come by sea,” says {n}. “For eleven days. I’d like it to have been worth it for you.”',
+ talk:'“In the mist everybody’s a suspect,” says {n}. “That’s why I believe in judges, and not in faces.”',
+ aimx:'“Judges,” says {n}. “From both sides, behind a screen, and nobody knows who said what. I’ve got clans at home that settle everything with a swordfish.”',
+ hint:'{^n} thinks that a smile is a gap in the armour. Bring something hard: a fact or a blade.',
+ yes:{steel:'The fan stops. “Finally,” says {n}. “I’d been wondering whether you had a spine under that coat.”',proof:'{^n} shuts the fan with a snap. In Kiri, they tell you later, that means that somebody’s been condemned. It isn’t you.'},
+ no:{joke:'It gets a little damp in the room.',people:'“They drowned?” asks {n}. “Shot? Stabbed? I only ask because it’s so long now, and you still haven’t said.”'},
+ shrug:'The fan moves. The candle in front of you goes out.',
+ nope:'“Nobody looks into our mist,” says {n}. “That’s what it’s for.”',
+ out:'There’s fog in the doorway, and then there isn’t, and then there’s nobody in the chair.',
+ sign:'{^n} signs with a brush so thin that you have to tilt the paper to see it.',
+ dirt:'which of the great clans paid for {his} hat'},
+gengetsu_hozuki:{nm:'Gengetsu',likes:['joke','steel'],hates:['quiet','proof'],aim:'beasts',never:'court',
+ x:'{^n} has got the most beautiful moustache at the table, and {he} knows it.',
+ open:'“What a set of faces!” says {n}. “Has somebody died? Ah. Yes. Sorry. Do go on.”',
+ talk:'“You’re all so terribly bad at having fun,” says {n}. “I’m not surprised that you keep fighting. What else would you do in the evenings?”',
+ aimx:'“Keep those animals away from the coast,” says {n}. “Fighting’s for people. It’s supposed to be PERSONAL. Where’s the style in a hill with teeth?”',
+ hint:'Bore {n} and you’ve lost {him}. Make {him} laugh, or look {him} in the eye and threaten {him} nicely.',
+ yes:{joke:'“HA!” shouts {n} and thumps the back of the person next to {him}, who isn’t used to it.',steel:'“Oh, I like that,” says {n} and twirls {his} moustache. “Say it again. Slower.”'},
+ no:{quiet:'“Is anybody still alive?” {n} asks and waves a hand in front of your face.',proof:'“Papers!” groans {n}. “I got into this job so I wouldn’t have to read!”'},
+ shrug:'{^n} sees {himself} in the teapot and gives {himself} a wink.',
+ nope:'“A Hōzuki in front of a judge?” says {n}. “We run through their fingers. Literally. It’s embarrassing for everybody.”',
+ out:'“Boring!” calls {n} from the corridor. You can hear it for quite a while.',
+ sign:'{^n} signs with a flourish that takes up three lines, and then admires it.',
+ dirt:'forty letters to the leader of Iwa, all of them insults, all of them kept in a box with a ribbon'},
+third_mizukage:{nm:'the Third Mizukage',likes:['quiet','steel'],hates:['people','truth'],aim:'arms',never:'students',
+ x:'{^n} is sitting with {his} back to the wall and has counted the doors.',
+ open:'“I’ll listen,” says {n}. “I promise nothing else.”',
+ talk:'“Discipline,” says {n}. “Everything else is weather.”',
+ aimx:'“There are jutsu that I’ve forbidden my own people,” says {n}, “and I’d like to know that I’m not the only fool.”',
+ hint:'{^n} takes a confession for weakness, and grief for noise. {^he} feels at home in silence.',
+ yes:{quiet:'After a very long time {n} gives a nod so small that only the guards see it. They look at each other.',steel:'“Numbers,” says {n}. “Good. Those I can work with.”'},
+ no:{people:'“With us they fight each other before they graduate,” says {n}. “Only half of them do graduate. And you’re telling me about ONE?”',truth:'“You admit it?” {n} asks, and you can see that you’ve just become smaller for {him}.'},
+ shrug:'{^n} doesn’t blink. You begin to blink more.',
+ nope:'“No child of mine goes to school with you,” says {n}. “They’d come back asking questions.”',
+ out:'{^n} gets up. {^his} two guards get up in the same second. The door shuts without a sound.',
+ sign:'{^n} signs, and turns the paper face down.',
+ dirt:'the exam lists of {his} Academy. Every second name’s been crossed out'},
+yagura_karatachi:{nm:'Yagura',likes:['steel','proof'],hates:['truth','people'],aim:'arms',never:'watch',
+ x:'{^n} looks like a boy whose feet don’t reach the ground. Nobody mentions it.',
+ open:'“I know why I’m here,” says {n}. It sounds as though {he}’d learned it by heart.',
+ talk:'“Whoever has got a bloodline is a danger,” says {n}. “Whoever has got pity as well is a danger that’s late.”',
+ aimx:'“No forbidden arts at the coast,” says {n}. Then {he} frowns, as if {he}’d wanted to say something else and somebody had closed a door.',
+ hint:'Something about {n} isn’t right. {^he} answers a moment too late. Hard facts seem to get through to {him}; anything warm slides off.',
+ yes:{steel:'“Understood,” says {n} at once, like a soldier.',proof:'{^n} looks at it. For a moment {his} eyes are quite clear, and very frightened. “Yes,” {he} says. “That’s true.” Then it’s gone again.'},
+ no:{truth:'“Weakness,” says {n}. “It’s to be removed.” {^his} own guard looks at the floor.',people:'“We’ve got no use for that,” says {n}. {^his} hand’s holding on to the hook of {his} staff, very tightly.'},
+ shrug:'{^n} says nothing. A second too late {he} nods, at nobody.',
+ nope:'“Nobody comes to our border,” says {n}. “Nobody looks. Nobody.”',
+ out:'{^n} climbs down from the chair and goes, in step, though nobody’s marching with {him}.',
+ sign:'{^n} signs. The signature looks like somebody else’s.',
+ dirt:'a note from {his} own doctor: “He isn’t himself. I mean this quite exactly.”'},
+mei_terumi:{nm:'Mei',likes:['truth','joke'],hates:['past','gold'],aim:'court',never:'arms',
+ x:'{^n} smiles at everybody. The varnish on the arm of {his} chair is beginning to run.',
+ open:'“My village used to be called the Bloody Mist,” says {n}. “I’m the one who gets to scrub. So please, let’s not make any new stains.”',
+ talk:'“I can melt that door,” says {n}. “I knock. That’s the whole secret of diplomacy.”',
+ aimx:'“A court,” says {n}. “A real one. In my village people simply used to disappear. I’d like everybody to see once that you can also ask first.”',
+ hint:'{^n} likes honest people and quick ones. If you begin with the Bloody Mist, it gets hot in there. And don’t try to buy {him}.',
+ yes:{truth:'“Oh,” says {n}. “You really said it.” {^he} leans back, and it gets a little cooler in the room.',joke:'{^n} laughs. {^his} guard with the eyepatch writes down that {he} laughed.'},
+ no:{past:'“Careful,” says {n}, still smiling. A drop of something very hot falls on the floor and goes on through it.',gold:'“How sweet,” says {n}. “You think I’m for sale.” The coins have become one single coin.'},
+ shrug:'{^n} props {his} chin on {his} hand. “And?” {he} says.',
+ nope:'“Lava, acid, me,” says {n}. “We’re all on somebody’s list of forbidden things. No.”',
+ out:'“What a pity,” says {n}. There’s a hole in the shape of {him} where the door used to be.',
+ sign:'{^n} signs. The ink dries at once.',
+ dirt:'a list of the people from the old regime whom {he} let go, with their new names'},
+chojuro:{nm:'Chōjūrō',likes:['people','quiet'],hates:['steel','joke'],aim:'watch',never:'beasts',
+ x:'{^n} has said excuse me to the door and to the chair.',
+ open:'“Um,” says {n}. “I’ve, I’ve got notes.” {^he} puts a sword on the table that’s as big as a boat, and takes a small piece of paper out of the handle.',
+ talk:'“I used to be afraid of everything,” says {n}. “I still am. It’s, um. It’s quite useful. You look where you’re going.”',
+ aimx:'“A shared watch,” says {n}. “Nobody’s brave on their own at night. I’d have been glad of somebody. Anybody, really.”',
+ hint:'Don’t laugh at {n} and don’t shout. Give {him} time. What comes then is usually the best sentence of the day.',
+ yes:{people:'{^n} takes off {his} glasses and cleans them. It takes a while. “Sorry,” {he} says. “Sorry. Please go on.”',quiet:'“Thank you,” says {n}. “I nearly had it.” Then {he} says it, and it’s good.'},
+ no:{steel:'{^n} isn’t stammering any more. “Please don’t say that again,” {he} says. {^his} hand is on the sword.',joke:'{^n} goes red. “Was that about me?” {he} asks.'},
+ shrug:'“I’ll, um. I’ll write it down,” says {n}.',
+ nope:'“Ours was unhappy for so long,” says {n}. “The turtle. I promised that nobody would make rules for him again.”',
+ out:'“I’m sorry,” says {n}, “I’m so sorry,” and goes, and takes the door along by accident.',
+ sign:'{^n} signs, blows on the ink and says well done to it.',
+ dirt:'the speech {he} practised in front of the mirror, with stage directions'},
+/* ---- Kumo ---- */
+first_raikage:{nm:'the First Raikage',likes:['steel','truth'],hates:['quiet','gold'],aim:'watch',never:'ground',
+ x:'{^n} is wider than the door. Nobody knows how {he} got in.',
+ open:'“SPEAK,” says {n}. It’s probably {his} indoor voice.',
+ talk:'“We built our village on top of a mountain,” says {n}, “so that everybody would have to look us in the eye when they came.”',
+ aimx:'“I want to know who’s standing at my border,” says {n}. “Name, face, handshake. After that they can hit me if they like.”',
+ hint:'Look at {n} when you speak. Say what you mean. Whoever whispers or pays is a thief to {him}.',
+ yes:{steel:'{^n} roars with joy and bends the edge of the table. “THERE you are!”',truth:'“Ha,” says {n}, almost softly. “That took more than a sword.”'},
+ no:{quiet:'“If you’ve got something in your mouth,” says {n}, “swallow it or spit it out.”',gold:'{^n} squeezes the purse. When {he} opens {his} hand, it’s a small shiny plate.'},
+ shrug:'{^n} grunts. A picture falls off the wall.',
+ nope:'“Not a stone,” says {n}. “We carried every one of them up there ourselves.”',
+ out:'{^n} leaves. After that there’s a bigger door.',
+ sign:'{^n} takes the pen in {his} fist, like a knife, and stabs {his} name into the paper.',
+ dirt:'a letter which shows that {he} asked the enemy for terms once, in a hard winter'},
+second_raikage:{nm:'the Second Raikage',likes:['proof','past'],hates:['joke','steel'],aim:'court',never:'arms',
+ x:'{^n} has sat down with {his} back straight. {^his} two guards with the golden and the silver hair are smiling. {^he} isn’t.',
+ open:'“I’ve come to end something,” says {n}. “I’d be grateful if nobody made it difficult.”',
+ talk:'“A treaty’s only as strong as the people who stand behind your chair,” says {n}, and doesn’t turn round.',
+ aimx:'“Traitors,” says {n}, more softly than before. “Every village has got them. I want a court they can’t run away from by crossing a river.”',
+ hint:'{^n} is careful, and tired of heroes. {^he} believes in things that have been witnessed.',
+ yes:{proof:'“Witnesses?” asks {n}. “Good. Then we needn’t like each other.”',past:'{^n} nods at every name. At one of them {he} closes {his} eyes.'},
+ no:{joke:'“I’ve got people for that,” says {n}. Behind {him} somebody giggles, and it isn’t a nice sound.',steel:'“I’ve got men who talk like that,” says {n}. “I count my knives in the evening.”'},
+ shrug:'{^n} folds {his} hands and unfolds them again.',
+ nope:'“What lies in our vault are gifts from the Sage,” says {n}. “It isn’t for me to lock them up. And it isn’t for you.”',
+ out:'{^n} gets up. “I’d hoped,” {he} says, and leaves the sentence there.',
+ sign:'{^n} signs, and has it witnessed three times.',
+ dirt:'a warning about {his} own bodyguards. The seal hasn’t been broken yet'},
+third_raikage:{nm:'the Third Raikage',likes:['steel','past'],hates:['gold','truth'],aim:'ground',never:'beasts',
+ x:'{^n} has got a scar on {his} chest and stories about everybody who tried for a second one.',
+ open:'“I once fought a tailed beast until we both fell over,” says {n}. “It was an honest conversation. Let’s have one like that.”',
+ talk:'“If my people have to run, I stay behind,” says {n}. “That’s all I know about leading.”',
+ aimx:'“There’s a valley between us where nobody buries anybody,” says {n}, “because each side shoots at the other’s shovels. I want it to belong to nobody. So that they can lie down.”',
+ hint:'{^n} respects those who’ve stood somewhere. {^he} thinks that people who apologise want something.',
+ yes:{steel:'“Then stand there yourself,” says {n}, delighted, “and I’ll come, too!” It seems to be an invitation.',past:'“He was good,” says {n} at one of the names. “I killed him. He was very good.” {^he} raises {his} cup.'},
+ no:{gold:'“Do I look HUNGRY?” asks {n}.',truth:'“So you’re sorry,” says {n}. “Everybody’s sorry. I’ve got a whole cemetery of sorry.”'},
+ shrug:'{^n} cracks {his} knuckles, one after the other. There are ten of them, and nobody says a word until it’s over.',
+ nope:'“The ox stays with me,” says {n}. “We’re not done talking.”',
+ out:'There’s thunder, and the chair’s on fire.',
+ sign:'{^n} signs with one finger. It smokes.',
+ dirt:'where {his} one scar comes from. {^he} gave it to {himself}'},
+a_yotsuki:{nm:'A',likes:['steel','people'],hates:['quiet','joke'],aim:'arms',never:'court',
+ x:'{^n} has already broken one table. This is the second one.',
+ open:'“ENOUGH TEA!” shouts {n}. “Somebody’s been hurt, and we’re admiring the wallpaper! WHO WAS IT?”',
+ talk:'“I’ve got a brother,” says {n}. “He raps. I’d burn down half the world for him. Think about that before you say ‘acceptable losses’ in here.”',
+ aimx:'“No forbidden jutsu,” says {n}. “Yes, I know what they say about us and other people’s secrets! That’s exactly why! I want it to STOP being worth it!”',
+ hint:'{^n} is loud, but {he} listens when it’s about family. If you keep quiet, {he} thinks that you’re hiding something. {^he} usually says so.',
+ yes:{steel:'“HA!” {^n} hits the table. That was the second one. “At least you’ve got a spine!”',people:'For the first time today {n} lowers {his} voice. “Whose brother was that?” {he} asks.'},
+ no:{quiet:'“ARE YOU ASLEEP?” shouts {n}. The guards on the roof can hear it.',joke:'Something flies past you. It was a paperweight. “IS THIS FUNNY TO YOU?”'},
+ shrug:'“Get to the POINT!” says {n}.',
+ nope:'“My people are judged by ME,” says {n}. “I shout at them. Ask anybody. It’s much worse.”',
+ out:'{^n} leaves through a wall that until then had held up a roof.',
+ sign:'{^n} signs. The table breaks. The signature holds.',
+ dirt:'the plans for a certain kidnapping, with {his} father’s seal on them'},
+darui:{nm:'Darui',likes:['truth','quiet'],hates:['steel','gold'],aim:'blood',never:'arms',
+ x:'{^n} leans in {his} chair as if somebody had put {him} there to dry.',
+ open:'“Sorry,” says {n}. “This is a bit dull, isn’t it? But I suppose somebody’s dead. So.”',
+ talk:'“My old boss shouted, and I said sorry afterwards,” says {n}. “You’d be surprised how much got done afterwards.”',
+ aimx:'“The families,” says {n}. “Money, doctors, somebody who comes round. It’s dull. That’s why nobody does it. Sorry.”',
+ hint:'{^n} is slower than the others and gets there first. Big words make {him} yawn. A simple truth wakes {him} up.',
+ yes:{truth:'“Oh,” says {n} and sits up straight. “Now that wasn’t dull at all.”',quiet:'“Nice,” says {n}. The two of you listen to the rain for a while.'},
+ no:{steel:'“Sorry,” says {n}, “but if you do that, I’ll have to get up.” There are small black sparks on {his} fingers.',gold:'“Sorry, no,” says {n}. “Then I’d have to fill in a form.”'},
+ shrug:'“Could be,” says {n}.',
+ nope:'“Black lightning was a present,” says {n}. “From somebody who isn’t here any more. I’m not putting it into a chest. Sorry.”',
+ out:'“Sorry about this,” says {n}, and that’s the worst thing anybody has said today.',
+ sign:'{^n} signs. “Sorry about the handwriting,” {he} says.',
+ dirt:'all the apologies {he} had to write for {his} Kage, numbered'},
+/* ---- Iwa ---- */
+ishikawa_tsuchikage:{nm:'Ishikawa',likes:['past','quiet'],hates:['joke','steel'],aim:'ground',never:'students',
+ x:'{^n} has put a small grey stone in front of {him}, and {he} looks at it more often than at you.',
+ open:'“This one comes from the first wall of my village,” says {n} and turns the stone round. “I’d like it to stay in one piece.”',
+ talk:'“Stone learns slowly,” says {n}. “It also forgets slowly. You should think about that before you throw it.”',
+ aimx:'“Borders are lines that people draw on something much older,” says {n}. “Give the place to nobody. The mountain won’t mind.”',
+ hint:'With {n} you need patience. {^he} thinks in years. Tell {him} what was here before.',
+ yes:{past:'“Yes,” says {n} after a while. “That’s how it was.” {^he} moves the stone a finger’s breadth towards you.',quiet:'{^n} and you look at the stone. After a time the others look, too. It’s a good stone.'},
+ no:{joke:'“Hm,” says {n}. {^he} puts the stone back in {his} pocket.',steel:'“Whoever hits a stone hurts his hand,” says {n}. “Try it.”'},
+ shrug:'{^n} says nothing. That can take until spring.',
+ nope:'“Children belong where their stones are,” says {n}.',
+ out:'{^n} takes {his} stone and goes. On the table there’s a scratch, exactly between you.',
+ sign:'{^n} presses {his} thumb into the seal. It’ll still be there in a thousand years.',
+ dirt:'a map of the tunnels under all your borders. It’s signed'},
+mu_tsuchikage:{nm:'Mū',likes:['proof','quiet'],hates:['truth','joke'],aim:'arms',never:'watch',
+ x:'You don’t notice until the tea’s being served that {n}’s been sitting there the whole time.',
+ open:'“Three of you are lying already,” says {n} through the bandages. “It’s in your chakra. Please go on.”',
+ talk:'“I can take a thing apart until it’s dust,” says {n}. “Arguments are easier than walls.”',
+ aimx:'“I know a jutsu that leaves nothing behind,” says {n}. “Not even a shadow. My pupil knows it, too. I’d like us two to be the last. Put that in the paper.”',
+ hint:'{^n} feels it when somebody’s lying, and {he} feels it when somebody’s ashamed. {^he} finds both of them embarrassing. Show {him} the thing itself.',
+ yes:{proof:'{^n} lets a hand hover over it. “Genuine,” {he} says. Nobody asks how {he} knows.',quiet:'“You’re the first one here who isn’t making a noise,” says {n}. “Inside as well.”'},
+ no:{truth:'“I’d noticed that an hour ago,” says {n}. “I was hoping that you’d spare us.”',joke:'Under the bandages nothing moves at all.'},
+ shrug:'You look at {n}. The chair’s empty. You look again. It isn’t.',
+ nope:'“Nobody sees us,” says {n}. “That’s not a rule. It’s who we are.”',
+ out:'At some point it becomes clear that {n} left a while ago.',
+ sign:'There’s suddenly a signature on the paper.',
+ dirt:'a box with a ribbon and forty answers to the leader of Kiri. They get longer towards the end'},
+onoki_tsuchikage:{nm:'Ōnoki',likes:['steel','past'],hates:['truth','people'],aim:'road',never:'blood',
+ x:'{^n} is floating a hand’s breadth above {his} cushion, because of {his} back.',
+ open:'“I met Madara Uchiha,” says {n}. “After that everybody else is a bit of a disappointment. But do try.”',
+ talk:'“Hope’s a young man’s disease,” says {n}. “I’ve got a bad back. That’s much more reliable.”',
+ aimx:'“Roads,” says {n}. “My people are paid for fighting, because nobody buys our stones. Take away the tolls, and perhaps I’ll finally be able to rent out fewer sons.”',
+ hint:'{^n} has seen everything twice. Remorse makes {him} suspicious, and hearts make {his} back worse. Remind {him} of something, or stand up to {him}.',
+ yes:{steel:'“So the little one’s got teeth,” says {n}. {^he} floats down until {he}’s sitting. It’s a compliment, more or less.',past:'“You’ve read that up,” says {n}. “It was worse. But you’ve read it up.”'},
+ no:{truth:'“When somebody’s honest with me, I count my fingers,” says {n}.',people:'“Everybody’s somebody’s child,” says {n}. “I’ve sent out four thousand of them. Don’t begin with one.” {^he} holds {his} back.'},
+ shrug:'“I need to lie down,” says {n}, and stays.',
+ nope:'“Money for the dead?” asks {n}. “Mine or yours? I’d be poor by Thursday.”',
+ out:'“Young people,” says {n}, and floats out of the window, slowly, with dignity, and hits {his} head.',
+ sign:'{^n} signs. {^his} granddaughter has to pull {him} up from the paper again.',
+ dirt:'what {he} paid a group in black cloaks, and what for'},
+kurotsuchi:{nm:'Kurotsuchi',likes:['joke','steel'],hates:['past','quiet'],aim:'road',never:'ground',
+ x:'{^n} has got {his} boots on the table until somebody looks, and then for a bit longer.',
+ open:'“Grandpa says I should be polite,” says {n}. “So: please. What on earth is going on with you lot?”',
+ talk:'“Everybody says that stone doesn’t move,” says {n}. “Everybody who says that has never seen lava.”',
+ aimx:'“Road, no tolls, done,” says {n}. “I’ve got warehouses full of the best stone in the world and a customs officer who’s been sick for three years.”',
+ hint:'{^n} is quick, and gets impatient quickly. No old stories: {he} grew up with four thousand of them.',
+ yes:{joke:'“Okay,” says {n}, “that one I’m stealing.”',steel:'“Oh, NOW we’re talking,” says {n} and takes {his} boots off the table.'},
+ no:{past:'“Oh no,” says {n}. “Not the bridge again. I know the bridge. I had the bridge for breakfast.”',quiet:'{^n} snaps {his} fingers. “Hello? Kage meeting? Anybody?”'},
+ shrug:'“Meh,” says {n}.',
+ nope:'“Give away ground?” says {n}. “Grandpa would come back from his nap just to hit me.”',
+ out:'“Right, I’m off,” says {n}. The floor closes over {him}.',
+ sign:'{^n} signs, hands on the pen and says, “See? Took ten minutes. What did you people DO all those years?”',
+ dirt:'who really broke {his} grandfather’s favourite statue'},
+/* ---- somebody nobody has written about: the history of this world has gone its own way ---- */
+hawk:{any:1,likes:['steel','proof'],hates:['truth','joke'],aim:'arms',never:'watch',
+ x:'{^n} hasn’t taken off {his} gloves.',open:'“I’ll say it once,” says {n}.',talk:'“Peace is what you get when nobody dares,” says {n}. “I’m in favour of peace.”',
+ aimx:'“I want the worst weapons under lock and key,” says {n}. “Yours, too. Yours above all.”',hint:'{^n} respects strength and facts. An apology’s a hole in the wall to {him}.',
+ yes:{steel:'“That’s a sentence I understand,” says {n}.',proof:'{^n} reads it standing up, and then sits down.'},no:{truth:'“Then you’re guilty,” says {n}. “That was quick.”',joke:'{^n} waits until it’s quiet again. It’s quiet very soon.'},
+ shrug:'{^n} looks at {his} gloves.',nope:'“Nobody’s going to sit at my fire and count my people,” says {n}.',out:'“Then we’ll see each other outside,” says {n}.',sign:'{^n} signs. The gloves stay on.',dirt:'a letter {he} should have burned'},
+dove:{any:1,likes:['people','truth'],hates:['steel','gold'],aim:'blood',never:'court',
+ x:'{^n} has asked everybody how the journey was, and listened to the answers.',open:'“I’m glad that we’re all here,” says {n}. “I mean that. I counted on the way.”',talk:'“I became Kage so that I could stop reading lists of names in the morning,” says {n}.',
+ aimx:'“Somebody has to look after the families,” says {n}. “I don’t care who pays, as long as nobody has to ask for it.”',hint:'{^n} thinks of people first. If you threaten {him}, {he} thinks of {his} own.',
+ yes:{people:'{^n} asks what the mother’s called, and writes it down.',truth:'“That can’t have been easy,” says {n}.'},no:{steel:'{^n} turns pale. {^his} guards take a step forward.',gold:'“They’re not carts of rice,” says {n}.'},
+ shrug:'“I’ll have to think about that,” says {n}, and does.',nope:'“I promised that nobody of mine would ever stand alone in front of strangers,” says {n}.',out:'{^n} has got tears in {his} eyes. {^he} goes anyway.',sign:'{^n} signs and breathes out.',dirt:'a debt that somebody in {his} family never paid'},
+trader:{any:1,likes:['gold','joke'],hates:['past','quiet'],aim:'road',never:'blood',
+ x:'{^n} has already sold somebody something.',open:'“Everybody here has got something, and everybody needs something,” says {n}. “I’ve never seen a better market.”',talk:'“War’s bad for everybody except the people who sell nails,” says {n}. “I don’t sell nails.”',
+ aimx:'“Open roads,” says {n}. “Everything else sorts itself out on the way.”',hint:'{^n} likes a good offer and a good joke, in this order.',
+ yes:{gold:'“Now we’re getting somewhere,” says {n} and moves {his} chair closer.',joke:'{^n} laughs and wipes {his} eyes. “Costs extra,” {he} says.'},no:{past:'“You can’t send back what’s already been used,” says {n}.',quiet:'“If you don’t say a price, I’ll have to,” says {n}.'},
+ shrug:'{^n} weighs {his} head from side to side, like a pair of scales.',nope:'“I don’t pay for something without knowing what I’ll get,” says {n}.',out:'“No deal,” says {n}, and even takes the biscuits.',sign:'{^n} signs both copies and asks for a receipt.',dirt:'the second set of books'},
+elder:{any:1,likes:['past','quiet'],hates:['joke','steel'],aim:'ground',never:'arms',
+ x:'{^n} has needed a long time for the stairs, and has thanked nobody for waiting.',open:'“I had hoped not to see another one of these,” says {n}.',talk:'“I was at the last war,” says {n}. “It was mostly wet.”',
+ aimx:'“Give the place back to the people who live there,” says {n}. “They were there before all of us.”',hint:'{^n} has got time, and a long memory. Use both.',
+ yes:{past:'“So somebody does remember,” says {n}.',quiet:'{^n} nods. “That’s right,” {he} says. “Wait until it’s settled at the bottom.”'},no:{joke:'“I’ve buried people who were funnier,” says {n}.',steel:'“And then?” asks {n}. “No, really. And then?”'},
+ shrug:'{^n} has closed {his} eyes.',nope:'“There are things in our cellar that keep other things asleep,” says {n}. “Nobody touches them.”',out:'{^n} gets up. It takes a long time. Nobody helps, and nobody dares to look away.',sign:'{^n} signs with a hand that shakes. The name’s quite steady.',dirt:'what {he} did in the last war, as a very young person'},
+danzo_shimura:{nm:'Danzō',likes:['steel','proof'],hates:['truth','people'],aim:'arms',never:'watch',
+ x:'{^n} has got one arm in a sling and one eye under a bandage. {^he} looks as if both of them were awake.',open:'“I speak for the Leaf,” says {n}. “For the time being.”',talk:'“Trees need roots,” says {n}. “Nobody thanks them. They like it better that way.”',
+ aimx:'“One leader for all of us,” says {n}. “I’d even know somebody.”',hint:'{^n} takes everything into account except for hearts.',
+ yes:{steel:'“Sensible,” says {n}.',proof:'“I know,” says {n}. That isn’t a comfort.'},no:{truth:'“That was unnecessary,” says {n}.',people:'“Sentimental,” says {n}.'},
+ shrug:'The eye that you can see looks at you. You wonder about the other one.',nope:'“Nobody looks into our garden,” says {n}.',out:'{^n} walks out through the smoke. {^he} isn’t in a hurry.',sign:'{^n} signs. You’d like to know what.',dirt:'something under the bandage'}}});
+
+/* The five Kage at one table: the scripts for summit.js. Four ways to be there, and the summit of the year 79.
+   A Kage speaks. An envoy carries sentences through a corridor. A guard isn't allowed to speak and has to look. A spy isn't there. */
+ENGINE.pack('the table',{part:{
+/* the three arguments of a round: what you say, never what they think of it (that's in summit-kage.js) */
+words:{b:`
+> ?say.favour| “You owe me something, {seat:F.addr}.” -> $1 ; argue:favour
+> ?say.proof| Put what you’ve found on the table => You push it into the middle, where everybody can see it. {proofline} -> $1 ; argue:proof
+> ?say.truth| [culprit.us&proof.1:“It was one of ours.”|“We don’t know that it wasn’t us.”] => It’s one short sentence. Your secretary behind you stops writing. [culprit.us&proof.1:“We’ve known for a while,” you say. “I should have written to you on the same day.”|“I’ve looked everywhere,” you say, “except in my own house. I’ll do that when I get home. You may send somebody who watches me do it.”] -> $1 ; argue:truth
+> ?say.people| Talk about {victim} => [cause.courier:“{^victim} always went the long way round by the river, because of the ducks,” you say. “That’s why nobody noticed until evening.”|cause.envoy:“{^victim} had packed a present for the innkeeper’s daughter,” you say. “It was still lying on the bed.”|cause.child:“{^victim} is eight,” you say. “And was building a dam. It’s still holding.”|cause.scroll:“{^victim} guarded that door for thirty years,” you say. “And now sits outside it and says sorry to everybody who comes past.”|cause.well:“{^victim} was thirsty,” you say. “That’s the whole story. Everything else, we’ve added.”|cause.patrol:“Four went in,” you say. “{^victim} still lays the table for four.”|cause.couple:“{^victim} left a letter,” you say. “It says: ‘Don’t look for us. We’re not running away from you. We’re running.’”|“{^victim} counted sacks,” you say. “Somebody’s eating less this winter because of that number. {^victim} knows them by name.”] -> $1 ; argue:people
+> ?say.gold| Put a sum on the table => You write a number on a piece of paper and turn it round. It’s an honest number. It’ll hurt you. -> $1 ; argue:gold
+> ?say.steel| Say how many shinobi are standing at the border => You say the number. You say it slowly, and you don’t round it down. -> $1 ; argue:steel
+> ?say.past| Read out the names of the last war => You’ve brought the list. It’s the short one. You need four minutes for the first page. -> $1 ; argue:past
+> ?say.joke| “A Kage, a goat and a customs officer walk into an inn …” => You tell it to the end. It’s got a goat in it that signs treaties. It takes courage to tell a story like that in here. -> $1 ; argue:joke
+> Say nothing. Let it be quiet. => You fold your hands. Somewhere a shutter’s knocking. It goes on for so long that everybody can hear what they were just about to say. -> $1 ; argue:quiet`},
+/* what they answer: the loudest first */
+answers:{b:`
+{heard:1}
+{heard:2}
+{heard:3}
+{heard:4}`},
+/* the last page: everybody signs, or doesn't */
+signing:{b:`
+{undersign:F}
+{undersign:A}
+{undersign:B}
+{undersign:C}`}},
+
+summit:{
+/* ================================================================== you are the Kage ================================================================== */
+as_kage:{title:'The table of the five Kage',icon:'🪑',role:'kage',scenes:[{id:'table',t:'Five Hats',i:'🪑',now:true,asks:1,again:7,p:'{^site}',d:'You’ve got one night and one day. After that there’s a treaty, or there isn’t.',b:`
+# road
+[site.ship:The ship’s lying exactly between five countries, and it’s been painted grey so that it doesn’t belong to anybody. Everybody’s a little seasick. That helps, actually.|site.fort:The old fort’s been empty for sixty years. The samurai who look after it have swept it for you. They’ve put a vase in every room that’s got a bloodstain on the floor. There are many vases.|The monastery’s above the snow line. The monks have hidden the knives, including the ones for bread. For two days everybody will be breaking their food with their hands.]
+Five Kage, because of {victim}. [cause.child:An eight-year-old has done what no letter has managed in ten years: you’re all in one house.|You’ve got the file under your arm. It’s got thicker since spring. The person in it hasn’t.]
+> Look who’s already there -> seats
+# seats
+{look:F}
+{look:A}
+{look:B}
+{look:C}
+The table’s round, so that nobody sits at the top. It took the monks three weeks to agree on that. Now everybody’s arguing about who sits next to the door.
+?remembers.F| {memo:F}
+> Take the chair opposite {seat:F} => {^seat:F} looks at you, and at the file, and at you again. “Tomorrow,” says {seat:F}. “Tonight I’m still allowed to dislike you.” -> night
+# night
+[nightwalk:[unseen.F&unseen.A&unseen.B&unseen.C:The talks begin tomorrow. The decisions, as everybody knows, are made tonight, in slippers. Your candle’s long enough for two visits.|There’s a finger’s breadth of candle left. That’s one more door.]|The candle’s down. Under all four doors there’s still light.]
+[facts.folder&nightwalk:On your bed there’s a folder. Your ANBU have put it there, without a word, the way a cat puts something on your pillow.|]
+> ?nightwalk&unseen.F| Knock at {seat:F}’s door => A guard looks at your empty hands for a long time. Then the door opens. -> foe ; visit:F
+> ?nightwalk&unseen.A| Go and see {seat:A} of {seat:A.v} -> door ; visit:A
+> ?nightwalk&unseen.B| Go and see {seat:B} of {seat:B.v} -> door ; visit:B
+> ?nightwalk&unseen.C| Go and see {seat:C} of {seat:C.v} -> door ; visit:C
+> ?nightwalk&facts.folder| Open the folder => It’s thin. The thin ones are worse. -> folder
+> Go to bed => You lie awake and win the whole discussion. Three times. In the morning you can’t remember a word of it. -> open
+# foe
+{^seat:F} is sitting on the floor with bare feet. Without the hat {seat:F.he} looks like somebody who’s come a long way.
+“Off the record,” says {seat:F}, “I’d like to go home, too.” {hint:F}
+> “What do you need, so that you can go home?” => It’s quiet for a while. {wants:F} -> need
+> “Did you do it?” => [culprit.them:{^seat:F} looks at the wall. “I’ve asked that myself,” {seat:F.he} says. “Everybody who answered me answered very fast.”|“No,” says {seat:F}. “And you?” The two of you look at each other. It would be easier if somebody were lying.] -> need ; sway:F+1
+> Say nothing. Sit down next to {seat:F.him}. => The two of you share a bowl of nuts. You’ve never sat on the same side of anything before. -> need ; sway:F+1
+# need
+“You’ll hear something else from me tomorrow,” says {seat:F}. “I’ve got a council at home as well.”
+> “You’ll get it. In writing, tomorrow.” => You shake hands. {^seat:F.his} hand’s colder than you thought. -> night ; grant:F
+> “Tomorrow, then.” => “Tomorrow,” says {seat:F}. “Shut the door. There’s a draught, and somebody’s listening.” -> night
+# door
+{^seat:X} opens the door {seat:X.himself}. {talks:X}
+Under the door there’s the shadow of two feet. It’s the adviser. They’re always there.
+?remembers.X| {memo:X}
+> “What do you want out of this, {seat:X.addr}?” => {wants:X} -> want
+> Put a purse on the table for the adviser -> coin ; bribe
+> Ask about {seat:F} => “Oh, {seat:F.him},” says {seat:X}, and then you hear a good deal that’s not in any file. {hint:F} -> want
+# want
+{^seat:X} waits. {hint:X}
+[lean.X.1:You’ve got the feeling that you’re welcome here.|You’re being offered a chair, but not the good one.]
+> Promise it: “{term}. It’ll be in the paper.” => “I’ll remember that,” says {seat:X}. It sounds like thanks. It’s also meant exactly as it’s said. -> night ; grant:X
+> “I can’t promise you that. I’d only be lying.” => {^seat:X} raises an eyebrow. “You’re the first one tonight who’s said that,” says {seat:X}. “The others have all promised me something.” -> night ; sway:X+1
+> “We’ll see.” => “Yes,” says {seat:X}. “That’s what I’ll say tomorrow, too.” -> night
+# coin
+{heard:1}
+> Go back to your room => Halfway down the corridor you wipe your hands on your coat. -> night
+# folder
+There’s one name on it: {seat:D} of {seat:D.v}. Inside there’s {dirt:D}.
+That’s one vote, if you go over there now and put it on the table. It’s that simple. It weighs nothing at all.
+> Take it to {seat:D}. Open it. => You don’t say much. You don’t have to. {^seat:D} reads it to the end and then says, very politely, which way you’ll be voting. No: which way {seat:D.he}’ll be voting. It comes to the same thing. -> after_use ; visit:D ; folder:use
+> Take it to {seat:D} and burn it at the candle in front of {seat:D.him} => It takes a while. It’s good paper. {^seat:D} watches until the last corner’s gone. “There’s a copy,” says {seat:D}. “Of course,” you say. “It’s in the stove at home.” -> after_burn ; visit:D ; folder:burn
+> Put it back and lie down on top of it => You sleep like somebody lying on a folder. -> open
+# after_use
+You’ve got {seat:D.v}’s vote. You’ve also got the feeling that you’ve just taught somebody something about you.
+> Back to the corridor -> night
+# after_burn
+{^seat:D} pours two cups of tea. Neither of you mentions it. Neither of you ever will.
+> Back to the corridor -> night
+# open
+Morning. Five hats on five hooks. Without them you’re only five people who’ve slept badly.
+{opens:F}
+“{^cause}” That’s the file. {^seat:F} reads it out as though every word had cost something. [culprit.us&proof.1:You look at your hands. You know something about this that nobody else in the room knows. Nobody except perhaps {seat:A}, who’s looking at you.|“I’d like to hear,” says {seat:F}, “what the other side of the table has got to say.”]
+Now it’s very quiet, and everybody’s looking at you.
++ words t1
+# t1
++ answers
+[lean.F.1:{^seat:F} has put down the pen {seat:F.he} had been holding like a knife.|lean.F.m1:{^seat:F}’s arms are crossed. They’re not crossed very tightly any more.|{^seat:F} has pushed {seat:F.his} chair back a little. From there you can get up faster.]
+> Let the others speak, too -> ask
+# ask
+“If we’re all sitting here anyway,” says {seat:A}, and you know what’s coming. It always comes. Nobody travels for nine days for somebody else’s problem.
+{wants:A}
+> “Agreed. Write it down.” => The clerk writes it down. Two people at the table lean over to see how it’s spelled. -> asked ; grant:A
+> “First {victim}. Then everything else.” => “Of course,” says {seat:A}, and writes something down. It’s a small note. It’s about you. -> asked ; sway:A-1
+> “Good idea. And you, {seat:F.addr}? What do you think of it?” => {^seat:F} looks surprised. Nobody’s asked {seat:F.him} what {seat:F.he} thinks for quite some time. They’ve only been asking what {seat:F.he}’s done. -> asked ; sway:F+1
+# asked
+{heard:1}
+{heard:2}
+Tea comes. It’s the kind of tea people drink when they’d rather be drinking something else.
+{talks:B}
+[lean.B.0:{^seat:B} is looking at you while {seat:B.he} says it.|{^seat:B} is looking at the window while {seat:B.he} says it.]
++ words t2
+# t2
++ answers
+It’s noon. You can hear the guards outside comparing their lunch.
+> Go on -> [trouble.coin:tr_coin|trouble.knife:tr_knife|trouble.walk:tr_walk|tr_bridge]
+# tr_coin
+“A question,” says {seat:C}, very gently. “What does a vote cost at the moment? I only ask because one was [facts.bought:paid for|collected] last night. My guard’s got such good ears.”
+Nobody moves. It’s so quiet that you can hear the adviser putting his feet together.
+> “It’s true. I did that.” => You say it to the whole table, and you don’t make it any shorter than it was. “I was afraid that I’d lose,” you say. “That’s the entire reason.” {^seat:C} looks at you for a long time. “So am I,” says {seat:C}. “All the time.” -> t3 ; sway:F+1 ; log:You bought a vote, and said so in front of all five.
+> “Who says so? Your guard?” => It’s a good answer. It works, too. But something has gone out of the room, and it won’t come back today. -> t3 ; sway:all-1 ; hush
+> “You’re welcome to have some of it. There’s plenty left.” => [lean.C.0:Somebody laughs. It’s the wrong person, but it helps.|Nobody laughs.] -> t3 ; sway:C-1 ; happy+1
+# tr_walk
+{^seat:F} gets up. {leaves:F}
+The chair falls over. Four Kage look at the door, and then they look at you.
+> Go after {seat:F.him} => Outside it’s [site.ship:wet, and there’s nowhere to go. {^seat:F}’s standing at the rail|cold enough to hurt your teeth. {^seat:F}’s standing in the snow] without a coat. -> snow
+> “Let {seat:F.him} go.” Pick up the chair. Put it back at the table. => You put it back exactly where it was, and put {seat:F.his} cup in front of it. Then you all wait. After a quarter of an hour the tea’s cold, the door opens, and somebody sits down without a word. -> t3 ; sway:F+1
+> “Then we’ll do it without {seat:F.him}.” => The others look at the empty place. Nobody picks up a pen. When {seat:F} comes back for {seat:F.his} gloves, {seat:F.he} hears that sentence from the corridor. -> t3 ; sway:F-1 ; sway:F-1
+# snow
+“They’re sitting at home waiting for me to come back with something,” says {seat:F}. {^seat:F.he} isn’t looking at you. “Do you know what’ll happen if I come back with nothing?”
+> “Yes. The same as with me.” => {^seat:F} laughs, once, and it makes a small cloud. “Then we’re both idiots,” says {seat:F}. You go back in together. The others see it. That’s nearly the most important thing that happens today. -> t3 ; sway:F+2
+> Give {seat:F.him} your coat => {^seat:F} puts it on. It’s got your village’s sign on the back. “If anybody sees this, there’ll be a war,” says {seat:F}, and keeps it on until the stairs. -> t3 ; sway:F+2 ; keep:coat
+> “What would you have to come back with?” => {wants:F} “That,” says {seat:F}. “Something I can hold up.” -> t3 ; sway:F+1
+# tr_knife
+The servant with the teapot has got very clean hands. It’s only a thought. Then you see that the tea isn’t steaming.
+Somebody wants a war out of this. It was somebody else’s idea from the beginning, and now they’re standing behind {seat:F}.
+> Go across the table => Cups, ink, the file, and then you’ve got hold of a sleeve. There’s a knife in it. -> kn_won / kn_lost ; fight:The man with the teapot||A
+> Shout {seat:F}’s name => {^seat:F} doesn’t turn round. {^seat:F.he} ducks, and the blade goes into the hat on the hook. Four sets of guards come through four doors. It’s over before the lid of the teapot has stopped spinning. -> kn_won ; hp-4
+# kn_won
+There’s a purse in his coat, with coins from neither village. {^seat:F} picks up one of them and turns it over, for a long time.
+“So that’s it,” says {seat:F}. “We’ve been doing somebody else’s work.” It’s the first “we” of the day.
+> “Shall we go on?” => {^seat:F} sits down again. This time {seat:F.he} doesn’t push the chair back. -> t3 ; foil:all ; proof:+1 ; log:Somebody wanted to kill {seat:F} at the table, and you were faster.
+# kn_lost
+He’s good. You wake up on the table, among the cups. {^seat:F} has got a bandage round one hand and is holding the man’s empty coat. He’s gone through the window.
+“You went for him,” says {seat:F}. “Over the table. Because of me.” It sounds as if {seat:F.he} had to try out the sentence first.
+> “I’d have liked it to look better.” => “So would I,” says {seat:F}, and has somebody bring you a new cup. -> t3 ; foil:F ; hp-12 ; log:You were beaten at the table of the five Kage, in front of everybody, for {seat:F}.
+# tr_bridge
+A bird has come from the border. You can tell by the clerk’s face. “They were shooting this morning,” he whispers into your ear. “Two hurt. One of theirs, one of ours. Nobody knows who began it.”
+Everybody has seen that he whispered.
+> Read it out => You read all of it out, including the bit that doesn’t make you look good. {^seat:F} gets a bird at the same moment. {^seat:F} compares the two letters. They say the same thing. It’s the first time in this whole affair that two letters have said the same thing. -> t3 ; sway:F+1
+> Push the letter across to {seat:F} without a word => {^seat:F} reads it. Then {seat:F.he} writes something underneath and pushes it back. It says: “All of ours are to put down their weapons until we’re home.” There’s room for a second signature. -> t3 ; sway:F+2 ; log:You and {seat:F} stopped a fight with one letter and two names.
+> “Nothing important.” => “Good,” says {seat:C}. Ten minutes later {seat:F}’s bird arrives. {^seat:F} reads it. Then {seat:F.he} looks up at you, and says nothing at all. -> t3 ; sway:F-2 ; hush
+# t3
+{heard:1}
+The lamps are being lit. You’ve been sitting here for nine hours. {^seat:F} leans forward.
+[lean.F.1:“Say one more thing to me,” says {seat:F}. “Something I can repeat at home.”|lean.F.m1:“You’re not making it easy for me to go on being angry,” says {seat:F}. “But I’m managing.”|“One more sentence,” says {seat:F}. “And think about which one.”]
++ words t4
+# t4
++ answers
+The clerk puts a clean sheet in the middle of the table. It’s frightening how white it is.
+> Pull the paper over -> paper ; turn
+# paper
+{heard:1}
+{heard:2}
+In the paper so far: {deal}.
+?offer.1| [seq:Something’s got to be in it that’s still true when the five of you are dead.|A treaty’s like a tent. One pole’s not enough, and too many tear the cloth.|It’s getting full.]
+> ?offer.1| {term:1}: {termx:1} => {price:1} You read it out loud, slowly, so that everybody can be against it. -> paper ; offer:1
+> ?offer.2| {term:2}: {termx:2} => {price:2} The pens scratch. -> paper ; offer:2
+> ?offer.3| {term:3}: {termx:3} => {price:3} Somebody coughs. -> paper ; offer:3
+> ?dealt| Cross something out again => The clerk’s got a special pen for that. It’s nearly empty. -> paper ; strike
+> “That’s it. Whoever wants to sign, signs.” => You put the pen in the middle of the table. It rolls a bit. Everybody watches where it’s going to stop. -> end9 ; settle
+# end9
++ signing
+[came.treaty:It’s only ink. But nobody’s leaving, although they could. {^seat:F} blows on the paper and says, without looking at you: “{^victim}. We should have written the name on it.” So you do that, too, right at the top.|came.thin:There are too few names under it for a treaty and too many for the stove. “Next spring,” says {seat:F}. It isn’t peace. It’s a date.|came.war:The chair’s lying there with its legs in the air. {^seat:A} picks it up at last, because somebody has to.|Five people fold up their papers. It makes a noise like something very small burning.]
+> ?came.treaty| Take the paper home yourself -> home ; rep+8 ; stat:willpower+1
+> ?!came.treaty| Go home -> home ; rep+2
+# home
+[came.treaty:At the gate everybody’s standing and shouting your name. You go past them, up the narrow street, to the door you’ve been thinking of for nine days. You read it out there, aloud, in the kitchen: {deal}. [victim.ours:“And that’s all because of {victim}?” they ask. “Yes,” you say. “All of it.”|It isn’t {victim}’s kitchen, that’s in {foe}. But everybody here has got somebody who goes to the border.]|came.thin:“Well?” asks the man at the gate. “They’re talking,” you say. He thinks about it. “My wife and I do that, too,” he says. “It’s not nothing.”|came.war:You had nine days to think about how you’d say it. At the gate you see that they already know. They’re not shouting. They’re carrying water to the walls.|“Nothing?” asks your secretary at the gate. “Nothing,” you say. She takes the file from you. It’s a great deal heavier than it looks.]
+> ?facts.lie&came.treaty| Take the other file, the one nobody saw, and lock it in the lowest drawer => The key’s warm from your hand. You know now where it is, always, also at night. -> end ; trauma+5 ; log:You brought home a treaty about {victim}, and a drawer that has to stay shut.
+> ?came.treaty| Hang the hat on its hook => It’s only a hat again. You sleep for eleven hours. -> end ; happy+10 ; heal+6 ; log:You sat at the table of the five Kage, and came home with a treaty about {victim}.
+> ?!came.treaty| Hang the hat on its hook and sit down at your desk => There’s one year. You take a clean sheet. “Dear {seat:F.addr},” you write. -> end ; happy-4 ; log:You sat at the table of the five Kage because of {victim}. [came.thin:They’re still talking.|It wasn’t enough.]`}]},
+
+/* ================================================================== you are the envoy ================================================================== */
+as_envoy:{title:'The table of the five Kage',icon:'🚪',role:'envoy',scenes:[{id:'doors',t:'Two Doors and a Corridor',i:'🚪',now:true,asks:1,p:'{^site}',d:'{^seat:L} and {seat:F} don’t speak to each other any more. They speak to you.',b:`
+# road
+They made it through nineteen minutes in one room. Then {seat:L} said something about {seat:F.v}, and {seat:F} said something about {seat:L}’s mother. Now each of them is sitting in a room of their own, at the two ends of a corridor of forty-one steps.
+In between there’s you.
+“You know the case,” says {seat:L}. “You’ve met the people. Go over there and say what I say.” {hint:L}
+> “And if they ask me something?” => “Then you come back and ask me,” says {seat:L}. You look down the corridor. You should have worn other shoes. -> first
+> “Shall I say it the way you say it?” => {^seat:L} looks at you as if you’d asked whether water should be wet. -> first ; keep:asked
+# first
+{^seat:L} has dictated the first message. You’re holding it in your hand. It says: “I’m not the one who’s got something to explain. If you want an apology for {victim}, you can wait until stones flower.”
+You’re at step twenty. Nobody can see you here.
+> Take it over word for word => {^seat:F} listens. A vein comes out on {seat:F.his} forehead. But it’s {seat:L} {seat:F.he}’s angry with. You get a chair. -> f1 ; keep:exact ; sway:F-1
+> Turn it round: “{^seat:L} would like to hear your side first.” => It’s not even a lie. It’s what the sentence would have been, if it had slept. {^seat:F} is quiet for a moment. “Did {seat:L.he} really say that?” {seat:F.he} asks. -> f1_soft ; keep:polished ; sway:F+1
+> Tear it up: “{^seat:L}’s angry. But {seat:L.he}’s still here.” => {^seat:F} looks at the scraps in your hand. “That’s the first piece of news today,” says {seat:F}. -> f1 ; keep:own_words ; sway:F+1
+# f1_soft
+You’ve got about one second.
+> “More or less.” => “Aha,” says {seat:F}. “More or less.” -> f1 ; keep:soft1
+> “In {seat:L.his} way, yes.” => {^seat:F} nearly smiles. “I know {seat:L.his} way,” says {seat:F}. -> f1 ; keep:soft1
+> “No. It was much ruder.” => {^seat:F} stares at you. Then {seat:F.he} laughs, a short bark of a laugh, and pushes the nuts over to you. “How much ruder?” -> f1 ; sway:F+1 ; keep:own_words
+# f1
+{look:F} Up close you can see something else: {seat:F.he} hasn’t slept, either.
+“Tell {seat:L} this,” says {seat:F}. “{^victim}’s got a family. They ask me every week what I’m doing. And I’ve got to say: I’m walking up and down a corridor. Through somebody else.”
+> Write it down exactly => You ask twice about one of the words. {^seat:F} notices that. -> back ; keep:careful ; sway:F+1
+> “May I say something myself?” => “You?” says {seat:F}. “You’re the corridor.” Then {seat:F.he} waves a hand: go on. -> self
+> Go. Remember it as well as you can. => On step twelve you’ve still got all of it. On step thirty you’ve got the gist. -> back
+# self
+Nobody’s ever going to put it in a protocol. You’ve got one sentence, and it’s yours.
+> “I was there. At {spot}.” => You tell it the way it was: the weather, the grass, what was lying there. {^seat:F} doesn’t interrupt you a single time. -> back ; argue:people ; keep:careful
+> ?proof.1| “I’ve found something, and nobody in either room knows it yet.” => {proofline} You put it into {seat:F.his} hand before you’ve shown it to your own Kage. You can be hanged for that sort of thing. -> back ; argue:proof ; keep:first
+> “With respect: you two are the same person. Down to the slippers.” => It gets dangerously quiet. {^seat:F} looks at {seat:F.his} feet. -> back ; argue:joke
+# back
+{heard:1}
+Forty-one steps. {^seat:L} has moved all the furniture in the meantime.
+“Well?” asks {seat:L}. “Is {seat:F.he} sorry?”
+> “{^seat:F.he} asked about the family.” => {^seat:L} stops in the middle of the room, with a chair in {seat:L.his} hands. “About which family?” asks {seat:L}. “About ours?” {^seat:L.he} puts the chair down. -> stage ; sway:F+1 ; keep:warm
+> “{^seat:F.he}’s nearly there.” => That’s what you’d say to a child in the back of a cart, too. {^seat:L} likes it. {^seat:L} likes it so much that {seat:F} has to wait for another hour. -> stage ; keep:soft2
+> “No. And neither are you.” => It’s so quiet that you can hear the other Kage two rooms away playing cards. {^seat:L} looks at you. “Close the door,” {seat:L.he} says. Then, when it’s shut: “You’re right. Don’t tell anybody.” -> stage ; keep:straight ; sway:F+1
+# stage
+Night. In the kitchen {seat:B}’s sitting at the servants’ table, eating cold rice from the pot. {look:B}
+“You’re the most important person in this house, do you know that?” says {seat:B}. “Those two would believe anything that comes out of your mouth. Now, if it happened to occur to you that {seat:F} would never sign without this: {term:B}. How would that be?”
+> “That’s a lie.” => “It’s a suggestion,” says {seat:B}. “I’ve got more of them.” {^seat:B.he} puts a purse next to the rice. It’s the sum your parents paid for their house. -> purse
+> “Tell me why you want it.” => {wants:B} That isn’t stupid at all. That’s what’s annoying about it. -> why
+> Help yourself to some rice. Say nothing. => {^seat:B} waits. You chew. In the end {seat:B} laughs and moves the pot into the middle. “Pity,” says {seat:B}. “You’d have been good.” -> quarter ; sway:B+1
+# purse
+The candle’s reflected in the coins. Nobody’s here but you, a Kage and a pot of rice.
+> Push it back => “I’d have thrown you out if you’d taken it,” says {seat:B}. You’ll never find out whether that’s true. -> quarter ; sway:B+1 ; rep+2
+> Take it. Carry the sentence. => It’s only one sentence. You’ve carried so many today. This one’s the heaviest, though you wouldn’t think so to look at it. -> quarter ; ryo+6000 ; keep:bought ; grant:B ; trauma+5
+# why
+{^seat:B} pushes the spoon round the pot, slowly, and waits.
+> “Then say it at the table yourself. I’ll hold the door open for you.” => {^seat:B} looks at you, surprised. Then {seat:B.he} puts the lid on the pot. “All right,” says {seat:B}. “But YOU’LL knock.” -> quarter ; sway:B+2 ; keep:door
+> “I’ll think about it.” => “People who think about it have usually already done it,” says {seat:B}. -> quarter
+# quarter
+You’ve been up and down the corridor sixteen times since. {^seat:L} has given in on one point, and {seat:F} on one and a half. You’ve got both versions in your head, and they’re so close now that you could put them into the same envelope.
+It’s nearly four in the morning. {^seat:F} opens {seat:F.his} door before you’ve knocked.
+“One question,” says {seat:F}. “No message. I want to know it from you. If I go in there tomorrow and hold out my hand: will {seat:L} take it?”
+> “I don’t know.” => {^seat:F} nods slowly. “Good,” says {seat:F}. “If you’d said yes, I’d have stayed in bed.” -> morning ; sway:F+1 ; keep:careful
+> “Yes.” => You’ve got no idea. You walk back to the other end. You sit down in front of {seat:L}’s door until it’s light, so that you’ll be the first one {seat:L.he} sees. “You’ll take it,” you say. “When {seat:F} holds out {seat:F.his} hand. You’ll take it.” {^seat:L} looks at your shoes. They’ve got holes in them. “All right,” says {seat:L}. -> morning ; sway:F+2 ; keep:pledge
+> “Ask me something easier.” => “Everything else I can ask the others,” says {seat:F} and shuts the door. -> morning
+# morning
+They’re sitting in one room again. It’s the bravest thing either of them has done this week. The clerk has got two sheets of paper, one from each end of the corridor, and now he’s reading them out, first one, then the other.
+[soft1&soft2:You hear it before the others do. They aren’t the same. In one of them {seat:L} asks for forgiveness. In the other one {seat:F} does. You’ve been so kind to both of them that each of them thinks that they’ve won.|bought:In the second one there’s a sentence that nobody’s ever said. Only you know that. And {seat:B}, who’s looking into {seat:B.his} tea.|soft1/soft2:There’s one line that isn’t the same. It’s a very nice line. You wrote it yourself, at step twenty.|They’re the same. Word for word. The clerk checks it twice. He’s been doing this job for thirty years, and it’s never happened to him before.]
+> ?soft1/soft2/bought| Stand up: “That’s not what they said. That’s what I made of it.” => It’s the longest sentence of your life. You take the sheet and read out what they really said: the stones, the mother, the slippers, all of it. When you’ve finished, nobody’s breathing. {^seat:F} looks at {seat:L}. “Until stones flower?” asks {seat:F}. “I was angry,” says {seat:L}. “I could tell,” says {seat:F}. “It’s a good one.” -> seat ; sway:F+1 ; keep:owned ; blame
+> [soft1/soft2/bought:Say nothing and pray|Lean against the wall. Breathe out.] => [soft1/soft2/bought:The clerk hesitates. Then he reads on. {^seat:L} frowns, {seat:F} frowns, and each of them thinks that the other one’s being difficult again.|{^seat:F} holds out {seat:F.his} hand. It hangs there over the table. It’s a wide table. {^seat:L} looks at it. Then [pledge:{seat:L.he} looks at you. Then ]{seat:L.he} takes it.] -> seat ; ?soft1/soft2/bought? sway:F-1 ; ?!soft1&!soft2&!bought? sway:F+1 ; ?soft1/soft2/bought? hush
+# seat
+“My voice has gone,” says {seat:L}, quite clearly. {^seat:L.he} gets up, and points at {seat:L.his} own chair. “You’ve been doing the talking for two days anyway.”
+You sit down at the table of the five Kage. The chair’s still warm. They’re all looking at you: {seat:F}, {seat:A}, {seat:B}, {seat:C}.
++ words said
+# said
++ answers
+{^seat:L} is standing behind you. {^seat:L.he} hasn’t corrected you a single time.
+> “That’s all I’ve got to say. The rest is in the paper.” => The clerk pushes the sheet over to you, of all people, so that you can read it out. -> sheet ; paper
+> One more thing -> more
+# more
+You ought to stop now. Everybody who’s ever talked themselves out of a treaty said one more thing.
++ words more2
+# more2
++ answers
+> “Now I’ve finished.” => “Thank heavens,” says {seat:L} softly. -> sheet ; paper
+# sheet
+{heard:1}
+In the paper: {deal}.
+> Hand round the pen => You go from one chair to the next. It’s the shortest walk of these three days. -> signed ; settle
+# signed
++ signing
+[came.treaty:At the very bottom there’s a line for whoever carried the messages. Nobody’s ever filled it in before. {^seat:F} pushes the paper over to you.|came.thin:“Next spring,” says {seat:F}. {^seat:F.he} says it to you, not to {seat:L}. “And send the same one.”|came.war:You’re standing in the corridor. Forty-one steps in one direction, forty-one in the other. For the first time there’s nobody at the one end.|{^seat:F} stops next to you on {seat:F.his} way out. “It wasn’t the corridor’s fault,” says {seat:F}.]
+> ?came.treaty| Sign, very small => Next to the seals of five villages it looks like a fly. It’ll be in every history book. -> end ; rep+10 ; happy+8 ; stat:willpower+2 ; ?owned? stat:intelligence+1 ; log:You carried a peace through a corridor of forty-one steps, and signed at the very bottom.
+> ?!came.treaty| Take off your shoes and carry them home => Two villages’ messengers greet you on the way, one from each. They’ve heard about the shoes. -> end ; rep+4 ; stat:willpower+1 ; log:You went back and forth between {seat:L} and {seat:F} until your shoes had holes in them. [came.thin:They’ll meet again.|It wasn’t enough.]`}]},
+
+/* ================================================================== you are the guard ================================================================== */
+as_guard:{title:'The table of the five Kage',icon:'🛡️',role:'guard',scenes:[{id:'chair',t:'Behind the Chair',i:'🛡️',now:true,asks:1,p:'{^site}',d:'Three rules: don’t speak, don’t sit, don’t blink. You’re standing behind {seat:L}.',b:`
+# post
+You get the rules from {seat:L} on the stairs. “You don’t speak. You don’t sit. If you’ve got an itch, you haven’t got an itch.”
+Everybody’s allowed two guards. Behind {seat:F}, exactly opposite you, there’s somebody of about your age with a scar on the chin. For the next two days you’ll be looking at that face more than anybody’s ever looked at a face. If it goes wrong in here, you’re the one who has to go for that throat. And the other way round.
+> Look at the hands => They’re calm. The left one’s missing the tip of a finger. The thumb’s got ink on it. Somebody who writes letters. -> day1 ; keep:hands
+> Look at the exits => Two doors, one window, a trapdoor for the wood. The other one’s doing the same thing, in the same order. At the trapdoor your eyes meet. -> day1 ; keep:exits
+> Nod => It’s a very small nod. After a while you get one back. It’s even smaller. -> day1 ; keep:nod
+# day1
+{opens:F}
+{talks:L}
+It goes on like that for four hours. From up here you see the part of the Kage that nobody ever paints: {seat:A}’s folding a boat under the table, {seat:B} has taken off one shoe, and {seat:C} has been writing the same word for an hour. It’s “lunch”.
+You can only watch one thing at a time.
+> Watch the servants => There are five of them. There were four this morning. The fifth one pours well. Too well: he’s never once looked at the cup. -> night ; keep:servant
+> Watch the other guards => Eight statues. One of them’s sweating, and it’s not warm. He’s one of yours, a chūnin from the second platoon. He was put on the list the day before you left. -> night ; keep:sweat
+> Watch {seat:F} => {^seat:F.his} face doesn’t give anything away. {^seat:F.his} foot does: it’s tapping. When {victim}’s name comes up, it stops. {^seat:F.he} isn’t play-acting. You didn’t expect that. -> night ; keep:foot
+> Listen. For once somebody ought to. => {^seat:L} has said the same sentence three times, a bit louder each time. {^seat:F} has given the same answer three times. Neither has noticed. You could scream. You’ve got an itch. -> night ; keep:listened
+# night
+Night watch, in the corridor. It’s the one place where guards are allowed to sit down, because nobody’s ever admitted it.
+The one with the scar’s sitting opposite you. Between you there’s a tray with two bowls. The soup’s for both sides. There’s only one spoon.
+[nod:“You nodded,” says the scar. “Twelve years I’ve been doing this. Nobody nods.”|“I’d go for your left knee,” says the scar after a while. “Just so you know. You’re putting your weight on the other one.”]
+> Push the spoon over => “After you,” says the scar. It goes back and forth like that for a while. You’re worse than the Kage. In the end you drink from the bowls. -> talk ; keep:soup
+> “And I’d go for the hand with the missing finger.” => “Everybody does,” says the scar, pleased. “That’s why I’ve got something up that sleeve.” -> talk ; keep:shop
+> Stay standing. Say nothing. => The scar shrugs, eats both bowls, and is watching you a little more closely now. -> round
+# talk
+“Did you know {victim}?” asks the scar. You both look at the door behind which nobody’s sleeping.
+> Tell the truth => You talk for ten minutes. That’s more than you’ve said in the last three weeks. When you’ve finished, the scar says: “They told us a different story at home.” And then: “I think I like yours less. It’s got nobody in it I can hit.” -> share ; keep:friend
+> “We’re not allowed to talk about that.” => “No,” says the scar. “We’re only allowed to die of it.” -> share
+# share
+“Listen,” says the scar. “I don’t like something here. I can’t say what. It’s like a tooth.”
+> ?servant| “The fifth servant.” => The scar puts down the bowl. “He was humming this morning,” the scar says slowly. “In a corridor with ten guards in it. Who hums there?” Now there are two of you who know. -> round ; keep:warned
+> ?sweat| Tell the scar about your own man, the one who’s sweating => It’s hard to say. He’s got your forehead protector on. The scar doesn’t gloat. “I’ve got one like that, too,” the scar says. “I’ll look after mine. You look after yours.” -> round ; keep:warned
+> “Then we’ll both keep our eyes open tomorrow.” => “Yours on my side,” says the scar. “Mine on yours. That’s the wrong way round, but it’s better.” -> round ; keep:pact
+> Say nothing about it => The tooth goes on hurting, on both sides. -> round
+# round
+Second day. The candles are lower, and so are the voices. That’s not better.
+{^seat:L} leans forward. You can only see {seat:L.his} neck, and you see it turn red.
+> Keep your eyes on the back of {seat:L.his} neck -> round2 ; argue:own
+# round2
++ answers
+Then it’s very quiet. In this quiet you hear it: a small, wet click. It’s the sound a blade makes when it’s been kept in tea.
+[culprit.third:It’s the fifth servant. He’s standing behind {seat:F}, with the teapot in one hand.|culprit.us:It’s your own man, the one from the second platoon. He’s taken one step forward, and he’s looking at {seat:F}’s back.|It’s one of theirs. It’s the second guard behind {seat:F}, and he’s looking at {seat:L}.]
+You’ve got one breath.
+> ?warned/pact| Look at the scar => That’s all it takes. The scar’s already moving, and so are you, each of you to the wrong side. You take [culprit.them:theirs|culprit.us:yours, you’re nearer|the arm with the knife], and the scar takes the floor out from under him. It makes about as much noise as a book falling down. {^seat:A} doesn’t even look up from the paper boat. -> quiet_end ; foil:all ; proof:+1
+> Jump -> won / lost ; fight:The one with the blade||B
+> Shout => You break rule one. It’s one word, and it’s so loud that dust comes down. -> loud
+# loud
+Everybody’s on their feet, and everybody’s got something in their hand. Five Kage, ten guards, and in the middle a man with a blade who suddenly looks very lonely.
+Then, one after the other, they look at you.
+> Point at the blade => {^seat:F} looks at it. {^seat:F} looks at how far it was from {seat:F.his} back[culprit.them:, or rather, from {seat:L}’s. “Mine,” says {seat:F}, and turns grey. “That’s one of mine.”|. As far as a hand is long.] -> speak ; foil:F
+# won
+He’s lying under you, and the blade’s sticking in the leg of the table. It’s humming a bit. The scar’s kneeling next to you and is holding his feet. Neither of you had to go for anybody’s throat. You notice that you’d been afraid of that for two days.
+> Get up. Go back to your place behind the chair. => You stand there as though nothing had happened. There’s tea dripping from your ear. -> speak ; foil:all ; proof:+1
+# lost
+He’s faster. There’s something hot across your ribs, and then he’s past you. It’s the scar who gets him, and it’s {seat:L} the blade was pointing at in the end.
+A guard from {foe} has just saved your Kage. Everybody in the room understands at the same time how strange that is.
+> Get up as well as you can. Bow to the scar. => It hurts a great deal. The scar bows, too, and then holds you up by the belt so that nobody sees that you can’t stand. -> speak ; hp-15 ; foil:F ; wound:a cut across the ribs|1|10
+# quiet_end
+You’re standing behind the chairs again. Under the table there’s somebody who’s asleep, and will be for a while. Nobody’s noticed anything. Only {seat:L} says quietly, without turning round: “Was that you?”
+> Don’t speak. That’s the rule. => {^seat:L} pushes something back to you under the chair. It’s a biscuit. -> speak
+# speak
+{^seat:F} puts down {seat:F.his} pen. “That one there,” says {seat:F}, and means you. “Behind your chair. What does that one think of all this?”
+Nobody’s ever asked a guard anything. {^seat:L} turns round slowly. Then {seat:L} nods.
+> ?friend/soup| “We’ve got one spoon between us, and we managed.” => Nobody understands it except the one with the scar, who has to look at the ceiling for quite some time. Then somebody explains it. Then it’s quiet in quite a different way. -> last ; argue:people
+> ?listened/foot| “You’ve both been saying the same thing since yesterday.” => You say what it was. You’ve got it by heart, you’ve heard it nine times. {^seat:L} opens {seat:L.his} mouth. {^seat:F} opens {seat:F.his} mouth. They both shut them again. -> last ; sway:F+2
+> “I’m not allowed to speak.” => “No,” says {seat:F}. “But you’re the only one in here who’s DONE anything today.” -> last ; sway:F+1
+> “With respect: I’d like to go home.” => Somebody laughs. Then they notice that ten guards are nodding. -> last ; argue:truth
+# last
++ answers
+The rest isn’t your job. It’s about commas. {^seat:L} pulls the paper over. You stand, you don’t sit, you don’t blink.
+> Look straight ahead => It takes until the lamps are lit. -> signed ; paper ; settle
+# signed
+?dealt| In the end it says: {deal}. You can read it upside down.
++ signing
+[came.treaty:You’ve got tears in your eyes. It’s because you haven’t blinked for two days.|came.thin:It isn’t a treaty. But they’re putting their hats on slowly. People who are going to war put them on fast.|came.war:{^seat:F}’s chair is lying on the floor. The scar picks it up, puts it back neatly at the table, and doesn’t look at you.|Nobody shakes hands. The guards have to step back from the door to make room for all the silence.]
+> Look at the scar one last time -> bye
+# bye
+On the stairs you go down side by side, because there’s only one staircase.
+[came.treaty/came.thin:“My sister’s getting married in spring,” says the scar. “In {foe}. There’ll be soup.” A pause. “We’ve got more spoons at home.”|“Left knee,” says the scar softly. “If it comes to that. I’ll go for the left knee, and you stay down. Promise me.”]
+> ?facts.talking| “I’ll bring my own.” => The scar laughs. It’s a horrible laugh, like a gate. You’d recognise it anywhere now. -> end ; rep+6 ; happy+6 ; heal+5 ; stat:intelligence+2 ; log:You stood behind a chair for two days, and shared a bowl of soup with {foe}.
+> ?!facts.talking| “You, too. Stay down.” => You give each other your hands, quickly, where nobody can see it. -> end ; rep+4 ; trauma+4 ; stat:intelligence+2 ; log:You stood behind a chair for two days. You and a guard from {foe} promised each other something on the stairs.`}]},
+
+/* ================================================================== you are the spy ================================================================== */
+as_spy:{title:'The table of the five Kage',icon:'🕯️',role:'spy',scenes:[{id:'walls',t:'You Aren’t Here',i:'🕯️',now:true,asks:1,p:'Inside the wall',d:'There are fourteen people in {site} who aren’t on any list. You’re one of them.',b:`
+# wall
+There’s a gap between the inner wall and the outer wall. It’s as wide as a person who’s breathed out. You’ve been in it since the day before yesterday. {^seat:L} knows about it. If anybody asks, {seat:L.he} doesn’t.
+“Find out what they’d really sign,” {seat:L.he} said. “And find out who did it. Even if you don’t like it.” Then {seat:L.he} added: “Above all then.”
+It’s the night before the talks. You’ve got time for two rooms. After that the monks will be up.
+> {^seat:F}’s study -> study ; visit:F
+> The messengers’ room -> birds
+> The cellar with the luggage -> trunk
+# study
+{^seat:F} isn’t asleep. {^seat:F.he}’s sitting at the desk with {seat:F.his} back to you, and writes, and crosses it out, and writes. There’s a hole in the panel, exactly as big as an eye.
+“Dear council,” it says. “I shall demand everything, as agreed.” And underneath, on another sheet that nobody’s ever going to get: “If they only give me one thing, let it be: {term:F}.”
+> Memorise it. Go. => You’ve got what you came for. {^seat:F}’s still sitting there. {^seat:F.he}’s drawing small circles in the margin. -> corridor ; keep:floor
+> Stay a moment longer => {^seat:F} puts down the pen. “If you’re going to stand there all night,” says {seat:F} to the wall, very quietly, “you might at least tell me whether it’s spelled right.” -> caught
+# caught
+You don’t breathe. {^seat:F} doesn’t turn round.
+“I used to do your job,” says {seat:F}. “I was in the wall when they decided about my brother. It’s a bad place for hearing the truth. You can’t ask any questions.”
+> Ask one. => “Do you want this war?” you ask through a hole as big as an eye. It takes a long time. “No,” says {seat:F}. “You can tell {seat:L.him} that. Tell {seat:L.him} that you stole it. Otherwise nobody will believe it.” -> corridor ; keep:floor talked ; sway:F+1
+> Say nothing. Go away as slowly as you can. => “Two ‘t’s,” murmurs {seat:F} behind you. “I think it’s two ‘t’s.” -> corridor ; keep:floor
+> Knock once. That means yes. => {^seat:F} looks at the letter again. “It’s spelled right?” One knock. “Good,” says {seat:F}. “Good night, wall.” -> corridor ; keep:floor talked ; sway:F+1
+# birds
+Four cages, four villages. The birds know you, you’ve been bringing them crumbs for two days. In one of the message tubes there’s a letter that hasn’t been sent yet.
+[culprit.third:It’s addressed to a merchant. “They’re all here,” it says. “If the old men make peace, our nails will rust. Send the man with the teapot.”|culprit.us:It’s in your own code. It’s from somebody in your own village, and it’s about {victim}. “Nobody will find out that it was us,” it says. “{^seat:L} doesn’t know. Better leave it like that.”|It’s in {foe}’s code. You broke that code last year, on a rainy Sunday. “The business with {victim} was ours,” it says. “The old one doesn’t know it yet. Keep it that way.”]
+> Copy it, and put the original back => Your copy’s so good that you briefly don’t know which one you’ve got. -> corridor ; proof:+1 ; keep:letter
+> Take it => An empty tube. In the morning somebody’s going to notice that. They’ll look for whoever it was. They’ll look on the wrong side of the wall. -> corridor ; proof:+1 ; keep:letter missing
+# trunk
+Forty trunks. Kage pack exactly like other people: too many socks, and right at the bottom something that nobody’s supposed to see.
+In {seat:C}’s there’s {dirt:C}.
+And behind the trunks there’s somebody. You’ve got a knife at your throat, and somebody else has got yours. You both know straight away what the other one is, because neither of you’s made a sound.
+> “Which wall are you in?” => “East,” whispers the other one. “You?” “North.” A pause. “How’s the north?” “Damp.” The knives go down. You divide up the cellar like two people sharing a blanket. -> corridor ; keep:east
+> Go for it => It’s the quietest fight of your life. Nobody’s allowed to win it, because a body makes a noise. After four minutes you’re both lying among the socks and can’t go on. -> corridor ; hp-8 ; keep:east
+> Leave. Forget the trunks. => Backwards, one step after the other, and so does the other one. It looks like a dance. -> corridor
+# corridor
+[saw.birds&saw.trunk/saw.study&saw.birds/saw.study&saw.trunk:That’s two rooms. A door opens somewhere. A monk’s yawning.|There’s time for one more. The candle in the corridor has got two fingers left.]
+> ?!saw.study| {^seat:F}’s study -> [saw.birds&saw.trunk:dawn|study] ; visit:F
+> ?!saw.birds| The messengers’ room -> [saw.study&saw.trunk:dawn|birds]
+> ?!saw.trunk| The cellar with the luggage -> [saw.birds&saw.study:dawn|trunk]
+> Back into the gap, before it gets light => You breathe out and push yourself in. -> dawn
+# dawn
+{^seat:L} is standing at the washbasin. The mirror’s got a crack in it, and behind the crack there’s you.
+“Well?” says {seat:L}, with foam on {seat:L.his} face. {^seat:L.he} doesn’t look into the mirror. {^seat:L.he} never does.
+> ?floor| “They’ll sign, if they get: {term:F}.” => {^seat:L} stops washing. “That’s all?” {seat:L.he} asks. “That’s ALL?” {^seat:L.he} looks ten years younger, and then ashamed of it. -> gallery ; grant:F ; keep:told_floor
+> ?letter&culprit.us| “It was us.” => The water runs. {^seat:L} holds on to the edge of the basin with both hands. “Who else knows it?” asks {seat:L}. -> ours
+> ?letter&!culprit.us| Push the letter through the crack => {^seat:L} reads it with one eye shut because of the soap. “[culprit.third:Nails,” says {seat:L}. “All of this because of nails.”|So it was them,” says {seat:L}. “And {seat:F} doesn’t know it. Good grief. What do I do with that?”] -> gallery ; keep:told_letter
+> “{^seat:F}’s tired. I don’t think {seat:F.he} wants this.” => “You don’t think,” says {seat:L}. “I’ve got forty reports. Not one of them says that somebody’s tired.” {^seat:L.he} dries {seat:L.his} face for quite a long time. -> gallery ; sway:F+1
+# ours
+“You. Me. The mirror,” you say.
+{^seat:L} looks into it for the first time.
+> “Say it to them. Today. Yourself.” => “They’ll eat me alive,” says {seat:L}. “Yes,” you say. “But at least it’ll be you they’re eating.” {^seat:L} laughs, not very loudly. Then {seat:L.he} combs {seat:L.his} hair, very carefully, like somebody going to a funeral. -> gallery ; keep:confess
+> “Nobody has to find out.” => “No,” says {seat:L}. {^seat:L.he} burns the letter over the basin and washes the ash down. Now it’s only in two heads. One of them’s in the wall. -> gallery ; hush ; trauma+5
+> Say nothing. It isn’t your decision. => “No,” says {seat:L}. “It isn’t. I’d so much like it to be somebody’s.” -> gallery
+# gallery
+You’re lying above the ceiling, over the lamp. From up here the table looks like a clock with five numbers. {^seat:L} can see your hand if {seat:L.he} drinks. You’ve got four signs: GO ON. STOP. LIE. NOW.
+{opens:F}
+{^seat:L} drinks.
+> ?confess| Sign: NOW => {^seat:L} puts down the cup. “It was us,” says {seat:L}. -> ceiling ; argue:truth
+> ?told_letter/letter&!culprit.us| Sign: GO ON => {^seat:L} pulls a piece of paper from {seat:L.his} sleeve. It’s a bit damp from the washing. {proofline} -> ceiling ; argue:proof
+> Sign: STOP => {^seat:L} had already opened {seat:L.his} mouth. {^seat:L.he} shuts it again. It gets quiet. -> ceiling ; argue:quiet
+> No sign. {^seat:L.he} can do this without you. => {^seat:L} looks up a little too long. Then {seat:L.he} does it {seat:L.his} own way. -> ceiling ; argue:own
+# ceiling
++ answers
+[missing:Down there somebody whispers something to {seat:F}: an empty tube, a missing letter. All of a sudden five Kage are looking at the walls.|Your left leg’s gone to sleep. A drop of sweat’s hanging on your nose, and right under it there’s {seat:A}’s tea.]
+> ?missing| Let the letter fall on the table => It sails down, turns twice, and lands in the middle. Everybody looks up. You’re not there any more. {^seat:F} is the first to begin to read. -> eyes ; argue:proof
+> ?missing| Hold your breath => Ten guards knock on the walls. They knock on yours, too. You knock back, from the inside, in the same rhythm, like an echo. They go on. -> eyes ; sway:all-1
+> ?!missing| Catch the drop => You’ve never been so fast. -> eyes ; stat:speed+1
+> ?!missing&east| Look over to the east wall => There’s an eye there. It winks. Then a finger comes out of a knothole and points at the servant with the teapot. -> pot
+# pot
+You follow the finger. The servant’s hands are very clean. [culprit.third:He’s got a wire in his sleeve.|He’s got a paper in his sleeve, he’s writing down everything that’s said, and he works for a newspaper.]
+> Drop something on him => It’s only a roof tile. He falls asleep standing up. “This house is falling apart,” says {seat:A}. The eye in the east wall closes and opens again. That’s applause. -> eyes ; ?culprit.third? foil:all
+> Leave him to the east => A moment later there’s a hole in the floor where he was, and then there’s a floor again. {^seat:B} picks up the teapot and pours for everybody. -> eyes ; sway:all+1
+# eyes
+?missing| {heard:1}
+It’s evening. {^seat:L} drinks one last time. The cup’s been empty for an hour. {^seat:L.he} looks up. {^seat:L.he}’s only asking one thing now: whether you’d believe {seat:F}.
+> Sign: GO ON => {^seat:L} takes a deep breath, and pushes the paper across the table. -> signed ; sway:F+1 ; paper ; settle
+> Sign: LIE => {^seat:L} goes on talking, but {seat:L.he} takes {seat:L.his} hand off the paper. {^seat:F} sees the hand. [talked:“Good night, wall,” you think. You’re sorry already.|] -> signed ; sway:F-1 ; paper ; settle
+> Put your hand away. Let {seat:L.him} look for {seat:L.himself}. => {^seat:L} looks at the ceiling. Then {seat:L.he} looks at {seat:F}, for the first time really at {seat:F}. “Do you want this war?” asks {seat:L}. “No,” says {seat:F}. It was that easy. -> signed ; sway:F+2 ; paper ; settle
+# signed
+?dealt| In the end it says: {deal}. From above you can read all of it.
++ signing
+[came.treaty:Below you five people are shaking hands. From above it looks like a knot being tied.|came.thin:Below you people are putting on their coats, slowly. Someone’s left half a page on the table. There are names on it. Not enough of them.|came.war:A chair falls over. You could fall with it, that’s how it feels up here.|Below you five people are leaving through five doors. Nobody turns off the lamp.]
+In the chronicle it’ll say that fourteen people were in the house. That’s wrong. You counted eleven, and the one in the east wall.
+> Wait until they’ve all gone. Then climb down and sit at the table for a moment. => You try out all five chairs. {^seat:F}’s is the hardest. In the wood under the table somebody’s carved two ‘t’s. -> end ; rep+3 ; xp+60 ; stat:intelligence+2 ; happy+4 ; log:There was a summit of the five Kage. You weren’t there.
+> Leave the way you came => For a week you walk sideways out of habit. -> end ; rep+3 ; xp+60 ; stat:speed+1 ; stat:intelligence+1 ; log:There was a summit of the five Kage. You weren’t there.`}]},
+
+/* ================================================================== the year 79 ================================================================== */
+as_iron:{title:'The Five Kage Summit',icon:'🏔️',role:'iron',scenes:[{id:'iron',t:'The Land of Iron',i:'🏔️',now:true,asks:1,p:'The Land of Iron, in the snow',d:'Akatsuki is taking the beasts, one by one. Five Kage who can’t stand each other are sitting down at one table.',b:`
+# hall
+The Land of Iron belongs to the samurai, and it’s never taken anybody’s side. General Mifune is sitting at the head of the table. He’s the only one here who hasn’t wanted to kill any of the others at some time.
+“Take off your hats,” he says, “and put them on the table. In front of you, where everybody can see them.”
+[kage:Yours is lying there, too. It looks smaller than at home.|You’re standing behind {seat:L}. {look:L}]
+{look:F}
+{look:A}
+{look:B}
+{look:C}
+> Listen -> open
+# open
+{opens:F}
+“Akatsuki’s full of people from your villages,” says {seat:F}. “Yours, and yours. All of you have paid them for something at some time.” {^seat:A} looks at the ceiling.
+“I’d be willing to forgive everybody everything,” says {seat:B}, “if somebody were at least to say that it’s true.”
+The question’s lying on the table between the hats: will five armies march under one flag, or will Akatsuki get the last two beasts, too?
+> [kage:Speak|Bend down to {seat:L}: “May I?”] => [kage:Mifune raises one hand, and it gets quiet.|{^seat:L} looks at you for a moment. Then {seat:L} makes room. The others can’t believe it.] -> speak
+> Watch first who’s looking at whom => Everybody’s looking at everybody. Only one of them’s looking at Mifune. -> speak ; keep:watched
+# speak
+You’ve got one sentence before somebody shouts.
+> “Everybody in this room has lost somebody to them. Say the names.” => You begin with yours. It’s quiet for a moment. Then somebody else says one, and it isn’t the one you’d have expected. -> sp2 ; argue:people
+> “My village has paid them, too. I’m saying it first.” => Pens stop. Mifune raises his eyebrows by the width of a hair. -> sp2 ; argue:truth
+> “Alone each of us can stand it for a week. I’ve worked it out.” => You put the numbers on the table: beasts taken, shinobi left. It’s not a threat. It’s worse. It’s arithmetic. -> sp2 ; argue:proof
+> “If anybody here’s afraid, say so now.” => Three chairs scrape. -> sp2 ; argue:steel
+# sp2
++ answers
+“One army needs one commander,” says Mifune. “You won’t agree on that by yourselves. So I’ll say a name, if you’ll allow me.” He sounds strange. He sounds as though somebody were speaking through him from a long way off.
+> [watched:Look at the one who’s been looking at him the whole time|Look at Mifune’s eyes] => [facts.danzo:Danzō’s sitting there with a bandage over one eye, and under the bandage something’s moving.|There’s nothing in them. Nothing at all.] -> [facts.danzo:danzo|cold]
+> Say nothing. A commander would be good. => A guard from Kiri, a man with an eyepatch, suddenly shouts: “GENJUTSU! Look at his eyes!” -> [facts.danzo:danzo|cold]
+# danzo
+It’s Shisui Uchiha’s eye. It was stolen out of a dead boy’s face, and now it’s sitting under a bandage at a peace conference, and moves the general who’s in charge of the talks like a glove.
+Danzō sees that you’ve seen it. There’s no expression on his face. It’s almost as if he were waiting for you to be sensible.
+> Say it out loud, in front of all of them => “You’re wearing somebody else’s eye,” you say, “and somebody else’s sentence is coming out of the general’s mouth.” It’s like a lamp falling into straw. Danzō gets up. “I did it for peace,” he says. The worst thing is that he believes it. -> alarm ; escapes ; foil:all ; rep+10 ; rel:danzo_shimura-30 ; keep:exposed
+> Give Mifune a push => He blinks. He looks at his own hand, and then, very slowly, at Danzō. A samurai doesn’t forget who’s used him. You didn’t say a word, and nobody but Danzō knows that it was you. -> alarm ; escapes ; sway:all+1 ; rel:danzo_shimura-15
+> Leave it. He wants an alliance, too. => You keep quiet. A guard from Kiri with an eyepatch doesn’t. It comes out a minute later, without you. Afterwards {seat:B} looks at you as if you’d known. -> alarm ; escapes ; sway:all-1 ; trauma+4
+# cold
+Then the cold comes in, or something like it.
+> Turn round -> alarm ; escapes
+# alarm
+The door’s open. The samurai who were standing in front of it are lying in front of it. In the snow behind them there’s a boy with a sword. He’s perhaps sixteen. He’s got the eyes of the last Uchiha, and he’s looking past all of you, as if the room were empty.
+[facts.danzo_here:“Danzō,” says Sasuke. Danzō’s chair is empty. He’s been faster than all of you at one thing: leaving.|“Where’s Danzō?” asks Sasuke.]
+> Step into his way => “Move,” he says. There’s lightning on his hands. He doesn’t even sound angry. -> f_won / f_lost ; fight:sasuke_uchiha||A
+> “Sasuke. Your brother wouldn’t have wanted this.” => For one breath he’s a boy with a sword that’s too heavy. Then black fire runs over the wall. “Don’t you say his name,” he whispers. {^seat:B} pulls you back by the collar, just in time. -> after ; hp-8 ; keep:spoke ; sway:B+1
+> Get the others out => You count hats, not heads, that’s quicker. When the roof comes down, nobody’s under it. -> after ; foil:all
+# f_won
+He’s on one knee, and he’s smiling, and that’s the bad thing about it. Then the air behind him twists like water going down a drain. There’s a man in an orange mask, and the boy’s gone.
+> Stay where you are. Breathe. => Your hands only begin to shake now. {^seat:F} sees it and puts {seat:F.his} own behind {seat:F.his} back. They’re shaking, too. -> after ; foil:all ; rep+12
+# f_lost
+You’re lying in the snow with half a wall on your leg. {^seat:F} is standing over you, roaring, and takes blow after blow that was meant for you. Until this morning you’d never exchanged a friendly word.
+> Get up. Somehow. => “STAY DOWN!” shouts {seat:F}. It’s the nicest thing anybody’s said to you today. -> after ; hp-15 ; foil:F
+# after
+{heard:1}
+The hall’s got no roof any more. It’s snowing on the table. The man in the orange mask is sitting on the wall, dangling his legs, and says that his name is Madara Uchiha. He tells you quite calmly what he’s going to do with the moon.
+“Give me the last two beasts,” he says. “Then it won’t hurt. Otherwise it’s war. I thought I’d ask.”
+Nobody says anything. For the first time all day five villages are thinking the same thing.
+> “No.” => It’s only one word, but you were the first. After that they all say it, one after the other, in five different accents. -> flag ; sway:all+1
+> Look at {seat:B} => {^seat:B} gets up, very slowly. “I won’t give away anybody who’s eaten at my table,” says {seat:B}. And then you’re all standing. -> flag ; sway:B+1 ; sway:F+1
+> “War against whom? There are five of us. Count again.” => It isn’t true yet. You’ve simply said it. {^seat:A} turns {seat:A.his} head and looks at you, and then {seat:A.he} looks at the others, and counts. -> flag ; sway:A+1 ; sway:F+1
+# flag
+He’s gone. There are only the five of you, a general, and snow. Mifune wipes the table clean with his sleeve.
+“Well?” he asks. “One flag?”
+[lean.F.1:{^seat:F} is the first to put {seat:F.his} hand on the table.|{^seat:F} looks at {seat:F.his} hands. They’ve never held anybody else’s flag.]
+> Put your hand on the table => [lean.A.1:One hand after the other comes down on yours.|There’s a pause. It’s a long one.] -> iron_end ; allied
+# iron_end
+[came.treaty:They’re very different hands. One’s hot, one’s sandy, one’s covered in ink and one hasn’t been held by anybody for sixty years. On the way home a single forehead protector gets designed. It says only one word: “Shinobi”.|came.thin:Three hands aren’t enough for a flag. They go home and call it “thinking it over”. A few weeks later Madara declares war on all of them together, in the same letter, and after that it’s all quite quick. They’d have liked to have done it of their own accord.]
+> ?came.treaty| Put your hat back on => It’s wet, and it’s frozen a bit. You’ve never worn it so gladly. -> end ; happy+6 ; line:allied={S} was there when five villages became one army. ; log:You were at the table in the Land of Iron, and five villages put their hands on it.
+> ?!came.treaty| Go home through the snow => There are five sets of tracks. For quite a while they run side by side. -> end ; line:allied={S} was at the table in the Land of Iron. ; log:You were at the table in the Land of Iron. They needed one more push.`}]}},
+
+/* ================================================================== what comes of it, years later ================================================================== */
+event:{after_summit:{title:'What was signed',icon:'📜',scenes:[
+{id:'pupil',t:'The Child from {partnerv}',i:'🎒',a:[7,80],when:'treaty.students',pr:70,d:'It’s standing in the yard with a bag that’s bigger than it is.',p:'The Academy of {V}',b:`
+# yard
+The treaty says: two children from each village, every year. It doesn’t say that one of them would be called Nene, that she’s nine, and that she’s been standing next to the same tree for three days because somebody told her to wait there.
+“Is it true that you’ve all got tails?” she asks you.
+> “Only on weekdays.” => She looks behind you, very thoroughly. Then she writes something in a small book. That evening it goes off to {partnerv}: “They’ve got jokes here.” -> end ; happy+5 ; log:You explained to a child from {partnerv} about the tails.
+> [a18:Show her the way to the noodle shop|Swap your lunch with her] => She eats something she’s never seen before, and pulls a face, and eats it up. “At home I’ll say that it was poison,” she says, “and that I’m immune.” -> end ; happy+4 ; rep+1 ; log:You had lunch with a child from {partnerv}. She’s immune now.
+> “Who told you to wait here?” => It was the headmaster. He’d only meant for a moment. He’s so sorry that he carries her bag for a week. -> end ; rep+2 ; heal+3 ; log:A child from {partnerv} waited next to a tree for three days, and you were the one who asked why.`},
+{id:'fire',t:'One Fire, Two Guards',i:'🔥',a:[14,75],when:'treaty.watch&ninja&!kage',pr:74,d:'It’s your week at the border. You’re not alone there.',p:'The border',b:`
+# fire
+The treaty says one fire. It doesn’t say who gets the wood.
+On the other side of it there’s a man from {partnerv}, as broad as a door. He hasn’t said a word for two nights. On the third one he unpacks a board and small round stones.
+> Play => You lose eleven times. The twelfth time he’s looking at the moon when he moves. You’ll never know whether it was on purpose. -> game ; happy+3
+> “Are you spying on us?” => “Yes,” he says. “And you?” “Yes.” “Good,” he says. “Then we can stop pretending that we’re cold because of the view.” -> game
+> Get the wood => When you come back, he’s got the wood, too. Now it’s a very big fire. They can see it in both villages, and in both somebody gets a fright. -> game
+# game
+Towards morning there’s something moving in the bushes. You’re both on your feet. It’s a boy with a cart, a smuggler, perhaps fourteen. The cart’s full of onions.
+The big man looks at you. It’s his side. It’s also yours.
+> “I didn’t see anything.” => “I saw a badger,” says the big man. The badger leaves you six onions. -> end ; happy+4 ; quarrel:-3 ; log:At the border you and a man from {partnerv} saw a badger with a cart.
+> Write a report. Both of you, the same one. => It takes until noon, because he spells differently. It’s the first report that’s ever been signed by both villages. It’s about onions. -> end ; rep+4 ; log:You and a guard from {partnerv} wrote the first joint report in history. It was about onions.`},
+{id:'halves',t:'In Two Halves',i:'✂️',a:[16,100],when:'tornup&kage',now:true,pr:160,mood:'hard',d:'The treaty with {partnerv} has come back. It’s been torn down the middle, very neatly.',p:'Your office',b:`
+# desk
+They’ve sent you both halves. It’s so that you’ll know that they haven’t simply lost it.
+“We could burn it,” says your secretary, “and say that it never got here.”
+> Get some glue => You sit there until midnight with a brush, like a child. It’s crooked in the end. You send it back like that, with a letter: “I’ve still got my half of it.” -> glue ; quarrel:-16
+> Send a copy of the first page back, and nothing else => On the first page there’s a name. It’s the reason you all travelled there. They won’t answer. But for a few months it’s quieter at the border. -> end ; quarrel:-8 ; log:The treaty came back torn. You sent the name back to them.
+> “Then we don’t need to keep to it, either.” => It’s logical. Everything that follows is quite logical as well. -> end ; quarrel:+14 ; rep+2 ; log:The treaty with {partnerv} was torn, and you threw your half away, too.
+# glue
+Weeks later a parcel arrives. Inside there’s a jar of better glue.
+> Put it on the shelf where you can see it => Whoever asks about it is told the whole story. It takes an hour. You’ve got the time. -> end ; quarrel:-8 ; happy+4 ; log:The treaty with {partnerv} was torn. You glued it, and they sent you better glue.`},
+{id:'debt',t:'A Promise in Slippers',i:'🤝',a:[16,100],when:'owing&kage',now:true,pr:150,d:'{^debtor} has written to you. It’s about a certain night.',p:'Your office',b:`
+# desk
+“You were standing in my doorway,” writes {debtor}, “with a candle, in slippers, and you promised me something: {debt}. The paper never came to anything. I’d like to know whether the sentence did.”
+You remember the slippers. You remember the sentence, too.
+> Keep it, without a treaty and without a summit => Your council needs three weeks to understand it. “But nobody can force you to!” they say. “That’s right,” you say. -> end ; honour ; ryo-3000 ; rep+4 ; log:You kept a promise to {debtor} that nobody could have held you to.
+> “That was meant for a signature that never came.” => It’s correct. You read the letter through again and find no mistake in it. That’s exactly what’s wrong with it. -> end ; renege ; log:You explained to {debtor} why a promise wasn’t one.`},
+{id:'stone_tale',t:'What They Tell about the Table',i:'🍵',a:[8,100],when:'treaty',chance:.25,mood:'soft',d:'In the teahouse somebody’s telling the story of the summit. He wasn’t there.',p:'A teahouse in {V}',b:`
+# tea
+In his version there were seven Kage, a dragon, and the treaty was written in blood. The whole teahouse is hanging on his every word. In {partnerv}, somebody’s surely telling it as well at this moment, with another dragon.
+> “How big was the dragon?” => He shows you. He needs to stand on a table for it. -> end ; happy+5 ; log:You heard how the summit really was. There was a dragon.
+> Tell him that it was mostly about commas => He thinks about it. “Nobody would pay for my tea for that,” he says. -> end ; happy+3
+> Pay for his tea => As long as they tell stories about the table, nobody’s telling any about the border. -> end ; happy+4 ; heal+3 ; ryo-50 ; log:You paid for the tea of a man who made the summit bigger than it was.`}]}}
+});
 
 /* Three more Mangekyō (docs/jutsu-clan-plan.md): Fugaku (Beast Command, Foresight), Kagami (Mirror World, True Face), Tajima (Blood Debt, Father's Shield).
    The data is with the other sets (mkuniq.js, msys.js); here is what the six powers do in a fight, what they do in life, and that eyes run in families. */

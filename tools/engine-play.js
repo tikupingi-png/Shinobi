@@ -45,6 +45,8 @@ function play(ctx,o){
   /* an invention needs something that is being invented: as the scene asks for it, and one jutsu that is finished for the scenes in which it's taught */
   function invention(m,t){if(m.kind!=='invention')return;ctx.__i=[m.d.stage,(String(m.d.when||'').match(/(?:^|[^!])idea\.\w+/g)||[]).map(x=>x.split('.')[1]).filter((x,i,a)=>i===t%a.length),t];
     ev(`(function(q){INVENT.sample(q[0],q[1],q[2]);if(q[0]!=='teach')return;var p=INVENT.now();p.ok=1;INVENT.name(INVENT.ideas(p)[0]);ENGINE.state().iv={st:'teach',it:INVENT.made().slice(-1)[0].id,ref:null,b:{}};})(window.__i)`);}
+  /* a summit: one practice table after the other instead of any of them, so that the rare ones come, too */
+  function summit(m,t){if(m.kind!=='summit')return;ctx.__s=[m.en.data.role,t];ev('SUMMIT.practice(window.__s[0],window.__s[1])');}
   let nf=0;function before(m,s){const id=m.en.id,all=JSON.stringify(m.en.data),L=[];s.order.forEach(n=>s.s[n].c.forEach(c=>(String(c.if||'').match(/[a-z_]+/g)||[]).forEach(f=>{if(new RegExp('keep:[\\w ]*\\b'+f+'\\b').test(all)&&L.indexOf(f)<0)L.push(f);})));
     if(L.length){const e=E.state();e.f=e.f||{};e.f[id+'.'+L[nf++%L.length]]=S().by+S().age-1;}}
   function older(){ctx.__h=1;ev('S.health=Math.max(S.health,70);ageUp();if(modalQ.length)modalQ=[]');}
@@ -53,9 +55,10 @@ function play(ctx,o){
   const seen={},tries={},words={};ctx.SL_EN_MANUAL=false;
   const bases=[];for(let i=0;i<Math.min(16,Math.max(4,o.plays/3|0));i++){birth(i);const n=6+Math.floor(R()*40);for(let a=0;a<n&&S().alive;a++){older();if(S().alive)company(i);}if(S().alive)bases.push(JSON.stringify(S()));}
   M.forEach(m=>{const s=EP.script(m.d);seen[m.k]={};s.order.forEach(n=>s.s[n].c.forEach((c,i)=>seen[m.k][n+'.'+i]=0));
-    for(let t=0;t<o.plays;t++){try{
+    const N=o.plays*(m.kind==='summit'?4:1); // the longest scripts, with the most ways through them
+    for(let t=0;t<N;t++){try{
       ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
-      quarrel(m,t);lesson(m,t);invention(m,t);
+      quarrel(m,t);lesson(m,t);invention(m,t);summit(m,t);
       if(t%4===1)before(m,s);
       if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
@@ -65,7 +68,7 @@ function play(ctx,o){
         const real=c.fight?(R()<.5?'win':'lose'):undefined;let r=E.preview.choose(c.i,real);if(!r.ok){bad.push(m.k+' #'+v.n+': the choice “'+c.t+'” does nothing');break;}
         if(r.end)break;if(g===59)bad.push(m.k+': goes on for ever');}
     }catch(x){bad.push(m.k+': '+x.message);break;}}E.preview.stop();
-    Object.keys(seen[m.k]).forEach(c=>{if(!seen[m.k][c]){const [a,b]=c.split('.'),q=s.s[a].c[b];weak.push(m.k+': choice '+a+' '+b+' “'+q.t+'” was never offered in '+o.plays+' plays ('+(q.if?'its condition '+q.if+' is rare or impossible':'nobody got there')+')');};});});
+    Object.keys(seen[m.k]).forEach(c=>{if(!seen[m.k][c]){const [a,b]=c.split('.'),q=s.s[a].c[b];weak.push(m.k+': choice '+a+' '+b+' “'+q.t+'” was never offered in '+N+' plays ('+(q.if?'its condition '+q.if+' is rare or impossible':'nobody got there')+')');};});});
   Object.keys(tries).forEach(k=>{const [n,w]=tries[k];if(w/n<.1||w/n>.94)weak.push('try works '+Math.round(w/n*100)+' times in 100: '+k);});
 
   /* 2. whole lives, everything played: what comes, what never comes and why, what crowds out the rest, what repeats */

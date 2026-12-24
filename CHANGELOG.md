@@ -1,3 +1,11 @@
+## v0.5.226 — Five hats, one table
+- 🪑 The five Kage meet when a real quarrel has come to a closed border or an ultimatum. As Kage you can call the summit yourself from the villages page.
+- 🗣️ Nobody rolls dice at the table. Every Kage wants something, has something they'll never sign, and remembers you. You see on their faces what your words do.
+- 🌙 The night before counts, too: secret visits, promises, a purse for an adviser, a folder you can use or burn.
+- 📜 In the end you write the treaty line by line. It holds for years, can break, and a hidden lie can come out.
+- 🚪 You can be there as Kage, as envoy between two rooms, as guard behind the chair or as spy inside the wall. Four different stories.
+- 🏔️ The summit in the Land of Iron keeps its story, and now happens at the same table.
+
 ## v0.5.225 — It was in the soup
 - 💡 Invent a jutsu of your own. You choose what it's made of, its shape, what it's for and its rank. Then it takes years: an idea, tries, accidents, injuries and one last test.
 - 🎭 38 scenes, with your sensei, your parents, teammates, a rival or your child. Minato, Jiraiya, Kakashi, Guy and Tsunade have something to say about it, too, if you know them.

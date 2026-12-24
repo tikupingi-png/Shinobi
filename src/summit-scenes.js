@@ -116,7 +116,7 @@ It’s noon. You can hear the guards outside comparing their lunch.
 > Go on -> [trouble.coin:tr_coin|trouble.knife:tr_knife|trouble.walk:tr_walk|tr_bridge]
 # tr_coin
 “A question,” says {seat:C}, very gently. “What does a vote cost at the moment? I only ask because one was [facts.bought:paid for|collected] last night. My guard’s got such good ears.”
-Nobody moves. It’s so quiet that you can hear the adviser under the table of history putting his feet together.
+Nobody moves. It’s so quiet that you can hear the adviser putting his feet together.
 > “It’s true. I did that.” => You say it to the whole table, and you don’t make it any shorter than it was. “I was afraid that I’d lose,” you say. “That’s the entire reason.” {^seat:C} looks at you for a long time. “So am I,” says {seat:C}. “All the time.” -> t3 ; sway:F+1 ; log:You bought a vote, and said so in front of all five.
 > “Who says so? Your guard?” => It’s a good answer. It works, too. But something has gone out of the room, and it won’t come back today. -> t3 ; sway:all-1 ; hush
 > “You’re welcome to have some of it. There’s plenty left.” => [lean.C.0:Somebody laughs. It’s the wrong person, but it helps.|Nobody laughs.] -> t3 ; sway:C-1 ; happy+1
@@ -191,7 +191,7 @@ In between there’s you.
 # first
 {^seat:L} has dictated the first message. You’re holding it in your hand. It says: “I’m not the one who’s got something to explain. If you want an apology for {victim}, you can wait until stones flower.”
 You’re at step twenty. Nobody can see you here.
-> Take it over word for word => {^seat:F} listens. A vein comes out on {seat:F.his} forehead. But it’s {seat:L} {seat:F.he}’s angry with. You {seat:F.he} gives a chair. -> f1 ; keep:exact ; sway:F-1
+> Take it over word for word => {^seat:F} listens. A vein comes out on {seat:F.his} forehead. But it’s {seat:L} {seat:F.he}’s angry with. You get a chair. -> f1 ; keep:exact ; sway:F-1
 > Turn it round: “{^seat:L} would like to hear your side first.” => It’s not even a lie. It’s what the sentence would have been, if it had slept. {^seat:F} is quiet for a moment. “Did {seat:L.he} really say that?” {seat:F.he} asks. -> f1_soft ; keep:polished ; sway:F+1
 > Tear it up: “{^seat:L}’s angry. But {seat:L.he}’s still here.” => {^seat:F} looks at the scraps in your hand. “That’s the first piece of news today,” says {seat:F}. -> f1 ; keep:own_words ; sway:F+1
 # f1_soft
@@ -466,12 +466,12 @@ You’ve got one sentence before somebody shouts.
 # danzo
 It’s Shisui Uchiha’s eye. It was stolen out of a dead boy’s face, and now it’s sitting under a bandage at a peace conference, and moves the general who’s in charge of the talks like a glove.
 Danzō sees that you’ve seen it. There’s no expression on his face. It’s almost as if he were waiting for you to be sensible.
-> Say it out loud, in front of all of them => “You’re wearing somebody else’s eye,” you say, “and somebody else’s sentence is coming out of the general’s mouth.” It’s like a lamp falling into straw. Danzō gets up. “I did it for peace,” he says. The worst thing is that he believes it. -> alarm ; slip ; foil:all ; rep+10 ; rel:danzo_shimura-30 ; keep:exposed
-> Give Mifune a push => He blinks. He looks at his own hand, and then, very slowly, at Danzō. A samurai doesn’t forget who’s used him. You didn’t say a word, and nobody but Danzō knows that it was you. -> alarm ; slip ; sway:all+1 ; rel:danzo_shimura-15
-> Leave it. He wants an alliance, too. => You keep quiet. A guard from Kiri with an eyepatch doesn’t. It comes out a minute later, without you. Afterwards {seat:B} looks at you as if you’d known. -> alarm ; slip ; sway:all-1 ; trauma+4
+> Say it out loud, in front of all of them => “You’re wearing somebody else’s eye,” you say, “and somebody else’s sentence is coming out of the general’s mouth.” It’s like a lamp falling into straw. Danzō gets up. “I did it for peace,” he says. The worst thing is that he believes it. -> alarm ; escapes ; foil:all ; rep+10 ; rel:danzo_shimura-30 ; keep:exposed
+> Give Mifune a push => He blinks. He looks at his own hand, and then, very slowly, at Danzō. A samurai doesn’t forget who’s used him. You didn’t say a word, and nobody but Danzō knows that it was you. -> alarm ; escapes ; sway:all+1 ; rel:danzo_shimura-15
+> Leave it. He wants an alliance, too. => You keep quiet. A guard from Kiri with an eyepatch doesn’t. It comes out a minute later, without you. Afterwards {seat:B} looks at you as if you’d known. -> alarm ; escapes ; sway:all-1 ; trauma+4
 # cold
 Then the cold comes in, or something like it.
-> Turn round -> alarm ; slip
+> Turn round -> alarm ; escapes
 # alarm
 The door’s open. The samurai who were standing in front of it are lying in front of it. In the snow behind them there’s a boy with a sword. He’s perhaps sixteen. He’s got the eyes of the last Uchiha, and he’s looking past all of you, as if the room were empty.
 [facts.danzo_here:“Danzō,” says Sasuke. Danzō’s chair is empty. He’s been faster than all of you at one thing: leaving.|“Where’s Danzō?” asks Sasuke.]

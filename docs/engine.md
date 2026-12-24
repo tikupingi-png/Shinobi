@@ -548,7 +548,7 @@ The seats have letters: `F` the opponent, `A` `B` `C` the others, `L` your own K
 | `bribe` `folder:use` `folder:burn` | pay the one you're visiting; blackmail, or don't |
 | `hush` `blame` | you hid something, and it can come out years later; you said it openly |
 | `turn` `settle` | a new page, nobody reacts; sign, or don't |
-| `slip` `allied` | the year 79 only: Danzō leaves; the five hands on the table |
+| `escapes` `allied` | the year 79 only: Danzō leaves; the five hands on the table |
 | `honour` `renege` | keep or break the promise that `owing` is about |
 
 | Word | What |
