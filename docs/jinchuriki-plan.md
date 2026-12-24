@@ -27,7 +27,7 @@ Warn when saving fails; export and import; automatic backups with a bounded size
 
 ## 5. Related to major characters (second interview)
 - Ways to be related: child, sibling, cousin/nephew/niece, taken in. Chosen at the start on a "Family" page (families, birth years, one line on what to expect).
-- After Minato and Kushina: the Senju. Four lives, in this order: Hashirama's (and Tobirama's) sibling; then child of Hashirama and Mito, sibling of Tsunade and Nawaki, taken in by Tobirama.
+- (Order changed, see `family-lives-plan.md`.) After Minato and Kushina: the Senju. Four lives, in this order: Hashirama's (and Tobirama's) sibling; then child of Hashirama and Mito, sibling of Tsunade and Nawaki, taken in by Tobirama.
 - Everything can change. A saved person lives on for decades: offices, children, who becomes Kage. Where a known event no longer fits, a new one takes its place.
 - About ten chapters per life, plus a small family moment most years, which the relatives remember.
 - Things can go wrong: a break with the family, standing on the wrong side, the weight of the name. The worst is possible (betrayal, desertion, a fight to the death with a sibling), never quick or cool, and it stays for life.
