@@ -1,3 +1,9 @@
+## v0.5.221 — Bosses that fight back
+- 👑 Kage, bosses, S-rank opponents and anybody of a higher rank than you are tougher: more staying power where they had too little, harder hits, more feints.
+- 👁️ They remember your last move. Do the same thing twice, and they may have the answer ready.
+- 🔥 A Kage or boss gets up once more when it looks as if it were over.
+- 🌿 Ordinary missions, sparring and lessons are exactly as before.
+
 ## v0.5.220 — Everything you know
 - 📜 Every jutsu you know is there in a fight, without a limit. They're sorted by what they are good for: Attack, Wall, Bind, Illusion, Move, Sense, Boost, Heal and Eyes, with one line on when to use each kind.
 - ⭐ Tap the star and a jutsu always stays at the top.
