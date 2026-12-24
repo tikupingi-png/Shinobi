@@ -287,6 +287,46 @@ Next to the road there’s a new stone. It says {victim}, and a year. It’s got
 > ?promised| Go to the door with the one pair of shoes => She’s been waiting for an answer from you every week. Now you’ve got one. She reads it out to the empty cup. Then she puts the cup away. -> end ; heal+8 ; rep+2 ; log:You kept your promise to {victim}’s family.
 > ?closed| Look at the thirty steps => The grass on the road is quite flat already. You think of somebody running. You’ll never find out how it went. -> end ; trauma+4`},
 
+/* ==== you kept it from getting worse: something different at each step ==== */
+{id:'plums',t:'A Jar of Plums',i:'🫙',a:[13,95],again:12,when:'settled.1',now:true,mood:'soft',pr:64,p:'Your doorstep',d:'It has been standing there since the morning.',b:`
+# jar
+Salted plums, a big jar, with a cloth over it. Under the string there’s a note by somebody who doesn’t write often. “They wanted to shout. You went and looked. That’s all we wanted.” There’s no name, only a drawing of {spot}, with a bird in it that’s much too big.
+Nobody else will ever hear about it. There’s no medal for a thing that didn’t happen.
+> Eat one => So sour that your ears move. You eat another one. By the evening you’ve told the neighbours that you don’t know who they’re from, and given away half. -> end ; happy+7 ; heal+6 ; rep+2 ; log:Somebody at {spot} thanked you with a jar of plums.
+> Walk to {spot} and bring the empty jar back => It takes you a day. You put it on the wall. When you turn round at the bend it’s gone, and somebody’s holding up a hand. -> end ; happy+4 ; heal+8 ; rep+3 ; log:You brought an empty jar back to {spot}.`},
+
+{id:'clerk',t:'The Loudest Letter',i:'✉️',a:[14,95],again:12,when:'settled.2',now:true,mood:'soft',pr:66,p:'The tea house at the gate',d:'A clerk from {foe} wants to say sorry. He has practised.',b:`
+# table
+He’s small, his collar’s too big, and he has ink up to the elbow. “{contact},” he says. “I wrote them. The letters. ‘Murderers’ was mine. ‘Dogs’ was my superior’s, but I found the adjective.” He pushes the sugar from left to right. “And then somebody over here simply went and asked what had happened. I’ve never been so ashamed of an adjective.”
+> “Which one was it?” => He tells you. It really is a good one. You both laugh, and then for a while you don’t. -> offer
+> Say nothing, and pour him some tea => He drinks it far too hot, out of politeness. -> offer
+# offer
+“Everything goes over my desk,” he says. “Before it gets loud, I mean. While it’s still a small piece of paper.” He looks at the door. “If there’s one like that again, I could write to you first. I wouldn’t be betraying anybody. I’d only be quicker.”
+> “Write to me.” => He bows so low that his collar stays up there without him. -> end ; contact ; rep+2 ; log:{contact} from {foe} will write to you before it gets loud.
+> “Write to your own people. In small letters.” => He thinks about that for a long time. Years later they say {foe} has become strangely polite. -> end ; rep+5 ; happy+3 ; log:You gave a clerk from {foe} some advice about letters.`},
+
+{id:'carts',t:'What the Carters Think',i:'🛒',a:[13,95],again:12,when:'settled.3',now:true,mood:'soft',pr:68,p:'The gate towards {foe}',d:'Forty carts are waiting, and all of them want to go first.',b:`
+# gate
+The bar goes up. Nobody moves. The carters have agreed on something, and they’re very bad at keeping it secret: all of them are looking at you.
+“You first,” says the oldest one. She’s got a whip that she’s never used and a mule that knows it. “We lost a winter at this gate. Without you it would’ve been three.”
+> Walk through => Thirty steps. Behind you forty carts start to roll at once, and it sounds like applause made of wood. -> purse
+> Get up on her cart and drive through with her => The mule looks round at you once and decides to put up with it. -> purse ; happy+3
+# purse
+On the other side she holds out a purse. Everybody’s put something in. There’s a button in it, too.
+> Take it => “The button’s from my brother,” she says. “He hadn’t got any money. He said it had to be in there.” -> end ; ryo+4000 ; rep+4 ; log:The carters of the border gave you a purse with a button in it.
+> Take only the button => She closes the purse, slowly. From then on you never pay on that road again, not for a bed and not for a bowl of soup, and nobody tells you why. -> end ; ryo+600 ; rep+7 ; heal+6 ; log:You took a button from the carters, and nothing else.`},
+
+{id:'owed',t:'Owed',i:'🤝',a:[14,110],again:12,when:'settled.4',now:true,big:false,pr:92,p:'A mountain hut, no guards in sight',d:'{^foekage} has asked for you. Alone, and by name.',b:`
+# hut
+There’s a fire, a pot, and {foekage} on an upturned bucket, without the hat. “I’d already signed,” you hear. “The order. It was lying there to dry. Ink takes about as long as a cup of tea.”
+The pot boils over. Neither of you gets up.
+> “What stopped you?” => “You did. Your answer came before the ink was dry.” A look into the fire. “I counted afterwards how many names were on the first list. I don’t recommend it.” -> owed
+> Take the pot off the fire => “Thank you,” says {foekage}, and it isn’t about the pot. -> owed
+# owed
+“I don’t like owing anybody anything. So listen. One time. When it gets that far again between us, you send me word, and I’ll stop, whatever’s lying on my desk. One time only. Then we’re even.”
+> Shake hands on it => It’s a hard hand, and it’s cold. On the way down it starts to snow, and nobody’s following you. -> end ; favour ; rep+6 ; xp+200 ; log:{^foekage} of {foe} owes you a favour.
+> “Give me the list instead.” => For a long time only the fire can be heard. Then you’re holding a sheet of paper. A hundred and twelve names, in good handwriting. All of them are at home tonight, having dinner. -> end ; heal+15 ; rep+8 ; happy+6 ; xp+200 ; item:The first list=A hundred and twelve names from {foe}. None of them had to go. ; log:You were given a list of a hundred and twelve people who are still alive.`},
+
 {id:'button',t:'What You’ve Still Got in Your Pocket',i:'🧷',a:[16,95],again:99,when:'button/hushed',chance:.35,mood:'hard',pr:20,p:'Your own hallway',d:'You’re looking for a coin, and you find something else.',b:`
 # hall
 It was lying in the grass, back then. It was one of yours. You’ve moved house since, and changed your coat, and somehow it’s always moved with you.

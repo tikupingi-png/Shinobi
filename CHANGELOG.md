@@ -1,3 +1,10 @@
+## v0.5.223 — How we got here
+- 📖 Every quarrel between villages has a history you can open: what happened, what proof there is and where it came from, who stepped in, how it ended. Old quarrels can be opened, too.
+- 🔎 Proof says what it shows, different for every kind of quarrel and for whoever did it.
+- 🎁 Preventing a war pays, with a scene of its own at each step: thanks from the people it was about, somebody who writes to you first next time, the carters of the border, or a Kage who owes you a favour. You can call that favour in once to stop a war.
+- 🕊️ After a quarrel the same two villages leave each other alone for a few years.
+- 👆 A scene that's waiting opens straight from the villages page.
+
 ## v0.5.222 — Somebody has to show you
 - 🎓 Strong jutsu (B and up, and the secrets of a clan) come from somebody or somewhere: people you know, your family, your sensei, the elders, a scroll, the library, a hunt, or long nights on your own.
 - 🔎 Every strong jutsu shows where you can get it, and what's still missing: "Bond 30 first", "The elders say no before you're 16".

@@ -10,6 +10,23 @@ ok(last===4&&ev("!!wdAtWar('village_kumo')"),'no war after the ultimatum, last s
 // calming down, and the warning taken away by somebody else
 S=life();ev("QUARREL.start('village_iwa','well')");S.world.warn.village_iwa=1;ev('QUARREL.sync()');ok(Q().village_iwa.s===4,'a warning from elsewhere isn’t step 4');delete S.world.warn.village_iwa;ev('QUARREL.sync()');ok(Q().village_iwa.s===2,'a pact doesn’t take it down');
 const r0=S.world.rel.village_iwa;Q().village_iwa.pr=2;ev("QUARREL.heat('village_iwa',-90)");ok(!Q().village_iwa&&S.world.qo[0].how==='truth'&&S.world.rel.village_iwa>r0,'the truth doesn’t end it');ok(/They remember/.test(ev("QUARREL.bar('village_iwa')")),'the page doesn’t remember');
+// every kind of quarrel can show what doesn't fit, whoever did it
+for(const k of ev('Object.keys(QUARREL.CAUSE)'))ev(`QUARREL.CAUSE['${k}'].t`).forEach((w,i)=>{if(!w)return;c.__q={c:k,t:['us','them','third'][i],n:'Tamaki Doi',p:'the ford'};const x=ev("QUARREL.shows(__q,'village_iwa')");ok(x.length>25&&!/[{}]|Something about it/.test(x),'no proof for '+k+' '+i+': '+x);});
+// how we got here: start, step, proof, somebody stepping in and the end are all written down, and the page can show them
+S=life();ev("QUARREL.start('village_iwa','rice')");let q=Q().village_iwa;q.y-=2;q.h=70;q.t='third';S.age++;ev('QUARREL.year(wdEnsure(),curYear(),null)');q=Q().village_iwa;ok(q.s===2&&q.hi.length===2,'the step isn’t in the history');
+const chip=x=>ev(`EPISODE.apply(['${x}'],ENGINE.plain('between'),{lg:''})`);chip('proof:+1');ok(q.pr===1&&/🔎/.test(q.hi[2][1])&&/sold before/.test(q.hi[2][2]),'the proof isn’t in the history: '+JSON.stringify(q.hi));
+chip('quarrel:-9');ok(q.me>=19&&q.mn==='Aoi','nobody knows that you helped');let pg=ev("QUARREL.bar('village_iwa')");ok(/How we got here/.test(pg)&&(pg.match(/<li>/g)||[]).length===q.hi.length,'the history isn’t on the page');
+chip('quarrel:-90');let o=S.world.qo[S.world.qo.length-1];ok(!Q().village_iwa&&o.how==='peace'&&o.mx===2&&o.hi.length>=5,'the end isn’t written down: '+JSON.stringify(o));Object.keys(Q()).forEach(v=>delete Q()[v]); // another village may have begun one in the same years
+ok(ev("EPISODE.has('settled.2',ENGINE.plain('between'))")&&!ev("EPISODE.has('settled.3',ENGINE.plain('between'))"),'the reward belongs to step 2');
+ok(/<details/.test(ev("QUARREL.bar('village_iwa')")),'an old quarrel can’t be opened');
+// a quiet time between the same two villages, also when an older system wants to start something
+ok(ev("QUARREL.quiet('village_iwa')")&&!ev("QUARREL.quiet('village_kumo')"),'no quiet time');S.world.warn.village_iwa=1;ev('QUARREL.sync()');ok(!Q().village_iwa&&!S.world.warn.village_iwa,'a new quarrel in the quiet time');
+for(let i=0;i<5;i++){S.world.rel.village_iwa=-90;S.age++;ev('QUARREL.year(wdEnsure(),curYear(),null)');ok(!Q().village_iwa,'a new quarrel after '+(i+1)+' years');}
+S.age+=2;ok(!ev("QUARREL.quiet('village_iwa')"),'the quiet time never ends');
+// the clerk writes, and the favour can be called in once
+Object.keys(Q()).forEach(v=>delete Q()[v]);S.world.qo=S.world.qo.filter(x=>x.v==='village_iwa');chip('contact');ok(S.world.qn.village_iwa===o.b,'no contact');chip('favour');ok(/owes you a favour/.test(ev("QUARREL.bar('village_iwa')")),'the favour isn’t on the page');
+Object.keys(Q()).forEach(v=>delete Q()[v]);ev("QUARREL.start('village_iwa','courier')");q=Q().village_iwa;q.y--;ev('QUARREL.year(wdEnsure(),curYear(),null)');if(Q().village_iwa)ok(q.pr===1,'the contact doesn’t write');else{ev("QUARREL.start('village_iwa','courier')");q=Q().village_iwa;}
+q.s=4;q.h=95;S.world.warn.village_iwa=ev('curYear()');ok(/Call in the favour/.test(ev("QUARREL.bar('village_iwa')")),'no button for the favour');ok(ev("QUARREL.favour('village_iwa')")&&q.s===2&&!S.world.warn.village_iwa,'the favour doesn’t stop the war');ok(!ev("QUARREL.favour('village_iwa')"),'the favour works twice');
 // nothing for missing-nin, before the villages, or in a great war
 S=life();S.village='village_none';ok(!ev('QUARREL.on()'),'a missing-nin has no village');S=life(-40);ok(!ev('QUARREL.on()'),'no villages yet in year '+ev('curYear()'));
 S=life();ev("QUARREL.year(wdEnsure(),curYear(),{n:'war'})");ok(!Object.keys(Q()).length,'quarrels start in a great war');

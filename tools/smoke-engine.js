@@ -57,7 +57,7 @@ E.problems().forEach(p=>fail('the game registers something broken: '+E.say(p)));
 const md=fs.readFileSync(path.join(APP,'docs/engine.md'),'utf8'),blocks=[...md.matchAll(/```js\n([\s\S]*?)```/g)].map(m=>m[1]);
 {const D=world();const f=path.join(require('os').tmpdir(),'engine-guide-'+process.pid+'.js');fs.writeFileSync(f,blocks.join('\n'));try{T.add(D.c,f).forEach(p=>fail('the guide: '+D.E.say(p)));}finally{fs.unlinkSync(f);}
  D.E.KORD.filter(k=>k!=='festival').forEach(k=>{ok(D.E.list(k).some(e=>e.src!=='game'),'the guide has no example for the kind '+k);ok(md.includes(k),'the guide misses '+k);});
- Object.keys(D.E.CONDS).filter(k=>k!=='rainy').forEach(k=>ok(new RegExp('`'+k+'[.`]').test(md),'the guide misses the condition '+k));Object.keys(D.E.FXS).filter(k=>k!=='soak').forEach(k=>ok(new RegExp('`'+k+'[:+]').test(md),'the guide misses the effect '+k));
+ Object.keys(D.E.CONDS).filter(k=>k!=='rainy').forEach(k=>ok(new RegExp('`'+k+'[.`]').test(md),'the guide misses the condition '+k));Object.keys(D.E.FXS).filter(k=>k!=='soak').forEach(k=>ok(new RegExp('`'+k+'[:+`]').test(md),'the guide misses the effect '+k));
  Object.keys(D.E.WORDS).forEach(k=>ok(new RegExp('\\{'+k+'[:}]').test(md),'the guide misses the word '+k));Object.keys(D.E.SCENE).forEach(k=>ok(new RegExp('`'+k+'`').test(md),'the guide misses the field '+k));Object.keys(D.E.PERSON).filter(k=>k!=='elder').forEach(k=>ok(new RegExp('`M\\.'+k+'[.`]').test(md),'the guide misses M.'+k));
  ok(!/[\u{1F600}-\u{1F64F}]/u.test(md.replace(/```[\s\S]*?```/g,'')),'smileys in the guide');
  /* the player finds nothing broken in it, and it finds what is broken */

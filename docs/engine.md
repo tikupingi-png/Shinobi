@@ -124,6 +124,7 @@ The grass is softer than it looks. Not by much.
 | `kids.2` `gen.2` `partner` `head` `host` `host.kurama` `hurt` | living children, generation, partner, clan head, carrying a beast, injured |
 | `quarrel.2` `quarrel.1.2` | your village has a quarrel at this step (1 incident, 2 accusation, 3 closed border, 4 ultimatum), or from and to (`src/quarrel.js`) |
 | `cause.child` `victim.ours` `culprit.third` `proof.1` `quarrelled` `quarrelled.war` | what it's about, whose victim (`ours` `theirs`), who really did it (`us` `them` `third`), pieces of proof, a quarrel that ended in the last four years (and how) |
+| `settled.3` | you ended a quarrel in the last two years, and it had come to this step |
 | `eyepow.foresight` `strain.30` | you have this Mangekyō power and can see (`src/msnew.js`, ids in `MKU_AB`), eye strain from 30 |
 | `tense.60` | tension from 60 up (section 7) |
 | `art.fire` `jrank.A` `from.suna` `from.uchiha` `nay.young` | only in a `lesson`: the kind and the rank of the jutsu you’re learning, the village or clan it comes from, and why the answer is no: `young` `standing` `vote` (elders), `bond` `foe` `dice` (people), `busy` (sensei) |
@@ -153,6 +154,7 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `line:key=text` | the family remembers it, for all heirs |
 | `soon:story\|kite\|years` | this scene comes first as soon as it can, with the same people |
 | `quarrel:-12` `proof:+1` | cool or heat the quarrel of your village, add a piece of proof |
+| `contact` `favour` | `{contact}` writes to you first next time, the other Kage owes you a favour |
 | `strain:12` `easeeye:10` | using the eyes costs sight (at 100 you go blind), resting them |
 | `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
 | `teach:4` `botch:the ink ran` | only in a `lesson`: you have the jutsu now, with so many times of practice; or not this year (the text may be left out) |

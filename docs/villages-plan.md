@@ -15,7 +15,7 @@ Decided with the owner of the game on 24 December. The ladder came before the ne
 
 1. The jutsu system (`jutsu-clan-plan.md`), with the three new Mangekyō. 2. The Kage summit with real negotiations. 3. All character quests that are still missing. 4. The other jinchūriki, one by one. 5. The better wars, war at home, peace.
 
-## Next small step for the ladder (from a review, 24 December)
+## The small step after the ladder (from a review, 24 December): DONE in 0.5.223
 
 - "How we got here" on the villages page: incident, proof (what, where it came from, what it shows), steps, who stepped in, how it ended.
 - Preventing a war pays: something different at each step (a name, a favour a Kage owes you), not only fewer points of heat.
