@@ -38,3 +38,5 @@ Decided with the owner in an interview of twelve questions (after v0.5.211).
 ## Villages, summits, wars
 
 Wanted: conflicts between villages that feel real, Kage summits, better wars. Still to be worked out with the owner of the game.
+
+**Done in 0.5.224:** paths with levels for Nara, Uchiha and people without a clan (`src/paths.js`, `src/paths-data.js`, format in `docs/engine.md`). The other clans keep their tree until their own update.

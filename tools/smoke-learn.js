@@ -56,7 +56,7 @@ ok(!E.problems().length,'left out: '+E.problems().map(E.say).join('; '));
 
 /* 7. forty whole lives nobody watches, and forty in which somebody plays every lesson: strong jutsu come, from many places, and nothing is left hanging */
 {const from={},clans=['clan_uchiha','clan_senju','clan_uzumaki','clan_hyuga','clan_nara','clanless','clan_sabaku','clan_hoshigaki','clan_yotsuki','clan_inuzuka'];
- [false,true].forEach(man=>{let sum=0,n=0,scenes=new Set(),ls=0,over=0;for(let i=0;i<40;i++){const cl=clans[i%10];c.SL_EN_MANUAL=false;G.newLife({name:'L'+i,sex:i%2?'f':'m',clan:cl,village:cl==='clanless'?'village_konoha':ev('CLAN.'+cl+'.villages[0].id'),by:36+i%30});
+ [false,true].forEach(man=>{let sum=0,n=0,scenes=new Set(),ls=0,over=0;for(let i=0;i<60;i++){const cl=clans[i%10];c.SL_EN_MANUAL=false;G.newLife({name:'L'+i,sex:i%2?'f':'m',clan:cl,village:cl==='clanless'?'village_konoha':ev('CLAN.'+cl+'.villages[0].id'),by:36+i%30});
    for(let y=0;y<34&&S().alive;y++){c.SL_EN_MANUAL=false;S().health=Math.max(S().health,60);G.train('speed');G.train('perception');ev('mtTrainTrack(mtUsed())');if(S().rank!=='child'&&S().rank!=='student')G.mission(S().level<15?'D':S().level<30?'C':'B');if(!S().alive)break;
      ev("clanNodes(S.clan).forEach(function(n){if('DC'.indexOf(n.rank)>=0&&nodeVisible(n)&&!nodeBlock(n))learn(n.id)});libList().filter(function(n){return !libOwned(n)&&!libScrollBlock(n)}).slice(0,2).forEach(function(n){libTake(n.id)});modalQ=[]");
      c.SL_EN_MANUAL=man;const L=G.clanNodes(S().clan).filter(n=>LW.strong(n)&&G.nodeVisible(n)&&!G.nodeBlock(n)).slice(0,3);

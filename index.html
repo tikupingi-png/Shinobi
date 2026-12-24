@@ -1067,6 +1067,22 @@ header{gap:8px}
 .lw-j{display:inline-block;margin:3px 6px 3px 0;padding:7px 10px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:12.5px}
 .lw-j i{font-style:normal;font-weight:700;color:var(--gold);margin-right:3px}
 #mbox .lw-r .stbtn{background:transparent;border-color:var(--border)}#mbox .lw-r .stbtn.pri{border-color:var(--accent2);color:var(--accent2)}
+/* paths of a clan (paths.js) */
+.tn-p{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);display:flex;gap:3px;text-decoration:none;background:#000a;border-radius:6px;padding:2px 4px}
+.tn-p i{width:6px;height:6px;border-radius:50%;background:#5a6472}.tn-p i.on{background:var(--gold,#f0c45a)}
+.th.mine{box-shadow:0 0 0 2px var(--gold,#f0c45a)}.th.shut{opacity:.5}
+.th.pa{height:30px!important;min-height:30px!important;white-space:normal;line-height:1.1;margin-top:-3px}
+.pa-bar{display:flex;align-items:center;gap:8px;padding:0 10px 6px}.pa-bar b{flex:1;min-width:0;font-size:14px;text-align:center;line-height:1.2}.pa-bar b i{font-style:normal;color:var(--muted,#9ab);font-weight:600}.pa-bar .stbtn{width:auto;flex:none;min-height:38px;margin:0}.pa-bar .stbtn:only-child{flex:1}
+.pa-card{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#2a3a4c)}.pa-card.mine{border-color:var(--gold,#f0c45a)}.pa-card.shut{opacity:.6}
+.pa-card>b{font-size:15.5px}.pa-card p{margin:4px 0;font-size:13.5px;line-height:1.4}.pa-card small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#9ab)}.pa-card .stbtn{display:block;width:100%;margin:7px 0 0}
+.pa-x{margin:0 0 6px;font-size:13.5px;line-height:1.4}
+.pa-l>div:not(.pa-c){padding:7px 10px;margin:0 0 6px;border-radius:10px;border:1px solid var(--line,#2a3a4c);opacity:.72}
+.pa-l>div.on{opacity:1}.pa-l>div.at{border-color:var(--gold,#f0c45a)}
+.pa-l b{display:block;font-size:14px}.pa-l b i{display:inline-block;min-width:18px;font-style:normal;color:var(--gold,#f0c45a)}
+.pa-l span{font-size:13px;line-height:1.35}.pa-l small{display:block;margin-top:3px;font-size:12px;color:var(--muted,#9ab)}.pa-l .tbar{margin-top:6px}
+.pa-c{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pa-c span{font-size:11.5px;padding:2px 7px;border-radius:8px;background:#ffffff14}
+/* on the skills page a phone gives the room to the tree: the four bars and the next rank are on every other page */
+@media(max-width:700px){body:has(#main.tree) #bars .bar,body:has(#main.tree) #bars .xpnext{display:none}body:has(#main.tree) .st-top{padding-top:2px}}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -4325,7 +4341,7 @@ function trLabel(b){
 function treeLayout(filter){
   var all=trNodes(),brs=trBranches(all),byId={},layer={},stack={};
   all.forEach(function(n){byId[n.id]=n;});
-  var use=(filter&&filter!=='all'&&brs.indexOf(filter)>=0)?[filter]:brs;
+  var use=(filter&&filter!=='all'&&brs.indexOf(filter)>=0)?[filter]:brs,pas=use.filter(function(b){return b.indexOf(PATHS.PRE)===0;});use=use.filter(function(b){return pas.indexOf(b)<0;});
   function L(n){if(layer[n.id]!=null)return layer[n.id];if(stack[n.id])return T_RL[n.rank]||2;stack[n.id]=1;
     var l=T_RL[n.rank]||2;(n.requires||[]).forEach(function(r){var p=byId[r];if(p)l=Math.max(l,L(p)+1);});stack[n.id]=0;return layer[n.id]=l;}
   all.forEach(L);
@@ -4373,6 +4389,10 @@ function treeLayout(filter){
     });
     return Math.max(startRow+0.6,r);
   }
+  /* the paths of a clan (paths.js): side by side, five steps each, right above the roots */
+  for(var pi=0;pi<pas.length;pi+=3){var tri=pas.slice(pi,pi+3),top=curRow;tri.forEach(function(b,k){var cx=Math.round(VW*(k+.5)/tri.length),ns=all.filter(function(n){return n.branch===b;}).sort(function(p,q){return PATHS.own(p).i-PATHS.own(q).i;}),lean=tri.length===3?(k-1)*4:0;
+      hubs.push({id:'hub:'+b,b:b,x:cx,row:curRow,count:ns.length,have:ns.filter(function(n){return S.learned[n.id];}).length,open:ns.some(function(n){return !nodeBlock(n);}),side:0,pa:pi?2:1});
+      ns.forEach(function(n,i){var w=tri.length===1?(i%2?1:-1)*46:(i%2?1:-1)*7+lean;pos[n.id]={x:Math.max(44,Math.min(VW-44,Math.round(cx+w))),row:curRow+.98+i*1.08,n:n};top=Math.max(top,curRow+.98+i*1.08);});});curRow=top+1;}
   if(use.length>1&&VW>=340){
     var halfW=(VW-16)/2,cxL=8+halfW/2,cxR=VW-8-halfW/2;
     for(var bi=0;bi<use.length;bi+=2){
@@ -4399,7 +4419,7 @@ function treeLayout(filter){
   var nodes=[];Object.keys(pos).forEach(function(id){var p=pos[id];p.y=Y(p.row);p.id=id;nodes.push(p);});
   var edges=[];
   hubs.forEach(function(h,idx){
-    var isBase=(use.length>1&&VW>=340)?idx<2:idx===0;
+    var isBase=pas.length?h.pa===1:(use.length>1&&VW>=340)?idx<2:idx===0;
     var ax=root.x,ay=isBase?(root.y-T_ROOTR-6):(h.y+T_HUBH/2+44);
     edges.push({a:isBase?'root':'trunk',b:h.id,ax:ax,ay:ay,bx:h.x,by:h.y+T_HUBH/2,kind:'hub',hub:h});
   });
@@ -4457,7 +4477,7 @@ function trNodeHTML(p){
   var badge=st==='have'?'<i class="tn-b">'+n.rank+'</i>':st==='open'?'<i class="tn-b">+</i>':'';
   var rOff=st==='lock'?18:st==='open'?23:25;
   return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-rOff)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
-    '<span class="tn-c">'+glyph+badge+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
+    '<span class="tn-c">'+glyph+badge+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+PATHS.pips(n)+((S.prac&&S.prac[n.id]&&!PATHS.step(n))?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(PATHS.own(n)?PATHS.short(PATHS.own(n)):n.name)+'</span></button>';
 }
 function trInkTreeSVG(){
   // Fixed-aspect 390x430 lush sumi-e bonsai ink tree anchored to the visible viewport (full crown + gnarled trunk + roots always visible)
@@ -4588,7 +4608,8 @@ function reqRows(n){
   if(n.type!=='passive'){var mk=mtTrack(n),mm=mtGet(mk);rows.push({ok:mm.lv>=mtNeed(n),t:mtName(mk).replace(/^\S+ /,'')+' mastery '+mtNeed(n)+' (now '+mm.lv+')'});}
   if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:rankLabel(ri_)+' rank or higher'});} // p2d: clan jutsu show no rank requirement
   if(!n.open&&n.rank==='S'&&typeof S.clanStanding==='number')rows.push({ok:S.clanStanding>=CLAN_S_STANDING,t:'Clan standing '+CLAN_S_STANDING+'+ (now '+Math.round(S.clanStanding)+')'});
-  (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
+  var pw=PATHS.why(n);if(PATHS.own(n)&&!S.learned[n.id]&&pw)rows.push({ok:false,t:pw});
+  if(!PATHS.own(n))(n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
   famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
   (r.events||[]).forEach(function(id){var ev=null,cs=typeof playerClans==='function'?playerClans(S):[S.clan];for(var ci=0;ci<cs.length&&!ev;ci++){var cl=CLAN[cs[ci]];if(cl&&cl.events)ev=cl.events.filter(function(e){return e.id===id;})[0];}rows.push({ok:!!S.done[id],t:'Clan event: '+(ev?ev.name:id)});});
@@ -4635,8 +4656,8 @@ function trSheet(){
   var st=trState(n),bl=nodeBlock(n),rows=reqRows(n),tag=trTag(n),prac=(S.prac&&S.prac[n.id])||0;
   var msIco=(n.msAb&&typeof msTreeIconHTML==='function')?msTreeIconHTML(n.msAb,'ms-eye-sheet'):'';
   h+='<div class="sh-h">'+(msIco||'<span class="sh-rk st-'+st+'">'+n.rank+'</span>')+'<div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
-  h+=trDesc(n);
-  h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
+  var pa=PATHS.html(n);h+=pa||trDesc(n);
+  if(!pa||st!=='have')h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(LW.shows(n))h+=LW.html(n);
   else if(S.alive){
     if(st==='have')h+='<div class="sh-act"><button class="stbtn pri" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Train · 1 🏋 ('+trainLeft()+' left)</button><span class="muted">Practised '+prac+'× · +'+STAT_LABEL[pracStat(n)]+'</span></div>';
@@ -4669,6 +4690,7 @@ function treeTab(){
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
     '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+LW.bar()+
     '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
+  h+=PATHS.bar();
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs>'+
     '<filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="'+(lay.W+80)+'" height="'+(lay.H+80)+'"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
     '</defs>';
@@ -4684,7 +4706,7 @@ function treeTab(){
   });
   svg+=eh[0].concat(eh[1],eh[2],eh[3]).join('')+'</svg>';
   var nodesH='<button class="tn tr-root'+(TR.sel==='root'?' sel':'')+'" data-root="1" style="left:'+Math.round(lay.root.x-52)+'px;top:'+Math.round(lay.root.y-48)+'px" aria-label="Training Ground"><span class="root-wrap">'+trRootSealSVG()+'<span class="tn-c root"><span class="tn-r">'+esc((c.jp||'忍').charAt(0))+'</span></span></span><span class="tn-l">Training Ground</span></button>';
-  lay.hubs.forEach(function(hb){var hIco=(hb.b.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(hb.b,'ms-eye-hub'):'';nodesH+='<button class="th'+(hb.have?' have':hb.open?' open':'')+(hIco?' th-ms':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+hIco+'<span>'+esc(trShort(trLabel(hb.b)))+'</span></button>';});
+  lay.hubs.forEach(function(hb){var hIco=(hb.b.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(hb.b,'ms-eye-hub'):'';nodesH+='<button class="th'+(hb.pa?' pa':'')+PATHS.mark(hb.b)+(hb.have?' have':hb.open?' open':'')+(hIco?' th-ms':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+hIco+'<span>'+esc(trShort(trLabel(hb.b)))+'</span></button>';});
   lay.nodes.forEach(function(p){nodesH+=trNodeHTML(p);});
   var lockLg='<svg class="lg-lock" viewBox="0 0 14 16" width="10" height="11" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
   h+='<div class="st-wrap"><div class="st-bg" aria-hidden="true">'+trInkTreeSVG()+'</div><div class="st-view" id="st-view"><div class="st-canvas" style="width:'+lay.W+'px;height:'+lay.H+'px">'+svg+nodesH+'</div></div>'+
@@ -8493,7 +8515,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.223';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.224';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -16142,10 +16164,10 @@ function mbRankUp(){var m=mbS(),st=mbStand(),old=m.rk;
   if(m.rk>0&&st<30){m.rk=Math.max(0,m.rk-1);log('🏠 Your standing fell. The clan no longer counts you as '+MB_RK[m.rk+1]+'.','bad');}}
 /* 📚 library */
 function mbShelf(){var m=mbS(),s='';for(var i=0;i<=Math.min(m.rk,2);i++)s+=MB_SHELF[i];return s;}
-function mbLibList(){var sh=mbShelf();return CLAN[S.clan].nodes.filter(function(n){if(n.type!=='technique'||S.learned[n.id]||(n.branch||'').indexOf('mangekyo')===0||sh.indexOf(n.rank)<0)return false;
+function mbLibList(){var sh=mbShelf();return CLAN[S.clan].nodes.filter(function(n){if(n.type!=='technique'||n.pf||S.learned[n.id]||(n.branch||'').indexOf('mangekyo')===0||sh.indexOf(n.rank)<0)return false;
   if(typeof NZ_FTG_NODES!=='undefined'&&NZ_FTG_NODES[n.id])return false;var t=(n.technique_ids||[])[0];if(!t||!D.techs[t]||(typeof TC_FORBID!=='undefined'&&TC_FORBID[t]))return false;
   var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);if(!kgs.every(function(k){return hasKG(k);}))return false;if(n.nzAff&&typeof nzAff==='function'&&!nzAff())return false;return true;});}
-function mbStudy(id){var n=findNode(id);if(!n||!mbUse())return;var b=mtBlock(n);if(b){mbS().ap++;toast('Not yet: '+b);return;}
+function mbStudy(id){var n=findNode(id);if(!n||!mbUse())return;var b=PATHS.why(n)||mtBlock(n);if(b){mbS().ap++;toast('Not yet: '+b);return;}
   mbCs(1);if(LW.strong(n)&&LW.manual()){LW.earn(n,{k:'box'});return;}log('📚 In the clan library you study '+n.name+' straight from the old scrolls.','good');mtLearn(n.id,{hint:'the '+cname(S.clan)+' library',free:true});}
 function mbRead(){if(!mbUse())return;var g=ri(20,35);mtAdd('clan',g);gainXP(10+S.level,'study');log('📚 You read in the clan library (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}
 function mbForb(){var m=mbS(),L=(MB_FORB[S.clan]||[]).filter(function(t){return D.techs[t]&&!(typeof tcKnown==='function'&&tcKnown(t));});if(!L.length){toast('Your clan keeps no forbidden scroll you could learn.');return;}
@@ -28757,7 +28779,7 @@ var IT_SAY={stun:[['💫','{n} can’t move.','Now. As hard as you can.']],
 function itText(c){var P=c.plan,k=P.kind==='stun'?'stun':P.show,L=IT_SAY[k],x=L[c.turn%L.length],n=itName(c);
   if(P.name)return {i:x[0],t:'You know this one: '+P.name+'.',d:k==='heavy'?IT_ELN[P.el]||'Something big is coming.':x[2]};
   return {i:x[0],t:x[1].replace('{n}',n),d:x[2].replace('{el}',IT_ELN[P.el]||'Something big is coming.')};}
-function itChance(c,r){var P=c.plan,ch=IT_CH[r][P.kind]||0;ch+=clamp((c.p.speed-c.e.speed)/250,-.15,.1);if(c.itLast===r)ch*=.6;if(c.p.sharingan>0&&!S.blind&&ch>0)ch+=.05;return IT_CH[r][P.kind]?clamp(ch,.05,.95):0;}
+function itChance(c,r){var P=c.plan,ch=IT_CH[r][P.kind]||0;ch+=clamp((c.p.speed-c.e.speed)/250,-.15,.1);if(c.itLast===r)ch*=.6;if(r==='dod'&&(itMove(c,P.act)||{}).sure)ch*=.4;if(c.p.sharingan>0&&!S.blind&&ch>0)ch+=.05;return IT_CH[r][P.kind]?clamp(ch,.05,.95):0;}
 function itReact(c,r){var P=c.plan,p=c.p,e=c.e,n=e.name.split(' (')[0],ok=!!P&&P.act&&R()<itChance(c,r);c.itLast2=r;
   if(r==='int'){var h=dealDamage(c,p,e,basePow(p.lv)*.45,'taijutsu',ok);
     if(ok){c.itStop=1;c.log.push('⚡ You’re there before '+n+' is finished'+(h.dmg?' — '+h.dmg:'')+'.');}
@@ -45991,14 +46013,23 @@ var _nb=nodeBlock;nodeBlock=function(n){if(n&&n.en&&!S.learned[n.id]){var d=E.ge
 var _ll=libList;libList=function(){return _ll.apply(this,arguments).filter(function(n){return !n.en||(E.get('technique',n.en)||{data:{how:'tree'}}).data.how==='tree';});};
 
 /* a path is a row of big steps; a step is done when everything it teaches is known (or when a story gave it) */
-E.kind('path',{order:40,title:'A path',icon:'⛰️',fields:{title:'str!',icon:'str',text:'str!',clan:'clan',steps:'list!'},
-  check:function(en,bad,env){var L=en.data.steps;if(!Array.isArray(L)||!L.length)return bad('steps','a path needs steps');en.data.steps=L.map(function(s,i){s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',learn:{t:'list:tech',d:[]},need:'cond'},'steps['+(i+1)+'].',env);return s;});},
-  setup:function(en){var c=en.data.clan&&CLAN[full('clan',en.data.clan)],b='en_'+en.id,prev=null;if(c)c.branches[b]=en.data.title;
+/* a path with levels in its steps is one of the paths in a clan's tree (paths.js) */
+function treePath(en,bad,env){var d=en.data;if(!d.clan)bad('clan','a path in the tree belongs to a clan');if(d.steps.length!==5)bad('steps','a path in the tree has five big steps');
+  if(d.rule&&(!PATHS.RULES[d.rule.is]||!d.rule.x))bad('rule','{is: '+Object.keys(PATHS.RULES).join('|')+', x: "…"}');
+  function states(at,x){(Array.isArray(x)?x:[x]).forEach(function(s){if(!STS_ALIAS[s.is])bad(at,'no such state: '+s.is);});}function stat(at,x){(Array.isArray(x)?x:[x]).forEach(function(s){if(STATS.indexOf(s.stat)<0)bad(at,'{stat:"speed", pct:15, turns:3}');});}
+  d.steps=d.steps.map(function(s,i){var at='steps['+(i+1)+'].',r;s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',art:'tech!',need:'cond',gift:'str',levels:'list!'},at,env);var t=E.tech(s.art);if(!t)return s;s.learn=[t];
+    if(D.techs[t].r!=='DCBAS'.charAt(i))bad(at+'art','step '+(i+1)+' is a jutsu of rank '+'DCBAS'.charAt(i));if(!s.levels||s.levels.length!==3)bad(at+'levels','a step has three levels');
+    (s.levels||[]).forEach(function(v,j){var a=at+'levels['+(j+1)+'].';E.fields(en,v,{t:'str!',x:'str!',use:'enum:attack|wall|bind|illusion|move|sense|boost|heal',power:'any',shield:'int',shieldTurns:'int',heal:'int',scale:'stat',cost:'int',wait:'int',status:'any',buff:'any',weak:'any',does:'any','with':'list:tech'},a,env);
+      if(v.status)states(a+'status',v.status);if(v.buff)stat(a+'buff',v.buff);if(v.weak)stat(a+'weak',v.weak);(v.does||[]).forEach(function(x){if(!PATHS.DOES[x.split(':')[0]]||x==='own')bad(a+'does','unknown: '+x+'. Known: '+Object.keys(PATHS.DOES).join(', '));});
+      if(j&&!v.status&&!v.does&&!v.buff&&!v.weak&&!v.shield&&!v.heal&&!v.use)bad(a,'a level changes what the jutsu does, not only how hard it hits');});return s;});}
+E.kind('path',{order:40,title:'A path',icon:'⛰️',fields:{title:'str!',icon:'str',text:'str!',clan:'clan',rule:'map',steps:'list!'},
+  check:function(en,bad,env){var L=en.data.steps;if(Array.isArray(L)&&L.some(function(s){return s&&s.levels;}))return treePath(en,bad,env);if(!Array.isArray(L)||!L.length)return bad('steps','a path needs steps');en.data.steps=L.map(function(s,i){s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',learn:{t:'list:tech',d:[]},need:'cond'},'steps['+(i+1)+'].',env);return s;});},
+  setup:function(en){if(en.data.steps[0].levels){PATHS.add(en);return;}var c=en.data.clan&&CLAN[full('clan',en.data.clan)],b='en_'+en.id,prev=null;if(c)c.branches[b]=en.data.title;
     en.data.steps.forEach(function(s){(s.learn||[]).forEach(function(t){var n=E.nodes().t[E.tech(t)];if(n&&n.en&&c){n.branch=b;if(prev)n.requires=[prev];prev=n.id;}});});}});
 function steps(id){var en=E.get('path',id),g=E.state().path[id]||0,n=0;if(!en)return 0;en.data.steps.every(function(s,i){var ok=i<g||s.learn.length&&s.learn.every(known);if(ok)n++;return ok;});return n;}
-function step(id){var en=E.get('path',id),e=E.state(),n=steps(id),s=en&&en.data.steps[n];if(!s)return '';if(s.need&&!E.test(s.need))return '';s.learn.forEach(learnT);e.path[id]=n+1;return '⛰️ '+en.data.title+': '+s.t;}
+function step(id){var en=E.get('path',id),e=E.state(),n=steps(id),s=en&&en.data.steps[n];if(!s)return '';if(s.need&&!E.test(s.need)||s.levels&&PATHS.shut(id,n))return '';s.learn.forEach(learnT);e.path[id]=n+1;return '⛰️ '+en.data.title+': '+s.t;}
 /* why the next step can't be taken: '' means that it can, null that the path is finished */
-function stepWhy(id){var en=E.get('path',id),s=en&&en.data.steps[steps(id)];return !s?null:s.need?E.lacks(s.need).join(', '):'';}
+function stepWhy(id){var en=E.get('path',id),s=en&&en.data.steps[steps(id)];return !s?null:s.levels&&PATHS.shut(id,steps(id))?PATHS.shut(id,steps(id)):s.need?E.lacks(s.need).join(', '):'';}
 
 /* ---- prices: what a power costs, year after year ---- */
 E.kind('price',{order:45,title:'A price',icon:'🩸',chance:0.6,fields:{title:'str!',type:'enum:body|hunt|clan!',blood:'blood',tech:'tech',when:'cond',starts:'text',steps:'list',cure:'cond',scenes:'scenes'},
@@ -46170,9 +46201,9 @@ function rows(){var L=[];if(!S)return L;E.SRC.forEach(function(s){if(s.rows)try{
 function notes(){
   var all=E.KORD.map(function(k){return E.list(k).map(function(en){return JSON.stringify(en.data);}).join('\n');}).join('\n'),L=[];
   function said(x){return new RegExp('\\b'+x+'\\b').test(all);}
-  function taught(id){var en=E.get('technique',id);return !en||en.data.how==='tree'||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});});}
+  function taught(id){var en=E.get('technique',id);return !en||en.data.how==='tree'||!!PATHS.BY[(E.tech(id)||'')]||!!PATHS.FOLD[(E.tech(id)||'')]||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});});}
   E.list('technique').forEach(function(en){if(!taught(en.id))L.push('technique '+en.id+': nobody teaches it');});
-  E.list('path').forEach(function(p){p.data.steps.some(function(s,i){var t=s.learn.filter(function(x){return !taught(E.bare(x).replace(/^(st|tq)_/,''));})[0];if(t)L.push('path '+p.id+': can never be finished, nobody teaches '+t+' (step '+(i+1)+', '+s.t+')');return t;});});
+  E.list('path').forEach(function(p){if(p.data.steps[0].levels)return;p.data.steps.some(function(s,i){var t=s.learn.filter(function(x){return !taught(E.bare(x).replace(/^(st|tq)_/,''));})[0];if(t)L.push('path '+p.id+': can never be finished, nobody teaches '+t+' (step '+(i+1)+', '+s.t+')');return t;});});
   E.list('bloodline').forEach(function(en){if(!said('awaken:(kg_)?'+en.id))L.push('bloodline '+en.id+': nothing ever awakens it');});
   E.list('worldchange').forEach(function(en){if(!en.data.if&&!said('world:'+en.id))L.push('worldchange '+en.id+': nothing ever causes it');});return L;}
 function errs(){return typeof errList==='function'?errList():[];}
@@ -47095,7 +47126,7 @@ function frUse(m){if(!m)return 'attack';var t=m.tid&&D.techs[m.tid]||{},k=m.tid|
   else if(cat==='buf')u=/step|flicker|blink|afterimage|swift|teleport|flying thunder|shunshin/i.test(nm)||fx.some(function(e){return frStat(e,/speed/);})?'move':t.t==='sensory'||t.t==='dojutsu'||fx.some(function(e){return frStat(e,/perception/);})?'sense':'boost';
   else u=t.t==='genjutsu'?'illusion':hold&&/bind|prison|trap|tether|possess|imitation|coffin|restrain|snare|cage|shackle|web|neck|sewing|chain|roots/i.test(nm)||m.rank!=='S'&&fx.some(function(e){return e.k==='t'&&stsId(e.s)==='bound'&&e.c>=.5;})||!dmg&&sts.length?'bind':'attack';
   return m.fr=u;}
-function frFast(m){return !m||/[DC]/.test(m.rank||'D')||(m.fx||[]).some(function(e){return e.k==='d'&&e.s==='taijutsu';})&&!/[AS]/.test(m.rank);}
+function frFast(m){return !m||m.quick||/[DC]/.test(m.rank||'D')||(m.fx||[]).some(function(e){return e.k==='d'&&e.s==='taijutsu';})&&!/[AS]/.test(m.rank);}
 /* what somebody is doing this round, for the other one */
 function frKind(f,act){if(act==='basic'||act==='it:int')return 'strike';if(act==='guard'||act==='hold')return 'guard';if(act==='charge'||act==='sj:byakugo')return 'open';if(act==='fore'||act==='it:dod'||act==='flee')return 'away';if(/^(eye|mku):/.test(act))return 'eye';
   var m=(f.moves||[]).filter(function(x){return x.id===act;})[0];if(!m)return 'strike';
@@ -47144,7 +47175,7 @@ var _frDo=doAction;doAction=function(c,f,o,act){var me=this,ar=arguments,go=func
     var u=m?frUse(m):act==='basic'?'attack':'';if(c.frOp===c.turn-1&&frBlow(u)){x=x||{};var x1={};for(var j in x)x1[j]=x[j];x=x1;x.hit=(x.hit||1)*FR_OPEN;}
     if(!x){var r0=go();if(/^it:/.test(act)&&(c.itStop||c.itMiss))c.frOp=c.turn;return r0;}var r=frRun(c,f,o,act,x,go);if(o.hp<=0||c.over)return r;
     if(x.stop){if(R()<clamp(x.stop+(f.speed-o.speed)/300,.1,.75)){c.itStop=1;if(u==='sense')c.frOp=c.turn;frLog(c,u==='sense'?'see':'stop',x);}}
-    else if(x.miss){if(R()<clamp(x.miss+(f.speed-o.speed)/300,.15,.8)){c.itMiss=1;c.frOp=c.turn;frLog(c,'miss',x);}}
+    else if(x.miss){if(R()<clamp(x.miss*((frMove(o,P.act)||{}).sure?.35:1)+(f.speed-o.speed)/300,.15,.8)){c.itMiss=1;c.frOp=c.turn;frLog(c,'miss',x);}}
     else if(x.take){c.frTake=x.take;c.frWhy=x;if(x.shut){c.frShut=f;c.frOp=c.turn;}}
     if(u==='sense')c.frSee=c.turn+3;
     return r;}
@@ -47199,7 +47230,7 @@ function frTop(L){var F=frS(),st=L.filter(function(i){return F.s[i.x.id];});if(s
 function frRow(c,it){var x=it.x,m=x.move,on=frS().s[x.id],f=it.fit,ey=x.eye&&x.eye.img,K=FR_KINDS[it.use]||FR_KINDS.attack;
   var d=m?ampDescription154(c,m):x.eye&&x.sg?((MKU_AB[x.eye.abId]||{}).d||'')+' Strain '+x.sg.vs+'.':x.id==='fore'?'reads the next strike':'',el=m&&m.el?EL_ICON[m.el]+' ':'';
   return '<div class="fr-row'+(f&&f.g?' fit':'')+(it.ok?'':' no')+'"><button class="btn cbtn'+(ey?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+(ey?'<img class="ms-eye-ico ms-eye-btn" src="'+ey+'" alt="'+esc(x.eye.name)+'">':'<i class="fr-ic">'+K[0]+'</i>')+
-    '<div class="grow">'+el+esc(x.label)+(f&&it.ok?'<em class="'+(f.g?'g':'b')+'">'+(f.g?'✓ ':'✗ ')+esc(f.w)+'</em>':'')+'<small>'+(m?m.rank+' · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.duo?' · once per fight':m&&m.cd?' · every '+(m.cd+1)+' rounds':'')+(d?' · '+esc(d):'')+(it.ok?'':' · <b>'+esc(String(it.why||'').replace(/^cooldown (\d+)$/,function(_,n){return 'ready in '+n;}))+'</b>')+'</small></div></button>'+
+    '<div class="grow">'+el+esc(x.label)+(f&&it.ok?'<em class="'+(f.g?'g':'b')+'">'+(f.g?'✓ ':'✗ ')+esc(f.w)+'</em>':'')+'<small>'+(m?m.rank+' · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.duo?' · once per fight':m&&m.cd?' · every '+(m.cd+1)+' rounds':'')+(d?' · '+esc(d):'')+(m&&m.pa?'<br>'+esc(PATHS.row(m)):'')+(it.ok?'':' · <b>'+esc(String(it.why||'').replace(/^cooldown (\d+)$/,function(_,n){return 'ready in '+n;}))+'</b>')+'</small></div></button>'+
     '<button class="fr-star'+(on?' on':'')+'" data-fr="'+x.id+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Remove from favourites':'Keep at the top')+'">'+(on?'★':'☆')+'</button></div>';}
 function frBody(c){var L=frList(c),by={},all=FR_ORDER.filter(function(u){by[u]=L.filter(function(i){return i.use===u;});return by[u].length;}),tabs=(L.length?['fav']:[]).concat(all);
   c.ui=c.ui||{};if(tabs.indexOf(c.ui.fr)<0)c.ui.fr=tabs[0];var T=c.ui.fr,R1=T==='fav'?frTop(L):by[T]||[];
@@ -47262,6 +47293,221 @@ function hfWind(c){var e=c.e;if(c.hard!==2||c.hfWind||c.spec.wm||c.over||c.seale
 var _hfStep=step;step=function(c){var r=_hfStep.apply(this,arguments);try{hfWind(c);}catch(x){SLERR(x,'hardfoe');if(window.SL_DEBUG)throw x;}return r;};
 INTENT.plan=itPlan;INTENT.text=itText;try{combatAPI.step=step;combatAPI.newCombat=newCombat;}catch(e){SLERR(e,'hardfoe');}
 window.HARDFOE={level:hfLevel,HF:HF};
+
+/* ---------- paths.js: a clan has three paths, a path has five big steps, a step has three levels ----------
+   A path is data: ENGINE.define('path', …) with `levels` in its steps (docs/engine.md, "path"; the texts are in paths-data.js).
+   A step is one jutsu. Its levels change what it does. One level is mastered before the next, and the next step wants level 2 of the one before.
+   The first two steps of every path are for everybody. From the third on you walk a path: one, and later a second one. The third stays shut for this life.
+   Older jutsu that belong to a step ("with") are not lost: you have them as soon as you reach that level, and in a fight the step is one button.
+   A clan without such paths keeps its tree as it is.
+   S.pa = {m: chosen paths, p: {technique: points}, own: the jutsu that somebody without a clan has made their own}. */
+var PATHS=(function(){
+  var E=ENGINE,L={},BY={},FOLD={},GIFT={},NEED=[0,6,18],SECOND=4,OLD_TARGET=null;   // L: paths, BY: technique -> step, FOLD: technique -> {step, level}
+  function st(){if(!S.pa||typeof S.pa!=='object')S.pa={};var q=S.pa;q.m=q.m||[];q.p=q.p||{};return q;}
+  function clanOf(p){return p.clan;}
+  function mine(p){return !!S&&playerClans(S).indexOf(p.clan)>=0;}
+  function list(){return Object.keys(L).map(function(k){return L[k];}).filter(mine);}
+  function stepOf(n){var t=n&&(n.technique_ids||[])[0];return t&&BY[t]||null;}
+  function own(n){var s=stepOf(n);return s&&mine(s.path)&&n.id===s.node?s:null;}      // the node is a step of a path that is yours
+  function node(s){return findNode(s.node);}
+  function has(s){return !!(S&&S.learned[s.node]);}
+  function short(s){var n=node(s)||{name:s.name};return n.name.replace(/^[A-Z][a-z]+ Release: /,'').replace(/ Technique$/,'').replace(/^(Eight Gates|Gate of Wonder|Sharingan): /,'');}
+
+  /* ---- setting up ---- */
+  function add(en){
+    var d=en.data,cl=E.full('clan',d.clan),C=CLAN[cl],p={id:en.id,clan:cl,title:d.title,icon:d.icon||'',text:d.text,rule:d.rule||null,steps:[]},prev=null,ren={};
+    d.steps.forEach(function(s,i){
+      var t=E.tech(s.art);s.learn=[t];var nd=C.nodes.filter(function(n){return (n.technique_ids||[])[0]===t;})[0]||OPEN_NODES.filter(function(n){return (n.technique_ids||[])[0]===t&&!n.tc;})[0],q={path:p,i:i,t:t,node:nd.id,name:nd.name,rank:nd.rank,head:s.t,x:s.x,need:s.need||null,open:!!nd.open,levels:[],folds:[],gift:null};
+      if(nd.en)delete nd.en;
+      var T=D.techs[t],base={use:T.use||null,cost:T.c,wait:T.cd,fx:mkMove(t)?mkMove(t).fx:[],does:[]};
+      s.levels.forEach(function(v,j){base=merge(base,v,T);q.levels.push({t:v.t,x:v.x,use:base.use,cost:base.cost,wait:base.wait,fx:base.fx,does:base.does});
+        (v.with||[]).forEach(function(w){var wt=E.tech(w),wn=C.nodes.filter(function(n){return (n.technique_ids||[])[0]===wt;})[0],on=OPEN_NODES.filter(function(n){return (n.technique_ids||[])[0]===wt&&!n.tc;})[0];
+          var id=(wn||on||{}).id;if(!id)return;if(wn){wn.pf=1;wn.requires=[nd.id];ren[wn.id]=nd.id;}else (on.pfo=on.pfo||[]).push(cl);FOLD[wt]={s:q,lv:j+1,id:id,cl:cl};q.folds.push({id:id,t:wt,lv:j+1});});});
+      if(s.gift){var gi='st_'+String(s.gift).replace(/^st_/,'');C.nodes.forEach(function(n){if(n.id!==gi)return;n.pf=1;n.requires=[];q.gift=gi;ren[gi]=nd.id;});if(!q.gift)throw Error('path '+en.id+': no such gift: '+s.gift);}
+      if(!nd.open)nd.requires=prev?[prev]:[];prev=nd.id;BY[t]=q;p.steps.push(q);});
+    C.nodes.forEach(function(n){if((n.requires||[]).some(function(r){return ren[r];}))n.requires=n.requires.map(function(r){return ren[r]||r;}).filter(function(r,i,a){return a.indexOf(r)===i&&r!==n.id;});});
+    JF_IDX={};L[en.id]=p;}
+  function merge(b,v,T){ // what a level doesn't mention stays as it was
+    var sc=v.scale||(b.fx.filter(function(e){return e.k==='d';})[0]||{}).s||(T.t==='taijutsu'?'taijutsu':T.t==='genjutsu'?'genjutsu':'ninjutsu'),fx=b.fx;
+    function put(k,L){fx=fx.filter(function(e){return e.k!==k;}).concat(L);}
+    function arr(x){return Array.isArray(x)?x:[x];}
+    if(v.power!=null)put('d',v.power?arr(v.power).map(function(p){return {k:'d',p:p,s:sc};}):[]);if(v.shield!=null)put('s',v.shield?[{k:'s',v:v.shield,t:v.shieldTurns||3}]:[]);if(v.heal!=null)put('h',v.heal?[{k:'h',v:v.heal}]:[]);
+    if(v.status)put('t',arr(v.status).map(function(s){return {k:'t',s:s.is,c:s.chance==null?.5:s.chance,t:s.turns||2};}));
+    if(v.buff)put('b',arr(v.buff).map(function(s){return {k:'b',st:s.stat,v:s.pct||10,t:s.turns||3};}));if(v.weak)put('x',arr(v.weak).map(function(s){return {k:'x',st:s.stat,v:s.pct||15,t:s.turns||3};}));
+    return {use:v.use||b.use,cost:v.cost!=null?v.cost:b.cost,wait:v.wait!=null?v.wait:b.wait,fx:fx,does:b.does.filter(function(x){return !(v.does||[]).some(function(y){return y.split(':')[0]===x.split(':')[0];});}).concat(v.does||[])};}
+
+  /* ---- levels ---- */
+  function pts(s){return (S.pa&&S.pa.p&&S.pa.p[s.t])||0;}
+  function lvOf(p){return p>=NEED[2]?3:p>=NEED[1]?2:1;}
+  function level(s){return !S?0:S.pa&&S.pa.own===s.t?4:lvOf(pts(s));}
+  function known(s){return has(s)||tcKnown(s.t);}
+  function grow(s,x){ // practice, fights and years
+    var q=st(),a=level(s),b;if(a>=3)return;if(S.clan==='clanless')x*=1.5;q.p[s.t]=Math.min(NEED[2],Math.round((pts(s)+x)*10)/10);b=level(s);if(b>a)rise(s,b);}
+  function rise(s,v){sync();var l=s.levels[v-1],n=node(s)||{name:s.name};log('🌀 '+n.name+', level '+v+': '+l.t+'. '+l.x,'good');
+    if(E.manual()&&s.rank!=='D'&&!HEADLESS)queueModal({title:short(s)+': '+l.t,tag:'Level '+v+' of 3',html:'<p>'+esc(l.x)+'</p>'+chips(l),choices:[{text:'Go on'}]});}
+  var busy=false;
+  function sync(){ // what belongs to a step comes with it
+    if(busy||!S||!S.learned)return;busy=true;try{list().forEach(function(p){p.steps.forEach(function(s){if(!has(s))return;var v=Math.min(3,level(s));
+      if(s.gift&&!S.learned[s.gift]){var g=findNode(s.gift);if(g)grantNode(g);}
+      s.folds.forEach(function(f){if(f.lv<=v&&!S.learned[f.id]){S.learned[f.id]=1;}});});});
+      if(!E.manual()&&S.clan==='clanless'&&!st().own&&S.age>=30){var m=list().reduce(function(a,p){return a.concat(p.steps);},[]).filter(function(s){return has(s)&&canOwn(s);}).pop();if(m)S.pa.own=m.t;}
+    }finally{busy=false;}}
+  function canOwn(s){return S.clan==='clanless'&&s.path.clan==='clanless'&&!st().own&&'BAS'.indexOf(s.rank)>=0&&has(s)&&pts(s)>=NEED[2];}
+
+  /* ---- the choice ---- */
+  function chosen(){var m=st().m.slice();list().forEach(function(p){if(m.length<2&&m.indexOf(p.id)<0&&p.steps.slice(2).some(has))m.push(p.id);});return m;}
+  function done(p){return p.steps.filter(has).length;}
+  function canChoose(p){var m=chosen();if(m.indexOf(p.id)>=0)return 'yours';if(!mine(p))return 'not yours';if(m.length>=2)return 'A life has room for two paths. Yours are '+m.map(function(i){return '“'+L[i].title+'”';}).join(' and ');
+    if(m.length===1&&L[m[0]]&&done(L[m[0]])<SECOND)return 'A second path opens when you’ve taken four steps of “'+L[m[0]].title+'”';if(done(p)<2)return 'Take the first two steps first';return null;}
+  function choose(id){var p=L[id];if(!p||canChoose(p))return false;st().m=chosen().concat(id);log('⛰️ You choose “'+p.title+'”.'+(p.rule?' '+p.rule.x:''),'good');return true;}
+  /* why this step can't be taken yet; null when the rest is up to the people who teach it */
+  function why(n){if(n&&(n.pf||n.pfo&&hidden(n))&&FOLD[(n.technique_ids||[])[0]])return partOf(n);var s=own(n);if(!s)return null;var q=s.i&&s.path.steps[s.i-1];
+    if(q&&!has(q))return 'First: '+(node(q)||{}).name;
+    if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
+    if(q&&level(q)<2)return 'First master '+short(q)+' (level 2, '+Math.floor(pts(q))+' of '+NEED[1]+')';
+    if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
+  function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
+  var _nb=nodeBlock;nodeBlock=function(n){
+    if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
+    var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};
+  var _tb=tqBlock;tqBlock=function(n){var w=n&&!S.learned[n.id]&&why(n);return w||_tb.apply(this,arguments);};
+  var _bo=tcBlockOf;tcBlockOf=function(cid,t){var b=_bo.apply(this,arguments);if(b&&!/^bond/.test(b))return b;var n=tcTarget(t);return n&&why(n)||b;};
+  function hidden(n){return !!n&&(n.pfo||[]).some(function(c){return playerClans(S).indexOf(c)>=0;});}
+  var _nv=nodeVisible;nodeVisible=function(n){if(n&&(n.pf||n.pfo&&hidden(n)))return false;if(n&&n.open&&own(n))return true;return _nv.apply(this,arguments);};
+  if(typeof libList==='function'){var _ll=libList;libList=function(){return _ll.apply(this,arguments).filter(function(n){return !hidden(n);});};}
+  /* one list for everybody: the parts of a step are not learned one by one */
+  var _cn=clanNodes;clanNodes=function(){return _cn.apply(this,arguments).filter(function(n){return !n.pf&&!(n.pfo&&S&&hidden(n));});};
+  var _nt=nodeForTech;nodeForTech=function(t){var f=FOLD[t],n;if(f&&S&&playerClans(S).indexOf(f.cl)>=0&&(n=node(f.s)))return n;if(BY[t]&&mine(BY[t].path)&&(n=node(BY[t])))return n;return _nt.apply(this,arguments);};
+  var _tk=tcKnows;tcKnows=function(cid){var seen={};return _tk.apply(this,arguments).map(function(t){var f=FOLD[t];return f&&S&&playerClans(S).indexOf(f.cl)>=0?f.s.t:t;}).filter(function(t){if(seen[t])return false;return seen[t]=1;});};
+  var _gn=grantNode;grantNode=function(n){var f=n&&(n.pf||n.pfo&&hidden(n))&&FOLD[(n.technique_ids||[])[0]];
+    if(f&&!busy){if(has(f.s)){grow(f.s,4);return;}n=node(f.s);}var r=_gn.call(this,n);if(own(n))sync();return r;};
+  var _ln=learn;learn=function(){var r=_ln.apply(this,arguments);if(r)sync();return r;};
+  function shut(id,i){var s=L[id]&&L[id].steps[i];return s&&mine(L[id])?why(node(s)):s?'this isn’t your clan’s path':null;}
+  function techs(n){var s=own(n);return s?[s.t].concat(s.folds.map(function(f){return f.t;})):[(n.technique_ids||[])[0]];} // who knows any part of it can show it to you
+  var _pr=practise;practise=function(id){var a=trainLeft(),n=findNode(id);_pr.apply(this,arguments);var s=n&&stepOf(n);if(s&&trainLeft()<a){grow(s,3);save();render();}};
+  var _ag=ageUp;ageUp=function(){var a=S&&S.age,b=S&&S.born,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a){var c=chosen();Object.keys(S.learned).forEach(function(id){var n=findNode(id),s=n&&stepOf(n);if(s&&!(n.pf))grow(s,c.indexOf(s.path.id)>=0?2:1);});sync();}return r;};
+
+  /* ==== in a fight ==== */
+  /* what a level can do on top of damage, shields and states. x: for the player. hit: changes a blow, after: when it's done */
+  var DOES={
+    sure:{x:'can’t be dodged',hit:function(h){h.sure=1;}},
+    through:{x:'goes through shields and guards',hit:function(h){h.through=1;}},
+    bare:{x:'+35% against somebody who can’t move',hit:function(h){if(h.held)h.k*=1.35;}},
+    burst:{x:'+35% against somebody who’s burning',hit:function(h){if(h.burns)h.k*=1.35;}},
+    first:{x:'+30% as long as they haven’t touched you',hit:function(h){if(h.f.hp>=(h.f.start||h.f.maxhp))h.k*=1.3;}},
+    end:{x:'+35% when they’re below half',hit:function(h){if(h.o.hp<h.o.maxhp/2)h.k*=1.35;}},
+    fast:{x:'quick enough to stop seals',after:function(h){var c=h.c,o=h.o;if(!c.frIn&&h.dmg&&o.skip<=0&&!(o.ctlImm>0)&&R()<.12){o.skip=1;o.ctlImm=2;say(c,'⚡',o,'has to let go of the seals.','have to let go of the seals.');}}},
+    turn:{x:'whoever it holds has to hit themselves',after:function(h){var o=h.o;if(h.held||!(o.skip>0))return;var r=dealDamage(h.c,h.f,o,basePow(o.lv)*1.6,'ninjutsu',true);say(h.c,'🕴️',o,'lifts a hand, and it isn’t their own idea. '+r.dmg+' damage.','lift a hand, and it isn’t your own idea. '+r.dmg+' damage.');}},
+    mark:{x:'your next attack lands, 25% harder',after:function(h){h.f.paMark=2;say(h.c,'🎯',h.f,'knows where the next one goes.','know where the next one goes.');}},
+    cleanse:{x:'frees you of what’s on you',after:function(h){var f=h.f,n=f.dots.length+(f.sts||[]).length+f.mods.filter(function(m){return m.v<0;}).length;f.dots=[];f.sts=[];f.mods=f.mods.filter(function(m){return m.v>=0;});if(n)say(h.c,'🍃',f,'shakes everything off.','shake everything off.');}},
+    snuff:{x:'takes away what’s helping them',after:function(h){var o=h.o,n=0;o.shield=0;o.mods=o.mods.filter(function(m){if(m.v>0&&!m.fight){if(m.k==='dodgeTmp')o.dodge-=m.v;n++;return false;}return true;});if(n)say(h.c,'🌫️',o,'has nothing left to hold on to.','have nothing left to hold on to.');}},
+    riposte:{a:3,x:'{n} rounds: whoever hits you gets one back',after:function(h,a){on(h.f,'riposte',a);}},
+    read:{a:3,x:'{n} rounds: every fifth blow misses you',after:function(h,a){on(h.f,'read',a);if(h.f.isP)h.c.frSee=h.c.turn+a;}},
+    endure:{x:'once a fight you stay on your feet',after:function(h){if(!h.f.paUsed){h.f.paEnd=1;}}},
+    price:{a:5,x:'costs {n}% of your health',after:function(h,a){var f=h.f,d=Math.min(f.hp-1,Math.round(f.maxhp*a/100));if(d>0)f.hp-=d;}},
+    steal:{a:6,x:'gives you {n}% health when it hits',after:function(h,a){if(h.dmg)h.f.hp=Math.min(h.f.maxhp,h.f.hp+Math.round(h.f.maxhp*a/100));}},
+    calm:{a:15,x:'gives you {n}% chakra',after:function(h,a){h.f.ch=Math.min(h.f.maxch,h.f.ch+Math.round(h.f.maxch*a/100));}},
+    reflect:{a:40,x:'two rounds: {n}% of every blow goes back',after:function(h,a){h.f.refl=Math.max(h.f.refl||0,a/100);h.f.reflT=2;}},
+    echo:{a:60,x:'does what they did last, at {n}%',after:function(h,a){var c=h.c,m=c.last&&c.last[h.f.isP?'e':'p'],p=0;if(m)(m.fx||[]).forEach(function(e){if(e.k==='d')p+=e.p;});
+      if(!m||!p||m.rank==='S'&&a<100){say(c,'👁️',h.f,'has nothing to copy yet.','have nothing to copy yet.');return;}var s=m.fx.filter(function(e){return e.k==='d';})[0].s,r=dealDamage(c,h.f,h.o,p*a/100,s);say(c,'👁️',h.f,'copies '+m.name+(r.dodged?'. It misses.':': '+r.dmg+' damage.'),'copy '+m.name+(r.dodged?'. It misses.':': '+r.dmg+' damage.'));}},
+    own:{x:'once a fight it costs nothing and is ready again at once',hit:function(h){h.sure=1;},after:function(h){var f=h.f;if(f.paOwn)return;f.paOwn=1;f.cds[h.m.id]=0;f.ch=Math.min(f.maxch,f.ch+h.m.cost);say(h.c,'✨',f,'does it as if it were nothing.','do it as if it were nothing.');}}};
+  /* what a path gives you from its third step on, in every round of every fight */
+  var RULES={
+    creep:{status:function(c,f,fx){fx.c*=1+.06*Math.min(5,c.turn);}},
+    ahead:{blow:function(c,f){return c.turn%3===0?1.2:1;}},
+    herbs:{turn:function(c,f){if(f.hp>0&&f.hp<f.maxhp/2)f.hp=Math.min(f.maxhp,f.hp+Math.round(f.maxhp*.025));}},
+    seen:{hurt:function(c,f,o){return c.paAct&&c.paAct.n>1?.88:1;}},
+    embers:{blow:function(c,f,o){return burning(o)?1.1:1;}},
+    rebound:{blow:function(c,f){if(f.paReb){f.paReb=0;return 1.2;}return 1;}},
+    sweat:{blow:function(c,f){return f.hp<f.maxhp/2?1.12:1;}},
+    draw:{blow:function(c,f){if(f.paDraw)return 1;f.paDraw=1;return 1.5;}},
+    clean:{turn:function(c,f){f.dots.forEach(function(d){d.t=Math.min(d.t,1);});}}};
+  function burning(o){return o.dots.some(function(d){return d.id==='burn';});}
+  function on(f,k,n){f.paOn=f.paOn||{};f.paOn[k]=n+1;}
+  function say(c,i,f,they,you){c.log.push(i+' '+(f.isP?'You '+you:f.name.split(' (')[0]+' '+they));}
+  function split(x){var q=x.split(':'),d=DOES[q[0]];return d?{d:d,a:q[1]!=null?+q[1]:d.a}:null;}
+  function chip(x){var q=split(x);return q?q.d.x.replace('{n}',q.a):'';}
+  function chips(l){return l.does.length?'<div class="pa-c">'+l.does.map(function(x){var t=chip(x);return '<span>'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span>';}).join('')+'</div>':'';}
+  var CAT={attack:'off',wall:'def',sense:'buf',boost:'buf',move:'buf',heal:'hea'};
+  function own4(l){return {t:'Yours',x:'Nobody does it like you do.',use:l.use,cost:l.cost,wait:l.wait,fx:l.fx,does:l.does.concat('own')};}
+  function move(m,s,v){ // the same jutsu at a level
+    var l=v===4?own4(s.levels[2]):s.levels[v-1],q={};for(var k in m)q[k]=m[k];q.id='t:'+s.t;q.tid=s.t;q.name=s.name;q.rank=s.rank;q.el=techEl(D.techs[s.t]);q.fx=l.fx;q.cost=l.cost!=null?l.cost:q.cost;q.cd=l.wait!=null?l.wait:q.cd;q.pa={s:s,v:v,l:l};q.fr=undefined;
+    if(l.use){q.fr=l.use;q.cat=CAT[l.use]||(l.fx.some(function(e){return e.k==='d';})?'off':'deb');}q.sure=l.does.indexOf('sure')>=0;q.quick=l.does.indexOf('fast')>=0;return q;}
+  function foeLevel(s,lv){var r='DCBAS'.indexOf(s.rank);return lv>=26+14*r?3:lv>=12+12*r?2:1;}
+  function raise(f,lvl){ // the moves of a fighter: every step one button, at its level
+    var out=[],at={};f.moves.forEach(function(m){var s=BY[m.tid],F=FOLD[m.tid];if(!s&&F&&(!f.isP||playerClans(S).indexOf(F.cl)>=0&&has(F.s)))s=F.s;if(!s){out.push(m);return;}
+      var v=Math.max(lvl(s),!f.isP&&F?F.lv:0);if(at[s.t]!=null){if(out[at[s.t]].pa.v<v)out[at[s.t]]=move(m,s,v);return;}at[s.t]=out.length;out.push(move(m,s,v));});f.moves=out;}
+  function setRule(f){var b=null;f.moves.forEach(function(m){var s=m.pa&&m.pa.s;if(!s||!s.path.rule||s.i<2)return;if(!b||s.i>b.i)b=s;});f.paRule=b?b.path.rule.is:null;return b;}
+  var _pf=playerFighter;playerFighter=function(){sync();var f=_pf.apply(this,arguments);raise(f,level);f.paRules=chosen().filter(function(id){return L[id]&&L[id].rule&&done(L[id])>=3;}).map(function(id){return L[id].rule.is;});return f;};
+  var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);raise(f,function(s){return foeLevel(s,f.lv);});setRule(f);f.paRules=f.paRule?[f.paRule]:[];return f;};
+  var _ep=estPower;estPower=function(f,m){var v=_ep.apply(this,arguments);if(m&&m.pa&&m.fx.some(function(e){return e.k==='d';}))v*=1+.05*Math.min(4,m.pa.l.does.length);return v;};
+  var NOW=null;
+  function rules(f,k,fn){(f.paRules||[]).forEach(function(r){var q=RULES[r];if(q&&q[k])fn(q[k]);});}
+  var _do=doAction;doAction=function(c,f,o,act){
+    var t=typeof act==='string'&&act.indexOf('t:')===0,m=t?(f.moves||[]).filter(function(x){return x.id===act;})[0]:null,go=!(c.inStep&&!f.isP&&(c.itStop||c.itMiss));
+    if(t&&go){var k=(f.isP?'p':'e')+act;c.paSeen=c.paSeen||{};c.paSeen[k]=(c.paSeen[k]||0)+1;c.paAct={n:c.paSeen[k]};}else c.paAct=null;
+    if(!m||!m.pa||!go||hasSts(f,'seal')||!moveReady(f,m)){var r0=_do.apply(this,arguments);c.paAct=null;return r0;}
+    var h={c:c,f:f,o:o,m:m,dmg:0,held:o.skip>0||hasSts(o,'ctl'),burns:burning(o),L:m.pa.l.does.map(split).filter(Boolean)},old=NOW,r;NOW=h;
+    try{r=_do.apply(this,arguments);}finally{NOW=old;}
+    h.L.forEach(function(q){if(q.d.after&&f.hp>0&&(o.hp>0||q.d===DOES.price))q.d.after(h,q.a);});c.paAct=null;
+    if(f.isP&&!c.over){c.paN=c.paN||{};var n=c.paN[act]=(c.paN[act]||0)+1;if(n<=3)grow(m.pa.s,c.spar?.5:1);}
+    return r;};
+  var _dd=dealDamage;dealDamage=function(c,att,def,power,scale,noDodge){
+    if(att===def||!att||!def||!def.mods)return _dd.apply(this,arguments);
+    var h={f:att,o:def,k:1,sure:noDodge,through:0},A=att.paMark,q=NOW&&NOW.f===att&&NOW.o===def?NOW:null;
+    if(q){h.held=q.held;h.burns=q.burns;q.L.forEach(function(x){if(x.d.hit)x.d.hit(h);});}
+    if(A){h.k*=1.25;h.sure=1;att.paMark=0;}
+    rules(att,'blow',function(fn){h.k*=fn(c,att,def);});rules(def,'hurt',function(fn){h.k*=fn(c,def,att);});
+    if(def.paOn&&def.paOn.read&&!h.sure&&R()<.2){c.log.push('👁️ '+(def.isP?'You’re':def.name.split(' (')[0]+' is')+' already standing somewhere else.');return {dmg:0,dodged:true};}
+    var sh=def.shield,gd=def.guard,sT=def.shT;if(h.through){def.shield=0;def.guard=0;}
+    var r=_dd.call(this,c,att,def,power*h.k,scale,h.sure);if(h.through){def.shield=sh;def.guard=gd;def.shT=sT;}
+    if(r.abs>0)def.paReb=1;if(q&&r.dmg)q.dmg+=r.dmg;
+    if(def.hp<=0&&def.paEnd&&!def.paUsed){def.paUsed=1;def.paEnd=0;def.hp=Math.max(1,Math.round(def.maxhp*.08));say(c,'🔥',def,'should have gone down there. And doesn’t.','should have gone down there. You don’t.');}
+    if(r.dmg&&def.hp>0&&def.paOn&&def.paOn.riposte&&!c.paBack){c.paBack=1;try{var b=dealDamage(c,def,att,basePow(def.lv)*.3,def.st.taijutsu>=def.st.ninjutsu?'taijutsu':'ninjutsu',true);say(c,'↩️',def,'gives one straight back: '+b.dmg+'.','give one straight back: '+b.dmg+'.');}finally{c.paBack=0;}}
+    return r;};
+  var _ds=dbvStatus;dbvStatus=function(c,att,def,fx){if(att!==def&&(att.paRules||[]).length){var y={};for(var k in fx)y[k]=fx[k];rules(att,'status',function(fn){fn(c,att,y);});return _ds.call(this,c,att,def,y);}return _ds.apply(this,arguments);};
+  var _et=endTurn;endTurn=function(c,f,o){rules(f,'turn',function(fn){fn(c,f,o);});var r=_et.apply(this,arguments);if(f.paMark>0&&c.turn){f.paMark--;}if(f.paOn)Object.keys(f.paOn).forEach(function(k){if(--f.paOn[k]<=0)delete f.paOn[k];});return r;};
+  var _ec=effChips;effChips=function(f){var h=_ec.apply(this,arguments),x='';if(f.paOn){if(f.paOn.riposte)x+='<span class="chip ok">↩️ hits back · '+f.paOn.riposte+'t</span>';if(f.paOn.read)x+='<span class="chip ok">👁️ reads you · '.replace('reads you',f.isP?'reads them':'reads you')+f.paOn.read+'t</span>';}if(f.paMark)x+='<span class="chip ok">🎯 next one lands</span>';if(f.paEnd)x+='<span class="chip ok">🔥 stays up once</span>';
+    return x?h?h.replace(/<\/div>$/,x+'</div>'):'<div class="cb-fx">'+x+'</div>':h;};
+  var _nc=newCombat;newCombat=function(){var c=_nc.apply(this,arguments);[c.p,c.e].forEach(function(f){(f.paRules||[]).slice(0,1).forEach(function(r){var P=Object.keys(L).map(function(k){return L[k];}).filter(function(p){return p.rule&&p.rule.is===r;})[0];if(P&&P.rule.say)c.log.push('⛰️ '+(f.isP?P.rule.x:f.name.split(' (')[0]+': '+P.rule.say));});});
+    /* word gets round: a strong enemy has heard of somebody who walks a path */
+    var w=c.p.paRules&&c.p.paRules.length&&chosen()[0];if(c.hard&&w&&!c.over){c.e.maxhp=Math.round(c.e.maxhp*(c.hard>1?1.14:1.1));c.e.hp=c.e.maxhp;c.e.start=c.e.hp;c.paHeard=1;c.log.push('👂 '+c.e.name.split(' (')[0]+' has heard about “'+L[w].title+'”, and has come prepared.');}
+    return c;};
+  try{combatAPI.doAction=doAction;combatAPI.newCombat=newCombat;combatAPI.playerFighter=playerFighter;combatAPI.enemyFighter=enemyFighter;}catch(e){SLERR(e,'paths');}
+  function row(m){return m.pa?'Level '+m.pa.v+': '+m.pa.l.t+(m.pa.l.does.length?' · '+m.pa.l.does.map(chip).join(' · '):''):'';}
+
+  /* ==== the tree ==== */
+  var PRE='pa_';
+  function view(n){var s=own(n);if(!s)return n;var v=Object.create(n);v.branch=PRE+s.path.id;v.requires=s.i?[s.path.steps[s.i-1].node]:[];return v;}
+  var _tn=trNodes;trNodes=function(){return _tn.apply(this,arguments).map(view);};
+  var _tl=trLabel;trLabel=function(b){return b.indexOf(PRE)===0&&L[b.slice(3)]?L[b.slice(3)].title:_tl.apply(this,arguments);};
+  function pips(n){var s=stepOf(n);if(!s||!S.learned[n.id])return '';var v=level(s);return '<s class="tn-p">'+[1,2,3].map(function(i){return '<i'+(i<=v?' class="on"':'')+'></i>';}).join('')+'</s>';}
+  function mark(b){var p=L[b.slice(3)],m=p?chosen():[];return !p?'':m.indexOf(p.id)>=0?' mine':m.length>=2?' shut':'';}
+  function nums(s,v){var m=move(mkMove(s.t),s,v),k=FR.KINDS[FR.use(m)]||{};return catDesc(m)+' · '+m.cost+' chakra'+(m.cd?' · '+m.cd+(m.cd>1?' rounds of rest':' round of rest'):'');}
+  function html(n){ // the levels, in the sheet of a step
+    var s=stepOf(n);if(!s)return '';var k=!!S.learned[n.id],v=k?level(s):0,p=pts(s);
+    return '<div class="sh-sub">'+(own(n)?'Step '+(s.i+1)+' of 5 · '+esc(s.path.title):'Levels')+'</div>'+(own(n)?'<p class="pa-x">'+esc(s.x)+'</p>':'')+'<div class="pa-l">'+s.levels.map(function(l,i){var on=i<v,cur=i===v&&k;
+      return '<div class="'+(on?'on':'')+(i+1===Math.min(v,3)?' at':'')+'"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b><span>'+esc(l.x)+'</span>'+chips(l)+'<small>'+nums(s,i+1)+'</small>'+(cur?'<div class="tbar"><i style="width:'+Math.round((p-NEED[i-1])/(NEED[i]-NEED[i-1])*100)+'%"></i></div><small>Use it in fights and practise it: '+Math.floor(p)+' of '+NEED[i]+'</small>':'')+'</div>';}).join('')+
+      (v===4?'<div class="on at"><b><i>✦</i>Yours</b><span>Nobody does it like you do.</span>'+chips({does:['own']})+'</div>':canOwn(s)?'<button type="button" class="stbtn pri" data-a="paown" data-g="'+esc(n.id)+'">Make it yours</button><small>Without a clan you can master one single jutsu completely. Once '+chip('own')+'.</small>':'')+'</div>';}
+  function choice(p){var c=canChoose(p),m=chosen(),got=c==='yours';return got?'<small>'+(m.indexOf(p.id)?'Your second path':'Your path')+' · '+done(p)+' of 5 steps</small>':c?'<small>'+esc(c)+'.</small>':'<button type="button" class="stbtn pri" data-a="pago" data-g="'+esc(p.id)+'">Choose this path</button>';}
+  function bar(){ // one line above the tree: where you are, and whether there's something to choose
+    var p=TR.branch&&TR.branch.indexOf(PRE)===0&&L[TR.branch.slice(3)],b=function(a,g,t,k){return '<button type="button" class="stbtn sm'+(k||'')+'" data-a="'+a+'" data-g="'+esc(g)+'">'+esc(t)+'</button>';};
+    if(p)return '<div class="pa-bar">'+b('pall','','‹ All')+'<b>'+esc(p.icon+' '+p.title)+' <i>'+done(p)+'/5</i></b>'+b('paopen',p.id,canChoose(p)?'About':'Choose',canChoose(p)?'':' pri')+'</div>';
+    if(TR.branch!=='all'||!list().length)return '';var m=chosen(),free=list().some(function(q){return !canChoose(q);});return free?'<div class="pa-bar">'+b('paopen','',m.length?'⛰️ You can walk a second path':'⛰️ Time to choose your path',' pri')+'</div>':'';}
+  function sheet(id){ // the paths, side by side in words
+    var P=id&&L[id]?[L[id]]:list();return '<div id="st-sheet" class="st-sheet"><button class="st-x" data-x="1" aria-label="Close">✕</button><div class="sh-h"><div><b>'+(P.length>1?'Which way?':'The path')+'</b><div class="muted">You walk one path to the end. A second one opens after four steps, a third one never does.</div></div></div>'+
+      P.map(function(p){return '<div class="pa-card'+mark(PRE+p.id)+'"><b>'+esc(p.icon+' '+p.title)+'</b><p>'+esc(p.text)+'</p>'+(p.rule?'<p class="pa-r"><b>From the third step:</b> '+esc(p.rule.x)+'</p>':'')+choice(p)+(P.length>1?'<button type="button" class="stbtn sm" data-a="pasee" data-g="'+esc(p.id)+'">Look at the steps</button>':'')+'</div>';}).join('')+'</div>';}
+  var _ts=trSheet;trSheet=function(){var q=TR.sel;return typeof q==='string'&&q.indexOf('path:')===0?sheet(q.slice(5)):_ts.apply(this,arguments);};
+  var _bs=trBranches;trBranches=function(){var r=_bs.apply(this,arguments),k=list().map(function(p){return PRE+p.id;}).filter(function(b){return r.indexOf(b)>=0;});return k.concat(r.filter(function(b){return k.indexOf(b)<0;}));};
+  var _ta=treeAction;treeAction=function(a,g){
+    if(a==='pall'||a==='pasee'){TR.branch=a==='pall'?'all':PRE+g;TR.sel=null;TR.fresh=true;render();return;}
+    if(a==='paopen'){TR.sel='path:'+(g||'');render();return;}
+    if(a==='pago'){if(choose(g)){TR.sel=null;TR.branch=PRE+g;TR.fresh=true;toast('Your path: '+L[g].title);save();render();}return;}
+    if(a==='paown'){var n=findNode(g),s=n&&stepOf(n);if(s&&canOwn(s)){st().own=s.t;log('✦ '+n.name+' is yours now. Nobody does it like you do.','good');save();render();}return;}
+    return _ta.apply(this,arguments);};
+  return {add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
+    does:function(k,d){DOES[k]=d;},rule:function(k,d){RULES[k]=d;}};
+})();
 
 /* ---------- learnways.js: strong jutsu come from people and deeds ----------
    D and C are basics: you learn them in the tree. For a jutsu of rank B, A or S somebody has to show it to you, or you have to find it:
@@ -47357,7 +47603,7 @@ var LW=(function(){
     function add(k,x,why,o){L.push(Object.assign({k:k,x:x,why:why||'',ok:!why&&!full},o));if(!why&&full)L[L.length-1].why=full;}
     if(!t||!need)return L;
     /* somebody who knows it */
-    var out=0;knowers(t).map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
+    var out=0,all=PATHS.techs(n),who=all.length>1?all.reduce(function(a,x){return a.concat(knowers(x).filter(function(c){return a.indexOf(c)<0;}));},[]):knowers(t);who.map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
       var c=q[0],P=CHAR[c],st,why='',nm;if(tcDead(c)||S.canonId===c||'DCBAS'.indexOf((D.techs[t]||{}).r)>age(c))return;if(q[1]&&out>=2)return;if(q[1])out++;nm=EP.first?EP.first(P.name,c):P.name;
       st=WLEDGER.actorStatus(c,S);if(q[1])why='You haven’t met '+(P.sex==='f'?'her':'him')+' yet';else if(st&&!st.available&&st.exists)why={captive:'is being held captive',missing:'is missing',injured:'is hurt'}[st.state]||'is away';
       else if((st=tcCanTeach(c)))why=st==='is too young to teach'?'Too young to teach':st;else if(tcHostile(c))why='The two of you are on different sides';else if(tcAskedThisYear(c))why='You’ve had your hour this year. Next year again';
@@ -47461,7 +47707,7 @@ var LW=(function(){
   function go(n,w){
     if(!w||S.learned[n.id])return false;var ls={n:n.id,t:tid(n),k:w.k,ref:w.ref,cid:w.cid,v:w.v,cl:w.cl,pay:w.pay},p,no='';
     if(now()){toast('You’re in the middle of a lesson.');return false;}var b=_nb(n);if(w.k!=='person'&&b&&!(n.open&&!libOwned(n)&&w.k!=='alone')){toast('Not yet: '+b);return false;}
-    if(w.k!=='person'){var mb=mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
+    if(w.k!=='person'){var mb=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
     if(!w.ok){if(!canNag(w)){toast(w.why);return false;}no=w.k==='elder'?w.nay:/different sides/.test(w.why)?'foe':'bond';}
     if(w.k==='person'&&!no){tcAsk(w.cid,ls.t);return true;}
     if(w.k==='person'){if(tcAskedThisYear(w.cid))return false;tcS().y[w.cid]=curYear();}
@@ -47480,7 +47726,7 @@ var LW=(function(){
   var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',alone:'🌙',copy:'👁️'};
   var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',alone:'Try'};
   function rows(n){
-    var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
+    var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
     if(n.requires)n.requires.some(function(id){var p=findNode(id);if(p&&!S.learned[id]&&!base&&!n.open){base='Learn '+p.name+' first';return true;}return false;});
     return L.slice(0,7).map(function(w){return {w:w,go:w.ok&&!base,nag:!base&&canNag(w),base:base};});}
   function key(w){return w.k+(w.cid||w.ref?'~'+(w.cid||w.ref):'');}
@@ -47494,8 +47740,10 @@ var LW=(function(){
   function sheet(id){var n=findNode(id)||OPEN_BY_ID[id];if(!n)return;queueModal({title:n.name,tag:n.rank+'-rank',html:(tech(n).d?'<p class="muted">'+esc(tech(n).d)+'</p>':'')+html(n),choices:[{text:'Close'}],bind:function(){bind($('mbox'));}});}
   function bind(box){Array.prototype.forEach.call(box.querySelectorAll('[data-a="lw"]'),function(b){b.onclick=function(){shut();click(b.getAttribute('data-g'));if(!modalOn)nextModal();};});Array.prototype.forEach.call(box.querySelectorAll('[data-lws]'),function(b){b.onclick=function(){shut();sheet(b.getAttribute('data-lws'));};});}
   /* everybody and everything that would show you something this year */
-  function open(){
-    var seen={},L=[];clanNodes(S.clan).concat(OPEN_NODES.filter(function(n){return !n.tc&&!n.adapt;}),tcMet()).forEach(function(n){if(!tid(n)||seen[n.id]||seen[tid(n)]||tcKnown(tid(n))||S.learned[n.id]||!strong(n)&&!n.tc)return;seen[n.id]=seen[tid(n)]=1;if(mtBlock(n)||famMissing(n).length||natGate(n))return;
+  var OP=null; // the same question in the same situation gets the same answer
+  function open(){var k=JSON.stringify([S.lineage,S.name,S.age,S.rank,S.level,S.ryo,S.village,S.clanStanding,S.blood,S.kg,S.nat,S.learned,S.mast,S.tc,S.npc,S.family,S.team,S.pa,S.lib,S.world&&S.world.dead]);if(!OP||OP.k!==k)OP={k:k,L:look()};return OP.L.slice();}
+  function look(){
+    var seen={},L=[];clanNodes(S.clan).concat(OPEN_NODES.filter(function(n){return !n.tc&&!n.adapt;}),tcMet()).forEach(function(n){if(!tid(n)||seen[n.id]||seen[tid(n)]||tcKnown(tid(n))||S.learned[n.id]||!strong(n)&&!n.tc)return;seen[n.id]=seen[tid(n)]=1;if(PATHS.why(n)||mtBlock(n)||famMissing(n).length||natGate(n))return;
       if(!n.open&&_nb(n))return;var o=ways(n).filter(function(w){return w.ok;});if(o.length)L.push([n,best(o),o.length]);});
     return L.sort(function(a,b){return 'DCBAS'.indexOf(b[0].rank)-'DCBAS'.indexOf(a[0].rank)||ORDER[a[1].k]-ORDER[b[1].k]||(a[0].name<b[0].name?-1:1);});}
   function tcMet(){var o=[];Object.keys(S.npc||{}).forEach(function(c){if(CHAR[c]&&isMet(CHAR[c]))tcKnows(c).forEach(function(t){if('BAS'.indexOf(tcRank(t))>=0)o.push(tcTarget(t));});});return o;}
@@ -48642,6 +48890,228 @@ Three cushions, two elders. The third has gone fishing. “Without Uncle Hachiro
 > Wait on the third cushion => {^T} stares at you. Then {T.he} pours you a cup, too, as if by mistake. It’s the first time you’ve sat there. -> end ; standing+2`}]);
 })();
 
+/* ---------- paths-data.js: the paths of the clans (see paths.js and docs/engine.md, "path") ----------
+   t: the name of a step or level, x: what it does, in words. What a level doesn't mention stays as in the level before. `with`: older jutsu that come with it. */
+(function(){
+  var P=function(id,d){ENGINE.define('path',id,d);};
+  /* jutsu that a path needed and nobody had written down yet */
+  ENGINE.pack('path techniques',{technique:{
+    old_stag:{name:'The Old Stag',rank:'S',use:'heal',clan:'nara',heal:45,cost:260,wait:5,text:'The oldest deer in the Nara forest knows every one of you by smell. It comes when you call. It doesn’t come for everybody.'},
+    already_seen:{name:'Sharingan: Already Seen',rank:'S',use:'sense',clan:'uchiha',blood:'sharingan',buff:{stat:'speed',pct:40,turns:3},cost:260,wait:5,text:'Three tomoe, wide open. The fight in front of you is one that you’ve already watched.'},
+    uchiha_return:{name:'Uchiha Reflection',rank:'S',use:'wall',clan:'uchiha',scale:'taijutsu',shield:1300,power:700,cost:260,wait:5,text:'Uchihagaeshi. The war fan swallows a jutsu whole, and gives it back with thanks.'},
+    chakra_scalpel:{name:'Chakra Scalpel',rank:'C',use:'attack',clan:'clanless',scale:'taijutsu',power:70,cost:24,wait:1,text:'A blade of chakra as thin as a hair. It was made for operating. The hand decides what for.'},
+    nobody_dies:{name:'Nobody Dies Today',rank:'S',use:'heal',clan:'clanless',heal:45,cost:260,wait:5,text:'Every medic says it once, at the wrong moment, much too loudly. You mean it.'}}});
+
+  /* ==== Nara ==== */
+  P('nara_shadow',{title:'The Long Shadow',icon:'🌑',clan:'nara',text:'You don’t run after anybody. You wait until the sun does it for you.',
+    rule:{is:'creep',x:'Your shadow creeps closer. Every round it’s harder to get away from.',say:'the shadow on the ground is longer than it should be.'},steps:[
+    {t:'The rabbit on the wall',art:'nara_shadow_play',x:'Everybody can do the rabbit. Yours turns its head.',levels:[
+      {t:'A rabbit',x:'They look at the wall for a moment. A moment is a lot.',use:'bind',status:{is:'slowed',chance:.5,turns:2}},
+      {t:'Where the light comes from',x:'You read the light first, and then the feet. Your next attack lands.',with:['nara_light_reading'],does:['mark']},
+      {t:'A trace',x:'You leave a thread of shadow on their heel, and it knows where they’re going.',with:['nara_shadow_trace'],weak:{stat:'speed',pct:12,turns:3}}]},
+    {t:'You lift your arm',art:'nara_shadow_imitation',x:'The jutsu of the clan. It’s been used for wars, and for getting children to bed.',levels:[
+      {t:'One stands still',x:'Your shadow catches one of them, and they can’t move.',status:{is:'bound',chance:.65,turns:3}},
+      {t:'One for every way out',x:'It splits. Jumping left doesn’t help, and neither does jumping right.',with:['tr_nara_shadow_imitation_hold'],power:90,does:['sure']},
+      {t:'They do what you do',x:'You raise your hand, and so do they. There’s a kunai in theirs.',with:['nara_shadow_tether'],status:{is:'bound',chance:.7,turns:3},does:['turn']}]},
+    {t:'Up to the neck',art:'nara_shadow_neck_bind',gift:'nara_p_shadow_patience',x:'The shadow lets go of the ground.',levels:[
+      {t:'A cold hand',x:'It climbs from the feet to the throat, slowly enough to think about it.',power:190,status:{is:'bound',chance:.65,turns:3}},
+      {t:'It squeezes',x:'Whoever’s already held gets hurt a good deal more.',with:['tr_nara_shadow_strangle'],power:270,does:['bare']},
+      {t:'Needles',x:'The shadow stands up and becomes sharp. It goes through walls, shields and good excuses.',with:['nara_shadow_sewing'],power:320,does:['through']}]},
+    {t:'No light under the trees',art:'nara_shadow_possession_wave',x:'One shadow is a rope. A hundred of them are weather.',levels:[
+      {t:'The net',x:'It comes from all sides at once. There’s no side left to dodge to.',power:470,status:{is:'bound',chance:.75,turns:3},does:['sure']},
+      {t:'All the shadows of the place',x:'You borrow those of the trees, the walls, the clouds. Nobody asks for them back.',with:['tr_nara_shadow_gathering'],power:550,does:['snuff']},
+      {t:'And close the hand',x:'Whoever’s in the net pulls it tight themselves.',with:['nara_shadow_collapse'],power:620,does:['turn','bare']}]},
+    {t:'Noon belongs to you, too',art:'nara_shadow_sovereign',x:'There’s one hour a day without shadows. You’ve got used to it. They haven’t got used to you.',levels:[
+      {t:'Sovereign',x:'It holds them and stands in front of you at the same time.',power:880,shield:720,status:{is:'bound',chance:.85,turns:4}},
+      {t:'A thousand hands',x:'Their own shadow has changed sides. Every blow of theirs is answered.',with:['tr_nara_shadow_imitation_thousand_hands'],power:1010,does:['riposte:3']},
+      {t:'The court',x:'Everything that’s ever thrown a shadow here bows to you. So do they.',with:['nara_living_shadow_court'],power:1140,does:['turn','sure']}]}]});
+  P('nara_moves',{title:'Two Hundred Moves',icon:'♟️',clan:'nara',text:'You’re asleep on the porch. You’re also eleven moves ahead.',
+    rule:{is:'ahead',x:'You think in threes: in every third round you hit 20% harder.',say:'the lips move, as if they were counting.'},steps:[
+    {t:'A board and some clouds',art:'nara_shogi_study',gift:'nara_p_lazy_calm',x:'You lose to your grandfather four hundred times. After that he stops smiling.',levels:[
+      {t:'The board',x:'You look twice before you hit, and hit better for it.',buff:{stat:'intelligence',pct:14,turns:4}},
+      {t:'The clouds',x:'Lying down helps you think. Some of your chakra comes back.',with:['nara_cloud_watching'],does:['calm:10']},
+      {t:'The other side of the board',x:'You turn it round and look at it as they do. One blow in five misses.',does:['read:2']}]},
+    {t:'Plan A',art:'nara_plan_ahead',gift:'nara_p_long_view',x:'It’s a good plan. It’s written on a rice-cake wrapper.',levels:[
+      {t:'A plan',x:'You hit harder, because you know where.',buff:{stat:'intelligence',pct:20,turns:4}},
+      {t:'And plan B',x:'If the first one goes wrong, that was the second one. Your next attack lands.',does:['mark']},
+      {t:'They’re part of it',x:'What they’ve prepared to help themselves was in your plan, too. It’s gone.',does:['mark','snuff']}]},
+    {t:'With your eyes shut',art:'nara_strategic_mind',x:'Fingertips together, eyes shut. People have learned to be quiet then.',levels:[
+      {t:'Fingertips together',x:'You see the whole fight at once, like a board from above.',buff:[{stat:'intelligence',pct:26,turns:4},{stat:'perception',pct:20,turns:4}]},
+      {t:'The knight sacrifice',x:'You offer them a gap. Whoever hits you pays for it.',with:['tr_nara_shogi_master_plan'],does:['riposte:3']},
+      {t:'Ten moves',x:'They’re still fighting the round before this one.',does:['read:3','mark']}]},
+    {t:'Everybody’s in place',art:'nara_grand_strategy',gift:'nara_p_quiet_command',x:'You only say “now”. That’s the whole speech.',levels:[
+      {t:'In place',x:'They run where you want them, and take it for their own idea.',buff:{stat:'intelligence',pct:42,turns:6},weak:{stat:'speed',pct:22,turns:4}},
+      {t:'Two hundred moves',x:'You’ve played this one before, against yourself. You won narrowly.',with:['tr_nara_two_hundred_moves_ahead'],does:['mark','snuff']},
+      {t:'The ambush',x:'The wood behind them was never empty.',with:['nara_ambush_plan'],power:550,use:'attack',does:['sure']}]},
+    {t:'Checkmate',art:'nara_war_table',x:'A whole war on one table. You move it with one finger.',levels:[
+      {t:'The war table',x:'For the rest of the fight you know better.',buff:[{stat:'intelligence',pct:62,turns:7},{stat:'perception',pct:42,turns:7}]},
+      {t:'The king runs',x:'They’re held by nothing but the feeling that every step’s the wrong one.',status:{is:'confused',chance:.8,turns:3},does:['mark']},
+      {t:'Mate in one',x:'You’ve been lying in wait for this move since breakfast.',use:'attack',power:1100,does:['sure','through']}]}]});
+  P('nara_deer',{title:'The Deer Forest',icon:'🦌',clan:'nara',text:'The clan looks after the deer. The deer have always seen that the other way round.',
+    rule:{is:'herbs',x:'Under half your health the herbs begin to work: a little comes back every round.',say:'there’s a smell of herbs, and the wounds close.'},steps:[
+    {t:'Brush, bucket, patience',art:'nara_deer_care',x:'Nobody tells a stag to hold still. You ask.',levels:[
+      {t:'The brush',x:'A bandage that holds, and a calm hand.',heal:5},
+      {t:'The bucket',x:'You know which leaf helps against what. Burns, poison and spells come off.',does:['cleanse']},
+      {t:'It holds still',x:'What works for a stag works for you: it’s easier to take a blow.',buff:{stat:'stamina',pct:18,turns:4}}]},
+    {t:'It tastes terrible',art:'nara_deer_tonic',x:'If it tastes good, you’ve made soup.',levels:[
+      {t:'One spoonful',x:'You heal, and your eyes water.',heal:13},
+      {t:'Antler salve',x:'It burns. That’s how you know it’s driving something out.',with:['nara_antler_salve'],heal:14,does:['cleanse']},
+      {t:'The whole bottle',x:'You’re wide awake. You’ll be wide awake on Thursday, too.',does:['calm:20'],buff:{stat:'stamina',pct:15,turns:3}}]},
+    {t:'What the forest lends',art:'nara_deer_rite_medicine',x:'You bow first. It’s their antlers, after all.',levels:[
+      {t:'With a bow',x:'A strong medicine that closes deep wounds.',heal:21},
+      {t:'Ground antler',x:'It goes on working when you’ve put the bowl down: blows bounce off for a while.',with:['tr_nara_nara_deer_antler_remedy'],heal:23,shield:210},
+      {t:'Before you fall',x:'The medicine waits in your blood. Once a fight it catches you.',does:['endure']}]},
+    {t:'The clearing',art:'nara_forest_recovery',x:'There’s a place in there where nothing hurts. You’ve learned to take it along.',levels:[
+      {t:'The clearing',x:'For the length of a breath you’re standing on moss.',heal:26,does:['cleanse']},
+      {t:'They come to look',x:'Nine deer in a circle. It’s hard to hit anybody through nine deer.',shield:520},
+      {t:'Antlers down',x:'They’ve seen who hurt you.',does:['riposte:3','endure']}]},
+    {t:'The oldest of them',art:'old_stag',x:'It was here before the village. It lets you know that.',levels:[
+      {t:'It comes',x:'It breathes on you once, and you get up.',heal:40,does:['cleanse']},
+      {t:'It stays',x:'It stands between you and them, and lowers its head.',shield:720,does:['riposte:3']},
+      {t:'It charges',x:'Eight hundred pounds of forest. Nobody dodges that politely.',power:970,use:'attack',does:['endure','sure']}]}]});
+
+  /* ==== Uchiha ==== */
+  P('uchiha_eyes',{title:'The Red Eye',icon:'👁️',clan:'uchiha',text:'Every one of these eyes opened on the worst day of somebody’s life. After that they see everything.',
+    rule:{is:'seen',x:'What you’ve seen once in a fight does 12% less to you the next time.',say:'the red eyes don’t miss a thing.'},steps:[
+    {t:'One tomoe',art:'uchiha_tomoe_sight',x:'The world has slowed down. It’s only waiting for you.',levels:[
+      {t:'Slower',x:'You see the fist before it knows where it’s going.',buff:{stat:'perception',pct:18,turns:4}},
+      {t:'Around the corner',x:'You see the plan, too. For two rounds one blow in five misses.',does:['read:2']},
+      {t:'It isn’t real',x:'Illusions come off you like wet paper.',does:['cleanse']}]},
+    {t:'You had that from me',art:'uchiha_sharingan_copy',x:'It took them ten years to learn. It took you one look.',levels:[
+      {t:'Not quite',x:'You do what they did last, a bit wrong and a bit weaker.',use:'attack',power:0,does:['echo:55']},
+      {t:'The same',x:'You do it as well as they do. They don’t like watching that.',does:['echo:80'],weak:{stat:'willpower',pct:15,turns:3}},
+      {t:'And first',x:'Your hands are finished before theirs. It was their jutsu, once.',with:['uchiha_sharingan_mimicry'],does:['echo:105','fast']}]},
+    {t:'Look at me',art:'uchiha_binding_gaze',gift:'uchiha_p_eye_endurance',x:'It’s the first thing they teach other villages about you: never look them in the eye.',levels:[
+      {t:'Don’t blink',x:'They look at you, and forget to move.',with:['uchiha_sharingan_hypnosis'],status:{is:'paralysed',chance:.6,turns:2}},
+      {t:'Back to the sender',x:'A spell that’s meant for you turns round in the doorway.',with:['tr_uchiha_sharingan_genjutsu_reversal'],power:270,use:'illusion',does:['cleanse']},
+      {t:'It’s over already',x:'They see themselves winning. They even bow. The kunai goes into their own leg.',power:300,status:{is:'hypnotised',chance:.7,turns:3},does:['turn']}]},
+    {t:'Which of us is the mirror?',art:'tr_uchiha_demonic_illusion_mirror_heaven_and_earth_change',gift:'uchiha_p_blood_resolve',x:'They wanted to trap you in a dream. It’s a nice one. They can keep it.',levels:[
+      {t:'The mirror',x:'They’re sitting in their own illusion. It’s well made, unfortunately.',with:['uchiha_mind_rend'],power:490,status:{is:'confused',chance:.7,turns:3}},
+      {t:'Up is down',x:'They’ve lost the ground, the sky and everything they’d prepared.',power:570,does:['snuff','bare']},
+      {t:'Nobody wakes them',x:'They fight on, very bravely, against themselves.',power:630,status:{is:'hypnotised',chance:.75,turns:3},does:['turn']}]},
+    {t:'You’ve seen how it ends',art:'already_seen',x:'You could tell them. It wouldn’t help.',levels:[
+      {t:'Already seen',x:'Three rounds in which you’re always standing somewhere else.',with:['uchiha_sharingan_foresight','uchiha_sharingan_overdrive'],buff:[{stat:'speed',pct:40,turns:4},{stat:'intelligence',pct:30,turns:4}],does:['read:3']},
+      {t:'And answered',x:'Where their blow should have landed, yours has been waiting.',does:['riposte:3']},
+      {t:'The last page',x:'You go straight to the blow that ends it.',power:970,use:'attack',scale:'genjutsu',does:['mark','sure']}]}]});
+  P('uchiha_fire',{title:'The Lake on Fire',icon:'🔥',clan:'uchiha',text:'There’s a jetty behind the houses where every Uchiha child stands one day and breathes in.',
+    rule:{is:'embers',x:'Whoever’s burning gets hurt 10% more by everything you do.',say:'there’s ash in the air.'},steps:[
+    {t:'It smokes',art:'uchiha_ember_spark',gift:'uchiha_p_fire_affinity',x:'More smoke than fire. Your eyebrows will grow back.',levels:[
+      {t:'A spark',x:'It’s small and it’s hot, and sometimes it catches.',power:16,status:{is:'burning',chance:.25,turns:2}},
+      {t:'Three sparks',x:'One to look at, two to feel.',power:[10,10,10],does:['fast']},
+      {t:'It sticks',x:'What you light stays lit.',power:[13,13,13],status:{is:'burning',chance:.6,turns:3}}]},
+    {t:'The jetty',art:'uchiha_great_fireball',gift:'uchiha_p_clan_discipline',x:'As big as a house, your father said. He didn’t say whose.',levels:[
+      {t:'As big as a house',x:'The fireball that makes you one of them.',power:78},
+      {t:'Like a phoenix',x:'It breaks into birds. There’s a shuriken in every one of them.',with:['uchiha_phoenix_sage_fire'],power:[38,38,38],does:['burst']},
+      {t:'On a line',x:'Wire first, then fire. They can’t get away from either.',with:['uchiha_flame_tether'],power:125,status:{is:'bound',chance:.45,turns:2},does:['burst']}]},
+    {t:'The dragon breathes in',art:'uchiha_dragon_fire',x:'It follows the wire. It follows the wire wherever it goes.',levels:[
+      {t:'Dragon fire',x:'One straight, white line, and the smell of hot iron.',power:235,status:{is:'burning',chance:.5,turns:3}},
+      {t:'It looks round',x:'The dragon has a head now. It turns round for those who jumped aside.',with:['tr_uchiha_fire_release_dragon_flame'],power:310,does:['sure']},
+      {t:'It lies down on your fists',x:'You close your hands and the fire stays there.',with:['uchiha_flame_armament'],power:350,buff:{stat:'taijutsu',pct:22,turns:3},does:['burst']}]},
+    {t:'The horizon',art:'uchiha_great_fire_annihilation',x:'Madara did it with one breath, and it took a whole squad of water users to put it out.',levels:[
+      {t:'A wall of it',x:'You can’t go round it. You can only be somewhere else.',power:530,status:{is:'burning',chance:.7,turns:3}},
+      {t:'It turns',x:'The fire begins to spin and takes everything along that they were hiding behind.',with:['uchiha_blaze_vortex'],power:620,does:['through','snuff']},
+      {t:'Nothing left to burn',x:'What was already burning goes up all at once.',power:700,does:['burst','sure']}]},
+    {t:'What’s left is glass',art:'uchiha_inferno_sovereign',x:'The sand’s still warm the next morning.',levels:[
+      {t:'The sun, close up',x:'A single flame that doesn’t need any air.',power:1060,status:{is:'burning',chance:.9,turns:4}},
+      {t:'It stands in front of you',x:'It burns for you, too: whoever comes close gets burnt.',power:1140,shield:560,does:['riposte:3']},
+      {t:'It knows your name',x:'It goes where you look, through whatever’s standing there.',power:1320,does:['burst','through']}]}]});
+  P('uchiha_fan',{title:'The War Fan',icon:'🪭',clan:'uchiha',text:'Not everybody waits for their eyes. Some have been practising with the big fan behind the shed in the meantime.',
+    rule:{is:'rebound',x:'When something bounces off you, your next blow hits 20% harder.',say:'the big fan’s only waiting for something to throw back.'},steps:[
+    {t:'Six at once',art:'uchiha_shurikenjutsu',gift:'uchiha_p_keen_eyes',x:'Six targets, six shuriken. One target’s behind the rock.',levels:[
+      {t:'Six',x:'They all hit. Nearly all of them.',power:16},
+      {t:'Off each other',x:'Two of them meet in the air and change their minds.',with:['uchiha_kunai_dance'],power:[14,14],does:['sure']},
+      {t:'The one behind the rock',x:'You never saw it. You just heard where it was.',power:[20,20],does:['through']}]},
+    {t:'The hand that catches',art:'uchiha_interceptor_fist',gift:'uchiha_p_pride',x:'You don’t block the blow. You accept it like a parcel.',levels:[
+      {t:'Caught',x:'You’re faster by the length of a hand, and hit back at once.',power:65,buff:{stat:'speed',pct:12,turns:2}},
+      {t:'Not finished',x:'They’re still making seals when it arrives.',power:95,does:['fast']},
+      {t:'Return to sender',x:'For two rounds everybody who hits you gets it back by hand.',power:120,does:['riposte:2']}]},
+    {t:'Behind the fan',art:'uchiha_gunbai_guard',x:'It’s taller than you. That’s rather the point.',levels:[
+      {t:'Behind it',x:'Hardly anything gets past it.',shield:240},
+      {t:'And round once',x:'The guard ends in a blow with six feet of wood.',with:['tr_uchiha_uchiha_gunbai_sweep'],shield:260,power:240},
+      {t:'It throws back',x:'A part of every blow goes home again.',power:270,does:['reflect:35']}]},
+    {t:'The big wind',art:'uchiha_gunbai_flourish',x:'One stroke. Three roofs in the next street need seeing to.',levels:[
+      {t:'One stroke',x:'It hits them and covers you in the same movement.',shield:450,power:470},
+      {t:'Fire in it',x:'You fan the flames into a wall, and stand behind it with dry eyes.',with:['tr_uchiha_uchiha_flame_formation'],shield:610,status:{is:'burning',chance:.7,turns:3}},
+      {t:'Nothing stays up',x:'Everything they’ve put on or up is lying in the pond.',power:550,does:['snuff','reflect:35']}]},
+    {t:'With thanks',art:'uchiha_return',x:'They gave everything. You give everything back.',levels:[
+      {t:'Swallowed',x:'The fan drinks what comes, and half of it goes back.',shield:1040,power:620,does:['reflect:50']},
+      {t:'One more time',x:'You show them their own jutsu, from the front.',use:'wall',does:['echo:100']},
+      {t:'With interest',x:'And then the fan itself arrives.',power:880,does:['reflect:70','mark']}]}]});
+
+  /* ==== without a clan ==== */
+  P('free_gates',{title:'The Eight Gates',icon:'💢',clan:'clanless',text:'No blood, no secret scroll. Five hundred push-ups, and if you don’t manage that, six hundred.',
+    rule:{is:'sweat',x:'Below half your health you’re only just getting started: 12% harder.',say:'a second later, there’s steam coming off the skin.'},steps:[
+    {t:'Weights on your ankles',art:'clanless_basic_stance',x:'You can take them off when somebody important is at stake.',levels:[
+      {t:'Feet apart',x:'You stand properly. That’s more than most people do.',buff:{stat:'taijutsu',pct:14,turns:4}},
+      {t:'Weights off',x:'There’s a hole in the ground where you put them down. And you’re gone.',buff:[{stat:'taijutsu',pct:16,turns:4},{stat:'speed',pct:20,turns:3}]},
+      {t:'One more round',x:'You breathe out, and it hurts less.',does:['cleanse','calm:8']}]},
+    {t:'The leaf spins',art:'tr_clanless_leaf_hurricane',x:'The first kick goes high. You can forget about the first one.',levels:[
+      {t:'High and low',x:'Whoever ducks under the first kick meets the second.',with:['clanless_combination_strike'],power:[50,50]},
+      {t:'Hurricane',x:'You turn so fast that seals get mixed up.',power:[62,62],does:['fast']},
+      {t:'Through the front door',x:'You come in with both feet, and introduce yourself afterwards.',with:['tr_clanless_strong_fist_dynamic_entry'],power:[75,75],does:['first']}]},
+    {t:'The first gate',art:'lib_tai_gate_opening',x:'There’s a lock in your head so that you don’t break. You know where the key is.',levels:[
+      {t:'Opening',x:'You’re stronger than your own body allows. It costs something.',with:['clanless_sweeping_turn'],use:'boost',buff:{stat:'strength',pct:32,turns:4},does:['price:3']},
+      {t:'The lotus',x:'Up with them, round, and down head first. You let go in time. Mostly.',with:['lib_tai_front_lotus'],use:'attack',power:360,buff:{stat:'strength',pct:20,turns:3},does:['price:4']},
+      {t:'Closed again',x:'You’ve learned to shut the gate, too. It costs hardly anything now.',power:390,does:['price:1','bare']}]},
+    {t:'Your skin turns red',art:'lib_tai_gate_life',x:'The third gate. Guy cried with pride when he saw it. He cried on the way there, too.',levels:[
+      {t:'Life',x:'Everything’s red and very clear, and you’re faster than your own shadow.',with:['clanless_heavy_series'],use:'attack',power:580,buff:{stat:'strength',pct:28,turns:4},does:['price:5']},
+      {t:'The lotus, the other way round',x:'They don’t come down until you’ve finished.',with:['lib_tai_reverse_lotus'],power:700,does:['sure']},
+      {t:'I’m not done',x:'You ought to be lying down by now. You haven’t been told.',power:760,does:['endure','price:3']}]},
+    {t:'The seventh gate',art:'lib_tai_daytime_tiger',x:'Blue steam. It isn’t chakra, it’s sweat. You did that yourself.',levels:[
+      {t:'The peacock',x:'So many punches that the air catches fire.',with:['lib_tai_morning_peacock'],power:[280,280,280,280],status:{is:'burning',chance:.7,turns:3},does:['price:8']},
+      {t:'The tiger',x:'One single punch. It roars.',power:1320,does:['through']},
+      {t:'You walk home',x:'On your own two feet. The doctors want to know how.',with:['clanless_unbreaking_form'],power:1410,shield:480,does:['price:3','endure']}]}]});
+  P('free_sword',{title:'One Good Sword',icon:'⚔️',clan:'clanless',text:'It’s got no name and no curse, and there’s no legend about it. There’s only you, and ten thousand cuts at the same post.',
+    rule:{is:'draw',x:'The first blow of a fight hits 50% harder: you draw faster than people think.',say:'the hand’s already on the sword.'},steps:[
+    {t:'Holding it',art:'clanless_sword_guard',x:'For a year you’re only allowed to hold it. It’s a long year.',levels:[
+      {t:'In front of you',x:'A sword between you and them. It’s a start.',shield:28},
+      {t:'It slides off',x:'You don’t stop the blow, you show it the way out.',does:['riposte:2']},
+      {t:'Where it’s going',x:'You look at the shoulder and not at the blade.',shield:45,does:['mark']}]},
+    {t:'Out and back in',art:'clanless_draw_cut',x:'They heard a click. That was it going back in.',levels:[
+      {t:'A click',x:'Drawn, cut, put away.',power:85},
+      {t:'Before the second seal',x:'Seals take time. This doesn’t.',power:105,does:['fast']},
+      {t:'It was the scabbard',x:'They watched your right hand. It was the left one.',power:135,does:['sure']}]},
+    {t:'Two steps',art:'clanless_two_step_slash',x:'One for the distance, one for the truth.',levels:[
+      {t:'Two steps',x:'Two cuts, and one of them doesn’t stop bleeding.',power:[125,125],status:{is:'bleeding',chance:.5,turns:3}},
+      {t:'Without a sound',x:'There was mist, and then there was you.',with:['tr_clanless_silent_killing'],power:[165,165],does:['first']},
+      {t:'The post falls over',x:'Ten thousand cuts at the same spot. The post gives in, and so do shields.',power:[185,185],does:['through']}]},
+    {t:'Under a thin moon',art:'tr_clanless_crescent_moon_dance',x:'Three of you, one sword. Even you aren’t always sure which.',levels:[
+      {t:'The dance',x:'Three shadows jump. The cut comes from the fourth direction.',power:580},
+      {t:'It flows',x:'The guard runs into the cut and the cut into the guard.',with:['clanless_flowing_guard'],power:620,shield:340,does:['riposte:2']},
+      {t:'One of them was you',x:'They’re already hurt and are looking the wrong way.',power:720,does:['end']}]},
+    {t:'There isn’t a better one',art:'clanless_masters_arc',x:'People come from far away to see it. It’s over very quickly.',levels:[
+      {t:'The arc',x:'One movement. Afterwards it’s quiet.',power:1100},
+      {t:'The pause before it',x:'You wait for as long as it takes. That’s the part nobody else can do.',does:['mark','cleanse']},
+      {t:'The name of the sword',x:'It’s got one now. You don’t tell anybody.',power:1320,does:['through','end']}]}]});
+  P('free_medicine',{title:'Steady Hands',icon:'🩹',clan:'clanless',text:'Everybody can break something. Try it the other way round.',
+    rule:{is:'clean',x:'Burns, poison and bleeding on you are over after one round.',say:'every wound’s bandaged before it’s had time to bleed.'},steps:[
+    {t:'Hot water',art:'clanless_field_dressing',x:'And clean cloths, and somebody who sends the relatives out.',levels:[
+      {t:'Tight, but not too tight',x:'A bandage in the middle of a fight.',heal:7},
+      {t:'Clean',x:'You wash it out first. That stings, and helps against nearly everything.',does:['cleanse']},
+      {t:'Drink something',x:'You’ve got a flask with you, and a stern look.',heal:10,does:['calm:10']}]},
+    {t:'As thin as a hair',art:'chakra_scalpel',x:'You practise on fish. The cat follows you everywhere now.',levels:[
+      {t:'A clean cut',x:'It doesn’t leave a mark. It hurts all the same.',power:80},
+      {t:'The right tendon',x:'You know which one the arm hangs on. It hangs lower now.',power:95,weak:{stat:'strength',pct:18,turns:3}},
+      {t:'Where the chakra goes through',x:'You press the tap shut.',power:115,status:{is:'chakra_blocked',chance:.6,turns:3},does:['sure']}]},
+    {t:'Green light',art:'tr_clanless_mystical_palm_field',x:'It hums. Children stop crying when they see it.',levels:[
+      {t:'Laying on hands',x:'Skin closes under your palm.',heal:22},
+      {t:'You feel where it hurts',x:'Your hand finds the place by itself, on you and on them.',with:['clanless_pulse_sense'],heal:24,does:['mark']},
+      {t:'It goes on by itself',x:'You take your hands away and it goes on glowing.',shield:260,does:['cleanse']}]},
+    {t:'Nobody’s left lying here',art:'clanless_squad_recovery',x:'You run where everybody else is running away from.',levels:[
+      {t:'Under fire',x:'You heal, and you do it behind something solid.',heal:28,shield:280},
+      {t:'Get up',x:'You say it in a voice that legs obey.',buff:{stat:'strength',pct:25,turns:4},does:['cleanse']},
+      {t:'Not like this',x:'Once a fight, somebody who should have fallen stays on their feet.',heal:32,does:['endure','calm:15']}]},
+    {t:'You said it aloud',art:'nobody_dies',x:'Now you’ve got to keep it.',levels:[
+      {t:'Nobody dies today',x:'It isn’t a jutsu so much as a decision.',heal:42,does:['endure','cleanse']},
+      {t:'The other hand',x:'One hand heals. The other one knows exactly where everything is.',power:750,scale:'taijutsu',use:'heal'},
+      {t:'Not you, either',x:'You stop them as well. They’ll thank you for it one day.',power:840,shield:720,status:{is:'paralysed',chance:.8,turns:2}}]}]});
+  /* who can show it to you */
+  function teach(who,t){who.forEach(function(p){var K=TC_KNOW['char_'+p]=TC_KNOW['char_'+p]||[],x=ENGINE.tech(t);if(CHAR['char_'+p]&&K.indexOf(x)<0)K.push(x);});}
+  teach(['tsunade_senju','sakura_haruno','kabuto_yakushi','rin_nohara'],'tr_clanless_mystical_palm_field');teach(['tsunade_senju','sakura_haruno'],'nobody_dies');teach(['tsunade_senju','sakura_haruno','rin_nohara'],'clanless_squad_recovery');
+  teach(['might_guy','rock_lee'],'lib_tai_gate_opening');teach(['sakumo_hatake','killer_b','mangetsu_hozuki','kakashi_hatake'],'clanless_two_step_slash');teach(['sakumo_hatake','killer_b','mangetsu_hozuki'],'tr_clanless_crescent_moon_dance');teach(['sakumo_hatake','killer_b'],'clanless_masters_arc');
+  teach(['shikaku_nara'],'nara_shadow_neck_bind');teach(['shikaku_nara'],'nara_strategic_mind');teach(['shikaku_nara'],'nara_forest_recovery');teach(['fugaku_uchiha','shisui_uchiha'],'uchiha_binding_gaze');teach(['madara_uchiha'],'uchiha_return');teach(['izuna_uchiha','fugaku_uchiha','kagami_uchiha'],'uchiha_gunbai_guard');
+})();
+
 /* ---------- warroad.js: the war missions that lead to the battle of the year ----------
    Inlined after crisis-front.js (WARROAD placeholder).
    - Each war year at your own front your commander has three missions for you: find out, stop it, the last night. Then comes the battle (crisis-front.js).
@@ -49320,7 +49790,7 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){SLERR(e,'game');S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();if(hurt&&raw0&&typeof backupRescue==='function')backupRescue(raw0);}
 }
-window.ShinobiLife={learnways:LW,quests:window._QUESTS_API,questBridge:window.QBRIDGE,characterProfile:function(st){return window._characterProfile?window._characterProfile(st):null;},npcReaction:function(t,st){return window._npcReaction?window._npcReaction(t,st):null;},portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={learnways:LW,paths:PATHS,quests:window._QUESTS_API,questBridge:window.QBRIDGE,characterProfile:function(st){return window._characterProfile?window._characterProfile(st):null;},npcReaction:function(t,st){return window._npcReaction?window._npcReaction(t,st):null;},portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

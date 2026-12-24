@@ -1,3 +1,12 @@
+## v0.5.224 — Three ways up the tree
+- ⛰️ Nara, Uchiha and people without a clan have three paths in the tree, each with five big steps. The first two steps are for everybody. From the third on you walk one path, later a second one. The third stays shut for this life.
+- 🌀 Every step has three levels that change what the jutsu does. Shadow Imitation holds somebody, then can't be dodged, then makes them hit themselves. Fights, practice and years take you up.
+- 🥋 Each path brings a rule of its own to your fights from the third step on.
+- ✦ Without a clan you master levels faster and can make one single jutsu completely yours.
+- 👂 Enemies from these clans fight with the same levels. Strong enemies have heard of your path and come prepared.
+- 🆕 Five new jutsu: The Old Stag, Sharingan: Already Seen, Uchiha Reflection, Chakra Scalpel, Nobody Dies Today.
+- 📱 On a phone the tree gets a third more room.
+
 ## v0.5.223 — How we got here
 - 📖 Every quarrel between villages has a history you can open: what happened, what proof there is and where it came from, who stepped in, how it ended. Old quarrels can be opened, too.
 - 🔎 Proof says what it shows, different for every kind of quarrel and for whoever did it.
