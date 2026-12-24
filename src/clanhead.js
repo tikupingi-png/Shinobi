@@ -501,7 +501,7 @@ function khCoupTechsFor(foe,rk){
 function khCoupBuildEnemy(foe,stage,lvMod){
   lvMod=lvMod||0;
   var rk=stage===3?'S':(foe.tier==='S'?'S':'A');
-  var baseLv=stage===1?Math.max(S.level-5,45):stage===2?Math.max(S.level-2,52):Math.max(S.level+1,62);
+  var baseLv=stage===1?clamp(S.level-14,45,62):stage===2?clamp(S.level-6,52,78):clamp(S.level-4,62,80); // they are strong, but they don't grow with you for ever
   var lv=Math.max(20,baseLv+lvMod);
   var baseStat=stage===1?TIER_STAT.A:stage===2?TIER_STAT.A+5:TIER_STAT.S;
   var c=foe.cid&&CHAR[foe.cid]?CHAR[foe.cid]:null;

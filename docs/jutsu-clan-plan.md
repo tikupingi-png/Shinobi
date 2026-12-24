@@ -17,3 +17,17 @@ Decided with the owner in an interview of twelve questions (after v0.5.211).
 ## The order
 1. The system for everybody: learning, tree, fight screen, counters.
 2. Then clan by clan, each in its own release: Uchiha, Senju and Uzumaki, Hyūga. The other clans follow; until then they use the new screen with their existing techniques sorted into paths.
+
+## More decisions (after looking at Zenkai RP)
+
+- Every clan fights by its own rules. Nara: the shadow creeps closer every round. Puppet users: the puppet fights for you. Hyūga: you close the chakra points one by one.
+- Jutsu grow in levels that change what they do. Nara: one enemy stands still, then several, then you move them. You master one level before the next.
+- Stealing goes both ways: you can steal a clan's art, others can hunt you for yours. You have to know the secret, you start at the first level, S-rank can't be stolen, and the clan never forgives.
+- S-rank jutsu are few and chosen: about one as a jōnin, three as Kage or legend. Each is a big story.
+- Clanless people have arts of their own: Eight Gates, the sword, medicine.
+- The clans of the anime come first, our own inventions later, with our own names and stories.
+- No full-screen eye animations. They were built, shown and turned down.
+
+## Villages, summits, wars
+
+Wanted: conflicts between villages that feel real, Kage summits, better wars. Still to be worked out with the owner of the game.

@@ -1,3 +1,6 @@
+## v0.5.216 — A fairer coup
+- 🏯 The people who stand in your way in a coup against the Kage no longer grow stronger with you for ever. Being much stronger than them pays off now.
+
 ## v0.5.215 — Bug fixes
 - 👁️ The Mangekyō is rare again. Only losing somebody close to you can open it, or a scene that is about it. A lost mission or a dead giant centipede doesn't do it any more.
 - 🔥 In an all-out battle it takes a fallen comrade who was close to you, and even then it isn't certain.
