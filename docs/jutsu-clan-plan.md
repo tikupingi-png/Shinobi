@@ -54,3 +54,12 @@ Why: three trainings a year pay for stats, mastery, practice, teaching and child
 - **Talent:** chosen at the start, like the clan. One or two things you learn faster.
 - **Feel:** mostly one tap with a clear result, now and then a small scene or a breakthrough.
 - **Balance:** faster all the way, a whole life long; strong enemies get a bit harder with it.
+
+## What the dead leave behind: notes (interview, 24 December)
+
+Why: when somebody died, everything they could have taught was lost, even for their own children (Minato and the Flying Thunder God, Kushina and the chains).
+
+- **Who finds them:** the family (children, siblings, their heirs), close friends and pupils, trusted ninja of the village (jōnin and up, the locked archive, with the Hokage's permission), and thieves: notes can be stolen, sold and fought over, yours too.
+- **How:** a moment of its own when you're ready (a box from Kakashi, a seal only your blood opens). After that the notes stay in your tree.
+- **Bloodlines:** the notes help to awaken the power, if you've got the blood, and teach the strong jutsu afterwards.
+- **Learning from them:** slower than from a living teacher, but possible: a few tries over one to three years. People who knew the dead can help with a page.
