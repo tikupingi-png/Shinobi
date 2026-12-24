@@ -1,6 +1,6 @@
 /* ---------- paths.js: a clan has three paths, a path has five big steps, a step has three levels ----------
    A path is data: ENGINE.define('path', …) with `levels` in its steps (docs/engine.md, "path"; the texts are in paths-data.js).
-   A step is one jutsu. Its levels change what it does. One level is mastered before the next, and the next step wants level 2 of the one before.
+   A step is one jutsu. Its levels change what it does. Levels make a jutsu stronger and never lock the next step: for that you only have to know the one before.
    The first two steps of every path are for everybody. From the third on you walk a path: one, and later a second one. The third stays shut for this life.
    Older jutsu that belong to a step ("with") are not lost: you have them as soon as you reach that level, and in a fight the step is one button.
    A clan without such paths keeps its tree as it is.
@@ -68,9 +68,9 @@ var PATHS=(function(){
   function why(n){if(n&&(n.pf||n.pfo&&hidden(n))&&FOLD[(n.technique_ids||[])[0]])return partOf(n);var s=own(n);if(!s)return null;var q=s.i&&s.path.steps[s.i-1];
     if(q&&!has(q))return 'First: '+(node(q)||{}).name;
     if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
-    if(q&&level(q)<2)return 'First master '+short(q)+' (level 2, '+Math.floor(pts(q))+' of '+NEED[1]+')';
     if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
   function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
+  var _mn=mtNeed;mtNeed=function(n){return n&&S&&own(n)?1:_mn.apply(this,arguments);}; // a step of your own path asks for the step before it, not for a mastery
   var _nb=nodeBlock;nodeBlock=function(n){
     if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
     var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};

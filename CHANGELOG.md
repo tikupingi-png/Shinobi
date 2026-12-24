@@ -1,3 +1,11 @@
+## v0.5.227 — Five people, five stories
+- 🏮 Naruto: The Boy Who Counts Lanterns (Konoha, 67–75).
+- 🌙 Gaara: Ten Steps from Gaara (Suna, 69–79).
+- 🐟 Haku and Zabuza: The Boy Who Wanted to Be Useful (Kiri, 67–75). At the bridge both can live, only one, or neither.
+- 🪺 Madara: One Falcon, Two Nests (Warring States).
+- 📔 Jiraiya: Page One Is Always Bad (Konoha, 44–90). You can save him, or write the last page.
+- 🔓 The three paths of Nara, Uchiha and people without a clan: a step only asks for the one before it. No more "level 2 first" and no more mastery. Levels only make a jutsu stronger.
+
 ## v0.5.226 — Five hats, one table
 - 🪑 The five Kage meet when a real quarrel has come to a closed border or an ultimatum. As Kage you can call the summit yourself from the villages page.
 - 🗣️ Nobody rolls dice at the table. Every Kage wants something, has something they'll never sign, and remembers you. You see on their faces what your words do.

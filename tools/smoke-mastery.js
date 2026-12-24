@@ -9,7 +9,9 @@ function ctx0(store){const els={};const ctx={console,Math,JSON,Date,setTimeout,c
 const ctx=ctx0({}),G=ctx.ShinobiLife,M=G.mt;
 G.newLife({name:'T',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:60});let S=G.state();
 for(let i=0;i<13;i++)G.ageUp();
-const nodes=G.clanNodes(S.clan).filter(n=>G.nodeVisible(n)&&n.type==='technique');
+const every=G.clanNodes(S.clan).filter(n=>G.nodeVisible(n)&&n.type==='technique');const steps=every.filter(n=>G.paths.own(n)&&n.rank!=='D'&&n.rank!=='C');Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=1);steps.forEach(n=>{if(/mastery/.test(G.nodeBlock(n)||''))fail('a step of your own path asks for a mastery: '+n.name);});
+// everything that isn't a step of a path still wants its mastery
+const nodes=every.concat(G.openNodes||[]).filter(n=>!G.paths.own(n));
 Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=5);const B=nodes.find(n=>{if(n.rank!=='B')return false;const sv=Object.assign({},S.learned);(n.requires||[]).forEach(r=>S.learned[r]=1);const q=G.paths.own(n);if(q){S.pa={m:[q.path.id],p:{}};q.path.steps.slice(0,q.i).forEach(x=>{S.learned[x.node]=1;S.pa.p[x.t]=18;});}if(!G.nodeBlock(n))return true;S.learned=sv;return false;});
 if(!B)fail('no plain B node to test');
 const k=M.track(B);S.mast[k].lv=1;S.mast[k].xp=0;S.level=99;S.stats.chakra_reserve=100;

@@ -42,3 +42,15 @@ Wanted: conflicts between villages that feel real, Kage summits, better wars. St
 **Done in 0.5.224:** paths with levels for Nara, Uchiha and people without a clan (`src/paths.js`, `src/paths-data.js`, format in `docs/engine.md`). The other clans keep their tree until their own update.
 
 **Done in 0.5.225:** inventing your own jutsu over several years (`src/invent.js`, `src/invent-scenes.js`). Still open: clan powers as material, with the clan updates.
+
+## Training: the new system (interview, 24 December)
+
+Why: three trainings a year pay for stats, mastery, practice, teaching and children, and the new tree asked for level 2 before every next step.
+
+- **Unlocking:** a step only wants the one before it. Levels make a jutsu stronger, they never lock anything. Done for the three paths in 0.5.227; the same has to happen in the old trees of the other clans and with the mastery stars (M2, M3, M5).
+- **A plan for the year** instead of three points: you pick what you're working on (a path, a jutsu, your body, chakra, a nature). It grows by itself all year. One focus as a child, two as genin, three from jōnin on. A few extra sessions stay for special things (teaching, your children).
+- **What makes it faster:** training trips, real fights (hard fights and bosses most of all), and talent.
+- **Trips:** short ones (a few months) often; one or two long journeys (1 to 3 years with a master) in a life, with scenes on the road and big gains, while life at home goes on without you.
+- **Talent:** chosen at the start, like the clan. One or two things you learn faster.
+- **Feel:** mostly one tap with a clear result, now and then a small scene or a breakthrough.
+- **Balance:** faster all the way, a whole life long; strong enemies get a bit harder with it.

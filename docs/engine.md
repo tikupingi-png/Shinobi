@@ -277,7 +277,7 @@ ENGINE.define('path', 'kites', {title: 'The Way of the Kite', icon: '🪁', clan
   {t: 'In the storm', x: 'You hear where it is quiet.', learn: ['lee'], need: 'kg.wind_ear&rank.chunin'}]});
 ```
 
-**A path in the tree of a clan** (`src/paths.js`) has a clan, exactly five steps of the ranks D, C, B, A, S, and three `levels` in every step. Three of them make a clan's tree; a clan without any keeps the tree it has. The first two steps are for everybody, from the third on you walk one path, after four steps a second one, and never a third. The first level is what you can do on the day you learn it; level 2 needs 6 points and level 3 needs 18 (a use in a fight gives 1, up to 3 per fight; practice gives 3; a year gives 1, on your own path 2). The next step wants level 2 of the one before.
+**A path in the tree of a clan** (`src/paths.js`) has a clan, exactly five steps of the ranks D, C, B, A, S, and three `levels` in every step. Three of them make a clan's tree; a clan without any keeps the tree it has. The first two steps are for everybody, from the third on you walk one path, after four steps a second one, and never a third. The first level is what you can do on the day you learn it; level 2 needs 6 points and level 3 needs 18 (a use in a fight gives 1, up to 3 per fight; practice gives 3; a year gives 1, on your own path 2). Levels never lock the next step: it only wants the one before, and no mastery.
 
 ```js
 ENGINE.pack('the long string', {

@@ -8527,7 +8527,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.226';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.227';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -47933,6 +47933,987 @@ In his version there were seven Kage, a dragon, and the treaty was written in bl
 > Pay for his tea => As long as they tell stories about the table, nobody’s telling any about the border. -> end ; happy+4 ; heal+3 ; ryo-50 ; log:You paid for the tea of a man who made the summit bigger than it was.`}]}}
 });
 
+/* Stories of people from the series, first batch (docs/character-quests-plan.md): Naruto and Gaara.
+   Each of them is built on something of its own. Naruto: a festival that he takes for his birthday party, and a name in a school book.
+   Gaara: always the same roof, and how many steps away from him you sit. */
+ENGINE.define('story','naruto_lanterns',{title:'The Boy Who Counts Lanterns',icon:'🏮',when:'village.konoha&dead.minato_namikaze&!kin.naruto_uzumaki&!host.kurama',gap:1,w:{N:'naruto_uzumaki'},chapters:[
+{id:'river',t:'Ninety-Two Lanterns',i:'🏮',a:[6,75],yr:[67,71],pr:30,p:'The Naka bridge, in October',d:'Once a year Konoha puts lanterns on the river, and everybody’s quiet. Except for one boy.',asks:99,b:`
+# bridge @N
+On this evening the whole village puts lanterns on the water, one for everybody who died in the night of the fox. Nobody talks much. It’s the kind of quiet you get in a house where somebody’s finally fallen asleep.
+“EIGHTY-NINE! NINETY!”
+There’s a boy hanging over the railing of the bridge, so far that only his feet are still on this side. Yellow hair, a jumper with a hole in it. People are walking round him as if he were a puddle.
+“Ninety-two!” He’s noticed that you’ve stopped. That seems to surprise him more than the lanterns. “That’s more than last year! They do it every time, you know. Because it’s my birthday!”
+[a18:You know who he is. Everybody of your age does, and there’s a law against saying it out loud.|You know him from a distance. When he comes down the street, some hand always pulls you over to the other side.]
+> “Happy birthday.” => His mouth stays open. No sound comes out, and with him that must be rare. -> wish ; rel:naruto_uzumaki+8 ; keep:wished
+> “Those aren’t for you. They’re for the dead.” => You say it quietly. It still lands like a slap. -> truth ; keep:toldhim
+> “Who told you that they’re for your birthday?” => “Nobody,” he says. “But it’s the same day. It’s ALWAYS the same day. So who else would it be?” -> logic
+> Look at the water, and walk on => Behind you he starts again from the beginning. One. Two. He’s counting more quietly now. -> end ; trauma+2 ; keep:walkedon ; log:On the evening of the lanterns you walked past a boy who was counting them.
+# logic @N
+He’s got it all worked out. There’s no cake, because so many people couldn’t agree on one. Nobody says anything, because it’s supposed to be a surprise. And nobody looks at him, because otherwise they’d give it away.
+“They’re really bad at secrets, though,” he says. “I found out when I was four.”
+> Let him keep it. “Then happy birthday.” => You can see him putting the words away somewhere safe. -> wish ; rel:naruto_uzumaki+8 ; keep:wished
+> Tell him the truth, sitting down => You sit down on the boards first, so that you’re the same height. -> truth ; keep:toldhim ; rel:naruto_uzumaki+2
+# truth @N
+You tell him about the night. Not all of it. A big fox, a lot of people who stood in its way, and that there’s a lantern for every one of them.
+He looks at the river for a long time. You wait for him to shout. He seems to be waiting for that himself.
+“All of them?” he says. “On MY birthday?” And then, in a very small voice: “Did somebody do that on purpose?”
+> “No. It’s only a day. It got two things at once.” => “Stupid day,” he says, and wipes his nose on his sleeve. But he comes half a step closer. -> shop ; rel:naruto_uzumaki+6
+> “Nobody knows. But it wasn’t you.” => [a18:You hear yourself say it, and you notice that you’re the first one who ever has.|He looks at you as if you’d answered a question he hasn’t asked anybody yet.] -> shop ; rel:naruto_uzumaki+8 ; keep:notyou
+# wish @N
+“So what do I say now?” he asks. “When somebody says that. What do you have to say?”
+He means it. He’s about [year.67.68:five or six|seven or eight], and this is a word he’s never needed.
+> “You say thank you. And then you get a present.” => “A PRESENT?” Three people turn round, see who it is, and turn back. -> shop ; rel:naruto_uzumaki+4
+> “You say thank you. That’s all.” => “Thank you,” he says very carefully, as if it could break. Then he says it again, because it was fun. -> shop ; rel:naruto_uzumaki+3
+# shop @N
+He wants to put one in the water, too. The woman with the lanterns sees him coming, and her hand goes over the box.
+“Sold out,” she says. There are eleven left. You can count them from here.
+> Buy one yourself, and hand it to him in front of her => She takes your money. She doesn’t look at either of you. The boy holds the lantern with both hands, as if it were full to the brim. -> whom ; ryo-40 ; rel:naruto_uzumaki+6
+> “There are eleven. I can count, and so can he.” => It goes very quiet round the stall. [a18:“You of all people ought to know,” the woman says. “I do,” you say. “Eleven.”|“Your parents should have a word with you,” says the woman.] In the end she pushes one over the table with one finger. -> whom ; rel:naruto_uzumaki+8 ; rep-1 ; keep:spokeup
+> Build one with him, out of what’s lying about => A noodle box, a chopstick, and the end of a candle. It’s crooked, it says “Extra Pork” on the side, and he thinks it’s the best one on the whole river. -> whom ; rel:naruto_uzumaki+9 ; keep:noodlebox ; happy+3
+# whom @N
+[noodlebox:He kneels down by the water. “Extra Pork” is ready to sail.|He kneels down by the water with his lantern, and then he doesn’t let go of it.]
+“You’re supposed to say who it’s for,” he says. “Everybody’s got somebody. I heard them.” He thinks. It’s hard work, you can see that. “I don’t know who mine were. But I must have had some. Right? You can’t come from nobody.”
+> “No. Nobody comes from nobody.” => “Then it’s for them,” he decides. “Whoever they are. HEY! THIS ONE’S FROM ME!” It goes under the bridge, comes out again on the other side, and doesn’t sink. He runs along with it as far as the bank goes. -> home ; rel:naruto_uzumaki+6 ; keep:forthem
+> ?a18| You knew their faces. You can’t say so. => “They’d be glad about it,” you say. He turns round so fast that he nearly falls in. “How do you know that?” You don’t know what to say, and he sees it. He sees far more than people think. -> law ; keep:nearly
+> “Then say it’s for you.” => “For me? I’m not dead!” “No,” you say. “That’s the good thing about it.” He laughs until he’s got the hiccups, and the lantern goes off in zigzags. -> home ; rel:naruto_uzumaki+5
+# law @N
+“Everybody does that,” he says. “They start something, and then they look like you just did. Why does everybody look at me like that? What did I DO?”
+There’s a law. The Third made it so that this boy could have a normal childhood. You think about how well that’s worked out.
+> “There’s something that I’m not allowed to tell you. It isn’t your fault.” => He nods slowly. It isn’t an answer. But it’s the first time that anybody has told him there is one. -> home ; keep:notallowed ; rel:naruto_uzumaki+7
+> “I don’t know what you mean.” => “Okay,” he says. It’s a very short word, and you’ll remember it for years. -> home ; keep:lied ; trauma+2
+> “You did nothing. They’re afraid, and they’ve picked the wrong one.” => He thinks about that all the way over the bridge. “Then I’ll just have to get so good that they stop,” he says. -> home ; rel:naruto_uzumaki+9 ; keep:notallowed
+# home @N
+You walk along with him for a bit. He lives alone, on the top floor, and he tells you that as if it were an advantage. “I can go to bed whenever I want! I can have noodles for BREAKFAST!”
+At the door he stops with the key in his hand.
+“So, next year,” he says to the key. “It’s on the same day again. In case you forget.”
+> “I won’t forget.” => He slams the door because he’s so happy, and you hear him say sorry to it. -> end ; keep:promised ; rel:naruto_uzumaki+6 ; happy+4 ; tell:naruto_uzumaki={S} wished me a happy birthday, on the bridge. ; log:You met a boy who thought that the lanterns for the dead were for his birthday.
+> Give him something out of your pocket: a little purse shaped like a frog => “It’s empty,” you say. “You’ve got to feed it yourself.” He looks into its mouth. He gives it a name on the spot. You can’t remember afterwards whether he said goodbye. -> end ; keep:frog ; rel:naruto_uzumaki+8 ; tell:naruto_uzumaki={S} gave me Gama. He was very thin then. ; log:A boy got his first birthday present from you: a purse shaped like a frog.
+> “Good night, Naruto.” => It’s only a name. But he stands there in the door until you’re round the corner, and probably a bit longer. -> end ; rel:naruto_uzumaki+4 ; tell:naruto_uzumaki={S} knew my name and said it in a normal voice. ; log:You took a boy home who had been counting lanterns.`},
+
+{id:'paint',t:'Eleven Minutes',i:'🪣',a:[7,78],yr:[69,73],pr:26,p:'Konoha, half past four in the morning',d:'Somebody’s on the roofs with a rope and four buckets of paint. He isn’t quiet about it.',b:`
+# roof @N
+Something orange falls past your window. Then a rope. Then a voice says “ow” three times.
+On the roof next door sits Naruto with paint in his hair. He’s [walkedon:the one from the bridge, the one you walked past. He doesn’t seem to remember. You do.|grown. The jumper’s still the same one, only the hole’s got company.] Next to him are four full buckets, and a notebook.
+“You didn’t see anything,” he says. Then he sees who you are[promised:, and his face goes on like a lamp|frog:, and he holds up the frog purse. It’s got fat|]. “Or did you? Do you want to?”
+> “What’s in the notebook?” => He hides it. Then he gives it to you anyway. He’s been waiting for a long time for somebody to ask. -> book
+> “What are the buckets for?” => He points with his whole arm at the mountain with the Hokages on it. “They’ve been looking so SERIOUS,” he says. -> book
+> [a18:“Down. Now.”|“You’ll get into so much trouble.”] => “I know!” he says happily, and it takes you a moment to see that this is the plan. -> book ; rel:naruto_uzumaki-1
+# book @N
+It’s a list. Every prank’s got a line, and behind it there’s a number.
+‘Chalk dust over the door: 2 minutes. Bucket: 3. Fishmonger’s sign: 7. Swapped all the shoes at the bath house: ELEVEN!!!’
+“Is that how long it took?” you ask.
+“That’s how long they shouted at me,” says Naruto. “Eleven’s the record. The man knew my whole name.”
+> Say nothing for a moment => He takes the book back. “It’s not sad,” he says, although you haven’t said that. “It’s a RECORD.” -> plan ; keep:sawbook ; rel:naruto_uzumaki+4
+> “And how long do people talk to you when you haven’t done anything?” => He turns the page over. The back’s empty. He’s never thought of making a list for that. -> plan ; keep:sawbook ; rel:naruto_uzumaki+6
+> “I can beat eleven.” => “What? How?” “By not shouting.” You start to talk to him about this and that, the paint, the rope, the weather. After a while he looks at the clock on the tower, and then he looks at you. It’s been fourteen. He writes it down with his tongue between his teeth. -> plan ; keep:fourteen ; rel:naruto_uzumaki+10 ; happy+4
+# plan @N
+The sky’s getting grey. The rope is much too short, one of the knots is a bow, and at the other end of it he’s planning to hang over a drop of forty metres.
+“So,” he says. “You could hold it.”
+> Tie a proper knot, and hold the rope => “One word about this to anybody,” you say. “And I’ll deny it, too,” he says, delighted, as if you’d given him a present. -> rock ; keep:accomplice ; rel:naruto_uzumaki+8
+> “Not the faces. I’ve got something better.” => You talk him out of the mountain, and into something else. -> better ; keep:better
+> Take the buckets away from him => He fights for them like a badger. There’s paint on you, there’s paint on the roof, there’s paint on a cat. -> caught ; keep:tookbuckets ; rel:naruto_uzumaki-3
+# better @N
+Two streets on lives the old man who repairs umbrellas. His fence has been grey since his wife died, and he’s told the whole street that he doesn’t have the time.
+“That’s not a prank,” says Naruto.
+“He’ll come out in the morning,” you say, “and he won’t know who it was. All day long he’ll be asking people. He’ll never find out. It’ll drive him mad.”
+You can watch it getting through to him.
+> Paint the fence with him, before the sun comes up => It’s orange. It was the only colour that was left. The old man comes out at seven, stands in front of it for a very long time, and goes in to fetch a chair. Behind the wall Naruto’s got both hands over his mouth. “He’s not shouting,” he whispers. “Why isn’t he shouting?” -> caught ; rel:naruto_uzumaki+10 ; happy+6 ; keep:fence
+> Only show him the house. He should do it alone. => You hear him talking to the fence for an hour. When you pass by later, there’s an old man on a chair in front of it, eating an orange. He looks as if he’d just been told a joke. -> caught ; rel:naruto_uzumaki+6 ; keep:fence
+# rock @N
+He’s hanging in front of the Second’s nose, singing. From up here you can see the whole village waking up: a lamp, a chimney, a dog. Then the first shout.
+“THEY’VE SEEN IT!” he yells up to you. He sounds as if it were good news. Down there more and more people are coming together, and all of them are looking up at him. All of them.
+Two chūnin are coming over the roofs.
+> Haul him up, and run => He weighs next to nothing. The buckets weigh more. -> ran / caught ; test:speed|28
+> “Jump! I’ve got the other end!” => You have, too. For about two seconds. -> ran / caught ; test:strength|30
+> Stay where you are, and take half of the blame => “We did it,” you say. We. He looks at you from the side as if you’d said something in a foreign language. -> caught ; keep:halfblame ; rel:naruto_uzumaki+12 ; rep-3
+# ran @N
+Four roofs, one laundry line, one very surprised lady in a bath. Then you’re both lying behind a chimney, and neither of you can breathe because you’re laughing so much.
+“We could’ve got away,” Naruto says after a while. He looks back at the mountain, where the crowd’s already going home. The laughing’s got stuck somewhere. “I never do, normally.”
+“Why not? You’re fast.”
+“If I get away,” he says, “it’s only zero minutes.”
+> “Then come along, we’ll go back. I’ll come with you.” => You go and get shouted at together. It’s half an hour. The Third himself comes, and behind his pipe he’s doing something with his mouth that he shouldn’t be doing. Naruto forgets to look at the clock. -> caught ; keep:halfblame ; rel:naruto_uzumaki+9
+> “You can come by without having done anything, you know.” => “Just like that?” he asks. “Just like that,” you say. He writes it down in the notebook, so that he’s got it in writing. -> caught ; keep:justcome ; rel:naruto_uzumaki+9
+# caught
+[tookbuckets:The noise has woken up the whole street, and with it|fence:On the way home you both walk straight into|In the end he’s standing in front of the mountain with a brush and a sponge, and on the ladder below him sits] a young teacher from the Academy with a scar across his nose. Iruka. He looks like somebody who’s been running since five.
+[fence:“I’ve seen the fence,” he says to Naruto. That’s all he says. Then he has to look the other way.|“Every nose,” he says to Naruto. “Into the corners.” It doesn’t sound as angry as he’d like it to.]
+Later he’s standing next to you, a bit apart. “He’s in my class,” he says. “I lost my parents in that night, you know. In my first year with him I couldn’t even look at him.” He looks at him. “And then I saw that he’d noticed.”
+> “What did you do then?” => “Nothing clever,” says Iruka. “I shouted at him. And then I bought him noodles.” Down there Naruto’s begun to sing again. “It turned out that he’s mostly hungry.” -> end ; rel:iruka_umino+10 ; keep:iruka ; xp+20 ; log:Naruto painted, somebody shouted, and Iruka told you why he stays.
+> “He keeps a list of how long you all shout at him.” => Iruka doesn’t say anything for a long time. Next week, you hear, he keeps Naruto in after class and does his sums with him. It takes two hours. Nobody shouts. -> end ; rel:iruka_umino+12 ; keep:iruka ; rel:naruto_uzumaki+4 ; log:You told Iruka about a notebook with minutes in it.
+> “He’ll never sit still. You should give up on him.” => “Yes,” says Iruka, “that’s what they said about me, too.” He says it politely. He doesn’t say anything else to you that day. -> end ; rel:iruka_umino-6 ; keep:doubted ; log:Iruka didn’t give up on Naruto, although you told him to.`},
+
+{id:'chair',t:'The Empty Chair',i:'🪑',a:[8,80],yr:[71,74],pr:28,p:'The Academy, on parents’ day',d:'There’s a chair at the back for every family. One of them is always free.',b:`
+# room @N
+Once a year the parents come and sit at the back of the classroom on chairs which are much too small for them. [student:Yours have come, or they’ve sent somebody, and you’re trying to look clever from behind.|You’re here because somebody asked you to come, and you’ve said yes before you thought about it.]
+In the third row sits Naruto, very straight. The chair behind him is the only one that’s empty.
+Then the door opens, and in comes a very old man with a stick. He’s got a white beard, a hat, and three thin lines on each cheek. He sits down on the empty chair, and it’s only now that you notice that there’s nobody in the third row any more.
+> Look at the old man’s shoes => They’re sandals, size small, and there’s orange paint on them. -> grandpa ; keep:sawgrandpa
+> Sit down next to him => “Good day,” croaks the old man. “I’m the grandfather. Of Naruto. He’s the best in the class.” -> grandpa ; rel:naruto_uzumaki+3
+> ?!a18| Put up your hand and tell => Everybody turns round. There’s a small bang, some smoke, and Naruto’s sitting on the big chair with his feet not reaching the floor. Everybody laughs. He laughs, too, the loudest of all. It’s the worst laugh you’ve ever heard. -> outside ; keep:told ; rel:naruto_uzumaki-8 ; trauma+2
+# grandpa @N
+Iruka’s seen it, of course. You can see that he has, because for a moment he forgets what he’s been writing on the board. Then he turns round and says in a perfectly normal voice: “Good day, sir. We’re glad that you could come.”
+The old man sits up a little. “I’ve had a long journey,” he says.
+A woman in the row in front of you whispers something to her husband. It isn’t a nice word, and it’s loud enough.
+> “My compliments, sir. You must be proud of the boy.” => The old man’s eyes get very shiny. “Yes,” he says. “He’s... he does his best. Nobody ever sees that, but I have.” -> clone ; rel:naruto_uzumaki+10 ; keep:proud
+> Lean forward, and say to the woman: “That’s his grandfather you’re talking about.” => She goes red up to her ears. The old man looks straight ahead, but his stick has stopped shaking. -> clone ; rel:naruto_uzumaki+9 ; rep-1 ; keep:spokeup
+> Whisper: “You’ve forgotten the whiskers.” => A small, terrified silence. “Runs in the family,” the old man whispers back. -> clone ; rel:naruto_uzumaki+7 ; happy+3
+# clone @N
+Then everybody has to come to the front and show something: a clone of themselves, the easiest thing there is.
+The old man’s suddenly in a great hurry to get to the toilet. A minute later Naruto comes in, out of breath. He puts his hands together, there’s smoke, and next to him on the floor lies something that looks like him after three weeks of flu.
+It’s quiet. Then somebody giggles.
+> Clap => You’re the only one. It sounds terribly loud. Naruto looks for whoever it is, and finds you. -> outside ; rel:naruto_uzumaki+8 ; keep:clapped
+> Watch his hands => It isn’t his hands. The seals are right. It’s that he puts in ten times too much, like somebody who’s watering a flower with a river. -> outside / outside ; test:perception|32 ; keep:toomuch
+> Look out of the window until it’s over => It’s over very slowly. -> outside
+# outside @N
+Afterwards the yard’s full of families. There’s a swing under the tree, and on it sits somebody who’s pretending that he’s only tying his shoe.
+[told:He doesn’t look up. “Now you can laugh again,” he says.|“He had to leave early,” Naruto says when you come. “My grandpa. Important business.”]
+> [told:“I’m sorry. That was mean of me.”|“He’s welcome to come again next year.”] => [told:He kicks a stone. It takes a long time until it’s stopped rolling. “Okay,” he says then. He’s not good at staying angry. It’s one of the most unfair things about him.|He grins at the ground. “He’ll think about it.”] -> noodles ; rel:naruto_uzumaki+7
+> Push the swing => He says that he’s much too old for that. He says it on the way up, and on the way down, and on the way up again. -> noodles ; rel:naruto_uzumaki+6 ; happy+2
+# noodles @N
+You end up at Ichiraku’s. He eats four bowls, and between the third and the fourth he tells you that he’s going to be Hokage.
+“Everybody laughs when I say that,” he says. “But think about it! It’s your JOB to look at the Hokage. They can’t walk round him.”
+[clapped:He looks into his bowl. “You clapped,” he says to the noodles. “That was a really bad clone.”|The old cook puts an egg into his bowl, and it isn’t on the bill.]
+> “Then you’ll need a better clone.” => [toomuch:You tell him about the flower and the river. He’s never heard that he’s got too MUCH of something. He asks you to say it again.|You practise behind the shop until it’s dark. The clones look better. The last one’s only got the flu for one week.] -> form ; rel:naruto_uzumaki+8 ; keep:helped ; xp+30
+> “And if they still don’t look at you when you’re Hokage?” => He puts down the chopsticks. It takes a while. “Then I’ll look at THEM,” he says. “And I’ll know what it’s like. The others wouldn’t.” You think that over for a long time on the way home. -> form ; rel:naruto_uzumaki+7 ; keep:lookback
+> “Hokage. You?” => “ME!” he says with his mouth full. It hits the menu on the wall. -> form ; rel:naruto_uzumaki+2
+# form @N
+When he’s paying, a crumpled piece of paper falls out of [frog:the frog’s mouth|his pocket]. It’s from the Academy. ‘Person to be told, if anything happens:’ and then an empty line.
+“That’s nothing,” he says quickly. “I always leave that free. Then they put a stroke there.”
+> Write your name on the line => You need three seconds for it. He folds up the paper as if it were made of glass, and he forgets to put his change away. -> end ; keep:signed ; rel:naruto_uzumaki+15 ; tell:naruto_uzumaki={S} wrote a name on the empty line. ; log:On Naruto’s school paper your name is now on the line that was always empty.
+> “Ask Iruka. I think that he’d like to.” => “Do you think so?” He runs off at once. The next day he tells you that Iruka had something in his eye for a while. -> end ; keep:irukasigned ; rel:naruto_uzumaki+8 ; rel:iruka_umino+6 ; log:Iruka’s name is on Naruto’s school paper, and it was your idea.
+> Give it back to him, and say nothing => He puts it away. “See,” he says. “A stroke’s all right. A stroke looks like a one.” -> end ; keep:stroke ; trauma+2 ; log:There’s still a stroke on Naruto’s school paper.`},
+
+{id:'scroll',t:'The Night of the Big Scroll',i:'📜',a:[9,85],yr:[74,75],now:true,pr:70,when:'!kage',p:'Konoha, after midnight',d:'Half the village is out hunting for one boy, and some of them don’t want to find him alive.',miss:['rel:naruto_uzumaki-3'],b:`
+# knock
+[signed:It’s hammering at your door in the middle of the night. A chūnin with a list. “It says here that you’re to be told if anything happens.” He clears his throat. “Something’s happened.”|irukasigned:Iruka’s standing in front of your door without his jacket. “He listens to you,” he says. “Help me.”|There are steps on the roofs, a lot of them. Then a voice in the street: “The fox brat! He’s got the Scroll of Seals!”]
+Today was the exam. Naruto failed it for the third time, because of the clones. And tonight he walked into the Hokage’s house and out again with the most dangerous scroll in the village under his arm.
+Down in the street they’re giving out torches. One of the men says what they’re all thinking: “We should have done it years ago.”
+> Stand in their way first => “He’s a child,” you say. “He’s a [year.74:twelve|thirteen]-year-old child who’s failed an exam.” Two of them put out their torches. It’s not many. It’s two. -> where ; rep+2 ; keep:stoodup
+> Go off on your own, quickly => They’ll look for a monster. You’re looking for a boy who wants to pass an exam. That’s a different place. -> where
+# where
+Where does he go when he doesn’t want to be found, but would like to be?
+> To the bridge with the lanterns => Nobody. But on the railing, scratched into the wood, there are small strokes in rows, very old ones and new ones. He’s been counting for a long time. And there’s fresh mud, going north. -> forest
+> ?justcome/fourteen/fence/halfblame| He wrote it down for you once: he can always come by => You turn round and run home. There’s something on your doorstep: a note with a drawing of a hut in the forest. ‘BIG SURPRISE!!! COME AND LOOK!!!’ He’s written the direction on it. He’s the worst thief in the history of the village. -> forest ; keep:note
+> Follow the trail through the forest => He’s broken every single twig on the way. -> forest / late ; test:perception|35
+# late
+You lose an hour in the wrong valley. When you hear the voices, somebody’s already shouting.
+> Run => You come out between the trees, and the first thing you see is that Iruka’s bleeding. -> mizuki ; keep:latecomer
+# forest @N
+A hut, a clearing, moonlight. Naruto’s sitting on the ground next to the scroll, and it’s bigger than he is. His hands are raw. He must have been making the same seal for hours.
+“You came!” He beams. He’s so tired that he’s swaying. “I’ve only managed one. But Mizuki-sensei says that if I can do ONE from this, I’ve passed! It’s a secret exam. For special cases!”
+> “Naruto. There is no secret exam.” => You can see it working in him. The scroll. The guards who were so easy to pass. The kind teacher. “But he bought me an ice cream,” he says. -> mizuki ; rel:naruto_uzumaki+4 ; keep:warned
+> “Show me what you’ve learned.” => He puts his fingers together, and for a moment the whole clearing holds its breath. There isn’t one Naruto. There are a dozen, and every one of them’s solid, and all of them are grinning. [toomuch:The river’s found something big enough to water.|“That one isn’t in the exam,” you say, when you can speak again.] -> mizuki ; rel:naruto_uzumaki+6 ; keep:sawclones ; xp+30
+> Roll up the scroll before anybody comes => You’ve got it half shut when somebody behind you starts to clap, slowly. -> mizuki
+# mizuki @N
+Mizuki’s standing on a branch. He’s got a friendly face. He’s had it for years. On his back there are two throwing stars as big as cartwheels.
+“How touching,” he says. “Has anybody told you why they all hate you, Naruto? There’s a law against it. Iruka knows. The old man knows. Everybody knows except you.” He’s enjoying every word. “You ARE the fox. You killed Iruka’s parents. It’s inside you, and it’s you, and that’s why nobody ever sat on that chair.”
+There’s no wind at all. Naruto’s looking at his own hands. Then he looks at you, and not at Iruka.
+“Did you know?” he asks.
+> ?lied| “Yes. And I lied to you, on the bridge.” => “I know,” says Naruto after a while. “You went red.” It isn’t forgiven. But he hasn’t stepped back. -> star ; rel:naruto_uzumaki+3 ; keep:confessed
+> ?notallowed| “I told you that there was something. I wasn’t allowed to.” => “That it isn’t my fault,” he says. He’s remembered it, word for word, all these years. -> star ; rel:naruto_uzumaki+10 ; keep:kept
+> ?a24| “Yes. All of us did. And not one of us told you. That’s on us, not on you.” => He’s breathing very fast. It’s the first time that anybody has put it that way round. -> star ; rel:naruto_uzumaki+6
+> ?!a24| “No. But now I know why you can do a dozen at once.” => It’s such a stupid thing to say. For half a second there’s something like a hiccup, and it could almost have been a laugh. -> star ; rel:naruto_uzumaki+8
+> “He’s right about one thing. It’s in you. He’s wrong about the rest.” => “How do you know?” “Because it can’t [fence:paint fences|count lanterns],” you say, or something like that. You don’t remember it exactly later. He does. -> star ; rel:naruto_uzumaki+8
+# star
+Mizuki’s finished talking. He takes the big star off his back, and he throws it. Not at you. It’s turning quite slowly, or that’s how it seems to you, and Naruto’s sitting on the ground and hasn’t even put his arms up.
+Iruka’s already running.
+> Run, too => You both get there. That’s the only reason why it isn’t the end of anybody: it’s got two backs to go through and doesn’t manage either. “Why?” says Naruto underneath you both. “Because it was a rotten day for you,” Iruka gets out, “and nobody was there.” -> clones ; wound:a deep cut across the back|2|22 ; keep:shield ; rel:naruto_uzumaki+15 ; rel:iruka_umino+12
+> Go for Mizuki. Iruka will manage the star. => You trust him to, and he does manage it. It costs him the skin of his back. And you’ve got your hands on Mizuki. -> won / lost ; fight:Mizuki
+> Shout: “NARUTO! ALL OF THEM!” => He hears you. You don’t know from how far away. But his fingers find each other by themselves. -> clones ; keep:called ; rel:naruto_uzumaki+8 ; rel:iruka_umino+3
+# won @N
+Mizuki’s lying on his face, and his friendly expression is somewhere underneath. “You’d risk your neck for THAT?” he spits.
+“That,” you say, “has got a name.”
+Behind you it’s got light. No, not light: orange.
+> Turn round => There are hundreds of them. -> clones ; rep+3 ; keep:beatmizuki ; rel:naruto_uzumaki+8
+# lost @N
+Mizuki’s good. He’s been hiding for years how good he is. You’re lying in the leaves, he’s standing over you with the second star, and he takes his time.
+“Touch them,” says a voice, “and I’ll kill you.”
+It’s quite a quiet voice. You’ve never heard Naruto speak quietly before.
+> Lift your head => There are hundreds of them. -> clones ; hp-12 ; rel:naruto_uzumaki+6
+# clones @N
+They’re sitting on every branch. They’re standing between the trees as far back as you can see, with raw hands and wet faces, and all of them are looking at one single man.
+All his life nobody’s wanted to look at Naruto. Now Mizuki’s got to look at all of him.
+It takes a good deal longer than eleven minutes.
+> Hold Iruka upright, so that he can see it => “I taught him that,” says Iruka. “No, I didn’t.” He’s laughing and crying, and it makes his back bleed. -> dawn ; rel:iruka_umino+8
+> ?a12&!student| Watch his fingers. You want to be able to do that, too. => It’s one seal, and a great deal of courage. By the time it’s light you can do two of yourself. He shows you how, and he’s unbearably proud of it. -> dawn ; learn:tq_senju_shadow_clone ; rel:naruto_uzumaki+6
+# dawn @N
+It’s getting light. Naruto’s got to shut his eyes, Iruka’s said so. There’s a rustling. Then there’s something cool on his forehead, a bit too big, and tied by somebody whose fingers are shaking.
+“You’ve passed,” says Iruka.
+[shield:You’re leaning against a tree and have to be careful when you laugh. It hurts in the back.|signed:You think of a line on a piece of paper. You’d write on it again.|You look the other way for a moment, so that they’ve got it for themselves.]
+> “Noodles. I’m paying.” => He doesn’t shout. He just nods, very often, one after the other. Then he does shout. They hear it as far as the gate. -> october ; ryo-120 ; rel:naruto_uzumaki+8 ; happy+6
+> Walk back through the main street with him. Not round it. => It’s morning, the shops are opening, and everybody sees the three of you: the teacher, you, and in the middle the boy with the headband. [fence:One old man, on a chair in front of an orange fence, stands up.|Nobody shouts. One shopkeeper takes off his cap, and then looks as if he didn’t know why.] -> october ; rel:naruto_uzumaki+10 ; keep:mainstreet ; rep+2
+# october @N
+In October there are lanterns again. You’ve come late. He’s already on the bridge, and he isn’t counting.
+“Now I know who they’re for,” he says. “I’ve thought about whether I’m still allowed to come.”
+He’s got something behind his back. [noodlebox:It’s a noodle box with a chopstick for a mast. “Extra Pork the Second,” he says.|It’s a lantern that he’s made himself, and it’s crooked.]
+> “You more than anybody. You’ve lost somebody in that night, too.” => He thinks about it, and it’s like watching somebody find a door in his own house. “Yes,” he says. “That’s true.” He puts it on the water. After that he turns round to you and puts out his hand, palm up. “So! Birthday! Where’s my present?” -> end ; keep:october ; end:friend ; rel:naruto_uzumaki+12 ; happy+8 ; line:lanterns=Somebody in our family stood on the bridge with Naruto Uzumaki when nobody else would. ; tell:naruto_uzumaki={S} was there in the night with the scroll, and in October as well. ; log:Naruto passed after all, and in October he put his own lantern on the river.
+> Put yours next to his, and don’t say anything => Two lights go under the bridge. They bump into each other, and they come out on the other side still side by side. “Ninety-three,” says Naruto after a while, and he’s quite calm about it. -> end ; keep:october ; end:friend ; rel:naruto_uzumaki+10 ; heal+6 ; line:lanterns=Somebody in our family stood on the bridge with Naruto Uzumaki when nobody else would. ; tell:naruto_uzumaki={S} was there in the night with the scroll, and in October as well. ; log:Naruto passed after all, and in October there were two lanterns side by side.`}
+]});
+
+ENGINE.define('story','gaara_steps',{title:'Ten Steps from Gaara',icon:'🏜️',when:'village.suna&!kin.gaara_kazekage&!host.shukaku',gap:1,w:{G:'gaara_kazekage'},chapters:[
+{id:'ten',t:'Ten Steps',i:'🌙',a:[6,75],yr:[69,72],pr:30,asks:99,p:'The highest roof in Suna, long after midnight',d:'Somebody’s sitting up there every night. The whole street has got used to not looking up.',b:`
+# stairs @G
+It’s the hottest night of the year, and you can’t sleep. Other people take their mats up to the roof. In your street nobody does, and nobody says why. You’ve only wanted some air.
+At the other end of the roof sits a small boy with red hair. He’s got a bear on his knees, a cloth one, and it’s missing an eye. The sand on the tiles is moving, although there’s no wind.
+He doesn’t turn round. “How much are they paying you?” he asks.
+> “Nobody’s paying me. It’s hot downstairs.” => He thinks about whether that could be a trick. You can hear him thinking. “It’s hot up here, too,” he says then. -> line ; rel:gaara_kazekage+4
+> “Paying me for what?” => “The last one got a house,” says the boy. “He’d have got one.” -> line ; keep:asked
+> Go back down again, slowly and backwards => The sand follows you as far as the first step. It stays there all night. You know that because you lie awake, and hear it. -> end ; keep:backed ; trauma+3 ; log:On a hot night you met Gaara on the roof, and you went down again.
+# line @G
+The sand runs over the tiles and draws a line. It’s very straight. It’s about ten steps away from him.
+“You can sit there,” says Gaara. “Up to there nothing’s ever happened to anybody.”
+He says it like somebody who’s measured it.
+[a16:You know that this is the Kazekage’s son. You know about the uncle who looked after him, too. The whole village knows about that night, and nobody knows anything exact.|At school they’ve told you what to do if you meet him: run, and don’t scream. You’ve forgotten what comes after that.]
+> Sit down exactly behind the line => He looks at your feet, and then at the line. You’ve got the feeling that you’ve passed something. -> bear ; rel:gaara_kazekage+6 ; keep:respected
+> Sit down on the line => The sand twitches as if somebody had stepped on its tail. Gaara’s got up. “Not THERE,” he says, and he sounds frightened. It takes you a moment to understand that he’s afraid for you. -> bear ; rel:gaara_kazekage+4 ; keep:afraidforyou
+> “And how far’s the nearest that somebody’s sat?” => He’s quiet for a long time. “My uncle sat next to me,” he says. -> uncle ; rel:gaara_kazekage+2
+# uncle @G
+“He cut his finger once,” Gaara tells you. “So that I’d see that everybody’s made of the same thing. And he said that I was loved. And afterwards he said that I wasn’t.” He says it as if he were reading it from a wall. On his forehead there’s a red sign, and it isn’t old. “One of them must be a lie. I’m still working out which.”
+> “People say terrible things when they’re told to.” => “Who told him?” asks Gaara. Then he answers it himself, and you wish that you’d kept your mouth shut. -> bear ; keep:father ; rel:gaara_kazekage+4
+> “Maybe both were true.” => “That’s not possible,” he says. But he lets the sand lie down, so that he can think better. -> bear ; keep:both ; rel:gaara_kazekage+7
+> Don’t say anything. Stay sitting. => It’s a long silence. It’s not a bad one. A dog barks, a lamp goes out. You’re both still there. -> bear ; rel:gaara_kazekage+6
+# bear @G
+“What’s your bear called?”
+“Bear,” says Gaara. Then: “Why aren’t you asleep?”
+[mourning:You tell him the truth: that you see things when you shut your eyes. He nods like an old man.|“Too hot,” you say. “And you?”]
+“I’m not allowed to,” he says. “If I sleep, it comes out. It eats me from the inside, a bit each time. So I don’t.” He strokes the bear with one finger. “Not ever.”
+You count back how old he is. You try to imagine that many nights.
+> “What do you do all night?” => He’s never been asked. “I count the lamps,” he says. “I know when everybody goes to bed. The baker’s always the last one. The woman in the yellow house cries on Thursdays.” He’s watching over a whole village that locks its doors against him. -> eye ; rel:gaara_kazekage+7 ; keep:lamps
+> Tell him a story, a really long one => It’s about a lizard who wants to be a dragon. You make it up as you go along, and it gets worse and worse. He listens without moving. “The lizard should have stayed under the stone,” he says at the end. “Then there’d be no story,” you say. He’s got to think about that. -> eye ; rel:gaara_kazekage+9 ; keep:lizard ; happy+3
+> “I’ve got to go down now.” => “Yes,” says Gaara. “They all do.” It isn’t a reproach. It’s worse. -> eye ; keep:left
+# eye @G
+It’s getting light behind the wall. The bear has fallen over. One of its seams is open, and it’s losing its stuffing. The sand’s tried to push it back in, and you can see that it’s tried often.
+> [a13:You’ve always got a needle with you, for sails and for skin.|You’ve got a button in your pocket. It’s blue.] Offer to mend it => He’s got to hand it over the line. For that he’s got to let go of it. It takes until the sun’s over the wall. Then the bear comes, carried on a very small wave of sand, as carefully as an egg. You sew. When you send it back it’s got two eyes, and they don’t match. -> end ; keep:bear ; rel:gaara_kazekage+14 ; tell:gaara_kazekage={S} sewed an eye on Bear. It is blue. ; log:You sat on a roof ten steps away from Gaara, and you mended his bear.
+> “I’ll come up again.” => “When?” he asks at once, and then he tries to look as if he didn’t care. “When it’s hot,” you say. In Suna it’s always hot. He works that out after you’ve gone. -> end ; keep:again ; rel:gaara_kazekage+9 ; tell:gaara_kazekage={S} sat behind the line until morning. ; log:You sat on a roof ten steps away from Gaara until it got light.
+> Get up and go => On the stairs you hear him talking. He’s telling somebody that the lizard, or the lamp, or you, wasn’t so bad. The bear doesn’t answer. -> end ; rel:gaara_kazekage+3 ; log:You spent half a night on a roof with Gaara.`},
+
+{id:'seven',t:'Seven Steps',i:'🩸',a:[8,78],yr:[72,75],pr:30,mood:'hard',when:'!kage',p:'The same roof',d:'A man in a good coat asks you whether the boy’s upstairs tonight.',miss:['rel:gaara_kazekage-3'],b:`
+# order
+[ninja:You’ve been called to the Kazekage’s house, by the back door. Rasa’s standing at the window. He doesn’t offer you a chair.|A man in a good coat is standing in your doorway. He’s got a Kazekage’s seal on his glove, and he smiles as if his teeth had been counted.]
+“[backed:You’ve been up there, and you came down again on your own feet|You’ve sat up there with him. He lets you come nearer than the others],” [ninja:says Rasa|says the man]. “That’s useful.” On the table there’s a small bottle. “In tea. He won’t taste it. It would be a kindness, for the village and for him.”
+[dead.rasa_kazekage:The order’s old. Whoever gave it is dead, and somebody’s still carrying it out.|You think: that’s his father’s seal.] You think of a small boy who asked you how much you were getting.
+> “No.” Just that. => [ninja:“You know what it means to refuse an order,” says Rasa. He doesn’t sound angry. He sounds like somebody who’d half hoped for it.|The man goes on smiling. “Then somebody else will,” he says.] -> up ; keep:refused ; rel:rasa_kazekage-6
+> Take the bottle => It’s quite cold in your hand. You go up the stairs, and you don’t know yet yourself what you’re going to do with it. -> up ; keep:bottle
+> “And how many have you already sent?” => [ninja:“Five,” says Rasa, and he looks out of the window. “Six, with his uncle.”|“Five,” says the man. “Six, with the uncle. You’d be the first with any prospects.”] -> up ; keep:refused ; keep:number
+# up @G
+He’s bigger. The bear’s gone, or he’s hidden it. The gourd on his back’s nearly as tall as he is, and the sand up here isn’t yellow any more. It’s got brown patches, and you know what they are.
+The line’s there, too. It’s nearer than before: seven steps. You don’t think that that’s a kindness. He’s got better at it.
+“Don’t sit down,” says Gaara. “Tonight I want to know something. When I kill somebody I can feel that I’m there. The rest of the time I’m not so sure.” He looks at you with interest. “How do YOU do it?”
+> ?bottle| Put the bottle down on the line => “That’s from your father,” you say. “It’s for your tea. I thought that you ought to know.” -> bottle ; rel:gaara_kazekage+12 ; keep:honest
+> “I’m there when somebody knows my name and says it. Gaara.” => The sand’s already lifted off the tiles. At the last word it stays where it is, in the air, like a held breath. -> name ; rel:gaara_kazekage+6
+> “I get hungry. I get cold. Dead people don’t do that.” => “I don’t get cold,” he says. “Then come down in winter,” you say, “and I’ll show you how it’s done.” He doesn’t know what to do with that. -> name ; rel:gaara_kazekage+5
+> ?bottle| Pour him tea => Your hand’s quite steady. That’s the worst part. The cup goes over the line on a wave of sand. -> tea ; keep:poured
+> Go for him, before he goes for you => You think: it’ll never be easier than now. -> beat / crushed ; fight:Gaara of the Sand ; keep:attacked
+# tea @G
+He lifts the cup. He looks into it. Then he looks at you over the rim, for quite a long time, and you can see the little boy with the bear in there, very far down, like somebody at the bottom of a well.
+“The sand won’t let me,” he says. “It always knows. It closes the cup.” The cup breaks. “You’re number seven.”
+> “Then do it. I’ve earned it.” => You shut your eyes. Nothing comes. When you open them again there’s nobody on the roof but you, and there’s a circle of sand round your feet. It’s not even scratched your skin. You sit there until midday. -> end ; keep:betrayed ; rel:gaara_kazekage-25 ; trauma+12 ; tell:gaara_kazekage={S} poured me the tea. ; log:You brought Gaara the poison. He let you live, and you don’t know why.
+> Run => The stairs are full of sand. Something closes round your leg and squeezes, only once. -> end ; keep:betrayed ; wound:a crushed leg|3|25 ; rel:gaara_kazekage-30 ; trauma+8 ; tell:gaara_kazekage={S} poured me the tea, and ran. ; log:You brought Gaara the poison. The sand remembers your leg.
+# bottle @G
+He turns the bottle round in the light. The sand climbs over his shoulder to have a look, too, like a curious cat.
+“He could have come up himself,” says Gaara. “It’s only four flights.”
+And that’s the first time that you hear something in his voice, only a hair, and it isn’t cold.
+> “Come away from the edge. Sit down.” => He sits down where he’s standing. He puts the bottle between you both like a chess piece. “You were number seven,” he says, “and you’ve told me.” He repeats it a few times in different ways, to see if it holds. -> stay ; rel:gaara_kazekage+8
+> “I’ll take it back to him. And I’ll tell him what I think.” => You really do that, in the morning. It’s a short conversation, and it costs you a good deal. But Gaara’s seen from up there which door you went through. -> stay ; rel:gaara_kazekage+12 ; rep-3 ; keep:wentback ; rel:rasa_kazekage-8
+# beat @G
+You’re through. You don’t know how. Your blade’s at his neck, and all the sand of the roof’s standing in the air around you both like a wave that’s forgotten how to break.
+He isn’t afraid. That’s what’s so terrible. He’s looking at you with relief.
+> Lower the blade => “Why?” he asks. He honestly doesn’t know. “Because you’re [year.72:nine|ten], more or less,” you say, and you’ve got to sit down. -> stay ; rel:gaara_kazekage+6 ; keep:lowered ; trauma+4
+> Hold it there a moment too long => The wave remembers. -> crushed ; keep:hesitated
+# crushed @G
+It’s got you by the arm. It gets tight, and then tighter, and then something cracks, and it’s you.
+“There,” whispers Gaara. “Now I can feel it.” And then, much more quietly, puzzled: “It isn’t nice at all.”
+The sand lets you fall.
+> Stay there, on your knees => “Why don’t you run away?” he asks. “My legs don’t want to,” you say through your teeth. It’s the truth. He seems to like that you’ve told it. -> stay ; wound:a crushed arm|2|22 ; rel:gaara_kazekage+4
+> Crawl to the stairs => He doesn’t come after you. He never comes after anybody. That’s what you think about at night, later on. -> end ; wound:a crushed arm|3|25 ; rel:gaara_kazekage-8 ; trauma+6 ; log:On the roof Gaara’s sand broke your arm. He seemed surprised by it.
+# name @G
+“Say it again,” says Gaara.
+You say it again. The sand’s trembling. In his face there are two people pulling at one rope, and the one that’s stronger has got yellow eyes.
+“It wants me to do it,” he says between his teeth. “It always wants it. It’s very loud today. Talk. Say something. Quickly.”
+> ?lizard/again| [lizard:“Do you remember the lizard?”|“I’ll tell you a story. There was once a lizard.”] => [lizard:You take up the story where it stopped.|You’ve never told anybody a story so fast.] The lizard’s now in the dragon’s house, and it’s much too big for him, and all the cups are on the top shelf. You talk until your voice has gone. When you look up, his eyes are green again. -> stay ; rel:gaara_kazekage+12
+> “The baker’s lamp. Is it still on?” => [lamps:He told you once that it’s always the last one.|It’s the only thing that you can see from here, and it comes into your head just like that.] He’s got to turn his head to look. “Yes,” he says after a while. “And the yellow house?” “Dark. It’s Monday.” Lamp by lamp you go through the whole village together, and at some point the sand’s lying on the tiles again and is only sand. -> stay ; rel:gaara_kazekage+12
+> ?bear/again/respected| “[bear:Has Bear still got both eyes?|Where’s Bear?]” => It’s quite quiet. Then a bit of sand opens, down in the gourd, where nobody ever gets to look. There’s [bear:something blue shining|an ear made of cloth] in there. “He’s asleep,” says Gaara hoarsely. “One of us should be.” -> stay ; rel:gaara_kazekage+14 ; keep:bearsafe
+> Talk about anything. Loudly. Without a pause. => About goats. About your aunt’s teeth. You’ve no idea afterwards what you said, only that you didn’t stop. -> stay / crushed ; test:intelligence|34
+# stay @G
+Morning. The two of you are sitting there, and between you there are seven steps and a great many things that have nearly happened.
+“In Konoha there’s going to be an exam,” says Gaara. “They’re sending me. They think that I don’t know what for.” He looks at his hands. “A lot of people will be there. I’ll find out who’s real.”
+> “Come back. That’s all I’m asking.” => “Nobody’s ever asked for that,” he says. He says it like a fact about the weather. -> end ; keep:comeback ; rel:gaara_kazekage+8 ; tell:gaara_kazekage={S} asked me to come back. ; log:After a bad night on the roof you asked Gaara to come back from Konoha.
+> “And if you meet somebody there who doesn’t run away?” => He’s never considered that. “Then I’ll kill him,” he says slowly. “Or ask him how he does it.” -> end ; keep:question ; rel:gaara_kazekage+6 ; tell:gaara_kazekage={S} stayed at seven steps, and talked. ; log:You gave Gaara a question to take with him to Konoha.
+> Move one step nearer before you go => Six. The sand looks at him. He looks at the sand. Nothing happens, and it’s the loudest nothing you’ve ever heard. -> end ; keep:six ; rel:gaara_kazekage+9 ; tell:gaara_kazekage={S} came one step nearer. ; log:On a roof in Suna you took one step towards Gaara.`},
+
+{id:'three',t:'Three Doors',i:'🚪',a:[9,80],yr:[75,77],gap:1,pr:34,p:'Your own door, at breakfast time',d:'For the first time he’s come down from the roof. He wants to know how something’s done.',b:`
+# door @G
+It’s knocking. It’s a very polite knock, three times, with the same pause each time. Outside is Gaara.
+You’ve never seen him by daylight, down here. He’s got a graze on his cheek and he’s standing three steps away from your doorstep. The street’s empty. Every shutter’s closed.
+“In Konoha somebody beat me,” he says. “He was crawling on the ground, and he still came nearer. He’s got one like mine inside him. And he said that he does it for his friends.” He stops. “I want to say sorry to some people. I don’t know how it goes. You’re the only one I could ask.”
+[betrayed:He looks at your hands, only for a moment. “I know that you brought the tea,” he says. “I’m asking you all the same. You know what it’s like to have done something.”|attacked:He looks at your arm. “I’ll begin with that,” he says. “Sorry.” It sounds as though he’d practised it on a wall.|]
+> “Come in. Have you had breakfast?” => He’s never been in anybody’s kitchen. He sits on the very edge of the chair, and holds the bread like a document. “It’s warm,” he says. -> list ; rel:gaara_kazekage+8 ; keep:breakfast
+> “You don’t say it for yourself. You say it for them.” => He nods. He’s brought something to write with. He writes it down. -> list ; rel:gaara_kazekage+5
+> ?betrayed| “I’ll have to begin, then. I’m sorry about the tea.” => It takes a while. “It works,” says Gaara, astonished, and puts a hand on his own chest, as if he’d heard something in there. -> list ; rel:gaara_kazekage+18 ; heal+8 ; keep:forgiven
+# list @G
+There’s a list. It’s long. He hasn’t left anybody out, and next to some of the names there’s only: ‘a man with a brown coat’.
+“I can’t bring anybody back,” he says. “Should I leave it, then?”
+> “No. But start with three. Not with all of them.” => He folds the paper so that three names are on top. -> doors ; keep:list
+> “They won’t forgive you. Not all of them. Go anyway.” => “I know,” says Gaara. “I wouldn’t, either.” He’s already standing. -> doors ; keep:list ; rel:gaara_kazekage+4
+# doors @G
+[seq:Three doors, then. You walk next to him, and the distance has got so small that you’ve stopped counting. Behind the shutters people are holding their breath.|He’s standing in the street and looking at the next name. His ears are red. He’s still here.|The sun’s going down. There’s only one door left, or none, depending on how brave you both still are.]
+>* The yellow house. The woman who cries on Thursdays. => She opens the door, she sees him, and she shuts it again. He stands there. Then he bows to the door, very low, and says it to the wood. All of it. It takes a quarter of an hour. When you’re already at the corner, you hear the bolt. She doesn’t come out. But she’s listening whether you’re really going. -> doors ; rel:gaara_kazekage+6 ; trauma+2 ; keep:yellow
+>* The tailor’s boy who hasn’t walked properly since that summer => He’s about Gaara’s age, he’s got pins in his mouth, and he doesn’t scream. “You broke my leg,” he says. “Yes,” says Gaara. “Hold this,” says the boy, and pushes a sleeve into his hand. The sand holds the thread, the needle, the lamp, and eleven buttons at once. They don’t talk for two hours. “Come back tomorrow,” says the boy. “I’ve got trousers, too.” -> doors ; rel:gaara_kazekage+8 ; happy+4 ; keep:tailor
+>* His own house. Temari and Kankurō. => They’re both standing in the kitchen with their backs to the wall, as always when he comes in. “I’d like to eat with you,” says Gaara. “If that’s all right.” Kankurō drops a plate. It doesn’t break: the sand’s caught it, half a hand above the floor, and lifts it up to him. Temari’s the first who starts to laugh. It’s a rather wet laugh. -> doors ; rel:gaara_kazekage+9 ; rel:temari_kazekage+8 ; rel:kankuro_kazekage+8 ; keep:family
+> That’s enough for one day => “Tomorrow the next three,” says Gaara. He means it. You know him by now. -> hill
+# hill @G
+In the evening he doesn’t want to go on to the roof. He wants to go to the graves. Behind the wall, where the wind’s strongest, there’s a stone without a visitor. ‘Yashamaru.’
+“I’ve worked something out,” he says. “Whether he loved me, or not.” [both:He looks at you. “You said that maybe both were true. It took me a few years.”|He pushes the sand from the stone with his hand. Not with the other sand, but with his hand.]
+“He cried while he said it. People don’t cry when they’re only telling the truth.”
+> Put your hand on his shoulder => The sand rises. He says “no” to it, quite calmly, as you’d talk to a dog. And it lies down. Your hand’s on his shoulder. He stands very, very still, so that it won’t fly away. -> what ; keep:touched ; rel:gaara_kazekage+15 ; happy+5
+> “Then you’ve got one more on the list who should have said sorry to you.” => “My father,” says Gaara. The wind blows for a while. “He’s [dead.rasa_kazekage:dead. I’ve crossed him out. Not because it’s settled. Because it’s mine now.|still alive. I’ve left a space.]” -> what ; rel:gaara_kazekage+9
+# what @G
+“Somebody has to look after the lamps,” he says on the way back. “I’ve been counting them for so long. I’d like to do it from the inside.” And because you don’t understand it at once: “I want to be Kazekage.”
+He waits for you to laugh. Somewhere in Konoha there’s a boy to whom exactly the same thing keeps happening.
+> “Then you’d better learn how to knock at doors. You’ll have to do it often.” => “I’ve begun,” says Gaara. -> end ; keep:backs ; rel:gaara_kazekage+8 ; tell:gaara_kazekage={S} went with me from door to door. ; log:You went from door to door with Gaara, and he said sorry.
+> “They’ll never let you.” => “No,” says Gaara. “Will you be there when they don’t?” It’s the first joke that you’ve heard from him, and he isn’t sure himself whether it is one. -> end ; keep:backs ; rel:gaara_kazekage+6 ; tell:gaara_kazekage={S} told me the truth about my chances. ; log:Gaara told you that he’d like to be Kazekage. You didn’t laugh.
+> Laugh, and then see his face => It’s too late. He nods politely, as he’s learned today. “Good night,” he says. You stand there for a long time with your stupid laugh. -> end ; keep:laughed ; rel:gaara_kazekage-6 ; log:Gaara told you that he’d like to be Kazekage, and you laughed.`},
+
+{id:'none',t:'The Square Without a Middle',i:'👑',a:[10,82],yr:[76,79],now:true,pr:60,when:'!kage',p:'Suna, on the day of the hat',d:'Tomorrow Gaara gets the hat of the Kazekage. Half the village will be there, and nobody wants to stand in the front row.',b:`
+# before @G
+The last night before it. Of course he’s on the roof. The hat’s lying next to him, blue and white and much too big.
+[alive.rasa_kazekage:“My father took it off himself,” says Gaara. “He couldn’t look at me while he did it. But he did it.”|“It still smells of my father,” says Gaara.]
+“Four of the council have voted for me,” he goes on, “and three against. The three have asked for something. While I’m taking the oath, the sand has to stay in the gourd. All of it. So that people needn’t be afraid.”
+You hear what that means. In his whole life the sand’s never been in the gourd when something came flying at him.
+> “That’s a trap.” => “Perhaps,” says Gaara. “But they’re right as well. A Kazekage that you can only look at from behind a wall is no use to anybody.” -> watch ; keep:trap ; rel:gaara_kazekage+4
+> “Then I’ll stand where the sand normally stands.” => He looks at you for a long time. “You don’t close by yourself,” he says. “You’d have to want to.” “Yes,” you say. “That’s the difference.” -> watch ; keep:sworn ; rel:gaara_kazekage+12
+> “And what does the one in your belly say about it?” => “That I’m a fool.” He listens inside himself. “It says so more quietly than before.” -> watch ; rel:gaara_kazekage+5
+# watch @G
+There’s nothing more to say, so you count lamps. The baker. The tailor’s [tailor:. “He’s sewing the coat for tomorrow,” says Gaara. “He says that it’ll have a crooked hem, for the leg.”|. The yellow house.] One after the other they go out.
+“I still can’t sleep,” he says. “But I could shut my eyes for a while. If somebody else is counting.”
+> Count for him => He lies down on the tiles. It isn’t sleep. But his face gets younger by years. You count every lamp in Suna three times over, and you’ve never been so careful with anything in your life. -> square ; rel:gaara_kazekage+12 ; keep:counted ; happy+4
+> Use the night: go round the square, and look at every window => You know the square now better than the pigeons do. There are two windows that shouldn’t have a view, and one that’s newly got one. -> square ; keep:windows ; xp+30
+# square @G
+Midday. The square’s full, up to the roofs. And it’s got a hole in the middle.
+Nobody’s arranged it. They’re all just standing where they feel safe. Round the steps with Gaara on them there’s an empty circle, and you don’t have to count to know how wide it is. It’s ten steps.
+He’s standing there in a coat that’s a bit too long. He sees it, too. He’s got the first sentence of the oath in his mouth, and it’s not coming out.
+> Walk across the empty circle, and stop in front of him => It’s ten steps. You’ve needed years for them. Your sandals are the only sound in the whole village. [touched:You put your hand on his shoulder, and thousands of people breathe in at the same time.|You stop so near that you could straighten his hat. You do straighten it.] -> second ; keep:crossed ; rel:gaara_kazekage+15 ; rep+4
+> ?tailor/yellow| Look for a certain face in the crowd => You find it. You don’t say anything. You only nod towards the steps. [tailor:The tailor’s boy sighs, takes his crutch, and sets off. Click, click, click, over the empty stones. “The hem,” he says loudly, up on the steps, and kneels down in front of the Kazekage with a needle.|The woman from the yellow house stands there with her arms crossed. Then she walks. She stops at five steps, not nearer. “I’m listening,” she says.] -> second ; keep:theycame ; rel:gaara_kazekage+14
+> Keep your place, and watch the windows => Somebody else will have to do that. In your corner of the roof something’s just flashed. -> second ; keep:watching
+# second @G
+“I was born as a weapon,” says Gaara. It isn’t the text. The council’s looking at each other. “Then for a long time I thought that I was only there when somebody was afraid of me. I’ve been wrong. I’d like to...”
+[windows:The third window, the new one. The curtain’s moving, and there’s no wind.|Something at the edge of your eye. A light that jumps, up there, where there shouldn’t be any glass.]
+An arrow. And in the gourd the sand throws itself against the stopper, and Gaara, white in the face, holds it shut with both hands. He’s given his word.
+> Get in between => You don’t close by yourself. You’ve got to want to. -> between ; wound:an arrow in the shoulder|2|20 ; keep:took ; rel:gaara_kazekage+15
+> Catch it => You’ve got one single try. -> caught / between ; test:speed|44
+> Go for the window, over the heads and the awnings => You’re faster than his second arrow. That’s what counts. -> archer / between ; fight:The archer in the window
+# between @G
+It’s hit you, and you’re still standing, more or less. It’s dead quiet. Everybody’s seen it. They’ve seen the arrow. They’ve seen you. And they’ve seen a boy who could have buried the whole square, and who’s got both hands on the stopper, and hasn’t let out one grain.
+“Is anybody else hurt?” asks Gaara. That’s the first sentence that he says as Kazekage.
+> “Go on. You haven’t finished.” => He holds you up with one arm while he says the rest. It’s a short oath. You could feel every word of it in his ribs. -> crowd ; keep:oath
+# caught @G
+You’ve got it. The point is a hand’s width away from the crooked hem. It’s still trembling, and so are you.
+There’s a sound like wind going through the square. It’s people breathing out.
+“Thank you,” says Gaara. He turns to the window. He doesn’t raise his voice. “Come down. You’ve got a reason. I’d like to hear it.” After a while a man really comes down, with empty hands, and he’s got a name that was on the list.
+> Lay the arrow on the steps => Gaara puts it next to the hat. He keeps both of them all his life, you’ll see. -> crowd ; keep:caughtit ; rel:gaara_kazekage+12 ; rep+6
+# archer @G
+He’s an old man. He isn’t even good. He had a son with a brown coat, and he’s been waiting for this window for seven years.
+Two minutes later he’s standing down there, in the empty circle, and you’re holding him by the collar. The three from the council look at the sky.
+“What was his name?” asks Gaara. “I only had the coat.”
+The old man tells him. Gaara says it after him, twice, so that he won’t ever lose it again.
+> Let go of the collar => The old man could go. He stays there and cries. Nobody knows what to do. Then Gaara comes down the steps, without the hat. -> crowd ; keep:archer ; rel:gaara_kazekage+12
+# crowd @G
+It begins quite small. Somebody’s child, three years old perhaps, hasn’t understood any of it. It’s seen a big hat. It runs across the empty stones, and before the mother can scream it’s got hold of the Kazekage’s coat.
+Gaara doesn’t move. He looks at you, over the child’s head, and you can see that he’s asking you something.
+> Nod => He bends down, and very carefully puts the hat on the child’s head. It goes down to its chin. Somebody laughs. Then the first ones start to walk. Then all of them. After a minute you can’t see the steps any more, and nowhere in Suna is there an empty place. -> night ; rel:gaara_kazekage+8 ; happy+8
+> “Say hello. That’s all.” => “Hello,” says the Kazekage of Suna. “Hello,” says the hat. After that it’s easy. -> night ; rel:gaara_kazekage+8 ; happy+6
+# night @G
+Late in the evening there’s light on the roof. Somebody’s brought mats up. The baker’s there, and Kankurō’s got a drum. In your street people are sleeping on the roofs again, because it’s hot.
+“Come up here,” says Gaara. He’s sitting where he always sits. He draws a line in the sand with his finger. Then he wipes it away again.
+> Sit down next to him => No steps at all. “I’ve written to the other villages,” he says after a while. “None of the letters says anything about war. They’ll think that there’s a mistake in it.” Below you the lamps are going out, and there’s nobody left up here who’s got to count them alone. -> end ; end:friend ; rel:gaara_kazekage+15 ; happy+8 ; heal+8 ; fact:suna.gaara_trusted ; line:steps=Somebody in our family crossed the empty square to Gaara, when it was still ten steps wide. ; tell:gaara_kazekage={S} sat next to me. No steps. ; log:Gaara became Kazekage, and the empty circle round him closed.
+> ?laughed/betrayed| “I once thought very badly of you.” => “I know,” says Gaara. “So did I.” He moves over a bit so that there’s room. -> end ; end:friend ; rel:gaara_kazekage+15 ; heal+10 ; fact:suna.gaara_trusted ; line:steps=Somebody in our family was wrong about Gaara, and said so. ; tell:gaara_kazekage={S} was wrong about me, and said so. ; log:Gaara became Kazekage, and the two of you forgave each other a good deal.`}
+]});
+
+/* Stories of people from the series, first batch (docs/character-quests-plan.md): Haku and Zabuza, Madara, Jiraiya.
+   Haku: four hiding places, and a trick with a needle that you learn in the third and need in the fourth.
+   Madara: a falcon that both of you climbed for. Jiraiya: a book that you are in, and you decide what it says. */
+ENGINE.define('story','haku_needle',{title:'The Boy Who Wanted to Be Useful',icon:'❄️',when:'village.kiri',gap:1,w:{H:'haku_yuki'},chapters:[
+{id:'barrels',t:'Behind the Fish Barrels',i:'🐟',a:[7,75],yr:[67,70],pr:34,p:'The harbour of Kiri, in the snow',d:'Three men with a list are going from house to house. Behind your barrels somebody’s breathing.',asks:99,when:'here.zabuza_momochi',b:`
+# barrels @H
+These are the years in Kiri in which it’s better not to have anything in your blood that others haven’t got. Men with lists go from door to door. They call it cleaning.
+You’ve only wanted to fetch salted fish. Behind the last barrel sits a child with bare feet in the snow. Long black hair, a girl, you think. [clan.yuki:Then you see the puddle in front of those feet. It’s frozen into needles, and they’re all standing up. You know that. It’s in your family, too.|Then you see the puddle in front of those feet. It’s frozen into needles, and they’re all standing up like the hair on a cat.]
+“Please don’t look at it,” whispers the child. “It does that when I’m afraid.”
+Outside somebody’s hammering on the door of the shed.
+> Take off your coat, and throw it over the child and the puddle => Under the coat it’s so quiet that you wonder if there was ever anybody there. -> men ; rel:haku_yuki+8 ; keep:coat
+> Tip a barrel over the puddle => Fish, brine, a dreadful smell. The needles melt under it. “Thank you,” says the child from somewhere under a mackerel. -> men ; rel:haku_yuki+7 ; keep:fish ; happy+1
+> “Breathe out. Slowly. Then it’ll lie down.” => [clan.yuki/clan.hozuki/clan.hoshigaki/clan.kaguya:“How do you know that?” “Mine does that, too,” you say.|You’ve got no idea if that’s true. You only say it as if you did.] The child stares at you as if you’d come down from the moon. Breathes out. The needles lie down. -> men ; rel:haku_yuki+9 ; keep:breathed
+> Step aside => You’re only one person, and it’s a long list. You look at the wall. -> gone ; keep:aside
+# gone
+You hear the door, the boots, the barrel. And then you hear something else: a very low humming, like a big blade that’s being swung through fog. After that you don’t hear any boots any more.
+When you turn round, the shed’s empty. On the lid of your barrel there’s a needle made of ice, and it’s pointing at you. It isn’t melting.
+> Take it home with you => It takes three days until it’s gone. You look at it every evening. -> end ; trauma+5 ; keep:sawneedle ; rel:haku_yuki-4 ; log:In the harbour shed you looked away when they came for a child. Somebody else didn’t.
+# men
+There are three of them. The one with the list has got a cold. “Anybody here except you?” he asks. “We’re looking for a brat out of the snow country. Eight or so. His own father wanted to kill him, and now the father’s dead, with a house full of ice.”
+He sniffs, and looks at the barrels.
+> “Only me and the herrings. You’re welcome to count them.” => He looks at you. He looks at the herrings. -> lied / found ; test:intelligence|26
+> “I saw something small run down to the pier. Barefoot.” => The footprints outside say otherwise, if anybody looks. You hope for the cold in his nose. -> lied / found ; test:speed|24 ; keep:pier
+> [ninja:Show them your headband. “This shed’s already been done.”|Start crying, loudly.] => [ninja:“By whom?” “By me.” He puts a stroke on his list. A list’s got to have strokes.|Nobody likes a crying child. The one with the list looks at the ceiling, as if it were in charge.] -> lied ; keep:bluff
+# lied @H
+They go. You wait until the snow’s swallowed their steps, and then you wait the same time again.
+The child creeps out. “Why did you do that?” he asks. It’s a he, you notice now. He asks it like somebody who wants to know the price. “I’m no use for anything.”
+> “You don’t have to be any use for something like that.” => He tilts his head. It’s a completely new thought, and he’s holding it by the edge, as you’d hold somebody else’s cup. -> zabuza ; rel:haku_yuki+8 ; keep:nouse
+> “You can help me carry the fish.” => He’s so relieved that it hurts to look at. He carries twice as much as you do. -> zabuza ; rel:haku_yuki+6 ; keep:carried
+> “What’s your name?” => “Haku,” he says after a while. “It means white. My mother wanted something that you can’t see in the snow.” -> zabuza ; rel:haku_yuki+7 ; keep:name
+# found @H
+The one with the list bends down and pulls the barrel away. The puddle rises.
+It’s over very quickly. You don’t see it, you only hear it: a low humming, like a big blade in fog. When you open your eyes there are three pairs of boots lying in the snow, and somebody’s wiping a sword on your coat.
+> Don’t breathe => “You can go on breathing,” says a hoarse voice. “I’m not on duty.” -> zabuza ; trauma+4 ; keep:sawblood
+# zabuza @H
+He’s sitting on a barrel, and it’s impossible to say for how long. Bandages up to his nose, no eyebrows, and on his back a sword that’s as long as he is. Zabuza Momochi. Children in Kiri have got to eat up their soup because of him.
+“That’s mine,” he says, and he means the child. “I left it here for half an hour.”
+And the boy shines. You’ve never seen anybody so glad to belong to somebody.
+“He’s my tool,” says Zabuza to you. “Do you understand? You don’t cry over tools, and you don’t wrap them up in coats either.” [coat:He throws you your coat. The boy’s folded it.|He looks at the boy’s bare feet, and then very quickly at the wall.]
+> “Tools need shoes in winter, too. Otherwise they rust.” => It’s silent. Then there’s a noise under the bandages, and nobody can prove that it was a laugh. Next week the boy’s wearing boots. They’re far too big. -> needle ; rel:haku_yuki+8 ; rel:zabuza_momochi+10 ; keep:shoes
+> “He isn’t a tool.” => “No?” says Zabuza. “Then ask him.” You look at the boy. The boy nods hard. “Please,” he says, “don’t take that away from me.” -> needle ; rel:zabuza_momochi+4 ; keep:argued
+> Say nothing. You’ve seen nothing. => “Clever,” says Zabuza. “I’ll remember that.” With him it could mean anything. -> needle ; rel:zabuza_momochi+6 ; keep:silent
+# needle @H
+They go out into the fog. The boy comes running back once more, and puts something in your hand. It’s a needle, a real one made of steel, as thin as a hair.
+“That’s so that you’ve got something from me,” he says. “I haven’t got anything that’s no use, so I took this.”
+> Put it in your collar => From that day on you’ve always got it with you. It’s never pricked you. -> end ; keep:gotneedle ; item:Haku’s needle=A steel needle, thin as a hair. He had nothing that was no use, so he gave you this. ; rel:haku_yuki+6 ; tell:haku_yuki={S} hid me behind the barrels. ; tell:zabuza_momochi={S} kept quiet about the boy. ; log:In the harbour of Kiri you hid a boy called Haku, and he gave you a needle for it.
+> “Then I’ll give you something as well.” Your scarf. => He asks what it’s for. “Against the cold,” you say. “I don’t get cold,” says Haku. He puts it on, all the same, and doesn’t take it off again that winter. -> end ; keep:gotneedle ; keep:scarf ; item:Haku’s needle=A steel needle, thin as a hair. He had nothing that was no use, so he gave you this. ; rel:haku_yuki+10 ; tell:haku_yuki={S} gave me a scarf that I did not need. I still have it. ; log:In the harbour of Kiri you hid a boy called Haku. You got a needle, and he got a scarf.`},
+
+{id:'chain',t:'The Harbour Chain',i:'⛓️',a:[8,78],yr:[71,71],now:true,pr:90,when:'here.zabuza_momochi',p:'Kiri, in the longest fog of the year',d:'All the bells are ringing. Somebody’s tried to kill the Mizukage. There’s a scratching at your shutter.',b:`
+# shutter @H
+The bells have been ringing for an hour. The whole harbour’s shut, with the big chain across the mouth, and you can’t see your own hand outside. There’s a scratching at your shutter. [aside:Outside stands somebody that you’ve only seen once, behind a barrel, and only for as long as it takes to look away.|It’s so polite that only one person comes to mind.]
+Haku’s [scarf:wearing your scarf. It’s got dark patches, and it isn’t his blood.|grown. He’s got blood on his hands, and it isn’t his.] “I’m sorry to disturb you,” he says. “I need thread, hot water, and a way out of the harbour. He’s still alive. The others aren’t.”
+Zabuza’s tried to kill the Mizukage. Zabuza hasn’t managed it.
+> Let him in => He counts your exits while he’s wiping his feet. -> choose ; rel:haku_yuki+6 ; keep:letin
+> “Why did he do it?” => “Because somebody had to,” says Haku. “He says that it was for money. He always says that.” [clan.yuki/clan.hozuki/clan.hoshigaki/clan.kaguya:You think of the lists. Your name’s been on one of them since last spring.|You think of the lists, and of the houses in your street that are empty now.] -> choose ; keep:reason
+> Shut the shutter => You hear him bow. You really do hear it. Then there’s only fog, and the bells. -> end ; keep:shut ; rel:haku_yuki-12 ; trauma+6 ; log:In the night of the bells Haku knocked at your shutter, and you didn’t open it.
+# choose @H
+You’ve got a sewing box, you’ve got a kettle, and [chunin:you’ve got the watch at the chain tonight. In a quarter of an hour you’re supposed to be there.|you know the man who’s got the watch at the chain tonight. He drinks.] It’s not enough time for everything.
+> First the wound => He’s lying in the boathouse among the nets, and he’s taking up all the room. -> sew ; keep:sewed
+> First the chain. He’ll have to hold out. => Haku looks at you for a second. He nods. “He can hold out,” he says, more to himself. -> winch
+> “You can stay here, Haku. You. I could hide you. Not him.” => He really thinks about it, out of politeness. -> stay
+# stay @H
+“You’re very kind,” says Haku. “But if I stay here, I’m somebody who’s hiding. If I go with him, I’m somebody that he needs.”
+“He’d leave you lying there if it were the other way round.”
+“Yes,” says Haku. “He’d say that. And then he’d turn round.” He smiles. “You don’t know him as he is when it’s snowing.”
+> “And you? What do YOU need?” => Nobody’s ever asked him that, and there’s no answer in him that he could reach. “Thread,” he says at last. “And hot water.” -> sew ; rel:haku_yuki+9 ; keep:askedneed ; keep:sewed
+> Fetch the sewing box => “Thank you,” he says. He says it as if you’d understood something. You’re not sure of that. -> sew ; rel:haku_yuki+4 ; keep:sewed
+# sew @H
+The Demon of the Mist’s got a hole in his side that you could put your fist in. “If it’s crooked,” he says between his teeth, “I’ll kill you.” Then he sees who it is. “The one with the herrings,” he says, and lays his head back.
+Haku’s holding the lamp. It isn’t shaking. But the water in the bowl’s frozen.
+> Sew => Your hands remember every sail, every coat, every net. -> sewn / badly ; test:intelligence|34
+> “Haku, put your hand on it. Cold. Very cold.” => He understands at once. The bleeding slows down as if somebody had shut a door. “I didn’t know that it could do that,” whispers Haku. “Something good.” -> sewn ; rel:haku_yuki+10 ; keep:coldhand
+# sewn @H
+Nineteen stitches. Zabuza’s counted. “It’s not crooked,” he says.
+Haku’s let out his breath. And Zabuza’s seen it, and says roughly: “Stop standing there like that. Go and see to the boat.” When the boy’s out: “If I don’t come through, tell him that he was a bad tool. Then he won’t cry.”
+> “I’ll tell him no such thing.” => He looks at the ceiling for a long time. “No,” he says. “You wouldn’t.” -> winch ; rel:zabuza_momochi+14 ; keep:heardhim
+> “He’d cry all the same. You know that.” => “Shut up and tie the knot,” says Zabuza Momochi. His voice isn’t quite as it should be. -> winch ; rel:zabuza_momochi+12 ; keep:heardhim
+# badly @H
+It’s crooked. It’ll hold for a week, and hurt for a year. Zabuza looks down at it. “I’ve had worse,” he says. “From better people.” That’s as near as he gets to a thank you.
+> Wash your hands, and go to the chain => The water in the bowl’s pink, and there’s a thin skin of ice on it. -> winch ; rel:zabuza_momochi+5
+# winch @H
+The chain hangs on a winch as big as a house, and it screams when it’s moved. Every sentry in Kiri knows that sound. In the fog there are lanterns, a lot of them, and they’re coming nearer in a line.
+> Pour lamp oil over the teeth, and turn it slowly, slowly => Link by link. Your arms are burning. The boat’s going under it already. -> out / heard ; test:strength|44
+> Send the lanterns the wrong way => You run along the other pier and shout: “HERE! HE’S OVER HERE!” It’s your own village, and you’re lying to it at the top of your voice. -> out / heard ; test:speed|44 ; keep:liedtokiri
+> Give the signal. Let them be caught. => One pull at the rope would be enough. It’s your village. It’s your duty. The rope’s in your hand. -> betrayed ; keep:rope
+# betrayed @H
+You pull. The bell over the winch rings, and all the lanterns turn round at the same time.
+The boat’s right underneath you. Haku’s looking up. He isn’t angry. He looks at you like somebody who’s got an answer to an old question.
+Then the whole harbour freezes. From one wall to the other, with a crack like a mountain, and over the ice, chain or no chain, runs a boy with a grown man on his back.
+> Let go of the rope => They get away. They’d have got away anyway. You’re left with that. -> end ; keep:traitor ; rel:haku_yuki-30 ; rel:zabuza_momochi-30 ; rep+4 ; trauma+8 ; tell:haku_yuki={S} rang the bell. ; log:In the night of the bells you gave Haku and Zabuza away. They got away over the ice.
+# heard
+It screams. It screams right across the harbour, and the first lantern’s round the corner. [ninja:“What’s going on here?” a captain bellows. You know him.|“You there! Stand still!”]
+> Stand in his way with your arms spread out => “The winch’s broken!” you shout. “Help me!” And he, idiot that he is, helps you. With both hands. In the wrong direction. -> out ; keep:helpedbyfool ; happy+3
+> Let go, and fight your way through => It’s only one man, and it’s only fog. -> out / hit ; fight:The harbour captain
+# hit @H
+You’re lying on the planks and can’t get any air. Above you there’s a sword. Then the captain gets very stiff and falls over like a tree, with a needle in his neck.
+“He’s only asleep,” says Haku’s voice in the fog. “I know the place. I’ll show you some time.”
+> Get up => The chain’s down. You don’t know who did that. -> out ; hp-14 ; keep:savedbyhaku ; rel:haku_yuki+5
+# out @H
+The boat’s only a dark patch now. Haku’s standing at the back. He can’t call out, so he does something else: he puts his hand into the water, and a thin line of ice runs over the whole harbour back to you, until it’s touching the tip of your shoe.
+> Touch it => It’s cold, and then it’s gone. -> end ; keep:helpedflee ; rel:haku_yuki+14 ; rel:zabuza_momochi+10 ; tell:haku_yuki={S} opened the chain. ; tell:zabuza_momochi={S} got us out of the harbour. ; log:In the night of the bells you got Haku and Zabuza out of the harbour of Kiri.
+> Lift your hand => You don’t know if he can see it. In Kiri you never know that. -> end ; keep:helpedflee ; rel:haku_yuki+12 ; rel:zabuza_momochi+10 ; tell:haku_yuki={S} waved. I saw it. ; tell:zabuza_momochi={S} got us out of the harbour. ; log:In the night of the bells you got Haku and Zabuza out of the harbour of Kiri.`},
+
+{id:'mask',t:'What You Pick at Dawn',i:'🌿',a:[9,79],yr:[72,74],pr:40,when:'here.zabuza_momochi',p:'A meadow far from Kiri',d:'You’re on the road, a long way from home. In the wet grass somebody’s picking herbs, and there’s a hunter’s mask lying next to them.',b:`
+# meadow @H
+You’re [ninja:on your way back from a delivery to the coast|travelling with a cart full of dried fish], and you’ve slept badly. The sun isn’t up yet. In the meadow behind the inn somebody’s kneeling in the grass in a pink robe, picking herbs and humming.
+Next to the basket there’s a white mask. It’s the kind that the hunters from Kiri wear, those who go after deserters.
+[traitor:Then the humming stops. “You rang the bell,” says Haku. He doesn’t get up. “I’ve often thought about it. It was your village. I’d have done it, too, if it had been mine.”|shut:Then the humming stops. “You didn’t open,” says Haku in a friendly voice. “That’s all right. There were a lot of shutters.”|“Good morning,” says Haku without turning round. “You still put your left foot down harder.”]
+> ?gotneedle| “I’ve still got your needle.” => He turns round now. His whole face has changed, and it’s still the one from behind the barrels. “You kept it?” he says. “It isn’t even a good one.” -> herbs ; rel:haku_yuki+6
+> “Are you hunting deserters now?” => “I’m hunting one,” says Haku. “Every time somebody else finds him, I get there first, I kill him, and I take the body away with me.” He smiles. “He’s been dead four times this year already. It makes him very bad-tempered.” -> herbs ; keep:maskask
+> ?traitor/shut| “I’m sorry.” => He puts a stalk in the basket. He thinks about it properly, as he does with everything. “It’s heavy, isn’t it?” he says. “Put it here with the rest.” -> herbs ; rel:haku_yuki+14 ; heal+5 ; keep:sorry
+# herbs @H
+You help him. This one’s for fever, that one’s against pain, and this one, with the small white flowers, is no use at all. He’s got a whole handful of it.
+“Zabuza hasn’t noticed yet,” he says. “I put it in his tea because it smells nice. He says that the tea’s got better.”
+> “So you do pick something that’s no use.” => He looks at the flowers in his hand, quite startled, like somebody who’s been caught. -> talk ; rel:haku_yuki+8 ; keep:useless
+> “How is he?” => “He talks in his sleep,” says Haku. “He counts. He was in a class once, and he counts them. In the morning he’s always especially rude.” -> talk ; rel:haku_yuki+5
+# talk @H
+The sun’s coming up. He asks you something, and you notice that he’s been carrying it about with him for a long time.
+“Is there somebody that you’d really like to protect?” asks Haku. “I believe that people only get strong then. Truly strong. For the others it’s only practice.”
+> “Yes. Somebody at home.” => “Then you know it,” he says, content. “Then I don’t need to explain anything to you.” -> trick ; rel:haku_yuki+6 ; keep:someone
+> “You. When you were sitting behind that barrel.” => He doesn’t say anything for a very long time. He sorts all the stalks by length, and then he sorts them again. “But I wasn’t any use to you,” he says at last, quite helplessly. “No,” you say. “None at all.” -> trick ; rel:haku_yuki+14 ; keep:youdid
+> “Yes. And who’s protecting you?” => “I’m the one who protects,” says Haku. You leave it standing there in the grass, and he goes round it a few times with his eyes. -> trick ; rel:haku_yuki+8 ; keep:whoprotects
+# trick @H
+“Come here,” says Haku. “I owe you something. I’ll show you how you kill somebody who’s supposed to stay alive.”
+He takes your hand and puts your finger on a place at the side of his neck. There’s a pulse, quick and light like a bird’s. “Here. And here. As thin as a hair, and only so deep. The heart’s then so quiet that nobody can hear it. For a day, sometimes for two. Everybody thinks that you’re dead. If you hit it a hair’s breadth next to it, then they’re right.”
+He gives you a needle, and turns his neck towards you.
+> Do it. Your hand’s got to know it. => He trusts you completely. That makes it harder, not easier. -> hit / miss ; test:perception|36
+> Practise on a melon first => He laughs. You hadn’t known that he could. You kill eleven melons, and with the twelfth he says: “That one’s only asleep.” You eat the others for breakfast. -> hit ; keep:melons ; happy+5
+> “No. I’m not going to stick a needle in your neck.” => He lowers his hand. “It would’ve been good if somebody besides me had been able to do it,” he says. -> fire ; keep:refusedtrick
+# miss @H
+He goes white, and coughs, and there’s frost on his lips. After a few very long breaths he’s back again. “A hair too low,” he says kindly. “Again. Now you know how it feels.”
+> Again => This time you shut your eyes, and only listen with your finger. -> hit ; keep:secondtry ; trauma+1
+# hit @H
+He sinks into the grass like a coat that somebody’s dropped. No breath. No pulse. The birds go on singing. You sit next to him, and it’s the longest hour of your life, until his eyelashes move.
+“Did it look real?” asks Haku.
+“Too real,” you say.
+> “When will I ever need that?” => “I hope never,” says Haku. He wraps three needles in a leaf for you, and that’s the end of the lesson. -> fire ; keep:point ; stat:perception+1 ; rel:haku_yuki+8
+# fire @H
+In the evening there’s a fire a bit away from the road, and next to it, on a much too small stool, sits Zabuza. [traitor:He’s got his sword across his knees. “I ought to kill you,” he says. “The boy says no. So sit down.”|heardhim:“The one with the herrings,” he growls, and pushes a bowl over to you with his foot. In his language that’s a hug.|“You again,” he says. He doesn’t get up. But he does move his sword, so that there’s room.]
+He’s got a new employer, he tells you. A little fat man with a lot of ships. It’s about a bridge.
+“That’s not what you left Kiri for,” you say. He spits into the fire. “An army costs money,” says Zabuza. “Then I’ll go back, and finish it.”
+Haku’s fallen asleep, sitting up. Without looking, Zabuza takes off his jacket and throws it over him. He notices that you’ve seen it.
+> “Tools rust.” => It’s quiet for a long time. “Yes,” says Zabuza. -> end ; keep:sawjacket ; rel:zabuza_momochi+14 ; rel:haku_yuki+4 ; tell:zabuza_momochi={S} saw the thing with the jacket, and kept quiet about it. ; log:In a meadow far from Kiri you met Haku again, and he showed you a place on the neck.
+> “Tell him, some time.” => “Tell him what?” asks Zabuza, and his look’s supposed to be the end of it. “You know what,” you say. He turns the meat, although it’s long since done. -> end ; keep:sawjacket ; keep:toldzabuza ; rel:zabuza_momochi+10 ; log:In a meadow far from Kiri you met Haku again. You told Zabuza something that he already knew.
+> Say goodbye, and go on your way => In the morning there’s a bunch of herbs on your cart. It’s the ones with the small white flowers. -> end ; rel:haku_yuki+5 ; log:In a meadow far from Kiri you met Haku again, and he gave you flowers that are no use.`},
+
+{id:'bridge',t:'The Unfinished Bridge',i:'🌉',a:[10,80],yr:[75,75],now:true,pr:95,when:'here.zabuza_momochi',p:'The Land of Waves',d:'A small packet has come, without a sender. In it is a needle, and a piece of paper with one sentence on it.',b:`
+# packet
+“You needn’t help,” it says on the paper. “I’d only like there to be somebody who’s seen me.” Below it there’s a drawing of a bridge that stops in the middle.
+You know what it’s about, everybody in the harbours does. In the Land of Waves an old man’s building a bridge, against the will of a shipowner called Gatō. Konoha’s sent people: a jōnin with silver hair, and three children. And Gatō’s hired the Demon of the Mist.
+> Leave at once => You get there on the evening before it. -> hut ; keep:early
+> First tell somebody where you’re going => It costs you a night. You reach the coast at dawn, and there’s fog on the water that isn’t weather. -> fog ; keep:lateboat
+# hut @H
+It’s a house in the trees. Zabuza’s lying on a bed, and he’s been dead for a week, in the way that Haku does it. He can move his fingers again.
+“I met a boy today, in the forest,” says Haku. He’s boiling water. “He was asleep in the grass because he’d trained until he fell over. I asked him who for. He’s got somebody that he’d like to protect.” He puts the lid on very carefully. “I liked him. I’ll have to kill him tomorrow, I think.”
+> “You don’t want to.” => “No,” says Haku. “But nobody’s asked the needle, either.” -> beds ; rel:haku_yuki+5
+> “Come away. Tonight. All three of us.” => From the bed comes a dry noise. “And live on what? On herbs?” But he hasn’t said no. He’s looking at the boy’s back. -> beds ; keep:comeaway ; rel:haku_yuki+6
+> “And if you were allowed to be no use for once? Only tomorrow?” => He’s forgotten the water. It boils over. “I’ve thought about that,” he says very quietly. “[useless/youdid:Since the meadow|Sometimes, when it’s snowing]. It frightened me.” -> beds ; keep:seed ; rel:haku_yuki+12
+# beds
+Later Haku’s asleep. You and Zabuza are looking at the same crack in the ceiling.
+“Gatō isn’t going to pay,” says Zabuza. “I’ve seen his face. Tomorrow he’ll let us do the work, and afterwards he’ll come with every knife that he can get for little money.” He opens and shuts his hand. “I’ll manage them. With one arm if I’ve got to. But the boy will do something stupid.”
+“What?”
+“He’ll jump in front of me,” says Zabuza. “I see it every night.”
+> [point:“I know the place on the neck. If it comes to that, he’ll drop before he can jump.”|“Where do I have to hit him, so that he drops, and lives?”] => He turns his head. It’s the longest look that you’ve ever had from him. “A hair’s breadth,” says Zabuza. “If you miss, I’ll find you. In this world or in the next one.” After a while: “Do it.” -> fog ; keep:pact ; rel:zabuza_momochi+15
+> “Then give him an order. That he’s got to live.” => “I’ve given him a great many orders,” says Zabuza. “He’s only ever broken the one that says that he’s not to care about me.” -> fog ; keep:order ; rel:zabuza_momochi+6
+> “Then tell him that he isn’t a tool.” => He doesn’t answer. But in the night you wake up once, and he’s sitting on the edge of the other bed, and he’s got one big hand on the boy’s hair. It’s as if he were holding something down that could blow away. -> fog ; keep:hand ; rel:zabuza_momochi+8
+# fog @H
+Fog on the bridge. It stops in the middle, there’s only sea after that. You’re crouching behind a pile of planks, and you can see both of them: out there Zabuza and the silver-haired man, and here, quite near, a dome of ice mirrors, and Haku’s in every one of them.
+In the middle there are two boys. The dark one’s down already, with needles all over him. The blond one’s standing over him, and something red’s smoking off his skin.
+The mirrors break. All of them.
+And then the blond boy’s got his fist in front of Haku’s face, and it stops there. The mask falls down in two halves. “You?” says the boy. “From the forest?”
+> Look at the dark-haired boy => You see it at once, because you know the place. He isn’t dead. A hair’s breadth, every single time. He never wanted to. -> asks ; keep:sawmercy ; rel:haku_yuki+4
+> Go nearer => The wood creaks. Haku knows your step. He doesn’t turn round, but his shoulders do something, as if they’d put a load down. He’s been seen. -> asks ; rel:haku_yuki+6
+# asks @H
+“Kill me,” Haku says to the boy. He says it quite politely. “I’ve lost. He can’t use me any more. Do you know what it’s like, not to be any use to anybody?”
+“That’s not a REASON!” shouts the boy. He’s crying.
+And out there in the fog begins a sound like a thousand birds. The silver-haired man’s holding lightning in his hand. Dogs are hanging on to Zabuza’s arms and legs, and he can’t move.
+Haku’s lifted his head. You know that look. You know what he’s going to do before he does.
+> ?point/pact| The needle. The place on the neck. Now. => A hair’s breadth. Your hand’s got to know it. -> asleep / jumped ; test:perception|58 ; keep:threw
+> ?seed/youdid/askedneed| “HAKU! WHO’S GOING TO PICK THE WHITE FLOWERS?” => It’s the stupidest sentence that’s ever been shouted on a battlefield. His foot’s already off the ground. It hesitates. Only for one breath. -> breath ; rel:haku_yuki+10
+> Throw yourself at the silver-haired man => You don’t have to win. You’ve only got to be in the way. -> pushed / jumped ; test:speed|46
+> Run. Reach him. Hold him. => He’s made of ice and wind. Nobody’s ever held him. -> jumped
+# asleep @H
+He drops, in the middle of the first step, like a coat that somebody’s let go of. The last mirror’s empty. It cracks from top to bottom.
+Zabuza’s seen it. With lightning in front of his chest, and a dog on each arm, he’s seen it, and under the bandages there’s something on his face that nobody in Kiri would believe you.
+“Good,” he says. Then, to the silver-haired man: “Now we can.”
+> “WAIT!” you shout. “LOOK BEHIND YOU! ALL OF YOU!” => At the end of the bridge there are lanterns. Fifty, a hundred. In front of them stands a little fat man with a stick. -> gato ; keep:hakulives ; rel:zabuza_momochi+12
+# breath @H
+A breath is all that the blond boy needs. He doesn’t know any jutsu for this. He simply falls round Haku’s legs with his whole weight, and holds on, and howls: “YOU’RE NOT GOING! YOU’RE STAYING HERE!”
+Haku could shake him off. Haku’s killed people who were heavier. He’s looking down at that yellow hair, and his hands are hanging there, and don’t know what they’re for.
+And the lightning gets there without anybody jumping. Zabuza’s turned himself so that it takes the arm, and not the heart.
+> “STOP! LOOK BEHIND YOU!” => At the end of the bridge there are lanterns. Fifty, a hundred. In front of them stands a little fat man with a stick. -> gato ; keep:hakulives ; keep:held ; rel:haku_yuki+10
+# pushed @H
+You hit him from the side, at full speed. The lightning goes past your ear, past Haku’s hair, and into the stone. It leaves a hole that you could sleep in. The silver-haired man looks at you with one red eye, and he’s got to decide whether you’re an enemy.
+“Look at the boy,” you gasp. “Look where he’s standing.”
+He looks. Haku’s standing in front of Zabuza with his arms spread out, and his eyes shut. He’s still waiting for it.
+> “It’s over. Look behind you.” => At the end of the bridge there are lanterns. Fifty, a hundred. In front of them stands a little fat man with a stick. -> gato ; keep:hakulives ; wound:lightning burns|2|18 ; rel:haku_yuki+12
+# jumped @H
+?threw| It’s a hair too low. Haku stumbles, his lips go white, and he looks round at you, astonished. But he doesn’t fall. He’s got one mirror left, and from there it’s only one step to Zabuza.
+He’s faster than you. He’s always been faster than everybody.
+When the fog lifts, he’s standing in front of Zabuza with his arms spread out, and the lightning’s gone through him. He isn’t in pain any more. He’s looking over the silver-haired man’s shoulder, straight at you, and he looks as he did that time in the shed: glad to belong to somebody.
+> Look at him. That’s what he asked you for. => You don’t look away. It’s the only thing that he ever wished for himself, and you do it properly. -> gato ; trauma+12 ; keep:hakudead
+# gato
+“Well, well,” says Gatō. “The Demon of the Mist. A poor little beaten puppy, more like.” [hakudead:He walks up to Haku and pokes him with his stick. “Is that one finished as well?”|He looks at Haku, who’s lying there in the lap of the blond boy. “And that thing’s broken? Saves me a wage.”]
+It gets very quiet. The blond boy’s begun to shout at Zabuza. That he can’t just stand there. That Haku gave everything for him. That he can’t really not feel ANYTHING.
+“Boy,” says Zabuza. “Not one more word.” The bandages have slipped. He’s crying. He’s doing it badly, like somebody who’s never practised.
+“Somebody give me a knife.”
+> Give him yours => Both of his arms are useless. He takes it between his teeth. -> hundred ; rel:zabuza_momochi+12 ; keep:gaveknife
+> “You’ve got two arms. They’re mine. I’m coming with you.” => He looks you up and down. [sewed/heardhim/sawjacket/pact:“The one with the herrings,” he says.|“I hardly know you,” he says. “Good. Then I needn’t be polite.”] Then he laughs, hoarsely and loudly, and it’s the first time that you’ve heard it. -> together ; keep:withhim ; rel:zabuza_momochi+15
+# hundred
+He goes through a hundred men like a wind through reeds. He doesn’t stop for any of the blades. You count eight, nine, eleven of them in his back, and he goes on. When he’s standing in front of Gatō, there’s nobody behind the bandages any more except for the demon that they always wanted.
+Afterwards he lies on the planks, and there are none of Gatō’s men left who’d want to be paid.
+> [hakulives:Carry Haku over to him|Lay Haku down next to him] => It’s begun to snow. In this land, in this month, that never happens. -> snow ; keep:zabuzadead
+# together
+“Left side,” says Zabuza, and that’s the whole plan.
+There are a great many of them. You see teeth, sticks, cheap knives. And you see a man who’s fighting with his feet, his shoulders and his teeth, and who, every time that one of them gets behind you, happens to be standing there already.
+> To Gatō. Right through the middle. => It’s only forty steps. -> alive / fell ; fight:Gatō’s hired knives
+# alive
+Gatō’s got to the edge, where the bridge stops. “I’ll pay you double,” he says. “Triple!”
+“You laughed about the boy,” says Zabuza. After that there’s a splash, and a stick with a silver knob that nobody needs any more.
+Then his legs give way. He’s got four knives in him. He ought to have eleven. The other seven, you find out later, are more or less in your coat.
+> “Sit down. I’ve got thread with me.” => “If it’s crooked,” says Zabuza. “Yes, yes,” you say. It begins to snow. -> snow ; keep:bothlive ; hp-10
+# fell
+You go down, five steps too early. It’s dark, and there are boots everywhere. Then something heavy falls over you, and stays there. It’s Zabuza. He’s holding himself up on his elbows, and all the knives that were meant for you are looking for him.
+“Tell the boy,” he says into your ear. And then he does tell you, after all, all of it, quite fast.
+When it gets light, there’s nobody standing there any more. Not even Gatō.
+> Crawl out from under him => It’s begun to snow. -> snow ; wound:cuts all over|2|22 ; keep:zabuzadead ; keep:message
+# snow
+[hakulives:In the afternoon Haku opens his eyes. The first thing that he does is count who’s there.|There are two graves on the hill above the sea, and the big sword’s stuck into one of them. The blond boy’s brought a rice ball, and he’s arguing with the girl about whether you’re allowed to eat it.]
+[bothlive:Next to him on the planks lies Zabuza, stitched up like an old sail, and he’s snoring.|]
+> ?bothlive&hakulives| “He’s asleep. He’s been holding your sleeve the whole time.” => Haku looks at the big fist round his sleeve. He doesn’t move, all day long, so that it won’t let go. -> after ; save:haku_yuki=Somebody knew the place on his neck, or the right word, on the bridge in the Land of Waves ; save:zabuza_momochi=Stitched up on the bridge in the Land of Waves ; rel:haku_yuki+20 ; rel:zabuza_momochi+10
+> ?bothlive&hakudead| Sit down next to Zabuza, who’s sitting next to the grave => He doesn’t speak for three days. On the fourth he asks you which ones they are, the ones with the small white flowers. He plants them himself. Badly. -> end ; kill:haku_yuki=Threw himself in front of Zabuza on the bridge in the Land of Waves ; save:zabuza_momochi=Stitched up on the bridge in the Land of Waves ; end:zabuza ; rel:zabuza_momochi+15 ; trauma+4 ; line:needle=Somebody in our family saw Haku of the ice, and did not look away. ; log:Haku died on the bridge. Zabuza lives, and plants white flowers.
+> ?zabuzadead&hakulives| Tell him => He asks only one thing: whether Zabuza was alone. “No,” you say. [message:And then you tell him what you’re supposed to tell him, word for word.|“He cried,” you say. “For you. In front of everybody.”] Haku puts both hands over his mouth. -> after ; save:haku_yuki=Somebody knew the place on his neck, or the right word, on the bridge in the Land of Waves ; kill:zabuza_momochi=Killed Gatō and fell on the bridge in the Land of Waves ; rel:haku_yuki+15 ; trauma+4
+> ?zabuzadead&hakudead| Stick the needle into the earth, between the two of them => “I’ve seen you,” you say. It’s only a few words. They’re the ones that he asked for. -> end ; kill:haku_yuki=Threw himself in front of Zabuza on the bridge in the Land of Waves ; kill:zabuza_momochi=Killed Gatō and fell on the bridge in the Land of Waves ; end:grave ; line:needle=Somebody in our family saw Haku of the ice, and did not look away. ; heal+3 ; log:Haku and Zabuza lie on a hill above the sea. You were there, and you didn’t look away.
+> Go down to the sea for a moment => The snow’s falling into the water, and it doesn’t make any noise. After a while you go back up. -> snow
+# after @H
+Weeks later you’re sitting on the finished bridge, with your legs over the edge. They’ve given it a name, it’s after the blond boy. Haku’s next to you. He hasn’t got a mask any more. The two halves are in the sea.
+“What am I for, now?” he asks.
+[bothlive:Behind you somebody’s swearing at a fishing net. Zabuza’s been trying for a week to mend it with one arm in a sling. It’s the most dangerous net in the Land of Waves.|On the hill the big sword’s stuck in the earth, and somebody hangs flowers on it every morning.]
+> “For nothing. You’re just here.” => He tries it out, like boots that are too big. “Just here,” says Haku. He looks at his hands. After a while he puts one of them into the water below him, and out on the sea, for no reason at all, a flower of ice opens. -> end ; end:haku ; rel:haku_yuki+15 ; happy+10 ; heal+8 ; line:needle=Somebody in our family hid Haku of the ice behind fish barrels, and later held him back on a bridge. ; tell:haku_yuki={S} says that I am just here. ; log:Haku lives. He’s learning to be no use.
+> “I don’t know. But the old man still needs somebody for his nets.” => “I can do nets,” says Haku quickly. Then he hears himself, and begins to laugh, until he’s got to hold on to the railing. “Tomorrow,” he says. “Today I’m not doing anything.” -> end ; end:haku ; rel:haku_yuki+12 ; happy+8 ; line:needle=Somebody in our family hid Haku of the ice behind fish barrels, and later held him back on a bridge. ; tell:haku_yuki={S} came when I asked for it. ; log:Haku lives. He’s got a hut in the Land of Waves, and a day off.`}
+]});
+
+ENGINE.define('story','madara_falcon',{title:'One Falcon, Two Nests',icon:'🦅',when:'year.m18.m5',gap:2,w:{M:'madara_uchiha'},chapters:[
+{id:'cliff',t:'The Same Nest',i:'🪺',a:[7,60],yr:[-18,-8],pr:34,asks:99,p:'A cliff on the border',d:'You’ve been climbing since dawn, because of a falcon’s nest. Somebody else is coming up from the other side.',b:`
+# cliff @M
+It’s the time in which a child learns to count by the graves. But on this cliff there’s a falcon’s nest, and whoever’s got a falcon gets news a day earlier than everybody else. So you’re climbing.
+Your hand reaches over the last edge. Another hand reaches over it from the other side at the same moment. After that comes a lot of black hair, and under it a very annoyed face.
+[clan.uchiha:It’s Madara. He’s Tajima’s son, and he’s supposed to be on watch, just like you.|clan.senju:He’s got a fan on his collar. An Uchiha. You’ve learned what you’ve got to do now, long before you learned how to read.|He’s got a fan on his collar. An Uchiha. Your people make a wide circle round that sign.]
+“I was here first,” says Madara Uchiha.
+> “You’ve got moss in your hair.” => He reaches up. There really is moss. While he’s busy with it, you pull yourself up over the edge. -> nest ; rel:madara_uchiha+5 ; happy+2
+> “By a finger. Which finger do you want to keep?” => His eyes narrow. Then he laughs, a short, surprised bark. “That was good,” he says. “I’ll use that.” -> nest ; rel:madara_uchiha+6 ; keep:bold
+> Reach for your knife => He’s already got his. So there you both hang, each with one hand on the rock and the other one on a blade, forty metres above the ground. After a while your arms get tired. “This is stupid,” says Madara. -> nest ; keep:knives
+# nest @M
+In the nest there’s one single chick. Ugly, grey, with a beak that’s too big. Next to it are two empty shells, and there’s no mother anywhere. There’s an arrow in the bush below.
+“One,” says Madara. “And two of us.”
+He’s sat down on the edge so that he can see you and has the rock behind him. You notice that. When you move round him to get a better look at the chick, he turns with you, the whole time.
+> “Why do you keep turning round?” => “I can’t have anybody behind me,” he says. “Then I can’t do anything. I can’t think. I can’t even...” He goes red up to his ears. “Never mind what.” -> back ; rel:madara_uchiha+5 ; keep:knowsback
+> “Who gets it?” => “Whoever it goes to,” says Madara. He whistles. You whistle, too. The chick looks from one to the other, falls over, and is sick on both of you. -> back ; happy+3 ; keep:sick
+> Feed it => You’ve got dried meat, he’s got the patience. You chew, he holds. For something like this you need four hands, it turns out. -> back ; rel:madara_uchiha+7 ; keep:fed
+# back @M
+“I had brothers,” says Madara, without your having asked. He says it to the chick. “Four. Now I’ve got one. Izuna. If anything happens to him, I’ll set the world on fire.”
+He isn’t boasting. It sounds like somebody telling you what the weather’s going to be like.
+> Tell him about somebody you’ve lost => You tell him. He listens with his whole face. When you’ve finished he says the name once, so that he’s got it right. -> split ; rel:madara_uchiha+9 ; keep:toldlost ; heal+3
+> “Burning doesn’t bring anybody back.” => “No,” says Madara. “But it’s warm.” You’ll often think of that later. -> split ; rel:madara_uchiha+3 ; keep:warm
+> “Then take good care of him.” => “I never sleep before he does,” he says, as if that were the most natural thing in the world. -> split ; rel:madara_uchiha+6 ; keep:care
+# split @M
+In the end you agree on something that no clan would ever sign: it’ll have two nests. One month here, one month there. It’ll learn to fly between you. And nobody at home will ever hear about it.
+“It needs a name,” says Madara.
+> “Moss.” => He looks at you for a long time to see if you mean it. The chick makes a noise. “It’s agreed,” says Madara with dignity. -> end ; q:falcon=Moss ; keep:shared ; rel:madara_uchiha+8 ; tell:madara_uchiha={S} climbed for the same falcon. We called it Moss. ; log:On a cliff on the border you and Madara found a falcon chick, and shared it.
+> “Truce.” => It’s a word that you both only know from old people. “It won’t last, with that name,” says Madara. But he says it to the chick, very quietly, to see if it’ll listen. It does. -> end ; q:falcon=Truce ; keep:shared ; rel:madara_uchiha+8 ; tell:madara_uchiha={S} climbed for the same falcon, and called it Truce. ; log:On a cliff on the border you and Madara found a falcon chick, and called it Truce.
+> “You have it. All of it. I’ll only visit.” => He can’t cope with that. All the way down he’s looking for the catch. “I’m calling it Debt, then,” he shouts up to you from below. “So that I don’t forget!” -> end ; q:falcon=Debt ; keep:shared ; keep:gave ; rel:madara_uchiha+14 ; tell:madara_uchiha={S} left me the falcon. I still owe something for it. ; log:On a cliff on the border you left Madara a falcon chick.`},
+
+{id:'letter',t:'What It Had on Its Leg',i:'🪶',a:[9,62],yr:[-14,-4],pr:36,p:'A camp, the night before a battle',d:'The falcon’s come at the wrong time, and with something on its leg that isn’t for you.',b:`
+# camp
+[q.falcon:{q:falcon}’s grown into something that other birds go round. For years it’s been flying between two camps which only ever send each other arrows. It’s brought you feathers, a tooth, once half a rice cake. Madara’s letters are very short. “It eats too much at your place,” he wrote in spring.|A falcon’s landed on your tent. You’ve never seen it before, but it’s used to people.]
+Tonight it isn’t your month. It’s got a red thread on its leg, and a strip of paper that’s rolled up very tightly. Tomorrow there’s going to be a battle down in the valley.
+> Read it => ‘Ford at first light. Izuna in front with nine. The rest come through the wood when they’re in the water.’ It’s his handwriting. It’s not for you. The bird’s simply flown to its other nest out of habit. -> know ; keep:read
+> Give the bird something to eat first => It eats as if it hadn’t seen anything for days. The strip of paper comes loose by itself, and there it lies. ‘Ford at first light. Izuna in front with nine.’ You haven’t read it. It’s read itself to you. -> know ; keep:read
+> Send it on without reading it => It looks at you, offended. Then it flies off into the dark towards the wood. That night you don’t sleep, because now you know that there’s something to know. -> dawn ; keep:unread ; rel:madara_uchiha+4
+# know
+[clan.uchiha:It’s your own side. But the paper was meant to go to the men in the wood, and they don’t know anything now. Without them Izuna will be standing in the water at first light with nine people against all the others.|So you know where they’ll come from. You know who’ll be in front. With this strip of paper the battle could be over by breakfast.]
+You think of a boy on a cliff. ‘If anything happens to him, I’ll set the world on fire.’
+> [clan.uchiha:Run to the wood yourself|Take the paper to your people] => [clan.uchiha:It’s eleven miles, at night, through other people’s sentries.|Your commander reads it, and claps you on the shoulder so hard that you nearly fall over. “Good bird,” he says.] -> dawn ; keep:gavepaper ; rep+3
+> Go down to the ford. Alone, now, in the dark. => There’s fog on the water. On the other bank somebody’s sitting on a stone, with his back to a rock. -> ford ; keep:wentford
+> Burn it, and say nothing to anybody => It’s a very small flame. Nobody’s going to thank you for it, and nobody’s going to find out. -> dawn ; keep:burned ; trauma+2
+# ford @M
+“You’ve read it,” says Madara. He’s not shouting. He’s got his hand on his sword.
+Next to him a second one’s getting up out of the fog, slimmer, with a long plait. “Is that the one with the bird?” asks Izuna. “I’ve always imagined you taller.”
+> “Take your brother out of the front row tomorrow.” => It’s got very quiet. “Why are you telling me that?” asks Madara. “Because otherwise it’ll get warm,” you say. He’s understood. You can see it. -> izuna ; rel:madara_uchiha+14 ; keep:warned
+> Give the paper back to him, folded => He takes it. He looks at the fold, and at your hands. “You could have won tomorrow with that,” he says. “Yes,” you say. -> izuna ; rel:madara_uchiha+12 ; keep:gaveback
+> “Neither of you comes to the ford, and neither do we. Then nobody drowns.” => Izuna laughs. Madara doesn’t. He’s looking at the water as if he could see something there that isn’t allowed to be there. “You’re talking like Hashirama,” he says, and it’s the first time that you’ve heard him say that name without spitting. -> izuna ; rel:madara_uchiha+10 ; keep:nobody
+# izuna @M
+Izuna’s got a gourd of something hot with him, and he pours three cups. He talks for all of you. That his brother once fell into a dung heap because he was watching a buzzard. That he practises looking dangerous in front of puddles.
+“Izuna,” says Madara.
+“And he’s got an entire box with your letters,” says Izuna. “There are nine. He knows them by heart.”
+> “Mine are in a boot.” => For a moment three people are sitting at a ford and laughing, very quietly, because on both sides there are sentries who’d kill them for it. You think: we’ll never get older than this. -> dawn ; rel:madara_uchiha+8 ; rel:izuna_uchiha+12 ; happy+6 ; keep:threecups
+> Drink up, and go before it gets light => “Don’t stand in front tomorrow,” Izuna calls softly after you. You could have said the same to him. -> dawn ; rel:izuna_uchiha+8 ; keep:threecups
+# dawn @M
+First light. Fog, horns, and then the sound that you never get used to, when two rows run into each other.
+[gavepaper:They’ve been waiting for it. It’s going exactly as it said on the paper, and it’s terrible.|nobody:It’s smaller than it was supposed to be. Somebody’s given the wrong order in the wood, and then somebody else did it on your side. Nobody’s ever found out who.|warned:Izuna isn’t in the front row. He’s swearing at his brother from the third.|It’s a battle like all the others. That’s what’s so bad about it.]
+And then he’s standing in front of you, up to his knees in the river, with red eyes, and all round you people are fighting who mustn’t see that you know each other.
+> Fight him. For real, so that everybody believes it. => He understands at once. It’s the best fight of your life, and not one of the blows is meant. At the end you’re both lying in the water, out of breath, and he says without moving his lips: “Your left side’s still open.” -> end / end ; test:strength|36 ; keep:sham ; rel:madara_uchiha+12 ; stat:strength+1 ; tell:madara_uchiha={S} stood in front of me in the river, and we both fell down. ; log:You and Madara fought in the river, and only the two of you knew that it was a play.
+> Turn your back to him, and go for somebody else => You feel his look between your shoulder blades for the whole of the way. He could. He doesn’t. You’re the only person in the world who knows what it means to him when somebody’s got their back to him. -> end ; keep:turnedback ; rel:madara_uchiha+14 ; tell:madara_uchiha={S} turned a back to me, in the middle of a battle. ; log:In the middle of a battle you turned your back to Madara, and nothing happened to you.
+> ?read| Tell him what you did with his letter => [gavepaper&!clan.uchiha:“It was me. The paper.” It’s not his eyes that change. It’s everything else. “Izuna’s got it in the leg,” he says. “He’s alive. That’s why you are, too.” Then he’s gone.|You’ve got to shout it, and all the same nobody hears it except for him. “I know,” he shouts back. “You left grease on the bird!” It’s the wrong place to laugh. You both do, and then the next row’s there, and carries you apart.] -> end ; keep:confessed ; ?gavepaper&!clan.uchiha? rel:madara_uchiha-15 ; ?gavepaper&!clan.uchiha? trauma+6 ; ?!gavepaper? rel:madara_uchiha+8 ; tell:madara_uchiha={S} read my letter, and told me so. ; log:The falcon brought you a letter that wasn’t yours, and you told Madara so to his face.`},
+
+{id:'room',t:'A Room Without a Lamp',i:'🕯️',a:[10,64],yr:[-3,-1],when:'dead.izuna_uchiha',now:true,pr:60,mood:'hard',p:'The camp of the Uchiha',d:'The falcon’s sitting on your window sill, and there’s nothing on its leg. It won’t go away.',b:`
+# sill
+Everybody’s heard about it. Izuna Uchiha’s dead. It was a blade of the Senju, faster than anybody can see. On the last evening he gave his brother his eyes.
+The falcon’s sitting on your window sill. No thread, no paper. It’s ruffled, and it hasn’t eaten. It looks at you, flies a few metres, and comes back again.
+> Follow it => [clan.uchiha:It isn’t far. Nobody at the fire dares to go into that house. They look up when you walk past them, and one of them shakes his head.|It’s the camp of the Uchiha. The sentries lift their spears, and then they see the bird, and what it’s doing. It’s sitting down on your shoulder. An old man with one arm says: “Let them through. Somebody’s got to.”] -> room
+> Send it back with a feather of your own on its leg => It’s the only thing that you’ve got. It flies. You never find out if it arrived. -> end ; keep:sentfeather ; rel:madara_uchiha+3 ; trauma+3 ; log:When Izuna was dead you sent Madara a feather.
+# room @M
+It’s dark in there. He’s sitting on the floor in the middle of the room, and for the first time since you’ve known him there’s no wall behind him. He’s got a bandage over his eyes.
+“Stay in front of me,” he says. “Or don’t. It doesn’t matter any more.”
+[threecups:There are three cups on the floor. One of them’s lying on its side.|There’s a box next to him. It’s full of small, folded papers.]
+> Sit down behind him, back to back => He goes stiff as a board. You feel how he stops breathing. You stay sitting there, and don’t do anything at all. It takes a very long time. Then a weight comes against your shoulder blades, bit by bit, until he’s leaning there. -> brother ; rel:madara_uchiha+20 ; keep:backtoback
+> Sit down in front of him, where he can hear you => “You breathe loudly,” he says after a while. “Izuna did that, too.” -> brother ; rel:madara_uchiha+10
+> Light a lamp => “What for?” he asks. “For me,” you say. “I can’t see you otherwise.” He makes a sound that could be anything. -> brother ; rel:madara_uchiha+8 ; keep:lamp
+# brother @M
+“They want to make peace,” says Madara. “Hashirama. He was standing there with tears in his eyes, and he put out his hand. Over my brother.” You can hear how he’s swallowing. “Izuna said: don’t believe them. It was the last thing he said to me. And I’ve got his eyes in my head now. Do you know what I see when I shut them? Him. When I open them, everything that he won’t see any more.”
+> “What do you want? Not Izuna. You.” => “I’m not used to that question,” says Madara. After that comes nothing for a long time. “A place where nobody’s brother’s got to die,” he says. “We’d thought that up once. By a river. We were children.” -> hope ; rel:madara_uchiha+10 ; keep:river
+> “He said it because he was dying. He was afraid for you.” => “Do you think that I don’t know that?” he shouts. The lamp, or the dark, or something trembles. Then, quite small: “If I believe Hashirama, I leave Izuna alone.” -> hope ; rel:madara_uchiha+7 ; keep:fear
+> ?warm| “Now it’s going to get warm. Is it?” => He remembers. He’s got every word in there that was ever said to him. “Yes,” says Madara. “I’ve already thought about where I’d begin.” But he doesn’t get up. -> hope ; rel:madara_uchiha+6 ; keep:fire
+> “Then don’t make peace. Nobody can ask that of you.” => “No,” he says slowly. “Nobody can.” It sounds like a door, but you don’t know if it’s opening or shutting. -> hope ; keep:nopeace ; rel:madara_uchiha+4
+# hope @M
+Outside, the bird’s screaming. He holds out his arm, without the glove, and it comes in through the window and sits down on his bare skin. It hurts him. You can see that it does him good.
+“Tell me what it looks like,” he says. “I’ve got the bandage for three more days.”
+> Tell him exactly how it looks => The torn feather on the left. The yellow ring round the eye. That it’s got fat, because it’s being fed in two places. You talk until it’s light. At one point he laughs, and is frightened by it. -> end ; keep:described ; rel:madara_uchiha+12 ; heal+3 ; tell:madara_uchiha={S} was my eyes for one night. ; log:After Izuna’s death you sat with Madara in the dark, and told him what the falcon looked like.
+> “Like somebody who’s come back, although nobody was holding it.” => He strokes the feathers with one finger, the wrong way and then the right way. “That’s rare,” says Madara. -> end ; keep:cameback ; rel:madara_uchiha+10 ; tell:madara_uchiha={S} came, when nobody else dared to. ; log:After Izuna’s death you went to Madara, when nobody else dared to.`},
+
+{id:'leaf',t:'The Name for All of It',i:'🍃',a:[12,68],yr:[0,1],now:true,pr:90,gap:1,when:'dead.izuna_uchiha&here.hashirama_senju',p:'The cliff over the new village',d:'Down there they’re building houses. The falcon’s circling over the cliff, and somebody’s standing up there with a bundle.',b:`
+# cliff @M
+It’s the same cliff. The nest’s long gone. But down where there used to be a border you can see roofs, a street, smoke from kitchens. Uchiha and Senju are carrying the same beam, and are arguing about which way round it goes.
+Madara’s standing up there, in his travelling clothes. The falcon’s on his arm. [described/cameback:He heard you coming a long time ago, and he’s left you standing behind him. That’s how you know that he’s been expecting you.|He turns round, so that he’s got the rock behind him. He still does that.]
+“I gave it its name,” he says. “Did you know that? I picked up a leaf, it had a hole in it, and I looked through it. And there was all of it. Now I’m the only one who still only sees the hole.”
+> “You want to leave.” => “They’ve made Hashirama their Hokage,” says Madara. “They looked past me when they were counting. It wasn’t even meant badly. That’s what’s bad about it.” -> why ; keep:leaving
+> Look at the village with him for a while => “The one with the blue door,” he says, “has got four children. They’re all still alive.” He says it as if he were reading out a miracle. Then he picks up his bundle. -> why ; rel:madara_uchiha+6 ; keep:bluedoor
+# why @M
+“It won’t last,” he says. “They’re only being good because they’re tired. Give them ten years. Give them a drought. Then somebody will put an Uchiha up against a wall, and will say that it was for the village.” [clan.uchiha:He looks at you. “I asked our people to come with me. All of them. Not one stood up. You weren’t there. So I’m asking you.”|“I told my own people. Not one stood up. They want to go on eating.”]
+You’d like to say that he’s wrong. [year.0.0:The paint on the gate isn’t even dry yet.|You’ve seen how some people go quiet when somebody with a fan on their back comes into a shop.]
+> “You’re right. That’s why you’ve got to stay.” => He opens his mouth, and there’s nothing in it. For a moment you can see the boy with moss in his hair. “Who else would notice it?” you ask. -> stay ; rel:madara_uchiha+10 ; keep:needed
+> “And Izuna? Would he have come with you?” => It’s the only blow in all these years that’s really hit him. “Izuna would have had a blue door,” he says after a long time. -> stay ; rel:madara_uchiha+6 ; keep:izunadoor
+> [clan.uchiha:“I’m not coming with you. I live here.”|“Then go. But don’t come back with fire.”] => “No,” says Madara. “I thought so.” He’s not even angry. He was hoping only a little, and he’s ashamed even of that. -> fly ; keep:letgo
+# stay @M
+He’s put the bundle down. It’s standing there between the two of you like a third person.
+“You’ve got one evening,” says Madara. “Till the falcon’s back. Then I’m going, or I’m not going.” He lets it fly. It goes up in circles, and it’s gone.
+> Fetch Hashirama up here => You run. You find him on a roof, with nails in his mouth. He understands from your face, and comes as he is, barefoot. -> three ; keep:fetched
+> Take Madara down there. In at the blue door. => He doesn’t want to. You simply hold it open for him until he’s got no choice. -> door ; keep:took
+> ?backtoback/turnedback| Turn your back to him, and sit down on the ground => He knows what that means. He’s the only one who does. After a while he sits down as well, his back to yours, and you’re both looking in different directions. “There’s nothing behind me now,” says Madara. “Only you.” “Yes,” you say. “That’s what a village is supposed to be.” -> night ; rel:madara_uchiha+20 ; keep:lastback
+# three @M
+“You’re leaving,” says Hashirama. He takes the nails out of his mouth.
+“You’re crying,” says Madara. “You always cry.”
+“I’m doing it for both of us!”
+They’re standing opposite each other, these two who’ve moved mountains out of anger, and they don’t know what to do with their hands. You realise that nobody’s ever done this job: standing next to them.
+> “Tell him about the Hokage thing. Out loud.” => Madara tells him, through his teeth. Hashirama goes quite pale. “I thought that you didn’t want it,” he says. “I’d have asked you. Every day I thought that you didn’t want it.” It’s too late, and it’s the truth, and they both know both of those. -> night ; keep:spoke ; rel:madara_uchiha+12 ; rel:hashirama_senju+12
+> Put a flat stone in each one’s hand => You’ve heard about the river. Everybody has. There isn’t a river up here, only the drop, and the evening. They throw all the same. Hashirama’s stone goes further. “You cheated,” says Madara. For a moment they’re both eleven. -> night ; keep:stones ; rel:madara_uchiha+15 ; rel:hashirama_senju+10 ; happy+5
+# door @M
+Behind the blue door lives a Senju woman with an Uchiha man, and four children. They all go white when they see who’s ducking his head to get in under the beam. Then the smallest one asks if the hair’s real.
+He’s got to sit down. There’s soup. He’s sitting there with his back to the open door, in front of everybody, and you’re the only one who sees how much that’s costing him, and that he’s doing it.
+> Sit down between him and the door => He notices. He doesn’t turn round. He asks if there’s any more soup. -> night ; keep:guarded ; rel:madara_uchiha+16
+> Let the child pull his hair => “It’s real,” says Madara Uchiha, bent over, with tears in his eyes. It’s only from the pulling. Of course. -> night ; rel:madara_uchiha+12 ; happy+5
+# night @M
+The falcon’s come back. It’s late, the lamps are on down there, and it’s sitting on the bundle and cleaning itself.
+“It was a good evening,” says Madara. You already know from the way that he says it. “That’s exactly why. If I stay, I’ll spoil it for them. I know myself. I’d stand at that gate every night, counting who’s looking at us in what way. And one day I’d be right.”
+He shoulders the bundle.
+> “Then stay until morning. Go when it’s light, and not like a thief.” => He thinks it over. Then he puts it down again. You both sit up there until the sun’s on the roofs. In the morning, he goes down the main street, right through the middle, and the woman with the blue door gives him a loaf of bread to take with him. Nobody’ll be able to say later that he went without anybody saying goodbye. -> fly ; keep:daylight ; rel:madara_uchiha+15
+> “I’ll walk part of the way with you.” => It’s a long way. You talk about nothing at all: about birds, about knots, about how Izuna once ate a candle. At the old ford he stops. -> fly ; keep:walked ; rel:madara_uchiha+12
+> Draw your weapon. You won’t let him go. => “Your left side,” says Madara sadly. It doesn’t take long. When you wake up, there’s a coat over you, and it isn’t yours. -> fly ; keep:foughthim ; hp-20 ; rel:madara_uchiha+4
+# fly @M
+[foughthim:The bird’s sitting next to you on the coat. He’s left it with you.|He takes the leather strap off the falcon’s leg. “It’s got to choose now,” he says. “There aren’t two camps any more.” It looks from one to the other, as it did on the first day. This time it isn’t sick on anybody.]
+Soon people will be telling each other about a valley, a fight that split the mountains, and how Hashirama came home alone. [daylight/walked/lastback:You’ll know something else as well.|You’ll always ask yourself what you should have said.]
+> Hold out your arm => It comes to you. He nods, as if a sum had come out right. “Good,” says Madara. “Then something of mine lives here.” He goes, and he turns round once. He’s never done that before without there being a danger. -> last ; keep:keptbird ; end:friend
+> “Go with him. He’s got nobody.” => You say it to the bird. It understands, or it only sees something move. High up there there’s a dark point over a dark point, for a long time. -> last ; keep:sentbird ; end:alone ; rel:madara_uchiha+10
+# last
+[keptbird:The falcon lives for another eleven years. It hates everybody except for you. One autumn, long after the fight in the valley, when Madara’s name’s been carved into a stone, it flies off, and comes back the next morning. It’s got a red thread on its leg.|One autumn, long after the fight in the valley, when Madara’s name’s been carved into a stone, there’s an old falcon sitting on your window sill. It’s got a red thread on its leg.]
+There’s no message. Only a leaf. Somebody’s made a small hole in it.
+> Look through it => You see a street, a gate, a blue door. All of it. -> end ; heal+6 ; line:falcon=Somebody in our family shared a falcon with Madara Uchiha, and never told anybody where the leaf came from. ; item:The leaf with the hole=You can see a whole village through it. ; tell:madara_uchiha={S} was the last one that I turned round for. ; log:Madara left. Years later a falcon brought you a leaf with a hole in it.
+> Burn it, before anybody asks => It’s a very small flame. [burned:You’ve burned something for him once before.|It smells of autumn.] Nobody finds out from you that there might be somebody still alive out there. -> end ; trauma+2 ; keep:hidleaf ; line:falcon=Somebody in our family shared a falcon with Madara Uchiha, and took a secret about it to the grave. ; log:Madara left. Years later something came that you burned.`}
+]});
+
+ENGINE.define('story','jiraiya_book',{title:'Page One Is Always Bad',icon:'📖',when:'village.konoha',gap:2,chapters:[
+{id:'first',t:'A Hero Who’s Much Too Handsome',i:'✒️',a:[10,70],yr:[44,60],when:'war',pr:28,asks:99,auto:['q:hero=the Heron'],w:{J:'jiraiya'},p:'A tent behind the front, in the rain',d:'In the next tent somebody’s reading aloud. It’s awful, and it’s about a hero.',b:`
+# tent @J
+It’s been raining for six days. [ninja:You’re waiting behind the front, with wet feet, for somebody to tell you where to go.|You’ve come along with the supply carts, with wet feet, because everybody who can carry something is needed.] In the tent next door somebody’s reading aloud to himself.
+“‘...and the hero, whose jaw was like a cliff and whose hair was like a waterfall, knew no fear, and laughed.’” It’s quiet. “‘Loudly’,” adds the voice.
+> Laugh => It just slips out. The tent flap flies open. A big man with a white mane’s standing there, and red lines run down his face, and he’s got ink on his nose. “Which part?” asks Jiraiya, one of the three that everybody’s talking about. “Which part was funny?” -> page ; rel:jiraiya+4 ; keep:laughed
+> “Nobody’s got a jaw like a cliff.” => “I have,” says a deep voice. A big man with a white mane comes out into the rain and shows you from the side. You think about it. “More like a dam,” you say. -> page ; rel:jiraiya+6 ; keep:dam
+> Pull the blanket over your head => It doesn’t help. He comes in. He sits down on your feet. “You’re awake,” says Jiraiya. “Good. I need somebody who’s honest and can’t run away.” -> page
+# page @J
+It’s his book. It’s going to be the best one ever written, he says. He’s got one page. He’s had it for two years.
+“Something’s wrong with it,” he says. “I’ve asked the others. Tsunade threw it in the river, and Orochimaru corrected the commas.” He looks at the page as you’d look at a sick animal. “What’s missing?”
+> “He isn’t afraid. Nobody believes that.” => He doesn’t say anything. It’s the first time that it’s been quiet in this tent. “But I don’t know how that goes,” he says then. “I only ever write that they laugh.” And, more quietly: “I do that myself, too.” -> fear ; rel:jiraiya+8 ; keep:sawthrough
+> “Nothing happens to him. He just stands there and shines.” => “He’s still got to come to that!” “Then begin there.” He tears the page in half, very slowly, and hands you the lower part as if it were a medal. -> fear ; rel:jiraiya+6 ; keep:half
+> “A joke that’s really funny.” => He tells you eleven of them. You laugh at one. It’s the one that he’d thought up by mistake. He writes that down. -> fear ; rel:jiraiya+6 ; happy+4
+# fear @J
+“Then you tell me,” says Jiraiya. The rain’s drumming. He’s got the pen in his hand and for once he’s keeping his mouth shut. “What are you afraid of? I don’t mean spiders. I mean at night.”
+> “That somebody will have forgotten me.” => He doesn’t write it down at once. He looks at you first. “That’s a good one,” he says hoarsely. “That’s an expensive one.” -> name ; q:fear=being forgotten ; rel:jiraiya+7
+> “That I’ll be the only one who’s left.” => “Yes,” says Jiraiya, and he looks at the wall of the tent, and there’s nothing there to see. In the end he does write it down. The ink’s run a little. It’s the rain, he says. -> name ; q:fear=being the last one left ; rel:jiraiya+8
+> “That I’ll run away when it matters.” => “I’ve done that,” says Jiraiya. He says it so lightly that you nearly don’t notice. “You can come back again, you know. They don’t tell you that.” -> name ; q:fear=running away when it matters ; rel:jiraiya+8
+> “Spiders.” => He laughs so loudly that a sentry falls off his box. He writes it down, too. “Every hero needs one thing that’s embarrassing,” he says. -> name ; q:fear=spiders ; rel:jiraiya+7 ; happy+3
+# name @J
+He’s been writing for an hour. Now there’s somebody else in the story. They come in on page one, with wet feet, and tell the hero that his jaw’s ridiculous.
+“You’re in it now,” says Jiraiya. “That’s what comes of talking. You need a name. I never take the real ones. The real ones die on me.”
+> “The Heron. It’s always got wet feet.” => “The Heron,” he says, and tastes it. “Stands about. Says little. Sees everything.” He underlines it twice. -> noise ; q:hero=the Heron ; rel:jiraiya+4
+> “Soup.” It’s what you’ve just been thinking about. => “SOUP,” cries Jiraiya, enchanted. “A tragic name! Nobody’s ever going to forget that!” -> noise ; q:hero=Soup ; happy+4 ; rel:jiraiya+5
+> “Nobody.” => He looks up. “That’s a dangerous name,” he says. “With that you can say: Nobody came to help me. And then it’s true, and it’s a comfort.” You hadn’t thought of it like that. -> noise ; q:hero=Nobody ; rel:jiraiya+6
+# noise @J
+He lifts his head. The rain sounds different. In between there are steps, and they’re trying to sound like rain.
+“Four,” whispers Jiraiya. “They want the maps. They think that everybody’s asleep.” He’s blown the ink dry. He’s stopped being funny from one moment to the next, and it’s as if somebody had taken off a mask, or put one on. “What does [q.hero:{q:hero}|the Heron] do now?”
+> “Kick over the kettle. Loudly.” => It’s the oldest trick in the world: look, here’s somebody clumsy. All four of them look over to you. That’s all that he needs. -> frogs / cut ; test:intelligence|30
+> “Go round the outside, through the water.” => The cold takes your breath away. You’re behind the last of them, up to your chest in the ditch, and he’s breathing just as you are. -> frogs / cut ; test:speed|30
+> “Stay lying there, and shake.” => You really do shake. It’s the truth. One of them bends over you, and he’s so young that he says “sorry”. Behind him something very large says “ribbit”. -> frogs ; keep:shook
+# cut @J
+It goes wrong, as it does. Something hot’s on your arm, a lamp goes out, somebody shouts. Then the tent’s suddenly much fuller than it was, and most of it’s toad.
+> Hold on to your arm => “{^S}!” shouts Jiraiya, and not the other name. He’s forgotten that he never uses the real ones. -> frogs ; wound:a cut on the arm|1|12 ; rel:jiraiya+5 ; keep:realname
+# frogs @J
+Afterwards there are four boys sitting in the mud, tied together, and a toad as big as a cow is looking after them. They’re crying. Jiraiya gives them the soup that was meant for you both.
+“They’re fifteen,” he says when you’re back in the tent. “That doesn’t get into the book, or nobody will want to read it.” He doesn’t write for a while.
+> “Then it’s got to go in.” => He looks at you. He’s got a very long night behind him, and a very long life in front of him. Then he takes a new sheet. ‘It was raining’, he writes, ‘and nobody was laughing.’ “Damn it,” says Jiraiya. “That’s good.” -> end ; keep:honestbook ; rel:jiraiya+12 ; xp+30 ; tell:jiraiya={S} told me what page one was missing. ; log:In a tent behind the front Jiraiya wrote you into his book, as [q.hero:{q:hero}|the Heron].
+> “Put in that they got soup.” => “Do you think that anybody wants to read that?” “I would,” you say. He writes it down. It’ll be the only passage that nobody ever wants to have changed. -> end ; keep:soup ; rel:jiraiya+10 ; happy+3 ; tell:jiraiya={S} wanted the soup in the book. ; log:In a tent behind the front Jiraiya wrote you into his book, as [q.hero:{q:hero}|the Heron].`},
+
+{id:'burned',t:'The Page He Burned',i:'🔥',a:[12,78],yr:[62,68],when:'dead.minato_namikaze',pr:32,w:{J:'jiraiya'},mood:'hard',p:'The memorial stone in Konoha, at night',d:'There’s a fire burning in front of the memorial stone. Nobody’s allowed to make a fire there.',b:`
+# fire @J
+He’s sitting on the ground in front of the stone where the names are. He’s got a bottle, and a small fire, and he’s putting paper on it, page by page.
+“Go home,” says Jiraiya. Then he looks up. “Oh. It’s you. [q.hero:{^q:hero}|The Heron].” He moves over. “With wet feet, as always.”
+You read what’s on the topmost page before it goes brown. It’s about a pupil with yellow hair who understands everything at once.
+> Pull the page out of the fire => You burn your fingers. He lets you do it, and looks on, as if it were happening a long way off. -> talk ; keep:savedpage ; hp-4 ; rel:jiraiya+8
+> Sit down, and hand him the next one => He hesitates. He’d expected you to stop him. Without that it’s suddenly much harder. -> talk ; rel:jiraiya+6 ; keep:handed
+> “It’s against the rules to make a fire here.” => “I know the man who made that rule,” says Jiraiya. “He’s on the stone as well. Fourth from the bottom.” -> talk
+# talk @J
+“I named a hero after somebody I knew,” he says, “and then he named his son after my hero. Because of a book that sold forty copies. My mother bought ten.” He drinks. “A year ago he sat here and asked me if that’s all right with me. Now he’s dead. And she’s dead. And I was away, doing research. I’m always away.”
+There’s somebody he isn’t talking about. You wait. He doesn’t go on.
+> “And the boy?” => The bottle stops halfway. “He’s being looked after,” says Jiraiya. He says it to the bottle. -> boy ; keep:asked
+> “You couldn’t have done anything.” => “That’s what I always write,” he says. “‘He couldn’t have done anything.’ Do you know what that’s good for? For turning over the page.” -> boy ; rel:jiraiya+3
+# boy @J
+“I’m his godfather,” Jiraiya says finally. “It’s funny, isn’t it? He’s lying in some cot in a house that smells of cabbage, with a thing in his belly that everybody’s afraid of. And I’m sitting here with a bottle.”
+“You could go to him.”
+“I’m on the trail of something. Out there. It’s important, there are people in black coats. It’s REALLY important.” He hears himself. “I’m good at it. Finding something important.”
+> “You’re running away.” => It’s very quiet. The fire crackles. [q.fear:“I told you, back then in the tent,” he says at last, “that you can come back again. I didn’t tell you how long it can take.”|“Yes,” says Jiraiya. Simply that. He looks ten years older, and more honest.] -> decide ; rel:jiraiya+6 ; keep:toldtruth
+> Shout at him => You shout everything at him. About cabbage. About a bottle. About a child who hasn’t got anybody, and a grown man with a toad as big as a house who’s hiding from a cot. Somewhere a window opens. He’s taken every word like rain. “Are you finished?” he asks. “No,” you say. “Good,” says Jiraiya. -> decide ; rel:jiraiya+3 ; keep:shouted ; happy-2
+> “I’ll come with you. Now, right away. Only to have a look.” => “It’s the middle of the night.” “Then he won’t see you,” you say. “That ought to suit you.” -> window ; keep:went ; rel:jiraiya+8
+# decide @J
+He pokes about in the ashes. “What would [q.hero:{q:hero}|the Heron] do?” he asks. It’s supposed to be a joke. It doesn’t get that far.
+> “Go to a window. Only to a window.” => He stands up. It takes two attempts. -> window ; keep:went
+> “I don’t know. That’s your book.” => “Yes,” says Jiraiya. “Unfortunately.” In the morning he’s gone, as always. But on the sill of a house that smells of cabbage there’s a wooden toad, carved in one night, and it’s got a terrible jaw. -> end ; keep:woodtoad ; rel:jiraiya+4 ; tell:jiraiya={S} sat with me at the stone. ; log:You found Jiraiya at the memorial stone, burning his book.
+# window @J
+It’s a window on the ground floor. Behind it there’s a night light, and a row of cots. In the last one, a bit apart from the others, [year.62.63:something very small’s waving its fists about in its sleep, as if it were having an argument.|somebody with yellow hair’s asleep, upside down, with his feet on the pillow.]
+Jiraiya’s put his hand on the glass. His hand’s bigger than the child.
+“He’s got her face,” he says. “Poor devil. And his hair.” And after a long time: “If I pick him up now, I won’t ever let go of him again. And then nobody will be looking for the ones in the black coats. And they’ll come for HIM.”
+You don’t know if that’s true, or if it’s only a very good sentence.
+> “Then promise him a year in which you’ll come back.” => He breathes on the glass. With one finger he writes a number on it, back to front, so that you can read it from the inside. “When he’s old enough to laugh at me,” says Jiraiya. In the morning it’s gone. But you both saw it. -> end ; keep:promise ; rel:jiraiya+14 ; tell:jiraiya={S} went to the window with me. ; log:You went with Jiraiya to a window, and he promised somebody asleep that he’d come back.
+> Knock on the glass => You simply do it. The child wakes up, sees a huge face with red stripes and a white mane, and instead of crying it begins to laugh. It laughs until the night nurse comes. You’re both already lying in the hedge. Jiraiya’s holding his hand over his eyes. “Damn you,” he says. “Damn you, {S}.” -> end ; keep:promise ; keep:heardlaugh ; rel:jiraiya+16 ; happy+6 ; tell:jiraiya={S} knocked. I heard him laugh. ; log:You went with Jiraiya to a window, and you knocked. The child laughed.
+> “I’ll look in on him now and then. While you’re away.” => He can’t say anything. He gives you the page with the scorched edge. “Then you’ll need that,” he says. “In case he asks what they were like.” -> end ; keep:promise ; keep:savedpage ; rel:jiraiya+15 ; rel:naruto_uzumaki+8 ; tell:jiraiya={S} said that somebody would look in on the boy. ; log:You promised Jiraiya that you’d look in on a child with yellow hair.`},
+
+{id:'forger',t:'The Wrong Last Volume',i:'🕵️',a:[12,82],yr:[69,76],pr:26,w:{J:'jiraiya'},p:'A bookshop in Konoha',d:'Somebody’s written the end of Jiraiya’s story, and it wasn’t Jiraiya.',b:`
+# shop @J
+There’s a queue in front of the bookshop. In front of the queue there’s a big man in a false beard, over his own hair, which everybody knows.
+“Not a word,” hisses Jiraiya. He pushes a thin book into your hand. ‘The Last Volume’, it says on it, and underneath, his name. “It’s selling like hot cakes. It’s got four stars out of five. I DIDN’T WRITE IT.”
+You turn to the last page. There [q.hero:{q:hero}|the Heron] dies, on a hill, in the evening sun.
+> “I die?!” => “You die BEAUTIFULLY,” says Jiraiya in despair. “I cried! That’s what’s so mean about it!” -> trail ; rel:jiraiya+5 ; happy+3
+> “It’s good.” => He looks as if you’d hit him with a fish. “It’s... The commas are wrong,” he says. A while later: “Page forty’s quite good.” -> trail ; rel:jiraiya+3 ; keep:saidgood
+> “What are we going to do?” => “WE,” says Jiraiya, and straightens the beard. “I like that. We’re going to find him. And then I’ll do terrible things to him with a red pencil.” -> trail ; rel:jiraiya+6
+# trail @J
+The bookseller doesn’t know anything. The books are simply there in the morning, in a box, on the step. The box smells of something.
+> Smell it => Soy, sesame, starch. And lamp oil, the cheap kind that you get when somebody’s not supposed to notice that the lamp’s been on. -> bath / laundry ; test:perception|34
+> Lie in wait at night with Jiraiya => He can’t lie in wait. He whispers. He rustles. He tells you the plot of volume seven. At half past three a very small cart comes round the corner. -> laundry ; rel:jiraiya+6 ; keep:night
+> Look at the mistakes => Every ‘because’ is spelled wrong, in the same way each time. “Nobody spells it like that,” says Jiraiya. “Except for anybody who learned it from volume one. The printer made that mistake.” So it’s somebody who learned to read from his book. He’s got to sit down for a moment. -> laundry ; keep:learnedtoread ; rel:jiraiya+8
+# bath @J
+The smell leads you to the bath house. That’s a problem. There’s a picture of Jiraiya hanging at the entrance, with a line through it. Underneath it says FOR LIFE.
+“That was research,” he says with dignity. The owner’s already coming out, with a broom.
+> Run => She’s seventy, and fast. You’re over three walls, he loses the beard and a sandal, and at the end you’re both sitting in a yard among sheets that have been hung out to dry. They smell of starch. And of lamp oil. -> laundry ; happy+6 ; rel:jiraiya+6
+> “He’s with me. He’ll keep his eyes shut.” => She ties a towel round his head, and leads him through the entire building by the ear. In the yard at the back there are sheets hanging on the line. They smell of starch. And of lamp oil. -> laundry ; happy+7 ; rel:jiraiya+4
+# laundry @J
+It’s the room behind the laundry. There’s a hand press, ink, paper up to the ceiling. In the middle of it all sits a girl with a plait, about eleven. She’s got a pencil behind each ear. She doesn’t even jump.
+“You’ve taken long enough,” she says. “I’ve been sending you letters for two years. When’s the last volume coming? You never answered. So I had to do it.”
+Jiraiya’s got the red pencil in his hand. He’s holding it like a spoon.
+> “Why does [q.hero:{q:hero}|the Heron] have to die?” => She presses her lips together. “Because my brother was like that,” she says. “With the wet feet and everything. And he only got a letter from the office. Two lines.” She points to the last page. “I thought that somebody like that ought to get an ENDING.” -> ending ; keep:brother
+> “What’s your name?” => “Shiori.” She looks at him, and not at you. “I wanted you to come and complain. I’d thought: if I do it badly enough, he’ll come. But then it turned out well.” -> ending ; rel:jiraiya+3 ; keep:shiori
+# ending @J
+Nobody says anything for a while. In the next room the water’s dripping out of the sheets.
+“I can’t write it,” says Jiraiya then. “The last volume. I’ve tried. I always stop before it.” He turns the pencil round in his fingers. “When I write the end, then it’s the end. All the people I’ve put in there are still walking about as long as I don’t.”
+“That’s not fair,” says Shiori. “To us.”
+> “She’s right. Whoever begins has got to finish.” => He’s quiet for a long time. “I hate it,” says Jiraiya, “when somebody shorter than me is right.” -> deal ; keep:mustend ; rel:jiraiya+6
+> “Couldn’t there be an end in which somebody comes home?” => They both look at you: the old man and the girl. “Nobody would believe that,” they say at the same time. Then they look at each other. “Or would they?” -> deal ; keep:homeend ; rel:jiraiya+9
+> “[q.hero:{^q:hero}|The Heron] is me, by the way. And I’m not dead.” => She looks at you. Then at your feet. They’re wet, of course, you’ve been through three gardens. She begins to cry, and to laugh, and she gets a pencil stuck in her plait. -> deal ; keep:reveal ; rel:jiraiya+10 ; happy+5
+# deal @J
+He sits down on a laundry basket. It breaks. From down there he does business.
+“You’re going to stop printing it,” says Jiraiya. “For that you get to read every new page before the publisher does. You’re allowed to cross things out.” He swallows. “Three. Three things per page.”
+“Ten,” says Shiori.
+> “Five. And she gets a proper lamp.” => They shake hands on it. She’s got ink on hers, he’s got ink on his, and afterwards nobody can say whose is whose. On the way home he’s humming. -> end ; keep:pupil ; rel:jiraiya+10 ; happy+4 ; ryo-150 ; tell:jiraiya={S} negotiated for the girl, and against me. ; log:You and Jiraiya looked for a forger, and found a girl who only wanted an ending.
+> “Ten. You need it.” => “TRAITOR,” cries Jiraiya. He’s beaming all over his face. -> end ; keep:pupil ; rel:jiraiya+8 ; happy+5 ; tell:jiraiya={S} said that I need it. ; log:You and Jiraiya looked for a forger, and found a girl who only wanted an ending.`},
+
+{id:'rain',t:'The Evening Before the Rain',i:'🌧️',a:[14,86],yr:[78,78],now:true,pr:95,gap:1,w:{J:'jiraiya'},p:'A bench in Konoha, and later the rain',d:'He’s got a clean shirt on, and he’s paid all his debts. That’s how you know that something’s wrong.',b:`
+# bench @J
+He’s sitting on the bench by the river, in a clean shirt. He’s given the bath house back its towels. All of them. He’s paid for his drinks in three bars.
+“I’m only going for a short trip,” says Jiraiya. “To the Land of Rain. There’s somebody at the top there, and nobody’s ever seen him. He calls himself Pain, and thinks he’s a god. I’d just like to look at him from the side.”
+Next to him on the bench there’s a parcel. It’s the manuscript. It’s tied up with string, very tidily.
+[promise:“I was there for him, for the boy, wasn’t I?” he says suddenly. “Two and a half years. He laughed at me every day.”|“The boy can do things now that I can’t,” he says. “I was allowed to see that.”]
+> “You’re saying goodbye.” => “I’m buying us an ice cream,” says Jiraiya. He breaks it in the middle. You know that he does that. He gives you the bigger half. -> parcel ; rel:jiraiya+5
+> “You never pay your debts.” => “No,” he says. “Stupid, isn’t it? I’ve given myself away there.” He looks at the water. -> parcel ; rel:jiraiya+6 ; keep:sawit
+# parcel @J
+“There’s one page missing,” he says, and taps on the parcel. “The last one. It’s in there, but it’s blank. I’ve sat in front of it for a year. [pupil:Shiori’s crossed out eleven beginnings. She’s merciless.|I’m no good at it.]”
+He puts it on your knees. It’s heavier than you’d thought.
+“If I don’t have the time,” says Jiraiya lightly, “then you do it. You’re in it from page one.”
+> “Do it yourself. When you’re back.” => “That’s what Tsunade said, too,” he says. “She’s bet that I won’t come back. She always loses her bets. I’m relying on that.” -> choice ; rel:jiraiya+4 ; keep:tsunadebet
+> Look for the place with your fear in it => It’s on page one. ‘[q.hero:{^q:hero}|The Heron] was afraid of [q.fear:{q:fear}|a good many things]’, it says, ‘and came all the same.’ You read it twice. You’ve never known that he saw it like that. -> choice ; keep:readit ; rel:jiraiya+6 ; heal+3
+# choice @J
+The sun’s going down. Somewhere behind the houses a boy with yellow hair’s shouting because of noodles.
+If you let him go now, he’ll go. That’s what he’s good at.
+> ?ninja| “I’m coming with you.” => “No.” “I’m in it from page one,” you say. “You can’t just leave me out in the last chapter. Shiori would cross it out.” He looks for an answer, for as long as it takes to eat half an ice cream. -> lake ; keep:along ; rel:jiraiya+10
+> “Then I want three things. For each page three.” => He’s got to laugh. “Go on,” he says. “One: you go in only to look. Two: you come out as soon as it gets clever. Three: you take somebody along who’s got a clear head.” -> three ; keep:threethings
+> Say goodbye properly. As he deserves. => He’s run away from it so often. This time he stays sitting there. -> farewell ; keep:goodbye
+# three @J
+“The third one,” says Jiraiya, “is a dirty trick. I haven’t got anybody like that.”
+You simply go on looking at him.
+> “An old toad with eyebrows. He’ll do.” => He grumbles. In the evening he bites his thumb and calls not one but two of them, a whole old married couple, before he’s even over the border, and not only when it’s too late. They quarrel the entire way. And they see things that he’d have overlooked. -> news ; keep:toads ; rel:jiraiya+6
+> ?ninja| “Me.” => “I was afraid of that,” says Jiraiya. He’s happy about it, you can see it by his ears. -> lake ; keep:along ; rel:jiraiya+8
+# farewell @J
+You don’t talk about anything important. You talk about a tent, about a jaw like a dam, about four boys with soup. [heardlaugh:About a window, and how somebody laughed.|soup:“They write to me, you know,” he says. “Those four. One’s got a restaurant.”|He does the voices, all of them. He’s got better at that than at writing.]
+Then he gets up, and he’s very big against the light.
+“How does it sound?” asks Jiraiya. “‘And he went, and didn’t turn round.’”
+> “Like the first page. Nobody believes that.” => He laughs, goes, and after ten steps he does turn round. He waves with both arms like an idiot. That’s how you’ll remember him. -> news ; rel:jiraiya+12 ; keep:waved ; heal+3
+> Hug him => He pats you on the back, much too hard. Then he stops patting, and just holds on. -> news ; rel:jiraiya+14 ; keep:hugged
+# lake @J
+The Land of Rain is a town full of pipes, standing in a lake. It’s never stopped raining here. You go in through the drains, in the belly of a toad, and it’s exactly as it sounds.
+And then there they are. Six of them, with the same orange hair, the same ringed eyes, and black metal in their faces. Jiraiya’s known the eyes before you have. “I taught him to fish,” he says without any voice. “He was so big.”
+He’s lost an arm before you’ve understood that there are six of them that think with one head. He’s leaning on the wall of a big pipe, he’s breathing wrongly, and he’s grinning.
+“I’ve found out what’s wrong with them,” whispers Jiraiya. “I’ve only got to have one more look. You go. Take it to Tsunade.” He’s pushing you towards the water. He’s doing what heroes do in bad books.
+> “You’ve told me that you can come back again. Then do it.” => It’s his own sentence. He looks at you, and the grin’s gone, and there’s a tired old man underneath who’d like to go home. -> pull ; rel:jiraiya+10 ; keep:hisown
+> Take the message. Obey. => He writes it on your back with a finger, because there isn’t any paper: numbers, a riddle, a joke. Then he pushes you into the water. The last thing that you see is his back, and it’s as wide as a door. -> news ; keep:carried ; trauma+10 ; rel:jiraiya+10
+> Hit him over the head, and drag him => He’s very heavy. And very surprised. -> pull ; keep:hithim
+# pull @J
+You’ve got him under the arm that he’s still got. Behind you the wall’s coming down. They’re walking on the water, all six of them, not even fast. They’ve got time. They’re gods.
+> Dive, right down to the bottom, and hold on to him => There’s a current down there that goes into the drains. Your chest’s bursting. He’s pressing something into your hand. It’s his sandal, you find out later. He wanted you to have something. -> shore / alone ; test:strength|42
+> “KETTLE!” => He remembers. It’s the oldest trick in the world. You make a noise like a whole army, over there, and he’s here. -> shore / alone ; test:intelligence|42
+> Turn round, and hold them up => One of them. You’ve only got to manage one of them. -> shore / alone ; fight:One of the six
+# alone @J
+You come up on the other bank. You’re holding a hand. Then you notice that it’s been letting go of you, finger by finger, the whole time, and that it isn’t the water that did that.
+He’s given you a push. From down there. With everything that he had left.
+> Wait until morning => There are frogs on the bank, thousands of them. None of them makes a sound. -> news ; trauma+14 ; keep:carried ; keep:nearlysaved
+# shore @J
+You’re both lying in the reeds. It’s raining. Everything hurts, and it’s wonderful. He’s grey in the face, and he’s got one arm, and he’s breathing.
+“That,” says Jiraiya after a very long time, “was completely unbelievable. No publisher would take that.”
+“Shut up,” you say, and cry.
+“[q.hero:{^q:hero}|The Heron],” he says, and shuts his eyes, “gets a raise.”
+> Carry him home => It’s four days. He tells you volume eight on the way, and you’ve only got the strength left to say “no” now and then. At the gate there’s a woman with two blonde plaits, who’s lost a bet. She doesn’t say anything. She hits him, on the good side, and then doesn’t let go of him any more. -> end ; save:jiraiya=Somebody went with him into the rain, and did not let go ; keep:homecome ; end:home ; rel:jiraiya+25 ; rel:tsunade_senju+15 ; rep+10 ; happy+10 ; tell:jiraiya={S} came along into the last chapter. ; log:You brought Jiraiya home out of the Land of Rain. He’s got one arm less, and a last chapter too many.
+# news
+You wait. [carried:You’ve delivered what he wrote on your back. They’re puzzling over it, behind closed doors.|You catch yourself listening for a loud voice, in the evenings by the river.] It rains for once in Konoha as well.
+> ?toads| Go to the gate => On the ninth day two very old toads come down the road, and they’re quarrelling. “I TOLD him to stay on this side of the pipe!” “You told him LEFT!” Between them they’re dragging something on a leaf, with a white mane, and one arm, and it’s snoring. -> end ; save:jiraiya=He took the old toads along from the start, and they pulled him out ; keep:homecome ; end:home ; rel:jiraiya+15 ; happy+10 ; tell:jiraiya={S} wanted three things from me. The third one saved my life. ; log:Jiraiya came back from the Land of Rain on a leaf, because he’d taken somebody along.
+> ?!toads| Go to the gate, every evening => On the ninth day an old toad’s sitting there, alone, with his hat in his hands. He doesn’t have to say anything. A bit further on there’s a boy with yellow hair on a bench, and an ice cream’s melting in his hand. He’s broken it in the middle. -> bench2
+> Sit down in front of the blank page => You sit there until your lamp goes out. It’s still blank. -> news
+# bench2
+There’s room on the bench. There’s half an ice cream, and nobody who’s going to eat it.
+> Sit down next to Naruto, and eat the other half => You don’t say anything, both of you. It’s melon. It tastes of salt. After a long time he asks: “What was he like, when he was young?” So you tell him about a tent, and about a jaw. -> end ; kill:jiraiya=Fell in the Land of Rain, against somebody he had once taught ; keep:mourned ; end:gone ; rel:naruto_uzumaki+15 ; trauma+6 ; heal+4 ; log:Jiraiya didn’t come back from the Land of Rain. You ate the other half of an ice cream.
+> Go home, and put the parcel on the table => You don’t untie it. Not yet. -> end ; kill:jiraiya=Fell in the Land of Rain, against somebody he had once taught ; keep:mourned ; end:gone ; trauma+10 ; log:Jiraiya didn’t come back from the Land of Rain. On your table there’s a book without an end.`},
+
+{id:'last',t:'The Last Page',i:'📕',a:[14,95],yr:[79,90],gap:1,pr:45,p:'A table, a lamp, and a blank page',d:'The whole book is finished, except for one page.',b:`
+# table
+It’s been lying on your table for a good while now: three hundred pages, tied up with string. [alive.jiraiya:Its author’s lying on your sofa, with his feet over the end, and is eating your pears with the only hand that he’s got left. “I can’t write with the left one,” he claims. You’ve seen him write with it.|You’ve dusted round it. You’ve moved house with your eyes. Tonight you’ve untied it.]
+[pupil:Shiori’s come. She’s grown up, nearly, and she’s still got a pencil behind each ear. She’s sharpened them all.|It’s quiet. The lamp hums a little.]
+Page one: a tent, rain, wet feet. Somebody laughs at the wrong place. You read all night.
+> Read on, right up to the blank page => Somebody runs away, and comes back. Somebody stands at a window. Four boys get soup. You’d forgotten how much of it was true. -> page
+> ?savedpage| Put the scorched page back where it belongs => It fits in between page two hundred and eleven and two hundred and twelve. The edge is brown. You can still smell the fire. ‘He understood everything at once’, it says there, ‘apart from the fact that he’d be missed.’ -> page ; heal+5 ; keep:pageback
+# page
+And there it is. It’s white. It’s been white since before you got grey hair, or a scar, or whatever it is that you’ve got from all these years.
+[alive.jiraiya:“Well?” asks Jiraiya from the sofa. He’s stopped chewing. He’s actually nervous.|You’ve got the pen in your hand. You hear a voice, much too loud: ‘What’s missing?’]
+How does it end?
+> “[q.hero:{^q:hero}|The Heron] came home, and there was soup.” => It’s one line. You look at it for a long time. [honestbook/soup:Then you remember where it comes from, and you know that it’s the right one.|It isn’t clever. It’s only true.] -> publisher ; keep:endhome ; q:last=And there was soup
+> “[q.hero:{^q:hero}|The Heron] was still afraid, and went out all the same, and the door stayed open.” => The pen scratches. Outside it’s beginning to get light. You leave the last full stop off. He’d have liked that. -> publisher ; keep:enddoor ; q:last=And the door stayed open
+> “And somebody laughed. Loudly.” => It’s his very first sentence, from his very first page, the bad one. Now it’s in the right place. It was never a bad sentence, only much too early. -> publisher ; keep:endlaugh ; q:last=And somebody laughed. Loudly ; happy+4
+> Leave it blank. Write only: “for you” => Whoever reads it will have to do it themselves. There’ll be complaints. -> publisher ; keep:endblank ; q:last=For you
+# publisher
+The publisher comes at noon, a tidy little man with a tidy little bag. He reads the page. He takes his glasses off, and puts them on again.
+“It’s very moving,” he says. “But people want a battle. Couldn’t the hero win at the end? I’d pay three times as much.” He’s already got a sheet with him. On it somebody’s had a jaw like a cliff drawn for them, and is laughing. Loudly.
+> “He did win. Read it again.” => He reads it again. It takes longer this time. Then he asks if he might have a glass of water. -> read ; keep:stoodfirm ; rep+2
+> ?pupil| Look at Shiori => She takes one of her pencils from behind her ear, and crosses out his sheet, from top to bottom, very neatly. “Three things per page,” she says. “That was the first one.” -> read ; happy+4 ; keep:shiorired
+> “Give me the money, and print yours. But both of them. Side by side.” => There are two editions that year. Of the one with the battle a great many are still lying about. -> read ; ryo+3000 ; keep:twoeditions
+# read
+In spring there’s a queue in front of the bookshop, right down to the river. On the cover there are two names.
+[alive.jiraiya:He’s sitting there with a real pen, and he’s signing, with his left hand, and is flirting with nobody at all, because Tsunade’s standing behind him.|There’s an empty chair at the table, and somebody’s put a glass of sake and half an ice cream in front of it.]
+[here.naruto_uzumaki:Right at the front stands Naruto. He’s been there since four in the morning. He only reads the last page, standing up, with his lips moving. Then he shuts it, and holds the book in front of his face for quite a while.|Right at the front there’s a boy who’s reading while he’s walking. He bumps into a post, says sorry to it, and goes on reading.]
+> “Don’t you want to begin at the beginning?” => [here.naruto_uzumaki:“I know the beginning,” comes from behind the book. “He read it to me every night. I always fell asleep.” He wipes his nose. “‘{q:last}’,” he says. “Yes. That’s how it’s got to be.”|“I always start at the end,” says the boy. “Then I’m not so scared.” You think that somebody would have written that down.] -> end ; keep:printed ; end:printed ; rep+8 ; happy+8 ; heal+8 ; ryo+3000 ; line:book=Somebody in our family is in Jiraiya’s last book from page one, and wrote the last page. ; item:The last volume=Two names on the cover. The first page is bad, and has to be. ; log:Jiraiya’s book has an end, and you wrote it.
+> Go home quietly, before anybody asks you to sign => On your doorstep there’s a very small toad, with a coin in its mouth, and a slip of paper: ‘First copy. Reserved.’ It pays, takes its book, and hops off with it. It’ll need all night for the way. -> end ; keep:printed ; end:printed ; rep+4 ; happy+8 ; heal+10 ; ryo+3000 ; line:book=Somebody in our family is in Jiraiya’s last book from page one, and wrote the last page. ; item:The last volume=Two names on the cover. The first page is bad, and has to be. ; log:Jiraiya’s book has an end, and a toad has the first copy.`}
+]});
+
 /* Three more Mangekyō (docs/jutsu-clan-plan.md): Fugaku (Beast Command, Foresight), Kagami (Mirror World, True Face), Tajima (Blood Debt, Father's Shield).
    The data is with the other sets (mkuniq.js, msys.js); here is what the six powers do in a fight, what they do in life, and that eyes run in families. */
 var MSNEW=(function(){
@@ -48484,7 +49465,7 @@ window.HARDFOE={level:hfLevel,HF:HF};
 
 /* ---------- paths.js: a clan has three paths, a path has five big steps, a step has three levels ----------
    A path is data: ENGINE.define('path', …) with `levels` in its steps (docs/engine.md, "path"; the texts are in paths-data.js).
-   A step is one jutsu. Its levels change what it does. One level is mastered before the next, and the next step wants level 2 of the one before.
+   A step is one jutsu. Its levels change what it does. Levels make a jutsu stronger and never lock the next step: for that you only have to know the one before.
    The first two steps of every path are for everybody. From the third on you walk a path: one, and later a second one. The third stays shut for this life.
    Older jutsu that belong to a step ("with") are not lost: you have them as soon as you reach that level, and in a fight the step is one button.
    A clan without such paths keeps its tree as it is.
@@ -48552,9 +49533,9 @@ var PATHS=(function(){
   function why(n){if(n&&(n.pf||n.pfo&&hidden(n))&&FOLD[(n.technique_ids||[])[0]])return partOf(n);var s=own(n);if(!s)return null;var q=s.i&&s.path.steps[s.i-1];
     if(q&&!has(q))return 'First: '+(node(q)||{}).name;
     if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
-    if(q&&level(q)<2)return 'First master '+short(q)+' (level 2, '+Math.floor(pts(q))+' of '+NEED[1]+')';
     if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
   function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
+  var _mn=mtNeed;mtNeed=function(n){return n&&S&&own(n)?1:_mn.apply(this,arguments);}; // a step of your own path asks for the step before it, not for a mastery
   var _nb=nodeBlock;nodeBlock=function(n){
     if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
     var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};
