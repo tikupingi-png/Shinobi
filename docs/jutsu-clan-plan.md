@@ -40,3 +40,5 @@ Decided with the owner in an interview of twelve questions (after v0.5.211).
 Wanted: conflicts between villages that feel real, Kage summits, better wars. Still to be worked out with the owner of the game.
 
 **Done in 0.5.224:** paths with levels for Nara, Uchiha and people without a clan (`src/paths.js`, `src/paths-data.js`, format in `docs/engine.md`). The other clans keep their tree until their own update.
+
+**Done in 0.5.225:** inventing your own jutsu over several years (`src/invent.js`, `src/invent-scenes.js`). Still open: clan powers as material, with the clan updates.

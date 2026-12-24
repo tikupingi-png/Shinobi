@@ -1072,6 +1072,9 @@ header{gap:8px}
 .tn-p i{width:6px;height:6px;border-radius:50%;background:#5a6472}.tn-p i.on{background:var(--gold,#f0c45a)}
 .th.mine{box-shadow:0 0 0 2px var(--gold,#f0c45a)}.th.shut{opacity:.5}
 .th.pa{height:30px!important;min-height:30px!important;white-space:normal;line-height:1.1;margin-top:-3px}
+.lw-j.on{border-color:var(--gold,#f0c45a);background:#f0c45a22}.lw-j.off{opacity:.45}.iv-r{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.iv-r .lw-j{margin:0;min-height:38px}
+.iv-in{width:100%;box-sizing:border-box;padding:11px 12px;margin:6px 0 10px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+#iv-box{text-align:left}#iv-box .pa-card .iv-r{margin-top:8px}#iv-box .pa-card .tbar{margin:8px 0}
 .pa-bar{display:flex;align-items:center;gap:8px;padding:0 10px 6px}.pa-bar b{flex:1;min-width:0;font-size:14px;text-align:center;line-height:1.2}.pa-bar b i{font-style:normal;color:var(--muted,#9ab);font-weight:600}.pa-bar .stbtn{width:auto;flex:none;min-height:38px;margin:0}.pa-bar .stbtn:only-child{flex:1}
 .pa-card{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#2a3a4c)}.pa-card.mine{border-color:var(--gold,#f0c45a)}.pa-card.shut{opacity:.6}
 .pa-card>b{font-size:15.5px}.pa-card p{margin:4px 0;font-size:13.5px;line-height:1.4}.pa-card small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#9ab)}.pa-card .stbtn{display:block;width:100%;margin:7px 0 0}
@@ -4252,6 +4255,7 @@ function continueAs(kidId,clanId){
   var other154=r154Parent(old,k);if(other154)N.family.push({id:'f_p2',name:other154.name,sex:sexOf(other154),role:sexOf(other154)==='f'?'Mother':'Father',age:other154.age,alive:!!other154.alive,rel:ri(60,95),node:other154.node,charId:other154.charId,clan:other154.clan});
   old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=fixTimeline(N);
+  if(window.INVENT)INVENT.carry(old,S);
   try{if(whOld&&!S.wh)S.wh=whOld;if(window.P4&&P4.wh)P4.wh.carry(old,S);}catch(e){SLERR(e,'family');window.__whErr=e;}   // v0.2.26: world history carries over to the heir
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(other154?' and '+other154.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');
@@ -8515,7 +8519,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.224';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.225';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -17188,7 +17192,7 @@ function sjLabResearch(){
   if(!S||S.clan!=='clan_senju'||!S.alive)return false;
   var sj=sjS();
   if(S.age<12){log('🧪 You must be at least 12 to research in the Senju Clan Lab.','info');return false;}
-  if(sj.labYr===S.age){log('🧪 You already ran a lab project this year.','info');return false;}
+  if(sj.labYr===S.age){log('🧪 You’ve already sat over Tobirama’s notes this year.','info');return false;}
   sj.labYr=S.age;
   sj.labCount++;
   var invName=SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
@@ -17205,7 +17209,7 @@ function sjLabResearch(){
     S.rep+=4;
     extra=' You uncovered Tobirama’s sealed forbidden jutsu notes.';
   }
-  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You developed '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
+  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You sat over Tobirama’s notes until you understood the '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
   save(); if(!HEADLESS)render();
   return true;
 }
@@ -17522,8 +17526,9 @@ function sjHTML(){
     '</div></div>';
   h+='<div class="card" style="margin-bottom:8px"><b>🏛️ Three Signature Paths</b>'+
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Invent Jutsu</button>'+
+    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Tobirama’s Notes</button>'+
     '<button class="chip actchip" data-sj="hosp"'+(S.age<16||!sjHasMedical(S)||(sj.hospitalChief&&sj.triageYr===S.age)?' disabled':'')+'>🏥 '+(sj.hospitalChief?'War-Front Triage':'Lead Konoha Hospital')+'</button>'+
+    '<button class="chip actchip" data-sj="own">💡 Your own jutsu</button>'+
     (!sj.fate&&S.age>=16?'<button class="chip actchip" data-sj="fate">🏯 Decide Clan Fate</button>':'')+
     (!sj.uchiha&&S.age>=14?'<button class="chip actchip" data-sj="uchiha">⚖️ Uchiha Diplomacy</button>':'')+
     '</div></div>';
@@ -17542,6 +17547,7 @@ function sjModal(){
         if(a==='auto'){var sj=sjS();sj.byakugoAuto=sj.byakugoAuto?0:1;save();cl();sjModal();return;}
         cl();
         if(a==='lab')sjLabResearch();
+        else if(a==='own')INVENT.open();
         else if(a==='byakugo')sjChargeByakugo();
         else if(a==='hosp')sjHospitalAction();
         else if(a==='fate')sjRunEvent('sj_ev_clan_fate');
@@ -22918,7 +22924,7 @@ function bdCards(){return ENGINE.plan().cards.slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
   else if(p[0]==='cc')CCHILD.open();else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
-  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();
+  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+
@@ -31185,59 +31191,6 @@ var petitionClan=mnClanHTML;
 mnClanHTML=function(){return (S.alive&&S.clan!=='clanless'&&CLAN[S.clan]&&(S.age>=12||(RANK_IDX[S.rank]||0)>=2)?'<button class="btn" data-petition-open>Forbidden shelf · '+(petitionState().pending?'Resume vote':'Clan council')+'</button>':'')+petitionClan();};
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.closest('[data-petition-open]'))petitionOpen();});
 
-// Original techniques live in the save. Enemy pools never draw from this list.
-var labRanks160=['D','C','B','A','S'],labShapes160=['Strike','Binding strike','Guarded strike'];
-function labTracks160(){return ['tai','gen','clan'].concat(natList(S).filter(function(k){return MT_KEYS.indexOf(k)>=0&&MT_KEYS.indexOf(k)<5;}));}
-function labCalc160(k,i,j){
- if(!labTracks160().includes(k)||!Number.isInteger(i)||!Number.isInteger(j)||!labRanks160[i]||!labShapes160[j])return null;
- var scale=k==='tai'?'taijutsu':k==='gen'?'genjutsu':'ninjutsu',rank=labRanks160[i],cost=[8,18,42,90,210][i],power=Math.round([22,69,178,415,990][i]*(j===0?1:.75));
- var lock=!S.alive?'Life ended':S.age<8?'Available at age 8':S.labYear160===curYear()?'One invention per year':!S.actions?'Requires one action':S.level<[1,5,10,20,40][i]?'Requires level '+[1,5,10,20,40][i]:mtGet(k).lv<MT_NEED[rank]?'Requires mastery '+MT_NEED[rank]:'';
- var fx=[{k:'d',p:power,s:scale}];
- if(j===1)fx.push({k:'t',s:'bound',t:1,c:.3});
- if(j===2)fx.push({k:'s',v:Math.round(power*.35),t:2});
- return {cost:cost,power:power,rank:rank,cd:[0,1,2,3,4][i],track:k,scale:scale,shape:j,fx:fx,lock:lock};
-}
-function labMake160(name,k,i,j){
- var x=labCalc160(k,i,j);
- name=String(name||'').trim().replace(/\s+/g,' ');
- if(!x||x.lock||!name||name.length>32||/[<>&"\x00-\x1f]/.test(name))return false;
- var list=S.designs160||(S.designs160=[]);
- if(list.some(function(a){return a.name.toLowerCase()===name.toLowerCase();})||Object.keys(D.techs).some(function(t){return String(D.techs[t].n).toLowerCase()===name.toLowerCase();})||!useAction())return false;
- x.name=name;x.id='tq_invent160_'+list.length;x.year=S.labYear160=curYear();list.push(x);
- log('You invented '+name+' · '+x.rank+' rank · '+x.cost+' chakra.','good');save();render();return true;
-}
-var labPF160=playerFighter;
-playerFighter=function(){
- var f=labPF160.apply(this,arguments);
- (S.designs160||[]).forEach(function(a){
-   f.moves.push({tid:a.id,id:'t:'+a.id,name:a.name,rank:a.rank,cat:'off',cost:a.cost,cd:a.cd,fx:a.fx.map(function(e){return Object.assign({},e);}),desc:'Original · '+labShapes160[a.shape],el:MT_KEYS.indexOf(a.track)<5?a.track:null});
- });
- return f;
-};
-combatAPI.playerFighter=playerFighter;
-function labPreview160(a){
- var f={st:S.stats},base=a.power*(.6+.008*S.stats[a.scale])*(a.scale==='taijutsu'&&S.learned.sg_heal_str?1.3:1);
- return [1,2,4].map(function(r){var d=base*ampScale154(f,r);return '<div style="padding:6px 0">'+a.cost*r+' chakra · '+Math.round(d*.9)+'–'+Math.round(d*1.1)+' damage</div>';}).join('')+
- (a.shape===1?'30% chance to bind for one turn':a.shape===2?'Shield '+a.fx[1].v+' for two turns':'Full power')+' · Cooldown '+a.cd;
-}
-function labMenu160(){
- function select(id,options){return '<select style="width:100%;margin:4px 0 8px;padding:8px;font-size:16px" id="'+id+'">'+options.map(function(t,i){return '<option value="'+i+'">'+esc(t)+'</option>';}).join('')+'</select>';}
- var tracks=labTracks160();
- var html='<label>Name<input id="labName160" maxlength="32" style="width:100%;padding:8px;font-size:16px" placeholder="Name your technique"></label><label>Discipline'+select('labTrack160',tracks.map(function(k){return (k==='clan'?'Neutral ninjutsu':mtName(k))+' · mastery '+mtGet(k).lv;}))+'</label><label>Rank'+select('labRank160',labRanks160)+'</label><label>Form'+select('labShape160',labShapes160)+'</label><div class="card" id="labPower160"></div><small>Estimated damage before defenses, gear, transformations and critical hits. One action per invention, once a year.</small>';
- var prior=(S.designs160||[]).map(function(a){return '<details><summary>'+esc(a.name)+' · '+a.rank+' · Year '+a.year+'</summary>'+labPreview160(a)+'</details>';}).join('');
- queueModal({title:'Invent jutsu',html:html+prior,choices:[{text:'Invent and equip',fn:function(){
-   if(!labMake160($('labName160').value,tracks[+$('labTrack160').value],+$('labRank160').value,+$('labShape160').value))toast('Use a unique name and check the requirements.');
- }},{text:'Close'}],bind:function(){
-   function update(){
-    var a=labCalc160(tracks[+$('labTrack160').value],+$('labRank160').value,+$('labShape160').value);
-    $('labPower160').innerHTML=labPreview160(a)+'<p>'+esc(a.lock)+'</p>';
-    $('mbox').querySelector('[data-i="0"]').disabled=!!a.lock||!$('labName160').value.trim();
-   }
-   ['labTrack160','labRank160','labShape160','labName160'].forEach(function(k){$(k).oninput=update;$(k).onchange=update;});update();
- }});
-}
-if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target.id==='invent160')labMenu160();});
-
 // Reuse the clan illustrator for full-width scenery without changing save data.
 if (!HEADLESS && typeof MutationObserver !== 'undefined' && document.documentElement) {
   const root = document.documentElement;
@@ -31328,7 +31281,7 @@ var skillTrainingView=skillsTab;
 skillsTab=function(){
   var html=skillTrainingView.apply(this,arguments);
   if(TR.lib)return html;
-  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
+  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+'</div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };
 
 /* ---------- Canon Character Portraits (v0.5.174 + Rogue/WS Expansion) ----------
@@ -45469,7 +45422,7 @@ var ENGINE=(function(){
   EP.EXT.tok=function(k,C){var m=/^(\w+):?(.*)$/.exec(k),w=m&&WORDS[m[1]];return w?w.fn(m[2],C):null;};
   EP.EXT.test=function(k,C){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return null;var p=odds(x);return roll('test|'+curYear()+'|'+C.th.id+'|'+C.i+'|'+C.scene+'|'+k.t)<p?'win':'lose';};
   EP.EXT.hint=function(k){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return '';var p=odds(x);return ' ('+(p>=.8?'very likely':p>=.6?'likely':p>=.4?'even odds':p>=.2?'risky':'desperate')+')';};
-  function odds(x){var m=/^test:(\w+)\|(\d+)$/.exec(x);return clamp(.5+((S.stats[m[1]]||0)*.75+(S.level||1)*.25-m[2])/60,.05,.95);}
+  function odds(x){var m=/^test:(\w+)\|(\d+)$/.exec(x);return clamp(.5+((S.stats[m[1]]||0)*.75+(S.level||1)*.25-m[2]-(ENGINE.hard?ENGINE.hard():0))/60,.05,.95);}
   /* a context without a scene: for conditions and texts of the yearly machinery */
   function plain(id,w){var P=null,C={th:{id:id||'engine'},E:st(),i:0,scene:'',tag:tagOf};Object.defineProperty(C,'P',{get:function(){return P||(P=folk(w));},enumerable:true});return C;}
   function tagOf(k){var m=/^(\w+)\.(\w+)$/.exec(k);return m&&st().f[k]!=null&&!CONDS[m[1]]?true:null;}
@@ -47352,7 +47305,7 @@ var PATHS=(function(){
       s.folds.forEach(function(f){if(f.lv<=v&&!S.learned[f.id]){S.learned[f.id]=1;}});});});
       if(!E.manual()&&S.clan==='clanless'&&!st().own&&S.age>=30){var m=list().reduce(function(a,p){return a.concat(p.steps);},[]).filter(function(s){return has(s)&&canOwn(s);}).pop();if(m)S.pa.own=m.t;}
     }finally{busy=false;}}
-  function canOwn(s){return S.clan==='clanless'&&s.path.clan==='clanless'&&!st().own&&'BAS'.indexOf(s.rank)>=0&&has(s)&&pts(s)>=NEED[2];}
+  function canOwn(s){return S.clan==='clanless'&&(s.path.clan==='clanless'||s.iv)&&!st().own&&'BAS'.indexOf(s.rank)>=0&&has(s)&&pts(s)>=NEED[2];}
 
   /* ---- the choice ---- */
   function chosen(){var m=st().m.slice();list().forEach(function(p){if(m.length<2&&m.indexOf(p.id)<0&&p.steps.slice(2).some(has))m.push(p.id);});return m;}
@@ -47505,7 +47458,7 @@ var PATHS=(function(){
     if(a==='pago'){if(choose(g)){TR.sel=null;TR.branch=PRE+g;TR.fresh=true;toast('Your path: '+L[g].title);save();render();}return;}
     if(a==='paown'){var n=findNode(g),s=n&&stepOf(n);if(s&&canOwn(s)){st().own=s.t;log('✦ '+n.name+' is yours now. Nobody does it like you do.','good');save();render();}return;}
     return _ta.apply(this,arguments);};
-  return {add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
+  return {merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
     does:function(k,d){DOES[k]=d;},rule:function(k,d){RULES[k]=d;}};
 })();
 
@@ -47546,7 +47499,7 @@ var LW=(function(){
     var g=T.g;if(g==='def')L.push('wall');if(g==='deb')L.push('bind');if(!L.length)L.push('other');
     Object.defineProperty(n,'_la',{value:L,enumerable:false,configurable:true});Object.defineProperty(n,'_ls',{value:s,enumerable:false,configurable:true});return L;}
   var OWN=null,KN=null;
-  function clanOf(n){if(!OWN){OWN={};Object.keys(CLAN).forEach(function(c){CLAN[c].nodes.forEach(function(x){OWN[x.id]=c;});});}var c=OWN[n.id];if(c===undefined&&!n.open){OWN=null;return clanOf0(n);}return c==='clanless'||n.open?null:c;}
+  function clanOf(n){if(n.iv)return null;if(!OWN){OWN={};Object.keys(CLAN).forEach(function(c){CLAN[c].nodes.forEach(function(x){OWN[x.id]=c;});});}var c=OWN[n.id];if(c===undefined&&!n.open){OWN=null;return clanOf0(n);}return c==='clanless'||n.open?null:c;}
   function clanOf0(n){var r=null;Object.keys(CLAN).some(function(c){if(CLAN[c].nodes.indexOf(n)>=0){r=c;return true;}return false;});return r==='clanless'?null:r;}
   function seeing(n){var r=n.requirements||{};return (r.kekkei_genkai||[]).concat(r.kg||[]).some(function(k){return /mangekyo|rinne|tenseigan/.test(k);});}
   /* does this one have to come from somebody? Not: basics, what an eye, a beast, a blade or a mode gives by itself, and the rest of a signature tree once you have its first jutsu */
@@ -47602,6 +47555,7 @@ var LW=(function(){
     var L=[],t=tid(n),r=n.rank,cl=clanOf(n),need=NEED[r],full=left()<=0?'You’ve had '+limit()+' lessons this year. Next year again':'',rk=RANK_IDX[S.rank]||0;
     function add(k,x,why,o){L.push(Object.assign({k:k,x:x,why:why||'',ok:!why&&!full},o));if(!why&&full)L[L.length-1].why=full;}
     if(!t||!need)return L;
+    if(n.iv){INVENT.ways(n,used).forEach(function(w){add(w.k,w.x,w.why,{ref:w.ref||undefined});});return L;}
     /* somebody who knows it */
     var out=0,all=PATHS.techs(n),who=all.length>1?all.reduce(function(a,x){return a.concat(knowers(x).filter(function(c){return a.indexOf(c)<0;}));},[]):knowers(t);who.map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
       var c=q[0],P=CHAR[c],st,why='',nm;if(tcDead(c)||S.canonId===c||'DCBAS'.indexOf((D.techs[t]||{}).r)>age(c))return;if(q[1]&&out>=2)return;if(q[1])out++;nm=EP.first?EP.first(P.name,c):P.name;
@@ -47638,7 +47592,7 @@ var LW=(function(){
     return L;}
   function price(r){return r==='S'?20000:r==='A'?6000:2500;}
   /* the best way that is open, or the closed one that is nearest */
-  var ORDER={scroll:0,head:1,person:2,sensei:3,family:4,box:5,elder:6,place:7,shelf:8,abroad:9,hunt:10,alone:11,copy:12};
+  var ORDER={pupil:-2,notes:-1,scroll:0,head:1,person:2,sensei:3,family:4,box:5,elder:6,place:7,shelf:8,abroad:9,hunt:10,alone:11,copy:12};
   function best(L){return L.slice().sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];})[0]||null;}
   function told(w){return w.ok?w.x:w.k==='elder'?w.why:w.k==='person'||w.k==='family'||w.k==='sensei'?w.x+': '+w.why.charAt(0).toLowerCase()+w.why.slice(1):w.why;}
   var PASS=false,_nb=nodeBlock;nodeBlock=function(n){
@@ -47649,9 +47603,9 @@ var LW=(function(){
   function grant(n,hint){if(S.learned[n.id])return true;if(n.open){S.lib=S.lib||{};S.lib[n.id]=1;}mtLearn(n.id,{hint:hint,free:true});try{sgSync();}catch(_){}return !!S.learned[n.id];}
   function mark(n,w){ // what this way costs
     if(w.k==='family')use('family',1);else if(w.k==='sensei')use('sen',1);else if(w.k==='shelf'){use('shelf',1);if(n.open)libTake(n.id);}else if(w.k==='abroad'){use('abroad',1);S.ryo-=w.pay;}else if(w.k==='hunt'){use('hunt',1);S.tc.lwh=curYear();}
-    else if(w.k==='scroll'){use('scroll');if(w.sat){var i=S.inv.scrolls.indexOf(tid(n));if(i>=0)S.inv.scrolls.splice(i,1);}}else if(w.k==='box'){use('box',1);mbUse();mbCs(1);}else if(w.k==='elder'||w.k==='head'||w.k==='place'||w.k==='alone')use(w.k,1);else if(w.k==='person')use('p|'+w.cid,1);}
+    else if(w.k==='scroll'){use('scroll');if(w.sat){var i=S.inv.scrolls.indexOf(tid(n));if(i>=0)S.inv.scrolls.splice(i,1);}}else if(w.k==='box'){use('box',1);mbUse();mbCs(1);}else if(w.k==='elder'||w.k==='head'||w.k==='place'||w.k==='alone'||w.k==='notes'||w.k==='pupil')use(w.k,1);else if(w.k==='person')use('p|'+w.cid,1);}
   var LINE={family:'{T} showed you {J}.',sensei:'{T} taught you {J}.',elder:'The elders let you learn {J}.',head:'You read {J} in the clan’s box.',box:'You learned {J} in the clan library.',place:'You found {J} where your clan had hidden it.',scroll:'You learned {J} from a scroll.',shelf:'You learned {J} from a scroll of your village.',
-    abroad:'You brought {J} home from another village.',hunt:'You took {J} from somebody who had stolen it.',alone:'Nobody showed you {J}. You found it yourself.',person:'{T} taught you {J}.'};
+    abroad:'You brought {J} home from another village.',hunt:'You took {J} from somebody who had stolen it.',notes:'You learned {J} from the notes of your family.',pupil:'{T} showed you {J}, exactly the way it was shown to them.',alone:'Nobody showed you {J}. You found it yourself.',person:'{T} taught you {J}.'};
   function line(ls){var p=ls.ref&&EP.person(ls.ref),n=findNode(ls.n)||{};return LINE[ls.k].replace('{T}',p?p.name:'Somebody').replace('{J}',n.name||'it');}
   /* a life nobody watches: whoever is ready to teach, teaches */
   function quiet(n){
@@ -47676,7 +47630,7 @@ var LW=(function(){
   E.condition('jrank',{args:'word',fn:function(a){var n=node();return !!n&&n.rank===a[0];},say:function(a){return 'a jutsu of rank '+a[0];}});
   E.condition('nay',{args:'word',fn:function(a){var l=now();return !!l&&l.no===a[0];},say:function(a){return 'a no because of '+a[0];}});
   E.condition('from',{args:'word',fn:function(a){var l=now();return !!l&&(l.v||'').replace('village_','')===a[0]||!!l&&(l.cl||'').replace('clan_','')===a[0];},say:function(a){return 'a place in '+a[0];}});
-  E.word('jutsu',{fn:function(){var n=node();return n?nice(n):'it';}});
+  E.word('jutsu',{fn:function(){var n=node();var c=S&&S.en&&S.en.iv,q=!n&&c&&c.it&&INVENT.item(c.it);return n?nice(n):q?q.name:'it';}});
   E.word('want',{fn:function(){var l=now(),n=node();return l&&l.w||(n?NUM(NEED[n.rank].age):'sixteen');}});
   E.word('fromv',{fn:function(){var l=now();return l&&l.v?shortV(l.v):'the next village';}});
   E.word('fee',{fn:function(){var l=now();return fmt(l&&l.pay||6000);}});
@@ -47723,8 +47677,8 @@ var LW=(function(){
   function last(cid,t,sec){use('p|'+cid,1);return play(person(cid,t,{sec:sec?1:0}));}
 
   /* ---- the screen ---- */
-  var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',alone:'🌙',copy:'👁️'};
-  var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',alone:'Try'};
+  var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',notes:'📓',pupil:'🗣️',alone:'🌙',copy:'👁️'};
+  var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',notes:'Read',pupil:'Ask',alone:'Try'};
   function rows(n){
     var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
     if(n.requires)n.requires.some(function(id){var p=findNode(id);if(p&&!S.learned[id]&&!base&&!n.open){base='Learn '+p.name+' first';return true;}return false;});
@@ -49112,6 +49066,631 @@ Three cushions, two elders. The third has gone fishing. “Without Uncle Hachiro
   teach(['shikaku_nara'],'nara_shadow_neck_bind');teach(['shikaku_nara'],'nara_strategic_mind');teach(['shikaku_nara'],'nara_forest_recovery');teach(['fugaku_uchiha','shisui_uchiha'],'uchiha_binding_gaze');teach(['madara_uchiha'],'uchiha_return');teach(['izuna_uchiha','fugaku_uchiha','kagami_uchiha'],'uchiha_gunbai_guard');
 })();
 
+/* ---------- Your own jutsu (invent.js) ----------
+   Nobody buys an invention. You choose what it's made of, what it looks like, what it's for and how far it should go; then it takes years.
+   Every year you may work on it once, and that is a small scene (engine kind `invention`, stages idea, trial, flaw, proof): it moves on (work:2), or it goes wrong (slip:1).
+   In the end it gets a name, becomes a jutsu like any other (levels like the steps of a path, a place in the tree, a use in a fight), and can be taught (stage teach).
+   S.iv = {now: the thing you're working on, made: everything your family has invented, ty: last year you taught it}. Heirs inherit both. */
+var INVENT=(function(){
+  var E=ENGINE,EP=EPISODE,RK='DCBAS',PRE='st_iv_',TPRE='tq_iv_',BR='iv_own';
+  var NEEDW=[4,6,8,10,13],AGE=[8,10,13,16,20],LV=[1,5,10,20,40],TEACH=[8,8,12,15,18],HARD=[-20,-10,0,12,26],MAX=3;
+  var NATURE={
+    fire:{n:'fire',i:'🔥',hot:{is:'burning',t:'It goes on burning',x:'What it touches keeps smoking for a while.'}},
+    water:{n:'water',i:'💧',hot:{is:'slowed',t:'Wet to the bone',x:'Whoever it hits is twice as heavy afterwards.'}},
+    wind:{n:'wind',i:'🍃',hot:{is:'bleeding',t:'Too fine to feel',x:'They only notice the cut when they look down.'}},
+    earth:{n:'earth',i:'🪨',hot:{is:'staggered',t:'The ground joins in',x:'It shakes under them, and only under them.'}},
+    lightning:{n:'lightning',i:'⚡',hot:{is:'paralysed',t:'It stays in the fingers',x:'For a moment their hands don’t belong to them.'}},
+    chakra:{n:'chakra',i:'🔵',hot:{is:'chakra_blocked',t:'Down to the last thread',x:'It gets into their chakra and ties a knot in it.'}},
+    body:{n:'your own body',i:'👊',tai:1,hot:{is:'staggered',t:'No wind-up',x:'There’s nothing to see before it. Afterwards there is.'}},
+    mind:{n:'illusion',i:'🌀',gen:1,hot:{is:'confused',t:'They finish it themselves',x:'You only begin the picture. Their own head does the rest.'}}};
+  /* what a shape does from the second level on: with a blow, and with a jutsu that doesn't hit anybody */
+  var SHAPE={
+    blade:{n:'a blade',i:'🗡️',k:.95,does:'through',calm:'mark',t:'It finds the gap',x:'A shield is only a wall with an edge, and you know where the edge is.'},
+    ball:{n:'a ball',i:'⚪',k:.85,does:'sure',calm:'cleanse',t:'Round from every side',x:'You’ve stopped aiming. It rolls where they’re going to be.'},
+    wave:{n:'a wave',i:'🌊',k:1.08,cost:1.12,does:'snuff',calm:'cleanse',t:'All the way across',x:'It takes everything with it that wasn’t nailed down.'},
+    thread:{n:'a thread',i:'🧵',k:.9,does:'mark',calm:'read:2',t:'Tied on',x:'A thin end stays on them. The next blow only has to follow it.'},
+    animal:{n:'an animal',i:'🐾',k:.95,does:'end',calm:'endure',t:'It smells it',x:'When somebody gets weak, it notices before you do.'},
+    rain:{n:'a rain',i:'🌧️',k:.95,hits:3,does:'bare',calm:'calm:10',t:'Every drop counts',x:'Whoever’s standing still gets all of it.'},
+    flash:{n:'a flash',i:'✨',k:.85,cost:.8,does:'fast',calm:'calm:10',t:'Before the blink',x:'It’s over before they’ve finished their seals.'}};
+  var AIM={
+    hit:{n:'to hit with',s:'Hit',i:'⚔️',g:'off',use:'attack',t:'Just as on the last day',x:'It works the way it worked on the day of the last test. It hurts, and it’s yours.'},
+    hold:{n:'to hold somebody with',s:'Hold',i:'⛓️',g:'deb',use:'bind',t:'Stay there',x:'It holds. Not for long, but long enough to walk round them once.'},
+    guard:{n:'to stand behind',s:'Guard',i:'🧱',g:'def',use:'wall',t:'Something in between',x:'Between you and the others there’s something now. You made it.'},
+    mend:{n:'to heal with',s:'Heal',i:'💚',g:'hea',use:'heal',t:'It closes',x:'It stops the bleeding, and it tickles. Nobody knows why it tickles.'},
+    spur:{n:'to make you faster',s:'Get faster',i:'💪',g:'buf',use:'boost',t:'A step ahead',x:'For a few breaths your feet know it before you do.'}};
+  /* as strong as a jutsu of the same rank that somebody taught you (measured against the paths) */
+  var HIT={D:[15,28,40],C:[74,98,124],B:[235,310,355],A:[540,620,700],S:[1080,1200,1300]},WALL={D:[28,36,45],C:[75,95,115],B:[230,260,290],A:[470,540,610],S:[900,980,1040]},
+    MEND={D:[5,6,7],C:[13,14,15],B:[21,23,24],A:[26,28,30],S:[38,40,42]},SPUR={D:[14,16,18],C:[18,20,22],B:[26,29,32],A:[36,40,44],S:[48,54,60]},HOLD={D:.5,C:.6,B:.65,A:.7,S:.75},COST={D:6,C:24,B:60,A:130,S:260},WAIT={D:0,C:1,B:2,A:3,S:5};
+
+  function iv(s){s=s||S;if(!s.iv||typeof s.iv!=='object'||!Array.isArray(s.iv.made))s.iv={now:null,made:[]};return s.iv;}
+  function now(){return S&&S.iv&&S.iv.now||null;}
+  function made(){return S&&S.iv&&S.iv.made||[];}
+  function mine(){return made().filter(function(q){return q.me===(S.gen||1);});}
+  function idea(p){ // “a blade of wind”
+    var N=NATURE[p.na],F=SHAPE[p.sh];return N.gen?'an illusion like '+F.n:N.tai?'a move like '+F.n:F.n+' of '+N.n;}
+  function whole(p){return idea(p)+' '+AIM[p.aim].n;}
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  function track(na){return NATURE[na].tai?'tai':NATURE[na].gen?'gen':na==='chakra'?'clan':na;}
+  function natures(){return natList(S).filter(function(k){return NATURE[k];}).concat(['chakra','body','mind']);}
+
+  /* ---- the jutsu itself ---- */
+  function levels(p){
+    var N=NATURE[p.na],F=SHAPE[p.sh],A=AIM[p.aim],r=p.r,sc=N.tai?'taijutsu':N.gen?'genjutsu':'ninjutsu',hot=N.hot,hits=p.aim==='hit'||p.aim==='hold',tag=hits?F.does:F.calm;
+    function lv(j){
+      var v={t:j===0?A.t:j===1?F.t:hot.t,x:j===0?A.x:j===1?F.x:hits||p.aim==='guard'?hot.x:p.aim==='mend'?'You don’t even look any more. Your hands do it while you talk.':'It’s quiet now. You only notice it because everybody else has got slow.',use:N.gen&&(p.aim==='hold'||p.aim==='hit')?'illusion':A.use,scale:sc,cost:Math.round(COST[r]*(F.cost||1)),wait:WAIT[r]};
+      if(p.aim==='hit'||p.aim==='hold'){var d=HIT[r][j]*F.k*(p.aim==='hold'?.72:1);v.power=F.hits?[1,2,3].map(function(){return Math.round(d/3);}):Math.round(d);}
+      if(p.aim==='hold')v.status=[{is:N.gen?'trance':'bound',chance:HOLD[r]+(j===2?.05:0),turns:r==='D'?2:3}];
+      if(p.aim==='hit'&&j===2)v.status=[{is:hot.is,chance:.4,turns:2}];
+      if(p.aim==='guard'){v.shield=WALL[r][j];if(j===2)v.weak=[{stat:'strength',pct:12,turns:2}];}
+      if(p.aim==='mend')v.heal=MEND[r][j];
+      if(p.aim==='spur')v.buff=[{stat:'speed',pct:SPUR[r][j],turns:4}].concat(j?[{stat:N.tai?'strength':N.gen?'perception':'ninjutsu',pct:Math.round(SPUR[r][j]*.7),turns:4}]:[]);
+      if(j)v.does=[tag];return v;}
+    var b={fx:[],does:[]},T={t:sc};return [0,1,2].map(function(j){var v=lv(j);b=PATHS.merge(b,v,T);return {t:v.t,x:v.x,use:b.use,cost:b.cost,wait:b.wait,fx:b.fx,does:b.does};});}
+  function tech(q){
+    var N=NATURE[q.na],L=levels(q);
+    return {n:q.name,r:q.r,t:N.tai?'taijutsu':N.gen?'genjutsu':'ninjutsu',na:N.tai||N.gen||q.na==='chakra'?null:q.na,c:L[0].cost,cd:L[0].wait,e:L[0].fx,p:L[0].fx.reduce(function(a,e){return a+(e.k==='d'?e.p:0);},0),
+      d:cap(whole(q))+'. '+(q.me===(S.gen||1)?'You invented it':q.by+' invented it')+' in year '+q.y+', after '+years(q.n)+(q.f?' and '+(q.f>1?q.f+' accidents':'one accident'):'')+'.',cl:'your own',g:AIM[q.aim].g,use:L[0].use};}
+  function years(n){return n>1?n+' years':'a year';}
+  /* they belong to one family: known as long as this life is open, and never part of anybody else's list */
+  var ON=null,IDS=[],NODES={},LIST=[];
+  function reg(){
+    var m=made(),k=S?m:null;if(ON===k&&LIST.length===m.length&&LIST.gen===(S&&S.gen))return;
+    IDS.forEach(function(t){delete D.techs[t];delete PATHS.BY[t];});IDS=[];NODES={};LIST=[];ON=k;LIST.gen=S&&S.gen;
+    m.forEach(function(q){
+      var t=TPRE+q.id,id=PRE+q.id;Object.defineProperty(D.techs,t,{value:tech(q),enumerable:false,configurable:true,writable:true});IDS.push(t);
+      Object.defineProperty(PATHS.BY,t,{value:{path:{id:'iv',clan:'',title:'Your own jutsu',rule:null,steps:[]},iv:1,i:0,t:t,node:id,name:q.name,rank:q.r,x:'',levels:levels(q),folds:[]},enumerable:false,configurable:true,writable:true});
+      LIST.push(NODES[id]={id:id,type:'technique',name:q.name,rank:q.r,branch:BR,technique_ids:[t],requires:[],requirements:{min_level:1,min_stats:{},kekkei_genkai:[]},sp_cost:1,iv:q});});}
+  OPEN_BR[BR]='Your own jutsu';
+  function has(q){return !!(S.learned&&S.learned[PRE+q.id]);}
+  function item(id){return made().filter(function(q){return PRE+q.id===id||q.id===id;})[0]||null;}
+  var _fn=findNode;findNode=function(id){if(typeof id==='string'&&id.indexOf(PRE)===0){reg();return NODES[id]||null;}return _fn.apply(this,arguments);};
+  var _nt=nodeForTech;nodeForTech=function(t){return typeof t==='string'&&t.indexOf(TPRE)===0?findNode(PRE+t.slice(TPRE.length)):_nt.apply(this,arguments);};
+  var _cn=clanNodes;clanNodes=function(cid){var r=_cn.apply(this,arguments);if(S&&cid===S.clan&&made().length){reg();r=r.concat(LIST);}return r;};
+  var _tn=trNodes;trNodes=function(){var r=_tn.apply(this,arguments);if(S&&made().length){reg();LIST.forEach(function(n){if(!r.some(function(x){return x.id===n.id;}))r.push(n);});}return r;};
+  var _tb=trBranches;trBranches=function(){var r=_tb.apply(this,arguments),i=r.indexOf(BR);if(i>0){r.splice(i,1);var j=0;while(j<r.length&&r[j].indexOf(PATHS.PRE)===0)j++;r.splice(j,0,BR);}return r;};
+  var _tl=trLabel;trLabel=function(b){return b===BR&&made().some(function(q){return q.me!==(S.gen||1);})?'Your family’s own jutsu':_tl.apply(this,arguments);};
+
+  var _ph=PATHS.html;PATHS.html=function(n){var h=_ph.apply(this,arguments);return h&&n.iv?'<p class="pa-x">'+esc(D.techs[TPRE+n.iv.id].d)+'</p>'+h:h;}; // the sheet says who invented it, and how long it took
+
+  /* ---- what you may try ---- */
+  function lock(r,na){
+    var i=RK.indexOf(r),k=na&&track(na);if(S.age<AGE[i])return 'From age '+AGE[i];if(S.level<LV[i])return 'From level '+LV[i]+' (you’re at '+S.level+')';
+    if(k&&mtGet(k).lv<MT_NEED[r])return cap(mtName(k).replace(/^\S+ /,''))+' mastery '+MT_NEED[r]+' first (now '+mtGet(k).lv+')';
+    if(r==='S'&&mine().some(function(q){return q.r==='S';}))return 'One like that is enough for a life';return '';}
+  function full(){return mine().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
+  function begin(p){
+    if(!S||!S.alive||now()||full()||!NATURE[p.na]||!SHAPE[p.sh]||!AIM[p.aim]||RK.indexOf(p.r)<0||natures().indexOf(p.na)<0||lock(p.r,p.na))return false;
+    iv().now={na:p.na,sh:p.sh,aim:p.aim,r:p.r,w:0,t:0,f:0,y0:curYear(),y:null};return true;}
+  function need(p){return NEEDW[RK.indexOf(p.r)];}
+  function stage(p){return !p.t?'idea':p.w>=need(p)?'proof':p.bad||p.t>1&&!p.fl&&p.w>=need(p)/2?'flaw':'trial';}
+  function wait(p){return p.y===curYear()?'You’ve worked on it this year. It has to rest, and so do you':lock(p.r,p.na)||(S.actions<=0?'No time left this year':'');}
+  function drop(){var p=now();if(!p)return false;log('📓 You put '+idea(p)+' away. The notes stay in the drawer.','info');S.iv.now=null;return true;}
+
+  /* ---- a year of work ---- */
+  function cur(){return S&&S.en&&S.en.iv||null;}
+  E.kind('invention',{title:'Inventing',icon:'💡',order:59.5,fields:{title:'str!',icon:'str',scenes:'scenes!'},scene:{stage:'enum:idea|trial|flaw|proof|teach!'},
+    check:function(en,bad){(Array.isArray(en.data.scenes)?en.data.scenes:[]).forEach(function(s){if(s&&typeof s.b==='string'&&!/\b(work|slip):\d/.test(s.b))bad('scenes','nothing comes of it: a choice needs work: or slip:');});},
+    scenes:function(en){return en.data.scenes;},skip:function(){return true;},block:function(){return 'comes when you work on a jutsu of your own';},label:function(m){return m.d.stage==='teach'?'Your own jutsu':'Your own jutsu · '+({idea:'the idea',trial:'a try',flaw:'something’s missing',proof:'the last test'})[m.d.stage];},
+    played:function(m,e,y,half){var c=e.iv;if(!c)return;back(e,c);if(!c.did)step(half?0:1);after(c);}});
+  function back(e,c){e.last=c.b.last;e.kind=c.b.kind;e.mood=c.b.mood;e.iv=null;if(c.b.cur)e.cur=c.b.cur;if(c.b.off)e.off=c.b.off;}
+  function step(n){ // n>0: it moves on, n<0: it goes wrong
+    var p=now();if(!p)return;p.bad=0;if(p.st==='flaw')p.fl=1;
+    if(n<0){p.f++;p.bad=1;p.fl=0;p.w=Math.max(1,Math.min(p.w,need(p))+n);}
+    else if(p.st==='proof'){if(n)p.ok=1;}else p.w=Math.min(need(p),p.w+n);}
+  function after(c){if(c.st==='teach')return;var p=now();if(p&&p.ok&&E.manual()&&!HEADLESS)naming();}
+  E.effect('work',{args:'int',fn:function(a){var c=cur();if(!c||c.did)return '';c.did=1;if(c.st==='teach'){hand(c.it,c.ref);return '';}step(+a);var p=now();return !p?'':p.ok?'💡 It works':'💡 '+(p.w>=need(p)?'Ready for the last test':'A step further');}});
+  E.effect('slip',{args:'int',fn:function(a){var c=cur();if(!c||c.did)return '';c.did=1;if(c.st==='teach')return '';step(-a);return '💥 Back a step';}});
+  E.condition('idea',{args:'word',say:function(a){return 'working on a jutsu with “'+a[0]+'”';},fn:function(a){var p=about(),k=a[0];return !!p&&(p.na===k||p.sh===k||p.aim===k||p.r===k||k==='left'&&!!p.from||k==='hurt'&&!!p.bad);}});
+  E.condition('tries',{args:'int',say:function(a){return 'at least '+a[0]+' years of work on it';},fn:function(a){var p=now();return !!p&&p.t>=+a[0];}});
+  function about(){var c=cur();return c&&c.it?item(c.it):now();}
+  E.word('idea',{fn:function(){var p=about();return p?idea(p):'the thing';}});
+  E.word('aim',{fn:function(){var p=about();return p?AIM[p.aim].n:'to try out';}});
+  E.word('nth',{fn:function(){var p=now();return ['first','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][p?p.t:1]||'umpteenth';}});
+  E.word('whose',{fn:function(){var p=now();var l=S&&S.en&&S.en.ls,n=l&&findNode(l.n);return n&&n.iv?n.iv.by:p&&p.from||'somebody';}});
+  E.role('pupil',function(){var c=cur();return c&&c.ref?[c.ref]:EP.cands('kid').concat(EP.cands('mate'),EP.cands('friend'),EP.cands('sib')).slice(0,1);});
+  var AGAIN=12;
+  function choice(st,c){ // what you haven't seen yet, and first what was written for exactly this
+    var e=E.state(),old=e.iv,y=curYear(),L=[];e.iv=c;
+    try{E.moments().forEach(function(m){
+      var s=m.d,at,w;if(m.kind!=='invention'||s.stage!==st||s.a&&(S.age<s.a[0]||S.age>s.a[1])||s.yr&&(y<s.yr[0]||y>s.yr[1]))return;at=e.d[m.k];if(at!=null&&y-at<AGAIN)return;
+      w=E.cast(s);if(!w||s.when&&!E.test(s.when,E.plain(m.en.id,w)))return;L.push([(at==null?0:1000+at)-(s.when?12:0)-(s.w?8:0)-(s.pr||0)+E.roll('iv'+y+m.k)*40,m.k]);});}
+    finally{e.iv=old||null;}
+    return L.length?L.sort(function(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:1);})[0][1]:null;}
+  function play(c){
+    if(!E.manual())return false;var e=E.state(),k;settle();if(e.ls)return false;k=choice(c.st,c);if(!k)return false;
+    c.b={last:e.last==null?null:e.last,kind:e.kind||null,mood:e.mood||null,cur:e.cur||null,off:e.off||null};e.iv=c;e.cur=null;if(!E.start(k)){back(e,c);return false;}if(!HEADLESS)E.show();return true;}
+  function settle(){ // the year is over and the scene is still open
+    var e=S&&S.en,c=e&&e.iv;if(!c)return;e.cur=null;back(e,c);if(!c.did){c.did=1;if(c.st==='teach')hand(c.it,c.ref);else step(1);}}
+  function work(){ // one year of it
+    var p=now();if(!p||p.ok)return false;var w=wait(p);if(w){toast(w+'.');return false;}if(cur()||S.en&&S.en.ls){toast('You’re in the middle of something.');return false;}
+    if(!useAction())return false;p.st=stage(p);p.t++;p.y=curYear();if(!play({st:p.st}))quietStep(p);save();return true;}
+  E.hard=function(){var c=cur(),p=c&&c.st!=='teach'&&now();return p?HARD[RK.indexOf(p.r)]:0;}; // the bolder the idea, the harder the tries
+
+  /* ---- the name ---- */
+  function okName(s){
+    s=String(s||'').trim().replace(/\s+/g,' ');if(!s||s.length>32||/[<>&"\x00-\x1f]/.test(s))return '';var l=s.toLowerCase();
+    return made().some(function(q){return q.name.toLowerCase()===l;})||Object.keys(D.techs).some(function(t){return String(D.techs[t].n).toLowerCase()===l;})?'':s;}
+  var FIRST={fire:['Ember','Lantern','Kiln'],water:['River','Well','Low Tide'],wind:['Paper','Open Window','Reed'],earth:['Gravel','Cellar','Old Road'],lightning:['Copper','Far Thunder','Socks'],chakra:['Blue','Quiet','Knot'],body:['Elbow','Doorstep','Left Foot'],mind:['Afternoon','Mirror','Half a Dream']},
+    LAST={blade:['Edge','Cut'],ball:['Marble','Moon'],wave:['Sweep','Tide'],thread:['Stitch','String'],animal:['Fox','Heron'],rain:['Shower','Needles'],flash:['Wink','Spark']};
+  function ideas(p){var a=FIRST[p.na],b=LAST[p.sh],o=[],i=Math.floor(E.roll('nm'+p.y0+p.na)*3);[0,1,2,3,4].forEach(function(j){var s=okName(a[(i+j)%3]+' '+b[j%2]);if(s&&o.length<3&&o.indexOf(s)<0)o.push(s);});
+    if(o.length<3)[S.name.split(' ')[0]+'’s '+b[0],S.name.split(' ')[0]+'’s '+b[1],'The '+cap(RK)+' '+(made().length+1)].forEach(function(s){s=okName(s);if(s&&o.length<3)o.push(s);});return o;}
+  function name(s){ // and now it's a jutsu
+    var p=now();s=okName(s);if(!p||!p.ok||!s)return false;var v=iv(),q={id:String(S.lineage||'L').replace(/\W/g,'')+'_'+(S.gen||1)+'_'+made().length,name:s,na:p.na,sh:p.sh,aim:p.aim,r:p.r,y:curYear(),n:Math.max(1,curYear()-p.y0),f:p.f,by:S.name,me:S.gen||1,to:[]},i=RK.indexOf(q.r);
+    if(p.from)q.from=p.from;v.made=v.made.concat(q);v.now=null;reg();S.learned[PRE+q.id]=1;mtAdd(track(q.na),[20,30,50,80,120][i]);S.rep+=[1,2,5,10,20][i];gainXP([20,40,80,150,260][i],'your own jutsu');
+    log('💡 You invented '+s+' ('+q.r+'-rank): '+whole(q)+'. It took '+years(q.n)+'.','good');E.run(['line:invent=“'+s+'” is by '+S.name+'. It took '+years(q.n)+', and it was worth it.']);save();return true;}
+  function naming(){
+    var p=now();if(!p||!p.ok)return;var L=ideas(p);
+    queueModal({title:'💡 It needs a name',tag:p.r+'-rank · '+cap(idea(p)),html:'<p>'+(p.from?esc(p.from)+' began it, and you finished it.':'After '+years(Math.max(1,curYear()-p.y0))+' it does what you want.')+' From now on it’s called what you call it.</p><input id="iv-name" class="iv-in" maxlength="32" autocomplete="off" aria-label="Name of your jutsu" placeholder="Your name for it"><div class="iv-r">'+L.map(function(s){return '<button type="button" class="lw-j" data-n="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>',
+      choices:[{text:'That’s its name',fn:function(){var s=$('iv-name').value;if(!name(s)){toast(String(s).trim()?'There’s already a jutsu called that, or it has signs in it that nobody can shout.':'It needs a name.');naming();}else toast('🌀 New: '+made()[made().length-1].name);}},{text:'Sleep on it'}],
+      bind:function(){Array.prototype.forEach.call($('mbox').querySelectorAll('[data-n]'),function(b){b.onclick=function(){$('iv-name').value=b.getAttribute('data-n');};});}});}
+
+  /* ---- handing it on ---- */
+  function knows(q,P){if(P.ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===P.ref;})[0];return !!k&&(k.jutsu||[]).indexOf(PRE+q.id)>=0;}return (q.to||[]).some(function(t){return t.ref===P.ref||P.cid&&t.cid===P.cid;});}
+  function pupils(q){
+    var seen={},L=[];if(!has(q))return L;['kid','partner','sib','mate','friend'].forEach(function(k){EP.cands(k).forEach(function(P){if(seen[P.ref]||seen[P.name]||P.age<TEACH[RK.indexOf(q.r)]||knows(q,P)||!P.alive)return;if((P.bond||0)<40&&k!=='kid')return;seen[P.ref]=seen[P.name]=1;L.push(P);});});return L.slice(0,8);}
+  function hand(id,ref){
+    var q=item(id),P=ref?EP.person(ref):null;if(!q||!P||knows(q,P))return false;
+    if(ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===ref;})[0];if(!k)return false;k.jutsu=k.jutsu||[];k.jutsu.push(PRE+q.id);k.rel=clamp((k.rel||0)+4,0,100);}
+    (q.to=q.to||[]).push({ref:ref,cid:P.cid||null,n:P.name,y:curYear()});log('🥋 You taught '+P.name+' your '+q.name+'.','good');return true;}
+  function teach(id,ref){
+    var q=item(id),v=iv();if(!q||!has(q)||!pupils(q).some(function(P){return P.ref===ref;}))return false;if(v.ty===curYear()){toast('You’ve given your lesson this year.');return false;}if(cur()||S.en&&S.en.ls){toast('You’re in the middle of something.');return false;}
+    if(!useTrain())return false;v.ty=curYear();if(!play({st:'teach',it:id,ref:ref})&&hand(id,ref))toast('You taught '+q.to[q.to.length-1].n+' '+q.name+'.');save();return true;}
+  /* where an heir can get it */
+  function ways(n,used){
+    var q=n.iv,a=TEACH[RK.indexOf(q.r)],L=[];
+    (q.to||[]).forEach(function(t){if(!t.cid||L.length>2)return;var P=EP.person('npc:'+t.cid);if(!P||!P.ok)return;L.push({k:'pupil',x:'Ask '+P.name+', who learned it from '+q.by,why:S.age<a?'Not before you’re '+a:used('pupil')?'You’ve been there this year':'',ref:P.ref});});
+    L.push({k:'notes',x:'Read what '+q.by+' wrote down',why:S.age<a?'Not before you’re '+a:used('notes')?'You’ve sat over it this year':'',ref:null});L.forEach(function(w){w.ok=!w.why;});return L;}
+  /* what the next generation finds: the jutsu, who can do it, and what nobody finished */
+  function carry(o,n){
+    if(!o.iv)return;var a=o.iv,p=a.now?JSON.parse(JSON.stringify(a.now)):null;n.iv={now:null,made:JSON.parse(JSON.stringify(a.made||[]))};
+    if(p&&p.t&&!p.ok){p.w=Math.max(1,Math.floor(p.w/2));p.from=p.from||o.name;p.y0=curYear(n);p.y=null;p.f=0;p.bad=0;p.fl=0;n.iv.now=p;}}
+
+  /* ---- lives nobody plays: now and then somebody has an idea ---- */
+  function quietStep(p){
+    var x=E.roll('ivs'+curYear()+S.name);if(x<.78)step(x<.3?3:2);else{step(-1);if(x>.93){injure(NATURE[p.na].tai?'a pulled shoulder':'singed fingers',1,6);}}}
+  function auto(){
+    var p=now(),y=curYear(),i,r,L;if(!p){
+      if(S.age<13||S.age>55||mine().length>1||E.roll('iv'+y+S.name)>=.006)return;
+      for(i=4;i>=0&&lock(RK[i]);i--);if(i<0)return;if(i&&E.roll('ivr'+y)<.45)i--;r=RK[i];L=natures().filter(function(k){return !lock(r,k);});if(!L.length)return;
+      begin({na:L[Math.floor(E.roll('ivn'+y)*L.length)],sh:Object.keys(SHAPE)[Math.floor(E.roll('ivf'+y)*7)],aim:['hit','hit','hold','guard','mend','spur'][Math.floor(E.roll('iva'+y)*6)],r:r});p=now();if(p)log('💡 You can’t get '+idea(p)+' out of your head.','info');}
+    if(!p||p.y===y||lock(p.r,p.na))return;p.st=stage(p);p.t++;p.y=y;quietStep(p);if(p.ok)name(ideas(p)[0]);
+    }
+  function quietTeach(){if(iv().ty===curYear())return;mine().some(function(q){var P=pupils(q)[0];if(!P||E.roll('ivt'+curYear()+q.id)>.25)return false;S.iv.ty=curYear();return hand(q.id,P.ref);});}
+  var _ag=ageUp;ageUp=function(){
+    try{settle();}catch(x){SLERR(x,'invent');if(window.SL_DEBUG)throw x;}var a=S&&S.age,r=_ag.apply(this,arguments);
+    if(S&&S.alive&&S.age!==a){var p=now();if(p&&p.ok&&p.y<curYear()-1){var s=ideas(p)[0];if(name(s))log('📓 You never got round to a name, so people call it '+s+'.','info');}if(!E.manual()){auto();if(made().length)quietTeach();}}return r;};
+
+  /* ==== the screen ==== */
+  var UI={};
+  function chips(k,L,v){return '<div class="iv-r" data-k="'+k+'">'+L.map(function(q){return '<button type="button" class="lw-j'+(v===q[0]?' on':'')+(q[2]?' off':'')+'" data-v="'+q[0]+'">'+esc(q[1])+'</button>';}).join('')+'</div>';}
+  function pick(){ // what is chosen right now, always something that exists
+    var N=natures(),r;if(N.indexOf(UI.na)<0)UI.na=N[0];if(!SHAPE[UI.sh])UI.sh='blade';if(!AIM[UI.aim])UI.aim='hit';if(!UI.r){for(r=4;r>0&&lock(RK[r],UI.na);r--);UI.r=RK[r];}return UI;}
+  function lvHTML(p){return '<div class="pa-l">'+levels(p).map(function(l,i){var m={fx:l.fx,cat:AIM[p.aim].g,use:l.use};return '<div class="on"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b><small>'+catDesc(m)+' · '+l.cost+' chakra'+(l.does.length?' · '+esc(l.does.map(PATHS.chip).join(' · ')):'')+'</small></div>';}).join('')+'</div>';}
+  function madeHTML(){
+    return !made().length?'':'<div class="sh-sub">'+(made().some(function(q){return q.me!==(S.gen||1);})?'What your family has invented':'What you’ve invented')+'</div>'+made().slice().reverse().map(function(q){
+      var k=has(q),P=k?pupils(q):[];return '<div class="pa-card"><b>'+esc(q.name)+'</b><small>'+q.r+'-rank · '+esc(whole(q))+' · '+esc(q.me===(S.gen||1)?'yours':'by '+q.by)+', year '+q.y+'</small>'+
+        (k?'<small>Level '+Math.min(3,PATHS.level(PATHS.step(findNode(PRE+q.id))))+' of 3</small>':'<small>You can’t do it yet. You’ll find it in the tree.</small>')+
+        ((q.to||[]).length?'<small>Can do it, too: '+esc(q.to.map(function(t){return t.n;}).join(', '))+'</small>':'')+
+        (P.length?iv().ty===curYear()?'<small>You’ve given your lesson this year.</small>':'<div class="iv-r">'+P.map(function(x){return '<button type="button" class="lw-j" data-t="'+esc(q.id+'|'+x.ref)+'">🥋 Teach '+esc(x.n||x.name)+'</button>';}).join('')+'</div>':'')+'</div>';}).join('');}
+  function draw(){
+    var p=now(),h='',f=full(),w,c,old=madeHTML();if(!p)h+=old;
+    if(p&&p.ok)h+='<div class="pa-card mine"><b>'+esc(cap(whole(p)))+'</b><p>It works. It only needs a name.</p><button type="button" class="stbtn pri" data-i="name">Give it a name</button></div>';
+    else if(p){w=wait(p);c=cur();var st=stage(p);h+='<div class="pa-card mine"><b>'+esc(cap(whole(p)))+'</b><small>'+p.r+'-rank'+(p.from?' · begun by '+esc(p.from):'')+(p.t?' · '+(p.t===1?'one year':p.t+' years')+' of work'+(p.f?', '+(p.f===1?'one accident':p.f+' accidents'):''):'')+'</small>'+
+      '<div class="tbar"><i style="width:'+Math.round(Math.min(1,p.w/need(p))*100)+'%"></i></div><p>'+({idea:'So far it’s only in your head.',trial:'It does something. Not always what you want.',flaw:p.bad?'It went wrong, and you don’t know why yet.':'It nearly works. Something’s missing.',proof:'Everything fits. Now it has to work once when it counts.'})[st]+'</p>'+
+      (c?'<button type="button" class="stbtn pri" data-i="on">Go on</button>':'<button type="button" class="stbtn pri" data-i="work"'+(w?' disabled':'')+'>'+({idea:'Begin',trial:'Try it',flaw:'Find out what’s missing',proof:'The last test'})[st]+' · 1 ⚡</button>'+(w?'<small>'+esc(w)+'.</small>':''))+
+      '<button type="button" class="stbtn sm" data-i="drop">Put it away for good</button></div>';}
+    else if(f)h+='<p class="muted">'+esc(f)+'</p>';
+    else{p=pick();w=lock(p.r,p.na);h+=(old?'<div class="sh-sub">Something new</div>':'')+'<p class="muted">A jutsu nobody has done before. It takes a few years, and it doesn’t always go well.</p>'+
+      '<div class="sh-sub">Out of what?</div>'+chips('na',natures().map(function(k){return [k,NATURE[k].i+' '+cap(NATURE[k].n)];}),p.na)+'<div class="sh-sub">What does it look like?</div>'+chips('sh',Object.keys(SHAPE).map(function(k){return [k,SHAPE[k].i+' '+cap(SHAPE[k].n.replace(/^an? /,''))];}),p.sh)+
+      '<div class="sh-sub">What’s it for?</div>'+chips('aim',Object.keys(AIM).map(function(k){return [k,AIM[k].i+' '+AIM[k].s];}),p.aim)+'<div class="sh-sub">How far do you want to go?</div>'+chips('r',RK.split('').map(function(k){return [k,k,!!lock(k,p.na)];}),p.r)+
+      '<div class="pa-card"><b>'+esc(cap(whole(p)))+'</b><small>'+p.r+'-rank · takes about '+['two or three','three or four','four or five','five or six','six to eight'][RK.indexOf(p.r)]+' years</small>'+lvHTML(p)+'<button type="button" class="stbtn pri" data-i="begin"'+(w||S.actions<=0?' disabled':'')+'>Begin · 1 ⚡</button>'+(w?'<small>'+esc(w)+'.</small>':S.actions<=0?'<small>No time left this year.</small>':'')+'</div>';}
+    if(now())h+=old;
+    return h;}
+  function open(){if(!S||!S.alive||modalOn)return;queueModal({title:'💡 Your own jutsu',html:'<div id="iv-box">'+draw()+'</div>',choices:[{text:'Close'}],bind:bind});}
+  function leave(f){modalOn=false;$('modal').classList.remove('on');f();save();if(!modalOn){nextModal();render();}}
+  function bind(){
+    var b=$('iv-box');if(!b)return;function all(q,f){Array.prototype.forEach.call(b.querySelectorAll(q),function(x){x.onclick=function(){f(x);};});}
+    function again(){b.innerHTML=draw();bind();}
+    all('[data-k] [data-v]',function(x){UI[x.parentNode.getAttribute('data-k')]=x.getAttribute('data-v');again();});
+    all('[data-i]',function(x){var a=x.getAttribute('data-i');
+      if(a==='begin'){if(begin(pick()))leave(work);else again();}else if(a==='work')leave(work);else if(a==='on')leave(function(){E.show();});else if(a==='name')leave(naming);
+      else if(a==='drop'){if(x.getAttribute('data-s')){drop();save();again();}else{x.setAttribute('data-s','1');x.textContent='Really? Everything you’ve worked out so far is gone';}}});
+    all('[data-t]',function(x){var t=x.getAttribute('data-t'),i=t.indexOf('|');leave(function(){teach(t.slice(0,i),t.slice(i+1));});});}
+  function button(){var p=now(),w=p&&(p.ok||!wait(p));return '<button id="invent" type="button">'+(p?(w?'● ':'')+'💡 '+esc(cap(idea(p))):'Invent a jutsu')+'</button>';}
+  if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target&&e.target.id==='invent')open();});
+  E.source('invent',{title:'Your own jutsu',cards:function(){
+      var p=now();if(!E.manual()||!S.alive||!p||S.crisis&&S.crisis.active)return [];if(p.ok)return [{i:'💡',t:'It needs a name',d:cap(whole(p))+'.',b:'Name it',p:78,g:'iv'}];if(cur()||wait(p))return [];
+      return [{i:'💡',t:cap(idea(p)),d:({idea:'So far it’s only in your head.',trial:'You haven’t tried it this year yet.',flaw:'Something’s missing.',proof:'Ready for the last test.'})[stage(p)],b:'Work on it',p:58,g:'iv'}];},
+    rows:function(){var p=now();return (p?[{k:'invent',id:'now',t:whole(p),s:wait(p)?'wait':'now',r:wait(p)||stage(p)}]:[]).concat(made().map(function(q){return {k:'invent',id:q.id,t:q.name,s:'done',r:q.by+', year '+q.y};}));}});
+  /* for the checks: a project as a scene wants to have it */
+  function sample(st,L,t){
+    function of(o,i){var K=Object.keys(o),h=L.filter(function(x){return o[x];})[0];return h||K[(t+i)%K.length];}var r=L.filter(function(x){return RK.indexOf(x)>=0;})[0]||RK[1+t%3],p={na:of(NATURE,0),sh:of(SHAPE,t>>1),aim:of(AIM,t>>2),r:r,w:3,t:3,f:1,y0:curYear()-3,y:curYear(),st:st};
+    if(L.indexOf('left')>=0)p.from='Riku Tanuma';iv().now=p;E.state().iv={st:st,b:{}};return p;}
+  return {NATURE:NATURE,SHAPE:SHAPE,AIM:AIM,NEEDW:NEEDW,levels:levels,tech:tech,idea:idea,whole:whole,natures:natures,lock:lock,begin:begin,work:work,stage:stage,need:need,wait:wait,drop:drop,name:name,okName:okName,ideas:ideas,naming:naming,now:now,made:made,mine:mine,has:has,item:item,cur:cur,choice:choice,settle:settle,pupils:pupils,teach:teach,hand:hand,ways:ways,carry:carry,auto:auto,sample:sample,open:open,draw:draw,button:button,PRE:PRE,TPRE:TPRE,BR:BR,reg:reg,state:iv};
+})();
+window.INVENT=INVENT;
+
+/* ---------- Your own jutsu: the scenes (invent-scenes.js) ----------
+   stage: idea (it's in your head), trial (you try it), flaw (it goes wrong and you want to know why), proof (the last test), teach (somebody learns it from you).
+   Every way out needs work: (it moves on) or slip: (it goes wrong). Conditions: idea.fire, idea.blade, idea.hit, idea.B, idea.left (somebody else began it), tries.3.
+   Words: {idea}, {aim}, {nth} year, {whose} idea it was, and {jutsu} in teach. The format is in docs/engine.md, section “invention”. */
+(function(){
+var K={invention:{},lesson:{}};function I(id,title,scenes){K.invention[id]={title:title,scenes:scenes};}
+
+I('own_idea','The idea',[
+{id:'soup',stage:'idea',t:'It Was in the Soup',i:'🍜',p:'The noodle stand, last seat',d:'You’ve stopped eating.',b:`
+# soup
+You’ve been stirring for ten minutes. The noodles go one way, the soup goes the other, and suddenly it’s there: {idea} {aim}. You know exactly what it looks like. You have no idea how it works.
+“Is something wrong with it?” asks the cook.
+> Draw it on the counter in soy sauce => He looks at it for a long time. “That’ll be extra,” he says, and then he copies it onto the back of the bill for you. -> end ; work:2 ; log:You had an idea in a bowl of soup.
+> “No. It’s perfect,” and run => You’ve forgotten to pay. You go back. By then half of it’s gone from your head, but it’s the better half. -> end ; work:1 ; ryo-60 ; log:You had an idea in a bowl of soup.`},
+{id:'night',stage:'idea',t:'Four in the Morning',i:'🕯️',p:'Your bed, then the floor',d:'You can’t sleep, and you know why.',b:`
+# night
+At four in the morning you’re wide awake and know how to make {idea}. By five you’ve covered three sheets of paper. By six you can’t read the first one any more.
+> Get everything down before it’s light => On sheet seven it says, in very big letters: “ONLY BACKWARDS!” You’ll have to find out what you meant. -> end ; work:2 ; happy+3
+> Go outside and try the first bit at once => In your socks, in the yard. Something happens. It’s small, and it frightens a cat, but it happens. -> end ; work:2 ; hp-3
+> Sleep on it => In the morning there’s only one sentence left. It’s a good sentence. -> end ; work:1 ; heal+3`},
+{id:'sensei',stage:'idea',t:'“And What’s That For?”',i:'🥋',p:'Training ground, after everybody else has gone',w:{M:'sensei'},d:'{^M} has found your drawing.',b:`
+# paper @M
+{^M} is holding a piece of paper that fell out of your pocket. There’s a drawing of {idea} on it, with eleven arrows. {^M.he} turns it round. Then round again.
+“And what’s that for?”
+> “{^aim}.” => {^M} doesn’t laugh. {^M.he} takes a pencil and crosses out seven of the arrows. “Start with four,” {M.he} says. “The rest is showing off.” -> end ; work:2 ; bond:M+4
+> “It’s a duck” => “It’s a good duck,” says {M}, and gives it back. “Ducks need strong legs. Think about where it stands before you think about where it flies.” It takes you all evening to notice that this was help. -> end ; work:2 ; bond:M+3 ; happy+4`},
+{id:'home',stage:'idea',t:'On the Kitchen Table',i:'🫖',p:'At home',w:{M:'parent'},d:'You need something to show it with.',b:`
+# table @M
+You want to explain {idea} to {M}, and for that you need the teapot, four cups and the good tablecloth. {^M.he} watches the tablecloth and not you.
+“So this cup’s you,” says {M}. “And the teapot?”
+> “The teapot’s the enemy” => {^M} pushes the teapot a hand further away. “Now he’s awake,” {M.he} says. You look at it. {^M.he}’s right. Nobody stands as close as that, except a teapot. -> end ; work:2 ; bond:M+4
+> “The teapot’s me” => You both look at the teapot. “You’ve always been round,” {M.he} says, and pours. It’s the first time you’ve explained it to anybody, and now it’s a bit more real. -> end ; work:1 ; bond:M+5 ; happy+4`},
+{id:'mate',stage:'idea',t:'A Terrible Idea',i:'🪜',p:'The roof of the Academy',a:[8,40],w:{M:'mate'},d:'{^M} wants to know why you’re grinning.',b:`
+# roof @M
+“That’s a terrible idea,” says {M} when you’ve finished. {^M.he} thinks about it. “When do we start?”
+> “Now” => {^M} holds the lantern. You hold everything else. By midnight you’ve worked out what {idea} is not: loud, green, or sticky. -> end ; work:2 ; bond:M+5
+> “You really think it’s terrible?” => “Nobody’s ever done it,” says {M}. “Everybody will say it can’t be done. That’s terrible for them.” -> end ; work:1 ; bond:M+4 ; happy+5`},
+{id:'minato',stage:'idea',t:'Three Years for a Ball',i:'🌀',p:'The roof of the Hokage building',when:'village.konoha&met.minato_namikaze',w:{T:'minato_namikaze'},d:'He’s the only one who knows how long this takes.',b:`
+# roof @T
+{^T} has a cup of tea in one hand. In the other one something small and blue is turning, and it doesn’t make a sound. “Three years,” he says. “The first one it only made my hair stand up.” It still does that, but you don’t mention it.
+> Show him your notes on {idea} => He reads them twice, the second time very fast. Then he puts his finger on the place where you’ve cheated. “Here you wrote ‘somehow’,” he says. “That ‘somehow’ is your first year.” -> end ; work:2 ; bond:T+4
+> Ask what he’d do differently => “Tell somebody earlier,” he says. “I hid it from Kushina for a year. She knew after two days. There were holes in all the pillows.” -> end ; work:1 ; bond:T+6 ; happy+4`},
+{id:'jiraiya',stage:'idea',t:'Research',i:'📔',p:'A bench with a view of the bath house',when:'met.jiraiya&age.18',w:{T:'jiraiya'},d:'He says he’s working, too.',b:`
+# bench @T
+“An inventor!” says {T}, and shuts his notebook very quickly. “Sit down. Not there, you’re blocking the view. Of the mountains.” He listens to {idea} from beginning to end, and at some point he stops pretending.
+“And what do you do when it goes wrong in your hands?”
+> “Let go?” => “Throw it,” he says. “Away from the bath house. Remember that and you’ll live to be fifty.” He draws you a stance on the last free page, between two chapters. -> end ; work:2 ; bond:T+4
+> “It won’t go wrong” => He laughs until he has to hold on to the bench. Then he pays for your dinner. “I need you alive,” he says. “That line’s going in the book.” -> end ; work:1 ; bond:T+6 ; happy+4`},
+{id:'mind',stage:'idea',t:'What Does Nobody Look At?',i:'🌀',p:'The market',when:'idea.mind',d:'For an illusion you need people.',b:`
+# market
+{^idea}: you need to know what people don’t look at. So you sit at the market for a whole day and watch. They look at prices, at fish, at each other’s shoes. Nobody has looked up since this morning.
+> Hang a red umbrella over the street => It takes four hours until somebody notices. A child, of course. “It’s been there all day,” you say, and the mother says no, it hasn’t. There’s your jutsu. -> end ; work:2 ; happy+3
+> Ask the fishmonger what he never looks at => “The left scale,” he says at once, and goes red. You learn something about people today, and something about fish. -> end ; work:1 ; stat:perception+1`}]);
+
+I('own_trial','Trying it out',[
+{id:'wall',stage:'trial',when:'idea.hit/idea.hold/idea.guard',t:'The Neighbour’s Wall',i:'🧱',p:'Behind your house',d:'It’s the {nth} year. It ought to be able to do something by now.',b:`
+# wall
+You’ve drawn a chalk circle on the back wall of the shed. In front of it you, in your oldest clothes. {^idea}. Breathe in.
+> Slowly, step by step -> good / bad ; test:chakra_control|42
+> With everything you’ve got -> good / bad ; test:ninjutsu|48
+# good
+It’s crooked, it hums, and it’s gone after two breaths. But there’s something inside the chalk circle that wasn’t there before: a mark exactly as big as your fist. And you weren’t touching the wall.
+> Draw a smaller circle -> end ; work:3 ; log:Your own jutsu left a mark for the first time.
+# bad
+It works perfectly, only behind you. The shed has a window now. The neighbour leans out of his own. “I’ve wanted one there for years,” he says slowly.
+> Pay for the frame => You also buy him the glass. While you’re holding it for him you work out which foot was wrong. -> end ; slip:1 ; ryo-150
+> Look for what you did wrong => You find it after dark, with a lantern: it was the breath, not the hands. That’s worth a window. -> end ; work:1 ; hp-6`},
+{id:'mate',stage:'trial',t:'{^M} Holds the Bucket',i:'🪣',p:'The river, where nobody lives',a:[8,45],w:{M:'mate'},d:'Somebody has to stand next to it.',b:`
+# river @M
+“What’s the bucket for?” asks {M}.
+“For afterwards,” you say.
+{^M.he} looks at the bucket. {^M.he} looks at you. {^M.he} goes and gets a second bucket.
+> “Ready?” -> good / wet ; test:intelligence|44
+> Let {M} count you in -> good / wet ; test:willpower|44
+# good
+On “two” it’s there: {idea}, as real as the river. It holds until {M} says “Whoa!”, and then it bursts like a soap bubble. “It heard me!” says {M}.
+> Do it again, quietly => {^M} holds {M.his} breath for so long that you have to fetch {M.him} out of the reeds. But it holds longer, too. -> end ; work:3 ; bond:M+5
+# wet
+Afterwards both buckets are empty and you’re both sitting in the river. {^M} takes a small fish out of {M.his} sleeve. “I think,” {M.he} says, “it’s the left hand. Your left hand always gets there late. With everything, by the way.”
+> “With everything?” => It’s true. It’s even true when you eat. You practise with the left hand until it gets dark. -> end ; work:1 ; bond:M+6 ; hp-4
+> Throw the fish back and go home => You sneeze for a week. -> end ; slip:1 ; bond:M+3 ; hp-6`},
+{id:'fire',stage:'trial',t:'No Eyebrows',i:'🔥',p:'The quarry',when:'idea.fire/idea.lightning',d:'There’s nothing here that can burn. Except you.',b:`
+# quarry
+The good thing about a quarry is that stone doesn’t burn. You’ve thought about everything: sand, water, short sleeves. You haven’t thought about your eyebrows.
+> Small, very small -> good / bad ; test:chakra_control|40
+> The way it’s supposed to look -> good / bad ; test:ninjutsu|50
+# good
+{^idea}. It stands in the air in front of you, and for a moment it’s completely quiet. Then you smell something. That’s you.
+> Rub some soot on the gaps and go home => Everybody looks at you as if you were surprised. You are. -> end ; work:3 ; hp-3 ; log:Your own jutsu cost you both eyebrows.
+# bad
+It comes, it’s far too big, and it’s heading home. To you.
+> Drop flat => It passes over you and scorches a line into the rock, as straight as a ruler. You’ll come back and measure that line. Not today. -> end ; work:1 ; wound:singed hands|1|10
+> Hold on to it => You hold it. That was the wrong idea, but nobody can say you didn’t finish it. -> end ; slip:1 ; wound:burned hands|1|16`},
+{id:'waterwind',stage:'trial',t:'The Weather Was Different',i:'🌬️',p:'The hill with the washing lines',when:'idea.water/idea.wind',d:'Today there’s a breeze.',b:`
+# hill
+Yesterday it nearly worked. Today it’s windy, and {idea} takes that personally. The washing of half the village is hanging on this hill.
+> Work with the breeze, not against it -> good / bad ; test:perception|42
+> Wait for the lull, then quickly -> good / bad ; test:speed|44
+# good
+It leans on the weather like somebody leaning on a door, and the door opens. All the sheets on the hill lift at the same time and lie down again. You could have cried. You did cry a bit. It’s the wind.
+> Hang up the two that came down -> end ; work:3 ; happy+4
+# bad
+The washing of half the village is now hanging in the trees of the other half. In front of you there’s a very small old woman with a peg in her mouth.
+> Climb trees until it’s dark => She stands below and points. By the ninth tree she’s told you that wind never comes alone, there’s always a second one behind it. She’s been hanging up washing for sixty years. You write it down. -> end ; work:1 ; standing+1
+> Run => You’ll have to do it somewhere else from now on, and begin again with the stance. -> end ; slip:1 ; rep-1`},
+{id:'earthbody',stage:'trial',t:'A Hole in the Ground',i:'🕳️',p:'A field that belongs to nobody',when:'idea.earth/idea.body',d:'You’ve brought a shovel, for afterwards.',b:`
+# field
+A mole is watching you. You’ve been here since six, and so far you’ve impressed neither the field nor the mole.
+> Once more, from the hips -> good / bad ; test:taijutsu|44
+> Once more, but think first -> good / bad ; test:stamina|42
+# good
+This time it doesn’t come out of your arms. It comes from below, goes through you as if you were a door, and the ground says “whump”. When the dust has gone there’s a hollow as wide as a cart. The mole’s sitting in the middle of it.
+> Bow to the mole => It goes away without a word. You’re sure it was impressed. -> end ; work:3
+# bad
+It goes through you as if you were a door that was shut.
+> Lie there and look at the sky => From down here you can see it: you were leaning back, afraid of your own jutsu. You laugh, and that hurts. -> end ; work:1 ; wound:bruised ribs|1|10
+> Up, and again at once => And again. And again. In the evening you can’t lift the shovel. -> end ; slip:1 ; wound:a pulled shoulder|1|12`},
+{id:'guinea',stage:'trial',t:'Somebody Has to Hold Still',i:'🐟',p:'The healers’ back room',when:'idea.mend',d:'You can’t learn to heal on a wall.',b:`
+# room
+You begin with a carp that has a torn fin. It’s the third week. The carp’s name is Boss by now, and he looks at you as if he were paying for this.
+> A thin stream, for a long time -> good / bad ; test:chakra_control|42
+> Try it on your own finger first -> good / bad ; test:stamina|40
+# good
+The edges grow towards each other, slowly, like two people who’ve had a quarrel. Then the fin’s whole. Boss swims one lap round the bucket and splashes you in the face.
+> Take him back to the river => He doesn’t look round. That’s how you know he’s well. -> end ; work:3 ; happy+4 ; log:You healed a carp called Boss with your own jutsu.
+# bad
+Now the finger’s asleep. All of it, up to the elbow. Boss blows a bubble.
+> Write down exactly what you did => Asleep isn’t healed. But somebody who has to be stitched up would give a lot for an arm that’s asleep. You keep the page. -> end ; work:1 ; hp-3
+> Shake it until it comes back => It comes back at supper, all at once, and so does the soup. -> end ; slip:1 ; hp-5`},
+{id:'mind',stage:'trial',t:'It’s Raining in Here',i:'🌧️',p:'The common room',when:'idea.mind',w:{M:'friend'},d:'{^M} has said yes. {^M.he} doesn’t know to what.',b:`
+# room @M
+“Do I have to do anything?” asks {M}.
+“Just sit there and tell me what you see.”
+> Begin with something small: a drop -> good / bad ; test:genjutsu|44
+> Begin with something nice: the sea -> good / bad ; test:intelligence|46
+# good
+{^M} looks at the ceiling. Then {M.he} holds out {M.his} hand, palm up. Then {M.he} moves {M.his} chair a bit to the left. “You ought to get that looked at,” {M.he} says. There’s nothing wrong with the ceiling.
+> Tell {M.him} => {^M} touches {M.his} hair. It’s dry. {^M.he} makes you do it four more times and wants an umbrella for the last one. -> end ; work:3 ; bond:M+4
+# bad
+“I see you,” says {M} politely. “You’re making a face like somebody with toothache.”
+> Ask what the face looks like => {^M} shows you. If you can see it coming, so can everybody else. From now on you practise in front of the mirror. -> end ; work:1 ; bond:M+4
+> Try harder => Now you’ve both got a headache. {^M} makes tea. -> end ; slip:1 ; bond:M+2 ; hp-4`},
+{id:'dog',stage:'trial',t:'An Old Dog',i:'🐕',p:'Under the bridge',when:'idea.mend',d:'He’s been limping since the spring.',b:`
+# bridge
+The dog under the bridge belongs to nobody. He lets you come exactly as far as the sausage. While he’s eating you’ve got both hands free, and one sausage lasts about a minute.
+> Straight to the paw -> good / bad ; test:speed|42
+> Wait until he puts his head on your knee -> good / bad ; test:willpower|42
+# good
+He stops chewing. He looks at his paw. He puts it down, first a little, then with all his weight. Then he runs three times round the pillar like a very young dog and steals the second sausage.
+> Let him => From now on he’s waiting at the bridge every morning. You bring two. -> end ; work:3 ; happy+6 ; log:You healed the old dog under the bridge.
+# bad
+He licks your hand. That’s what it looks like when somebody feels sorry for you.
+> Come back tomorrow, with a bigger sausage => It takes eleven sausages. After the eleventh you know where the pain really sits: in the shoulder. You’d been working on the wrong end. -> end ; work:1 ; ryo-80
+> Force it => He yelps and you both jump. He comes back. You’re ashamed for a good deal longer. -> end ; slip:1 ; happy-5`},
+{id:'steps',stage:'trial',t:'Against the Milk Boy',i:'🥛',p:'The long steps behind the temple',when:'idea.spur',d:'Two hundred and twelve steps. He does them every morning.',b:`
+# steps
+The milk boy is nine, carries two cans and has never been overtaken. “Go on, then,” he says. You’ve got {idea}. He’s got milk.
+> On the first step -> good / bad ; test:speed|44
+> Save it for the last fifty -> good / bad ; test:stamina|42
+# good
+The steps get slow. All two hundred and twelve of them. You’ve got time to look at each one, and at the top you’ve got time to sit down. When he arrives he hasn’t spilled a drop. “That was cheating,” he says. “Show me.”
+> “When you’re older” -> end ; work:3 ; happy+5 ; log:You overtook the milk boy.
+# bad
+Your legs are faster than you are. They arrive. You come a bit later, mostly on your stomach.
+> Lie there and count the steps you missed => Nineteen. All of them on the left. That’s a mistake you can work with. -> end ; work:1 ; wound:grazed knees|1|5
+> Drink a glass of milk and give up for today => It’s good milk. -> end ; slip:1 ; hp-4`},
+{id:'rainy',stage:'trial',t:'Ninety-Nine Times',i:'🌧️',p:'The shed. It’s raining outside, and a bit inside, too',d:'Today you’re counting.',b:`
+# shed
+You’ve decided not to go home before you’ve done it a hundred times. Around forty it stopped being fun. Around seventy you began to talk to the rake.
+> Sixty more, exactly alike -> good / bad ; test:stamina|44
+> Change one tiny thing each time -> good / bad ; test:intelligence|44
+# good
+The ninety-ninth time you’re thinking about supper, and there it is: {idea}. It just comes, as if it had been waiting for you to stop staring.
+> Do the hundredth all the same => A hundred is a hundred. The rake falls over. You take it as applause. -> end ; work:3 ; happy+4
+# bad
+The hundredth time is worse than the first. The rake says nothing, but you know what it’s thinking.
+> Hang up your jacket and look at the list => You made a stroke for every try, and the good ones all have a wet corner: that was when you were standing by the hole in the roof. You need more room above you. -> end ; work:1 ; hp-3
+> Kick the rake => It hits back. -> end ; slip:1 ; hp-6`},
+{id:'left',stage:'trial',t:'In Somebody Else’s Handwriting',i:'📓',p:'The bottom drawer',when:'idea.left',d:'{whose} never finished it.',b:`
+# drawer
+The notes are tied up with kitchen string. {^idea}, on forty pages, in {whose}’s handwriting. In the margin it says “no”, “no”, “NO!”, and on the last page, quite small: “perhaps like this.”
+> Do exactly what it says on the last page -> good / bad ; test:intelligence|42
+> Begin again from page one => You find the mistakes in the same places. After page thirty you know what {whose} looked like while writing this. You’ve got the same crease between your eyebrows. -> end ; work:2 ; heal+4
+# good
+Perhaps like this. Exactly like this. It stands there for one breath, and you’re the first person who has ever seen it.
+> Write “yes” in the margin -> end ; work:3 ; happy+5 ; log:You tried the last page of {whose}’s notes, and it was right.
+# bad
+Perhaps not like this. But now you know why there’s a burn mark on page forty.
+> Write “no” in the margin, right under the others => It looks good there. Like a conversation. -> end ; work:1 ; hp-5`},
+{id:'guy',stage:'trial',t:'Louder!',i:'🌅',p:'Training ground nine, sunrise',when:'village.konoha&met.might_guy&idea.body',w:{T:'might_guy'},d:'He has heard you’re inventing something. Everybody has heard that he has heard.',b:`
+# ground @T
+“A MOVE OF YOUR OWN!” {^T} has tears in his eyes, and you haven’t shown him anything yet. “Show me! No. Show the SUN!”
+> Show the sun -> good / bad ; test:taijutsu|46
+> Ask him to stand still for once and look => He stands still. It’s almost uncanny. “You think about the end while you’re at the beginning,” he says, very quietly. “Your knee gives it away.” Then he can’t hold it any longer and does a handstand. -> end ; work:2 ; bond:T+5
+# good
+Something cracks, and it’s the air. {^T} says nothing for a whole second. Then he takes off a leg weight and gives it to you like a flower. You go a hand deep into the ground with it.
+> Climb out and say thank you -> end ; work:3 ; bond:T+6
+# bad
+You fall over your own foot. “MAGNIFICENT!” shouts {T}. “I fell over mine for ELEVEN YEARS!”
+> Again => Until noon you fall in the same place. At noon you don’t. -> end ; work:1 ; bond:T+5 ; hp-6`}]);
+
+I('own_flaw','What’s missing',[
+{id:'wait',stage:'flaw',t:'Leave It Alone',i:'🎣',p:'The pond',d:'You’ve promised yourself not to think about it.',b:`
+# pond
+You’ve gone fishing so as not to think about {idea}. The float goes up. The float goes down. The float goes up a tiny bit later than it should. You stop breathing.
+> Watch the float => It’s waiting for the line. Of course. Yours isn’t waiting for anything. You leave the rod, the fish and one shoe. -> end ; work:2 ; happy+3
+> Really fish, on purpose => You catch two. It’s the first evening in months that you’ve slept through. The answer’s there at breakfast, between the rice and the pickles. -> end ; work:2 ; heal+5`},
+{id:'crash',stage:'flaw',t:'It Went off in Your Hands',i:'🩹',p:'The hospital, bed by the window',when:'idea.hurt',d:'You remember the beginning very well.',b:`
+# bed
+You wake up with both hands in bandages as thick as loaves of bread. “What was it supposed to be?” asks the medic, and writes down “{idea}” without moving a muscle. She’s heard worse.
+> Go through it in your head, again and again -> found / tired ; test:intelligence|42
+> Heal first, properly => Four weeks without seals. On the last day you notice that you’ve been doing it with your shoulders the whole time, and that you don’t need your shoulders. -> end ; work:1 ; wound:burned palms|1|6
+# found
+In the third night you’ve got it. You can’t write it down, so you tell it to the medic. She writes it on your bandage. “Then you’ll have to keep that one,” she says.
+> Keep the bandage -> end ; work:2 ; wound:burned palms|1|8 ; log:The answer was written on your bandage.
+# tired
+You go through it so often that in the end you know the mistake by heart, and not the right way.
+> Turn over and sleep -> end ; slip:1 ; wound:burned palms|1|10`},
+{id:'parent',stage:'flaw',t:'{^M} Has Been Watching',i:'🪟',p:'The yard behind the house',w:{M:'parent'},d:'From the kitchen window, for weeks.',b:`
+# yard @M
+Nearly. Again only nearly. {^M} comes out with a towel over {M.his} shoulder and sits down on the step. “May I say something, or will you be cross?”
+> “Say it” => “You stop just before the end,” says {M}. “You did that when you learned to walk, too. One step before my hands you always sat down.” You try it without sitting down. It’s that. It really is that. -> end ; work:2 ; bond:M+6
+> “I’ll be cross” => “Good,” says {M}, and says it all the same. You’re cross until evening. Then you go outside in the dark where nobody can see it, and try. -> end ; work:2 ; bond:M+3
+> Do it once more in front of {M.him} -> show / fall ; test:willpower|45
+# show @M
+It doesn’t quite work, but {M} gets up from the step without noticing it. “Oh,” {M.he} says. That’s the best thing anybody has said about it.
+> Bow -> end ; work:2 ; bond:M+4 ; happy+4
+# fall @M
+The towel’s needed. So is the ointment.
+> Hold still => {^M} doesn’t say “I told you so.” {^M.he} says it with the ointment. -> end ; slip:1 ; bond:M+3 ; hp-8`},
+{id:'rival',stage:'flaw',t:'Who’s Been Laughing',i:'😏',p:'The fence at the training ground',a:[8,60],w:{M:'foe'},d:'Of all people.',b:`
+# fence @M
+{^M} is sitting on the fence. How long {M.he}’s been there you don’t know. Long enough. “{^idea},” says {M}. “So that’s what it was meant to be.”
+> “Do you know what’s wrong, or do you only want to laugh?” => {^M} thinks about it. “Both,” {M.he} says, and tells you. It’s an insult from beginning to end, and every word of it is right. -> end ; work:2 ; bond:M+4
+> Aim it a bit nearer to the fence -> hit / miss ; test:ninjutsu|46
+# hit @M
+It goes past the fence, and the fence goes with it. {^M} is standing in the grass with {M.his} arms folded. “Better,” {M.he} says. It costs {M.him} a lot.
+> “Thanks” -> end ; work:2 ; bond:M+3 ; happy+4
+# miss @M
+It fizzles out half way like a wet match. {^M} claps, very slowly.
+> Go home => You know now what you look like when it doesn’t work. That helps nobody. -> end ; slip:1 ; happy-4`},
+{id:'kakashi',stage:'flaw',t:'What You Don’t See',i:'⚡',p:'A tree, about half way up',when:'met.kakashi_hatake&village.konoha',w:{T:'kakashi_hatake'},d:'He invented one, too. It nearly killed him.',b:`
+# tree @T
+“Mine worked at once,” says {T}. He’s looking at his book. “I was very proud. I ran so fast that I couldn’t see what was coming from the side.” He turns a page that he hasn’t read. “Somebody else had to see it for me.”
+> “So what’s wrong with mine?” => “I’ve been standing next to you since you started,” he says. You turn round. He has. “That,” says {T}. You take out half of the strength and put in one look to the side, and suddenly it holds. -> end ; work:2 ; bond:T+5
+> Say nothing and sit down on the branch below => He reads you a page aloud. It’s awful. When you go home the thing in your chest is looser, and next morning so are your hands. -> end ; work:1 ; bond:T+7 ; heal+5`},
+{id:'medic',stage:'flaw',t:'Who Let You Do This?',i:'💥',p:'Her office. The desk is new',when:'village.konoha&met.tsunade_senju',w:{T:'tsunade_senju'},d:'She’s read your file. It has got thick.',b:`
+# desk @T
+“Three visits,” says {T}, “and every time it says ‘training accident’.” She takes your wrist, turns it over and presses. You see stars. “There. All of it goes through here. Do that ten more times and you’ll be eating soup with your feet.”
+> “How would you do it?” => She takes your pencil and draws your own arm for you, with a road that goes round the wrist. It takes her a minute. You’d been looking for it for a year. -> end ; work:2 ; bond:T+4 ; hp+5
+> “It’s nearly finished” => “So’s your wrist.” She sends you home for a month with a bandage that you can’t get off. It turns out that it’s much better with a stiff wrist. You decide not to tell her. -> end ; work:1 ; bond:T+3 ; wound:a sprained wrist|1|3`},
+{id:'child',stage:'flaw',t:'Asked by Somebody Small',i:'🧒',p:'At home',a:[20,90],w:{M:'kid'},ages:{M:[4,12]},d:'{^M} has a question.',b:`
+# floor @M
+“Why do you do the end first?” asks {M}. {^M.he}’s lying on the floor, drawing.
+“I don’t do the end first.”
+{^M} holds up the drawing. It’s you, with {idea}. You’re doing the end first.
+> Look at it for a very long time => You ask whether you may keep the drawing. It costs you two sweets. It’s worth years. -> end ; work:3 ; bond:M+5 ; log:{^M} drew what was wrong with your jutsu.
+> “Show me how you’d do it” => {^M} jumps up, waves both arms and makes a noise like a kettle. Everything about it is wrong except the order. -> end ; work:2 ; bond:M+7 ; happy+5`},
+{id:'tower',stage:'flaw',t:'Page by Page',i:'📚',p:'The archive, second cellar',d:'Somebody must have tried this before.',b:`
+# cellar
+Somebody has. A hundred years ago somebody wrote about something very like {idea}. The last sentence is: “Tomorrow I shall try it with the window open.” After that there are only empty pages.
+> Find out what happened to them -> found / dust ; test:intelligence|44
+> Open the window => A joke, really. But you try it outside, with a lot of air on all sides, and it’s calmer at once. It needed room. -> end ; work:2
+# found
+They became a baker. The bakery’s still there. Above the oven there’s a round black mark, and the great-granddaughter knows exactly how that got there: “You mustn’t shut it in, he always said.”
+> Buy bread and run -> end ; work:3 ; ryo-20 ; log:A baker’s great-grandfather had tried your jutsu before you.
+# dust
+You sneeze for three days and find a recipe for glue.
+> Put the book back -> end ; slip:1`}]);
+
+I('own_proof','The last test',[
+{id:'spar',stage:'proof',t:'Against Somebody Who Hits Back',i:'🥊',p:'Training ground, no spectators',a:[8,70],w:{M:'mate'},when:'!idea.mend',d:'{^M} has said that {M.he} won’t hold back.',b:`
+# ring @M
+“I won’t hold back,” says {M}.
+“You mustn’t.”
+“I just want you to know that I like you.” Then {M.he} comes.
+> Wait until the last moment -> yes / no ; test:perception|46
+> Now -> yes / no ; test:speed|48
+# yes @M
+There’s no moment in which you do it. It’s simply there: {idea}. When it’s over, {M} is sitting on the ground, looking at {M.his} own hands. “I had you,” {M.he} says. “I really had you.” Then {M.he} begins to grin.
+> Help {M.him} up -> end ; work:1 ; bond:M+6 ; happy+8 ; log:You did it for the first time against somebody who hit back.
+# no @M
+It came. Just a bit too late, and by then you were already lying down. {^M} holds out {M.his} hand. “It was there, though,” {M.he} says. “I saw it. It scared me.”
+> Take the hand -> end ; slip:1 ; bond:M+5 ; hp-10`},
+{id:'road',stage:'proof',t:'The Road by the Mill',i:'🌾',p:'On the way home',a:[13,90],when:'!idea.mend&!village.none',d:'You hadn’t planned it.',b:`
+# mill
+Three men with sticks, one miller, one cart. They haven’t noticed you yet. You’re tired, it’s getting dark, and you’ve only ever done it on a wall.
+> Now or never -> yes / no ; test:willpower|46
+> The way you’ve practised it, step by step -> yes / no ; test:chakra_control|46
+# yes
+You’d thought it would be louder. {^idea}, and then three men are standing in a field without sticks, wondering how that happened. The miller looks at you. “What was that?” he asks. You haven’t got a name for it yet.
+> “Mine” => He gives you a sack of flour. You carry it all the way home and don’t notice the weight. -> end ; work:1 ; rep+2 ; happy+6 ; log:Three men at the mill were the first to meet your jutsu.
+# no
+It doesn’t come. So you do it the old way, with elbows. It works, but afterwards one of your fingers points in the wrong direction.
+> Load the miller’s cart with nine fingers -> end ; slip:1 ; rep+1 ; wound:a broken finger|1|8`},
+{id:'ward',stage:'proof',t:'Not a Carp',i:'🏥',p:'The ward, late',when:'idea.mend',a:[10,90],d:'This time it’s a person.',b:`
+# ward
+A boy, perhaps ten, has fallen off a roof. The medics have got three others who are worse. “You there,” says one of them without looking. “You can do something, can’t you?”
+> Breathe out, then begin -> yes / no ; test:chakra_control|46
+> Ask him what he wanted on the roof, and begin -> yes / no ; test:intelligence|44
+# yes
+“There was a cat,” he says. And then: “That tickles.” When the medic comes back he’s sitting there, moving his toes. She looks at his leg. She looks at you. She gets a chair and sits down.
+> “Can I go now? The cat’s still up there” => You fetch the cat down yourself. -> end ; work:1 ; rep+3 ; happy+8 ; log:The first person you healed with your own jutsu wanted to save a cat.
+# no
+It won’t come. You hold his hand until somebody has time, and that’s not nothing. But it isn’t what you wanted to do.
+> Stay until he’s asleep -> end ; slip:1 ; trauma+2`},
+{id:'sensei',stage:'proof',t:'Show Me',i:'🍃',p:'Where you had your very first lesson',w:{M:'sensei'},d:'{^M} has brought nothing. No kunai, no advice.',b:`
+# ground @M
+“Show me,” says {M}. That’s all. {^M.he} stands where {M.he} stood on the first day, and you stand where you stood. You’ve got taller. Or {M.he}’s got smaller.
+> Show {M.him} -> yes / no ; test:ninjutsu|46
+> Bow first, then show {M.him} -> yes / no ; test:willpower|46
+# yes @M
+Afterwards a few leaves come down that had nothing to do with it. {^M} watches them until the last one is on the ground. “I don’t know that one,” {M.he} says. It takes you a moment to understand that nobody has ever said anything nicer to you.
+> “Shall I teach it to you?” => “Next year,” says {M}. “Let me be old first.” But {M.he} tries the first seal behind {M.his} back. You can see it. -> end ; work:1 ; bond:M+8 ; happy+8 ; log:You showed {M} something {M.he} didn’t know.
+# no @M
+It goes out like a candle. {^M} nods. “It’s good,” {M.he} says. “You’re only trying to be good at the same time. One of you is in the way.”
+> Sit down and laugh -> end ; slip:1 ; bond:M+4`},
+{id:'alone',stage:'proof',t:'Nobody’s Looking',i:'🌄',p:'A clearing, very early',d:'No chalk, no buckets, no witnesses.',b:`
+# clearing
+It’s the {nth} year. You’ve burned three shirts, got used to being laughed at and filled a drawer. Fog between the trees. You put down the notes. You don’t look at them.
+> Do it -> yes / no ; test:willpower|44
+> Do it with your eyes shut -> yes / no ; test:chakra_control|46
+# yes
+{^idea}. It’s there, all of it, and it does what you want. It goes when you want it to go. Then it’s so quiet that you can hear the drops falling from the branches. You say “Ha!” quite softly, and then again, not softly.
+> Do it once more, because it’s so beautiful -> end ; work:1 ; happy+10 ; log:On a foggy morning it worked.
+# no
+Nearly. Nearly’s the worst word there is. You pick up the notes, and one page is missing. It’s stuck to your boot.
+> Read what’s on it => “Don’t hurry,” it says. In your own handwriting. -> end ; slip:1 ; hp-6`}]);
+
+I('own_teach','Your jutsu, somebody else’s hands',[
+{id:'first',stage:'teach',t:'“How Did You Do That?”',i:'🥋',p:'Your old practice wall',w:{T:'pupil'},d:'You know every mistake that’s possible here. You made them all.',b:`
+# wall @T
+{^T} is standing in front of the wall where it all began. You can still see the marks. “{jutsu},” says {T}, a bit too carefully, as if it could break. “From the beginning, please.”
+> From the beginning, with all the accidents => It takes all day, because {T} wants to hear the one with the shed twice. In the evening {T.he} can do it. Not like you. Like {T.him}. -> end ; work:1 ; bond:T+8 ; happy+5
+> Put your hands over {T.his} hands => You don’t explain anything. You just do it slowly, with four hands. The third time you let go, and {T} doesn’t notice. -> end ; work:1 ; bond:T+9 ; happy+4`},
+{id:'wrong',stage:'teach',t:'You’re Doing It Wrong',i:'🙃',p:'The training ground',w:{T:'pupil'},d:'{^T} has a suggestion.',b:`
+# ground @T
+“Why the third seal?” asks {T}.
+“Because that’s how it goes.”
+“But what’s it for?”
+You open your mouth. You invented {jutsu}. You have no idea what the third seal’s for.
+> “Leave it out” => {^T.he} leaves it out. It works. You go very quiet, and then you leave it out as well. -> end ; work:1 ; bond:T+7 ; happy+5
+> “It’s for luck” => {^T} writes it down: third seal, luck. That’s how it’ll be taught in a hundred years. -> end ; work:1 ; bond:T+6 ; happy+6`},
+{id:'slow',stage:'teach',t:'It Doesn’t Work',i:'🌧️',p:'Under the only dry tree',w:{T:'pupil'},d:'It’s the eleventh try.',b:`
+# tree @T
+“I can’t do it,” says {T}, and sits down in the wet grass. “You can do {jutsu} because you’re you.”
+> Show {T.him} the scar => “That’s from the fourth try,” you say. “This one’s from the ninth. And here there used to be an eyebrow.” {^T} gets up. The twelfth time something hums. -> end ; work:1 ; bond:T+8 ; hp-1
+> Sit down next to {T.him} => For a while you talk about something quite different, about soup, mostly. Then {T} gets up without a word and does it, just like that, and stares at you. “Soup,” you say. -> end ; work:1 ; bond:T+9 ; happy+4`},
+{id:'better',stage:'teach',t:'Oh',i:'😮',p:'The yard, just before supper',w:{T:'pupil'},d:'You’d thought it would take weeks.',b:`
+# yard @T
+You show {T} {jutsu} once, only so that {T.he} knows what it’s supposed to look like. {^T} nods, wipes {T.his} hands on {T.his} trousers and does it. At the first try. Better than you.
+“Like that?” asks {T}.
+> “Like that” => You go in and tell nobody for three days. Then you tell everybody. -> end ; work:1 ; bond:T+7 ; happy+7
+> “Do that again. Slowly.” => {^T} shows you how your own jutsu goes. You take notes. -> end ; work:1 ; bond:T+9 ; happy+3`},
+{id:'promise',stage:'teach',t:'One Condition',i:'🤞',p:'The bench outside your house',w:{T:'pupil'},when:'idea.A/idea.S',d:'This one isn’t for showing off.',b:`
+# bench @T
+“Before I show you {jutsu},” you say, “you have to tell me what you’ll do with it.” {^T} thinks for so long that the tea gets cold. That’s a good sign.
+“Not use it,” says {T}. “As long as I can.”
+> Get up and begin => It takes until the lamps are lit. The last time it’s perfect, and {T} is frightened of it. That’s a good sign, too. -> end ; work:1 ; bond:T+9
+> “And when you can’t any longer?” => “Then I’ll think of the bench,” says {T}. You begin. -> end ; work:1 ; bond:T+10`}]);
+/* and the heirs, who find it: a lesson out of a drawer, or from somebody who was there */
+K.lesson.own_notes={title:'Out of the drawer',way:['notes'],scenes:[
+{id:'coffee',t:'The Stain on Page Nine',i:'📓',p:'The drawer nobody’s allowed to tidy',d:'It’s all in there. More or less.',b:`
+# drawer
+{^jutsu}, in {whose}’s handwriting, with a tea stain exactly on the most important sentence. You hold it up to the light. You hold it over a candle. In the end you smell it. Barley tea.
+> Work out what’s under the stain => It can only be one of three words. The first one breaks a window, the second one does nothing. The third one’s right, and suddenly somebody’s standing behind you who isn’t there. -> end ; teach:4 ; heal+5
+> Do the stain as well => You make barley tea, drink half of it and try it like that, with a warm stomach and no hurry. It works. Perhaps the stain was part of it. -> end ; teach:4 ; happy+5`},
+{id:'margin',t:'“For Later”',i:'✉️',p:'The attic, under the roof',d:'There’s an envelope between the pages.',b:`
+# attic
+Between the pages about {jutsu} there’s an envelope. It says “For later”. Inside there’s one line: “If you’re reading this, you’ve skipped page four. Go back.” It’s {whose}’s writing. You did skip page four.
+> Go back to page four => Page four’s about how to stand. Only that. You stand there like that for a while, feet like {whose}’s feet, and then the rest is easy. -> end ; teach:4 ; heal+6 ; log:You learned {jutsu} from page four.
+> Look whether there are more envelopes => There’s one more, right at the back. “Well done. Now eat something.” -> end ; teach:3 ; heal+8`}]};
+K.lesson.own_pupil={title:'From somebody who was there',way:['pupil'],scenes:[
+{id:'wall',t:'You Stand Like {whose}',i:'🗣️',p:'An old practice wall',w:{T:'tutor'},d:'{^T} learned it from the one who invented it.',b:`
+# wall @T
+“{jutsu},” says {T}, and it’s quiet for a moment. “I had to promise that I’d pass it on, if anybody ever came with that nose.” {^T.he} looks at your nose. “Well, then.”
+> “What was it like, back then?” => “Loud,” says {T}. “And something was always burning.” {^T.he} shows you {jutsu} the way it was shown to {T.him}: with all the jokes in the right places. -> end ; teach:4 ; bond:T+5 ; heal+4
+> Stand in front of the wall => “Other foot,” says {T}, and then has to look away. “That’s what I was told, too. Exactly like that.” -> end ; teach:4 ; bond:T+6`}]};
+ENGINE.pack('your own jutsu',K);
+})();
+
 /* ---------- warroad.js: the war missions that lead to the battle of the year ----------
    Inlined after crisis-front.js (WARROAD placeholder).
    - Each war year at your own front your commander has three missions for you: find out, stop it, the last night. Then comes the battle (crisis-front.js).
@@ -49790,7 +50369,7 @@ function boot(){
   if(!S){try{var old=JSON.parse(localStorage.getItem(OLD_SAVE_KEY)||'null');if(old&&old.v===1){old.clan=aliasClan(old.clan);if(CLAN[old.clan]){S=fixTimeline(fixSex(migrateProg(remapLife(migrateV1(old)))));save();}}}catch(e){SLERR(e,'game');S=null;}}
   if(S&&S.v===2&&CLAN[S.clan]){MKU.childClean(S);MKU.ensure(S);render();if(!S.alive)showSummary();}else{S=null;openCreate();if(hurt&&raw0&&typeof backupRescue==='function')backupRescue(raw0);}
 }
-window.ShinobiLife={learnways:LW,paths:PATHS,quests:window._QUESTS_API,questBridge:window.QBRIDGE,characterProfile:function(st){return window._characterProfile?window._characterProfile(st):null;},npcReaction:function(t,st){return window._npcReaction?window._npcReaction(t,st):null;},portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
+window.ShinobiLife={learnways:LW,invent:INVENT,paths:PATHS,quests:window._QUESTS_API,questBridge:window.QBRIDGE,characterProfile:function(st){return window._characterProfile?window._characterProfile(st):null;},npcReaction:function(t,st){return window._npcReaction?window._npcReaction(t,st):null;},portraitFor:function(c,y){return window._portraitFor?window._portraitFor(c,y):null;},portraitHTML:function(c,o){return window._portraitHTML?window._portraitHTML(c,o):'';},uzFallYear:uzFallYear,evVariant:evVariant,pickClanEvent:pickClanEvent,canonAlive:canonAlive,charMeetable:charMeetable,pickCanon:pickCanon,fixTimeline:fixTimeline,worldLines:worldLines,kageOf:kageOf,WARS:WARS,peopleLists:peopleLists,isMet:isMet,meetChar:meetChar,relLeft:relLeft,dlgLine:dlgLine,standing:standing,isVillageKage:isVillageKage,ageSummary:ageSummary,fixSex:fixSex,PN:PN,curYear:curYear,eraName:eraName,charMeetable:charMeetable,charAgeIn:charAgeIn,TL:TL,ERA_PICK:ERA_PICK,yearEvents:yearEvents,inv:inv,dropRewards:dropRewards,useScroll:useScroll,nodeForTech:nodeForTech,tqBlock:tqBlock,RW:RW,playerClans:playerClans,clanNodes:clanNodes,nodeLv:nodeLv,openNodes:OPEN_NODES,jutsuGate:JUTSU_GATE,setTab:function(t){tab=t;render();},combat:combatAPI,fam:famAPI,fight:fight,continueAs:continueAs,newLife:newLife,ageUp:ageUp,state:function(){return S;},learn:learn,mission:mission,train:train,trainKG:trainKG,gainXP:gainXP,promote:promote,checkPromotions:checkPromotions,PROG:PROG,RANK_RULES:RANK_RULES,nextRankInfo:nextRankInfo,migrateProg:migrateProg,treeLayout:treeLayout,treeTab:treeTab,TR:TR,levelBanner:levelBanner,needXP:needXP,spEarnedTo:spEarnedTo,trainLeft:trainLeft,chuninExam:chuninExam,charAct:charAct,hospital:hospital,rest:rest,findNode:findNode,nodeBlock:nodeBlock,nodeVisible:nodeVisible,awaken:awaken,jutsuGallery:jutsuGallery,jgAPI:jgAPI,remapLife:remapLife,aliasClan:aliasClan,myBranches:myBranches,summary:summary};
 window.ShinobiLife.lib={section:libSection,sections:libSections,secOpen:libSecOpen,take:libTake,block:libScrollBlock,tier:libTierBlock,list:libList,adapt:libAdapt,owned:libOwned,natures:libNatures,merit:libMerit,meritBonus:libMeritBonus,tierLv:libTierLv,tab:libraryTab,bar:libBarHTML,register:libRegister,yearLeft:libYearLeft,TIER:LIB_TIER};
 window.ShinobiLife.mku=MKU;window.ShinobiLife.dedup=DD;window.ShinobiLife.senju=SJ;window.ShinobiLife.teach=TC;window.ShinobiLife.clanlife=MBL;window.ShinobiLife.msys=MSYS;window.ShinobiLife.trDup=TR_DUP;window.ShinobiLife.eyes=EY;window.ShinobiLife.eras={ch:ER_CH,news:ER_NEWS,intro:ER_INTRO,year:erYear,ensure:erS,ok:erOK,play:erPlay,eraId:erEraId};window.ShinobiLife.swords={list:SW_LIST,holder:swHolder,year:swYear,gain:swGain,lose:swLose,ensure:swS,vacant:swVacant,nodes:SW_NODES};window.ShinobiLife.clan={ensure:khEnsure,isHead:khIsHead,act:khAct,ok:khOk,year:khYear,take:khTakeHead,rivals:khRivals,headChar:khHeadChar,acts:KH_ACTS,modal:khModal,info:KH_INFO,fac:khFac};window.ShinobiLife.story={ev:ST_EV,year:stYear,ensure:stS,alive:function(i,y){return canonAlive(i,y);}};window.ShinobiLife.libplus={nodes:LP_N};window.ShinobiLife.trees={nodes:TR_N,kg:TR_KG,clan:TR_CLAN};window.ShinobiLife.newkg={kg:NK_KG,nodes:NK_N,roll:nkRoll,year:nkYear};window.ShinobiLife.modes={year:mdYear,talk:mdTalk,ver:mdVer,ensure:mdS};window.ShinobiLife.rasengan={give:rgGive,year:rgYear,nodes:RG_N};window.ShinobiLife.dmg={rank:DR_RANK,done:DR_DONE};window.ShinobiLife.romance={why:rmWhy,female:RM_FEMALE};window.ShinobiLife.warplay={year:wpYear,why:wpWhy,prevented:wpPrevented,ensure:wpS};window.ShinobiLife.uzu={year:uzYear,leader:uzLeader,fall:uzFall,ensure:uzEnsure,fallen:uzFallen,siege:uzSiege,other:uzOther};window.ShinobiLife.srank={arcs:SRK_ARCS,pool:srkPool,next:srkNext,capture:srkCapture,act:srkPA,year:srkYear,captive:srkCaptive,list:srkList,prison:srkPrison};window.ShinobiLife.world={ensure:wdEnsure,act:function(a,v,g){return wdAct(a,v,g);},year:wdYear,modal:worldModal,startWar:wdStartWar,peace:wdPeace,atWar:wdAtWar,regions:wdRegionsOf,free:wdFree,regionsAll:WR};window.ShinobiLife.social={acts:SOC_ACTS,act:socAct,menu:socMenu,alliance:socAllianceSpouse,canonFamily:socCanonFamily,emo:socEmo};window.ShinobiLife.mt={ensure:mtEnsure,add:mtAdd,track:mtTrack,block:mtBlock,train:mtTrainTrack,need:mtNeed,learn:mtLearn,senseiPick:mtSenseiPick,art:jutsuArt,XP:MT_XP,NEED:MT_NEED};
 window.ShinobiLife.qol={slotKey:slotKey,curSlot:curSlot,importSave:importSave,ageToNext:ageToNext,timeline:timelineModal,battles:battlesModal,treeHTML:treeHTML};

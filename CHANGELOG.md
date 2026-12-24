@@ -1,3 +1,11 @@
+## v0.5.225 — It was in the soup
+- 💡 Invent a jutsu of your own. You choose what it's made of, its shape, what it's for and its rank. Then it takes years: an idea, tries, accidents, injuries and one last test.
+- 🎭 38 scenes, with your sensei, your parents, teammates, a rival or your child. Minato, Jiraiya, Kakashi, Guy and Tsunade have something to say about it, too, if you know them.
+- ✍️ You give it a name. It has three levels and its own branch in the tree.
+- 👥 Teach it to people close to you. Your heirs find it in their tree with your name on it, and can finish what you left unfinished.
+- 📓 Three inventions are the most for one life, and only one of them can be S-rank.
+- 🔧 This replaces the old button that sold you a finished jutsu. The Senju lab is now "Tobirama's Notes", with the same yearly bonus.
+
 ## v0.5.224 — Three ways up the tree
 - ⛰️ Nara, Uchiha and people without a clan have three paths in the tree, each with five big steps. The first two steps are for everybody. From the third on you walk one path, later a second one. The third stays shut for this life.
 - 🌀 Every step has three levels that change what the jutsu does. Shadow Imitation holds somebody, then can't be dodged, then makes them hit themselves. Fights, practice and years take you up.

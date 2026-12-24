@@ -228,7 +228,7 @@ var INVENT=(function(){
       if(a==='begin'){if(begin(pick()))leave(work);else again();}else if(a==='work')leave(work);else if(a==='on')leave(function(){E.show();});else if(a==='name')leave(naming);
       else if(a==='drop'){if(x.getAttribute('data-s')){drop();save();again();}else{x.setAttribute('data-s','1');x.textContent='Really? Everything you’ve worked out so far is gone';}}});
     all('[data-t]',function(x){var t=x.getAttribute('data-t'),i=t.indexOf('|');leave(function(){teach(t.slice(0,i),t.slice(i+1));});});}
-  function button(){var p=now(),w=p&&(p.ok||!wait(p));return '<button id="invent" type="button">'+(p?(w?'● ':'')+esc(cap(idea(p))):'Invent a jutsu')+'</button>';}
+  function button(){var p=now(),w=p&&(p.ok||!wait(p));return '<button id="invent" type="button">'+(p?(w?'● ':'')+'💡 '+esc(cap(idea(p))):'Invent a jutsu')+'</button>';}
   if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(e){if(!modalOn&&e.target&&e.target.id==='invent')open();});
   E.source('invent',{title:'Your own jutsu',cards:function(){
       var p=now();if(!E.manual()||!S.alive||!p||S.crisis&&S.crisis.active)return [];if(p.ok)return [{i:'💡',t:'It needs a name',d:cap(whole(p))+'.',b:'Name it',p:78,g:'iv'}];if(cur()||wait(p))return [];
