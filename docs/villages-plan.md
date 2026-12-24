@@ -25,7 +25,7 @@ Decided with the owner of the game on 24 December. The ladder came before the ne
 ## Releases
 
 1. **The ladder.** LIVE since 0.5.218 (`src/quarrel.js`). Replaces "relations below -55, then a warning, then war". One quarrel per pair of villages, with a cause that has a name, a place and a year. What you can do depends on your rank.
-2. **The summit.** Called because of a real quarrel. The five Kage have aims of their own. The summit of the year 79 stays what it is in the story, but gets the same table.
+2. **The summit.** BUILT (`src/summit.js`, `summit-kage.js`, `summit-scenes.js`, `docs/engine.md` section 8). Called because of a real quarrel. The five Kage have aims of their own. The summit of the year 79 stays what it is in the story, but gets the same table. Still open: a second story for envoy, guard and spy, and peace talks at this table (release 4).
 3. **The war.** Places instead of one bar, supplies, orders, losses with names.
 4. **War at home and the peace.** Hunger, refugees, traitors, funerals; peace talks at the summit table; debts and grudges that become the next cause.
 

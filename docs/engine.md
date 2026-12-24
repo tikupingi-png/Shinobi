@@ -496,6 +496,75 @@ On the last page {whose} has written: “Not on the roof.”
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.
 
+### summit, seat and term
+
+The table of the five Kage (`src/summit.js`). A summit is called because of a quarrel at step 3 or 4 (`src/quarrel.js`), or by the player as Kage from step 2 on, never twice within 8 years. While it's called, the ladder stands still. If nobody plays it, it's settled in one line at New Year.
+
+**What moves the Kage is what is said.** There are no dice at the table. Every Kage has a number from -3 (on the way out) to 3 (with you), and the strip above the text shows it as a word. An argument they like moves them up, one they hate moves them down, and each argument works once. The opponent signs from 1 on, and at least two others have to be at 0 or better.
+
+`seat`, one per Kage, id is the character without `char_` (`src/summit-kage.js`):
+
+| Field | What |
+|---|---|
+| `nm!` | how people speak of them: `'Gaara'`, `'the Third Raikage'` |
+| `likes!` `hates!` | arguments: `proof` `truth` `people` `gold` `steel` `past` `joke` `quiet` |
+| `yes!` `no!` | the answer to each argument in `likes` and in `hates`; `shrug!` is the answer to all the others |
+| `aim!` `never!` | the `term` they want, and the one they'll never sign; `aimx!` and `nope!` are the lines for these |
+| `x!` `open!` `talk!` `hint!` | how they sit there, their first sentence, how they argue, what others know about them |
+| `out!` `sign!` `dirt!` | how they leave, how they sign, what's in the folder about them |
+| `any` | 1: for Kage nobody has written about |
+
+In these lines only `{n}` `{he}` `{him}` `{his}` `{himself}` `{victim}` `{spot}` work, with `^` for a capital letter.
+
+`term`, a line in the treaty: `title!`, `icon!`, `x!` (what it says), `price!` (what it costs you), `fx` (every year while the player is Kage).
+
+`summit`: `title!`, `icon`, `role!` (`kage` `envoy` `guard` `spy` `iron`), `scenes!`. `iron` is the summit of the year 79: the same table, another question. The envoy, the guard and the spy are told once in a life; the Kage can sit there again.
+
+```js
+ENGINE.pack('one more line for the paper', {term: {
+  bridge: {title: 'The bridge', icon: '🌉', x: 'Both villages build the bridge at {spot}, one from each side.', price: 'It has to meet in the middle.'}}});
+```
+
+The seats have letters: `F` the opponent, `A` `B` `C` the others, `L` your own Kage when you aren't it, `X` the one you visited last, `D` the one the folder is about.
+
+| Condition | True when |
+|---|---|
+| `site.ship` | where it takes place: `monastery` `ship` `fort` |
+| `nightwalk` `unseen.A` | there's time for another visit; you haven't visited this one |
+| `say.proof` | you've got this argument in your hand now (also `say.favour`) |
+| `lean.F.1` `lean.F.m1` | this Kage is at 1 (at -1) or better |
+| `offer.2` `dealt` `heard.1` | there's a second line to offer; something's in the paper; somebody answered |
+| `remembers.F` | this Kage remembers you |
+| `trouble.walk` | what goes wrong at noon: `coin` (you bought or forced a vote) `knife` (the quarrel was somebody else's work) `walk` `bridge` |
+| `came.treaty` | how it ended: `treaty` `thin` `broken` `war` |
+| `facts.lie` | `bought` `folder` `lie` `talking` `danzo` (he wears the eye) `danzo_here` |
+| `treaty` `treaty.students` `tornup` `owing` | later: your village has a treaty (about this); one was broken lately; you owe a Kage a promise |
+
+| Effect | What |
+|---|---|
+| `visit:A` `argue:truth` `argue:own` | go to somebody at night; use an argument, or let your Kage use their own |
+| `sway:F+1` `sway:all-1` `foil:all` `foil:F` | move somebody; an attack was stopped, and they remember it |
+| `grant:A` `offer:1` `strike` `paper` | promise them their line; put the first one offered into the paper; cross one out; let the clerks write a sensible one |
+| `bribe` `folder:use` `folder:burn` | pay the one you're visiting; blackmail, or don't |
+| `hush` `blame` | you hid something, and it can come out years later; you said it openly |
+| `turn` `settle` | a new page, nobody reacts; sign, or don't |
+| `slip` `allied` | the year 79 only: Danzō leaves; the five hands on the table |
+| `honour` `renege` | keep or break the promise that `owing` is about |
+
+| Word | What |
+|---|---|
+| `{seat:F}` `{seat:F.his}` `{seat:F.v}` `{seat:F.addr}` | the name, a pronoun, the village, how you'd speak to them |
+| `{look:F}` `{opens:F}` `{talks:F}` `{wants:F}` `{hint:F}` `{never:F}` `{leaves:F}` `{signs:F}` `{dirt:F}` | the lines of their seat |
+| `{memo:F}` | what they remember of you |
+| `{heard:1}` | the first answer to what was just said, up to `{heard:4}` |
+| `{proofline}` | what the proof shows |
+| `{term:F}` `{term:1}` `{termx:1}` `{price:1}` `{deal}` | the line they want; the first one on offer, its text and price; all that's in the paper |
+| `{undersign:F}` | how they sign, or don't |
+| `{site}` | where it is |
+| `{debtor}` `{debt}` `{partnerv}` | later: whom you promised something, and what; the village of the treaty |
+
+A kind of your own can have `enter(m)` (called when a scene of it begins, also in the inspector) and `head(v)` (html above the text), as this one does.
+
 ## 9. Building blocks
 
 `rule`: a condition with a name. `act`: effects with a name. `part`: lines of script with a name. `$1` `$2` are what you hand over: `rule` after dots, `act` and `part` after spaces.

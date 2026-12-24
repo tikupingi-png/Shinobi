@@ -20,7 +20,7 @@ var STEP=['','Incident','Accusation','Closed border','Ultimatum','War'],
   patrol:{side:'them',t:[3,1,4],x:'Four shinobi of {them} went into the fog at {p}. One came back. {n} doesn’t talk about it.'},
   couple:{side:'them',t:[4,1,0],x:'{n} of {them} has run away with a potter from {us}. {them} calls it a kidnapping.'},
   rice:{side:'us',t:[0,4,4],w:{village_kiri:2,village_suna:2},x:'Eleven carts of rice for {us} burned at {p}. {n} counted the sacks. There were too few ashes.'}},
- HOW={peace:'It was settled',truth:'It was settled when the truth came out',war:'It ended in a war',faded:'It went to sleep'};
+ HOW={peace:'It was settled',truth:'It was settled when the truth came out',war:'It ended in a war',treaty:'It was settled at the table of the five Kage',faded:'It went to sleep'};
 /* what the first piece of proof shows, for each cause and for whoever did it */
 var SHOWS={
  courier:{them:'The bag was cut open with a blade that’s only forged in {them}.',third:'The letter was sold twice, and neither buyer was a village.'},
@@ -31,7 +31,7 @@ var SHOWS={
  patrol:{us:'We had people in that fog who aren’t in any report.',them:'The four had orders that {them} doesn’t want to talk about.',third:'There was a third group in the fog, and nobody had sent them.'},
  couple:{us:'There’s a letter that somebody here held back.',them:'There’s a farewell letter, and {them} has known it all along.'},
  rice:{them:'The sacks turned up again in a storehouse of {them}.',third:'The rice was sold before the carts burned.'}},
- QUIET={peace:6,truth:9,faded:4,war:5};   // years before the same two villages can fall out again
+ QUIET={peace:6,truth:9,faded:4,war:5,treaty:8};   // years before the same two villages can fall out again
 function W(){return wdEnsure();}
 function fill(t,q){return t.replace(/\{n\}/g,q.n).replace(/\{p\}/g,q.p).replace(/\{us\}/g,short(home())).replace(/\{them\}/g,short(q.v));}
 /* the history of a quarrel: every step, every proof and whoever stepped in */
@@ -69,8 +69,9 @@ function year(w,y,cw){
   if(!on())return;sync();if(cw)return; // in a great war nobody asks who moved the stone
   var Q=all();
   wdVillages().forEach(function(v){
-    if(wdAtWar(v)||w.ally[v])return;var r=w.rel[v]||0,q=Q[v],hawk=typeof CV_KFAC!=='undefined'&&CV_KFAC[v]==='hawk',rem=old().filter(function(o){return o.v===v&&o.how!=='peace'&&o.how!=='truth'&&y-o.e<40;}).length;
-    if(!q){if(!quiet(v)&&Object.keys(Q).length<2&&R()<(r<=-55?.2:r<=-15?.07:r<25?.03:.008)*(1+rem*.15)*(VSTR[v]>=80?1:.5))start(v);return;}
+    if(wdAtWar(v)||w.ally[v])return;var r=w.rel[v]||0,q=Q[v],hawk=typeof CV_KFAC!=='undefined'&&CV_KFAC[v]==='hawk',rem=old().filter(function(o){return o.v===v&&['peace','truth','treaty'].indexOf(o.how)<0&&y-o.e<40;}).length;
+    if(!q){if(!quiet(v)&&Object.keys(Q).length<2&&R()<(r<=-55?.2:r<=-15?.07:r<25?.03:.008)*1.55*(1+rem*.15)*(VSTR[v]>=80?1:.5)*SUMMIT.calmer(v))start(v);return;}
+    if(SUMMIT.holds(v))return; // the Kage are on their way to the table
     if(q.y===y)return;
     if(q.pr<1&&w.qn&&w.qn[v]){q.pr=1;note(q,'🔎','A letter from '+w.qn[v]+' in '+short(v)+'. '+shows(q,v));wdLog('✉️ '+w.qn[v]+' has written to you from '+short(v)+'. Something about '+q.n+' doesn’t fit.','good');}
     if(q.s===4&&q.h>=74){var x=wdStartWar(v,'ai');x.why=say(Object.assign({v:v},q));w.why=w.why||{};delete w.why[v];end(v,'war');wdLog('⚔️ The time is up. '+vname(v)+' has declared war on '+vname(home())+'.','bad');return;}
@@ -83,7 +84,7 @@ function year(w,y,cw){
       :{1:'🕊️ '+short(v)+' and '+short(home())+' have stopped shouting. They have not stopped looking.',2:'🕊️ The border with '+short(v)+' is open again, one gate of three.',3:'🕊️ '+short(v)+' has taken the ultimatum back. The border stays closed.'}[q.s],up?'bad':'good');});}
 /* on the page of the villages: where it stands and how it came to that, for everybody and not only for the Kage */
 function hist(L){return '<ol class="qu-hi">'+L.map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+' '+esc(x[2])+'</span></li>';}).join('')+'</ol>';}
-function waiting(){try{if(!ENGINE.card())return '';var e=ENGINE.state(),o=e.cur||e.off;if(!o||String(o.k).indexOf('event|between|')!==0)return '';return ENGINE.card();}catch(x){return '';}}
+function waiting(){try{if(!ENGINE.card())return '';var e=ENGINE.state(),o=e.cur||e.off;if(!o||!/^(event\|between|summit\|\w+)\|/.test(o.k))return '';return ENGINE.card();}catch(x){return '';}}
 function bar(v){var q=all()[v],h='',w=W();if(q){q=Object.assign({v:v},q);var T=top(),c=T&&T.v===v&&waiting();
     h='<div class="qu"><div class="qu-l">'+STEP.slice(1).map(function(t,i){return '<span class="'+(i+1===q.s?'on':i+1<q.s?'was':'')+'">'+t+'</span>';}).join('')+'</div><div class="muted">'+esc(say(q))+' <small>(year '+q.y+')</small>'+(q.pr?'<br>🔎 '+(q.pr>1?esc(truth(q,v))+' You can prove it.':esc(shows(q,v))):'')+'</div>'+
       (c?'<button type="button" class="qu-go" data-wd="quscene|'+v+'"><span>'+c.i+'</span><b>'+esc(c.t)+'</b><small>'+esc(c.d||'')+'</small></button>':'')+
@@ -92,10 +93,10 @@ function bar(v){var q=all()[v],h='',w=W();if(q){q=Object.assign({v:v},q);var T=t
   else{if(w.fav&&w.fav[v])h+='<div class="muted qu-o">🤝 '+esc('The '+((VILLAGES[v]||{}).kage||'leader'))+' owes you a favour.</div>';}
   if(w.qn&&w.qn[v])h+='<div class="muted qu-o">✉️ '+esc(w.qn[v])+' in '+esc(short(v))+' writes to you when something’s wrong.</div>';
   var L=old().filter(function(o){return o.v===v;}).slice(-3).reverse();
-  if(L.length)h+='<div class="muted qu-o">They remember:</div>'+L.map(function(o){return '<details class="qu-d"><summary>'+esc(o.n)+', '+o.y+(o.e>o.y?'–'+o.e:'')+(o.how==='war'?' ⚔️':o.how==='faded'?'':' 🕊️')+'</summary>'+hist(o.hi||[[o.y,'⚖️',say(o)],[o.e,o.how==='war'?'⚔️':'🕊️',HOW[o.how]+'.']])+'</details>';}).join('');return h;}
+  if(L.length)h+='<div class="muted qu-o">They remember:</div>'+L.map(function(o){return '<details class="qu-d"><summary>'+esc(o.n)+', '+o.y+(o.e>o.y?'–'+o.e:'')+(o.how==='war'?' ⚔️':o.how==='faded'?'':o.how==='treaty'?' 📜':' 🕊️')+'</summary>'+hist(o.hi||[[o.y,'⚖️',say(o)],[o.e,o.how==='war'?'⚔️':'🕊️',HOW[o.how]+'.']])+'</details>';}).join('');return h;}
 function favour(v){var w=W(),q=all()[v];if(!q||!w.fav||!w.fav[v]||q.s<2)return false;delete w.fav[v];var k='The '+((VILLAGES[v]||{}).kage||'leader');q.s=Math.max(1,q.s-2);q.h=Math.min(q.h,q.s===1?30:46);delete w.warn[v];w.rel[v]=clamp((w.rel[v]||0)+12,-60,100);mine(q,12);note(q,'🤝',S.name+' called in a favour. '+k+' kept the promise.');
   wdLog('🤝 You called in the favour. '+k+' of '+short(v)+' kept the promise, and didn’t enjoy it.','good');return true;}
-var _rel=wdRelHTML;wdRelHTML=function(){var h=_rel.apply(this,arguments);if(!on())return h;var P=h.split('<div class="card">'),V=wdVillages();return P.map(function(p,i){var v=V[i-1];if(!i||!v)return p;var b=bar(v);return b?p.replace(/(<div class="wd-b">|<\/div>$)/,function(m){return b+m;}):p;}).join('<div class="card">');};
+var _rel=wdRelHTML;wdRelHTML=function(){var h=_rel.apply(this,arguments);if(!on())return h;var P=h.split('<div class="card">'),V=wdVillages();return P.map(function(p,i){var v=V[i-1];if(!i||!v)return p;var b=QUARREL.bar(v);return b?p.replace(/(<div class="wd-b">|<\/div>$)/,function(m){return b+m;}):p;}).join('<div class="card">');};
 /* envoys and pacts cool it down, and a lost warning takes it down a step at once */
 var _act=wdAct;wdAct=function(a,v){
   if(a==='quscene'){modalOn=false;if($('modal'))$('modal').classList.remove('on');ENGINE.open();return;}

@@ -51,6 +51,8 @@ E.source('own',{title:'Engine',cards:function(){var c=E.card();return c?[c]:[];}
   ['price','trial','worldchange'].forEach(function(k){E.list(k).forEach(function(en){var s=STATE[k](en);L.push(row(k,en.id,en.data.title,s[0],s[1]));});});
   return L;}});
 var STATE={
+  seat:function(en){var y=curYear(),v=en.data.any?null:SUMMIT.BIG.filter(function(v){return SUMMIT.who(v,y).id==='char_'+en.id;})[0];return v?['now','sits there for '+VILLAGES[v].n]:['wait',en.data.any?'for Kage nobody has written about':'doesn’t wear a hat this year'];},
+  term:function(en){var n=SUMMIT.treaties().filter(function(t){return t.t.indexOf(en.id)>=0;}).length;return n?['now','stands in '+n+(n===1?' treaty':' treaties')]:['wait','in no treaty at the moment'];},
   role:function(en){var p=E.pick(en.data)[0];return p?['now','now it would be '+p.name]:['wait','nobody fits at the moment'];},
   reason:function(en){var L=E.state().rl,n=Object.keys(L).filter(function(i){return L[i].some(function(r){return r.k===en.id;});}).length;return n?['now',n+(n===1?' person has it':' people have it')]:['wait','nobody has this reason'];},
   deed:function(en){var n=E.deeds.find({v:en.id}).length;return n?['done','happened '+n+(n===1?' time':' times')]:['wait','hasn’t happened'];},
@@ -128,13 +130,13 @@ function preview(k){
   return inside(function(){
     if(d.a&&(S.age<d.a[0]||S.age>d.a[1])){var y0=curYear();S.age=d.a[0];S.by=y0-S.age;}if(d.yr&&(curYear()<d.yr[0]||curYear()>d.yr[1]))S.by=d.yr[0]-S.age;
     var e=E.state(),w=E.cast(d);if(!w){w={};var used={};Object.keys(d.w||{}).forEach(function(s){var q={w:{}},r;q.w[s]=d.w[s];r=E.cast(q);if(r&&r[s])w[s]=r[s];else{var p=E.pick({from:'anybody'},function(x){return !used[x.ref];})[0];if(p)w[s]=p.ref;}used[w[s]]=1;});}
-    e.cur=null;e.off={y:curYear(),k:k,w:w,x:1};e.cur={k:k,y:curYear(),w:w,n:EP.script(d).start,r:'',c:[],lg:'',vn:0};return true;});}
+    e.cur=null;e.off={y:curYear(),k:k,w:w,x:1};e.cur={k:k,y:curYear(),w:w,n:EP.script(d).start,r:'',c:[],lg:'',vn:0};if(E.KINDS[m.kind].enter)E.KINDS[m.kind].enter(m,e);return true;});}
 function pvScene(){return inside(function(){var v=E.scene(),s=v&&EP.script(E.find(PV.k).d).s[v.n];if(v)v.ch.forEach(function(c){var x=s.c[c.i].fx.filter(function(f){return /^test:/.test(f);})[0];if(x)c.p=E.odds(x);});return v;});} // p: the chance the button tells
 function pvChoose(i,res){return inside(function(){var r=E.choose(i,res);PV.r=r;return r;});}
 function pvHTML(){
   var v=null,h='<button class="btn" data-stop="1">Stop looking</button>';try{v=PV.r&&PV.r.end?null:pvScene();}catch(x){PV.bad=x.message;}
   if(PV.bad)return h+'<p>❌ '+esc(PV.bad)+'</p>';if(!v)return h+EP.paras([PV.r.x||'It ends here.'])+'<p class="muted">'+esc((PV.r.c||[]).join(' · '))+'</p>';
-  return h+'<h3>'+esc(v.i+' '+v.t)+'</h3>'+(v.r?EP.paras([v.r]):'')+(v.c.length?'<p class="muted">'+esc(v.c.join(' · '))+'</p>':'')+EP.paras(v.x)+v.ch.map(function(c){return c.fight?['win','lose'].map(function(r){return '<button class="btn" data-c="'+c.i+'" data-r="'+r+'">⚔️ '+esc(c.t)+' ('+(r==='win'?'you win':'you lose')+')</button>';}).join(''):'<button class="btn" data-c="'+c.i+'">'+esc(c.t)+'</button>';}).join('');}
+  return h+'<h3>'+esc(v.i+' '+v.t)+'</h3>'+(E.KINDS[v.kind].head?inside(function(){return E.KINDS[v.kind].head(v);}):'')+(v.r?EP.paras([v.r]):'')+(v.c.length?'<p class="muted">'+esc(v.c.join(' · '))+'</p>':'')+EP.paras(v.x)+v.ch.map(function(c){return c.fight?['win','lose'].map(function(r){return '<button class="btn" data-c="'+c.i+'" data-r="'+r+'">⚔️ '+esc(c.t)+' ('+(r==='win'?'you win':'you lose')+')</button>';}).join(''):'<button class="btn" data-c="'+c.i+'">'+esc(c.t)+'</button>';}).join('');}
 /* the life year by year: how tense it was, what came, what almost came */
 function timeHTML(){
   if(!S)return '<p class="muted">No life is running.</p>';var e=E.state(),Y={},L=[];function at(y){return Y[y]||(Y[y]={y:y,t:null,w:'',c:[],n:[]});}

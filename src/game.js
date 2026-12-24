@@ -1080,6 +1080,9 @@ function afterModalChoice(){
 /*__ENGINE-INSPECT__*/
 /*__QUARREL__*/
 /*__QUARREL-SCENES__*/
+/*__SUMMIT__*/
+/*__SUMMIT-KAGE__*/
+/*__SUMMIT-SCENES__*/
 /*__MSNEW__*/
 /*__MSNEW-SCENES__*/
 /*__EYEFX__*/

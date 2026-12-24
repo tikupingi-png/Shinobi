@@ -391,6 +391,7 @@ var ENGINE=(function(){
     var e=st(),o=k?{k:k}:offer(),y=curYear();if(!o)return null;if(e.cur&&(!k||e.cur.k===k))return e.cur;
     var m=find(o.k),ca=m&&called(e,m.k),w=m&&cast(m.d,o.w||ca&&ca.w);if(!m||!w)return null;
     Object.keys(m.d.w||{}).forEach(function(s){var id=full('person',who(m.d.w[s]));if(w[s]&&CHAR[id]){var n=npc(id);n.met=n.met||1;if(!n.mt||n.mt.how==='your village')n.mt={how:m.d.t.replace(/[\[{][^\]}]*[\]}]/g,'').trim(),y:y};}});
+    if(KINDS[m.kind].enter)KINDS[m.kind].enter(m,e);
     e.cur={k:m.k,y:y,w:w,n:EP.script(m.d).start,r:'',c:[],lg:'',vn:(e.vn=(e.vn||0)+1)};saw(e,m);save();return e.cur;}
   function saw(e,m){var k=m.en.id+'.'+m.d.id+'.'+e.cur.n;if(e.sw[k]==null)e.sw[k]=curYear();}
   function scene(){
@@ -423,7 +424,7 @@ var ENGINE=(function(){
   function put(m){if(modalOn)modalQ.unshift(m);else queueModal(m);}
   var show=safe(function(){
     var v=scene();if(!v)return false;
-    put({title:v.i+' '+v.t,tag:v.tag,html:'<div class="ep"><div class="ep-p"><span>'+esc(v.p)+'</span><button type="button" class="ep-x" id="ep-x">Later</button></div>'+(v.r||v.c.length?'<div class="ep-r">'+EP.paras(v.r?[v.r]:[])+EP.chips(v.c)+'</div>':'')+EP.face(v.who)+EP.paras(v.x)+'</div>',
+    put({title:v.i+' '+v.t,tag:v.tag,html:'<div class="ep"><div class="ep-p"><span>'+esc(v.p)+'</span><button type="button" class="ep-x" id="ep-x">Later</button></div>'+(KINDS[v.kind].head?KINDS[v.kind].head(v):'')+(v.r||v.c.length?'<div class="ep-r">'+EP.paras(v.r?[v.r]:[])+EP.chips(v.c)+'</div>':'')+EP.face(v.who)+EP.paras(v.x)+'</div>',
       choices:v.ch.map(function(o){return {text:(o.fight?'⚔️ ':'')+o.t,fn:function(){act(o.i);}};}),
       bind:function(){$('mbox').scrollTop=0;var x=$('ep-x');if(x)x.onclick=function(){modalOn=false;$('modal').classList.remove('on');save();nextModal();render();};}});return true;});
   var act=safe(function(i,res){
