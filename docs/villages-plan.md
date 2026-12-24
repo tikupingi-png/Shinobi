@@ -1,6 +1,6 @@
 # Villages, summits, wars: the plan
 
-Decided with the owner of the game on 24 December. Built before the new jutsu system, because clan secrets and stealing need villages that react.
+Decided with the owner of the game on 24 December. The ladder came before the new jutsu system, because clan secrets and stealing need villages that react.
 
 ## Decisions
 
@@ -9,9 +9,15 @@ Decided with the owner of the game on 24 December. Built before the new jutsu sy
 - Wars: fronts that move and places that change hands, you command from a higher rank on, the war is felt at home, and it has a real ending with peace talks that lead to the next conflict.
 - After this: the jutsu system (`jutsu-clan-plan.md`).
 
+- Negotiations are story points: scenes with people who want something, remember what you said, and can be hurt, bluffed or won over. Never a menu with percentages. What is agreed there has consequences for years.
+
+## Order (24 December)
+
+1. The jutsu system (`jutsu-clan-plan.md`), with the three new Mangekyō. 2. The Kage summit with real negotiations. 3. All character quests that are still missing. 4. The other jinchūriki, one by one. 5. The better wars, war at home, peace.
+
 ## Releases
 
-1. **The ladder.** Replaces "relations below -55, then a warning, then war". One quarrel per pair of villages, with a cause that has a name, a place and a year. What you can do depends on your rank.
+1. **The ladder.** LIVE since 0.5.218 (`src/quarrel.js`). Replaces "relations below -55, then a warning, then war". One quarrel per pair of villages, with a cause that has a name, a place and a year. What you can do depends on your rank.
 2. **The summit.** Called because of a real quarrel. The five Kage have aims of their own. The summit of the year 79 stays what it is in the story, but gets the same table.
 3. **The war.** Places instead of one bar, supplies, orders, losses with names.
 4. **War at home and the peace.** Hunger, refugees, traitors, funerals; peace talks at the summit table; debts and grudges that become the next cause.
