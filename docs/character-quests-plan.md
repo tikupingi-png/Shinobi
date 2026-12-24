@@ -1,0 +1,56 @@
+# Character stories: what's there, what's missing
+
+A working list, taken from the code and the data (`quests/*.json`, `src/charquests*.js`), not from older docs.
+**Done** = a story of its own: several chapters, real conversations, choices that change the end, an ending or event of its own.
+**Thin** = only one short old quest (250 to 650 words), usually "save X", or a village quest that X happens to be in.
+**Missing** = can be met, may be in events, families or duo jutsu, but has no story.
+
+## Done (16)
+
+| who | where |
+|---|---|
+| Minato, Kakashi, Obito, Shisui, Fugaku, Itachi, Tobirama, Hanzō, Kitsuchi, Killer B, Tsunade | `quests/story-*.json`, each with an event |
+| Naruto: The Boy Who Counts Lanterns (Konoha, 67–75) | `src/charquests1.js` |
+| Gaara: Ten Steps from Gaara (Suna, 69–79) | `src/charquests1.js` |
+| Haku, with Zabuza: The Boy Who Wanted to Be Useful (Kiri, 67–75) | `src/charquests2.js` |
+| Madara: One Falcon, Two Nests (Warring States, −18 to 1) | `src/charquests2.js` |
+| Jiraiya: Page One Is Always Bad (Konoha, 44–90) | `src/charquests2.js` |
+
+## Next, in this order
+
+1. **Batch 2:** Sasuke, Orochimaru, Itama and Hashirama (one story, two brothers), Kushina, Nagato and Konan (from the time after Yahiko; not his death)
+2. **Batch 3:** Sakumo, Chiyo and Sasori, Rock Lee and Neji (with Guy), Hinata
+3. **Batch 4:** Shikamaru and Asuma, A (Fourth Raikage), Mei, Ōnoki and Deidara, Kisame
+4. **Batch 5:** Izuna, Rin, Temari and Kankurō, Kabuto, Yugito
+5. **After that:** Iruka, Hiruzen and Danzō, Kurenai, Kimimaro, Karin and Suigetsu, Pakura, Rasa, Mū, Mito, Yamato, Anko, and the rest of the lists below
+
+Sakura: on hold, by the owner's wish. Don't build it until they ask.
+
+## Thin (39)
+
+- **Konoha:** Hashirama, Kagami, Nawaki, Dan, Sakumo, Rin, Kushina, Hizashi, Hayate, Neji, Asuma, Shikaku and Inoichi, Orochimaru, Kabuto
+- **Warring States:** Izuna, Butsuma, Tajima, Kawarama, Itama, Ashina, Mito
+- **Suna:** Chiyo, Sasori, Third Kazekage, Rasa, Pakura
+- **Kiri:** Gengetsu, Mangetsu, Mei, Kisame, Kimimaro
+- **Iwa, Kumo, Ame:** Mū, Ōnoki, Deidara, A (Fourth Raikage), Third Raikage, Nagato, Konan
+
+(Yahiko has an old quest as well. By the user's wish his death gets no event.)
+
+## Missing (54)
+
+- **Konoha:** Sasuke, Sakura, Hinata, Rock Lee, Might Guy, Shikamaru, Chōji, Ino, Kiba, Shino, Kurenai, Iruka, Hiruzen, Danzō, Yamato, Anko, Ibiki, Konohamaru, Mikoto, Izumi, Hiashi, Chōza, Shibi, Tsume, Hana, Yakumo, Homura and Koharu
+- **Suna:** Temari, Kankurō, Baki, Maki, Yashamaru
+- **Kiri:** Suigetsu, Yagura, Utakata, Ao, Chōjūrō
+- **Iwa:** Kurotsuchi, Akatsuchi, Rōshi, Han, Gari
+- **Kumo:** Yugito, Darui, Samui, Omoi, Karui, C, Mabui
+- **Without a village:** Karin, Hidan, Kakuzu, Jūzō
+
+(Might Guy is in the S-rank story of the Eight Gates; a story of his own should wait until that one is in.)
+
+## Rules for the next ones
+
+- Find one thing that only this story has (a falcon, a line on a roof, a blank page), and hang the chapters on it. Look at the five above so that nothing comes twice.
+- The first chapter gets `asks:99`: whoever says "later" a few times mustn't lose the whole story.
+- Don't use `kill:` on somebody who's in the scene (`w`) before the very last choice: the scene breaks off as soon as they're dead.
+- Something said with `q:word=` is only there if that choice was made: write `[q.word:{q:word}|something else]`.
+- Test: `tools/smoke-charquests1.js` plays every ending, and 20 whole lives for each story.

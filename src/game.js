@@ -1083,6 +1083,8 @@ function afterModalChoice(){
 /*__SUMMIT__*/
 /*__SUMMIT-KAGE__*/
 /*__SUMMIT-SCENES__*/
+/*__CHARQUESTS1__*/
+/*__CHARQUESTS2__*/
 /*__MSNEW__*/
 /*__MSNEW-SCENES__*/
 /*__EYEFX__*/
