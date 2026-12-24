@@ -1,3 +1,8 @@
+## v0.5.217 — Eyes in the dark
+- 👁️ When your eyes awaken, you see it: two eyes open in the dark, light up, and the pattern appears and turns. For every tomoe of the Sharingan, all Mangekyō and their eternal form, Byakugan, Tenseigan, Rinnegan, Rinne Sharingan and Ketsuryūgan.
+- 🔥 In a fight, your Mangekyō shows itself first. Amaterasu and Kagutsuchi bring the black flames, Tsukuyomi the red moon, and Susanoo stands up behind you. A tap skips it.
+- ▶ “Show your eyes” in the bloodline tab plays it again. You can turn it off in the menu.
+
 ## v0.5.216 — A fairer coup
 - 🏯 The people who stand in your way in a coup against the Kage no longer grow stronger with you for ever. Being much stronger than them pays off now.
 

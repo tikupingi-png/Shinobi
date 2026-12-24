@@ -1000,3 +1000,13 @@ header{gap:8px}
 #menu-pn .mn-it small.en-fate{margin:3px 0 0;padding:0;font-size:12px;line-height:1.35}
 #en-insp .en-y{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}#en-insp .en-y>div{flex:1;min-width:0}#en-insp .en-y i{display:block;height:4px;margin:6px 0 4px;border-radius:2px;background:var(--accent)}#en-insp .en-y small{color:var(--muted);line-height:1.5}
 #en-insp #en-try,#en-insp [data-c]{margin-top:10px}
+
+#eyefx{position:fixed;inset:0;z-index:95;background:#000;animation:efxin .18s both;cursor:pointer}
+#eyefx.out{opacity:0;transition:opacity .2s}
+#eyefx canvas{position:absolute;inset:0;width:100%;height:100%}
+#eyefx .efx-cap{position:absolute;left:16px;right:16px;top:63%;text-align:center;color:#fff;animation:efxcap .6s 2.3s both}
+#eyefx .efx-cap.fast{animation:efxcap .25s .35s both}
+#eyefx .efx-cap b{display:block;font-size:30px;line-height:1.15;text-shadow:0 0 18px #000,0 2px 6px #000}
+#eyefx .efx-cap span{display:block;margin-top:6px;font-size:17px;opacity:.7}
+@keyframes efxin{from{opacity:0}}
+@keyframes efxcap{from{opacity:0;transform:translateY(10px)}}

@@ -26,7 +26,7 @@ Decided with the owner in an interview of twelve questions (after v0.5.211).
 - S-rank jutsu are few and chosen: about one as a jōnin, three as Kage or legend. Each is a big story.
 - Clanless people have arts of their own: Eight Gates, the sword, medicine.
 - The clans of the anime come first, our own inventions later, with our own names and stories.
-- No full-screen eye animations. They were built, shown and turned down.
+- Eye animations: two eyes open in the dark, then the pattern. The jutsu pictures (`eyefx/`) come from the owner's own art; the first ones, drawn in code, were turned down. New pictures in the same look, never drawn in code.
 
 ## Villages, summits, wars
 

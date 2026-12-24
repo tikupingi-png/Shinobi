@@ -1079,6 +1079,7 @@ function afterModalChoice(){
 /*__ENGINE-WORLD__*/
 /*__ENGINE-KINDS__*/
 /*__ENGINE-INSPECT__*/
+/*__EYEFX__*/
 /*__WARROAD__*/
 /*__NPCSIM__*/
 /*__CLANFOLK__*/
@@ -1140,10 +1141,10 @@ function bloodTab(){
   if(!ids.length)h+='<div class="card muted">No Kekkei Genkai awakened'+(c.kg.length?' yet. Your clan can carry: '+c.kg.map(function(k){return D.kgs[k]?D.kgs[k].name:k;}).join(', ')+'. Awakening odds come from the clan database; some are extremely rare.':'. Your path relies on hard work and the generic arts.')+'</div>';
   ids.forEach(function(id){var k=D.kgs[id],s=S.kg[id];if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan')return;
     if(usesClanMastery(id)){h+='<div class="card"><b>'+esc(k.name)+'</b> · Awakened<div class="muted">Clan mastery '+mtGet('clan').lv+'/5</div></div>';return;}
-    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
+    var st=k.stages[s.stage]||{};h+='<div class="card"><b>'+esc(k.name)+'</b> <span class="muted">'+esc(k.jp)+'</span><div class="muted">Stage: <b>'+esc(st.name||'')+'</b> · Mastery '+s.mastery+'/100</div><div class="muted">'+esc((st.fx||[]).join(' · '))+'</div>'+relBarPos(s.mastery)+'</div>'+(EYEFX.mine(id)?'<button class="btn" data-eyefx="'+id+'">▶ Show your eyes</button>':'')+(S.alive?act('gotree','','🌀 Train '+k.name+' in the skill tree','Bloodline training is in the Skills tab'):'');});
   if(S.mk){
     h+='<h3>Mangekyō'+(hasKG('kg_eternal_mangekyo_sharingan')?' (Eternal)':'')+'</h3><div class="card">'+MKU.eyeHTML()+
-      '<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
+      '<div class="muted" style="margin-top:6px">Eye strain: '+(hasKG('kg_eternal_mangekyo_sharingan')?'0 (EMS)':S.strain+'/100')+(S.blind?' · BLIND':'')+'</div></div><button class="btn" data-eyefx="'+(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan')+'">▶ Show your eyes</button>'+(S.alive?act('gotree','','🌀 Train Mangekyō in the skill tree','Bloodline training is in the Skills tab'):'');
   }
   return h;
 }
