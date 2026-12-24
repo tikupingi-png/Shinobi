@@ -35,7 +35,7 @@ var LW=(function(){
     var g=T.g;if(g==='def')L.push('wall');if(g==='deb')L.push('bind');if(!L.length)L.push('other');
     Object.defineProperty(n,'_la',{value:L,enumerable:false,configurable:true});Object.defineProperty(n,'_ls',{value:s,enumerable:false,configurable:true});return L;}
   var OWN=null,KN=null;
-  function clanOf(n){if(!OWN){OWN={};Object.keys(CLAN).forEach(function(c){CLAN[c].nodes.forEach(function(x){OWN[x.id]=c;});});}var c=OWN[n.id];if(c===undefined&&!n.open){OWN=null;return clanOf0(n);}return c==='clanless'||n.open?null:c;}
+  function clanOf(n){if(n.iv)return null;if(!OWN){OWN={};Object.keys(CLAN).forEach(function(c){CLAN[c].nodes.forEach(function(x){OWN[x.id]=c;});});}var c=OWN[n.id];if(c===undefined&&!n.open){OWN=null;return clanOf0(n);}return c==='clanless'||n.open?null:c;}
   function clanOf0(n){var r=null;Object.keys(CLAN).some(function(c){if(CLAN[c].nodes.indexOf(n)>=0){r=c;return true;}return false;});return r==='clanless'?null:r;}
   function seeing(n){var r=n.requirements||{};return (r.kekkei_genkai||[]).concat(r.kg||[]).some(function(k){return /mangekyo|rinne|tenseigan/.test(k);});}
   /* does this one have to come from somebody? Not: basics, what an eye, a beast, a blade or a mode gives by itself, and the rest of a signature tree once you have its first jutsu */
@@ -91,6 +91,7 @@ var LW=(function(){
     var L=[],t=tid(n),r=n.rank,cl=clanOf(n),need=NEED[r],full=left()<=0?'You’ve had '+limit()+' lessons this year. Next year again':'',rk=RANK_IDX[S.rank]||0;
     function add(k,x,why,o){L.push(Object.assign({k:k,x:x,why:why||'',ok:!why&&!full},o));if(!why&&full)L[L.length-1].why=full;}
     if(!t||!need)return L;
+    if(n.iv){INVENT.ways(n,used).forEach(function(w){add(w.k,w.x,w.why,{ref:w.ref||undefined});});return L;}
     /* somebody who knows it */
     var out=0,all=PATHS.techs(n),who=all.length>1?all.reduce(function(a,x){return a.concat(knowers(x).filter(function(c){return a.indexOf(c)<0;}));},[]):knowers(t);who.map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
       var c=q[0],P=CHAR[c],st,why='',nm;if(tcDead(c)||S.canonId===c||'DCBAS'.indexOf((D.techs[t]||{}).r)>age(c))return;if(q[1]&&out>=2)return;if(q[1])out++;nm=EP.first?EP.first(P.name,c):P.name;
@@ -127,7 +128,7 @@ var LW=(function(){
     return L;}
   function price(r){return r==='S'?20000:r==='A'?6000:2500;}
   /* the best way that is open, or the closed one that is nearest */
-  var ORDER={scroll:0,head:1,person:2,sensei:3,family:4,box:5,elder:6,place:7,shelf:8,abroad:9,hunt:10,alone:11,copy:12};
+  var ORDER={pupil:-2,notes:-1,scroll:0,head:1,person:2,sensei:3,family:4,box:5,elder:6,place:7,shelf:8,abroad:9,hunt:10,alone:11,copy:12};
   function best(L){return L.slice().sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];})[0]||null;}
   function told(w){return w.ok?w.x:w.k==='elder'?w.why:w.k==='person'||w.k==='family'||w.k==='sensei'?w.x+': '+w.why.charAt(0).toLowerCase()+w.why.slice(1):w.why;}
   var PASS=false,_nb=nodeBlock;nodeBlock=function(n){
@@ -138,9 +139,9 @@ var LW=(function(){
   function grant(n,hint){if(S.learned[n.id])return true;if(n.open){S.lib=S.lib||{};S.lib[n.id]=1;}mtLearn(n.id,{hint:hint,free:true});try{sgSync();}catch(_){}return !!S.learned[n.id];}
   function mark(n,w){ // what this way costs
     if(w.k==='family')use('family',1);else if(w.k==='sensei')use('sen',1);else if(w.k==='shelf'){use('shelf',1);if(n.open)libTake(n.id);}else if(w.k==='abroad'){use('abroad',1);S.ryo-=w.pay;}else if(w.k==='hunt'){use('hunt',1);S.tc.lwh=curYear();}
-    else if(w.k==='scroll'){use('scroll');if(w.sat){var i=S.inv.scrolls.indexOf(tid(n));if(i>=0)S.inv.scrolls.splice(i,1);}}else if(w.k==='box'){use('box',1);mbUse();mbCs(1);}else if(w.k==='elder'||w.k==='head'||w.k==='place'||w.k==='alone')use(w.k,1);else if(w.k==='person')use('p|'+w.cid,1);}
+    else if(w.k==='scroll'){use('scroll');if(w.sat){var i=S.inv.scrolls.indexOf(tid(n));if(i>=0)S.inv.scrolls.splice(i,1);}}else if(w.k==='box'){use('box',1);mbUse();mbCs(1);}else if(w.k==='elder'||w.k==='head'||w.k==='place'||w.k==='alone'||w.k==='notes'||w.k==='pupil')use(w.k,1);else if(w.k==='person')use('p|'+w.cid,1);}
   var LINE={family:'{T} showed you {J}.',sensei:'{T} taught you {J}.',elder:'The elders let you learn {J}.',head:'You read {J} in the clan’s box.',box:'You learned {J} in the clan library.',place:'You found {J} where your clan had hidden it.',scroll:'You learned {J} from a scroll.',shelf:'You learned {J} from a scroll of your village.',
-    abroad:'You brought {J} home from another village.',hunt:'You took {J} from somebody who had stolen it.',alone:'Nobody showed you {J}. You found it yourself.',person:'{T} taught you {J}.'};
+    abroad:'You brought {J} home from another village.',hunt:'You took {J} from somebody who had stolen it.',notes:'You learned {J} from the notes of your family.',pupil:'{T} showed you {J}, exactly the way it was shown to them.',alone:'Nobody showed you {J}. You found it yourself.',person:'{T} taught you {J}.'};
   function line(ls){var p=ls.ref&&EP.person(ls.ref),n=findNode(ls.n)||{};return LINE[ls.k].replace('{T}',p?p.name:'Somebody').replace('{J}',n.name||'it');}
   /* a life nobody watches: whoever is ready to teach, teaches */
   function quiet(n){
@@ -165,7 +166,7 @@ var LW=(function(){
   E.condition('jrank',{args:'word',fn:function(a){var n=node();return !!n&&n.rank===a[0];},say:function(a){return 'a jutsu of rank '+a[0];}});
   E.condition('nay',{args:'word',fn:function(a){var l=now();return !!l&&l.no===a[0];},say:function(a){return 'a no because of '+a[0];}});
   E.condition('from',{args:'word',fn:function(a){var l=now();return !!l&&(l.v||'').replace('village_','')===a[0]||!!l&&(l.cl||'').replace('clan_','')===a[0];},say:function(a){return 'a place in '+a[0];}});
-  E.word('jutsu',{fn:function(){var n=node();return n?nice(n):'it';}});
+  E.word('jutsu',{fn:function(){var n=node();var c=S&&S.en&&S.en.iv,q=!n&&c&&c.it&&INVENT.item(c.it);return n?nice(n):q?q.name:'it';}});
   E.word('want',{fn:function(){var l=now(),n=node();return l&&l.w||(n?NUM(NEED[n.rank].age):'sixteen');}});
   E.word('fromv',{fn:function(){var l=now();return l&&l.v?shortV(l.v):'the next village';}});
   E.word('fee',{fn:function(){var l=now();return fmt(l&&l.pay||6000);}});
@@ -212,8 +213,8 @@ var LW=(function(){
   function last(cid,t,sec){use('p|'+cid,1);return play(person(cid,t,{sec:sec?1:0}));}
 
   /* ---- the screen ---- */
-  var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',alone:'🌙',copy:'👁️'};
-  var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',alone:'Try'};
+  var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',notes:'📓',pupil:'🗣️',alone:'🌙',copy:'👁️'};
+  var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',notes:'Read',pupil:'Ask',alone:'Try'};
   function rows(n){
     var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
     if(n.requires)n.requires.some(function(id){var p=findNode(id);if(p&&!S.learned[id]&&!base&&!n.open){base='Learn '+p.name+' first';return true;}return false;});

@@ -221,6 +221,7 @@ function continueAs(kidId,clanId){
   var other154=r154Parent(old,k);if(other154)N.family.push({id:'f_p2',name:other154.name,sex:sexOf(other154),role:sexOf(other154)==='f'?'Mother':'Father',age:other154.age,alive:!!other154.alive,rel:ri(60,95),node:other154.node,charId:other154.charId,clan:other154.clan});
   old.kids.forEach(function(s){if(s.id===k.id||!s.alive)return;N.family.push({id:'f_'+s.id,name:s.name,sex:sexOf(s),role:(s.age>=k.age?'Older ':'Younger ')+PN(s).bro,age:s.age,alive:true,rel:ri(40,90),sib:true,node:s.node});});
   S=fixTimeline(N);
+  if(window.INVENT)INVENT.carry(old,S);
   try{if(whOld&&!S.wh)S.wh=whOld;if(window.P4&&P4.wh)P4.wh.carry(old,S);}catch(e){window.__whErr=e;}   // v0.2.26: world history carries over to the heir
   log('Generation '+N.gen+': you are '+k.name+', child of '+old.name+(other154?' and '+other154.name:'')+'. You are '+N.age+' years old.','info');
   var bl=Object.keys(N.blood).map(function(X){return cname(X)+' '+N.blood[X]+'%'+(N.eligible[X]===false?' (dormant)':'');}).join(' + ');

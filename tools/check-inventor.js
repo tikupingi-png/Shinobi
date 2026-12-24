@@ -19,15 +19,17 @@ const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=ctx.GW_API,T=ctx.TW,VF=ctx.VF,ev=ct
 assert.ok(G&&D&&VF&&T&&M);
 function life(clan,year,age=25,level=40){const db=D.clans.find(c=>c.id===clan);assert.ok(db,clan);G.newLife({name:'QA',clan,village:db.villages[0].id,sex:'m',by:year-age});const S=G.state();S.age=age;S.by=year-age;S.alive=true;S.level=level;S.ryo=100000;S.rep=80;S.posts=S.posts||[];if(!S.posts.includes('clan_head'))S.posts.push('clan_head');if(ctx.CDP&&ctx.CDP.kh)ctx.CDP.kh().power=80;return S;}
 let s=life('clan_senju',21,15,35);s.actions=3;
-assert.ok(ev("skillsTab().includes('invent160')"));
-assert.ok(!ev("labMake160('<a>','tai',0,0)"));
-assert.ok(!ev("labMake160('Too soon','tai',4,0)"));
-assert.ok(ev("labMake160('Silent Ember','tai',0,1)"));
-assert.ok(!ev("labMake160('Another','tai',0,1)"));
-assert.equal(s.actions,2);
+assert.ok(ev("skillsTab().includes('id=\"invent\"')"));
+assert.ok(!ev("INVENT.begin({na:'body',sh:'thread',aim:'hit',r:'S'})"),'too soon');
+assert.ok(ev("INVENT.begin({na:'body',sh:'thread',aim:'hit',r:'D'})"));
+assert.ok(!ev("INVENT.begin({na:'body',sh:'thread',aim:'hit',r:'D'})"),'one at a time');
+assert.ok(!ev("INVENT.name('Silent Ember')"),'no name before it works');
+assert.ok(ev("INVENT.work()"));assert.equal(s.actions,2);assert.ok(!ev("INVENT.work()"),'once a year');
+for(let i=0;i<30&&!ev("INVENT.now().ok");i++){s.age++;s.actions=3;ev("INVENT.work()");}
+assert.ok(!ev("INVENT.name('<a>')"));assert.ok(ev("INVENT.name('Silent Ember')"));
 ev('S=JSON.parse(JSON.stringify(S));var test160=playerFighter()');
-assert.ok(ev("playerFighter().moves.some(a=>a.name==='Silent Ember'&&a.cost===8)"));
-assert.ok(ev("labPreview160(S.designs160[0]).includes('32 chakra')"));
-ev("var c=newCombat({title:'Training',spar:true,enemy:genEnemy('B')}); c.p.ch=300; doAction(c,c.p,c.e,'t:tq_invent160_0');if(c.p.ch!==292)throw Error('cost')");
+assert.ok(ev("playerFighter().moves.some(a=>a.name==='Silent Ember'&&a.cost===6)"));
+assert.ok(ev("INVENT.draw().includes('Silent Ember')&&PATHS.html(findNode(nodeForTech(INVENT.TPRE+INVENT.made()[0].id).id)).includes('6 chakra')"));
+ev("var c=newCombat({title:'Training',spar:true,enemy:genEnemy('B')}); c.p.ch=300; doAction(c,c.p,c.e,'t:'+INVENT.TPRE+INVENT.made()[0].id);if(c.p.ch!==294)throw Error('cost '+c.p.ch)");
 life('clan_uchiha',20);assert.ok(!ev("playerFighter().moves.some(a=>a.name==='Silent Ember')"));
 console.log("Invention, cooldown, calculator, combat moves, reload and isolation passed");

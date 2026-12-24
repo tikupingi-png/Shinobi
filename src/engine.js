@@ -277,7 +277,7 @@ var ENGINE=(function(){
   EP.EXT.tok=function(k,C){var m=/^(\w+):?(.*)$/.exec(k),w=m&&WORDS[m[1]];return w?w.fn(m[2],C):null;};
   EP.EXT.test=function(k,C){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return null;var p=odds(x);return roll('test|'+curYear()+'|'+C.th.id+'|'+C.i+'|'+C.scene+'|'+k.t)<p?'win':'lose';};
   EP.EXT.hint=function(k){var x=k.fx.filter(function(f){return /^test:/.test(f);})[0];if(!x)return '';var p=odds(x);return ' ('+(p>=.8?'very likely':p>=.6?'likely':p>=.4?'even odds':p>=.2?'risky':'desperate')+')';};
-  function odds(x){var m=/^test:(\w+)\|(\d+)$/.exec(x);return clamp(.5+((S.stats[m[1]]||0)*.75+(S.level||1)*.25-m[2])/60,.05,.95);}
+  function odds(x){var m=/^test:(\w+)\|(\d+)$/.exec(x);return clamp(.5+((S.stats[m[1]]||0)*.75+(S.level||1)*.25-m[2]-(ENGINE.hard?ENGINE.hard():0))/60,.05,.95);}
   /* a context without a scene: for conditions and texts of the yearly machinery */
   function plain(id,w){var P=null,C={th:{id:id||'engine'},E:st(),i:0,scene:'',tag:tagOf};Object.defineProperty(C,'P',{get:function(){return P||(P=folk(w));},enumerable:true});return C;}
   function tagOf(k){var m=/^(\w+)\.(\w+)$/.exec(k);return m&&st().f[k]!=null&&!CONDS[m[1]]?true:null;}

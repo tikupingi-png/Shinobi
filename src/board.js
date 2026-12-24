@@ -32,7 +32,7 @@ function bdCards(){return ENGINE.plan().cards.slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
   else if(p[0]==='cc')CCHILD.open();else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
-  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();
+  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+

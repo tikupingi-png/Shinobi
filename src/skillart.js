@@ -28,5 +28,5 @@ var skillTrainingView=skillsTab;
 skillsTab=function(){
   var html=skillTrainingView.apply(this,arguments);
   if(TR.lib)return html;
-  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button><button id="invent160">Invent jutsu</button></div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
+  return '<div class="skill-paths" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-sage154>Sage paths</button>'+INVENT.button()+'</div>'+html.replace(/<button class="lib-open" data-sage154>[^<]*<\/button>/,'');
 };

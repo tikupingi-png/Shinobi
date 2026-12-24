@@ -128,6 +128,7 @@ The grass is softer than it looks. Not by much.
 | `eyepow.foresight` `strain.30` | you have this Mangekyō power and can see (`src/msnew.js`, ids in `MKU_AB`), eye strain from 30 |
 | `tense.60` | tension from 60 up (section 7) |
 | `art.fire` `jrank.A` `from.suna` `from.uchiha` `nay.young` | only in a `lesson`: the kind and the rank of the jutsu you’re learning, the village or clan it comes from, and why the answer is no: `young` `standing` `vote` (elders), `bond` `foe` `dice` (people), `busy` (sensei) |
+| `idea.fire` `idea.blade` `idea.hit` `idea.B` `idea.left` `idea.hurt` `tries.3` | only in an `invention`: what it’s made of (`fire` `water` `wind` `earth` `lightning` `chakra` `body` `mind`), what it looks like (`blade` `ball` `wave` `thread` `animal` `rain` `flash`), what it’s for (`hit` `hold` `guard` `mend` `spur`), its rank, somebody else began it, it went wrong last time; and years of work on it |
 | `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
 | `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
 
@@ -158,6 +159,7 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `strain:12` `easeeye:10` | using the eyes costs sight (at 100 you go blind), resting them |
 | `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
 | `teach:4` `botch:the ink ran` | only in a `lesson`: you have the jutsu now, with so many times of practice; or not this year (the text may be left out) |
+| `work:2` `slip:1` | only in an `invention`: it moves on by so much, or it goes wrong and is thrown back |
 | `act:NAME M` | an effect of your own (section 9) |
 | `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
 | `die:cause` | you die |
@@ -441,7 +443,7 @@ ENGINE.define('worldchange', 'quiet_quarter', {title: 'The Quiet Quarter', text:
 ```
 
 ### lesson
-How somebody learns a strong jutsu (rank B, A, S). It never comes by itself: it plays when the player goes and asks (`src/learnways.js`). `way` says for which ways it is: `person` `family` `sensei` `elder` `head` `box` (the clan’s library) `place` (what a clan that is gone has hidden) `scroll` `shelf` (your village’s library) `abroad` `hunt` `alone`; `half` is a lesson that goes on next year, `no` a refusal. With `by` it belongs to these people alone. Whoever teaches is `w: {T: 'tutor'}`. Words: `{jutsu}`, `{want}` (the age the elders ask for), `{fromv}` (the other village), `{fee}` (what the copy costs). Every way out needs `teach:` or `botch:`, except in `half` and `no`.
+How somebody learns a strong jutsu (rank B, A, S). It never comes by itself: it plays when the player goes and asks (`src/learnways.js`). `way` says for which ways it is: `person` `family` `sensei` `elder` `head` `box` (the clan’s library) `place` (what a clan that is gone has hidden) `scroll` `shelf` (your village’s library) `abroad` `hunt` `alone`, and for heirs `notes` (what the inventor wrote down) and `pupil` (somebody who learned it from the inventor); `half` is a lesson that goes on next year, `no` a refusal. With `by` it belongs to these people alone. Whoever teaches is `w: {T: 'tutor'}`. Words: `{jutsu}`, `{want}` (the age the elders ask for), `{fromv}` (the other village), `{fee}` (what the copy costs). Every way out needs `teach:` or `botch:`, except in `half` and `no`.
 
 ```js
 ENGINE.define('lesson', 'riku_wind', {title: 'A lesson with Riku', way: ['person'], by: ['riku_tanuma'], scenes: [
@@ -461,6 +463,34 @@ ENGINE.define('lesson', 'tanuma_far', {title: 'From far away', way: ['abroad'], 
 “{fee} ryō,” says the woman at the gate of {fromv}. She’s sold {jutsu} as kite string for years. By the metre.
 > Unroll it => It’s written on the string, one sign per arm’s length. -> end ; teach:4
 > Fly it => Up there it can be read much better, but by everybody. -> end ; botch:Now the whole valley knows it. You don’t.`}]});
+```
+
+### invention
+A jutsu of your own (`src/invent.js`). The player chooses what it’s made of, what it looks like, what it’s for and its rank; then it takes years. Each year the player may work on it once, and that is one of these scenes. It never comes by itself. `stage` (needed) says when: `idea` (the first year), `trial` (it does something, not always what you want), `flaw` (it went wrong, or something’s missing), `proof` (the last test), `teach` (somebody learns it from you: `w: {T: 'pupil'}`). Every way out needs `work:` (1 to 3) or `slip:` (1 or 2); in `proof` `work:` means that it’s finished, in `teach` that the other one can do it. A `test:` gets harder with the rank by itself. The jutsu needs 4, 6, 8, 10 or 13 steps (D to S). Scenes with `when` and with people come before the others, none twice within 12 years, so every stage needs a few without either.
+
+Words: `{idea}` (“a blade of wind”), `{aim}` (“to hit with”), `{nth}` (“third”, for the year), `{whose}` (who began it, or who invented it), and in `teach` `{jutsu}`, the name the player gave it. What the jutsu does comes from `NATURE`, `SHAPE` and `AIM` in `src/invent.js`: a new shape is one line there. The finished jutsu has three levels like the step of a path, and lies in `S.iv.made`; heirs find it in their tree.
+
+```js
+ENGINE.define('invention', 'riku_helps', {title: 'On the roof again', scenes: [
+  {id: 'kite', stage: 'trial', t: 'Tied to a Kite', w: {M: 'mate'}, when: 'idea.wind/idea.thread', d: '{^M} says that it needs more string.', b: `
+# roof @M
+It’s the {nth} year with {idea}, and {M} has tied it to a kite. “{^aim},” {M.he} says, “it first has to come down again.” [tries.4:You’ve heard that one before.]
+> Pull -> up / down ; test:perception|42
+# up
+It comes down exactly when you want it to. The kite doesn’t.
+> Do it again => And again. The string holds. -> end ; work:3 ; bond:M+4
+# down
+It comes down on {M}.
+> Untangle {M.him} => The knot in the middle: that’s the mistake. You keep the knot. -> end ; work:1 ; bond:M+3 ; hp-4
+> Cut the string => Now nobody will ever know. -> end ; slip:1`},
+  {id: 'drawer', stage: 'flaw', t: 'The Last Page', when: 'idea.left&idea.hurt', d: 'There’s a page you hadn’t seen.', b: `
+# drawer
+On the last page {whose} has written: “Not on the roof.”
+> Go down to the yard => It works at once. You could have read that earlier. -> end ; work:2`},
+  {id: 'pass', stage: 'teach', t: 'Your Turn', w: {T: 'pupil'}, d: 'You hold the string. {^T} does the rest.', b: `
+# yard @T
+“{jutsu},” says {T}, and lets go.
+> Let go, too => It flies without you. That’s how it should be. -> end ; work:1 ; bond:T+6`}]});
 ```
 
 ### event

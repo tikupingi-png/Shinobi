@@ -56,7 +56,7 @@ var PATHS=(function(){
       s.folds.forEach(function(f){if(f.lv<=v&&!S.learned[f.id]){S.learned[f.id]=1;}});});});
       if(!E.manual()&&S.clan==='clanless'&&!st().own&&S.age>=30){var m=list().reduce(function(a,p){return a.concat(p.steps);},[]).filter(function(s){return has(s)&&canOwn(s);}).pop();if(m)S.pa.own=m.t;}
     }finally{busy=false;}}
-  function canOwn(s){return S.clan==='clanless'&&s.path.clan==='clanless'&&!st().own&&'BAS'.indexOf(s.rank)>=0&&has(s)&&pts(s)>=NEED[2];}
+  function canOwn(s){return S.clan==='clanless'&&(s.path.clan==='clanless'||s.iv)&&!st().own&&'BAS'.indexOf(s.rank)>=0&&has(s)&&pts(s)>=NEED[2];}
 
   /* ---- the choice ---- */
   function chosen(){var m=st().m.slice();list().forEach(function(p){if(m.length<2&&m.indexOf(p.id)<0&&p.steps.slice(2).some(has))m.push(p.id);});return m;}
@@ -209,6 +209,6 @@ var PATHS=(function(){
     if(a==='pago'){if(choose(g)){TR.sel=null;TR.branch=PRE+g;TR.fresh=true;toast('Your path: '+L[g].title);save();render();}return;}
     if(a==='paown'){var n=findNode(g),s=n&&stepOf(n);if(s&&canOwn(s)){st().own=s.t;log('✦ '+n.name+' is yours now. Nobody does it like you do.','good');save();render();}return;}
     return _ta.apply(this,arguments);};
-  return {add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
+  return {merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
     does:function(k,d){DOES[k]=d;},rule:function(k,d){RULES[k]=d;}};
 })();

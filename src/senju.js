@@ -218,7 +218,7 @@ function sjLabResearch(){
   if(!S||S.clan!=='clan_senju'||!S.alive)return false;
   var sj=sjS();
   if(S.age<12){log('🧪 You must be at least 12 to research in the Senju Clan Lab.','info');return false;}
-  if(sj.labYr===S.age){log('🧪 You already ran a lab project this year.','info');return false;}
+  if(sj.labYr===S.age){log('🧪 You’ve already sat over Tobirama’s notes this year.','info');return false;}
   sj.labYr=S.age;
   sj.labCount++;
   var invName=SJ_INVENTIONS[(sj.labCount-1)%SJ_INVENTIONS.length];
@@ -235,7 +235,7 @@ function sjLabResearch(){
     S.rep+=4;
     extra=' You uncovered Tobirama’s sealed forbidden jutsu notes.';
   }
-  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You developed '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
+  log('🧪 Senju Clan Lab (#'+sj.labCount+'): You sat over Tobirama’s notes until you understood the '+invName+' (+2 INT, +2 NIN, +1 SPD).'+extra,'good');
   save(); if(!HEADLESS)render();
   return true;
 }
@@ -552,8 +552,9 @@ function sjHTML(){
     '</div></div>';
   h+='<div class="card" style="margin-bottom:8px"><b>🏛️ Three Signature Paths</b>'+
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Invent Jutsu</button>'+
+    '<button class="chip actchip" data-sj="lab"'+(S.age<12||sj.labYr===S.age?' disabled':'')+'>🧪 Clan Lab: Tobirama’s Notes</button>'+
     '<button class="chip actchip" data-sj="hosp"'+(S.age<16||!sjHasMedical(S)||(sj.hospitalChief&&sj.triageYr===S.age)?' disabled':'')+'>🏥 '+(sj.hospitalChief?'War-Front Triage':'Lead Konoha Hospital')+'</button>'+
+    '<button class="chip actchip" data-sj="own">💡 Your own jutsu</button>'+
     (!sj.fate&&S.age>=16?'<button class="chip actchip" data-sj="fate">🏯 Decide Clan Fate</button>':'')+
     (!sj.uchiha&&S.age>=14?'<button class="chip actchip" data-sj="uchiha">⚖️ Uchiha Diplomacy</button>':'')+
     '</div></div>';
@@ -572,6 +573,7 @@ function sjModal(){
         if(a==='auto'){var sj=sjS();sj.byakugoAuto=sj.byakugoAuto?0:1;save();cl();sjModal();return;}
         cl();
         if(a==='lab')sjLabResearch();
+        else if(a==='own')INVENT.open();
         else if(a==='byakugo')sjChargeByakugo();
         else if(a==='hosp')sjHospitalAction();
         else if(a==='fate')sjRunEvent('sj_ev_clan_fate');
