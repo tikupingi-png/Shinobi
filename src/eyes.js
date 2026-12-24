@@ -330,8 +330,8 @@ function eyCanVault(){return !!(S&&S.alive&&typeof khIsHead==='function'&&khIsHe
 
 function eyPickDistinctMSSets(count){
   var own=(S&&S.mk&&S.mk.set)||null;
-  var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna']).filter(function(x){return x!==own;});
-  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito'].filter(function(x){return pool.indexOf(x)>=0;});
+  var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima']).filter(function(x){return x!==own;});
+  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima'].filter(function(x){return pool.indexOf(x)>=0;});
   return pref.slice(0,count||2);
 }
 

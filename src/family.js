@@ -186,7 +186,7 @@ function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k
 /* ----- yearly ----- */
 function famYear(){
   S.kids.forEach(function(k){if(!k.alive)return;k.age++;if(k.age>=5&&R()<0.7){var s=pickA(STATS);k.stats[s]=clamp(k.stats[s]+1,0,70);}
-    if(R()<0.002){k.alive=false;S.happiness=clamp(S.happiness-25,0,100);S.trauma=Math.max(S.trauma,80);log('🕯️ Your child '+k.name+' died young.','bad');}});
+    if(R()<0.002){var gone=function(){k.alive=false;S.happiness=clamp(S.happiness-25,0,100);S.trauma=Math.max(S.trauma,80);log('🕯️ Your child '+k.name+' died young.','bad');};if(!MSNEW.shield(k.name,'child',gone))gone();}});
   var p=S.partner;
   if(p&&p.alive){
     p.age++;var dp=p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);

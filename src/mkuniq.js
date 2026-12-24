@@ -11,9 +11,12 @@ var MKU_SETS={
   madara:{id:'madara',name:'Madara (Jikan)',img:'mangekyo/madara.png',emsImg:'mangekyo/madara-ems.png',L:'jikan_record',R:'jikan_rewind',d:'Temporal sight that pierces deception in the left eye; brief time-rewind in the right.'},
   naori:{id:'naori',name:'Naori',img:'mangekyo/naori.png',L:'reality_gaze',R:'echo_loop',d:'Truth-shattering gaze in the left eye; inescapable fate-loop in the right.'},
   naka:{id:'naka',name:'Naka',img:'mangekyo/naka.png',L:'false_fate',R:'fate_reversal',d:'Armor-breaking fatal strike in the left eye; devastating blow-reversal in the right.'},
-  izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'}
+  izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'},
+  fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
+  kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
+  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'}
 };
-var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna'];
+var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima'];
 var MKU_AB={
   tsukuyomi:{n:'Tsukuyomi',set:'itachi',side:'L',kind:'trance',pw:2800,cp:15,hp:4,vs:14,cd:4,
     d:'Massive psychic burst + 2-turn stun; instantly finishes weak or low-HP foes.',
@@ -75,6 +78,30 @@ var MKU_AB={
     d:'Instant speed-compression first-strike burst (undodgeable); strips enemy speed/evasion.',
     story:'Intercept assassins or blitz front-line commanders before they react.',
     fallout:'Eye strain, severe physical recoil & war-hawk alarm.'},
+  beast_command:{n:'Beast Command',set:'fugaku',side:'L',kind:'beastcmd',pw:2500,cp:16,hp:4,vs:20,cd:5,
+    d:'A tailed beast or its host stands still for 2 turns and strikes itself. Without one, something enormous answers from far away for one breath. Costs a lot of sight.',
+    story:'Tell something huge to lie down.',
+    fallout:'Very heavy eye strain.'},
+  foresight:{n:'Foresight',set:'fugaku',side:'R',kind:'foresight',pw:2300,cp:15,hp:3,vs:14,cd:6,
+    d:'For 3 rounds you dodge nearly everything, and every dodge is answered with a blow.',
+    story:'Every few years: a piece of the future, and a price for looking.',
+    fallout:'Eye strain. Sometimes you cause exactly what you saw.'},
+  mirror_world:{n:'Mirror World',set:'kagami',side:'L',kind:'mirrorworld',pw:2300,cp:15,hp:3,vs:13,cd:5,
+    d:'Your image steps out of the mirror and fights beside you for 3 rounds. It answers with the last jutsu your enemy used.',
+    story:'Be in two places for a moment.',
+    fallout:'Eye strain. The image takes a little longer to leave each time.'},
+  true_face:{n:'True Face',set:'kagami',side:'R',kind:'trueface',pw:2150,cp:13,hp:3,vs:12,cd:3,
+    d:'Ends every trick of your enemy: shields, phasing, images, boosts. Clears your own head and shows the weak side (-25% DEF, worse at dodging).',
+    story:'See who somebody really is.',
+    fallout:'Eye strain, and you can’t unsee it.'},
+  blood_debt:{n:'Blood Debt',set:'tajima',side:'L',kind:'blooddebt',pw:2400,cp:14,hp:2,vs:14,cd:5,
+    d:'Gives back every wound of this fight in one blow. Hardly anything at the start, terrible at the end.',
+    story:'Remember who did it.',
+    fallout:'Heavy eye strain, and old scars that ache.'},
+  father_shield:{n:'Father’s Shield',set:'tajima',side:'R',kind:'fathershield',pw:0,cp:14,hp:0,vs:14,cd:5,
+    d:'For 3 rounds blows hit you half as hard and count twice for Blood Debt. In life: when a child, a relative or a companion would die, you can step in front.',
+    story:'Take the blow that was meant for somebody else.',
+    fallout:'A lot of eye strain. A saved life costs more sight than any fight.'},
   susanoo:{n:'Susanoo',set:'shared',side:'both',kind:'bulwark',pw:2900,cp:18,hp:4,vs:12,cd:4,
     d:'Shared dual-MS spectral titan: colossal damage + massive armor shield (requires both MS eyes).',
     story:'Hold a siege breach, defend allies, or crush war-front formations.',
@@ -92,6 +119,7 @@ var MKU_LEGACY_SET={
   reality_gaze:'naori',echo_loop:'naori',
   false_fate:'naka',fate_reversal:'naka',
   severance_gaze:'izuna',zero_gap:'izuna',
+  beast_command:'fugaku',foresight:'fugaku',mirror_world:'kagami',true_face:'kagami',blood_debt:'tajima',father_shield:'tajima',
   lunar_reverie:'itachi',stilled_hours:'madara',hollow_echo:'naori',omen_sight:'naka',
   ashen_pyre:'itachi',cinder_shaping:'sasuke',blood_tether:'izuna',rending_gaze:'izuna',
   twin_moons:'naka',void_slip:'obito',mirror_break:'naka',silent_command:'shisui'
@@ -111,11 +139,15 @@ var MKU_OWNERS={
   char_madara_uchiha:['jikan_record','jikan_rewind','susanoo'],
   char_izuna_uchiha:['severance_gaze','zero_gap','susanoo'],
   char_naori_uchiha:['reality_gaze','echo_loop','susanoo'],
-  char_naka_uchiha:['false_fate','fate_reversal','susanoo']
+  char_naka_uchiha:['false_fate','fate_reversal','susanoo'],
+  char_fugaku_uchiha:['beast_command','foresight','susanoo'],
+  char_kagami_uchiha:['mirror_world','true_face','susanoo'],
+  char_tajima_uchiha:['blood_debt','father_shield','susanoo']
 };
 var MKU_OWNER_SET={
   char_itachi_uchiha:'itachi',char_sasuke_uchiha:'sasuke',char_obito_uchiha:'obito',char_kakashi_hatake:'obito',
-  char_shisui_uchiha:'shisui',char_madara_uchiha:'madara',char_izuna_uchiha:'izuna',char_naori_uchiha:'naori',char_naka_uchiha:'naka'
+  char_shisui_uchiha:'shisui',char_madara_uchiha:'madara',char_izuna_uchiha:'izuna',char_naori_uchiha:'naori',char_naka_uchiha:'naka',
+  char_fugaku_uchiha:'fugaku',char_kagami_uchiha:'kagami',char_tajima_uchiha:'tajima'
 };
 var MKU_STAGES=['Awakened','Adept','Master','Grandmaster'];
 

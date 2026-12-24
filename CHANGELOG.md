@@ -1,3 +1,10 @@
+## v0.5.219 — Three more pairs of eyes
+- 🩸 Three new Mangekyō. **Fugaku**: Beast Command (a tailed beast stands still and strikes itself) and Foresight (you dodge nearly everything and answer every blow). **Kagami**: Mirror World (your image fights beside you and uses your enemy's last jutsu) and True Face (ends every trick). **Tajima**: Blood Debt (every wound of the fight in one blow) and Father's Shield (blows are halved and count twice for the debt).
+- 👪 Eyes run in families. If a parent or a close relative has a Mangekyō, there's a good chance that you awaken the same pattern.
+- 🛡️ Father's Shield works in life, too: when a child, a relative or a companion is about to die, you can take the step in front. Your right eye pays for it.
+- 👁️ 11 new scenes. Foresight shows you a bridge, a burning gate, a cellar with nine candles. You can stop it, or cause exactly what you saw. True Face finds the spy who sells buns.
+- 🌳 Each of the six powers has its own skill tree, and Fugaku, Kagami and Tajima fight with their own eyes.
+
 ## v0.5.218 — Between two villages
 - ⚖️ Wars between villages no longer come out of nowhere. Something happens to somebody with a name, and then it climbs: incident, accusation, closed border, ultimatum, war. It can be stopped at every step, and both villages remember for decades.
 - 🔎 Somebody really did it: them, one of your own, or a third side that sells swords to both. Two pieces of proof can end a quarrel at the table.

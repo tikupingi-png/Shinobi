@@ -322,6 +322,42 @@ var MS_TREE_DEFS={
     ['Zero-Gap: Blink Compression','A','+35% power · −45% enemy SPD, +35% self SPD & 1-turn stun.'],
     ['Zero-Gap: Eternal Flash','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −55% enemy SPD & +45% self SPD.']
   ]},
+  beast_command:{set:'fugaku',label:'Mangekyō: Beast Command',tiers:[
+    ['Beast Command: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Beast Command: Calm Voice','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Beast Command: Down','A','+35% power · beasts stand still for 3 turns.'],
+    ['Beast Command: Even the Nine Tails','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −35% enemy ATK for beasts, 2 turns of dread for everybody else.']
+  ]},
+  foresight:{set:'fugaku',label:'Mangekyō: Foresight',tiers:[
+    ['Foresight: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Foresight: Half a Breath','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Foresight: One Breath','A','+35% power · 4 rounds, answers hit at 65%.'],
+    ['Foresight: Already Over','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 5 rounds, answers hit at 80%.']
+  ]},
+  mirror_world:{set:'kagami',label:'Mangekyō: Mirror World',tiers:[
+    ['Mirror World: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Mirror World: Clean Glass','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Mirror World: Left-Handed Twin','A','+35% power · the image stays 4 rounds and hits at 65%.'],
+    ['Mirror World: Hall of Mirrors','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the image stays 5 rounds and hits at 80%.']
+  ]},
+  true_face:{set:'kagami',label:'Mangekyō: True Face',tiers:[
+    ['True Face: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['True Face: Steady Look','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['True Face: Under the Mask','A','+35% power · −35% enemy DEF · +45% against tricks.'],
+    ['True Face: Nothing Hidden','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −45% enemy DEF.']
+  ]},
+  blood_debt:{set:'tajima',label:'Mangekyō: Blood Debt',tiers:[
+    ['Blood Debt: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Blood Debt: Good Memory','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Blood Debt: Interest','A','+35% power · the debt grows faster and can get bigger.'],
+    ['Blood Debt: Paid in Full','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the debt grows fastest, up to 5.2×.']
+  ]},
+  father_shield:{set:'tajima',label:'Mangekyō: Father’s Shield',tiers:[
+    ['Father’s Shield: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Father’s Shield: Firm Stand','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Father’s Shield: Five Sons','A','+35% power · blows are cut to 42%, and you catch your breath (+14% HP).'],
+    ['Father’s Shield: Nobody Behind Me Falls','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 rounds, blows are cut to 35%.']
+  ]},
   susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
     ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
     ['Susanoo: Skeletal','S','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],

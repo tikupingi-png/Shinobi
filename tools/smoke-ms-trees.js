@@ -12,7 +12,7 @@ vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,M=G.mku,X=G.msys,CB=G.combat;
 const fail=m=>{console.error('SMOKE-MS-TREES FAIL: '+m);process.exit(1);};
 
-const EXPECTED_16=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','susanoo'];
+const EXPECTED_16=['tsukuyomi','amaterasu','kagutsuchi','kamui_long','kamui_short','koto_subtle','koto_command','jikan_record','jikan_rewind','reality_gaze','echo_loop','false_fate','fate_reversal','severance_gaze','zero_gap','beast_command','foresight','mirror_world','true_face','blood_debt','father_shield','susanoo'];
 
 function mkUchiha(maxed){
   G.newLife({name:'Test',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:40});
@@ -53,7 +53,7 @@ console.log('1. Generic MS/EMS branch removed & normal Uchiha branches intact (0
 
 // 2. All 15 unique MS abilities + Susanoo (16 total) have dedicated 4-tier skill trees with 0 overlaps
 {
-  if(X.treeIds.length!==16)fail('expected 16 MS ability trees, got '+X.treeIds.length);
+  if(X.treeIds.length!==22)fail('expected 22 MS ability trees, got '+X.treeIds.length);
   for(const abId of EXPECTED_16){
     if(!X.trees[abId])fail('missing MS_TREE_DEFS for '+abId);
     const ns=X.treeNodes[abId];

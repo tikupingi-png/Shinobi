@@ -4168,7 +4168,7 @@ function kidAct(id){var k=S.kids.filter(function(x){return x.id===id;})[0];if(!k
 /* ----- yearly ----- */
 function famYear(){
   S.kids.forEach(function(k){if(!k.alive)return;k.age++;if(k.age>=5&&R()<0.7){var s=pickA(STATS);k.stats[s]=clamp(k.stats[s]+1,0,70);}
-    if(R()<0.002){k.alive=false;S.happiness=clamp(S.happiness-25,0,100);S.trauma=Math.max(S.trauma,80);log('🕯️ Your child '+k.name+' died young.','bad');}});
+    if(R()<0.002){var gone=function(){k.alive=false;S.happiness=clamp(S.happiness-25,0,100);S.trauma=Math.max(S.trauma,80);log('🕯️ Your child '+k.name+' died young.','bad');};if(!MSNEW.shield(k.name,'child',gone))gone();}});
   var p=S.partner;
   if(p&&p.alive){
     p.age++;var dp=p.age>70?0.08:p.age>55?0.02:0.003+(S.age>14?0.004:0);
@@ -5981,9 +5981,12 @@ var MKU_SETS={
   madara:{id:'madara',name:'Madara (Jikan)',img:'mangekyo/madara.png',emsImg:'mangekyo/madara-ems.png',L:'jikan_record',R:'jikan_rewind',d:'Temporal sight that pierces deception in the left eye; brief time-rewind in the right.'},
   naori:{id:'naori',name:'Naori',img:'mangekyo/naori.png',L:'reality_gaze',R:'echo_loop',d:'Truth-shattering gaze in the left eye; inescapable fate-loop in the right.'},
   naka:{id:'naka',name:'Naka',img:'mangekyo/naka.png',L:'false_fate',R:'fate_reversal',d:'Armor-breaking fatal strike in the left eye; devastating blow-reversal in the right.'},
-  izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'}
+  izuna:{id:'izuna',name:'Izuna',img:'mangekyo/izuna.png',L:'severance_gaze',R:'zero_gap',d:'Shield-piercing visual slash in the left eye; instant speed-compression blitz in the right.'},
+  fugaku:{id:'fugaku',name:'Fugaku',img:'mangekyo/fugaku.png',L:'beast_command',R:'foresight',d:'A look that makes tailed beasts stand still in the left eye; the next moment, already seen, in the right.'},
+  kagami:{id:'kagami',name:'Kagami',img:'mangekyo/kagami.png',L:'mirror_world',R:'true_face',d:'An image that steps out of the mirror and fights beside you in the left eye; things as they really are in the right.'},
+  tajima:{id:'tajima',name:'Tajima',img:'mangekyo/tajima.png',L:'blood_debt',R:'father_shield',d:'Every wound paid back in one blow in the left eye; the step in front of your own in the right.'}
 };
-var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna'];
+var MKU_SET_IDS=['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima'];
 var MKU_AB={
   tsukuyomi:{n:'Tsukuyomi',set:'itachi',side:'L',kind:'trance',pw:2800,cp:15,hp:4,vs:14,cd:4,
     d:'Massive psychic burst + 2-turn stun; instantly finishes weak or low-HP foes.',
@@ -6045,6 +6048,30 @@ var MKU_AB={
     d:'Instant speed-compression first-strike burst (undodgeable); strips enemy speed/evasion.',
     story:'Intercept assassins or blitz front-line commanders before they react.',
     fallout:'Eye strain, severe physical recoil & war-hawk alarm.'},
+  beast_command:{n:'Beast Command',set:'fugaku',side:'L',kind:'beastcmd',pw:2500,cp:16,hp:4,vs:20,cd:5,
+    d:'A tailed beast or its host stands still for 2 turns and strikes itself. Without one, something enormous answers from far away for one breath. Costs a lot of sight.',
+    story:'Tell something huge to lie down.',
+    fallout:'Very heavy eye strain.'},
+  foresight:{n:'Foresight',set:'fugaku',side:'R',kind:'foresight',pw:2300,cp:15,hp:3,vs:14,cd:6,
+    d:'For 3 rounds you dodge nearly everything, and every dodge is answered with a blow.',
+    story:'Every few years: a piece of the future, and a price for looking.',
+    fallout:'Eye strain. Sometimes you cause exactly what you saw.'},
+  mirror_world:{n:'Mirror World',set:'kagami',side:'L',kind:'mirrorworld',pw:2300,cp:15,hp:3,vs:13,cd:5,
+    d:'Your image steps out of the mirror and fights beside you for 3 rounds. It answers with the last jutsu your enemy used.',
+    story:'Be in two places for a moment.',
+    fallout:'Eye strain. The image takes a little longer to leave each time.'},
+  true_face:{n:'True Face',set:'kagami',side:'R',kind:'trueface',pw:2150,cp:13,hp:3,vs:12,cd:3,
+    d:'Ends every trick of your enemy: shields, phasing, images, boosts. Clears your own head and shows the weak side (-25% DEF, worse at dodging).',
+    story:'See who somebody really is.',
+    fallout:'Eye strain, and you can’t unsee it.'},
+  blood_debt:{n:'Blood Debt',set:'tajima',side:'L',kind:'blooddebt',pw:2400,cp:14,hp:2,vs:14,cd:5,
+    d:'Gives back every wound of this fight in one blow. Hardly anything at the start, terrible at the end.',
+    story:'Remember who did it.',
+    fallout:'Heavy eye strain, and old scars that ache.'},
+  father_shield:{n:'Father’s Shield',set:'tajima',side:'R',kind:'fathershield',pw:0,cp:14,hp:0,vs:14,cd:5,
+    d:'For 3 rounds blows hit you half as hard and count twice for Blood Debt. In life: when a child, a relative or a companion would die, you can step in front.',
+    story:'Take the blow that was meant for somebody else.',
+    fallout:'A lot of eye strain. A saved life costs more sight than any fight.'},
   susanoo:{n:'Susanoo',set:'shared',side:'both',kind:'bulwark',pw:2900,cp:18,hp:4,vs:12,cd:4,
     d:'Shared dual-MS spectral titan: colossal damage + massive armor shield (requires both MS eyes).',
     story:'Hold a siege breach, defend allies, or crush war-front formations.',
@@ -6062,6 +6089,7 @@ var MKU_LEGACY_SET={
   reality_gaze:'naori',echo_loop:'naori',
   false_fate:'naka',fate_reversal:'naka',
   severance_gaze:'izuna',zero_gap:'izuna',
+  beast_command:'fugaku',foresight:'fugaku',mirror_world:'kagami',true_face:'kagami',blood_debt:'tajima',father_shield:'tajima',
   lunar_reverie:'itachi',stilled_hours:'madara',hollow_echo:'naori',omen_sight:'naka',
   ashen_pyre:'itachi',cinder_shaping:'sasuke',blood_tether:'izuna',rending_gaze:'izuna',
   twin_moons:'naka',void_slip:'obito',mirror_break:'naka',silent_command:'shisui'
@@ -6081,11 +6109,15 @@ var MKU_OWNERS={
   char_madara_uchiha:['jikan_record','jikan_rewind','susanoo'],
   char_izuna_uchiha:['severance_gaze','zero_gap','susanoo'],
   char_naori_uchiha:['reality_gaze','echo_loop','susanoo'],
-  char_naka_uchiha:['false_fate','fate_reversal','susanoo']
+  char_naka_uchiha:['false_fate','fate_reversal','susanoo'],
+  char_fugaku_uchiha:['beast_command','foresight','susanoo'],
+  char_kagami_uchiha:['mirror_world','true_face','susanoo'],
+  char_tajima_uchiha:['blood_debt','father_shield','susanoo']
 };
 var MKU_OWNER_SET={
   char_itachi_uchiha:'itachi',char_sasuke_uchiha:'sasuke',char_obito_uchiha:'obito',char_kakashi_hatake:'obito',
-  char_shisui_uchiha:'shisui',char_madara_uchiha:'madara',char_izuna_uchiha:'izuna',char_naori_uchiha:'naori',char_naka_uchiha:'naka'
+  char_shisui_uchiha:'shisui',char_madara_uchiha:'madara',char_izuna_uchiha:'izuna',char_naori_uchiha:'naori',char_naka_uchiha:'naka',
+  char_fugaku_uchiha:'fugaku',char_kagami_uchiha:'kagami',char_tajima_uchiha:'tajima'
 };
 var MKU_STAGES=['Awakened','Adept','Master','Grandmaster'];
 
@@ -8427,7 +8459,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.218';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.219';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -12186,7 +12218,7 @@ function tmResolve(us,them,myRes,myFoe){var our=0,their=0,lines=[],fallen=[],hur
   var beat=[];var n=Math.max(A.length,B.length);for(var i=0;i<n;i++){var a=A[i%A.length],b=B[i%B.length];if(!a||!b)break;if(i>=A.length&&i>=B.length)break;
     var pa=Math.pow(a.pl,1.3),pb=Math.pow(b.pl,1.3),aw=R()<pa/(pa+pb);
     if(aw){if(beat.indexOf(b)<0)beat.push(b);our+=b.pl+a.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') beat '+b.n+' ('+b.pl+')');}
-    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){if(tmKnown(a)&&R()<0.8)tmHurt(a,hurt);else{a.dead=1;fallen.push(a);if(tmKnown(a))tmFall(a);}}}}
+    else{their+=a.pl+b.pl*0.5;lines.push((a.canon?'⭐ ':'')+a.n+' ('+a.pl+') lost to '+b.n+' ('+b.pl+')');if(!a.canon&&R()<0.35){if(tmKnown(a)&&R()<0.8)tmHurt(a,hurt);else if(MSNEW.comrade(a))lines.push('🩸 The blow that was meant for '+a.n+' hits you instead');else{a.dead=1;fallen.push(a);if(tmKnown(a))tmFall(a);}}}}
   return {win:our>their,our:Math.round(our),their:Math.round(their),lines:lines,fallen:fallen,hurt:hurt,left:B.filter(function(b){return beat.indexOf(b)<0;})};}
 function tmReportHTML(us,them,r){var sum=function(L){return L.reduce(function(s,o){return s+o.pl;},0);};
   return '<div class="muted">Your side: you ('+tmMyPL()+') + '+us.length+' (⚡ '+sum(us)+') · Their side: '+them.length+' (⚡ '+sum(them)+')</div><div style="margin-top:6px">'+r.lines.map(function(l){return '<div>'+esc(l)+'</div>';}).join('')+'</div>'+
@@ -13802,6 +13834,42 @@ var MS_TREE_DEFS={
     ['Zero-Gap: Breathless Step','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
     ['Zero-Gap: Blink Compression','A','+35% power · −45% enemy SPD, +35% self SPD & 1-turn stun.'],
     ['Zero-Gap: Eternal Flash','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −55% enemy SPD & +45% self SPD.']
+  ]},
+  beast_command:{set:'fugaku',label:'Mangekyō: Beast Command',tiers:[
+    ['Beast Command: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Beast Command: Calm Voice','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Beast Command: Down','A','+35% power · beasts stand still for 3 turns.'],
+    ['Beast Command: Even the Nine Tails','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −35% enemy ATK for beasts, 2 turns of dread for everybody else.']
+  ]},
+  foresight:{set:'fugaku',label:'Mangekyō: Foresight',tiers:[
+    ['Foresight: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Foresight: Half a Breath','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Foresight: One Breath','A','+35% power · 4 rounds, answers hit at 65%.'],
+    ['Foresight: Already Over','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 5 rounds, answers hit at 80%.']
+  ]},
+  mirror_world:{set:'kagami',label:'Mangekyō: Mirror World',tiers:[
+    ['Mirror World: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Mirror World: Clean Glass','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Mirror World: Left-Handed Twin','A','+35% power · the image stays 4 rounds and hits at 65%.'],
+    ['Mirror World: Hall of Mirrors','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the image stays 5 rounds and hits at 80%.']
+  ]},
+  true_face:{set:'kagami',label:'Mangekyō: True Face',tiers:[
+    ['True Face: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['True Face: Steady Look','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['True Face: Under the Mask','A','+35% power · −35% enemy DEF · +45% against tricks.'],
+    ['True Face: Nothing Hidden','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · −45% enemy DEF.']
+  ]},
+  blood_debt:{set:'tajima',label:'Mangekyō: Blood Debt',tiers:[
+    ['Blood Debt: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Blood Debt: Good Memory','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Blood Debt: Interest','A','+35% power · the debt grows faster and can get bigger.'],
+    ['Blood Debt: Paid in Full','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · the debt grows fastest, up to 5.2×.']
+  ]},
+  father_shield:{set:'tajima',label:'Mangekyō: Father’s Shield',tiers:[
+    ['Father’s Shield: Base Mastery','B','+12% power · −5% chakra & eye strain.'],
+    ['Father’s Shield: Firm Stand','B','+18% power · −20% chakra · −30% eye strain & blindness risk · −1 turn CD.'],
+    ['Father’s Shield: Five Sons','A','+35% power · blows are cut to 42%, and you catch your breath (+14% HP).'],
+    ['Father’s Shield: Nobody Behind Me Falls','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 4 rounds, blows are cut to 35%.']
   ]},
   susanoo:{set:'shared',label:'Mangekyō: Susanoo',useExisting:['st_uchiha_susanoo_ribcage','st_uchiha_susanoo_skeletal','st_uchiha_susanoo_armoured','st_uchiha_susanoo_perfect'],tiers:[
     ['Susanoo: Ribcage','A','+12% Susanoo power · −5% chakra & eye strain · Spectral ribcage armor.'],
@@ -16446,8 +16514,8 @@ function eyCanVault(){return !!(S&&S.alive&&typeof khIsHead==='function'&&khIsHe
 
 function eyPickDistinctMSSets(count){
   var own=(S&&S.mk&&S.mk.set)||null;
-  var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna']).filter(function(x){return x!==own;});
-  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito'].filter(function(x){return pool.indexOf(x)>=0;});
+  var pool=(typeof MKU_SET_IDS!=='undefined'?MKU_SET_IDS:['itachi','sasuke','obito','shisui','madara','naori','naka','izuna','fugaku','kagami','tajima']).filter(function(x){return x!==own;});
+  var pref=['izuna','itachi','naori','naka','madara','shisui','sasuke','obito','fugaku','kagami','tajima'].filter(function(x){return pool.indexOf(x)>=0;});
   return pref.slice(0,count||2);
 }
 
@@ -46529,6 +46597,259 @@ It was lying in the grass, back then. It was one of yours. You’ve moved house 
 {^victim}. You hadn’t thought about the name for a whole week. That was the longest so far.
 > Take it to the archive => The clerk puts a number on it and asks for the date. It’s the date that makes you sit down. It takes a few weeks. Then {V} writes a letter that it should’ve written much earlier. -> end ; rep-4 ; heal+14 ; later:1-3=quarrel:-10 ; log:You brought back what you’d found, years late.
 > Put it back => It goes back into its old place, and the pocket closes over it. It’s good at that. -> end ; trauma+6`}
+]});
+
+/* Three more Mangekyō (docs/jutsu-clan-plan.md): Fugaku (Beast Command, Foresight), Kagami (Mirror World, True Face), Tajima (Blood Debt, Father's Shield).
+   The data is with the other sets (mkuniq.js, msys.js); here is what the six powers do in a fight, what they do in life, and that eyes run in families. */
+var MSNEW=(function(){
+var DO={
+  // Fugaku L: a tailed beast stands still and turns its claws on itself; without one, something answers from far away
+  beastcmd:function(c,f,o,b,hit,T,pl){var be=!!o.beastK;hit(be?1.35:1,'ninjutsu');var n=be?(b.sig?3:2):b.emsPeak?2:1;o.skip=Math.max(o.skip||0,n);if(be)addMod(o,'atk',b.emsPeak?-35:-20,3);
+    return be?(pl?'“Stand still.” It does, for '+n+' turns, and the claws were its own':'the beast stands still for '+n+' turns'):'something enormous answers from far away and strikes for one breath ('+(n>1?n+' turns':'1 turn')+' of dread)';},
+  // Fugaku R: nearly every attack misses, and every miss is answered
+  foresight:function(c,f,o,b,hit){hit(.55,'taijutsu');f.fgs=(b.emsPeak?5:b.sig?4:3)+1;f.fgM=b.emsPeak?.8:b.sig?.65:.5;return 'the next '+(f.fgs-1)+' rounds have already happened (dodge and strike back)';},
+  // Kagami L: an image that fights along and copies the last jutsu of the other side
+  mirrorworld:function(c,f,o,b,hit){hit(.7,'genjutsu');f.mir=b.emsPeak?5:b.sig?4:3;f.mirM=b.emsPeak?.8:b.sig?.65:.5;f.mirNew=1;return 'a second '+(f.isP?'you':f.name)+' steps out of the mirror ('+f.mir+' rounds)';},
+  // Kagami R: things are what they are
+  trueface:function(c,f,o,b,hit){var fake=(o.shield>0)||o.phase>0||o.mir>0||o.fgs>0||o.refl>0||(o.mods||[]).some(function(m){return m.v>0;});
+    o.shield=0;o.phase=0;o.mir=0;o.fgs=0;o.refl=0;o.fateReflect=0;o.fore=false;o.mods=(o.mods||[]).filter(function(m){return !(m.v>0);});hit(fake?(b.sig?1.45:1.25):1,'genjutsu');
+    var n=0;f.sts=(f.sts||[]).filter(function(s){if(/^(fum|fear|sleep|blind|charm|conf)/.test(s.k)){n++;return false;}return true;});
+    var d=b.emsPeak?-45:b.sig?-35:-25;addMod(o,'def',d,3);addMod(o,'dodge',-20,3);return (fake?'every trick falls off ':'the weak side shows ')+(f.isP?o.name:'you')+' ('+d+'% defence)'+(n?', and what was in '+(f.isP?'your':f.name+'’s')+' head is gone':'');},
+  // Tajima L: every wound of this fight, in one blow
+  blooddebt:function(c,f,o,b,hit){var d=f.debt||0,q=d/f.maxhp,m=Math.min(b.emsPeak?5.2:b.sig?4.6:4,.35+q*(b.emsPeak?5.4:b.sig?4.8:4.2));hit(m,'ninjutsu',true);f.debt=0;return q<.15?'there is hardly anything to pay back yet':(q<.6?'every wound of this fight goes back where it came from':'the whole debt, in one blow')+' ('+Math.round(d)+' wounds’ worth)';},
+  // Tajima R: he stands in front. What it costs counts twice for the debt
+  fathershield:function(c,f,o,b,hit){f.fsh=(b.emsPeak?4:3)+1;f.fshM=b.emsPeak?.35:b.sig?.42:.5;var h=Math.round(f.maxhp*(b.sig?.14:.1));f.hp=Math.min(f.maxhp,f.hp+h);return 'nothing gets past '+(f.isP?'you':f.name)+' for '+(f.fsh-1)+' rounds (blows halved, and they count twice for the debt)';}};
+var _f=mkuFire;mkuFire=function(c,f,o,a,stg,mast,pl,side){
+  var k=a&&DO[a.kind];if(!k)return _f.apply(this,arguments);
+  var b=pl&&typeof msTreeBonus==='function'?msTreeBonus(a.id):{tier:0,dmg:1,sig:false,emsPeak:false},pw=(a.pw||2400)*(1+.12*(stg||0))*(b.tier>0?b.dmg:mast?1.2:1),txt=[],said=k(c,f,o,b,function(m,type,pierce){
+    var sh=o.shield,gd=o.guard;if(pierce){o.shield=0;o.guard=0;}var x=dealDamage(c,f,o,Math.max(1,Math.round(pw*m)),type,true);if(pierce){o.shield=sh;o.guard=gd;}txt.push(x.dodged?'dodged':x.dmg+' damage');},pl?o.name:'you',pl);
+  txt.push(said);c.log.push('🩸 '+(pl?'You use ':f.name+' uses ')+a.n+' — '+txt.join(', ')+'.');};
+/* blows: seen before they land, halved by the shield, written down for the debt */
+var _dd=dealDamage;dealDamage=function(c,f,o,pw,type,sure){
+  if(!o||o===f||!c||c._msn)return _dd.apply(this,arguments);
+  if(o.fgs>0&&R()<(sure?.6:.88)){c._msn=1;try{var x=dealDamage(c,o,f,Math.round(basePow(o.lv)*1.5*(o.fgM||.5)),'taijutsu',true);c.log.push('👁️ '+(o.isP?'You were':o.name+' was')+' already standing somewhere else, and hit'+(o.isP?'':'s')+' back for '+x.dmg+'.');}finally{c._msn=0;}return {dmg:0,dodged:true};}
+  var a=arguments,sh=o.fsh>0;if(sh){a=[].slice.call(a);a[3]=pw*(o.fshM||.5);}
+  var r=_dd.apply(this,a);if(r&&r.dmg>0)o.debt=(o.debt||0)+r.dmg*(sh?2:1);return r;};
+/* the image in the mirror strikes after its owner */
+function lastJutsu(f,act){var m=(f.moves||[]).filter(function(m){return m.id===act;})[0],d=m&&(m.fx||[]).filter(function(e){return e.k==='d';});if(d&&d.length)f.lastJ={n:m.name,p:d.reduce(function(s,e){return s+e.p;},0),s:d[0].s};}
+var _do=doAction;doAction=function(c,f,o,act){var r=_do.apply(this,arguments);try{lastJutsu(f,act);
+  if(f.mirNew)f.mirNew=0;else if(f.mir>0&&!c.over&&o&&o.hp>0&&f.hp>0){f.mir--;var j=o.lastJ,x=dealDamage(c,f,o,Math.round(clamp(j?j.p:0,basePow(f.lv),2000)*(f.mirM||.5)),j?j.s:'taijutsu');
+    c.log.push('🪞 The image '+(j?'answers with '+(o.isP?'your':o.name+'’s')+' own '+j.n:'strikes when '+(f.isP?'you do':f.name+' does'))+': '+(x.dodged?'dodged':x.dmg+' damage')+(f.mir?'':', and then there’s only glass')+'.');}}catch(e){SLERR(e,'msnew');if(window.SL_DEBUG)throw e;}return r;};
+var _et=endTurn;endTurn=function(c,f){var r=_et.apply(this,arguments);if(f.fgs>0)f.fgs--;if(f.fsh>0)f.fsh--;return r;};
+var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);try{if(en&&(en.beast||en.cid&&BJ_K.some(function(k){return bjWho(k).jar===en.cid;})))f.beastK=1;}catch(e){SLERR(e,'msnew');}return f;};
+try{combatAPI.doAction=doAction;combatAPI.enemyFighter=enemyFighter;}catch(e){SLERR(e,'msnew');}
+
+/* ==== in life ==== */
+function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||S.mk.u2===ab));}
+function strain(n){if(!S)return;if(mkuEMS()){S.health=clamp((S.health||80)-Math.ceil(n/4),1,100);return;}S.strain=Math.min(100,(S.strain||0)+n);
+  if(S.strain>=100&&!S.blind){S.blind=true;log('🌑 You looked once too often. It’s dark now, and it stays dark.','bad');}}
+function took(n){strain(38);S.health=clamp((S.health||80)-14,1,100);S.happiness=clamp((S.happiness||50)+6,0,100);log('🩸 Father’s Shield: the blow was meant for '+n+'. You were standing there first. '+n+' lives.','kg');if(window.ENGINE)try{ENGINE.run(['keep:shielded']);}catch(_){}}
+/* somebody of yours is about to die. true: it's being asked, and `die` runs only if you stay where you are */
+function shield(n,role,die){if(!has('father_shield')||S.age<14)return false;
+  if(HEADLESS){took(n);return true;}
+  queueModal({title:'🩸 '+n,text:'You see it a moment before it happens, the way you always see it. '+(role?'Your '+role+' ':'')+n+' is standing in the wrong place. There’s time for one step.\n\nYour right eye would pay for it'+(mkuEMS()?', and the rest of you too.':(S.strain||0)>=62?'. It has already paid for a lot. After this one it may stay dark.':'.'),
+    choices:[{text:'Take the step',fn:function(){took(n);}},{text:'Stay where you are',fn:function(){die();S.trauma=clamp((S.trauma||0)+20,0,100);}}]});return true;}
+function comrade(o){if(!o||!has('father_shield')||S._fsY===curYear())return false;S._fsY=curYear();took(o.n);return true;}
+var _fd=famDeath;famDeath=function(f){var a=arguments,me=this;if(f&&f.alive!==false&&!f.charId&&f.age<=65&&f.age>=0&&shield(f.name,String(f.role||'').toLowerCase(),function(){_fd.apply(me,a);}))return;return _fd.apply(this,a);};
+
+/* eyes run in families: the set of a parent, a brother, a grandmother */
+function kin(){var L=[];(S.family||[]).forEach(function(f){var s=MKU_OWNER_SET[f.charId]||(f.mk&&mkuResolveSet(f.mku));if(!s||MKU_SET_IDS.indexOf(s)<0)return;var par=/^(mother|father)$/i.test(f.role||'');L.push({s:s,p:par?.5:.2,n:f.name,r:String(f.role||'').toLowerCase()});});return L.sort(function(a,b){return b.p-a.p;});}
+var _roll=mkuRoll;mkuRoll=function(why){var f=window.SL_FORCE_MKU,k=null;if(why==='migrate'||f||!S||!S.mk||S.mk.L||S.mk.R)return _roll.apply(this,arguments);
+  kin().some(function(x){if(R()<x.p){k=x;return true;}});if(!k)return _roll.apply(this,arguments);
+  window.SL_FORCE_MKU=k.s;var r;try{r=_roll.apply(this,arguments);}finally{window.SL_FORCE_MKU=f;}log('🩸 It’s the pattern of your '+k.r+' '+k.n+'. The same eyes, looking out of another face.','kg');return r;};
+MKU.roll=mkuRoll;
+
+/* ==== words for the scripts ==== */
+var E=ENGINE;
+E.condition('eyepow',{args:'word',say:function(a){return 'the eye power '+((MKU_AB[a[0]]||{}).n||a[0]);},fn:function(a){return has(a[0]);}});
+E.condition('strain',{args:'int',say:function(a){return 'eye strain from '+a[0];},fn:function(a){return (S.strain||0)>=+a[0];}});
+E.effect('strain',{args:'int',fn:function(a){strain(+a);return '👁️ Your eyes pay for it';}});
+E.effect('easeeye',{args:'int',fn:function(a){S.strain=Math.max(0,(S.strain||0)-+a);return '👁️ Your eyes rest';}});
+return {has:has,strain:strain,shield:shield,comrade:comrade,kin:kin,DO:DO};
+})();
+window.MSNEW=MSNEW;
+
+/* What Fugaku's, Kagami's and Tajima's eyes do to a life. Foresight shows a piece of the future, and looking has a price: you may stop it, or cause exactly what you saw. */
+ENGINE.define('event','eyelife',{title:'What your eyes see',icon:'🩸',scenes:[
+
+/* ==== Foresight ==== */
+{id:'rail',t:'The Red Railing',i:'🌉',a:[16,80],when:'eyepow.foresight',w:{M:'friend'},now:true,pr:66,mood:'hard',p:'Your kitchen',d:'You’re drying a cup. Then you’re somewhere else.',b:`
+# see
+A bridge. A railing, freshly painted, red. {^M} is leaning on it and laughing about something. The railing gives way. There’s no scream. You’ve got a cup in your hand again, and it’s still wet.
+> Look again. Longer. => It’s like holding your eyes open in smoke. -> longer ; strain:16
+> Go and find {M}. Now. => You run. You’ve still got the tea towel over your shoulder. -> tell
+> It was a dream. You’ve been working too much. => You put the cup away. You take it out again and dry it a second time. -> end ; as:M=seen ; later:1-2=soon:event|eyelife|fell ; keep:rail_silent ; trauma+4
+# longer
+This time you see the paint pot. You see a carpenter’s mark on the wood: a small fish. And you see the hand on {M.his} shoulder, a moment before. It’s a friendly hand. You know the towel.
+> The hand is yours. => If you run to the bridge to save {M.him}, then you’ll be the one who leans over and says “Come away from there.” So that’s how it goes. -> knows
+# tell
+{^M} is at home, peeling a pear. “A bridge,” {M.he} says slowly. “I wasn’t going anywhere near a bridge.” {^M.he} thinks about it. “There’s one? With a new railing? Where?”
+> “Promise me you won’t go there.” => {^M.he} promises. {^M.he} promises the way people do who’ve just become curious. -> end ; as:M=seen ; bond:M+2 ; later:1=soon:event|eyelife|fell ; keep:rail_told
+> Stay for the whole afternoon and talk about pears => {^M} doesn’t ask again. {^M.he} looks at you differently, though, as if you were made of thin glass. -> end ; as:M=seen ; bond:M+6 ; strain:4 ; keep:rail_safe ; later:1=soon:event|eyelife|carpenter
+# knows
+So you don’t go to {M}. You go to the carpenter whose mark is a fish.
+> Buy the whole railing => “All of it?” says the carpenter. You carry it home in four trips. The bridge gets a rope. -> end ; ryo-600 ; as:M=seen ; keep:rail_safe ; heal+4 ; log:You bought a red railing and told nobody why. ; later:1=soon:event|eyelife|carpenter
+> Tell him the wood is rotten => He’s insulted for a week. Then he saws one post through, and it’s hollow as a flute. -> end ; as:M=seen ; keep:rail_safe ; rep+2 ; log:A carpenter found rot in a new railing because you’d seen it break. ; later:1=soon:event|eyelife|carpenter`},
+
+{id:'fell',t:'Come Away from There',i:'🌉',call:true,a:[16,95],w:{D:'seen'},big:true,mood:'hard',p:'The bridge',d:'The paint is still sticky.',b:`
+# bridge
+[rail_told:“I had to see it,” {D} calls. {^D.he}’s standing right in the middle. “It’s just a bridge!”|{^D} is leaning on a red railing and laughing about something. You know this picture. You’ve dried a cup to it.]
+> Stand perfectly still. Say it quietly. => “{D}. Don’t turn round. One step towards my voice.” It takes a year. -> still / shout ; test:willpower|45
+> Run and grab {D.him} => You see your own hand on {D.his} shoulder. You’ve seen it before. Then the wood says something. -> grab
+# still
+{^D.he} takes the step. Behind {D.him} the railing leans out over the water, very politely, and goes.
+Neither of you says anything until the splash.
+> “How did you know?” => You tell {D.him}. It’s the first time you’ve told anybody what it’s like. -> end ; bond:D+12 ; heal+4 ; deed:me saved D=a railing gave way ; log:You called {D} back from a railing before it broke.
+# shout
+Your voice isn’t quiet. It’s a shout, and {D} turns round with {D.his} whole weight.
+> Jump => You get a sleeve. A sleeve is enough, but the rocks get something, too. -> end ; wound:a broken collarbone|1|14 ; bond:D+8 ; log:You pulled {D} out of the river under the red railing.
+# grab
+Both of you go through it. It’s exactly what you saw, except for one thing: you’d only watched {D.him}. You never looked at who was holding on.
+> Hold on => You don’t let go in the air, and you don’t let go in the water. Later somebody has to open your fingers. -> end ; wound:cracked ribs and a cold that stays|1|16 ; away:D=injured|1|Fell from a bridge ; bond:D+8 ; trauma+6 ; keep:caused ; log:You saw {D} fall. Then you ran, and that’s how it happened.`},
+
+{id:'carpenter',t:'Nothing Happened',i:'🐟',call:true,a:[16,95],w:{D:'seen'},mood:'soft',p:'The market',d:'It’s the day. You’ve counted.',b:`
+# day
+It’s the day you saw. The light is right, and {D} is laughing about something, with {D.his} back against a wall. It’s a good wall. You’ve looked at it.
+> Laugh, too => You don’t know the joke. It doesn’t matter. The hour goes by like any other hour, and only you hear it. -> end ; bond:D+5 ; heal+6 ; happy+6
+> Tell {D.him} what today is => {^D.he} doesn’t say anything. Then {D.he} buys two pears and gives you the bigger one. -> end ; bond:D+9 ; deed:me saved D=something that never happened ; log:On the day {D} should have fallen, you ate a pear together.`},
+
+{id:'gate',t:'Smoke at the Gate',i:'🔥',a:[16,90],again:30,when:'eyepow.foresight&quarrel.2',now:true,pr:74,mood:'hard',p:'The street outside your door',d:'You smell it before you see it, and nobody else smells anything.',b:`
+# see
+The gate of {V} is burning. Somebody has stuck the banner of {foe} into the ash. A child is collecting arrowheads in a bucket. Then it’s Tuesday again, and a woman asks if you’re all right.
+> Look for what happened just before => You push. It pushes back. -> before ; strain:20
+> ?kage| Send a letter to {foekage} this minute => You describe the bucket. You don’t say how you know. The answer comes after nine days: “I’ve got a child of that age.” -> end ; quarrel:-22 ; strain:4 ; log:You wrote to {foekage} about a child with a bucket.
+> ?!kage| Tell the office above the gate. All of it. => Three people write it down. Two of them look at your eyes and not at you. -> office
+> Strike first. Then it can’t happen. => It sounds so reasonable. -> first
+# before
+You see a night, and a small group with covered faces. They’re coming out of the gate, not in. They’re yours. This is the answer to something [kage:you’re going to order|somebody here is going to order], and the fire is the answer to that.
+> So the first stone has to stay where it is => You find the captain with the covered faces. You tell him about the bucket. He sits down on a box of masks and doesn’t get up for a while. -> end ; quarrel:-24 ; rep+3 ; heal+3 ; log:You saw the gate burn, and then you found out who’d begin it.
+# office
+“And can it be prevented?” asks the oldest one.
+> “If nobody does anything clever.” => They don’t like it. They do nothing clever for a whole month. It’s harder than it sounds. -> end ; quarrel:-14 ; standing+3
+> “Double the guards.” => The guards are doubled. {^foe} sees the doubled guards, and doubles its own. You know where this road goes. You’ve smelled it. -> end ; quarrel:+10 ; keep:caused
+# first
+You go with six others. It’s a small fire, only a storehouse, only a warning. On the way home the wind turns, and you smell it. It’s the same smell. It’s the first time you understand that you’ve been looking at an answer.
+> Go home => Nobody blames you. Nobody knows. -> end ; quarrel:+30 ; trauma+8 ; keep:caused ; log:You saw a war coming and struck first. That was the first blow.`},
+
+{id:'cellar',t:'Nine Candles',i:'🕯️',a:[18,85],when:'eyepow.foresight&ninja&!kage',now:true,pr:62,mood:'hard',p:'A cellar you’ve never been in',d:'Nine candles, nine people, and one empty chair.',b:`
+# see
+They’re talking quietly about who’ll have to die on the first night. You don’t know the cellar. You know three of the voices. The chair with nobody in it has a coat over it, and the coat is yours.
+> Look at the faces => One after another. It feels as if somebody were ironing the inside of your head. -> faces ; strain:18
+> Report it. Three voices. Three names. => By evening they’ve been fetched. All three of them ask you the same question with their eyes. -> report
+> Go and look for the cellar => It takes you two weeks. It’s under a dyer’s shop. There aren’t any candles in it. There are nine new ones in a box. -> box
+# faces
+The ninth face is old and very tired, and it belongs to somebody who’s been passed over for eleven years. He isn’t evil. He’s been waiting for one person to ask him how he is.
+> Ask him how he is => You bring dumplings. He talks until midnight. The candles stay in their box, as far as you know. As far as you can see. -> end ; heal+4 ; standing+4 ; rep+2 ; log:You talked an old man out of a conspiracy that he hadn’t started yet.
+# report
+They hadn’t done anything. They didn’t even know each other. They get to know each other in the cell, and when they’re let out after a month they’ve got a lot to talk about. One of them has a cellar.
+> Say you were wrong => It’s true and it isn’t. They nod. None of them believes you. -> end ; keep:caused ; rep-4 ; trauma+6 ; log:You reported three people for something they hadn’t done. Now they might.
+> Keep watching them => You watch for years. That’s a price, too. -> end ; keep:caused ; strain:12 ; standing-3
+# box
+The box is under the stairs. Whoever bought it has folded the receipt neatly and put it back in.
+> Take the candles => It’s childish. It’s also the only thing you can think of. In the morning there’s a new box. But the dyer has seen your face, and there’s one chair less. -> end ; xp+70 ; rep+2
+> Put a tenth candle in, and a note: “I’d like to talk first.” => Somebody comes. It’s a girl with a list of what’s wrong in {V}. It’s a good list. You take it to the right desk yourself. -> end ; standing+5 ; rep+4 ; heal+3 ; log:You answered a conspiracy with a tenth candle.`},
+
+{id:'cup',t:'Before It Falls',i:'🍵',a:[16,95],when:'eyepow.foresight',chance:.5,mood:'soft',p:'A tea house',d:'You put out your hand. Nobody knows why yet.',b:`
+# cup
+The cup slides off the tray and lands in your palm. It isn’t even empty. The waitress stares at you. “You had your hand there BEFORE,” she says.
+> “Lucky.” => “Nobody’s that lucky,” she says, and gives you the cake with the crooked slice. -> end ; happy+3
+> “I’ve already seen you cry about it.” => She sits down. It’s been that kind of week, and it wasn’t about the cup. You stay until closing time. -> end ; happy+4 ; heal+4
+> Let the next one fall => The next day you see one coming, and you put your hands in your lap. It breaks. It’s a wonderful noise. You’d forgotten what it’s like not to know. -> end ; heal+6 ; happy+3 ; log:You let a cup fall, on purpose, to be surprised.`},
+
+/* ==== Beast Command ==== */
+{id:'boar',t:'Lie Down',i:'🐗',a:[16,80],when:'eyepow.beast_command',now:true,pr:52,p:'A field outside {V}',d:'It’s as big as a house, and it’s standing in the beans.',b:`
+# field
+Nobody knows whose summon it is. Its rider is dead, or it’s run away from him. Four farmers are holding pitchforks, and they’re holding them wrong.
+> Look it in the eye => It’s like leaning against a door with somebody leaning on the other side. Then the door gives. The boar lies down in the beans, very carefully, like an old man getting into a bath. -> down ; strain:14
+> Walk up with an apple => It smells your eyes. It doesn’t like them. It likes the apple. -> apple / push ; test:willpower|45
+# down
+The farmers cheer. A small girl doesn’t. “It didn’t want to,” she says.
+> “No. It didn’t.” => You let go. It gets up, looks at you for a long time and leaves through the hedge. It takes the hedge with it. -> end ; heal+3 ; rep+2 ; log:You let a giant boar go after a girl had told you something true.
+> “It would have trampled you.” => “Maybe,” she says. She’s about six. You’ll think of her the next time. -> end ; rep+4 ; ryo+400 ; trauma+2
+# apple
+It eats the apple, and your sleeve. Then it follows you to the edge of the wood, and there it remembers that it’s free.
+> Wave => It doesn’t wave back. The farmers do. -> end ; happy+6 ; rep+3 ; log:You led a giant boar out of the beans with an apple.
+# push
+It likes the apple. It also likes the direction you’re standing in.
+> Now use the eye => It stops with its nose against your chest. You can hear its heart. It’s more frightened than you are. -> end ; strain:14 ; wound:two bruised ribs|1|7 ; rep+2`},
+
+/* ==== Mirror World ==== */
+{id:'glass',t:'A Little Too Late',i:'🪞',a:[16,85],when:'eyepow.mirror_world',now:true,pr:50,p:'The washbasin',d:'You’ve stopped brushing your teeth. The other one hasn’t.',b:`
+# glass
+It’s only half a second. The one in the mirror finishes, rinses, and then looks up as if you were the one who’s late.
+> Raise your left hand => So does the image. Its left hand. That’s the wrong one. -> hand
+> Hang a towel over it => For a week you shave by feel. You look like a hedge. On the eighth day the towel is folded. You didn’t fold it. -> end ; strain:3 ; trauma+3 ; keep:towel
+# hand
+“You look tired,” it says, without a sound. You can read your own lips.
+> “So do you.” => It thinks about that. Then it does what you do again, exactly, on time. It winks, though. -> end ; heal+5 ; happy+3 ; log:You came to an arrangement with your mirror image.
+> “What do you do when I’m not here?” => It turns round and looks at the room behind it. It’s your room, but somebody has tidied up. It shrugs. It’s got nobody to fight beside, over there. -> end ; heal+3 ; xp+40 ; log:Your mirror image keeps its room tidier than you do.`},
+
+/* ==== True Face ==== */
+{id:'buns',t:'The Woman Who Sells Buns',i:'🥟',a:[16,80],when:'eyepow.true_face&ninja',now:true,pr:62,p:'The corner by the well',d:'You only wanted a bun.',b:`
+# stall
+She’s been selling buns here for nine years. Everybody calls her Auntie. Your right eye itches, and you rub it, and for one breath she’s got another face: narrower, twenty years younger, and frightened. She sees that you’ve seen it. “With bean paste?” she asks. Her hand is under the counter.
+> “With bean paste, please.” => Her hand comes up again. There’s a bun in it. You eat it standing up, and neither of you looks away. -> bun
+> Take hold of her wrist => There’s a knife, of course. It’s got flour on it. -> knife / slow ; test:speed|45
+> Walk on, and report it => When they come for her the oven’s still warm. She’s gone. There’s a bun on the counter with your name on the paper. -> end ; standing+4 ; rep+2 ; quarrel:+6 ; keep:bun ; log:You exposed a spy who’d sold buns for nine years. She got away.
+# bun
+“They stopped writing to me six years ago,” she says quietly. “I still count your patrols. I can’t help it. Then I throw the paper into the oven.”
+> “Then go on selling buns.” => The queue behind you has got long. “NEXT!” she shouts, in Auntie’s voice, and it shakes only a little. -> end ; heal+4 ; happy+4 ; log:You know who the bun woman is, and you still buy buns from her.
+> “Who did you use to write to?” => She tells you three names. One of them’s still sitting in an office in {V}. -> names
+# names
+An honest man with an honest office. You’ve signed things at his desk.
+> Look at him with your right eye => He’s shaking your hand while you do it. Under the smile there’s nothing at all, like a house with the furniture gone. -> end ; proof:+1 ; standing+8 ; xp+90 ; strain:6 ; log:You found the man in the office. The bun woman had written to him for three years.
+# knife
+You’re faster. The customers think you’re helping her with the tray. “Please,” she says. “Not in front of the children.”
+> Wait until closing time => She closes up. She cleans the counter. Then she goes with you and doesn’t run. In the corridor she asks who’ll feed the cat. -> end ; standing+6 ; trauma+3 ; q:cat=Who’ll feed the cat? ; log:You arrested a spy after closing time. You’ve got a cat now.
+> Let go => “Be gone by morning.” The next day the corner is empty. Everybody asks where Auntie went. You ask it, too, and quite loudly. -> end ; heal+2 ; keep:bun
+# slow
+You aren’t faster. It’s a small cut, and she looks more shocked than you do. She drops everything and runs, nine years of buns behind her.
+> Let her run => You press a warm bun against the cut. It helps, oddly. -> end ; wound:a cut across the palm|1|5 ; keep:bun`},
+
+{id:'fine',t:'“I’m Fine”',i:'🎭',a:[16,90],when:'eyepow.true_face',w:{M:'friend'},chance:.7,mood:'soft',p:'On the way home',d:'{^M} is telling a really good story.',b:`
+# story
+Everybody’s laughing, and {M} most of all. You don’t want to look. Your eye does it by itself, like a dog that’s heard something. Under the laughing face there’s one that hasn’t slept since autumn.
+> Walk {M.him} home => At {M.his} door you say nothing at all. “How long have you known?” {M.he} asks after a while. -> door
+> “Which one of you is telling the story?” => The laughing stops. “That’s a horrible thing to do with that eye,” says {M}. {^M.he}’s right. -> end ; bond:M-6 ; keep:pried
+> Laugh along => You laugh along. It’s what {M.he} wanted. On the way home you hate your eye a little. -> end ; trauma+3 ; strain:2
+# door
+The key’s in {M.his} hand, and {M.he} isn’t using it.
+> “Since the soup.” => It takes until midnight, and it isn’t one big thing. It’s eleven small ones. You write them down. You cross out two of them together, the same night. -> end ; bond:M+10 ; heal+5 ; deed:me helped M=somebody noticed ; log:You saw through {M}’s good mood, and stayed.
+> “I don’t look at friends with it. Not again.” => “Then how did you–” “I know you,” you say. That’s the part {M.he}’ll remember. -> end ; bond:M+8 ; mem:M=You said you’d never look at me with that eye again`},
+
+/* ==== Blood Debt ==== */
+{id:'debtor',t:'The One Who Gave You That Scar',i:'🩹',a:[22,85],when:'eyepow.blood_debt',now:true,pr:60,mood:'hard',p:'An inn, two days from {V}',d:'All your old scars begin to ache at once, and they all point at the door.',b:`
+# inn
+He’s old now. He’s carrying soup. He’s got a limp, and an apron with a duck on it. Fifteen years ago he put a blade between your ribs in the rain, and your left eye remembers it to the minute. He doesn’t recognise you. “The soup’s hot,” he says.
+> Pay him back => It would be easy. The eye has kept it warm for you all this time. -> pay
+> “You’ve got a duck on your apron.” => “My granddaughter,” he says. Then he sees your eye, and puts the tray down very slowly, because he doesn’t want to spill anything. -> duck
+> Eat the soup => It’s good soup. Your rib hurts with every spoonful. -> soup
+# pay
+You see him feel it: the rain, the blade, all of it, from the inside. He goes down on one knee between the tables. “Ah,” he says. “That one.” He’s known for fifteen years that somebody would come.
+> That’s enough => You leave money for the soup. Your rib doesn’t hurt any more. That’s the worst thing about it. -> end ; strain:14 ; trauma+6 ; xp+40 ; log:You gave an old innkeeper his own blade back.
+> Not enough => Somebody small is standing in the kitchen door with a wooden duck. You stop. You’ll never know what you’d have done otherwise. -> end ; strain:20 ; trauma+12 ; rep-3 ; keep:duck
+# duck
+“Which one are you?” he asks. “I’m sorry. There were a lot of us, and it was dark.”
+> “The bridge at Kusa. In the rain.” => He nods for a long time. Then he turns his chair round and lifts his shirt, and shows you a scar as long as your hand. “You were quick, too,” he says. -> even
+# even
+Now both of your eyes are wet, and only one of them’s bleeding.
+> Drink something with him => He tells you their names, the ones from his side. You tell him yours. By the end there’s nobody left at the table to be angry with. -> end ; heal+12 ; happy+4 ; log:You drank with the man who nearly killed you. It came out even.
+# soup
+He’s watching you eat, from the kitchen door, the way cooks do. There’s no fear in it. He simply wants you to like it.
+> Leave a tip, and a note: “The bridge at Kusa. We’re even.” => You’re already on the road when you hear somebody running behind you, badly, with a limp. He doesn’t catch up. He bows, far away, with the apron on. -> end ; heal+9 ; ryo-100 ; log:You paid for a bowl of soup and wrote off a debt.`},
+
+/* ==== Father's Shield ==== */
+{id:'patch',t:'Why Is It Red?',i:'👁️',a:[20,95],when:'eyepow.father_shield&strain.30',w:{K:'kid'},chance:.8,mood:'soft',p:'Bedtime',d:'{^K} has climbed onto your knee and is looking at you from very close up.',b:`
+# knee
+“That one’s red,” says {K}. “And it’s looking a bit past me.”
+> “It’s been working hard.” => “What does it do?” “It watches out that nothing happens to you.” {^K} thinks about it. “Then it should go to bed, too.” -> bed
+> “It doesn’t see so well any more.” => {^K} holds up fingers. You guess. You guess wrong. {^K} says “Right!” all the same, and looks quickly at the wall. -> guess
+# bed
+A small hand is put over your right eye. It’s warm, and it smells of soap.
+> Leave it there => You fall asleep first. That’s not how it was meant to go. -> end ; bond:K+8 ; easeeye:14 ; heal+6 ; log:{^K} put your right eye to bed.
+# guess
+You’ve seen that quick look at the wall. That much you can still see.
+> “How many was it really?” => “Doesn’t matter,” says {K}. “I’ll do the counting now.” -> end ; bond:K+10 ; heal+5 ; q:count=I’ll do the counting now. ; log:Since tonight {K} has done the counting.`}
 ]});
 
 /* Eye animations, drawn live on a canvas: two eyes open in the dark, light up, the pattern appears and turns.

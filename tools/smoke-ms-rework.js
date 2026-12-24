@@ -28,7 +28,7 @@ if(M.imgFor('madara',false)!=='mangekyo/madara.png')fail('madara img');
 if(M.imgFor('madara',true)!=='mangekyo/madara-ems.png')fail('madara-ems img');
 console.log('1. All 9 Mangekyō PNGs exist & map cleanly: OK');
 
-// 2. Verify all 8 sets have distinct Left + Right abilities (and Izuna has NO fire/Sasuke copy)
+// 2. Verify all 11 sets have distinct Left + Right abilities (and Izuna has NO fire/Sasuke copy)
 const expectedSets={
   itachi:['tsukuyomi','amaterasu'],
   sasuke:['amaterasu','kagutsuchi'],
@@ -37,7 +37,10 @@ const expectedSets={
   madara:['jikan_record','jikan_rewind'],
   naori:['reality_gaze','echo_loop'],
   naka:['false_fate','fate_reversal'],
-  izuna:['severance_gaze','zero_gap']
+  izuna:['severance_gaze','zero_gap'],
+  fugaku:['beast_command','foresight'],
+  kagami:['mirror_world','true_face'],
+  tajima:['blood_debt','father_shield']
 };
 for(const [sid,[L,R]] of Object.entries(expectedSets)){
   const st=M.sets[sid];
@@ -46,7 +49,7 @@ for(const [sid,[L,R]] of Object.entries(expectedSets)){
   if(!M.ab[L]||!M.ab[R])fail('missing abilities for '+sid);
 }
 if(M.sets.izuna.L==='amaterasu'||M.sets.izuna.R==='kagutsuchi')fail('Izuna copied Sasuke!');
-console.log('2. All 8 MS sets + 16 Left/Right abilities + Susanoo verified: OK');
+console.log('2. All 11 MS sets + 22 Left/Right abilities + Susanoo verified: OK');
 
 // 3. Socket binding: Dual-MS gives L + R + Susanoo; single-socket MS gives ONLY that socket (NO Susanoo); mismatched L+R gives both + Susanoo
 {
@@ -73,7 +76,7 @@ console.log('3. Eye socket binding (dual, single-socket, mismatched transplant):
 
 // 4. Every single one of the 17 abilities executes in combat (no NaN, real damage/effects, strain/CD)
 const allAbs=Object.keys(M.ab);
-if(allAbs.length!==16)fail('expected 16 unique ability entries (Amaterasu shared between Itachi R & Sasuke L + Susanoo = 16): got '+allAbs.length);
+if(allAbs.length!==22)fail('expected 22 unique ability entries (Amaterasu shared between Itachi R & Sasuke L + Susanoo = 22): got '+allAbs.length);
 for(const abId of allAbs){
   const ab=M.ab[abId];
   const S=uchiha();
@@ -86,7 +89,7 @@ for(const abId of allAbs){
   const act=abId==='susanoo'?'eye:sus':'eye:L';
   CB.step(c,act);
   if(Number.isNaN(c.p.hp)||Number.isNaN(c.p.ch)||Number.isNaN(c.e.hp)||Number.isNaN(c.p.strain))fail('NaN in combat for '+abId);
-  if(!/^jikan_/.test(abId)&&c.e.hp>=c.e.maxhp&&!c.over&&!c.log.some(l=>/You use .*dodged/.test(l)))fail('no damage/impact for '+abId); // the Jikan eyes read and rewind, they don't hit; and an enemy may dodge
+  if(!/^(jikan_|father_shield)/.test(abId)&&c.e.hp>=c.e.maxhp&&!c.over&&!c.log.some(l=>/You use .*dodged/.test(l)))fail('no damage/impact for '+abId); // the Jikan eyes read and rewind, they don't hit; and an enemy may dodge
   if(c.p.strain<=0)fail('no strain for '+abId);
 }
 console.log('4. All '+allAbs.length+' MS abilities combat execution (no NaN, damage/effects, strain): OK');
