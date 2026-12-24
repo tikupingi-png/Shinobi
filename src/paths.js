@@ -11,10 +11,12 @@ var PATHS=(function(){
   function clanOf(p){return p.clan;}
   function mine(p){return !!S&&playerClans(S).indexOf(p.clan)>=0;}
   function list(){return Object.keys(L).map(function(k){return L[k];}).filter(mine);}
-  function stepOf(n){var t=n&&(n.technique_ids||[])[0];return t&&BY[t]||null;}
+  var AUTO=null; // alllevels.js: the levels of every jutsu that isn't a step of a path
+  function auto(t){return AUTO&&AUTO.step(t)||null;}
+  function stepOf(n){var t=n&&(n.technique_ids||[])[0];if(!t||n.type==='passive')return null;if(!BY[t]&&FOLD[t]&&S&&mine(FOLD[t].s.path))return null;return BY[t]||!n.pf&&!n.md&&!n.bj&&!n.sw&&auto(t)||null;}
   function own(n){var s=stepOf(n);return s&&mine(s.path)&&n.id===s.node?s:null;}      // the node is a step of a path that is yours
-  function node(s){return findNode(s.node);}
-  function has(s){return !!(S&&S.learned[s.node]);}
+  function node(s){return s.auto?nodeForTech(s.t):findNode(s.node);}
+  function has(s){var n;return !!(S&&(s.auto?(n=node(s))&&S.learned[n.id]:S.learned[s.node]));}
   function short(s){var n=node(s)||{name:s.name};return n.name.replace(/^[A-Z][a-z]+ Release: /,'').replace(/ Technique$/,'').replace(/^(Eight Gates|Gate of Wonder|Sharingan): /,'');}
 
   /* ---- setting up ---- */
@@ -47,8 +49,8 @@ var PATHS=(function(){
   function known(s){return has(s)||tcKnown(s.t);}
   function grow(s,x){ // practice, fights and years
     var q=st(),a=level(s),b;if(a>=3)return;if(S.clan==='clanless')x*=1.5;q.p[s.t]=Math.min(NEED[2],Math.round((pts(s)+x)*10)/10);b=level(s);if(b>a)rise(s,b);}
-  function rise(s,v){sync();var l=s.levels[v-1],n=node(s)||{name:s.name};log('🌀 '+n.name+', level '+v+': '+l.t+'. '+l.x,'good');
-    if(E.manual()&&s.rank!=='D'&&!HEADLESS)queueModal({title:short(s)+': '+l.t,tag:'Level '+v+' of 3',html:'<p>'+esc(l.x)+'</p>'+chips(l),choices:[{text:'Go on'}]});}
+  function rise(s,v){sync();var l=s.levels[v-1],n=node(s)||{name:s.name};if(!s.auto||s.rank!=='D')log('🌀 '+n.name+', level '+v+': '+l.t+'. '+l.x,'good');
+    if(!s.auto&&E.manual()&&s.rank!=='D'&&!HEADLESS)queueModal({title:short(s)+': '+l.t,tag:'Level '+v+' of 3',html:'<p>'+esc(l.x)+'</p>'+chips(l),choices:[{text:'Go on'}]});}
   var busy=false;
   function sync(){ // what belongs to a step comes with it
     if(busy||!S||!S.learned)return;busy=true;try{list().forEach(function(p){p.steps.forEach(function(s){if(!has(s))return;var v=Math.min(3,level(s));
@@ -70,7 +72,7 @@ var PATHS=(function(){
     if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
     if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
   function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
-  var _mn=mtNeed;mtNeed=function(n){return n&&S&&own(n)?1:_mn.apply(this,arguments);}; // a step of your own path asks for the step before it, not for a mastery
+  var _mn=mtNeed;mtNeed=function(n){return n&&S&&(!n.open||own(n))?1:_mn.apply(this,arguments);}; // the jutsu of a clan ask for the one before them, not for a mastery
   var _nb=nodeBlock;nodeBlock=function(n){
     if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
     var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};
@@ -89,7 +91,7 @@ var PATHS=(function(){
   function shut(id,i){var s=L[id]&&L[id].steps[i];return s&&mine(L[id])?why(node(s)):s?'this isn’t your clan’s path':null;}
   function techs(n){var s=own(n);return s?[s.t].concat(s.folds.map(function(f){return f.t;})):[(n.technique_ids||[])[0]];} // who knows any part of it can show it to you
   var _pr=practise;practise=function(id){var a=trainLeft(),n=findNode(id);_pr.apply(this,arguments);var s=n&&stepOf(n);if(s&&trainLeft()<a){grow(s,3);save();render();}};
-  var _ag=ageUp;ageUp=function(){var a=S&&S.age,b=S&&S.born,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a){var c=chosen();Object.keys(S.learned).forEach(function(id){var n=findNode(id),s=n&&stepOf(n);if(s&&!(n.pf))grow(s,c.indexOf(s.path.id)>=0?2:1);});sync();}return r;};
+  var _ag=ageUp;ageUp=function(){var a=S&&S.age,b=S&&S.born,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a){var c=chosen();Object.keys(S.learned).forEach(function(id){var n=findNode(id),s=n&&stepOf(n);if(s&&!(n.pf))grow(s,s.auto?.5:c.indexOf(s.path.id)>=0?2:1);});sync();}return r;};
 
   /* ==== in a fight ==== */
   /* what a level can do on top of damage, shields and states. x: for the player. hit: changes a blow, after: when it's done */
@@ -136,14 +138,15 @@ var PATHS=(function(){
   function own4(l){return {t:'Yours',x:'Nobody does it like you do.',use:l.use,cost:l.cost,wait:l.wait,fx:l.fx,does:l.does.concat('own')};}
   function move(m,s,v){ // the same jutsu at a level
     var l=v===4?own4(s.levels[2]):s.levels[v-1],q={};for(var k in m)q[k]=m[k];q.id='t:'+s.t;q.tid=s.t;q.name=s.name;q.rank=s.rank;q.el=techEl(D.techs[s.t]);q.fx=l.fx;q.cost=l.cost!=null?l.cost:q.cost;q.cd=l.wait!=null?l.wait:q.cd;q.pa={s:s,v:v,l:l};q.fr=undefined;
+    if(s.auto){var z=AUTO.shape(m,v);q.id=m.id;q.name=m.name;q.el=m.el;q.fr=m.fr;q.fx=z.fx;q.cost=z.cost;q.cd=z.cd;}
     if(l.use){q.fr=l.use;q.cat=CAT[l.use]||(l.fx.some(function(e){return e.k==='d';})?'off':'deb');}q.sure=l.does.indexOf('sure')>=0;q.quick=l.does.indexOf('fast')>=0;return q;}
   function foeLevel(s,lv){var r='DCBAS'.indexOf(s.rank);return lv>=26+14*r?3:lv>=12+12*r?2:1;}
   function raise(f,lvl){ // the moves of a fighter: every step one button, at its level
-    var out=[],at={};f.moves.forEach(function(m){var s=BY[m.tid],F=FOLD[m.tid];if(!s&&F&&(!f.isP||playerClans(S).indexOf(F.cl)>=0&&has(F.s)))s=F.s;if(!s){out.push(m);return;}
+    var out=[],at={};f.moves.forEach(function(m){var s=BY[m.tid],F=FOLD[m.tid];if(!s&&F&&(!f.isP||playerClans(S).indexOf(F.cl)>=0&&has(F.s)))s=F.s;if(!s)s=m.tid&&!m.wntl?auto(m.tid):null;if(!s){out.push(m);return;}
       var v=Math.max(lvl(s),!f.isP&&F?F.lv:0);if(at[s.t]!=null){if(out[at[s.t]].pa.v<v)out[at[s.t]]=move(m,s,v);return;}at[s.t]=out.length;out.push(move(m,s,v));});f.moves=out;}
   function setRule(f){var b=null;f.moves.forEach(function(m){var s=m.pa&&m.pa.s;if(!s||!s.path.rule||s.i<2)return;if(!b||s.i>b.i)b=s;});f.paRule=b?b.path.rule.is:null;return b;}
   var _pf=playerFighter;playerFighter=function(){sync();var f=_pf.apply(this,arguments);raise(f,level);f.paRules=chosen().filter(function(id){return L[id]&&L[id].rule&&done(L[id])>=3;}).map(function(id){return L[id].rule.is;});return f;};
-  var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);raise(f,function(s){return foeLevel(s,f.lv);});setRule(f);f.paRules=f.paRule?[f.paRule]:[];return f;};
+  var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);var big=en&&(en.cid||en.boss||en.tier==='S');raise(f,function(s){return s.auto&&!big?1:foeLevel(s,f.lv);});setRule(f);f.paRules=f.paRule?[f.paRule]:[];return f;};
   var _ep=estPower;estPower=function(f,m){var v=_ep.apply(this,arguments);if(m&&m.pa&&m.fx.some(function(e){return e.k==='d';}))v*=1+.05*Math.min(4,m.pa.l.does.length);return v;};
   var NOW=null;
   function rules(f,k,fn){(f.paRules||[]).forEach(function(r){var q=RULES[r];if(q&&q[k])fn(q[k]);});}
@@ -189,10 +192,14 @@ var PATHS=(function(){
   function mark(b){var p=L[b.slice(3)],m=p?chosen():[];return !p?'':m.indexOf(p.id)>=0?' mine':m.length>=2?' shut':'';}
   function nums(s,v){var m=move(mkMove(s.t),s,v),k=FR.KINDS[FR.use(m)]||{};return catDesc(m)+' · '+m.cost+' chakra'+(m.cd?' · '+m.cd+(m.cd>1?' rounds of rest':' round of rest'):'');}
   function html(n){ // the levels, in the sheet of a step
-    var s=stepOf(n);if(!s)return '';var k=!!S.learned[n.id],v=k?level(s):0,p=pts(s);
+    var s=stepOf(n);if(!s)return '';var k=!!S.learned[n.id],v=k?level(s):0,p=pts(s);if(s.auto)return trDesc(n)+autoHTML(s,k,v,p);
     return '<div class="sh-sub">'+(own(n)?'Step '+(s.i+1)+' of 5 · '+esc(s.path.title):'Levels')+'</div>'+(own(n)?'<p class="pa-x">'+esc(s.x)+'</p>':'')+'<div class="pa-l">'+s.levels.map(function(l,i){var on=i<v,cur=i===v&&k;
       return '<div class="'+(on?'on':'')+(i+1===Math.min(v,3)?' at':'')+'"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b><span>'+esc(l.x)+'</span>'+chips(l)+'<small>'+nums(s,i+1)+'</small>'+(cur?'<div class="tbar"><i style="width:'+Math.round((p-NEED[i-1])/(NEED[i]-NEED[i-1])*100)+'%"></i></div><small>Use it in fights and practise it: '+Math.floor(p)+' of '+NEED[i]+'</small>':'')+'</div>';}).join('')+
       (v===4?'<div class="on at"><b><i>✦</i>Yours</b><span>Nobody does it like you do.</span>'+chips({does:['own']})+'</div>':canOwn(s)?'<button type="button" class="stbtn pri" data-a="paown" data-g="'+esc(n.id)+'">Make it yours</button><small>Without a clan you can master one single jutsu completely. Once '+chip('own')+'.</small>':'')+'</div>';}
+  function autoHTML(s,k,v,p){ // a jutsu without a path: short, and folded away until you know it
+    var h='<div class="pa-l">'+s.levels.map(function(l,i){return '<div class="'+(i<v?'on':'')+(i+1===v?' at':'')+'"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b>'+(l.x?'<span>'+esc(l.x)+'</span>':'')+chips(l)+'<small>'+nums(s,i+1)+'</small>'+
+      (k&&i===v?'<div class="tbar"><i style="width:'+Math.round((p-NEED[i-1])/(NEED[i]-NEED[i-1])*100)+'%"></i></div><small>Use it in fights and practise it: '+Math.floor(p)+' of '+NEED[i]+'</small>':'')+'</div>';}).join('')+'</div>';
+    return k?'<div class="sh-sub">Level '+v+' of 3</div>'+h:'<details class="pa-d"><summary>Three levels: what it can become</summary>'+h+'</details>';}
   function choice(p){var c=canChoose(p),m=chosen(),got=c==='yours';return got?'<small>'+(m.indexOf(p.id)?'Your second path':'Your path')+' · '+done(p)+' of 5 steps</small>':c?'<small>'+esc(c)+'.</small>':'<button type="button" class="stbtn pri" data-a="pago" data-g="'+esc(p.id)+'">Choose this path</button>';}
   function bar(){ // one line above the tree: where you are, and whether there's something to choose
     var p=TR.branch&&TR.branch.indexOf(PRE)===0&&L[TR.branch.slice(3)],b=function(a,g,t,k){return '<button type="button" class="stbtn sm'+(k||'')+'" data-a="'+a+'" data-g="'+esc(g)+'">'+esc(t)+'</button>';};
@@ -209,6 +216,6 @@ var PATHS=(function(){
     if(a==='pago'){if(choose(g)){TR.sel=null;TR.branch=PRE+g;TR.fresh=true;toast('Your path: '+L[g].title);save();render();}return;}
     if(a==='paown'){var n=findNode(g),s=n&&stepOf(n);if(s&&canOwn(s)){st().own=s.t;log('✦ '+n.name+' is yours now. Nobody does it like you do.','good');save();render();}return;}
     return _ta.apply(this,arguments);};
-  return {merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
+  return {auto:function(a){AUTO=a;},merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
     does:function(k,d){DOES[k]=d;},rule:function(k,d){RULES[k]=d;}};
 })();

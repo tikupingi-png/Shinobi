@@ -64,7 +64,7 @@ function use(s,v,who,pre){c.__q=[s,v,who,pre];return ev(`(function(q){var c=__fc
  let auto=0,used=0;for(let i=0;i<40;i++){const r=ev(`(function(){var c=newCombat({kind:'duel',rank:'A',title:'t',enemy:genEnemy('A'),spar:true,onEnd:function(){}});autoResolve(c);return [c.over,Object.keys(c.paSeen||{}).length,c.log.join(' ')]})()`);if(r[0])auto++;if(r[1])used++;ok(!DEAF.test(r[2].replace(/<[^>]*>/g,'')),'a fight by itself: broken words');}ok(auto===40&&used>20,'fights by themselves: '+auto+' ended, '+used+' with steps');}
 
 /* 5. people who are known for it fight at their level */
-{life('clanless',30);const f=id=>{c.__i=id;return ev('enemyFighter({name:CHAR[__i].name,lv:70,techs:(TC_KNOW[__i]||[]).concat((CHAR[__i].signature_technique_ids||[])),stats:genEnemy("A").stats})');};const x=f('char_shikaku_nara'),m=x.moves.filter(q=>q.pa);ok(m.length>=2&&m.every(q=>q.pa.v>=2),'Shikaku has no levels: '+m.map(q=>q.name+q.pa.v));ok((x.paRules||[]).length===1,'Shikaku has no way of fighting');
+{life('clanless',30);const f=id=>{c.__i=id;return ev('enemyFighter({name:CHAR[__i].name,lv:70,techs:(TC_KNOW[__i]||[]).concat((CHAR[__i].signature_technique_ids||[])),stats:genEnemy("A").stats})');};const x=f('char_shikaku_nara'),m=x.moves.filter(q=>q.pa&&!q.pa.s.auto);ok(m.length>=2&&m.every(q=>q.pa.v>=2),'Shikaku has no levels: '+m.map(q=>q.name+q.pa.v));ok((x.paRules||[]).length===1,'Shikaku has no way of fighting');
  const low=ev('enemyFighter({name:"Kid",lv:8,techs:["tq_nara_shadow_imitation"],stats:genEnemy("D").stats})').moves.find(q=>q.pa);ok(low&&low.pa.v===1,'a kid at level '+(low&&low.pa.v));
  ok(ev('tcKnows("char_shikaku_nara")').every(t=>P.FOLD[t]===undefined||true),'');}
 

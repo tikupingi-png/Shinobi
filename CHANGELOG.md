@@ -1,3 +1,10 @@
+## v0.5.228 — Three levels for every jutsu, and no more mastery locks
+- 🌀 Every jutsu of every clan, and of characters without one, now has three levels. Tap a jutsu to see them. Level 2 costs less chakra or needs less rest, level 3 can do something it couldn't before.
+- 🔓 The jutsu of your clan no longer ask for mastery 2 or higher. You only need the jutsu before them. Levels never lock anything.
+- 📈 Levels grow when you use a jutsu in fights, when you practise it, and slowly with the years.
+- 👹 Bosses, S-rank enemies and known characters have these levels too. Ordinary enemies stay as they were.
+- 🏷️ A character called “Kaede Namikaze” of the Namikaze clan is no longer shown as “Kaede Namikaze Namikaze”.
+
 ## v0.5.227 — Five people, five stories
 - 🏮 Naruto: The Boy Who Counts Lanterns (Konoha, 67–75).
 - 🌙 Gaara: Ten Steps from Gaara (Suna, 69–79).

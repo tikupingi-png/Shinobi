@@ -1094,6 +1094,7 @@ header{gap:8px}
 .su-k.m0 .su-p img,.su-k.m0 .su-p i,.su-k.m1 .su-p img,.su-k.m1 .su-p i{border-color:#c8463c}.su-k.m2 .su-p img,.su-k.m2 .su-p i{border-color:#c98f3a}.su-k.m4 .su-p img,.su-k.m4 .su-p i{border-color:#7fae5a}.su-k.m5 .su-p img,.su-k.m6 .su-p img,.su-k.m5 .su-p i,.su-k.m6 .su-p i{border-color:#3aa35a}
 .su-d{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 12px}.su-d span{padding:4px 9px;font-size:12.5px;border:1px solid var(--gold);border-radius:8px;color:var(--text)}
 .su-b div{margin:3px 0;font-size:13.5px;line-height:1.4}.su-b small{color:var(--muted)}
+.pa-d{margin:8px 0}.pa-d summary{padding:9px 0;font-size:13.5px;color:var(--gold,#f0c45a);cursor:pointer}
 
 /* ===== v0.5.90 theme (Tiku's mockup): Japanese ink-brush dark mode — charcoal, deep red, gold ===== */
 :root{--bg:#121013;--surface:#18151a;--card:#1e1a1f;--accent:#c8202c;--gold:#d4a94e;--gold2:#8a6a2c;--border:#3a2f28;--text:#f2ebe0;--muted:#a39a8e;
@@ -2436,7 +2437,7 @@ function baseState(name,clan,village){
 }
 function newLife(o){
   var c = CLAN[o.clan], fam=c.fam||{};
-  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(-56,o.by);
+  S = baseState(o.name,o.clan,o.village); fixName(); if(o.by!=null)S.by=Math.max(-56,o.by);
   if(o.generation)S.generation=o.generation;
   if(S.by<0)S.ws={on:1}; S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
   var both = o.clan!=='clanless' && R()<(fam.p_both!=null?fam.p_both:0.6);
@@ -2462,6 +2463,7 @@ function newLife(o){
   if(window.WLEDGER)window.WLEDGER.ensure(S);
   save(); render();
 }
+function fixName(){var n=surname(),e=' '+n;if(n&&S.name.length>e.length&&S.name.slice(-e.length).toLowerCase()===e.toLowerCase())S.name=S.name.slice(0,-e.length);} // “Kaede Namikaze” of the Namikaze is Kaede
 function surname(){return S.clan==='clanless'?'':CLAN[S.clan].name;}
 function makeFamily(){
   var sn = surname();
@@ -8527,7 +8529,7 @@ function faceEmo(v,o){ // relationship / mood number to an emotion
 var FACE_EMO_LABEL={happy:'😊 happy',sad:'😢 sad',angry:'😠 angry',neutral:'😐 calm',dead:'🕯️ passed'};
 
 /* ---------- QoL update (v0.3.0): save slots + export/import, life timeline, age to next event, battle log replay, family tree view, People search ---------- */
-var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.227';
+var QOL={skip:false,pq:'',slots:5}, QOL_VER='0.5.228';
 /* ----- save slots: slot 1 keeps the old key so existing saves load unchanged ----- */
 var SLOT_KEY='shindaiSlot';
 function slotKey(n){return n<=1?'shinobiLifeSave_v2':'shinobiLifeSave_v2_s'+n;}
@@ -49476,10 +49478,12 @@ var PATHS=(function(){
   function clanOf(p){return p.clan;}
   function mine(p){return !!S&&playerClans(S).indexOf(p.clan)>=0;}
   function list(){return Object.keys(L).map(function(k){return L[k];}).filter(mine);}
-  function stepOf(n){var t=n&&(n.technique_ids||[])[0];return t&&BY[t]||null;}
+  var AUTO=null; // alllevels.js: the levels of every jutsu that isn't a step of a path
+  function auto(t){return AUTO&&AUTO.step(t)||null;}
+  function stepOf(n){var t=n&&(n.technique_ids||[])[0];if(!t||n.type==='passive')return null;if(!BY[t]&&FOLD[t]&&S&&mine(FOLD[t].s.path))return null;return BY[t]||!n.pf&&!n.md&&!n.bj&&!n.sw&&auto(t)||null;}
   function own(n){var s=stepOf(n);return s&&mine(s.path)&&n.id===s.node?s:null;}      // the node is a step of a path that is yours
-  function node(s){return findNode(s.node);}
-  function has(s){return !!(S&&S.learned[s.node]);}
+  function node(s){return s.auto?nodeForTech(s.t):findNode(s.node);}
+  function has(s){var n;return !!(S&&(s.auto?(n=node(s))&&S.learned[n.id]:S.learned[s.node]));}
   function short(s){var n=node(s)||{name:s.name};return n.name.replace(/^[A-Z][a-z]+ Release: /,'').replace(/ Technique$/,'').replace(/^(Eight Gates|Gate of Wonder|Sharingan): /,'');}
 
   /* ---- setting up ---- */
@@ -49512,8 +49516,8 @@ var PATHS=(function(){
   function known(s){return has(s)||tcKnown(s.t);}
   function grow(s,x){ // practice, fights and years
     var q=st(),a=level(s),b;if(a>=3)return;if(S.clan==='clanless')x*=1.5;q.p[s.t]=Math.min(NEED[2],Math.round((pts(s)+x)*10)/10);b=level(s);if(b>a)rise(s,b);}
-  function rise(s,v){sync();var l=s.levels[v-1],n=node(s)||{name:s.name};log('🌀 '+n.name+', level '+v+': '+l.t+'. '+l.x,'good');
-    if(E.manual()&&s.rank!=='D'&&!HEADLESS)queueModal({title:short(s)+': '+l.t,tag:'Level '+v+' of 3',html:'<p>'+esc(l.x)+'</p>'+chips(l),choices:[{text:'Go on'}]});}
+  function rise(s,v){sync();var l=s.levels[v-1],n=node(s)||{name:s.name};if(!s.auto||s.rank!=='D')log('🌀 '+n.name+', level '+v+': '+l.t+'. '+l.x,'good');
+    if(!s.auto&&E.manual()&&s.rank!=='D'&&!HEADLESS)queueModal({title:short(s)+': '+l.t,tag:'Level '+v+' of 3',html:'<p>'+esc(l.x)+'</p>'+chips(l),choices:[{text:'Go on'}]});}
   var busy=false;
   function sync(){ // what belongs to a step comes with it
     if(busy||!S||!S.learned)return;busy=true;try{list().forEach(function(p){p.steps.forEach(function(s){if(!has(s))return;var v=Math.min(3,level(s));
@@ -49535,7 +49539,7 @@ var PATHS=(function(){
     if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
     if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
   function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
-  var _mn=mtNeed;mtNeed=function(n){return n&&S&&own(n)?1:_mn.apply(this,arguments);}; // a step of your own path asks for the step before it, not for a mastery
+  var _mn=mtNeed;mtNeed=function(n){return n&&S&&(!n.open||own(n))?1:_mn.apply(this,arguments);}; // the jutsu of a clan ask for the one before them, not for a mastery
   var _nb=nodeBlock;nodeBlock=function(n){
     if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
     var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};
@@ -49554,7 +49558,7 @@ var PATHS=(function(){
   function shut(id,i){var s=L[id]&&L[id].steps[i];return s&&mine(L[id])?why(node(s)):s?'this isn’t your clan’s path':null;}
   function techs(n){var s=own(n);return s?[s.t].concat(s.folds.map(function(f){return f.t;})):[(n.technique_ids||[])[0]];} // who knows any part of it can show it to you
   var _pr=practise;practise=function(id){var a=trainLeft(),n=findNode(id);_pr.apply(this,arguments);var s=n&&stepOf(n);if(s&&trainLeft()<a){grow(s,3);save();render();}};
-  var _ag=ageUp;ageUp=function(){var a=S&&S.age,b=S&&S.born,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a){var c=chosen();Object.keys(S.learned).forEach(function(id){var n=findNode(id),s=n&&stepOf(n);if(s&&!(n.pf))grow(s,c.indexOf(s.path.id)>=0?2:1);});sync();}return r;};
+  var _ag=ageUp;ageUp=function(){var a=S&&S.age,b=S&&S.born,r=_ag.apply(this,arguments);if(S&&S.alive&&S.age!==a){var c=chosen();Object.keys(S.learned).forEach(function(id){var n=findNode(id),s=n&&stepOf(n);if(s&&!(n.pf))grow(s,s.auto?.5:c.indexOf(s.path.id)>=0?2:1);});sync();}return r;};
 
   /* ==== in a fight ==== */
   /* what a level can do on top of damage, shields and states. x: for the player. hit: changes a blow, after: when it's done */
@@ -49601,14 +49605,15 @@ var PATHS=(function(){
   function own4(l){return {t:'Yours',x:'Nobody does it like you do.',use:l.use,cost:l.cost,wait:l.wait,fx:l.fx,does:l.does.concat('own')};}
   function move(m,s,v){ // the same jutsu at a level
     var l=v===4?own4(s.levels[2]):s.levels[v-1],q={};for(var k in m)q[k]=m[k];q.id='t:'+s.t;q.tid=s.t;q.name=s.name;q.rank=s.rank;q.el=techEl(D.techs[s.t]);q.fx=l.fx;q.cost=l.cost!=null?l.cost:q.cost;q.cd=l.wait!=null?l.wait:q.cd;q.pa={s:s,v:v,l:l};q.fr=undefined;
+    if(s.auto){var z=AUTO.shape(m,v);q.id=m.id;q.name=m.name;q.el=m.el;q.fr=m.fr;q.fx=z.fx;q.cost=z.cost;q.cd=z.cd;}
     if(l.use){q.fr=l.use;q.cat=CAT[l.use]||(l.fx.some(function(e){return e.k==='d';})?'off':'deb');}q.sure=l.does.indexOf('sure')>=0;q.quick=l.does.indexOf('fast')>=0;return q;}
   function foeLevel(s,lv){var r='DCBAS'.indexOf(s.rank);return lv>=26+14*r?3:lv>=12+12*r?2:1;}
   function raise(f,lvl){ // the moves of a fighter: every step one button, at its level
-    var out=[],at={};f.moves.forEach(function(m){var s=BY[m.tid],F=FOLD[m.tid];if(!s&&F&&(!f.isP||playerClans(S).indexOf(F.cl)>=0&&has(F.s)))s=F.s;if(!s){out.push(m);return;}
+    var out=[],at={};f.moves.forEach(function(m){var s=BY[m.tid],F=FOLD[m.tid];if(!s&&F&&(!f.isP||playerClans(S).indexOf(F.cl)>=0&&has(F.s)))s=F.s;if(!s)s=m.tid&&!m.wntl?auto(m.tid):null;if(!s){out.push(m);return;}
       var v=Math.max(lvl(s),!f.isP&&F?F.lv:0);if(at[s.t]!=null){if(out[at[s.t]].pa.v<v)out[at[s.t]]=move(m,s,v);return;}at[s.t]=out.length;out.push(move(m,s,v));});f.moves=out;}
   function setRule(f){var b=null;f.moves.forEach(function(m){var s=m.pa&&m.pa.s;if(!s||!s.path.rule||s.i<2)return;if(!b||s.i>b.i)b=s;});f.paRule=b?b.path.rule.is:null;return b;}
   var _pf=playerFighter;playerFighter=function(){sync();var f=_pf.apply(this,arguments);raise(f,level);f.paRules=chosen().filter(function(id){return L[id]&&L[id].rule&&done(L[id])>=3;}).map(function(id){return L[id].rule.is;});return f;};
-  var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);raise(f,function(s){return foeLevel(s,f.lv);});setRule(f);f.paRules=f.paRule?[f.paRule]:[];return f;};
+  var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);var big=en&&(en.cid||en.boss||en.tier==='S');raise(f,function(s){return s.auto&&!big?1:foeLevel(s,f.lv);});setRule(f);f.paRules=f.paRule?[f.paRule]:[];return f;};
   var _ep=estPower;estPower=function(f,m){var v=_ep.apply(this,arguments);if(m&&m.pa&&m.fx.some(function(e){return e.k==='d';}))v*=1+.05*Math.min(4,m.pa.l.does.length);return v;};
   var NOW=null;
   function rules(f,k,fn){(f.paRules||[]).forEach(function(r){var q=RULES[r];if(q&&q[k])fn(q[k]);});}
@@ -49654,10 +49659,14 @@ var PATHS=(function(){
   function mark(b){var p=L[b.slice(3)],m=p?chosen():[];return !p?'':m.indexOf(p.id)>=0?' mine':m.length>=2?' shut':'';}
   function nums(s,v){var m=move(mkMove(s.t),s,v),k=FR.KINDS[FR.use(m)]||{};return catDesc(m)+' · '+m.cost+' chakra'+(m.cd?' · '+m.cd+(m.cd>1?' rounds of rest':' round of rest'):'');}
   function html(n){ // the levels, in the sheet of a step
-    var s=stepOf(n);if(!s)return '';var k=!!S.learned[n.id],v=k?level(s):0,p=pts(s);
+    var s=stepOf(n);if(!s)return '';var k=!!S.learned[n.id],v=k?level(s):0,p=pts(s);if(s.auto)return trDesc(n)+autoHTML(s,k,v,p);
     return '<div class="sh-sub">'+(own(n)?'Step '+(s.i+1)+' of 5 · '+esc(s.path.title):'Levels')+'</div>'+(own(n)?'<p class="pa-x">'+esc(s.x)+'</p>':'')+'<div class="pa-l">'+s.levels.map(function(l,i){var on=i<v,cur=i===v&&k;
       return '<div class="'+(on?'on':'')+(i+1===Math.min(v,3)?' at':'')+'"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b><span>'+esc(l.x)+'</span>'+chips(l)+'<small>'+nums(s,i+1)+'</small>'+(cur?'<div class="tbar"><i style="width:'+Math.round((p-NEED[i-1])/(NEED[i]-NEED[i-1])*100)+'%"></i></div><small>Use it in fights and practise it: '+Math.floor(p)+' of '+NEED[i]+'</small>':'')+'</div>';}).join('')+
       (v===4?'<div class="on at"><b><i>✦</i>Yours</b><span>Nobody does it like you do.</span>'+chips({does:['own']})+'</div>':canOwn(s)?'<button type="button" class="stbtn pri" data-a="paown" data-g="'+esc(n.id)+'">Make it yours</button><small>Without a clan you can master one single jutsu completely. Once '+chip('own')+'.</small>':'')+'</div>';}
+  function autoHTML(s,k,v,p){ // a jutsu without a path: short, and folded away until you know it
+    var h='<div class="pa-l">'+s.levels.map(function(l,i){return '<div class="'+(i<v?'on':'')+(i+1===v?' at':'')+'"><b><i>'+(i+1)+'</i>'+esc(l.t)+'</b>'+(l.x?'<span>'+esc(l.x)+'</span>':'')+chips(l)+'<small>'+nums(s,i+1)+'</small>'+
+      (k&&i===v?'<div class="tbar"><i style="width:'+Math.round((p-NEED[i-1])/(NEED[i]-NEED[i-1])*100)+'%"></i></div><small>Use it in fights and practise it: '+Math.floor(p)+' of '+NEED[i]+'</small>':'')+'</div>';}).join('')+'</div>';
+    return k?'<div class="sh-sub">Level '+v+' of 3</div>'+h:'<details class="pa-d"><summary>Three levels: what it can become</summary>'+h+'</details>';}
   function choice(p){var c=canChoose(p),m=chosen(),got=c==='yours';return got?'<small>'+(m.indexOf(p.id)?'Your second path':'Your path')+' · '+done(p)+' of 5 steps</small>':c?'<small>'+esc(c)+'.</small>':'<button type="button" class="stbtn pri" data-a="pago" data-g="'+esc(p.id)+'">Choose this path</button>';}
   function bar(){ // one line above the tree: where you are, and whether there's something to choose
     var p=TR.branch&&TR.branch.indexOf(PRE)===0&&L[TR.branch.slice(3)],b=function(a,g,t,k){return '<button type="button" class="stbtn sm'+(k||'')+'" data-a="'+a+'" data-g="'+esc(g)+'">'+esc(t)+'</button>';};
@@ -49674,7 +49683,7 @@ var PATHS=(function(){
     if(a==='pago'){if(choose(g)){TR.sel=null;TR.branch=PRE+g;TR.fresh=true;toast('Your path: '+L[g].title);save();render();}return;}
     if(a==='paown'){var n=findNode(g),s=n&&stepOf(n);if(s&&canOwn(s)){st().own=s.t;log('✦ '+n.name+' is yours now. Nobody does it like you do.','good');save();render();}return;}
     return _ta.apply(this,arguments);};
-  return {merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
+  return {auto:function(a){AUTO=a;},merge:merge,add:add,list:list,all:L,step:stepOf,own:own,has:has,level:level,points:pts,grow:grow,sync:sync,chosen:chosen,canChoose:canChoose,choose:choose,why:why,shut:shut,techs:techs,foeLevel:foeLevel,row:row,html:html,bar:bar,pips:pips,mark:mark,PRE:PRE,short:short,NEED:NEED,DOES:DOES,RULES:RULES,chip:chip,FOLD:FOLD,BY:BY,
     does:function(k,d){DOES[k]=d;},rule:function(k,d){RULES[k]=d;}};
 })();
 
@@ -51282,6 +51291,60 @@ Three cushions, two elders. The third has gone fishing. “Without Uncle Hachiro
   teach(['shikaku_nara'],'nara_shadow_neck_bind');teach(['shikaku_nara'],'nara_strategic_mind');teach(['shikaku_nara'],'nara_forest_recovery');teach(['fugaku_uchiha','shisui_uchiha'],'uchiha_binding_gaze');teach(['madara_uchiha'],'uchiha_return');teach(['izuna_uchiha','fugaku_uchiha','kagami_uchiha'],'uchiha_gunbai_guard');
 })();
 
+/* ---------- alllevels.js: every jutsu has three levels ----------
+   The steps of a path have levels somebody wrote by hand (paths-data.js). Everything else, in every clan and for everybody, gets them from here:
+   level 2: you do it cleaner (cheaper, or a round less of rest), level 3: it can do something it couldn't before. Levels never lock anything.
+   They grow the same way: fights, practice and years. PATHS.auto asks this module for a jutsu it has no step for. */
+(function(){
+'use strict';
+var OFF=/^(mangekyo|dojutsu)$/,K=[1,1.12,1.25],PATH={id:'all',clan:'',title:'Levels',icon:'',rule:null,steps:[]},C={};
+/* second level: the same thing with less effort */
+var TWO={
+ attack:[['Without the extra step','You used to need a run-up. Now you don’t.'],['Half the breath','You’ve stopped shouting the name first. It saves more breath than you’d think.'],['It sits','Your hands know it now. Your head can look at something else.']],
+ bind:[['One loop less','You used to tie three knots. One is enough, if it’s the right one.'],['Quieter hands','They only notice it when they want to leave.']],
+ wall:[['It stands at once','No wobbling, no second try. It’s just there.'],['Thinner, and stronger','You used to make it thick because you were afraid. That was a waste.']],
+ heal:[['Warm hands','It used to sting. Now people stop flinching when you reach out.'],['Fewer words','You don’t have to count aloud any more.']],
+ move:[['Lighter feet','You leave no print where you started.'],['Before you think','Your feet have understood it. They don’t ask any more.']],
+ boost:[['A shorter breath','One breath in, and it’s there.'],['No trembling after','Your knees used to pay for it. They’ve stopped complaining.']],
+ sense:[['Less noise','You’ve learned what you don’t have to listen to.'],['With your eyes open','You don’t have to stand still for it any more.']],
+ illusion:[['Fewer colours','A good dream needs only one thing that’s right.'],['A door they open themselves','You’ve stopped pushing. You only leave it ajar.']]};
+/* third level: what it can do that it couldn't before. Blows go by what they're made of */
+var NAT={
+ fire:['burst','It finds the embers','Whoever’s already burning burns twice.'],
+ water:['snuff','It washes everything off','What they’d put round themselves lies on the ground, wet.'],
+ wind:['through','Under the guard','There’s always a gap. Wind doesn’t have to look for it.'],
+ earth:['bare','No way to step aside','Whoever’s stuck gets the whole mountain.'],
+ lightning:['fast','Before the last seal','Their fingers let go before they know why.'],
+ taijutsu:['mark','And then the other hand','The first one is only there so that the second one lands.'],
+ genjutsu:['snuff','They let go of it themselves','You didn’t take anything away from them. They only think so.'],
+ plain:['sure','There’s no wrong side','They’ve moved. It has moved, too.']};
+var THREE={
+ bind:['sure','Nowhere to jump','It was already there when they started to run.'],
+ wall:['riposte:2','A wall with an opinion','Whoever hits it gets one back.'],
+ heal:['cleanse','Down to the bottom','It doesn’t only close the wound. It takes out what was in it.'],
+ move:['mark','You’re already behind them','They turn round. That’s the mistake.'],
+ boost:['calm:10','It gives something back','You come out of it with more than you went in with.'],
+ sense:['read:2','You know the next one','It’s as if they’d told you beforehand.'],
+ illusion:['snuff','They forget what they had','Shield, courage, plan: all still there. They can’t find it.']};
+
+function step(t){
+  var T=D.techs[t],m;if(C[t]!==undefined&&C[t].T===T)return C[t].s;
+  m=T&&!OFF.test(T.t)&&!T.wnl&&!/^tq_wn/.test(t)&&'DCBAS'.indexOf(T.r)>=0?mkMove(t):null;var s=null;
+  if(m&&m.fx.some(function(e){return 'dshbxt'.indexOf(e.k)>=0;})){
+    var u=FR.use(m),two=TWO[u]||TWO.attack,h=EPISODE.hash(t),A=two[h%two.length],B=THREE[u]||NAT[T.na]||NAT[T.t]||NAT.plain,rest=m.cd>1;
+    s={path:PATH,auto:1,i:0,t:t,node:'',name:T.n,rank:T.r,x:'',folds:[],levels:[
+      {t:'As you learned it',x:'',fx:m.fx,does:[]},
+      {t:A[0],x:A[1],fx:m.fx,does:[],less:rest?'rest':'cost'},
+      {t:B[1],x:B[2],fx:m.fx,does:[B[0]],less:rest?'rest':'cost'}]};}
+  C[t]={T:T,s:s};return s;}
+/* the same move at a level: every number grows a little */
+function shape(m,v){
+  var k=K[v-1],q={};q.fx=m.fx.map(function(e){var y={},i;for(i in e)y[i]=e[i];
+    if(e.k==='d')y.p=Math.round(e.p*k);else if(e.k==='t'){if(e.c!=null&&e.c<.95)y.c=Math.min(.95,e.c+(v-1)*.05);}else if(typeof e.v==='number'&&'shbx'.indexOf(e.k)>=0)y.v=Math.round(e.v*k*10)/10;return y;});
+  q.cost=m.cost;q.cd=m.cd;if(v>1){if(m.cd>1)q.cd=m.cd-1;else q.cost=Math.round(m.cost*.85);}return q;}
+PATHS.auto({step:step,shape:shape});
+})();
+
 /* ---------- Your own jutsu (invent.js) ----------
    Nobody buys an invention. You choose what it's made of, what it looks like, what it's for and how far it should go; then it takes years.
    Every year you may work on it once, and that is a small scene (engine kind `invention`, stages idea, trial, flaw, proof): it moves on (work:2), or it goes wrong (slip:1).
@@ -52402,7 +52465,7 @@ function render(){
   if(HEADLESS||!S)return;
   var c=CLAN[S.clan], V=VILLAGES[S.village]||{};
   $('crest').textContent=c.jp?c.jp.charAt(0):(V.e||'忍');
-  $('hname').textContent=S.name+(surname()?' '+surname():'');
+  fixName();$('hname').textContent=S.name+(surname()?' '+surname():'');
   $('hsub').textContent=rankTitle()+' · Lv '+S.level+' · '+(V.e||'')+' '+(V.n||'');
   $('hage').textContent=(S.alive?'Age ':'† ')+S.age; if($('yearbar'))$('yearbar').textContent='📅 Year '+curYear()+' · '+eraName(curYear());
    $('hryo').textContent=fmt(S.ryo)+' ryō · 📜'+S.actions+' · 🏋'+trainLeft()+' · 💬'+relLeft();

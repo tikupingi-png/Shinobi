@@ -208,7 +208,7 @@ function baseState(name,clan,village){
 }
 function newLife(o){
   var c = CLAN[o.clan], fam=c.fam||{};
-  S = baseState(o.name,o.clan,o.village); if(o.by!=null)S.by=Math.max(-56,o.by);
+  S = baseState(o.name,o.clan,o.village); fixName(); if(o.by!=null)S.by=Math.max(-56,o.by);
   if(o.generation)S.generation=o.generation;
   if(S.by<0)S.ws={on:1}; S.sex=o.sex==='f'?'f':o.sex==='m'?'m':(R()<0.5?'f':'m');
   var both = o.clan!=='clanless' && R()<(fam.p_both!=null?fam.p_both:0.6);
@@ -234,6 +234,7 @@ function newLife(o){
   if(window.WLEDGER)window.WLEDGER.ensure(S);
   save(); render();
 }
+function fixName(){var n=surname(),e=' '+n;if(n&&S.name.length>e.length&&S.name.slice(-e.length).toLowerCase()===e.toLowerCase())S.name=S.name.slice(0,-e.length);} // “Kaede Namikaze” of the Namikaze is Kaede
 function surname(){return S.clan==='clanless'?'':CLAN[S.clan].name;}
 function makeFamily(){
   var sn = surname();
@@ -1094,6 +1095,7 @@ function afterModalChoice(){
 /*__LEARNWAYS__*/
 /*__LEARNWAYS-SCENES__*/
 /*__PATHS-DATA__*/
+/*__ALLLEVELS__*/
 /*__INVENT__*/
 /*__INVENT-SCENES__*/
 /*__WARROAD__*/
@@ -1108,7 +1110,7 @@ function render(){
   if(HEADLESS||!S)return;
   var c=CLAN[S.clan], V=VILLAGES[S.village]||{};
   $('crest').textContent=c.jp?c.jp.charAt(0):(V.e||'忍');
-  $('hname').textContent=S.name+(surname()?' '+surname():'');
+  fixName();$('hname').textContent=S.name+(surname()?' '+surname():'');
   $('hsub').textContent=rankTitle()+' · Lv '+S.level+' · '+(V.e||'')+' '+(V.n||'');
   $('hage').textContent=(S.alive?'Age ':'† ')+S.age; if($('yearbar'))$('yearbar').textContent='📅 Year '+curYear()+' · '+eraName(curYear());
    $('hryo').textContent=fmt(S.ryo)+' ryō · 📜'+S.actions+' · 🏋'+trainLeft()+' · 💬'+relLeft();
