@@ -79,7 +79,10 @@ console.log('part 4: copy OK, spy OK, trade OK, deathbed OK');
 G.newLife({name:'J',clan:'clan_hatake',village:'village_konoha',sex:'f',by:40});S=G.state();S.age=30;S.level=40;S.rank='jonin';S.learned.st_hatake_lightning_edge=1;
 {let tries=0;while(!TC.st.list().length&&tries++<60){S.tc.sty=null;TC.st.offer();}if(!TC.st.list().length)fail('no student ever asked');
  S.tp=9;TC.st.train(0);TC.st.list()[0].lv=20;const tl=TC.st.teachable(0);if(!tl.length)fail('nothing teachable to student lv '+TC.st.list()[0].lv);TC.st.teach(0,tl[0].id);if(!TC.st.list()[0].js.length)fail('teach failed');
- if(!/Your students/.test(TC.st.html()))fail('students card');for(let y=0;y<15;y++)G.ageUp();if(!(S.tc.grad||[]).length&&S.alive)fail('student never graduated');}
+ if(!/Your students/.test(TC.st.html()))fail('students card');
+ // who asks is luck, and some of them die in the story or are only seven: whoever is old or good enough must graduate; ours isn't from the story
+ const own=TC.st.list()[0];own.cid=null;own.age=10;own.lv=20;let left=0;for(let y=0;y<15&&S.alive;y++){G.ageUp();(S.tc.st||[]).forEach(x=>{if(x.age>=24||x.lv>=40)left++;});}
+ if(left)fail('a student of 24 or level 40 did not graduate');if(!(S.tc.grad||[]).length&&S.alive&&(S.tc.st||[]).indexOf(own)>=0)fail('student never graduated');}
 console.log('part 5: students OK ('+(S.tc.grad||[]).length+' graduated)');
 // 50 random lives: asks happen without crashing
 let learned=0;const ids=D.chars.map(c=>c.id);

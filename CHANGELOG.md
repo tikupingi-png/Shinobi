@@ -1,3 +1,10 @@
+## v0.5.222 — Somebody has to show you
+- 🎓 Strong jutsu (B and up, and the secrets of a clan) come from somebody or somewhere: people you know, your family, your sensei, the elders, a scroll, the library, a hunt, or long nights on your own.
+- 🔎 Every strong jutsu shows where you can get it, and what's still missing: "Bond 30 first", "The elders say no before you're 16".
+- 👥 "Teachers" at the top of the tree shows everybody who would teach you something right now.
+- 🎭 138 new scenes. Kakashi, Guy, Kushina, Tobirama, Itachi and many others teach in their own way.
+- 🌱 D and C jutsu are still learned directly in the tree.
+
 ## v0.5.221 — Bosses that fight back
 - 👑 Kage, bosses, S-rank opponents and anybody of a higher rank than you are tougher: more staying power where they had too little, harder hits, more feints.
 - 👁️ They remember your last move. Do the same thing twice, and they may have the answer ready.
