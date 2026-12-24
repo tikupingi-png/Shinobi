@@ -65,7 +65,7 @@ function aoAwaken(r){var why='In the chaos of the all-out battle,';
 var AO_NOKG=/mangekyo|eternal|rinnegan|tenseigan|ketsuryugan|rinne/;
 function aoClanKG(){var c=CLAN[S.clan];if(!c||S.clan==='clanless')return [];return (c.awakening||[]).map(function(a){return a.kg_id;}).filter(function(id,i,L){return id&&L.indexOf(id)===i&&D.kgs[id]&&!hasKG(id)&&!AO_NOKG.test(id)&&!(KG_REQ[id]&&!KG_REQ[id]())&&!(id==='kg_sharingan'&&S.age<8);});}
 function aoClanPush(){var full=mtGet('clan').lv>=5;if(!full)mtAdd('clan',60,'all-out battle');var got=null;
-  try{var c=CLAN[S.clan];(c.nodes||[]).some(function(n){if(n.type==='passive'||S.learned[n.id]||mtTrack(n)!=='clan')return false;if(!nodeVisible(n)||nodeBlock(n))return false;if(learn(n.id)){got=n;return true;}return false;});}catch(e){if(window.SL_DEBUG)throw e;}
+  try{var c=CLAN[S.clan];(c.nodes||[]).some(function(n){if(n.type==='passive'||S.learned[n.id]||mtTrack(n)!=='clan')return false;if(!nodeVisible(n)||LW.rule(n))return false;if(LW.raw(n.id)){got=n;return true;}return false;});}catch(e){if(window.SL_DEBUG)throw e;}
   if(full&&!got)return null;return 'Your clan blood stirs: '+(full?'':'🩸 Clan & Bloodline mastery +60')+(got?(full?'':' · ')+'learned '+got.name+' in the battle':'');}
 /* tmResolve does not keep the teams; keep them for the report */
 var _aoRes=tmResolve;tmResolve=function(us,them){var r=_aoRes.apply(this,arguments);r.us=us;r.them=them;return r;};

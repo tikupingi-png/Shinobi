@@ -126,6 +126,7 @@ The grass is softer than it looks. Not by much.
 | `cause.child` `victim.ours` `culprit.third` `proof.1` `quarrelled` `quarrelled.war` | what it's about, whose victim (`ours` `theirs`), who really did it (`us` `them` `third`), pieces of proof, a quarrel that ended in the last four years (and how) |
 | `eyepow.foresight` `strain.30` | you have this Mangekyō power and can see (`src/msnew.js`, ids in `MKU_AB`), eye strain from 30 |
 | `tense.60` | tension from 60 up (section 7) |
+| `art.fire` `jrank.A` `from.suna` `from.uchiha` `nay.young` | only in a `lesson`: the kind and the rank of the jutsu you’re learning, the village or clan it comes from, and why the answer is no: `young` `standing` `vote` (elders), `bond` `foe` `dice` (people), `busy` (sensei) |
 | `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
 | `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
 
@@ -154,6 +155,7 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `quarrel:-12` `proof:+1` | cool or heat the quarrel of your village, add a piece of proof |
 | `strain:12` `easeeye:10` | using the eyes costs sight (at 100 you go blind), resting them |
 | `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
+| `teach:4` `botch:the ink ran` | only in a `lesson`: you have the jutsu now, with so many times of practice; or not this year (the text may be left out) |
 | `act:NAME M` | an effect of your own (section 9) |
 | `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
 | `die:cause` | you die |
@@ -402,6 +404,29 @@ ENGINE.define('worldchange', 'quiet_quarter', {title: 'The Quiet Quarter', text:
 “Are you the one with the wind?” she whispers. She has never spoken any louder.
 > Teach her to shout => It takes all afternoon. The whole quarter complains. -> end ; happy+6
 > Whisper back => You two have a long talk that nobody else ever hears about. -> end ; happy+4`}}]});
+```
+
+### lesson
+How somebody learns a strong jutsu (rank B, A, S). It never comes by itself: it plays when the player goes and asks (`src/learnways.js`). `way` says for which ways it is: `person` `family` `sensei` `elder` `head` `box` (the clan’s library) `place` (what a clan that is gone has hidden) `scroll` `shelf` (your village’s library) `abroad` `hunt` `alone`; `half` is a lesson that goes on next year, `no` a refusal. With `by` it belongs to these people alone. Whoever teaches is `w: {T: 'tutor'}`. Words: `{jutsu}`, `{want}` (the age the elders ask for), `{fromv}` (the other village), `{fee}` (what the copy costs). Every way out needs `teach:` or `botch:`, except in `half` and `no`.
+
+```js
+ENGINE.define('lesson', 'riku_wind', {title: 'A lesson with Riku', way: ['person'], by: ['riku_tanuma'], scenes: [
+  {id: 'pegs', t: 'Forty Clothes Pegs', p: 'His roof', d: 'He says that you won’t need all of them.', w: {T: 'tutor'}, b: `
+# roof @T
+“Pegs on,” says {T}. Sleeves, trousers, hat. “This is {jutsu}. It takes whatever isn’t held on to.” [art.wind:He licks a finger and holds it up.|“Even without wind,” he says.]
+> Hold on to the chimney => Thirty-nine pegs are left. And the chimney. -> end ; teach:4 ; bond:T+4
+> Let go => You land in the soup of the family opposite. They were expecting you. -> end ; teach:3 ; bond:T+6 ; hp-3`}]});
+ENGINE.define('lesson', 'tanuma_no', {title: 'Not yet', way: ['no'], scenes: [
+  {id: 'string', t: 'Too Short for the String', w: {T: 'tutor'}, when: 'nay.young', d: 'They’ve measured you.', b: `
+# door @T
+“{^jutsu}? When you’re {want},” says {T}. “Until then the kite would be flying you.”
+> Stand on tiptoe => {^T} measures again. It’s still a no, but a friendlier one. -> end ; standing+1`}]});
+ENGINE.define('lesson', 'tanuma_far', {title: 'From far away', way: ['abroad'], scenes: [
+  {id: 'toll', t: 'Paid by the Metre', d: 'Kite string, they thought.', b: `
+# toll
+“{fee} ryō,” says the woman at the gate of {fromv}. She’s sold {jutsu} as kite string for years. By the metre.
+> Unroll it => It’s written on the string, one sign per arm’s length. -> end ; teach:4
+> Fly it => Up there it can be read much better, but by everybody. -> end ; botch:Now the whole valley knows it. You don’t.`}]});
 ```
 
 ### event

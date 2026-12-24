@@ -25,7 +25,7 @@ function mbLibList(){var sh=mbShelf();return CLAN[S.clan].nodes.filter(function(
   if(typeof NZ_FTG_NODES!=='undefined'&&NZ_FTG_NODES[n.id])return false;var t=(n.technique_ids||[])[0];if(!t||!D.techs[t]||(typeof TC_FORBID!=='undefined'&&TC_FORBID[t]))return false;
   var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);if(!kgs.every(function(k){return hasKG(k);}))return false;if(n.nzAff&&typeof nzAff==='function'&&!nzAff())return false;return true;});}
 function mbStudy(id){var n=findNode(id);if(!n||!mbUse())return;var b=mtBlock(n);if(b){mbS().ap++;toast('Not yet: '+b);return;}
-  log('📚 In the clan library you study '+n.name+' straight from the old scrolls.','good');mtLearn(n.id,{hint:'the '+cname(S.clan)+' library',free:true});mbCs(1);}
+  mbCs(1);if(LW.strong(n)&&LW.manual()){LW.earn(n,{k:'box'});return;}log('📚 In the clan library you study '+n.name+' straight from the old scrolls.','good');mtLearn(n.id,{hint:'the '+cname(S.clan)+' library',free:true});}
 function mbRead(){if(!mbUse())return;var g=ri(20,35);mtAdd('clan',g);gainXP(10+S.level,'study');log('📚 You read in the clan library (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}
 function mbForb(){var m=mbS(),L=(MB_FORB[S.clan]||[]).filter(function(t){return D.techs[t]&&!(typeof tcKnown==='function'&&tcKnown(t));});if(!L.length){toast('Your clan keeps no forbidden scroll you could learn.');return;}
   if(m.forb===curYear()){toast('The elders already voted this year.');return;}if(!mbUse())return;m.forb=curYear();
@@ -36,7 +36,7 @@ function mbForb(){var m=mbS(),L=(MB_FORB[S.clan]||[]).filter(function(t){return 
 function mbMission(){if(!mbUse())return;var m=mbS(),rk=['C','B','A','A'][m.rk],hn=mbHeadName(),job=pickA(['escort a clan elder to a meeting','recover a stolen clan scroll','guard the clan compound at night','track a deserter who knows clan secrets','settle a land dispute at the border farms']);
   fight({kind:'duel',rank:rk,title:'📋 Clan mission: '+job,enemy:genEnemy(rk),lethal:false,onEnd:function(r){try{if(r==='win'){m.ms=(m.ms||0)+1;mbCs(4);var ry={C:800,B:2000,A:5000}[rk];S.ryo+=ry;log('📋 '+hn+' sent you to '+job+'. Done (+4 clan standing, +'+fmt(ry)+' ryō).','good');mbRankUp();}else{mbCs(-2);log('📋 You failed the clan mission ('+job+').','bad');}save();render();}catch(e){if(window.SL_DEBUG)throw e;}}});}
 function mbElder(){if(!useTrain())return;if(!mbUse()){S.tp=trainLeft()+1;return;}var g=ri(25,40);mtAdd('clan',g);var L=mbLibList().filter(function(n){return !mtBlock(n);});
-  if(L.length&&R()<0.25){var n=pickA(L);log('🧓 A clan elder trains you hard and, pleased, shows you '+n.name+'.','good');mtLearn(n.id,{hint:'a clan elder',free:true});}
+  if(L.length&&R()<0.25){var n=pickA(L);log('🧓 A clan elder trains you hard and, pleased, shows you '+n.name+'.','good');if(LW.strong(n)&&LW.manual())LW.earn(n,{k:'elder',ref:'eld:'+S.clan,cl:S.clan});else mtLearn(n.id,{hint:'a clan elder',free:true});}
   else{log('🧓 You train with a clan elder (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}}
 function mbRival(){var r=CLAN[S.clan].rival;return r&&CLAN[r.clan]?r.clan:null;}
 function mbDuel(){var rc=mbRival(),m=mbS();if(!rc){toast('Your clan has no sworn rival.');return;}if(m.duelY===curYear()){toast('One rival duel a year.');return;}if(!mbUse())return;m.duelY=curYear();

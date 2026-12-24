@@ -38,6 +38,10 @@ function play(ctx,o){
   function quarrel(m,t){const w=(m.d.when||'')+' '+m.d.b;if(!/\b(quarrel|proof|culprit|cause|victim)[.:]/.test(w))return;const st=/quarrel\.(\d)/.exec(m.d.when||'');if(!st)return;
     ev(`(function(){if(!QUARREL.on())return;var v=S.village==='village_iwa'?'village_kumo':'village_iwa',q=S.world.qu;Object.keys(q).forEach(function(k){delete q[k];});QUARREL.start(v);q=q[v];q.s=${st[1]};q.h=60;q.pr=${t%3};q.t=['us','them','third'][${(t/3|0)%3}];if(${/kage/.test(w)&&(!/!kage/.test(m.d.when||'')&&t%2===0||/&kage/.test(m.d.when||''))}&&S.age>=16)S.rank='kage';})()`);}
   /* every fourth time you've been in the other scenes of this entry already: the flags they leave, one at a time */
+  /* a lesson needs a jutsu that is being learned: one of the kind and rank the scene asks for */
+  function lesson(m,t){if(m.kind!=='lesson')return;const w=m.d.when||'',kinds=(w.match(/art\.\w+/g)||[]).map(x=>x.slice(4)),nay=(w.match(/nay\.(\w+)/)||[])[1],from=(w.match(/from\.(\w+)/)||[])[1];
+    ctx.__l=[kinds,/jrank\.A/.test(w)||t%2?'A':'B',nay,from,t,(m.en.data.by||[])[0],m.en.data.way[0]];ev(`(function(q){var L=OPEN_NODES.concat(clanNodes(S.clan)).filter(function(n){return LW.strong(n)&&n.rank===q[1]&&(!q[0].length||LW.arts(n).some(function(a){return q[0].indexOf(a)>=0;}));}),n=L[q[4]*7%L.length];
+      ENGINE.state().ls={n:n.id,t:n.technique_ids[0],k:q[6]==='person'&&!q[5]||/half|no/.test(q[6])?'family':q[6],cid:q[5]?'char_'+q[5].replace(/^char_/,''):undefined,no:q[2],v:q[3]&&VILLAGES['village_'+q[3]]?'village_'+q[3]:'village_kiri',cl:q[3]&&CLAN['clan_'+q[3]]?'clan_'+q[3]:S.clan,ref:q[5]?'npc:char_'+q[5].replace(/^char_/,''):undefined,b:{}};})(window.__l)`);}
   let nf=0;function before(m,s){const id=m.en.id,all=JSON.stringify(m.en.data),L=[];s.order.forEach(n=>s.s[n].c.forEach(c=>(String(c.if||'').match(/[a-z_]+/g)||[]).forEach(f=>{if(new RegExp('keep:[\\w ]*\\b'+f+'\\b').test(all)&&L.indexOf(f)<0)L.push(f);})));
     if(L.length){const e=E.state();e.f=e.f||{};e.f[id+'.'+L[nf++%L.length]]=S().by+S().age-1;}}
   function older(){ctx.__h=1;ev('S.health=Math.max(S.health,70);ageUp();if(modalQ.length)modalQ=[]');}
@@ -48,7 +52,7 @@ function play(ctx,o){
   M.forEach(m=>{const s=EP.script(m.d);seen[m.k]={};s.order.forEach(n=>s.s[n].c.forEach((c,i)=>seen[m.k][n+'.'+i]=0));
     for(let t=0;t<o.plays;t++){try{
       ctx.__b=bases[t%bases.length];ev('S=fixTimeline(JSON.parse(window.__b))');S().lineage='p'+t; // other dice each time
-      quarrel(m,t);
+      quarrel(m,t);lesson(m,t);
       if(t%4===1)before(m,s);
       if(!E.preview.start(m.k)){bad.push(m.k+': can’t be opened');break;}
       for(let g=0;g<60;g++){const v=E.preview.scene();if(!v)break;if(!v.ch.length){bad.push(m.k+' #'+v.n+': stuck, no choice left');break;}
@@ -62,23 +66,25 @@ function play(ctx,o){
   Object.keys(tries).forEach(k=>{const [n,w]=tries[k];if(w/n<.1||w/n>.94)weak.push('try works '+Math.round(w/n*100)+' times in 100: '+k);});
 
   /* 2. whole lives, everything played: what comes, what never comes and why, what crowds out the rest, what repeats */
-  const came={},why={},again={};let scenes=0,years=0,quiet=0;ctx.SL_EN_MANUAL=true;
+  const came={},why={},again={};let scenes=0,years=0,quiet=0,lessons=0;ctx.SL_EN_MANUAL=true;
   for(let i=0;i<o.lives;i++){birth(i);const mine={};let last='';
     for(let a=0;a<75&&S().alive;a++){older();if(!S().alive)break;company(i);if(S().crisis&&S().crisis.active)continue;years++;
       try{const c=E.card();if(!c)quiet++;else if(E.start()){const k=S().en.cur.k;came[k]=(came[k]||0)+1;mine[k]=(mine[k]||0)+1;scenes++;let g=0,v;
         while((v=E.scene())&&g++<60){const t=v.x.join(' ');if(g===1&&t&&t===last)again[k+' #'+v.n]=(again[k+' #'+v.n]||0)+1;if(g===1)last=t;const c=pick(v.ch);E.choose(c.i,c.fight?(R()<.5?'win':'lose'):undefined);if(!S().alive)break;}}
         if(a%6===5&&S().alive)M.forEach(m=>{if(!came[m.k]){const w=E.why(m,undefined,true)||'was ready, but something else came first';(why[m.k]=why[m.k]||{})[w]=(why[m.k][w]||0)+1;}});
+        /* and every fifth year they go and learn something, if anybody lets them */
+        if(ctx.LW&&a%5===2&&S().alive&&!S().en.cur){const L=ctx.LW.open(),q=L.length&&L[Math.floor(R()*L.length)];ctx.__q=q&&q[0];if(q&&ev('learn(window.__q.id)')&&S().en.cur&&S().en.ls){const k=S().en.cur.k;came[k]=(came[k]||0)+1;lessons++;let g=0,v;while((v=E.scene())&&g++<60){const c=pick(v.ch);E.choose(c.i,c.fight?(R()<.5?'win':'lose'):undefined);if(!S().alive)break;}if(S().alive&&S().en.ls)bad.push(k+': the lesson never ends');}}
       }catch(x){bad.push('in a life ('+(S().en&&S().en.cur&&S().en.cur.k||'planner')+'): '+x.message);const k=S().en&&S().en.cur&&S().en.cur.k;if(!k)break;S().en.d[k]=S().by+S().age;S().en.cur=null;}}
     Object.keys(mine).forEach(k=>{if(mine[k]>4)again[k]=Math.max(again[k]||0,mine[k]);});}
-  M.forEach(m=>{if(!came[m.k]){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
-  if(M.length>7)Object.keys(came).forEach(k=>{if(came[k]/scenes>.25)weak.push('crowds out the rest, '+Math.round(came[k]/scenes*100)+' of 100 scenes: '+k);});
+  M.forEach(m=>{if(!came[m.k]&&m.kind!=='lesson'){const w=Object.entries(why[m.k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);weak.push('never came in '+o.lives+' lives: '+m.k+(w.length?' ('+w.join('; ')+')':''));}});
+  if(M.length>7)Object.keys(came).forEach(k=>{if(!/^lesson/.test(k)&&came[k]/scenes>.25)weak.push('crowds out the rest, '+Math.round(came[k]/scenes*100)+' of 100 scenes: '+k);});
   Object.keys(again).forEach(k=>weak.push('the same again, '+again[k]+' times: '+k));ctx.SL_EN_MANUAL=false;
-  return {bad:[...new Set(bad)],weak:[...new Set(weak)],came,tries,n:M.length,scenes,years,quiet,lives:o.lives};}
+  return {bad:[...new Set(bad)],weak:[...new Set(weak)],came,tries,n:M.length,scenes,lessons,years,quiet,lives:o.lives};}
 module.exports={load,play,add};
 
 if(require.main===module){
   const a=process.argv.slice(2),opt=k=>{const i=a.indexOf('--'+k);return i<0?undefined:a[i+1];},ctx=load(path.resolve(a.find(x=>/\.html$/.test(x))||path.join(APP,'index.html')));
   a.forEach((x,i)=>{if(x==='--with')add(ctx,a[i+1]);});const r=play(ctx,{plays:+opt('plays')||40,lives:+opt('lives')||60,clan:opt('clan'),seed:+opt('seed')||7});
-  console.log(`${r.n} scenes. ${r.lives} lives, ${r.years} years: ${r.scenes} scenes came, ${r.years?Math.round(r.scenes/r.years*100):0} in 100 years.`);
+  console.log(`${r.n} scenes. ${r.lives} lives, ${r.years} years: ${r.scenes} scenes came, ${r.years?Math.round(r.scenes/r.years*100):0} in 100 years. ${r.lessons} lessons.`);
   if(!a.includes('--quiet')){Object.entries(r.came).sort((x,y)=>y[1]-x[1]).forEach(([k,n])=>console.log(String(n).padStart(5)+'  '+k));Object.entries(r.tries).forEach(([k,t])=>console.log('  try '+Math.round(t[1]/t[0]*100)+'%  '+k));}
   r.weak.forEach(x=>console.log('worth a look: '+x));r.bad.forEach(x=>console.error('BROKEN: '+x));console.log(r.bad.length?'ENGINE-PLAY: '+r.bad.length+' broken':'ENGINE-PLAY OK');process.exit(r.bad.length?1:0);}

@@ -348,7 +348,8 @@ function trSheet(){
   h+='<div class="sh-h">'+(msIco||'<span class="sh-rk st-'+st+'">'+n.rank+'</span>')+'<div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
   h+=trDesc(n);
   h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
-  if(S.alive){
+  if(LW.shows(n))h+=LW.html(n);
+  else if(S.alive){
     if(st==='have')h+='<div class="sh-act"><button class="stbtn pri" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Train · 1 🏋 ('+trainLeft()+' left)</button><span class="muted">Practised '+prac+'× · +'+STAT_LABEL[pracStat(n)]+'</span></div>';
     else if(!bl)h+='<div class="sh-act"><button class="stbtn pri" data-a="learn" data-g="'+n.id+'">'+(n.type==='passive'?'Learn':'✋ Learn')+'</button></div>';
     else h+='<div class="sh-act"><button class="stbtn" disabled>Locked · '+esc(bl)+'</button></div>';
@@ -377,7 +378,7 @@ function treeTab(){
   }
   var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+msHdrIco+esc(titleTxt)+'</div>'+clanSw+
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
-    '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+
+    '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+LW.bar()+
     '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs>'+
     '<filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="'+(lay.W+80)+'" height="'+(lay.H+80)+'"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+

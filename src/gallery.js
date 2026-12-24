@@ -214,7 +214,7 @@ function libraryTab(){
     h+='<div class="lib-row"><div class="lib-n"><b>'+esc(n.name)+'</b><small>'+esc(T.t||'')+(na?' · '+jgEl(na)+' '+LIB_ELN[na]:'')+' · Mastery '+mtNeed(n)+(fm.length?' · Requires '+esc(fm[0].name)+' first':'')+'</small></div>';
     if(own)h+='<span class="lib-own">✓ In your tree</span>';
     else if(ad.length)h+=ad.map(function(x){return x.own?'<span class="lib-own">✓ '+LIB_ELN[x.e]+'</span>':'<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id+'@'+x.e)+'"'+(x.b?' disabled title="'+esc(x.b)+'"':'')+'>Adapt → '+LIB_ELN[x.e]+'</button>';}).join('');
-    else h+='<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id)+'"'+(b?' disabled title="'+esc(b)+'"':'')+'>'+(b&&!tb.ok?'🔒':'Take scroll')+'</button>';
+    else h+='<button class="lib-btn" data-a="libtake" data-g="'+esc(n.id)+'"'+(b?' disabled title="'+esc(b)+'"':'')+'>'+(b&&!tb.ok?'🔒':'Take scroll')+'</button>'+(LW.shows(n)&&b?'<button class="lib-btn" data-a="lwm" data-g="'+esc(n.id)+'">Where else?</button>':'');
     h+='</div>';return h;}
   h+='<div class="lib-list">';
   libSections(rows).forEach(function(sec){var op=libSecOpen(sec.k,libSections(rows));

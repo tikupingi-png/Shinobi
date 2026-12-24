@@ -154,7 +154,7 @@ const ok = (c, m) => { if (!c) fail(m); };
     const S = G.state(); S.age = 30; S.rank = 'jonin'; S.level = 65; S.clanStanding = 20; S.actions = 5;
     P4.ensure(S); S.pol.mf = 0; G.mt.ensure();
     Object.keys(S.mast).forEach(k => S.mast[k].lv = 5);
-    for (let k = 0; k < 3; k++) G.clanNodes(S.clan).forEach(n => { if (G.nodeVisible(n) && !G.nodeBlock(n)) G.learn(n.id); });
+    for (let k = 0; k < 3; k++) G.clanNodes(S.clan).forEach(n => { if (G.nodeVisible(n) && !G.learnways.rule(n)) G.learnways.raw(n.id); }); // the whole tree at once: this is about the duel, not about the lessons
     P4.overthrow();
     if (G.clan.isHead()) wins++;
   }

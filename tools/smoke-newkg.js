@@ -13,7 +13,7 @@ console.log('awakened in 150 lives: '+JSON.stringify(cnt));if(!cnt.kg_explosion_
 // a holder sees the branch, learns D..S as stages/mastery allow, and fights with it
 ctx.SL_DEBUG=true;for(const k of kgs){G.newLife({name:'H',clan:'clan_nara',village:'village_iwa',sex:'m',by:40});const S=G.state();S.age=30;S.level=80;S.rank='jonin';S.kg[k]={stage:4,mastery:100};G.mt.ensure();Object.keys(S.mast).forEach(x=>S.mast[x].lv=5);
   const ns=G.clanNodes(S.clan).filter(n=>n.nk===k);if(!ns.every(n=>G.nodeVisible(n)))fail(k+' hidden for holder');
-  for(let p=0;p<5;p++)ns.forEach(n=>{if(!S.learned[n.id])G.learn(n.id);});const got=ns.filter(n=>S.learned[n.id]).length;if(got<10)fail(k+' learned only '+got+': '+G.nodeBlock(ns.find(n=>!S.learned[n.id])));
+  for(let p=0;p<5;p++,S.tc&&delete S.tc.lw)ns.forEach(n=>{if(!S.learned[n.id])G.learn(n.id);});const got=ns.filter(n=>S.learned[n.id]).length;if(got<10)fail(k+' learned only '+got+': '+G.nodeBlock(ns.find(n=>!S.learned[n.id])));
   for(let i=0;i<3;i++){const c=CB.newCombat({kind:'duel',rank:'A',title:'t',enemy:CB.genEnemy('A'),lethal:false});CB.autoResolve(c);}}
 ctx.SL_DEBUG=false;console.log('holders learn all 10 and fight with them: OK');
 G.newLife({name:'X',clan:'clan_nara',village:'village_konoha',sex:'m',by:40});if(G.clanNodes('clan_nara').some(n=>n.nk&&G.nodeVisible(n)))fail('new KG visible without the bloodline');

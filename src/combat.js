@@ -455,7 +455,7 @@ function dropRewards(o){ // o: {kind:'mission'|'feud'|'duel', rank, tough, lvdif
   var jc=(o.kind==='mission'?RW.jutsu.mission[rk]:RW.jutsu[o.kind]||0.2)*m*cm;
   if((o.techs||[]).length&&R()<Math.min(0.85,jc)){
     var cand=[],seen={};(o.techs||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var n=nodeForTech(t);n=n&&jfReward(n);if(n&&!tqBlock(n,false)&&cand.indexOf(n)<0)cand.push(n);});
-    if(cand.length){var pn=pickA(cand);grantNode(pn);out.push({i:'📜',t:'You learned '+pn.name+'! ('+pn.rank+'-rank, taken from your opponent)',learn:pn.name});}
+    if(cand.length){var pn=pickA(cand),pt=pn.technique_ids[0];if(LW.strong(pn)&&LW.manual()){if(iv.scrolls.indexOf(pt)<0)iv.scrolls.push(pt);out.push({i:'📜',t:pn.name+': your opponent’s notes, wrapped in a sock. Read them in the Ninja tab ('+pn.rank+'-rank)'});}else{grantNode(pn);}if(S.learned[pn.id])out.push({i:'📜',t:'You learned '+pn.name+'! ('+pn.rank+'-rank, taken from your opponent)',learn:pn.name});}
   }
   if(R()<RW.scroll[rk]*m*cm){var st=rwPickScroll(rk);if(st){iv.scrolls.push(st);out.push({i:'📜',t:'Rare scroll: '+scrollName(st)+' (use it in the Ninja tab)'});}}
   if(R()<RW.gear[rk]*m*cm){var slot=pickA(['weapon','armor','charm']),v=Math.max(1,Math.round(RW.gearV[slot][rk]*(0.85+R()*0.3)*10)/10),nm=pickA(GEAR_NAMES[slot][rk]),old=iv.gear[slot];
@@ -479,7 +479,7 @@ function rewardsHTML(c){
 function useScroll(tid){
   var iv=inv(),ix=iv.scrolls.indexOf(tid);if(ix<0)return false;var n=nodeForTech(tid);if(!n){toast('This scroll is useless to you');return false;}
   var b=tqBlock(n,true);if(b==='known'){iv.scrolls.splice(ix,1);toast('You already knew it');return true;}if(b){toast('Not yet: '+b);return false;}
-  iv.scrolls.splice(ix,1);grantNode(n);save();toast('You learned '+n.name+'!');return true;
+  iv.scrolls.splice(ix,1);if(LW.strong(n)&&LW.manual())return LW.earn(n,{k:'scroll'});grantNode(n);save();toast('You learned '+n.name+'!');return true;
 }
 function satchelHTML(){
   var iv=inv(),h='<h3>🎒 Satchel</h3><div class="card">';

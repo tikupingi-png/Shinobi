@@ -137,10 +137,10 @@ function tcAsk(cid,t){
   if(!tcLeaderOK(t,k)){tcAskLeaders(t,k,cid,function(){tcAsk(cid,t);});return false;}
   var pr=tc.p[k];
   if(!pr){ // first time: the teacher decides
-    if(tcHostile(cid)){tc.y[cid]=curYear();tcAddBond(cid,-3);log('📜 '+c.name+' will not teach a shinobi of a village at odds with '+vname(c.village)+'.','bad');save();render();tcSay(c,'“Teach my enemy? No.”');return false;}
+    if(tcHostile(cid)){tc.y[cid]=curYear();tcAddBond(cid,-3);log('📜 '+c.name+' will not teach a shinobi of a village at odds with '+vname(c.village)+'.','bad');save();render();if(!LW.refuse(cid,t,'foe'))tcSay(c,'“Teach my enemy? No.”');return false;}
     if(trainLeft()<=0){toast('No training left this year. Age up!');return false;}
     var p=tcChance(cid,t);tc.y[cid]=curYear();
-    if(R()>=p){var d=ri(3,6);tcAddBond(cid,-d);S.tp=trainLeft()-1;log('📜 '+c.name+' refused to teach you '+T.n+' (bond −'+d+').','bad');save();render();tcSay(c,tcLine(c,'no')+' ('+T.n+': refused. Bond −'+d+'. Ask again next year.)');return false;}
+    if(R()>=p){var d=ri(3,6);tcAddBond(cid,-d);S.tp=trainLeft()-1;log('📜 '+c.name+' refused to teach you '+T.n+' (bond −'+d+').','bad');save();render();if(!LW.refuse(cid,t,'dice'))tcSay(c,tcLine(c,'no')+' ('+T.n+': refused. Bond −'+d+'. Ask again next year.)');return false;}
     var price=tcPriceOf(cid,t);
     if(price&&!tc.paid[k]){tc.y[cid]=null;tcPrice(cid,t,price,function(){tc.paid[k]=1;tc.y[cid]=null;tcStart(cid,t);});return true;}
     return tcStart(cid,t);}
@@ -149,11 +149,13 @@ function tcStart(cid,t){var tc=tcS(),k=tcKey(cid,t);tc.p[k]=tc.p[k]||{c:cid,t:t,
   if(tcForbidden(t)&&tc.ap[k]==='secret')tc.p[k].sec=1;return tcLesson(cid,t);}
 function tcLesson(cid,t){var tc=tcS(),k=tcKey(cid,t),pr=tc.p[k],c=CHAR[cid],T=D.techs[t];if(!pr)return false;
   if(!useTrain())return false;tc.y[cid]=curYear();pr.n++;gainXP(20+S.level*2,'lesson');
-  if(pr.n<pr.need){log('📜 Lesson '+pr.n+'/'+pr.need+' of '+T.n+' with '+c.name+'.','info');save();render();tcSay(c,tcLine(c,'yes')+' (Lesson '+pr.n+' of '+pr.need+'. Come back next year.)');return true;}
-  var n=tcTarget(t);delete tc.p[k];S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;
-  if(pr.sec){tc.sec[k]={y:curYear(),c:cid,t:t};}
+  if(pr.n<pr.need){log('📜 Lesson '+pr.n+'/'+pr.need+' of '+T.n+' with '+c.name+'.','info');save();render();if(!LW.middle(cid,t))tcSay(c,tcLine(c,'yes')+' (Lesson '+pr.n+' of '+pr.need+'. Come back next year.)');return true;}
+  delete tc.p[k];if('BAS'.indexOf(tcRank(t))>=0&&LW.last(cid,t,pr.sec))return true;tcDone(cid,t,pr.sec);return true;}
+/* the last lesson is over: now you have it (learnways.js calls this at the end of its scene) */
+function tcDone(cid,t,sec){var tc=tcS(),c=CHAR[cid],T=D.techs[t],n=tcTarget(t);S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;
+  if(sec){tc.sec[tcKey(cid,t)]={y:curYear(),c:cid,t:t};}
   tcAddBond(cid,ri(3,6));
-  log('📜 '+c.name+' taught you '+T.n+' ('+n.rank+'-rank)'+(pr.sec?', in secret':'')+'.','good');
+  log('📜 '+c.name+' taught you '+T.n+' ('+n.rank+'-rank)'+(sec?', in secret':'')+'.','good');
   mtLearn(n.id,{hint:c.name,free:true});return true;}
 function tcPrice(cid,t,kind,done){var c=CHAR[cid],T=D.techs[t],cost=tcPriceRyo(t),rk=tcRank(t),nm=c.name.split(' ')[0];
   var ch=[];
@@ -500,7 +502,7 @@ var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,
   function study(){
     var t=lesson();
     if(!t||!S.alive||!t.node||t.tier<=route.indexOf(t.node.id.slice("st_namikaze_".length))||!nodeVisible(t.node)||nodeBlock(t.node))return false;
-    return learn(t.node.id);
+    return LW.raw(t.node.id);
   }
   function panel(){
     var t=lesson();if(!t)return '';

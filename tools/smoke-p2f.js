@@ -11,7 +11,8 @@ const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,C=G.combat;
 const fail=m=>{throw new Error('p2f: '+m);};
 function setup(clan,kgs){G.newLife({name:'T',sex:'m',clan,village:'village_konoha'});const S=G.state();
   S.level=95;S.rank='jonin';S.sp=500;G.mt.ensure();Object.keys(S.mast).forEach(k=>S.mast[k].lv=5);S.age=30;Object.keys(S.stats).forEach(k=>S.stats[k]=95);kgs.forEach(k=>S.kg[k]={stage:4,mastery:100});
-  const all=G.clanNodes(clan);for(let p=0;p<8;p++)all.forEach(n=>{if(!G.nodeBlock(n))G.learn(n.id);});return S;}
+  // this is about fighting with everything, not about who teaches it: tools/smoke-learn.js looks at that
+  const all=G.clanNodes(clan);for(let p=0;p<8;p++)all.forEach(n=>{if(!G.learnways.rule(n))G.learnways.raw(n.id);});return S;}
 function fight(){const en=C.genEnemy('S');en.lv=95;en.stats={stamina:95};const c=C.newCombat({title:'t',enemy:en});c.e.hp=1e9;c.e.dodge=-1000;c.p.crit=0;c.p.ch=c.p.maxch;c.e.skip=9;return c;}
 function dmg(tid,N=300){let t=0;for(let i=0;i<N;i++){const c=fight();if(!c.p.moves.some(m=>m.tid===tid))fail('move missing '+tid);const b=c.e.hp;C.step(c,'t:'+tid);t+=b-c.e.hp;}return Math.round(t/N);}
 function pw(tid){const t=D.techs[tid];return (t.e||[]).filter(e=>e.k==='d').reduce((a,e)=>a+e.p,0);}
