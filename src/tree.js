@@ -36,7 +36,7 @@ function trLabel(b){
 function treeLayout(filter){
   var all=trNodes(),brs=trBranches(all),byId={},layer={},stack={};
   all.forEach(function(n){byId[n.id]=n;});
-  var use=(filter&&filter!=='all'&&brs.indexOf(filter)>=0)?[filter]:brs;
+  var use=(filter&&filter!=='all'&&brs.indexOf(filter)>=0)?[filter]:brs,pas=use.filter(function(b){return b.indexOf(PATHS.PRE)===0;});use=use.filter(function(b){return pas.indexOf(b)<0;});
   function L(n){if(layer[n.id]!=null)return layer[n.id];if(stack[n.id])return T_RL[n.rank]||2;stack[n.id]=1;
     var l=T_RL[n.rank]||2;(n.requires||[]).forEach(function(r){var p=byId[r];if(p)l=Math.max(l,L(p)+1);});stack[n.id]=0;return layer[n.id]=l;}
   all.forEach(L);
@@ -84,6 +84,10 @@ function treeLayout(filter){
     });
     return Math.max(startRow+0.6,r);
   }
+  /* the paths of a clan (paths.js): side by side, five steps each, right above the roots */
+  for(var pi=0;pi<pas.length;pi+=3){var tri=pas.slice(pi,pi+3),top=curRow;tri.forEach(function(b,k){var cx=Math.round(VW*(k+.5)/tri.length),ns=all.filter(function(n){return n.branch===b;}).sort(function(p,q){return PATHS.own(p).i-PATHS.own(q).i;}),lean=tri.length===3?(k-1)*4:0;
+      hubs.push({id:'hub:'+b,b:b,x:cx,row:curRow,count:ns.length,have:ns.filter(function(n){return S.learned[n.id];}).length,open:ns.some(function(n){return !nodeBlock(n);}),side:0,pa:pi?2:1});
+      ns.forEach(function(n,i){var w=tri.length===1?(i%2?1:-1)*46:(i%2?1:-1)*7+lean;pos[n.id]={x:Math.max(44,Math.min(VW-44,Math.round(cx+w))),row:curRow+.98+i*1.08,n:n};top=Math.max(top,curRow+.98+i*1.08);});});curRow=top+1;}
   if(use.length>1&&VW>=340){
     var halfW=(VW-16)/2,cxL=8+halfW/2,cxR=VW-8-halfW/2;
     for(var bi=0;bi<use.length;bi+=2){
@@ -110,7 +114,7 @@ function treeLayout(filter){
   var nodes=[];Object.keys(pos).forEach(function(id){var p=pos[id];p.y=Y(p.row);p.id=id;nodes.push(p);});
   var edges=[];
   hubs.forEach(function(h,idx){
-    var isBase=(use.length>1&&VW>=340)?idx<2:idx===0;
+    var isBase=pas.length?h.pa===1:(use.length>1&&VW>=340)?idx<2:idx===0;
     var ax=root.x,ay=isBase?(root.y-T_ROOTR-6):(h.y+T_HUBH/2+44);
     edges.push({a:isBase?'root':'trunk',b:h.id,ax:ax,ay:ay,bx:h.x,by:h.y+T_HUBH/2,kind:'hub',hub:h});
   });
@@ -168,7 +172,7 @@ function trNodeHTML(p){
   var badge=st==='have'?'<i class="tn-b">'+n.rank+'</i>':st==='open'?'<i class="tn-b">+</i>':'';
   var rOff=st==='lock'?18:st==='open'?23:25;
   return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-rOff)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
-    '<span class="tn-c">'+glyph+badge+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+((S.prac&&S.prac[n.id])?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(n.name)+'</span></button>';
+    '<span class="tn-c">'+glyph+badge+lvs+(tag?'<u class="tn-g">'+tag+'</u>':'')+PATHS.pips(n)+((S.prac&&S.prac[n.id]&&!PATHS.step(n))?'<s class="tn-s">'+'★'.repeat(Math.min(5,Math.floor(S.prac[n.id]/2)))+'</s>':'')+'</span><span class="tn-l">'+esc(PATHS.own(n)?PATHS.short(PATHS.own(n)):n.name)+'</span></button>';
 }
 function trInkTreeSVG(){
   // Fixed-aspect 390x430 lush sumi-e bonsai ink tree anchored to the visible viewport (full crown + gnarled trunk + roots always visible)
@@ -299,7 +303,8 @@ function reqRows(n){
   if(n.type!=='passive'){var mk=mtTrack(n),mm=mtGet(mk);rows.push({ok:mm.lv>=mtNeed(n),t:mtName(mk).replace(/^\S+ /,'')+' mastery '+mtNeed(n)+' (now '+mm.lv+')'});}
   if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:rankLabel(ri_)+' rank or higher'});} // p2d: clan jutsu show no rank requirement
   if(!n.open&&n.rank==='S'&&typeof S.clanStanding==='number')rows.push({ok:S.clanStanding>=CLAN_S_STANDING,t:'Clan standing '+CLAN_S_STANDING+'+ (now '+Math.round(S.clanStanding)+')'});
-  (n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
+  var pw=PATHS.why(n);if(PATHS.own(n)&&!S.learned[n.id]&&pw)rows.push({ok:false,t:pw});
+  if(!PATHS.own(n))(n.requires||[]).forEach(function(id){var p=findNode(id);rows.push({ok:!!S.learned[id],t:'Requires '+(p?p.name:id),nid:(p&&nodeVisible(p))?id:null});});
   famMissing(n).forEach(function(m){if((n.requires||[]).indexOf(m.node.id)>=0)return;rows.push({ok:false,t:'Requires '+m.name+' (base jutsu)',nid:m.node.id});});
   (r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]).forEach(function(k){rows.push({ok:hasKG(k),t:'Awaken '+(D.kgs[k]?D.kgs[k].name:k)});});
   (r.events||[]).forEach(function(id){var ev=null,cs=typeof playerClans==='function'?playerClans(S):[S.clan];for(var ci=0;ci<cs.length&&!ev;ci++){var cl=CLAN[cs[ci]];if(cl&&cl.events)ev=cl.events.filter(function(e){return e.id===id;})[0];}rows.push({ok:!!S.done[id],t:'Clan event: '+(ev?ev.name:id)});});
@@ -346,8 +351,8 @@ function trSheet(){
   var st=trState(n),bl=nodeBlock(n),rows=reqRows(n),tag=trTag(n),prac=(S.prac&&S.prac[n.id])||0;
   var msIco=(n.msAb&&typeof msTreeIconHTML==='function')?msTreeIconHTML(n.msAb,'ms-eye-sheet'):'';
   h+='<div class="sh-h">'+(msIco||'<span class="sh-rk st-'+st+'">'+n.rank+'</span>')+'<div><b>'+esc(n.name)+'</b><div class="muted">'+esc(trLabel(n.branch||'other'))+' · '+(n.type==='passive'?'passive':'technique')+' · '+(st==='have'?'<span class="ok">Unlocked</span>':st==='open'?'<span class="av">Available</span>':'Locked')+(n.open?' · <span class="av">Open to everyone</span>':'')+(tag?' · '+({KG:'Kekkei Genkai gated',EV:'Clan event gated',MK:'Mangekyō branch',EMS:'Inherited (Eternal Mangekyō)'})[tag]:'')+'</div></div></div>';
-  h+=trDesc(n);
-  h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
+  var pa=PATHS.html(n);h+=pa||trDesc(n);
+  if(!pa||st!=='have')h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(LW.shows(n))h+=LW.html(n);
   else if(S.alive){
     if(st==='have')h+='<div class="sh-act"><button class="stbtn pri" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Train · 1 🏋 ('+trainLeft()+' left)</button><span class="muted">Practised '+prac+'× · +'+STAT_LABEL[pracStat(n)]+'</span></div>';
@@ -380,6 +385,7 @@ function treeTab(){
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
     '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+LW.bar()+
     '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
+  h+=PATHS.bar();
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs>'+
     '<filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="'+(lay.W+80)+'" height="'+(lay.H+80)+'"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
     '</defs>';
@@ -395,7 +401,7 @@ function treeTab(){
   });
   svg+=eh[0].concat(eh[1],eh[2],eh[3]).join('')+'</svg>';
   var nodesH='<button class="tn tr-root'+(TR.sel==='root'?' sel':'')+'" data-root="1" style="left:'+Math.round(lay.root.x-52)+'px;top:'+Math.round(lay.root.y-48)+'px" aria-label="Training Ground"><span class="root-wrap">'+trRootSealSVG()+'<span class="tn-c root"><span class="tn-r">'+esc((c.jp||'忍').charAt(0))+'</span></span></span><span class="tn-l">Training Ground</span></button>';
-  lay.hubs.forEach(function(hb){var hIco=(hb.b.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(hb.b,'ms-eye-hub'):'';nodesH+='<button class="th'+(hb.have?' have':hb.open?' open':'')+(hIco?' th-ms':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+hIco+'<span>'+esc(trShort(trLabel(hb.b)))+'</span></button>';});
+  lay.hubs.forEach(function(hb){var hIco=(hb.b.indexOf('mangekyo_ab_')===0&&typeof msTreeIconHTML==='function')?msTreeIconHTML(hb.b,'ms-eye-hub'):'';nodesH+='<button class="th'+(hb.pa?' pa':'')+PATHS.mark(hb.b)+(hb.have?' have':hb.open?' open':'')+(hIco?' th-ms':'')+'" data-hub="'+esc(hb.b)+'" style="left:'+Math.round(hb.x-T_HUBW/2)+'px;top:'+Math.round(hb.y-T_HUBH/2)+'px;width:'+T_HUBW+'px">'+hIco+'<span>'+esc(trShort(trLabel(hb.b)))+'</span></button>';});
   lay.nodes.forEach(function(p){nodesH+=trNodeHTML(p);});
   var lockLg='<svg class="lg-lock" viewBox="0 0 14 16" width="10" height="11" aria-hidden="true"><path d="M4.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="2.2" y="7" width="9.6" height="7.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
   h+='<div class="st-wrap"><div class="st-bg" aria-hidden="true">'+trInkTreeSVG()+'</div><div class="st-view" id="st-view"><div class="st-canvas" style="width:'+lay.W+'px;height:'+lay.H+'px">'+svg+nodesH+'</div></div>'+

@@ -32,7 +32,7 @@ const fireball=M({name:'Fireball',rank:'A',el:'fire',fx:[{k:'d',p:300,s:'ninjuts
  const s=meet('strike',stepm).miss;ok(s>.4&&s<.9,'a step aside: '+s);
  const b=meet('strike',bind).held,b0=meet('heavy',bind,plain).held;ok(b>b0+.1,'running into a bind: '+b+' / '+b0);
  const il=meet('guard',dream),il2=meet('strike',dream);ok(FR.edge('illusion',false,null,'guard').g&&FR.edge('illusion',false,null,'strike').b,'illusions');
- const healed=k=>{const x=mk();x.p.moves=[heal];x.p.hp=1;x.p.maxhp=100000;x.p.kgAtk=x.p.regen=0;x.p.shield=1e9;x.p.shT=9;x.p.ch=99;heal.fx=[{k:'h',v:10}];const a=k==='open'?'charge':'basic';x.plan={turn:x.turn,act:a,kind:k,show:k};step(x,heal.id);return x.p.hp;};ok(healed('open')>healed('strike')*2,'healing in a quiet moment');ok(heal.fx[0].v===10,'the jutsu itself was changed');
+ const healed=k=>{const x=mk();x.p.moves=[heal];x.p.hp=1;x.p.maxhp=100000;x.p.kgAtk=x.p.regen=0;x.p.paRules=[];x.p.shield=1e9;x.p.shT=9;x.p.ch=99;heal.fx=[{k:'h',v:10}];const a=k==='open'?'charge':'basic';x.plan={turn:x.turn,act:a,kind:k,show:k};step(x,heal.id);return x.p.hp;};ok(healed('open')>healed('strike')*2,'healing in a quiet moment');ok(heal.fx[0].v===10,'the jutsu itself was changed');
  // sensing: no feints and names for three rounds, and an opening afterwards
  let q;for(let i=0;i<60;i++){q=mk();q.p.moves=[eye,plain];q.p.ch=999;q.e.moves=[bind];q.plan={turn:q.turn,act:bind.id,kind:'trick',show:'trick'};step(q,eye.id);if(q.frOp===q.turn)break;}
  ok(q.frOp===q.turn&&q.log.some(l=>/really doing/.test(l)),'sensing never saw through a trick');I.plan(q);ok(q.plan.show===q.plan.kind,'still fooled');ok(FR.fits(q,plain)&&/opening/.test(FR.fits(q,plain).w),'the opening is not shown');

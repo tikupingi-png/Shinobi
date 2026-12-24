@@ -21,10 +21,10 @@ function mbRankUp(){var m=mbS(),st=mbStand(),old=m.rk;
   if(m.rk>0&&st<30){m.rk=Math.max(0,m.rk-1);log('🏠 Your standing fell. The clan no longer counts you as '+MB_RK[m.rk+1]+'.','bad');}}
 /* 📚 library */
 function mbShelf(){var m=mbS(),s='';for(var i=0;i<=Math.min(m.rk,2);i++)s+=MB_SHELF[i];return s;}
-function mbLibList(){var sh=mbShelf();return CLAN[S.clan].nodes.filter(function(n){if(n.type!=='technique'||S.learned[n.id]||(n.branch||'').indexOf('mangekyo')===0||sh.indexOf(n.rank)<0)return false;
+function mbLibList(){var sh=mbShelf();return CLAN[S.clan].nodes.filter(function(n){if(n.type!=='technique'||n.pf||S.learned[n.id]||(n.branch||'').indexOf('mangekyo')===0||sh.indexOf(n.rank)<0)return false;
   if(typeof NZ_FTG_NODES!=='undefined'&&NZ_FTG_NODES[n.id])return false;var t=(n.technique_ids||[])[0];if(!t||!D.techs[t]||(typeof TC_FORBID!=='undefined'&&TC_FORBID[t]))return false;
   var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);if(!kgs.every(function(k){return hasKG(k);}))return false;if(n.nzAff&&typeof nzAff==='function'&&!nzAff())return false;return true;});}
-function mbStudy(id){var n=findNode(id);if(!n||!mbUse())return;var b=mtBlock(n);if(b){mbS().ap++;toast('Not yet: '+b);return;}
+function mbStudy(id){var n=findNode(id);if(!n||!mbUse())return;var b=PATHS.why(n)||mtBlock(n);if(b){mbS().ap++;toast('Not yet: '+b);return;}
   mbCs(1);if(LW.strong(n)&&LW.manual()){LW.earn(n,{k:'box'});return;}log('📚 In the clan library you study '+n.name+' straight from the old scrolls.','good');mtLearn(n.id,{hint:'the '+cname(S.clan)+' library',free:true});}
 function mbRead(){if(!mbUse())return;var g=ri(20,35);mtAdd('clan',g);gainXP(10+S.level,'study');log('📚 You read in the clan library (🩸 Clan & Bloodline mastery +'+g+').','info');save();render();}
 function mbForb(){var m=mbS(),L=(MB_FORB[S.clan]||[]).filter(function(t){return D.techs[t]&&!(typeof tcKnown==='function'&&tcKnown(t));});if(!L.length){toast('Your clan keeps no forbidden scroll you could learn.');return;}

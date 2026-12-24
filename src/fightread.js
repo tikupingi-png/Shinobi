@@ -28,7 +28,7 @@ function frUse(m){if(!m)return 'attack';var t=m.tid&&D.techs[m.tid]||{},k=m.tid|
   else if(cat==='buf')u=/step|flicker|blink|afterimage|swift|teleport|flying thunder|shunshin/i.test(nm)||fx.some(function(e){return frStat(e,/speed/);})?'move':t.t==='sensory'||t.t==='dojutsu'||fx.some(function(e){return frStat(e,/perception/);})?'sense':'boost';
   else u=t.t==='genjutsu'?'illusion':hold&&/bind|prison|trap|tether|possess|imitation|coffin|restrain|snare|cage|shackle|web|neck|sewing|chain|roots/i.test(nm)||m.rank!=='S'&&fx.some(function(e){return e.k==='t'&&stsId(e.s)==='bound'&&e.c>=.5;})||!dmg&&sts.length?'bind':'attack';
   return m.fr=u;}
-function frFast(m){return !m||/[DC]/.test(m.rank||'D')||(m.fx||[]).some(function(e){return e.k==='d'&&e.s==='taijutsu';})&&!/[AS]/.test(m.rank);}
+function frFast(m){return !m||m.quick||/[DC]/.test(m.rank||'D')||(m.fx||[]).some(function(e){return e.k==='d'&&e.s==='taijutsu';})&&!/[AS]/.test(m.rank);}
 /* what somebody is doing this round, for the other one */
 function frKind(f,act){if(act==='basic'||act==='it:int')return 'strike';if(act==='guard'||act==='hold')return 'guard';if(act==='charge'||act==='sj:byakugo')return 'open';if(act==='fore'||act==='it:dod'||act==='flee')return 'away';if(/^(eye|mku):/.test(act))return 'eye';
   var m=(f.moves||[]).filter(function(x){return x.id===act;})[0];if(!m)return 'strike';
@@ -77,7 +77,7 @@ var _frDo=doAction;doAction=function(c,f,o,act){var me=this,ar=arguments,go=func
     var u=m?frUse(m):act==='basic'?'attack':'';if(c.frOp===c.turn-1&&frBlow(u)){x=x||{};var x1={};for(var j in x)x1[j]=x[j];x=x1;x.hit=(x.hit||1)*FR_OPEN;}
     if(!x){var r0=go();if(/^it:/.test(act)&&(c.itStop||c.itMiss))c.frOp=c.turn;return r0;}var r=frRun(c,f,o,act,x,go);if(o.hp<=0||c.over)return r;
     if(x.stop){if(R()<clamp(x.stop+(f.speed-o.speed)/300,.1,.75)){c.itStop=1;if(u==='sense')c.frOp=c.turn;frLog(c,u==='sense'?'see':'stop',x);}}
-    else if(x.miss){if(R()<clamp(x.miss+(f.speed-o.speed)/300,.15,.8)){c.itMiss=1;c.frOp=c.turn;frLog(c,'miss',x);}}
+    else if(x.miss){if(R()<clamp(x.miss*((frMove(o,P.act)||{}).sure?.35:1)+(f.speed-o.speed)/300,.15,.8)){c.itMiss=1;c.frOp=c.turn;frLog(c,'miss',x);}}
     else if(x.take){c.frTake=x.take;c.frWhy=x;if(x.shut){c.frShut=f;c.frOp=c.turn;}}
     if(u==='sense')c.frSee=c.turn+3;
     return r;}
@@ -132,7 +132,7 @@ function frTop(L){var F=frS(),st=L.filter(function(i){return F.s[i.x.id];});if(s
 function frRow(c,it){var x=it.x,m=x.move,on=frS().s[x.id],f=it.fit,ey=x.eye&&x.eye.img,K=FR_KINDS[it.use]||FR_KINDS.attack;
   var d=m?ampDescription154(c,m):x.eye&&x.sg?((MKU_AB[x.eye.abId]||{}).d||'')+' Strain '+x.sg.vs+'.':x.id==='fore'?'reads the next strike':'',el=m&&m.el?EL_ICON[m.el]+' ':'';
   return '<div class="fr-row'+(f&&f.g?' fit':'')+(it.ok?'':' no')+'"><button class="btn cbtn'+(ey?' ms-cbtn':'')+'" '+(it.ok?'data-cb="'+x.id+'"':'disabled')+'>'+(ey?'<img class="ms-eye-ico ms-eye-btn" src="'+ey+'" alt="'+esc(x.eye.name)+'">':'<i class="fr-ic">'+K[0]+'</i>')+
-    '<div class="grow">'+el+esc(x.label)+(f&&it.ok?'<em class="'+(f.g?'g':'b')+'">'+(f.g?'✓ ':'✗ ')+esc(f.w)+'</em>':'')+'<small>'+(m?m.rank+' · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.duo?' · once per fight':m&&m.cd?' · every '+(m.cd+1)+' rounds':'')+(d?' · '+esc(d):'')+(it.ok?'':' · <b>'+esc(String(it.why||'').replace(/^cooldown (\d+)$/,function(_,n){return 'ready in '+n;}))+'</b>')+'</small></div></button>'+
+    '<div class="grow">'+el+esc(x.label)+(f&&it.ok?'<em class="'+(f.g?'g':'b')+'">'+(f.g?'✓ ':'✗ ')+esc(f.w)+'</em>':'')+'<small>'+(m?m.rank+' · ':'')+(x.cost?x.cost+' chakra':'free')+(m&&m.duo?' · once per fight':m&&m.cd?' · every '+(m.cd+1)+' rounds':'')+(d?' · '+esc(d):'')+(m&&m.pa?'<br>'+esc(PATHS.row(m)):'')+(it.ok?'':' · <b>'+esc(String(it.why||'').replace(/^cooldown (\d+)$/,function(_,n){return 'ready in '+n;}))+'</b>')+'</small></div></button>'+
     '<button class="fr-star'+(on?' on':'')+'" data-fr="'+x.id+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Remove from favourites':'Keep at the top')+'">'+(on?'★':'☆')+'</button></div>';}
 function frBody(c){var L=frList(c),by={},all=FR_ORDER.filter(function(u){by[u]=L.filter(function(i){return i.use===u;});return by[u].length;}),tabs=(L.length?['fav']:[]).concat(all);
   c.ui=c.ui||{};if(tabs.indexOf(c.ui.fr)<0)c.ui.fr=tabs[0];var T=c.ui.fr,R1=T==='fav'?frTop(L):by[T]||[];

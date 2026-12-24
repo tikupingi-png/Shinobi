@@ -275,6 +275,38 @@ ENGINE.define('path', 'kites', {title: 'The Way of the Kite', icon: '🪁', clan
   {t: 'In the storm', x: 'You hear where it is quiet.', learn: ['lee'], need: 'kg.wind_ear&rank.chunin'}]});
 ```
 
+**A path in the tree of a clan** (`src/paths.js`) has a clan, exactly five steps of the ranks D, C, B, A, S, and three `levels` in every step. Three of them make a clan's tree; a clan without any keeps the tree it has. The first two steps are for everybody, from the third on you walk one path, after four steps a second one, and never a third. The first level is what you can do on the day you learn it; level 2 needs 6 points and level 3 needs 18 (a use in a fight gives 1, up to 3 per fight; practice gives 3; a year gives 1, on your own path 2). The next step wants level 2 of the one before.
+
+```js
+ENGINE.pack('the long string', {
+  technique: {
+    knot: {name: 'Tanuma Knot', rank: 'D', use: 'bind', clan: 'tanuma', status: {is: 'slowed', chance: 0.5, turns: 2}, text: 'Every child here can tie it. Nobody can untie it.'},
+    old_knot: {name: 'Grandmother’s Knot', rank: 'D', use: 'bind', clan: 'tanuma', status: {is: 'bound', chance: 0.4, turns: 2}, text: 'It gets tighter when you swear.'},
+    reel: {name: 'Reel In', rank: 'C', use: 'attack', clan: 'tanuma', power: 60, text: 'They were over there. Now they are here.'},
+    cut_line: {name: 'Glass on the Line', rank: 'B', use: 'attack', clan: 'tanuma', power: 170, text: 'Kite fighters glue glass to it. You found another use.'},
+    high_wind: {name: 'High Wind', rank: 'A', use: 'attack', clan: 'tanuma', power: 450, text: 'It is always there. You only have to let it down.'},
+    letter: {name: 'The Letter over the Wall', rank: 'S', use: 'attack', clan: 'tanuma', power: 1000, text: 'The first kite of the clan carried it. It arrived.'}},
+  path: {long_string: {title: 'The Long String', icon: '🪁', clan: 'tanuma', text: 'You let go, and it still comes back.',
+    rule: {is: 'creep', x: 'The string gets shorter every round.', say: 'there’s a string round one ankle.'}, steps: [
+    {t: 'A knot', art: 'knot', x: 'You learned it on your sister’s shoelaces.', levels: [
+      {t: 'One foot', x: 'It slows them down.'},
+      {t: 'Both', x: 'And there’s nowhere to jump to.', status: {is: 'bound', chance: 0.5, turns: 2}, with: ['old_knot']},
+      {t: 'You pull', x: 'They hit whatever you point them at.', does: ['turn']}]},
+    {t: 'Reel in', art: 'reel', x: 'Slowly, so that the line doesn’t tear.', levels: [
+      {t: 'Hand over hand', x: 'They land at your feet.'}, {t: 'With a jerk', x: 'Too fast for seals.', does: ['fast']}, {t: 'Round once', x: 'They can’t jump off.', power: 90, does: ['sure']}]},
+    {t: 'Glass', art: 'cut_line', x: 'You see it only when the sun’s on it.', levels: [
+      {t: 'One cut', x: 'Thin and deep.'}, {t: 'Through the armour', x: 'Glass doesn’t ask.', does: ['through']}, {t: 'It bleeds', x: 'And goes on bleeding.', status: {is: 'bleeding', chance: 0.6, turns: 3}}]},
+    {t: 'High wind', art: 'high_wind', x: 'You whistle, and it comes down.', levels: [
+      {t: 'It comes', x: 'Whoever’s standing isn’t.'}, {t: 'It tidies up', x: 'Their shields fly off over the roofs.', does: ['snuff']}, {t: 'It carries you', x: 'For three rounds they hit the place where you were.', does: ['read:3']}]},
+    {t: 'The letter', art: 'letter', x: 'It got there. That’s all anybody wanted to know.', levels: [
+      {t: 'Over the wall', x: 'No wall has ever been high enough.'}, {t: 'Read aloud', x: 'It says what your next blow’s going to do.', does: ['mark']}, {t: 'Signed', x: 'Whoever’s already held gets it in full.', does: ['bare', 'sure']}]}]}}});
+```
+- `art`: the jutsu of the step, one that exists already or one of your own (`technique`). It keeps its name, its picture and everybody who can teach it. From rank B on it's learned from people like every strong jutsu.
+- A level says what's new; everything else stays as in the level before. `use`, `power` (a number, or a list for several hits), `scale`, `shield`, `heal`, `status`, `buff`, `weak`, `cost`, `wait` as in `technique`, and `does`. **A level has to change what the jutsu does.** A level that only hits harder is left out with a message.
+- `does`: `sure` `through` `fast` `bare` (more against somebody held) `burst` (more against somebody burning) `first` `end` `turn` (whoever is held hits themselves) `mark` (your next attack lands) `cleanse` `snuff` (takes away their shields and help) `riposte:3` `read:3` `endure` `reflect:40` `echo:80` (copies their last jutsu) `steal:6` `calm:15` `price:5`. A new one: `PATHS.does('name', {x: 'in words', hit: h => …, after: h => …})`. They work the same for you, for a fight that runs by itself, and for enemies (their level decides: a master shows level 3).
+- `with`: older jutsu of the clan that belong to this level. They leave the tree, come by themselves with the level, and are the same button in a fight. Whoever could teach one of them can now teach the step. `gift`: a passive that comes with the step. Every jutsu of the old tree should end up as a step, in a `with` or as a `gift`; `tools/smoke-paths.js` looks for forgotten ones.
+- `rule`: how somebody fights from the third step on. `is`: `creep` `ahead` `herbs` `seen` `embers` `rebound` `sweat` `draw` `clean`. A new one: `PATHS.rule('name', {blow: (c, me, them) => 1.2})`, with `blow`, `hurt`, `status` or `turn`. Strong enemies and bosses have heard of somebody who walks a path: they come with 10% (bosses 14%) more health, and the log says so.
+
 ### story
 Chapters in order; `gap` years between them. `w` counts for all chapters. A chapter whose time is over goes by without you: later ones can ask for `miss1`, `miss2`. See section 2. Here a teacher who doesn't take everybody:
 

@@ -92,7 +92,7 @@ var LW=(function(){
     function add(k,x,why,o){L.push(Object.assign({k:k,x:x,why:why||'',ok:!why&&!full},o));if(!why&&full)L[L.length-1].why=full;}
     if(!t||!need)return L;
     /* somebody who knows it */
-    var out=0;knowers(t).map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
+    var out=0,all=PATHS.techs(n),who=all.length>1?all.reduce(function(a,x){return a.concat(knowers(x).filter(function(c){return a.indexOf(c)<0;}));},[]):knowers(t);who.map(function(c){return [c,isMet(CHAR[c])?0:CHAR[c].village===S.village?1:2];}).sort(function(a,b){return a[1]-b[1]||tcBond(b[0])-tcBond(a[0]);}).forEach(function(q){
       var c=q[0],P=CHAR[c],st,why='',nm;if(tcDead(c)||S.canonId===c||'DCBAS'.indexOf((D.techs[t]||{}).r)>age(c))return;if(q[1]&&out>=2)return;if(q[1])out++;nm=EP.first?EP.first(P.name,c):P.name;
       st=WLEDGER.actorStatus(c,S);if(q[1])why='You haven’t met '+(P.sex==='f'?'her':'him')+' yet';else if(st&&!st.available&&st.exists)why={captive:'is being held captive',missing:'is missing',injured:'is hurt'}[st.state]||'is away';
       else if((st=tcCanTeach(c)))why=st==='is too young to teach'?'Too young to teach':st;else if(tcHostile(c))why='The two of you are on different sides';else if(tcAskedThisYear(c))why='You’ve had your hour this year. Next year again';
@@ -196,7 +196,7 @@ var LW=(function(){
   function go(n,w){
     if(!w||S.learned[n.id])return false;var ls={n:n.id,t:tid(n),k:w.k,ref:w.ref,cid:w.cid,v:w.v,cl:w.cl,pay:w.pay},p,no='';
     if(now()){toast('You’re in the middle of a lesson.');return false;}var b=_nb(n);if(w.k!=='person'&&b&&!(n.open&&!libOwned(n)&&w.k!=='alone')){toast('Not yet: '+b);return false;}
-    if(w.k!=='person'){var mb=mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
+    if(w.k!=='person'){var mb=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
     if(!w.ok){if(!canNag(w)){toast(w.why);return false;}no=w.k==='elder'?w.nay:/different sides/.test(w.why)?'foe':'bond';}
     if(w.k==='person'&&!no){tcAsk(w.cid,ls.t);return true;}
     if(w.k==='person'){if(tcAskedThisYear(w.cid))return false;tcS().y[w.cid]=curYear();}
@@ -215,7 +215,7 @@ var LW=(function(){
   var ICON={person:'🗣️',family:'🏠',sensei:'🥋',elder:'⛩️',head:'👑',box:'📚',place:'🏚️',scroll:'📜',shelf:'📚',abroad:'🧭',hunt:'⚔️',alone:'🌙',copy:'👁️'};
   var VERB={person:'Ask',family:'Ask',sensei:'Ask',elder:'Ask',head:'Open',box:'Read',place:'Go',scroll:'Read',shelf:'Read',abroad:'Go',hunt:'Go',alone:'Try'};
   function rows(n){
-    var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
+    var L=ways(n).sort(function(a,b){return (b.ok-a.ok)||ORDER[a.k]-ORDER[b.k];}),base=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n)||'';
     if(n.requires)n.requires.some(function(id){var p=findNode(id);if(p&&!S.learned[id]&&!base&&!n.open){base='Learn '+p.name+' first';return true;}return false;});
     return L.slice(0,7).map(function(w){return {w:w,go:w.ok&&!base,nag:!base&&canNag(w),base:base};});}
   function key(w){return w.k+(w.cid||w.ref?'~'+(w.cid||w.ref):'');}
@@ -229,8 +229,10 @@ var LW=(function(){
   function sheet(id){var n=findNode(id)||OPEN_BY_ID[id];if(!n)return;queueModal({title:n.name,tag:n.rank+'-rank',html:(tech(n).d?'<p class="muted">'+esc(tech(n).d)+'</p>':'')+html(n),choices:[{text:'Close'}],bind:function(){bind($('mbox'));}});}
   function bind(box){Array.prototype.forEach.call(box.querySelectorAll('[data-a="lw"]'),function(b){b.onclick=function(){shut();click(b.getAttribute('data-g'));if(!modalOn)nextModal();};});Array.prototype.forEach.call(box.querySelectorAll('[data-lws]'),function(b){b.onclick=function(){shut();sheet(b.getAttribute('data-lws'));};});}
   /* everybody and everything that would show you something this year */
-  function open(){
-    var seen={},L=[];clanNodes(S.clan).concat(OPEN_NODES.filter(function(n){return !n.tc&&!n.adapt;}),tcMet()).forEach(function(n){if(!tid(n)||seen[n.id]||seen[tid(n)]||tcKnown(tid(n))||S.learned[n.id]||!strong(n)&&!n.tc)return;seen[n.id]=seen[tid(n)]=1;if(mtBlock(n)||famMissing(n).length||natGate(n))return;
+  var OP=null; // the same question in the same situation gets the same answer
+  function open(){var k=JSON.stringify([S.lineage,S.name,S.age,S.rank,S.level,S.ryo,S.village,S.clanStanding,S.blood,S.kg,S.nat,S.learned,S.mast,S.tc,S.npc,S.family,S.team,S.pa,S.lib,S.world&&S.world.dead]);if(!OP||OP.k!==k)OP={k:k,L:look()};return OP.L.slice();}
+  function look(){
+    var seen={},L=[];clanNodes(S.clan).concat(OPEN_NODES.filter(function(n){return !n.tc&&!n.adapt;}),tcMet()).forEach(function(n){if(!tid(n)||seen[n.id]||seen[tid(n)]||tcKnown(tid(n))||S.learned[n.id]||!strong(n)&&!n.tc)return;seen[n.id]=seen[tid(n)]=1;if(PATHS.why(n)||mtBlock(n)||famMissing(n).length||natGate(n))return;
       if(!n.open&&_nb(n))return;var o=ways(n).filter(function(w){return w.ok;});if(o.length)L.push([n,best(o),o.length]);});
     return L.sort(function(a,b){return 'DCBAS'.indexOf(b[0].rank)-'DCBAS'.indexOf(a[0].rank)||ORDER[a[1].k]-ORDER[b[1].k]||(a[0].name<b[0].name?-1:1);});}
   function tcMet(){var o=[];Object.keys(S.npc||{}).forEach(function(c){if(CHAR[c]&&isMet(CHAR[c]))tcKnows(c).forEach(function(t){if('BAS'.indexOf(tcRank(t))>=0)o.push(tcTarget(t));});});return o;}

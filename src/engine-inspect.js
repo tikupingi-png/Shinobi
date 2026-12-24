@@ -79,9 +79,9 @@ function rows(){var L=[];if(!S)return L;E.SRC.forEach(function(s){if(s.rows)try{
 function notes(){
   var all=E.KORD.map(function(k){return E.list(k).map(function(en){return JSON.stringify(en.data);}).join('\n');}).join('\n'),L=[];
   function said(x){return new RegExp('\\b'+x+'\\b').test(all);}
-  function taught(id){var en=E.get('technique',id);return !en||en.data.how==='tree'||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});});}
+  function taught(id){var en=E.get('technique',id);return !en||en.data.how==='tree'||!!PATHS.BY[(E.tech(id)||'')]||!!PATHS.FOLD[(E.tech(id)||'')]||said('learn:(st_|tq_)?'+en.id)||E.list('path').some(function(p){return said('step:'+p.id)&&p.data.steps.some(function(s){return s.learn.indexOf(en.id)>=0;});});}
   E.list('technique').forEach(function(en){if(!taught(en.id))L.push('technique '+en.id+': nobody teaches it');});
-  E.list('path').forEach(function(p){p.data.steps.some(function(s,i){var t=s.learn.filter(function(x){return !taught(E.bare(x).replace(/^(st|tq)_/,''));})[0];if(t)L.push('path '+p.id+': can never be finished, nobody teaches '+t+' (step '+(i+1)+', '+s.t+')');return t;});});
+  E.list('path').forEach(function(p){if(p.data.steps[0].levels)return;p.data.steps.some(function(s,i){var t=s.learn.filter(function(x){return !taught(E.bare(x).replace(/^(st|tq)_/,''));})[0];if(t)L.push('path '+p.id+': can never be finished, nobody teaches '+t+' (step '+(i+1)+', '+s.t+')');return t;});});
   E.list('bloodline').forEach(function(en){if(!said('awaken:(kg_)?'+en.id))L.push('bloodline '+en.id+': nothing ever awakens it');});
   E.list('worldchange').forEach(function(en){if(!en.data.if&&!said('world:'+en.id))L.push('worldchange '+en.id+': nothing ever causes it');});return L;}
 function errs(){return typeof errList==='function'?errList():[];}

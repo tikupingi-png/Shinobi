@@ -26,7 +26,7 @@ var IT_SAY={stun:[['💫','{n} can’t move.','Now. As hard as you can.']],
 function itText(c){var P=c.plan,k=P.kind==='stun'?'stun':P.show,L=IT_SAY[k],x=L[c.turn%L.length],n=itName(c);
   if(P.name)return {i:x[0],t:'You know this one: '+P.name+'.',d:k==='heavy'?IT_ELN[P.el]||'Something big is coming.':x[2]};
   return {i:x[0],t:x[1].replace('{n}',n),d:x[2].replace('{el}',IT_ELN[P.el]||'Something big is coming.')};}
-function itChance(c,r){var P=c.plan,ch=IT_CH[r][P.kind]||0;ch+=clamp((c.p.speed-c.e.speed)/250,-.15,.1);if(c.itLast===r)ch*=.6;if(c.p.sharingan>0&&!S.blind&&ch>0)ch+=.05;return IT_CH[r][P.kind]?clamp(ch,.05,.95):0;}
+function itChance(c,r){var P=c.plan,ch=IT_CH[r][P.kind]||0;ch+=clamp((c.p.speed-c.e.speed)/250,-.15,.1);if(c.itLast===r)ch*=.6;if(r==='dod'&&(itMove(c,P.act)||{}).sure)ch*=.4;if(c.p.sharingan>0&&!S.blind&&ch>0)ch+=.05;return IT_CH[r][P.kind]?clamp(ch,.05,.95):0;}
 function itReact(c,r){var P=c.plan,p=c.p,e=c.e,n=e.name.split(' (')[0],ok=!!P&&P.act&&R()<itChance(c,r);c.itLast2=r;
   if(r==='int'){var h=dealDamage(c,p,e,basePow(p.lv)*.45,'taijutsu',ok);
     if(ok){c.itStop=1;c.log.push('⚡ You’re there before '+n+' is finished'+(h.dmg?' — '+h.dmg:'')+'.');}

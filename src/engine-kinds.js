@@ -138,14 +138,23 @@ var _nb=nodeBlock;nodeBlock=function(n){if(n&&n.en&&!S.learned[n.id]){var d=E.ge
 var _ll=libList;libList=function(){return _ll.apply(this,arguments).filter(function(n){return !n.en||(E.get('technique',n.en)||{data:{how:'tree'}}).data.how==='tree';});};
 
 /* a path is a row of big steps; a step is done when everything it teaches is known (or when a story gave it) */
-E.kind('path',{order:40,title:'A path',icon:'⛰️',fields:{title:'str!',icon:'str',text:'str!',clan:'clan',steps:'list!'},
-  check:function(en,bad,env){var L=en.data.steps;if(!Array.isArray(L)||!L.length)return bad('steps','a path needs steps');en.data.steps=L.map(function(s,i){s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',learn:{t:'list:tech',d:[]},need:'cond'},'steps['+(i+1)+'].',env);return s;});},
-  setup:function(en){var c=en.data.clan&&CLAN[full('clan',en.data.clan)],b='en_'+en.id,prev=null;if(c)c.branches[b]=en.data.title;
+/* a path with levels in its steps is one of the paths in a clan's tree (paths.js) */
+function treePath(en,bad,env){var d=en.data;if(!d.clan)bad('clan','a path in the tree belongs to a clan');if(d.steps.length!==5)bad('steps','a path in the tree has five big steps');
+  if(d.rule&&(!PATHS.RULES[d.rule.is]||!d.rule.x))bad('rule','{is: '+Object.keys(PATHS.RULES).join('|')+', x: "…"}');
+  function states(at,x){(Array.isArray(x)?x:[x]).forEach(function(s){if(!STS_ALIAS[s.is])bad(at,'no such state: '+s.is);});}function stat(at,x){(Array.isArray(x)?x:[x]).forEach(function(s){if(STATS.indexOf(s.stat)<0)bad(at,'{stat:"speed", pct:15, turns:3}');});}
+  d.steps=d.steps.map(function(s,i){var at='steps['+(i+1)+'].',r;s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',art:'tech!',need:'cond',gift:'str',levels:'list!'},at,env);var t=E.tech(s.art);if(!t)return s;s.learn=[t];
+    if(D.techs[t].r!=='DCBAS'.charAt(i))bad(at+'art','step '+(i+1)+' is a jutsu of rank '+'DCBAS'.charAt(i));if(!s.levels||s.levels.length!==3)bad(at+'levels','a step has three levels');
+    (s.levels||[]).forEach(function(v,j){var a=at+'levels['+(j+1)+'].';E.fields(en,v,{t:'str!',x:'str!',use:'enum:attack|wall|bind|illusion|move|sense|boost|heal',power:'any',shield:'int',shieldTurns:'int',heal:'int',scale:'stat',cost:'int',wait:'int',status:'any',buff:'any',weak:'any',does:'any','with':'list:tech'},a,env);
+      if(v.status)states(a+'status',v.status);if(v.buff)stat(a+'buff',v.buff);if(v.weak)stat(a+'weak',v.weak);(v.does||[]).forEach(function(x){if(!PATHS.DOES[x.split(':')[0]]||x==='own')bad(a+'does','unknown: '+x+'. Known: '+Object.keys(PATHS.DOES).join(', '));});
+      if(j&&!v.status&&!v.does&&!v.buff&&!v.weak&&!v.shield&&!v.heal&&!v.use)bad(a,'a level changes what the jutsu does, not only how hard it hits');});return s;});}
+E.kind('path',{order:40,title:'A path',icon:'⛰️',fields:{title:'str!',icon:'str',text:'str!',clan:'clan',rule:'map',steps:'list!'},
+  check:function(en,bad,env){var L=en.data.steps;if(Array.isArray(L)&&L.some(function(s){return s&&s.levels;}))return treePath(en,bad,env);if(!Array.isArray(L)||!L.length)return bad('steps','a path needs steps');en.data.steps=L.map(function(s,i){s=Object.assign({},s);E.fields(en,s,{t:'str!',x:'str!',learn:{t:'list:tech',d:[]},need:'cond'},'steps['+(i+1)+'].',env);return s;});},
+  setup:function(en){if(en.data.steps[0].levels){PATHS.add(en);return;}var c=en.data.clan&&CLAN[full('clan',en.data.clan)],b='en_'+en.id,prev=null;if(c)c.branches[b]=en.data.title;
     en.data.steps.forEach(function(s){(s.learn||[]).forEach(function(t){var n=E.nodes().t[E.tech(t)];if(n&&n.en&&c){n.branch=b;if(prev)n.requires=[prev];prev=n.id;}});});}});
 function steps(id){var en=E.get('path',id),g=E.state().path[id]||0,n=0;if(!en)return 0;en.data.steps.every(function(s,i){var ok=i<g||s.learn.length&&s.learn.every(known);if(ok)n++;return ok;});return n;}
-function step(id){var en=E.get('path',id),e=E.state(),n=steps(id),s=en&&en.data.steps[n];if(!s)return '';if(s.need&&!E.test(s.need))return '';s.learn.forEach(learnT);e.path[id]=n+1;return '⛰️ '+en.data.title+': '+s.t;}
+function step(id){var en=E.get('path',id),e=E.state(),n=steps(id),s=en&&en.data.steps[n];if(!s)return '';if(s.need&&!E.test(s.need)||s.levels&&PATHS.shut(id,n))return '';s.learn.forEach(learnT);e.path[id]=n+1;return '⛰️ '+en.data.title+': '+s.t;}
 /* why the next step can't be taken: '' means that it can, null that the path is finished */
-function stepWhy(id){var en=E.get('path',id),s=en&&en.data.steps[steps(id)];return !s?null:s.need?E.lacks(s.need).join(', '):'';}
+function stepWhy(id){var en=E.get('path',id),s=en&&en.data.steps[steps(id)];return !s?null:s.levels&&PATHS.shut(id,steps(id))?PATHS.shut(id,steps(id)):s.need?E.lacks(s.need).join(', '):'';}
 
 /* ---- prices: what a power costs, year after year ---- */
 E.kind('price',{order:45,title:'A price',icon:'🩸',chance:0.6,fields:{title:'str!',type:'enum:body|hunt|clan!',blood:'blood',tech:'tech',when:'cond',starts:'text',steps:'list',cure:'cond',scenes:'scenes'},
