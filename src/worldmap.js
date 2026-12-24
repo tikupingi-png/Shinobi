@@ -207,11 +207,9 @@ function wdYear(){
   var w=wdEnsure(),y=curYear();if(!S.alive)return;var f=w.forces,str=VSTR[S.village]||30;
   f.genin+=Math.round(str*0.12);f.chunin+=Math.round(str*0.04);f.jonin+=R()<0.5?1:0; // Academy graduates and field promotions
   wdVillages().forEach(function(v){var r=w.rel[v]||0;w.rel[v]=clamp(r+(r>0?-1:r<0?1:0)+ri(-4,4)+(w.ally[v]?1:0),-100,100);});
-  // a hostile village warns first, then declares war the next year unless relations recover (prevent wars)
+  // a quarrel climbs step by step to an ultimatum, then to war, unless somebody stops it
   var cw=wdCanonWar();
-  wdVillages().forEach(function(v){if(wdAtWar(v)||w.ally[v])return;var r=w.rel[v];
-    if(w.warn[v]){if(r<=-40&&!cw){var x=wdStartWar(v,'ai');wdLog('⚔️ '+vname(v)+' declared war on '+vname(S.village)+'!','bad');}else wdLog('🕊️ '+vname(v)+' stepped back from war.','info');delete w.warn[v];return;}
-    if(r<=-55&&R()<0.35&&!cw){w.warn[v]=y;wdLog('⚠️ Spies report that '+vname(v)+' is preparing for war against '+vname(S.village)+'.'+(wdIsKage()?' Send envoys or make allies to prevent it.':''),'bad');}});
+  QUARREL.year(w,y,cw); // quarrel.js
   // wars elsewhere (who fights whom on the map)
   w.ai=(w.ai||[]).filter(function(x){return R()>0.3;});if(!cw&&R()<0.12&&w.ai.length<2){var vs=wdVillages(),a=pickA(vs),b=pickA(vs);if(a!==b)w.ai.push({a:a,b:b,y:y});}
   // fronts move

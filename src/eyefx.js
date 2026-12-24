@@ -34,8 +34,8 @@ var EYEFX=(function(){
   function veins(c,g){if(g<=0)return;c.lineCap='round';VEIN.forEach(function(v,j){var n=(v.length-1)*clip(g*1.3-j*.05);for(var i=0;i<n;i++){var f=clip(n-i),p=v[i],q=v[i+1];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f);c.lineWidth=5.5-i;c.strokeStyle='rgba(176,160,205,.62)';c.stroke();}});}
   /* one picture at time t; fast: the short version */
   function draw(c,W,H,o,t){
-    var eye=o.eye,L=LOOK[eye]||['#fff','#ff1a08','#ff1a08'],f=o.jutsu,q0=f!=null,z=q0?.12:.75,s=Math.min(W/960,H/(f?1500:560),1.25*(W>1500?2:1)),
-      op=clip((t-z)/(q0?.16:.3)),open=op<1?ease(op):1,gl=op<=0?0:Math.max(.16,1-(t-z)/(q0?.7:1.7)),a=ease((t-z-(q0?.1:.45))/(q0?.2:.9)),w=t-z-(q0?.3:1.7),
+    var eye=o.eye,L=LOOK[eye]||['#fff','#ff1a08','#ff1a08'],f=o.jutsu,q0=f!=null,z=q0?.12:.45,s=Math.min(W/960,H/(f?1500:560),1.25*(W>1500?2:1)),
+      op=clip((t-z)/(q0?.16:.3)),open=op<1?ease(op):1,gl=op<=0?0:Math.max(.16,1-(t-z)/(q0?.7:1.7)),a=ease((t-z-(q0?.1:.35))/(q0?.2:.7)),w=t-z-(q0?.3:1.25),
       turn=w<=0?0:q0?w*w*9:Math.PI*2*(ease(w/.55)+(w>1?ease((w-1)/.45)*2:0)),live=!/^(byakugan|rinnegan|ketsuryugan)$/.test(eye);
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);
     c.translate(W/2,H*.44);c.scale(s,s);if(f&&t>z+.35){c.translate(Math.sin(t*90)*3,Math.cos(t*77)*3);}c.translate(-455,-240);
@@ -49,7 +49,7 @@ var EYEFX=(function(){
         c.save();lids(c,open);c.clip();c.beginPath();TOP.forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.lineWidth=44;c.strokeStyle='rgba(20,8,12,.3)';c.stroke();c.restore();
         c.save();c.globalCompositeOperation='lighter';var g=c.createRadialGradient(IX,IY,IR*.3,IX,IY,IR*2.3),q=L[2];g.addColorStop(0,q);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=gl*.75*open;c.fillStyle=g;c.fillRect(IX-160,IY-160,320,320);c.restore();
         c.beginPath();TOP.forEach(function(p,i){var q=LOW[i],x=q[0]+(p[0]-q[0])*open,y=q[1]+(p[1]-q[1])*open;if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#050000';c.stroke();
-        if(o.blood&&t>z+1.5&&!side){var h=ease((t-z-1.5)/1.8)*118,b=ease((t-z-1.5)/.6);c.fillStyle='#7d0c12';c.beginPath();c.moveTo(98-30*b,300);c.quadraticCurveTo(130,322,200-30*(1-b),312);c.quadraticCurveTo(160,328,146,330);c.quadraticCurveTo(143,312+h*.6,146,312+h);c.arc(137,312+h,9*b,0,Math.PI);c.quadraticCurveTo(131,312+h*.6,126,328);c.quadraticCurveTo(104,322,98-30*b,300);c.fill();c.fillStyle='rgba(255,190,190,.7)';c.beginPath();c.ellipse(134,310+h,1.8,5*b,0,0,7);c.fill();}}
+        if(o.blood&&t>z+1.1&&!side){var h=ease((t-z-1.1)/1.8)*118,b=ease((t-z-1.1)/.6);c.fillStyle='#7d0c12';c.beginPath();c.moveTo(98-30*b,300);c.quadraticCurveTo(130,322,200-30*(1-b),312);c.quadraticCurveTo(160,328,146,330);c.quadraticCurveTo(143,312+h*.6,146,312+h);c.arc(137,312+h,9*b,0,Math.PI);c.quadraticCurveTo(131,312+h*.6,126,328);c.quadraticCurveTo(104,322,98-30*b,300);c.fill();c.fillStyle='rgba(255,190,190,.7)';c.beginPath();c.ellipse(134,310+h,1.8,5*b,0,0,7);c.fill();}}
       c.restore();}
     if(f)front(c,f,t-z);}
   function rnd(i){var x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x);}
@@ -67,7 +67,7 @@ var EYEFX=(function(){
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
   function next(){var o=Q.shift();if(!o){cur=null;return;}
-    var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.jutsu!=null?(o.jutsu?2.3:1.6):4.3,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
+    var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
     var cap=document.createElement('div');cap.className='efx-cap'+(o.jutsu!=null?' fast':'');cap.innerHTML='<b>'+esc(o.title||'')+'</b>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'');b.appendChild(cap);
     document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.jutsu)art(o.jutsu);
     function end(){if(done)return;done=true;b.classList.add('out');setTimeout(function(){b.remove();next();},220);}
@@ -82,12 +82,16 @@ window.EYEFX=EYEFX;
 /* the moment it awakens, and every new tomoe */
 var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id))EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){if(window.SL_DEBUG)throw e;}return r;};
-/* in a fight: the eye first, then what it does. And the button in the bloodline tab */
+/* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
+var efSeen={},_efRun=runCombat;runCombat=function(){efSeen={};return _efRun.apply(this,arguments);};
+function efUse(a){ // what a button of the fight shows, or null
+  var ab=a==='eye:R'?S.mk&&S.mk.R&&S.mk.R.ab:a==='eye:L'||a==='eye:u'?S.mk&&S.mk.L&&S.mk.L.ab:a==='eye:sus'?'susanoo':null;
+  if(ab&&MKU_AB[ab])return {k:ab,eye:EYEFX.mine(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan'),title:MKU_AB[ab].n,jutsu:EYEFX.JUTSU[ab]||''};
+  return null;}
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
-  var b=ev.target&&ev.target.closest?ev.target.closest('[data-cb^="eye:"],[data-eyefx]'):null;if(!b||!S)return;
+  var b=ev.target&&ev.target.closest?ev.target.closest('[data-cb],[data-eyefx]'):null;if(!b||!S)return;
   try{if(b.hasAttribute('data-eyefx')){if(!EYEFX.show(b.getAttribute('data-eyefx')))toast('Eye animations are off (menu, or your device asks for less motion).');return;}
-    var a=b.getAttribute('data-cb'),ab=a==='eye:R'?S.mk&&S.mk.R&&S.mk.R.ab:a==='eye:L'||a==='eye:u'?S.mk&&S.mk.L&&S.mk.L.ab:a==='eye:sus'?'susanoo':null;if(!ab||!MKU_AB[ab])return;
-    EYEFX.play(EYEFX.mine(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan'),{title:MKU_AB[ab].n,jutsu:EYEFX.JUTSU[ab]||''});}catch(e){if(window.SL_DEBUG)throw e;}},true);
+    var u=efUse(b.getAttribute('data-cb'));if(!u||efSeen[u.k])return;efSeen[u.k]=1;EYEFX.play(u.eye,u);}catch(e){if(window.SL_DEBUG)throw e;}},true);
 var _efMenu=menu;menu=function(){_efMenu.apply(this,arguments);var c=$('m-close');if(!c||!c.parentNode||!c.parentNode.insertBefore)return;
   var b=document.createElement('button');b.className='btn';b.id='m-eyefx';function off(){try{return localStorage.getItem(EYEFX.KEY)==='off';}catch(e){return false;}}
   function say(){b.innerHTML='<span>👁️ Eye animations: '+(off()?'Off':'On')+'</span>';}say();c.parentNode.insertBefore(b,c);b.onclick=function(){try{localStorage.setItem(EYEFX.KEY,off()?'on':'off');}catch(e){}say();};};

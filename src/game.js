@@ -1079,6 +1079,8 @@ function afterModalChoice(){
 /*__ENGINE-WORLD__*/
 /*__ENGINE-KINDS__*/
 /*__ENGINE-INSPECT__*/
+/*__QUARREL__*/
+/*__QUARREL-SCENES__*/
 /*__EYEFX__*/
 /*__WARROAD__*/
 /*__NPCSIM__*/

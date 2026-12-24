@@ -29,8 +29,8 @@ w=W.ensure();const x2=W.startWar('village_ame','player');x2.fronts.village_taki=
 W.peace(x2,'village_taki','white');if(!x2.fronts.village_taki.done)fail('front not closed');if(!W.atWar('village_ame'))fail('war ended with a front still open');
 W.peace(x2,'village_ame','rep');if(W.atWar('village_ame'))fail('war still on after the last front');console.log('two-front war: Taki front closed, Ame front went on, then peace with reparations: OK');
 // 6. AI villages warn before declaring war; an envoy can prevent it
-w.rel.village_iwa=-90;w.warn={};let warned=false;for(let i=0;i<20&&!warned;i++){w.rel.village_iwa=-90;W.year();warned=!!w.warn.village_iwa||!!W.atWar('village_iwa');}
-if(!warned)fail('hostile Iwa never warned');if(W.atWar('village_iwa')&&!w.log.some(e=>/preparing for war/.test(e.t)))fail('war without a warning');
+w.rel.village_iwa=-90;w.warn={};let warned=false;let step=0;for(let i=0;i<60&&!warned;i++){S.by++;w=W.ensure();w.rel.village_iwa=-90;W.year();const q=w.qu&&w.qu.village_iwa;if(q&&q.s>step+1)fail('the quarrel jumped a step');step=q?q.s:0;warned=!!w.warn.village_iwa||!!W.atWar('village_iwa');}
+if(!warned)fail('hostile Iwa never warned');if(W.atWar('village_iwa')&&!w.log.some(e=>/ultimatum|prepares for war/.test(e.t)))fail('war without a warning');
 if(w.warn.village_iwa){w.ap=3;w.rel.village_iwa=-45;W.act('envoy','village_iwa');W.act('envoy','village_iwa');W.act('envoy','village_iwa');W.year();console.log('Iwa warned; envoys → '+(W.atWar('village_iwa')?'war anyway':'war prevented')+': OK');}
 // 7. a Chūnin is posted at a front for the year (headless auto)
 G.newLife({name:'C',clan:'clan_nara',village:'village_konoha',sex:'f',by:30});S=G.state();S.age=20;S.rank='chunin';S.lv=Math.max(S.lv||1,20);w=W.ensure();W.startWar('village_oto','ai');

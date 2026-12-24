@@ -1,3 +1,10 @@
+## v0.5.218 — Between two villages
+- ⚖️ Wars between villages no longer come out of nowhere. Something happens to somebody with a name, and then it climbs: incident, accusation, closed border, ultimatum, war. It can be stopped at every step, and both villages remember for decades.
+- 🔎 Somebody really did it: them, one of your own, or a third side that sells swords to both. Two pieces of proof can end a quarrel at the table.
+- 🎴 18 new scenes: the letter with teeth, the midwife at the closed gate, the noodle shop, the boy with the pigeon, the bridge with the painted line, the candle. A Kage plays other ones than a genin, and children notice it by the soup.
+- 🗺️ The villages page shows where each quarrel stands and what they still remember.
+- 👁️ The eye animations are shorter, and each one comes only once in a fight.
+
 ## v0.5.217 — Eyes in the dark
 - 👁️ When your eyes awaken, you see it: two eyes open in the dark, light up, and the pattern appears and turns. For every tomoe of the Sharingan, all Mangekyō and their eternal form, Byakugan, Tenseigan, Rinnegan, Rinne Sharingan and Ketsuryūgan.
 - 🔥 In a fight, your Mangekyō shows itself first. Amaterasu and Kagutsuchi bring the black flames, Tsukuyomi the red moon, and Susanoo stands up behind you. A tap skips it.

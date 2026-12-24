@@ -7,10 +7,10 @@ const path=require('path'),{chromium}=require('playwright');const fail=m=>{conso
  const up=()=>p.evaluate(()=>!!document.getElementById('eyefx'));
  const clear=async()=>{for(let i=0;i<30&&await p.$('#modal.on');i++){await p.evaluate(()=>{const q=[...document.querySelectorAll('#modal.on button')];q[q.length-1].click();});await p.waitForTimeout(20);}};
  await clear();await p.evaluate(()=>{const S=ShinobiLife.state();S.age=20;S.rank='jonin';S.level=70;S.kg.kg_sharingan={stage:3,mastery:90};SL_FORCE_MKU='itachi';ShinobiLife.awaken('kg_mangekyo_sharingan','test');SL_FORCE_MKU=null;});
- if(!await up())fail('the awakening shows nothing');await p.waitForTimeout(2700);await p.waitForTimeout(700);if(out)await p.screenshot({path:out+'/a.png'});await p.waitForTimeout(1800);if(await up())fail('it does not end by itself');
- await clear();await p.evaluate(()=>{const c=ShinobiLife.combat;window.__q=1;});
+ if(!await up())fail('the awakening shows nothing');await p.waitForTimeout(2000);await p.waitForTimeout(700);if(out)await p.screenshot({path:out+'/a.png'});await p.waitForTimeout(1700);if(await up())fail('it does not end by itself');
+ await clear();
  const fight=async a=>{await p.evaluate(a=>{const d=document.createElement('button');d.setAttribute('data-cb',a);d.id='tb';document.body.appendChild(d);d.click();d.remove();},a);};
  for(const [i,a] of ['eye:R','eye:L','eye:sus'].entries()){await fight(a);if(!await up())fail(a+' shows nothing');await p.waitForTimeout(1200);if(out)await p.screenshot({path:out+'/j'+i+'.png'});await p.click('#eyefx');await p.waitForTimeout(350);if(await up())fail('a tap does not end it');}
- await p.evaluate(()=>localStorage.setItem(EYEFX.KEY,'off'));await fight('eye:R');if(await up())fail('off is not off');
- await p.evaluate(()=>localStorage.removeItem(EYEFX.KEY));await p.emulateMedia({reducedMotion:'reduce'});await fight('eye:R');if(await up())fail('shown although the device asks for less motion');
+ await p.evaluate(()=>localStorage.setItem(EYEFX.KEY,'off'));if(await p.evaluate(()=>EYEFX.play('s3',{})))fail('off is not off');
+ await p.evaluate(()=>localStorage.removeItem(EYEFX.KEY));await p.emulateMedia({reducedMotion:'reduce'});if(await p.evaluate(()=>EYEFX.play('s3',{})))fail('shown although the device asks for less motion');
  if(errs.length)fail(errs.join(' | '));console.log('SMOKE-EYEFX OK: '+n+' pictures');await b.close();})().catch(e=>fail(e.message));

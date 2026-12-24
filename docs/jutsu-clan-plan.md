@@ -26,7 +26,14 @@ Decided with the owner in an interview of twelve questions (after v0.5.211).
 - S-rank jutsu are few and chosen: about one as a jōnin, three as Kage or legend. Each is a big story.
 - Clanless people have arts of their own: Eight Gates, the sword, medicine.
 - The clans of the anime come first, our own inventions later, with our own names and stories.
-- Eye animations: two eyes open in the dark, then the pattern. The jutsu pictures (`eyefx/`) come from the owner's own art; the first ones, drawn in code, were turned down. New pictures in the same look, never drawn in code.
+- Eye animations: two eyes open in the dark, then the pattern. The jutsu pictures (`eyefx/`) come from the owner's own art; the first ones, drawn in code, were turned down. New pictures in the same look, never drawn in code. The Mokuton and Tsunami clips were tried and turned down: don't use them.
+
+## Three new Mangekyō (interview, 24 December)
+
+- Fugaku: Beast Command (a tailed beast or a summon stands still or fights for him for a moment, costs a lot of sight) and Foresight: for three rounds he dodges almost everything, and every dodge is followed by a counter-attack. Outside fights: visions with a price. Every few years a piece of the future, a death, a coup, a war; you can try to stop it, it costs sight, and sometimes you cause exactly what you saw. Pattern: the one from the anime.
+- Kagami: Mirror World (a mirror image fights beside him for three rounds and copies the enemy's last jutsu) and True Face (ends genjutsu, transformations and lies; in stories it shows who is a spy). Patterns for him and Tajima: designed by us, shown to the owner before they go in.
+- Tajima: Blood Debt (gives every wound of this fight back in one blow: weak at the start, terrible at the end). Father's Shield: he takes a deadly hit meant for his child or companion, at the cost of sight, and it feeds Blood Debt.
+- They are in the draw like the others. Their children and relatives, and people with their transplanted eyes, have a much higher chance for exactly this one.
 
 ## Villages, summits, wars
 
