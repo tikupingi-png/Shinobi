@@ -1,6 +1,6 @@
 /* ---------- Modes (modes.js, v0.4.7): Tailed Beast Mode, Sage Mode, Lightning Chakra Mode ----------
    Inlined after rasengan.js (MODES placeholder). Each mode is a jutsu in a "⚡ Modes" branch of the skill tree, unlocked by story:
-   - Lightning Chakra Mode: Lightning mastery 4. 25% of max chakra, 4 turns: +40% Taijutsu damage, -15% damage taken, +speed.
+   - Lightning Chakra Mode: an A-rank lightning jutsu, from age 18. 25% of max chakra, 4 turns: +40% Taijutsu damage, -15% damage taken, +speed.
    - Sage Mode: Jōnin+ with Lv 40+ train 3 years with the toads, snakes or slugs (small risk of turning to stone each year).
      In a fight: one turn gathering nature energy, then +50% damage and better dodging for 5 turns. Once per fight.
    - Tailed Beast Mode: jinchūriki only (S.jin). Bond 0-39 Version 1 (+30%, 20% loss of control), 40-79 Version 2 (+45%, 10%),
@@ -20,12 +20,12 @@ function mdUnlock(ids,why){S.lib=S.lib||{};var nw=0;ids.forEach(function(id){if(
 function mdBond(){return S&&S.jin?clamp(S.jin.bond||0,0,100):0;}
 function mdVer(){var b=mdBond();return b>=80?3:b>=40?2:1;}
 /* the mode nodes are unlocked (and learned) by story, never by the Library or mastery */
-var _mdBlock=nodeBlock;nodeBlock=function(n){if(n&&n.md){if(S.learned[n.id])return 'learned';return n.id==='st_mode_lightning'?'Lightning mastery 4':n.id==='st_mode_sage'?'Train Sage Mode on a sacred mountain':'Jinchūriki only';}return _mdBlock.apply(this,arguments);};
+var _mdBlock=nodeBlock;nodeBlock=function(n){if(n&&n.md){if(S.learned[n.id])return 'learned';return n.id==='st_mode_lightning'?'Learn an A-rank lightning jutsu first':n.id==='st_mode_sage'?'Train Sage Mode on a sacred mountain':'Jinchūriki only';}return _mdBlock.apply(this,arguments);};
 var _mdVis=nodeVisible;nodeVisible=function(n){if(n&&n.md)return !!(S&&S.learned[n.id]);return _mdVis.apply(this,arguments);};
 
 function mdYear(){if(!S||!S.alive)return;var m=mdS(),y=curYear();
-  // Lightning Chakra Mode: Lightning mastery 4
-  if(!S.learned.st_mode_lightning&&S.mast&&S.mast.lightning&&S.mast.lightning.lv>=4)mdUnlock(['st_mode_lightning'],'⚡ Your lightning chakra runs over your skin like armour: you have mastered Lightning Chakra Mode.');
+  // Lightning Chakra Mode: comes with the years to somebody who knows a strong lightning jutsu
+  if(!S.learned.st_mode_lightning&&S.age>=18&&Object.keys(S.learned).some(function(id){var n=findNode(id),T=n&&D.techs[(n.technique_ids||[])[0]];return T&&T.na==='lightning'&&'AS'.indexOf(n.rank)>=0;}))mdUnlock(['st_mode_lightning'],'⚡ Your lightning chakra runs over your skin like armour: you have mastered Lightning Chakra Mode.');
   // The summoning ledger replaces the old random training offer.
   if(m.train)pathState154();
   if(S.age===6&&!m.sageIntro){m.sageIntro=1;log('Summoning contracts are open. Visit Skills → Sage paths to meet the elders.','info');}

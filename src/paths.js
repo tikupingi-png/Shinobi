@@ -72,7 +72,6 @@ var PATHS=(function(){
     if(s.i>=2){var m=chosen();if(m.indexOf(s.path.id)<0){var c=canChoose(s.path);if(c)return c;if(E.manual())return 'Choose “'+s.path.title+'” as your '+(m.length?'second ':'')+'path first';}}
     if(s.need&&!E.test(s.need))return 'You need: '+E.lacks(s.need).join(', ');return null;}
   function partOf(n){var f=FOLD[(n.technique_ids||[])[0]];return f?'Part of '+(node(f.s)||{}).name+', level '+f.lv:'Comes with a step of your path';}
-  var _mn=mtNeed;mtNeed=function(n){return n&&S&&(!n.open||own(n))?1:_mn.apply(this,arguments);}; // the jutsu of a clan ask for the one before them, not for a mastery
   var _nb=nodeBlock;nodeBlock=function(n){
     if(!n||!S||S.learned[n.id])return _nb.apply(this,arguments);if(n.pf||n.pfo&&hidden(n))return partOf(n);
     var s=own(n),w;if(!s)return _nb.apply(this,arguments);w=why(n);if(w)return w;return s.open?mtBlock(n)||(RANK_IDX[S.rank]<techRankMin(n.rank)?rankLabel(techRankMin(n.rank))+' rank':null):_nb.apply(this,arguments);};

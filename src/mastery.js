@@ -1,9 +1,10 @@
 /* ---------- v0.3.0 jutsu mastery: 8 tracks (5 natures, Taijutsu, Genjutsu, Clan/Bloodline) + taken-eye tracks, level 1-5.
-   Mastery replaces skill points, level gates and stat minimums for learning jutsu. Rank needs: D/C lv1, B lv2, A lv3, S lv5.
-   Learning a jutsu you meet the mastery level for always succeeds (v0.5.4: mini-games removed). Sources stay the same (tree, Library scrolls, drops, sensei). ---------- */
+   Mastery locks nothing (training.js): each level makes the jutsu of its track 3% stronger. A jutsu wants the one before it, somebody who teaches it, and the age for its rank (MT_AGE).
+   Learning always succeeds (v0.5.4: mini-games removed). Sources stay the same (tree, Library scrolls, drops, sensei). ---------- */
 var MT_KEYS=['fire','water','wind','earth','lightning','tai','gen','clan'];
 var MT_NAME={fire:'🔥 Fire',water:'💧 Water',wind:'🌪️ Wind',earth:'🪨 Earth',lightning:'⚡ Lightning',tai:'👊 Taijutsu',gen:'🌀 Genjutsu',clan:'🩸 Clan & Bloodline'};
-var MT_NEED={D:1,C:1,B:2,A:3,S:5};
+var MT_NEED={D:1,C:1,B:2,A:3,S:5}; // only for old saves: the level their tracks start at
+var MT_AGE={B:10,A:12,S:16};
 var MT_XP=[0,80,180,320,500]; // xp to go from level i to i+1 (index = current level)
 function mtEnsure(s){s=s||S;if(!s)return null;
   if(!s.mast){s.mast={};MT_KEYS.forEach(function(k){s.mast[k]={lv:1,xp:0};});
@@ -30,7 +31,7 @@ var MT_CAP_LV=[0,10,20,30,40]; // level needed for mastery 1..5
 function mtCap(s){s=s||S;var lv=(s&&s.level)||1,c=1;for(var i=1;i<5;i++)if(lv>=MT_CAP_LV[i])c=i+1;return c;}
 function mtLevel(s,k,quiet){var any=false,cap=mtCap(s);Object.keys(s.mast).forEach(function(key){if(k&&key!==k)return;var m=s.mast[key];
   if(m.lv<5&&m.lv>=cap)m.xp=Math.min(m.xp,MT_XP[m.lv]); // xp waits at the cap until you are promoted
-  while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+(m.lv===2?' B-rank jutsu unlocked for this track.':m.lv===3?' A-rank jutsu unlocked for this track.':m.lv===5?' S-rank jutsu unlocked for this track.':''),'good');}}
+  while(m.lv<cap&&m.xp>=MT_XP[m.lv]){m.xp-=MT_XP[m.lv];m.lv++;any=true;if(!quiet&&s===S){log('🌀 Mastery level '+m.lv+' in '+mtName(key)+'.'+' These jutsu are '+(m.lv-1)*3+'% stronger now.','good');}}
   if(m.lv>=5)m.xp=Math.min(m.xp,0);});return any;}
 function mtAdd(k,x,why){if(!S||!k||!(x>0))return;mtEnsure();var m=mtGet(k);if(m.lv>=5)return;m.xp+=Math.round(x);mtLevel(S,k);}
 /* v0.5.92 (Tiku): free mastery (war awakenings, fight insight, training grounds) goes to the track you actually use most, not a random one.
@@ -39,17 +40,14 @@ function mtUsed(s){s=s||S;if(!s)return 'clan';mtEnsure(s);var best=null,bv=-1;Ob
   var v=(m.lv||1)*1000+(m.xp||0)+(k==='clan'&&s.clan!=='clanless'?1:0);if(v>bv){bv=v;best=k;}});
   if(best&&s.mast[best].lv>=5){var nx=Object.keys(s.mast).filter(function(k){return k.indexOf('eye:')<0&&s.mast[k].lv<5;}).sort(function(a,b){return ((s.mast[b].lv*1000)+s.mast[b].xp)-((s.mast[a].lv*1000)+s.mast[a].xp);})[0];if(nx)best=nx;}
   return best||'clan';}
-function mtNeed(n){return MT_NEED[n.rank]||1;}
-function mtBlock(n){ // reason string when your mastery is too low for this node, else null
-  if(!S||!n||n.type==='passive')return null;mtEnsure();var k=mtTrack(n),need=mtNeed(n),m=mtGet(k);
-  if(m.lv<need&&need>mtCap())return mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (unlocks at LV '+MT_CAP_LV[need-1]+')';
-  return m.lv<need?mtName(k).replace(/^\S+ /,'')+' mastery '+need+' (now '+m.lv+')':null;}
+function mtBlock(n){ // reason string when you are too young for a jutsu of this rank, else null
+  if(!S||!n||n.type==='passive')return null;var a=MT_AGE[n.rank]||0;return S.age<a?'From age '+a:null;}
 function mtPct(k){var m=mtGet(k);return m.lv>=5?100:Math.round(m.xp/MT_XP[m.lv]*100);}
 function mtHTML(){
   mtEnsure();var nat=natList(S),keys=MT_KEYS.concat(Object.keys(S.mast).filter(function(k){return k.indexOf('eye:')===0;}));
   return '<div class="mt-grid">'+keys.map(function(k){var m=S.mast[k],own=k.length>5||k==='tai'||k==='gen'||k==='clan'||nat.indexOf(k)>=0;
     return '<div class="mt-row'+(own?'':' off')+'"><span class="mt-n">'+mtLabel(k)+'</span><span class="mt-lv">'+'★'.repeat(m.lv)+'<i>'+'☆'.repeat(5-m.lv)+'</i></span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div>'+(own?'':'<small>not your nature</small>')+'</div>';}).join('')+'</div>'+
-    '<div class="muted" style="margin-top:6px">Rank needs: D/C level 1 · B level 2 · A level 3 · S level 5. Using a track’s jutsu in fights, practising them and training the track raise it.</div>';}
+    '<div class="muted" style="margin-top:6px">Every star makes these jutsu 3% stronger. They grow in fights and with your training.</div>';}
 function mtModal(){queueModal({title:'🌀 Jutsu mastery',html:mtHTML(),choices:[{text:'Close'}]});}
 var ART_GLYPH=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']; // seal glyphs drawn round clan jutsu pictures
 /* ----- jutsu pictures for A/S rank (and any jutsu on request) ----- */
@@ -72,7 +70,7 @@ function jutsuArt(tid,o){
   s+='<rect x="1.5" y="1.5" width="237" height="107" rx="11" fill="none" stroke="'+(r==='S'?'#ffc84a':r==='A'?'#d8dde8':'#6a6078')+'" stroke-width="'+(r==='S'?3:2)+'"/>';
   s+='<text x="12" y="22" font-size="13" font-weight="800" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">'+r+'</text></svg>';
   return s;}
-/* ----- learning: no mini-game, it just works when the mastery gate is met ----- */
+/* ----- learning: no mini-game, it just works ----- */
 function mtLearn(id,o){ // o: {hint:'Sensei name', free:true, onDone:fn(ok)}
   o=o||{};var n=findNode(id);if(!n)return false;var bl=o.free?null:nodeBlock(n);if(bl){toast('Locked: '+bl);return false;}
   if(o.free)grantNode(n);else learn(id); // v0.5.6: learning gives no mastery (it snowballed); mastery comes from using, practising and training
@@ -83,8 +81,7 @@ function mtLearn(id,o){ // o: {hint:'Sensei name', free:true, onDone:fn(ok)}
 // practice in the tree and fights raise the jutsu's track
 var _mtPrac=practise; practise=function(id){var n=findNode(id),tl=trainLeft();_mtPrac(id);if(n&&trainLeft()<tl)mtAdd(mtTrack(n),18);};
 var _mtDo=doAction; doAction=function(c,f,o,act){var r=_mtDo.apply(this,arguments);try{if(f&&f.isP&&!c.spar&&typeof act==='string'&&act.indexOf('t:')===0){var tid=act.slice(2),n=nodeForTech(tid);if(n)mtAdd(mtTrack(n),{D:2,C:3,B:4,A:5,S:6}[n.rank]||2);}else if(f&&f.isP&&c.spar&&typeof act==='string'&&act.indexOf('t:')===0){var n2=nodeForTech(act.slice(2));if(n2)mtAdd(mtTrack(n2),1);}}catch(e){}return r;};
-function mtTrainTrack(k){if(!S.alive||S.age<4)return;if(!useTrain())return;var g=ri(14,22)+Math.round((S.stats.chakra_control||30)/12);mtAdd(k,g);gainXP(8+S.level,'training '+mtName(k));log('🏋 Trained '+mtName(k)+' (+'+g+' mastery).');save();render();}
-var _mtTreeAct=treeAction; treeAction=function(a,g){if(a==='tmt'){mtTrainTrack(g);return;}if(a==='mtall'){mtModal();return;}return _mtTreeAct(a,g);};
+var _mtTreeAct=treeAction; treeAction=function(a,g){if(a==='mtall'){mtModal();return;}return _mtTreeAct(a,g);};
 // yearly: Academy and active shinobi study a little in the tracks they use
 var _mtAge=ageUp; ageUp=function(){var a=S&&S.age;var r=_mtAge.apply(this,arguments);if(S&&S.alive&&S.age!==a){mtEnsure();
   var used={};Object.keys(S.learned).forEach(function(id){var n=findNode(id);if(n&&n.type!=='passive')used[mtTrack(n)]=1;});

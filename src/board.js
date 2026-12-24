@@ -19,20 +19,20 @@ function bdFriend(){if(!window.DUO)return [];var w=DUO.friends().filter(function
 /* a quiet year has one episode of your own (episode.js); it waits here */
 /* born to people of the series: the next chapter of that story, before everything else (canonchild.js) */
 function bdChild(){var c=window.CCHILD&&CCHILD.card();return c?[c]:[];}
-function bdEpisode(){if(window.CCHILD&&CCHILD.running())return [];var c=window.EPISODE&&EPISODE.card();return c?[c]:[];}
+function bdEpisode(){if(window.CCHILD&&CCHILD.running()||TRAIN.away())return [];var c=window.EPISODE&&EPISODE.card();return c?[c]:[];}
 /* a host's story with the beast (beast.js) */
 function bdBeast(){var c=window.BEAST&&BEAST.card();return c?[c]:[];}
 function bdRank(){var n=nextRankInfo();if(!n)return [];var o=n.parts.filter(function(p){return !p.ok;});
   if(S.rank==='child'||S.rank==='student')return [{i:'🏫',t:S.rank==='child'?'Childhood':'The Academy',d:n.text,b:S.rank==='child'?'Your family':'To class',p:40,g:S.rank==='child'?'tab|people':'tab|ninja'}];
   return o.length?[{i:'⭐',t:n.text.split(':')[0],d:'Still missing: '+o.map(function(p){return p.t;}).join(' · '),b:'Missions',p:30,g:'tab|ninja'}]:[];}
-function bdFree(){var L=[];if((S.actions||0)>0&&(RANK_IDX[S.rank]||0)>=2)L.push(['📜 '+S.actions+' mission'+(S.actions===1?'':'s'),'tab|ninja']);if(trainLeft()>0&&S.age>=6)L.push(['🏋 '+trainLeft()+' training','tab|ninja']);if(relLeft()>0)L.push(['💬 '+relLeft()+' visits','tab|people']);return L;}
+function bdFree(){var L=[];if((S.actions||0)>0&&(RANK_IDX[S.rank]||0)>=2)L.push(['📜 '+S.actions+' mission'+(S.actions===1?'':'s'),'tab|ninja']);if(S.age>=5)L.push(['🏋 '+TRAIN.names(),'tr|open']);if(relLeft()>0)L.push(['💬 '+relLeft()+' visits','tab|people']);return L;}
 /* everything that wants something from this year; the planner of the engine asks these, one after the other, and sorts the cards */
 var BD_SRC=[['book',bdQuests],['war',bdWar],['child',bdChild],['beast',bdBeast],['episode',bdEpisode],['friend',bdFriend],['rank',bdRank]];
 function bdCards(){return ENGINE.plan().cards.slice(0,5);}
 function bdGo(g){var p=String(g).split('|');if(modalOn)return;
   if(p[0]==='q')window._QUESTS_API.openQuest(p.slice(1).join('|'));else if(p[0]==='battle')AO.offer();else if(p[0]==='duo')DUO.train(p.slice(1).join('|'));
   else if(p[0]==='cc')CCHILD.open();else if(p[0]==='ep'){if(p[1]==='album')EPISODE.album();else EPISODE.open();}
-  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();
+  else if(p[0]==='bk')BEAST.open();else if(p[0]==='en')ENGINE.open();else if(p[0]==='iv')INVENT.open();else if(p[0]==='tr'){if(p[1]==='go')TRAIN.act();else TRAIN.open();}
   else if(p[0]==='tab'){tab=p[1];setTab();render();}else if(p[0]==='full'){BD.full=!BD.full;render();}else if(p[0]==='j')window._QUESTS_API.openJournal(p[1]);}
 function bdHTML(){var C=bdCards(),F=bdFree();
   return '<div class="bd"><h3 class="bd-h">This year</h3>'+(C.length?C.map(function(c){return '<button class="bd-c" data-bd="'+esc(c.g)+'"><span class="bd-i">'+c.i+'</span><span class="bd-t"><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></span><span class="bd-b">'+esc(c.b)+'</span></button>';}).join(''):'<div class="card muted">A quiet year so far. Visit somebody, or let time pass.</div>')+

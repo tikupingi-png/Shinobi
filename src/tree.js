@@ -168,7 +168,7 @@ function trNodeGlyph(n,st){
   return '<span class="tn-r">'+n.rank+'</span>';
 }
 function trNodeHTML(p){
-  var n=p.n,st=trState(n),tag=trTag(n),glyph=trNodeGlyph(n,st),mb=st==='lock'?mtBlock(n):null,lvs=mb?'<em class="tn-lv">M'+mtNeed(n)+'</em>':'';
+  var n=p.n,st=trState(n),tag=trTag(n),glyph=trNodeGlyph(n,st),mb=st==='lock'?mtBlock(n):null,lvs=mb?'<em class="tn-lv">'+MT_AGE[n.rank]+'+</em>':'';
   var badge=st==='have'?'<i class="tn-b">'+n.rank+'</i>':st==='open'?'<i class="tn-b">+</i>':'';
   var rOff=st==='lock'?18:st==='open'?23:25;
   return '<button class="tn st-'+st+(n.type==='passive'?' pv':'')+(TR.sel===n.id?' sel':'')+'" data-nid="'+esc(n.id)+'" style="left:'+Math.round(p.x-T_NW/2)+'px;top:'+Math.round(p.y-rOff)+'px" title="'+esc(st==='lock'?(nodeBlock(n)||''):'')+'" aria-label="'+esc(n.name+', '+n.rank+'-rank, '+(st==='have'?'unlocked':st==='open'?'available':'locked'))+'">'+
@@ -300,7 +300,7 @@ function trBuild(){
 }
 function reqRows(n){
   var r=n.requirements||{},rows=[],c=CLAN[S.clan];
-  if(n.type!=='passive'){var mk=mtTrack(n),mm=mtGet(mk);rows.push({ok:mm.lv>=mtNeed(n),t:mtName(mk).replace(/^\S+ /,'')+' mastery '+mtNeed(n)+' (now '+mm.lv+')'});}
+  if(n.type!=='passive'&&MT_AGE[n.rank])rows.push({ok:!mtBlock(n),t:'Age '+MT_AGE[n.rank]+' or older'});
   if(n.open){var ri_=techRankMin(n.rank);rows.push({ok:RANK_IDX[S.rank]>=ri_,t:rankLabel(ri_)+' rank or higher'});} // p2d: clan jutsu show no rank requirement
   if(!n.open&&n.rank==='S'&&typeof S.clanStanding==='number')rows.push({ok:S.clanStanding>=CLAN_S_STANDING,t:'Clan standing '+CLAN_S_STANDING+'+ (now '+Math.round(S.clanStanding)+')'});
   var pw=PATHS.why(n);if(PATHS.own(n)&&!S.learned[n.id]&&pw)rows.push({ok:false,t:pw});
@@ -337,14 +337,14 @@ function trSheet(){
   if(!TR.sel)return '';
   var h='<div id="st-sheet" class="st-sheet"><button class="st-x" data-x="1" aria-label="Close">✕</button>';
   if(TR.sel==='root'){
-    h+='<div class="sh-h"><span class="sh-crest">'+esc((CLAN[S.clan].jp||'忍').charAt(0))+'</span><div><b>Training Ground</b><div class="muted">Training happens only here. 🏋 '+trainLeft()+'/'+PROG.trainPts+' points left this year · never uses mission energy</div></div></div>';
-    h+='<div class="sh-stats">'+SHOWN_STATS.map(function(k){var v=S.stats[k];return '<div class="sh-s"><span>'+STAT_LABEL[k]+'</span><div class="tbar"><i style="width:'+clamp(v,0,100)+'%"></i></div><b>'+v+'</b><button class="stbtn sm" data-a="tstat" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive?' disabled':'')+'>Train</button></div>';}).join('')+'</div>';
+    h+='<div class="sh-h"><span class="sh-crest">'+esc((CLAN[S.clan].jp||'忍').charAt(0))+'</span><div><b>Training Ground</b><div class="muted">This year: '+esc(TRAIN.names())+'</div></div></div><button class="stbtn pri" data-a="trplan">🏋 Your training</button>';
+    h+='<div class="sh-stats">'+SHOWN_STATS.map(function(k){var v=S.stats[k];return '<div class="sh-s"><span>'+STAT_LABEL[k]+'</span><div class="tbar"><i style="width:'+clamp(v,0,100)+'%"></i></div><b>'+v+'</b></div>';}).join('')+'</div>';
     var kgs=Object.keys(S.kg).filter(function(k){return !usesClanMastery(k)&&k.indexOf('mangekyo')<0;});
-    if(kgs.length||S.mk){h+='<div class="sh-sub">Bloodline training</div>';
+    if(kgs.length||S.mk){h+='<div class="sh-sub">Your bloodline <span class="muted">one extra session, '+trainLeft()+' 🏋 left</span></div>';
       kgs.forEach(function(k){h+='<div class="sh-s"><span>'+esc(D.kgs[k].name)+'</span><div class="tbar"><i style="width:'+clamp(S.kg[k].mastery,0,100)+'%"></i></div><b>'+S.kg[k].mastery+'</b><button class="stbtn sm" data-a="tkg" data-g="'+k+'"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';});
       if(S.mk)h+='<div class="sh-s"><span>Mangekyō</span><div class="tbar"><i style="width:'+clamp(S.mk.u?S.mk.u.m||0:0,0,100)+'%"></i></div><b>'+Math.round(S.strain)+'/100 strain</b><button class="stbtn sm" data-a="tkg" data-g="mk"'+(trainLeft()<=0||!S.alive?' disabled':'')+'>Train</button></div>';}
     mtEnsure();var mtk=MT_KEYS.filter(function(k){return k.length>5||k==='tai'||k==='gen'||k==='clan'||natList(S).indexOf(k)>=0;}).concat(Object.keys(S.mast).filter(function(k){return k.indexOf('eye:')===0;}));
-    h+='<div class="sh-sub">Jutsu mastery <a data-a="mtall" class="muted" style="float:right">all tracks ›</a></div>'+mtk.map(function(k){var m=S.mast[k];return '<div class="sh-s"><span>'+mtLabel(k)+'</span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div><b>Lv '+m.lv+'</b><button class="stbtn sm" data-a="tmt" data-g="'+k+'"'+(trainLeft()<=0||S.age<4||!S.alive||m.lv>=5?' disabled':'')+'>Train</button></div>';}).join('');
+    h+='<div class="sh-sub">Jutsu mastery <a data-a="mtall" class="muted" style="float:right">all tracks ›</a></div>'+mtk.map(function(k){var m=S.mast[k];return '<div class="sh-s"><span>'+mtLabel(k)+'</span><div class="tbar"><i style="width:'+mtPct(k)+'%"></i></div><b>'+'★'.repeat(m.lv)+'</b></div>';}).join('');
     return h+'</div>';
   }
   var n=findNode(TR.sel);if(!n)return '';
@@ -355,7 +355,7 @@ function trSheet(){
   if(!pa||st!=='have')h+='<div class="sh-sub">Requirements</div><div class="sh-req">'+rows.map(function(r){return '<div class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✓':'✗')+' '+(r.nid?'<a data-nid="'+esc(r.nid)+'">'+esc(r.t)+'</a>':esc(r.t))+'</div>';}).join('')+'</div>';
   if(LW.shows(n))h+=LW.html(n);
   else if(S.alive){
-    if(st==='have')h+='<div class="sh-act"><button class="stbtn pri" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Train · 1 🏋 ('+trainLeft()+' left)</button><span class="muted">Practised '+prac+'× · +'+STAT_LABEL[pracStat(n)]+'</span></div>';
+    if(st==='have')h+='<div class="sh-act">'+(TRAIN.pinned(n.id)?'<button class="stbtn" data-a="trplan">✓ You train this all year</button>':'<button class="stbtn pri" data-a="trpin" data-g="'+n.id+'"'+(S.age<4?' disabled':'')+'>Train it all year</button>')+'<button class="stbtn" data-a="prac" data-g="'+n.id+'"'+(trainLeft()<=0||S.age<4?' disabled':'')+'>Extra session · 1 🏋 ('+trainLeft()+' left)</button></div>';
     else if(!bl)h+='<div class="sh-act"><button class="stbtn pri" data-a="learn" data-g="'+n.id+'">'+(n.type==='passive'?'Learn':'✋ Learn')+'</button></div>';
     else h+='<div class="sh-act"><button class="stbtn" disabled>Locked · '+esc(bl)+'</button></div>';
   }
@@ -384,7 +384,7 @@ function treeTab(){
   var h='<div class="st-top"><div class="st-top-l"><div class="st-title">'+msHdrIco+esc(titleTxt)+'</div>'+clanSw+
     '<div class="st-pick"><select class="st-sel" id="st-branch" aria-label="Branch filter">'+opts+'</select></div>'+natChip+'</div>'+
     '<div class="st-top-r">'+(typeof libBarHTML==='function'&&!TR.lib?libBarHTML():'')+LW.bar()+
-    '<div class="st-pts"><span>'+T_SWORDS+'<em class="st-pts-t">Training <b>'+trainLeft()+'</b>/'+PROG.trainPts+'</em></span></div></div></div>';
+    '<div class="st-pts"><span role="button" tabindex="0" data-a="trplan" title="'+esc(TRAIN.names())+'">'+T_SWORDS+'<em class="st-pts-t">Training</em></span></div></div></div>';
   h+=PATHS.bar();
   var svg='<svg class="st-svg" width="'+lay.W+'" height="'+lay.H+'" viewBox="0 0 '+lay.W+' '+lay.H+'"><defs>'+
     '<filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="'+(lay.W+80)+'" height="'+(lay.H+80)+'"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+

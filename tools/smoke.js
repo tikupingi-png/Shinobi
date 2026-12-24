@@ -217,7 +217,7 @@ G3.fam.showTree();G3.fam.showGrave();
   for(let i=0;i<5;i++)G.train('speed'); if(S.tp!==0)fail('training pool not spent: '+S.tp); if(S.actions!==4)fail('training used mission energy: '+S.actions);
   const a0=S.actions; G.mission('D'); if(S.actions!==a0-1)fail('mission blocked after training');
   const nid=ctx.SHINOBI_DATA.clans.find(c=>c.id==='clan_hatake').nodes.find(n=>!(n.requires||[]).length&&n.rank==='D'&&!n.requirements.events).id; S.sp=5; S.tp=2; if(!G.learn(nid))fail('learn failed'); const st0=Object.assign({},S.stats); S.actions=4; G.ageUp(); S=G.state();
-  if(S.tp!==G.PROG.trainPts)fail('training points not refreshed on age up'); console.log('training uses its own points (3/yr), missions stay available: OK');
+  if(S.tp!==G.PROG.trainPts)fail('training points not refreshed on age up'); console.log('training uses its own points ('+G.PROG.trainPts+'/yr), missions stay available: OK');
   // 4. no standalone Train action on the Ninja tab or Bloodline tab
   const Rn=makeCtx(false),Gn=Rn.ctx.ShinobiLife; Gn.newLife({name:'N',clan:'clan_uchiha',village:'village_konoha'}); const Sn=Gn.state(); Sn.age=14;Sn.rank='genin';Sn.kg.kg_sharingan={stage:1,mastery:10};
   Gn.setTab('ninja'); let nh=Rn.els.main.innerHTML; if(/data-a="train"|data-a="trainkg"/.test(nh))fail('Train action still on Ninja tab'); if(!/data-a="mission"/.test(nh))fail('missions missing from Ninja tab'); if(!/data-a="gotree"/.test(nh))fail('no skill tree link on Ninja tab');
@@ -250,7 +250,7 @@ G3.fam.showTree();G3.fam.showGrave();
    const natOk=n=>{const T=D.techs[(n.technique_ids||[])[0]];return !T||['fire','water','wind','earth','lightning'].indexOf(T.na)<0||T.na===St.nature;}; // p2g: elemental jutsu of another nature are gated
    const sNode=foreign.find(n=>n.rank==='S'), cNode=foreign.find(n=>n.rank==='C'&&!(n.requires||[]).length&&natOk(n)), dNode=foreign.find(n=>n.rank==='D'&&!(n.requires||[]).length&&natOk(n));
    St.lib={};[sNode,cNode,dNode].forEach(n=>St.lib[n.id]=1); // p2b: open jutsu now need their Village Library scroll first; level gates still apply
-   if(!/mastery 5/.test(G.mt.block(sNode)||''))fail('mastery 1 can learn S: '+G.mt.block(sNode)); // v0.3.0: mastery gates replace level gates
+   {const a=St.age;St.age=G.mt.AGE.S-1;if(!/^From age/.test(G.mt.block(sNode)||''))fail('a child can learn S: '+G.mt.block(sNode));St.age=a;} // training.js: the age replaces the mastery gates
    if(G.nodeBlock(cNode)!==null)fail('mastery 1 cannot learn open C: '+G.nodeBlock(cNode));
    if(!G.learn(dNode.id))fail('cannot learn open D'); if(!G.learn(cNode.id))fail('cannot learn open C at lv10');
    St.level=40; if(!G.nodeBlock(sNode)&&sNode.requires&&sNode.requires.length)fail('S ignores requires');

@@ -187,7 +187,7 @@ var LW=(function(){
     finally{e.ls=old||null;}
     return L.length?L.sort(function(a,b){return a[0]-b[0];})[0][1]:null;}
   function play(ls){ // true: a scene is on the screen
-    if(!manual())return false;var e=E.state(),k;if(e.ls&&!(e.cur&&/^lesson\|/.test(e.cur.k)))settle();if(e.ls)return false;ls.y=curYear();k=choice(ls);if(!k)return false;
+    if(!manual())return false;var e=E.state(),k;if(e.ls&&!(e.cur&&/^lesson\|/.test(e.cur.k)))settle();if(e.ls||e.trs)return false;ls.y=curYear();k=choice(ls);if(!k)return false;
     ls.b={last:e.last==null?null:e.last,kind:e.kind||null,mood:e.mood||null,cur:e.cur||null,off:e.off||null};e.ls=ls;e.cur=null;if(!E.start(k)){e.ls=null;e.cur=ls.b.cur;return false;}if(!HEADLESS)E.show();return true;}
   function settle(){ // the year is over and a lesson is still open: you finished it without anybody watching
     var e=S&&S.en,ls=e&&e.ls;if(!ls)return;e.cur=ls.b.cur;e.off=ls.b.off;e.last=ls.b.last;e.ls=null;if(!ls.no&&!ls.half&&!ls.bad&&!ls.done)done(ls,0);}
@@ -196,7 +196,7 @@ var LW=(function(){
   /* you go there */
   function go(n,w){
     if(!w||S.learned[n.id])return false;var ls={n:n.id,t:tid(n),k:w.k,ref:w.ref,cid:w.cid,v:w.v,cl:w.cl,pay:w.pay},p,no='';
-    if(now()){toast('You’re in the middle of a lesson.');return false;}var b=_nb(n);if(w.k!=='person'&&b&&!(n.open&&!libOwned(n)&&w.k!=='alone')){toast('Not yet: '+b);return false;}
+    if(now()||S.en&&S.en.trs){toast('You’re in the middle of something.');return false;}var b=_nb(n);if(w.k!=='person'&&b&&!(n.open&&!libOwned(n)&&w.k!=='alone')){toast('Not yet: '+b);return false;}
     if(w.k!=='person'){var mb=PATHS.why(n)||mtBlock(n)||(famMissing(n)[0]?'Learn '+famMissing(n)[0].name+' first':'')||natGate(n);if(mb){toast('Not yet: '+mb);return false;}}
     if(!w.ok){if(!canNag(w)){toast(w.why);return false;}no=w.k==='elder'?w.nay:/different sides/.test(w.why)?'foe':'bond';}
     if(w.k==='person'&&!no){tcAsk(w.cid,ls.t);return true;}

@@ -351,7 +351,7 @@ var ENGINE=(function(){
     return '';}
   function frozen(){
     if(!S||!S.alive)return 'no life is running';if(S.crisis&&S.crisis.active)return 'a historical event is running';if(S.rogue&&S.rogue.active)return 'you live as a missing-nin';
-    if(window.AO&&AO.pending())return 'a battle is waiting';return '';}
+    if(window.AO&&AO.pending())return 'a battle is waiting';if(window.TRAIN&&TRAIN.away())return 'you are on the road with your master';return '';}
   function called(e,k){return e.soon.filter(function(s){return s.k===k;})[0]||null;}
   function big(m){return m.big;}
   /* something big from one of the other systems: played this year, or waiting now */

@@ -20,7 +20,7 @@ var LG_GOALS={
   learn:{ok:function(){return S.age>=5;},t:function(){return 1;},v:function(s){return Object.keys(S.learned||{}).length-s.lr;},n:function(){return 'Learn a new jutsu';}},
   lv:{ok:function(){return S.age>=4&&S.level<99;},t:function(){return 1;},v:function(s){return S.level-s.lv;},n:function(){return 'Gain a level';}},
   ryo:{ok:function(){return lgRk()>=2;},t:function(){return lgRk()>=4?20000:lgRk()>=3?5000:800;},v:function(s){return Math.max(0,S.ryo-s.ryo);},n:function(t){return 'Earn '+fmt(t)+' ryō';},big:1},
-  train:{ok:function(){return S.age>=4;},t:function(){return PROG.trainPts;},v:function(){return PROG.trainPts-trainLeft();},n:function(t){return 'Use all '+t+' training points';}},
+  train:{ok:function(){return S.age>=4;},t:function(){return PROG.trainPts;},v:function(){return PROG.trainPts-trainLeft();},n:function(t){return 'Use your '+t+' extra sessions';}},
   bond:{ok:function(){return S.age>=5;},t:function(){return 10;},v:function(s){return Math.max(0,lgBondSum()-s.bd);},n:function(){return 'Raise your bonds by 10';}},
   meet:{ok:function(){return S.age>=5&&S.age<40;},t:function(){return 1;},v:function(s){return lgMet()-s.mt;},n:function(){return 'Meet someone new';}},
   rep:{ok:function(){return lgRk()>=2;},t:function(){return 3;},v:function(s){return Math.max(0,S.rep-s.rep);},n:function(){return 'Gain 3 reputation';}}

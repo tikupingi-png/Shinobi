@@ -129,6 +129,7 @@ The grass is softer than it looks. Not by much.
 | `tense.60` | tension from 60 up (section 7) |
 | `art.fire` `jrank.A` `from.suna` `from.uchiha` `nay.young` | only in a `lesson`: the kind and the rank of the jutsu you’re learning, the village or clan it comes from, and why the answer is no: `young` `standing` `vote` (elders), `bond` `foe` `dice` (people), `busy` (sensei) |
 | `idea.fire` `idea.blade` `idea.hit` `idea.B` `idea.left` `idea.hurt` `tries.3` | only in an `invention`: what it’s made of (`fire` `water` `wind` `earth` `lightning` `chakra` `body` `mind`), what it looks like (`blade` `ball` `wave` `thread` `animal` `rain` `flash`), what it’s for (`hit` `hold` `guard` `mend` `spur`), its rank, somebody else began it, it went wrong last time; and years of work on it |
+| `focus.body` `gifted.nature` `guided.kakashi_hatake` `roadyear.2` `clicked.fight` | only in a `training`: what is being trained (`path` `jutsu` `body` `chakra` `nature`), a talent the player was born with, the master on the road, at least this year of the journey, and whether something clicked after a hard `fight` or after `year`s of the same |
 | `M` `M.close` `M.cold` `M.f` `M.kid` `M.teen` `M.adult` `M.old` … | the person is there; about the person (`EPISODE.PROP`, and section 5) |
 | `she` `kage` `student` `genin` `ninja` `chunin` `jonin` `clan` `home` `war` `rich` `orphan` `mourning` `a12` `v_suna` … | short words of the episodes (`EPISODE.BASE`) |
 
@@ -160,6 +161,8 @@ Wherever a person of the series can stand in a condition or an effect, a slot (`
 | `later:3=EFFECT` `later:2-5=EFFECT` | any effect, in three years, or two to five. The people come along. `later:3=soon:event\|ID\|SCENE` for a scene |
 | `teach:4` `botch:the ink ran` | only in a `lesson`: you have the jutsu now, with so many times of practice; or not this year (the text may be left out) |
 | `work:2` `slip:1` | only in an `invention`: it moves on by so much, or it goes wrong and is thrown back |
+| `grow:2` | only in a `training`: 1 is half a year’s worth of it, 2 a whole year, 3 one and a half |
+| `turnback` `letterhome` | only on the road: you go home now, or somebody at home hears from you |
 | `act:NAME M` | an effect of your own (section 9) |
 | `end:word` `do:hook` | ending of the story (flag `end_word`), a hook in code |
 | `die:cause` | you die |
@@ -492,6 +495,29 @@ On the last page {whose} has written: “Not on the roof.”
 “{jutsu},” says {T}, and lets go.
 > Let go, too => It flies without you. That’s how it should be. -> end ; work:1 ; bond:T+6`}]});
 ```
+
+### training
+A few months away, a journey of one to three years with a master of the series, or the moment when something clicks (`src/training.js`). The training itself is no scene: it’s the plan of the year, with a result in the summary of the year. These scenes never come by themselves. `stage` (needed) says when: `trip` (a short trip; say what it’s for with `when: focus.X`), `leave` (the first morning with the master), `road` (one a year on the road), `back` (coming home), `spark` (something clicks). In `leave`, `road` and `back` the slot `{T: 'guide'}` is the master; `when: guided.NAME` makes it a scene with exactly this one, and then it comes first.
+
+Every scene of a `trip`, a `road` or a `spark` needs a choice with `grow:1` to `grow:3`. What grows is what the trip was for, or what this master is good at. A choice with `turnback` ends the journey, and with `letterhome` the people at home forgive you more easily.
+
+Words: `{roadtime}` (“two years”: how long the journey is).
+
+```js
+ENGINE.define('training', 'riku_kites', {title: 'Kites on the coast', scenes: [
+  {id: 'wind', stage: 'trip', t: 'Forty Kites at Once', when: 'focus.nature', d: 'Riku’s uncle needs somebody who can hold strings.', b: `
+# beach
+Each string pulls in another direction. “There’s only ONE wind,” says the uncle. “You’ve got forty opinions about it.”
+> Let go of thirty-nine => With the last one you feel it: where it comes from, and where it wants to go. -> end ; grow:3
+> Hold on to all of them => For a moment your feet aren’t on the ground any more. For quite a long moment. -> end ; grow:2 ; happy+4`},
+  {id: 'string', stage: 'road', t: 'The Same String', when: 'roadyear.2', w: {T: 'guide'}, d: '{^T} has bought a kite.', b: `
+# dune @T
+“In {roadtime} I’ve never seen you do anything for no reason at all,” says {T} and gives you the string.
+> Fly the kite => Until it’s dark. The next morning everything’s easier. -> end ; grow:3 ; bond:T+4
+> Ask what you’re supposed to learn from it => {^T} sighs so deeply that the kite climbs. -> end ; grow:2 ; bond:T+2`}]});
+```
+
+Who takes the player along comes from the bonds: people of tier A or S they’ve met, at least six years older. What a master is good at is `WHAT` in `src/training.js`, and the years in which the series needs them somewhere else are `ELSE`.
 
 ### event
 Scenes on their own, without an order: small pieces that find their moment by their conditions. See section 6. `when` counts for all of them.

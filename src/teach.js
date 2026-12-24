@@ -358,7 +358,7 @@ var _nzBlood=bloodTab;bloodTab=function(){var h=_nzBlood.apply(this,arguments);t
       teacher's training (1 talk): progress toward one of their jutsu; caught = they turn hostile (bond −30).
    11 Trade: teach them a jutsu of yours of the same rank or higher; they skip the yes/no and the price (bond gate stays).
    12 Deathbed gift: a teacher with bond 70+ who dies passes on their best jutsu.
-   13 Scroll inheritance: a teacher who taught you (bond 50+) leaves you their scrolls; each is learned once your mastery allows.
+   13 Scroll inheritance: a teacher who taught you (bond 50+) leaves you their scrolls; each is learned once you’re old enough.
    14 Rivals teach too: win a duel of honour against someone from a hostile village and they will teach you anyway. */
 function tcCopyBlock(t){var n=tcTarget(t);if(!n||tcKnown(t))return 'known';var r=n.requirements||{},kgs=(r.kekkei_genkai||[]).concat(r.kg?[r.kg]:[]);
   for(var j=0;j<kgs.length;j++)if(!hasKG(kgs[j]))return 'kg';var sg=SG_BY_TECH[t];if(sg&&sgReqBlock(sg))return 'req';return mtBlock(n);}
@@ -377,7 +377,7 @@ var _tcCDo=doAction;doAction=function(c,f,o,act){var tid=typeof act==='string'&&
     var ch=(S.learned.st_uchiha_sharingan_copy?0.35:0.2);if(R()<ch){c.tcCopied=tid;c.log.push('👁️ Your Sharingan records '+D.techs[tid].n+'.');}}}catch(e){}return r;};
 var _tcFin=finish;finish=function(c,res){var was=c&&c.over,r=_tcFin.apply(this,arguments);try{if(!was&&c&&c.tcCopied&&S&&S.alive&&!tcKnown(c.tcCopied)){var t=c.tcCopied,from=(c.e&&c.e.name)||'an opponent';tcCopyRecord(t,from);
     if(!mtBlock(tcTarget(t)))tcGrant(t,'Your Sharingan copied '+D.techs[t].n+' from '+from+'.','Sharingan copy');
-    else{var tc=tcS();tc.inh=tc.inh||[];tc.inh.push({t:t,c:null,cp:from});log('👁️ Your Sharingan saw '+D.techs[t].n+' ('+from+'), but you cannot use it yet ('+mtBlock(tcTarget(t))+'). You will once your mastery allows.','info');save();}}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
+    else{var tc=tcS();tc.inh=tc.inh||[];tc.inh.push({t:t,c:null,cp:from});log('👁️ Your Sharingan saw '+D.techs[t].n+' ('+from+'), but you cannot use it yet ('+mtBlock(tcTarget(t))+'). You will.','info');save();}}}catch(e){if(window.SL_DEBUG)throw e;}return r;};
 try{combatAPI.finish=finish;}catch(e){}
 var _tcBlood4=bloodTab;bloodTab=function(){var h=_tcBlood4.apply(this,arguments);try{var cp=S&&S.tc&&S.tc.cp;if(cp&&cp.length)h+='<div class="card"><b>👁️ Copied jutsu ('+cp.length+')</b><div class="muted">'+cp.map(function(x){return esc((D.techs[x.t]||{n:x.t}).n)+' · from '+esc(x.from)+' ('+x.y+')'+(tcKnown(x.t)?'':' · seen, cannot use yet');}).join('<br>')+'</div></div>';}catch(e){}return h;};
 /* 10b: spy on a training session */
@@ -485,7 +485,7 @@ var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,
     var z=nzS(),tier=z.relay||0;
     var next=route.map(function(k){return 'st_namikaze_'+k;}).find(function(k){return !S.learned[k];});
     var node=next&&findNode(next);
-    var wait=!S.alive?'Life ended':tier>=4?'All four routes complete':S.age<4?'Training opens at age 4':z.relayYear===curYear()?'Next drill in Year '+(curYear()+1):trainLeft()<1?'No training points left':'';
+    var wait=!S.alive?'Life ended':tier>=4?'All four routes complete':S.age<4?'Training opens at age 4':z.relayYear===curYear()?'Next drill in Year '+(curYear()+1):trainLeft()<1?'No extra sessions left':'';
     return {tier:tier,node:node,wait:wait};
   }
   function run(stat){
@@ -506,7 +506,7 @@ var TC={knows:tcKnows,ask:tcAsk,chance:tcChance,block:tcBlockOf,target:tcTarget,
   }
   function panel(){
     var t=lesson();if(!t)return '';
-    var h='<div class="card"><b>Namikaze relay school · '+titles[t.tier]+'</b><div class="muted">'+t.tier+'/4 routes · One drill per year · 1 training point · +2 clan standing</div>';
+    var h='<div class="card"><b>Namikaze relay school · '+titles[t.tier]+'</b><div class="muted">'+t.tier+'/4 routes · One drill per year · 1 🏋 · +2 clan standing</div>';
     if(t.wait)h+='<div>'+esc(t.wait)+'</div>';
     else h+='<button class="btn" data-nzrelay="speed">Race the signal · +2 speed</button><button class="btn" data-nzrelay="intelligence">Plan a diversion · +2 intelligence</button>';
     if(t.node){

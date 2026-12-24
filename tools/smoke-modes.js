@@ -6,9 +6,10 @@ const els={},store={};const ctx={console,Math,JSON,Date,setTimeout,clearTimeout,
 ctx.window=ctx;ctx.SL_HEADLESS=true;ctx.SL_AUTO=true;ctx.SL_NO_NEWLIFE=true;vm.createContext(ctx);vm.runInContext(sc[0],ctx);vm.runInContext(sc[1],ctx);
 const G=ctx.ShinobiLife,D=ctx.SHINOBI_DATA,CB=G.combat,M=G.modes;const fail=m=>{console.error('SMOKE-MODES FAIL: '+m);process.exit(1);};
 const fightWith=(tid,setup)=>{const c=CB.newCombat({kind:'duel',rank:'B',title:'t',enemy:CB.genEnemy('B'),lethal:false});c.e.hp=c.e.maxhp=999999;c.outmatched=false;if(setup)setup(c);const L=CB.legal(c,c.p).map(x=>x.id);return {c,L};};
-// Lightning Chakra Mode from Lightning mastery 4
-G.newLife({name:'K',clan:'clan_yotsuki',village:'village_kumo',sex:'m',by:40});let S=G.state();S.age=20;S.rank='chunin';S.level=40;G.mt.ensure();S.mast.lightning.lv=4;G.ageUp();
-if(!S.learned.st_mode_lightning)fail('no Lightning Chakra Mode at mastery 4');
+// Lightning Chakra Mode with an A-rank lightning jutsu, from 18
+G.newLife({name:'K',clan:'clan_yotsuki',village:'village_kumo',sex:'m',by:40});let S=G.state();S.age=20;S.rank='chunin';S.level=40;G.mt.ensure();G.ageUp();if(S.learned.st_mode_lightning)fail('Lightning Chakra Mode for somebody who knows no strong lightning jutsu');
+{const T=D.techs,q=(G.openNodes||[]).concat(G.clanNodes(S.clan)).find(n=>n.rank==='A'&&n.type==='technique'&&!n.md&&T[(n.technique_ids||[])[0]]&&T[n.technique_ids[0]].na==='lightning');if(!q)fail('no A-rank lightning jutsu');S.learned[q.id]=1;}G.ageUp();
+if(!S.learned.st_mode_lightning)fail('no Lightning Chakra Mode with an A-rank lightning jutsu');
 let {c,L}=fightWith();if(L.indexOf('t:tq_mode_lightning')<0)fail('mode not offered: '+L.join(','));const ch0=c.p.ch;CB.step(c,'t:tq_mode_lightning');if(!c.p.mode||c.p.mode.k!=='lightning')fail('lightning mode not on');
 if(CB.legal(c,c.p).some(x=>x.id==='t:tq_mode_lightning'))fail('mode offered twice');for(let i=0;i<5&&!c.over;i++)CB.step(c,'guard');if(c.p.mode)fail('lightning mode did not end');
 console.log('Lightning Chakra Mode: unlock, 4 turns, once per fight: OK');

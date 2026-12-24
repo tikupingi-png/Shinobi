@@ -58,7 +58,7 @@ function petitionOpen(){
   option('Hear '+p.rows[p.index].name+' vote',petitionVote);
   option('Watch the remaining votes',function(){while(s.pending)petitionVote();});
  }else{
-  h='<p>One petition per year · 1 clan action. Approval lasts until you can meet the mastery requirements.</p>';
+  h='<p>One petition per year · 1 clan action. Approval lasts until you’re old enough.</p>';
   if(mbS().forb===curYear())h+='<p>Next petition in year '+(curYear()+1)+'.</p>';
   var ap=khIsHead()?khEnsure().ap:mbS().ap;
   h+='Actions left · '+ap;

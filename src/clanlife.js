@@ -30,7 +30,7 @@ function mbRead(){if(!mbUse())return;var g=ri(20,35);mtAdd('clan',g);gainXP(10+S
 function mbForb(){var m=mbS(),L=(MB_FORB[S.clan]||[]).filter(function(t){return D.techs[t]&&!(typeof tcKnown==='function'&&tcKnown(t));});if(!L.length){toast('Your clan keeps no forbidden scroll you could learn.');return;}
   if(m.forb===curYear()){toast('The elders already voted this year.');return;}if(!mbUse())return;m.forb=curYear();
   var f=khFac(),p=0.1+m.rk*0.15+(mbStand()-50)/200+((f.el||50)-50)/200;if(S.rank==='kage')p+=0.2;p=clamp(p,0.05,0.85);
-  if(R()<p){var t=L[0],n=tcTarget(t);log('📕 The elders vote to open the forbidden shelf for you: '+D.techs[t].n+'.','good');if(mtBlock(n)){var tc=tcS();tc.inh=tc.inh||[];tc.inh.push({t:t,c:null});log('📕 You copy the scroll. You will master it once your mastery allows.','info');save();render();}else{S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;mtLearn(n.id,{hint:'the forbidden shelf',free:true});}}
+  if(R()<p){var t=L[0],n=tcTarget(t);log('📕 The elders vote to open the forbidden shelf for you: '+D.techs[t].n+'.','good');if(mtBlock(n)){var tc=tcS();tc.inh=tc.inh||[];tc.inh.push({t:t,c:null});log('📕 You copy the scroll. You’ll need it when you’re older.','info');save();render();}else{S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;mtLearn(n.id,{hint:'the forbidden shelf',free:true});}}
   else{mbCs(-2);log('📕 The elders vote no. The forbidden shelf stays closed to you.','bad');save();render();}}
 /* 📋 missions, 🧓 elders, ⚔️ rival duels */
 function mbMission(){if(!mbUse())return;var m=mbS(),rk=['C','B','A','A'][m.rk],hn=mbHeadName(),job=pickA(['escort a clan elder to a meeting','recover a stolen clan scroll','guard the clan compound at night','track a deserter who knows clan secrets','settle a land dispute at the border farms']);

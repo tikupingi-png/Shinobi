@@ -2,7 +2,7 @@
    c.hard: 0 ordinary (nothing changes), 1 strong (S-rank, or somebody of a higher rank than you), 2 a Kage or a boss.
    They have at least the staying power their name promises, hit harder, answer you after ONE repetition and feint more often. A boss gets up once more.
    Sparring, lessons and fights you can only survive ("outmatched") stay as they were. A war boss comes in three phases (warmode.js), so each phase gets less. */
-var HF={floor:[0,.95,1.3],phase:.72,dmg:[1,1.3,1.5],big:1.05,read:[0,.34,.5],feint:[0,.1,.16],wind:.4};
+var HF={floor:[0,1.1,1.55],phase:.85,dmg:[1,1.42,1.68],big:1.05,read:[0,.34,.5],feint:[0,.1,.16],wind:.4};
 function hfLevel(spec,c){var en=spec&&spec.enemy;if(!en||spec.spar||spec.lesson||spec.kind==='feud'||c.outmatched)return 0;
   if(cbIsKage(en))return 2;var T='DCBAS',my=T.indexOf(CB_RANK_TIER[S.rank]||'C'),rk=T.indexOf(en.tier||spec.rank||'C'),at=T.indexOf(spec.rank||en.tier||'C');
   if(en.cid&&c.e.maxhp<c.p.maxhp*.3)return 0;                                      // a child who will be famous one day

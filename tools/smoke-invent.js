@@ -20,7 +20,7 @@ ok(/Out of what\?/.test(I.draw())&&/Begin/.test(I.draw()),'the sheet asks what i
 
 /* 2. what you may try */
 life({age:9,lv:3});ok(/^From age/.test(I.lock('B','fire')),'a child doesn’t invent a B');ok(!I.begin({na:'fire',sh:'blade',aim:'hit',r:'B'}),'and can’t begin it');
-life();ok(!I.begin({na:'water',sh:'blade',aim:'hit',r:'C'}),'only out of a nature you have');ok(!I.begin({na:'fire',sh:'chair',aim:'hit',r:'C'}),'only shapes that exist');ev("mtGet('fire').lv=1");ok(/mastery/.test(I.lock('A','fire')),'without mastery no A');
+life();ok(!I.begin({na:'water',sh:'blade',aim:'hit',r:'C'}),'only out of a nature you have');ok(!I.begin({na:'fire',sh:'chair',aim:'hit',r:'C'}),'only shapes that exist');ev("mtGet('fire').lv=1");ok(!I.lock('A','fire'),'stars lock nothing: '+I.lock('A','fire'));
 
 /* 3. several years, one step a year, and a scene for each */
 life({name:'Ren Sato'});ok(I.begin({na:'wind',sh:'blade',aim:'hit',r:'B'}),'begun');ok(!I.begin({na:'fire',sh:'blade',aim:'hit',r:'C'}),'one thing at a time');

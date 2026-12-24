@@ -9,22 +9,22 @@ function ctx0(store){const els={};const ctx={console,Math,JSON,Date,setTimeout,c
 const ctx=ctx0({}),G=ctx.ShinobiLife,M=G.mt;
 G.newLife({name:'T',clan:'clan_uchiha',village:'village_konoha',sex:'m',by:60});let S=G.state();
 for(let i=0;i<13;i++)G.ageUp();
-S.rank='jonin';
-const every=G.clanNodes(S.clan).filter(n=>G.nodeVisible(n)&&n.type==='technique');const steps=every.filter(n=>G.paths.own(n)&&n.rank!=='D'&&n.rank!=='C');Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=1);steps.forEach(n=>{if(/mastery/.test(G.nodeBlock(n)||''))fail('a step of your own path asks for a mastery: '+n.name);});
-every.forEach(n=>{if(!n.open&&/mastery/.test(G.nodeBlock(n)||''))fail('a clan jutsu asks for a mastery: '+n.name);});
-// jutsu from outside the clan still want their mastery
-const nodes=(G.openNodes||[]).filter(n=>!G.paths.own(n));
-Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=5);const B=nodes.find(n=>{if(n.rank!=='B')return false;const sv=Object.assign({},S.learned);S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;/* you own the scroll: only the mastery is left to ask for */(n.requires||[]).forEach(r=>S.learned[r]=1);const q=G.paths.own(n);if(q){S.pa={m:[q.path.id],p:{}};q.path.steps.slice(0,q.i).forEach(x=>{S.learned[x.node]=1;S.pa.p[x.t]=18;});}if(!G.nodeBlock(n))return true;S.learned=sv;if(n.open)delete S.lib[n.id];return false;});
+S.alive=true;S.rank='jonin';
+const every=G.clanNodes(S.clan).filter(n=>G.nodeVisible(n)&&n.type==='technique');const steps=every.filter(n=>G.paths.own(n)&&n.rank!=='D'&&n.rank!=='C');Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=1);every.concat(G.openNodes||[]).forEach(n=>{if(/mastery/i.test((G.nodeBlock(n)||'').replace(/^First: .*/,'')))fail('a jutsu asks for a mastery: '+n.name);});
+// mastery locks nothing any more, in no tree: only the age for the rank counts
+const nodes=every.concat(G.openNodes||[]).filter(n=>!G.paths.own(n));
+Object.keys(G.mt.ensure()).forEach(k=>S.mast[k].lv=5);const B=nodes.find(n=>{if(n.rank!=='B')return false;const sv=Object.assign({},S.learned);S.lib=S.lib||{};if(n.open)S.lib[n.id]=1;/* you own the scroll */(n.requires||[]).forEach(r=>S.learned[r]=1);const q=G.paths.own(n);if(q){S.pa={m:[q.path.id],p:{}};q.path.steps.slice(0,q.i).forEach(x=>{S.learned[x.node]=1;S.pa.p[x.t]=18;});}if(!G.nodeBlock(n))return true;S.learned=sv;return false;});
 if(!B)fail('no plain B node to test');
 const k=M.track(B);S.mast[k].lv=1;S.mast[k].xp=0;S.level=99;S.stats.chakra_reserve=100;
-let bl=G.nodeBlock(B);if(!/mastery 2/.test(bl||''))fail('B-rank should need mastery 2, got '+bl);
-S.mast[k].lv=2;bl=G.nodeBlock(B);if(bl&&/mastery|Level|SP|Chakra/.test(bl))fail('B-rank still blocked at mastery 2: '+bl);
+const age0=S.age;S.age=M.AGE.B-1;let bl=G.nodeBlock(B);if(bl!=='From age '+M.AGE.B)fail('B-rank should wait for the age, got '+bl);
+S.age=age0;bl=G.nodeBlock(B);if(bl)fail('B-rank still blocked with one star: '+bl);
+['A','S'].forEach(r=>{const n=nodes.find(x=>x.rank===r);S.age=M.AGE[r]-1;if(!M.block(n))fail(r+' has no age');S.age=M.AGE[r];if(M.block(n))fail(r+' is shut at its age');});S.age=age0;
 S.level=1;S.stats.chakra_reserve=5;bl=G.nodeBlock(B);if(bl&&/Level|SP|Chakra /.test(bl))fail('level/stat gate still applies: '+bl);
-console.log('rank gate: B needs mastery 2 ('+k+'), no level/SP/stat gates: OK');
+console.log('rank gate: only the age counts ('+k+'), no level/SP/stat gates: OK');
 // mastery levels up with xp
 S.level=99;S.mast.tai={lv:1,xp:0};M.add('tai',M.XP[1]+1);if(S.mast.tai.lv!==2)fail('mastery did not level: '+JSON.stringify(S.mast.tai));
-// training a track uses a training point
-const tp=S.tp;M.train('gen');if(S.mast.gen.xp<=0&&S.mast.gen.lv===1)fail('train track gave nothing');console.log('mastery xp/level + training: OK');
+// the plan of the year raises a track
+S.mast.gen={lv:1,xp:0};ctx.TRAIN.gain('chakra',1);if(S.mast.gen.xp<=0&&S.mast.gen.lv===1)fail('a year of chakra gave genjutsu nothing');console.log('mastery xp/level + training: OK');
 // old save: learned jutsu kept, tracks start at the level of their best jutsu, SP converted
 const old=JSON.parse(JSON.stringify(S));delete old.mast;old.sp=30;const sn=nodes.find(n=>n.rank==='A');old.learned[sn.id]=1;
 M.ensure(old);const ka=M.track(sn,old);if(!old.learned[sn.id])fail('old save lost a jutsu');if(old.mast[ka].lv<3)fail('old save A-rank track '+ka+' level '+old.mast[ka].lv);if(old.sp!==0)fail('old SP not converted');

@@ -86,8 +86,7 @@ var INVENT=(function(){
 
   /* ---- what you may try ---- */
   function lock(r,na){
-    var i=RK.indexOf(r),k=na&&track(na);if(S.age<AGE[i])return 'From age '+AGE[i];if(S.level<LV[i])return 'From level '+LV[i]+' (you’re at '+S.level+')';
-    if(k&&mtGet(k).lv<MT_NEED[r])return cap(mtName(k).replace(/^\S+ /,''))+' mastery '+MT_NEED[r]+' first (now '+mtGet(k).lv+')';
+    var i=RK.indexOf(r);if(S.age<AGE[i])return 'From age '+AGE[i];if(S.level<LV[i])return 'From level '+LV[i]+' (you’re at '+S.level+')';
     if(r==='S'&&mine().some(function(q){return q.r==='S';}))return 'One like that is enough for a life';return '';}
   function full(){return mine().length>=MAX?'Three inventions are a lot for one life. Now teach them.':'';}
   function begin(p){
@@ -129,12 +128,12 @@ var INVENT=(function(){
     finally{e.iv=old||null;}
     return L.length?L.sort(function(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:1);})[0][1]:null;}
   function play(c){
-    if(!E.manual())return false;var e=E.state(),k;settle();if(e.ls)return false;k=choice(c.st,c);if(!k)return false;
+    if(!E.manual())return false;var e=E.state(),k;settle();if(e.ls||e.trs)return false;k=choice(c.st,c);if(!k)return false;
     c.b={last:e.last==null?null:e.last,kind:e.kind||null,mood:e.mood||null,cur:e.cur||null,off:e.off||null};e.iv=c;e.cur=null;if(!E.start(k)){back(e,c);return false;}if(!HEADLESS)E.show();return true;}
   function settle(){ // the year is over and the scene is still open
     var e=S&&S.en,c=e&&e.iv;if(!c)return;e.cur=null;back(e,c);if(!c.did){c.did=1;if(c.st==='teach')hand(c.it,c.ref);else step(1);}}
   function work(){ // one year of it
-    var p=now();if(!p||p.ok)return false;var w=wait(p);if(w){toast(w+'.');return false;}if(cur()||S.en&&S.en.ls){toast('You’re in the middle of something.');return false;}
+    var p=now();if(!p||p.ok)return false;var w=wait(p);if(w){toast(w+'.');return false;}if(cur()||S.en&&(S.en.ls||S.en.trs)){toast('You’re in the middle of something.');return false;}
     if(!useAction())return false;p.st=stage(p);p.t++;p.y=curYear();if(!play({st:p.st}))quietStep(p);save();return true;}
   E.hard=function(){var c=cur(),p=c&&c.st!=='teach'&&now();return p?HARD[RK.indexOf(p.r)]:0;}; // the bolder the idea, the harder the tries
 
@@ -165,7 +164,7 @@ var INVENT=(function(){
     if(ref.indexOf('kid:')===0){var k=S.kids.filter(function(x){return 'kid:'+x.id===ref;})[0];if(!k)return false;k.jutsu=k.jutsu||[];k.jutsu.push(PRE+q.id);k.rel=clamp((k.rel||0)+4,0,100);}
     (q.to=q.to||[]).push({ref:ref,cid:P.cid||null,n:P.name,y:curYear()});log('🥋 You taught '+P.name+' your '+q.name+'.','good');return true;}
   function teach(id,ref){
-    var q=item(id),v=iv();if(!q||!has(q)||!pupils(q).some(function(P){return P.ref===ref;}))return false;if(v.ty===curYear()){toast('You’ve given your lesson this year.');return false;}if(cur()||S.en&&S.en.ls){toast('You’re in the middle of something.');return false;}
+    var q=item(id),v=iv();if(!q||!has(q)||!pupils(q).some(function(P){return P.ref===ref;}))return false;if(v.ty===curYear()){toast('You’ve given your lesson this year.');return false;}if(cur()||S.en&&(S.en.ls||S.en.trs)){toast('You’re in the middle of something.');return false;}
     if(!useTrain())return false;v.ty=curYear();if(!play({st:'teach',it:id,ref:ref})&&hand(id,ref))toast('You taught '+q.to[q.to.length-1].n+' '+q.name+'.');save();return true;}
   /* where an heir can get it */
   function ways(n,used){
