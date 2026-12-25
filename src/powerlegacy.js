@@ -27,6 +27,7 @@ window.POWERLEGACY=(function(){
  function experiment(p){
    var s=state(),x=s.study;
    if(!S.alive||S.age<6||!p||!plans().some(function(v){return v[2]===p[2];})||x&&x.year===curYear())return false;
+   p=plans().find(function(v){return v[2]===p[2];});
    if(!x)x={plan:p.slice(),steps:s.book&&s.book[2]===p[2]?1:0};
    if(x.plan[2]!==p[2]||x.steps>=3||!useTrain())return false;
    s.study=x;x.year=curYear();x.steps++;raise(p[3],1);
@@ -45,6 +46,7 @@ window.POWERLEGACY=(function(){
  }
  function laboratory(){
    var s=state(),x=s.study,rows=[],msg='Choose a lifelong discipline. Each session costs 1 training point, once a year from age 6.';
+   if(s.ancestry?.length)msg+='\nFamily line · '+s.ancestry.map(function(a){return a.name+' ('+a.clan+(a.drill?' · '+a.drill:'')+')';}).join(' → ')+'.';
    if(s.book)msg+=' Family notes · '+s.book[2]+' grants +1 '+STAT_LABEL[s.book[3]]+' and one drill toward the same discipline.';
    if(s.physical)msg+=' Inherited build · +2 '+STAT_LABEL[s.physical]+'.';
    if(x&&x.steps===4)msg+=' Your new technique is available in combat while the required bloodlines are active.';
@@ -59,12 +61,12 @@ window.POWERLEGACY=(function(){
    }ask('Bloodline evolution',msg,rows);
  }
  function peers(){
-   return Object.keys(CHAR).filter(function(id){var c=CHAR[id];return c.village===S.village&&c.cls==='canon'&&TL[id]&&Math.abs(charAgeIn(c,curYear())-S.age)<=3&&charAgeIn(c,curYear())>=5&&canonAlive(id)&&charMeetable(c)&&WLEDGER.actorStatus(id).state==='available';});
+   return Object.keys(CHAR).filter(function(id){var c=CHAR[id];return c.village===S.village&&c.cls==='canon'&&TL[id]&&Math.abs(charAgeIn(c,curYear())-S.age)<=3&&charAgeIn(c,curYear())>=5&&canonAlive(id)&&!hxAway(id)&&charMeetable(c)&&WLEDGER.actorStatus(id).state==='available';});
  }
  function start(id){
    if(!S.alive||S.age<6||state().rival||id&&peers().indexOf(id)<0)return false;
    var n=id?CHAR[id].name:pickA(['Ren','Nao','Kei','Sora'])+' of the East Yard';
-   if(id)meetChar(id,'a race across the practice yard');
+   if(id){meetChar(id,'a race across the practice yard');WLEDGER.relate(id,{rivalry:10},'We scratched two lines into the fence and agreed to race to five.');}
    state().rival={id:id||null,name:n,v:S.village,year:curYear(),level:Math.max(3,Math.min(30,S.age*2-8)),bond:0,wins:0,losses:0};
    note(n+' scratches two lines into the fence. “First to five?”');return true;
  }
@@ -73,33 +75,88 @@ window.POWERLEGACY=(function(){
    var y=curYear(),d=y-r.year;if(d<=0||!alive(r))return;
    r.level=Math.min(r.id?TIER_LV[CHAR[r.id].tier]||35:35,r.level+d*2);r.year=y;
  }
- function bond(r,d){
+ var desertion='Left the village after a disputed squad report';
+ function reachable(r){
+   if(!alive(r))return false;
+   if(!r.id)return true;
+   var a=WLEDGER.actorStatus(r.id);
+   return !hxAway(r.id)&&(a.available||r.rogue&&a.state==='missing'&&a.reason===desertion);
+ }
+ function leave(r){
+   if(!reachable(r)||r.rogue||r.returned||S.age<16)return;
+   if(r.id){
+     var seat=r.v===S.village&&S.pol?.seat||P4.wh.get(S,r.v)?.seat||P4.kageNow(r.v,curYear());
+     if(charAgeIn(r.id,curYear())<16||seat?.n===r.name||seat?.id===r.id)return;
+     // Leave a finite search window even if the player switches generations.
+     var until=curYear()+2;
+     if(!whDiverged(r.v))for(var y=curYear()+1;y<=until;y++){
+       if(P4.kageNow(r.v,y)?.n===r.name||hxAway(r.id,y))until=y-1;
+     }
+     if(!WLEDGER.setStatus(r.id,'missing',{until:until,why:desertion}))return;
+     WLEDGER.relate(r.id,{resentment:10},'I left the squad after the false report.');
+   }
+   r.rogue=true;r.awayUntil=r.id?until:curYear()+2;
+ }
+ function home(r){
+   if(r.id&&WLEDGER.actorStatus(r.id).reason===desertion)WLEDGER.setStatus(r.id,'available');
+   r.rogue=false;r.returned=true;
+ }
+ function bond(r,d,memory){
    r.bond=clamp(r.bond+d,-100,100);
-   if(r.id){var n=npc(r.id);n.rel=clamp((n.rel||0)+d,-100,100);}
+   if(r.id)WLEDGER.relate(r.id,{friendship:d,trust:Math.round(d/2),resentment:-Math.round(d/2)},memory);
+ }
+ function resolve(kind){
+   var f=state().promise;
+   if(!f||f.done||!S.alive||S.age<6||f.last===curYear()||!reachable(f))return false;
+   if(!(f.bond<0?['repair','contest']:['learn']).includes(kind)||!useTrain())return false;
+   f.last=curYear();
+   if(f.id)meetChar(f.id,'your family’s training log');
+   if(kind==='repair'){
+     if(f.rogue)home(f);
+     if(!f.apology){
+       f.apology=true;bond(f,8,'Their child brought me the original report with both names restored.');f.bond=Math.min(-1,f.bond);
+       note(f.name+' folds the corrected report. “Bring it to the whole squad next year.”');return true;
+     }
+     bond(f,20,'The family publicly restored my part in the mission.');f.bond=0;f.done='Reconciled';raise('willpower',2);
+     note('Both names go back on the roll. '+f.name+' saves you a place at the table.');return true;
+   }
+   if(kind==='learn'){
+     bond(f,8,'I taught the family’s old drill to the next generation.');raise('stamina',2);f.done='Trained together';
+     note('You finish the last entry in the family log.');return true;
+   }
+   save();
+   var t=f.level>=45?'A':f.level>=28?'B':'C';
+   stFight('The disputed report',stEnemy(f.name,f.id,t,0),t,function(){
+     if(S.powerLegacy?.promise!==f||f.done)return;
+     if(f.rogue)home(f);
+     bond(f,12,'Their child won the challenge. Our debt is settled.');f.bond=0;f.done='Settled in a duel';raise('speed',2);
+     note('The report stays sealed. By agreement, the feud ends here.');
+   },function(){bond(f,-6,'Their child challenged my account and lost.');note('The dispute remains open. You can try again next year.');});
+   return true;
  }
  function act(action){
    var r=state().rival;if(!r||!S.alive||!alive(r)||r.last===curYear()||['train','betray','duel','peace'].indexOf(action)<0)return false;
-   if(r.id&&WLEDGER.actorStatus(r.id).state!=='available')return false;
+   if(!reachable(r))return false;
    if(r.rogue&&action!=='duel'||action==='peace'&&r.bond>=0||action==='betray'&&r.bond<0||action==='train'&&r.bond<0)return false;
    if(!useTrain())return false;
    grow(r);r.last=curYear();
    if(action==='betray'){
-     bond(r,-70);r.returned=false;r.rogue=S.age>=16;
+     bond(r,-Math.max(70,r.bond+10),'Only one name appeared on our report. Mine was missing.');r.returned=false;leave(r);
      note('You put your name alone on the joint report. '+r.name+' demands a reckoning.'+(r.rogue?' Their bunk is empty by morning.':''));return true;
    }
    if(action==='peace'){
-     bond(r,35);note('You correct the record in front of the squad. '+r.name+' listens in silence.');return true;
+     bond(r,35,'You corrected the record in front of our squad.');note('You correct the record in front of the squad. '+r.name+' listens in silence.');return true;
    }
    if(action==='train'){
-     bond(r,12);raise(r.bond>=35?'stamina':'speed',1);note(r.name+' stays after dark to run the course with you.');return true;
+     bond(r,12,'We ran the training course together after dark.');raise(r.bond>=35?'stamina':'speed',1);note(r.name+' stays after dark to run the course with you.');return true;
    }
    var t=r.level<14?'D':r.level<28?'C':r.level<45?'B':r.level<65?'A':'S',e=stEnemy(r.name,r.id,t,r.level-TIER_LV[t]);
    save();
    function settle(win){
      if(!S.powerLegacy||S.powerLegacy.rival!==r)return;
-     r[win?'wins':'losses']++;bond(r,r.bond<0?10:4);
+     r[win?'wins':'losses']++;bond(r,r.bond<0?10:4,win?'You beat me in our latest bout.':'I won our latest bout.');
      r.level=Math.min(r.id?TIER_LV[CHAR[r.id].tier]||35:35,r.level+(win?2:1));
-     if(r.rogue&&win){r.rogue=false;r.returned=true;}
+     if(r.rogue&&win)home(r);
      if(win)gainXP(15,'rival bout');
      if(!r.series&&(r.wins===5||r.losses===5)){
        r.series=win?'Won':'Lost';raise(win?'speed':'stamina',2);
@@ -113,10 +170,11 @@ window.POWERLEGACY=(function(){
  function rivals(){
    var s=state(),r=s.rival,rows=[],msg='Choose a rival from age 6. One encounter each year costs 1 training point.';
    if(s.promise){
-     var f=s.promise;msg+='\n'+f.name+(f.bond<0?' remembers your parent’s betrayal.':' kept your parent’s training log.');
-     if(S.age>=6&&alive(f)&&!f.done)rows.push(choice(f.bond<0?'Make amends · 1 point':'Study the old drills · 1 point',function(){
-       if(!f.done&&useTrain()){f.done=1;if(f.bond<0)bond(f,15);else raise('stamina',2);note('You finish the last entry in the family log.');}
-     }));
+     var f=s.promise;msg+='\n'+f.name+' · '+(f.done||(!alive(f)?'In memory':f.bond<0?'Family feud · '+(f.source||'disputed report'):'Inherited training log'));
+     if(S.age>=6&&!f.done&&reachable(f)&&f.last!==curYear()){
+       if(f.bond<0)rows.push(choice(f.apology?'Restore both names publicly':'Bring the corrected report',function(){resolve('repair');}),choice('Settle the feud in a duel',function(){resolve('contest');}));
+       else rows.push(choice('Study the old drills',function(){resolve('learn');}));
+     }
    }
    if(!r&&S.age>=6){
      peers().slice(0,6).forEach(function(id){rows.push(choice(CHAR[id].name,function(){start(id);}));});
@@ -125,7 +183,7 @@ window.POWERLEGACY=(function(){
      var status=!alive(r)?'In memory':r.rogue?'Rogue':r.bond<0?'Revenge':r.bond>=35?'Friend':'Rival';
      msg+='\n'+r.name+' · '+status+' · Lv '+r.level+' · Bond '+r.bond+' · '+r.wins+' wins / '+r.losses+' losses';
      if(r.series)msg+=' · '+r.series+' the first series';
-     if(alive(r)&&r.last!==curYear()&&(!r.id||WLEDGER.actorStatus(r.id).state==='available')){
+     if(reachable(r)&&r.last!==curYear()){
        rows.push(choice(r.rogue?'Bring them back in a duel':r.bond<0?'Answer their challenge':'Spar',function(){act('duel');}));
        if(!r.rogue&&r.bond<0)rows.push(choice('Apologize to the squad',function(){act('peace');}));
        if(r.bond>=0&&!r.rogue)rows.push(choice('Train together',function(){act('train');}),choice('Take sole credit · betray them',function(){act('betray');}));
@@ -135,15 +193,26 @@ window.POWERLEGACY=(function(){
  var oldPick=whPick;
  whPick=function(v,y,num,exclude){
    var a=oldPick.apply(this,arguments),r=S&&S.powerLegacy&&S.powerLegacy.rival;
+   // The council weights one historical nominee. A second canon flag would
+   // exclude this challenger from the ordinary candidate vote.
+   if(r?.id&&r.v===v&&(r.rogue||hxAway(r.id,y)||!WLEDGER.actorStatus(r.id,S,y).available)){
+     if(a.some(c=>c.id===r.id))return oldPick(v,y,num,(exclude||[]).concat(r.name));
+     return a;
+   }
    if(r&&r.id&&r.v===v&&r.bond>=35&&!r.rogue&&r.level>=50&&charAgeIn(r.id,y)>=18&&canonAlive(r.id,y)&&WLEDGER.actorStatus(r.id).state==='available'&&!(exclude||[]).includes(r.name)&&!a.some(function(x){return x.id===r.id;}))
-     a.push({id:r.id,n:r.name,t:whTitle(v,num),v:0,canon:1});
+     a.push({id:r.id,n:r.name,t:whTitle(v,num),v:0,c:1});
    return a;
  };
  var age=ageUp;
  ageUp=function(){
    var o=S,a=o&&o.age,res=age.apply(this,arguments);
-   if(S&&o===S&&S.alive&&S.age!==a&&S.powerLegacy&&S.powerLegacy.rival){
-     var r=S.powerLegacy.rival;grow(r);if(r.bond<0&&!r.returned&&S.age>=16&&alive(r))r.rogue=true;save();
+   if(S&&o===S&&S.alive&&S.age!==a&&S.powerLegacy){
+     var r=S.powerLegacy.rival;
+     [r,S.powerLegacy.promise].forEach(function(person){
+       if(person?.rogue&&(person.awayUntil==null||person.awayUntil<curYear()))home(person);
+     });
+     if(r){grow(r);if(r.bond<0)leave(r);}
+     save();
    }return res;
  };
  var inherit=INVENT.carry;
@@ -151,8 +220,12 @@ window.POWERLEGACY=(function(){
    inherit(o,n);
    var x=o.powerLegacy||{},s=n.powerLegacy={},p=['strength','stamina','speed'].sort(function(a,b){return o.stats[b]-o.stats[a];})[0];
    if(o.stats[p]>=50){s.physical=p;n.stats[p]=clamp((n.stats[p]||0)+2,0,100);}
-   if(x.study&&x.study.steps===4){s.book=x.study.plan.slice();var k=s.book[3];n.stats[k]=clamp((n.stats[k]||0)+1,0,100);}
-   if(x.rival&&(x.rival.bond<0||x.rival.bond>=35))s.promise={id:x.rival.id,name:x.rival.name,bond:x.rival.bond};
+   var mastered=x.study?.steps===4?x.study.plan:null;
+   s.ancestry=(x.ancestry||[]).slice(-3).concat([{name:o.name,clan:CLAN[o.clan]?.name||'Clanless',drill:mastered?.[2]}]);
+   if(mastered||x.book){s.book=(mastered||x.book).slice();var k=s.book[3];n.stats[k]=clamp((n.stats[k]||0)+1,0,100);}
+   var f=x.rival;
+   if(x.promise&&!x.promise.done&&x.promise.bond<0&&alive(x.promise)&&(!f||f.bond>=0))f=x.promise;
+   if(f&&(f.bond<0||f.bond>=35))s.promise={id:f.id,name:f.name,bond:f.bond,source:f.source||o.name,level:f.level,rogue:f.rogue,awayUntil:f.awayUntil};
  };
  var fighter=playerFighter;
  playerFighter=function(){
@@ -175,5 +248,5 @@ window.POWERLEGACY=(function(){
      target.insertBefore(btn,target.firstChild);
    }return z;
  };
- return {plans:plans,experiment:experiment,trial:trial,start:start,peers:peers,act:act,grow:grow,rivals:rivals,laboratory:laboratory};
+ return {resolve:resolve,plans:plans,experiment:experiment,trial:trial,start:start,peers:peers,act:act,grow:grow,rivals:rivals,laboratory:laboratory};
 })();

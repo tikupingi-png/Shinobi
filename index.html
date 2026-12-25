@@ -56474,6 +56474,7 @@ erNewsYear=function(y){
  if([22,51,61,79].includes(y)){
    const id=({22:'ww1',51:'ww2',61:'ww3',79:'ww4'})[y],r=S.wars?.[id];
    if(r?.out==='prevented')return null;
+   const resolved=S.gazette?.events?.['war_'+id];if(resolved?.warResult)return resolved.title;
    if(r?.out==='defeat'||r?.out==='victory')return 'The war archive records '+r.out+' for '+vname(S.village)+'.';
  }
  return oldNews(y);
@@ -56486,15 +56487,51 @@ function print(t){
 }
 function turn(key,title,id,clan,a,b){
  const d=state();if(d.events[key])return;
- d.events[key]={title,id,clan,y:curYear(),a,b};print(title);
+ d.events[key]={title,id,clan,y:curYear(),a,b,v:S.village};print(title);
 }
+function recordWars(){
+ for(const a of S.wy?.past||[]){
+   if(a.kind!=='c'||a.vil!==S.village||!wyScore(a)||!['victory','defeat','peace','armistice'].includes(a.out))continue;
+   const key='war_'+a.k.slice(2),front=(a.fr||[]).filter(v=>VILLAGES[v]&&v!==S.village).sort((v,b)=>(a.snap?.[v]??50)-(a.snap?.[b]??50))[0];
+   const winner=a.out==='victory'?a.vil:a.out==='defeat'?front:null;
+   const headline=winner?vname(winner)+' wins '+a.war+'.':a.war+' ends in '+a.out+'.';
+   turn(key,headline,null,S.clan,'Arrange an exchange of prisoners','Refortify the border');
+   const e=state().events[key];
+   if(e.warResult)continue;
+   e.warResult=a.out;e.winner=winner;e.front=front;e.title=headline;e.v=a.vil;
+   WLEDGER.setFlag('world.'+key+'.result',a.out);
+   if(winner)WLEDGER.setFlag('world.'+key+'.winner',winner);
+ }
+}
+function legacy(d,y){
+ for(const [key,e] of Object.entries(d.events)){
+   if(e.established==null||e.v!==S.village||y<=e.established||(y-e.established)%3)continue;
+   const open=e.choice==='a',w=wdEnsure();let line='';
+   if(key==='ford'||key==='valley'||key==='council'){
+     if(open){S.tp=(S.tp||0)+1;line='The joint school invites you back. +1 training point.';}
+     else{w.forces.jonin++;line='A graduate joins the guard. +1 jōnin.';}
+   }else if(key==='fourth'){
+     if(open){S.tp=(S.tp||0)+1;line='An instructor offers a sealing lesson. +1 training point.';}
+     else{S.sp=(S.sp||0)+1;line='A sealing manuscript is released. +1 skill point.';}
+   }else if(key==='lamps'){
+     if(open){kpList(S).forEach(c=>kpAdd(c,1,'Joint district watch'));line='The shared watch earns every clan’s backing. +1 support.';}
+     else{w.forces.anbu++;line='An officer joins ANBU from the district watch.';}
+   }else if(e.front&&w.rel[e.front]!=null&&!w.conq?.[e.front]&&!wdAtWar(e.front)){
+     if(open){w.rel[e.front]=Math.min(100,w.rel[e.front]+5);line='Former prisoners host a reunion. Relations with '+vname(e.front)+' +5.';}
+     else{w.forces.chunin+=2;line='The frontier fort receives two more chūnin.';}
+   }
+   if(line)print(line);
+ }
+}
+
 function discover(){
  if(!S||!S.alive||S.crisis?.active)return;
  const y=curYear();
- if(rescued(I,y))turn('ford','Izuna survived the crossing.',I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
- if(rescued(N,y))turn('fourth','The Fourth survived the attack.',N,'clan_namikaze','Open a public sealing class','Place the formula in the village archive');
- if(accord())turn('lamps','The Uchiha accord holds.',null,'clan_uchiha','Fund a mixed police watch','Defend district autonomy');
- if(S.ledger?.flags?.['family.madara.return'])turn('valley','The road back from the valley is open.',M,'clan_uchiha','Invite the rival clans to train','Strengthen the Uchiha guard');
+ if(S.village===K&&rescued(I,y))turn('ford','Izuna survived the crossing.',I,'clan_uchiha','Sponsor a shared patrol school','Keep the river guard independent');
+ if(S.village===K&&rescued(N,y))turn('fourth','The Fourth survived the attack.',N,'clan_namikaze','Open a public sealing class','Place the formula in the village archive');
+ if(S.village===K&&accord())turn('lamps','The Uchiha accord holds.',null,'clan_uchiha','Fund a mixed police watch','Defend district autonomy');
+ if(S.village===K&&S.ledger?.flags?.['family.madara.return'])turn('valley','The road back from the valley is open.',M,'clan_uchiha','Invite the rival clans to train','Strengthen the Uchiha guard');
+ recordWars();
  for(const [id,r] of Object.entries(S.wars||{})){
    if(!['victory','defeat','prevented','peace'].includes(r.out)||!wBase(id)||r.e>y)continue;
    if(!S.wp?.[id]?.p&&!S.wt?.won?.['c:'+id]&&!(S.wmap?.war===id&&Object.keys(S.wmap.fd||{}).length)&&!r.kt)continue;
@@ -56505,7 +56542,7 @@ function discover(){
  }
 }
 function canStand(){
- return S.village===K&&curYear()===0&&S.age>=10&&S.rank!=='kage'&&!S.vf?.done&&!whDiv(K)&&!elected()&&alive(M)&&
+ return S.village===K&&curYear()===0&&S.age>=10&&S.rank!=='kage'&&(!S.vf?.done||S.vf.k==='join'&&!S.vf.el)&&!whDiv(K)&&!elected()&&alive(M)&&
  (S.clan==='clan_uchiha'||(S.npc?.[M]?.rel||0)>=50||vfHead());
 }
 function stand(){
@@ -56521,7 +56558,7 @@ function stand(){
  log('📰 '+state().events.council.title,'good');save();render();return true;
 }
 function decide(key,side){
- const d=state(),e=d.events[key];if(!e||e.choice||!S.alive||S.age<6||S.crisis?.active||!['a','b'].includes(side))return false;
+ const d=state(),e=d.events[key];if(!e||e.choice||e.v&&e.v!==S.village||!S.alive||S.age<6||S.crisis?.active||!['a','b'].includes(side))return false;
  const joint=side==='a',w=wdEnsure();e.choice=side;e.when=curYear();
  d.influence[e.clan]=clamp((d.influence[e.clan]||0)+(joint?3:9),-100,100);
  if(joint){
@@ -56534,11 +56571,135 @@ function decide(key,side){
  if(e.id&&alive(e.id))WLEDGER.relate(e.id,{trust:joint?5:2,friendship:3},e[side]);
  d.echo.push({key,y:curYear()+2});print(e[side]+'.');save();render();return true;
 }
+const projects={
+ school:['opening an academy annex','The new academy graduates six genin.',6],
+ watch:['organizing a night watch','Three chūnin take up posts on the night watch.',3],
+ council:['mediating between clan delegates','Clan delegates agree to share a council chamber.'],
+ relief:['running a field hospital','The hospital opens its doors to injured villagers.'],
+ envoy:['reopening a trade route','A closed border crossing reopens to merchants.']
+};
+function present(id){
+ return alive(id)&&NPCSIM.can(id).ok&&!(S.powerLegacy?.rival?.rogue&&S.powerLegacy.rival.id===id);
+}
+function partner(){
+ const w=wdEnsure();return FIVE.filter(v=>v!==S.village&&!w.conq?.[v]&&!wdAtWar(v)&&w.rel[v]!=null&&wdRegionsOf(v).length)
+   .sort((a,b)=>w.rel[a]-w.rel[b])[0];
+}
+function influence(d,c,n,reason){
+ if(!c||!CLAN[c])return;
+ d.influence[c]=clamp((d.influence[c]||0)+n,0,100);
+ if(n&&kpList(S).includes(c))kpAdd(c,n>0?Math.ceil(n/2):n,reason,1);
+}
+function preview(d,y){
+ delete d.voice;
+ if(S.rogue?.active||!FIVE.includes(S.village))return;
+ const list=D.chars.filter(c=>c.village===S.village&&TL[c.id]&&y-TL[c.id][0]>=16&&y-TL[c.id][0]<=75&&present(c.id));
+ const c=list[Math.abs(y)%list.length];if(!c)return;
+ const kind=S.health<55?'relief':S.world?.wars?.length?'watch':'school';
+ d.agenda={[c.id]:{kind,clan:c.clan,y,v:S.village,progress:0}};
+ d.voice={id:c.id,ambition:projects[kind][0],y};
+ print(c.name+' proposes '+d.voice.ambition+'.');
+}
+function work(d,y){
+ d.agenda=d.agenda||{};const w=wdEnsure(),war=w.wars.length||wdCanonWar();
+ for(const [id,p] of Object.entries(d.agenda)){
+   if(p.done||p.y>=y)continue;
+   if(!present(id)||p.v!==S.village){
+     if(!canonAlive(id)||p.v!==S.village||y-p.y>=4){
+       p.done=y;print('The council shelves the proposal for '+projects[p.kind][0]+'.');
+     }continue;
+   }
+   const n=S.npc?.[id],trust=(n?.bf?.trust||0)-(n?.bf?.resentment||0);
+   if(p.blocked&&trust<15){
+     print(CHAR[id].name+' withdraws the proposal after your objection.');p.done=y;continue;
+   }
+   p.progress+=p.support?2:1;
+   if(p.progress<2)continue;
+   p.done=y;
+   const a=projects[p.kind],power=p.support?2:1;
+   let line=a[1];
+   if(p.kind==='school')w.forces.genin+=a[2];
+   if(p.kind==='watch')w.forces.chunin+=a[2];
+   if(p.kind==='relief'){S.health=Math.min(100,S.health+4*power);line+=' Health +'+4*power+'.';}
+   if(p.kind==='council')kpList(S).forEach(c=>kpAdd(c,power,'Joint council'));
+   if(p.kind==='envoy'){
+     const v=p.target;
+     if(!v||wdAtWar(v)||w.conq?.[v]||v===S.village)line='Fighting blocked the route. The delegation returns home.';
+     else{w.rel[v]=clamp(w.rel[v]+6*power,-100,100);line+=' '+vname(v)+' relations +'+6*power+'.';}
+   }
+   if(p.support)S.rep=clamp((S.rep||0)+2,0,100);
+   influence(d,p.clan,p.support?4:2,a[0]);
+   print(CHAR[id].name+' • '+line);
+   if(p.support||p.blocked)WLEDGER.relate(id,{trust:p.support?4:-2},line);
+ }
+ const cast=D.chars.filter(c=>c.village===S.village&&TL[c.id]&&y-TL[c.id][0]>=16&&y-TL[c.id][0]<=75&&present(c.id)&&(!d.agenda[c.id]||d.agenda[c.id].done<y-2));
+ delete d.voice;
+ if(!cast.length||S.rogue?.active||!FIVE.includes(S.village))return;
+ function priority(c){
+   const n=S.npc?.[c.id],skill=c.tier==='S'?3:c.tier==='A'?2:1;
+   return (n?.bf?.trust||0)*.25+(n?.rel||0)*.1+(war?skill:0)+((CHAR[c.id].name.charCodeAt(0)+y*7)%11);
+ }
+ const c=cast.sort((a,b)=>priority(b)-priority(a))[0],profile=NPCSIM.get(c.id),target=partner();
+ const kind=profile?.post==='med_head'||/medic|healer/i.test(c.role||'')||S.health<55?'relief':
+   war||profile?.post==='anbu_cmdr'?'watch':profile?.rank==='kage'||kpCounts(S).avg<40?'council':
+   target&&w.rel[target]<-25?'envoy':'school';
+ const p=d.agenda[c.id]={kind,clan:c.clan||profile?.clan,y,v:S.village,progress:0,target};
+ d.voice={id:c.id,ambition:projects[kind][0],y};
+ print(c.name+' proposes '+d.voice.ambition+(kind==='envoy'?' to '+vname(target):'')+'.');
+}
+function oppose(){
+ const d=state(),v=d.voice,p=d.agenda?.[v?.id];
+ if(!p||p.done||v.y!==curYear()||v.support||!present(v.id)||S.age<6||!S.alive||S.actions<1||S.crisis?.active)return false;
+ d.engaged=true;v.support='against';p.blocked=true;S.actions--;
+ WLEDGER.relate(v.id,{friendship:-4,resentment:6},'You spoke against my plans for '+v.ambition+'.');
+ influence(d,p.clan,-2,'Opposed a proposal');print('You challenge '+CHAR[v.id].name+' in council. Only a trusted ally will keep the proposal alive.');save();render();return true;
+}
+function outcome(key,e,joint){
+ const w=wdEnsure(),f=w.forces;e.established=curYear();e.v=S.village;
+ if(e.front&&joint&&w.rel[e.front]!=null&&!w.conq?.[e.front]&&!wdAtWar(e.front)){
+   w.rel[e.front]=clamp(w.rel[e.front]+15,-100,100);
+   return 'Families meet the returning prisoners at the gate. Relations with '+vname(e.front)+' +15.';
+ }
+ function boost(stat){S.stats[stat]=Math.min(100,(S.stats[stat]||0)+3);}
+ if(key==='ford'){
+   if(joint){boost('speed');return 'At the ford, two teams now practise crossing under cover. Speed +3.';}
+   f.jonin+=2;return 'The river guard promotes two patrol leaders. +2 jōnin.';
+ }
+ if(key==='fourth'){
+   if(joint){boost('chakra_control');return 'Children practise the Fourth’s first seal on scraps of paper. Chakra control +3.';}
+   S.sp=(S.sp||0)+2;return 'The archivists return a copy of the sealing diagrams. +2 skill points.';
+ }
+ if(key==='lamps'){
+   if(joint){kpList(S).forEach(c=>kpAdd(c,4,'The mixed watch',1));return 'Every district sends an officer. Clan backing rises by 4.';}
+   f.anbu+=2;return 'Two district officers qualify for ANBU duty.';
+ }
+ if(key==='council'||key==='valley'){
+   if(joint){for(const c of ['clan_senju','clan_uchiha'])influence(state(),c,8,'Founding pact');return 'The Senju and Uchiha sign a command pact. Both gain influence.';}
+   f.jonin+=3;return 'The clan guard fields three new jōnin.';
+ }
+ if(key.startsWith('land_')){
+   const v=Object.keys(w.conq||{}).find(v=>key==='land_'+v+'_'+w.conq[v].y&&w.conq[v].by===S.village);
+   if(!v)return 'Control changed hands before the agreement took effect.';
+   if(joint){S.rep=clamp(S.rep+6,0,100);return 'The first local delegate takes office. Reputation +6.';}
+   f.genin+=14;return 'Fourteen recruits join the garrison.';
+ }
+ if(joint){const v=partner();if(v){w.rel[v]=Math.min(100,w.rel[v]+15);return 'Reconstruction restores trade with '+vname(v)+'. Relations +15.';}}
+ f.chunin+=6;return 'Six chūnin return to duty on the frontier.';
+}
+function mediate(){
+ const d=state(),f=d.front,w=wdEnsure();
+ if(!f||f.offer||!S.alive||S.crisis?.active||!wpCanAct()||S.actions<1||[f.a,f.b].some(v=>w.conq?.[v]||wdAtWar(v)))return false;
+ S.actions--;f.offer=true;f.accepted=(w.rel[f.a]||0)+(w.rel[f.b]||0)+(S.rep||0)>=50;
+ print(f.accepted?'Both envoys accept your invitation. A ceasefire will replace the offensive.':'The envoys reject your offer. They doubt your neutrality.');
+ save();render();return true;
+}
+
 function reaction(d,y){
  for(const r of d.echo.filter(r=>r.y<=y)){
+   if(!d.events[r.key])continue;
+   if(d.events[r.key].v&&d.events[r.key].v!==S.village){print('A former village records the decision in its own archive.');continue;}
    const e=d.events[r.key],joint=e.choice==='a',person=e.id&&alive(e.id)?CHAR[e.id].name:'The council';
-   const t=joint?person+' opens the doors to students from other districts. You receive a training point.':person+' commissions the first patrol. Two more chūnin join the ranks.';
-   if(joint)S.tp=(S.tp||0)+1;else wdEnsure().forces.chunin+=2;
+   const t=person+' reports • '+outcome(r.key,e,joint);
    print(e.title+' '+t);if(e.id&&alive(e.id))WLEDGER.relate(e.id,{trust:3},t);
  }
  d.echo=d.echo.filter(r=>r.y>y);
@@ -56547,21 +56708,31 @@ function politics(d,y){
  if(y<6||!Object.keys(d.events).length||S.village==='village_none'||wdCanonWar())return;
  const w=wdEnsure(),eligible=v=>v!==S.village&&!w.conq?.[v]&&!wdAtWar(v)&&wdRegionsOf(v).length>0;
  if(d.front){
-   const {a,b,year}=d.front;if(year>=y)return;
+   const {a,b,year,accepted}=d.front;if(year>=y)return;
    delete d.front;w.ai=(w.ai||[]).filter(f=>!f.gazette);
    if(!eligible(a)||!eligible(b))return;
    const power=v=>wdTheirPow(null,v),winner=power(a)>power(b)?a:b,loser=winner===a?b:a;
    const r=wdNb(winner,loser);
-   if(r&&wdRegionsOf(loser).length>1&&power(winner)>power(loser)*1.12){
+   if(!accepted&&r&&wdRegionsOf(loser).length>1&&power(winner)>power(loser)*1.12){
      w.own[r[0]]=winner;GWV.dirty=2;GWV.recolor=true;
      print(vname(loser)+' cedes '+r[1]+' to '+vname(winner)+' in exchange for a six-year armistice.');
+   }else if(accepted){
+     w.rel[a]=Math.min(100,w.rel[a]+8);w.rel[b]=Math.min(100,w.rel[b]+8);
+     print('Your six-year armistice is signed by '+vname(a)+' and '+vname(b)+'. Both relations +8.');
    }else print(vname(a)+' and '+vname(b)+' exchange prisoners. The border holds.');
    d.treaties[[a,b].sort().join('/')]=y+6;return;
  }
  if(y%4)return;
  const free=FIVE.filter(v=>eligible(v)&&!(w.ai||[]).some(x=>x.a===v||x.b===v));
  if(free.length<2)return;
- const a=free.sort((x,z)=>wdStr(z)-wdStr(x))[0],b=free.slice(1).reverse().find(v=>(d.treaties[[a,v].sort().join('/')]||0)<=y);
+ const pairs=[];
+ for(const a of free)for(const b of free){
+   if(a===b||d.treaties[[a,b].sort().join('/')]>y)continue;
+   const border=wdNb(a,b);
+   const motive=wdStr(a)-wdStr(b)+(border?18:0)+(w.ally[a]&&w.ally[b]?-100:0);
+   if(motive>0)pairs.push({a,b,motive});
+ }
+ const {a,b}=pairs.sort((x,z)=>z.motive-x.motive)[0]||{};
  if(!b)return;
  d.front={a,b,year:y};(w.ai||(w.ai=[])).push({a,b,y,gazette:true});
  print(vname(a)+' declares war on '+vname(b)+' over control of the border roads.');
@@ -56570,39 +56741,41 @@ function tick(){
  if(!S?.alive||S.crisis?.active)return;
  const d=state(),y=curYear();discover();if(d.year===y)return;
  delete d.deferred;d.year=y;print(erNewsYear(y));
- reaction(d,y);politics(d,y);
+ reaction(d,y);legacy(d,y);politics(d,y);
  for(const [c,n] of Object.entries(d.influence)){
    const change=(S.world?.wars?.length?1:-1);d.influence[c]=clamp(n+change,0,100);
  }
  const w=S.world;
  for(const x of (w?.log||[]).filter(x=>x.y===y).slice(-3))print(x.t);
- const cast=D.chars.filter(c=>c.village===S.village&&c.id!==S.canonId&&TL[c.id]&&y-TL[c.id][0]>=16&&y-TL[c.id][0]<=75&&alive(c.id));
- if(cast.length){
-   const c=cast[Math.abs(y)%cast.length],ally=(S.npc?.[c.id]?.bf?.trust||0)>=10;
-   const ambition=c.tier==='S'?'building a succession council':c.tier==='A'?'training the next field captains':'opening the academy to outlying districts';
-   print(c.name+' is '+ambition+(ally?' and asks for your advice.':'.'));
-   d.voice={id:c.id,ambition,y};
- }else delete d.voice;
+ if(Object.keys(d.events).length||d.engaged)work(d,y);else preview(d,y);
  if(!d.issues[0].lines.length)print('No new dispatches reached the village this year.');
 }
 function advise(){
- const v=state().voice;if(!v||v.y!==curYear()||v.support||!alive(v.id)||S.age<6||!S.alive||S.actions<1||S.crisis?.active)return false;
- S.actions--;v.support=true;WLEDGER.relate(v.id,{friendship:5,trust:6},'You helped me with '+v.ambition+'.');
- const c=CHAR[v.id].clan||S.clan,d=state();d.influence[c]=clamp((d.influence[c]||0)+4,0,100);
+ const v=state().voice;if(!v||v.y!==curYear()||v.support||!present(v.id)||S.age<6||!S.alive||S.actions<1||S.crisis?.active)return false;
+ S.actions--;state().engaged=true;v.support=true;if(state().agenda?.[v.id])state().agenda[v.id].support=true;WLEDGER.relate(v.id,{friendship:5,trust:6},'You helped me with '+v.ambition+'.');
+ const c=CHAR[v.id].clan||S.clan,d=state();influence(d,c,4,'Backed a proposal');
  print(CHAR[v.id].name+' receives your support.');save();render();return true;
 }
 function show(){
  if(state().deferred===curYear())tick();discover();const d=state(),v=d.voice,ch=[];
  if(canStand())ch.push({text:'Nominate Madara for First Hokage',fn:()=>queueModal({title:'A different First Hokage?',text:'Your coalition can secure the vote. This replaces the founding election and changes Konoha’s history.',choices:[{text:'Back Madara',fn:stand},{text:'Keep the original election'}]})});
- for(const [key,e] of Object.entries(d.events))if(!e.choice&&S.age>=6)ch.push({text:e.title,fn:()=>queueModal({title:e.title,text:'Choose a policy. The village will report back in two years.',choices:[{text:e.a+' · +5 village standing, improved relations',fn:()=>decide(key,'a')},{text:e.b+' · +4 chūnin, stronger clan influence',fn:()=>decide(key,'b')},{text:'Later'}]})});
- if(v&&v.y===curYear()&&!v.support&&alive(v.id)&&S.age>=6&&S.actions>0)ch.push({text:'Support '+CHAR[v.id].name+' · 1 energy',fn:advise});
+ for(const [key,e] of Object.entries(d.events))if(!e.choice&&(!e.v||e.v===S.village)&&S.age>=6)ch.push({text:e.title,fn:()=>queueModal({title:e.title,text:'Choose a policy. The village will report back in two years.',choices:[{text:e.a+' · +5 village standing, improved relations',fn:()=>decide(key,'a')},{text:e.b+' · +4 chūnin, stronger clan influence',fn:()=>decide(key,'b')},{text:'Later'}]})});
+ if(d.front&&!d.front.offer&&wpCanAct()&&S.actions>0)ch.push({text:'Mediate · '+vname(d.front.a)+' and '+vname(d.front.b)+' · 1 energy',fn:mediate});
+ if(v&&v.y===curYear()&&!v.support&&present(v.id)&&S.age>=6&&S.actions>0)ch.push({text:'Support '+CHAR[v.id].name+' · 1 energy',fn:advise},{text:'Object to the proposal · 1 energy',fn:oppose});
+ const entries=Object.values(d.events).filter(e=>e.choice);
+ if(entries.length)ch.push({text:'Your timeline · '+entries.length,fn:()=>queueModal({title:'Changes across generations',html:entries.map(e=>'<h3>'+esc(e.title)+'</h3><p>Year '+e.when+' · '+esc(e[e.choice])+'</p><p class="muted">'+(e.established!=null?'In effect since Year '+e.established:'Decision recorded')+'</p>').join(''),choices:[{text:'Close'}]})});
  const power=Object.entries(d.influence).filter(a=>a[1]>0).map(([k,n])=>(CLAN[k]?cname(k):'Independent')+' '+n).join(' · ');
  ch.push({text:'Archive · '+d.issues.length+' years',fn:()=>queueModal({title:'Gazette archive',html:d.issues.map(q=>'<h3>Year '+q.y+'</h3>'+q.lines.map(l=>'<p>'+esc(l)+'</p>').join('')).join('')||'The first issue appears next year.',choices:[{text:'Close'}]})},{text:'Close'});
  const q=d.issues[0],lines=q?.y===curYear()?q.lines:[erNewsYear(curYear())||'The next dispatch arrives on your birthday.'];
  queueModal({title:'Village Gazette · Year '+curYear(),text:lines.join('\n\n')+(power?'\n\nClan influence · '+power:''),choices:ch});
 }
 ageUp=function(){const old=S,y=S&&curYear();if(S?.gazette?.deferred===y&&!S.crisis?.active)tick();const r=oldAge.apply(this,arguments);if(S&&S===old&&S.alive&&curYear()!==y&&S.crisis?.active){state().deferred=curYear();save();}if(S&&S===old&&S.alive&&curYear()!==y&&!S.crisis?.active){tick();save();if(!HEADLESS)render();}return r;};
-continueAs=function(){const old=S,r=oldContinue.apply(this,arguments);if(r&&S!==old&&old.gazette){S.gazette=JSON.parse(JSON.stringify(old.gazette));save();if(!HEADLESS)render();}return r;};
+continueAs=function(){const old=S,r=oldContinue.apply(this,arguments);if(r&&S!==old&&old.gazette){S.gazette=JSON.parse(JSON.stringify(old.gazette));
+ for(const id of Object.keys(old.npc||{})){
+   const n=old.npc[id];if(!n?.mem?.length||!S.npc?.[id])continue;
+   const z=S.npc[id];z.mem=n.mem.slice(-4).map(m=>({y:m.y,t:'Family record · '+String(m.t).replace(/^(Family record · )+/,'')}));
+ }
+ save();if(!HEADLESS)render();}return r;};
 famAPI.continueAs=continueAs;
 doAction=function(c,f,o,a){
  const m=frMove(f,a),ch=f.ch,r=oldCast.apply(this,arguments);
@@ -56619,7 +56792,7 @@ if(!HEADLESS){
  m.insertAdjacentHTML('afterbegin','<button class="btn" data-gazette>📰 Village Gazette · Year '+curYear()+label+'</button>');};
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-gazette]')&&!modalOn&&S?.alive)show();});
 }
-return {tick,show,stand,discover,decide,advise,canStand};
+return {tick,show,stand,discover,decide,advise,oppose,mediate,canStand};
 })();
 
 /* A record belongs to one life. Only the family notebook and unfinished
@@ -56651,6 +56824,7 @@ window.POWERLEGACY=(function(){
  function experiment(p){
    var s=state(),x=s.study;
    if(!S.alive||S.age<6||!p||!plans().some(function(v){return v[2]===p[2];})||x&&x.year===curYear())return false;
+   p=plans().find(function(v){return v[2]===p[2];});
    if(!x)x={plan:p.slice(),steps:s.book&&s.book[2]===p[2]?1:0};
    if(x.plan[2]!==p[2]||x.steps>=3||!useTrain())return false;
    s.study=x;x.year=curYear();x.steps++;raise(p[3],1);
@@ -56669,6 +56843,7 @@ window.POWERLEGACY=(function(){
  }
  function laboratory(){
    var s=state(),x=s.study,rows=[],msg='Choose a lifelong discipline. Each session costs 1 training point, once a year from age 6.';
+   if(s.ancestry?.length)msg+='\nFamily line · '+s.ancestry.map(function(a){return a.name+' ('+a.clan+(a.drill?' · '+a.drill:'')+')';}).join(' → ')+'.';
    if(s.book)msg+=' Family notes · '+s.book[2]+' grants +1 '+STAT_LABEL[s.book[3]]+' and one drill toward the same discipline.';
    if(s.physical)msg+=' Inherited build · +2 '+STAT_LABEL[s.physical]+'.';
    if(x&&x.steps===4)msg+=' Your new technique is available in combat while the required bloodlines are active.';
@@ -56683,12 +56858,12 @@ window.POWERLEGACY=(function(){
    }ask('Bloodline evolution',msg,rows);
  }
  function peers(){
-   return Object.keys(CHAR).filter(function(id){var c=CHAR[id];return c.village===S.village&&c.cls==='canon'&&TL[id]&&Math.abs(charAgeIn(c,curYear())-S.age)<=3&&charAgeIn(c,curYear())>=5&&canonAlive(id)&&charMeetable(c)&&WLEDGER.actorStatus(id).state==='available';});
+   return Object.keys(CHAR).filter(function(id){var c=CHAR[id];return c.village===S.village&&c.cls==='canon'&&TL[id]&&Math.abs(charAgeIn(c,curYear())-S.age)<=3&&charAgeIn(c,curYear())>=5&&canonAlive(id)&&!hxAway(id)&&charMeetable(c)&&WLEDGER.actorStatus(id).state==='available';});
  }
  function start(id){
    if(!S.alive||S.age<6||state().rival||id&&peers().indexOf(id)<0)return false;
    var n=id?CHAR[id].name:pickA(['Ren','Nao','Kei','Sora'])+' of the East Yard';
-   if(id)meetChar(id,'a race across the practice yard');
+   if(id){meetChar(id,'a race across the practice yard');WLEDGER.relate(id,{rivalry:10},'We scratched two lines into the fence and agreed to race to five.');}
    state().rival={id:id||null,name:n,v:S.village,year:curYear(),level:Math.max(3,Math.min(30,S.age*2-8)),bond:0,wins:0,losses:0};
    note(n+' scratches two lines into the fence. “First to five?”');return true;
  }
@@ -56697,33 +56872,88 @@ window.POWERLEGACY=(function(){
    var y=curYear(),d=y-r.year;if(d<=0||!alive(r))return;
    r.level=Math.min(r.id?TIER_LV[CHAR[r.id].tier]||35:35,r.level+d*2);r.year=y;
  }
- function bond(r,d){
+ var desertion='Left the village after a disputed squad report';
+ function reachable(r){
+   if(!alive(r))return false;
+   if(!r.id)return true;
+   var a=WLEDGER.actorStatus(r.id);
+   return !hxAway(r.id)&&(a.available||r.rogue&&a.state==='missing'&&a.reason===desertion);
+ }
+ function leave(r){
+   if(!reachable(r)||r.rogue||r.returned||S.age<16)return;
+   if(r.id){
+     var seat=r.v===S.village&&S.pol?.seat||P4.wh.get(S,r.v)?.seat||P4.kageNow(r.v,curYear());
+     if(charAgeIn(r.id,curYear())<16||seat?.n===r.name||seat?.id===r.id)return;
+     // Leave a finite search window even if the player switches generations.
+     var until=curYear()+2;
+     if(!whDiverged(r.v))for(var y=curYear()+1;y<=until;y++){
+       if(P4.kageNow(r.v,y)?.n===r.name||hxAway(r.id,y))until=y-1;
+     }
+     if(!WLEDGER.setStatus(r.id,'missing',{until:until,why:desertion}))return;
+     WLEDGER.relate(r.id,{resentment:10},'I left the squad after the false report.');
+   }
+   r.rogue=true;r.awayUntil=r.id?until:curYear()+2;
+ }
+ function home(r){
+   if(r.id&&WLEDGER.actorStatus(r.id).reason===desertion)WLEDGER.setStatus(r.id,'available');
+   r.rogue=false;r.returned=true;
+ }
+ function bond(r,d,memory){
    r.bond=clamp(r.bond+d,-100,100);
-   if(r.id){var n=npc(r.id);n.rel=clamp((n.rel||0)+d,-100,100);}
+   if(r.id)WLEDGER.relate(r.id,{friendship:d,trust:Math.round(d/2),resentment:-Math.round(d/2)},memory);
+ }
+ function resolve(kind){
+   var f=state().promise;
+   if(!f||f.done||!S.alive||S.age<6||f.last===curYear()||!reachable(f))return false;
+   if(!(f.bond<0?['repair','contest']:['learn']).includes(kind)||!useTrain())return false;
+   f.last=curYear();
+   if(f.id)meetChar(f.id,'your family’s training log');
+   if(kind==='repair'){
+     if(f.rogue)home(f);
+     if(!f.apology){
+       f.apology=true;bond(f,8,'Their child brought me the original report with both names restored.');f.bond=Math.min(-1,f.bond);
+       note(f.name+' folds the corrected report. “Bring it to the whole squad next year.”');return true;
+     }
+     bond(f,20,'The family publicly restored my part in the mission.');f.bond=0;f.done='Reconciled';raise('willpower',2);
+     note('Both names go back on the roll. '+f.name+' saves you a place at the table.');return true;
+   }
+   if(kind==='learn'){
+     bond(f,8,'I taught the family’s old drill to the next generation.');raise('stamina',2);f.done='Trained together';
+     note('You finish the last entry in the family log.');return true;
+   }
+   save();
+   var t=f.level>=45?'A':f.level>=28?'B':'C';
+   stFight('The disputed report',stEnemy(f.name,f.id,t,0),t,function(){
+     if(S.powerLegacy?.promise!==f||f.done)return;
+     if(f.rogue)home(f);
+     bond(f,12,'Their child won the challenge. Our debt is settled.');f.bond=0;f.done='Settled in a duel';raise('speed',2);
+     note('The report stays sealed. By agreement, the feud ends here.');
+   },function(){bond(f,-6,'Their child challenged my account and lost.');note('The dispute remains open. You can try again next year.');});
+   return true;
  }
  function act(action){
    var r=state().rival;if(!r||!S.alive||!alive(r)||r.last===curYear()||['train','betray','duel','peace'].indexOf(action)<0)return false;
-   if(r.id&&WLEDGER.actorStatus(r.id).state!=='available')return false;
+   if(!reachable(r))return false;
    if(r.rogue&&action!=='duel'||action==='peace'&&r.bond>=0||action==='betray'&&r.bond<0||action==='train'&&r.bond<0)return false;
    if(!useTrain())return false;
    grow(r);r.last=curYear();
    if(action==='betray'){
-     bond(r,-70);r.returned=false;r.rogue=S.age>=16;
+     bond(r,-Math.max(70,r.bond+10),'Only one name appeared on our report. Mine was missing.');r.returned=false;leave(r);
      note('You put your name alone on the joint report. '+r.name+' demands a reckoning.'+(r.rogue?' Their bunk is empty by morning.':''));return true;
    }
    if(action==='peace'){
-     bond(r,35);note('You correct the record in front of the squad. '+r.name+' listens in silence.');return true;
+     bond(r,35,'You corrected the record in front of our squad.');note('You correct the record in front of the squad. '+r.name+' listens in silence.');return true;
    }
    if(action==='train'){
-     bond(r,12);raise(r.bond>=35?'stamina':'speed',1);note(r.name+' stays after dark to run the course with you.');return true;
+     bond(r,12,'We ran the training course together after dark.');raise(r.bond>=35?'stamina':'speed',1);note(r.name+' stays after dark to run the course with you.');return true;
    }
    var t=r.level<14?'D':r.level<28?'C':r.level<45?'B':r.level<65?'A':'S',e=stEnemy(r.name,r.id,t,r.level-TIER_LV[t]);
    save();
    function settle(win){
      if(!S.powerLegacy||S.powerLegacy.rival!==r)return;
-     r[win?'wins':'losses']++;bond(r,r.bond<0?10:4);
+     r[win?'wins':'losses']++;bond(r,r.bond<0?10:4,win?'You beat me in our latest bout.':'I won our latest bout.');
      r.level=Math.min(r.id?TIER_LV[CHAR[r.id].tier]||35:35,r.level+(win?2:1));
-     if(r.rogue&&win){r.rogue=false;r.returned=true;}
+     if(r.rogue&&win)home(r);
      if(win)gainXP(15,'rival bout');
      if(!r.series&&(r.wins===5||r.losses===5)){
        r.series=win?'Won':'Lost';raise(win?'speed':'stamina',2);
@@ -56737,10 +56967,11 @@ window.POWERLEGACY=(function(){
  function rivals(){
    var s=state(),r=s.rival,rows=[],msg='Choose a rival from age 6. One encounter each year costs 1 training point.';
    if(s.promise){
-     var f=s.promise;msg+='\n'+f.name+(f.bond<0?' remembers your parent’s betrayal.':' kept your parent’s training log.');
-     if(S.age>=6&&alive(f)&&!f.done)rows.push(choice(f.bond<0?'Make amends · 1 point':'Study the old drills · 1 point',function(){
-       if(!f.done&&useTrain()){f.done=1;if(f.bond<0)bond(f,15);else raise('stamina',2);note('You finish the last entry in the family log.');}
-     }));
+     var f=s.promise;msg+='\n'+f.name+' · '+(f.done||(!alive(f)?'In memory':f.bond<0?'Family feud · '+(f.source||'disputed report'):'Inherited training log'));
+     if(S.age>=6&&!f.done&&reachable(f)&&f.last!==curYear()){
+       if(f.bond<0)rows.push(choice(f.apology?'Restore both names publicly':'Bring the corrected report',function(){resolve('repair');}),choice('Settle the feud in a duel',function(){resolve('contest');}));
+       else rows.push(choice('Study the old drills',function(){resolve('learn');}));
+     }
    }
    if(!r&&S.age>=6){
      peers().slice(0,6).forEach(function(id){rows.push(choice(CHAR[id].name,function(){start(id);}));});
@@ -56749,7 +56980,7 @@ window.POWERLEGACY=(function(){
      var status=!alive(r)?'In memory':r.rogue?'Rogue':r.bond<0?'Revenge':r.bond>=35?'Friend':'Rival';
      msg+='\n'+r.name+' · '+status+' · Lv '+r.level+' · Bond '+r.bond+' · '+r.wins+' wins / '+r.losses+' losses';
      if(r.series)msg+=' · '+r.series+' the first series';
-     if(alive(r)&&r.last!==curYear()&&(!r.id||WLEDGER.actorStatus(r.id).state==='available')){
+     if(reachable(r)&&r.last!==curYear()){
        rows.push(choice(r.rogue?'Bring them back in a duel':r.bond<0?'Answer their challenge':'Spar',function(){act('duel');}));
        if(!r.rogue&&r.bond<0)rows.push(choice('Apologize to the squad',function(){act('peace');}));
        if(r.bond>=0&&!r.rogue)rows.push(choice('Train together',function(){act('train');}),choice('Take sole credit · betray them',function(){act('betray');}));
@@ -56759,15 +56990,26 @@ window.POWERLEGACY=(function(){
  var oldPick=whPick;
  whPick=function(v,y,num,exclude){
    var a=oldPick.apply(this,arguments),r=S&&S.powerLegacy&&S.powerLegacy.rival;
+   // The council weights one historical nominee. A second canon flag would
+   // exclude this challenger from the ordinary candidate vote.
+   if(r?.id&&r.v===v&&(r.rogue||hxAway(r.id,y)||!WLEDGER.actorStatus(r.id,S,y).available)){
+     if(a.some(c=>c.id===r.id))return oldPick(v,y,num,(exclude||[]).concat(r.name));
+     return a;
+   }
    if(r&&r.id&&r.v===v&&r.bond>=35&&!r.rogue&&r.level>=50&&charAgeIn(r.id,y)>=18&&canonAlive(r.id,y)&&WLEDGER.actorStatus(r.id).state==='available'&&!(exclude||[]).includes(r.name)&&!a.some(function(x){return x.id===r.id;}))
-     a.push({id:r.id,n:r.name,t:whTitle(v,num),v:0,canon:1});
+     a.push({id:r.id,n:r.name,t:whTitle(v,num),v:0,c:1});
    return a;
  };
  var age=ageUp;
  ageUp=function(){
    var o=S,a=o&&o.age,res=age.apply(this,arguments);
-   if(S&&o===S&&S.alive&&S.age!==a&&S.powerLegacy&&S.powerLegacy.rival){
-     var r=S.powerLegacy.rival;grow(r);if(r.bond<0&&!r.returned&&S.age>=16&&alive(r))r.rogue=true;save();
+   if(S&&o===S&&S.alive&&S.age!==a&&S.powerLegacy){
+     var r=S.powerLegacy.rival;
+     [r,S.powerLegacy.promise].forEach(function(person){
+       if(person?.rogue&&(person.awayUntil==null||person.awayUntil<curYear()))home(person);
+     });
+     if(r){grow(r);if(r.bond<0)leave(r);}
+     save();
    }return res;
  };
  var inherit=INVENT.carry;
@@ -56775,8 +57017,12 @@ window.POWERLEGACY=(function(){
    inherit(o,n);
    var x=o.powerLegacy||{},s=n.powerLegacy={},p=['strength','stamina','speed'].sort(function(a,b){return o.stats[b]-o.stats[a];})[0];
    if(o.stats[p]>=50){s.physical=p;n.stats[p]=clamp((n.stats[p]||0)+2,0,100);}
-   if(x.study&&x.study.steps===4){s.book=x.study.plan.slice();var k=s.book[3];n.stats[k]=clamp((n.stats[k]||0)+1,0,100);}
-   if(x.rival&&(x.rival.bond<0||x.rival.bond>=35))s.promise={id:x.rival.id,name:x.rival.name,bond:x.rival.bond};
+   var mastered=x.study?.steps===4?x.study.plan:null;
+   s.ancestry=(x.ancestry||[]).slice(-3).concat([{name:o.name,clan:CLAN[o.clan]?.name||'Clanless',drill:mastered?.[2]}]);
+   if(mastered||x.book){s.book=(mastered||x.book).slice();var k=s.book[3];n.stats[k]=clamp((n.stats[k]||0)+1,0,100);}
+   var f=x.rival;
+   if(x.promise&&!x.promise.done&&x.promise.bond<0&&alive(x.promise)&&(!f||f.bond>=0))f=x.promise;
+   if(f&&(f.bond<0||f.bond>=35))s.promise={id:f.id,name:f.name,bond:f.bond,source:f.source||o.name,level:f.level,rogue:f.rogue,awayUntil:f.awayUntil};
  };
  var fighter=playerFighter;
  playerFighter=function(){
@@ -56799,7 +57045,7 @@ window.POWERLEGACY=(function(){
      target.insertBefore(btn,target.firstChild);
    }return z;
  };
- return {plans:plans,experiment:experiment,trial:trial,start:start,peers:peers,act:act,grow:grow,rivals:rivals,laboratory:laboratory};
+ return {resolve:resolve,plans:plans,experiment:experiment,trial:trial,start:start,peers:peers,act:act,grow:grow,rivals:rivals,laboratory:laboratory};
 })();
 
 /* Kage cabinet. Use the existing village treasury, war roster and council.
@@ -56817,13 +57063,19 @@ var CABINET=(function(){
   function show(title,text,choices){
     queueModal({title:title,tag:'Kage cabinet · '+vname(S.village),text:text,choices:choices});
   }
-  function action(text,fn){return {text:text,fn:fn};}
+  function action(text,fn){
+    const player=S,year=curYear(),v=S.village;let used=false;
+    return {text:text,fn:function(){
+      if(used||S!==player||!eligible()||S.village!==v||curYear()!==year)return;
+      used=true;return fn();
+    }};
+  }
   function back(){return action('Back to cabinet',open);}
   function mood(c,n){c.pressure=clamp(c.pressure+n,0,100);}
   function spend(key,cost,delta,fn){
     var c=state();if(!c)return false;
     var t=cvTr();
-    if(c.used[key]||!c.orders||t.g<cost&&cost>0){toast('Check your treasury and remaining orders. Each measure can be issued once a year.');return false;}
+    if(c.pending||c.used[key]||!c.orders||t.g<cost&&cost>0||key==='train'&&wdFree('chunin')<4||['watch','market','school'].includes(key)&&c[key]>=3){toast('Check your treasury and remaining orders. Each measure can be issued once a year.');return false;}
     c.used[key]=1;c.orders--;c.active=true;t.g-=cost;mood(c,delta);
     var msg=fn(c);log('🏯 '+msg,'info');save();p4refresh();return true;
   }
@@ -56903,26 +57155,77 @@ var CABINET=(function(){
   var found=vfFoundOwn;
   vfFoundOwn=function(){var ok=found.apply(this,arguments);if(ok&&eligible()&&vnIs(S))charter();return ok;};
   VF.foundOwn=vfFoundOwn;
+  // A named officeholder responds to the actual village situation and remembers
+  // whether the last petition was funded. Only chairing the meeting opens a docket.
+  function petition(){
+    const c=state();if(!c||c.pending)return;
+    const w=wdEnsure(),t=cvTr();
+    if(!c.request||c.request.y!==c.y){
+      const urgent=w.wars.some(x=>Object.values(x.fronts||{}).some(f=>!f.done));
+      const issue=c.pressure>=40||kpCounts(S).avg<35?'unity':urgent?'defense':t.g<12000?'budget':'clinic';
+      const plans={
+        unity:['elder1','Clan delegates are leaving the assembly.','Host a reconciliation meeting',1800,'Opposition −12 and all clans +3'],
+        defense:['jonin_cmdr','The active front has left gaps in the village guard.','Train six reserve chūnin',2400,'Six chūnin join the reserve'],
+        budget:['elder2','The treasury cannot cover a long emergency.','Open the market to traders',0,'Treasury +2,400 ryō'],
+        clinic:['med_head','The clinic has a waiting list for field treatment.','Fund a second clinic shift',1600,'Village standing +5']
+      };
+      const [seat,line,offer,cost,reward]=plans[issue];
+      const h=NPCSIM.holder(S.village,seat);
+      c.request={y:c.y,issue,seat,line,offer,cost,reward,speaker:h?.name||NPCSIM.postName(seat)};
+      save();
+    }
+    const p=c.request;
+    if(p.decision){show('Council record',p.speaker+' · '+p.decision,[back()]);return;}
+    const trusted=c.lastVote?.seat===p.seat&&c.lastVote?.accept;
+    const choices=[];
+    function decide(accept){
+      if(state()!==c||c.request!==p||p.decision||c.pending)return;
+      const ok=spend('petition',accept?p.cost:0,accept?(p.issue==='unity'?-12:trusted?-6:-3):6,function(){
+        if(accept){
+          if(p.issue==='defense')w.forces.chunin+=6;
+          if(p.issue==='budget')t.g+=2400;
+          if(p.issue==='clinic')S.villageStanding=clamp((S.villageStanding??50)+5,0,100);
+          if(p.issue==='unity')kpList(S).forEach(id=>kpAdd(id,3,'Cabinet reconciliation'));
+        }
+        p.decision=accept?p.offer+' approved. '+p.reward+'.':'Petition declined. Opposition +6.';
+        c.lastVote={seat:p.seat,accept,y:c.y};return p.speaker+' · '+p.decision;
+      });
+      if(ok||eligible())open();
+    }
+    if(c.orders>0&&!c.used.petition){
+      if(t.g>=p.cost||!p.cost)choices.push(action(p.offer+' · '+p.cost+' ryō',()=>decide(true)));
+      choices.push(action('Decline · opposition +6',()=>decide(false)));
+    }
+    show(p.speaker+' addresses the cabinet',p.line+' '+p.reward+'. '+(trusted?'The chair remembers your support. ':'')+
+      'Approval reduces opposition by '+(p.issue==='unity'?12:trusted?6:3)+'. A decision costs one order. Treasury '+t.g+' ryō.',choices.concat([back()]));
+  }
   function open(){
     var c=state();if(!c)return;
-    var l=[action('Council, ANBU and succession',seats),action('Treasury, construction and recruitment',works),action('Summits and negotiations',summit)];
+    if(c.pending)return crisis(c);
+    var l=[action('Council petition'+(c.request?.y===c.y&&c.request.decision?' · decided':''),petition),action('Council, ANBU and succession',seats),action('Treasury, construction and recruitment',works),action('Summits and negotiations',summit)];
     if(vnIs(S))l.push(action('Charter and crest',charter));
     l.push({text:'Close'});
     show('🏯 Kage cabinet',cvTr().g+' ryō · '+c.orders+'/2 orders left this year · Opposition '+c.pressure+'/100. At 45, assassins may strike. At 75, dissidents rebel. Hear grievances to reduce unrest.',l);
   }
   function crisis(c){
-    var revolt=c.pressure>=75,t=revolt?'Rebels at the gate':'An assassin in the gallery';
+    if(!eligible()||S.cabinet!==c||S.village!==c.v)return;
+    const pending=c.pending||(c.pending={revolt:c.pressure>=75,y:curYear()});
+    save();
+    function current(){return eligible()&&S.cabinet===c&&c.v===S.village&&c.pending===pending;}
+    var revolt=pending.revolt,t=revolt?'Rebels at the gate':'An assassin in the gallery';
     function resolve(win){
+      if(!current())return;delete c.pending;
       c.pressure=win?15:42;
-      if(!win){cvTr().g-=Math.min(5000,Math.max(0,cvTr().g));S.villageStanding=Math.max(0,S.villageStanding-15);}
-      log(win?'Your guard secures the council hall.':'The council escapes. Your treasury is raided and standing falls by 15.',win?'good':'bad');
+      if(!win){cvTr().g-=Math.min(5000,Math.max(0,cvTr().g));S.villageStanding=Math.max(0,(S.villageStanding??50)-15);}
+      log(win?'Your guard secures the council hall.':'The council escapes. Your treasury is raided and standing falls by 15.',win?'good':'bad');save();
     }
     var l=[action(revolt?'Challenge the rebel leader':'Intercept the assassin',function(){
-      var e=genEnemy('A');e.name=revolt?'Dissident jōnin':'Masked assassin';
-      fight({kind:'duel',rank:'A',title:t,enemy:e,lethal:false,onEnd:function(r){resolve(r==='win');}});
+      if(!current())return;
+      var e=genEnemy('A',{generic:1});e.name=revolt?'Dissident jōnin':'Masked assassin';
+      fight({kind:'duel',rank:'A',title:t,enemy:e,noKS:true,lethal:false,onEnd:function(r){resolve(r==='win');}});
     })];
-    if(revolt&&cvTr().g>=7500)l.push(action('Negotiate restitution · 7,500 ryō',function(){cvTr().g-=7500;resolve(true);}));
-    if(!revolt&&wdFree('anbu')>=4&&NPCSIM.holder(S.village,'anbu_cmdr'))l.push(action('Send your ANBU commander · 4 free agents',function(){resolve(R()<0.8);}));
+    if(revolt&&cvTr().g>=7500)l.push(action('Negotiate restitution · 7,500 ryō',function(){if(!current())return;if(cvTr().g<7500)return crisis(c);cvTr().g-=7500;resolve(true);}));
+    if(!revolt&&wdFree('anbu')>=4&&NPCSIM.holder(S.village,'anbu_cmdr'))l.push(action('Send your ANBU commander · 4 free agents',function(){if(!current())return;if(wdFree('anbu')<4||!NPCSIM.holder(S.village,'anbu_cmdr'))return crisis(c);resolve(R()<0.8);}));
     l.push(action('Evacuate · lose standing and up to 5,000 ryō',function(){resolve(false);}));
     show(t,revolt?'The opposition has occupied the east gate. Its leader demands repayment before the gates reopen.':'A blade flashes above the public benches. The guard captain signals for orders.',l);
   }
@@ -56933,14 +57236,15 @@ var CABINET=(function(){
     cvTr().g+=gold;wdEnsure().forces.genin+=n;
     if(gold||n)log('🏯 Cabinet returns · '+gold+' ryō and '+n+' genin.','info');
     mood(c,(cvTr().tax==='high'?9:0)+(kpCounts(S).avg<30?8:0)-5*c.watch+(c.gov==='military'?4:c.gov==='clans'?-6:0));
-    if(c.pressure>=75||c.pressure>=45&&R()<0.4)crisis(c);
+    if(c.pending||c.pressure>=75||c.pressure>=45&&R()<0.4)crisis(c);
+    save();
   }
   var succession=continueAs;
   continueAs=function(){
     var p=S,r=succession.apply(this,arguments);
     if(r&&S!==p&&p.cabinet&&p.cabinet.v===S.village){
       S.cabinet=JSON.parse(JSON.stringify(p.cabinet));
-      delete S.cabinet.heir;
+      delete S.cabinet.heir;delete S.cabinet.pending;delete S.cabinet.request;
       save();
     }
     return r;
@@ -56953,7 +57257,7 @@ var CABINET=(function(){
     return eligible()?h.replace('<div class="p4-body">','$&<button type="button" class="btn" id="cab-open">🏯 Kage cabinet · Council, treasury and diplomacy</button>'):h;
   };P4.screenHTML=p4screenHTML;
   if(!HEADLESS)document.addEventListener('click',function(e){if(e.target.id==='cab-open'){p4close();open();}});
-  return {state:state,open:open,year:year,works:works,crisis:crisis,summit:summit,seats:seats,charter:charter,nominate:nominate};
+  return {state:state,open:open,petition:petition,year:year,works:works,crisis:crisis,summit:summit,seats:seats,charter:charter,nominate:nominate};
 })();
 window.CABINET=CABINET;
 
@@ -56998,6 +57302,15 @@ var OUTCASTS=(function(){
   ];
   const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
   const state=()=>S?.rogue?.active?S.rogue.org:null;
+  // Only plain data goes in saves. A pending action can be reconstructed without paying twice.
+  function tactics(q){
+    const h=q.history||{};
+    if((h.wins||0)>=(h.treaties||0)+2)return ['fortify','Your last victories have reached the border. Opponents open with a barrier.'];
+    if((h.treaties||0)>=(h.wins||0)+2)return ['rush','Opponents expect a negotiation and rush the opening exchange.'];
+    if(q.heat>=7)return ['spot','Lookouts have identified your route. Opponents gain evasion for two rounds.'];
+    return ['wait','The border houses have yet to agree on a response.'];
+  }
+  function remember(q,key){const h=q.history||(q.history={});h[key]=(h[key]||0)+1;}
   const has=(q,k)=>q.members.includes(k);
   const cap=q=>q.level*2;
   const heat=(q,x)=>q.heat=clamp(q.heat+x,0,10);
@@ -57049,7 +57362,11 @@ var OUTCASTS=(function(){
   newCombat=function(spec){
     const c=start.apply(this,arguments),q=state();
     if(!q||!spec.outcast)return c;
-    const b=benefits(q),f=c.p;
+    const b=benefits(q),f=c.p,[plan,warning]=tactics(q);
+    if(plan==='fortify'){c.e.shield+=Math.round(c.e.maxhp*.09);c.e.shT=Math.max(c.e.shT,3);}
+    if(plan==='rush')addMod(c.e,'atk',12,2,'Sudden attack');
+    if(plan==='spot')addMod(c.e,'dodge',8,2,'Lookouts');
+    if(plan!=='wait')c.log.push(warning);
     if(b.shield){f.shield+=Math.round(f.maxhp*b.shield/100);f.shT=Math.max(f.shT,3);}
     if(has(q,'duelist'))addMod(f,'atk',10,3,people.duelist[0]);
     if(q.rivals[1]==='taken')addMod(f,'def',8,3,houses[1][0]);
@@ -57058,15 +57375,16 @@ var OUTCASTS=(function(){
   };
   combatAPI.newCombat=newCombat;
   function fightFor(q,title,opponent,rank,win,techs,onLoss,queued){
-    const life=S;
+    const life=S,pending=q.pending;
     let done=false;
     save();
     // A standard choice already advances the modal queue. Only the custom hub needs a close.
     const launch=queued?fight:rgStartFight;
     launch({title,kind:'mission',rank,outcast:true,enemy:rgMakeEnemy(opponent,rank,{techs:techs||null}),noKS:true,lethal:false,
       onEnd:function(res,c){
-        if(done||S!==life||state()!==q||!S.alive)return;
-        done=true;
+        if(done||S!==life||state()!==q||!S.alive||pending!==q.pending)return;
+        done=true;delete q.pending;
+        if(res==='win')remember(q,'wins');
         if(res==='win')win();
         else if(onLoss)onLoss();
         else{heat(q,1);note(q,'The operation stalled. Pursuit +1. Regroup and try again.','bad');}
@@ -57079,10 +57397,11 @@ var OUTCASTS=(function(){
     const r=S.rogue;
     r.bounty+=amount;r.infamy+=infamy;heat(q,pressure);rgSync(r);
   }
-  function objective(q,peaceful){
+  function objective(q,peaceful,resuming){
     const d=codes[q.code],i=q.stage,item=d[4][i];
-    if(!item||q.members.length<i+1||!pay(peaceful?price(q):0))return false;
+    if(!item||q.members.length<i+1||!resuming&&!pay(peaceful?price(q):0))return false;
     function finish(){
+      if(peaceful)remember(q,'treaties');
       q.stage++;
       const reward=peaceful?0:3000*(i+1);
       S.ryo+=reward;
@@ -57094,12 +57413,21 @@ var OUTCASTS=(function(){
       }
       note(q,text);save();return true;
     }
+    if(!peaceful)q.pending={kind:'duel',stage:i};
     return peaceful?finish():fightFor(q,item[0],item[4],['C','B','A'][i],finish);
   }
   const price=q=>Math.round([2500,6000,12000][q.stage]*(has(q,'courier')?.75:1));
   function act(key,id){
     const q=state();
     if(!q||!S.alive)return false;
+    const resuming=key==='resume',p=q.pending;
+    if(resuming){
+      if(!p)return false;
+      if(p.kind==='hunt'){showHunt(q,p,false);return 'fight';}
+      if(p.kind==='duel'&&p.stage===q.stage)return objective(q,false,true);
+      if(p.kind!=='challenge')return false;
+      key=p.kind;id=p.id;
+    }else if(p)return false;
     switch(key){
       case 'recruit':
         if(!own(people,id)||has(q,id)||q.members.length>=cap(q)||!pay(0))return false;
@@ -57112,7 +57440,8 @@ var OUTCASTS=(function(){
         heat(q,has(q,'scout')?-5:-3);note(q,'The trail cools. Pursuit '+q.heat+'/10.');break;
       case 'peace':case 'duel':return objective(q,key==='peace');
       case 'challenge':{
-        if(!/^[012]$/.test(String(id))||q.rivals[id]!=='free'||q.stage<=Number(id)||!pay(0))return false;
+        if(!/^[012]$/.test(String(id))||q.rivals[id]!=='free'||q.stage<=Number(id)||!resuming&&!pay(0))return false;
+        q.pending={kind:'challenge',id};
         const rival=houses[id];
         return fightFor(q,rival[0]+' · Leadership challenge',rival[2],rival[3],()=>{
           q.rivals[id]='yielded';standing(q,12000,6,2);
@@ -57127,7 +57456,7 @@ var OUTCASTS=(function(){
           const faction='outcasts_'+id;
           if(!S.rogue.factions.includes(faction))S.rogue.factions.push(faction);
           standing(q,25000,12,3);
-        }else heat(q,-2);
+        }else{heat(q,-2);remember(q,'treaties');}
         note(q,(take?'Took command of ':'Signed a pact with ')+rival[0]+'. '+(take?rival[4]:'Pursuit drops by one more each year.'));
         record(q,q.news);break;
       }
@@ -57139,21 +57468,29 @@ var OUTCASTS=(function(){
   const hunt=rgTriggerHunterPursuit;
   function pursuit(force){
     const q=state(),r=S?.rogue,y=curYear();
+    if(q&&q.pending)return null;
     if(!q||!S.alive||q.heat<threshold(q)||y-r.lastHunterYear<2||force)return hunt.apply(this,arguments);
     const v=r.huntedBy.find(v=>v&&v!=='village_none'&&v!=='none'&&!(r.pacts[v]?.expiresYear>=y));
     if(!v)return hunt.apply(this,arguments);
     r.lastHunterYear=y;
     const index=Math.min(2,q.raids++),tier=['B','A','S'][index],cost=(index+1)*4500;
     const name=vname(v)+' '+['tracker','hunter captain','pursuit commander'][index];
+    q.pending={kind:'hunt',name,tier,cost};
+    save();return showHunt(q,q.pending,true);
+  }
+  function showHunt(q,p,queued){
+    const {name,tier,cost}=p;
     let settled=false;
     function choose(action){
-      if(settled||state()!==q||!S.alive)return;
+      if(settled||state()!==q||!S.alive||p!==q.pending)return;
+      if(action==='move'&&S.ryo<cost){toast('The treasury changed. Reopen Organization and choose again.');return;}
       settled=true;
       if(action==='fight'){
         return fightFor(q,'Defend '+q.name,name,tier,()=>{
           heat(q,-6);S.ryo+=cost;note(q,'The hunters withdraw. Recovered '+fmt(cost)+' ryō.');
         },null,()=>{heat(q,-2);note(q,'The hunters found a trail. Your allies escaped.','bad');},true);
       }
+      delete q.pending;
       if(action==='move'&&S.ryo>=cost){S.ryo-=cost;heat(q,-6);note(q,'The camp moved before dawn.');}
       else{S.health=Math.max(1,S.health-7);heat(q,-3);note(q,'You led the patrol away. Health −7.','bad');}
       save();
@@ -57162,6 +57499,7 @@ var OUTCASTS=(function(){
       choices:[{text:'Defend the hideout · win '+fmt(cost)+' ryō and lose 6 pursuit',fn:()=>choose('fight')},
         {text:'Draw the patrol away · −7 health, −3 pursuit',fn:()=>choose('divert')}]};
     if(S.ryo>=cost)modal.choices.push({text:'Move the camp · '+fmt(cost)+' ryō, −6 pursuit',fn:()=>choose('move')});
+    if(!queued&&!HEADLESS){modalOn=false;$('modal').classList.remove('on');}
     queueModal(modal);return modal;
   }
   rgTriggerHunterPursuit=RG_API.triggerHunters=pursuit;
@@ -57193,9 +57531,11 @@ var OUTCASTS=(function(){
           Object.entries(choices).map(([id,d],i)=>'<label style="display:block;padding:7px"><input type="radio" name="banner-'+key+'" value="'+id+'" '+(i?'':'checked')+'> <b>'+d[0]+'</b><br><span class="muted">'+d[1]+(d[3]?' Reward · '+d[3]:'')+'</span></label>').join('')+'</fieldset>').join('')+
         button('found','','Found organization · 1 action')+'<small>'+S.actions+' actions left</small>';
     }
+    if(q.pending)return '<div class="rg-banner"><b>'+esc(q.name)+'</b><p>'+esc(q.pending.kind==='hunt'?q.pending.name+' is outside.':'Your last operation is unfinished.')+'</p>'+button('resume','','Resume · no extra action',false,true)+'</div>';
     const b=benefits(q),pledge=codes[q.code],mission=pledge[4][q.stage],space=cap(q)-q.members.length;
     let h='<div class="rg-banner"><b>'+esc(q.name)+'</b> · '+pledge[0]+'<br>Founded '+q.year+' · '+S.actions+' actions · '+fmt(S.ryo)+' ryō<p>'+esc(q.news)+'</p>'+
       '<span class="rg-pill bad">Pursuit '+q.heat+'/10</span><span class="rg-pill">'+['B','A','S'][Math.min(2,q.raids)]+' rank hunters at '+threshold(q)+'</span>'+
+      '<p>'+esc(tactics(q)[1])+'</p>'+
       '<p class="muted">Each order costs one activity action. After a challenge, the settlement is free.</p>'+
       (q.heat?button('rest','','Lay low · −'+(has(q,'scout')?5:3)+' pursuit'):'')+'</div>';
     h+='<div class="card"><b>'+pledge[0]+' · '+q.stage+'/3</b>';
@@ -57246,9 +57586,93 @@ var OUTCASTS=(function(){
       rgDraw();box.scrollTop=key==='found'?0:offset;
     };
   };
-  return {found,act,annual,state,benefits,pursuit,html,codes,homes,people,houses};
+  return {found,act,annual,state,tactics,benefits,pursuit,html,codes,homes,people,houses};
 })();
 RG_API.organization=OUTCASTS;
+
+/* A record of life is different from availability for a meeting. Keep memory,
+   genealogy, enemy encounters abroad and reanimation queries separate. */
+var HISTORY_GUARD=(function(){
+  'use strict';
+  const originalAlive=canonAlive,meet=charMeetable,field=fieldAvailable,away=hxAway;
+  const idOf=x=>x?.id||x, year=y=>y??curYear();
+  function before(date,y){return date!=null&&date<=y;}
+  function accord(){return !!(S?.arc?.prev?.[70]||S?.arc?.f?.uchihaSafe||S?.ledger?.flags?.['world.uchiha_accord']);}
+  function death(id,y){
+    return before(S?.hx?.dead?.[id],y)||before(S?.passed?.[id],y)||before(S?.killed?.[id],y)||!!WLEDGER.isDead(id,y);
+  }
+  canonAlive=function(x,y){
+    const id=idOf(x),t=TL[id];y=year(y);
+    if(!S||!t)return originalAlive(x,y);
+    if(y<t[0]||before(S?.hx?.dead?.[id],y)||before(S?.passed?.[id],y))return false;
+    // The old rescue fallback ignored the actual date of a later death.
+    if(y>t[1]&&S.saved?.[id]!=null)return before(S.saved[id],y)&&y<=t[0]+85&&!death(id,y);
+    return originalAlive(id,y);
+  };
+  hxAway=function(id,y){
+    if(accord()&&(id==='char_itachi_uchiha'||id==='char_sasuke_uchiha'))return false;
+    return away(id,y);
+  };
+  function present(x,y,local){
+    const id=idOf(x);y=year(y);
+    if(!S||!id)return false;
+    if(id===S.canonId)return false;
+    if(local!==false&&hxAway(id,y))return false;
+    if(y===curYear()&&S.npc?.[id]?.away)return false;
+    return WLEDGER.actorStatus(id,S,y).available;
+  }
+  charMeetable=function(x,y){return meet(x,y)&&present(x,y);};
+  fieldAvailable=function(id){return field(id)&&present(id);};
+  const choose=pickCanon;
+  pickCanon=function(opts){
+    if(!S||opts?.preferAlive===false)return choose(opts);
+    const y=year(opts?.year),skip=(opts?.excludeIds||[]).slice();
+    // Exclude before random selection, so one unavailable actor doesn't discard an entire party.
+    const unavailable=new Set([...Object.keys(HX_AWAY),...Object.keys(S.ledger?.status||{}),
+      ...Object.keys(S.npc||{}).filter(id=>{const n=S.npc[id];return n&&(n.captive||n.missing||n.away);}),...(S.captives||[]).map(p=>p?.cid||p?.id)]);
+    for(const id of unavailable)if(TL[id]&&!present(id,y))skip.push(id);
+    return choose({...opts,excludeIds:skip});
+  };
+  const teacher=tcCanTeach,duel=ksCanDuel,team=tbAlive,war=wfAlive,fighter=wFighter;
+  tcCanTeach=function(id){
+    if(TL[id]&&curYear()<TL[id][0])return 'has not been born yet';
+    if(TL[id]&&canonAlive(id)&&!present(id))return 'is unavailable to teach right now';
+    return teacher.apply(this,arguments);
+  };
+  ksCanDuel=function(x){return duel.apply(this,arguments)&&(!x?.id||present(x.id));};
+  tbAlive=function(p){
+    const r=team.apply(this,arguments);
+    return r.ok&&p?.canon&&!present(p.id)?{ok:false,why:'away or unavailable'}:r;
+  };
+  wfAlive=function(f,y){
+    if(!f?.cid||!TL[f.cid])return war.apply(this,arguments);
+    // A rescued shinobi can outlive the fixed end of the original war roster.
+    return present(f.cid,y)&&!wfKilled(f,y);
+  };
+  wFighter=function(id,y){return fighter.apply(this,arguments)&&present(id,y);};
+  const news=erNewsYear;
+  const survivors={26:['char_hashirama_senju','Hashirama Senju'],32:['char_tobirama_senju','Tobirama Senju'],
+    65:['char_hizashi_hyuga','Hizashi Hyūga'],69:['char_shisui_uchiha','Shisui Uchiha']};
+  erNewsYear=function(y){
+    const n=news.apply(this,arguments);
+    if(!S||!n)return n;
+    const person=survivors[y];
+    if(person){
+      const [id,name]=person;
+      if(death(id,y-1))return null;
+      if(before(S.saved?.[id],y)&&canonAlive(id,y)&&/dies|gives his life|killed|dead/.test(n))return name+' survives. The village amends its public record.';
+      if(death(id,y)&&/survive|survived/.test(n))return null;
+    }
+    if(accord()&&((y===63&&/moved to the edge/.test(n))||(y===76&&/Sasuke Uchiha leaves/.test(n))))return null;
+    if((y===56||y===64)&&S.cv?.cp?.mist==='end'&&/bloody|kill each other|fight to the death/i.test(n))return null;
+    if(y===80&&['prevented','defeat'].includes(S.wars?.ww4?.out)&&/lasting alliance/.test(n))return null;
+    return n;
+  };
+  const api=window.ShinobiLife;
+  if(api)Object.assign(api,{canonAlive,charMeetable,pickCanon});
+  return {present,death,accord};
+})();
+window.HISTORY_GUARD=HISTORY_GUARD;
 
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.

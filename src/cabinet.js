@@ -13,13 +13,19 @@ var CABINET=(function(){
   function show(title,text,choices){
     queueModal({title:title,tag:'Kage cabinet · '+vname(S.village),text:text,choices:choices});
   }
-  function action(text,fn){return {text:text,fn:fn};}
+  function action(text,fn){
+    const player=S,year=curYear(),v=S.village;let used=false;
+    return {text:text,fn:function(){
+      if(used||S!==player||!eligible()||S.village!==v||curYear()!==year)return;
+      used=true;return fn();
+    }};
+  }
   function back(){return action('Back to cabinet',open);}
   function mood(c,n){c.pressure=clamp(c.pressure+n,0,100);}
   function spend(key,cost,delta,fn){
     var c=state();if(!c)return false;
     var t=cvTr();
-    if(c.used[key]||!c.orders||t.g<cost&&cost>0){toast('Check your treasury and remaining orders. Each measure can be issued once a year.');return false;}
+    if(c.pending||c.used[key]||!c.orders||t.g<cost&&cost>0||key==='train'&&wdFree('chunin')<4||['watch','market','school'].includes(key)&&c[key]>=3){toast('Check your treasury and remaining orders. Each measure can be issued once a year.');return false;}
     c.used[key]=1;c.orders--;c.active=true;t.g-=cost;mood(c,delta);
     var msg=fn(c);log('🏯 '+msg,'info');save();p4refresh();return true;
   }
@@ -99,26 +105,77 @@ var CABINET=(function(){
   var found=vfFoundOwn;
   vfFoundOwn=function(){var ok=found.apply(this,arguments);if(ok&&eligible()&&vnIs(S))charter();return ok;};
   VF.foundOwn=vfFoundOwn;
+  // A named officeholder responds to the actual village situation and remembers
+  // whether the last petition was funded. Only chairing the meeting opens a docket.
+  function petition(){
+    const c=state();if(!c||c.pending)return;
+    const w=wdEnsure(),t=cvTr();
+    if(!c.request||c.request.y!==c.y){
+      const urgent=w.wars.some(x=>Object.values(x.fronts||{}).some(f=>!f.done));
+      const issue=c.pressure>=40||kpCounts(S).avg<35?'unity':urgent?'defense':t.g<12000?'budget':'clinic';
+      const plans={
+        unity:['elder1','Clan delegates are leaving the assembly.','Host a reconciliation meeting',1800,'Opposition −12 and all clans +3'],
+        defense:['jonin_cmdr','The active front has left gaps in the village guard.','Train six reserve chūnin',2400,'Six chūnin join the reserve'],
+        budget:['elder2','The treasury cannot cover a long emergency.','Open the market to traders',0,'Treasury +2,400 ryō'],
+        clinic:['med_head','The clinic has a waiting list for field treatment.','Fund a second clinic shift',1600,'Village standing +5']
+      };
+      const [seat,line,offer,cost,reward]=plans[issue];
+      const h=NPCSIM.holder(S.village,seat);
+      c.request={y:c.y,issue,seat,line,offer,cost,reward,speaker:h?.name||NPCSIM.postName(seat)};
+      save();
+    }
+    const p=c.request;
+    if(p.decision){show('Council record',p.speaker+' · '+p.decision,[back()]);return;}
+    const trusted=c.lastVote?.seat===p.seat&&c.lastVote?.accept;
+    const choices=[];
+    function decide(accept){
+      if(state()!==c||c.request!==p||p.decision||c.pending)return;
+      const ok=spend('petition',accept?p.cost:0,accept?(p.issue==='unity'?-12:trusted?-6:-3):6,function(){
+        if(accept){
+          if(p.issue==='defense')w.forces.chunin+=6;
+          if(p.issue==='budget')t.g+=2400;
+          if(p.issue==='clinic')S.villageStanding=clamp((S.villageStanding??50)+5,0,100);
+          if(p.issue==='unity')kpList(S).forEach(id=>kpAdd(id,3,'Cabinet reconciliation'));
+        }
+        p.decision=accept?p.offer+' approved. '+p.reward+'.':'Petition declined. Opposition +6.';
+        c.lastVote={seat:p.seat,accept,y:c.y};return p.speaker+' · '+p.decision;
+      });
+      if(ok||eligible())open();
+    }
+    if(c.orders>0&&!c.used.petition){
+      if(t.g>=p.cost||!p.cost)choices.push(action(p.offer+' · '+p.cost+' ryō',()=>decide(true)));
+      choices.push(action('Decline · opposition +6',()=>decide(false)));
+    }
+    show(p.speaker+' addresses the cabinet',p.line+' '+p.reward+'. '+(trusted?'The chair remembers your support. ':'')+
+      'Approval reduces opposition by '+(p.issue==='unity'?12:trusted?6:3)+'. A decision costs one order. Treasury '+t.g+' ryō.',choices.concat([back()]));
+  }
   function open(){
     var c=state();if(!c)return;
-    var l=[action('Council, ANBU and succession',seats),action('Treasury, construction and recruitment',works),action('Summits and negotiations',summit)];
+    if(c.pending)return crisis(c);
+    var l=[action('Council petition'+(c.request?.y===c.y&&c.request.decision?' · decided':''),petition),action('Council, ANBU and succession',seats),action('Treasury, construction and recruitment',works),action('Summits and negotiations',summit)];
     if(vnIs(S))l.push(action('Charter and crest',charter));
     l.push({text:'Close'});
     show('🏯 Kage cabinet',cvTr().g+' ryō · '+c.orders+'/2 orders left this year · Opposition '+c.pressure+'/100. At 45, assassins may strike. At 75, dissidents rebel. Hear grievances to reduce unrest.',l);
   }
   function crisis(c){
-    var revolt=c.pressure>=75,t=revolt?'Rebels at the gate':'An assassin in the gallery';
+    if(!eligible()||S.cabinet!==c||S.village!==c.v)return;
+    const pending=c.pending||(c.pending={revolt:c.pressure>=75,y:curYear()});
+    save();
+    function current(){return eligible()&&S.cabinet===c&&c.v===S.village&&c.pending===pending;}
+    var revolt=pending.revolt,t=revolt?'Rebels at the gate':'An assassin in the gallery';
     function resolve(win){
+      if(!current())return;delete c.pending;
       c.pressure=win?15:42;
-      if(!win){cvTr().g-=Math.min(5000,Math.max(0,cvTr().g));S.villageStanding=Math.max(0,S.villageStanding-15);}
-      log(win?'Your guard secures the council hall.':'The council escapes. Your treasury is raided and standing falls by 15.',win?'good':'bad');
+      if(!win){cvTr().g-=Math.min(5000,Math.max(0,cvTr().g));S.villageStanding=Math.max(0,(S.villageStanding??50)-15);}
+      log(win?'Your guard secures the council hall.':'The council escapes. Your treasury is raided and standing falls by 15.',win?'good':'bad');save();
     }
     var l=[action(revolt?'Challenge the rebel leader':'Intercept the assassin',function(){
-      var e=genEnemy('A');e.name=revolt?'Dissident jōnin':'Masked assassin';
-      fight({kind:'duel',rank:'A',title:t,enemy:e,lethal:false,onEnd:function(r){resolve(r==='win');}});
+      if(!current())return;
+      var e=genEnemy('A',{generic:1});e.name=revolt?'Dissident jōnin':'Masked assassin';
+      fight({kind:'duel',rank:'A',title:t,enemy:e,noKS:true,lethal:false,onEnd:function(r){resolve(r==='win');}});
     })];
-    if(revolt&&cvTr().g>=7500)l.push(action('Negotiate restitution · 7,500 ryō',function(){cvTr().g-=7500;resolve(true);}));
-    if(!revolt&&wdFree('anbu')>=4&&NPCSIM.holder(S.village,'anbu_cmdr'))l.push(action('Send your ANBU commander · 4 free agents',function(){resolve(R()<0.8);}));
+    if(revolt&&cvTr().g>=7500)l.push(action('Negotiate restitution · 7,500 ryō',function(){if(!current())return;if(cvTr().g<7500)return crisis(c);cvTr().g-=7500;resolve(true);}));
+    if(!revolt&&wdFree('anbu')>=4&&NPCSIM.holder(S.village,'anbu_cmdr'))l.push(action('Send your ANBU commander · 4 free agents',function(){if(!current())return;if(wdFree('anbu')<4||!NPCSIM.holder(S.village,'anbu_cmdr'))return crisis(c);resolve(R()<0.8);}));
     l.push(action('Evacuate · lose standing and up to 5,000 ryō',function(){resolve(false);}));
     show(t,revolt?'The opposition has occupied the east gate. Its leader demands repayment before the gates reopen.':'A blade flashes above the public benches. The guard captain signals for orders.',l);
   }
@@ -129,14 +186,15 @@ var CABINET=(function(){
     cvTr().g+=gold;wdEnsure().forces.genin+=n;
     if(gold||n)log('🏯 Cabinet returns · '+gold+' ryō and '+n+' genin.','info');
     mood(c,(cvTr().tax==='high'?9:0)+(kpCounts(S).avg<30?8:0)-5*c.watch+(c.gov==='military'?4:c.gov==='clans'?-6:0));
-    if(c.pressure>=75||c.pressure>=45&&R()<0.4)crisis(c);
+    if(c.pending||c.pressure>=75||c.pressure>=45&&R()<0.4)crisis(c);
+    save();
   }
   var succession=continueAs;
   continueAs=function(){
     var p=S,r=succession.apply(this,arguments);
     if(r&&S!==p&&p.cabinet&&p.cabinet.v===S.village){
       S.cabinet=JSON.parse(JSON.stringify(p.cabinet));
-      delete S.cabinet.heir;
+      delete S.cabinet.heir;delete S.cabinet.pending;delete S.cabinet.request;
       save();
     }
     return r;
@@ -149,6 +207,6 @@ var CABINET=(function(){
     return eligible()?h.replace('<div class="p4-body">','$&<button type="button" class="btn" id="cab-open">🏯 Kage cabinet · Council, treasury and diplomacy</button>'):h;
   };P4.screenHTML=p4screenHTML;
   if(!HEADLESS)document.addEventListener('click',function(e){if(e.target.id==='cab-open'){p4close();open();}});
-  return {state:state,open:open,year:year,works:works,crisis:crisis,summit:summit,seats:seats,charter:charter,nominate:nominate};
+  return {state:state,open:open,petition:petition,year:year,works:works,crisis:crisis,summit:summit,seats:seats,charter:charter,nominate:nominate};
 })();
 window.CABINET=CABINET;

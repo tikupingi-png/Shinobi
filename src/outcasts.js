@@ -39,6 +39,15 @@ var OUTCASTS=(function(){
   ];
   const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
   const state=()=>S?.rogue?.active?S.rogue.org:null;
+  // Only plain data goes in saves. A pending action can be reconstructed without paying twice.
+  function tactics(q){
+    const h=q.history||{};
+    if((h.wins||0)>=(h.treaties||0)+2)return ['fortify','Your last victories have reached the border. Opponents open with a barrier.'];
+    if((h.treaties||0)>=(h.wins||0)+2)return ['rush','Opponents expect a negotiation and rush the opening exchange.'];
+    if(q.heat>=7)return ['spot','Lookouts have identified your route. Opponents gain evasion for two rounds.'];
+    return ['wait','The border houses have yet to agree on a response.'];
+  }
+  function remember(q,key){const h=q.history||(q.history={});h[key]=(h[key]||0)+1;}
   const has=(q,k)=>q.members.includes(k);
   const cap=q=>q.level*2;
   const heat=(q,x)=>q.heat=clamp(q.heat+x,0,10);
@@ -90,7 +99,11 @@ var OUTCASTS=(function(){
   newCombat=function(spec){
     const c=start.apply(this,arguments),q=state();
     if(!q||!spec.outcast)return c;
-    const b=benefits(q),f=c.p;
+    const b=benefits(q),f=c.p,[plan,warning]=tactics(q);
+    if(plan==='fortify'){c.e.shield+=Math.round(c.e.maxhp*.09);c.e.shT=Math.max(c.e.shT,3);}
+    if(plan==='rush')addMod(c.e,'atk',12,2,'Sudden attack');
+    if(plan==='spot')addMod(c.e,'dodge',8,2,'Lookouts');
+    if(plan!=='wait')c.log.push(warning);
     if(b.shield){f.shield+=Math.round(f.maxhp*b.shield/100);f.shT=Math.max(f.shT,3);}
     if(has(q,'duelist'))addMod(f,'atk',10,3,people.duelist[0]);
     if(q.rivals[1]==='taken')addMod(f,'def',8,3,houses[1][0]);
@@ -99,15 +112,16 @@ var OUTCASTS=(function(){
   };
   combatAPI.newCombat=newCombat;
   function fightFor(q,title,opponent,rank,win,techs,onLoss,queued){
-    const life=S;
+    const life=S,pending=q.pending;
     let done=false;
     save();
     // A standard choice already advances the modal queue. Only the custom hub needs a close.
     const launch=queued?fight:rgStartFight;
     launch({title,kind:'mission',rank,outcast:true,enemy:rgMakeEnemy(opponent,rank,{techs:techs||null}),noKS:true,lethal:false,
       onEnd:function(res,c){
-        if(done||S!==life||state()!==q||!S.alive)return;
-        done=true;
+        if(done||S!==life||state()!==q||!S.alive||pending!==q.pending)return;
+        done=true;delete q.pending;
+        if(res==='win')remember(q,'wins');
         if(res==='win')win();
         else if(onLoss)onLoss();
         else{heat(q,1);note(q,'The operation stalled. Pursuit +1. Regroup and try again.','bad');}
@@ -120,10 +134,11 @@ var OUTCASTS=(function(){
     const r=S.rogue;
     r.bounty+=amount;r.infamy+=infamy;heat(q,pressure);rgSync(r);
   }
-  function objective(q,peaceful){
+  function objective(q,peaceful,resuming){
     const d=codes[q.code],i=q.stage,item=d[4][i];
-    if(!item||q.members.length<i+1||!pay(peaceful?price(q):0))return false;
+    if(!item||q.members.length<i+1||!resuming&&!pay(peaceful?price(q):0))return false;
     function finish(){
+      if(peaceful)remember(q,'treaties');
       q.stage++;
       const reward=peaceful?0:3000*(i+1);
       S.ryo+=reward;
@@ -135,12 +150,21 @@ var OUTCASTS=(function(){
       }
       note(q,text);save();return true;
     }
+    if(!peaceful)q.pending={kind:'duel',stage:i};
     return peaceful?finish():fightFor(q,item[0],item[4],['C','B','A'][i],finish);
   }
   const price=q=>Math.round([2500,6000,12000][q.stage]*(has(q,'courier')?.75:1));
   function act(key,id){
     const q=state();
     if(!q||!S.alive)return false;
+    const resuming=key==='resume',p=q.pending;
+    if(resuming){
+      if(!p)return false;
+      if(p.kind==='hunt'){showHunt(q,p,false);return 'fight';}
+      if(p.kind==='duel'&&p.stage===q.stage)return objective(q,false,true);
+      if(p.kind!=='challenge')return false;
+      key=p.kind;id=p.id;
+    }else if(p)return false;
     switch(key){
       case 'recruit':
         if(!own(people,id)||has(q,id)||q.members.length>=cap(q)||!pay(0))return false;
@@ -153,7 +177,8 @@ var OUTCASTS=(function(){
         heat(q,has(q,'scout')?-5:-3);note(q,'The trail cools. Pursuit '+q.heat+'/10.');break;
       case 'peace':case 'duel':return objective(q,key==='peace');
       case 'challenge':{
-        if(!/^[012]$/.test(String(id))||q.rivals[id]!=='free'||q.stage<=Number(id)||!pay(0))return false;
+        if(!/^[012]$/.test(String(id))||q.rivals[id]!=='free'||q.stage<=Number(id)||!resuming&&!pay(0))return false;
+        q.pending={kind:'challenge',id};
         const rival=houses[id];
         return fightFor(q,rival[0]+' · Leadership challenge',rival[2],rival[3],()=>{
           q.rivals[id]='yielded';standing(q,12000,6,2);
@@ -168,7 +193,7 @@ var OUTCASTS=(function(){
           const faction='outcasts_'+id;
           if(!S.rogue.factions.includes(faction))S.rogue.factions.push(faction);
           standing(q,25000,12,3);
-        }else heat(q,-2);
+        }else{heat(q,-2);remember(q,'treaties');}
         note(q,(take?'Took command of ':'Signed a pact with ')+rival[0]+'. '+(take?rival[4]:'Pursuit drops by one more each year.'));
         record(q,q.news);break;
       }
@@ -180,21 +205,29 @@ var OUTCASTS=(function(){
   const hunt=rgTriggerHunterPursuit;
   function pursuit(force){
     const q=state(),r=S?.rogue,y=curYear();
+    if(q&&q.pending)return null;
     if(!q||!S.alive||q.heat<threshold(q)||y-r.lastHunterYear<2||force)return hunt.apply(this,arguments);
     const v=r.huntedBy.find(v=>v&&v!=='village_none'&&v!=='none'&&!(r.pacts[v]?.expiresYear>=y));
     if(!v)return hunt.apply(this,arguments);
     r.lastHunterYear=y;
     const index=Math.min(2,q.raids++),tier=['B','A','S'][index],cost=(index+1)*4500;
     const name=vname(v)+' '+['tracker','hunter captain','pursuit commander'][index];
+    q.pending={kind:'hunt',name,tier,cost};
+    save();return showHunt(q,q.pending,true);
+  }
+  function showHunt(q,p,queued){
+    const {name,tier,cost}=p;
     let settled=false;
     function choose(action){
-      if(settled||state()!==q||!S.alive)return;
+      if(settled||state()!==q||!S.alive||p!==q.pending)return;
+      if(action==='move'&&S.ryo<cost){toast('The treasury changed. Reopen Organization and choose again.');return;}
       settled=true;
       if(action==='fight'){
         return fightFor(q,'Defend '+q.name,name,tier,()=>{
           heat(q,-6);S.ryo+=cost;note(q,'The hunters withdraw. Recovered '+fmt(cost)+' ryō.');
         },null,()=>{heat(q,-2);note(q,'The hunters found a trail. Your allies escaped.','bad');},true);
       }
+      delete q.pending;
       if(action==='move'&&S.ryo>=cost){S.ryo-=cost;heat(q,-6);note(q,'The camp moved before dawn.');}
       else{S.health=Math.max(1,S.health-7);heat(q,-3);note(q,'You led the patrol away. Health −7.','bad');}
       save();
@@ -203,6 +236,7 @@ var OUTCASTS=(function(){
       choices:[{text:'Defend the hideout · win '+fmt(cost)+' ryō and lose 6 pursuit',fn:()=>choose('fight')},
         {text:'Draw the patrol away · −7 health, −3 pursuit',fn:()=>choose('divert')}]};
     if(S.ryo>=cost)modal.choices.push({text:'Move the camp · '+fmt(cost)+' ryō, −6 pursuit',fn:()=>choose('move')});
+    if(!queued&&!HEADLESS){modalOn=false;$('modal').classList.remove('on');}
     queueModal(modal);return modal;
   }
   rgTriggerHunterPursuit=RG_API.triggerHunters=pursuit;
@@ -234,9 +268,11 @@ var OUTCASTS=(function(){
           Object.entries(choices).map(([id,d],i)=>'<label style="display:block;padding:7px"><input type="radio" name="banner-'+key+'" value="'+id+'" '+(i?'':'checked')+'> <b>'+d[0]+'</b><br><span class="muted">'+d[1]+(d[3]?' Reward · '+d[3]:'')+'</span></label>').join('')+'</fieldset>').join('')+
         button('found','','Found organization · 1 action')+'<small>'+S.actions+' actions left</small>';
     }
+    if(q.pending)return '<div class="rg-banner"><b>'+esc(q.name)+'</b><p>'+esc(q.pending.kind==='hunt'?q.pending.name+' is outside.':'Your last operation is unfinished.')+'</p>'+button('resume','','Resume · no extra action',false,true)+'</div>';
     const b=benefits(q),pledge=codes[q.code],mission=pledge[4][q.stage],space=cap(q)-q.members.length;
     let h='<div class="rg-banner"><b>'+esc(q.name)+'</b> · '+pledge[0]+'<br>Founded '+q.year+' · '+S.actions+' actions · '+fmt(S.ryo)+' ryō<p>'+esc(q.news)+'</p>'+
       '<span class="rg-pill bad">Pursuit '+q.heat+'/10</span><span class="rg-pill">'+['B','A','S'][Math.min(2,q.raids)]+' rank hunters at '+threshold(q)+'</span>'+
+      '<p>'+esc(tactics(q)[1])+'</p>'+
       '<p class="muted">Each order costs one activity action. After a challenge, the settlement is free.</p>'+
       (q.heat?button('rest','','Lay low · −'+(has(q,'scout')?5:3)+' pursuit'):'')+'</div>';
     h+='<div class="card"><b>'+pledge[0]+' · '+q.stage+'/3</b>';
@@ -287,6 +323,6 @@ var OUTCASTS=(function(){
       rgDraw();box.scrollTop=key==='found'?0:offset;
     };
   };
-  return {found,act,annual,state,benefits,pursuit,html,codes,homes,people,houses};
+  return {found,act,annual,state,tactics,benefits,pursuit,html,codes,homes,people,houses};
 })();
 RG_API.organization=OUTCASTS;
