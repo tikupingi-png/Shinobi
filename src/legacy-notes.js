@@ -245,5 +245,5 @@ var LEGACY_NOTES=(function(){
   }
   var originalBar=LW.bar;LW.bar=function(){return originalBar.apply(this,arguments)+(S?.alive&&S.age>=6?'<button type="button" class="lib-open" data-a="legacyNotes"><span>Notes</span></button>':'');};
   var originalAction=treeAction;treeAction=function(a){if(a==='legacyNotes')return shelf();return originalAction.apply(this,arguments);};
-  return {cards:cards,discover:discover,shelf:shelf,read:read,lock:lock,study:study,archive:archive,raid:raid,sale:sale,catalogue:catalogue,awakenChains:awakenChains};
+  return {teachable:useful,cards:cards,discover:discover,shelf:shelf,read:read,lock:lock,study:study,archive:archive,raid:raid,sale:sale,catalogue:catalogue,awakenChains:awakenChains};
 })();
