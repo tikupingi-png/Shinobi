@@ -295,6 +295,300 @@ function rollDestinyFor(blood,eligible){
 /* ---------- KG helpers ---------- */
 function hasKG(id){return !!S.kg[id];}
 function kgStage(id){return S.kg[id]?S.kg[id].stage:-1;}
+// Procedural versions of the awakening previews. No media downloads or game RNG.
+var kgAwakenHTML = (function () {
+  'use strict';
+  const colors = {
+    ice_release:'5ad5ff', mokuton:'62e289', lava_release:'ff5e19', storm_release:'a772ff',
+    adamantine_chains:'ff7836', heal_bite:'49ffa6', tsunami_release:'50baff', vitality_release:'a7ff54',
+    sand_release:'ecaa65', gold_dust:'ffcf38', magnet_release:'ff496a', smoke:'adb4cd',
+    kurama_vision:'fb559b', shikotsumyaku:'ffdebc', hydrification:'24eaff', boil_release:'afffea',
+    explosion_release:'ff5525', dust_release:'ffdfdf', swift_release:'8cfcff', scorch_release:'ff9c22',
+    crystal_release:'ef50e0', exp_shirogane:'adfbff', exp_hoshikawa:'b499ff', exp_amakiri:'97cfef',
+    exp_asagiri:'5afdc6', exp_tsukishiro:'ffe9ac', exp_aokawa:'37bbff', exp_tsuchimori:'c88966',
+    exp_kisaragi:'e385ff', exp_kurogane:'ff7240', exp_misora:'46ffbf'
+  };
+  const tag = 'shindai-awakening';
+  if (typeof window==='undefined' || !window.customElements) return function(){return '';};
+  const {sin,cos,abs,min,max,PI} = Math, tau=2*PI;
+  const polar = (r,a)=>[r*cos(a),r*sin(a)];
+  const clamp = x=>max(0,min(1,x));
+  const points = (n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const path = (f,n=60)=>points(n+1,i=>f(i/n));
+  const has = key=>Object.prototype.hasOwnProperty.call(colors,key);
+
+  function draw(ctx,key,rgb,t) {
+    const u=min(t/1.1,1), g=min(1,u*1.6), angle=(1-u)**2*4+t*.16;
+    const flash=Math.exp(-(((t-.64)/.2)**2));
+    let seed=45;
+    function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+    function tint(k){return 'rgb('+rgb.map(c=>min(255,Math.round(c*k+max(0,k-1)*180))).join(',')+')';}
+    function trace(list) {
+      ctx.beginPath();ctx.moveTo(...list[0]);
+      for(let i=1;i<list.length;i++) ctx.lineTo(...list[i]);
+    }
+    function line(list,k=1,w=2){trace(list);ctx.lineWidth=w;ctx.strokeStyle=tint(k);ctx.stroke();}
+    function poly(list,k){trace(list);ctx.fillStyle=tint(k);ctx.fill();}
+    function circle(x,y,r,k,w=2) {
+      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.strokeStyle=tint(k);ctx.lineWidth=w;ctx.stroke();
+    }
+    function ring(r,k,w=1){circle(0,0,r,k,w);}
+    ctx.clearRect(-180,-150,360,300);
+    ctx.lineJoin='round';
+    ring(107,.54);ring(102,.28);
+    if(u<1)ring(76+70*u,1-u);
+    for(let n=0;n<48;n++){
+      const b=n*PI/24+angle;
+      line([polar(103,b),polar(n%6===0?111:106,b)],1.2,1);
+    }
+    ctx.save();
+    if(key!=='adamantine_chains' && key!=='mokuton')ctx.scale(g,g);
+    switch(key){
+      case 'ice_release':
+        for(let n=0;n<6;n++){
+          const b=n*PI/3-angle;
+          const ice=(x,y)=>polar(Math.hypot(x,y),b+Math.atan2(y,x));
+          for(const s of [-1,1]){
+            poly([[0,0],ice(39,14*s),ice(94,0)],s===1?1.16:.43);
+            for(const x of [36,56])line([ice(x,0),ice(x+16,20*s)],1.5,3);
+          }
+          line([[0,0],ice(94,0)],1.7);
+        }
+        ring(20,1.7,3);break;
+      case 'mokuton':{
+        function branch(x,y,b,l,n,start){
+          const [dx,dy]=polar(l*clamp((t-start)*6),b);
+          line([[x,y],[x+dx,y+dy]],1.3-n*.13,1+Math.floor(n*n/3));
+          if(n){
+            for(const s of [-1,1])branch(x+dx,y+dy,b+s*(.32+.53*random()),l*.74,n-1,start+.12);
+          }else{
+            const a=b+.14*sin(t*4+x), len=15*clamp((t-.61)*4);
+            const leaf=(k,h)=>[x+len*k*cos(a+h),y+len*k*sin(a+h)];
+            for(const s of [-1,1])poly([[x,y],leaf(.55,.53*s),leaf(1,0)],s===1?1.35:.76);
+          }
+        }
+        branch(0,54,-PI/2,43,5,0);
+        for(const s of [-1,1])for(let k=0;k<3;k++)line([[0,38],[s*(9+k*4),56],[s*(42-k*14)*g,67+k*10]],1,3);
+        break;
+      }
+      case 'lava_release':
+        for(let n=0;n<17;n++){
+          const b=n*tau/17+angle*.22;
+          line([polar(24,b),polar(65+random()*34,b+.19)],.8,3);
+        }
+        for(let k=0;k<9;k++){
+          const flame=(r,h)=>polar(r,k*tau/9+angle+h+.09*sin(t*5+k+r*.05));
+          poly([flame(15,0),flame(63,.02),flame(93,.78),flame(62,.4),flame(32,.65)],.94);
+          poly([flame(18,0),flame(55,.15),flame(80,.56),flame(44,.43)],1.5);
+        }
+        for(let n=38;n;n--)ring(n,.77+(38-n)/35,2);
+        break;
+      case 'storm_release':
+        seed=Math.floor(t*10);
+        for(let n=0;n<5;n++){
+          const b=angle+n*PI*.4, arc=points(12,k=>polar(k*9,b+.05*k+random()*.34-.17));
+          line(arc,.85,5);line(arc,1.85,2);
+          line([arc[5],polar(61,b-.1),polar(79,b-.08)],1.55,1);
+        }
+        ring(24,1.5,3);
+        poly([[-4,-18],[13,-18],[3,-3],[12,-3],[-10,20],[-3,4],[-13,4]],1.85);
+        break;
+      case 'adamantine_chains':
+        for(const s of [-1,1])for(let h=-4;h<=4;h++){
+          const X=21*h+s*(1-g)*185+4*sin(5*t);
+          if(abs(X)>99)continue;
+          const link=path(v=>{
+            const x=X+14*cos(v*tau), y=(h%2?4:10)*sin(tau*v)+11*sin(X*.04+t*3)*(1-.8*g);
+            return [.707*(x-y),s*.707*(x+y)];
+          },28);
+          line(link,.75,6);line(link,1.65,2);
+        }
+        break;
+      case 'heal_bite':
+        for(const b of [angle,angle+PI/2])poly([-.29,.29,PI-.29,PI+.29].map(v=>polar(52,b+v)),1.3);
+        for(const s of [-1,1])for(let h=0;h<6;h++)circle(s*62*cos(h*.33-.82),74*sin(h*.33-.82),3+h%2,1.35,4);
+        break;
+      case 'vitality_release':
+        for(let h=0;h<7;h++)line(path(v=>polar(84*sin(PI*v),angle+h*tau/7+.45*sin(v*tau))),1.25,3);
+        ring(22,1.6,4);break;
+      case 'tsunami_release':
+      case 'smoke':{
+        const arms=key==='smoke'?3:5;
+        for(let h=0;h<arms;h++)for(let l=0;l<5;l++)
+          line(path(v=>polar(9+v*80,angle+h*tau/arms+v*(arms===5?2:4)+l*.057+.1*sin(t*4+v*6))),1.45-l*.21,3);
+        break;
+      }
+      case 'sand_release':
+      case 'gold_dust':
+        for(let h=0;h<490;h++){
+          const b=random()*tau,r=Math.sqrt(random())*90;
+          let [x,y]=polar(r,b+.4*t);
+          if(key==='sand_release')y=y*.47+19*sin(x*.05+t*3+y*.015)+20;
+          else [x,y]=polar(r*(.73+.27*cos(5*b)),b+angle);
+          circle(x,y,.5+random()*1.9,.42+random()*1.13,2);
+        }
+        if(key==='sand_release'){
+          for(let l=0;l<3;l++)line(path(v=>[v*166-83,l*8-36+14*sin(v*5+t*3)]),1.1,2);
+        }else ring(32,1.25);
+        break;
+      case 'magnet_release':
+        for(const s of [-1,1]){
+          line(path(v=>polar(58,s*(v*PI/2)+angle)),1,10);
+          line([polar(58,angle+s*PI/2),polar(83,angle+s*2.35)],1.5,10);
+        }
+        for(let l=0;l<3;l++)line(path(v=>polar(21+l*10,angle-2.6+5.2*v)),.85,2);
+        break;
+      case 'kurama_vision':
+        for(let l=0;l<7;l++)line(path(v=>polar(33+55*abs(sin(v*PI*3))**4,angle+v*tau+l*.11)),1.3-l*.12);
+        ring(20,1.6,4);break;
+      case 'shikotsumyaku':
+        for(let h=0;h<10;h++){
+          const b=h*PI/5+angle;
+          for(const s of [-1,1])poly([polar(12,b),polar(37,b+s*.24),polar(h%2?92:64,b)],s<0?.65:1.36);
+        }
+        ring(24,1.2,5);break;
+      case 'hydrification':
+      case 'exp_asagiri':{
+        const single=key==='hydrification';
+        for(let h=0;h<(single?1:5);h++)line(path(v=>{
+          const x=sin(v*tau)*(1-cos(v*tau))*.53,y=-cos(v*tau);
+          return single?[64*x,74*y]:polar(49+26*y,angle+h*PI*.4+x*.5);
+        }),1.4,4);
+        if(single)line(path(v=>polar(32,v*1.6+.5+angle+sin(t)*.5)),1.4,5);
+        else ring(13,1.6,3);
+        break;
+      }
+      case 'boil_release':
+        for(let h=0;h<18;h++){
+          const f=(random()+t*.53)%1;
+          circle(random()*110-55+sin(t*3+h)*9,72-f*140,4+12*f,1.6-f);
+        }
+        for(let h=0;h<3;h++)line(path(v=>[(h-1)*34+sin(v*7+t*4)*10,60-134*v]),1.1,3);
+        break;
+      case 'explosion_release':
+        for(let h=0;h<16;h++){
+          const b=angle+tau*h/16;
+          poly([polar(15,b-.5),polar(55+random()*39,b),polar(15,b+.5)],.65+random()*.65);
+        }
+        ring(28,1.4,3);break;
+      case 'scorch_release':
+        for(let h=0;h<3;h++){
+          const [x,y]=polar(48,angle+tau*h/3);
+          for(let r=26;r;r--)circle(x,y,r,1.65-r/27);
+        }
+        ring(83,1.4,3);break;
+      case 'dust_release':
+      case 'exp_amakiri':{
+        const n=key==='dust_release'?6:3;
+        for(let l=0;l<3;l++){
+          const p=points(n,h=>polar(88-l*17,angle+h*tau/n));
+          line([...p,p[0]],1.4-.3*l,3);
+          if(n===6)for(let h=0;h<n;h+=2)line([[0,0],p[h]],1.2);
+          else line([[-86,12],[0,0],[83,l*19-33]],1.5-l*.28,3);
+        }
+        break;
+      }
+      case 'swift_release':
+        for(let h=0;h<5;h++){
+          const x=56-abs(h-2)*16+13*sin(t*6-h),y=(h-2)*24;
+          poly([[-68,y+6],[x,y-8],[x+18,y],[x,y+8]],1.4-h*.13);
+        }
+        break;
+      case 'crystal_release':
+      case 'exp_shirogane':{
+        const crystal=key==='crystal_release';
+        for(let h=0;h<(crystal?5:10);h++){
+          const b=crystal?(h-2)*.49-PI/2:angle+h*PI/5,L=crystal?94-abs(h-2)*12:54+random()*40;
+          for(const s of [-1,1])poly([polar(12,b),polar(L*.74,b+s*.21),polar(L,b)],s===1?1.24:.49);
+          line([polar(12,b),polar(L,b)],1.5,1);
+        }
+        break;
+      }
+      case 'exp_hoshikawa':{
+        const p=points(7,h=>polar(83,angle+h*6*PI/7));
+        line([...p,p[0]],1.1);
+        p.forEach(([x,y],h)=>circle(x,y,5+2*sin(h+t*6),1.6,8));
+        break;
+      }
+      case 'exp_tsukishiro':
+        circle(0,-11,67,1.25,12);
+        ctx.globalCompositeOperation='destination-out';
+        ctx.beginPath();ctx.arc(27.5,-32.5,57.5,0,tau);ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+        for(let h=0;h<5;h++)line(path(v=>[(v-.5)*(125-16*h),47+h*8+3*sin(v*10+t*4)]),1.4-h*.17);
+        break;
+      case 'exp_aokawa':
+        for(let h=0;h<6;h++){
+          const f=(t*.35+h/6)%1;
+          line(path(v=>[90*f*cos(v*tau),54*f*sin(v*tau)+15]),1.65*(1-f),3);
+        }
+        break;
+      case 'exp_tsuchimori':
+      case 'exp_kurogane':
+        for(let h=0;h<7;h++){
+          const [x,y]=h?polar(53,h*PI/3+angle):[0,0];
+          const r=key==='exp_kurogane'?26:24*(.65+.35*sin(t*4+h));
+          const p=points(6,b=>[x+r*cos(b*PI/3+angle),y+r*sin(b*PI/3+angle)]);
+          if(key==='exp_tsuchimori')poly(p,.6+h*.09);
+          line([...p,p[0]],1.25);
+        }
+        break;
+      case 'exp_kisaragi':
+        for(let h=-10;h<=10;h++){
+          const y=8+56*(1-abs(h)/11)*abs(sin(h*.51+t*4));
+          line([[8*h,-y],[8*h,y]],1.3,4);
+        }
+        break;
+      case 'exp_misora':
+        for(let h=0;h<44;h++){
+          const x=3.6*h-77,y=24*sin(h*.15+t*3);
+          line([[x,y-40-14*sin(h*.4+t)],[x,y+34]],.45+.56*cos(h*.16+t)**2);
+        }
+        line(path(v=>[155*v-77,34+24*sin(v*6.45+t*3)]),1.6,3);
+        break;
+    }
+    ctx.restore();
+    seed=35;
+    for(let n=0;n<58;n++){
+      const b=random()*tau+t*.18,f=(random()+t*.39)%1,r=112+f*72;
+      line([polar(r,b),polar(r+2+flash*10,b)],(1-f)*(.52+flash),1+n%2);
+    }
+  }
+
+  if(!window.customElements.get(tag))window.customElements.define(tag,class extends HTMLElement {
+    connectedCallback(){
+      const key=this.getAttribute('data-art');
+      if(!has(key))return;
+      const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      this.textContent='';this.appendChild(canvas);
+      canvas.width=540;canvas.height=450;
+      canvas.style.cssText='display:block;width:100%;height:auto;filter:drop-shadow(0 0 4px #'+colors[key]+'8c)';
+      ctx.setTransform(1.5,0,0,1.5,270,225);
+      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start=performance.now();
+      let last=-100;
+      const frame=now=>{
+        const elapsed=max(0,now-start);
+        if(elapsed-last>=32 || elapsed>=3400){
+          last=elapsed;
+          draw(ctx,key,rgb,reduced?1.6:min(elapsed,3400)/1000);
+        }
+        if(!reduced && elapsed<3400)this.raf=requestAnimationFrame(frame);
+      };
+      frame(start);
+    }
+    disconnectedCallback(){cancelAnimationFrame(this.raf);}
+  });
+  return function(id){
+    if(typeof id!=='string'||!id.startsWith('kg_'))return '';
+    const key=id==='kg_wood_release'?'mokuton':id.slice(3);
+    if(!has(key))return '';
+    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" style="display:block;max-width:290px;width:100%;margin:8px auto 12px;border-radius:16px;background:#0a0b13;overflow:hidden"></shindai-awakening>';
+  };
+})();
+
 function awaken(id,why){
   if(hasKG(id)||!D.kgs[id])return false;
   S.kg[id]={stage:0,mastery:0};
@@ -303,7 +597,7 @@ function awaken(id,why){
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){if(usesClanMastery(id))return;
@@ -347,17 +641,16 @@ function emsOffer(donor){
   // donor: family member with a Mangekyō Sharingan
   if(!S.mk||hasKG('kg_eternal_mangekyo_sharingan'))return;
   MKU.famTag(donor);
-  var dp=donor.mku&&MKU.ab[donor.mku]?MKU.ab[donor.mku]:null;
-  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.n+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
+  var dp=MKU_SETS[donor.mku];
+  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.name+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
     {text:'Accept the transplant',fn:function(){
       if(R()<0.5){
         S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
         S.strain=0; S.blind=false;
-        var inh=(dp&&(!S.mk.u||S.mk.u.id!==dp.id))?dp.id:null;
-        if(inh)S.mk.u2=inh;
+        msInherit([],donor.mku);var inh=msDonorNames();
         if(typeof msSusSync==='function')msSusSync(true);
-        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+MKU.ab[inh].n+'.':'')+' Eye strain and blindness are gone for good.','kg');
-        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
+        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+inh+'.':'')+' Eye strain and blindness are gone for good.','kg');
+        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+inh+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
       } else {S.health=clamp(S.health-15,0,100);log('The transplant failed. Your body rejected the eyes.','bad');}
     }},
     {text:'Refuse — let them rest',fn:function(){S.happiness=clamp(S.happiness+4,0,100);log('You refused '+esc(donor.name)+"'s eyes.",'info');}}

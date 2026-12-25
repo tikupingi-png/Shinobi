@@ -292,7 +292,7 @@ function mkuRoll(why,cause){
     text:(cause?'How it happened (age '+S.age+'): '+cause+'\n\n':'')+st.d+'\n\n'+
       '👁️ Left Eye: '+abL.n+' — '+abL.d+'\n'+
       '👁️ Right Eye: '+abR.n+' — '+abR.d+'\n'+
-      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Armoured at 50, Perfect with EMS).\n')+
+      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Humanoid at 40, Armored at 50, Perfect with EMS).\n')+
       (isKoto?'\n🌀 Kotoamatsukami carries a 10-year recharge (shortened to 1 year with Hashirama cells).\n':'')+
       '\n⚠️ Heavy eye strain risks blindness above 65 strain until you attain the Eternal Mangekyō.',
     choices:[{text:'Accept your eyes'}]
@@ -378,7 +378,7 @@ function mkuMakeAction(id,ab,setId,side,mast){
   var mx=chFor(S.level,S.stats.chakra_reserve),ems=mkuEMS(),b=mkuAbBonus(ab&&ab.id);
   var cc=Math.max(1,Math.round(mx*(ab.cp||14)/100*(b.tier>0?b.ch:(mast?0.85:1))));
   var vs=ems?0:Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
-  var stages=MKU_STAGES.map(function(n){return {name:n,cc:cc,vs:vs};});
+  var stages=MKU_STAGES.map(function(){return {name:ab.id==='susanoo'?SUS_STAGE_NAMES[b.tier-1]:'Lv. '+b.tier,cc:cc,vs:vs};});
   return {
     id:id,name:ab.n,abId:ab.id,setId:setId,side:side,
     img:mkuImgFor(setId,ems),
@@ -387,8 +387,49 @@ function mkuMakeAction(id,ab,setId,side,mast){
     uq:true
   };
 }
+// One action per power. Store both donor powers even if a socket currently duplicates one.
+function msInherit(ids,setId){
+  if(!S.mk)return;
+  var pair=MKU_SETS[setId];
+  var list=pair?[pair.L,pair.R]:ids;
+  S.mk.u2s=Array.from(new Set(list.filter(function(id){return id!=='susanoo'&&MKU_AB[id];}))).slice(0,2);
+  S.mk.donorSet=pair?setId:null;
+  S.mk.u2=S.mk.u2s[0]||null;
+  msSyncRanks();
+}
+function msInherited(){
+  if(!S||!S.mk||!mkuEMS())return [];
+  var m=S.mk;
+  return Array.from(new Set([m.u2].concat(m.u2s||[]))).filter(function(id){
+    return id&&MKU_AB[id]&&id!=='susanoo'&&!(mkuHasSocket('L')&&m.L.ab===id)&&!(mkuHasSocket('R')&&m.R.ab===id);
+  }).slice(0,2);
+}
+function msDonorNames(){return msInherited().map(function(id){return MKU_AB[id].n;}).join(' & ');}
+function msSyncRanks(){
+  if(!S||!S.mk||!S.learned||!MS_TREE_BY_AB)return;
+  var m=S.mk;
+  // Old saves had only one inherited ID. Recover a partner only for an unambiguous set.
+  if(mkuEMS()&&m.u2&&!m.u2s){
+    var sets=MKU_SET_IDS.filter(function(id){var pair=MKU_SETS[id];return pair.L===m.u2||pair.R===m.u2;});
+    if(sets.length===1){m.donorSet=sets[0];var pair=MKU_SETS[m.donorSet];m.u2s=[m.u2,m.u2===pair.L?pair.R:pair.L];}
+  }
+  Object.keys(msOwnedAbilities(S)).forEach(function(id){
+    var rank=Math.max(1,msTreeTier(id,S));
+    (MS_TREE_BY_AB[id]||[]).slice(0,rank).forEach(function(node){S.learned[node.id]=1;});
+  });
+}
+function msCastVisual(act){
+  if(HEADLESS||!EYEFX.on())return;
+  var action=(mkuEyes()||[]).find(function(item){return item.id===act;});
+  if(!action)return;
+  if(action.abId==='susanoo')return showSusStage(msTreeTier('susanoo'));
+  var eye=action.setId+(mkuEMS()?'+ems':'');
+  return EYEFX.play(eye,{eyePair:action.side==='I'?null:msEyePair(eye),title:action.name,jutsu:EYEFX.JUTSU[action.abId]||''});
+}
+
 function mkuEyes(){
   if(!mkuHas()||S.blind)return null;
+  msSyncRanks();
   var mast=mkuMastered(),out=[],seen={};
   if(mkuHasSocket('L')){
     var sl=S.mk.L,abL=MKU_AB[sl.ab];
@@ -396,17 +437,17 @@ function mkuEyes(){
   }
   if(mkuHasSocket('R')){
     var sr=S.mk.R,abR=MKU_AB[sr.ab];
-    if(abR){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
+    if(abR&&!seen[abR.id]){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
   }
   if(mkuDualMS()){
     var sus=MKU_AB.susanoo;
     out.push(mkuMakeAction('eye:sus',sus,mkuActiveSet()||'itachi','both',mast));
     seen.susanoo=1;
   }
-  if(S.mk.u2&&MKU_AB[S.mk.u2]&&!seen[S.mk.u2]){
-    var inh=MKU_AB[S.mk.u2];
-    out.push(mkuMakeAction('eye:i',inh,inh.set&&MKU_SETS[inh.set]?inh.set:(mkuActiveSet()||'itachi'),'I',false));
-  }
+  msInherited().forEach(function(id,i){
+    var ab=MKU_AB[id];
+    out.push(mkuMakeAction(i?'eye:i2':'eye:i',ab,S.mk.donorSet||ab.set||mkuActiveSet(),'I',false));
+  });
   return out.length?out:null;
 }
 function mkuUseSocket(c,f,o,act){
@@ -414,7 +455,7 @@ function mkuUseSocket(c,f,o,act){
   if(act==='eye:L'||act==='eye:u'){side='L';ab=S.mk&&S.mk.L?MKU_AB[S.mk.L.ab]:(S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null);}
   else if(act==='eye:R'){side='R';ab=S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null;}
   else if(act==='eye:sus'){side='both';ab=mkuDualMS()?MKU_AB.susanoo:null;}
-  else if(act==='eye:i'){side='I';ab=S.mk&&S.mk.u2?MKU_AB[S.mk.u2]:null;}
+  else if(act==='eye:i'||act==='eye:i2'){side='I';ab=MKU_AB[msInherited()[act==='eye:i'?0:1]];}
   else if(act==='eye:k'){side='R';ab=MKU_AB.kagutsuchi;}
   if(!ab)return;
   var b=mkuAbBonus(ab.id),mast=b.tier>=2||mkuMastered(ab.id),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
@@ -469,7 +510,7 @@ function mkuFamTag(f){
 }
 function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   if(!ab)return '';
-  var kotoNote='';
+  var bonus=msTreeBonus(ab.id),kotoNote='';
   if(ab.koto){
     var left=mkuKotoLeft(sideTag);
     kotoNote='<div class="muted">🌀 '+(left>0?'Recharging: '+left+' yr'+(left===1?'':'s')+' left (CD '+mkuKotoCD()+'y'+(mkuHasCells()?' · Hashirama cells':'')+')':'Ready · CD '+mkuKotoCD()+'y'+(mkuHasCells()?' (Hashirama cells)':' (1y with Hashirama cells)'))+'</div>';
@@ -477,10 +518,10 @@ function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   return '<div class="ms-tech-card">'+
     mkuEyeIconHTML(setId,'ms-eye-tech',ems,ab.n)+
     '<div class="ms-tech-body">'+
-      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+'</span></div>'+
+      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+' · Lv. '+bonus.tier+'</span></div>'+
       '<div class="muted">'+esc(ab.d)+'</div>'+
       '<div class="muted">📖 Story: '+esc(ab.story)+'</div>'+
-      '<div class="muted">⚠️ Cost: '+ab.cp+'% chakra'+(ab.hp?' · '+ab.hp+'% HP':'')+' · +'+(ems?0:ab.vs)+' strain · cd '+ab.cd+'t</div>'+
+      '<div class="muted">⚠️ Cost: '+Math.round(ab.cp*bonus.ch*10)/10+'% chakra'+(ab.hp&&!ems?' · '+ab.hp*(bonus.tier>=2?.7:1)+'% HP':'')+' · +'+(ems?0:Math.round(ab.vs*bonus.strain))+' strain · cd '+Math.max(1,ab.cd-bonus.cdSub)+'t</div>'+
       kotoNote+
     '</div></div>';
 }
@@ -501,7 +542,7 @@ function mkuEyeHTML(){
   else h+='<div class="muted" style="font-size:12px">Right Eye socket: no Mangekyō eye</div>';
   if(dual)h+=mkuTechCardHTML('Dual-MS','both',sid,MKU_AB.susanoo,ems);
   else h+='<div class="muted" style="font-size:12px">🛡️ Susanoo locked — requires Mangekyō eyes in both sockets.</div>';
-  if(S.mk.u2&&MKU_AB[S.mk.u2])h+=mkuTechCardHTML('Inherited EMS','I',MKU_AB[S.mk.u2].set||sid,MKU_AB[S.mk.u2],ems);
+  msInherited().forEach(function(id){h+=mkuTechCardHTML('Inherited EMS','I',S.mk.donorSet||MKU_AB[id].set||sid,MKU_AB[id],ems);});
   h+='</div>';
   h+=(typeof msSusLine==='function'?msSusLine():'')+'</div>';
   return h;

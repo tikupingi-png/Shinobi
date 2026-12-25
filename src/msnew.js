@@ -39,7 +39,7 @@ var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);t
 try{combatAPI.doAction=doAction;combatAPI.enemyFighter=enemyFighter;}catch(e){}
 
 /* ==== in life ==== */
-function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||S.mk.u2===ab));}
+function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||msInherited().indexOf(ab)>=0));}
 function strain(n){if(!S)return;if(mkuEMS()){S.health=clamp((S.health||80)-Math.ceil(n/4),1,100);return;}S.strain=Math.min(100,(S.strain||0)+n);
   if(S.strain>=100&&!S.blind){S.blind=true;log('🌑 You looked once too often. It’s dark now, and it stays dark.','bad');}}
 function took(n){strain(38);S.health=clamp((S.health||80)-14,1,100);S.happiness=clamp((S.happiness||50)+6,0,100);log('🩸 Father’s Shield: the blow was meant for '+n+'. You were standing there first. '+n+' lives.','kg');if(window.ENGINE)try{ENGINE.run(['keep:shielded']);}catch(_){}}

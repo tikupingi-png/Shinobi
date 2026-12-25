@@ -1591,11 +1591,64 @@
     const groups=new Map();
     for(const d of list){
       if(d.category!=='character_arc'||!d.arcId)continue;
-      if(d.consequence&&!q.active[d.id]&&!q.resolved[d.id]&&!questEligibility(d,S).ok)continue;
+      if(d.consequence)continue;
       if(!groups.has(d.arcId))groups.set(d.arcId,[]);
       groups.get(d.arcId).push(d);
     }
     const cards=[];
+    // Keep follow-ups with their character even before their world event occurs.
+    const follow=new Map(), represented=new Set();
+    for(const d of list)if(d.consequence){
+      const actor=chapterActor(d);
+      if(!follow.has(actor))follow.set(actor,[]);
+      follow.get(actor).push(d);
+    }
+    function followState(actor){
+      const rows=follow.get(actor)||[];
+      return rows.some(d=>q.active[d.id])?'Continue':rows.some(d=>questEligibility(d,S).ok)?'Ready':'';
+    }
+    function followHTML(actor){
+      const rows=follow.get(actor)||[];
+      if(!rows.length)return '';
+      let h='<h3>Aftermath stories</h3><div class="muted">These chapters depend on events and choices in this life.</div>';
+      for(const d of rows){
+        const record=q.resolved[d.id],e=questEligibility(d,S);
+        if(record)h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.summary||record.outcome||record.status)+'</details>';
+        else if(q.active[d.id]||e.ok)h+=cardHTML(d,q.active[d.id]?'active':'ready',e);
+        else h+='<div class="card muted">🔒 <b>'+esc(d.title)+'</b><br>'+esc(e.reason||'Requires a different outcome in this life.')+'</div>';
+      }
+      return h;
+    }
+    const names={
+      naruto_lanterns:['char_naruto_uzumaki','Naruto Uzumaki'],
+      gaara_steps:['char_gaara_kazekage','Gaara'],
+      haku_needle:['char_haku_yuki','Haku & Zabuza'],
+      madara_falcon:['char_madara_uchiha','Madara Uchiha'],
+      jiraiya_book:['char_jiraiya','Jiraiya']
+    };
+    const back='<button class="q-btn" data-arc="">‹ All characters</button>';
+    const state=ENGINE.state();
+    for(const en of ENGINE.list('story')){
+      const data=en.data,key='engine-'+en.id,chapters=data.chapters;
+      const [id,name]=names[en.id]||[en.id,data.title];
+      represented.add(id);
+      const step=state.t[en.id]?.st||0,done=chapters.filter(d=>state.d['story|'+en.id+'|'+d.id]!=null).length;
+      const current=chapters[step],k=current&&'story|'+en.id+'|'+current.id;
+      const active=k&&state.cur?.k===k,ready=k&&!state.cur&&state.off?.k===k&&state.off.y===curYear()&&!state.off.x;
+      const reason=k&&!active?ENGINE.why(ENGINE.find(k)):'';
+      const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
+      const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
+      if(Q_UI.character===key){
+        let h=back+characterBar(bar)+'<h3>'+esc(data.title)+'</h3>';
+        chapters.forEach((d,i)=>{
+          const played=state.d['story|'+en.id+'|'+d.id];
+          const label=played!=null?'Completed · Year '+played:i<step?'Missed':i>step?'Complete the preceding chapter':active||ready&&!reason?'<button class="q-btn" data-story="'+esc(k)+'">'+(active?'Continue':'Play')+'</button>':esc(reason||'This chapter can appear as you age up.');
+          h+='<div class="card"><b>'+esc(d.t)+'</b><div class="muted">'+(d.yr?'Years '+d.yr.join('–')+' · ':'')+label+'</div></div>';
+        });
+        return h+followHTML(id);
+      }
+      cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
+    }
     for(const [key,arc] of groups){
       const extra=arc.filter(d=>d.friction);
       for(const d of extra)arc.splice(arc.indexOf(d),1);
@@ -1609,7 +1662,8 @@
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
       const open=active&&!activeLock?'Continue':done===arc.length?'Complete':talk?'Ready':e.ok?'Ready':'',closed=open||active?null:off?[F().peek(key,S).rival?'Rivals':'Broken off',F().reason(key,S)]:storyClosed(next,S);
-      const info=open||(closed?closed[0]:'Locked');
+      represented.add(profile);
+      const info=open||followState(profile)||(closed?closed[0]:'Locked');
       const art=profile?portraitMarkup(profile):'<span>📜</span>';
       const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
       if(Q_UI.character===key){
@@ -1645,9 +1699,17 @@
           else if(chapterMissed(d,S))h+='<div class="card muted">'+esc(d.title)+'<br>This page is missing from your life. The story goes on without it.</div>';
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
-        return h;
+        return h+followHTML(profile);
       }
       cards.push([active&&!activeLock?0:e.ok||talk?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
+    }
+    for(const [id,rows] of follow){
+      if(represented.has(id))continue;
+      const key='after-'+id,name=rows[0].storyName||id,done=rows.filter(d=>q.resolved[d.id]?.status==='completed').length;
+      const info=followState(id)||(done===rows.length?'Complete':'Locked');
+      const bar={id,name,done,total:rows.length,info,art:portraitMarkup(id),after:true};
+      if(Q_UI.character===key)return back+characterBar(bar)+followHTML(id);
+      cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
@@ -1733,6 +1795,12 @@
 
     const row=$('mbox').querySelector&&$('mbox').querySelector('.qs-row');
     if(row){row.scrollLeft=Q_UI.sx||0;row.onscroll=()=>{Q_UI.sx=row.scrollLeft;};}
+    $('mbox').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
+      const k=b.getAttribute('data-story'),offer=ENGINE.offer();
+      if(!offer||offer.k!==k){renderJournal();return;}
+      modalOn=false;$('modal').classList.remove('on');
+      if(!ENGINE.open())renderJournal();
+    });
     $('mbox').querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{Q_UI.character=b.getAttribute('data-arc');renderJournal();$('mbox').scrollTop=0;});
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
       b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournalTab(); };

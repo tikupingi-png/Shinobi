@@ -182,7 +182,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     // Shared Dual-MS Susanoo — colossal damage + massive armor shield
     var susMult=(pl&&typeof hasKG==='function'&&hasKG('kg_eternal_mangekyo_sharingan'))?1.2:1;
     hit(susMult,'ninjutsu',false);
-    var shBase=b.emsPeak?0.55:b.sig?0.42:0.30;
+    var shBase=b.emsPeak?0.55:b.sig?0.42:b.tier===3?0.36:b.tier===1?0.24:0.30;
     var bs=Math.round(f.maxhp*(shBase+(stg||0)*0.04));
     var sTurns=b.emsPeak?4:3;
     f.shield=(f.shield||0)+bs;f.shT=Math.max(f.shT||0,sTurns);f.guard=Math.max(f.guard>1?0.6:f.guard,0.5);

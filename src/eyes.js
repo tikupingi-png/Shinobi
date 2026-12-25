@@ -391,19 +391,17 @@ function eyAwakenEMS(d){
   S.kg[MS_EMS_ID]={stage:0,mastery:0};
   S.strain=0;S.blind=false;
   if(S.mk&&S.mk.borrowed)S.mk.borrowed.own=true;
-  var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
   var cand=[];
   if(d&&d.mkSet&&typeof MKU_SETS!=='undefined'&&MKU_SETS[d.mkSet]){
     var st=MKU_SETS[d.mkSet];cand=[st.L,st.R];
   }else if(d&&d.cid&&typeof MKU_OWNERS!=='undefined'&&MKU_OWNERS[d.cid]){
     cand=MKU_OWNERS[d.cid].slice();
   }
-  var pick=cand.filter(function(i){return i&&i!=='susanoo'&&typeof MKU_AB!=='undefined'&&MKU_AB[i]&&owned.indexOf(i)<0;});
-  if(pick.length&&S.mk)S.mk.u2=pick[0];
+  msInherit(cand,d&&(d.mkSet||MKU_OWNER_SET[d.cid]));
   var sk=eySock();if(!sk.L)sk.L='kg_sharingan';if(!sk.R)sk.R='kg_sharingan';
   var got=typeof msSusSync==='function'?msSusSync(true):[];
   var why=(d&&d.fromVault?'as Clan Head, you transplanted the preserved kin Mangekyō of '+d.n+' from the clan vault':'you transplanted the kin Mangekyō of '+(d&&d.n||'your kinsman'));
-  var inh=S.mk&&S.mk.u2&&typeof MKU_AB!=='undefined'&&MKU_AB[S.mk.u2]?MKU_AB[S.mk.u2].n:null;
+  var inh=msDonorNames();
   log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(inh?' You inherit '+inh+'.':''),'kg');
   if(typeof tlAdd==='function')tlAdd('♾️ Awakened Eternal Mangekyō Sharingan ('+(d&&d.n||'kin eyes')+').','kg');
   queueModal({

@@ -55,7 +55,7 @@ function newFighter(o){
 function playerFighter(){
   var ids=Object.keys(S.kg), b=kgBonus(ids,{}); if(hasKG('kg_mangekyo_sharingan'))b.atk=(b.atk||0)+0.08; if(hasKG('kg_eternal_mangekyo_sharingan'))b.atk=(b.atk||0)+0.07;
   var seen={},moves=[],hpMult=1;
-  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
+  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n||n.msAb)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}

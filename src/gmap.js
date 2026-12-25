@@ -197,7 +197,7 @@ function gwCanRaid(id){if(!S||!S.alive)return 'Not alive';if(!gwWS())return 'Cla
   if(o==='uzumaki'&&S.clan==='clan_uzumaki'&&!(typeof uzFallen==='function'&&uzFallen()))return 'Uzumaki never fight Uzumaki while Uzushio stands';
   if(g.ap<=0)return 'No map actions left this year';return '';}
 function gwRank(o){var c=gwClan(o);return {apex:'S',kage:'A',elite:'B',normal:'C'}[c.tr]||'C';}
-function gwFlip(id,to,why){var g=gwEnsure(),from=gwOwner(id);g.own[id]=to;GWV.dirty=2;GWV.flash=id;GWV.flashT=Date.now();return from;}
+function gwFlip(id,to,why){var g=gwEnsure(),from=gwOwner(id);g.own[id]=to;if(g.vo)delete g.vo[id];GWV.recolor=true;GWV.dirty=2;GWV.flash=id;GWV.flashT=Date.now();return from;}
 function gwRaid(id){var why=gwCanRaid(id);if(why){toast(why);return false;}var g=gwEnsure(),t=GW.byId[id],o=gwOwner(id),c=gwClan(o),me=gwMine();g.ap--;
   if(o==='ruin'){gwFlip(id,me);gwLog('🏴 You claimed '+t.n+' from the ruins of Uzushio for the '+gwClan(me).n+'.','good');gwSheet();return true;}
   var lvAdj=(g.sc[id]===curYear()?-2:0)+(Object.keys(g.spy).some(function(s){return gwOwner(s)===o&&g.spy[s]>=curYear()-4;})?-2:0),rk=gwRank(o),opt={minAge:16,allowKage:false,lvAdj:lvAdj};if(c.id)opt.clan=c.id;else if(gwClanV(o))opt.village=gwClanV(o);
@@ -231,7 +231,16 @@ function gwFront(){var g=gwBuild(),f={};g.tiles.forEach(function(t){var o=gwOwne
 /* ----- canvas renderer ----- */
 var GWV={s:1,ox:0,oy:0,fit:1,sel:null,dirty:2,open:false,raf:0,P:{},geo:null};
 function gwMix(a,b,t){var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16),r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t),g=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1);}
-function gwTileCol(id){var t=GW.byId[id],o=gwDisp(id),c=gwClan(o),ws=gwWS();return gwMix(gwMix(GW_NAT[t.nat].c,c.c,ws?0.36:(o==='v_'+gwClanV(t.dc)||/^n_/.test(o)?0.22:0.55)),'#d8c7a0',0.16);}
+// Political territory is derived from control. Keep t.nat for travel, encounters and terrain.
+function gwDomain(owner){
+  if(/^v_/.test(owner))return Object.keys(GW_NAT).find(function(n){return GW_NAT[n].v===owner.slice(2);})||owner;
+  return gwClan(owner).nat||owner;
+}
+function gwTileCol(id){
+  var owner=gwDisp(id),color=gwClan(owner).c;
+  if(/^#[0-9a-f]{3}$/i.test(color))color=color.replace(/[0-9a-f]/gi,function(v){return v+v;});
+  return gwMix(color,'#d8c7a0',0.16);
+}
 function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},list=[];
   function noisy(a,b){var out=[a];(function rec(p,q,d){var dx=q[0]-p[0],dy=q[1]-p[1],l=Math.sqrt(dx*dx+dy*dy);if(l<3.5||d>4){out.push(q);return;}var o=(r()-0.5)*0.42*l,m=[(p[0]+q[0])/2-dy/l*o,(p[1]+q[1])/2+dx/l*o];rec(p,m,d+1);rec(m,q,d+1);})(a,b,0);return out;}
   g.tiles.forEach(function(t){var pts=[];for(var k=0;k<t.v.length;k++){var j=t.e[k],A=t.v[k],B=t.v[(k+1)%t.v.length],seg;
@@ -241,21 +250,21 @@ function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},l
   GWV.geo={E:list};gwRecolor();return GWV.geo;}
 function gwPath(polys){var p=new Path2D();polys.forEach(function(P){p.moveTo(P[0][0],P[0][1]);for(var i=1;i<P.length;i++)p.lineTo(P[i][0],P[i][1]);p.closePath();});return p;}
 function gwLines(es){var p=new Path2D();es.forEach(function(e){p.moveTo(e.pts[0][0],e.pts[0][1]);for(var i=1;i<e.pts.length;i++)p.lineTo(e.pts[i][0],e.pts[i][1]);});return p;}
-function gwRecolor(){var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwDisp(t.id);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
+function gwRecolor(){GWV.recolor=false;var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwDisp(t.id);t.domain=gwDomain(t.own);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
   geo.fills=Object.keys(groups).map(function(c){return [c,gwPath(groups[c])];});geo.land=gwPath(g.tiles.map(function(t){return t.poly;}));
-  var me=gwMe(),coast=[],nat=[],clan=[],tile=[],mine=[];geo.E.forEach(function(e){if(e.b>=g.nLand){coast.push(e);if(g.tiles[e.a].own===me)mine.push(e);return;}var A=g.tiles[e.a],B=g.tiles[e.b];if((A.own===me)!==(B.own===me))mine.push(e);if(A.nat!==B.nat)nat.push(e);else if(A.own!==B.own)clan.push(e);else tile.push(e);});
+  var me=gwMe(),coast=[],nat=[],clan=[],tile=[],mine=[];geo.E.forEach(function(e){if(e.b>=g.nLand){coast.push(e);if(g.tiles[e.a].own===me)mine.push(e);return;}var A=g.tiles[e.a],B=g.tiles[e.b];if((A.own===me)!==(B.own===me))mine.push(e);if(A.own===B.own)tile.push(e);else if(A.domain!==B.domain)nat.push(e);else clan.push(e);});
   geo.coast=gwLines(coast);geo.nat=gwLines(nat);geo.clan=gwLines(clan);geo.tile=gwLines(tile);geo.mine=gwLines(mine);
-  // clan/village blocs (connected same-owner tiles inside one nation) for the zoomed-out crests
-  var seen={},blocs=[],ws=gwWS(),vn=S&&S.gw&&S.gw.vn||{};g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.nat===t.nat&&u.own===t.own){seen[n]=1;st.push(u);}});}
+  // clan/village blocs (connected tiles under one owner) for the zoomed-out crests
+  var seen={},blocs=[],ws=gwWS(),vn=S&&S.gw&&S.gw.vn||{};g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.own===t.own){seen[n]=1;st.push(u);}});}
     if(!ws&&/^n_/.test(t.own))return;
     var mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});
     var cap=ws?null:comp.filter(function(q){return q.lm&&q.lm.cap;})[0],isCustom=!ws&&/^v_/.test(t.own)&&!!vn[t.own.slice(2)];
-    if(!ws&&!cap&&!isCustom&&comp.length<8)return;if(cap)best=cap;blocs.push({own:t.own,nat:t.nat,n:cap?Math.max(comp.length,30):comp.length,x:best.cx,y:best.cy,cap:!!cap,custom:isCustom});});
+    if(!ws&&!cap&&!isCustom&&comp.length<8)return;if(cap)best=cap;blocs.push({own:t.own,nat:t.domain,n:cap?Math.max(comp.length,30):comp.length,x:best.cx,y:best.cy,cap:!!cap,custom:isCustom});});
   geo.blocs=blocs.sort(function(a,b){return b.n-a.n;});
   // nation label positions: centroid of each nation's largest connected component (keeps multi-island nations like Snow/Frost on land)
-  var nSeen={},nBest={},nTot={};g.tiles.forEach(function(t){nTot[t.nat]=(nTot[t.nat]||0)+1;if(nSeen[t.id])return;var st=[t],comp=[];nSeen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!nSeen[n]&&u.nat===t.nat){nSeen[n]=1;st.push(u);}});}
-    if(!nBest[t.nat]||comp.length>nBest[t.nat].length)nBest[t.nat]=comp;});
-  geo.natL=Object.keys(nBest).map(function(n){var comp=nBest[n],mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var nr=gwNearest(mx,my,true);if(!nr||nr.nat!==n){var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});mx=best.cx;my=best.cy;}return {n:n,x:mx,y:my,c:nTot[n]};});
+  var nSeen={},nBest={},nTot={};g.tiles.forEach(function(t){nTot[t.domain]=(nTot[t.domain]||0)+1;if(nSeen[t.id])return;var st=[t],comp=[];nSeen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!nSeen[n]&&u.domain===t.domain){nSeen[n]=1;st.push(u);}});}
+    if(!nBest[t.domain]||comp.length>nBest[t.domain].length)nBest[t.domain]=comp;});
+  geo.natL=Object.keys(nBest).filter(function(n){return !!GW_NAT[n];}).map(function(n){var comp=nBest[n],mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var nr=gwNearest(mx,my,true);if(!nr||nr.domain!==n){var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});mx=best.cx;my=best.cy;}return {n:n,x:mx,y:my,c:nTot[n]};});
   geo.front=gwFront();GWV.dirty=2;}
 var GW_EMB={};
 function gwEmblem(ctx,x,y,r,k){var c=gwClan(k);ctx.save();ctx.translate(x,y);
@@ -330,7 +339,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
   if(AN)gwSyncQuestPins(SX,SY,W,H);
   return anim;}
 /* cached static layer (ocean, land, borders, crests, labels) with a margin; pans blit it, pinches scale it, idle re-renders it */
-function gwFrame(now){var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
+function gwFrame(now){if(GWV.recolor&&GWV.geo)gwRecolor();var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
   var k=c?s/c.s:1,off=c&&(Math.abs(ox-c.ox)>M*0.95||Math.abs(oy-c.oy)>M*0.95),need=!c||GWV.dirty===2||c.dpr!==dpr||c.W!==W||c.H!==H||off||k<0.55||k>1.8||(idle&&Math.abs(k-1)>0.002);
   if(need){if(!c||c.W!==W||c.H!==H||c.dpr!==dpr){var cc=document.createElement('canvas');cc.width=Math.round((W+2*M)*dpr);cc.height=Math.round((H+2*M)*dpr);c=GWV.cache={cv:cc,ctx:cc.getContext('2d'),W:W,H:H,dpr:dpr,M:M};}
     c.s=s;c.ox=ox;c.oy=oy;M=c.M;gwPaint(c.ctx,dpr,W+2*M,H+2*M,s,ox+M,oy+M,now,'static');k=1;}

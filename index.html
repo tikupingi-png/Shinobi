@@ -2524,6 +2524,300 @@ function rollDestinyFor(blood,eligible){
 /* ---------- KG helpers ---------- */
 function hasKG(id){return !!S.kg[id];}
 function kgStage(id){return S.kg[id]?S.kg[id].stage:-1;}
+// Procedural versions of the awakening previews. No media downloads or game RNG.
+var kgAwakenHTML = (function () {
+  'use strict';
+  const colors = {
+    ice_release:'5ad5ff', mokuton:'62e289', lava_release:'ff5e19', storm_release:'a772ff',
+    adamantine_chains:'ff7836', heal_bite:'49ffa6', tsunami_release:'50baff', vitality_release:'a7ff54',
+    sand_release:'ecaa65', gold_dust:'ffcf38', magnet_release:'ff496a', smoke:'adb4cd',
+    kurama_vision:'fb559b', shikotsumyaku:'ffdebc', hydrification:'24eaff', boil_release:'afffea',
+    explosion_release:'ff5525', dust_release:'ffdfdf', swift_release:'8cfcff', scorch_release:'ff9c22',
+    crystal_release:'ef50e0', exp_shirogane:'adfbff', exp_hoshikawa:'b499ff', exp_amakiri:'97cfef',
+    exp_asagiri:'5afdc6', exp_tsukishiro:'ffe9ac', exp_aokawa:'37bbff', exp_tsuchimori:'c88966',
+    exp_kisaragi:'e385ff', exp_kurogane:'ff7240', exp_misora:'46ffbf'
+  };
+  const tag = 'shindai-awakening';
+  if (typeof window==='undefined' || !window.customElements) return function(){return '';};
+  const {sin,cos,abs,min,max,PI} = Math, tau=2*PI;
+  const polar = (r,a)=>[r*cos(a),r*sin(a)];
+  const clamp = x=>max(0,min(1,x));
+  const points = (n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const path = (f,n=60)=>points(n+1,i=>f(i/n));
+  const has = key=>Object.prototype.hasOwnProperty.call(colors,key);
+
+  function draw(ctx,key,rgb,t) {
+    const u=min(t/1.1,1), g=min(1,u*1.6), angle=(1-u)**2*4+t*.16;
+    const flash=Math.exp(-(((t-.64)/.2)**2));
+    let seed=45;
+    function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+    function tint(k){return 'rgb('+rgb.map(c=>min(255,Math.round(c*k+max(0,k-1)*180))).join(',')+')';}
+    function trace(list) {
+      ctx.beginPath();ctx.moveTo(...list[0]);
+      for(let i=1;i<list.length;i++) ctx.lineTo(...list[i]);
+    }
+    function line(list,k=1,w=2){trace(list);ctx.lineWidth=w;ctx.strokeStyle=tint(k);ctx.stroke();}
+    function poly(list,k){trace(list);ctx.fillStyle=tint(k);ctx.fill();}
+    function circle(x,y,r,k,w=2) {
+      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.strokeStyle=tint(k);ctx.lineWidth=w;ctx.stroke();
+    }
+    function ring(r,k,w=1){circle(0,0,r,k,w);}
+    ctx.clearRect(-180,-150,360,300);
+    ctx.lineJoin='round';
+    ring(107,.54);ring(102,.28);
+    if(u<1)ring(76+70*u,1-u);
+    for(let n=0;n<48;n++){
+      const b=n*PI/24+angle;
+      line([polar(103,b),polar(n%6===0?111:106,b)],1.2,1);
+    }
+    ctx.save();
+    if(key!=='adamantine_chains' && key!=='mokuton')ctx.scale(g,g);
+    switch(key){
+      case 'ice_release':
+        for(let n=0;n<6;n++){
+          const b=n*PI/3-angle;
+          const ice=(x,y)=>polar(Math.hypot(x,y),b+Math.atan2(y,x));
+          for(const s of [-1,1]){
+            poly([[0,0],ice(39,14*s),ice(94,0)],s===1?1.16:.43);
+            for(const x of [36,56])line([ice(x,0),ice(x+16,20*s)],1.5,3);
+          }
+          line([[0,0],ice(94,0)],1.7);
+        }
+        ring(20,1.7,3);break;
+      case 'mokuton':{
+        function branch(x,y,b,l,n,start){
+          const [dx,dy]=polar(l*clamp((t-start)*6),b);
+          line([[x,y],[x+dx,y+dy]],1.3-n*.13,1+Math.floor(n*n/3));
+          if(n){
+            for(const s of [-1,1])branch(x+dx,y+dy,b+s*(.32+.53*random()),l*.74,n-1,start+.12);
+          }else{
+            const a=b+.14*sin(t*4+x), len=15*clamp((t-.61)*4);
+            const leaf=(k,h)=>[x+len*k*cos(a+h),y+len*k*sin(a+h)];
+            for(const s of [-1,1])poly([[x,y],leaf(.55,.53*s),leaf(1,0)],s===1?1.35:.76);
+          }
+        }
+        branch(0,54,-PI/2,43,5,0);
+        for(const s of [-1,1])for(let k=0;k<3;k++)line([[0,38],[s*(9+k*4),56],[s*(42-k*14)*g,67+k*10]],1,3);
+        break;
+      }
+      case 'lava_release':
+        for(let n=0;n<17;n++){
+          const b=n*tau/17+angle*.22;
+          line([polar(24,b),polar(65+random()*34,b+.19)],.8,3);
+        }
+        for(let k=0;k<9;k++){
+          const flame=(r,h)=>polar(r,k*tau/9+angle+h+.09*sin(t*5+k+r*.05));
+          poly([flame(15,0),flame(63,.02),flame(93,.78),flame(62,.4),flame(32,.65)],.94);
+          poly([flame(18,0),flame(55,.15),flame(80,.56),flame(44,.43)],1.5);
+        }
+        for(let n=38;n;n--)ring(n,.77+(38-n)/35,2);
+        break;
+      case 'storm_release':
+        seed=Math.floor(t*10);
+        for(let n=0;n<5;n++){
+          const b=angle+n*PI*.4, arc=points(12,k=>polar(k*9,b+.05*k+random()*.34-.17));
+          line(arc,.85,5);line(arc,1.85,2);
+          line([arc[5],polar(61,b-.1),polar(79,b-.08)],1.55,1);
+        }
+        ring(24,1.5,3);
+        poly([[-4,-18],[13,-18],[3,-3],[12,-3],[-10,20],[-3,4],[-13,4]],1.85);
+        break;
+      case 'adamantine_chains':
+        for(const s of [-1,1])for(let h=-4;h<=4;h++){
+          const X=21*h+s*(1-g)*185+4*sin(5*t);
+          if(abs(X)>99)continue;
+          const link=path(v=>{
+            const x=X+14*cos(v*tau), y=(h%2?4:10)*sin(tau*v)+11*sin(X*.04+t*3)*(1-.8*g);
+            return [.707*(x-y),s*.707*(x+y)];
+          },28);
+          line(link,.75,6);line(link,1.65,2);
+        }
+        break;
+      case 'heal_bite':
+        for(const b of [angle,angle+PI/2])poly([-.29,.29,PI-.29,PI+.29].map(v=>polar(52,b+v)),1.3);
+        for(const s of [-1,1])for(let h=0;h<6;h++)circle(s*62*cos(h*.33-.82),74*sin(h*.33-.82),3+h%2,1.35,4);
+        break;
+      case 'vitality_release':
+        for(let h=0;h<7;h++)line(path(v=>polar(84*sin(PI*v),angle+h*tau/7+.45*sin(v*tau))),1.25,3);
+        ring(22,1.6,4);break;
+      case 'tsunami_release':
+      case 'smoke':{
+        const arms=key==='smoke'?3:5;
+        for(let h=0;h<arms;h++)for(let l=0;l<5;l++)
+          line(path(v=>polar(9+v*80,angle+h*tau/arms+v*(arms===5?2:4)+l*.057+.1*sin(t*4+v*6))),1.45-l*.21,3);
+        break;
+      }
+      case 'sand_release':
+      case 'gold_dust':
+        for(let h=0;h<490;h++){
+          const b=random()*tau,r=Math.sqrt(random())*90;
+          let [x,y]=polar(r,b+.4*t);
+          if(key==='sand_release')y=y*.47+19*sin(x*.05+t*3+y*.015)+20;
+          else [x,y]=polar(r*(.73+.27*cos(5*b)),b+angle);
+          circle(x,y,.5+random()*1.9,.42+random()*1.13,2);
+        }
+        if(key==='sand_release'){
+          for(let l=0;l<3;l++)line(path(v=>[v*166-83,l*8-36+14*sin(v*5+t*3)]),1.1,2);
+        }else ring(32,1.25);
+        break;
+      case 'magnet_release':
+        for(const s of [-1,1]){
+          line(path(v=>polar(58,s*(v*PI/2)+angle)),1,10);
+          line([polar(58,angle+s*PI/2),polar(83,angle+s*2.35)],1.5,10);
+        }
+        for(let l=0;l<3;l++)line(path(v=>polar(21+l*10,angle-2.6+5.2*v)),.85,2);
+        break;
+      case 'kurama_vision':
+        for(let l=0;l<7;l++)line(path(v=>polar(33+55*abs(sin(v*PI*3))**4,angle+v*tau+l*.11)),1.3-l*.12);
+        ring(20,1.6,4);break;
+      case 'shikotsumyaku':
+        for(let h=0;h<10;h++){
+          const b=h*PI/5+angle;
+          for(const s of [-1,1])poly([polar(12,b),polar(37,b+s*.24),polar(h%2?92:64,b)],s<0?.65:1.36);
+        }
+        ring(24,1.2,5);break;
+      case 'hydrification':
+      case 'exp_asagiri':{
+        const single=key==='hydrification';
+        for(let h=0;h<(single?1:5);h++)line(path(v=>{
+          const x=sin(v*tau)*(1-cos(v*tau))*.53,y=-cos(v*tau);
+          return single?[64*x,74*y]:polar(49+26*y,angle+h*PI*.4+x*.5);
+        }),1.4,4);
+        if(single)line(path(v=>polar(32,v*1.6+.5+angle+sin(t)*.5)),1.4,5);
+        else ring(13,1.6,3);
+        break;
+      }
+      case 'boil_release':
+        for(let h=0;h<18;h++){
+          const f=(random()+t*.53)%1;
+          circle(random()*110-55+sin(t*3+h)*9,72-f*140,4+12*f,1.6-f);
+        }
+        for(let h=0;h<3;h++)line(path(v=>[(h-1)*34+sin(v*7+t*4)*10,60-134*v]),1.1,3);
+        break;
+      case 'explosion_release':
+        for(let h=0;h<16;h++){
+          const b=angle+tau*h/16;
+          poly([polar(15,b-.5),polar(55+random()*39,b),polar(15,b+.5)],.65+random()*.65);
+        }
+        ring(28,1.4,3);break;
+      case 'scorch_release':
+        for(let h=0;h<3;h++){
+          const [x,y]=polar(48,angle+tau*h/3);
+          for(let r=26;r;r--)circle(x,y,r,1.65-r/27);
+        }
+        ring(83,1.4,3);break;
+      case 'dust_release':
+      case 'exp_amakiri':{
+        const n=key==='dust_release'?6:3;
+        for(let l=0;l<3;l++){
+          const p=points(n,h=>polar(88-l*17,angle+h*tau/n));
+          line([...p,p[0]],1.4-.3*l,3);
+          if(n===6)for(let h=0;h<n;h+=2)line([[0,0],p[h]],1.2);
+          else line([[-86,12],[0,0],[83,l*19-33]],1.5-l*.28,3);
+        }
+        break;
+      }
+      case 'swift_release':
+        for(let h=0;h<5;h++){
+          const x=56-abs(h-2)*16+13*sin(t*6-h),y=(h-2)*24;
+          poly([[-68,y+6],[x,y-8],[x+18,y],[x,y+8]],1.4-h*.13);
+        }
+        break;
+      case 'crystal_release':
+      case 'exp_shirogane':{
+        const crystal=key==='crystal_release';
+        for(let h=0;h<(crystal?5:10);h++){
+          const b=crystal?(h-2)*.49-PI/2:angle+h*PI/5,L=crystal?94-abs(h-2)*12:54+random()*40;
+          for(const s of [-1,1])poly([polar(12,b),polar(L*.74,b+s*.21),polar(L,b)],s===1?1.24:.49);
+          line([polar(12,b),polar(L,b)],1.5,1);
+        }
+        break;
+      }
+      case 'exp_hoshikawa':{
+        const p=points(7,h=>polar(83,angle+h*6*PI/7));
+        line([...p,p[0]],1.1);
+        p.forEach(([x,y],h)=>circle(x,y,5+2*sin(h+t*6),1.6,8));
+        break;
+      }
+      case 'exp_tsukishiro':
+        circle(0,-11,67,1.25,12);
+        ctx.globalCompositeOperation='destination-out';
+        ctx.beginPath();ctx.arc(27.5,-32.5,57.5,0,tau);ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+        for(let h=0;h<5;h++)line(path(v=>[(v-.5)*(125-16*h),47+h*8+3*sin(v*10+t*4)]),1.4-h*.17);
+        break;
+      case 'exp_aokawa':
+        for(let h=0;h<6;h++){
+          const f=(t*.35+h/6)%1;
+          line(path(v=>[90*f*cos(v*tau),54*f*sin(v*tau)+15]),1.65*(1-f),3);
+        }
+        break;
+      case 'exp_tsuchimori':
+      case 'exp_kurogane':
+        for(let h=0;h<7;h++){
+          const [x,y]=h?polar(53,h*PI/3+angle):[0,0];
+          const r=key==='exp_kurogane'?26:24*(.65+.35*sin(t*4+h));
+          const p=points(6,b=>[x+r*cos(b*PI/3+angle),y+r*sin(b*PI/3+angle)]);
+          if(key==='exp_tsuchimori')poly(p,.6+h*.09);
+          line([...p,p[0]],1.25);
+        }
+        break;
+      case 'exp_kisaragi':
+        for(let h=-10;h<=10;h++){
+          const y=8+56*(1-abs(h)/11)*abs(sin(h*.51+t*4));
+          line([[8*h,-y],[8*h,y]],1.3,4);
+        }
+        break;
+      case 'exp_misora':
+        for(let h=0;h<44;h++){
+          const x=3.6*h-77,y=24*sin(h*.15+t*3);
+          line([[x,y-40-14*sin(h*.4+t)],[x,y+34]],.45+.56*cos(h*.16+t)**2);
+        }
+        line(path(v=>[155*v-77,34+24*sin(v*6.45+t*3)]),1.6,3);
+        break;
+    }
+    ctx.restore();
+    seed=35;
+    for(let n=0;n<58;n++){
+      const b=random()*tau+t*.18,f=(random()+t*.39)%1,r=112+f*72;
+      line([polar(r,b),polar(r+2+flash*10,b)],(1-f)*(.52+flash),1+n%2);
+    }
+  }
+
+  if(!window.customElements.get(tag))window.customElements.define(tag,class extends HTMLElement {
+    connectedCallback(){
+      const key=this.getAttribute('data-art');
+      if(!has(key))return;
+      const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      this.textContent='';this.appendChild(canvas);
+      canvas.width=540;canvas.height=450;
+      canvas.style.cssText='display:block;width:100%;height:auto;filter:drop-shadow(0 0 4px #'+colors[key]+'8c)';
+      ctx.setTransform(1.5,0,0,1.5,270,225);
+      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start=performance.now();
+      let last=-100;
+      const frame=now=>{
+        const elapsed=max(0,now-start);
+        if(elapsed-last>=32 || elapsed>=3400){
+          last=elapsed;
+          draw(ctx,key,rgb,reduced?1.6:min(elapsed,3400)/1000);
+        }
+        if(!reduced && elapsed<3400)this.raf=requestAnimationFrame(frame);
+      };
+      frame(start);
+    }
+    disconnectedCallback(){cancelAnimationFrame(this.raf);}
+  });
+  return function(id){
+    if(typeof id!=='string'||!id.startsWith('kg_'))return '';
+    const key=id==='kg_wood_release'?'mokuton':id.slice(3);
+    if(!has(key))return '';
+    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" style="display:block;max-width:290px;width:100%;margin:8px auto 12px;border-radius:16px;background:#0a0b13;overflow:hidden"></shindai-awakening>';
+  };
+})();
+
 function awaken(id,why){
   if(hasKG(id)||!D.kgs[id])return false;
   S.kg[id]={stage:0,mastery:0};
@@ -2532,7 +2826,7 @@ function awaken(id,why){
   S.rep+=3; S.happiness=clamp(S.happiness+8,0,100);
   if(typeof tlAdd==='function')tlAdd('✨ Awakened the '+k.name+(why?': '+why:'')+'','kg'); // v0.5.39: every awakening says how it happened
   if(id==='kg_mangekyo_sharingan'){assignMangekyo(why);return true;}
-  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):'';queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
+  var _awHtml=(id==='kg_eternal_mangekyo_sharingan')&&typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):kgAwakenHTML(id);queueModal({title:'✨ '+k.name+' awakened',html:_awHtml,text:(why?'How it happened (age '+S.age+'): '+why+'\n\n':'')+k.desc+(usesClanMastery(id)?'\n\nUses shared Clan mastery.':'\n\nStages: '+k.stages.map(function(s){return s.name;}).join(' → ')),choices:[{text:'Continue'}]});
   return true;
 }
 function addMastery(id,n){if(usesClanMastery(id))return;
@@ -2576,17 +2870,16 @@ function emsOffer(donor){
   // donor: family member with a Mangekyō Sharingan
   if(!S.mk||hasKG('kg_eternal_mangekyo_sharingan'))return;
   MKU.famTag(donor);
-  var dp=donor.mku&&MKU.ab[donor.mku]?MKU.ab[donor.mku]:null;
-  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.n+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
+  var dp=MKU_SETS[donor.mku];
+  queueModal({title:'Eyes left to you',text:donor.name+' ('+donor.role.toLowerCase()+') carried a Mangekyō Sharingan'+(dp?' ('+dp.name+')':'')+' and wanted you to have their eyes. A transplant could grant the Eternal Mangekyō. It might fail.',choices:[
     {text:'Accept the transplant',fn:function(){
       if(R()<0.5){
         S.kg.kg_eternal_mangekyo_sharingan={stage:0,mastery:0};
         S.strain=0; S.blind=false;
-        var inh=(dp&&(!S.mk.u||S.mk.u.id!==dp.id))?dp.id:null;
-        if(inh)S.mk.u2=inh;
+        msInherit([],donor.mku);var inh=msDonorNames();
         if(typeof msSusSync==='function')msSusSync(true);
-        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+MKU.ab[inh].n+'.':'')+' Eye strain and blindness are gone for good.','kg');
-        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+MKU.ab[inh].n+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
+        log('♾️ Eternal Mangekyō Sharingan!'+(inh?' You inherit '+inh+'.':'')+' Eye strain and blindness are gone for good.','kg');
+        queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'The transplant took.\n'+(inh?'Inherited: '+inh+'. ':'')+'Eye strain and blindness are gone for good.',choices:[{text:'Continue'}]});
       } else {S.health=clamp(S.health-15,0,100);log('The transplant failed. Your body rejected the eyes.','bad');}
     }},
     {text:'Refuse — let them rest',fn:function(){S.happiness=clamp(S.happiness+4,0,100);log('You refused '+esc(donor.name)+"'s eyes.",'info');}}
@@ -3236,7 +3529,7 @@ function newFighter(o){
 function playerFighter(){
   var ids=Object.keys(S.kg), b=kgBonus(ids,{}); if(hasKG('kg_mangekyo_sharingan'))b.atk=(b.atk||0)+0.08; if(hasKG('kg_eternal_mangekyo_sharingan'))b.atk=(b.atk||0)+0.07;
   var seen={},moves=[],hpMult=1;
-  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n)return;
+  Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n||n.msAb)return;
     (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
@@ -4453,7 +4746,7 @@ function trEdgeState(e,lay){
 }
 function trTag(n){
   var r=n.requirements||{},b=n.branch||'';
-  if(b.indexOf('mangekyo_ab_')===0)return n.msTier===4?'EMS':'MK';
+  if(b.indexOf('mangekyo_ab_')===0)return n.msTier===(n.msAb==='susanoo'?5:4)?'EMS':'MK';
   if(b.indexOf('mangekyo_u_')===0)return 'MK'; // p2e
   if((r.kekkei_genkai||[]).length||r.kg)return 'KG'; if((r.events||[]).length)return 'EV'; return '';
 }
@@ -6332,7 +6625,7 @@ function mkuRoll(why,cause){
     text:(cause?'How it happened (age '+S.age+'): '+cause+'\n\n':'')+st.d+'\n\n'+
       '👁️ Left Eye: '+abL.n+' — '+abL.d+'\n'+
       '👁️ Right Eye: '+abR.n+' — '+abR.d+'\n'+
-      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Armoured at 50, Perfect with EMS).\n')+
+      (singleSide?'⚠️ Single-eye Mangekyō: Susanoo requires both eye sockets to hold Mangekyō eyes.\n':'🛡️ Dual-MS: Susanoo unlocked (Ribcage now, Skeletal at 25, Humanoid at 40, Armored at 50, Perfect with EMS).\n')+
       (isKoto?'\n🌀 Kotoamatsukami carries a 10-year recharge (shortened to 1 year with Hashirama cells).\n':'')+
       '\n⚠️ Heavy eye strain risks blindness above 65 strain until you attain the Eternal Mangekyō.',
     choices:[{text:'Accept your eyes'}]
@@ -6418,7 +6711,7 @@ function mkuMakeAction(id,ab,setId,side,mast){
   var mx=chFor(S.level,S.stats.chakra_reserve),ems=mkuEMS(),b=mkuAbBonus(ab&&ab.id);
   var cc=Math.max(1,Math.round(mx*(ab.cp||14)/100*(b.tier>0?b.ch:(mast?0.85:1))));
   var vs=ems?0:Math.max(0,Math.round((ab.vs||12)*(b.tier>0?b.strain:1)));
-  var stages=MKU_STAGES.map(function(n){return {name:n,cc:cc,vs:vs};});
+  var stages=MKU_STAGES.map(function(){return {name:ab.id==='susanoo'?SUS_STAGE_NAMES[b.tier-1]:'Lv. '+b.tier,cc:cc,vs:vs};});
   return {
     id:id,name:ab.n,abId:ab.id,setId:setId,side:side,
     img:mkuImgFor(setId,ems),
@@ -6427,8 +6720,49 @@ function mkuMakeAction(id,ab,setId,side,mast){
     uq:true
   };
 }
+// One action per power. Store both donor powers even if a socket currently duplicates one.
+function msInherit(ids,setId){
+  if(!S.mk)return;
+  var pair=MKU_SETS[setId];
+  var list=pair?[pair.L,pair.R]:ids;
+  S.mk.u2s=Array.from(new Set(list.filter(function(id){return id!=='susanoo'&&MKU_AB[id];}))).slice(0,2);
+  S.mk.donorSet=pair?setId:null;
+  S.mk.u2=S.mk.u2s[0]||null;
+  msSyncRanks();
+}
+function msInherited(){
+  if(!S||!S.mk||!mkuEMS())return [];
+  var m=S.mk;
+  return Array.from(new Set([m.u2].concat(m.u2s||[]))).filter(function(id){
+    return id&&MKU_AB[id]&&id!=='susanoo'&&!(mkuHasSocket('L')&&m.L.ab===id)&&!(mkuHasSocket('R')&&m.R.ab===id);
+  }).slice(0,2);
+}
+function msDonorNames(){return msInherited().map(function(id){return MKU_AB[id].n;}).join(' & ');}
+function msSyncRanks(){
+  if(!S||!S.mk||!S.learned||!MS_TREE_BY_AB)return;
+  var m=S.mk;
+  // Old saves had only one inherited ID. Recover a partner only for an unambiguous set.
+  if(mkuEMS()&&m.u2&&!m.u2s){
+    var sets=MKU_SET_IDS.filter(function(id){var pair=MKU_SETS[id];return pair.L===m.u2||pair.R===m.u2;});
+    if(sets.length===1){m.donorSet=sets[0];var pair=MKU_SETS[m.donorSet];m.u2s=[m.u2,m.u2===pair.L?pair.R:pair.L];}
+  }
+  Object.keys(msOwnedAbilities(S)).forEach(function(id){
+    var rank=Math.max(1,msTreeTier(id,S));
+    (MS_TREE_BY_AB[id]||[]).slice(0,rank).forEach(function(node){S.learned[node.id]=1;});
+  });
+}
+function msCastVisual(act){
+  if(HEADLESS||!EYEFX.on())return;
+  var action=(mkuEyes()||[]).find(function(item){return item.id===act;});
+  if(!action)return;
+  if(action.abId==='susanoo')return showSusStage(msTreeTier('susanoo'));
+  var eye=action.setId+(mkuEMS()?'+ems':'');
+  return EYEFX.play(eye,{eyePair:action.side==='I'?null:msEyePair(eye),title:action.name,jutsu:EYEFX.JUTSU[action.abId]||''});
+}
+
 function mkuEyes(){
   if(!mkuHas()||S.blind)return null;
+  msSyncRanks();
   var mast=mkuMastered(),out=[],seen={};
   if(mkuHasSocket('L')){
     var sl=S.mk.L,abL=MKU_AB[sl.ab];
@@ -6436,17 +6770,17 @@ function mkuEyes(){
   }
   if(mkuHasSocket('R')){
     var sr=S.mk.R,abR=MKU_AB[sr.ab];
-    if(abR){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
+    if(abR&&!seen[abR.id]){out.push(mkuMakeAction('eye:R',abR,sr.set,'R',mast));seen[abR.id]=1;}
   }
   if(mkuDualMS()){
     var sus=MKU_AB.susanoo;
     out.push(mkuMakeAction('eye:sus',sus,mkuActiveSet()||'itachi','both',mast));
     seen.susanoo=1;
   }
-  if(S.mk.u2&&MKU_AB[S.mk.u2]&&!seen[S.mk.u2]){
-    var inh=MKU_AB[S.mk.u2];
-    out.push(mkuMakeAction('eye:i',inh,inh.set&&MKU_SETS[inh.set]?inh.set:(mkuActiveSet()||'itachi'),'I',false));
-  }
+  msInherited().forEach(function(id,i){
+    var ab=MKU_AB[id];
+    out.push(mkuMakeAction(i?'eye:i2':'eye:i',ab,S.mk.donorSet||ab.set||mkuActiveSet(),'I',false));
+  });
   return out.length?out:null;
 }
 function mkuUseSocket(c,f,o,act){
@@ -6454,7 +6788,7 @@ function mkuUseSocket(c,f,o,act){
   if(act==='eye:L'||act==='eye:u'){side='L';ab=S.mk&&S.mk.L?MKU_AB[S.mk.L.ab]:(S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null);}
   else if(act==='eye:R'){side='R';ab=S.mk&&S.mk.R?MKU_AB[S.mk.R.ab]:null;}
   else if(act==='eye:sus'){side='both';ab=mkuDualMS()?MKU_AB.susanoo:null;}
-  else if(act==='eye:i'){side='I';ab=S.mk&&S.mk.u2?MKU_AB[S.mk.u2]:null;}
+  else if(act==='eye:i'||act==='eye:i2'){side='I';ab=MKU_AB[msInherited()[act==='eye:i'?0:1]];}
   else if(act==='eye:k'){side='R';ab=MKU_AB.kagutsuchi;}
   if(!ab)return;
   var b=mkuAbBonus(ab.id),mast=b.tier>=2||mkuMastered(ab.id),stg=mkuStage(mkuMastery()),cc=mkuCost(ab,f,mast);
@@ -6509,7 +6843,7 @@ function mkuFamTag(f){
 }
 function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   if(!ab)return '';
-  var kotoNote='';
+  var bonus=msTreeBonus(ab.id),kotoNote='';
   if(ab.koto){
     var left=mkuKotoLeft(sideTag);
     kotoNote='<div class="muted">🌀 '+(left>0?'Recharging: '+left+' yr'+(left===1?'':'s')+' left (CD '+mkuKotoCD()+'y'+(mkuHasCells()?' · Hashirama cells':'')+')':'Ready · CD '+mkuKotoCD()+'y'+(mkuHasCells()?' (Hashirama cells)':' (1y with Hashirama cells)'))+'</div>';
@@ -6517,10 +6851,10 @@ function mkuTechCardHTML(label,sideTag,setId,ab,ems){
   return '<div class="ms-tech-card">'+
     mkuEyeIconHTML(setId,'ms-eye-tech',ems,ab.n)+
     '<div class="ms-tech-body">'+
-      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+'</span></div>'+
+      '<div class="ms-tech-head"><b>'+esc(ab.n)+'</b> <span class="chip">'+esc(label)+' · Lv. '+bonus.tier+'</span></div>'+
       '<div class="muted">'+esc(ab.d)+'</div>'+
       '<div class="muted">📖 Story: '+esc(ab.story)+'</div>'+
-      '<div class="muted">⚠️ Cost: '+ab.cp+'% chakra'+(ab.hp?' · '+ab.hp+'% HP':'')+' · +'+(ems?0:ab.vs)+' strain · cd '+ab.cd+'t</div>'+
+      '<div class="muted">⚠️ Cost: '+Math.round(ab.cp*bonus.ch*10)/10+'% chakra'+(ab.hp&&!ems?' · '+ab.hp*(bonus.tier>=2?.7:1)+'% HP':'')+' · +'+(ems?0:Math.round(ab.vs*bonus.strain))+' strain · cd '+Math.max(1,ab.cd-bonus.cdSub)+'t</div>'+
       kotoNote+
     '</div></div>';
 }
@@ -6541,7 +6875,7 @@ function mkuEyeHTML(){
   else h+='<div class="muted" style="font-size:12px">Right Eye socket: no Mangekyō eye</div>';
   if(dual)h+=mkuTechCardHTML('Dual-MS','both',sid,MKU_AB.susanoo,ems);
   else h+='<div class="muted" style="font-size:12px">🛡️ Susanoo locked — requires Mangekyō eyes in both sockets.</div>';
-  if(S.mk.u2&&MKU_AB[S.mk.u2])h+=mkuTechCardHTML('Inherited EMS','I',MKU_AB[S.mk.u2].set||sid,MKU_AB[S.mk.u2],ems);
+  msInherited().forEach(function(id){h+=mkuTechCardHTML('Inherited EMS','I',S.mk.donorSet||MKU_AB[id].set||sid,MKU_AB[id],ems);});
   h+='</div>';
   h+=(typeof msSusLine==='function'?msSusLine():'')+'</div>';
   return h;
@@ -11070,7 +11404,7 @@ mkuFire=function(c,f,o,a,stg,mast,pl,side){
     // Shared Dual-MS Susanoo — colossal damage + massive armor shield
     var susMult=(pl&&typeof hasKG==='function'&&hasKG('kg_eternal_mangekyo_sharingan'))?1.2:1;
     hit(susMult,'ninjutsu',false);
-    var shBase=b.emsPeak?0.55:b.sig?0.42:0.30;
+    var shBase=b.emsPeak?0.55:b.sig?0.42:b.tier===3?0.36:b.tier===1?0.24:0.30;
     var bs=Math.round(f.maxhp*(shBase+(stg||0)*0.04));
     var sTurns=b.emsPeak?4:3;
     f.shield=(f.shield||0)+bs;f.shT=Math.max(f.shT||0,sTurns);f.guard=Math.max(f.guard>1?0.6:f.guard,0.5);
@@ -13589,7 +13923,7 @@ setTimeout(function(){if(HEADLESS)return;
    - [👁️ Use ...] Story-event choices across coups, Kage/council talks, interrogations, infiltrations, war fronts, ambushes, prisoners & duels
    - Real consequences: strain, blindness risk, chakra/HP drain, Kotoamatsukami 10y/1y (Hashirama cells) CD, and story fallout. ---------- */
 var MS_EMS='kg_eternal_mangekyo_sharingan';
-var MS_SUS=[['st_uchiha_susanoo_ribcage',0,'Ribcage'],['st_uchiha_susanoo_skeletal',25,'Skeletal'],['st_uchiha_susanoo_armoured',50,'Armoured'],['st_uchiha_susanoo_perfect',50,'Perfect',1]];
+var MS_SUS=[['st_uchiha_susanoo_ribcage',0,'Ribcage'],['st_uchiha_susanoo_skeletal',25,'Skeletal'],['st_uchiha_susanoo_humanoid',40,'Humanoid'],['st_uchiha_susanoo_armoured',50,'Armored'],['st_uchiha_susanoo_perfect',50,'Perfect',1]];
 function msWhyText(){var w=S&&S.mkWhy;if(w&&w.t&&(w.age==null||S.age-w.age<=1))return String(w.t).replace(/<[^>]+>/g,'');return null;}
 
 var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
@@ -13599,6 +13933,7 @@ var _msLog=log;log=function(t){var r=_msLog.apply(this,arguments);
 function msEyeM(){return typeof mkuMastery==='function'?mkuMastery():(S&&S.mk&&S.mk.u?(S.mk.u.m||0):0);}
 
 function msSusSync(quiet){
+  msSyncRanks();
   if(!S||!S.mk||!S.learned||!hasKG('kg_mangekyo_sharingan'))return [];
   if(typeof mkuDualMS==='function'&&!mkuDualMS())return []; // Susanoo requires both sockets to hold MS eyes
   var m=msEyeM(),ems=hasKG(MS_EMS),got=[];
@@ -13623,7 +13958,7 @@ function msUse(c,f,o,act){
 var _msDo=doAction;doAction=function(c,f,o,act){
   var isEye=typeof act==='string'&&act.indexOf('eye:')===0;
   var r;
-  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:k'||act==='eye:u')){
+  if(f&&f.isP&&S&&S.mk&&isEye&&(act==='eye:L'||act==='eye:R'||act==='eye:sus'||act==='eye:i'||act==='eye:i2'||act==='eye:k'||act==='eye:u')){
     msUse(c,f,o,act);
   }else{
     r=_msDo.apply(this,arguments);
@@ -13735,7 +14070,7 @@ function msPlayerReadyStoryAbilities(cat){
   if(typeof mkuHasSocket==='function'&&mkuHasSocket('L'))tryAdd(S.mk.L.ab,'L');
   if(typeof mkuHasSocket==='function'&&mkuHasSocket('R'))tryAdd(S.mk.R.ab,'R');
   if(typeof mkuDualMS==='function'&&mkuDualMS())tryAdd('susanoo','both');
-  if(S.mk.u2)tryAdd(S.mk.u2,'I');
+  msInherited().forEach(function(id){tryAdd(id,'I');});
   return out;
 }
 
@@ -13793,11 +14128,11 @@ function msEmsTransplant(d){
     S.kg[MS_EMS]={stage:0,mastery:0};S.strain=0;S.blind=false;
     var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
     var pw=(MKU_OWNERS[d.cid]||[]).filter(function(i){return i!=='susanoo'&&MKU_AB[i]&&owned.indexOf(i)<0;});
-    if(pw.length)S.mk.u2=pw[0];
+    msInherit(pw,MKU_OWNER_SET[d.cid]);
     var got=msSusSync(true);
-    log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(S.mk.u2?' You inherit '+MKU_AB[S.mk.u2].n+'.':''),'kg');
+    log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(msDonorNames()?' You inherit '+msDonorNames()+'.':''),'kg');
     if(typeof tlAdd==='function')tlAdd('♾️ Eternal Mangekyō from '+d.n+'’s eyes.','kg');
-    queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own Mangekyō powers stay. '+(S.mk.u2?'You inherit '+MKU_AB[S.mk.u2].n+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
+    queueModal({ems:true,html:(typeof mkuAwakenHTML==='function'?mkuAwakenHTML(S.mk&&S.mk.set,true):''),title:'♾️ Eternal Mangekyō Sharingan',text:'How it happened (age '+S.age+'): '+why+'. The transplant took (50% chance).\n\nYour own Mangekyō powers stay. '+(msDonorNames()?'You inherit '+msDonorNames()+' from their eyes. ':'')+'Eye strain and blindness are gone for good'+(got.length?', and '+got.join(', ')+' is unlocked':'; Perfect Susanoo unlocks at eye mastery 50')+'.',choices:[{text:'Continue'}]});
   }else{S.health=clamp(S.health-15,0,100);log('The transplant of '+d.n+'’s eyes failed. Your body rejected them.','bad');
     queueModal({title:'👁️ Transplant failed',text:'You tried to take '+d.n+'’s Mangekyō for an Eternal Mangekyō. Your body rejected the eyes (50% chance). Health −15.',choices:[{text:'Continue'}]});}
   return true;
@@ -13948,6 +14283,8 @@ var MS_TREE_DEFS={
     ['Susanoo: Perfect','S','EMS peak: +55% power · −35% chakra · −2t CD · 0 strain · 55% max-HP armor shield & 4-turn guard.']
   ]}
 };
+MS_TREE_DEFS.susanoo.useExisting=MS_SUS.map(function(row){return row[0];});
+MS_TREE_DEFS.susanoo.tiers.splice(2,0,['Susanoo: Humanoid','A','+26% power · 36% armor · −25% eye strain.']);
 var MS_TREE_IDS=Object.keys(MS_TREE_DEFS);
 var MS_TREE_BY_AB={};
 
@@ -13963,11 +14300,15 @@ function msTreesInject(){
     c.branches[br]=def.label;
     MS_TREE_BY_AB[abId]=[];
     if(def.useExisting){
+      var armor=c.nodes.find(function(n){return n.id==='st_uchiha_susanoo_armoured';});
+      var human={id:MS_SUS[2][0],name:'Susanoo: Humanoid',type:'technique',rank:'A',requires:[MS_SUS[1][0]],requirements:{kekkei_genkai:['kg_mangekyo_sharingan']},effects:[],sp_cost:0,u:1};
+      c.nodes.splice(c.nodes.indexOf(armor),0,human);
+      armor.requires=[human.id];
       def.useExisting.forEach(function(nid,i){
         var ex=c.nodes.filter(function(x){return x.id===nid;})[0];
         if(ex){
           ex.branch=br;ex.msAb=abId;ex.msTier=i+1;
-          ex.effects=ex.effects||[];
+          ex.technique_ids=[];ex.effects=[];ex.name='Susanoo: '+MS_SUS[i][2];ex.requirements.kekkei_genkai=[i===4?MS_EMS:'kg_mangekyo_sharingan'];
           ex.effects.push({text:def.tiers[i][2]});
           MS_TREE_BY_AB[abId].push(ex);
         }
@@ -14004,12 +14345,7 @@ function msOwnedAbilities(s){
       if(mkuHasSocket('R')&&s.mk.R&&MKU_AB[s.mk.R.ab])out[s.mk.R.ab]={side:'R',set:s.mk.R.set||MKU_AB[s.mk.R.ab].set};
       if(typeof mkuDualMS==='function'&&mkuDualMS())out.susanoo={side:'both',set:(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
     }
-    if(s.mk.u2&&MKU_AB[s.mk.u2]&&!out[s.mk.u2]){
-      out[s.mk.u2]={side:'I',set:MKU_AB[s.mk.u2].set||(typeof mkuActiveSet==='function'&&mkuActiveSet())||'itachi'};
-    }
-    if(Array.isArray(s.mk.u2s)){
-      s.mk.u2s.forEach(function(id){if(MKU_AB[id]&&!out[id])out[id]={side:'I',set:MKU_AB[id].set||'itachi'};});
-    }
+    msInherited().forEach(function(id){out[id]={side:'I',set:s.mk.donorSet||MKU_AB[id].set};});
   }finally{S=keep;}
   return out;
 }
@@ -14025,7 +14361,7 @@ function msTreeTier(abId,s){
   }else{
     for(var t=1;t<=4;t++){if(s.learned['st_ms_'+abId+'_'+t])best=t;}
   }
-  return best;
+  return s.kg&&s.kg[MS_EMS]?best:Math.min(best,abId==='susanoo'?4:3);
 }
 
 var MS_TIER_STATS=[
@@ -14037,6 +14373,10 @@ var MS_TIER_STATS=[
 ];
 function msTreeBonus(abId,s){
   var t=msTreeTier(abId,s);
+  if(abId==='susanoo'){
+    if(t===3)return {tier:3,dmg:1.26,ch:.78,strain:.75,cdSub:1,sig:false,emsPeak:false};
+    if(t>3)return Object.assign({},MS_TIER_STATS[t-1],{tier:t});
+  }
   return MS_TIER_STATS[t]||MS_TIER_STATS[0];
 }
 
@@ -16647,19 +16987,17 @@ function eyAwakenEMS(d){
   S.kg[MS_EMS_ID]={stage:0,mastery:0};
   S.strain=0;S.blind=false;
   if(S.mk&&S.mk.borrowed)S.mk.borrowed.own=true;
-  var owned=[S.mk&&S.mk.L&&S.mk.L.ab,S.mk&&S.mk.R&&S.mk.R.ab];
   var cand=[];
   if(d&&d.mkSet&&typeof MKU_SETS!=='undefined'&&MKU_SETS[d.mkSet]){
     var st=MKU_SETS[d.mkSet];cand=[st.L,st.R];
   }else if(d&&d.cid&&typeof MKU_OWNERS!=='undefined'&&MKU_OWNERS[d.cid]){
     cand=MKU_OWNERS[d.cid].slice();
   }
-  var pick=cand.filter(function(i){return i&&i!=='susanoo'&&typeof MKU_AB!=='undefined'&&MKU_AB[i]&&owned.indexOf(i)<0;});
-  if(pick.length&&S.mk)S.mk.u2=pick[0];
+  msInherit(cand,d&&(d.mkSet||MKU_OWNER_SET[d.cid]));
   var sk=eySock();if(!sk.L)sk.L='kg_sharingan';if(!sk.R)sk.R='kg_sharingan';
   var got=typeof msSusSync==='function'?msSusSync(true):[];
   var why=(d&&d.fromVault?'as Clan Head, you transplanted the preserved kin Mangekyō of '+d.n+' from the clan vault':'you transplanted the kin Mangekyō of '+(d&&d.n||'your kinsman'));
-  var inh=S.mk&&S.mk.u2&&typeof MKU_AB!=='undefined'&&MKU_AB[S.mk.u2]?MKU_AB[S.mk.u2].n:null;
+  var inh=msDonorNames();
   log('♾️ Eternal Mangekyō Sharingan: '+why+'.'+(inh?' You inherit '+inh+'.':''),'kg');
   if(typeof tlAdd==='function')tlAdd('♾️ Awakened Eternal Mangekyō Sharingan ('+(d&&d.n||'kin eyes')+').','kg');
   queueModal({
@@ -20342,7 +20680,7 @@ function gwCanRaid(id){if(!S||!S.alive)return 'Not alive';if(!gwWS())return 'Cla
   if(o==='uzumaki'&&S.clan==='clan_uzumaki'&&!(typeof uzFallen==='function'&&uzFallen()))return 'Uzumaki never fight Uzumaki while Uzushio stands';
   if(g.ap<=0)return 'No map actions left this year';return '';}
 function gwRank(o){var c=gwClan(o);return {apex:'S',kage:'A',elite:'B',normal:'C'}[c.tr]||'C';}
-function gwFlip(id,to,why){var g=gwEnsure(),from=gwOwner(id);g.own[id]=to;GWV.dirty=2;GWV.flash=id;GWV.flashT=Date.now();return from;}
+function gwFlip(id,to,why){var g=gwEnsure(),from=gwOwner(id);g.own[id]=to;if(g.vo)delete g.vo[id];GWV.recolor=true;GWV.dirty=2;GWV.flash=id;GWV.flashT=Date.now();return from;}
 function gwRaid(id){var why=gwCanRaid(id);if(why){toast(why);return false;}var g=gwEnsure(),t=GW.byId[id],o=gwOwner(id),c=gwClan(o),me=gwMine();g.ap--;
   if(o==='ruin'){gwFlip(id,me);gwLog('🏴 You claimed '+t.n+' from the ruins of Uzushio for the '+gwClan(me).n+'.','good');gwSheet();return true;}
   var lvAdj=(g.sc[id]===curYear()?-2:0)+(Object.keys(g.spy).some(function(s){return gwOwner(s)===o&&g.spy[s]>=curYear()-4;})?-2:0),rk=gwRank(o),opt={minAge:16,allowKage:false,lvAdj:lvAdj};if(c.id)opt.clan=c.id;else if(gwClanV(o))opt.village=gwClanV(o);
@@ -20376,7 +20714,16 @@ function gwFront(){var g=gwBuild(),f={};g.tiles.forEach(function(t){var o=gwOwne
 /* ----- canvas renderer ----- */
 var GWV={s:1,ox:0,oy:0,fit:1,sel:null,dirty:2,open:false,raf:0,P:{},geo:null};
 function gwMix(a,b,t){var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16),r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t),g=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t),bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1);}
-function gwTileCol(id){var t=GW.byId[id],o=gwDisp(id),c=gwClan(o),ws=gwWS();return gwMix(gwMix(GW_NAT[t.nat].c,c.c,ws?0.36:(o==='v_'+gwClanV(t.dc)||/^n_/.test(o)?0.22:0.55)),'#d8c7a0',0.16);}
+// Political territory is derived from control. Keep t.nat for travel, encounters and terrain.
+function gwDomain(owner){
+  if(/^v_/.test(owner))return Object.keys(GW_NAT).find(function(n){return GW_NAT[n].v===owner.slice(2);})||owner;
+  return gwClan(owner).nat||owner;
+}
+function gwTileCol(id){
+  var owner=gwDisp(id),color=gwClan(owner).c;
+  if(/^#[0-9a-f]{3}$/i.test(color))color=color.replace(/[0-9a-f]/gi,function(v){return v+v;});
+  return gwMix(color,'#d8c7a0',0.16);
+}
 function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},list=[];
   function noisy(a,b){var out=[a];(function rec(p,q,d){var dx=q[0]-p[0],dy=q[1]-p[1],l=Math.sqrt(dx*dx+dy*dy);if(l<3.5||d>4){out.push(q);return;}var o=(r()-0.5)*0.42*l,m=[(p[0]+q[0])/2-dy/l*o,(p[1]+q[1])/2+dx/l*o];rec(p,m,d+1);rec(m,q,d+1);})(a,b,0);return out;}
   g.tiles.forEach(function(t){var pts=[];for(var k=0;k<t.v.length;k++){var j=t.e[k],A=t.v[k],B=t.v[(k+1)%t.v.length],seg;
@@ -20386,21 +20733,21 @@ function gwGeo(){var g=gwBuild();if(GWV.geo)return GWV.geo;var r=gwRng(5),E={},l
   GWV.geo={E:list};gwRecolor();return GWV.geo;}
 function gwPath(polys){var p=new Path2D();polys.forEach(function(P){p.moveTo(P[0][0],P[0][1]);for(var i=1;i<P.length;i++)p.lineTo(P[i][0],P[i][1]);p.closePath();});return p;}
 function gwLines(es){var p=new Path2D();es.forEach(function(e){p.moveTo(e.pts[0][0],e.pts[0][1]);for(var i=1;i<e.pts.length;i++)p.lineTo(e.pts[i][0],e.pts[i][1]);});return p;}
-function gwRecolor(){var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwDisp(t.id);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
+function gwRecolor(){GWV.recolor=false;var g=GW,geo=GWV.geo;if(!geo)return;var groups={};g.tiles.forEach(function(t){t.own=gwDisp(t.id);t.domain=gwDomain(t.own);t.col=gwTileCol(t.id);(groups[t.col]=groups[t.col]||[]).push(t.poly);});
   geo.fills=Object.keys(groups).map(function(c){return [c,gwPath(groups[c])];});geo.land=gwPath(g.tiles.map(function(t){return t.poly;}));
-  var me=gwMe(),coast=[],nat=[],clan=[],tile=[],mine=[];geo.E.forEach(function(e){if(e.b>=g.nLand){coast.push(e);if(g.tiles[e.a].own===me)mine.push(e);return;}var A=g.tiles[e.a],B=g.tiles[e.b];if((A.own===me)!==(B.own===me))mine.push(e);if(A.nat!==B.nat)nat.push(e);else if(A.own!==B.own)clan.push(e);else tile.push(e);});
+  var me=gwMe(),coast=[],nat=[],clan=[],tile=[],mine=[];geo.E.forEach(function(e){if(e.b>=g.nLand){coast.push(e);if(g.tiles[e.a].own===me)mine.push(e);return;}var A=g.tiles[e.a],B=g.tiles[e.b];if((A.own===me)!==(B.own===me))mine.push(e);if(A.own===B.own)tile.push(e);else if(A.domain!==B.domain)nat.push(e);else clan.push(e);});
   geo.coast=gwLines(coast);geo.nat=gwLines(nat);geo.clan=gwLines(clan);geo.tile=gwLines(tile);geo.mine=gwLines(mine);
-  // clan/village blocs (connected same-owner tiles inside one nation) for the zoomed-out crests
-  var seen={},blocs=[],ws=gwWS(),vn=S&&S.gw&&S.gw.vn||{};g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.nat===t.nat&&u.own===t.own){seen[n]=1;st.push(u);}});}
+  // clan/village blocs (connected tiles under one owner) for the zoomed-out crests
+  var seen={},blocs=[],ws=gwWS(),vn=S&&S.gw&&S.gw.vn||{};g.tiles.forEach(function(t){if(seen[t.id])return;var st=[t],comp=[];seen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!seen[n]&&u.own===t.own){seen[n]=1;st.push(u);}});}
     if(!ws&&/^n_/.test(t.own))return;
     var mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});
     var cap=ws?null:comp.filter(function(q){return q.lm&&q.lm.cap;})[0],isCustom=!ws&&/^v_/.test(t.own)&&!!vn[t.own.slice(2)];
-    if(!ws&&!cap&&!isCustom&&comp.length<8)return;if(cap)best=cap;blocs.push({own:t.own,nat:t.nat,n:cap?Math.max(comp.length,30):comp.length,x:best.cx,y:best.cy,cap:!!cap,custom:isCustom});});
+    if(!ws&&!cap&&!isCustom&&comp.length<8)return;if(cap)best=cap;blocs.push({own:t.own,nat:t.domain,n:cap?Math.max(comp.length,30):comp.length,x:best.cx,y:best.cy,cap:!!cap,custom:isCustom});});
   geo.blocs=blocs.sort(function(a,b){return b.n-a.n;});
   // nation label positions: centroid of each nation's largest connected component (keeps multi-island nations like Snow/Frost on land)
-  var nSeen={},nBest={},nTot={};g.tiles.forEach(function(t){nTot[t.nat]=(nTot[t.nat]||0)+1;if(nSeen[t.id])return;var st=[t],comp=[];nSeen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!nSeen[n]&&u.nat===t.nat){nSeen[n]=1;st.push(u);}});}
-    if(!nBest[t.nat]||comp.length>nBest[t.nat].length)nBest[t.nat]=comp;});
-  geo.natL=Object.keys(nBest).map(function(n){var comp=nBest[n],mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var nr=gwNearest(mx,my,true);if(!nr||nr.nat!==n){var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});mx=best.cx;my=best.cy;}return {n:n,x:mx,y:my,c:nTot[n]};});
+  var nSeen={},nBest={},nTot={};g.tiles.forEach(function(t){nTot[t.domain]=(nTot[t.domain]||0)+1;if(nSeen[t.id])return;var st=[t],comp=[];nSeen[t.id]=1;while(st.length){var q=st.pop();comp.push(q);q.nb.forEach(function(n){var u=g.byId[n];if(!nSeen[n]&&u.domain===t.domain){nSeen[n]=1;st.push(u);}});}
+    if(!nBest[t.domain]||comp.length>nBest[t.domain].length)nBest[t.domain]=comp;});
+  geo.natL=Object.keys(nBest).filter(function(n){return !!GW_NAT[n];}).map(function(n){var comp=nBest[n],mx=0,my=0;comp.forEach(function(q){mx+=q.cx;my+=q.cy;});mx/=comp.length;my/=comp.length;var nr=gwNearest(mx,my,true);if(!nr||nr.domain!==n){var best=comp[0],bd=1e18;comp.forEach(function(q){var d=(q.cx-mx)*(q.cx-mx)+(q.cy-my)*(q.cy-my);if(d<bd){bd=d;best=q;}});mx=best.cx;my=best.cy;}return {n:n,x:mx,y:my,c:nTot[n]};});
   geo.front=gwFront();GWV.dirty=2;}
 var GW_EMB={};
 function gwEmblem(ctx,x,y,r,k){var c=gwClan(k);ctx.save();ctx.translate(x,y);
@@ -20475,7 +20822,7 @@ function gwPaint(ctx,dpr,W,H,s,ox,oy,now,mode){var z=s/GWV.fit,geo=gwGeo(),g=GW,
   if(AN)gwSyncQuestPins(SX,SY,W,H);
   return anim;}
 /* cached static layer (ocean, land, borders, crests, labels) with a margin; pans blit it, pinches scale it, idle re-renders it */
-function gwFrame(now){var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
+function gwFrame(now){if(GWV.recolor&&GWV.geo)gwRecolor();var cv=GWV.cv;if(!cv||!GWV.open)return;var ctx=GWV.ctx,dpr=GWV.dpr,W=GWV.cw,H=GWV.ch,s=GWV.s,ox=GWV.ox,oy=GWV.oy,c=GWV.cache,M=Math.round(Math.max(W,H)*0.3),idle=!Object.keys(GWV.P).length&&!GWV.anim;
   var k=c?s/c.s:1,off=c&&(Math.abs(ox-c.ox)>M*0.95||Math.abs(oy-c.oy)>M*0.95),need=!c||GWV.dirty===2||c.dpr!==dpr||c.W!==W||c.H!==H||off||k<0.55||k>1.8||(idle&&Math.abs(k-1)>0.002);
   if(need){if(!c||c.W!==W||c.H!==H||c.dpr!==dpr){var cc=document.createElement('canvas');cc.width=Math.round((W+2*M)*dpr);cc.height=Math.round((H+2*M)*dpr);c=GWV.cache={cv:cc,ctx:cc.getContext('2d'),W:W,H:H,dpr:dpr,M:M};}
     c.s=s;c.ox=ox;c.oy=oy;M=c.M;gwPaint(c.ctx,dpr,W+2*M,H+2*M,s,ox+M,oy+M,now,'static');k=1;}
@@ -30941,6 +31288,7 @@ function heritage154(){
   if(S.alive&&S.age>=6&&!hasKG(kg)&&!S.inherited154.claimed){
     S.inherited154.claimed=true;
     S.kg[kg]={stage:0,mastery:0};delete S.destiny[kg];
+    var crestFX=kgAwakenHTML(kg);if(crestFX)queueModal({title:D.kgs[kg].name+' awakened',html:crestFX,choices:[{text:'Continue'}]});
     log('Inheritance · The crest in '+lineage[1]+'’s notes answers your chakra. You awaken '+D.kgs[kg].name+'.','kg');
   }
   return lineage[1]+' · '+D.kgs[kg].name+(hasKG(kg)?' awakened':' by age 6');
@@ -37021,11 +37369,64 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
     const groups=new Map();
     for(const d of list){
       if(d.category!=='character_arc'||!d.arcId)continue;
-      if(d.consequence&&!q.active[d.id]&&!q.resolved[d.id]&&!questEligibility(d,S).ok)continue;
+      if(d.consequence)continue;
       if(!groups.has(d.arcId))groups.set(d.arcId,[]);
       groups.get(d.arcId).push(d);
     }
     const cards=[];
+    // Keep follow-ups with their character even before their world event occurs.
+    const follow=new Map(), represented=new Set();
+    for(const d of list)if(d.consequence){
+      const actor=chapterActor(d);
+      if(!follow.has(actor))follow.set(actor,[]);
+      follow.get(actor).push(d);
+    }
+    function followState(actor){
+      const rows=follow.get(actor)||[];
+      return rows.some(d=>q.active[d.id])?'Continue':rows.some(d=>questEligibility(d,S).ok)?'Ready':'';
+    }
+    function followHTML(actor){
+      const rows=follow.get(actor)||[];
+      if(!rows.length)return '';
+      let h='<h3>Aftermath stories</h3><div class="muted">These chapters depend on events and choices in this life.</div>';
+      for(const d of rows){
+        const record=q.resolved[d.id],e=questEligibility(d,S);
+        if(record)h+='<details class="card"><summary>'+esc(d.title)+' · Year '+esc(String(record.year))+'</summary>'+esc(record.summary||record.outcome||record.status)+'</details>';
+        else if(q.active[d.id]||e.ok)h+=cardHTML(d,q.active[d.id]?'active':'ready',e);
+        else h+='<div class="card muted">🔒 <b>'+esc(d.title)+'</b><br>'+esc(e.reason||'Requires a different outcome in this life.')+'</div>';
+      }
+      return h;
+    }
+    const names={
+      naruto_lanterns:['char_naruto_uzumaki','Naruto Uzumaki'],
+      gaara_steps:['char_gaara_kazekage','Gaara'],
+      haku_needle:['char_haku_yuki','Haku & Zabuza'],
+      madara_falcon:['char_madara_uchiha','Madara Uchiha'],
+      jiraiya_book:['char_jiraiya','Jiraiya']
+    };
+    const back='<button class="q-btn" data-arc="">‹ All characters</button>';
+    const state=ENGINE.state();
+    for(const en of ENGINE.list('story')){
+      const data=en.data,key='engine-'+en.id,chapters=data.chapters;
+      const [id,name]=names[en.id]||[en.id,data.title];
+      represented.add(id);
+      const step=state.t[en.id]?.st||0,done=chapters.filter(d=>state.d['story|'+en.id+'|'+d.id]!=null).length;
+      const current=chapters[step],k=current&&'story|'+en.id+'|'+current.id;
+      const active=k&&state.cur?.k===k,ready=k&&!state.cur&&state.off?.k===k&&state.off.y===curYear()&&!state.off.x;
+      const reason=k&&!active?ENGINE.why(ENGINE.find(k)):'';
+      const info=active?'Continue':ready&&!reason?'Ready':followState(id)||(done===chapters.length?'Complete':!k?'Missed':'Locked');
+      const bar={id,name,info,done,total:chapters.length,art:portraitMarkup(id)};
+      if(Q_UI.character===key){
+        let h=back+characterBar(bar)+'<h3>'+esc(data.title)+'</h3>';
+        chapters.forEach((d,i)=>{
+          const played=state.d['story|'+en.id+'|'+d.id];
+          const label=played!=null?'Completed · Year '+played:i<step?'Missed':i>step?'Complete the preceding chapter':active||ready&&!reason?'<button class="q-btn" data-story="'+esc(k)+'">'+(active?'Continue':'Play')+'</button>':esc(reason||'This chapter can appear as you age up.');
+          h+='<div class="card"><b>'+esc(d.t)+'</b><div class="muted">'+(d.yr?'Years '+d.yr.join('–')+' · ':'')+label+'</div></div>';
+        });
+        return h+followHTML(id);
+      }
+      cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
+    }
     for(const [key,arc] of groups){
       const extra=arc.filter(d=>d.friction);
       for(const d of extra)arc.splice(arc.indexOf(d),1);
@@ -37039,7 +37440,8 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
       const profile=chapterActor(first), contact=profile&&actorInfo(profile,S);
       const name=first.storyName||first.arcTitle||(profile||key).replace(/^char_/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
       const open=active&&!activeLock?'Continue':done===arc.length?'Complete':talk?'Ready':e.ok?'Ready':'',closed=open||active?null:off?[F().peek(key,S).rival?'Rivals':'Broken off',F().reason(key,S)]:storyClosed(next,S);
-      const info=open||(closed?closed[0]:'Locked');
+      represented.add(profile);
+      const info=open||followState(profile)||(closed?closed[0]:'Locked');
       const art=profile?portraitMarkup(profile):'<span>📜</span>';
       const bar={id:profile||key,name,done,total:arc.length,info,art,after:!!first.consequence};
       if(Q_UI.character===key){
@@ -37075,9 +37477,17 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
           else if(chapterMissed(d,S))h+='<div class="card muted">'+esc(d.title)+'<br>This page is missing from your life. The story goes on without it.</div>';
           else h+='<div class="card muted">'+esc(d.title)+'<br>Complete the preceding chapter'+(d.when?.after?.min?' and age up':'')+'.</div>';
         }
-        return h;
+        return h+followHTML(profile);
       }
       cards.push([active&&!activeLock?0:e.ok||talk?1:done===arc.length?4:closed?3:2,name,characterCard({...bar,key})]);
+    }
+    for(const [id,rows] of follow){
+      if(represented.has(id))continue;
+      const key='after-'+id,name=rows[0].storyName||id,done=rows.filter(d=>q.resolved[d.id]?.status==='completed').length;
+      const info=followState(id)||(done===rows.length?'Complete':'Locked');
+      const bar={id,name,done,total:rows.length,info,art:portraitMarkup(id),after:true};
+      if(Q_UI.character===key)return back+characterBar(bar)+followHTML(id);
+      cards.push([info==='Continue'?0:info==='Ready'?1:2,name,characterCard({...bar,key})]);
     }
     const loading=characterPacks.some(key=>PACK_INFLIGHT[key]);
     const partial=characterPacks.some(key=>!PACK_CACHE[key]?.quests?.length);
@@ -37163,6 +37573,12 @@ if(window.ShinobiLife) window.ShinobiLife.rogue = RG_API;
 
     const row=$('mbox').querySelector&&$('mbox').querySelector('.qs-row');
     if(row){row.scrollLeft=Q_UI.sx||0;row.onscroll=()=>{Q_UI.sx=row.scrollLeft;};}
+    $('mbox').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>{
+      const k=b.getAttribute('data-story'),offer=ENGINE.offer();
+      if(!offer||offer.k!==k){renderJournal();return;}
+      modalOn=false;$('modal').classList.remove('on');
+      if(!ENGINE.open())renderJournal();
+    });
     $('mbox').querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{Q_UI.character=b.getAttribute('data-arc');renderJournal();$('mbox').scrollTop=0;});
     Array.prototype.forEach.call($('mbox').querySelectorAll('[data-qtab]'), function(b){
       b.onclick = function(){ Q_UI.character=null;Q_UI.tab = b.getAttribute('data-qtab'); renderJournalTab(); };
@@ -48957,7 +49373,7 @@ var _ef=enemyFighter;enemyFighter=function(en){var f=_ef.apply(this,arguments);t
 try{combatAPI.doAction=doAction;combatAPI.enemyFighter=enemyFighter;}catch(e){SLERR(e,'msnew');}
 
 /* ==== in life ==== */
-function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||S.mk.u2===ab));}
+function has(ab){return !!(S&&S.alive&&S.mk&&!S.blind&&((mkuHasSocket('L')&&S.mk.L.ab===ab)||(mkuHasSocket('R')&&S.mk.R.ab===ab)||msInherited().indexOf(ab)>=0));}
 function strain(n){if(!S)return;if(mkuEMS()){S.health=clamp((S.health||80)-Math.ceil(n/4),1,100);return;}S.strain=Math.min(100,(S.strain||0)+n);
   if(S.strain>=100&&!S.blind){S.blind=true;log('🌑 You looked once too often. It’s dark now, and it stays dark.','bad');}}
 function took(n){strain(38);S.health=clamp((S.health||80)-14,1,100);S.happiness=clamp((S.happiness||50)+6,0,100);log('🩸 Father’s Shield: the blow was meant for '+n+'. You were standing there first. '+n+' lives.','kg');if(window.ENGINE)try{ENGINE.run(['keep:shielded']);}catch(_){}}
@@ -49172,6 +49588,79 @@ You’ve seen that quick look at the wall. That much you can still see.
 /* Eye animations, drawn live on a canvas: two eyes open in the dark, light up, the pattern appears and turns.
    EYEFX.play(eye, {title, sub, jutsu}) puts one on the screen (a tap ends it). eye: s0-s3 (Sharingan, tomoe), a Mangekyō set, SET+ems, byakugan, tenseigan, rinnegan, rinne, ketsuryugan.
    jutsu: flames, moon, giant (short version for fights, over the pictures in eyefx/) or '' for the eyes alone. The pictures fit the eyes: 1 unit of theirs is .515 of ours. Off in the menu, for people who want less motion, and in automatic lives. */
+/* Each Susanoo stage uses the game's eye animation queue and motion preferences. */
+var SUS_STAGE_NAMES=['Ribcage','Skeletal','Humanoid','Armored','Perfect'];
+function msEyePair(eye){
+  var mk=S&&S.mk;
+  if(!mk||!MKU_SETS[eye.replace('+ems','')])return null;
+  return ['R','L'].map(function(side){
+    var id=mk[side]&&mkuResolveSet(mk[side].set);
+    return id?id+(eye.indexOf('+ems')>=0?'+ems':''):eye;
+  });
+}
+function showSusStage(stage){
+  stage=Math.max(1,Math.min(5,Math.round(stage)||1));
+  var eye=(mkuResolveSet(S.mk.set)||mkuActiveSet()||'sasuke')+(mkuEMS()?'+ems':'');
+  return EYEFX.play(eye,{eyePair:msEyePair(eye),title:'Susanoo',sub:SUS_STAGE_NAMES[stage-1],stage:stage,jutsu:'giant'});
+}
+/* All geometry uses the same coordinates as the existing eye artwork. */
+var msHues={itachi:6,sasuke:272,obito:207,shisui:128,madara:222,izuna:345,naori:183,naka:41,fugaku:24,kagami:163,tajima:307};
+function msHue(eye){return msHues[String(eye).split('+')[0]]||272;}
+// Hue shift the original sprite once per set. Keep its lightness and shading.
+var susTintCache;
+function susArt(image,hue){
+ if(!image.complete||!image.naturalWidth||hue===272)return image;
+ if(susTintCache&&susTintCache.hue===hue)return susTintCache.canvas;
+ var canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+ var x=canvas.getContext('2d');x.drawImage(image,0,0);
+ try{
+  var pic=x.getImageData(0,0,canvas.width,canvas.height),d=pic.data;
+  var tint=[0,8,4].map(function(k){k=(k+hue/30)%12;return (1-Math.max(-1,Math.min(k-3,9-k,1)))/2;});
+  for(var i=0;i<d.length;i+=4){
+   var lo=Math.min(d[i],d[i+1],d[i+2]),hi=Math.max(d[i],d[i+1],d[i+2]);
+   if(d[i]>d[i+2]*1.3)continue;
+   for(var j=0;j<3;j++)d[i+j]=lo+(hi-lo)*tint[j];
+  }
+  x.putImageData(pic,0,0);susTintCache={hue:hue,canvas:canvas};return canvas;
+ }catch(_){return image;}
+}
+function susanooForm(c,stage,t,p,hue){
+ if(stage===4)return;
+ var fx=msBrush(c,hue,t,p),sin=Math.sin;
+ c.save();c.translate(455,236);
+ for(var side of [-1,1]){
+  c.save();c.scale(side,1);
+  if(stage<4){
+   for(let j=0;j<6;j++){
+    let reveal=fx.ease((t-j*.055-.08)*2.6);
+    if(!reveal)continue;
+    fx.ribbon(u=>{
+     let v=u*reveal, a=v*2.46-.88;
+     return [(356-j*8)*Math.cos(a)+14+j*j*2,120+j*54+Math.sin(a)*(76-j*4)+13*sin(a*2+t*2)+v*v*(94-j*8)+23*sin(v*5+j*.12)];
+    },47-j*3,.54*reveal);
+   }
+   if(stage>=2){
+    fx.ribbon(u=>[12+394*u,-60-63*sin(u*3.8)+94*u*u],46,.42);
+    fx.ribbon(u=>[19+115*u,-151-44*u+10*sin(3.14*u)],13,.8);
+    fx.ribbon(u=>[164-73*u+26*sin(5*u),-180+112*u],14,.49);
+   }
+   if(stage===3){
+    for(let i=0;i<5;i++){
+     fx.ribbon(u=>[40+u*394+35*sin(u*6+i*.14),-113-105*sin(4*u)+u*u*380+i*10],37,.16);
+     fx.ribbon(u=>[51+338*u,312+9*i-168*u+59*sin(5*u)],29,.14);
+    }
+   }
+  }
+  for(let i=0;i<(stage===5?18:7);i++){
+   let f=(t*.52+i*.618)%1,xx=240+156*Math.sin(13*i)**2;
+   fx.ribbon(u=>[xx+38*sin(6*u+i+t*4)+48*u*sin(11*u+i-t*6),493-(f+u*.36)*(stage===5?1080:820)],23+13*sin(i),.28*sin(f*Math.PI));
+  }
+  if(stage===5)for(let i=0;i<6;i++)fx.ribbon(u=>[190+u*(300-21*i)+43*sin(6*u+t*3+i*.51)+u*30*sin(16*u-t*4),-7-u*505+i*20+68*sin(u*4)],24,.36);
+  c.restore();
+ }
+ c.restore();
+}
+
 var EYEFX=(function(){
   var KG={kg_byakugan:'byakugan',kg_tenseigan:'tenseigan',kg_rinnegan:'rinnegan',kg_rinne_sharingan:'rinne',kg_ketsuryugan:'ketsuryugan'},
     LOOK={byakugan:['#f4f2fb','#d9d3ee','#cfc6f2'],tenseigan:['#fbfeff','#62c8ee','#6fdcff'],rinnegan:['#b7a4da','#b7a4da','#b28cff'],rinne:['#d3261a','#d3261a','#ff2a18'],ketsuryugan:['#2c0407','#c8101c','#ff1a28']},
@@ -49200,7 +49689,10 @@ var EYEFX=(function(){
       k=c.createRadialGradient(0,0,0,0,0,r*.25);k.addColorStop(0,'#c4f6ff');k.addColorStop(.6,'#8fe3f7');k.addColorStop(1,'#58a9c4');disc(c,0,0,r*.22,k);return;}
     if(eye==='rinnegan'||eye==='rinne'){c.globalAlpha=a;for(i=1;i<8;i++)ring(c,i*r*.42+Math.sin(t*3-i*.7)*1.6,3,eye==='rinne'?'#1c0000':'#33264d');disc(c,0,0,r*.13,'#0b0614');if(eye==='rinne'){c.rotate(turn);[.84,1.26,1.68].forEach(function(q,j){c.save();c.rotate(j*.7);tomoe(c,r,3,r*q,r*.13);c.restore();});}return;}
     if(eye==='ketsuryugan'){k=c.createRadialGradient(0,0,2,0,0,r);k.addColorStop(0,'#ff5a4a');k.addColorStop(.5,'#c8101c');k.addColorStop(1,'#5a0208');disc(c,0,0,r,k);c.globalAlpha=a;ring(c,r*.62,2,'rgba(40,0,0,.7)');c.beginPath();c.ellipse(0,0,r*.13,r*.5,0,0,7);c.fillStyle='#120000';c.fill();return;}
-    disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;c.rotate(turn);var im=picture(eye);if(im.complete&&im.naturalWidth)c.drawImage(im,-r,-r,2*r,2*r);if(/ems/.test(eye)){c.globalAlpha=a*.8;ring(c,r*.98,3,'#ffd9a0');}}
+    disc(c,0,0,r,'#ff1a08');c.globalAlpha=a;c.rotate(turn);var im=picture(eye);if(im.complete&&im.naturalWidth){
+      var pad=/^(fugaku|kagami|tajima)(\+ems)?$/.test(eye)?33:26;
+      c.drawImage(im,pad,pad,512-2*pad,512-2*pad,-r,-r,2*r,2*r);
+    }else{ring(c,r-1,2,'#170006');disc(c,0,0,r*.17,'#120006');tomoe(c,r,3,r*.56,r*.135);}if(/ems/.test(eye)){c.globalAlpha=a*.8;ring(c,r*.98,3,'#ffd9a0');}}
   var VEIN=[[[25,187],[-6,170],[-22,176],[-50,150],[-74,152]],[[22,192],[-10,200],[-30,190],[-62,206]],[[40,172],[24,140],[4,132],[-8,104],[-34,92]],[[30,205],[4,226],[-8,250],[-36,258]],[[70,168],[62,130],[74,110],[60,78]],[[-22,176],[-34,196],[-56,186]],[[4,132],[22,108],[18,84]]];
   function veins(c,g){if(g<=0)return;c.lineCap='round';VEIN.forEach(function(v,j){var n=(v.length-1)*clip(g*1.3-j*.05);for(var i=0;i<n;i++){var f=clip(n-i),p=v[i],q=v[i+1];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f);c.lineWidth=5.5-i;c.strokeStyle='rgba(176,160,205,.62)';c.stroke();}});}
   /* one picture at time t; fast: the short version */
@@ -49210,59 +49702,172 @@ var EYEFX=(function(){
       turn=w<=0?0:q0?w*w*9:Math.PI*2*(ease(w/.55)+(w>1?ease((w-1)/.45)*2:0)),live=!/^(byakugan|rinnegan|ketsuryugan)$/.test(eye);
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);
     c.translate(W/2,H*.44);c.scale(s,s);if(f&&t>z+.35){c.translate(Math.sin(t*90)*3,Math.cos(t*77)*3);}c.translate(-455,-240);
-    if(f)back(c,f,t-z);
+    if(f)back(c,f,t-z,o.stage||4,msHue(eye));
     for(var side=0;side<2;side++){c.save();if(side){c.translate(910,0);c.scale(-1,1);}
       if(eye==='byakugan')veins(c,ease((t-z-.35)/.8));
       if(open>0){
         c.save();c.globalAlpha=gl;c.shadowColor=L[0]==='#fff'?'#ffffff':L[2];c.shadowBlur=(30+50*gl)*s;lids(c,open);c.fillStyle=L[0];c.fill();c.restore();
         lids(c,open);c.fillStyle=L[0];c.fill();
-        c.save();lids(c,open);c.clip();c.translate(IX,IY);if(side)c.scale(-1,1);iris(c,eye,a,live?turn:0,t);c.restore();
+        c.save();lids(c,open);c.clip();c.translate(IX,IY);if(side)c.scale(-1,1);iris(c,o.eyePair&&o.eyePair[side]||eye,a,live?turn:0,t);c.restore();
         c.save();lids(c,open);c.clip();c.beginPath();TOP.forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.lineWidth=44;c.strokeStyle='rgba(20,8,12,.3)';c.stroke();c.restore();
         c.save();c.globalCompositeOperation='lighter';var g=c.createRadialGradient(IX,IY,IR*.3,IX,IY,IR*2.3),q=L[2];g.addColorStop(0,q);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=gl*.75*open;c.fillStyle=g;c.fillRect(IX-160,IY-160,320,320);c.restore();
         c.beginPath();TOP.forEach(function(p,i){var q=LOW[i],x=q[0]+(p[0]-q[0])*open,y=q[1]+(p[1]-q[1])*open;if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#050000';c.stroke();
         if(o.blood&&t>z+1.1&&!side){var h=ease((t-z-1.1)/1.8)*118,b=ease((t-z-1.1)/.6);c.fillStyle='#7d0c12';c.beginPath();c.moveTo(98-30*b,300);c.quadraticCurveTo(130,322,200-30*(1-b),312);c.quadraticCurveTo(160,328,146,330);c.quadraticCurveTo(143,312+h*.6,146,312+h);c.arc(137,312+h,9*b,0,Math.PI);c.quadraticCurveTo(131,312+h*.6,126,328);c.quadraticCurveTo(104,322,98-30*b,300);c.fill();c.fillStyle='rgba(255,190,190,.7)';c.beginPath();c.ellipse(134,310+h,1.8,5*b,0,0,7);c.fill();}}
       c.restore();}
-    if(f)front(c,f,t-z);}
+    if(f)front(c,f,t-z,msHue(eye));}
   function rnd(i){var x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x);}
   /* a picture lies behind the eyes; wave: how much it flickers, more towards the top of its lower half */
-  function lay(c,f,p,wave,t){var im=art(f),W=ART[f][0]*U,H=ART[f][1]*U,x=(5-15.7)*U,y=187-467*U;if(!im.complete||!im.naturalWidth)return;var n=wave?90:1,sh=im.naturalHeight/n;c.save(); // nothing is behind it yet: painted solid, then dimmed, so the strips leave no lines
-    for(var i=0;i<n;i++){var v=i/n,k=wave*clip((v-.42)*6)*clip((.8-v)*5);c.drawImage(im,0,i*sh,im.naturalWidth,sh,x+Math.sin(t*7-v*34)*k,y+v*H,W,H/n+(n>1?2.5:0));}if(p<1){c.globalAlpha=1-p;c.fillStyle='#000';c.fillRect(x-40,y-40,W+80,H+80);}c.restore();}
+  function lay(c,f,p,wave,t,hue){var im=f==='giant'?susArt(art(f),hue):art(f),W=ART[f][0]*U,H=ART[f][1]*U,x=(5-15.7)*U,y=187-467*U;if(!im.width||im.complete===false)return;var n=wave?90:1,sh=(im.naturalHeight||im.height)/n;c.save(); // nothing is behind it yet: painted solid, then dimmed, so the strips leave no lines
+    for(var i=0;i<n;i++){var v=i/n,k=wave*clip((v-.42)*6)*clip((.8-v)*5);c.drawImage(im,0,i*sh,im.naturalWidth||im.width,sh,x+Math.sin(t*7-v*34)*k,y+v*H,W,H/n+(n>1?2.5:0));}if(p<1){c.globalAlpha=1-p;c.fillStyle='#000';c.fillRect(x-40,y-40,W+80,H+80);}c.restore();}
   var U=1/.515;
   function sparks(c,t,n,col){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(var i=0;i<n;i++){var u=(t*(.35+rnd(i)*.5)+rnd(i+40))%1,x=-20+rnd(i+80)*950+Math.sin(t*3+i)*22,y=900-u*1150;c.globalAlpha=Math.sin(u*Math.PI)*.9;c.strokeStyle=col;c.lineWidth=2+rnd(i+7)*4;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(t*3+i)*6,y+8+rnd(i)*16);c.stroke();}c.restore();}
-  function back(c,f,t){var p=ease((t-.15)/.45);if(p<=0)return;
+  function back(c,f,t,stage,hue){if(newMSCast(f,c,t))return;var p=ease((t-.15)/.45);if(p<=0)return;
     if(f==='flames')lay(c,f,p,16,t);
-    if(f==='giant'){c.save();c.translate(455,900);c.scale(.9+.1*p,.9+.1*p);c.translate(-455,-900+(1-p)*120);lay(c,f,p*(.86+.14*Math.sin(t*9)),5,t);c.restore();}
+    if(f==='giant'&&stage>=2){c.save();c.translate(455,900);c.scale(.9+.1*p,.9+.1*p);c.translate(-455,-900+(1-p)*120);lay(c,f,p*(stage===2?.29:stage===3?.63:1)*(.91+.09*Math.sin(t*6)),3,t,hue);c.restore();}
+    if(f==='giant')susanooForm(c,stage,t,p,hue);
     if(f==='moon'){var im=art(f),r=(.72+.28*p)*(1+.012*Math.sin(t*5)),W=ART.moon[0]*U,H=ART.moon[1]*U,cy=187+(275-467)*U+(1-p)*190;if(im.complete&&im.naturalWidth){c.save();c.globalAlpha=p;c.globalCompositeOperation='lighter';c.drawImage(im,455-W*r/2,cy-H*r/2,W*r,H*r);c.restore();}}}
-  function front(c,f,t){if(t<.3)return;if(f==='flames')sparks(c,t,34,'#ff7a2a');if(f==='giant')sparks(c,t,22,'#b070ff');}
+  function front(c,f,t,hue){if(t<.3)return;if(f==='flames')sparks(c,t,34,'#ff7a2a');if(f==='giant')sparks(c,t,22,'hsl('+hue+',92%,72%)');}
   /* on the screen */
   function on(){if(HEADLESS||window.SL_AUTO&&!window.SL_EYEFX)return false;try{if(localStorage.getItem(KEY)==='off')return false;}catch(e){SLERR(e,'eyefx');}return !(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
   function play(eye,o){o=Object.assign({},o,{eye:eye});if(!eye||!on()||Q.length>2)return false;Q.push(o);if(!cur)next();return true;}
   function next(){var o=Q.shift();if(!o){cur=null;return;}
     var b=document.createElement('div'),c=document.createElement('canvas'),x,t0=0,len=o.jutsu!=null?(o.jutsu?1.9:1.4):3.5,done=false,dpr=Math.min(2,window.devicePixelRatio||1);cur=b;b.id='eyefx';b.setAttribute('role','img');b.setAttribute('aria-label',o.title||'Eyes');b.appendChild(c);
     var cap=document.createElement('div');cap.className='efx-cap'+(o.jutsu!=null?' fast':'');cap.innerHTML='<b>'+esc(o.title||'')+'</b>'+(o.sub?'<span>'+esc(o.sub)+'</span>':'');b.appendChild(cap);
-    document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.jutsu)art(o.jutsu);
+    document.body.appendChild(b);c.width=Math.round(b.clientWidth*dpr);c.height=Math.round(b.clientHeight*dpr);x=c.getContext('2d');if(!LOOK[o.eye]&&!/^s\d$/.test(o.eye))picture(o.eye);if(o.eyePair)o.eyePair.forEach(picture);if(ART[o.jutsu])art(o.jutsu);
     function end(){if(done)return;done=true;b.classList.add('out');setTimeout(function(){b.remove();next();},220);}
     b.onclick=function(e){e.stopPropagation();end();};setTimeout(end,len*1000+1500); // a sleeping tab never leaves it standing
     function frame(n){if(done)return;if(!t0)t0=n;var t=(n-t0)/1000;try{draw(x,c.width,c.height,o,t);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)console.error(e);return end();}if(t>len)return end();requestAnimationFrame(frame);}
     requestAnimationFrame(frame);}
   /* which eyes somebody has right now */
   function mine(id){if(id==='kg_sharingan')return 's'+Math.min(3,kgStage('kg_sharingan'));if(id==='kg_mangekyo_sharingan'||id==='kg_eternal_mangekyo_sharingan'){var q=S.mk&&mkuResolveSet(S.mk.set)||'itachi';return q+(id==='kg_eternal_mangekyo_sharingan'?'+ems':'');}return KG[id];}
-  function show(id){var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
+  function show(id){var k=D.kgs[id],e=mine(id);return !!(k&&e)&&play(e,{eyePair:msEyePair(e),title:/mangekyo/.test(id)?k.name:k.name,sub:/mangekyo/.test(id)?(MKU_SETS[e.replace('+ems','')]||{}).name:((k.stages||[])[kgStage(id)]||{}).name,blood:id==='kg_mangekyo_sharingan'});}
   return {play:play,draw:draw,show:show,mine:mine,on:on,JUTSU:JUTSU,KEY:KEY,LOOK:LOOK,busy:function(){return !!cur;}};})();
+// Tapered bands with soft edges, sampled on continuously moving curves.
+function msBrush(c,hue,t,opacity){
+ const {sin,cos,PI,min,max}=Math;
+ const ease=v=>(v=min(1,max(0,v)),v*v*(3-2*v));
+ function ribbon(fn,width,alpha){
+  if(alpha<.002)return;
+  const pts=[],n=88;
+  for(let i=0;i<=n;i++)pts.push(fn(i/n));
+  const perp=pts.map(([x,y],i)=>{
+   const a=pts[max(0,i-1)],b=pts[min(n,i+1)],dx=b[0]-a[0],dy=b[1]-a[1];
+   const r=width*Math.pow(sin(PI*i/n),.7)/(Math.hypot(dx,dy)||1);
+   return [-dy*r,dx*r];
+  });
+  c.save();c.globalCompositeOperation='lighter';
+  for(let [w,k,l] of [[1.45,.08,44],[.8,.18,52],[.45,.47,58],[.12,.87,85]]){
+   c.fillStyle='hsl('+hue+',100%,'+l+'%)';c.globalAlpha=min(1,opacity*alpha*k);
+   c.beginPath();
+   for(let a of [1,-1])for(let j=0;j<=n;j++){
+    const i=a===1?j:n-j;
+    c.lineTo(pts[i][0]+a*w*perp[i][0],pts[i][1]+a*w*perp[i][1]);
+   }
+   c.closePath();c.fill();
+  }
+  c.restore();
+ }
+ function glow(x,y,r,a){
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=min(1,a*opacity);
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'hsl('+hue+',100%,75%)');g.addColorStop(.24,'hsl('+hue+',100%,44%)');g.addColorStop(1,'transparent');
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
+ }
+ return {ribbon,glow,ease};
+}
+function newMSCast(id,c,t){
+ if(!Object.prototype.hasOwnProperty.call(newMSCast.ids,id))return false;
+ const {PI,sin,cos,pow,exp}=Math,tau=2*PI;
+ const hue=newMSCast.hues[id],{ribbon:r,glow,ease}=msBrush(c,hue,t,1);
+ const p=ease((t-.05)/.52),burst=exp(-((t-.69)**2)/.024),out=ease((1.85-t)/.55);
+ const polar=(a,d,y=1)=>[d*cos(a),d*sin(a)*y];
+ c.save();c.translate(455,477);
+ glow(0,-6,318,.19*p+.35*burst);
+ if(id==='kamui_long'||id==='kamui_short'){
+  const long=id==='kamui_long';
+  c.translate(long?0:170*sin(t*4),-75);
+  for(let j=0;j<12;j++)r(u=>{
+   let v=u*p,theta=(long?1:-1)*(tau*j/12+t*4+v*v*8);
+   return polar(theta,24+v*v*(long?430:299),long?1:.71);
+  },j%2?13:32,.75*p);
+  c.beginPath();c.arc(0,0,35*p,0,tau);c.fillStyle='black';c.fill();
+ }else if(id==='koto_subtle'||id==='koto_command'){
+  const command=id==='koto_command';
+  for(let j=0;j<11;j++)r(u=>{
+   let a=t*.84+j*tau/11+sin(u*tau)*.34,rad=240*sin(PI*u)*p;
+   return command?[380*(j/5-1)*cos(u*2.4+t*.6)+45*sin(u*6+t*3),u*846-622]:polar(a,rad,.79);
+  },command?7:15,p*.78);
+  glow(0,0,91,p);
+ }else if(id==='jikan_record'||id==='jikan_rewind'||id==='foresight'){
+  let dir=id==='jikan_rewind'?-1:1;
+  for(let j=0;j<5;j++)r(u=>{
+   let a=j*1.77+dir*t*(j%2?2:4)+u*4.9*p;
+   return polar(a,(144+j*17)*p,id==='foresight'?.36+.08*j:1);
+  },7,p*.88);
+  for(let j=0;j<45;j++){
+   let a=tau*j/45+t*dir*.45,[x,y]=polar(a,201*p,id==='foresight'?.65:1);
+   glow(x,y,j%5?5:12,p*.8);
+  }
+  let angle=dir*(t*2+ease((t-.5)*3)*3.1);
+  if(id!=='foresight')for(let j=0;j<2;j++)r(u=>polar(angle*(j?1:.24),u*(j?196:126)*p),9,p);
+  else for(let j=0;j<3;j++)r(u=>[420*(u-.5),(-1+j)*54+72*sin(u*PI*2+t*3)],8,p*.9);
+ }else if(id==='beast_command'||id==='kagutsuchi'){
+  for(let side of [-1,1]){
+   c.save();c.scale(side,1);
+   if(id==='beast_command'){
+    r(u=>[38+u*237,49-110*u+38*sin(PI*u)],36,p);
+    glow(143,25,74,p);
+    for(let j=0;j<4;j++)r(u=>[22+u*242,-6-128*u+j*11+45*sin(4*u)],6,p*.64);
+   }
+   for(let j=0;j<9;j++)r(u=>[30+39*j+u*32+u*33*sin(8*u-5*t+j),182-u*p*(190+215*sin(j+1)**2)],id==='kagutsuchi'?26:12,.62*p);
+   c.restore();
+  }
+ }else if(id==='severance_gaze'||id==='zero_gap'||id==='false_fate'){
+  const speed=id==='zero_gap',fate=id==='false_fate';
+  c.rotate(speed?-.11:-.54);
+  for(let j=0;j<(speed?22:9);j++){
+   let v=ease((t-.22-j*.012)*3.4),dy=sin(j*27)*(speed?156:62);
+   r(u=>[-685+u*1360*v,dy+sin(u*4+j*.13+t*3)*(fate?82:36)+(fate?49*sin(11*u+j+t*3):0)],j===0?22:6,p*(j?.52:1));
+  }
+  glow((ease((t-.21)*2.5)-.5)*1040,0,126,p);
+ }else if(id==='reality_gaze'||id==='true_face'){
+  for(let j=0;j<17;j++){
+   let a=j*2.4,v=ease((t-.4-.09*sin(j))*1.65);
+   r(u=>polar(a+.18*sin(8*u+j)+v*.41,34+p*(58+u*151)+v*(90+169*sin(j)**2)),j%3?6:15,p*(1-v*.64));
+  }
+  for(let s of [-1,1])r(u=>[s*(u*185),72*sin(u*PI)*sin(t*3)-u*94],13,p);
+ }else if(id==='echo_loop'||id==='mirror_world'){
+  for(let j=0;j<6;j++)r(u=>{
+   let a=t*2+u*tau*p+j*.57;
+   return id==='echo_loop'?[318*sin(a),120*sin(2*a+j*.19)]:[(j%2?-1:1)*(158+118*cos(a)),181*sin(a+t*.3+j*.26)];
+  },12,p*.74);
+ }else if(id==='blood_debt'){
+  for(let j=0;j<19;j++)r(u=>polar(j*2.4+u*1.77+t*.7,(22+u*(185+86*sin(j*4+t)))*p),16,p*.74);
+  glow(0,0,106,p*(.6+.3*sin(t*10)));
+ }else{
+  for(let j=0;j<11;j++)r(u=>{
+   let a=u*5.2*p+j*2.4+t*(j%2?1:-1);
+   return id==='father_shield'?polar(a,185+33*sin(3*a+t+j*.23),.9):[300*cos(a),136*sin(2*a+t+j*.24)];
+  },9,.61*p);
+ }
+ for(let j=0;j<68;j++){
+  const a=j*2.4,v=(t*.59+j*.618)%1,[x,y]=polar(a+.34*v,74+415*v);
+  glow(x,y-67,2+6*(j%4)/3,.8*p*sin(v*PI)*out);
+ }
+ c.restore();return true;
+}
+newMSCast.hues={kagutsuchi:286,kamui_long:216,kamui_short:191,koto_subtle:154,koto_command:119,jikan_record:45,jikan_rewind:193,reality_gaze:205,echo_loop:277,false_fate:355,fate_reversal:41,severance_gaze:350,zero_gap:22,beast_command:9,foresight:45,mirror_world:184,true_face:274,blood_debt:350,father_shield:211};
+newMSCast.ids=Object.fromEntries(Object.keys(newMSCast.hues).map(k=>[k,k]));
+
+Object.assign(EYEFX.JUTSU,newMSCast.ids);
 window.EYEFX=EYEFX;
 /* the moment it awakens, and every new tomoe */
 var _efAwaken=awaken;awaken=function(id){var had=hasKG(id),r=_efAwaken.apply(this,arguments);try{if(!had&&hasKG(id))EYEFX.show(id);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}return r;};
 var _efMastery=addMastery;addMastery=function(id){var a=hasKG(id)?kgStage(id):-1,r=_efMastery.apply(this,arguments);try{if(id==='kg_sharingan'&&a>=0&&kgStage(id)>a)EYEFX.show(id);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}return r;};
 /* in a fight: first the eye, then what it does; each only once a fight. And the button in the bloodline tab */
-var efSeen={},_efRun=runCombat;runCombat=function(){efSeen={};return _efRun.apply(this,arguments);};
-function efUse(a){ // what a button of the fight shows, or null
-  var ab=a==='eye:R'?S.mk&&S.mk.R&&S.mk.R.ab:a==='eye:L'||a==='eye:u'?S.mk&&S.mk.L&&S.mk.L.ab:a==='eye:sus'?'susanoo':null;
-  if(ab&&MKU_AB[ab])return {k:ab,eye:EYEFX.mine(hasKG('kg_eternal_mangekyo_sharingan')?'kg_eternal_mangekyo_sharingan':'kg_mangekyo_sharingan'),title:MKU_AB[ab].n,jutsu:EYEFX.JUTSU[ab]||''};
-  return null;}
 if(!HEADLESS&&document.addEventListener)document.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('[data-cb],[data-eyefx]'):null;if(!b||!S)return;
   try{if(b.hasAttribute('data-eyefx')){if(!EYEFX.show(b.getAttribute('data-eyefx')))toast('Eye animations are off (menu, or your device asks for less motion).');return;}
-    var u=efUse(b.getAttribute('data-cb'));if(!u||efSeen[u.k])return;efSeen[u.k]=1;EYEFX.play(u.eye,u);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}},true);
+    var act=b.getAttribute('data-cb');if(act&&act.startsWith('eye:')&&!b.disabled)msCastVisual(act);}catch(e){SLERR(e,'eyefx');if(window.SL_DEBUG)throw e;}},true);
 var _efMenu=menu;menu=function(){_efMenu.apply(this,arguments);var c=$('m-close');if(!c||!c.parentNode||!c.parentNode.insertBefore)return;
   var b=document.createElement('button');b.className='btn';b.id='m-eyefx';function off(){try{return localStorage.getItem(EYEFX.KEY)==='off';}catch(e){SLERR(e,'eyefx');return false;}}
   function say(){b.innerHTML='<span>👁️ Eye animations: '+(off()?'Off':'On')+'</span>';}say();c.parentNode.insertBefore(b,c);b.onclick=function(){try{localStorage.setItem(EYEFX.KEY,off()?'on':'off');}catch(e){SLERR(e,'eyefx');}say();};};
