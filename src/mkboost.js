@@ -232,5 +232,5 @@ var _mkbDo=doAction;doAction=function(c,f,o,act){var k=MKB_SENJU_ACT[act],cd0=k?
   if(k&&((f.cds[act]||0)>cd0||f.ch<ch0)&&!c.over){if(k==='bind'&&o.hp>0){o.skip=Math.max(o.skip,2);c.log.push('🌳 Wooden roots lock '+(o.isP?'you':o.name)+' in place for 2 turns.');}
     if(k==='heart'){addMod(f,'def',30,5);var sv=Math.round(f.maxhp*0.1);f.shield+=sv;f.shT=Math.max(f.shT,5);c.log.push('🌳 Heartwood Body: about 40% of incoming damage is blocked for 5 turns.');}}
   return r;};
-var _mkbPF=playerFighter;playerFighter=function(){var f=_mkbPF.apply(this,arguments);try{if(S&&S.clan==='clan_senju'&&f&&!f.senjuHP){f.senjuHP=1;var fr=f.hp/f.maxhp;f.maxhp=Math.round(f.maxhp*1.25);f.hp=Math.round(f.maxhp*fr);}}catch(e){}return f;};
+// Constitution is applied once in cbVitality.
 try{combatAPI.playerFighter=playerFighter;}catch(e){}

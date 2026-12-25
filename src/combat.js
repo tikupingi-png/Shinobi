@@ -54,16 +54,18 @@ function newFighter(o){
 }
 function playerFighter(){
   var ids=Object.keys(S.kg), b=kgBonus(ids,{}); if(hasKG('kg_mangekyo_sharingan'))b.atk=(b.atk||0)+0.08; if(hasKG('kg_eternal_mangekyo_sharingan'))b.atk=(b.atk||0)+0.07;
-  var seen={},moves=[],hpMult=1;
+  var seen={},moves=[];
   Object.keys(S.learned).forEach(function(nid){var n=findNode(nid);if(!n||n.msAb)return;
-    (n.effects||[]).forEach(function(e){var m=/\+(\d+)% max HP/.exec(e.text||'');if(m)hpMult+=(+m[1])/100;});
+
     (n.technique_ids||[]).forEach(function(t){if(seen[t])return;seen[t]=1;var mv=mkMove(t);if(mv)moves.push(mv);});});
   var eyes=[]; if(S.mk&&!S.blind){[].concat(MKU.eyes()||[]).forEach(function(x){eyes.push(x);});}
   var sh=hasKG('kg_sharingan')&&!S.blind?(2+2*Math.min(3,kgStage('kg_sharingan'))):0;
-  var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,hpMult:hpMult,hpFrac:0.3+0.7*S.health/100,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
+  var f=newFighter({name:S.name,lv:S.level,st:S.stats,isP:true,moves:moves,b:b,strain:S.strain,eyes:eyes,sharingan:hasKG('kg_sharingan')&&!S.blind?1+Math.min(3,kgStage('kg_sharingan')):0,sh:sh,kgs:ids});
+  var life=cbVitality();
+  f.hp=f.start=life.hp;f.maxhp=life.max;f.rankDamageScale=life.attack/Math.max(1,hpFor(f.lv,f.st.stamina));
   f.impact154=!!(seen.tq_sg_strength||S.learned.sg_heal_str);if(f.sand){f.shield=Math.round(f.maxhp*f.sand);f.shT=3;}
   var iv=inv(),gw=iv.gear||{};
-  if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.armor){var ah=Math.round(f.maxhp*gw.armor.v/100);f.maxhp+=ah;f.hp+=ah;} if(gw.charm)f.dodge+=gw.charm.v;
+  if(gw.weapon)f.kgAtk+=gw.weapon.v/100; if(gw.charm)f.dodge+=gw.charm.v;
   (iv.buffs||[]).forEach(function(b){if(b.f>0)f.mods.push({k:b.k,v:b.v,t:99,n:b.n,fight:1});});
   f.nat=playerNat();
   return f;
@@ -112,7 +114,7 @@ function genEnemy(rk,opts){
         mku:(window.MKU&&MKU.canon)?MKU.canon(c.id):[],dmgBonus:dmgB};
     }
   }
-  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),tough:tough,lv:rk==='S'?Math.min(64,lv-19):lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
+  return {name:(tough?'Tough ':'')+pickA(ENEMY_NAMES[rk]),clan:opts.clan,age:opts.age,tough:tough,lv:rk==='S'?Math.min(64,lv-19):lv,tier:rk,stats:null,base:base,techs:null,dmgBonus:dmgB};
 }
 function canonEnemy(rk,opts,fallbackName){
   var e=genEnemy(rk,opts||{});
@@ -132,14 +134,18 @@ function worldOpponent(en,rank){
   }
   var limit=({D:14,C:29,B:48,A:60,S:64})[tier]||60;
   en.lv=clamp(en.lv||TIER_LV[tier]||20,1,limit);
-  if(!person&&tier==='S')en.base=Math.min(en.base||68,70);
+  if(!person){
+    en.base=Math.min(en.base||40,70);
+    en.dmgBonus=Math.min(en.dmgBonus||0,.15);
+  }
   return en;
 }
 function enemyFighter(en){
   worldOpponent(en);
   var st={}; STATS.forEach(function(k){st[k]=clamp(Math.round((en.base||40)+ri(-5,5)+(en.statBias&&en.statBias[k]||0)),5,100);});
   if(en.stats)STATS.forEach(function(k){if(en.stats[k]!=null)st[k]=en.stats[k];});
-  var rk=rankOfLevel(en.lv); if(en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier; var ids=(en.techs||[]).filter(function(t){return D.techs[t];});
+  if(!en.beast&&!CHAR[en.cid||en.id])STATS.forEach(function(k){st[k]=Math.min(st[k],78);});
+  var rk=rankOfLevel(en.lv); if(en.tier&&'DCBAS'.indexOf(en.tier)<'DCBAS'.indexOf(rk))rk=en.tier; var ids=(en.techs||[]).filter(function(t){return D.techs[t]&&(en.beast||CHAR[en.cid||en.id]||D.techs[t].r!=='S');});
   if(!ids.length){var lo=techPool('DCBAS'.charAt(Math.max(0,'DCBAS'.indexOf(rk)-1))),hi=techPool(rk);if(hi.length)ids.push(pickA(hi));for(var i=0;i<2&&lo.length;i++)ids.push(pickA(lo));}
   if(!(en.techs||[]).length){var sp=supPool(rk);if(sp.length&&R()<0.7)ids.push(pickA(sp));}
   var moves=[],seen={};ids.forEach(function(t){if(seen[t])return;seen[t]=1;var m=mkMove(t);if(m)moves.push(m);});
@@ -212,6 +218,7 @@ function doActionBody(c,f,o,act){
   if(act==='eye:u'){MKU.usePlayer(c,f,o);return;}
   if(act.indexOf('mku:')===0){MKU.useNpc(c,f,o,act.slice(4));return;}
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0]; f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2));
     var txt=[]; 
     m.fx.forEach(function(e){
       if(e.k==='d'){var blast=act==='t:tq_bijuu_bomb'||act==='t:tq_jin_ten';
@@ -364,7 +371,8 @@ function showCombat(c){
     h+=frBody(c); // fightread.js: everything you know, sorted by what it is for
   }
   $('mbox').innerHTML=h;$('modal').classList.add('on');
-  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){step(c,b.getAttribute('data-cb'));showCombat(c);};});
+  Array.prototype.forEach.call($('mbox').querySelectorAll('[data-cb]'),function(b){b.onclick=function(){var action=b.getAttribute('data-cb');c.manualCast=action;
+    try{step(c,action);}finally{delete c.manualCast;}showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-ct]'),function(b){b.onclick=function(){c.ui.fr=b.getAttribute('data-ct');showCombat(c);};});
   Array.prototype.forEach.call($('mbox').querySelectorAll('[data-spend154]'),function(b){b.onclick=function(){c.channel154=Number(b.getAttribute('data-spend154'));showCombat(c);};});
   frBind(c);var au=$('cb-auto');if(au)au.onclick=function(){c.channel154=1;autoResolve(c);showCombat(c);};
@@ -575,7 +583,8 @@ dealDamage=function(c,att,def,power,scale,noDodge){
 var _p2fDo=doAction;
 doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
-    if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd; var txt=[];
+    if(m&&TENS_IDS[m.tid]){var A=f.isP?'You':f.name; f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2)); var txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='s'){var sv=Math.round(Math.min(e.v,f.maxhp*0.8));f.shield+=sv;f.shT=Math.max(f.shT,e.t||2);txt.push('+'+sv+' shield');}
@@ -649,7 +658,8 @@ var _p2fDo2=doAction;
 doAction=function(c,f,o,act){
   if(act.indexOf('t:')===0){var m=f.moves.filter(function(x){return x.id===act;})[0];
     if(m&&!TENS_IDS[m.tid]&&(m.fx||[]).some(function(e){return e.k==='b'||e.k==='s';})){
-      f.ch-=m.cost; f.cds[m.id]=m.cd; var A=f.isP?'You':f.name, txt=[];
+      f.ch-=m.cost; f.cds[m.id]=m.cd;
+    if(f.isP&&c.manualCast===act&&typeof signatureCast==='function')signatureCast(act.slice(2)); var A=f.isP?'You':f.name, txt=[];
       m.fx.forEach(function(e){
         if(e.k==='d'){var r=dealDamage(c,f,o,e.p,e.s);txt.push(r.dodged?'dodged':r.dmg+(r.crit?' crit':''));}
         else if(e.k==='h'){var h=Math.round(f.maxhp*e.v/100);f.hp=Math.min(f.maxhp,f.hp+h);txt.push('heals '+h);}

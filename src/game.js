@@ -1428,6 +1428,7 @@ function ninjaTab(){
   var _rgTitle=_isRg?(typeof rgRankInfo==='function'?rgRankInfo(S.rogue.rank).label:'Missing-Nin'):rankTitle();
   var h='<h2>'+(_isRg?'🩸 ':'🥷 ')+esc(_rgTitle)+' · Level '+S.level+'</h2>'+(window.anbuPanel?anbuPanel():'')+'<div class="card"><div class="muted">Jutsu mastery: <b>'+mtSum()+'</b> · Energy this year: <b>'+S.actions+'</b>/4 · Power '+Math.round(power())+'</div></div>'+rankCard();
   if(!S.alive)return h+'<div class="muted">This life is over.</div>';
+  h+=cbVitalityCard();
   if(window.politicsCard)h+=politicsCard();
   if(window.childCard)h+=childCard();
   if(window.earlyCard)h+=earlyCard();
