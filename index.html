@@ -12760,7 +12760,7 @@ function wtConqFate(v,how,quiet){var c=wtConq()[v];if(!c)return;c.how=how;var w=
   if(!quiet)save();}
 function wtConqYear(){if(!S||!S.alive||typeof wdEnsure!=='function')return;var c=wtConq(),w=wdEnsure();Object.keys(c).forEach(function(v){var q=c[v];if(q.y===curYear())return;
     if(q.how==='vassal'&&q.by===S.village&&S.rank==='kage'){var t=ri(4000,9000);S.ryo+=t;log('📜 '+vname(v)+' pays you '+fmt(t)+' ryō in tribute.','good');}
-    var risk=q.how==='annex'?0.1:q.how==='vassal'?0.05:0.2;if(R()<risk){var cap=WT_CAPR[v];if(cap&&w.own[cap]!==undefined){w.own[cap]=v;delete c[v];log('🔥 Rebellion! '+vname(v)+' rises up and takes back its capital from '+vname(q.by)+'.',q.by===S.village?'bad':'info');if(q.by===S.village)w.rel[v]=-80;}}});}
+    if(q.how==='annex')return;var risk=q.how==='vassal'?0.05:0.2;if(R()<risk){var cap=WT_CAPR[v];if(cap&&w.own[cap]!==undefined){w.own[cap]=v;delete c[v];log('🔥 Rebellion! '+vname(v)+' rises up and takes back its capital from '+vname(q.by)+'.',q.by===S.village?'bad':'info');if(q.by===S.village)w.rel[v]=-80;}}});}
 /* conquered villages are out of every war */
 if(typeof wfFronts==='function'){var _wtFrC=wfFronts;wfFronts=function(){return _wtFrC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
 if(typeof wmFoes==='function'){var _wtFoC=wmFoes;wmFoes=function(){return _wtFoC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
@@ -40380,7 +40380,9 @@ var CRISIS=(function(){
       return {c:c,id:c.id,ok:!why,why:why,odds:c.stat?odds(c,X):null};});}
   function odds(c,X){var v=(S.stats[c.stat]||0)*0.6+S.level*0.5;return clamp(0.5+(v-call(c.dc,X))/60,0.08,0.95);}
   function oddsWord(p){return p>=0.8?'very likely':p>=0.6?'likely':p>=0.4?'even odds':p>=0.2?'risky':'desperate';}
-  function wait(){var A=active();if(!A||A.pend)return false;var def=DEFS[A.id];A.log.push({t:A.t,x:word(def,'aidLog',ctx(def,A)),c:'you'});
+  function wait(){var A=active();if(!A||A.pend)return false;
+    if(A.f.operation)return choose('battleline','hold'+A.t).ok;
+    var def=DEFS[A.id];A.log.push({t:A.t,x:word(def,'aidLog',ctx(def,A)),c:'you'});
     A.aid=(A.aid||0)+1;if(A.aid<=2)A.pts++;tick(def,A);return true;}
   function choose(rid,cid,result){ // result: only for tests and headless callers that decide a fight or a roll themselves
     var A=active();if(!A||A.pend)return {ok:false,reason:'Finish the fight first.'};
@@ -40405,7 +40407,7 @@ var CRISIS=(function(){
   function fightNow(){
     var A=active(),p=A&&A.pend;if(!p)return {ok:false};
     var c=findChoice(p),f=c.fight,en=stEnemy(f.name,f.cid||null,f.tier,f.adj||0);en.name=f.name;
-    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok)queueResult(o);}}});
+    queueModal({combatSpec:{kind:'duel',rank:f.tier,title:f.title,enemy:en,lethal:false,noKS:1,onEnd:function(r){var o=settle(r);if(o.ok&&!A.f.operation)queueResult(o);}}});
     return {ok:true,fight:true};}
   function findChoice(p){var r=DEFS[active().id].routes.filter(function(x){return x.id===p.r;})[0],out=null;
     r.stages.forEach(function(s){s.ch.forEach(function(c){if(c.id===p.c)out=c;});});return out;}
@@ -40439,6 +40441,7 @@ var CRISIS=(function(){
       return '<div class="cr-a'+(up?'':' out')+'">'+face(a.look?a.look(X):a.id)+'<div><b>'+esc(call(a.n,X))+'</b><small>'+esc(hurt?hurt.why:up?a.doing(X):ws.reason)+'</small></div></div>';}).join('');}
   function html(){
     var A=active(),def=DEFS[A.id],X=ctx(def,A),ph=def.phases.filter(function(p){return p.from<=A.t;}).pop(),L=routes();
+    if(A.f.operation)return FRONT_CAMPAIGN.view(A);
     var h='<section class="cr" aria-label="Historical crisis"><div class="cr-h"><small>Year '+A.y+' · time is frozen</small><h2>'+esc(def.title)+'</h2><p><b>'+esc(ph.n)+'</b> · '+esc(ph.x)+'</p>'+
       '<div class="cr-c" role="img" aria-label="'+(def.len-A.t)+' of '+def.len+' moments left">'+Array.from({length:def.len},function(_,i){return '<i class="'+(i<A.t?'on':i===A.t?'now':'')+'"></i>';}).join('')+'</div>'+
       '<small>'+esc(def.clock(A.t))+' · '+(def.len-A.t)+' moment'+(def.len-A.t===1?'':'s')+' left before this is decided</small></div>';
@@ -40485,7 +40488,11 @@ var CRISIS=(function(){
   function onClick(e){
     var t=e.target&&e.target.closest?e.target.closest('[data-cr]'):null;
     if(t&&active()&&!modalOn){var a=t.getAttribute('data-cr');
-      if(a==='go')openRoute(t.getAttribute('data-r'));else if(a==='wait'){wait();render();}else if(a==='fight')fightNow();
+      if(a==='order'&&active().f.operation){
+        var o=choose('battleline',t.getAttribute('data-order'));
+        if(!o.ok)toast(o.reason);
+        else if(!o.fight&&!o.over)render();
+      }else if(a==='go')openRoute(t.getAttribute('data-r'));else if(a==='wait'){wait();render();}else if(a==='fight')fightNow();
       e.stopPropagation();return;}
   }
   var SAFE='#modal,#create,#m-close,#mn-x,#m-new,#m-tree,#m-grave,#m-jgal,#m-auto,#m-chron,#m-slots,#shindai-appearance-entry,#jgal,dialog,.cr-x,[data-cr]';
@@ -45142,7 +45149,9 @@ var FRONTB=(function(){
       lines:[b.i+' '+rec.title.replace(/^\S+ /,'')].concat(['a','b','d','c','e','g'].filter(function(k){return C[k];}).map(function(k){return C[k].n+' '+say[st[k]||'ok'];}))};
     if(r.win!==(r.our>r.their)){var t=r.our;r.our=r.their;r.their=t;}if(r.our===r.their)r[win?'our':'their']++;
     var t2=aoS();if(t2)t2.aoD=y+'#'+f.k+'#'+f.v;
-    try{aoAfter(war,f.v,r,true);}catch(e){SLERR(e,'crisis-front');if(window.SL_DEBUG)throw e;}
+    try{if(f.operation&&f.operation.retreat){
+      var liveWar=wtWar(f.k);if(liveWar&&liveWar.fronts.indexOf(f.v)>=0)wtNudge(liveWar,f.v,-6,'your squad withdrew from the battlefield');
+    }else aoAfter(war,f.v,r,true);}catch(e){SLERR(e,'crisis-front');if(window.SL_DEBUG)throw e;}
     try{wyAdd(f.k,b.i+' '+f.mem);}catch(e){SLERR(e,'crisis-front');}save();}
   function foeNote(q,war,v,y,out,r,b){wfEnsure();var m=S.wf.met,o=m[q.id]||(m[q.id]={n:q.n,v:v,fights:0});o.n=q.n;o.v=v;o.w=war.w&&war.w.id||'';o.y=y;o.out=out;o.rel=out==='killed'?'':r;o.fights=(o.fights||0)+1;o.front=v;o.t=o.t||'';S.wf.last={y:y,f:q.id};
     if(out!=='killed'&&CHAR[q.id]&&WLEDGER.actorStatus(q.id).state!=='dead'){var n=npc(q.id);if(!n.mt){n.met=1;n.mt={how:'fought at “'+b.t+'”',y:y};}WLEDGER.relate(q.id,{friendship:r==='respect'?8:0},r==='respect'?'You let them walk away in the war.':'You stood on opposite sides at “'+b.t+'”.');}}
@@ -56219,6 +56228,223 @@ var BATTLECRAFT=(function(){
     }
     c.restore();
   };
+})();
+
+/* Timed war fronts. Existing mid-event saves keep their original scripts and routes. */
+var FRONT_CAMPAIGN=(function(){
+  'use strict';
+  var fields={
+    wells:['The Dry Line','Dunes','Water for the column','Cut off the dune patrol','Drive the ambushers off the well','Break the siege at the cistern'],
+    strings:['The Puppet Screen','Caravan road','Supply wagons','Break the decoy screen','Follow the wires to the puppet master'],
+    stair:['Last Stand on the Cliff','Cliff fortress','Wounded evacuated','Silence the ridge skirmishers','Stop the climbers at the stair','Defend the last stretcher from the siege captain'],
+    under:['Breach Below','Tunnels','Squad extracted','Fight through the tunnellers','Break the rear ambush at the air shaft'],
+    kites:['Lightning Ridge','Mountains','Beacons secured','Fight for the ridge','Drive the lightning squad back','Take the summit'],
+    bell:['Before the Alarm','Prison roofs','Prisoners rescued','Cut through the roof patrol','Stop the warden at the bell tower'],
+    lamps:['Fogbound','Harbour','Boats escorted','Silence the scouts at the pier','Ambush the divers in the reef','Destroy the blockade'],
+    tide:['The Red Tide','Beach','Supply line severed','Clear the landing','Breach the sea wall','Break the supply escort','Defeat the coastal commander'],
+    pumps:['The Broken Sluice','Flooded streets','Families evacuated','Fight across the canal','Drive the saboteurs off the footbridge','Take back the pump house'],
+    masks:['Poison Wind','Rain district','Medics protected','Intercept the masked patrol','Break the poison cordon','Defend the field hospital'],
+    forest:['Canopy Ambush','Deep forest','Escape route secured','Sweep the branches','Fight through the vine traps','Block the enemy pursuit','Defeat the commander in the clearing'],
+    rice:['Three Bridges','Rice terraces','Reinforcements blocked','Break the first picket','Stop the convoy on the bridge','Drive the escort back across the river'],
+    swap:['The Broken Truce','Exchange ground','Prisoners escorted','Expose the hidden archers','Repel the ambush on the return column'],
+    inn:['Blue Door Siege','Backstreets','Defenders relieved','Storm the alley barricade','Clear the rooftops','Hold the courtyard'],
+    letter:['Through the Lines','River road','Dispatch delivered','Ambush the interceptors','Cut through the pursuit at the ford'],
+    wall:['Hold the Inner Gate','Village ramparts','Shelters defended','Repel the ladder teams','Push back the breach squad','Fight across the shelter road','Stand against the assault commander'],
+    embers:['Ashfall','Village rooftops','Districts defended','Intercept the fire squad','Chase the saboteurs across the roofs','Capture the square']
+  };
+  var orders=[
+    ['strike','⚔️','Press the attack','+22% attack for 3 turns. The enemy hits 12% harder.'],
+    ['hold','🛡️','Hold formation','Your squad shields 14% of your maximum HP.'],
+    ['flank','💨','Flank','Spend 10% of max chakra to break their guard and cut defense by 24% for 4 turns.'],
+    ['rally','🩹','Call the medic','Once per battle. Recover 22% HP and 18% chakra. The enemy gains a turn of cover.'],
+    ['retreat','↩','Withdraw the squad','End the battle now. Concede ground and keep your surviving squad together.']
+  ];
+  function op(){var a=CRISIS.active();return a&&a.f.operation;}
+  function action(a){return a.pend&&a.pend.c.replace(/[0-9]+$/,'');}
+  function resources(o){
+    return o.vitals?'❤️ '+o.vitals.hp+' / '+o.vitals.maxhp+' HP · 🔵 '+o.vitals.ch+' / '+o.vitals.maxch+' chakra':'HP, chakra and cooldowns carry between fights.';
+  }
+  function opponent(a,i){
+    var o=a.f.operation,role=i===o.total-1?'e':i===o.total-2&&i>0?'g':null,
+        foe=role&&a.f.cast[role],rank=(RANK_IDX[S.rank]||0)<3?['D','C','C','B']:['C','B','B','A'];
+    var tier=rank[i===o.total-1?3:i],cid=foe&&foe.id&&CHAR[foe.id]&&WLEDGER.actorStatus(foe.id).available?foe.id:null;
+    if(cid&&TIER_LV[foe.tier])tier=foe.tier;
+    return {name:foe?foe.n:i?'Breach specialist':'Advance scout',cid:cid,tier:tier,lv:TIER_LV[tier]};
+  }
+  function view(a){
+    var o=a.f.operation,d=fields[a.id.slice(6)],i=a.t,foe=opponent(a,i),team=a.f.cast;
+    var h='<section class="cr" aria-label="Battlefield"><div class="cr-h"><small>'+esc(d[1])+' · '+esc(a.f.wn)+' · Year '+a.y+'</small><h2>⚔️ '+esc(d[0])+'</h2>'+
+      '<div class="cr-c" aria-label="Wave progress">'+Array.from({length:o.total},function(_,n){return '<i class="'+(n<i?'on':n===i?'now':'')+'"></i>';}).join('')+'</div>'+
+      '<b>Wave '+(i+1)+' of '+o.total+' · '+esc(d[i+3])+'</b><p>'+esc(foe.name)+' · '+esc(vname(a.f.v))+' · '+foe.tier+' rank</p><small>'+esc(resources(o))+'</small></div>';
+    if(a.pend)return h+'<button class="btn pri" data-cr="fight">⚔️ Resume the fight</button></section>';
+    h+='<div class="card"><b>'+esc(team.a.n)+'</b> · '+esc(o.report)+'<br><small>'+esc(d[2])+' · '+Math.round(a.m.goal)+'% · Formation '+Math.round(a.m.line)+'%</small></div><h3>Battle orders</h3>';
+    orders.forEach(function(row){
+      var why=blocked(o,row[0]);
+      h+='<button class="btn cr-r" data-cr="order" data-r="battleline" data-order="'+row[0]+i+'"'+(why?' disabled':'')+'><span class="cr-i">'+row[1]+'</span><div class="grow">'+row[2]+'<small>'+esc(why||row[3])+'</small></div></button>';
+    });
+    h+='<details class="card"><summary>Battle log · '+esc(team.b.n)+' on the flank</summary>';
+    return h+a.log.slice(-10).reverse().map(function(l){return '<p>'+esc(l.x)+'</p>';}).join('')+'</details></section>';
+  }
+  function blocked(o,key){
+    if(key==='rally'&&o.med)return 'The medical team has already moved out.';
+    if(key==='flank'&&o.vitals&&o.vitals.ch<Math.ceil(.1*o.vitals.maxch))return 'Not enough chakra to flank.';
+    return '';
+  }
+  function install(id){
+    var old=CRISIS.defs[id],d=fields[id.slice(6)],n=d.length-3,original=old.begin;
+    function outcome(X,order,won){
+      var o=X.f.operation,i=X.t;
+      if(order==='retreat'||o.fled){
+        o.retreat=true;X.f.over=1;X.add('line',-22);
+        return 'You give the signal and pull back behind the reserve line.';
+      }
+      if(!won){
+        X.f.over=1;o.defeat=true;X.add('line',-47);
+        if(!o.combat)X.wound(7);
+        var ally=X.f.cast.b;
+        if(ally&&X.m.line<35){
+          X.f.st.b='hurt';X.f.why.b='Wounded during the withdrawal';
+          if(ally.id)X.hurtActor(ally.id,ally.n+' is injured covering your retreat.');
+        }
+        return 'The enemy breaks through. '+X.f.cast.a.n+' gets the squad clear.';
+      }
+      o.wins++;o.prev=order;
+      X.pts(order==='strike'?3:2);
+      X.add('goal',100/n);X.add('line',order==='hold'?12:order==='strike'?-12:order==='rally'?-9:-4);
+      if(order==='rally')o.med=1;
+      if(i===n-1){X.f.eb=1;X.f.over=1;}
+      o.report={strike:'Their formation is broken. We can push straight through.',hold:'We held. The next wave will hit our shield line.',flank:'We’re behind their screen. They have no cover.',rally:'Medics falling back. We’re on our own now.'}[order];
+      return d[i+3]+' — secured. '+o.report;
+    }
+    function order(row,i){
+      var key=row[0],option={id:key+i,t:row[2],why:function(X){return blocked(X.f.operation,key);},
+        ok:function(X){return outcome(X,key,true);},bad:function(X){return outcome(X,key,false);}};
+      if(key!=='retreat')option.fight={
+        get name(){return opponent(CRISIS.active(),i).name;},get cid(){return opponent(CRISIS.active(),i).cid;},
+        get tier(){return opponent(CRISIS.active(),i).tier;},get lv(){return TIER_LV[this.tier];},
+        title:d[i+3]+' · '+row[2]+' ('+(i+1)+'/'+n+')'};
+      return option;
+    }
+    var route={id:'battleline',t:d[0],i:'⚔️',from:0,to:n,at:'near',place:d[1],stages:d.slice(3).map(function(x,i){
+      return {x:x,who:function(){return null;},ch:orders.map(function(row){return order(row,i);})};
+    })};
+    // Definition getters retain old saves until the operation already in progress is resolved.
+    var def=Object.create(old);
+    Object.defineProperties(def,{
+      routes:{get:function(){return op()?[route]:old.routes;}},
+      len:{get:function(){return op()?n:old.len;}},
+      title:{get:function(){return op()?'⚔️ '+d[0]:old.title;}},
+      phases:{get:function(){return op()?d.slice(3).map(function(x,i){return {from:i,n:x,x:x};}):old.phases;}},
+      words:{get:function(){return op()?{open:'Give battle orders'}:old.words;}}
+    });
+    def.begin=function(X){
+      original(X);
+      var team=X.f.cast;
+      X.f.operation={total:n,wins:0,report:'Contact! '+team.b.n+' has the flank. We need your orders.'};
+      X.A.log=[];X.m.goal=0;X.m.line=76;X.say(d[3]+'. '+team.a.n+' signals from cover.');
+    };
+    def.intro=function(X){return X.f.operation?d[1]+' · '+X.f.wn+'\n\n'+d[3]+'. '+X.f.cast.e.n+' has committed reserves. '+X.f.cast.a.n+' takes point and '+X.f.cast.b.n+' covers the flank.\n\n'+n+' linked fights. '+resources(X.f.operation)+' You may withdraw between waves.':old.intro(X);};
+    def.tick=function(t,X){if(!X.f.operation)return old.tick(t,X);if(t+1>=n)X.f.over=1;};
+    def.resolve=function(X){
+      var o=X.f.operation;if(!o)return old.resolve(X);
+      var won=!X.A.absent&&!o.retreat&&!o.defeat&&o.wins===o.total;
+      X.f.win=won?1:0;X.f.over=1;
+      X.f.mem=(won?'Victory':o.retreat?'Withdrawal':'Defeat')+' at '+d[0]+' · '+o.wins+' of '+n+' positions secured.';
+      var lines=[X.f.mem,won?d[2]+'. '+X.f.cast.e.n+' gives the order to fall back.':o.retreat?'Your squad withdraws. The enemy takes the ground you left.':'The assault has stalled. Survivors fall back to the reserve line.'];
+      if(X.f.st.b==='hurt')lines.push(X.f.cast.b.n+' was wounded covering the withdrawal.');
+      return {id:won?'held':o.retreat?'retreat':'routed',title:X.f.mem,text:lines};
+    };
+    CRISIS.register(def);
+  }
+  FRONTB.ids.forEach(install);
+  var start=newCombat;
+  newCombat=function(spec){
+    var a=CRISIS.active(),o=a&&a.f.operation,key=o&&action(a);
+    if(!key||!spec.noKS||spec.kind!=='duel'||a.pend.r!=='battleline')return start.apply(this,arguments);
+    var end=spec.onEnd,c=start.apply(this,arguments),p=c.p,e=c.e,v=o.vitals;
+    if(v){
+      p.hp=Math.min(p.maxhp,Math.max(1,v.hp));
+      p.ch=Math.min(p.maxch,Math.max(0,v.ch));
+      p.cds=Object.assign({},v.cds);
+      p.shield=v.shield||0;p.shT=v.shT||0;
+    }
+    if(key==='strike'){addMod(p,'atk',22,3,'Press');addMod(e,'atk',12,3,'Counterfire');}
+    if(key==='hold'){p.shield+=Math.round(.14*p.maxhp);p.shT=Math.max(p.shT||0,3);}
+    if(key==='flank'){p.ch=Math.max(0,p.ch-Math.ceil(.1*p.maxch));e.shield=0;e.guard=0;addMod(e,'def',-24,4,'Exposed');}
+    if(key==='rally'){p.hp=Math.min(p.maxhp,p.hp+Math.round(.22*p.maxhp));p.ch=Math.min(p.maxch,p.ch+Math.round(.18*p.maxch));e.guard=.45;}
+    p.start=p.hp;
+    c.log.push('Wave '+(a.t+1)+' of '+o.total+' · '+resources(o));
+    spec.onEnd=function(res,finished){
+      if(a!==CRISIS.active()||!a.pend)return;
+      o.combat=1;o.fled=res==='flee';
+      o.vitals={hp:p.hp,maxhp:p.maxhp,ch:p.ch,maxch:p.maxch,cds:Object.assign({},p.cds),shield:p.shield,shT:p.shT};
+      return end(res,finished);
+    };
+    return c;
+  };
+  return {view:view};
+})();
+
+/* Translate the strategic regions onto the detailed tile map. Cache only geometry. */
+var FRONTIERS=(function(){
+ var original=gwDisp,previous=ageUp,regions={},tiles={};
+ WR.forEach(function(r){if(r[3]!=='none')(regions[r[3]]||(regions[r[3]]=[])).push(r);});
+ function region(id,v){
+   var rows=regions[v];if(!rows)return;
+   if(rows.length===1)return rows[0][0];
+   if(!tiles[v]){
+     var map=gwBuild(),group=map.tiles.filter(function(t){return gwNatV(t.nat)===v;}),out=tiles[v]={};
+     function scale(list,get){
+       var nums=list.map(get),lo=Math.min.apply(null,nums),hi=Math.max.apply(null,nums);
+       return function(o){return hi===lo ? .5 :(get(o)-lo)/(hi-lo);};
+     }
+     var tx=scale(group,t=>t.cx),ty=scale(group,t=>t.cy),rx=scale(rows,r=>r[6][0]),ry=scale(rows,r=>r[6][1]);
+     group.forEach(function(t){
+       var best=Infinity;
+       rows.forEach(function(r){
+         var d=(tx(t)-rx(r))**2+(ty(t)-ry(r))**2;
+         if(d<best){best=d;out[t.id]=r[0];}
+       });
+     });
+     if(map.cap[v])out[map.cap[v]]=WT_CAPR[v];
+   }
+   return tiles[v][id];
+ }
+ gwDisp=function(id){
+   if(!S?.world?.own||gwWS()||S.gw?.vo?.[id])return original(id);
+   var key=gwVil(id);if(!key||!key.startsWith('v_'))return original(id);
+   var v=key.slice(2),r=region(id,v),holder=S.world.own[r],c=S.world.conq?.[v];
+   if(!holder||holder==='none'||holder===v||c&&c.how!=='annex'&&holder===c.by)return original(id);
+   return 'v_'+holder;
+ };
+ function invalidate(){GWV.recolor=true;GWV.dirty=2;}
+ var capture=wtCapture;wtCapture=function(){var r=capture.apply(this,arguments);invalidate();return r;};
+ var peace=wdPeace;wdPeace=function(){var r=peace.apply(this,arguments);invalidate();return r;};
+ var defense=wdDefense;wdDefense=function(v){
+   var d=defense(v),squad=fieldRoster(v).sort((a,b)=>tmPL({cid:b.id,tier:b.tier})-tmPL({cid:a.id,tier:a.tier})).slice(3);
+   d.troops+=squad.slice(0,8).reduce(function(n,p){return n+({S:18,A:14,B:10}[p.tier]||6);},0);
+   return d;
+ };
+ var force=wtForceWin;
+ wtForceWin=function(war){
+   if(!wdIsKage())return force.apply(this,arguments);
+   if(war.kind==='w')war.fronts.slice().forEach(function(v){wdSurrender(war.x,v,'land');});
+   else{var m=wmEnsure(war.w);if(!m)return;Object.keys(m.s).forEach(function(v){if(!m.fd?.[v])m.s[v]=100;});wtDecideMine(war.w);}
+ };
+ WT.forceWin=wtForceWin;
+ function talks(){
+   if(!wdIsKage()||S.crisis?.active)return false;
+   for(var x of S.world?.wars||[])for(var v in x.fronts){
+     var f=x.fronts[v];if(!f.done&&(f.awaitingTerms||f.s>=100)){wdSurrender(x,v,'land');return true;}
+   }
+   var m=S.wmap,w=m&&wBase(m.war);
+   if(w&&Object.keys(m.s||{}).some(v=>m.s[v]>=100&&!m.fd?.[v]&&!wtIsConq(v))){
+     wtDecideMine(w);return true;
+   }
+   return false;
+ }
+ ageUp=function(){if(talks())return false;var r=previous.apply(this,arguments);invalidate();return r;};
+ return {region:region,talks:talks};
 })();
 
 ENGINE.seal(); // all content is registered: check it together

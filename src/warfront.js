@@ -281,7 +281,7 @@ function wtConqFate(v,how,quiet){var c=wtConq()[v];if(!c)return;c.how=how;var w=
   if(!quiet)save();}
 function wtConqYear(){if(!S||!S.alive||typeof wdEnsure!=='function')return;var c=wtConq(),w=wdEnsure();Object.keys(c).forEach(function(v){var q=c[v];if(q.y===curYear())return;
     if(q.how==='vassal'&&q.by===S.village&&S.rank==='kage'){var t=ri(4000,9000);S.ryo+=t;log('📜 '+vname(v)+' pays you '+fmt(t)+' ryō in tribute.','good');}
-    var risk=q.how==='annex'?0.1:q.how==='vassal'?0.05:0.2;if(R()<risk){var cap=WT_CAPR[v];if(cap&&w.own[cap]!==undefined){w.own[cap]=v;delete c[v];log('🔥 Rebellion! '+vname(v)+' rises up and takes back its capital from '+vname(q.by)+'.',q.by===S.village?'bad':'info');if(q.by===S.village)w.rel[v]=-80;}}});}
+    if(q.how==='annex')return;var risk=q.how==='vassal'?0.05:0.2;if(R()<risk){var cap=WT_CAPR[v];if(cap&&w.own[cap]!==undefined){w.own[cap]=v;delete c[v];log('🔥 Rebellion! '+vname(v)+' rises up and takes back its capital from '+vname(q.by)+'.',q.by===S.village?'bad':'info');if(q.by===S.village)w.rel[v]=-80;}}});}
 /* conquered villages are out of every war */
 if(typeof wfFronts==='function'){var _wtFrC=wfFronts;wfFronts=function(){return _wtFrC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
 if(typeof wmFoes==='function'){var _wtFoC=wmFoes;wmFoes=function(){return _wtFoC.apply(this,arguments).filter(function(v){return !wtIsConq(v);});};}
