@@ -2623,9 +2623,9 @@ var kgAwakenHTML = (function () {
         poly([[-4,-18],[13,-18],[3,-3],[12,-3],[-10,20],[-3,4],[-13,4]],1.85);
         break;
       case 'adamantine_chains':
-        for(const s of [-1,1])for(let h=-4;h<=4;h++){
-          const X=21*h+s*(1-g)*185+4*sin(5*t);
-          if(abs(X)>99)continue;
+        for(const s of [-1,1])for(let h=-21;h<=21;h++){
+          const X=21*h+s*((1-g)*185+12*sin(5*t));
+          if(abs(X)>390)continue;
           const link=path(v=>{
             const x=X+14*cos(v*tau), y=(h%2?4:10)*sin(tau*v)+11*sin(X*.04+t*3)*(1-.8*g);
             return [.707*(x-y),s*.707*(x+y)];
@@ -2788,33 +2788,57 @@ var kgAwakenHTML = (function () {
     connectedCallback(){
       const key=this.getAttribute('data-art');
       if(!has(key))return;
-      const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-      if(!ctx)return;
-      this.textContent='';this.appendChild(canvas);
-      canvas.width=540;canvas.height=450;
-      canvas.style.cssText='display:block;width:100%;height:auto;filter:drop-shadow(0 0 4px #'+colors[key]+'8c)';
-      ctx.setTransform(1.5,0,0,1.5,270,225);
-      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const replay=!!this.closest('[data-stage]');
       const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const start=performance.now();
-      let last=-100;
+      if(!replay&&(reduced||typeof EYEFX!=='undefined'&&EYEFX&&!EYEFX.on()))return;
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      const box=document.createElement('dialog'), title=document.createElement('div'),btn=document.createElement('button');
+      this.overlay=box;
+      box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-height:none;max-width:none;overflow:hidden;background:#05050a;color:white';
+      canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+      const label=(D.kgs['kg_'+key]||D.kgs[this.dataset.kg]||{}).name||key.replaceAll('_',' ');
+      box.setAttribute('aria-label',label);
+      title.style.cssText='position:absolute;left:4%;right:4%;bottom:10%;font:bold clamp(18px,5vw,36px) Georgia;letter-spacing:1px;color:#ffe7b3;text-align:center;text-shadow:0 2px 6px black;pointer-events:none';
+      title.textContent=label;
+      btn.textContent='Skip  ›';btn.style.cssText='position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));padding:14px 18px;font:15px system-ui;color:#eee;background:#1119;border:1px solid #fff4;border-radius:26px';
+      box.append(canvas,title,btn);document.body.appendChild(box);
+      const stop=()=>{cancelAnimationFrame(this.raf);clearTimeout(this.timer);box.remove();};
+      box.onclick=stop;box.oncancel=stop;box.showModal();
+      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const start=performance.now();let last=-100;
       const frame=now=>{
         const elapsed=max(0,now-start);
-        if(elapsed-last>=32 || elapsed>=3400){
+        if(elapsed-last>=32||!last){
           last=elapsed;
-          draw(ctx,key,rgb,reduced?1.6:min(elapsed,3400)/1000);
+          const dpr=min(window.devicePixelRatio||1,2),w=Math.ceil(box.clientWidth*dpr),h=Math.ceil(box.clientHeight*dpr);
+          if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+          const t=reduced?1.6:min(elapsed,3400)/1000,s=min(w/310,h/322);
+          ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+          ctx.setTransform(s,0,0,s,w/2,h*.46);ctx.save();
+          draw(ctx,key,rgb,t);
+          ctx.restore();
+          ctx.globalCompositeOperation='lighter';
+          const radius=Math.hypot(w,h)/s;
+          for(let j=0;j<125;j++){
+            const angle=j*2.39996+.06*t,f=(j*.618+t*.29)%1,r=105+f*radius*.54;
+            ctx.beginPath();ctx.moveTo(r*cos(angle),r*sin(angle));ctx.lineTo((r+2+j%13)*cos(angle),(r+2+j%13)*sin(angle));
+            ctx.lineWidth=.4+j%3*.45;ctx.strokeStyle='rgba('+rgb.join(',')+','+(.55*sin(f*PI))+')';ctx.stroke();
+          }
+          ctx.globalCompositeOperation='source-over';
+          canvas.style.opacity=String(min(1,(3500-elapsed)/340));
         }
-        if(!reduced && elapsed<3400)this.raf=requestAnimationFrame(frame);
+        if(!reduced&&elapsed<3450)this.raf=requestAnimationFrame(frame);
       };
-      frame(start);
+      frame(start);this.timer=setTimeout(stop,reduced?1800:3500);
     }
-    disconnectedCallback(){cancelAnimationFrame(this.raf);}
+    disconnectedCallback(){cancelAnimationFrame(this.raf);clearTimeout(this.timer);if(this.overlay)this.overlay.remove();}
   });
   return function(id){
     if(typeof id!=='string'||!id.startsWith('kg_'))return '';
     const key=id==='kg_wood_release'?'mokuton':id.slice(3);
     if(!has(key))return '';
-    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" style="display:block;max-width:290px;width:100%;margin:8px auto 12px;border-radius:16px;background:#0a0b13;overflow:hidden"></shindai-awakening>';
+    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" data-kg="'+id+'" style="display:none"></shindai-awakening>';
   };
 })();
 
@@ -26697,6 +26721,10 @@ var BEAST=(function(){
     var j=S.jin,y=curYear();o=o||{};how={capture:'path',chosen:'path',offer:'path',crisis:'night'}[how]||how;
     var e=j.bk={v:1,k:j.k,how:how,y:y,a:S.age,know:0,old:null,ch:0,list:DEF[j.k].order.slice(),pw:0,fw:0,name:0,f:{},q:{},n:{},done:{},log:[],end:null,lost:0,debt:0};
     e.know=o.know!=null?+!!o.know:how==='path'||how==='heir'||S.age>=6&&how!=='birth'?1:0;
+    if(!prior?.cid&&how==='birth'&&j.k!=='kurama'){
+      var future=BJ_HOST[j.k].find(function(h){return h[0]>y&&h[2];});
+      if(future)e.old={n:future[1],cid:future[2],meant:1};
+    }
     if(prior&&prior.cid&&!prior.you&&CHAR[prior.cid])e.old={n:prior.host,cid:prior.cid,meant:y===62&&prior.cid==='char_naruto_uzumaki'?1:0};
     if(how==='night'&&y===62)e.old=canonAlive('char_kushina_uzumaki')?{n:'Kushina Uzumaki',cid:'char_kushina_uzumaki',meant:0}:{n:'Naruto Uzumaki',cid:'char_naruto_uzumaki',meant:1};
     if(e.know){log(BJ_D[j.k].e+' '+(how==='heir'?'{B} is inside you now. It was inside {o} before. It hasn’t said a word yet.'.replace('{o}',o.from||'somebody else'):'{B} is sealed inside you. Somewhere behind your ribs, water has started to drip.').replace('{B}',cap(nm())),'info');}
@@ -26706,15 +26734,16 @@ var BEAST=(function(){
     var j=S&&S.jin;if(!j||!has(j.k)||j.bk&&j.bk.k===j.k)return;
     var L=S.learned||{},pw=L.st_bijuu_bomb?6:L.st_jin_full?5:L.st_jin_part?4:L.st_jin_v2?3:L.st_mode_bijuu?2:0,ty=j.ty,b=j.bond;
     attach(j.how==='birth'?'birth':'path',null,{know:1});var e=j.bk;e.mig=1;e.pw=pw;e.y=j.y||e.y;if(j.tn)e.name=1;
-    if(ty!=null||b>=25){e.ch=3;['c1','c2','c3'].forEach(function(i){e.done[i]=curYear();});}
-    if(!e.pw&&e.ch)e.pw=2;}
+    if(j.k==='kurama'&&(ty!=null||b>=25)){e.ch=3;['c1','c2','c3'].forEach(function(i){e.done[i]=curYear();});}
+    if(!e.pw&&e.ch)e.pw=2;
+    e.fw=j.fw||0;if(j.path==='force')e.f[e.k+'.war']=curYear();}
 
   /* ---- power: only the story gives it ---- */
   function sync(why){
     var j=S&&S.jin,e=bk();if(!e||!e.know)return;var ids=[];for(var i=2;i<=e.pw;i++)ids=ids.concat(PWN[i]);if(e.pw>=3)ids.push('st_jin_'+j.k);
     ids=ids.filter(function(id){return !S.learned[id];});if(ids.length)mdUnlock(ids,why||BJ_D[j.k].e+' '+PW[e.pw]+': '+(DEF[j.k].pow||[])[e.pw]);}
   function power(n){var e=bk();if(!e||e.pw>=n)return '';e.pw=n;sync();if(n===1)log(BJ_D[e.k].e+' '+DEF[e.k].pow[1],'good');return '🔥 New power: '+PW[n];}
-  function reveal(how){var e=bk();if(!e||e.know)return '';e.know=1;e.kh=how||'found';e.ky=curYear();S.bj.seen[e.k]=1;if(e.pw)sync();syncNames();if(typeof lgCheck==='function')try{lgCheck();}catch(x){SLERR(x,'beast');}return '👁️ Now you know';}
+  function reveal(how){var e=bk();if(!e||e.know)return '';e.know=1;e.off=null;e.force=null;e.kh=how||'found';e.ky=curYear();S.bj.seen[e.k]=1;if(e.pw)sync();syncNames();if(typeof lgCheck==='function')try{lgCheck();}catch(x){SLERR(x,'beast');}return '👁️ Now you know';}
   function bond(n){var j=S.jin;if(!j)return;j.bond=clamp((j.bond||0)+n,0,100);j.path=atWar()?'force':j.bond>=45?'bond':'hostile';}
 
   /* ---- words and conditions ---- */
@@ -26961,7 +26990,7 @@ var BEAST=(function(){
     return r;};
   try{famAPI.continueAs=continueAs;}catch(x){SLERR(x,'beast');}
   var _nl=newLife;newLife=function(o){
-    var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost),r=_nl.apply(this,arguments);if(box)box.checked=false;
+    var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost&&($('birth-beast')?.value||true)),r=_nl.apply(this,arguments);if(box)box.checked=false;
     if(want&&S&&!S.jin)try{var L=vb(S.village,curYear()),k=typeof want==='string'?want:L.indexOf('kurama')>=0?'kurama':L[0];if(k&&!bjWS()){mdS().jinRoll=1;begin(k,{how:'birth'});save();render();}}catch(x){SLERR(x,'beast');if(window.SL_DEBUG)throw x;}
     syncNames();return r;};
   function vb(v,y){return y<0?[]:BJ_K.filter(function(k){var L=BJ_HOST[k],h=null;L.forEach(function(q){if(y>=q[0])h=q;});return h&&h[3]===v&&!(BJ_AKA[k]&&y>=BJ_AKA[k]);});}
@@ -26969,7 +26998,7 @@ var BEAST=(function(){
   var _oc=openCreate;openCreate=function(){var r=_oc.apply(this,arguments);if(HEADLESS)return r;try{
     var n=$('c-vnote');if(!n||!n.insertAdjacentHTML)return r;n.insertAdjacentHTML('afterend','<label class="bk-born" id="c-hostw"><input type="checkbox" id="c-host"><span id="c-hostt"></span></label>');
     var up1=function(){var y=$('c-era').value==='rand'?null:+$('c-generation').value,L=y==null?[]:vb($('c-vil').value,y),k=L.indexOf('kurama')>=0?'kurama':L[0],w=$('c-hostw');w.style.display=k?'':'none';if(!k){$('c-host').checked=false;return;}
-      var h=null;BJ_HOST[k].forEach(function(q){if(y>=q[0])h=q;});$('c-hostt').innerHTML='<b>Born as a host</b><small>'+(k==='kurama'?'The Nine-Tails is sealed into you instead of '+esc(h[1])+'. Nobody will tell you. You have to find out by yourself.':'The '+BJ_D[k].n+' is sealed into you'+(h[1]?' instead of '+esc(h[1]):'')+'.')+'</small>';};
+      $('c-hostt').innerHTML='<b>Born as a host</b><small>Your beast will be revealed during childhood.</small>'+(L.length>1?'<select id="birth-beast" aria-label="Choose a tailed beast">'+L.map(function(x){return '<option value="'+x+'">'+esc(BJ_D[x].n)+'</option>';}).join('')+'</select>':'<small>'+esc(BJ_D[k].n)+'</small>');};
     ['c-era','c-generation','c-vil','c-clan'].forEach(function(id){var el=$(id),f=el.onchange;el.onchange=function(){if(f)f.apply(this,arguments);up1();};});up1();}catch(x){SLERR(x,'beast');if(window.SL_DEBUG)throw x;}return r;};
   /* a small chance for everybody else: the year, the village and the family have to fit */
   function bornRoll(){
@@ -26977,8 +27006,18 @@ var BEAST=(function(){
     var p=0.03;if(S.clan==='clan_uzumaki')p+=0.05;if((S.family||[]).some(function(f){return f.charId;}))p+=0.02;if(!(S.family||[]).some(function(f){return f.alive&&/Mother|Father/.test(f.role);}))p+=0.02;if(R()<p)begin(pickA(L),{how:'birth'});}
 
   /* ---- the famous ones whose place you took are described the way they live now ---- */
-  var ORIG=null;
+  var ORIG=null,profiles={};
   function syncNames(){
+    BJ_K.forEach(function(k){
+      if(k==='kurama')return;
+      BJ_HOST[k].forEach(function(h){
+        var id=h[2],c=id&&CHAR[id];if(!c)return;
+        var o=profiles[id]||(profiles[id]={role:c.role,bio:c.bio});c.role=o.role;c.bio=o.bio;
+        var e=bk()||past();if(!S||!e||e.k!==k||e.old?.cid!==id||!e.know)return;
+        c.role={shukaku:'Fifth Kazekage',isobu:'Fourth Mizukage',gyuki:'Seven-sword master',songoku:'Lava Release master',saiken:'Wandering shinobi',kokuo:'Armoured shinobi',matatabi:'Cloud kunoichi'}[k]||'Shinobi';
+        c.bio=o.bio&&(e.old.meant?'The seal went to another child. ':'The seal has passed to another host. ')+c.name+' continues as '+c.role+'.';
+      });
+    });
     if(!ORIG){ORIG={};['char_naruto_uzumaki','char_kushina_uzumaki'].forEach(function(id){var c=CHAR[id];if(c)ORIG[id]={role:c.role,bio:c.bio};});}
     var w=S?bjWho('kurama'):{},y=S?curYear():0,mine=!!w.you||!!(past()&&past().k==='kurama');
     Object.keys(ORIG).forEach(function(id){var c=CHAR[id],o=ORIG[id];c.role=o.role;c.bio=o.bio;if(!S||w.cid===id||!mine)return;
@@ -50279,9 +50318,43 @@ function signatureKind(id){
   if(/planetary_devastation|chibaku/.test(id))return 'gravity';
   if(/kirin|thunder_dragon/.test(id))return 'storm';
   if(/rasen/.test(id)&&tech.r==='S')return 'spiral';
-  if(/true_thousand_hands|tsu_dominion/.test(id))return 'grove';
-  if(/reaper_death_seal|reaper_pact/.test(id))return 'seal';
+  if(/true_thousand_hands/.test(id))return 'grove';
+  if(/reaper_death_seal|reaper_pact/.test(id))return 'reaper';
   if(tech.r!=='S')return '';
+  // Match authored actions before loose words like "gate", "ash", or "ice".
+  const action=[
+    [/edo_tensei|sg_edo/,'summon'],[/puppet|chikamatsu.*art_s/,'strings'],
+    [/strength_of_hundred/,'diamond'],[/reverse_four/,'reverse'],[/gate|akaiwa.*art_s/,'portal'],
+    [/wn_fan|gunbai|basho/,'fan'],[/wn_staff/,'staff'],[/wn_scythe/,'scythe'],
+    [/wn_senbon|sw_nui/,'needle'],[/fuma/,'star'],[/wn_gaunt|fist|lariat|crusher|cj_tai/,'fist'],
+    [/wn_kusa|uzu_chain/,'chains'],[/wn_kunai/,'volley'],
+    [/wn_tanto|wn_katana|wn_nodachi|wn_chakra|wnu_|sw_(kubi|shibuki|hira|kiba)|hatake_dynamic/,'sabre'],
+    [/golden_wheel|split_second_flash|swift_|nz_thousand_step|cj_wind_wind/,'streak'],
+    [/chinoike|jin_gyuki|jin_saiken|clanless_waking|iburi_smoke/,'inkwash'],
+    [/jin_kokuo|fire_water/,'steam'],[/jin_matatabi/,'claw'],[/jin_isobu/,'roots'],
+    [/jin_kurama|nara_.*hands|thousand_palm/,'reach'],[/jin_shukaku|vacuum_sphere/,'spiral'],
+    [/tenseigan_orbs|seeking_ball|scorch_murder/,'orbs'],[/exp_suzumori.*art_s|glassbell/,'chime'],
+    [/dust_(primitive|great_cube)/,'detachment'],[/earth_dome|ishikawa.*support|tsuchimori.*support|kurogane.*support|akaiwa.*support|takamine.*support/,'ward'],
+    [/blizzard|crystal|shirogane|ice_mirrors|frozen_instant/,'mirror'],
+    [/shark|sw_same/,'shark'],[/tsu_dominion|waterfall|rainfall|earth_fire/,'fall'],
+    [/jin_songoku|magma_golem|volcano|clay|explosion_|_ash$/,'eruption'],
+    [/tr_nara|nara_shadow|living_shadow|shadow_of|soul_removal|king_of_hell/,'shade'],
+    [/inuzuka|white_fang|daytime_tiger|lightning_hound|cj_lightning_lightning/,'fang'],
+    [/lightning_dragon|cj_water_water|cj_fire_fire/,'wyrm'],
+    [/yamanaka_thousand|exp_hagoromo|exp_kurobane/,'petalfall'],
+    [/hive|kamizuru|aburame/,'swarm'],[/moon|rinne_sharingan|infinite_corridor/,'moon'],
+    [/five_element|grand_professor|nara_war|cj_duo|dual_fusion/,'confluence'],
+    [/gd_sovereign|magnet|iron_sand|gold_dust/,'magnet'],[/rotation/,'orbit'],
+    [/wood_golem|wood_release|verdant|hashirama/,'tree'],
+    [/hyuga_perfect_form|secret_hand|last_march/,'reach'],[/tenseigan_mode|kisaragi/,'orbit'],
+    [/chikamatsu.*support|tsukishiro|celestial_sovereign|kaguya_will/,'moon'],
+    [/kazahana|amakiri|legend_of_the_copy/,'mirror'],[/hoshikawa|misora|sazanami.*support/,'orbs'],
+    [/asagiri|mizukage_poise/,'fall'],[/living_canvas|forgotten_name/,'inkwash'],
+    [/crimson_dream|twilight|dusk_warden/,'petalfall'],[/_tide|tsunami|flood|heaven_wave|tidal_colossus/,'breaker'],
+    [/storm_tempest|storm_typhoon|purple_lightning|blazing_thunderbolt/,'beam']
+  ];
+  const match=action.find(pair=>pair[0].test(id));
+  if(match)return match[1];
   const label=(id+' '+tech.n).replaceAll('_',' ');
   const styles=[
     [/wn gaunt|crusher|lariat/i,"impact"],[/wn (tanto|katana|nodachi|staff)/i,"blade"],[/thousand step/i,"gale"],[/living canvas|secret hand/i,"eclipse"],[/rainfall/i,"wave"],[/dragon pulse/i,"fire"],[/professor/i,"mandala"],
@@ -50319,7 +50392,11 @@ function signatureDraw(c,W,H,o,t){
   const k=o.signature,id=o.id,tau=Math.PI*2,s=Math.min(W/800,H/1040),clip=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clip(x))**3;
   const rand=i=>{let v=Math.sin(i*17.918+7.82)*38231;return v-Math.floor(v);};
   const hues={flash:43,bomb:281,gravity:248,storm:212,spiral:192,grove:146,seal:26,blade:38,rift:179,chains:42,lotus:152,ice:190,stone:37,roots:133,sand:39,fire:14,wave:207,gale:164,mandala:48,eclipse:275,wings:302,claw:354,bolt:/purple/.test(id)?276:217,volley:210,impact:25};
-  const hue=/lava|songoku|kurama|explosion/.test(id)?15:/matatabi|isobu/.test(id)?209:/shukaku|kokuo/.test(id)?39:/bijuu_rasengan/.test(id)?275:hues[k];
+  Object.assign(hues,{summon:166,strings:353,diamond:290,reverse:354,portal:16,reaper:204,fan:173,staff:39,scythe:348,needle:192,star:225,fist:21,sabre:208,streak:47,inkwash:260,steam:189,reach:35,orbs:248,chime:41,detachment:176,ward:33,mirror:193,shark:192,fall:210,eruption:19,shade:267,fang:188,wyrm:202,petalfall:329,swarm:129,moon:357,confluence:53,magnet:40,orbit:195,tree:144});
+  let seed=0;for(const letter of id)seed=(seed*31+letter.charCodeAt(0))>>>0;
+  const phase=rand(seed%65536),dir=seed%2?1:-1;
+  const tone=/lava|songoku|explosion|fire_fire|earth_fire|jin_kurama/.test(id)?15:/matatabi|isobu|tsu_dominion/.test(id)?209:/shukaku|kokuo/.test(id)?39:/bijuu_rasengan/.test(id)?275:/saiken/.test(id)?98:/chinoike/.test(id)?353:/kamizuru/.test(id)?46:/iron_sand|nara/.test(id)?225:/shibuki|yuhi|kusa_|crystal/.test(id)?335:/hatake|chokuto/.test(id)?271:hues[k];
+  const hue=(tone??(k==='beam'?226:201))+(k==='flash'?0:Math.round((phase-.5)*24));
   const color=(l,a=1)=>'hsla('+hue+',98%,'+l+'%,'+clip(a)+')';
   const flash=clip(1-Math.abs(t-1.28)*6),charge=ease(t/.86),release=ease((t-1.21)/.62);
   function line(path,col,width){c.beginPath();path();c.strokeStyle=col;c.lineWidth=width;c.stroke();}
@@ -50370,8 +50447,6 @@ function signatureDraw(c,W,H,o,t){
     c.fillStyle=color(82,.12+.45*rand(i+5));c.beginPath();c.arc(x,y,.4+rand(i+2)*2,0,tau);c.fill();
   }
   const {sin,cos,PI}=Math;
-  let seed=0;for(const letter of id)seed=(seed*31+letter.charCodeAt(0))>>>0;
-  const phase=rand(seed%65536),dir=seed%2?1:-1;
   const growth=ease((t-.05)/(.65+phase*.31)),spin=dir*(t*.45+release*1.35);
   function around(n,angle,fn){
     for(let i=0;i<n;i++){c.save();c.rotate(angle+tau*i/n);fn(i);c.restore();}
@@ -50390,9 +50465,405 @@ function signatureDraw(c,W,H,o,t){
     ink('M-341 98 C-189 -295 224 -293 371 -26 C182 -264 -172 -177 -341 98Z');
     filament('M-333 94 Q-81 -312 339 -55');
   }
+  // Kinetic cut-ins are in weapon / actor coordinates. The pose moves along
+  // the strike arc independently of its trail, with a delayed release.
+  const sweep=ease((t-.72)/.56),tier=Number(id.match(/_([234])$/)?.[1])||3;
+  function pose(x,y,a,z,fn){
+    c.save();c.translate(x,y);c.rotate(a);c.scale(z,z);fn();c.restore();
+  }
+  function lens(x,y,rx,ry,col,angle=0){
+    c.beginPath();c.ellipse(x,y,rx,ry,angle,0,tau);c.fillStyle=col;c.fill();
+  }
+  function coil(r,pitch,col,w,angle=0){
+    line(()=>c.ellipse(0,0,r,r*pitch,angle,0,tau),col,w);
+  }
+  function metal(d,length){
+    let g=c.createLinearGradient(-length,0,0,0);
+    ['#93b7c9','#27344d','#e9ffff','#556884','#14172c','#8da4bc'].forEach((col,i)=>g.addColorStop(i/5,col));
+    path(d,g,color(90),2.3);
+    c.save();c.clip(new Path2D(d));c.translate((-1.4+(t*1.35)%1.9)*length,0);
+    path('M-72 -220 L-26 -220 L77 220 L43 220Z','#ffffffac');c.restore();
+  }
+  function handle(length,rad){
+    path('M0 '+(-rad)+'h'+length+' v'+rad*2+'H0Z','#101320',color(66),2);
+    for(let i=8;i<length-4;i+=14)pose(i,0,0,1,()=>{
+      path('M-8 0L0 -'+rad+'L8 0L0 '+rad+'Z',color(28),color(72),1.4);
+      path('M-3 0L0 -5L3 0L0 5Z','#fff2bc');
+    });
+  }
+  function palm(){
+    ink('M-39 202 C-35 132 -14 89 -33 32 Q-76 -8 -84 -52 Q-80 -66 -68 -52 L-43 -17 L-45 -103 Q-41 -125 -28 -105 L-17 -40 L-15 -134 Q-8 -149 2 -134 L8 -45 L17 -117 Q24 -128 33 -113 L28 -37 L50 -83 Q60 -95 67 -77 Q52 -6 33 25 C22 86 43 148 43 202Z',.84);
+    path('M-41 -20Q-2 0 -18 44M-30 -17 Q-4 -28 29 -15M-7 12Q18 7 28 -4M-20 76Q-1 67 21 75',null,color(89,.7),2);
+  }
+  function styleCut(){
+    if(k==='summon'){
+      const count=/sg_edo/.test(id)?1:3;
+      pose(0,253,0,1,()=>{c.scale(1,.27);seal(386*charge,spin);glow(0,0,258,color(92),.7);});
+      for(let j=count-1;j>=0;j--){
+        const x=j===0?0:j===1?-221:221,u=ease((t-j*.1)/.8);
+        c.save();c.beginPath();c.rect(-450,-520,900,785);c.clip();
+        pose(x,491*(1-u)+12+j*12,.036*x/200,j?.72:1,()=>{
+          // Wooden sarcophagus, paper ward and a second sliding lid.
+          path('M-98 242L-128 -149L-85 -251H85L128 -149L98 242Z','#191522','#c6a271',6);
+          for(let side of [-1,1])pose(0,0,0,1,()=>{
+            c.scale(side,1);path('M-92 231L-118 -146L-80 -238H0',null,color(67),2.5);
+            path('M-103 -119L-71 -169L-30 -184L0 -176L0 232H-83Z','#050411');
+          });
+          glow(0,-95,179,color(79,.8),.42);
+          path('M-84 223 Q-51 170 -79 3 L-42 -34 Q-90 -157 0 -176 Q90 -157 42 -34L80 3Q51 173 84 223Z','#0a0c17');
+          for(let side of [-1,1])glow(18*side,-83,9+22*sweep,'#ffffff',.9);
+          let open=ease((t-.68-.08*j)/.83);
+          pose(134*open,143*open,.27*open,1,()=>{
+            c.globalAlpha*=1-.88*open;
+            path('M-93 236L-122 -146L-83 -245H83L122 -146L93 236Z','#33202a','#aa7950',4);
+            for(let m=-4;m<=4;m++)path('M'+m*21+' -188 q'+17*sin(m)+' 113 0 227 t-6 190',null,'#855537',1.8);
+            path('M-21 -135L23 -143L29 37L-17 42Z','#ecdbb9','#d5aa80');
+            for(let m=0;m<4;m++)pose(3,-110+m*39,m*.07,.76,()=>path('M-18 2L8 -11L2 12Q-15 19 -13 7L11 7M-2 -18L14 -15',null,'#561c23',4));
+          });
+        });
+        c.restore();
+      }
+      for(let j=0;j<68;j++){
+        const u=(rand(j)+t*.62)%1;
+        pose(373*sin(21*j)+u*56,295-662*u,t*4+j,1,()=>{c.globalAlpha*=sin(u*PI);path('M-6 8L-11 -7L9 -4L13 6Z',color(84));});
+      }
+    }else if(k==='strings'){
+      let n=/puppets/.test(id)?27:10;
+      for(let j=n-1;j>=0;j--){
+        let u=(j+1)/n,x=j?sin(j*2.4)*365*Math.sqrt(u):0,y=j?cos(j*2.4)*297*Math.sqrt(u):21;
+        pose(x*(1+release),y-226*(1-growth)+24*sin(j+t*5),.2*sin(j+t*3),j?.25+.28*(1-u):1,()=>{
+          for(let side of [-1,1])pose(0,0,0,1,()=>{
+            c.scale(side,1);path('M0 -66 Q77 -91 138 172Q83 128 0 163','#630d22',color(66),2);
+            let hand=99+58*cos(t*6+j+side);
+            filament('M19 -111L-32 -1607M131 '+hand+'L204 -1620',1.25);
+            path('M35 -34Q114 -127 131 '+hand,null,'#d59d63',13);
+            lens(131,hand,12,16,'#ffe7ca');
+          });
+          lens(0,-89,49,59,'#f3d9b6');path('M-39 -98L-9 -87 M9 -87L39 -98M-24 -57Q0 -68 24 -57',null,'#291126',9);
+        });
+      }
+    }else if(k==='reaper'){
+      pose(0,-64*(1-release),0,.87+.08*sin(t*4),()=>{
+        for(let side of [-1,1])pose(0,0,0,1,()=>{
+          c.scale(side,1);
+          for(let j=0;j<17;j++){
+            let d=194+j*12+sin(5*t+j*.3)*27;
+            path('M-16 -227 Q'+d+' -360 '+(d-84)+' 0 T'+d+' 338 Q127 224 66 -32 Z',color(63,.11),color(86,.34),1);
+          }
+          path('M0 -234 Q195 -243 143 -42L161 -64Q160 20 85 48L64 134Q37 167 0 170','#dacdab','#55405b',4);
+          path('M52 -169Q136 -241 147 -333Q189 -193 98 -121Z','#d4a467','#ffebc5',3);
+          path('M10 -21Q28 -92 126 -89Q97 -11 10 -21Z','#210d24');
+          glow(63,-49,36,'white',.9);
+          path('M0 10L32 32L0 34M0 61Q47 64 101 31L53 114L0 124','#2e1632');
+          path('M37 69L35 155L74 57Z','#fff6da');
+          for(let j=0;j<3;j++)path('M12 '+(-183+j*15)+'L65 '+(-155+j*15),null,'#683a46',4);
+        });
+      });
+      pose(-211+404*sweep,225-182*sweep,-.46,1,()=>{metal('M-315 -16Q-180 -44 0 -17V14Q-239 9 -315 -16Z',315);handle(144,13);});
+    }else if(k==='portal'){
+      const n=/hundred/.test(id)?13:/ancestor/.test(id)?5:3;
+      for(let j=n;j>0;j--){
+        let u=(j-t*1.8+n)%n;
+        pose(0,60+u*5,spin*.07,1.27/(1+u*.48),()=>{
+          c.globalAlpha*=.97-u/n*.68;
+          path('M-192 243L-170 -183M192 243L170 -183M-251 -109H251',null,color(33),34);
+          path('M-187 243L-165 -183M187 243L165 -183M-251 -96H251',null,color(80),3);
+          path('M-307 -244 Q0 -179 307 -244L272 -195Q0 -140 -272 -195Z','#150f1d',color(80),4);
+          path('M-169 -124Q0 -20 169 -124',null,'#fedb8a',6);
+          for(let m=-2;m<=2;m++)pose(m*63,-76-m*m*5,sin(t*6+m)*.29,1,()=>path('M-8 0L5 0L-3 19L13 17L6 54L1 28L-17 27Z','#fff7ce'));
+        });
+      }
+    }else if(k==='reverse'||k==='diamond'){
+      if(k==='diamond'){
+        for(let s of [-1,1])pose(0,0,0,1,()=>{
+          c.scale(s,1);for(let j=0;j<5;j++){
+            let n=ease((t-j*.07)/.7);
+            pose(0,0,j*.63-1.08,n,()=>ink('M0 0L120 -19L187 7L308 -26L358 19L303 -6L176 34L112 8Z'));
+          }
+        });
+        path('M0 -186L92 0L0 186L-92 0Z','#310656','#ffdefa',5);glow(0,0,146,'white',.88);
+      }else{
+        seal(335,-spin);around(4,spin,()=>{c.translate(0,-230+release*210);seal(93,t*2);});
+        lens(0,0,48+sweep*209,48+sweep*209,'#07040b');
+        ring(48+sweep*209,color(88),5);
+      }
+    }else return false;
+    return true;
+  }
+  function weaponCut(){
+    if(k==='sabre'||k==='staff'||k==='scythe'){
+      const short=/tanto/.test(id),wide=/nodachi|sw_|ishigami/.test(id),staff=k==='staff',sickle=k==='scythe';
+      const pierce=/a1/.test(id)&&short||/kusanagi/.test(id),spinHit=staff&&/a0/.test(id)||sickle&&/a1/.test(id);
+      const angle=dir*(spinHit?t*(3+tier*.49):pierce?.43:(wide?-.4:-1.42)+(wide?1.98:2.35)*sweep+.31*release);
+      const pivot=pierce?308-377*sweep:0;
+      pose(pivot,0,angle,1,()=>{
+        if(pierce){
+          for(let j=0;j<21;j++)path('M-235 0Q-63 '+(rand(j)*110-55)+' 603 '+(130*sin(j+t*6)),null,color(72,.43),2);
+        }else{
+          for(let j=0;j<19;j++){
+            let r=300+rand(j)*72;
+            line(()=>c.arc(0,0,r,PI,PI-dir*(.56+rand(j)*2),dir>0),color(72,.28),1+rand(j)*6);
+          }
+        }
+        if(staff){
+          metal('M-335 -19H335V19H-335Z',340);
+          pose(-143,0,0,1,()=>handle(286,20));
+          for(let side of [-1,1])pose(314*side,0,0,1,()=>{
+            path('M-28 -27H28V27H-28Z','#9a5324','#fff4ac',3);glow(0,0,118,'#fff2a1',.84);
+          });
+        }else if(sickle){
+          pose(-184,0,0,1,()=>handle(509,12));
+          metal('M-224 41Q-226 -271 160 -249Q-172 -193 -111 57Z',242);
+          filament('M-111 57Q-166 -189 160 -249');
+          path('M-230 44Q-229 -180 1 -239',null,'#f64052',7);
+        }else{
+          c.translate(100,0);
+          c.scale(short?.76:1,wide?2.45:1.28);
+          metal('M-461 -61Q-277 -22 0 -19L0 12Q-411 10 -461 -61Z',461);
+          path('M-460 -61Q-325 -20 0 -9V10Q-342 -9 -460 -61Z','#eefbffbe');
+          filament('M-460 -60Q-389 5 0 12',2);
+          c.scale(1,wide?.49:1);handle(short?128:191,12);
+          lens(1,-2,14,54,'#221b19');coil(62,.23,'#f4c070',4,PI/2);
+          for(let j=0;j<8;j++)lens(-45-j*22,-4-j*1.7,2,2,'#0d2442');
+          glow(-378,-30,73,'white',.74);
+        }
+      });
+      if(/chakra|chokuto|kiba/.test(id))pose(pivot,0,angle,1,()=>{
+        for(let j=0;j<7;j++){
+          let d='M100 0';
+          for(let i=0;i<17;i++)d+=' L'+(97-i*(29+9*sweep))+' '+(sin(i*4+j+t*15)*35+rand(i+j)*21);
+          filament(d,1.3);
+        }
+      });
+      if(/flurry|katana_a1|tanto_a0|shichi/.test(id)){
+        for(let j=0;j<tier*4;j++)pose(0,(rand(j)-.5)*414,rand(j+1)*PI,ease((t-.05*j)*3),()=>{
+          filament('M-407 0Q17 -34 395 0',1+rand(j)*2);
+        });
+      }
+    }else if(k==='fan'){
+      pose(0,289,dir*(.49-sweep*.95),1,()=>{
+        if(/gunbai/.test(id)){
+          pose(0,19,-PI/2,.83,()=>handle(218,23));
+          path('M0 0C-160 0 -246 -98 -162 -274C-284 -603 278 -604 162 -274C256 -60 86 0 0 0Z','#3c2342','#f9d99f',7);
+          for(let j of [-384,-167])pose(0,j,0,1,()=>{ring(89,color(79),3);seal(61,spin*3);});
+        }else{
+          let n=24,u=.16+growth*1.12;
+          for(let j=-n;j<n;j++){
+            let a=u*j/n,b=u*(j+1)/n;
+            path('M0 0L'+(440*sin(a))+' '+(-440*cos(a))+'L'+(440*sin(b))+' '+(-440*cos(b))+'Z',j%2?'#ded2ab':'#fff3cb','#704534',1);
+          }
+          for(let j=-1;j<=1;j++)pose(0,0,j*u*.63,1,()=>{
+            c.translate(0,-328);lens(0,0,53,53,color(28));ring(41,'#ffe9b6',3);
+          });
+        }
+        for(let j=0;j<tier*3;j++)line(()=>c.arc(0,0,361+((j*47+t*330)%269),PI+.32,6),color(85,.48),1+j%4);
+      });
+    }else if(k==='star'||k==='needle'){
+      if(k==='star'){
+        function star(){
+          around(4,spin*6,()=>metal('M-45 0Q-173 -102 -114 -226Q-104 -98 42 -37L36 18Z',140));
+          lens(0,0,53,53,'#0e1323');ring(52,'#d7eaff',4);ring(27,'#8796b7',4);
+        }
+        for(let j=8;j>=0;j--)pose(j?290*cos(j*2.39+spin):0,j?290*sin(j*2.39+spin):0,j,j?.21:1.12+release*.44,star);
+      }else if(/sw_nui/.test(id)){
+        for(let j=-4;j<=4;j++)filament('M-245 '+j*67+' Q0 '+(j*77+sweep*131)+' 245 '+j*67+' Q316 '+(j*67+55)+' -245 '+(j*67+67),1.25);
+        pose(16,-80,spin,1,()=>{metal('M-345 0L214 -8Q298 0 214 8Z',345);lens(222,0,14,3,'#161528');});
+      }else for(let j=0;j<18*tier;j++){
+        let u=(rand(j)+t*.76)%1;
+        pose(726*(rand(j+4)-.5),-424+u*871,/a1/.test(id)?1.5+cos(j+t)*1.23:1.05,.36+.65*rand(j+7),()=>{
+          path('M-210 0L0 -3L79 0L0 3Z','#bbc8db','#f9ffff',1.2);
+          path('M-368 0H-84',null,color(74,.36),2);
+        });
+      }
+    }else if(k==='fist'){
+      let n=/lariat|pincer|cj_tai/.test(id)?2:/a0/.test(id)?tier:1;
+      for(let j=n-1;j>=0;j--){
+        const u=ease((t-.12*j)/.91);
+        pose((j%2?1:-1)*(n>1?132:0),j*61+300*(1-u),dir*.37-.6*sweep,(.45+.73*u)*(n>1?.66:1),()=>{
+          path('M-119 306Q-104 134 -171 -2L-110 -140L149 -92L146 115L98 290','#411f26',color(74),5);
+          for(let m=-2;m<2;m++)pose(m*76+35,Math.abs(m)*16-69,m*.13,1,()=>{
+            ink('M-39 47Q-54 -99 -23 -111Q27 -123 39 -87L38 44Q23 70 -39 47Z',.95);
+            path('M-24 -35Q9 -28 28 -37 M-12 -27L17 -23',null,color(90),3);
+          });
+          ink('M-154 114Q-219 5 -118 -4Q-9 -23 20 24Q13 64 -69 51L-82 109Z',.96);
+          for(let m=0;m<3;m++)coil(190+89*m,.76,color(87,.7),3);
+        });
+      }
+    }else if(k==='streak'){
+      for(let j=0;j<5;j++)pose((j%2?1:-1)*(1-ease((t-j*.12)/.5))*524,j*75-162,-.52+sin(j)*.41,1,()=>{
+        crescent();glow(-311,69,69,'white',.82);
+      });
+    }else return false;
+    return true;
+  }
+  function spiritCut(){
+    if(k==='beam'){
+      const n=/tempest/.test(id)?13:/typhoon/.test(id)?6:4;
+      for(let j=0;j<n;j++){
+        let y=sin(j*3.4+t*6)*393;
+        filament('M-453 '+(y*.41)+' Q-148 '+y+' 0 0 T468 '+(y*.69),j?2:8);
+      }
+      glow(0,0,160,'white',.85);
+    }else if(k==='breaker'){
+      for(let j=0;j<6;j++)pose(120*(sweep-.5)+j*31,-177+j*81+sin(j+t*4)*35,0,1,()=>{
+        c.scale(dir*(.7+phase*.6),.83);
+        path('M-723 196Q-385 184 -290 -38C-244 -171 20 -248 78 -43Q-16 -138 -51 -64C-162 153 261 88 712 130L712 390H-730Z',color(17),color(88),5);
+        for(let l=0;l<11;l++)path('M-401 150Q-246 '+(-247+l*8)+' 16 -123',null,color(72,.36),2);
+        for(let l=0;l<40;l++)lens(35+rand(l)*122,-83+sin(t*3+l)*57,rand(l)*6,rand(l)*9,color(91,.77));
+      });
+    }else if(k==='fang'||k==='wyrm'||k==='shark'){
+      const count=/twin|water_water|fire_fire|_lightning_lightning/.test(id)?2:/three_headed/.test(id)?3:1;
+      for(let j=count-1;j>=0;j--){
+        const x=(j-(count-1)*.5)*246;
+        if(k==='shark'){
+          pose(390*(1-growth)-330*release,63*sin(t*4),-.27+.45*sin(t*4),1,()=>{
+            path('M-341 47Q-323 -59 -69 -68L32 -204L27 -64Q160 -38 212 17Q301 9 328 -106L318 66L363 139L215 57Q41 110 -26 81L37 184L-121 94L-257 113L-214 63Z','#16506c',color(82),4);
+            path('M-313 51Q-94 15 153 68L-39 85L-121 73L-257 113L-209 66Z','#d7ecf7');
+            for(let i=0;i<8;i++)path('M'+(-303+i*12)+' 53l8 24 6 -23Z','white');
+            for(let i=0;i<5;i++)path('M'+(-133+i*12)+' 0q-9 24 4 41',null,'#021422',4);
+            glow(-248,20,29,'#fff',.87);
+            for(let m=0;m<9;m++)path('M-299 47Q33 '+(-73-11*m)+' 503 '+(41+sin(t+m)*92),null,color(89,.43),2);
+          });
+        }else pose(x,86*sweep-49+j*14,.15*sin(t*3+j),(.88+.43*release)*(count>1?.59:1),()=>{
+          for(let side of [-1,1])pose(0,0,0,1,()=>{
+            c.scale(side,1);
+            for(let m=0;m<14;m++){
+              let bend=66*sin(m*.41+4*t);
+              path('M71 121Q261 '+(-52+m*6)+' '+(204+m*9+bend)+' -353Q211 -128 92 -86Z',color(58,.09),color(81,.4),1.2);
+            }
+            path('M0 -98L101 -166L177 -272Q204 -133 162 -73L235 -44L171 -18L196 4L114 79L38 163L0 179','#0b1725',color(82),3);
+            path('M9 -29Q82 -106 156 -39L105 -21L140 -13L53 38L58 83L5 79',color(42),color(77),2);
+            path('M28 -8L112 -36Q72 16 28 -8Z','#ffffea');
+            path('M1 43Q47 27 53 49L0 82M31 108L66 91L33 156Z','#ecf6ff');
+            glow(67,-15,46,'white',.91);
+            if(k==='wyrm'){
+              ink('M25 -55Q42 -176 18 -279L67 -219L79 -319Q137 -188 92 -116Z');
+              for(let m=0;m<6;m++)path('M29 79Q162 '+(211+m*7)+' 255 '+(91+58*sin(t*4+m*.4)),null,color(86,.8),2);
+            }
+          });
+        });
+      }
+    }else if(k==='inkwash'||k==='shade'||k==='steam'){
+      for(let j=0;j<20;j++){
+        let u=(rand(j)+t*.51)%1;
+        let x=370*sin(j*27),b=93*sin(j*2+t*4);
+        pose(x,443-u*518,spin*.19,.46+rand(j),()=>{
+          c.globalAlpha*=sin(PI*u);
+          if(k==='steam'){
+            for(let m=0;m<6;m++)lens(b*.35*sin(m+u*5),-m*74,38+m*14,71,color(87,.12));
+          }else{
+            path('M-21 330 C-240 -97 '+b+' -76 '+b+' -399 Q108 -126 21 38L41 330Z',k==='shade'?'#080711':color(25,.8),color(73),2);
+            if(k==='shade')pose(b,-398,.08*sin(j+t),.47,palm);
+            else for(let m=0;m<9;m++)lens(b+78*sin(j+m),-427+175*rand(j+m),9*rand(m+1),28*rand(m+1),color(79,.63),b*.01);
+          }
+        });
+      }
+    }else if(k==='reach'){
+      around(/kurama/.test(id)?9:16,spin,()=>{
+        c.translate(0,-201-59*sweep);c.scale(.79,1.08);palm();
+      });glow(0,0,220,'white',.9);
+    }else if(k==='orbs'||k==='confluence'||k==='orbit'){
+      let n=k==='confluence'?5:/scorch/.test(id)?4:9;
+      for(let j=0;j<n;j++){
+        let a=t*3+tau*j/n,r=k==='orbit'?273:255-193*sweep+351*release;
+        const tone=k==='confluence'?[17,51,124,206,277][j]:hue;
+        pose(0,0,a,1,()=>{
+          if(k==='orbit'){
+            coil(291,.4,color(66,.45),4,a);filament('M220 -184 Q357 3 186 195',3);
+          }else{
+            let col='hsl('+tone+',96%,69%)';
+            line(()=>c.arc(0,0,r,-.64,0),col,2);
+            glow(r,0,95,col,.36);lens(r,0,45,45,k==='orbs'&&!/scorch/.test(id)?'#040411':col);
+            lens(r-16,-11,11,7,'#fdfdffba');
+          }
+        });
+      }
+      if(k==='orbit')pose(0,0,.24,.89,palm);
+    }else if(k==='chime'){
+      for(let j=-4;j<=4;j++)pose(j*82,-420,sin(t*4+j)*.11,j?.87:1.28,()=>{
+        let y=372-115*sin(j*2);
+        filament('M0 0V'+y,1.8);
+        c.translate(0,y);
+        path('M-68 43Q-56 34 -43 -28Q0 -96 43 -28Q56 34 68 43Z','#a67b2f','#fff7a6',3);
+        lens(0,42,66,15,'#2c1f1b');lens(0,47,14,16,'#ffe399');
+        for(let l=0;l<3;l++)coil(54+((t*162+l*45)%135),.4,color(85,.66),1.4);
+      });
+    }else if(k==='detachment'){
+      for(let j=0;j<3;j++){
+        let pts=[],a=spin*(j+1),size=119+49*j+57*release;
+        for(let i=0;i<8;i++){
+          let x=(i&1?1:-1)*size,y=(i&2?1:-1)*size,z=(i&4?1:-1)*size;
+          pts.push([cos(a)*x-sin(a)*z,y*.77+(.39*sin(a)*x+.39*cos(a)*z)]);
+        }
+        for(let i=0;i<8;i++)for(let m of [1,2,4])if(!(i&m))filament('M'+pts[i]+'L'+pts[i|m],1.7);
+      }
+      glow(0,0,176,'white',.98);
+    }else if(k==='ward'||k==='mirror'){
+      around(k==='ward'?8:12,spin,i=>{
+        c.translate(0,-243+86*sweep-192*release);c.scale(1,.83+.17*cos(t*6+i));
+        path('M-80 -74L0 -179L80 -74L52 76L0 117L-52 76Z',color(26,.91),color(81),3);
+        path('M-69 -68L0 -141L68 -68L0 80Z',color(68,.36),color(84),1.5);
+        if(k==='mirror')path('M-58 -54L9 -127L40 -94L-39 21Z','#ffffffa8');
+        else path('M0 83V-139 M-52 -47L0 -10L52 -47',null,color(90),4);
+      });
+      if(k==='mirror')glow(0,0,95,'white',.67);
+    }else if(k==='fall'||k==='eruption'){
+      for(let j=0;j<143;j++){
+        let u=(rand(j)+(k==='fall'?1.3:.68)*t)%1,x=(rand(j+1)-.5)*800;
+        if(k==='fall'){
+          let y=-560+u*927,d=43+rand(j+2)*141;
+          pose(x,y,/earth_fire|asagiri/.test(id)?.28:.03*sin(t*5+j),1,()=>{
+            path('M-2 0L0 -'+d+'L7 0Z',color(74,.69));lens(0,0,4,8,color(92,.84));
+          });
+        }else{
+          let y=270-620*4*u*(1-u)*rand(j+3);
+          pose(x*u,y,j+u*11,rand(j+8),()=>{
+            path('M-11 0L-3 -18L25 -7L22 11L-8 9Z','#5d1a19','#ffb451',3);
+            glow(0,0,33,'#fff1c8',.52);
+          });
+        }
+      }
+      pose(0,277,0,1,()=>{for(let j=0;j<10;j++)coil((220*t+37*j)%382,.23,color(82,.59),3);});
+    }else if(k==='petalfall'||k==='swarm'||k==='magnet'){
+      for(let j=0;j<145;j++){
+        let u=(rand(j)+t*.38)%1,a=j*2.39+spin*2,r=97+289*u;
+        pose(k==='petalfall'?371*sin(a):r*cos(a),k==='petalfall'?u*871-435:r*sin(a),a+t*4,.36+rand(j+14),()=>{
+          if(k==='swarm'){
+            lens(0,0,8,15,color(71));
+            for(let m of [-1,1])lens(m*10,-8,6,9+8*sin(j+t*22),color(89,.77),m*.76);
+          }else if(k==='magnet'){
+            c.rotate(-t*4);path('M-126 0L0 -8L28 0L0 8Z',color(39),color(81),1.3);
+          }else path('M0 0Q-26 -21 -7 -37L0 -28L8 -38Q28 -16 0 0Z',color(79),color(90));
+        });
+      }
+    }else if(k==='moon'){
+      lens(0,0,210,210,color(24));
+      for(let j=1;j<=4;j++)pose(0,0,0,j*.25,()=>{ring(210,color(81),4);around(3,spin*j,()=>{lens(0,210,19,19,'#09051c');path('M0 191Q40 197 33 164Q59 233 0 229','#09051c');});});
+      for(let j=0;j<15;j++)pose(0,146+j*13,0,1,()=>lens(sin(t+j*2)*223,0,293,15,'#090919a1'));
+      glow(0,0,89,color(97),.62);
+    }else if(k==='tree'){
+      // Reentrant branch drawing keeps the root stationary in the wind.
+      function branch(depth,n){
+        let length=63+26*depth;
+        if(!depth){pose(0,0,sin(n+t),.35,petal);return;}
+        path('M0 0Q-15 '+(-length*.45)+' 0 '+(-length),null,color(21),depth*14);
+        path('M0 0Q-15 '+(-length*.45)+' 0 '+(-length),null,color(72),depth*2);
+        for(let s of [-1,1])pose(0,-length,s*(.42+.18*sin(t*3+n)),.96,()=>branch(depth-1,n*3+s));
+      }
+      pose(0,278,spin*.05,1,()=>branch(5,7));
+    }else return false;
+    return true;
+  }
   c.save();
   c.scale(.16+.84*growth,.16+.84*growth);
-  if(['lotus','mandala','eclipse','wings','ice','stone','roots','sand','wave','fire','gale','bolt','claw','impact','chains','volley','blade'].includes(k)){
+  // Vary the approach, tempo and follow-through even between weapon ranks.
+  const arc=(phase-.5)*.51;
+  c.rotate(arc*(1-growth+release)+dir*.07*sin(t*(tier+1)+phase*tau));
+  c.translate(arc*(1-growth)*380,arc*112*release);
+  if(/wn_/.test(id))c.scale(.75+tier*.067,.75+tier*.067);
+  if(styleCut()||weaponCut()||spiritCut()){
+    c.restore();
+  }else if(['lotus','mandala','eclipse','wings','ice','stone','roots','sand','wave','fire','gale','bolt','claw','impact','chains','volley','blade'].includes(k)){
     glow(0,0,350,color(68,.56),.23);
     if(k==='lotus'||k==='mandala'){
       if(k==='mandala'){seal(315,spin);c.scale(.79,.79);}
@@ -50497,15 +50968,21 @@ function signatureDraw(c,W,H,o,t){
         }filament(d,i%3?1.4:4);
       });glow(0,0,180,'white',.92);
     }else if(k==='chains'){
-      around(5,spin,i=>{
+      let snake=/a0/.test(id),circle=/a1/.test(id);
+      around(snake?2:circle?4:5,spin,i=>{
         for(let j=0;j<17;j++){
-          c.save();let u=j+t*5%1;c.translate(41*sin(u*.4+t),-26*u);c.rotate(.56*cos(u*.4+t));c.scale(.58+.41*cos(j*PI+t*6),1);
+          c.save();let u=j+t*5%1;
+          if(circle){c.rotate(u*.098);c.translate(0,-283+release*146);c.rotate(PI/2);}
+          else{let width=snake?115:41;c.translate(width*sin(u*.4+t),-26*u);c.rotate(Math.atan(width*.4*cos(u*.4+t)/26));}
+          c.scale(.58+.41*cos(j*PI+t*6),1);
           line(()=>c.ellipse(0,0,14,24,0,0,tau),color(45),9);line(()=>c.ellipse(0,0,13,23,0,0,tau),color(93),3);c.restore();
         }
       });
     }else if(k==='volley'){
-      around(13+seed%6,spin,i=>{
-        let u=(rand(i)+t*.66)%1;c.translate(0,-388*u);c.rotate(.43);
+      around(8+tier*3,spin,i=>{
+        let u=(rand(i)+t*.66)%1;
+        if(/a0/.test(id)){c.rotate(-spin-i*tau/(8+tier*3));c.translate(-389+778*rand(i+11),-441+893*u);c.rotate(PI+.27);}
+        else{c.translate(0,-388*u);c.rotate(.43);}
         c.scale(.53+u,.53+u);
         path('M0 -123 L-15 -24 L0 0 L15 -24Z','#20243a',color(82),2);
         path('M0 -123 L-15 -24 L0 0Z','#e7efff');filament('M0 0V47');c.translate(0,53);ring(8,color(81),3);
@@ -50591,8 +51068,11 @@ function signatureDraw(c,W,H,o,t){
     }
     c.restore();
   }else{c.restore();
-    let radius=(k==='gravity'?115:97)*charge*(1+release*1.6)+1;
+    let radius=(k==='gravity'?115:/mini/.test(id)?54:/ultra|jin_ten/.test(id)?175:97)*charge*(1+release*1.6)+1;
     c.save();c.rotate(t*1.3);
+    if(/planetary|tarengan|sage_rasen|jin_ten/.test(id))around(/tarengan/.test(id)?11:3,t*2,i=>{
+      c.translate(radius*2,0);glow(0,0,radius*.98,'white',.88);ring(radius*.39,color(93),3);
+    });
     if(k==='spiral'&&/shuriken/.test(id))for(let j=0;j<4;j++){
       c.rotate(tau/4);path('M-48 18Q-78 -92 24 -326Q-2 -147 87 -42Z',color(82,.75),'#fff',3);
     }
@@ -54165,6 +54645,519 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 });
 
 if(typeof a3Last==='function')a3Last();
+// Each line holds a scene and three pairs of choices and consequences.
+var EAST_TALES={};
+function easternTale(k,s){EAST_TALES[k]=s.trim().split('\n').map(l=>l.split('|'));}
+easternTale('kokuo',`
+The kettle with no lid|The lid has rattled off the kettle again. A voice under the floor asks if you would kindly stop holding your breath. You let it out. Every window in the house clouds over.|Draw a door in the steam|A muzzle wipes a second door beside yours, wide enough for two.|Blow the door open|The hinges go through the washing. Someone inside you winces.|Write a question|A hoof traces a careful question mark backwards.
+Five tickets out|You find a station without tracks in your sleep. Five strips of white paper hang from a nail. “Passes,” says the voice. “For journeys they promised me.”|Offer a walk before breakfast|You make it to the hill. It asks for exactly the same walk tomorrow.|Stamp the tickets yourself|They blacken in your hand. The whistle still works.|Ask for the destinations|Each ticket has the same word. Anywhere.
+The cracked cup|At the baths an old attendant shows you a hairline crack in a cup. “Fill that without breaking it.” Your pulse makes the water jump.|Breathe with the hoofbeats|The crack stays dry. The attendant lets you keep the cup.|Force the water through|You split the cup cleanly enough to make two scoops.|Cool the rim with your sleeve|A thin whistle tells you where the pressure lives.
+A loose shoe|The stone bridge is iced over. A cart is sliding backwards. You feel a tremendous weight settle into your heels.|Ask for one short push|The cart stops a finger from your chest. You can smell wet horsehair.|Drive both heels down|The bridge holds. A print two feet deep fills with spring water.|Vent sideways|The cart turns across the road. The driver promises you free rides.
+A name in frost|A white head bends to the bathhouse window. “I hear you call me Steam. Is that what I ought to call you? Breath?” It waits for the glass to clear.|Give your name first|“Kokuō.” The glass sings under each syllable.|Demand the name on the seal|“Kokuō. The seal knows less about me than that cup does.”|Leave space below yours|Kokuō signs with the point of a horn.
+The short whistle|Your squad has learned to duck when you whistle. Kokuō has learned to hate the sound. “That used to mean the gate was open.”|Make a new signal together|Two taps on your ribs. One tap back. The ground slips under you.|Use the old command|The rush comes faster. There is no answering tap.|Try a silent start|The dust stays on the road until you are gone.
+A fence of paper|At the station a man in a uniform has your five tickets. He offers you unlimited steam if you let him close the gate for good.|Tear up the timetable|Kokuō walks through at a pace that makes the man furious.|Take the master key|The gate snaps shut. The boiler needle climbs into the red.|Give him your own ticket|He looks down. By the time he looks up both of you are outside.
+The long descent|A mountainside breaks loose above a line of porters. You have enough pressure for one leap or six smaller steps. The cup knocks against your belt.|Count six steps together|On the last one a porter reaches back for you.|Launch through the slide|A tunnel of steam opens. Your boots smoke all the way home.|Roll the air ahead of them|The stones scatter around a clear patch just big enough.
+One quiet mile|Kokuō asks for a day with no orders. Halfway up the hill you hear a signal from the training yard. Your fingers twitch.|Finish the walk|It takes an hour. On the way down Kokuō offers to race.|Turn for the yard|You win by half a field. The other half stays silent.|Send a message ahead|Someone else leads the drill. The village survives.
+The last departure|There are tracks this time. The gate stands open. On the seat beside you sits a cracked cup full to the brim. “Where are we going?”|Share the journey|Two tickets slide from the slot. Neither has a return date.|Lock the carriage|The wheels spin beneath a white cloud. You keep the key.|Leave the gate open|A cup sits on a hill above the station. No steam. Only wind.`);
+easternTale('saiken',`
+Pinholes|Your umbrella has acquired a constellation of pinholes. The drops go straight through your sleeve. “I was trying to see the rain,” says something very small and very close.|Tilt the umbrella back|For a minute you both watch the sky. The holes stop growing.|Squeeze the drops out|The handle dissolves in your fist.|Map the holes|One bright cluster moves when you laugh.
+The salt seller|A merchant pushes a packet into your palm. “For the thing inside.” Your stomach knots before you read the label.|Ask what hurts|“The certainty that you brought it home.” You return the packet.|Keep it as insurance|The little voice disappears. Your hands stay dry for hours.|Ask for sugar instead|You learn the voice has very strong opinions about sweets.
+Glass garden|A greenhouse is choking on a vine that eats iron. Inside, a bubble swells on your thumb. The gardener points to a single root among a hundred.|Let the bubble follow the sap|Only the dark roots curl. A tomato drops into your pocket.|Flood the bed|The vine melts. So does the brass number beside it.|Save a cutting first|It turns out the flower smells like pears.
+The paper boat|A child's boat is caught against a rusted grate. One careless breath will eat straight through the paper. “Small work,” the voice murmurs. “Hard work.”|Practice on a flake of rust|The grate falls open. The boat sails the length of the street.|Burn through the bars|The boat becomes a wet handful of stars.|Build a bubble around it|The child follows it home with a stick.
+Call me slowly|A trail across the glass resolves into letters. The rain is washing the first ones away as fast as the last appear.|Read each one aloud|“Saiken,” you say. “Much nicer when somebody else says it.”|Etch them into stone|Saiken watches the acid bite. “That will be there long after you.”|Trace them on your palm|Saiken tickles terribly at the last stroke.
+A medic's hands|The field hospital has run out of clean tools. Saiken says it can strip a blade without spoiling the edge. The medic hands you her only scalpel.|Ask for the smallest bubble|The steel shines like a cold moon. You do twenty more.|Flush the whole tray|The stains come off. The hinges do too.|Test the dilution|You write down three parts water. Saiken adds a fourth.
+What stays intact|A commander hands you a list of bridges to dissolve. The last is the only way out of a fishing village. “How much of a bridge,” Saiken asks, “does an order weigh?”|Leave a footbridge|The patrol stops. Families cross in single file.|Melt every piling|The orders are fulfilled. For days your water tastes of iron.|Dissolve the cart axles|By dawn the fishers are ferrying people across.
+Clear skin|An enemy wire net drops over the squad. The mesh is so tight that every strand touches somebody. A bubble forms around each knot.|Wait for everybody to exhale|The net falls as silver dust between your feet.|Burst all the bubbles|The opening is enormous. You hear cloth tear.|Work from the outside in|The knots pop like beans in a hot pan.
+The repaired umbrella|The child from the canal has sewn tiny windows over every hole. Saiken goes quiet. A round drop hangs from the tip of your nose.|Thank the child for both of you|The drop wobbles, then rises instead of falling.|Seal the seams forever|The umbrella never leaks again. It will never fold either.|Walk home in the rain|Through each window the sky is a different shade of grey.
+Surface tension|The last membrane of the seal trembles between you like a soap film. “You can see both sides,” Saiken says. “Which side is outside?”|Hold the film together|Two reflections drift in the same bright sphere.|Thicken the wall|The film hardens to glass. It is perfectly clean.|Let the bubble rise|Above the greenhouse a little rain falls upwards.`);
+easternTale('chomei',`
+The ceiling|You wake face down against the ceiling. The floor is a long way below you. A voice asks, delighted, “Did you see how far?”|Ask how to land|“I was hoping you knew.” You fall into the laundry together.|Beat harder|The roof lifts a little. You count three loose tiles.|Roll toward the curtains|The curtain rod bends into a smile.
+The kite club|Six children have a kite each. Yours is the seventh and the only one trying to carry its owner. Someone calls you a cheat.|Lend them the string|It takes all seven of you to hold it. Nobody complains twice.|Fly above them|The view is magnificent. The laughter fades very quickly.|Make the kite dive|You draw a looping seven in the air.
+Dust on the lens|The lookout's telescope is full of glitter. Every time you get excited another puff escapes your collar. A storm is coming from the east.|Slow your wings|The dust settles. A fishing boat is signalling for help.|Shake it all loose|The whole hillside shines like a beacon.|Read the eddies|Your dust draws the storm's leading edge.
+The landing fee|A porter asks you to carry medicine over a washed-out road. Halfway across the valley your wings shiver. “We spent too much getting up here.”|Glide on the valley wind|The medicine lands upright. You do not.|Burn the reserve|You arrive early enough to sleep on the doorstep.|Shed the heavy pack|The bottles float down on seven little paper sails.
+Seven lucky guesses|The voice demands a birthday present. “Guess my name! You get seven tries.” It whispers the answer halfway through your first guess.|Pretend it took all seven|“Chōmei!” you shout. The rafters buzz with applause.|Write the answer on the seal|“Chōmei. You could at least have looked surprised.”|Give your own name as a present|Chōmei tries it in seven pitches.
+The empty seat|At the festival you buy two tickets. The usher sees one person. Chōmei offers to make a spectacle of the difference.|Ask for the roof seats|For the first time you feel wings fold without being told.|Spread all seven|The lanterns go out. For a moment you are the whole show.|Offer to light the stage|The dancers leave a space in their last formation.
+Grounded|An instructor ties a training weight to each ankle. “It flies when I say so.” You can feel Chōmei counting down from seven.|Unfasten the weights|You make the instructor ask again, politely.|Take the reins|You rise carrying the weights. Chōmei stops counting.|Challenge the instructor to jump|He tries. The two of you laugh so hard you fall.
+A sky full of hooks|Wire glints above the ravine. An enemy squad has learned your usual height. The updraft smells of metal.|Fold at the last beat|You skim the grass and catch the rising air on the far side.|Pull the wires down|The hooks bend into little silver commas.|Leave a dust double|Six hooks close around empty air.
+Bad luck|The seventh kite comes back in a storm, ripped clean down the middle. Chōmei confesses it never knew whether seven was lucky.|Mend it by lamplight|It takes eight stitches. Nobody unpicks the last one.|Replace the spar with steel|It can withstand a gale. It needs one to fly.|Make two small kites|They chase each other around the chimney.
+Where the string ends|You stand on the roof holding a spool with no string left. Chōmei is a dark shape against a bright sky. “You can still wave,” it calls.|Fly up beside it|The wind whistles through eight stitches.|Wind the line back in|The sky narrows to a circle above your fist.|Cut the last knot|A shimmer hangs over the village long after the wings are gone.`);
+easternTale('gyuki',`
+The missing beat|Someone drums on the underside of your bed. You knock twice. Eight knocks answer, the last deliberately late. “You're rushing.”|Wait for the last beat|The bed stops shaking. Your heart keeps the rhythm.|Stamp the floor|The drum goes quiet. The neighbours do not.|Knock off beat|An enormous laugh rattles the nails.
+Ink in the rice|Black ink curls out of your chopsticks. In the bowl a tiny map shows where your feet went wrong during practice. There are a lot of arrows.|Try the steps again|A neat circle appears beside the last step.|Scrub the arrows away|The map comes back on the table.|Add your own correction|One arrow turns into a question mark.
+Eight oars|A ferry has lost half its rowers to fever. You can feel extra arms testing the water. Everybody is pulling hard and the ferry is going in circles.|Call a common stroke|The boat snaps straight. Eight wakes follow you home.|Pull against the current|A rowlock cracks. You reach the bank alone with the rope.|Let the river turn you|The ferryman salutes with his good hand.
+The false note|In a training illusion you hear a perfect copy of the drum under the bed. The eighth knock arrives exactly on time.|Wait for the mistake|“Finally.” A late thump breaks the illusion.|Smash through the sound|The dream shatters. Your ears ring through supper.|Answer with nine|The illusion cannot improvise.
+Introductions|“You have been calling me Eight. I have been calling you Two Legs. We could both do better.” A tentacle offers a brush.|Write your names side by side|Gyūki runs out of space and finishes on your wrist.|Make it sign an order|“Gyūki,” it writes, then adds a large blot.|Swap signatures|Gyūki's version of your name has magnificent horns.
+Two against one|Your opponent watches your shoulders. Gyūki wants your left hand for half a second. You have spent years keeping it out.|Give it the offbeat|Your fist stops short. The ink feint lands behind the guard.|Make it follow your lead|The strike lands a little too hard. The practice post topples.|Exchange roles|For once you are the voice offering advice.
+The solo|The village wants a demonstration. The announcer praises your perfect control. Inside, Gyūki is packing up the drum.|Introduce your partner|Nobody knows whether to applaud. Then somebody in the back does.|Take the applause|The performance is flawless. The drum stays packed.|Hand it the microphone|You discover that Gyūki has been rehearsing a joke for years.
+The broken rhythm|In the pass a sound technique sets every heartbeat marching in time. One more measure and your squad will walk over the edge.|Play the late eighth beat|The march stumbles. Your squad drops to its knees on solid ground.|Drown it out|The cliff answers with a roar. Your throat burns.|Draw a second rhythm in ink|Your squad follows the arrows home.
+One good hand|A young rower with a bandaged arm wants to race. Gyūki suggests a handicap. “One hand each. No peeking.”|Trust the other oar|You cross the finish sideways, laughing.|Steer both sides|You win. Gyūki asks what the other oar was for.|Let the rower set the pace|The ferry captain calls for another lap.
+The last bar|The drum beneath your bed has split down the middle. Gyūki lays two sticks on the floor. “We could start again. Who counts us in?”|Take one stick each|Seven even beats. A pause. The house answers.|Take both sticks|Every beat lands exactly on time now.|Open the door to the river|Somewhere downstream an eighth beat arrives, just late enough.`);
+
+// The three pairs after each scene offer cooperation, force, and an independent path.
+var WEST_TALES={
+shukaku:[
+["The fourth watch","At breakfast you pour sand into your cup. You’ve spent three nights watching a huge paw scratch a tally on the inside of your eyelids. Tonight it draws you a little chair.","Sit beside the paw","It scratches a second chair for itself. You spend an hour arguing about whose turn it is to watch.","Pin the paw under the seal","The scratching stops. At dawn you find four fresh lines in your table.","Draw a bed instead","A bark of laughter shakes the dunes. For ten whole minutes you sleep."],
+["A pocketful of noon","You nod off standing up. A wall of sand catches you and knocks a fruit seller’s cart halfway down the street. The voice in your head demands thanks.","Ask it to help sort the fruit","Each peach comes back on its own tiny dune. The seller keeps one in a jar.","Pack the sand into a fist","You stop the slide just short of the canal. Grit grinds between your teeth all afternoon.","Pay for the bruised ones","You eat peaches for supper. Someone inside you has strong opinions about the skins."],
+["Something under the bed","A little voice calls for help from under your bed. You recognise it as your own. The thing behind your eyes has been collecting your nightmares.","Ask which one scares it","It shows you an empty room with a lid instead of a roof. You leave the door open tonight.","Bury the whole room","The cries go quiet. Now every pillow feels heavy as a sack of stones.","Follow the little voice","It takes you to the first night you ever stayed awake. You sit with yourself until morning."],
+["One grain short","The village watch wants a barrier that wakes them if anyone crosses. Your passenger offers a better idea. Wake everybody every time a beetle moves.","Teach it the weight of a footstep","You trade tracks until dawn. It can pick out your walk from a hundred others.","Make the ground seize every ankle","Even the watch captain gets caught. You have to cut him out of his boots.","Hang bells above the sand","A beetle climbs the nearest string and sets off the whole row. You hear wheezing laughter."],
+["Say it before you sleep","The paw writes two words on the dune. One Tail. A gust wipes them away. “That’s what they count. Want to know what they call me when they’re being polite?”","Offer your name first","“Shukaku.” He writes both names together and dares the wind to take them.","Order it to answer","“Shukaku!” The word hits like a sandstorm. He makes you dig yourself out.","Hand over the writing stick","He scratches Shukaku in enormous letters and dots the last stroke with your little chair."],
+["The nap drill","You get five minutes to rest before the next patrol. Shukaku proposes a wager. He gets the watch. If you wake early, you have to admit he’s the prettier of you two.","Let him guard your sleep","You wake to find him quietly counting beetles. He insists you snored like a prince.","Lock him down and take his senses","You feel every grain shift for a mile. Five minutes pass without a blink.","Sleep for four minutes","“Pretty enough,” you concede. He spends the fifth minute demanding a fair hearing."],
+["Who holds the night","Someone is marking the doors of sleeping households. Shukaku can watch them all if you lower the inner barrier. He wants this to be the arrangement every night.","Give him the first watch","Two chairs rise on the dune. When danger comes he wakes you by name, exactly as promised.","Take every watch yourself","The village sleeps under your sand. At dawn Shukaku scratches a line through your chair.","Organise a rotating watch","The neighbours bring tea and blankets. One careful paw adds its mark at the bottom of the roster."],
+["The quietest alarm","A figure steps over the barrier without touching the ground. Only a beetle clinging to a loose thread gives the intruder away.","Ask Shukaku to follow the thread","Sand runs up the silk. Far above the street a startled scout sneezes into the moonlight.","Drag the whole sky down","A curtain of grit brings down scout, kite and half a washing line. Shukaku goes very still.","Ring the smallest bell","The watch looks up together. Your fruit seller throws a peach with astonishing accuracy."],
+["The room with the lid","The scout left a sealing pot beneath your window. In the dream the roof slides shut. Shukaku has gone so quiet you can hear one grain falling at a time.","Climb into the room with him","The two of you lift together. The lid rolls off into the dark like a coin.","Turn the pot against him","You wrest control of the seal. From somewhere deep below comes the sound of a chair breaking.","Find the maker’s seam","You scratch along it with the tally stick. A sliver of daylight becomes a door."],
+["Breakfast","There’s a cup on the table and a peach beside it. You have an entire morning off. On the dune the tally stick waits for one last mark.","Put the chairs in the shade","You wake hours later. In the sand beside you, Shukaku has drawn a blanket over your feet.","Keep your eyes open","No one gets past your watch. Behind your eyelids a second sentry watches you.","Break the stick in half","You plant the halves as goalposts. The first beetle across wins. Somewhere between races you fall asleep."]
+],
+matatabi:[
+["A blue thread","A thread of blue fire follows your finger across a dark kitchen. It jumps onto a tea towel. A soft voice asks how much of the towel you meant to burn.","Ask for a smaller flame","Together you burn a single loose thread. The hem stays neatly stitched.","Crush the flame in your fist","Blue light leaks between your knuckles. The voice counts each place you failed to close.","Drop the towel into the sink","Steam fills the room. A pair of bright eyes blinks at you through it."],
+["Paper birds","At the lantern maker’s stall the candles have gone out. A little girl hands you a folded paper bird and asks if you can put a star inside.","Ask the voice to hold the heat","A cool blue spark floats under the wings. For a moment you both forget to breathe.","Pour chakra through the wick","The bird flashes into a brilliant silhouette. Only the wire frame lands in your hand.","Punch stars in the paper","You hold it up to the sun. “An elegant cheat,” says the voice."],
+["The scent of rain","A storm sweeps the market. Beneath the wet awnings you smell burning oil. The two tails in your reflection point in different directions.","Follow one tail with each eye","You spot a leaking lamp above a hot stove. Two thin flames consume the spill before it spreads.","Burn a path through the awnings","The crowd gets out fast. Rain pours through the opening onto a row of ruined books.","Call the stallholders together","A dozen wet aprons smother the fire. The lantern maker gives you a spool of copper wire."],
+["Two wicks","Your passenger lights two wicks on a dish. One flame rises when the other falls. “Keep them level while I tell you something that makes you angry.”","Let the insult land","Both flames shiver. You laugh halfway through the second insult. They settle at exactly the same height.","Clamp both flames to the dish","The clay splits under the pressure. “Well,” says the voice, “they are level.”","Ask for a compliment instead","You blush so hard both wicks flare. Apparently that works too."],
+["An invitation","A place has been set for you on a warm roof inside the seal. Opposite sits a great blue cat. “Before tea, there’s the matter of introductions.”","Bow and wait","“Matatabi.” She pours. You notice her cup has two handles and resolve never to ask.","Demand the name on the seal","“Matatabi,” she says. The tea boils dry in its pot.","Introduce the two tails separately","“Both belong to Matatabi.” She lets you hear the beginning of a purr."],
+["The cold kiln","A potter needs steady heat until morning or a month’s work will crack. Matatabi circles the kiln. “The trouble with people is that you only practise starting fires.”","Trade places at the furnace","Each of you learns the other’s rhythm. At dawn the glaze comes out the colour of deep water.","Drive the heat to its limit","The pots harden in minutes. Hairline cracks sing through the cooling clay.","Follow the potter’s breathing","You let the draft do most of the work. The potter saves you a cup with two handles."],
+["The order","A commander wants a wall of blue flame across a narrow pass. Your own scouts are overdue. Matatabi asks who gets to put the fire out.","Give either of you the right to stop","She spots a hand signal first. A doorway opens just wide enough for the scouts.","Keep sole command of the fire","The pass closes on your signal. Your scouts face a long climb home. Matatabi withdraws her warmth.","Refuse the order and raise a beacon","The scouts follow it home. Your commander writes your name down very slowly."],
+["Ash on the rain","Hunters have scattered sealing paper in the rain. Burning one tag lights the next. The paper birds are falling faster than you can count.","Split the fire between both tails","One flame eats ink while the other cools paper. Blank sheets flutter at your feet.","Ignite them all at once","The shock throws the hunters back. You spend the night picking burnt paper out of your hair.","Ground the tags with copper wire","The nearest lantern takes the whole charge. Its little door springs open with a polite click."],
+["A borrowed light","A frightened apprentice has copied your flame and can’t make it stop. Matatabi looks at the shaking hands. “What was the first thing you needed?”","Show how to cool one thread","The apprentice saves the cuff of a sleeve. Matatabi watches with enormous concentration.","Pull the fire into your own seal","The apprentice is safe. Inside, a blue storm climbs the walls and will not come down.","Make tea while it burns","You give the flame a job. By the second cup the apprentice can hold the kettle steady."],
+["The lantern walk","The girl from the market is tall enough to hang her own lantern now. She leaves the last two hooks for you. Dusk comes softly over the roofs.","Light one bird together","The bird flies on two blue wings. Long after it vanishes you can feel Matatabi purring.","Hang a flame no wind can touch","It burns all night behind glass. In the reflection two eyes keep their distance.","Leave a lamp for the next apprentice","A shaky spark appears. It grows slowly, until the whole street is blue."]
+],
+isobu:[
+["The dock underwater","You dream of a jetty six feet under a lake. Something enormous is curled against the piles. Every time you move closer another plate slides shut.","Sit at the far end","After a long while a ripple reaches your toes. You send one back.","Pry the plates apart","The jetty pitches. You wake with your fists clenched round the bedposts.","Go fishing","Nothing bites. When you reel in, someone has tied a tiny shell to the line."],
+["Three taps","A knock travels up the dock. Three taps, a pause, three taps. You have heard that sound before, inside your ribs when somebody reaches for you.","Tap back and wait","An eye opens beneath the planks. It stays open when you move.","Hammer out an order","The whole lake answers in one hard wave. Your ears ring for hours.","Make up a rhythm","A fourth tap joins yours, always a little late."],
+["The ferry rope","Halfway across the river the ferry rope snaps. A hard shell forms around you alone. Outside it a boatman struggles with the oar.","Ask for room for two","The shell widens by inches. The boatman pulls you both clear.","Rip a shield from the shell","You wedge it under the hull. A thin cry follows you all the way to shore.","Throw the boatman your line","Together you draw the ferry into the reeds. A tiny shell rattles against the cleat."],
+["The wrong reflection","Beneath the jetty you see a face you’ve never worn. Someone else is looking through those eyes. The water goes cold. “Please don’t make me remember.”","Cover the reflection","A heavy head comes to rest beside your knee. The lake warms by a degree.","Drag the memory to the surface","You catch a glimpse of a hand sign before the lake turns black.","Tell a memory of your own","You talk about losing a sandal. A bubble rises. “Which foot?”"],
+["What the lake keeps","A reed boat floats up bearing a shell. There are letters carved inside, worn smooth where a thumb would rest. A quiet voice offers to read them.","Lean close enough to hear","“Isobu.” You repeat it at the same volume. The lake carries it a long way.","Make the water spell it","Isobu rises in letters as high as sails. The head under the jetty disappears.","Trace the letters by touch","“Isobu,” you try. A nose nudges your hand in answer."],
+["The thin place","Isobu shows you the seam where two plates meet. A shield can cover a whole team if the people inside move together. Your squad has never moved together in its life.","Practise the three taps","Step, brace, breathe. A volley breaks over you like rain on a roof.","Pack the seam with chakra","The shield holds until someone tries to turn. Then every plate locks at once.","Put the slowest person in front","For once nobody gets left behind. The shield settles easily over the last pair of heels."],
+["A key made of water","The hand sign from the lake appears in a stranger’s fingers. Your knees bend against your will. Isobu can seal the gate from inside, with both of you trapped there.","Trust Isobu with the gate","Darkness closes. Three taps find you. Together you surface just as the stranger loses focus.","Lock Isobu out first","Your knees straighten. The stranger has lost control, and the water behind the gate falls silent.","Break the reflection with a stone","The stranger flinches. You spend the opening getting your squad beyond the waterline."],
+["The empty boat","A ferry drifts past with nobody aboard. Wet footprints lead over the side. Below, a hunter waits with a net made of seals.","Turn the shell inside out","Isobu folds the net around an empty pocket of water. You pull the boatman free.","Roll straight through the net","The weights split apart. One strand stays wound tight around the shell.","Cut the floats loose","The current takes the net downstream. The boatman offers you free crossings for life."],
+["Dry season","The lake in your dreams is shrinking. At the bottom lies a door with scratches on both sides. Isobu says it used to be the only way in.","Build a second door together","You fit a handle on each side. That night the water rises to the bottom step.","Brace the door shut","Nothing gets through. Even the sound of the three taps grows faint.","Take the door off its hinges","It makes a surprisingly good raft. You push off before either of you can lose courage."],
+["The far end of the jetty","The dock is above water at last. There’s a space beside you where someone very large has been careful to leave the wood intact.","Tap three times","The answer comes through your ribs and the boards at once. You sit there until the stars come out.","Raise a final wall","The water stays perfectly still. On the other side something is building its own wall.","Untie the little reed boat","It sails beyond the last pile. Halfway to the horizon it turns, as if to remember the way home."]
+],
+songoku:[
+["The toll bridge","A stone bridge hangs over a river of lava. A huge hand blocks the way. “Toll,” says a voice. You check your pockets. You’re dreaming in your nightclothes.","Ask the price","“One honest answer. Why did you come?” You admit you were lonely. The hand moves.","Drive a path through the fingers","You reach the other side with smoking sleeves. The bridge folds up behind you.","Offer a pocketful of lint","The hand accepts it with great ceremony. Somewhere overhead a laugh starts an avalanche."],
+["Cold feet","Your sandals stick to the training yard. Beneath them stone has gone soft as porridge. “You wanted to stand your ground,” says the voice.","Ask how to move the heat","You guide it from heel to toe. A neat trail of black stepping stones follows you home.","Stamp until the ground hardens","The yard buckles. You spend the afternoon explaining a new hill.","Take off your sandals","You walk away barefoot. Two perfectly preserved footprints remain in the rock."],
+["The quarry bet","A quarry worker bets you can’t split a boulder without touching it. The voice raises the stakes. There’s a fossil inside. Keep it whole.","Listen for the hollow","A slow pulse of heat opens the stone like a book. A fern lies on the first page.","Blast the boulder apart","The worker pays up. Little stone leaves drift through the dust.","Buy the worker lunch instead","Over soup you learn where to put the wedges. The fossil comes free by sunset."],
+["An audience","A visitor calls your passenger a weapon. The floor begins to glow under the visitor’s chair. “Go on,” says the voice. “Tell me what I am.”","Ask the visitor to apologise","The glow fades. You feel an enormous weight settle back on its heels.","Order the heat down","The floor cools. The chair sinks another inch anyway.","Move the meeting outside","The visitor sits on a rock. “Good choice,” murmurs the voice. “I know that one.”"],
+["The long introduction","A great red ape stands at the bridge in a crown of smoke. “I have a title that takes a minute to say. Have you got a minute?”","Listen to every word","At the end he leans down. “Friends call me Son Gokū.” You try it once. He grins.","Demand the short version","“Son Gokū.” He makes you repeat the vowels until the bridge goes cold.","Give yourself a longer title","By the time you reach Keeper of Two Sandals, Son Gokū is pounding the bridge with delight."],
+["The mountain’s breath","A vent opens above a hillside village. Son Gokū can turn the flow, but only if you can keep a narrow channel molten while the banks cool.","Take the banks and give him the river","Black walls rise on either side of a bright ribbon. It misses the mill by a pace.","Force the whole slope to cool","The flow stalls. Steam blows the tiles off the mill and leaves your hands shaking.","Open the old quarry road","Gravity does the hard part. The quarry gains a new floor, smooth as glass."],
+["Terms of service","A scroll arrives offering you a permanent command in exchange for the village’s right to summon Son Gokū’s power. There’s only one space for a signature.","Draw a second line","He presses a hot thumb to the paper. Together you add a clause giving either of you the right to refuse.","Sign for both of you","You receive your orders by sundown. Inside, the bridge burns from both ends.","Send back a blank scroll","The promotion goes elsewhere. The next morning you get to choose where to walk."],
+["The iron collar","Hunters spring a ring of cold metal around the bridge. Every surge of chakra makes it tighter. Son Gokū is furious enough to melt a mountain.","Wait for the metal to cool together","You hear the tiny ping of a contracting rivet. One careful push opens the ring.","Heat it past its limit","The collar bursts. A deep groove remains in the stone between you.","Pay the toll with an honest answer","“I’m scared.” His fist uncurls. The ring slides off an open hand."],
+["The fern","A child brings you a stone leaf from the quarry. The village wants a monument to the person who turned the lava. There’s room for one name.","Carve two names in small letters","Son Gokū complains about the size until he sees which name you put first.","Take the credit","They carve your name deep. The next day a hot spring appears directly underneath it.","Ask the child to carve a fern","A crooked leaf appears on the stone. Soon every child in the village has added one."],
+["No toll today","The hand is gone from the bridge. On the far bank Son Gokū is trying to balance a tiny crown of woven grass on his head. He looks up as you approach.","Ask permission to cross","“Always,” he says. The bridge is wide enough now for two to walk abreast.","Claim the bridge","He gives you every stone. Then he steps over the river in a single stride and keeps walking.","Sit down on your own bank","A crown of grass sails across the lava. It fits you perfectly."]
+]
+};
+
+var NINE=(function(){
+  'use strict';
+  var B=BEAST, tales=Object.assign({},WEST_TALES,EAST_TALES);
+  // location, recurring sign, technique, drill, control interval, combat effect
+  var arts={
+    shukaku:['A watchtower over white dunes','sand inside a closed pillowcase','Sleep watch','Set a watch before sleep. Too little rest feeds the nightmare. Too much leaves the gate unguarded.',3,5,'A sand guard absorbs the first blows.'],
+    matatabi:['A kiln under blue lanterns','a blue paw print on cold iron','Blue flame','Heat the wick without burning the paper lantern.',6,7,'Blue fire strengthens your opening attacks.'],
+    isobu:['A pier under still water','wet footprints under a dry roof','Shell guard','Close the shell just as the wave reaches the pier.',7,9,'The shell stays up for four rounds.'],
+    songoku:['A bridge over a hot quarry','a stone that stays warm overnight','Lava flow','Match the pulse of the vent. Leave room for the rock to cool.',4,6,'Lava chakra breaks through enemy guard.'],
+    kokuo:['A station lost in steam','the whistle of a kettle without a fire','Steam pressure','Vent before the pressure breaks the cup.',5,7,'Steam powers a heavy opening strike.'],
+    saiken:['A greenhouse after rain','a perfect circle eaten through a window','Acid dilution','Dissolve rust while leaving the steel intact.',2,4,'The corrosive mist thins enemy shields.'],
+    chomei:['A roof high above the festival','a patch of glitter on the ceiling','Wing lift','Catch the updraft with a short burst. Leave enough chakra to land.',3,6,'Flight improves evasion.'],
+    gyuki:['A ferry on a mountain lake','eight knocks, the last just late','Eight-beat rhythm','Answer just after the seventh beat.',8,9,'A second pulse restores chakra when you fall behind.'],
+    kurama:['The flooded corridor','a ripple','Twin pulses','Hold the cloak steady between two heartbeats.',5,6,'A steady cloak improves regeneration.']
+  };
+  function modes(a,b,c,d){return {cold:a,warm:b||a,war:c||a,dark:d||a,partner:b||a};}
+  function register(k){
+    var a=arts[k],D=BJ_D[k],i=D.e;
+    var lines=modes(['“Who gave you the right to open this door?”'],['“Stay a moment. Tell me what you saw outside.”'],['“Do you count the locks before you go to bed?”'],['A sound comes from the far side of the wall.']);
+    lines.partner=['“I saved you a place.” You sit together in silence.','You take turns remembering '+a[1]+'.'];
+    lines.cold.push('You find '+a[1]+'. “You noticed.”');
+    lines.warm.push('“Again?” It means '+a[2].toLowerCase()+'. You practice until you both get it right.');
+    var inner={fall:modes([a[0]+'. You feel the ground tip.'],null,null,['Your own voice calls from very far away.']),
+      argueY:modes(['“A moment. I will listen.”']),argueN:modes(['You cannot hear yourself over the roar.']),
+      holdY:modes(['Your hand finds the seal. The shaking eases.']),holdN:modes(['Your fingers slip off the seal.']),
+      deal:modes(['“You owe me one.” The pressure eases.']),out:modes(['You step aside. Something rushes out.']),
+      callP:['{n} calls you back.'],callM:['You remember {P} waiting for you.'],callN:['You remember the way home.'],
+      outGood:['Outside, your hand stops shaking.'],outBad:['A shock wave cuts across the ground.'],
+      back:modes('Your fingers answer you again.'),cost:modes('You come back gasping, your muscles aching.'),lost:modes('When you wake, you cannot remember the last minute.')};
+    B.define(k,{order:tales[k].map((_,n)=>'c'+(n+1)),heir:['h1','c8','c9','c10'],fork:'c7',naming:'c5',
+      pow:['',a[6],'A first cloak gathers around you.',BJ_T['tq_jin_'+k][0]+' and the second cloak.','Shape part of the beast.','Take the full form.','Focus a Tailed Beast Bomb.'],
+      place:modes(a[0]+'. The latch is stiff.',a[0]+'. There is room for you now.',a[0]+'. The lock rattles.','You dream of '+a[1]+'.'),
+      mood:modes('You still keep your distance.','It meets you halfway.','The seal is all that holds you together.'),talk:lines,inner:inner,warYear:['The seal rattles every night. You wake thinking of '+a[1]+'.']});
+    function scene(kind,id,t,d,b,opt){B.add(k,kind,id,Object.assign({t:t,d:d,p:a[0],i:i,b:'# start\n'+b},opt));}
+    ['A strange morning','The same dream','A visitor at night'].forEach(function(t,n){
+      scene('clue','hint'+n,t,'Something is out of place.',[
+        'On waking you find '+a[1]+'. You wipe it away. It comes back.',
+        'You have sketched '+a[1]+' in your sleep. The ink is still wet.',
+        'Someone has come to inspect the marks. They stop talking when you sit up.'
+      ][n]+'\n> Keep a record => You hide the page in a book. -> end ; tr+2\n> Show someone => They recognize it. They won’t tell you how. -> end ; tr+1',{i:'❔',p:'Home',a:[3,14],pr:4-n});
+    });
+    scene('find','discovery','Behind the seal','The secret has a voice.','You press your palm against the mark. '+a[0]+'. Something enormous stirs. “So you finally came looking.” You recognize '+a[1]+'.\n> Ask who is there => “They call me the '+D.n+'. You and I share a heartbeat.” -> end ; know:found ; tr+5\n> Reach for the lock => The seal names the '+D.n+'. You pull back just in time. -> end ; know:found ; ch+1',{i:'🔑',p:'Behind your eyes',a:[5,200]});
+    tales[k].forEach(function(row,n){
+      var j=n+1,b=row[1],pw=[0,1,2,0,3,0,4,5,6,0][n];
+      if(j===4)b+='\n?old| The last person to stand here was {old}. You recognize the marks their hands left.';
+      if(j===8)b+='\n?accord| You remember the trust you offered last time. This time it is returned.\n?command| The command you gave still hangs between you.\n?detour| Last time you found a third way. It waits to see what you will do now.';
+      if(j===10)b+='\n?!b40| You need 40 bond to choose partnership. You can leave this conversation and train together first.';
+      for(var c=0;c<3;c++){
+        var tag=j===10?['end:partner','end:war','end:free'][c]:['tr+9','ch+2 ; tr-4 ; debt+1','tr+4'][c];
+        if(j===5)tag+=' ; name';
+        if(j===7)tag+=' ; keep:'+['accord','command','detour'][c];
+        if(c===1&&j!==10&&pw&&pw<5)tag+=' ; pw:'+(pw+1);
+        var label=row[2+c*2]+(j===10?[' · Partnership',' · Domination',' · Release'][c]:c===1?' · Force (−4 bond, +1 debt)':'');
+        b+='\n> '+(j===10&&c===0?'?b40| ':'')+label+' => '+row[3+c*2]+' -> end ; '+tag+' ; log:'+row[2+c*2];
+      }
+      scene('ch','c'+j,row[0],row[1].split(/[.!?] /)[0],b,{a:[[5,6,8,10,11,12,13,15,16,17][n],200],pw:pw});
+    });
+    scene('ch','h1','The last voice','A familiar voice left a message.','“You have different footsteps from {from}.” The seal is still warm.\n> Ask about them => You talk until dawn. -> end ; tr+12 ; name\n> Set new rules => You make a careful list. -> end ; ch+1 ; name',{pw:3});
+    scene('pass','pass','An offered hand','Ask your chosen successor.','You explain the cost and wait for an answer. “Only if I may change the rules.”\n> Agree and pass on the seal => You feel a last pulse against your hand. -> end ; end:heir\n> Keep it for now => You fold the paper away. -> end',{need:'canheir',a:[30,200]});
+    scene('after','silence','The quiet morning','Something has changed.','You search for '+a[1]+'. You find only a memory.\n> Keep the memory => You draw it carefully. -> end');
+    scene('hunt','warning','A second set of tracks','A patrol has gone missing.','The tracks break off at a tree. A red cloud is stitched into a scrap of black cloth. “They are looking for us.”\n> Tell your friends the route => Somebody will know where to look. -> end ; keep:watch\n> Practice an escape together => A signal passes between you. -> end ; tr+6',{yr:[77,77]});
+    scene('hunt','ambush','The extraction team','Two cloaks in the rain.','{h1} blocks the road. {h2} steps out behind you. You feel the seal pull tight. Defeat risks extraction.\n> Challenge {h1} => You rush the roadblock. -> safe / caught ; fight:@h1\n> Turn on {h2} => You turn before the trap closes. -> safe / caught ; fight:@h2\n> ?watch| Follow the patrol route => Your friends cut off pursuit. -> end ; tr+3\n# safe\nYou make the trees before the other hunter can react.\n> Run => You escape together. -> end ; tr+5\n# caught\nYou wake on cold stone. The seal is coming apart.\n> Call for help => You feel a tug on the other side. -> end ; do:nineRescue',{yr:[78,79]});
+    scene('world','other','The life you took','A former host has come to talk.','{old} watches you practice. “They used to send me on every dangerous assignment. Now they ask if I want to go.”\n> Offer to train together => You exchange signals and agree to keep in touch. -> end ; do:nineAlly ; tr+4\n> Keep your distance => The invitation is withdrawn. -> end ; do:nineRival',{need:'old',pr:10});
+  }
+  B.hook('nineRescue',function(e,C,c){var r=B.rescue(e);if(r.how==='friends')return r.p.name+' pulls you clear.';if(r.how==='beast')return 'Your beast resists the extraction.';c.end=r.how==='back'?'taken':'dead';return 'The seal breaks.';});
+  function former(e,n){if(!e.old||!e.old.cid)return;var m=n>0?'You practiced together after the seal changed hands.':'You turned away after the transfer.';WLEDGER.relate("npc:"+e.old.cid,{friendship:n,trust:n},m);e.formerBond=n;return m;}
+  B.hook('nineAlly',e=>former(e,12));B.hook('nineRival',e=>former(e,-6));
+  Object.keys(tales).forEach(register);
+  return {arts:arts,tales:tales};
+})();
+(function(){
+ var B=BEAST;
+ function panel(){
+   var e=B.state();
+   if(!B.known()||!e)return '<div class="card"><h3>Tailed beasts</h3><div class="muted">Follow reports about the nine beasts and their hosts.</div><button class="btn" data-nine="world">Open the beast register</button></div>';
+   var a=NINE.arts[e.k],c=B.card(),j=S.jin,stage=e.end==='partner'?'Partners':B.atWar()?'In conflict':e.ch+' / '+e.list.length+' chapters';
+   return '<div class="card"><h3>'+BJ_D[e.k].e+' '+esc(B.name())+'</h3><b>'+stage+'</b>'+bar('Bond',j.bond,'#cf8036')+bar('Control',Math.round(e.pw/6*100),'#437ca5')+
+    '<div class="muted">'+esc(e.pw?B.PW[e.pw]:'Your first power is still sealed')+' · '+e.fw+' force · '+e.debt+' debts</div>'+
+    (c?'<button class="btn pri" data-nine="next">▶ '+esc(c.t)+'</button>':'<p>'+esc(B.why())+'</p>')+
+    '<button class="btn" data-nine="story">Bond, forms &amp; story</button><button class="btn" data-nine="world">All nine beasts</button></div>'+
+    '<div class="card"><h3>'+esc(a[2])+'</h3><p>'+esc(a[3])+'</p><div class="muted">'+esc(a[6])+' · '+(e.ready?'Ready for the next battle · ':'')+(e.practices||0)+' successful drills</div><button class="btn" data-nine="train" '+(e.practiceYear===curYear()?'disabled':'')+'>'+(e.practiceYear===curYear()?'Trained this year':'Practice together · 1 training')+'</button></div>';
+ }
+ function drill(k,seed){
+   var n=seed%3+1;
+   switch(k){
+    case 'shukaku':return ['Your squad can cover '+n+' hours. Take enough watch shifts to cover six hours in total, but leave at least four of your ten hours for sleep.','Watch shifts',v=>v+n>=6&&v<=6,'Split the night between watch and rest.'];
+    case 'matatabi':return ['The wick needs 7 units of heat. Wind steals '+n+' and the lantern catches fire above 8.','Flame intensity',v=>v-n>=7&&v-n<=8,'Add the heat lost to the wind.'];
+    case 'isobu':return ['A swell breaks on beat '+(n+6)+'. It takes two beats to close your shell. Hold it closed for no more than one beat before impact.','Begin closing on beat',v=>v+2<=n+6&&v+3>=n+6,'Start closing two or three beats before impact.'];
+    case 'songoku':return ['The channel has '+(n+1)+' cool stones. Heat each with two units of lava. A single extra unit will spill over the bank.','Lava units',v=>v===2*(n+1),'Use two units per stone.'];
+    case 'kokuo':return ['The boiler reads '+(n+8)+'. Release enough steam to leave 5 to 7 units for the jump.','Pressure to vent',v=>n+8-v>=5&&n+8-v<=7,'Subtract the pressure you vent from the starting reading.'];
+    case 'saiken':return ['You have '+n+' drops of acid. Add two to three drops of water per drop of acid to keep the blade intact.','Water drops',v=>v>=2*n&&v<=3*n,'Too little water eats the steel. Too much leaves rust.'];
+    case 'chomei':return ['You have ten chakra. The rising air gives '+n+' units of lift. Reach six lift and save at least five chakra for the landing.','Chakra to spend',v=>v+n>=6&&v<=5,'Use the updraft to save chakra.'];
+    case 'gyuki':return ['The drummer has played '+(n+2)+' beats of an eight-beat measure. Tap out the rest, including the late beat.','Beats to play',v=>v+n+2===8,'Count up to eight, including the last beat.'];
+    default:return ['One claim is false. “The pulse is even. It is '+(2*n)+'. It is above nine.” Match the pulse.','Chakra pulse',v=>v===2*n,'The last claim was the lie.'];
+   }
+ }
+ function practice(){
+   var e=B.state();if(!e||!B.known()||e.practiceYear===curYear()||S.crisis?.active)return toast('Finish your current scene first.');
+   var a=NINE.arts[e.k],task=drill(e.k,EPISODE.hash(S.name+e.k+curYear()));
+   queueModal({title:a[2],text:a[3]+'\n\n'+task[0]+' You have one attempt this year.',html:'<label for="nine-input">'+task[1]+'</label> <output id="nine-value">5</output><input id="nine-input" type="range" min="0" max="10" value="5" style="width:100%" oninput="document.getElementById(\'nine-value\').textContent=this.value">',choices:[
+    {text:'Practice · 1 training',fn:function(){
+      if(B.state()!==e||e.practiceYear===curYear()||!useTrain())return;
+      e.practiceYear=curYear();var total=Number($('nine-input').value),ok=task[2](total);
+      var result='Result '+total+'. ';
+      if(ok){e.practices=(e.practices||0)+1;B.bond(6);e.debt=Math.max(0,e.debt-1);
+        result+='You move together. +6 bond. '+a[6];e.ready=1;
+        var level=Math.min(5,1+Math.floor(e.ch/2),Math.floor(S.jin.bond/12));
+        if(e.ch&&level>e.pw)result+=' '+B.power(level);
+      }else{result+='The seal slips. '+task[3]+' +1 bond.';B.bond(1);}
+      log(result,'info');queueModal({title:a[2],text:result,choices:[{text:'Back'}]});save();
+    }},{text:'Later'}]});
+ }
+ var before=newCombat;
+ newCombat=function(spec){
+   var e=B.state();
+   if(e&&spec.enemy?.cid&&(e.old?.cid===spec.enemy.cid||BJ_HOST[e.k].some(x=>x[2]===spec.enemy.cid))){
+     spec=Object.assign({},spec,{enemy:Object.assign({},spec.enemy,{techs:(spec.enemy.techs||[]).filter(id=>!/^tq_(jin_|mode_bijuu|bijuu_)/.test(id))})});
+   }
+   var c=before.call(this,spec),p=c.p;
+   if(e&&e.formerBond>0&&e.old&&spec.enemy?.cid===e.old.cid)c.log.push('You recognize the stance from your practice together.');
+   if(e&&B.known()&&e.ready&&!spec.spar&&!spec.bj){
+     e.ready=0;var k=e.k;
+     if(k==='shukaku'||k==='isobu'){p.shield=(p.shield||0)+Math.round(p.maxhp*(k==='shukaku'?.14:.11));p.shT=4;}
+     if(k==='matatabi')addMod(p,'atk',12,3,'Blue flame');
+     if(k==='kokuo')addMod(p,'atk',24,1,'Steam pressure');
+     if(k==='songoku'){c.e.guard=false;addMod(c.e,'def',-16,3,'Lava flow');}
+     if(k==='saiken'){c.e.shield=0;addMod(c.e,'def',-8,5,'Acid mist');}
+     if(k==='chomei')p.dodge=(p.dodge||0)+7;
+     if(k==='gyuki')p.ninePulse=true;
+     if(k==='kurama')p.regen=(p.regen||0)+.02;
+     c.log.push(NINE.arts[k][2]+' · '+NINE.arts[k][6]);
+   }
+   return c;
+ };
+ combatAPI.newCombat=newCombat;
+ var oldTurn=endTurn;endTurn=function(c,f,o){oldTurn.apply(this,arguments);if(f.ninePulse&&f.ch<f.maxch*.5){f.ninePulse=false;f.ch+=Math.floor(f.maxch*.18);c.log.push('The eighth beat restores chakra.');}};
+ if(HEADLESS)return;
+ var oldClan=mnClan;
+ mnClan=function(){
+   var active=MN.cg==='jin';if(active)MN.cg='clan';oldClan();
+   if(active)MN.cg='jin';if(tab!=='blood')return;
+   var m=$('main'),nav=m.querySelector('.mn-sub');if(!nav||nav.querySelector('[data-cg=jin]'))return;
+   nav.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+   nav.insertAdjacentHTML('beforeend','<button data-cg="jin"><span>🐾</span>Jinchūriki</button>');
+   var group=document.createElement('div');group.className='mn-grp';group.dataset.cg='jin';group.innerHTML=panel();m.appendChild(group);
+   var btns=Array.from(nav.querySelectorAll('button[data-cg]'));
+   function show(key){
+     MN.cg=key;btns.forEach(b=>b.classList.toggle('on',b.dataset.cg===key));
+     m.querySelectorAll('.mn-grp[data-cg]').forEach(g=>g.style.display=g.dataset.cg===key?'':'none');
+   }
+   btns.forEach(b=>{b.style.minWidth='0';b.style.paddingInline='2px';b.style.fontSize='clamp(11px,3.2vw,15px)';b.onclick=function(){show(b.dataset.cg);m.scrollTop=0;};});
+   show(MN.cg||'clan');
+ };
+ var oldApply=mnApply;mnApply=function(){oldApply.apply(this,arguments);
+   var m=$('main');if(!S||!S.alive||!m||tab!=='life'||!B.known()||S.crisis?.active||m.querySelector('[data-nine="shortcut"]'))return;
+   m.insertAdjacentHTML('afterbegin','<button class="btn" data-nine="shortcut">🐾 Jinchūriki · '+esc(B.name())+' · Bond '+S.jin.bond+'/100</button>');
+ };
+ document.addEventListener('click',function(ev){var key=ev.target.closest?.('[data-nine]')?.dataset.nine;if(!key||modalOn||!S)return;
+   if(key==='shortcut'){MN.cg='jin';tab='blood';setTab();render();$('main').scrollTop=0;}
+   if(key==='world')bjScreen();if(key==='story')B.screen();if(key==='next')B.open();if(key==='train')practice();
+ });
+})();
+
+/* Notes of the Dead. Keep discovery, study and technique ownership separate.
+   Every learned page resolves to the same skill-tree record as a living teacher. */
+var LEGACY_NOTES=(function(){
+  'use strict';
+  var MIN='char_minato_namikaze',KUS='char_kushina_uzumaki',KAK='char_kakashi_hatake';
+  var CHAIN=['tq_uzu_chain_manifest','tq_uzu_chain_guard','tq_uzu_chain_bind','tq_uzumaki_chakra_chains','tq_uzu_chain_barrier'];
+  var special={};
+  special[MIN]=['tq_sg_ftg_mark','tq_namikaze_flying_thunder_step','tq_senju_flying_thunder_god','tq_namikaze_flying_thunder_flash','tq_sg_ftg_barrier','tq_sg_ftg_slash','tq_namikaze_yellow_flash'];
+  special[KUS]=CHAIN.concat(['tq_uzumaki_uzumaki_sealing_method','tq_tr_uzumaki_barrier_canopy_method_formation']);
+  function data(){return S.legacyNotes||(S.legacyNotes={shelf:{},work:{}});}
+  function safe(){return !!(S&&S.alive&&!S.crisis?.active&&!S.ep?.cur&&!S.en?.cur&&!S.jin?.bk?.cur);}
+  function kin(id){return (S.family||[]).find(function(f){return f.charId===id;});}
+  function child(id){return (id===MIN||id===KUS)&&(S.cc?.pair==='minato_kushina'||/^(Mother|Father)$/.test(kin(id)?.role||''));}
+  function gone(id){
+    if(!CHAR[id]||S.canonId===id||!TL[id]||curYear()<TL[id][0])return false;
+    if(WLEDGER.isDead(id,curYear())||S.killed?.[id]!=null&&S.killed[id]<=curYear())return true;
+    if(canonAlive(id))return false;
+    return curYear()>TL[id][1]||!!S.npc?.[id]?.dead;
+  }
+  function link(id){
+    if(child(id)||kin(id)||S.partner?.charId===id)return 'family';
+    if(tcIsSensei(id)||S.legacyNotes?.pupils?.[id]||Object.keys(S.tc?.p||{}).some(function(k){return k.indexOf(id+'|')===0;}))return 'pupil';
+    if(tcBond(id)>=65)return 'friend';
+    return '';
+  }
+  function useful(t){
+    var a=D.techs[t],n=TC_TECH[t]?.n;
+    return a&&a.r&&a.g!=='passive'&&a.t!=='mangekyo'&&a.t!=='dojutsu'&&!/susanoo|^tq_(?:jin_|mode_|bijuu_|mk_|sw_|wn_|wnu_|otsutsuki_|rinne_|sage_|tr_uchiha_)/.test(t)&&
+      !(n&&(n.type!=='technique'||n.bj||n.sw||n.md||n.rg||n.en||n.msAb))&&!tcForbidden(t);
+  }
+  function pages(id){
+    if(special[id])return special[id].filter(useful);
+    return Array.from(new Set((CHAR[id]?.techs||[]).concat(TC_KNOW[id]||[])))
+      .filter(useful).sort(function(a,b){return 'DCBAS'.indexOf(D.techs[a].r)-'DCBAS'.indexOf(D.techs[b].r);}).slice(0,6);
+  }
+  function personal(id){
+    return !data().shelf[id]&&gone(id)&&link(id)&&S.age>=(child(id)?id===MIN?10:11:10)&&pages(id).length>0;
+  }
+  function due(){
+    if(!safe()||S.age<10)return [];
+    var ids=[MIN,KUS,S.team?.sensei?.id,S.partner?.charId].concat(Object.keys(S.legacyNotes?.pupils||{}),(S.family||[]).map(function(f){return f.charId;}),Object.keys(S.npc||{}),Object.keys(S.tc?.p||{}).map(function(k){return k.split('|')[0];}));
+    return Array.from(new Set(ids)).filter(personal);
+  }
+  function title(id){return child(id)?id===MIN?'Minato’s box':'Kushina’s book':CHAR[id].name+'’s notes';}
+  function story(id){
+    if(child(id)&&id===MIN){
+      var visitor=canonAlive(KAK)&&WLEDGER.actorStatus(KAK).available;
+      return (visitor?'Kakashi has to turn sideways to get the box through the door. “Your father said to deliver this when you turned ten.” He sets it down and rubs his shoulder. “He didn’t say it was full of stones.”':'A wooden box arrives from storage. Your father wrote your name on it twice, once on the lid and once underneath. It takes both hands to lift it.')+
+        '\n\nEvery stone has a mark. You arrange them in order of size. The smallest carries a little drawing of your front door.\n\nThe first page says, “Before you learn to go anywhere, pick a place you want to come back to.”';
+    }
+    if(child(id)&&id===KUS)return 'A spoon rolls behind the stove. When you reach for it, your fingers slide under a loose tile. A red notebook is wedged in the gap.\n\nYou know the handwriting from the labels on the rice jars. Your mother has crossed out “advanced sealing” and written “start with one link” in enormous letters.\n\nA red thread runs through the page. When you pull it, the drawing of a chain unfolds all the way across the kitchen floor.';
+    var who=CHAR[id].name,rel=link(id);
+    return (rel==='family'?'Between two old family photographs you find a folded packet.':rel==='pupil'?'The training hall is being cleared. Your instructor’s old case still has your name scratched into the wood.':'An envelope arrives with your name on it. The postmark is years old.')+
+      '\n\n'+who+' drew the same movement seven times. Only the last drawing looks familiar. You remember seeing it from the other side.\n\nThe margin says, “Try the bad ones too. You need to feel why.”';
+  }
+  function shelve(id,how){
+    var d=data();
+    if(!safe()||d.shelf[id]||!gone(id))return false;
+    d.shelf[id]={by:CHAR[id].name,t:title(id),how:how,y:curYear(),pages:pages(id)};
+    log('📓 '+title(id)+' added to Skills → Notes.','good');save();render();return true;
+  }
+  function discover(id){
+    if(!safe()||!personal(id))return;
+    queueModal({title:'📓 '+title(id),tag:'A legacy · age '+S.age,text:story(id),choices:[
+      {text:'Keep it in my skill tree',fn:function(){if(personal(id))shelve(id,link(id));}},{text:'Leave it for another day'}]});
+  }
+  function cards(){
+    return due().slice(0,1).map(function(id){return {i:'📓',t:title(id),d:child(id)?id===KUS?'Something behind the stove':'A delivery from your father':'What '+CHAR[id].name+' left behind',g:'legacy|'+id,b:'Open',p:94};});
+  }
+  ENGINE.source('legacyNotes',{title:'Notes of the Dead',cards:cards});
+  var oldGo=bdGo;bdGo=function(g){if(String(g).indexOf('legacy|')===0){if(!modalOn)discover(g.slice(7));return;}return oldGo.apply(this,arguments);};
+  window.BOARD.go=bdGo;
+
+  // One sitting per technique per year. Different manuscripts share progress.
+  function node(t){
+    if(CHAIN.indexOf(t)>=0)return findNode('st_'+t.slice(3))||tcTarget(t);
+    return tcTarget(t);
+  }
+  function years(t){return {A:2,S:3}[D.techs[t].r]||1;}
+  function known(t){return tcKnown(t)||!!S.learned[node(t)?.id];}
+  function control(t){
+    var talent=(S.talents||[]).some(function(q){return /prod[i]gy|genius|gifted|control|sealing|space.time/i.test((q.name||'')+' '+(q.effect||''));});
+    return Math.max(10,({D:15,C:20,B:30,A:45,S:60}[D.techs[t].r]||30)-(talent?5:0));
+  }
+  function lock(id,t){
+    var d=data(),q=d.shelf[id],n;
+    if(!safe()||!q||q.away||q.pages.indexOf(t)<0||!useful(t)||!(n=node(t))||!findNode(n.id))return 'Unavailable';
+    if(known(t))return 'Learned';
+    if(d.work[t]?.y===curYear())return 'Continue next year';
+    if(S.age<6)return 'Age 6';
+    var r=D.techs[t].r,need=techRankMin(r),chain=CHAIN.indexOf(t);
+    if((RANK_IDX[S.rank]||0)<need)return rankLabel(need)+' rank';
+    if(chain>=0&&!hasKG(UZU_BLOOD_CHAIN))return 'Awaken Chakra Chains first';
+    if(chain>0&&!known(CHAIN[chain-1]))return D.techs[CHAIN[chain-1]].n+' first';
+    var native=TC_TECH[t]?.n,blocks=[n,native].filter(Boolean);
+    for(var x of blocks){
+      var req=x.requirements||{};
+      for(var k of sharedBloodlineReq(x))if(!hasKG(k))return 'Needs '+(D.kgs[k]?.name||k);
+      if(req.clan&&playerClans(S).indexOf(req.clan)<0)return cname(req.clan)+' clan';
+      if(x===n&&(req.events||[]).some(function(key){return !S.done?.[key];}))return 'Clan event first';
+      for(var stat of Object.keys(req.min_stats||{}))if((S.stats[stat]||0)<req.min_stats[stat])return stat.replace(/_/g,' ')+' '+req.min_stats[stat];
+    }
+    if((S.stats.chakra_control||0)<control(t))return 'Chakra control '+control(t);
+    if(r==='S'&&(S.stats.intelligence||0)<60)return 'Intelligence 60';
+    if(n.sg){var reqBlock=sgReqBlock(n);if(reqBlock)return reqBlock;}
+    else for(var pre of n.requires||[])if(!S.learned[pre])return (findNode(pre)?.name||'Previous technique')+' first';
+    return clanStandBlock(n)||famBlock(n)||mtBlock(n)||(trainLeft()<1?'No training left':'');
+  }
+  function study(id,t){
+    if(lock(id,t)||!useTrain())return false;
+    var d=data(),work=d.work[t]||(d.work[t]={n:0}),n=node(t),q=d.shelf[id];
+    work.y=curYear();work.n++;
+    if(work.n===years(t)){
+      if(n.open){S.lib=S.lib||{};S.lib[n.id]=1;}
+      mtLearn(n.id,{hint:q.by+'’s notes',free:true});sgSync();
+      log('📓 You learned '+D.techs[t].n+' from '+q.by+'’s notes.','good');
+    }else{
+      var msg=work.n===1?'You copy the diagrams until the missing stroke becomes obvious.':'This time the technique holds for a breath. You circle the point where it slipped.';
+      log('📓 '+D.techs[t].n+' · '+work.n+'/'+years(t)+' years of study.','info');
+      queueModal({title:D.techs[t].n,text:msg+'\n\n'+work.n+' of '+years(t)+' studies complete. Return next year.',choices:[{text:'Mark the page'}]});
+    }
+    save();render();return true;
+  }
+  function gateChain(){
+    if(hasKG(UZU_BLOOD_CHAIN))return 'Already awakened';
+    if(!((S.blood?.clan_uzumaki||0)>=20||S.clan==='clan_uzumaki')||S.eligible?.clan_uzumaki===false)return 'Requires Uzumaki ancestry';
+    if((S.stats.chakra_control||0)<35)return 'Chakra control 35';
+    if((S.stats.willpower||0)<35)return 'Willpower 35';
+    return trainLeft()?'':'No training left';
+  }
+  function awakenChains(){
+    if(!safe()||!data().shelf[KUS]||data().shelf[KUS].away||gateChain()||!useTrain())return false;
+    S.destiny=S.destiny||{};S.destiny[UZU_BLOOD_CHAIN]={per:.35,cond:[]};
+    awaken(UZU_BLOOD_CHAIN,'A single link answers the thread in Kushina’s notebook.');
+    save();render();return true;
+  }
+  function read(id){
+    var q=data().shelf[id];if(!safe()||!q||q.away)return;
+    var choices=[];
+    if(id===KUS&&!hasKG(UZU_BLOOD_CHAIN)){
+      var why=gateChain();
+      choices.push({text:why?'🔒 First link · '+why:'🩸 Trace the first link · 1 training',fn:why?function(){read(id);}:awakenChains});
+    }
+    q.pages.forEach(function(t){
+      if(!D.techs[t])return;
+      var why=lock(id,t),done=why==='Learned',count=done?years(t):data().work[t]?.n||0;
+      choices.push({text:(done?'✓ ':why?'🔒 ':'📖 ')+D.techs[t].n+' · '+D.techs[t].r+' · '+count+'/'+years(t)+(why?' · '+why:' · 1 training'),
+        fn:function(){if(why)read(id);else study(id,t);}});
+    });
+    if(q.how==='recovered')choices.push({text:'Sell the stolen copy',fn:function(){
+      queueModal({title:'Give up this notebook?',text:'Receive 1,200 ryō and lose 2 reputation. The manuscript will be gone permanently. You keep techniques already learned.',choices:[
+        {text:'Keep it',fn:function(){read(id);}},{text:'Sell it',fn:function(){sale(id);}}]});
+    }});
+    choices.push({text:'Back to notes',fn:shelf},{text:'Close'});
+    queueModal({title:q.t,tag:'Year '+q.y+' · '+q.how,text:'Study a page once a year. B rank and below take one sitting, A takes two and S takes three. Training uses your normal points.',choices:choices});
+  }
+
+  // The Kage grants access to the local catalogue. Raiders offer another path.
+  function permit(){
+    if(!S.village||S.village==='village_none'||S.rogue?.active)return 'Return to your village';
+    if(S.rank==='kage')return '';
+    if((RANK_IDX[S.rank]||0)<RANK_IDX.jonin)return 'Jōnin rank required';
+    if((S.villageStanding||0)<70)return 'Village standing 70 required';
+    return '';
+  }
+  function catalogue(local){
+    return Object.keys(CHAR).filter(function(id){return (CHAR[id].village===S.village)===local&&gone(id)&&!data().shelf[id]&&!link(id)&&pages(id).length;})
+      .sort(function(a,b){return CHAR[a].name.localeCompare(CHAR[b].name);});
+  }
+  function archive(id){
+    if(!safe()||permit()||catalogue(true).indexOf(id)<0||data().vaultYear===curYear()||!useAction())return false;
+    data().vaultYear=curYear();
+    return shelve(id,'village archive');
+  }
+  function raid(id){
+    if(!safe()||S.age<12||(RANK_IDX[S.rank]||0)<RANK_IDX.chunin||catalogue(false).indexOf(id)<0||data().raidYear===curYear()||!useAction())return false;
+    var owner=S,tier=CHAR[id].tier==='S'?'A':'B';
+    data().raidYear=curYear();save();
+    fight({kind:'duel',rank:tier,title:'The missing packet · '+CHAR[id].name,enemy:stEnemy('Scroll smuggler',null,tier),lethal:false,onEnd:function(res){
+      if(S!==owner||!S.alive)return;
+      if(res==='win'&&shelve(id,'recovered'))log('The smuggler dropped the packet beside the ford.','good');
+      else log('The courier escapes across the border.','bad');
+      save();render();
+    }});return true;
+  }
+  function list(local,page){
+    var L=catalogue(local),at=page*6,why=local?permit()||(data().vaultYear===curYear()?'One archive request per year':''):
+      S.age<12||RANK_IDX[S.rank]<RANK_IDX.chunin?'Age 12 and Chūnin rank required':data().raidYear===curYear()?'One pursuit per year':'';
+    if(!why&&!S.actions)why='No activity actions left';
+    var ch=why?[]:L.slice(at,at+6).map(function(id){
+      return {text:CHAR[id].name+' · '+D.techs[pages(id)[0]].n,fn:function(){
+        queueModal({title:title(id),text:pages(id).map(function(t){return D.techs[t].n;}).join(' · '),choices:[
+          {text:local?S.rank==='kage'?'Authorize a copy · 1 action':'Request the Kage’s permission · 1 action':'Fight the smuggler · '+(CHAR[id].tier==='S'?'A':'B')+' rank · 1 action',fn:function(){if(local)archive(id);else raid(id);}},
+          {text:'Back',fn:function(){list(local,page);}}]});
+      }};
+    });
+    if(!why&&at+6<L.length)ch.push({text:'Next page',fn:function(){list(local,page+1);}});
+    if(!why&&page)ch.push({text:'Previous page',fn:function(){list(local,page-1);}});
+    ch.push({text:'Back',fn:shelf});
+    queueModal({title:local?'Restricted archive':'Stolen research',text:why||(L.length?local?'Trusted Jōnin may request one sealed copy each year.':'Track down a stolen notebook from another village. Defeat its smuggler to keep it.':'No unclaimed manuscripts yet.'),choices:ch});
+  }
+  // A teacher stays part of your history when the team or lesson ends.
+  function remember(id){
+    if(!S||!CHAR[id])return;
+    var d=data();(d.pupils||(d.pupils={}))[id]=1;
+  }
+  var originalTeach=tcDone;tcDone=function(id,t){
+    var r=originalTeach.apply(this,arguments);if(tcKnown(t))remember(id);return r;
+  };
+  var originalAge=ageUp;ageUp=function(){
+    if(S?.alive&&S.team?.sensei?.id)remember(S.team.sensei.id);
+    return originalAge.apply(this,arguments);
+  };
+  // Children inherit the manuscripts, never the parent's study progress or permits.
+  var originalContinue=continueAs;continueAs=function(){
+    var previous=S,cache=previous?.legacyNotes?.shelf;
+    var r=originalContinue.apply(this,arguments);
+    if(r!==false&&S&&S!==previous&&cache){
+      var d=data();
+      Object.keys(cache).forEach(function(id){
+        var q=cache[id];if(q.away||!q.pages?.length||q.how==='village archive')return;
+        d.shelf[id]={t:q.t,by:q.by,how:'family heirloom',pages:q.pages.slice(),y:curYear()};
+      });
+      if(Object.keys(d.shelf).length){log('📓 You inherit the family notebooks. Find them in Skills → Notes.','good');save();}
+    }
+    return r;
+  };
+  famAPI.continueAs=continueAs;
+  function sale(id){
+    var q=data().shelf[id];
+    if(!safe()||!q||q.away||q.how!=='recovered')return false;
+    q.away='sold';S.ryo+=1200;S.rep=Math.max(0,S.rep-2);
+    log('You sold the stolen copy of '+q.t+' for 1,200 ryō. Reputation −2.','bad');
+    save();render();return true;
+  }
+  function shelf(){
+    if(!safe())return;
+    var d=data(),ch=due().map(function(id){return {text:'✉️ '+title(id),fn:function(){discover(id);}};});
+    Object.keys(d.shelf).forEach(function(id){
+      var q=d.shelf[id];if(q.away)return;
+      ch.push({text:'📓 '+q.t+' · '+q.pages.filter(known).length+'/'+q.pages.length,fn:function(){read(id);}});
+    });
+    ch.push({text:'🔏 Restricted village archive',fn:function(){list(true,0);}},{text:'⚔️ Recover stolen research',fn:function(){list(false,0);}},{text:'Close'});
+    queueModal({title:'Notes of the Dead',text:'Family, close friends and teachers can leave you their work. Reading a manuscript never erases a bloodline requirement.',choices:ch});
+  }
+  var originalBar=LW.bar;LW.bar=function(){return originalBar.apply(this,arguments)+(S?.alive&&S.age>=6?'<button type="button" class="lib-open" data-a="legacyNotes"><span>Notes</span></button>':'');};
+  var originalAction=treeAction;treeAction=function(a){if(a==='legacyNotes')return shelf();return originalAction.apply(this,arguments);};
+  return {cards:cards,discover:discover,shelf:shelf,read:read,lock:lock,study:study,archive:archive,raid:raid,sale:sale,catalogue:catalogue,awakenChains:awakenChains};
+})();
+
 ENGINE.seal(); // all content is registered: check it together
 // SHINDAI • opening sequence. Independent of game RNG and the event queue.
 function installShindaiOpening(){

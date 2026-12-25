@@ -43,6 +43,10 @@ var BEAST=(function(){
     var j=S.jin,y=curYear();o=o||{};how={capture:'path',chosen:'path',offer:'path',crisis:'night'}[how]||how;
     var e=j.bk={v:1,k:j.k,how:how,y:y,a:S.age,know:0,old:null,ch:0,list:DEF[j.k].order.slice(),pw:0,fw:0,name:0,f:{},q:{},n:{},done:{},log:[],end:null,lost:0,debt:0};
     e.know=o.know!=null?+!!o.know:how==='path'||how==='heir'||S.age>=6&&how!=='birth'?1:0;
+    if(!prior?.cid&&how==='birth'&&j.k!=='kurama'){
+      var future=BJ_HOST[j.k].find(function(h){return h[0]>y&&h[2];});
+      if(future)e.old={n:future[1],cid:future[2],meant:1};
+    }
     if(prior&&prior.cid&&!prior.you&&CHAR[prior.cid])e.old={n:prior.host,cid:prior.cid,meant:y===62&&prior.cid==='char_naruto_uzumaki'?1:0};
     if(how==='night'&&y===62)e.old=canonAlive('char_kushina_uzumaki')?{n:'Kushina Uzumaki',cid:'char_kushina_uzumaki',meant:0}:{n:'Naruto Uzumaki',cid:'char_naruto_uzumaki',meant:1};
     if(e.know){log(BJ_D[j.k].e+' '+(how==='heir'?'{B} is inside you now. It was inside {o} before. It hasn’t said a word yet.'.replace('{o}',o.from||'somebody else'):'{B} is sealed inside you. Somewhere behind your ribs, water has started to drip.').replace('{B}',cap(nm())),'info');}
@@ -52,15 +56,16 @@ var BEAST=(function(){
     var j=S&&S.jin;if(!j||!has(j.k)||j.bk&&j.bk.k===j.k)return;
     var L=S.learned||{},pw=L.st_bijuu_bomb?6:L.st_jin_full?5:L.st_jin_part?4:L.st_jin_v2?3:L.st_mode_bijuu?2:0,ty=j.ty,b=j.bond;
     attach(j.how==='birth'?'birth':'path',null,{know:1});var e=j.bk;e.mig=1;e.pw=pw;e.y=j.y||e.y;if(j.tn)e.name=1;
-    if(ty!=null||b>=25){e.ch=3;['c1','c2','c3'].forEach(function(i){e.done[i]=curYear();});}
-    if(!e.pw&&e.ch)e.pw=2;}
+    if(j.k==='kurama'&&(ty!=null||b>=25)){e.ch=3;['c1','c2','c3'].forEach(function(i){e.done[i]=curYear();});}
+    if(!e.pw&&e.ch)e.pw=2;
+    e.fw=j.fw||0;if(j.path==='force')e.f[e.k+'.war']=curYear();}
 
   /* ---- power: only the story gives it ---- */
   function sync(why){
     var j=S&&S.jin,e=bk();if(!e||!e.know)return;var ids=[];for(var i=2;i<=e.pw;i++)ids=ids.concat(PWN[i]);if(e.pw>=3)ids.push('st_jin_'+j.k);
     ids=ids.filter(function(id){return !S.learned[id];});if(ids.length)mdUnlock(ids,why||BJ_D[j.k].e+' '+PW[e.pw]+': '+(DEF[j.k].pow||[])[e.pw]);}
   function power(n){var e=bk();if(!e||e.pw>=n)return '';e.pw=n;sync();if(n===1)log(BJ_D[e.k].e+' '+DEF[e.k].pow[1],'good');return '🔥 New power: '+PW[n];}
-  function reveal(how){var e=bk();if(!e||e.know)return '';e.know=1;e.kh=how||'found';e.ky=curYear();S.bj.seen[e.k]=1;if(e.pw)sync();syncNames();if(typeof lgCheck==='function')try{lgCheck();}catch(x){}return '👁️ Now you know';}
+  function reveal(how){var e=bk();if(!e||e.know)return '';e.know=1;e.off=null;e.force=null;e.kh=how||'found';e.ky=curYear();S.bj.seen[e.k]=1;if(e.pw)sync();syncNames();if(typeof lgCheck==='function')try{lgCheck();}catch(x){}return '👁️ Now you know';}
   function bond(n){var j=S.jin;if(!j)return;j.bond=clamp((j.bond||0)+n,0,100);j.path=atWar()?'force':j.bond>=45?'bond':'hostile';}
 
   /* ---- words and conditions ---- */
@@ -307,7 +312,7 @@ var BEAST=(function(){
     return r;};
   try{famAPI.continueAs=continueAs;}catch(x){}
   var _nl=newLife;newLife=function(o){
-    var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost),r=_nl.apply(this,arguments);if(box)box.checked=false;
+    var box=!HEADLESS&&$('c-host'),want=!(o&&o.cc)&&(o&&o.host||box&&box.checked&&o&&!o.noHost&&($('birth-beast')?.value||true)),r=_nl.apply(this,arguments);if(box)box.checked=false;
     if(want&&S&&!S.jin)try{var L=vb(S.village,curYear()),k=typeof want==='string'?want:L.indexOf('kurama')>=0?'kurama':L[0];if(k&&!bjWS()){mdS().jinRoll=1;begin(k,{how:'birth'});save();render();}}catch(x){if(window.SL_DEBUG)throw x;}
     syncNames();return r;};
   function vb(v,y){return y<0?[]:BJ_K.filter(function(k){var L=BJ_HOST[k],h=null;L.forEach(function(q){if(y>=q[0])h=q;});return h&&h[3]===v&&!(BJ_AKA[k]&&y>=BJ_AKA[k]);});}
@@ -315,7 +320,7 @@ var BEAST=(function(){
   var _oc=openCreate;openCreate=function(){var r=_oc.apply(this,arguments);if(HEADLESS)return r;try{
     var n=$('c-vnote');if(!n||!n.insertAdjacentHTML)return r;n.insertAdjacentHTML('afterend','<label class="bk-born" id="c-hostw"><input type="checkbox" id="c-host"><span id="c-hostt"></span></label>');
     var up1=function(){var y=$('c-era').value==='rand'?null:+$('c-generation').value,L=y==null?[]:vb($('c-vil').value,y),k=L.indexOf('kurama')>=0?'kurama':L[0],w=$('c-hostw');w.style.display=k?'':'none';if(!k){$('c-host').checked=false;return;}
-      var h=null;BJ_HOST[k].forEach(function(q){if(y>=q[0])h=q;});$('c-hostt').innerHTML='<b>Born as a host</b><small>'+(k==='kurama'?'The Nine-Tails is sealed into you instead of '+esc(h[1])+'. Nobody will tell you. You have to find out by yourself.':'The '+BJ_D[k].n+' is sealed into you'+(h[1]?' instead of '+esc(h[1]):'')+'.')+'</small>';};
+      $('c-hostt').innerHTML='<b>Born as a host</b><small>Your beast will be revealed during childhood.</small>'+(L.length>1?'<select id="birth-beast" aria-label="Choose a tailed beast">'+L.map(function(x){return '<option value="'+x+'">'+esc(BJ_D[x].n)+'</option>';}).join('')+'</select>':'<small>'+esc(BJ_D[k].n)+'</small>');};
     ['c-era','c-generation','c-vil','c-clan'].forEach(function(id){var el=$(id),f=el.onchange;el.onchange=function(){if(f)f.apply(this,arguments);up1();};});up1();}catch(x){if(window.SL_DEBUG)throw x;}return r;};
   /* a small chance for everybody else: the year, the village and the family have to fit */
   function bornRoll(){
@@ -323,8 +328,18 @@ var BEAST=(function(){
     var p=0.03;if(S.clan==='clan_uzumaki')p+=0.05;if((S.family||[]).some(function(f){return f.charId;}))p+=0.02;if(!(S.family||[]).some(function(f){return f.alive&&/Mother|Father/.test(f.role);}))p+=0.02;if(R()<p)begin(pickA(L),{how:'birth'});}
 
   /* ---- the famous ones whose place you took are described the way they live now ---- */
-  var ORIG=null;
+  var ORIG=null,profiles={};
   function syncNames(){
+    BJ_K.forEach(function(k){
+      if(k==='kurama')return;
+      BJ_HOST[k].forEach(function(h){
+        var id=h[2],c=id&&CHAR[id];if(!c)return;
+        var o=profiles[id]||(profiles[id]={role:c.role,bio:c.bio});c.role=o.role;c.bio=o.bio;
+        var e=bk()||past();if(!S||!e||e.k!==k||e.old?.cid!==id||!e.know)return;
+        c.role={shukaku:'Fifth Kazekage',isobu:'Fourth Mizukage',gyuki:'Seven-sword master',songoku:'Lava Release master',saiken:'Wandering shinobi',kokuo:'Armoured shinobi',matatabi:'Cloud kunoichi'}[k]||'Shinobi';
+        c.bio=o.bio&&(e.old.meant?'The seal went to another child. ':'The seal has passed to another host. ')+c.name+' continues as '+c.role+'.';
+      });
+    });
     if(!ORIG){ORIG={};['char_naruto_uzumaki','char_kushina_uzumaki'].forEach(function(id){var c=CHAR[id];if(c)ORIG[id]={role:c.role,bio:c.bio};});}
     var w=S?bjWho('kurama'):{},y=S?curYear():0,mine=!!w.you||!!(past()&&past().k==='kurama');
     Object.keys(ORIG).forEach(function(id){var c=CHAR[id],o=ORIG[id];c.role=o.role;c.bio=o.bio;if(!S||w.cid===id||!mine)return;

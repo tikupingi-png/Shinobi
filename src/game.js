@@ -394,9 +394,9 @@ var kgAwakenHTML = (function () {
         poly([[-4,-18],[13,-18],[3,-3],[12,-3],[-10,20],[-3,4],[-13,4]],1.85);
         break;
       case 'adamantine_chains':
-        for(const s of [-1,1])for(let h=-4;h<=4;h++){
-          const X=21*h+s*(1-g)*185+4*sin(5*t);
-          if(abs(X)>99)continue;
+        for(const s of [-1,1])for(let h=-21;h<=21;h++){
+          const X=21*h+s*((1-g)*185+12*sin(5*t));
+          if(abs(X)>390)continue;
           const link=path(v=>{
             const x=X+14*cos(v*tau), y=(h%2?4:10)*sin(tau*v)+11*sin(X*.04+t*3)*(1-.8*g);
             return [.707*(x-y),s*.707*(x+y)];
@@ -559,33 +559,57 @@ var kgAwakenHTML = (function () {
     connectedCallback(){
       const key=this.getAttribute('data-art');
       if(!has(key))return;
-      const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
-      if(!ctx)return;
-      this.textContent='';this.appendChild(canvas);
-      canvas.width=540;canvas.height=450;
-      canvas.style.cssText='display:block;width:100%;height:auto;filter:drop-shadow(0 0 4px #'+colors[key]+'8c)';
-      ctx.setTransform(1.5,0,0,1.5,270,225);
-      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const replay=!!this.closest('[data-stage]');
       const reduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const start=performance.now();
-      let last=-100;
+      if(!replay&&(reduced||typeof EYEFX!=='undefined'&&EYEFX&&!EYEFX.on()))return;
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      const box=document.createElement('dialog'), title=document.createElement('div'),btn=document.createElement('button');
+      this.overlay=box;
+      box.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-height:none;max-width:none;overflow:hidden;background:#05050a;color:white';
+      canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+      const label=(D.kgs['kg_'+key]||D.kgs[this.dataset.kg]||{}).name||key.replaceAll('_',' ');
+      box.setAttribute('aria-label',label);
+      title.style.cssText='position:absolute;left:4%;right:4%;bottom:10%;font:bold clamp(18px,5vw,36px) Georgia;letter-spacing:1px;color:#ffe7b3;text-align:center;text-shadow:0 2px 6px black;pointer-events:none';
+      title.textContent=label;
+      btn.textContent='Skip  ›';btn.style.cssText='position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));padding:14px 18px;font:15px system-ui;color:#eee;background:#1119;border:1px solid #fff4;border-radius:26px';
+      box.append(canvas,title,btn);document.body.appendChild(box);
+      const stop=()=>{cancelAnimationFrame(this.raf);clearTimeout(this.timer);box.remove();};
+      box.onclick=stop;box.oncancel=stop;box.showModal();
+      const rgb=colors[key].match(/../g).map(s=>parseInt(s,16));
+      const start=performance.now();let last=-100;
       const frame=now=>{
         const elapsed=max(0,now-start);
-        if(elapsed-last>=32 || elapsed>=3400){
+        if(elapsed-last>=32||!last){
           last=elapsed;
-          draw(ctx,key,rgb,reduced?1.6:min(elapsed,3400)/1000);
+          const dpr=min(window.devicePixelRatio||1,2),w=Math.ceil(box.clientWidth*dpr),h=Math.ceil(box.clientHeight*dpr);
+          if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+          const t=reduced?1.6:min(elapsed,3400)/1000,s=min(w/310,h/322);
+          ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+          ctx.setTransform(s,0,0,s,w/2,h*.46);ctx.save();
+          draw(ctx,key,rgb,t);
+          ctx.restore();
+          ctx.globalCompositeOperation='lighter';
+          const radius=Math.hypot(w,h)/s;
+          for(let j=0;j<125;j++){
+            const angle=j*2.39996+.06*t,f=(j*.618+t*.29)%1,r=105+f*radius*.54;
+            ctx.beginPath();ctx.moveTo(r*cos(angle),r*sin(angle));ctx.lineTo((r+2+j%13)*cos(angle),(r+2+j%13)*sin(angle));
+            ctx.lineWidth=.4+j%3*.45;ctx.strokeStyle='rgba('+rgb.join(',')+','+(.55*sin(f*PI))+')';ctx.stroke();
+          }
+          ctx.globalCompositeOperation='source-over';
+          canvas.style.opacity=String(min(1,(3500-elapsed)/340));
         }
-        if(!reduced && elapsed<3400)this.raf=requestAnimationFrame(frame);
+        if(!reduced&&elapsed<3450)this.raf=requestAnimationFrame(frame);
       };
-      frame(start);
+      frame(start);this.timer=setTimeout(stop,reduced?1800:3500);
     }
-    disconnectedCallback(){cancelAnimationFrame(this.raf);}
+    disconnectedCallback(){cancelAnimationFrame(this.raf);clearTimeout(this.timer);if(this.overlay)this.overlay.remove();}
   });
   return function(id){
     if(typeof id!=='string'||!id.startsWith('kg_'))return '';
     const key=id==='kg_wood_release'?'mokuton':id.slice(3);
     if(!has(key))return '';
-    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" style="display:block;max-width:290px;width:100%;margin:8px auto 12px;border-radius:16px;background:#0a0b13;overflow:hidden"></shindai-awakening>';
+    return '<shindai-awakening aria-hidden="true" data-art="'+key+'" data-kg="'+id+'" style="display:none"></shindai-awakening>';
   };
 })();
 
