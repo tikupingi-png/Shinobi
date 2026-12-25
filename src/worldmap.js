@@ -43,7 +43,7 @@ var WD_RANK={genin:'Genin',chunin:'Chūnin',jonin:'Jōnin',anbu:'ANBU'};
 function wdVillages(){return Object.keys(VSTR).filter(function(v){return v!==S.village&&!(v==='village_uzushio'&&uzFallen());});}
 function wdEnsure(){if(!S)return null;var w=S.world;
   if(!w||w.v!==1){w=S.world={v:1,own:{},rel:{},ally:{},wars:[],warn:{},ap:3,apY:curYear(),log:[]};WR.forEach(function(r){w.own[r[0]]=r[3];});
-    Object.keys(VSTR).forEach(function(v){w.rel[v]=v===S.village?100:ri(-25,25);});var str=VSTR[S.village]||30;w.forces={genin:Math.round(str*2),chunin:Math.round(str*1.2),jonin:Math.round(str*0.5),anbu:Math.round(str*0.15)};}
+    Object.keys(VSTR).forEach(function(v){w.rel[v]=v===S.village?100:ri(-25,25);});var str=VSTR[S.village]||30;w.forces=wdArmy(str);}
   WR.forEach(function(r){if(!(r[0] in w.own))w.own[r[0]]=r[3];});
   if(w.apY!==curYear()){w.apY=curYear();w.ap=3;}
   if(uzFallen()&&w.own.uzu==='village_uzushio')w.own.uzu='none';
@@ -53,6 +53,7 @@ function wdAtWar(v){return wdEnsure().wars.filter(function(x){return x.fronts[v]
 function wdStatus(v){var w=wdEnsure(),c=w.conq&&w.conq[v];if(c&&c.by===S.village)return [c.how==='annex'?'Annexed':c.how==='vassal'?'Vassal':'Occupied','ok'];if(wdAtWar(v))return ['At war','no'];if(w.ally[v])return ['Ally','ok'];var r=w.rel[v]||0;return r<=-50?['Hostile','no']:r<=-15?['Tense','d']:r>=40?['Friendly','ok']:['Neutral',''];}
 function wdIsKage(){return !!(S&&S.alive&&S.rank==='kage');}
 function wdRegionsOf(v){var w=wdEnsure();return WR.filter(function(r){return w.own[r[0]]===v;});}
+function wdArmy(str){return {genin:Math.round(str*2),chunin:Math.round(str*1.2),jonin:Math.round(str*0.5),anbu:Math.round(str*0.15)};}
 function wdStr(v){return (VSTR[v]||20)*(0.7+0.15*wdRegionsOf(v).length);}
 function wdNb(a,b){ // a region of b that borders a's land (share a vertex roughly) for territory deals
   var w=wdEnsure(),ra=wdRegionsOf(a),rb=wdRegionsOf(b);function pts(r){return r[5].split(' ').map(function(p){return p.split(',').map(Number);});}
@@ -131,9 +132,18 @@ function wdStartWar(v,by,surprise){var w=wdEnsure(),x={id:'w'+curYear()+v,start:
   wdVillages().forEach(function(o){if(o!==v&&!w.ally[o]&&(w.rel[o]||0)<=-55&&R()<0.4){x.fronts[o]={s:50,dep:{genin:0,chunin:0,jonin:0,anbu:0},clans:[],ph:[]};}});
   w.wars.push(x);w.rel[v]=-100;delete w.ally[v];delete w.warn[v];
   wdAutoDeploy(x);return x;}
-function wdAutoDeploy(x){ // the council sends a sensible force when the Kage has not chosen one (and for non-Kage lives)
-  var w=wdEnsure(),fr=Object.keys(x.fronts).filter(function(v){return !x.fronts[v].done;}),n=fr.length||1,f=w.forces;
-  fr.forEach(function(v){var d=x.fronts[v].dep;if(d.genin+d.chunin+d.jonin+d.anbu>0)return;d.genin=Math.floor(f.genin*0.4/n);d.chunin=Math.floor(f.chunin*0.5/n);d.jonin=Math.floor(f.jonin*0.5/n);d.anbu=Math.floor(f.anbu*0.3/n);});}
+function wdAutoDeploy(x){
+  // Leave reserves and split only uncommitted troops across empty fronts.
+  var open=Object.keys(x.fronts).filter(function(v){
+    var fr=x.fronts[v];
+    return !fr.done&&!fr.awaitingTerms&&!Object.keys(WD_W).some(function(k){return fr.dep[k]>0;});
+  });
+  if(!open.length)return;
+  Object.keys(WD_W).forEach(function(k){
+    var count=Math.floor(wdFree(k)*0.85/open.length);
+    open.forEach(function(v){x.fronts[v].dep[k]=count;});
+  });
+}
 function wdAct(a,v,arg){
   var w=wdEnsure(),nm=vname(v);if(!wdIsKage()&&a!=='front')return;
   if(a==='envoy'){if(S.ryo<2000||!wdUseAP())return;S.ryo-=2000;var g=ri(8,16);w.rel[v]=clamp((w.rel[v]||0)+g,-100,100);if(w.warn[v]&&w.rel[v]>-40){delete w.warn[v];wdLog('🕊️ Your envoy calmed '+nm+'. The war they were planning is called off.','good');}else wdLog('🕊️ You sent an envoy to '+nm+' (relations +'+g+').','info');}
@@ -224,9 +234,17 @@ function wdOurPow(fr){var p=0;Object.keys(WD_W).forEach(function(k){p+=(fr.dep[k
     var c=available.find(function(row){return row.id===id;});
     if(c)p+=c.tier==='S'?45:22;
   });if(fr.me)p+=20;return p;}
-function wdTheirPow(x,v){var n=Object.keys(x.fronts).length;var elite=fieldRoster(v).filter(function(p){return p.id.indexOf('local_')===0;}).slice(0,2);
-  var bonus=elite.reduce(function(total,p){return total+(p.tier==='S'?8:4);},0);
-  return (wdStr(v)*1.6+bonus)/Math.max(1,Math.sqrt(n));}
+function wdDefense(v){
+  // Each defending village fields its own army. Territory affects recruitment,
+  // but a large empire cannot put every district on the same border.
+  var strength=VSTR[v]||20,land=clamp(wdStr(v)/strength,0.8,1.12);
+  var army=wdArmy(strength),troops=0;
+  Object.keys(WD_W).forEach(function(k){troops+=Math.round(army[k]*0.85*land)*WD_W[k];});
+  var commanders=fieldRoster(v).filter(function(p){return p.tier==='A'||p.tier==='S';})
+    .sort(function(a,b){return Number(b.tier==='S')-Number(a.tier==='S');}).slice(0,3);
+  return {troops:troops,leaders:commanders.reduce(function(total,p){return total+(p.tier==='S'?45:22);},0)};
+}
+function wdTheirPow(x,v){var d=wdDefense(v);return d.troops+d.leaders;}
 function wdWarHTML(){var w=wdEnsure(),h='',cw=wdCanonWar();
   if(cw)h+='<div class="card"><b>🔥 '+esc(cw.n)+'</b><div class="muted">'+esc(vname(cw.a))+' against '+cw.foes.map(vname).join(', ')+'. The Shinobi World War is fought on its own fronts (war missions and the war map).</div></div>';
   w.wars.forEach(function(x){h+='<div class="card"><b>⚔️ War since '+x.start+'</b> <span class="muted">'+(x.by==='player'?'you declared it':x.by==='ally'?'helping an ally':'declared on you')+'</span>';
